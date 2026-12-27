@@ -2,7 +2,11 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-142 | **Assembly** · Assembly: an eye hides a part in the 3-D view | [`95c238c8`](https://github.com/14cole/20261028_GRIM/commit/95c238c859a3f442865f67b12376d7fb5eaa337f) | 2026-12-27 |
+| UPD-141 | **Plotting, ISAR** · Plotting: I/Q overlay and I/Q difference say which dataset has no data at the common samples | [`bcc72ad4`](https://github.com/14cole/20261028_GRIM/commit/bcc72ad43fcb59fdb53d4c9b6b419f928e045a60) | 2026-12-27 |
+| UPD-140 | **Plotting, ISAR** · Plotting: errors that can be read in every theme, and clearer empty phase residuals | [`ba301056`](https://github.com/14cole/20261028_GRIM/commit/ba3010562f0681383af8df30df7972bea5bad90b) | 2026-12-27 |
 | UPD-139 | **Assembly** · Assembly and PO Solver: texts and arrows that can be read on Windows Classic | [`3cb0dc15`](https://github.com/14cole/20261028_GRIM/commit/3cb0dc15f8cf10fb8dc29a26beca06603ca26724) | 2026-12-27 |
+| UPD-138 | **Plotting, ISAR** · Phase and polarization views: no old plot under "Analysis unavailable" | [`1f40a22f`](https://github.com/14cole/20261028_GRIM/commit/1f40a22f89c7ca72e21ac9d8cef1d8f4a9ce7a2f) | 2026-12-27 |
 | UPD-137 | **Plotting, ISAR** · Phase views say when datasets A and B have no common sample | [`66b4e975`](https://github.com/14cole/20261028_GRIM/commit/66b4e975c98e9210f5601e1699390148588998f4) | 2026-12-27 |
 | UPD-136 | **Plotting, ISAR** · Held phase curves: the title stays apart from the y label, and clearer words | [`f5fb850f`](https://github.com/14cole/20261028_GRIM/commit/f5fb850f6e3f87b2e6f2036e1c13e1860b9e7601) | 2026-12-27 |
 | UPD-135 | **Plotting, ISAR** · Phase views keep the chosen datasets, channel and angle, and every held curve | [`0a22ef08`](https://github.com/14cole/20261028_GRIM/commit/0a22ef08e7d577e868e655a9f50b7c477eef657d) | 2026-12-27 |

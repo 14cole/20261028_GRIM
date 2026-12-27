@@ -14,7 +14,6 @@ tools/GHOST/ghost_backend/execution/thread_control/_threadpoolctl.py *
 # only for the trial: my own probes call these directly, the program does not
 GRIM_Backend/reports/workspace.py PptWorkspace.current_slide_index
 GRIM_Backend/reports/workspace.py PptWorkspace.preview_is_current
-GRIM_Backend/assembly/tree.py AssemblyTree.item_preview_key
 GRIM_Backend/ui/dataset_dialogs.py DatasetAuditDialog
 GRIM_Backend/ui/dataset_actions.py DatasetOpsMixin._audit_selected_datasets
 GRIM_Backend/ui/dataset_actions.py DatasetOpsMixin._support_reference_difference_selected

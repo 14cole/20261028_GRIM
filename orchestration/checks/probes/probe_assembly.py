@@ -1,8 +1,6 @@
-"""Assembly: placed features, corners, wings, recipes, response trees and the Assembly tab."""
+"""Assembly: placed features, corners, wings, recipes and the Assembly tab, and its files added in the Plotting tab."""
 from probe_kit import Probe, point_targets
-import base64
 import contextlib
-import io
 import json
 import pathlib
 import re
@@ -1073,253 +1071,106 @@ if expand_wing_sections:
         near('tab: a mirrored rod wing is exact', total - BODY,
              np.stack([sum(rod_truth(looks(AZ, EL), f, side=side) for side in (1, -1)) for f in GHZ], 2), 1e-3)
 
-# --- the tree that adds whole responses --------------------------------------
-# Response files are dropped on a root. Each one is added as a field or as a power.
-MODES = {'field': 'Set Add Mode: Pre-aligned coherent field', 'power': 'Set Add Mode: Incoherent power'}
+# --- parts on both sides ----------------------------------------------------
+# A closed box is the same across x, y and z, and a mirror image of a part is a part of its own: what it shows is known exactly.
+BOTH_SIDES = {'latch': ('wire', (-.1, -.25, .1), (0, 0, 1), (.6, .8, 0)), 'stud': ('ball', (.2, -.3, .02), (1, 0, 0), (0, 1, 0))}
+WELD = ((.02, .05, .1), (.12, .2, .1), (.05, .4, .1))        # crosses none of the planes, as GRIM refuses a line that does
 
 
-def body_field(az=AZ, el=EL, pols=POLS):
-    return point_targets(az, el, GHZ, pols)
+def box_body(size=(.2, .5, .1)):
+    """A closed box about the origin."""
+    axes, faces = np.eye(3), []
+    for i in range(3):
+        for sign in (-1, 1):
+            out, u, v = sign * axes[i], axes[(i + 1) % 3], sign * axes[(i + 2) % 3]
+            corners = [out - u - v, out + u - v, out + u + v, out - u + v]
+            faces += [[corners[0], corners[1], corners[2]], [corners[0], corners[2], corners[3]]]
+    return np.array(faces) * size
 
 
-def pod_field(az=AZ, el=EL, pols=POLS):
-    """The same targets, weaker and .4 m further along +z: one known phase at each elevation and frequency."""
-    path = 2 * wavenumber(GHZ) * .4 * np.sin(np.radians(el))[:, None]
-    return .6 * np.exp(1j * path)[None, :, :, None] * body_field(az, el, pols)
+def across(axis, vector):
+    """The mirror image of a place or a direction."""
+    return np.where(np.arange(3) == 'xyz'.index(axis), -1., 1.) * vector
 
 
-def rain_power(az=AZ, el=EL):
-    """A power that is linear along each axis, so that reading between samples is exact."""
-    return (1 + np.add(az, 200) / 90)[:, None, None, None] * (2 + np.divide(el, 50))[:, None, None] * GHZ[:, None] * np.ones(3)
+def both_sides_truth(axis=None):
+    """The parts on the box, with their mirror images if an axis is given. The image of a line runs the other way."""
+    view, places, legs = looks(AZ, EL), list(BOTH_SIDES.values()), [(a, b, UP) for a, b in zip(WELD, WELD[1:])]
+    if axis:
+        places += [(kind, *(across(axis, each) for each in vectors)) for kind, *vectors in places]
+        legs += [(across(axis, b), across(axis, a), across(axis, up)) for a, b, up in legs]
+    return np.stack([point_truth(view, f, places) + sum(seam_truth(view, f, *leg) for leg in legs) for f in GHZ], 2)
 
 
-def response_file(name, samples, az=AZ, el=EL, pols=POLS, **extra):
-    """Save a complex field, or a power without phase."""
-    kind = 'rcs' if np.iscomplexobj(samples) else 'rcs_power'
-    RcsGrid(az, el, GHZ, list(pols), **{kind: samples}, units=SIGMA_3D, extra=extra).save(name)
+def set_mirror(kind, name, axis):
+    """Mirror a part on its page. The axis can be chosen since UPD-144, before it was x."""
+    panel.show_part(kind, name)
+    settle()
+    choice = panel.vehicle_feature_controls[kind]['mirror']
+    box = getattr(choice, 'box', choice)
+    if not box.isChecked():
+        box.click()
+    if box is not choice:
+        choice.axes[axis].click()
+    settle()
 
 
-def drop(item, names):
-    """Drop response files on a node, as from the file explorer. They also open in the dataset table."""
-    files = QMimeData()
-    files.setUrls([QUrl.fromLocalFile(str(p.work / name)) for name in names])
-    spot = QPointF(tree.viewport().mapTo(tree, tree.visualItemRect(item).center()))
-    rows = window.table.rowCount() + len(names)
-    tree.dropEvent(QDropEvent(spot, Qt.CopyAction, files, Qt.LeftButton, Qt.NoModifier))
-    p.pump(lambda: window.table.rowCount() == rows, timeout=20, what='dropped files')
+if COPIES_FROM_POINTS:
+    with p.step('parts on both sides'):
+        write_stl('box.stl', box_body())
+        start_vehicle(mesh='box.stl')
+        for name, response in (('latch', 'wire.grim'), ('stud', 'ball.grim')):
+            add_copies(name, response, copy_rows({name: BOTH_SIDES[name]}))
+        add_line('weld', 'weld', WELD, 'seam.grim')
+        near('tab: parts on one side of a box are exact', build('one_side.grim') - BODY, both_sides_truth(), 1e-3)
+        for axis in 'xyz' if hasattr(panel.vehicle_feature_controls['point']['mirror'], 'axes') else 'x':
+            for kind, name in (('point', 'latch'), ('point', 'stud'), ('line', 'weld')):
+                set_mirror(kind, name, axis)
+            both = build(f'both_{axis}.grim')
+            p.value(f'tab, total field with parts mirrored across {axis}', both)
+            near(f'tab: parts mirrored across {axis} are exact', both - BODY, both_sides_truth(axis), 1e-3)
+
+# --- whole responses, added in the Plotting tab ------------------------------
 
 
-def pick(item, words):
-    """Pick a line of the node's context menu."""
-    class Menu(QMenu):                              # exec cannot be replaced on QMenu itself
-        def exec(self, *place):
-            return next(line for line in self.actions() if line.text().startswith(words) and line.isEnabled())
-
-    assembly_tree.QMenu = Menu
-    tree._on_context_menu(tree.visualItemRect(item).center())
-
-
-def new_node(button, name):
-    """Press + Root or + Branch and type a name."""
-    button.click()
+def add_rows(button, *grids):
+    """Press a button of the datasets for these responses. Returns the new one, or None and what the window says."""
+    from PySide6.QtCore import QItemSelectionModel
+    table, first = window.table, window.table.rowCount()
+    for number, grid in enumerate(grids):
+        window._add_dataset_row(grid, f'{button} {first + number}', '', file_name='')
+    table.clearSelection()
+    for row in range(first, table.rowCount()):
+        table.selectionModel().select(table.model().index(row, 0), QItemSelectionModel.Select | QItemSelectionModel.Rows)
     p.pump()
-    editor = tree.findChild(QLineEdit)
-    editor.setText(name)
-    QTest.keyClick(editor, Qt.Key_Return)
+    count = table.rowCount()
+    getattr(window, button).click()
+    p.pump(lambda: not window._background_job_active(), timeout=20, what='the sum')
     p.pump()
-    return tree.findItems(name, Qt.MatchExactly | Qt.MatchRecursive)[0]
+    if table.rowCount() == count:
+        return None, window.status.currentMessage()
+    return table.item(count, 0).data(Qt.UserRole), window.status.currentMessage()
 
 
-def fill(item, parts):
-    """Drop files on a node and set how each is added. parts maps a file name to field or power."""
-    before = item.childCount()
-    drop(item, parts)
-    for i, mode in enumerate(parts.values(), before):
-        pick(item.child(i), MODES[mode])
-    return item
-
-
-def combine(item, alignment='Strict'):
-    """Press Build Platform. Returns the result and the notes shown, or None and the reason it was refused."""
-    def answer(dialog):
-        next(b for b in dialog.findChildren(QRadioButton) if b.text().startswith(alignment)).setChecked(True)
-        return QDialog.Accepted
-
-    p.on_dialog['BuildDialog'] = answer
-    rows, printed, shown = window.table.rowCount(), io.StringIO(), []
-    window.status.messageChanged.connect(shown.append)
-    tree.setCurrentItem(item)
-    with contextlib.redirect_stdout(printed):
-        tree_panel.btn_build.click()
-        p.pump(lambda: tree_panel._build_thread is None, timeout=20, what='the tree')
-    window.status.messageChanged.disconnect(shown.append)
-    if window.table.rowCount() == rows:
-        # Main prints the reason to the console and shows nothing in the window.
-        refusals.append('console' if printed.getvalue() else 'window')
-        return None, printed.getvalue() or '\n'.join(text for text in shown if text.startswith('Build failed'))
-    notes = [box for box in tree_panel.findChildren(QMessageBox) if box.isVisible()]
-    for box in notes:
-        box.close()
-    return window.table.item(rows, 0).data(Qt.UserRole), '\n'.join(box.text() for box in notes)
-
-
-def try_parts(name, parts, alignment='Strict'):
-    """Combine files under a new root and record the notes."""
-    result, notes = combine(fill(new_node(tree_panel.btn_add_root, name), parts), alignment)
-    p.text(f'tree, {name}, notes', without_digests(notes))
-    return result
-
-
-with p.step('tree: fields and powers'):
-    from GRIM_Backend.assembly import tree as assembly_tree
+with p.step('whole responses added in Plotting'):
     from GRIM_Backend.datasets.transforms import translate_phase_center
-    from PySide6.QtCore import QMimeData, QPointF, QUrl
-    from PySide6.QtGui import QDropEvent
-    from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QDialog, QLineEdit, QMenu, QMessageBox, QRadioButton
-    tree_panel, refusals = space.assembly_tree_panel, []
-    tree = tree_panel.tree
-    space.btn_preview_layers.click()                    # opens the window that holds the tree
+    tabs.setCurrentIndex(0)
     p.pump()
-    A, B, R = body_field(), pod_field(), rain_power()
-    response_file('hull.grim', A)
-    response_file('pod.grim', B)
-    response_file('rain.grim', R)
-    result = try_parts('two fields', {'hull.grim': 'field', 'pod.grim': 'field'})
-    p.value('tree, sum of two fields', result.rcs)
-    near('tree: fields add with their phases', result.rcs, A + B, 1e-6)
-    result = try_parts('two powers', {'hull.grim': 'power', 'pod.grim': 'power'})
-    near('tree: powers add without phases', result.power, abs(A) ** 2 + abs(B) ** 2, 1e-6)
-    p.check('tree: a sum of powers has no phase', np.isnan(result.phase).all())
-    result = try_parts('fields and a power', {'hull.grim': 'field', 'pod.grim': 'field', 'rain.grim': 'power'})
-    p.value('tree, power of two fields and a power', result.power)
-    near('tree: a power adds to the size of the field sum', result.power, abs(A + B) ** 2 + R, 1e-6)
-    root = fill(new_node(tree_panel.btn_add_root, 'wet pod on a hull'), {'hull.grim': 'field'})
-    tree.setCurrentItem(root)
-    fill(new_node(tree_panel.btn_add_branch, 'wet pod'), {'pod.grim': 'field', 'rain.grim': 'power'})
-    result, notes = combine(root)
-    p.text('tree, wet pod on a hull, history', result.history)
-    near('tree: a branch without phase is added as a power', result.power, abs(A) ** 2 + abs(B) ** 2 + R, 1e-6)
-    # Recorded, not judged: main adds a branch with a single field in it as a power, without a note.
-    tree.findItems('rain', Qt.MatchExactly | Qt.MatchRecursive)[-1].setCheckState(2, Qt.Unchecked)
-    result, notes = combine(root)
-    p.value('tree, power of a field and a branch with one field', result.power)
-    p.text('tree, a field and a branch with one field, history', result.history)
-
-with p.step('tree: a part turned and moved'):
+    A = point_targets(AZ, EL, GHZ, POLS)
+    RcsGrid(AZ, EL, GHZ, list(POLS), rcs=A, units=SIGMA_3D).save('hull.grim')
     turned = RcsGrid.load('hull.grim').shift_azimuth(90.).wrap_azimuth('0_360')
     translate_phase_center(turned, x_m=-.35, y_m=.2, z_m=-.1).save('moved.grim')
-    result = try_parts('a part turned and moved', {'hull.grim': 'field', 'moved.grim': 'field'})
-    d, k = looks(AZ, EL)[0], wavenumber(GHZ)
-    path = d @ [.2, .35, .1]                            # .35 m to the nose, .2 m to the right, .1 m up
-    near('tree: a part turned by 90 deg and moved is exact', result.rcs,
-         A + np.roll(A, 9, 0) * np.exp(2j * k * path[..., None])[..., None], 1e-6)
-
-with p.step('tree: alignment'):
-    fine_az, fine_el, swapped = np.arange(5., 185., 5.), np.array([10., 20., 35.]), ('HH', 'VV')
-    response_file('fine.grim', pod_field(fine_az, fine_el, swapped), fine_az, fine_el, swapped)
-    parts = {'hull.grim': 'field', 'fine.grim': 'field'}
-    for alignment in ('Strict', 'Interpolate'):
-        p.check(f'tree: {alignment} refuses fields on other samples', try_parts(f'other samples, {alignment}', parts, alignment) is None)
-    result = try_parts('other samples, Intersect', parts, 'Intersect')
-    p.value('tree, sum at the shared samples', result.rcs)
-    p.check('tree: Intersect keeps the shared samples', np.array_equal(result.azimuths, AZ[:18])
-            and np.array_equal(result.elevations, EL[1:]) and sorted(result.polarizations) == ['HH', 'VV'])
-    near('tree: Intersect adds the matching samples', result.rcs, (A + B)[:18, 1:][..., [POLS.index(q) for q in result.polarizations]], 1e-6)
-    coarse_az, coarse_el = np.arange(0., 361., 24.), np.array([-30., 40.])
-    response_file('coarse.grim', rain_power(coarse_az, coarse_el), coarse_az, coarse_el)
-    result = try_parts('powers, Interpolate', {'rain.grim': 'power', 'coarse.grim': 'power'}, 'Interpolate')
-    p.value('tree, sum of powers read between samples', result.power)
-    near('tree: Interpolate is exact for a linear power', result.power, 2 * R, 1e-6)
-    # The next two are recorded, not judged: main fills the hole, and keeps half of the turn.
-    holed = coarse_az[(coarse_az < 100) | (coarse_az > 260)]
-    response_file('holed.grim', rain_power(holed, coarse_el), holed, coarse_el)
-    result = try_parts('a sweep with a hole, Interpolate', {'rain.grim': 'power', 'holed.grim': 'power'}, 'Interpolate')
-    p.value('tree, azimuths kept beside a sweep with a hole', result.azimuths)
-    signed = np.arange(-175., 180., 10.)
-    response_file('signed.grim', pod_field(signed), signed)
-    result = try_parts('0 to 360 beside -180 to 180, Intersect', {'hull.grim': 'field', 'signed.grim': 'field'}, 'Intersect')
-    p.value('tree, azimuths kept beside a sweep from -180 to 180', result.azimuths)
-    near('tree: a sweep from -180 to 180 adds at the right looks', result.rcs, (A + B)[np.isin(AZ, result.azimuths)], 1e-6)
-
-with p.step('tree: labels and conventions'):
-    response_file('hv.grim', B, pols=('VV', 'HH', 'HV'))
-    result = try_parts('HV beside VH, Intersect', {'hull.grim': 'field', 'hv.grim': 'field'}, 'Intersect')
-    near('tree: HV and VH are one channel', result.rcs, A + B, 1e-6)
-    for name, extra in (('time plus', dict(time_convention='exp(+jwt)')), ('time minus', dict(time_convention='exp(-jwt)')),
-                        ('origin at the nose', dict(phase_reference='nose', time_convention='exp(+jwt)')),
-                        ('V up', dict(polarization_basis='grim_conic_spherical_vh_v1')), ('V down', dict(polarization_basis='radar earth-frame V/H'))):
-        response_file(f'{name}.grim', B, **extra)
-    p.check('tree: fields with opposite time conventions are refused',
-            try_parts('opposite time conventions', {'time plus.grim': 'field', 'time minus.grim': 'field'}) is None)
-    near('tree: parts with other phase origins add as they are',
-         try_parts('other phase origins', {'time plus.grim': 'field', 'origin at the nose.grim': 'field'}).rcs, 2 * B, 1e-6)
-    result = try_parts('opposite V directions', {'V down.grim': 'field', 'V up.grim': 'field'})
-    p.value('tree, sum of fields with opposite V directions', result.rcs)
-    near('tree: the V direction does not change VV and HH', result.rcs[..., :2], 2 * B[..., :2], 1e-6)
-
-with p.step('tree: whole vehicles'):
-    result = try_parts('body and parts', {'body.grim': 'field', PARTS: 'field'})
-    near('tree: a body and its parts give the vehicle', result.rcs, field('vehicle.grim') * np.sqrt(4 * np.pi), 1e-6)
-    # A GHOST body without cross-pol, whose zeros are stored as +0 or as -0.
-    for sign, word in ((1, 'plus'), (-1, 'minus')):
-        raw = np.concatenate([BODY[..., :2], np.zeros((*BODY.shape[:3], 1))], -1)
-        real = raw.real * [1, 1, sign]
-        body_file(f'{word}.grim', scale=np.array([1, 1, 0]), **GHOST_FIELD, rcs_amp_real=real, rcs_amp_imag=raw.imag)
-        place(f'{word}_vehicle.grim', base_grim=f'{word}.grim', **POINTS)
-    for name, parts in (('two vehicles with one body', ('vehicle.grim', 'variant.grim')), ('a vehicle and its own body', ('plus_vehicle.grim', 'plus.grim')),
-                        ('the same parts twice', ('vehicle.grim', PARTS))):
-        p.check(f'tree: {name} is refused', try_parts(name, dict.fromkeys(parts, 'field'), 'Intersect') is None)
-    # Recorded, not judged: main lets the same body in twice when its zeros are negative.
-    p.value('tree, a vehicle and its own body with negative zeros is accepted',
-            try_parts('a body with negative zeros', dict.fromkeys(('minus_vehicle.grim', 'minus.grim'), 'field')) is not None)
-    p.text('tree, where a refused build says why', ', '.join(sorted(set(refusals))))
-
-with p.step('tree: leave out, copy, save and open'):
-    root = tree.findItems('fields and a power', Qt.MatchExactly)[0]
-    pick(root, 'Duplicate')
-    copy = tree.findItems('fields and a power Copy', Qt.MatchExactly)[0]
-    copy.child(1).setCheckState(2, Qt.Unchecked)
-    near('tree: a part without Use is left out', combine(copy)[0].power, abs(A) ** 2 + R, 1e-6)
-    near('tree: the original of a copy is unchanged', combine(root)[0].power, abs(A + B) ** 2 + R, 1e-6)
-
-    def outline(item, depth=0):
-        yield '  ' * depth + ' | '.join([item.text(0), item.text(1), str(item.checkState(2).name)])
-        for i in range(item.childCount()):
-            yield from outline(item.child(i), depth + 1)
-
-    def outlines():
-        """Every response in the tree. The tree also lists the parts drawn in 3-D, which are not saved."""
-        roots = [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
-        return '\n'.join(line for root in roots if assembly_tree._preview_key(root) is None for line in outline(root))
-
-    before = outlines()
-    p.text('tree, all nodes', before)
-    p.files.append(p.work / 'vehicle.asy')
-    tree_panel.btn_save.click()
-    tree.clear()
-    p.files.append(p.work / 'vehicle.asy')
-    tree_panel.btn_load.click()
-    p.pump()
-    p.check('tree: a saved tree opens with the same nodes', outlines() == before)
-    near('tree: a saved tree builds the same power', combine(tree.findItems('fields and a power Copy', Qt.MatchExactly)[0])[0].power, abs(A) ** 2 + R, 1e-6)
-    (p.work / 'broken.asy').write_text((p.work / 'vehicle.asy').read_text().replace('"version": 5', '"version": 99'))
-    p.files.append(p.work / 'broken.asy')
-    tree_panel.btn_load.click()
-    p.pump()
-    p.check('tree: a file that cannot be read leaves the tree alone', outlines() == before)
-
-    # The layout of a tree saved by main, version 5. A response is stored as a whole .grim file.
-    def leaf(name, **more):
-        data = base64.b64encode((p.work / f'{name}.grim').read_bytes()).decode()
-        return {**dict(name=name, type='leaf', included=True, visible=True, mode='coh', dataset=name, children=[], data=data), **more}
-
-    aft = dict(name='aft', type='branch', included=True, visible=True, mode='coh', children=[leaf('pod'), leaf('hull', included=False)])
-    old = dict(name='old', type='root', included=True, visible=True, children=[leaf('hull'), leaf('rain', mode='incoh'), aft])
-    (p.work / 'old.asy').write_text(json.dumps(dict(version=5, tree=[old])))
-    p.files.append(p.work / 'old.asy')
-    tree_panel.btn_load.click()
-    p.pump()
-    near('tree: a tree saved by main builds what it asks for', combine(tree.findItems('old', Qt.MatchExactly)[0])[0].power, abs(A + B) ** 2 + R, 1e-6)
+    result, said = add_rows('btn_coherent_add', RcsGrid.load('hull.grim'), RcsGrid.load('moved.grim'))
+    path = looks(AZ, EL)[0] @ [.2, .35, .1]             # .35 m along +y, .2 m along +x, .1 m up
+    near('Plotting: a part turned by 90 deg and moved is exact', result.rcs,
+         A + np.roll(A, 9, 0) * np.exp(2j * wavenumber(GHZ) * path[..., None])[..., None], 1e-6)
+    result, said = add_rows('btn_coherent_add', RcsGrid.load('body.grim'), RcsGrid.load(PARTS))
+    p.text('Plotting, a body and its parts are added', said)
+    near('Plotting: a body and its parts give the vehicle', result.rcs, field('vehicle.grim') * np.sqrt(4 * np.pi), 1e-6)
+    for name, files in (('two vehicles with one body', ('vehicle.grim', 'by_hand.grim')), ('a vehicle and its own body', ('vehicle.grim', 'body.grim')),
+                        ('a vehicle and its own parts', ('vehicle.grim', PARTS))):
+        result, said = add_rows('btn_coherent_add', *map(RcsGrid.load, files))
+        p.value(f'Plotting, {name}: it adds them', result is not None)
+        p.text(f'Plotting, {name}', without_digests(said))
 
 p.finish()

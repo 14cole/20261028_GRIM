@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`3cb0dc15`](https://github.com/14cole/20261028_GRIM/commit/3cb0dc15f8cf10fb8dc29a26beca06603ca26724). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last fourteen updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`95c238c8`](https://github.com/14cole/20261028_GRIM/commit/95c238c859a3f442865f67b12376d7fb5eaa337f). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last fourteen updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -44,11 +44,9 @@ Last updated 2026-12-27 20:09 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-138 | **Plotting, ISAR** · Phase and polarization views: no old plot under "Analysis unavailable" | [`0242e313`](https://github.com/14cole/20261028_GRIM/commit/0242e313d272c1e5e9f3604bbce43959f6e80306) | Approved | Tested on Linux and Windows together with the others, no difference in any recorded result. |
-| UPD-140 | **Plotting, ISAR** · Plotting: errors that can be read in every theme, and clearer empty phase residuals | [`3ed66134`](https://github.com/14cole/20261028_GRIM/commit/3ed661340f309a485eaff62aa0725b4f3609e802) | Approved | Tested on Linux and Windows together with the others, no difference in any recorded result. |
-| UPD-141 | **Plotting, ISAR** · Plotting: I/Q overlay and I/Q difference say which dataset has no data at the common samples | [`6641267f`](https://github.com/14cole/20261028_GRIM/commit/6641267f65eab1844d3bca7720a3d3950515cf4e) | Approved | Tested on Linux and Windows together with the others, no difference in any recorded result. |
-| UPD-142 | **Assembly** · Assembly: an eye hides a part in the 3-D view | [`619d84ea`](https://github.com/14cole/20261028_GRIM/commit/619d84ea712fd9ceb500b52663f025b3dadf11d1) | Approved | Tested on Linux and Windows together with the others, no difference in any recorded result. |
 | UPD-143 | **Assembly** · Assembly: the Combine datasets window is gone | [`e7048c1d`](https://github.com/14cole/20261028_GRIM/commit/e7048c1dea36a71df5f569be4d3b51f486e09db9) | In review | After UPD-142, on which it stands. It removes a feature and a file format, which the owner decides: the submission says that the owner asked for it. |
+| UPD-144 | **Assembly** · Assembly: choose the axis that a part is mirrored across | [`269cc3db`](https://github.com/14cole/20261028_GRIM/commit/269cc3dbde7a7470188339d8c01ef4f28810b6e7) | Submitted | Checks |
+| UPD-145 | **Plotting, ISAR** · Plotting: each picture of a sweep shows its step, and clearer messages in the analysis views | [`ab360727`](https://github.com/14cole/20261028_GRIM/commit/ab360727e919857298e7086333fcb71fa8361779) | Submitted | Checks |
 
 ## Skeptical review of `main`
 
@@ -63,11 +61,15 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 138, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 142, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-142 | **Assembly** · Assembly: an eye hides a part in the 3-D view | [`95c238c8`](https://github.com/14cole/20261028_GRIM/commit/95c238c859a3f442865f67b12376d7fb5eaa337f) | 2026-12-27 |
+| UPD-141 | **Plotting, ISAR** · Plotting: I/Q overlay and I/Q difference say which dataset has no data at the common samples | [`bcc72ad4`](https://github.com/14cole/20261028_GRIM/commit/bcc72ad43fcb59fdb53d4c9b6b419f928e045a60) | 2026-12-27 |
+| UPD-140 | **Plotting, ISAR** · Plotting: errors that can be read in every theme, and clearer empty phase residuals | [`ba301056`](https://github.com/14cole/20261028_GRIM/commit/ba3010562f0681383af8df30df7972bea5bad90b) | 2026-12-27 |
 | UPD-139 | **Assembly** · Assembly and PO Solver: texts and arrows that can be read on Windows Classic | [`3cb0dc15`](https://github.com/14cole/20261028_GRIM/commit/3cb0dc15f8cf10fb8dc29a26beca06603ca26724) | 2026-12-27 |
+| UPD-138 | **Plotting, ISAR** · Phase and polarization views: no old plot under "Analysis unavailable" | [`1f40a22f`](https://github.com/14cole/20261028_GRIM/commit/1f40a22f89c7ca72e21ac9d8cef1d8f4a9ce7a2f) | 2026-12-27 |
 | UPD-137 | **Plotting, ISAR** · Phase views say when datasets A and B have no common sample | [`66b4e975`](https://github.com/14cole/20261028_GRIM/commit/66b4e975c98e9210f5601e1699390148588998f4) | 2026-12-27 |
 | UPD-136 | **Plotting, ISAR** · Held phase curves: the title stays apart from the y label, and clearer words | [`f5fb850f`](https://github.com/14cole/20261028_GRIM/commit/f5fb850f6e3f87b2e6f2036e1c13e1860b9e7601) | 2026-12-27 |
 | UPD-135 | **Plotting, ISAR** · Phase views keep the chosen datasets, channel and angle, and every held curve | [`0a22ef08`](https://github.com/14cole/20261028_GRIM/commit/0a22ef08e7d577e868e655a9f50b7c477eef657d) | 2026-12-27 |
@@ -93,10 +95,6 @@ The latest 30 of 138, newest first. [All of them](https://github.com/14cole/2026
 | UPD-115 | **Assembly** · Assembly: gaps and seams from two files, and what a winged rocket showed | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
 | UPD-114 | **Assembly** · PO Solver: GHOST can solve the round body of a rocket | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
 | UPD-113 | **Assembly** · PO Solver and Assembly: the four small points after UPD-103, 104 and 106 | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
-| UPD-112 | **Plotting, ISAR** · Merged and swapped files keep the right body axes, and Interp Az and Phase Center follow the file | [`4892f570`](https://github.com/14cole/20261028_GRIM/commit/4892f570c0c7bfe1976bc737246885a77d53b21a) | 2026-12-27 |
-| UPD-111 | **All tabs** · US English: check instead of tick, and the last names in the code | [`6c231f85`](https://github.com/14cole/20261028_GRIM/commit/6c231f85d3c2033ef3240415db806b87b71b75ec) | 2026-12-26 |
-| UPD-110 | **All tabs** · US English in Plotting's files, and a decimal point only in the Waterfall cuts | [`04e52ac9`](https://github.com/14cole/20261028_GRIM/commit/04e52ac9802e9d088636d69d1ff5ffe5d1b235fb) | 2026-12-26 |
-| UPD-109 | **Plotting, ISAR** · The I/Q views no longer freeze at strong zoom or with almost equal runs | [`70ddd7bc`](https://github.com/14cole/20261028_GRIM/commit/70ddd7bc1748d7ea098bdae109778df4143af178) | 2026-12-26 |
 
 ## Questions for the owner
 
