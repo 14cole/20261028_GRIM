@@ -276,6 +276,6 @@ def render(self) -> None:
             shared_label=self._display_axis_label(datasets),
             labels=[self._display_axis_label([(p["name"], p["dataset"])]) for p in panels],
             can_select=can_select if show_cuts or callable(getattr(controls, "bind", None)) else lambda: True)
-        self._show_plot_status("Waterfall updated." + (" Skipped: " + ", ".join(skipped) if skipped else ""))
+        self._show_plot_status("Waterfall updated." + (" Skipped: " + ", ".join(skipped) if skipped else ""), drawn=True)
 
     return self._submit_plot_preparation(request, compute, publish, cells=total_source)

@@ -139,6 +139,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         self._cleared_limits = None, []     # The view and the limits of the plot before an unavailable analysis.
         self._analysis_runner = PlotJobRunner(self)
         self._analysis_runner.publication_failed.connect(lambda error: self._show_analysis_error(self.active_key or 'phase', error))
+        self._waiting_slider_step = None
         self._cut_cache = {}
         self._datasets, self._samples, self._regions = [], {}, {}
         self._region_context = None
@@ -382,7 +383,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         self.settings_button.setChecked(True)
         self.settings_button.setVisible(not self._image_measurement_active)
         if self._image_measurement_active:
-            self._analysis_runner.cancel()
+            self._cancel_analysis()
             self._remove_overlays()
             self.results_button.setChecked(False)
             self.results.hide(); self.canvas.show()
@@ -410,7 +411,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if self._image_measurement_active:
             self.image_measurement.open()
             return
-        self._analysis_runner.cancel()
+        self._cancel_analysis()
         self._cut_cache = {}
         old_line = self.trace_combo.currentData()
         prefer_native = self.active_key == "measure" and self._prefer_native_source
@@ -700,14 +701,14 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         # Dataset B can lack the place at which A is shown instead of the chosen one.
         self.summary.setText((self._missing_note if native else str)(f"Analysis unavailable: {error}"))
         self._mark_summary(True)
-        if key != "measure" and self.owner.plot_figure is self.figure and key in (self.active_key, self._analysis_hidden_replot):
+        shown = self.owner.plot_figure is self.figure and key in (self.active_key, self._analysis_hidden_replot)
+        if shown and key != "measure":
             self._clear_old_plot(key)
+        if shown and (key != "measure" or self._is_measure_step()):
             status = getattr(self.owner, "status", None)
             if status is not None:
                 status.showMessage(self.summary.text())     # The panel can be closed.
-            finished = getattr(self.owner, "_slider_frame_finished", None)
-            if callable(finished):
-                finished(False)     # The slider looks for "updated" in the status bar, which a dataset's name can contain.
+            self._end_slider_step(False)
         self.canvas.draw_idle()
 
     def _clear_old_plot(self, key):
@@ -728,6 +729,23 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 if callable(step): step(**options)
         finally:
             self._rendering = False
+
+    def _is_measure_step(self):
+        """Whether the slider moves the cut that Measure draws itself, and not a plot with a measured trace."""
+        return getattr(self.owner, "_slider_dispatching", False) and self.owner.last_plot_mode == "engineering_measure"
+
+    def _cancel_analysis(self):
+        """Stop the analysis in the background. The slider's step that waits for it ends without a plot."""
+        self._analysis_runner.cancel()
+        token, self._waiting_slider_step = self._waiting_slider_step, None
+        if token is not None:
+            self._end_slider_step(False, token)
+
+    def _end_slider_step(self, drawn, token=None):
+        """Tell the slider, Play, and the export of a sweep whether the step has its plot. Then they go on, or stop."""
+        finished = getattr(self.owner, "_slider_frame_finished", None)
+        if callable(finished):
+            finished(drawn, token)
 
     def _invalidate_recipe(self):
         self.owner.last_python_plot_spec = None
@@ -789,21 +807,35 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         def publish(result, error):
             active = self.active_key == key or (self.active_key is None and getattr(self, '_analysis_hidden_replot', None) == key)
             if self.owner.plot_figure is not figure or not active or generation != int(getattr(self.owner, '_plot_render_generation', 0)):
-                return
+                return False
             if error is not None:
                 self._show_analysis_error(key, error)
-                return
+                return False
             self._iq_repeat_skipped = result.get('skipped', [])
             self._render_diagnostic(key, prepared=result)
+            return True
         requests = [request, *channels.values(), *(item for _, item in repeat_requests)]
         if reference is not None: requests.append(reference)
         cells = sum(len(item.selected) if item.selected is not None else len(item.dataset.get_axis(item.axis)) for item in requests)
-        self._analysis_runner.cancel()
+        self._cancel_analysis()
         if cells <= int(getattr(self, '_analysis_async_threshold', 25_000)) and not self._analysis_runner.busy:
             publish(compute(lambda: False), None)
         else:
             self.summary.setText('Preparing native analysis…')
-            self._analysis_runner.submit(compute, publish)
+            step = getattr(self.owner, '_slider_request', None) if getattr(self.owner, '_slider_dispatching', False) else None
+            if step is None:
+                self._analysis_runner.submit(compute, publish)
+                return
+            token = self.owner._slider_async_token = self._waiting_slider_step = step[0]
+            def finish_step(result, error):
+                self._waiting_slider_step = None
+                self.owner._slider_dispatching = True     # The plot belongs to this step and doesn't end it.
+                try:
+                    drawn = publish(result, error)
+                finally:
+                    self.owner._slider_dispatching = False
+                self._end_slider_step(drawn, token)
+            self._analysis_runner.submit(compute, finish_step)
 
     def _render_diagnostic(self, key, *, prepared=None):
         if prepared is None:
@@ -899,7 +931,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             self.summary.setToolTip(self._panels[key][3].text())
             status = getattr(self.owner, "status", None)
             if status is not None:
-                status.showMessage("Phase analysis updated." if key == "phase" else "Polarization analysis updated.")
+                show = getattr(self.owner, "_show_drawn_plot_status", status.showMessage)
+                show("Phase analysis updated." if key == "phase" else "Polarization analysis updated.")
             self.canvas.draw_idle()
         except (ValueError, TypeError, IndexError, KeyError):
             self.figure._grim_engineering_signature = None
@@ -1109,6 +1142,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if width: summary += f" · Width {width['width']:.6g}"
         self.summary.setText(self._missing_note(summary) if source is None else summary)
         self.summary.setToolTip(note_text)
+        if self._is_measure_step():
+            self._end_slider_step(True)     # The status bar has no message of this plot.
         self.canvas.draw_idle()
 
     def _select_region(self, left, right):
@@ -1171,7 +1206,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
 
     def deactivate(self, *_args):
         if self._rendering: return
-        self._analysis_runner.cancel()
+        self._cancel_analysis()
         self._analysis_hidden_replot = None
         self._cut_cache = {}
         self._remove_overlays()

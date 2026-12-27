@@ -157,7 +157,8 @@ is shown, and the line above the plot says so. With **Hold**, another Dataset A,
 Reference B, channel, or coordinate adds a curve. A and B are compared at the
 samples that both have. If there are none, as with steps of 8.0, 8.2 and of 8.1,
 8.3 GHz, the line above the plot says that there is nothing to compare. It also
-says so if one of them has no data or no phase there.
+says so if one of them has no data or no phase there. A view of the phase or of
+I/Q that shows only Dataset A says if A has none.
 
 If a phase or polarization analysis is unavailable, the line above the plot says
 why, and the previous plot is cleared. With **Hold**, the curves of this view stay.

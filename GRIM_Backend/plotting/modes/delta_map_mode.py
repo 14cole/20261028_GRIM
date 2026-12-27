@@ -351,5 +351,5 @@ def _display(self, result, options):
     self.hover_readout.setText(cell_text(result, result.x[0], result.y[0]))
     self.plot_canvas.draw_idle()
     note = " Cell labels are hidden above 200 cells." if options["show_values"] and result.delta_db.size > MAX_CELL_LABELS else ""
-    self.status.showMessage(f"Delta Map updated: {result.valid_count:,}/{result.delta_db.size:,} paired cells; A - B in dB.{note}")
+    self._show_drawn_plot_status(f"Delta Map updated: {result.valid_count:,}/{result.delta_db.size:,} paired cells; A - B in dB.{note}")
     self._refresh_display_reduction_notice()

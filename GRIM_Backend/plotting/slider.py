@@ -208,6 +208,7 @@ class PlotSliderMixin:
         self._slider_request = (token, bar)
         self._slider_dispatching = True
         self._slider_async_token = None
+        self._drawn_plot_status = None     # That of the step before.
         bar.render_started()
         blocked = widget.blockSignals(True)
         try:
@@ -258,7 +259,7 @@ class PlotSliderMixin:
             else:
                 self._tag_plot_slider_artists(before)
         if self._slider_async_token is not token:
-            self._slider_frame_finished("updated" in self.status.currentMessage().lower(), token)
+            self._slider_frame_finished(self._plot_is_drawn(), token)
 
     def _slider_frame_finished(self, ok, token=None):
         request = getattr(self, "_slider_request", None)

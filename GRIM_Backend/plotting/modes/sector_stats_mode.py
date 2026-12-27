@@ -339,7 +339,7 @@ def _display(self, prepared, omitted, *, series_count, box_count, skipped, datas
     status = f"Sector statistics ({box_count} boxes, {tag}) plot updated."
     if skipped:
         status = f"{status[:-1]} Skipped: {', '.join(skipped)}."
-    self._show_plot_status(status)
+    self._show_plot_status(status, drawn=True)
 
 
 def table_text(table) -> str:

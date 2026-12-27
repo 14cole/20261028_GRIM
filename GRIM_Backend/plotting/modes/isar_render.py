@@ -845,4 +845,4 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
         notes.append("skipped incompatible selections: " + ", ".join(params["skipped_datasets"]))
     if notes:
         parts.append(" — " + ", ".join(notes))
-    self._show_plot_status("".join(parts))
+    self._show_plot_status("".join(parts), drawn=True)

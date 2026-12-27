@@ -41,6 +41,8 @@ def dataset_cut(dataset, axis="frequency", *, azimuth_index=0, elevation_index=0
     if axis not in numeric_axes:
         raise ValueError("axis must be azimuth, elevation, or frequency")
     labels = [str(value).upper() for value in dataset.polarizations]
+    if str(polarization).upper() not in labels:
+        raise ValueError(f"{label} has no {polarization} channel.")
     pol_index = labels.index(str(polarization).upper())
     indices = [int(azimuth_index), int(elevation_index), int(frequency_index), pol_index]
     axis_values = np.asarray(dataset.get_axis(axis))
@@ -381,16 +383,31 @@ def nothing_usable(left, right, region=None, *, zeros=False):
         x = left.x[indices[0]]
         indices = [index[(x >= min(region)) & (x <= max(region))] for index in indices]
         where += " in the region"
-    names, without = [cut.label.rsplit(" | ", 2)[0] for cut in (left, right)], {}
-    for name, cut, index in zip(names, (left, right), indices):
-        if not np.any(np.isfinite(cut.field[index]) & (zeros | (cut.field[index] != 0))):
-            without.setdefault("phase" if np.any(np.isfinite(cut.power[index])) else "data", []).append(name)
-    if without:
-        said = " and ".join(f"{' and '.join(each)} {'has' if len(each) == 1 else 'have'} no {what}"
-                            for what, each in without.items())
+    said = without_phase((left, right), indices, zeros=zeros)
+    if said:
         axis = {"frequency": "frequencies"}.get(left.axis, left.axis + "s")
         return f"{said} at the common {axis}{where}, so there is nothing to compare."
+    names = [cut.label.rsplit(" | ", 2)[0] for cut in (left, right)]
     return f"{' and '.join(names)} have no usable phase at the same {left.axis}{where}, so there is nothing to compare."
+
+
+def without_phase(cuts, indices, *, zeros=False):
+    """Name the cuts without a phase at these samples, as in "A has no data and B has no phase", or ""."""
+    without = {}
+    for cut, index in zip(cuts, indices):
+        if not np.any(np.isfinite(cut.field[index]) & (zeros | (cut.field[index] != 0))):
+            name = cut.label.rsplit(" | ", 2)[0]
+            without.setdefault("phase" if np.any(np.isfinite(cut.power[index])) else "data", []).append(name)
+    return " and ".join(f"{' and '.join(each)} {'has' if len(each) == 1 else 'have'} no {what}"
+                        for what, each in without.items())
+
+
+def nothing_to_show(cut, region=None, *, zeros=False, missing="curve"):
+    """What to say if a view of the phase, or of I/Q, has nothing to show of a cut, or None."""
+    index = np.isfinite(cut.x) if region is None else (cut.x >= min(region)) & (cut.x <= max(region))
+    said = without_phase([cut], [index], zeros=zeros)
+    where = ("" if cut.whole else " among the selected samples") + ("" if region is None else " in the region")
+    return f"{said}{where}, so it has no {missing}." if said else None
 
 
 def phase_residual(left, right, *, floor_db=-60., maximum_gap=None, region=None):
