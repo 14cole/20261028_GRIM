@@ -35,6 +35,13 @@ class _NumberSpin(QDoubleSpinBox):
         return f"{value:.10g}"
 
 
+def own_place(legend, placed):
+    """Whether a legend stands where the layout has put it, or put nothing yet, and not where the user dragged it."""
+    # A click ends with the place of the legend rounded, a drag with another one.
+    return not legend.get_animated() and not (isinstance(legend._loc, tuple) and (
+        placed is None or not np.allclose(legend._loc, placed, rtol=0., atol=1e-6)))
+
+
 class _LegendBesideLayout(ConstrainedLayoutEngine):
     """Keeps the legend of the I/Q plot beside it, where it covers no sample, and the axis label below the offset.
 
@@ -54,11 +61,9 @@ class _LegendBesideLayout(ConstrainedLayoutEngine):
         axis.labelpad = self._label_pad + room
         legend = axes.get_legend()
         shown = legend is not None and legend.get_visible()
-        # A click ends with the place of the legend rounded, a drag with another one.
-        own_place = shown and not legend.get_animated() and not (isinstance(legend._loc, tuple) and (
-            self._placed is None or not np.allclose(legend._loc, self._placed, rtol=0., atol=1e-6)))
+        own = shown and own_place(legend, self._placed)
         gap, full, height = .06 * figure.dpi, figure.bbox.width, figure.bbox.height / figure.dpi
-        if own_place and height != self.fitted_height:
+        if own and height != self.fitted_height:
             self.fitted_height = height
             legend = self.fit_legend()
         if shown:
@@ -68,7 +73,7 @@ class _LegendBesideLayout(ConstrainedLayoutEngine):
         for attempt in range(2):
             self.set(rect=(0., 0., 1. - room, 1.))
             super().execute(figure)
-            if not own_place:
+            if not own:
                 return
             parts = [ax.get_tightbbox(renderer, for_layout_only=True) for ax in figure.axes]
             parts.append(axis.label.get_window_extent(renderer))
@@ -191,7 +196,7 @@ def _scale_label(scaling, unit):
     return unit if scaling == "native" else ("fraction of common peak" if scaling == "common_peak" else "unit amplitude")
 
 
-_LEGEND_LINE = 30     # characters
+LEGEND_LINE = 30     # characters
 _BETWEEN = r"[\s_,;/|-]"     # words
 
 
@@ -207,11 +212,11 @@ def _cut(text, start, most):
 
 
 @lru_cache(8)
-def _shared_and_own(labels):
+def shared_and_own(labels, most=None):
     """What labels such as "name | HH | azimuth=0 deg, elevation=0 deg" have in common, and what each has of its own.
 
     Long names that begin or end alike, such as the runs of one day, share that. What is still long loses its middle,
-    but only where labels that differ still do.
+    but only where labels that differ still do. ``most`` characters are kept if that is enough.
     """
     parts = []
     for label in labels:
@@ -224,7 +229,7 @@ def _shared_and_own(labels):
             same[0] = False
         shared = [text for text, common in zip(parts[0], same) if common]
         names = [part[0] for part in parts]
-        if len(set(names)) > 1 and max(map(len, names)) > _LEGEND_LINE:
+        if len(set(names)) > 1 and max(map(len, names)) > LEGEND_LINE:
             # All words but the last one, so that an entry reads "… run 2".
             beginning = "".join(re.findall(rf"(?:(?!{_BETWEEN}).)*{_BETWEEN}+", os.path.commonprefix(names))[:-1])
             beginning = beginning if len(beginning) > 8 else ""
@@ -236,14 +241,26 @@ def _shared_and_own(labels):
             for part, name in zip(parts, names):
                 part[0] = ("… " if beginning else "") + name[:len(name) - len(ending)] + (" …" if ending else "")
         own = [" | ".join(text for text, common in zip(part, same) if not common) or part[0] for part in parts]
-    most = _LEGEND_LINE * 2 - 4 if len(labels) < 5 else _LEGEND_LINE
+    most = most or (LEGEND_LINE * 2 - 4 if len(labels) < 5 else LEGEND_LINE)
     while most < max(map(len, own)):
         for start in sorted(range(1, most - 3), key=lambda start: abs(start - most // 2 + 2)):
             cut = [_cut(text, start, most) for text in own]
             if len(set(cut)) == len(set(own)):
                 return shared, cut
-        most += _LEGEND_LINE // 2
+        most += LEGEND_LINE // 2
     return shared, own
+
+
+def legend_head(shared):
+    """The lines above the entries of a legend that name what these have in common."""
+    lines = [""]
+    for text in shared:
+        if lines[-1] and len(lines[-1]) + len(text) < LEGEND_LINE - 1:
+            lines[-1] += f", {text}"
+        else:
+            lines[-1] += "," if lines[-1] and not lines[-1].endswith("…") else ""
+            lines.append(text)
+    return "\n".join(line for text in lines for line in textwrap.wrap(text, LEGEND_LINE))
 
 
 def _view_limits(field):
@@ -564,22 +581,15 @@ class IQController:
         """Only what tells the entries apart. The head of the legend names what they have in common."""
         if self.mode == "iq_compensated": return "Original" if index == 0 else "Corrected"
         if self.mode == "iq_difference": return "A − B"
-        text = _shared_and_own(tuple(self._labels))[1][index]
+        text = shared_and_own(tuple(self._labels))[1][index]
         if self.mode == "iq_compare": text = ("A: " if index == 0 else "B: ") + text
-        return "\n".join(textwrap.wrap(text, _LEGEND_LINE))
+        return "\n".join(textwrap.wrap(text, LEGEND_LINE))
 
     def _add_legend(self, ax, *, show=True):
         """Show the legend, or keep how it is to look for when the Legend button is switched on."""
         options = ax._grim_legend_options = {"fontsize": "small"}
         if ax is self.iq_axes and self.mode in {"iq", "iq_compare", "iq_repeat"}:
-            lines = [""]
-            for text in _shared_and_own(tuple(self._labels))[0]:
-                if lines[-1] and len(lines[-1]) + len(text) < _LEGEND_LINE - 1:
-                    lines[-1] += f", {text}"
-                else:
-                    lines[-1] += "," if lines[-1] and not lines[-1].endswith("…") else ""
-                    lines.append(text)
-            head = "\n".join(line for text in lines for line in textwrap.wrap(text, _LEGEND_LINE))
+            head = legend_head(shared_and_own(tuple(self._labels))[0])
             options.update(title=head, title_fontsize="small", alignment="left")
         self._layout.fitted_height = None
         button = getattr(self.owner, "chk_plot_legend", None)

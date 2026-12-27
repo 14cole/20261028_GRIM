@@ -32,7 +32,7 @@ from GRIM_Backend.reports.figure_capture import PlotFigureSource
 from GRIM_Backend.reports.report import PlotSeries, PlotSpec, render_plot_png
 from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.ui.app import GrimCutWindow
-from GRIM_Backend.ui.iq_analysis import _shared_and_own
+from GRIM_Backend.ui.iq_analysis import shared_and_own
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES
 from GRIM_Backend.ui.sweep_export import SweepExporter
 
@@ -1311,6 +1311,121 @@ class Legends(WindowTestCase):
                     self.assertGreater(max(contrasts), 2.5)
 
 
+class PanelLegends(WindowTestCase):
+    """The views of Phase Analysis and Polarization with panels above each other."""
+    VIEWS = (("phase_analysis", "Magnitude + phase"), ("phase_analysis", "Frequency phase-slope fit"),
+             ("polarization", "Channel strengths / ratios"), ("polarization", "HV / VH reciprocity"),
+             ("polarization", "Channel phase difference"))
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        frequency, channels = np.linspace(8.0, 12.0, 41), np.arange(1.0, 5.0)
+        for run in (1, 2):
+            phase = 40.0 * frequency[:, None] * (0.1 * run + 0.03 * channels)
+            field = np.exp(1j * phase) * (1.0 + 0.5 * np.cos(6.0 * frequency[:, None] * channels)) / channels
+            self.add(RcsGrid([0.0, 1.0], [0.0], frequency, ["HH", "HV", "VH", "VV"], rcs=np.tile(field, (2, 1, 1, 1)),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), f"rocket_run_{run}")
+        self.select(0, 1)
+        for values in (self.window.list_pol, self.window.list_freq):
+            values.selectAll()
+
+    def show_view(self, page, name):
+        self.click(page)
+        analysis = self.window.inline_analysis
+        views = analysis.phase_view if page == "phase_analysis" else analysis.pol_view
+        self.assertGreaterEqual(views.findText(name), 0)
+        views.setCurrentIndex(views.findText(name))
+        self.update_view()
+
+    def update_view(self):
+        self.window.inline_analysis._queue_diagnostic(self.window.inline_analysis.active_key)
+        self.settle()
+        self.window.plot_canvas.draw()
+
+    def assert_apart(self):
+        figure = self.window.plot_figure
+        renderer = figure._get_renderer()
+        panels = [axes.get_tightbbox(renderer, for_layout_only=True) for axes in figure.axes]
+        titles = [axes.title.get_window_extent(renderer) for axes in figure.axes if axes.get_title()]
+        legends = [axes.get_legend().get_window_extent(renderer) for axes in figure.axes
+                   if axes.get_legend() is not None and axes.get_legend().get_visible()]
+        labels = [axes.yaxis.label.get_window_extent(renderer) for axes in figure.axes]
+        for number, legend in enumerate(legends):
+            for other in (*panels, *titles, *legends[:number]):
+                self.assertFalse(legend.overlaps(other))
+            self.assertGreaterEqual(min(legend.x0, legend.y0), -1.0)
+            self.assertLessEqual(legend.x1, figure.bbox.x1 + 1.0)
+        self.assertFalse(labels[0].overlaps(labels[1]))
+        return legends
+
+    def test_they_stand_beside_the_panels(self):
+        window = self.window
+        for page, name in self.VIEWS:
+            with self.subTest(name):
+                window.btn_hold.setChecked(False)
+                window.inline_analysis and window.inline_analysis.dataset_combo.setCurrentIndex(0)
+                self.show_view(page, name)
+                self.assertTrue(self.assert_apart())
+                texts = [text.get_text() for axes in window.plot_figure.axes if axes.get_legend() is not None
+                         for text in axes.get_legend().get_texts()]
+                self.assertFalse([text for text in texts if "rocket_run" in text])     # The title names it.
+                narrow = window.plot_ax.bbox.width
+                window.chk_plot_legend.setChecked(False)
+                window.plot_canvas.draw()
+                self.assertFalse(self.assert_apart())
+                self.assertGreater(window.plot_ax.bbox.width, 1.15 * narrow)
+                window.chk_plot_legend.setChecked(True)
+                window.plot_canvas.draw()
+                self.assertTrue(self.assert_apart())
+                self.assertAlmostEqual(window.plot_ax.bbox.width, narrow, delta=2.0)
+                # With Hold every entry names its dataset, and those of a dataset that is removed go.
+                window.btn_hold.setChecked(True)
+                window.inline_analysis.dataset_combo.setCurrentIndex(1)
+                self.update_view()
+                self.assertTrue(self.assert_apart())
+                for axes in window.plot_figure.axes:
+                    if axes.get_legend() is not None:
+                        texts = [text.get_text() for text in axes.get_legend().get_texts()]
+                        self.assertEqual(len(set(texts)), len(axes.lines))
+                        for run in (1, 2):
+                            self.assertEqual(sum(f"run_{run}" in text for text in texts), len(axes.lines) // 2)
+                window._remove_plot_dataset(window.plot_ax.lines[-1]._grim_dataset_key)
+                window.plot_canvas.draw()
+                self.assertTrue(self.assert_apart())
+
+    def test_y_labels_stay_apart(self):
+        for size in ((1500, 900), (1280, 720)):
+            self.window.resize(*size)
+            for page, name in (*self.VIEWS, ("phase_analysis", "Magnitude + phase")):
+                with self.subTest(name, size=size):
+                    self.show_view(page, name)
+                    self.assert_apart()
+        # In a high window they have their own size again.
+        self.window.resize(1500, 1600)
+        self.settle()
+        self.window.plot_canvas.draw()
+        self.assertEqual([axes.yaxis.label.get_fontsize() for axes in self.window.plot_figure.axes], [10.0, 10.0])
+
+    def test_a_dragged_one_stays_where_it_is(self):
+        self.show_view("phase_analysis", "Magnitude + phase")
+        canvas, legend = self.window.plot_canvas, self.window.plot_figure.axes[1].get_legend()
+        start = legend.get_window_extent()
+        x, y = start.x0 + start.width / 2.0, start.y1 - 8.0
+
+        def mouse(name, moved):
+            canvas.callbacks.process(name, MouseEvent(name, canvas, x - moved, y + moved, button=1))
+        for moved in (0.0, 60.0):     # A click alone moves nothing.
+            mouse("button_press_event", 0.0)
+            mouse("motion_notify_event", moved)
+            mouse("button_release_event", moved)
+            for _ in range(2):
+                canvas.draw()
+            self.assertIs(self.window.plot_figure.axes[1].get_legend(), legend)
+            self.assertAlmostEqual(legend.get_window_extent().x0, start.x0 - moved, delta=1.0)
+            self.assertAlmostEqual(legend.get_window_extent().y0, start.y0 + moved, delta=1.0)
+
+
 class PhaseAnalysisLegend(WindowTestCase):
     """The legend of the I/Q views lies beside the plot and names what tells the entries apart."""
 
@@ -1431,7 +1546,7 @@ class PhaseAnalysisLegend(WindowTestCase):
                              ([f"{'without' * 9}{letter}{'separator' * 9}" for letter in "ABCDE"], None),
                              ([f"{'a' * 40}{run} {'b' * 40}{run % 3}" for run in range(9)], None)):
             with self.subTest(names[0]):
-                shared, own = _shared_and_own(tuple(f"{name} | HH | azimuth=0 deg, elevation=0 deg" for name in names))
+                shared, own = shared_and_own(tuple(f"{name} | HH | azimuth=0 deg, elevation=0 deg" for name in names))
                 self.assertEqual(len(set(own)), len(names), own)
                 self.assertFalse([text for text in (*shared, *own) if "  " in text])
                 self.assertIn(first, (own[0], None))
