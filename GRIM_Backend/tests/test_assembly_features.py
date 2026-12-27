@@ -19,7 +19,7 @@ from GRIM_Backend.assembly.gaps import response_traits, subtract_gap
 from GRIM_Backend.assembly.line_points import Skin
 from GRIM_Backend.assembly.placed_points import check_points, lay_points, point_rows, read_points
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.datasets.transforms import crop_dataset, offset_db, shift_dataset, translate_phase_center
+from GRIM_Backend.datasets.transforms import crop_dataset, join_datasets, offset_db, shift_dataset, translate_phase_center
 from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
 from GRIM_Backend.geometry.surface import TriangleSurface
 from ghost_backend.assembly import fields
@@ -1707,6 +1707,29 @@ class FullBuild(BuildFiles):
         workflow.execute_feature_assembly(self.plan(self.dir / "shifted.grim", "told.grim", nose_azimuth_deg=30.0))
         self.assertIn("axis_az=0 axis_el=0", str(load(self.dir / "told.grim")["history"]))
         self.assertEqual(recorded_azimuth_of_file(self.dir / "told.grim"), 30.0)
+
+    def test_halves_that_are_joined_in_plotting(self):
+        """That drops the records of the builds, so the history has to say how the azimuths lie."""
+        self.body("ghost.grim", np.arange(0.0, 360.0, 30.0))
+        ghost = RcsGrid.load(str(self.dir / "ghost.grim"))
+        shift_dataset(ghost, azimuth_degrees=-60.0).save(str(self.dir / "shifted.grim"))
+        turned = self.silent("ghost.grim", "turned.grim")
+        asks = "The file does not say how it counts azimuth. Enter 0 to confirm this"
+        for body, entered, azimuth in (
+                ("ghost.grim", None, 0.0), (turned.name, 40.1234567, 40.1234567), (turned.name, None, None),
+                ("shifted.grim", 300.0, None), ("shifted.grim", None, None)):       # its history has 0 as well
+            with self.subTest(body, entered=entered):
+                workflow.execute_feature_assembly(self.plan(self.dir / body, "vehicle.grim", nose_azimuth_deg=entered))
+                vehicle = RcsGrid.load(str(self.dir / "vehicle.grim"))
+                first, last = float(vehicle.azimuths[0]), float(vehicle.azimuths[-1])
+                join_datasets(crop_dataset(vehicle, azimuth_range=(first, first + 150.0)),
+                              crop_dataset(vehicle, azimuth_range=(first + 180.0, last))).save(str(self.dir / "joined.grim"))
+                self.assertNotIn("feature_provenance_json", load(self.dir / "joined.grim"))
+                self.assertEqual(recorded_azimuth_of_file(self.dir / "joined.grim"), azimuth)
+                plan = self.plan(self.dir / "joined.grim", "second.grim")
+                self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0 if azimuth is None else azimuth)
+                self.assertEqual(asks in str([text for text in plan.validation_warnings
+                                              if text not in plan.record_notes]), azimuth is None)
 
     def test_a_second_build_goes_on_from_the_first(self):
         """The parts of both lie alike, and what was only assumed is said again."""
