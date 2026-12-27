@@ -24,6 +24,10 @@ The window, the tabs and a change of theme take as long as before.
 
 ## I/Q legend
 
+Six runs with long names, before and now, in the same window (on Linux, where the letters are larger than on Windows):
+
+![I/Q repeated runs before and with UPD-126](iq_legend.jpg)
+
 With [legend_cases.py](legend_cases.py) and [iq_views.py](../PC_27f42d0b/iq_views.py), on Linux and on Windows 10 and 11, at 100 and 150 percent:
 
 | Case | `main` | UPD-126 |
@@ -44,8 +48,10 @@ With [legend_cases.py](legend_cases.py) and [iq_views.py](../PC_27f42d0b/iq_view
 ## Small, not changed here
 
 - As in `main`: on dark themes the dot of the first run has a contrast of 1.14 to its background, because the default color scale starts with a very dark purple.
+- As in `main`: a dataset whose name begins with an underscore is drawn, but the legends of all line plots leave it out ([underscore.py](underscore.py)). Matplotlib skips such labels.
 - As in `main`: with **Legend** off, **Grid** brings the legend back in every line plot.
 - As in `main`: on Windows Classic, gray texts such as "Plot Tools" and the explanations in Join, Crop and Regrid have a contrast of 2.55.
+- As in `main`: the orange warnings of the PO Solver tab have a contrast of 2.1 on Windows Classic.
 - As in `main`: the preview in Time Gate and the empty Images A/B are white on dark themes. On Windows 10 FREDDY's messages are white, because they are opened without the window they belong to. All of them can be read.
 
 ## Tests
