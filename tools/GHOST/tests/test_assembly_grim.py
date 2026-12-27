@@ -1050,6 +1050,16 @@ class PanelGuidance(BuildFiles):
         self.panel.comparison_ready.connect(self.results.set_outputs)
         self.addCleanup(self.app.processEvents)
         self.addCleanup(self.workspace.deleteLater)
+        opened = []             # windows that no test answers: they would wait forever
+
+        def unanswered(dialog):
+            opened.append(f"{type(dialog).__name__}: {dialog.windowTitle()}")
+            return QDialog.DialogCode.Rejected
+
+        patch = mock.patch.object(QDialog, "exec", unanswered)
+        patch.start()
+        self.addCleanup(lambda: self.assertEqual(opened, []))
+        self.addCleanup(patch.stop)
 
     def wait(self, other_thread=lambda: None):
         end, quiet = time.time() + 30, 0
@@ -1159,9 +1169,14 @@ class PanelGuidance(BuildFiles):
         """
         target, place = self.canvas, self.canvas.rect().center()
         if on is not None:
-            target = self.panel.parts_table.viewport()
-            row = [part.key for part in self.panel.vehicle_parts()].index(on)
-            place = self.panel.parts_table.visualItemRect(self.panel.parts_table.item(row, 1)).center()
+            table, row = self.panel.parts_table, [part.key for part in self.panel.vehicle_parts()].index(on)
+            if not self.workspace.isVisible():      # the list has hardly any height before
+                self.workspace.resize(1200, 800)
+                self.workspace.show()
+                self.wait()
+            table.scrollToItem(table.item(row, 1))
+            target, place = table.viewport(), table.visualItemRect(table.item(row, 1)).center()
+            self.assertEqual(self.panel.part_at(target.mapToGlobal(place)), on)
         dropped = QMimeData()
         dropped.setUrls([QUrl.fromLocalFile(str(self.dir / name)) for name in names])
         while not target.acceptDrops():         # as Qt does
@@ -1497,7 +1512,7 @@ class PanelGuidance(BuildFiles):
         shutil.copy(self.dir / "inlet_minus_clean.grim", self.dir / "new")
         self.drop("new/inlet_minus_clean.grim")
         self.assertEqual(len(self.parts()), 3)
-        self.assertEqual(panel.model.values.pieces[-1]["response"], str(self.dir / "new" / "inlet_minus_clean.grim"))
+        self.assertEqual(Path(panel.model.values.pieces[-1]["response"]), self.dir / "new" / "inlet_minus_clean.grim")
         self.assertIn("is the response of Inlet minus clean now, in place of", panel.status_label.text())
 
     def test_a_line_around_a_door_is_one_part(self):
