@@ -37,7 +37,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-27 12:33 UTC.
+Last updated 2026-12-27 13:09 UTC.
 
 ## Submissions
 
@@ -45,6 +45,7 @@ Last updated 2026-12-27 12:33 UTC.
 |---|---|---|---|---|
 | UPD-127 | **Plotting, ISAR** · Five small points: legends, gray texts on Windows Classic, and FREDDY's messages | [`e28f1ac4`](https://github.com/14cole/20261028_GRIM/commit/e28f1ac48f0a7c6961b2b881485e32a96ba4eb77) | Changes requested | One correction: a FREDDY message can end GRIM. Everything else is right ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-127/README.md)) |
 | UPD-128 | **Plotting, ISAR** · Phase Analysis and Polarization follow the Legend button | [`bdfa65e3`](https://github.com/14cole/20261028_GRIM/commit/bdfa65e3e71e7c03936127606831871840dfe76c) | In review | Right so far. It is built on UPD-127 and is merged with it ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-128/README.md)) |
+| UPD-129 | **Assembly** · The body file has the axes of its mesh, unless it says otherwise | [`7acdb311`](https://github.com/14cole/20261028_GRIM/commit/7acdb311f5de052f2a6c49e16faa6d80c83e9ab4) | Submitted | Checks |
 
 ## Skeptical review of `main`
 
