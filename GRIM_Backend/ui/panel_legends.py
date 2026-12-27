@@ -82,6 +82,8 @@ class PanelLegendsLayout(ConstrainedLayoutEngine):
             texts = []
             for curve in curves:
                 source, label = _cut(curve)
+                if getattr(axes, "_grim_legend_from", 1) > 1:     # One curve for each cut. The axis says what it shows.
+                    label = None
                 text = " · ".join(filter(None, (names and names[sources.index(source)], label))) or source
                 curve._grim_legend_text = "\n".join(textwrap.wrap(text, characters if names is None else LEGEND_LINE + 5))
                 texts.append(curve._grim_legend_text)
