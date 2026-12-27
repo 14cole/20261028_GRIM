@@ -2653,7 +2653,7 @@ if GUI_AVAILABLE:
             self.chk_orientation_frames.setChecked(False)
             self.chk_orientation_frames.setToolTip(
                 "Show display-only point +z/+x and line +n/+t/+b arrows. "
-                "For lines, +t follows increasing segment_index and +b = +t × +n."
+                "For lines, +t follows the points of the CSV and +b = +t × +n."
             )
             detail_row.addWidget(self.chk_orientation_frames)
             detail_row.addWidget(QLabel("Arrow size"))

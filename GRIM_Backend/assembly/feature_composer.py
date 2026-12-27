@@ -1,6 +1,6 @@
 """Small, geometry-first feature composer for the vehicle assembly workflow.
 
-The row builders are Qt-free. They author the existing strict CSV contracts;
+For points. The row builder is Qt-free. It authors the existing strict CSV contract;
 response compatibility and placement on the actual skin remain backend checks.
 """
 from __future__ import annotations
@@ -97,61 +97,11 @@ def compose_point_rows(name, dataset_id, position, normal, roll, count=1,
     return result
 
 
-def compose_line_rows(name, dataset_id, vertices, normals, closed=False) -> list[tuple[str, ...]]:
-    """Join ordered vertices into contiguous segments with outward end normals."""
-    identifier = feature_identifier(name)
-    dataset = _dataset_identifier(dataset_id)
-    positions = [_vector(vertex, f"Vertex {index + 1}") for index, vertex in enumerate(vertices)]
-    directions = [_unit(normal, f"Normal at vertex {index + 1}") for index, normal in enumerate(normals)]
-    if len(positions) < (3 if closed else 2):
-        raise ValueError("A closed loop needs at least three vertices." if closed else "A line needs at least two vertices.")
-    if len(positions) != len(directions):
-        raise ValueError("Provide one outward normal for each vertex.")
-    if len(positions) - (0 if closed else 1) > MAX_FEATURE_ROWS:
-        raise ValueError(f"A feature can contain at most {MAX_FEATURE_ROWS:,} segments.")
-    if closed and positions[-1] == positions[0]:
-        raise ValueError("Remove the repeated last vertex; Close loop already joins it to the first vertex.")
-    indices = [(index, index + 1) for index in range(len(positions) - 1)]
-    if closed:
-        indices.append((len(positions) - 1, 0))
-    result = []
-    path_tangents = []
-    for segment, (start, end) in enumerate(indices, 1):
-        delta = _vector(tuple(b - a for a, b in zip(positions[start], positions[end])), f"Segment {segment}")
-        if not any(delta):
-            raise ValueError(f"Vertices {start + 1} and {end + 1} coincide; every segment needs a nonzero length.")
-        length = math.hypot(*delta)
-        if not math.isfinite(length):
-            raise ValueError(f"Segment {segment} has a nonfinite length.")
-        tangent = tuple(value / length for value in delta)
-        if path_tangents and _dot(path_tangents[-1], tangent) <= -1.0 + 1.0e-10:
-            raise ValueError(f"Segment {segment} immediately backtracks over the previous segment; remove the overlapping return.")
-        path_tangents.append(tangent)
-        cross_directions = []
-        for index in (start, end):
-            normal = directions[index]
-            along = _dot(normal, tangent)
-            projected = tuple(value - along * axis for value, axis in zip(normal, tangent))
-            if math.hypot(*projected) <= 1.0e-9:
-                raise ValueError(f"Normal at vertex {index + 1} is parallel to segment {segment}; supply the outward skin normal.")
-            cross_directions.append(_unit(projected, f"Normal at vertex {index + 1}"))
-        if _dot(*cross_directions) <= -1.0 + 1.0e-12:
-            raise ValueError(f"Normals across segment {segment} oppose each other; add intermediate vertices with outward normals.")
-        result.append((identifier, dataset, str(segment), *_format(positions[start]),
-                       *_format(positions[end]), *_format(directions[start]), *_format(directions[end])))
-    if (closed or positions[-1] == positions[0]) and _dot(path_tangents[-1], path_tangents[0]) <= -1.0 + 1.0e-10:
-        raise ValueError("The closing segment backtracks over the first segment; remove the overlapping return.")
-    return result
-
-
 _GUI_IMPORT_ERROR = None
 try:
-    from PySide6.QtCore import Qt
     from PySide6.QtWidgets import (
-        QAbstractItemView, QCheckBox, QDialog, QDialogButtonBox,
-        QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
-        QLineEdit, QPushButton, QScrollArea, QTableWidget,
-        QTableWidgetItem, QVBoxLayout, QWidget,
+        QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout,
+        QLabel, QLineEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget,
     )
     from GRIM_Backend.ui.no_wheel import NoWheelComboBox, NoWheelSpinBox
 except (ImportError, RuntimeError) as exc:  # Qt-free row authoring remains available.
@@ -162,26 +112,20 @@ GUI_AVAILABLE = _GUI_IMPORT_ERROR is None
 
 if GUI_AVAILABLE:
     class AddFeatureDialog(QDialog):
-        """Add one named point group or line path without hand-authoring a CSV."""
+        """Add one named point group without hand-authoring a CSV."""
 
-        def __init__(self, kind: str, units: str = "", parent=None,
+        def __init__(self, units: str = "", parent=None,
                      dataset_choices: Mapping[str, str] | None = None):
-            if kind not in {"point", "line"}:
-                raise ValueError("Feature kind must be 'point' or 'line'.")
             if units and units not in dict(UNIT_CHOICES).values():
                 raise ValueError("Choose inches, millimeters, meters, or feet for placement units.")
             super().__init__(parent)
-            self.kind = kind
             self._definition = None
-            self._last_preset_name = "Fastener" if kind == "point" else "Line feature"
-            self.setWindowTitle("Add point feature" if kind == "point" else "Add line feature")
+            self._last_preset_name = "Fastener"
+            self.setWindowTitle("Add point feature")
             self.resize(760, 660)
             outer = QVBoxLayout(self)
             introduction = QLabel(
-                "Choose the measured or simulated response, then place one feature or a row of identical features."
-                if kind == "point" else
-                "Choose the line response, then define its path with ordered vertices. Adjacent vertices form a segment."
-            )
+                "Choose the measured or simulated response, then place one feature or a row of identical features.")
             introduction.setWordWrap(True)
             outer.addWidget(introduction)
             scroll = QScrollArea()
@@ -200,9 +144,8 @@ if GUI_AVAILABLE:
             form = QFormLayout(response_group)
             self.feature_type = NoWheelComboBox()
             self.feature_type.addItems(["Fastener", "Inlet", "Antenna", "Other point feature"])
-            if kind == "point":
-                form.addRow("Feature type", self.feature_type)
-                self.feature_type.setToolTip("Naming shortcuts only. The selected response file defines the physics.")
+            form.addRow("Feature type", self.feature_type)
+            self.feature_type.setToolTip("Naming shortcuts only. The selected response file defines the physics.")
             self.name_edit = QLineEdit(self._last_preset_name)
             self.name_edit.setPlaceholderText("For example: upper fuselage fasteners")
             form.addRow("Group name", self.name_edit)
@@ -223,10 +166,7 @@ if GUI_AVAILABLE:
             file_layout.addWidget(browse)
             form.addRow("Response file", file_row)
             response_help = QLabel(
-                "Point responses must contain coherent feature-minus-skin delta fields, including VV, HH and cross-polarization channels. Feature type only sets the name."
-                if kind == "point" else
-                "Line responses must contain coherent feature-minus-skin TE and TM coefficients for line expansion. Use a line response, not a full-body response."
-            )
+                "Point responses must contain coherent feature-minus-skin delta fields, including VV, HH and cross-polarization channels. Feature type only sets the name.")
             response_help.setWordWrap(True)
             form.addRow(response_help)
             content.addWidget(response_group)
@@ -248,10 +188,7 @@ if GUI_AVAILABLE:
                 self.units_combo.setToolTip("Uses the vehicle's shared placement units.")
             units_row.addRow("Placement units", self.units_combo)
             geometry.addLayout(units_row)
-            if kind == "point":
-                self._build_point_fields(geometry)
-            else:
-                self._build_line_fields(geometry)
+            self._build_point_fields(geometry)
             content.addWidget(geometry_group)
             content.addStretch(1)
             final_note = QLabel("Directions are unitless and normalized on add. Body-surface alignment and response compatibility are checked when you build the vehicle.")
@@ -269,8 +206,6 @@ if GUI_AVAILABLE:
             outer.addWidget(self.dialog_buttons)
             self.feature_type.currentTextChanged.connect(self._set_preset_name)
             self.response_choice.currentIndexChanged.connect(self._select_response)
-            self.units_combo.currentIndexChanged.connect(self._update_units)
-            self._update_units()
 
         def _vector_fields(self, default, prefix):
             widget = QWidget()
@@ -315,71 +250,11 @@ if GUI_AVAILABLE:
             layout.addWidget(repeat_group)
             self._update_repeat()
 
-        def _build_line_fields(self, layout):
-            self.vertices_table = QTableWidget(0, 6)
-            self.vertices_table.setHorizontalHeaderLabels(["X", "Y", "Z", "Normal X", "Normal Y", "Normal Z"])
-            self.vertices_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
-            self.vertices_table.setSelectionBehavior(QAbstractItemView.SelectRows)
-            self.vertices_table.setSelectionMode(QAbstractItemView.ExtendedSelection)
-            self.vertices_table.setMinimumHeight(170)
-            self.vertices_table.setAccessibleName("Ordered path vertices and outward normals")
-            self._append_vertex((0, 0, 0, 0, 0, 1))
-            self._append_vertex((1, 0, 0, 0, 0, 1))
-            layout.addWidget(self.vertices_table)
-            actions = QHBoxLayout()
-            add = QPushButton("Add vertex")
-            remove = QPushButton("Remove selected")
-            add.clicked.connect(self._add_vertex)
-            remove.clicked.connect(self._remove_vertices)
-            actions.addWidget(add)
-            actions.addWidget(remove)
-            actions.addStretch(1)
-            self.close_loop = QCheckBox("Close loop")
-            self.close_loop.setToolTip("Add the final segment from the last vertex to the first; needs at least three vertices.")
-            actions.addWidget(self.close_loop)
-            layout.addLayout(actions)
-            note = QLabel("Enter vertices in travel order and the outward skin normal at each vertex. A closed loop joins the last vertex to the first automatically.")
-            note.setWordWrap(True)
-            layout.addWidget(note)
-
-        def _append_vertex(self, values):
-            row = self.vertices_table.rowCount()
-            self.vertices_table.insertRow(row)
-            for column, value in enumerate(values):
-                self.vertices_table.setItem(row, column, QTableWidgetItem(str(value)))
-            self.vertices_table.setVerticalHeaderItem(row, QTableWidgetItem(str(row + 1)))
-
-        def _add_vertex(self):
-            if self.vertices_table.rowCount() > MAX_FEATURE_ROWS:
-                self.error_label.setText(f"Use at most {MAX_FEATURE_ROWS:,} segments in one feature.")
-                return
-            row = self.vertices_table.rowCount() - 1
-            # Keep the previous skin direction, but require a deliberate position.
-            normals = [self.vertices_table.item(row, col).text() for col in range(3, 6)] if row >= 0 else ["0", "0", "1"]
-            self._append_vertex(("", "", "", *normals))
-            self.vertices_table.setCurrentCell(row + 1, 0)
-            self.vertices_table.editItem(self.vertices_table.item(row + 1, 0))
-
-        def _remove_vertices(self):
-            selected = sorted({index.row() for index in self.vertices_table.selectedIndexes()}, reverse=True)
-            if self.vertices_table.rowCount() - len(selected) < 2:
-                self.error_label.setText("Keep at least two vertices for a line path.")
-                return
-            for row in selected:
-                self.vertices_table.removeRow(row)
-            for row in range(self.vertices_table.rowCount()):
-                self.vertices_table.setVerticalHeaderItem(row, QTableWidgetItem(str(row + 1)))
-
         def _update_repeat(self):
             count = self.count_spin.value()
             for field in self.spacing_fields:
                 field.setEnabled(count > 1)
             self.repeat_summary.setText("One feature at the first position." if count == 1 else f"{count:,} features: position + 0, 1, …, {count - 1:,} times the XYZ step. All share the same normal and roll.")
-
-        def _update_units(self):
-            units = self.units_combo.currentData() or "choose units above"
-            if self.kind == "line":
-                self.vertices_table.setHorizontalHeaderLabels([f"X ({units})", f"Y ({units})", f"Z ({units})", "Normal X", "Normal Y", "Normal Z"])
 
         def _set_preset_name(self, name):
             if not self.name_edit.text().strip() or self.name_edit.text() == self._last_preset_name:
@@ -414,18 +289,10 @@ if GUI_AVAILABLE:
             path = Path(raw_path).expanduser()
             if path.suffix.lower() != ".grim" or not path.is_file():
                 raise ValueError("Choose an existing .grim response file.")
-            if self.kind == "point":
-                rows = compose_point_rows(name, seed, self._field_values(self.position_fields),
-                                          self._field_values(self.normal_fields), self._field_values(self.roll_fields),
-                                          self.count_spin.value(), self._field_values(self.spacing_fields))
-            else:
-                values = []
-                for row in range(self.vertices_table.rowCount()):
-                    values.append([self.vertices_table.item(row, column).text().strip()
-                                   if self.vertices_table.item(row, column) else "" for column in range(6)])
-                rows = compose_line_rows(name, seed, [row[:3] for row in values],
-                                         [row[3:] for row in values], self.close_loop.isChecked())
-            return {"kind": self.kind, "name": name, "response": str(path.resolve()), "units": units, "rows": rows}
+            rows = compose_point_rows(name, seed, self._field_values(self.position_fields),
+                                      self._field_values(self.normal_fields), self._field_values(self.roll_fields),
+                                      self.count_spin.value(), self._field_values(self.spacing_fields))
+            return {"kind": "point", "name": name, "response": str(path.resolve()), "units": units, "rows": rows}
 
         def accept(self):
             try:

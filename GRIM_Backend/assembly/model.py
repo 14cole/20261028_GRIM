@@ -322,9 +322,10 @@ def format_assembly_work_estimate(estimate: AssemblyWorkEstimate) -> str:
     )
 
 
-# Display/template mirrors of GHOST's versioned point- and line-placement v1
-# contracts.  These are intentionally strict: the GUI, local scripts, and HPC
-# workflow all accept the same files without column inference or conversion.
+# Mirrors of GHOST's versioned point- and line-placement v1 contracts.  These are
+# intentionally strict: GRIM, local scripts, and the HPC workflow all use the same
+# files without column inference or conversion.  A user gives the points themselves in
+# such a file; that of the lines is GRIM's own, made from the CSV of each line part.
 POINT_PLACEMENT_COLUMNS = (
     "placement_id",
     "dataset_id",
@@ -358,26 +359,10 @@ LINE_PLACEMENT_COLUMNS = (
 POINT_PLACEMENT_EXAMPLE = (
     "fastener_001,fastener,1.2,8.4,0.5,0,0,1,1,0,0"
 )
-LINE_PLACEMENT_EXAMPLE = (
-    "gap_001,panel_gap,1,-2,6,0,-2,10,0,0,0,1,0,0,1"
-)
 
 
-def placement_csv_template_text(kind: str) -> str:
-    """Return the exact blank v1 placement template for ``kind``."""
-
-    normalized = str(kind).strip().lower()
-    if normalized == "point":
-        columns = POINT_PLACEMENT_COLUMNS
-    elif normalized == "line":
-        columns = LINE_PLACEMENT_COLUMNS
-    else:
-        raise ValueError("Placement template kind must be 'point' or 'line'.")
-    return ",".join(columns) + "\n"
-
-
-def write_placement_csv_template(kind: str, path: str | Path) -> Path:
-    """Write a blank strict placement CSV and return its final path."""
+def write_point_csv_template(path: str | Path) -> Path:
+    """Write a blank strict point placement CSV and return its final path."""
 
     raw = _clean_path(path)
     if not raw:
@@ -385,7 +370,7 @@ def write_placement_csv_template(kind: str, path: str | Path) -> Path:
     target = Path(raw)
     if not target.suffix:
         target = target.with_suffix(".csv")
-    target.write_text(placement_csv_template_text(kind), encoding="utf-8")
+    target.write_text(",".join(POINT_PLACEMENT_COLUMNS) + "\n", encoding="utf-8")
     return target
 
 

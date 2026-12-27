@@ -17,7 +17,7 @@ estimate the whole vehicle. The parts are a body, wings and fins, inlets and oth
   never need.
 - **+ Add part** adds a body, an inlet or other 3-D part, a wing or fin, a line
   expansion (gap, seam, door), or the points of a CSV.
-  **Points by hand** and **Line by hand** are for a few placements without a CSV.
+  **Points by hand** is for a few small features without a CSV.
 - **Drop files** anywhere on the tab, one or all of them at once. See
   [Dropping files](#dropping-files).
 - **The message** above **Save as** says how many things are left and names the
@@ -69,12 +69,12 @@ stays as it is while you change the vehicle. A fitted one keeps fitting.
 | Two 3-D `.grim` of a round body, with a gap around it and without it | A [gap all the way around](#gaps-all-the-way-around) |
 | Mesh (`.stl`, `.facet`, `.exo`, `.e` …) | The body's surface mesh |
 | CSV of points, on a line part in the list | The new points of that part |
-| Placement CSV with a `dataset_id` column | Points or lines with several responses, as GRIM writes it |
+| CSV with a `dataset_id` column | [Points](#point-features) with several responses |
 | `.geo` | A wing or fin, with one section per file |
 | `.assembly.json` | The vehicle that is open; files dropped with it are left out |
 
 As long as there is no body, a 3-D response becomes the body, unless it is a difference.
-GRIM asks before another body, or other points or lines, replace the ones you have. It also asks
+GRIM asks before another body, or other points, replace the ones you have. It also asks
 whether a file is the whole body or a part when the file does not tell. Your files stay where
 they are.
 
@@ -354,7 +354,7 @@ it filled in, so check them.
 When the vehicle already has points, GRIM asks whether to add the new ones to them
 or use them instead. Adding keeps the responses and choices already made, treats
 a `dataset_id` used by both files as one part, and renames a placement ID that is
-already taken. Neither CSV is changed. Lines work the same way.
+already taken. Neither CSV is changed.
 
 The point CSV header is:
 
@@ -399,18 +399,8 @@ the placement table, opened by **Edit…** on the part.
 
 [Line expansions](#line-expansions) tells how to add one from a CSV and a 2-D response.
 
-A placement CSV, as GRIM and the HPC workflow write it, holds the lines of several parts with
-their segment ends and outward normals. Each `dataset_id` becomes one part, and takes the
-response file with its name. Its guide and template are under **More options** of any line. Rows for
-each `line_id` stay together, with `segment_index` beginning at 1 and consecutive
-segments meeting head-to-tail. A closed perimeter is represented by its final
-segment ending at the first segment's start.
-
-**+ Add part → Line by hand** pairs a response with vertices entered in a table.
-Its **Close loop** option adds the final segment back to the first vertex.
-
 The line response supplies coherent feature-minus-skin TE/TM coefficients. Its
-expansion follows the entered path; choosing a full-body or point response does
+expansion follows the points of the CSV; choosing a full-body or point response does
 not make it a valid line response. Backend validation still checks compatibility.
 A line response is solved for looks square to the line. For a look slanted along
 the line, a small feature returns less than that: a gap much narrower than a
@@ -438,17 +428,12 @@ warns above 5% of the peak with the step to aim for. Solve the feature at the 2-
 origin: an offset turns the phase faster with angle and needs a finer step. The
 same limit applies, that steps far too coarse can look smooth in the samples.
 
-Vertex positions use the vehicle's shared placement units. Normal vectors are
-unitless. Duplicate consecutive vertices, invalid directions, and degenerate
-frames are rejected before the feature is added. Curved surfaces need enough
-vertices and appropriate normals to represent the skin within the existing
-placement tolerances.
-
 ## Managing the vehicle
 
 - **Use** leaves a part out of the vehicle without removing it. **Choose which…**
   on a point or line part does the same for single placements.
-- **Edit…** opens the table of placements, with patterns, surface helpers and undo.
+- **Edit…** on a point part opens the table of placements, with patterns, surface helpers
+  and undo. A line changes with its CSV.
 - Double-click a part to choose its file.
 - **Remove** takes the part out of the vehicle. Its files are kept.
 
@@ -539,8 +524,8 @@ included, files, choices and settings. Recipes from earlier versions still open.
 **Save a variant** starts a copy under another name, and **Name and file changes**
 sets the names and lists input files that changed since the recipe was saved.
 
-Authored features are stored in managed placement CSVs using the same schemas
-as imported and headless workflows. Each add/remove operation stages a new
+Lines, and points placed by hand, are stored in GRIM's own placement CSVs, in the form that
+the headless workflow reads. Each add/remove operation stages a new
 file, runs the authoritative parser, and adopts the result only on success.
 Imported CSVs are never rewritten by those operations. Adding or removing
 groups preserves other groups' mappings and included/excluded membership.

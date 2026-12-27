@@ -2,7 +2,7 @@
 
 The form/model stays the single authority for response mappings, membership and
 validation. These controls show that state as one list of parts: the body, wings,
-and the point and line features named by the placement CSVs.
+and the points and lines that were placed from CSVs.
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .model import (
-    FEATURE_RECIPE_SUFFIX, LINE_PLACEMENT_COLUMNS, POINT_PLACEMENT_COLUMNS, SURFACE_MESH_SUFFIXES,
+    FEATURE_RECIPE_SUFFIX, POINT_PLACEMENT_COLUMNS, SURFACE_MESH_SUFFIXES,
     _path_key, is_estimate, response_summary,
 )
 from .gaps import is_ring_pair, response_traits, ring_problem, sort_pair
@@ -73,8 +73,8 @@ def copy_dropped(event):
 
 
 def placement_kind(path):
-    """What a CSV holds, by its first row: "point" or "line" placements with their responses named,
-    the "path" of one line part, or "" for anything else."""
+    """What a CSV holds, by its first row: "point" placements with their responses named, the
+    points of a "line" part, or "" for anything else."""
 
     try:
         with open(path, encoding="utf-8-sig", newline="") as stream:
@@ -83,8 +83,7 @@ def placement_kind(path):
         raise ValueError(unreadable_letters(path)) from None
     except (OSError, ValueError, csv.Error):
         return ""
-    return {POINT_PLACEMENT_COLUMNS: "point", LINE_PLACEMENT_COLUMNS: "line"}.get(columns) or (
-        "path" if point_columns(columns) else "")
+    return "point" if columns == POINT_PLACEMENT_COLUMNS else "line" if point_columns(columns) else ""
 
 
 def _short_names(paths):
@@ -222,13 +221,10 @@ class VehicleAssemblyUiMixin:
             "wing": menu.addAction("Wing or fin…", self._add_wing),
             "piece": menu.addAction("Inlet or other 3-D part…", self._add_piece),
             "line": menu.addAction("Line expansion (gap, seam, door)…", lambda: self._add_line()),
-            "point": menu.addAction("Points from CSV…", lambda: self._import_vehicle_placements("point")),
+            "point": menu.addAction("Points from CSV…", lambda: self._import_points()),
         }
         menu.addSeparator()
-        self.add_part_actions["point by hand"] = menu.addAction(
-            "Points by hand…", lambda: self._add_vehicle_feature("point"))
-        self.add_part_actions["line by hand"] = menu.addAction(
-            "Line by hand…", lambda: self._add_vehicle_feature("line"))
+        self.add_part_actions["point by hand"] = menu.addAction("Points by hand…", self._add_points_by_hand)
         self.add_part_button.setMenu(menu)
         row.addWidget(self.add_part_button)
         row.addStretch(1)
@@ -286,7 +282,7 @@ class VehicleAssemblyUiMixin:
         return layouts
 
     def _build_feature_page(self, kind, layout, picker_type, more_section):
-        """Settings of one point or line feature; returns the More options section."""
+        """Settings of one point or line feature; returns the More options section of the points."""
 
         from PySide6.QtWidgets import (
             QCheckBox, QFormLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
@@ -304,7 +300,7 @@ class VehicleAssemblyUiMixin:
         points = None
         if kind == "line":
             points = picker_type(caption="Choose the CSV with the points", file_filter=CSV_FILTER, parent=host)
-            points.edit.setPlaceholderText("Not from a CSV")
+            points.edit.setPlaceholderText("Choose the CSV with the points")
             points.setToolTip("The points that the 2-D response is expanded along.")
             points.editing_finished.connect(self._part_points_chosen)
             form.addRow("Points CSV:", points)
@@ -316,16 +312,18 @@ class VehicleAssemblyUiMixin:
         form.addRow("2-D response:" if kind == "line" else "Response file:", response)
         placement = QLabel(host)
         placement.setWordWrap(True)
-        edit = QPushButton("Edit…", host)
-        edit.setToolTip("Change positions and directions in a table.")
-        edit.clicked.connect(lambda: self._edit_selected_placements(kind))
         single = QPushButton("Choose which…", host)
         single.setToolTip("Leave out single placements of this part.")
         single.clicked.connect(self._choose_single_placements)
         row = QHBoxLayout()
         row.addWidget(placement, 1)
         row.addWidget(single)
-        row.addWidget(edit)
+        edit = None
+        if kind == "point":
+            edit = QPushButton("Edit…", host)
+            edit.setToolTip("Change positions and directions in a table.")
+            edit.clicked.connect(self._edit_selected_points)
+            row.addWidget(edit)
         form.addRow("Placement:", row)
         notice, fix = QLabel(host), QPushButton(host)       # what to correct, and the way to do it
         notice.setWordWrap(True)
@@ -369,15 +367,22 @@ class VehicleAssemblyUiMixin:
         info.setObjectName("featureHint")
         form.addRow(info)
         layout.addWidget(host)
-        more = more_section("More options", page, expanded=False)
-        layout.addWidget(more)
+        more = unread = None
+        if kind == "point":
+            more = more_section("More options", page, expanded=False)
+            layout.addWidget(more)
+        else:
+            unread = QLabel("The lines of this vehicle can't be read. Remove them, and add them again from "
+                            "their CSVs.", page)
+            unread.setWordWrap(True)
+            layout.addWidget(unread)
         layout.addStretch(1)
         if not hasattr(self, "vehicle_feature_controls"):
             self.vehicle_feature_controls = {}
         self.vehicle_feature_controls[kind] = {
             "form": host, "csv": points, "response": response, "placement": placement, "edit": edit,
             "single": single, "notice": notice, "fix": fix, "mirror": mirror, "flip": flip, "lines": lines,
-            "model": model, "info": info, "advanced": more,
+            "model": model, "info": info, "advanced": more, "unread": unread,
         }
         return more
 
@@ -461,16 +466,16 @@ class VehicleAssemblyUiMixin:
                 "ring", ring["name"], ring["name"], "all around", Path(chosen).name or "Choose file…",
                 "\n".join(filter(None, (ring["with_gap"], ring["without_gap"]))),
                 2 if ring["enabled"] else 0, problems.get(("ring", ring["name"]), "")))
-        for kind, ids, instances, excluded, picker, mapping in (
+        for kind, ids, instances, excluded, source, mapping in (
             ("point", self.model.point_dataset_ids, self.model.point_instances,
-             values.excluded_point_placement_ids, self.point_csv_picker, self.point_mapping),
+             values.excluded_point_placement_ids, self.point_csv_picker.path(), self.point_mapping),
             ("line", self.model.line_dataset_ids, self.model.line_instances,
-             values.excluded_line_ids, self.line_csv_picker, self.line_mapping),
+             values.excluded_line_ids, values.line_locations_csv, self.line_mapping),
         ):
-            if picker.path() and not ids:
+            if source and not ids:
                 parts.append(VehiclePart(
-                    kind, "", f"{kind.title()}s", "not read", Path(picker.path()).name,
-                    picker.path(), None, problems.get((kind, ""), "")))
+                    kind, "", f"{kind.title()}s", "not read", Path(source).name,
+                    source, None, problems.get((kind, ""), "")))
             members, mirrored = {}, set(self.model.mirrored_instance_ids(kind, enabled_only=False))
             for instance in instances:
                 members.setdefault(instance[1], []).extend(
@@ -613,11 +618,13 @@ class VehicleAssemblyUiMixin:
         from .model import response_brief, response_summary
         controls = self.vehicle_feature_controls[kind]
         controls["form"].setVisible(bool(name))
-        if not name:
+        if kind == "line":
+            controls["unread"].setVisible(not name)
+        elif not name:
             controls["advanced"].header.setChecked(True)
+        if not name:
             return
         mapping = self.point_mapping if kind == "point" else self.line_mapping
-        picker = self.point_csv_picker if kind == "point" else self.line_csv_picker
         if not controls["response"].edit.hasFocus() or controls["response"].path() != part.source:
             controls["response"].set_path(part.source)
         summary = response_summary(part.source, base_dir=self.model.values.base_dir) if part.source else ""
@@ -655,15 +662,17 @@ class VehicleAssemblyUiMixin:
                 controls["csv"].set_path(points)
                 controls["csv"].edit.setToolTip(points)
             controls["csv"].setEnabled(unlocked)
-        elif Path(picker.path()).parent != self._draft_path.parent:
-            counted += f", from {Path(picker.path()).name}"
+        else:
+            source = self.point_csv_picker.path()
+            if Path(source).parent != self._draft_path.parent:
+                counted += f", from {Path(source).name}"
+            controls["placement"].setToolTip(source)
+            controls["edit"].setEnabled(unlocked)
         changed = kind == "line" and name in self.changed_line_sources()
         loose = offsets is not None and self._off_surface((kind, name))
         if offsets is not None and not loose:
             counted += ", on the surface"
         controls["placement"].setText(counted)
-        controls["placement"].setToolTip(picker.path())
-        controls["edit"].setEnabled(unlocked)
         controls["single"].setVisible(len(members) > 1)
         near = loose and abs(offsets.off).max() <= self._body_skin().near
         controls["notice"].setText(
@@ -692,22 +701,21 @@ class VehicleAssemblyUiMixin:
             left_out=values.excluded_line_ids, off=off, limit=self._surface_limit_m() / scale if scale else 0.0)
 
     def _part_points_chosen(self):
-        """Another CSV for the lines of the selected part, or none: then they stay as they are."""
+        """Another CSV for the lines of the selected part. One is always kept."""
 
         kind, name = self._selected_part
-        picker = self.vehicle_feature_controls["line"]["csv"]
-        path = picker.path()
-        if kind != "line" or not name or _same_file(path, self.line_source(name)):
+        if kind != "line" or not name:
             return
+        picker, before = self.vehicle_feature_controls["line"]["csv"], self.line_source(name)
+        path = picker.path()
         try:
-            if path:
+            if path and not _same_file(path, before):
                 self.use_line_points(name, path)
-            else:
-                self.model.values.line_sources.pop(name, None)
-                self._mark_checks_stale()
         except Exception as exc:
-            picker.set_path(self.line_source(name))
+            picker.set_path(before)
             self._show_error(str(exc))
+        else:
+            picker.set_path(self.line_source(name))
 
     def _fix_placements(self, kind):
         """What the button beside the warning of a point or line part does."""
@@ -822,12 +830,12 @@ class VehicleAssemblyUiMixin:
         elif name:
             self.vehicle_feature_controls[kind]["response"]._browse()
 
-    def _edit_selected_placements(self, kind):
-        selected, dataset_id = self._selected_part
-        if self.job_is_running() or self._placement_editors or selected != kind:
+    def _edit_selected_points(self):
+        kind, dataset_id = self._selected_part
+        if self.job_is_running() or self._placement_editors or kind != "point":
             return
-        self._edit_placements(kind)
-        editor = self._placement_editors.get(kind)
+        self._edit_points()
+        editor = self._placement_editors.get("point")
         if editor is not None:
             for row, values in enumerate(editor.rows()):
                 if values[1] == dataset_id:
@@ -1058,7 +1066,7 @@ class VehicleAssemblyUiMixin:
     @staticmethod
     def _is_path(path):
         try:
-            return placement_kind(path) == "path"
+            return placement_kind(path) == "line"
         except ValueError:
             return False                        # it is said when the file has its turn
 
@@ -1068,8 +1076,8 @@ class VehicleAssemblyUiMixin:
             if not kind:
                 raise ValueError(f"{Path(path).name} holds neither points nor lines. "
                                  "For a line expansion its columns are x, y, z, and line for several lines.")
-        if kind != "path":
-            self._import_vehicle_placements(kind, path)
+        if kind == "point":
+            self._import_points(path)
         elif part is not None and part[0] == "line" and part[1]:
             self.use_line_points(part[1], path)
         else:
@@ -1190,29 +1198,29 @@ class VehicleAssemblyUiMixin:
         self.show_part("body")
         self.base_picker._browse()
 
-    def _import_vehicle_placements(self, kind, path=""):
-        """Add the points or lines of a CSV, or let it replace the current ones."""
+    def _import_points(self, path=""):
+        """Add the points of a placement CSV, or let it replace the current ones."""
 
         from PySide6.QtWidgets import QFileDialog, QMessageBox
         if self.job_is_running() or self._placement_editors:
             return
-        picker = self.point_csv_picker if kind == "point" else self.line_csv_picker
+        picker = self.point_csv_picker
         path = path or QFileDialog.getOpenFileName(self, picker.caption, "", picker.file_filter)[0]
         if not path:
             return
 
         def use_instead():
             picker.set_path(path)
-            self.show_part(kind)
+            self.show_part("point")
             picker.editing_finished.emit()
 
         use = use_instead
         if picker.path() and not _same_file(picker.path(), path):
             question = QMessageBox(self)
-            question.setWindowTitle(f"Add {kind}s")
-            question.setText(f"This vehicle already has {kind}s from {Path(picker.path()).name}.")
+            question.setWindowTitle("Add points")
+            question.setText(f"This vehicle already has points from {Path(picker.path()).name}.")
             question.setInformativeText(
-                f"Add the {kind}s of {Path(path).name} to them, or use them instead? "
+                f"Add the points of {Path(path).name} to them, or use them instead? "
                 "Both files must use the vehicle's units.")
             add = question.addButton("Add", QMessageBox.AcceptRole)
             replace = question.addButton("Use instead", QMessageBox.DestructiveRole)
@@ -1221,7 +1229,7 @@ class VehicleAssemblyUiMixin:
             if question.clickedButton() not in (add, replace):
                 return
             if question.clickedButton() is add:
-                use = lambda: self.add_placement_csv(kind, path)
+                use = lambda: self.add_point_csv(path)
 
         def read():
             with self._keeping_csv_errors():

@@ -207,7 +207,7 @@ class AssemblyWorkflowMixin:
                      'Mapped response files available') and feature is not None:
             page, widget = feature, (
                 self.vehicle_feature_controls[feature[0]]['response'] if feature[1] else
-                self.point_csv_picker if feature[0] == 'point' else self.line_csv_picker)
+                self.point_csv_picker if feature[0] == 'point' else self.remove_part_button)
         elif (label == 'Wings complete' or label.startswith('Wing: ')) and wing is not None:
             page, widget = wing, None
         elif (label == 'Gaps around the body complete' or label.startswith('Gap: ')) and ring is not None:

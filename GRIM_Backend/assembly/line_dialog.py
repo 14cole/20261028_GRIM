@@ -124,29 +124,21 @@ class LineDialog(QDialog):
         self.check.setText(text)
         self.check.setStyleSheet("" if well else f"color: {WARNING_COLOR};")
         self.check.setVisible(bool(text))
-        response, parts = self.pickers["response"], self._found.parts if self._found is not None else ()
-        for name in (Path(path).stem, *parts) if path and len(parts) < 2 and not response.path() else ():
-            beside = str(Path(path).with_name(f"{name}.grim"))      # named after the CSV, or after the part in it
-            if name and "2-D" in response_traits(beside):
-                response.set_path(beside)
-                break
+        response, beside = self.pickers["response"], str(Path(path).with_suffix(".grim")) if path else ""
+        if beside and not response.path() and "2-D" in response_traits(beside):
+            response.set_path(beside)
         if self.name_edit.text().strip() == self._named:
-            self._named = (parts[0] if len(parts) == 1 and parts[0] else Path(path).stem if path else "").replace("_", " ")
+            self._named = Path(path).stem.replace("_", " ") if path else ""
             self.name_edit.setText(self._named)
         self._show_what_is_needed()
 
     def _show_what_is_needed(self):
         found = self._found
-        # The parts of a placement CSV have names and responses of their own.
-        several = found is not None and len(found.parts) > 1
         response, without = self.pickers.values()
         # The second file is needed only when the first one is not a difference yet.
         pair = bool(without.path()) or "whole" in response_traits(response.path())
-        self.form.setRowVisible(response, not several)
-        self.form.setRowVisible(without, pair and not several)
+        self.form.setRowVisible(without, pair)
         self.form.labelForField(response).setText("With the gap:" if pair else "2-D response:")
-        for field in (self.name_edit, self.mirror, self.flip):
-            self.form.setRowVisible(field, not several)
         self.form.setRowVisible(self.onto_surface, self.onto_surface.isChecked() or found is not None and found.near)
         self.problem.hide()
         self._list_lines()

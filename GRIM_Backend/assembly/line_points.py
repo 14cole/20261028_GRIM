@@ -2,8 +2,7 @@
 
 A CSV has one row per point, in the order of the line, with the columns ``x, y, z``. A column
 ``line`` tells several lines apart, and a line that ends at its first point is a closed loop.
-``nx, ny, nz`` give the outward direction where there is no surface to take it from. The
-placement CSV with 15 columns, which GRIM writes itself, is read too.
+``nx, ny, nz`` give the outward direction where there is no surface to take it from.
 
 Everything here is in meters and CAD axes, except the points as they stand in a CSV.
 """
@@ -18,13 +17,12 @@ import re
 import numpy as np
 
 from .feature_composer import MAX_FEATURE_ROWS
-from .model import LINE_PLACEMENT_COLUMNS, POINT_PLACEMENT_COLUMNS, UNIT_ABBREVIATIONS, UNIT_SCALE_M
+from .model import POINT_PLACEMENT_COLUMNS, UNIT_ABBREVIATIONS, UNIT_SCALE_M
 
 COLUMNS = "line, x, y, z"
 MAX_CSV_BYTES = 16 * 1024 * 1024
 _LINE_NAMES = {"line", "line_id", "line_name", "name"}
-_OTHER_KINDS = (set(POINT_PLACEMENT_COLUMNS) | set(LINE_PLACEMENT_COLUMNS)) - {
-    "line_id", "x", "y", "z", "nx", "ny", "nz"}
+_OF_POINTS = set(POINT_PLACEMENT_COLUMNS) - {"x", "y", "z", "nx", "ny", "nz"}     # single features, not of a line
 _PIECES = 32            # of each segment that are checked against the surface, as the build does
 _DEEPEST = 9            # at most 2**9 pieces between two points
 _NEARBY = 0.02          # share of the body's size up to which points may be moved onto the surface
@@ -65,7 +63,7 @@ def point_columns(first_row) -> dict[str, int] | None:
         what = "line" if cell in _LINE_NAMES else cell
         if what in {"line", "x", "y", "z", "nx", "ny", "nz"} and what not in found:
             found[what] = index
-    if not {"x", "y", "z"} <= found.keys() or _OTHER_KINDS & set(cells):
+    if not {"x", "y", "z"} <= found.keys() or _OF_POINTS & set(cells):
         return None
     return found
 
@@ -77,7 +75,6 @@ class CsvLine:
     name: str                       # "" if the CSV gives none
     points: np.ndarray
     outward: np.ndarray | None      # at both ends of each segment
-    part: str = ""                  # the dataset_id of a placement CSV
 
 
 def read_lines(path) -> list[CsvLine]:
@@ -97,8 +94,6 @@ def read_lines(path) -> list[CsvLine]:
     except csv.Error as exc:
         raise ValueError(f"{source.name} can't be read: {exc}.") from None
     rows = [row for row in rows if any(row[1])]
-    if rows and tuple(rows[0][1]) == LINE_PLACEMENT_COLUMNS:
-        return _read_placements(source)
     columns = point_columns(rows[0][1]) if rows else None
     if columns is None:
         raise ValueError(f"{source.name} needs the columns {COLUMNS}, with one row per point. "
@@ -144,25 +139,6 @@ def read_lines(path) -> list[CsvLine]:
     return result
 
 
-def _read_placements(source):
-    """The lines of a placement CSV with its 15 columns, checked as the build does."""
-
-    from GRIM_Backend.integrations.ghost import load_ghost_module
-
-    lines = {}
-    for row in load_ghost_module("ghost_backend.assembly.workflow").read_line_placement_csv(source):
-        lines.setdefault((str(row["line_id"]), str(row["dataset_id"])), []).append(
-            [[row[axis + end] for axis in "xyz"] for end in "12"]
-            + [[row["n" + end + axis] for axis in "xyz"] for end in "12"])
-    result = []
-    for (name, part), segments in lines.items():
-        held = np.array(segments, float)
-        if not np.allclose(held[1:, 0], held[:-1, 1], rtol=0.0, atol=1e-6 * np.ptp(held[:, :2].reshape(-1, 3), axis=0).max()):
-            raise ValueError(f"The segments of line {name} in {source.name} do not meet.")
-        result.append(CsvLine(name, np.concatenate((held[:, 0], held[-1:, 1])), held[:, 2:], part))
-    return result
-
-
 # ---- on the surface ---------------------------------------------------------
 
 class Skin:
@@ -197,7 +173,6 @@ class LaidLine:
     """One line in meters, with the points that it takes to follow the surface."""
 
     name: str
-    part: str
     points: np.ndarray
     outward: np.ndarray             # at both ends of each segment
     own: np.ndarray                 # which of the points are those of the CSV
@@ -267,7 +242,7 @@ def lay_line(line, skin, *, scale, limit, onto_surface=False) -> LaidLine:
     """Lay one line of a CSV on the surface of the body.
 
     Its points stay where they are, or are moved ``onto_surface``. Between two that are within
-    ``limit`` of the surface the line follows it. A placement CSV has said how its lines run.
+    ``limit`` of the surface the line follows it.
     """
 
     points, given = line.points * scale, line.outward
@@ -277,7 +252,7 @@ def lay_line(line, skin, *, scale, limit, onto_surface=False) -> LaidLine:
                              "Or add the columns nx, ny, nz to the CSV.")
         own, segments = np.arange(len(points)), points[1:] - points[:-1]
         outward = _across(given, (segments / np.linalg.norm(segments, axis=1)[:, None])[:, None])
-        return LaidLine(line.name, line.part, points, outward, own, None, None, None)
+        return LaidLine(line.name, points, outward, own, None, None, None)
     if onto_surface:
         places = skin.nearest(points)[0]
         if np.linalg.norm(points - places, axis=1).max() > skin.near:
@@ -285,20 +260,17 @@ def lay_line(line, skin, *, scale, limit, onto_surface=False) -> LaidLine:
         points = places
         if np.any(np.linalg.norm(np.diff(points, axis=0), axis=1) < 1e-9):
             raise ValueError("Two points of the line would be at the same place on the surface.")
-    if line.part and not onto_surface:
-        own, outward = np.arange(len(points)), given
-    else:
-        before = points
-        points, own = _follow(points, np.linalg.norm(points - skin.nearest(points)[0], axis=1), skin, limit)
-        steps = np.diff(points, axis=0)
-        hints = None
-        if given is not None:
-            segment = np.clip(np.searchsorted(own, np.arange(len(steps)), side="right") - 1, 0, len(before) - 2)
-            hints = given[segment].reshape(-1, 3)
-        ends = np.stack((points[:-1] + _JUST_INSIDE * steps, points[1:] - _JUST_INSIDE * steps), axis=1)
-        outward = skin.nearest(ends.reshape(-1, 3), hints)[1].reshape(ends.shape)
-        outward = _across(outward, (steps / np.linalg.norm(steps, axis=1)[:, None])[:, None])
-    return LaidLine(line.name, line.part, points, outward, own, *measure(points, skin))
+    before = points
+    points, own = _follow(points, np.linalg.norm(points - skin.nearest(points)[0], axis=1), skin, limit)
+    steps = np.diff(points, axis=0)
+    hints = None
+    if given is not None:
+        segment = np.clip(np.searchsorted(own, np.arange(len(steps)), side="right") - 1, 0, len(before) - 2)
+        hints = given[segment].reshape(-1, 3)
+    ends = np.stack((points[:-1] + _JUST_INSIDE * steps, points[1:] - _JUST_INSIDE * steps), axis=1)
+    outward = skin.nearest(ends.reshape(-1, 3), hints)[1].reshape(ends.shape)
+    outward = _across(outward, (steps / np.linalg.norm(steps, axis=1)[:, None])[:, None])
+    return LaidLine(line.name, points, outward, own, *measure(points, skin))
 
 
 def line_rows(laid, dataset_id, line_id, *, scale):

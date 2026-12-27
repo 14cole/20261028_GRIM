@@ -1072,22 +1072,25 @@ window, so a point or line coupon cannot be confused with a complete platform
 response. The 3-D view remains visible beside the list and uses the vehicle CAD
 frame: `+x` right, `+y` nose, and `+z` up.
 
-The feature form uses the exact strict CSV contracts used by GHOST's local and
-unattended/HPC feature workflow; the GUI does not translate another format.
-The header is followed directly by data rows—do not add a units row or comment
-row. Choose the shared units at the top of the tab. A single point CSV can
-contain all point families and a single line CSV can contain every ordered line
-chain. The form displays an example and can save either blank template:
+A line comes from a CSV of its points, with the columns `line, x, y, z`, and a 2-D
+response. The points of small features come from a strict CSV contract, which GHOST's
+local and unattended/HPC feature workflow uses too. Its header is followed directly by
+data rows—do not add a units row or comment row. One CSV can contain all point families.
+Choose the shared units at the top of the tab. The form displays an example and can save
+a blank template:
 
 ```csv
 placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z
 ```
 
+For the build GRIM writes the lines of all parts to a file of its own, which the HPC
+workflow reads too:
+
 ```csv
 line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,n1x,n1y,n1z,n2x,n2y,n2z
 ```
 
-The 3-D view parses those same CSVs and shows their locations with the selected
+The 3-D view parses those CSVs and shows their locations with the selected
 surface mesh or embedded BoR profile before an output path or response mapping
 is required. It is visual QA only.
 Unchecking **Use** on a part, or on a single placement under **Checks and options →
@@ -1218,13 +1221,12 @@ Assembly is a coherent first-order reduced model. Production confidence still
 requires representative clean/featured full-wave comparisons for each feature
 family and the intended host/material/curvature/aspect envelope.
 
-**Edit…** opens the point or line placement table. Add, duplicate,
-delete, and undo/redo rows; generate point rows/circles, distribute points by
-arclength along an open or closed path, or replace a line with
-ordered polyline vertices. Repeat the first vertex to close a boundary. Select
+**Edit…** opens the point placement table. Add, duplicate,
+delete, and undo/redo rows; generate point rows/circles, or distribute points by
+arclength along an open or closed path. Repeat the first vertex to close a path. Select
 rows for **Derive normals** (coordinates preserved) or **Snap + normals**
 (coordinates explicitly moved). Inspect the changes and save the CSV. Click a visible point
-or line in the 3-D view to select its row; selecting an editor row focuses its saved
+in the 3-D view to select its row; selecting an editor row focuses its saved
 preview. Unsaved coordinates are refreshed in 3-D after saving and previewing.
 The editor accepts at most 10,000 rows / 16 MiB and keeps bounded undo history.
 
