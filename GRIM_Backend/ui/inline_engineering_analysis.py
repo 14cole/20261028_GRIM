@@ -848,7 +848,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 if callable(sync): sync(self.owner.plot_ax)
             restore_markers = getattr(self.owner, "_restore_plot_markers", None)
             if callable(restore_markers): restore_markers()
-            self.summary.setText(self._missing_note(self._iq_controller.summary if iq else {
+            self.summary.setText(self._missing_note(self._iq_controller.summary if iq else prepared['analysis'].summary or {
                 ("phase", "phase"): "Return strength above; wrapped and locally unwrapped phase below.",
                 ("phase", "residual"): "Phase A − B at matching physical coordinates. Use a common phase reference.",
                 ("phase", "slope"): "Frequency phase slope above; fit residual below. Apparent delay and sign assumptions are in Results.",

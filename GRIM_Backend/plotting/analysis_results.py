@@ -6,7 +6,7 @@ import numpy as np
 
 from GRIM_Backend.datasets.metadata import canonical_time_convention
 from .engineering_tools import (phase_trace, phase_residual, phase_slope_fit,
-                                channel_comparison, finite_runs)
+                                channel_comparison, finite_runs, nothing_in_common)
 from .modes.common import convert_axis_values
 
 
@@ -53,6 +53,7 @@ class AnalysisResult:
     samples: list = field(default_factory=list)
     equal_aspect: bool = False
     share_x: bool = True
+    summary: str | None = None     # Instead of the usual line above the plot.
 
     def trace(self, panel, x, y, label=None, *, runs=None, split_gaps=True, cut_color=None, **style):
         self.traces.append(AnalysisTrace(panel, np.asarray(x), np.asarray(y), label, runs, split_gaps, cut_color, style))
@@ -88,6 +89,7 @@ def phase_analysis(cut, view, options: AnalysisOptions, *, reference=None):
         rows.append(("Reference B", reference.label, f"{reference.axis} ({reference.x_unit})"))
         report = phase_residual(cut, reference, floor_db=options.floor_db,
                                 maximum_gap=options.maximum_gap, region=options.region)
+        result.summary = nothing_in_common(cut, reference, report["x"], options.region)
         values = np.rad2deg(report["phase_difference_rad"])
         result.axes = [dict(xlabel=f"{cut.axis} ({cut.x_unit})", ylabel="Wrapped phase difference (deg)",
                             title=f"{cut.label}\nminus {reference.label}", legend=2, grid=True)]

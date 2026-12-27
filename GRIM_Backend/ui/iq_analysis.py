@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from GRIM_Backend.datasets.metadata import canonical_time_convention
+from GRIM_Backend.plotting.engineering_tools import nothing_in_common
 from GRIM_Backend.plotting.modes.common import NativeSamples, decimate_line, legend_label
 from GRIM_Backend.plotting.iq_tools import (
     compare_iq, compensate_iq, iq_series, prepare_repeat_iq, sample_repeat_iq,
@@ -386,6 +387,8 @@ class IQController:
         elif self.mode in {"iq_compare", "iq_difference"}:
             other = self.panel._cut(reference=True)
             report = compare_iq(self.cut, other, **self._kwargs)
+            if nothing := nothing_in_common(self.cut, other, report["left"]["x"], self.panel._region()):
+                raise ValueError(nothing)
             self._labels = [self.cut.label, other.label]
             self.series = [report["left"], report["right"]] if self.mode == "iq_compare" else [report["difference"]]
             self._primary = self.series[0]

@@ -1709,6 +1709,47 @@ class PhaseAnalysisOptions(WindowTestCase):
         self.update()
         self.assertEqual(self.title(), "turn | VV | azimuth=340 deg, elevation=5 deg")
 
+    def test_datasets_without_a_common_sample(self):
+        """Nothing is interpolated. Then the line above the plot says why there is nothing to compare."""
+        analysis, frequency = self.analysis, np.linspace(8.0, 12.0, 11)
+        for name, frequencies in (("between", frequency + 0.2), ("wide steps", frequency[::2])):
+            self.add(RcsGrid(np.arange(0.0, 360.0, 10.0), [0.0, 5.0], frequencies, ["VV"],
+                             rcs=np.ones((36, 2, len(frequencies), 1), dtype=complex),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.select(0, 1, 3, 4)
+
+        def check(name, where=None):
+            for view in ("Phase residual A − B", "I/Q overlay A / B", "I/Q difference A − B"):
+                self.dataset(analysis.reference_combo, name)
+                self.view(analysis.phase_view, view)
+                with self.subTest(name, view=view, where=where):
+                    said = f"turn and {name} have no common frequency{where}, so there is nothing to compare."
+                    if where is None:
+                        self.assertNotIn("no common", analysis.summary.text())
+                        self.assertNotIn("unavailable", analysis.summary.text())
+                    elif view.startswith("I/Q"):
+                        self.assertEqual(analysis.summary.text(), f"Analysis unavailable: {said}")
+                    else:
+                        self.assertEqual(analysis.summary.text(), said)
+        self.update()
+        self.assertEqual(analysis.dataset_combo.currentText(), "turn")
+        check("between", "")
+        check("signed")     # The same frequencies in MHz.
+        check("wide steps")
+        # They have others in common.
+        analysis.region_start.setValue(8.3)
+        analysis.region_stop.setValue(8.5)
+        analysis.use_region.setChecked(True)
+        check("signed")
+        check("wide steps", " in the region")
+        check("between", "")
+        analysis.use_region.setChecked(False)
+        self.window.list_freq.clearSelection()
+        self.window.list_freq.item(1).setSelected(True)
+        self.update()
+        check("wide steps", " among the selected samples")
+        check("signed")
+
     def test_update_keeps_the_datasets(self):
         analysis, window = self.analysis, self.window
 
