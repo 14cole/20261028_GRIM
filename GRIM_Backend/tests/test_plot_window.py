@@ -28,6 +28,7 @@ from GRIM_Backend.plotting.low_plots import panel_title
 from GRIM_Backend.plotting.modes import isar_mode
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
 from GRIM_Backend.ui.app import GrimCutWindow
+from GRIM_Backend.ui.iq_analysis import _shared_and_own
 from GRIM_Backend.ui.sweep_export import SweepExporter
 
 HH_GHZ = (2.0, 3.0, 4.0, 5.0, 6.0)
@@ -1254,6 +1255,34 @@ class PhaseAnalysisLegend(WindowTestCase):
         self.assertEqual([text.get_text() for text in ax.get_legend().get_texts()][:2], ["… run 1", "… run 2"])
         self.assertEqual(ax.get_legend().get_title().get_text(),
                          "2026-12-27 sounding rocket\nwith four fins, range 3, …\nHH, azimuth=0 deg,\nelevation=0 deg")
+
+    def test_names_that_differ_differ_in_the_legend(self):
+        self.window.resize(1500, 900)
+        end = ", smoothed and calibrated with the 12 in sphere"
+        bodies = [f"{body}, run {run}{end}" for body in ("sounding rocket with four fins", "plate of 10 by 10 in")
+                  for run in (1, 2, 3)]
+        self.runs(bodies)
+        ax = self.show_view("I/Q repeated runs")
+        self.assert_beside(ax)     # It is higher than the plot, and the title is wider.
+        self.assertEqual([text.get_text() for text in ax.get_legend().get_texts()][2:4],
+                         ["sounding … four fins, run 3 …", "plate of 10 by 10 in, run 1 …"])
+        self.assertEqual(ax.get_legend().get_title().get_text(),
+                         "… smoothed and calibrated with\nthe 12 in sphere,\nHH, azimuth=0 deg,\nelevation=0 deg")
+        place = ax.get_legend().get_window_extent().bounds
+        self.window.plot_canvas.draw()
+        np.testing.assert_allclose(ax.get_legend().get_window_extent().bounds, place, atol=0.5)
+
+        states = [f"rocket_{date}_range3_elevation0_{state}_HHVV_calibrated" for date in ("20261201", "20261202")
+                  for state in ("open_door", "shut_door", "no_door")]
+        for names, first in ((states, "rocket_20261201 … open …"),
+                             ([f"{state}_run{run}" for state in states for run in (1, 2)], None),
+                             ([f"{'without' * 9}{letter}{'separator' * 9}" for letter in "ABCDE"], None),
+                             ([f"{'a' * 40}{run} {'b' * 40}{run % 3}" for run in range(9)], None)):
+            with self.subTest(names[0]):
+                shared, own = _shared_and_own(tuple(f"{name} | HH | azimuth=0 deg, elevation=0 deg" for name in names))
+                self.assertEqual(len(set(own)), len(names), own)
+                self.assertFalse([text for text in (*shared, *own) if "  " in text])
+                self.assertIn(first, (own[0], None))
 
     def test_a_dragged_legend_stays_where_it_is(self):
         self.runs(["first", "second"])

@@ -5,6 +5,7 @@ import json
 import os
 import re
 import textwrap
+from functools import lru_cache
 from itertools import islice
 from types import SimpleNamespace
 import numpy as np
@@ -63,17 +64,26 @@ class _LegendBesideLayout(ConstrainedLayoutEngine):
         if shown:
             legend.set_in_layout(False)
             box = legend.get_window_extent(renderer)
-        self.set(rect=(0., 0., 1. - min(.6, (box.width + 2. * gap) / full), 1.) if shown else (0., 0., 1., 1.))
-        super().execute(figure)
-        if not own_place:
-            return
-        parts = [ax.get_tightbbox(renderer, for_layout_only=True) for ax in figure.axes]
-        parts.append(axis.label.get_window_extent(renderer))
-        plot = axes.get_window_extent(renderer)
-        bottom = plot.y1 - box.height
-        if bottom < gap:     # A long one reaches up beside the title.
+        room = min(.6, (box.width + 2. * gap) / full) if shown else 0.
+        for attempt in range(2):
+            self.set(rect=(0., 0., 1. - room, 1.))
+            super().execute(figure)
+            if not own_place:
+                return
+            parts = [ax.get_tightbbox(renderer, for_layout_only=True) for ax in figure.axes]
+            parts.append(axis.label.get_window_extent(renderer))
+            plot = axes.get_window_extent(renderer)
+            bottom = plot.y1 - box.height
+            if bottom >= gap:
+                break
+            # A long one reaches up beside the title, which can be wider than the plot under it.
             bottom = min(gap, figure.bbox.height - gap - box.height)
-            parts.append(axes.title.get_window_extent(renderer))
+            title = axes.title.get_window_extent(renderer)
+            parts.append(title)
+            missing = title.x1 + 2. * gap + box.width - full
+            if missing < 1. or attempt:
+                break
+            room = min(.6, room + 2. * missing / full)     # The plot moves by half of it.
         left = max(0., min(max(part.x1 for part in parts) + gap, full - gap - box.width))
         self._placed = ((left - plot.x0) / plot.width, (bottom - plot.y0) / plot.height)
         legend.set_loc(self._placed)
@@ -182,31 +192,58 @@ def _scale_label(scaling, unit):
 
 
 _LEGEND_LINE = 30     # characters
+_BETWEEN = r"[\s_,;/|-]"     # words
 
 
+def _cut(text, start, most):
+    """A text without its middle: whole words from about its first ``start`` characters, then its last words."""
+    if len(text) <= most:
+        return text
+    head = re.match(rf"(.*(?!{_BETWEEN}).){_BETWEEN}", text[:start + 1])
+    head = head[1] if head else text[:start]
+    first = len(text) - (most - 3 - len(head))
+    tail = re.search(rf"{_BETWEEN}((?!{_BETWEEN}).+)", text[first - 1:])
+    return f"{head} … {tail[1] if tail else text[first:]}".replace("… …", "…")
+
+
+@lru_cache(8)
 def _shared_and_own(labels):
     """What labels such as "name | HH | azimuth=0 deg, elevation=0 deg" have in common, and what each has of its own.
 
-    Long names that begin alike, such as the runs of one day, share that beginning.
+    Long names that begin or end alike, such as the runs of one day, share that. What is still long loses its middle,
+    but only where labels that differ still do.
     """
     parts = []
     for label in labels:
         name, *rest = label.rsplit(" | ", 2)
         parts.append([name, *rest[:1], *(rest[1].split(", ") if len(rest) == 2 else ())])
-    if len({len(part) for part in parts}) != 1:
-        return [], list(labels)
-    same = [len(set(column)) == 1 for column in zip(*parts)]
-    if all(same):
-        same[0] = False
-    shared = [text for text, common in zip(parts[0], same) if common]
-    names = [part[0] for part in parts]
-    # All words but the last one, so that an entry reads "… run 2".
-    beginning = "".join(re.findall(r"[^\s_,;/-]*[\s_,;/-]+", os.path.commonprefix(names))[:-1])
-    if len(set(names)) > 1 and max(map(len, names)) > _LEGEND_LINE and len(beginning) > 8:
-        shared.insert(0, beginning.rstrip() + " …")
-        for part in parts:
-            part[0] = "… " + part[0][len(beginning):]
-    return shared, [" | ".join(text for text, common in zip(part, same) if not common) or part[0] for part in parts]
+    shared, own = [], list(labels)
+    if len({len(part) for part in parts}) == 1:
+        same = [len(set(column)) == 1 for column in zip(*parts)]
+        if all(same):
+            same[0] = False
+        shared = [text for text, common in zip(parts[0], same) if common]
+        names = [part[0] for part in parts]
+        if len(set(names)) > 1 and max(map(len, names)) > _LEGEND_LINE:
+            # All words but the last one, so that an entry reads "… run 2".
+            beginning = "".join(re.findall(rf"(?:(?!{_BETWEEN}).)*{_BETWEEN}+", os.path.commonprefix(names))[:-1])
+            beginning = beginning if len(beginning) > 8 else ""
+            names = [name[len(beginning):] for name in names]
+            ending = re.search(rf"{_BETWEEN}.*|$", os.path.commonprefix([name[::-1] for name in names])[::-1])[0]
+            ending = ending if 12 < len(ending) < min(map(len, names)) else ""
+            if beginning or ending:
+                shared.insert(0, f"{beginning.rstrip()} … {re.sub(f'^{_BETWEEN}+', '', ending)}".strip())
+            for part, name in zip(parts, names):
+                part[0] = ("… " if beginning else "") + name[:len(name) - len(ending)] + (" …" if ending else "")
+        own = [" | ".join(text for text, common in zip(part, same) if not common) or part[0] for part in parts]
+    most = _LEGEND_LINE * 2 - 4 if len(labels) < 5 else _LEGEND_LINE
+    while most < max(map(len, own)):
+        for start in sorted(range(1, most - 3), key=lambda start: abs(start - most // 2 + 2)):
+            cut = [_cut(text, start, most) for text in own]
+            if len(set(cut)) == len(set(own)):
+                return shared, cut
+        most += _LEGEND_LINE // 2
+    return shared, own
 
 
 def _view_limits(field):
@@ -527,11 +564,8 @@ class IQController:
         """Only what tells the entries apart. The head of the legend names what they have in common."""
         if self.mode == "iq_compensated": return "Original" if index == 0 else "Corrected"
         if self.mode == "iq_difference": return "A − B"
-        text = _shared_and_own(self._labels)[1][index]
+        text = _shared_and_own(tuple(self._labels))[1][index]
         if self.mode == "iq_compare": text = ("A: " if index == 0 else "B: ") + text
-        most = _LEGEND_LINE * 2 - 4 if len(self._labels) < 5 else _LEGEND_LINE
-        if len(text) > most:
-            text = f"{text[:most // 2 - 2]} … {text[2 - most // 2:]}"
         return "\n".join(textwrap.wrap(text, _LEGEND_LINE))
 
     def _add_legend(self, ax, *, show=True):
@@ -539,7 +573,7 @@ class IQController:
         options = ax._grim_legend_options = {"fontsize": "small"}
         if ax is self.iq_axes and self.mode in {"iq", "iq_compare", "iq_repeat"}:
             lines = [""]
-            for text in _shared_and_own(self._labels)[0]:
+            for text in _shared_and_own(tuple(self._labels))[0]:
                 if lines[-1] and len(lines[-1]) + len(text) < _LEGEND_LINE - 1:
                     lines[-1] += f", {text}"
                 else:
