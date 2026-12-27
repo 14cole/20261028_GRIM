@@ -449,6 +449,8 @@ class IQController:
         else:
             self.iq_axes = self.figure.add_subplot(111)
             self.axes = [self.iq_axes]
+        for ax in self.axes[1:]:
+            ax._grim_legend_from = np.inf     # None, unless ``_add_legend`` is called for it.
         layout.axes = self.iq_axes
         getter = getattr(self.owner, "_effective_colormap", None)
         self.cmap = colormaps.get_cmap(getter() if callable(getter) else "turbo")
@@ -587,6 +589,7 @@ class IQController:
 
     def _add_legend(self, ax, *, show=True):
         """Show the legend, or keep how it is to look for when the Legend button is switched on."""
+        ax._grim_legend_from = 1
         options = ax._grim_legend_options = {"fontsize": "small"}
         if ax is self.iq_axes and self.mode in {"iq", "iq_compare", "iq_repeat"}:
             head = legend_head(shared_and_own(tuple(self._labels))[0])

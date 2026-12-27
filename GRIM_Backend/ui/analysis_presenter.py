@@ -1,22 +1,40 @@
 """Small shared adapters from engineering controls to pure analysis results."""
+import math
+
+from matplotlib import rcParams
+
 from GRIM_Backend.plotting.analysis_results import (
     AnalysisOptions,
 )
 
 
-def render_analysis_result(result, figure, display_line):
+def _cut_colors(axes, cut_key):
+    """The color of a cut, and the next one, so that the curves in ``axes``, one for each held cut, differ."""
+    colors = rcParams["axes.prop_cycle"].by_key()["color"]
+    # Without the colors that the user gave to datasets, and without a curve that is drawn again.
+    used = [getattr(line, "_grim_base_style", {}).get("color", line.get_color()) for line in axes.lines
+            if getattr(line, "_grim_cut_key", None) != cut_key]
+    # Every other one first, so that the next one is free, too.
+    numbers = [*range(0, len(colors), 2), *range(1, len(colors), 2)]
+    number = next((number for number in numbers if colors[number] not in used), numbers[len(used) % len(numbers)])
+    return colors[number], colors[(number + 1) % len(colors)]
+
+
+def render_analysis_result(result, figure, display_line, cut_key=()):
     figure.clear()
     axes = ([figure.add_subplot(111)] if len(result.axes) == 1 else
             list(figure.subplots(len(result.axes), 1, sharex=result.share_x)))
+    colors = _cut_colors(axes[0], cut_key)
     for trace in result.traces:
+        style = {} if trace.cut_color is None else {"color": colors[trace.cut_color]}
         display_line(axes[trace.panel], trace.x, trace.y, label=trace.label,
-                     runs=trace.runs, split_gaps=trace.split_gaps, **trace.style)
+                     runs=trace.runs, split_gaps=trace.split_gaps, **style, **trace.style)
     for axis, specification in zip(axes, result.axes):
         options = dict(specification)
-        legend, grid = options.pop("legend", False), options.pop("grid", False)
+        legend, grid = options.pop("legend", math.inf), options.pop("grid", False)
         axis.set(**options)
-        axis._grim_shows_legend = legend     # The Legend button shows the same ones again.
-        if legend and axis.lines:
+        axis._grim_legend_from = legend     # The Legend button shows the same ones again.
+        if len(axis.get_legend_handles_labels()[0]) >= legend:
             axis.legend()
         if grid:
             axis.grid(True, alpha=.25)
@@ -33,7 +51,7 @@ class EngineeringAnalysisPresenter:
 
     def _publish_analysis(self, key, result):
         figure, canvas, table, note = self._panels[key]
-        render_analysis_result(result, figure, self._display_line)
+        render_analysis_result(result, figure, self._display_line, self._cut_key())
         table.populate(result.rows)
         note.setText(" ".join(result.notes))
         self._samples[key] = result.samples

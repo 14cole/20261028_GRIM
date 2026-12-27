@@ -792,6 +792,12 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             rest[:1] = [""] if len(rest) == 2 else []     # The look keeps its place in the label.
         return " | ".join((name, *rest))
 
+    def _cut_key(self):
+        """Which cut is drawn: its dataset, its axis, and its place on the other axes."""
+        index, key = self.dataset_combo.currentIndex(), getattr(self.owner, "_dataset_plot_key", id)
+        return (key(self._datasets[index][1]) if 0 <= index < len(self._datasets) else None,
+                self.axis_combo.currentData(), tuple(combo.currentData() for combo in self.fixed.values()))
+
     def _display_line(self, axes, x, y, *, label=None, split_gaps=True, runs=None, **kwargs):
         x, y = np.asarray(x), np.asarray(y)
         if runs is None and split_gaps and self._maximum_gap() is not None:
@@ -811,8 +817,10 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if callable(bounded):
             lines = bounded(axes, x, y, label=displayed_label, dataset=dataset, trace_key=trace_key,
                             native_values=(native_x, native_y), **kwargs)
+            # The axis names the unit.
+            shown = None if label == getattr(getattr(self, "_display_cut", None), "level_unit", None) else label
             for line in lines or ():
-                line._grim_cut = self._cut_of_curve(), label
+                line._grim_cut, line._grim_cut_key = (self._cut_of_curve(), shown), self._cut_key()
             return lines[0] if lines else None
         xx, yy, reduced = decimate_line(x, y, max_points=20_000)
         if "marker" not in kwargs:
