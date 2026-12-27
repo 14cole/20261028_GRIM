@@ -891,9 +891,10 @@ class AssemblySceneModel:
         """Add a bounded display master while retaining full counts/bounds.
 
         ``color`` can hold a color for each triangle. A surface that is not ``drawn`` can be
-        clicked and outlined. ``solid`` prepares any mesh so that it is drawn without gaps. ``closed`` is for one that is prepared: whether each triangle belongs to a
-        closed piece, if all of them have their outside out. Then no far side shows through a
-        thin part, and parts hide each other.
+        clicked and outlined. ``solid`` prepares any mesh so that it is drawn without gaps.
+        ``closed`` is for one that is prepared: whether each triangle belongs to a closed piece,
+        if all of them have their outside out. Then no far side shows through a thin part, and
+        parts hide each other.
         """
 
         key = _group_id(group_id)
