@@ -2493,7 +2493,7 @@ class PanelGuidance(BuildFiles):
     def test_the_two_sides_of_a_sheet_are_two_places(self):
         """A mesh can hold a fin as a sheet without thickness. The CSV says there which side a feature is on."""
         panel = self.panel
-        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        body = amplitude(load(self.body("body.grim", np.arange(0.0, 360.0, 30.0), (-40.0, -15.0, 15.0, 40.0))))
         corners = np.array([[-0.2, -0.4, 0.0], [0.2, -0.4, 0.0], [0.2, 0.4, 0.0], [-0.2, 0.4, 0.0]])
         write_stl(self.dir / "sheet.stl", corners[[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]]])
         self.pick(panel.base_picker, self.dir / "body.grim")
@@ -2514,6 +2514,29 @@ class PanelGuidance(BuildFiles):
             "The line of seam_top.csv is on the vehicle already, with the same response, as seam upper.",
             "latch.grim is at 0.1, 0.1, 0 already, as Latch 2.", "latch.grim is at 0.1, 0.1, 0 already, as Latch."])
         self.assertEqual([part[0] for part in self.parts().values()], ["1", "1 point", "1 point", "1 line", "1 line"])
+        # Mirrored across the plane of the sheet, what is on its one side is on the other side too.
+        def built(name):
+            self.pick(panel.output_picker, self.dir / name)
+            panel.build_button.click()
+            self.wait()
+            self.assertIn("Done", self.next_step)
+            self.assertNotIn("twice", panel.validation_warning_label.text())
+            return amplitude(load(self.dir / name))
+
+        for kind, name in (("point", "Latch"), ("line", "seam_upper")):
+            with self.subTest(kind):
+                for each in ("Latch", "Latch_2", "seam_upper", "seam_lower"):
+                    self.set_checked(each, Qt.CheckState.Checked if each == name else Qt.CheckState.Unchecked)
+                self.wait()
+                one = built(f"one_{kind}.grim") - body
+                panel.show_part(kind, name)
+                panel._change_part_settings(kind, mirror="z")
+                self.wait()
+                self.assertRegex(self.parts()[kind, name][0], "^2 ")
+                wanted = one[:, ::-1] * [1.0, 1.0, -1.0]
+                self.assertGreater(np.abs(wanted - one).max(), 0.1 * np.abs(one).max())
+                np.testing.assert_allclose(
+                    built(f"two_{kind}.grim") - body - one, wanted, atol=1e-5 * np.abs(one).max())
 
     def test_a_response_without_a_frequency_of_the_body_is_told_at_once(self):
         """Not only when building. Entering the frequencies that both have settles it."""

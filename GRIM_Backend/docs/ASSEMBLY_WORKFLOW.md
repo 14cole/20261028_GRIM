@@ -381,7 +381,8 @@ other side. A part that stays where it was solved is not mirrored: solve it with
 
 Nothing counts twice. A feature on the plane between, such as x = 0, is its own mirror image and
 stays one, and so does a hatch that is the same on both sides of it. Where the CSV already holds the
-other side, nothing is added.
+other side, nothing is added. A fin at x = 0 that the mesh has as a sheet without thickness has two
+sides there: the image of what is on one side goes on the other.
 
 - The body must be the same on both sides, with its middle at 0: a mirror image is checked like any
   other placement, so the build stops if it is off the skin.

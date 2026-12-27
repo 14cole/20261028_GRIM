@@ -250,6 +250,7 @@ class TriangleSurface:
     Closed pieces that are drawn inside out are turned, so their normals point outward.
     ``flip_normals`` is for open pieces, which cannot tell which side is out.
     ``turned_count`` is the number of triangles that no longer face the way they were drawn.
+    ``in_open_piece`` says which triangles belong to an open piece, such as a fin without thickness.
     """
 
     def __init__(self, triangles, *, flip_normals=False):
@@ -258,7 +259,7 @@ class TriangleSurface:
             raise ValueError("triangles must have shape (n, 3, 3).")
         if len(self.triangles) == 0 or not np.all(np.isfinite(self.triangles)):
             raise ValueError("triangle surface must be finite and nonempty.")
-        turn = self._turned_outward(self.triangles, bool(flip_normals))
+        turn, self.in_open_piece = self._turned_outward(self.triangles, bool(flip_normals))
         self.turned_count = int(np.count_nonzero(turn))
         if turn.any():
             self.triangles = self.triangles.copy()
@@ -276,6 +277,7 @@ class TriangleSurface:
             raise ValueError("No triangle of the surface has an area.")
         if not solid.all():
             self.triangles, raw, magnitude = self.triangles[solid], raw[solid], magnitude[solid]
+            self.in_open_piece = self.in_open_piece[solid]
         self.face_normals = raw / magnitude[:, None]
         self.centroids = np.mean(self.triangles, axis=1)
         from scipy.spatial import cKDTree
@@ -285,12 +287,12 @@ class TriangleSurface:
 
     @staticmethod
     def _turned_outward(triangles, flip):
-        """Which triangles to turn for normals that point outward."""
+        """Which triangles to turn for normals that point outward, and which are in an open piece."""
         from GRIM_Backend.geometry.orientation import (
             outside, same_corners, shared_faces, welded,
         )
 
-        turn = np.full(len(triangles), flip)
+        turn, loose = np.full(len(triangles), flip), np.zeros(len(triangles), bool)
         size = float(np.ptp(triangles.reshape(-1, 3), axis=0).max())
         corner = welded(triangles, size)
         sliver = ((corner[:, 0] == corner[:, 1]) | (corner[:, 1] == corner[:, 2])
@@ -298,7 +300,7 @@ class TriangleSurface:
         whole = np.flatnonzero(~sliver)
         whole = whole[~shared_faces(triangles[whole], corner[whole])]
         if not len(whole):
-            return turn
+            return turn, loose
         # What is drawn twice turns with the first one of its kind.
         number, way = same_corners(corner[whole])
         first, kind = np.unique(2 * number + way, return_index=True, return_inverse=True)[1:]
@@ -306,13 +308,14 @@ class TriangleSurface:
         try:
             found = outside(triangles[once], corner[once], flip_open=flip)
         except ValueError:          # no side is out: leave it as drawn, for the report
-            return turn
+            return turn, loose
         turn[whole] = found.turn[kind.ravel()]
+        loose[whole] = found.open[found.part][kind.ravel()]
         # Slivers thinner than the joining distance turn with a neighbor.
         near = np.full(corner.max() + 1, flip)
         near[corner[whole]] = turn[whole][:, None]
         turn[sliver] = near[corner[sliver, 0]]
-        return turn
+        return turn, loose
 
     @property
     def topology_report(self):
