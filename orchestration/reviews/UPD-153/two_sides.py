@@ -10,16 +10,18 @@ given      which side a seam and a 3-D part are on, with and without nx, ny, nz 
 root       a seam along the root of a fin
 wall       a feature on a flat side of a closed body that lies in the mirror plane: GRIM says why it can't be mirrored
 cracks     a body whose sides share no corners: a CSV that points into it
+together   one CSV with a feature on each side of a fin at the same place
 """
 import os
 import sys
 from pathlib import Path
 
-mine_153 = sys.argv[4:] or ['fins', 'given', 'root', 'wall', 'cracks']
+mine_153 = sys.argv[4:] or ['fins', 'given', 'root', 'wall', 'cracks', 'together']
 sys.argv[4:] = ['none']
 HERE_153 = Path(__file__).resolve().parent
 __file__ = str(HERE_153.parent / 'UPD-151' / 'same_line.py')
-exec(compile(Path(__file__).read_text(encoding='utf-8').split('\nfor part_151 in mine_151:')[0], __file__, 'exec'), globals())
+exec(compile(Path(__file__).read_text(encoding='utf-8').split('\nfor part_151 in mine_151:')[0]
+             .replace('import SAME_PLACE, line_there_already', 'import SAME_PLACE'), __file__, 'exec'), globals())        # the version before has no line_there_already
 sys.path.insert(1, str(HERE_153.parent / 'UPD-093'))
 from rocket import rocket, spun
 
@@ -141,17 +143,20 @@ def fins():
             for kind in ('seam', 'latch'):
                 def vehicle(csv, mirror=False):
                     quiet_drop(lambda: body(drawn))
-                    said = add(csv, 'joint.grim', mirror=mirror) if kind == 'seam' else add_piece(csv, 'latch.grim', 'Latch', mirror)
-                    return said or None
+                    if kind == 'seam':
+                        return add(csv, 'joint.grim', mirror=mirror)
+                    if csv != 'two.csv':
+                        return add_piece(csv, 'latch.grim', 'Latch', mirror)
+                    return add_piece('one.csv', 'latch.grim', 'Latch') or add_piece('behind.csv', 'latch.grim', 'Latch behind')      # a part for each side
                 make = seam_csv if kind == 'seam' else spot_csv
-                make('one.csv', turn, 1.), make('two.csv', turn, 1., -1.)
+                make('one.csv', turn, 1.), make('two.csv', turn, 1., -1.), make('behind.csv', turn, -1.)
                 quiet_drop(lambda: body(drawn))
                 alone, _ = built('alone.grim')
                 out = []
                 for csv, mirror in (('one.csv', False), ('one.csv', axis), ('two.csv', False)):
                     said = vehicle(csv, mirror)
                     field, status = built('built.grim')
-                    placed = list(names().values())[-1][0] if len(names()) > 0 else ''
+                    placed = ' + '.join(each[0] for each in names().values())
                     if said or field is None:
                         say(False, f'{drawn}, {what}, {kind}: {said or status}')
                         break
@@ -163,7 +168,8 @@ def fins():
                 image = pair - one
                 print(f'      {drawn}, {what}, {kind}: {placed_one} | mirrored {placed_pair} | both sides in the CSV {placed_both}; the image adds up to {np.abs(image).max() / size:.2f} of what one side adds, asked: {asked}')
                 say(placed_one != placed_pair and not asked, 'the image is counted, and GRIM asks nothing')
-                say(np.abs(pair - both).max() < 1e-4 * size, f'its field is that of a CSV with both sides: {np.abs(pair - both).max() / size:.1e} off')
+                # The latch itself is not quite the same on both sides, and an image is turned over while a second part is not.
+                say(np.abs(pair - both).max() < (1e-4 if kind == 'seam' else .1) * size, f'its field is that of both sides one by one: {np.abs(pair - both).max() / size:.1e} off')
                 say(np.abs(image - mirrored(one, axis)).max() < 1e-4 * size, f'the image adds the mirror image of the field: {np.abs(image - mirrored(one, axis)).max() / size:.1e} off')
                 first = reference.setdefault((what, kind), pair)
                 say(np.abs(first - pair).max() < 1e-4 * size, f'the same however the fin is drawn: {np.abs(first - pair).max() / size:.1e} off')
@@ -194,6 +200,11 @@ def given():
         for side in (1., -1.):
             off = max(np.abs(fields_[drawn, side] - fields_['both sides', side]).max() for drawn in ('one side', 'the other') if (drawn, side) in fields_)
             say(off < 1e-4 * size, f'{kind}: the CSV gives side {side:+.0f}, and the field is the same however the fin is drawn: {off / size:.1e} of the difference between the sides')
+        if kind == 'seam':          # without a direction the points keep their order, on whichever side the seam is
+            table('given.csv', [(*row[:3], *(-row[3:6])) for row in on_fin(0, SEAM, 1.)], 'x,y,z,nx,ny,nz')
+            quiet_drop(lambda: body())
+            add('given.csv', 'joint.grim')
+            fields_['both sides', -1.] = built('built.grim')[0]
         free = {drawn: [side for side in (1., -1.) if np.abs(fields_[drawn, None] - fields_['both sides', side]).max() < 1e-4 * size] for drawn in ('one side', 'the other', 'both sides') if (drawn, None) in fields_}
         print(f'      {kind} without a direction in the CSV: on side {free}')
         say(len(free.get('one side', [])) == len(free.get('the other', [])) == 1 and free['one side'] != free['the other'], f'{kind}: without it, the side that is drawn')
@@ -266,13 +277,27 @@ def cracks():
             if way > 0:
                 first = field
             else:
-                say(field is None or np.abs(field - first).max() < 1e-6 * np.abs(first).max(), f'{name}: nothing is counted on its inside')
+                say(field is None or np.abs(field - first).max() < 1e-6 * np.abs(first).max(), f'{name}: no seam is counted on its inside')
+            table('up_latch.csv', [(1., -9., 5., 0, 0, way, 0, 1, 0)], 'x,y,z,nx,ny,nz,roll_x,roll_y,roll_z')
+            quiet_drop(lambda: body(mesh=mesh))
+            said = add_piece('up_latch.csv', 'latch.grim', 'Latch')
+            field, status = built('cracks.grim')
+            print(f'      {name}, a 3-D part, the CSV points {"out of" if way > 0 else "into"} it: added {said or names()}, built {field is not None}: {status[-230:]}')
+            say((field is not None) == (way > 0), f'{name}: a 3-D part {"is counted" if way > 0 else "is not counted on its inside, and GRIM says so"}')
+
+
+def together():
+    for kind, make in (('seam', seam_csv), ('latch', spot_csv)):
+        make('both.csv', 0, 1., -1.)
+        quiet_drop(lambda: body())
+        said = add('both.csv', 'joint.grim') if kind == 'seam' else add_piece('both.csv', 'latch.grim', 'Latch')
+        say(not said, f'{kind}: a CSV with both sides of a fin: {said or names()}')
 
 
 for part_153 in mine_153:
     print('##', part_153)
     with p.step(part_153):
-        {'fins': fins, 'given': given, 'root': root, 'wall': wall, 'cracks': cracks}[part_153]()
+        {'fins': fins, 'given': given, 'root': root, 'wall': wall, 'cracks': cracks, 'together': together}[part_153]()
 for problem in p.problems:
     print('PROBLEM', problem['where'], problem['error'], problem.get('trace', '')[-900:])
 print(f'{wrong} WRONG, {len(p.problems)} problems')

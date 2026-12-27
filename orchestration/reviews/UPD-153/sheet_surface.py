@@ -5,6 +5,7 @@
 nearest=N  N random meshes against a calculation of my own: flat, bent and folded sheets drawn from one side, from the other, from both
            or any way, alone, beside a body and with their root on it. Which side a direction from the CSV gives, also where faces meet
 cracks     bodies whose faces do not share their corners: the inside is no side of a sheet
+open       bodies with a hole, cut in half or open at the back: their inside is no side of a sheet
 root       a line along the root of a fin, where it meets the body, and along a fold: the same however the fin is drawn
 rounded    outward directions on a bent fin against the exact ones, drawn from above, from below and from both sides
 time       a line of 10,000 points on the side that is not drawn, on a mesh with 500,000 triangles
@@ -22,7 +23,7 @@ from GRIM_Backend.assembly.line_points import Skin
 from GRIM_Backend.geometry.surface import TriangleSurface
 from rocket import rocket
 
-parts, wrong = sys.argv[2:] or ['nearest=300', 'cracks', 'root', 'rounded', 'time'], 0
+parts, wrong = sys.argv[2:] or ['nearest=300', 'cracks', 'open', 'root', 'rounded', 'time'], 0
 
 
 def say(right, text):
@@ -113,6 +114,8 @@ def nearest_(number):
             count[kind] = count.get(kind, 0) + 1
             wanted = max(n @ hint for n in seen)
             asked += 1
+            if ((best > best.min() + 1e-14 * size) & (best <= best.min() + 1e-9 * size)).any():
+                continue                        # nearly as near, but not quite: the nearest face alone counts, or both
             right = (abs(off[index] - best.min()) < 1e-9 * size and np.linalg.norm(places[index] - point) < best.min() + 1e-9 * size
                      and max(n @ facing[index] for n in seen) > 1 - 1e-6 and facing[index] @ hint > wanted - 1e-6)
             if not right:
@@ -146,6 +149,29 @@ def cracks_():
         print(f'      {name}: {len(mesh)} triangles, {0 if report is None else len(set(report[report >= 0].tolist()))} open pieces, '
               f'the direction out of the surface times the one from outside, for a CSV that points out and one that points in: {given[0]:.3f} {given[1]:.3f}')
         say(min(given) > .9, f'{name}: its inside is not a side')
+
+
+def open_():
+    parts_ = rocket(.5)
+    hull = np.concatenate([parts_['nose'], parts_['tube']])
+    middle = hull.mean(axis=1)
+    side = np.linalg.norm(middle[:, [0, 2]], axis=1)
+    tube = hull[(middle[:, 1] < .9) & (middle[:, 1] > -1.2) & (side > .095)]
+    for name, mesh, inside in (('a rocket without its back', hull[middle[:, 1] > -1.2], False), ('its nose alone', hull[middle[:, 1] > .95], False),
+                               ('the half at x > 0', hull[middle[:, 0] > 0], False), ('its tube, open at both ends', tube, False),
+                               ('a rocket with a door missing', hull[~((middle[:, 0] > .05) & (abs(middle[:, 1]) < .12))], False),
+                               ('a ring as long as a tenth of its diameter', grid(24, 1, lambda u, v: np.stack([np.cos(2 * np.pi * u), .2 * v, np.sin(2 * np.pi * u)], -1)), None),
+                               ('a dish a tenth as deep as it is wide', grid(12, 12, lambda u, v: np.stack([2 * u - 1, 2 * v - 1, .1 * ((2 * u - 1) ** 2 + (2 * v - 1) ** 2)], -1)), None)):
+        spots = np.random.default_rng(2).choice(len(mesh), 60)
+        spread = np.cross(mesh[:, 1] - mesh[:, 0], mesh[:, 2] - mesh[:, 0])
+        spread /= np.linalg.norm(spread, axis=1)[:, None]
+        surface = TriangleSurface(mesh)
+        into = np.einsum('ij,ij->i', surface.nearest(mesh[spots].mean(axis=1), normal_hints=-spread[spots])[2], spread[spots])
+        both = float((into < 0).mean())
+        if inside is None:
+            print(f'      {name}: its other side counts at {both:.0%} of the places')
+        else:
+            say(both == 0, f'{name}: a CSV that points into it is not followed ({both:.0%} of the places on the inside)')
 
 
 def root_():
@@ -208,6 +234,6 @@ def time_():
 for part in parts:
     name, _, number = part.partition('=')
     print('##', part)
-    {'nearest': lambda: nearest_(int(number or 300)), 'cracks': cracks_, 'root': root_, 'rounded': rounded_, 'time': time_}[name]()
+    {'nearest': lambda: nearest_(int(number or 300)), 'cracks': cracks_, 'open': open_, 'root': root_, 'rounded': rounded_, 'time': time_}[name]()
 print(f'{wrong} WRONG')
 sys.exit(bool(wrong))

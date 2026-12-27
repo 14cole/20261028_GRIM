@@ -1,0 +1,92 @@
+diff --git a/GRIM_Backend/assembly/line_points.py b/GRIM_Backend/assembly/line_points.py
+index 72153cd6..7b455499 100644
+--- a/GRIM_Backend/assembly/line_points.py
++++ b/GRIM_Backend/assembly/line_points.py
+@@ -219,8 +219,6 @@ class Skin:
+             return self.nearest(points)[1]
+         _distances, places, flat, faces = self.surface.nearest(points, normal_hints=hints)
+         outward = flat.copy()
+-        # -1 on the side of a sheet that its triangles do not face.
+-        side = np.sign(np.einsum("ij,ij->i", self.surface.face_normals[faces], flat))
+         # As wide as the triangle is at its narrowest: one flat piece of a tube, however long it is.
+         sides = np.roll(self.surface.triangles[faces], -1, axis=1) - self.surface.triangles[faces]
+         radius = np.linalg.norm(np.cross(sides[:, 0], sides[:, 1]), axis=1) / np.linalg.norm(sides, axis=2).max(axis=1)
+@@ -234,8 +232,9 @@ class Skin:
+                 break
+             size, up = share * radius[left], flat[left]
+             around = places[left, None] + size[:, None, None] * rays[left]
+-            _distances, feet, facing, _faces = self.surface.nearest(around.reshape(-1, 3))
+-            feet, facing = feet.reshape(around.shape), facing.reshape(around.shape) * side[left, None, None]
++            _distances, feet, facing, _faces = self.surface.nearest(
++                around.reshape(-1, 3), normal_hints=np.repeat(up, _AROUND, axis=0))
++            feet, facing = feet.reshape(around.shape), facing.reshape(around.shape)
+             alike = np.einsum("ijk,ik->ij", facing, up)
+             bend = np.arccos(np.clip(alike.min(axis=1), -1.0, 1.0))
+             smooth = bend < math.radians(_ROUND)
+diff --git a/GRIM_Backend/assembly/placed_points.py b/GRIM_Backend/assembly/placed_points.py
+index 59d72a17..4abc5919 100644
+--- a/GRIM_Backend/assembly/placed_points.py
++++ b/GRIM_Backend/assembly/placed_points.py
+@@ -81,9 +81,11 @@ def read_points(path) -> CsvPoints:
+         if np.isfinite(angle) and np.isfinite(turn[0]):
+             raise ValueError(f"Row {number} of {file} gives the turn twice, as angle and as roll_x, roll_y, "
+                              "roll_z. Keep one of them.")
+-        if tuple(place) in seen:
+-            raise ValueError(f"Rows {seen[tuple(place)]} and {number} of {file} are the same point.")
+-        seen[tuple(place)] = number
++        # The two sides of a sheet, such as a fin without thickness, are two places.
++        for other, there in seen.setdefault(tuple(place), []):
++            if not np.dot(outward, there) < 0.0:
++                raise ValueError(f"Rows {other} and {number} of {file} are the same point.")
++        seen[tuple(place)].append((number, outward))
+         names.append(table.cell(row, named))
+         held.append([*place, *outward, angle, *turn])
+     held = np.array(held)
+diff --git a/GRIM_Backend/geometry/surface.py b/GRIM_Backend/geometry/surface.py
+index fd67bc9c..dfb06a5e 100644
+--- a/GRIM_Backend/geometry/surface.py
++++ b/GRIM_Backend/geometry/surface.py
+@@ -293,9 +293,30 @@ class TriangleSurface:
+ 
+         pieces = self.open_piece[faces].tolist()
+         for piece in set(pieces) - set(self._sheets):
+-            self._sheets[piece] = is_sheet(self.triangles[self.open_piece == piece])
++            mine = self.open_piece == piece
++            self._sheets[piece] = is_sheet(self.triangles[mine]) and self._ends_free(mine)
+         return np.array([self._sheets[piece] for piece in pieces], bool)
+ 
++    def _ends_free(self, mine):
++        """Whether an open piece ends somewhere, and does not lie against the rest of the mesh all around.
++
++        The sides of a body that share no corners are pieces of their own, too.
++        """
++        from GRIM_Backend.geometry.orientation import neighbors, welded
++
++        if mine.all():
++            return True
++        triangles, rest = self.triangles[mine], self.triangles[~mine]
++        side, corner = np.divmod(neighbors(welded(triangles, self.extent))[3], 3)
++        start, end = triangles[side, corner], triangles[side, (corner + 1) % 3]
++        length, middle = np.linalg.norm(end - start, axis=1), 0.5 * (start + end)
++        reach, against = np.full(len(middle), 1e-5 * self.extent), np.zeros(len(middle), bool)
++        for owners, others in TriangleTree(rest).within(middle, reach):
++            for part in self._parts(len(owners)):
++                squared = self._closest_on_triangles(middle[owners[part]], rest[others[part]])[0]
++                against[owners[part][squared <= reach[owners[part]] ** 2]] = True
++        return bool(length[~against].sum() > 0.1 * length.sum())
++
+     @staticmethod
+     def _turned_outward(triangles, flip):
+         """Which triangles to turn for normals that point outward, and the open piece of each, or -1."""
+@@ -430,7 +451,10 @@ class TriangleSurface:
+             else:
+                 alignment = np.einsum("ij,ij->i", self.face_normals[triangle_ids], hints[owners])
+                 nearest_squared = np.repeat(minimum, np.diff(first, append=len(owners)))
+-                alignment[np.sqrt(squared) > np.sqrt(nearest_squared) + tie[owners]] = -np.inf
++                tied = np.sqrt(squared) <= np.sqrt(nearest_squared) + tie[owners]
++                behind = np.flatnonzero(tied & (alignment < 0.0))
++                alignment[behind[self._on_a_sheet(triangle_ids[behind])]] *= -1.0      # both its sides are out
++                alignment[~tied] = -np.inf
+             chosen = np.lexsort((triangle_ids, squared, -alignment, owners))[first]
+             distances[points_here] = np.sqrt(minimum)
+             nearest[points_here] = closest[chosen]
