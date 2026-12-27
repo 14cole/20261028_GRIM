@@ -6,7 +6,7 @@ diffraction that physical optics leaves out (Ufimtsev's fringe field of the
 wedge). What bounces from face to face, as in corners and ducts, is followed by
 ray tubes. A coating on the skin, on a part of it, or one for each block of the
 mesh, is described by its surface impedance. Waves that travel along or creep around the body are left out.
-See "Body estimate from a mesh" in NUMERICAL_METHODS.md.
+See GRIM_Backend/docs/PO_SOLVER_METHOD.md.
 
 The result is an ordinary radar-frame body file, marked as an estimate.
 """
@@ -21,12 +21,12 @@ from typing import NamedTuple
 
 import numpy as np
 
-from ghost_backend.assembly import coated_skin, estimate_advice as advice
-from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
-from ghost_backend.geometry.frames import UNIT_SCALE, to_axis_frame
-from ghost_backend.geometry.orientation import (
+from GRIM_Backend.geometry.frames import UNIT_SCALE, to_axis_frame
+from GRIM_Backend.geometry.orientation import (
     drawn_once, facing_alike, neighbors, outside, same_corners, shared_faces, welded,
 )
+from GRIM_Backend.po.calculation import coated_skin, estimate_advice as advice
+from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
 # One of the keys every GRIM writer keeps, so the assembled vehicle carries it too.
@@ -678,7 +678,7 @@ class _Bounces:
 
     def _at_joint(self, corners, normals, cancel_check):
         """Which pieces another surface rises from, or cuts through."""
-        from ghost_backend.geometry.surface import TriangleSurface
+        from GRIM_Backend.geometry.surface import TriangleSurface
 
         triangles, middle = self.shape.triangles, corners.mean(axis=1)
         radius = np.linalg.norm(corners - middle[:, None], axis=2).max(axis=1)
@@ -1112,7 +1112,7 @@ def coated_share(mesh, coated_area, units="m", *, cancel_check=None):
     """Which share of the skin of ``mesh`` the mesh of a coated area covers, how many square
     meters that is, what to say about it, and the triangles of the skin with a 1 for each one
     that is coated, all from their files."""
-    from ghost_backend.geometry.surface import read_surface_mesh
+    from GRIM_Backend.geometry.surface import read_surface_mesh
     scale = UNIT_SCALE[str(units).strip().lower()]
     shape = MeshShape(read_surface_mesh(str(mesh)) * scale,
                       coated_area=read_surface_mesh(str(coated_area)) * scale,
@@ -1280,7 +1280,7 @@ class _Clock:
 
 def _round_body_of(shape, cancel_check):
     """The round body of this mesh, one skin all the way around; ValueError without one."""
-    from ghost_backend.assembly.round_body import find_round_body
+    from GRIM_Backend.po.calculation.round_body import find_round_body
 
     body = find_round_body(shape.triangles, shape.skin, cancel_check=cancel_check)
     if body is None:
@@ -1293,7 +1293,7 @@ def _round_body_of(shape, cancel_check):
 
 def _round_body_change(body, looks, frequencies, impedance, bounces, clock, cancel_check):
     """GHOST's field of the round body, less what the estimate says for the same body."""
-    from ghost_backend.assembly import round_body
+    from GRIM_Backend.po.calculation import round_body
 
     triangles, skin = round_body.mesh_of(body, round_body.NEAR * C0 / (frequencies.max() * 1e9))
     clock.begin()
@@ -1330,12 +1330,12 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     Returns the written path, the warnings and the shape's facts. ``saved_elsewhere`` says why
     when that is not the path that was asked for; it is empty otherwise.
     """
+    from GRIM_Backend.geometry.surface import read_surface_blocks, read_surface_mesh
     from ghost_backend.assembly.fields import (
         _record_metadata_advisory, assembly_response_physics_sha256, export_radar_grim,
         radar_frame_basis,
     )
     from ghost_backend.execution.provenance import sha256_file
-    from ghost_backend.geometry.surface import read_surface_blocks, read_surface_mesh
 
     def report(done, message):
         _stop_if(cancel_check)
@@ -1394,7 +1394,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     directions, basis = radar_frame_basis(azimuths, elevations, NOSE_AZIMUTH_DEG)
     clock = _Clock(report)
     if round_body:
-        from ghost_backend.assembly.round_body import seconds_of
+        from GRIM_Backend.po.calculation.round_body import seconds_of
         round_ = _round_body_of(shape, cancel_check)
         clock = _Clock(report, seconds_of(round_, frequencies))
         counted["round_body"] = True

@@ -185,6 +185,16 @@ def load_ghost_module(
     return module
 
 
+def require_ghost(backend_path: str | os.PathLike[str] | None = None) -> None:
+    """Make ``ghost_backend`` importable for GRIM's own calculations, those of the PO Solver and Assembly.
+
+    Once it is, only an explicit ``backend_path`` is checked again: looking for every file takes a moment.
+    """
+
+    if backend_path is not None or "ghost_backend" not in sys.modules:
+        load_ghost_module("ghost_backend", backend_path)
+
+
 def _load_workspace_class(backend: Path | None):
     """Return the selected backend's reusable ``GhostWorkspace`` widget."""
 

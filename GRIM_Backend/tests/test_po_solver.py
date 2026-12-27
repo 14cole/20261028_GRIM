@@ -1,11 +1,10 @@
 """The PO Solver tab: entries, solving, results, and what it hands to the other tabs.
 
-Skipped where GRIM or Qt is not installed beside GHOST.
+Skipped where Qt is not installed.
 """
 import json
 import os
 from pathlib import Path
-import sys
 import threading
 import time
 from types import SimpleNamespace
@@ -15,9 +14,6 @@ from unittest import mock
 import numpy as np
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-_ROOT = Path(__file__).resolve().parents[3]
-if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
-    sys.path.append(str(_ROOT))
 try:
     from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QSettings, QSize, Qt, QUrl
     from PySide6.QtGui import QCloseEvent, QColor, QDragEnterEvent, QDropEvent
@@ -37,14 +33,14 @@ try:
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
-from ghost_backend.assembly import mesh_estimate
-from ghost_backend.assembly.ray_view import RayView
-from ghost_backend.geometry.frames import CAD2AXIS
-from ghost_backend.geometry.surface import read_surface_mesh
-from tests.test_assembly_features import BuildFiles, box, load, write_stl
-from tests.test_assembly_mesh import round_mesh
-from tests.test_assembly_round_body import OUTLINE, fins
-from tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
+from GRIM_Backend.geometry.frames import CAD2AXIS
+from GRIM_Backend.geometry.surface import read_surface_mesh
+from GRIM_Backend.po.calculation import mesh_estimate
+from GRIM_Backend.po.calculation.ray_view import RayView
+from GRIM_Backend.tests.test_assembly_features import BuildFiles, box, load, write_stl
+from GRIM_Backend.tests.test_assembly_mesh import round_mesh
+from GRIM_Backend.tests.test_assembly_round_body import OUTLINE, fins
+from GRIM_Backend.tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 
 RAM = "frequency_hz,resistance_ohm,reactance_ohm\n2e9,100,140\n4e9,140,160\n"
 
@@ -795,7 +791,7 @@ class PoSolver(BuildFiles):
         enter_samples(page.axes["azimuths_deg"], "0")
         self.assertRegex(page.run_time.text(), r"Takes .* for 1 look\.")
         # Looking at the entries must not slow down the looks whose time is told.
-        with mock.patch.object(po, "load_ghost_module") as loaded:
+        with mock.patch("GRIM_Backend.integrations.ghost.discover_ghost_backend") as loaded:
             for _ in range(3):
                 page._advise()
         loaded.assert_not_called()
@@ -1570,7 +1566,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(page._ray_survey.files[0], str(self.dir / "box.stl"))
         self.assertTrue(rays())
         # What keeps the rays from being followed is said, and not tried again and again.
-        with mock.patch("ghost_backend.assembly.ray_view.RayView", side_effect=MemoryError("too large")):
+        with mock.patch("GRIM_Backend.po.calculation.ray_view.RayView", side_effect=MemoryError("too large")):
             self.choose(page.mesh, self.dir / "corner.stl")
         self.assertEqual((row.said.text(), page._look.isActive()), ("too large", False))
         row.wanted.click()
@@ -1591,7 +1587,7 @@ class PoSolver(BuildFiles):
         self.assertNotIn("round body", names())
         seconds = lambda: page.run_time.text()
         told = []
-        with mock.patch.object(page._rules, "in_words", side_effect=lambda each: told.append(each) or "1"):
+        with mock.patch.object(po.estimate_advice, "in_words", side_effect=lambda each: told.append(each) or "1"):
             page._tell_the_looks()
             box_.click()
         self.assertGreater(told[-1], 2.0 * told[0])
@@ -1812,7 +1808,7 @@ class PoSolver(BuildFiles):
         self.assertEqual((runs.plotted(), {run for run, *_ in plot.curves()[0]}), ([coated], {coated}))
         runs.table.item(0, 0).setCheckState(Qt.CheckState.Checked)
         # The list is drawn anew at each check mark, and loading a module of the solver takes a moment.
-        with mock.patch("GRIM_Backend.po.runs.load_ghost_module") as loaded:
+        with mock.patch("GRIM_Backend.integrations.ghost.discover_ghost_backend") as loaded:
             for run in runs.runs:
                 runs.refresh(run)
         loaded.assert_not_called()

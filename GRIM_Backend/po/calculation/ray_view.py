@@ -10,9 +10,9 @@ from typing import NamedTuple
 
 import numpy as np
 
+from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
+from GRIM_Backend.po.calculation.mesh_estimate import MAX_BOUNCES, NOSE_AZIMUTH_DEG, MeshShape
 from ghost_backend.assembly.fields import radar_frame_basis
-from ghost_backend.assembly.mesh_estimate import MAX_BOUNCES, NOSE_AZIMUTH_DEG, MeshShape
-from ghost_backend.geometry.frames import CAD2AXIS, to_axis_frame
 
 # About how many rays of the beam are followed.
 _RAYS = 4000

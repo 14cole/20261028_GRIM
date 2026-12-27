@@ -1161,15 +1161,6 @@ class AssemblySceneModel:
         )
 
 
-@dataclass(frozen=True)
-class FeatureBuildResult:
-    """Neutral result envelope returned by a future placement service."""
-
-    name: str
-    payload: object
-    history: str = ""
-
-
 if GUI_AVAILABLE:
 
     class _DisplayUnitLocator(MaxNLocator):
@@ -3915,7 +3906,6 @@ __all__ = [
     "AssemblyWorkspace",
     "FEATURE_PREVIEW_ROOT_KEY",
     "FEATURE_SELECTION_GROUP_KEY",
-    "FeatureBuildResult",
     "GUI_AVAILABLE",
     "decimate_triangles_for_display",
     "display_unit_spec",

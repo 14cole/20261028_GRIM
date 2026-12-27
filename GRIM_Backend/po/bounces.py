@@ -10,7 +10,8 @@ from PySide6.QtWidgets import (
     QCheckBox, QFormLayout, QHBoxLayout, QLabel, QSizePolicy, QToolButton, QVBoxLayout, QWidget,
 )
 
-from GRIM_Backend.integrations.ghost import load_ghost_module
+from GRIM_Backend.geometry.surface import read_surface_mesh
+from GRIM_Backend.po.calculation import ray_view
 from GRIM_Backend.po.surveys import Survey
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox, NoWheelDoubleSpinBox
 
@@ -101,9 +102,8 @@ class RaySurvey(Survey):
         super().__init__(*files)
 
     def _read(self, mesh, flip):
-        self._view = load_ghost_module("ghost_backend.assembly.ray_view").RayView(
-            load_ghost_module("ghost_backend.geometry.surface").read_surface_mesh(mesh),
-            flip_normals=bool(flip), cancel_check=self._stop.is_set)
+        self._view = ray_view.RayView(
+            read_surface_mesh(mesh), flip_normals=bool(flip), cancel_check=self._stop.is_set)
         self._follow()
 
     def _follow(self):

@@ -1,6 +1,6 @@
 """The PO solver tab: a mesh, its materials and the looks in; a response file out.
 
-The physics lives in ``ghost_backend.assembly.mesh_estimate``.
+The physics lives in ``GRIM_Backend.po.calculation.mesh_estimate``.
 """
 from __future__ import annotations
 
@@ -27,8 +27,9 @@ from GRIM_Backend.assembly.panel import _OperationWorker
 from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
 from GRIM_Backend.assembly.skin_view import for_the_view
 from GRIM_Backend.assembly.vehicle_ui import copy_dropped
-from GRIM_Backend.integrations.ghost import load_ghost_module
+from GRIM_Backend.geometry.surface import read_surface_blocks
 from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
+from GRIM_Backend.po.calculation import coated_skin, estimate_advice, mesh_estimate, round_body
 from GRIM_Backend.po.entries import (
     METAL_COLOR, MaterialList, MeshChoice, ResultName, SamplesEntry,
 )
@@ -77,19 +78,17 @@ class MeshSurvey(Survey):
         super().__init__(*files)
 
     def _read(self, mesh):
-        advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
-        triangles, block, names = load_ghost_module(
-            "ghost_backend.geometry.surface").read_surface_blocks(mesh)
+        triangles, block, names = read_surface_blocks(mesh)
         area = np.linalg.norm(np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1)
         share = np.bincount(block, weights=area, minlength=len(names)) / max(area.sum(), 1e-300)
         self.size, self.count = np.ptp(triangles.reshape(-1, 3), axis=0), len(triangles)
         self.shown = for_the_view(triangles, block, len(names))
         self.blocks = dict(zip(names, share.tolist()))
-        self._shape = advice.shape_of(triangles, cancel_check=self._stop.is_set)
+        self._shape = estimate_advice.shape_of(triangles, cancel_check=self._stop.is_set)
         self.open_parts = self._shape.open_part_count
         self.good_to_ghz = self._shape.coarse_above_ghz()
-        self.round_body = load_ghost_module("ghost_backend.assembly.round_body").find_round_body(
+        self.round_body = round_body.find_round_body(
             self._shape.triangles, cancel_check=self._stop.is_set) or False
         self._try_looks()
 
@@ -97,14 +96,13 @@ class MeshSurvey(Survey):
         return self._held or self._stop.is_set()
 
     def _try_looks(self):
-        advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
         for once in (False, True):
             for coated in (False, True):
                 if self._stopped():
                     return
                 if (coated, once) not in self.speeds:
-                    speed = advice.measured_speed(self._shape, coated=coated, bounces=1 if once else None,
-                                                  cancel_check=self._stopped)
+                    speed = estimate_advice.measured_speed(
+                        self._shape, coated=coated, bounces=1 if once else None, cancel_check=self._stopped)
                     self.speeds = {**self.speeds, (coated, once): speed}
         self._shape = None
 
@@ -127,9 +125,8 @@ class AreaSurvey(Survey):
     share, square_meters, warnings, shown = None, 0.0, (), ()
 
     def _read(self, mesh, area, units):
-        share, self.square_meters, self.warnings, triangles, skin = load_ghost_module(
-            "ghost_backend.assembly.mesh_estimate").coated_share(
-                mesh, area, units, cancel_check=self._stop.is_set)
+        share, self.square_meters, self.warnings, triangles, skin = mesh_estimate.coated_share(
+            mesh, area, units, cancel_check=self._stop.is_set)
         self.shown = for_the_view(triangles, skin, 2)       # bare, coated
         self.share = share
 
@@ -154,9 +151,6 @@ class PoSolverWorkspace(QWidget):
         self._settings = settings
         self.setObjectName("poSolver")
         self.setStyleSheet("QWidget#poSolverSide QLabel { border: none; background: transparent; }")
-        # Loading them checks every backend module, 50 ms each time.
-        self._rules, self._ghost = (load_ghost_module(f"ghost_backend.assembly.{name}")
-                                    for name in ("estimate_advice", "round_body"))
         self._survey = self._area_survey = self._ray_survey = self._drawn = self._drawn_rays = None
         self._looked_at = ""                    # the mesh whose blocks can be hidden in the view
         self._thread = self._worker = self._running = None      # of the run that goes on
@@ -534,9 +528,9 @@ class PoSolverWorkspace(QWidget):
             seconds = speed.seconds(looks, len(frequencies))
             if self.round_body.isChecked() and survey.round_body:
                 # The looks of the body alone take about as long as those of the whole mesh.
-                seconds = 2.0 * seconds + self._ghost.seconds_of(
+                seconds = 2.0 * seconds + round_body.seconds_of(
                     survey.round_body, frequencies, UNIT_SCALE_M[self.units.currentData()])
-            words = self._rules.in_words(seconds)
+            words = estimate_advice.in_words(seconds)
             takes = (f"Takes {'about ' if words[0].isdigit() else ''}{words} for {looks:,} "
                      f"look{'s' if looks > 1 else ''}.")
         elif survey is not None and survey.running():
@@ -674,7 +668,7 @@ class PoSolverWorkspace(QWidget):
                         [color for _name, _triangles, _closed, color in parts],
                         [len(triangles) for _name, triangles, _closed, _color in parts])))
             if outlined:
-                canvas.add_lines("round body", self._ghost.lines_of(survey.round_body, scale),
+                canvas.add_lines("round body", round_body.lines_of(survey.round_body, scale),
                                  label="Round body", color=_ROUND_BODY, linewidth=1.2)
             canvas.encircle()
             if not same:
@@ -829,8 +823,7 @@ class PoSolverWorkspace(QWidget):
                 f"The coating file {coating.name} " + (
                     f"of block {block} " if block else "") + "was not found. Choose it again, or metal.")
         try:
-            load_ghost_module("ghost_backend.assembly.coated_skin").skin_impedance(
-                coating, frequencies)
+            coated_skin.skin_impedance(coating, frequencies)
         except ValueError as exc:
             raise ValueError(f"Block {block}: {exc}" if block else str(exc)) from exc
         return str(coating)
@@ -864,8 +857,7 @@ class PoSolverWorkspace(QWidget):
                      flip_normals=self.flip_normals.isChecked(), round_body=self.round_body.isChecked())
         for key, entry in self.axes.items():
             found[key] = entry.samples()
-        load_ghost_module("ghost_backend.assembly.mesh_estimate").check_estimate_grid(
-            *(found[key] for key in self.axes))
+        mesh_estimate.check_estimate_grid(*(found[key] for key in self.axes))
         materials = self.materials.materials()
         if _BODY in materials:
             found.update(self._checked_coating(mesh, found, materials[_BODY]))
@@ -995,7 +987,7 @@ class PoSolverWorkspace(QWidget):
             return path.lower() not in {each.lower() for each in self.output.taken()}
 
         def operation(cancel_check, progress_callback):
-            return load_ghost_module("ghost_backend.assembly.mesh_estimate").estimate_body_from_mesh(
+            return mesh_estimate.estimate_body_from_mesh(
                 **settings, may_write=may_write, cancel_check=cancel_check, progress_callback=progress_callback)
 
         thread, worker = QThread(self), _OperationWorker(operation, cooperative=True)
@@ -1021,7 +1013,7 @@ class PoSolverWorkspace(QWidget):
         if run is not None and run.state == RUNNING:
             spent, run.percent = time.monotonic() - run.started, percent
             if percent >= 5 and spent > 2.0:
-                run.said = f"{self._rules.in_words(spent * (100 - percent) / percent)} left"
+                run.said = f"{estimate_advice.in_words(spent * (100 - percent) / percent)} left"
             self.runs.refresh(run)
 
     @Slot(object)

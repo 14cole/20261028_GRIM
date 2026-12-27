@@ -64,11 +64,11 @@ def part_cut(plan, frequency, elevation, cancel_check=lambda: False):
     the body and parts add up to the saved vehicle. The files behind the plan are
     read again and not hashed, so compare the sum with the saved result.
     """
+    from GRIM_Backend.assembly.calculation.pieces import bind_pieces
+    from GRIM_Backend.assembly.calculation.ring_gaps import bind_rings
     from ghost_backend.assembly.fields import (
         _prepared_line_placements_at_frequency, radar_frame_basis, sum_features,
     )
-    from ghost_backend.assembly.pieces import bind_pieces
-    from ghost_backend.assembly.ring_gaps import bind_rings
 
     grid = plan.radar_grid
     azimuths = np.asarray(grid["azimuths_deg"], float)
@@ -113,15 +113,15 @@ class ContributionInspector:
         self.bytes = 0
 
     def evaluate(self, plan, frequency, azimuth, elevation, cancel_check=lambda: False):
-        from ghost_backend.assembly.workflow import feature_assembly_plan_sha256
-        from ghost_backend.execution.provenance import sha256_file
+        from GRIM_Backend.assembly.calculation.pieces import bind_pieces
+        from GRIM_Backend.assembly.calculation.ring_gaps import bind_rings
+        from GRIM_Backend.assembly.calculation.workflow import feature_assembly_plan_sha256
         from ghost_backend.assembly.fields import (
             sum_features,
             _prepared_line_placements_at_frequency,
             radar_frame_basis,
         )
-        from ghost_backend.assembly.pieces import bind_pieces
-        from ghost_backend.assembly.ring_gaps import bind_rings
+        from ghost_backend.execution.provenance import sha256_file
         if not plan.prepared_plan_sha256 or feature_assembly_plan_sha256(plan) != plan.prepared_plan_sha256:
             raise ValueError("Assembly changed; validate it again before inspecting.")
         for source, expected in plan.prepared_source_sha256.items():

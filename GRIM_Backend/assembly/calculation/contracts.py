@@ -1,7 +1,7 @@
 """Feature library identities, applicability checks, and contracts."""
 from typing import Any, Callable, Mapping, Optional, Sequence
 
-from ghost_backend.assembly.workload import RecordNote
+from GRIM_Backend.assembly.calculation.workload import RecordNote
 
 def _apply_feature_library_contracts(
     *,
@@ -17,7 +17,7 @@ def _apply_feature_library_contracts(
     host_minimum_radius_m: 'Optional[float]' = None,
 ) -> 'tuple[dict[str, Any], list[str], dict[str, str], set[str]]':
     """Bind manifests, applicability gates, and component identities to a plan."""
-    from ghost_backend.assembly.workflow import (
+    from GRIM_Backend.assembly.calculation.workflow import (
         Any,
         FEATURE_LIBRARY_MANIFEST_SCHEMA,
         Optional,

@@ -1,6 +1,6 @@
 """GRIM side of the Assembly tab: Field + cross-pol sign and the nose setting.
 
-Skipped where GRIM or Qt is not installed beside GHOST.
+Skipped where Qt is not installed.
 """
 import contextlib
 import csv
@@ -21,9 +21,6 @@ from unittest import mock
 import numpy as np
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-_ROOT = Path(__file__).resolve().parents[3]
-if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
-    sys.path.append(str(_ROOT))
 try:
     from PySide6.QtCore import QEvent, QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QWheelEvent
@@ -58,13 +55,15 @@ try:
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
 
-from tests.test_assembly_features import (
+from GRIM_Backend.assembly.calculation import workflow
+from GRIM_Backend.geometry.frames import CAD2AXIS
+from GRIM_Backend.geometry.surface import SURFACE_SUFFIXES, TriangleSurface
+from GRIM_Backend.po.calculation import mesh_estimate
+from GRIM_Backend.tests.test_assembly_features import (
     RingGaps, BuildFiles, amplitude, as_conic, box, handed_point_response, load, revolved,
     write_line_response, write_lines, write_point_response, write_points, write_stl,
 )
-from ghost_backend.assembly import fields, mesh_estimate, workflow
-from ghost_backend.geometry.frames import CAD2AXIS
-from ghost_backend.geometry.surface import SURFACE_SUFFIXES, TriangleSurface
+from ghost_backend.assembly import fields
 
 UNITS = dict(azimuth="deg", elevation="deg", frequency="GHz",
              rcs_linear_quantity="sigma_3d", rcs_log_unit="dBsm")

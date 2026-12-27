@@ -83,4 +83,4 @@ uses the bundled platform libraries. A native wheel can be built on the target p
 This builds native libraries from staged C sources and produces a
 platform-tagged wheel. The native wheel contains the seven compiled libraries for the target. Standard source packages remain portable.
 The package builder retains the analytical cylinder/sphere references,
-feature-comparison services, native sources, sample geometries and templates.
+native sources and sample geometries.

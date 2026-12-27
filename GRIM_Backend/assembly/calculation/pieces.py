@@ -49,12 +49,12 @@ class Piece:
     """What one part adds at every look of a radar grid."""
 
     def __init__(self, name, response):
+        from GRIM_Backend.po.calculation.mesh_estimate import nose_azimuth_of
         from ghost_backend.assembly.fields import (
             _canonical_3d_channel_indices, _load_grim, _optional_scalar_text,
             _validate_declared_coherent_base, assembly_response_physics_sha256,
             load_body_requested_radar_grid, validate_assembly_base_grid_metadata,
         )
-        from ghost_backend.assembly.mesh_estimate import nose_azimuth_of
 
         self.name, self.path = name, str(response)
         self.file = self.path.replace("\\", "/").rsplit("/", 1)[-1]
@@ -205,9 +205,9 @@ class Piece:
 def grid_of_body(path, frequencies_ghz=None, azimuths_deg=None, elevations_deg=None, *, nose_azimuth_deg=None):
     """The radar grid that a build with this body response uses, without reading its samples."""
 
+    from GRIM_Backend.geometry.frames import AXIS_AZ_DEG, AXIS_EL_DEG, ROLL_DEG
+    from GRIM_Backend.po.calculation.mesh_estimate import nose_azimuth_of
     from ghost_backend.assembly.fields import load_body_requested_radar_grid
-    from ghost_backend.assembly.mesh_estimate import nose_azimuth_of
-    from ghost_backend.geometry.frames import AXIS_AZ_DEG, AXIS_EL_DEG, ROLL_DEG
 
     grid = load_body_requested_radar_grid(str(path))
     if grid is None:
@@ -224,7 +224,7 @@ def grid_of_body(path, frequencies_ghz=None, azimuths_deg=None, elevations_deg=N
 def open_piece(piece, *, base_dir=None):
     """The checked :class:`Piece` of one record."""
 
-    from ghost_backend.assembly.workflow import resolve_path
+    from GRIM_Backend.assembly.calculation.workflow import resolve_path
 
     name = str(piece.get("name", "")).strip()
     if not name:

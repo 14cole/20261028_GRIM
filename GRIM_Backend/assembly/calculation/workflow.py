@@ -16,20 +16,29 @@ import zipfile
 
 import numpy as np
 
-from ghost_backend.assembly.workload import (
-    WORKLOAD_REVIEW_WARNING_PREFIX,
-    RecordNote,
-    estimate_assembly_workload,
-    warnings_require_workload_acknowledgment,
-    workload_review_warning,
-)
-from ghost_backend.assembly.mirrored_placements import (
+from GRIM_Backend.assembly.calculation.mirrored_placements import (
     flip_drawings,
     ids_without_image,
     image_questions,
     mirrored_point_pattern,
     with_images,
 )
+from GRIM_Backend.assembly.calculation.workload import (
+    WORKLOAD_REVIEW_WARNING_PREFIX,
+    RecordNote,
+    estimate_assembly_workload,
+    warnings_require_workload_acknowledgment,
+    workload_review_warning,
+)
+from GRIM_Backend.geometry.frames import (
+    CAD2AXIS,
+    AXIS_AZ_DEG,
+    AXIS_EL_DEG,
+    ROLL_DEG,
+    scale_for,
+    to_axis_frame,
+)
+from GRIM_Backend.geometry.surface import TriangleSurface, is_surface_file, read_surface_mesh
 from ghost_backend.assembly.fields import (
     ASSEMBLY_RADAR_ANGULAR_CONTRACT,
     POINT_PATTERN_FRAME_CONVENTION,
@@ -66,14 +75,6 @@ from ghost_backend.assembly.fields import (
     validate_assembly_base_grid_metadata,
     validate_radar_grid,
 )
-from ghost_backend.geometry.frames import (
-    CAD2AXIS,
-    AXIS_AZ_DEG,
-    AXIS_EL_DEG,
-    ROLL_DEG,
-    scale_for,
-    to_axis_frame,
-)
 from ghost_backend.assembly.line_expansion import (
     C0,
     EDGE_ON,
@@ -86,11 +87,10 @@ from ghost_backend.assembly.line_expansion import (
     prepare_perimeter_frame,
     surface_of_revolution_normal,
 )
-from ghost_backend.io.naming import parse_variation
+from ghost_backend.execution.provenance import sha256_file
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
 from ghost_backend.geometry.occlusion import Occluder
-from ghost_backend.geometry.surface import TriangleSurface, is_surface_file, read_surface_mesh
-from ghost_backend.execution.provenance import sha256_file
+from ghost_backend.io.naming import parse_variation
 
 
 POINT_CSV_COLUMNS = (
@@ -213,10 +213,10 @@ class FeatureAssemblyRequest:
     line_response_settings: 'Mapping[str, Mapping[str, Any]]' = field(default_factory=dict)
     point_response_settings: 'Mapping[str, Mapping[str, Any]]' = field(default_factory=dict)
 
-    # Gaps around a round body, from two solved files; see ghost_backend.assembly.ring_gaps.
+    # Gaps around a round body, from two solved files; see GRIM_Backend.assembly.calculation.ring_gaps.
     rings: 'tuple[Mapping[str, Any], ...]' = ()
 
-    # Parts solved in 3-D in the vehicle's axes; see ghost_backend.assembly.pieces.
+    # Parts solved in 3-D in the vehicle's axes; see GRIM_Backend.assembly.calculation.pieces.
     pieces: 'tuple[Mapping[str, Any], ...]' = ()
 
 
@@ -3067,67 +3067,6 @@ def feature_response_content_sha256(dataset: 'PathValue') -> 'str':
         ) from exc
 
 
-def feature_response_physics_sha256(dataset: 'PathValue') -> 'str':
-    """Hash canonical response axes/complex field and physical conventions.
-
-    This identity deliberately ignores packaging and provenance such as ZIP
-    order/compression, ``history``, and ``source_path``.  It is used only for
-    duplicate physical-component detection; the manifest's separate content
-    digest still binds every serialized payload member for integrity.
-    """
-
-    path = resolve_path(dataset)
-    payload = _load_grim(str(path))
-    digest = hashlib.sha256()
-    digest.update(b"ghost-feature-response-physics-v1\0")
-
-    def update_array(name: 'str', value: 'Any') -> 'None':
-        array = np.asarray(value)
-        digest.update(name.encode("utf-8") + b"\0")
-        digest.update(json.dumps(array.shape).encode("ascii") + b"\0")
-        if array.dtype.kind in "fc":
-            canonical = np.ascontiguousarray(
-                array,
-                dtype="<c16" if array.dtype.kind == "c" else "<f8",
-            )
-            digest.update(canonical.dtype.str.encode("ascii") + b"\0")
-            digest.update(canonical.tobytes())
-        elif array.dtype.kind in "iub":
-            canonical = np.ascontiguousarray(array, dtype="<i8")
-            digest.update(b"<i8\0" + canonical.tobytes())
-        else:
-            for item in array.astype(str).reshape(-1):
-                encoded = str(item).encode("utf-8")
-                digest.update(len(encoded).to_bytes(8, "little") + encoded)
-
-    for key in ("azimuths", "elevations", "frequencies"):
-        update_array(key, payload[key])
-    aliases = {}
-    for index, raw in enumerate(np.asarray(payload["polarizations"]).ravel()):
-        label = str(raw).strip().upper()
-        canonical = (
-            "V" if label in {"VV", "V", "VERTICAL", "TE"}
-            else "H" if label in {"HH", "H", "HORIZONTAL", "TM"}
-            else "X" if label in {"VH", "HV"}
-            else label
-        )
-        if canonical in aliases:
-            raise ValueError(
-                f"{path}: duplicate physical polarization alias {canonical}."
-            )
-        aliases[canonical] = index
-    order_labels = [
-        label for label in ("V", "H", "X") if label in aliases
-    ] + sorted(set(aliases) - {"V", "H", "X"})
-    order = [aliases[label] for label in order_labels]
-    update_array("canonical_polarizations", np.asarray(order_labels))
-    update_array(
-        "complex_amplitude",
-        np.asarray(payload["_amp"], dtype=np.complex128)[..., order],
-    )
-    return digest.hexdigest()
-
-
 def load_feature_library_manifest(
     dataset: 'PathValue', *, dataset_id: 'str', feature_kind: 'str'
 ) -> 'tuple[Optional[dict[str, Any]], list[dict[str, str]]]':
@@ -3907,7 +3846,7 @@ def validate_installed_host(manifest, *, material, stack_id="", minimum_radius_m
             "declaration_source": "user; match to library evidence", "warnings": warnings}
 
 
-from ghost_backend.assembly.contracts import _apply_feature_library_contracts
+from GRIM_Backend.assembly.calculation.contracts import _apply_feature_library_contracts
 
 
 def _prepared_assembly_workload(
@@ -3998,14 +3937,14 @@ def bor_shadow_triangles(profile, *, max_sag_m, normal_tolerance_deg):
     return triangles[valid], {"azimuth_sector_count": count, "maximum_radial_sag_m": radius*(1-math.cos(math.pi/count)), "source": "authoritative embedded BoR profile"}
 
 
-from ghost_backend.assembly.ring_gaps import active_rings, bind_rings, open_ring, ring_record
-from ghost_backend.assembly.pieces import active_pieces, bind_pieces, piece_record
-from ghost_backend.assembly.mesh_estimate import (
-    estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, what_is_counted,
-)
-from ghost_backend.assembly.preparation import (
+from GRIM_Backend.assembly.calculation.pieces import active_pieces, bind_pieces, piece_record
+from GRIM_Backend.assembly.calculation.preparation import (
     capture_assembly_sources,
     prepare_assembly_placements,
+)
+from GRIM_Backend.assembly.calculation.ring_gaps import active_rings, bind_rings, open_ring, ring_record
+from GRIM_Backend.po.calculation.mesh_estimate import (
+    estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, what_is_counted,
 )
 
 
@@ -5109,7 +5048,6 @@ __all__ = [
     "feature_assembly_plan_sha256",
     "feature_only_output_path",
     "feature_response_content_sha256",
-    "feature_response_physics_sha256",
     "load_feature_library_manifest",
     "load_surface_binding",
     "prepare_feature_input_preview",

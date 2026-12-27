@@ -39,8 +39,8 @@ class Speed(NamedTuple):
 
 def shape_of(mesh_cad, *, cancel_check=None):
     """The shape that an estimate makes of a mesh, in the units of the mesh."""
-    from ghost_backend.assembly.mesh_estimate import MeshShape
-    from ghost_backend.geometry.frames import to_axis_frame
+    from GRIM_Backend.geometry.frames import to_axis_frame
+    from GRIM_Backend.po.calculation.mesh_estimate import MeshShape
 
     return MeshShape(to_axis_frame(np.array(mesh_cad, float)), cancel_check=cancel_check)
 
@@ -48,7 +48,7 @@ def shape_of(mesh_cad, *, cancel_check=None):
 def measured_speed(shape, *, coated=False, bounces=None, cancel_check=None):
     """Try some looks around a shape, in bare metal or ``coated`` all over, with this many
     ``bounces`` (None: all). Neither its units nor the frequencies matter for this."""
-    from ghost_backend.assembly.mesh_estimate import MeshBody
+    from GRIM_Backend.po.calculation.mesh_estimate import MeshBody
     from ghost_backend.execution.options import fresh_cpu_budget
 
     begun = time.perf_counter()

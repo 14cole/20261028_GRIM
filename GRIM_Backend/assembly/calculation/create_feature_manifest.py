@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Create/check evidence-bound Assembly response and surface manifests.
 
-The feature command consumes a report from validate_feature_reconstruction.py
+The feature command consumes a report from reconstruction.py
 and proves that each selected passing case exercised the exact response being
 certified. Surface registration remains a separately reviewed attestation.
 """
@@ -10,7 +10,8 @@ certified. Surface registration remains a separately reviewed attestation.
 if not __package__:
     import sys
     from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    import GRIM_Backend.assembly.calculation                # makes GHOST importable
 import argparse
 import hashlib
 import json
@@ -22,7 +23,7 @@ import uuid
 
 import numpy as np
 
-from ghost_backend.assembly.workflow import (
+from GRIM_Backend.assembly.calculation.workflow import (
     FEATURE_LIBRARY_MANIFEST_KEY,
     FEATURE_LIBRARY_MANIFEST_SCHEMA,
     FEATURE_VALIDATION_ARTIFACT_ROLES,
@@ -43,7 +44,7 @@ from ghost_backend.assembly.workflow import (
     validate_feature_library_manifest,
     write_surface_binding as _write_backend_surface_binding,
 )
-from ghost_backend.geometry.surface import is_surface_file
+from GRIM_Backend.geometry.surface import is_surface_file
 
 
 _FEATURE_CASE_REPORT_SCHEMA = "ghost.validation.feature-case-report.v1"
@@ -254,7 +255,7 @@ def _validation_evidence_from_reports(
     if not report_paths:
         raise ValueError(
             "A validated feature manifest requires at least one "
-            "--validation-report produced by validate_feature_reconstruction.py."
+            "--validation-report produced by reconstruction.py."
         )
     requested = [str(value).strip() for value in requested_case_ids]
     if any(not value for value in requested) or len(set(requested)) != len(requested):
@@ -754,7 +755,7 @@ def build_parser() -> 'argparse.ArgumentParser':
     create.add_argument(
         "--validation-report", action="append", default=[],
         help=(
-            "Passing JSON report from validate_feature_reconstruction.py; "
+            "Passing JSON report from reconstruction.py; "
             "required for validated status and repeatable across case families."
         ),
     )

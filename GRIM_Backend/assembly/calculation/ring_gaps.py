@@ -213,7 +213,7 @@ class RingGap:
 def open_ring(ring, *, base_dir=None):
     """The checked :class:`RingGap` of one record."""
 
-    from ghost_backend.assembly.workflow import resolve_path
+    from GRIM_Backend.assembly.calculation.workflow import resolve_path
 
     name = str(ring.get("name", "")).strip()
     if not name:

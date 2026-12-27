@@ -257,8 +257,8 @@ class AssemblyExport(PositionChecks):
     def setUpClass(cls):
         sys.path.insert(0, str(GHOST_ROOT))
         cls.addClassCleanup(sys.path.remove, str(GHOST_ROOT))
+        from GRIM_Backend.geometry.frames import to_axis_frame
         from ghost_backend.assembly import fields
-        from ghost_backend.geometry.frames import to_axis_frame
         cls.fields, cls.to_solver = fields, staticmethod(to_axis_frame)
 
     def test_producer_phase_references_are_recognized(self):

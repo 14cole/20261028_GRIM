@@ -5,7 +5,7 @@ all the way around a round body is a plain JSON-ready record, so recipes store i
 
     name, enabled, with_gap, without_gap
 
-The physics lives in ``ghost_backend.assembly.ring_gaps``.
+The physics lives in ``GRIM_Backend.assembly.calculation.ring_gaps``.
 """
 from __future__ import annotations
 
@@ -105,9 +105,9 @@ def sort_pair(paths) -> tuple[str, str]:
 # ---- a gap all the way around -----------------------------------------------
 
 def _ring_module():
-    from GRIM_Backend.integrations.ghost import load_ghost_module
+    from GRIM_Backend.assembly.calculation import ring_gaps
 
-    return load_ghost_module("ghost_backend.assembly.ring_gaps")
+    return ring_gaps
 
 
 def normalize_rings(rings: Any) -> list[dict[str, Any]]:

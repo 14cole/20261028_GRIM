@@ -15,13 +15,13 @@ BOR controls include a bounded coefficient cache for compressed solves. See
 | --- | --- |
 | `ghost_backend/twod/`, `bor/` | 2-D and body-of-revolution solvers. |
 | `ghost_backend/linalg/`, `compressed/` | Factorization, sweep reuse, matrix compression, and RAM forecasts. |
-| `ghost_backend/assembly/` | Feature placement, field combination, body estimates from a mesh, and assembly validation. |
+| `ghost_backend/assembly/` | Fields of lines and points on a body, and their coherent sum. |
 | `ghost_backend/io/` | Dataset loading, export, and filename operations. |
 | `ghost_backend/runs/`, `execution/`, `hpc/` | Run configuration, CPU resources, provenance, and batch scheduling. |
 | `ghost_backend/ui/` | Desktop geometry and solver controls. |
 | `ghost_backend/data_tools/` | Dataset subtraction, joining, renaming, conversion, and their GUI/CLI. |
-| `ghost_backend/geometry/` | Geometry loading, materials, mesh checks, rotation, sample geometries, and placement CSV templates. |
-| `ghost_backend/validation/` | Analytical references and runtime feature-comparison services. |
+| `ghost_backend/geometry/` | Geometry loading, materials, rotation, shadow tracing, and sample geometries. |
+| `ghost_backend/validation/` | Analytical references. |
 
 The GUI, local/HPC batch launchers, and standalone exploratory script are in
 `ghost_backend/`. Native source, libraries, and build tools are under
@@ -32,7 +32,7 @@ Batch drivers save new runs under `ghost_backend/results/rcs_runs` or
 configurations keep their selected destinations.
 
 Use the [backend folder map](#ghost-solver-and-feature-workflows) to find solvers, data I/O,
-geometry operations, feature assembly, and run management.
+geometry operations, feature fields, and run management.
 
 The 2D monostatic GUI defaults to the **Automatic** linear solver, corner grading, and
 **Find converged mesh automatically**. Threads and memory admission remain
@@ -478,53 +478,17 @@ See:
 - [BoR conventions](BOR_PERFORMANCE.md#geometry-and-angle-conventions) for BoR geometry, polarization,
   phasor, loss, and RCS conventions.
 
-## Feature assembly service
+## Feature assembly
 
-The GRIM Assembly form and automation wrapper both call
-`ghost_backend/assembly/workflow.py`. `ghost_backend/assembly/place_features.py` remains a thin
-settings-based wrapper for unattended work. Source certificates, solver-version
-tags, and feature/surface manifests are normally advisory. Explicit phase,
-amplitude, time-sign, and polarization conventions must be compatible; missing
-supported declarations are recorded as assumptions. Numerical units, fields,
-axes, and placement geometry are checked. Strict library metadata and certified-body profiles
-are optional. Only an explicitly selected strict profile or a large workload
-review requires a warning acknowledgment. The GUI uses the same placement,
-phase, expansion, and shadowing implementation.
-
-The integrated tab supports editable placements, point rows/circles/polyline
-patterns, line paths, explicit surface projection and normal derivation,
-body-only baselines, exact stored-grid subsets, and body/feature/total response
-comparison. Newly selected BoR bodies can generate their own bounded-error
-shadow mesh. The integrated [Assembly workflow guide](../../GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md) describes the user workflow.
-The 2-D `amplitude_version` is advisory during subtraction and line loading.
-Operations record convention assumptions without inferring a field conversion.
-Feature responses need no "delta" tag or declaration: any response with the
-physical 2-D (line) or cavity-frame 3-D (point) convention, compatible units,
-and grids is accepted. A different phase origin or normalization is still
-rejected. Older files tagged `power_domain="delta_amp_sq"` /
-`rcs_domain="delta"` are converted to standard samples when they are read;
-`declared_coherent_delta` arguments are deprecated and ignored, and
-`tag_as_delta` is a deprecated no-op.
+`ghost_backend/assembly/` holds the fields of lines and points on a body and their coherent sum. GRIM's
+Assembly tab places the parts, checks them and builds the vehicle with these fields. Its code is in
+`GRIM_Backend/assembly`, and the
+[Assembly workflow guide](../../GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md) describes how to use it.
 
 FREDDY nominal IBC and dielectric CSVs store frequencies in Hz and are readable
 with or without headers. GHOST converts Hz to its internal GHz scale and
 preserves signed complex material values. Analysis/uncertainty CSVs are separate
 from nominal material tables.
-
-Create and check a reviewed feature-response sidecar with:
-
-```powershell
-py ghost_backend/assembly/create_feature_manifest.py create --help
-py ghost_backend/assembly/create_feature_manifest.py check --help
-py ghost_backend/assembly/create_feature_manifest.py create-surface-binding --help
-py ghost_backend/assembly/create_feature_manifest.py check-surface-binding --help
-```
-
-For `validated` libraries this is now an evidence-binding and integrity tool:
-it consumes the full-wave validator report, re-hashes all four case artifacts,
-and proves that the assembled prediction used the exact response. Team review
-is still required because software cannot establish external-solver
-independence or mesh convergence. The supplied ghost_backend/validation/reconstruction.py compares independent full-wave evidence; use its --help for the supported input format.
 
 Use `python ghost_backend/data_tools/run_cli.py subtract OPN FRD Deltas` for
 OPN-FRD 2-D feature responses (written with standard tags). General joins and dataset conversion use the same

@@ -1,12 +1,12 @@
 """Qt presentation and compatibility exports for coherent feature assembly.
 
-The physics and placement validation deliberately do not live here.
-``FeatureWorkflowAdapter`` accepts the authoritative GHOST
-``feature_workflow`` module (or a compatible injected service), while
+The physics and placement validation deliberately do not live here, but in
+``GRIM_Backend.assembly.calculation``. ``FeatureWorkflowAdapter`` accepts its
+``workflow`` module (or a compatible injected service), while
 ``FeatureAssemblyFormModel`` keeps request construction testable without Qt or
 GHOST on the import path.  The fixed CSV headers are mirrored here only so the
 GUI can explain the contract and write blank templates before a backend is
-connected; GHOST remains the authoritative parser.
+connected; ``workflow`` remains the authoritative parser.
 
 Preview visibility is intentionally absent from the request model.  Hiding a
 point or line group in the Assembly 3-D view must never remove that response
@@ -3565,7 +3565,7 @@ if GUI_AVAILABLE:
                     if adapter.preview_inputs is None:
                         raise ValueError("Surface helper requires the current GHOST preview service.")
                     preview = adapter.preview_inputs(**preview_arguments)
-                    from ghost_backend.geometry.surface import TriangleSurface
+                    from GRIM_Backend.geometry.surface import TriangleSurface
                     triangles = preview.surface_triangles_cad_m
                     surface = None if triangles is None else TriangleSurface(triangles, flip_normals=flip)
                     return surface, preview.body_profile_rho_z_m, scale

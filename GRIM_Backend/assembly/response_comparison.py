@@ -19,7 +19,6 @@ from matplotlib.ticker import MaxNLocator
 from GRIM_Backend.assembly.model import is_estimate
 from GRIM_Backend.assembly.tree import _HOLE_STEPS, _sweep_holes
 from GRIM_Backend.assembly.vehicle_ui import part_label
-from GRIM_Backend.integrations.ghost import load_ghost_module
 
 
 def response_axes(path):
@@ -344,8 +343,8 @@ class _CutWorker(QObject):
             raise ValueError("the saved vehicle could not be read.")
         key = (self.plan.prepared_plan_sha256, frequency, elevation)
         if self.known is None or self.known[0] != key:
-            self.known = key, load_ghost_module("assembly_inspector").part_cut(
-                self.plan, frequency, elevation, self.cancel.is_set)
+            from GRIM_Backend.assembly.calculation.inspector import part_cut
+            self.known = key, part_cut(self.plan, frequency, elevation, self.cancel.is_set)
         cut = self.known[1]
         channel = cut["channels"].index(polarization)
         shares = [(("body", ""), cut["body"][:, channel])]
