@@ -622,6 +622,18 @@ def choose(combo, data):
 
 
 def add_from_csv(kind, name):
+    if kind == 'line' and hasattr(panel, 'use_line_points'):    # since UPD-118 lines are added in a window of their own
+        def answer(dialog):
+            dialog.csv.set_path(str(p.work / name))
+            dialog.csv.editing_finished.emit()
+            p.text(f'tab, window for {name}', dialog.check.text())
+            dialog.accept()
+            return dialog.result()
+
+        p.on_dialog['LineDialog'] = answer
+        panel.add_part_actions[kind].trigger()
+        settle()
+        return
     p.files.append(p.work / name)
     if hasattr(panel, 'add_part_actions'):
         panel.add_part_actions[kind].trigger()
@@ -898,8 +910,12 @@ with p.step('a point off the skin in the tab'):
     browse(panel.output_picker, 'off.grim')
     panel.preview_button.click()
     settle()
-    p.text('tab, status for a point off the skin', panel.status_label.text())
-    p.check('tab: a point 3 mm off the skin is refused', 'off the skin' in panel.status_label.text())
+    said = panel.status_label.text()
+    if hasattr(panel, 'surface_offsets'):       # since UPD-118 told as soon as the CSV is read, before any check
+        said = panel.next_step_label.text()
+        p.check('tab: a vehicle with a floating point is not built', not panel.build_button.isEnabled())
+    p.text('tab, status for a point off the skin', said)
+    p.check('tab: a point 3 mm off the skin is refused', 'off the skin' in said or 'above the surface' in said)
     panel.skin_tol.setValue(.2)
     panel.phase_tol.setValue(60.)
     settle()

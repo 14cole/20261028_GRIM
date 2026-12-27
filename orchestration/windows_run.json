@@ -2,11 +2,11 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-112",
+    "version": "UPD-112,UPD-118",
     "part": "tests"
    },
    {
-    "version": "UPD-112",
+    "version": "UPD-112,UPD-118",
     "part": "probes"
    }
   ]
@@ -16,16 +16,29 @@
  },
  "random": {
   "version": [
-   "UPD-112"
+   "UPD-112,UPD-118"
   ],
   "seed": [
-   5401
+   5501,
+   5502
   ]
  },
  "scripts": [
   {
-   "version": "UPD-112",
-   "script": "UPD-106/on_windows.py"
+   "version": "UPD-112,UPD-118",
+   "script": "UPD-096/on_windows.py"
+  },
+  {
+   "version": "UPD-112,UPD-118",
+   "script": "UPD-097/on_windows.py"
+  },
+  {
+   "version": "UPD-112,UPD-118",
+   "script": "UPD-099/on_windows.py"
+  },
+  {
+   "version": "UPD-112,UPD-118",
+   "script": "UPD-102_to_104/on_windows.py"
   }
  ]
 }
