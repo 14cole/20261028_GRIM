@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`27f42d0b`](https://github.com/14cole/20261028_GRIM/commit/27f42d0b5b6afcf1fd4fd9ad23d32038180e5696). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`59eee1af`](https://github.com/14cole/20261028_GRIM/commit/59eee1af82684fba6fa341c12d479c0d59761af2). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -40,8 +40,7 @@ Last updated 2026-12-27 09:06 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-125 | **Assembly** · A response that Phase Center moved is used about its new origin | [`7a3c5724`](https://github.com/14cole/20261028_GRIM/commit/7a3c57240b52bc7eb214275ebc828e441822db00) | In review | Right on Linux; complete run on Windows |
-| UPD-126 | **Plotting, ISAR** · Dark themes without white bars, and the legend of the I/Q views beside the plot | [`d5b5eb01`](https://github.com/14cole/20261028_GRIM/commit/d5b5eb01825fb7d7d3b8208ed71a8c42ac7766db) | Changes requested | Names in the legend that can not be told apart; the themes are right on Windows 10 and 11 |
+| UPD-126 | **Plotting, ISAR** · Dark themes without white bars, and the legend of the I/Q views beside the plot | [`ff4b3d16`](https://github.com/14cole/20261028_GRIM/commit/ff4b3d16a675a7a2d45c0767f5cc206fef2ddcc0) | In review | Corrected version: complete runs on Linux and Windows |
 
 ## Skeptical review of `main`
 
@@ -182,6 +181,7 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 | UPD-122 | **All tabs** · Move the PO Solver and Assembly calculations out of GHOST's folder | [`34129871`](https://github.com/14cole/20261028_GRIM/commit/34129871faf98b89b31e30d9ec12633671d5ec0a) | 2026-12-27 |
 | UPD-123 | **Assembly** · Assembly: one 3-D part option in place of three | [`27f42d0b`](https://github.com/14cole/20261028_GRIM/commit/27f42d0b5b6afcf1fd4fd9ad23d32038180e5696) | 2026-12-27 |
 | UPD-124 | **Assembly** · Assembly: a 3-D part seen edge-on uses its response at elevation 0 | [`27f42d0b`](https://github.com/14cole/20261028_GRIM/commit/27f42d0b5b6afcf1fd4fd9ad23d32038180e5696) | 2026-12-27 |
+| UPD-125 | **Assembly** · A response that Phase Center moved is used about its new origin | [`59eee1af`](https://github.com/14cole/20261028_GRIM/commit/59eee1af82684fba6fa341c12d479c0d59761af2) | 2026-12-27 |
 
 ## Questions for the owner
 

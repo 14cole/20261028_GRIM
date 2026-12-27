@@ -3,7 +3,7 @@
 - **First version:** `9d51bf33`, one commit on `main` 27f42d0b.
 - **Revised version:** `7a3c5724`, a second commit with all five corrections.
 
-**State: right.** The complete run on Windows is still to come.
+**State: right, and merged into `main` as 59eee1af.**
 
 ## What is new
 
@@ -44,6 +44,6 @@ The size of a move is right after a crop, an offset, a join, a second move and a
 
 - Linux: 92 of 92 files, 1,040 tests, 11 of them new. All 2,312 recorded results are the same as in `main`.
 - Random use on Linux: 4,518 actions without an error.
-- Windows: running.
+- Windows: 78 of 78 test files and 14 of 14 probes. GHOST's folder alone: 435 tests right. Random use: 6,146 actions without an error.
 
-[on_windows.py](on_windows.py) runs the scripts above, on Linux too: 60 right, 0 wrong. [groove_files.py](groove_files.py) makes the 2-D solutions that the other scripts read.
+[on_windows.py](on_windows.py) runs the scripts above, on Linux and on Windows 10 and 11: 60 right, 0 wrong on each. [groove_files.py](groove_files.py) makes the 2-D solutions that the other scripts read.
