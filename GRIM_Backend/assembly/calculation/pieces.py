@@ -98,18 +98,18 @@ class Piece:
         self.counts_as_phi = self.attitude is None and counts_as_phi(payload)
         self.used_attitude, self.turned_deg = self.attitude or {}, 0.0
 
-    def on_grid(self, grid, *, body_turned=False):
+    def on_grid(self, grid, *, body_counts_as_phi=False):
         """Look from a radar grid, every look of which must be in the file.
 
-        ``body_turned`` says that the turn of the body's file was entered. A file that does not say
-        how it lies was then solved on the same turned model.
+        ``body_counts_as_phi`` says that the body came from a theta/phi table too. Then both were
+        solved on the same model, whether that was turned from the mesh or not.
         """
 
         from GRIM_Backend.assembly.calculation.body_axes import MESH_AXES_AZIMUTH_DEG
         from ghost_backend.assembly.fields import radar_frame_basis, same_body_angle
 
         attitude = self.attitude or {}
-        if self.counts_as_phi and not body_turned:
+        if self.counts_as_phi and not body_counts_as_phi:
             attitude = {"axis_az_deg": MESH_AXES_AZIMUTH_DEG}
         self.used_attitude = attitude
         for key, what in (("axis_el_deg", "pitch"), ("roll_deg", "roll")):
@@ -119,7 +119,7 @@ class Piece:
         turn = attitude.get("axis_az_deg", grid["axis_az_deg"]) - grid["axis_az_deg"]
         self.turned_deg = (turn + 180.0) % 360.0 - 180.0
         azimuths, elevations, frequencies = self._axes
-        self._body_azimuth = float(grid["axis_az_deg"])
+        self._body_azimuth, self._body_counts_as_phi = float(grid["axis_az_deg"]), body_counts_as_phi
         self._directions, self._basis = radar_frame_basis(
             grid["azimuths_deg"], grid["elevations_deg"], grid["axis_az_deg"],
             grid["axis_el_deg"], grid.get("roll_deg", 0.0))
@@ -174,13 +174,13 @@ class Piece:
 
         found = []
         apart = turn_from_mesh(self._body_azimuth)
-        if body_known and not self.used_attitude:
-            if self.from_theta_phi and abs(apart) > 1.0:
+        if not self.used_attitude:
+            if body_known and self.from_theta_phi and not self.counts_as_phi and abs(apart) > 1.0:
                 found.append(
                     f"{self.file} came from a theta/phi table such as SENTRi's, where azimuth 0 is the mesh's +x "
                     f"axis. In the body's response +x is at {apart:g} deg. If the azimuths of {self.file} were not "
                     f"shifted since, {self.name} is out of place: shift them by {apart:g} deg in Plotting.")
-            elif not self.from_theta_phi:
+            elif (body_known or self._body_counts_as_phi) and not (self.counts_as_phi and abs(apart) <= 1.0):
                 found.append(record_note(f"{self.file} does not say how it lies on the mesh, so it is taken to count "
                                          "azimuth as the body's response does."))
         if self.turned_deg:
@@ -256,19 +256,23 @@ def open_piece(piece, *, base_dir=None):
 def bind_pieces(request, grid):
     """Every piece in use, checked against one radar grid."""
 
+    from GRIM_Backend.assembly.calculation.body_axes import file_counts_as_phi
+    from GRIM_Backend.assembly.calculation.workflow import resolve_path
+
     pieces = active_pieces(request)
     names = [str(piece.get("name", "")).strip() for piece in pieces]
     repeated = sorted({name for name in names if names.count(name) > 1})
     if repeated:
         raise ValueError("The names of 3-D parts must be unique: " + ", ".join(repeated) + ".")
     bound = [open_piece(piece, base_dir=request.base_dir) for piece in pieces]
+    as_phi = bool(bound) and file_counts_as_phi(resolve_path(request.base_grim, base_dir=request.base_dir))
     seen = {}
     for piece in bound:
         if piece.signature in seen:
             raise ValueError(f"Parts {seen[piece.signature]!r} and {piece.name!r} hold the same response, so it "
                              "would count twice. Remove one of them.")
         seen[piece.signature] = piece.name
-        piece.on_grid(grid, body_turned=request.nose_azimuth_deg is not None)
+        piece.on_grid(grid, body_counts_as_phi=as_phi)
     return bound
 
 

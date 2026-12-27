@@ -3961,7 +3961,8 @@ def bor_shadow_triangles(profile, *, max_sag_m, normal_tolerance_deg):
 
 
 from GRIM_Backend.assembly.calculation.body_axes import (
-    MESH_AXES_AZIMUTH_DEG, attitudes_of_parts, counts_as_phi, recorded_azimuth, turn_from_mesh,
+    MESH_AXES_AZIMUTH_DEG, attitudes_of_parts, counts_as_phi, recorded_azimuth, rests_on_an_assumption,
+    turn_from_mesh,
 )
 from GRIM_Backend.assembly.calculation.pieces import active_pieces, bind_pieces, piece_record
 from GRIM_Backend.assembly.calculation.preparation import (
@@ -4129,9 +4130,16 @@ def _body_axes_advisories(base_payload, records, label, *, requested, used, fram
             "azimuths of the file were changed since."]
     recorded = recorded_azimuth(base_payload)
     if requested is not None:
-        return [] if recorded is None or same_body_angle("axis_az_deg", recorded, used) else [
+        if recorded is None:
+            return [RecordNote(f"{label} is taken as {_turned(used)}, as entered.")] if turn_from_mesh(used) else []
+        return [] if same_body_angle("axis_az_deg", recorded, used) else [
             f"{label} says that it is {_turned(recorded)}, but it was entered as {_turned(used)}. "
             "Leave the entry blank to go by the file."]
+    if turn_from_mesh(used):        # only from an earlier version
+        return [
+            f"{label} holds parts that were placed with it {_turned(used)}, so this build takes it so too. That was "
+            "assumed and not entered. If the body and the mesh have the same axes, those parts are out of place: "
+            "build the vehicle again from the body's own file."]
     same = (f"{label} is taken to have the same axes as the mesh: azimuth 0 is +x and 90 is +y. "
             "If its model was turned before it was solved, enter the turn under the body's More options.")
     if counts_as_phi(base_payload):
@@ -4301,7 +4309,7 @@ def prepare_feature_assembly(
     nose_azimuth_source = (
         "body file" if embedded_grid is not None or recorded is not None or estimate_unchanged
         else "stated" if nose_azimuth is not None
-        else "assumed" if file_azimuth is None else "body file"
+        else "assumed" if file_azimuth is None or rests_on_an_assumption(base_payload) else "body file"
     )
     if embedded_grid is None:
         base_grid_contract = validate_assembly_base_grid_metadata(
@@ -4643,6 +4651,7 @@ def prepare_feature_assembly(
             None if sources.surface_path is None else request.surface_units
         ),
         "nose_azimuth_source": nose_azimuth_source,
+        "body_counts_as_phi": counts_as_phi(base_payload),
         "surface_normals_flipped": bool(request.flip_surface_normals),
         "surface_triangles_turned_outward": (
             0 if placements.surface is None else placements.surface.turned_count),

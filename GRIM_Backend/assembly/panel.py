@@ -2949,6 +2949,8 @@ if GUI_AVAILABLE:
             self.model.values.base_grim = base
             if base != previous:
                 self._enter_solved_mesh(beside=True)
+                if self.body_turn.text().strip():       # entered for the file before: let it be seen
+                    self.body_more_section.header.setChecked(True)
             self._refresh_spatial_feature_tree()
             self._update_workflow_readiness()
 

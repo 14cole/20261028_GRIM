@@ -2775,6 +2775,9 @@ if GUI_AVAILABLE:
             self.interference_inspector.apply_application_palette(palette)
             self.interference_page.apply_application_palette(palette)
             self.response_comparison.apply_application_palette(palette)
+            controls = getattr(self._feature_controls, "apply_application_palette", None)
+            if callable(controls):
+                controls(palette)
             self.lbl_legend.setText(
                 self._legend_html(str(palette.get("muted", "#94a3b8")))
             )

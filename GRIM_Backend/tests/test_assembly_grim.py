@@ -31,7 +31,7 @@ try:
     )
     from GRIM_Backend.assembly import (
         headless, interference, interference_page, panel as panel_module,
-        response_comparison, skin_view, tree,
+        response_comparison, skin_view, status_colors, tree,
     )
     from GRIM_Backend.assembly.gaps import response_traits, sort_pair
     from GRIM_Backend.assembly.headless import prepare_recipe, run_recipe
@@ -1745,12 +1745,12 @@ class PanelGuidance(BuildFiles):
                         off={"line_1": 0.25}, limit=0.1)
         self.assertEqual((table.rowCount(), table.item(200, 0).text()), (201, "1,034 more"))
         self.assertEqual(row(), ["line 1", "0, 0, 0", "0, 3, 0", "right", "0.25"])
-        self.assertEqual(table.item(0, 4).foreground().color().name(), "#d97706")
+        self.assertEqual(table.item(0, 4).foreground().color().name(), status_colors.todo())
         self.assertLess(table.height(), 400)
         table.set_lines([("far", [[1234.5678, -0.00001, 0], [100, 0.26, 7]], up[:2])], "millimeters",
                         off={"far": -0.05}, limit=0.1)
         self.assertEqual(row()[1:], ["1234.6, 0, 0", "100, 0.3, 7", "toward the nose", "0.05"])
-        self.assertNotEqual(table.item(0, 4).foreground().color().name(), "#d97706")
+        self.assertNotEqual(table.item(0, 4).foreground().color().name(), status_colors.todo())
         self.assertEqual([table.isColumnHidden(column) for column in (0, 4)], [True, False])
         table.set_lines([("far", path, up)], "inches")
         self.assertTrue(table.isColumnHidden(4))        # there is no surface to compare with
@@ -3223,6 +3223,11 @@ class PanelGuidance(BuildFiles):
             inks = {icon.pixelColor(x, y).name() for x in range(icon.width()) for y in range(icon.height())
                     if icon.pixelColor(x, y).alpha() == 255}
             self.assertEqual(inks, {palette["text"]})
+            # What is to do and what is done can be read, also in a list that is lighter than the window.
+            self.assertEqual(panel.parts_table.item(0, 4).foreground().color().name(), status_colors.done())
+            for background in (palette["panel_bg"], palette.get("field_bg", palette["win_bg"])):
+                for color in (status_colors.done(), status_colors.todo()):
+                    self.assertEqual(response_comparison._readable(color, background, 4.5), color)
         # On the dark theme a part has exactly the color of the list.
         self.workspace.apply_application_palette(APPLICATION_PALETTES["Dark"])
         self.assertEqual(to_hex(drawn()["button"].get_color()), panel.part_color("point", "button"))
@@ -3663,6 +3668,17 @@ class PanelGuidance(BuildFiles):
         self.panel.load_recipe_path(saved)
         self.wait()
         np.testing.assert_allclose(self.canvas._limits(), fitted)
+
+    def test_an_entered_turn_is_seen_when_another_body_is_chosen(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.pick(panel.base_picker, self.silent("body.grim", "one.grim"))
+        self.assertFalse(panel.body_more_section.header.isChecked())
+        panel.body_turn.setText("-90")
+        panel.body_turn.editingFinished.emit()
+        self.assertFalse(panel.body_more_section.header.isChecked())
+        self.pick(panel.base_picker, self.silent("body.grim", "two.grim"))
+        self.assertEqual((panel.body_turn.text(), panel.body_more_section.header.isChecked()), ("-90", True))
 
     def test_an_earlier_vehicle_says_that_it_keeps_its_direction(self):
         panel, saved = self.panel, self.dir / "vehicle.assembly.json"

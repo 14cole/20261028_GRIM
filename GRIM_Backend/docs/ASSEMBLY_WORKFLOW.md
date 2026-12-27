@@ -118,7 +118,8 @@ Study azimuths can be entered in either numbering.
 
 When nothing is entered and the file does not record its axes, the build says that it took
 them to be those of the mesh. That is a note for a SENTRi file, and one of the things to
-check for a file that does not say how it counts azimuth. Entering 0 confirms it.
+check for a file that does not say how it counts azimuth. Entering 0 confirms it. An entered
+turn stays when you choose another body file, and the build names it.
 
 Earlier versions took azimuth 0 to be at +y unless **Nose azimuth** said otherwise. A
 vehicle that was saved like that keeps its direction: it opens with -90 entered, and says so.
@@ -188,7 +189,8 @@ long as it stays where it is on the vehicle and is the same in both.
   is missing. Solve it again at the body's, or enter the ones that both have under
   **Checks and options → Frequencies and angles**.
 - A file that records its axes is turned to fit the body, and so is one from SENTRi, which is
-  taken to have the axes of the mesh. Any other is taken to count azimuth as the body's does.
+  taken to have the axes of the mesh. If the body came from SENTRi too, both are taken to come
+  from one model, turned or not. Any other file is taken to count azimuth as the body's does.
 - A response that was subtracted outside GRIM does not say so. GRIM then asks once whether it is
   the whole body or a part, and the build warns if it looks much like the body itself.
 

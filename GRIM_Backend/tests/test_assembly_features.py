@@ -12,6 +12,7 @@ import numpy as np
 
 from GRIM_Backend.assembly.calculation import workflow
 from GRIM_Backend.assembly.calculation.body_axes import recorded_azimuth_of_file
+from GRIM_Backend.assembly.pieces import piece_problem
 from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, part_cut
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 from GRIM_Backend.assembly.gaps import response_traits, subtract_gap
@@ -826,6 +827,40 @@ class SolvedPieces(RoundBodies):
                       "-90 deg in Plotting", str(plan.validation_warnings))
         with self.assertRaisesRegex(ValueError, "Part 'Inlet': theta.grim: it retains unconverted SENTRi"):
             self.with_piece("theta.grim")
+
+    def test_a_sentri_piece_on_a_body_with_a_turn(self):
+        """It has the axes of the mesh, or those of a body from SENTRi, which was solved on the same model."""
+        units = {**json.loads(str(load(self.inlet)["units"])),
+                 "elevation_coordinate_convention": "grim_elevation_waterline_zero_top_positive"}
+        table, moved = dict(source_format="SENTRi compact MHz RCS table", units=json.dumps(units)), (
+            "assembly_angular_coordinate_contract",)
+        self.silent("inlet.grim", "table.grim", **table)
+        self.silent("inlet.grim", "table_shifted.grim", moved, **table)
+        self.silent("body.grim", "sentri.grim", **table)
+        self.silent("body.grim", "sentri_shifted.grim", moved, **table)
+        self.round("round.grim", self.TUBE)
+        for body, entered in (("body.grim", 0.0), ("sentri_shifted.grim", 0.0), ("sentri.grim", 130.0)):
+            workflow.execute_feature_assembly(self.plan(
+                self.dir / body, "on_" + body, nose_azimuth_deg=entered, line_locations_csv=None, line_datasets={}))
+        for body, entered, turned in (
+                ("body.grim", 0.0, True), ("body.grim", 90.0, False), ("sentri_shifted.grim", 0.0, True),
+                ("round.grim", 0.0, True), ("round.grim", None, True), ("on_body.grim", None, True),
+                ("on_sentri_shifted.grim", None, True), ("sentri.grim", None, False), ("sentri.grim", 130.0, False),
+                ("on_sentri.grim", None, False), ("on_sentri.grim", 130.0, False)):
+            with self.subTest(body, entered=entered):
+                self.assertEqual(piece_problem(dict(name="Inlet", response="table.grim", enabled=True), base_dir=str(
+                    self.dir), body=str(self.dir / body), nose_azimuth_deg=entered), "")
+                plan = self.with_piece("table.grim", body, nose_azimuth_deg=entered)
+                np.testing.assert_allclose(
+                    amplitude(self.features(plan)), np.roll(self.added, -3 * turned, axis=0), atol=1e-12)
+                self.assertEqual("so it was turned by -90 deg to fit" in str(plan.record_notes), turned)
+                self.assertNotIn("is out of place", str(plan.validation_warnings))
+        # Only one of the two was shifted in Plotting, or both come from a turned model.
+        for piece, body, entered, said in (
+                ("table_shifted.grim", "sentri.grim", None, True), ("table.grim", "sentri.grim", 130.0, True),
+                ("table.grim", "sentri.grim", None, False)):
+            self.assertEqual(f"{piece} does not say how it lies on the mesh, so it is taken to count azimuth as the "
+                             "body's response does." in self.with_piece(piece, body, nose_azimuth_deg=entered).record_notes, said)
 
     def test_a_piece_that_still_holds_the_body(self):
         body, inlet = (load(self.dir / name) for name in ("body.grim", "inlet.grim"))
@@ -1667,12 +1702,59 @@ class FullBuild(BuildFiles):
                                    (shift_dataset(source, azimuth_degrees=30.0), None)):
                 change.save(str(self.dir / "changed.grim"))
                 self.assertEqual(recorded_azimuth_of_file(self.dir / "changed.grim"), wanted)
-        both = self.rewrite(self.dir / "vehicle.grim", "both.grim", lambda payload: payload.update(
-            history="feature_sum radar-frame coherent axis_az=0 axis_el=0 roll=0"))
-        self.assertIsNone(recorded_azimuth_of_file(both))
-        # The parts of a second batch go where the first ones are.
-        again = self.plan(self.dir / "vehicle.grim", "again.grim", line_locations_csv=None, line_datasets={})
-        self.assertEqual(again.radar_grid["axis_az_deg"], 40.0)
+        # A build was told how they lie after a shift, and the history still has what was before.
+        shift_dataset(ghost, azimuth_degrees=30.0).save(str(self.dir / "shifted.grim"))
+        workflow.execute_feature_assembly(self.plan(self.dir / "shifted.grim", "told.grim", nose_azimuth_deg=30.0))
+        self.assertIn("axis_az=0 axis_el=0", str(load(self.dir / "told.grim")["history"]))
+        self.assertEqual(recorded_azimuth_of_file(self.dir / "told.grim"), 30.0)
+
+    def test_a_second_build_goes_on_from_the_first(self):
+        """The parts of both lie alike, and what was only assumed is said again."""
+        looks, none = np.arange(0.0, 360.0, 45.0), dict(line_locations_csv=None, line_datasets={})
+        silent = self.silent(self.body("ghost.grim", looks), "silent.grim")
+        sentri = self.silent(silent, "sentri.grim", source_format="SENTRi compact MHz RCS table")
+        unsaid = self.silent(silent, "unsaid.grim", ("assembly_angular_coordinate_contract",))
+        same, asks = "is taken to have the same axes as the mesh", "Enter 0 to confirm this"
+
+        def built(body, **options):
+            plan = self.plan(body, "first.grim", **options)
+            workflow.execute_feature_assembly(plan)
+            return self.dir / "first.grim", plan
+
+        for body, entered, first, azimuth, said, check in (
+                (silent, 0.0, {}, 0.0, False, False), (unsaid, 0.0, {}, 0.0, False, False),
+                (unsaid, 0.0, none, 0.0, False, False), (silent, None, {}, 90.0, True, True),
+                (silent, None, none, 90.0, True, True), (sentri, None, {}, 90.0, False, False),
+                (sentri, None, none, 90.0, True, False), (sentri, 120.0, {}, 120.0, False, False)):
+            with self.subTest(body.name, entered=entered, parts=not first):
+                vehicle, plan = built(body, nose_azimuth_deg=entered, **first)
+                turn = (90.0 if entered is None else entered) - 90.0
+                self.assertEqual(f"{body.name} is taken as turned by {turn:g} deg from the mesh, as entered."
+                                 in plan.record_notes, bool(turn and not first))
+                plan = self.plan(vehicle, "second.grim")
+                self.assertEqual(plan.radar_grid["axis_az_deg"], azimuth)
+                found = [text for text in plan.validation_warnings if same in text]
+                self.assertEqual((len(found), asks in str(found)), (said, check))
+                self.assertNotIn("holds parts", str(plan.validation_warnings))
+                # A turn can still be entered if nothing was placed by what was assumed.
+                told = str(self.plan(vehicle, "second.grim", nose_azimuth_deg=30.0).validation_warnings)
+                self.assertEqual("first.grim is taken as turned by -60 deg from the mesh, as entered." in told,
+                                 entered is None and bool(first))
+                self.assertEqual("Enter the same turn for the body" in told, entered is not None or not first)
+
+        # Earlier versions assumed that +y is at azimuth 0.
+        def earlier(payload):
+            records = json.loads(str(payload["feature_provenance_json"]))
+            record = records[-1] if isinstance(records, list) else records
+            record["details"]["nose_azimuth_source"] = "assumed"
+            del record["details"]["body_counts_as_phi"]
+            payload["feature_provenance_json"] = json.dumps(records)
+
+        for first, azimuth in (({}, 0.0), (none, 90.0)):
+            plan = self.plan(self.rewrite(built(silent, nose_azimuth_deg=0.0, **first)[0], "earlier.grim", earlier))
+            self.assertEqual(plan.radar_grid["axis_az_deg"], azimuth)
+            self.assertEqual("earlier.grim holds parts that were placed with it turned by -90 deg from the mesh, so this "
+                             "build takes it so too. That was assumed" in str(plan.validation_warnings), azimuth == 0.0)
 
     def test_messages_that_ask_for_nothing_are_told_apart(self):
         # The body is only sampled every 90 deg, and does not say how it lies on the mesh.

@@ -33,16 +33,46 @@ def _azimuths_are_as_written(payload):
     return str(payload.get("assembly_angular_coordinate_contract")) == ASSEMBLY_RADAR_ANGULAR_CONTRACT
 
 
+def _last_build(payload):
+    """What the last build wrote into a vehicle file, unless the azimuths were moved since."""
+
+    if not _azimuths_are_as_written(payload):
+        return {}
+    try:
+        records = json.loads(str(np.asarray(payload["feature_provenance_json"]).item()))
+        last = records[-1] if isinstance(records, list) else records
+    except (IndexError, KeyError, TypeError, ValueError):
+        return {}
+    return last if isinstance(last, dict) else {}
+
+
+def _assumed(build):
+    return (build.get("details") or {}).get("nose_azimuth_source") == "assumed"
+
+
 def attitudes_of_parts(records):
-    """The azimuths of +y with which the parts that a vehicle file holds were placed."""
+    """The azimuths of +y with which a vehicle file was built, but for one that was only assumed
+    while nothing was placed by it."""
 
     found = []
     for record in records:
         try:
+            details = record.get("details") or {}
+            if _assumed(record) and not any((record.get("compact_feature_count"), record.get("line_feature_count"),
+                                             details.get("rings"), details.get("pieces"))):
+                continue
             found.append(float(record["vehicle_attitude_deg"]["axis_az_deg"]))
-        except (KeyError, TypeError, ValueError):
+        except (AttributeError, KeyError, TypeError, ValueError):
             continue
     return found
+
+
+def rests_on_an_assumption(payload):
+    """Whether the last build took the azimuths of a vehicle to lie as they do because nothing said so,
+    not even that they are the phi of a table."""
+
+    build = _last_build(payload)
+    return _assumed(build) and not build["details"].get("body_counts_as_phi")
 
 
 def recorded_azimuth(payload, *, parts=True):
@@ -50,23 +80,23 @@ def recorded_azimuth(payload, *, parts=True):
 
     The PO solver records it, a finished vehicle has it with its parts, and GHOST writes it into
     the history. What moves the azimuths leaves these entries stale, and then they don't count.
-    A file that says two different things says nothing. ``parts=False`` leaves out the parts and the
-    history, as saved vehicles before version 13 did.
+    The last build of a vehicle read or was told the others, so it has the last word. If it only
+    assumed it and placed nothing by that, the file says nothing. Neither does a file that says
+    two different things. ``parts=False`` leaves out the builds and the history, as saved vehicles
+    before version 13 did.
     """
     from GRIM_Backend.po.calculation.mesh_estimate import nose_azimuth_of
     from ghost_backend.assembly.fields import recorded_line_expansion_attitude, same_body_angle
 
+    build = _last_build(payload) if parts else {}
+    if "vehicle_attitude_deg" in build:
+        return next(iter(attitudes_of_parts([build])), None)
     said = []
     if (solved := nose_azimuth_of(payload)) is not None:
         said.append(float(solved))
     if (expansion := recorded_line_expansion_attitude(payload)) is not None:
         said.append(float(expansion[0]["axis_az_deg"]))
     if parts and _azimuths_are_as_written(payload):
-        try:
-            records = json.loads(str(np.asarray(payload["feature_provenance_json"]).item()))
-        except (KeyError, TypeError, ValueError):
-            records = []
-        said += attitudes_of_parts(records if isinstance(records, list) else [records])
         for azimuth, *others in _WRITTEN_ATTITUDE.findall(str(payload.get("history", ""))):
             try:
                 if not any(float(value) for value in others):
@@ -99,6 +129,19 @@ def from_theta_phi_table(payload):
 
 
 def counts_as_phi(payload):
-    """Whether the azimuths are still the phi of such a table, so counted from the solver's +x."""
+    """Whether the azimuths are still the phi of such a table, so counted from the solver's +x.
 
-    return from_theta_phi_table(payload) and _azimuths_are_as_written(payload)
+    A finished vehicle has the azimuths of its body, and the build wrote down whether those are.
+    """
+
+    if not _azimuths_are_as_written(payload):
+        return False
+    written = (_last_build(payload).get("details") or {}).get("body_counts_as_phi")
+    return from_theta_phi_table(payload) if written is None else bool(written)
+
+
+def file_counts_as_phi(path):
+    """:func:`counts_as_phi` of a saved file, without reading its samples."""
+
+    with np.load(str(path), allow_pickle=False) as archive:
+        return counts_as_phi({key: archive[key] for key in archive.files if not key.startswith("rcs")})

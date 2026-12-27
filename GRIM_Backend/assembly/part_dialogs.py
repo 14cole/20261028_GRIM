@@ -9,10 +9,11 @@ from PySide6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QVBoxLayout,
 )
 
+from . import status_colors
 from .gap_page import GRIM_FILTER
 from .gaps import response_traits
 from .line_points import COLUMNS as LINE_COLUMNS
-from .line_table import WARNING_COLOR, LineTable
+from .line_table import LineTable
 from .pieces import piece_name
 from .placed_points import COLUMNS as COPY_COLUMNS
 from .vehicle_ui import DIFFERENCES
@@ -75,7 +76,7 @@ class _PartDialog(QDialog):
         for label in (self.check, self.problem):
             label.setWordWrap(True)
             layout.addWidget(label)
-        self.problem.setStyleSheet(f"color: {WARNING_COLOR};")
+        self.problem.setStyleSheet(f"color: {status_colors.todo()};")
         self.problem.hide()
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, parent=self)
         self.buttons.button(QDialogButtonBox.Ok).setText("Add")
@@ -121,7 +122,7 @@ class _PartDialog(QDialog):
             self.unsetCursor()
         well = not path or self._found is not None and self._found.well
         self.check.setText(text)
-        self.check.setStyleSheet("" if well else f"color: {WARNING_COLOR};")
+        self.check.setStyleSheet("" if well else f"color: {status_colors.todo()};")
         self.check.setVisible(bool(text))
         response, beside = self.pickers["response"], str(Path(path).with_suffix(".grim")) if path else ""
         if beside and not response.path() and self.dimensions in response_traits(beside):
