@@ -23,6 +23,8 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFileDialog, QMessageBox, QPushButton, QScrollArea
 sys.path.insert(1, str(HERE.parent / 'UPD-097'))
 import new_lines                                                # how lines are added, before and since UPD-119
+sys.path.insert(1, str(HERE.parents[1] / 'checks'))
+from probe_kit import leave                                     # os._exit can crash at the very end on Windows
 from window import app, choose_rows, noise, open_window, settle, work
 from tests import test_assembly_features as shared
 
@@ -242,4 +244,4 @@ if pictures:
     panel.show_part('point', 'vent'); settle(window, .2); window.grab().save(str(pictures / 'smallest.png'))
 say(not errors, f'no error in the window {errors[:1]}')
 print('ALL RIGHT' if not wrong else f'{wrong} WRONG')
-sys.stdout.flush(); os._exit(bool(wrong))
+leave(int(bool(wrong)))

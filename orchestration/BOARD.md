@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`6c231f85`](https://github.com/14cole/20261028_GRIM/commit/6c231f85d3c2033ef3240415db806b87b71b75ec). All tests pass on it, on Windows and Linux. On the owner's Windows PC, the tabs were right as well when they were last checked, on 2026-12-26 before the newest seven updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8098923663)).
+**main** is [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21). All tests pass on it, on Windows and Linux. On the owner's Windows PC, the tabs were right as well when they were last checked, on 2026-12-26 before the newest seven updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8098923663)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -27,19 +27,11 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-27 01:11 UTC.
+Last updated 2026-12-27 02:49 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-112 | **Plotting, ISAR** · Merged and swapped files keep the right body axes, and Interp Az and Phase Center follow the file | [`b5ab1cb0`](https://github.com/14cole/20261028_GRIM/commit/b5ab1cb04cf21490a591c2508eda7f0cb80cc80d) | In review | Passed on Windows; complete Linux run going |
-| UPD-113 | **Assembly** · PO Solver and Assembly: the four small points after UPD-103, 104 and 106 | [`433b470c`](https://github.com/14cole/20261028_GRIM/commit/433b470c6bd88a7f8ba01ac5bd0d3df2f6378c2b) | In review | Tested and merged together with UPD-118, which replaces the door part |
-| UPD-114 | **Assembly** · PO Solver: GHOST can solve the round body of a rocket | [`d2589a71`](https://github.com/14cole/20261028_GRIM/commit/d2589a718864cc0d7b5a69867c432c325a6a0b30) | In review | Tested and merged together with UPD-118, which replaces the door part |
-| UPD-115 | **Assembly** · Assembly: gaps and seams from two files, and what a winged rocket showed | [`a66cb97a`](https://github.com/14cole/20261028_GRIM/commit/a66cb97afd2534daea31aa5c84c22a01e70bee8f) | In review | Tested and merged together with UPD-118, which replaces the door part |
-| UPD-116 | **Assembly** · Assembly: inlets and other 3-D parts from one subtracted file, and doors as one part | [`fb77a54f`](https://github.com/14cole/20261028_GRIM/commit/fb77a54fcf12b08b1503d72f0299752d0c9dc132) | In review | Tested and merged together with UPD-118, which replaces the door part |
-| UPD-117 | **Assembly** · Assembly: a gap or door shows where its lines run and which side of the 2-D drawing is where | [`6a96532d`](https://github.com/14cole/20261028_GRIM/commit/6a96532d4aa3ffe4c6b91ead80223614f86013e1) | In review | Tested and merged together with UPD-118, which replaces the door part |
-| UPD-118 | **Assembly** · Assembly: one line part from a CSV of points and a 2-D response, checked against the surface | [`47d4b50f`](https://github.com/14cole/20261028_GRIM/commit/47d4b50f548ad07589781a5c27725717ee41a46d) | In review | Review, tests on Linux and Windows, for UPD-113 to 118 as a whole |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -167,6 +159,15 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 | UPD-109 | **Plotting, ISAR** · The I/Q views no longer freeze at strong zoom or with almost equal runs | [`70ddd7bc`](https://github.com/14cole/20261028_GRIM/commit/70ddd7bc1748d7ea098bdae109778df4143af178) | 2026-12-26 |
 | UPD-110 | **All tabs** · US English in Plotting's files, and a decimal point only in the Waterfall cuts | [`04e52ac9`](https://github.com/14cole/20261028_GRIM/commit/04e52ac9802e9d088636d69d1ff5ffe5d1b235fb) | 2026-12-26 |
 | UPD-111 | **All tabs** · US English: check instead of tick, and the last names in the code | [`6c231f85`](https://github.com/14cole/20261028_GRIM/commit/6c231f85d3c2033ef3240415db806b87b71b75ec) | 2026-12-26 |
+| UPD-112 | **Plotting, ISAR** · Merged and swapped files keep the right body axes, and Interp Az and Phase Center follow the file | [`4892f570`](https://github.com/14cole/20261028_GRIM/commit/4892f570c0c7bfe1976bc737246885a77d53b21a) | 2026-12-27 |
+| UPD-113 | **Assembly** · PO Solver and Assembly: the four small points after UPD-103, 104 and 106 | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
+| UPD-114 | **Assembly** · PO Solver: GHOST can solve the round body of a rocket | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
+| UPD-115 | **Assembly** · Assembly: gaps and seams from two files, and what a winged rocket showed | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
+| UPD-116 | **Assembly** · Assembly: inlets and other 3-D parts from one subtracted file, and doors as one part | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
+| UPD-117 | **Assembly** · Assembly: a gap or door shows where its lines run and which side of the 2-D drawing is where | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
+| UPD-118 | **Assembly** · Assembly: one line part from a CSV of points and a 2-D response, checked against the surface | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
+| UPD-119 | **Assembly** · Assembly: "Line by hand" and the 15-column line CSV are gone | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
+| UPD-120 | **Assembly** · No wing part in the Assembly tab; GHOST's hidden Line Expansion page is gone | [`ca7b7a77`](https://github.com/14cole/20261028_GRIM/commit/ca7b7a77dea226623d1d5e01c8a62b6d9880fa21) | 2026-12-27 |
 
 ## Questions for the owner
 

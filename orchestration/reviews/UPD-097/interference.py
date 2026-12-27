@@ -24,6 +24,8 @@ from PySide6.QtWidgets import QMessageBox
 from window import app, open_window, settle
 from tests import test_assembly_features as shared
 import new_lines                                                # how lines are added, before and since UPD-119
+sys.path.insert(1, str(HERE.parents[1] / 'checks'))
+from probe_kit import leave                                     # os._exit can crash at the very end on Windows
 from GRIM_Backend.datasets.grid import RcsGrid
 
 pictures = Path(sys.argv[1]) if len(sys.argv) > 1 else None
@@ -171,4 +173,4 @@ if pictures:
 panel.show_part('body'); panel.shadow.setChecked(not panel.shadow.isChecked()); wait(); page.single.click(); wait(lambda: inspector._thread)
 print('   after a change of the vehicle, the window for single points and lines says:', inspector.status.text(), '| its table has', inspector.table.rowCount(), 'rows | the page shows', len(read()), 'rows, title', space.viewer_tabs.tabText(2))
 say(not errors, f'errors that the window met: {errors[:2]}')
-print('ALL RIGHT' if not wrong else f'{wrong} WRONG'); sys.stdout.flush(); os._exit(0)
+print('ALL RIGHT' if not wrong else f'{wrong} WRONG'); leave(0)
