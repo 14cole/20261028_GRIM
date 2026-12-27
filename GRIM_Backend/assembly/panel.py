@@ -631,13 +631,11 @@ if GUI_AVAILABLE:
             super().__init__(parent)
             self.setColumnCount(3)
             self.setHeaderLabels(["Part", "Response", "Use"])
-            self.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-            self.header().setSectionResizeMode(
-                1, QHeaderView.ResizeMode.ResizeToContents
-            )
-            self.header().setSectionResizeMode(
-                2, QHeaderView.ResizeMode.ResizeToContents
-            )
+            # The names are shown whole where the list is wide enough. A long file name gives way.
+            header, modes = self.header(), QHeaderView.ResizeMode
+            header.setStretchLastSection(False)
+            for column, mode in enumerate((modes.ResizeToContents, modes.Stretch, modes.ResizeToContents)):
+                header.setSectionResizeMode(column, mode)
             self.headerItem().setToolTip(
                 self._USE_COLUMN,
                 "Include this spatial feature in preview, physical validation, "
@@ -650,9 +648,16 @@ if GUI_AVAILABLE:
             self._instance_items: dict[tuple[str, str], QTreeWidgetItem] = {}
             self.itemChanged.connect(self._on_item_changed)
 
+        def resizeEvent(self, event) -> None:
+            """Keep the Use boxes in view beside a very long name."""
+            header = self.header()
+            header.setMaximumSectionSize(max(
+                100, self.viewport().width() - header.sectionSize(self._USE_COLUMN) - header.minimumSectionSize()))
+            super().resizeEvent(event)
+
         @staticmethod
         def _search_text(item: QTreeWidgetItem) -> str:
-            return " ".join(item.text(column) for column in (0, 1)).casefold()
+            return part_label(" ".join(item.text(column) for column in (0, 1))).casefold()
 
         def _set_default_expansion(self) -> None:
             """Expand structural roots while leaving response groups compact."""
@@ -674,7 +679,7 @@ if GUI_AVAILABLE:
             silently change assembly membership.
             """
 
-            query = str(text or "").strip().casefold()
+            query = part_label(text or "").strip().casefold()
             self._filter_text = query
 
             def visit(item: QTreeWidgetItem, ancestor_matches: bool = False) -> bool:
@@ -814,7 +819,7 @@ if GUI_AVAILABLE:
             mappings: Mapping[str, str],
             excluded: set[str],
         ) -> None:
-            root = QTreeWidgetItem([f"{label} ({len(descriptors)})", "", ""])
+            root = QTreeWidgetItem([f"{label} ({len(descriptors):,})", "", ""])
             root.setData(0, self._ROLE_KIND, f"{kind}_root")
             self._checkable_flags(root)
             parent.addChild(root)
@@ -823,25 +828,24 @@ if GUI_AVAILABLE:
                 by_dataset.setdefault(str(descriptor[1]), []).append(descriptor)
             for dataset_id, instances in by_dataset.items():
                 mapped_path = _clean_path(mappings.get(dataset_id))
-                mapped = Path(mapped_path).name or "not mapped"
+                mapped = Path(mapped_path).name or "no file chosen"
                 group = QTreeWidgetItem(
-                    [f"dataset_id: {dataset_id} ({len(instances)})", mapped, ""]
+                    [f"{part_label(dataset_id)} ({len(instances):,})", mapped, ""]
                 )
                 group.setData(0, self._ROLE_KIND, f"{kind}_dataset")
+                group.setToolTip(0, group.text(0))
                 group.setToolTip(
                     1,
-                    mapped_path or "No OPN-FRD response is mapped for this dataset ID.",
+                    mapped_path or "No response is chosen for this part.",
                 )
                 self._checkable_flags(group)
                 root.addChild(group)
                 for descriptor in instances:
                     instance_id = str(descriptor[0])
-                    suffix = (
-                        ""
-                        if kind == "point"
-                        else f" ({int(descriptor[2])} segment(s))"
-                    )
-                    leaf = QTreeWidgetItem([instance_id + suffix, "", ""])
+                    segments = 0 if kind == "point" else int(descriptor[2])
+                    suffix = f" ({segments:,} segment{'' if segments == 1 else 's'})" if segments else ""
+                    leaf = QTreeWidgetItem([part_label(instance_id) + suffix, "", ""])
+                    leaf.setToolTip(0, leaf.text(0))
                     leaf.setData(0, self._ROLE_KIND, kind)
                     leaf.setData(0, self._ROLE_INSTANCE_ID, instance_id)
                     self._instance_items[(kind, instance_id)] = leaf
@@ -1211,12 +1215,12 @@ if GUI_AVAILABLE:
             filter_label = QLabel("Find feature:", feature_group)
             self.spatial_feature_filter = QLineEdit(feature_group)
             self.spatial_feature_filter.setPlaceholderText(
-                "Instance ID, dataset ID, or response file"
+                "Part, point, line or response file"
             )
             self.spatial_feature_filter.setClearButtonEnabled(True)
             self.spatial_feature_filter.setToolTip(
-                "Filters the displayed hierarchy only. A parent Use checkbox still "
-                "applies recursively to its complete subtree, including hidden items."
+                "Shortens the list only. The Use box of a part still counts for all "
+                "of its points or lines, also those that are not shown."
             )
             filter_row.addWidget(filter_label)
             filter_row.addWidget(self.spatial_feature_filter, 1)

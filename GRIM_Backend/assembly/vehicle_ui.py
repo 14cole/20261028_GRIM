@@ -523,7 +523,7 @@ class VehicleAssemblyUiMixin:
                 icon = QIcon(pixmap)
                 icon.addPixmap(pixmap, QIcon.Selected)  # keep the color on the selected row
                 name = QTableWidgetItem(icon, part.label)
-                name.setToolTip(part.label if part.name in ("", part.label) else f"dataset_id: {part.name}")
+                name.setToolTip(part.label)
                 response = QTableWidgetItem(part.response)
                 response.setToolTip(part.source or "Double-click to choose the file.")
                 if part.response == "Choose file…":
@@ -834,7 +834,7 @@ class VehicleAssemblyUiMixin:
         _kind, name = self._selected_part
         self.show_part(*REVIEW)
         self.feature_selection_section.header.setChecked(True)
-        self.spatial_feature_filter.setText(name)
+        self.spatial_feature_filter.setText(part_label(name))
         self._scroll_to(self.spatial_feature_tree)
 
     def _part_use_changed(self, item):
