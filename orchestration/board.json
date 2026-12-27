@@ -2053,7 +2053,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "e7048c1dea36a71df5f569be4d3b51f486e09db9",
       "state": "In review",
-      "next": "After UPD-142, on which it stands. It removes a feature and a file format, which the owner decides: the submission says that the owner asked for it.",
+      "next": "Being tested on Linux and Windows together with the other updates in review",
       "comment": 8129373103,
       "base": "9659476a701188bcdfcf1768a572acc2f8415004"
     },
@@ -2064,8 +2064,8 @@
       "title": "Assembly: choose the axis that a part is mirrored across",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "269cc3dbde7a7470188339d8c01ef4f28810b6e7",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "Being tested on Linux and Windows together with the other updates in review",
       "comment": 8129631001,
       "base": "619d84ea712fd9ceb500b52663f025b3dadf11d1"
     },
@@ -2076,10 +2076,22 @@
       "title": "Plotting: each picture of a sweep shows its step, and clearer messages in the analysis views",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "ab360727e919857298e7086333fcb71fa8361779",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "In review",
+      "next": "Being tested on Linux and Windows together with the other updates in review",
       "comment": 8129874040,
       "base": "95c238c859a3f442865f67b12376d7fb5eaa337f"
+    },
+    {
+      "id": "UPD-146",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly: x, y and z in place of nose, tail, left and right; the check mark of the selected part can be seen",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "8b3b1966aa07e3dcd58b64b4bbc123c1b6072434",
+      "state": "In review",
+      "next": "Being tested on Linux and Windows together with the other updates in review",
+      "comment": 8129937305,
+      "base": "619d84ea712fd9ceb500b52663f025b3dadf11d1"
     }
   ],
   "waiting": [],
@@ -2314,7 +2326,8 @@
     8129227448,
     8129373103,
     8129631001,
-    8129874040
+    8129874040,
+    8129937305
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
