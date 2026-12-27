@@ -77,18 +77,21 @@ with p.step('a file that lacks something'):
                 print('   not built:', str(error)[:700])
 
 with p.step('points taken away and given back'):
+    # The solved part holds elevations 0 to 90, so in place it can only be seen from above.
+    body_file('body.grim', el=EL[1:])
+    above = field('body.grim')
     fresh()
     panel.show_part('point', 'latch')
     edit = controls()['csv']
     edit.set_path(''); edit.editing_finished.emit(); settle()
     tell('the CSV field emptied')
-    print('   its page now:', panel._selected_part)
-    right('in place', build('in_place.grim') - BODY, field('latch.grim', AZ, EL) if False else truth([((0, 0, 0), UP, np.eye(3))], one_sided=False)) if panel.build_button.isEnabled() else None
-    name = panel.vehicle_parts()[1].name if len(panel.vehicle_parts()) > 1 else None
-    if name:
-        tried('a CSV again', lambda: panel.use_points('piece', name, str(p.work / 'latch_copies.csv')))
-        tell('points given again')
-        right('copies again', build('again.grim') - BODY, truth(of(DECK), behind_block))
+    page = panel.piece_page
+    print('   its page now:', panel._selected_part, '|', page.name_edit.text(), '|', page.csv.path(), '|', page.info.text())
+    right('in place', build('in_place.grim') - above, truth([((0, 0, 0), UP, turned(UP, 90.))], el=EL[1:], one_sided=False))
+    page.csv.set_path(str(p.work / 'latch_copies.csv')); page.csv.editing_finished.emit(); settle()
+    tell('points given again')
+    right('copies again', build('again.grim') - above, truth(of(DECK), behind_block, el=EL[1:]))
+    body_file('body.grim')
 
 with p.step('some left out'):
     fresh()

@@ -70,14 +70,27 @@ def truth(places, behind=None, az=AZ, el=EL, one_sided=True):
     total = 0
     for at, normal, turn in places:
         at, normal = np.array(at, float), unit(np.array(normal, float))
-        lit = ((view[0] @ normal > 1e-9) | (not one_sided)) & (~behind(at[None], view[0])[0] if behind else True)     # a look exactly along the skin does not count, as in GRIM
+        lit, _read = seen_from(view[0], at, normal, behind, not one_sided)      # the rule of the version for looks along the skin
         total = total + np.stack([seen(view, f, turn=turn, at=at) * lit[..., None] for f in GHZ], 2)
+        low = lit & (view[0] @ normal < 0) if one_sided else False
+        if np.any(low):                                         # a little below its skin: the part's own field at elevation 0
+            d, v, h = (each[low] for each in view)
+            level = unit(d - (d @ normal)[:, None] * normal)
+            flat = unit(np.cross(normal, level))
+            up = unit(normal - (d @ normal)[:, None] * d)
+            for i, f in enumerate(GHZ):
+                share = 0
+                for place, along, size in WIRES:
+                    e = turn @ np.array(along)
+                    e = (e @ normal) * up + (flat @ e)[:, None] * flat
+                    share = share + size * channels(e, v, h) * np.exp(2j * wavenumber(f) * (level @ (turn @ np.array(place)) + d @ at))[:, None]
+                total[low, i] += share - seen((d, v, h), f, turn=turn, at=at)
     return total
 
 
 def right(name, found, wanted, share=1e-3):
     off, peak = np.abs(found - wanted).max(), np.abs(wanted).max()
-    print('right' if off <= share * peak else 'WRONG', f'{name}: off by {off / peak:.1e} of the peak', flush=True)
+    print('right' if off <= max(share * peak, 1e-9) else 'WRONG', f'{name}: off by {off / peak:.1e} of the peak' if peak > 1e-9 else f'{name}: nothing is wanted, {off:.1e} found', flush=True)
 
 
 def rows(places, unit_m=INCH):

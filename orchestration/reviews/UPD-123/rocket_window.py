@@ -84,6 +84,7 @@ with p.step('the rocket'):
     total = build('built.grim')
     print('built', total.shape)
     np.savez(p.out / 'built.npz', total=total)
+    shutil.copy(p.work / 'built.grim', p.out / 'built.grim')
     shot(window, '7_built')
 
 for problem in p.problems:

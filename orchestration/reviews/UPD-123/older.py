@@ -38,7 +38,7 @@ def save(name):
     settle()
 
 
-VEHICLES = 'csv', 'by_hand', 'changed'
+VEHICLES = 'csv', 'by_hand', 'changed', 'level'
 if what == 'make':
     body_file('body.grim'); point_file('ball.grim', 'ball'); point_file('wire.grim', 'wire'); seam_file('seam.grim'); write_stl('body.stl', deck_body())
     write_points('points.csv')
@@ -87,6 +87,18 @@ if what == 'make':
         print('parts:', parts())
         build('changed_total.grim')
         save('changed')
+    with p.step('a cut at elevation 0'):
+        # Three parts on top are seen edge-on by the whole cut. They count there since UPD-124.
+        body_file('body.grim', el=np.array([0., 10., 35.]))
+        start_vehicle()
+        add_from_csv('point', 'points.csv')
+        for name in ('ball', 'wire'):
+            set_response('point', name, f'{name}.grim')
+        print('parts:', parts())
+        build('level_total.grim')
+        save('level')
+        (p.work / 'body.grim').rename(p.work / 'level_body.grim')
+        body_file('body.grim')
     for problem in p.problems:
         print('PROBLEM', problem['where'], problem['error'], problem.get('trace', '')[-700:])
     shutil.rmtree(folder, ignore_errors=True)
@@ -102,6 +114,8 @@ else:
     if (folder / 'GRIM').is_dir():
         shutil.copytree(folder / 'GRIM', p.work / 'home' / 'localappdata' / 'GRIM', dirs_exist_ok=True)
     for name in VEHICLES:
+        if name == 'level':
+            (p.work / 'level_body.grim').replace(p.work / 'body.grim')
         recipe = p.work / f'{name}.assembly.json'
         text = recipe.read_text(encoding='utf-8')
         print(f'--- {name}: version', json.loads(text)['version'], '| paths that leave its folder:', was in text)
@@ -131,7 +145,18 @@ else:
                 (p.work / file).unlink()
             build(f'{name}_total.grim')
             for file, one in before.items():
-                same(f'{file}, built in the window', one, numbers(p.work / file))
+                two = numbers(p.work / file)
+                if name == 'level' and EDGE_ON:
+                    level = np.asarray(one['elevations']) == 0
+                    pick = lambda data: {key: values[:, ~level] if values.ndim == 4 else values for key, values in data.items()}
+                    one, two = pick(one), pick(two)
+                same(f'{file}, built in the window' + (', all but elevation 0' if name == 'level' and EDGE_ON else ''), one, two)
+            if name == 'level':
+                three = ('deck', 'left', 'antenna')
+                view = looks(AZ, [0.])
+                truth = np.stack([point_truth(view, f, [PLACES[each] for each in three], behind_block) for f in GHZ], 2)[:, 0]
+                found = (field('level_total.grim') - field('body.grim'))[:, 0]
+                print('right' if np.abs(found - truth).max() <= 1e-3 * max(np.abs(truth).max(), 1e-6) else 'WRONG', f'the cut at elevation 0: off by {np.abs(found - truth).max():.1e}, strongest {np.abs(truth).max():.1e}')
         for problem in p.problems:
             print('PROBLEM', problem['where'], problem['error'], problem.get('trace', '')[-900:])
         p.problems.clear()
@@ -142,7 +167,7 @@ else:
                                  cwd=p.tree, env=dict(os.environ, PYTHONPATH=''), capture_output=True, text=True)
             print('without the window: ended with', run.returncode, run.stdout.strip()[-200:], run.stderr.strip()[-300:])
             for file, one in before.items():
-                if (p.work / file).is_file():
+                if (p.work / file).is_file() and not (name == 'level' and EDGE_ON):
                     same(f'{file}, built without the window', one, numbers(p.work / file))
     for problem in p.problems:
         print('PROBLEM', problem['where'], problem['error'], problem.get('trace', '')[-900:])

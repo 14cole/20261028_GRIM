@@ -90,6 +90,24 @@ def behind_spindle(r, d):
     return stopped([np.array([(-b - half) / a, (-b + half) / a]), within(y, d[..., 1], -.3, .3)])
 
 
+# Since UPD-124 a part that is seen edge-on, or up to this many degrees below its own skin, counts with its response at elevation 0.
+EDGE_ON = .25 if hasattr(fields, 'response_elevations') else 0.
+
+
+def seen_from(d, at, normal, behind=None, all_around=False):
+    """Which looks count for a part at a place, by the rule of the version: (lit, how far above its skin its response is read)."""
+    rise = d @ normal
+    lit = ((rise > 1e-9) | all_around) & (~behind(at[None], d)[0] if behind else True)
+    if not EDGE_ON:
+        return lit, rise
+    level = np.abs(rise) <= np.sin(np.radians(EDGE_ON))
+    if behind:                                                  # such a look passes level with the skin, 1/16 of the shortest wavelength above it
+        clear = ~behind((at + C0 / (16e9 * max(GHZ)) * normal)[None], unit(d - rise[..., None] * normal))[0]
+    else:
+        clear = True
+    return np.where(level, clear, lit), rise if all_around else np.where(level, np.maximum(rise, 0), rise)
+
+
 def point_truth(view, ghz, places, behind=None, all_around=()):
     """Sum of placed point features. They light up only on their outer side, except the kinds in all_around."""
     d, v, h = view
@@ -97,8 +115,7 @@ def point_truth(view, ghz, places, behind=None, all_around=()):
     for kind, at, normal, roll in places:
         at, normal, roll = (np.array(w, float) for w in (at, normal, roll))
         normal = unit(normal)
-        rise = d @ normal
-        lit = ((rise > 0) | (kind in all_around)) & (~behind(at[None], d)[0] if behind else True)
+        lit, rise = seen_from(d, at, normal, behind, kind in all_around)
         axis = unit(roll - (roll @ normal) * normal)
         shape = BALL(rise)[..., None] * np.array([1, 1, 0]) if kind == 'ball' else DIPOLE * channels(axis, v, h)
         total = total + shape * (lit * np.exp(2j * wavenumber(ghz) * (d @ at)))[..., None]
@@ -413,9 +430,11 @@ with p.step('body of revolution at an attitude'):
     p.text('points on a turned body, advice', '\n'.join(plan.validation_warnings))
 
 with p.step('looks exactly along the skin'):
-    # Edge-on looks have no lit side in theory, so the result is recorded, not judged.
+    # Points have a rule there since UPD-124. Lines have no lit side in theory, so their result is recorded, not judged.
     body_file('square.grim', az=np.array([0., 90., 180., 270.]), el=np.array([0.]))
-    p.value('added size at looks along the skin', np.abs(place('edge.grim', base_grim='square.grim', **POINTS)[1]))
+    level = place('edge.grim', base_grim='square.grim', **POINTS)[1]
+    p.value('added size at looks along the skin', np.abs(level))
+    near('points seen exactly along their skin follow the rule', level, vehicle_truth(('deck', 'left', 'antenna'), az=np.array([0., 90., 180., 270.]), el=np.array([0.])), 1e-3)
     p.value('added size of a seam at looks along the skin', np.abs(place('edge_seam.grim', base_grim='square.grim', **LINES)[1]))
 
 # --- wings made of 2-D sections, and the corner where they meet a body ------
