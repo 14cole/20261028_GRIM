@@ -1,9 +1,9 @@
 # UPD-129: the body file has the axes of its mesh, unless it says otherwise
 
 - **First version:** `7acdb311`, one commit on `main` 460a9a27. The owner decided on this default.
-- **Revised version:** `d467c63e`.
+- **Revised versions:** `d467c63e` and `3806df70`.
 
-**State: the revised version is right in all tests and in every case of the first review. One rare case is new and needs a small correction, because GRIM says nothing there.**
+**State: right, and merged into `main` as 760c4e91, together with UPD-131 and UPD-132.**
 
 ## What is new
 
@@ -45,22 +45,20 @@ A SENTRi part that stays where it was solved is turned to fit the body. In the f
 
 **One kind of older vehicle changes, with a note:** a body that doesn't say how it counts azimuth, with points and a SENTRi part in place. Points and part now have the same axes, which they did not have before.
 
-## To correct in the revised version: a statement that is out of date counts again
+## Found in `d467c63e`, and corrected in `3806df70`: a statement that is out of date counted again
 
-The revised version writes the entry `assembly_angular_coordinate_contract` into every vehicle. It means that nothing has moved the azimuths since the file's statements about its direction were written. In a vehicle, that is true only for what the build itself wrote. A body can hold older statements that don't count anymore because its azimuths were shifted.
+`d467c63e` wrote the entry `assembly_angular_coordinate_contract` into every vehicle. It means that nothing has moved the azimuths since the file's statements about its direction were written. In a vehicle, that is true only for what the build itself wrote. A body can hold older statements that no longer count because its azimuths were shifted.
 
-1. Shift the azimuths of a PO solver's body by -60 in Plotting. Its statement "+y is at 90" stays in the file but no longer counts, because the entry is gone.
-2. In Assembly, enter -60 for it, add points, and build. The entry is there again. The record of the build says that +y is at 30, and that has the last word.
-3. Join two such vehicles in Plotting, such as two halves or two bands. Join drops the record of the build and keeps the entry.
-4. Use the result as the body of another vehicle, with nothing entered. Now "+y is at 90" counts again.
+1. The azimuths of a PO solver's body are shifted by -60 in Plotting. Its statement "+y is at 90" stays in the file but no longer counts, because the entry is gone.
+2. In Assembly, -60 is entered for it, and points are added. The vehicle has the entry again. The record of the build says that +y is at 30, and that has the last word.
+3. Two such vehicles are joined in Plotting, such as two halves or two bands. Join drops the record of the build and keeps the entry.
+4. The result is the body of another vehicle, with nothing entered. Now "+y is at 90" counted again.
 
-| | `main` | First version | Revised version | Proposed correction |
+| | `main` before | First version | `d467c63e` | `3806df70` |
 | --- | --- | --- | --- | --- |
 | A line that is added in step 4 | Off, told | Off, told | **Off by 1.6, not told** | Off, told |
 
-The same happens with a GHOST file that has its direction in its history.
-
-[proposed.diff](proposed.diff) holds the correction as it was tried. The build writes its own direction into the history, as GHOST does. Two different statements then mean that the file says nothing, and GRIM asks. If the direction was only assumed, the build doesn't add the entry. With it, all 256 tests of Assembly pass, and so do all cases of all scripts.
+The same happened with a GHOST file that has its direction in its history. Now the build writes its own direction into the history, as GHOST does. Two different statements then mean that the file says nothing, and GRIM asks. If the direction was only assumed, the build doesn't add the entry.
 
 ## Also checked
 
@@ -68,7 +66,9 @@ The same happens with a GHOST file that has its direction in its history.
 - A turn that was entered for one body can be seen when another body file is chosen, and the build says that it is used. A result that comes from the PO Solver tab clears it.
 - Windows Classic: the orange text had a contrast of 2.1, now 4.6, also when GRIM starts with this theme. A change of the theme during a build changes nothing else.
 
-## Tests of the revised version, on `main` aeed4cb4
+## Tests
 
-- Linux: 94 of 94 files, 1,069 tests. All 2,312 recorded results are the same as in `main`.
-- Windows: 80 of 80 test files and 14 of 14 probes. GHOST's folder alone is right. Random use: 7,564 actions without an error. My scripts: 129 cases right on Windows Server 2022 and 2025.
+UPD-129, 131 and 132 were tested together, on `main` aeed4cb4.
+
+- Linux: 94 of 94 files, 1,074 tests. All 2,312 recorded results are the same as in `main` before. The five tests of the old Nose azimuth are gone with it.
+- Windows: 80 of 80 test files and 14 of 14 probes. GHOST's folder alone is right. Random use: 7,322 actions without an error. My scripts: 308 cases right on Windows Server 2022, 307 on 2025, where a build ended before the last change of the theme.

@@ -194,6 +194,8 @@ def truth():
         unwrapped = np.degrees(np.unwrap(np.angle(cut[channel])))
         if what == 'Wrapped':
             return np.degrees(np.angle(cut[channel])), 1e-2
+        if what == 'residual':
+            return unwrapped - np.polyval(np.polyfit(f - f.mean(), unwrapped, 1), f - f.mean()), 1e-2
         if what == 'Fit':
             return np.polyval(np.polyfit(f, unwrapped, 1), f), None
         return unwrapped, None               # It may begin at another turn.
@@ -209,7 +211,9 @@ def truth():
                 for proxy, text in zip(legend.legend_handles, legend.get_texts()):
                     said = text.get_text().replace('\n', ' ')
                     curves = [line for line in ax.lines if (line.get_color(), line.get_linestyle()) == (proxy.get_color(), proxy.get_linestyle())]
-                    what = 'level' if ax is shown()[0][0] and title == 'Magnitude + phase' and len(shown()) == 2 else said.split(' · ')[-1]     # since UPD-131
+                    # Since UPD-131 and 132, a panel with one curve for each look names only the look.
+                    what = {('Magnitude + phase', 0): 'level', ('Frequency phase-slope fit', 1): 'residual'}.get(
+                        (title, window.plot_figure.axes.index(ax)), said.split(' · ')[-1]) if len(shown()) == 2 else said.split(' · ')[-1]
                     named = [look for look in looks if len(looks) == 1 or (
                         (len({d for d, _ in looks}) == 1 or names[look[0]] in said) and (len({a for _, a in looks}) == 1 or f'azimuth={look[1]} deg' in said))]
                     if len(named) != 1:
