@@ -2073,6 +2073,24 @@ class PhaseAnalysisOptions(WindowTestCase):
                 self.view(analysis.phase_view, view)
                 self.assertEqual(analysis.summary.text(), "Analysis unavailable: only HH has no VV channel.")
 
+    def add_rising(self):
+        """Select a dataset that has another level at each elevation: 20, 40, 60, and 80 dB."""
+        field = np.ones((36, 4, 11, 2), dtype=complex) * np.array([10.0, 100.0, 1000.0, 10000.0])[:, None, None]
+        self.add(RcsGrid(np.arange(0.0, 360.0, 10.0), [0.0, 5.0, 10.0, 15.0], np.linspace(8.0, 12.0, 11), ["HH", "VV"],
+                         rcs=field * 1j, units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "rising")
+        self.window.table.setCurrentCell(3, 0)
+        self.select(3)
+        self.choose(azimuth=0, elevation=0, channel="VV")
+        self.window.list_freq.selectAll()
+        self.update()
+
+    def levels(self):
+        """The largest value of each curve in the upper plot."""
+        iq = self.analysis._iq_controller
+        curves = ([series["db"] for series in iq.series] if iq is not None else
+                  [np.asarray(line.get_ydata()) for line in self.window.plot_figure.axes[0].lines])
+        return {round(float(np.max(values))) for values in curves if len(values) > 2}
+
     def sweep(self, axis):
         """Export a sweep, and return its result and, for each picture, the step and the largest value of the plot in dB."""
         window, bar, taken = self.window, self.window.plot_slider, []
@@ -2083,10 +2101,7 @@ class PhaseAnalysisOptions(WindowTestCase):
         capture = exporter._capture
 
         def captured(ok, detail):
-            iq = self.analysis._iq_controller
-            curves = [np.asarray(line.get_ydata()) for line in window.plot_figure.axes[0].lines]
-            shown = [series["db"] for series in iq.series] if iq is not None else [y for y in curves if len(y) > 2]
-            taken.append((bar.value_label.text(), max((round(float(np.max(y))) for y in shown), default=None)))
+            taken.append((bar.value_label.text(), max(self.levels(), default=None)))
             capture(ok, detail)
         exporter._capture = captured
         exporter.start()
@@ -2098,16 +2113,9 @@ class PhaseAnalysisOptions(WindowTestCase):
     def test_each_picture_of_a_sweep_shows_its_step(self):
         """Also if the analysis runs in the background, as with a large cut, and in Measure."""
         window, analysis, bar = self.window, self.analysis, self.window.plot_slider
-        field = np.ones((36, 3, 11, 2), dtype=complex) * np.array([10.0, 100.0, 1000.0])[:, None, None]
-        self.add(RcsGrid(np.arange(0.0, 360.0, 10.0), [0.0, 5.0, 10.0], np.linspace(8.0, 12.0, 11), ["HH", "VV"], rcs=field * 1j,
-                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "rising")
-        self.window.table.setCurrentCell(3, 0)
-        self.select(3)
-        self.choose(azimuth=0, elevation=0, channel="VV")
-        window.list_freq.selectAll()
-        self.update()
+        self.add_rising()
         self.click("slider")
-        steps = [("0 deg", 20), ("5 deg", 40), ("10 deg", 60)]
+        steps = [("0 deg", 20), ("5 deg", 40), ("10 deg", 60), ("15 deg", 80)]
         for button, view in (("phase_analysis", "Magnitude + phase"), ("phase_analysis", "I/Q trajectory"),
                              ("polarization", None), ("measure", None)):
             for threshold in (25_000, 0):
@@ -2137,6 +2145,42 @@ class PhaseAnalysisOptions(WindowTestCase):
                 self.assertIsNone(window._slider_request)
                 self.assertFalse(bar.btn_play.isChecked())
                 self.settle()
+
+    def test_the_slider_replaces_its_own_curve(self):
+        """With Hold, all other curves stay. A large cut is analyzed in the background."""
+        window, analysis, bar = self.window, self.analysis, self.window.plot_slider
+        self.add_rising()
+        self.click("slider")
+        bar.combo_axis.setCurrentIndex(bar.combo_axis.findData("elevation"))
+
+        def finish():
+            self.assertTrue(self.wait(lambda: not analysis._analysis_runner.busy))
+            self.settle()
+            return self.levels()
+
+        def step(row):
+            window._on_plot_slider_moved(row)
+            return finish()
+
+        def show(row):
+            self.choose(elevation=row)
+            analysis.refresh_button.click()
+            return finish()
+        for button, view in (("phase_analysis", "Magnitude + phase"), ("phase_analysis", "I/Q trajectory"), ("polarization", None)):
+            self.click(button)
+            if view is not None:
+                self.view(analysis.phase_view, view)
+            for threshold in (25_000, 0):
+                with self.subTest(button, view=view, threshold=threshold):
+                    analysis._analysis_async_threshold = threshold
+                    self.assertEqual(show(0), {20})
+                    window.btn_hold.setChecked(True)
+                    self.assertEqual([step(1), step(2)], [{20, 40}, {20, 60}])
+                    self.assertEqual([show(3), step(1)], [{20, 60, 80}, {20, 40, 80}])
+                    if threshold == 0 or view == "I/Q trajectory":
+                        # A held curve stays, too, after the slider was at its place.
+                        self.assertEqual([step(0), step(2)], [{20, 80}, {20, 60, 80}])
+                window.btn_hold.setChecked(False)
 
     def test_the_name_of_a_dataset_does_not_tell_whether_a_plot_is_drawn(self):
         window = self.window

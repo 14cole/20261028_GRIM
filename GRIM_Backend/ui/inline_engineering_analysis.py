@@ -775,6 +775,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         linked = self.iq_controls.linked_checkbox.isChecked()
         generation = int(getattr(self.owner, '_plot_render_generation', 0))
         figure = self.figure
+        step = getattr(self.owner, '_slider_request', None) if getattr(self.owner, '_slider_dispatching', False) else None
         def compute(cancelled):
             def read(item):
                 if cancelled(): raise PlotCancelled()
@@ -794,7 +795,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 signature = (key, view, cut.axis, cut.x_unit, cut.level_unit,
                              settings['scaling'], linked, cut.linear_quantity)
                 result['iq'] = prepare_iq(cut, view, settings=settings, reference=other,
-                                          repeats=(repeats, notes), held=held,
+                                          repeats=(repeats, notes), held=held, slider_step=step is not None,
                                           hold=hold and previous_signature == signature)
                 result['skipped'] = skipped
             elif key == 'phase':
@@ -822,18 +823,22 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             publish(compute(lambda: False), None)
         else:
             self.summary.setText('Preparing native analysis…')
-            step = getattr(self.owner, '_slider_request', None) if getattr(self.owner, '_slider_dispatching', False) else None
             if step is None:
                 self._analysis_runner.submit(compute, publish)
                 return
             token = self.owner._slider_async_token = self._waiting_slider_step = step[0]
             def finish_step(result, error):
                 self._waiting_slider_step = None
+                hold = self.owner._button_checked(getattr(self.owner, 'btn_hold', None))
+                before = {id(artist): getattr(artist, '_grim_trace_key', None)
+                          for axes in figure.axes for artist in (*axes.lines, *axes.collections)}
                 self.owner._slider_dispatching = True     # The plot belongs to this step and doesn't end it.
                 try:
                     drawn = publish(result, error)
                 finally:
                     self.owner._slider_dispatching = False
+                if drawn and hold:
+                    self.owner._tag_plot_slider_artists(before, set(before.values()) - {None})     # The next step replaces them.
                 self._end_slider_step(drawn, token)
             self._analysis_runner.submit(compute, finish_step)
 
