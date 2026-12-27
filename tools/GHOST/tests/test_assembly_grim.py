@@ -1742,7 +1742,11 @@ class PanelGuidance(BuildFiles):
                 self.pick(response, self.dir / name)
                 self.assertEqual(shows(without), second)
                 self.assertEqual(dialog.form.labelForField(response).text(), "With the gap:" if second else "2-D response:")
-        # A placement CSV of several parts names their responses itself.
+        # The part in a placement CSV has its response beside it, under its own name.
+        self.pick(response, "")
+        self.pick(dialog.csv, self.dir / "lines.csv")
+        self.assertEqual((Path(response.path()).name, dialog.name_edit.text()), ("seam.grim", "seam"))
+        # With several parts the CSV names all their responses.
         write_lines(self.dir / "parts.csv", [
             [f"{name}_1", name, 1, x, -0.2, 0.1, x, 0.3, 0.1, 0, 0, 1, 0, 0, 1] for name, x in (("seam", 0.0), ("rib", 0.1))])
         self.pick(dialog.csv, self.dir / "parts.csv")

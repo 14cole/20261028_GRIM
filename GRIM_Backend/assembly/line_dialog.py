@@ -124,12 +124,13 @@ class LineDialog(QDialog):
         self.check.setText(text)
         self.check.setStyleSheet("" if well else f"color: {WARNING_COLOR};")
         self.check.setVisible(bool(text))
-        response = self.pickers["response"]
-        beside = str(Path(path).with_suffix(".grim")) if path else ""
-        if not response.path() and "2-D" in response_traits(beside):
-            response.set_path(beside)
+        response, parts = self.pickers["response"], self._found.parts if self._found is not None else ()
+        for name in (Path(path).stem, *parts) if path and len(parts) < 2 and not response.path() else ():
+            beside = str(Path(path).with_name(f"{name}.grim"))      # named after the CSV, or after the part in it
+            if name and "2-D" in response_traits(beside):
+                response.set_path(beside)
+                break
         if self.name_edit.text().strip() == self._named:
-            parts = self._found.parts if self._found is not None else ()
             self._named = (parts[0] if len(parts) == 1 and parts[0] else Path(path).stem if path else "").replace("_", " ")
             self.name_edit.setText(self._named)
         self._show_what_is_needed()
