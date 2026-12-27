@@ -29,18 +29,20 @@ def field(path):
     return RcsGrid.load(str(path)).rcs
 
 
-def attempt(what, run):
+def attempt(what, run, refused=False):
+    """Print what comes out, or why it is refused, and whether that is as it should be."""
     try:
-        print(f'{what}: {run()}')
+        share = run()
+        print('WRONG' if refused or share > 1e-6 else 'right', f'{what}: off by {share:.1e} of the peak of the groove')
     except Exception as error:
-        print(f'{what}: REFUSED {type(error).__name__}: {str(error)[:200]}')
+        print('right' if refused else 'WRONG', f'{what}: refused, {type(error).__name__}: {str(error)[:400]}')
 
 
 GROOVE = field(work / 'groove.grim')
 
 
 def off(got):
-    return f'off by {np.abs(got - GROOVE).max() / np.abs(GROOVE).max():.1e} of the peak of the groove'
+    return np.abs(got - GROOVE).max() / np.abs(GROOVE).max()
 
 
 def assembly(one, other):
@@ -55,16 +57,21 @@ def cem_tools(one, other):
 
 for name in ('with', 'without', 'off_with', 'off_without', 'off_groove'):
     move(name, f'{name}_moved', *AT)
-print('groove drawn off its origin:', off(field(work / 'off_groove.grim')), '| after Phase Center:', off(field(work / 'off_groove_moved.grim')))
+print(f"groove drawn off its origin: off by {off(field(work / 'off_groove.grim')):.1e} of its peak")
+attempt('the same after Phase Center', lambda: off(field(work / 'off_groove_moved.grim')))
 # In two steps, so that the texts of the two files differ although both moved by the same.
 move('off_without', 'halfway', AT[0], 0.), move('halfway', 'off_without_in_two', 0., AT[1])
 for what, run in (('Assembly', assembly), ('CEM Tools', cem_tools)):
     attempt(f'{what}, nothing moved', lambda: run('with', 'without'))
     attempt(f'{what}, both moved alike', lambda: run('off_with_moved', 'off_without_moved'))
     attempt(f'{what}, both moved alike, one in two steps', lambda: run('off_with_moved', 'off_without_in_two'))
-    attempt(f'{what}, only the one with the groove moved', lambda: run('with_moved', 'without'))
-    attempt(f'{what}, only the one without it moved', lambda: run('with', 'without_moved'))
+    attempt(f'{what}, only the one with the groove moved', lambda: run('with_moved', 'without'), refused=True)
+    attempt(f'{what}, only the one without it moved', lambda: run('with', 'without_moved'), refused=True)
 whole = RcsGrid.load(str(work / 'with.grim'))
 crop_dataset(whole, azimuth_range=(0., 180.)).save(str(work / 'with_cropped.grim'))
 offset_db(whole, 0.).save(str(work / 'with_offset.grim'))
-print('what Assembly sees in each file:', {n: sorted(response_traits(str(work / f'{n}.grim'))) for n in ('with', 'with_moved', 'with_cropped', 'with_offset', 'groove', 'off_groove_moved')})
+made = Path(subtract_gap(work / 'off_with.grim', work / 'off_without.grim')).stem
+move(made, 'made_moved', *AT), move('delta', 'delta_moved', *AT)
+for name, whole_ in (('with', True), ('with_moved', True), ('with_cropped', True), ('with_offset', True), ('groove', False), ('off_groove_moved', False), (made, False), ('made_moved', False), ('delta', False), ('delta_moved', False)):
+    traits = response_traits(str(work / f'{name}.grim'))
+    print('right' if ('whole' in traits) == whole_ else 'WRONG', f'{name} is taken as', sorted(traits))

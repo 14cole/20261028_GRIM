@@ -22,6 +22,10 @@ for file in Path(sys.argv[3]).glob('*.grim'):
     shutil.copy(file, p.work / file.name)
 
 
+def verdict(what, fine, detail=''):
+    print('right' if fine else 'WRONG', f'{what}:', detail)
+
+
 def table_of(name, wires, plate_at):
     phi, theta = np.arange(0., 361.), np.arange(0., 91.)
     d, v, h = looks(phi, 90. - theta, (90., 0, 0))
@@ -117,7 +121,7 @@ with p.step('copies of it'):
         else:
             want = truth(of(DECK), behind_block)
             print(f'    not moved: off by {np.abs(added - want).max() / np.abs(want).max():.2f} of the peak, nothing is said:', not said_about_moves())
-    print('    said:', said_about_moves())
+    verdict('the build says how far the part was moved', any('0.3, -0.2, 0.1' in line for line in said_about_moves()), said_about_moves())
     panel.show_part('point', 'latch')
     panel.vehicle_feature_controls['point']['mirror'].setChecked(True)
     settle()
@@ -185,13 +189,17 @@ with p.step('a groove from GHOST, drawn away from its origin'):
                 dialog.pickers['without_gap'].set_path(str(p.work / without)), dialog.pickers['without_gap'].editing_finished.emit()
             dialog.name_edit.setText('joint')
             dialog.accept()
-            told.append(f'asks for the solution without the gap: {asked}. {dialog.problem.text()}')
+            told.append(dialog.problem.text())
+            if response != 'groove.grim' and response != 'groove_fixed.grim':
+                verdict(f'{name}: the window asks for the solution without the gap', asked)
             return dialog.result()
 
         p.on_dialog['LineDialog'] = answer
         panel.add_part_actions['line'].trigger()
         settle()
         print(f'  {name}:', *told, '| next:', panel.next_step_label.text()[:160])
+        if name == 'the move of one forgotten' or name == 'whole moved':
+            verdict(f'{name}: not added', not panel.build_button.isEnabled())
         if not panel.build_button.isEnabled():
             continue
         try:
@@ -200,7 +208,7 @@ with p.step('a groove from GHOST, drawn away from its origin'):
             print('    ', type(error).__name__, str(error)[:300])
             continue
         off = np.abs(fields_[name] - fields_['groove']).max() / np.abs(fields_['groove']).max()
-        print(f'    off by {off:.1e} of the peak of the groove; says:', [line[:170] for line in advice().splitlines() if 'Phase Center' in line or 'whole' in line])
+        verdict(name, off < 1e-3, f'off by {off:.1e} of the peak of the groove; says: ' + str([line[:170] for line in advice().splitlines() if 'Phase Center' in line or 'whole' in line]))
 
 with p.step('bodies that were moved'):
     body_file('body.grim', **GHOST_FIELD)
@@ -230,7 +238,14 @@ with p.step('bodies that were moved'):
         d = looks(AZ, EL)[0]
         about = np.stack([np.exp(-2j * wavenumber(g) * (d @ (SHIFT * INCH))) for g in GHZ], 2)[..., None]
         want = truth(of(DECK), behind_block) * about
-        print(f'    moved body with {mesh}: off by {np.abs(added - want).max() / np.abs(want).max():.1e} of the peak; says', said_about_moves())
+        off = np.abs(added - want).max() / np.abs(want).max()
+        about_body = [line for line in said_about_moves() if 'body_moved.grim' in line]
+        if by is SHIFT:
+            right('moved body with a mesh and a CSV about the same new origin', added, want, 1e-3)
+            verdict('the message about the body has the move in the axes of the mesh', '(2, 1, -0.5)' in str(about_body), about_body)
+            verdict('the body is not said to lack what Phase Center took out', 'amplitude convention' not in advice())
+        else:
+            print(f'    moved body with {mesh}: off by {off:.1e} of the peak')
     print('    the saved vehicle about its origin:', str(np.load(p.work / 'vehicle_body_moved.grim')['phase_reference'])[-70:])
     tabs.setCurrentIndex(0)
     parts = field('vehicle_body_moved.grim') - field('body_moved.grim')

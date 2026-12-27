@@ -53,16 +53,17 @@ for name, base, pair, truth_ in (('nothing moved', 'plain.grim', ('grooved.grim'
         browse(panel.base_picker, base)
         panel.add_ring(*(str(p.work / file) for file in pair))
         settle()
-        print(f'{name}: next:', panel.next_step_label.text()[:250], '| build allowed:', panel.build_button.isEnabled())
-        if not panel.build_button.isEnabled():
-            continue
-        try:
-            total = build(f"{name.replace(' ', '_')}.grim")
-        except Exception as error:
-            print('    refused:', str(error)[:400])
+        allowed, why = panel.build_button.isEnabled(), panel.next_step_label.text()
+        if allowed:
+            try:
+                total = build(f"{name.replace(' ', '_')}.grim")
+            except Exception as error:
+                allowed, why = False, str(error)
+        if not allowed:         # right for a moved body, whose own model Phase Center leaves about the old origin
+            print('right' if 'moved' in base else 'WRONG', f'{name}: refused:', why[:400])
             continue
         off = np.abs(total - truth_).max() / gap
-        print('right' if off < 1e-3 else 'WRONG', f'total off by {off:.1e} of what the gap adds; says:', [line[:200] for line in advice().splitlines() if 'Phase Center' in line])
+        print('right' if off < 1e-3 else 'WRONG', f'{name}: total off by {off:.1e} of what the gap adds; says:', [line[:200] for line in advice().splitlines() if 'Phase Center' in line])
 
 with p.step('a part on the moved round body'):
     point_file(p.work / 'wire.grim', 'wire')
