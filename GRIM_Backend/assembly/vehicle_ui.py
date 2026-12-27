@@ -7,16 +7,18 @@ what is added to it, and the points and lines that were placed from CSVs.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import permutations
 from pathlib import Path
 import re
 
 from . import status_colors
 from .model import (
     FEATURE_RECIPE_SUFFIX, SURFACE_MESH_SUFFIXES,
-    _path_key, is_estimate, response_summary,
+    _path_key, _resolved_user_path, is_estimate, response_summary,
 )
 from .gaps import (
-    as_sentence, frequencies_ghz, frequency_problem, is_ring_pair, response_traits, ring_problem, sort_pair,
+    as_sentence, frequencies_ghz, frequency_problem, is_made_from, is_ring_pair, response_traits, ring_problem,
+    sort_pair, subtract_gap,
 )
 from .line_points import csv_kind
 
@@ -1068,10 +1070,11 @@ class VehicleAssemblyUiMixin:
     def _with_their_points(self, tables, responses):
         """{CSV: responses that came with it}; these are taken out of the dropped ``responses``.
 
-        ``tables`` tells what the points of each CSV are for. The names decide first: the same one,
-        or a 3-D response that the CSV is named after, as latches.csv after latch.grim. Of what is
-        left, a single CSV of its kind gets the responses of that kind. A response that may as
-        well be the body is left out as long as there is no other body.
+        ``tables`` tells what the points of each CSV are for. The files of a part on the vehicle
+        belong together. Then the names decide: the same one, or a 3-D response that the CSV is
+        named after, as latches.csv after latch.grim. Of what is left, a single CSV of its kind
+        gets the responses of that kind. A response that may as well be the body is left out as
+        long as there is no other body.
         """
 
         pairs = {path: [] for path in tables}
@@ -1094,8 +1097,11 @@ class VehicleAssemblyUiMixin:
             return (*(flats if kind != "copies" else ()),
                     *((solids if has_body or len(traits) > len(flats) + 1 else marked) if kind != "line" else ()))
 
+        for csv in tables:
+            pair(csv, self._part_with_files(csv, responses)[1])
         for csv, kind in tables.items():
-            pair(csv, [each for each in fitting(kind) if stem(each) == stem(csv)][:1])
+            if not pairs[csv]:
+                pair(csv, [each for each in fitting(kind) if stem(each) == stem(csv)][:1])
         for csv, kind in tables.items():
             named = [each for each in fitting(kind) if not pairs[csv] and _is_named_after(csv, each)]
             if len(named) == 1 and named[0] in solids:
@@ -1110,13 +1116,36 @@ class VehicleAssemblyUiMixin:
                 pair(left[0], list(marked or (solids if has_body else ())))
         return pairs
 
+    def _part_with_files(self, csv, responses):
+        """(key, its responses) of the part that has its points from a CSV and its response from ``responses``.
+
+        The response of a line may be the difference of two of them. (None, []) without such a part.
+        """
+
+        base_dir = self.model.values.base_dir
+        for part in self.vehicle_parts():
+            if part.kind in ("line", "point") and part.source and _same_file(self.points_source(*part.key), csv):
+                used = str(_resolved_user_path(part.source, base_dir=base_dir))
+                for files in ((each,) for each in responses):
+                    if _same_file(used, *files):
+                        return part.key, list(files)
+                for files in permutations(responses, 2) if part.kind == "line" else ():
+                    if is_made_from(used, *files):
+                        return part.key, list(files)
+        return None, []
+
     def _use_points_csv(self, path, kind, responses=(), part=None):
         """Take the points of a CSV for the ``part`` it was dropped on, or for a new part.
 
-        One that a part has its points from already is read again.
+        One that a part has its points from already is read again, alone or with the response of that part.
         """
 
-        if part is None and not responses:
+        difference = ""
+        if responses:
+            part, files = self._part_with_files(path, responses)
+            if len(files) == 2:                     # solved again, they have another difference
+                difference = subtract_gap(*files)
+        elif part is None:
             part = next((each.key for each in self.vehicle_parts() if each.kind in ("line", "point") and each.name
                          and _same_file(self.points_source(*each.key), path)), None)
         if part is not None and part[1] and part[0] in ("line", "point", "piece"):
@@ -1124,6 +1153,8 @@ class VehicleAssemblyUiMixin:
                 self.place_piece(part[1], path)
             else:
                 self.use_points(*part, path)
+                if difference:
+                    self._mapping_editor(part[0]).set_path(part[1], difference)
             return
         if kind == "either":
             traits = response_traits(responses[0] if responses else str(Path(path).with_suffix(".grim")))

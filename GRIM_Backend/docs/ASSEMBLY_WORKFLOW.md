@@ -86,7 +86,8 @@ You can drop the files of a whole vehicle at once. Several CSVs are matched with
 file name: `latches.csv` goes with `latches.grim`, or else with `latch.grim`. A 3-D difference that
 no CSV wants stays where it was solved. If GRIM can't tell which files belong together, it leaves
 those out and the message at the end says which. A CSV alone is asked about when it does not tell
-whether its points are a line or copies. One that a part already uses is read again.
+whether its points are a line or copies. One that a part already uses is read again, alone or with the
+response of that part. The part keeps its settings.
 
 As long as there is no body, a 3-D response becomes the body, unless it is a difference.
 GRIM asks before another body, or other points, replace the ones you have. It also asks

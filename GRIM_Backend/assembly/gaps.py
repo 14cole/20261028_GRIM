@@ -196,6 +196,14 @@ def _arrays(path):
         return {key: held[key] for key in held.files}
 
 
+def is_made_from(difference, with_gap, without_gap) -> bool:
+    """Whether a file has the name that ``subtract_gap`` gives to the difference of two responses."""
+
+    difference, featured, clean = (Path(path).resolve() for path in (difference, with_gap, without_gap))
+    return difference.parent == featured.parent and bool(re.fullmatch(
+        re.escape(f"{featured.stem}_minus_{clean.stem}") + r"(_\d+)?\.grim", difference.name))
+
+
 def subtract_gap(with_gap, without_gap) -> str:
     """The file of what a gap adds: its 2-D response less that of the skin without it.
 
