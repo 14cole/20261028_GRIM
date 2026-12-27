@@ -1820,6 +1820,68 @@ class PhaseAnalysisOptions(WindowTestCase):
         self.click("measure")
         self.assertEqual(analysis.trace_combo.count(), 1)     # There is no curve to measure.
 
+    def test_iq_views_of_common_samples_without_data(self):
+        """The line above the plot says which dataset is the reason, and the points of the other one stay."""
+        analysis, units = self.analysis, {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        azimuths, elevations, frequency = np.arange(0.0, 360.0, 10.0), [0.0, 5.0], np.linspace(8.0, 12.0, 11)
+        for name, bad, value in (("full", slice(0), 1), ("twin", slice(0), 1), ("gap", slice(None), np.nan),
+                                 ("late", slice(0, 6), np.nan), ("early", slice(6, None), np.nan), ("zero", slice(None), 0)):
+            field = np.ones((36, 2, 11, 1), dtype=complex)
+            field[:, :, bad] = value
+            self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs=field, units=units), name)
+        self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs_power=np.ones((36, 2, 11, 1)), units=units), "strength")
+        self.select(*range(3, 10))
+        self.update()
+        scale = analysis.iq_controls.scale_combo
+        nothing = ", so there is nothing to compare."
+        gap = "gap has no data at the common frequencies" + nothing
+        strength = "strength has no phase at the common frequencies" + nothing
+        both = "gap has no data and strength has no phase at the common frequencies" + nothing
+        apart = "late and early have no usable phase at the same frequency" + nothing
+        # A zero is a value, but it has no direction. Equal fields can be compared, too.
+        zero = "zero has no phase at the common frequencies" + nothing
+        for view, cases in (
+                ("I/Q overlay A / B", (("full", "gap", gap, (11, 0)), ("gap", "full", gap, (0, 11)),
+                                       ("full", "strength", strength, (11, 0)), ("gap", "strength", both, (0, 0)),
+                                       ("late", "early", None, (5, 6)), ("full", "late", None, (11, 5)),
+                                       ("full", "zero", {"phase_only": zero}, None), ("full", "twin", None, (11, 11)))),
+                ("I/Q difference A − B", (("full", "gap", gap, (0,)), ("gap", "full", gap, (0,)),
+                                          ("full", "strength", strength, (0,)), ("gap", "strength", both, (0,)),
+                                          ("late", "early", apart, (0,)), ("full", "late", None, None),
+                                          ("zero", "gap", gap, (0,)), ("full", "zero", None, (11,)),
+                                          ("full", "twin", None, None)))):
+            self.view(analysis.phase_view, view)
+            for scaling in ("native", "phase_only"):
+                scale.setCurrentIndex(scale.findData(scaling))
+                self.settle()
+                for first, second, said, points in cases:
+                    with self.subTest(view, scale=scaling, first=first, second=second):
+                        self.dataset(analysis.dataset_combo, first)
+                        self.dataset(analysis.reference_combo, second)
+                        if isinstance(said, dict):
+                            said = said.get(scaling)
+                        text = analysis.summary.text()
+                        if said is None:
+                            self.assertNotIn("nothing to compare", text)
+                        else:
+                            self.assertEqual(text, said)
+                        if points is not None:
+                            series = analysis._iq_controller.series
+                            self.assertEqual(tuple(np.count_nonzero(each["valid"]) for each in series), points)
+            scale.setCurrentIndex(0)
+            self.settle()
+            self.dataset(analysis.dataset_combo, "full")
+            self.dataset(analysis.reference_combo, "late")
+            self.assertNotIn("nothing to compare", analysis.summary.text())
+            analysis.region_start.setValue(8.0)
+            analysis.region_stop.setValue(9.0)
+            analysis.use_region.setChecked(True)
+            self.update()
+            self.assertEqual(analysis.summary.text(), "late has no data at the common frequencies in the region" + nothing)
+            analysis.use_region.setChecked(False)
+            self.update()
+            self.assertNotIn("nothing to compare", analysis.summary.text())
+
     def test_errors_can_be_read_in_every_theme(self):
         def bright(color):
             parts = np.array(color.getRgbF()[:3])
@@ -1915,6 +1977,70 @@ class PhaseAnalysisOptions(WindowTestCase):
         self.select()
         self.update()
         unavailable("Select a dataset")
+
+    def test_limits_of_an_older_plot_do_not_come_back(self):
+        """Without Auto Scale, an analysis that is unavailable for a moment keeps the limits, but only once."""
+        analysis, window = self.analysis, self.window
+        window.btn_auto_scale.setChecked(False)
+
+        def limits(*wanted):
+            if wanted:
+                window.plot_figure.axes[0].set_xlim(*wanted)
+            return window.plot_figure.axes[0].get_xlim()
+        self.view(analysis.phase_view, "Phase residual A − B")
+        limits(10.5, 11.0)
+        self.dataset(analysis.reference_combo, "coarse")
+        self.assertIn("Analysis unavailable", analysis.summary.text())
+        self.dataset(analysis.reference_combo, "signed")
+        np.testing.assert_allclose(limits(), (10.5, 11.0))
+        limits(8.5, 9.5)
+        # The plot is cleared in another way.
+        self.set_auto_plot(True)
+        self.select()
+        self.assertFalse([line for line in window.plot_figure.axes[0].lines if len(line.get_xdata())])
+        self.select(0, 1, 2)
+        self.choose(azimuth=34, elevation=1, channel="VV")
+        window.list_freq.selectAll()
+        self.click("phase_analysis")
+        self.dataset(analysis.reference_combo, "signed")
+        self.assertNotIn("unavailable", analysis.summary.text())
+        low, high = limits()
+        self.assertLessEqual(low, 8.0)
+        self.assertGreaterEqual(high, 12.0)
+
+    def test_a_sweep_stops_at_a_step_without_a_result(self):
+        """Also if the name of a dataset has the word that the slider looks for in the status bar."""
+        window, analysis, bar = self.window, self.analysis, self.window.plot_slider
+        self.add(RcsGrid([0.0, 10.0, 30.0], [5.0], np.linspace(8.0, 12.0, 11), ["VV"],
+                         rcs=np.ones((3, 1, 11, 1), dtype=complex),
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "other_updated")
+        self.select(0, 3)
+        self.choose(azimuth=0, elevation=1, channel="VV")
+        self.update()
+        self.click("slider")
+        bar.combo_axis.setCurrentIndex(bar.combo_axis.findData("azimuth"))
+        self.settle()
+        reason = "Analysis unavailable: other_updated has no matching azimuth=20 deg cut."
+        for view in ("Phase residual A − B", "I/Q overlay A / B"):
+            with self.subTest(view):
+                self.view(analysis.phase_view, view)
+                self.assertNotIn("unavailable", analysis.summary.text())
+                window._on_plot_slider_moved(0)
+                bar.btn_play.setChecked(True)
+                self.assertTrue(self.wait(lambda: not bar.btn_play.isChecked()))
+                self.settle()
+                self.assertEqual(bar.value_label.text(), "20 deg")
+                self.assertEqual(window.status.currentMessage(), reason)
+                window._on_plot_slider_moved(0)
+                self.settle()
+                folder = self.folder / f"sweep {view[:3].strip().replace('/', ' ')}"
+                exporter = SweepExporter(window, folder, kind="images", seconds=0.1)
+                exporter.start()
+                self.assertTrue(self.wait(lambda: exporter.finished))
+                self.settle()
+                manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+                self.assertEqual((manifest["status"], manifest["detail"]), ("failed", f"Frame 3: {reason}"))
+                self.assertEqual([frame["label"] for frame in manifest["frames"]], ["0 deg", "10 deg"])
 
     def test_update_keeps_the_datasets(self):
         analysis, window = self.analysis, self.window

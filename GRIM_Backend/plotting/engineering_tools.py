@@ -373,8 +373,8 @@ def nothing_in_common(left, right, common, region=None):
     return f"{names} have no common {left.axis}{where}, so there is nothing to compare."
 
 
-def nothing_usable(left, right, region=None):
-    """What to say if two cuts have common samples, but none with a phase in both."""
+def nothing_usable(left, right, region=None, *, zeros=False):
+    """What to say if two cuts have common samples, but none with a phase in both. An I/Q view can show ``zeros``."""
     where = "" if left.whole and right.whole else " among the selected samples"
     indices = aligned_cuts(left, right)
     if region is not None:
@@ -383,7 +383,7 @@ def nothing_usable(left, right, region=None):
         where += " in the region"
     names, without = [cut.label.rsplit(" | ", 2)[0] for cut in (left, right)], {}
     for name, cut, index in zip(names, (left, right), indices):
-        if not np.any(np.isfinite(cut.field[index]) & (cut.field[index] != 0)):
+        if not np.any(np.isfinite(cut.field[index]) & (zeros | (cut.field[index] != 0))):
             without.setdefault("phase" if np.any(np.isfinite(cut.power[index])) else "data", []).append(name)
     if without:
         said = " and ".join(f"{' and '.join(each)} {'has' if len(each) == 1 else 'have'} no {what}"

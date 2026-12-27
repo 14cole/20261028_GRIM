@@ -705,6 +705,9 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             status = getattr(self.owner, "status", None)
             if status is not None:
                 status.showMessage(self.summary.text())     # The panel can be closed.
+            finished = getattr(self.owner, "_slider_frame_finished", None)
+            if callable(finished):
+                finished(False)     # The slider looks for "updated" in the status bar, which a dataset's name can contain.
         self.canvas.draw_idle()
 
     def _clear_old_plot(self, key):
@@ -857,6 +860,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 self._panels[key] = original
             self.figure._grim_engineering_signature = signature
             self.figure._grim_blanked_signature = None
+            self._cleared_limits = None, []     # They are of an older plot now.
             data_axes = self._iq_controller.axes if iq else list(self.figure.axes)
             self.figure._grim_independent_y = len(data_axes) > 1
             self.figure._grim_stacked = () if iq else data_axes     # low_plots.fit_labels

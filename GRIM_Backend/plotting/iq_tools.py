@@ -216,8 +216,9 @@ def compare_iq(left, right, *, scaling="native", common_peak=None, floor_db=-60.
     notes.append("A - B is a complex field difference; phase-reference differences contribute to it.")
     if left.time_convention != right.time_convention:
         notes.append("Time-convention declarations differ; fields are shown as stored without conjugation.")
-    return {**result, "common_count": len(ia), "indices_left": ia, "indices_right": ib,
-            "notes": notes}
+    compared = _selected(a.x, region) & _finite(a.field) & _finite(b.field)
+    return {**result, "common_count": len(ia), "compared_count": int(np.count_nonzero(compared)),
+            "indices_left": ia, "indices_right": ib, "notes": notes}
 
 
 def compensate_iq(cut, *, phase_offset_deg=0., delay_ns=0., reference_frequency=None,
