@@ -282,6 +282,7 @@ def play_():
             seen, ended = [], bar.render_finished
 
             def finished(ok=True):
+                window.plot_canvas.draw()           # Legends beside the panels get their final names when the plot is drawn.
                 seen.append((ok, bar.slider.value(), state()))
                 ended(ok)
             bar.render_finished = finished
@@ -338,23 +339,37 @@ def busy_(number):
     choose(analysis.axis_combo, 'Azimuth')
     idle()
     views = [analysis.phase_view.itemText(n) for n in range(analysis.phase_view.count())]
-    count, done, plots = dict(steps=0, checked=0, exports=0, wrong=0), [], ('azimuth_rect', 'azimuth_polar', 'waterfall', 'cdf', 'compare', 'delta_map')
+    count, done, plots = dict(steps=0, checked=0, exports=0, wrong=0), [], ('azimuth_rect', 'azimuth_polar', 'waterfall', 'sector_stats', 'compare', 'delta_map')
     in_analysis = lambda: str(window.last_plot_mode).startswith('engineering_')
+
+    def ask():
+        """Ask for the plot once more, without waiting for it."""
+        mode = str(window.last_plot_mode or '')
+        if mode.startswith('engineering_'):
+            if analysis.isVisible() and analysis.active_key == mode.removeprefix('engineering_'):
+                analysis.refresh_button.click()
+            else:
+                window._render_plot_mode(mode)
+        elif mode:
+            button_(mode).click()
 
     def again():
         """The same choice, drawn by hand once more."""
-        mode = str(window.last_plot_mode)
-        if mode.startswith('engineering_'):
-            key = mode.removeprefix('engineering_')
-            if analysis.isVisible() and analysis.active_key == key:
-                update()
-            else:
-                window._render_plot_mode(mode)
-        else:
-            button_(mode).click()
+        ask()
         idle()
 
+    trail = []
+
+    def trace(step, what):
+        """What there was after each action, for a step with a fault."""
+        curves = [[str(line.get_label())[:24] for line in ax.lines][:4] for ax in figure.axes[:3]]
+        chosen = [window.table.item(index.row(), 0).text() for index in window.table.selectionModel().selectedRows()]
+        trail.append(f'     {step} {what}: {window.last_plot_mode}, page {analysis.active_key if analysis.isVisible() else None}, chosen {chosen}, A {analysis.dataset_combo.currentText()}, '
+                     f'curve {analysis.trace_combo.currentText()[:30]!r}, slider {bar.axis()} {bar.slider.value()}, lists {[len(listing_of(axis).selectedItems()) for axis in AXES]}, '
+                     f'hold {window.btn_hold.isChecked()}, titles {[ax.get_title() for ax in figure.axes][:2]}, curves {curves}, bar {window.status.currentMessage()[:60]!r}')
+
     for step in range(number):
+        stopped, trail[:] = False, []
         for _ in range(int(rng.integers(1, 5))):             # Several choices before the first is drawn.
             kind = str(rng.choice(['slide', 'slide', 'slide', 'slide', 'play', 'view', 'view', 'A', 'B', 'plot', 'analysis', 'axis', 'region', 'hold', 'theme', 'select', 'remove',
                                    'close', 'update', 'polarization', 'measure', 'export', 'slider axis', 'threshold', 'list']))
@@ -393,6 +408,7 @@ def busy_(number):
             elif kind == 'remove' and window.table.rowCount() > 2:
                 window.table.removeRow(int(rng.integers(1, window.table.rowCount())))
             elif kind == 'close' and analysis.isVisible():
+                stopped |= analysis._analysis_runner.busy or bar._debounce.isActive()       # Its calculation ends with it.
                 analysis.deactivate()
             elif kind == 'update' and analysis.isVisible():
                 analysis.refresh_button.click()
@@ -404,44 +420,53 @@ def busy_(number):
                 listing = listing_of(str(rng.choice(AXES)))
                 listing.clearSelection()
                 listing.item(int(rng.integers(listing.count()))).setSelected(True)
-            elif kind == 'export' and not window.btn_hold.isChecked() and not slider_axis_error(window.last_plot_mode, bar.axis()) and window._sweep_export is None:
+            elif kind == 'export' and not window.btn_hold.isChecked() and not slider_axis_error(window.last_plot_mode, bar.axis()) and getattr(window, '_sweep_export', None) is None:
                 status, detail, labels, shown = export(stop_after=float(rng.uniform(0., .6)))
                 count['exports'] += 1
-                if status not in ('canceled', 'complete', 'failed') or window._sweep_export is not None:
+                if status not in ('canceled', 'complete', 'failed') or getattr(window, '_sweep_export', None) is not None:
                     count['wrong'] += 1
                     print(f'WRONG step {step} ({", ".join(done[-6:])}): the export {status}', flush=True)
+            if kind in ('hold', 'select', 'remove', 'list', 'region', 'threshold'):         # GRIM draws after these when it is asked to.
+                ask()
+            trace(step, kind)
             end = time.monotonic() + float(rng.choice([0., 0., .01, .05, .1]))
             while time.monotonic() < end:
                 app.processEvents()
                 time.sleep(.002)
-        playing = bar.btn_play.isChecked()
         bar.stop_play()
         rest = idle()
+        trace(step, 'idle')
         count['steps'] += 1
         faults = [] if rest else ['still busy']
-        if window._slider_request is not None:
+        if getattr(window, '_slider_request', None) is not None:
             faults.append('a step of the slider still waits')
         if 'Preparing' in analysis.summary.text() and analysis.isVisible() and in_analysis():
             faults.append(f'the line says {analysis.summary.text()!r}')
         faults += errors
         errors.clear()
         if not window.btn_hold.isChecked() and window.last_plot_mode and window._selected_datasets():
+            if analysis.isVisible() and analysis.active_key == 'measure' and window.last_plot_mode != 'engineering_measure':
+                analysis.deactivate()                   # Its markers on the plot of before, and its line of text, are not a part of that plot.
+                again()
+            if stopped:
+                again()
             before, said = state(), analysis.summary.text() if in_analysis() else window.status.currentMessage()
             again()
+            trace(step, 'drawn again')
             now, says_ = state(), analysis.summary.text() if in_analysis() else window.status.currentMessage()
             count['checked'] += 1
             if differs(before, now):
-                faults.append(f'{window.last_plot_mode}, drawn again: {differs(before, now)[:3]}')
+                faults.append(f'{window.last_plot_mode}, drawn again: {differs(before, now)[:3]}; titles {[ax.get_title() for ax in figure.axes][:6]}; before {[each["title"] for each in before][:6]}')
             if in_analysis() and said != says_:
                 faults.append(f'the line said {said!r}, and now {says_!r}')
         if faults:
             count['wrong'] += 1
-            print(f'WRONG step {step} ({", ".join(done[-8:])}), {window.last_plot_mode}: ' + '; '.join(str(each)[-400:] for each in faults[:4]), flush=True)
+            print(f'WRONG step {step} ({", ".join(done[-8:])}), {window.last_plot_mode}: ' + '; '.join(str(each)[-400:] for each in faults[:4]), *trail, sep='\n', flush=True)
             if count['wrong'] > 6:
                 break
         if window.table.rowCount() < 3 or rng.random() < .1:
             fresh()
-            idle()
+            again()
     plot_jobs.PlotJobRunner.submit = submit
     say(not count['wrong'], f'busy, seed {seed}: {count}')
 

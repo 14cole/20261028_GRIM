@@ -257,7 +257,7 @@ def random_axis(number):
                     button = choice.axes[state[name]]
                     button.setFocus()
                     QTest.keyClick(button, Qt.Key.Key_Right)
-                    state[name] = last = AXES[(AXES.index(state[name]) + 1) % 3]
+                    state[name] = last = AXES[min(AXES.index(state[name]) + 1, 2)]      # The last one stays.
                 elif kind == 'window':                              # A window that is closed again changes nothing.
                     def leave_it(dialog):
                         dialog.mirror.box.click()

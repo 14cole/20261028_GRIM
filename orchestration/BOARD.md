@@ -39,17 +39,19 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-27 20:49 UTC.
+Last updated 2026-12-27 21:28 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-143 | **Assembly** · Assembly: the Combine datasets window is gone | [`e7048c1d`](https://github.com/14cole/20261028_GRIM/commit/e7048c1dea36a71df5f569be4d3b51f486e09db9) | In review | Being tested on Linux and Windows, all five together |
-| UPD-144 | **Assembly** · Assembly: choose the axis that a part is mirrored across | [`269cc3db`](https://github.com/14cole/20261028_GRIM/commit/269cc3dbde7a7470188339d8c01ef4f28810b6e7) | In review | Being tested on Linux and Windows, all five together |
-| UPD-145 | **Plotting, ISAR** · Plotting: each picture of a sweep shows its step, and clearer messages in the analysis views | [`ab360727`](https://github.com/14cole/20261028_GRIM/commit/ab360727e919857298e7086333fcb71fa8361779) | In review | Being tested on Linux and Windows, all five together |
-| UPD-146 | **Assembly** · Assembly: x, y and z in place of nose, tail, left and right; the check mark of the selected part can be seen | [`8b3b1966`](https://github.com/14cole/20261028_GRIM/commit/8b3b1966aa07e3dcd58b64b4bbc123c1b6072434) | In review | Being tested on Linux and Windows, all five together |
-| UPD-147 | **Assembly** · Assembly: the list of single placements shows plain names, whole | [`408cc131`](https://github.com/14cole/20261028_GRIM/commit/408cc131cf4910b4d196eafdac3151a6afd57884) | In review | Being tested on Linux and Windows, all five together |
+| UPD-143 | **Assembly** · Assembly: the Combine datasets window is gone | [`e7048c1d`](https://github.com/14cole/20261028_GRIM/commit/e7048c1dea36a71df5f569be4d3b51f486e09db9) | In review | Right on Linux and Windows so far. A few steps of my own checks are being repeated on Windows |
+| UPD-144 | **Assembly** · Assembly: choose the axis that a part is mirrored across | [`269cc3db`](https://github.com/14cole/20261028_GRIM/commit/269cc3dbde7a7470188339d8c01ef4f28810b6e7) | In review | Right on Linux and Windows so far. A few steps of my own checks are being repeated on Windows |
+| UPD-145 | **Plotting, ISAR** · Plotting: each picture of a sweep shows its step, and clearer messages in the analysis views | [`ab360727`](https://github.com/14cole/20261028_GRIM/commit/ab360727e919857298e7086333fcb71fa8361779) | In review | Right on Linux and Windows so far. A few steps of my own checks are being repeated on Windows |
+| UPD-146 | **Assembly** · Assembly: x, y and z in place of nose, tail, left and right; the check mark of the selected part can be seen | [`8b3b1966`](https://github.com/14cole/20261028_GRIM/commit/8b3b1966aa07e3dcd58b64b4bbc123c1b6072434) | In review | Right on Linux and Windows so far. A few steps of my own checks are being repeated on Windows |
+| UPD-147 | **Assembly** · Assembly: the list of single placements shows plain names, whole | [`408cc131`](https://github.com/14cole/20261028_GRIM/commit/408cc131cf4910b4d196eafdac3151a6afd57884) | In review | Right on Linux and Windows so far. A few steps of my own checks are being repeated on Windows |
+| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`a37a3ed7`](https://github.com/14cole/20261028_GRIM/commit/a37a3ed776f16841e0d1af67ba2830a15a3531a3) | In review | Being tested on Linux, then on Windows |
+| UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`74ee3629`](https://github.com/14cole/20261028_GRIM/commit/74ee362910d2fe4fa33acf270f1cee80a62ad917) | In review | Being tested on Linux, then on Windows |
 
 ## Skeptical review of `main`
 
