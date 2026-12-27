@@ -1391,7 +1391,7 @@ if GUI_AVAILABLE:
             "error": "The 3-D view could not be drawn",
             "hidden": (
                 "Everything is hidden\n"
-                "Check a Show box under Combine datasets"
+                "Click an eye in the parts list to show a part"
             ),
             "ready": "",
         }
@@ -2479,6 +2479,7 @@ if GUI_AVAILABLE:
             # The part each drawn group shows: kind, name and its placement IDs.
             self._part_groups: dict[str, tuple[str, str, tuple[str, ...]]] = {}
             self._selected_part = ("body", "")
+            self._eyes_locked = False
             self._selecting_by_click = False
             self.scene_canvas.clicked.connect(self._scene_clicked)
             self.scene_canvas.describe_at = self._describe_part
@@ -3053,6 +3054,47 @@ if GUI_AVAILABLE:
                 if not isinstance(identifier, str):
                     continue
                 self.set_group_visible(identifier, bool(visible), defer_unknown=True)
+            self._tell_eyes()
+
+        def _follow_eyes(self) -> None:
+            """Show and hide the parts as the eyes of the parts list say."""
+
+            if self._eyes_locked:
+                return
+            eyes = getattr(self._feature_controls, "part_eyes", None)
+            hidden = () if eyes is None else eyes.hidden()
+            tree = self.assembly_tree_panel.tree
+            self._eyes_locked = True
+            self.scene_canvas.begin_scene_updates()
+            try:
+                for group_id, (kind, name, _ids) in self._part_groups.items():
+                    if self.scene_model.group(group_id).visible == ((kind, name) in hidden):
+                        tree.set_item_preview_visible(
+                            tree.preview_item_for_key(group_id), (kind, name) not in hidden)
+                if hidden:
+                    self._clear_instance_mark()
+                self._mark_loose_places()
+            finally:
+                self.scene_canvas.end_scene_updates()
+                self._eyes_locked = False
+
+        def _tell_drawn(self) -> None:
+            """Give each part that is drawn an eye."""
+
+            eyes = getattr(self._feature_controls, "part_eyes", None)
+            if eyes is not None:
+                eyes.set_drawn((kind, name) for kind, name, _ids in self._part_groups.values())
+
+        def _tell_eyes(self) -> None:
+            """Tell the parts list what Combine datasets shows and hides."""
+
+            eyes = getattr(self._feature_controls, "part_eyes", None)
+            if self._eyes_locked or eyes is None:
+                return
+            shown = {(kind, name): self.scene_model.group(group_id).visible
+                     for group_id, (kind, name, _ids) in self._part_groups.items()
+                     if group_id in self.scene_model.group_ids}
+            eyes.set_hidden((eyes.hidden() - shown.keys()) | {key for key in shown if not shown[key]})
 
         def bind_tree_item_groups(
             self,
@@ -3112,6 +3154,7 @@ if GUI_AVAILABLE:
                 self._feature_preview_group_ids.clear()
                 self._feature_instance_geometry.clear()
                 self._part_groups.clear()
+                self._tell_drawn()
                 self.scene_canvas.set_preview_stage("none")
             finally:
                 self.scene_canvas.end_scene_updates()
@@ -3299,6 +3342,7 @@ if GUI_AVAILABLE:
 
             scene_ids: list[str] = []
             drawn_before = self.scene_model.bounds(visible_only=True)
+            self._eyes_locked = True            # every new group is shown at first
             self.scene_canvas.begin_scene_updates()
             try:
                 self.clear_feature_preview()
@@ -3500,7 +3544,9 @@ if GUI_AVAILABLE:
                 if scene_ids:
                     self.bind_tree_item_groups(root, scene_ids)
                 self._feature_preview_group_ids = set(scene_ids)
-                self._mark_loose_places()
+                self._eyes_locked = False
+                self._tell_drawn()
+                self._follow_eyes()
                 tree.expandItem(root)
                 tree.expandItem(point_root)
                 tree.expandItem(line_root)
@@ -3536,6 +3582,7 @@ if GUI_AVAILABLE:
                 self._show_preview_error(exc)
                 raise
             finally:
+                self._eyes_locked = False
                 self.scene_canvas.end_scene_updates()
 
         def _part_color(self, kind: str, name: str) -> str:
@@ -3861,6 +3908,7 @@ if GUI_AVAILABLE:
                 ("preview_hint", self._show_preview_hint),
                 ("checks_stale", self._on_checks_stale),
                 ("part_selected", self._mark_selected_part),
+                ("hidden_parts_changed", self._follow_eyes),
                 ("vehicle_opened", self._show_opened_vehicle),
             ):
                 source = getattr(widget, signal, None)

@@ -28,7 +28,7 @@ try:
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
         QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QMessageBox,
-        QPushButton, QWidget,
+        QPushButton, QToolButton, QWidget,
     )
     from GRIM_Backend.assembly import (
         headless, interference, interference_page, panel as panel_module,
@@ -2049,6 +2049,111 @@ class PanelGuidance(BuildFiles):
             [f"button{y}", "button", x, y, 0.0, 1, 0, 0, 0, 0, 1] for x, y in ((0.2, 0.1), (0.195, 0.2))])
         write_point_response(self.dir / "button.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
 
+    def eyes(self):
+        """{part: whether its eye is open}, of the parts that have one, and of the header's as "all"."""
+        table, eyes = self.panel.parts_table, self.panel.part_eyes
+        shown = {}
+        for row, part in enumerate(self.panel.vehicle_parts()):
+            button = table.cellWidget(row, 5)
+            self.assertEqual(button.isEnabled(), not button.icon().isNull())
+            if button.isEnabled():
+                shown[part.name or part.kind] = button.accessibleName() == f"Hide {part.label}"
+                self.assertEqual(shown[part.name or part.kind], part.key not in eyes.hidden())
+        head = table.horizontalHeaderItem(5)
+        return {**shown, **({} if head.icon().isNull() else {"all": head.toolTip() != "Show all parts"})}
+
+    def click_eye(self, name):
+        """Of a part (the body has no name), or of the header for None."""
+        table, head = self.panel.parts_table, self.panel.parts_table.horizontalHeader()
+        if name is None:
+            target, place = head.viewport(), QPoint(head.sectionViewportPosition(5) + head.sectionSize(5) // 2,
+                                                    head.height() // 2)
+        else:
+            target = table.cellWidget([part.name for part in self.panel.vehicle_parts()].index(name), 5)
+            place = target.rect().center()
+        QTest.mouseClick(target, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, place)
+
+    def test_an_eye_hides_a_part_in_the_view_alone(self):
+        from GRIM_Backend.assembly.workspace import feature_preview_group_id
+        from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+        panel, scene = self.panel, self.workspace.scene_model
+        shown = lambda: {name or kind for group, (kind, name, _ids) in self.workspace._part_groups.items()
+                         if scene.group(group).visible}
+        self.workspace.resize(1300, 800)
+        self.workspace.show()
+        self.assertEqual(self.eyes(), {})
+        self.body_and_mesh()
+        self.assertEqual(self.eyes(), {"body": True})   # nothing for the header to hide
+        self.add_seam()
+        self.add_button()
+        everything = {"body": True, "button": True, "seam": True, "all": True}
+        self.assertEqual((self.eyes(), shown()), (everything, {"body", "button", "seam"}))
+        panel._recipe_dirty = False
+        parts, selected, limits = self.parts(), panel._selected_part, self.canvas._limits().tolist()
+        self.click_eye("seam")
+        self.assertEqual((self.eyes(), shown()), ({**everything, "seam": False, "all": False}, {"body", "button"}))
+        # The vehicle, the selected part, the check of the placements and the camera stay.
+        self.assertEqual((self.parts(), panel._selected_part, self.canvas._limits().tolist()), (parts, selected, limits))
+        self.assertFalse(panel._recipe_dirty)
+        self.assertTrue(panel._preview_is_current)
+        # A hidden part still counts, and stays hidden when the vehicle is drawn again.
+        saved = []
+        for _ in range(2):
+            with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):  # replace the file
+                panel.build_button.click()
+                self.wait()
+            saved.append(RcsGrid.load(panel.output_picker.path()))
+            self.click_eye(None)
+        self.assertEqual(saved[0].rcs.tobytes(), saved[1].rcs.tobytes())
+        self.assertGreater(np.abs(saved[0].rcs - RcsGrid.load(str(self.dir / "body.grim")).rcs).max(), 1e-3)
+        # The header hides all but the body, and shows all if anything is hidden.
+        self.assertEqual((self.eyes(), shown()), (
+            {"body": True, "button": False, "seam": False, "all": False}, {"body"}))
+        self.click_eye("")
+        self.assertIn("Click an eye in the parts list", self.canvas._feedback_artist.get_text())
+        self.click_eye(None)
+        self.assertEqual((self.eyes(), shown()), (everything, {"body", "button", "seam"}))
+        # Combine datasets has the same choice.
+        listing = self.workspace.assembly_tree_panel.tree
+        item = listing.preview_item_for_key(feature_preview_group_id("points", "button"))
+        item.setCheckState(tree._COLUMN_VISIBILITY, Qt.Unchecked)
+        self.assertEqual((self.eyes(), shown()), ({**everything, "button": False, "all": False}, {"body", "seam"}))
+        self.click_eye("seam")
+        self.click_eye("button")
+        self.assertEqual([listing.item_preview_visible(listing.preview_item_for_key(feature_preview_group_id(*part)))
+                          for part in (("body",), ("points", "button"), ("lines", "seam"))], [True, True, False])
+        # A part that is left out is not drawn, so it has no eye.
+        self.set_checked("button", Qt.Unchecked)
+        self.assertEqual((self.eyes(), shown()), ({"body": True, "seam": False, "all": False}, {"body"}))
+        self.assertEqual(sum(not each.isHidden() for each in panel.parts_table.viewport().findChildren(QToolButton)), 3)
+        # One that is removed does not show again before the vehicle is redrawn.
+        self.set_checked("button", Qt.Checked)
+        self.click_eye("button")
+        self.assertEqual((self.eyes()["button"], shown()), (False, {"body"}))
+        panel.show_part("point", "button")
+        panel.remove_part_button.click()
+        self.assertEqual(shown(), {"body"})
+        self.wait()
+        self.assertEqual((self.eyes(), shown()), ({"body": True, "seam": False, "all": False}, {"body"}))
+        # The ink follows the theme, and the selected row.
+        for name in ("Windows Classic", "Dark"):
+            palette = APPLICATION_PALETTES[name]
+            self.workspace.apply_application_palette(palette)
+            panel.show_part("line", "seam")
+            for row, ink in ((0, palette["text"]), (1, "#ffffff")):
+                icon = panel.parts_table.cellWidget(row, 5).icon().pixmap(16, 16).toImage()
+                self.assertEqual({icon.pixelColor(x, y).name() for x in range(icon.width()) for y in range(icon.height())
+                                  if icon.pixelColor(x, y).alpha() == 255}, {ink})
+        # Another vehicle starts with everything shown.
+        path = self.dir / "vehicle.assembly.json"
+        panel.save_recipe_path(path)
+        panel._load_recipe_file(str(path))
+        self.wait()
+        self.assertEqual((self.eyes(), shown()), ({"body": True, "seam": True, "all": True}, {"body", "seam"}))
+        self.click_eye("seam")
+        panel.clear_all()
+        self.assertEqual((self.eyes(), panel.part_eyes.hidden()), ({}, frozenset()))
+
     def loose_marks(self):
         """Where the 3-D view marks points off the surface."""
         from GRIM_Backend.assembly.workspace import _LOOSE_GROUP_ID
@@ -2077,6 +2182,11 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(self.loose_marks(), [[0.1, 0.25, 0.104]])
         badge = lambda: self.canvas._stage_artist.get_text()
         self.assertEqual(badge(), "NOT ALL ON THE SURFACE")
+        # A part that the view hides has no marks there. It still counts for the badge.
+        panel.part_eyes.toggle(("line", "door"))
+        self.assertEqual((self.loose_marks(), badge()), ([], "NOT ALL ON THE SURFACE"))
+        panel.part_eyes.toggle(("line", "door"))
+        self.assertEqual(self.loose_marks(), [[0.1, 0.25, 0.104]])
         # The marks follow the distance that the build accepts, under Checks and options.
         panel.phase_tol.setValue(60.0)
         for limit, count, text in ((0.3, 0, "ALL ON THE SURFACE"), (0.04, 1, "NOT ALL ON THE SURFACE")):

@@ -408,6 +408,7 @@ class VehicleBuilderMixin:
                 section.header.setChecked(False)
                 section._sync(False)
             self._selected_part = ("body", "")
+            self.part_eyes.set_hidden(())
             self.operation_progress.setValue(0)
             self.operation_progress.hide()
             self.cancel_operation_button.hide()
