@@ -51,12 +51,6 @@ def incident(elem, k_air, elevations_deg, order=8):
     return np.vstack((i0[0],i1[0]))
 
 
-@timed_stage("excitation")
-def incident_dn(elem, k_air, elevations_deg, order=8):
-    load = incident.__wrapped__(elem,k_air,elevations_deg,order)
-    return load*(1j*float(k_air)*(directions(elevations_deg) @ elem.normal))[None,:]
-
-
 def geometry_arrays(mesh, element_mask=None):
     elements = mesh.elements
     width = len(elements[0].node_ids) if elements else 2

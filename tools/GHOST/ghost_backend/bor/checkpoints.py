@@ -74,14 +74,3 @@ def merge_frequency_results(results, frequencies):
             result['co_solved_samples'][pol] = sorted_samples(rows, keys=('frequency_ghz', 'theta_inc_deg'))
     result['metadata'] = metadata
     return result
-
-
-def run_checkpointed(solve, arguments, directory, options, certified, *, frequency_workers=1):
-    from ghost_backend.twod.checkpoints import run_checkpointed as run
-    from ghost_backend.bor.options import _OUTPUT_GB, estimate_output_gb, output_reserved_gb
-    reserved = estimate_output_gb(len(arguments['frequencies_ghz']),
-        len(arguments['elevations_deg']), certified, bool(arguments.get('expand_to_360', False)))
-    with _OUTPUT_GB.override(max(reserved, output_reserved_gb())):
-        return run(solve, arguments, directory, options, 'double', certified,
-                   solver_kind='bor', merge=merge_frequency_results,
-                   frequency_workers=frequency_workers)

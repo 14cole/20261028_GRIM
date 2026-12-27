@@ -84,11 +84,6 @@ def _closest(first, second):
     return best
 
 
-def closest_primitive_points(first, second):
-    """Return points on two primitives and their distance (zero at contact)."""
-    return _closest(_primitive(first), _primitive(second))
-
-
 def iter_segment_primitives(segment):
     """Yield primitive indices and flat endpoint pairs without bridging gaps."""
     if len(segment.x) != len(segment.y) or len(segment.x) % 2:

@@ -283,16 +283,6 @@ class CompressedCrossFarBlocks:
                            self._load_array(left,(rows,int(rank))) @ self._load_array(right,(int(rank),cols)))
                     np.multiply(raw,mode_sign(uv,m),out=targets[uv][slice(*I),slice(*J)])
 
-    def efie_blocks(self,m):
-        out = tuple(np.empty((self.Np,self.Nq),complex) for _ in range(4))
-        self.write_blocks('efie',m,out)
-        return out
-
-    def bracket_blocks(self,m):
-        out = tuple(np.empty((self.Np,self.Nq),complex) for _ in range(4))
-        self.write_blocks('ibc',m,out)
-        return out
-
     def spilled_gb(self):
         return self._disk_bytes/1e9
 

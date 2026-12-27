@@ -1315,35 +1315,7 @@ class BorPecSolver:
         P = len(g.rho)
         self.P = P
 
-
-        self._B_T = None
-        self._B_D = None
-
         self.elem_of_pt = g.elem
-
-    def _ensure_dense_point_matrices(self) -> 'None':
-        if self._B_T is not None:
-            return
-        g = self.g
-        T = np.zeros((self.Nn, self.P))
-        D = np.zeros((self.Nn, self.P))
-        p = np.arange(self.P)
-        e = g.elem.astype(int, copy=False)
-        T[e, p] = g.T0
-        D[e, p] = g.dRT0
-        T[e + 1, p] = g.T1
-        D[e + 1, p] = g.dRT1
-        self._B_T, self._B_D = T, D
-
-    @property
-    def B_T(self) -> 'np.ndarray':
-        self._ensure_dense_point_matrices()
-        return self._B_T
-
-    @property
-    def B_D(self) -> 'np.ndarray':
-        self._ensure_dense_point_matrices()
-        return self._B_D
 
     def _test_accumulate(self, point_values: 'np.ndarray') -> 'np.ndarray':
         """Apply the triangle test basis without the dense ``B_T`` matrix.
@@ -1957,17 +1929,6 @@ class BorPecSolver:
         self._KI_tables = tuple(K)
         self._KI_tables_m_max = int(m_max)
         return self._KI_tables
-
-    def _rot_pv_blocks(self, m: 'int', m_max: 'int', src_wpt=None, src_welem=None):
-        """Galerkin contraction of the rotated-PV brackets
-        B_uv = p(R) W_u . [Rvec x (n_hat_q x f_v)] with an optional source
-        weight (Z_s for the IBC path; unit for PMCHWT).  Returns the four
-        node-based blocks (Btt, Btf, Bft, Bff)."""
-
-        Nn = self.Nn
-        blocks = [np.zeros((Nn, Nn), dtype=np.complex128) for _ in range(4)]
-        self._accumulate_rot_pv(blocks, m, m_max, src_wpt, src_welem, 1.0)
-        return tuple(blocks)
 
     def _accumulate_rot_pv(self, targets, m: 'int', m_max: 'int', src_wpt=None,
                            src_welem=None, scale: 'complex' = 1.0) -> 'None':
@@ -6895,17 +6856,3 @@ def solve_bor_coating_patch(points_patch, points_mid_covered, points_mid_bare,
                               {"eps_inner": complex(eps_inner),
                                "eps_patch": complex(eps_patch)},
                               table_precision, assembly, stream_budget_gb)
-
-
-def sphere_generatrix(a: 'float', n: 'int') -> 'np.ndarray':
-    """North pole (+z) to south pole: outward left-normals per convention."""
-    th = np.linspace(0.0, math.pi, n + 1)
-    return np.column_stack([a * np.sin(th), a * np.cos(th)])
-
-
-def cylinder_generatrix(a: 'float', L: 'float', n_rad: 'int', n_len: 'int') -> 'np.ndarray':
-    """Closed cylinder: top cap center -> rim -> side -> bottom rim -> center."""
-    top = np.column_stack([np.linspace(0.0, a, n_rad + 1), np.full(n_rad + 1, L / 2)])
-    side = np.column_stack([np.full(n_len - 1, a), np.linspace(L / 2, -L / 2, n_len + 1)[1:-1]])
-    bot = np.column_stack([np.linspace(a, 0.0, n_rad + 1), np.full(n_rad + 1, -L / 2)])
-    return np.vstack([top, side, bot])

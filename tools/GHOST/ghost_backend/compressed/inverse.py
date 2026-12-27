@@ -290,39 +290,3 @@ class CompressedSystem:
         ordered=(self.root.solve if solve else self.root.matmul)(b[self.permutation],trans)
         value=np.empty_like(ordered);value[self.permutation]=ordered
         return value[:,0] if vector else value
-
-    def solve_checked(self,b,input_error=None,trans=0,initial=None,limit=1e-12,overwrite_initial=False):
-        """Refine/reject against the stored operator plus coefficient error.
-
-        input_error contains row (column for transpose) sums of the preceding
-        tile/pruning error. It must be provided whenever that oracle is approximate.
-        """
-        if self.inverse_only:raise ValueError('Preconditioner must be checked against a separate accurate operator.')
-        b=np.asarray(b,complex);vector=b.ndim==1
-        if vector:b=b[:,None]
-        if b.ndim!=2 or b.shape[0]!=self.n or not b.shape[1] or not np.all(np.isfinite(b)):
-            raise ValueError('Invalid compressed RHS.')
-        if trans not in (0,1,2) or not np.isfinite(limit) or not 0<limit<1:
-            raise ValueError('Invalid transpose or acceptance limit.')
-        x=(self.apply(b,solve=True,trans=trans) if initial is None else
-           np.asarray(initial,complex) if overwrite_initial else np.array(initial,complex,copy=True))
-        if x.ndim==1:x=x[:,None]
-        if x.shape!=b.shape or not np.all(np.isfinite(x)):
-            raise ValueError('Invalid initial solution or RHS.')
-        if not x.flags.writeable:raise ValueError('Initial solution must be writable when adopted.')
-        error=self.row_error if trans==0 else self.column_error
-        norm=self.row_norm if trans==0 else self.column_norm
-        source=np.zeros(self.n) if input_error is None else np.asarray(input_error,float)
-        if source.shape!=(self.n,) or not np.all(np.isfinite(source)) or np.any(source<0):
-            raise ValueError('Invalid incoming coefficient error.')
-        total=float(np.max(error+source));lower=max(float(np.max(norm-source)),0.)
-        for step in range(8):
-            residual=b-self.apply(x,trans=trans)
-            den=np.maximum(lower*np.max(abs(x),axis=0)+np.max(abs(b),axis=0),1e-300)
-            bounds=(np.max(abs(residual),axis=0)+total*np.max(abs(x),axis=0))/den
-            if np.all(np.isfinite(bounds)) and np.max(bounds)<=limit:
-                self.evidence['last_original_residual_bound']=float(np.max(bounds))
-                self.evidence['last_refinements']=step
-                return x[:,0] if vector else x
-            x+=self.apply(residual,solve=True,trans=trans)
-        raise hf.HierarchicalRejected('Compressed solve could not satisfy the original-operator error bound.')

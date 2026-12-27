@@ -83,7 +83,6 @@ from ghost_backend.assembly.line_expansion import (
     PSI_HH_DEG,
     PSI_VV_DEG,
     constant_normal_piece_length,
-    perimeter_surface_deviation,
     prepare_perimeter_frame,
     surface_of_revolution_normal,
 )
@@ -328,7 +327,6 @@ class FeatureAssemblyPlan:
     base_path: 'Path'
     output_path: 'Path'
     radar_grid: 'dict[str, Any]'
-    body_profile: 'Optional[np.ndarray]'
     surface_path: 'Optional[Path]'
     surface: 'Optional[TriangleSurface]'
     surface_normal_fn: 'Callable[[np.ndarray], np.ndarray]'
@@ -1315,19 +1313,6 @@ def compute_skin_limit(
     wavelength = C0 / (float(np.max(frequencies)) * 1.0e9)
     limit = min(distance_limit, phase_limit * wavelength / 720.0)
     return limit, wavelength
-
-
-def _sample_perimeter(
-    perimeter: 'np.ndarray', samples_per_segment: 'int' = 33
-) -> 'np.ndarray':
-    """Return evenly sampled segment points for placement scripts."""
-
-    segments = np.asarray(perimeter, dtype=float)
-    parameter = np.linspace(0.0, 1.0, max(2, int(samples_per_segment)))
-    return (
-        segments[:, 0, None, :] * (1.0 - parameter)[None, :, None]
-        + segments[:, 1, None, :] * parameter[None, :, None]
-    ).reshape(-1, 3)
 
 
 def _surface_distances_points_and_normals(
@@ -4821,7 +4806,6 @@ def prepare_feature_assembly(
         base_path=sources.base,
         output_path=sources.output,
         radar_grid=grid,
-        body_profile=profile,
         surface_path=sources.surface_path,
         surface=placements.surface,
         surface_normal_fn=normal_fn,

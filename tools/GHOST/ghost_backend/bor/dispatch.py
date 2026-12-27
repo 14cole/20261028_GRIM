@@ -633,19 +633,6 @@ def _validate_bor_far_controls(kind: 'str', assembly: 'str',
         raise ValueError(f"Unsupported BoR assembly-control kind {kind!r}.")
 
 
-def resolve_automatic_factorization(
-    arguments: 'Mapping[str, Any]', certified: 'bool' = False,
-) -> 'str':
-    """Pick the BOR backend from the memory estimate, as the 2-D entries do.
-
-    Dense/streaming is kept while every frequency fits the memory limit.
-    Only a resource-cap failure selects compressed as a fallback; validation
-    errors propagate. Dispersive materials require pricing every frequency.
-    """
-
-    return resolve_automatic_plan(arguments, certified)[0]
-
-
 def resolve_automatic_plan(
     arguments: 'Mapping[str, Any]', certified: 'bool' = False,
 ) -> 'Tuple[str, Optional[str]]':

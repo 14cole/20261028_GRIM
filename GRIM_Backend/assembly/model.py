@@ -2319,25 +2319,6 @@ class FeatureAssemblyFormModel:
         self.update_dataset_requirements(discovery)
         return discovery.requirements
 
-    def set_point_dataset(self, dataset_id: str, path: str) -> None:
-        self._set_dataset("point", dataset_id, path)
-
-    def set_line_dataset(self, dataset_id: str, path: str) -> None:
-        self._set_dataset("line", dataset_id, path)
-
-    def _set_dataset(self, kind: str, dataset_id: str, path: str) -> None:
-        key = str(dataset_id).strip()
-        ids = self._point_dataset_ids if kind == "point" else self._line_dataset_ids
-        if key not in ids:
-            raise KeyError(f"Unknown {kind} dataset_id {key!r}.")
-        mapping = (
-            self.values.point_datasets
-            if kind == "point"
-            else self.values.line_datasets
-        )
-        mapping[key] = _clean_path(path)
-        self.invalidate_prepared_plan()
-
     def missing_dataset_mappings(self) -> tuple[str, ...]:
         missing = [
             f"point:{dataset_id}"

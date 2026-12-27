@@ -25,23 +25,6 @@ from ghost_backend.bor.near_storage import mode_sign
 from ghost_backend.bor.options import BorAdmissionError
 
 
-def _efie_terms(green, modes, offset, k):
-    """Combine adjacent angular orders before retaining nodal EFIE blocks."""
-    center = green[..., modes-offset]
-    lower = green[..., np.abs(modes-1)-offset]
-    upper = green[..., modes+1-offset]
-    cosine, sine = (lower+upper)*.5, (lower-upper)/(2j)
-    yield 0, 'r', 'r', cosine
-    yield 0, 'z', 'z', center
-    yield 1, 'r', '1', sine
-    yield 2, '1', 'r', -sine
-    yield 3, '1', '1', cosine
-    yield 0, 'd', 'd', -center/k**2
-    yield 1, 'd', 's', -(1j*modes/k**2)*center
-    yield 2, 's', 'd', (1j*modes/k**2)*center
-    yield 3, 's', 's', -(modes**2/k**2)*center
-
-
 def _source_weights(rv, ne: 'int', go: 'int') -> 'np.ndarray':
     """Source-basis weights ``[2, P]`` as the ``[ne, go, 2]`` batch a right
     contraction multiplies."""
@@ -94,7 +77,7 @@ def _contract_source_group(values, stacked) -> 'np.ndarray':
 
 # The nine EFIE Galerkin terms: block, left kind, right kind, kernel combination
 # (center G_m, cosine (G_{m-1}+G_{m+1})/2, sine (G_{m-1}-G_{m+1})/2j) and the
-# mode-dependent coefficient (see _efie_terms).
+# mode-dependent coefficient: none, or -1, -jm, +jm and -m^2 over k^2.
 _EFIE_TERM_TABLE = (
     (0, "r", "r", "cos", None),
     (0, "z", "z", "cen", None),
@@ -1638,7 +1621,8 @@ class StreamingFarBlocks:
     (WITH the 2pi Galerkin factor, matching assemble_mfie_mode's far
     contraction); ibc_zs_pt (per-Gauss-point Z_s) the IBC bracket blocks
     with the source weight baked in; pmchwt=True builds the same rotated-PV
-    blocks with unit source weight (both matching _rot_pv_blocks).
+    blocks with unit source weight.  Both are the Galerkin contraction
+    B_uv = p(R) W_u . [Rvec x (n_hat_q x f_v)] of the dense solver.
 
     ``workers`` are the outer mode workers; they only align the retained mode
     ranges.  Far pairs are built in tiles on :func:`streaming_tile_threads`
@@ -2129,71 +2113,6 @@ class StreamingFarBlocks:
                     _release_spilled(store, [_spilled_rows(store, layout, lo, hi, (mi,))[uv]],
                                      flush=False)
 
-    def _full_efie_mode(self, m: 'int'):
-        """The four full, unsigned EFIE blocks of mode ``|m|`` as new complex128 arrays."""
-        blocks = tuple(np.empty((self.Nn, self.Nn), dtype=np.complex128) for _ in range(4))
-        signs = tuple(mode_sign(uv, abs(int(m))) for uv in range(4))
-        self.write_efie_blocks(abs(int(m)), blocks, 1.0)
-        return tuple(block * sign for block, sign in zip(blocks, signs))
-
-    def full_blocks(self, which: 'str' = "efie") -> 'np.ndarray':
-        """Every retained mode of one family as a full ``[4, modes, Nn, Nn]`` array
-        (a reconstruction for packed EFIE storage; the store itself otherwise)."""
-        store = {"efie": self.Z, "mfie": self.K, "ibc": self.B}[which]
-        if store is None:
-            raise ValueError(f"Streaming far blocks were not built for {which!r}.")
-        if which != "efie" or not self._packed_efie:
-            return store
-        modes = [m for m, _ in sorted(self._sidx.items(), key=lambda item: item[1])]
-        out = np.empty((4, len(modes), self.Nn, self.Nn), dtype=np.complex128)
-        for mi, m in enumerate(modes):
-            for uv, block in enumerate(self._full_efie_mode(m)):
-                out[uv, mi] = block
-        return out
-
-    def efie_blocks(self, m: 'int'):
-        if self._closed:
-            raise _closed_stream_error()
-        if self._packed_efie:
-            blocks = tuple(np.empty((self.Nn, self.Nn), dtype=np.complex128) for _ in range(4))
-            self.write_efie_blocks(m, blocks, 1.0)
-            return blocks
-        with self._range_lock:
-            self._ensure(abs(m))
-            return tuple(self.Z[uv, self._sidx[abs(m)]].astype(np.complex128)*mode_sign(uv,m)
-                         for uv in range(4))
-
-    def bracket_blocks(self, which: 'str', m: 'int'):
-        with self._range_lock:
-            self._ensure(abs(m))
-            store = self.K if which == "mfie" else self.B
-            mi = self._sidx[abs(m)]
-            return tuple(store[uv, mi].astype(np.complex128)*mode_sign(uv,m) for uv in range(4))
-
-    def stored_blocks(self, which: 'str', m: 'int'):
-        """Retained blocks of one signed mode as ``(views, signs)``.
-
-        The views alias the retained storage (possibly single precision) and
-        must not be written; ``signs`` is the tangential-block parity of a
-        negative mode.  In-place assembly scales them straight into the
-        system quadrants instead of paying one full-matrix copy per family.
-        Packed symmetric EFIE storage has no full views: its blocks are
-        reconstructed into new arrays (in-place assembly uses
-        :meth:`write_efie_blocks` instead).
-        """
-        if which == "efie" and self._packed_efie:
-            if self._closed:
-                raise _closed_stream_error()
-            return (self._full_efie_mode(m), tuple(mode_sign(uv, m) for uv in range(4)))
-        with self._range_lock:
-            self._ensure(abs(m))
-            store = {"efie": self.Z, "mfie": self.K, "ibc": self.B}[which]
-            if store is None:
-                raise ValueError(f"Streaming far blocks were not built for {which!r}.")
-            mi = self._sidx[abs(m)]
-            return (tuple(store[uv, mi] for uv in range(4)),
-                    tuple(mode_sign(uv, m) for uv in range(4)))
-
     def memory_gb(self) -> 'float':
         total = 0
         for arr in (self.Z, self.K, self.B):
@@ -2402,20 +2321,6 @@ class StreamingCrossFarBlocks:
         self.lo, self.hi = lo, hi
         self.n_sweeps += 1
 
-    def _read_mode(self, store, m: 'int'):
-        """The four blocks of one signed mode as complex128 copies; a spilled
-        mode's pages are released once copied."""
-        with self._range_lock:
-            self._ensure(abs(m))
-            index = self._sidx[abs(m)]
-            blocks = []
-            for uv in range(4):
-                blocks.append(store[uv, index].astype(np.complex128) * mode_sign(uv, m))
-                if getattr(store, "_mmap", None) is not None:
-                    _release_spilled(store, [_spilled_rows(store, ("full", self.Nq), 0, self.Np,
-                                                           (index,))[uv]], flush=False)
-            return tuple(blocks)
-
     def write_blocks(self, which, m, targets):
         """Copy a cross mode straight into its final matrix quadrants."""
         if which == 'ibc' and not self._has_ibc:
@@ -2557,18 +2462,6 @@ class StreamingCrossFarBlocks:
                     values[
                         row, (f - f0) * self.go_q:(f - f0 + 1) * self.go_q
                     ] = 0.0
-
-    def efie_blocks(self, m: 'int'):
-        with self._range_lock:
-            self._ensure(abs(m))
-            return self._read_mode(self.Z, m)
-
-    def bracket_blocks(self, m: 'int'):
-        if not self._has_ibc:
-            raise ValueError('This cross stream was prepared for EFIE only.')
-        with self._range_lock:
-            self._ensure(abs(m))
-            return self._read_mode(self.B, m)
 
     def memory_gb(self) -> 'float':
         return sum(

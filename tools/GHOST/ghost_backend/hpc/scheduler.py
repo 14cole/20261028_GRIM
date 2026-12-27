@@ -775,35 +775,6 @@ def _mesh_peak_estimates(solver, base, fine, n_angles, method, safety, floor):
     return peak, memory
 
 
-def predict_2d_resources(
-    geometry_path: 'str',
-    frequency_ghz: 'float',
-    polarization: 'str',
-    geometry_units: 'str',
-    max_panels: 'int',
-    fine_factor: 'float' = 1.0,
-    n_angles: 'int' = 1,
-    safety: 'float' = 1.35,
-    floor_gb: 'float' = 0.6,
-    solver_method: 'str' = 'direct',
-) -> 'Dict[str, Any]':
-    """Predict resources for one 2-D unit."""
-
-    key = (float(frequency_ghz), str(polarization))
-    return predict_2d_resources_many(
-        geometry_path,
-        [key[0]],
-        [key[1]],
-        geometry_units,
-        max_panels,
-        fine_factor=fine_factor,
-        n_angles=n_angles,
-        safety=safety,
-        floor_gb=floor_gb,
-        solver_method=solver_method,
-    )[key]
-
-
 # Submit-time planning runs one geometry per task on worker processes once a
 # sweep has this many geometries; below it the process start-up (the backend
 # imports) costs more than it saves.
@@ -968,43 +939,6 @@ def unit_cost(
         if fine_operator_matrices is None else int(fine_operator_matrices)
     )
     return base + _one(refined_nodes, refined_dofs, refined_operators)
-
-
-def unit_peak_gb(
-    nodes: 'int',
-    fine_factor: 'float' = 2.0,
-    n_regions: 'int' = 1,
-    safety: 'float' = 1.35,
-    floor_gb: 'float' = 0.6,
-) -> 'float':
-    """Peak resident memory for one certified unit, in GB.
-
-    Built on the solver's own dense-storage estimate for the *fine* mesh (the
-    larger of the two solves) so the scheduler and the solver's internal memory
-    gate cannot disagree about what a unit costs.  ``floor_gb`` covers the
-    interpreter, numpy/scipy, and the forked snapshot; ``safety`` covers
-    allocator slack and the transient copies a factorization makes.
-    """
-
-    fine_nodes = max(1, int(math.ceil(float(nodes) * float(fine_factor))))
-    try:
-        import ghost_backend.twod.solver as rcs_solver
-
-        dense_gb = float(
-            rcs_solver._estimate_memory_gb(
-                fine_nodes, use_cfie=False, n_regions=max(1, int(n_regions)), submission_planning=True
-            )
-        )
-    except Exception:
-        dense_gb = (128.0 * fine_nodes * fine_nodes) / (1024.0 ** 3)
-    from ghost_backend.compressed.runtime import enabled as compressed_enabled, planned_forecast
-    if compressed_enabled():
-        from ghost_backend.execution.cpu import configured_batch_size
-        from ghost_backend.twod.operators import get_assembly_threads
-        return planned_forecast(fine_nodes,2*fine_nodes,1000,configured_batch_size(),
-            get_assembly_threads(),{},safety=float(safety),floor_gb=float(floor_gb),
-            submission_planning=True)['peak_bytes']/1024**3
-    return float(floor_gb) + float(safety) * dense_gb
 
 
 def assembly_threads_for_unit(

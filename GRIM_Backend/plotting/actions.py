@@ -701,13 +701,6 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             phase_radians = raw.astype(float)
         return self._wrap_phase_degrees(dataset, np.degrees(phase_radians))
 
-    def _rcs_display_values(self, dataset: RcsGrid, rcs_values, frequency_value=None):
-        if self._button_checked(self.btn_phase):
-            return self._phase_display_degrees(dataset, rcs_values)
-        if self._plot_scale_is_linear():
-            return dataset.rcs_to_linear(rcs_values)
-        return self._display_from_linear(dataset, dataset.rcs_to_linear(rcs_values), frequency_value)
-
     def _rcs_axis_label(self) -> str:
         if self._button_checked(self.btn_phase):
             return "Phase (deg)"
@@ -1118,18 +1111,6 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
 
         if overlays is not None:
             overlays.refresh()
-
-    def _single_selection_index(self, widget: QListWidget, label: str) -> int | None:
-        selected = sorted(self._selected_indices(widget))
-        if len(selected) != 1:
-            count = len(selected)
-            if count == 0:
-                msg = f"Select 1 {label} to plot."
-            else:
-                msg = f"Select exactly 1 {label} (selected {count})."
-            self.status.showMessage(msg)
-            return None
-        return selected[0]
 
     def _single_selection_value(self, widget: QListWidget, label: str):
         values = self._selected_values(widget)
@@ -1731,17 +1712,6 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 "numerical exports use full data; figure exports use this display."
             )
         return x_display, lower_display, upper_display, count_display
-
-    def _native_image_snapshot(self, x_values, y_values, image, *, reduced):
-        """Optional exact cursor data for a reduced ordinary image."""
-        if not reduced:
-            return None
-        try:
-            native = plot_common.NativeSamples.image(image)
-            return (plot_common.coordinate_edges(x_values), plot_common.coordinate_edges(y_values), native)
-        except (OSError, MemoryError, ValueError):
-            self._note_plot_render("Native image snapshot unavailable; hover shows displayed block maxima only.")
-            return False
 
     @staticmethod
     def _attach_native_image_snapshot(artist, snapshot):

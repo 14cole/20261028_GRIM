@@ -24,7 +24,6 @@ from GRIM_Backend.datasets.coordinates import (
     _polarization_channels_from_jones,
     canonical_angular_coordinate_system,
     conic_to_wedge_geometry_deg,
-    rotate_wedge_jones_to_conic,
     wedge_to_conic_basis_change,
     wedge_to_conic_geometry_deg,
 )
@@ -45,7 +44,6 @@ from GRIM_Backend.io.cst import (
     _cst_frequency_unit,
     _cst_iq_to_power,
     _parse_cst_iq,
-    _read_cst_delimited_rows,
     _wrap_cst_azimuth_deg,
 )
 from GRIM_Backend.io.pioneer import (
@@ -54,8 +52,6 @@ from GRIM_Backend.io.pioneer import (
     _pio_remove_closed_azimuth_endpoint,
 )
 from GRIM_Backend.io.ptm import (
-    _ptm_configuration_has_grim_gc_marker,
-    _ptm_configuration_with_grim_gc_marker,
     _ptm_configuration_without_grim_gc_marker,
 )
 from GRIM_Backend.io.samples import _cst_samples_equivalent

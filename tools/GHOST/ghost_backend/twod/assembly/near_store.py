@@ -33,10 +33,6 @@ class NearStore:
                 raise OSError('Insufficient temporary disk space for bounded near-operator storage.')
             self.file = tempfile.TemporaryFile(prefix='ghost-near-', suffix='.bin', dir=directory)
 
-    @property
-    def memory_bytes(self):
-        return sum(a.nbytes for a in self.arrays.values())
-
     def __enter__(self):
         return self
 

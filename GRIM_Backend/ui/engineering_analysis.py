@@ -630,19 +630,3 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
     def closeEvent(self, event):
         self._dispose()
         super().closeEvent(event)
-
-
-def show_engineering_analysis(owner, tab=None):
-    dialog = getattr(owner, "_engineering_analysis_dialog", None)
-    if dialog is None:
-        dialog = EngineeringAnalysisDialog(owner)
-        owner._engineering_analysis_dialog = dialog
-        if tab is None:
-            dialog.tabs.setCurrentIndex(getattr(owner, "_engineering_analysis_last_tab", 0))
-    else:
-        dialog.refresh_sources()
-    if tab is not None:
-        dialog.tabs.setCurrentIndex(dialog.TAB_NAMES.get(tab, 0))
-    dialog._update_current()
-    dialog.show(); dialog.raise_(); dialog.activateWindow()
-    return dialog

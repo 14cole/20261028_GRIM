@@ -358,9 +358,3 @@ def sample_repeat_iq(prepared, coordinate, *, scaling="native", common_peak=None
             "scaling": scaling, "scale": scale,
             "notes": ["One native sample per selected run at fixed frequency, angle, and polarization.",
                       "RMS distance is population spread about the complex mean; it is not a noise or coherence estimate."]}
-
-
-def repeat_iq(cuts, coordinate, *, scaling="native", common_peak=None, floor_db=-60.):
-    """One native sample per run; reuse prepare_repeat_iq for moving cursors."""
-    return sample_repeat_iq(prepare_repeat_iq(cuts, floor_db=floor_db), coordinate,
-                            scaling=scaling, common_peak=common_peak)

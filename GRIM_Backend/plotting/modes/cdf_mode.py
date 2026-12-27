@@ -79,15 +79,6 @@ def update_threshold(owner):
     return True
 
 
-def _pooled_population(self, dataset, selection):
-    pop = distribution.population(dataset, selection, scale="linear" if self._plot_scale_is_linear() else "dbsm")
-    return pop["values"], pop["counts"]
-
-
-def _pooled_display(self, dataset, selection) -> np.ndarray:
-    return _pooled_population(self, dataset, selection)[0]
-
-
 def render(self) -> None:
     self.last_plot_mode = "cdf"
     self._start_plot_render()

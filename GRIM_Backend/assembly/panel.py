@@ -2337,19 +2337,6 @@ if GUI_AVAILABLE:
             self.point_mapping.set_loaded_dataset_catalog(catalog)
             self.line_mapping.set_loaded_dataset_catalog(catalog)
 
-        def loaded_dataset_catalog(self) -> tuple[LoadedDatasetEntry, ...]:
-            """Return the last normalized catalog snapshot."""
-
-            return self._loaded_dataset_catalog
-
-        def set_base_grim(self, path: str) -> None:
-            self.base_picker.set_path(path)
-            self._base_path_changed()
-
-        def set_surface_mesh(self, path: str) -> None:
-            self.surface_picker.set_path(path)
-            self._surface_path_changed()
-
         def set_point_csv(self, path: str, *, discover: bool = True) -> None:
             self.point_csv_picker.set_path(path)
             if discover:
@@ -2362,10 +2349,6 @@ if GUI_AVAILABLE:
                 self.point_mapping.set_dataset_ids(())
                 self._refresh_spatial_feature_tree()
                 self._mark_preview_stale()
-
-        def set_output_grim(self, path: str) -> None:
-            self.output_picker.set_path(path)
-            self._output_path_changed()
 
         @Slot(str)
         def _loaded_dataset_notice(self, message: str) -> None:
