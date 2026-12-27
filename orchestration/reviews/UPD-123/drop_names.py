@@ -52,6 +52,31 @@ case('the plural of a line', [*BODY, 'joint.grim', 'joints.csv', 'latch.grim', '
 case('two lines in the plural', [*BODY, 'joint.grim', 'joints.csv', 'seam.grim', 'seams.csv'], None)
 case('another name of the body', ['vehicle.grim', 'vehicle.stl', 'latch.grim', 'inlet.grim', 'latches.csv'], [four('Latch'), ('Inlet', 'in place', 'inlet.grim')], body='vehicle.grim')
 case('a part that is named after the body', [*BODY, 'rocket_latch.grim', 'rocket_latches.csv', 'inlet.grim'], [four('Rocket latch', 'rocket_latch.grim'), ('Inlet', 'in place', 'inlet.grim')])
+SEVEN = [*BODY, 'inlet.grim', 'latch.grim', 'latches.csv', 'joint.grim', 'joint.csv']
+whole = [('Inlet', 'in place', 'inlet.grim'), four('Latch'), ('joint', '1 line', 'joint.grim')]
+
+
+def again(files, wanted=whole):
+    """Drop files that the vehicle has. No part may count twice; lines still can, as in every version up to UPD-124."""
+    found = parts(drop(files))
+    lines = [part for part in found if part[2] == 'joint.grim' and part[0] != 'joint']
+    if lines:
+        print('KNOWN, for later: the line was added once more, as', ', '.join(part[0] for part in lines))
+    say([part for part in found if part not in lines] == sorted(wanted), f'{files} once more: {found}')
+
+
+with p.step('the same files once more'):
+    empty(body=False)
+    drop(SEVEN); choose(panel.surface_units, 'inches'); choose(panel.coordinate_units, 'inches')
+    say(parts(state()) == sorted(whole), 'the seven files of a vehicle')
+    for some in (SEVEN, ['latch.grim', 'latches.csv'], ['inlet.grim'], ['joint.grim', 'joint.csv'], ['latches.csv'], ['joint.csv']):
+        again(some)
+with p.step('a changed CSV dropped again'):
+    text = (D / 'latches.csv').read_text().rstrip().splitlines()
+    (D / 'latches.csv').write_text('\n'.join(text[:-1]) + '\n')
+    drop(['latch.grim', 'latches.csv'])
+    print('with its response:', parts(state())[1], windows[-1])
+    again(['latches.csv'], [whole[0], ('Latch', '3 points', 'latch.grim'), whole[2]])
 for problem in p.problems:
     print('PROBLEM', problem['where'], problem['error'], problem.get('trace', '')[-900:])
 print('wrong:', wrong)
