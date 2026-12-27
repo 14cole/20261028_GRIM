@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 import tempfile
@@ -1064,6 +1065,53 @@ class ScenePicking(unittest.TestCase):
         canvas.set_group_visible("feature-assembly/body", False)
         canvas.draw()
         self.assertFalse(faint("lines/gap").any() or faint("points/rivet").any())
+
+    def test_the_theme_that_is_in_use_decides_the_colors_of_the_scene(self):
+        """The arrows, their key, the mark on the drawing's right side, and the colored texts of the tree."""
+        from matplotlib.colors import to_hex
+        from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+        up = np.array([0.0, 0.0, 1.0])
+        workspace, canvas, _pick = self.scene(
+            point_locations_cad_m={"rivet": np.array([[0.1, 0, 0.1]])}, point_normals_cad={"rivet": up[None]},
+            point_roll_references_cad={"rivet": np.eye(3)[[0]]},
+            line_paths_cad_m={"gap": {"top": np.array([[0, -0.5, 0.1], [0, 0.5, 0.1]])}},
+            line_endpoint_normals_cad={"gap": {"top": np.tile(up, (1, 2, 1))}})
+        canvas.set_orientation_vectors_visible(True)
+        panel = workspace.assembly_tree_panel
+        node, table = panel.tree._make_node("Vehicle", tree._TYPE_ROOT, edit=False), LineTable()
+        self.addCleanup(table.deleteLater)
+        panel.tree.addTopLevelItem(node)
+        branch = panel.tree._make_node("wing", tree._TYPE_BRANCH, node, edit=False)
+        leaves = [panel.tree._make_leaf(name) for name in ("field", "power")]
+        node.addChildren(leaves)
+        for leaf, mode in zip(leaves, (tree._MODE_COH, tree._MODE_INCOH)):
+            tree._set_node_mode(leaf, mode)
+        panel._set_dirty(False)
+        for name in ("Windows Classic", "Dark", "Neutral Dark", "Colorful", "Windows Classic"):
+            palette = APPLICATION_PALETTES[name]
+            workspace.apply_application_palette(palette)
+            with self.subTest(name):
+                arrows = [to_hex(artist.get_edgecolor()[0]) for part in ("points/rivet", "lines/gap")
+                          for artist in canvas._artists[f"feature-assembly/{part}"][1:]]
+                self.assertEqual(len(arrows), 5)
+                key = re.findall(r'<span style="color:(#\w+)">(.)</span>&nbsp;([^&]+)', workspace.lbl_legend.text())
+                self.assertEqual([word for _color, _symbol, word in key],
+                                 ["Body", "Points", "Lines", "Normals", "Point +x", "Line +t", "Line +b"])
+                shades = {word: color for color, _symbol, word in key}
+                self.assertEqual(arrows, [shades[word] for word in (
+                    "Normals", "Point +x", "Normals", "Line +t", "Line +b")])
+                # Only the symbols have a color of their own.
+                self.assertNotRegex(re.sub(r"<span[^>]*>.</span>", "", workspace.lbl_legend.text()), "[<#]")
+                table.set_lines([("gap", [[0, 0, 0], [0, 1, 0]], [[0, 0, 1]] * 2)], "inches")
+                mark = table.horizontalHeaderItem(3).icon().pixmap(12, 12).toImage().pixelColor(6, 6).name()
+                self.assertEqual(mark, shades["Line +b"])
+                texts = [item.foreground(1).color().name() for item in (branch, *leaves)]
+                self.assertEqual(len(set(texts)), 3)
+                texts.append(leaves[0].foreground(0).color().name())
+                for colors, background in ((arrows, palette["panel_bg"]), (texts, palette.get("field_bg", palette["win_bg"]))):
+                    for color in colors:
+                        self.assertEqual(response_comparison._readable(color, background, 4.5), color)
+        self.assertFalse(panel.is_dirty())
 
     def test_a_drag_draws_the_vehicle_faster_and_a_click_does_not(self):
         from matplotlib.backend_bases import MouseEvent

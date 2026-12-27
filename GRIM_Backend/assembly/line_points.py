@@ -34,7 +34,7 @@ _AROUND = 16            # places around a point where the slope of the surface i
 _WORTH_A_WORD = 0.35    # the least part of a direction along an axis that gets a word
 _LEAST_FACING = 0.3     # of a loop toward the outside, or it goes around the body
 
-RIGHT_SIDE_COLOR = "#818cf8"    # of the mark on that side in the 3-D view
+RIGHT_SIDE_COLOR = ("#4338ca", "#818cf8")      # of the mark on that side in the 3-D view, on a light and on a dark theme
 
 
 # ---- the CSV ----------------------------------------------------------------

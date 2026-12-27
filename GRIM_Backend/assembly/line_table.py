@@ -28,9 +28,6 @@ class LineTable(QTableWidget):
         header.setStretchLastSection(True)
         header.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         header.setTextElideMode(Qt.ElideNone)
-        color = QPixmap(12, 12)
-        color.fill(QColor(RIGHT_SIDE_COLOR))
-        self._mark = QIcon(color)
         self.hide()
 
     def set_lines(self, lines, units, *, flipped=False, left_out=(), off=None, limit=0.0):
@@ -48,7 +45,9 @@ class LineTable(QTableWidget):
         unit = f" ({UNIT_ABBREVIATIONS[units]})" if units else ""
         self.setHorizontalHeaderLabels(
             ["Line", "Start" + unit, "End" + unit, "Right side\nof drawing", "Off the\nsurface" + unit])
-        self.horizontalHeaderItem(3).setIcon(self._mark)
+        mark = QPixmap(12, 12)
+        mark.fill(QColor(status_colors.shade(RIGHT_SIDE_COLOR)))
+        self.horizontalHeaderItem(3).setIcon(QIcon(mark))
         self.horizontalHeaderItem(3).setToolTip(
             "The 2-D drawing stands across the line. This is what its right side is toward, halfway along. "
             "The 3-D view marks that side in this color, with an arrowhead at the end of the line.")

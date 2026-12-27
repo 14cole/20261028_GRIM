@@ -25,6 +25,7 @@ from urllib.parse import quote
 
 import numpy as np
 
+from GRIM_Backend.assembly import status_colors
 from GRIM_Backend.assembly.line_points import RIGHT_SIDE_COLOR
 from GRIM_Backend.assembly.scene_picking import (
     REACH,
@@ -119,9 +120,10 @@ def part_color(kind: str, index: int) -> str:
     return colors[index % len(colors)]
 
 
-NORMAL_VECTOR_COLOR = "#f472b6"
-ROLL_VECTOR_COLOR = "#c084fc"
-LINE_TANGENT_VECTOR_COLOR = "#67e8f9"
+# On a light theme, on a dark one.
+NORMAL_VECTOR_COLOR = ("#9d174d", "#f472b6")
+ROLL_VECTOR_COLOR = ("#7e22ce", "#c084fc")
+LINE_TANGENT_VECTOR_COLOR = ("#155e75", "#67e8f9")
 LINE_BINORMAL_VECTOR_COLOR = RIGHT_SIDE_COLOR
 DEFAULT_ORIENTATION_VECTOR_LENGTH_M = 0.0254
 ORIENTATION_VECTOR_FRACTION = 0.07
@@ -1070,8 +1072,6 @@ class AssemblySceneModel:
                     "size": float(size),
                     "depthshade": bool(depthshade),
                     "orientation_length_m": length,
-                    "normal_color": NORMAL_VECTOR_COLOR,
-                    "roll_color": ROLL_VECTOR_COLOR,
                     # Which way is out at each point, where the plan tells it.
                     "outward": None if normals is None else np.array(normals, dtype=float),
                     **overlays,
@@ -1138,9 +1138,6 @@ class AssemblySceneModel:
                     "linestyle": linestyle,
                     "alpha": float(alpha),
                     "orientation_length_m": length,
-                    "normal_color": NORMAL_VECTOR_COLOR,
-                    "tangent_color": LINE_TANGENT_VECTOR_COLOR,
-                    "binormal_color": LINE_BINORMAL_VECTOR_COLOR,
                     "outward": outward,
                     "turned": None if turned is None or outward is None else tuple(turned),
                     **overlays,
@@ -1649,8 +1646,10 @@ if GUI_AVAILABLE:
                 "muted": str(palette["muted"]),
                 "accent": str(palette["checked_border"]),
             }
-            self._is_dark_theme = bool(palette.get("is_dark", True))
+            previous, self._is_dark_theme = self._is_dark_theme, bool(palette.get("is_dark", True))
             self._style_axes(reset_view=False)
+            if self._is_dark_theme != previous and self._orientation_vectors_visible:
+                self._refresh_orientation_artists()
             for artist in (
                 self._feedback_artist,
                 self._stage_artist,
@@ -1708,7 +1707,7 @@ if GUI_AVAILABLE:
                 directions[:, 2],
                 length=float(length_m) * self._orientation_scale,
                 normalize=False,
-                color=color,
+                color=color[self._is_dark_theme],
                 linewidth=1.15,
                 arrow_length_ratio=0.28,
                 pivot="tail",
@@ -1755,7 +1754,7 @@ if GUI_AVAILABLE:
                     group.geometry, group.style["outward"], group.style["turned"])
                 if directions is not None:
                     self._mark_artists.append(_LineDirections(
-                        self._skin, directions, (color, LINE_BINORMAL_VECTOR_COLOR),
+                        self._skin, directions, (color, LINE_BINORMAL_VECTOR_COLOR[self._is_dark_theme]),
                         self._theme["background"], zorder=_ARROW_ZORDER))
             else:
                 if self._outline_of[0] is not group.master_geometry:
@@ -1863,7 +1862,7 @@ if GUI_AVAILABLE:
                     style.get("normal_origins", np.empty((0, 3))),
                     style.get("normal_directions", np.empty((0, 3))),
                     length_m=length,
-                    color=style.get("normal_color", NORMAL_VECTOR_COLOR),
+                    color=NORMAL_VECTOR_COLOR,
                     label=f"{group.label} normals",
                 )
                 if normal_artist is not None:
@@ -1872,7 +1871,7 @@ if GUI_AVAILABLE:
                     style.get("roll_origins", np.empty((0, 3))),
                     style.get("roll_directions", np.empty((0, 3))),
                     length_m=length,
-                    color=style.get("roll_color", ROLL_VECTOR_COLOR),
+                    color=ROLL_VECTOR_COLOR,
                     label=f"{group.label} projected roll +x",
                 )
                 if roll_artist is not None:
@@ -1909,7 +1908,7 @@ if GUI_AVAILABLE:
                             DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
                         )
                     ),
-                    color=style.get("normal_color", NORMAL_VECTOR_COLOR),
+                    color=NORMAL_VECTOR_COLOR,
                     label=f"{group.label} endpoint normals",
                 )
                 if normal_artist is not None:
@@ -1923,9 +1922,7 @@ if GUI_AVAILABLE:
                             DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
                         )
                     ),
-                    color=style.get(
-                        "tangent_color", LINE_TANGENT_VECTOR_COLOR
-                    ),
+                    color=LINE_TANGENT_VECTOR_COLOR,
                     label=f"{group.label} path +t",
                 )
                 if tangent_artist is not None:
@@ -1939,9 +1936,7 @@ if GUI_AVAILABLE:
                             DEFAULT_ORIENTATION_VECTOR_LENGTH_M,
                         )
                     ),
-                    color=style.get(
-                        "binormal_color", LINE_BINORMAL_VECTOR_COLOR
-                    ),
+                    color=LINE_BINORMAL_VECTOR_COLOR,
                     label=f"{group.label} signed +b",
                 )
                 if binormal_artist is not None:
@@ -2771,7 +2766,11 @@ if GUI_AVAILABLE:
         ) -> None:
             """Apply host presentation colors to the 3-D preview canvas."""
 
+            status_colors.follow(palette)
             self.scene_canvas.apply_theme(palette)
+            restyle = getattr(getattr(self.assembly_tree_panel, "tree", None), "restyle", None)
+            if callable(restyle):
+                restyle()
             self.interference_inspector.apply_application_palette(palette)
             self.interference_page.apply_application_palette(palette)
             self.response_comparison.apply_application_palette(palette)
@@ -2784,17 +2783,15 @@ if GUI_AVAILABLE:
 
         @staticmethod
         def _legend_html(body_color: str) -> str:
-            """Build the semantic preview legend with readable body text."""
+            """The key of the 3-D view: symbols in its colors, words in the color of the other texts."""
 
-            return (
-                f'<span style="color:{body_color}">\u25a0 Body</span>&nbsp;&nbsp;'
-                '<span style="color:#38bdf8">\u25cf Points</span>&nbsp;&nbsp;'
-                '<span style="color:#f59e0b">\u2501 Lines</span>&nbsp;&nbsp;'
-                '<span style="color:#f472b6">\u2197 Normals</span>&nbsp;&nbsp;'
-                '<span style="color:#c084fc">\u2197 Point +x</span>&nbsp;&nbsp;'
-                '<span style="color:#67e8f9">\u2197 Line +t</span>&nbsp;&nbsp;'
-                '<span style="color:#818cf8">\u2197 Line +b</span>'
-            )
+            arrows = ((NORMAL_VECTOR_COLOR, "Normals"), (ROLL_VECTOR_COLOR, "Point +x"),
+                      (LINE_TANGENT_VECTOR_COLOR, "Line +t"), (LINE_BINORMAL_VECTOR_COLOR, "Line +b"))
+            return "&nbsp;&nbsp;&nbsp;".join(
+                f'<span style="color:{color}">{symbol}</span>&nbsp;{word}' for color, symbol, word in (
+                    (body_color, "\u25a0", "Body"), (part_color("point", 0), "\u25cf", "Points"),
+                    (part_color("line", 0), "\u2501", "Lines"),
+                    *((status_colors.shade(color), "\u2197", word) for color, word in arrows)))
 
         def _surface_group_ids(self) -> tuple[str, ...]:
             return tuple(

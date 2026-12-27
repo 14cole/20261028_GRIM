@@ -39,6 +39,7 @@ from GRIM_Backend.datasets.cross_pol import (
     cross_pol_labels, opposite_v_directions, v_direction, with_polarization_basis,
 )
 from GRIM_Backend.io.loaders import is_supported_path
+from GRIM_Backend.assembly import status_colors
 from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY, combined_mesh_estimate
 from GRIM_Backend.assembly.vehicle_ui import copy_dropped
 
@@ -84,10 +85,12 @@ _MODE_LABEL = {
     _MODE_COH: "field +",
     _MODE_INCOH: "power +",
 }
+# On a light theme, on a dark one.
+_DIMMED = ("#595959", "#9ca3af")
 _MODE_COLOR = {
-    _MODE_AUTO: QColor("#9ca3af"),
-    _MODE_COH: QColor("#3b82f6"),
-    _MODE_INCOH: QColor("#f59e0b"),
+    _MODE_AUTO: _DIMMED,
+    _MODE_COH: ("#1d4ed8", "#60a5fa"),
+    _MODE_INCOH: ("#92400e", "#f59e0b"),
 }
 
 # Dataset-side response semantics.  ``combine_role`` describes whether the
@@ -344,7 +347,7 @@ def _apply_mode_badge(item: QTreeWidgetItem, mode: str | None) -> None:
         item.setForeground(1, QBrush())
         return
     item.setText(1, _MODE_LABEL.get(mode, ""))
-    item.setForeground(1, QBrush(_MODE_COLOR.get(mode, QColor("#9ca3af"))))
+    item.setForeground(1, QBrush(QColor(status_colors.shade(_MODE_COLOR.get(mode, _DIMMED)))))
     if item.data(0, _ROLE_TYPE) == _TYPE_BRANCH:
         item.setToolTip(
             _COLUMN_MODE,
@@ -1434,7 +1437,7 @@ def _apply_leaf_style(item: QTreeWidgetItem, has_data: bool) -> None:
     if has_data:
         item.setForeground(0, QBrush())          # default color
     else:
-        item.setForeground(0, QBrush(QColor("#888888")))
+        item.setForeground(0, QBrush(QColor(status_colors.shade(_DIMMED))))
         item.setToolTip(0, "No dataset data loaded – drag from the Datasets table")
 
 
@@ -1786,6 +1789,23 @@ class AssemblyTree(QTreeWidget):
         self.visibility_changed.emit(parent, _item_preview_visible(parent))
 
     # ── branch indicators (plus/minus box) ───────────────────────────────────
+
+    def restyle(self) -> None:
+        """Color the modes and the datasets without data for the theme in use."""
+        previous = self.blockSignals(True)          # nothing of the assembly changes
+        try:
+            items = [self.topLevelItem(index) for index in range(self.topLevelItemCount())]
+            while items:
+                item = items.pop()
+                items += [item.child(index) for index in range(item.childCount())]
+                if _is_preview_item(item):
+                    continue
+                if item.data(0, _ROLE_TYPE) == _TYPE_LEAF:
+                    _apply_leaf_style(item, item.data(0, _ROLE_GRID) is not None)
+                if item.data(0, _ROLE_MODE) is not None:
+                    _apply_mode_badge(item, item.data(0, _ROLE_MODE))
+        finally:
+            self.blockSignals(previous)
 
     def drawBranches(self, painter: QPainter, rect, index) -> None:
         super().drawBranches(painter, rect, index)

@@ -22,6 +22,7 @@ try:
         QStyleOptionComboBox,
     )
     from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY
+    from GRIM_Backend.assembly.response_comparison import _readable
     from GRIM_Backend.assembly.scene_picking import on_screen
     from GRIM_Backend.datasets import transforms
     from GRIM_Backend.datasets.grid import RcsGrid
@@ -945,6 +946,15 @@ class PoSolver(BuildFiles):
         self.refused("does not lie on the skin of the body")
         choose_part(self.dir / "gone.stl")
         self.assertEqual(page.area_hint.text(), "The mesh gone.stl was not found.")
+        # Warnings and errors can be read on every theme, also when it changes while they are shown.
+        page._tell_error("Something is wrong.")
+        for name in ("Windows Classic", "Dark", "Neutral Dark", "Colorful", "Windows Classic"):
+            palette = APPLICATION_PALETTES[name]
+            page.apply_application_palette(palette)
+            for label, least in ((page.mesh_hint, 4.5), (page.area_hint, 4.5), (page.error, 3.7)):
+                color = label.styleSheet().removeprefix("color: ").rstrip(";")
+                self.assertEqual(_readable(color, palette["panel_bg"], least), color)
+        page.apply_application_palette(APPLICATION_PALETTES["Dark"])
         self.refused("The mesh gone.stl of the coated part was not found")
         # A new export under the same name counts at once, and is looked at when it is chosen.
         write_stl(area, nose)

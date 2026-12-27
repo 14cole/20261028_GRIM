@@ -469,9 +469,8 @@ class VehicleAssemblyUiMixin:
         return parts
 
     def apply_application_palette(self, palette):
-        """Draw what has a color of its own for another theme."""
+        """Draw what has a color of its own for another theme, which status_colors follows by now."""
 
-        status_colors.follow(palette)
         self._shown_parts = None
         self._refresh_vehicle_ui()
 
