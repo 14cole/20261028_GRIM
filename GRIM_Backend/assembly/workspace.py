@@ -1371,11 +1371,6 @@ if GUI_AVAILABLE:
     # The arrow of a selected point, which begins at the edge of its dot.
     _POINT_ARROW = ((3.4, 0.0), (1.8, 0.7), (2.2, 0.0), (1.8, -0.7)), ((0.6, -0.15), (2.2, -0.15), (2.2, 0.15), (0.6, 0.15))
 
-    # Runtime-only association between a tree item and one or more stable scene
-    # group IDs. AssemblyTree's .asy serializer intentionally ignores it: the
-    # controller reconstructs preview geometry and bindings from source files.
-    _TREE_SCENE_GROUPS_ROLE = Qt.UserRole + 80
-
     class AssemblySceneCanvas(FigureCanvas):
         """Qt Matplotlib canvas rendering an :class:`AssemblySceneModel`."""
 
@@ -2440,14 +2435,12 @@ if GUI_AVAILABLE:
 
 
     class AssemblyWorkspace(QWidget):
-        """Standalone Assembly tab shell around one authoritative tree.
+        """Standalone Assembly tab shell: the parts list beside the 3-D view and the results.
 
         The feature panel handles the physics of features.  This class never
         imports or reimplements point/line placement mathematics.
         """
 
-        files_to_load = Signal(list)
-        platform_built = Signal(str, object, str)
         feature_built = Signal(str, object, str)
         feature_instance_picked = Signal(str, str)
 
@@ -2455,21 +2448,11 @@ if GUI_AVAILABLE:
             self,
             parent: QWidget | None = None,
             *,
-            assembly_tree_panel: QWidget | None = None,
             scene_model: AssemblySceneModel | None = None,
         ) -> None:
             super().__init__(parent)
-            if assembly_tree_panel is None:
-                from GRIM_Backend.assembly.tree import AssemblyTreePanel
-
-                assembly_tree_panel = AssemblyTreePanel(self)
-            self.assembly_tree_panel = assembly_tree_panel
             self.scene_canvas = AssemblySceneCanvas(self, model=scene_model)
             self.scene_model = self.scene_canvas.model
-            self._pending_visibility: dict[str, bool] = {}
-            self._tree_visibility_signal = None
-            self._tree_clearing_signal = None
-            self._tree_preview_removing_signal = None
             self._assembly_cleared_signal = None
             self._feature_controls: QWidget | None = None
             self._display_units_chosen = False
@@ -2479,7 +2462,6 @@ if GUI_AVAILABLE:
             # The part each drawn group shows: kind, name and its placement IDs.
             self._part_groups: dict[str, tuple[str, str, tuple[str, ...]]] = {}
             self._selected_part = ("body", "")
-            self._eyes_locked = False
             self._selecting_by_click = False
             self.scene_canvas.clicked.connect(self._scene_clicked)
             self.scene_canvas.describe_at = self._describe_part
@@ -2494,12 +2476,7 @@ if GUI_AVAILABLE:
             toolbar = QHBoxLayout()
             self.btn_fit_visible = QPushButton("Fit")
             self.btn_fit_visible.setToolTip(
-                "Refit the 3-D camera to the parts whose Show "
-                "boxes are checked. This changes the view only."
-            )
-            self.btn_preview_layers = QPushButton("Combine datasets\u2026")
-            self.btn_preview_layers.setToolTip(
-                "Add whole responses together, or choose what the 3-D view shows."
+                "Refit the 3-D camera to the parts that are shown. This changes the view only."
             )
             self.lbl_legend = QLabel(self._legend_html("#94a3b8"))
             self.lbl_status = QLabel("The view updates as you work.")
@@ -2511,7 +2488,6 @@ if GUI_AVAILABLE:
                 "Units, body appearance, detail, orientation arrows and color key."
             )
             toolbar.addWidget(self.btn_display_options)
-            toolbar.addWidget(self.btn_preview_layers)
             toolbar.addWidget(self.btn_fit_visible)
             outer.addLayout(toolbar)
 
@@ -2574,7 +2550,7 @@ if GUI_AVAILABLE:
             self.sld_body_opacity.setFixedWidth(110)
             self.sld_body_opacity.setToolTip(
                 "Visualization-only body opacity (minimum 5%). To hide the body, "
-                "uncheck its Show box in the Assembly tree."
+                "click its eye in the parts list."
             )
             self.lbl_body_opacity = QLabel("100%")
             display_row.addWidget(self.sld_body_opacity)
@@ -2657,27 +2633,6 @@ if GUI_AVAILABLE:
             self.feature_controls_host.setVisible(False)
             left_layout.addWidget(self.feature_controls_host, 1)
 
-            # The vehicle's parts list fills this side. Whole-response
-            # arithmetic opens from the toolbar, so the two are not confused.
-            self.preview_layers_dialog = QDialog(self)
-            self.preview_layers_dialog.setWindowTitle(
-                "Datasets and Preview Layers"
-            )
-            self.preview_layers_dialog.setModal(False)
-            self.preview_layers_dialog.resize(720, 760)
-            combine_layout = QVBoxLayout(self.preview_layers_dialog)
-            combine_layout.setContentsMargins(8, 8, 8, 8)
-            combine_layout.setSpacing(6)
-            combine_help = QLabel(
-                "Advanced: combine complete GRIM responses or change which layers "
-                "are visible in the 3-D view. Build a vehicle with the parts "
-                "list instead.",
-                self.preview_layers_dialog,
-            )
-            combine_help.setWordWrap(True)
-            combine_layout.addWidget(combine_help)
-            combine_layout.addWidget(self.assembly_tree_panel, 1)
-            self.combine_visibility_tab = self.preview_layers_dialog
             splitter.addWidget(left_host)
 
             viewer = QWidget(self)
@@ -2719,7 +2674,6 @@ if GUI_AVAILABLE:
             self._opacity_timer.setInterval(120)
             self._opacity_timer.timeout.connect(self._apply_body_rendering)
             self.btn_fit_visible.clicked.connect(self.scene_canvas.fit_visible)
-            self.btn_preview_layers.clicked.connect(self._show_preview_layers)
             self.cmb_camera_preset.currentTextChanged.connect(
                 self.scene_canvas.set_camera_preset
             )
@@ -2754,7 +2708,6 @@ if GUI_AVAILABLE:
             self.sld_orientation_scale.valueChanged.connect(
                 self._apply_orientation_scale
             )
-            self._connect_tree_panel_signals()
             self._update_body_detail_label()
 
         @property
@@ -2769,9 +2722,6 @@ if GUI_AVAILABLE:
 
             status_colors.follow(palette)
             self.scene_canvas.apply_theme(palette)
-            restyle = getattr(getattr(self.assembly_tree_panel, "tree", None), "restyle", None)
-            if callable(restyle):
-                restyle()
             self.interference_inspector.apply_application_palette(palette)
             self.interference_page.apply_application_palette(palette)
             self.response_comparison.apply_application_palette(palette)
@@ -2912,171 +2862,25 @@ if GUI_AVAILABLE:
                 "assembly."
             )
 
-        def _connect_tree_panel_signals(self) -> None:
-            panel = self.assembly_tree_panel
-            signal = getattr(panel, "files_to_load", None)
-            if signal is not None:
-                signal.connect(self.files_to_load.emit)
-            signal = getattr(panel, "platform_built", None)
-            if signal is not None:
-                signal.connect(self.platform_built.emit)
-            self.connect_tree_visibility()
-            self.connect_tree_lifecycle()
+        def _hidden_parts(self) -> frozenset[tuple[str, str]]:
+            """The parts whose eye in the parts list is closed."""
 
-        def connect_tree_lifecycle(self) -> bool:
-            """Clear service-owned artists before the tree is fully replaced."""
-
-            tree = getattr(self.assembly_tree_panel, "tree", None)
-            if self._tree_clearing_signal is None:
-                signal = getattr(tree, "tree_clearing", None)
-                if signal is not None:
-                    signal.connect(self.clear_feature_preview)
-                    self._tree_clearing_signal = signal
-            if self._tree_preview_removing_signal is None:
-                signal = getattr(tree, "preview_removing", None)
-                if signal is not None:
-                    signal.connect(self._on_tree_preview_removing)
-                    self._tree_preview_removing_signal = signal
-            return (
-                self._tree_clearing_signal is not None
-                or self._tree_preview_removing_signal is not None
-            )
-
-        @staticmethod
-        def _item_bound_group_ids(item: Any) -> set[str]:
-            """Collect explicit runtime scene bindings from one tree subtree."""
-
-            identifiers: set[str] = set()
-            stack = [item]
-            while stack:
-                current = stack.pop()
-                getter = getattr(current, "data", None)
-                data = getter(0, _TREE_SCENE_GROUPS_ROLE) if callable(getter) else None
-                values = (data,) if isinstance(data, str) else data
-                if isinstance(values, (list, tuple, set)):
-                    identifiers.update(
-                        value for value in values if isinstance(value, str)
-                    )
-                child_count = getattr(current, "childCount", None)
-                child = getattr(current, "child", None)
-                if callable(child_count) and callable(child):
-                    stack.extend(
-                        child(index) for index in range(int(child_count()))
-                    )
-            return identifiers
-
-        def _on_tree_preview_removing(self, item: Any) -> None:
-            """Remove scene state owned by a typed preview subtree."""
-
-            identifiers = self._item_bound_group_ids(item)
-
-            # Remove stale aggregate bindings from surviving ancestors before
-            # AssemblyTree refreshes their visibility after the detach.
-            parent_getter = getattr(item, "parent", None)
-            parent = parent_getter() if callable(parent_getter) else None
-            while parent is not None:
-                data = parent.data(0, _TREE_SCENE_GROUPS_ROLE)
-                values = (data,) if isinstance(data, str) else data
-                if isinstance(values, (list, tuple, set)):
-                    filtered = tuple(
-                        value for value in values if value not in identifiers
-                    )
-                    parent.setData(
-                        0,
-                        _TREE_SCENE_GROUPS_ROLE,
-                        filtered if filtered else None,
-                    )
-                parent = parent.parent()
-
-            # Clear bindings in the removed subtree so its final visibility
-            # notification cannot recreate a deferred state for deleted IDs.
-            stack = [item]
-            while stack:
-                current = stack.pop()
-                current.setData(0, _TREE_SCENE_GROUPS_ROLE, None)
-                stack.extend(
-                    current.child(index) for index in range(current.childCount())
-                )
-
-            self.scene_canvas.begin_scene_updates()
-            try:
-                for identifier in identifiers:
-                    if identifier in self.scene_model.group_ids:
-                        self.scene_model.remove_group(identifier)
-                    self._pending_visibility.pop(identifier, None)
-                    self._feature_preview_group_ids.discard(identifier)
-            finally:
-                self.scene_canvas.end_scene_updates()
-            self._update_body_detail_label()
-
-        def connect_tree_visibility(self) -> bool:
-            """Connect a future tree ``visibility_changed(id, bool)`` signal.
-
-            The lookup is deliberately dynamic so this workspace works both
-            before and after the AssemblyTree visibility patch lands.
-            """
-
-            if self._tree_visibility_signal is not None:
-                return True
-            candidates = (
-                self.assembly_tree_panel,
-                getattr(self.assembly_tree_panel, "tree", None),
-            )
-            for candidate in candidates:
-                signal = getattr(candidate, "visibility_changed", None)
-                if signal is not None:
-                    signal.connect(self._on_tree_visibility_changed)
-                    self._tree_visibility_signal = signal
-                    return True
-            return False
-
-        def _on_tree_visibility_changed(self, group_id: Any, visible: Any) -> None:
-            identifiers: tuple[Any, ...]
-            if isinstance(group_id, str):
-                identifiers = (group_id,)
-            elif isinstance(group_id, (list, tuple, set)):
-                identifiers = tuple(group_id)
-            else:
-                # The current AssemblyTree signal carries QTreeWidgetItem.
-                # Resolve only explicit bindings; item text/dataset names are
-                # not guaranteed unique and therefore are not stable IDs.
-                data = None
-                getter = getattr(group_id, "data", None)
-                if callable(getter):
-                    data = getter(0, _TREE_SCENE_GROUPS_ROLE)
-                if isinstance(data, str):
-                    identifiers = (data,)
-                elif isinstance(data, (list, tuple, set)):
-                    identifiers = tuple(data)
-                else:
-                    identifiers = ()
-            for identifier in identifiers:
-                if not isinstance(identifier, str):
-                    continue
-                self.set_group_visible(identifier, bool(visible), defer_unknown=True)
-            self._tell_eyes()
+            eyes = getattr(self._feature_controls, "part_eyes", None)
+            return frozenset() if eyes is None else eyes.hidden()
 
         def _follow_eyes(self) -> None:
             """Show and hide the parts as the eyes of the parts list say."""
 
-            if self._eyes_locked:
-                return
-            eyes = getattr(self._feature_controls, "part_eyes", None)
-            hidden = () if eyes is None else eyes.hidden()
-            tree = self.assembly_tree_panel.tree
-            self._eyes_locked = True
+            hidden = self._hidden_parts()
             self.scene_canvas.begin_scene_updates()
             try:
                 for group_id, (kind, name, _ids) in self._part_groups.items():
-                    if self.scene_model.group(group_id).visible == ((kind, name) in hidden):
-                        tree.set_item_preview_visible(
-                            tree.preview_item_for_key(group_id), (kind, name) not in hidden)
+                    self.scene_canvas.set_group_visible(group_id, (kind, name) not in hidden)
                 if hidden:
                     self._clear_instance_mark()
                 self._mark_loose_places()
             finally:
                 self.scene_canvas.end_scene_updates()
-                self._eyes_locked = False
 
         def _tell_drawn(self) -> None:
             """Give each part that is drawn an eye."""
@@ -3085,51 +2889,8 @@ if GUI_AVAILABLE:
             if eyes is not None:
                 eyes.set_drawn((kind, name) for kind, name, _ids in self._part_groups.values())
 
-        def _tell_eyes(self) -> None:
-            """Tell the parts list what Combine datasets shows and hides."""
-
-            eyes = getattr(self._feature_controls, "part_eyes", None)
-            if self._eyes_locked or eyes is None:
-                return
-            shown = {(kind, name): self.scene_model.group(group_id).visible
-                     for group_id, (kind, name, _ids) in self._part_groups.items()
-                     if group_id in self.scene_model.group_ids}
-            eyes.set_hidden((eyes.hidden() - shown.keys()) | {key for key in shown if not shown[key]})
-
-        def bind_tree_item_groups(
-            self,
-            item: Any,
-            group_ids: str | Sequence[str],
-        ) -> None:
-            """Bind a tree item's preview checkbox to stable scene group IDs.
-
-            The binding has no effect on ``build_assembly_grid`` membership or
-            coherent/incoherent modes. It is a runtime preview association only.
-            """
-
-            identifiers = (group_ids,) if isinstance(group_ids, str) else tuple(group_ids)
-            normalized = tuple(_group_id(value) for value in identifiers)
-            if not normalized:
-                raise ValueError("bind_tree_item_groups requires at least one group id")
-            setter = getattr(item, "setData", None)
-            if not callable(setter):
-                raise TypeError("tree item must provide setData(column, role, value)")
-            setter(0, _TREE_SCENE_GROUPS_ROLE, normalized)
-            tree = getattr(self.assembly_tree_panel, "tree", None)
-            visible = True
-            item_visible = getattr(tree, "item_preview_visible", None)
-            if callable(item_visible):
-                visible = bool(item_visible(item))
-            for identifier in normalized:
-                self.set_group_visible(identifier, visible, defer_unknown=True)
-
-        def _visibility_for_new_group(self, group_id: str, fallback: bool) -> bool:
-            key = _group_id(group_id)
-            return self._pending_visibility.pop(key, bool(fallback))
-
         def clear(self) -> None:
             self.clear_feature_preview()
-            self._pending_visibility.clear()
             self.scene_canvas.clear()
             self.lbl_status.setText(
                 "Preview cleared. Choose an optional surface mesh or BoR body, then "
@@ -3137,20 +2898,13 @@ if GUI_AVAILABLE:
             )
 
         def clear_feature_preview(self) -> None:
-            """Remove only the service-owned feature scene and typed tree root."""
+            """Remove only the service-owned feature scene."""
 
             self.scene_canvas.begin_scene_updates()
             try:
-                tree = getattr(self.assembly_tree_panel, "tree", None)
-                remover = getattr(tree, "remove_preview_root", None)
-                if callable(remover):
-                    # The tree's preview_removing signal lets us clear the bound
-                    # artists before the runtime-only root is detached.
-                    remover(FEATURE_PREVIEW_ROOT_KEY)
                 for group_id in tuple(self._feature_preview_group_ids):
                     if group_id in self.scene_model.group_ids:
                         self.scene_model.remove_group(group_id)
-                    self._pending_visibility.pop(group_id, None)
                 self._feature_preview_group_ids.clear()
                 self._feature_instance_geometry.clear()
                 self._part_groups.clear()
@@ -3161,7 +2915,7 @@ if GUI_AVAILABLE:
             self._update_body_detail_label()
 
         def clear_vehicle_workspace(self) -> None:
-            """Reset the current vehicle while retaining unrelated dataset layers."""
+            """Reset the current vehicle."""
 
             self.clear_feature_preview()
             self.scene_canvas.refresh_scene_feedback()
@@ -3296,9 +3050,7 @@ if GUI_AVAILABLE:
             electromagnetic operations; GRIM consumes only its validated
             ``FeaturePreviewGeometry`` arrays.
 
-            Point Features and Line Features containers are retained at zero
-            count so the hierarchy is predictable while a user configures one
-            feature type at a time.
+            A part whose eye in the parts list is closed is drawn hidden.
             """
 
             try:
@@ -3322,19 +3074,6 @@ if GUI_AVAILABLE:
                     raise ValueError(
                         "prepared preview_stage must be 'input' or 'validated'"
                     )
-                tree = getattr(self.assembly_tree_panel, "tree", None)
-                if tree is None or not all(
-                    callable(getattr(tree, name, None))
-                    for name in (
-                        "add_preview_root",
-                        "add_preview_group",
-                        "add_preview_item",
-                        "remove_preview_root",
-                    )
-                ):
-                    raise RuntimeError(
-                        "AssemblyTree does not provide typed preview APIs"
-                    )
             except Exception as exc:
                 self.clear_feature_preview()
                 self._show_preview_error(exc)
@@ -3342,7 +3081,7 @@ if GUI_AVAILABLE:
 
             scene_ids: list[str] = []
             drawn_before = self.scene_model.bounds(visible_only=True)
-            self._eyes_locked = True            # every new group is shown at first
+            hidden = self._hidden_parts()
             self.scene_canvas.begin_scene_updates()
             try:
                 self.clear_feature_preview()
@@ -3350,41 +3089,21 @@ if GUI_AVAILABLE:
                 self.lbl_status.setText(
                     "Drawing the vehicle\u2026"
                 )
-                root = tree.add_preview_root(
-                    "Feature Assembly", stable_key=FEATURE_PREVIEW_ROOT_KEY
-                )
                 body_description = "No body shape"
                 body_id = feature_preview_group_id("body")
                 body_group: AssemblySceneGroup | None = None
+                body_shown = ("body", "") not in hidden
                 if surface is not None:
-                    body_group = self.add_body_triangles(body_id, surface)
+                    body_group = self.add_body_triangles(body_id, surface, visible=body_shown)
                     scene_ids.append(body_id)
-                    body_label = (
-                        f"Body (mesh, {body_group.source_count:,} triangles)"
-                    )
                     body_description = (
                         f"Mesh body ({body_group.source_count:,} triangles)"
                     )
-                    body_item = tree.add_preview_item(
-                        root, body_label, stable_key=body_id
-                    )
-                    self.bind_tree_item_groups(body_item, body_id)
                 elif profile is not None:
-                    body_group = self.add_bor_profile(body_id, profile)
+                    body_group = self.add_bor_profile(body_id, profile, visible=body_shown)
                     scene_ids.append(body_id)
                     profile_count = int(np.asarray(profile).shape[0])
-                    body_label = f"Body (BoR, {profile_count:,} profile points)"
                     body_description = f"BoR body ({profile_count:,} profile points)"
-                    body_item = tree.add_preview_item(
-                        root, body_label, stable_key=body_id
-                    )
-                    self.bind_tree_item_groups(body_item, body_id)
-                else:
-                    tree.add_preview_item(
-                        root,
-                        "Body (no preview geometry)",
-                        stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/body-empty",
-                    )
 
                 if body_group is not None:
                     self._part_groups[body_id] = ("body", "", ())
@@ -3397,46 +3116,24 @@ if GUI_AVAILABLE:
                     )
                 )
 
-                if ring_paths:
-                    ring_root = tree.add_preview_group(
-                        root,
-                        f"Gaps around the body ({len(ring_paths):,})",
-                        stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/rings",
+                for name, paths in ring_paths.items():
+                    group_id = feature_preview_group_id("rings", name)
+                    self.add_lines(
+                        group_id, paths, label=name,
+                        endpoint_normals=[_away_from_the_axis(path) for path in paths],
+                        orientation_length_m=vector_length_m,
+                        color=self._part_color("ring", name),
+                        visible=("ring", name) not in hidden,
                     )
-                    ring_ids = []
-                    for name, paths in ring_paths.items():
-                        group_id = feature_preview_group_id("rings", name)
-                        self.add_lines(
-                            group_id, paths, label=name,
-                            endpoint_normals=[_away_from_the_axis(path) for path in paths],
-                            orientation_length_m=vector_length_m,
-                            color=self._part_color("ring", name),
-                        )
-                        self._part_groups[group_id] = ("ring", name, ())
-                        scene_ids.append(group_id)
-                        ring_ids.append(group_id)
-                        item = tree.add_preview_item(ring_root, name, stable_key=group_id)
-                        self.bind_tree_item_groups(item, group_id)
-                    self.bind_tree_item_groups(ring_root, ring_ids)
-                    tree.expandItem(ring_root)
+                    self._part_groups[group_id] = ("ring", name, ())
+                    scene_ids.append(group_id)
 
-                point_counts = {
-                    dataset_id: len(np.asarray(locations))
-                    for dataset_id, locations in point_groups.items()
-                }
-                point_total = sum(point_counts.values())
-                point_root = tree.add_preview_group(
-                    root,
-                    f"Point Features ({point_total:,})",
-                    stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/points",
-                )
-                point_ids: list[str] = []
+                point_total = sum(len(np.asarray(locations)) for locations in point_groups.values())
                 for dataset_id in sorted(point_groups):
                     if not isinstance(dataset_id, str) or not dataset_id:
                         raise ValueError(
                             "prepared point preview dataset IDs must be nonempty strings"
                         )
-                    count = point_counts[dataset_id]
                     group_id = feature_preview_group_id("points", dataset_id)
                     self.add_points(
                         group_id,
@@ -3451,6 +3148,7 @@ if GUI_AVAILABLE:
                         ),
                         orientation_length_m=vector_length_m,
                         color=self._part_color("point", dataset_id),
+                        visible=("point", dataset_id) not in hidden,
                     )
                     self._part_groups[group_id] = (
                         "point",
@@ -3468,28 +3166,8 @@ if GUI_AVAILABLE:
                                 ("point", str(placement_id))
                             ] = np.array(location, dtype=float, copy=True)
                     scene_ids.append(group_id)
-                    point_word = "point" if count == 1 else "points"
-                    item = tree.add_preview_item(
-                        point_root,
-                        f"{dataset_id} ({count:,} {point_word})",
-                        stable_key=group_id,
-                    )
-                    self.bind_tree_item_groups(item, group_id)
-                    point_ids.append(group_id)
-                if point_ids:
-                    self.bind_tree_item_groups(point_root, point_ids)
 
-                line_counts = {
-                    dataset_id: len(paths)
-                    for dataset_id, paths in line_groups.items()
-                }
-                line_total = sum(line_counts.values())
-                line_root = tree.add_preview_group(
-                    root,
-                    f"Line Features ({line_total:,})",
-                    stable_key=f"{FEATURE_PREVIEW_ROOT_KEY}/lines",
-                )
-                line_ids: list[str] = []
+                line_total = sum(map(len, line_groups.values()))
                 for dataset_id in sorted(line_groups):
                     if not isinstance(dataset_id, str) or not dataset_id:
                         raise ValueError(
@@ -3510,7 +3188,6 @@ if GUI_AVAILABLE:
                         if line_normals
                         else None
                     )
-                    count = line_counts[dataset_id]
                     group_id = feature_preview_group_id("lines", dataset_id)
                     self.add_lines(
                         group_id,
@@ -3519,6 +3196,7 @@ if GUI_AVAILABLE:
                         turned=self._turned_lines(dataset_id, ordered_line_ids),
                         orientation_length_m=vector_length_m,
                         color=self._part_color("line", dataset_id),
+                        visible=("line", dataset_id) not in hidden,
                     )
                     self._part_groups[group_id] = (
                         "line", dataset_id, tuple(map(str, ordered_line_ids))
@@ -3530,26 +3208,10 @@ if GUI_AVAILABLE:
                             paths_by_id[line_id], dtype=float, copy=True
                         )
                     scene_ids.append(group_id)
-                    line_word = "line" if count == 1 else "lines"
-                    item = tree.add_preview_item(
-                        line_root,
-                        f"{dataset_id} ({count:,} {line_word})",
-                        stable_key=group_id,
-                    )
-                    self.bind_tree_item_groups(item, group_id)
-                    line_ids.append(group_id)
-                if line_ids:
-                    self.bind_tree_item_groups(line_root, line_ids)
 
-                if scene_ids:
-                    self.bind_tree_item_groups(root, scene_ids)
                 self._feature_preview_group_ids = set(scene_ids)
-                self._eyes_locked = False
                 self._tell_drawn()
-                self._follow_eyes()
-                tree.expandItem(root)
-                tree.expandItem(point_root)
-                tree.expandItem(line_root)
+                self._mark_loose_places()
                 self.scene_canvas.fit_unless_zoomed(drawn_before)
                 self.scene_canvas.refresh_scene_feedback()
                 if not scene_ids and self._preview_hint:
@@ -3573,16 +3235,14 @@ if GUI_AVAILABLE:
                     )
                 else:
                     self.lbl_status.setText("The view updates as you work.")
-                return root
             except Exception as exc:
-                # Never leave a half-populated tree or stale artists after a
-                # malformed third-party plan reaches this display boundary.
+                # Never leave stale artists after a malformed third-party plan
+                # reaches this display boundary.
                 self._feature_preview_group_ids.update(scene_ids)
                 self.clear_feature_preview()
                 self._show_preview_error(exc)
                 raise
             finally:
-                self._eyes_locked = False
                 self.scene_canvas.end_scene_updates()
 
         def _part_color(self, kind: str, name: str) -> str:
@@ -3631,9 +3291,6 @@ if GUI_AVAILABLE:
             )
 
         def add_body_triangles(self, group_id: str, triangles_m: Any, **kwargs):
-            kwargs["visible"] = self._visibility_for_new_group(
-                group_id, kwargs.get("visible", True)
-            )
             kwargs["max_triangles"] = triangle_detail_cap(
                 self._triangle_detail_name
             )
@@ -3646,9 +3303,6 @@ if GUI_AVAILABLE:
             return group
 
         def add_bor_profile(self, group_id: str, profile_rho_z_m: Any, **kwargs):
-            kwargs["visible"] = self._visibility_for_new_group(
-                group_id, kwargs.get("visible", True)
-            )
             kwargs["max_triangles"] = triangle_detail_cap(
                 self._triangle_detail_name
             )
@@ -3661,41 +3315,16 @@ if GUI_AVAILABLE:
             return group
 
         def add_points(self, group_id: str, points_m: Any, **kwargs):
-            kwargs["visible"] = self._visibility_for_new_group(
-                group_id, kwargs.get("visible", True)
-            )
             return self.scene_canvas.add_points(group_id, points_m, **kwargs)
 
         def add_lines(self, group_id: str, paths_m: Any, **kwargs):
-            kwargs["visible"] = self._visibility_for_new_group(
-                group_id, kwargs.get("visible", True)
-            )
             return self.scene_canvas.add_lines(group_id, paths_m, **kwargs)
-
-        def set_group_visible(
-            self,
-            group_id: str,
-            visible: bool,
-            *,
-            defer_unknown: bool = False,
-        ) -> None:
-            key = _group_id(group_id)
-            if key in self.scene_model.group_ids:
-                self.scene_canvas.set_group_visible(key, bool(visible))
-            elif defer_unknown:
-                self._pending_visibility[key] = bool(visible)
-            else:
-                raise KeyError(f"unknown assembly scene group {key!r}")
 
         def fit_visible(self) -> None:
             self.scene_canvas.fit_visible()
 
         def closeEvent(self, event) -> None:
             if not self.response_comparison.can_close() or not self.interference_inspector.can_close():
-                event.ignore()
-                return
-            if getattr(self.assembly_tree_panel, "_build_thread", None) is not None:
-                self.assembly_tree_panel._build_cancel.set()
                 event.ignore()
                 return
             super().closeEvent(event)
@@ -3870,13 +3499,6 @@ if GUI_AVAILABLE:
                 f"Zoomed to {category} {identifier}. Fit shows the whole vehicle again."
             )
             return True
-
-        def _show_preview_layers(self, _checked: bool = False) -> None:
-            """Show the secondary dataset/layer editor without changing steps."""
-
-            self.preview_layers_dialog.show()
-            self.preview_layers_dialog.raise_()
-            self.preview_layers_dialog.activateWindow()
 
         def set_feature_controls(self, widget: QWidget | None) -> None:
             """Install or clear the controller-owned feature workflow."""

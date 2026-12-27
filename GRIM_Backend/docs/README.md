@@ -1049,11 +1049,10 @@ inlet or latches, and line expansions. **+ Add part** adds one, clicking a
 part shows its settings, a message names the next thing to fill in, and **Build
 vehicle** checks everything and saves the result. The
 [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes each step; this section
-covers the file formats, checks and limits. Whole-response arithmetic and display
-visibility remain available from **Combine datasets** as an advanced secondary
-window, so a point or line coupon cannot be confused with a complete platform
-response. The 3-D view remains visible beside the list and uses the vehicle CAD
-frame: `+x` right, `+y` nose, and `+z` up.
+covers the file formats, checks and limits. To add complete responses together, use
+**Coherent +** or **Incoherent +** in the **Plotting** tab. The 3-D view remains
+visible beside the list and uses the vehicle CAD frame: `+x` right, `+y` nose, and
+`+z` up.
 
 Points come from a CSV, in the units at the top of the tab, with one row per point. A line
 expansion has the columns `line, x, y, z` and a 2-D response. A 3-D part has a response that stays
@@ -1154,10 +1153,9 @@ enabled, a body temporarily uses the Fast proxy while it is dragged and then
 returns to the selected detail. The status line reports displayed versus
 source facet counts.
 
-Use the always-visible **Combine datasets** button to open the tree. Its **Show**
-controls and global **Show All** affect preview artists
-only. They do not include or exclude a feature from the electromagnetic
-assembly; that membership is controlled only by **Use** in the parts list. A body mesh used for shadowing is likewise kept at full
+The eyes in the parts list hide parts in the 3-D view only. They do not include or
+exclude a feature from the electromagnetic assembly; that membership is controlled
+only by **Use** in the parts list. A body mesh used for shadowing is likewise kept at full
 physics resolution even if its display is sampled or decimated. Display units, body
 style, opacity, facet detail, and faster rotation never reinterpret an input
 CSV/STL or modify placement validation, shadowing, or the assembled RCS.
@@ -1222,22 +1220,10 @@ are taken in m² and weighted by angle. The part curves are computed again from 
 worker, and are only shown when body and parts add up to the saved vehicle. The RCS
 of all added parts together is `4π|ΔF|²`; it is not the dB difference between total
 and body, which **Show the change from the body alone** draws instead. Saved results
-can be added for comparison. Use the plot toolbar to save a figure. Advanced tree
-builds likewise run on a cancelable worker with a capacity check. Their
-default is Strict axes. Every mode matches the same azimuths numbered a turn apart,
-such as -180 to 180 and 0 to 360. Intersect keeps only exact shared samples and the build
-summary states "N of M samples kept" for each input; a lone `HV` label is
-matched to a lone `VH` label (reciprocity) and the alias is recorded, while an
-input holding both cross-pols is matched exactly. Interpolate is only for
-Power + children and resamples their power, never their I/Q. It leaves out values
-beyond any input's range or in a hole of its sweep (two or more samples missing
-next to regular steps), and the build summary says how many. Untagged leaves
-default to Power +; a dataset tagged `combine_role=coherent` (including every
-GRIM coherent-subtract delta) defaults to Field +. The build summary also
-flags a Power + leaf that carries complete phase, a Field + contributor whose
-phase is identically 0, and phase-reference or polarization-basis differences
-between Field + contributors. Opposite declared time conventions
-(`exp(+jωt)` vs `exp(-jωt)`) stop a Field + build and a coherent subtraction.
+can be added for comparison. Use the plot toolbar to save a figure.
+
+Opposite declared time conventions (`exp(+jωt)` vs `exp(-jωt)`) stop a coherent sum
+or subtraction.
 
 GHOST 2-D `amplitude_version` is provenance, not an eligibility requirement.
 Subtraction uses the supplied complex samples even with mixed or absent
@@ -1530,11 +1516,10 @@ machine-readable replay check is required.
 
 ## Dataset files
 
-Files can be dropped onto the main dataset table or the Assembly tree. The
-shared loader accepts `.grim`, native flat `.csv`, SENTRi `.csv`/`.txt`, CST
-`.csv`/`.cst_data`, theta/phi `.txt`, `.out`, Pioneer `.pio`/`.cmplx_di`,
-legacy `.ptm`, and Xpatch `.ss` files. Folder and headless loads use the same
-extension registry.
+Files can be dropped onto the main dataset table. The shared loader accepts
+`.grim`, native flat `.csv`, SENTRi `.csv`/`.txt`, CST `.csv`/`.cst_data`,
+theta/phi `.txt`, `.out`, Pioneer `.pio`/`.cmplx_di`, legacy `.ptm`, and Xpatch
+`.ss` files. Folder and headless loads use the same extension registry.
 
 Text tables are read as UTF-8 (with or without a byte-order mark) or as UTF-16
 when the file starts with a UTF-16 byte-order mark. Any other encoding (for

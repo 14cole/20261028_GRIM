@@ -17,7 +17,6 @@ from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 from GRIM_Backend.assembly.model import is_estimate
-from GRIM_Backend.assembly.tree import _HOLE_STEPS, _sweep_holes
 from GRIM_Backend.assembly.vehicle_ui import part_label
 
 
@@ -195,6 +194,25 @@ def _read_response_cut(path, *, frequency, elevation, polarization, cancel_check
 def _look(azimuths):
     """Azimuths as looks: -180 and 180 are the same one."""
     return np.round(np.mod(azimuths, 360.), 6) % 360.
+
+
+_HOLE_STEPS = 2.5
+
+
+def _sweep_holes(ordered) -> np.ndarray:
+    """Which intervals of an increasing axis are holes, not a coarse step.
+
+    The two steps on either side set the scale, so a sweep may change from fine
+    to coarse. Two of them must be comparable: with one, a lone sample between
+    two holes would make each hole look usual beside the other. An end step is
+    taken to go on once past the end, so two coarse steps there are enough and
+    two samples alone are never a hole.
+    """
+
+    steps = np.diff(ordered)
+    around = np.concatenate([[0.0], steps[:1], steps, steps[-1:], [0.0]])
+    beside = np.stack([around[:-4], around[1:-3], around[3:-1], around[4:]])
+    return steps > _HOLE_STEPS * np.sort(beside, axis=0)[-2]
 
 
 def _around(azimuths):

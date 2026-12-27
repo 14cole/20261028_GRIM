@@ -1211,11 +1211,6 @@ class GridAxesMixin:
         return np.asarray(output_values), matched_indices
 
     @classmethod
-    def _axis_intersection(cls, axis_arrays, tol=1e-6):
-        common, _indices = cls._common_axis_alignment(axis_arrays, tol=tol)
-        return common
-
-    @classmethod
     def _ensure_grids(cls, grids):
         checked = []
         for grid in grids:
