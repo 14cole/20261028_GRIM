@@ -1,37 +1,24 @@
 # UPD-127: legends, gray texts on Windows Classic, and FREDDY's messages
 
 - **First version:** `e28f1ac4`, one commit on `main` 460a9a27.
+- **Revised version:** `6839d271` corrects the FREDDY messages, and `01f55a2a` one test.
 
-**State: one correction is needed, because a FREDDY message can end GRIM. Everything else is right.**
+**State: right, and merged into `main` as aeed4cb4, together with UPD-128 and UPD-130.**
 
-## To correct: a FREDDY message can end GRIM
+## Found in the first version, and corrected in `6839d271`: a FREDDY message could end GRIM
 
-A long FREDDY run can end at any moment, and then its message comes up. With this update the message belongs to the window that is active at that moment. Two progress windows of GRIM close by themselves while the message is still open. They take the message with them, and GRIM ends at once: whatever isn't saved is lost.
+A long FREDDY run can end at any moment, and then its message comes up. In the first version the message belonged to the window that was active at that moment. Two progress windows of GRIM close by themselves while the message is still open. They took the message with them, and GRIM ended at once. Now the message belongs to the main window. This never reached `main`.
 
 [message_while_busy.py](message_while_busy.py), in the real window, on Linux and on Windows 10 and 11:
 
-| FREDDY's run ends while | `main` | UPD-127 | Proposed correction |
+| FREDDY's run ends while | `main` before | First version | Revised version |
 | --- | --- | --- | --- |
 | Assembly builds a vehicle ("Combining response grids…") | Right | **GRIM ends** | Right |
 | Plotting makes an animation of a sweep and the encoder is at work | Right | **GRIM ends** | Right |
 | Plotting exports a sweep as pictures | Right, the export waits | Right, the export waits | Right, the export waits |
 | GRIM is minimized | Right | Right | Right |
 
-The proposed correction is in `_MessageBox._parent` in `tools/FREDDY/ibc/ui_controls.py`. The message belongs to the main window instead of a progress window:
-
-```python
-if kw.get("parent"):
-    return kw["parent"]
-window = QApplication.activeWindow()
-# A progress window closes by itself and would destroy the message with it.
-while window is not None and not isinstance(window, QMainWindow) and window.parentWidget() is not None:
-    window = window.parentWidget().window()
-# No window is active if a long run ends while the user works in another program.
-return window or next((w for w in QApplication.topLevelWidgets()
-                       if isinstance(w, QMainWindow) and w.isVisible()), None)
-```
-
-It also needs a test: a progress window over a main window that closes and deletes itself while the message is open.
+A new test holds a progress window over a main window, which closes and deletes itself while the message is open.
 
 ## Right
 
@@ -48,7 +35,7 @@ Every tab was compared by picture before and after ([every_tab_in.py](every_tab_
 
 ## Tests
 
-The tested version is `main` 460a9a27 with this update.
+The three Plotting updates UPD-127, 128 and 130 were tested together, on `main` 460a9a27.
 
-- Linux: 94 of 94 files, 1,057 tests, 6 of them new. All 2,312 recorded results are the same as in `main`.
-- Windows: 80 of 80 test files and 14 of 14 probes. GHOST's folder alone is right. Random use: 7,141 actions without an error. The scripts of UPD-126 for legends, bars and texts are right on Windows 10 and 11.
+- Linux: 94 of 94 files, 1,063 tests, 12 of them new. All 2,312 recorded results are the same as in `main`.
+- Windows: 80 of 80 test files and 14 of 14 probes. GHOST's folder alone is right. Random use: 9,012 actions without an error. The scripts of the three updates are right on Windows 10 and 11.
