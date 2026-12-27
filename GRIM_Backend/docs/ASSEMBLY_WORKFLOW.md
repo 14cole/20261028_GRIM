@@ -276,8 +276,9 @@ to check when it was chosen for a line in another way.
 ### On the surface or floating
 
 GRIM measures how far each point is from the surface, and each line between its points, as soon as the CSV is
-chosen. The window and the part's page say "All 5 points are on the surface", or
-which point is off and by how much. In the 3-D view a red dot marks the place. The allowed
+chosen. The window says "All 5 points are on the surface", or which point is off and by how
+much, and later the part's page does so too. In the 3-D view a badge says "ALL ON THE SURFACE" or
+"NOT ALL ON THE SURFACE", and a red dot marks each place that is off. The allowed
 distance is the one of the build, 1 mm or less: at a high frequency a smaller distance matters.
 The vehicle is not built while a part floats.
 

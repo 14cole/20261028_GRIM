@@ -1526,6 +1526,7 @@ if GUI_AVAILABLE:
             )
             self._preview_state = "empty"
             self._preview_stage = "none"
+            self._on_surface = None
             self.set_preview_stage("none")
             for group_id in self.model.group_ids:
                 self._add_artist(self.model.group(group_id))
@@ -1680,7 +1681,7 @@ if GUI_AVAILABLE:
             )
             self._draw_mark()
             current_feedback = self.feedback_text
-            self.set_preview_stage(self._preview_stage)
+            self.set_preview_stage(self._preview_stage, self._on_surface)
             self.set_feedback(self._preview_state, current_feedback)
             self._request_draw()
 
@@ -2178,8 +2179,12 @@ if GUI_AVAILABLE:
 
             return self._preview_stage
 
-        def set_preview_stage(self, stage: str) -> None:
-            """Label input-only, validated, or stale geometry on the canvas."""
+        def set_preview_stage(self, stage: str, on_surface: bool | None = None) -> None:
+            """Label input-only, validated, or stale geometry on the canvas.
+
+            ``on_surface`` says of input-only geometry whether its points and
+            lines lie on the body's surface; None where that is not known.
+            """
 
             normalized = str(stage).strip().lower()
             labels = {
@@ -2189,7 +2194,11 @@ if GUI_AVAILABLE:
                     self._theme["accent"],
                 ),
                 "input": (
-                    "PLACEMENTS NOT CHECKED YET",
+                    "ALL ON THE SURFACE",
+                    self._theme["foreground"],
+                    self._theme["accent"],
+                ) if on_surface else (
+                    "PLACEMENTS NOT CHECKED YET" if on_surface is None else "NOT ALL ON THE SURFACE",
                     "#fde68a" if self._is_dark_theme else "#92400e",
                     "#f59e0b" if self._is_dark_theme else "#b45309",
                 ),
@@ -2210,6 +2219,7 @@ if GUI_AVAILABLE:
                 )
             text, foreground, border = labels[normalized]
             self._preview_stage = normalized
+            self._on_surface = on_surface
             self._stage_artist.set_text(text)
             self._stage_artist.set_color(foreground)
             self._stage_artist.get_bbox_patch().set_edgecolor(border)
@@ -2845,8 +2855,13 @@ if GUI_AVAILABLE:
         def _on_checks_stale(self) -> None:
             """The geometry is still right, but its placement checks are not."""
 
-            if self.scene_canvas.preview_stage == "validated":
-                self.scene_canvas.set_preview_stage("input")
+            if self.scene_canvas.preview_stage in {"input", "validated"}:
+                self.scene_canvas.begin_scene_updates()
+                try:
+                    self._mark_loose_places()
+                    self.scene_canvas.set_preview_stage("input", self._tell("placements_on_surface"))
+                finally:
+                    self.scene_canvas.end_scene_updates()
 
         def _apply_display_units(self, index: int) -> None:
             units = self.cmb_display_units.itemData(int(index))
@@ -3540,16 +3555,10 @@ if GUI_AVAILABLE:
                 if line_ids:
                     self.bind_tree_item_groups(line_root, line_ids)
 
-                loose = self._loose_places()
-                if len(loose):
-                    self.add_points(
-                        _LOOSE_GROUP_ID, loose, label="Off the surface", color=_LOOSE_COLOR,
-                        size=70.0, depthshade=False)
-                    scene_ids.append(_LOOSE_GROUP_ID)
-
                 if scene_ids:
                     self.bind_tree_item_groups(root, scene_ids)
                 self._feature_preview_group_ids = set(scene_ids)
+                self._mark_loose_places()
                 tree.expandItem(root)
                 tree.expandItem(point_root)
                 tree.expandItem(line_root)
@@ -3558,7 +3567,7 @@ if GUI_AVAILABLE:
                 if not scene_ids and self._preview_hint:
                     self.scene_canvas.set_feedback("empty", self._preview_hint)
                 self.scene_canvas.set_preview_stage(
-                    preview_stage if scene_ids else "none"
+                    preview_stage if scene_ids else "none", self._tell("placements_on_surface")
                 )
                 if scene_ids:
                     counts = [
@@ -3594,11 +3603,23 @@ if GUI_AVAILABLE:
             chooser = getattr(self._feature_controls, "part_color", None)
             return chooser(kind, name) if callable(chooser) else part_color(kind, 0)
 
-        def _loose_places(self) -> Sequence[np.ndarray]:
-            """Where points and lines are too far off the surface of the body."""
+        def _mark_loose_places(self) -> None:
+            """Draw a red dot where a point or line is too far off the surface."""
 
-            tell = getattr(self._feature_controls, "loose_places", None)
-            return tell() if callable(tell) else ()
+            if _LOOSE_GROUP_ID in self.scene_model.group_ids:
+                self.scene_model.remove_group(_LOOSE_GROUP_ID)
+                self._feature_preview_group_ids.discard(_LOOSE_GROUP_ID)
+            loose = self._tell("loose_places")
+            if loose:
+                self.add_points(_LOOSE_GROUP_ID, loose, label="Off the surface", color=_LOOSE_COLOR,
+                                size=70.0, depthshade=False)
+                self._feature_preview_group_ids.add(_LOOSE_GROUP_ID)
+
+        def _tell(self, name: str) -> Any:
+            """What the controls know of the points and lines on the surface; None without them."""
+
+            tell = getattr(self._feature_controls, name, None)
+            return tell() if callable(tell) else None
 
         def _turned_lines(self, dataset_id: str, line_ids: Sequence[str]) -> Sequence[bool]:
             """Which of the prepared paths run from the end of their line to its start."""

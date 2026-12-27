@@ -769,6 +769,11 @@ class VehicleAssemblyUiMixin:
         return [offsets.places[number] for offsets in self.surface_offsets().values()
                 for number in offsets.beyond(limit)]
 
+    def placements_on_surface(self):
+        """Whether all points and lines of the drawn vehicle are on the surface; None if not known."""
+
+        return not self.loose_places() if self.surface_offsets() else None
+
     def turned_lines(self, name, line_ids):
         """Which of the prepared lines run backward: flipped ones, and mirror images of the others."""
 

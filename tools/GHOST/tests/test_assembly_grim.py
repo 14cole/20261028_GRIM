@@ -1931,6 +1931,15 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(self.next_step, f"1 thing left: {said}.")
         self.assertFalse(panel.build_button.isEnabled())
         self.assertEqual(self.loose_marks(), [[0.1, 0.25, 0.104]])
+        badge = lambda: self.canvas._stage_artist.get_text()
+        self.assertEqual(badge(), "NOT ALL ON THE SURFACE")
+        # The marks follow the distance that the build accepts, under Checks and options.
+        panel.phase_tol.setValue(60.0)
+        for limit, count, text in ((0.3, 0, "ALL ON THE SURFACE"), (0.04, 1, "NOT ALL ON THE SURFACE")):
+            panel.skin_tol.setValue(limit)
+            self.assertEqual((len(self.loose_marks()), badge()), (count, text))
+        panel.skin_tol.setValue(0.001 / 0.0254)
+        panel.phase_tol.setValue(15.0)
         panel.show_part("body")
         panel._fix_next_requirement()
         self.assertEqual(panel._selected_part, ("line", "door"))
@@ -1950,6 +1959,7 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertEqual([row[:2] for row in self.line_rows()["door"]], list(zip(self.DOOR, self.DOOR[1:])))
         self.assertEqual((controls["placement"].text(), self.loose_marks()), ("1 line, on the surface", []))
+        self.assertEqual(badge(), "ALL ON THE SURFACE")
         self.assertFalse(shown("notice") or shown("fix"))
         # Points are told in the same way.
         self.drop("buttons.csv", "button.grim")

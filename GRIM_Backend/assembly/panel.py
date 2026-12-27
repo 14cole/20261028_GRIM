@@ -1673,8 +1673,9 @@ if GUI_AVAILABLE:
 
             self.preview_help_label = QLabel(
                 "The view shows where each part is, in the colors of the parts list. "
-                "Its badge says whether the placements have been checked against the "
-                "body: distance to the skin, outward normals and matching responses. "
+                "Its badge says whether the points and lines are on the surface, and after "
+                "a check or a build that all placements were checked: distance to the skin, "
+                "outward normals and matching responses. "
                 "With Display → Show orientation frames, magenta arrows are normals and "
                 "lavender arrows are the points' roll references; along a line, cyan +t "
                 "follows increasing segment_index and blue +b is the across-line axis "

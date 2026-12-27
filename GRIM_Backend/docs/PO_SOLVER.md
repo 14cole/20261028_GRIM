@@ -143,8 +143,8 @@ The run takes about twice as long as PO alone, plus GHOST's time for each freque
 about 8 seconds at 1 GHz, 25 seconds at 4 GHz and 3 minutes at 10 GHz. The tab counts both in.
 
 To isolate a feature that goes all the way around, such as a ring gap, use GHOST itself: solve the
-outline with and without the gap. In the Assembly tab, **+ Add part → Gap or seam** adds the
-difference of the two to the body.
+outline with and without the gap. Drop the two results on the Assembly tab, and it adds their
+difference to the body.
 
 ## The mesh
 
