@@ -51,7 +51,7 @@ if what == 'make':
             set_response('point', name, f'{name}.grim')
         panel.show_part('point', 'ball')
         controls = panel.vehicle_feature_controls['point']
-        controls['mirror'].setChecked(True); settle()
+        getattr(controls['mirror'], 'box', controls['mirror']).setChecked(True); settle()
         panel.show_part('point', 'wire')
         choose(controls['model'], False) if controls['model'].findData(False) >= 0 else print('   illumination:', [controls['model'].itemData(i) for i in range(controls['model'].count())])
         panel.model.set_part_settings('point', 'wire', gain_db=-6.) if hasattr(panel.model, 'set_part_settings') else None

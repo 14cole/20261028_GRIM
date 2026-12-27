@@ -58,7 +58,7 @@ with p.step('views'):
 with p.step('drawn again'):                         # Every way that draws the vehicle anew, with something hidden.
     click_eye(named('latch'))
     for name, change in (('units', lambda: (choose(panel.coordinate_units, 'meters'), choose(panel.coordinate_units, 'inches'))), ('use', lambda: (use(named('joint'), False), use(named('joint'), True))),
-                         ('mirror', lambda: panel.show_part(*named('seam')) or [panel.vehicle_feature_controls['line']['mirror'].setChecked(on) for on in (True, False)]),
+                         ('mirror', lambda: panel.show_part(*named('seam')) or [getattr(panel.vehicle_feature_controls['line']['mirror'], 'box', panel.vehicle_feature_controls['line']['mirror']).setChecked(on) for on in (True, False)]),
                          ('no body', lambda: (browse(panel.surface_picker, 'rocket.stl'), choose(panel.surface_units, 'inches')))):
         change()
         settle()

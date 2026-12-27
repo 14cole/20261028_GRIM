@@ -370,8 +370,12 @@ def random_(number):
         elif kind == 'mirror':                      # The copies on the other side belong to their part.
             key = named(str(rng.choice(['latch', 'seam', 'joint'])))
             panel.show_part(*key)
-            box = panel.vehicle_feature_controls[key[0]]['mirror']
+            choice = panel.vehicle_feature_controls[key[0]]['mirror']
+            box = getattr(choice, 'box', choice)    # Before UPD-144 there was only the check box, for x.
             box.setChecked(not box.isChecked())
+            if box is not choice and box.isChecked():
+                settle()
+                choice.axes[str(rng.choice(list('xyz')))].click()
         elif kind == 'detail':
             box = space.cmb_triangle_detail
             box.setCurrentIndex(int(rng.integers(box.count())))

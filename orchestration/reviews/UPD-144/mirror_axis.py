@@ -50,12 +50,12 @@ def whole(choice, name):
 
 
 def row_picture(choice, name):
-    around = choice.parentWidget()
-    place = choice.mapTo(around, choice.rect().topLeft())
+    around, page_ = choice.window(), choice.parentWidget()
+    place, left = choice.mapTo(around, choice.rect().topLeft()), page_.mapTo(around, page_.rect().topLeft())
     grab = around.grab()
     ratio = grab.devicePixelRatio()
     from PySide6.QtCore import QRect
-    grab.copy(QRect(0, max(0, int((place.y() - 40) * ratio)), grab.width(), int((choice.height() + 80) * ratio))).save(str(pictures / f'{name}.png'))
+    grab.copy(QRect(*(int(each * ratio) for each in (left.x(), max(0, place.y() - 40), page_.width(), choice.height() + 80)))).save(str(pictures / f'{name}.png'))
 
 
 def looks_():
@@ -68,7 +68,9 @@ def looks_():
             settle()
             choice = page(kind)
             panel._part_scrolls[kind].ensureWidgetVisible(choice)
-            p.pump()
+            settle()
+            panel._part_scrolls[kind].ensureWidgetVisible(choice)          # The page can grow when it is shown for the first time.
+            settle()
             whole(choice, f'{theme}, {name}, off')
             row_picture(choice, f'{short} {name} off')
             choice.box.click()
@@ -385,7 +387,7 @@ def headless_():
     from GRIM_Backend.datasets.grid import RcsGrid
     made = [name for name in ('by_command.grim',) if (p.work / name).exists()]
     if made:
-        second = RcsGrid.load(str(p.work / made[0])).rcs
+        second = RcsGrid.load(str(p.work / made[0])).rcs / np.sqrt(4. * np.pi)              # as build() gives it
         say(np.array_equal(np.asarray(first), np.asarray(second)), f'both fields are the same, {np.abs(np.asarray(first) - np.asarray(second)).max():.1e} apart')
     else:
         print('new files', sorted(each.name for each in p.work.glob('*.grim')), flush=True)
@@ -412,19 +414,19 @@ def older_():
     panel.show_part(*named('latch'))
     say(says(page('point')) == ('x', 'x', {True}), f'a vehicle of a version before opens with {says(page("point"))}')
     say(np.array_equal(build('older.grim'), field_), 'and gives the same field')
+    told = []
+    panel.build_failed.connect(told.append)
     for word, said in (('"w"', 'mirror must be'), ('1', 'mirror must be'), ('null', 'mirror must be'), ('""', 'mirror must be'), ('["x"]', 'mirror must be')):
         bad_one = p.work / 'bad.assembly.json'
         bad_one.write_text(text.replace('"mirror": "x"', f'"mirror": {word}', 1))
         before = [part.key for part in panel.vehicle_parts()]
-        failures = []
-        try:
-            panel._load_recipe_file(str(bad_one))
-        except Exception as error:
-            failures.append(str(error))
+        panel._recipe_dirty = False
+        told.clear()
+        panel._load_recipe_file(str(bad_one))
         settle()
-        failures.append(space.lbl_status.text() if hasattr(space, 'lbl_status') else '')
-        failures.append(panel.status_label.text())
-        say(any(said in each for each in failures) and [part.key for part in panel.vehicle_parts()] == before, f'a vehicle with mirror {word}: {[each for each in failures if each][:3]}'[:420])
+        shown = panel.status_label.text(), window.status.currentMessage()
+        say(len(told) == 1 and said in told[0] and any(told[0] in each for each in shown) and [part.key for part in panel.vehicle_parts()] == before,
+            f'a vehicle with mirror {word}: told {told}, under the parts {shown[0]!r}, in the status bar {shown[1]!r}, the vehicle before stays'[:600])
 
 
 for part in mine_144:

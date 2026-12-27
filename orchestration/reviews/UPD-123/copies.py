@@ -127,7 +127,7 @@ with p.step('mirrored'):
     one_side = [((.05, -.1, .1), UP, 20.), ((.2, -.3, .02), (1, 0, 0), None), ((0., .3, .4), UP, None)]
     add_copies('latch', 'latch.grim', rows(one_side), 'x,y,z,angle')
     panel.show_part('point', 'latch')
-    panel.vehicle_feature_controls['point']['mirror'].setChecked(True)
+    getattr(panel.vehicle_feature_controls['point']['mirror'], 'box', panel.vehicle_feature_controls['point']['mirror']).setChecked(True)
     settle()
     flip = np.diag([-1., 1., 1.])
     total = build('mirrored.grim') - BODY

@@ -27,9 +27,11 @@ In the real window on Linux, and on Windows Server 2022 and 2025 ([nothing_commo
 
 ## For later
 
-- **The plot from before stays** below "Analysis unavailable: …". For example, I/Q overlay still shows the last two datasets while the line says that the chosen ones have nothing in common. This is older. The session asks the owner about it.
-- **"Analysis unavailable: …" is hard to read on Windows Classic**, see [the page about such texts](../warning_colors/README.md).
-- **Trifles:** with Hold, a dataset B with nothing in common gets an entry in the legend, but no curve. And if the common samples have no data in one of the files, the plot is empty, and only Results says "6 / 0" common and usable samples.
+All of these are corrected now ([UPD-138, 140 and 141](../UPD-138/README.md)):
+
+- **The plot from before stayed** below "Analysis unavailable: …". For example, I/Q overlay still showed the last two datasets while the line said that the chosen ones have nothing in common.
+- **"Analysis unavailable: …" was hard to read on Windows Classic.**
+- **Trifles:** with Hold, a dataset B with nothing in common got an entry in the legend, but no curve. And if the common samples have no data in one of the files, the plot was empty, and only Results said "6 / 0" common and usable samples.
 
 ## Tests
 

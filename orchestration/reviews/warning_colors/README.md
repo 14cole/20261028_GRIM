@@ -1,7 +1,7 @@
 # Warnings and errors that are hard to read on Windows Classic
 
 - **Version:** `main` 0a22ef08, checked on 2026-12-27.
-- **Points 1 to 3 are corrected** in `main` 3cb0dc15 ([UPD-139](../UPD-139/README.md)). **Point 4** is corrected in UPD-140, which is being reviewed.
+- **All four points are corrected**: 1 to 3 in `main` 3cb0dc15 ([UPD-139](../UPD-139/README.md)), and 4 in `main` ba301056 ([UPD-140](../UPD-138/README.md)).
 
 These texts had fixed colors that were chosen for the dark themes. Windows Classic has light backgrounds, #d4d0c8 and white. The numbers are the contrast between a text and what is behind it: 1 can't be seen, and 4.5 is the least for normal letters in the usual accessibility rules.
 

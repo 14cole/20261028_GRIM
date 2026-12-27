@@ -123,7 +123,7 @@ with p.step('copies of it'):
             print(f'    not moved: off by {np.abs(added - want).max() / np.abs(want).max():.2f} of the peak, nothing is said:', not said_about_moves())
     verdict('the build says how far the part was moved', any('0.3, -0.2, 0.1' in line for line in said_about_moves()), said_about_moves())
     panel.show_part('point', 'latch')
-    panel.vehicle_feature_controls['point']['mirror'].setChecked(True)
+    getattr(panel.vehicle_feature_controls['point']['mirror'], 'box', panel.vehicle_feature_controls['point']['mirror']).setChecked(True)
     settle()
     try:
         flip = np.diag([-1., 1., 1.])
