@@ -1428,7 +1428,7 @@ class PanelLegends(WindowTestCase):
         self.show_view("phase_analysis", view)
 
         def curves():
-            return window.plot_figure.axes[number].lines
+            return window.plot_figure.axes[number].get_legend_handles_labels()[0]
 
         def names():
             window.plot_canvas.draw()
@@ -1466,7 +1466,7 @@ class PanelLegends(WindowTestCase):
         assert_same_colors()
         window._remove_plot_dataset(key)
         self.assertIsNone(names())
-        # Ten cuts have different colors, and one that is drawn again keeps its own.
+        # Ten cuts have different colors, also with many markers on them, and one that is drawn again keeps its own.
         grid = window.table.item(0, 0).data(Qt.UserRole)
         self.add(RcsGrid(np.arange(9.0), [0.0], grid.frequencies, ["HH"], rcs=np.tile(grid.rcs[:1, :, :, :1], (9, 1, 1, 1)),
                          units=grid.units), "nine")
@@ -1476,6 +1476,8 @@ class PanelLegends(WindowTestCase):
             window.list_az.item(azimuth).setSelected(True)
             self.settle()
             self.show_view("phase_analysis", view)
+            for sample in (5, 15, 25):
+                window._add_plot_marker(curves()[-1], sample)
         self.assertEqual(len(curves()), 10)
         color = curves()[-1].get_color()
         for azimuth in (0, 8):
@@ -1487,6 +1489,12 @@ class PanelLegends(WindowTestCase):
             self.show_view("phase_analysis", view)
         self.assertEqual(len(curves()), 10)
         self.assertEqual(curves()[-1].get_color(), color)
+        # In a low window, there is room for both legends below each other only.
+        window.plot_figure.set_dpi(100)
+        for height in (720, 640):
+            window.resize(1280, height)
+            self.settle()
+            self.assertEqual(len(names()), 10)
 
     def test_y_labels_stay_apart(self):
         for size in ((1500, 900), (1280, 720)):
