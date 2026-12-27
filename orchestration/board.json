@@ -29,7 +29,7 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "area": "Assembly",
       "branch": "claude/youthful-gates-63eksi",
-      "doing": "The Assembly and PO Solver tabs. UPD-148 and 151 wait for corrections, all its other updates are in `main`.",
+      "doing": "The Assembly and PO Solver tabs. UPD-148 waits for a correction, UPD-151 goes with it, all its other updates are in `main`.",
       "comment": 8013205219
     },
     {
@@ -43,7 +43,7 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "area": "Plotting, ISAR",
       "branch": "claude/great-wozniak-0th2pz",
-      "doing": "The Plotting tab with ISAR. UPD-149 and 150 are being tested, all its other updates are in `main`.",
+      "doing": "The Plotting tab with ISAR. UPD-149, 150 and 152 are being tested, all its other updates are in `main`.",
       "comment": 8013334578
     },
     {
@@ -2121,11 +2121,11 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly: the files of a part dropped again update that part",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "a37a3ed776f16841e0d1af67ba2830a15a3531a3",
+      "sha": "f9a27bfba28325c2a18c01a9f52d470f6d117d8c",
       "state": "Changes requested",
-      "next": "Two lines that share a pair of 2-D files, and two parts that share a CSV: only the first one is updated",
-      "comment": 8130835605,
-      "base": "619d84ea712fd9ceb500b52663f025b3dadf11d1"
+      "next": "With 2-D files named like skin.grim and skin_2.grim, a line can get the wrong skin when they are dropped again",
+      "comment": 8131708961,
+      "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     },
     {
       "id": "UPD-149",
@@ -2135,7 +2135,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "74ee362910d2fe4fa33acf270f1cee80a62ad917",
       "state": "In review",
-      "next": "Being tested on Linux, then on Windows",
+      "next": "Being tested on Linux and Windows",
       "comment": 8130889308,
       "base": "95c238c859a3f442865f67b12376d7fb5eaa337f"
     },
@@ -2147,7 +2147,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "e47ca90c496a7f3928bc77d606303b91cfbe0dd4",
       "state": "In review",
-      "next": "Being tested on Linux, then on Windows",
+      "next": "Being tested on Linux and Windows",
       "comment": 8131213000,
       "base": "ab360727e919857298e7086333fcb71fa8361779"
     },
@@ -2157,11 +2157,23 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly: a line that is on the vehicle already is not added again",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "dd5c379851c7189bfb784b2427b61bf837af2c82",
-      "state": "Changes requested",
-      "next": "A seam on the other side of a plate without thickness is refused",
-      "comment": 8131231757,
+      "sha": "f9a27bfba28325c2a18c01a9f52d470f6d117d8c",
+      "state": "In review",
+      "next": "Right on Linux. It goes into main together with UPD-148",
+      "comment": 8131708961,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
+    },
+    {
+      "id": "UPD-152",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Plotting: with Hold, the slider's curve keeps one color of its own",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "fa121e20825add2bbc9b0f4c320705d29c82326b",
+      "state": "In review",
+      "next": "Being tested on Linux and Windows",
+      "comment": 8131541455,
+      "base": "ab360727e919857298e7086333fcb71fa8361779"
     }
   ],
   "waiting": [],
@@ -2402,7 +2414,9 @@
     8130835605,
     8130889308,
     8131213000,
-    8131231757
+    8131231757,
+    8131541455,
+    8131708961
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

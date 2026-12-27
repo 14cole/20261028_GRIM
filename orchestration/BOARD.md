@@ -48,10 +48,11 @@ Last updated 2026-12-27 21:51 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`a37a3ed7`](https://github.com/14cole/20261028_GRIM/commit/a37a3ed776f16841e0d1af67ba2830a15a3531a3) | Changes requested | Two lines that share a pair of 2-D files, and two parts that share a CSV: only the first one is updated |
-| UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`74ee3629`](https://github.com/14cole/20261028_GRIM/commit/74ee362910d2fe4fa33acf270f1cee80a62ad917) | In review | Being tested on Linux, then on Windows |
-| UPD-150 | **Plotting, ISAR** · Plotting: with Hold, the slider never removes a held curve | [`e47ca90c`](https://github.com/14cole/20261028_GRIM/commit/e47ca90c496a7f3928bc77d606303b91cfbe0dd4) | In review | Being tested on Linux, then on Windows |
-| UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`dd5c3798`](https://github.com/14cole/20261028_GRIM/commit/dd5c379851c7189bfb784b2427b61bf837af2c82) | Changes requested | A seam on the other side of a plate without thickness is refused |
+| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`f9a27bfb`](https://github.com/14cole/20261028_GRIM/commit/f9a27bfba28325c2a18c01a9f52d470f6d117d8c) | Changes requested | With 2-D files named like skin.grim and skin_2.grim, a line can get the wrong skin when they are dropped again |
+| UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`74ee3629`](https://github.com/14cole/20261028_GRIM/commit/74ee362910d2fe4fa33acf270f1cee80a62ad917) | In review | Being tested on Linux and Windows |
+| UPD-150 | **Plotting, ISAR** · Plotting: with Hold, the slider never removes a held curve | [`e47ca90c`](https://github.com/14cole/20261028_GRIM/commit/e47ca90c496a7f3928bc77d606303b91cfbe0dd4) | In review | Being tested on Linux and Windows |
+| UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`f9a27bfb`](https://github.com/14cole/20261028_GRIM/commit/f9a27bfba28325c2a18c01a9f52d470f6d117d8c) | In review | Right on Linux. It goes into main together with UPD-148 |
+| UPD-152 | **Plotting, ISAR** · Plotting: with Hold, the slider's curve keeps one color of its own | [`fa121e20`](https://github.com/14cole/20261028_GRIM/commit/fa121e20825add2bbc9b0f4c320705d29c82326b) | In review | Being tested on Linux and Windows |
 
 ## Skeptical review of `main`
 
@@ -150,9 +151,9 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. UPD-148 and 151 wait for corrections, all its other updates are in `main`. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. UPD-148 waits for a correction, UPD-151 goes with it, all its other updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. UPD-149 and 150 are being tested, all its other updates are in `main`. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. UPD-149, 150 and 152 are being tested, all its other updates are in `main`. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |
 
 ---

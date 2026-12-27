@@ -6,6 +6,7 @@ FILES is a folder that UPD-123/rocket_files.py has written.
 
 each       a changed CSV with its response: no window, the settings stay, and the built field is that of a vehicle put together anew
 pair       lines whose response is the difference of two 2-D files: solved again, one line and two lines that share them
+numbered   the same with files whose own names end in a number, such as skin.grim and skin_2.grim
 shared     parts that share a CSV or a response, dropped together
 saved      a saved vehicle that is opened again, also after its folder was moved
 stale      a response that was solved again and is dropped with a CSV that stayed the same, after the vehicle was built
@@ -160,6 +161,36 @@ def pair():
     flat('skin_with_gap.grim', 4.)
     drop(['door.csv', 'hatch.csv', *both, 'rocket.grim', 'rocket.stl'])
     say(not windows and held('door') == held('hatch') == 4, f'the whole vehicle dropped after the files were solved again: {names()}, hold {held("door")} and {held("hatch")} times the gap, windows {windows}, status {panel.status_label.text()!r}')
+
+
+def numbered():
+    """The difference of two files is called WITH_minus_WITHOUT.grim, and _2 stands behind it if that name was taken."""
+    def two_skins():
+        fresh_files()
+        for old in D.glob('*_minus_*'):
+            old.unlink()
+        flat('skin.grim', 0.), flat('skin_2.grim', .5), flat('gap_a.grim', 1.), flat('gap_b.grim', 2.)
+        side('door.csv', 3.93701, (27., 4., -27.)), side('hatch.csv', -3.93701, (20., 4., -20.))
+        empty()
+
+    everything = ['door.csv', 'gap_a.grim', 'hatch.csv', 'gap_b.grim', 'skin.grim', 'skin_2.grim']
+    two_skins()
+    add_it(['door.csv', 'gap_a.grim', 'skin.grim'], 'door'), add_it(['hatch.csv', 'gap_b.grim', 'skin_2.grim'], 'hatch')
+    say((held('door'), held('hatch')) == (1, 1.5), f'each line with a skin of its own: {names()}, hold {held("door")} and {held("hatch")} times the gap')
+    kept = names()
+    for order in (everything, everything[::-1]):
+        drop(order)
+        say(not windows and (held('door'), held('hatch')) == (1, 1.5), f'dropped again as {order}: {names()}, hold {held("door")} and {held("hatch")} times the gap (1 and 1.5 are right), windows {windows}')
+    # The door is solved again, so that its second difference has the number 2, too.
+    two_skins()
+    add_it(['door.csv', 'gap_a.grim', 'skin.grim'], 'door')
+    flat('gap_a.grim', 3.)
+    drop(['door.csv', 'gap_a.grim', 'skin.grim'])
+    say(held('door') == 3, f'the door solved again: {names()}, holds {held("door")} times the gap')
+    add_it(['hatch.csv', 'gap_b.grim', 'skin_2.grim'], 'hatch')
+    for order in (everything, everything[::-1]):
+        drop(order)
+        say(not windows and (held('door'), held('hatch')) == (3, 1.5), f'dropped again as {order}: {names()}, hold {held("door")} and {held("hatch")} times the gap (3 and 1.5 are right), windows {windows}')
 
 
 def shared():
