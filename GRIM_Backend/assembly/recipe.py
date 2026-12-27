@@ -6,13 +6,14 @@ from __future__ import annotations
 
 from GRIM_Backend.assembly.gaps import RING_FILES, normalize_rings, ring_files
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files
-from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_point_sources, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
+from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_point_sources, normalize_response_settings, parse_body_turn, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
 
 import json
 import os
 from pathlib import Path
 import tempfile
 from typing import Any, Mapping
+import zipfile
 
 
 def _recipe_target_path(value: str | Path) -> Path:
@@ -140,7 +141,7 @@ def feature_assembly_recipe_payload(
         "point_response_settings": normalize_response_settings(values.point_response_settings, "point"),
         "line_response_settings": normalize_response_settings(values.line_response_settings, "line"),
         **{key: getattr(values, key) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
-        "nose_azimuth_deg": parse_nose_azimuth(values.nose_azimuth_deg),
+        "body_turn_deg": parse_body_turn(values.body_turn_deg),
         "base_grim": relative(values.base_grim),
         "output_grim": relative(values.output_grim),
         "coordinate_units": str(values.coordinate_units),
@@ -301,6 +302,36 @@ def _recipe_id_set(value: Any, label: str) -> set[str]:
             f"Assembly recipe {label} contains a blank or duplicate ID."
         )
     return result
+
+def _turn_of_an_earlier_vehicle(values: FeatureAssemblyValues, nose: Any) -> tuple[float | None, bool]:
+    """The body's turn that builds a vehicle as before version 13, and whether nobody entered it.
+
+    ``nose`` is the azimuth of the mesh's +y axis in the body's file. If it was left blank it was 0,
+    unless the file says it, and a file with the axes of the mesh has it at 90. What the file says
+    in its parts or its history did not count.
+    """
+    from GRIM_Backend.assembly.calculation.body_axes import (
+        MESH_AXES_AZIMUTH_DEG, recorded_azimuth_of_file, turn_from_mesh,
+    )
+
+    entered = parse_body_turn(nose)
+    if entered is not None:
+        return turn_from_mesh(entered), False
+
+    def recorded(path, **which):
+        try:
+            return recorded_azimuth_of_file(path, **which)
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+            return None
+
+    if (not values.base_grim or not Path(values.base_grim).is_file()
+            or recorded(values.base_grim, parts=False) is not None or recorded(values.base_grim) == 0.0):
+        return None, False
+    counts = (values.point_locations_csv or values.line_locations_csv
+              or any(ring["enabled"] for ring in values.rings)
+              or any(piece["enabled"] and recorded(piece["response"]) is not None for piece in values.pieces))
+    return (-MESH_AXES_AZIMUTH_DEG, True) if counts else (None, False)
+
 
 def read_feature_assembly_recipe(
     path: str | Path,
@@ -470,7 +501,7 @@ def read_feature_assembly_recipe(
         normal_tol_deg=normal_tol,
         allow_legacy_base_metadata=raw_values["allow_legacy_base_metadata"],
         **{key: parse_study_samples(raw_values.get(key)) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
-        nose_azimuth_deg=parse_nose_azimuth(raw_values.get("nose_azimuth_deg")),
+        body_turn_deg=parse_body_turn(raw_values.get("body_turn_deg")),
         require_feature_manifests=raw_values["require_feature_manifests"],
         require_body_mesh_certification=raw_values["require_body_mesh_certification"],
         base_dir=None,
@@ -502,6 +533,11 @@ def read_feature_assembly_recipe(
             for name, source in normalize_point_sources(raw_values.get(key, {})).items()
         } for key in ("point_sources", "line_sources")},
     )
+
+    kept_turn = None
+    if version < 13:
+        values.body_turn_deg, kept = _turn_of_an_earlier_vehicle(values, raw_values.get("nose_azimuth_deg"))
+        kept_turn = values.body_turn_deg if kept else None
 
     current_sources = {
         (role, dataset_id): path_value
@@ -580,4 +616,5 @@ def read_feature_assembly_recipe(
             str(wing.get("name", "Wing")) for wing in raw_values.get("wings") or ()
             if isinstance(wing, Mapping) and wing.get("enabled", True)
         ),
+        kept_turn_deg=kept_turn,
     )

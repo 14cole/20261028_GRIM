@@ -33,7 +33,6 @@ from GRIM_Backend.assembly.calculation.workload import (
 )
 from GRIM_Backend.geometry.frames import (
     CAD2AXIS,
-    AXIS_AZ_DEG,
     AXIS_EL_DEG,
     ROLL_DEG,
     scale_for,
@@ -208,8 +207,8 @@ class FeatureAssemblyRequest:
     study_azimuths_deg: 'Optional[tuple[float, ...]]' = None
     study_elevations_deg: 'Optional[tuple[float, ...]]' = None
 
-    # Azimuth, in the external body's own data, at which the radar sees the
-    # nose (CAD +y). None means azimuth 0, or the attitude the file records.
+    # Azimuth, in the external body's own data, of the mesh's +y axis (the nose).
+    # None means as the file records it, else 90: the file has the axes of the mesh.
     nose_azimuth_deg: 'Optional[float]' = None
 
     # Per-response controls; omitted settings preserve existing recipe results.
@@ -3961,6 +3960,9 @@ def bor_shadow_triangles(profile, *, max_sag_m, normal_tolerance_deg):
     return triangles[valid], {"azimuth_sector_count": count, "maximum_radial_sag_m": radius*(1-math.cos(math.pi/count)), "source": "authoritative embedded BoR profile"}
 
 
+from GRIM_Backend.assembly.calculation.body_axes import (
+    MESH_AXES_AZIMUTH_DEG, attitudes_of_parts, counts_as_phi, recorded_azimuth, turn_from_mesh,
+)
 from GRIM_Backend.assembly.calculation.pieces import active_pieces, bind_pieces, piece_record
 from GRIM_Backend.assembly.calculation.preparation import (
     capture_assembly_sources,
@@ -4043,14 +4045,14 @@ def _apply_response_settings(request, placements):
     return effective
 
 
-def _requested_nose_azimuth(value):
+def _requested_azimuth(value):
     if value is None:
         return None
     if isinstance(value, bool):
-        raise ValueError("Nose azimuth must be a number of degrees.")
+        raise ValueError("The azimuth of the mesh's +y axis must be a number of degrees.")
     angle = float(value)
     if not math.isfinite(angle) or abs(angle) > 360.0:
-        raise ValueError("Nose azimuth must be between -360 and 360 degrees.")
+        raise ValueError("The azimuth of the mesh's +y axis must be between -360 and 360 degrees.")
     return angle
 
 
@@ -4106,52 +4108,37 @@ def _moved_part_notes(sources):
     return notes
 
 
-def _nose_azimuth_advisories(base_payload, records, label, *, requested, used,
-                             frame_reviewed, estimated=False):
-    """Say what the feature azimuth rests on when the body file cannot.
+def _turned(axis_az_deg):
+    turn = turn_from_mesh(axis_az_deg)
+    return f"turned by {turn:g} deg from the mesh" if turn else "not turned from the mesh"
 
+
+def _body_axes_advisories(base_payload, records, label, *, requested, used, frame_reviewed):
+    """Say what the azimuth of the parts rests on when the body file cannot.
+
+    ``requested`` is the entered azimuth of the mesh's +y axis, and ``used`` the one that counts.
     ``frame_reviewed`` means a reviewed binding ties this body file to the mesh.
-    ``estimated`` means the PO solver recorded ``used``, and the file was changed since.
     """
 
-    advisories = []
-    earlier = set()
-    for record in records:
-        try:
-            earlier.add(float(record["vehicle_attitude_deg"]["axis_az_deg"]))
-        except (KeyError, TypeError, ValueError):
-            continue
-    changed = sorted(angle for angle in earlier
-                     if not same_body_angle("axis_az_deg", angle, used))
-    if changed:
-        advisories.append(
-            f"{label}: features already in this file were placed with the nose at "
-            f"azimuth {', '.join(f'{angle:g}' for angle in changed)} deg, and this "
-            f"build uses {used:g} deg. Set Nose azimuth to the same value unless "
-            "the file's azimuths were changed since."
-        )
+    others = sorted({turn_from_mesh(angle) for angle in attitudes_of_parts(records)
+                     if not same_body_angle("axis_az_deg", angle, used)})
+    if others:
+        return [
+            f"{label} holds parts that were placed with it turned by {', '.join(f'{turn:g}' for turn in others)} deg "
+            f"from the mesh. This build takes it as {_turned(used)}. Enter the same turn for the body, unless the "
+            "azimuths of the file were changed since."]
+    recorded = recorded_azimuth(base_payload)
     if requested is not None:
-        return advisories
-    source = _optional_scalar_text(base_payload, "source_format", label) or ""
-    if any(name in source.casefold() for name in ("sentri", "theta/phi")):
-        advisories.append(
-            f"{label}: this response came from a theta/phi solver table ({source}), "
-            "whose azimuth is phi measured from the solver's +x axis, but no nose "
-            "azimuth was set, so azimuth 0 is taken as the nose (CAD +y). If the "
-            "solver model used the CAD axes, the "
-            "features are 90 deg out of place: set Nose azimuth to 90. Enter 0 to "
-            "confirm the present setting."
-        )
-    elif not changed and not frame_reviewed:
-        advisories.append(
-            f"{label}: azimuth {used:g} is taken as the nose (CAD +y), with azimuth "
-            "increasing toward the left side. "
-            + ("The PO solver wrote it so, but the file was changed since. "
-               if estimated else "The file does not state this. ")
-            + f"If it is right, enter {used:g} as the body's Nose azimuth to confirm it. If "
-            "not, enter the azimuth of the nose."
-        )
-    return advisories
+        return [] if recorded is None or same_body_angle("axis_az_deg", recorded, used) else [
+            f"{label} says that it is {_turned(recorded)}, but it was entered as {_turned(used)}. "
+            "Leave the entry blank to go by the file."]
+    same = (f"{label} is taken to have the same axes as the mesh: azimuth 0 is +x and 90 is +y. "
+            "If its model was turned before it was solved, enter the turn under the body's More options.")
+    if counts_as_phi(base_payload):
+        return [RecordNote(same)]
+    return [] if frame_reviewed else [
+        f"{same} The file does not say how it counts azimuth. Enter 0 to confirm this, or -90 if its azimuth 0 "
+        "is at +y."]
 
 
 def prepare_feature_assembly(
@@ -4210,7 +4197,7 @@ def prepare_feature_assembly(
     )
 
     embedded_grid = load_body_requested_radar_grid(str(sources.base))
-    nose_azimuth = _requested_nose_azimuth(request.nose_azimuth_deg)
+    nose_azimuth = _requested_azimuth(request.nose_azimuth_deg)
     pre_validation_warnings: 'list[str]' = []
     if declares_v_up_basis(base_payload, sources.base.name):
         pre_validation_warnings.append(
@@ -4236,7 +4223,7 @@ def prepare_feature_assembly(
     }
     profile: 'Optional[np.ndarray]' = None
     estimate = mesh_estimate_record(base_payload)
-    estimate_nose = nose_azimuth_of(base_payload)
+    file_azimuth = recorded_azimuth(base_payload)
     if embedded_grid is not None:
         profile = load_body_profile_grim(
             str(sources.base), require_feature_surface=bool(sources.active_features))
@@ -4245,9 +4232,8 @@ def prepare_feature_assembly(
             "axis_az_deg", nose_azimuth, grid["axis_az_deg"]
         ):
             raise ValueError(
-                f"{sources.base.name}: Nose azimuth {nose_azimuth:g} deg conflicts "
-                f"with the BoR body's own record ({float(grid['axis_az_deg']):g} "
-                "deg). Leave Nose azimuth blank for this body."
+                f"{sources.base.name} records how it lies on the mesh, and it is not {_turned(nose_azimuth)}. "
+                "Leave the body's turn from the mesh blank."
             )
         base_grid_contract = {
             "schema": "ghost.assembly-base-grid-contract.v1",
@@ -4262,7 +4248,7 @@ def prepare_feature_assembly(
         external_attitude = {
             "axis_az_deg": (
                 nose_azimuth if nose_azimuth is not None
-                else estimate_nose if estimate_nose is not None else float(AXIS_AZ_DEG)
+                else file_azimuth if file_azimuth is not None else MESH_AXES_AZIMUTH_DEG
             ),
             "axis_el_deg": float(AXIS_EL_DEG),
             "roll_deg": float(ROLL_DEG),
@@ -4281,12 +4267,11 @@ def prepare_feature_assembly(
     if recorded is not None:
         angles, origins = recorded
         if embedded_grid is None:
-            # Zero-valued module defaults request the base field's orientation.
-            configured = {key: value for key, value in external_attitude.items() if value != 0.0}
+            # What was not entered goes by the orientation of the base field.
+            configured = {key: value for key, value in external_attitude.items()
+                          if value != 0.0 and key != "axis_az_deg"}
             if nose_azimuth is not None:
                 configured["axis_az_deg"] = nose_azimuth
-            elif estimate_nose is not None:         # the expansion was told, or read it there
-                configured.pop("axis_az_deg", None)
             check_line_expansion_attitude(angles, configured, sources.base)
         grid.update(angles)
         assumed = sorted(key for key, source in origins.items() if source == "assumed")
@@ -4305,19 +4290,18 @@ def prepare_feature_assembly(
             f"The body response is a physical-optics estimate from the mesh {estimate.get('mesh')}, "
             f"not a full-wave result: {what_is_counted(estimate)}. The vehicle is an estimate too."))
     if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
-            "axis_az_deg", nose_azimuth, estimate_nose):
+            "axis_az_deg", nose_azimuth, nose_azimuth_of(base_payload)):
         raise ValueError(
-            f"{sources.base.name}: Nose azimuth {nose_azimuth:g} deg does not fit this "
-            f"estimate, which has the nose at azimuth {estimate_nose:g}. "
-            "Leave Nose azimuth blank.")
+            f"{sources.base.name} records how it lies on the mesh, and it is not {_turned(nose_azimuth)}. "
+            "Leave the body's turn from the mesh blank.")
     if body_moved:
         pre_validation_warnings.append(
             f"{sources.base.name} was {_moved_in_vehicle(body_move, grid)}. The mesh and the parts must have "
             "their origin there too.")
     nose_azimuth_source = (
         "body file" if embedded_grid is not None or recorded is not None or estimate_unchanged
-        else "assumed" if nose_azimuth is None
-        else "stated"
+        else "stated" if nose_azimuth is not None
+        else "assumed" if file_azimuth is None else "body file"
     )
     if embedded_grid is None:
         base_grid_contract = validate_assembly_base_grid_metadata(
@@ -4402,11 +4386,11 @@ def prepare_feature_assembly(
         sources.prepared_input_sources[f"part {piece.file}"] = {"path": piece.path, "sha256": digest}
         piece_records.append(piece_record(piece, sources.prepared_source_sha256))
         pre_validation_warnings.extend(piece.advisories(
-            body_samples, body_channels, RecordNote, nose_known=nose_azimuth_source == "body file"))
+            body_samples, body_channels, RecordNote, body_known=nose_azimuth_source == "body file"))
         pre_validation_warnings.extend(_unstated_base_metadata(piece.unsaid, piece.file, f"{piece.name} is"))
         if phase_center_words(piece.moved_m):
             pre_validation_warnings.append(RecordNote(
-                f"{piece.file} was {_moved_in_vehicle(piece.moved_m, {**grid, **(piece.attitude or {})})}. "
+                f"{piece.file} was {_moved_in_vehicle(piece.moved_m, {**grid, **piece.used_attitude})}. "
                 "Its origin is now there."))
     if bound_pieces and request.require_feature_manifests:
         pre_validation_warnings.append(
@@ -4486,16 +4470,17 @@ def prepare_feature_assembly(
             host_minimum_radius_m=request.host_minimum_radius_m,
         )
     )
-    if nose_azimuth_source != "body file" and (
-            sources.active_features or rings_selected or pieces_selected):
-        pre_validation_warnings.extend(_nose_azimuth_advisories(
+    # It does not matter to a part that stays where it was solved and counts azimuth as the body does.
+    if nose_azimuth_source != "body file" and (sources.active_features or rings_selected or any(
+            piece.attitude is not None or piece.counts_as_phi != counts_as_phi(base_payload)
+            for piece in bound_pieces)):
+        pre_validation_warnings.extend(_body_axes_advisories(
             base_payload, existing_feature_records, sources.base.name,
             requested=nose_azimuth, used=float(grid["axis_az_deg"]),
             frame_reviewed=(
                 placements.surface_geometry_contract.get("status")
                 == "reviewed_exact_file_binding"
             ),
-            estimated=estimate_nose is not None,
         ))
     validation_warnings = pre_validation_warnings + list(contract_warnings)
     validation_warnings.extend(assembly_sampling_warnings(grid, placements.lines, placements.points))

@@ -128,7 +128,7 @@ from GRIM_Backend.assembly.model import (
 from GRIM_Backend.assembly.skin_view import solid_skin
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
-from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS, normalize_response_settings, parse_nose_azimuth
+from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS, kept_turn_text, normalize_response_settings, parse_body_turn
 
 
 _GUI_IMPORT_ERROR: Exception | None = None
@@ -1105,20 +1105,6 @@ if GUI_AVAILABLE:
             self.body_response_summary.setTextInteractionFlags(Qt.TextSelectableByMouse)
             self.body_response_summary.setObjectName("featureHint")
             body_form.addRow(self.body_response_summary)
-            self.nose_azimuth = QLineEdit(body_group)
-            self.nose_azimuth.setPlaceholderText("Blank: as recorded, else 0")
-            self.nose_azimuth.setToolTip(
-                "Azimuth in the body data at which the radar sees the nose "
-                "(CAD +y). It places point and line features at the right "
-                "azimuth; the body data itself is not changed.\n"
-                "0: azimuth starts at the nose (GRIM and GHOST).\n"
-                "90: azimuth is phi measured from CAD +x, the usual case for "
-                "SENTRi and other solvers run in the CAD axes.\n"
-                "Azimuth must increase from the nose toward the left side. "
-                "Leave this blank for a BoR body or a result of the PO Solver tab; the file "
-                "records the value."
-            )
-            body_form.addRow("Nose azimuth (deg):", self.nose_azimuth)
             body_form.addRow("Surface mesh:", self.surface_picker)
             body_form.addRow("Mesh units:", self.surface_units)
             self.surface_dimensions_label = QLabel(body_group)
@@ -1145,6 +1131,16 @@ if GUI_AVAILABLE:
                 "turned the right way on their own."
             )
             body_form.addRow(self.flip_normals)
+            self.body_turn = QLineEdit(body_more)
+            self.body_turn.setPlaceholderText("Blank: same axes as the mesh")
+            self.body_turn.setToolTip(
+                "Leave this blank if the response and the mesh have the same axes, whichever way "
+                "the vehicle points. A file that records its own axes is read that way.\n"
+                "If the model was turned before it was solved, enter by how much, "
+                "counterclockwise seen from above.\n"
+                "-90: azimuth 0 of the file is at the mesh's +y axis."
+            )
+            body_form.addRow("Turned from mesh (deg):", self.body_turn)
             binding_box = QWidget(body_group)
             binding_layout = QVBoxLayout(binding_box)
             binding_layout.setContentsMargins(0, 0, 0, 0)
@@ -1622,7 +1618,7 @@ if GUI_AVAILABLE:
             self.phase_tol.valueChanged.connect(self._mark_checks_stale)
             self.normal_tol.valueChanged.connect(self._mark_checks_stale)
             self.shadow_bias.editingFinished.connect(self._mark_checks_stale)
-            self.nose_azimuth.editingFinished.connect(self._mark_checks_stale)
+            self.body_turn.editingFinished.connect(self._mark_checks_stale)
             self.validation_profile.currentIndexChanged.connect(
                 self._validation_profile_changed
             )
@@ -1843,13 +1839,15 @@ if GUI_AVAILABLE:
             if not self._confirm_dirty_recipe("load another recipe"):
                 return
             try:
-                self._say_what_is_left_out(self.load_recipe_path(path))
+                self._say_what_differs(self.load_recipe_path(path))
             except Exception as exc:
                 self._show_error(str(exc))
 
-        def _say_what_is_left_out(self, loaded: LoadedFeatureAssemblyRecipe) -> None:
-            """A vehicle saved with a wing part opens without it."""
+        def _say_what_differs(self, loaded: LoadedFeatureAssemblyRecipe) -> None:
+            """What differs from when an earlier vehicle was saved."""
 
+            if loaded.kept_turn_deg is not None:
+                QMessageBox.information(self, "Turned from mesh", kept_turn_text(loaded.kept_turn_deg))
             if loaded.wings_left_out:
                 QMessageBox.information(
                     self, "Wing left out",
@@ -1915,7 +1913,7 @@ if GUI_AVAILABLE:
                     loaded = self.load_recipe_path(path)
                     self._draft_path, self._recipe_path = Path(path), None
                     self._update_recipe_status()
-                    self._say_what_is_left_out(loaded)
+                    self._say_what_differs(loaded)
                 except Exception as exc:
                     self._show_error(str(exc))
 
@@ -1967,9 +1965,11 @@ if GUI_AVAILABLE:
                 self.surface_units.setCurrentIndex(surface_index)
                 self.flip_normals.setChecked(values.flip_surface_normals)
                 self.shadow.setChecked(values.shadow)
-                self.nose_azimuth.setText(
-                    "" if values.nose_azimuth_deg is None else format(values.nose_azimuth_deg, ".17g")
+                self.body_turn.setText(
+                    "" if values.body_turn_deg is None else format(values.body_turn_deg, ".17g")
                 )
+                if values.body_turn_deg:
+                    self.body_more_section.header.setChecked(True)
                 for key, control in self.study_fields.items():
                     selected = getattr(values, key)
                     control.setText(format_study_samples(selected))
@@ -2505,8 +2505,8 @@ if GUI_AVAILABLE:
             self.effective_physics_label.setText(
                 "Effective settings — "
                 f"body shadowing: {shadow_state}; mesh normals: {normals_state}; "
-                "nose azimuth: "
-                + ("not set" if values.nose_azimuth_deg is None else f"{values.nose_azimuth_deg:g}°")
+                "body turned from mesh: "
+                + ("not entered" if values.body_turn_deg is None else f"{values.body_turn_deg:g}°")
                 + "; "
                 f"skin distance ≤ {values.skin_tol_m / UNIT_SCALE_M['inches']:.6g} in; "
                 f"two-way phase error ≤ {values.skin_phase_tol_deg:.4g}°; "
@@ -2649,10 +2649,10 @@ if GUI_AVAILABLE:
                 except ValueError:
                     settings_ready = False
             try:
-                parse_nose_azimuth(self.nose_azimuth.text())
-                nose_ready = True
+                parse_body_turn(self.body_turn.text())
+                turn_ready = True
             except ValueError:
-                nose_ready = False
+                turn_ready = False
             self.build_summary_label.setVisible(
                 has_placements and (point_current or line_current)
             )
@@ -2672,7 +2672,7 @@ if GUI_AVAILABLE:
                     surface_units_ready,
                     binding_status.ready or not has_enabled_features,
                     settings_ready,
-                    nose_ready,
+                    turn_ready,
                 )
             )
             validation_current = bool(
@@ -2699,7 +2699,7 @@ if GUI_AVAILABLE:
                         (
                             ("GHOST feature backend", service_ready, True),
                             ("Clean-body response", body_ready and not channel_problem, True),
-                            ("Nose azimuth valid", nose_ready, True),
+                            ("Body turn valid", turn_ready, True),
                             (
                                 "Surface mesh",
                                 surface_ready,
@@ -2758,8 +2758,8 @@ if GUI_AVAILABLE:
                 (has_body, "Clean-body response", "choose the body's response file, or solve its mesh in the PO Solver tab"),
                 (body_ready or not has_body, "Clean-body response", base_preflight.summary),
                 (not channel_problem, "Clean-body response", channel_problem),
-                (nose_ready, "Nose azimuth valid",
-                 "enter the nose azimuth as a number, or leave it blank"),
+                (turn_ready, "Body turn valid",
+                 "enter the turn from the mesh as a number, or leave it blank"),
                 (surface_ready, "Surface mesh",
                  "choose the body's surface mesh (.stl, .facet, .exo or .e)"),
                 (surface_units_ready or not surface_ready, "Surface mesh units",
@@ -2786,10 +2786,10 @@ if GUI_AVAILABLE:
                 (has_output, "Output response selected", "choose where to save the result"),
                 (output_ready or not has_output, "Output response selected",
                  "save the result under a name that is not one of the inputs"),
-                (not input_error or not (nose_ready and settings_ready), "Study scope",
+                (not input_error or not (turn_ready and settings_ready), "Study scope",
                  input_error),
             )
-            body_rows = {"Clean-body response", "Nose azimuth valid", "Surface mesh",
+            body_rows = {"Clean-body response", "Body turn valid", "Surface mesh",
                          "Surface mesh units", "Reviewed solve ↔ mesh binding"}
             self._part_problems = {
                 **{("body", ""): text.rstrip(".") for row, text in reversed(issues) if row in body_rows},
@@ -3170,7 +3170,7 @@ if GUI_AVAILABLE:
             values.surface_units = str(self.surface_units.currentData())
             values.flip_surface_normals = self.flip_normals.isChecked()
             values.shadow = self.shadow.isChecked()
-            values.nose_azimuth_deg = parse_nose_azimuth(self.nose_azimuth.text())
+            values.body_turn_deg = parse_body_turn(self.body_turn.text())
             bias = self.shadow_bias.text().strip()
             try:
                 values.shadow_bias_m = None if not bias else float(bias) * UNIT_SCALE_M["inches"]

@@ -34,6 +34,7 @@ from GRIM_Backend.assembly.model import (
     format_assembly_work_estimate,
 )
 from GRIM_Backend.assembly.recipe import read_feature_assembly_recipe
+from GRIM_Backend.assembly.values import kept_turn_text
 
 
 @dataclass(frozen=True)
@@ -136,6 +137,7 @@ def prepare_recipe(
         plan=plan,
         # A placement left out by a name that the CSV no longer has is built again.
         source_warnings=(*(loaded.source_warnings or ()),
+                         *(() if loaded.kept_turn_deg is None else (kept_turn_text(loaded.kept_turn_deg),)),
                          *getattr(model, "membership_advisories", ())),
         validation_warnings=warnings,
         review_required=review and bool(warnings),

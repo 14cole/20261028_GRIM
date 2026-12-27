@@ -9,7 +9,6 @@ CAD2AXIS = np.array([[0.0, 0.0, 1.0],
                      [0.0, 1.0, 0.0]])
 
 
-AXIS_AZ_DEG = 0.0
 AXIS_EL_DEG = 0.0
 ROLL_DEG = 0.0
 

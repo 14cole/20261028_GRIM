@@ -60,8 +60,8 @@ def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, An
     return result
 
 
-def parse_nose_azimuth(value: Any) -> float | None:
-    """Blank, or the body azimuth in degrees at which the radar sees the nose."""
+def parse_body_turn(value: Any) -> float | None:
+    """Blank, or how far the body's file is turned from the mesh in degrees."""
     if value is None or (isinstance(value, str) and not value.strip()):
         return None
     try:
@@ -69,8 +69,16 @@ def parse_nose_azimuth(value: Any) -> float | None:
     except (TypeError, ValueError):
         angle = math.nan
     if not math.isfinite(angle) or abs(angle) > 360.0:
-        raise ValueError("Nose azimuth must be blank or a number from -360 to 360 degrees.")
+        raise ValueError("The body's turn from the mesh must be blank or a number from -360 to 360 degrees.")
     return angle
+
+
+def kept_turn_text(turn: float) -> str:
+    """Why a vehicle from before version 13 has a turn that nobody entered."""
+    return (f"This vehicle was saved without saying how its body's file lies on the mesh. It keeps what it was "
+            f"built with: turned from the mesh by {turn:g} deg, so that azimuth 0 is at +y. If the file and the "
+            "mesh have the same axes, as when both come from one mesh, clear Turned from mesh in the body's "
+            "More options.")
 
 
 def normalize_point_sources(sources: Any) -> dict[str, dict[str, Any]]:
@@ -116,9 +124,9 @@ class FeatureAssemblyValues:
     study_frequencies_ghz: tuple[float, ...] | None = None
     study_azimuths_deg: tuple[float, ...] | None = None
     study_elevations_deg: tuple[float, ...] | None = None
-    # Azimuth in the body data at which the radar sees the nose. None means
-    # azimuth 0, or the attitude the body file records.
-    nose_azimuth_deg: float | None = None
+    # How far the body's file is turned from the mesh, counterclockwise seen from above.
+    # None means as the file records it, else not turned: both have the same axes.
+    body_turn_deg: float | None = None
     base_dir: str | None = None
     point_datasets: dict[str, str] = field(default_factory=dict)
     line_datasets: dict[str, str] = field(default_factory=dict)
@@ -147,3 +155,5 @@ class LoadedFeatureAssemblyRecipe:
     source_warnings: tuple[str, ...] = ()
     # Names of the wings that a vehicle saved as parts. They belong in the body's mesh now.
     wings_left_out: tuple[str, ...] = ()
+    # The turn that a vehicle from before the default was "same axes as the mesh" keeps, if it has to.
+    kept_turn_deg: float | None = None

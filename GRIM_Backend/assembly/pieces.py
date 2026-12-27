@@ -65,7 +65,8 @@ def _problem(name, response, body, looks, nose_azimuth_deg):
     try:
         piece = backend.Piece(name, response[0])
         if body is not None:
-            piece.on_grid(backend.grid_of_body(body[0], *looks, nose_azimuth_deg=nose_azimuth_deg))
+            piece.on_grid(backend.grid_of_body(body[0], *looks, nose_azimuth_deg=nose_azimuth_deg),
+                          body_turned=nose_azimuth_deg is not None)
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         return str(exc).removeprefix(f"Part {name!r}: ").rstrip(".")
     return ""

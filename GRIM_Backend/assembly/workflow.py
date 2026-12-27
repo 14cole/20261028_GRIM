@@ -62,7 +62,7 @@ class AssemblyWorkflowMixin:
             'GHOST feature backend': (body, self.base_picker),
             'Body-only baseline when no features enabled': (body, self.base_picker),
             'Clean-body response': (body, self.base_picker), 'Surface mesh': (body, self.surface_picker),
-            'Nose azimuth valid': (body, self.nose_azimuth),
+            'Body turn valid': (body, self.body_turn),
             'Surface mesh units': (body, self.surface_units),
             'Reviewed solve ↔ mesh binding': (body, self.check_surface_binding_button),
             'Placement coordinate units': (None, self.coordinate_units),
