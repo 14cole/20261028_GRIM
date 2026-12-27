@@ -204,8 +204,9 @@ class Skin:
 
         A mesh stands for a round surface that its triangles only touch: the direction of one is
         off by up to half its angle to the next. Here it is that of the mean slope within a small
-        circle, unless an edge of the body is near, or the round surface would be more than
-        ``limit`` off the triangle. Then the triangle is meant as it is.
+        circle, unless an edge of the body is near, or the round surface would be more than twice
+        ``limit`` off the triangle. Then the triangle is meant as it is. From once to twice
+        ``limit`` the turn fades out, by the same share all over a triangle.
         """
 
         if self.surface is None:
@@ -228,12 +229,15 @@ class Skin:
             _distances, feet, facing, _faces = self.surface.nearest(around.reshape(-1, 3))
             feet, facing = feet.reshape(around.shape), facing.reshape(around.shape)
             alike = np.einsum("ijk,ik->ij", facing, up)
-            smooth = alike.min(axis=1) > math.cos(math.radians(_ROUND))
+            bend = np.arccos(np.clip(alike.min(axis=1), -1.0, 1.0))
+            smooth = bend < math.radians(_ROUND)
             # The mean slope within a circle is the sum of the heights around it, each times its direction.
             heights = np.einsum("ijk,ijk->ij", feet - around, facing)[smooth] / alike[smooth]
             slope = 2.0 / _AROUND * np.einsum("ij,ijk->ik", heights, rays[left[smooth]]) / size[smooth, None]
-            lean = np.linalg.norm(slope, axis=1)
-            turned = (lean > 1e-9) & (0.25 * lean * size[smooth] <= limit)      # not where the skin is flat
+            # A round surface over a piece this wide that bends so much toward the next is that high above it.
+            height = bend[smooth] * radius[left[smooth]] / 8.0
+            slope *= np.clip(2.0 - height / max(limit, 1e-12), 0.0, 1.0)[:, None]
+            turned = np.linalg.norm(slope, axis=1) > 1e-9       # not where the skin is flat
             chosen = left[smooth][turned]
             outward[chosen] -= slope[turned]
             outward[chosen] /= np.linalg.norm(outward[chosen], axis=1)[:, None]

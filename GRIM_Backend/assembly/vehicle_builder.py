@@ -22,7 +22,7 @@ from .model import (
     UNIT_SCALE_M, _resolved_user_path, coerce_feature_workflow,
 )
 from .gaps import (
-    as_sentence, highest_frequency_ghz, normalize_rings, response_traits, ring_problem, subtract_gap,
+    as_sentence, frequencies_ghz, normalize_rings, response_traits, ring_problem, subtract_gap,
 )
 from .line_points import (
     Skin, check_lines, fitting_units, lay_line, line_rows, placed_offsets, read_lines,
@@ -239,7 +239,8 @@ def prepare_replaced_rows(values, kind, dataset_id, rows, *, directory, service)
     first = next((index for index, row in enumerate(before) if row[1] == dataset_id), len(kept))
     used, names = {row[0] for row in kept}, {}
     for row in rows:
-        if row[0] not in names:
+        # The rows of one line are its segments. Each point is a copy of its own, whatever it is called.
+        if kind == "point" or row[0] not in names:
             names[row[0]] = _unique_name(row[0], used)
             used.add(names[row[0]])
         row[0], row[1] = names[row[0]], dataset_id
@@ -247,13 +248,15 @@ def prepare_replaced_rows(values, kind, dataset_id, rows, *, directory, service)
     excluded = (candidate_values.excluded_point_placement_ids if kind == "point"
                 else candidate_values.excluded_line_ids)
     old, new = _places(before, kind, dataset_id), _places(rows, kind, dataset_id)
-    # Copies without a name are numbered. Where some came or went, what is left out stays the one at that place.
+    # GRIM numbers copies of one name, or of none, in their order. So what is left out stays the one at
+    # that place. If none is there now, it has moved, and its name tells which one it is.
     left_out = set(old) & excluded
-    found = {name for name in new if new[name] in [old[each] for each in left_out]}
     excluded -= set(old)
-    excluded |= left_out if old.keys() == new.keys() else found
+    for name in left_out:
+        there = {each for each in new if new[each] == old[name]}
+        excluded |= there or ({name} if old.keys() == new.keys() else set())
     return _stage_rows(candidate_values, kind, kept[:first] + rows + kept[first:], directory=directory,
-                       service=service, dataset_id=dataset_id, instance_count=len(names))
+                       service=service, dataset_id=dataset_id, instance_count=len(new))
 
 
 # ---- the CSV that the points of a part came from ----------------------------
@@ -493,8 +496,8 @@ class VehicleBuilderMixin:
         """How far off the surface the build accepts a point or line."""
 
         values = self.model.values
-        highest = max(values.study_frequencies_ghz or (highest_frequency_ghz(
-            values.base_grim, base_dir=values.base_dir),))
+        highest = max(values.study_frequencies_ghz or frequencies_ghz(
+            values.base_grim, base_dir=values.base_dir) or (0.0,))
         phase = values.skin_phase_tol_deg / 720.0 * 0.299792458 / highest if highest > 0.0 else values.skin_tol_m
         return min(values.skin_tol_m, phase)
 
@@ -578,9 +581,11 @@ class VehicleBuilderMixin:
         problem = placed_problem(response, base_dir=self.model.values.base_dir)
         if problem:
             raise ValueError(as_sentence(problem))
+        rows = self._rows_of("point", found, name)
+        self._refuse_twice(response, rows)
         dataset_id = self.add_vehicle_feature({
             "kind": "point", "name": name, "response": response, "units": self.model.values.coordinate_units,
-            "rows": self._rows_of("point", found, name)})
+            "rows": rows})
         self._remember_source("point", dataset_id, path, onto_surface)
         if mirror:
             self._change_part_settings("point", mirror=True)
@@ -588,6 +593,18 @@ class VehicleBuilderMixin:
         self._announce(f"Added {part_label(dataset_id)} at {count} point{'' if count == 1 else 's'} of "
                        f"{Path(path).name}." + ("" if found.well else " " + found.text))
         return dataset_id
+
+    def _refuse_twice(self, response, rows):
+        """A response counts once at each point, whichever part it belongs to."""
+
+        place = lambda row: tuple(map(float, row[2:5]))
+        values, places = self.model.values, {place(row) for row in rows}
+        same = {name for name, other in values.point_datasets.items() if _same_file(
+            *(str(_resolved_user_path(path, base_dir=values.base_dir)) for path in (response, other)))}
+        for row in _read_rows(values, "point") if same else ():
+            if row[1] in same and place(row) in places:
+                raise ValueError(f"{Path(response).name} is at {', '.join(f'{each:g}' for each in place(row))} already, "
+                                 f"as {part_label(row[1])}.")
 
     def place_piece(self, name, path):
         """Put a copy of a 3-D part that stayed where it was solved at each point of a CSV instead."""

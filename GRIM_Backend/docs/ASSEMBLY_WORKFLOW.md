@@ -71,9 +71,11 @@ fitted one keeps fitting.
 | CSV of points, on a part in the list | The new points of that part |
 | `.assembly.json` | The vehicle that is open; files dropped with it are left out |
 
-Several CSVs at once are matched with their responses by file name. A CSV alone is asked about
-when it does not tell whether its points are a line or copies. One that a part already uses is
-read again.
+You can drop the files of a whole vehicle at once. Several CSVs are matched with their responses by
+file name: `latches.csv` goes with `latches.grim`, or else with `latch.grim`. A 3-D difference that
+no CSV wants stays where it was solved. If GRIM can't tell which files belong together, it leaves
+those out and the message at the end says which. A CSV alone is asked about when it does not tell
+whether its points are a line or copies. One that a part already uses is read again.
 
 As long as there is no body, a 3-D response becomes the body, unless it is a difference.
 GRIM asks before another body, or other points, replace the ones you have. It also asks
@@ -210,7 +212,8 @@ x,y,z,angle
 - On a vertical wall an angle seen from above does not tell up from down, and at the tip of the nose
   there is no way toward the nose. GRIM says so. Give the direction of +X there with the columns
   `roll_x, roll_y, roll_z`.
-- A `name` column names the copies. Other columns are left out.
+- A `name` column names the copies. Several may have the same name. Other columns are left out.
+- The response must hold every frequency of the body. If it does not, its row says which to add.
 
 One CSV belongs to one part. For latches and fasteners, make one for each. For a single copy the CSV has
 one row. The points are checked against the surface, as those of a line are: see

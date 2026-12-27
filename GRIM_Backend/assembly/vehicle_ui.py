@@ -8,12 +8,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+import re
 
 from .model import (
     FEATURE_RECIPE_SUFFIX, SURFACE_MESH_SUFFIXES,
     _path_key, is_estimate, response_summary,
 )
-from .gaps import as_sentence, is_ring_pair, response_traits, ring_problem, sort_pair
+from .gaps import (
+    as_sentence, frequencies_ghz, frequency_problem, is_ring_pair, response_traits, ring_problem, sort_pair,
+)
 from .line_points import csv_kind
 
 GOOD, TODO = "#22a45a", "#d97706"
@@ -56,6 +59,19 @@ def _same_file(one, other):
     """Whether two paths name one file. On Windows they can differ in slashes and capitals."""
 
     return one == other or bool(one and other) and _path_key(Path(one)) == _path_key(Path(other))
+
+
+def _words(path):
+    """The words in the name of a file, the same for one and for several."""
+
+    return [re.sub(r"(?<=.)(e?s|e)$", "", word) for word in re.findall(r"[^\W\d_]+|\d+", Path(path).stem.casefold())]
+
+
+def _is_named_after(csv, response):
+    """Whether the name of a CSV holds that of a response, as latches.csv and latch_points.csv hold latch."""
+
+    longer, own = _words(csv), _words(response)
+    return bool(own) and any(longer[at:at + len(own)] == own for at in range(len(longer)))
 
 
 def copy_dropped(event):
@@ -269,7 +285,7 @@ class VehicleAssemblyUiMixin:
         )
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
-        from .part_dialogs import COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT, IN_PLACE_TEXT, MIRROR_TEXT
+        from .part_dialogs import COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT, MIRROR_TEXT
         from .line_table import LineTable
 
         page = layout.parentWidget()
@@ -278,7 +294,6 @@ class VehicleAssemblyUiMixin:
         form.setContentsMargins(0, 0, 0, 0)
         form.setRowWrapPolicy(QFormLayout.WrapLongRows)
         points = picker_type(caption="Choose the CSV with the points", file_filter=CSV_FILTER, parent=host)
-        points.edit.setPlaceholderText(IN_PLACE_TEXT if kind == "point" else "Choose the CSV with the points")
         points.setToolTip(COPIES_HINT if kind == "point" else "The points that the 2-D response is expanded along.")
         points.editing_finished.connect(lambda: self._part_points_chosen(kind))
         response = picker_type(
@@ -573,6 +588,7 @@ class VehicleAssemblyUiMixin:
 
     def _refresh_feature_page(self, kind, name, part, unlocked):
         from .model import response_brief, response_summary
+        from .part_dialogs import IN_PLACE_TEXT, NO_POINTS_TEXT, SAVED_POINTS_HINT, SAVED_POINTS_TEXT
         controls = self.vehicle_feature_controls[kind]
         controls["form"].setVisible(bool(name))
         controls["unread"].setVisible(not name)
@@ -614,13 +630,15 @@ class VehicleAssemblyUiMixin:
         points = self.points_source(kind, name)
         if not controls["csv"].edit.hasFocus():
             controls["csv"].set_path(points)
-            controls["csv"].edit.setToolTip(points)
+            controls["csv"].edit.setToolTip(points or (SAVED_POINTS_HINT if members else ""))
         controls["csv"].setEnabled(unlocked)
         changed = (kind, name) in self.changed_sources()
         loose = offsets is not None and self._off_surface((kind, name))
         if offsets is not None and not loose:
             counted += ", on the surface"
         controls["placement"].setText(counted)
+        controls["csv"].edit.setPlaceholderText(
+            SAVED_POINTS_TEXT if members and not points else IN_PLACE_TEXT if kind == "point" else NO_POINTS_TEXT)
         controls["single"].setVisible(len(members) > 1)
         near = loose and abs(offsets.off).max() <= self._body_skin().near
         controls["notice"].setText(
@@ -721,6 +739,18 @@ class VehicleAssemblyUiMixin:
             found[kind, name] = (f"read {Path(self.points_source(kind, name)).name} again for {part_label(name)}, "
                                  "it was changed")
         return list(found.items())
+
+    def _narrow_responses(self):
+        """(part key, what to do) for the parts in use whose response lacks a frequency of the body."""
+
+        values = self.model.values
+        wanted = values.study_frequencies_ghz or frequencies_ghz(values.base_grim, base_dir=values.base_dir)
+        return [((kind, name), problem)
+                for kind, names, files in (
+                    ("point", self.model.active_point_dataset_ids(), values.point_datasets),
+                    ("line", self.model.active_line_dataset_ids(), values.line_datasets))
+                for name in names
+                if (problem := frequency_problem(files.get(name, ""), wanted, base_dir=values.base_dir))]
 
     def loose_places(self):
         """Where the points and lines of the drawn vehicle are too far off the surface, in meters."""
@@ -938,7 +968,12 @@ class VehicleAssemblyUiMixin:
                 "vehicle" if name.endswith(FEATURE_RECIPE_SUFFIX)
                 else "mesh" if name.endswith(SURFACE_MESH_SUFFIXES) else Path(name).suffix, []).append(path)
         if "vehicle" in kinds:
-            steps = [lambda: self._load_recipe_file(kinds["vehicle"][0])]
+            vehicle, *others = kinds["vehicle"] + [path for path in files if path not in kinds["vehicle"]]
+            steps = [lambda: self._load_recipe_file(vehicle)]
+            if others:
+                steps.append(lambda: self._tell_problem(
+                    f"A vehicle is opened alone. Drop {_short_names(others)} again to use "
+                    f"{'it' if len(others) == 1 else 'them'} too."))
         else:
             meshes = kinds.get("mesh", ())
             steps = [lambda: self._use_mesh(meshes[0])] if len(meshes) == 1 else []
@@ -955,7 +990,7 @@ class VehicleAssemblyUiMixin:
             steps += [lambda path=path: self._use_points_csv(
                 path, tables[path], pairs[path], part if len(files) == 1 else None) for path in tables]
             if len(meshes) > 1:
-                steps.append(lambda: self._show_error(self._which_one("the body's surface mesh", meshes)))
+                steps.append(lambda: self._tell_problem(self._which_one("the body's surface mesh", meshes)))
         self._waiting_files += steps
         self._use_waiting_files()
 
@@ -970,9 +1005,21 @@ class VehicleAssemblyUiMixin:
                 try:
                     self._waiting_files.pop(0)()
                 except Exception as exc:
-                    self._show_error(str(exc))
+                    self._tell_problem(exc)
         finally:
             self._using_files = False
+        if self._drop_problems and not self._waiting_files:
+            # What was left out has to be read, also when other files were taken after it.
+            told, said = " ".join(dict.fromkeys(self._drop_problems)), self.status_label.text()
+            self._drop_problems.clear()
+            self._announce(told if said in told else said if told in said else f"{told} {said}")
+
+    def _tell_problem(self, problem):
+        """Show why something was not done. While dropped files are taken it is said at the end once more."""
+
+        if self._using_files:
+            self._drop_problems.append(str(problem))
+        self._show_error(str(problem))
 
     @staticmethod
     def _which_one(what, paths):
@@ -1001,7 +1048,8 @@ class VehicleAssemblyUiMixin:
     def _with_their_points(self, tables, responses):
         """{CSV: responses that came with it}; these are taken out of the dropped ``responses``.
 
-        ``tables`` tells what the points of each CSV are for. The names decide first. Of what is
+        ``tables`` tells what the points of each CSV are for. The names decide first: the same one,
+        or a 3-D response that the CSV is named after, as latches.csv after latch.grim. Of what is
         left, a single CSV of its kind gets the responses of that kind. A response that may as
         well be the body is left out as long as there is no other body.
         """
@@ -1022,11 +1070,16 @@ class VehicleAssemblyUiMixin:
                     if each in held:
                         held.remove(each)
 
+        def fitting(kind):
+            return (*(flats if kind != "copies" else ()),
+                    *((solids if has_body or len(traits) > len(flats) + 1 else marked) if kind != "line" else ()))
+
         for csv, kind in tables.items():
-            pair(csv, [each for each in (
-                *(flats if kind != "copies" else ()),
-                *((solids if has_body or len(traits) > len(flats) + 1 else marked) if kind != "line" else ()),
-            ) if stem(each) == stem(csv)][:1])
+            pair(csv, [each for each in fitting(kind) if stem(each) == stem(csv)][:1])
+        for csv, kind in tables.items():
+            named = [each for each in fitting(kind) if not pairs[csv] and _is_named_after(csv, each)]
+            if len(named) == 1 and named[0] in solids:
+                pair(csv, named)
         for kind in ("line", "copies", "either"):
             left = [csv for csv in tables if tables[csv] == kind and not pairs[csv]]
             if len(left) != 1:
@@ -1267,7 +1320,7 @@ class VehicleAssemblyUiMixin:
                 picker.set_loaded_dataset_catalog(self._loaded_dataset_catalog)
             dialog.exec()
         except Exception as exc:
-            self._show_error(str(exc))
+            self._tell_problem(exc)
 
     def _add_when_drawn(self, add, entries):
         """Add a part; a drawing of the vehicle that began behind the window ends first."""

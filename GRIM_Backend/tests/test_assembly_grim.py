@@ -1871,6 +1871,10 @@ class PanelGuidance(BuildFiles):
             points = 0.1 * out + along
             self.assertGreater(off(tube.nearest(points)[1], out), 4.5)
             self.assertLess(off(tube.outward(points, limit=1e-3), out), 0.6)
+        # On coarse strips the direction is not round in the middle and flat at the edges: one rule for each strip.
+        coarse = wall(arc((0.0, 0.0), 0.12, 0.0, 360.0, 24), (0.0, 1.0))
+        self.assertGreater(off(coarse.nearest(1.2 * points)[1], out), 7.0)
+        self.assertLess(off(coarse.outward(1.2 * points, limit=1e-3), out), 0.6)
         # A tube that far off its triangles, or a body with edges, is meant as it is drawn.
         np.testing.assert_allclose(tube.outward(points, limit=1e-7), tube.nearest(points)[1], atol=1e-3)
         edged = wall(arc((0.0, 0.0), 0.1, 0.0, 360.0, 15), (0.0, 1.0))
@@ -2424,6 +2428,67 @@ class PanelGuidance(BuildFiles):
         self.latches(rows=["0.07,0.2,0.1"], columns="x,y,z")
         panel.use_points("point", "Latch", str(path))
         self.assertEqual((left_out("point"), values().excluded_point_placement_ids), ([], set()))
+        # Many copies may have one name, or some have none.
+        for names in (("bolt", "bolt", "bolt"), ("bolt", "", "bolt 2")):
+            with self.subTest(names):
+                named = [f"{name},{row}" for name, row in zip(names, rows)]
+                self.latches(rows=named, columns="name,x,y,z")
+                panel.use_points("point", "Latch", str(path))
+                ids = list(vehicle_builder._places(vehicle_builder._read_rows(values(), "point"), "point", "Latch"))
+                self.assertEqual(len(ids), 3)
+                values().excluded_point_placement_ids.add(ids[1])
+                for changed in (named, named[::-1], [*named, "bolt,0.09,0.2,0.1"], named[1:]):
+                    self.latches(rows=changed, columns="name,x,y,z")
+                    panel.use_points("point", "Latch", str(path))
+                    self.assertEqual((self.parts()["point", "Latch"][0], left_out("point")),
+                                     (f"{len(changed) - 1} of {len(changed)} points", ["0.03"]))
+                values().excluded_point_placement_ids.clear()
+
+    def test_the_same_copies_are_not_added_twice(self):
+        """A response counts once at each point, as a part that stays in place does."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        for name in ("latch.grim", "other.grim"):
+            write_latch(self.dir / name)
+        latch, first = str(self.dir / "latch.grim"), str(self.latches())
+        panel.add_copies(latch, first)
+        overlap = str(self.latches("more.csv", ("0.1,0.2,0.1", "0.05,0.20,0.1"), "x,y,z"))
+        for path, place in ((first, "0.05, 0.2, 0.1"), (overlap, "0.05, 0.2, 0.1")):
+            with self.assertRaisesRegex(ValueError, f"latch.grim is at {place} already, as Latch"):
+                panel.add_copies(latch, path)
+        self.assertEqual(list(self.parts()), [("body", ""), ("point", "Latch")])
+        panel.add_copies(str(self.dir / "other.grim"), first)       # another response there, such as a layer on it
+        panel.add_copies(latch, str(self.latches("rest.csv", ("0.1,0.2,0.1",), "x,y,z")), name="Rest")
+        self.assertEqual([part[0] for part in self.parts().values()][1:], ["2 points", "2 points", "1 point"])
+
+    def test_a_response_without_a_frequency_of_the_body_is_told_at_once(self):
+        """Not only when building. Entering the frequencies that both have settles it."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        write_latch(self.dir / "latch.grim")
+        self.latches()
+        panel.add_copies(str(self.dir / "latch.grim"), str(self.dir / "latches.csv"))
+        self.wait()
+        self.assertEqual(self.next_step, "Ready to build.")
+        with np.load(self.dir / "body.grim", allow_pickle=True) as stored:
+            body = dict(stored)
+        held = float(body["frequencies"][0])
+        for more, wanted in (((1.5,), "solve latch.grim at 1.5 GHz too"),
+                             ((1.5, 2.0, 2.5), "solve latch.grim at 1.5 GHz and 2 more of the body's frequencies too")):
+            wide = {key: np.repeat(value, 1 + len(more), axis=2) if key.startswith("rcs_") and value.ndim == 4 else value
+                    for key, value in body.items()}
+            with open(self.dir / "wide.grim", "wb") as file:
+                np.savez(file, **{**wide, "frequencies": np.array([held, *more])})
+            self.pick(panel.base_picker, self.dir / "wide.grim")
+            self.assertIn(wanted, self.parts()["point", "Latch"][3])
+            self.assertIn(wanted, self.next_step[0].lower() + self.next_step[1:])
+            self.assertFalse(panel.build_button.isEnabled())
+        panel.study_fields["study_frequencies_ghz"].setText(f"{held:g}")
+        panel.study_fields["study_frequencies_ghz"].editingFinished.emit()
+        self.wait()
+        self.assertEqual((self.parts()["point", "Latch"][3], self.next_step), ("", "Ready to build."))
 
     def test_arrows_show_how_a_selected_part_is_turned(self):
         """Along the skin, where the +X of the solved model points; the mirror images are mirrored."""
@@ -2462,9 +2527,11 @@ class PanelGuidance(BuildFiles):
         self.latches()
         self.latches("top.csv", ("0,0.2,0.1", "0,0.3,0.1"), "x,y,z")
         shutil.copy(self.dir / "top.csv", self.dir / "spots.csv")
+        for name in ("bolts.csv", "latch_points.csv"):
+            shutil.copy(self.dir / "latches.csv", self.dir / name)
         self.seam_csv()
         base, seam = {("body", ""): "body.grim"}, ("seam.csv", "seam.grim", "")
-        for names, asked, wanted in (
+        for names, asked, wanted, *told in (
                 (("latches.csv", "latch.grim", "box.stl", "body.grim"), [("latches.csv", "latch.grim", "")],
                  {**base, ("point", "Latch"): "latch.grim"}),
                 (("top.grim", "body.grim", "seam.csv", "box.stl", "top.csv", "seam.grim"),
@@ -2477,17 +2544,24 @@ class PanelGuidance(BuildFiles):
                 # One of another name is a part of its own.
                 (("top.csv", "top.grim", "latch.grim", "body.grim", "box.stl"), [("top.csv", "top.grim", "")],
                  {**base, ("point", "Top"): "top.grim", ("piece", "Latch"): "latch.grim"}),
-                (("latches.csv", "latch.grim", "vent.grim", "body.grim", "box.stl"),
-                 "Which one is at the points of latches.csv: latch.grim, vent.grim", base)):
+                # A CSV may have the plural in its name, or more words. The whole vehicle can come at once.
+                (("vent.grim", "latch.grim", "latches.csv", "seam.grim", "seam.csv", "body.grim", "box.stl"),
+                 [("latches.csv", "latch.grim", ""), seam],
+                 {**base, ("point", "Latch"): "latch.grim", ("line", "seam"): "seam.grim", ("piece", "Vent"): "vent.grim"}),
+                (("vent.grim", "latch.grim", "latch_points.csv", "body.grim", "box.stl"), [("latch_points.csv", "latch.grim", "")],
+                 {**base, ("point", "Latch"): "latch.grim", ("piece", "Vent"): "vent.grim"}),
+                # What was left out is still told after the rest is added.
+                (("bolts.csv", "latch.grim", "vent.grim", "seam.grim", "seam.csv", "body.grim", "box.stl"), [seam],
+                 {**base, ("line", "seam"): "seam.grim"},
+                 "Which one is at the points of bolts.csv: latch.grim, vent.grim", "Added seam from seam.csv")):
             with self.subTest(names), self.part_dialogs({}, {}) as dialogs:
                 panel.clear_all()
                 self.wait()
                 self.drop(*names)
                 self.assertEqual({key: part[1] for key, part in self.parts().items()}, wanted)
-                if isinstance(asked, str):
-                    self.assertIn(asked, panel.status_label.text())
-                    asked = []
                 self.assertEqual(sorted(dialogs), sorted(asked))
+                for text in told:
+                    self.assertIn(text, panel.status_label.text())
         # Dropped on a part it gives that part its points, whether it stood in place before or not.
         self.drop("latch.grim")
         for on, points in ((("piece", "Latch"), "2 points"), (("point", "Latch"), "1 point")):
@@ -2529,7 +2603,10 @@ class PanelGuidance(BuildFiles):
                          (("2 points", "bolt.grim", 2, ""), ("1 point", "knob.grim", 2, ""), "Ready to build."))
         panel.show_part("point", "bolt")
         controls = panel.vehicle_feature_controls["point"]
-        self.assertEqual(controls["csv"].path(), "")
+        # The empty field does not say that the part stays in place.
+        self.assertEqual((controls["csv"].path(), controls["csv"].edit.placeholderText(), controls["placement"].text()),
+                         ("", "A CSV replaces the saved points", "2 points, on the surface"))
+        self.assertIn("saved with the vehicle", controls["csv"].edit.toolTip())
         self.latches("bolts.csv", ("0.05,0.1,0.1",), "x,y,z")
         self.pick(controls["csv"], self.dir / "bolts.csv")
         self.assertEqual((self.parts()["point", "bolt"][0], self.parts()["point", "knob"][0]), ("1 point", "1 point"))

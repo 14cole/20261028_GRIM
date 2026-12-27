@@ -51,8 +51,7 @@ def _response_traits_cached(path, size, modified):
         traits.add("vehicle axes")
     if "cavity frame" in text("phase_reference"):
         traits.add("own axes")
-    highest = float(np.max(fields["frequencies"])) if np.size(fields.get("frequencies", ())) else 0.0
-    return frozenset(traits), highest
+    return frozenset(traits), tuple(np.ravel(fields.get("frequencies", ())).astype(float).tolist())
 
 
 def _traits(path, base_dir):
@@ -63,7 +62,7 @@ def _traits(path, base_dir):
         stat = source.stat()
         return _response_traits_cached(str(source), stat.st_size, stat.st_mtime_ns)
     except (OSError, ValueError, KeyError, zipfile.BadZipFile):
-        return frozenset(), 0.0
+        return frozenset(), ()
 
 
 def as_sentence(problem) -> str:
@@ -81,10 +80,24 @@ def response_traits(path, *, base_dir=None) -> frozenset[str]:
     return _traits(path, base_dir)[0]
 
 
-def highest_frequency_ghz(path, *, base_dir=None) -> float:
-    """The highest frequency in a response, or 0 if it can't be read."""
+def frequencies_ghz(path, *, base_dir=None) -> tuple[float, ...]:
+    """The frequencies in a response; none if it can't be read."""
 
-    return _traits(path, base_dir)[1] if path else 0.0
+    return _traits(path, base_dir)[1] if path else ()
+
+
+def frequency_problem(response, wanted, *, base_dir=None) -> str:
+    """What to do about a response that lacks some of the ``wanted`` frequencies, or an empty string."""
+
+    held, wanted = np.array(frequencies_ghz(response, base_dir=base_dir)), np.array(wanted, dtype=float)
+    if not held.size or not wanted.size:
+        return ""
+    missing = wanted[np.abs(wanted[:, None] - held).min(axis=1) > 1.0e-6]
+    if not missing.size:
+        return ""
+    more = f" and {len(missing) - 1} more of the body's frequencies" if len(missing) > 1 else ""
+    return (f"solve {Path(response).name} at {missing[0]:g} GHz{more} too, or enter only the frequencies that both "
+            "have under Checks and options")
 
 
 def is_ring_pair(paths) -> bool:

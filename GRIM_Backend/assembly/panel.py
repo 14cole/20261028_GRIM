@@ -950,6 +950,7 @@ if GUI_AVAILABLE:
             self._waiting_files: list[Callable[[], None]] = []
             self._using_files = False
             self._csv_errors: list[str] = []
+            self._drop_problems: list[str] = []         # why some dropped files were left out
             self._keep_status = False
             self._part_problems: dict[tuple[str, str], str] = {}
             self._offsets: dict[tuple[str, str], Any] = {}      # see surface_offsets
@@ -2375,7 +2376,7 @@ if GUI_AVAILABLE:
             line_selected = bool(values.line_locations_csv)
             rings, ring_problems = self.model.active_rings(), self._ring_problems()
             pieces, piece_problems = self.model.active_pieces(), self._piece_problems()
-            placement_problems = self._placement_problems()
+            placement_problems, narrow = self._placement_problems(), self._narrow_responses()
             placement_units_ready = bool(
                 not (point_selected or line_selected)
                 or values.coordinate_units in UNIT_SCALE_M
@@ -2564,7 +2565,7 @@ if GUI_AVAILABLE:
             )
             mappings_complete = not point_missing and not line_missing
             response_files_ready = (
-                mappings_complete and not point_unusable and not line_unusable
+                mappings_complete and not point_unusable and not line_unusable and not narrow
             )
             surface_selected = bool(values.surface_mesh)
             surface_units_ready = bool(
@@ -2773,10 +2774,11 @@ if GUI_AVAILABLE:
                 (mappings_complete, "Every dataset_id mapped",
                  "choose a response file for "
                  + _short_list(part_label(name) for name in point_missing + line_missing)),
-                (response_files_ready or not mappings_complete,
+                (not (point_unusable or line_unusable) or not mappings_complete,
                  "Mapped response files available",
                  "find the missing response file for "
                  + _short_list(part_label(name) for name in point_unusable + line_unusable)),
+                *((False, "Mapped response files available", text) for _part, text in narrow),
                 (binding_status.ready or not (has_enabled_features and binding_status.required),
                  "Reviewed solve ↔ mesh binding", binding_status.message.lstrip("✗⚠○ ")),
                 (settings_ready, "Advanced settings valid",
@@ -2791,7 +2793,7 @@ if GUI_AVAILABLE:
                          "Surface mesh units", "Reviewed solve ↔ mesh binding"}
             self._part_problems = {
                 **{("body", ""): text.rstrip(".") for row, text in reversed(issues) if row in body_rows},
-                **dict(ring_problems), **dict(piece_problems), **dict(placement_problems),
+                **dict(ring_problems), **dict(piece_problems), **dict(narrow), **dict(placement_problems),
                 **{(kind, ""): "read the CSV again, and correct any error it reports"
                    for kind, unread in (("point", point_selected and not point_current),
                                         ("line", line_selected and not line_current)) if unread},
