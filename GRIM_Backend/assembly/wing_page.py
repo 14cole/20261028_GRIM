@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
+from .line_dialog import MIRROR_TEXT
 from .wings import CORNER_VECTORS, DIRECTIONS, format_vector, parse_vector
 
 GEO_FILTER = "2-D section (*.geo);;All files (*)"
@@ -88,7 +89,7 @@ class WingPage(QWidget):
             self.geometry_units.addItem(label, value)
         self.geometry_units.setToolTip("Units of the coordinates inside the section files.")
         form.addRow("Section files are in:", self.geometry_units)
-        self.mirror = QCheckBox("Also on the other side (left ↔ right)", self)
+        self.mirror = QCheckBox(MIRROR_TEXT, self)
         self.mirror.setToolTip("Adds the mirror image, x → −x, with its corner estimates.")
         form.addRow(self.mirror)
         layout.addLayout(form)

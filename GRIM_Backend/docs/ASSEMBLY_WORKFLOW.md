@@ -163,7 +163,7 @@ for example where its shape changes. For each section enter:
   then faces, so you can check that the leading edge is at the right end.
 
 Draw the section as a cut square to the line from root to tip, with its origin on that
-line. The section files have their own units. **Also on the other side** adds the mirror
+line. The section files have their own units. **Mirror to the other side** adds the mirror
 image, x → −x.
 
 For a swept wing, let the line follow the leading edge. The cut is then square to the
@@ -304,7 +304,7 @@ on your right. The window and the part's page list it:
 In the 3-D view the selected part has an arrowhead at the end of each line and violet marks on the
 drawing's right side. Check **Flip the 2-D drawing** if the drawing has left and right the other way
 around. Writing the points in the other order does the same. Mirror images from
-**Also on the other side** are not listed: they have their two sides mirrored too.
+**Mirror to the other side** are not listed: they have their two sides mirrored too.
 
 ## Gaps all the way around
 
@@ -322,7 +322,7 @@ such a gap.
 
 ## Points and lines on both sides
 
-Place the points or lines of one side, then check **Also on the other side** on the
+Place the points or lines of one side, then check **Mirror to the other side** on the
 part's page. Each gets its mirror image, x → −x, and the list and the 3-D view show
 both. The response is mirrored as well: a feature that opens forward and to the right
 opens forward and to the left on the other side.
@@ -339,7 +339,7 @@ holds the other side, nothing is added.
 - A feature less than 5 mm from the center line, but not on it, counts on each side.
   The build asks about it.
 - If the CSV holds both sides, but a mirror image misses its partner by up to 10 mm, both
-  count. The build asks about it. Uncheck **Also on the other side** if both sides are there.
+  count. The build asks about it. Uncheck **Mirror to the other side** if both sides are there.
 
 ## Point features
 

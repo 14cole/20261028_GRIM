@@ -17,7 +17,7 @@ from .line_table import WARNING_COLOR, LineTable
 CSV_FILTER = "Points (*.csv);;All files (*)"
 FLIP_TEXT = "Flip the 2-D drawing"
 FLIP_HINT = "Check it when the drawing has left and right the other way around."
-MIRROR_TEXT = "Also on the other side (left ↔ right)"
+MIRROR_TEXT = "Mirror to the other side (left ↔ right)"
 
 
 def _stamp(path):
