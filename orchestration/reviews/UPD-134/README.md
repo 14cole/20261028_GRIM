@@ -43,7 +43,7 @@ For the first two, the session took over the correction that I had tried ([propo
 
 ## For later
 
-- **Nothing in common:** if A and B have no common frequency (or azimuth, or elevation), Phase residual A − B is an empty plot, and only Results says "0 / 0" common samples. It was so before these updates, too. The owner approved a sentence that says so, and UPD-137 brings it.
+- **Nothing in common:** if A and B have no common frequency (or azimuth, or elevation), Phase residual A − B is an empty plot, and only Results says "0 / 0" common samples. It was so before these updates, too. Since [UPD-137](../UPD-137/README.md), in `main` as 66b4e975, the line above the plot says so.
 - **"Analysis unavailable: …"** above the plot is hard to read on Windows Classic, see [the page about such texts](../warning_colors/README.md).
 
 ## Tests

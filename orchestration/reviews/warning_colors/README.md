@@ -19,3 +19,14 @@ These texts have fixed colors that were chosen for the dark themes. Windows Clas
 ## A correction for point 1
 
 [proposed.diff](proposed.diff) is a trial for the PO Solver tab, and its 52 tests pass with it. On Windows Classic, warnings get #92400e (contrast 4.6), as in the Assembly tab, and errors get #991b1b (5.4), as in Assembly's 3-D view. The dark themes keep their colors. The texts also change when the theme changes while they are shown.
+
+## Colors that can be read for point 4
+
+Worked out from the themes' backgrounds, not tried in the window yet:
+
+| | Windows Classic | Dark themes |
+| --- | --- | --- |
+| "Analysis unavailable: …" | #92400e (4.6) | #d99c35 as now (6.1 to 7.8) |
+| The error in the settings of **Sector Stats** | #991b1b (5.4) | #f87171 (5.3 to 6.8) |
+
+The palette's own color for warnings on Windows Classic, #808000, has only 2.7.

@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`f5fb850f`](https://github.com/14cole/20261028_GRIM/commit/f5fb850f6e3f87b2e6f2036e1c13e1860b9e7601). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last twelve updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`66b4e975`](https://github.com/14cole/20261028_GRIM/commit/66b4e975c98e9210f5601e1699390148588998f4). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last thirteen updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -38,13 +38,11 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-27 18:15 UTC.
+Last updated 2026-12-27 18:32 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-137 | **Plotting, ISAR** · Phase views say when datasets A and B have no common sample | [`73be1767`](https://github.com/14cole/20261028_GRIM/commit/73be1767133c55b5886f5cfd8ac0968f4f0ca2da) | In review | Tests on Linux and Windows |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -197,6 +195,7 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 | UPD-134 | **Plotting, ISAR** · Phase residual A − B: a legend for held curves, and different colors | [`a566e8bf`](https://github.com/14cole/20261028_GRIM/commit/a566e8bfc7f7e0386a1268d9830424c424245aed) | 2026-12-27 |
 | UPD-135 | **Plotting, ISAR** · Phase views keep the chosen datasets, channel and angle, and every held curve | [`0a22ef08`](https://github.com/14cole/20261028_GRIM/commit/0a22ef08e7d577e868e655a9f50b7c477eef657d) | 2026-12-27 |
 | UPD-136 | **Plotting, ISAR** · Held phase curves: the title stays apart from the y label, and clearer words | [`f5fb850f`](https://github.com/14cole/20261028_GRIM/commit/f5fb850f6e3f87b2e6f2036e1c13e1860b9e7601) | 2026-12-27 |
+| UPD-137 | **Plotting, ISAR** · Phase views say when datasets A and B have no common sample | [`66b4e975`](https://github.com/14cole/20261028_GRIM/commit/66b4e975c98e9210f5601e1699390148588998f4) | 2026-12-27 |
 
 ## Questions for the owner
 
@@ -249,7 +248,7 @@ None.
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. Next: warnings and errors in the PO Solver tab that can be read on Windows Classic. All its updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. UPD-137 is being tested, all its other updates are in `main`. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |
 
 ---
