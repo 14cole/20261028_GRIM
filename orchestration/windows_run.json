@@ -1,18 +1,31 @@
 {
  "suite": {
-  "include": []
+  "include": [
+   {
+    "version": "UPD-112",
+    "part": "tests"
+   },
+   {
+    "version": "UPD-112",
+    "part": "probes"
+   }
+  ]
  },
  "ghost": {
   "version": []
  },
  "random": {
-  "version": [],
-  "seed": []
+  "version": [
+   "UPD-112"
+  ],
+  "seed": [
+   5401
+  ]
  },
  "scripts": [
   {
-   "version": "UPD-111",
-   "script": "UPD-105/round_names.py"
+   "version": "UPD-112",
+   "script": "UPD-106/on_windows.py"
   }
  ]
 }

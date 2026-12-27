@@ -27,11 +27,18 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-26 18:43 UTC.
+Last updated 2026-12-27 00:48 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-112 | **Plotting, ISAR** · Merged and swapped files keep the right body axes, and Interp Az and Phase Center follow the file | [`b5ab1cb0`](https://github.com/14cole/20261028_GRIM/commit/b5ab1cb04cf21490a591c2508eda7f0cb80cc80d) | In review | Tests on Linux and Windows |
+| UPD-113 | **Assembly** · PO Solver and Assembly: the four small points after UPD-103, 104 and 106 | [`433b470c`](https://github.com/14cole/20261028_GRIM/commit/433b470c6bd88a7f8ba01ac5bd0d3df2f6378c2b) | In review | Two newer commits on the branch (f20580e0, dee786c7) replace the door part; tested and merged together once they are submitted |
+| UPD-114 | **Assembly** · PO Solver: GHOST can solve the round body of a rocket | [`d2589a71`](https://github.com/14cole/20261028_GRIM/commit/d2589a718864cc0d7b5a69867c432c325a6a0b30) | In review | Two newer commits on the branch (f20580e0, dee786c7) replace the door part; tested and merged together once they are submitted |
+| UPD-115 | **Assembly** · Assembly: gaps and seams from two files, and what a winged rocket showed | [`a66cb97a`](https://github.com/14cole/20261028_GRIM/commit/a66cb97afd2534daea31aa5c84c22a01e70bee8f) | In review | Two newer commits on the branch (f20580e0, dee786c7) replace the door part; tested and merged together once they are submitted |
+| UPD-116 | **Assembly** · Assembly: inlets and other 3-D parts from one subtracted file, and doors as one part | [`fb77a54f`](https://github.com/14cole/20261028_GRIM/commit/fb77a54fcf12b08b1503d72f0299752d0c9dc132) | In review | Two newer commits on the branch (f20580e0, dee786c7) replace the door part; tested and merged together once they are submitted |
+| UPD-117 | **Assembly** · Assembly: a gap or door shows where its lines run and which side of the 2-D drawing is where | [`6a96532d`](https://github.com/14cole/20261028_GRIM/commit/6a96532d4aa3ffe4c6b91ead80223614f86013e1) | In review | Two newer commits on the branch (f20580e0, dee786c7) replace the door part; tested and merged together once they are submitted |
 
 ## Skeptical review of `main`
 

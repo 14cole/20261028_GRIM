@@ -138,8 +138,11 @@ def take(state, number, title, revises=None):
         print('enrolled', entry['session'], 'on', entry['branch'])
     elif kind == 'SUBMIT' or (kind == 'REVISE' and revises):
         branch, sha = data['Branch'].split()[0].strip('`'), re.findall(r'\b[0-9a-f]{40}\b', data['Commit'].splitlines()[0].lower())
+        if not sha:  # short IDs, such as 6a96532d; a comment's number has no letter
+            short = re.findall(r'\b(?=\d*[a-f])[0-9a-f]{7,12}\b', data['Commit'].splitlines()[0].lower())
+            sha = [json.loads(gh(f'repos/{repo}/commits/{x}'))['sha'] for x in dict.fromkeys(short)]
         if not sha:
-            raise SystemExit(f"no full 40-character commit ID in {data['Commit']!r}")
+            raise SystemExit(f"no commit ID in {data['Commit'].splitlines()[0]!r}")
         # Of several commits on the line, such as the one that it was built on, the one that holds all the others is meant.
         within = lambda one, other: json.loads(gh(f'repos/{repo}/compare/{one}...{other}'))['status'] in ('identical', 'ahead')
         sha = next((x for x in dict.fromkeys(sha) if all(within(other, x) for other in sha if other != x)), None)
