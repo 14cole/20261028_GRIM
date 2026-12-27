@@ -11,7 +11,7 @@
 
 ## Checked
 
-[panel_legends.py](panel_legends.py), in the real window on Linux:
+[panel_legends.py](panel_legends.py), in the real window on Linux, and on Windows 10 and 11 ([on_windows.py](on_windows.py)), there also at 150 percent:
 
 | | `main` | UPD-130 |
 | --- | --- | --- |

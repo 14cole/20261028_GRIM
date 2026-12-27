@@ -37,7 +37,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-27 14:31 UTC.
+Last updated 2026-12-27 14:36 UTC.
 
 ## Submissions
 
@@ -229,6 +229,9 @@ None.
 - **Assembly:** a line is a CSV of points and one 2-D file. No door part, no lines typed by hand and no line CSV with 15 columns (answered in the Assembly session, 2026-12-27). These are UPD-118 and 119.
 - **Assembly and GHOST:** no wing part, because wings are always in the body's mesh, and GHOST's hidden Line Expansion page goes for good (answered in the Assembly session, 2026-12-27). That is UPD-120.
 - **Folders:** unused code, the finished FMM study, two ISAR modules and a second `airfoil.geo` go. After that, the calculations and tests of the PO Solver and Assembly move from GHOST's folder into `GRIM_Backend` (2026-12-27). These are UPD-121 and UPD-122.
+- **Assembly:** one "3-D part" option in place of inlet, points from a CSV and points by hand, with one `angle` column for the turn. A copy that is seen exactly edge-on reads the elevation 0 cut of its file (answered in the Assembly session, 2026-12-27). These are UPD-123 and 124.
+- **Assembly:** a body file has the axes of its mesh, unless the file or the user says otherwise. This takes the place of the nose azimuth (answered in the Assembly session, 2026-12-27). That is UPD-129.
+- **Plotting:** the legends of Phase Analysis and Polarization go beside the plots, and the axis labels stay apart (answered in the Plotting session, 2026-12-27). That is UPD-130.
 
 ## Enrolled sessions
 
@@ -236,10 +239,10 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. All its updates are in `main`. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. UPD-129 gets one correction; all its other updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
-| Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 5dd22e0a on 2026-12-26, all right. |
+| Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |
 
 ---
 
