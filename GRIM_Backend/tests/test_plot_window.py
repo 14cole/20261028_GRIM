@@ -1394,6 +1394,26 @@ class PanelLegends(WindowTestCase):
                 window.plot_canvas.draw()
                 self.assertTrue(self.assert_apart())
 
+    def test_with_hold_the_entries_name_the_looks(self):
+        """Two azimuths of the same dataset: the title doesn't tell them apart."""
+        for page, name in self.VIEWS:
+            with self.subTest(name):
+                self.window.btn_hold.setChecked(False)
+                for azimuth in (0, 1):
+                    self.window.list_az.clearSelection()
+                    self.window.list_az.item(azimuth).setSelected(True)
+                    self.settle()
+                    self.show_view(page, name)
+                    self.window.btn_hold.setChecked(True)
+                self.assertTrue(self.assert_apart())
+                for axes in self.window.plot_figure.axes:
+                    if axes.get_legend() is not None:
+                        texts = [text.get_text().replace("\n", " ") for text in axes.get_legend().get_texts()]
+                        self.assertEqual(len(set(texts)), len(axes.lines))
+                        for azimuth in (0, 1):
+                            look = f"azimuth={azimuth} deg · "
+                            self.assertEqual(sum(text.startswith(look) for text in texts), len(axes.lines) // 2, texts)
+
     def test_y_labels_stay_apart(self):
         for size in ((1500, 900), (1280, 720)):
             self.window.resize(*size)
