@@ -53,6 +53,23 @@ def round_body(name, line):
     fields.save_monostatic_grim(found, np.array(line), str(p.work / name), azimuths_deg=around, elevations_deg=upward, **nose)
 
 
+def add_joint():
+    """The bent line, from a CSV of its points and its 2-D file."""
+    (p.work / 'joint.csv').write_text('line,x,y,z\n' + ''.join(','.join(['joint', *(repr(float(v)) for v in np.divide(at, INCH))]) + '\n' for at in JOINT))
+
+    def answer(dialog):
+        dialog.csv.set_path(str(p.work / 'joint.csv'))
+        dialog.csv.editing_finished.emit()
+        dialog.pickers['response'].set_path(str(p.work / 'seam.grim'))
+        dialog.pickers['response'].editing_finished.emit()
+        dialog.accept()
+        return dialog.result()
+
+    p.on_dialog['LineDialog'] = answer
+    panel.add_part_actions['line'].trigger()
+    settle()
+
+
 def make(name):
     body, nose, parts, _shown, _differs = VEHICLES[name]
     panel.clear_all()
@@ -69,22 +86,22 @@ def make(name):
         for kind in ('ball', 'wire'):
             add_copies(kind, f'{kind}.grim', copy_rows(PLACES, kind))
     if 'line' in parts:
-        add_line('joint', 'joint', JOINT, 'seam.grim')
+        add_joint()
     if 'place' in parts:
         panel.add_piece(str(p.work / 'small.grim'))
         settle()
     if 'gap' in parts:
         panel.add_ring(str(p.work / 'round_grooved.grim'), str(p.work / 'round.grim'))
         settle()
-    holds = [(part.kind, part.label, part.problem) for part in panel.vehicle_parts()]
+    holds = [(part.kind, part.label) for part in panel.vehicle_parts()]
+    kinds = {'points': 'point', 'line': 'line', 'place': 'piece', 'gap': 'ring'}
+    say(all(any(kind == kinds[each] for kind, _label in holds) for each in parts.split()), f'{name} holds {holds}')
     total = build(f'{name}_out.grim')
     p.files.append(p.work / f'{name}.assembly.json')
     panel.save_recipe_as_button.click()
     settle()
     np.save(p.work / f'{name}.npy', total)
     added = np.abs(total - field(body)).max() / np.abs(field(body)).max()
-    if not added:
-        print('    nothing was added:', holds, '|', panel.next_step_label.text(), '|', panel.status_label.text(), '|', advice()[:600])
     print(f'made {name}: the parts add {added:.4f} of the body, recipe version', json.loads((p.work / f'{name}.assembly.json').read_text())['version'], flush=True)
 
 

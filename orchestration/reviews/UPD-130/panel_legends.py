@@ -344,15 +344,23 @@ def use():
         window.chk_plot_legend.setChecked(True), settle(window, .1)
         wrong = faults()
         say(not wrong, f'{view}: and on again' + ''.join(f'; {fault}' for fault in wrong[:4]))
-        # another theme: readable
+        # another theme: readable, also the entry of a curve that was chosen with a click
+        legend = shown()[-1][1]
+        box = legend.get_texts()[0].get_window_extent()
+        for what in 'button_press_event', 'button_release_event':
+            window.plot_canvas.callbacks.process(what, MouseEvent(what, window.plot_canvas, (box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2, button=1))
+        settle(window, .1)
+        chosen = [text.get_text().replace('\n', ' ') for _ax, legend in shown() for text in legend.get_texts() if text.get_bbox_patch()]
+        say(len(chosen) == 1, f'{view}: a click marks one entry: {chosen}')
         for theme in 'Windows Classic', 'Colorful', 'Neutral Dark', 'Dark':
             window._apply_application_palette(theme, persist=False)
             settle(window, .15)
             wrong = faults()
             for _ax, legend in shown():
-                face = np.array(legend.get_frame().get_facecolor()[:3])
                 for text in legend.get_texts():
                     from matplotlib.colors import to_rgb
+                    under = text.get_bbox_patch() or legend.get_frame()        # the entry of a chosen curve has a yellow box of its own
+                    face = np.array(under.get_facecolor()[:3])
                     if np.abs(face - to_rgb(text.get_color())).max() < .4:
                         wrong.append(f'{theme}: {text.get_text()!r} can\'t be read')
             if wrong:

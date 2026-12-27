@@ -1,0 +1,188 @@
+diff --git a/GRIM_Backend/assembly/calculation/body_axes.py b/GRIM_Backend/assembly/calculation/body_axes.py
+index be5d294b..e1da70cd 100644
+--- a/GRIM_Backend/assembly/calculation/body_axes.py
++++ b/GRIM_Backend/assembly/calculation/body_axes.py
+@@ -33,6 +33,16 @@ def _azimuths_are_as_written(payload):
+     return str(payload.get("assembly_angular_coordinate_contract")) == ASSEMBLY_RADAR_ANGULAR_CONTRACT
+ 
+ 
++def _records_of_builds(payload):
++    """What each build wrote into a vehicle file, the last one last."""
++
++    try:
++        records = json.loads(str(np.asarray(payload["feature_provenance_json"]).item()))
++    except (KeyError, TypeError, ValueError):
++        return []
++    return records if isinstance(records, list) else [records]
++
++
+ def attitudes_of_parts(records):
+     """The azimuths of +y with which the parts that a vehicle file holds were placed."""
+ 
+@@ -62,11 +72,7 @@ def recorded_azimuth(payload, *, parts=True):
+     if (expansion := recorded_line_expansion_attitude(payload)) is not None:
+         said.append(float(expansion[0]["axis_az_deg"]))
+     if parts and _azimuths_are_as_written(payload):
+-        try:
+-            records = json.loads(str(np.asarray(payload["feature_provenance_json"]).item()))
+-        except (KeyError, TypeError, ValueError):
+-            records = []
+-        said += attitudes_of_parts(records if isinstance(records, list) else [records])
++        said += attitudes_of_parts(_records_of_builds(payload))
+         for azimuth, *others in _WRITTEN_ATTITUDE.findall(str(payload.get("history", ""))):
+             try:
+                 if not any(float(value) for value in others):
+@@ -99,6 +105,21 @@ def from_theta_phi_table(payload):
+ 
+ 
+ def counts_as_phi(payload):
+-    """Whether the azimuths are still the phi of such a table, so counted from the solver's +x."""
++    """Whether the azimuths are still the phi of such a table, so counted from the solver's +x.
+ 
+-    return from_theta_phi_table(payload) and _azimuths_are_as_written(payload)
++    A finished vehicle has the azimuths of its body, and its last build wrote down what those are.
++    """
++
++    if not _azimuths_are_as_written(payload):
++        return False
++    try:
++        return from_theta_phi_table(payload) or bool(_records_of_builds(payload)[-1]["details"]["body_counts_as_phi"])
++    except (IndexError, KeyError, TypeError):
++        return False
++
++
++def file_counts_as_phi(path):
++    """:func:`counts_as_phi` of a saved file, without reading its samples."""
++
++    with np.load(str(path), allow_pickle=False) as archive:
++        return counts_as_phi({key: archive[key] for key in archive.files if not key.startswith("rcs")})
+diff --git a/GRIM_Backend/assembly/calculation/pieces.py b/GRIM_Backend/assembly/calculation/pieces.py
+index 9c17ce8b..6bfb0854 100644
+--- a/GRIM_Backend/assembly/calculation/pieces.py
++++ b/GRIM_Backend/assembly/calculation/pieces.py
+@@ -98,18 +98,18 @@ class Piece:
+         self.counts_as_phi = self.attitude is None and counts_as_phi(payload)
+         self.used_attitude, self.turned_deg = self.attitude or {}, 0.0
+ 
+-    def on_grid(self, grid, *, body_turned=False):
++    def on_grid(self, grid, *, body_counts_as_phi=False):
+         """Look from a radar grid, every look of which must be in the file.
+ 
+-        ``body_turned`` says that the turn of the body's file was entered. A file that does not say
+-        how it lies was then solved on the same turned model.
++        ``body_counts_as_phi`` says that the body comes from such a table too. Both were then solved
++        on the same model, turned or not.
+         """
+ 
+         from GRIM_Backend.assembly.calculation.body_axes import MESH_AXES_AZIMUTH_DEG
+         from ghost_backend.assembly.fields import radar_frame_basis, same_body_angle
+ 
+         attitude = self.attitude or {}
+-        if self.counts_as_phi and not body_turned:
++        if self.counts_as_phi and not body_counts_as_phi:
+             attitude = {"axis_az_deg": MESH_AXES_AZIMUTH_DEG}
+         self.used_attitude = attitude
+         for key, what in (("axis_el_deg", "pitch"), ("roll_deg", "roll")):
+@@ -175,7 +175,7 @@ class Piece:
+         found = []
+         apart = turn_from_mesh(self._body_azimuth)
+         if body_known and not self.used_attitude:
+-            if self.from_theta_phi and abs(apart) > 1.0:
++            if self.from_theta_phi and not self.counts_as_phi and abs(apart) > 1.0:
+                 found.append(
+                     f"{self.file} came from a theta/phi table such as SENTRi's, where azimuth 0 is the mesh's +x "
+                     f"axis. In the body's response +x is at {apart:g} deg. If the azimuths of {self.file} were not "
+@@ -256,19 +256,23 @@ def open_piece(piece, *, base_dir=None):
+ def bind_pieces(request, grid):
+     """Every piece in use, checked against one radar grid."""
+ 
++    from GRIM_Backend.assembly.calculation.body_axes import file_counts_as_phi
++    from GRIM_Backend.assembly.calculation.workflow import resolve_path
++
+     pieces = active_pieces(request)
+     names = [str(piece.get("name", "")).strip() for piece in pieces]
+     repeated = sorted({name for name in names if names.count(name) > 1})
+     if repeated:
+         raise ValueError("The names of 3-D parts must be unique: " + ", ".join(repeated) + ".")
+     bound = [open_piece(piece, base_dir=request.base_dir) for piece in pieces]
++    as_phi = bool(bound) and file_counts_as_phi(resolve_path(request.base_grim, base_dir=request.base_dir))
+     seen = {}
+     for piece in bound:
+         if piece.signature in seen:
+             raise ValueError(f"Parts {seen[piece.signature]!r} and {piece.name!r} hold the same response, so it "
+                              "would count twice. Remove one of them.")
+         seen[piece.signature] = piece.name
+-        piece.on_grid(grid, body_turned=request.nose_azimuth_deg is not None)
++        piece.on_grid(grid, body_counts_as_phi=as_phi)
+     return bound
+ 
+ 
+diff --git a/GRIM_Backend/assembly/calculation/workflow.py b/GRIM_Backend/assembly/calculation/workflow.py
+index 66822584..2f06edb2 100644
+--- a/GRIM_Backend/assembly/calculation/workflow.py
++++ b/GRIM_Backend/assembly/calculation/workflow.py
+@@ -4129,7 +4129,9 @@ def _body_axes_advisories(base_payload, records, label, *, requested, used, fram
+             "azimuths of the file were changed since."]
+     recorded = recorded_azimuth(base_payload)
+     if requested is not None:
+-        return [] if recorded is None or same_body_angle("axis_az_deg", recorded, used) else [
++        if recorded is None:
++            return [RecordNote(f"{label} is taken as {_turned(used)}, as entered.")] if turn_from_mesh(used) else []
++        return [] if same_body_angle("axis_az_deg", recorded, used) else [
+             f"{label} says that it is {_turned(recorded)}, but it was entered as {_turned(used)}. "
+             "Leave the entry blank to go by the file."]
+     same = (f"{label} is taken to have the same axes as the mesh: azimuth 0 is +x and 90 is +y. "
+@@ -4643,6 +4645,7 @@ def prepare_feature_assembly(
+             None if sources.surface_path is None else request.surface_units
+         ),
+         "nose_azimuth_source": nose_azimuth_source,
++        "body_counts_as_phi": counts_as_phi(base_payload),
+         "surface_normals_flipped": bool(request.flip_surface_normals),
+         "surface_triangles_turned_outward": (
+             0 if placements.surface is None else placements.surface.turned_count),
+diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
+index 5d57f26a..348ed756 100644
+--- a/GRIM_Backend/assembly/panel.py
++++ b/GRIM_Backend/assembly/panel.py
+@@ -2949,6 +2949,8 @@ if GUI_AVAILABLE:
+             self.model.values.base_grim = base
+             if base != previous:
+                 self._enter_solved_mesh(beside=True)
++                if self.body_turn.text().strip():       # entered for the file before
++                    self.body_more_section.header.setChecked(True)
+             self._refresh_spatial_feature_tree()
+             self._update_workflow_readiness()
+ 
+diff --git a/GRIM_Backend/assembly/pieces.py b/GRIM_Backend/assembly/pieces.py
+index b0f537b2..882b442b 100644
+--- a/GRIM_Backend/assembly/pieces.py
++++ b/GRIM_Backend/assembly/pieces.py
+@@ -61,12 +61,14 @@ def piece_name(path) -> str:
+ def _problem(name, response, body, looks, nose_azimuth_deg):
+     """Why this response can't be added, given the (path, size, time) of the files."""
+ 
++    from GRIM_Backend.assembly.calculation.body_axes import file_counts_as_phi
++
+     backend = _backend()
+     try:
+         piece = backend.Piece(name, response[0])
+         if body is not None:
+             piece.on_grid(backend.grid_of_body(body[0], *looks, nose_azimuth_deg=nose_azimuth_deg),
+-                          body_turned=nose_azimuth_deg is not None)
++                          body_counts_as_phi=file_counts_as_phi(body[0]))
+     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+         return str(exc).removeprefix(f"Part {name!r}: ").rstrip(".")
+     return ""
+diff --git a/tools/GHOST/ghost_backend/assembly/fields.py b/tools/GHOST/ghost_backend/assembly/fields.py
+index 76d8d91c..55a628f9 100644
+--- a/tools/GHOST/ghost_backend/assembly/fields.py
++++ b/tools/GHOST/ghost_backend/assembly/fields.py
+@@ -5539,6 +5539,8 @@ def add_features_to_monostatic_grim(
+         payload["assembly_response_role"] = np.asarray(
+             "body_plus_features"
+         )
++        # The parts were placed in these azimuths, so what they say about them counts from here on.
++        payload["assembly_angular_coordinate_contract"] = np.asarray(ASSEMBLY_RADAR_ANGULAR_CONTRACT)
+         payload["assembly_base_sha256"] = np.asarray(base_snapshot_sha256)
+         payload["assembly_base_response_sha256"] = np.asarray(
+             base_response_sha256
