@@ -40,7 +40,8 @@ Last updated 2026-12-27 08:13 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-125 | **Assembly** · A response that Phase Center moved is used about its new origin | [`9d51bf33`](https://github.com/14cole/20261028_GRIM/commit/9d51bf336610dfb450e1127f8deb2dc110c8689d) | Changes requested | Assembly session: five corrections |
+| UPD-125 | **Assembly** · A response that Phase Center moved is used about its new origin | [`7a3c5724`](https://github.com/14cole/20261028_GRIM/commit/7a3c57240b52bc7eb214275ebc828e441822db00) | In review | All five corrections are right; complete runs on Linux and Windows |
+| UPD-126 | **Plotting, ISAR** · Dark themes without white bars, and the legend of the I/Q views beside the plot | [`d5b5eb01`](https://github.com/14cole/20261028_GRIM/commit/d5b5eb01825fb7d7d3b8208ed71a8c42ac7766db) | In review | Checks on Windows 10 and 11 |
 
 ## Skeptical review of `main`
 

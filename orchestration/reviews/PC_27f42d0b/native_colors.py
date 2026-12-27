@@ -4,6 +4,7 @@
                                          that of the theme ("scheme"), with style rules of its own ("sheet"), and with both
 
 It changes the light or dark setting of Windows, so it refuses to run anywhere but on GitHub's machines (inner runs change nothing).
+FIXES=none in the environment leaves out the tried corrections: for a version that has its own.
 """
 import base64
 import os
@@ -15,6 +16,7 @@ from pathlib import Path
 
 HERE, tree = Path(__file__).resolve().parent, Path(sys.argv[1]).resolve()
 CHECKS = HERE.parents[1] / 'checks'
+FIXES = os.environ.get('FIXES', 'none scheme sheet both').split()
 SHEET = """
 QSplitter::handle {{ background: {border}; }}
 QScrollBar:vertical {{ background: {panel_bg}; width: 14px; margin: 0; border: none; }}
@@ -136,7 +138,7 @@ for system in ('light', 'dark') if os.name == 'nt' else ('this machine',):
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize') as key:
             for name in ('AppsUseLightTheme', 'SystemUsesLightTheme'):
                 winreg.SetValueEx(key, name, 0, winreg.REG_DWORD, int(system == 'light'))
-    for fix in ('none', 'scheme', 'sheet', 'both'):
+    for fix in FIXES:
         folder = work / f'{system}_{fix}'.replace(' ', '_')
         folder.mkdir()
         began = time.monotonic()
@@ -148,7 +150,7 @@ for system in ('light', 'dark') if os.name == 'nt' else ('this machine',):
 import numpy as np
 from matplotlib.image import imread
 print('=== The same look with Windows light and dark?')
-for fix in ('none', 'scheme', 'sheet', 'both') if os.name == 'nt' else ():
+for fix in FIXES if os.name == 'nt' else ():
     for theme in ('Dark', 'Neutral Dark', 'Colorful', 'Windows Classic'):
         apart = []
         for one in sorted((work / f'light_{fix}').glob(f'{theme} ?*.png')):

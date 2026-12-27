@@ -107,8 +107,12 @@ def parse(body):
     lines = [x.rstrip() for x in body.split('\n---')[0].splitlines() if not x.strip().startswith('```')]
     words = [x.strip(' *#`') for x in lines if x.strip()]
     kind = words[0].split()[0].upper().strip(':') if words and words[0] else ''
-    kind = {'REVISION': 'REVISE'}.get(kind, kind)
+    kind = {'REVISION': 'REVISE', 'REVISED': 'REVISE'}.get(kind, kind)
     found, key = {}, None
+    # All on the first line: REVISED UPD-125, commit `7a3c5724` on `claude/a-branch`, on top of `9d51bf33`.
+    short = re.search(r'commit\s+`?([0-9a-f]{7,40})`?\s+on\s+`?(claude/[\w.-]+)`?', lines[0]) if kind == 'REVISE' else None
+    if short:
+        found = {'Commit': f'`{short[1]}`', 'Branch': short[2]}
     for line in lines[1:] if words else []:
         match = re.match(r'\s*\**(' + '|'.join(map(re.escape, KEYS)) + r')s?\**\s*:\**\s*(.*)', line)
         if match:

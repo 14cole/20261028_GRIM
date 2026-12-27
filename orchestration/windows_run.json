@@ -1,24 +1,15 @@
 {
- "suite": {
-  "include": []
- },
- "ghost": {
-  "version": []
- },
- "random": {
-  "version": [],
-  "seed": []
- },
- "scripts": [
-  {
-   "version": "commit:27f42d0b5b6afcf1fd4fd9ad23d32038180e5696",
-   "script": "PC_27f42d0b/native_colors.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "commit:27f42d0b5b6afcf1fd4fd9ad23d32038180e5696",
-   "script": "PC_27f42d0b/native_colors.py",
-   "on": "windows-2022"
-  }
- ]
+  "suite": {"include": []},
+  "ghost": {"version": []},
+  "random": {"version": [], "seed": []},
+  "scripts": [
+    {"version": "commit:d5b5eb01825fb7d7d3b8208ed71a8c42ac7766db", "script": "UPD-126/bars.py", "on": "windows-2022"},
+    {"version": "commit:d5b5eb01825fb7d7d3b8208ed71a8c42ac7766db", "script": "UPD-126/bars.py", "on": "windows-2025"},
+    {"version": "commit:d5b5eb01825fb7d7d3b8208ed71a8c42ac7766db", "script": "UPD-126/readable.py", "on": "windows-2022"},
+    {"version": "commit:d5b5eb01825fb7d7d3b8208ed71a8c42ac7766db", "script": "UPD-126/readable.py", "on": "windows-2025"},
+    {"version": "commit:27f42d0b5b6afcf1fd4fd9ad23d32038180e5696", "script": "UPD-126/readable.py", "on": "windows-2022"},
+    {"version": "commit:27f42d0b5b6afcf1fd4fd9ad23d32038180e5696", "script": "UPD-126/readable.py", "on": "windows-2025"},
+    {"version": "commit:d5b5eb01825fb7d7d3b8208ed71a8c42ac7766db", "script": "UPD-126/on_windows.py", "on": "windows-2022"},
+    {"version": "commit:d5b5eb01825fb7d7d3b8208ed71a8c42ac7766db", "script": "UPD-126/on_windows.py", "on": "windows-2025"}
+  ]
 }

@@ -198,9 +198,10 @@ with p.step('a groove from GHOST, drawn away from its origin'):
         panel.add_part_actions['line'].trigger()
         settle()
         print(f'  {name}:', *told, '| next:', panel.next_step_label.text()[:160])
-        if name == 'the move of one forgotten' or name == 'whole moved':
-            verdict(f'{name}: not added', not panel.build_button.isEnabled())
-        if not panel.build_button.isEnabled():
+        # Only one of the two files moved, or the whole solution alone: the line is refused, and the body stays alone.
+        taken = 'saves the body alone' not in panel.next_step_label.text()
+        verdict(f'{name}: ' + ('added' if taken else 'refused'), taken == (name in ('groove', 'fixed', 'pair', 'both moved')))
+        if not taken:
             continue
         try:
             fields_[name] = build(f'line_{name}.grim'.replace(' ', '_')) - field('body.grim')

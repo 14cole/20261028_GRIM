@@ -1799,10 +1799,22 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "A response that Phase Center moved is used about its new origin",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "9d51bf336610dfb450e1127f8deb2dc110c8689d",
-      "state": "Changes requested",
-      "next": "Assembly session: five corrections",
-      "comment": 8115327419,
+      "sha": "7a3c57240b52bc7eb214275ebc828e441822db00",
+      "state": "In review",
+      "next": "All five corrections are right; complete runs on Linux and Windows",
+      "comment": 8116110709,
+      "base": "27f42d0b5b6afcf1fd4fd9ad23d32038180e5696"
+    },
+    {
+      "id": "UPD-126",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Dark themes without white bars, and the legend of the I/Q views beside the plot",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "d5b5eb01825fb7d7d3b8208ed71a8c42ac7766db",
+      "state": "In review",
+      "next": "Checks on Windows 10 and 11",
+      "comment": 8115794936,
       "base": "27f42d0b5b6afcf1fd4fd9ad23d32038180e5696"
     }
   ],
@@ -2009,7 +2021,9 @@
     8112860000,
     8113341199,
     8114535887,
-    8115327419
+    8115327419,
+    8115794936,
+    8116110709
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
