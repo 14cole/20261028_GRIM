@@ -217,10 +217,11 @@ one row. The points are checked against the surface, as those of a line are: see
 [On the surface or floating](#on-the-surface-or-floating). In the 3-D view the arrows of the
 selected part show how each copy is turned.
 
-A copy adds to the looks above its own skin only. A look exactly edge-on to it counts as not
-lit, so a part that faces straight up adds nothing to a cut at elevation 0; use a small positive
-elevation there. **Seen from → Every direction in the file** on the part's page also uses the looks
-from below its skin, if the file has them.
+A copy adds to the looks above its own skin only. When it is seen edge-on, GRIM uses the cut of its
+response at elevation 0: for a latch on a straight tube seen from the nose, and for one on top of a
+wing in a whole cut at elevation 0. Up to 0.25 degrees below its skin counts as edge-on, because the
+directions that a mesh gives are a little off. **Seen from → Every direction in the file** on the
+part's page also uses the looks from below its skin, if the file has them.
 
 Between stored angles the response is interpolated linearly, so its azimuth and elevation steps
 must follow its lobes and phase. The build estimates the worst error from the stored samples, over the

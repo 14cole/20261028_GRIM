@@ -70,6 +70,7 @@ from ghost_backend.assembly.fields import (
     preflight_feature_assembly_capacity,
     is_whole_2d_solution,
     require_body_mesh_certification as audit_body_mesh_certification,
+    response_elevations,
     surface_of_revolution_distance,
     validate_declared_coherent_delta_domain,
     validate_assembly_base_grid_metadata,
@@ -510,7 +511,7 @@ def feature_assembly_plan_sha256(plan: 'FeatureAssemblyPlan') -> 'str':
         digest.update(json.dumps({"one_sided": placement.get("one_sided", True)},
                                  sort_keys=True).encode("utf-8"))
         for key in (
-            "location", "aperture_normal", "roll_ref", "shadow_location"
+            "location", "aperture_normal", "roll_ref", "shadow_location", "edge_on_shadow_location"
         ):
             if key not in placement:
                 continue
@@ -1570,7 +1571,7 @@ _SHADOW_CLEARANCE_WAVELENGTHS = 1.0e-6
 # A whole straight segment is traced as one piece while its single shadow offset
 # stays this close to the skin everywhere along it.
 _SHADOW_OFFSET_SPREAD_WAVELENGTHS = 0.01
-# The shadow rays of a point start at most this far above the skin.
+# The shadow rays of a point start at most this far above the skin, those along the skin exactly this far.
 _POINT_SHADOW_RISE_WAVELENGTHS = 1.0 / 16.0
 
 
@@ -2189,8 +2190,13 @@ def prepare_point_placements(
                 f"{_row_place(coordinates, row)} supplied normal differs "
                 f"from the outward skin normal by {difference:.2f} deg."
             )
-        if prepare_shadow_origins and isinstance(surface, TriangleSurface):
-            shadow_location = _point_shadow_origin(surface, shadow_location, normal, wavelength)
+        shadow_starts = {}
+        if prepare_shadow_origins:
+            level = shadow_location + _POINT_SHADOW_RISE_WAVELENGTHS * wavelength * normal
+            level.setflags(write=False)
+            if isinstance(surface, TriangleSurface):
+                shadow_location = _point_shadow_origin(surface, shadow_location, normal, wavelength)
+            shadow_starts = dict(shadow_location=shadow_location, edge_on_shadow_location=level)
         roll = unit_vector(to_axis_frame([
             row["roll_x"], row["roll_y"], row["roll_z"]
         ]), "roll reference")
@@ -2205,10 +2211,7 @@ def prepare_point_placements(
             "aperture_normal": normal,
             "roll_ref": roll,
             "placement_id": str(row["placement_id"]),
-            **(
-                {"shadow_location": shadow_location}
-                if prepare_shadow_origins else {}
-            ),
+            **shadow_starts,
         })
         records.append({
             "schema": POINT_PLACEMENT_SCHEMA,
@@ -3553,11 +3556,8 @@ def _validate_point_requested_support(
     local_y = np.cross(normal, local_x)
     rotation = np.column_stack((local_x, local_y, normal))
     local_directions = radar_directions @ rotation
-    queried_elevation = np.degrees(np.arcsin(np.clip(
-        local_directions[:, 2], -1.0, 1.0
-    )))
-    lit = (radar_directions @ normal > EDGE_ON if placement.get("one_sided", True)
-           else np.ones(len(radar_directions), dtype=bool))
+    lit, queried_elevation = response_elevations(
+        local_directions[:, 2], placement.get("one_sided", True))
     outside = lit & (
         (queried_elevation < elevations[0] - 1.0e-9)
         | (queried_elevation > elevations[-1] + 1.0e-9)

@@ -998,6 +998,39 @@ class PlacedParts(BuildFiles):
                     self.assertLess(np.abs(added[height < -0.3]).max(), 1e-12)
         self.assertGreater(close, 5)
 
+    def test_a_part_seen_edge_on_reads_its_response_at_elevation_0(self):
+        """On top of a flat skin all around, and on a tube from the nose and the tail."""
+        write_latch(self.dir / "latch.grim")
+        self.AZIMUTHS = np.arange(0.0, 360.0, 30.0)
+        tube = workflow.bor_shadow_triangles([[0, 0.5], [0.1, 0.5], [0.1, -0.5], [0, -0.5]],
+                                             max_sag_m=0.01, normal_tolerance_deg=10.0)[0] @ CAD2AXIS
+        slanted = np.array([np.cos(np.radians(40.0)), 0.0, np.sin(np.radians(40.0))])
+        for skin, outward, place, looks in (
+                (box(), np.array([0.0, 0.0, 1.0]), np.array([0.05, 0.2, 0.1]), np.arange(12)),
+                (tube, slanted, TriangleSurface(tube).nearest(0.1 * slanted[None])[1][0], np.array([3, 9]))):
+            turn = np.stack([[0.0, 1.0, 0.0], np.cross(outward, [0.0, 1.0, 0.0]), outward], axis=1)
+            wanted = latch_field(self.AZIMUTHS, [0.0], turn, place)[looks, 0]
+            text = "x,y,z\n" + ",".join(map(repr, map(float, place))) + "\n"
+            for shadow in (False, True):
+                with self.subTest(looks=len(looks), shadow=shadow):
+                    added, plan = self.built(text, skin, shadow=shadow)
+                    self.assertGreater(np.abs(wanted).max(axis=1).min(), 0.0)
+                    np.testing.assert_allclose(added[looks, 1, :3], wanted, atol=0.01 * np.abs(wanted).max())
+        # A wall across the nose side still hides it, but not a step lower than 1/16 of a wavelength, 6 mm.
+        for height, hidden in ((0.05, [1, 2, 3, 4, 5]), (0.004, [])):
+            wall = box((0.4, 0.02, height)) + [0.0, 0.3, 0.1 + 0.5 * height]
+            added, _plan = self.built("x,y,z\n0.0,0.2,0.1\n", np.concatenate([box(), wall]), shadow=True)
+            self.assertEqual(np.flatnonzero(np.abs(added[:, 1]).max(axis=-1) == 0.0).tolist(), hidden)
+
+    def test_how_far_below_its_skin_a_part_still_counts(self):
+        rise = np.sin(np.radians([-90.0, -0.3, -0.2, 0.0, 0.2, 90.0]))
+        lit, elevation = fields.response_elevations(rise)
+        self.assertEqual(lit.tolist(), [False, False, True, True, True, True])
+        np.testing.assert_allclose(elevation[lit], [0.0, 0.0, 0.2, 90.0], atol=1e-6)
+        lit, elevation = fields.response_elevations(rise, one_sided=False)
+        self.assertTrue(lit.all())
+        np.testing.assert_allclose(elevation, [-90.0, -0.3, -0.2, 0.0, 0.2, 90.0], atol=1e-6)
+
     def test_copies_add_up_each_with_its_own_turn(self):
         write_latch(self.dir / "latch.grim")
         rows = ["0.05,0.2,0.1,0", "0.05,-0.1,0.1,135", "-0.1,0.0,0.1,"]
@@ -1011,6 +1044,7 @@ class PlacedParts(BuildFiles):
         around = np.arange(0.0, 361.0, 30.0)
         write_latch(self.dir / "half.grim", around[:7], level)
         write_latch(self.dir / "low.grim", around, level[:5])
+        write_latch(self.dir / "high.grim", around, level[1:])
         write_latch(self.dir / "two.grim", around, level)
         self.rewrite(self.dir / "two.grim", "two.grim", lambda payload: payload.update(
             {key: payload[key][..., :2] for key in ("rcs_amp_real", "rcs_amp_imag", "rcs_power", "rcs_phase", "polarizations")}))
@@ -1025,6 +1059,8 @@ class PlacedParts(BuildFiles):
         with self.assertRaisesRegex(ValueError, "The response of latch holds elevations 0 to 40 deg, but the radar "
                                                 "also sees this part at 60 deg above its own horizon.*0 to 90 deg"):
             self.built("x,y,z\n0,0.2,0.1\n", box(), "low.grim")
+        with self.assertRaisesRegex(ValueError, "holds elevations 10 to 90 deg, but the radar also sees this part at 0 deg"):
+            self.built("x,y,z\n0,0.2,0.1\n", box(), "high.grim")
         # One that states the frame of a placed part, such as an older one, is taken as before.
         write_point_response(self.dir / "handed.grim", handed_point_response(5.0, 5.0, 0.01, GHZ))
         older, now = fields.prepare_point_pattern(str(self.dir / "handed.grim")), load_placed_response(self.dir / "handed.grim")
