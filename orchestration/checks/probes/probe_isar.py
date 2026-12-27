@@ -5,7 +5,6 @@ law S = exp(-j 2k (x sin az + y cos az) cos el), with x across and y down range 
 declare the GHOST body frame follow S = exp(+j 2k (X cos az + Y sin az)) and must appear at body X, Y.
 """
 from probe_kit import Probe, point_targets
-import datetime
 import itertools
 import os
 import re
@@ -16,7 +15,7 @@ p = Probe('isar')
 os.environ['GRIM_FFT_WORKERS'] = '1'    # read once, when the suite is imported
 from GRIM_Backend.datasets.constants import SENTRI_FAR_FIELD_METADATA
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.isar import bpde, masking, mask_geometry, repeats
+from GRIM_Backend.isar import masking, mask_geometry
 from GRIM_Backend.isar.artifact import build_isar_manifest
 from GRIM_Backend.isar.geometry import image_axis_labels
 from GRIM_Backend.scripting import api
@@ -400,14 +399,6 @@ with p.step('mask cuts'):
         p.check(f'{method}: the cut separates the target', errors[0] < .3 and errors[1] < .3, errors)
         everything = masking.finish_cut(image, box(0, 0, 9, 9), include=True, name='all')[1]
         p.check(f'{method}: a mask around everything returns the data', np.array_equal(everything.rcs, CUT_DATA))
-        path = p.work / f'{method}.grim-image.npz'
-        masking.save_image(path, image)
-        back = masking.load_image(path)
-        same = [np.array_equal(getattr(back, part), getattr(image, part))
-                for part in ('x', 'y', 'magnitude', 'complex_image')]
-        again = masking.finish_cut(back, CUT, include=True, name='cut')[1]
-        p.check(f'{method}: a reopened image is the same and cuts the same',
-                all(same) and np.array_equal(again.rcs, inside.rcs), same)
     holes = CUT_DATA.copy()
     holes[4:7] = np.nan
     gaps = grid(CUT_AZ, CUT_F, holes, el=(25.,))
@@ -496,7 +487,7 @@ with p.step('image files, recipes and comparison'):
     band, = form(sector, **api.recipe_arguments(sector, settings))
     p.check('a saved recipe forms the same image', np.array_equal(band['complex_image'], first[1]['complex_image']))
 
-with p.step('paired samples, sparse fits and repeated sweeps'):
+with p.step('paired samples'):
     draw = np.random.default_rng(5)
     az, f, pairs = draw.uniform(-20, 20, 60), draw.uniform(8, 12, 60), np.arange(60)
     exact = field(az, f, el=(25.,))[pairs, 0, pairs]
@@ -507,37 +498,6 @@ with p.step('paired samples, sparse fits and repeated sweeps'):
     back = operator.adjoint(noise)
     p.value('scattered samples: adjoint', back)
     p.check('forward and adjoint agree', abs(np.vdot(noise, exact) - np.vdot(back, sizes)) < 1e-9)
-
-    lattice = np.array([(x, y) for x in np.arange(-.4, .41, .2) for y in np.arange(-.3, .31, .2)])
-    truth = np.zeros(len(lattice), complex)
-    truth[[3, 11, 17]] = 1, .6j, -.4
-    points = [(*place, size) for place, size in zip(lattice, truth)]
-    data = field(CUT_AZ, CUT_F, points).ravel()
-    solved = bpde.solve_bpdn_components(data, [bpde.PointScattererDictionary(
-        'body', np.radians(CUT_AZ), CUT_F * 1e9, lattice)], sigma=1e-3 * np.linalg.norm(data))
-    p.value('sparse fit: sizes on the lattice', solved.coefficients['body'])
-    p.check('a sparse fit finds the points', solved.converged and abs(solved.coefficients['body'] - truth).max() < .01)
-
-    drift = [1, .9 * np.exp(.4j), 1.1 * np.exp(-.7j), np.exp(1.1j), .95]
-    start = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
-    sweeps = []
-    for i, factor in enumerate(drift):
-        data = factor * samples + 1e-3 * (draw.normal(size=samples.shape) + 1j * draw.normal(size=samples.shape))
-        if i == 2:
-            data[10:13] += .5       # something passed through the range during the third sweep
-        sweeps.append(repeats.IsarSweep(f'sweep {i}', start + datetime.timedelta(minutes=i), grid(AZ, F, data)))
-    steady = np.ones(samples.shape, bool)
-    steady[8:15] = False            # the looks that the user does not trust for the drift
-    screen = repeats.RepeatAcquisitionStack(sweeps).screen_transients(
-        elevation_index=0, polarization_index=0, registration_guard=steady)
-    found = [item.multiplier_to_reference for item in screen.registrations]
-    p.value('repeated sweeps: factors back to the first', found)
-    p.value('repeated sweeps: flagged samples', screen.candidate_outlier_mask)
-    flags = screen.candidate_outlier_mask.copy()
-    passing, flags[2, 10:13] = flags[2, 10:13].mean(), False
-    p.check('repeated sweeps: drift removed and the passer-by flagged',
-            abs(np.array(found) * drift - 1).max() < 1e-3 and passing > .9 and flags.mean() < .03,
-            (found, passing, flags.mean()))
 
 
 # --- the main window ---------------------------------------------------------

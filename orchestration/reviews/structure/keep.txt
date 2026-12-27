@@ -11,3 +11,7 @@ GRIM_Backend/isar/recipes.py *
 GRIM_Backend/isar/bpde.py *
 GRIM_Backend/isar/repeats.py *
 tools/GHOST/ghost_backend/execution/thread_control/_threadpoolctl.py *
+# the guide, the scripting API or GHOST's sealed C source names them
+GRIM_Backend/isar/quality.py physical_coefficients
+tools/GHOST/ghost_backend/assembly/fields.py tag_as_delta
+tools/GHOST/ghost_backend/twod/assembly/scatter.py SystemScatter.scatter_add_columns

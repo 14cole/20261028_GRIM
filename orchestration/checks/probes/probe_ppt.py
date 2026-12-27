@@ -461,7 +461,7 @@ def preview(name, pictures=False):
     drawn.clear()
     click(ppt.build_preview_button)
     p.text(f'{name}: status', ppt.status_label.text())
-    if not ppt.preview_is_current:
+    if not ppt._preview_is_current:
         raise RuntimeError(f'no preview: {ppt.status_label.text()}')
     slides = ppt.preview_plan.slides
     panels = [spot.plot for slide in slides for spot in slide.plots]
@@ -501,7 +501,7 @@ def refused(name):
     click(ppt.build_preview_button)
     p.text(f'{name}: refused', ppt.status_label.text())
     p.check(f'{name}: no export without a preview',
-            not (ppt.preview_is_current or ppt.export_button.isEnabled() or ppt.export_images_button.isEnabled()))
+            not (ppt._preview_is_current or ppt.export_button.isEnabled() or ppt.export_images_button.isEnabled()))
 
 
 # --- Exporting --------------------------------------------------------------------------
@@ -639,7 +639,7 @@ with p.step('azimuth cuts'):
             and low < everything.min() and everything.max() < high and low % 5 == high % 5 == 0, (low, high))
     while ppt.next_slide_button.isEnabled():
         click(ppt.next_slide_button)
-        record_slide(f'azimuth cuts, slide {ppt.current_slide_index + 1}')
+        record_slide(f'azimuth cuts, slide {ppt._current_slide_index + 1}')
     click(ppt.previous_slide_button)
     p.text('azimuth cuts: page after Previous', ppt.page_label.text())
 
@@ -1105,7 +1105,7 @@ with p.step('leave and return'):
     show_tab('PPT')
     # Main asks for a new preview although nothing changed.
     p.value('return: preview kept, PowerPoint and PNG export offered',
-            [ppt.preview_is_current, ppt.export_button.isEnabled(), ppt.export_images_button.isEnabled()])
+            [ppt._preview_is_current, ppt.export_button.isEnabled(), ppt.export_images_button.isEnabled()])
     p.text('return: page', f'{ppt.page_label.text()} | {ppt.status_label.text()}')
     p.text('return: settings', settings())
 

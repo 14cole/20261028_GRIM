@@ -15,17 +15,25 @@ from pathlib import Path
 
 faulthandler.dump_traceback_later(float(os.environ.get('AT_MOST', 100)), exit=True)          # says where it hangs
 HERE = Path(__file__).resolve().parent
-sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028'), str(HERE.parent / 'UPD-093')]
+sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028'), str(HERE.parent / 'UPD-093'), str(HERE.parents[1] / 'checks')]
 import numpy as np
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent
 from PySide6.QtWidgets import QApplication, QLineEdit, QMessageBox, QPlainTextEdit, QTextEdit
+from probe_kit import leave
 from window import app, open_window, settle, work
 from rocket import fin, turned_body, outward
 from tests import test_assembly_features as shared
 from tests.test_assembly_mesh import write_stl
 from GRIM_Backend.integrations.ghost import load_ghost_module
 
+try:                                                            # since UPD-118 a 2-D file without a line opens a window that asks for its points
+    from GRIM_Backend.assembly import line_dialog
+except ImportError:
+    line_dialog = None
+lines_asked = []
+if line_dialog:
+    line_dialog.LineDialog.exec = lambda self: (lines_asked.append([Path(picker.path()).name for picker in self.pickers.values()]), self.deleteLater(), 0)[-1]
 part, pictures = sys.argv[1], Path(sys.argv[2]) if len(sys.argv) > 2 else None
 wrong, errors, asked, answer = 0, [], [], [QMessageBox.StandardButton.Yes]
 sys.excepthook = lambda kind, value, trace: (errors.append(''.join(traceback.format_exception(kind, value, trace)[-3:])), print('ERROR', errors[-1], flush=True))
@@ -71,6 +79,7 @@ shared.write_point_response(D / 'vent.grim', shared.handed_point_response(2., 2.
 shutil.copy(D / 'vent.grim', D / 'antenna.grim'); shutil.copy(D / 'vent.grim', D / 'ANTENNA2.GRIM'); shutil.copy(D / 'seam.grim', D / 'gap.grim')
 shared.write_points(D / 'points.csv', [['p1', 'vent', .1, .1, 0., 1, 0, 0, 0, 0, 1], ['p2', 'antenna', .1, .4, 0., 1, 0, 0, 0, 0, 1]])
 shutil.copy(D / 'points.csv', D / 'more_points.csv')
+shared.write_lines(D / 'lines.csv', [['top', 'seam', 1, .1, -.3, 0., .1, .3, 0., 1, 0, 0, 1, 0, 0]])          # on the skin, or nothing can be built since UPD-118
 (D / 'table.csv').write_text('a,b\n1,2\n'); (D / 'empty.csv').write_text(''); (D / 'utf16.csv').write_bytes('placement_id,x\n'.encode('utf-16'))
 (D / 'broken.grim').write_bytes(b'no zip at all'); (D / 'notes.txt').write_text('notes'); (D / 'picture.png').write_bytes(b'\x89PNG')
 window = open_window(1500, 950); settle(window, .3); tables = []
@@ -123,7 +132,7 @@ def says():
     return ' '.join(panel.status_label.text().split())
 
 
-view = space.scene_canvas
+view = space.scene_canvas; panel.coordinate_units.setCurrentIndex(panel.coordinate_units.findData('meters'))
 print('empty tab:', state())
 # Everything at once on the 3-D view.
 took = drop(['seam.grim', 'rocket_po.grim', 'vent.grim', 'antenna.grim', 'points.csv', 'lines.csv'], view); s = state()
@@ -138,7 +147,7 @@ if part == 'files':
     panel.show_part('point', 'vent'); wait()
     drop(['antenna.grim'], view); say(state()['point'] == {'vent': 'vent.grim', 'antenna': 'antenna.grim'}, f"with another part selected, a file named as a part goes to that part: {state()['point']}")
     before = state()
-    drop(['gap.grim'], view); say(state() == before and 'line' in says(), f'a 2-D response with a point selected is refused: {says()}')
+    drop(['gap.grim'], view); say(state() == before and ('line' in says() or lines_asked), f'a 2-D response with a point selected changes nothing by itself: {says()} | windows for a line {lines_asked}')
     # Files that do not fit or are broken.
     for name in ('table.csv', 'empty.csv', 'utf16.csv'):
         before = state(); took = drop([name], view); say(state() == before and name in says(), f'{name}: taken {took}, says: {says()}')
@@ -183,8 +192,9 @@ if part == 'busy':
     print(f"   on the list of datasets (visible: {window.table.isVisible()}): taken {took}, datasets {before['datasets']} -> {state()['datasets']}")
     # While something runs.
     panel.build_button.click(); app.processEvents(); running = panel.job_is_running(); before = state(); asked.clear()
-    drop(['other.stl', 'ANTENNA2.GRIM'], view, finish=False); print(f'   while the vehicle is built (running: {running}): says {says()}'); wait(); say(state() == before, f'nothing changes while a vehicle is built: {says()} | {panel.next_step_label.text()}')
+    drop(['other.stl', 'ANTENNA2.GRIM'], view, finish=False); print(f'   while the vehicle is built (running: {running}): says {says()}'); wait(); s = state(); same = {k: v for k, v in s.items() if k != 'datasets'} == {k: v for k, v in before.items() if k != 'datasets'}          # the vehicle that is done is a dataset
+    say(same and running, f'nothing changes while a vehicle is built: {says()} | {panel.next_step_label.text()}')
     drop(['more_points.csv', 'vent.grim', 'antenna.grim', 'seam.grim', 'other.stl', 'lines.csv'], view, finish=False); drop(['rocket.stl'], view, finish=False); wait(); s = state()
     print('   two drops one after the other:', s, '| asked', asked[-1:], '|', says())
 say(not errors, f'errors that the window met: {errors[:2]}')
-print('ALL RIGHT' if not wrong else f'{wrong} WRONG'); sys.stdout.flush(); os._exit(0)
+print('ALL RIGHT' if not wrong else f'{wrong} WRONG'); leave(0)

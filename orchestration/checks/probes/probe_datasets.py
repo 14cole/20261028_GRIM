@@ -19,7 +19,7 @@ import numpy as np
 
 from GRIM_Backend.datasets import transforms as ops
 from GRIM_Backend.datasets.combine import combine_datasets
-from GRIM_Backend.datasets.coordinates import rotate_wedge_jones_to_conic, wedge_to_conic_geometry_deg
+from GRIM_Backend.datasets.coordinates import wedge_to_conic_geometry_deg
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.result_storage import operation_result_storage
 from GRIM_Backend.datasets.statistics_bands import band_statistics_dataset
@@ -1048,8 +1048,6 @@ with p.step('angle conventions'):
     look = wedge_frame(50., 3.)[0]
     where = np.degrees([np.arctan2(look[1], look[0]), np.arcsin(look[2])])
     near('direction of one tilted look', np.ravel(wedge_to_conic_geometry_deg(50., 3.)), where)
-    near('one scattering matrix turned to conic axes', rotate_wedge_jones_to_conic(
-        body(wedge_frame(50., 3.), f).reshape(2, 2, 2), 50., 3.).reshape(2, 4), body(conic_frame(*where), f))
     level = dataset(turn, [0.], f, ['VV'], field=body(wedge_frame(turn[:, None], np.zeros(1)), f)[..., :1])
     agrees('level turntable relabeled', ops.wedge_to_conic(level), np.arange(-180., 180., 2.), [0.], f, ['VV'],
            body(conic_frame(np.arange(-180., 180., 2.)[:, None], np.zeros(1)), f)[..., :1])
@@ -1568,7 +1566,7 @@ with p.step('buttons with more than one outcome'):
     p.value('Time Gate button: field', grid.rcs)
     near('Time Gate button keeps the near echo', grid.rcs[:, :, 10:-10], echoes[0][:, :, 10:-10], .03)
 
-with p.step('Provenance, audit and support reference'):
+with p.step('Provenance'):
     def read(name):
         def handle(dialog):
             message(name, dialog.findChild(QPlainTextEdit).toPlainText())
@@ -1577,18 +1575,6 @@ with p.step('Provenance, audit and support reference'):
 
     p.on_dialog['DatasetProvenanceDialog'] = read('provenance shown')
     press('Provenance', 'provenance', 'polar')
-    p.on_dialog['DatasetAuditDialog'] = read('audit shown')
-    select(row_of['turntable'])
-    window._audit_selected_datasets()
-    settle('the audit')
-    answer('SupportReferenceDifferenceDialog', lambda dialog: p.text('support reference roles', ' - '.join(
-        [dialog.combo_target.currentText(), dialog.combo_support.currentText()])))
-    select(row_of['model'], row_of['support'])
-    before = table.rowCount()
-    window._support_reference_difference_selected()
-    settle('the support reference difference')
-    message('support reference: status', window.status.currentMessage())
-    agrees('support reference difference', table.item(before, 0).data(Qt.UserRole), *axes, ['VV', 'HH'], M - S)
 
 def menu(button, caption):
     """Click an entry of a button's menu."""

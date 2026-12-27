@@ -13,11 +13,12 @@ from pathlib import Path
 
 faulthandler.dump_traceback_later(float(os.environ.get('AT_MOST', 100)), exit=True)          # says where it hangs
 HERE = Path(__file__).resolve().parent
-sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028'), str(HERE.parent / 'UPD-093')]
+sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028'), str(HERE.parent / 'UPD-093'), str(HERE.parents[1] / 'checks')]
 import numpy as np
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QMessageBox
+from probe_kit import leave
 from window import app, open_window, settle
 from rocket import rocket
 from tests import test_assembly_features as shared
@@ -99,4 +100,4 @@ for wings in range(9):
         print(f'{wings} wings: {sum(shown):7,} triangles in the view {shown}: a picture takes {moving:4.0f} ms while turning, {still:4.0f} ms at rest', flush=True)
 if len(sys.argv) > 3:
     Path(sys.argv[3]).parent.mkdir(parents=True, exist_ok=True); window.grab().save(sys.argv[3])
-print('errors:', errors[:2]); sys.stdout.flush(); os._exit(0)
+print('errors:', errors[:2]); leave(0)

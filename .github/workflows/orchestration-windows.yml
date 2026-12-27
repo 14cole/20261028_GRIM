@@ -2,7 +2,7 @@
 # Lives only on the orchestration branch. It runs when orchestration/windows_run.json changes, and that file
 # names the versions and the parts to run, or single combinations under "include", and with "only" single test files. The version names are explained in
 # orchestration/checks/checkout.py. "python", "swap" (packages to install over the pinned ones)
-# "repeat" (rounds), "limit" (seconds for one file), and "seconds" and "kinds" (for probe_freeze.py) are optional.
+# "repeat" (rounds), "limit" (seconds for one file), "one" (seconds for one test), and "seconds" and "kinds" (for probe_freeze.py) are optional.
 # "random" names versions and seeds for random_use.py. "scripts" lists single review scripts, as version and script below reviews/, with "on" for another Windows than Server 2022.
 name: Orchestration checks on Windows
 on:
@@ -60,7 +60,7 @@ jobs:
       - env:
           PROBE_SECONDS: ${{ matrix.seconds || 40 }}
           PROBE_KINDS: ${{ matrix.kinds }}
-        run: python orchestration/checks/run.py ../version results --${{ matrix.part }} --only=${{ matrix.only || needs.plan.outputs.only }} --repeat ${{ matrix.repeat || 1 }} --limit ${{ matrix.limit || 1500 }}
+        run: python orchestration/checks/run.py ../version results --${{ matrix.part }} --only=${{ matrix.only || needs.plan.outputs.only }} --repeat ${{ matrix.repeat || 1 }} --limit ${{ matrix.limit || 1500 }} --one ${{ matrix.one || 600 }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

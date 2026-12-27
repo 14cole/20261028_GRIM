@@ -15,16 +15,24 @@ from pathlib import Path
 
 faulthandler.dump_traceback_later(float(os.environ.get('AT_MOST', 100)), exit=True)          # says where it hangs
 HERE = Path(__file__).resolve().parent
-sys.path.insert(1, str(HERE.parent / 'UPD-024_to_028'))
+sys.path[1:1] = [str(HERE.parent / 'UPD-024_to_028'), str(HERE.parents[1] / 'checks')]
 import numpy as np
 from PySide6.QtCore import QMimeData, QPointF, Qt, QTimer, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLineEdit, QMessageBox
+from probe_kit import leave
 from window import app, open_window, settle
 from tests import test_assembly_features as shared
 from GRIM_Backend.integrations.ghost import load_ghost_module
 
+try:                                                            # since UPD-118 a 2-D file without a line opens a window that asks for its points
+    from GRIM_Backend.assembly import line_dialog
+except ImportError:
+    line_dialog = None
+lines_asked = []
+if line_dialog:
+    line_dialog.LineDialog.exec = lambda self: (lines_asked.append([Path(picker.path()).name for picker in self.pickers.values()]), self.deleteLater(), 0)[-1]
 part, wrong, errors, asked, most_open = sys.argv[1], 0, [], [], [0]
 sys.excepthook = lambda kind, value, trace: (errors.append(''.join(traceback.format_exception(kind, value, trace)[-3:])), print('ERROR', errors[-1], flush=True))
 presses = [('', 'instead', 2.), ('', 'yes', 2.)]                    # (a word of the question, the button, seconds until it is pressed)
@@ -132,7 +140,7 @@ if part == 'drops':
     panel.show_part('point', 'vent'); wait(); drop('antenna.grim'); h = has(); say(h['body'] == 'other_po.grim' and h['point'] == {'vent': 'antenna.grim'}, f'a point response, a point is selected: {h}')
     # 4. A response that fits nothing does not keep the others out.
     new('box.stl', 'points.csv', 'seam.grim', 'body.grim', 'vent.grim'); h = has()
-    say(h['body'] == 'body.grim' and h['point'] == {'vent': 'vent.grim'} and 'seam.grim' in says(), f'the CSV of the lines was forgotten: {h} | {says()}')
+    say(h['body'] == 'body.grim' and h['point'] == {'vent': 'vent.grim'} and ('seam.grim' in says() or 'seam.grim' in str(lines_asked)), f'the CSV of the lines was forgotten: {h} | {says()} | windows for a line {lines_asked}')
     # 5. The same files again after the vehicle was saved and opened, and with their paths written in another way. On Windows the first is enough: "C:/" and "C:\".
     new(*WHOLE); panel._pull_values(); from GRIM_Backend.assembly.model import write_feature_assembly_recipe
     saved = write_feature_assembly_recipe(panel.model.values, D / 'whole.assembly.json', name='study', variant='a'); new(Path(saved).name)
@@ -177,4 +185,4 @@ else:
     say(inspector.azimuth.currentData() == page.azimuth.value(), f'asked for a new angle while the last is worked out: page {page.azimuth.value():g}, window {inspector.azimuth.currentData():g}')
     table.setFocus(); table.setCurrentCell(0, 2); table.editItem(table.item(0, 2)); app.processEvents(); editor = table.findChild(QLineEdit); editor.selectAll(); QTest.keyClicks(editor, '0.25'); QTest.keyClick(editor, Qt.Key.Key_Return); wait(); typed = table.item(0, 2).text()
     table.setFocus(); QTest.keyClick(table, Qt.Key.Key_Return); wait(); say(typed == table.item(0, 2).text() == '0.25', f'a strength typed in that window, then Enter once more: {typed} -> {table.item(0, 2).text()}')
-print('ALL RIGHT' if not wrong and not errors else f'{wrong} WRONG, {len(errors)} errors'); sys.stdout.flush(); os._exit(0)
+print('ALL RIGHT' if not wrong and not errors else f'{wrong} WRONG, {len(errors)} errors'); leave(0)

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Run every test file and every probe against a checkout.
 
-    python run.py CHECKOUT OUTPUT_FOLDER [--jobs 4] [--only NAME,...] [--repeat N] [--tests | --probes]
+    python run.py CHECKOUT OUTPUT_FOLDER [--jobs 4] [--only NAME,...|K/N] [--repeat N] [--tests | --probes]
 
-Each file runs in its own process, several at once. Results go to
+Each file runs in its own process, several at once. --only 2/3 runs the second of three shares of all files. Results go to
 OUTPUT_FOLDER/tests/*.json and OUTPUT_FOLDER/probes/*.{json,npz}, and those of a second and later round to
 OUTPUT_FOLDER/round2 and so on. A file that fails runs once more at the end, alone: some tests only fail beside
 others, on a busy machine. The run still counts as failed then.
@@ -13,6 +13,7 @@ import concurrent.futures
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -23,7 +24,7 @@ CDB = pathlib.Path(r'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.ex
 # Test folder -> folder its imports are relative to.
 SUITES = {'GRIM_Backend/tests': '.', 'tools/GHOST/tests': 'tools/GHOST', 'tools/FREDDY/tests': 'tools/FREDDY'}
 # Longest first keeps all processors busy to the end.
-SLOW = ('test_twod_fmm', 'test_plot_window', 'test_isar_body_frame', 'test_assembly_grim', 'test_twod_fmm_study', 'test_po_solver', 'test_assembly_mesh', 'test_twod_automatic_sheet_retry', 'test_twod_skeleton', 'test_twod_compression_experiments',
+SLOW = ('test_twod_fmm', 'test_plot_window', 'test_isar_body_frame', 'test_assembly_grim', 'test_po_solver', 'test_assembly_mesh', 'test_twod_automatic_sheet_retry', 'test_twod_skeleton', 'test_twod_compression_experiments',
         'test_twod_sheet_dielectric', 'test_twod_sheet_pair', 'test_twod_compression',
         'test_assembly_features', 'test_twod_geometries', 'test_twod_sheet_refinement', 'test_twod_mirror')
 
@@ -42,10 +43,11 @@ def jobs_for(tree, out, args):
             name = path.stem.removeprefix('probe_')
             target = out / 'probes' / f'{name}.json'
             jobs.append((name, [sys.executable, str(path), str(tree), str(out / 'probes')], tree, target))
-    if args.only:
-        wanted = args.only.split(',')
-        jobs = [j for j in jobs if j[0] in wanted]
-    return sorted(jobs, key=lambda j: SLOW.index(j[0]) if j[0] in SLOW else len(SLOW))
+    jobs.sort(key=lambda j: SLOW.index(j[0]) if j[0] in SLOW else len(SLOW))
+    share = re.fullmatch(r'(\d+)/(\d+)', args.only)
+    if share:
+        return jobs[int(share[1]) - 1::int(share[2])]
+    return [j for j in jobs if not args.only or j[0] in args.only.split(',')]
 
 
 def native_stacks(pid):
@@ -60,13 +62,13 @@ def native_stacks(pid):
         return 'the debugger took too long'
 
 
-def run(job, limit):
+def run(job, limit, one):
     name, command, cwd, target = job
     target.parent.mkdir(parents=True, exist_ok=True)
     target.unlink(missing_ok=True)
     env = dict(os.environ, QT_QPA_PLATFORM='offscreen', PYTHONDONTWRITEBYTECODE='1', PYTHONHASHSEED='0',
                OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1', OMP_NUM_THREADS='1',
-               PYTHONPATH=str(HERE), PYTHONIOENCODING='utf-8')
+               PYTHONPATH=str(HERE), PYTHONIOENCODING='utf-8', TEST_LIMIT=str(one))
     start = time.time()
     with tempfile.TemporaryFile() as log:
         child = subprocess.Popen(command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -88,8 +90,9 @@ def main():
     parser.add_argument('checkout', type=pathlib.Path)
     parser.add_argument('output', type=pathlib.Path)
     parser.add_argument('--jobs', type=int, default=os.cpu_count())
-    parser.add_argument('--limit', type=int, default=1500)
-    parser.add_argument('--only', default='')
+    parser.add_argument('--limit', type=int, default=1500, help='seconds for one file')
+    parser.add_argument('--one', type=int, default=600, help='seconds for one test; a longer one ends its file and tells where it stands')
+    parser.add_argument('--only', default='', help='names of files, or a share such as 2/3')
     parser.add_argument('--repeat', type=int, default=1, help='rounds, to catch a fault that comes and goes')
     parser.add_argument('--tests', action='store_true')
     parser.add_argument('--probes', action='store_true')
@@ -101,7 +104,7 @@ def main():
     if not jobs:
         raise SystemExit('nothing to run')
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        for name, code, seconds, text, target in pool.map(lambda j: run(j, args.limit), jobs):
+        for name, code, seconds, text, target in pool.map(lambda j: run(j, args.limit, args.one), jobs):
             state = 'ok' if code == 0 else f'FAILED ({code})'
             last = next((x for x in reversed(text.splitlines()) if x.strip()), '')
             print(f'{state:12s} {seconds:6.1f} s  {name}  {last[:110] if code else ""}', flush=True)
@@ -118,7 +121,7 @@ def main():
     if len(jobs) > len(set(bad)):
         for job in jobs_for(tree, out / 'alone', args):
             if job[0] in bad:
-                name, code, seconds, text, target = run(job, args.limit)
+                name, code, seconds, text, target = run(job, args.limit, args.one)
                 good = code == 0 and target.exists()
                 print(f'{name}, alone: {"right" if good else "FAILED again"} after {seconds:.1f} s' + ('' if good else '\n' + '\n'.join(text.splitlines()[-300:])), flush=True)
     return 1 if bad else 0

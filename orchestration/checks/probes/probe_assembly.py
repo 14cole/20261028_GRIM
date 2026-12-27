@@ -1167,7 +1167,7 @@ with p.step('tree: leave out, copy, save and open'):
     def outlines():
         """Every response in the tree. The tree also lists the parts drawn in 3-D, which are not saved."""
         roots = [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
-        return '\n'.join(line for root in roots if tree.item_preview_key(root) is None for line in outline(root))
+        return '\n'.join(line for root in roots if assembly_tree._preview_key(root) is None for line in outline(root))
 
     before = outlines()
     p.text('tree, all nodes', before)

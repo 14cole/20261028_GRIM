@@ -1694,6 +1694,18 @@
       "next": "Review, tests on Linux and Windows, for UPD-113 to 118 as a whole",
       "comment": 8108265771,
       "base": "6c231f85d3c2033ef3240415db806b87b71b75ec"
+    },
+    {
+      "id": "UPD-119",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly: \"Line by hand\" and the 15-column line CSV are gone",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "7362323b207b210b129a0050e86f72abe0c87c7c",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8109176988,
+      "base": "6c231f85d3c2033ef3240415db806b87b71b75ec"
     }
   ],
   "waiting": [],
@@ -1889,7 +1901,8 @@
     8104504618,
     8105981468,
     8107073401,
-    8108265771
+    8108265771,
+    8109176988
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

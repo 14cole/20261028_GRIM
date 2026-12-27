@@ -3,11 +3,15 @@
   "include": [
    {
     "version": "UPD-112,UPD-118",
-    "part": "tests"
+    "part": "tests",
+    "only": "test_assembly_grim",
+    "one": 150
    },
    {
-    "version": "UPD-112,UPD-118",
-    "part": "probes"
+    "version": "UPD-112,UPD-119",
+    "part": "tests",
+    "only": "test_assembly_grim",
+    "one": 150
    }
   ]
  },
@@ -15,30 +19,8 @@
   "version": []
  },
  "random": {
-  "version": [
-   "UPD-112,UPD-118"
-  ],
-  "seed": [
-   5501,
-   5502
-  ]
+  "version": [],
+  "seed": []
  },
- "scripts": [
-  {
-   "version": "UPD-112,UPD-118",
-   "script": "UPD-096/on_windows.py"
-  },
-  {
-   "version": "UPD-112,UPD-118",
-   "script": "UPD-097/on_windows.py"
-  },
-  {
-   "version": "UPD-112,UPD-118",
-   "script": "UPD-099/on_windows.py"
-  },
-  {
-   "version": "UPD-112,UPD-118",
-   "script": "UPD-102_to_104/on_windows.py"
-  }
- ]
+ "scripts": []
 }

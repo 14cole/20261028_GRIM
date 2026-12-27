@@ -1,10 +1,17 @@
-"""Run one unittest file and write each test's outcome: START_FOLDER FILE OUT.json"""
+"""Run one unittest file and write each test's outcome: START_FOLDER FILE OUT.json
+
+A test that takes longer than TEST_LIMIT seconds (default 600) ends the file, after telling where it stands:
+a window that waits for an answer would hold it forever.
+"""
+import faulthandler
 import json
+import os
 import sys
 import time
 import unittest
 
 folder, name, out = sys.argv[1:4]
+LIMIT = float(os.environ.get('TEST_LIMIT') or 600)
 
 
 class Outcomes(unittest.TextTestResult):
@@ -14,10 +21,12 @@ class Outcomes(unittest.TextTestResult):
 
     def startTest(self, test):
         super().startTest(test)
+        faulthandler.dump_traceback_later(LIMIT, exit=True)
         self.clock[test.id()] = time.time()
         self.seen[test.id()] = {'state': 'ok'}
 
     def stopTest(self, test):
+        faulthandler.cancel_dump_traceback_later()
         self.seen[test.id()]['seconds'] = round(time.time() - self.clock[test.id()], 2)
         super().stopTest(test)
 
