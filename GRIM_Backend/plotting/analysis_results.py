@@ -6,7 +6,7 @@ import numpy as np
 
 from GRIM_Backend.datasets.metadata import canonical_time_convention
 from .engineering_tools import (phase_trace, phase_residual, phase_slope_fit,
-                                channel_comparison, finite_runs, nothing_in_common)
+                                channel_comparison, finite_runs, nothing_in_common, nothing_usable)
 from .modes.common import convert_axis_values
 
 
@@ -90,6 +90,8 @@ def phase_analysis(cut, view, options: AnalysisOptions, *, reference=None):
         report = phase_residual(cut, reference, floor_db=options.floor_db,
                                 maximum_gap=options.maximum_gap, region=options.region)
         result.summary = nothing_in_common(cut, reference, report["x"], options.region)
+        if result.summary is None and not report["valid_count"]:
+            result.summary = nothing_usable(cut, reference, options.region)
         values = np.rad2deg(report["phase_difference_rad"])
         result.axes = [dict(xlabel=f"{cut.axis} ({cut.x_unit})", ylabel="Wrapped phase difference (deg)",
                             title=f"{cut.label}\nminus {reference.label}", legend=2, grid=True)]

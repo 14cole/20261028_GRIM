@@ -68,6 +68,8 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     warning_border = palette.get("warning", "#f59e0b" if is_dark else "#b45309")
     danger_bg = "#450a0a" if is_dark else "#fef2f2"
     danger_border = palette.get("danger", "#ef4444" if is_dark else "#b91c1c")
+    unavailable_text = "#d99c35" if is_dark else "#92400e"
+    error_text = "#f87171" if is_dark else "#991b1b"
     return f"""
     QMainWindow {{ background: {palette['win_bg']}; }}
     QMenuBar {{ background: {palette['panel_bg']}; color: {palette['text']}; }}
@@ -291,6 +293,8 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     }}
     QLabel#opsCategory {{ color: {palette['text']}; font-weight: 600; padding: 6px 2px 1px 2px; }}
     QLabel#paramHeader {{ color: {palette['text']}; font-weight: 600; padding: 2px; }}
+    QLabel#analysisSummary[unavailable="true"] {{ color: {unavailable_text}; }}
+    QLabel#sectorStatisticsError {{ color: {error_text}; }}
     QLabel#plotTitle {{ color: {palette['text']}; font-weight: 700; font-size: 14px; padding: 2px 4px; }}
     QFrame#plotToolbar {{ background: {palette['head_bg']}; border: 1px solid {palette['border']}; border-radius: 8px; }}
     QWidget#plottingCommonControls {{

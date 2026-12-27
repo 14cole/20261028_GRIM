@@ -74,6 +74,9 @@ def _place_texts(dataset, axis, row=None):
     return [f"{float(value):.12g} {unit}" for value in values]
 
 
+NO_CURVE = "_no curve"     # The label of a difference without a single value: it has no entry in the legend.
+
+
 class _HeldFigure:
     """Reuse an existing compatible diagnostic layout for an explicit Hold."""
     def __init__(self, figure):
@@ -223,7 +226,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         details.setContentsMargins(0, 0, 0, 0); details.setSpacing(3)
         outer.addWidget(self.settings_area)
         self.settings_button.toggled.connect(self._toggle_settings)
-        self.summary = QLabel(); self.summary.setWordWrap(True)
+        self.summary = QLabel(objectName="analysisSummary"); self.summary.setWordWrap(True)
         self.summary.setTextFormat(Qt.PlainText); measure_row.addWidget(self.summary, 1)
         details.addLayout(measure_row)
         self.interpretation = QLabel(); self.interpretation.setWordWrap(True)
@@ -454,7 +457,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             self.axis_combo.setCurrentIndex(self.axis_combo.findData(axis))
         self.trace_combo.clear(); self.trace_combo.addItem("Selected native dataset cut", None)
         reader = getattr(self.owner, "_marker_lines", None)
-        lines = list(reader() if callable(reader) else [])
+        lines = [line for line in (reader() if callable(reader) else []) if line.get_label() != NO_CURVE]
         for line in lines:
             label = line.get_label()
             if getattr(line, "_grim_native_probe_unavailable", False):
@@ -676,9 +679,15 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 self._analyze_measure()
             else:
                 self._render_diagnostic(key)
-            self.summary.setStyleSheet("")
+            self._mark_summary(False)
         except (ValueError, TypeError, IndexError, KeyError) as error:
             self._show_analysis_error(key, error)
+
+    def _mark_summary(self, unavailable):
+        """The theme has a color of its own for the line above the plot if an analysis is unavailable."""
+        self.summary.setProperty("unavailable", unavailable)
+        self.summary.style().unpolish(self.summary)
+        self.summary.style().polish(self.summary)
 
     def _show_analysis_error(self, key, error):
         self._disconnect_iq()
@@ -690,7 +699,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         native = key != "measure" or self.trace_combo.currentData() is None
         # Dataset B can lack the place at which A is shown instead of the chosen one.
         self.summary.setText((self._missing_note if native else str)(f"Analysis unavailable: {error}"))
-        self.summary.setStyleSheet("color: #d99c35;")
+        self._mark_summary(True)
         if key != "measure" and self.owner.plot_figure is self.figure and key in (self.active_key, self._analysis_hidden_replot):
             self._clear_old_plot(key)
             status = getattr(self.owner, "status", None)
@@ -946,6 +955,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             subtracted = None if reference is None else reference.label.rsplit(" | ", 2)[0]
             for line in lines or ():
                 line._grim_cut, line._grim_cut_key = (self._cut_of_curve(), label, subtracted), self._cut_key()
+                if subtracted is not None and not np.isfinite(y).any():
+                    line.set_label(NO_CURVE)
             return lines[0] if lines else None
         xx, yy, reduced = decimate_line(x, y, max_points=20_000)
         if "marker" not in kwargs:

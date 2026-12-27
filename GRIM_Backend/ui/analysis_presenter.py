@@ -33,11 +33,15 @@ def render_analysis_result(result, figure, display_line, cut_key=()):
     colors = _cut_colors(min(axes, key=lambda axis: len(_curves(axis))), cut_key)
     for trace in result.traces:
         style = {} if trace.cut_color is None else {"color": colors[trace.cut_color]}
-        display_line(axes[trace.panel], trace.x, trace.y, label=trace.label,
-                     runs=trace.runs, split_gaps=trace.split_gaps, **style, **trace.style)
+        line = display_line(axes[trace.panel], trace.x, trace.y, label=trace.label,
+                            runs=trace.runs, split_gaps=trace.split_gaps, **style, **trace.style)
+        if line is not None:
+            line._grim_title = result.axes[trace.panel].get("title")
     for axis, specification in zip(axes, result.axes):
         options = dict(specification)
         legend, grid = options.pop("legend", math.inf), options.pop("grid", False)
+        if "title" in options and _curves(axis):     # Of the last one that can be seen.
+            options["title"] = getattr(_curves(axis)[-1], "_grim_title", None) or options["title"]
         axis.set(**options)
         axis._grim_legend_from = legend     # The Legend button shows the same ones again.
         if len(axis.get_legend_handles_labels()[0]) >= legend:

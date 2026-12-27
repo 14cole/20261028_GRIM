@@ -21,7 +21,7 @@ from matplotlib.image import imread
 from matplotlib.lines import Line2D
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
-from PySide6.QtGui import QFontDatabase, QFontMetrics
+from PySide6.QtGui import QColor, QFontDatabase, QFontMetrics
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
 
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -36,6 +36,7 @@ from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.ui.app import GrimCutWindow
 from GRIM_Backend.ui.iq_analysis import shared_and_own
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+from GRIM_Backend.ui.sector_statistics_dialog import SectorStatisticsDialog
 from GRIM_Backend.ui.sweep_export import SweepExporter
 
 HH_GHZ = (2.0, 3.0, 4.0, 5.0, 6.0)
@@ -1749,6 +1750,101 @@ class PhaseAnalysisOptions(WindowTestCase):
         self.update()
         check("wide steps", " among the selected samples")
         check("signed")
+
+    def test_common_samples_without_a_phase(self):
+        """Then Phase residual A − B is empty, too, and the line above the plot says which dataset is the reason."""
+        analysis, window = self.analysis, self.window
+        units = {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        azimuths, elevations, frequency = np.arange(0.0, 360.0, 10.0), [0.0, 5.0], np.linspace(8.0, 12.0, 11)
+        for name, bad in (("gap", slice(None)), ("late", slice(0, 6)), ("early", slice(6, None))):
+            field = np.ones((36, 2, 11, 1), dtype=complex)
+            field[:, :, bad] = np.nan
+            self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs=field, units=units), name)
+        self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs_power=np.ones((36, 2, 11, 1)), units=units), "strength")
+        self.add(RcsGrid(azimuths, elevations, frequency + 0.2, ["VV"], rcs=np.ones((36, 2, 11, 1)), units=units), "between")
+        self.select(0, 1, *range(3, 8))
+        self.update()
+        self.view(analysis.phase_view, "Phase residual A − B")
+
+        def said(first, second):
+            self.dataset(analysis.dataset_combo, first)
+            self.dataset(analysis.reference_combo, second)
+            text = analysis.summary.text()
+            self.assertTrue(text.startswith("Phase A − B at matching") or text.endswith(", so there is nothing to compare."), text)
+            return text.removesuffix(", so there is nothing to compare.")
+        usual = said("turn", "signed")
+        for first, second, reason in (
+                ("turn", "gap", "gap has no data at the common frequencies"),
+                ("gap", "turn", "gap has no data at the common frequencies"),
+                ("turn", "strength", "strength has no phase at the common frequencies"),
+                ("gap", "strength", "gap has no data and strength has no phase at the common frequencies"),
+                ("late", "early", "late and early have no usable phase at the same frequency"),
+                ("turn", "late", usual), ("early", "turn", usual)):
+            with self.subTest(first, second=second):
+                self.assertEqual(said(first, second), reason)
+        self.view(analysis.axis_combo, "Azimuth")
+        self.assertEqual(said("turn", "gap"), "gap has no data at the common azimuths among the selected samples")
+        self.view(analysis.axis_combo, "Frequency")
+        analysis.region_start.setValue(8.0)
+        analysis.region_stop.setValue(9.0)
+        analysis.use_region.setChecked(True)
+        self.assertEqual(said("turn", "late"), "late has no data at the common frequencies in the region")
+        self.assertEqual(said("turn", "early"), usual)
+        analysis.use_region.setChecked(False)
+
+        # With Hold, what has no curve has no entry in the legend, and the title names the last curve.
+        def shown():
+            axes, = window.plot_figure.axes
+            legend = axes.get_legend()
+            return (axes.get_title().split("\nminus ")[1].split(" | ")[0],
+                    [text.get_text() for text in legend.get_texts()] if legend is not None and legend.get_visible() else None)
+        said("turn", "signed")
+        window.btn_hold.setChecked(True)
+        for name in ("between", "gap", "strength"):
+            said("turn", name)
+            self.assertEqual(shown(), ("signed", None))
+        said("turn", "late")
+        said("turn", "between")
+        self.assertEqual(shown(), ("late", ["minus signed", "minus late"]))
+        analysis.region_start.setValue(8.0)
+        analysis.region_stop.setValue(9.0)
+        analysis.use_region.setChecked(True)
+        self.assertEqual(said("turn", "late"), "late has no data at the common frequencies in the region")
+        self.assertEqual(shown(), ("signed", None))     # It replaces its curve.
+        analysis.use_region.setChecked(False)
+        self.update()
+        self.assertEqual(shown(), ("late", ["minus signed", "minus late"]))
+        window.btn_hold.setChecked(False)
+        said("turn", "gap")
+        self.assertEqual(shown(), ("gap", None))
+        self.click("measure")
+        self.assertEqual(analysis.trace_combo.count(), 1)     # There is no curve to measure.
+
+    def test_errors_can_be_read_in_every_theme(self):
+        def bright(color):
+            parts = np.array(color.getRgbF()[:3])
+            return np.where(parts <= 0.04045, parts / 12.92, ((parts + 0.055) / 1.055) ** 2.4) @ (0.2126, 0.7152, 0.0722)
+
+        def contrast(label):
+            label.ensurePolished()
+            ink = bright(label.palette().color(label.foregroundRole()))
+            backs = [bright(QColor(window.application_palette[name])) for name in ("win_bg", "panel_bg")]
+            return min((max(ink, back) + 0.05) / (min(ink, back) + 0.05) for back in backs)
+        analysis, window = self.analysis, self.window
+        self.view(analysis.axis_combo, "Azimuth")
+        self.view(analysis.phase_view, "Frequency phase-slope fit")
+        self.assertIn("Analysis unavailable", analysis.summary.text())
+        dialog = SectorStatisticsDialog(window._plot_contexts["plotting"].analysis_controls, [0.0, 10.0], parent=window)
+        self.addCleanup(dialog.deleteLater)
+        dialog._show_error("Enter a start below the stop in row 1.")
+        for name in APPLICATION_PALETTES:     # It changes while the texts are shown.
+            window._apply_application_palette(name, persist=False)
+            for label in (analysis.summary, dialog.error_label):
+                with self.subTest(name, text=label.text()):
+                    self.assertGreaterEqual(contrast(label), 4.5)
+                    self.assertNotEqual(label.palette().color(label.foregroundRole()).name(), window.application_palette["text"])
+        self.view(analysis.axis_combo, "Frequency")
+        self.assertEqual(analysis.summary.palette().color(analysis.summary.foregroundRole()).name(), window.application_palette["text"])
 
     def test_an_unavailable_analysis_leaves_no_other_plot(self):
         """The plot of other datasets, or of another view, would look like the result."""
