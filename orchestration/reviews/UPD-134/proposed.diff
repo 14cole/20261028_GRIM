@@ -1,0 +1,46 @@
+diff --git a/GRIM_Backend/plotting/low_plots.py b/GRIM_Backend/plotting/low_plots.py
+index 720688a8..ea7713cd 100644
+--- a/GRIM_Backend/plotting/low_plots.py
++++ b/GRIM_Backend/plotting/low_plots.py
+@@ -81,6 +81,9 @@ def fit_labels(figure, renderer) -> bool:
+         middle = title.get_position()[0] if title is figure._suptitle else sum(title.axes.get_position().intervalx) / 2.0
+         if title is figure._suptitle or not has_panels(figure):
+             _fit(title, "width", width * 2.0 * min(middle, 1.0 - middle) - 6.0, renderer)
++    if not rows:
++        for axes in figure.axes:
++            _keep_below_title(axes, renderer)
+     if has_panels(figure):
+         plots = [(axes, axes.bbox) for axes in figure.axes]
+         plots += [(None, axes.yaxis.label.get_window_extent(renderer)) for axes in figure.axes if axes.get_ylabel().strip()]
+@@ -89,6 +92,16 @@ def fit_labels(figure, renderer) -> bool:
+     return any(abs(text.get_fontsize() - size) > 0.1 for text, size in zip(texts, before))
+ 
+ 
++def _keep_below_title(axes, renderer) -> None:
++    """Make a y label that is higher than its plot smaller if the title reaches over it, as beside a legend."""
++    title, label = axes.title, axes.yaxis.label
++    if not title.get_text().strip() or not label.get_text().strip():
++        return
++    above, box = title.get_window_extent(renderer), label.get_window_extent(renderer)
++    if above.overlaps(box):
++        _fit(label, "height", 2.0 * (above.y0 - (box.y0 + box.y1) / 2.0) * 72.0 / renderer.dpi - 4.0, renderer, grow=False)
++
++
+ def _fit_stacked(labels, renderer) -> None:
+     """Make y labels of panels above each other smaller, all alike, until they stay apart."""
+     gap = renderer.points_to_pixels(6.0)
+diff --git a/GRIM_Backend/ui/inline_engineering_analysis.py b/GRIM_Backend/ui/inline_engineering_analysis.py
+index ccd67248..dafbb9da 100644
+--- a/GRIM_Backend/ui/inline_engineering_analysis.py
++++ b/GRIM_Backend/ui/inline_engineering_analysis.py
+@@ -686,7 +686,9 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
+         self._samples[key] = []
+         if key == "measure":
+             self._measurement = None; self._remove_overlays()
+-        self.summary.setText(f"Analysis unavailable: {error}")
++        text = f"Analysis unavailable: {error}"
++        native = key != "measure" or self.trace_combo.currentData() is None
++        self.summary.setText(self._missing_note(text) if native else text)     # B is missing the place that A shows.
+         self.summary.setStyleSheet("color: #d99c35;")
+         self.canvas.draw_idle()
+ 

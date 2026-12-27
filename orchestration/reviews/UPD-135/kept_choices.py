@@ -11,7 +11,7 @@ update   datasets that leave the selection, come back, are renamed, removed, or 
 auto     the same while plots follow the lists by themselves
 edited   dataset A or the active dataset is changed or replaced while the page is open
 hold     another dataset B, A, channel, or place adds a curve, and the same again does not
-random=N N random steps (SEED in the environment)
+random=N N random steps (SEED in the environment); follow=N the same while plots follow the lists by themselves
 """
 import os
 import sys
@@ -299,7 +299,7 @@ def rules():
         at = {**place, axis: taken}
         return value(of_.number, at['azimuth'], at['elevation'], at['frequency'], channel_) * np.ones(len(taken))
     level = lambda field: 20. * np.log10(np.abs(field))
-    failed = said.startswith('Analysis unavailable')
+    failed = 'Analysis unavailable' in said
     # The line above the plot
     if not failed:
         note = said.split(': this is ')[0] if ' has no ' in said else ''
@@ -706,10 +706,10 @@ def held():
     hold(False)
 
 
-def random(steps):
+def random(steps, auto=False):
     seed = int(os.environ.get('SEED', 1))
     rng = np.random.default_rng(seed)
-    begin()
+    begin(auto=auto)
     select('turn', 'signed', 'coarse')
     parameters(frequency='all', azimuth=0, elevation=0, polarization=0)
     page('phase', VIEWS[0])
@@ -784,6 +784,11 @@ def random(steps):
                 model.channels[which] = combo.currentText()
             text = f'channel {which} is {combo.currentText()}'
         done += 1
+        if auto and kind in ('select', 'lists'):
+            settle(window, .35)
+            calm()
+            if window.list_freq.selectedIndexes():
+                model.update()
         found = rules() if window.table.selectionModel().selectedRows() else []
         if found:
             wrong += 1
@@ -791,13 +796,14 @@ def random(steps):
             window.grab().save(str(pictures / f'WRONG step {seed} {step}.png'))
             if wrong > 7:
                 break
-    say(not wrong, f'{done} random steps, seed {seed}: {wrong} wrong')
+    say(not wrong, f'{done} random steps{", plots follow the lists" * auto}, seed {seed}: {wrong} wrong')
+    window.btn_auto_plot.setChecked(False)
 
 
 for part in parts:
     before = time.monotonic()
     try:
-        random(int(part.split('=')[1])) if part.startswith('random') else dict(each=each, options=options, update=updates, auto=auto, edited=edited, hold=held)[part]()
+        random(int(part.split('=')[1]), part.startswith('follow')) if '=' in part else dict(each=each, options=options, update=updates, auto=auto, edited=edited, hold=held)[part]()
     except Exception:
         say(False, f'{part}: {traceback.format_exc()[-900:]}')
     say(not errors, f'part {part} in {time.monotonic() - before:.0f} s {errors[:2]}')
