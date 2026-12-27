@@ -22,7 +22,7 @@ __file__ = str(HERE_144.parent / 'UPD-142' / 'eyes.py')
 exec(compile(Path(__file__).read_text(encoding='utf-8').split('\n\nfor part in mine_:')[0], __file__, 'exec'), globals())
 import json
 import subprocess
-from PySide6.QtWidgets import QRadioButton
+from PySide6.QtWidgets import QRadioButton, QScrollArea
 from GRIM_Backend.assembly.mirror_choice import MirrorChoice
 
 AXES = ('x', 'y', 'z')
@@ -58,19 +58,26 @@ def row_picture(choice, name):
     grab.copy(QRect(*(int(each * ratio) for each in (left.x(), max(0, place.y() - 40), page_.width(), choice.height() + 80)))).save(str(pictures / f'{name}.png'))
 
 
+def into_view(choice):
+    """Scroll as a user would: the page of the part, and the panel around it."""
+    around = choice.parentWidget()
+    while around is not None:
+        if isinstance(around, QScrollArea):
+            around.ensureWidgetVisible(choice)
+            settle()
+        around = around.parentWidget()
+
+
 def looks_():
     vehicle()
-    for theme in THEMES:
+    for theme in os.environ.get('ONLY_THEMES', ','.join(THEMES)).split(','):
         window._apply_application_palette(theme, persist=False)
         short = theme.replace(' ', '_')
         for kind, name in (('point', 'latch'), ('line', 'joint')):
             panel.show_part(*named(name))
             settle()
             choice = page(kind)
-            panel._part_scrolls[kind].ensureWidgetVisible(choice)
-            settle()
-            panel._part_scrolls[kind].ensureWidgetVisible(choice)          # The page can grow when it is shown for the first time.
-            settle()
+            into_view(choice)
             whole(choice, f'{theme}, {name}, off')
             row_picture(choice, f'{short} {name} off')
             choice.box.click()
@@ -113,8 +120,7 @@ def looks_():
     for size in ((window.minimumSizeHint().width(), window.minimumSizeHint().height()), (1000, 600), (1920, 1040)):
         window.resize(*size)
         settle()
-        panel._part_scrolls['point'].ensureWidgetVisible(page('point'))
-        p.pump()
+        into_view(page('point'))
         whole(page('point'), f'window {window.width()} x {window.height()}')
         window.grab().save(str(pictures / f'window {size[0]}.png'))
     window.resize(1500, 900)

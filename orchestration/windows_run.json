@@ -2,22 +2,22 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-138,UPD-140,UPD-141,UPD-142",
+        "version": "UPD-143,UPD-144,UPD-145,UPD-146,UPD-147",
         "part": "tests",
         "only": "1/3"
       },
       {
-        "version": "UPD-138,UPD-140,UPD-141,UPD-142",
+        "version": "UPD-143,UPD-144,UPD-145,UPD-146,UPD-147",
         "part": "tests",
         "only": "2/3"
       },
       {
-        "version": "UPD-138,UPD-140,UPD-141,UPD-142",
+        "version": "UPD-143,UPD-144,UPD-145,UPD-146,UPD-147",
         "part": "tests",
         "only": "3/3"
       },
       {
-        "version": "UPD-138,UPD-140,UPD-141,UPD-142",
+        "version": "UPD-143,UPD-144,UPD-145,UPD-146,UPD-147",
         "part": "probes"
       }
     ]
@@ -27,33 +27,38 @@
   },
   "random": {
     "version": [
-      "UPD-138,UPD-140,UPD-141,UPD-142"
+      "UPD-143,UPD-144,UPD-145,UPD-146,UPD-147"
     ],
     "seed": [
-      6617,
-      6618
+      6619,
+      6620
     ]
   },
   "scripts": [
     {
-      "version": "UPD-138,UPD-140,UPD-141,UPD-142",
-      "script": "UPD-138/on_windows.py",
+      "version": "UPD-143,UPD-144,UPD-145,UPD-146,UPD-147",
+      "script": "UPD-144/on_windows.py",
       "on": "windows-2022"
     },
     {
-      "version": "UPD-138,UPD-140,UPD-141,UPD-142",
-      "script": "UPD-138/on_windows.py",
+      "version": "UPD-143,UPD-144,UPD-145,UPD-146,UPD-147",
+      "script": "UPD-144/on_windows.py",
       "on": "windows-2025"
     },
     {
-      "version": "UPD-138,UPD-140,UPD-141,UPD-142",
-      "script": "UPD-142/on_windows.py",
+      "version": "UPD-143,UPD-144,UPD-145,UPD-146,UPD-147",
+      "script": "UPD-145/on_windows.py",
       "on": "windows-2022"
     },
     {
-      "version": "UPD-138,UPD-140,UPD-141,UPD-142",
-      "script": "UPD-142/on_windows.py",
+      "version": "UPD-143,UPD-144,UPD-145,UPD-146,UPD-147",
+      "script": "UPD-145/on_windows.py",
       "on": "windows-2025"
+    },
+    {
+      "version": "UPD-143,UPD-144,UPD-145,UPD-146,UPD-147",
+      "script": "UPD-138/on_windows.py",
+      "on": "windows-2022"
     }
   ]
 }

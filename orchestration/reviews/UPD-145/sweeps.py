@@ -12,12 +12,15 @@ play      with a calculation in the background, Play goes on when the plot of a 
 busy=N    N random steps while the calculation is slow (SEED): slider, Play, views, datasets, other plots, pages, themes, Hold, a removed
           dataset, an export that is canceled; whenever GRIM is idle again, the plot is that of the last choice, and nothing waits
 only_a=AXIS   what the views that show only dataset A say about files without data or phase, with all samples and in a region
+
+each=plots:waterfall,compare or each=phase:0,1 takes only these plots, or the views with these numbers.
 """
 import io
 import json
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE_145 = Path(__file__).resolve().parent
@@ -35,7 +38,10 @@ from GRIM_Backend.execution import plot_jobs
 from GRIM_Backend.plotting.slider import slider_axis_error
 from GRIM_Backend.ui.sweep_export import SweepExporter
 AXES = 'azimuth', 'elevation', 'frequency'
+KINDS = []          # Only these plots, or the views with these numbers.
 bar = window.plot_slider
+if not only_a_first:            # Sector Stats asks for a box otherwise.
+    window.analysis_controls.set_sector_settings(boxes=[dict(name=name, azimuth_band=band, frequency_band=(8e9, 12e9)) for name, band in (('front', (0., 120.)), ('back', (120., 300.)))])
 
 
 def idle(longest=30.):
@@ -120,7 +126,7 @@ def plot_kinds(which):
         swept = {'azimuth_rect': 'azimuth', 'azimuth_polar': 'azimuth', 'frequency': 'frequency', 'elevation_sweep': 'elevation', 'waterfall': 'azimuth frequency',
                  'cdf': 'azimuth', 'sector_stats': 'azimuth', 'compare': 'azimuth', 'delta_map': 'azimuth frequency', 'range_freq': 'frequency', 'az_vs_range': 'azimuth frequency'}
         there = window._plot_controls_by_tab['plotting']
-        known = {name: needs.split() for name, needs in swept.items() if name in there}
+        known = {name: needs.split() for name, needs in swept.items() if name in there and (not KINDS or name in KINDS)}
         others_ = [name for name in there if name not in swept]
         print('  controls without a sweep here:', others_, flush=True)
         return [(name, None, needs) for name, needs in known.items()]
@@ -128,7 +134,7 @@ def plot_kinds(which):
         return [('measure', None, [axis]) for axis in ('azimuth', 'frequency')]
     combo = analysis.phase_view if which == 'phase' else analysis.pol_view
     page(which)
-    views = [combo.itemText(n) for n in range(combo.count())]
+    views = [combo.itemText(n) for n in range(combo.count()) if not KINDS or str(n) in KINDS]
     return [(which, view, [axis]) for view in views for axis in ('frequency', 'azimuth') if not (view == 'Frequency phase-slope fit' and axis == 'azimuth')]
 
 
@@ -160,7 +166,7 @@ def draw(name, view, needs):
 
 
 def each_(which):
-    count = dict(sweeps=0, pictures=0, wrong=0)
+    count, kinds_ = dict(sweeps=0, pictures=0, wrong=0), []
     for name, view, needs in plot_kinds(which):
         for axis in AXES:
             if axis in needs or slider_axis_error('engineering_' + name if view is not None or name == 'measure' else name, axis):
@@ -185,8 +191,12 @@ def each_(which):
                     if unavailable():
                         print(f'  {text}: {analysis.summary.text()[:100]}', flush=True)
                         continue
+                    if window.last_plot_mode != ('engineering_' + name if view is not None or name == 'measure' else name):
+                        say(False, f'{text}: the plot is {window.last_plot_mode}, {window.status.currentMessage()[:200]!r}')
+                        continue
                     status, detail, labels, shown = export()
                     count['sweeps'] += 1
+                    kinds_.append(view or name)
                     faults = [] if status == 'complete' and len(shown) == steps else [f'{status} {detail!r}, {len(shown)} pictures of {steps}']
                     if names[0] == 'one':
                         for (want, _), row in zip(truth, taken):
@@ -206,7 +216,7 @@ def each_(which):
                         Image.fromarray(shown[0] if shown else truth[0][0]).save(pictures / f'{text}.png'.replace('/', '-'))
                         print('WRONG', text + ':', '; '.join(faults)[:600], *errors[:1], flush=True)
                         errors.clear()
-    say(not count['wrong'] and not errors, f'{which}: {count}' + ''.join(errors[:1]))
+    say(not count['wrong'] and not errors and count['sweeps'], f'{which}: {count}, by kind {Counter(kinds_)}' + ''.join(errors[:1]))
 
 
 def missing_(which):
@@ -487,6 +497,8 @@ def only_a_(axis):
 
 for part in mine_145:
     name_, _, number_ = part.partition('=')
+    number_, _, kinds_ = number_.partition(':')
+    KINDS[:] = [each for each in kinds_.split(',') if each]
     try:
         {'each': each_, 'missing': missing_, 'busy': lambda text: busy_(int(text)), 'only_a': only_a_}[name_](number_) if number_ else {'play': play_}[name_]()
     except Exception:
