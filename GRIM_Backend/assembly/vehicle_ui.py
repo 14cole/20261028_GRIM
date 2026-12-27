@@ -189,9 +189,13 @@ class VehicleAssemblyUiMixin:
             QAbstractItemView, QHBoxLayout, QHeaderView, QMenu, QPushButton, QTableWidget,
         )
 
-        table = self.parts_table = QTableWidget(0, 5, self)
+        from .part_eyes import PartEyes
+
+        table = self.parts_table = QTableWidget(0, 6, self)
         table.setObjectName("vehicleParts")
-        table.setHorizontalHeaderLabels(["Use", "Part", "Placed", "Response", ""])
+        table.setHorizontalHeaderLabels(["Use", "Part", "Placed", "Response", "", ""])
+        self.part_eyes = PartEyes(table, 5)
+        self.hidden_parts_changed = self.part_eyes.changed
         table.verticalHeader().hide()
         table.setSelectionBehavior(QAbstractItemView.SelectRows)
         table.setSelectionMode(QAbstractItemView.SingleSelection)
@@ -205,7 +209,7 @@ class VehicleAssemblyUiMixin:
         header.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         for column, mode in enumerate((
             QHeaderView.ResizeToContents, QHeaderView.Stretch, QHeaderView.ResizeToContents,
-            QHeaderView.Stretch, QHeaderView.ResizeToContents,
+            QHeaderView.Stretch, QHeaderView.ResizeToContents, QHeaderView.ResizeToContents,
         )):
             header.setSectionResizeMode(column, mode)
         table.itemChanged.connect(self._part_use_changed)
@@ -471,6 +475,7 @@ class VehicleAssemblyUiMixin:
     def apply_application_palette(self, palette):
         """Draw what has a color of its own for another theme, which status_colors follows by now."""
 
+        self.part_eyes.follow(palette)
         self._shown_parts = None
         self._refresh_vehicle_ui()
 
@@ -535,6 +540,7 @@ class VehicleAssemblyUiMixin:
                 status.setTextAlignment(Qt.AlignCenter)
                 for column, item in enumerate((use, name, QTableWidgetItem(part.placed), response, status)):
                     table.setItem(row, column, item)
+            self.part_eyes.fill({part.key: part.label for part in parts})
         finally:
             table.blockSignals(False)
         # Every part shows when there is room; a small window scrolls the list.
@@ -576,6 +582,7 @@ class VehicleAssemblyUiMixin:
         self.part_pages.setCurrentWidget(self._part_scrolls[kind])
         self.part_title.setText("Checks and options" if part is None else part.label)
         self.part_selected.emit(kind, name)
+        self.part_eyes.draw()                   # the selected row has colors of its own
         unlocked = not self.job_is_running()
         self.remove_part_button.setVisible(part is not None and bool(kind != "body" or part.placed))
         self.remove_part_button.setEnabled(unlocked)
@@ -759,16 +766,19 @@ class VehicleAssemblyUiMixin:
                 if (problem := frequency_problem(files.get(name, ""), wanted, base_dir=values.base_dir))]
 
     def loose_places(self):
-        """Where the points and lines of the drawn vehicle are too far off the surface, in meters."""
+        """Where the points and lines that the view shows are too far off the surface, in meters."""
 
+        return self._loose_places(self.surface_offsets().keys() - self.part_eyes.hidden())
+
+    def _loose_places(self, keys):
         limit = self._surface_limit_m()
-        return [offsets.places[number] for offsets in self.surface_offsets().values()
+        return [offsets.places[number] for key, offsets in self.surface_offsets().items() if key in keys
                 for number in offsets.beyond(limit)]
 
     def placements_on_surface(self):
-        """Whether all points and lines of the drawn vehicle are on the surface; None if not known."""
+        """Whether all points and lines are on the surface, also the hidden ones; None if not known."""
 
-        return not self.loose_places() if self.surface_offsets() else None
+        return not self._loose_places(self.surface_offsets()) if self.surface_offsets() else None
 
     def turned_lines(self, name, line_ids):
         """Which of the prepared lines run backward: flipped ones, and mirror images of the others."""

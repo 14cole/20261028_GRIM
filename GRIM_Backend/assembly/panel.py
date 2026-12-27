@@ -1993,6 +1993,7 @@ if GUI_AVAILABLE:
                     values.line_response_settings,
                 )
                 self.spatial_feature_filter.clear()
+                self.part_eyes.set_hidden(())
                 self.recipe_name_edit.setText(loaded.name)
                 self.recipe_variant_edit.setText(loaded.variant)
                 self._recipe_path = loaded.path

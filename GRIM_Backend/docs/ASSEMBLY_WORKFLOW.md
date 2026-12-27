@@ -11,7 +11,7 @@ inlets, antennas, latches and fasteners, and lines such as gaps, seams and doors
 - **The parts list** holds the whole vehicle, one row per part: its color in the
   3-D view, how many are placed, its response file, and ✓ or ● when something is
   still missing. Rest the pointer on ● to read what. Uncheck **Use** to leave a
-  part out.
+  part out. The eye only [hides it in the 3-D view](#hiding-parts).
 - **Click a part**, in the list or in the 3-D view, to see only its settings below
   the list. **Remove** is there too. **More options** holds what most vehicles
   never need.
@@ -56,6 +56,16 @@ body has none. Points and lines on the far side of it stay visible, but faint. A
 selects what is in front. At the points of a 3-D part, arrows show which way each copy is
 turned: along the +X of the solved model. A part with more than 100 points has none. A zoomed view stays as it is while you change the vehicle. A
 fitted one keeps fitting.
+
+### Hiding parts
+
+Click the eye of a part in the parts list to hide it in the 3-D view, and again to show it. It
+still counts in the vehicle. The eye in the header hides all parts but the body. While anything is
+hidden, it shows everything again. To see one group alone, such as the fasteners, click the eye in
+the header and then the one of that part. Hide the body to see the features on its far side.
+
+What is hidden stays hidden while you work on the vehicle, and it is not saved with it. A part
+that is not drawn has no eye: one that is left out, and a 3-D part that stays where it was solved.
 
 ## Dropping files
 
@@ -437,9 +447,9 @@ same limit applies, that steps far too coarse can look smooth in the samples.
 - Double-click a part to choose its file.
 - **Remove** takes the part out of the vehicle. Its files are kept.
 
-**Combine datasets → Show** affects display only. It never silently removes a
-response from the vehicle. Any change to a part or a setting clears the previous
-check.
+**Combine datasets → Show** affects display only, as the eyes in the parts list do.
+It never silently removes a response from the vehicle. Any change to a part or a
+setting clears the previous check.
 
 ## Building
 
