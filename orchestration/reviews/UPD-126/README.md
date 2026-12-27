@@ -3,7 +3,7 @@
 - **Revised version:** `ff4b3d16`, one commit on top of the first one.
 - **First version:** `d5b5eb01`, one commit on `main` 27f42d0b.
 
-**State: right. The complete runs with the new `main` are still to come.**
+**State: right, and merged into `main` as 460a9a27.**
 
 ## What is new
 
@@ -58,5 +58,5 @@ With [legend_cases.py](legend_cases.py) and [iq_views.py](../PC_27f42d0b/iq_view
 
 The tested version is `main` 59eee1af with this update.
 
-- Linux: running.
-- Windows: running. [on_windows.py](on_windows.py) runs the legend checks there. The first version had 4 "WRONG", all of them from point 1.
+- Linux: 93 of 93 files, 1,051 tests, 11 of them new. All 2,312 recorded results are the same as in `main`. Random use: 4,499 actions without an error.
+- Windows: 79 of 79 test files and 14 of 14 probes. GHOST's folder alone: 435 tests right. Random use: 11,351 actions without an error. [on_windows.py](on_windows.py) runs the legend checks on Windows 10 and 11: 135 right on each. Its 2 "WRONG" are the names that begin with an underscore, as in `main`.

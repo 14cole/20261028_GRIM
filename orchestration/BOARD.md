@@ -1,11 +1,13 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`59eee1af`](https://github.com/14cole/20261028_GRIM/commit/59eee1af82684fba6fa341c12d479c0d59761af2). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last update ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`460a9a27`](https://github.com/14cole/20261028_GRIM/commit/460a9a27c0a41ec6e138afb10e00f67b3a938ba9). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last two updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
+- **Dark themes without white bars.** The bars between panels, the scroll bars and the corners of tables follow GRIM's theme in every tab, whether Windows is set to light or dark. On a Windows 11 that is set to dark, the texts of the Windows Classic theme can be read again.
+- **Plotting, I/Q views:** the legend stands beside the plot and no longer covers points. Its head holds what all runs have in common, so each entry shows only what differs. A legend that you drag stays exactly where you drop it ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-126/README.md)).
 - **Assembly: files moved with Plotting's Phase Center can be used.** They were refused before. Now a part, a gap or a body counts about its new origin, so one that was solved off its origin doesn't have to be solved again. GRIM says how far each file was moved, in inches. Where two files must have the same origin and only one was moved, it refuses them and says what to do ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-125/README.md)).
 - **Assembly: one "3-D part" option.** **+ Add part** offers Body, 3-D part and Line expansion. A 3-D part is one subtracted file. Alone it stays where it was solved, as an inlet does. With a CSV of points it stands at each point, as latches and fasteners do. The CSV has the columns `x, y, z`, and `angle` for a part that isn't round: where the +X of the solved model points, seen from above, with 0 to the right side and 90 to the nose. Without that column it points to the nose. Points typed by hand, the table of points, and responses matched by file name in a folder are gone. All files of a vehicle can be dropped at once, and GRIM says at the end which ones it left out ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-123/README.md)).
 - **Assembly: some results change, so build saved vehicles again before you compare.** A 3-D part that the radar sees exactly edge-on, such as a latch on a straight tube from the nose, now counts with its response at elevation 0. It was left out before. If its file starts above elevation 0, the build stops and says so: solve it at elevations 0 to 90. Copies and lines on a round body are turned with its round shape, no longer with the flat triangles of the mesh, and the body no longer hides a point behind its own triangle.
@@ -35,13 +37,11 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)). I first wrote here that GRIM ends then. That was only so in my simulation.
 
-Last updated 2026-12-27 09:25 UTC.
+Last updated 2026-12-27 09:48 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-126 | **Plotting, ISAR** · Dark themes without white bars, and the legend of the I/Q views beside the plot | [`ff4b3d16`](https://github.com/14cole/20261028_GRIM/commit/ff4b3d16a675a7a2d45c0767f5cc206fef2ddcc0) | In review | Corrected version: complete runs on Linux and Windows |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -183,6 +183,7 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 | UPD-123 | **Assembly** · Assembly: one 3-D part option in place of three | [`27f42d0b`](https://github.com/14cole/20261028_GRIM/commit/27f42d0b5b6afcf1fd4fd9ad23d32038180e5696) | 2026-12-27 |
 | UPD-124 | **Assembly** · Assembly: a 3-D part seen edge-on uses its response at elevation 0 | [`27f42d0b`](https://github.com/14cole/20261028_GRIM/commit/27f42d0b5b6afcf1fd4fd9ad23d32038180e5696) | 2026-12-27 |
 | UPD-125 | **Assembly** · A response that Phase Center moved is used about its new origin | [`59eee1af`](https://github.com/14cole/20261028_GRIM/commit/59eee1af82684fba6fa341c12d479c0d59761af2) | 2026-12-27 |
+| UPD-126 | **Plotting, ISAR** · Dark themes without white bars, and the legend of the I/Q views beside the plot | [`460a9a27`](https://github.com/14cole/20261028_GRIM/commit/460a9a27c0a41ec6e138afb10e00f67b3a938ba9) | 2026-12-27 |
 
 ## Questions for the owner
 
