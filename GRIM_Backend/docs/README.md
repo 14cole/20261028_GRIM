@@ -85,7 +85,9 @@ storage, so both operations respect the automatic result-storage allowance.
 
 Buttons wrap to fit the available width. Legend, Auto Plot, Auto Scale, Hold,
 and Clear share the **Plot Tools** row with Dataset Operations, Export Plot,
-and the active view's Settings button aligned on the right. Hold and trace markers are disabled for ISAR and Composite; the parameter slider remains available. The selected tab has a filled
+and the active view's Settings button aligned on the right. Hold and trace markers are disabled for ISAR and Composite; the parameter slider remains available. With **Hold**, the slider
+replaces only the curves that it added last. They keep their colors from step to step,
+and the held curves stay. The selected tab has a filled
 background. Parameter lists use plain row highlights without an additional
 colored selection marker. With **Auto Plot** on, selecting, deselecting, or
 deleting datasets redraws the plot, and it is blank while no dataset is selected.
