@@ -186,10 +186,17 @@ long as it stays where it is on the vehicle and is the same in both.
 
 ### A part with a copy at each point
 
-Solve the part once, on a small flat piece of skin: the middle of the part at the origin, the outside
-toward +z. Give a part that is not round its length along +x. Solve all azimuths and the elevations
-from 0 to 90 degrees, with VV, HH and VH, then subtract the same piece of skin without the part.
-The edges of the skin must be the same in both files, so that they cancel.
+Solve the part once, on a small flat piece of skin: the outer face of the skin at z = 0, the outside
+toward +z, and the part centered at x = 0, y = 0. Give a part that is not round its length along +x.
+Solve all azimuths and the elevations from 0 to 90 degrees, with VV, HH and VH. Solve the same piece of
+skin without the part, about the same origin. The part's file is the first less the second. The edges of
+the skin must be the same in both, so that they cancel.
+
+The origin of the solve goes on each point of the CSV, so it sets the phase of every copy. With the
+skin at z = 0.1 in, the phase at 10 GHz is off by up to 61 degrees, and the build cannot tell. If the
+part was solved elsewhere, select the subtracted file in Plotting, choose **Phase Center…**, and enter
+where the middle of the part meets the outer skin in that solve, such as 0, 0, 0.1 in. Save the new
+dataset and use that file. The build says how far it was moved.
 
 The CSV has one row per copy, in the vehicle's units and axes (x right, y nose, z up):
 
@@ -279,14 +286,19 @@ in Plotting with **Coherent -**. Or choose the one with the gap: GRIM then asks 
 other, subtracts them, and saves the difference beside the first one as
 `<with>_minus_<without>.grim`.
 
+The origin of the drawing runs along the line and sets the phase. Draw the outer face of the skin at
+y = 0, the outside toward +y, and the middle of the gap at x = 0, or move the difference there with
+**Phase Center…**, as for [a part with a copy at each point](#a-part-with-a-copy-at-each-point). Two
+files that are still to be subtracted must be moved alike. If only one was moved, GRIM refuses them.
+
 The solve covers every direction square to the line. The skin in it should reach a few
 wavelengths to each side and look the same in both files, so that all but the gap cancels. All
 lines of one part have the same gap. For edges that differ, add a part for each. What the
 corners of a door return by themselves is left out.
 
 A file straight from a solve holds the whole skin and not only the gap, so its line reads
-far too strong. The window does not take it alone, and the build lists it among the things
-to check when it was chosen for a line in another way.
+far too strong. The window does not take it alone, also after Phase Center, Crop or Offset in Plotting,
+and the build lists it among the things to check when it was chosen for a line in another way.
 
 ### On the surface or floating
 
@@ -332,7 +344,8 @@ Drop the two files together, or choose both under **+ Add part → 3-D part…**
 adds their difference as it is; there is nothing to place. The two files must hold the vehicle's
 own round body, with the same size and origin. The build checks that the gap lies on the skin
 of the body, and stops if the body's own GHOST file already has the gap. A single file that is the
-difference already is added as a 3-D part, without these checks.
+difference already is added as a 3-D part, without these checks. Use the body's file as it was solved:
+to have the vehicle about another origin, move the finished one with **Phase Center…**.
 
 ## Points and lines on both sides
 
@@ -541,11 +554,12 @@ The 2-D `amplitude_version` is advisory during subtraction and line loading.
 Operations record convention assumptions without inferring a field conversion.
 Feature responses need no "delta" tag or declaration: any response with the
 physical 2-D (line) or cavity-frame 3-D (point) convention, compatible units,
-and grids is accepted. A different phase origin or normalization is still
-rejected. Older files tagged `power_domain="delta_amp_sq"` /
-`rcs_domain="delta"` are converted to standard samples when they are read;
-`declared_coherent_delta` arguments are deprecated and ignored, and
-`tag_as_delta` is a deprecated no-op.
+and grids is accepted. A file that Plotting's **Phase Center…** moved is used about its new
+origin. For a moved body, the build says how far the mesh and the parts have to move, in the vehicle's
+axes. Any other phase origin or normalization is still rejected. Older files tagged
+`power_domain="delta_amp_sq"` / `rcs_domain="delta"` are converted to standard samples when they are
+read; `declared_coherent_delta` arguments are deprecated and ignored, and `tag_as_delta` is a
+deprecated no-op.
 
 Create and check a reviewed feature-response sidecar with these commands, from the folder that
 holds `GRIM_Backend`:

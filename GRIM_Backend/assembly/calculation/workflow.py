@@ -69,6 +69,8 @@ from ghost_backend.assembly.fields import (
     _LEGACY_EXPANSION_ATTITUDE_WARNING,
     preflight_feature_assembly_capacity,
     is_whole_2d_solution,
+    phase_center_move,
+    phase_center_words,
     require_body_mesh_certification as audit_body_mesh_certification,
     response_elevations,
     surface_of_revolution_distance,
@@ -4060,20 +4062,48 @@ _BASE_FIELD_CONVENTIONS = {
 }
 
 
-def _unstated_base_metadata(keys):
-    """What the body file leaves unsaid; only its field conventions can matter."""
+def _unstated_base_metadata(keys, file="The body file", added="the parts are"):
+    """What a file leaves unsaid; only its field conventions can matter."""
 
     messages = []
-    unsaid = [name for key, name in _BASE_FIELD_CONVENTIONS.items() if key in keys]
+    # The kind of field settles the amplitude, which Plotting takes out of a file that it changes.
+    unsaid = [name for key, name in _BASE_FIELD_CONVENTIONS.items() if key in keys
+              and (key != "amplitude_convention" or "complex_field_domain" in keys)]
     if unsaid:
         messages.append(
-            f"The body file does not state its {', '.join(unsaid)}. It is used as if it "
+            f"{file} does not state its {', '.join(unsaid)}. It is used as if it "
             "followed Assembly's own conventions, without conversion. If its solver used "
-            "others, the parts are added in the wrong place or with the wrong phase.")
+            f"others, {added} added in the wrong place or with the wrong phase.")
     if any(key not in _BASE_FIELD_CONVENTIONS for key in keys):
         messages.append(RecordNote(
-            "The body file does not state all its units. They are taken as degrees, GHz and dBsm."))
+            f"{file} does not state all its units. They are taken as degrees, GHz and dBsm."))
     return messages
+
+
+def _moved_in_vehicle(moved, attitude):
+    """How far Phase Center moved a file of the vehicle, in words.
+
+    ``moved`` is in the axes of the file, whose azimuth 0 need not be the vehicle's x.
+    """
+
+    if moved is None:
+        return phase_center_words(None)
+    turned, _axis = _attitude(attitude["axis_az_deg"], attitude["axis_el_deg"], attitude.get("roll_deg", 0.0))
+    return f"{phase_center_words(moved @ turned @ CAD2AXIS)}, in the vehicle's axes (x right, y nose, z up)"
+
+
+def _moved_part_notes(sources):
+    notes = []
+    for source in dict.fromkeys(map(str, sources)):
+        if not source.casefold().endswith(".grim"):
+            continue
+        with np.load(source, allow_pickle=False) as archive:
+            moved = phase_center_words(phase_center_move({
+                key: archive[key] for key in ("phase_reference", "phase_center_translation_json")
+                if key in archive.files}, source)[1])
+        if moved:
+            notes.append(RecordNote(f"{Path(source).name} was {moved}. Its origin is now there."))
+    return notes
 
 
 def _nose_azimuth_advisories(base_payload, records, label, *, requested, used,
@@ -4193,6 +4223,12 @@ def prepare_feature_assembly(
             f"{sources.base.name} holds VV and HH only, so the "
             f"{'gaps' if rings_selected else 'parts'}' cross-pol is not in "
             "the saved vehicle. The parts-only file keeps it."))
+    body_move = phase_center_move(base_payload, sources.base.name)[1]
+    body_moved = bool(phase_center_words(body_move))
+    if body_moved and rings_selected:
+        raise ValueError(
+            f"{sources.base.name} was moved with Phase Center, but a gap around the body stays where it was solved. "
+            "Choose the body's file from before the move, and move the finished vehicle instead.")
     pre_absent_paths: 'set[str]' = set()
     surface_geometry_contract: 'dict[str, Any]' = {
         "schema": "ghost.assembly-surface-geometry-binding.v1",
@@ -4274,6 +4310,10 @@ def prepare_feature_assembly(
             f"{sources.base.name}: Nose azimuth {nose_azimuth:g} deg does not fit this "
             f"estimate, which has the nose at azimuth {estimate_nose:g}. "
             "Leave Nose azimuth blank.")
+    if body_moved:
+        pre_validation_warnings.append(
+            f"{sources.base.name} was {_moved_in_vehicle(body_move, grid)}. The mesh and the parts must have "
+            "their origin there too.")
     nose_azimuth_source = (
         "body file" if embedded_grid is not None or recorded is not None or estimate_unchanged
         else "assumed" if nose_azimuth is None
@@ -4312,6 +4352,10 @@ def prepare_feature_assembly(
                 f"The body was estimated with its mesh in {estimate['mesh_units']}, but the mesh "
                 f"units are now {request.surface_units}. Use the same units, or solve the "
                 "body again in the PO Solver tab.")
+        elif body_moved:
+            raise ValueError(
+                f"{sources.base.name} was moved with Phase Center, but its mesh was not, so parts would be out of "
+                "place. Choose the file from before the move.")
 
     placements = prepare_assembly_placements(
         request, sources, embedded_grid=embedded_grid, grid=grid, profile=profile,
@@ -4359,9 +4403,16 @@ def prepare_feature_assembly(
         piece_records.append(piece_record(piece, sources.prepared_source_sha256))
         pre_validation_warnings.extend(piece.advisories(
             body_samples, body_channels, RecordNote, nose_known=nose_azimuth_source == "body file"))
+        pre_validation_warnings.extend(_unstated_base_metadata(piece.unsaid, piece.file, f"{piece.name} is"))
+        if phase_center_words(piece.moved_m):
+            pre_validation_warnings.append(RecordNote(
+                f"{piece.file} was {_moved_in_vehicle(piece.moved_m, {**grid, **(piece.attitude or {})})}. "
+                "Its origin is now there."))
     if bound_pieces and request.require_feature_manifests:
         pre_validation_warnings.append(
             "Parts solved in 3-D come without validation evidence in a response library.")
+    pre_validation_warnings.extend(_moved_part_notes(
+        record["dataset"] for record in placements.line_records + placements.point_records))
 
     if embedded_grid is None and (placements.lines or placements.points):
         surface_digest = sources.prepared_source_sha256[str(sources.surface_path)]

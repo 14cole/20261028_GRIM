@@ -525,7 +525,13 @@ def subtract_payloads(
     featured_label: 'str',
     clean_label: 'str',
 ) -> 'dict[str, Any]':
+    from ghost_backend.assembly.fields import shared_phase_center
+
     featured, clean = dict(featured), dict(clean)
+    try:
+        moved = shared_phase_center([(featured_label, featured), (clean_label, clean)])
+    except ValueError as exc:
+        raise CemToolError(str(exc)) from exc
     _validate_2d_source(featured, featured_label)
     _validate_2d_source(clean, clean_label)
     _critical_metadata_equal(
@@ -578,4 +584,5 @@ def subtract_payloads(
         value = _scalar_text(featured.get(key, ""))
         if value:
             result[key] = np.asarray(value)
+    result.update(moved)
     return result

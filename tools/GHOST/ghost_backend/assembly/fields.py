@@ -543,11 +543,78 @@ def _record_metadata_advisory(metadata, message):
     metadata["metadata_advisories_json"] = np.asarray(json.dumps(entries))
 
 
+_PHASE_CENTER_MOVE = re.compile(r"\s*;\s*moved by \(([^()]*)\) m in body axes$")
+
+
+_SAME_ORIGIN_M = 1.0e-7
+
+
+def phase_center_move(metadata, label=""):
+    """The phase reference before GRIM's Phase Center moved the file, and how far it did, x, y, z in m.
+
+    Phase Center turns the samples to the new origin and adds a note such as
+    "; moved by (0, 0, 0.01) m in body axes", so the convention itself stays. The exact sum of
+    all moves is in a record of its own, in the axes of the file. It is taken out when the
+    angles are changed later, and the move is None then.
+    """
+    reference = _metadata_text(metadata, "phase_reference", label, required=False)
+    noted = False
+    while note := _PHASE_CENTER_MOVE.search(reference):
+        try:
+            np.array([float(value) for value in note[1].split(",")]).reshape(3)
+        except ValueError:
+            break
+        reference, noted = reference[:note.start()], True
+    try:
+        record = json.loads(str(np.asarray(metadata["phase_center_translation_json"]).item()))
+        moved = np.array(record["total_offset_m"], float).reshape(3)
+    except (KeyError, TypeError, ValueError):
+        moved = None if noted else np.zeros(3)
+    return reference, moved
+
+
+def phase_center_words(moved, digits=4):
+    """What Phase Center did to a file, in words, or an empty string if it is where it was."""
+    if moved is None:
+        return "moved with Phase Center"
+    if not np.any(np.abs(moved) > _SAME_ORIGIN_M):
+        return ""
+    inches = np.round(np.asarray(moved) / 0.0254, 9) + 0.0
+    return f"moved by ({', '.join(f'{value:.{digits}g}' for value in inches)}) inches with Phase Center"
+
+
+def shared_phase_center(files):
+    """What a result of these files has to say about Phase Center; refuses files with different origins.
+
+    ``files`` holds the name and the metadata of each, as stored: once a convention is filled in,
+    the move can't be seen any more.
+    """
+    (first, metadata), *others = files
+    moved = phase_center_move(metadata, first)[1]
+    for name, other in others:
+        theirs = phase_center_move(other, name)[1]
+        if moved is None or theirs is None:
+            raise ValueError(
+                f"{first if moved is None else name} was moved with Phase Center and its angles were changed "
+                f"after that, so it can't be checked that {first} and {name} have the same origin. "
+                "Subtract them as they were before the move, and then move the difference.")
+        if np.any(np.abs(moved - theirs) > _SAME_ORIGIN_M):
+            one, two = sorted([(first, phase_center_words(moved, 6)), (name, phase_center_words(theirs, 6))],
+                              key=lambda each: not each[1])
+            raise ValueError(
+                f"{one[0]} was {one[1]} and {two[0]} was {two[1] or 'not'}, so they have different origins. "
+                "Move both alike, or subtract them first and then move the difference.")
+    return {key: np.asarray(metadata[key]) for key in ("phase_reference", "phase_center_translation_json")
+            if key in metadata and phase_center_words(moved)}
+
+
 def _assume_field_metadata(metadata, label, expected, *, strict=False):
     """Fill missing declarations; never reinterpret explicitly incompatible fields."""
     for key, required in expected.items():
         try:
             got = _metadata_text(metadata, key, label, required=False)
+            if key == "phase_reference":
+                got = phase_center_move(metadata, label)[0]
         except ValueError:
             got = "<non-scalar annotation>"
         equivalent = {required}
@@ -1035,13 +1102,17 @@ def is_whole_2d_solution(payload) -> 'bool':
     """Whether a 2-D response comes straight from a GHOST solve, with nothing subtracted.
 
     What a gap or seam adds is a difference of two solves. A single solve holds the
-    whole cross-section, whose own return is far stronger.
+    whole cross-section, whose own return is far stronger. Plotting takes the solver's record
+    out of a file that it changes, such as with Phase Center or Crop, but its own record of
+    the operations then says so.
     """
 
-    return ("solver_metadata_json" in payload
+    operations = str(payload.get("operation_provenance_json", ""))
+    return (("solver_metadata_json" in payload or '"solver_metadata_json"' in operations)
             and "sigma_2d" in str(payload.get("units", ""))
             and "coherent_sample_qa_json" not in payload
-            and "make_delta_grim" not in str(payload.get("history", "")))
+            and not re.search("make_delta_grim|subtract", str(payload.get("history", "")))
+            and not re.search(r'"operation":\s*"\w*(subtract|add|divide)', operations))
 
 
 def make_delta_grim(clean: 'PathOrList', featured: 'PathOrList', out_path: 'str',
@@ -1058,6 +1129,8 @@ def make_delta_grim(clean: 'PathOrList', featured: 'PathOrList', out_path: 'str'
         raise ValueError("clean and featured must each contain at least one .grim.")
     cg = [_load_grim(p) for p in clean_paths]
     fg = [_load_grim(p) for p in featured_paths]
+    moved = shared_phase_center([
+        (os.path.basename(p), g) for p, g in zip(featured_paths + clean_paths, fg + cg)])
     for path, grim in zip(clean_paths, cg):
         _require_2d_source_semantics(grim, f"clean {path}")
     for path, grim in zip(featured_paths, fg):
@@ -1122,6 +1195,7 @@ def make_delta_grim(clean: 'PathOrList', featured: 'PathOrList', out_path: 'str'
         rcs_amp_imag=amp_imag,
         complex_field_domain=source_field_domain,
     )
+    payload.update(moved)
     for source in cg + fg:
         try:
             for message in json.loads(str(source.get("metadata_advisories_json", "[]"))):
@@ -4183,6 +4257,8 @@ def _validate_declared_coherent_base(
             _assume_field_metadata(candidate, label, {key: required})
             continue
         got = _optional_scalar_text(candidate, key, label)
+        if got is not None and key == "phase_reference":
+            got = phase_center_move(candidate, label)[0]
         if got is None:
             legacy_missing.append(key)
         else:

@@ -878,6 +878,7 @@ def _save_grim_npz(
                         'imaging_coordinate_convention',
                         'combination_estimate_mode',
                         'combination_estimate_semantics',
+                        'phase_center_translation_json',
                         'solver_metadata_json',
                         'amplitude_version',
                         'metadata_advisories_json',

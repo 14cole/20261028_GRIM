@@ -1149,6 +1149,10 @@ class EstimateFile(shared.BuildFiles):
         moved = self.rewrite(body, "moved.grim", shifted)
         self.assertIn("azimuth 90 is taken as the nose",
                       " ".join(self.plan(moved).validation_warnings))
+        self.moved(body, "away.grim", x=0.0254)
+        with self.assertRaisesRegex(ValueError, "^away.grim was moved with Phase Center, but its mesh "
+                                                "was not.*Choose the file from before the move"):
+            self.plan(self.dir / "away.grim")
         write_stl(self.dir / "wider.stl", box((0.41, 1.0, 0.2)))
         self.assertIn("estimated from another mesh (box.stl) than wider.stl", " ".join(
             self.plan(body, surface_mesh=str(self.dir / "wider.stl"),

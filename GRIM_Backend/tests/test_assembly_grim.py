@@ -1384,7 +1384,7 @@ class PanelGuidance(BuildFiles):
             write_line_response(self.dir / name, angles, [3.0], clean + extra * added[:, 1:],
                                 clean + extra * added[:, :1])
             self.rewrite(self.dir / name, name, lambda payload: payload.update(     # as GHOST saves a solve
-                solver_metadata_json="{}", units=str(payload["units"]).replace("dBsm", "dBke")))
+                solver_metadata_json="{}"))
         self.points_csv("door_gap.csv", [[0.05, -0.2, 0.1], [0.05, 0.3, 0.1]])
         pair = ("panel_with_gap.grim", "panel.grim")
         with self.part_dialogs({}, dict(csv="door_gap.csv"), {}, dict(csv="missing.csv"), None) as said:
@@ -1742,7 +1742,7 @@ class PanelGuidance(BuildFiles):
         self.body_and_mesh()
         self.units(self.panel.coordinate_units)
         self.rewrite(self.dir / "seam.grim", "whole.grim", lambda payload: payload.update(
-            solver_metadata_json="{}", units=str(payload["units"]).replace("dBsm", "dBke")))
+            solver_metadata_json="{}"))
         dialog = LineDialog(type(self.panel.base_picker), self.panel.add_line, self.panel.look_at_lines, units="meters")
         self.addCleanup(dialog.deleteLater)
         response, without = dialog.pickers["response"], dialog.pickers["without_gap"]

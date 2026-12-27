@@ -31,7 +31,7 @@ def _response_traits_cached(path, size, modified):
     from GRIM_Backend.integrations.ghost import load_ghost_module
 
     kept = ("units", "history", "assembly_response_role", "coherent_sample_qa_json", "phase_reference",
-            "frequencies")
+            "frequencies", "operation_provenance_json")
     with zipfile.ZipFile(path) as archive:
         held = {name.removesuffix(".npy") for name in archive.namelist()}
         fields = {key: np.load(io.BytesIO(archive.read(key + ".npy")), allow_pickle=False)
