@@ -16,6 +16,7 @@ from .model import (
     _path_key, is_estimate, response_summary,
 )
 from .gaps import is_ring_pair, response_traits, ring_problem, sort_pair
+from .line_points import point_columns, unreadable_letters
 from .wings import normalize_wings, wing_problem
 
 GOOD, TODO = "#22a45a", "#d97706"
@@ -72,17 +73,18 @@ def copy_dropped(event):
 
 
 def placement_kind(path):
-    """Whether a CSV holds points or lines, by its column names, or "" if neither."""
+    """What a CSV holds, by its first row: "point" or "line" placements with their responses named,
+    the "path" of one line part, or "" for anything else."""
 
     try:
         with open(path, encoding="utf-8-sig", newline="") as stream:
             columns = tuple(cell.strip() for cell in next(csv.reader(stream), ()))
     except UnicodeDecodeError:
-        raise ValueError(f"{Path(path).name} holds letters that can't be read. "
-                         "In Excel, save it as \"CSV UTF-8\".") from None
+        raise ValueError(unreadable_letters(path)) from None
     except (OSError, ValueError, csv.Error):
         return ""
-    return {POINT_PLACEMENT_COLUMNS: "point", LINE_PLACEMENT_COLUMNS: "line"}.get(columns, "")
+    return {POINT_PLACEMENT_COLUMNS: "point", LINE_PLACEMENT_COLUMNS: "line"}.get(columns) or (
+        "path" if point_columns(columns) else "")
 
 
 def _short_names(paths):
@@ -219,10 +221,8 @@ class VehicleAssemblyUiMixin:
             "body": menu.addAction("Body…", self._add_body),
             "wing": menu.addAction("Wing or fin…", self._add_wing),
             "piece": menu.addAction("Inlet or other 3-D part…", self._add_piece),
-            "door": menu.addAction("Door or panel…", lambda: self._add_gap(course="door")),
-            "gap": menu.addAction("Gap or seam…", self._add_gap),
+            "line": menu.addAction("Line expansion (gap, seam, door)…", lambda: self._add_line()),
             "point": menu.addAction("Points from CSV…", lambda: self._import_vehicle_placements("point")),
-            "line": menu.addAction("Lines from CSV…", lambda: self._import_vehicle_placements("line")),
         }
         menu.addSeparator()
         self.add_part_actions["point by hand"] = menu.addAction(
@@ -293,17 +293,27 @@ class VehicleAssemblyUiMixin:
         )
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
+        from .line_dialog import CSV_FILTER, FLIP_HINT, FLIP_TEXT, MIRROR_TEXT
+        from .line_table import LineTable
+
         page = layout.parentWidget()
         host = QWidget(page)
         form = QFormLayout(host)
         form.setContentsMargins(0, 0, 0, 0)
         form.setRowWrapPolicy(QFormLayout.WrapLongRows)
+        points = None
+        if kind == "line":
+            points = picker_type(caption="Choose the CSV with the points", file_filter=CSV_FILTER, parent=host)
+            points.edit.setPlaceholderText("Not from a CSV")
+            points.setToolTip("The points that the 2-D response is expanded along.")
+            points.editing_finished.connect(self._part_points_chosen)
+            form.addRow("Points CSV:", points)
         response = picker_type(
             caption="Choose the response of this feature",
             file_filter="GRIM response (*.grim);;All files (*)", allow_loaded_dataset=True, parent=host)
         response.setToolTip("What this feature adds: its installed response minus the clean skin's.")
         response.editing_finished.connect(lambda: self._part_response_chosen(kind))
-        form.addRow("Response file:", response)
+        form.addRow("2-D response:" if kind == "line" else "Response file:", response)
         placement = QLabel(host)
         placement.setWordWrap(True)
         edit = QPushButton("Edit…", host)
@@ -312,17 +322,18 @@ class VehicleAssemblyUiMixin:
         single = QPushButton("Choose which…", host)
         single.setToolTip("Leave out single placements of this part.")
         single.clicked.connect(self._choose_single_placements)
-        move = QPushButton("Move…", host)
-        move.setToolTip("Enter another start and end.")
-        move.clicked.connect(self._move_selected_line)
-        move.setVisible(False)
         row = QHBoxLayout()
         row.addWidget(placement, 1)
         row.addWidget(single)
-        row.addWidget(move)
         row.addWidget(edit)
         form.addRow("Placement:", row)
-        mirror = QCheckBox("Also on the other side (left ↔ right)", host)
+        notice, fix = QLabel(host), QPushButton(host)       # what to correct, and the way to do it
+        notice.setWordWrap(True)
+        notice.setStyleSheet(f"color: {TODO};")
+        fix.clicked.connect(lambda: self._fix_placements(kind))
+        form.addRow(notice)                 # alone, as only then its row is as high as its text
+        form.addRow("", fix)
+        mirror = QCheckBox(MIRROR_TEXT, host)
         mirror.setToolTip(
             f"Adds the mirror image of each {kind}, x → −x. A {kind} on the center line, or one "
             "whose other side is in the CSV too, still counts once.")
@@ -332,14 +343,11 @@ class VehicleAssemblyUiMixin:
         form.addRow("", boxes)
         flip = lines = None
         if kind == "line":
-            from .gap_page import FLIP_HINT, FLIP_TEXT
-            from .line_table import LineList
-
             flip = QCheckBox(FLIP_TEXT, host)
             flip.setToolTip(FLIP_HINT)
             flip.toggled.connect(lambda on: self._change_part_settings(kind, flip_drawing=on))
             boxes.addWidget(flip)
-            lines = LineList(host)
+            lines = LineTable(host)
             form.addRow(lines)
         if kind == "point":
             model = NoWheelComboBox(host)
@@ -367,9 +375,9 @@ class VehicleAssemblyUiMixin:
         if not hasattr(self, "vehicle_feature_controls"):
             self.vehicle_feature_controls = {}
         self.vehicle_feature_controls[kind] = {
-            "form": host, "response": response, "placement": placement, "edit": edit, "move": move,
-            "single": single, "mirror": mirror, "flip": flip, "lines": lines, "model": model, "info": info,
-            "advanced": more,
+            "form": host, "csv": points, "response": response, "placement": placement, "edit": edit,
+            "single": single, "notice": notice, "fix": fix, "mirror": mirror, "flip": flip, "lines": lines,
+            "model": model, "info": info, "advanced": more,
         }
         return more
 
@@ -470,8 +478,7 @@ class VehicleAssemblyUiMixin:
             files = mapping.mapping()
             for dataset_id in ids:
                 on = members.get(dataset_id, ())
-                door = kind == "line" and len(on) in (4, 8) and (self._line_course(dataset_id) or "?")[0] == "door"
-                word = "" if kind == "point" else " edges" if door else " line" if len(on) == 1 else " lines"
+                word = "" if kind == "point" else " line" if len(on) == 1 else " lines"
                 parts.append(VehiclePart(
                     kind, dataset_id, part_label(dataset_id),
                     (f"{len(on)}{word}" if all(on) else f"{sum(on)} of {len(on)}{word}") if on else "",
@@ -623,8 +630,8 @@ class VehicleAssemblyUiMixin:
                 part.source, base_dir=self.model.values.base_dir):
             controls["info"].setText(
                 "Check: this file is a whole 2-D solution, not a difference, so the line reads far too "
-                "strong. For a gap or seam, use + Add part → Gap or seam… with the solution without the "
-                "gap too.")
+                "strong. Subtract the solution without the gap: + Add part → Line expansion… does it when "
+                "you choose this file.")
         counted = f"{part.placed} point{'' if part.placed == '1' else 's'}" if kind == "point" else part.placed
         settings = mapping.response_settings().get(name, {})
         instances = self.model.point_instances if kind == "point" else self.model.line_instances
@@ -640,37 +647,127 @@ class VehicleAssemblyUiMixin:
                 box.setChecked(settings.get(key, False))
                 box.blockSignals(False)
                 box.setEnabled(unlocked)
+        offsets = self.surface_offsets().get((kind, name))
         if kind == "line":
-            self._list_lines(controls["lines"], name, settings)
-        source = Path(picker.path())
-        managed = source.parent == self._draft_path.parent
-        controls["placement"].setText(counted + ("" if managed else f", from {source.name}"))
+            self._list_lines(controls["lines"], name, settings, offsets)
+            points = self.line_source(name)
+            if not controls["csv"].edit.hasFocus():
+                controls["csv"].set_path(points)
+                controls["csv"].edit.setToolTip(points)
+            controls["csv"].setEnabled(unlocked)
+        elif Path(picker.path()).parent != self._draft_path.parent:
+            counted += f", from {Path(picker.path()).name}"
+        changed = kind == "line" and name in self.changed_line_sources()
+        loose = offsets is not None and self._off_surface((kind, name))
+        if offsets is not None and not loose:
+            counted += ", on the surface"
+        controls["placement"].setText(counted)
         controls["placement"].setToolTip(picker.path())
         controls["edit"].setEnabled(unlocked)
         controls["single"].setVisible(len(members) > 1)
-        controls["move"].setVisible(kind == "line" and (
-            len(members) == 1 or len(members) == 4 and self._line_course(name) is not None))
-        controls["move"].setEnabled(unlocked)
+        near = loose and abs(offsets.off).max() <= self._body_skin().near
+        controls["notice"].setText(
+            f"{Path(self.line_source(name)).name} was changed after it was read." if changed else
+            f"{loose[:1].upper()}{loose[1:]}. The build accepts up to {self._surface_limit_words()}." if loose else "")
+        controls["notice"].setVisible(bool(changed or loose))
+        controls["fix"].setText("Read it again" if changed else "Move onto the surface")
+        controls["fix"].setVisible(bool(changed or near))
+        controls["fix"].setEnabled(unlocked)
         if kind == "point":
             controls["model"].setCurrentIndex(0 if settings.get("one_sided", True) else 1)
         else:
             controls["model"].setText(mapping._model_buttons[name].text())
             controls["model"].setToolTip(mapping._model_buttons[name].toolTip())
 
-    def _list_lines(self, table, name, settings):
+    def _list_lines(self, table, name, settings, offsets):
         """Where each line of the part starts and ends, those in use; a mirror image is not listed."""
 
-        from .line_table import FROM_CORNERS
+        from .model import UNIT_SCALE_M
         from .vehicle_builder import placed_lines
         values = self.model.values
-        placed = placed_lines(values, name)
-        door = (self._line_course(name) or "?")[0] == "door"
-        # A door that came from a CSV has the names of that CSV, and no corners were entered for it.
-        cornered = door and all(f"_edge_{number}" in line[0] for number, line in enumerate(placed, 1))
+        scale = UNIT_SCALE_M.get(values.coordinate_units)
+        off = None if offsets is None or not scale else dict(zip(offsets.ids, offsets.off / scale))
         table.set_lines(
-            placed, values.coordinate_units,
-            FROM_CORNERS if cornered else "Where the line runs" if len(placed) == 1 else "Where the lines run",
-            door=door, flipped=settings.get("flip_drawing", False), left_out=values.excluded_line_ids)
+            placed_lines(values, name), values.coordinate_units, flipped=settings.get("flip_drawing", False),
+            left_out=values.excluded_line_ids, off=off, limit=self._surface_limit_m() / scale if scale else 0.0)
+
+    def _part_points_chosen(self):
+        """Another CSV for the lines of the selected part, or none: then they stay as they are."""
+
+        kind, name = self._selected_part
+        picker = self.vehicle_feature_controls["line"]["csv"]
+        path = picker.path()
+        if kind != "line" or not name or _same_file(path, self.line_source(name)):
+            return
+        try:
+            if path:
+                self.use_line_points(name, path)
+            else:
+                self.model.values.line_sources.pop(name, None)
+                self._mark_checks_stale()
+        except Exception as exc:
+            picker.set_path(self.line_source(name))
+            self._show_error(str(exc))
+
+    def _fix_placements(self, kind):
+        """What the button beside the warning of a point or line part does."""
+
+        selected, name = self._selected_part
+        if selected != kind or not name:
+            return
+        try:
+            if kind == "line" and name in self.changed_line_sources():
+                self.use_line_points(name, self.line_source(name))
+            else:
+                self.move_onto_surface(kind, name)
+        except Exception as exc:
+            self._show_error(str(exc))
+
+    # ---- on the surface or not ---------------------------------------------
+
+    def event(self, event):
+        """The CSV of a line may have been changed in another program when the window is used again."""
+
+        from PySide6.QtCore import QEvent, QTimer
+        if event.type() == QEvent.WindowActivate and hasattr(self, "build_button") and (
+                self.changed_line_sources() != self._changed_sources):
+            QTimer.singleShot(0, self._update_workflow_readiness)
+        return super().event(event)
+
+    def surface_offsets(self):
+        """How far the parts were off the surface when the vehicle was drawn, while that still holds."""
+
+        return self._offsets if self._preview_is_current else {}
+
+    def _surface_limit_words(self):
+        from .line_points import distance_words
+
+        return distance_words(self._surface_limit_m(), self.model.values.coordinate_units)
+
+    def _off_surface(self, key):
+        """What to say about a part that is off the surface, or ""."""
+
+        offsets = self.surface_offsets().get(key)
+        if offsets is None or self._validated_plan_current:
+            return ""
+        return offsets.words(key[0], part_label(key[1]), self._surface_limit_m(), self.model.values.coordinate_units)
+
+    def _placement_problems(self):
+        """(part key, what to do) for points and lines off the surface, or whose CSV was changed."""
+
+        found = {key: text for key in self.surface_offsets() if (text := self._off_surface(key))}
+        self._changed_sources = self.changed_line_sources()
+        for name in self._changed_sources:
+            found["line", name] = (f"read {Path(self.line_source(name)).name} again for {part_label(name)}, "
+                                   "it was changed")
+        return list(found.items())
+
+    def loose_places(self):
+        """Where the points and lines of the drawn vehicle are too far off the surface, in meters."""
+
+        limit = self._surface_limit_m()
+        return [offsets.places[number] for offsets in self.surface_offsets().values()
+                for number in offsets.beyond(limit)]
 
     def turned_lines(self, name, line_ids):
         """Which of the prepared lines run backward: flipped ones, and mirror images of the others."""
@@ -899,13 +996,18 @@ class VehicleAssemblyUiMixin:
             steps = [lambda: self._load_recipe_file(kinds["vehicle"][0])]
         else:
             meshes = kinds.get("mesh", ())
+            pairs = self._with_their_points(kinds)
             steps = [lambda: self._use_mesh(meshes[0])] if len(meshes) == 1 else []
-            steps += [lambda path=path: self._use_placements(path) for path in kinds.get(".csv", ())]
+            steps += [lambda path=path: self._use_placements(path)
+                      for path in kinds.get(".csv", ()) if path not in pairs]
             if ".geo" in kinds:
                 steps.append(lambda: self._use_sections(kinds[".geo"]))
-            # Last: only then is it known which parts there are.
-            if ".grim" in kinds:
+            # Only then is it known which parts there are.
+            if kinds.get(".grim"):
                 steps.append(lambda: self._use_responses(kinds[".grim"], part, alone=len(files) == 1))
+            # The points of a line are checked against the surface, so that comes first.
+            steps += [lambda path=path: self._use_placements(
+                path, pairs[path], part if len(files) == 1 else None) for path in pairs]
             if len(meshes) > 1:
                 steps.append(lambda: self._which_one("the body's surface mesh", meshes))
         self._waiting_files += steps
@@ -935,13 +1037,38 @@ class VehicleAssemblyUiMixin:
         self.surface_picker.editing_finished.emit()
         self._announce(f"{Path(path).name} is the body's surface mesh now.")
 
-    def _use_placements(self, path):
+    def _with_their_points(self, kinds):
+        """{CSV of points: 2-D responses that came with it}; these are taken out of the dropped responses."""
+
+        pairs, responses = {}, kinds.get(".grim", [])
+        paths = [path for path in kinds.get(".csv", ()) if self._is_path(path)]
+        flats = [path for path in responses if "2-D" in response_traits(path)] if paths else []
+        for path in paths:
+            same = [each for each in flats if Path(each).stem.casefold() == Path(path).stem.casefold()]
+            pairs[path] = same or (flats if len(paths) == 1 and len(flats) <= 2 else [])
+            for each in pairs[path]:
+                responses.remove(each)
+        return pairs
+
+    @staticmethod
+    def _is_path(path):
+        try:
+            return placement_kind(path) == "path"
+        except ValueError:
+            return False                        # it is said when the file has its turn
+
+    def _use_placements(self, path, responses=(), part=None):
         with self._keeping_csv_errors():
             kind = placement_kind(path)
             if not kind:
-                raise ValueError(
-                    f"{Path(path).name} holds neither points nor lines: its first row has other column names.")
-        self._import_vehicle_placements(kind, path)
+                raise ValueError(f"{Path(path).name} holds neither points nor lines. "
+                                 "For a line expansion its columns are x, y, z, and line for several lines.")
+        if kind != "path":
+            self._import_vehicle_placements(kind, path)
+        elif part is not None and part[0] == "line" and part[1]:
+            self.use_line_points(part[1], path)
+        else:
+            self._add_line(responses, path)
 
     @contextmanager
     def _keeping_csv_errors(self):
@@ -963,7 +1090,7 @@ class VehicleAssemblyUiMixin:
         One that is dropped ``alone`` goes to the ``part`` it was dropped on, or to the one that is
         selected. A 3-D one that is a difference is a new part, such as an inlet. While there is no
         body another one is the body, unless it is a 2-D one. A 2-D one that no line waits for is
-        taken as that of a new gap. Without the CSV files that could not be read it is not known
+        taken as that of a new line. Without the CSV files that could not be read it is not known
         which parts there are.
         """
 
@@ -993,11 +1120,11 @@ class VehicleAssemblyUiMixin:
                 targets = [self._selected_part]
             target = (targets or [body])[0]
             if flat and target == body and not (alone and part == body) and not unread:
-                flats.append(path)          # of a gap that is not on the vehicle yet
+                flats.append(path)          # of a line that is not on the vehicle yet
                 continue
             if misfit(target):
                 misfits.append(
-                    f"{name} is a 2-D response, for a gap or another line. Use + Add part → Gap or seam…, "
+                    f"{name} is a 2-D response, to be expanded along a line. Use + Add part → Line expansion…, "
                     "or drop it on its line in the parts list." if flat
                     else f"{name} is a body from the PO solver, not the response of a point." if solved
                     and target[0] == "point" else f"{name} was solved in the vehicle's axes, so it is not the "
@@ -1023,11 +1150,9 @@ class VehicleAssemblyUiMixin:
         if unclear:
             misfits.append(" ".join(unread) + f" So it is not clear what {_short_names(unclear)} "
                            f"{'is' if len(unclear) == 1 else 'are'} for. Correct the CSV, then drop them together again.")
-        if not flats and is_ring_pair(bodies):
-            flats, bodies = bodies, []      # the round body with a gap around it, and without it
+        around, bodies = (bodies, []) if is_ring_pair(bodies) else ([], bodies)
         if len(flats) > 2:
-            misfits.append(f"{_short_names(flats)} are 2-D responses. Drop the two of one gap together: "
-                           "with the gap and without it.")
+            misfits.append(f"{_short_names(flats)} are 2-D responses. Drop each together with the CSV of its points.")
         use = self._body_or_part(bodies[0], on_body=alone and part == body) if len(bodies) == 1 else ""
         if use == "part":
             added.append(bodies[0])
@@ -1047,8 +1172,10 @@ class VehicleAssemblyUiMixin:
                 self.add_piece(path)
             except (OSError, ValueError) as exc:
                 misfits.append(str(exc))
+        if around:                      # the round body with a gap around it, and without it
+            self.add_ring(*sort_pair(around))
         if 1 <= len(flats) <= 2:
-            self._add_gap(flats)
+            self._add_line(flats)
         if misfits:
             raise ValueError(" ".join(misfits))
 
@@ -1163,6 +1290,9 @@ class VehicleAssemblyUiMixin:
         paths, _ = QFileDialog.getOpenFileNames(
             self, "Choose what the part adds: the response with it less the one without it", "", GRIM_FILTER)
         try:
+            if is_ring_pair(paths):             # not subtracted yet: with the gap around the body, and without it
+                self.add_ring(*sort_pair(paths))
+                return
             for path in paths:
                 self.add_piece(path)
         except Exception as exc:
@@ -1190,7 +1320,7 @@ class VehicleAssemblyUiMixin:
         problems = ((piece["name"], self.model.piece_problem(piece)) for piece in self.model.active_pieces())
         return [(("piece", name), problem) for name, problem in problems if problem]
 
-    # ---- gaps and seams ----------------------------------------------------
+    # ---- gaps all the way around -------------------------------------------
 
     def _ring_record(self, name):
         return next((ring for ring in self.model.values.rings if ring["name"] == name), None)
@@ -1218,33 +1348,29 @@ class VehicleAssemblyUiMixin:
                 found.append((("ring", ring["name"]), problem))
         return found
 
-    def _gap_dialog(self, submit, **options):
-        from .gap_page import GapDialog
+    def _add_when_drawn(self, entries):
+        """Add a line part; a drawing of the vehicle that began behind the window ends first."""
 
-        self._pull_values()
+        from PySide6.QtCore import QCoreApplication, QEventLoop
 
-        def lay(entries):
-            paths, _said = self._laid_lines(entries)
-            return [("Line", *path) for path in paths]
+        while self.job_is_running() and self._active_kind == "input_preview":
+            QCoreApplication.processEvents(QEventLoop.ExcludeUserInputEvents, 50)
+        return self.add_line(entries)
 
-        dialog = GapDialog(
-            self._picker_type, submit, units=self.model.values.coordinate_units, lay=lay,
-            has_skin=any(each is not None for each in self._body_skin()), parent=self, **options)
-        for picker in dialog.pickers.values():
-            picker.set_loaded_dataset_catalog(self._loaded_dataset_catalog)
-        return dialog
+    def _add_line(self, files=(), csv=""):
+        """Ask for a line part; ``files`` are the 2-D responses and ``csv`` the points to start with."""
 
-    def _line_course(self, dataset_id):
-        from .vehicle_builder import line_course
-
-        return line_course(self.model.values, dataset_id)
-
-    def _add_gap(self, files=(), course="line"):
-        """Ask for a gap or seam; ``files`` are the responses to start with."""
+        from .line_dialog import LineDialog
 
         try:
-            self._ensure_vehicle_editable()
+            if self._active_kind != "input_preview":        # adding waits for the drawing, the window need not
+                self._ensure_vehicle_editable()
+            self._pull_values()
             pair = sort_pair(files) if len(files) == 2 else (*files, "", "")[:2]
-            self._gap_dialog(self.add_gap, files=pair, course=course).exec()
+            dialog = LineDialog(self._picker_type, self._add_when_drawn, self.look_at_lines,
+                                units=self.model.values.coordinate_units, csv=csv, files=pair, parent=self)
+            for picker in dialog.pickers.values():
+                picker.set_loaded_dataset_catalog(self._loaded_dataset_catalog)
+            dialog.exec()
         except Exception as exc:
             self._show_error(str(exc))

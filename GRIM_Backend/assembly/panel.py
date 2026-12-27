@@ -131,7 +131,7 @@ from GRIM_Backend.assembly.model import (
     write_placement_csv_template,
 )
 from GRIM_Backend.assembly.skin_view import solid_skin
-from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin, door_edge_names
+from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
 from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS, normalize_response_settings, parse_nose_azimuth
 
@@ -999,7 +999,6 @@ if GUI_AVAILABLE:
                 )
                 self._checkable_flags(group)
                 root.addChild(group)
-                edges = door_edge_names(model.values, dataset_id) if kind == "line" and len(instances) == 4 else {}
                 for descriptor in instances:
                     instance_id = str(descriptor[0])
                     suffix = (
@@ -1007,8 +1006,7 @@ if GUI_AVAILABLE:
                         if kind == "point"
                         else f" ({int(descriptor[2])} segment(s))"
                     )
-                    edge = f", {edges[instance_id].lower()}" if instance_id in edges else ""
-                    leaf = QTreeWidgetItem([instance_id + edge + suffix, "", ""])
+                    leaf = QTreeWidgetItem([instance_id + suffix, "", ""])
                     leaf.setData(0, self._ROLE_KIND, kind)
                     leaf.setData(0, self._ROLE_INSTANCE_ID, instance_id)
                     self._instance_items[(kind, instance_id)] = leaf
@@ -1120,6 +1118,8 @@ if GUI_AVAILABLE:
             self._csv_errors: list[str] = []
             self._keep_status = False
             self._part_problems: dict[tuple[str, str], str] = {}
+            self._offsets: dict[tuple[str, str], Any] = {}      # see surface_offsets
+            self._changed_sources: list[str] = []               # see changed_line_sources
             # Placement kinds whose CSV was just chosen, and responses that
             # were then filled in by file name.
             self._match_kinds: set[str] = set()
@@ -1457,9 +1457,10 @@ if GUI_AVAILABLE:
             self.line_csv_summary.setWordWrap(True)
             line_layout.addWidget(self.line_csv_summary)
             self.line_help_label = QLabel(
-                "This is the same strict GHOST CSV used locally and on HPC. The "
-                "header is followed directly by data rows—no units row or comments. "
-                "Rows for each line_id stay together, segment_index starts at 1, "
+                "For one part a CSV with the columns line, x, y, z is enough: choose it as "
+                "Points CSV above. This one holds every line, as GRIM and the HPC workflow "
+                "write it. The header is followed directly by data rows—no units row or "
+                "comments. Rows for each line_id stay together, segment_index starts at 1, "
                 "segments meet head-to-tail, and endpoint normals point outward.",
                 line_page,
             )
@@ -1938,6 +1939,7 @@ if GUI_AVAILABLE:
                 self._mark_preview_stale
             )
             self.surface_units.currentIndexChanged.connect(self._mark_preview_stale)
+            self.coordinate_units.currentIndexChanged.connect(self._lay_lines_again)
             self.coordinate_units.currentIndexChanged.connect(self._schedule_geometry_preview)
             self.surface_units.currentIndexChanged.connect(self._schedule_geometry_preview)
             self.check_surface_binding_button.clicked.connect(
@@ -2785,6 +2787,7 @@ if GUI_AVAILABLE:
             wing_problems = self._wing_problems()
             rings, ring_problems = self.model.active_rings(), self._ring_problems()
             pieces, piece_problems = self.model.active_pieces(), self._piece_problems()
+            placement_problems = self._placement_problems()
             wings_alone = self.model.is_wings_alone()
             missing_axes = self.model.missing_grid_axes() if wings_alone else ()
             placement_units_ready = bool(
@@ -3132,6 +3135,7 @@ if GUI_AVAILABLE:
                     not wing_problems,
                     not ring_problems,
                     not piece_problems,
+                    not placement_problems,
                     scans_current,
                     response_files_ready,
                     output_ready,
@@ -3244,6 +3248,7 @@ if GUI_AVAILABLE:
                 *((False, f"Wing: {name}", text) for (_kind, name), text in wing_problems),
                 *((False, f"Gap: {name}", text) for (_kind, name), text in ring_problems),
                 *((False, f"Part: {name}", text) for (_kind, name), text in piece_problems),
+                *((False, f"{kind.capitalize()}: {name}", text) for (kind, name), text in placement_problems),
                 (scans_current, "Placement CSV read",
                  "read the placement CSV again, and correct any error it reports"),
                 (mappings_complete, "Every dataset_id mapped",
@@ -3267,7 +3272,7 @@ if GUI_AVAILABLE:
                          "Surface mesh units", "Reviewed solve ↔ mesh binding"}
             self._part_problems = {
                 **{("body", ""): text.rstrip(".") for row, text in reversed(issues) if row in body_rows},
-                **dict(wing_problems), **dict(ring_problems), **dict(piece_problems),
+                **dict(wing_problems), **dict(ring_problems), **dict(piece_problems), **dict(placement_problems),
                 **{(kind, ""): "read the CSV again, and correct any error it reports"
                    for kind, unread in (("point", point_selected and not point_current),
                                         ("line", line_selected and not line_current)) if unread},
@@ -3528,6 +3533,8 @@ if GUI_AVAILABLE:
                 self.model.values.point_locations_csv = selected_path
             else:
                 self.model.values.line_locations_csv = selected_path
+                if not selected_path or Path(selected_path).parent != self._draft_path.parent:
+                    self.model.values.line_sources.clear()      # its lines are read from that file itself
 
             if self.model.requirements_look_current(kind):
                 self._update_workflow_readiness()
@@ -3770,6 +3777,9 @@ if GUI_AVAILABLE:
                     editor.save_path = editor.path or self._draft_path.with_name(self._draft_path.stem + f"_{kind}.csv")
                     editor.dialog_buttons.button(QDialogButtonBox.Save).setText("Apply placements")
                 editor.instance_selected.connect(self.feature_instance_selected.emit)
+                if kind == "line":
+                    before = editor.rows()
+                    editor.saved.connect(lambda _path: self._lines_edited(before, editor.rows()))
                 editor.saved.connect(self.set_point_csv if kind == "point" else self.set_line_csv)
                 def finished(_result):
                     self._placement_editors.pop(kind, None)
@@ -4237,7 +4247,7 @@ if GUI_AVAILABLE:
                 return
             self._start_operation(
                 "input_preview",
-                lambda: _drawn_ahead(self.model.prepare_input_preview(adapter)),
+                lambda: self._with_offsets(_drawn_ahead(self.model.prepare_input_preview(adapter))),
             )
 
         @Slot()
@@ -4653,6 +4663,7 @@ if GUI_AVAILABLE:
                     self.model.update_dataset_requirements(requirements)
                     self._apply_requirements_to_tables()
                 self._preview_is_current = True
+                self._offsets = getattr(result, "offsets", None) or {}
                 self._clear_validation_qa("Not checked yet.")
                 if not self._keep_status:
                     self.status_changed.emit("")

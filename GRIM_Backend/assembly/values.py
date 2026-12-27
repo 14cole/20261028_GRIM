@@ -73,6 +73,24 @@ def parse_nose_azimuth(value: Any) -> float | None:
     return angle
 
 
+def normalize_line_sources(sources: Any) -> dict[str, dict[str, Any]]:
+    """Checked copies of ``{dataset_id: {path, sha256, onto_surface}}``.
+
+    The build does not need them: the lines themselves are in the placement CSV. They tell the
+    CSV of points that belongs to a line part, whether it was changed since it was read, and
+    whether its points are moved onto the surface.
+    """
+    if not isinstance(sources, dict):
+        raise ValueError("The CSV files of the lines must map IDs to objects.")
+    result = {}
+    for name, source in sources.items():
+        if not isinstance(source, dict) or not all(isinstance(source.get(key), str) for key in ("path", "sha256")):
+            raise ValueError(f"The CSV file of line {name!r} needs a path and a checksum.")
+        result[str(name)] = {"path": source["path"], "sha256": source["sha256"],
+                             "onto_surface": bool(source.get("onto_surface", False))}
+    return result
+
+
 @dataclass
 class FeatureAssemblyValues:
     """User-editable values, independent of any GUI toolkit."""
@@ -114,6 +132,8 @@ class FeatureAssemblyValues:
     pieces: list[dict[str, Any]] = field(default_factory=list)
     # Spatial feature-definition state. These stable CSV IDs are independent
     # from both preview visibility and whole-response dataset arithmetic.
+    # {dataset_id: record} of the CSV that the lines of a part came from; see normalize_line_sources.
+    line_sources: dict[str, dict[str, Any]] = field(default_factory=dict)
     excluded_point_placement_ids: set[str] = field(default_factory=set)
     excluded_line_ids: set[str] = field(default_factory=set)
 

@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import copy
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -16,16 +17,19 @@ import shutil
 import tempfile
 import uuid
 
+import numpy as np
+
 from .model import (
     FeatureAssemblyFormModel, LINE_PLACEMENT_COLUMNS, POINT_PLACEMENT_COLUMNS,
     UNIT_SCALE_M, _resolved_user_path, coerce_feature_workflow,
 )
-from .gaps import (
-    edge_names, highest_frequency_ghz, lay_door, lay_on_skin, normalize_rings, response_traits, ring_problem,
-    subtract_gap,
+from .gaps import highest_frequency_ghz, normalize_rings, response_traits, ring_problem, subtract_gap
+from .feature_composer import feature_identifier
+from .line_points import (
+    Skin, check_lines, fitting_units, lay_line, line_rows, placed_offsets, read_lines,
 )
 from .pieces import normalize_pieces, piece_name, piece_problem
-from .vehicle_ui import DIFFERENCES, _same_file, _short_list, part_label
+from .vehicle_ui import _same_file, _short_list, part_label
 
 MAX_AUTHORED_ROWS = 10_000
 MAX_SOURCE_BYTES = 16 * 1024 * 1024
@@ -199,6 +203,8 @@ def prepare_vehicle_feature_removal(values, kind, dataset_id, *, directory, serv
     candidate_values = copy.deepcopy(values)
     for name in ("datasets", "response_settings"):
         getattr(candidate_values, f"{kind}_{name}").pop(dataset_id, None)
+    if kind == "line":
+        candidate_values.line_sources.pop(dataset_id, None)
     exclusions = (candidate_values.excluded_point_placement_ids if kind == "point"
                   else candidate_values.excluded_line_ids)
     exclusions.difference_update(row[0] for row in removed)
@@ -234,40 +240,55 @@ def placed_lines(values, dataset_id):
         return ()
 
 
-def line_course(values, dataset_id):
-    """What the lines of one response are: ("line", start, end), ("door", corner, opposite corner)
-    for the four edges of a door, or None for anything else."""
+def prepare_replaced_lines(values, dataset_id, rows, *, directory, service):
+    """Give a response family other lines, in a newly staged document; ``rows`` have their own line IDs."""
 
-    ends = [(points[0], points[-1]) for _line_id, points, _facing in placed_lines(values, dataset_id)]
-    if len(ends) == 1:
-        return "line", *ends[0]
-    if len(ends) == 4 and all(ends[index - 1][1] == ends[index][0] for index in range(4)):
-        return "door", ends[0][0], ends[2][0]
-    return None
-
-
-def door_edge_names(values, dataset_id):
-    """{line_id: what the page calls that edge} for the four edges of a door, else nothing."""
-
-    if (line_course(values, dataset_id) or "?")[0] != "door":
-        return {}
-    placed = placed_lines(values, dataset_id)
-    return dict(zip((line_id for line_id, _points, _facing in placed),
-                    edge_names([points for _line_id, points, _facing in placed])))
+    before = _read_rows(values, "line")
+    kept = [row for row in before if row[1] != dataset_id]
+    first = next((index for index, row in enumerate(before) if row[1] == dataset_id), len(kept))
+    used, names = {row[0] for row in kept}, {}
+    for row in rows:
+        if row[0] not in names:
+            names[row[0]] = _unique_name(row[0], used)
+            used.add(names[row[0]])
+        row[0], row[1] = names[row[0]], dataset_id
+    candidate_values = copy.deepcopy(values)
+    gone = {row[0] for row in before if row[1] == dataset_id} - set(names.values())
+    candidate_values.excluded_line_ids.difference_update(gone)
+    return _stage_rows(candidate_values, "line", kept[:first] + rows + kept[first:], directory=directory,
+                       service=service, dataset_id=dataset_id, instance_count=len(names))
 
 
-def prepare_moved_lines(values, dataset_id, paths, *, directory, service):
-    """Lay the lines of a response family along other (vertices, normals), in a newly staged document."""
-    from .feature_composer import compose_line_rows
-    rows = _read_rows(values, "line")
-    places = [index for index, row in enumerate(rows) if row[1] == dataset_id]
-    line_ids = list(dict.fromkeys(rows[index][0] for index in places))
-    new = [[line_id, *map(str, row[1:])] for line_id, path in zip(line_ids, paths, strict=True)
-           for row in compose_line_rows(line_id, dataset_id, *path)]
-    kept = [row for row in rows if row[1] != dataset_id]
-    first = sum(row[1] != dataset_id for row in rows[:places[0]])
-    return _stage_rows(values, "line", kept[:first] + new + kept[first:], directory=directory,
-                       service=service, dataset_id=dataset_id, instance_count=len(line_ids))
+# ---- the CSV that the lines of a part came from -----------------------------
+
+@lru_cache(maxsize=64)
+def _digest_cached(source, _size, _modified):
+    return hashlib.sha256(Path(source).read_bytes()).hexdigest()
+
+
+def file_digest(path, *, base_dir=None) -> str:
+    """The SHA-256 of a file, or "" if it can't be read."""
+
+    try:
+        source = _resolved_user_path(path, base_dir=base_dir)
+        stat = source.stat()
+        return _digest_cached(str(source), stat.st_size, stat.st_mtime_ns)
+    except (OSError, ValueError):
+        return ""
+
+
+@dataclass(frozen=True)
+class LinesFound:
+    """What is known about the lines of a CSV before they are a part; lengths in the vehicle's units."""
+
+    laid: tuple
+    lines: tuple            # (name, vertices, outward directions there)
+    parts: tuple[str, ...]  # "" for lines that belong to no part yet
+    off: dict | None        # how far each line is off the surface, by its name
+    limit: float
+    text: str
+    well: bool
+    near: bool              # some points are off the surface, but near enough to be moved onto it
 
 
 def portable_vehicle_values(values, recipe_target, *, draft_directory):
@@ -446,7 +467,11 @@ class VehicleBuilderMixin:
     def _adopt_vehicle_edit(self, edit, kind):
         # Discovery already completed on a separate model. Avoid the regular
         # CSV-setter reset, which intentionally clears exclusions on imports.
+        sources = {name: self.line_source(name) for name in self.model.line_dataset_ids} if kind == "line" else {}
         self.model.__dict__.update(edit.model.__dict__)
+        for name, path in sources.items():
+            if path and name in self.model.line_dataset_ids and name not in self.model.values.line_sources:
+                self._remember_line_source(name, path)      # its CSV is copied into GRIM's own from here on
         picker = self.point_csv_picker if kind == "point" else self.line_csv_picker
         picker.set_path(getattr(self.model.values, f"{kind}_locations_csv"))
         self.coordinate_units.blockSignals(True)
@@ -470,10 +495,10 @@ class VehicleBuilderMixin:
         self._announce(f"Added {part_label(edit.dataset_id)}: {edit.instance_count} {word}.")
         return edit.dataset_id
 
-    # ---- gaps and seams ----------------------------------------------------
+    # ---- lines from a CSV and a 2-D response -------------------------------
 
-    def _body_skin(self):
-        """The skin that parts are laid on: a surface or a profile, or neither without a shape."""
+    def _body_skin(self, preview=None):
+        """The surface that parts are placed on. A ``preview`` that was just made spares reading the mesh."""
 
         values = self.model.values
         adapter = coerce_feature_workflow(self._service)
@@ -482,92 +507,234 @@ class VehicleBuilderMixin:
         if values.surface_units not in UNIT_SCALE_M:
             paths[1] = None
         if not callable(adapter.preview_inputs) or not any(path and path.is_file() for path in paths):
-            return None, None
+            return Skin()
         stamps = [(str(path), path.stat().st_size, path.stat().st_mtime_ns)
                   if path and path.is_file() else None for path in paths]
         key = (*stamps, values.surface_units, bool(values.flip_surface_normals))
-        if getattr(self, "_skin", (None,))[0] != key:
+        held = getattr(self, "_skin", (None, None))         # one name, as the preview runs beside the window
+        if held[0] != key:
             from GRIM_Backend.integrations.ghost import load_ghost_module
-            preview = adapter.preview_inputs(
-                base_grim=stamps[0] and stamps[0][0], surface_mesh=stamps[1] and stamps[1][0],
-                surface_units=values.surface_units or None, base_dir=values.base_dir)
+            if preview is None:
+                preview = adapter.preview_inputs(
+                    base_grim=stamps[0] and stamps[0][0], surface_mesh=stamps[1] and stamps[1][0],
+                    surface_units=values.surface_units or None, base_dir=values.base_dir)
             triangles = preview.surface_triangles_cad_m
             surface = None if triangles is None else load_ghost_module(
                 "ghost_backend.geometry.surface").TriangleSurface(
                     triangles, flip_normals=bool(values.flip_surface_normals))
-            self._skin = key, surface, preview.body_profile_rho_z_m
-        return self._skin[1:]
+            held = self._skin = key, Skin(surface, preview.body_profile_rho_z_m)
+        return held[1]
 
-    def _laid_lines(self, entries):
-        """The vertices in the vehicle's units and the outward directions of each line on the skin."""
+    def _with_offsets(self, result):
+        """Add to a preview how far its points and lines are off the surface; runs in the worker."""
+
+        preview = getattr(result, "preview", None)
+        geometry = getattr(preview, "preview_geometry", None)
+        if geometry is None or not (geometry.point_locations_cad_m or geometry.line_paths_cad_m):
+            return result
+        try:
+            return replace(result, offsets=placed_offsets(geometry, self._body_skin(preview)))
+        except (ValueError, OSError, RuntimeError):         # the build checks it once more
+            return result
+
+    def _surface_limit_m(self):
+        """How far off the surface the build accepts a point or line."""
 
         values = self.model.values
-        if values.coordinate_units not in UNIT_SCALE_M:
-            raise ValueError("Choose the vehicle's units first, above the parts list.")
-        door = entries["course"] == "door"
-        for key, which in (("start", "one corner of the door" if door else "where the gap starts"),
-                           ("end", "the opposite corner" if door else "where the gap ends")):
-            if entries[key] is None:
-                raise ValueError(f"Enter {which}: x, y and z.")
-        scale = UNIT_SCALE_M[values.coordinate_units]
-        surface, profile = self._body_skin()
-        # A quarter of how far off the skin the build accepts a line.
-        closeness = values.skin_tol_m
-        highest = highest_frequency_ghz(values.base_grim, base_dir=values.base_dir)
-        if highest > 0.0:
-            closeness = min(closeness, values.skin_phase_tol_deg / 720.0 * 0.299792458 / highest)
-        ends = [[value * scale for value in entries[key]] for key in ("start", "end")]
-        skin = dict(surface=surface, profile=profile, faces=entries["faces"], closeness=0.25 * closeness)
-        if door:
-            edges, moved = lay_door(*ends, **skin)
-        else:
-            points, normals, moved = lay_on_skin(*ends, **skin)
-            edges = [(points, normals)]
-        far = float(max(moved)) / scale
-        said = "" if far < 5e-4 * max(1.0, *(float(abs(points / scale).max()) for points, _facing in edges)) else (
-            f" {'A corner' if door else 'An end'} was moved {far:.3g} {values.coordinate_units} onto the skin.")
-        return [((points / scale).tolist(), normals.tolist()) for points, normals in edges], said
+        highest = max(values.study_frequencies_ghz or (highest_frequency_ghz(
+            values.base_grim, base_dir=values.base_dir),))
+        phase = values.skin_phase_tol_deg / 720.0 * 0.299792458 / highest if highest > 0.0 else values.skin_tol_m
+        return min(values.skin_tol_m, phase)
 
-    def add_gap(self, entries):
-        """Add a gap from its difference or its two files; ``entries`` are those of the gap dialog."""
+    def look_at_lines(self, path, onto_surface=False, *, part=""):
+        """Read the CSV of a line part, lay its lines and check them against the surface.
+
+        From a CSV with several parts only the lines of the ``part`` are taken, if one is given.
+        """
+
+        values, units = self.model.values, self.model.values.coordinate_units
+        if units not in UNIT_SCALE_M:
+            raise ValueError("Choose the vehicle's units first, above the parts list.")
+        lines = read_lines(_resolved_user_path(path, base_dir=values.base_dir))
+        parts = tuple(dict.fromkeys(line.part for line in lines))
+        if part and len(parts) > 1:
+            if part not in parts:
+                raise ValueError(f"{Path(path).name} holds the lines of {_short_list(map(part_label, parts))}, "
+                                 f"not of {part_label(part)}.")
+            lines = [line for line in lines if line.part == part]
+        scale, skin, limit = UNIT_SCALE_M[units], self._body_skin(), self._surface_limit_m()
+        laid = tuple(lay_line(line, skin, scale=scale, limit=limit, onto_surface=onto_surface) for line in lines)
+        text, well = check_lines(laid, limit, units)
+        near = False
+        if skin and not well:
+            farthest = max(float(abs(line.off[line.own]).max()) for line in laid)
+            near = limit < farthest <= skin.near
+            other = "" if near else fitting_units(lines, skin, limit, units)
+            text += f" In {other} they would all be on it." if other else ""
+        elif not skin:
+            text = "The points were not checked: the body has no surface mesh yet."
+        if not part and len(parts) > 1:
+            text = (f"This CSV has {len(parts)} parts, {_short_list(map(part_label, parts))}. "
+                    "Each takes the response file with its name. " + text)
+        return LinesFound(
+            laid, tuple((line.name or "line", (line.points / scale).tolist(),
+                         [*line.outward[:, 0].tolist(), line.outward[-1, 1].tolist()]) for line in laid),
+            parts, {line.name or "line": float(abs(line.farthest).max()) / scale for line in laid} if skin else None,
+            limit / scale, text, well, near)
+
+    def add_line(self, entries):
+        """Add a line part from its CSV and its 2-D response; ``entries`` are those of the dialog."""
 
         self._ensure_vehicle_editable()
         self._pull_values()
-        if not entries["name"]:
-            raise ValueError("Give the gap a name.")
-        with_gap, without_gap = entries["with_gap"], entries["without_gap"]
-        if not with_gap:
-            raise ValueError("Choose the response of the gap.")
-        traits = response_traits(with_gap)
-        if entries["course"] == "around":
-            if "3-D" in traits and traits & DIFFERENCES:        # there is nothing left to subtract
-                return self.add_piece(with_gap, entries["name"])
-            return self.add_ring(with_gap, without_gap, entries["name"])
+        path = entries["points_csv"]
+        if not path:
+            raise ValueError("Choose the CSV with the points of the line.")
+        found = self.look_at_lines(path, entries["onto_surface"])
+        if len(found.parts) > 1:
+            return self.add_placement_csv("line", path)
+        response, without_gap, name = entries["response"], entries["without_gap"], entries["name"]
+        if not response:
+            raise ValueError("Choose the 2-D response that is expanded along the line.")
+        traits = response_traits(response, base_dir=self.model.values.base_dir)
         if "2-D" not in traits:
-            raise ValueError(
-                f"{Path(with_gap).name} is not a 2-D response from GHOST, which a gap along a line needs.")
+            raise ValueError(f"{Path(response).name} is not a 2-D response from GHOST.")
         if not without_gap and "whole" in traits:
-            raise ValueError(f"{Path(with_gap).name} is a whole solution, not a difference. "
+            raise ValueError(f"{Path(response).name} is a whole solution, not a difference. "
                              "Choose the response without the gap too.")
-        paths, said = self._laid_lines(entries)
-        response = subtract_gap(with_gap, without_gap) if without_gap else with_gap
-        from .feature_composer import compose_line_rows
-        name = entries["name"]
+        if not name:
+            raise ValueError("Give the part a name.")
+        made = subtract_gap(response, without_gap) if without_gap else response
+        units = self.model.values.coordinate_units
         dataset_id = self.add_vehicle_feature({
-            "kind": "line", "name": name, "response": response,
-            "units": self.model.values.coordinate_units,
-            "rows": [row for number, path in enumerate(paths, 1) for row in compose_line_rows(
-                name if len(paths) == 1 else f"{name} edge {number}", name, *path)]})
+            "kind": "line", "name": name, "response": made, "units": units,
+            "rows": self._rows_of(found, name)})
+        self._remember_line_source(dataset_id, path, entries["onto_surface"])
         chosen = {key: True for key in ("mirror", "flip_drawing") if entries[key]}
         if chosen:
             self._change_part_settings("line", **chosen)
-        self._announce(f"Added {part_label(dataset_id)}." + (
-            f" The difference is saved as {Path(response).name}." if without_gap else "") + said)
+        self._announce(f"Added {part_label(dataset_id)} from {Path(path).name}." + (
+            f" The difference is saved as {Path(made).name}." if without_gap else "")
+            + ("" if found.well else " " + found.text))
         return dataset_id
+
+    def _rows_of(self, found, name):
+        """Rows of the placement CSV; the points stay as the CSV has them, whatever the units."""
+
+        scale, rows, used = UNIT_SCALE_M[self.model.values.coordinate_units], [], set()
+        for line in found.laid:
+            line_id = line.name if line.part else _unique_name(feature_identifier(line.name or name), used)
+            used.add(line_id)
+            rows += line_rows(line, name, line_id, scale=scale)
+        return rows
+
+    def _remember_line_source(self, dataset_id, path, onto_surface=False):
+        values = self.model.values
+        source = str(_resolved_user_path(path, base_dir=values.base_dir))
+        values.line_sources[dataset_id] = {
+            "path": source, "sha256": file_digest(source), "onto_surface": bool(onto_surface)}
+
+    def line_source(self, dataset_id):
+        """The CSV that the lines of a part came from, or "": they were typed or edited here."""
+
+        values = self.model.values
+        kept = values.line_sources.get(dataset_id)
+        if kept is not None:
+            return kept["path"]
+        path, vehicle = Path(values.line_locations_csv), self._recipe_path
+        own = path.parent == self._draft_path.parent or vehicle is not None and (       # GRIM's own copy
+            path.parent == Path(vehicle).parent
+            and path.name.startswith(Path(vehicle).name.removesuffix(".assembly.json") + "_line_"))
+        return "" if own or not values.line_locations_csv else str(path)
+
+    def changed_line_sources(self):
+        """The parts whose CSV was changed after it was read."""
+
+        values = self.model.values
+        return [name for name in self.model.active_line_dataset_ids() if (kept := values.line_sources.get(name))
+                and file_digest(kept["path"], base_dir=values.base_dir) not in ("", kept["sha256"])]
+
+    def use_line_points(self, dataset_id, path, *, onto_surface=None):
+        """Give a line part the points of another CSV, or read its own once more."""
+
+        self._ensure_vehicle_editable()
+        self._pull_values()
+        kept = self.model.values.line_sources.get(dataset_id, {})
+        if onto_surface is None:
+            onto_surface = _same_file(kept.get("path", ""), str(path)) and kept.get("onto_surface", False)
+        found = self.look_at_lines(path, onto_surface, part=dataset_id)
+        self._replace_lines(dataset_id, self._rows_of(found, part_label(dataset_id)))
+        self._remember_line_source(dataset_id, path, onto_surface)
+        self._announce(f"{part_label(dataset_id)} has the points of {Path(path).name} now."
+                       + ("" if found.well else " " + found.text))
+
+    def _lay_lines_again(self, *_args):
+        """In other units the lines bend with the surface at other places between their points."""
+
+        if self._loading_recipe or not self.model.values.line_sources:
+            return
+        selected, changed = self._selected_part, self.changed_line_sources()
+        for name, kept in list(self.model.values.line_sources.items()):
+            if name not in changed and Path(kept["path"]).is_file():
+                try:
+                    self.use_line_points(name, kept["path"])
+                except (ValueError, OSError, RuntimeError):
+                    pass                                    # the check says what is wrong with it then
+        self.show_part(*selected)
+
+    def _replace_lines(self, dataset_id, rows):
+        edit = prepare_replaced_lines(self.model.values, dataset_id, rows,
+                                      directory=self._draft_path.parent, service=self._service)
+        self._adopt_vehicle_edit(edit, "line")
+        self.show_part("line", dataset_id)
+
+    def move_onto_surface(self, kind, dataset_id):
+        """Move the points or lines of a part to the nearest places on the surface."""
+
+        self._ensure_vehicle_editable()
+        self._pull_values()
+        values, skin = self.model.values, self._body_skin()
+        if kind == "line":
+            source = self.line_source(dataset_id)
+            if source and dataset_id not in self.changed_line_sources() and file_digest(
+                    source, base_dir=values.base_dir):
+                # On another mesh it may be enough to lay the line again; then its points stay.
+                fits = self.look_at_lines(source, part=dataset_id).well
+                self.use_line_points(dataset_id, source, onto_surface=not fits)
+                self._announce(f"Moved {part_label(dataset_id)} onto the surface.")
+                return
+            lines = [line for line in read_lines(_resolved_user_path(
+                values.line_locations_csv, base_dir=values.base_dir)) if line.part == dataset_id]
+            scale, limit = UNIT_SCALE_M[values.coordinate_units], self._surface_limit_m()
+            self._replace_lines(dataset_id, [row for line in lines for row in line_rows(
+                lay_line(line, skin, scale=scale, limit=limit, onto_surface=True), dataset_id, line.name, scale=scale)])
+        else:
+            rows, scale = _read_rows(values, "point"), UNIT_SCALE_M[values.coordinate_units]
+            own = [row for row in rows if row[1] == dataset_id]
+            points = np.array([row[2:5] for row in own], float) * scale
+            places = skin.nearest(points)[0]
+            for row, point, place in zip(own, points, places):
+                if np.linalg.norm(place - point) > self._surface_limit_m():
+                    row[2:5] = [f"{value:.7g}" for value in place / scale]      # as exact as an STL mesh
+            edit = _stage_rows(values, "point", rows, directory=self._draft_path.parent, service=self._service,
+                               dataset_id=dataset_id, instance_count=len(own))
+            self._adopt_vehicle_edit(edit, "point")
+            self.show_part("point", dataset_id)
+        self._announce(f"Moved {part_label(dataset_id)} onto the surface.")
+
+    def _lines_edited(self, before, after):
+        """Lines that were changed in the table are not those of their CSV any longer."""
+
+        for name in list(self.model.values.line_sources):
+            if [row for row in before if row[1] == name] != [row for row in after if row[1] == name]:
+                del self.model.values.line_sources[name]
+
+    # ---- gaps around the body and 3-D parts --------------------------------
 
     def add_ring(self, with_gap, without_gap, name="Gap"):
         """Add a gap that goes all the way around the body; return its unique name."""
 
+        self._ensure_vehicle_editable()
         unique = free_name(name, self.model.values.rings)
         ring, = normalize_rings([{"name": unique, "with_gap": with_gap, "without_gap": without_gap}])
         problem = ring_problem(ring, base_dir=self.model.values.base_dir)
@@ -585,8 +752,8 @@ class VehicleBuilderMixin:
         self._ensure_vehicle_editable()
         values, file = self.model.values, Path(response).name
         if "2-D" in response_traits(response):
-            raise ValueError(f"{file} is a 2-D response, for a gap or another line. "
-                             "Use + Add part → Gap or seam….")
+            raise ValueError(f"{file} is a 2-D response, to be expanded along a line. "
+                             "Use + Add part → Line expansion….")
         for other in values.pieces:
             if _same_file(other["response"], str(response)):
                 raise ValueError(f"{file} is on the vehicle already, as {other['name']}.")
@@ -601,41 +768,23 @@ class VehicleBuilderMixin:
         self._announce(f"Added {unique}. There is nothing to place.")
         return unique
 
-    def _move_selected_line(self):
-        """Ask for another start and end of the selected line, or other corners of the door."""
-
-        kind, dataset_id = self._selected_part
-        try:
-            self._ensure_vehicle_editable()
-            self._pull_values()
-            found = line_course(self.model.values, dataset_id) if kind == "line" else None
-            if found is None:
-                raise ValueError("Choose a part that is a single line or a door.")
-            course, start, end = found
-            if start == end:
-                raise ValueError("This line is a closed loop. Use Edit… to change it.")
-
-            def submit(entries):
-                paths, said = self._laid_lines(entries)
-                edit = prepare_moved_lines(self.model.values, dataset_id, paths,
-                                           directory=self._draft_path.parent, service=self._service)
-                self._adopt_vehicle_edit(edit, "line")
-                self.show_part("line", dataset_id)
-                self._announce(f"Moved {part_label(dataset_id)}.{said}")
-
-            settings = self.model.values.line_response_settings.get(dataset_id, {})
-            self._gap_dialog(submit, course=course, line=(part_label(dataset_id), start, end),
-                             flipped=settings.get("flip_drawing", False)).exec()
-        except Exception as exc:
-            self._show_error(str(exc))
-
     def add_placement_csv(self, kind, path):
         """Add another CSV's placements to the ones this vehicle already has."""
         self._ensure_vehicle_editable()
         self._pull_values()
+        before, added = set(self.model.line_dataset_ids), set()
+        if kind == "line" and before:
+            with open(path, encoding="utf-8-sig", newline="") as stream:
+                added = {str(row.get("dataset_id")).strip() for row in csv.DictReader(stream)}
         edit = prepare_added_placements(self.model.values, kind, path,
             directory=self._draft_path.parent, service=self._service)
         self._adopt_vehicle_edit(edit, kind)
+        if kind == "line":
+            for name in self.model.line_dataset_ids:
+                if name not in before:
+                    self._remember_line_source(name, path)
+                elif name in added:
+                    self.model.values.line_sources.pop(name, None)      # its lines are from two files now
         self._match_kinds.add(kind)
         matched = self._match_responses_by_name(beside=str(path))
         self.show_part(kind, edit.dataset_id)

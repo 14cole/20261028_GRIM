@@ -804,6 +804,7 @@ class _VerifiedInputPreview:
 
     preview: Any
     discovery: _DatasetDiscovery | None
+    offsets: Any = None     # how far the parts are off the surface; see line_points.placed_offsets
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self.preview, name)

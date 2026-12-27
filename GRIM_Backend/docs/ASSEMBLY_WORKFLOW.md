@@ -15,8 +15,8 @@ estimate the whole vehicle. The parts are a body, wings and fins, inlets and oth
 - **Click a part**, in the list or in the 3-D view, to see only its settings below
   the list. **Remove** is there too. **More options** holds what most vehicles
   never need.
-- **+ Add part** adds a body, an inlet or other 3-D part, a wing or fin, a door, a gap,
-  or the points or lines of a CSV.
+- **+ Add part** adds a body, an inlet or other 3-D part, a wing or fin, a line
+  expansion (gap, seam, door), or the points of a CSV.
   **Points by hand** and **Line by hand** are for a few placements without a CSV.
 - **Drop files** anywhere on the tab, one or all of them at once. See
   [Dropping files](#dropping-files).
@@ -64,10 +64,12 @@ stays as it is while you change the vehicle. A fitted one keeps fitting.
 | --- | --- |
 | `.grim` | The response of the part it is dropped on in the parts list, or of the part with the same name as the file. Any other becomes the response of the selected part, or else the body. A result of the PO Solver is always the body. |
 | 3-D `.grim` that is one response less another | An [inlet or other 3-D part](#inlets-and-other-3-d-parts) |
-| 2-D `.grim` of a gap, less the one without it | A [door, gap or seam](#doors-gaps-and-seams) |
-| Two `.grim`, with a gap and without it | The same; GRIM subtracts them. |
+| CSV of points and a 2-D `.grim` | A [line expansion](#line-expansions), such as a gap, a seam or a door. Several pairs at once are matched by their file names. |
+| 2-D `.grim` alone | The same, unless a line waits for its response. GRIM asks for the CSV. |
+| Two 3-D `.grim` of a round body, with a gap around it and without it | A [gap all the way around](#gaps-all-the-way-around) |
 | Mesh (`.stl`, `.facet`, `.exo`, `.e` …) | The body's surface mesh |
-| CSV | Points or lines, by its column names |
+| CSV of points, on a line part in the list | The new points of that part |
+| Placement CSV with a `dataset_id` column | Points or lines with several responses, as GRIM writes it |
 | `.geo` | A wing or fin, with one section per file |
 | `.assembly.json` | The vehicle that is open; files dropped with it are left out |
 
@@ -220,68 +222,102 @@ vehicle and is the same in both.
 - A response that was subtracted outside GRIM does not say so. GRIM then asks once whether it is
   the whole body or a part, and the build warns if it looks much like the body itself.
 
-## Doors, gaps and seams
+## Line expansions
 
-A gap or seam is solved twice in GHOST, with the gap and without it, with all other
+A gap, a seam, the outline of a door or panel, a step: anything long and thin is one kind of
+part. It is a **CSV of points**, which says where the line runs, and a **2-D response** from
+GHOST, which GRIM expands along it. Drop the two files together, or use
+**+ Add part → Line expansion…**.
+
+### The CSV
+
+One row per point, in the order of the line, in the vehicle's units and axes (x right, y nose, z up):
+
+```
+line,x,y,z
+door,3.864,6,1.035
+door,2,6,3.464
+door,2,16,3.464
+door,3.864,16,1.035
+door,3.864,6,1.035
+seam,0,-20,-4
+seam,0,10,-4
+```
+
+- `line` is a name for each line. Leave the column out if there is only one.
+- A line that ends at its first point is a closed loop, as the door above.
+- Between two points GRIM bends the line with the surface. A door needs its four corners and the
+  first one again, no matter how round the body is.
+- The outward direction comes from the surface. Columns `nx, ny, nz` give it where the body has
+  no mesh, and decide at a thin edge.
+- Other columns are left out. A file with three numbers per row needs no names.
+
+Export the points from CAD, or save them from a spreadsheet as CSV. If the file is changed later,
+the part says so and **Read it again** takes the new points. A saved vehicle keeps the points
+themselves, so it can be built without the CSV.
+
+### The 2-D response
+
+Solve the skin across the gap twice on GHOST's 2-D page, with the gap and without it, with all other
 settings the same. The first less the second is what the gap adds. Use that difference, made
 in Plotting with **Coherent -**. Or choose the one with the gap: GRIM then asks for the
-other and subtracts them.
+other, subtracts them, and saves the difference beside the first one as
+`<with>_minus_<without>.grim`.
 
-| **+ Add part** | Solve in GHOST | Place it by |
-| --- | --- | --- |
-| **Door or panel** | The skin across its gap, on the 2-D page | Two opposite corners |
-| **Gap or seam**, along a line | The skin across the gap, on the 2-D page | Its start and end |
-| **Gap or seam**, all the way around a round body, such as the joint of a nose cone | The whole body on the Body of Revolution page, at the angles of the vehicle's body | Nothing: the files say where it is |
+The solve covers every direction square to the line. The skin in it should reach a few
+wavelengths to each side and look the same in both files, so that all but the gap cancels. All
+lines of one part have the same gap. For edges that differ, add a part for each. What the
+corners of a door return by themselves is left out.
 
-**A door** is one part with four edges, two along the body and two across it. GRIM draws them
-on the skin from the two corners. **Use**, **Also on the other side**, **Move…** and the
-settings under **Response model** are those of the whole door. All four edges have the same
-gap, which must be the same width and depth all around. What the corners themselves return is
-left out. For edges that differ, add each as a gap along a line.
+A file straight from a solve holds the whole skin and not only the gap, so its line reads
+far too strong. The window does not take it alone, and the build lists it among the things
+to check when it was chosen for a line in another way.
 
-**Along a line.** Enter the start and the end. GRIM lays the line along the skin, bending
-with it where it curves.
+### On the surface or floating
 
-**Which side is which.** The two sides of a gap often differ, so the 2-D drawing must lie across
-the line the right way around. Seen from outside, and going from the start to the end, the
-drawing's right side is on your right. For a door that is the side of the door, with the skin around
-it on the left. The window lists the edges that GRIM draws from your corners before you add
-them, and the part's page lists them afterward:
+GRIM measures how far each point is from the surface, and each line between its points, as soon as the CSV is
+chosen. The window and the part's page say "All 5 points are on the surface", or
+which point is off and by how much. In the 3-D view a red dot marks the place. The allowed
+distance is the one of the build, 1 mm or less: at a high frequency a smaller distance matters.
+The vehicle is not built while a part floats.
 
-| Edge | Start (in) | End (in) | Right side of drawing |
-| --- | --- | --- | --- |
-| Rear edge | 3.859, 6, 1.034 | 1.998, 6, 3.46 | the door |
-| Upper edge | 1.998, 6, 3.46 | 1.998, 16, 3.461 | the door |
+- **Move onto the surface** moves the points to the nearest places on it. It is offered
+  up to 2% of the body's size.
+- If the points would fit in other units, GRIM says so.
+- "Between points 3 and 4 the line is … below the surface" means that the way between them is
+  not clear, as on opposite sides of the body. Add a point there.
 
-There is nothing to enter in this list. For a line the last column has a direction of the vehicle
-instead, halfway along the line, such as "right and down" or "toward the nose". In the 3-D view the
-selected part has an arrowhead at the end of each line and a violet mark on the drawing's right side.
-Check **Flip the 2-D drawing** if the drawing has the door on its left side; the last column then
-says "the skin around it". For a gap along a line, entering the start and the end the
-other way around does the same. Mirror images from **Also on the other side** are not listed: they
-have their two sides mirrored too.
+Points of small features are checked in the same way, and so are mirror images.
 
-**For both**, GRIM moves the places onto the skin and takes the outward direction from it. A
-place farther from the skin than 2% of the body's size is refused. **Faces** is
-needed only on a thin part such as a fin, to say on which side the gap is. The difference of two
-files is saved beside the first one, as `<with>_minus_<without>.grim`. The gap or door is a line
-part from then on: everything under [Line features](#line-features) applies. **Move…** on its
-page asks for the places again.
+### Which side is which
 
-The 2-D solve covers every direction square to the line. The skin in it should reach a few
-wavelengths to each side and look the same in both files, so that all but the gap cancels.
+The two sides of a gap often differ, so the 2-D drawing must lie across the line the right way
+around. Seen from outside, and going from the start to the end, the drawing's right side is
+on your right. The window and the part's page list it:
 
-**All the way around.** A line can't do this: its response is for a straight gap, and off
-broadside the parts of a ring add up differently. GHOST's round-body solution holds the whole
-ring, so GRIM adds the difference of the two as it is. The two files must hold the vehicle's
+| Line | Start (in) | End (in) | Right side of drawing | Off the surface (in) |
+| --- | --- | --- | --- | --- |
+| door | 3.864, 6, 1.035 | back at the start | inside the loop | 0.01 |
+| seam | 0, -20, -4 | 0, 10, -4 | left | 0 |
+
+In the 3-D view the selected part has an arrowhead at the end of each line and violet marks on the
+drawing's right side. Check **Flip the 2-D drawing** if the drawing has left and right the other way
+around. Writing the points in the other order does the same. Mirror images from
+**Also on the other side** are not listed: they have their two sides mirrored too.
+
+## Gaps all the way around
+
+A line can't do a gap that goes around a round body, such as the joint of a nose cone: its response
+is for a straight gap, and off broadside the parts of a ring add up differently. GHOST's round-body solution
+holds the whole ring. Solve the whole body on the Body of Revolution page with the gap and without
+it, at the angles of the vehicle's body.
+
+Drop the two files together, or choose both under **+ Add part → Inlet or other 3-D part…**. GRIM
+adds their difference as it is; there is nothing to place. The two files must hold the vehicle's
 own round body, with the same size and origin. The build checks that the gap lies on the skin
 of the body, and stops if the body's own GHOST file already has the gap. A single file that is the
 difference already is added as a 3-D part, without these checks. Wings and fins do not hide
 such a gap.
-
-A file straight from a solve holds the whole skin and not only the gap, so its line reads
-far too strong. The gap window does not take it alone, and the build lists it among the things
-to check when it was chosen for a line in another way.
 
 ## Points and lines on both sides
 
@@ -360,10 +396,11 @@ the placement table, opened by **Edit…** on the part.
 
 ## Line features
 
-**+ Add part → Lines from CSV** reads the paths, their segment ends and outward
-normals. Each `dataset_id` becomes one part with one line response.
+[Line expansions](#line-expansions) tells how to add one from a CSV and a 2-D response.
 
-The line CSV guide and template are under **More options** of any line. Rows for
+A placement CSV, as GRIM and the HPC workflow write it, holds the lines of several parts with
+their segment ends and outward normals. Each `dataset_id` becomes one part, and takes the
+response file with its name. Its guide and template are under **More options** of any line. Rows for
 each `line_id` stay together, with `segment_index` beginning at 1 and consecutive
 segments meeting head-to-tail. A closed perimeter is represented by its final
 segment ending at the first segment's start.
@@ -374,10 +411,6 @@ Its **Close loop** option adds the final segment back to the first vertex.
 The line response supplies coherent feature-minus-skin TE/TM coefficients. Its
 expansion follows the entered path; choosing a full-body or point response does
 not make it a valid line response. Backend validation still checks compatibility.
-The part's page lists where each line starts and ends and where the right side of the 2-D drawing
-points, and **Flip the 2-D drawing** swaps the sides of the whole part, as under
-[Doors, gaps and seams](#doors-gaps-and-seams).
-
 A line response is solved for looks square to the line. For a look slanted along
 the line, a small feature returns less than that: a gap much narrower than a
 wavelength reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.

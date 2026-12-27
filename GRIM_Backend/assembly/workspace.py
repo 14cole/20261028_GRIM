@@ -19,12 +19,13 @@ usable in headless tests even when GUI packages are absent.
 from collections import OrderedDict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+import math
 from typing import Any, Callable, Iterable, Protocol, Sequence
 from urllib.parse import quote
 
 import numpy as np
 
-from GRIM_Backend.assembly.gaps import RIGHT_SIDE_COLOR
+from GRIM_Backend.assembly.line_points import RIGHT_SIDE_COLOR
 from GRIM_Backend.assembly.scene_picking import (
     REACH,
     clicked_side,
@@ -71,6 +72,10 @@ GUI_AVAILABLE = _GUI_IMPORT_ERROR is None
 
 FEATURE_PREVIEW_ROOT_KEY = "feature-assembly"
 FEATURE_SELECTION_GROUP_KEY = f"{FEATURE_PREVIEW_ROOT_KEY}/selection"
+# Where points and lines are too far off the surface of the body.
+_LOOSE_GROUP_ID, _LOOSE_COLOR = f"{FEATURE_PREVIEW_ROOT_KEY}/off-the-surface", "#ef4444"
+# Marks along a selected line: one for each stretch between corners sharper than 30 degrees.
+_SHARP_CORNER, _MOST_MARKS = math.cos(math.radians(30.0)), 8
 
 DISPLAY_UNIT_SPECS = {
     "Meters": ("m", 1.0),
@@ -582,39 +587,41 @@ def _outward_of_segments(paths: tuple[np.ndarray, ...], endpoint_normals: Any | 
 def _line_directions(
     paths: tuple[np.ndarray, ...], outward: np.ndarray, turned: Sequence[bool]
 ) -> dict[str, np.ndarray] | None:
-    """What the arrowhead at the end of each line and the mark halfway along it need.
+    """What the arrowhead at the end of each line and the marks along it need.
 
-    Each has a place on the line, the way from the start to the end there, the right side of
-    the 2-D drawing and the way out of the skin. ``turned`` marks the paths that run from the
-    end of their line to its start.
+    There is a mark halfway along each stretch between two sharp corners. Everything has a place
+    on the line, the way from the start to the end there, the right side of the 2-D drawing, the
+    way out of the skin and the length of its stretch. ``turned`` marks the paths that run from
+    the end of their line to its start.
     """
 
-    found = []
+    found = []                                  # is it an arrowhead, place, along, right, outward, length
     first = 0
     for path, back in zip(paths, turned, strict=True):
         steps = np.diff(path, axis=0)
         lengths = np.linalg.norm(steps, axis=1)
-        passed = np.cumsum(lengths)
-        middle = min(int(np.searchsorted(passed, 0.5 * passed[-1])), len(steps) - 1)
-        last = 0 if back else len(steps) - 1
-        rows = []
-        for index, share in ((last, float(not back)), (
-                middle, 1.0 - (passed[middle] - 0.5 * passed[-1]) / max(lengths[middle], 1e-300))):
-            along, out = steps[index], outward[first + index]
-            right = np.cross(along, out)
+        ways = steps / np.maximum(lengths, 1e-300)[:, None]
+        corners = np.flatnonzero(np.einsum("ij,ij->i", ways[:-1], ways[1:]) < _SHARP_CORNER) + 1
+        stretches = list(zip([0, *corners], [*corners, len(steps)]))
+        end = stretches[0] if back else stretches[-1]
+        marks = [(True, 0 if back else len(steps) - 1, float(not back), lengths[slice(*end)].sum())]
+        for start, stop in sorted(stretches, key=lambda each: -lengths[slice(*each)].sum())[:_MOST_MARKS]:
+            passed = np.cumsum(lengths[start:stop])
+            middle = min(int(np.searchsorted(passed, 0.5 * passed[-1])), stop - start - 1)
+            share = 1.0 - (passed[middle] - 0.5 * passed[-1]) / max(lengths[start + middle], 1e-300)
+            marks.append((False, start + middle, share, passed[-1]))
+        for arrow, index, share, length in marks:
+            right = np.cross(ways[index], outward[first + index])
             size = np.linalg.norm(right)
             if size > 0.0:
-                along, right = along / lengths[index], right / size
-                rows.append((path[index] + share * steps[index], -along if back else along, right,
-                             np.cross(right, along), np.full(3, passed[-1])))
-        if len(rows) == 2:
-            found.append(rows)
+                right = right / size
+                found.append((arrow, path[index] + share * steps[index], -ways[index] if back else ways[index],
+                              right, np.cross(right, ways[index]), length))
         first += len(steps)
     if not found:
         return None
-    arrays = np.array(found, dtype=float)          # line, end or middle, quantity, axis
-    return {"places": arrays[:, :, 0], "along": arrays[:, :, 1], "right": arrays[:, :, 2],
-            "outward": arrays[:, :, 3], "lengths": arrays[:, 0, 4, 0]}
+    return {key: np.array(values) for key, values in zip(
+        ("arrows", "places", "along", "right", "outward", "lengths"), zip(*found))}
 
 
 def _line_frame_orientation_overlays(
@@ -1325,7 +1332,7 @@ if GUI_AVAILABLE:
             return 0.0
 
     class _LineDirections(PolyCollection):
-        """An arrowhead at the end of each line, and a mark on the right side of its 2-D drawing.
+        """An arrowhead at the end of each line, and marks on the right side of its 2-D drawing.
 
         Both lie flat on the skin. They keep their size on the screen, but stay small beside
         a short line.
@@ -1337,9 +1344,8 @@ if GUI_AVAILABLE:
 
         def do_3d_projection(self):
             skin, at, colors, edge = self._all
-            places, along, right = at["places"], at["along"], at["right"]
-            _ends, far = _on_far_side(self.axes, places.reshape(-1, 3), at["outward"].reshape(-1, 3))
-            far = far.reshape(-1, 2)
+            places, along, right, kinds = at["places"], at["along"], at["right"], np.where(at["arrows"], 0, 1)
+            _ends, far = _on_far_side(self.axes, places, at["outward"])
             unit = 1e-3 * np.ptp(self.axes.get_xlim())
             steps = places[0, 0] + np.vstack((np.zeros(3), unit * np.eye(3)))
             pixels = self.axes.transData.transform(
@@ -1347,23 +1353,23 @@ if GUI_AVAILABLE:
             on_screen = (pixels[1:] - pixels[0]) / unit         # of a step along x, y and z
             per_meter = np.linalg.norm(on_screen, 2)
             size = np.minimum(_DIRECTION_POINTS / 72.0 * self.figure.dpi / per_meter,
-                              _DIRECTION_SHARE * at["lengths"])[:, None, None, None]
-            shape = np.array((_ARROWHEAD, _RIGHT_MARK), float)
-            corners = places[:, :, None] + size * (
-                shape[..., :1] * along[:, :, None] + shape[..., 1:] * right[:, :, None])
+                              _DIRECTION_SHARE * at["lengths"])[:, None, None]
+            shape = np.array((_ARROWHEAD, _RIGHT_MARK), float)[kinds]
+            corners = places[:, None] + size * (
+                shape[..., :1] * along[:, None] + shape[..., 1:] * right[:, None])
             flat = np.asarray(np.column_stack(
                 proj_transform(*corners.reshape(-1, 3).T, self.axes.M)[:2])).reshape(-1, 4, 2)
-            shown = np.tile(colors, (len(places), 1, 1))
+            shown = colors[kinds]
             shown[far & skin.shown, 3] *= _FAR_SIDE
             # Seen along the skin a mark is all edge, which would be a dark line and not its color.
             one, other = along @ on_screen, right @ on_screen
             wide = np.abs(one[..., 0] * other[..., 1] - one[..., 1] * other[..., 0]) / per_meter ** 2
             edges = np.where((wide > 0.35)[..., None], (*edge[:3], 1.0), shown)
             edges[..., 3] = shown[..., 3]
-            order = np.argsort(~far.ravel(), kind="stable")
+            order = np.argsort(~far, kind="stable")
             self.set_verts(flat[order])
-            self.set_facecolor(shown.reshape(-1, 4)[order])
-            self.set_edgecolor(edges.reshape(-1, 4)[order])
+            self.set_facecolor(shown[order])
+            self.set_edgecolor(edges[order])
             return 0.0
 
     # Drawing order. One mean depth per group would hide features behind the
@@ -3534,6 +3540,13 @@ if GUI_AVAILABLE:
                 if line_ids:
                     self.bind_tree_item_groups(line_root, line_ids)
 
+                loose = self._loose_places()
+                if len(loose):
+                    self.add_points(
+                        _LOOSE_GROUP_ID, loose, label="Off the surface", color=_LOOSE_COLOR,
+                        size=70.0, depthshade=False)
+                    scene_ids.append(_LOOSE_GROUP_ID)
+
                 if scene_ids:
                     self.bind_tree_item_groups(root, scene_ids)
                 self._feature_preview_group_ids = set(scene_ids)
@@ -3580,6 +3593,12 @@ if GUI_AVAILABLE:
 
             chooser = getattr(self._feature_controls, "part_color", None)
             return chooser(kind, name) if callable(chooser) else part_color(kind, 0)
+
+        def _loose_places(self) -> Sequence[np.ndarray]:
+            """Where points and lines are too far off the surface of the body."""
+
+            tell = getattr(self._feature_controls, "loose_places", None)
+            return tell() if callable(tell) else ()
 
         def _turned_lines(self, dataset_id: str, line_ids: Sequence[str]) -> Sequence[bool]:
             """Which of the prepared paths run from the end of their line to its start."""

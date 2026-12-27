@@ -25,7 +25,7 @@ _ROOT = Path(__file__).resolve().parents[3]
 if (_ROOT / "GRIM_Backend").is_dir() and str(_ROOT) not in sys.path:
     sys.path.append(str(_ROOT))
 try:
-    from PySide6.QtCore import QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
+    from PySide6.QtCore import QEvent, QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent, QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
@@ -36,11 +36,13 @@ try:
         headless, interference, interference_page, panel as panel_module, placement_editor,
         response_comparison, skin_view, tree,
     )
-    from GRIM_Backend.assembly.gap_page import GapDialog
-    from GRIM_Backend.assembly.gaps import (
-        direction_words, edge_names, lay_door, lay_on_skin, response_traits, right_of_drawing, right_side_words,
-        sort_pair)
+    from GRIM_Backend.assembly.gaps import response_traits, sort_pair
     from GRIM_Backend.assembly.headless import run_recipe
+    from GRIM_Backend.assembly.line_dialog import LineDialog
+    from GRIM_Backend.assembly.line_points import (
+        Skin, check_lines, direction_words, fitting_units, lay_line, read_lines, right_of_drawing, right_side_words,
+    )
+    from GRIM_Backend.assembly.line_table import LineTable
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
         coerce_feature_workflow, format_study_samples, parse_study_samples, preflight_base_grim,
@@ -1309,8 +1311,8 @@ class PanelGuidance(BuildFiles):
                     self.assertEqual(files(), wanted)
 
     @contextlib.contextmanager
-    def gap_dialog(self, *answers):
-        """Answer each gap dialog in turn with (field, entry) pairs, or cancel it for None.
+    def line_dialog(self, *answers):
+        """Answer each window for a line part in turn with a dict of entries, or cancel it for None.
 
         Gives the files that each one started with; after its answer, what it asked to correct.
         """
@@ -1319,20 +1321,37 @@ class PanelGuidance(BuildFiles):
         def answer(dialog):
             self.addCleanup(dialog.deleteLater)
             dialog.show()
-            seen.append(tuple(Path(picker.path()).name for picker in dialog.pickers.values()))
+            seen.append(tuple(Path(picker.path()).name for picker in (dialog.csv, *dialog.pickers.values())))
             entries = answers.pop(0) if answers else None
-            for name, entry in entries or {}:
-                field = getattr(dialog, name)
-                field.setChecked(entry) if name in ("mirror", "flip") else field.setCurrentIndex(
-                    field.findText(entry)) if name in ("faces", "course") else field.setText(entry)
+            for name, entry in (entries or {}).items():
+                field = dialog.pickers.get(name) or getattr(dialog, name)
+                if name in ("mirror", "flip", "onto_surface"):
+                    field.setChecked(entry)
+                elif name == "name_edit":
+                    field.setText(entry)
+                else:
+                    field.set_path(str(self.dir / entry))
+                    field.editing_finished.emit()
             if entries is not None:
                 dialog.accept()
                 if dialog.isVisible():
                     seen.append(dialog.problem.text())
             dialog.hide()
 
-        with mock.patch.object(GapDialog, "exec", answer):
+        with mock.patch.object(LineDialog, "exec", answer):
             yield seen
+
+    def points_csv(self, name, *lines, columns="x,y,z"):
+        """A CSV of points; each line is a list of points, or (its name, the points)."""
+        text = [columns if not isinstance(lines[0], tuple) else "line," + columns]
+        for line in lines:
+            named, points = line if isinstance(line, tuple) else (None, line)
+            text += [",".join(([] if named is None else [named]) + [f"{value:.10g}" for value in point]) for point in points]
+        (self.dir / name).write_text("\n".join(text) + "\n")
+        return self.dir / name
+
+    # Around a door in the top of the box, clockwise from outside.
+    DOOR = [[-0.05, -0.2, 0.1], [-0.05, 0.25, 0.1], [0.1, 0.25, 0.1], [0.1, -0.2, 0.1], [-0.05, -0.2, 0.1]]
 
     def line_rows(self):
         """The lines of the vehicle: {id: [(start, end, normal), ...]}."""
@@ -1344,8 +1363,8 @@ class PanelGuidance(BuildFiles):
                     for names in ("x1 y1 z1", "x2 y2 z2", "n1x n1y n1z")))
         return rows
 
-    def test_a_gap_is_added_from_its_two_files(self):
-        """The two solves are subtracted, and the line is laid on the skin of the mesh."""
+    def test_a_line_is_added_from_a_csv_and_a_2d_file(self):
+        """A CSV of points and a response; one that is not subtracted yet needs the other solve too."""
         panel, angles = self.panel, np.arange(0.0, 181.0, 5.0)
         clean = np.exp(0.3j * np.radians(angles))[:, None]
         self.body_and_mesh()
@@ -1356,19 +1375,23 @@ class PanelGuidance(BuildFiles):
                                 clean + extra * added[:, :1])
             self.rewrite(self.dir / name, name, lambda payload: payload.update(     # as GHOST saves a solve
                 solver_metadata_json="{}", units=str(payload["units"]).replace("dBsm", "dBke")))
-        place = (("start_edit", "0.05, -0.2, 0.1"), ("end_edit", "0.05, 0.3, 0.1004"))
-        with self.gap_dialog((), place, (*place, ("name_edit", "Door gap")), None) as said:
+        self.points_csv("door_gap.csv", [[0.05, -0.2, 0.1], [0.05, 0.3, 0.1]])
+        pair = ("panel_with_gap.grim", "panel.grim")
+        with self.line_dialog({}, dict(csv="door_gap.csv"), {}, dict(csv="missing.csv"), None) as said:
             # In any order: the names say which one has the gap.
             self.drop("panel.grim", "panel_with_gap.grim")
             self.drop("panel_with_gap.grim")
-            self.drop("panel.grim", "panel_with_gap.grim")
-        pair = ("panel_with_gap.grim", "panel.grim")
+            self.drop("panel.grim", "door_gap.csv", "panel_with_gap.grim")
+            panel.add_part_actions["line"].trigger()
         self.assertEqual(said, [
-            pair, "Enter where the gap starts: x, y and z.", (pair[0], ""),
-            "panel_with_gap.grim is a whole solution, not a difference. Choose the response without the gap too.", pair])
+            ("", *pair), "Choose the CSV with the points of the line.", ("", pair[0], ""),
+            "panel_with_gap.grim is a whole solution, not a difference. Choose the response without the gap too.",
+            ("door_gap.csv", *pair), ("", "", ""), "missing.csv was not found."])
+        self.wait()
         made = "panel_with_gap_minus_panel.grim"
-        self.assertEqual(self.parts()["line", "Door_gap"], ("1 line", made, 2, ""))
-        self.assertEqual(panel.status_label.text(), f"Added Door gap. The difference is saved as {made}.")
+        self.assertEqual(self.parts()["line", "door_gap"], ("1 line", made, 2, ""))
+        self.assertEqual(panel.status_label.text(),
+                         f"Added door gap from door_gap.csv. The difference is saved as {made}.")
         self.assertIn("Ready to build.", self.next_step)
         self.assertEqual(self.line_rows(), {"door_gap": [([0.05, -0.2, 0.1], [0.05, 0.3, 0.1], [0, 0, 1])]})
         panel.build_button.click()
@@ -1379,13 +1402,32 @@ class PanelGuidance(BuildFiles):
         plan = self.plan(self.dir / "body.grim", "by_hand.grim")
         workflow.execute_feature_assembly(plan)
         np.testing.assert_allclose(built, amplitude(load(plan.output_path)), atol=1e-6)
-        # Its page has the start and end again, and moves only this line.
-        with self.gap_dialog((("start_edit", "0.2, -0.2, 0.05"), ("end_edit", "0.2, 0.3, 0.05"))) as said:
-            panel.vehicle_feature_controls["line"]["move"].click()
-        self.assertEqual(len(said), 1)
-        self.wait()
-        self.assertEqual(self.line_rows(), {"door_gap": [([0.2, -0.2, 0.05], [0.2, 0.3, 0.05], [1, 0, 0])]})
-        self.assertEqual(panel.status_label.text(), "Moved Door gap.")
+        # Another CSV on its page, or dropped on it, gives only this line other points.
+        self.points_csv("side.csv", ("low", [[0.2, -0.2, 0.05], [0.2, 0.3, 0.05]]), ("high", [[0.2, 0.3, 0.07], [0.2, 0, 0.07]]))
+        self.points_csv("other.csv", ("low", [[0.0, -0.2, 0.1], [0.0, 0.3, 0.1]]))
+        with self.line_dialog({}):
+            self.drop("other.csv", "seam.grim")
+        controls = panel.vehicle_feature_controls["line"]
+        panel.show_part("line", "door_gap")
+        self.assertEqual((controls["csv"].path(), controls["placement"].text()),
+                         (str(self.dir / "door_gap.csv"), "1 line, on the surface"))
+        self.pick(controls["csv"], self.dir / "side.csv")
+        moved = {"low_2": [([0.2, -0.2, 0.05], [0.2, 0.3, 0.05], [1, 0, 0])],
+                 "high": [([0.2, 0.3, 0.07], [0.2, 0, 0.07], [1, 0, 0])]}
+        kept = {"low": [([0, -0.2, 0.1], [0, 0.3, 0.1], [0, 0, 1])]}
+        self.assertEqual(self.line_rows(), {**moved, **kept})
+        self.assertEqual(panel.status_label.text(), "door gap has the points of side.csv now.")
+        self.assertEqual({key[1]: part[0] for key, part in self.parts().items()},
+                         {"": "1", "door_gap": "2 lines", "other": "1 line"})
+        self.drop("door_gap.csv", on=("line", "other"))
+        self.assertEqual(self.line_rows()["other"], [([0.05, -0.2, 0.1], [0.05, 0.3, 0.1], [0, 0, 1])])
+        self.assertEqual((panel._selected_part, len(self.parts())), (("line", "other"), 3))
+        # One that can't be read changes nothing.
+        before = self.line_rows()
+        self.points_csv("short.csv", [[0, 0, 0.1]])
+        self.pick(controls["csv"], self.dir / "short.csv")
+        self.assertIn("short.csv has only one point", panel.status_label.text())
+        self.assertEqual((self.line_rows(), Path(controls["csv"].path()).name), (before, "door_gap.csv"))
 
     def inlet(self, name="inlet_minus_clean.grim"):
         """What a part adds to tube.grim: notched.grim less it, subtracted in Plotting."""
@@ -1491,117 +1533,96 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(panel.model.values.pieces[-1]["response"], str(self.dir / "new" / "inlet_minus_clean.grim"))
         self.assertIn("is the response of Inlet minus clean now, in place of", panel.status_label.text())
 
-    def test_a_door_is_one_part(self):
-        """From one subtracted gap and two corners: the same as its four edges one by one."""
+    def test_a_line_around_a_door_is_one_part(self):
+        """A loop from its CSV is the same as its four edges one by one."""
         panel = self.panel
         self.body_and_mesh()
         self.units(panel.coordinate_units)
-        door = ("course", "Around a door or panel")
-        corners = ("start_edit", "-0.05, -0.2, 0.1"), ("end_edit", "0.1, 0.25, 0.1004")
-        with self.gap_dialog((door, corners[0]), (door, *corners)) as said:
-            self.drop("seam.grim")
-            self.drop("seam.grim")
-        self.assertEqual(said, [("seam.grim", ""), "Enter the opposite corner: x, y and z.", ("seam.grim", "")])
-        self.assertEqual(self.parts()["line", "Door"], ("4 edges", "seam.grim", 2, ""))
-        self.assertEqual(panel.status_label.text(), "Added Door.")
-        rows, up = self.line_rows(), [0, 0, 1]
-        at = [[-0.05, -0.2, 0.1], [-0.05, 0.25, 0.1], [0.1, 0.25, 0.1], [0.1, -0.2, 0.1]]
-        edges = [[(at[number], at[(number + 1) % 4], up)] for number in range(4)]
-        self.assertEqual(list(rows.values()), edges)
+        self.points_csv("seam.csv", self.DOOR)
+        with self.line_dialog(dict(name_edit="Door")) as said:
+            self.drop("seam.csv")
+        self.assertEqual(said, [("seam.csv", "seam.grim", "")])     # the response beside it with its name
+        self.assertEqual(self.parts()["line", "Door"], ("1 line", "seam.grim", 2, ""))
+        self.assertEqual(panel.status_label.text(), "Added Door from seam.csv.")
+        up = [0, 0, 1]
+        edges = [(start, end, up) for start, end in zip(self.DOOR, self.DOOR[1:])]
+        self.assertEqual(self.line_rows(), {"door": edges})
         panel.build_button.click()
         self.wait()
         built = amplitude(load(panel.model.values.output_grim))
         write_lines(self.dir / "lines.csv", [
-            [f"edge{number}", "seam", 1, *start, *end, *up, *up] for number, ((start, end, _up),) in enumerate(edges)])
+            [f"edge{number}", "seam", 1, *start, *end, *up, *up] for number, (start, end, _up) in enumerate(edges)])
         plan = self.plan(self.dir / "body.grim", "by_hand.grim")
         workflow.execute_feature_assembly(plan)
         np.testing.assert_allclose(built, amplitude(load(plan.output_path)), atol=1e-6)
-        # Move asks for the two corners again. The other side and Use are those of the whole door.
+        # The other side and Use are those of the whole door.
         controls = panel.vehicle_feature_controls["line"]
-        panel.show_part("line", "Door")
-        self.assertTrue(controls["move"].isVisibleTo(panel))
-        with self.gap_dialog((("end_edit", "0.1, 0.1, 0.1"),)):
-            controls["move"].click()
-        self.wait()
-        self.assertEqual(panel.status_label.text(), "Moved Door.")
-        self.assertEqual([row[0][:2] for row in self.line_rows().values()][1], ([-0.05, 0.1, 0.1], [0.1, 0.1, 0.1]))
         controls["mirror"].setChecked(True)
         self.wait()
-        self.assertEqual(self.parts()["line", "Door"][0], "8 edges")
-        self.assertTrue(controls["move"].isVisibleTo(panel))
+        self.assertEqual(self.parts()["line", "Door"][0], "2 lines")
         self.set_checked("Door", Qt.Unchecked)
         self.assertEqual((self.parts()["line", "Door"][2], len(self.parts())), (0, 2))
-        # An edge taken out leaves lines that are no door.
-        self.set_checked("Door", Qt.Checked)
-        path = Path(panel.line_csv_picker.path())
-        path.write_text("".join(path.read_text().splitlines(keepends=True)[:-1]))
-        panel.refresh_dataset_ids()
-        self.wait()
-        panel.show_part("line", "Door")
-        self.assertRegex(self.parts()["line", "Door"][0], "lines")
-        self.assertFalse(controls["move"].isVisibleTo(panel))
 
     def marked(self):
-        """{direction of the line's end: right side of its drawing}, as marked in the 3-D view."""
+        """({(way, place) of each arrowhead}, {way of a stretch: right side of its drawing}) in the 3-D view."""
         from GRIM_Backend.assembly.workspace import _LineDirections
         self.canvas.draw()
         found = [artist for artist in self.canvas._mark_artists if isinstance(artist, _LineDirections)]
         if not found:
             return None
-        (artist,), places = found, found[0]._all[1]
-        self.assertEqual(len(artist.get_paths()), 2 * len(places["lengths"]))
-        name = lambda vector: direction_words(vector)
-        np.testing.assert_allclose(places["right"][:, 0], places["right"][:, 1], atol=1e-12)
-        return {(name(along), tuple(np.round(end, 6))): name(right) for end, along, right in zip(
-            places["places"][:, 0], places["along"][:, 0], places["right"][:, 1])}
+        (artist,), at = found, found[0]._all[1]
+        self.assertEqual(len(artist.get_paths()), len(at["lengths"]))
+        ways, sides = ([direction_words(each) for each in at[name]] for name in ("along", "right"))
+        rows = list(zip(at["arrows"], ways, sides, at["places"]))
+        return ({(way, tuple(np.round(place, 6) + 0.0)) for arrow, way, _side, place in rows if arrow},
+                {(way, tuple(np.round(place, 6) + 0.0)): side for arrow, way, side, place in rows if not arrow})
 
     def test_a_line_part_shows_where_its_lines_run(self):
-        """The list in the dialog and on the page, the marks in the 3-D view, and the flipped drawing."""
+        """The list in the window and on the page, the marks in the 3-D view, and the flipped drawing."""
         panel = self.panel
         self.body_and_mesh()
         self.units(panel.coordinate_units)
-        rows = lambda shown: [[shown.table.item(row, column).text() for column in range(4)]
-                              for row in range(shown.table.rowCount())] if shown.isVisibleTo(shown.window()) else []
-        listed = [["Left edge", "-0.05, -0.2, 0.1", "-0.05, 0.25, 0.1", "the door"],
-                  ["Front edge", "-0.05, 0.25, 0.1", "0.1, 0.25, 0.1", "the door"],
-                  ["Right edge", "0.1, 0.25, 0.1", "0.1, -0.2, 0.1", "the door"],
-                  ["Rear edge", "0.1, -0.2, 0.1", "-0.05, -0.2, 0.1", "the door"]]
-        flipped = [[*row[:3], "the skin around it"] for row in listed]
+        rows = lambda table: [[table.item(row, column).text() for column in range(5)] for row in range(table.rowCount())
+                              ] if table.isVisibleTo(table.window()) else []
+        listed = [["door", "-0.05, -0.2, 0.1", "back at the start", "inside the loop", "0"],
+                  ["seam", "0.2, -0.2, 0", "0.2, 0.25, 0", "down", "0"]]
+        flipped = [[*listed[0][:3], "outside the loop", "0"], [*listed[1][:3], "up", "0"]]
+        self.points_csv("both.csv", ("door", self.DOOR), ("seam", [[0.2, -0.2, 0], [0.2, 0.25, 0]]))
 
         def answer(dialog):
             self.addCleanup(dialog.deleteLater)
             dialog.show()
-            dialog.course.setCurrentIndex(dialog.course.findData("door"))
-            seen = [rows(dialog.lines)]
-            for field, text in ((dialog.start_edit, "-0.05, -0.2, 0.1"), (dialog.end_edit, "0.1, 0.25, 0.1004"),
-                                (dialog.end_edit, "0.1, 0.25, 3")):
-                field.setText(text)
-                end = time.time() + 5
-                while dialog._listing.isActive() and time.time() < end:
-                    self.app.processEvents()
-                seen.append(rows(dialog.lines))
-            self.assertEqual(seen, [[], [], listed, []])           # nothing off the skin, and no message yet
-            self.assertFalse(dialog.problem.isVisible())
-            dialog.end_edit.setText("0.1, 0.25, 0.1004")
+            self.assertEqual((rows(dialog.lines), dialog.name_edit.text()), ([], ""))
+            self.assertIn("The CSV has the columns line, x, y, z, with one row per point in order, in meters",
+                          dialog.check.text())
+            self.pick(dialog.csv, self.dir / "both.csv")
+            self.assertEqual((rows(dialog.lines), dialog.name_edit.text()), (listed, "both"))
+            self.assertEqual(dialog.check.text(), "All 7 points are on the surface.")
             dialog.flip.setChecked(True)
             self.assertEqual(rows(dialog.lines), flipped)
-            self.assertEqual([dialog.lines.table.horizontalHeaderItem(column).text() for column in range(4)],
-                             ["Edge", "Start (m)", "End (m)", "Right side of drawing"])
-            self.assertEqual(dialog.lines.title.text(), "Edges GRIM draws from your corners")
+            self.assertEqual([dialog.lines.horizontalHeaderItem(column).text().replace("\n", " ") for column in range(5)],
+                             ["Line", "Start (m)", "End (m)", "Right side of drawing", "Off the surface (m)"])
+            dialog.name_edit.setText("Door")
+            self.pick(dialog.csv, self.dir / "both.csv")
+            self.assertEqual(dialog.name_edit.text(), "Door")
             dialog.accept()
+            self.assertFalse(dialog.isVisible())
 
-        with mock.patch.object(GapDialog, "exec", answer):
+        with mock.patch.object(LineDialog, "exec", answer):
             self.drop("seam.grim")
+        self.wait()
         controls = panel.vehicle_feature_controls["line"]
         self.assertTrue(controls["flip"].isChecked())
         self.assertEqual(rows(controls["lines"]), flipped)
-        self.assertEqual(controls["lines"].title.text(), "Edges GRIM draws from your corners")
-        ends = (-0.05, 0.25, 0.1), (0.1, 0.25, 0.1), (0.1, -0.2, 0.1), (-0.05, -0.2, 0.1)
-        ways, sides = (each.split(", ") for each in (
-            "toward the nose, right, toward the tail, left", "right, toward the tail, left, toward the nose"))
-        wanted = lambda table: {(way, end): sides[index if row[3] == "the door" else index - 2]
-                                for index, (way, end, row) in enumerate(zip(ways, ends, table))}
-        self.assertEqual(self.marked(), wanted(flipped))
+        # One arrowhead for each line, and a mark for each stretch between two corners.
+        ways = {("toward the nose", (-0.05, 0.025, 0.1)): "right", ("right", (0.025, 0.25, 0.1)): "toward the tail",
+                ("toward the tail", (0.1, 0.025, 0.1)): "left", ("left", (0.025, -0.2, 0.1)): "toward the nose",
+                ("toward the nose", (0.2, 0.025, 0.0)): "down"}
+        arrows = {("left", (-0.05, -0.2, 0.1)), ("toward the nose", (0.2, 0.25, 0.0))}
+        other = {"left": "right", "right": "left", "up": "down", "down": "up",
+                 "toward the nose": "toward the tail", "toward the tail": "toward the nose"}
+        turned_ways = {key: other[side] for key, side in ways.items()}
+        self.assertEqual(self.marked(), (arrows, turned_ways))
 
         def build(name):
             self.pick(panel.output_picker, self.dir / name)
@@ -1616,52 +1637,40 @@ class PanelGuidance(BuildFiles):
         self.pick(controls["response"], self.dir / "drawn_flipped.grim")
         controls["flip"].click()
         self.wait()
-        self.assertEqual((rows(controls["lines"]), self.marked()), (listed, wanted(listed)))
+        self.assertEqual((rows(controls["lines"]), self.marked()), (listed, (arrows, ways)))
         plain = build("plain.grim")
         np.testing.assert_allclose(turned, plain, atol=1e-6)
         self.pick(controls["response"], self.dir / "seam.grim")
         self.assertGreater(np.abs(build("other.grim") - plain).max(), 1e-4)
 
-        # The setting stays through the response model, Move and a saved vehicle.
+        # The setting stays through the response model, another CSV and a saved vehicle.
         controls["flip"].click()
         self.wait()
         with mock.patch.object(panel_module._ResponseModelDialog, "exec", lambda dialog: QDialog.Accepted):
             panel._edit_part_response_model("line")
-        moved = []
-
-        def move(dialog):
-            self.addCleanup(dialog.deleteLater)
-            dialog.start_edit.setText("0.02, -0.2, 0.1")
-            self.assertFalse(dialog.form.isRowVisible(dialog.flip))
-            dialog._list_lines()
-            moved.extend(rows(dialog.lines))
-            dialog.accept()
-
-        with mock.patch.object(GapDialog, "exec", move):
-            controls["move"].click()
+        moved = [[0.02 if point[0] < 0.0 else point[0], *point[1:]] for point in self.DOOR]
+        self.points_csv("moved.csv", ("door", moved), ("seam", [[0.2, -0.2, 0], [0.2, 0.25, 0]]))
+        self.pick(controls["csv"], self.dir / "moved.csv")
         controls["mirror"].click()
         self.wait()
-        self.assertEqual((rows(controls["lines"]), [row[3] for row in moved]), (moved, [row[3] for row in flipped]))
-        self.assertEqual(moved[1][1], "0.02, 0.25, 0.1")
+        self.assertEqual(rows(controls["lines"]), [["door", "0.02, -0.2, 0.1", *flipped[0][2:]], flipped[1]])
         path = write_feature_assembly_recipe(
             panel.model.values, self.dir / "door.assembly.json", name="study", variant="a")
         settings = read_feature_assembly_recipe(path).values.line_response_settings["Door"]
         self.assertTrue(settings["flip_drawing"] and settings["mirror"])
         # The left door is the mirror image of the right one, marks included.
-        marks = self.marked()
-        self.assertEqual(len(marks), 8)
-        across = {"left": "right", "right": "left"}
-        for (way, end), side in list(marks.items()):
-            image = across.get(way, way), (round(0.0 - end[0], 6), *end[1:])
-            self.assertEqual(marks[image], across.get(side, side))
-        # An edge that is left out is not listed. "Choose which..." calls the edges the same.
-        self.assertEqual([item.text(0).rsplit(" (", 1)[0] for key, item in
-                          panel.spatial_feature_tree._instance_items.items() if key[0] == "line"],
-                         [f"door_edge_{number}, {row[0].lower()}" for number, row in enumerate(moved, 1)])
-        panel.model.set_feature_instance_enabled("line", next(iter(self.line_rows())), False)
+        across = lambda way: other[way] if way in ("left", "right") else way
+        ends, marks = self.marked()
+        self.assertEqual((len(ends), len(marks)), (4, 10))
+        for (way, place), side in marks.items():
+            self.assertEqual(marks[across(way), (0.0 - place[0], *place[1:])], across(side))
+        for way, place in ends:
+            self.assertIn((across(way), (0.0 - place[0], *place[1:])), ends)
+        # A line that is left out is not listed.
+        panel.model.set_feature_instance_enabled("line", "door", False)
         panel._refresh_vehicle_ui()
-        self.assertEqual(rows(controls["lines"]), moved[1:])
-        self.assertFalse(controls["lines"].table.isColumnHidden(0))
+        self.assertEqual(rows(controls["lines"]), flipped[1:])
+        self.assertFalse(controls["lines"].isColumnHidden(0))
         panel.show_part("body")
         self.assertIsNone(self.marked())
 
@@ -1675,79 +1684,80 @@ class PanelGuidance(BuildFiles):
         np.testing.assert_allclose(right_of_drawing(path, up), [1, 0, 0])
         np.testing.assert_allclose(right_of_drawing(path[::-1], up), [-1, 0, 0])
         np.testing.assert_allclose(right_of_drawing(path, up, flipped=True), [-1, 0, 0])
-        from GRIM_Backend.assembly.line_table import LineList
-        shown = LineList()
-        table = shown.table
-        self.addCleanup(shown.deleteLater)
-        shown.set_lines([(f"line_{number}", path, up) for number in range(1235)], "inches", "", left_out={"line_0"})
+        table = LineTable()
+        self.addCleanup(table.deleteLater)
+        row = lambda: [table.item(0, column).text() for column in range(5)]
+        table.set_lines([(f"line_{number}", path, up) for number in range(1235)], "inches", left_out={"line_0"},
+                        off={"line_1": 0.25}, limit=0.1)
         self.assertEqual((table.rowCount(), table.item(200, 0).text()), (201, "1,034 more"))
-        self.assertEqual([table.item(0, column).text() for column in range(4)], ["line 1", "0, 0, 0", "0, 3, 0", "right"])
+        self.assertEqual(row(), ["line 1", "0, 0, 0", "0, 3, 0", "right", "0.25"])
+        self.assertEqual(table.item(0, 4).foreground().color().name(), "#d97706")
         self.assertLess(table.height(), 400)
-        shown.set_lines([("far", [[1234.5678, -0.00001, 0], [100, 0.26, 7]], up[:2])], "millimeters", "")
-        self.assertEqual([table.item(0, column).text() for column in (1, 2)], ["1234.6, 0, 0", "100, 0.3, 7"])
-        self.assertTrue(table.isColumnHidden(0))
-        for door in (False, True):
-            shown.set_lines([], "", "", door=door)
-            self.assertTrue(shown.isHidden())
+        table.set_lines([("far", [[1234.5678, -0.00001, 0], [100, 0.26, 7]], up[:2])], "millimeters",
+                        off={"far": -0.05}, limit=0.1)
+        self.assertEqual(row()[1:], ["1234.6, 0, 0", "100, 0.3, 7", "toward the nose", "0.05"])
+        self.assertNotEqual(table.item(0, 4).foreground().color().name(), "#d97706")
+        self.assertEqual([table.isColumnHidden(column) for column in (0, 4)], [True, False])
+        table.set_lines([("far", path, up)], "inches")
+        self.assertTrue(table.isColumnHidden(4))        # there is no surface to compare with
+        table.set_lines([], "")
+        self.assertTrue(table.isHidden())
 
-    def test_the_edges_of_a_door_are_named_by_their_place(self):
-        """On every side of a round body and on a flat nose; the drawing's right side is the door."""
-        radius = 0.1
-        around = lambda angle: np.array([np.sin(np.radians(angle)), 0.0, np.cos(np.radians(angle))])
-        profile = np.array([[radius, -1.0], [radius, 1.0]])
-        for middle, along in ((0, "Right Left"), (90, "Upper Lower"), (180, "Right Left"), (270, "Upper Lower"),
-                              (65, "Upper Lower"), (20, "Right Left")):
-            corners = [radius * around(middle - 25) + [0, 0.1, 0], radius * around(middle + 25) + [0, 0.4, 0]]
-            for first, second in (corners, corners[::-1]):
-                with self.subTest(middle=middle, first=first):
-                    edges, _moved = lay_door(first, second, profile=profile)
-                    names = edge_names([points for points, _facing in edges])
-                    self.assertEqual(set(names), {f"{word} edge" for word in f"Front Rear {along}".split()})
-                    center = np.mean([points[0] for points, _facing in edges], axis=0)
-                    way = dict(zip(("Right", "Left", "Front", "Rear", "Upper", "Lower"),
-                                   np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]])))
-                    for name, (points, _facing) in zip(names, edges):
-                        self.assertGreater((0.5 * (points[0] + points[-1]) - center) @ way[name.split()[0]], 0.01)
-                    self.assertEqual(set(right_side_words(edges, door=True)), {"the door"})
-                    self.assertEqual(set(right_side_words(edges, door=True, flipped=True)), {"the skin around it"})
-                    # A door of a CSV can run the other way around.
-                    back = [(points[::-1], facing[::-1]) for points, facing in reversed(edges)]
-                    self.assertEqual(set(right_side_words(back, door=True)), {"the skin around it"})
-        flat = [[0.05, 0, 0.02], [0.05, 0, -0.02], [-0.05, 0, -0.02], [-0.05, 0, 0.02]]
-        names = edge_names([(flat[index - 1], flat[index]) for index in range(4)])
-        self.assertEqual(names, ["Upper edge", "Right edge", "Lower edge", "Left edge"])
+    def test_a_loop_has_an_inside(self):
+        """On every side of a round body and on a flat nose, in one line or in four, either way around."""
+        around = lambda angle, y: [0.1 * np.sin(np.radians(angle)), y, 0.1 * np.cos(np.radians(angle))]
+        out = lambda points: np.asarray(points) * (10.0, 0.0, 10.0)
+        flat = [[0.05, 0, 0.02], [-0.05, 0, 0.02], [-0.05, 0, -0.02], [0.05, 0, -0.02], [0.05, 0, 0.02]]
+        loops = [("nose", flat, np.tile([0.0, 1.0, 0.0], (5, 1)))]
+        for middle in (0, 65, 90, 180, 270):
+            points = [around(middle + angle, y) for angle, y in (
+                (-25, 0.1), (-25, 0.4), (0, 0.4), (25, 0.4), (25, 0.1), (0, 0.1), (-25, 0.1))]
+            loops.append((middle, points, out(points)))
+        for name, points, facing in loops:
+            with self.subTest(name):
+                points = np.asarray(points)
+                edges = [(points[index:index + 2], facing[index:index + 2]) for index in range(len(points) - 1)]
+                back = [(edge[::-1], way[::-1]) for edge, way in reversed(edges)]
+                for lines, inside in (([(points, facing)], True), ([(points[::-1], facing[::-1])], False),
+                                      (edges, True), (back, False)):
+                    for flipped in (False, True):
+                        self.assertEqual(set(right_side_words(lines, flipped=flipped)),
+                                         {"inside the loop" if inside != flipped else "outside the loop"})
+        # A line that goes all the way around the body has no inside.
+        ring = np.array([around(angle, 0.0) for angle in range(0, 361, 10)])
+        ring[-1] = ring[0]
+        self.assertEqual(right_side_words([(ring, out(ring))]), ["toward the tail"])
 
-    def test_the_gap_dialog_asks_for_what_its_files_leave_open(self):
-        self.round_bodies()
-        self.inlet("joint.grim")
+    def test_the_line_window_shows_what_its_files_need(self):
+        self.body_and_mesh()
+        self.units(self.panel.coordinate_units)
         self.rewrite(self.dir / "seam.grim", "whole.grim", lambda payload: payload.update(
             solver_metadata_json="{}", units=str(payload["units"]).replace("dBsm", "dBke")))
-        dialog = GapDialog(type(self.panel.base_picker), lambda entries: None, units="inches", has_skin=True)
+        dialog = LineDialog(type(self.panel.base_picker), self.panel.add_line, self.panel.look_at_lines, units="meters")
         self.addCleanup(dialog.deleteLater)
-        files = dialog.pickers["with_gap"], dialog.pickers["without_gap"]
+        response, without = dialog.pickers["response"], dialog.pickers["without_gap"]
         shows = lambda field: dialog.form.isRowVisible(field)
-        label = lambda field: dialog.form.labelForField(field).text()
-        for name, course, second in (("seam.grim", "line", False), ("whole.grim", "line", True),
-                                     ("notched.grim", "around", True), ("joint.grim", "around", False)):
+        for name, second in (("whole.grim", True), ("seam.grim", False)):
             with self.subTest(name):
-                self.pick(files[0], self.dir / name)
-                self.assertEqual((dialog.course.currentData(), shows(files[1])), (course, second))
-                self.assertEqual(label(files[0]), "With the gap:" if second else "Response:")
-                self.assertEqual(shows(dialog.start_edit), course != "around")
-        self.pick(files[0], self.dir / "seam.grim")
-        dialog.course.setCurrentIndex(dialog.course.findData("door"))
-        self.assertEqual((dialog.name_edit.text(), label(dialog.start_edit), label(dialog.end_edit)),
-                         ("Door", "One corner:", "Opposite corner:"))
-        dialog.name_edit.setText("Hatch")
-        dialog.course.setCurrentIndex(dialog.course.findData("line"))
-        self.assertEqual((dialog.name_edit.text(), label(dialog.start_edit)), ("Hatch", "Starts at:"))
-        # A round body less another holds the gap already, so it is added as it is.
-        self.pick(self.panel.base_picker, self.dir / "tube.grim")
-        with self.gap_dialog((("course", "All the way around the body"), ("name_edit", "Joint"))) as said:
-            self.panel._add_gap([str(self.dir / "joint.grim")])
+                self.pick(response, self.dir / name)
+                self.assertEqual(shows(without), second)
+                self.assertEqual(dialog.form.labelForField(response).text(), "With the gap:" if second else "2-D response:")
+        # A placement CSV of several parts names their responses itself.
+        write_lines(self.dir / "parts.csv", [
+            [f"{name}_1", name, 1, x, -0.2, 0.1, x, 0.3, 0.1, 0, 0, 1, 0, 0, 1] for name, x in (("seam", 0.0), ("rib", 0.1))])
+        self.pick(dialog.csv, self.dir / "parts.csv")
+        self.assertFalse(any(map(shows, (response, without, dialog.name_edit, dialog.mirror, dialog.flip))))
+        self.assertIn("This CSV has 2 parts, seam, rib. Each takes the response file with its name.", dialog.check.text())
+        dialog.accept()
         self.wait()
-        self.assertEqual(said, [("joint.grim", "")])
-        self.assertEqual(self.parts()["piece", "Joint"], ("in place", "joint.grim", 2, ""))
+        self.assertEqual({key[1]: part[:2] for key, part in self.parts().items() if key[0] == "line"},
+                         {"seam": ("1 line", "seam.grim"), "rib": ("1 line", "Choose file\u2026")})
+        # A round body is no 2-D response. Its gap goes all the way around, and needs no points.
+        self.round_bodies()
+        self.points_csv("top.csv", [[0, -0.2, 0.1], [0, 0.2, 0.1]])
+        with self.line_dialog(dict(response="tube.grim", name_edit="Top")) as said:
+            self.drop("top.csv")
+        self.assertEqual(said[1], "tube.grim is not a 2-D response from GHOST.")
 
     def round_bodies(self):
         """The two bodies of a gap that goes all the way around, and their mesh."""
@@ -1765,9 +1775,18 @@ class PanelGuidance(BuildFiles):
         self.round_bodies()
         shutil.copy(self.dir / "tube.grim", self.dir / "same.grim")
         self.pick(panel.base_picker, self.dir / "tube.grim")
-        with self.gap_dialog((("name_edit", "Joint"),)) as said:
-            self.drop("tube.grim", "notched.grim")
-        self.assertEqual(said, [("notched.grim", "tube.grim")])         # the outlines say which one has it
+        with self.line_dialog() as asked:
+            self.drop("tube.grim", "notched.grim")                      # the outlines say which one has it
+        self.assertEqual(asked, [])
+        self.assertEqual(panel.status_label.text(), "Added Gap, all the way around the body.")
+        panel._remove_selected_part()
+        # The same two chosen as a 3-D part.
+        chosen = [str(self.dir / name) for name in ("notched.grim", "tube.grim")]
+        with mock.patch.object(QFileDialog, "getOpenFileNames", return_value=(chosen, "")):
+            panel.add_part_actions["piece"].trigger()
+        panel.ring_page.name_edit.setText("Joint")
+        panel.ring_page.name_edit.editingFinished.emit()
+        self.wait()
         self.assertEqual(self.parts()["ring", "Joint"], ("all around", "notched.grim", 2, ""))
         self.assertEqual(self.parts()["body", ""][1], "tube.grim")
         self.assertEqual(panel._selected_part, ("ring", "Joint"))
@@ -1817,59 +1836,310 @@ class PanelGuidance(BuildFiles):
             for pair in ((without_gap, with_gap), (with_gap, without_gap)):
                 self.assertEqual(sort_pair([name + ".grim" for name in pair]), (with_gap + ".grim", without_gap + ".grim"))
 
-    def test_a_line_is_laid_on_the_skin(self):
-        """From its ends alone, on a mesh or on the outline of a round body."""
-        tube = np.array(RingGaps.TUBE)
-        inch = 0.0254
-        for skin in (dict(surface=TriangleSurface(revolved(tube) @ CAD2AXIS)), dict(profile=tube)):
-            with self.subTest(*skin):
-                lay = lambda start, end, **options: lay_on_skin(start, end, **{**skin, **dict(
-                    faces=None, closeness=1e-4), **options})
-                points, normals, moved = lay((0, -0.3, 0.1), (0, 0.2, 0.101))
-                self.assertEqual(len(points), 2)
-                np.testing.assert_allclose(points, [[0, -0.3, 0.1], [0, 0.2, 0.1]], atol=2e-4)
-                np.testing.assert_allclose(normals, 2 * [[0, 0, 1]], atol=0.05)
-                self.assertAlmostEqual(float(max(moved)), 0.001, delta=2e-4)
-                # A quarter of the way around: every part of it lies on the skin.
-                points, normals, _moved = lay((0.1, 0, 0), (0, 0, 0.1))
-                self.assertGreater(len(points), 8)
-                np.testing.assert_allclose(np.hypot(points[:, 0], points[:, 2]), 0.1, atol=3e-4)
-                np.testing.assert_allclose(normals, points / 0.1, atol=0.05)
-                for start, end, said in (((0, 0, 0.1), (0, 0, -0.1), "opposite sides"),
-                                         ((0, 0, 0.1), (0, 0, 0.1), "same place"),
-                                         ((0, 0, 0.3), (0, 0.1, 0.3), "skin")):
-                    with self.assertRaisesRegex(ValueError, said):
-                        lay(start, end)
-        with self.assertRaisesRegex(ValueError, "which way the gap faces"):
-            lay_on_skin((0, 0, 0), (0, inch, 0), surface=None, profile=None, faces=None, closeness=1e-4)
-        points, normals, _moved = lay_on_skin(
-            (0, 0, 0), (0, inch, 0), surface=None, profile=None, faces=(0, 0, 1), closeness=1e-4)
-        np.testing.assert_allclose(normals, 2 * [[0, 0, 1]])
+    def lay(self, name, skin, *, scale=1.0, limit=1e-3, **options):
+        return [lay_line(line, skin, scale=scale, limit=limit, **options) for line in read_lines(self.dir / name)]
 
-    def test_the_edges_of_a_door_lie_on_the_skin(self):
+    def test_a_line_follows_the_surface_between_its_points(self):
+        """On a mesh and on the outline of a round body, a loop included."""
         tube = np.array(RingGaps.TUBE)
-        for skin in (dict(surface=TriangleSurface(revolved(tube) @ CAD2AXIS)), dict(profile=tube)):
-            for corner, opposite in (((0.05, -0.2, 0.0866), (0.0866, 0.1, 0.05)),
-                                     ((0.0866, 0.1, 0.05), (0.05, -0.2, 0.0866)),
-                                     ((0.05, 0.1, 0.0866), (0.0866, -0.2, 0.05)),
-                                     ((-0.05, -0.2, -0.0866), (-0.0866, 0.1, -0.05))):
-                with self.subTest(*skin, corner=corner):
-                    edges, moved = lay_door(corner, opposite, **skin, closeness=1e-4)
-                    self.assertLess(max(moved), 3e-4)
-                    middle = np.mean([points[0] for points, _facing in edges], axis=0)
-                    for (points, facing), (after, _next) in zip(edges, edges[1:] + edges[:1]):
-                        np.testing.assert_array_equal(points[-1], after[0])
-                        np.testing.assert_allclose(np.hypot(points[:, 0], points[:, 2]), 0.1, atol=3e-4)
-                        # Along the body, or across it at one station. The door is right of the drawing.
-                        self.assertLess(min(np.ptp(points[:, 1]), np.ptp(points[:, 0])), 1e-3)
-                        right = np.cross(points[-1] - points[0], facing[len(facing) // 2])
-                        self.assertGreater(right @ (middle - (points[0] + points[-1]) / 2.0), 0.0)
-        skin = dict(profile=tube, closeness=1e-4)
-        for corner, opposite, said in (((0, 0, 0.1), (0, 0.2, 0.1), "corner"),
-                                       ((0.05, -0.2, 0.0866), (-0.05, 0.2, -0.0866), "opposite sides"),
-                                       ((0.05, -0.2, 0.0866), (0.0866, 5, 0.05), "skin")):
-            with self.subTest(said), self.assertRaisesRegex(ValueError, said):
-                lay_door(corner, opposite, **skin)
+        around = lambda angle, y, radius=0.1: [radius * np.sin(np.radians(angle)), y, radius * np.cos(np.radians(angle))]
+        door = [around(30, -0.2), around(30, 0.1), around(65, 0.1), around(65, -0.2), around(30, -0.2)]
+        self.points_csv("door.csv", door)
+        self.points_csv("along.csv", [[0, -0.3, 0.1], [0, 0.2, 0.1]])
+        self.points_csv("through.csv", [[0, 0, 0.1], [0, 0.1, -0.1]])
+        self.points_csv("loose.csv", [*door[:2], around(65, 0.1, 0.11), *door[3:]])
+        for skin in (Skin(TriangleSurface(revolved(tube) @ CAD2AXIS)), Skin(profile=tube)):
+            with self.subTest(mesh=skin.surface is not None):
+                straight, = self.lay("along.csv", skin)
+                self.assertEqual(straight.points.tolist(), [[0, -0.3, 0.1], [0, 0.2, 0.1]])
+                np.testing.assert_allclose(straight.outward, [2 * [[0, 0, 1]]], atol=0.05)
+                loop, = self.lay("door.csv", skin)
+                self.assertGreater(len(loop.points), 12)
+                np.testing.assert_allclose(loop.points[loop.own], door, atol=1e-9)
+                self.assertLess(np.abs(loop.farthest).max(), 3e-4)
+                np.testing.assert_allclose(np.hypot(loop.points[:, 0], loop.points[:, 2]), 0.1, atol=3e-4)
+                # Straight out at both ends of each piece, and square to it.
+                np.testing.assert_allclose(np.einsum(
+                    "ijk,ik->ij", loop.outward, np.diff(loop.points, axis=0)), 0.0, atol=1e-12)
+                middles = 0.5 * (loop.points[1:] + loop.points[:-1]) * (10.0, 0.0, 10.0)
+                self.assertGreater(np.einsum("ijk,ik->ij", loop.outward, middles).min(), 0.98)
+                self.assertEqual(check_lines([loop], 1e-3, "meters"), ("All 5 points are on the surface.", True))
+                # Across the body nobody knows the way, so nothing is added.
+                through, = self.lay("through.csv", skin)
+                self.assertEqual(len(through.points), 2)
+                text, well = check_lines([through], 1e-3, "inches")
+                self.assertRegex(text, r"^Between points 1 and 2 the line is 3\.9 in below the surface "
+                                       r"\(allowed: 0\.039 in\)\. Add a point there\.$")
+                self.assertFalse(well)
+                # A point that floats is told, and moved only if that is asked for.
+                floating, = self.lay("loose.csv", skin)
+                self.assertRegex(check_lines([floating], 1e-3, "meters")[0],
+                                 r"^Point 3 is 0\.01 m above the surface \(allowed: 0\.001 m\)\.$")
+                self.assertAlmostEqual(floating.off[floating.own][2], 0.01, delta=2e-4)
+                moved, = self.lay("loose.csv", skin, onto_surface=True)
+                np.testing.assert_allclose(moved.points[moved.own], door, atol=3e-4)
+                self.assertTrue(check_lines([moved], 1e-3, "meters")[1])
+                with self.assertRaisesRegex(ValueError, "too far from the surface to be moved"):
+                    self.lay("door.csv", skin, scale=0.5, onto_surface=True)
+        # The numbers of another unit are recognized.
+        self.points_csv("inches.csv", np.array(door) / 0.0254)
+        lines = read_lines(self.dir / "inches.csv")
+        self.assertEqual(fitting_units(lines, skin, 1e-3, "millimeters"), "inches")
+        self.assertEqual(fitting_units(read_lines(self.dir / "loose.csv"), skin, 1e-3, "meters"), "")
+        # Without a surface the CSV says which way is out.
+        with self.assertRaisesRegex(ValueError, "surface mesh first.*Or add the columns nx, ny, nz"):
+            self.lay("along.csv", Skin())
+        self.points_csv("facing.csv", [[0, 0, 0, 0, 0.1, 2], [0, 1, 0, 0, 0, 1]], columns="x,y,z,nx,ny,nz")
+        free, = self.lay("facing.csv", Skin())
+        np.testing.assert_allclose(free.outward, [2 * [[0, 0, 1]]], atol=1e-12)
+        self.assertEqual(check_lines([free], 1e-3, "meters"), ("", True))
+
+    def floating(self):
+        """The box with a door whose third point is 4 mm above it, and two buttons, one of them off."""
+        self.body_and_mesh()
+        self.units(self.panel.coordinate_units)
+        loose = [list(point) for point in self.DOOR]
+        loose[2][2] = 0.104
+        self.points_csv("door.csv", loose)
+        write_points(self.dir / "buttons.csv", [
+            [f"button{y}", "button", x, y, 0.0, 1, 0, 0, 0, 0, 1] for x, y in ((0.2, 0.1), (0.195, 0.2))])
+        write_point_response(self.dir / "button.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
+
+    def loose_marks(self):
+        """Where the 3-D view marks points off the surface."""
+        from GRIM_Backend.assembly.workspace import _LOOSE_GROUP_ID
+        groups = self.workspace.scene_model.group_ids
+        return self.workspace.scene_model.group(_LOOSE_GROUP_ID).geometry.round(6).tolist() if _LOOSE_GROUP_ID in groups else []
+
+    def test_points_off_the_surface_are_told(self):
+        """In the window, on the page, in the parts list and in the 3-D view; a button moves them."""
+        panel = self.panel
+        self.floating()
+        with self.line_dialog(dict(response="seam.grim")), mock.patch.object(
+                LineDialog, "accept", autospec=True, side_effect=LineDialog.accept) as accepted:
+            self.drop("door.csv")
+        dialog, = accepted.call_args.args
+        self.assertEqual(dialog.check.text(), "Point 3 is 0.004 m above the surface (allowed: 0.001 m).")
+        self.assertEqual(dialog.lines.item(0, 4).text(), "0.004")
+        self.assertTrue(dialog.form.isRowVisible(dialog.onto_surface))
+        dialog.onto_surface.setChecked(True)
+        self.assertEqual(dialog.check.text(), "All 5 points are on the surface.")
+        self.assertEqual(panel.status_label.text(), "Added door from door.csv. " + "Point 3 is 0.004 m above the surface "
+                         "(allowed: 0.001 m).")
+        said = "door is 0.004 m above the surface at 0.1, 0.25, 0.104"
+        self.assertEqual(self.parts()["line", "door"][3], said)
+        self.assertEqual(self.next_step, f"1 thing left: {said}.")
+        self.assertFalse(panel.build_button.isEnabled())
+        self.assertEqual(self.loose_marks(), [[0.1, 0.25, 0.104]])
+        panel.show_part("body")
+        panel._fix_next_requirement()
+        self.assertEqual(panel._selected_part, ("line", "door"))
+        controls = panel.vehicle_feature_controls["line"]
+        shown = lambda name: controls[name].isVisibleTo(panel)
+        self.assertEqual((controls["notice"].text(), controls["placement"].text()),
+                         (f"Door is{said[7:]}. The build accepts up to 0.001 m.", "1 line"))
+        self.assertTrue(shown("notice") and shown("fix"))
+        self.workspace.show()
+        for width in (1100, 1700):
+            self.workspace.resize(width, 700)
+            for _ in range(5):
+                self.app.processEvents()
+            self.assertGreaterEqual(controls["notice"].height(), controls["notice"].heightForWidth(controls["notice"].width()))
+        controls["fix"].click()
+        self.assertEqual(panel.status_label.text(), "Moved door onto the surface.")
+        self.wait()
+        self.assertEqual([row[:2] for row in self.line_rows()["door"]], list(zip(self.DOOR, self.DOOR[1:])))
+        self.assertEqual((controls["placement"].text(), self.loose_marks()), ("1 line, on the surface", []))
+        self.assertFalse(shown("notice") or shown("fix"))
+        # Points are told in the same way.
+        self.drop("buttons.csv", "button.grim")
+        said = "point button0.2 of button is 0.005 m below the surface at 0.195, 0.2, 0"
+        self.assertEqual({key: part[3] for key, part in self.parts().items()},
+                         {("body", ""): "", ("line", "door"): "", ("point", "button"): said})
+        self.assertEqual(self.loose_marks(), [[0.195, 0.2, 0.0]])
+        # Left out, a point does no harm.
+        panel.model.set_feature_instance_enabled("point", "button0.2", False)
+        panel._mark_preview_stale()
+        panel._schedule_geometry_preview()
+        self.wait()
+        self.assertEqual((self.next_step, self.loose_marks()), ("Ready to build.", []))
+        panel.model.set_feature_instance_enabled("point", "button0.2", True)
+        panel._mark_preview_stale()
+        panel._schedule_geometry_preview()
+        self.wait()
+        panel.show_part("point", "button")
+        panel.vehicle_feature_controls["point"]["fix"].click()
+        self.wait()
+        self.assertEqual((self.next_step, self.parts()["point", "button"]), ("Ready to build.", ("2", "button.grim", 2, "")))
+        with open(panel.point_csv_picker.path(), newline="") as stream:
+            self.assertEqual([[float(row[name]) for name in "xyz"] for row in csv.DictReader(stream)],
+                             [[0.2, 0.1, 0.0], [0.2, 0.2, 0.0]])
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done", self.next_step)
+        # Far off there is nothing to move onto. Wrong units are the usual reason.
+        self.units(panel.coordinate_units, "inches")
+        self.assertRegex(self.parts()["line", "door"][3], "^door is 3.8 in below the surface")
+        panel.show_part("line", "door")
+        self.assertTrue(shown("notice"))
+        self.assertFalse(shown("fix"))
+        self.points_csv("again.csv", self.DOOR)
+        self.assertRegex(panel.look_at_lines(self.dir / "again.csv").text,
+                         r"^All 5 points are off the surface, by up to 3\.\d in \(allowed: 0\.039 in\)\. "
+                         r"In meters they would all be on it\.$")
+
+    def test_a_line_bends_with_the_surface_in_the_units_that_are_right(self):
+        """Added in the wrong units, it is laid again when these are corrected."""
+        panel = self.panel
+        self.round_bodies()
+        self.pick(panel.base_picker, self.dir / "tube.grim")
+        around = lambda angle, y: [100.0 * np.sin(np.radians(angle)), y, 100.0 * np.cos(np.radians(angle))]
+        door = [around(30, -200), around(30, 100), around(65, 100), around(65, -200), around(30, -200)]
+        self.points_csv("door.csv", door)
+        with self.line_dialog(dict(response="seam.grim")):
+            self.drop("door.csv")
+        self.assertRegex(self.parts()["line", "door"][3], r"^door is .* in above the surface")
+        self.assertEqual(len(self.line_rows()["door"]), 4)
+        panel.show_part("body")
+        self.units(panel.coordinate_units, "millimeters")
+        self.assertEqual((self.parts()["line", "door"][3], self.next_step, panel._selected_part),
+                         ("", "Ready to build.", ("body", "")))
+        self.assertGreater(len(self.line_rows()["door"]), 10)
+
+    def test_the_check_measures_what_the_build_checks(self):
+        """The build accepts a line just where the tab says that it is on the surface."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        for name, height, good in (("near", 0.10097, True), ("far", 0.10103, False)):
+            with self.subTest(name):
+                points = [[0.0, -0.2, 0.1], [0.0, 0.2, height]]
+                self.points_csv("line.csv", points)
+                self.assertEqual(panel.look_at_lines(self.dir / "line.csv").well, good)
+                write_lines(self.dir / "lines.csv", [["line", "seam", 1, *points[0], *points[1], 0, 0, 1, 0, 0, 1]])
+                made = lambda: workflow.execute_feature_assembly(self.plan(self.dir / "body.grim", f"{name}.grim"))
+                if good:
+                    made()
+                else:
+                    self.assertRaisesRegex(ValueError, "surface|skin", made)
+
+    def test_everything_dropped_at_once(self):
+        """Body, mesh and two pairs of a CSV and a response with its name, in any order."""
+        panel = self.panel
+        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        self.units(panel.surface_units)
+        self.units(panel.coordinate_units)
+        for name, x in (("rib", 0.05), ("hatch", -0.05)):
+            shutil.copy(self.dir / "seam.grim", self.dir / f"{name}.grim")
+            self.points_csv(f"{name}.csv", [[x, -0.2, 0.1], [x, 0.2, 0.1]])
+        with self.line_dialog({}, {}) as said:
+            self.drop("rib.csv", "hatch.grim", "body.grim", "rib.grim", "hatch.csv", "box.stl")
+        self.assertEqual(said, [("rib.csv", "rib.grim", ""), ("hatch.csv", "hatch.grim", "")])
+        self.assertEqual({key[1]: part[:2] for key, part in self.parts().items()},
+                         {"": ("1", "body.grim"), "rib": ("1 line", "rib.grim"), "hatch": ("1 line", "hatch.grim")})
+        self.assertEqual(self.next_step, "Ready to build.")
+
+    def test_a_mirror_image_off_the_surface_is_told(self):
+        """The body is not the same on both sides there."""
+        panel = self.panel
+        write_stl(self.dir / "box.stl", box() + np.array([0.02, 0.0, 0.0]))
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        self.points_csv("side.csv", [[0.22, -0.2, 0.0], [0.22, 0.2, 0.0]])
+        with self.line_dialog(dict(response="seam.grim", mirror=True)) as said:
+            self.drop("side.csv")
+        self.assertEqual(len(said), 1)
+        self.assertRegex(self.parts()["line", "side"][3], r"^line .* of side is 0\.04 m above the surface at -0\.22, ")
+
+    def test_a_changed_csv_is_read_again(self):
+        """The vehicle keeps the points that were read; it tells when the CSV has others now."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        path = self.points_csv("top.csv", [[0, -0.2, 0.1], [0, 0.2, 0.1]])
+        with self.line_dialog(dict(response="seam.grim")):
+            self.drop("top.csv")
+        self.assertEqual(self.next_step, "Ready to build.")
+        controls = panel.vehicle_feature_controls["line"]
+        ends = lambda: [row[:2] for row in self.line_rows()["top"]]
+        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "lined.assembly.json", name="study", variant="a")
+        self.assertEqual(json.loads(saved.read_text())["values"]["line_sources"]["top"]["path"], "top.csv")
+        self.points_csv("top.csv", [[0.05, -0.2, 0.1], [0.05, 0.2, 0.1]])
+        QApplication.sendEvent(panel, QEvent(QEvent.Type.WindowActivate))
+        self.wait()
+        self.assertEqual(self.next_step, "1 thing left: read top.csv again for top, it was changed.")
+        self.assertEqual((controls["notice"].text(), controls["fix"].text(), ends()),
+                         ("top.csv was changed after it was read.", "Read it again", [([0, -0.2, 0.1], [0, 0.2, 0.1])]))
+        controls["fix"].click()
+        self.wait()
+        self.assertEqual((self.next_step, ends()), ("Ready to build.", [([0.05, -0.2, 0.1], [0.05, 0.2, 0.1])]))
+        # A CSV that is gone does no harm: the points are kept with the vehicle.
+        path.unlink()
+        panel._update_workflow_readiness()
+        self.assertEqual(self.next_step, "Ready to build.")
+        # A saved vehicle knows its CSV too.
+        self.points_csv("top.csv", [[0.1, -0.2, 0.1], [0.1, 0.2, 0.1]])
+        with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
+            self.drop(saved.name)
+        panel.show_part("line", "top")
+        self.assertEqual(controls["csv"].path(), str(path))
+        self.assertIn("read top.csv again", self.next_step)
+        # Without its CSV the part keeps its lines, and is not compared any longer.
+        self.pick(controls["csv"], "")
+        self.assertEqual((self.next_step, ends(), panel.line_source("top")),
+                         ("Ready to build.", [([0, -0.2, 0.1], [0, 0.2, 0.1])], ""))
+        # Lines that are edited here are not those of the CSV any longer.
+        self.pick(controls["csv"], path)
+        self.assertEqual(panel.line_source("top"), str(path))
+        rows = [[*row] for row in csv.reader(open(panel.line_csv_picker.path(), newline=""))][1:]
+        panel._lines_edited(rows, rows)
+        self.assertEqual(panel.line_source("top"), str(path))
+        panel._lines_edited(rows, rows[:-1])
+        self.assertEqual(panel.line_source("top"), "")
+
+    def test_a_line_at_a_sharp_edge_takes_the_side_it_runs_on(self):
+        """Around a corner of the box each piece faces out of its own side."""
+        self.points_csv("over.csv", [[0.0, 0.0, 0.1], [0.2, 0.0, 0.1], [0.2, 0.0, 0.0]])
+        line, = self.lay("over.csv", Skin(TriangleSurface(box())))
+        np.testing.assert_allclose(line.outward, [2 * [[0, 0, 1]], 2 * [[1, 0, 0]]], atol=1e-9)
+        self.assertEqual(len(line.points), 3)
+
+    def test_a_csv_of_points_is_read(self):
+        """Its own columns or none, comments and units in the names, and what is wrong with a row."""
+        path = self.dir / "points.csv"
+
+        def read(text):
+            path.write_text(text)
+            return [(line.name, line.points.tolist()) for line in read_lines(path)]
+
+        one = [[1.0, 2.0, 3.0], [4.0, 5.5, -6.0]]
+        for text in ("x,y,z\n1,2,3\n4,5.5,-6\n", "1,2,3\n4,5.5,-6", "\ufeffX (in), Y (in), Z (in),note\n1,2,3,a\n\n4,5.5,-6e0,\n,,,\n",
+                     "z,part no,y,x\n3,7,2,1\n-6,8,5.5,4\n"):
+            with self.subTest(text):
+                path.write_text(text, encoding="utf-8")
+                self.assertEqual([(line.name, line.points.tolist()) for line in read_lines(path)], [("", one)])
+        self.assertEqual(read("Line,x,y,z\nleft,1,2,3\nleft,4,5.5,-6\n2,0,0,0\n2,0,1,0\n"),
+                         [("left", one), ("2", [[0, 0, 0], [0, 1, 0]])])
+        for text, said in (
+                ("", "needs the columns line, x, y, z"), ("a,b\n1,2\n", "needs the columns line, x, y, z"),
+                ("x,y,z\n1,2,3\n", "points.csv has only one point. A line needs two."),
+                ("line,x,y,z\nA,1,2,3\nA,1,2,4\nB,1,2,3\n", "Line B has only one point."),
+                ("x,y,z\n1,2,3\n1,two,3\n", "Row 3 of points.csv: y is not a number: two."),
+                ("x,y,z\n1,2,3\n1,2\n", "Row 3 of points.csv: z is missing."),
+                ("x,y,z\n1,2,3\n\n1,2,nan\n", "Row 4 of points.csv: z is not a number: nan."),
+                ("x,y,z\n1,2,3\n1,2,3\n", "Rows 2 and 3 of points.csv are the same point."),
+                ("line,x,y,z\nA,1,2,3\nB,1,2,3\nA,1,2,4\n", "Row 4 of points.csv: the rows of line A are not together."),
+                ("x,y,z\n0,0,0\n2,0,0\n1,0,0\n", "turns back on itself at row 3."),
+                ("x,y,z,nx,ny,nz\n0,0,0,0,0,0\n2,0,0,0,0,1\n", "an outward direction nx, ny, nz is 0, 0, 0.")):
+            with self.subTest(said):
+                self.assertRaisesRegex(ValueError, said.replace(".", r"\."), read, text)
+        path.write_bytes("line,x,y,z\nT\u00fcr,1,2,3\n".encode("cp1252"))
+        with self.assertRaisesRegex(ValueError, "save it as .CSV UTF-8"):
+            read_lines(path)
+        # The end of a loop is its start, also where the last digit differs.
+        read("x,y,z\n0,0,0\n1,0,0\n1,1,0\n0.0000001,0,0\n")
+        points = read_lines(path)[0].points
+        self.assertEqual(points[-1].tolist(), points[0].tolist())
 
     def test_dropped_files_that_fit_nothing_do_no_harm(self):
         panel = self.panel
@@ -1886,7 +2156,7 @@ class PanelGuidance(BuildFiles):
         (self.dir / "box.stl.assembly.json").write_text("{}")       # the binding of a mesh, not a vehicle
         everything = {("body", ""): "body.grim", ("point", "button"): "button.grim"}
         for names, wanted, said in (
-                # The CSV of the line was forgotten: the others are used, and a new gap is offered.
+                # The CSV of the line was forgotten: the others are used, and a new line is offered.
                 (("seam.grim", "body.grim", "buttons.csv", "button.grim"), everything, "body.grim is the body"),
                 # Without its CSV nobody knows that this is the response of a point.
                 (("bad.csv", "button.grim"), {("body", ""): "Choose file\u2026", ("point", ""): "bad.csv"},
@@ -1897,15 +2167,15 @@ class PanelGuidance(BuildFiles):
                  "Which one is the body's surface mesh: box.stl, other.stl"),
                 # Both problems are told at once.
                 (("seam.grim", "flat.grim", "thin.grim", "body.grim", "second.grim"), {("body", ""): "Choose file\u2026"},
-                 "seam.grim, flat.grim, thin.grim are 2-D responses. Drop the two of one gap together.*"
+                 "seam.grim, flat.grim, thin.grim are 2-D responses. Drop each together with the CSV of its points.*"
                  "Which one is the body: body.grim, second.grim"),
                 (("box.stl", "box.stl.assembly.json", "body.grim"), {("body", ""): "body.grim"},
                  "body.grim is the body of this vehicle now")):
-            with self.subTest(names), self.gap_dialog(None) as dialogs:
+            with self.subTest(names), self.line_dialog(None) as dialogs:
                 panel.clear_all()
                 self.wait()
                 self.drop(*names)
-                self.assertEqual(dialogs, [("seam.grim", "")] if names[0] == "seam.grim" and len(names) == 4 else [])
+                self.assertEqual(dialogs, [("", "seam.grim", "")] if names[0] == "seam.grim" and len(names) == 4 else [])
                 self.assertEqual({key: part[1] for key, part in self.parts().items()}, wanted)
                 self.assertRegex(panel.status_label.text(), said)
         self.assertEqual(Path(panel.surface_picker.path()).name, "box.stl")
@@ -1920,6 +2190,7 @@ class PanelGuidance(BuildFiles):
         for name in ("button.grim", "bolt.grim"):
             write_point_response(self.dir / name, handed_point_response(5.0, 5.0, 0.01, 3.0))
         files = lambda: {key: part[1] for key, part in self.parts().items()}
+        self.units(panel.coordinate_units)
         # All at once, in any order. Responses go to the parts of their names, the other one to the body.
         everything = ("seam.grim", "pod_po.grim", "button.grim", "lines.csv", "buttons.csv")
         self.assertTrue(self.drop(*everything))
@@ -1937,11 +2208,11 @@ class PanelGuidance(BuildFiles):
         self.assertIn("3-D response", panel.status_label.text())
         panel.show_part("point", "button")
         # A 2-D one is no point, and the line has its response: it may be of another gap.
-        with self.gap_dialog(None) as dialogs:
+        with self.line_dialog(None) as dialogs:
             self.drop("flat.grim")
-        self.assertEqual(dialogs, [("flat.grim", "")])
+        self.assertEqual(dialogs, [("", "flat.grim", "")])
         self.drop("flat.grim", on=("point", "button"))
-        self.assertIn("flat.grim is a 2-D response, for a gap or another line. Use + Add part \u2192 Gap or seam",
+        self.assertIn("flat.grim is a 2-D response, to be expanded along a line. Use + Add part \u2192 Line expansion",
                       panel.status_label.text())
         self.drop("bolt.grim")
         self.assertEqual(files(), {**whole, ("point", "button"): "bolt.grim", ("line", "seam"): "flat.grim"})

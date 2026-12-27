@@ -195,7 +195,15 @@ class AssemblyWorkflowMixin:
         piece = next((key for key in problems if key[0] == 'piece'), None)
         if label.startswith('Part: '):
             piece = ('piece', label.removeprefix('Part: '))
-        if label in ('Placement CSV selected', 'Placement CSV read', 'Every dataset_id mapped',
+        placed = next(((kind, label.removeprefix(kind.capitalize() + ': ')) for kind in ('point', 'line')
+                       if label.startswith(kind.capitalize() + ': ')), None)
+        if placed is not None:
+            controls = self.vehicle_feature_controls[placed[0]]
+            page, widget = placed, controls['fix']
+            self.show_part(*page)
+            if not widget.isEnabledTo(self) or widget.isHidden():
+                widget = controls['csv'] or controls['edit']
+        elif label in ('Placement CSV selected', 'Placement CSV read', 'Every dataset_id mapped',
                      'Mapped response files available') and feature is not None:
             page, widget = feature, (
                 self.vehicle_feature_controls[feature[0]]['response'] if feature[1] else
