@@ -2,13 +2,13 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-112,UPD-118",
+    "version": "UPD-112,UPD-119+UPD-119/test_windows.diff",
     "part": "tests",
     "only": "test_assembly_grim",
     "one": 150
    },
    {
-    "version": "UPD-112,UPD-119",
+    "version": "commit:91c86adc+UPD-119/test_windows.diff",
     "part": "tests",
     "only": "test_assembly_grim",
     "one": 150

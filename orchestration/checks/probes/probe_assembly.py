@@ -4,6 +4,7 @@ import base64
 import contextlib
 import io
 import json
+import pathlib
 import re
 import struct
 import subprocess
@@ -642,6 +643,29 @@ def add_from_csv(kind, name):
     settle()
 
 
+def add_line(name, line, corners, response=None):
+    """Since UPD-119 the only way to add a line: a CSV of its points, here in inches, and a 2-D file.
+
+    Without a response the window has to find the one that is named like the CSV and lies beside it.
+    """
+    (p.work / f'{name}.csv').write_text('line,x,y,z\n' + ''.join(
+        ','.join([line, *(repr(float(v)) for v in np.divide(corner, INCH))]) + '\n' for corner in corners))
+
+    def answer(dialog):
+        dialog.csv.set_path(str(p.work / f'{name}.csv'))
+        dialog.csv.editing_finished.emit()
+        if response is not None:
+            dialog.pickers['response'].set_path(str(p.work / response))
+            dialog.pickers['response'].editing_finished.emit()
+        p.text(f'tab, window for {name}.csv', f"{dialog.check.text()} {pathlib.Path(dialog.pickers['response'].path()).name}")
+        dialog.accept()
+        return dialog.result()
+
+    p.on_dialog['LineDialog'] = answer
+    panel.add_part_actions['line'].trigger()
+    settle()
+
+
 def set_response(kind, name, file):
     """Press Browse in the table row of one response."""
     table = (panel.point_mapping if kind == 'point' else panel.line_mapping).table
@@ -707,14 +731,19 @@ with p.step('open the tab'):
     p.pump()
     space, panel, failures = window.assembly_workspace, window.feature_assembly_panel, []
     panel.build_failed.connect(lambda message: failures.append(message))
+    LINES_FROM_POINTS = hasattr(panel, 'use_line_points') and not hasattr(panel, 'line_csv_picker')      # since UPD-119
 
 with p.step('a vehicle built in the tab'):
     start_vehicle()
     p.check('choosing a mesh turns shadowing on', panel.shadow.isChecked())
     add_from_csv('point', 'points.csv')
-    add_from_csv('line', 'lines.csv')
-    for kind, name in (('point', 'ball'), ('point', 'wire'), ('line', 'seam')):
-        set_response(kind, name, f'{name}.grim')
+    if LINES_FROM_POINTS:
+        add_line('seam', 'joint', JOINT)
+    else:
+        add_from_csv('line', 'lines.csv')
+        set_response('line', 'seam', 'seam.grim')
+    for name in ('ball', 'wire'):
+        set_response('point', name, f'{name}.grim')
     browse(panel.output_picker, 'vehicle.grim')
     panel.preview_button.click()
     settle()
@@ -864,12 +893,15 @@ with p.step('parts added by hand'):
 
     start_vehicle()
     add_by_hand('point', rivets)
-    add_by_hand('line', hatch)
     corners = [(-.1, -.2, .1), (.1, -.2, .1), (0, .1, .1)]
+    if LINES_FROM_POINTS:
+        add_line('hatch', 'hatch', corners + corners[:1], 'seam.grim')
+    else:
+        add_by_hand('line', hatch)
     legs = list(zip(corners, corners[1:] + corners[:1]))
     row = [np.add((-.1, -.4, .1), np.multiply(i, (.06, .05, 0))) for i in range(3)]
     total = build('by_hand.grim')
-    near('tab: a row of points and a closed line typed in are exact', total - BODY, hand_truth(row, legs), 1e-3)
+    near('tab: a row of points and a closed line are exact', total - BODY, hand_truth(row, legs), 1e-3)
 
 with p.step('placement editor'):
     panel.point_edit_button.click()
