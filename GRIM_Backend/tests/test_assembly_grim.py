@@ -1530,6 +1530,47 @@ class PanelGuidance(BuildFiles):
         panel.show_part("body")
         self.assertIsNone(self.marked())
 
+    def test_the_list_of_single_placements_shows_plain_whole_names(self):
+        """Behind Choose which: also where an underscore stands in the CSV, and for a name that is long."""
+        panel, long = self.panel, "seam_over_the_access_panel_of_the_forward_equipment_bay"
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        path = self.points_csv("bay_seams.csv", (long, self.DOOR[:3]), ("short_one", self.DOOR[2:4]))
+        panel.add_line(dict(points_csv=str(path), response=str(self.dir / "seam.grim"), without_gap="",
+                            name="bay_seams", mirror=False, flip_drawing=False, onto_surface=False))
+        self.wait()
+        self.workspace.resize(1200, 800)
+        self.workspace.show()
+        panel.show_part("line", "bay_seams")
+        tree, find = panel.spatial_feature_tree, panel.spatial_feature_filter
+        next(button for button in panel.findChildren(QPushButton)
+             if button.text() == "Choose which\u2026" and button.isVisibleTo(self.workspace)).click()
+        self.app.processEvents()
+        self.assertEqual(find.text(), "bay seams")
+
+        def shown(item):
+            return [] if item.isHidden() else [item.text(0), *sum((shown(item.child(at)) for at in range(item.childCount())), [])]
+
+        lines = ["Body", "Line features (2)", "bay seams (2)", long.replace("_", " ") + " (2 segments)", "short one (1 segment)"]
+        self.assertEqual(shown(tree.topLevelItem(0)), lines)
+        for text in ("bay_seams", "Bay Seams"):         # as in the file, and as it is shown
+            find.setText(text)
+            self.assertEqual(shown(tree.topLevelItem(0)), lines)
+        # Whole where there is room for it. Where there is not, the Use boxes stay in view.
+        whole = tree.sizeHintForColumn(0)
+        self.assertGreater(whole, tree.fontMetrics().horizontalAdvance(lines[3]))
+        for width in (whole + 300, whole, whole + 300):
+            tree.setFixedWidth(width)
+            self.app.processEvents()
+            self.assertEqual(tree.columnWidth(0) >= whole, width > whole)
+            self.assertLessEqual(tree.header().length(), tree.viewport().width())
+        group, = tree.findItems("bay seams (2)", Qt.MatchExactly | Qt.MatchRecursive)
+        self.assertEqual((group.text(1), group.toolTip(1)), ("seam.grim", str(self.dir / "seam.grim")))
+        self.assertEqual(group.child(0).toolTip(0), lines[3])
+        group.child(1).setCheckState(2, Qt.Unchecked)
+        self.wait()
+        self.assertEqual(panel.model.values.excluded_line_ids, {"short_one"})
+
     def test_the_list_of_lines_names_directions(self):
         for vector, words in (((1, 0, 0), "+x"), ((0.87, 0, -0.5), "+x and −z"), ((-0.26, 0, 0.97), "+z"),
                               ((0, -1, 0), "−y"), ((-0.5, 0.71, 0.5), "+y, −x and +z")):
