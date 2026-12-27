@@ -148,6 +148,14 @@ keeping the current plot and I/Q cursor active. Expanded controls scroll when
 needed so the plot retains usable space. Hiding settings preserves your
 selected view and option values.
 
+Dataset A and Reference B stay as chosen in **Options** while they are selected
+in the dataset table. If both are the same dataset, **Update** chooses another
+Reference B. **Update** also takes the channel and the other coordinates from the
+parameter lists. They hold for every Dataset A, also with another unit or azimuth
+numbering. If it does not have them, the nearest coordinate or its first channel
+is shown, and the line above the plot says so. With **Hold**, another Dataset A,
+Reference B, channel, or coordinate adds a curve.
+
 - **I/Q trajectory** shows real versus imaginary complex field. Radius is
   amplitude; squared radius is the dataset's linear RCS, scattering width, or
   power ratio. Native components use meters for 3-D RCS, square-root meters for
