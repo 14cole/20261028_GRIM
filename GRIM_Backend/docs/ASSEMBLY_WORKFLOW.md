@@ -6,6 +6,9 @@ inlets, antennas, latches and fasteners, and lines such as gaps, seams and doors
 
 **Drop the files on the tab, or add the parts → follow the message → Build vehicle.**
 
+To try it, take the files in [`GRIM_Backend/assembly/example`](../assembly/example/README.md): a rocket with
+fasteners and seams, for the tab and for a script.
+
 ## Main layout
 
 - **The parts list** holds the whole vehicle, one row per part: its color in the
@@ -30,7 +33,7 @@ inlets, antennas, latches and fasteners, and lines such as gaps, seams and doors
   that **File → Resume a draft** brings back.
 - **Checks and options** holds the placement results, what can change the
   result, a smaller set of frequencies and angles, single placements, and
-  tolerances.
+  tolerances. **Back**, or the button again, returns to the part.
 - **The 3-D view** redraws after each change, and says what it is waiting for
   when it is empty. **Results** and **Interference** fill in after a build. See
   [3-D view](#3-d-view).
@@ -563,6 +566,21 @@ replaces one. A run without the GUI stops when that file holds the parts of the 
 give the output another name.
 
 ## Scripts and response checks
+
+A script can put a vehicle together from the same files as the tab:
+
+```python
+from GRIM_Backend.assembly.headless import Vehicle
+
+vehicle = Vehicle("rocket.grim", "rocket.stl", units="inches")
+vehicle.add_3d_part("fastener.grim", "fastener.csv")            # a copy at each point
+vehicle.add_3d_part("inlet.grim")                               # stays where it was solved
+vehicle.add_line("seam.grim", "seam.csv", mirror="x", correct_slant=True)
+vehicle.build("rocket_vehicle.grim")
+```
+
+`build` also writes `rocket_vehicle.assembly.json`, which the tab opens. `vehicle.values` holds the
+other settings of the tab. [`build_headless.py`](../assembly/example/build_headless.py) is a complete script.
 
 The Assembly tab and a run without the GUI both call
 `GRIM_Backend/assembly/calculation/workflow.py`. `place_features.py` in the same folder is a thin

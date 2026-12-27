@@ -2,9 +2,13 @@
 
 Skipped where Qt is not installed.
 """
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
+import runpy
+import shutil
 import threading
 import time
 from types import SimpleNamespace
@@ -38,7 +42,7 @@ from GRIM_Backend.geometry.frames import CAD2AXIS
 from GRIM_Backend.geometry.surface import read_surface_mesh
 from GRIM_Backend.po.calculation import mesh_estimate
 from GRIM_Backend.po.calculation.ray_view import RayView
-from GRIM_Backend.tests.test_assembly_features import BuildFiles, box, load, write_stl
+from GRIM_Backend.tests.test_assembly_features import BuildFiles, amplitude, box, load, write_stl
 from GRIM_Backend.tests.test_assembly_mesh import round_mesh
 from GRIM_Backend.tests.test_assembly_round_body import OUTLINE, fins
 from GRIM_Backend.tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
@@ -1146,6 +1150,27 @@ class PoSolver(BuildFiles):
         self.assertEqual(set(page.entries()), {
             "mesh", "units", "flip_normals", "bounces", "round_body", "area", "materials", "looks"})
         page.close()
+
+    def test_the_example_has_a_material_for_each_block(self):
+        page, listed = self.page, self.page.materials
+        source = Path(mesh_estimate.__file__).parents[1] / "example"
+        for path in (*source.glob("*.exo"), *source.glob("*.csv")):
+            shutil.copy(path, self.dir / path.name)
+        script = runpy.run_path(str(source / "solve_headless.py"))
+        self.enter("rocket.exo", frequencies="10", azimuths="0,60,90,270")
+        page.units.setCurrentIndex(page.units.findData(script["UNITS"]))
+        for block, material in script["MATERIALS"].items():
+            if material:
+                self.coat(self.dir / material.name, block)
+        self.assertEqual({name: line[1] for name, line in listed.lines().items()}, {
+            "nose": "magnetic_100mil.csv", "body": "Metal (PEC)", "fins": "dielectric_100mil.csv"})
+        self.solve()
+        output, said = self.dir / "output" / "rocket_coated.grim", io.StringIO()
+        with mock.patch.dict(script["main"].__globals__, OUTPUT=output, AZIMUTHS_DEG=[0, 60, 90, 270]), \
+                contextlib.redirect_stdout(said):
+            script["main"]()
+        self.assertEqual(said.getvalue(), f"Solved: {output}\n")
+        np.testing.assert_array_equal(amplitude(load(output)), amplitude(load(page.runs.runs[0].path)))
 
     def test_hides_blocks_in_the_view_alone(self):
         page, listed, ram = self.page, self.page.materials, self.dir / "ram.csv"

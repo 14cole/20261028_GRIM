@@ -47,6 +47,12 @@ Thumbs.db
 # Generated solver output beside geometry inputs
 /tools/GHOST/ghost_backend/geometry/geometries/*_rcs_*.grim
 
+# What the examples write
+/GRIM_Backend/*/example/output/
+/GRIM_Backend/assembly/example/*_vehicle*
+/GRIM_Backend/assembly/example/*_parts*
+/GRIM_Backend/po/example/*.grim
+
 # Local development output
 **/audit_*/
 **/*_audit/

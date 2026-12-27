@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import sys
 import tempfile
@@ -369,6 +370,36 @@ class SavedVehicles(BuildFiles):
 
     def save(self, values, name="study.assembly.json"):
         return write_feature_assembly_recipe(values, self.dir / name, name="study", variant="a")
+
+    def test_a_script_puts_a_vehicle_together(self):
+        example = Path(headless.__file__).parent / "example"
+        for name in ("rocket.grim", "rocket.stl", "fastener.grim", "fastener.csv", "seam.grim", "seam.csv"):
+            shutil.copy(example / name, self.dir / name)
+        file = self.dir.joinpath
+        # The mesh of a body from the PO Solver is found, with its units.
+        vehicle = headless.Vehicle(file("rocket.grim"))
+        self.assertEqual((vehicle.values.surface_mesh, vehicle.values.surface_units, vehicle.values.coordinate_units),
+                         (str(file("rocket.stl").resolve()), "inches", "inches"))
+        self.assertEqual(vehicle.add_3d_part(file("fastener.grim"), file("fastener.csv"), name="Bolts"),
+                         "Added Bolts at 12 points of fastener.csv.")
+        self.assertEqual(vehicle.add_line(file("seam.grim"), file("seam.csv"), mirror="x", correct_slant=True),
+                         "Added seam from seam.csv.")
+        settings = vehicle.values.line_response_settings["seam"]
+        self.assertEqual((settings["mirror"], settings["slant_correction"]), ("x", True))
+        built = vehicle.build(file("study"))
+        self.assertEqual(Path(built.output_path).name, "study.grim")
+        again = run_recipe(file("study.assembly.json"))
+        np.testing.assert_array_equal(amplitude(load(again.output_path)), amplitude(load(built.output_path)))
+
+        line = (file("seam.grim"), file("seam.csv"))
+        for refused, wrong in (
+                (lambda: vehicle.add_3d_part(file("fastener.grim"), file("fastener.csv")), "at 3, 13, 0 already, as Bolts"),
+                (lambda: vehicle.add_line(*line), "on the vehicle already"),
+                (lambda: vehicle.add_line(*line, mirror=True), 'mirror is "x", "y" or "z"'),
+                (lambda: headless.Vehicle(file("rocket.grim"), units="in"), "Units are inches, .* not 'in'"),
+                (lambda: headless.Vehicle(file("missing.grim")), "missing.grim was not found")):
+            with self.assertRaisesRegex((ValueError, FileNotFoundError), wrong):
+                refused()
 
     def test_a_saved_vehicle_builds_as_a_direct_call_does(self):
         path = self.save(self.values())
@@ -1092,6 +1123,39 @@ class PanelGuidance(BuildFiles):
         panel.load_recipe_path(saved)
         self.wait()
         self.assertFalse(panel.shadow.isChecked())
+
+    def test_the_example_builds_the_same_in_the_tab_and_in_a_script(self):
+        source = Path(headless.__file__).parent / "example"
+        files = ("rocket.grim", "rocket.stl", "fastener.grim", "fastener.csv", "seam.grim", "seam.csv")
+        for name in files:
+            shutil.copy(source / name, self.dir / name)
+        with self.part_dialogs({}, {}):
+            self.assertTrue(self.drop(*files))
+        found = [(part.label, part.placed, part.problem) for part in self.panel.vehicle_parts()]
+        self.assertEqual(found, [("Body (estimate)", "1", ""), ("Fastener", "12 points", ""), ("seam", "2 lines", "")])
+        self.panel.show_part("line", "seam")
+        self.panel._change_part_settings("line", slant_correction=True)
+        self.assertEqual(self.next_step, "Ready to build.")
+        self.panel._pull_values()
+        self.panel.save_recipe_path(self.dir / "tab.assembly.json")
+
+        script = runpy.run_path(str(source / "build_headless.py"))
+        said = io.StringIO()
+        with mock.patch.dict(script["main"].__globals__, OUTPUT=self.dir / "output" / "rocket_vehicle.grim"), \
+                contextlib.redirect_stdout(said):
+            script["main"]()
+        self.assertIn("Added Fastener at 12 points of fastener.csv.\nAdded seam from seam.csv.\n", said.getvalue())
+        output = self.dir / "output"
+        self.assertEqual(sorted(path.name for path in output.glob("*.grim")), ["rocket_parts.grim", "rocket_vehicle.grim"])
+        said = " ".join(prepare_recipe(output / "rocket_vehicle.assembly.json").validation_warnings)
+        self.assertNotIn("Correct slanted looks", said)
+        tab = run_recipe(self.dir / "tab.assembly.json")
+        np.testing.assert_array_equal(amplitude(load(tab.output_path)), amplitude(load(output / "rocket_vehicle.grim")))
+        # The parts are there, and the tab opens what the script saved.
+        self.assertGreater(np.abs(amplitude(load(output / "rocket_parts.grim"))).max(), 0.01)
+        self.panel.load_recipe_path(output / "rocket_vehicle.assembly.json")
+        self.wait()
+        self.assertEqual([(part.label, part.placed, part.problem) for part in self.panel.vehicle_parts()], found)
 
     def test_takes_the_body_from_the_po_solver(self):
         panel, solved = self.panel, self.solved("pod")

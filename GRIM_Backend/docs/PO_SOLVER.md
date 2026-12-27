@@ -21,6 +21,9 @@ close it comes.
 
 The tab starts with the entries of the last time.
 
+To try it, take the files in [`GRIM_Backend/po/example`](../po/example/README.md): a rocket with a material
+for each of its three blocks, for the tab and for a script.
+
 ### Runs
 
 Each solve is a run with a file of its own. The name goes on by itself, such as to `body_po_2`,
