@@ -13,12 +13,12 @@
   {
    "version": "commit:27f42d0b5b6afcf1fd4fd9ad23d32038180e5696",
    "script": "PC_27f42d0b/native_colors.py",
-   "on": "windows-2022"
+   "on": "windows-2025"
   },
   {
    "version": "commit:27f42d0b5b6afcf1fd4fd9ad23d32038180e5696",
    "script": "PC_27f42d0b/native_colors.py",
-   "on": "windows-2025"
+   "on": "windows-2022"
   }
  ]
 }
