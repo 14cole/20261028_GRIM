@@ -10,13 +10,23 @@ from pathlib import Path
 pictures = Path(sys.argv[3]).resolve() if len(sys.argv) > 3 else None
 mine = Path(__file__).resolve().parent / 'body_axes.py'
 exec(compile(mine.read_text(encoding='utf-8').split("with step('a body from a SENTRi table')")[0], str(mine), 'exec'))
-source = probe.read_text(encoding='utf-8')
+source, open_window = probe.read_text(encoding='utf-8'), p.window
+
+
+def window_in_windows_classic(*more, **options):
+    """GRIM starts with this theme, so the Assembly tab is made after it was applied."""
+    opened = open_window(*more, **options)
+    opened._apply_application_palette('Windows Classic', persist=False)
+    return opened
+
+
+p.window = window_in_windows_classic
 exec(compile(source[source.index('# --- the Assembly tab'):source.index("with p.step('a vehicle built in the tab')")], str(probe), 'exec'))
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QLabel, QTableWidget
 
 window.resize(1500, 900)
-THEMES = 'Dark', 'Neutral Dark', 'Colorful', 'Windows Classic', 'Dark'
+THEMES = None, 'Dark', 'Neutral Dark', 'Colorful', 'Windows Classic'      # None: as GRIM started
 
 
 def bright(color):
@@ -69,8 +79,10 @@ with step('files'):
     sentri('s0.grim', SPOTS)
 
 for theme in THEMES:
-    with step(theme):
-        window._apply_application_palette(theme, persist=False)
+    with step(theme or 'as GRIM started'):
+        if theme:
+            window._apply_application_palette(theme, persist=False)
+        theme = theme or 'started in Windows Classic'
         settle()
         panel.clear_all()
         settle()
@@ -104,6 +116,32 @@ with step('the theme changes while the parts are shown'):
         window._apply_application_palette(theme, persist=False)
         settle()
         look(panel, theme + ', changed')
+
+with step('the theme changes during a build'):
+    panel.clear_all()
+    settle()
+    browse(panel.base_picker, 's0.grim')
+    browse(panel.surface_picker, 'body.stl')
+    choose(panel.surface_units, 'meters')
+    choose(panel.coordinate_units, 'inches')
+    add_copies('ball', 'ball.grim', copy_rows(PLACES, 'ball'))
+    chosen = [part for part in panel.vehicle_parts() if part.label == 'ball'][0]
+    panel.show_part(chosen.kind, chosen.name)
+    settle()
+    seen = lambda: (panel.parts_table.currentRow(), panel.build_button.isEnabled(), panel.build_button.text(), panel.next_step_label.text(), panel._selected_part)
+    browse(panel.output_picker, 'themes.grim')
+    failures.clear()
+    panel.build_button.click()
+    before = seen()
+    for theme in ('Dark', 'Windows Classic', 'Dark') * 3:
+        window._apply_application_palette(theme, persist=False)
+        p.pump()
+        if panel._thread is None:
+            break
+        say(seen() == before, f'{theme}: the build goes on, and nothing else changes: {seen()}' + ('' if seen() == before else f', before: {before}'))
+    settle(lambda: 'themes' in dataset_names() or failures)
+    say(not failures and 'themes' in dataset_names(), f'the vehicle is built: {failures}')
+    say(panel.build_button.isEnabled() and panel._selected_part == (chosen.kind, chosen.name), f'afterward the button works again, and the part is still chosen: {seen()}')
 
 for problem in p.problems:
     print('PROBLEM', problem['where'], problem['error'], problem['trace'][-1] if problem['trace'] else '')

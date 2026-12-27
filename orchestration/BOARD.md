@@ -43,7 +43,7 @@ Last updated 2026-12-27 14:36 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-129 | **Assembly** · The body file has the axes of its mesh, unless it says otherwise | [`7acdb311`](https://github.com/14cole/20261028_GRIM/commit/7acdb311f5de052f2a6c49e16faa6d80c83e9ab4) | Changes requested | One correction: a SENTRi part in place on a body with a turn ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-129/README.md)) |
+| UPD-129 | **Assembly** · The body file has the axes of its mesh, unless it says otherwise | [`d467c63e`](https://github.com/14cole/20261028_GRIM/commit/d467c63ef7145ccf07255a2c90ebee89f66b9f22) | Changes requested | One small correction for a rare case in which GRIM says nothing; everything else is right on Linux and Windows |
 
 ## Skeptical review of `main`
 
