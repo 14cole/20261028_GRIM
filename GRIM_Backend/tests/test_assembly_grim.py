@@ -2765,6 +2765,19 @@ class PanelGuidance(BuildFiles):
             self.drop("bolts.csv")
             self.assertEqual((placed()["Latch"][0], placed()["Vents"][0]), ("2 points", "1 point"))
         self.assertEqual((said, list(placed())), ([], ["Latch", "Vents", "edge", "door", "hatch"]))
+        # The number in skin_2.grim is not that of the door's third difference.
+        for name, source in (("wide_gap.grim", "skin_with_gap.grim"), ("skin_2.grim", "skin.grim")):
+            self.rewrite(self.dir / source, name, lambda payload: payload.update(
+                {key: 1.1 * payload[key] for key in ("rcs_amp_real", "rcs_amp_imag")}, rcs_power=1.21 * payload["rcs_power"]))
+        line("rib.csv", 0.12)
+        with self.part_dialogs({}) as said:
+            self.drop("rib.csv", "wide_gap.grim", "skin_2.grim")
+        known = placed()
+        self.assertEqual(known["rib"], ("1 line", "wide_gap_minus_skin_2.grim"))
+        with self.part_dialogs() as said:
+            for files in (files := ["door.csv", "hatch.csv", "rib.csv", *gap, "wide_gap.grim", "skin_2.grim"], files[::-1]):
+                self.drop(*files)
+                self.assertEqual((said, placed()), ([], known))
         # Another response at the same points, or the same one at others, is a part of its own.
         shutil.copy(self.dir / "rim.csv", self.dir / "rim2.csv")
         with self.part_dialogs() as said:

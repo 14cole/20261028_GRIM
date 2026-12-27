@@ -16,7 +16,7 @@ from GRIM_Backend.assembly.calculation.body_axes import recorded_azimuth_of_file
 from GRIM_Backend.assembly.pieces import piece_problem
 from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, part_cut
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
-from GRIM_Backend.assembly.gaps import response_traits, subtract_gap
+from GRIM_Backend.assembly.gaps import made_from, response_traits, subtract_gap
 from GRIM_Backend.assembly.line_points import Skin
 from GRIM_Backend.assembly.placed_points import check_points, lay_points, point_rows, read_points
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -1673,6 +1673,45 @@ class WholeSolutions(BuildFiles):
         operations["move"](whole).save(str(self.dir / "moved.grim"))
         self.assertIn("is a whole 2-D solution, not a difference", str(self.plan(
             body, line_datasets={"seam": str(self.dir / "moved.grim")}).validation_warnings))
+
+
+    def test_a_difference_knows_its_files(self):
+        """A number at the end of its name can belong to the second file or count the differences."""
+        places = {}
+
+        def solve(name, share):
+            self.rewrite(self.dir / "seam.grim", f"{name}.grim", lambda payload: payload.update(
+                solver_metadata_json="{}", rcs_amp_real=share * payload["rcs_amp_real"],
+                rcs_amp_imag=share * payload["rcs_amp_imag"], rcs_power=share ** 2 * payload["rcs_power"]))
+            places[name] = str(self.dir / f"{name}.grim")
+
+        def made(difference, *names):
+            return tuple(Path(each).stem for each in made_from(difference, [places[name] for name in names]))
+
+        for name, share in (("skin", 0.1), ("skin_2", 0.2), ("gap_a", 1.0), ("gap_b", 2.0)):
+            solve(name, share)
+        pairs = {}
+        for pair in (("gap_a", "skin"), ("gap_a", "skin_2"), ("gap_b", "skin_2")):
+            pairs[subtract_gap(*(places[name] for name in pair))] = pair
+        solve("gap_b", 3.0)
+        pairs[subtract_gap(places["gap_b"], places["skin"])] = "gap_b", "skin"
+        solve("gap_b", 4.0)
+        pairs[subtract_gap(places["gap_b"], places["skin"])] = "gap_b", "skin"
+        self.assertEqual([Path(each).stem for each in pairs], [
+            "gap_a_minus_skin", "gap_a_minus_skin_2", "gap_b_minus_skin_2", "gap_b_minus_skin", "gap_b_minus_skin_3"])
+        for names in itertools.permutations(places):
+            for difference, pair in pairs.items():
+                self.assertEqual(made(difference, *names), pair)
+        last = list(pairs)[-1]
+        self.assertEqual(made(last, "gap_b", "skin_2", "gap_a"), ())
+        # Without the file its name has to do, the one that is right without counting first.
+        for difference in pairs:
+            Path(difference).unlink()
+        for names in itertools.permutations(places):
+            self.assertEqual(made(self.dir / "gap_a_minus_skin_2.grim", *names), ("gap_a", "skin_2"))
+            self.assertEqual(made(last, *names), ("gap_b", "skin"))
+        self.assertEqual(made(self.dir / "gap_a_minus_skin_2.grim", "skin", "gap_a"), ("gap_a", "skin"))
+        self.assertEqual(made(self.dir / "seam.grim", *places), ())
 
 
 class LineFade(BuildFiles):
