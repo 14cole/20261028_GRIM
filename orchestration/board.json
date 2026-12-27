@@ -1855,10 +1855,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "The body file has the axes of its mesh, unless it says otherwise",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "7acdb311f5de052f2a6c49e16faa6d80c83e9ab4",
-      "state": "Changes requested",
-      "next": "One correction: a SENTRi part in place on a body with a turn ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-129/README.md))",
-      "comment": 8120818960,
+      "sha": "d467c63ef7145ccf07255a2c90ebee89f66b9f22",
+      "state": "In review",
+      "next": "The correction is here and is being tested on the new `main`, on Linux and Windows",
+      "comment": 8123010399,
       "base": "460a9a27c0a41ec6e138afb10e00f67b3a938ba9"
     },
     {
@@ -2089,7 +2089,8 @@
     8121047210,
     8121921444,
     8122371538,
-    8122396553
+    8122396553,
+    8123010399
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
