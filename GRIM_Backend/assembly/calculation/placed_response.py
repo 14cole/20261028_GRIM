@@ -31,7 +31,7 @@ def load_placed_response(path, *, delta_sign=1.0, assume_missing_cross_pol_zero=
         raise ValueError(f"{file} was solved with a pitch or roll. For a part that is placed at points, "
                          "solve it without.")
     azimuths, elevations, frequencies = held._axes
-    # Its own +y is where the file has the nose. Files that don't say have it at 90 degrees.
+    # Its own +y is at this azimuth. Files that don't say have it at 90 degrees.
     azimuths = azimuths - (attitude.get("axis_az_deg", 90.0) - 90.0)
     _all_around(azimuths, file)
     channels = {name: held._samples[..., index] for index, name in enumerate(held.channels)}

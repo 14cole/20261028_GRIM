@@ -546,10 +546,10 @@ def right_of_drawing(points, facing, *, flipped=False):
 
 
 def direction_words(direction) -> str:
-    """A direction as words, the strongest first, such as "right and down"."""
+    """A direction as axes, the strongest first, such as "+x and \u2212z"."""
 
     named = []
-    for axis, words in enumerate((("right", "left"), ("toward the nose", "toward the tail"), ("up", "down"))):
+    for axis, words in enumerate((("+x", "\u2212x"), ("+y", "\u2212y"), ("+z", "\u2212z"))):
         part = float(direction[axis])
         named.append((-abs(part), axis, words[part < 0.0]))
     *most, last = [word for size, _axis, word in sorted(named) if -size > _WORTH_A_WORD]

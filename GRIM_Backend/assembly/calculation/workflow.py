@@ -208,7 +208,7 @@ class FeatureAssemblyRequest:
     study_azimuths_deg: 'Optional[tuple[float, ...]]' = None
     study_elevations_deg: 'Optional[tuple[float, ...]]' = None
 
-    # Azimuth, in the external body's own data, of the mesh's +y axis (the nose).
+    # Azimuth, in the external body's own data, of the mesh's +y axis.
     # None means as the file records it, else 90: the file has the axes of the mesh.
     nose_azimuth_deg: 'Optional[float]' = None
 
@@ -4096,7 +4096,7 @@ def _moved_in_vehicle(moved, attitude):
     if moved is None:
         return phase_center_words(None)
     turned, _axis = _attitude(attitude["axis_az_deg"], attitude["axis_el_deg"], attitude.get("roll_deg", 0.0))
-    return f"{phase_center_words(moved @ turned @ CAD2AXIS)}, in the vehicle's axes (x right, y nose, z up)"
+    return f"{phase_center_words(moved @ turned @ CAD2AXIS)}, in the vehicle's axes"
 
 
 def _moved_part_notes(sources):

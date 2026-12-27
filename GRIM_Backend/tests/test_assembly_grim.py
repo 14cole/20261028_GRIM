@@ -700,7 +700,7 @@ class ScenePicking(unittest.TestCase):
                 drawn.append((text.get_text(), outline(text, renderer)))
             return draw(text, renderer, *args, **kwargs)
 
-        names = ["X right (in)", "Y nose (in)", "Z up (in)"]
+        names = ["x (in)", "y (in)", "z (in)"]
         for size in (1100, 760), (640, 480):
             workspace.resize(*size)
             for view in ((elev, azim) for elev in (10.0, 24.0, 60.0) for azim in (-150.0, -58.0, -20.0, 35.0, 120.0)):
@@ -1442,8 +1442,8 @@ class PanelGuidance(BuildFiles):
         rows = lambda table: [[table.item(row, column).text() for column in range(5)] for row in range(table.rowCount())
                               ] if table.isVisibleTo(table.window()) else []
         listed = [["door", "-0.05, -0.2, 0.1", "back at the start", "inside the loop", "0"],
-                  ["seam", "0.2, -0.2, 0", "0.2, 0.25, 0", "down", "0"]]
-        flipped = [[*listed[0][:3], "outside the loop", "0"], [*listed[1][:3], "up", "0"]]
+                  ["seam", "0.2, -0.2, 0", "0.2, 0.25, 0", "−z", "0"]]
+        flipped = [[*listed[0][:3], "outside the loop", "0"], [*listed[1][:3], "+z", "0"]]
         self.points_csv("both.csv", ("door", self.DOOR), ("seam", [[0.2, -0.2, 0], [0.2, 0.25, 0]]))
 
         def answer(dialog):
@@ -1472,12 +1472,11 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(controls["flip"].isChecked())
         self.assertEqual(rows(controls["lines"]), flipped)
         # One arrowhead for each line, and a mark for each stretch between two corners.
-        ways = {("toward the nose", (-0.05, 0.025, 0.1)): "right", ("right", (0.025, 0.25, 0.1)): "toward the tail",
-                ("toward the tail", (0.1, 0.025, 0.1)): "left", ("left", (0.025, -0.2, 0.1)): "toward the nose",
-                ("toward the nose", (0.2, 0.025, 0.0)): "down"}
-        arrows = {("left", (-0.05, -0.2, 0.1)), ("toward the nose", (0.2, 0.25, 0.0))}
-        other = {"left": "right", "right": "left", "up": "down", "down": "up",
-                 "toward the nose": "toward the tail", "toward the tail": "toward the nose"}
+        ways = {("+y", (-0.05, 0.025, 0.1)): "+x", ("+x", (0.025, 0.25, 0.1)): "−y",
+                ("−y", (0.1, 0.025, 0.1)): "−x", ("−x", (0.025, -0.2, 0.1)): "+y",
+                ("+y", (0.2, 0.025, 0.0)): "−z"}
+        arrows = {("−x", (-0.05, -0.2, 0.1)), ("+y", (0.2, 0.25, 0.0))}
+        other = {sign + axis: turned + axis for sign, turned in ("+−", "−+") for axis in "xyz"}
         turned_ways = {key: other[side] for key, side in ways.items()}
         self.assertEqual(self.marked(), (arrows, turned_ways))
 
@@ -1516,7 +1515,7 @@ class PanelGuidance(BuildFiles):
         settings = read_feature_assembly_recipe(path).values.line_response_settings["Door"]
         self.assertEqual((settings["flip_drawing"], settings["mirror"]), (True, "x"))
         # The left door is the mirror image of the right one, marks included.
-        across = lambda way: other[way] if way in ("left", "right") else way
+        across = lambda way: other[way] if way.endswith("x") else way
         ends, marks = self.marked()
         self.assertEqual((len(ends), len(marks)), (4, 10))
         for (way, place), side in marks.items():
@@ -1532,11 +1531,10 @@ class PanelGuidance(BuildFiles):
         self.assertIsNone(self.marked())
 
     def test_the_list_of_lines_names_directions(self):
-        for vector, words in (((1, 0, 0), "right"), ((0.87, 0, -0.5), "right and down"), ((-0.26, 0, 0.97), "up"),
-                              ((0, -1, 0), "toward the tail"),
-                              ((-0.5, 0.71, 0.5), "toward the nose, left and up")):
+        for vector, words in (((1, 0, 0), "+x"), ((0.87, 0, -0.5), "+x and −z"), ((-0.26, 0, 0.97), "+z"),
+                              ((0, -1, 0), "−y"), ((-0.5, 0.71, 0.5), "+y, −x and +z")):
             self.assertEqual(direction_words(vector), words)
-        # Along the nose direction with the skin facing up, the right side is the vehicle's right.
+        # Along +y with the skin facing up, the right side is toward +x.
         path, up = [[0, 0, 0], [0, 1, 0], [0, 3, 0]], [[0, 0, 1]] * 3
         np.testing.assert_allclose(right_of_drawing(path, up), [1, 0, 0])
         np.testing.assert_allclose(right_of_drawing(path[::-1], up), [-1, 0, 0])
@@ -1547,12 +1545,12 @@ class PanelGuidance(BuildFiles):
         table.set_lines([(f"line_{number}", path, up) for number in range(1235)], "inches", left_out={"line_0"},
                         off={"line_1": 0.25}, limit=0.1)
         self.assertEqual((table.rowCount(), table.item(200, 0).text()), (201, "1,034 more"))
-        self.assertEqual(row(), ["line 1", "0, 0, 0", "0, 3, 0", "right", "0.25"])
+        self.assertEqual(row(), ["line 1", "0, 0, 0", "0, 3, 0", "+x", "0.25"])
         self.assertEqual(table.item(0, 4).foreground().color().name(), status_colors.todo())
         self.assertLess(table.height(), 400)
         table.set_lines([("far", [[1234.5678, -0.00001, 0], [100, 0.26, 7]], up[:2])], "millimeters",
                         off={"far": -0.05}, limit=0.1)
-        self.assertEqual(row()[1:], ["1234.6, 0, 0", "100, 0.3, 7", "toward the nose", "0.05"])
+        self.assertEqual(row()[1:], ["1234.6, 0, 0", "100, 0.3, 7", "+y", "0.05"])
         self.assertNotEqual(table.item(0, 4).foreground().color().name(), status_colors.todo())
         self.assertEqual([table.isColumnHidden(column) for column in (0, 4)], [True, False])
         table.set_lines([("far", path, up)], "inches")
@@ -1583,7 +1581,7 @@ class PanelGuidance(BuildFiles):
         # A line that goes all the way around the body has no inside.
         ring = np.array([around(angle, 0.0) for angle in range(0, 361, 10)])
         ring[-1] = ring[0]
-        self.assertEqual(right_side_words([(ring, out(ring))]), ["toward the tail"])
+        self.assertEqual(right_side_words([(ring, out(ring))]), ["−y"])
 
     def test_the_line_window_shows_what_its_files_need(self):
         self.body_and_mesh()
@@ -2222,7 +2220,7 @@ class PanelGuidance(BuildFiles):
         wall = Skin(TriangleSurface(box()))
         self.assertRaisesRegex(ValueError, "Row 3: the surface is a wall here.*roll_x, roll_y, roll_z",
                                lay, wall, "0,0,0.1,20", "0.2,0,0,20")
-        self.assertRaisesRegex(ValueError, "Row 2: the surface faces straight forward or back here", lay, wall, "0,0.5,0,")
+        self.assertRaisesRegex(ValueError, "Row 2: the surface faces straight along y here", lay, wall, "0,0.5,0,")
         # On the side of a round body the angle holds as seen from above, and nothing points out of the skin.
         tube = Skin(profile=np.array(RingGaps.TUBE))
         lean = np.radians(35.0)
@@ -3033,16 +3031,19 @@ class PanelGuidance(BuildFiles):
             rows = {row[0]: row[1:] for row in self.table()}
             self.assertEqual([row[0] for row in self.table()][0], "Whole vehicle")
             self.assertEqual(set(rows), {"Whole vehicle", "Body", "button", "seam", "All added parts"})
-            # Another cut and the angles around the nose, by azimuth 0 as nothing else is stated.
+            # Another cut and the angles around +y, which is at azimuth 0 here.
             results.elevation.setCurrentIndex(results.elevation.findData(20.0))
             self.wait()
             results.polarization.setCurrentIndex(results.polarization.findData("HH"))
             self.wait()
             self.assertEqual([results.sector.itemText(i).split(",")[0] for i in range(results.sector.count())],
-                             ["All angles", "Nose", "Left side", "Tail", "Right side", "Custom"])
-            results.sector.setCurrentIndex(4)
-            self.assertEqual((results.range_from.value(), results.range_to.value()), (225.0, 315.0))
+                             ["All angles", "+x", "+y", "−x", "−y", "Custom"])
+            top, = results.axes.child_axes      # the plot names the same directions
+            self.assertEqual({label.get_text(): place % 360.0 for label, place in zip(top.get_xticklabels(), top.get_xticks())},
+                             {"+y": 0.0, "−x": 90.0, "−y": 180.0, "+x": 270.0})
             results.sector.setCurrentIndex(1)
+            self.assertEqual((results.range_from.value(), results.range_to.value()), (225.0, 315.0))
+            results.sector.setCurrentIndex(2)
             self.assertEqual((results.range_from.value(), results.range_to.value()), (315.0, 45.0))
             chosen = np.isin(built["azimuths"], (330.0, 0.0, 30.0))
             cut = (chosen, list(built["elevations"]).index(20.0), 0, list(built["polarizations"]).index("HH"))
@@ -3058,7 +3059,7 @@ class PanelGuidance(BuildFiles):
             # What the table says of a part left out is what building without it gives.
             self.assertAlmostEqual(float(rows["All added parts"][4]), decibels(body / vehicle.mean()), delta=0.051)
             said = {}
-            for name, sector, angles in (("button", 1, (330.0, 0.0, 30.0)), ("seam", 2, (60.0, 90.0, 120.0))):
+            for name, sector, angles in (("button", 2, (330.0, 0.0, 30.0)), ("seam", 3, (60.0, 90.0, 120.0))):
                 results.sector.setCurrentIndex(sector)
                 cut = (np.isin(built["azimuths"], angles), *cut[1:])
                 said[name] = (next(row for row in self.table() if row[0] == name)[5], cut,

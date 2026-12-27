@@ -116,10 +116,7 @@ class VehicleAssemblyUiMixin:
         for label, value in UNIT_CHOICES:
             self.coordinate_units.addItem(label, value)
         self.coordinate_units.setCurrentIndex(self.coordinate_units.findData("inches"))
-        self.coordinate_units.setToolTip(
-            "Units of the points in the CSVs. "
-            "CAD axes: +x right, +y nose, +z up."
-        )
+        self.coordinate_units.setToolTip("Units of the points in the CSVs. The points are in the axes of the mesh.")
         units_label.setBuddy(self.coordinate_units)
         row.addWidget(units_label)
         row.addWidget(self.coordinate_units)

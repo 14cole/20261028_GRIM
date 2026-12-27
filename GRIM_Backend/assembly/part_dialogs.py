@@ -28,8 +28,8 @@ SAVED_POINTS_TEXT = "A CSV replaces the saved points"
 SAVED_POINTS_HINT = "The points were saved with the vehicle. A CSV that you choose here replaces them."
 COPIES_HINT = (
     f"For a copy at each point: columns {COPY_COLUMNS}, with one row per copy. The angle is for a part that isn't "
-    "round. It says where the +X of the solved model points, in degrees seen from above: 0 is +x, the right side, "
-    "and 90 is +y, the nose. Without it +X points to the nose. Arrows in the 3-D view show it.")
+    "round. It says where the +X of the solved model points, in degrees seen from above: 0 is +x and 90 is +y. "
+    "Without it +X points toward +y. Arrows in the 3-D view show it.")
 
 
 def _stamp(path):

@@ -138,7 +138,7 @@ class RingGap:
             if len(missing):
                 raise ValueError(
                     f"Gap {self.name!r}: {label} was not solved at {len(missing):,} of the angles from "
-                    f"the nose that the vehicle's body has, such as {missing[0]:.4g} deg. Solve both "
+                    f"+y that the vehicle's body has, such as {missing[0]:.4g} deg. Solve both "
                     "round bodies at the azimuths and elevations of the vehicle's body.")
             found.append((np.asarray(body["amp_vv"])[nearest], np.asarray(body["amp_hh"])[nearest]))
         return found
@@ -205,7 +205,7 @@ class RingGap:
                 raise ValueError(
                     f"Gap {self.name!r} lies {off / 0.0254:.3g} in off the skin of the body, {at:.4g} in "
                     "along it. The round body in its files must be the vehicle's own: the same "
-                    "size, with its axis on the vehicle's y-axis, the same origin and the nose at +y. "
+                    "size, with its axis on the vehicle's y-axis, the same origin and its top toward +y. "
                     f"Up to {limit_m / 0.0254:.3g} in is accepted.")
         return found
 
