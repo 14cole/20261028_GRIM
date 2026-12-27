@@ -1085,42 +1085,6 @@ def _b64_to_grid(b64: str):
 # Tree item serialization helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _item_to_dict(item: QTreeWidgetItem) -> dict | None:
-    """Serialize one response node; preview-only geometry is runtime state."""
-    if _is_preview_item(item):
-        return None
-    node_type = item.data(0, _ROLE_TYPE)
-    children = []
-    for index in range(item.childCount()):
-        child = _item_to_dict(item.child(index))
-        if child is not None:
-            children.append(child)
-    d: dict = {
-        "name":     item.text(0),
-        "type":     node_type,
-        "included": _inclusion_state(item) != Qt.Unchecked,
-        # Preview visibility is persisted independently from response
-        # inclusion. A partial branch is considered visible; its individual
-        # child states reproduce the partial state when the tree is loaded.
-        "visible":  _visibility_state(item) != Qt.Unchecked,
-        "children": children,
-    }
-    if node_type != _TYPE_ROOT:
-        d["mode"] = _node_mode(item)
-    if node_type == _TYPE_LEAF:
-        d["dataset"] = item.data(0, _ROLE_NAME)
-        grid = item.data(0, _ROLE_GRID)
-        if grid is not None:
-            try:
-                d["data"] = _grid_to_b64(grid)
-            except Exception as exc:
-                raise ValueError(
-                    "Could not serialize the embedded dataset for response "
-                    f"leaf {item.text(0)!r}: {exc}"
-                ) from exc
-    return d
-
-
 def _item_to_save_snapshot(item: QTreeWidgetItem) -> dict | None:
     """Capture Qt-owned tree state without encoding large dataset arrays."""
 
@@ -1591,14 +1555,6 @@ class AssemblyTree(QTreeWidget):
 
     # ── typed, preview-only nodes ------------------------------------------
 
-    @staticmethod
-    def item_purpose(item: QTreeWidgetItem) -> str:
-        return _item_purpose(item)
-
-    @staticmethod
-    def item_preview_key(item: QTreeWidgetItem) -> str | None:
-        return _preview_key(item)
-
     def _walk_items(self, parent: QTreeWidgetItem | None = None):
         root = self.invisibleRootItem() if parent is None else parent
         for index in range(root.childCount()):
@@ -1714,13 +1670,6 @@ class AssemblyTree(QTreeWidget):
             stable_key=stable_key,
         )
 
-    def remove_preview_key(self, stable_key: str) -> bool:
-        item = self.preview_item_for_key(stable_key)
-        if item is None:
-            return False
-        self._remove_item(item)
-        return True
-
     def remove_preview_root(self, root_or_key: QTreeWidgetItem | str) -> bool:
         item = (
             self.preview_item_for_key(root_or_key)
@@ -1819,25 +1768,6 @@ class AssemblyTree(QTreeWidget):
     # Descriptive compatibility alias for callers developed alongside the
     # initial Assembly workspace prototype.
     item_preview_visible = item_visible
-
-    def set_item_included(self, item: QTreeWidgetItem, included: bool) -> None:
-        """Include/exclude a response subtree from Build Platform."""
-        if item is None:
-            return
-        if _is_preview_item(item):
-            raise ValueError("preview-only nodes cannot be included in response builds")
-        self._updating_inclusion = True
-        try:
-            _set_subtree_included(item, included)
-            _sync_inclusion_from_children(item.parent())
-        finally:
-            self._updating_inclusion = False
-        self.content_changed.emit()
-
-    @staticmethod
-    def item_included(item: QTreeWidgetItem) -> bool:
-        """Return effective Build Platform membership for one response node."""
-        return _item_response_included(item)
 
     def _refresh_visibility_after_structure_change(
         self, parent: QTreeWidgetItem | None
@@ -2157,8 +2087,7 @@ class AssemblyTree(QTreeWidget):
             self.preview_removing.emit(item)
         (parent or self.invisibleRootItem()).removeChild(item)
         # The detached item still carries its runtime scene binding, so emit
-        # it before the last Python reference can disappear. This also makes
-        # programmatic remove_preview_key(child_key) hide that child's artist.
+        # it before the last Python reference can disappear.
         self.visibility_changed.emit(item, False)
         if parent is not None:
             self._refresh_visibility_after_structure_change(parent)
@@ -2446,10 +2375,6 @@ class AssemblyTreePanel(QWidget):
         self.tree.visibility_changed.connect(self._sync_show_all_checkbox)
         self.tree.content_changed.connect(self._mark_dirty)
         self.chk_show_all.stateChanged.connect(self._set_show_all)
-
-    @property
-    def assembly_path(self) -> Path | None:
-        return self._assembly_path
 
     def is_dirty(self) -> bool:
         return bool(self._dirty)

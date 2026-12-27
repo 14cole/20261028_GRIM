@@ -1,6 +1,6 @@
 """Small shared adapters from engineering controls to pure analysis results."""
 from GRIM_Backend.plotting.analysis_results import (
-    AnalysisOptions, phase_analysis, polarization_analysis,
+    AnalysisOptions,
 )
 
 
@@ -37,24 +37,3 @@ class EngineeringAnalysisPresenter:
         note.setText(" ".join(result.notes))
         self._samples[key] = result.samples
         canvas.draw_idle()
-
-    def _analyze_phase(self):
-        view = self.phase_view.currentData()
-        result = phase_analysis(self._cut(), view, self._analysis_options(),
-                                reference=self._cut(reference=True) if view == "residual" else None)
-        self._publish_analysis("phase", result)
-
-    def _analyze_polarization(self):
-        available = [self.fixed["polarization"].itemText(i) for i in range(self.fixed["polarization"].count())]
-        if not available:
-            raise ValueError("Select a dataset with polarization channels.")
-        view = self.pol_view.currentData()
-        pairs = [("HH", "VV"), ("HH", "HV"), ("VV", "VH")] if view == "ratios" else [
-            ("HV", "VH") if view == "reciprocity" else (self.pol_a.currentText(), self.pol_b.currentText())]
-        channels = {channel for pair in pairs for channel in pair}
-        cuts = {channel: self._cut(polarization=channel) for channel in available if channel in channels}
-        fallback = next(iter(cuts.values()), None)
-        if fallback is None:
-            fallback = self._cut()
-        result = polarization_analysis(cuts, pairs, view, self._analysis_options(), fallback=fallback)
-        self._publish_analysis("polarization", result)

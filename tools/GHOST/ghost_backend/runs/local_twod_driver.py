@@ -614,13 +614,6 @@ def main() -> 'None':
 
 
 
-def load_default_settings():
-    """Configure from the canonical run_local_monostatic.py parameters (programmatic use and tests)."""
-    import importlib
-    defaults = importlib.import_module("ghost_backend.run_local_monostatic")
-    configure(vars(defaults), script=defaults.__file__)
-
-
 def run(namespace, script):
     """Entry point used by the user-facing run_local_monostatic.py parameter script."""
     configure(namespace, script=script)

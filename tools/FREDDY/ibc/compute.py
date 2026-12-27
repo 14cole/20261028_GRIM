@@ -1046,28 +1046,6 @@ def blend_density_gcc(
     return sum(f * d for f, d in zip(vol_fractions, densities_gcc))
 
 
-def snap_to_increment(
-    value: float, increment: float | None, lo: float, hi: float
-) -> float:
-    """Clip ``value`` to ``[lo, hi]`` and, when an increment is given, round it
-    to the nearest multiple of ``increment`` (grid anchored at 0) that still
-    lies in range. Models a manufacturing resolution limit: an increment of
-    0.001 in means a thickness is never reported finer than a thousandth of an
-    inch; 1 ohm means a sheet resistance lands on whole ohms. If the band is
-    narrower than one increment, the clipped value is returned unchanged."""
-    v = min(max(value, lo), hi)
-    if increment is None or increment <= 0:
-        return v
-    snapped = round(v / increment) * increment
-    if snapped < lo:
-        snapped += increment
-    elif snapped > hi:
-        snapped -= increment
-    if snapped < lo or snapped > hi:
-        return v
-    return snapped
-
-
 def make_sweep(f_start: float, f_stop: float, f_step: float) -> list[float]:
     count = validate_axis_count(sweep_count(f_start, f_stop, f_step))
     values = [f_start + i * f_step for i in range(count)]

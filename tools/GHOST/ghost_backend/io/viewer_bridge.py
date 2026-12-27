@@ -71,51 +71,6 @@ def field_amplitude(grid, grim_or_path) -> 'np.ndarray':
     return np.asarray(grid.rcs) / (s if s.size == 1 else s[None, None, :, None])
 
 
-def to_grid(path: 'str'):
-    """Load one of this repo's .grim files as an RcsGrid.
-
-    Safe to crop / mirror / join / plot with that tool.  Note the amplitude
-    caveat in the module docstring before using ``grid.rcs`` as a field, and see
-    ``from_grid`` for writing the result back.
-    """
-    return rcsgrid_class().load(str(path))
-
-
-def from_grid(grid, out_path: 'str', *, amp: 'Optional[np.ndarray]' = None,
-              history: 'str' = "") -> 'str':
-    """Write an RcsGrid back as a .grim this repo can read.
-
-    ``grid.save`` already preserves rcs_amp_real/imag for a grid that was loaded
-    and not reshaped (the viewer tool carries unmodeled keys through), so this
-    is only needed when the grid was DERIVED -- cropped, joined, interpolated --
-    and therefore dropped the stale amplitude, or when the amplitude came from
-    somewhere else.  Pass ``amp`` (complex, shaped like the grid) to supply it.
-    """
-    out = str(out_path)
-    if not out.endswith(".grim"):
-        out += ".grim"
-    grid.save(out)
-    if amp is None:
-        return out
-    a = np.asarray(amp, complex)
-    exp = (len(grid.azimuths), len(grid.elevations), len(grid.frequencies),
-           len(grid.polarizations))
-    if a.shape != exp:
-        raise ValueError(f"amp shape {a.shape} != grid shape {exp}.")
-    with np.load(out, allow_pickle=False) as z:
-        d = {k: z[k] for k in z.files}
-    from ghost_backend.data_tools.cem_tools.native_samples import decode_native_samples, encode_native_samples
-    d = decode_native_samples(d, label=out)
-    d["rcs_amp_real"] = a.real.astype(np.float64)
-    d["rcs_amp_imag"] = a.imag.astype(np.float64)
-    d["raw_complex_amplitude_preserved"] = True
-    if history:
-        d["history"] = str(d.get("history", "")) + f" | {history}"
-    with open(out, "wb") as fh:
-        np.savez(fh, **encode_native_samples(d))
-    return out
-
-
 _LOADERS = {".grim": "load", ".out": "load_out", ".ss": "load_ss",
             ".pio": "load_pio", ".csv": "load_theta_phi_csv",
             ".txt": "load_theta_phi_txt"}

@@ -352,10 +352,6 @@ class MaterialExplorerModel:
             magnetic_loss_tangent=loss_tangent(mu),
         )
 
-    def raw_row_count(self) -> int:
-        return sum(len(source.table.freq_ghz) for source in self._sources)
-
-
 try:
     from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt
     from PySide6.QtGui import QColor, QIcon, QPixmap

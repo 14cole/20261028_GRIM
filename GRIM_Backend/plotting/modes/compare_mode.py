@@ -57,11 +57,6 @@ class RFAgreementStatistics:
     peak_offset: float
     sectors: tuple[SectorAgreement, ...]
 
-    @property
-    def worst_sector(self) -> SectorAgreement:
-        return min(self.sectors, key=lambda sector: sector.score)
-
-
 @dataclass(frozen=True)
 class PhaseAgreementStatistics:
     """Circular phase agreement without a false discontinuity at +/-180 deg."""
@@ -72,11 +67,6 @@ class PhaseAgreementStatistics:
     phasor_agreement: float
     residual_coherence: float
     sectors: tuple[SectorAgreement, ...]
-
-    @property
-    def worst_sector(self) -> SectorAgreement:
-        return min(self.sectors, key=lambda sector: sector.score)
-
 
 def _lin_concordance(left, right, *, minimum_variation=0.0) -> float:
     """Return Lin's concordance correlation coefficient.

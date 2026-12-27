@@ -81,8 +81,6 @@ GRIM_STARTUP_FILES = (
     "isar/operators.py",
     "isar/quality.py",
     "isar/recipes.py",
-    "isar/bpde.py",
-    "isar/repeats.py",
     "plotting/__init__.py",
     "plotting/actions.py",
     "plotting/dataset_style.py",

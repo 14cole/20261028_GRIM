@@ -20,7 +20,7 @@ from collections import OrderedDict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 import math
-from typing import Any, Callable, Iterable, Protocol, Sequence
+from typing import Any, Callable, Iterable, Sequence
 from urllib.parse import quote
 
 import numpy as np
@@ -1170,13 +1170,6 @@ class FeatureBuildResult:
     history: str = ""
 
 
-class FeatureBuildService(Protocol):
-    """Extension contract; the implementation owns all placement physics."""
-
-    def build_features(self, request: object) -> FeatureBuildResult:
-        ...
-
-
 if GUI_AVAILABLE:
 
     class _DisplayUnitLocator(MaxNLocator):
@@ -1570,10 +1563,6 @@ if GUI_AVAILABLE:
                 # refresh_scene_feedback() also requests the artist redraw.
                 self.refresh_scene_feedback()
 
-        @property
-        def orthographic_projection(self) -> bool:
-            return self._orthographic_projection
-
         def set_projection_mode(self, orthographic: bool) -> None:
             """Select a display-only orthographic or perspective camera."""
 
@@ -1949,14 +1938,6 @@ if GUI_AVAILABLE:
             self._set_artist_visible(stored, group.visible)
             self._artists[group.group_id] = stored
 
-        @property
-        def orientation_scale(self) -> float:
-            return self._orientation_scale
-
-        @property
-        def orientation_vectors_visible(self) -> bool:
-            return self._orientation_vectors_visible
-
         def _refresh_orientation_artists(self) -> None:
             self.begin_scene_updates()
             try:
@@ -2147,12 +2128,6 @@ if GUI_AVAILABLE:
                     QToolTip.showText(event.globalPos(), text, self)
                     return True
             return super().event(event)
-
-        @property
-        def preview_state(self) -> str:
-            """Current user-facing preview state."""
-
-            return self._preview_state
 
         @property
         def feedback_text(self) -> str:
@@ -2458,16 +2433,13 @@ if GUI_AVAILABLE:
     class AssemblyWorkspace(QWidget):
         """Standalone Assembly tab shell around one authoritative tree.
 
-        Feature physics is intentionally injected through ``set_feature_service``
-        or handled externally through ``feature_build_requested``.  This class
-        never imports or reimplements point/line placement mathematics.
+        The feature panel handles the physics of features.  This class never
+        imports or reimplements point/line placement mathematics.
         """
 
         files_to_load = Signal(list)
         platform_built = Signal(str, object, str)
-        feature_build_requested = Signal(object)
         feature_built = Signal(str, object, str)
-        feature_build_failed = Signal(str)
         feature_instance_picked = Signal(str, str)
 
         def __init__(
@@ -2485,7 +2457,6 @@ if GUI_AVAILABLE:
             self.assembly_tree_panel = assembly_tree_panel
             self.scene_canvas = AssemblySceneCanvas(self, model=scene_model)
             self.scene_model = self.scene_canvas.model
-            self._feature_service: FeatureBuildService | Callable[[object], Any] | None = None
             self._pending_visibility: dict[str, bool] = {}
             self._tree_visibility_signal = None
             self._tree_clearing_signal = None
@@ -3846,14 +3817,6 @@ if GUI_AVAILABLE:
             self.preview_layers_dialog.raise_()
             self.preview_layers_dialog.activateWindow()
 
-        def set_feature_service(
-            self,
-            service: FeatureBuildService | Callable[[object], Any] | None,
-        ) -> None:
-            """Install an injected service; ``None`` returns to signal-only mode."""
-
-            self._feature_service = service
-
         def set_feature_controls(self, widget: QWidget | None) -> None:
             """Install or clear the controller-owned feature workflow."""
 
@@ -3911,45 +3874,6 @@ if GUI_AVAILABLE:
             # The program that the files come from waits until this returns, so questions come later.
             QTimer.singleShot(0, lambda: panel.use_files(files, part))
 
-        @staticmethod
-        def _normalize_feature_result(value: Any) -> FeatureBuildResult:
-            if isinstance(value, FeatureBuildResult):
-                return value
-            if isinstance(value, dict):
-                if "name" not in value or "payload" not in value:
-                    raise ValueError("feature result dict requires name and payload")
-                return FeatureBuildResult(
-                    str(value["name"]), value["payload"], str(value.get("history", ""))
-                )
-            if isinstance(value, tuple) and len(value) == 3:
-                return FeatureBuildResult(str(value[0]), value[1], str(value[2]))
-            raise TypeError(
-                "feature service must return FeatureBuildResult, a name/payload/history "
-                "tuple, or a dict with those fields"
-            )
-
-        def request_feature_build(self, request: object) -> FeatureBuildResult | None:
-            """Request placement without owning any electromagnetic operations."""
-
-            self.feature_build_requested.emit(request)
-            service = self._feature_service
-            if service is None:
-                self.lbl_status.setText(
-                    "Feature build request sent to the application controller."
-                )
-                return None
-            try:
-                builder = getattr(service, "build_features", None)
-                raw = builder(request) if callable(builder) else service(request)
-                result = self._normalize_feature_result(raw)
-            except Exception as exc:
-                message = f"Feature build failed: {exc}"
-                self.lbl_status.setText(message)
-                self.feature_build_failed.emit(message)
-                return None
-            self.publish_feature_build(result.name, result.payload, result.history)
-            return result
-
         def publish_feature_build(
             self,
             name: str,
@@ -3992,7 +3916,6 @@ __all__ = [
     "FEATURE_PREVIEW_ROOT_KEY",
     "FEATURE_SELECTION_GROUP_KEY",
     "FeatureBuildResult",
-    "FeatureBuildService",
     "GUI_AVAILABLE",
     "decimate_triangles_for_display",
     "display_unit_spec",

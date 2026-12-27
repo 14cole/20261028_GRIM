@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import datetime
 import os
-import re
 import struct
 import sys
 import tempfile
@@ -15,27 +14,6 @@ from GRIM_Backend.datasets.constants import _PTM_GRIM_GC_MARKER
 
 
 _PTM_FLOAT32_MAX = float(np.finfo(np.float32).max)
-
-
-def _ptm_configuration_has_grim_gc_marker(value):
-    return bool(
-        re.search(
-            r"(?<![A-Z0-9_])GRIM_GC_V1(?![A-Z0-9_])",
-            str(value or "").upper(),
-        )
-    )
-
-
-def _ptm_configuration_with_grim_gc_marker(value):
-    """Add the GRIM coordinate marker to the configuration text."""
-
-    text = str(value or "").strip()
-    if _ptm_configuration_has_grim_gc_marker(text):
-        return text
-    if not text:
-        return _PTM_GRIM_GC_MARKER
-    available = 50 - len(_PTM_GRIM_GC_MARKER) - 1
-    return f"{_PTM_GRIM_GC_MARKER};{text[:available]}"
 
 
 def _ptm_configuration_without_grim_gc_marker(value):

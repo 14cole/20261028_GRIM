@@ -1155,23 +1155,6 @@ def _coeffs_from_tables(tab, frequency_ghz, tol_ghz, label, slant_correction=Fal
     return SeamCoefficients(float(fr[j]), phi, a_tm, a_te, label=label, **slant)
 
 
-def load_coefficients_from_grim(paths: 'PathOrList', frequency_ghz: 'float',
-                                tol_ghz: 'float' = 1e-6, *,
-                                slant_correction: 'bool' = False) -> 'SeamCoefficients':
-    """Load a FULL-OBJECT coefficient (a wing/fin airfoil 2D solve) from plain
-    2D monostatic .grim export(s) -- the wing analog of load_seam_from_grim
-    (which is for differential deltas).  Accepts one multi-pol file or a list
-    (e.g. one per polarization)."""
-    source_paths = [paths] if isinstance(paths, str) else list(paths)
-    if not source_paths:
-        raise ValueError("coefficient inputs must contain at least one .grim.")
-    grims = [_load_grim(p) for p in source_paths]
-    for path, grim in zip(source_paths, grims):
-        _require_2d_source_semantics(grim, f"coefficient {path}")
-    return _coeffs_from_tables(_amp_tables(grims), frequency_ghz, tol_ghz,
-                               os.path.basename(str(paths)), slant_correction)
-
-
 def _signed_seam(coefficients: 'SeamCoefficients', delta_sign: 'float'
                  ) -> 'SeamCoefficients':
     """Apply the declared subtraction order without changing interpolation."""
@@ -1644,58 +1627,6 @@ def bor_solver_diagnostics_by_frequency(
     return diagnostics
 
 
-def solve_vehicle_body(geometry, frequencies_ghz, aspects_deg,
-                       geometry_units: 'str' = "meters", cfie_alpha: 'float' = 0.5,
-                       workers: 'int' = 4, material_base_dir=None,
-                       return_diagnostics: 'bool' = False):
-    """Solve a BoR body FROM A .geo (or snapshot) WITH ITS MATERIALS and return
-    (bodies, generatrix) ready for sum_features / the exporters.
-
-    Materials are defined in the .geo (TYPE tags + IBCS_Resistances /
-    Dielectrics).  Every layout, including bare PEC, is routed through
-    ``bor_dispatch`` so its wavelength meshing, N controls, geometry preflight,
-    and formulation guards cannot be bypassed.
-
-    ``bodies``      {freq_ghz: {"theta_deg", "amp_vv", "amp_hh"}} (both pols).
-    ``generatrix``  the outer air-facing surface (rho, z) in meters, for the
-                    feature surface normals.
-    ``diagnostics`` optional per-frequency solver metadata when
-                    ``return_diagnostics=True``.
-    """
-    from ghost_backend.geometry.io import parse_geometry, build_geometry_snapshot
-
-    if isinstance(geometry, str):
-        geometry_path = os.path.abspath(os.path.expanduser(geometry))
-        with open(geometry_path, encoding="utf-8") as stream:
-            snap = build_geometry_snapshot(*parse_geometry(stream.read()))
-        snap["source_path"] = geometry_path
-    else:
-        snap = geometry
-    aspects = [float(a) for a in aspects_deg]
-    gen = outer_generatrix(snap, geometry_units)
-    bodies = {}
-    diagnostics = {}
-
-    from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
-    kw = dict(geometry_units=geometry_units, cfie_alpha=cfie_alpha, workers=workers,
-              material_base_dir=material_base_dir, expand_to_360=False)
-    for f in frequencies_ghz:
-        result = solve_monostatic_rcs_bor(
-            snap, [float(f)], aspects, **kw
-        )
-        solved_bodies = bodies_from_bor_solver_result(result)
-        if set(solved_bodies) != {float(f)}:
-            raise RuntimeError(
-                "Single-frequency BoR solve returned an unexpected frequency "
-                "axis."
-        )
-        bodies.update(solved_bodies)
-        diagnostics.update(bor_solver_diagnostics_by_frequency(result))
-    if return_diagnostics:
-        return bodies, gen, diagnostics
-    return bodies, gen
-
-
 _BODY_AZ_MEANING = ("BoR aspect from the +z rotation axis (0 = nose-on, "
                     "90 = broadside, 180 = tail-on) -- NOT radar azimuth")
 _MONOSTATIC_BODY_MODEL_SCHEMA = "ghost.workflow.embedded-bor-body-model.v1"
@@ -1704,24 +1635,6 @@ _DERIVED_FIELD_STALE_AUDIT_KEYS = (
     "production_mesh_certification_json",
     "source_body_mesh_certification_json",
 )
-
-
-def verify_body_artifact_bundle(body_grim: 'str') -> 'Dict[str, Any]':
-    """Validate one self-contained body GRIM and its embedded profile.
-
-    Mesh certification is a solve-time accuracy choice, not an authorization
-    token.  A base-mesh and a certified body therefore pass the same structural
-    checks here and may both be used by downstream feature workflows.
-    """
-
-    path = os.path.abspath(str(body_grim))
-    load_body_grim(path)
-    profile = load_body_profile_grim(path)
-    return {
-        "schema": "ghost.workflow.self-contained-body-grim.v1",
-        "body_grim": path,
-        "profile_points": int(len(profile)),
-    }
 
 
 def load_body_solver_diagnostics(
@@ -1993,168 +1906,6 @@ def _body_solver_metadata_json(
         },
         "samples": [],
     })
-
-
-def save_body_grim(bodies: 'Dict[float, Dict[str, Any]]', out_path: 'str', *,
-                   history: 'str' = "", source_path: 'str' = "",
-                   geometry_input_sha256: 'str' = "",
-                   solver_source_sha256: 'str' = "",
-                   runtime_environment_sha256: 'str' = "",
-                   run_solve_spec_sha256: 'str' = "",
-                   collection_source_sha256: 'str' = "",
-                   body_profile: 'Optional[np.ndarray]' = None,
-                   frequency_ghz: 'Optional[float]' = None,
-                   solver_diagnostics: 'Optional[Dict[float, Any]]' = None,
-                   requested_radar_grid: 'Optional[Dict[str, Any]]' = None) -> 'str':
-    """Write a BoR body solve as ONE .grim: aspect x 1 x frequency x [VV, HH].
-
-    The 3-D convention, like every BoR export: ``rcs_power`` = sigma = 4 pi |F|^2
-    in m^2 (dBsm), ``rcs_amp_real/imag`` = the field amplitude F, phase preserved.
-
-    THE AZIMUTH AXIS IS THE BoR ASPECT, not radar azimuth.  A body of revolution
-    is axisymmetric, so one polar angle from the axis is its whole angular
-    dependence and [0, 180] covers the sphere.  That aspect equals radar azimuth
-    ONLY when the body axis is horizontal AND you stay in the elevation-0 cut
-    (the waterline); off that cut a whole CONE of (az, el) looks shares one
-    aspect, which is what lets export_radar_grim fill a 2-D radar grid from this
-    1-D sweep.  The meaning is recorded in ``units["azimuth_meaning"]`` and in
-    ``history`` so the axis cannot be silently misread as azimuth downstream.
-    """
-    if not isinstance(bodies, dict) or "theta_deg" in bodies:
-        if frequency_ghz is None:
-            raise ValueError(
-                "A single BoR result has no frequency key; pass its physical "
-                "frequency explicitly as frequency_ghz.")
-        frequency_ghz = float(frequency_ghz)
-        if not math.isfinite(frequency_ghz) or frequency_ghz <= 0.0:
-            raise ValueError(
-                "frequency_ghz must be positive and finite for a single "
-                "BoR result.")
-        bodies = {frequency_ghz: bodies}
-    freqs = sorted(float(f) for f in bodies)
-    th = np.asarray(bodies[freqs[0]]["theta_deg"], dtype=float)
-    for f in freqs:
-        t = np.asarray(bodies[f]["theta_deg"], dtype=float)
-        if not np.array_equal(t, th):
-            raise ValueError(f"{f} GHz has a different aspect sweep from "
-                             f"{freqs[0]} GHz; one .grim needs one shared axis.")
-    amp = np.zeros((len(th), 1, len(freqs), 2), dtype=complex)
-    for kf, f in enumerate(freqs):
-        amp[:, 0, kf, 0] = np.asarray(bodies[f]["amp_vv"], dtype=complex)
-        amp[:, 0, kf, 1] = np.asarray(bodies[f]["amp_hh"], dtype=complex)
-
-    units = {"azimuth": "deg", "elevation": "deg", "frequency": "GHz",
-             "rcs_log_unit": "dBsm", "rcs_linear_quantity": "sigma_3d",
-             "azimuth_meaning": _BODY_AZ_MEANING}
-    # Power and phase come straight from the float64 components; the raw pair
-    # is stored as views of the field rather than copies.
-    amp_real, amp_imag = amp.real, amp.imag
-    stored_power = amp_real * amp_real
-    stored_power += amp_imag * amp_imag
-    stored_power *= 4.0 * math.pi
-    out = out_path if str(out_path).lower().endswith(".grim") else str(out_path) + ".grim"
-    payload = dict(
-        azimuths=th, elevations=np.array([0.0]), frequencies=np.asarray(freqs, float),
-        polarizations=np.asarray(["VV", "HH"], dtype=str),
-        polarization_alias_primary="VV,HH",
-        polarization_aliases_json=json.dumps(["VV", "HH"]),
-        rcs_power=stored_power.astype(np.float32),
-        rcs_phase=np.arctan2(amp_imag, amp_real).astype(np.float32),
-        rcs_domain="power_phase", power_domain="linear_rcs",
-        source_path=str(source_path),
-        history=(history or "save_body_grim: BoR body solve")
-                + f" | axis_frame: azimuth = {_BODY_AZ_MEANING}",
-        units=json.dumps(units),
-        phase_reference=BOR_BODY_PHASE_REFERENCE,
-        amplitude_convention=PHYSICAL_3D_AMPLITUDE_CONVENTION,
-        raw_complex_amplitude_preserved=True,
-        rcs_amp_real=amp_real,
-        rcs_amp_imag=amp_imag,
-        complex_field_domain=BOR_BODY_FIELD_DOMAIN)
-    if geometry_input_sha256:
-        payload["geometry_input_sha256"] = np.asarray(
-            str(geometry_input_sha256))
-    for key, value in (
-        ("solver_source_sha256", solver_source_sha256),
-        ("runtime_environment_sha256", runtime_environment_sha256),
-        ("run_solve_spec_sha256", run_solve_spec_sha256),
-        ("collection_source_sha256", collection_source_sha256),
-    ):
-        if value:
-            payload[key] = np.asarray(str(value))
-    if solver_diagnostics is not None:
-        payload["solver_metadata_json"] = np.asarray(
-            _body_solver_metadata_json(solver_diagnostics, freqs)
-        )
-    if requested_radar_grid is not None:
-        grid = dict(requested_radar_grid)
-        required = {
-            "azimuths_deg",
-            "elevations_deg",
-            "frequencies_ghz",
-            "axis_az_deg",
-            "axis_el_deg",
-        }
-        if set(grid) != required:
-            raise ValueError(
-                "requested_radar_grid must contain exactly "
-                + ", ".join(sorted(required))
-                + "."
-            )
-        requested_az, requested_el = validate_radar_grid(
-            grid["azimuths_deg"], grid["elevations_deg"]
-        )
-        requested_freqs = [float(value) for value in grid["frequencies_ghz"]]
-        if (
-            not requested_freqs
-            or not all(math.isfinite(value) and value > 0.0
-                       for value in requested_freqs)
-            or len(set(requested_freqs)) != len(requested_freqs)
-            or sorted(requested_freqs) != freqs
-        ):
-            raise ValueError(
-                "requested_radar_grid frequencies must uniquely match the "
-                "stored positive body frequencies."
-            )
-        requested_freqs = freqs
-        axis_az = float(grid["axis_az_deg"])
-        axis_el = float(grid["axis_el_deg"])
-        if (
-            not math.isfinite(axis_az)
-            or not math.isfinite(axis_el)
-            or not -90.0 <= axis_el <= 90.0
-        ):
-            raise ValueError(
-                "requested_radar_grid body-axis angles must be finite and "
-                "axis_el_deg must be in [-90, 90]."
-            )
-        payload["requested_radar_grid_json"] = np.asarray(json.dumps(
-            {
-                "schema": "ghost.workflow.requested-radar-grid.v1",
-                "azimuths_deg": requested_az,
-                "elevations_deg": requested_el,
-                "frequencies_ghz": requested_freqs,
-                "axis_az_deg": axis_az,
-                "axis_el_deg": axis_el,
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-        ))
-    if body_profile is not None:
-        profile = np.asarray(body_profile, dtype=float)
-        if (
-            profile.ndim != 2
-            or profile.shape[1] != 2
-            or len(profile) < 2
-            or not np.all(np.isfinite(profile))
-        ):
-            raise ValueError(
-                "body_profile must contain at least two finite rho_m,z_m rows."
-            )
-        payload["body_profile_rho_m"] = profile[:, 0].astype(np.float64)
-        payload["body_profile_z_m"] = profile[:, 1].astype(np.float64)
-    from ghost_backend.io.grim import _save_grim_npz
-    return _save_grim_npz(payload, out)
 
 
 def load_body_profile_grim(path: 'str', *, require_feature_surface: 'bool' = False) -> 'np.ndarray':
@@ -3140,33 +2891,6 @@ def _aspect_of(directions: 'np.ndarray', axis: 'np.ndarray') -> 'np.ndarray':
     return np.degrees(np.arccos(np.clip(d @ ax, -1.0, 1.0)))
 
 
-def directions_from_aspect_roll(aspects_deg: 'Sequence[float]',
-                                rolls_deg: 'Sequence[float]' = (0.0,),
-                                axis: 'Sequence[float]' = (0.0, 0.0, 1.0)
-                                ) -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]':
-    """Build unit COMING-FROM look directions on an (aspect x roll) grid for a
-    body whose axis is ``axis`` (default +z).  Roll spins the look about the
-    axis; a feature on one side is only seen over part of the roll circle.
-
-    Returns (directions [n,3], aspect_deg [n], roll_deg [n]) flattened.
-    """
-    ax = np.asarray(axis, dtype=float)
-    ax = ax / np.linalg.norm(ax)
-
-    seed = np.array([1.0, 0.0, 0.0]) if abs(ax[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
-    e1 = seed - (seed @ ax) * ax
-    e1 /= np.linalg.norm(e1)
-    e2 = np.cross(ax, e1)
-    asp = np.radians(np.asarray(aspects_deg, dtype=float))
-    rol = np.radians(np.asarray(rolls_deg, dtype=float))
-    A, R = np.meshgrid(asp, rol, indexing="ij")
-    A, R = A.ravel(), R.ravel()
-    d = (np.cos(A)[:, None] * ax[None, :]
-         + np.sin(A)[:, None] * (np.cos(R)[:, None] * e1[None, :]
-                                 + np.sin(R)[:, None] * e2[None, :]))
-    return d, np.degrees(A), np.degrees(R)
-
-
 def _point_shadow_facing_normals(points):
     """Skip front-face culling in ray tracing when any point is two-sided.
 
@@ -3204,7 +2928,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
     ``bor_result``  a solve_monostatic_rcs_bor / solve_bor result (needs
                     theta_deg + amp_vv + amp_hh), OR None for features only.
     ``placements``  list of dicts, each:
-                      {"delta": <path to delta/coef .grim OR SeamCoefficients>,
+                      {"delta": <path to a delta .grim OR SeamCoefficients>,
                        "perimeter": <path OR (n,2,3) array>,
                        "scale": <optional per-feature unit scale>,
                        "segment_normals": <optional (n,2,3) endpoint normals>,
@@ -3216,14 +2940,9 @@ def sum_features(bor_result: 'Dict[str, Any]',
                        "normal_fn": <optional callable overriding the body one>}
                     ``segment_normals`` is mutually exclusive with ``normal``
                     and ``normal_fn`` and is interpolated along each segment.
-                    A WING/FIN is a placement whose ``delta`` is a full-object
-                    airfoil coefficient, whose
-                    ``perimeter`` is the open span line (root -> tip), and which
-                    carries its OWN ``normal`` (the airfoil face normal) instead
-                    of the body surface normal.  Body-surface features omit
-                    ``normal`` and use the generatrix normal.
-    ``directions``  (n_dir, 3) unit COMING-FROM look directions (see
-                    directions_from_aspect_roll).
+                    Features on the body omit ``normal`` and use the generatrix
+                    normal.
+    ``directions``  (n_dir, 3) unit COMING-FROM look directions.
     ``normal_fn``   default surface-normal callable for placements that do not
                     carry their own; if None it is built from ``generatrix``.
 
@@ -3305,30 +3024,15 @@ def sum_features(bor_result: 'Dict[str, Any]',
         _check_cancel(cancel_check)
         line_label = str(pl.get("line_id", "")).strip() or str(placement_index)
         coef = pl["delta"]
-        if isinstance(coef, SeamCoefficients):
-            pass
-        elif isinstance(coef, (list, tuple)):
-            coef = load_coefficients_from_grim(
-                coef, frequency_ghz,
-                slant_correction=bool(pl.get("slant_correction", False)))
-        else:
-
-
+        if not isinstance(coef, SeamCoefficients):
             kind = str(pl.get("kind", "") or "").strip().lower()
-            if kind in ("delta", "seam", ""):
-                # No tag is needed: an untyped response is read as a seam
-                # response (the same coefficients as an object response).
-                coef = load_seam_from_grim(
-                    str(coef), frequency_ghz,
-                    delta_sign=float(pl.get("delta_sign", 1.0)),
-                    slant_correction=bool(pl.get("slant_correction", False)),
-                )
-            elif kind in ("object", "full", "coefficient"):
-                coef = load_coefficients_from_grim(
-                    str(coef), frequency_ghz,
-                    slant_correction=bool(pl.get("slant_correction", False)))
-            else:
-                raise ValueError(f"placement kind={kind!r}; use 'delta' or 'object'.")
+            if kind not in ("delta", "seam", ""):       # a response without a tag is read as a seam's
+                raise ValueError(f"placement kind={kind!r}; use 'delta'.")
+            coef = load_seam_from_grim(
+                str(coef), frequency_ghz,
+                delta_sign=float(pl.get("delta_sign", 1.0)),
+                slant_correction=bool(pl.get("slant_correction", False)),
+            )
         per = pl["perimeter"]
         if not isinstance(per, np.ndarray):
             per = read_perimeter_txt(str(per), scale=float(pl.get("scale", perimeter_scale)))
@@ -3727,163 +3431,6 @@ def _feature_export_progress_weights(
     if int(frequency_count) < 0:
         raise ValueError("frequency_count cannot be negative.")
     return point_shadow, line_shadow, per_frequency
-
-def export_signature_grim(out_path: 'str', *,
-                          bor_result: 'Optional[Dict[str, Any]]',
-                          placements: 'Sequence[Dict[str, Any]]',
-                          generatrix: 'np.ndarray',
-                          frequencies_ghz: 'Sequence[float]',
-                          aspects_deg: 'Sequence[float]',
-                          rolls_deg: 'Sequence[float]' = (0.0,),
-                          axis: 'Sequence[float]' = (0.0, 0.0, 1.0),
-                          mode: 'str' = "coherent",
-                          perimeter_scale: 'float' = 1.0,
-                          psi_tm_deg: 'Optional[float]' = None,
-                          psi_te_deg: 'Optional[float]' = None,
-                          points: 'Sequence[Dict[str, Any]]' = (),
-                          occluder=None,
-                          source_path: 'str' = "", history: 'str' = "") -> 'List[str]':
-    """Combine body + features over an
-    (aspect x roll x frequency) grid and write one .grim per channel (VV, HH,
-    VH), using the same physical field normalization as the radar exporter.
-
-    Axes are BODY-FRAME: ``azimuth`` = roll about the body axis, ``elevation``
-    = aspect from the canonical +z axis (0 = nose-on).  The legacy ``axis``
-    keyword accepts only a positive multiple of +z because the body field,
-    surface-normal callable, feature coordinates, and polarization basis all
-    share that frame.  This is NOT a radar az/el frame -- no
-    earth-vertical rotation is applied, so the VV/HH labels are the body's
-    meridian pols and avoid the radar-frame V/H swap trap. Use
-    ``export_radar_grim`` when a true radar-frame product is needed.
-
-    ``rcs_power`` always equals 4*pi times the squared magnitude of the stored
-    coherent ``rcs_amp_real/imag`` field.  If ``mode`` is hybrid or envelope,
-    that separately requested engineering estimate is stored under
-    ``combination_estimate_power``; it never replaces the physical field pair.
-    """
-    from ghost_backend.io.grim import _save_grim_npz
-
-
-    body_axis = np.array(axis, dtype=float, copy=True)
-    if (
-        body_axis.shape != (3,)
-        or not np.all(np.isfinite(body_axis))
-        or float(np.linalg.norm(body_axis)) <= 1.0e-12
-    ):
-        raise ValueError("axis must be one finite nonzero 3-vector.")
-    body_axis /= np.linalg.norm(body_axis)
-    if not np.allclose(
-        body_axis, np.asarray([0.0, 0.0, 1.0]), rtol=0.0, atol=1.0e-12
-    ):
-        raise ValueError(
-            "export_signature_grim supports only the canonical +z BoR axis. "
-            "Its body interpolation, surface normals, feature coordinates, "
-            "and polarization basis all share that frame; use "
-            "export_radar_grim for a rotated radar-frame product."
-        )
-
-    normal_fn = surface_of_revolution_normal(np.asarray(generatrix, dtype=float))
-    freqs = np.asarray([float(f) for f in frequencies_ghz], dtype=float)
-    asp = np.asarray([float(a) for a in aspects_deg], dtype=float)
-    rol = np.asarray([float(r) for r in rolls_deg], dtype=float)
-    n_a, n_r, n_f = len(asp), len(rol), len(freqs)
-
-    dirs, asp_flat, _ = directions_from_aspect_roll(
-        asp, rol, body_axis
-    )
-    chans = ("vv", "hh", "vh")
-
-    amp = {c: np.zeros((n_r, n_a, n_f), dtype=complex) for c in chans}
-    power = {c: np.zeros((n_r, n_a, n_f), dtype=float) for c in chans}
-    line_payload_cache = {}
-    line_visibility = (None,) * len(placements)
-    if occluder is not None and placements:
-        line_shadow_inputs = _reusable_line_shadow_inputs(
-            placements,
-            normal_fn=normal_fn,
-            perimeter_scale=perimeter_scale,
-        )
-        line_visibility = _precompute_line_shadow_visibility(
-            line_shadow_inputs, dirs, occluder
-        )
-    # Body shadowing is geometry, not frequency: trace it once for the whole
-    # sweep, as export_radar_grim does, instead of once per frequency.
-    point_visibility = None
-    if occluder is not None and points:
-        point_locations = np.asarray(
-            [point.get("shadow_location", point["location"])
-             for point in points], dtype=float
-        ).reshape(len(points), 3)
-        point_normals = _point_shadow_facing_normals(points)
-        if callable(getattr(occluder, "visible_many_packed", None)):
-            point_visibility = occluder.visible_many_packed(
-                point_locations, dirs, facing_normals=point_normals
-            )
-        else:
-            point_visibility = occluder.visible_many(point_locations, dirs).T
-    line_frame_cache = {}
-    for fi, f in enumerate(freqs):
-        frequency_placements = _prepared_line_placements_at_frequency(
-            placements, float(f), line_payload_cache
-        )
-        res = sum_features(_pick_body(bor_result, f), frequency_placements, dirs, float(f),
-                           normal_fn=normal_fn, mode=mode,
-                           perimeter_scale=perimeter_scale,
-                           psi_tm_deg=psi_tm_deg, psi_te_deg=psi_te_deg,
-                           points=points, occluder=occluder,
-                           retain_feature_amplitudes=False,
-                           _point_visibility_matrix=point_visibility,
-                           _line_visibility_matrices=line_visibility,
-                           _line_frame_cache=line_frame_cache)
-        for c in chans:
-            a = np.asarray(res[f"amp_{c}"]).reshape(n_a, n_r).T
-            s = np.asarray(res[f"sigma_{c}"]).reshape(n_a, n_r).T
-            amp[c][:, :, fi] = a
-            power[c][:, :, fi] = s
-
-    units = json.dumps({"azimuth": "deg", "elevation": "deg", "frequency": "GHz",
-                        "rcs_log_unit": "dBsm", "rcs_linear_quantity": "sigma_3d"})
-    aliases = {"vv": ["TE", "VV", "V", "VERTICAL"],
-               "hh": ["TM", "HH", "H", "HORIZONTAL"], "vh": ["VH", "HV"]}
-    root = out_path[:-5] if out_path.lower().endswith(".grim") else out_path
-    written: 'List[str]' = []
-    for c in chans:
-        A = amp[c][..., None]
-        A_real = A.real.astype(np.float64)
-        A_imag = A.imag.astype(np.float64)
-        A_stored = A_real.astype(float) + 1j * A_imag.astype(float)
-        P = 4.0 * math.pi * (
-            A_real.astype(float) ** 2 + A_imag.astype(float) ** 2)
-        P_est = power[c][..., None]
-        payload = {
-            "azimuths": rol, "elevations": asp, "frequencies": freqs,
-            "polarizations": np.asarray([c.upper()], dtype=str),
-            "polarization_alias_primary": c.upper(),
-            "polarization_aliases_json": json.dumps(aliases[c]),
-            "rcs_power": P.astype(np.float32),
-            "combination_estimate_power": P_est.astype(np.float32),
-            "combination_estimate_mode": np.asarray(str(mode)),
-            "combination_estimate_semantics": np.asarray(
-                "engineering/statistical estimate; not represented by rcs_amp"),
-            "rcs_phase": np.angle(A_stored).astype(np.float32),
-            "rcs_domain": "power_phase", "power_domain": "linear_rcs",
-            "source_path": source_path,
-            "history": (history + f" | feature_sum mode={mode} "
-                        "rcs_power_is_4pi_amp2=True "
-                        "estimate_key=combination_estimate_power "
-                        f"axis_frame=body(az=roll,el=aspect) "
-                        f"axis={tuple(float(x) for x in body_axis)}").strip(" |"),
-            "units": units,
-            "phase_reference": "origin=(0,0,0) vehicle frame, convention=exp(+jwt), "
-                               "coherent total far-field amplitude (body+features)",
-            "amplitude_convention": PHYSICAL_3D_AMPLITUDE_CONVENTION,
-            "raw_complex_amplitude_preserved": True,
-            "rcs_amp_real": A_real,
-            "rcs_amp_imag": A_imag,
-            "complex_field_domain": "coherent_body_plus_features_far_field_amplitude",
-        }
-        written.append(os.path.abspath(_save_grim_npz(payload, f"{root}_{c.upper()}")))
-    return written
 
 
 def _direction(az_deg: 'float', el_deg: 'float') -> 'np.ndarray':

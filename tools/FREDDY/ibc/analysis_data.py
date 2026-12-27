@@ -5,7 +5,7 @@ from dataclasses import dataclass, field, replace
 import hashlib
 from pathlib import Path
 
-from .compute import ETA0, build_uncertainty_scales, is_nominal_scale
+from .compute import ETA0
 from .inverse_performance import band_performance
 from .requirements import requirement_margin
 
@@ -69,23 +69,6 @@ def impedance_result(frequencies, capture, metrics, backing, context):
     part.lower, part.upper = {'TE': {key: low[:, None]}}, {'TE': {key: high[:, None]}}
     part.impedance_bounds = capture['impedance_bounds']
     return result
-
-
-def extra_polarization(compute_grid, uncertainty):
-    """Compute a separately labeled polarization and its systematic envelopes."""
-    import numpy as np
-    nominal = grid_metrics(compute_grid(1., 1., 1.))
-    lower, upper = {}, {}
-    if uncertainty.enabled:
-        lower = {k: v.copy() for k, v in nominal.items()}
-        upper = {k: v.copy() for k, v in nominal.items()}
-        for scales in build_uncertainty_scales(uncertainty):
-            if is_nominal_scale(*scales):
-                continue
-            changed = grid_metrics(compute_grid(*scales))
-            accumulate_grid_bounds(nominal, lower, upper, changed)
-            del changed
-    return nominal, lower, upper
 
 
 def accumulate_grid_bounds(nominal, lower, upper, changed):

@@ -113,16 +113,6 @@ def wedge_to_conic_basis_change(phi_deg, tau_deg):
     return np.einsum("...ia,...ja->...ij", old_basis, new_basis)
 
 
-def rotate_wedge_jones_to_conic(jones, phi_deg, tau_deg):
-    """Rotate monostatic Jones matrices from wedge-range to conic V/H."""
-
-    matrix = np.asarray(jones)
-    if matrix.shape[-2:] != (2, 2):
-        raise ValueError("Jones data must end with a 2x2 (receive, transmit) matrix")
-    change = wedge_to_conic_basis_change(phi_deg, tau_deg)
-    return np.einsum("...ia,...ij,...jb->...ab", change, matrix, change)
-
-
 def _jones_from_polarization_channels(
     field, polarizations, *, assume_missing_cross_pol_zero=False
 ):

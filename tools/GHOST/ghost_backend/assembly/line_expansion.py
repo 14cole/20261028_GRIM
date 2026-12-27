@@ -198,57 +198,6 @@ class SeamCoefficients:
         )
 
 
-def _amp_by_angle(result: 'Dict', tol: 'float' = 1e-6) -> 'Dict[float, complex]':
-    out: 'Dict[float, complex]' = {}
-    for s in result["samples"]:
-        ang = round(float(s["theta_inc_deg"]) / tol) * tol
-        out[ang] = complex(float(s["rcs_amp_real"]), float(s["rcs_amp_imag"]))
-    return out
-
-
-def seam_coefficients_from_2d(featured_snapshot: 'Dict',
-                              smooth_snapshot: 'Dict',
-                              frequency_ghz: 'float',
-                              phi_deg: 'Sequence[float]',
-                              geometry_units: 'str' = "meters",
-                              material_base_dir: 'Optional[str]' = None,
-                              label: 'str' = "",
-                              solver_kwargs: 'Optional[Dict]' = None) -> 'SeamCoefficients':
-    """Solve the featured and smooth cross-sections and difference them.
-
-    Both snapshots MUST share a mesh everywhere except at the feature (same
-    primitive endpoints outside the disturbed region) or the difference is
-    dominated by discretization noise rather than by the joint.
-    """
-    from ghost_backend.twod.solver import solve_monostatic_rcs_2d_certified
-
-    kw = dict(solver_kwargs or {})
-    angles = [float(a) for a in phi_deg]
-    shared = dict(
-        frequencies_ghz=[float(frequency_ghz)],
-        elevations_deg=angles,
-        geometry_units=geometry_units,
-        material_base_dir=material_base_dir,
-        **kw,
-    )
-    featured = solve_monostatic_rcs_2d_certified(
-        geometry_snapshot=featured_snapshot, **shared
-    )
-    smooth = solve_monostatic_rcs_2d_certified(
-        geometry_snapshot=smooth_snapshot, **shared
-    )
-    featured_channels = featured.get("co_solved_samples", {}) or {}
-    smooth_channels = smooth.get("co_solved_samples", {}) or {}
-    dA: 'Dict[str, np.ndarray]' = {}
-    for pol, exported in (("TM", "HH"), ("TE", "VV")):
-        fa = _amp_by_angle({"samples": featured_channels.get(exported, [])})
-        sa = _amp_by_angle({"samples": smooth_channels.get(exported, [])})
-        dA[pol] = np.array([fa[round(a / 1e-6) * 1e-6] - sa[round(a / 1e-6) * 1e-6]
-                            for a in angles], dtype=complex)
-    return SeamCoefficients(float(frequency_ghz), np.array(angles, dtype=float),
-                            dA["TM"], dA["TE"], label=label)
-
-
 def read_perimeter_txt(path: 'str', scale: 'float' = 1.0) -> 'np.ndarray':
     """Read a segmented perimeter file: one segment per line,
 
@@ -295,11 +244,6 @@ def read_perimeter_txt(path: 'str', scale: 'float' = 1.0) -> 'np.ndarray':
     return arr
 
 
-def is_closed_loop(segments: 'np.ndarray', tol_rel: 'float' = 1e-6) -> 'bool':
-    span = float(np.max(np.abs(segments))) or 1.0
-    return bool(np.linalg.norm(segments[-1, 1] - segments[0, 0]) <= tol_rel * span)
-
-
 def surface_of_revolution_normal(generatrix: 'np.ndarray') -> 'Callable[[np.ndarray], np.ndarray]':
     """Outward-normal callable for the skin drawn by a BoR generatrix.
 
@@ -342,38 +286,6 @@ def surface_of_revolution_normal(generatrix: 'np.ndarray') -> 'Callable[[np.ndar
         return np.column_stack([n_rho * np.cos(phi), n_rho * np.sin(phi), n_z])
 
     return normals
-
-
-def perimeter_surface_deviation(segments: 'np.ndarray',
-                                generatrix: 'np.ndarray',
-                                samples_per_segment: 'int' = 33) -> 'float':
-    """Max sampled distance from a perimeter chord to the revolved surface.
-
-    A polygonized outline of a curved door cuts chords inside the skin; this
-    is the preflight number to compare against lambda/50 before trusting the
-    placement phase.  Sampling only endpoints misses the chord sag entirely,
-    because those endpoints are normally the points deliberately placed on the
-    skin.
-    """
-    gen = np.asarray(generatrix, dtype=float)
-    p0, p1 = gen[:-1], gen[1:]
-    seg = p1 - p0
-    seg_len2 = np.sum(seg ** 2, axis=1)
-    if np.any(seg_len2 <= 0.0):
-        raise ValueError("generatrix has a zero-length segment.")
-    per = np.asarray(segments, dtype=float)
-    if per.ndim != 3 or per.shape[1:] != (2, 3):
-        raise ValueError("segments must have shape (n, 2, 3).")
-    ns = max(3, int(samples_per_segment))
-    u = np.linspace(0.0, 1.0, ns)
-    pts = (per[:, 0, None, :] +
-           u[None, :, None] * (per[:, 1, None, :] - per[:, 0, None, :]))
-    pts = pts.reshape(-1, 3)
-    q = np.column_stack([np.hypot(pts[:, 0], pts[:, 1]), pts[:, 2]])
-    t = np.clip(((q[:, None, :] - p0[None, :, :]) * seg[None, :, :]).sum(-1)
-                / seg_len2[None, :], 0.0, 1.0)
-    foot = p0[None, :, :] + t[:, :, None] * seg[None, :, :]
-    return float(np.sqrt(np.min(np.sum((q[:, None, :] - foot) ** 2, axis=-1), axis=1)).max())
 
 
 def _pol_unit_vectors(d: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray]':

@@ -123,24 +123,16 @@ NORMAL_TOL_DEG = 15.0
 
 # =============================================================================
 
-from ghost_backend.assembly.fields import prepare_point_pattern
 from ghost_backend.assembly.workflow import (
     LINE_CSV_COLUMNS,
     LINE_PLACEMENT_SCHEMA,
     POINT_CSV_COLUMNS,
     POINT_PLACEMENT_SCHEMA,
     FeatureAssemblyRequest,
-    _sample_perimeter as _workflow_sample_perimeter,
-    compute_skin_limit,
     execute_feature_assembly,
     prepare_feature_assembly,
-    prepare_line_placements,
-    prepare_point_placements,
-    read_line_placement_csv,
-    read_point_placement_csv,
     resolve_path,
     unit_vector,
-    validate_normal_tolerance,
 )
 
 
@@ -157,73 +149,6 @@ def _unit(value, label):
     """Compatibility alias for the shared finite-vector validation."""
 
     return unit_vector(value, label)
-
-
-def _skin_limit(frequencies_ghz):
-    """Compatibility wrapper using the settings-block tolerances."""
-
-    return compute_skin_limit(
-        frequencies_ghz,
-        skin_tol_m=SKIN_TOL_M,
-        skin_phase_tol_deg=SKIN_PHASE_TOL_DEG,
-    )
-
-
-def _normal_tolerance():
-    """Compatibility wrapper using the settings-block normal tolerance."""
-
-    return validate_normal_tolerance(NORMAL_TOL_DEG)
-
-
-def _placement_rows(path):
-    """Read the strict point CSV relative to PROJECT_ROOT."""
-
-    return read_point_placement_csv(path, base_dir=PROJECT_ROOT)
-
-
-def _line_rows(path):
-    """Read the strict line CSV relative to PROJECT_ROOT."""
-
-    return read_line_placement_csv(path, base_dir=PROJECT_ROOT)
-
-
-def _sample_perimeter(perimeter, samples_per_segment=33):
-    return _workflow_sample_perimeter(perimeter, samples_per_segment)
-
-
-def _line_placements(profile, surface, scale, limit, wavelength):
-    """Prepare line placements using the configured datasets and locations."""
-
-    return prepare_line_placements(
-        profile,
-        surface,
-        coordinate_scale=scale,
-        skin_limit_m=limit,
-        wavelength_m=wavelength,
-        normal_tolerance_deg=_normal_tolerance(),
-        locations_csv=LINE_FEATURE_LOCATIONS_CSV,
-        datasets=LINE_FEATURE_DATASETS,
-        base_dir=PROJECT_ROOT,
-    )
-
-
-def _compact_points(profile, surface, scale, limit, wavelength):
-    """Prepare point placements using the configured datasets and locations."""
-
-    return prepare_point_placements(
-        profile,
-        surface,
-        coordinate_scale=scale,
-        skin_limit_m=limit,
-        wavelength_m=wavelength,
-        normal_tolerance_deg=_normal_tolerance(),
-        locations_csv=POINT_FEATURE_LOCATIONS_CSV,
-        datasets=POINT_FEATURE_DATASETS,
-        base_dir=PROJECT_ROOT,
-        # Passing the module attribute preserves existing callers/tests that
-        # patch place_features.prepare_point_pattern.
-        pattern_loader=prepare_point_pattern,
-    )
 
 
 def _validation_policy():
