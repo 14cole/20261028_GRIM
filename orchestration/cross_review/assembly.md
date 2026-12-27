@@ -2,9 +2,9 @@
 
 Read [the rules](README.md) first.
 
-**Files:** `GRIM_Backend/assembly`; in `tools/GHOST/ghost_backend`: `assembly`, without the files of the [PO solver](po_solver.md), and `geometry/{line_visibility,occlusion,surface,orientation}.py`
-**Guide:** `GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md` and `WEDGE_TO_CONIC_CONVENTION.md`; the formulas are in `tools/GHOST/NUMERICAL_METHODS.md`, from "2-D to 3-D line phase" to "Wings that the body mesh contains"
-**Tests:** `tools/GHOST/tests/test_assembly_{features,grim,mesh}.py`
+**Files:** `GRIM_Backend/assembly` with its folder `calculation`, and `GRIM_Backend/geometry`; in `tools/GHOST/ghost_backend`: `assembly/{fields,line_expansion,components}.py` and `geometry/{line_visibility,occlusion,triangle_tree}.py`
+**Guide:** `GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md` and `WEDGE_TO_CONIC_CONVENTION.md`; the formulas are in `tools/GHOST/NUMERICAL_METHODS.md`, "2-D to 3-D line phase", and in `ASSEMBLY_WORKFLOW.md`, "How a mirror image counts"
+**Tests:** `GRIM_Backend/tests/test_assembly_{features,grim,mesh}.py`
 **Updates:** UPD-013, 014, 028, 042, 057, 060, 095 to 098, 100
 
 The tab puts a vehicle together from files: the response of a body, points and lines on its skin with their own responses, and wings from 2-D sections.

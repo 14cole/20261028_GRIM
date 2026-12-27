@@ -39,6 +39,7 @@ New: `GRIM_Backend/docs/PO_SOLVER_METHOD.md` says how the PO solver calculates. 
 | GRIM without a GHOST folder | The same messages as before |
 | Time to open the window and each tab ([every_tab.py](every_tab.py) opens them) | The same: window 1.3 s, PO Solver 0.16 s, Assembly 0.48 s, GHOST 0.39 s |
 | Every moved module imported first and alone, without Qt | Works |
+| Every name that the code takes from GRIM's own modules ([names.py](../../checks/names.py)) | All exist: 5,857 imports, of which 2,283 only run inside a function, and 1,624 uses such as `workflow.name` |
 | GHOST's own packages | 25 files fewer, exactly the moved ones |
 | Links and file names in the guides, spelling, line ends | Nothing found |
 | Open work of a session, merged with the move | git carries changes in moved files to the new places without a conflict |

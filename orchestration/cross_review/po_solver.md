@@ -2,9 +2,9 @@
 
 Read [the rules](README.md) first.
 
-**Files:** `GRIM_Backend/po`; in `tools/GHOST/ghost_backend`: `assembly/{mesh_estimate,coated_skin,ray_view,estimate_advice}.py` and `geometry/{exodus,orientation,occlusion,surface,triangle_tree,quality}.py`
-**Guide:** `GRIM_Backend/docs/PO_SOLVER.md`; the formulas are in `tools/GHOST/NUMERICAL_METHODS.md`, "Body estimate from a mesh (PO Solver tab)"
-**Tests:** `tools/GHOST/tests/test_{po_solver,assembly_mesh,assembly_surface_files}.py`
+**Files:** `GRIM_Backend/po` with its folder `calculation`, and `GRIM_Backend/geometry`; in `tools/GHOST/ghost_backend/geometry`: `{occlusion,triangle_tree}.py`
+**Guide:** `GRIM_Backend/docs/PO_SOLVER.md`; the formulas are in `PO_SOLVER_METHOD.md`
+**Tests:** `GRIM_Backend/tests/test_{po_solver,assembly_mesh,assembly_round_body,assembly_surface_files}.py`
 **Updates:** UPD-043, 045, 053, 058, 059, 061, 063, 065, 068, 070, 073, 078, 089, 093, 099, 100. The board lists them under Assembly and PO Solver.
 
 The tab is new. It computes what a body returns to the radar from its surface mesh, by physical optics with edges and bounces: an approximation, whose limits the guide names.

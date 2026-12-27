@@ -45,5 +45,6 @@ Little: about 800 of 240,000 lines, not worth a cleanup of its own.
     python passed_on.py CHECKOUT before.txt               # imports that nobody fetches from there
     python twins.py CHECKOUT twins.json 5                 # duplicates
     python cut.py CHECKOUT                                # imports that would point the wrong way
+    python ../../checks/names.py CHECKOUT                 # every import and every module.name exists
     python removed.py BEFORE AFTER OUT.md                 # what a change took out, from two commits
     python move.py CHECKOUT                               # the move itself, from main 8ff791bb
