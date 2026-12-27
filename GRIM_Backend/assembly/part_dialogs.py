@@ -17,6 +17,7 @@ from .line_table import LineTable
 from .mirror_choice import MirrorChoice
 from .pieces import piece_name
 from .placed_points import COLUMNS as COPY_COLUMNS
+from .stand_up_choice import StandUpChoice
 from .vehicle_ui import DIFFERENCES
 
 CSV_FILTER = "Points (*.csv);;All files (*)"
@@ -227,9 +228,11 @@ class SolidDialog(_PartDialog):
             "in Plotting.")
         self.csv.setToolTip(COPIES_HINT)
         self.csv.edit.setPlaceholderText(IN_PLACE_TEXT)
+        self.stand_up = StandUpChoice(self)
         for label, field in (
-                ("3-D response:", self.pickers["response"]), ("Without the gap:", self.pickers["without_gap"]),
-                ("Points CSV:", self.csv), ("Name:", self.name_edit), ("", self.mirror), ("", self.onto_surface)):
+                ("3-D response:", self.pickers["response"]), ("", self.stand_up),
+                ("Without the gap:", self.pickers["without_gap"]), ("Points CSV:", self.csv),
+                ("Name:", self.name_edit), ("", self.mirror), ("", self.onto_surface)):
             form.addRow(label, field)
 
     def _needs_pair(self, response):
@@ -245,6 +248,13 @@ class SolidDialog(_PartDialog):
         around = self.form.isRowVisible(self.pickers["without_gap"])
         self.form.setRowVisible(self.csv, copies or not around)
         self.form.setRowVisible(self.mirror, copies)
+        lies = copies and "on its side" in response_traits(self.pickers["response"].path())
+        self.form.setRowVisible(self.stand_up, lies)
+        if not lies:
+            self.stand_up.show_state(False, True)
         if not copies:
             self.form.setRowVisible(self.onto_surface, False)
         self.adjustSize()
+
+    def entries(self) -> dict:
+        return {**super().entries(), "stand_up": self.stand_up.box.isChecked()}

@@ -101,18 +101,21 @@ def piece_problem(piece: Mapping[str, Any], *, base_dir: str | None = None, body
 
 
 @lru_cache(maxsize=64)
-def _placed_problem(path, _size, _modified):
+def _placed_problem(path, stand_up, _size, _modified):
     from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 
     try:
-        load_placed_response(path)
+        load_placed_response(path, stand_up=stand_up)
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         return str(exc).removeprefix("Part '': ").rstrip(".")
     return ""
 
 
-def placed_problem(response, *, base_dir: str | None = None) -> str:
-    """Why a response can't stand at the points of a CSV, where it is seen turned, or an empty string."""
+def placed_problem(response, *, base_dir: str | None = None, stand_up: bool = False) -> str:
+    """Why a response can't stand at the points of a CSV, where it is seen turned, or an empty string.
+
+    ``stand_up`` is for a round part that GHOST solved lying on its side.
+    """
 
     from GRIM_Backend.assembly.model import _resolved_user_path
 
@@ -120,4 +123,4 @@ def placed_problem(response, *, base_dir: str | None = None) -> str:
     if not source.is_file():
         return f"{Path(response).name} was not found"
     stat = source.stat()
-    return _placed_problem(str(source), stat.st_size, stat.st_mtime_ns)
+    return _placed_problem(str(source), stand_up, stat.st_size, stat.st_mtime_ns)

@@ -40,6 +40,7 @@ from GRIM_Backend.assembly.model import (
     format_assembly_work_estimate,
     solved_mesh,
 )
+from GRIM_Backend.assembly.gaps import response_traits
 from GRIM_Backend.assembly.pieces import piece_name
 from GRIM_Backend.assembly.recipe import read_feature_assembly_recipe, write_feature_assembly_recipe
 from GRIM_Backend.assembly.values import MIRROR_AXES, FeatureAssemblyValues, kept_turn_text, normalize_response_settings
@@ -247,17 +248,21 @@ class Vehicle:
     def values(self) -> FeatureAssemblyValues:
         return self._parts.model.values
 
-    def add_3d_part(self, response, points_csv="", *, name="", mirror=False, onto_surface=False) -> str:
+    def add_3d_part(self, response, points_csv="", *, name="", mirror=False, onto_surface=False,
+                    stand_up=False) -> str:
         """Add a 3-D part: a copy at each point of the CSV. Without a CSV it stays where it was solved.
 
-        ``mirror`` is "x", "y" or "z", the axis across which to add the other side. Returns what was
+        ``mirror`` is "x", "y" or "z", the axis across which to add the other side. ``stand_up`` turns a
+        round part that GHOST solved lying on its side, see **Stand it up** in the tab. Returns what was
         added, in words.
         """
 
         self._parts.add_part(dict(
             response=self._file(response), points_csv=self._file(points_csv), without_gap="", mirror=self._axis(mirror),
-            name=name or piece_name(response), onto_surface=onto_surface))
-        return self._parts.said
+            name=name or piece_name(response), onto_surface=onto_surface, stand_up=stand_up))
+        lies = points_csv and not stand_up and "on its side" in response_traits(self._file(response))
+        return self._parts.said + (
+            " GHOST solved this part lying on its side. With stand_up=True it is stood up." if lies else "")
 
     def add_line(self, response, points_csv, *, name="", without_gap="", mirror=False, flip_drawing=False,
                  correct_slant=False, onto_surface=False) -> str:

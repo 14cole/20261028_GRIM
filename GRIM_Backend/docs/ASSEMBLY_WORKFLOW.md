@@ -224,6 +224,13 @@ part was solved elsewhere, select the subtracted file in Plotting, choose **Phas
 where the middle of the part meets the outer skin in that solve, such as 0, 0, 0.1 in. Save the new
 dataset and use that file. The build says how far it was moved.
 
+For a round part, GHOST's round-body page is enough. Draw it with the skin at z = 0 and its outer end up,
+and solve azimuths 0 to 90 degrees at elevation 0, with and without the part. GHOST lays the axis of
+the part flat, while on the vehicle it has to point out of the skin. GRIM says "GHOST solved this part
+lying on its side." and never turns it by itself: check **Stand it up** next to the message. The top of the
+drawing, azimuth 0 in GHOST, then points outward, and the one sweep gives all looks. The box is
+on the part's page too. Leave it unchecked if you turned the part already.
+
 The CSV has one row per copy, in the vehicle's units and the axes of the mesh:
 
 ```
@@ -579,6 +586,7 @@ vehicle.add_line("seam.grim", "seam.csv", mirror="x", correct_slant=True)
 vehicle.build("rocket_vehicle.grim")
 ```
 
+`add_3d_part(..., stand_up=True)` stands up a round part that GHOST solved lying on its side.
 `build` also writes `rocket_vehicle.assembly.json`, which the tab opens. `vehicle.values` holds the
 other settings of the tab. [`build_headless.py`](../assembly/example/build_headless.py) is a complete script.
 

@@ -593,7 +593,7 @@ if GUI_AVAILABLE:
             settings = self._response_settings.get(dataset_id, {})
             dialog = _ResponseModelDialog(self.kind, dataset_id, settings, self.parent())
             if dialog.exec() == QDialog.Accepted:
-                kept = {key: settings[key] for key in ("mirror", "flip_drawing") if key in settings}
+                kept = {key: settings[key] for key in ("mirror", "flip_drawing", "stand_up") if key in settings}
                 self.set_response_settings(dataset_id, {**dialog.settings(), **kept})
 
         def set_dataset_ids(

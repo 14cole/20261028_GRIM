@@ -42,10 +42,11 @@ def normalize_response_settings(value: Any, kind: str) -> dict[str, dict[str, An
         if not isinstance(dataset_id, str) or not dataset_id.strip() or not isinstance(settings, Mapping):
             raise ValueError(f"{kind.capitalize()} response settings require a dataset ID and settings object.")
         if kind == "point":
-            one_sided = settings.get("one_sided", True)
-            if not isinstance(one_sided, bool):
-                raise ValueError(f"Point response {dataset_id}: one_sided must be true or false.")
-            result[dataset_id] = {"one_sided": one_sided, "mirror": mirror_axis(
+            switches = {"one_sided": settings.get("one_sided", True), "stand_up": settings.get("stand_up", False)}
+            for key, switch in switches.items():
+                if not isinstance(switch, bool):
+                    raise ValueError(f"Point response {dataset_id}: {key} must be true or false.")
+            result[dataset_id] = {**switches, "mirror": mirror_axis(
                 settings.get("mirror", False), f"Point response {dataset_id}:")}
         else:
             normalized = {}

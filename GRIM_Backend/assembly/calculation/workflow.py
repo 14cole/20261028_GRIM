@@ -2047,9 +2047,13 @@ def prepare_point_placements(
     prepare_shadow_origins: 'bool' = False,
     cancel_check: 'Optional[Callable[[], bool]]' = None,
     mirrored_datasets: 'Optional[Mapping[str, str]]' = None,
+    standing_datasets: 'Sequence[str]' = (),
     questions: 'Optional[list[str]]' = None,
 ) -> 'tuple[list[dict[str, Any]], list[dict[str, Any]]]':
-    """Validate and prepare compact 3-D point-feature placements."""
+    """Validate and prepare compact 3-D point-feature placements.
+
+    ``standing_datasets`` are round parts to stand up, as GHOST solved them lying on their side.
+    """
 
     if locations_csv is None:
         if enabled_point_placement_ids:
@@ -2134,6 +2138,7 @@ def prepare_point_placements(
                 str(dataset),
                 delta_sign=1.0,
                 assume_missing_cross_pol_zero=False,
+                **({"stand_up": True} if dataset_id in standing_datasets else {}),
             )
         pattern = patterns[dataset_id]
         if "_mirror_of" in row:
@@ -3965,8 +3970,8 @@ def bor_shadow_triangles(profile, *, max_sag_m, normal_tolerance_deg):
 
 
 from GRIM_Backend.assembly.calculation.body_axes import (
-    MESH_AXES_AZIMUTH_DEG, attitudes_of_parts, counts_as_phi, recorded_azimuth, rests_on_an_assumption,
-    turn_from_mesh,
+    MESH_AXES_AZIMUTH_DEG, attitudes_of_parts, counts_as_phi, file_lies_on_its_side, recorded_azimuth,
+    rests_on_an_assumption, turn_from_mesh,
 )
 from GRIM_Backend.assembly.calculation.pieces import active_pieces, bind_pieces, piece_record
 from GRIM_Backend.assembly.calculation.preparation import (
@@ -3991,7 +3996,7 @@ def _normalized_response_settings(settings, *, kind):
     for dataset_id, values in settings.items():
         if not isinstance(dataset_id, str) or not isinstance(values, Mapping):
             raise TypeError(f"{kind} response settings need string dataset IDs and setting objects.")
-        switches = ("mirror", "flip_drawing") if kind == "line" else ("mirror",)
+        switches = ("mirror", "flip_drawing" if kind == "line" else "stand_up")
         unknown = set(values) - set(defaults) - set(switches)
         if unknown:
             raise ValueError(f"Unknown {kind} response settings for {dataset_id!r}: {sorted(unknown)}")
@@ -4045,9 +4050,9 @@ def _apply_response_settings(request, placements):
         for placement, record in zip(items, records):
             dataset_id = str(record["dataset_id"])
             controls = dict(defaults, **configured.get(dataset_id, {}))
-            # The mirror images are placements of their own by now, and flipped lines are turned.
+            # The mirror images are placements of their own by now. Lines are flipped, and parts stood up.
             placement.update({key: value for key, value in controls.items()
-                              if key not in ("mirror", "flip_drawing")})
+                              if key not in ("mirror", "flip_drawing", "stand_up")})
             record["response_settings"] = dict(controls)
             effective[kind][dataset_id] = controls
     return effective
@@ -4113,6 +4118,18 @@ def _moved_part_notes(sources):
                 if key in archive.files}, source)[1])
         if moved:
             notes.append(RecordNote(f"{Path(source).name} was {moved}. Its origin is now there."))
+    return notes
+
+
+def _lying_part_notes(records, settings):
+    """Which round parts GHOST solved lying on their side, and whether they are stood up."""
+
+    notes = []
+    for dataset_id, source in {str(record["dataset_id"]): str(record["dataset"]) for record in records}.items():
+        if source.casefold().endswith(".grim") and file_lies_on_its_side(source):
+            stood = settings.get(dataset_id, {}).get("stand_up", False)
+            notes.append(RecordNote(f"GHOST solved {Path(source).name} lying on its side. "
+                                    f"It is {'stood up' if stood else 'placed that way'}."))
     return notes
 
 
@@ -4412,6 +4429,7 @@ def prepare_feature_assembly(
             "Parts solved in 3-D come without validation evidence in a response library.")
     pre_validation_warnings.extend(_moved_part_notes(
         record["dataset"] for record in placements.line_records + placements.point_records))
+    pre_validation_warnings.extend(_lying_part_notes(placements.point_records, request.point_response_settings))
 
     if embedded_grid is None and (placements.lines or placements.points):
         surface_digest = sources.prepared_source_sha256[str(sources.surface_path)]

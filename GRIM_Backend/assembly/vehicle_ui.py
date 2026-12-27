@@ -20,6 +20,7 @@ from .gaps import (
     sort_pair, subtract_gap,
 )
 from .line_points import csv_kind
+from .pieces import placed_problem
 
 REVIEW = ("review", "")
 DIFFERENCES = {"difference", "parts only"}      # traits of a response that holds only what is added
@@ -299,6 +300,7 @@ class VehicleAssemblyUiMixin:
         from .part_dialogs import COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT
         from .line_table import LineTable
         from .mirror_choice import MirrorChoice
+        from .stand_up_choice import StandUpChoice
 
         page = layout.parentWidget()
         host = QWidget(page)
@@ -313,11 +315,15 @@ class VehicleAssemblyUiMixin:
             file_filter="GRIM response (*.grim);;All files (*)", allow_loaded_dataset=True, parent=host)
         response.setToolTip("What this part adds: the solution with it less the one without it.")
         response.editing_finished.connect(lambda: self._part_response_chosen(kind))
+        stand_up = None
         if kind == "line":
             form.addRow("Points CSV:", points)
             form.addRow("2-D response:", response)
         else:
             form.addRow("3-D response:", response)
+            stand_up = StandUpChoice(host)
+            stand_up.changed.connect(lambda on: self._change_part_settings(kind, stand_up=on))
+            form.addRow("", stand_up)
             form.addRow("Points CSV:", points)
         placement = QLabel(host)
         placement.setWordWrap(True)
@@ -376,7 +382,7 @@ class VehicleAssemblyUiMixin:
         self.vehicle_feature_controls[kind] = {
             "form": host, "csv": points, "response": response, "placement": placement,
             "single": single, "notice": notice, "fix": fix, "mirror": mirror, "flip": flip, "lines": lines,
-            "model": model, "info": info, "unread": unread,
+            "model": model, "info": info, "unread": unread, "stand_up": stand_up,
         }
 
     def _build_next_step_bar(self, outer):
@@ -672,6 +678,12 @@ class VehicleAssemblyUiMixin:
         controls["fix"].setEnabled(unlocked)
         if kind == "point":
             controls["model"].setCurrentIndex(0 if settings.get("one_sided", True) else 1)
+            lies = bool(part.source) and "on its side" in response_traits(
+                part.source, base_dir=self.model.values.base_dir)
+            standing = settings.get("stand_up", False)
+            controls["stand_up"].show_state(standing, lies)
+            controls["stand_up"].setVisible(lies or standing)
+            controls["stand_up"].setEnabled(unlocked)
         else:
             words, in_full = mapping.line_model_words(name)
             controls["model"].setText(words)
@@ -763,7 +775,8 @@ class VehicleAssemblyUiMixin:
         return list(found.items())
 
     def _narrow_responses(self):
-        """(part key, what to do) for the parts in use whose response lacks a frequency of the body."""
+        """(part key, what to do) for the parts in use whose response lacks a frequency of the body, or can't
+        be used as **Stand it up** is set."""
 
         values = self.model.values
         wanted = values.study_frequencies_ghz or frequencies_ghz(values.base_grim, base_dir=values.base_dir)
@@ -772,7 +785,16 @@ class VehicleAssemblyUiMixin:
                     ("point", self.model.active_point_dataset_ids(), values.point_datasets),
                     ("line", self.model.active_line_dataset_ids(), values.line_datasets))
                 for name in names
-                if (problem := frequency_problem(files.get(name, ""), wanted, base_dir=values.base_dir))]
+                if (problem := frequency_problem(files.get(name, ""), wanted, base_dir=values.base_dir)
+                    or kind == "point" and self._lying_problem(name))]
+
+    def _lying_problem(self, name):
+        values = self.model.values
+        response, stand_up = values.point_datasets.get(name, ""), values.point_response_settings.get(
+            name, {}).get("stand_up", False)
+        traits = response_traits(response, base_dir=values.base_dir)
+        return placed_problem(response, base_dir=values.base_dir, stand_up=stand_up) if traits and (
+            stand_up or "on its side" in traits) else ""
 
     def loose_places(self):
         """Where the points and lines that the view shows are too far off the surface, in meters."""
