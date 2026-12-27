@@ -17,7 +17,10 @@ p = Probe('assembly', paths=('tools/GHOST',))
 
 from GRIM_Backend.datasets.grid import RcsGrid
 from ghost_backend.assembly import fields, workflow
-from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
+try:
+    from ghost_backend.assembly.expand_wing_sections import expand_wing_sections
+except ImportError:
+    expand_wing_sections = None         # a wing belongs in the body's mesh since the wing part is gone
 
 C0, INCH = 299792458., .0254
 POLS = ('VV', 'HH', 'VH')
@@ -442,52 +445,53 @@ def rod_truth(view, ghz, behind=None, slanted=False, side=1):
     return line_truth(view, ghz, root, tip, tm, te, behind)
 
 
-with p.step('write the wing sections'):
-    turn = -2 * np.pi * np.arange(48) / 48
-    # A 48-sided polygon with the area of the circle.
-    grow = np.sqrt(2 * np.pi / 48 / np.sin(2 * np.pi / 48))
-    section_file('rod.geo', ROD_RADIUS * grow * np.column_stack([np.cos(turn), np.sin(turn)]))
-    section_file('fin.geo', np.array([[-.05, 0], [-.02, .012], [.05, 0], [-.02, -.004]]))
+if expand_wing_sections:
+    with p.step('write the wing sections'):
+        turn = -2 * np.pi * np.arange(48) / 48
+        # A 48-sided polygon with the area of the circle.
+        grow = np.sqrt(2 * np.pi / 48 / np.sin(2 * np.pi / 48))
+        section_file('rod.geo', ROD_RADIUS * grow * np.column_stack([np.cos(turn), np.sin(turn)]))
+        section_file('fin.geo', np.array([[-.05, 0], [-.02, .012], [.05, 0], [-.02, -.004]]))
 
-with p.step('rod wing'):
-    found, _ = wing('rod.grim', [dict(ROD, geometry='rod.geo')])
-    p.value('rod wing, field', found)
-    near('rod wing matches the exact cylinder series', found[:, :, 0], rod_truth(looks(AZ, EL), 3.), 1e-3)
-    inches, _ = wing('rod_inches.grim', [dict(geometry='rod.geo', normal=UP, **{key: np.divide(ROD[key], INCH) for key in ('root', 'tip')})],
-                     coordinate_units='inches')
-    near('rod wing placed in inches is the same', inches, found, 1e-9)
-    turned, _ = wing('rod_turned.grim', [dict(ROD, geometry='rod.geo')],
-                     **dict(zip(('axis_az_deg', 'axis_el_deg', 'roll_deg'), NOSE)))
-    near('rod wing at an attitude is exact', turned[:, :, 0], rod_truth(looks(AZ, EL, NOSE), 3.), 1e-3)
+    with p.step('rod wing'):
+        found, _ = wing('rod.grim', [dict(ROD, geometry='rod.geo')])
+        p.value('rod wing, field', found)
+        near('rod wing matches the exact cylinder series', found[:, :, 0], rod_truth(looks(AZ, EL), 3.), 1e-3)
+        inches, _ = wing('rod_inches.grim', [dict(geometry='rod.geo', normal=UP, **{key: np.divide(ROD[key], INCH) for key in ('root', 'tip')})],
+                         coordinate_units='inches')
+        near('rod wing placed in inches is the same', inches, found, 1e-9)
+        turned, _ = wing('rod_turned.grim', [dict(ROD, geometry='rod.geo')],
+                         **dict(zip(('axis_az_deg', 'axis_el_deg', 'roll_deg'), NOSE)))
+        near('rod wing at an attitude is exact', turned[:, :, 0], rod_truth(looks(AZ, EL, NOSE), 3.), 1e-3)
 
-with p.step('rod wing behind a body of revolution'):
-    found, advice = wing('rod_hidden.grim', [dict(ROD, geometry='rod.geo')], body_grim='spindle.grim')
-    added = found - field('spindle.grim')
-    p.value('rod wing behind a body, added field', added)
-    near('rod wing behind a body: only the visible length adds', added[:, :, 0],
-         rod_truth(looks(AZ, EL, NOSE), 3., behind_spindle), 5e-3)
-    p.text('rod wing behind a body, advice', advice)
-    p.text('rod wing on a body without a shape, advice', wing('rod_deck.grim', [dict(ROD, geometry='rod.geo')], body_grim='body.grim')[1])
+    with p.step('rod wing behind a body of revolution'):
+        found, advice = wing('rod_hidden.grim', [dict(ROD, geometry='rod.geo')], body_grim='spindle.grim')
+        added = found - field('spindle.grim')
+        p.value('rod wing behind a body, added field', added)
+        near('rod wing behind a body: only the visible length adds', added[:, :, 0],
+             rod_truth(looks(AZ, EL, NOSE), 3., behind_spindle), 5e-3)
+        p.text('rod wing behind a body, advice', advice)
+        p.text('rod wing on a body without a shape, advice', wing('rod_deck.grim', [dict(ROD, geometry='rod.geo')], body_grim='body.grim')[1])
 
-with p.step('rod wing with the slant correction'):
-    # The suite reads solves half a radian apart linearly, good to 1 %. Leaving the correction out is 10 % off.
-    found, _ = wing('rod_slanted.grim', [dict(ROD, geometry='rod.geo')], az=AZ[::2], el=[10.], oblique=True, oblique_max_tilt_deg=85.)
-    p.value('rod wing with the slant correction, field', found)
-    near('slant correction matches the exact series', found[:, :, 0], rod_truth(looks(AZ[::2], [10.]), 3., slanted=True), 1e-2)
+    with p.step('rod wing with the slant correction'):
+        # The suite reads solves half a radian apart linearly, good to 1 %. Leaving the correction out is 10 % off.
+        found, _ = wing('rod_slanted.grim', [dict(ROD, geometry='rod.geo')], az=AZ[::2], el=[10.], oblique=True, oblique_max_tilt_deg=85.)
+        p.value('rod wing with the slant correction, field', found)
+        near('slant correction matches the exact series', found[:, :, 0], rod_truth(looks(AZ[::2], [10.]), 3., slanted=True), 1e-2)
 
-with p.step('mirrored tapered wing with corners'):
-    stations = [dict(geometry='fin.geo', root=(.1, -.1, 0), tip=(.25, -.12, .01), normal=UP),
-                dict(geometry='fin.geo', root=(.25, -.12, .01), tip=(.4, -.2, .03), normal=UP)]
-    root_corner = dict(fold_start=(.1, -.05, 0), fold_end=(.1, .15, 0), n_wing=UP, n_body=(1, 0, 0), face_width=.08)
-    az = np.arange(0., 360., 15.)
-    plain, _ = wing('fins.grim', stations, az=az, el=[0., 30.], mirror=True, section_angle_step_deg=1.)
-    both, advice = wing('fins_corner.grim', stations, az=az, el=[0., 30.], mirror=True, section_angle_step_deg=1., corners=[root_corner])
-    p.value('mirrored wing, field', plain)
-    p.value('corners of a mirrored wing, field', both - plain)
-    p.text('mirrored wing with corners, advice', advice)
-    near('a mirrored wing looks the same from left and right', both, both[-np.arange(len(az))] * [1, 1, -1], 1e-6)
-    p.check('looking from the left gives another field without the mirror image',
-            np.abs(plain - wing('fin.grim', stations, az=az, el=[0., 30.], section_angle_step_deg=1.)[0]).max() > .1 * np.abs(plain).max())
+    with p.step('mirrored tapered wing with corners'):
+        stations = [dict(geometry='fin.geo', root=(.1, -.1, 0), tip=(.25, -.12, .01), normal=UP),
+                    dict(geometry='fin.geo', root=(.25, -.12, .01), tip=(.4, -.2, .03), normal=UP)]
+        root_corner = dict(fold_start=(.1, -.05, 0), fold_end=(.1, .15, 0), n_wing=UP, n_body=(1, 0, 0), face_width=.08)
+        az = np.arange(0., 360., 15.)
+        plain, _ = wing('fins.grim', stations, az=az, el=[0., 30.], mirror=True, section_angle_step_deg=1.)
+        both, advice = wing('fins_corner.grim', stations, az=az, el=[0., 30.], mirror=True, section_angle_step_deg=1., corners=[root_corner])
+        p.value('mirrored wing, field', plain)
+        p.value('corners of a mirrored wing, field', both - plain)
+        p.text('mirrored wing with corners, advice', advice)
+        near('a mirrored wing looks the same from left and right', both, both[-np.arange(len(az))] * [1, 1, -1], 1e-6)
+        p.check('looking from the left gives another field without the mirror image',
+                np.abs(plain - wing('fin.grim', stations, az=az, el=[0., 30.], section_angle_step_deg=1.)[0]).max() > .1 * np.abs(plain).max())
 
 
 def corner(twist=0., open_by=0., at=(.3, .1, .2), length=.4, width=.1):
@@ -500,32 +504,33 @@ def corner(twist=0., open_by=0., at=(.3, .1, .2), length=.4, width=.1):
                 n_wing=np.cos(half) * d + np.sin(half) * across, n_body=np.cos(half) * d - np.sin(half) * across)
 
 
-with p.step('corner reflector'):
-    az, el = np.arange(260., 341., 10.), np.array([10., 25., 40., 55., 70.])
-    stub = [dict(geometry='rod.geo', root=(0, 0, 0), tip=(0, .1, 0), normal=UP)]
+if expand_wing_sections:
+    with p.step('corner reflector'):
+        az, el = np.arange(260., 341., 10.), np.array([10., 25., 40., 55., 70.])
+        stub = [dict(geometry='rod.geo', root=(0, 0, 0), tip=(0, .1, 0), normal=UP)]
 
-    def with_stub(**options):
-        """The corners are added to the field of a short rod, which is taken off again. It need not be fine."""
-        return wing('corner.grim', stub, az=az, el=el, section_angle_step_deg=20., **options)
+        def with_stub(**options):
+            """The corners are added to the field of a short rod, which is taken off again. It need not be fine."""
+            return wing('corner.grim', stub, az=az, el=el, section_angle_step_deg=20., **options)
 
-    without, _ = with_stub()
-    peak = np.sqrt(2) * .1 * .4 / (C0 / 3e9)                 # sigma = 8 pi a^2 L^2 / lambda^2
-    for word, options in (('square', {}), ('twisted 45 deg', dict(twist=45.)), ('twisted 20 deg', dict(twist=20.)), ('open by 8 deg', dict(open_by=8.))):
-        found, advice = with_stub(corners=[corner(**options)])
-        added = found - without
-        p.value(f'corner {word}, field', added)
-        p.text(f'corner {word}, advice', advice)
-        if 'open_by' not in options:
-            # Two bounces flip the field across the fold: VV = -HH, and VH appears as the fold twists.
-            t = 2 * np.radians(options.get('twist', 0.))
-            truth = peak * np.array([-np.cos(t), np.cos(t), np.sin(t)])
-            seen = added[4, 2, 0]
-            turn = np.vdot(truth, seen) / peak ** 2             # main leaves the absolute phase open
-            near(f'corner {word}: size and polarization at the bisector', seen, turn / abs(turn) * truth, 1e-3)
-    moved = with_stub(corners=[corner(at=np.array([.1, .25, .3]))])[0] - without
-    step = np.exp(2j * wavenumber(3.) * (looks(az, el)[0] @ [-.2, .15, .1]))
-    square = with_stub(corners=[corner()])[0] - without
-    near('moving a corner turns its phase', moved[:, :, 0], square[:, :, 0] * step[..., None], 1e-6)
+        without, _ = with_stub()
+        peak = np.sqrt(2) * .1 * .4 / (C0 / 3e9)                 # sigma = 8 pi a^2 L^2 / lambda^2
+        for word, options in (('square', {}), ('twisted 45 deg', dict(twist=45.)), ('twisted 20 deg', dict(twist=20.)), ('open by 8 deg', dict(open_by=8.))):
+            found, advice = with_stub(corners=[corner(**options)])
+            added = found - without
+            p.value(f'corner {word}, field', added)
+            p.text(f'corner {word}, advice', advice)
+            if 'open_by' not in options:
+                # Two bounces flip the field across the fold: VV = -HH, and VH appears as the fold twists.
+                t = 2 * np.radians(options.get('twist', 0.))
+                truth = peak * np.array([-np.cos(t), np.cos(t), np.sin(t)])
+                seen = added[4, 2, 0]
+                turn = np.vdot(truth, seen) / peak ** 2             # main leaves the absolute phase open
+                near(f'corner {word}: size and polarization at the bisector', seen, turn / abs(turn) * truth, 1e-3)
+        moved = with_stub(corners=[corner(at=np.array([.1, .25, .3]))])[0] - without
+        step = np.exp(2j * wavenumber(3.) * (looks(az, el)[0] @ [-.2, .15, .1]))
+        square = with_stub(corners=[corner()])[0] - without
+        near('moving a corner turns its phase', moved[:, :, 0], square[:, :, 0] * step[..., None], 1e-6)
 
 
 # --- a recipe saved by main, from the command line ---------------------------
@@ -954,32 +959,33 @@ with p.step('a point off the skin in the tab'):
     near('tab: wider tolerances let it through where it stands', build('off.grim') - BODY,
          np.stack([point_truth(looks(AZ, EL), f, [off], behind_block) for f in GHZ], 2), 1e-3)
 
-with p.step('a mirrored wing in the tab'):
-    start_vehicle(mesh=None)
-    p.files.append([p.work / 'rod.geo'])
-    ends = [np.divide(ROD[key], INCH) for key in ('root', 'tip')]
-    if hasattr(panel, 'wing_page'):
-        panel.add_part_actions['wing'].trigger()
-        page = panel.wing_page
-        for column, end in enumerate(ends, 1):
-            page.table.item(0, column).setText(', '.join(repr(float(v)) for v in end))
-        choose(page.geometry_units, 'meters')
-        page.mirror.setChecked(True)
-        settle()
-        total = build('wing.grim')
-    else:
-        next(a for a in panel.more_tools_button.menu().actions() if a.text().startswith('Wing')).trigger()
-        panel.wing_add_button.click()
-        for column, value in enumerate(np.concatenate(ends), 1):
-            panel.wing_table.item(0, column).setText(repr(float(value)))
-        choose(panel.wing_geometry_units, 'meters')
-        panel.wing_mirror.setChecked(True)
-        browse(panel.wing_output_picker, 'wing.grim')
-        total = build('wing.grim', press=panel.wing_build_button)
-        p.text('tab, wing messages', panel.wing_result_label.text())
-    p.value('tab, total field with a mirrored wing', total)
-    near('tab: a mirrored rod wing is exact', total - BODY,
-         np.stack([sum(rod_truth(looks(AZ, EL), f, side=side) for side in (1, -1)) for f in GHZ], 2), 1e-3)
+if expand_wing_sections:
+    with p.step('a mirrored wing in the tab'):
+        start_vehicle(mesh=None)
+        p.files.append([p.work / 'rod.geo'])
+        ends = [np.divide(ROD[key], INCH) for key in ('root', 'tip')]
+        if hasattr(panel, 'wing_page'):
+            panel.add_part_actions['wing'].trigger()
+            page = panel.wing_page
+            for column, end in enumerate(ends, 1):
+                page.table.item(0, column).setText(', '.join(repr(float(v)) for v in end))
+            choose(page.geometry_units, 'meters')
+            page.mirror.setChecked(True)
+            settle()
+            total = build('wing.grim')
+        else:
+            next(a for a in panel.more_tools_button.menu().actions() if a.text().startswith('Wing')).trigger()
+            panel.wing_add_button.click()
+            for column, value in enumerate(np.concatenate(ends), 1):
+                panel.wing_table.item(0, column).setText(repr(float(value)))
+            choose(panel.wing_geometry_units, 'meters')
+            panel.wing_mirror.setChecked(True)
+            browse(panel.wing_output_picker, 'wing.grim')
+            total = build('wing.grim', press=panel.wing_build_button)
+            p.text('tab, wing messages', panel.wing_result_label.text())
+        p.value('tab, total field with a mirrored wing', total)
+        near('tab: a mirrored rod wing is exact', total - BODY,
+             np.stack([sum(rod_truth(looks(AZ, EL), f, side=side) for side in (1, -1)) for f in GHZ], 2), 1e-3)
 
 # --- the tree that adds whole responses --------------------------------------
 # Response files are dropped on a root. Each one is added as a field or as a power.

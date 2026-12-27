@@ -316,7 +316,11 @@ with p.step('open the GHOST tab'):
                 return found[0]
         raise LookupError(f'{kind} is not in any tab')
 
-    editor, runner, expander = page('GeometryTab'), page('SolverTab'), page('LineExpansionTab')
+    editor, runner = page('GeometryTab'), page('SolverTab')
+    try:
+        expander = page('LineExpansionTab')
+    except LookupError:                 # gone, since Assembly expands lines on a vehicle
+        expander = None
     ghost = page('GhostWorkspace')
     p.text('GHOST pages', ' | '.join(ghost.tabText(i) for i in range(ghost.count())))
 
@@ -797,73 +801,74 @@ def set_row(table, row, first, values):
         table.item(row, column).setText(str(value))
 
 
-with p.step('line expansion: straight and chained sections'):
-    ghost.setCurrentWidget(expander)
-    spar = write_geo('spar', [('skin 2', '2 0 0 0 0', ring(SPAR, SIDES, SPAR_AT))])
-    track, (first, last) = MODELS / 'path.csv', np.array(SLANTED[:2])
-    track.write_text(''.join('%.12g, %.12g, %.12g, 0, 0.2, 1\n' % tuple(point) for point in (first, .7 * first + .3 * last, last)))
-    p.files.append([spar])
-    expander.add_button.click()
-    set_row(expander.section_table, 0, 1, np.ravel(LEVEL))
-    p.files.extend([spar, track])
-    expander.import_path_button.click()
-    p.text('line expansion, table of sections', expander.status_label.text() + '\n' + cells(expander.section_table))
-    choose(expander.coordinate_units, 'meters')
-    choose(expander.geometry_units, 'meters')
-    expander.angle_step.setValue(1.)
-    grid_fields = [expander.grid_fields[key] for key in ('frequencies_ghz', 'azimuths_deg', 'elevations_deg')]
-    fill(zip(grid_fields, ('2', '0:340:20', '-35, 0, 20')))
-    azimuths, elevations = np.arange(0., 360., 20.), np.array([-35., 0., 20.])
-    two, grid = expand('sections')
-    p.text('line expansion, file', f'{list(map(str, grid.polarizations))} {grid.units}')
-    truth = wire(2., *LEVEL, azimuths, elevations) + wire(2., *SLANTED, azimuths, elevations)
-    p.check('expanded wires follow the closed form', np.array_equal(grid.azimuths, azimuths) and np.array_equal(grid.elevations, elevations)
-            and worst(two, truth) < 2e-3, worst(two, truth))
+if expander is not None:
+    with p.step('line expansion: straight and chained sections'):
+        ghost.setCurrentWidget(expander)
+        spar = write_geo('spar', [('skin 2', '2 0 0 0 0', ring(SPAR, SIDES, SPAR_AT))])
+        track, (first, last) = MODELS / 'path.csv', np.array(SLANTED[:2])
+        track.write_text(''.join('%.12g, %.12g, %.12g, 0, 0.2, 1\n' % tuple(point) for point in (first, .7 * first + .3 * last, last)))
+        p.files.append([spar])
+        expander.add_button.click()
+        set_row(expander.section_table, 0, 1, np.ravel(LEVEL))
+        p.files.extend([spar, track])
+        expander.import_path_button.click()
+        p.text('line expansion, table of sections', expander.status_label.text() + '\n' + cells(expander.section_table))
+        choose(expander.coordinate_units, 'meters')
+        choose(expander.geometry_units, 'meters')
+        expander.angle_step.setValue(1.)
+        grid_fields = [expander.grid_fields[key] for key in ('frequencies_ghz', 'azimuths_deg', 'elevations_deg')]
+        fill(zip(grid_fields, ('2', '0:340:20', '-35, 0, 20')))
+        azimuths, elevations = np.arange(0., 360., 20.), np.array([-35., 0., 20.])
+        two, grid = expand('sections')
+        p.text('line expansion, file', f'{list(map(str, grid.polarizations))} {grid.units}')
+        truth = wire(2., *LEVEL, azimuths, elevations) + wire(2., *SLANTED, azimuths, elevations)
+        p.check('expanded wires follow the closed form', np.array_equal(grid.azimuths, azimuths) and np.array_equal(grid.elevations, elevations)
+                and worst(two, truth) < 2e-3, worst(two, truth))
 
-with p.step('line expansion: base and mirror image'):
-    base = RcsGrid(azimuths, elevations, np.array([2.]), ['VV', 'HH'], rcs=point_targets(azimuths, elevations, [2.]), units=grid.units)
-    base.save(str(MODELS / 'base.grim'))
-    fill([(field, '') for field in grid_fields] + [(expander.body_edit, str(MODELS / 'base.grim'))])
-    expander.mirror.setChecked(True)
-    total, _ = expand('mirrored on a base')
-    images = wire(2., *LEVEL, -azimuths, elevations) + wire(2., *SLANTED, -azimuths, elevations)     # x -> -x leaves VV and HH alone
-    added = total - np.moveaxis(base.rcs[:, :, 0], -1, 0)
-    p.check('base, wires and mirror images add up', worst(added, (truth + images)[:2]) < 2e-3, worst(added, (truth + images)[:2]))
-    expander.body_edit.clear()
-    expander.mirror.setChecked(False)
+    with p.step('line expansion: base and mirror image'):
+        base = RcsGrid(azimuths, elevations, np.array([2.]), ['VV', 'HH'], rcs=point_targets(azimuths, elevations, [2.]), units=grid.units)
+        base.save(str(MODELS / 'base.grim'))
+        fill([(field, '') for field in grid_fields] + [(expander.body_edit, str(MODELS / 'base.grim'))])
+        expander.mirror.setChecked(True)
+        total, _ = expand('mirrored on a base')
+        images = wire(2., *LEVEL, -azimuths, elevations) + wire(2., *SLANTED, -azimuths, elevations)     # x -> -x leaves VV and HH alone
+        added = total - np.moveaxis(base.rcs[:, :, 0], -1, 0)
+        p.check('base, wires and mirror images add up', worst(added, (truth + images)[:2]) < 2e-3, worst(added, (truth + images)[:2]))
+        expander.body_edit.clear()
+        expander.mirror.setChecked(False)
 
-with p.step('line expansion: oblique correction and corner'):
-    select_rows(expander.section_table, 1, 2)
-    expander.remove_button.click()
-    expander.oblique.setChecked(True)
-    expander.oblique_solves.setValue(4)
-    fill(zip(grid_fields, ('2', '0, 10, 20', '0, 45')))
-    alone, _ = expand('oblique')
-    truth = wire(2., *LEVEL, [0., 10., 20.], [0., 45.], oblique=True)
-    p.check('obliquely lit wire follows the closed form', worst(alone[:2], truth[:2]) < 1e-2, worst(alone[:2], truth[:2]))
-    expander.add_corner_button.click()
-    width, length = .3, .8      # a floor and a wall that open to the nose and upward
-    set_row(expander.corner_table, 0, 0, (-length / 2, 0, 0, length / 2, 0, 0, 0, 0, 1, 0, 1, 0, width))
-    cornered, _ = expand('oblique with a corner')
-    corner = (cornered - alone)[:2, 0, 1]       # seen along its bisector
-    dihedral = 8 * np.pi * (width * length / (C0 / 2e9)) ** 2
-    p.check('the corner on its bisector is a dihedral', np.allclose(np.abs(corner) ** 2, dihedral, rtol=1e-6), np.abs(corner) ** 2 / dihedral)
+    with p.step('line expansion: oblique correction and corner'):
+        select_rows(expander.section_table, 1, 2)
+        expander.remove_button.click()
+        expander.oblique.setChecked(True)
+        expander.oblique_solves.setValue(4)
+        fill(zip(grid_fields, ('2', '0, 10, 20', '0, 45')))
+        alone, _ = expand('oblique')
+        truth = wire(2., *LEVEL, [0., 10., 20.], [0., 45.], oblique=True)
+        p.check('obliquely lit wire follows the closed form', worst(alone[:2], truth[:2]) < 1e-2, worst(alone[:2], truth[:2]))
+        expander.add_corner_button.click()
+        width, length = .3, .8      # a floor and a wall that open to the nose and upward
+        set_row(expander.corner_table, 0, 0, (-length / 2, 0, 0, length / 2, 0, 0, 0, 0, 1, 0, 1, 0, width))
+        cornered, _ = expand('oblique with a corner')
+        corner = (cornered - alone)[:2, 0, 1]       # seen along its bisector
+        dihedral = 8 * np.pi * (width * length / (C0 / 2e9)) ** 2
+        p.check('the corner on its bisector is a dihedral', np.allclose(np.abs(corner) ** 2, dihedral, rtol=1e-6), np.abs(corner) ** 2 / dihedral)
 
-with p.step('line expansion: cancel and refusals'):
-    kept = MODELS / 'oblique with a corner.grim'
-    before = kept.read_bytes()
-    expander.run_button.click()
-    expander.cancel_button.click()
-    p.pump(lambda: not expander.job_is_running(), what='the expansion to stop')
-    p.text('line expansion, canceled', expander.status_label.text())
-    for case, field, value in (('backward sweep', grid_fields[1], '20:0:5'), ('steep axis', expander.attitude_fields['axis_el_deg'], '95'),
-                               ('no output', expander.output_edit, '')):
-        good = field.text()
-        field.setText(value)
+    with p.step('line expansion: cancel and refusals'):
+        kept = MODELS / 'oblique with a corner.grim'
+        before = kept.read_bytes()
         expander.run_button.click()
-        p.pump(lambda: not expander.job_is_running(), what='the refusal')
-        p.text(f'line expansion refusal, {case}', expander.status_label.text())
-        field.setText(good)
-    p.check('canceling and refusals keep the earlier file', kept.read_bytes() == before)
+        expander.cancel_button.click()
+        p.pump(lambda: not expander.job_is_running(), what='the expansion to stop')
+        p.text('line expansion, canceled', expander.status_label.text())
+        for case, field, value in (('backward sweep', grid_fields[1], '20:0:5'), ('steep axis', expander.attitude_fields['axis_el_deg'], '95'),
+                                   ('no output', expander.output_edit, '')):
+            good = field.text()
+            field.setText(value)
+            expander.run_button.click()
+            p.pump(lambda: not expander.job_is_running(), what='the refusal')
+            p.text(f'line expansion refusal, {case}', expander.status_label.text())
+            field.setText(good)
+        p.check('canceling and refusals keep the earlier file', kept.read_bytes() == before)
 
 p.finish()
