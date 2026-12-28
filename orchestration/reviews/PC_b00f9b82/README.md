@@ -34,14 +34,18 @@ The label of a sheet lies on its dashed line, as the PC reported. With a sheet o
 
 ![A stack with five sheets in FREDDY's picture of the layers, now and with the trial](layer_labels.png)
 
-**Cause:** in `LayerPreview` (`ibc/ui.py`) a sheet has a row of 6 dots, and its label needs about 14. In the trial the row is as high as the label, the line stops on both sides of it, and it has the color of the page's text.
+**Cause:** in `LayerPreview` (`ibc/ui.py`) a sheet has a row of 6 dots, and its label needs about 14. In the trial the row is as high as the label, the line stops on both sides of it, and it has the color of the page's text. In a stack of sheets alone, the sheets share the whole height.
+
+[layer_labels.py](layer_labels.py) draws three stacks in all four themes.
 
 ## 3. Small points
 
 - **FREDDY, Inverse Design:** in a window 1366 wide the line about the selected candidate is cut off without dots. FREDDY's own `ElidedLabel` does it right (in the trial).
-- **FREDDY on Windows:** a thin white line stands after "Ready" in the status bar and looks like a text cursor. Windows draws it around every item there; `QStatusBar::item {{ border: none; }}` takes it away (in the trial, not yet seen on Windows).
+- **FREDDY on Windows:** a thin white line stands after "Ready" in the status bar and looks like a text cursor. Windows draws it around every item there; `QStatusBar::item {{ border: none; }}` takes it away (in the trial).
 - **Plotting, Dark theme:** the arrow of **Sector Stats** touches the last letter, as in 27f42d0b. For the next update of Plotting: `QToolButton[popupMode="1"]` in `ui/theme.py` needs room for the arrow on its right.
 - **GHOST on Windows:** after Cancel, the console may show "OSError: handle is closed" from Python's own `multiprocessing/queues.py`. It does no harm; the run ends and the next one works.
+
+The trial also ran in the real window on GitHub's Windows 10 and 11, with [on_windows.py](on_windows.py): 55 of 55 checks right on each. The pictures from there showed that the last of several sheets alone lost its label; that is corrected, and so far drawn on Linux only.
 
 Not checked on the PC: files dragged with the real mouse out of an Explorer window onto the Assembly tab.
 

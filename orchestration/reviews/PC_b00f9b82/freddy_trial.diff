@@ -84,7 +84,7 @@ index 7e1dfc07..e7414b78 100644
          writer.writerow(['case','layer_index_1based','polarization','incidence_deg','frequency_ghz',
                           'nominal_reflection_db','minimum_reflection_db','maximum_reflection_db','thickness_combinations',
 diff --git a/tools/FREDDY/ibc/ui.py b/tools/FREDDY/ibc/ui.py
-index f777abbc..c87d0445 100644
+index f777abbc..05ccabf8 100644
 --- a/tools/FREDDY/ibc/ui.py
 +++ b/tools/FREDDY/ibc/ui.py
 @@ -21,7 +21,7 @@ import scipy.optimize as _scipy_optimize
@@ -104,18 +104,20 @@ index f777abbc..c87d0445 100644
          QStatusBar QLabel {{ color: {colors['muted_text']}; }}
          QFrame#NavRail {{
              background-color: {colors['field_bg']};
-@@ -2240,7 +2241,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
+@@ -2240,7 +2241,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
          n = len(self.layers)
          n_bulk = sum(1 for layer in self.layers if not layer.is_sheet)
          n_sheet = n - n_bulk
 -        sheet_h = 6.0
 +        small_font = QFont(base_font)
 +        small_font.setPointSize(8)
-+        sheet_h = min(QFontMetrics(small_font).height() + 2.0, (y1 - y0) / n)
++        sheet_h = (y1 - y0) / n                # sheets alone share the whole height
++        if n_bulk > 0:
++            sheet_h = min(QFontMetrics(small_font).height() + 2.0, sheet_h)
          stack_h = y1 - y0 - n_sheet * sheet_h
          if n_bulk > 0:
              min_h = min(22.0, stack_h / max(float(n_bulk), 1.0))
-@@ -2271,19 +2274,20 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
+@@ -2271,19 +2276,20 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                  pen.setWidth(2)
                  pen.setStyle(Qt.CustomDashLine)
                  pen.setDashPattern([6, 3])
@@ -139,7 +141,7 @@ index f777abbc..c87d0445 100644
 +                painter.setPen(QColor(colors["preview_text"]))  # it stands on the ground, not on a layer
                  painter.drawText(
 -                    QRectF(x0, mid - 7 - small_h / 2.0, x1 - x0, small_h),
-+                    QRectF(x0, y, x1 - x0, layer_h),
++                    QRectF(x0, y, x1 - x0, yn - y),
                      Qt.AlignHCenter | Qt.AlignVCenter,
                      label,
                  )
