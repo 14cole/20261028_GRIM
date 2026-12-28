@@ -4,14 +4,12 @@
       {
         "version": "UPD-151,UPD-148,UPD-153,UPD-154,UPD-155,UPD-156,UPD-157,UPD-158,UPD-159+UPD-155/test_without_fonts.diff+UPD-156/no_lock.diff",
         "part": "tests",
-        "only": "test_assembly_mesh,test_assembly_round_body,test_po_solver"
+        "only": "3/3"
       }
     ]
   },
   "ghost": {
-    "version": [
-      "UPD-151,UPD-148,UPD-153,UPD-154,UPD-155,UPD-156,UPD-157,UPD-158,UPD-159+UPD-155/test_without_fonts.diff+UPD-156/no_lock.diff"
-    ]
+    "version": []
   },
   "random": {
     "version": []
