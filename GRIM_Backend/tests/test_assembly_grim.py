@@ -37,7 +37,7 @@ try:
     )
     from GRIM_Backend.assembly import (
         headless, interference, interference_page, panel as panel_module,
-        response_comparison, skin_view, status_colors,
+        response_comparison, skin_view, status_colors, vehicle_file,
     )
     from GRIM_Backend.assembly.folders import PartFolders
     from GRIM_Backend.assembly.gaps import response_traits, sort_pair
@@ -396,6 +396,12 @@ class SavedVehicles(BuildFiles):
         self.assertTrue(headless.Vehicle(file("rocket.grim"), flip_normals=True).values.flip_surface_normals)
         settings = vehicle.values.line_response_settings["seam"]
         self.assertEqual((settings["mirror"], settings["slant_correction"]), ("x", True))
+        # The settings that add_line has no word for are changed in values, also where nothing was chosen.
+        plain = headless.Vehicle(file("rocket.grim"))
+        plain.add_line(file("seam.grim"), file("seam.csv"))
+        plain.values.line_response_settings["seam"]["grazing_taper_deg"] = 10.0
+        kept = read_feature_assembly_recipe(plain.save(file("plain"))).values.line_response_settings["seam"]
+        self.assertEqual((kept["grazing_taper_deg"], kept["mirror"]), (10.0, False))
         built = vehicle.build(file("study"))
         self.assertEqual(Path(built.output_path).name, "study.grim")
         again = run_recipe(file("study.assembly.json"))
@@ -3124,6 +3130,13 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(panel.vehicle_title.text(), "Vehicle: copy (not saved)")
         self.saves_as("third")
         self.assertEqual((output(), saved("third")), ("mine.grim", "mine.grim"))
+        # study.json is another vehicle than study.assembly.json, with points and lines of its own.
+        lines = lambda name: Path(read_feature_assembly_recipe(self.dir / name).values.line_locations_csv)
+        first, text = lines("study.assembly.json"), lines("study.assembly.json").read_bytes()
+        panel._change_part_settings("line", mirror="x")
+        self.saves_as("study.json")
+        self.assertEqual((lines("study.assembly.json"), first.read_bytes()), (first, text))
+        self.assertNotEqual(lines("study.json"), first)
         self.saves_as("body")
         self.assertEqual(output(), "body_vehicle.grim")
         panel.save_vehicle_action.trigger()                                     # and into its own file, without a window
@@ -3169,6 +3182,62 @@ class PanelGuidance(BuildFiles):
         write_point_response(self.dir / "seam.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
         self.drop("study.assembly.json")
         self.assertEqual(panel.status_label.text(), "seam.grim changed since this vehicle was saved.")
+
+    def test_recent_vehicles_on_a_server_that_does_not_answer(self):
+        """Nothing is asked of it, as each question can take 20 seconds, and it stays in the list."""
+        panel, away = self.panel, Path(tempfile.gettempdir()).anchor + "server_that_is_away"
+        self.body_and_mesh()
+        self.saves_as("study")
+        text = (self.dir / "study.assembly.json").read_text(encoding="utf-8")
+        there = json.loads(text)
+        there["values"]["base_grim"] = f"{away}/far.grim"
+        panel._draft_path.parent.mkdir(parents=True, exist_ok=True)
+        panel._draft_path.with_name("left.assembly.json").write_text(json.dumps(there), encoding="utf-8")
+        panel._draft_path.with_name("odd.assembly.json").write_text("[]", encoding="utf-8")      # not from GRIM
+        panel._remember_vehicle(f"{away}/their.assembly.json")
+        asked, stat = [], os.stat
+
+        def noted(path, *rest, **more):
+            if "server_that_is_away" in str(path):
+                asked.append(str(path))
+            return stat(path, *rest, **more)
+
+        panel._new_vehicle()
+        with mock.patch.object(os, "stat", noted), mock.patch.object(os, "lstat", noted):
+            listed = list(self.recent())
+            panel._remember_vehicle(self.dir / "study.assembly.json")
+        self.assertEqual((sorted(listed), asked), (["far, not saved (when)", "study", "their"], []))
+        with mock.patch.object(os.path, "isdir", return_value=False):       # its share can't be reached
+            self.recent()["their"].trigger()
+        self.assertIn("was not found", panel.status_label.text())
+        self.assertIn("their", self.recent())
+
+    def test_work_is_kept_whatever_was_typed_last(self):
+        """A number by halves does not cost the vehicle, and it is unsaved until another one is there."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        self.set_checked("seam", Qt.Unchecked)
+        kept = self.parts()
+        panel.body_turn.setText("-")
+        panel._new_vehicle()
+        self.wait()
+        self.assertEqual((panel.body_turn.text(), len(self.parts())), ("", 1))
+        self.recent()["body, not saved (when)"].trigger()
+        self.wait()
+        self.assertEqual((panel.body_turn.text(), self.parts()), ("", kept))
+        # The changes are given up for a vehicle that can't be opened then.
+        self.saves_as("study")
+        self.set_checked("seam", Qt.Checked)
+        (self.dir / "broken.assembly.json").write_text("{", encoding="utf-8")
+        with mock.patch.object(QMessageBox, "warning", return_value=QMessageBox.StandardButton.Discard) as asked:
+            panel._load_recipe_file(self.dir / "broken.assembly.json")
+            self.assertIn("broken.assembly.json is not valid", panel.status_label.text())
+            self.assertEqual(panel.vehicle_title.text(), "Vehicle: study (not saved)")
+            self.assertTrue(panel.request_close())
+            panel._new_vehicle()
+            self.assertEqual((asked.call_count, panel.vehicle_title.text(), panel._recipe_dirty), (3, "New vehicle", False))
+        self.assertTrue(panel.request_close())
 
     def test_a_vehicle_with_changes_is_not_lost(self):
         panel = self.panel
@@ -3218,6 +3287,18 @@ class PanelGuidance(BuildFiles):
         (self.dir / "empty").mkdir()
         find("empty")
         self.assertEqual((panel.status_label.text(), panel._recipe_dirty), ("None of the missing files is in empty.", False))
+        # A folder with too many files, a whole drive, and one that the user may not enter.
+        find_by_name = vehicle_file.find_by_name
+        with mock.patch.object(vehicle_file, "find_by_name", lambda *found: find_by_name(*found, seconds=-1.0)):
+            find("")
+            self.assertEqual(panel.status_label.text(),
+                             f"{self.dir.name} has too many files to look through. Choose a folder in it.")
+        with mock.patch.object(vehicle_file, "find_by_name", return_value=({}, [], False)):
+            find(self.dir.anchor)
+            self.assertEqual(panel.status_label.text(),
+                             f"{self.dir.anchor} has too many files to look through. Choose a folder in it.")
+        with mock.patch.object(Path, "is_dir", side_effect=PermissionError):
+            self.assertEqual(find("empty")[1], str(self.dir))
         self.assertEqual(find("moved"), ("Find body.grim, box.stl, seam.grim", str(self.dir)))
         self.assertEqual((self.parts(), self.next_step, panel.status_label.text(), panel.vehicle_title.text()),
                          (kept, "Ready to build.", "", "Vehicle: study (not saved)"))
@@ -3238,6 +3319,16 @@ class PanelGuidance(BuildFiles):
         find("more")
         self.assertEqual((panel.status_label.text(), self.next_step), ("", "Ready to build."))
         self.assertEqual(Path(panel.line_mapping.mapping()["seam"]).parent.name, "more")
+        # A file of that name with something else in it is told, as when the vehicle is opened.
+        (self.dir / "other").mkdir()
+        write_point_response(self.dir / "other/button.grim", handed_point_response(4.0, 4.0, 0.02, 3.0))
+        first = shutil.move(self.dir / "moved/responses/button.grim", self.dir / "first.grim")
+        panel.load_recipe_path(vehicle)
+        self.wait()
+        find("moved")
+        find("other")
+        self.assertEqual(panel.status_label.text(), "button.grim changed since this vehicle was saved.")
+        shutil.move(first, self.dir / "moved/responses/button.grim")
         # Files that are back where they were are just read.
         panel.load_recipe_path(vehicle)
         self.wait()

@@ -1860,9 +1860,18 @@ if GUI_AVAILABLE:
                 self._show_error(exc)
 
         def _pull_values(self) -> None:
+            """Take over the form. What can't be read stays as it was, and is told once the rest is taken."""
+
+            values, problems = self.model.values, []
+
+            def take(key, read, wrong=""):
+                try:
+                    setattr(values, key, read())
+                except ValueError as exc:
+                    problems.append(ValueError(wrong) if wrong else exc)
+
             for key, control in self.study_fields.items():
-                setattr(self.model.values, key, parse_study_samples(control.text()))
-            values = self.model.values
+                take(key, lambda control=control: parse_study_samples(control.text()))
             values.base_grim = self.base_picker.path()
             values.output_grim = self.output_picker.path()
             values.coordinate_units = str(self.coordinate_units.currentData())
@@ -1870,18 +1879,18 @@ if GUI_AVAILABLE:
             values.surface_units = str(self.surface_units.currentData())
             values.flip_surface_normals = self.flip_normals.isChecked()
             values.shadow = self.shadow.isChecked()
-            values.body_turn_deg = parse_body_turn(self.body_turn.text())
+            take("body_turn_deg", lambda: parse_body_turn(self.body_turn.text()))
             bias = self.shadow_bias.text().strip()
-            try:
-                values.shadow_bias_m = None if not bias else float(bias) * UNIT_SCALE_M["inches"]
-            except ValueError as exc:
-                raise ValueError("Shadow bias must be a number in inches or blank.") from exc
+            take("shadow_bias_m", lambda: float(bias) * UNIT_SCALE_M["inches"] if bias else None,
+                 "Shadow bias must be a number in inches or blank.")
             values.point_datasets = self.point_mapping.mapping()
             values.line_datasets = self.line_mapping.mapping()
             self._pull_response_settings(values)
             values.skin_tol_m = self.skin_tol.value() * UNIT_SCALE_M["inches"]
             values.skin_phase_tol_deg = self.phase_tol.value()
             values.normal_tol_deg = self.normal_tol.value()
+            if problems:
+                raise problems[0]
 
         @Slot(str)
         def _show_status(self, text: str) -> None:
