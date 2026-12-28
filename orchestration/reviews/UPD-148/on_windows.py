@@ -5,7 +5,7 @@ from pathlib import Path
 
 pattern = Path(__file__).resolve().parents[1] / 'UPD-142' / 'on_windows.py'
 text = pattern.read_text(encoding='utf-8').split("\n\ndef eyes(")[0]
-for old, new in (("scale=None, limit=700):", "scale=None, limit=700, extra={}):"), ("    began = time.monotonic()\n", "    env.update(extra)\n    began = time.monotonic()\n")):
+for old, new in (("scale=None, limit=700):", "scale=None, limit=700, extra={}):"), ("    began = time.monotonic()\n", "    env.update({'AT_MOST': str(limit), **extra})\n    began = time.monotonic()\n")):
     assert text.count(old) == 1, old
     text = text.replace(old, new)
 exec(compile(text, str(pattern), 'exec'))
@@ -40,7 +40,8 @@ show(*script('../UPD-123/rocket_files.py', tree, files))
 calls = [lambda: on_the_rocket('drop_again.py', 'each', 'pair', 'numbered', 'shared', 'saved', 'stale', 'refused'),
          lambda: on_the_rocket('drop_again.py', 'random=40', seed='51'),
          lambda: on_the_rocket('../UPD-151/same_line.py', 'window', 'pair', 'sides', 'image', 'random=100', seed='52'),
-         lambda: on_the_rocket('../UPD-153/two_sides.py', 'fins', 'given', 'root'),
+         lambda: on_the_rocket('../UPD-153/two_sides.py', 'fins'),
+         lambda: on_the_rocket('../UPD-153/two_sides.py', 'given', 'root'),
          lambda: on_the_rocket('../UPD-153/two_sides.py', 'wall', 'cracks', 'together'),
          lambda: alone('../UPD-153/sheet_surface.py', 'nearest=1500', 'cracks', 'open', 'root', 'rounded', 'time', seed='53'),
          lambda: alone('../UPD-154/normals.py', 'same=100', 'arrows=20', 'large', 'time', seed='54'),

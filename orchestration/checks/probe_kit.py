@@ -65,7 +65,7 @@ class Probe:
             sys.path.insert(0, str(extra))
         os.chdir(self.work)
         faulthandler.enable()               # a crash in a library then shows where every thread was
-        faulthandler.dump_traceback_later(limit, exit=True)
+        faulthandler.dump_traceback_later(float(os.environ.get('AT_MOST') or limit), exit=True)     # Windows can take twice as long
         sys.excepthook = lambda kind, value, tb: self._uncaught('uncaught error', kind, value, tb)
         threading.excepthook = lambda a: self._uncaught('error in a thread', a.exc_type, a.exc_value, a.exc_traceback)
         warnings.simplefilter('default')

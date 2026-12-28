@@ -26,11 +26,15 @@ import traceback
 if __name__ == '__main__' and not os.environ.get('RANDOM_USE_INSIDE') and len(sys.argv) > 2:
     os.makedirs(sys.argv[2], exist_ok=True)
     actions = os.path.join(os.path.abspath(sys.argv[2]), f"random_{sys.argv[3] if len(sys.argv) > 3 else 1}_actions.txt")
-    ended = subprocess.run([*os.environ.get('UNDER', '').split('|')[:-1], sys.executable, *(f'-W{option}' for option in sys.warnoptions), *sys.argv], env=dict(os.environ, RANDOM_USE_INSIDE=actions)).returncode
+    longest = 2 * float(sys.argv[4] if len(sys.argv) > 4 else 60) + 150             # its own limit is a minute shorter, and does not end every process on Windows
+    try:
+        ended = subprocess.run([*os.environ.get('UNDER', '').split('|')[:-1], sys.executable, *(f'-W{option}' for option in sys.warnoptions), *sys.argv], env=dict(os.environ, RANDOM_USE_INSIDE=actions), timeout=longest).returncode
+    except subprocess.TimeoutExpired:
+        ended = 0xDEAD
     if ended not in (0, 1) and os.path.exists(actions):
         with open(actions, encoding='utf-8', errors='replace') as said:
             lines = said.read().splitlines()
-        print(f'\nCRASHED with {ended & 0xFFFFFFFF:#x} after {len(lines)} actions. The last ones:\n   ' + '\n   '.join(lines[-25:]), flush=True)
+        print(f'\n{"STUCK" if ended == 0xDEAD else f"CRASHED with {ended & 0xFFFFFFFF:#x}"} after {len(lines)} actions. The last ones:\n   ' + '\n   '.join(lines[-25:]), flush=True)
     sys.exit(ended if ended in (0, 1) else 3)
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -76,6 +80,45 @@ if os.environ.get('COLLECT_IN_THREAD'):
     threading.Thread(target=collect, daemon=True).start()
 
 
+def watch():
+    """After a minute without a new action: what was done last, where GRIM is, and whether it draws again and again."""
+    told, before = 0, 0
+    while told < 5:
+        time.sleep(5)
+        still = time.monotonic() - moved[0]
+        if still < 60 + 20 * told:
+            told = 0 if still < 60 else told
+            before = drawn[0]
+            continue
+        told += 1
+        print(f'\nNOTHING NEW for {still:.0f} s, {drawn[0] - before} figures drawn since the last look. Before it: ' + ' > '.join(recent), flush=True)
+        before = drawn[0]
+        for frame, line in traceback.walk_stack(sys._current_frames()[threading.main_thread().ident]):
+            place = frame.f_code.co_filename.replace('\\', '/')
+            print(f'   {"/".join(place.split("/")[-3:])}:{line} {frame.f_code.co_name}', end='')
+            shown = {k: v for k, v in list(frame.f_locals.items()) if isinstance(v, (bool, int, float, str, np.floating))} if 'GRIM_Backend' in place else {}
+            print(f'   {str(shown)[:400]}' if shown else '', flush=True)
+            if 'GRIM_Backend' in place and frame.f_code.co_name in ('execute', '_fit_legend'):
+                axes = getattr(frame.f_locals.get('self'), 'axes' if frame.f_code.co_name == 'execute' else 'iq_axes', None)
+                if axes is not None:
+                    print(f'      {len(axes.lines)} lines with {sum(len(x.get_xdata()) for x in axes.lines)} samples, {len(axes.collections)} collections, {len(axes.patches)} patches, {len(axes.texts)} texts, '
+                          f'canvas {axes.figure.bbox.width:.0f} by {axes.figure.bbox.height:.0f}, x {axes.get_xlim()}, y {axes.get_ylim()}', flush=True)
+
+
+import threading
+from matplotlib.figure import Figure
+moved, drawn, draw_figure = [time.monotonic()], [0], Figure.draw
+
+
+def draw_and_count(self, *more, **options):
+    drawn[0] += 1
+    return draw_figure(self, *more, **options)
+
+
+Figure.draw = draw_and_count
+threading.Thread(target=watch, daemon=True).start()
+
+
 def files():
     """Small files of every kind the tabs can open."""
     made = []
@@ -109,6 +152,7 @@ def meshes():
 
 
 def note(text):
+    moved[0] = time.monotonic()
     recent.append(text)
     written.write(f'{time.monotonic() - began:7.2f} s  {text}'.replace('\n', ' ')[:200] + '\n')
     done[text.split(':')[0]] += 1

@@ -3,23 +3,18 @@
     "include": []
   },
   "ghost": {
-    "version": [
-      "UPD-151,UPD-153,UPD-148,UPD-154,UPD-155+UPD-153/proposed.diff+UPD-154/proposed.diff+UPD-155/proposed.diff"
-    ]
-  },
-  "random": {
     "version": []
   },
-  "scripts": [
-    {
-      "version": "UPD-151,UPD-153,UPD-148,UPD-154,UPD-155+UPD-153/proposed.diff+UPD-154/proposed.diff+UPD-155/proposed.diff",
-      "script": "UPD-148/on_windows.py",
-      "on": "windows-2022"
-    },
-    {
-      "version": "UPD-151,UPD-153,UPD-148,UPD-154,UPD-155+UPD-153/proposed.diff+UPD-154/proposed.diff+UPD-155/proposed.diff",
-      "script": "UPD-148/on_windows.py",
-      "on": "windows-2025"
-    }
-  ]
+  "random": {
+    "version": [
+      "UPD-151,UPD-153,UPD-148,UPD-154,UPD-155+UPD-153/proposed.diff+UPD-154/proposed.diff+UPD-155/proposed.diff"
+    ],
+    "seed": [
+      6624,
+      6625,
+      6626,
+      6627
+    ]
+  },
+  "scripts": []
 }
