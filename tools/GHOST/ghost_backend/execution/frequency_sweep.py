@@ -35,6 +35,18 @@ _BOR_SOLVERS = ('solve_monostatic_rcs_bor', 'solve_monostatic_rcs_bor_survey',
                 'solve_monostatic_rcs_bor_certified')
 
 
+class _StopFlag:
+    """Tells the workers to stop. Not an Event: a process that is ended while it asks one keeps its lock for good."""
+    def __init__(self, context):
+        self._value = context.RawValue('b', 0)
+
+    def set(self):
+        self._value.value = 1
+
+    def is_set(self):
+        return bool(self._value.value)
+
+
 def _initialize(stop, progress):
     global _STOP, _PROGRESS
     _STOP, _PROGRESS = stop, progress
@@ -270,14 +282,13 @@ def _scratch_launch_order(records, width, ram, disk):
     return chosen + [r for r in records if r['frequency'] not in ids]
 
 
-def _close(executor, stop, failed):
+def _close(executor, stop, failed, running=()):
     if failed:
         stop.set()
         processes = list((getattr(executor, '_processes', None) or {}).values())
-        # Give cancellation checkpoints a short chance to leave native work.
-        deadline = time.monotonic() + 2.
-        for process in processes:
-            process.join(max(0., deadline-time.monotonic()))
+        # Give cancellation checkpoints a short chance to leave native work. The processes themselves
+        # never end on their own: they wait for more work.
+        wait(running, timeout=2.)
         for process in processes:
             if process.is_alive():
                 process.terminate()
@@ -405,7 +416,7 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
     progress = arguments.get('progress_callback')
     clean = {k: v for k, v in arguments.items() if k not in ('progress_callback', 'abort_event')}
     context = mp.get_context('spawn')
-    stop, messages = context.Event(), context.Queue(maxsize=256)
+    stop, messages = _StopFlag(context), context.Queue(maxsize=256)
     pending = list(records)
     running, fractions = {}, {}
     scratch_capacity = None
@@ -556,7 +567,7 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                          '{} worker{} active'.format(len(running), '' if len(running) == 1 else 's'))
         failed = False
     finally:
-        _close(executor, stop, failed)
+        _close(executor, stop, failed, list(running))
         messages.close()
         messages.join_thread()
     return dict(completed=[f for f in frequencies if f in completed], unsaved=unsaved,
