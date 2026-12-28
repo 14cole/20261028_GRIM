@@ -601,7 +601,7 @@ def plot_datasets(
 
     elif mode_key in ("isar_image", "isar_composite"):
         from GRIM_Backend.plotting.modes.isar_mode import _length_unit, form_isar
-        from GRIM_Backend.isar.geometry import shown_extent, draw_image, image_axis_labels
+        from GRIM_Backend.isar.geometry import blank_unsupported, shown_extent, draw_image, image_axis_labels
         from GRIM_Backend.plotting.spaced_ticks import space_ticks
         from GRIM_Backend.isar.quality import reconstruction_advisories
 
@@ -655,7 +655,7 @@ def plot_datasets(
                 np.maximum(intensity, np.float32(1.0e-12), out=intensity)
                 np.log10(intensity, out=intensity)
                 intensity *= np.float32(10.0)
-            displays.append(intensity)
+            displays.append(blank_unsupported(band, intensity))
 
         clamp = None
         if color_limits is not None:
@@ -711,7 +711,8 @@ def plot_datasets(
         if len(resolved) > 1:
             reconstruction_label = "PFA method selected per aperture"
         elif 'backprojection' in resolved:
-            reconstruction_label = 'Coherent backprojection'
+            composite = any(band.get("composite") for band in bands)
+            reconstruction_label = "Backprojection" if composite else "Coherent backprojection"
         elif 'accurate' in resolved or reconstruction in {"accurate", "cartesian", "pfa-accurate"}:
             reconstruction_label = "Cartesian PFA"
         else:
@@ -782,7 +783,7 @@ def plot_datasets(
                     if 0 < tick_count <= 1000:
                         colorbar.set_ticks(first + tick_step * np.arange(tick_count))
 
-        for advisory in reconstruction_advisories(bands):
+        for advisory in reconstruction_advisories(bands, unit_name, _length_unit(unit_name)[1]):
             warnings.warn(advisory, RuntimeWarning, stacklevel=2)
         axes = axes_values[0]
     else:

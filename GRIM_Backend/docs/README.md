@@ -33,10 +33,11 @@ ISAR, Composite, or Azimuth–Downrange processing changes.
 **ISAR (BETA)** always forms a coherent image of the selected aperture.
 **Composite (BETA)** explicitly combines sublook magnitudes into a composite.
 Changing settings, stepping the slider, and replay/export preserve this choice;
-ISAR no longer switches to Composite automatically. Coherent selections of
-90 degrees or more automatically use backprojection, including full 360-degree
-sweeps. Narrower selections retain Fast/Accurate PFA, or can explicitly use
-**Coherent backprojection (full azimuth or sector)** in Plot settings.
+ISAR no longer switches to Composite automatically. **Reconstruction** in Plot
+settings starts at **Recommended**, which is backprojection for both. Coherent
+selections of 90 degrees or more, including full 360-degree sweeps, always use it.
+Narrower selections can also use **Fast PFA** or **Accurate PFA**; see
+[ISAR formation](#isar-formation-and-numerical-results) for what they cost in accuracy.
 
 To cut an image, open **Plot Manipulation → Mask Cut**, select the displayed
 image/panel, and draw a rectangle or polygon. **Cut Include** retains the selected
@@ -725,35 +726,45 @@ scatterer nearer to the radar than the phase-reference origin has a negative
 range. This includes GHOST 2-D files, which earlier versions drew the other way
 around. If you turned on Flip Y to correct them, turn it off.
 
-Fast PFA is the interactive narrow-look path; Accurate Cartesian PFA removes
-the remaining range-curvature approximation for supported apertures. Both are
-coherent Fourier methods; Recommended selects between them using the scene
-plan for sectors below 90 degrees. Fast PFA remains the default preference.
-Coherent apertures of 90 degrees or more automatically use native polar
-backprojection, which supports a full 360-degree sweep. The 90-degree boundary
+**Reconstruction** offers these methods, for ISAR and for each look of Composite:
+
+- **Recommended**, the default, is backprojection. If **Interp Az** places an ISAR
+  sector below 90 degrees on an azimuth grid, it is Accurate PFA instead.
+- **Coherent backprojection** sums the measured samples at their own angles and
+  frequencies. A target anywhere in the shown area has its level to about 0.2 dB. A
+  401 by 401 sweep takes about half a second.
+- **Accurate PFA** resamples to a Cartesian grid first. Near the edge of the image
+  it can read several dB low, mostly if a sweep has fewer than 80 angles or
+  frequencies. It keeps only the cross-range detail that the lowest frequency
+  has, so in a very wide band its image is blurrier in cross-range.
+- **Fast PFA** aligns only the cross-range axis and leaves out range curvature. It
+  is the quickest, but it smears targets away from the center in range and reads
+  them low, sooner in a wider sector. The status line states the range beyond
+  which that costs more than 1 dB, if it lies inside the image.
+
+Coherent apertures of 90 degrees or more always use backprojection, which
+supports a full 360-degree sweep. The 90-degree boundary
 is a restriction of the current sector PFA implementation, not a physical
 coherence limit or a loss of sine monotonicity at a 90-degree total aperture.
 Composite remains a separate nonlinear maximum-magnitude combination of narrow
 looks; it is not a coherent full-aperture reconstruction.
 
-In **Plot Settings → Advanced**, enter the occupied cross-range and range half extents in
-meters, then choose **Recommended (scene-aware)** on the **Plot** page for a scene-dependent
-method choice. Formation plans each image from the acquired samples before
-interpolation, distinguishing native phase increments from Fast PFA
-range-curvature error, and records that plan with the result. Passing a
-sampling check is not a guarantee of interpolation accuracy; upsampling cannot
-recover missing measurements. Without entered bounds, the plan uses nominal
-periodic scene limits and labels that assumption. The plot then shows only the
-area that the samples support: up to `c/(4 f da)` in cross-range at the highest
-frequency `f`, with the azimuth step `da` in radians, and up to `c/(4 df)` in range.
-For **ISAR**, the status line states these limits. The computed image can reach farther, with
-wide bands, **Accurate PFA** or a finer azimuth grid, but a point out there reads
-too low and appears again on the other side. Enter scene bounds or axis limits to
-see it; **Fit Both** returns to the supported area. Panels whose samples have
+The plot shows only the area that the samples support. Every look supports up to
+`c/(4 f da)` across its line of sight at the highest frequency `f`, with the
+azimuth step `da` in radians, and up to `c/(4 df)` along it. A place is supported
+if that holds for all looks of the sector. In a narrow sector the area is nearly a
+rectangle; in a wide one its corners are missing and stay blank. For **ISAR**, the
+status line states the largest cross-range and range of the area. A point outside
+it reads too low and appears again elsewhere. For apertures of 90 degrees or more
+the plot is a square that every look supports. To image another area, enter the
+cross-range and range half extents in meters in **Plot Settings → Advanced**; that
+scene is shown whole. Each image's plan, made from the acquired samples, is recorded
+with the result. Passing a sampling check is not a guarantee of interpolation
+accuracy; upsampling cannot recover missing measurements.
+**Fit Both** returns to the supported area. Panels whose samples have
 different steps each open at their own limits, and the status line states them in
 panel order. The axis limit boxes then hold the widest range; any other value
-entered there, and zooming in one panel, applies to all of them. Backprojection has
-its own bounds, described below. Coherent bounds use the mean-look frame; composite bounds use the
+entered there, and zooming in one panel, applies to all of them. Coherent bounds use the mean-look frame; composite bounds use the
 fixed body frame. Elevation projects the horizontal image plane and cannot
 independently resolve height from one angular cut.
 
@@ -793,24 +804,22 @@ complex phase and normalizes by the actual weighted coherent gain. The sum over
 all samples is calculated with a nonuniform FFT, which agrees with the direct sum
 to about three parts in ten million of the peak. Uneven frequency or angle spacing
 takes no longer than even spacing.
-The optional azimuth interpolation grid is not used by backprojection. At a
+The optional azimuth interpolation grid (**Interp Az**) is not used by backprojection. At a
 full circle the angular weights are uniform, avoiding an arbitrary seam taper;
 the chosen frequency window still applies. Sectors use both selected windows.
 These are weights per acquired sample, not angular-density compensation.
 
 Full-circle images use the fixed 0-degree body frame unless an aperture center
 is explicitly supplied. Other sectors use their mean-look frame. Advanced scene
-half extents define the backprojection output grid; without them GRIM uses a
-conservative square derived from native angular/frequency sampling. The grid
-resolves the complex carrier and is limited to 4095 pixels per axis; reduce the
-scene bounds if this limit is reached. A memory preflight and cancellation apply.
+half extents define the backprojection output grid; without them it covers the
+supported area described above. Pixels are a quarter of the resolution. A memory
+preflight and cancellation apply.
 Reported resolution is based on projected spatial-frequency spans; native-support
 origin PSF cuts report sampled FWHM when resolved, without a claim to 2D sidelobe
 metrics or alias-free imagery. Real scattering can change with aspect and can
 interfere under full-aperture coherent summation.
 
-Backprojection retains complex images for scientific export, recipe replay, and
-spatial Mask Cut datasets.
+Backprojection retains complex images for scientific export and recipe replay.
 
 Headless formation (`form_isar` in the scripting API) reports physical ranges,
 sampling/curvature warnings, coverage/gaps, nominal resolution, and windowed

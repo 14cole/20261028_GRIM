@@ -8,8 +8,10 @@ from matplotlib.ticker import AutoLocator
 import numpy as np
 from PySide6.QtCore import Qt
 
+from GRIM_Backend.isar.geometry import blank_unsupported
 from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
-from GRIM_Backend.plotting.modes.isar_mode import form_isar, supported_half_extents
+from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_half_extents
+from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.plotting.spaced_ticks import space_ticks
 from GRIM_Backend.tests.test_isar_formation import C0, dataset
@@ -34,6 +36,42 @@ class SupportedArea(unittest.TestCase):
             with self.subTest(name):
                 np.testing.assert_allclose(supported_half_extents(*axes), np.multiply(expected, factor), rtol=1e-6)
 
+    def test_a_place_is_supported_if_every_look_keeps_it_within_both_limits(self):
+        frequency = WIDE_BAND
+        for half_span in (2.0, 15.0, 30.0, 44.0):
+            azimuth = np.linspace(-half_span, half_span, 81)
+            limits = sampling_limits(azimuth, frequency, 20.0)
+            x, y = (np.linspace(-1.3 * max(limits), 1.3 * max(limits), count) for count in (201, 171))
+            across, along = np.meshgrid(x, y, indexing="ij")
+            expected = np.ones(across.shape, bool)
+            for look in np.deg2rad(np.linspace(-half_span, half_span, 401)):
+                expected &= np.abs(across * np.cos(look) - along * np.sin(look)) <= limits[0]
+                expected &= np.abs(across * np.sin(look) + along * np.cos(look)) <= limits[1]
+            with self.subTest(half_span=half_span):
+                supported = is_supported(x, y, limits, 2.0 * half_span)
+                self.assertLess(np.mean(supported != expected), 1e-4)
+                largest = supported_half_extents(azimuth, frequency, 20.0)
+                np.testing.assert_allclose([x[expected.any(axis=1)].max(), y[expected.any(axis=0)].max()], largest,
+                                           atol=1.01 * max(np.diff(x[:2])[0], np.diff(y[:2])[0]))
+
+    def test_points_in_a_wide_sector_read_right_and_only_once(self):
+        """The rectangle that a narrow sector supports holds places that a wide one shows low and doubled."""
+        rng = np.random.default_rng(2)
+        for half_span in (15.0, 40.0):
+            azimuth = np.linspace(-half_span, half_span, 121)
+            limits, largest = sampling_limits(azimuth, WIDE_BAND), supported_half_extents(azimuth, WIDE_BAND)
+            places = rng.uniform(-1.0, 1.0, (60, 2)) * largest
+            places = [place for place in places if is_supported(*(place[:, None] / 0.97), limits, 2.0 * half_span)[0, 0]]
+            for point in places[:8]:
+                with self.subTest(half_span=half_span, point=point):
+                    band, = form_isar(dataset(azimuth, WIDE_BAND, ((*point, 1.0),)), aperture_mode="coherent",
+                                      length_unit="m")[0]
+                    shown = blank_unsupported(band, band["magnitude"].copy())
+                    x, y = band["x_range"], band["y_range"]
+                    near = (np.abs(x[:, None] - point[0]) < 0.25) & (np.abs(y - point[1]) < 0.25)
+                    self.assertAlmostEqual(20.0 * np.log10(np.nanmax(shown[near])), 0.0, delta=0.25)
+                    self.assertLess(20.0 * np.log10(np.nanmax(shown[~near])), -28.0)
+
     def test_a_point_is_right_inside_the_stated_limit_and_doubled_outside(self):
         azimuth, frequency = np.linspace(-5.0, 5.0, 101), WIDE_BAND
         for reconstruction in ("fft", "accurate"):
@@ -53,12 +91,15 @@ class ShownArea(WindowTestCase):
              ("Fast, wide band", "isar_image", "fft", np.linspace(-5.0, 5.0, 101), WIDE_BAND, None),
              ("finer azimuth grid", "isar_image", "accurate", np.linspace(-5.0, 5.0, 51), NARROW_BAND, 0.05),
              ("wide aperture", "isar_image", "accurate", np.linspace(-20.0, 20.0, 401), NARROW_BAND, None),
-             ("Composite", "isar_composite", "accurate", np.linspace(-10.0, 10.0, 201), WIDE_BAND, None))
+             ("wide aperture, default", "isar_image", "auto", np.linspace(-20.0, 20.0, 401), NARROW_BAND, None),
+             ("Composite", "isar_composite", "accurate", np.linspace(-10.0, 10.0, 201), WIDE_BAND, None),
+             ("Composite, default", "isar_composite", "auto", np.linspace(-10.0, 10.0, 201), WIDE_BAND, None))
 
     def draw(self, button, reconstruction, grid_step=None, scene=None):
         window = self.window
         method = window.combo_isar_recon
-        method.setCurrentIndex(method.findText({"fft": "Fast", "accurate": "Accurate"}[reconstruction], Qt.MatchStartsWith))
+        method.setCurrentIndex(method.findText(
+            {"fft": "Fast", "accurate": "Accurate", "auto": "Recommended"}[reconstruction], Qt.MatchStartsWith))
         window.combo_isar_units.setCurrentText("m")
         window.chk_isar_az_interp.setChecked(grid_step is not None)
         if grid_step is not None:
@@ -75,6 +116,7 @@ class ShownArea(WindowTestCase):
 
     def test_the_window_and_a_script(self):
         self.set_auto_plot(False)
+        self.assertEqual(self.window.combo_isar_recon.currentText(), "Recommended")
         for row, (name, button, reconstruction, azimuth, frequency, grid_step) in enumerate(self.CASES):
             with self.subTest(name):
                 data = dataset(azimuth, frequency, POINT)
@@ -95,7 +137,8 @@ class ShownArea(WindowTestCase):
                 limits = [*axes.get_xlim(), *axes.get_ylim()]
                 whole = [round(value, 6) for value in mesh.native_extent]
                 np.testing.assert_allclose(np.abs(limits), np.repeat(supported, 2), rtol=0.03)
-                self.assertGreater(whole[1], 1.03 * supported[0])
+                if reconstruction != "auto":  # Backprojection forms no more than this area.
+                    self.assertGreater(whole[1], 1.03 * supported[0])
                 stated = re.search(r"unambiguous \|x\|≤([\d.]+), \|r\|≤([\d.]+)", self.window.status.currentMessage())
                 if button == "isar_image":
                     np.testing.assert_allclose([float(value) for value in stated.groups()], supported, rtol=0.01)
@@ -105,6 +148,10 @@ class ShownArea(WindowTestCase):
                         polarization="VV", isar_options={"reconstruction": reconstruction, "length_unit": "m"})
                     drawn = figure.axes[0]
                     np.testing.assert_allclose([*drawn.get_xlim(), *drawn.get_ylim()], limits, rtol=1e-3)
+                    values = np.ma.filled((*drawn.images, *drawn.collections)[0].get_array(), np.nan)
+                    np.testing.assert_allclose(np.reshape(values, mesh.native_values.shape), mesh.native_values, atol=1e-3)
+                if button == "isar_image":
+                    self.assert_blank_outside(mesh, sampling_limits(azimuth, frequency), np.ptp(azimuth))
                 # Fit returns to this view from any other one, and the rest of the image is still there.
                 window = self.window
                 for half_width in (0.2, whole[1]):
@@ -118,14 +165,28 @@ class ShownArea(WindowTestCase):
                 if button == "isar_image":
                     mesh = self.draw(button, reconstruction, grid_step, scene=(1.1 * supported[0], 1.0))
                     self.assertGreater(mesh.axes.get_xlim()[1], 1.05 * supported[0])
+                    self.assertTrue(np.isfinite(mesh.native_values).all())
+                    self.assertNotIn("blank corners", self.window.status.currentMessage())
 
-    def plot(self, azimuth, **options):
+    def assert_blank_outside(self, mesh, limits, sector):
+        """The corners that some look does not support are blank, and only they."""
+        blank = np.isnan(mesh.native_values)
+        self.assertGreater(blank.mean(), 0.0)
+        np.testing.assert_array_equal(blank, ~is_supported(mesh.native_x, mesh.native_y, limits, sector).T)
+        self.assertIn(", except in the blank corners", self.window.status.currentMessage())
+
+    def test_a_full_circle_has_no_blank_corners(self):
+        mesh = self.plot(np.arange(0.0, 360.0, 1.0), reconstruction="auto")
+        self.assertTrue(np.isfinite(mesh.native_values).all())
+        self.assertNotIn("blank corners", self.window.status.currentMessage())
+
+    def plot(self, azimuth, reconstruction="accurate", **options):
         self.set_auto_plot(False)
         self.add(dataset(azimuth, WIDE_BAND, POINT), "data")
         self.select(0)
         for listing in (self.window.list_az, self.window.list_freq, self.window.list_pol, self.window.list_elev):
             listing.selectAll()
-        return self.draw("isar_image", "accurate", **options)
+        return self.draw("isar_image", reconstruction, **options)
 
     def test_each_sector_opens_at_the_limits_of_its_own_steps(self):
         fine, coarse = np.arange(-10.0, -4.95, 0.1), np.arange(20.0, 40.1, 0.5)
