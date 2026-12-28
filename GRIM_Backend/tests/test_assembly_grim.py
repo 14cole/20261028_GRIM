@@ -3226,7 +3226,6 @@ class PanelGuidance(BuildFiles):
         text = (self.dir / "buttons.csv").read_text()
         (self.dir / "bad.csv").write_text(text.replace("0.05", "near"))
         (self.dir / "ansi.csv").write_bytes(text.replace("button1", "Kn\u00f6pfe").encode("cp1252"))
-        (self.dir / "box.stl.assembly.json").write_text("{}")       # the binding of a mesh, not a vehicle
         everything = {("body", ""): "body.grim", ("point", "button"): "button.grim"}
         for names, wanted, said in (
                 # The CSV of the line was forgotten: the others are used, and a new line is offered.
@@ -3243,9 +3242,7 @@ class PanelGuidance(BuildFiles):
                  "seam.grim, flat.grim, thin.grim are 2-D responses. Drop each together with the CSV of its points.*"
                  "Which one is the body: body.grim, second.grim"),
                 (("flat.grim", "body.grim", "second.grim"), {("body", ""): "Choose file\u2026"},
-                 "^Which one is the body: body.grim, second.grim"),
-                (("box.stl", "box.stl.assembly.json", "body.grim"), {("body", ""): "body.grim"},
-                 "body.grim is the body of this vehicle now")):
+                 "^Which one is the body: body.grim, second.grim")):
             answers = {"seam.grim": [None, dict(name_edit="button")], "bad.csv": [{}], "flat.grim": [None]}.get(names[0], [])
             with self.subTest(names), self.part_dialogs(*answers) as dialogs:
                 panel.clear_all()
@@ -3258,7 +3255,6 @@ class PanelGuidance(BuildFiles):
                 }.get(names[0], []))
                 self.assertEqual({key: part[1] for key, part in self.parts().items()}, wanted)
                 self.assertRegex(panel.status_label.text(), said)
-        self.assertEqual(Path(panel.surface_picker.path()).name, "box.stl")
 
     def test_dropped_files_become_the_parts_of_the_vehicle(self):
         panel, solved = self.panel, self.solved("pod")
@@ -3449,8 +3445,8 @@ class PanelGuidance(BuildFiles):
         listed = panel.validation_warning_label.text()
         self.assertIn("does not say how it counts azimuth", listed)
         self.assertIn("lower frequency", listed)
-        self.assertNotIn("No library record", listed)
-        self.assertIn("No library record was found for seam", panel.record_notes_label.text())
+        self.assertNotIn("nothing between them", listed)
+        self.assertIn("nothing between them", panel.record_notes_label.text())
         self.assertFalse(panel.record_notes_section.isHidden())
         self.assertFalse(panel.record_notes_section.header.isChecked())
         # An entered turn settles that one. Without the seam nothing is left.
@@ -3590,7 +3586,7 @@ class PanelGuidance(BuildFiles):
         self.body_and_mesh()
         for label, field in (("Study scope", panel.study_fields["study_frequencies_ghz"]),
                              ("Advanced settings valid", panel.shadow_bias),
-                             ("Reviewed solve ↔ mesh binding", panel.check_surface_binding_button),
+                             ("Body turn valid", panel.body_turn),
                              ("Surface mesh", panel.surface_picker.edit)):
             for section in panel.findChildren(QWidget):
                 if isinstance(getattr(section, "header", None), QAbstractButton) and hasattr(section, "body"):
@@ -3661,7 +3657,7 @@ class PanelGuidance(BuildFiles):
             self.addCleanup(dialog.deleteLater)
         fields = [field for owner in (self.panel, *dialogs) for kind in (QComboBox, QAbstractSpinBox)
                   for field in owner.findChildren(kind)]
-        self.assertGreater(len(fields), 8)
+        self.assertGreater(len(fields), 7)
         for field in fields:
             for turn in (-120, 120):
                 before = field.currentText() if isinstance(field, QComboBox) else field.value()

@@ -30,8 +30,6 @@ MINIMUM_PYTHON = (3, 11)
 GRIM_STARTUP_FILES = (
     "assembly/__init__.py",
     "assembly/calculation/__init__.py",
-    "assembly/calculation/contracts.py",
-    "assembly/calculation/create_feature_manifest.py",
     "assembly/calculation/feature_family.py",
     "assembly/calculation/import_3d_reference.py",
     "assembly/calculation/inspector.py",
@@ -41,6 +39,7 @@ GRIM_STARTUP_FILES = (
     "assembly/calculation/placed_response.py",
     "assembly/calculation/preparation.py",
     "assembly/calculation/reconstruction.py",
+    "assembly/calculation/response_checks.py",
     "assembly/calculation/ring_gaps.py",
     "assembly/calculation/workflow.py",
     "assembly/calculation/workload.py",

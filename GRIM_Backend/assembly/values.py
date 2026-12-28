@@ -118,9 +118,6 @@ class FeatureAssemblyValues:
     skin_tol_m: float = 1.0e-3
     skin_phase_tol_deg: float = 15.0
     normal_tol_deg: float = 15.0
-    allow_legacy_base_metadata: bool = True
-    require_feature_manifests: bool = False
-    require_body_mesh_certification: bool = False
     study_frequencies_ghz: tuple[float, ...] | None = None
     study_azimuths_deg: tuple[float, ...] | None = None
     study_elevations_deg: tuple[float, ...] | None = None

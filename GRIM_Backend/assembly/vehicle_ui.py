@@ -1013,8 +1013,6 @@ class VehicleAssemblyUiMixin:
         if not self._waiting_files:
             self._csv_errors.clear()
         kinds, files = {}, [str(path) for path in files]
-        bindings = {(path + FEATURE_RECIPE_SUFFIX).casefold() for path in files}
-        files = [path for path in files if path.casefold() not in bindings]     # found beside their mesh
         for path in files:
             name = path.casefold()
             kinds.setdefault(

@@ -61,7 +61,6 @@ class AssemblyWorkflowMixin:
             'Clean-body response': (body, self.base_picker), 'Surface mesh': (body, self.surface_picker),
             'Body turn valid': (body, self.body_turn),
             'Surface mesh units': (body, self.surface_units),
-            'Reviewed solve ↔ mesh binding': (body, self.check_surface_binding_button),
             'Placement coordinate units': (None, self.coordinate_units),
             'Output response selected': (None, self.output_picker),
             'Validation warnings reviewed': (review, self.validation_warning_ack),
