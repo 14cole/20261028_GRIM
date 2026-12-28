@@ -544,13 +544,14 @@ def enter(check, *pairs):
     check.setChecked(True)
 
 
-def canvas_images():
-    """What the canvas holds: x, y in meters and levels[x, y] of each image."""
+def canvas_images(blank=-200.):
+    """What the canvas holds: x, y in meters and levels[x, y] of each image. Corners left blank get the level blank."""
     meter = {'m': 1, 'in': .0254, 'ft': .3048}
     images = []
     for mesh in window._isar_meshes:
         held = mesh._grim_image_record
-        images.append((held.x * meter[held.x_unit], held.y * meter[held.y_unit], np.asarray(mesh.native_values).T))
+        level = np.asarray(mesh.native_values).T
+        images.append((held.x * meter[held.x_unit], held.y * meter[held.y_unit], np.where(np.isnan(level), blank, level)))
     return images
 
 
@@ -641,7 +642,7 @@ with p.step('window: settings'):
         (_x, _y, level), = canvas_images()
         expected = 20 * np.log10(np.maximum(band['magnitude'], 1e-6))
         p.check(f'window, {name}: the canvas shows what a script forms', level.shape == expected.shape
-                and abs(level - expected)[expected > -80].max() < 1e-3)
+                and (level > -200).mean() > .5 and abs(level - expected)[(expected > -80) & (level > -200)].max() < 1e-3)
     for option in (window.chk_isar_flip_x, window.chk_isar_flip_y, window.chk_isar_freq_band,
                    window.chk_isar_az_interp, more.scene):
         option.setChecked(False)
@@ -674,7 +675,7 @@ with p.step('window: panels, aperture and scales'):
     (_x, _y, decibels), = canvas_images()
     choose(window.combo_plot_scale, 'Linear')
     press(window.btn_isar_image)
-    (_x, _y, linear), = canvas_images()
+    (_x, _y, linear), = canvas_images(blank=0.)
     captions('linear scale')
     p.value('window, linear scale: strongest pixels', linear.max(axis=1))
     loud = decibels > -60

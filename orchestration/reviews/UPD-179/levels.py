@@ -1,6 +1,6 @@
 """One point target at a random place of a random sweep: does the default ISAR image show it, there, at its level, and once? (UPD-179)
 
-    python levels.py CHECKOUT [cases] [seed] [method]
+    python levels.py CHECKOUT [cases] [seed] [method or -] [kinds,...]
 
 The samples are exact. The truth is worked out here, not with GRIM's code: a target can be read right where every
 look of the sector sees it within half a period of the azimuth and frequency steps. For some pixels the image is also
@@ -20,7 +20,7 @@ from GRIM_Backend.scripting import api
 C = 299_792_458.
 cases = int(sys.argv[2]) if len(sys.argv) > 2 else 40
 seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
-method = sys.argv[4] if len(sys.argv) > 4 else ''            # empty: whatever GRIM takes by itself
+method = sys.argv[4].strip('-') if len(sys.argv) > 4 else ''  # empty: whatever GRIM takes by itself
 started = time.time()
 right = wrong = 0
 found = {}
@@ -46,6 +46,8 @@ def sees(x, y, half, across, along):
 KINDS = dict(narrow=(3, 20), medium=(20, 45), wide=(45, 88), composite=(21, 170), quarter=(90, 200), circle=(360, 360),
              gap=(8, 60), uneven=(5, 40))
 for kind, (low, high) in KINDS.items():
+    if len(sys.argv) > 5 and kind not in sys.argv[5].split(','):
+        continue
     levels, places, sums, others, areas = [], [], [], [], []
     for number in range(cases):
         rng = np.random.default_rng([seed, sorted(KINDS).index(kind), number])
@@ -107,7 +109,8 @@ for kind, (low, high) in KINDS.items():
         close = (abs(gx[:, None] - tx) <= max(width[0], 2 * (gx[1] - gx[0]))) & (abs(gy[None, :] - ty) <= max(width[1], 2 * (gy[1] - gy[0])))
         peak = np.unravel_index(np.argmax(np.where(close, level, 0)), level.shape)
         height = 20 * np.log10(level[peak])
-        away = max(abs(gx[peak[0]] - tx) / (gx[1] - gx[0]), abs(gy[peak[1]] - ty) / (gy[1] - gy[0]))
+        # in resolution cells, but at least half a pixel is allowed: the peak lies on a pixel
+        away = max(max(0., abs(gx[peak[0]] - tx) - .51 * (gx[1] - gx[0])) / width[0], max(0., abs(gy[peak[1]] - ty) - .51 * (gy[1] - gy[0])) / width[1])
         # everything farther than some resolution cells away (in every direction, as the lobes of a wide sector lie obliquely)
         cell = max(width) if mode == 'composite' or span > 60 else None
         far = (np.hypot(gx[:, None] - tx, gy[None, :] - ty) > 4 * cell) if cell else ((abs(gx[:, None] - tx) > 4 * width[0]) | (abs(gy[None, :] - ty) > 4 * width[1]))
@@ -129,7 +132,7 @@ for kind, (low, high) in KINDS.items():
         levels.append(height); places.append(away); others.append(other)
         # a full circle has the sharpest spot, so the four pixels around it can all miss its top by a little more
         say((-.7 if kind == 'circle' else -.2) <= height <= .06, f'{label}: level {height:.2f} dB')
-        say(away <= 1.5, f'{label}: {away:.1f} pixels away')
+        say(away <= .3, f'{label}: {away:.2f} resolution cells away')
         if mode == 'coherent' and image.get('complex_image') is not None:
             # GRIM makes an image of its own of each sector between two gaps
             used = np.array([np.min(abs((np.asarray(image['az_values']) - one + 180) % 360 - 180)) < 1e-6 for one in az])
@@ -145,7 +148,7 @@ for kind, (low, high) in KINDS.items():
             if not method:
                 say(gap < 2e-3, f'{label}: {gap:.2e} away from the plain sum')
     if levels:
-        print(f'{kind:10s} {len(levels):3d} images: level {min(levels):6.2f} to {max(levels):5.2f} dB, at most {max(places):.1f} pixels away, highest false spot '
+        print(f'{kind:10s} {len(levels):3d} images: level {min(levels):6.2f} to {max(levels):5.2f} dB, at most {max(places):.2f} resolution cells away, highest false spot '
               f'{max(others):.1f} dB' + (f', {max(sums):.1e} from the plain sum' if sums else '') + (f', shown area right at {sum(areas)} of {len(areas)} places' if areas else ''), flush=True)
         if areas:
             say(all(areas), f'{kind}: the shown area differs from the definition at {len(areas) - sum(areas)} places')

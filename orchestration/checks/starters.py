@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -91,16 +92,20 @@ if windows:
     try:
         for name in STARTERS[1:]:
             begun = time.monotonic()
-            done = subprocess.run(['cmd.exe', '/d', '/c', str(tree / name.replace('/', '\\'))], stdin=subprocess.DEVNULL, env=clean, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=300)
+            # The program inherits what the starter writes to: a pipe would stay open until its window is closed.
+            with tempfile.TemporaryFile() as output:
+                done = subprocess.run(['cmd.exe', '/d', '/c', str(tree / name.replace('/', '\\'))], stdin=subprocess.DEVNULL, env=clean, stdout=output, stderr=subprocess.STDOUT, timeout=200)
+                output.seek(0)
+                told = output.read().decode('utf-8', 'replace')
             titles = []
             while done.returncode == 0 and not titles and time.monotonic() - begun < 120:
                 time.sleep(.5)
                 titles = shown(programs())
             time.sleep(3)
             still = programs()
-            say(titles and still, f'{name}: ' + (f'window {titles[0]} after {time.monotonic() - begun - 3:.0f} s' if titles else f'no window, exit code {done.returncode}: {last(done.stdout)} {last(done.stderr)}'))
+            say(titles and still, f'{name}: ' + (f'window {titles[0]} after {time.monotonic() - begun - 3:.0f} s' if titles else f'no window, exit code {done.returncode}: {last(told)}'))
             if not titles:
-                print('      ' + '\n      '.join(done.stdout.splitlines()[-25:]), flush=True)
+                print('      ' + '\n      '.join(told.splitlines()[-25:]), flush=True)
             for process in still.values():
                 for each in [*process.children(recursive=True), process]:
                     try:

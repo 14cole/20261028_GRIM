@@ -1,6 +1,9 @@
 """Time and memory of one ISAR image of a large sweep (UPD-179).
 
-    python large.py CHECKOUT looks frequencies span method mode
+    python large.py CHECKOUT looks frequencies span method mode [keep]
+
+With "keep" the complex image is kept as well, as the window does for a coherent image. The peak of the memory is
+measured while the image is formed, and set beside what GRIM reckons with before it starts.
 """
 import os
 import resource
@@ -27,12 +30,20 @@ del s
 before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2
 start = time.perf_counter()
 options = {} if method == 'default' else dict(reconstruction=method)
+if sys.argv[7:] == ['keep']:
+    options['retain_complex'] = True
 try:
     images, _ = api.form_isar(grid, aperture_mode=mode, **options)
     level = np.asarray(images[0]['magnitude'])
     x, y = np.asarray(images[0]['x_range']), np.asarray(images[0]['y_range'])
     near = level[np.argmin(abs(x - .3)) - 3:np.argmin(abs(x - .3)) + 4, np.argmin(abs(y - .5)) - 3:np.argmin(abs(y - .5)) + 4].max() / .5
-    text = f'{level.shape[0]} x {level.shape[1]} pixels, target at (0.3, 0.5) m {20 * np.log10(near):.2f} dB'
+    used = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024**2 - before
+    text = f'{level.shape[0]} x {level.shape[1]} pixels, target at (0.3, 0.5) m {20 * np.log10(near):.2f} dB, {used * 1024**3 / level.size:.0f} bytes a pixel'
+    try:
+        from GRIM_Backend.isar.backprojection import working_set_bytes
+        text += f', reckoned {working_set_bytes((x, y), count) / 1024**3:.2f} GB'
+    except Exception as error:
+        text += f' ({type(error).__name__}: {error})'
 except Exception as error:
     text = f'{type(error).__name__}: {error}'
 print(f'{os.path.basename(sys.argv[1])} {looks} x {count}, {span:g} deg, {method}, {mode}: {time.perf_counter() - start:.1f} s, at most '

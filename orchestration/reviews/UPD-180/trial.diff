@@ -1,0 +1,21 @@
+diff --git a/GRIM_Backend/isar/mask_operator.py b/GRIM_Backend/isar/mask_operator.py
+index d1aa07a6..bef4e4e2 100644
+--- a/GRIM_Backend/isar/mask_operator.py
++++ b/GRIM_Backend/isar/mask_operator.py
+@@ -20,7 +20,7 @@ from .support import C0, is_supported, sampling_limits
+ # supported area. Finer cells change no cut noticeably. A larger weight leaves more
+ # of the removed targets if a scene was entered, a smaller one only takes longer.
+ _CELLS_PER_RESOLUTION = 1.5
+-_OUTSIDE_WEIGHT = 0.02
++_OUTSIDE_WEIGHT = 0.1
+ _FFT_WORKERS = -1
+ 
+ 
+@@ -76,7 +76,6 @@ class PolarFit(LinearOperator):
+                                   shape=(len(looks), int(np.prod(self.fft_shape, dtype=np.int64))))
+         self.adjoint_stencil = self.stencil.T
+         inside = is_supported(self.x, self.y, (across, along), np.ptp(azimuth))
+-        inside &= (abs(self.x)[:, None] <= plotted[0]) & (abs(self.y) <= plotted[1])
+         self.scaled = (np.where(inside, 1., _OUTSIDE_WEIGHT) / axes[0].response[:, None] / axes[1].response).astype(np.float32)
+         self.normalization = np.sqrt(len(looks))
+         super().__init__(np.dtype(np.complex128), (len(looks), int(np.prod(self.grid_shape, dtype=np.int64))))
