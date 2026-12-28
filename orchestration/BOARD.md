@@ -1,11 +1,12 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`47ee0340`](https://github.com/14cole/20261028_GRIM/commit/47ee03404dbffdda5da19c0dfabf8f8f54d99877). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last fifty-one updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`0c288749`](https://github.com/14cole/20261028_GRIM/commit/0c288749b19048534e59caaf676a87bbe8191019). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last fifty-two updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
+- **Assembly: building again under the same output name works at the first click**, and a file that is missing, damaged or of another kind is always named in plain words. GRIM also notices when the response of a part was solved again ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-176/README.md)).
 - **GHOST: Cancel ends a run within a second**, also when several processes solve it. Before, it took about two seconds, and could wait forever when one of these processes had ended by itself ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-174/README.md)).
 - **GHOST: the fast method (FMM) also solves long thin sheets.** Before, GHOST took a slower one there. A sheet of 2 m at 200 GHz now takes 36 seconds on 4 cores. The results are the same ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-173/README.md)).
 - **Assembly: Results over all frequencies and elevations.** Choose **All** in the lists **GHz** and **Elevation**. **Save table…** writes the table as a CSV ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-171/README.md)).
@@ -63,13 +64,11 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 10:14 UTC.
+Last updated 2026-12-28 11:37 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing or damaged file is always named | [`b83505d8`](https://github.com/14cole/20261028_GRIM/commit/b83505d8d77c88498681cdef72aec7e3bf4ade10) | In review | All five commits are right in the complete test on Linux and Windows. One last check: responses that another program saves while GRIM checks or builds |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -84,10 +83,11 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 175, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 176, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing or damaged file is always named | [`0c288749`](https://github.com/14cole/20261028_GRIM/commit/0c288749b19048534e59caaf676a87bbe8191019) | 2026-12-28 |
 | UPD-175 | **Assembly** · a missing file that is back is noticed | [`47ee0340`](https://github.com/14cole/20261028_GRIM/commit/47ee03404dbffdda5da19c0dfabf8f8f54d99877) | 2026-12-28 |
 | UPD-174 | **GHOST 2-D** · Stop ends a sweep in several processes sooner, and cannot hang | [`711b75af`](https://github.com/14cole/20261028_GRIM/commit/711b75af5b2dc54e59510a5a839a78ad804e4922) | 2026-12-28 |
 | UPD-173 | **GHOST 2-D** · the FMM's check no longer refuses good operators of thin sheets | [`ca7253fc`](https://github.com/14cole/20261028_GRIM/commit/ca7253fc8094594342653ee766d13dc7f6c54987) | 2026-12-28 |
@@ -117,7 +117,6 @@ The latest 30 of 175, newest first. [All of them](https://github.com/14cole/2026
 | UPD-150 | **Plotting, ISAR** · Plotting: with Hold, the slider never removes a held curve | [`4f130a06`](https://github.com/14cole/20261028_GRIM/commit/4f130a06c7672aa7e43860d8af69c9906f8e1355) | 2026-12-27 |
 | UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`bf1d9aa1`](https://github.com/14cole/20261028_GRIM/commit/bf1d9aa1449e4937e8d154b8972492578fa8df53) | 2026-12-27 |
 | UPD-147 | **Assembly** · Assembly: the list of single placements shows plain names, whole | [`d47a0b54`](https://github.com/14cole/20261028_GRIM/commit/d47a0b54154dd6fb662a8cca9cbb8d9bbc79d183) | 2026-12-27 |
-| UPD-146 | **Assembly** · Assembly: x, y and z in place of nose, tail, left and right; the check mark of the selected part can be seen | [`5611a9cc`](https://github.com/14cole/20261028_GRIM/commit/5611a9cc352e43c65bb5f9fa8f9659fd3c9a5aa5) | 2026-12-27 |
 
 ## Questions for the owner
 

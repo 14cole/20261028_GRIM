@@ -24,13 +24,13 @@ The code and its tests read in full, and a script in GRIM's window: [back_again.
 | 560 random steps with files removed and brought back | the same field in the end |
 | Each return to the window | 0.01 s on a normal drive, and 0.9 s on a drive that takes 50 ms for each question (0.4 s before) |
 
-## For later
+## Corrected since
 
-None of these gives a wrong result, and all three are older than this update:
+None of these gave a wrong result, and all three were older than this update. [UPD-176](../UPD-176/README.md) has corrected them:
 
-- **A build is refused once when the same output name was confirmed again.** Build, press Enter in the field **Save as** or choose the same file with **Browse…**, and build again: GRIM asks whether to replace the file, and then says "output was created after Assembly validation". The next click works. [same_name.py](same_name.py) repeats it, and [same_name.diff](same_name.diff) is a trial of a correction that passes all tests of the tab.
-- While a response is missing, its summary shows Python's own words, such as "[WinError 2] The system cannot find the file specified". The line above names the file in plain words.
-- The same words stand in the line above **Save as** when the view is drawn while the vehicle's own file with the placements is gone.
+- A build was refused once when the same output name was confirmed again: "output was created after Assembly validation". The next click worked. [same_name.py](same_name.py) repeats it, and [same_name.diff](same_name.diff) was a trial of a correction.
+- While a response was missing, its summary showed Python's own words, such as "[WinError 2] The system cannot find the file specified".
+- The same words stood in the line above **Save as** when the view was drawn while the vehicle's own file with the placements was gone.
 
 ## Tests
 
