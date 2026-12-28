@@ -44,6 +44,7 @@ except ImportError:
     from matplotlib.backends.backend_qt5agg import NavigationToolbar2QT as NavigationToolbar
 from matplotlib.figure import Figure
 from matplotlib.collections import LineCollection
+from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 
 from ghost_backend.geometry.io import (
@@ -71,7 +72,7 @@ from ghost_backend.runs.quality import (
     solver_report_text,
     specified_mesh_lines,
 )
-from ghost_backend.ui.result_curves import frequency_curves, result_plot_data
+from ghost_backend.ui.result_curves import LINE_STYLES, CurveColors, frequency_curves, result_plot_data
 from ghost_backend.ui.table_editors import ScrollSafeComboBox as QComboBox
 
 _LOGGER = logging.getLogger(__name__)
@@ -169,6 +170,13 @@ def _result_summary(result: 'Dict[str, Any]', axes=None) -> 'str':
         f"{counts['frequency_count']} frequency(ies) and "
         f"{counts['observation_count']} cut angle(s)."
     )
+
+
+def _files_in_words(paths) -> 'str':
+    """The names of a few files, or how many there are and where."""
+    if len(paths) <= 3:
+        return ", ".join(os.path.basename(path) for path in paths)
+    return f"{len(paths)} files in {os.path.basename(os.path.dirname(paths[0])) or os.path.dirname(paths[0])}"
 
 
 def _quality_gate_suffix(metadata: 'Dict[str, Any]') -> 'str':
@@ -711,7 +719,9 @@ class _BoundaryDensityWorker(QObject):
         self.finished.emit(self.run_id, result)
 
 
-from ghost_backend.runs.setup import DEFAULT_QUALITY, RunSetupMixin, check_run_setup
+from ghost_backend.runs.setup import (
+    DEFAULT_QUALITY, HALF_OUTLINE, RunSetupMixin, check_run_setup, looks_like_half_outline,
+)
 
 
 class SolverTab(RunSetupMixin, QWidget):
@@ -761,7 +771,8 @@ class SolverTab(RunSetupMixin, QWidget):
         self._preview_geometry_stale = False
         self._preview_curves = {}
         self._preview_mesh_lines = []
-        self._preview_order = {}
+        self._preview_frequencies = []
+        self._curve_colors = None
         self._preview_outcome = ""
         self._preview_draw = QTimer(self)
         self._preview_draw.setSingleShot(True)
@@ -887,6 +898,7 @@ class SolverTab(RunSetupMixin, QWidget):
     ) -> 'None':
         """Apply embedding-shell colors while preserving standalone defaults."""
 
+        was_dark = self._plot_is_dark()
         self._plot_theme = {
             "background": str(background),
             "text": str(text),
@@ -902,8 +914,13 @@ class SolverTab(RunSetupMixin, QWidget):
         for _, _, image_name, callback in toolbar.toolitems:
             if image_name is not None:
                 toolbar._actions[callback].setIcon(toolbar._icon(image_name + ".png"))
+        if self._curve_colors is not None and self._plot_is_dark() != was_dark:
+            self._show_result_view()        # in the colors for the other background
         self._apply_plot_theme_to_axes()
         self.canvas.draw_idle()
+
+    def _plot_is_dark(self):
+        return self._plot_theme is not None and QColor(self._plot_theme["background"]).lightnessF() < 0.5
 
     def _apply_plot_theme_to_axes(self) -> None:
         if self._plot_theme is None:
@@ -1087,6 +1104,9 @@ class SolverTab(RunSetupMixin, QWidget):
         self.edit_obs_angles.setAccessibleName("Observation azimuth list in degrees")
         self.lbl_obs_angles = QLabel("Observation azimuth (°)")
         self.lbl_obs_angles.setBuddy(self.cmb_obs_mode)
+        # The azimuths are looks in a monostatic run and transmitters in a bistatic one. Each keeps its own.
+        self._azimuths_of = "monostatic"
+        self._azimuth_entries = {"bistatic": (0, "0", "0", "360", "1")}
         self.cmb_scatter_mode.currentIndexChanged.connect(self._on_scatter_mode_changed)
 
         def sweep_range(quantity, start, stop, step):
@@ -1105,11 +1125,16 @@ class SolverTab(RunSetupMixin, QWidget):
         self.elev_sweep_row = sweep_range("Azimuth in degrees", self.edit_elev_start, self.edit_elev_stop, self.edit_elev_step)
         self.bor_elev_sweep_row = sweep_range("Elevation in degrees", self.edit_bor_elev_start, self.edit_bor_elev_stop, self.edit_bor_elev_step)
         self.obs_sweep_row = sweep_range("Observation azimuth in degrees", self.edit_obs_start, self.edit_obs_stop, self.edit_obs_step)
-        geometry_form.addRow("Geometry units", self.cmb_units)
+        self.lbl_run_dimensions = QLabel()
+        self.lbl_run_dimensions.setAccessibleName("Size of the geometry")
+        units_row = QWidget()
+        units_layout = QHBoxLayout(units_row)
+        units_layout.setContentsMargins(0, 0, 0, 0)
+        units_layout.addWidget(self.cmb_units)
+        units_layout.addWidget(self.lbl_run_dimensions, 1)
+        geometry_form.addRow("Geometry units", units_row)
         geometry_form.addRow("Solver", self.cmb_solver_kind)
         geometry_form.addRow("Scattering", self.cmb_scatter_mode)
-        self.lbl_run_dimensions = QLabel('Load geometry to display physical dimensions.')
-        self.lbl_run_dimensions.setWordWrap(True)
         self.cmb_accuracy_target = QComboBox()
         self.cmb_accuracy_target.addItem("Standard", "standard")
         self.cmb_accuracy_target.addItem("Tight (1% maximum complex change)", "tight")
@@ -1156,11 +1181,11 @@ class SolverTab(RunSetupMixin, QWidget):
         tools_form.addRow(self.lbl_cfie_alpha, self.edit_cfie_alpha)
         tools_form.addRow(self.bor_options_widget)
         tools_form.addRow(self.lbl_linear_solver)
-        tools_form.addRow(self.lbl_run_dimensions)
         tools_form.addRow(self.btn_solver_report)
         self.run_output_notice = QLabel()
         self.run_output_notice.setWordWrap(True)
         self.cmb_units.currentTextChanged.connect(self._update_run_dimensions)
+        self.cmb_solver_kind.currentIndexChanged.connect(self._update_run_dimensions)
         self.edit_geo_path.textChanged.connect(self._update_run_dimensions)
         self.edit_geo_path.textChanged.connect(self._sync_geometry_source)
         self._sync_geometry_source()
@@ -1186,7 +1211,10 @@ class SolverTab(RunSetupMixin, QWidget):
         self.edit_output.textChanged.connect(self._update_run_output_note)
         self.edit_geo_path.textChanged.connect(self._update_run_output_note)
         self.chk_export_after_solve.toggled.connect(self._update_run_output_note)
-        self.cmb_scatter_mode.currentIndexChanged.connect(self._update_run_output_note)
+        for combo in (self.cmb_scatter_mode, self.cmb_elev_mode):
+            combo.currentIndexChanged.connect(self._update_run_output_note)
+        for entry in (self.edit_elev_list, self.edit_elev_start, self.edit_elev_stop, self.edit_elev_step):
+            entry.textChanged.connect(self._update_run_output_note)
         self._update_run_output_note()
         layout.addWidget(self.btn_tools)
         layout.addWidget(self.tools_widget)
@@ -1438,13 +1466,13 @@ class SolverTab(RunSetupMixin, QWidget):
             values.append(v)
         return values
 
-    def _parse_sweep(self, start_s: 'str', stop_s: 'str', step_s: 'str', field_name: 'str') -> 'List[float]':
-        """Values start + i*step through stop, the last snapped to stop.
+    @staticmethod
+    def _sweep_values(start_s: 'str', stop_s: 'str', step_s: 'str', field_name: 'str') -> 'Tuple[List[float], List[str]]':
+        """Values start + i*step through stop, the last snapped to stop, and notes.
 
         Accumulating ``current += step`` drifted (8-12 GHz in 0.001 GHz steps
         ended at 11.999999999998). A step that does not divide the range still
         ends on stop, with a note.
-        Notes are logged and kept in ``self._sweep_notes`` for the status line.
         """
         try:
             start = float(start_s)
@@ -1478,16 +1506,27 @@ class SolverTab(RunSetupMixin, QWidget):
             values.append(stop)
         # Twelve decimals remove the float noise of start + i*step without
         # moving any value a user could type.
-        values = [round(value, 12) + 0.0 for value in values]
+        return [round(value, 12) + 0.0 for value in values], notes
+
+    def _parse_sweep(self, start_s: 'str', stop_s: 'str', step_s: 'str', field_name: 'str') -> 'List[float]':
+        """The values of a sweep. Notes are logged and kept for the status line."""
+        values, notes = self._sweep_values(start_s, stop_s, step_s, field_name)
         for note in notes:
             _LOGGER.warning(note)
-        if self is not None:
-            sweep_notes = getattr(self, "_sweep_notes", None)
-            if sweep_notes is None:
-                sweep_notes = []
-                setattr(self, "_sweep_notes", sweep_notes)
-            sweep_notes.extend(note for note in notes if note not in sweep_notes)
+        self._sweep_notes = list(dict.fromkeys([*getattr(self, "_sweep_notes", []), *notes]))
         return values
+
+    def _incident_azimuth_count(self) -> 'Optional[int]':
+        """The number of incident azimuths, or None as long as the entries are not complete."""
+        try:
+            if self.cmb_elev_mode.currentIndex() == 0:
+                values = self._parse_list(self.edit_elev_list.text(), "Azimuths")
+            else:
+                values, _ = self._sweep_values(self.edit_elev_start.text(), self.edit_elev_stop.text(),
+                                               self.edit_elev_step.text(), "Azimuths")
+        except ValueError:
+            return None
+        return len(set(values))
 
     def _collect_frequency_values(self) -> 'List[float]':
         if self.cmb_freq_mode.currentIndex() == 0:
@@ -1727,6 +1766,16 @@ class SolverTab(RunSetupMixin, QWidget):
         self.lbl_linear_solver.setText('Linear solver: ' + backend)
 
     def _on_scatter_mode_changed(self, _index: 'int' = 0) -> 'None':
+        scattering = self.cmb_scatter_mode.currentData()
+        if scattering != self._azimuths_of:
+            texts = (self.edit_elev_list, self.edit_elev_start, self.edit_elev_stop, self.edit_elev_step)
+            self._azimuth_entries[self._azimuths_of] = (
+                self.cmb_elev_mode.currentIndex(), *(entry.text() for entry in texts))
+            self._azimuths_of = scattering
+            mode, *values = self._azimuth_entries[scattering]
+            self.cmb_elev_mode.setCurrentIndex(mode)
+            for entry, value in zip(texts, values):
+                entry.setText(value)
         if hasattr(self, "btn_tools"):
             self._apply_job_state()
 
@@ -2158,7 +2207,7 @@ class SolverTab(RunSetupMixin, QWidget):
                     + quality_suffix
                     + mesh_suffix
                     + " Exported "
-                    + ", ".join(os.path.basename(path) for path in files)
+                    + _files_in_words(files)
                 )
                 self.files_exported.emit(
                     [str(path) for path in files],
@@ -2179,10 +2228,11 @@ class SolverTab(RunSetupMixin, QWidget):
             self._on_solver_canceled(f"Solve canceled; no result was published.{detail}")
             return
         self._end_rcs_preview("Failed")
-        self._pending_solve_context = None
+        context, self._pending_solve_context = self._pending_solve_context or {}, None
         self._stop_solver_progress(self._solver_progress_percent, 'Failed')
-        self.lbl_status.setText(f"Solve failed: {message}")
-        QMessageBox.critical(self, "Solver Error", message)
+        half = context.get("solver_kind") == "2d" and looks_like_half_outline(context["snapshot"])
+        self.lbl_status.setText(f"Solve failed: {HALF_OUTLINE if half else message}")
+        QMessageBox.critical(self, "Solver Error", f"{HALF_OUTLINE}\n\nThe 2D solver says: {message}" if half else message)
         self._set_solving_state(False)
 
     @Slot(str)
@@ -2428,8 +2478,8 @@ class SolverTab(RunSetupMixin, QWidget):
         except Exception as exc:
             QMessageBox.critical(self, "Export Error", str(exc))
             return
-        QMessageBox.information(self, "Exported", "\n".join(files))
-        self.lbl_status.setText("Exported: " + ", ".join(os.path.basename(path) for path in files))
+        QMessageBox.information(self, "Exported", files[0] if len(files) == 1 else _files_in_words(files))
+        self.lbl_status.setText("Exported: " + _files_in_words(files))
         self.files_exported.emit(
             [str(path) for path in files],
             "bor" if _result_kind(result) == "bor" else "2d",
@@ -2439,7 +2489,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._discard_rcs_preview()
         self._preview_kind = kind
         self._preview_uses_geometry_tab = bool((self._pending_solve_context or {}).get("uses_geometry_tab"))
-        self._preview_order = {frequency: i for i, frequency in enumerate(sorted(set(frequencies)))}
+        self._preview_frequencies = sorted(set(frequencies))
         self.cmb_result_view.addItem("Current sweep", "preview")
         if self.last_result is not None:
             self.cmb_result_view.setItemText(self.cmb_result_view.findData("rcs"), "Previous result")
@@ -2459,7 +2509,7 @@ class SolverTab(RunSetupMixin, QWidget):
         if len(mesh_lines) >= len(self._preview_mesh_lines):
             self._preview_mesh_lines = mesh_lines
         if self.cmb_result_view.currentData() == "preview":
-            self._append_rcs_lines(self._preview_curves[frequency], self._preview_order[frequency])
+            self._append_rcs_lines(self._preview_curves[frequency], self._preview_frequencies)
             self._set_preview_details()
             # Collapse bursts of completions into one figure draw. No progress
             # message or later frequency rebuilds the previously plotted lines.
@@ -2511,7 +2561,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._preview_geometry_stale = False
         self._preview_curves.clear()
         self._preview_mesh_lines = []
-        self._preview_order.clear()
+        self._preview_frequencies = []
         self._preview_outcome = ""
         index = self.cmb_result_view.findData("preview")
         if index >= 0:
@@ -2544,8 +2594,8 @@ class SolverTab(RunSetupMixin, QWidget):
         self._sync_export_state()
         if view == "preview" and self._preview_kind is not None:
             self._reset_rcs_axes(self._preview_kind)
-            for frequency, curves in self._preview_curves.items():
-                self._append_rcs_lines(curves, self._preview_order[frequency])
+            for curves in self._preview_curves.values():
+                self._append_rcs_lines(curves, self._preview_frequencies)
             if not self.canvas.ax.lines:
                 self.canvas.ax.set_axis_off()
                 self.toolbar.hide()
@@ -2563,6 +2613,7 @@ class SolverTab(RunSetupMixin, QWidget):
         else:
             self.lbl_result_details.hide()
             self.toolbar.hide()
+            self._curve_colors = None
             self.canvas.fig.clear()
             self.canvas.ax = self.canvas.fig.add_subplot(111)
             self.canvas.ax.set_axis_off()
@@ -2584,6 +2635,7 @@ class SolverTab(RunSetupMixin, QWidget):
 
     def _plot_boundary_densities(self, result, *, phase=False):
         unit_label, channels = _boundary_density_plot_data(result)
+        self._curve_colors = None
         figure = self.canvas.fig
         figure.clear()
         axes = figure.subplots(1, 2, sharex=True, sharey=True)
@@ -2619,35 +2671,61 @@ class SolverTab(RunSetupMixin, QWidget):
     def _plot_results(self, result: 'Dict[str, Any]'):
         self._prepare_result_plot(result)
         self._reset_rcs_axes(_result_kind(result))
-        for i, frequency in enumerate(sorted(self._result_curves)):
-            self._append_rcs_lines(self._result_curves[frequency], i)
+        for frequency in sorted(self._result_curves):
+            self._append_rcs_lines(self._result_curves[frequency], self._result_curves)
         self._update_rcs_legend()
         self.canvas.draw_idle()
 
-    def _append_rcs_lines(self, curves, frequency_index):
-        if curves and not self.canvas.ax.axison:
-            self.canvas.ax.set_axis_on()
+    def _append_rcs_lines(self, curves, frequencies):
+        """Add the curves of one frequency. All ``frequencies`` of the plot decide on the colors."""
+        ax = self.canvas.ax
+        if curves and not ax.axison:
+            ax.set_axis_on()
             self.toolbar.show()
-        # Match final colors even when frequencies finish out of order.
-        for i, (key, (x, y)) in enumerate(curves.items()):
+        if curves and self._curve_colors is None:
+            incidences = [incidence for _, incidence, _ in curves]
+            self._curve_colors = CurveColors(frequencies, incidences, dark=self._plot_is_dark())
+            if len(set(incidences)) == 1 and incidences[0] is not None:
+                ax.set_title(f"{ax.get_title()}, incident azimuth {incidences[0]:g}\u00b0")
+        for key, (x, y) in curves.items():
             frequency, incidence, polarization = key
             label = f"{frequency:g} GHz, {polarization}"
             if incidence is not None:
-                label += f", incidence {incidence:g}deg"
-            color = f"C{(frequency_index * len(curves) + i) % 10}"
-            line, = self.canvas.ax.plot(x, y, linewidth=1.8, label=label, color=color,
-                                       marker="o" if len(x) == 1 else None)
+                label += f", incident {incidence:g}\u00b0"
+            group = self._curve_colors.group(frequency, incidence)
+            line, = ax.plot(x, y, linewidth=1.8, label=label, color=self._curve_colors[group],
+                            linestyle=LINE_STYLES.get(polarization, "-."),
+                            marker=("o" if polarization == "VV" else "s") if len(x) == 1 else None)
+            line.set_gid(repr(group))
             curves[key] = (line.get_xdata(), line.get_ydata())
+            self._plotted_polarizations[polarization] = line
 
     def _update_rcs_legend(self):
-        ax = self.canvas.ax
-        if 0 < len(ax.lines) <= 12:
-            ax.legend(loc="best")
-            self._apply_plot_theme_to_axes()
-        elif ax.get_legend() is not None:
-            ax.get_legend().remove()
+        """Name each color and line style beside the plot, or show the colors of many as a bar."""
+        ax, colors = self.canvas.ax, self._curve_colors
+        if colors is None or not ax.lines:
+            return
+        styles = {pol: dict(linestyle=line.get_linestyle(), marker=line.get_marker(), linewidth=1.8)
+                  for pol, line in sorted(self._plotted_polarizations.items(), reverse=True)}
+        plotted = {line.get_gid() for line in ax.lines}
+        rows = [(name, colors[group]) for group, name in colors.names.items() if repr(group) in plotted]
+        if len(rows) == 1:
+            (name, color), = rows
+            handles = [Line2D([], [], color=color, label=f"{name}, {pol}", **style) for pol, style in styles.items()]
+        else:
+            text = self._plot_theme["text"] if self._plot_theme else "black"
+            handles = [Line2D([], [], color=color, linewidth=3, label=name) for name, color in rows]
+            handles += [Line2D([], [], color=text, label=pol, **style) for pol, style in styles.items()]
+        if colors.color_bar and len(self.canvas.fig.axes) == 1:
+            scale, title = colors.color_bar
+            self.canvas.fig.colorbar(scale, ax=ax, label=title)
+        ax.legend(handles=handles, borderaxespad=0, **(
+            dict(loc="lower right", bbox_to_anchor=(1, 1.01), ncols=2) if colors.color_bar else
+            dict(loc="upper left", bbox_to_anchor=(1.01, 1))))
+        self._apply_plot_theme_to_axes()
 
     def _reset_rcs_axes(self, kind):
+        self._curve_colors, self._plotted_polarizations = None, {}
         self.canvas.fig.clear()
         self.canvas.ax = self.canvas.fig.add_subplot(111)
         ax = self.canvas.ax
