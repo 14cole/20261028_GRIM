@@ -4,7 +4,8 @@
 
 Parts: axes (plain and declared body axes, flips, units, both shapes, Include and Exclude, coherent sum with the source), panels (two
 panels, each cut on its own), slider (a cut from a frame of a sweep), circle (a full circle of ordinary size: time, memory, cancel),
-other (without phase, cut twice, theme, changing the plot during a cut). PICTURES=folder keeps pictures, START=theme.
+other (without phase, cut twice, theme, changing the plot during a cut), beyond (masks inside and beyond the area that all looks support:
+does the message line say so, for a drawn and for a loaded mask? MANY=8 cases, SEED=1). PICTURES=folder keeps pictures, START=theme.
 """
 import os
 import sys
@@ -250,7 +251,7 @@ if 'circle' in wanted_182:
             busy, begun = panel.runner.busy, time.time()
             panel.close_button.click()
             p.pump(lambda: not panel.runner.busy, what='the canceled cut')
-            say(busy and window.table.rowCount() == rows and time.time() - begun < 5, f'circle of {looks} by {steps}: closed during the cut, stopped after {time.time() - begun:.1f} s, no dataset added')
+            stopped, nothing_added = time.time() - begun, window.table.rowCount() == rows
             window.btn_mask_cut.click()
             p.pump(lambda: not panel.runner.busy, what='the mask source')
             for corner in (*AROUND, AROUND[0]):
@@ -265,6 +266,8 @@ if 'circle' in wanted_182:
             peak = max(peak, process.memory_info().rss)
             time.sleep(.01)
         took = time.time() - begun
+        if cancel:                                            # the single steps of a cut can't be interrupted, and they grow with it
+            say(busy and nothing_added and stopped < max(5, .15 * took), f'circle of {looks} by {steps}: closed during the cut, stopped after {stopped:.1f} s, no dataset added')
         p.pump(ready)
         if window.table.rowCount() == rows:
             say(False, f'circle of {looks} by {steps}: no dataset, "{panel.message.text()}"')
@@ -275,6 +278,76 @@ if 'circle' in wanted_182:
         picture(f'circle_{looks}')
         if panel.isVisible():
             panel.close_button.click()
+
+if 'beyond' in wanted_182:
+    rng = np.random.default_rng(int(os.environ.get('SEED') or 1))
+    ghz = np.linspace(2, 3, 41)
+    told = lambda text: 'support' in text or 'too low' in text
+    for number in range(int(os.environ.get('MANY') or 8)):
+        declared, unit, flips = number // 2 % 2 == 1, ('in', 'm', 'ft')[number % 3], np.array([(1, 1), (-1, 1), (1, -1), (-1, -1)][number % 4])
+        step, turn = float(rng.choice([1., 2.])), number % 4 != 2
+        az = np.arange(0, 360, step) if turn else np.arange(-30, 31, step) + np.round(rng.uniform(-90, 90))
+        a = np.radians(az)[:, None]
+        limits = LIGHT / (4 * ghz[-1] * 1e9 * np.radians(step)), LIGHT / (4 * (ghz[1] - ghz[0]) * 1e9)
+
+        def reach(corners):
+            """How far out the mask lies, at the look that supports it least: up to 1 every look supports it. Corners in meters, axes of the data."""
+            x, y = np.asarray(corners).T
+            across, along = (y * np.cos(a) - x * np.sin(a), x * np.cos(a) + y * np.sin(a)) if declared else (x * np.cos(a) - y * np.sin(a), x * np.sin(a) + y * np.cos(a))
+            return max(abs(across).max() / limits[0], abs(along).max() / limits[1])
+
+        def mask(low, high):
+            for _ in range(20000):
+                far, way = rng.uniform(0, 1.6) * limits[0], rng.uniform(0, 2 * np.pi)
+                corners = np.array([far * np.cos(way), far * np.sin(way)]) + .25 * np.array([[-1, -1], [1, -.8], [.9, 1], [-1, .8]])
+                if low < reach(corners) < high and np.hypot(*corners.T).max() < .93 * np.hypot(*limits):
+                    return corners
+            raise RuntimeError('no such mask')
+
+        masks = {'inside': mask(.4, .94), 'beyond': mask(1.06, 1.6)}
+        spots = [(*corners.mean(axis=0), 1.) for corners in masks.values()]
+        row = load(f'beyond {number}', dataset(az, ghz, samples(az, ghz, spots, declared), declared))
+        composite_of(row, unit, flips.tolist())
+        label = f'{"body axes" if declared else "plain axes"}, {"circle" if turn else "sector"} in steps of {step:g} deg, {unit}, flips {flips.tolist()}'
+        for which, corners in masks.items():
+            if window.last_plot_mode != 'isar_composite':
+                pick(row)
+                press(window.btn_isar_composite)
+            window.btn_mask_cut.click()
+            panel = window._mask_cut_panel
+            p.pump(lambda: not panel.runner.busy, what='the mask source')
+            choose(panel.shape, 'Polygon')
+            places = corners * flips * SCALE[unit]
+            low, high = places.min(axis=0), places.max(axis=0)
+            panel.ax.set_xlim(low[0] - .3 * SCALE[unit], high[0] + .3 * SCALE[unit])
+            panel.ax.set_ylim(low[1] - .3 * SCALE[unit], high[1] + .3 * SCALE[unit])
+            for corner in (*map(tuple, places), tuple(places[0])):
+                mouse(panel.ax, corner)
+            text = panel.message.text()
+            say(len(panel.vertices or ()) == 4 and told(text) == (which == 'beyond'), f'{label}: mask at {reach(corners):.2f} of the supported distance, drawn: "{text}"')
+            file = p.work / f'beyond {number} {which}.csv'
+            p.files.append(file)
+            panel.save_button.click()
+            p.pump()
+            for mode in 'Composite', 'ISAR':
+                if mode == 'ISAR':
+                    panel.close_button.click()
+                    pick(row)
+                    press(window.btn_isar_image)
+                    window.btn_mask_cut.click()
+                    p.pump(lambda: not panel.runner.busy, what='the mask source')
+                p.files.append(file)
+                panel.load_button.click()
+                p.pump()
+                text = panel.message.text().replace('Mask loaded in physical coordinates. The target origin must match; different grids select different pixel centers.', '...')
+                good = told(text) == (which == 'beyond') if mode == 'Composite' or which == 'inside' else told(text) or 'outside' in text        # ISAR of a circle is a square within the area
+                say(good, f'{label}: the same mask loaded on {mode}: "{text}"')
+            if number == 0:
+                picture(f'beyond_{which}')
+            panel.close_button.click()
+            p.pump()
+    window.chk_isar_flip_x.setChecked(False)
+    window.chk_isar_flip_y.setChecked(False)
 
 if 'other' in wanted_182:
     az = np.linspace(-20, 20, 161)

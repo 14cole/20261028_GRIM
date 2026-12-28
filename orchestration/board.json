@@ -2630,8 +2630,8 @@
       "title": "Mask Cut works on Composite images too",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "b3972fab7fc65ab664cef69a3264a6d47aef0750",
-      "state": "In review",
-      "next": "Checks on Linux and Windows",
+      "state": "Changes requested",
+      "next": "Plotting session: Mask Cut has to say when a mask lies beyond what the azimuth steps support; the cut reads too low there without a word ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-182/README.md)). The rest is right on Linux and Windows.",
       "comment": 8156924750,
       "base": "b00f9b823d9a680fc7ad84f6ccced311916e034c"
     }

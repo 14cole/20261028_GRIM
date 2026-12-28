@@ -75,7 +75,7 @@ Last updated 2026-12-28 16:47 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-182 | **Plotting, ISAR** · Mask Cut works on Composite images too | [`b3972fab`](https://github.com/14cole/20261028_GRIM/commit/b3972fab7fc65ab664cef69a3264a6d47aef0750) | In review | Checks on Linux and Windows |
+| UPD-182 | **Plotting, ISAR** · Mask Cut works on Composite images too | [`b3972fab`](https://github.com/14cole/20261028_GRIM/commit/b3972fab7fc65ab664cef69a3264a6d47aef0750) | Changes requested | Plotting session: Mask Cut has to say when a mask lies beyond what the azimuth steps support; the cut reads too low there without a word ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-182/README.md)). The rest is right on Linux and Windows. |
 
 ## Skeptical review of `main`
 
