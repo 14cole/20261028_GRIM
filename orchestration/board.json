@@ -2620,6 +2620,18 @@
       "next": "Complete runs on Linux and Windows",
       "comment": 8156669385,
       "base": "b00f9b823d9a680fc7ad84f6ccced311916e034c"
+    },
+    {
+      "id": "UPD-182",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Mask Cut works on Composite images too",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "b3972fab7fc65ab664cef69a3264a6d47aef0750",
+      "state": "In review",
+      "next": "Checks on Linux and Windows",
+      "comment": 8156924750,
+      "base": "b00f9b823d9a680fc7ad84f6ccced311916e034c"
     }
   ],
   "waiting": [],
@@ -2911,7 +2923,8 @@
     8154689095,
     8156130047,
     8156607876,
-    8156669385
+    8156669385,
+    8156924750
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
