@@ -19,6 +19,7 @@ The code and its tests read in full, and a script in GRIM's window: [all_cuts.py
 | | Result |
 | --- | --- |
 | 216 choices of frequency, elevation, polarization and angles | the table and the plot are those of the files |
+| The table for all frequencies and elevations against Plotting's own statistics of the same file ([same_as_plotting.py](same_as_plotting.py)) | the same average, median and peak, to 0.0001 dB |
 | 30 choices on the Interference page | the strongest one, with the numbers that it has when it is chosen alone |
 | Four tables saved and read again, one of them while another program uses the file | as they are shown, and the file in use is named |
 | A saved result beside the new one, with fewer frequencies or other elevations | right, or GRIM says what the file doesn't hold |
