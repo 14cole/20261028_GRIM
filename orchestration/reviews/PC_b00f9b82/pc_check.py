@@ -40,7 +40,7 @@ def script(name, path, *arguments, limit=300, **extra):
     paths = CHECKS, tree, tree / 'tools/GHOST', REVIEWS / 'UPD-024_to_028', REVIEWS / 'UPD-013_014', CHECKS / 'moved'
     environment = dict(os.environ, PYTHONPATH=os.pathsep.join(map(str, paths)), PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1',
                        QT_QPA_PLATFORM='windows' if windows else 'offscreen', TEMP=str(folder), TMP=str(folder), TMPDIR=str(folder), WORK=str(folder),
-                       TREE=str(tree), PICTURES=str(pictures), START='Dark', SEED='1', AT_MOST=str(limit), **extra)
+                       TREE=str(tree), PICTURES=str(pictures), START='Dark', SEED=os.environ.get('SEED', '1'), AT_MOST=str(limit), **extra)
     began = time.monotonic()
     with open(results / 'texts' / f'{name}.txt', 'w+', encoding='utf-8', errors='replace') as text:
         try:
@@ -58,14 +58,29 @@ def script(name, path, *arguments, limit=300, **extra):
     return name, ended, time.monotonic() - began, lines
 
 
+def tracebacks(lines):
+    """Each traceback in the text: its last line, the functions it names, and whether it only names files of Python itself. The part "ghost" ends
+    processes of a run by force, and Python then may print that the pipe to them is gone."""
+    for number, line in enumerate(lines):
+        if line.lstrip().startswith('Traceback'):
+            end = next((at for at in range(number + 1, len(lines)) if not lines[at].startswith((' ', '\t'))), len(lines) - 1)
+            block = '\n'.join(lines[number:end + 1])
+            files = re.findall(r'File "([^"]+)", line (\d+), in (\S+)', block)
+            own = bool(files) and all('multiprocessing' in file.lower() or 'threading.py' in file.lower() or file == '<string>' for file, _, _ in files)
+            yield own, f'{lines[end]} (' + ', '.join(f'{re.split(chr(92) * 2 + "|/", file)[-1]}:{at} {function}' for file, at, function in files[-4:]) + ')'
+
+
 def show(name, ended, seconds, lines, keep=()):
-    good, bad = sum(line.startswith(('right', 'ok ')) for line in lines), [line for line in lines if line.startswith(('WRONG', 'PROBLEM', 'Traceback'))]
+    good, bad = sum(line.startswith(('right', 'ok ')) for line in lines), [line for line in lines if line.startswith(('WRONG', 'PROBLEM'))]
+    found = list(tracebacks(lines))
+    bad += ['WRONG ' + text for own, text in found if not (own and name == 'ghost')]
     if ended != 0 or not good and name not in ('files', 'colors'):
         bad.append(f'WRONG {name} ended with {ended}: ' + ' | '.join(lines[-3:])[-600:])
     counts[0] += good
     counts[1] += len(bad)
     print(f'--- {name}: {good} right, {len(bad)} wrong, {seconds:.0f} s')
-    for line in [*bad, *(line for line in lines if line not in bad and any(re.search(each, line) for each in keep))]:
+    notes = ["no fault, Python's own message after a process was ended by force: " + text for own, text in found if own and name == 'ghost']
+    for line in [*bad, *notes, *(line for line in lines if line not in bad and any(re.search(each, line) for each in keep))]:
         print('   ', line[:420])
     sys.stdout.flush()
 

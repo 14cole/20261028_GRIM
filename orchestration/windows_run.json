@@ -11,12 +11,12 @@
   "scripts": [
     {
       "version": "main",
-      "script": "PC_b00f9b82/pc_check.py",
+      "script": "PC_b00f9b82/ghost_again.py",
       "on": "windows-2025"
     },
     {
       "version": "main",
-      "script": "PC_b00f9b82/pc_check.py",
+      "script": "PC_b00f9b82/ghost_again.py",
       "on": "windows-2022"
     }
   ]
