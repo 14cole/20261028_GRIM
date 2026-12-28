@@ -70,13 +70,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 19:30 UTC.
+Last updated 2026-12-28 20:11 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-186 | **Assembly** · a build saves the vehicle, a short File menu, and moved files are found in one step | [`e4756f9b`](https://github.com/14cole/20261028_GRIM/commit/e4756f9bbde296a690dcf887a779859813170748) | Changes requested | It works on Linux and Windows. [Six corrections](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-186/README.md) are asked for, above all that a click on **File** does not wait for servers that can't be reached. The Assembly session is testing them; the complete tests follow once it submits again. |
+| UPD-186 | **Assembly** · a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files | [`e4756f9b`](https://github.com/14cole/20261028_GRIM/commit/e4756f9bbde296a690dcf887a779859813170748) | In review | The Assembly session has corrected all six points, and added folders to the parts list and a copy of the vehicle with all its files. The review is under way |
 
 ## Skeptical review of `main`
 
