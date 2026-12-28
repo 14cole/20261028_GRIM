@@ -267,12 +267,12 @@ class ShownArea(WindowTestCase):
         panel = self.window._mask_cut_panel
         self.assertTrue(self.wait(panel.load_button.isEnabled))
         edge = panel.image.x[-1]
-        beyond = "beyond the area that the samples support"
+        beyond = "The azimuth steps support only"
         widened, partly = "The view was widened to show it.", "Part of it lies outside this image."
         for left, right, reach, said, unsaid in (
                 (0.2, 0.6, supported[0], (), (beyond, widened, "outside")),
                 (supported[0] + 0.1, supported[0] + 0.4, supported[0] + 0.4, (widened, beyond), ("outside",)),
-                (0.2, edge + 1.0, edge, (widened, partly), (beyond,)),
+                (0.2, edge + 1.0, edge, (widened, partly, beyond), ()),
                 (edge + 1.0, edge + 2.0, supported[0], ("It lies outside this image.",), (beyond, widened, partly))):
             with self.subTest(left=left, right=right):
                 self.window._fit_both()
