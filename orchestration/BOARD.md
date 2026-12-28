@@ -64,11 +64,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 11:37 UTC.
+Last updated 2026-12-28 13:22 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-177 | **GHOST 2-D** · Geometry page: no Subplots and Customize buttons, so that Save fits in a narrow window | [`f957fa8a`](https://github.com/14cole/20261028_GRIM/commit/f957fa8acb5d0a510f6ca6868cfde2c95d832afe) | In review | The code is right. The complete tests are running on Linux and Windows |
 
 ## Skeptical review of `main`
 

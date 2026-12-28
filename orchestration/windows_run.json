@@ -1,32 +1,48 @@
 {
   "suite": {
-    "include": []
+    "include": [
+      {
+        "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
+        "part": "tests",
+        "only": "1/3"
+      },
+      {
+        "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
+        "part": "tests",
+        "only": "2/3"
+      },
+      {
+        "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
+        "part": "tests",
+        "only": "3/3"
+      },
+      {
+        "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
+        "part": "probes"
+      }
+    ]
   },
   "ghost": {
     "version": []
   },
   "random": {
-    "version": []
+    "version": [
+      "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe"
+    ],
+    "seed": [
+      6652,
+      6653
+    ]
   },
   "scripts": [
     {
-      "version": "commit:e451801273e9d49a758e4ac67642e227ed4afb56",
-      "script": "UPD-176/moments_on_windows.py",
+      "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
+      "script": "UPD-177/on_windows.py",
       "on": "windows-2022"
     },
     {
-      "version": "commit:e451801273e9d49a758e4ac67642e227ed4afb56",
-      "script": "UPD-176/moments_on_windows.py",
-      "on": "windows-2025"
-    },
-    {
-      "version": "commit:e451801273e9d49a758e4ac67642e227ed4afb56",
-      "script": "UPD-176/on_windows.py",
-      "on": "windows-2022"
-    },
-    {
-      "version": "commit:e451801273e9d49a758e4ac67642e227ed4afb56",
-      "script": "UPD-176/on_windows.py",
+      "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
+      "script": "UPD-177/on_windows.py",
       "on": "windows-2025"
     }
   ]
