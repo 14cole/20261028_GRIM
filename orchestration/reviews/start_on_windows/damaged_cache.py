@@ -49,16 +49,17 @@ wrong += not right
 print('right' if right else 'WRONG', 'six started together')
 
 # Another program keeps writing the file, which is empty half of the time. Each start must go on, with pywin32 or with the reason.
+# The times are random: GRIM tries again after .1 s, and would meet the same moment of a steady beat each time.
 whole = file.read_bytes() if file.exists() else pickle.dumps(1) + pickle.dumps({})
-WRITER = f'''import time
+WRITER = f'''import random, time
 while True:
     try:
         with open({str(file)!r}, "wb") as f:
-            time.sleep(.05)
+            time.sleep(random.uniform(0., .1))
             f.write({whole!r})
     except OSError:
         pass
-    time.sleep(.05)
+    time.sleep(random.uniform(0., .1))
 '''
 LIGHT = '''import sys
 from GRIM_Backend.reports import report
@@ -66,7 +67,7 @@ if report.win32com is not None:
     print('with pywin32,', 'complete' if sys.modules['win32com.client'].build is sys.modules['win32com.client.build'] else 'a part is missing')
 else:
     try:
-        report.PowerPointComBridge()
+        report.PowerPointComBridge._require_com()
         print('no reason')
     except RuntimeError as error:
         print('without:', error)

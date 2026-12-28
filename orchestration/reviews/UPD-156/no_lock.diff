@@ -31,7 +31,7 @@ index 3d196200..850d3ac5 100644
          self._folder.cleanup()
  
 diff --git a/GRIM_Backend/tests/test_assembly_mesh.py b/GRIM_Backend/tests/test_assembly_mesh.py
-index 5f499b51..f9bfa8dc 100644
+index 5f499b51..189a63e2 100644
 --- a/GRIM_Backend/tests/test_assembly_mesh.py
 +++ b/GRIM_Backend/tests/test_assembly_mesh.py
 @@ -2,7 +2,9 @@
@@ -77,10 +77,14 @@ index 5f499b51..f9bfa8dc 100644
  class SharedLooks(unittest.TestCase):
      """The looks of a long run in processes of their own."""
  
-@@ -831,6 +859,20 @@ class SharedLooks(unittest.TestCase):
-         self.assertEqual(len(given), 2)
-         self.assertEqual(multiprocessing.active_children(), [])
+@@ -828,7 +856,21 @@ class SharedLooks(unittest.TestCase):
  
+         with mock.patch.object(look_workers._Processes, "give", give_the_first):
+             np.testing.assert_allclose(self.run_with(2)[0], wanted, rtol=1e-12)
+-        self.assertEqual(len(given), 2)
++        self.assertGreater(len(given), 1)       # it is tried again if a thread hands in a part before
++        self.assertEqual(multiprocessing.active_children(), [])
++
 +    def test_a_process_that_ends_while_it_asks_to_stop(self):
 +        """Nothing that it held keeps the run waiting."""
 +        kept = []
@@ -93,8 +97,6 @@ index 5f499b51..f9bfa8dc 100644
 +            self.assertFalse(run.is_alive())
 +            self.assertTrue(file.exists())
 +        self.assertEqual(sorted(kept), list(range(8)))
-+        self.assertEqual(multiprocessing.active_children(), [])
-+
+         self.assertEqual(multiprocessing.active_children(), [])
+ 
      def test_cancel_ends_the_processes(self):
-         said = []
-         with self.assertRaises(InterruptedError):

@@ -1,4 +1,4 @@
-The one route into `main` for updates to the GRIM suite: Plotting, ISAR, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
+The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
 **main** is [`a0f7670f`](https://github.com/14cole/20261028_GRIM/commit/a0f7670faa1755b034f104ea552c2b92883747c3). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last twenty-six updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
@@ -43,18 +43,21 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 01:20 UTC.
+Last updated 2026-12-28 02:21 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`5813c4b3`](https://github.com/14cole/20261028_GRIM/commit/5813c4b3354c0af1bc407de0291994623c401f39) | In review | Right in all checks. It goes into main together with UPD-153 to 156, as they are on one branch |
-| UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`f9a27bfb`](https://github.com/14cole/20261028_GRIM/commit/f9a27bfba28325c2a18c01a9f52d470f6d117d8c) | In review | Right in all checks. It goes into main together with UPD-153 to 156, as they are on one branch |
-| UPD-153 | **Assembly** · Assembly: a fin without thickness has two sides | [`4d3add91`](https://github.com/14cole/20261028_GRIM/commit/4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0) | In review | Corrected as asked, now being checked again on Linux and Windows |
-| UPD-154 | **Assembly** · Assembly and PO Solver: way back from Checks and options, mesh normals to see, shadowing by default, examples | [`4d3add91`](https://github.com/14cole/20261028_GRIM/commit/4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0) | In review | Corrected as asked, now being checked again on Linux and Windows |
-| UPD-155 | **Assembly** · Assembly: says when GHOST solved a part lying on its side, and offers to stand it up | [`4d3add91`](https://github.com/14cole/20261028_GRIM/commit/4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0) | In review | Corrected as asked, now being checked again on Linux and Windows |
-| UPD-156 | **Assembly** · PO Solver and GHOST's round-body solver: faster, same results | [`932efc1a`](https://github.com/14cole/20261028_GRIM/commit/932efc1a3feee05b4240ff10c3e3fec5c3aaf854) | In review | The solver results are the same as before. Now being checked on Windows and in the window |
+| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`5813c4b3`](https://github.com/14cole/20261028_GRIM/commit/5813c4b3354c0af1bc407de0291994623c401f39) | In review | Right in all checks. It goes into main together with UPD-153 to 159 |
+| UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`f9a27bfb`](https://github.com/14cole/20261028_GRIM/commit/f9a27bfba28325c2a18c01a9f52d470f6d117d8c) | In review | Right in all checks. It goes into main together with UPD-153 to 159 |
+| UPD-153 | **Assembly** · Assembly: a fin without thickness has two sides | [`4d3add91`](https://github.com/14cole/20261028_GRIM/commit/4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0) | In review | Right on Linux and Windows. It goes into main together with UPD-156 |
+| UPD-154 | **Assembly** · Assembly and PO Solver: way back from Checks and options, mesh normals to see, shadowing by default, examples | [`4d3add91`](https://github.com/14cole/20261028_GRIM/commit/4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0) | In review | Right on Linux and Windows. It goes into main together with UPD-156 |
+| UPD-155 | **Assembly** · Assembly: says when GHOST solved a part lying on its side, and offers to stand it up | [`4d3add91`](https://github.com/14cole/20261028_GRIM/commit/4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0) | In review | Right on Linux and Windows. One new test fails on Windows without a screen, where Qt has no fonts. It goes into main together with UPD-156 |
+| UPD-156 | **Assembly** · PO Solver and GHOST's round-body solver: faster, same results | [`6eb5012f`](https://github.com/14cole/20261028_GRIM/commit/6eb5012fa7b3415fe280d5c88ddf607879c5db22) | In review | The results are right. A last correction: a run can wait forever if one of its processes is ended from outside |
+| UPD-157 | **PPT** · PPT: GRIM starts although a small file of pywin32 is damaged | [`0647a19b`](https://github.com/14cole/20261028_GRIM/commit/0647a19bda3fc18e6e96b31c5001f473ddf22a03) | In review | Right on Linux and Windows. It goes into main together with UPD-156 |
+| UPD-158 | **Plotting, ISAR** · I/Q views: nearly equal runs are drawn at once | [`6cdbea88`](https://github.com/14cole/20261028_GRIM/commit/6cdbea8863f8ced02170e72ec98dfa3bb56365bf) | In review | Right on Linux and Windows. It goes into main together with UPD-156 |
+| UPD-159 | **Assembly** · Assembly, PO Solver: code for older files and older ways of working removed | [`6e336922`](https://github.com/14cole/20261028_GRIM/commit/6e3369226affd0abaed27ed39c60420732698948) | In review | Read in full, right so far. The complete checks come next |
 
 ## Skeptical review of `main`
 
@@ -146,16 +149,17 @@ None.
 - **Assembly:** one "3-D part" option in place of inlet, points from a CSV and points by hand, with one `angle` column for the turn. A copy that is seen exactly edge-on reads the elevation 0 cut of its file (answered in the Assembly session, 2026-12-27). These are UPD-123 and 124.
 - **Assembly:** a body file has the axes of its mesh, unless the file or the user says otherwise. This takes the place of the nose azimuth (answered in the Assembly session, 2026-12-27). That is UPD-129.
 - **Plotting:** the legends of Phase Analysis and Polarization go beside the plots, and the axis labels stay apart (answered in the Plotting session, 2026-12-27). That is UPD-130.
+- **Assembly and PO Solver:** no code that only keeps older files or older ways of working. The other tabs keep theirs for now (answered in the Assembly session, 2026-12-28). That is UPD-159.
 
 ## Enrolled sessions
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
-| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. UPD-148 and 151 are right, UPD-153 to 155 get small corrections, all its other updates are in `main`. |
+| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. UPD-157 is right and goes in with the others. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab, and the PO Solver tab until its new session has enrolled. UPD-148, 151 and 153 to 155 are right, UPD-156 gets a last correction, UPD-159 is being checked. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. UPD-158 is right and goes in with the others. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |
 
 ---
@@ -167,7 +171,7 @@ Comment on this issue with:
 ```text
 ENROLL
 Session: <session title, and session ID if you have one>
-Area: <Plotting, ISAR, Assembly, PPT, Python, FREDDY, GHOST 2-D, GHOST BoR, import/export, main window>
+Area: <Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY, GHOST 2-D, GHOST BoR, import/export, main window>
 Branch: <your branch>
 Working on: <one or two sentences>
 Shared files you expect to change: <paths, or none>
@@ -221,7 +225,9 @@ Ideas for speed come in a second comment, after the report on accuracy, with the
 5. **Decision.** An approved update is merged into `main` as its own merge commit, so it can be undone alone. If changes are needed, your session gets the steps that reproduce each problem.
 6. **After a merge.** The checks run again on `main`, and sessions whose files changed are told.
 
-The owner decides these before anything is merged: a changed solver default, a removed feature, a new dependency, a rebuilt native library, changed results that can't be verified independently, or saved files that no longer open.
+The owner decides these before anything is merged: a changed solver default, a removed feature, a new dependency, a rebuilt native library, or changed results that can't be verified independently.
+
+The owner decided on 2026-12-28 that older files and older ways of working need no support: don't write code that only serves them. Taking such code out is an update of its own, and its submission names what no longer opens or works.
 
 ## Rules
 
