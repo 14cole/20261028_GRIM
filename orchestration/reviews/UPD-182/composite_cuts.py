@@ -2,8 +2,8 @@
 
     python composite_cuts.py CHECKOUT [cases] [seed] [kinds,...]
 
-The field of every target is exact. Each case has its own axes (declared body axes or not), time convention, unit, flips, elevation, and
-order of azimuths. Where a target must stand on the plot follows from the flips alone; with LOOK=1 the image itself is formed and has to
+The field of every target is exact. The kind "few" has fewer looks than its targets need (LOOKS=0.5 of the others): targets fold over each other, on the image as
+in the cut, so its levels are only reported. Each case has its own axes (declared body axes or not), time convention, unit, flips, elevation, and order of azimuths. Where a target must stand on the plot follows from the flips alone; with LOOK=1 the image itself is formed and has to
 show it there. The mask is drawn on the Composite and saved, the cut is compared with the exact field of the targets inside, and the same
 file is loaded on an ISAR image of the same sweep, and of a part of it that looks from another side, and cut there. FROM=coherent draws
 and saves the mask on ISAR, for the version before.
@@ -31,7 +31,7 @@ look = bool(os.environ.get('LOOK'))
 first = os.environ.get('FROM') or 'composite'
 started = time.time()
 right = wrong = 0
-KINDS = dict(sector=(12, 45), wide=(45, 90), quarter=(95, 200), circle=(360, 360), closed=(360, 360), seam=(12, 80), gap=(40, 200), noise=(12, 60), holes=(12, 60))
+KINDS = dict(sector=(12, 45), wide=(45, 90), quarter=(95, 200), circle=(360, 360), closed=(360, 360), seam=(12, 80), gap=(40, 200), noise=(12, 60), holes=(12, 60), few=(360, 360))
 SCALES = {'m': 1., 'in': 1 / .0254, 'ft': 1 / .3048}
 
 
@@ -77,7 +77,9 @@ for kind in (sys.argv[4].split(',') if len(sys.argv) > 4 else KINDS):
         body = min(.9, .35 * C / (4 * (f[1] - f[0]) * cos))                    # targets within +/- body in x and y
         count = int(np.clip(np.radians(span) * 4 * f[-1] * cos / C * body * 1.7, 61, 1000))
         a = np.linspace(-span / 2, span / 2, count) + rng.uniform(-170, 170)                     # directions of the canonical law, in degrees
-        if kind in ('circle', 'closed'):
+        if kind == 'few':                                                       # half as many looks as the targets need
+            count = int(count * float(os.environ.get('LOOKS') or .5))
+        if kind in ('circle', 'closed', 'few'):
             a = np.arange(count + (kind == 'closed')) * 360. / count + (rng.choice([0., -180.]))
         if kind == 'seam':
             a = a - a.mean() + rng.uniform(-span / 3, span / 3)
@@ -102,7 +104,7 @@ for kind in (sys.argv[4].split(',') if len(sys.argv) > 4 else KINDS):
         size = rng.uniform(.3, 1., len(places)) * np.exp(2j * np.pi * rng.random(len(places)))
         # the azimuth that the file holds: the canonical angle itself, or that of the declared body axes, X toward 0 and Y toward 90 degrees
         stored = 270. - a if declared else a.copy()
-        if kind == 'seam' or kind not in ('circle', 'closed') and rng.random() < .4:
+        if kind == 'seam' or kind not in ('circle', 'closed', 'few') and rng.random() < .4:
             stored = np.mod(stored, 360.)
         order = np.argsort(stored, kind='stable')
         radians = np.radians(stored)
@@ -149,7 +151,7 @@ for kind in (sys.argv[4].split(',') if len(sys.argv) > 4 else KINDS):
                 near = level[np.ix_(abs(xs - px) <= reach, abs(ys - py) <= reach)]
                 if alone > 6 * C / (2 * f.mean() * np.radians(10) * cos) / 2 and near.size and kind not in ('noise', 'holes'):
                     shown.append(20 * np.log10(np.nanmax(near) / abs(v)))
-                    say(abs(shown[-1]) < 1.5, f'{label}: the target at {places[0].round(2)} reads {shown[-1]:.2f} dB on the Composite where it must stand')
+                    say(abs(shown[-1]) < 1.5 or kind == 'few', f'{label}: the target at {(np.array([px, py]) / scale * flips).round(2)} reads {shown[-1]:.2f} dB on the Composite where it must stand')
         order_of = np.asarray(grid.azimuths)[rows]
 
         def on_isar(formed):
@@ -183,7 +185,7 @@ for kind in (sys.argv[4].split(',') if len(sys.argv) > 4 else KINDS):
                 say(np.allclose(np.asarray(grid.azimuths)[where], result.azimuths, atol=1e-9) and np.all(np.diff(result.azimuths) > 0), f'{label}: {what}: azimuths of the cut are not those of the source, increasing')
                 order_in_sweep = np.argsort(np.argsort(a[order][where]))
                 middle = np.zeros((len(where), len(f)), bool)
-                rim = 0 if kind in ('circle', 'closed') and len(where) > .9 * len(a) - 1 else len(where) // 5
+                rim = 0 if kind in ('circle', 'closed', 'few') and len(where) > .9 * len(a) - 1 else len(where) // 5
                 middle[(order_in_sweep >= rim) & (order_in_sweep < len(where) - rim)] = True
                 middle[:, :len(f) // 5] = middle[:, -(len(f) // 5):] = False
                 got = result.rcs[:, 0, :, 0]
@@ -192,7 +194,7 @@ for kind in (sys.argv[4].split(',') if len(sys.argv) > 4 else KINDS):
                 room = 4 * np.prod([C / (4 * f[-1] * np.radians(span / count) * cos), C / (4 * (f[1] - f[0]) * cos)])
                 share = 10 * np.log10(max(amount ** 2 * min(1., area / room), 1e-30)) - db(wanted)
                 allowed = 10 * np.log10(10 ** (-18 / 10) + 10 ** ((share + 3) / 10))
-                say(into[-1] < allowed, f'{label}: {what}: Include is {into[-1]:.1f} dB off')
+                say(into[-1] < allowed or kind == 'few', f'{label}: {what}: Include is {into[-1]:.1f} dB off')
                 return where, got
 
             where, got = compare(inner, 'Composite' if first == 'composite' else 'ISAR', errors)

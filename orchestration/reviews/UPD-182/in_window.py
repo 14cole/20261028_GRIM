@@ -220,12 +220,16 @@ if 'slider' in wanted_182:
 
 if 'circle' in wanted_182:
     for looks, steps, cancel in ((720, 101, False), (1440, 401, True)):
-        az, ghz = np.arange(looks) * 360. / looks, np.linspace(8, 10, steps)
-        targets = [(.35, .3, 1.), (-.3, -.35, .5j), (.45, -.4, -.7), (-1.2, .9, .8)]
+        az, ghz = np.arange(looks) * 360. / looks, np.linspace(8, 12, steps)
+        targets = [*TARGETS, (-.9, .8, .8)] if looks > 1000 else TARGETS         # half a degree between the looks holds 0.7 m around the origin
         row = load(f'circle {looks} {steps}', dataset(az, ghz, samples(az, ghz, targets)))
         begun = time.time()
         composite_of(row)
         formed = time.time() - begun
+        axes = window._isar_meshes[0].axes                                       # zoom in: the whole view is 16 m high
+        axes.set_xlim(-1.5, 1.5)
+        axes.set_ylim(-1.5, 1.5)
+        window.plot_canvas.draw()
         begun = time.time()
         window.btn_mask_cut.click()
         panel = window._mask_cut_panel
@@ -251,6 +255,7 @@ if 'circle' in wanted_182:
             p.pump(lambda: not panel.runner.busy, what='the mask source')
             for corner in (*AROUND, AROUND[0]):
                 mouse(panel.ax, tuple(corner))
+        say(len(panel.vertices) == 4, f'circle of {looks} by {steps}: the boundary has {len(panel.vertices)} corners')
         process, begun, longest, last = psutil.Process(), time.time(), 0., time.time()
         at_rest = peak = process.memory_info().rss
         panel.finish.click()
