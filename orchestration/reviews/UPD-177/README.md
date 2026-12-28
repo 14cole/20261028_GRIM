@@ -21,7 +21,7 @@ Two lines of the program have changed, and nothing else in GRIM uses the two too
 
 - **Every theme at eight widths:** the table above is right, and from 1280 px on all tools can be seen. The least width is 962 px on Windows, and 1,081 to 1,088 px in the theme Windows Classic.
 - **Zoom, Back, Forward, Pan, Home and Save** with the mouse, in every theme and at three widths, and in GHOST's own window: each one works, also from the menu of the arrow.
-- **720 random steps** with the width, the theme, the pages, files, tools and drags: right.
+- **780 random steps** with the width, the theme, the pages, files, tools and drags: right.
 
 ## For later
 

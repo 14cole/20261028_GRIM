@@ -14,8 +14,9 @@ source = Path(__file__).resolve().parent.parent / 'UPD-166' / 'pages.py'
 exec(compile(source.read_text(encoding='utf-8').split('\nstart()\nALL = ')[0].replace('Path(__file__)', f'Path({str(source)!r})'), str(source), 'exec'))
 import logging
 import random
-from PySide6.QtCore import QEvent, QPoint
+from PySide6.QtCore import QEvent, QPoint, QTimer
 from PySide6.QtGui import QMouseEvent
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QMenu, QPushButton, QToolButton
 
 logging.getLogger('matplotlib.axes._base').setLevel(logging.ERROR)      # its remarks about equal scales
@@ -101,11 +102,27 @@ def drag(one, other, steps=6):
 def press(name):
     """A click on a tool. A hidden tool is in the menu of the arrow at the end of the bar."""
     button = tools()[name]
-    if not button.isVisible():
-        action = next(action for action in bar().actions() if action.text() == name)
-        action.trigger()
-    else:
+    if button.isVisible():
         button.click()
+    else:
+        seen = []
+
+        def choose_it():
+            menu = QApplication.activePopupWidget()
+            if not isinstance(menu, QMenu):
+                seen.append(f'the arrow opened {menu}')
+                return
+            entries = {action.text(): action for action in menu.actions() if action.text()}
+            seen.append(list(entries))
+            if name in entries:
+                QTest.mouseClick(menu, Qt.LeftButton, Qt.NoModifier, menu.actionGeometry(entries[name]).center())
+            else:
+                menu.close()
+        QTimer.singleShot(150, choose_it)
+        QTest.mouseClick(arrow(), Qt.LeftButton)            # stays here until the menu closes
+        pause(2, lambda: bool(seen))
+        if seen[:1] != [hidden()]:
+            say(False, f'{name}: the menu of the arrow has {seen}, hidden are {hidden()}')
     pause(.05)
 
 

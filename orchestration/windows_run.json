@@ -1,47 +1,21 @@
 {
   "suite": {
-    "include": [
-      {
-        "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
-        "part": "tests",
-        "only": "1/3"
-      },
-      {
-        "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
-        "part": "tests",
-        "only": "2/3"
-      },
-      {
-        "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
-        "part": "tests",
-        "only": "3/3"
-      },
-      {
-        "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
-        "part": "probes"
-      }
-    ]
+    "include": []
   },
   "ghost": {
     "version": []
   },
   "random": {
-    "version": [
-      "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe"
-    ],
-    "seed": [
-      6652,
-      6653
-    ]
+    "version": []
   },
   "scripts": [
     {
-      "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
+      "version": "commit:b7f28a15b569fe5ec77cd28ad5489cbf8950e41a",
       "script": "UPD-177/on_windows.py",
       "on": "windows-2022"
     },
     {
-      "version": "commit:f957fa8acb5d0a510f6ca6868cfde2c95d832afe",
+      "version": "commit:b7f28a15b569fe5ec77cd28ad5489cbf8950e41a",
       "script": "UPD-177/on_windows.py",
       "on": "windows-2025"
     }
