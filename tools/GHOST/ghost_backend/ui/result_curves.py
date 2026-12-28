@@ -14,7 +14,8 @@ from ghost_backend.twod.samples import sample_column
 # tell neighbors apart.
 CURVE_COLORS = {True: ("#338ced", "#e76624", "#00a888", "#d28e05", "#9887ef", "#e24d8b"),
                 False: ("#1b64be", "#c2410c", "#6a4ce2", "#8a5a00", "#b0186a", "#007a1a")}
-_RAMP = {True: (0.3, 1.0), False: (0.0, 0.58)}      # the part of viridis that stands out there
+# For more curves: the part of a color map whose contrast to every theme's background is at least 3.
+_RAMP = {True: ("viridis", 0.42, 1.0), False: ("inferno", 0.0, 0.55)}
 LINE_STYLES = {"VV": "-", "HH": "--"}
 _LEGEND_ROWS = 12
 
@@ -46,7 +47,8 @@ class CurveColors:
         if len(groups) <= len(CURVE_COLORS[dark]):
             colors = CURVE_COLORS[dark]
         else:
-            ramp = ListedColormap(colormaps["viridis"](np.linspace(*_RAMP[dark], 256)))
+            name, first, last = _RAMP[dark]
+            ramp = ListedColormap(colormaps[name](np.linspace(first, last, 256)))
             scale = Normalize(values[0], values[-1])
             colors = [ramp(float(scale(value))) for value in values]
             if len(groups) > _LEGEND_ROWS:

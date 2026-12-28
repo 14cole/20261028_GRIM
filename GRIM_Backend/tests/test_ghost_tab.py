@@ -91,6 +91,13 @@ class GhostTab(WindowTestCase):
                     self.assertEqual((geometry.loaded_path, len(taken)), (str(self.geometry), before))
                     self.assertTrue(self.drop(widget, result))
                     self.assertEqual([Path(file) for file in taken[before:]], [result], "results go to the datasets")
+            for files in ((self.geometry, result), (result, self.geometry)):
+                geometry.loaded_path = ""
+                taken.clear()
+                self.assertTrue(self.drop(geometry.canvas, *files))
+                self.settle()
+                self.assertEqual((geometry.loaded_path, [Path(file) for file in taken]), (str(self.geometry), [result]),
+                                 "each file of one drop goes to its place")
         self.assertNotIn("file:", self.page.edit_output.text() + self.page.edit_freq_start.text())
 
     def test_the_entries_stay_with_the_settings_of_the_window(self):

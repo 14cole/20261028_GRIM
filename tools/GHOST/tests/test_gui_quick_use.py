@@ -19,7 +19,7 @@ try:
     from PySide6.QtGui import QDragEnterEvent, QDropEvent
     from PySide6.QtWidgets import QApplication, QLineEdit, QMessageBox
     from ghost_backend.ui import geometry, solver
-    from ghost_backend.ui.app import GhostWorkspace
+    from ghost_backend.ui.app import GhostMainWindow, GhostWorkspace
 except ImportError as error:
     raise unittest.SkipTest(f"The desktop interface is not installed: {error}")
 from ghost_backend.ui.remembered import _ENTRIES
@@ -195,6 +195,14 @@ class OneGeometry(WindowTests):
         self.answer = QMessageBox.Cancel
         self.drop(self.one)
         self.assertEqual(self.tab.geometry_name.text(), "two.geo*", "unsaved changes stay")
+
+    def test_a_geometry_dropped_on_the_program_of_its_own(self):
+        program = GhostMainWindow(self.settings)
+        self.addCleanup(program.deleteLater)
+        self.window = program.workspace
+        event = self.drop(self.folder / "body.grim", self.two)
+        self.assertEqual((event.isAccepted(), event.dropAction()), (True, Qt.CopyAction))
+        self.assertEqual(self.window.solver_tab.geometry_name.text(), "two.geo")
 
     def test_save_suggests_the_loaded_file(self):
         suggested = []

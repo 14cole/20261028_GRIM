@@ -17,10 +17,20 @@ try:
     from ghost_backend.ui.app import GhostWorkspace
 except ImportError as error:
     raise unittest.SkipTest(f"The desktop interface is not installed: {error}")
-from matplotlib.colors import to_hex
+from matplotlib.colors import to_hex, to_rgb
+import numpy as np
 
 DARK = dict(background="#0b1222", text="#ffffff", grid="#334155")
 LIGHT = dict(background="#d4d0c8", text="#000000", grid="#808080")
+BACKGROUNDS = "#0b1222", "#19162f", "#1f2937", "#d4d0c8"        # of the themes of GRIM
+
+
+def contrast(*colors):
+    """Of two colors, as the W3C defines it: 1 to 21, and at least 3 for lines."""
+    channels = np.array([to_rgb(color) for color in colors])
+    linear = np.where(channels <= 0.04045, channels / 12.92, ((channels + 0.055) / 1.055) ** 2.4)
+    darker, brighter = sorted(linear @ (0.2126, 0.7152, 0.0722))
+    return (brighter + 0.05) / (darker + 0.05)
 
 
 def result(frequencies, incidences=None, step=30, solver_name="2d"):
@@ -91,7 +101,7 @@ class ResultPlotTests(unittest.TestCase):
     def test_bistatic(self):
         self.show_result(result([1, 2], [30]))
         self.assertEqual(self.legend(), ["1 GHz", "2 GHz", "VV", "HH"])
-        self.assertTrue(self.ax.get_title().endswith(", incident azimuth 30\u00b0"))
+        self.assertTrue(self.ax.get_title().endswith(", incident 30\u00b0"))
         self.show_result(result([1], [0, 30]))
         self.assertEqual(self.legend(), ["Incident 0\u00b0", "Incident 30\u00b0", "VV", "HH"])
         self.show_result(result([1, 2], [0, 30]))
@@ -101,6 +111,22 @@ class ResultPlotTests(unittest.TestCase):
         self.assertEqual(self.tab.canvas.fig.axes[1].get_ylabel(), "Incident azimuth (\u00b0)")
         self.show_result(result([1, 2], range(0, 361, 10)))
         self.assertEqual(self.legend(), ["1 GHz, 37 incident azimuths", "2 GHz, 37 incident azimuths", "VV", "HH"])
+
+    def test_every_curve_stands_out_in_every_theme(self):
+        for background in BACKGROUNDS:
+            self.tab.apply_plot_theme(**dict(LIGHT if background == LIGHT["background"] else DARK, background=background))
+            for count in (6, 7, 40):
+                with self.subTest(background=background, frequencies=count):
+                    weakest = min(self.show_result(result(range(1, count + 1))), key=lambda line: contrast(line[1], background))
+                    self.assertGreaterEqual(contrast(weakest[1], background), 3, weakest[0])
+
+    def test_the_legend_beside_a_color_bar_leaves_the_title_free(self):
+        self.tab.canvas.fig.set_size_inches(7.4, 4.2)       # as in a window of 1280 x 650
+        for made_up in (result(range(1, 15)), result(range(1, 15), [-157.5]), result([1], range(0, 361, 10))):
+            self.show_result(made_up)
+            title, legend = self.ax.title.get_window_extent(), self.ax.get_legend().get_window_extent()
+            with self.subTest(self.ax.get_title()):
+                self.assertFalse(title.overlaps(legend))
 
     def test_the_live_plot_has_the_colors_of_the_finished_one(self):
         whole = result([1, 2, 3])

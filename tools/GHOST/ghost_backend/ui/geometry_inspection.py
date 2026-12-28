@@ -4,11 +4,11 @@ import copy
 import threading
 
 try:
-    from PySide6.QtCore import Qt, QThread, Signal
+    from PySide6.QtCore import QThread, Signal
     from PySide6.QtGui import QActionGroup
     from PySide6.QtWidgets import QMenu
 except ImportError:
-    from PySide2.QtCore import Qt, QThread, Signal
+    from PySide2.QtCore import QThread, Signal
     from PySide2.QtWidgets import QActionGroup, QMenu
 
 from matplotlib.lines import Line2D
