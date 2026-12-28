@@ -67,7 +67,7 @@ if not REAL:
 def held_170(*paths, shared=False):
     """Another program has the files open. shared: others may read them, but not replace them."""
     if not REAL:
-        names = {os.path.abspath(path) for path in paths}
+        names = {named(path) for path in paths for named in (os.path.abspath, os.path.realpath)}       # behind a link a file has two
         held_now.update(names)
         try:
             yield

@@ -76,7 +76,7 @@ Last updated 2026-12-28 21:10 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-186 | **Assembly** · a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files | [`e4756f9b`](https://github.com/14cole/20261028_GRIM/commit/e4756f9bbde296a690dcf887a779859813170748) | Changes requested | The six corrections of the first round are right, and folders and the copy work well. Six small corrections are asked for, above all that an old result does not count as the current one when a file was solved again in another tab ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-186/README.md)) |
+| UPD-186 | **Assembly** · a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files | [`e4756f9b`](https://github.com/14cole/20261028_GRIM/commit/e4756f9bbde296a690dcf887a779859813170748) | Changes requested | One small correction ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-186/README.md)): an opened vehicle does not notice that a line or a part at points was solved again. Everything else is right on Linux and Windows |
 
 ## Skeptical review of `main`
 
@@ -184,7 +184,7 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | The PO Solver tab. All its updates are in `main`. |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | The PO Solver tab. All its updates are in `main`. It now looks at a [finding](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8166016374), with the owner's go-ahead: straight at the nose, the return of the rear rim is missing in meshes of irregular triangles. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab. All its updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |

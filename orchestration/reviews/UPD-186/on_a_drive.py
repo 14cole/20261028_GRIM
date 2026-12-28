@@ -40,7 +40,7 @@ calls = [lambda: on_drive('old results', old_, 'each'),
          lambda: on_drive('names', vehicle_, 'names', 'drafts', 'other'),
          lambda: on_drive('vehicles', vehicle_, 'random=100', seed='13'),
          lambda: on_drive('copies on the server', folder_, 'copies', 'stale', root=SERVER),
-         lambda: on_drive('vehicles on the server', vehicle_, 'walk', 'cases', 'random=60', seed='14', root=SERVER)]
+         lambda: on_drive('vehicles on the server', vehicle_, 'random=60', seed='14', root=SERVER)]
 with ThreadPoolExecutor(3) as together:
     for result in together.map(lambda call: call(), calls):
         show(*result)

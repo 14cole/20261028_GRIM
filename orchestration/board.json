@@ -29,7 +29,7 @@
       "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
       "area": "PO Solver",
       "branch": "claude/dazzling-clarke-601v96",
-      "doing": "The PO Solver tab. All its updates are in `main`.",
+      "doing": "The PO Solver tab. All its updates are in `main`. It now looks at a [finding](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8166016374), with the owner's go-ahead: straight at the nose, the return of the rear rim is missing in meshes of irregular triangles.",
       "comment": 8136627906
     },
     {
@@ -2686,8 +2686,8 @@
       "title": "a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "e4756f9bbde296a690dcf887a779859813170748",
-      "state": "In review",
-      "next": "All six corrections are submitted; tests on Linux and Windows are running",
+      "state": "Changes requested",
+      "next": "One small correction ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-186/README.md)): an opened vehicle does not notice that a line or a part at points was solved again. Everything else is right on Linux and Windows",
       "comment": 8165576483,
       "base": "29f44f14207b6f3751ef4688363286eed77204ec",
       "alone": true,
@@ -2996,7 +2996,8 @@
     8159515726,
     8159792328,
     8162857973,
-    8165576483
+    8165576483,
+    8166016374
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

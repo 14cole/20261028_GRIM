@@ -218,7 +218,8 @@ def random_186(number):
     data = set(there_186(place))
     outputs = [place / 'a.grim', place / 'b.grim', place / 'results' / 'c.grim', place / 'rocket_vehicle.grim']
     files = [place / 'a', place / 'b', place / 'c d', place / 'results' / 'a', place / 'rocket', place / 'v1.2']
-    same = lambda one, other: one is not None and other is not None and os.path.normcase(str(one)) == os.path.normcase(str(other))
+    real_ = lambda path: os.path.normcase(os.path.realpath(path))       # a drive with a letter has another name, too
+    same = lambda one, other: one is not None and other is not None and real_(one) == real_(other)
     form = dict(on=frozenset(names), output=place / 'rocket_vehicle.grim', file=None, recorded=None, dirty=True, draft=None)
     vehicles, results, seen, drafts = {}, {}, [], []        # by path: (parts, result); by path: parts; latest first
     fields, faults, counts, told = {}, [], {}, []
