@@ -22,6 +22,8 @@ calls = [lambda: given('../UPD-175/same_name.py'),
          lambda: given('../UPD-170/held_files.py', 'each', 'returns', 'result', 'random=60', seed='116'),
          lambda: given('../UPD-176/damaged_in_window.py', 'vehicle'),
          lambda: given('../UPD-176/damaged_in_window.py', 'dropped', 'results'),
+         lambda: given('../UPD-176/damaged_in_window.py', 'gaps'),
+         lambda: given('../UPD-176/damaged_in_window.py', 'dialogs'),
          lambda: script('../UPD-176/summary.py', tempfile.mkdtemp(), Path(tree) / 'GRIM_Backend/assembly/example/rocket.grim', Path(files) / 'latch.grim', extra=dict(PYTHONPATH=os.pathsep.join(map(str, folders))))]
 with ThreadPoolExecutor(3) as together:
     for result in together.map(lambda call: call(), calls):
