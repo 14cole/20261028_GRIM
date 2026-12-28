@@ -22,7 +22,7 @@ from matplotlib.lines import Line2D
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
 from PySide6.QtGui import QColor, QFontDatabase, QFontMetrics
-from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
+from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QStyle, QStyleOptionToolButton, QWidget
 
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.isar.source_frame import GHOST_FRAME
@@ -303,6 +303,21 @@ class LowWindow(WindowTestCase):
         labels = [axes.yaxis.label.get_window_extent() for axes in figure.axes if axes.get_ylabel()]
         self.assertFalse(any(one.overlaps(other) for number, one in enumerate(labels) for other in labels[:number]))
         self.assertTrue(all(self.numbers_apart(axes) for axes in figure.axes if axes.name != "polar"))
+
+    def test_the_arrow_of_sector_stats_stands_apart(self):
+        button = self.window.btn_sector_stats
+        for name in APPLICATION_PALETTES:
+            self.window._apply_application_palette(name, persist=False)
+            self.settle()
+            option = QStyleOptionToolButton()
+            button.initStyleOption(option)
+            arrow = button.style().subControlRect(QStyle.CC_ToolButton, option, QStyle.SC_ToolButtonMenu, button)
+            picture = button.grab().toImage()
+            ratio = picture.devicePixelRatio()
+            before = {picture.pixel(int(x * ratio), int(y * ratio)) for x in range(arrow.left() - 4, arrow.left())
+                      for y in range(6, button.height() - 6)}
+            with self.subTest(name):
+                self.assertEqual(len(before), 1, "the text reaches the arrow")
 
     def test_every_plot(self):
         for tab, plots in (

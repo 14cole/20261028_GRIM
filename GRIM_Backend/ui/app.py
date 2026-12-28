@@ -959,6 +959,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             if "cdf" in controls:
                 controls["cdf"].clicked.connect(self._plot_cdf)
             if "sector_stats" in controls:
+                controls["sector_stats"].setObjectName("sectorStats")
                 controls["sector_stats"].clicked.connect(self._plot_sector_stats)
                 sector_menu = QMenu(controls['sector_stats'])
                 sector_menu.addAction('Box settings…', self._show_sector_statistics_settings)
