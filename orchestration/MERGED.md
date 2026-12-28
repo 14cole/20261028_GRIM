@@ -2,6 +2,10 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-163 | **PO Solver** · a click plots a run | [`fd400018`](https://github.com/14cole/20261028_GRIM/commit/fd400018cd5de559b174f125abb1e1e027377f9b) | 2026-12-28 |
+| UPD-162 | **PO Solver** · the list tells the runs apart | [`b6f89a44`](https://github.com/14cole/20261028_GRIM/commit/b6f89a447ed64365763d51dbacfd82063bf430d5) | 2026-12-28 |
+| UPD-161 | **PO Solver** · the list of runs stands beside the shape | [`87e3ffc5`](https://github.com/14cole/20261028_GRIM/commit/87e3ffc59b8fcfd18d4f27663ad714d01806476e) | 2026-12-28 |
+| UPD-160 | **Assembly** · less text in the tab, with the rest of Checks and options under Advanced | [`3c37588e`](https://github.com/14cole/20261028_GRIM/commit/3c37588e71dc4000772852c122ec6457f1923bb3) | 2026-12-28 |
 | UPD-159 | **Assembly** · Assembly, PO Solver: code for older files and older ways of working removed | [`02019cb3`](https://github.com/14cole/20261028_GRIM/commit/02019cb3b8c0e42160a3b445a039d8ce9b0da4b0) | 2026-12-28 |
 | UPD-158 | **Plotting, ISAR** · I/Q views: nearly equal runs are drawn at once | [`bd45c324`](https://github.com/14cole/20261028_GRIM/commit/bd45c3241824649a4526034e403203cccacbf09c) | 2026-12-28 |
 | UPD-157 | **PPT** · PPT: GRIM starts although a small file of pywin32 is damaged | [`0ac24b12`](https://github.com/14cole/20261028_GRIM/commit/0ac24b1264d7ce55521cdbafe4844158e0028177) | 2026-12-28 |

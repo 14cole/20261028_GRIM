@@ -2,7 +2,7 @@
 
 - **Versions:** `a2ce3599` (UPD-161), `de7ae70c` (UPD-162), `97b406c4` with the corrections of `edeb1afb` (UPD-163), from the PO Solver session. The owner approved the three improvements, the session says.
 
-**State: right, waiting for the Assembly update that goes in with them.**
+**State: right, and merged into `main` as `87e3ffc5`, `b6f89a44` and `fd400018`.**
 
 ## What is new
 
@@ -34,3 +34,5 @@ The code and its tests read in full, and three scripts in GRIM's window: [runs_a
 - Two sentences in the guides still said that Assembly takes +y as the nose.
 
 ## Tests
+
+The complete runs on Linux and Windows are on the page of [UPD-160](../UPD-160/README.md), which went into `main` together with these.

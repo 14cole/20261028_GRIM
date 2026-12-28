@@ -346,6 +346,46 @@ def choose(combo, data):
     combo.setCurrentIndex(combo.findData(data))
 
 
+MENUS = hasattr(editor, 'normals_menu')      # UPD-165: View and Measure menus in place of rows of controls
+ONE_GEOMETRY = not hasattr(runner, 'edit_geo_path')     # UPD-166: the Solver page solves what the Geometry page shows
+
+
+def show_normals(wanted):
+    if MENUS:
+        editor.normals_menu.choose('all' if wanted else None)
+        return
+    choose(editor.cmb_normal_scope, 'all')
+    editor.chk_show_normals.setChecked(wanted)
+
+
+def isolate(material):
+    editor.material_menu.choose(material) if MENUS else choose(editor.cmb_material_isolation, material)
+
+
+def switch(action, checkbox, wanted):
+    (getattr(editor, action) if MENUS else getattr(editor, checkbox)).setChecked(wanted)
+
+
+def press(owner, action, button):
+    getattr(owner, action).trigger() if hasattr(owner, action) else getattr(owner, button).click()
+
+
+def solve_file(path):
+    """The Solver page shall solve this file."""
+    if ONE_GEOMETRY:
+        editor._set_dirty(False)
+        open_geometry(path)
+        ghost.setCurrentWidget(runner)
+    else:
+        runner.edit_geo_path.setText(str(path))
+
+
+def solve_editor():
+    """The Solver page shall solve what the Geometry page shows."""
+    if not ONE_GEOMETRY:
+        runner.btn_use_tab.click()
+
+
 def fill(fields):
     """Type into line edits given as (field, text) pairs."""
     for field, text in fields:
@@ -397,15 +437,14 @@ with p.step('geometry editor: open and inspect'):
     editor.cmb_geometry_units.setCurrentText('meters')
     axes = editor.canvas.ax
     p.text('editor chart labels', f'{axes.get_title()} | {axes.get_xlabel()} | {axes.get_ylabel()}')
-    choose(editor.cmb_normal_scope, 'all')
-    editor.chk_show_normals.setChecked(True)
+    show_normals(True)
     arrows = editor.normal_artists[0]
     tails, heads = np.column_stack((arrows.X, arrows.Y)), np.column_stack((arrows.U, arrows.V))
     heads = heads / np.hypot(*heads.T)[:, None]     # the drawn length follows the zoom
     p.value('normal arrows', np.hstack((tails, heads)))
     outward = np.sum(heads * tails, axis=1)
     p.check('normals of clockwise bodies point outward', len(heads) == 8 and np.all(outward > .02), outward)
-    editor.chk_fill_materials.setChecked(True)
+    switch('action_fill_materials', 'chk_fill_materials', True)
     p.text('filled materials', editor.lbl_status.text())
     areas = {region.medium[1]: region.area for region in editor._current_region_report().regions if not region.unbounded}
     p.value('area per dielectric flag', [areas[1], areas[2]])
@@ -413,15 +452,15 @@ with p.step('geometry editor: open and inspect'):
     select_rows(editor.table, 1)
     p.text('selected core interface', f'{editor.lbl_status.text()}\n{editor.normal_artists[-1].get_text()}')
     select_rows(editor.table, 0, 1)
-    editor.btn_min_gap.click()
+    press(editor, 'action_min_gap', 'btn_min_gap')
     p.text('gap between shell and core', editor.lbl_gap.text())
     p.check('gap between shell and core is 25 mm', np.isclose(editor._gap_result['distance'], .025))
-    choose(editor.cmb_material_isolation, 'd2')
+    isolate('d2')
     p.value('outline opacity when dielectric 2 is isolated', [line.get_alpha() for line in editor.segment_lines])
-    choose(editor.cmb_material_isolation, None)
+    isolate(None)
     validate('sound geometry')
-    editor.chk_fill_materials.setChecked(False)
-    editor.chk_show_normals.setChecked(False)
+    switch('action_fill_materials', 'chk_fill_materials', False)
+    show_normals(False)
 
 with p.step('geometry editor: edit and save'):
     # Turn the conductor example into the impedance example by hand.
@@ -437,10 +476,10 @@ with p.step('geometry editor: edit and save'):
     editor.table.item(0, 2).setText('-24')
     editor.action_refine_selected.trigger()
     p.value('mesh density 24 per wavelength after refining', float(editor.table.item(0, 2).text()))
-    editor.chk_show_impedance.setChecked(True)
+    switch('action_show_impedance', 'chk_show_impedance', True)
     lines = [artist for artist in editor.impedance_artists if hasattr(artist, 'get_color') and hasattr(artist, 'get_xdata')]
     p.value('color of a 78 ohm segment', np.unique([line.get_color() for line in lines], axis=0))
-    editor.chk_show_impedance.setChecked(False)
+    switch('action_show_impedance', 'chk_show_impedance', False)
     titles = [ghost.tabText(ghost.indexOf(editor))]
     edited = MODELS / 'saved' / 'painted.geo'
     unsaved = editor.is_dirty()
@@ -509,7 +548,7 @@ def solver_texts(case):
     axes = runner.canvas.ax
     p.text(f'solver page, {case}', '\n'.join([
         runner.lbl_status.text(), f'{runner.lbl_frequency_count.text()}, {runner.progress.value()}%', runner.lbl_run_dimensions.text(),
-        runner.lbl_mesh_workflow.text(), runner.lbl_linear_solver.text(), runner.run_output_notice.text(),
+        *([] if ONE_GEOMETRY else [runner.lbl_mesh_workflow.text(), runner.lbl_linear_solver.text()]), runner.run_output_notice.text(),
         f'{axes.get_title()} | {axes.get_xlabel()} | {axes.get_ylabel()}', ' | '.join(curves())]))
 
 
@@ -520,7 +559,8 @@ with p.step('solver page: monostatic sweep in inches'):
     runner.cmb_units.setCurrentText('inches')
     runner.cmb_freq_mode.setCurrentIndex(0)
     runner.cmb_elev_mode.setCurrentIndex(1)
-    fill([(runner.edit_geo_path, str(rod)), (runner.edit_freq_list, '0.8, 1.2'), (runner.edit_elev_start, '0'), (runner.edit_elev_stop, '100'),
+    solve_file(rod)
+    fill([(runner.edit_freq_list, '0.8, 1.2'), (runner.edit_elev_start, '0'), (runner.edit_elev_stop, '100'),
           (runner.edit_elev_step, '40'), (runner.edit_output, str(MODELS / 'rod mono'))])
     rows = window.table.rowCount()
     run_solver()
@@ -546,7 +586,7 @@ with p.step('solver page: bistatic sweep of the edited geometry'):
     core = (.7 * R, 60 - 20j)
     open_geometry(MODELS / 'type_4_on_impedance.geo')
     ghost.setCurrentWidget(runner)
-    runner.btn_use_tab.click()
+    solve_editor()
     runner.cmb_units.setCurrentText('meters')
     choose(runner.cmb_scatter_mode, 'bistatic')
     choose(runner.cmb_mesh_workflow, 'single')
@@ -570,11 +610,12 @@ with p.step('solver page: bistatic sweep of the edited geometry'):
         p.check(f'bistatic field is exact, incidence {source:g}', np.array_equal(grid.azimuths, receivers)
                 and worst(field, truth * moved(1., CENTER, source, receivers)) < 2e-3)
         for pol, exact in zip(POLS, truth):
-            shown = curves()[f'1 GHz, {pol}, incidence {source:g}deg']
+            shown = next(line for name, line in curves().items()
+                         if name in (f'1 GHz, {pol}, incidence {source:g}deg', f'1 GHz, {pol}, incident {source:g}\N{DEGREE SIGN}'))
             p.check(f'bistatic curve is exact, incidence {source:g} {pol}', np.abs(shown[1] - dbke(exact)).max() < .02)
 
 with p.step('solver page: boundary densities'):
-    runner.btn_currents.click()
+    press(runner, 'action_densities', 'btn_currents')
     p.pump(lambda: not runner.job_is_running(), what='the boundary densities')
     p.text('density view', runner.lbl_result_details.text())
     p.text('density chart labels', ' | '.join(f'{a.get_title()} {a.get_xlabel()} {a.get_ylabel()}' for a in runner.canvas.fig.axes))
@@ -589,14 +630,15 @@ with p.step('solver page: refused input'):
         field.setText(value)
         run_solver()            # each refusal is recorded with the dialogs
         field.setText(good)
-    runner.edit_geo_path.setText('nowhere.geo')
-    p.text('dimensions of a missing file', runner.lbl_run_dimensions.text())
-    run_solver()
+    if not ONE_GEOMETRY:
+        runner.edit_geo_path.setText('nowhere.geo')
+        p.text('dimensions of a missing file', runner.lbl_run_dimensions.text())
+        run_solver()
     p.check('refused input starts no run', runner.last_result is solved)
 
 with p.step('solver page: stale result'):
     choose(runner.cmb_result_view, 'rcs')
-    runner.btn_use_tab.click()
+    solve_editor()
     editor.table.item(0, 2).setText('60')
     p.text('result after editing the geometry', f'{runner.btn_export.text()}\n{runner.lbl_status.text()}')
     p.check('a stale result cannot be exported', not runner.btn_export.isEnabled())
@@ -615,7 +657,8 @@ with p.step('solver page: cancel a sweep and recover its finished part'):
     choose(runner.cmb_mesh_workflow, 'check')
     choose(runner.twod_options_widget.factorization, 'dense')
     choose(runner.twod_options_widget.order, 2)
-    fill([(runner.edit_geo_path, str(rod)), (runner.edit_freq_list, '0.8 0.9 1 1.1 1.2 1.3 1.4 1.5')])
+    solve_file(rod)
+    fill([(runner.edit_freq_list, '0.8 0.9 1 1.1 1.2 1.3 1.4 1.5')])
     runner.chk_export_after_solve.setChecked(False)
     runner.btn_run.click()
     p.pump(lambda: not runner.lbl_frequency_count.text().startswith('0'), what='the first frequency')
@@ -625,10 +668,10 @@ with p.step('solver page: cancel a sweep and recover its finished part'):
     p.check('canceling keeps the last result', runner.last_result is solved)
     left, = set(folder.glob('*/run.json')) - earlier
     p.files.append(left)
-    runner.btn_recover.click()
+    press(runner, 'action_recover', 'btn_recover')
     p.pump()
     status = without_stamp(runner.lbl_status.text())
-    p.text('recovered sweep', re.sub(r'Recovered \d', 'Recovered #', status))      # how far it got depends on the machine
+    p.text('recovered sweep', re.sub(r'Recovered \d|^\d(?= of)', 'Recovered #', status))      # how far it got depends on the machine
     p.value('recovered curve, 0.8 GHz VV', curves()['0.8 GHz, VV'])
     errors = {name: np.abs(shown[1] - dbke(cylinder(float(name.split()[0]), name.split()[-1], ROD[0]))).max() for name, shown in curves().items()}
     p.check('recovered curves are exact', max(errors.values()) < .01, max(errors.values()))
