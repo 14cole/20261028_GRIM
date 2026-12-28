@@ -1,0 +1,63 @@
+diff --git a/GRIM_Backend/assembly/interference.py b/GRIM_Backend/assembly/interference.py
+index 245b0909..bfb0c4f4 100644
+--- a/GRIM_Backend/assembly/interference.py
++++ b/GRIM_Backend/assembly/interference.py
+@@ -22,7 +22,8 @@ class _InspectorWorker(QObject):
+     @Slot()
+     def run(self):
+         try:
+-            with reading(*getattr(self.plan, "prepared_source_sha256", ())):        # a family study has none
++            sources = getattr(self.plan, "prepared_source_sha256", ())      # a family study has none
++            with reading(*(path for path in sources if str(path).casefold().endswith(".grim"))):
+                 value = self.service.evaluate(self.plan, *self.sample, cancel_check=self.cancel.is_set)
+             self.done.emit(dict(value, _generation=self.generation))
+         except Exception as exc:
+diff --git a/GRIM_Backend/assembly/model.py b/GRIM_Backend/assembly/model.py
+index a7721173..2ec4abb0 100644
+--- a/GRIM_Backend/assembly/model.py
++++ b/GRIM_Backend/assembly/model.py
+@@ -2085,8 +2085,8 @@ class FeatureAssemblyFormModel:
+                 "Placement validation canceled; no reviewed plan was retained."
+             )
+         try:
+-            with reading(*(_resolved_user_path(path, base_dir=self.values.base_dir)
+-                           for _role, path in self.files_in_use())):
++            with reading(*(_resolved_user_path(path, base_dir=self.values.base_dir) for role, path in self.files_in_use()
++                           if role != "surface" and not role.endswith("CSV"))):
+                 plan = adapter.prepare(
+                     request,
+                     cancel_check=cancel_check,
+diff --git a/GRIM_Backend/assembly/response_comparison.py b/GRIM_Backend/assembly/response_comparison.py
+index 04a41103..958cd240 100644
+--- a/GRIM_Backend/assembly/response_comparison.py
++++ b/GRIM_Backend/assembly/response_comparison.py
+@@ -412,7 +412,8 @@ class _CutWorker(QObject):
+             if parts is None:
+                 if place:
+                     self.progress.emit(place + 1, len(cuts))
+-                with reading(*self.plan.prepared_source_sha256):
++                with reading(*(path for path in self.plan.prepared_source_sha256
++                               if str(path).casefold().endswith(".grim"))):
+                     parts = part_cut(self.plan, *cut, self.cancel.is_set)
+                 size = sum(field.nbytes for _kind, _name, field in parts["parts"]) + parts["body"].nbytes
+                 if size*(len(self.known) + 1) <= _KNOWN_LIMIT:
+diff --git a/GRIM_Backend/assembly/values.py b/GRIM_Backend/assembly/values.py
+index f2625085..7234808a 100644
+--- a/GRIM_Backend/assembly/values.py
++++ b/GRIM_Backend/assembly/values.py
+@@ -78,13 +78,13 @@ def _is_damaged(file: Any) -> bool:
+ 
+ 
+ def refuse_damaged(file: Any) -> None:
+-    if str(file).lower().endswith(".grim") and _is_damaged(file):
++    if _is_damaged(file):
+         raise DamagedResponse(damaged_response(file))
+ 
+ 
+ @contextmanager
+ def reading(*files: Any) -> Any:
+-    """Around code that reads these files: an error from a damaged response becomes one that names it."""
++    """Around code that reads these responses: an error from a damaged one, or from another kind of file, names it."""
+     try:
+         yield
+     except (PermissionError, FileNotFoundError, InterruptedError):

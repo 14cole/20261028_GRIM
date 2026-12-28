@@ -20,8 +20,8 @@ from GRIM_Backend.assembly.response_comparison import read_response_cuts
 
 out = Path(sys.argv[1]); shutil.rmtree(out, ignore_errors=True); out.mkdir(parents=True)
 draw, number, wrong = random.Random(int(os.environ.get('SEED', '1'))), int(os.environ.get('NUMBER', '600')), 0
-NEW = hasattr(values, 'unread_response')
-print('damaged files are named' if NEW else 'the version before')
+NEW, QUESTION = hasattr(values, 'unread_response'), hasattr(values, 'reading')      # the second commit; the third
+print('damaged files are named' if NEW or QUESTION else 'the version before')
 
 
 def damaged(content):
@@ -49,6 +49,14 @@ def damaged(content):
     return bytes(content), how
 
 
+def read(path):
+    """As the page reads a file."""
+    if not QUESTION:
+        return read_response_cuts(path, cuts=cuts, polarization=channel)
+    with values.reading(path):
+        return read_response_cuts(path, cuts=cuts, polarization=channel)
+
+
 def words(problem, path):
     """What the page writes, or what goes wrong while it looks for the words."""
     if not NEW:
@@ -71,7 +79,7 @@ for given in map(Path, sys.argv[2:]):
         path = out / f'damaged {turn}.grim'
         path.write_bytes(changed)
         try:
-            got = read_response_cuts(str(path), cuts=cuts, polarization=channel)
+            got = read(str(path))
         except Exception as exc:
             text = words(exc, path)
             fine = path.name in text and 'damaged' in text
