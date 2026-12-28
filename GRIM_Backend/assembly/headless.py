@@ -264,7 +264,7 @@ class Vehicle:
         """Add a line expansion: a 2-D response along the lines of a CSV. Returns what was added, in words.
 
         ``response`` is the difference, or with ``without_gap`` the first of the two that GRIM subtracts.
-        ``correct_slant`` is **Correct slanted looks**, for a feature of bare metal.
+        ``correct_slant`` is **Bare metal: correct slanted looks**.
         """
 
         self._parts.add_line(dict(
