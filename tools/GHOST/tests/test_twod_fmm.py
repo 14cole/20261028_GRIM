@@ -417,7 +417,7 @@ class SeveralBodies(unittest.TestCase):
             with patch.dict(SCENES, now=scene), scope(2):
                 f = System('now', 1., 'TE').operator()          # any failure of its checks would be a warning
                 record = f.comparison
-                self.assertLess(max(record['row_error'], record['row_error_scaled']), integrity.SUM_LIMIT)
+                self.assertLess(max(record['row_error'], record['row_error_scaled']), .1*integrity.SUM_LIMIT)
 
     def test_sweeps_agree_with_dense(self):
         with patch.dict(SCENES, now=cylinders(.6, 1.3)):
@@ -496,7 +496,7 @@ class SelfCheck(unittest.TestCase):
         for f, exact in self.cases():
             for seed in range(20):
                 record = self.compare(f, exact, seed)
-                self.assertLess(max(record['row_error'], record['row_error_scaled']), .1*integrity.SUM_LIMIT)
+                self.assertLess(max(record['row_error'], record['row_error_scaled']), .01*integrity.SUM_LIMIT)
                 self.assertLess(max(record['row_noise'], record['row_noise_scaled']), .1*integrity.SQUARE_LIMIT)
             f.seal.verify('in this test')
 
@@ -512,11 +512,75 @@ class SelfCheck(unittest.TestCase):
                         # Only blocks that hardly contribute may pass, such as maps that no translation
                         # uses because the coating absorbs the waves.
                         self.assertNotEqual(kind, 'near')
-                        self.assertLess(self.true_error(f, exact), integrity.SUM_LIMIT, '{} {}'.format(kind, i))
+                        self.assertLess(self.true_error(f, exact), .1*integrity.SUM_LIMIT, '{} {}'.format(kind, i))
                         missed += 1
                     block[...] = intact
             self.as_new(f)
             self.assertLessEqual(missed, 0 if len(f.media) == 1 else .15*total)
+
+    def test_sheets_pass_although_the_oracle_is_less_exact_there(self):
+        for degree, density in ((2, 4), (3, 6)):
+            with self.subTest(degree=degree), scope(degree):
+                system = System('tapered card', 3., 'TE', density=density)
+                f = system.operator()
+                worst = 0.
+                for seed in range(10):
+                    integrity.compare([f], system.oracle, seed)
+                    worst = max(worst, f.comparison['row_noise'], f.comparison['row_noise_scaled'])
+                self.assertGreater(worst, .3*integrity.CURVED[1])           # so this is about the worst case
+                for i, block in enumerate(coefficients(f, 'near')):
+                    intact = block.copy()
+                    block *= 1.000001
+                    self.as_new(f)
+                    with self.assertRaises(np.linalg.LinAlgError):
+                        integrity.compare([f], system.oracle, i)
+                    block[...] = intact
+
+    def test_sheets_far_from_the_origin_pass(self):
+        # Where elements of 800 nm end the sheet, rounded coordinates change the coefficients by more than SQUARE_LIMIT.
+        moved = [('1 -20 10 0 0', BENT+[10., 0.], False)], TAPER, ''
+        with patch.dict(SCENES, moved=moved), scope():
+            system = System('moved', 20., 'TE')
+            f = system.operator()
+            for seed in range(20):
+                integrity.compare([f], system.oracle, seed)
+            self.assertLess(len(media.special(system.oracle, system.xy, loose=True)), .01*f.n)
+
+    def test_a_sheet_of_1400_wavelengths_passes(self):
+        # GHOST's rounding between distant places adds up to 1e-11 of the norm over its 27,447 unknowns.
+        with scope(leaf=tree.LEAF):
+            record = System('tapered card', 200., 'TE').operator().comparison
+        self.assertLess(max(record['row_error'], record['row_error_scaled']), .3*integrity.SUM_LIMIT)
+        self.assertLess(max(record['row_noise'], record['row_noise_scaled']), .3*integrity.SQUARE_LIMIT)
+
+    def test_coefficients_of_sheets_are_exact(self):
+        """Those between two nodes inside one element, as an integral over their distance with exact functions."""
+        x, w = np.polynomial.legendre.leggauss(16)
+        x, w = (x+1)/2, w/2
+        cuts = np.append(0., .5**np.arange(40.)[::-1])              # finer toward the logarithm at 0
+        u, weights = ((cuts[:-1, None]+np.diff(cuts)[:, None]*x).ravel(), (np.diff(cuts)[:, None]*w).ravel())
+        for degree, density in ((2, 4), (3, 6)):
+            with self.subTest(degree=degree), scope(degree):
+                system = System('tapered card', 3., 'TE', density=density)
+                f, k = system.operator(), 2*np.pi*3e9/299792458
+                xy = np.array([node.xy for node in system.oracle.mesh.nodes], float)
+                for element in system.oracle.mesh.elements[::7]:
+                    nodes = np.array(element.node_ids)
+                    length = np.linalg.norm(xy[nodes[1]]-xy[nodes[0]])
+                    place = np.round(degree*np.linalg.norm(xy[nodes]-xy[nodes[0]], axis=1)/length)/degree
+                    inside = [a for a in range(degree+1) if 0 < place[a] < 1]
+                    shapes = {a: np.poly1d(np.delete(place, a), r=True) for a in inside}
+                    shapes = {a: p/p(place[a]) for a, p in shapes.items()}
+                    t = (1-u)[:, None]*x                            # and t+u, on the same element
+                    for a in inside:
+                        for b in inside:
+                            p, q, dp, dq = shapes[a], shapes[b], shapes[a].deriv(), shapes[b].deriv()
+                            both = sum(k*k*p(s)*q(r)-dp(s)*dq(r)/length**2 for s, r in ((t, t+u[:, None]), (t+u[:, None], t)))
+                            wanted = -length**2*np.sum(weights*.25j*hankel2(0, k*length*u)*(1-u)*(both @ w))
+                            wanted -= system.oracle.weighted[nodes[a], nodes[b]]
+                            unit = np.zeros(f.n, complex)
+                            unit[nodes[b]] = 1.
+                            self.assertLess(abs((f @ unit)[nodes[a]]-wanted), 1e-12*f.scales().norm)
 
     def test_a_value_that_is_not_finite_is_refused(self):
         for f, exact in self.cases():

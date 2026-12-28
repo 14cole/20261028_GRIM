@@ -16,7 +16,7 @@ from ghost_backend.fmm import libraries
 from ghost_backend.fmm.errors import Unsupported
 from ghost_backend.fmm.expansions import Expansions
 from ghost_backend.fmm.forecast import Allowance, forecast, near_bytes
-from ghost_backend.fmm.integrity import COARSE, Stamps, compare, recheck
+from ghost_backend.fmm.integrity import Stamps, compare, recheck
 from ghost_backend.fmm.media import media_of
 from ghost_backend.fmm.nearfield import Quadrature
 from ghost_backend.fmm.operator import FMMOperator
@@ -95,7 +95,7 @@ def _assemble(oracle, coordinates):
         leaves = expansions.leaves(pool, stamps.add)
     seconds = time.perf_counter()-started
     operator = FMMOperator(oracle, coordinates, media, [(a, m, v[0]) for a, m, v in rows], expansions, leaves, 0, pool,
-                           stamps=stamps, slack=1. if elements.width == 2 else COARSE)
+                           stamps=stamps, width=elements.width)
     operator.near_seconds = seconds
     del rows, leaves, expansions, stamps
     allowance(operator.bytes)
