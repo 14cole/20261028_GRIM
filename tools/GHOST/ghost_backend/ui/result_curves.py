@@ -126,3 +126,18 @@ def result_plot_data(result, kind, *, include_curves=True):
             frequencies.setdefault(key[0], {})[key] = coordinates
         del record
     return frequencies, axes
+
+
+def plotting_cut(curves, axes, radar_grid=None):
+    """What GRIM's Plotting page draws of a result: the axis it runs ``along``, and its samples of every axis.
+
+    ``curves`` and ``axes`` come from ``result_plot_data``. A round body has a ``radar_grid``.
+    """
+    grid = radar_grid or dict(azimuths_deg=axes["theta_scat_deg"], elevations_deg=[0.0])
+    samples = dict(polarizations=sorted({key[2] for lines in curves.values() for key in lines}, reverse=True),
+                   azimuths=sorted(grid["azimuths_deg"]), elevations=sorted(grid["elevations_deg"]),
+                   frequencies=sorted(axes["frequency_ghz"]))
+    along = next((axis for axis in ("azimuths", "elevations", "frequencies") if len(samples[axis]) > 1), "azimuths")
+    if along != "elevations":
+        samples["elevations"] = [min(samples["elevations"], key=abs)]
+    return dict(along=along, samples=samples)

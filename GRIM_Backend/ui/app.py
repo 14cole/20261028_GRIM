@@ -760,7 +760,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
 
         # GHOST remains optional at runtime. The integration widget shows an
         # actionable unavailable message when its backend is not installed.
-        self.ghost_integration = GhostIntegrationWidget(self, lazy=True)
+        self.ghost_integration = GhostIntegrationWidget(self, self._settings, lazy=True)
 
         # The PO solver writes the response of a body from its mesh. It loads when opened.
         self.po_solver = PoSolverTab(self, self._settings)
@@ -866,8 +866,9 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         self.ghost_integration.files_exported.connect(
             self._on_ghost_files_exported
         )
+        self.ghost_integration.show_in_plotting.connect(self._show_solver_result)
         self.po_solver.status_changed.connect(self.status.showMessage)
-        self.po_solver.show_in_plotting.connect(self._show_po_result)
+        self.po_solver.show_in_plotting.connect(self._show_solver_result)
         self.po_solver.use_in_assembly.connect(self._use_po_result)
         freddy_attach = getattr(
             self.freddy_integration, "attach_to_ghost_requested", None
@@ -2275,14 +2276,18 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         self.status.showMessage(
             f"Loading {len(exported)} GHOST {str(solver_kind).upper()} export(s)…"
         )
+        self._plotting_handover().note_loaded(exported)
         self._handle_files_dropped(exported)
 
-    def _show_po_result(self, shown: dict) -> None:
-        """Load results of the PO solver as datasets, and plot the cut shown there."""
+    def _show_solver_result(self, shown: dict) -> None:
+        """Load results of GHOST or the PO solver as datasets, and plot the cut shown there."""
+        self._plotting_handover().show(shown)
+
+    def _plotting_handover(self):
         from GRIM_Backend.po.to_plotting import PlottingHandover
         if getattr(self, "_po_handover", None) is None:
             self._po_handover = PlottingHandover(self)
-        self._po_handover.show(shown)
+        return self._po_handover
 
     def _use_po_result(self, solved: dict) -> None:
         """Hand a result of the PO solver to Assembly, as the body of the vehicle."""
