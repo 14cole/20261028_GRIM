@@ -110,18 +110,27 @@ def click_172(x, y):
     settle()
 
 
-_mesh_172 = {}
+_mesh_172, _known_172 = {}, {}
 
 
 def off_172(points):
-    """The largest distance of points (meters) from the rocket's mesh, worked out triangle by triangle."""
+    """The largest distance of points (meters) from the rocket's mesh."""
+    points = np.asarray(points, float).reshape(-1, 3)
+    key = points.tobytes()
+    if key not in _known_172:
+        _known_172[key] = _far_172(points)
+    return _known_172[key]
+
+
+def _far_172(points):
+    """The same, worked out triangle by triangle."""
     if 'corners' not in _mesh_172:
         data = (tree / 'GRIM_Backend/assembly/example/rocket.stl').read_bytes()
         rows = np.frombuffer(data[84:], np.dtype([('normal', '<f4', 3), ('corners', '<f4', (3, 3)), ('more', '<u2')]), int(np.frombuffer(data[80:84], '<u4')[0]))
         _mesh_172['corners'] = rows['corners'].astype(float) * INCH
     a, b, c = (_mesh_172['corners'][:, k] for k in range(3))
     worst = 0.
-    for point in np.asarray(points, float).reshape(-1, 3):
+    for point in points:
         ab, ac, ap = b - a, c - a, point - a
         d1, d2 = np.sum(ab * ap, 1), np.sum(ac * ap, 1)
         bp, cp = point - b, point - c
@@ -225,7 +234,7 @@ def pick_():
         near, drawn = front_172(points)
         if count == 1 and not near[0]:
             near[:] = True                                                   # a single one: from behind it is picked beside the body only
-        missed = 0
+        missed = 0                                                           # a dot behind the body is picked, too, where a click is close to it (as before)
         tries = rng_172.permutation(np.flatnonzero(near))[:12]
         for at in tries:
             click_row(('body', '')); settle()
@@ -238,7 +247,7 @@ def pick_():
         skin = np.column_stack((3 * np.cos(around.ravel()), along.ravel(), 3 * np.sin(around.ravel()))) * INCH
         ahead, spots = front_172(skin)
         spots = spots[ahead]
-        apart = np.min(np.linalg.norm(spots[:, None, :2] - drawn[near][None, :, :2], axis=2), axis=1) if near.any() else np.full(len(spots), 99.)
+        apart = np.min(np.linalg.norm(spots[:, None, :2] - drawn[None, :, :2], axis=2), axis=1)
         free = spots[apart > 12]
         wrong_body = 0
         for at in rng_172.permutation(len(free))[:6]:
@@ -248,7 +257,7 @@ def pick_():
                 wrong_body += 1
                 far = np.linalg.norm(drawn[~near, :2] - free[at, :2], axis=1).min() if (~near).any() else 99.
                 print(f'       {np.round(free[at], 2)} picked {panel._selected_part}; the next dot of the near side is {np.linalg.norm(drawn[near, :2] - free[at, :2], axis=1).min() if near.any() else 99:.1f} px away, of the far side {far:.1f} px')
-        say(not missed and not wrong_body, f'{count} points, dots of {groups_172()["Many"].style["size"]:.1f}: {len(tries)} clicks on dots, {missed} missed; {min(6, len(free))} clicks on the body between them, {wrong_body} wrong; {100 * len(free) / len(spots):.0f} % of the tube is free of dots')
+        say(not missed and not wrong_body, f'{count} points, dots of {groups_172()["Many"].style["size"]:.1f}: {len(tries)} clicks on dots, {missed} missed; {min(6, len(free))} clicks on the body between them, {wrong_body} wrong; {100 * len(free) / len(spots):.0f} % of the tube has no dot near')
 
 
 def message_():
@@ -420,9 +429,11 @@ def random_172(number):
             eye_172(('point', str(rng_172.choice(sorted(parts)))))
         elif what == 'move':
             one = str(rng_172.choice(sorted(parts)))
+            count = parts[one][0]
             parts[one][:2] = int(rng_172.choice([3, 90, 700])), float(rng_172.choice([0., 0., .4]))
             points_172(place, one, parts[one][0], parts[one][1], seed=5000 + step)
             panel.use_points('point', one, str(place / f'{one}.csv')); settle(); wait_160(); dirty = True
+            parts[one][2] |= parts[one][0] != count                          # with another number of points a part is used again, as before
         elif what == 'save':
             saved = place / f'vehicle {step}.assembly.json'
             panel.save_recipe_path(str(saved)); settle(); kept = {key: list(value) for key, value in parts.items()}; dirty = False

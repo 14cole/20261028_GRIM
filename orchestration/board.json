@@ -2467,7 +2467,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "12d257f0e7b16ce9a5b77b3e802830d43dcb2f91",
       "state": "In review",
-      "next": "My own checks are right so far. The complete test on Linux and Windows comes next",
+      "next": "My own checks are right. The complete test on Linux and Windows is running",
       "comment": 8142666293,
       "base": "61856f23fab6918495330496752c3034cd6e29f2",
       "alone": true
@@ -2480,10 +2480,34 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "31f0ebdf5d6ebf363e24f5aa966cc6b338dcdf21",
       "state": "In review",
-      "next": "My own checks are right so far. The complete test on Linux and Windows comes next",
+      "next": "My own checks are right. The complete test on Linux and Windows is running",
       "comment": 8142666561,
       "base": "61856f23fab6918495330496752c3034cd6e29f2",
       "alone": true
+    },
+    {
+      "id": "UPD-173",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "the FMM's check no longer refuses good operators of thin sheets",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "1b92a3cf8baa2ea9f025854e1527dec823f5a0fe",
+      "state": "In review",
+      "next": "Read in full. The complete test on Linux and Windows and my own checks are running",
+      "comment": 8143035371,
+      "base": "fd400018cd5de559b174f125abb1e1e027377f9b"
+    },
+    {
+      "id": "UPD-174",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "Stop ends a sweep in several processes sooner, and cannot hang",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "1f9d7ca89d96371e4c5cfa310504b3db04f62808",
+      "state": "In review",
+      "next": "Read in full. The complete test on Linux and Windows and my own checks are running",
+      "comment": 8143035664,
+      "base": "fd400018cd5de559b174f125abb1e1e027377f9b"
     }
   ],
   "waiting": [],
@@ -2758,7 +2782,9 @@
     8142165393,
     8142666293,
     8142666561,
-    8142862522
+    8142862522,
+    8143035371,
+    8143035664
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

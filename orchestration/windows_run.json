@@ -2,22 +2,39 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170",
+        "version": "UPD-171,UPD-172,UPD-173,UPD-174",
         "part": "tests",
-        "only": "test_assembly_grim"
+        "only": "1/3"
       },
       {
-        "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170",
+        "version": "UPD-171,UPD-172,UPD-173,UPD-174",
         "part": "tests",
-        "only": "test_assembly_features,test_assembly_mesh"
+        "only": "2/3"
+      },
+      {
+        "version": "UPD-171,UPD-172,UPD-173,UPD-174",
+        "part": "tests",
+        "only": "3/3"
+      },
+      {
+        "version": "UPD-171,UPD-172,UPD-173,UPD-174",
+        "part": "probes"
       }
     ]
   },
   "ghost": {
-    "version": []
+    "version": [
+      "UPD-171,UPD-172,UPD-173,UPD-174"
+    ]
   },
   "random": {
-    "version": []
+    "version": [
+      "UPD-171,UPD-172,UPD-173,UPD-174"
+    ],
+    "seed": [
+      6644,
+      6645
+    ]
   },
   "scripts": []
 }

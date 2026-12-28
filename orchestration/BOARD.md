@@ -64,8 +64,10 @@ Last updated 2026-12-28 07:41 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-171 | **Assembly** · Results over all frequencies and elevations, and Save table | [`12d257f0`](https://github.com/14cole/20261028_GRIM/commit/12d257f0e7b16ce9a5b77b3e802830d43dcb2f91) | In review | My own checks are right so far. The complete test on Linux and Windows comes next |
-| UPD-172 | **Assembly** · the 3-D view stays readable with many points, and tells only problems | [`31f0ebdf`](https://github.com/14cole/20261028_GRIM/commit/31f0ebdf5d6ebf363e24f5aa966cc6b338dcdf21) | In review | My own checks are right so far. The complete test on Linux and Windows comes next |
+| UPD-171 | **Assembly** · Results over all frequencies and elevations, and Save table | [`12d257f0`](https://github.com/14cole/20261028_GRIM/commit/12d257f0e7b16ce9a5b77b3e802830d43dcb2f91) | In review | My own checks are right. The complete test on Linux and Windows is running |
+| UPD-172 | **Assembly** · the 3-D view stays readable with many points, and tells only problems | [`31f0ebdf`](https://github.com/14cole/20261028_GRIM/commit/31f0ebdf5d6ebf363e24f5aa966cc6b338dcdf21) | In review | My own checks are right. The complete test on Linux and Windows is running |
+| UPD-173 | **GHOST 2-D** · the FMM's check no longer refuses good operators of thin sheets | [`1b92a3cf`](https://github.com/14cole/20261028_GRIM/commit/1b92a3cf8baa2ea9f025854e1527dec823f5a0fe) | In review | Read in full. The complete test on Linux and Windows and my own checks are running |
+| UPD-174 | **GHOST 2-D** · Stop ends a sweep in several processes sooner, and cannot hang | [`1f9d7ca8`](https://github.com/14cole/20261028_GRIM/commit/1f9d7ca89d96371e4c5cfa310504b3db04f62808) | In review | Read in full. The complete test on Linux and Windows and my own checks are running |
 
 ## Skeptical review of `main`
 
