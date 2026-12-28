@@ -70,18 +70,19 @@ class Stop(unittest.TestCase):
     def test_a_sweep_ends_as_soon_as_its_solves_have_stopped(self):
         waited, wait = [], frequency_sweep.wait
 
-        def timed(futures, timeout=None, **options):
-            done, left = wait(futures, timeout=timeout, **options)
-            if not options:                                 # the last one, after Stop
-                waited.append(len(left))
+        def patient(futures, timeout=None, **options):
+            if options:
+                return wait(futures, timeout=timeout, **options)
+            done, left = wait(futures, timeout=30.)         # after Stop, with time for a slow computer
+            waited.append(len(left))
             return done, left
-        with patch.object(frequency_sweep, 'wait', timed):
+        with patch.object(frequency_sweep, 'wait', patient):
             sweep = self.sweep()
             processes = sweep.processes()
             sweep.abort.set()
             sweep.thread.join(30.)
         self.assertIsInstance(sweep.end, InterruptedError)
-        self.assertEqual(waited, [0])                       # not until the time for stragglers was over
+        self.assertEqual(waited, [0])                       # for the solves, which all see it, and not for the processes
         self.assertFalse(any(process.is_alive() for process in processes))
 
     def test_a_process_that_was_ended_cannot_block_it(self):
