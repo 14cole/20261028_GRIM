@@ -1256,8 +1256,7 @@ def one_for_all(advisories):
         names = ", ".join(repr(dataset_id) for dataset_id, _text in same)
         strongest = max(same, key=lambda each: float((re.findall(r"([\d.]+) dB", each[1]) or [0.0])[0]))[1]
         result.append(f"Line response {names}: {strongest}" if len(same) == 1 else
-                      f"Line responses {names}: {strongest}".replace("it reads about", "they read up to")
-                      .replace("its Response model", "the Response model of each"))
+                      f"Line responses {names}: {strongest}".replace("it reads about", "they read up to"))
     return result
 
 
@@ -1322,8 +1321,8 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
     return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the line and "
             f"are not corrected for that. If the feature is bare metal, it reads about "
             f"{abs(change):.1f} dB too {'strong' if change > 0 else 'weak'} at {angle:.0f} "
-            f"deg in {channel}, where the error is largest, and Correct slanted looks under "
-            "its Response model should be on."]
+            f"deg in {channel}, where the error is largest, and \"Bare metal: correct "
+            "slanted looks\" should be checked."]
 
 
 def _stitch_chains(chains):

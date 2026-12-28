@@ -440,21 +440,24 @@ not make it a valid line response. Backend validation still checks compatibility
 A line response is solved for looks square to the line. For a look slanted along
 the line, a small feature returns less than that: a gap much narrower than a
 wavelength reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
-**Correct slanted looks**, behind the **Response model** button, reads the response at
+**Bare metal: correct slanted looks**, on the line's page, reads the response at
 frequency × cos(slant) instead.
 
-- Use it for bare-metal features, where it is exact for a long line. Leave it off
+- Check it for bare-metal features, where it is exact for a long line. Leave it off
   for coated, filled, or dielectric features.
 - The response file needs lower frequencies: half the look frequency covers slants
   to 60 degrees. The build warns when the file runs out.
 - It is off by default, because response files do not say whether a feature is bare
   metal. The build warns when it would matter and estimates the error.
 
-A line response counts in full at every angle above the skin. Behind **Response model**,
-**Fade toward edge-on** weakens it when it is seen less than that angle above the skin.
-It is 0, meaning none, unless you set it: exact solutions of grooves keep their
-strength down to a few degrees, and a fade over 10 degrees makes such grooves 10 to 18 dB
-too weak. The build says where it matters.
+Under **Advanced**, **TM phase** and **TE phase** turn the response of a 2-D solver into
+that of a 3-D one: 180° and 0° for GHOST. Enter 0° for both if the file was converted already.
+
+A line response counts in full at every angle above the skin. Under **Advanced**,
+**Fade toward edge-on** weakens it when it is seen less than that angle above the skin:
+by 6 dB halfway and 20 dB at a fifth. It is 0, meaning none, unless you set it: exact
+solutions of grooves keep their strength down to a few degrees, and a fade over 10 degrees
+makes such grooves 10 to 18 dB too weak. The build says where it matters.
 
 Between stored cut angles a line response is interpolated linearly too. Validation
 makes the same check as for point responses, over the cut angles the lines use, and

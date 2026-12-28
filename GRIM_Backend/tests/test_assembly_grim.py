@@ -267,17 +267,6 @@ class SavedFiles(BuildFiles):
 
 
 class Panel(unittest.TestCase):
-    def test_slant_correction_checkbox(self):
-        from GRIM_Backend.assembly.panel import _ResponseModelDialog
-
-        QApplication.instance() or QApplication([])
-        for stored in (False, True):
-            dialog = _ResponseModelDialog("line", "gap", {"slant_correction": stored})
-            self.assertIs(dialog.settings()["slant_correction"], stored)
-            dialog.slant_correction.setChecked(not stored)
-            self.assertIs(dialog.settings()["slant_correction"], not stored)
-            dialog.deleteLater()
-
     def test_the_turn_of_the_body_is_entered_under_more_options(self):
         from GRIM_Backend.assembly.panel import FeatureAssemblyPanel
 
@@ -1149,7 +1138,7 @@ class PanelGuidance(BuildFiles):
         found = [(part.label, part.placed, part.problem) for part in self.panel.vehicle_parts()]
         self.assertEqual(found, [("Body (estimate)", "1", ""), ("Fastener", "12 points", ""), ("seam", "2 lines", "")])
         self.panel.show_part("line", "seam")
-        self.panel._change_part_settings("line", slant_correction=True)
+        self.panel.vehicle_feature_controls["line"]["bare_metal"].click()
         self.assertEqual(self.next_step, "Ready to build.")
         self.panel._pull_values()
         self.panel.save_recipe_path(self.dir / "tab.assembly.json")
@@ -1163,7 +1152,7 @@ class PanelGuidance(BuildFiles):
         output = self.dir / "output"
         self.assertEqual(sorted(path.name for path in output.glob("*.grim")), ["rocket_parts.grim", "rocket_vehicle.grim"])
         said = " ".join(prepare_recipe(output / "rocket_vehicle.assembly.json").validation_warnings)
-        self.assertNotIn("Correct slanted looks", said)
+        self.assertNotIn("correct slanted looks", said)
         tab = run_recipe(self.dir / "tab.assembly.json")
         np.testing.assert_array_equal(amplitude(load(tab.output_path)), amplitude(load(output / "rocket_vehicle.grim")))
         # The parts are there, and the tab opens what the script saved.
@@ -1671,11 +1660,10 @@ class PanelGuidance(BuildFiles):
         self.pick(controls["response"], self.dir / "seam.grim")
         self.assertGreater(np.abs(build("other.grim") - plain).max(), 1e-4)
 
-        # The setting stays through the response model, another CSV and a saved vehicle.
+        # The setting stays with the other ones, another CSV and a saved vehicle.
         controls["flip"].click()
         self.wait()
-        with mock.patch.object(panel_module._ResponseModelDialog, "exec", lambda dialog: QDialog.Accepted):
-            panel._edit_part_response_model("line")
+        controls["bare_metal"].click()
         moved = [[0.02 if point[0] < 0.0 else point[0], *point[1:]] for point in self.DOOR]
         self.points_csv("moved.csv", ("door", moved), ("seam", [[0.2, -0.2, 0], [0.2, 0.25, 0]]))
         self.pick(controls["csv"], self.dir / "moved.csv")
@@ -3360,6 +3348,44 @@ class PanelGuidance(BuildFiles):
             self.assertTrue(panel.use_solved_body(solved))
         asked.assert_not_called()
 
+    def test_a_line_says_whether_it_is_bare_metal(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        panel.show_part("line", "seam")
+        controls, section = panel.vehicle_feature_controls["line"], panel.line_advanced_section
+        shown = lambda: [controls["bare_metal"].isChecked(), *(box.text() for box in controls["advanced"].values())]
+        stored = lambda: panel.model.values.line_response_settings.get("seam", {})
+        self.assertEqual(shown(), [False, "180°", "0°", "0°"])
+        self.assertFalse(section.header.isChecked())
+        controls["bare_metal"].click()
+        self.assertEqual((stored()["slant_correction"], stored()["psi_tm_deg"]), (True, 180.0))
+        phase = controls["advanced"]["psi_tm_deg"]
+        phase.lineEdit().selectAll()
+        QTest.keyClicks(phase.lineEdit(), "33.123456")
+        panel._refresh_vehicle_ui()
+        self.assertEqual((stored()["psi_tm_deg"], phase.lineEdit().text()), (180.0, "33.123456°"))   # still typing
+        QTest.keyClick(phase, Qt.Key.Key_Return)
+        QTest.keyClick(phase, Qt.Key.Key_Return)    # once more, without a change
+        self.assertEqual((stored()["psi_tm_deg"], phase.text()), (33.123456, "33.1235°"))
+        self.assertEqual((stored()["slant_correction"], stored()["psi_te_deg"]), (True, 0.0))
+        path = write_feature_assembly_recipe(
+            panel.model.values, self.dir / "metal.assembly.json", name="study", variant="a")
+        # A new vehicle starts plain. The saved one opens what differs from that.
+        self.assertTrue(panel.clear_all())
+        self.assertFalse(section.header.isChecked())
+        self.body_and_mesh()
+        self.add_seam()
+        panel.show_part("line", "seam")
+        self.assertEqual(shown(), [False, "180°", "0°", "0°"])
+        self.assertFalse(section.header.isChecked())
+        panel.load_recipe_path(path)
+        self.wait()
+        panel.show_part("line", "seam")
+        self.assertEqual(shown(), [True, "33.1235°", "0°", "0°"])
+        self.assertTrue(section.header.isChecked())
+        self.assertEqual(stored()["psi_tm_deg"], 33.123456)
+
     def test_a_line_csv_chosen_again_keeps_its_settings(self):
         panel = self.panel
         self.body_and_mesh()
@@ -3634,13 +3660,8 @@ class PanelGuidance(BuildFiles):
                                10.0 * np.log10(4.0 * np.pi * (1.0 + 99e-4) / 100.0), delta=0.05)
 
     def test_the_mouse_wheel_changes_no_setting(self):
-        from GRIM_Backend.assembly.panel import _ResponseModelDialog
         self.add_seam()
-        dialogs = [_ResponseModelDialog("point", "ball", {}), _ResponseModelDialog("line", "seam", {})]
-        for dialog in dialogs:
-            self.addCleanup(dialog.deleteLater)
-        fields = [field for owner in (self.panel, *dialogs) for kind in (QComboBox, QAbstractSpinBox)
-                  for field in owner.findChildren(kind)]
+        fields = [field for kind in (QComboBox, QAbstractSpinBox) for field in self.panel.findChildren(kind)]
         self.assertGreater(len(fields), 7)
         for field in fields:
             for turn in (-120, 120):
@@ -4148,8 +4169,7 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertEqual(self.parts()["line", "seam"][0], "4 lines")
         self.assertEqual(len(drawn("lines", "seam")), 4)
-        with mock.patch.object(panel_module._ResponseModelDialog, "exec", lambda dialog: QDialog.Accepted):
-            panel._edit_part_response_model("line")
+        controls["bare_metal"].click()
         self.assertEqual(panel.model.values.line_response_settings["seam"]["mirror"], "x")
         self.wait()
         # A click on a mirror image selects its part.

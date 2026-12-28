@@ -16,6 +16,7 @@ LINE_RESPONSE_DEFAULTS = {
     "mirror": False,  # or the axis whose sign its mirror image has the other way around
     "flip_drawing": False,  # the 2-D drawing has left and right the other way around
 }
+LINE_ADVANCED = ("psi_tm_deg", "psi_te_deg", "grazing_taper_deg")   # those that are rarely changed
 
 def damaged_response(path: Any) -> str:
     """What to say of a response file that can't be opened. NumPy and zipfile don't name it."""
