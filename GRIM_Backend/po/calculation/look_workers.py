@@ -37,7 +37,7 @@ def _begin(file, stop):
     from ghost_backend.bor.near_parallel import _watch_parent
     _watch_parent()
     work = pickle.loads(Path(file).read_bytes())
-    _work = lambda part: work(part, stop.is_set)
+    _work = lambda part: work(part, lambda: stop.value)
 
 
 def _compute(part):
@@ -53,7 +53,8 @@ class _Processes:
         file = Path(self._folder.name) / "body.bin"
         file.write_bytes(payload)
         spawn = multiprocessing.get_context("spawn")
-        self._stop = spawn.Event()
+        # Not an Event: a process that is ended while it asks one would keep its lock for good.
+        self._stop = spawn.RawValue("b", 0)
         self._pool = ProcessPoolExecutor(count, spawn, _begin, (str(file), self._stop))
 
     def give(self, part):
@@ -71,7 +72,12 @@ class _Processes:
         future.add_done_callback(done)
 
     def close(self):
-        self._stop.set()
+        self._stop.value = 1
+        if self._pool._broken:
+            # Python has ended the processes that it knew. It would wait for good for another one
+            # that was just being started.
+            for process in list(self._pool._processes.values()):
+                process.terminate()
         self._pool.shutdown(wait=True, cancel_futures=True)
         self._folder.cleanup()
 
@@ -147,8 +153,10 @@ def share(work, parts, workers, keep, cancel_check=None):
                 if processes is None:
                     begin()
                 continue
-            if isinstance(error, BrokenProcessPool):
-                # A process could not start, or was ended from outside: the threads do the rest.
+            if isinstance(error, BrokenProcessPool) or (
+                    by_process and processes is None and isinstance(error, InterruptedError)):
+                # A process could not start, or was ended from outside, and the others were told
+                # to stop: the threads do the rest.
                 if processes is not None:
                     processes.close()
                     processes = None
