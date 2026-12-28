@@ -178,7 +178,7 @@ class MaskCutPanel(QWidget):
     def _show_source(self, *_args):
         image = self._current()
         if image is None:
-            self._set_details("Select a dataset in the table, plot ISAR, then click Mask Cut.")
+            self._set_details("Select a dataset in the table, plot ISAR or Composite, then click Mask Cut.")
             self.vertices = None
             self.finish.setEnabled(False)
             self.comparison.setEnabled(False)
@@ -209,15 +209,14 @@ class MaskCutPanel(QWidget):
             return
         image = result
         self.image = image
-        if image.inverse is None or 'native_samples' not in image.inverse or image.complex_image is None:
+        if image.inverse is None or 'native_samples' not in image.inverse:
             self.image = None
             self.vertices = None
             self.finish.setEnabled(False)
             self.comparison.setEnabled(False)
             self.load_button.setEnabled(False)
             self.save_button.setEnabled(False)
-            self._set_details("This image has no retained complex reconstruction source. "
-                              "Plot ISAR again, then click Mask Cut. Composite magnitude images cannot produce radar cuts.")
+            self._set_details("This image has not kept the measured samples. Plot it again, then click Mask Cut.")
             return
         from GRIM_Backend.ui.dataset_actions import DATASET_ID_ROLE
         source_id = image.metadata.get('source_dataset_id')

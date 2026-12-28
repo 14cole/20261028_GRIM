@@ -1,19 +1,27 @@
 """Check that Mask Cut separates targets by place in the measured samples."""
+from pathlib import Path as FilePath
+import tempfile
 import unittest
 from unittest.mock import patch
 
+from matplotlib.backend_bases import MouseEvent
 from matplotlib.path import Path
 import numpy as np
 
 from GRIM_Backend.isar import mask_operator
+from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
 from GRIM_Backend.isar.mask_operator import PolarFit
 from GRIM_Backend.isar.masking import _cut_results, image_from_band
+from GRIM_Backend.isar.source_frame import VEHICLE_FRAME
 from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_share
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.plotting.requests import PlotCancelled
 from GRIM_Backend.tests.test_isar_formation import dataset, direct_sum, field
+from GRIM_Backend.ui.mask_cut import QFileDialog
+from test_plot_window import WindowTestCase
 
 FREQUENCY = np.linspace(8.0e9, 12.0e9, 61)
+LOW_BAND = np.linspace(3.0e9, 6.0e9, 31)
 INSIDE, OUTSIDE = (0.35, 0.3, 1.0), (-0.3, -0.35, 0.5)
 AROUND = np.array([[0.1, 0.05], [0.6, 0.05], [0.6, 0.55], [0.1, 0.55]])
 
@@ -22,13 +30,16 @@ def db(value, reference=1.0):
     return 20.0 * np.log10(np.sqrt(np.mean(np.abs(value)**2)) / reference)
 
 
-def cut(grid, vertices=AROUND, *, unit="m", cancel=None, **options):
-    """Samples of Include and Exclude, and the report of the fit."""
+def image(grid, *, unit="m", **options):
     options = dict(aperture_mode="coherent", retain_complex=True, length_unit=unit) | options
     band, = form_isar(grid, **options)[0]
-    source = image_from_band(band, dict(dataset=grid, pol_idx=0, elevation_deg=0.0, window_name="Hanning",
-                                        unit_name=unit, freq_hz=np.asarray(grid.frequencies)))
-    results = _cut_results(source, vertices, name="cut", cancel=cancel)
+    return image_from_band(band, dict(dataset=grid, pol_idx=0, elevation_deg=0.0, window_name="Hanning",
+                                      unit_name=unit, freq_hz=np.asarray(grid.frequencies)))
+
+
+def cut(grid, vertices=AROUND, *, cancel=None, **options):
+    """Samples of Include and Exclude, and the report of the fit."""
+    results = _cut_results(image(grid, **options), vertices, name="cut", cancel=cancel)
     return [radar.rcs[:, 0, :, 0] for _image, radar in results], results[0][0].inverse["native_fit"]
 
 
@@ -171,6 +182,129 @@ class Cuts(unittest.TestCase):
                 cut(grid)
         with self.assertRaises(PlotCancelled):
             cut(grid, cancel=lambda: True)
+
+
+class OnComposite(unittest.TestCase):
+    """A Composite has no phase, but the samples behind it have."""
+
+    def test_one_boundary_gives_the_same_cut_on_composite_and_isar(self):
+        inches = 1.0 / 0.0254
+        flips = [(f"flips {x} {y}", np.linspace(35.0, 55.0, 81), None, dict(flip_x=x < 0, flip_y=y < 0), (x, y))
+                 for x, y in ((-1, 1), (1, -1), (-1, -1))]
+        for name, azimuth, frame, options, scale in (
+                ("one look", np.linspace(35.0, 45.0, 51), None, {}, 1.0),
+                ("body axes", np.linspace(100.0, 130.0, 121), VEHICLE_FRAME, {}, 1.0),
+                ("inches", np.linspace(100.0, 130.0, 121), None,
+                 dict(unit="in", window="Rectangular", reconstruction="fast"), inches),
+                ("through the seam", np.linspace(-200.0, -140.0, 241), None, {}, 1.0),
+                ("full circle", np.arange(0.0, 360.0, 1.0), None, {}, 1.0), *flips):
+            frequency = LOW_BAND if len(azimuth) == 360 else FREQUENCY
+            # In body axes, the direction toward the radar is (cos a, sin a).
+            looks = azimuth if frame is None else 270.0 - azimuth
+            grid = dataset(azimuth, frequency, samples=field(looks, frequency, (INSIDE, OUTSIDE)))
+            if frame is not None:
+                grid.extra["imaging_coordinate_convention"] = frame
+            composite = image(grid, aperture_mode="composite", composite_side=256, **options)
+            coherent = image(grid, **options)
+            with self.subTest(name), tempfile.TemporaryDirectory() as folder:
+                file = FilePath(folder, "mask.csv")
+                save_mask(file, composite, AROUND * scale)
+                (_kept, include), (_rest, exclude) = _cut_results(composite, AROUND * scale, name="cut")
+                (_kept, expected), _rest = _cut_results(coherent, load_mask(file, coherent)[0], name="cut")
+                samples = include.rcs[:, 0, :, 0]
+                middle = np.s_[len(azimuth) // 5:-(len(azimuth) // 5), len(frequency) // 5:-(len(frequency) // 5)]
+                self.assertLess(db((samples - field(looks, frequency, (INSIDE,)))[middle]), -25.0)
+                self.assertLess(db(include.rcs - expected.rcs), -40.0)
+                self.assertIsNone(composite.complex_image)
+                # The cuts list the azimuths as the source does, so the two add up to it.
+                np.testing.assert_allclose(include.coherent_add(exclude).rcs, grid.rcs, atol=1e-6)
+                np.testing.assert_allclose(include.azimuths, azimuth)
+
+    def test_directions_without_samples_and_more_than_a_turn(self):
+        turn, more = np.arange(0.0, 360.1), np.arange(0.0, 540.1)
+        for name, azimuth, unknown, left_out in (("360 beside 0", turn, [], [360]), ("0 is empty", turn, [0], [0]),
+                                                 ("a gap", turn, np.arange(50, 100), [360]), ("540 degrees", more, [], [])):
+            frequency = LOW_BAND
+            samples = field(azimuth, frequency, (INSIDE, OUTSIDE))
+            samples[unknown] = np.nan
+            grid = dataset(azimuth, frequency, samples=samples)
+            with self.subTest(name):
+                include = _cut_results(image(grid, aperture_mode="composite", composite_side=256), AROUND, name="cut")[0][1]
+                kept = np.delete(np.arange(len(azimuth)), left_out)
+                np.testing.assert_allclose(include.azimuths, azimuth[kept])
+                result = include.rcs[:, 0, :, 0]
+                np.testing.assert_array_equal(np.isnan(result), np.isnan(samples[kept]))
+                error = (result - field(azimuth[kept], frequency, (INSIDE,)))[:, 6:-6]
+                self.assertLess(db(error[np.isfinite(error)]), -25.0)
+
+
+class InTheWindow(WindowTestCase):
+    def plot(self, name):
+        self.window.status.showMessage("")
+        self.window._plot_controls_by_tab["isar"][name].click()
+        self.drawn()
+
+    def drawn(self):
+        self.assertTrue(self.wait(lambda: "image updated" in self.window.status.currentMessage()),
+                        self.window.status.currentMessage())
+        self.settle()
+
+    def open_mask_cut(self):
+        self.window.btn_mask_cut.click()
+        panel = self.window._mask_cut_panel
+        self.assertTrue(self.wait(panel.load_button.isEnabled), panel.details.text())
+        return panel
+
+    def click_at(self, axes, place):
+        canvas = self.window.plot_canvas
+        for kind in ("motion_notify_event", "button_press_event", "button_release_event"):
+            button = None if kind.startswith("motion") else 1
+            canvas.callbacks.process(kind, MouseEvent(kind, canvas, *axes.transData.transform(place), button=button))
+
+    def finish(self, panel):
+        """Press Finish Cut, and return the samples of the new dataset."""
+        self.window.status.showMessage("")
+        panel.finish.click()
+        self.drawn()
+        (_name, result), = self.window._selected_datasets()
+        return result.rcs[:, 0, :, 0]
+
+    def test_a_cut_drawn_on_composite(self):
+        window, azimuth = self.window, np.linspace(100.0, 130.0, 121)
+        self.set_auto_plot(False)
+        self.add(dataset(azimuth, FREQUENCY, (INSIDE, OUTSIDE)), "panel")
+        self.select(0)
+        for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+            listing.selectAll()
+        window._show_isar_workspace()
+        window.combo_isar_units.setCurrentText("m")
+        self.plot("isar_composite")
+        panel = self.open_mask_cut()
+        for place in (*AROUND, AROUND[0]):
+            self.click_at(panel.ax, place)
+        np.testing.assert_allclose(panel.vertices, AROUND, atol=0.01)
+        file = self.folder / "mask.csv"
+        with patch.object(QFileDialog, "getSaveFileName", return_value=(str(file), "")):
+            panel.save_button.click()
+        samples = self.finish(panel)
+        self.assertLess(db((samples - field(azimuth, FREQUENCY, (INSIDE,)))[24:-24, 12:-12]), -25.0)
+        # The new dataset is plotted as the image that was cut.
+        self.assertEqual(window.last_plot_mode, "isar_composite")
+        self.assertIn("Composite image updated", window.status.currentMessage())
+        mesh, = window._isar_meshes
+        levels = [np.nanmax(mesh.native_values[np.ix_(np.abs(mesh.native_y - y) < 0.05, np.abs(mesh.native_x - x) < 0.05)])
+                  for x, y, _level in (INSIDE, OUTSIDE)]
+        self.assertAlmostEqual(levels[0], 0.0, delta=0.3)
+        self.assertLess(levels[1], -30.0)
+        # The saved boundary gives the same cut on ISAR, where it is turned to the look at 115 degrees.
+        self.select(0)
+        self.plot("isar_image")
+        panel = self.open_mask_cut()
+        with patch.object(QFileDialog, "getOpenFileName", return_value=(str(file), "")):
+            panel.load_button.click()
+        self.assertGreater(np.abs(np.subtract(panel.vertices, AROUND)).max(), 0.1)
+        np.testing.assert_allclose(self.finish(panel), samples, atol=1e-6)
+        self.assertEqual(window.last_plot_mode, "isar_image")
 
 
 if __name__ == "__main__":

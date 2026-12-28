@@ -246,19 +246,11 @@ def form_band(params, indices, plan, resident_bytes=0):
     np.abs(image, out=magnitude)
     inverse = None
     if native_samples is not None:
-        from .masking import reconstruction_extra
-        inverse = dict(
-            kind='backprojection', native_samples=native_samples,
-            native_azimuth_degrees=az.copy(), native_frequency_hz=freq.copy(),
-            look_center_degrees=center, elevation_degrees=params.get('elevation_deg', 0.),
-            distance_scale_per_metre=scale, conjugate_time=conjugate,
-            azimuths=np.asarray(dataset.azimuths)[ids].copy(),
-            frequencies=np.asarray(dataset.frequencies)[params['freq_indices_sorted']].copy(),
-            elevations=np.asarray(dataset.elevations)[[params['elev_idx']]].copy(),
-            polarizations=[str(dataset.polarizations[params['pol_idx']])],
-            units=dict(dataset.units or {}), extra=reconstruction_extra(dataset),
-            history=str(dataset.history or ''), window=params['window_name'],
-        )
+        from .masking import native_source
+        inverse = native_source(
+            dataset, ids, params['freq_indices_sorted'], params['elev_idx'], params['pol_idx'],
+            degrees=az, center=center, frequency_hz=freq, elevation_degrees=params.get('elevation_deg', 0.),
+            scale=scale, window=params['window_name'], samples=native_samples)
     area = dict(supported_half_extent=[float(value) * scale for value in support])
     if np.ptp(az) < 90.:
         area = supported_area(sampling_limits(az, freq, params.get('elevation_deg', 0.)), np.ptp(az), scale)

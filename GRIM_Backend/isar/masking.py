@@ -44,13 +44,9 @@ class MaskImage:
 
     @property
     def reconstruction_reason(self):
-        if self.inverse is not None and self.complex_image is not None:
+        if self.inverse is not None:
             return RECONSTRUCTION_NOTE
-        if self.metadata.get("reconstruction") == "backprojection":
-            return "Replot ISAR to retain the native backprojection source needed for radar reconstruction."
-        if self.metadata.get("kind") == "composite":
-            return "Image dataset only: Composite combines magnitudes and has no recoverable complex phase."
-        return "Image dataset only: radar reconstruction requires a retained coherent ISAR source."
+        return "Image dataset only: plot the image again to retain the measured samples that a cut needs."
 
 
 @dataclass
@@ -65,8 +61,8 @@ class MaskImageRequest:
 
 def prepare_mask_source(request, cancel=None):
     from GRIM_Backend.plotting.modes.isar_mode import compute_bands
-    options = dict(request.params, retain_complex=request.params.get('aperture_mode') != 'composite',
-                   retain_mask_source=True, decimate_display=False, cancel_check=cancel)
+    options = dict(request.params, retain_complex=True, retain_mask_source=True, form_composite=False,
+                   decimate_display=False, cancel_check=cancel)
     result = compute_bands(options)
     _check(cancel)
     if isinstance(result, str):
@@ -77,6 +73,34 @@ def prepare_mask_source(request, cancel=None):
     image = image_from_band(bands[0], options)
     image.metadata['display'] = dict(request.display)
     return image
+
+
+def native_source(dataset, azimuth_ids, frequency_ids, elevation_index, polarization_index, *,
+                  degrees, center, frequency_hz, elevation_degrees, scale, window, turn=0., samples=None, cancel=None):
+    """The measured samples behind an image, which a cut separates by place.
+
+    ``degrees`` are the azimuths of ``azimuth_ids``. The samples are fitted in the
+    frame of the look at ``center``, ``turn`` degrees from the frame of the image.
+    """
+    from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
+    azimuth_ids, frequency_ids = np.asarray(azimuth_ids), np.asarray(frequency_ids)
+    if samples is None:
+        samples = allocate_result((len(azimuth_ids), len(frequency_ids)), np.complex128)
+        for block in result_blocks(samples.shape):
+            if cancel is not None and cancel():
+                raise InterruptedError('ISAR computation superseded.')
+            samples[block] = dataset.rcs_slice(np.ix_(
+                azimuth_ids[block[0]], [elevation_index], frequency_ids[block[1]], [polarization_index]))[:, 0, :, 0]
+    return dict(
+        native_samples=samples, native_azimuth_degrees=np.array(degrees, float),
+        native_frequency_hz=np.array(frequency_hz, float), look_center_degrees=float(center),
+        image_turn_degrees=float(turn), elevation_degrees=elevation_degrees, distance_scale_per_metre=scale,
+        conjugate_time=plot_phase_conventions(dataset)[0] == '-jwt',
+        azimuths=np.asarray(dataset.azimuths)[azimuth_ids], frequencies=np.asarray(dataset.frequencies)[frequency_ids],
+        elevations=np.asarray(dataset.elevations)[[elevation_index]],
+        polarizations=[str(dataset.polarizations[polarization_index])],
+        units=dict(dataset.units or {}), extra=reconstruction_extra(dataset),
+        history=str(dataset.history or ''), window=window)
 
 
 def reconstruction_extra(dataset):
@@ -188,6 +212,8 @@ def _fit_inside(source, vertices, cancel=None):
                          'No cut dataset was created. Try a narrower aperture.')
     signs = source.metadata.get('contract', {}).get('coordinate_signs', [1, 1])
     places = np.asarray(vertices, float) * signs / context['distance_scale_per_metre']
+    turn = np.deg2rad(context['image_turn_degrees'])
+    places = places @ [[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]]
     share = fit.share_inside(places)
     predicted = fit.matvec(solved[0] * share.ravel()) * fit.normalization * amplitude
     inside = np.full(measured.shape, complex(np.nan, np.nan))
@@ -212,11 +238,9 @@ def _radar_dataset(image, output):
     extra['data_origin'] = 'ISAR mask reconstructed phase history'
     extra.pop('source_path', None)
     history = context['history'] + '\nMask Cut: ' + image.name + '. ' + note
-    azimuths, steps = np.asarray(context['azimuths']), np.diff(context['azimuths'])
-    if np.any(steps > 0) and np.any(steps < 0):
-        # An aperture through the azimuth seam is formed as 355..360, 0..5.
-        order = np.argsort(azimuths, kind='stable')
-        azimuths, output = azimuths[order], output[order]
+    # An aperture through the azimuth seam is formed as 355..360, 0..5, and one in body axes backward.
+    order = np.argsort(context['azimuths'], kind='stable')
+    azimuths, output = np.asarray(context['azimuths'])[order], output[order]
     return RcsGrid(azimuths, context['elevations'], context['frequencies'],
                    context['polarizations'], rcs=output[:, None, :, None],
                    units=dict(context['units']), extra=extra, history=history)
@@ -225,9 +249,9 @@ def _radar_dataset(image, output):
 def _cut_results(source, vertices, *, name, cancel=None, mask_definition=None):
     from .mask_geometry import define_mask, with_operation, validate_definition
     if source.inverse is None or 'native_samples' not in source.inverse:
-        raise ValueError('Replot ISAR before cutting: the original native samples are required.')
+        raise ValueError('Plot the image again before cutting: the original native samples are required.')
     if source.metadata.get('cuts'):
-        raise ValueError('Plot the cut dataset in ISAR before applying another mask.')
+        raise ValueError('Plot the cut dataset before applying another mask.')
     # A unity image tests geometry independently of zero or missing image values.
     membership = cut_image(replace(source, magnitude=np.ones(source.magnitude.shape), complex_image=None),
                            vertices, include=True, name=name, cancel=cancel).magnitude != 0
