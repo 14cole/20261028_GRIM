@@ -7,6 +7,7 @@ file of it (axis level, toward azimuth 0) and the vehicle with a copy at each po
 Everything goes through the Assembly tab.
 
 sweeps     every sweep of GHOST that holds the angles from 0 to 90 deg off the axis, and some that don't
+coarse     sweeps with wide steps: what GRIM says
 solver     GHOST's own page solves two spheres on the axis: the exact series, moved up the axis, says what must come out
 moved      the phase center was moved with Phase Center, along the axis and off it
 names      histories and file names with "placed" in them
@@ -161,6 +162,18 @@ def sweeps_():
             continue
         say(seen_['row'] and not seen_['checked'] and (off is not None and off < 2e-3 if holds else built is None and bool(seen_['problem'])),
             f"azimuths and elevations {name}: {'off by %.1e of the peak' % off if off is not None else seen_['problem'] or panel.next_step_label.text()}")
+
+
+def coarse_():
+    """Sweeps with wide steps: GRIM says so before the field is noticeably off."""
+    for step in (5., 7.5, 10., 15., 30., 45.):
+        file = lying(f'every_{step:g}.grim', np.arange(0., 90.1, step), [0.])
+        start_vehicle()
+        add_solid(file, SPOTS_155, stand=True)
+        panel.shadow.setChecked(True); settle()
+        off = np.abs(build(f'built_{file}') - BODY - WANTED).max() / np.abs(WANTED).max()
+        told_ = [line for line in advice().splitlines() if 'stored angles are too far apart' in line]
+        say(off < .05 or bool(told_), f'every {step:g} deg: {off:.1e} of the peak off | {told_}')
 
 
 def solver_():
@@ -803,7 +816,7 @@ def cut(widget, inside=None):
     return found
 
 
-PARTS_155 = {'sweeps': sweeps_, 'solver': solver_, 'moved': moved_, 'names': names_, 'pair': pair_, 'page': page_, 'script': script_, 'looks': looks_, 'everywhere': everywhere_, 'upright': upright_, 'after': after_, 'slanted': slanted_, 'advice': advice_, 'dropped': dropped_, 'commands': commands_,
+PARTS_155 = {'sweeps': sweeps_, 'coarse': coarse_, 'solver': solver_, 'moved': moved_, 'names': names_, 'pair': pair_, 'page': page_, 'script': script_, 'looks': looks_, 'everywhere': everywhere_, 'upright': upright_, 'after': after_, 'slanted': slanted_, 'advice': advice_, 'dropped': dropped_, 'commands': commands_,
              'keep': keep_, 'opened': opened_, 'random': random_}
 for part_155 in mine_155 or [each for each in PARTS_155 if each not in ('keep', 'opened', 'random')] + ['random=40']:
     print('##', part_155, flush=True)
