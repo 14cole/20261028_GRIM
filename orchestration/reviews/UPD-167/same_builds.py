@@ -347,12 +347,32 @@ RECORDS = ('The library record of ', 'The record that ties the mesh to the body 
 PASSING = re.compile(r'time|date|created|elapsed|sha256|digest|uuid|path|host|seconds|pid', re.I)
 
 
+# UPD-169 put a check box and boxes under Advanced in the place of the window of Response model
+RENAMED = {'and Correct slanted looks under its Response model should be on.': 'and "Bare metal: correct slanted looks" should be checked.',
+           'and Correct slanted looks under the Response model of each should be on.': 'and "Bare metal: correct slanted looks" should be checked.',
+           'Set the fade to 0 under its Response model unless': 'Set it to 0 under Advanced unless'}
+renamed = {}
+
+
+def with_new_names(value, there):
+    """The old texts with the new names of these controls, where the new version has them."""
+    if isinstance(value, str):
+        for name, now in RENAMED.items():
+            if name in value and value.replace(name, now) in there:
+                renamed[now] = renamed.get(now, 0) + 1
+                return value.replace(name, now)
+        return value
+    return [with_new_names(each, there) for each in value] if isinstance(value, list) else value
+
+
 def compare(old, new, everything=False):
     before, after = (json.loads((each / 'results.json').read_text(encoding='utf-8')) for each in (old, new))
     fields = [np.load(each / 'fields.npz') for each in (old, new)]
     records, listed, wrong, gone, texts, counts = 0, [before['results'], after['results']], [], {}, {}, dict(built=0, refused=0, warnings=0, notes=0, said=0, again=0)
     for number, (was, now) in enumerate(zip(*listed)):
         for key in ('refused', 'said', 'warnings', 'asked', 'again', 'again, parts'):
+            if key in ('said', 'warnings', 'asked') and was.get(key) is not None:
+                was = {**was, key: with_new_names(was[key], now.get(key) or [])}
             if key == 'warnings' and was.get(key) is not None:
                 about = [each for each in was[key] if each.startswith(RECORDS)]
                 records += len(about)
@@ -385,6 +405,8 @@ def compare(old, new, everything=False):
         counts['again'] += sum(key in was for key in ('again', 'again, parts'))
     print(f'{len(listed[0])} vehicles, {before["seconds"]:.0f} s before and {after["seconds"]:.0f} s now; ' + ', '.join(f'{value} {key}' for key, value in counts.items()))
     print(f'{records} warnings about a library record or a mesh registration are gone, as announced')
+    for name, count in renamed.items():
+        print(f'{count} warnings have other words, as announced: … {name}')
     different = {kind: len({text for each in listed[0] for text in (each.get(kind) or [])}) for kind in ('warnings', 'notes', 'said')}
     print('different texts:', different, 'and', len({each['refused'] for each in listed[0] if 'refused' in each}), 'refusals')
     for note, count in sorted(gone.items(), key=lambda each: -each[1]):

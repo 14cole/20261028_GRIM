@@ -2382,9 +2382,9 @@
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "title": "GHOST: Show in Plotting, remembered entries, one geometry",
       "branch": "claude/elegant-johnson-glw64q",
-      "sha": "aa6debdb0ba21a4a3a5679e3e51db3dd523df1e7",
+      "sha": "2e60bc225c8c853b0e737917b397624ed310cb4f",
       "state": "In review",
-      "next": "Read in full; the orchestrator tests it in the window",
+      "next": "Corrected in 2e60bc22; the orchestrator tests it",
       "comment": 8139046135,
       "base": "bd45c3241824649a4526034e403203cccacbf09c"
     },
@@ -2413,6 +2413,35 @@
       "comment": 8139621338,
       "base": "0def5975e6a085057792fdc94de934b1df650b33",
       "alone": true
+    },
+    {
+      "id": "UPD-169",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "\"Bare metal: correct slanted looks\" is a check box on the line page",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "15c302549bbd306e38731bf3a9e175dc62eb06d0",
+      "state": "In review",
+      "next": "The orchestrator reads and tests it",
+      "comment": 8140505955,
+      "base": "a8841314c1b388c71f6c370ed538b6185438006b",
+      "alone": true
+    },
+    {
+      "id": "UPD-170",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "a file in use is read later, and a body solved again leaves the vehicle saved",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "e84a52bef254ecbdcbf3c799ac0141df5d537562",
+      "state": "In review",
+      "next": "The orchestrator reads and tests it",
+      "comment": 8140917808,
+      "base": "61856f23fab6918495330496752c3034cd6e29f2",
+      "alone": true,
+      "plus": [
+        "e9b3fde338af079b69595b583aca4527f1f96de2"
+      ]
     }
   ],
   "waiting": [],
@@ -2678,7 +2707,11 @@
     8139046135,
     8139078505,
     8139621110,
-    8139621338
+    8139621338,
+    8140505955,
+    8140917573,
+    8140917808,
+    8140924913
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

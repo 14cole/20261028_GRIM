@@ -141,9 +141,16 @@ def example_():
     say(panel.next_step_label.text() == 'Ready to build.', f'next step: {panel.next_step_label.text()!r}')
     say(panel.surface_units.currentData() == panel.coordinate_units.currentData() == 'inches' and panel.shadow.isChecked(), 'inches, and shadowing is on')
     picture('example_dropped')
-    # select the seam, open its Response model and check Correct slanted looks
+    # select the seam and check Correct slanted looks: a box on its page since UPD-169, before that in the window of Response model
     click_row(('line', 'seam'))
     form = panel.vehicle_feature_controls['line']['form']
+    box_154 = panel.vehicle_feature_controls['line'].get('bare_metal')
+    if box_154 is not None:
+        panel.part_pages.currentWidget().ensureWidgetVisible(box_154); p.pump()
+        was = box_154.isChecked()
+        click(box_154); settle()
+        say(not was and box_154.isChecked() and panel.model.values.line_response_settings['seam']['slant_correction'] is True, f'{box_154.text()!r} is checked on the page')
+        return example_built(six, parts_)
     label = next(each for each in form.findChildren(QLabel) if each.text() == 'Response model:')
     row_of = label.mapTo(form, label.rect().center()).y()
     button = min((each for each in form.findChildren(QPushButton) + form.findChildren(QToolButton) if each.isVisibleTo(form)),
@@ -167,6 +174,10 @@ def example_():
     panel.part_pages.currentWidget().ensureWidgetVisible(button); p.pump()
     click(button)
     say(len(said) == 1 and panel.model.values.line_response_settings['seam']['slant_correction'] is True, f'Correct slanted looks is checked: {said}')
+    example_built(six, parts_)
+
+
+def example_built(six, parts_):
     path = built()
     picture('example_built')
     say(Path(path).is_file() and Path(path).parent == six, f'built {Path(path).name} beside the files; {panel.status_label.text()!r}')
@@ -518,6 +529,12 @@ def slanted(name):
     """Check Correct slanted looks of a line, with the button on its page."""
     click_row(('line', name))
     form = panel.vehicle_feature_controls['line']['form']
+    box = panel.vehicle_feature_controls['line'].get('bare_metal')
+    if box is not None:
+        panel.part_pages.currentWidget().ensureWidgetVisible(box); p.pump()
+        if not box.isChecked():
+            click(box); settle()
+        return
     label = next(each for each in form.findChildren(QLabel) if each.text() == 'Response model:')
     row_of = label.mapTo(form, label.rect().center()).y()
     button = min((each for each in form.findChildren(QPushButton) + form.findChildren(QToolButton) if each.isVisibleTo(form)),

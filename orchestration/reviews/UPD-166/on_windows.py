@@ -1,4 +1,4 @@
-"""UPD-164 to 168 on Windows, in the real window: GHOST's Geometry and Solver pages, and the Assembly tab with its Display menu. on_windows.py CHECKOUT"""
+"""UPD-164 to 169 on Windows, in the real window: GHOST's Geometry and Solver pages, and the Assembly tab with its Display menu and the check box for bare metal. on_windows.py CHECKOUT"""
 from pathlib import Path
 
 pattern = Path(__file__).resolve().parents[1] / 'UPD-160' / 'on_windows.py'
@@ -15,7 +15,14 @@ def menu(name, *parts, **options):
     return script('../UPD-168/display_menu.py', tree, tempfile.mkdtemp(), files, *parts, extra=dict(PICTURES=pictures(name)), **options)
 
 
+def bare_metal(name, *parts, **options):
+    """bare_metal.py, with the files of the rocket and vehicles that were saved with every setting."""
+    return script('../UPD-169/bare_metal.py', tree, tempfile.mkdtemp(), files, *parts, extra=dict(PICTURES=pictures(name), KEPT=str(kept)), **options)
+
+
+kept = work / 'kept'
 show(*script('../UPD-123/rocket_files.py', tree, files))
+show(*script('../UPD-169/bare_metal.py', 'save', tree, kept))
 calls = [lambda: ghost('few', 'curves=0', 'curves=1', 'curves=2'),
          lambda: ghost('twelve', 'curves=3', 'curves=5', 'curves=6'),
          lambda: ghost('many', 'curves=4', 'curves=9'),
@@ -37,6 +44,11 @@ calls = [lambda: ghost('few', 'curves=0', 'curves=1', 'curves=2'),
          lambda: menu('low 150', 'low', 'themes', scale='1.5', start='Windows Classic'),
          lambda: menu('random 1', 'random=100', seed='74'),
          lambda: menu('random 2', 'random=100', seed='75', start='Windows Classic'),
+         lambda: bare_metal('line page', 'page', 'box', 'two'),
+         lambda: bare_metal('typed', 'typed', 'locked', 'told'),
+         lambda: bare_metal('saved', 'saved'),
+         lambda: bare_metal('line page 150', 'low', 'page', scale='1.5', start='Windows Classic'),
+         lambda: bare_metal('line, random', 'random=120', seed='80'),
          lambda: assembly('less text', 'page', 'rows', 'lead', 'again'),
          lambda: assembly('less text, random', 'random=120', seed='76'),
          lambda: read_again('kept', 'during', 'random=60', seed='77'),
@@ -46,7 +58,7 @@ calls = [lambda: ghost('few', 'curves=0', 'curves=1', 'curves=2'),
 with ThreadPoolExecutor(3) as together:
     for result in together.map(lambda call: call(), calls):
         show(*result)
-wanted = sorted((shots / 'many').glob('one_incidence*'))[:4] + sorted((shots / 'many 150').glob('one_incidence*'))[:2] + sorted((shots / 'menu').glob('*.png'))[:4] + sorted((shots / 'low 150').glob('*.png'))[:4]
+wanted = sorted((shots / 'many').glob('one_incidence*'))[:4] + sorted((shots / 'many 150').glob('one_incidence*'))[:2] + sorted((shots / 'menu').glob('*.png'))[:4] + sorted((shots / 'low 150').glob('*.png'))[:4] + sorted((shots / 'line page').glob('*Classic.png')) + sorted((shots / 'line page 150').glob('5_low_1024.png'))
 for path in wanted:
     print('===', path.parent.name, path.name)
     picture(path)
