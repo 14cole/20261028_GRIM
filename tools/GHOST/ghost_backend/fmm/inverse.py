@@ -16,7 +16,7 @@ the eliminated ones through a known term:   sources on S = v z + g.
 
 No coefficient is computed anew. Blocks between nearby clusters come from the operator's
 near field, blocks between separated ones from its translations, and everything outside a
-cluster's neighbours acts through its expansions, which stand in for a proxy surface.
+cluster's neighbors acts through its expansions, which stand in for a proxy surface.
 """
 import ctypes as ct
 from contextlib import nullcontext
@@ -31,7 +31,7 @@ from ghost_backend.fmm import libraries
 from ghost_backend.fmm.expansions import hankel, scale_of
 from ghost_backend.fmm.passes import Program
 
-# The random combinations read this table round and round, so its length is a prime. With 2^18, a neighbour of
+# The random combinations read this table over and over, so its length is a prime. With 2^18, a neighbor of
 # 1,536 equations got the same combinations again after 512, and the rank came out far too small.
 RANDOM = 262139
 TOLERANCE = 1e-10           # of the interpolation
@@ -138,7 +138,7 @@ class Skeleton:
         # Of each cluster: its equations, unknowns and source points (tree positions), its own block,
         # and the matrix from unknowns to sources (None: they are the same).
         self.rows, self.columns, self.unknowns, self.diagonal, self.radiation = {}, {}, {}, {}, {}
-        self.blocks, self.position = {}, {}        # (a, b) -> A[rows of a, columns of b] of neighbours
+        self.blocks, self.position = {}, {}        # (a, b) -> A[rows of a, columns of b] of neighbors
         starts = {int(tree.start[k]): int(k) for k in f.levels[-1]}
         for a, ranges, block in f.near:
             a = int(a)
@@ -184,7 +184,7 @@ class Skeleton:
         """Size of each scaled mode's field at the nearest separated cluster."""
         tree = self.fmm.tree
         h = abs(hankel(complex(k), [tree.reach[side, cluster]], max(p, 1))[:p+1, 0])/4
-        return h[abs(np.arange(-p, p+1))]*scale_of(k, p, tree.disc[cluster])
+        return h[abs(np.arange(-p, p+1))]*scale_of(k, p, tree.disk[cluster])
 
     # -- elimination -------------------------------------------------------------
     def _eliminate(self, clusters):
@@ -245,7 +245,7 @@ class Skeleton:
         return steps
 
     def _next(self, parents, steps):
-        """Bytes of the coefficients between neighbours that ``_merge`` allocates."""
+        """Bytes of the coefficients between neighbors that ``_merge`` allocates."""
         tree = self.fmm.tree
         rows, columns = ({k: sum(len(getattr(steps[c], name)) for c in (int(tree.left[k]), int(tree.right[k]))) for k in parents}
                          for name in ('kept_rows', 'kept_sources'))

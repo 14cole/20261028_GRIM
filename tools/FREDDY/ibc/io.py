@@ -463,47 +463,6 @@ def _uncertainty_comment_lines(note: str | None, backing: str) -> list[str]:
     return lines
 
 
-def write_impedance_uncertainty_report(
-    path: Path,
-    rows: list[tuple[float, float, float, float, float, float, float]],
-    note: str | None = None,
-    backing: str = "pec",
-) -> None:
-    """Write nominal/min/max impedance values to an analysis-only sidecar."""
-    _validate_csv_path(path)
-    frequencies = [float(row[0]) for row in rows]
-    _validate_frequency_rows(frequencies, "Impedance uncertainty report")
-    for index, row in enumerate(rows, start=1):
-        _, zr, zi, zr_min, zr_max, zi_min, zi_max = row
-        values = (zr, zi, zr_min, zr_max, zi_min, zi_max)
-        if not all(math.isfinite(float(value)) for value in values):
-            raise ValueError(
-                f"Impedance uncertainty report row {index} contains "
-                "a non-finite value."
-            )
-        _validate_surface_impedance(
-            complex(zr, zi), f"Impedance uncertainty report row {index}"
-        )
-        if zr_min > zr_max or zi_min > zi_max:
-            raise ValueError(
-                f"Impedance uncertainty report row {index} has inverted bounds."
-            )
-        if zr_min < -_passivity_tolerance(complex(zr_min, zi)):
-            raise ValueError(
-                f"Impedance uncertainty report row {index} contains negative "
-                f"minimum resistance {zr_min:g} ohm."
-            )
-    comments = _uncertainty_comment_lines(note, backing)
-    with _atomic_text_file(path) as f:
-        for line in comments:
-            f.write(line + "\n")
-        f.write(IMPEDANCE_UNCERTAINTY_HEADER + "\n")
-        for row in rows:
-            freq_hz = row[0] * HZ_PER_GHZ
-            values = (freq_hz, *row[1:])
-            f.write(",".join(f"{value:.17g}" for value in values) + "\n")
-
-
 def write_impedance_bundle(
     nominal_path: Path,
     nominal_rows: list[tuple[float, float, float]],

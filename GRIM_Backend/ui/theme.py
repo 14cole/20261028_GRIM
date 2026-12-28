@@ -18,11 +18,40 @@ def _branch_arrow_uri(points: str, fill: str) -> str:
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
 
+def _halfway(first: object, second: object) -> str:
+    """The color between two "#rrggbb" colors."""
+    channels = ((int(str(color)[at:at + 2], 16) for color in (first, second)) for at in (1, 3, 5))
+    return "#" + "".join(f"{sum(pair) // 2:02x}" for pair in channels)
+
+
 def build_qss(palette: Mapping[str, object]) -> str:
     qss = _build_base_qss(palette)
     if is_classic_palette(palette):
         qss += classic_qss_overrides(palette)
+    else:
+        qss += _build_bars_qss(palette)
     return qss
+
+
+def _build_bars_qss(palette: Mapping[str, object]) -> str:
+    """Rules for the bars that Qt would draw in the light or dark colors that Windows is set to."""
+    return f"""
+    QSplitter::handle {{ background: {palette['border']}; }}
+    QSplitter::handle:hover {{ background: {palette['checked_border']}; }}
+    QScrollBar:vertical {{ background: {palette['panel_bg']}; width: 14px; margin: 0; border: none; }}
+    QScrollBar:horizontal {{ background: {palette['panel_bg']}; height: 14px; margin: 0; border: none; }}
+    QScrollBar::handle {{
+        background: {_halfway(palette['panel_bg'], palette['muted'])}; border-radius: 4px; margin: 2px;
+    }}
+    QScrollBar::handle:vertical {{ min-height: 24px; }}
+    QScrollBar::handle:horizontal {{ min-width: 24px; }}
+    QScrollBar::handle:hover {{ background: {palette['muted']}; }}
+    QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
+    QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
+    QToolBar::separator {{ background: {palette['border']}; }}
+    QToolBar::separator:horizontal {{ width: 1px; margin: 6px 3px; }}
+    QToolBar::separator:vertical {{ height: 1px; margin: 3px 6px; }}
+    """
 
 
 def _build_base_qss(palette: Mapping[str, object]) -> str:
@@ -39,6 +68,8 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     warning_border = palette.get("warning", "#f59e0b" if is_dark else "#b45309")
     danger_bg = "#450a0a" if is_dark else "#fef2f2"
     danger_border = palette.get("danger", "#ef4444" if is_dark else "#b91c1c")
+    unavailable_text = "#d99c35" if is_dark else "#92400e"
+    error_text = "#f87171" if is_dark else "#991b1b"
     return f"""
     QMainWindow {{ background: {palette['win_bg']}; }}
     QMenuBar {{ background: {palette['panel_bg']}; color: {palette['text']}; }}
@@ -75,6 +106,9 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
         selection-color: white;
     }}
     QHeaderView::section {{ background: {palette['head_bg']}; color: {palette['text']}; border: none; padding: 6px; }}
+    QTableCornerButton::section {{ background: {palette['head_bg']}; border: none; }}
+    QAbstractScrollArea::corner {{ background: {palette['panel_bg']}; }}    /* Between two scroll bars. */
+    QTabBar {{ qproperty-drawBase: 0; }}    /* Windows 11 fills the space beside the tabs in its own color. */
     QTabWidget::pane {{ border: 1px solid {palette['border']}; background: {palette['panel_bg']}; }}
     QTabBar::tab {{ background: {palette['panel_bg']}; color: {palette['text']}; border: 1px solid {palette['border']}; border-bottom: 0; padding: 6px 12px; margin-right: 2px; border-top-left-radius: 6px; border-top-right-radius: 6px; }}
     QTabBar::tab:selected {{ background: {palette['head_bg']}; color: {palette['text']}; border-color: {palette['checked_border']}; }}
@@ -90,7 +124,6 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     QTreeWidget::branch {{ background: {palette['panel_bg']}; }}
     QTreeWidget::branch:has-children:!open {{ image: url("{arrow_right}"); }}
     QTreeWidget::branch:has-children:open  {{ image: url("{arrow_down}"); }}
-    QTreeWidget#assemblyTree::branch:has-children {{ image: none; }}
     QListView::item {{ border: none; padding: 4px 6px; }}
     QListView QLineEdit {{
         background: {palette['panel_bg']}; color: {palette['text']}; border: 1px solid {palette['border']};
@@ -116,6 +149,19 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     QCheckBox::indicator:checked {{
         background: {palette['checked_bg']};
         border-color: {palette['checked_border']};
+    }}
+    #mirrorChoice QRadioButton:disabled {{ color: {palette['muted']}; }}
+    #mirrorChoice QRadioButton::indicator {{
+        width: 14px; height: 14px; border: 1px solid {palette['muted']}; border-radius: 8px;
+        background: {palette['panel_bg']};
+    }}
+    #mirrorChoice QRadioButton::indicator:checked {{
+        background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+            stop:0 {palette['text']}, stop:0.5 {palette['text']}, stop:0.6 {palette['panel_bg']});
+    }}
+    #mirrorChoice QRadioButton::indicator:checked:disabled {{
+        background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+            stop:0 {palette['muted']}, stop:0.5 {palette['muted']}, stop:0.6 {palette['panel_bg']});
     }}
     QToolButton:hover, QPushButton:hover {{ border-color: {palette['hover']}; }}
     QToolButton:focus, QPushButton:focus, QLineEdit:focus, QComboBox:focus,
@@ -147,6 +193,7 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
         background: {palette['head_bg']}; color: {palette['text']}; border: 1px solid {palette['border']};
         border-radius: 4px; padding: 2px 6px; font-family: "Consolas","Courier New",monospace; font-size: 11px;
     }}
+    QScrollArea > QWidget > QWidget {{ background: {palette['panel_bg']}; }}
     QScrollArea#controlDock {{ background: {palette['win_bg']}; border: none; }}
     QScrollArea#featureBodyScroll, QScrollArea#featurePointScroll,
     QScrollArea#featureLineScroll,
@@ -183,6 +230,7 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     QGroupBox#featureStepCard QTreeWidget {{
         font-weight: 400;
     }}
+    QLabel#hint {{ color: {palette['muted']}; }}
     QLabel#featureHint, QLabel#featureCsvSummary {{ color: {palette['muted']}; padding: 1px 2px; }}
     QLabel#featureSummary, QLabel#featureBuildSummary {{
         background: {palette['head_bg']}; border: 1px solid {palette['border']};
@@ -257,6 +305,8 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
     }}
     QLabel#opsCategory {{ color: {palette['text']}; font-weight: 600; padding: 6px 2px 1px 2px; }}
     QLabel#paramHeader {{ color: {palette['text']}; font-weight: 600; padding: 2px; }}
+    QLabel#analysisSummary[unavailable="true"] {{ color: {unavailable_text}; }}
+    QLabel#sectorStatisticsError {{ color: {error_text}; }}
     QLabel#plotTitle {{ color: {palette['text']}; font-weight: 700; font-size: 14px; padding: 2px 4px; }}
     QFrame#plotToolbar {{ background: {palette['head_bg']}; border: 1px solid {palette['border']}; border-radius: 8px; }}
     QWidget#plottingCommonControls {{

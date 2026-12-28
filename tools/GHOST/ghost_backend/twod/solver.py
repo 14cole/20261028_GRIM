@@ -89,7 +89,6 @@ from ghost_backend.twod.geometry import (
     PanelCoupledInfo,
     _apply_user_convention_flip,
     _build_coupled_panel_info,
-    _build_linear_mesh,
     _build_linear_mesh_interface_aware,
     _build_panels,
     _causal_medium_index,
@@ -130,7 +129,6 @@ from ghost_backend.twod.geometry import (
     _segment_intersects_strict,
     _segment_mesh_flags,
     _snapshot_segments,
-    _solver_point_key,
     _surface_robin_alpha,
     _surface_wave_sampling,
     _unit_scale_to_meters,
@@ -152,15 +150,11 @@ from ghost_backend.twod.operators import (
     _QUAD_LOCK,
     _TANGENT_OUTER,
     _assemble_linear_hypersingular_matrix,
-    _assemble_linear_mass_matrix,
     _assemble_linear_operator_matrices,
     _assemble_linear_operator_matrices_multi,
-    _assemble_linear_weighted_mass_matrix,
     _assembly_tile_size,
     _axpy_into,
     _build_linear_junction_constraints,
-    _dgreen_dn_obs_array,
-    _dgreen_dn_src_array,
     _ensure_finite_linear_system,
     _env_positive_int,
     _expand_near_chunks,
@@ -174,7 +168,6 @@ from ghost_backend.twod.operators import (
     _green_2d_array,
     _hankel2_0_array,
     _hankel2_1_array,
-    _hypersingular_block_from_s_block,
     _integrate_linear_pair_adaptive_sk,
     _integrate_linear_pair_box,
     _integrate_linear_pair_box_sk_vectorized,
@@ -184,19 +177,14 @@ from ghost_backend.twod.operators import (
     _integrate_linear_self_duffy,
     _integrate_linear_touching_duffy,
     _integrate_linear_touching_duffy_sk_vectorized,
-    _linear_element_incident_dn_load_many,
-    _linear_element_incident_load_many,
     _linear_interval_length,
     _linear_interval_midpoint,
-    _linear_interval_point,
-    _linear_map_local_to_parent,
     _linear_mass_block,
     _linear_param_to_point,
     _linear_shared_interval_endpoint_info,
     _near_singular_scheme,
     _quadrature_nodes,
     _robin_alpha_elements,
-    _run_tiled_obs_blocks,
     _single_layer_block_linear,
     _single_layer_self_block_exact,
     _sk_blocks_near_linear,
@@ -204,10 +192,7 @@ from ghost_backend.twod.operators import (
     _warn_far_quadrature_override,
     _wavenumber_is_real,
     get_assembly_threads,
-    set_assembly_compaction,
     set_assembly_threads,
-    set_far_quadrature_grading,
-    set_far_quadrature_order,
 )
 
 
@@ -566,7 +551,7 @@ def _equilibrated_condition_from_lu(
 # then depended on unrelated global state -- 151.5 vs 296.5 for one lossless
 # dielectric system under different seeds -- and each call advanced that state
 # for other users.  A fixed private seed makes the estimate a deterministic
-# function of the matrix; the caller's global state is restored afterwards.
+# function of the matrix; the caller's global state is restored afterward.
 def _deterministic_onenormest(operator) -> 'float':
     """1-norm estimate that neither reads nor advances NumPy's global generator.
 
@@ -1235,7 +1220,7 @@ def _note_unprotected_closed_conductor(mesh: 'LinearMesh', infos: 'List[PanelCou
             "Conductor scene: an open or otherwise ineligible contour keeps every conductor "
             "on the single-potential representation, which is not protected against "
             "fictitious interior resonances of the closed conductors. Near such a frequency "
-            "the condition estimate rises sharply; confirm with a neighbouring frequency.")
+            "the condition estimate rises sharply; confirm with a neighboring frequency.")
 
 
 def _assert_supported_te_type2_contours(
@@ -2764,7 +2749,7 @@ def solve_monostatic_rcs_2d_single_polarization(
                     "(open or inconsistently oriented TYPE 2 contour, or polynomial basis), "
                     "which is not protected against fictitious interior resonances of "
                     "closed conductors. Near such a frequency the condition estimate "
-                    "rises sharply; confirm with a neighbouring frequency."
+                    "rises sharply; confirm with a neighboring frequency."
                 )
             condition_diagnostics = {} if compute_condition_number else None
             rcs_lin_vec, amp_vec, residual_vec = _solve_mixed_sheet_pec(
@@ -4417,53 +4402,6 @@ def solve_monostatic_rcs_2d_certified_single_polarization(
         mesh_convergence_policy,
         progress_callback,
         _shared_discretization_caches,
-    )
-
-
-@prepared_execution
-@configured_execution
-@profiled_solve
-@bistatic_kernels
-def solve_bistatic_rcs_2d_certified_single_polarization(
-    geometry_snapshot: 'Dict[str, Any]',
-    frequencies_ghz: 'List[float]',
-    incidence_angles_deg: 'List[float]',
-    observation_angles_deg: 'List[float]',
-    polarization: 'str',
-    geometry_units: 'str' = "inches",
-    material_base_dir: 'Optional[str]' = None,
-    progress_callback: 'Optional[Callable[[int, int, str], None]]' = None,
-    quality_thresholds: 'Optional[Dict[str, Union[float, int]]]' = None,
-    mesh_convergence_policy: 'Optional[Dict[str, Any]]' = None,
-    max_panels: 'int' = MAX_PANELS_DEFAULT,
-    mesh_reference_ghz: 'Optional[float]' = None,
-    cfie_alpha: 'float' = CFIE_ALPHA_DEFAULT,
-    abort_event: 'Optional[threading.Event]' = None,
-    solver_method: 'str' = "auto",
-) -> 'Dict[str, Any]':
-    """Explicit single-polarization bistatic mesh certification."""
-    if str(solver_method).strip().lower() == EXPERIMENTAL_METHOD:
-        raise ValueError("Experimental CPU supports 2D monostatic fields only.")
-
-    return _run_certified_2d_pair(
-        solve_bistatic_rcs_2d_single_polarization,
-        geometry_snapshot,
-        {
-            "frequencies_ghz": frequencies_ghz,
-            "incidence_angles_deg": incidence_angles_deg,
-            "observation_angles_deg": observation_angles_deg,
-            "polarization": polarization,
-            "geometry_units": geometry_units,
-            "material_base_dir": material_base_dir,
-            "quality_thresholds": quality_thresholds,
-            "max_panels": max_panels,
-            "mesh_reference_ghz": mesh_reference_ghz,
-            "cfie_alpha": cfie_alpha,
-            "abort_event": abort_event,
-            "solver_method": solver_method,
-        },
-        mesh_convergence_policy,
-        progress_callback,
     )
 
 

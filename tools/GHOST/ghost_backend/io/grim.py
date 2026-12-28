@@ -264,7 +264,7 @@ def _validated_sample_rows(
     """Validate samples one row at a time; this is the reference error path.
 
     Returns an ``(n, 5)`` float64 array of ``(theta_scat_deg, frequency_ghz,
-    rcs_linear, rcs_amp_real, rcs_amp_imag)``.  The vectorised builder calls it
+    rcs_linear, rcs_amp_real, rcs_amp_imag)``.  The vectorized builder calls it
     only when a row failed its array checks, so the first invalid row is
     reported with exactly the message this loop has always produced.
     """
@@ -326,7 +326,7 @@ def _sample_value_columns(
 ) -> 'List[np.ndarray]':
     """Return validated float64 columns for the five exported sample values.
 
-    Compact run-owned tables hand over their columns without materialising a
+    Compact run-owned tables hand over their columns without materializing a
     dictionary per row; ordinary row sequences are read once per field.  The
     validity checks of the per-row loop are evaluated as array masks, and any
     failure defers to that loop so the reported row and message are unchanged.
@@ -750,7 +750,7 @@ def _validate_grim_payload(payload: 'Dict[str, Any]') -> 'None':
             if quantity == 'sigma_3d':
                 expected_power = 4.0 * math.pi * amp_abs2
             elif quantity == 'sigma_2d':
-                # Honour the declared frequency unit (GRIM may save MHz or Hz).
+                # Honor the declared frequency unit (GRIM may save MHz or Hz).
                 to_hz = {'hz': 1.0, 'khz': 1.0e3, 'mhz': 1.0e6, 'ghz': 1.0e9}.get(
                     str(units_metadata.get('frequency', 'GHz')).strip().lower(), math.nan)
                 k0 = 2.0 * math.pi * axes['frequencies'] * to_hz / C0
@@ -878,6 +878,7 @@ def _save_grim_npz(
                         'imaging_coordinate_convention',
                         'combination_estimate_mode',
                         'combination_estimate_semantics',
+                        'phase_center_translation_json',
                         'solver_metadata_json',
                         'amplitude_version',
                         'metadata_advisories_json',
@@ -1292,117 +1293,3 @@ def export_result_to_grim(
         _stamp_bor_frame_metadata(payload, result)
         batch.append((payload, f'{root_no_ext}_{suffix}.grim'))
     return _save_grim_npz_batch(batch, format_version=version, metadata_for_cut=metadata_for_cut)
-
-
-class DecodedGrimArrays(dict):
-    """Archive components exposed through the version-1 keys.
-
-    ``files`` and the context-manager protocol mirror ``np.load`` so code that
-    reopened GHOST output with ``np.load`` can call :func:`load_grim_npz` in
-    its place.
-    """
-
-    @property
-    def files(self) -> 'List[str]':
-        return list(self)
-
-    def __enter__(self) -> 'DecodedGrimArrays':
-        return self
-
-    def __exit__(self, *exc_info: 'Any') -> 'bool':
-        return False
-
-
-def load_grim_npz(path: 'str') -> 'DecodedGrimArrays':
-    """Read a ``.grim`` archive as the version-1 key set GHOST consumers expect.
-
-    A version-2 archive (``rcs_complex``) exposes lazy ``rcs_power``,
-    ``rcs_phase``, ``rcs_amp_real`` and ``rcs_amp_imag`` components. Indexing
-    derives only the selected cells; explicit NumPy conversion provides a
-    writable legacy array. A version-1 archive is returned unchanged.
-    """
-    from ghost_backend.data_tools.cem_tools.native_samples import decode_native_samples
-    with np.load(path, allow_pickle=False) as data:
-        arrays = {key: data[key] for key in data.files}
-    return DecodedGrimArrays(decode_native_samples(arrays, label=str(path)))
-
-
-def _ensure_csv_ext(path: 'str') -> 'str':
-    return path if path.lower().endswith('.csv') else f'{path}.csv'
-
-def export_result_to_dbke_csv(
-    result: 'Dict[str, Any]',
-    output_path: 'str',
-    source_path: 'str' = '',
-    history: 'str' = '',
-) -> 'str':
-    """
-    Export comma-separated 2-D scattering-width samples in Hz, with a header and absolute dBke column.
-
-    This format is intentionally limited to ``sigma_2d``.  A BoR result stores
-    three-dimensional RCS (``sigma_3d``), whose logarithmic unit is dBsm; writing
-    it through a function and column named dBke would be physically misleading.
-    """
-
-    linear_quantity = str(
-        result.get('rcs_linear_quantity', 'sigma_2d')
-    ).strip().lower()
-    log_unit = str(result.get('rcs_log_unit', 'dBke')).strip().lower()
-    solver_name = str(result.get('solver', '')).strip().lower()
-    if (
-        linear_quantity != 'sigma_2d'
-        or log_unit != 'dbke'
-        or solver_name.startswith('bor')
-    ):
-        raise ValueError(
-            "export_result_to_dbke_csv only accepts 2-D sigma_2d/dBke "
-            "results; BoR sigma_3d results must be exported as dBsm."
-        )
-
-    samples = result.get('samples', []) or []
-    if not samples:
-        raise ValueError('No solver samples were returned, nothing to export.')
-
-    out = _ensure_csv_ext(output_path)
-    from ghost_backend.twod.samples import sorted_samples
-    rows = sorted_samples(samples)
-    header = [
-        'frequency_hz',
-        'theta_inc_deg',
-        'theta_scat_deg',
-        'rcs_linear',
-        'rcs_db',
-        'dbke',
-        'rcs_amp_real',
-        'rcs_amp_imag',
-        'rcs_amp_phase_deg',
-        'source_path',
-        'history',
-    ]
-    with open(out, 'w', encoding='utf-8', newline='') as f:
-        f.write(','.join(header) + '\n')
-        for row in rows:
-            lin = float(row.get('rcs_linear', 0.0))
-            if not math.isfinite(lin) or lin < 0.0:
-                raise ValueError('rcs_linear must be finite and non-negative.')
-            freq_ghz = float(row.get('frequency_ghz', 0.0))
-            if 'rcs_db' in row:
-                rcs_db = float(row['rcs_db'])
-            else:
-                rcs_db = 10.0 * math.log10(max(lin, EPS))
-            dbke = compute_dbke_from_linear(lin, freq_ghz, frequency_unit='GHz')
-            vals = [
-                f"{freq_ghz * 1e9:.17g}",
-                f"{float(row.get('theta_inc_deg', 0.0)):.12g}",
-                f"{float(row.get('theta_scat_deg', 0.0)):.12g}",
-                f"{lin:.12g}",
-                f"{rcs_db:.12g}",
-                f"{dbke:.12g}",
-                f"{float(row.get('rcs_amp_real', 0.0)):.12g}",
-                f"{float(row.get('rcs_amp_imag', 0.0)):.12g}",
-                f"{float(row.get('rcs_amp_phase_deg', 0.0)):.12g}",
-                source_path.replace(',', ';'),
-                history.replace(',', ';'),
-            ]
-            f.write(','.join(vals) + '\n')
-    return os.path.abspath(out)

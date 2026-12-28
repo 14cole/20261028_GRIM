@@ -17,7 +17,7 @@ from GRIM_Backend.datasets.operations import dataset_operation, operation_effect
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 from GRIM_Backend.datasets.parallel_blocks import map_tiles, scaled_cells
 from GRIM_Backend.datasets.periodic_azimuth import (
-    azimuth_period, in_interval, interval_order, interval_width, range_text, repeated_directions,
+    FilledLooks, azimuth_period, in_interval, interval_order, interval_width, range_text, repeated_directions,
     same_direction, separation, tolerance,
 )
 
@@ -52,24 +52,8 @@ class _NormalizedField:
 _PHASE_STEP_WARNING_RAD = 0.67
 
 
-def _largest_phase_step(low, high, interpolated, axis):
-    """Largest |phase(high) - phase(low)| over interpolated, non-null pairs."""
-    shape = [1] * low.ndim
-    shape[axis] = -1
-    mask = np.broadcast_to(np.asarray(interpolated).reshape(shape), low.shape)
-    magnitude = np.minimum(np.abs(low), np.abs(high))
-    finite = np.isfinite(magnitude)
-    if not np.any(finite & mask):
-        return 0.0
-    floor = 0.01 * float(np.max(magnitude[finite]))
-    usable = mask & finite & (magnitude > floor)
-    if not np.any(usable):
-        return 0.0
-    return float(np.max(np.abs(np.angle(high[usable] * np.conj(low[usable])))))
-
-
 def _phase_step_candidates(low, high, interpolated, axis):
-    """Part of one tile's ``_largest_phase_step``, combined exactly later.
+    """Part of one tile's largest phase step, combined exactly later.
 
     The tile's floor is 1% of the peak over the whole tile, never below 1% of
     this part's peak, so keeping this part's pairs above its own floor keeps
@@ -90,7 +74,7 @@ def _phase_step_candidates(low, high, interpolated, axis):
 
 
 def _largest_phase_step_from_candidates(pieces):
-    """``_largest_phase_step`` of a whole tile from its parts' candidates."""
+    """Largest |phase(high) - phase(low)| over a whole tile's interpolated, non-null pairs, from its parts' candidates."""
     if not any(any_pair for any_pair, _peak, _magnitude, _steps in pieces):
         return 0.0
     floor = 0.01 * max(peak for _any, peak, _magnitude, _steps in pieces)
@@ -547,7 +531,7 @@ class GridAxesMixin:
                 self.frequencies, other.frequencies, tol=f_tol
             )
             pol_new, pol_idx = _match_axis(self.polarizations, other.polarizations, tol=0.0)
-            selection = np.ix_(az_idx, el_idx, f_idx, pol_idx)
+            looks = FilledLooks(self, az_idx, (el_idx, f_idx, pol_idx))
             source_axes = (
                 np.asarray(self.azimuths)[az_idx],
                 np.asarray(self.elevations)[el_idx],
@@ -574,10 +558,10 @@ class GridAxesMixin:
                 el_new,
                 f_new,
                 pol_new,
-                **self._sample_kwargs(selection),
+                **looks.samples(self._sample_kwargs),
                 rcs_domain="power_phase",
                 extra=self._exact_transform_extra(
-                    lambda value: select_result(value, selection),
+                    looks.select,
                     coordinate_change=("align-intersect-relabel" if relabeled else None),
                     line_expansion_looks=(az_new, el_new) if (
                         same_looks and np.array_equal(source_axes[1], el_new)
@@ -601,6 +585,14 @@ class GridAxesMixin:
         self._check_axis_sorted(other.frequencies, "frequency")
 
 
+        rows, *others = (np.arange(size) for size in self.shape)
+        looks = FilledLooks(self, rows, others, fill_all=True)
+        if looks.patches and not len(repeated_directions(other.azimuths, azimuth_period(self))[0]):
+            return self._new_grid(
+                self.azimuths, self.elevations, self.frequencies, self.polarizations,
+                **looks.samples(self._sample_kwargs), rcs_domain="power_phase",
+                extra=self._exact_transform_extra(looks.select), _adopt_clean_arrays=True,
+            ).align_to(other, mode=mode)
         azimuths, needs_closing = self._azimuths_as_numbered_here(other.azimuths)
         if needs_closing:
             return self._closed_sweep().align_to(other, mode=mode)
@@ -812,7 +804,7 @@ class GridAxesMixin:
             low_index, high_index = left[targets], right[targets]
             first, last = int(low_index.min()), int(high_index.max()) + 1
             if basic_reads and last - first <= 2 * (targets.stop - targets.start) + 2:
-                # Both neighbours come from one basic read of the source span
+                # Both neighbors come from one basic read of the source span
                 # (the same samples as the np.ix_ gathers, read once).
                 span_selection = list(selection)
                 span_selection[axis] = slice(first, last)
@@ -1219,11 +1211,6 @@ class GridAxesMixin:
         return np.asarray(output_values), matched_indices
 
     @classmethod
-    def _axis_intersection(cls, axis_arrays, tol=1e-6):
-        common, _indices = cls._common_axis_alignment(axis_arrays, tol=tol)
-        return common
-
-    @classmethod
     def _ensure_grids(cls, grids):
         checked = []
         for grid in grids:
@@ -1580,6 +1567,7 @@ class GridAxesMixin:
         elevation_unit = self._supported_unit("elevation", _ANGLE_UNITS, "deg")
         swapped_units["azimuth"] = elevation_unit
         swapped_units["elevation"] = azimuth_unit
+        self._note_swapped_axes(swapped_units)
         return self._new_grid(
             np.array(self.elevations, copy=True),
             np.array(self.azimuths, copy=True),
@@ -1861,7 +1849,7 @@ class GridAxesMixin:
         if "rcs_phase" in samples:
             # Only power/phase storage holds a phase array to rewrap. Complex
             # storage derives phase on read, so it just records the interval
-            # instead of materialising and discarding a grid-sized phase array.
+            # instead of materializing and discarding a grid-sized phase array.
             wrapped_phase = samples["rcs_phase"]
             period = 2.0 * np.pi
             with np.errstate(invalid="ignore"):

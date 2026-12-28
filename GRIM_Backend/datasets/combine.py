@@ -14,7 +14,7 @@ from GRIM_Backend.datasets.result_storage import (
 from GRIM_Backend.datasets.cross_pol import canonical_basis, matched_inputs
 from GRIM_Backend.datasets.operations import dataset_operation, operation_remark
 from GRIM_Backend.datasets.periodic_azimuth import (
-    azimuth_period, common_directions, in_one_turn, same_direction, separation, tolerance,
+    FilledLooks, azimuth_period, common_directions, in_one_turn, missing_cells, same_direction, separation, tolerance,
 )
 
 from GRIM_Backend.datasets.constants import _ADOPT_CLEAN_ARRAYS_TOKEN, _JOIN_MERGE_BLOCK_CELLS
@@ -289,6 +289,11 @@ class GridCombineMixin:
                     if not value
                 ]
 
+        # GHOST 2-D files declare their body axes by their field domain.
+        domains = {grid._declared_scalar_metadata("complex_field_domain") for grid in grids}
+        if len(domains) == 1 and all(domains):
+            preserved_conventions["complex_field_domain"] = domains.pop()
+
         def scalar_convention_extra():
             return dict(preserved_conventions)
 
@@ -350,7 +355,7 @@ class GridCombineMixin:
             # Shapes and dtypes are properties of the derived components;
             # the samples themselves are read in bounded blocks below, each
             # block derived once from the stored field, instead of
-            # materialising the whole power and phase grids per input.
+            # materializing the whole power and phase grids per input.
             power = grid.power
             phase = grid.phase
             if power.shape != expected or phase.shape != expected:
@@ -837,6 +842,7 @@ class GridCombineMixin:
         translation = ref._shared_phase_center_translation(grids)
         if translation is not None:
             output_extra["phase_center_translation_json"] = translation
+        output_extra.update(ref._shared_range_law(grids))
         if metadata_assumptions:
             output_extra["merge_metadata_assumption_json"] = json.dumps(
                 {
@@ -1100,6 +1106,7 @@ class GridCombineMixin:
         translation = ref._shared_phase_center_translation(grids)
         if translation is not None:
             preserved_scalar_extra["phase_center_translation_json"] = translation
+        preserved_scalar_extra.update(ref._shared_range_law(grids))
 
         if len(grids) == 1:
             az_union = np.array(ref.azimuths, copy=True)
@@ -1578,23 +1585,18 @@ class GridCombineMixin:
         missing_any = allocate_result(common_shape, bool, fill=False)
         aligned_samples = []
         for grid_idx, grid in enumerate(grids):
-            alignment = np.ix_(az_indices[grid_idx], el_indices[grid_idx],
-                               f_indices[grid_idx], p_indices[grid_idx])
-            if grid.storage_kind == "complex":
-                samples = grid._sample_kwargs(alignment)
-            elif result_storage_mode() == "memory":
+            def read(alignment, grid=grid):
+                if grid.storage_kind == "complex" or result_storage_mode() != "memory":
+                    return grid._sample_kwargs(alignment)
                 power, phase = grid.power_phase_slice(alignment)
-                samples = {"rcs_power": copy_result(power), "rcs_phase": copy_result(phase)}
-            else:
-                samples = grid._sample_kwargs(alignment)
+                return {"rcs_power": copy_result(power), "rcs_phase": copy_result(phase)}
+
+            samples = FilledLooks(grid, az_indices[grid_idx], (
+                el_indices[grid_idx], f_indices[grid_idx], p_indices[grid_idx])).samples(read)
             aligned_samples.append(samples)
             for selection in _bounded_grid_selections(common_shape, _JOIN_MERGE_BLOCK_CELLS):
-                if "rcs" in samples:
-                    field = samples["rcs"][selection]
-                    missing = np.isnan(field.real) & np.isnan(field.imag)
-                else:
-                    missing = ~np.isfinite(samples["rcs_power"][selection])
-                missing_any[selection] |= missing
+                missing_any[selection] |= missing_cells({
+                    key: samples[key][selection] for key in ("rcs", "rcs_power") if key in samples})
 
         keeps = [np.zeros(extent, dtype=bool) for extent in common_shape]
         for selection in _bounded_grid_selections(common_shape, _JOIN_MERGE_BLOCK_CELLS):
@@ -1625,7 +1627,7 @@ class GridCombineMixin:
                 np.asarray(f_indices[grid_index], dtype=int)[f_sel],
                 np.asarray(p_indices[grid_index], dtype=int)[p_sel],
             )
-            source_selection = np.ix_(*source_indices)
+            looks = FilledLooks(grid, source_indices[0], source_indices[1:])
             source_axes = (
                 np.asarray(grid.azimuths)[source_indices[0]],
                 np.asarray(grid.elevations)[source_indices[1]],
@@ -1641,7 +1643,7 @@ class GridCombineMixin:
             same_looks = relabeled and period and np.array_equal(source_axes[1], el_common) and bool(
                 np.all(np.abs(separation(source_axes[0], az_common, period)) <= 1.0e-9))
             overlap_extra = grid._exact_transform_extra(
-                lambda value, selection=source_selection: select_result(value, selection),
+                looks.select,
                 coordinate_change=("overlap-axis-relabel" if relabeled else None),
                 line_expansion_looks=(az_common, el_common) if same_looks else None,
             )

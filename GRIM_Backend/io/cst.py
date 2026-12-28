@@ -57,11 +57,6 @@ class _DelimitedRows:
         return next(iter(self), None) is not None
 
 
-def _read_cst_delimited_rows(path):
-    """Compatibility materializer; production imports use repeatable rows."""
-    return list(_DelimitedRows(path))
-
-
 def _vendor_import_allocation(shape, *, source, max_output_bytes,
                               extra_working_bytes=0, sample_dtype=np.float64,
                               duplicate_bytes_per_cell=8):

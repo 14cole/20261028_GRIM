@@ -43,18 +43,6 @@ PHYSICAL_2D_FIELD_DOMAIN = "2d_layer_potential_bare_integral_amplitude_B"
 # Legacy/advisory evidence retained for explicit source-file inspection only.
 # Numerical CEM transforms neither interpret nor copy this field.
 MESH_CERTIFICATION_KEY = "production_mesh_certification_json"
-MESH_CERTIFICATION_SCHEMA = "ghost.workflow.mesh-certified-sources.v1"
-DUAL_OUTPUT_POLARIZATIONS = ("VV", "HH")
-EMBEDDED_ATTESTATION_SCHEMA = "ghost.workflow.embedded-attestation.v1"
-_ATTESTATION_SHA256_FIELDS = (
-    "solver_source_sha256",
-    "runtime_environment_sha256",
-    "geometry_input_sha256",
-    "run_solve_spec_sha256",
-    "unit_solve_spec_sha256",
-    "solver_config_sha256",
-    "angular_grid_sha256",
-)
 _POLARIZATION_2D = {
     "TM": "TM", "HH": "TM", "H": "TM", "HORIZONTAL": "TM",
     "TE": "TE", "VV": "TE", "V": "TE", "VERTICAL": "TE",
@@ -69,12 +57,6 @@ def _scalar_text(value: 'Any') -> 'str':
     if isinstance(item, bytes):
         item = item.decode("utf-8")
     return str(item)
-
-
-def _mesh_certification_sources(payload: 'dict[str, np.ndarray]', label: 'str') -> 'list[dict[str, Any]] | None':
-    """Inspect optional source evidence on demand; retained for existing callers."""
-    from .certification_evidence import mesh_certification_sources
-    return mesh_certification_sources(payload, label)
 
 
 def _grid_shape(payload: 'dict[str, np.ndarray]') -> 'tuple[int, int, int, int]':
@@ -438,7 +420,7 @@ def _normalization_per_frequency(
     a consistency check.
     """
     frequencies = np.asarray(payloads[0]["frequencies"], dtype=float)
-    # Honour the declared frequency unit; GRIM may save MHz or Hz axes.
+    # Honor the declared frequency unit; GRIM may save MHz or Hz axes.
     units, _scale = units_and_scale(payloads[0], labels[0] if labels else "GRIM dataset")
     wave_numbers = 2.0 * math.pi * frequencies * frequency_hz_factor(units) / C0
     factors = 1.0 / (4.0 * wave_numbers)
@@ -543,7 +525,13 @@ def subtract_payloads(
     featured_label: 'str',
     clean_label: 'str',
 ) -> 'dict[str, Any]':
+    from ghost_backend.assembly.fields import shared_phase_center
+
     featured, clean = dict(featured), dict(clean)
+    try:
+        moved = shared_phase_center([(featured_label, featured), (clean_label, clean)])
+    except ValueError as exc:
+        raise CemToolError(str(exc)) from exc
     _validate_2d_source(featured, featured_label)
     _validate_2d_source(clean, clean_label)
     _critical_metadata_equal(
@@ -596,4 +584,5 @@ def subtract_payloads(
         value = _scalar_text(featured.get(key, ""))
         if value:
             result[key] = np.asarray(value)
+    result.update(moved)
     return result

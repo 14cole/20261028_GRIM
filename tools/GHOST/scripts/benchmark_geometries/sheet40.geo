@@ -1,5 +1,5 @@
 Title: High-contrast sheet bridge for a fixed-mesh linear solver audit
-# Metres, 1 GHz. The left attachment is junction limited in TE.
+# Meters, 1 GHz. The left attachment is junction limited in TE.
 # Compare dense and compressed fields on this mesh only.
 
 Segment: body0 3

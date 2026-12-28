@@ -29,7 +29,7 @@ class Laminates(unittest.TestCase):
         for key in ('metal_loss_db', 'air_loss_db', 'insertion_loss_db'):
             self.assertAlmostEqual(a[key][0], b[key][0], delta=2e-3)
 
-    def test_series_rule_matches_a_wave_travelling_along_the_laminae(self):
+    def test_series_rule_matches_a_wave_traveling_along_the_laminae(self):
         """E is normal and H is parallel to the laminae.
 
         With the correct effective index the exact periodic (Bloch) solution

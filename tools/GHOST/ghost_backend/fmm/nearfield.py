@@ -84,7 +84,7 @@ def _series(k, near):
 
 
 def _medium(k, reach, switch=SWITCH, density=DENSITY):
-    """One MEDIUM record and its table of (G, h/r) up to ``reach`` metres."""
+    """One MEDIUM record and its table of (G, h/r) up to ``reach`` meters."""
     k, size = complex(k), abs(k)
     record = np.zeros((), MEDIUM)
     record['k_re'], record['k_im'], record['near'], record['inverse'] = k.real, k.imag, switch/size, density*size
@@ -366,7 +366,7 @@ class Quadrature:
                         target[i, q, side] = block.ctypes.data+16*column
                         stride[i, q, side] = block.shape[1]
         pairs = np.array(tasks, 'i8').reshape(-1, 2)
-        center, radius = tree.center[self.leaves], tree.disc[self.leaves]
+        center, radius = tree.center[self.leaves], tree.disk[self.leaves]
         far = (np.linalg.norm(center[pairs[:, 0]]-center[pairs[:, 1]], axis=1)+radius[pairs].sum(1)).max()+2*self.longest
         medium, tables = self._tables(far)
         job = _address(self.job.copy(), medium=medium, task=pairs, target=target, stride=stride)

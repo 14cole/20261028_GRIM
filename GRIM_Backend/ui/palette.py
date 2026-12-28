@@ -87,7 +87,7 @@ APPLICATION_PALETTES: dict[str, dict[str, object]] = {
         "checked_bg": "#000080",
         "checked_border": "#000080",
         "grid": "#c0c0c0",
-        "muted": "#808080",
+        "muted": "#595959",
         "fg": "#000000",
         "success": "#008000",
         "warning": "#808000",

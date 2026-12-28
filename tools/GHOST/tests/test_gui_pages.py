@@ -20,13 +20,13 @@ except ImportError as error:
 
 
 class Pages(unittest.TestCase):
-    def test_line_expansion_is_hidden(self):
+    def test_pages(self):
         app = QApplication.instance() or QApplication([])
         ghost = GhostWorkspace()
         ghost.show()
         self.addCleanup(ghost.close)
         app.processEvents()
-        self.assertEqual([ghost.tabText(i) for i in range(ghost.count()) if ghost.isTabVisible(i)], ["Geometry", "Solver"])
+        self.assertEqual([ghost.tabText(i) for i in range(ghost.count())], ["Geometry", "Solver"])
         for page in (ghost.solver_tab, ghost.geometry_tab):
             QTest.keyClick(ghost, Qt.Key_Tab, Qt.ControlModifier)
             self.assertIs(ghost.currentWidget(), page)

@@ -57,11 +57,6 @@ class RFAgreementStatistics:
     peak_offset: float
     sectors: tuple[SectorAgreement, ...]
 
-    @property
-    def worst_sector(self) -> SectorAgreement:
-        return min(self.sectors, key=lambda sector: sector.score)
-
-
 @dataclass(frozen=True)
 class PhaseAgreementStatistics:
     """Circular phase agreement without a false discontinuity at +/-180 deg."""
@@ -72,11 +67,6 @@ class PhaseAgreementStatistics:
     phasor_agreement: float
     residual_coherence: float
     sectors: tuple[SectorAgreement, ...]
-
-    @property
-    def worst_sector(self) -> SectorAgreement:
-        return min(self.sectors, key=lambda sector: sector.score)
-
 
 def _lin_concordance(left, right, *, minimum_variation=0.0) -> float:
     """Return Lin's concordance correlation coefficient.
@@ -187,7 +177,7 @@ def rf_agreement_statistics(x, left_power, right_power, *, period=None) -> RFAgr
     """Compute an RF-aware agreement summary for one selected sweep.
 
     ``period`` is one turn in the units of ``x`` for an azimuth sweep; the
-    peak shift is then the shortest way round.
+    peak shift is then the shortest way around.
 
     Inputs must already be one-to-one coordinate matched. Statistics are
     always evaluated on physical linear power, independent of the plot scale.
@@ -321,16 +311,59 @@ def _azimuth_sector(start: float, stop: float, period: float) -> common.Sector:
         start, periodic_azimuth.interval_width(start, stop, period), period, stop_value=stop)
 
 
-def _sector_sample_order(values, sector, *, tolerance):
+def _sector_stop(sector):
+    return sector.start + sector.width if sector.stop_value is None else sector.stop_value
+
+
+def _in_sector(values, sector, *, tolerance, long_sweep=False):
+    """Mask of a sector's samples, with both endpoints of a full revolution.
+
+    Increasing bounds select the stretch between them: 300 to 360 has a stored
+    360 but not a stored 0. On a sweep longer than one turn they select stored
+    numbers, and bounds across the seam select every look in these directions.
+    """
+    values, stop = np.asarray(values, dtype=float), _sector_stop(sector)
+    if long_sweep and stop >= sector.start:
+        return (values >= sector.start - tolerance) & (values <= stop + tolerance)
+    return periodic_azimuth.in_interval(
+        values, sector.start, stop, sector.period, tol=tolerance, by_position=True)
+
+
+def _sector_sample_order(values, sector, *, tolerance, stored=None, long_sweep=False):
     """Return existing samples in continuous sector order, counting a seam once.
 
     The two stored endpoints of a revolution (e.g. -180 and +180) describe
-    the same direction. Keep the first matched endpoint, without averaging
-    or inventing a sample, so its statistical weight is the same as any
-    other measured direction.
+    the same direction. Keep the one with the lowest ``stored`` rank (by default
+    the first), without averaging or inventing a sample, so its statistical
+    weight is the same as any other measured direction. A sweep longer than one
+    turn passes directions again, and there every look counts.
     """
-    return periodic_azimuth.interval_order(
-        values, sector.start, sector.start + sector.width, sector.period, tol=tolerance)
+    values = np.asarray(values, dtype=float)
+    if not long_sweep:
+        ranked = np.arange(values.size) if stored is None else np.argsort(stored, kind="stable")
+        order, positions = periodic_azimuth.interval_order(
+            values[ranked], sector.start, _sector_stop(sector), sector.period,
+            tol=tolerance, by_position=True)
+        return ranked[order], positions
+    selected = np.flatnonzero(_in_sector(values, sector, tolerance=tolerance, long_sweep=True))
+    offsets = values[selected] - sector.start
+    if _sector_stop(sector) < sector.start:
+        offsets = np.maximum(np.mod(offsets + tolerance, sector.period) - tolerance, 0.0)
+    order = np.argsort(offsets, kind="stable")
+    return selected[order], sector.start + offsets[order]
+
+
+def _sector_pieces(sector, low, high, *, long_sweep=False):
+    """Plot-x extents of the sector between the displayed ``low`` and ``high``."""
+    if not long_sweep:
+        return sector.display_pieces(low, high)
+    width, turns = _sector_stop(sector) - sector.start, np.zeros(1)
+    if width < 0:
+        width = sector.width
+        turns = np.arange(np.floor((low - sector.start) / sector.period) - 1, (high - sector.start) / sector.period + 1)
+    starts = sector.start + sector.period * turns
+    pieces = zip(np.maximum(starts, low), np.minimum(starts + width, high))
+    return [(first, last) for first, last in pieces if last > first]
 
 
 def _comparison_azimuth_sector(self, reference, selected_azimuths):
@@ -424,9 +457,11 @@ def _collect_single_series(
     az_indices = indices["azimuth"]
     elev_indices = indices["elevation"]
     freq_indices = indices["frequency"]
+    first_azimuth = float(common.selected_axis_values(
+        reference, dataset, "azimuth", az_indices[:1], selections["azimuth"][:1])[0])
     pol_idx = pol_indices[0]
     if sweep_axis == "azimuth":
-        native_x = dataset.azimuths[az_indices]
+        x_values = common.selected_axis_values(reference, dataset, "azimuth", az_indices, selections["azimuth"])
         native_frequency = float(dataset.frequencies[freq_indices[0]])
         raw_selection = (az_indices, elev_indices[0], freq_indices[0], pol_idx)
         fixed = (
@@ -438,24 +473,22 @@ def _collect_single_series(
         )
         frequency_value = native_frequency
     elif sweep_axis == "elevation":
-        native_x = dataset.elevations[elev_indices]
+        x_values = self._plot_axis_values(reference, dataset, "elevation", dataset.elevations[elev_indices])
         native_frequency = float(dataset.frequencies[freq_indices[0]])
         raw_selection = (az_indices[0], elev_indices, freq_indices[0], pol_idx)
         fixed = (
             f"Freq {float(self._plot_axis_values(reference, dataset, 'frequency', [native_frequency])[0]):g} "
             f"{self._plot_axis_unit(reference, 'frequency')}, "
-            f"{self._plot_axis_name(reference, 'azimuth')} "
-            f"{float(self._plot_axis_values(reference, dataset, 'azimuth', [dataset.azimuths[az_indices[0]]])[0]):g} "
+            f"{self._plot_axis_name(reference, 'azimuth')} {first_azimuth:g} "
             f"{self._plot_axis_unit(reference, 'azimuth')}"
         )
         frequency_value = native_frequency
     else:
-        native_x = dataset.frequencies[freq_indices]
-        native_frequencies = np.asarray(native_x, dtype=float)
+        native_frequencies = np.asarray(dataset.frequencies[freq_indices], dtype=float)
+        x_values = self._plot_axis_values(reference, dataset, "frequency", native_frequencies)
         raw_selection = (az_indices[0], elev_indices[0], freq_indices, pol_idx)
         fixed = (
-            f"{self._plot_axis_name(reference, 'azimuth')} "
-            f"{float(self._plot_axis_values(reference, dataset, 'azimuth', [dataset.azimuths[az_indices[0]]])[0]):g} "
+            f"{self._plot_axis_name(reference, 'azimuth')} {first_azimuth:g} "
             f"{self._plot_axis_unit(reference, 'azimuth')}, "
             f"{self._plot_axis_name(reference, 'elevation')} "
             f"{float(self._plot_axis_values(reference, dataset, 'elevation', [dataset.elevations[elev_indices[0]]])[0]):g} "
@@ -473,7 +506,6 @@ def _collect_single_series(
     display = self._display_from_values(
         dataset, raw, frequency_value=frequency_value
     )
-    x_values = self._plot_axis_values(reference, dataset, sweep_axis, native_x)
     label = f"{name} | Pol {dataset.polarizations[pol_idx]}, {fixed}"
     return np.asarray(x_values), np.asarray(display), analysis, label
 
@@ -557,11 +589,11 @@ def render(self) -> None:
             reference, reference, "azimuth", reference_azimuths
         )
         tolerance = common.axis_matching_tolerance(reference, "azimuth")
+        long_sweep = np.ptp(reference_display) > period + periodic_azimuth.tolerance(period)
         common_reference_mask = np.ones(reference_azimuths.shape, dtype=bool)
         for _name, dataset in datasets:
-            dataset_display = self._plot_axis_values(
-                reference, dataset, "azimuth", dataset.azimuths
-            )
+            numbers, _rows = common.matching_axis(reference, dataset, "azimuth", reference_azimuths)
+            dataset_display = self._plot_axis_values(reference, dataset, "azimuth", numbers)
             reference_indices, _dataset_indices = common.common_axis_indices(
                 reference_display,
                 dataset_display,
@@ -573,10 +605,9 @@ def render(self) -> None:
         common_indices = np.flatnonzero(common_reference_mask)
         sector_order, _sector_positions = _sector_sample_order(
             reference_display[common_indices], statistics_sector,
-            tolerance=tolerance,
+            tolerance=tolerance, long_sweep=long_sweep,
         )
-        sector_indices = common_indices[sector_order]
-        if sector_indices.size < 2:
+        if sector_order.size < 2:
             self.status.showMessage(
                 "Compare: the start/end azimuth sector contains fewer than 2 "
                 "distinct matched samples."
@@ -589,11 +620,11 @@ def render(self) -> None:
             sector_min <= common_min + tolerance
             and sector_max >= common_max - tolerance
         )
-        azimuths = (
-            reference_azimuths[common_reference_mask]
-            if show_all_azimuths
-            else reference_azimuths[sector_indices]
-        )
+        shown = common_indices if show_all_azimuths else common_indices[_in_sector(
+            reference_display[common_indices], statistics_sector,
+            tolerance=tolerance, long_sweep=long_sweep)]
+        stored_ranks = shown[np.argsort(reference_azimuths[shown], kind="stable")]
+        azimuths = reference_azimuths[stored_ranks]
         statistics_bounds = (sector_min, sector_max)
     else:
         controls = getattr(self, "compare_sector_bar", None)
@@ -618,17 +649,18 @@ def render(self) -> None:
                 f"No compatible data in '{name}' for the selected comparison parameters."
             )
             return
-        if sector_wraps and not show_all_azimuths:
-            x, display, analysis, label = series
-            order, continuous_x = _sector_sample_order(
-                x, statistics_sector,
-                tolerance=common.axis_matching_tolerance(reference, "azimuth"),
-            )
-            series = (
-                continuous_x, display[order],
-                None if analysis is None else analysis[order], label,
-            )
         collected.append(series)
+    if sector_wraps and not show_all_azimuths:
+        # Of two looks in one direction, the first one that both datasets have is shown.
+        missing = ~np.logical_and(*(np.isfinite(display) for _x, display, _analysis, _label in collected))
+        order, continuous_x = _sector_sample_order(
+            collected[0][0], statistics_sector, tolerance=tolerance,
+            stored=stored_ranks + missing * reference_azimuths.size, long_sweep=long_sweep)
+        stored_ranks = stored_ranks[order]
+        collected = [
+            (continuous_x, display[order], None if analysis is None else analysis[order], label)
+            for _x, display, analysis, label in collected
+        ]
 
     (x_a, y_a, analysis_a, label_a), (x_b, y_b, analysis_b, label_b) = collected
     left_indices, right_indices = common.common_axis_indices(
@@ -658,18 +690,14 @@ def render(self) -> None:
                 "RF agreement excludes zero, negative or missing power pairs; "
                 "positive levels are not floored."
             )
-    statistics_mask = np.ones(x_common.shape, dtype=bool)
+    statistic_indices = np.flatnonzero(finite_common)
+    statistic_x = x_common[statistic_indices]
     if statistics_sector is not None:
-        statistics_tolerance = common.axis_matching_tolerance(
-            reference, "azimuth"
-        )
-        statistics_order, _statistics_positions = _sector_sample_order(
-            x_common, statistics_sector, tolerance=statistics_tolerance,
-        )
-        statistics_mask[:] = False
-        statistics_mask[statistics_order] = True
-    finite_statistics = finite_common & statistics_mask
-    if np.count_nonzero(finite_statistics) < 2:
+        order, statistic_x = _sector_sample_order(
+            statistic_x, statistics_sector, tolerance=tolerance,
+            stored=stored_ranks[left_indices][statistic_indices], long_sweep=long_sweep)
+        statistic_indices = statistic_indices[order]
+    if statistic_indices.size < 2:
         self.status.showMessage(
             "No compatible data: datasets have fewer than 2 usable matched samples "
             "(positive powers for RF agreement) "
@@ -732,79 +760,70 @@ def render(self) -> None:
         axis_label += " (continuous across seam)"
     residual_ax.set_xlabel(axis_label)
 
-    finite = finite_statistics & np.isfinite(residual)
-    if np.count_nonzero(finite) > 1:
-        statistic_indices = np.flatnonzero(finite)
-        statistic_x = x_common[statistic_indices]
-        if statistics_sector is not None:
-            order, statistic_x = _sector_sample_order(
-                statistic_x, statistics_sector,
-                tolerance=common.axis_matching_tolerance(reference, "azimuth"),
+    sector_title = ""
+    if statistics_bounds is not None:
+        sector_title = (
+            f"Statistics range: {statistics_bounds[0]:g} to "
+            f"{statistics_bounds[1]:g} "
+            f"{self._plot_axis_unit(reference, 'azimuth')}"
+        )
+    if phase_mode:
+        statistics = phase_agreement_statistics(
+            statistic_x, left_values[statistic_indices], right_values[statistic_indices]
+        )
+        phase_alignment = _phase_alignment_score(statistics.phasor_agreement)
+        top_ax.set_title(
+            f"Overall phase match: {statistics.score:.1f}/100   "
+            f"Average phase alignment: {phase_alignment:.1f}%   "
+            f"Difference consistency: "
+            f"{100.0 * statistics.residual_coherence:.1f}%\n"
+            f"Average phase difference (first minus second): "
+            f"{statistics.mean_error:+.2f} deg   "
+            f"Typical phase error: {statistics.circular_rms:.2f} deg\n"
+            + sector_title,
+            fontsize=8,
+            color=self._current_plot_text(),
+            pad=4,
+        )
+    else:
+        statistics = rf_agreement_statistics(
+            statistic_x,
+            analysis_a[left_indices][statistic_indices],
+            analysis_b[right_indices][statistic_indices],
+            period=None if statistics_sector is None else statistics_sector.period,
+        )
+        axis_unit = self._plot_axis_unit(reference, sweep_axis)
+        strong_return_agreement = 100.0 * float(
+            np.clip(statistics.linear_ccc, 0.0, 1.0)
+        )
+        full_pattern_agreement = 100.0 * float(
+            np.clip(statistics.log_ccc, 0.0, 1.0)
+        )
+        top_ax.set_title(
+            f"Overall match: {statistics.score:.1f}/100   "
+            f"Strong-return agreement: {strong_return_agreement:.1f}%   "
+            f"Full-pattern agreement: {full_pattern_agreement:.1f}%\n"
+            f"Power error: {100.0 * statistics.linear_nrmse:.1f}%   "
+            f"Typical level difference (first minus second): "
+            f"{statistics.median_db_delta:+.2f} dB   "
+            f"Average level error: {statistics.mae_db:.2f} dB\n"
+            f"95% of points within: {statistics.p95_db:.2f} dB   "
+            f"Peak shift: {statistics.peak_offset:+g} {axis_unit}"
+            + (f"   {sector_title}" if sector_title else ""),
+            fontsize=8,
+            color=self._current_plot_text(),
+            pad=4,
+        )
+    if statistics_bounds is not None and highlight_statistics_range:
+        pieces = [(sector_min, sector_min + statistics_sector.width if sector_wraps else sector_max)]
+        if show_all_azimuths:
+            pieces = _sector_pieces(statistics_sector, float(x_common.min()), float(x_common.max()),
+                                    long_sweep=long_sweep)
+        for index, (start, stop) in enumerate(pieces):
+            residual_ax.axvspan(
+                start, stop, color="#ffb74d", alpha=0.12, linewidth=0,
+                label="Statistics range" if index == 0 else "_nolegend_",
             )
-            statistic_indices = statistic_indices[order]
-        sector_title = ""
-        if statistics_bounds is not None:
-            sector_title = (
-                f"Statistics range: {statistics_bounds[0]:g} to "
-                f"{statistics_bounds[1]:g} "
-                f"{self._plot_axis_unit(reference, 'azimuth')}"
-            )
-        if phase_mode:
-            statistics = phase_agreement_statistics(
-                statistic_x, left_values[statistic_indices], right_values[statistic_indices]
-            )
-            phase_alignment = _phase_alignment_score(statistics.phasor_agreement)
-            top_ax.set_title(
-                f"Overall phase match: {statistics.score:.1f}/100   "
-                f"Average phase alignment: {phase_alignment:.1f}%   "
-                f"Difference consistency: "
-                f"{100.0 * statistics.residual_coherence:.1f}%\n"
-                f"Average phase difference (first minus second): "
-                f"{statistics.mean_error:+.2f} deg   "
-                f"Typical phase error: {statistics.circular_rms:.2f} deg\n"
-                + sector_title,
-                fontsize=8,
-                color=self._current_plot_text(),
-                pad=4,
-            )
-        else:
-            statistics = rf_agreement_statistics(
-                statistic_x,
-                analysis_a[left_indices][statistic_indices],
-                analysis_b[right_indices][statistic_indices],
-                period=None if statistics_sector is None else statistics_sector.period,
-            )
-            axis_unit = self._plot_axis_unit(reference, sweep_axis)
-            strong_return_agreement = 100.0 * float(
-                np.clip(statistics.linear_ccc, 0.0, 1.0)
-            )
-            full_pattern_agreement = 100.0 * float(
-                np.clip(statistics.log_ccc, 0.0, 1.0)
-            )
-            top_ax.set_title(
-                f"Overall match: {statistics.score:.1f}/100   "
-                f"Strong-return agreement: {strong_return_agreement:.1f}%   "
-                f"Full-pattern agreement: {full_pattern_agreement:.1f}%\n"
-                f"Power error: {100.0 * statistics.linear_nrmse:.1f}%   "
-                f"Typical level difference (first minus second): "
-                f"{statistics.median_db_delta:+.2f} dB   "
-                f"Average level error: {statistics.mae_db:.2f} dB\n"
-                f"95% of points within: {statistics.p95_db:.2f} dB   "
-                f"Peak shift: {statistics.peak_offset:+g} {axis_unit}"
-                + (f"   {sector_title}" if sector_title else ""),
-                fontsize=8,
-                color=self._current_plot_text(),
-                pad=4,
-            )
-        if statistics_bounds is not None and highlight_statistics_range:
-            pieces = [(statistics_sector.start, statistics_sector.start + statistics_sector.width)]
-            if show_all_azimuths:
-                pieces = statistics_sector.display_pieces(float(x_common.min()), float(x_common.max()))
-            for index, (start, stop) in enumerate(pieces):
-                residual_ax.axvspan(
-                    start, stop, color="#ffb74d", alpha=0.12, linewidth=0,
-                    label="Statistics range" if index == 0 else "_nolegend_",
-                )
 
     self.spin_plot_xmin.blockSignals(True)
     self.spin_plot_xmax.blockSignals(True)
@@ -818,7 +837,8 @@ def render(self) -> None:
         self._show_plot_status(
             f"Compare plot updated (azimuth statistics "
             f"{statistics_bounds[0]:g} to {statistics_bounds[1]:g}; "
-            f"{display_note})."
+            f"{display_note}).",
+            drawn=True,
         )
     else:
-        self._show_plot_status(f"Compare plot updated ({sweep_axis} sweep).")
+        self._show_plot_status(f"Compare plot updated ({sweep_axis} sweep).", drawn=True)

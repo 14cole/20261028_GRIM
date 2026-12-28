@@ -1,0 +1,256 @@
+"""Check that a dataset's declared axes, phase laws and V direction survive the operations on it."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+import numpy as np
+
+from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION, SENTRI_FAR_FIELD_METADATA
+from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
+from GRIM_Backend.datasets.transforms import coherent_divide, crop_dataset, translate_phase_center
+from GRIM_Backend.io.csv import load_flat_csv, write_flat_csv
+from GRIM_Backend.isar.comparison import comparison_issues
+from GRIM_Backend.isar.source_frame import GHOST_FRAME, VEHICLE_FRAME, source_frame
+from GRIM_Backend.plotting.modes.az_vs_range_mode import _range_convention
+from GRIM_Backend.plotting.modes.isar_mode import form_isar
+
+C0 = 299_792_458.0
+FREQUENCY = np.linspace(8.0, 12.0, 33)
+TURN = np.arange(0.0, 360.0, 2.0)
+POINT = (0.18, 0.06)
+SENTRI = dict(SENTRI_FAR_FIELD_METADATA)
+DRAWING = {"polarization_basis": "earth V/H",
+           "phase_reference": "drawing origin (0,0,0), exp(+jwt), monostatic exp(+2jk d.r)"}
+GHOST_2D = {"complex_field_domain": "2d_layer_potential_bare_integral_amplitude_B", "time_convention": "exp(+jwt)"}
+
+
+def dataset(extra=None, azimuth=TURN, *, field=None, units=None, channels=("VH",)):
+    look = np.deg2rad(azimuth)[:, None]
+    if field is None:
+        field = np.exp(4e9j * np.pi / C0 * FREQUENCY * (POINT[0] * np.cos(look) + POINT[1] * np.sin(look)))
+    samples = np.broadcast_to(field, (len(azimuth), len(FREQUENCY)))[:, None, :, None]
+    return RcsGrid(azimuth, [0.0], FREQUENCY, list(channels), rcs=np.repeat(samples, len(channels), axis=3),
+                   units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz", **(units or {})},
+                   extra=dict(extra or {}))
+
+
+def peak(grid):
+    band = form_isar(grid, aperture_mode="coherent", reconstruction="backprojection",
+                     scene_half_extent_m=(0.32, 0.32))[0][0]
+    row, column = np.unravel_index(np.nanargmax(band["magnitude"]), band["magnitude"].shape)
+    return band["x_range"][row], band["y_range"][column]
+
+
+def through_csv(grid, **options):
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "table.csv"
+        write_flat_csv(grid, path, include_phase=True, **options)
+        return load_flat_csv(path, RcsGrid, None), path.read_text(encoding="utf-8").splitlines()[0]
+
+
+class BodyAxes(unittest.TestCase):
+    def check(self, grid):
+        self.assertEqual(source_frame(grid), VEHICLE_FRAME)
+        np.testing.assert_allclose(peak(grid), POINT, atol=0.008)
+
+    def test_range_cal_keeps_the_axes_of_the_dut(self):
+        ones = dataset(SENTRI, field=np.ones((1, 1), dtype=complex))
+        dut = dataset(SENTRI)
+        calibrated = dut.range_calibrate(ones, ones, 0.0)
+        np.testing.assert_allclose(calibrated.rcs, dut.rcs, atol=1e-12)
+        for name, result in (("calibrated", calibrated), ("cropped", crop_dataset(calibrated, frequency_range=(8.5, 12.0))),
+                             ("twice", calibrated.range_calibrate(ones, ones, 0.0)),
+                             ("added to another file", calibrated.coherent_add(dut)),
+                             ("CSV", through_csv(calibrated)[0])):
+            with self.subTest(name):
+                self.check(result)
+        with tempfile.TemporaryDirectory() as folder:
+            self.check(RcsGrid.load(calibrated.save(str(Path(folder) / "calibrated.grim"))))
+        moved = translate_phase_center(dut, x_m=0.1, y_m=0.0, z_m=0.0).range_calibrate(ones, ones, 0.0)
+        record = json.loads(moved.extra["phase_center_translation_json"])
+        self.assertNotIn("total_offset_m", record)   # the phase center is now that of the exact reference
+        self.assertIsNone(source_frame(dataset().range_calibrate(ones, ones, 0.0)))
+
+    def test_two_declarations_of_the_same_axes(self):
+        sentri, drawing = dataset(SENTRI), dataset(DRAWING)
+        for first, second in ((sentri, drawing), (drawing, sentri)):
+            low, high = (crop_dataset(grid, frequency_range=bounds) for grid, bounds in (
+                (first, (8.0, 10.0)), (second, (10.1, 12.0))))
+            for name, result, level in (
+                    ("sum", first.coherent_add(second), 2.0),
+                    ("sum of three", first.coherent_add_many(second, first), 3.0),
+                    ("mean", RcsGrid.stitch_many(first, second, policy="coherent-mean"), 1.0),
+                    ("priority", RcsGrid.stitch_many(first, second, policy="priority-first"), 1.0),
+                    ("join", RcsGrid.join_many(low, high), 1.0)):
+                with self.subTest(name, first=first.extra["phase_reference"]):
+                    np.testing.assert_allclose(np.abs(result.rcs), level, atol=1e-9)
+                    self.check(result)
+        # The same text in all inputs stays, so nothing else has to be recorded.
+        self.assertNotIn("phase_center_translation_json", sentri.coherent_add(sentri).extra)
+        self.assertIsNone(source_frame(sentri.coherent_add(dataset())))
+
+    def test_merged_ghost_2d_files_keep_their_axes(self):
+        whole = dataset(GHOST_2D, channels=("VV",))
+        for start in (16, 10):  # without and with common frequencies
+            low = crop_dataset(whole, frequencies=FREQUENCY[:16])
+            high = crop_dataset(whole, frequencies=FREQUENCY[start:])
+            for policy in ("priority-first", "priority-last", "coherent-mean", "power-mean"):
+                with self.subTest(policy, common=16 - start):
+                    merged = RcsGrid.stitch_many(low, high, policy=policy)
+                    self.assertEqual(source_frame(merged), GHOST_FRAME)
+                    if merged.phase_coverage() == "full":
+                        np.testing.assert_allclose(peak(merged), POINT, atol=0.008)
+        self.assertIsNone(source_frame(RcsGrid.stitch_many(low, dataset(), policy="priority-first")))
+
+    def test_swapped_angles_declare_no_body_axes(self):
+        ones = dataset(SENTRI, TURN[:3], field=np.ones((1, 1), dtype=complex))
+        moved = translate_phase_center(dataset({}, TURN[:3]), x_m=0.1, y_m=0.0, z_m=0.0)
+        for name, grid, frame in (
+                ("SENTRi", dataset(SENTRI, TURN[:3]), VEHICLE_FRAME),
+                ("drawing", dataset(DRAWING, TURN[:3]), VEHICLE_FRAME),
+                ("in the units", dataset(DRAWING, TURN[:3], units={"phase_reference": DRAWING["phase_reference"]}),
+                 VEHICLE_FRAME),
+                ("GHOST 2-D", dataset(GHOST_2D, TURN[:3], channels=("VV",)), GHOST_FRAME),
+                ("Phase Center", moved, VEHICLE_FRAME),
+                ("Range Cal", dataset(SENTRI, TURN[:3]).range_calibrate(ones, ones, 0.0), VEHICLE_FRAME)):
+            swapped = grid.swap_elevation_azimuth()
+            with tempfile.TemporaryDirectory() as folder:
+                saved = RcsGrid.load(swapped.save(str(Path(folder) / "swapped.grim")))
+            for step, result in (("swap", swapped), ("crop", crop_dataset(swapped, frequency_range=(8.0, 10.0))),
+                                 ("CSV", through_csv(swapped)[0]), (".grim", saved)):
+                with self.subTest(name, step=step):
+                    self.assertIsNone(source_frame(result))
+                    back = result.swap_elevation_azimuth()
+                    self.assertEqual(source_frame(back), frame)
+            with self.subTest(name, step="back"):
+                back = swapped.swap_elevation_azimuth()
+                for key in ("phase_reference", "complex_field_domain", "phase_center_translation_json"):
+                    self.assertEqual(back.extra.get(key), grid.extra.get(key))
+
+    def test_phase_center_reads_swapped_angles_from_their_axes(self):
+        offset = dict(x_m=0.1, y_m=-0.05, z_m=0.2)
+        for extra in (SENTRI, GHOST_2D):
+            with self.subTest(sorted(extra)):
+                grid = dataset(extra, TURN[:5], channels=("VV",))
+                moved = translate_phase_center(grid.swap_elevation_azimuth(), **offset)
+                self.assertIsNone(source_frame(moved))
+                back, wanted = moved.swap_elevation_azimuth(), translate_phase_center(grid, **offset)
+                np.testing.assert_allclose(back.rcs, wanted.rcs, atol=1e-6)
+                self.assertEqual(source_frame(back), source_frame(grid))
+        # Without a declaration nothing says that the swapped angles are the wrong ones.
+        grid = dataset({"phase_reference": "sphere center"}, TURN[:5]).swap_elevation_azimuth()
+        moved = translate_phase_center(grid, x_m=0.0, y_m=0.0, z_m=0.1)
+        ramp = np.exp(-4e9j * np.pi / C0 * 0.1 * FREQUENCY * np.sin(np.deg2rad(TURN[:5]))[:, None])
+        np.testing.assert_allclose(moved.rcs[0, :, :, 0], grid.rcs[0, :, :, 0] * ramp, atol=1e-6)
+
+
+class RangeLaw(unittest.TestCase):
+    def test_a_table_keeps_the_law_and_the_field_domain(self):
+        for name, extra, expected in (
+                ("positive", {"time_convention": "exp(+jwt)", "range_phase_convention": "S~exp(+j*2*k*R)"}, ("+jwt", 1)),
+                ("in another text", {"amplitude_convention": "field ~ exp(-j2kR)/R"}, (None, -1)),
+                ("not declared", {}, (None, None))):
+            with self.subTest(name):
+                table, header = through_csv(dataset(extra, TURN[:2]))
+                self.assertEqual(plot_phase_conventions(table), expected)
+                self.assertEqual("range_phase_convention" in header, bool(extra))
+        table, _header = through_csv(dataset(GHOST_2D, TURN[:2], channels=("VV",)))
+        self.assertEqual(source_frame(table), GHOST_FRAME)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "power.csv"
+            write_flat_csv(dataset({"range_phase_convention": "exp(+j2kR)"}, TURN[:2]), path)
+            self.assertNotIn("range_phase_convention", path.read_text(encoding="utf-8"))
+
+    def test_operations_keep_the_law(self):
+        extra = {"time_convention": "exp(+jwt)", "range_phase_convention": "S~exp(+j*2*k*R)"}
+        grid, other = dataset(extra, TURN[:4]), dataset({**extra, "range_phase_convention": "exp(-j2kR)"}, TURN[:4])
+        for name, result in (
+                ("crop", crop_dataset(grid, frequency_range=(8.0, 10.0))), ("sum", grid.coherent_add(grid)),
+                ("mean", RcsGrid.stitch_many(grid, grid, policy="coherent-mean")),
+                ("join", RcsGrid.join_many(grid.axis_crop(azimuths=TURN[:2]), grid.axis_crop(azimuths=TURN[2:4])))):
+            with self.subTest(name):
+                self.assertEqual(plot_phase_conventions(result), ("+jwt", 1))
+        self.assertEqual(plot_phase_conventions(grid.coherent_add(other)), ("+jwt", None))
+        table, _header = through_csv(grid)
+        self.assertEqual(plot_phase_conventions(grid.coherent_add(table)), ("+jwt", 1))
+        self.assertEqual(plot_phase_conventions(grid.coherent_add(dataset({}, TURN[:4]))), (None, None))
+
+    def test_phase_center_follows_the_declared_law(self):
+        azimuth, offset = TURN[::9], (0.1, -0.05)
+        look = np.deg2rad(azimuth)[:, None]
+
+        def field(x, y, sign):
+            return np.exp(sign * 4e9j * np.pi / C0 * FREQUENCY * (x * np.cos(look) + y * np.sin(look)))
+        for time in ("exp(+jwt)", "exp(-jwt)", None):
+            for law in (1, -1, None):
+                # The range to a point is the opposite of its distance toward the radar.
+                sign = -law if law else -1 if time == "exp(-jwt)" else 1
+                extra = {"time_convention": time} if time else {}
+                if law:
+                    extra["range_phase_convention"] = "exp(+j2kR)" if law > 0 else "exp(-j2kR)"
+                with self.subTest(time=time, law=law):
+                    grid = dataset(extra, azimuth, field=field(*POINT, sign))
+                    moved = translate_phase_center(grid, x_m=offset[0], y_m=offset[1], z_m=0.0)
+                    np.testing.assert_allclose(
+                        moved.rcs[:, 0, :, 0], field(POINT[0] - offset[0], POINT[1] - offset[1], sign), atol=1e-6)
+                    self.assertEqual(plot_phase_conventions(moved)[0], time and time[4:-1])
+                    record = json.loads(moved.extra["phase_center_translation_json"])
+                    self.assertEqual(record["time_convention"], time or "exp(+jwt)")
+                    mirrored = law is not None and (law > 0) != (time == "exp(-jwt)")
+                    self.assertEqual(source_frame(moved), None if mirrored else VEHICLE_FRAME)
+        both = dataset({"range_phase_convention": "exp(+j2kR)", "phase_law": "exp(-j2kR)"}, azimuth)
+        with self.assertRaisesRegex(ValueError, "contradictory two-way range-phase"):
+            translate_phase_center(both, x_m=0.1, y_m=0.0, z_m=0.0)
+
+    def test_both_mirrored_pairs_of_laws_are_noted(self):
+        for time in ("exp(+jwt)", "exp(-jwt)"):
+            for law in ("exp(+j2kR)", "exp(-j2kR)"):
+                grid = dataset({"time_convention": time, "range_phase_convention": law}, np.arange(-5.0, 6.0))
+                mirrored = (time == "exp(+jwt)") == (law == "exp(+j2kR)")
+                with self.subTest(time=time, law=law):
+                    notes = []
+                    _range_convention(grid, notes=notes)
+                    image = form_isar(grid)[0][0]["isar_metadata_notes"]
+                    for texts in (notes, image):
+                        self.assertEqual(any("may be mirrored" in text for text in texts), mirrored, texts)
+                    turned = []
+                    _range_convention(grid, flip_y=True, notes=turned)
+                    turned += form_isar(grid, flip_x=True, flip_y=True)[0][0]["isar_metadata_notes"]
+                    self.assertFalse(any("may be mirrored" in text for text in turned))
+
+    def test_images_with_opposite_laws_are_not_compared(self):
+        def issues(*pair):
+            manifests = [{"source": {"units": {}, "metadata": extra}} for extra in pair]
+            return [text for text in comparison_issues(
+                manifests[0], {"image_contract": {"version": 1}}, manifests[1], {"image_contract": {"version": 1}})
+                if "range phase" in text]
+        away, toward = {"range_phase_convention": "exp(-j2kR)"}, {"range_phase_convention": "exp(+j2kR)"}
+        negative_time = {"time_convention": "exp(-jwt)"}
+        self.assertTrue(issues(away, toward))
+        self.assertTrue(issues({}, toward))
+        self.assertFalse(issues(away, {}))
+        self.assertFalse(issues(toward, toward))
+        self.assertFalse(issues(away, {**toward, **negative_time}))
+        self.assertTrue(issues(toward, {**toward, **negative_time}))
+
+
+class Ratio(unittest.TestCase):
+    def test_a_ratio_has_no_v_direction(self):
+        channels = ["VV", "VH", "HV", "HH"]
+        ones = np.ones((4, 1, 1, 4), dtype=complex)
+
+        def grid(basis):
+            return RcsGrid([0.0, 90.0, 180.0, 270.0], [0.0], [10.0], channels, rcs=ones.copy(),
+                           units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"},
+                           extra={"polarization_basis": basis})
+        for basis in ("earth V/H", CONIC_VH_BASIS_CONVENTION):
+            ratio = coherent_divide(grid(basis), grid(basis)).convert_wedge_to_conic()
+            np.testing.assert_allclose(ratio.rcs, ones)
+            self.assertEqual(ratio._declared_scalar_metadata("polarization_basis"), CONIC_VH_BASIS_CONVENTION)
+        np.testing.assert_allclose(grid("earth V/H").convert_wedge_to_conic().rcs[0, 0, 0], [1.0, -1.0, -1.0, 1.0])
+
+
+if __name__ == "__main__":
+    unittest.main()

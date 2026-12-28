@@ -1,4 +1,4 @@
-"""Flakes and fibres in the mixing rules against exact limits and defining equations."""
+"""Flakes and fibers in the mixing rules against exact limits and defining equations."""
 import math
 import unittest
 
@@ -7,7 +7,7 @@ import numpy as np
 from ibc.compute import (MIX_RULES, MaterialTable, MixComponent, UncertaintyConfig, combine_mix,
                          mix_material_tables, mix_model_advisories)
 from ibc.design_search import MixSearchRequest, build_mix_display, run_mix_search
-from ibc.particle_shape import (FIBRE, FLAKE, IN_PLANE, RANDOM, SPHERES, ParticleShape, bruggeman,
+from ibc.particle_shape import (FIBER, FLAKE, IN_PLANE, RANDOM, SPHERES, ParticleShape, bruggeman,
                                 component_shape, depolarization_factor, maxwell_garnett, shape_fields)
 
 RNG = np.random.default_rng(4)
@@ -41,7 +41,7 @@ class DepolarizationFactor(unittest.TestCase):
         self.assertLess(depolarization_factor(1e4), 1e-6)
 
     def test_weights_and_factors_are_complete(self):
-        for kind in (FLAKE, FIBRE):
+        for kind in (FLAKE, FIBER):
             terms = ParticleShape(kind, 20).factors()
             self.assertAlmostEqual(sum(w for w, _ in terms), 1.0)
             self.assertAlmostEqual(3*sum(w*n for w, n in terms), 1.0)
@@ -59,10 +59,10 @@ class MaxwellGarnett(unittest.TestCase):
         flat = one(maxwell_garnett, (host, filler), [0.7, 0.3], [SPHERES, ParticleShape(FLAKE, 1e4, IN_PLANE)])
         self.assertLess(abs(flat - (0.7*host + 0.3*filler))/abs(flat), 2e-3)
 
-    def test_long_flat_fibres_average_the_two_exact_directions(self):
-        """Dilute fibres: arithmetic mean along them, 2-D dipoles across them."""
+    def test_long_flat_fibers_average_the_two_exact_directions(self):
+        """Dilute fibers: arithmetic mean along them, 2-D dipoles across them."""
         host, filler, f = 2.5, 9 - 4j, 1e-4
-        flat = one(maxwell_garnett, (host, filler), [1 - f, f], [SPHERES, ParticleShape(FIBRE, 1e4, IN_PLANE)])
+        flat = one(maxwell_garnett, (host, filler), [1 - f, f], [SPHERES, ParticleShape(FIBER, 1e4, IN_PLANE)])
         slope = ((filler - host) + 2*host*(filler - host)/(filler + host))/2
         self.assertLess(abs((flat - host)/f - slope)/abs(slope), 1e-3)
 
@@ -109,7 +109,7 @@ class Bruggeman(unittest.TestCase):
         rng, worst = np.random.default_rng(1), 0.0
         for _ in range(300):
             host, filler, f = rng.uniform(1, 10), -10**rng.uniform(0, 2), rng.uniform(0.02, 0.98)
-            shape = ParticleShape(FLAKE if rng.random() < 0.5 else FIBRE, 10**rng.uniform(0.3, 3))
+            shape = ParticleShape(FLAKE if rng.random() < 0.5 else FIBER, 10**rng.uniform(0.3, 3))
             terms = [(share*w, n, z) for z, share, s in ((host, 1 - f, SPHERES), (filler - 1e-9j*abs(filler), f, shape))
                      for w, n in s.factors()]
             poly = np.zeros(1, complex)
@@ -145,7 +145,7 @@ class Bounds(unittest.TestCase):
     def test_random_mixtures_obey_the_hashin_shtrikman_bounds(self):
         host, filler = 2.0, 60.0
         for rule in (maxwell_garnett, bruggeman):
-            for kind in (FLAKE, FIBRE):
+            for kind in (FLAKE, FIBER):
                 for aspect in (1, 3, 30, 3000):
                     for f in (0.05, 0.3, 0.6, 0.95):
                         got = one(rule, (host, filler), [1 - f, f], [SPHERES, ParticleShape(kind, aspect)])
@@ -212,10 +212,12 @@ class Recipes(unittest.TestCase):
     def test_recipe_fields_round_trip(self):
         self.assertEqual(component_shape({}), SPHERES)
         self.assertEqual(shape_fields(SPHERES), {})
-        for shape in (ParticleShape(FLAKE, 12.5), ParticleShape(FIBRE, 200, IN_PLANE)):
+        for shape in (ParticleShape(FLAKE, 12.5), ParticleShape(FIBER, 200, IN_PLANE)):
             self.assertEqual(component_shape(shape_fields(shape)), shape)
+        earlier = dict(shape='fibre', aspect=200, orientation=IN_PLANE)
+        self.assertEqual(shape_fields(component_shape(earlier)), {**earlier, 'shape': 'fiber'})
         for bad in (dict(shape='cube'), dict(shape=FLAKE, aspect=0.5), dict(shape=FLAKE, aspect=math.nan),
-                    dict(shape=FIBRE, aspect=5, orientation='up')):
+                    dict(shape=FIBER, aspect=5, orientation='up')):
             with self.assertRaises(ValueError):
                 component_shape(bad)
 

@@ -10,17 +10,19 @@ from __future__ import annotations
 import numpy as np
 from scipy.fft import ifft, next_fast_len
 
+from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, tolerance
+
 from .quality import C0
 
 
 def geometry(azimuth_degrees, frequency_hz, elevation_degrees, half=None, center=None):
     az, freq = np.asarray(azimuth_degrees, float), np.asarray(frequency_hz, float)
     az = np.unique(az)
-    if len(az) > 1 and np.isclose(np.ptp(az), 360., atol=1e-8, rtol=0):
+    if len(az) > 1 and abs(np.ptp(az) - 360.) <= tolerance(360.):
         az = az[:-1]
     if len(az) < 2:
         raise ValueError('Backprojection requires at least two distinct look directions; 0° and 360° are the same look.')
-    if np.ptp(az) > 360. + 1e-8:
+    if np.ptp(az) > 360.:
         raise ValueError('Select at most one azimuth revolution for coherent imaging.')
     steps = np.diff(az)
     full_circle = len(az) >= 3 and 360 - np.ptp(az) <= 1.5 * np.median(steps) + 1e-8
@@ -67,7 +69,7 @@ def _kernel(offset):
 
 
 class _FourierAxis:
-    """One uniform, origin-centred image axis of a nonuniform Fourier sum."""
+    """One uniform, origin-centered image axis of a nonuniform Fourier sum."""
 
     def __init__(self, axis):
         self.count = len(axis)
@@ -80,7 +82,7 @@ class _FourierAxis:
             _KERNEL_NODE_WEIGHTS * _KERNEL_WIDTH / 2 * _kernel(nodes))
 
     def stencil(self, wavenumber):
-        """Grid points and weights for samples at ``wavenumber`` radians per metre."""
+        """Grid points and weights for samples at ``wavenumber`` radians per meter."""
         position = wavenumber * self.spacing * self.size / (2 * np.pi)
         points = np.ceil(position - _KERNEL_WIDTH / 2).astype(np.int64)[:, None] + np.arange(_KERNEL_WIDTH)
         return points % self.size, _kernel(position[:, None] - points)
@@ -121,7 +123,7 @@ class PolarSum:
                       (values[:, :, None] * wy[:, None, :]).ravel())
 
     def image(self, workers=None):
-        """Transform the grid in place; the accumulator is empty afterwards."""
+        """Transform the grid in place; the accumulator is empty afterward."""
         grid, self.grid = self.grid.reshape(self.x.size, self.y.size), None
         half = self.x.transform(grid, 0, workers)
         del grid
@@ -164,16 +166,16 @@ def form_band(params, indices, plan, resident_bytes=0):
     from GRIM_Backend.plotting.modes import isar_mode as core
     dataset, freq = params['dataset'], np.asarray(params['freq_hz'])
     cancel, progress = params.get('cancel_check'), params.get('progress')
-    az = core._angle_values_to_degrees(dataset, 'azimuth', np.asarray(dataset.azimuths)[indices])
+    # A closing endpoint is the look stored first, counted once. The body frame
+    # turns azimuth around, so go by the stored positions.
+    ids = np.sort(np.asarray(indices))
+    az = core._angle_values_to_degrees(dataset, 'azimuth', np.asarray(dataset.azimuths)[ids])
+    first = distinct_directions(az, every_turn=params.get('az_center_deg') is not None)
+    az, ids = az[first], ids[first]
     if params.get('az_center_deg') is not None:
         az = core._unwrap_degrees(az, params['az_center_deg'])
     order = np.argsort(az, kind='stable')
-    az, ids = az[order], np.asarray(indices)[order]
-    # A stored closing revolution endpoint is the same look, counted once.
-    keep = np.r_[True, np.diff(az) > 1e-8]
-    if len(az) > 2 and np.isclose(az[-1] - az[0], 360., atol=1e-8, rtol=0):
-        keep[-1] = False
-    az, ids = az[keep], ids[keep]
+    az, ids = az[order], ids[order]
     theta, center, circular, factor, axes, resolution, radius = geometry(
         az, freq, params.get('elevation_deg', 0.), params.get('scene_half_extent_m'), params.get('az_center_deg'))
     x, y = axes

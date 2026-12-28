@@ -19,6 +19,7 @@ from GRIM_Backend.datasets.work_control import checkpoint
 from GRIM_Backend.io.text_storage import discover_coordinates, text_reader
 
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
+from GRIM_Backend.datasets.phase_conventions import declared_range_phase_sign
 from GRIM_Backend.io.samples import construct_parsed_grid, parsed_sample_memory
 
 _CSV_BLOCK_CELLS = 65_536
@@ -392,6 +393,22 @@ def _phase_center_cells(grid):
     return (convention, offset) if convention else ()
 
 
+# Written only with phase, and only for data that declares them. They decide the
+# side of the range origin on which a return appears. Older readers ignore them.
+_RANGE_LAW_COLUMNS = ("range_phase_convention", "complex_field_domain")
+
+
+def _range_law_cells(grid):
+    """The declared two-way range law and the field domain, or ``()`` without either."""
+    try:
+        sign = declared_range_phase_sign(grid)
+    except (AttributeError, ValueError):   # no declarations, or contradictory ones
+        sign = None
+    law = "" if sign is None else "exp({}j2kR)".format("+" if sign > 0 else "-")
+    cells = (law, _declared_grid_metadata(grid, "complex_field_domain"))
+    return cells if any(cells) else ()
+
+
 def _phase_center_record(convention, offset, time_convention):
     """Rebuild the Phase Center record from its CSV columns."""
     record = {"schema": "grim.phase-center-translation.v1", "direction_convention": convention}
@@ -401,7 +418,7 @@ def _phase_center_record(convention, offset, time_convention):
         except ValueError:
             values = []
         if len(values) != 3 or not np.all(np.isfinite(values)):
-            raise ValueError("phase_center_offset_m must be three finite numbers in metres, not {!r}".format(offset))
+            raise ValueError("phase_center_offset_m must be three finite numbers in meters, not {!r}".format(offset))
         record["total_offset_m"] = values
     if time_convention:
         record["time_convention"] = time_convention
@@ -596,6 +613,7 @@ def _write_flat_csv_direct(
     time_convention = "" if simple else _declared_grid_metadata(grid, "time_convention")
     phase_reference = "" if simple else _declared_grid_metadata(grid, "phase_reference")
     phase_center = () if simple else _phase_center_cells(grid)
+    range_law = () if simple or not include_phase else _range_law_cells(grid)
     phase_wrap = _canonical_phase_wrap((getattr(grid, "units", {}) or {}).get(
         "phase_wrap", "-180_180"
     ))
@@ -623,7 +641,8 @@ def _write_flat_csv_direct(
         "great_circle_coordinate_convention", "angular_roll_deg",
         "angular_tilt_deg", "polarization_basis", "time_convention",
         "phase_reference", "phase_wrap",
-    ] + list(_PHASE_CENTER_COLUMNS if phase_center else ()) + magnitude_columns
+    ] + list(_PHASE_CENTER_COLUMNS if phase_center else ()) + list(
+        _RANGE_LAW_COLUMNS if range_law else ()) + magnitude_columns
     if include_phase:
         header.append("phase_deg")
     if simple:
@@ -660,7 +679,7 @@ def _write_flat_csv_direct(
                 labels=[quantity, log_unit, angular_coordinate_system,
                         gc_convention, _finite_csv_number(angular_roll_deg),
                         _finite_csv_number(angular_tilt_deg), polarization_basis,
-                        time_convention, phase_reference, phase_wrap, *phase_center],
+                        time_convention, phase_reference, phase_wrap, *phase_center, *range_law],
                 **({"simple": True} if simple else {}),
             )
     return path
@@ -964,6 +983,8 @@ def _load_flat_table(source, grid_class, c0, *, _estimate_only=False, declared_u
             "phase_wrap": set(),
             "direction_convention": set(),
             "phase_center_offset_m": set(),
+            "range_phase_convention": set(),
+            "complex_field_domain": set(),
         }
         record_count = 0
         azimuth_values = set()
@@ -1133,6 +1154,9 @@ def _load_flat_table(source, grid_class, c0, *, _estimate_only=False, declared_u
     direction_convention, phase_center_offset = (
         str(_one_value(metadata_sets[name], label, default="") or "").strip()
         for name, label in zip(_PHASE_CENTER_COLUMNS, ("direction conventions", "phase-center offsets")))
+    range_law = {
+        name: str(_one_value(metadata_sets[name], label, default="") or "").strip()
+        for name, label in zip(_RANGE_LAW_COLUMNS, ("range phase laws", "complex-field domains"))}
 
     axis_lengths = (
         len(azimuth_values),
@@ -1273,6 +1297,7 @@ def _load_flat_table(source, grid_class, c0, *, _estimate_only=False, declared_u
     }
     if str(phase_reference or "").strip():
         extra["phase_reference"] = str(phase_reference).strip()
+    extra.update((name, text) for name, text in range_law.items() if text)
     if direction_convention:
         extra["phase_center_translation_json"] = _phase_center_record(
             direction_convention, phase_center_offset, str(time_convention or "").strip())

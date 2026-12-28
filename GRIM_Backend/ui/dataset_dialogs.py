@@ -189,7 +189,7 @@ class CropDialog(QDialog):
             "Use Regrid when a specific coordinate grid is required."
         )
         note.setWordWrap(True)
-        note.setStyleSheet("color: gray;")
+        note.setObjectName("hint")
         layout.addWidget(note)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -281,7 +281,7 @@ class RegridDialog(QDialog):
 
         self._summary = QLabel()
         self._summary.setWordWrap(True)
-        self._summary.setStyleSheet("color: gray;")
+        self._summary.setObjectName("hint")
         layout.addWidget(self._summary)
         self._axis.currentIndexChanged.connect(self._load_axis_defaults)
         for spin in (self._spin_start, self._spin_stop, self._spin_step):
@@ -416,7 +416,7 @@ class JoinDialog(QDialog):
 
         self._policy_help = QLabel()
         self._policy_help.setWordWrap(True)
-        self._policy_help.setStyleSheet("color: gray;")
+        self._policy_help.setObjectName("hint")
         layout.addWidget(self._policy_help)
         self._policy.currentIndexChanged.connect(self._update_help)
         self._update_help()
@@ -438,7 +438,7 @@ class JoinDialog(QDialog):
             "must therefore use the same units (for example, all degrees and GHz)."
         )
         tolerance_help.setWordWrap(True)
-        tolerance_help.setStyleSheet("color: gray;")
+        tolerance_help.setObjectName("hint")
         layout.addWidget(tolerance_help)
         self._tolerance_help = tolerance_help
 
@@ -487,100 +487,6 @@ class JoinDialog(QDialog):
             "policy": str(self._policy.currentData()),
             "tol": float(self._tolerance.value()),
         }
-
-class DatasetAuditDialog(QDialog):
-    """Scrollable, copyable presentation of one or more audit reports."""
-
-    def __init__(self, reports, parent=None) -> None:
-        super().__init__(parent)
-        self.setWindowTitle("Dataset Audit")
-        self.resize(760, 600)
-        layout = QVBoxLayout(self)
-        summary = QLabel(
-            "Read-only audit: no samples or metadata were changed. FAIL indicates an "
-            "invalid dataset; WARN identifies a condition worth reviewing."
-        )
-        summary.setWordWrap(True)
-        layout.addWidget(summary)
-        text = QPlainTextEdit()
-        text.setReadOnly(True)
-        text.setLineWrapMode(QPlainTextEdit.NoWrap)
-        text.setPlainText(self._format_reports(reports))
-        layout.addWidget(text, 1)
-        self.report_text = text
-        buttons = QDialogButtonBox(QDialogButtonBox.Close)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
-
-    @staticmethod
-    def _format_reports(reports) -> str:
-        status_labels = {
-            "ok": "PASS",
-            "pass": "PASS",
-            "warning": "WARN",
-            "warn": "WARN",
-            "error": "FAIL",
-            "fail": "FAIL",
-        }
-
-        def render_value(value) -> str:
-            if isinstance(value, float):
-                return f"{value:.9g}"
-            if isinstance(value, bool):
-                return "yes" if value else "no"
-            if value is None:
-                return "not available"
-            return str(value)
-
-        def append_mapping(lines, mapping, indent: int) -> None:
-            prefix = " " * indent
-            for key in sorted(mapping):
-                value = mapping[key]
-                label = str(key).replace("_", " ")
-                if isinstance(value, dict):
-                    lines.append(f"{prefix}{label}:")
-                    append_mapping(lines, value, indent + 2)
-                else:
-                    lines.append(f"{prefix}{label}: {render_value(value)}")
-
-        blocks: list[str] = []
-        for name, report in reports:
-            raw_status = str(report.get("status", "unknown")).strip().lower()
-            status = status_labels.get(raw_status, "WARN")
-            lines = [f"{name}", f"Status: {status}"]
-            for key, heading in (
-                ("errors", "Errors"),
-                ("warnings", "Warnings"),
-                ("info", "Information"),
-            ):
-                values = report.get(key) or []
-                if values:
-                    lines.append(f"{heading}:")
-                    for value in values:
-                        if not isinstance(value, dict):
-                            lines.append(f"  - {value}")
-                            continue
-                        code = str(value.get("code", "issue")).replace("_", " ")
-                        message = str(value.get("message", ""))
-                        details = {
-                            detail_key: detail_value
-                            for detail_key, detail_value in value.items()
-                            if detail_key not in {"code", "message"}
-                        }
-                        suffix = ""
-                        if details:
-                            suffix = "; " + ", ".join(
-                                f"{str(detail_key).replace('_', ' ')}="
-                                f"{render_value(detail_value)}"
-                                for detail_key, detail_value in sorted(details.items())
-                            )
-                        lines.append(f"  - [{code}] {message}{suffix}")
-            metrics = report.get("metrics") or {}
-            if metrics:
-                lines.append("Metrics:")
-                append_mapping(lines, metrics, 2)
-            blocks.append("\n".join(lines))
-        return "\n\n".join(blocks)
 
 class DatasetProvenanceDialog(QDialog):
     """Copyable, bounded view of lineage and metadata for selected rows."""
@@ -1149,7 +1055,7 @@ class MedianizeDialog(QDialog):
     """Pick the sliding-window parameters for a median smoothing pass along
     the azimuth axis.
 
-    Window = full azimuth width of each window (degrees), centerd on each
+    Window = full azimuth width of each window (degrees), centered on each
     output sample. Slide = step between adjacent window centers (degrees).
     Slide < window gives overlap (heavier smoothing, denser output); slide =
     window gives non-overlapping bins; slide > window subsamples the input.

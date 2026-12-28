@@ -18,7 +18,7 @@ from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest, PlotResult, ch
 from GRIM_Backend.plotting.image_grid import native_sample_width
 from GRIM_Backend.plotting.low_plots import colorbar_gap, need_height, panel_title
 
-from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
+from GRIM_Backend.datasets.phase_conventions import mirrored_range_note, mirrors_range, plot_phase_conventions
 from . import common
 from .isar_mode import (
     _MAX_INTERP_COMPLEX_CELLS,
@@ -248,14 +248,8 @@ def _range_display_grid(azimuths, ranges, image, *, azimuth_width, max_side, ret
 def _range_convention(dataset, *, flip_y=False, notes=None):
     """Resolve time normalization while leaving display flips to the user."""
     time_sign, range_sign = plot_phase_conventions(dataset, notes=notes)
-    # Negative-time phasors are conjugated before the IFFT. A positive range
-    # law in that convention therefore already becomes the canonical law.
-    if range_sign == 1 and time_sign != "-jwt" and not flip_y and notes is not None:
-        notes.append(
-            "dataset explicitly declares S~exp(+j*2*k*R), while the default range "
-            "axis assumes S~exp(-j*2*k*R); target positions may be mirrored. "
-            "The selected Flip Y setting is preserved."
-        )
+    if mirrors_range(time_sign, range_sign) and not flip_y and notes is not None:
+        notes.append(mirrored_range_note(time_sign, range_sign, "range axis assumes", "Flip Y setting is"))
     return time_sign
 
 
@@ -318,7 +312,7 @@ def render(self) -> None:
             skipped.append(name)
             continue
         for axis, attr in (("azimuth", "azimuths"), ("frequency", "frequencies")):
-            values = np.asarray(getattr(dataset, attr)[indices[axis]], dtype=float)
+            values = common.selected_axis_values(reference, dataset, axis, indices[axis], selected[axis])
             order = np.argsort(values)
             if not np.all(np.isfinite(values)) or np.any(np.diff(values[order]) <= 0):
                 self.status.showMessage(f"{name}: {axis} samples must be finite and strictly increasing.")
@@ -347,7 +341,8 @@ def render(self) -> None:
     request = PlotRequest("az_vs_range", reference, tuple(plans),
         scale=self._plot_scale_mode(), options={**window_options,
             "unit_name": unit_name, "unit_scale": unit_scale,
-            "flip_y": flip_y, "skipped": skipped})
+            "flip_y": flip_y, "skipped": skipped},
+        selectors={"azimuth": selected["azimuth"]})
 
     def publish(result):
         _display(self, result)
@@ -393,7 +388,8 @@ def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
         # usable-row check below without any real phase history.
         raise ValueError("Range processing requires phase; this dataset stores power only.")
     azimuth, elevation, frequency, polarization = plan.selection
-    az_values = common.values_for_display(request.reference, dataset, "azimuth", dataset.azimuths[azimuth])
+    az_values = common.selected_axis_values(
+        request.reference, dataset, "azimuth", azimuth, request.selectors.get("azimuth"))
     freq_hz = np.asarray(dataset.frequencies[frequency], dtype=float) * _unit_to_hz_scale(
         str(dataset.units.get("frequency", "")))
     target = np.asarray(frequency_plan["target"], dtype=float)
@@ -521,7 +517,7 @@ def _display(self, result):
         notes.append("Skipped: " + ", ".join(result.skipped))
     self._last_az_vs_range_generation = getattr(self, "_plot_render_generation", 0)
     self._show_plot_status(f"Az vs Down-Range updated ({len(panels)} panel(s))." +
-                           (" — " + " | ".join(dict.fromkeys(notes)) if notes else ""))
+                           (" — " + " | ".join(dict.fromkeys(notes)) if notes else ""), drawn=True)
 
 
 def _draw_panel(self, request, plan, panel, ax, vmin, vmax):

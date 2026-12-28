@@ -50,7 +50,7 @@ VALIDATE_BOR_HALF_PROFILE = True
 AXIS_TOLERANCE = 1.0e-10
 
 # A valid BoR exterior must be drawn from its +z axis endpoint toward its -z
-# axis endpoint.  If an already connected profile is backwards, setting this
+# axis endpoint.  If an already connected profile is backward, setting this
 # true reverses every segment's primitive order and endpoint direction.
 # CAUTION: this also reverses the physical direction of any impedance taper.
 REVERSE_EACH_SEGMENT = False

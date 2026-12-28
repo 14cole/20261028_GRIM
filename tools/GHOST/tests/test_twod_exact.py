@@ -15,7 +15,7 @@ from ghost_backend.validation import cylinder, sphere
 # A wave loses about 40 dB on its way through the absorber and back.
 ABSORBER, CORE = (6-5j, 1.6-1.2j), (2.5-.05j, 1.)
 TABLES = 'IBCS_Resistances:\n1 constant 150 80 0 0\n\nDielectrics:\n1 6 -5 1.6 -1.2\n2 2.5 -0.05 1 0\n'
-OUTER, INNER, CENTRE, FREQUENCY = .05, .044, np.array([.03, -.05]), 8.     # metres and GHz; off centre, so that phases count
+OUTER, INNER, CENTER, FREQUENCY = .05, .044, np.array([.03, -.05]), 8.     # meters and GHz; off center, so that phases count
 # name: (segments as (properties, radius), core and layers of the series)
 BODIES = {
     'metal': ([('2 -5 0 0 0', OUTER)], (OUTER,), []),
@@ -33,7 +33,7 @@ def geometry(name, sides=512):
     angles = np.pi-2*np.pi*np.arange(sides+1)/sides
     for i, (properties, radius) in enumerate(BODIES[name][0]):
         # A polygon with the circle's area.
-        points = CENTRE+radius*np.sqrt((2*np.pi/sides)/np.sin(2*np.pi/sides))*np.column_stack((np.cos(angles), np.sin(angles)))
+        points = CENTER+radius*np.sqrt((2*np.pi/sides)/np.sin(2*np.pi/sides))*np.column_stack((np.cos(angles), np.sin(angles)))
         points[-1] = points[0]
         text += 'Segment: part{} {}\nproperties: {}\n'.format(i, properties.split()[0], properties)
         text += ''.join('{:.15g} {:.15g} {:.15g} {:.15g}\n'.format(*a, *b) for a, b in zip(points, points[1:]))
@@ -43,7 +43,7 @@ def geometry(name, sides=512):
 def exact(name, incident, observed):
     """Amplitudes by angle for VV (TE) and HH (TM), with the phase of a body beside the origin."""
     a, b = np.radians(incident), np.radians(observed)
-    path = CENTRE[0]*(np.cos(a)+np.cos(b))+CENTRE[1]*(np.sin(a)+np.sin(b))
+    path = CENTER[0]*(np.cos(a)+np.cos(b))+CENTER[1]*(np.sin(a)+np.sin(b))
     phase = np.exp(2j*np.pi*FREQUENCY*1e9/cylinder.C0*path)
     return np.array([[cylinder.layered_cylinder_amplitude(*BODIES[name][1:], FREQUENCY*1e9, pol, turn) for turn in observed-incident]
                      for pol in ('TE', 'TM')])*phase
@@ -79,7 +79,7 @@ class ExactCylinders(unittest.TestCase):
 
 
 class Series(unittest.TestCase):
-    """The series themselves, at 10 GHz and in metres."""
+    """The series themselves, at 10 GHz and in meters."""
     def test_values_computed_with_forty_digits(self):
         # From a series written apart from GHOST's, with mpmath: J and Y, 40 digits more than the absorption takes away.
         for core, layers, te, tm in (

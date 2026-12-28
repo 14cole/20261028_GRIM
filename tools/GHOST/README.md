@@ -7,7 +7,7 @@ Open `Launch_GHOST_GUI.bat` to start GHOST. For guided propagation and diffracti
 [traveling- and creeping-wave study](studies/surface_waves/README.md) and
 the [PEC cylinder step diffraction benchmark](studies/creeping_wave_step/README.md).
 
-BOR controls include a bounded coefficient cache for compressed solves. See
+See
 [BOR controls and angle conventions](BOR_PERFORMANCE.md) and the shared
 [driver workflow](#local-and-hpc-drivers) for local/HPC transfer.
 
@@ -15,13 +15,13 @@ BOR controls include a bounded coefficient cache for compressed solves. See
 | --- | --- |
 | `ghost_backend/twod/`, `bor/` | 2-D and body-of-revolution solvers. |
 | `ghost_backend/linalg/`, `compressed/` | Factorization, sweep reuse, matrix compression, and RAM forecasts. |
-| `ghost_backend/assembly/` | Feature placement, field combination, body estimates from a mesh, and assembly validation. |
+| `ghost_backend/assembly/` | Fields of lines and points on a body, and their coherent sum. |
 | `ghost_backend/io/` | Dataset loading, export, and filename operations. |
 | `ghost_backend/runs/`, `execution/`, `hpc/` | Run configuration, CPU resources, provenance, and batch scheduling. |
 | `ghost_backend/ui/` | Desktop geometry and solver controls. |
 | `ghost_backend/data_tools/` | Dataset subtraction, joining, renaming, conversion, and their GUI/CLI. |
-| `ghost_backend/geometry/` | Geometry loading, materials, mesh checks, rotation, sample geometries, and placement CSV templates. |
-| `ghost_backend/validation/` | Analytical references and runtime feature-comparison services. |
+| `ghost_backend/geometry/` | Geometry loading, materials, rotation, shadow tracing, and sample geometries. |
+| `ghost_backend/validation/` | Analytical references. |
 
 The GUI, local/HPC batch launchers, and standalone exploratory script are in
 `ghost_backend/`. Native source, libraries, and build tools are under
@@ -32,34 +32,51 @@ Batch drivers save new runs under `ghost_backend/results/rcs_runs` or
 configurations keep their selected destinations.
 
 Use the [backend folder map](#ghost-solver-and-feature-workflows) to find solvers, data I/O,
-geometry operations, feature assembly, and run management.
+geometry operations, feature fields, and run management.
 
 The 2D monostatic GUI defaults to the **Automatic** linear solver, corner grading, and
-**Find converged mesh automatically**. Threads and memory admission remain
+the **Automatic** mesh. Threads and memory admission remain
 automatic; completed frequencies are saved for recovery and export. Each
 new run computes fresh results. Geometry and material checks run automatically
 when **Run Solver** is pressed.
 
-On the Solver tab, choose the geometry, units, solver, and scattering mode in
-**Model**. Set frequencies and angles in **Sweep**, choose the file destination
+Load a `.geo` file with **Load** on the Geometry tab or **Browse…** on the Solver tab,
+or drop it on either one. Both tabs have the same geometry, and **Run Solver** solves it
+as it is on the Geometry tab, with changes that are not saved yet (`*` after the name).
+If another program has written the file again in the meantime, the run takes the new one,
+unless you changed the geometry in GHOST. **Save** suggests the name of the loaded file.
+
+On the Solver tab, choose the units, solver, and scattering mode in
+**Model**. The size of the body stands beside the units: a `.geo` file does not
+store its units, so check there that they are right. Set frequencies and angles in **Sweep**, choose the file destination
 in **Output**, and press **Run Solver**. Each completed frequency adds its curves
-to the plot. The counter beside the progress bar shows how many frequencies have
-finished and stays visible after the run. The `.grim` export contains the full
-frequency and angle grid. Use **Save .grim after solving** or **Export Last Result**.
-If you cancel after a frequency finishes, its curves stay on screen. Use
-**Advanced → Recover Completed Run** to open or export the saved partial result.
+to the plot. Each frequency has its own color; VV is a solid line and HH a dashed
+one. Above twelve frequencies a color bar replaces their names. The counter beside the progress bar shows how many frequencies have
+finished. The `.grim` export contains the full
+frequency and angle grid. Use **Save .grim** or **Export Last Result**.
+**Show in Plotting** plots the result on GRIM's Plotting tab, and saves it first if it is
+not saved yet. The entries are there again at the next start, except for the geometry and
+the output file. **Advanced** then opens by itself if a setting in it is not the usual one.
+
+**More** above the result has the accuracy and performance report, the boundary
+densities at the first frequency and azimuth, and **Open interrupted run…**. If you
+cancel after a frequency finishes, its curves stay on screen, and that last entry
+opens the partial result for export.
+
+You can load or edit another geometry while a run goes on. A result stays with its saved
+`.geo` file when you load another one. After an edit, solve again to export.
 
 For a 2D bistatic pattern, set **Scattering** to **Bistatic**. Choose the incident
-azimuths, then choose **List** or **Range** under **Observation azimuth (°)**.
+azimuths (0° at first; each one gets its own `.grim` file), then choose **List** or **Range** under **Observation azimuth (°)**.
 For example, an incidence of 0° and an observation range from 0° to 180° in
 1° steps gives 181 receiver directions per polarization. Each incidence shares
 its solved fields across all receiver directions. On a multi-frequency sweep,
 GHOST can run eligible frequencies together within the CPU, RAM, and scratch
 budgets.
 
-Use **Mesh workflow** above **Run Solver** to choose how GHOST selects and checks the mesh.
+Use **Mesh** above **Run Solver** to choose how GHOST selects and checks the mesh.
 
-- **Solve specified mesh** runs one mesh per frequency. For a manual 2D
+- **Fixed, not checked** runs one mesh per frequency. For a manual 2D
   monostatic or bistatic run, choose **Polynomial order** and **Mesh density** directly
   above the run button. For example, select **P3 (cubic)**, **Panels per
   wavelength**, and enter **10**. **Use geometry settings** uses the file's
@@ -71,21 +88,27 @@ Use **Mesh workflow** above **Run Solver** to choose how GHOST selects and check
   global sizing. To check convergence yourself, increase the panel
   density at the same order and compare both complex polarization fields
   across the requested receiver angles.
-- **Check specified mesh** compares that mesh with a finer copy and publishes
+- **Fixed, compared with a finer mesh** compares that mesh with a finer copy and publishes
   the finer result only if both polarizations pass. This preserves the selected
   backend and polynomial order for monostatic. Bistatic checks use Dense P1.
   Local monostatic sizing can retry Global sizing if needed.
-- **Find converged mesh automatically** enables the 2D monostatic
+- **Automatic** enables the 2D monostatic
   P2/P3 candidate search, refinement, and P1 fallback when needed.
 
 For 2D monostatic runs, **Advanced** also contains the linear solver choice
 (**Automatic**, **Dense**, or **Compressed**), global or local material sizing,
-corner grading, the minimum-density check for single runs, the accuracy/performance
-report, and boundary-density tools. Switching mesh workflows
+corner grading, and the minimum-density check for single runs. Switching **Mesh**
 preserves the backend, grading, and manual mesh settings. **Comparison target**
-appears in Advanced for workflows that compare meshes.
+appears in Advanced when meshes are compared.
 A mesh comparison measures numerical agreement, not physical-model validity.
 See [run profiles](RUN_PROFILES.md) for setup details and speed tradeoffs.
+
+In Geometry, **View** shows the normals, the impedances, the materials, one
+material alone, or a magnified detail. **Measure** gives the gap between two
+clicked boundaries or the smallest gap of two selected segments. In the table,
+**Panels** is N, **Surface** the IBC flag, and **Material** the dielectric of a
+segment, as in the `.geo` file. A second material column appears when a segment
+of type 5 needs it.
 
 In Geometry, **Segment tools** contains corner/junction selection, refinement,
 and direction reversal. **Add surface material** offers constant impedance,
@@ -95,7 +118,8 @@ the existing editing actions without dedicated buttons for each action.
 
 In Geometry, **Validate** opens a report with counted **Errors** and **Warnings**
 tabs. **Information** appears when there are notes, including a single count for
-segments joined at both ends. The report opens on the most severe finding. Scroll
+segments joined at both ends. A half outline that is checked as 2D geometry gets
+a warning to choose BoR. The report opens on the most severe finding. Scroll
 to read every reported finding or click a row number to locate its segment.
 The geometry checker reports up to 30 intersecting primitive pairs per validation
 and displays a warning when it reaches that limit.
@@ -137,8 +161,8 @@ remain available to Python callers for tests and diagnostics. NumPy and SciPy ar
 numerical methods and condition-number checks.
 BoR supports its separate optional native streaming kernel.
 BoR also has [bounded aspect batches, incident-basis reuse, and experimental
-compressed modal assembly](BOR_PERFORMANCE.md), with separate controls in
-the BoR solver options and local/HPC driver configurations.
+compressed modal assembly](BOR_PERFORMANCE.md), with controls in the
+local/HPC driver configurations. The Solver tab uses their automatic settings.
 
 In the Solver tab, select **BoR** under **Model**. Under **Sweep**, enter the
 radar **Azimuth** and **Elevation** using **List** or **Range** for each.
@@ -478,53 +502,17 @@ See:
 - [BoR conventions](BOR_PERFORMANCE.md#geometry-and-angle-conventions) for BoR geometry, polarization,
   phasor, loss, and RCS conventions.
 
-## Feature assembly service
+## Feature assembly
 
-The GRIM Assembly form and automation wrapper both call
-`ghost_backend/assembly/workflow.py`. `ghost_backend/assembly/place_features.py` remains a thin
-settings-based wrapper for unattended work. Source certificates, solver-version
-tags, and feature/surface manifests are normally advisory. Explicit phase,
-amplitude, time-sign, and polarization conventions must be compatible; missing
-supported declarations are recorded as assumptions. Numerical units, fields,
-axes, and placement geometry are checked. Strict library metadata and certified-body profiles
-are optional. Only an explicitly selected strict profile or a large workload
-review requires a warning acknowledgment. The GUI uses the same placement,
-phase, expansion, and shadowing implementation.
-
-The integrated tab supports editable placements, point rows/circles/polyline
-patterns, line paths, explicit surface projection and normal derivation,
-body-only baselines, exact stored-grid subsets, and body/feature/total response
-comparison. Newly selected BoR bodies can generate their own bounded-error
-shadow mesh. The integrated [Assembly workflow guide](../../GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md) describes the user workflow.
-The 2-D `amplitude_version` is advisory during subtraction and line loading.
-Operations record convention assumptions without inferring a field conversion.
-Feature responses need no "delta" tag or declaration: any response with the
-physical 2-D (line) or cavity-frame 3-D (point) convention, compatible units,
-and grids is accepted. A different phase origin or normalization is still
-rejected. Older files tagged `power_domain="delta_amp_sq"` /
-`rcs_domain="delta"` are converted to standard samples when they are read;
-`declared_coherent_delta` arguments are deprecated and ignored, and
-`tag_as_delta` is a deprecated no-op.
+`ghost_backend/assembly/` holds the fields of lines and points on a body and their coherent sum. GRIM's
+Assembly tab places the parts, checks them and builds the vehicle with these fields. Its code is in
+`GRIM_Backend/assembly`, and the
+[Assembly workflow guide](../../GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md) describes how to use it.
 
 FREDDY nominal IBC and dielectric CSVs store frequencies in Hz and are readable
 with or without headers. GHOST converts Hz to its internal GHz scale and
 preserves signed complex material values. Analysis/uncertainty CSVs are separate
 from nominal material tables.
-
-Create and check a reviewed feature-response sidecar with:
-
-```powershell
-py ghost_backend/assembly/create_feature_manifest.py create --help
-py ghost_backend/assembly/create_feature_manifest.py check --help
-py ghost_backend/assembly/create_feature_manifest.py create-surface-binding --help
-py ghost_backend/assembly/create_feature_manifest.py check-surface-binding --help
-```
-
-For `validated` libraries this is now an evidence-binding and integrity tool:
-it consumes the full-wave validator report, re-hashes all four case artifacts,
-and proves that the assembled prediction used the exact response. Team review
-is still required because software cannot establish external-solver
-independence or mesh convergence. The supplied ghost_backend/validation/reconstruction.py compares independent full-wave evidence; use its --help for the supported input format.
 
 Use `python ghost_backend/data_tools/run_cli.py subtract OPN FRD Deltas` for
 OPN-FRD 2-D feature responses (written with standard tags). General joins and dataset conversion use the same

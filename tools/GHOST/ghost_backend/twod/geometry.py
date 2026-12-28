@@ -778,7 +778,7 @@ def _primitive_length(p0: 'np.ndarray', p1: 'np.ndarray') -> 'float':
 # Both polarizations share the graded mesh, so their operators stay
 # interchangeable.
 JUNCTION_GRADING_LEVELS = 4
-# Each split panel is this fraction of its outer neighbour, here and at the
+# Each split panel is this fraction of its outer neighbor, here and at the
 # sharp vertices below. The number of panels does not depend on it. Over 18
 # bodies with sharp vertices or impedance jumps (largest field error against
 # deeply graded P2 and P3 meshes and the exact strip), 0.2 left 0.51, 0.34 and
@@ -801,7 +801,7 @@ CONTACT_GRADING_RATIO = 0.5
 # layer's end was 1.5e5 on 120 bodies, against 1e6 and more without this limit.
 HP_EXTRA_GRADING_LEVELS = 1
 HP_LAYER_END_EXTRA_HALVINGS = 3
-# A tapered impedance is sampled once per panel, at its centre. Each fifth takes
+# A tapered impedance is sampled once per panel, at its center. Each fifth takes
 # this many panels there, or a law that starts near zero changes too much within
 # one of them.
 TAPER_PANELS_PER_LEVEL = 3
@@ -1166,13 +1166,13 @@ def _sharp_vertices(edges, materials, frequencies_ghz) -> '_SharpVertices':
 
     def far_point(key, index, at_start, distance):
         """The boundary point ``distance`` along the boundary from vertex ``key`` through this edge."""
-        travelled, current, edge, forward = 0.0, key, index, at_start
+        traveled, current, edge, forward = 0.0, key, index, at_start
         for _ in range(_SHARP_GRADING_MAX_WALK):
             p0, p1, length = edges[edge][0], edges[edge][1], edges[edge][2]
             start, stop = (p0, p1) if forward else (p1, p0)
-            if travelled + length >= distance:
-                return start + (stop - start) * ((distance - travelled) / length)
-            travelled += length
+            if traveled + length >= distance:
+                return start + (stop - start) * ((distance - traveled) / length)
+            traveled += length
             current = welder.lookup(stop)
             onward = [end for end in incident.get(current, ()) if end[0] != edge]
             if current == key or len(onward) != 1:
@@ -1558,10 +1558,6 @@ def _apply_user_convention_flip(
 
 def _snapshot_segments(geometry_snapshot: 'Dict[str, Any]') -> 'List[Dict[str, Any]]':
     return list(geometry_snapshot.get('segments', []) or [])
-
-def _solver_point_key(x: 'float', y: 'float', tol: 'float') -> 'Tuple[int, int]':
-    inv = 1.0 / max(tol, 1e-12)
-    return int(round(float(x) * inv)), int(round(float(y) * inv))
 
 def _points_close(a: 'Tuple[float, float]', b: 'Tuple[float, float]', tol: 'float') -> 'bool':
     return ((float(a[0]) - float(b[0])) ** 2 + (float(a[1]) - float(b[1])) ** 2) <= (tol * tol)
@@ -2753,64 +2749,6 @@ class _JunctionVertices(set):
 def _linear_shape_values(xi: 'float') -> 'np.ndarray':
     x = float(xi)
     return np.asarray([1.0 - x, x], dtype=float)
-
-def _build_linear_mesh(
-    panels: 'List[Panel]',
-    node_snap_tol: 'float' = 1.0e-9,
-) -> 'LinearMesh':
-    """
-    Convert boundary elements into a continuous two-node linear boundary mesh.
-
-    This is the stage-1 data-structure upgrade for the future linear Galerkin path.
-    Each panel becomes one linear element, while shared endpoints are merged into
-    unique global nodes by snapped coordinates.
-    """
-
-    node_index: 'Dict[Tuple[int, int], int]' = {}
-    nodes: 'List[LinearNode]' = []
-    elements: 'List[LinearElement]' = []
-    welder = _NodeWelder(node_snap_tol)
-
-    def get_node_id(xy: 'np.ndarray') -> 'int':
-        key = welder.key(xy)
-        idx = node_index.get(key)
-        if idx is not None:
-            return idx
-        idx = len(nodes)
-        node_index[key] = idx
-        nodes.append(LinearNode(xy=np.asarray(xy, dtype=float).copy(), key=key))
-        return idx
-
-    for pidx, panel in enumerate(panels):
-        n0 = get_node_id(panel.p0)
-        n1 = get_node_id(panel.p1)
-        if n0 == n1:
-            raise ValueError(f"Panel '{panel.name}' collapses to one mesh node at the "
-                             f"{node_snap_tol:g} m welding tolerance; remove or merge it.")
-        elements.append(
-            LinearElement(
-                name=panel.name,
-                seg_type=panel.seg_type,
-                ibc_flag=panel.ibc_flag,
-                pos_mat=panel.pos_mat,
-                neg_mat=panel.neg_mat,
-                node_ids=(n0, n1),
-                p0=np.asarray(panel.p0, dtype=float).copy(),
-                p1=np.asarray(panel.p1, dtype=float).copy(),
-                center=np.asarray(panel.center, dtype=float).copy(),
-                tangent=np.asarray(panel.tangent, dtype=float).copy(),
-                normal=np.asarray(panel.normal, dtype=float).copy(),
-                length=float(panel.length),
-                panel_index=int(pidx),
-                arc_s_center=float(panel.arc_s_center),
-                primitive_key=panel.primitive_key,
-            )
-        )
-
-    if not elements:
-        raise ValueError("Linear mesh construction requires at least one element.")
-    from ghost_backend.twod.basis import enrich
-    return enrich(LinearMesh(nodes=nodes, elements=elements))[0]
 
 def _linear_panel_signature_from_info(
     panel: 'Panel',

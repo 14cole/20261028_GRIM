@@ -9,7 +9,6 @@ from unittest.mock import patch
 
 import numpy as np
 
-from GRIM_Backend.assembly.tree import _match_cross_pol_signs
 from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION as UP
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.operations import operation_notes
@@ -168,7 +167,7 @@ class LaterSteps(unittest.TestCase):
         expected, fingerprints = None, {}
         for bases in itertools.product((UP, DOWN), repeat=3):
             inputs = [self.file(seed, basis) for seed, basis in enumerate(bases, start=1)]
-            result = inputs[0].range_calibrate(*inputs[1:], 0.4, measured_label="disc", exact_label="theory")
+            result = inputs[0].range_calibrate(*inputs[1:], 0.4, measured_label="disk", exact_label="theory")
             expected = expected or result
             with self.subTest(bases):
                 self.assertSameField(result, [expected])
@@ -184,7 +183,7 @@ class LaterSteps(unittest.TestCase):
         def undeclared(seed):
             return RcsGrid(self.TURN, [0.0], FREQUENCY, self.CHANNELS, rcs=self.file(seed, UP).rcs,
                            units=self.file(seed, UP).units)
-        # The same turntable, whose V points up, measured the wing and the disc.
+        # The same turntable, whose V points up, measured the wing and the disk.
         conic = [undeclared(1).range_calibrate(undeclared(2), self.file(3, theory), 0.0).convert_wedge_to_conic()
                  for theory in (UP, DOWN)]
         np.testing.assert_allclose(conic[0].rcs, conic[1].rcs, atol=1e-5)
@@ -259,9 +258,6 @@ class SentriImport(unittest.TestCase):
                 difference = first.coherent_subtract(second)
                 np.testing.assert_allclose(difference.rcs, 0.0, atol=1e-6)
                 self.assertIn(CHANGED, difference.history)
-                (one, two), notes = _match_cross_pol_signs((first, second), ("first", "second"))
-                np.testing.assert_allclose(one.coherent_subtract(two).rcs, 0.0, atol=1e-6)
-                self.assertEqual(len(notes), 1)
 
 
 class DatasetsTab(WindowTestCase):
@@ -300,7 +296,7 @@ class DatasetsTab(WindowTestCase):
 
     def test_range_cal_and_wedge_to_conic_say_it_as_well(self):
         steps = LaterSteps()
-        for seed, name, basis in ((1, "wing", UP), (2, "disc", UP), (3, "theory", DOWN)):
+        for seed, name, basis in ((1, "wing", UP), (2, "disk", UP), (3, "theory", DOWN)):
             self.add(steps.file(seed, basis), name)
 
         class Answers:

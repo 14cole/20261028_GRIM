@@ -104,9 +104,8 @@ class SectorStatisticsDialog(QDialog):
         form.addRow('Percentile', self.spin_percentile)
         form.addRow(self.chk_interpolate)
         layout.addLayout(form)
-        self.error_label = QLabel()
+        self.error_label = QLabel(objectName='sectorStatisticsError')     # The theme has its color.
         self.error_label.setWordWrap(True)
-        self.error_label.setStyleSheet('color: #c75050;')
         self.error_label.hide()
         outer.addWidget(self.error_label)
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Apply | QDialogButtonBox.Cancel)

@@ -10,7 +10,7 @@ from GRIM_Backend.datasets.result_storage import (
     allocate_result, take_result,
 )
 
-from GRIM_Backend.datasets.cross_pol import cross_pol_labels, v_direction, with_polarization_basis
+from GRIM_Backend.datasets.cross_pol import has_signed_cross_pol, v_direction, with_polarization_basis
 from GRIM_Backend.datasets.operations import dataset_operation, operation_remark
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 
@@ -111,16 +111,6 @@ def wedge_to_conic_basis_change(phi_deg, tau_deg):
     old_basis = np.stack((wedge_v, wedge_h), axis=-2)
     new_basis = np.stack((conic_v, conic_h), axis=-2)
     return np.einsum("...ia,...ja->...ij", old_basis, new_basis)
-
-
-def rotate_wedge_jones_to_conic(jones, phi_deg, tau_deg):
-    """Rotate monostatic Jones matrices from wedge-range to conic V/H."""
-
-    matrix = np.asarray(jones)
-    if matrix.shape[-2:] != (2, 2):
-        raise ValueError("Jones data must end with a 2x2 (receive, transmit) matrix")
-    change = wedge_to_conic_basis_change(phi_deg, tau_deg)
-    return np.einsum("...ia,...ij,...jb->...ab", change, matrix, change)
 
 
 def _jones_from_polarization_channels(
@@ -321,7 +311,7 @@ class GridCoordinatesMixin:
             )
 
         if v_direction(self) == "down":
-            if cross_pol_labels(self) and self.phase_coverage() != "none":
+            if has_signed_cross_pol(self):
                 operation_remark(cross_pol_sign=(
                     "the input declares V toward decreasing elevation; the sign of "
                     "its VH/HV was changed (VV and HH are unaffected)"))
@@ -882,7 +872,7 @@ class GridCoordinatesMixin:
         if field_native:
             # Merge the stored field itself (raw solver field or normalized
             # physical field): one complex array instead of power, phase and
-            # raw arrays, and no power/phase -> complex conversion afterwards.
+            # raw arrays, and no power/phase -> complex conversion afterward.
             field_domain = self.storage_domain
             stored = self._complex
             out_field = allocate_result(out_shape, stored.dtype, fill=np.nan + 1j * np.nan)

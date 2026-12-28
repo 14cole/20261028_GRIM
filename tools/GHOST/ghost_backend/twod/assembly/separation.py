@@ -3,14 +3,14 @@ import numpy as np
 
 # A separated pair takes the fixed 16-point tensor rule unless one of these
 # holds, in which case the adaptive rule (1e-9 target) integrates it:
-#   center distance < ADAPTIVE_CENTRE * scale, or
+#   center distance < ADAPTIVE_CENTER * scale, or
 #   segment distance < ADAPTIVE_GAP * scale, or
 #   an endpoint of one panel projects strictly inside the other panel at a
 #   distance below ADAPTIVE_PROJECTION * scale.
 # scale is the longer panel length. The projection clause closes the band where
 # a panel end hovers over the other panel's interior (0.25 L above it: 1.3e-8
 # K' error with the fixed rule, against the adaptive rule's 1e-9 target).
-ADAPTIVE_CENTRE = .75
+ADAPTIVE_CENTER = .75
 ADAPTIVE_GAP = .25
 ADAPTIVE_PROJECTION = .5
 
@@ -65,7 +65,7 @@ def projection_distance(p0, p1, q0, q1):
 def requires_adaptive(obs, src):
     scale = max(obs.length, src.length)
     distance = float(np.linalg.norm(obs.center-src.center))
-    if distance < ADAPTIVE_CENTRE*scale:
+    if distance < ADAPTIVE_CENTER*scale:
         return True
     # The triangle inequality excludes distant pairs without projections: an
     # endpoint within d of the other panel keeps the centers within
@@ -85,7 +85,7 @@ def adaptive_pairs(p0, p1, q0, q1, center_distance, scale, lengths_p, lengths_q)
     """
     center_distance, scale = np.asarray(center_distance, float), np.asarray(scale, float)
     half = .5*(np.asarray(lengths_p, float)+np.asarray(lengths_q, float))
-    result = center_distance < ADAPTIVE_CENTRE*scale
+    result = center_distance < ADAPTIVE_CENTER*scale
     band = np.flatnonzero(~result & (center_distance < half+ADAPTIVE_PROJECTION*scale))
     if band.size:
         sc = scale[band]
@@ -99,24 +99,4 @@ def adaptive_pairs(p0, p1, q0, q1, center_distance, scale, lengths_p, lengths_q)
             r = band[rest]
             close[rest] = projection_distance(p0[r], p1[r], q0[r], q1[r]) < ADAPTIVE_PROJECTION*sc[rest]
         result[band] = close
-    return result
-
-
-def close_pairs(p0, p1, q0, q1, center_distance, scale):
-    """Tile mask of pairs needing the adaptive rule beyond the center test.
-
-    ``p0``/``p1`` hold the rows' segments and ``q0``/``q1`` the columns'.
-    """
-    p0, p1, q0, q1 = (np.asarray(v, dtype=float) for v in (p0, p1, q0, q1))
-    center_distance = np.asarray(center_distance, float)
-    lengths_p = np.linalg.norm(p1-p0, axis=-1)[:, None]
-    lengths_q = np.linalg.norm(q1-q0, axis=-1)[None, :]
-    lp, lq = np.broadcast_arrays(lengths_p, lengths_q)
-    result = np.zeros(center_distance.shape, dtype=bool)
-    i, j = np.nonzero(center_distance < .5*(lp+lq)+ADAPTIVE_PROJECTION*scale)
-    if len(i):
-        sc = scale[i, j]
-        gap = segment_distance(p0[i], p1[i], q0[j], q1[j]) < ADAPTIVE_GAP*sc
-        projection = projection_distance(p0[i], p1[i], q0[j], q1[j]) < ADAPTIVE_PROJECTION*sc
-        result[i, j] = gap | projection
     return result

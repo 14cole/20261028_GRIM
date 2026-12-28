@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.assembly.model import MESH_ESTIMATE_KEY, mesh_estimate_record
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.integrations.ghost import load_ghost_module
+from GRIM_Backend.po.calculation.mesh_estimate import what_is_counted
 from GRIM_Backend.po.plot import RUN_COLORS
 from GRIM_Backend.po.surveys import last_saved, native_path
 
@@ -114,8 +114,7 @@ class Run:
         with np.errstate(divide="ignore", invalid="ignore"):
             levels = 10.0 * np.log10(np.asarray(grid.rcs_power, float))
         self.levels = {str(name).upper(): levels[..., column] for column, name in enumerate(grid.polarizations)}
-        # The list tells it at each refresh, and the module takes a moment to load.
-        self._counted = load_ghost_module("ghost_backend.assembly.mesh_estimate").what_is_counted(self.record)
+        self._counted = what_is_counted(self.record)    # the list tells it at each refresh
         self.state, self.percent = DONE, 100
 
     def is_as_read(self):
@@ -152,10 +151,10 @@ class Run:
         return ", ".join(names[:2] + area) if len(names) < 3 else f"{len(names)} coatings"
 
 
-class _TickBoxes(QStyledItemDelegate):
+class _CheckBoxes(QStyledItemDelegate):
     """Draws the boxes of the runs that can be plotted. The themes draw them without a frame."""
 
-    colors = "#94a3b8", "#dbeafe", "#0b1222"    # of the frame, the tick and the ground
+    colors = "#94a3b8", "#dbeafe", "#0b1222"    # of the frame, the check mark and the ground
 
     def paint(self, painter, option, index):
         shown = QStyleOptionViewItem(option)
@@ -197,9 +196,9 @@ class _Progress(QStyledItemDelegate):
 
 
 class RunList(QGroupBox):
-    """The list of the runs, with a tick for each one that is plotted."""
+    """The list of the runs, with a check mark for each one that is plotted."""
 
-    ticked = Signal()                       # other runs are plotted
+    plotted_changed = Signal()              # other runs are plotted
     selected = Signal()                     # another run is marked
 
     def __init__(self, parent=None):
@@ -209,8 +208,8 @@ class RunList(QGroupBox):
         self.table.setHorizontalHeaderLabels(["Plot", "Name", "Material", "State"])
         self.table.setAccessibleName("Runs")
         self.table.verticalHeader().hide()
-        self._ticks = _TickBoxes(self.table)
-        self.table.setItemDelegateForColumn(0, self._ticks)
+        self._boxes = _CheckBoxes(self.table)
+        self.table.setItemDelegateForColumn(0, self._boxes)
         self._progress = _Progress(self.table)
         self.table.setItemDelegateForColumn(3, self._progress)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
@@ -224,7 +223,7 @@ class RunList(QGroupBox):
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         for column, width in ((0, 44), (2, 110), (3, 130)):
             self.table.setColumnWidth(column, width)
-        self.table.itemChanged.connect(self._tick_changed)
+        self.table.itemChanged.connect(self._box_changed)
         self.table.itemSelectionChanged.connect(self._tell)
         self.table.itemSelectionChanged.connect(self.selected)
         self.open_button = QPushButton("Open result\u2026", self)
@@ -286,13 +285,13 @@ class RunList(QGroupBox):
         self._tell()
         self.selected.emit()
         if plotted:
-            self.ticked.emit()
+            self.plotted_changed.emit()
 
-    def tick(self, run, wanted=True, alone=False):
-        """Plot this run, or not. The first one ticked makes room when there are too many, and all
+    def set_plotted(self, run, wanted=True, alone=False):
+        """Plot this run, or not. The first one checked makes room when there are too many, and all
         others do for one that is plotted ``alone``."""
         if wanted:
-            others = sorted((each for each in self.plotted() if each is not run), key=lambda each: each.ticked_at)
+            others = sorted((each for each in self.plotted() if each is not run), key=lambda each: each.plotted_at)
             while others and (alone or len(others) >= len(RUN_COLORS[True])):
                 gone = others.pop(0)
                 gone.plotted = False
@@ -302,24 +301,24 @@ class RunList(QGroupBox):
                 # If there is one, a color that no run in the list has had.
                 had = {each.slot for each in self.runs}
                 run.slot = min(set(range(len(RUN_COLORS[True]))) - taken, key=lambda slot: (slot in had, slot))
-            run.ticked_at = max((each.ticked_at for each in others), default=0) + 1
+            run.plotted_at = max((each.plotted_at for each in others), default=0) + 1
         run.plotted = wanted
         self.refresh(run)
-        self.ticked.emit()
+        self.plotted_changed.emit()
 
-    def _tick_changed(self, item):
+    def _box_changed(self, item):
         run = self.runs[item.row()]
         if item.column() == 0 and (item.checkState() == Qt.CheckState.Checked) != run.plotted:
-            self.tick(run, not run.plotted)
+            self.set_plotted(run, not run.plotted)
 
     def refresh(self, run):
         """Tell the state of a run in its row."""
         row = self.runs.index(run)
         with QSignalBlocker(self.table):
-            tick, name, material, state = (self.table.item(row, column) for column in range(4))
-            tick.setCheckState(Qt.CheckState.Checked if run.plotted else Qt.CheckState.Unchecked)
+            box, name, material, state = (self.table.item(row, column) for column in range(4))
+            box.setCheckState(Qt.CheckState.Checked if run.plotted else Qt.CheckState.Unchecked)
             flags = Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled
-            tick.setFlags(flags | Qt.ItemFlag.ItemIsUserCheckable if run.state == DONE else Qt.ItemFlag.ItemIsSelectable)
+            box.setFlags(flags | Qt.ItemFlag.ItemIsUserCheckable if run.state == DONE else Qt.ItemFlag.ItemIsSelectable)
             for item in (name, material, state):
                 item.setFlags(flags)
             name.setText(run.name)
@@ -332,7 +331,7 @@ class RunList(QGroupBox):
             state.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxWarning) if warned
                           else QIcon())
             tip = run.tip()
-            for item in (tick, name, material, state):
+            for item in (box, name, material, state):
                 item.setToolTip(tip)
         self._tell()
 
@@ -345,7 +344,7 @@ class RunList(QGroupBox):
 
     def apply_application_palette(self, palette):
         self._dark = bool(palette.get("is_dark", True))
-        self._ticks.colors = tuple(str(palette[key]) for key in ("muted", "text", "panel_bg"))
+        self._boxes.colors = tuple(str(palette[key]) for key in ("muted", "text", "panel_bg"))
         self._progress.colors = str(palette["border"]), str(palette["checked_border"])
         for run in self.runs:
             self.refresh(run)

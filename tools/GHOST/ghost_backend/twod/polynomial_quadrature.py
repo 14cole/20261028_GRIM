@@ -366,25 +366,10 @@ def _classify(task, obs, src):
     task.kind, task.shared = ('shared', shared) if shared is not None else ('regular', None)
 
 
-def _moment_key(k, obs_derivative, obs, src, task, order):
-    # Endpoint welding can change across mesh generations even when this
-    # pair's coordinates do not. Include the classified rule and its corner
-    # orientation; polynomial degree is deliberately absent from the key.
-    kind = {'regular': 0, 'same': 1, 'shared': 2}[task.kind]
-    shared = (-1, -1) if task.shared is None else task.shared
-    head = np.array([complex(k).real, complex(k).imag, float(obs_derivative),
-                     float(obs.panel_index == src.panel_index),
-                     task.intervals[0][0], task.intervals[0][1],
-                     task.intervals[1][0], task.intervals[1][1], float(order),
-                     float(kind), float(shared[0]), float(shared[1])])
-    return b''.join(np.asarray(part, float).tobytes() for part in
-                    (head, obs.p0, obs.p1, obs.normal, src.p0, src.p1, src.normal))
-
-
 def box_moment_keys(k, obs_derivative, order, want_s, want_k, obs_elems, src_elems):
     """Moment-cache keys of fixed-order (tensor-Gauss) pairs: wavenumber, rule, channels and geometry.
 
-    The byte layout differs from ``_moment_key`` (the polynomial Duffy rules),
+    The byte layout differs from ``_key_rows`` (the polynomial Duffy rules),
     so the two families never share an entry."""
     k = complex(k)
     rows = np.empty((len(obs_elems), 18), dtype=float)
@@ -803,7 +788,11 @@ def _classify_arrays(geometry, pair_ids, intervals, pairs):
 
 
 def _key_rows(k, obs_derivative, geometry, pair_ids, intervals, codes):
-    """Float rows whose bytes are ``_moment_key`` of each task (column 8, the order, is set per call)."""
+    """Float rows whose bytes are the moment-cache key of each task (column 8, the order, is set per call).
+
+    Endpoint welding can change across mesh generations even when a pair's
+    coordinates do not. So the classified rule and its corner orientation are
+    included; polynomial degree is deliberately absent from the key."""
     k = complex(k)
     g = geometry
     rows = np.empty((len(pair_ids), 24), dtype=float)

@@ -89,7 +89,7 @@ def kite_snapshot(asymmetric=False):
 
 
 def slabs_snapshot(h=6.e-4):
-    """Four clockwise slabs from the independent PR 53 regression, in metres."""
+    """Four clockwise slabs from the independent PR 53 regression, in meters."""
     lines = ['Title: Four stacked dielectric slabs']
     y = 0.
     for i, height in enumerate((.030, .022, .030, .022)):

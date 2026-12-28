@@ -38,7 +38,7 @@ PBP_BAND_KEY = pbp_band_key()
 def _legend_label(artist) -> str | None:
     label = artist.get_label()
     if isinstance(label, str) and label and not label.startswith("_"):
-        return label
+        return label.strip()
     return None
 
 

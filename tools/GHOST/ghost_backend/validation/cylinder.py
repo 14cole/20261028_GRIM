@@ -144,7 +144,7 @@ def layered_cylinder_amplitude(core, layers, freq_hz, polarization, turn_deg=0.)
         raise ValueError(f"Unknown polarization {polarization}")
     radii = [float(core[0])]+[float(layer[0]) for layer in layers]
     if radii[0] <= 0 or any(a >= b for a, b in zip(radii, radii[1:])):
-        raise ValueError("The radii must be positive and grow from the core outwards.")
+        raise ValueError("The radii must be positive and grow from the core outward.")
     k0 = 2.0 * np.pi * freq_hz / C0
     media = [(radial.wave_number(k0, eps, mu), 1/complex(mu if pol == 'TM' else eps))
              for eps, mu in [layer[1:] for layer in layers]+([core[1:]] if len(core) == 3 else [])]
@@ -180,44 +180,3 @@ def sigma_coated_pec_cylinder(a_inner_m, a_outer_m, eps_r, mu_r,
                               freq_hz, polarization):
     """Monostatic 2-D width of a PEC cylinder of radius ``a_inner_m`` coated with a dielectric out to ``a_outer_m``."""
     return _width(layered_cylinder_amplitude((a_inner_m,), [(a_outer_m, eps_r, mu_r)], freq_hz, polarization), freq_hz)
-
-
-def two_layer_dielectric_cylinder_amplitude(
-    a_core_m,
-    a_outer_m,
-    eps_shell,
-    mu_shell,
-    eps_core,
-    mu_core,
-    freq_hz,
-    polarization,
-):
-    """Stored complex B amplitude of a concentric two-material cylinder, a reference for TYPE 3 + TYPE 5 geometries."""
-    return layered_cylinder_amplitude((a_core_m, eps_core, mu_core), [(a_outer_m, eps_shell, mu_shell)], freq_hz, polarization)
-
-
-def sigma_two_layer_dielectric_cylinder(a_core_m, a_outer_m, eps_shell,
-                                      mu_shell, eps_core, mu_core, freq_hz,
-                                      polarization):
-    """Monostatic width, preserving the existing public reference API."""
-    return _width(two_layer_dielectric_cylinder_amplitude(
-        a_core_m, a_outer_m, eps_shell, mu_shell, eps_core, mu_core,
-        freq_hz, polarization), freq_hz)
-
-
-def sigma_coated_impedance_cylinder(
-    a_inner_m,
-    a_outer_m,
-    eps_r,
-    mu_r,
-    zs_ohm,
-    freq_hz,
-    polarization,
-):
-    """Monostatic width of a dielectric-coated impedance cylinder.
-
-    The annular dielectric is bounded by air at ``a_outer_m`` and by a
-    Leontovich surface at ``a_inner_m``.  This independently exercises the
-    solver's TYPE 4 dielectric/IBC boundary rather than only its PEC limit.
-    """
-    return _width(layered_cylinder_amplitude((a_inner_m, zs_ohm), [(a_outer_m, eps_r, mu_r)], freq_hz, polarization), freq_hz)

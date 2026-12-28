@@ -11,9 +11,9 @@ FREQUENCY = np.linspace(9.0e9, 11.0e9, 41)
 POINT = (0.3, 0.2)
 
 
-def flash(azimuth, centre, width=3.0):
+def flash(azimuth, center, width=3.0):
     """One point seen only near one azimuth; ``width`` is its -3 dB width."""
-    away = (azimuth - centre + 180.0) % 360.0 - 180.0
+    away = (azimuth - center + 180.0) % 360.0 - 180.0
     return field(azimuth, FREQUENCY, ((*POINT, 1.0),)) * np.exp(-2.0 * np.log(2.0) * (away / width) ** 2)[:, None]
 
 
@@ -33,16 +33,16 @@ class Looks(unittest.TestCase):
     def check(self, azimuth, count, widest_hop, closed):
         looks = angular_sublooks(range(len(azimuth)), azimuth)
         self.assertEqual(len(looks), count)
-        centres = []
+        centers = []
         for look in looks:
             angles = azimuth[look] - azimuth[look[0]]
             angles = np.where(angles < 0.0, angles + 360.0, angles)
             self.assertTrue(np.all(np.diff(angles) > 1.0e-9))  # each direction once, in order
             self.assertLessEqual(angles[-1], 10.0 + 1.0e-6)
-            centres.append(azimuth[look[0]] + angles.mean())
+            centers.append(azimuth[look[0]] + angles.mean())
         directions = {round(value % 360.0, 6) for value in azimuth}
         self.assertEqual({round(value % 360.0, 6) for look in looks for value in azimuth[look]}, directions)
-        hops = np.diff(centres + [centres[0] + 360.0] if closed else centres)
+        hops = np.diff(centers + [centers[0] + 360.0] if closed else centers)
         self.assertLessEqual(hops.max(initial=0.0), widest_hop + 1.0e-6)
 
     def test_looks_overlap_and_a_full_circle_has_no_ends(self):
@@ -70,8 +70,8 @@ class Flashes(unittest.TestCase):
         cls.circle = np.arange(0.0, 360.0, 0.5)
 
     def test_level_does_not_depend_on_where_the_flash_falls(self):
-        levels = [level_db(composite(self.circle, flash(self.circle, centre)))
-                  for centre in (0.0, 1.25, 5.0, 90.0, 181.0, 270.0, 359.0)]
+        levels = [level_db(composite(self.circle, flash(self.circle, center)))
+                  for center in (0.0, 1.25, 5.0, 90.0, 181.0, 270.0, 359.0)]
         self.assertLess(np.ptp(levels), 1.0)
         self.assertGreater(min(levels), -4.5)
 

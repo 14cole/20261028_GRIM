@@ -43,7 +43,7 @@ def fields(geometry, f, method, bistatic=False):
 
 
 def concentric(f, pol):
-    """Cylindrical modes with PEC at r=1 and impedance jump at r=1.6 metres."""
+    """Cylindrical modes with PEC at r=1 and impedance jump at r=1.6 meters."""
     n = np.arange(-32, 33)
     k = 2*np.pi*f*1.e9/299792458.
     z = 120 - 35j

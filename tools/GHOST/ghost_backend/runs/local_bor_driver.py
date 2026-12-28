@@ -823,13 +823,6 @@ def main() -> 'None':
 
 
 
-def load_default_settings():
-    """Configure from the canonical run_local_bor.py parameters (programmatic use and tests)."""
-    import importlib
-    defaults = importlib.import_module("ghost_backend.run_local_bor")
-    configure(vars(defaults), script=defaults.__file__)
-
-
 def run(namespace, script):
     """Entry point used by the user-facing run_local_bor.py parameter script."""
     configure(namespace, script=script, load_config_file=True)

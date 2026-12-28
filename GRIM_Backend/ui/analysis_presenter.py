@@ -1,21 +1,50 @@
 """Small shared adapters from engineering controls to pure analysis results."""
+import math
+
+from matplotlib import rcParams
+
 from GRIM_Backend.plotting.analysis_results import (
-    AnalysisOptions, phase_analysis, polarization_analysis,
+    AnalysisOptions,
 )
 
 
-def render_analysis_result(result, figure, display_line):
+def _curves(axes):
+    """Without the markers that the user has set on them."""
+    return axes.get_legend_handles_labels()[0]
+
+
+def _cut_colors(axes, cut_key):
+    """The color of a cut, and the next one, so that the curves in ``axes``, one for each held cut, differ."""
+    colors = rcParams["axes.prop_cycle"].by_key()["color"]
+    # Without the colors that the user gave to datasets, and without a curve that is drawn again.
+    used = [getattr(line, "_grim_base_style", {}).get("color", line.get_color()) for line in _curves(axes)
+            if getattr(line, "_grim_cut_key", None) != cut_key]
+    # Every other one first, so that the next one is free, too.
+    numbers = [*range(0, len(colors), 2), *range(1, len(colors), 2)]
+    number = next((number for number in numbers if colors[number] not in used), numbers[len(used) % len(numbers)])
+    return colors[number], colors[(number + 1) % len(colors)]
+
+
+def render_analysis_result(result, figure, display_line, cut_key=()):
     figure.clear()
     axes = ([figure.add_subplot(111)] if len(result.axes) == 1 else
             list(figure.subplots(len(result.axes), 1, sharex=result.share_x)))
+    # The panel with the fewest curves has one for each held cut.
+    colors = _cut_colors(min(axes, key=lambda axis: len(_curves(axis))), cut_key)
     for trace in result.traces:
-        display_line(axes[trace.panel], trace.x, trace.y, label=trace.label,
-                     runs=trace.runs, split_gaps=trace.split_gaps, **trace.style)
+        style = {} if trace.cut_color is None else {"color": colors[trace.cut_color]}
+        line = display_line(axes[trace.panel], trace.x, trace.y, label=trace.label,
+                            runs=trace.runs, split_gaps=trace.split_gaps, **style, **trace.style)
+        if line is not None:
+            line._grim_title = result.axes[trace.panel].get("title")
     for axis, specification in zip(axes, result.axes):
         options = dict(specification)
-        legend, grid = options.pop("legend", False), options.pop("grid", False)
+        legend, grid = options.pop("legend", math.inf), options.pop("grid", False)
+        if "title" in options and _curves(axis):     # Of the last one that can be seen.
+            options["title"] = getattr(_curves(axis)[-1], "_grim_title", None) or options["title"]
         axis.set(**options)
-        if legend and axis.lines:
+        axis._grim_legend_from = legend     # The Legend button shows the same ones again.
+        if len(axis.get_legend_handles_labels()[0]) >= legend:
             axis.legend()
         if grid:
             axis.grid(True, alpha=.25)
@@ -32,29 +61,8 @@ class EngineeringAnalysisPresenter:
 
     def _publish_analysis(self, key, result):
         figure, canvas, table, note = self._panels[key]
-        render_analysis_result(result, figure, self._display_line)
+        render_analysis_result(result, figure, self._display_line, self._cut_key())
         table.populate(result.rows)
         note.setText(" ".join(result.notes))
         self._samples[key] = result.samples
         canvas.draw_idle()
-
-    def _analyze_phase(self):
-        view = self.phase_view.currentData()
-        result = phase_analysis(self._cut(), view, self._analysis_options(),
-                                reference=self._cut(reference=True) if view == "residual" else None)
-        self._publish_analysis("phase", result)
-
-    def _analyze_polarization(self):
-        available = [self.fixed["polarization"].itemText(i) for i in range(self.fixed["polarization"].count())]
-        if not available:
-            raise ValueError("Select a dataset with polarization channels.")
-        view = self.pol_view.currentData()
-        pairs = [("HH", "VV"), ("HH", "HV"), ("VV", "VH")] if view == "ratios" else [
-            ("HV", "VH") if view == "reciprocity" else (self.pol_a.currentText(), self.pol_b.currentText())]
-        channels = {channel for pair in pairs for channel in pair}
-        cuts = {channel: self._cut(polarization=channel) for channel in available if channel in channels}
-        fallback = next(iter(cuts.values()), None)
-        if fallback is None:
-            fallback = self._cut()
-        result = polarization_analysis(cuts, pairs, view, self._analysis_options(), fallback=fallback)
-        self._publish_analysis("polarization", result)

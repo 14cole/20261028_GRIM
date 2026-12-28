@@ -446,12 +446,12 @@ def _sharp_run_levels(run: 'List[_SegChain]', wavelength: 'float') -> 'Dict[Tupl
 
     def far_point(k, forward, distance):
         """The generatrix point ``distance`` from the vertex, walking from primitive k on (or back)."""
-        travelled, step, stop = 0.0, (1 if forward else -1), prims[k][3 if forward else 2]
+        traveled, step, stop = 0.0, (1 if forward else -1), prims[k][3 if forward else 2]
         while 0 <= k < len(prims):
             start, stop = (prims[k][2], prims[k][3]) if forward else (prims[k][3], prims[k][2])
-            if travelled + prims[k][4] >= distance:
-                return start + (stop - start) * ((distance - travelled) / prims[k][4])
-            travelled += prims[k][4]
+            if traveled + prims[k][4] >= distance:
+                return start + (stop - start) * ((distance - traveled) / prims[k][4])
+            traveled += prims[k][4]
             k += step
         return stop
 
@@ -631,19 +631,6 @@ def _validate_bor_far_controls(kind: 'str', assembly: 'str',
         "layered_n", "banded",
     }:
         raise ValueError(f"Unsupported BoR assembly-control kind {kind!r}.")
-
-
-def resolve_automatic_factorization(
-    arguments: 'Mapping[str, Any]', certified: 'bool' = False,
-) -> 'str':
-    """Pick the BOR backend from the memory estimate, as the 2-D entries do.
-
-    Dense/streaming is kept while every frequency fits the memory limit.
-    Only a resource-cap failure selects compressed as a fallback; validation
-    errors propagate. Dispersive materials require pricing every frequency.
-    """
-
-    return resolve_automatic_plan(arguments, certified)[0]
 
 
 def resolve_automatic_plan(

@@ -541,8 +541,12 @@ def _run_near_batch_local(function, batch):
     return [function(pair) for pair in batch]
 
 
-def _iter_near_pairs(function: 'Callable', pairs, workers: 'int', process_function=None, checkpoint=None):
+def _iter_near_pairs(function: 'Callable', pairs, workers: 'int', process_function=None, checkpoint=None,
+                     served=None):
     """Evaluate ``function`` per pair, in order, on a bounded pool.
+
+    ``served``: the number of near pairs that these stand for (``equal_pairs``),
+    by which the memory plan chose between processes and threads.
 
     Results are yielded in pair order.  Up to ``NEAR_SUBMIT_DEPTH`` tasks per
     worker are queued so fast pairs never wait behind a slow one; at most
@@ -565,7 +569,7 @@ def _iter_near_pairs(function: 'Callable', pairs, workers: 'int', process_functi
                 yield result
         return
     from ghost_backend.bor.near_parallel import executor_for, run_near_batch
-    process_executor = (executor_for(len(pairs), process_function.m_max)
+    process_executor = (executor_for(len(pairs) if served is None else served, process_function.m_max)
                         if process_function is not None else None)
     executor = process_executor or ThreadPoolExecutor(max_workers=count)
     window = count * NEAR_SUBMIT_DEPTH
@@ -651,6 +655,13 @@ def _touching_probes(owner, records):
     from ghost_backend.bor.sharp_pairs import check_probes
     owner.__dict__.setdefault('touching_pair_records', {}).update(records)
     return check_probes([record for _, record in records], _near_check_stride())
+
+
+def _integrated_for(chosen, pairs, groups):
+    """The pairs that are integrated for the ``chosen`` ones (``near_storage.equal_pairs``)."""
+    chosen = {tuple(pair) for pair in chosen}
+    return frozenset(tuple(pairs[group[0]]) for group in groups
+                     if any(tuple(pairs[index]) in chosen for index in group))
 
 
 def _same_surface_points(gen, e: 'int', f: 'int', kinds, depth: 'int', m_max=None):
@@ -997,7 +1008,7 @@ class _AngularChunk:
         self.direct = direct if np.any(direct) else None
         self.two_over_u = 2.0 / np.where(direct, 1.0, u)
         # Directly evaluated values recur from zero (a tiny start would
-        # overflow against the placeholder 2/u) and are replaced afterwards.
+        # overflow against the placeholder 2/u) and are replaced afterward.
         self.j_top[direct] = 0.0
         self.j_above[direct] = 0.0
         orders = tuple(sorted(set(int(value) for value in checkpoint_orders)))
@@ -1315,35 +1326,7 @@ class BorPecSolver:
         P = len(g.rho)
         self.P = P
 
-
-        self._B_T = None
-        self._B_D = None
-
         self.elem_of_pt = g.elem
-
-    def _ensure_dense_point_matrices(self) -> 'None':
-        if self._B_T is not None:
-            return
-        g = self.g
-        T = np.zeros((self.Nn, self.P))
-        D = np.zeros((self.Nn, self.P))
-        p = np.arange(self.P)
-        e = g.elem.astype(int, copy=False)
-        T[e, p] = g.T0
-        D[e, p] = g.dRT0
-        T[e + 1, p] = g.T1
-        D[e + 1, p] = g.dRT1
-        self._B_T, self._B_D = T, D
-
-    @property
-    def B_T(self) -> 'np.ndarray':
-        self._ensure_dense_point_matrices()
-        return self._B_T
-
-    @property
-    def B_D(self) -> 'np.ndarray':
-        self._ensure_dense_point_matrices()
-        return self._B_D
 
     def _test_accumulate(self, point_values: 'np.ndarray') -> 'np.ndarray':
         """Apply the triangle test basis without the dense ``B_T`` matrix.
@@ -1958,17 +1941,6 @@ class BorPecSolver:
         self._KI_tables_m_max = int(m_max)
         return self._KI_tables
 
-    def _rot_pv_blocks(self, m: 'int', m_max: 'int', src_wpt=None, src_welem=None):
-        """Galerkin contraction of the rotated-PV brackets
-        B_uv = p(R) W_u . [Rvec x (n_hat_q x f_v)] with an optional source
-        weight (Z_s for the IBC path; unit for PMCHWT).  Returns the four
-        node-based blocks (Btt, Btf, Bft, Bff)."""
-
-        Nn = self.Nn
-        blocks = [np.zeros((Nn, Nn), dtype=np.complex128) for _ in range(4)]
-        self._accumulate_rot_pv(blocks, m, m_max, src_wpt, src_welem, 1.0)
-        return tuple(blocks)
-
     def _accumulate_rot_pv(self, targets, m: 'int', m_max: 'int', src_wpt=None,
                            src_welem=None, scale: 'complex' = 1.0) -> 'None':
         """``targets[uv] += scale * B_uv`` without forming the four blocks.
@@ -2107,15 +2079,20 @@ class BorPecSolver:
             self._prepare_near_family_band(tuple(previous), pairs, m_max, start, previous, workers)
 
     def _prepare_near_family_band(self, kinds, pairs, m_max, mode_start, previous, workers):
-        from ghost_backend.bor.near_storage import compact_layout, reciprocal_pair_order, EfieReciprocity, ModalBands
-        if not hasattr(self, 'near_preparation_bands'):
-            self.near_preparation_bands = []
-        self.near_preparation_bands.append(dict(kinds=list(kinds), first_mode=int(mode_start),
-                                                last_mode=int(m_max), pairs=len(pairs)))
+        from ghost_backend.bor.near_storage import (compact_layout, equal_pairs, reciprocal_pair_order,
+                                                    EfieReciprocity, ModalBands)
         # Keep the original independent pair integrations and their diagnostic,
         # but accumulate directly into unique destinations. Source-element
         # identity remains part of an IBC entry for later impedance weighting.
         pairs = reciprocal_pair_order(pairs) if 'efie' in kinds else pairs
+        # Pairs that are the same but for a shift along the axis share one integration.
+        groups = equal_pairs(self.gen, self.gen, pairs, [min(max(f - e, -2), 2) for e, f in pairs])
+        integrated = [pairs[group[0]] for group in groups]
+        if not hasattr(self, 'near_preparation_bands'):
+            self.near_preparation_bands = []
+        self.near_preparation_bands.append(dict(kinds=list(kinds), first_mode=int(mode_start),
+                                                last_mode=int(m_max), pairs=len(pairs),
+                                                integrated_pairs=len(integrated)))
         width = m_max + 1 - mode_start
         layouts = {kind: compact_layout(pairs, self.Nn, preserve_sources=kind == 'ibc') for kind in kinds}
         values = {kind: np.zeros((4, width, len(layouts[kind][0]['rows'])), complex) for kind in kinds}
@@ -2124,7 +2101,7 @@ class BorPecSolver:
         from ghost_backend.bor.sharp_pairs import same_surface_pair, pair_points
         touching = [pair for pair in pairs if abs(pair[0] - pair[1]) <= 1]
         probes = _touching_probes(self, [(pair, same_surface_pair(self.gen, *pair)) for pair in touching])
-        checked = frozenset(touching[i] for i in probes)
+        checked = _integrated_for((touching[i] for i in probes), pairs, groups)
 
         def integrate(pair):
             if self._checkpoint is not None:
@@ -2143,8 +2120,9 @@ class BorPecSolver:
         task = NearTask(self.gen, self.gen, self.k, m_max, kinds, depth=self.near_depth,
                         mode_start=mode_start, return_families=True, check_pairs=checked)
         check_worst, check_count = getattr(self, 'touching_pair_self_check', 0.0), 0
-        with contextlib.closing(_iter_near_pairs(integrate, pairs, workers, task, self._checkpoint)) as results:
-            for pi, ((e, f), (blocks, refinement)) in enumerate(zip(pairs, results)):
+        with contextlib.closing(_iter_near_pairs(integrate, integrated, workers, task, self._checkpoint,
+                                                 len(pairs))) as results:
+            for group, (e, f), (blocks, refinement) in zip(groups, integrated, results):
                 if isinstance(refinement, tuple):
                     order, error = refinement
                     self.near_quadrature_order_max = max(
@@ -2158,7 +2136,9 @@ class BorPecSolver:
                 # The four corners within one element pair are distinct;
                 # contributions from previous pairs have already been summed.
                 for kind in kinds:
-                    values[kind][:, :, layouts[kind][1][pi]] += blocks[kind].reshape(4, width, 4)
+                    block = blocks[kind].reshape(4, width, 4)
+                    for destination in layouts[kind][1][group]:
+                        values[kind][:, :, destination] += block
         if reciprocity is not None:
             self.near_efie_asymmetry = max(getattr(self, 'near_efie_asymmetry', 0.0),
                                            reciprocity.value())
@@ -5063,7 +5043,12 @@ class BorCrossOperators:
             return
         mode_start = previous + 1
         pending = [pair for pair in self.near_pairs if pair not in cached]
-        checked = self._junction_probes(pending)
+        from ghost_backend.bor.near_storage import equal_pairs
+        joins = {None: 0}
+        groups = equal_pairs(self.sp.gen, self.sq.gen, pending,
+                             [joins.setdefault(self.pair_kind.get(pair), len(joins)) for pair in pending])
+        integrated = [pending[group[0]] for group in groups]
+        checked = _integrated_for(self._junction_probes(pending), pending, groups)
 
         def integrate(pair):
             if self.sp._checkpoint is not None:
@@ -5076,9 +5061,12 @@ class BorCrossOperators:
             pair_kind=self.pair_kind, near_order=self.near_order,
             near_rtol=self.near_rtol, near_max_order=self.near_max_order, mode_start=mode_start,
             check_pairs=checked)
-        with contextlib.closing(_iter_near_pairs(integrate, pending, workers, task, self.sp._checkpoint)) as results:
-            for (e, f), result in zip(pending, results):
+        with contextlib.closing(_iter_near_pairs(integrate, integrated, workers, task, self.sp._checkpoint,
+                                                 len(pending))) as results:
+            for group, (e, f), result in zip(groups, integrated, results):
                 self._store_near(e, f, m_max, *result, mode_start=mode_start)
+                for index in group[1:]:
+                    self._cache[m_max][pending[index]] = self._cache[m_max][(e, f)]
         for cap in [cap for cap in self._cache if cap != m_max]:
             del self._cache[cap]
 
@@ -5960,7 +5948,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         A[iH, sl_J2] = (-weight * ETA0) * _cross_block(X_d2, 'P', m, m_max, memo)
         # The covered conductor belongs to the same region as the weighted
         # interior interface equation. Weight its entire test row as well;
-        # otherwise the shared junction test leaves an uncancelled edge term.
+        # otherwise the shared junction test leaves an uncanceled edge term.
         A[sl_J2, sl_Jd] = -weight * _cross_block(X_2d, 'T', m, m_max, memo)
         A[sl_J2, sl_M] = (weight * ETA0) * _cross_block(X_2d, 'P', m, m_max, memo)
         A[sl_J2, sl_J2] = weight * s2_L.assemble_mode(m, m_max)
@@ -6895,17 +6883,3 @@ def solve_bor_coating_patch(points_patch, points_mid_covered, points_mid_bare,
                               {"eps_inner": complex(eps_inner),
                                "eps_patch": complex(eps_patch)},
                               table_precision, assembly, stream_budget_gb)
-
-
-def sphere_generatrix(a: 'float', n: 'int') -> 'np.ndarray':
-    """North pole (+z) to south pole: outward left-normals per convention."""
-    th = np.linspace(0.0, math.pi, n + 1)
-    return np.column_stack([a * np.sin(th), a * np.cos(th)])
-
-
-def cylinder_generatrix(a: 'float', L: 'float', n_rad: 'int', n_len: 'int') -> 'np.ndarray':
-    """Closed cylinder: top cap center -> rim -> side -> bottom rim -> center."""
-    top = np.column_stack([np.linspace(0.0, a, n_rad + 1), np.full(n_rad + 1, L / 2)])
-    side = np.column_stack([np.full(n_len - 1, a), np.linspace(L / 2, -L / 2, n_len + 1)[1:-1]])
-    bot = np.column_stack([np.linspace(a, 0.0, n_rad + 1), np.full(n_rad + 1, -L / 2)])
-    return np.vstack([top, side, bot])

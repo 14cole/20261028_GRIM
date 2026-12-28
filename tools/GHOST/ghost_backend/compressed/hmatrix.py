@@ -201,7 +201,7 @@ def support_radius(mesh, coordinates):
     for element in mesh.elements:
         for node in element.node_ids:
             radius[node] = max(radius[node], float(element.length))
-    # Different interfaces may have coincident nodes. A nearest-neighbour
+    # Different interfaces may have coincident nodes. A nearest-neighbor
     # tie must not pick the shorter basis support.
     points, ids = np.unique(nodes, axis=0, return_inverse=True)
     if len(points) != len(nodes):

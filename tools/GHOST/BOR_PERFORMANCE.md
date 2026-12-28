@@ -57,7 +57,7 @@ CPU budget among the workers actually used.
 
 Automatic mode selection starts with a margin above the incident bandwidth. If the Fourier tail has not converged at the cap, the solver can extend it twice. It checks the larger allocation and computes the additional modes while retaining the accumulated complex field. The result lists each extension in `automatic_mode_cap_extensions`. An explicit `n_modes` is an upper limit. The sum stops once two consecutive modes satisfy `mode_tol`. A cap reached before the tail converges results in a refusal.
 
-Self, adjacent and junction panel pairs use graded integration. To compare two integration levels on the same mesh, choose **Compare refined integration** (`quadrature_check='refine'`). The comparison publishes the refined result only when the complex fields agree. To test the geometric faceting error, use a mesh convergence check. The solver also records the EFIE reciprocity defect in `near_quadrature.efie_near_block_asymmetry_max` and warns if it exceeds 1e-3.
+Self, adjacent and junction panel pairs use graded integration. To compare two integration levels on the same mesh, choose **Advanced > Integration accuracy check > Compare with finer integration** (`quadrature_check='refine'`). The comparison publishes the refined result only when the complex fields agree. To test the geometric faceting error, use a mesh convergence check. The solver also records the EFIE reciprocity defect in `near_quadrature.efie_near_block_asymmetry_max` and warns if it exceeds 1e-3.
 
 ## Execution details
 
@@ -84,6 +84,16 @@ key so arbitrary element impedances are weighted exactly as before. No full
 uncoalesced coefficient cache is constructed first. Independently integrated
 reciprocal EFIE pairs are compared before accumulation, preserving the existing
 near-quadrature diagnostic. Planning keeps the older conservative upper bound.
+
+Element pairs that differ only by a shift along the axis, as on a straight
+tube, are integrated once and used for each of them, within one surface and
+between two. Radii and distances count as equal only within the rounding of the
+coordinates, so the fields agree with those of separate integrations to 1e-12.
+`near_quadrature.prepared_modal_bands` records `pairs` and `integrated_pairs`.
+On a 48-inch metal rocket whose tube is three quarters of its length, about a
+third of the pairs is left; with 4 workers 3 GHz takes 1.5 s instead of 2.7 s,
+6 GHz 3.6 s instead of 6.2 s, and 10 GHz 10.1 s instead of 15.7 s. Bodies
+without a straight tube take as long as before.
 For the 2,000-element sphere topology, 63,088 raw corner entries reduce to
 19,773 nodal entries or 35,544 source-aware entries: at a mode cap of 128,
 520.9 MB per raw four-component family becomes 163.2 MB or 293.5 MB respectively.

@@ -76,11 +76,7 @@ def _plot_selection_indices(
 
     try:
         indices = []
-        for axis, requested, values in (
-            ("azimuth", azimuths, dataset.azimuths),
-            ("elevation", elevations, dataset.elevations),
-            ("frequency", frequencies, dataset.frequencies),
-        ):
+        for axis, requested in (("azimuth", azimuths), ("elevation", elevations), ("frequency", frequencies)):
             if axis in native_axes:
                 matched = plot_common.native_axis_selection(reference, dataset, axis, requested)
                 if matched is None:
@@ -88,7 +84,8 @@ def _plot_selection_indices(
                 indices.append(matched.tolist())
             else:
                 converted, tolerance = plot_common.selection_for_dataset(reference, dataset, axis, requested)
-                indices.append(_indices(values, converted, tolerance=tolerance))
+                values, rows = plot_common.matching_axis(reference, dataset, axis, requested)
+                indices.append(rows[_indices(values, converted, tolerance=tolerance)].tolist())
         return (*indices, _indices(dataset.polarizations, [polarization], text=True)[0])
     except (TypeError, ValueError):
         return None
@@ -255,7 +252,7 @@ def plot_datasets(
     if not az_values or not el_values or not freq_values:
         raise ValueError("azimuths, elevations, and frequencies cannot be empty")
     if mode_key == "waterfall":
-        from GRIM_Backend.plotting.image_analysis import AXES, AXIS_ATTRIBUTES
+        from GRIM_Backend.plotting.image_analysis import AXES
         from GRIM_Backend.plotting.image_grid import line_with_gaps, native_sample_width
         from GRIM_Backend.plotting.image_figure import WaterfallFigure
         from matplotlib.colors import Normalize
@@ -279,6 +276,7 @@ def plot_datasets(
         if heatmap_aggregation not in {"panels", "mean_power"}:
             raise ValueError("Waterfall aggregation must be panels or mean_power")
         remaining = next(a for a in AXES if a not in (x_axis, y_axis))
+        requested = dict(zip(AXES, (az_values, el_values, freq_values)))
         panels = []
         request = PlotRequest("waterfall", reference, (), phase=phase, scale=scale,
                               options={"axes": (x_axis, y_axis), "aggregation": heatmap_aggregation})
@@ -288,9 +286,11 @@ def plot_datasets(
                 if indices is None:
                     continue
                 indices = [*indices[:3], [indices[3]]]
+                # One sample at both ends of a full turn is one cut.
+                indices[AXES.index(remaining)] = list(dict.fromkeys(indices[AXES.index(remaining)]))
                 cuts = [None] if heatmap_aggregation == "mean_power" else indices[AXES.index(remaining)]
-                x = plot_common.values_for_display(reference, dataset, x_axis, np.asarray(getattr(dataset, AXIS_ATTRIBUTES[x_axis]))[indices[AXES.index(x_axis)]])
-                y = plot_common.values_for_display(reference, dataset, y_axis, np.asarray(getattr(dataset, AXIS_ATTRIBUTES[y_axis]))[indices[AXES.index(y_axis)]])
+                x, y = (plot_common.selected_axis_values(reference, dataset, axis, indices[AXES.index(axis)], requested[axis])
+                        for axis in (x_axis, y_axis))
                 xo, yo = np.argsort(x), np.argsort(y)
                 indices[AXES.index(x_axis)] = np.asarray(indices[AXES.index(x_axis)])[xo]
                 indices[AXES.index(y_axis)] = np.asarray(indices[AXES.index(y_axis)])[yo]
@@ -304,7 +304,7 @@ def plot_datasets(
                     snapshot = prepared["snapshot"]
                     plane = snapshot[2].values if isinstance(snapshot, tuple) else prepared["native_display"]
                     suffix = (f"{'Circular phase mean' if phase else 'Mean linear display quantity'} over {len(indices[AXES.index(remaining)])} {remaining} samples" if cut is None else
-                              f"{remaining.capitalize()} {plot_common.values_for_display(reference, dataset, remaining, [getattr(dataset, AXIS_ATTRIBUTES[remaining])[cut]])[0]:g} {plot_common.axis_unit(reference, remaining)}")
+                              f"{remaining.capitalize()} {plot_common.selected_axis_values(reference, dataset, remaining, [cut], requested[remaining])[0]:g} {plot_common.axis_unit(reference, remaining)}")
                     response = _plot_response_label(dataset, phase=phase, scale=scale)
                     panels.append((f"{name} | Pol {pol} | {suffix} | {response}", x[xo], y[yo], plane, response, prepared))
         if not panels:
@@ -454,7 +454,7 @@ def plot_datasets(
             if mixed:
                 head, separator, tail = label.partition(" | ")
                 label = f"{head} [{curve['unit']}]{separator}{tail}"
-            line, = axes.plot(x, y, label=label, drawstyle="steps-pre" if config["exceedance"] else "steps-post")
+            line, = axes.plot(x, y, label=plot_common.legend_label(label), drawstyle="steps-pre" if config["exceedance"] else "steps-post")
             line._grim_cdf_population = curve["population"]["counts"]
             line._grim_cdf_threshold_lookup = curve["lookup"]
             line._grim_trace_key = curve["key"]
@@ -516,10 +516,7 @@ def plot_datasets(
                 continue
             az_idx, el_idx, fr_idx, pol_idx = indices
             compatible_count += 1
-            native_x = np.asarray(dataset.azimuths)[az_idx]
-            x = plot_common.values_for_display(
-                reference, dataset, "azimuth", native_x
-            )
+            x = plot_common.selected_axis_values(reference, dataset, "azimuth", az_idx, az_values)
             order = np.argsort(x)
             x = np.asarray(x)[order]
             breaks = plot_common.selection_breaks(
@@ -552,7 +549,7 @@ def plot_datasets(
                         draw_y,
                         **plot_common.singleton_line_markers(draw_x, draw_y),
                         linestyle="-",
-                        label=(
+                        label=plot_common.legend_label(
                             f"{name} | Pol {polarization}, Freq "
                             f"{float(plot_common.values_for_display(reference, dataset, 'frequency', [dataset.frequencies[fi]])[0]):.12g} "
                             f"{plot_common.axis_unit(reference, 'frequency')}, "
@@ -582,7 +579,7 @@ def plot_datasets(
             compatible_count += 1
             plans.append(PlotPlan(name, dataset, (*indices[:3], [indices[3]])))
         request = PlotRequest(mode_key, reference, tuple(plans), phase=phase, scale=scale,
-                              options=config)
+                              options=config, selectors={"azimuth": az_values, "frequency": freq_values})
         for plan, (x, y, label, key) in prepare_sweep(request).items:
             dataset, indices = plan.dataset, plan.selection
             order = np.argsort(x)
@@ -592,7 +589,7 @@ def plot_datasets(
                 reference, dataset, sweep_axis, np.asarray(sweep_indices)[order], requested)
             draw_x, draw_y = plot_common.insert_plot_breaks(
                 breaks, np.asarray(x)[order], np.asarray(y)[order])
-            lines = axes.plot(draw_x, draw_y, linestyle="-", label=label,
+            lines = axes.plot(draw_x, draw_y, linestyle="-", label=plot_common.legend_label(label),
                               **plot_common.singleton_line_markers(draw_x, draw_y))
             for line in lines:
                 line._grim_trace_key = key

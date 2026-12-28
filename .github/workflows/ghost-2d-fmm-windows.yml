@@ -7,6 +7,7 @@ on:
       - 'tools/GHOST/ghost_backend/**'
       - 'tools/GHOST/studies/fmm/**'
       - 'tools/GHOST/tests/**'
+      - 'GRIM_Backend/tests/test_ghost_tab.py'
       - '.github/workflows/ghost-2d-fmm-windows.yml'
 permissions:
   contents: read
@@ -32,7 +33,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
-            tools/GHOST
+            tools
             GRIM_Backend
       - uses: actions/setup-python@v5
         with:
@@ -77,3 +78,11 @@ jobs:
         run: |
           python -m pip install PySide6==6.11.1 matplotlib==3.11.2
           python -m unittest discover -s tests -p "test_gui_*.py" -v
+      - name: GHOST's tab in the window of GRIM
+        if: matrix.part == 'window'
+        working-directory: .
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s GRIM_Backend/tests -t GRIM_Backend/tests -p "test_ghost_tab.py" -v

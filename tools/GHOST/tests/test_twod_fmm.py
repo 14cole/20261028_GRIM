@@ -52,7 +52,7 @@ def duct(length=2., width=.6, wall=.06):
                      (wall, -inner), (length, -inner), (length, -outer)], float)
 
 
-# name -> (parts as (properties, points, closed), impedances, dielectrics), in metres
+# name -> (parts as (properties, points, closed), impedances, dielectrics), in meters
 SCENES = {
     'kite': ([(METAL, kite(), True)], '', ''),
     'duct': ([(METAL, duct(), True)], '', ''),
@@ -322,7 +322,7 @@ class NearlyTouching(unittest.TestCase):
         for gap in (1e-3, 1e-5, 3e-6):
             yield 'gap {:g} m'.format(gap), beside(gap)
         yield 'tilted', beside(2e-6, tilt=1e-3)
-        yield 'paint of 10 micrometres', painted(1e-5)
+        yield 'paint of 10 micrometers', painted(1e-5)
 
     def test_both_evaluations_agree(self):
         for name, scene in self.scenes():
@@ -368,7 +368,7 @@ class SeveralBodies(unittest.TestCase):
         for points, center in ((half, (0., 0.)), (half[:101], (.5, .5)), (np.outer(t, (1., 2.)), (np.pi/2, np.pi)), (half[:1], half[0]),
                                (np.repeat(half[:1], 9, 0), half[0]), (np.array([(0., 0.), (4., 0.), (2., 2.), (2., .1)]), (2., 0.))):
             np.testing.assert_allclose(tree.center_of(points[rng.permutation(len(points))]*3e-4+7.)/3e-4-7./3e-4, center, atol=5e-3)
-        for _ in range(50):                     # of any part: the radius and the shift of the centre fit into the circle of the whole
+        for _ in range(50):                     # of any part: the radius and the shift of the center fit into the circle of the whole
             points = rng.standard_normal((60, 2))*rng.random(2)
             size = lambda x: np.linalg.norm(x-tree.center_of(x), axis=1).max()
             part = points[points @ rng.standard_normal(2) > .1]
@@ -837,7 +837,7 @@ class Sweeps(unittest.TestCase):
 
     def test_the_hierarchical_matrix_takes_over_without_a_usable_inverse(self):
         _, wanted, _ = sweep(factorization='dense')
-        # Its random combinations must not repeat, whatever the size of a neighbour: see inverse.RANDOM.
+        # Its random combinations must not repeat, whatever the size of a neighbor: see inverse.RANDOM.
         self.assertTrue(all(inverse.RANDOM % i for i in range(2, int(inverse.RANDOM**.5)+1)))
         for reason, fault in (('LinAlgError: The inverse', patch.object(inverse, 'RANDOM', 1)),
                               ('MemoryError: planted', patch.object(Skeleton, '_merge', side_effect=MemoryError('planted')))):

@@ -209,22 +209,35 @@ class _MessageBox:
     """tkinter ``messagebox`` work-alike backed by QMessageBox."""
 
     @staticmethod
+    def _parent(kw: dict) -> QWidget | None:
+        """The window that the message belongs to and takes its colors from: the main window in use, if none is given."""
+        if kw.get("parent"):
+            return kw["parent"]
+        window = QApplication.activeWindow()
+        # A progress window closes by itself and would destroy the message with it.
+        while window is not None and not isinstance(window, QMainWindow) and window.parentWidget() is not None:
+            window = window.parentWidget().window()
+        # No window is active if a long run ends while the user works in another program.
+        return window or next((w for w in QApplication.topLevelWidgets()
+                               if isinstance(w, QMainWindow) and w.isVisible()), None)
+
+    @staticmethod
     def showinfo(title: str = "", message: str = "", **kw: object) -> None:
-        QMessageBox.information(kw.get("parent"), str(title), str(message))
+        QMessageBox.information(_MessageBox._parent(kw), str(title), str(message))
 
     @staticmethod
     def showwarning(title: str = "", message: str = "", **kw: object) -> None:
-        QMessageBox.warning(kw.get("parent"), str(title), str(message))
+        QMessageBox.warning(_MessageBox._parent(kw), str(title), str(message))
 
     @staticmethod
     def showerror(title: str = "", message: str = "", **kw: object) -> None:
-        QMessageBox.critical(kw.get("parent"), str(title), str(message))
+        QMessageBox.critical(_MessageBox._parent(kw), str(title), str(message))
 
     @staticmethod
     def askyesno(title: str = "", message: str = "", **kw: object) -> bool:
         buttons = getattr(QMessageBox, "StandardButton", QMessageBox)
         answer = QMessageBox.question(
-            kw.get("parent"),
+            _MessageBox._parent(kw),
             str(title),
             str(message),
             buttons.Yes | buttons.No,

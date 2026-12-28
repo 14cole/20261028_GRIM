@@ -3,11 +3,16 @@
 The slider selects exactly one value in the chosen parameter list and
 re-renders the current plot type, independent of Auto Plot. Under Hold the
 curves and bands the slider added last time are replaced, so a scrubbed plot
-can move over held PBP bands or reference curves without piling up.
+can move over held PBP bands or reference curves without piling up. They keep
+their colors from step to step, which are not those of the held ones.
 """
 
 from __future__ import annotations
 
+from itertools import cycle
+
+from matplotlib import rcParams
+from matplotlib.colors import to_hex
 from PySide6.QtCore import QTimer
 import numpy as np
 
@@ -208,6 +213,8 @@ class PlotSliderMixin:
         self._slider_request = (token, bar)
         self._slider_dispatching = True
         self._slider_async_token = None
+        self._drawn_plot_status = None     # That of the step before.
+        self._slider_colors = {}
         bar.render_started()
         blocked = widget.blockSignals(True)
         try:
@@ -241,8 +248,7 @@ class PlotSliderMixin:
                     if getattr(artist, "_grim_slider_trace", False):
                         self._release_artist_native_samples(artist)
                         artist.remove()
-            before = {id(artist) for ax in self.plot_figure.axes
-                      for artist in (*ax.lines, *ax.collections)}
+            before = self._plot_trace_keys()
         try:
             self._render_plot_mode(mode)
         except Exception as exc:
@@ -258,7 +264,7 @@ class PlotSliderMixin:
             else:
                 self._tag_plot_slider_artists(before)
         if self._slider_async_token is not token:
-            self._slider_frame_finished("updated" in self.status.currentMessage().lower(), token)
+            self._slider_frame_finished(self._plot_is_drawn(), token)
 
     def _slider_frame_finished(self, ok, token=None):
         request = getattr(self, "_slider_request", None)
@@ -274,11 +280,38 @@ class PlotSliderMixin:
         from GRIM_Backend.ui.sweep_export import start_sweep_export
         start_sweep_export(self)
 
+    def _slider_curve_color(self, ax):
+        """The color of the next curve or band in ``ax`` if the slider draws it with Hold, or None.
+
+        The colors start from the end of the cycle, because the plots take theirs from its start. So the
+        slider keeps its colors when a curve is added to the held ones.
+        """
+        if getattr(self, "_slider_request", None) is None or not self._button_checked(getattr(self, "btn_hold", None)):
+            return None
+        if ax not in self._slider_colors:     # Its first one in this step: all others are held.
+            held = set()
+            for line in ax.lines:
+                if getattr(line, "_grim_dataset_key", None) is not None:
+                    held.update((to_hex(line.get_color()), to_hex(line._grim_base_style["color"])))
+            colors = rcParams["axes.prop_cycle"].by_key()["color"][::-1]
+            self._slider_colors[ax] = cycle(sorted(colors, key=lambda color: to_hex(color) in held))
+        return next(self._slider_colors[ax])
+
+    def _plot_trace_keys(self) -> dict:
+        """The trace key of each curve and band in the plot, or None.
+
+        It holds the artists themselves, because a new one can get the id of one that was removed.
+        """
+        return {artist: getattr(artist, "_grim_trace_key", None)
+                for ax in self.plot_figure.axes for artist in (*ax.lines, *ax.collections)}
+
     def _tag_plot_slider_artists(self, before) -> None:
-        # Keep pre-existing held bands, but replace this slider's own
+        # Keep pre-existing held curves and bands, but replace this slider's own
         # previous curves and bands. Markers re-snap after every render.
+        # A held curve at the same place was drawn again: it has the key of one that was there before.
+        held = set(before.values()) - {None}
         for ax in self.plot_figure.axes:
             for artist in (*ax.lines, *ax.collections):
                 key = getattr(artist, "_grim_dataset_key", None)
-                if id(artist) not in before and key is not None:
+                if artist not in before and key is not None and getattr(artist, "_grim_trace_key", None) not in held:
                     artist._grim_slider_trace = True

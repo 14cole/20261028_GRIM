@@ -157,7 +157,7 @@ class _PbpBands:
             name = self._names[identity[0]]
             band_description = description.removeprefix(f"Pol {identity[1]}, ")
             label = f"PBP {name} | Pol {identity[1]}, {band_description}"
-            color = owner.plot_ax._get_lines.get_next_color()
+            color = owner._slider_curve_color(owner.plot_ax) or owner.plot_ax._get_lines.get_next_color()
             key = self._band_key()
             if zero_notice is not None:
                 zero_notice._grim_dataset_key = key
@@ -317,12 +317,13 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 if slider_token is not None:
                     self._slider_frame_finished(False, slider_token)
                 return
-            if "updated" in str(self.status.currentMessage()).lower():
+            if self._plot_is_drawn():
                 self.last_python_plot_spec = recipe
                 self._update_current_python_plot_style()
                 slider_before = self._ordinary_plot_slider_before
                 if slider_before is not None:
                     self._tag_plot_slider_artists(slider_before)
+                    self._ordinary_plot_slider_before = None
                 self._restore_plot_markers()
                 fit = getattr(self, "_ordinary_plot_fit", None)
                 if fit:
@@ -332,7 +333,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                     self._emit_last_successful_python_plot()
 
             if slider_token is not None:
-                self._slider_frame_finished("updated" in str(self.status.currentMessage()).lower(), slider_token)
+                self._slider_frame_finished(self._plot_is_drawn(), slider_token)
         session.runner.submit(compute, completed)
         return True
 
@@ -701,13 +702,6 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             phase_radians = raw.astype(float)
         return self._wrap_phase_degrees(dataset, np.degrees(phase_radians))
 
-    def _rcs_display_values(self, dataset: RcsGrid, rcs_values, frequency_value=None):
-        if self._button_checked(self.btn_phase):
-            return self._phase_display_degrees(dataset, rcs_values)
-        if self._plot_scale_is_linear():
-            return dataset.rcs_to_linear(rcs_values)
-        return self._display_from_linear(dataset, dataset.rcs_to_linear(rcs_values), frequency_value)
-
     def _rcs_axis_label(self) -> str:
         if self._button_checked(self.btn_phase):
             return "Phase (deg)"
@@ -895,7 +889,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
     ) -> None:
         """Append one PBP fill and its edges as one selectable plot item."""
         if color is None:
-            color = self.plot_ax._get_lines.get_next_color()
+            color = self._slider_curve_color(self.plot_ax) or self.plot_ax._get_lines.get_next_color()
         self._plot_pbp_fill(
             x_values, lower, upper, label, polar, density=density, key=key,
             color=color, heatmap=heatmap,
@@ -958,7 +952,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         for ax in axes:
             self._style_axes(ax)
             legend = ax.get_legend()
-            if legend is not None:
+            if legend is not None and legend.get_visible():     # The Legend button gives a hidden one its colors.
                 self._configure_legend(legend, ax)
                 for text in legend.get_texts():
                     text.set_color(self._current_plot_text())
@@ -1118,18 +1112,6 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
 
         if overlays is not None:
             overlays.refresh()
-
-    def _single_selection_index(self, widget: QListWidget, label: str) -> int | None:
-        selected = sorted(self._selected_indices(widget))
-        if len(selected) != 1:
-            count = len(selected)
-            if count == 0:
-                msg = f"Select 1 {label} to plot."
-            else:
-                msg = f"Select exactly 1 {label} (selected {count})."
-            self.status.showMessage(msg)
-            return None
-        return selected[0]
 
     def _single_selection_value(self, widget: QListWidget, label: str):
         values = self._selected_values(widget)
@@ -1298,6 +1280,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
     # --- renderer preflight, unit conversion, and display bounding ----------
 
     def _start_plot_render(self) -> None:
+        self._drawn_plot_status = None
         self._stop_mask_cut()
         update_controls = getattr(self, "_update_plot_display_controls", None)
         if callable(update_controls):
@@ -1373,12 +1356,25 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if note:
             self._note_plot_render(f"{name}: {note}")
 
-    def _show_plot_status(self, message: str) -> None:
+    def _show_plot_status(self, message: str, *, drawn: bool = False) -> None:
         self._refresh_display_reduction_notice()
         notes = list(getattr(self, "_plot_render_notes", []))
         if notes:
             message = f"{message} " + " ".join(notes)
+        if drawn:
+            self._show_drawn_plot_status(message)
+        else:
+            self.status.showMessage(message)
+
+    def _show_drawn_plot_status(self, message: str) -> None:
+        """Show the message of a plot that has been drawn, and remember which one it is."""
         self.status.showMessage(message)
+        self._drawn_plot_status = message
+
+    def _plot_is_drawn(self) -> bool:
+        """Whether the status bar has the message of a drawn plot. Its words don't tell: they can name a dataset."""
+        message = getattr(self, "_drawn_plot_status", None)
+        return message is not None and self.status.currentMessage() == message
 
     @staticmethod
     def _release_artist_native_samples(artist):
@@ -1607,13 +1603,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         converted, tolerance = plot_common.selection_for_dataset(
             reference, dataset, axis, values
         )
-        axis_values = {
-            "azimuth": dataset.azimuths,
-            "elevation": dataset.elevations,
-            "frequency": dataset.frequencies,
-        }[axis]
         try:
-            return plot_common.unique_axis_selection(axis_values, converted, tolerance)
+            axis_values, rows = plot_common.matching_axis(reference, dataset, axis, values)
+            selected = plot_common.unique_axis_selection(axis_values, converted, tolerance)
+            return None if selected is None else rows[selected]
         except ValueError as exc:
             self._plot_selection_failed = True
             self._note_plot_render(
@@ -1671,6 +1664,10 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             trace_key = (self._dataset_plot_key(dataset),
                          getattr(self.plot_figure, "_grim_line_plot_signature", None), trace_key)
         label = kwargs.get("label")
+        if dataset is not None and isinstance(label, str):
+            label = kwargs["label"] = plot_common.legend_label(label)
+        if "color" not in kwargs and (color := self._slider_curve_color(ax)) is not None:
+            kwargs["color"] = color
         if (
             self._button_checked(getattr(self, "btn_hold", None))
             and isinstance(label, str)
@@ -1682,6 +1679,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             removed = False
             for existing in list(ax.lines):
                 if trace_key is not None and getattr(existing, "_grim_trace_key", None) == trace_key:
+                    if getattr(self, "_slider_request", None) is not None:
+                        # The slider is at the place of a held curve, which keeps its color.
+                        kwargs["color"] = getattr(existing, "_grim_base_style", {}).get("color", existing.get_color())
                     self._release_artist_native_samples(existing)
                     existing.remove()
                     removed = True
@@ -1734,17 +1734,6 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 "numerical exports use full data; figure exports use this display."
             )
         return x_display, lower_display, upper_display, count_display
-
-    def _native_image_snapshot(self, x_values, y_values, image, *, reduced):
-        """Optional exact cursor data for a reduced ordinary image."""
-        if not reduced:
-            return None
-        try:
-            native = plot_common.NativeSamples.image(image)
-            return (plot_common.coordinate_edges(x_values), plot_common.coordinate_edges(y_values), native)
-        except (OSError, MemoryError, ValueError):
-            self._note_plot_render("Native image snapshot unavailable; hover shows displayed block maxima only.")
-            return False
 
     @staticmethod
     def _attach_native_image_snapshot(artist, snapshot):
@@ -2803,7 +2792,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         # The legend lies over a plot that fills the canvas. If the layout made
         # room for one larger than the axes, only a strip of the plot would stay.
         legend.set_in_layout(not getattr(self.plot_figure, "_grim_analysis_constrained_layout", False))
-        for text in legend.get_texts():
+        for text in (legend.get_title(), *legend.get_texts()):
             text.set_color(self._current_plot_text())
         frame = legend.get_frame()
         frame.set_visible(True)
@@ -3072,7 +3061,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             self._refresh_native_db_labels(ax)
             legend = ax.get_legend()
             handles, labels = ax.get_legend_handles_labels()
-            if not show or not handles:
+            labels = [getattr(handle, "_grim_legend_text", label) for handle, label in zip(handles, labels)]
+            # A panel of an analysis can have none, or one from the second curve on.
+            if not show or len(handles) < getattr(ax, "_grim_legend_from", 1):
                 if legend is not None:
                     legend.set_visible(False)
                 continue
@@ -3083,7 +3074,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             if legend is None or existing_labels != labels:
                 if legend is not None:
                     legend.remove()
-                legend = ax.legend(handles, labels, **self._legend_kwargs())
+                options = {**self._legend_kwargs(), **getattr(ax, "_grim_legend_options", {})}
+                legend = ax.legend(handles, labels, **options)
             self._configure_legend(legend, ax)
             self._sync_dataset_legend(ax)
         # Rendering paths call _apply_plot_limits immediately afterward, which
@@ -3106,7 +3098,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if getattr(self, "_ordinary_plot_pending", False):
             self._ordinary_plot_emit = True
             return
-        if "updated" in str(self.status.currentMessage()).lower():
+        if self._plot_is_drawn():
             self._emit_last_successful_python_plot()
 
     def _set_compare_sector_controls_visible(self, visible: bool) -> None:
@@ -3127,7 +3119,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
     def _capture_successful_python_plot(self, mode: str) -> None:
         """Freeze the semantic spec without recording automatic re-plots."""
 
-        if not getattr(self, "_ordinary_plot_pending", False) and "updated" in str(self.status.currentMessage()).lower():
+        if not getattr(self, "_ordinary_plot_pending", False) and self._plot_is_drawn():
             self._record_python_plot(mode, emit=False)
 
     def _update_current_python_plot_style(

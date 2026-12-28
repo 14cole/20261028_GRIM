@@ -178,7 +178,9 @@ def render(self) -> None:
         az_indices, freq_indices = np.asarray(az_indices), np.asarray(freq_indices)
         hz = common.convert_axis_values(dataset.frequencies[freq_indices], 'frequency',
                                         common.axis_unit(dataset, 'frequency'), 'Hz')
-        azimuths = self._plot_axis_values(reference, dataset, 'azimuth', dataset.azimuths[az_indices])
+        azimuths = (common.selected_axis_values(reference, dataset, 'azimuth', az_indices, az_values)
+                    if use_selected_azimuths else
+                    common.values_for_display(reference, dataset, 'azimuth', dataset.azimuths[az_indices]))
         for box, sector in zip(boxes, sectors):
             lo, hi = box['frequency_band']
             eps = max(abs(lo), abs(hi), 1.) * 1e-12
@@ -337,7 +339,7 @@ def _display(self, prepared, omitted, *, series_count, box_count, skipped, datas
     status = f"Sector statistics ({box_count} boxes, {tag}) plot updated."
     if skipped:
         status = f"{status[:-1]} Skipped: {', '.join(skipped)}."
-    self._show_plot_status(status)
+    self._show_plot_status(status, drawn=True)
 
 
 def table_text(table) -> str:

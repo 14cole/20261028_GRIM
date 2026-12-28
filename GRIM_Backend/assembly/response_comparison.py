@@ -6,7 +6,7 @@ import json
 import threading
 import zipfile
 import numpy as np
-from PySide6.QtCore import QLocale, QObject, QSize, Qt, QThread, Signal, Slot
+from PySide6.QtCore import QObject, QSize, Qt, QThread, Signal, Slot
 from PySide6.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
@@ -17,10 +17,7 @@ from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 from GRIM_Backend.assembly.model import is_estimate
-from GRIM_Backend.assembly.tree import _HOLE_STEPS, _sweep_holes
 from GRIM_Backend.assembly.vehicle_ui import part_label
-from GRIM_Backend.assembly.wings import NO_BODY_NAME
-from GRIM_Backend.integrations.ghost import load_ghost_module
 
 
 def response_axes(path):
@@ -199,6 +196,25 @@ def _look(azimuths):
     return np.round(np.mod(azimuths, 360.), 6) % 360.
 
 
+_HOLE_STEPS = 2.5
+
+
+def _sweep_holes(ordered) -> np.ndarray:
+    """Which intervals of an increasing axis are holes, not a coarse step.
+
+    The two steps on either side set the scale, so a sweep may change from fine
+    to coarse. Two of them must be comparable: with one, a lone sample between
+    two holes would make each hole look usual beside the other. An end step is
+    taken to go on once past the end, so two coarse steps there are enough and
+    two samples alone are never a hole.
+    """
+
+    steps = np.diff(ordered)
+    around = np.concatenate([[0.0], steps[:1], steps, steps[-1:], [0.0]])
+    beside = np.stack([around[:-4], around[1:-3], around[3:-1], around[4:]])
+    return steps > _HOLE_STEPS * np.sort(beside, axis=0)[-2]
+
+
 def _around(azimuths):
     """The looks in order around the turn, the gap after each, and which gaps are holes."""
     looks = np.unique(_look(azimuths))
@@ -219,7 +235,7 @@ def _covered(built, azimuths):
 
 
 def _nearest(azimuths, azimuth):
-    """The one of these azimuths that is nearest to this one, the short way round.
+    """The one of these azimuths that is nearest to this one, the short way around.
 
     A closed sweep holds one look at both of its ends: that is the one with the nearer number.
     """
@@ -345,8 +361,8 @@ class _CutWorker(QObject):
             raise ValueError("the saved vehicle could not be read.")
         key = (self.plan.prepared_plan_sha256, frequency, elevation)
         if self.known is None or self.known[0] != key:
-            self.known = key, load_ghost_module("assembly_inspector").part_cut(
-                self.plan, frequency, elevation, self.cancel.is_set)
+            from GRIM_Backend.assembly.calculation.inspector import part_cut
+            self.known = key, part_cut(self.plan, frequency, elevation, self.cancel.is_set)
         cut = self.known[1]
         channel = cut["channels"].index(polarization)
         shares = [(("body", ""), cut["body"][:, channel])]
@@ -361,15 +377,17 @@ class _CutWorker(QObject):
 # (kind, name) of the curves that every build has.
 BODY, ADDED, WHOLE = ("body", ""), ("added", ""), ("total", "")
 # A second cue next to the color, because parts of two kinds can look alike.
-LINE_STYLES = {"point": (0, (1.6, 1.2)), "line": (0, (6, 1.6)), "variant": (0, (7, 1.6, 1.6, 1.6)),
+LINE_STYLES = {"point": (0, (1.6, 1.2)), "line": (0, (6, 1.6)), "ring": (0, (3, 1.6)), "piece": (0, (9, 1.6)),
+               "variant": (0, (7, 1.6, 1.6, 1.6)),
                "added": (0, (3.5, 1.6))}
 VARIANT_COLORS = ("#e24d8b", "#d28e05", "#0aac23", "#9887ef", "#338ced", "#e76624", "#00a888", "#eb6263")
-SECTORS = (("Nose", 0.), ("Left side", 90.), ("Tail", 180.), ("Right side", 270.))
+# Which way each axis of the mesh lies, counted from its +y in the azimuth of the result.
+SECTORS = (("+x", 270.), ("+y", 0.), ("\u2212x", 90.), ("\u2212y", 180.))
 SECTOR_HALF_WIDTH_DEG = 45.
 TEXT_SIZE = 9
 START_TEXT = "Build the vehicle to see its RCS here, and how much each part adds to it."
 COLUMNS = (
-    ("Part", "Tick a part to draw its curve."),
+    ("Part", "Check a part to draw its curve."),
     ("Peak (dBsm)", "The highest stored RCS within the chosen angles."),
     ("at (°)", "The azimuth of the peak."),
     ("Average (dBsm)", "Average of the RCS in m² over the chosen angles. Parts are ranked by it."),
@@ -381,20 +399,8 @@ COLUMNS = (
 
 
 class _AngleBox(QDoubleSpinBox):
-    """An angle that is shown with a point, and entered with a point or a comma, on every system."""
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setLocale(QLocale.c())
-
     def textFromValue(self, value):
         return f"{value:.7g}"
-
-    def validate(self, text, position):
-        return super().validate(text.replace(",", "."), position)
-
-    def valueFromText(self, text):
-        return super().valueFromText(text.replace(",", "."))
 
 
 class _PlotToolbar(NavigationToolbar2QT):
@@ -442,8 +448,8 @@ class ResponseComparison(QWidget):
         self._plan = self._known = self._last_result = self._home = None
         # The angle for the Interference page: a click sets it, before that it is the vehicle's peak.
         self._angle = self._down = None
-        # Ticks set by the user, and the curves left out where the user set none.
-        self._ticks, self._unticked = {}, {ADDED}
+        # Check marks set by the user, and the curves left out where the user set none.
+        self._checks, self._unchecked = {}, {ADDED}
         self._colors, self._rows = {}, []
         self._palette = {"panel_bg": "#ffffff", "text": "#1f2937", "grid": "#cbd5e1", "border": "#cbd5e1", "muted": "#64748b"}
         layout = QVBoxLayout(self)
@@ -505,7 +511,7 @@ class ResponseComparison(QWidget):
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.table.setSelectionMode(QTableWidget.NoSelection)
         self.table.setIconSize(QSize(26, 12))
-        self.table.itemChanged.connect(self._ticked)
+        self.table.itemChanged.connect(self._check_changed)
         splitter = QSplitter(Qt.Vertical)
         splitter.setChildrenCollapsible(False)
         splitter.addWidget(plot)
@@ -546,7 +552,7 @@ class ResponseComparison(QWidget):
         self._cancel.set()
         self._paths, self._pending = [], None
         self._plan = self._known = self._last_result = self._angle = None
-        self._ticks, self._unticked, self._colors = {}, {ADDED}, {}
+        self._checks, self._unchecked, self._colors = {}, {ADDED}, {}
         for combo in (self.frequency, self.elevation, self.polarization):
             blocked = combo.blockSignals(True)
             combo.clear()
@@ -625,8 +631,8 @@ class ResponseComparison(QWidget):
 
     # Angles
 
-    def _nose(self):
-        """Azimuth of the nose in the result, or None when the sides are not known."""
+    def _azimuth_of_y(self):
+        """Azimuth of the mesh's +y in the result, or None when the vehicle is tilted in it."""
         grid = getattr(self._plan, "radar_grid", None)
         if grid is None or abs(grid.get("roll_deg", 0.) or 0.) > 1e-6 or abs(grid["axis_el_deg"]) > 45.:
             return None
@@ -636,7 +642,7 @@ class ResponseComparison(QWidget):
         blocked, current = self.sector.blockSignals(True), self.sector.currentText()
         self.sector.clear()
         self.sector.addItem("All angles", "all")
-        if self._nose() is not None:
+        if self._azimuth_of_y() is not None:
             for name, offset in SECTORS:
                 self.sector.addItem(f"{name}, ±{SECTOR_HALF_WIDTH_DEG:g}°", offset)
         self.sector.addItem("Custom", "custom")
@@ -651,7 +657,7 @@ class ResponseComparison(QWidget):
         azimuths = np.asarray(self._last_result["axes"][0], float)
         start, stop = azimuths[0], azimuths[-1]
         if choice != "all":
-            middle = self._nose() + choice
+            middle = self._azimuth_of_y() + choice
             start, stop = (azimuths[0] + np.mod(middle + side*SECTOR_HALF_WIDTH_DEG - azimuths[0], 360.) for side in (-1, 1))
         for box, value in ((self.range_from, start), (self.range_to, stop)):
             blocked = box.blockSignals(True)
@@ -716,7 +722,7 @@ class ResponseComparison(QWidget):
                         alone = self._statistics(azimuths, np.abs(field)**2)
                         rows[ADDED]["removed"] = alone["average"] - whole["average"]
                     continue
-                parts.append(dict(key=key, label=key[1] if key[0] == "wing" else part_label(key[1]),
+                parts.append(dict(key=key, label=key[1] if key[0] in ("ring", "piece") else part_label(key[1]),
                                   azimuths=azimuths, db=_to_db(4*np.pi*np.abs(field)**2), removed=change))
         for row in (*rows.values(), *parts):
             row["statistics"] = self._statistics(row["azimuths"], 10**(row["db"]/10))
@@ -724,15 +730,13 @@ class ResponseComparison(QWidget):
         def strength(row):
             return -(row["statistics"] or {"average": -np.inf})["average"]
         whole, body, added = (rows.pop(key, None) for key in (WHOLE, BODY, ADDED))
-        if self._plan is not None and Path(self._plan.base_path).name == NO_BODY_NAME:
-            body = None  # a vehicle of wings alone: its body file holds nothing
         ranked = sorted(parts + [body] if body else parts, key=strength)
         self._rows = [row for row in (whole, *ranked, added, *rows.values()) if row]
         if new_cut and not result.get("working"):
             # The strongest parts are drawn, or their sum where they could not be worked out.
-            self._unticked = {row["key"] for row in sorted(parts, key=strength)[3:]} | ({ADDED} if parts else set())
+            self._unchecked = {row["key"] for row in sorted(parts, key=strength)[3:]} | ({ADDED} if parts else set())
         for row in self._rows:
-            row["shown"] = self._ticks.get(row["key"], row["key"] not in self._unticked)
+            row["shown"] = self._checks.get(row["key"], row["key"] not in self._unchecked)
 
     def _update(self, new_cut=False):
         self._collect(new_cut)
@@ -793,10 +797,10 @@ class ResponseComparison(QWidget):
         painter.end()
         return QIcon(pixmap)
 
-    def _ticked(self, item):
+    def _check_changed(self, item):
         if item.column() == 0:
             row = self._rows[item.row()]
-            row["shown"] = self._ticks[row["key"]] = item.checkState() == Qt.Checked
+            row["shown"] = self._checks[row["key"]] = item.checkState() == Qt.Checked
             self._draw()
 
     def _say(self):
@@ -813,7 +817,7 @@ class ResponseComparison(QWidget):
         if self._rows and all(row["statistics"] is None for row in self._rows):
             self.status.setText("The result holds no angle within this range.")
             return
-        changes = [row for row in self._rows if row["key"][0] in ("wing", "point", "line") and row["removed"] is not None]
+        changes = [row for row in self._rows if row["key"][0] in ("ring", "piece", "point", "line") and row["removed"] is not None]
         text = "Only the angles stored in the result count, not what lies between them."
         if changes:
             most = max(changes, key=lambda row: abs(row["removed"]))
@@ -876,7 +880,7 @@ class ResponseComparison(QWidget):
         return self.show_difference.isChecked() and self.show_difference.isEnabled()
 
     def _curves(self):
-        """The ticked curves as (key, label, azimuths, dB)."""
+        """The checked curves as (key, label, azimuths, dB)."""
         shown = [row for row in self._rows if row["shown"]]
         if not self._shows_change():
             return [(row["key"], row["label"], row["azimuths"], row["db"]) for row in shown]
@@ -961,10 +965,10 @@ class ResponseComparison(QWidget):
         axes.set_xlim(*axes.get_xlim())
 
     def _name_sides(self, axes, start, stop):
-        nose = self._nose()
-        if nose is None:
+        at_y = self._azimuth_of_y()
+        if at_y is None:
             return
-        marks = {turn + nose + offset: name.split()[0] for turn in (-720., -360., 0., 360.) for name, offset in SECTORS}
+        marks = {turn + at_y + offset: name for turn in (-720., -360., 0., 360.) for name, offset in SECTORS}
         marks = {angle: name for angle, name in marks.items() if start - 1e-9 <= angle <= stop + 1e-9}
         top = axes.secondary_xaxis("top")
         top.set_xticks(list(marks), list(marks.values()))

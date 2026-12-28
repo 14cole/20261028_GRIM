@@ -27,12 +27,8 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Literal, Mapping, Protocol, Sequence
 
-try:  # pywin32 is intentionally optional outside live Windows export.
-    import pythoncom
-    import win32com.client
-except ImportError:  # pragma: no cover - normal on non-Windows systems
-    pythoncom = None
-    win32com = None
+# pywin32 is intentionally optional outside live Windows export.
+from GRIM_Backend.reports.powerpoint import pythoncom, pywin32_problem, win32com
 
 
 POINTS_PER_INCH = 72.0
@@ -1031,7 +1027,8 @@ def render_plot_png(
         axes.plot(
             x_values,
             series.y,
-            label=series.label or None,
+            # Matplotlib leaves labels that begin with "_" out of the legend.
+            label=(f" {series.label}" if series.label.startswith("_") else series.label) or None,
             color=series.color or style.default_colors[index % len(style.default_colors)],
             linestyle=series.line_style,
             linewidth=series.line_width,
@@ -1194,7 +1191,7 @@ class PresentationWriter(Protocol):
     ) -> None: ...
 
 
-def _normalise_template_layouts(
+def _normalize_template_layouts(
     values: Mapping[str, str] | None,
 ) -> dict[LayoutKind, str]:
     """Validate and freeze optional layout-family to custom-layout names."""
@@ -1244,9 +1241,7 @@ class PowerPointComBridge:
         if sys.platform != "win32":
             raise RuntimeError("PowerPoint export requires Windows.")
         if pythoncom is None or win32com is None:
-            raise RuntimeError(
-                "pywin32 is not installed. Run: python -m pip install pywin32"
-            )
+            raise RuntimeError(pywin32_problem)
 
     def _new_application(self) -> tuple[Any, bool]:
         if self._application_factory is not None:
@@ -1287,7 +1282,7 @@ class PowerPointComBridge:
 
     @contextmanager
     def _template_copy(self, template_path: Path | None) -> Iterator[Path | None]:
-        """Yield GRIM's own copy of the template, and delete it afterwards.
+        """Yield GRIM's own copy of the template, and delete it afterward.
 
         Asked to open a file that is open already, PowerPoint returns the
         presentation the user has open, even with ``Untitled`` and ``ReadOnly``.
@@ -1783,7 +1778,7 @@ class PowerPointComBridge:
         close_error: str | None = None
         custom_layouts: dict[LayoutKind, Any] | None = None
         try:
-            layout_names = _normalise_template_layouts(template_layouts)
+            layout_names = _normalize_template_layouts(template_layouts)
             if layout_names and template_path is None:
                 raise ValueError(
                     "Named PowerPoint layouts require a .pptx or .potx template."
@@ -1953,7 +1948,7 @@ def export_powerpoint_report(
             _when_released(lambda: open(output, "r+b").close())
         except PermissionError as exc:
             raise _output_is_held(output) from exc
-    layout_names = _normalise_template_layouts(template_layouts)
+    layout_names = _normalize_template_layouts(template_layouts)
     if layout_names and template is None:
         raise ValueError(
             "Named PowerPoint layouts require a .pptx or .potx template."

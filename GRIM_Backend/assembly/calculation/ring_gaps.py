@@ -1,0 +1,258 @@
+"""Gaps that go all the way around the body of a feature assembly.
+
+A ring is a mapping in ``FeatureAssemblyRequest.rings``:
+
+    name         unique name
+    with_gap     GHOST body-of-revolution result of the round body with the gap
+    without_gap  the same round body without it, solved at the same looks
+    enabled      optional, default True
+
+What the gap adds is the difference of the two solved fields. GHOST measures both
+from the vehicle's origin, so the difference needs no position: the outlines in the
+files say where the gap is. They also show whether the gap lies on the body's skin,
+and whether the body has it already.
+"""
+import hashlib
+import json
+
+import numpy as np
+
+
+# Outlines count as different where they lie this share of the body's size apart.
+_SAME_OUTLINE = 2.0e-5
+_SHALLOW = 0.1      # of the deepest gap: a curve drawn with other points is no gap
+_SAME_LOOK_DEG = 1.0e-5
+_AROUND = 36        # places around the body at which a gap is compared with its skin
+
+
+def active_rings(request):
+    return [ring for ring in request.rings if ring.get("enabled", True)]
+
+
+def _distance(outline, points):
+    """Shortest distance of (rho, z) points to an outline."""
+
+    start, along = outline[:-1], np.diff(outline, axis=0)
+    found = []
+    for few in np.array_split(points, 1 + len(points) // 512):
+        away = few[:, None] - start
+        share = np.clip(np.sum(away * along, axis=-1) / np.sum(along**2, axis=1), 0.0, 1.0)
+        found.append(np.sqrt(np.min(np.sum((away - share[..., None] * along)**2, axis=-1), axis=1)))
+    return np.concatenate(found)
+
+
+def _within(outline, point):
+    """Whether a (rho, z) point lies inside the round body."""
+
+    rho, z = np.concatenate([outline, [[0.0, outline[-1, 1]], [0.0, outline[0, 1]], outline[0]]]).T
+    crossed = (z[:-1] > point[1]) != (z[1:] > point[1])
+    at = rho[:-1][crossed] + (point[1] - z[:-1][crossed]) * (
+        np.diff(rho)[crossed] / np.diff(z)[crossed])
+    return bool(np.count_nonzero(at > point[0]) % 2)
+
+
+def _places(outline, step):
+    """Points along an outline, no further apart than ``step``."""
+
+    pieces = [np.linspace(a, b, max(1, int(np.ceil(np.linalg.norm(b - a) / step))), endpoint=False)
+              for a, b in zip(outline[:-1], outline[1:])]
+    return np.concatenate([*pieces, outline[-1:]])
+
+
+def gap_places(with_gap, without_gap):
+    """Where the outline with the gap leaves the other one.
+
+    Returns one record per gap with its two ``edges`` on the clean skin and its
+    ``deepest`` point, as (rho, z) in meters, and the ``depth`` there.
+    """
+
+    size = float(np.max(np.ptp(np.concatenate([with_gap, without_gap]), axis=0)))
+    points = _places(with_gap, size / 4000.0)
+    away = _distance(without_gap, points)
+    apart = np.concatenate([[False], away > _SAME_OUTLINE * size, [False]])
+    changes = np.flatnonzero(np.diff(apart.astype(int)))
+    found = []
+    for first, last in zip(changes[::2], changes[1::2]):
+        edges = points[[max(first - 1, 0), min(last, len(points) - 1)]]
+        deepest = first + int(np.argmax(away[first:last]))
+        found.append({"edges": edges, "deepest": points[deepest], "depth": float(away[deepest])})
+    most = max((gap["depth"] for gap in found), default=0.0)
+    return [gap for gap in found if gap["depth"] >= _SHALLOW * most]
+
+
+def _around(places):
+    """Points all the way around the axis at each (rho, z) place: (place, angle, 3)."""
+
+    turn = 2.0 * np.pi * np.arange(_AROUND) / _AROUND
+    rho, z = np.asarray(places, float).T
+    return np.stack([rho[:, None] * np.cos(turn), rho[:, None] * np.sin(turn),
+                     np.repeat(z[:, None], _AROUND, axis=1)], axis=-1)
+
+
+class RingGap:
+    """What a gap around a round body adds at every look of a radar grid."""
+
+    def __init__(self, name, with_gap, without_gap):
+        from ghost_backend.assembly.fields import (
+            _load_grim, load_body_grim, load_body_profile_grim,
+        )
+
+        self.name, self.paths = name, (str(with_gap), str(without_gap))
+        self.files = tuple(str(path).replace("\\", "/").rsplit("/", 1)[-1] for path in self.paths)
+        self.directions = None
+        self.bodies, self.outlines = [], []
+        for path, label in zip(self.paths, self.files):
+            payload = _load_grim(path)
+            if "body_model_aspects_deg" not in payload or "body_profile_rho_m" not in payload:
+                raise ValueError(
+                    f"Gap {name!r}: {label} is not a round body from GHOST. Solve the body "
+                    "with the gap and without it in GHOST's Body of Revolution page, and "
+                    "choose the two files that it saves.")
+            self.bodies.append(load_body_grim(path, loaded_grim=payload))
+            self.outlines.append(np.asarray(load_body_profile_grim(path), float))
+        self.gaps = gap_places(*self.outlines)
+        if not self.gaps:
+            raise ValueError(
+                f"Gap {name!r}: {self.files[0]} and {self.files[1]} hold the same outline, so "
+                "there is no gap between them.")
+
+    def _solved(self, frequency_ghz):
+        """The amplitudes of both files at ``directions``: two of (VV, HH)."""
+
+        from ghost_backend.assembly.fields import _aspect_of, _pick_body
+
+        looks = _aspect_of(self.directions, np.array([0.0, 0.0, 1.0]))
+        found = []
+        for bodies, label in zip(self.bodies, self.files):
+            try:
+                body = _pick_body(bodies, frequency_ghz)
+            except ValueError:
+                raise ValueError(
+                    f"Gap {self.name!r}: {label} was not solved at {frequency_ghz:g} GHz. Solve both "
+                    "round bodies at the frequencies of the vehicle's body.") from None
+            angles = np.asarray(body["theta_deg"], float)
+            after = np.clip(np.searchsorted(angles, looks), 0, len(angles) - 1)
+            before = np.maximum(after - 1, 0)
+            nearest = np.where(np.abs(angles[after] - looks) <= np.abs(angles[before] - looks), after, before)
+            missing = np.unique(np.round(looks[np.abs(angles[nearest] - looks) > _SAME_LOOK_DEG], 6))
+            if len(missing):
+                raise ValueError(
+                    f"Gap {self.name!r}: {label} was not solved at {len(missing):,} of the angles from "
+                    f"+y that the vehicle's body has, such as {missing[0]:.4g} deg. Solve both "
+                    "round bodies at the azimuths and elevations of the vehicle's body.")
+            found.append((np.asarray(body["amp_vv"])[nearest], np.asarray(body["amp_hh"])[nearest]))
+        return found
+
+    def on_grid(self, grid):
+        """Look from a radar grid, at every look of which both files must be solved."""
+
+        from ghost_backend.assembly.fields import radar_frame_basis
+
+        self.directions, _basis = radar_frame_basis(
+            grid["azimuths_deg"], grid["elevations_deg"], grid["axis_az_deg"],
+            grid["axis_el_deg"], grid.get("roll_deg", 0.0))
+        for frequency in grid["frequencies_ghz"]:
+            self._solved(float(frequency))
+
+    def field(self, frequency_ghz):
+        """The field with the gap less the field without it, at ``directions``.
+
+        The two solutions already hold how the round body hides its own gap.
+        """
+
+        with_gap, without_gap = self._solved(float(frequency_ghz))
+        return {"F_vv": with_gap[0] - without_gap[0], "F_hh": with_gap[1] - without_gap[1],
+                "F_vh": np.zeros(len(self.directions), complex)}
+
+    def is_cut_in(self):
+        """Whether the gap is in the first file, cut into the outline of the second."""
+
+        return any(_within(self.outlines[1], gap["deepest"]) for gap in self.gaps)
+
+    def rings_cad_m(self, samples=72):
+        """One closed path around the body per gap, in the CAD frame, to be drawn."""
+
+        turn = 2.0 * np.pi * np.arange(samples + 1) / samples
+        paths = []
+        for gap in self.gaps:
+            rho, z = gap["edges"].mean(axis=0)
+            paths.append(np.column_stack([rho * np.cos(turn), np.full(samples + 1, z), rho * np.sin(turn)]))
+        return paths
+
+    def on_body(self, distance, limit_m, *, solved_with_this_shape=False):
+        """What to check about the place of the gap.
+
+        ``distance`` returns how far points of the vehicle frame lie from the body's skin.
+        """
+
+        found = []
+        for gap in self.gaps:
+            at = gap["edges"].mean(axis=0)[1] / 0.0254
+            floor = float(np.median(distance(_around([gap["deepest"]])[0])))
+            if floor < 0.25 * gap["depth"]:
+                if not self.is_cut_in():
+                    raise ValueError(
+                        f"Gap {self.name!r}: the gap is in {self.files[1]}, the file without it. "
+                        "Swap the two files.")
+                text = (f"Gap {self.name!r} is already in the shape of the body, {at:.4g} in along "
+                        "it, so it would count twice.")
+                if solved_with_this_shape:
+                    raise ValueError(f"{text} Uncheck Use on the gap, or solve the body without it.")
+                found.append(f"{text} Uncheck Use on the gap if the body's response was solved with it.")
+                continue
+            off = max(float(np.median(distance(ring))) for ring in _around(gap["edges"]))
+            if off > limit_m:
+                raise ValueError(
+                    f"Gap {self.name!r} lies {off / 0.0254:.3g} in off the skin of the body, {at:.4g} in "
+                    "along it. The round body in its files must be the vehicle's own: the same "
+                    "size, with its axis on the vehicle's y-axis, the same origin and its top toward +y. "
+                    f"Up to {limit_m / 0.0254:.3g} in is accepted.")
+        return found
+
+
+def open_ring(ring, *, base_dir=None):
+    """The checked :class:`RingGap` of one record."""
+
+    from GRIM_Backend.assembly.calculation.workflow import resolve_path
+
+    name = str(ring.get("name", "")).strip()
+    if not name:
+        raise ValueError("Every gap needs a name.")
+    paths = []
+    for key, which in (("with_gap", "with the gap"), ("without_gap", "without the gap")):
+        if not str(ring.get(key) or "").strip():
+            raise ValueError(f"Gap {name!r}: choose the file {which}.")
+        paths.append(resolve_path(ring[key], base_dir=base_dir))
+        if not paths[-1].is_file():
+            raise FileNotFoundError(f"Gap {name!r}: the file {which} was not found: {paths[-1]}")
+    return RingGap(name, *paths)
+
+
+def bind_rings(request, grid):
+    """Every ring in use, checked against one radar grid."""
+
+    rings = active_rings(request)
+    names = [str(ring.get("name", "")).strip() for ring in rings]
+    repeated = sorted({name for name in names if names.count(name) > 1})
+    if repeated:
+        raise ValueError("Gap names must be unique: " + ", ".join(repeated) + ".")
+    bound = [open_ring(ring, base_dir=request.base_dir) for ring in rings]
+    for ring in bound:
+        ring.on_grid(grid)
+    return bound
+
+
+def ring_record(ring, digests):
+    """Provenance of one ring, with a signature that identifies the same gap."""
+
+    return {
+        "schema": "ghost.assembly.ring-gap.v1",
+        "gap": ring.name,
+        "component_signature": hashlib.sha256(json.dumps(
+            [digests[path] for path in ring.paths]).encode("utf-8")).hexdigest(),
+        "with_gap": {"path": ring.paths[0], "sha256": digests[ring.paths[0]]},
+        "without_gap": {"path": ring.paths[1], "sha256": digests[ring.paths[1]]},
+        "places_rho_z_m": [
+            {"edges": gap["edges"].tolist(), "depth": gap["depth"]} for gap in ring.gaps],
+        "model_scope": "exact for the round body; not hidden by wings or fins, no coupling to them",
+    }

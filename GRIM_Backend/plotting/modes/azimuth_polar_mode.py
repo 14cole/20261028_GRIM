@@ -63,7 +63,7 @@ def render(self) -> None:
             omitted += candidates
             continue
         for candidate_index, (x_values, display, label, trace_key) in enumerate(_series(
-            self, reference, dataset, name, selection, polarization
+            self, reference, dataset, name, selection, az_values
         )):
             if not np.any(np.isfinite(display) | ((bands is not None) & np.isneginf(display))):
                 continue
@@ -138,4 +138,4 @@ def render(self) -> None:
     status = "Azimuth/Aspect (Polar) plot updated."
     if skipped:
         status = f"{status[:-1]} Skipped: {', '.join(skipped)}."
-    self._show_plot_status(status)
+    self._show_plot_status(status, drawn=True)

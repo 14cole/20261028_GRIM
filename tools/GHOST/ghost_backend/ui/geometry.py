@@ -11,21 +11,21 @@ from ghost_backend.geometry.materials import (
     choose_thin_layer,
 )
 from ghost_backend.ui.table_editors import ScrollSafeComboBox
-from ghost_backend.ui.geometry_inspection import GeometryInspectionMixin
+from ghost_backend.ui.geometry_inspection import ChoiceMenu, GeometryInspectionMixin
 
 try:
     from PySide6.QtCore import QEvent, Qt, Signal, QItemSelectionModel, QThread, QTimer
     from PySide6.QtWidgets import (
-        QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
+        QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
         QHeaderView, QLabel, QMenu, QMessageBox, QPushButton, QToolButton, QSizePolicy, QSplitter,
-        QTableWidget, QTableWidgetItem, QTabWidget, QTextBrowser, QVBoxLayout, QWidget,
+        QStyle, QStyleOptionComboBox, QTableWidget, QTableWidgetItem, QTabWidget, QTextBrowser, QVBoxLayout, QWidget,
     )
 except ImportError:
     from PySide2.QtCore import QEvent, Qt, Signal, QItemSelectionModel, QThread, QTimer  # type: ignore
     from PySide2.QtWidgets import (  # type: ignore
-        QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
+        QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout,
         QHeaderView, QLabel, QMenu, QMessageBox, QPushButton, QToolButton, QSizePolicy, QSplitter,
-        QTableWidget, QTableWidgetItem, QTabWidget, QTextBrowser, QVBoxLayout, QWidget,
+        QStyle, QStyleOptionComboBox, QTableWidget, QTableWidgetItem, QTabWidget, QTextBrowser, QVBoxLayout, QWidget,
     )
 
 try:
@@ -48,15 +48,15 @@ from ghost_backend.geometry.io import (
     material_filename_from_row,
     parse_geometry,
 )
+from ghost_backend.runs.setup import HALF_OUTLINE, looks_like_half_outline
 
 
 SEGMENT_TYPE_OPTIONS: 'List[Tuple[str, str]]' = segment_type_options()
 MESH_N_TOOLTIP = (
-    "0 uses a nominal 20 panels per controlling wavelength (the same as -20), "
-    "with sizing based on frequency, materials, and geometry. Positive N is "
-    "a panel count per primitive; negative N is panels per wavelength. "
-    "Check specified mesh compares discretizations; automatic search can refine "
-    "supported 2D cases; 0 alone does not choose an optimal density."
+    "N in messages and in the .geo file.\n"
+    "\u221220: 20 panels per wavelength\n"
+    "20: 20 panels on each line of the segment\n"
+    "0: automatic, the same as \u221220"
 )
 
 
@@ -86,6 +86,15 @@ class MplCanvas(FigureCanvas):
 
 
 class GeometryNavigationToolbar(NavigationToolbar):
+    def __init__(self, canvas, parent):
+        super().__init__(canvas, parent, coordinates=False)
+        self.position = QLabel(parent)
+        self.position.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.position.setMinimumWidth(self.position.fontMetrics().horizontalAdvance("(x, y) = (-88.88, -88.88)"))
+
+    def set_message(self, text):
+        self.position.setText(text)
+
     def press_pan(self, event):
         if event.inaxes in self.canvas.ax.child_axes:
             return
@@ -183,13 +192,47 @@ class _GeometryValidationDialog(QDialog):
         self.locate_row.emit(int(url.fragment()))
 
 
-class _SegmentTable(QTableWidget):
-    """Columns of equal width, except that none is narrower than its title."""
+def _complex_text(value):
+    text = f"{value.real:.3g}" + (f" {value.imag:+.3g}j" if value.imag else "")
+    return text.replace("-", "\u2212").replace(" \u2212", " \u2212 ").replace(" +", " + ")
 
-    def _share_width(self) -> 'None':
+
+def _segments(rows):
+    return "1 segment" if len(rows) == 1 else f"{len(rows)} segments"
+
+
+class _SegmentComboBox(ScrollSafeComboBox):
+    """Its list is as wide as its longest text, also in a narrow column."""
+
+    def whole_width(self):
+        """The width at which the box shows its longest text."""
+        option = QStyleOptionComboBox()
+        self.initStyleOption(option)
+        text = self.style().subControlRect(QStyle.CC_ComboBox, option, QStyle.SC_ComboBoxEditField, self)
+        return self.view().sizeHintForColumn(0) + self.width() - text.width()
+
+    def showPopup(self):
+        view = self.view()
+        view.setMinimumWidth(view.sizeHintForColumn(0) + view.verticalScrollBar().sizeHint().width())
+        super().showPopup()
+
+
+class _SegmentTable(QTableWidget):
+    """Columns of equal width, except that the narrow ones are as wide as their titles.
+
+    No column is narrower than its title or the names of the types.
+    """
+    narrow = {2}
+
+    def share_width(self) -> 'None':
         header = self.horizontalHeader()
-        titles = {column: header.sectionSizeHint(column) for column in range(self.columnCount())}
-        equal, room = dict(titles), self.viewport().width()
+        titles = {column: header.sectionSizeHint(column) for column in range(self.columnCount())
+                  if not self.isColumnHidden(column)}
+        types = self.cellWidget(0, 1)
+        if types is not None:
+            titles[1] = max(titles[1], types.whole_width())
+        equal = {column: width for column, width in titles.items() if column not in self.narrow}
+        room = self.viewport().width() - sum(titles[column] for column in titles if column in self.narrow)
         while equal and max(equal.values()) * len(equal) > room:
             room -= equal.pop(max(equal, key=equal.get))
         for column, width in titles.items():
@@ -201,12 +244,12 @@ class _SegmentTable(QTableWidget):
 
     def resizeEvent(self, event) -> 'None':
         super().resizeEvent(event)
-        self._share_width()
+        self.share_width()
 
     def changeEvent(self, event) -> 'None':
         super().changeEvent(event)
         if event.type() in (QEvent.StyleChange, QEvent.FontChange):
-            self._share_width()
+            self.share_width()
 
 
 class GeometryTab(GeometryInspectionMixin, QWidget):
@@ -214,6 +257,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
 
     geometry_changed = Signal()
+    file_changed = Signal()         # another file was loaded, or the geometry was saved
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -227,16 +271,47 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self.canvas = MplCanvas(plot_container)
 
         self.toolbar = GeometryNavigationToolbar(self.canvas, plot_container)
-        plot_layout.addWidget(self.toolbar)
-        plot_layout.addWidget(self.canvas)
+        self.toolbar.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+        top_row = QHBoxLayout()
+        top_row.addWidget(self.toolbar)
+        view_menu, measure_menu = QMenu(self), QMenu(self)
+        for name, menu in (("View", view_menu), ("Measure", measure_menu)):
+            menu.setToolTipsVisible(True)
+            button = QToolButton()
+            button.setText(name)
+            button.setPopupMode(QToolButton.InstantPopup)
+            button.setMenu(menu)
+            top_row.addWidget(button)
+        self.btn_fit_all = QPushButton("Fit")
+        self.btn_fit_all.setToolTip("Show the whole geometry")
+        top_row.addWidget(self.btn_fit_all)
+        top_row.addStretch(1)
+        plot_layout.addLayout(top_row)
+        plot_layout.addWidget(self.canvas, 1)
+        self.normals_menu = ChoiceMenu("Normals", [
+            ("Off", None), ("Spaced", "auto"), ("Selected segments", "selected"), ("All", "all")], self)
+        view_menu.addMenu(self.normals_menu)
+        self.action_show_impedance = view_menu.addAction("Impedance")
+        self.action_show_impedance.setToolTip("Color the segments by impedance. A taper runs from the green to the red dot.")
+        self.action_fill_materials = view_menu.addAction("Fill materials")
+        self.action_fill_materials.setToolTip("Red marks show where the sides of the boundaries disagree.")
+        for action in (self.action_show_impedance, self.action_fill_materials):
+            action.setCheckable(True)
+
+        self.lbl_gap = QLabel()
+        self.lbl_gap.setWordWrap(True)
+        self.lbl_gap.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.lbl_gap.hide()
+        plot_layout.addWidget(self.lbl_gap)
         self.lbl_status = QLabel("")
-        self.lbl_status.setObjectName("geometryStatus")
         self.lbl_status.setWordWrap(True)
-
-
-        self.lbl_status.setStyleSheet("padding: 4px; font-family: monospace;")
-        plot_layout.addWidget(self.lbl_status)
+        status_row = QHBoxLayout()
+        status_row.addWidget(self.lbl_status, 1)
+        status_row.addWidget(self.toolbar.position)
+        plot_layout.addLayout(status_row)
         splitter.addWidget(plot_container)
+        # The theme frames all labels, and they would look like buttons here.
+        self.setStyleSheet(".QLabel { border: none; background: transparent; }")
 
         right_container = QWidget()
         right_layout = QVBoxLayout(right_container)
@@ -245,76 +320,38 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self.btn_load = QPushButton("Load")
         self.btn_save = QPushButton("Save")
         self.btn_validate = QPushButton("Validate")
-        self.chk_show_normals = QCheckBox("Show Normals")
-        self.chk_show_normals.setToolTip(
-            "Show normals at a readable screen size, spaced to avoid crowding. "
-            "Zoom in to reveal more arrows. Arrow = facing material; short "
-            "rear tick = material behind. Select a segment for its side labels."
-        )
-        self.chk_show_impedance = QCheckBox("Show Impedance")
-        self.chk_show_impedance.setToolTip(
-            "Color segments by IBC impedance. Tapered segments show a gradient; "
-            "start = green dot, end = red dot."
-        )
-        self.chk_fill_materials = QCheckBox("Fill Materials")
-        self.chk_fill_materials.setToolTip(
-            "Shade every region by the medium its boundaries declare: air "
-            "unshaded, conductors gray, one color per dielectric flag (see the "
-            "legend). A region whose boundaries disagree is hatched red and "
-            "circled, and an open dielectric end is marked with a red x; hover "
-            "over either for the message. The Material filter shades only the "
-            "selected medium; conflicts stay visible. Uses the same region "
-            "check as Validate and the solver."
-        )
-        btn_row.addWidget(self.btn_load)
-        btn_row.addWidget(self.btn_save)
-        btn_row.addWidget(self.btn_validate)
-        btn_row.addStretch(1)
-        right_layout.addLayout(btn_row)
-
         self.cmb_geometry_mode = ScrollSafeComboBox()
+        self.cmb_geometry_mode.setAccessibleName("Geometry mode")
         self.cmb_geometry_mode.addItem("2D geometry", "2d")
-        self.cmb_geometry_mode.addItem("BoR profile (X = radius)", "bor")
-        self.cmb_geometry_mode.setToolTip(
-            "Choose how to preview and validate this geometry. BoR revolves the "
-            "X >= 0 half-profile around X = 0; this also selects the solver mode."
-        )
-        btn_row.insertWidget(2, self.cmb_geometry_mode)
-        display_row = QHBoxLayout()
-        self.cmb_normal_scope = ScrollSafeComboBox()
-        self.cmb_normal_scope.addItem("Auto spaced", "auto")
-        self.cmb_normal_scope.addItem("Selected only", "selected")
-        self.cmb_normal_scope.addItem("All primitives", "all")
-        self.cmb_normal_scope.setToolTip("Selected only isolates normals on the selected rows. All primitives can overlap.")
-        for widget in (self.chk_show_normals, self.cmb_normal_scope,
-                       self.chk_show_impedance, self.chk_fill_materials):
-            display_row.addWidget(widget)
-        display_row.addStretch(1)
-        plot_layout.insertLayout(1, display_row)
-        focus_row = QHBoxLayout()
-        self.btn_fit_selected = QPushButton("Fit selected")
-        self.btn_fit_all = QPushButton("Fit all")
-        self.btn_fit_selected.setToolTip("Fit the selected segments; then scroll at a narrow gap to inspect it.")
-        focus_row.addWidget(self.btn_fit_selected)
-        focus_row.addWidget(self.btn_fit_all)
-        self.lbl_preview_hint = QLabel("Scroll to zoom at cursor. Select a boundary to inspect its materials.")
-        self.lbl_preview_hint.setWordWrap(True)
-        focus_row.addWidget(self.lbl_preview_hint, 1)
-        plot_layout.insertLayout(2, focus_row)
-
-        self.btn_material_models = QPushButton("Material models and boundary sides...")
+        self.cmb_geometry_mode.addItem("BoR profile", "bor")
+        self.cmb_geometry_mode.setToolTip("BoR turns the half outline at X \u2265 0 around X = 0. The Solver page follows.")
+        self.cmb_geometry_units = ScrollSafeComboBox()
+        self.cmb_geometry_units.setAccessibleName("Geometry units")
+        self.cmb_geometry_units.addItems(["inches", "meters"])
+        self.cmb_geometry_units.setToolTip("A .geo file does not store its units. The numbers stay as they are.")
+        self.lbl_size = QLabel()
+        self.lbl_size.setAccessibleName("Size of the geometry")
+        self.btn_material_models = QPushButton("Types\u2026")
+        self.btn_material_models.setToolTip("What each segment type stands for, and which side is which")
         self.btn_material_models.clicked.connect(lambda: show_material_guide(self))
-        right_layout.addWidget(self.btn_material_models)
+        for widget in (self.btn_load, self.btn_save, self.cmb_geometry_mode, self.btn_validate,
+                       self.cmb_geometry_units, self.lbl_size):
+            btn_row.addWidget(widget)
+        btn_row.addStretch(1)
+        btn_row.addWidget(self.btn_material_models)
+        right_layout.addLayout(btn_row)
 
         self.table = _SegmentTable()
         self.table.setWordWrap(False)
         self.table.setRowCount(0)
         self.table.setColumnCount(6)
-        self.table.setHorizontalHeaderLabels(
-            ["Name", "Type", "N (0=auto)", "IBC/Resistance",
-             "pos_mat", "neg_mat"]
-        )
-        self.table.horizontalHeaderItem(2).setToolTip(MESH_N_TOOLTIP)
+        self.table.setHorizontalHeaderLabels(["Name", "Type", "Panels", "Surface", "Material", "Material \u2212"])
+        for column, tip in ((1, "TYPE in messages and in the .geo file"), (2, MESH_N_TOOLTIP),
+                            (3, "IBC flag in messages and in the .geo file"),
+                            (4, "pos_mat in messages and in the .geo file: the side that the normals point to"),
+                            (5, "neg_mat in messages and in the .geo file: the side behind the normals")):
+            self.table.horizontalHeaderItem(column).setToolTip(tip)
+        self.table.setColumnHidden(5, True)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
         right_layout.addWidget(self.table)
@@ -339,14 +376,11 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         segment_menu = QMenu(self.btn_segment_tools)
         segment_menu.setToolTipsVisible(True)
         self.action_find_refinement = segment_menu.addAction('Select corners / junctions')
-        self.action_find_refinement.setToolTip('Selects candidate rows only; does not change the mesh.')
-        self.action_refine_selected = segment_menu.addAction('Refine selected 2x')
-        self.action_refine_selected.setToolTip(
-            'Double the mesh density of selected segments. Auto N becomes 40 panels per '
-            'controlling material wavelength. Choose Check specified mesh to compare the resulting fields.')
+        self.action_refine_selected = segment_menu.addAction('Refine selected 2\u00d7')
+        self.action_refine_selected.setToolTip('Twice as many panels on these segments')
         self.action_reverse_selected = segment_menu.addAction('Reverse selected direction')
         self.action_reverse_selected.setToolTip(
-            'Reverses normals. Material assignments stay the same; impedance tapers follow the new direction.')
+            'Turns the normals around. Materials stay on their sides of the normals.')
         self.btn_segment_tools.setMenu(segment_menu)
         self.action_find_refinement.triggered.connect(self._select_refinement_candidates)
         self.action_refine_selected.triggered.connect(self._refine_selected_segments)
@@ -372,7 +406,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         bottom_row = QHBoxLayout()
 
         ibc_box = QVBoxLayout()
-        self.lbl_ibc = QLabel("IBCS/Resistances")
+        self.lbl_ibc = QLabel("Surface materials")
         self.table_ibc = QTableWidget()
         self.table_ibc.setRowCount(0)
         self.table_ibc.setColumnCount(0)
@@ -439,9 +473,9 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self.btn_diel_add.clicked.connect(self._diel_add_row)
         self.btn_diel_add_csv.clicked.connect(self._diel_add_csv_row)
         self.btn_diel_remove.clicked.connect(self._diel_remove_row)
-        self.chk_show_normals.toggled.connect(self._on_show_normals_toggled)
-        self.chk_show_impedance.toggled.connect(self._on_show_impedance_toggled)
-        self.chk_fill_materials.toggled.connect(self._on_fill_materials_toggled)
+        self.normals_menu.changed.connect(self._on_normals_changed)
+        self.action_show_impedance.toggled.connect(self._on_show_impedance_toggled)
+        self.action_fill_materials.toggled.connect(self._on_fill_materials_toggled)
 
         self.title: 'str' = "Geometry"
         self.segments: 'List[Segment]' = []
@@ -455,6 +489,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self._selected_row: 'Optional[int]' = None
         self._last_ext: 'str' = ".geo"
         self.loaded_path: 'str' = ""
+        self._loaded_stamp = None
         self._dirty: 'bool' = False
         self._plot_theme: 'Optional[Dict[str, str]]' = None
         self.issue_rows: 'Set[int]' = set()
@@ -486,11 +521,12 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self._axis_artist = None
         self.canvas.mpl_connect("draw_event", self._on_preview_draw)
         self.cmb_geometry_mode.currentIndexChanged.connect(self._on_geometry_mode_changed)
-        self.cmb_normal_scope.currentIndexChanged.connect(self._on_show_normals_toggled)
-        self.btn_fit_selected.clicked.connect(lambda: self._fit_geometry(selected=True))
         self.btn_fit_all.clicked.connect(lambda: self._fit_geometry(selected=False))
 
-        self._init_inspection(plot_layout)
+        self._init_inspection(view_menu, measure_menu)
+        view_menu.addSeparator()
+        self.action_fit_selected = view_menu.addAction("Fit selected segments")
+        self.action_fit_selected.triggered.connect(lambda: self._fit_geometry(selected=True))
 
         self.table.itemSelectionChanged.connect(self._update_material_actions)
         self.table_ibc.itemSelectionChanged.connect(self._update_material_actions)
@@ -502,6 +538,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
     def _update_material_actions(self, *_):
         rows = sorted({index.row() for index in self.table.selectedIndexes()})
         materials = {index.row() for index in self.table_ibc.selectedIndexes()}
+        self.action_fit_selected.setEnabled(bool(rows))
         self.action_refine_selected.setEnabled(bool(rows))
         self.action_reverse_selected.setEnabled(bool(rows))
         self.btn_ibc_remove.setEnabled(bool(materials))
@@ -535,8 +572,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self._update_geometry_axes()
         self._schedule_regions()
         self._render_normals()
-        self.lbl_status.setText("BoR profile: X is radius, Y is axial Z; validate against the axisymmetric solver rules."
-                                if self.geometry_mode() == "bor" else "2D geometry: validate planar boundaries and materials.")
+        self.lbl_status.setText("")
         self.canvas.draw_idle()
 
     def _update_geometry_axes(self):
@@ -560,7 +596,6 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         points = [(x, y) for row in rows for x, y in zip(self.segments[row].x, self.segments[row].y)
                   if math.isfinite(x) and math.isfinite(y)]
         if not points:
-            self.lbl_status.setText("Select one or more segments to fit." if selected else "Load geometry to preview.")
             return
         xs, ys = zip(*points)
         span = max(max(xs) - min(xs), max(ys) - min(ys), 1e-9)
@@ -575,10 +610,10 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
     def _on_preview_draw(self, _event):
         changed = False
-        if self.chk_show_normals.isChecked() and self._normal_view != self._preview_view_key():
+        if self.normals_menu.value() is not None and self._normal_view != self._preview_view_key():
             self._render_normals()
             changed = True
-        if hasattr(self, "chk_detail_inset") and self._refresh_detail_if_needed():
+        if hasattr(self, "detail_menu") and self._refresh_detail_if_needed():
             changed = True
         if changed:
             self.canvas.draw_idle()
@@ -591,7 +626,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
     def _locate_validation_row(self, target):
         if 0 <= target < len(self.segments):
             if not self._inspection_row_matches(target):
-                self.cmb_material_isolation.setCurrentIndex(0)
+                self.material_menu.choose(None)
             self.table.selectRow(target)
             self._apply_selection(target)
             self._fit_geometry(selected=True)
@@ -679,13 +714,36 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         fname, _ = QFileDialog.getOpenFileName(
             self, "Open Geometry File", "", "Geometry Files (*.geo);;All Files (*)"
         )
-        if not fname:
-            return False
+        return bool(fname) and self.open_file(fname)
+
+    @staticmethod
+    def _stamp(path):
+        """What tells whether the file was written again."""
+        try:
+            found = os.stat(path)
+        except OSError:
+            return None
+        return found.st_mtime_ns, found.st_size
+
+    def saved_file(self) -> 'str':
+        """The file that holds the geometry as it is here, or nothing."""
+        return "" if self.is_dirty() else self.loaded_path
+
+    def follow_file(self) -> 'bool':
+        """Load the file again if another program wrote it and nothing was edited here since."""
+        stamp = self._stamp(self.loaded_path) if self.saved_file() else None
+        return stamp in (None, self._loaded_stamp) or self.open_file(self.loaded_path)
+
+    def open_file(self, fname) -> 'bool':
         if not self._confirm_unsaved_changes(action="loading another geometry"):
             return False
+        stamp = self._stamp(fname)
         try:
-            with open(fname, "r") as f:
-                text = f.read()
+            raw = Path(fname).read_bytes()
+            try:
+                text = raw.decode("utf-8-sig")
+            except UnicodeDecodeError:          # written by a Windows program
+                text = raw.decode("cp1252")
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to read file: {e}")
             return False
@@ -701,17 +759,12 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self.ibcs_entries = ibcs_entries
         self.dielectric_entries = dielectric_entries
         self.loaded_path = os.path.abspath(fname)
+        self._loaded_stamp = stamp
 
         self._populating = True
         try:
             self.table.clearContents()
             self.table.setRowCount(len(self.segments))
-            self.table.setColumnCount(6)
-            self.table.setHorizontalHeaderLabels(
-                ["Name", "Type", "N (0=auto)", "IBC/Resistance",
-                 "pos_mat", "neg_mat"]
-            )
-            self.table.horizontalHeaderItem(2).setToolTip(MESH_N_TOOLTIP)
             for row, seg in enumerate(self.segments):
                 props = self._ensure_prop_len(seg.properties, 5)
                 n_value = props[1] if len(props) >= 2 else ""
@@ -754,11 +807,10 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         ax.grid(True, alpha=0.3)
         self._apply_plot_theme_to_axes()
 
-        self._populate_small_table(self.table_ibc, self.ibcs_entries, label=self.lbl_ibc, title_prefix="IBCS/Resistances")
+        self._populate_small_table(self.table_ibc, self.ibcs_entries, title_prefix="IBCS/Resistances")
         self._populate_small_table(
             self.table_diel,
             self.dielectric_entries,
-            label=self.lbl_diel,
             title_prefix="Dielectrics",
         )
         self._refresh_segment_dropdowns()
@@ -774,16 +826,10 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
         self.geometry_changed.emit()
         self._set_dirty(False)
-        QMessageBox.information(
-            self,
-            "Loaded",
-            f"Loaded {len(self.segments)} segments(s),"
-            f"{len(self.ibcs_entries)} IBCS/Resistances entry(ies),"
-            f"and {len(self.dielectric_entries)} dielectric entry(ies).",
-        )
+        self.file_changed.emit()
         return True
 
-    def _populate_small_table(self, table: 'QTableWidget', rows: 'List[List[str]]', label: 'QLabel', title_prefix: 'str'):
+    def _populate_small_table(self, table: 'QTableWidget', rows: 'List[List[str]]', title_prefix: 'str'):
         if title_prefix == "IBCS/Resistances":
 
 
@@ -834,8 +880,6 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         finally:
             table.blockSignals(False)
 
-        label.setText(f"{'Surface materials (IBC / sheets)' if title_prefix == 'IBCS/Resistances' else title_prefix} (n={len(rows)})")
-
     def _update_thickness_header(self):
         header = self.table_ibc.horizontalHeaderItem(2)
         if header is not None:
@@ -861,17 +905,26 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         return props
 
     def _ibc_dropdown_options(self) -> 'List[Tuple[str, str]]':
-        """Build (value, label) pairs for the IBC dropdown from current IBC table state."""
-        options: 'List[Tuple[str, str]]' = [("0", "0 (none)")]
-        lookup = self._ibcs_lookup()
-        for flag in sorted(lookup.keys()):
-            kind = lookup[flag].get("kind", "undefined")
-            options.append((str(flag), f"{flag} ({kind})"))
+        """The flags of the surface materials and what they stand for."""
+        options = [("0", "None")]
+        for flag, info in sorted(self._ibcs_lookup().items()):
+            kind, row = info["kind"], info["raw"]
+            if kind == "tabulated":
+                text = info["filename"]
+            elif kind == "thin_dielectric" and len(row) == 4:
+                text = f"{row[2]} {self._geometry_unit_label()}, material {row[3]}"
+            elif info["z_start"] is None:
+                text = "incomplete"
+            elif kind == "constant":
+                text = f"{_complex_text(info['z_start'])} \u03a9"
+            else:
+                text = f"{_complex_text(info['z_start'])} \u2026 {_complex_text(info['z_end'])} \u03a9"
+            options.append((str(flag), f"{flag}: {text}"))
         return options
 
     def _diel_dropdown_options(self) -> 'List[Tuple[str, str]]':
-        """Build (value, label) pairs for the pos_mat/neg_mat dropdown from current dielectric table state."""
-        options: 'List[Tuple[str, str]]' = [("0", "0 (vacuum)")]
+        """The flags of the dielectrics and what they stand for."""
+        options: 'List[Tuple[str, str]]' = [("0", "Air")]
         seen: 'Set[int]' = set()
         rows = self._read_small_table(self.table_diel)
         for row in rows:
@@ -886,9 +939,16 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             seen.add(flag)
             if is_tabulated_row(row):
                 filename = material_filename_from_row(row)
-                options.append((str(flag), f"{flag} ({filename})"))
-            else:
-                options.append((str(flag), f"{flag} (constant)"))
+                options.append((str(flag), f"{flag}: {filename}"))
+                continue
+            try:
+                eps_real, eps_imag, mu_real, mu_imag = map(float, row[1:5])
+                text = f"\u03b5 {_complex_text(complex(eps_real, eps_imag))}"
+                if (mu_real, mu_imag) != (1, 0):
+                    text += f", \u03bc {_complex_text(complex(mu_real, mu_imag))}"
+            except ValueError:
+                text = "incomplete"
+            options.append((str(flag), f"{flag}: {text}"))
         options.sort(key=lambda x: int(x[0]))
         return options
 
@@ -900,7 +960,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         prop_index: 'int',
     ) -> 'QComboBox':
         """Build a QComboBox for the segment table. Connects the change handler only after the initial index is set."""
-        cb = ScrollSafeComboBox()
+        cb = _SegmentComboBox()
         found_index = -1
         cb.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         cb.setMinimumContentsLength(8)
@@ -911,7 +971,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             if value == current_clean:
                 found_index = i
         if found_index < 0 and current_clean:
-            cb.addItem(f"{current_clean} (undefined)", userData=current_clean)
+            cb.addItem(f"{current_clean}: not defined", userData=current_clean)
             found_index = cb.count() - 1
         if found_index >= 0:
             cb.setCurrentIndex(found_index)
@@ -939,6 +999,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
                 self._apply_neg_mat_editability(row, type_val)
         finally:
             self._populating = was_populating
+        self._show_used_columns()
         if self._selected_row is not None:
             self._update_status_label(self._selected_row)
 
@@ -971,6 +1032,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
                 self.segment_base_colors[row] = base_color
             self._refresh_segment_styles()
             self._apply_neg_mat_editability(row, new_value)
+        self._show_used_columns()
 
         if prop_index in (0, 2):
             self._render_impedance_overlay()
@@ -997,7 +1059,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
         current.append([str(next_flag), "constant", "50", "0", "0", "0"])
         self.ibcs_entries = current
-        self._populate_small_table(self.table_ibc, current, label=self.lbl_ibc, title_prefix="IBCS/Resistances")
+        self._populate_small_table(self.table_ibc, current, title_prefix="IBCS/Resistances")
         self._refresh_segment_dropdowns()
         self._set_dirty(True)
 
@@ -1019,7 +1081,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             flag += 1
         current.append([str(flag)] + row)
         self.ibcs_entries = current
-        self._populate_small_table(self.table_ibc, current, self.lbl_ibc, "IBCS/Resistances")
+        self._populate_small_table(self.table_ibc, current, title_prefix="IBCS/Resistances")
         self._refresh_segment_dropdowns()
         self._set_dirty(True)
 
@@ -1198,13 +1260,11 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         if kind == "ibc":
             table = self.table_ibc
             previous_model = [list(row) for row in self.ibcs_entries]
-            label = self.lbl_ibc
             title_prefix = "IBCS/Resistances"
             friendly_kind = "IBC"
         else:
             table = self.table_diel
             previous_model = [list(row) for row in self.dielectric_entries]
-            label = self.lbl_diel
             title_prefix = "Dielectrics"
             friendly_kind = "dielectric material"
 
@@ -1250,7 +1310,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             else:
                 self.dielectric_entries = current
             self._populate_small_table(
-                table, current, label=label, title_prefix=title_prefix
+                table, current, title_prefix=title_prefix
             )
             table.selectRow(selected_row)
             self._refresh_segment_dropdowns()
@@ -1269,7 +1329,6 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
                 self._populate_small_table(
                     table,
                     previous_rows,
-                    label=label,
                     title_prefix=title_prefix,
                 )
             except Exception as rollback_exc:
@@ -1346,7 +1405,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self._render_impedance_overlay()
         self.canvas.draw_idle()
         self._set_dirty(True)
-        self.lbl_status.setText(f"Applied IBC flag {flag} to {len(rows)} TYPE 2 segments. For a FREDDY coating, these coordinates must represent the outer coating envelope. Save the geometry to retain the assignment.")
+        self.lbl_status.setText(f"Surface material {flag} assigned to {_segments(rows)}.")
         return True
 
     def _ibc_add_csv_row(self) -> 'None':
@@ -1363,7 +1422,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         current.append([str(next_flag), filename])
         self.ibcs_entries = current
         self._populate_small_table(
-            self.table_ibc, current, label=self.lbl_ibc,
+            self.table_ibc, current, 
             title_prefix="IBCS/Resistances"
         )
         self._refresh_segment_dropdowns()
@@ -1378,7 +1437,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             if 0 <= r < len(current):
                 del current[r]
         self.ibcs_entries = current
-        self._populate_small_table(self.table_ibc, current, label=self.lbl_ibc, title_prefix="IBCS/Resistances")
+        self._populate_small_table(self.table_ibc, current, title_prefix="IBCS/Resistances")
         self._refresh_segment_dropdowns()
         self._set_dirty(True)
 
@@ -1396,7 +1455,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
         current.append([str(next_flag), "1.0", "0.0", "1.0", "0.0"])
         self.dielectric_entries = current
-        self._populate_small_table(self.table_diel, current, label=self.lbl_diel, title_prefix="Dielectrics")
+        self._populate_small_table(self.table_diel, current, title_prefix="Dielectrics")
         self._refresh_segment_dropdowns()
         self._set_dirty(True)
 
@@ -1414,7 +1473,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         current.append([str(next_flag), filename])
         self.dielectric_entries = current
         self._populate_small_table(
-            self.table_diel, current, label=self.lbl_diel,
+            self.table_diel, current, 
             title_prefix="Dielectrics"
         )
         self._refresh_segment_dropdowns()
@@ -1429,7 +1488,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             if 0 <= r < len(current):
                 del current[r]
         self.dielectric_entries = current
-        self._populate_small_table(self.table_diel, current, label=self.lbl_diel, title_prefix="Dielectrics")
+        self._populate_small_table(self.table_diel, current, title_prefix="Dielectrics")
         self._refresh_segment_dropdowns()
         self._set_dirty(True)
 
@@ -1440,6 +1499,16 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
         self._set_dirty(True)
         self._refresh_segment_dropdowns()
+
+    def _show_used_columns(self):
+        """Give the room to the columns with a surface or a material in them. Only TYPE 5 needs the last one."""
+        used = {column for column in (3, 4, 5)
+                if any(self._parse_int_token(seg.properties[column - 1], 0) for seg in self.segments)}
+        both = 5 in used or any(str(seg.properties[0]).strip() == "5" for seg in self.segments)
+        self.table.narrow = {2, 3, 4, 5} - used if used else {2}
+        self.table.setColumnHidden(5, not both)
+        self.table.horizontalHeaderItem(4).setText("Material +" if both else "Material")
+        self.table.share_width()
 
     def _apply_neg_mat_editability(self, row: 'int', seg_type: 'str') -> 'None':
 
@@ -1480,7 +1549,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self.table.clearSelection()
         for row in candidates:
             self.table.selectionModel().select(self.table.model().index(row, 0), QItemSelectionModel.Select | QItemSelectionModel.Rows)
-        self.lbl_status.setText(f"Selected {len(candidates)} segments at open ends, bends, or material junctions. Selection does not change the mesh. Use Check specified mesh to compare complex-field results.")
+        self.lbl_status.setText(f"{_segments(candidates)} selected at open ends, bends or junctions.")
 
     def _refine_selected_segments(self):
         from ghost_backend.geometry.guidance import refined_density
@@ -1492,12 +1561,11 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             return
         for row, value in values:
             self.table.item(row, 2).setText(value)
-        self.lbl_status.setText(f"Refined {len(values)} selected segments. Choose Check specified mesh to measure the field change." if values else "Select segments in the table or use Segment tools > Select corners / junctions first.")
+        self.lbl_status.setText(f"Panels doubled on {_segments(values)}.")
 
     def _reverse_selected_segments(self):
         selected = sorted({index.row() for index in self.table.selectedIndexes()})
         if not selected:
-            self.lbl_status.setText("Select segments in the table or preview to reverse their direction.")
             return
 
         updates = []
@@ -1535,13 +1603,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self._render_impedance_overlay()
         self._schedule_regions()
         self.canvas.draw_idle()
-        message = (
-            f"Reversed {len(updates)} selected segment(s); normals now point the other way. "
-            "Repeat to restore the original direction."
-        )
-        if has_taper:
-            message += " Start/end impedance tapers now follow the reversed direction."
-        self.lbl_status.setText(message)
+        self.lbl_status.setText(f"{_segments(updates)} reversed{', with impedance tapers' if has_taper else ''}.")
 
     def _on_table_selection_changed(self):
         if self._syncing_selection:
@@ -1561,7 +1623,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self.canvas.draw_idle()
 
     def _on_plot_pick(self, event):
-        if self.btn_measure_gap.isChecked() or (self._detail_ax is not None and self._inspection_axes(event.mouseevent) is self._detail_ax):
+        if self.action_measure_gap.isChecked() or (self._detail_ax is not None and self._inspection_axes(event.mouseevent) is self._detail_ax):
             return
         line = getattr(event, "artist", None)
         if not line:
@@ -1601,8 +1663,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
     def _on_plot_scroll(self, event):
         if self._detail_ax is not None and self._inspection_axes(event) is self._detail_ax:
             step = 1 if event.button == "up" else -1
-            index = max(0, min(self.cmb_detail_zoom.count() - 1, self.cmb_detail_zoom.currentIndex() + step))
-            self.cmb_detail_zoom.setCurrentIndex(index)
+            self.detail_menu.step(step)
             return
         if event.inaxes != self.canvas.ax or event.xdata is None or event.ydata is None:
             return
@@ -1723,7 +1784,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             self._normal_view = self._preview_view_key()
             self._detail_dirty = True
         artists = self.normal_artists if main else []
-        if not self.chk_show_normals.isChecked() or not self.segments:
+        if self.normals_menu.value() is None or not self.segments:
             return artists
         from ghost_backend.geometry.preview import select_normal_samples, visible_segment_midpoint
         ax = self.canvas.ax if main else ax
@@ -1734,7 +1795,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         selected = {i.row() for i in self.table.selectedIndexes()}
         if self._selected_row is not None:
             selected.add(self._selected_row)
-        scope = self.cmb_normal_scope.currentData()
+        scope = self.normals_menu.value()
         candidates = []
         bounds = (ax.bbox.x0, ax.bbox.y0, ax.bbox.x1, ax.bbox.y1)
         for row, seg in enumerate(self.segments):
@@ -1792,8 +1853,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
                 zorder=15))
         return artists
 
-    def _on_show_normals_toggled(self, checked: 'bool'):
-        _ = checked
+    def _on_normals_changed(self):
         self._render_normals()
         self.canvas.draw_idle()
 
@@ -1802,7 +1862,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
     def _schedule_regions(self):
         # Every geometry, label, direction and mode change passes through here.
-        if self.chk_fill_materials.isChecked() or self.region_artists:
+        if self.action_fill_materials.isChecked() or self.region_artists:
             self._region_timer.start()
 
     def _region_signature(self):
@@ -1844,7 +1904,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         as False, which matches no region.
         """
         from ghost_backend.geometry.regions import AIR, CONDUCTOR, dielectric
-        target = self.cmb_material_isolation.currentData() if hasattr(self, "cmb_material_isolation") else None
+        target = self.material_menu.value() if hasattr(self, "material_menu") else None
         if target is None:
             return None
         if target == "air":
@@ -1871,7 +1931,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         from ghost_backend.geometry.regions import medium_name
         report = self._current_region_report()
         isolated = self._isolated_medium()
-        context = isolated is not None and self.chk_isolation_context.isChecked()
+        context = isolated is not None and self.action_faint_context.isChecked()
         artists, hover, legend_items = [], [], {}
 
         def compound(rings):
@@ -1950,7 +2010,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
                     handles.append(Patch(facecolor=color, alpha=0.45))
                 labels.append(label)
             # A separate artist, so it never replaces another overlay's legend.
-            key = Legend(ax, handles, labels, loc="upper right", fontsize=7, framealpha=.9,
+            key = Legend(ax, handles, labels, loc="lower right", fontsize=7, framealpha=.9,
                          title="Regions", title_fontsize=7)
             key.set_zorder(14)
             ax.add_artist(key)
@@ -1958,28 +2018,19 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         return artists, hover
 
     def _render_regions(self):
-        from ghost_backend.geometry.regions import medium_name
         self._region_timer.stop()
         self._clear_regions()
         self._detail_dirty = True
-        if not self.chk_fill_materials.isChecked() or not self.segments:
+        if not self.action_fill_materials.isChecked() or not self.segments:
             self.canvas.draw_idle()
             return
         self.region_artists, self._region_hover = self._draw_region_patches(self.canvas.ax, legend=True)
         problems = [item.message for item in self._region_report.error_items()]
         if problems:
-            more = (f" ({len(problems) - 1} more: hover over the red marks or Validate.)"
-                    if len(problems) > 1 else "")
-            self.lbl_status.setText(f"Regions: {len(problems)} problem(s). {problems[0]}{more}")
-        else:
-            count = len({r.medium for r in self._region_report.regions
-                         if r.medium and r.medium[0] != "air"})
-            isolated = self._isolated_medium()
-            if isolated is None:
-                self.lbl_status.setText(f"Regions: consistent; {count} non-air medium/media shaded.")
-            else:
-                shown = medium_name(isolated) if isolated else "no medium"
-                self.lbl_status.setText(f"Regions: consistent; showing {shown} of {count} non-air medium/media.")
+            more = f" ({len(problems) - 1} more red marks)" if len(problems) > 1 else ""
+            self.lbl_status.setText(f"Regions: {problems[0]}{more}")
+        elif self.lbl_status.text().startswith("Regions:"):
+            self.lbl_status.setText("")
         self.canvas.draw_idle()
 
     def _on_fill_materials_toggled(self, checked: 'bool'):
@@ -2141,7 +2192,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
     def _render_impedance_overlay(self):
         self._clear_impedance_overlay()
         self._detail_dirty = True
-        if not self.chk_show_impedance.isChecked() or not self.segments:
+        if not self.action_show_impedance.isChecked() or not self.segments:
             return
         ax = self.canvas.ax
         all_x = [x for seg in self.segments for x in seg.x]
@@ -2278,7 +2329,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         worker.finished.connect(worker.deleteLater)
         self.destroyed.connect(worker.abort.set)
         self.btn_validate.setText('Cancel validation')
-        self.lbl_status.setText(f'Validating captured {self.geometry_mode().upper()} geometry...')
+        self.lbl_status.setText('Validating\u2026')
         worker.start()
 
     def _validation_finished(self):
@@ -2290,9 +2341,11 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
     def _validation_ready(self, version, result):
         if version != self._validation_version:
-            self.lbl_status.setText('Geometry changed during validation. Validate again for current results.')
+            self.lbl_status.setText('The geometry changed meanwhile. Validate again.')
             return
         findings, issue_rows = result
+        if self.geometry_mode() == "2d" and looks_like_half_outline(self.get_geometry_snapshot()):
+            findings = [("WARN", -1, HALF_OUTLINE), *findings]
         grouped = {"ERROR": [], "WARN": [], "INFO": []}
         for finding in findings:
             grouped[finding[0]].append(finding)
@@ -2315,12 +2368,11 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         dialog = _GeometryValidationDialog(self, grouped)
         dialog.locate_row.connect(self._locate_validation_row)
         self.geometry_changed.connect(dialog.reject)
-        hint = " Click a finding to locate its segment." if any(row >= 0 for _, row, _ in ordered) else ""
-        self.lbl_status.setText(dialog.summary + hint)
+        self.lbl_status.setText(dialog.summary)
         dialog.open()
 
     def save_geo(self):
-        default_name = f"geometry_out{self._last_ext}"
+        default_name = self.loaded_path or f"geometry{self._last_ext}"
         fname, selected_filter = QFileDialog.getSaveFileName(
             self, "Save Geometry File", default_name, "Geometry Files (*.geo);;All Files (*)"
         )
@@ -2452,8 +2504,10 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             return False
         transaction.commit()
         self.loaded_path = str(target)
+        self._loaded_stamp = self._stamp(target)
         self._set_dirty(False)
-        QMessageBox.information(self, "Saved", f"Geometry saved to {target}")
+        self.file_changed.emit()
+        self.lbl_status.setText(f"Saved {target.name}.")
         return True
 
     def _read_small_table(self, table: 'QTableWidget') -> 'List[List[str]]':

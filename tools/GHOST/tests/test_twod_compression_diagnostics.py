@@ -1,4 +1,4 @@
-"""Signalling and opt-in accuracy checks for hierarchical assembly."""
+"""Signaling and opt-in accuracy checks for hierarchical assembly."""
 import os
 from types import SimpleNamespace
 import unittest

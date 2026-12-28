@@ -6,9 +6,9 @@ import math
 import os
 import threading
 import numpy as np
-from ghost_backend.twod.assembly.compact import CompactOperator, scatter_basis_columns, scatter_operator_add
+from ghost_backend.twod.assembly.compact import CompactOperator
 from ghost_backend.linalg.workspace import first_nonfinite
-from ghost_backend.twod.assembly.separation import requires_adaptive, close_pairs, segment_distance
+from ghost_backend.twod.assembly.separation import requires_adaptive, segment_distance
 
 
 from ghost_backend.twod.geometry import (
@@ -35,10 +35,6 @@ from ghost_backend.twod.basis import values as _polynomial_values, mesh_degree, 
 def _linear_param_to_point(elem: 'LinearElement', xi: 'float') -> 'np.ndarray':
     return elem.p0 + float(xi) * (elem.p1 - elem.p0)
 
-def _linear_interval_point(elem: 'LinearElement', interval: 'Tuple[float, float]', use_start: 'bool') -> 'np.ndarray':
-    a, b = float(interval[0]), float(interval[1])
-    return _linear_param_to_point(elem, a if use_start else b)
-
 def _linear_interval_length(elem: 'LinearElement', interval: 'Tuple[float, float]') -> 'float':
     a, b = float(interval[0]), float(interval[1])
     return max(abs(b - a) * float(elem.length), 0.0)
@@ -46,12 +42,6 @@ def _linear_interval_length(elem: 'LinearElement', interval: 'Tuple[float, float
 def _linear_interval_midpoint(elem: 'LinearElement', interval: 'Tuple[float, float]') -> 'np.ndarray':
     a, b = float(interval[0]), float(interval[1])
     return _linear_param_to_point(elem, 0.5 * (a + b))
-
-def _linear_map_local_to_parent(interval: 'Tuple[float, float]', local_xi: 'float', start_is_shared: 'bool') -> 'float':
-    a, b = float(interval[0]), float(interval[1])
-    h = b - a
-    x = float(local_xi)
-    return (a + h * x) if start_is_shared else (b - h * x)
 
 # The linear mesh merges endpoints on a 1e-9 m snap grid
 # (geometry._linear_node_snap_key). Every endpoint-coincidence test uses this
@@ -992,8 +982,8 @@ def _near_kernel_values(k0, distance, with_green, with_derivative, table=None):
     fallbacks outside it, else scaled Hankel functions); none floors the
     distance or k r. The rule's nodes come within about 1e-10 element lengths
     of the corner, so the former floors (samples within EPS = 1e-12 m dropped
-    from K, r and k r floored at 1e-12) cost 1e-9 of a K block for millimetre
-    panels and 1e-6 for micrometre ones. A sample at exactly r = 0 (only on
+    from K, r and k r floored at 1e-12) cost 1e-9 of a K block for millimeter
+    panels and 1e-6 for micrometer ones. A sample at exactly r = 0 (only on
     the singular line of panels folding back at zero angle) gets zero for
     both kernels: one point of an integrable singularity carries no weight.
     """
@@ -1262,35 +1252,6 @@ def _green_2d_array(k0: 'Union[complex, float]', r: 'np.ndarray') -> 'np.ndarray
     x = np.asarray(complex(k0) * rr, dtype=np.complex128)
     x[np.abs(x) <= 1e-12] = 1e-12 + 0.0j
     return 0.25j * _hankel2_0_array(x)
-
-def _dgreen_dn_obs_array(k0: 'Union[complex, float]', r_vec: 'np.ndarray', n_obs: 'np.ndarray') -> 'np.ndarray':
-    rr = np.linalg.norm(r_vec, axis=1)
-    out = np.zeros(rr.shape[0], dtype=np.complex128)
-    mask = rr > EPS
-    if not np.any(mask):
-        return out
-    rrm = rr[mask]
-    x = np.asarray(complex(k0) * rrm, dtype=np.complex128)
-    x[np.abs(x) <= 1e-12] = 1e-12 + 0.0j
-    h1 = _hankel2_1_array(x)
-    projection = (r_vec[mask] @ np.asarray(n_obs, dtype=float)) / rrm
-    out[mask] = (-0.25j * complex(k0)) * h1 * projection
-    return out
-
-def _dgreen_dn_src_array(k0: 'Union[complex, float]', r_vec: 'np.ndarray', n_src: 'np.ndarray') -> 'np.ndarray':
-    rr = np.linalg.norm(r_vec, axis=1)
-    out = np.zeros(rr.shape[0], dtype=np.complex128)
-    mask = rr > EPS
-    if not np.any(mask):
-        return out
-    rrm = rr[mask]
-    x = np.asarray(complex(k0) * rrm, dtype=np.complex128)
-    x[np.abs(x) <= 1e-12] = 1e-12 + 0.0j
-    h1 = _hankel2_1_array(x)
-    projection = np.sum(np.asarray(n_src, dtype=float)[mask] * r_vec[mask], axis=1) / rrm
-    out[mask] = (0.25j * complex(k0)) * h1 * projection
-    return out
-
 
 _SELF_SERIES_LIMIT = 8.0
 _SELF_SUBINTERVAL_KL = 2.0
@@ -1880,35 +1841,6 @@ def _thin_gap_linear_blocks(obs_elems, src_elems, k0, obs_normal_deriv,
 
 _TANGENT_OUTER = np.array([[1.0, -1.0], [-1.0, 1.0]], dtype=np.complex128)
 
-def _hypersingular_block_from_s_block(
-    s_block: 'np.ndarray',
-    k0: 'Union[complex, float]',
-    n_obs: 'np.ndarray',
-    n_src: 'np.ndarray',
-    obs_length: 'float',
-    src_length: 'float',
-) -> 'np.ndarray':
-    """
-    Compute the 2x2 hypersingular D block from the single-layer S block via Maue identity.
-
-    The Maue regularization recasts the hypersingular kernel integral as:
-        D_ij = -k^2 (n_obs . n_src) S_ij
-             + (1/(L_obs*L_src)) * tangent_outer_ij * sum(S_block)
-
-    where tangent_outer = [[1,-1],[-1,1]] encodes the linear shape-function
-    tangential derivatives.  This avoids all hypersingular quadrature.
-    """
-
-    if s_block.shape != (2, 2):
-        from ghost_backend.twod.polynomial_quadrature import hypersingular
-        return hypersingular(s_block, k0, n_obs, n_src, obs_length, src_length)
-    k2 = complex(k0) ** 2
-    n_dot_n = float(np.dot(n_obs, n_src))
-    raw_integral = complex(np.sum(s_block))
-    denom = max(float(obs_length) * float(src_length), EPS * EPS)
-    return -k2 * n_dot_n * s_block + _TANGENT_OUTER * (raw_integral / denom)
-
-
 _ASSEMBLY_TILE_TARGET_BYTES = 24 * 1024 * 1024
 _NEAR_BATCH_MAX_SAMPLES = 1_000_000
 # Concurrent near batches keep the former single-batch working set in total.
@@ -1952,20 +1884,6 @@ FAR_ATTENUATION_CUT = _env_float("GHOST_FAR_ATTENUATION_CUT", 40.0)
 
 
 _ASSEMBLY_COMPACT_BELOW = 0.5
-
-
-def set_assembly_compaction(fraction: 'float') -> 'None':
-    """Set rectangular/union packing threshold; zero selects full-width assembly."""
-
-    global _ASSEMBLY_COMPACT_BELOW
-    _ASSEMBLY_COMPACT_BELOW = float(fraction)
-
-
-def set_far_quadrature_order(order: 'int') -> 'None':
-    """Override the far-pair quadrature order (0 restores the default rule)."""
-
-    global _FAR_QUAD_ORDER
-    _FAR_QUAD_ORDER = max(0, int(order))
 
 
 def set_assembly_threads(count: 'int') -> 'None':
@@ -2047,19 +1965,6 @@ _FAR_GRADED = _env_positive_int("GHOST_FAR_GRADED", 1) != 0
 _NATIVE_FAR = True
 
 
-def set_far_quadrature_grading(enabled: 'bool') -> 'None':
-    """Enable/disable per-tile far-quadrature grading (default on).
-
-    Grading only reduces the order below what the caller configured, and only
-    where the calibrated table (``_FAR_ORDER_TABLE``) says the reduction keeps
-    the element-pair block within 1e-12 of a converged rule, so turning it off
-    should change nothing that matters.  The switch exists to make that testable.
-    """
-
-    global _FAR_GRADED
-    _FAR_GRADED = bool(enabled)
-
-
 def _graded_far_order(kl_max: 'float', ratio_min: 'float', cap: 'int', degree: 'int' = 1,
                       attenuating: 'bool' = False) -> 'int':
     """Quadrature order for a tile whose worst far pair has these parameters.
@@ -2097,7 +2002,7 @@ def _graded_far_order(kl_max: 'float', ratio_min: 'float', cap: 'int', degree: '
 # worst block errors 3.7e-14 and 4.6e-14 at a separation of three panels).
 #
 # Degree 1 uses the S and K' grading. Rows give the electrical length
-# |k| L of the longer panel of the tile, columns the smallest centre
+# |k| L of the longer panel of the tile, columns the smallest center
 # separation in panel lengths (below 5, below 10, beyond).  Every entry keeps
 # the worst block error at or below 1e-13 at the bin's worst corner, ten times
 # inside the 1e-12 the quadrature error bound promises:
@@ -2177,7 +2082,7 @@ def _axpy_into(acc: 'np.ndarray', src: 'np.ndarray', coeff: 'float',
 
 def _accumulate_first(acc: 'np.ndarray', src: 'np.ndarray', coeff: 'float',
                       index: 'int', scratch: 'np.ndarray') -> 'None':
-    """acc = coeff*src on the first index, acc += coeff*src afterwards.
+    """acc = coeff*src on the first index, acc += coeff*src afterward.
 
     Overwriting on the first source node is what lets the partial sums skip a
     zero fill per observation node, which would otherwise cost about as much as
@@ -2247,38 +2152,6 @@ def _far_hankel1_into(
         return
     arg = np.asarray(complex(k0) * dist, dtype=np.complex128)
     np.multiply(_hankel2_1_array(arg), 0.25j * complex(k0), out=out)
-
-
-def _run_tiled_obs_blocks(
-    nelems: 'int',
-    tile: 'int',
-    body: 'Callable[[int, int], None]',
-) -> 'None':
-    """Run ``body(i0, i1)`` over every observation tile, threaded when asked."""
-
-    starts = list(range(0, nelems, tile))
-    workers = min(get_assembly_threads(), len(starts))
-    from ghost_backend.twod.assembly.session import current_session
-    owner=current_state() or current_session()
-    captured = current_options()
-    allocation = get_assembly_threads()
-    def run(i0):
-        if captured is not None:
-            with execution_scope(captured, assembly_threads=allocation):
-                return run_body(i0)
-        return run_body(i0)
-    def run_body(i0):
-        if owner is not None:owner.checkpoint()
-        body(i0,min(i0+tile,nelems))
-        if owner is not None:owner.checkpoint()
-    if workers <= 1:
-        for i0 in starts:
-            run(i0)
-        return
-    from concurrent.futures import ThreadPoolExecutor
-
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        list(pool.map(run, starts))
 
 
 class FarTileConflicts:
@@ -2624,7 +2497,7 @@ def _warn_far_quadrature_override(materials: 'MaterialLibrary') -> 'None':
         return
     materials.warn_once(
         f"Far-pair quadrature order overridden to {option('far_quadrature_order', _FAR_QUAD_ORDER)} "
-        "via GHOST_FAR_QUAD_ORDER / set_far_quadrature_order. "
+        "via GHOST_FAR_QUAD_ORDER / far_quadrature_order. "
         "The default uses distance-graded orders (normally 5 to 10). "
         "Changing this rule means these values are NOT bit-comparable "
         "with default-rule results. The mesh-convergence certificate still "
@@ -2743,12 +2616,15 @@ def _shared_endpoints(
 
 
 def _maue_blocks(s_blocks, k0, obs_normals, src_normals, obs_lengths, src_lengths):
-    """``_hypersingular_block_from_s_block`` for a stack of element blocks.
+    """Hypersingular D blocks from single-layer S blocks via the Maue identity, for a stack of element pairs.
 
-    The linear case repeats the scalar routine's floating-point operations
-    (np.dot's rounding of the normal product, np.sum's pairing of the four
-    entries and a real division by the length product), so each block equals the
-    per-pair result bit for bit.
+        D_ij = -k^2 (n_obs . n_src) S_ij
+             + (1/(L_obs*L_src)) * tangent_outer_ij * sum(S_block)
+
+    where tangent_outer = [[1,-1],[-1,1]] encodes the linear shape-function
+    tangential derivatives.  This avoids all hypersingular quadrature.  The
+    linear case keeps np.dot's rounding of the normal product, np.sum's pairing
+    of the four entries and a real division by the length product.
     """
     if not len(s_blocks):
         return np.zeros_like(s_blocks)
@@ -3238,9 +3114,9 @@ def _assemble_multi(
 
         mdx = obs_ctr[:, 0][:, None] - src_centers[src_slice, 0][None, :]
         mdy = obs_ctr[:, 1][:, None] - src_centers[src_slice, 1][None, :]
-        centre_dist = np.sqrt(mdx * mdx + mdy * mdy)
+        center_dist = np.sqrt(mdx * mdx + mdy * mdy)
         scale = np.maximum(np.maximum(obs_len[:, None], src_len[None, :]), EPS)
-        ratio = centre_dist / scale
+        ratio = center_dist / scale
         far_sym = ratio >= float(far_ratio)
         far_sym &= ~(
             (obs_nid[:, 0][:, None] == src_nid[None, :, 0])
@@ -3260,7 +3136,7 @@ def _assemble_multi(
         # classification and for the graded order below.
         far_eval = far_sym
         if attenuation_rate > 0.0:
-            lower = centre_dist - 0.5 * (obs_len[:, None] + src_len[None, :])
+            lower = center_dist - 0.5 * (obs_len[:, None] + src_len[None, :])
             far_eval = far_sym & (attenuation_rate * lower < FAR_ATTENUATION_CUT)
 
 
@@ -3332,7 +3208,7 @@ def _assemble_multi(
         src_pts = src_p0[:, None, :] + t_src_f[None, :, None] * src_seg[:, None, :]
         smooth = None
         select = False if flux_plan is None else direct_flux.selection(
-            flux_plan, obs_nid, src_nid, centre_dist)
+            flux_plan, obs_nid, src_nid, center_dist)
         native = None
         # The native ABI currently takes one quadrature rule for both axes.
         # Unequal rules use the exact same kernels in the two-rule NumPy path.
@@ -3768,69 +3644,6 @@ def _assemble_linear_hypersingular_matrix(
     return d_mat
 
 
-@timed_stage("excitation")
-def _linear_element_incident_load_many(
-    elem: 'LinearElement',
-    k_air: 'float',
-    elevations_deg: 'np.ndarray',
-    order: 'int' = 8,
-) -> 'np.ndarray':
-    if len(elem.node_ids) > 2:
-        from ghost_backend.twod.assembly.kernels import incident
-        return incident(elem, k_air, elevations_deg, order)
-    if current_state() is not None:
-        from ghost_backend.twod.assembly.kernels import incident
-        return incident(elem, k_air, elevations_deg, order)
-    qt, qw = _get_quadrature(max(2, int(order)))
-    seg = elem.p1 - elem.p0
-    elev = np.asarray(elevations_deg, dtype=float).reshape(-1)
-    phi = np.deg2rad(elev)
-    dirs = np.stack([np.cos(phi), np.sin(phi)], axis=1)
-    out = np.zeros((2, elev.size), dtype=np.complex128)
-    for t, w in zip(qt, qw):
-        shape = _linear_shape_values(float(t))[:, None]
-        rp = elem.p0 + float(t) * seg
-        phase = np.exp((1j * k_air) * (dirs @ rp))
-        out += float(w) * shape * phase[None, :]
-    return out * float(elem.length)
-
-@timed_stage("excitation")
-def _linear_element_incident_dn_load_many(
-    elem: 'LinearElement',
-    k_air: 'float',
-    elevations_deg: 'np.ndarray',
-    order: 'int' = 8,
-) -> 'np.ndarray':
-    """
-    Galerkin-tested normal derivative of the incident plane wave on one element.
-
-    du_inc/dn = j*k*(d_inc . n) * exp(j*k*d_inc . r)
-
-    Used by TE sheet and impedance/flux right-hand sides.
-    """
-    if len(elem.node_ids) > 2:
-        from ghost_backend.twod.assembly.kernels import incident_dn
-        return incident_dn(elem, k_air, elevations_deg, order)
-    if current_state() is not None:
-        from ghost_backend.twod.assembly.kernels import incident_dn
-        return incident_dn(elem, k_air, elevations_deg, order)
-
-    qt, qw = _get_quadrature(max(2, int(order)))
-    seg = elem.p1 - elem.p0
-    elev = np.asarray(elevations_deg, dtype=float).reshape(-1)
-    phi = np.deg2rad(elev)
-    dirs = np.stack([np.cos(phi), np.sin(phi)], axis=1)
-
-    d_dot_n = dirs @ np.asarray(elem.normal, dtype=float)
-    out = np.zeros((2, elev.size), dtype=np.complex128)
-    for t, w in zip(qt, qw):
-        shape = _linear_shape_values(float(t))[:, None]
-        rp = elem.p0 + float(t) * seg
-        phase = np.exp((1j * k_air) * (dirs @ rp))
-        out += float(w) * shape * (1j * k_air * d_dot_n * phase)[None, :]
-    return out * float(elem.length)
-
-
 @timed_stage("far_field")
 def _farfield_linear_density_many(
     mesh: 'LinearMesh',
@@ -4085,47 +3898,6 @@ def _ensure_finite_linear_system(a_mat: 'np.ndarray', rhs: 'Optional[np.ndarray]
     first = first_nonfinite(b_eval)
     if first is not None:
         raise ValueError(f"{label}: RHS contains NaN/Inf at index {first}.")
-
-def _assemble_linear_mass_matrix(mesh: 'LinearMesh') -> 'np.ndarray':
-    """Assemble the global consistent mass matrix for the linear boundary mesh."""
-
-    nnodes = len(mesh.nodes)
-    m_mat = np.zeros((nnodes, nnodes), dtype=np.complex128)
-    for elem in mesh.elements:
-        ids = np.asarray(elem.node_ids, dtype=int)
-        m_mat[np.ix_(ids, ids)] += _linear_mass_block(elem)
-    return m_mat
-
-
-def _assemble_linear_weighted_mass_matrix(
-    mesh: 'LinearMesh',
-    element_coefficients: 'np.ndarray',
-) -> 'np.ndarray':
-    """Assemble ``integral phi_i c_h phi_j ds`` for elementwise-constant c.
-
-    Material tables and impedance tapers are sampled at element centers, so
-    the discrete coefficient represented by ``PanelCoupledInfo`` is naturally
-    piecewise constant. Keeping it inside each element weak integral is exact
-    for that discrete material model and avoids unweighted node averaging on
-    nonuniform meshes and at taper endpoints.
-    """
-
-    coeff = np.asarray(element_coefficients, dtype=np.complex128).reshape(-1)
-    if coeff.size != len(mesh.elements):
-        raise ValueError(
-            "Weighted mass coefficient count must match mesh element count."
-        )
-    if not np.all(np.isfinite(coeff.real) & np.isfinite(coeff.imag)):
-        raise ValueError("Weighted mass coefficients must all be finite.")
-    nnodes = len(mesh.nodes)
-    weighted = np.zeros((nnodes, nnodes), dtype=np.complex128)
-    for eidx, elem in enumerate(mesh.elements):
-        ids = np.asarray(elem.node_ids, dtype=int)
-        weighted[np.ix_(ids, ids)] += (
-            complex(coeff[eidx]) * _linear_mass_block(elem)
-        )
-    return weighted
-
 
 def _robin_alpha_elements(
     mesh: 'LinearMesh',

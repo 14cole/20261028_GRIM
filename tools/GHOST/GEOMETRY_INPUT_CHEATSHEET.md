@@ -136,7 +136,7 @@ changing types. A counterclockwise TYPE 3 inner boundary describes an air void.
 - `N < 0`: `abs(N)` panels per wavelength. Fewer than four (`N = -1`, `-2`,
   `-3`) is refused while the density floor is enabled.
 
-For a 2D monostatic **Solve specified mesh** run, the Solver tab accepts
+For a 2D monostatic run with the mesh **Fixed, not checked**, the Solver tab accepts
 positive counts in either **Panels per wavelength** or **Panels per primitive**
 and applies them to every segment for that run. **Use geometry settings**
 keeps the per-segment values defined above.
@@ -145,35 +145,35 @@ keeps the per-segment values defined above.
 base/fine complex-field mesh-convergence check.
 It uses the same nominal density as `N = -20`, rather than searching for an
 optimal value of `N`. The actual panel count depends on primitive length,
-frequency, materials, and geometry refinement rules. In the GUI, **Find
-converged mesh automatically** is the default for 2D monostatic runs and can
-adapt the mesh and polynomial order. **Check specified mesh** instead compares
-the specified mesh with a finer copy; it is the default for BoR and bistatic
-runs. **Solve specified mesh** skips that comparison. These checks preserve
+frequency, materials, and geometry refinement rules. In the GUI, the **Automatic**
+mesh is the default for 2D monostatic runs and can
+adapt the mesh and polynomial order. **Fixed, compared with a finer mesh**
+compares the mesh of the geometry with a finer copy; it is the default for BoR and bistatic
+runs. **Fixed, not checked** skips that comparison. These checks preserve
 the drawn geometry, so they do not repair an overly coarse polygon used to
 represent a curved surface.
 There is no longer an implicit 2,000-element-per-primitive cap; explicit
 global panel limits and resource checks still apply. In Geometry, **Segment
 tools > Select corners / junctions** selects candidate rows without changing
-the mesh. **Segment tools > Refine selected 2x** increases their mesh density
+the mesh. **Segment tools > Refine selected 2×** increases their mesh density
 without changing the material syntax.
 
 In the Geometry table, select rows and use **Segment tools > Reverse selected direction**
-to reverse their traversal direction and normals. **Show Normals** displays
+to reverse their traversal direction and normals. **View > Normals** displays
 the resulting orientation. The shape and material callouts stay the same;
 start/end-defined impedance tapers follow the new direction. Reverse the same
 rows again to restore their original direction, and save to keep the change.
 Scrolling over a closed table dropdown scrolls the table without changing
 its value. Open the dropdown or use the keyboard to deliberately change it.
 
-**Fill Materials** shades every region by the medium its boundaries declare:
+**View > Fill materials** shades every region by the medium its boundaries declare:
 air unshaded, conductors gray, one color per dielectric flag (named in the
 legend). Holes stay open, so a 0.001 inch coating shows as a thin ring around
 its core. A region whose boundaries disagree is hatched red and circled, so
 a conflict inside a thin layer is visible at full view, and an open
 dielectric end is marked with a red x; hover over either, or read the status
-line, for the message. Choose a medium in the **Material** filter to shade
-only its regions (others stay faint with **Faint context**, otherwise hidden);
+line, for the message. Choose a medium under **View > Material** to shade
+only its regions (others stay faint with **Others faint**, otherwise hidden);
 conflicts and open ends always stay visible. The preview follows edits,
 reversals, mode changes and loads, also appears in the **Detail inset**, and
 uses the same region check as **Validate** and the solver.
@@ -429,7 +429,7 @@ They are rejected on TYPE 3 and TYPE 5 transmission interfaces. The special
 ## An impedance card spanning two dielectric bodies in 2D
 
 [Load the 100 mm bridge](ghost_backend/geometry/geometries/material_examples/type1_dielectric_bridge.geo)
-in metres at 1 GHz. The card is a TYPE 1 line in air with a nonzero electric
+in meters at 1 GHz. The card is a TYPE 1 line in air with a nonzero electric
 sheet impedance. Each TYPE 3 body is a closed clockwise contour around a
 homogeneous solid. Different bodies may use the same or different material
 flags. To attach an endpoint, **split the dielectric edge at the contact**
@@ -445,7 +445,7 @@ opaque, layered or TYPE 5 boundaries. It applies to 2D scattering only.
 body can converge very slowly. A perpendicular contact on a flat face
 triggers the junction warning above about 5.83 in relative permittivity
 magnitude. A corner can also trigger it. The certified two-polarization
-solve stops in that case. Use a specified mesh for both fields and see
+solve stops in that case. Use a fixed mesh for both fields and see
 [the contact refinement study](NUMERICAL_METHODS.md#checking-a-sheet-contact-in-te)
 before drawing conclusions from TE. A separate TM/HH solve can still certify.
 

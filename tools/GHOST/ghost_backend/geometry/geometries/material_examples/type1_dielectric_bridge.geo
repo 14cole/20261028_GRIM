@@ -1,5 +1,5 @@
 Title: Horizontal impedance card between two dielectric blocks
-# Coordinates in metres. Start at 1 GHz with both polarizations.
+# Coordinates in meters. Start at 1 GHz with both polarizations.
 # The card spans 100 mm of air. Each endpoint is an explicit vertex
 # on a clockwise solid. Use mesh refinement to check convergence.
 

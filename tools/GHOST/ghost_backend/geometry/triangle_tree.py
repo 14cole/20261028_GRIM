@@ -11,11 +11,11 @@ _PAIR_LIMIT = 1 << 17
 _QUERY_BLOCK = 2048
 
 
-def morton_codes(centres):
+def morton_codes(centers):
     """30-bit codes that put nearby triangles next to each other."""
-    low = centres.min(axis=0)
-    span = centres.max(axis=0) - low
-    scaled = np.clip((centres - low) / np.where(span > 0.0, span, 1.0), 0.0, 1.0)
+    low = centers.min(axis=0)
+    span = centers.max(axis=0) - low
+    scaled = np.clip((centers - low) / np.where(span > 0.0, span, 1.0), 0.0, 1.0)
     cells = np.floor(scaled * 1023.0).astype(np.uint64)
 
     def spread(value):

@@ -15,19 +15,28 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from matplotlib import get_data_path, rc_context, rcParamsDefault
 from matplotlib.backend_bases import KeyEvent, MouseEvent
+from matplotlib.colors import to_hex
+from matplotlib.figure import Figure
 from matplotlib.image import imread
+from matplotlib.lines import Line2D
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
-from PySide6.QtGui import QFontDatabase, QFontMetrics
+from PySide6.QtGui import QColor, QFontDatabase, QFontMetrics
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QWidget
 
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.isar.source_frame import GHOST_FRAME
+from GRIM_Backend.plotting.analysis_preparation import nearest_sample
 from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
 from GRIM_Backend.plotting.low_plots import panel_title
 from GRIM_Backend.plotting.modes import isar_mode
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
+from GRIM_Backend.reports.report import PlotSeries, PlotSpec, render_plot_png
+from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.ui.app import GrimCutWindow
+from GRIM_Backend.ui.iq_analysis import shared_and_own
+from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+from GRIM_Backend.ui.sector_statistics_dialog import SectorStatisticsDialog
 from GRIM_Backend.ui.sweep_export import SweepExporter
 
 HH_GHZ = (2.0, 3.0, 4.0, 5.0, 6.0)
@@ -1109,6 +1118,1476 @@ class PhaseAnalysisClicks(WindowTestCase):
                     self.window.plot_canvas.draw()
                     box = legend.get_texts()[0].get_window_extent()
                     self.assertIn(curve, self.press((box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2))
+
+    def circles(self, x, y, half_width):
+        """Zoom to a place and return the outlines of the guide circles that are drawn, in pixels."""
+        ax, canvas = self.window.plot_figure.axes[0], self.window.plot_canvas
+        height = half_width * ax.bbox.height / ax.bbox.width
+        ax.set_xlim(x - half_width, x + half_width)
+        ax.set_ylim(y - height, y + height)
+        canvas.draw_idle()   # The next draw belongs to this test, not to a waiting one.
+        renderer, outlines = canvas.get_renderer(), []
+        draw_path = type(renderer).draw_path
+
+        def record(renderer, gc, path, transform, face=None):
+            outline = transform.transform_path(path)
+            if gc.get_dashes()[1] is not None and len(outline.vertices) > 20:   # not the legend
+                outlines.append(outline.to_polygons(closed_only=False)[0])
+                if np.ptp(outlines[-1]) > 1e5:
+                    return   # Matplotlib would place millions of dots.
+            draw_path(renderer, gc, path, transform, face)
+        with patch.object(type(renderer), "draw_path", record):
+            self.window.plot_figure.draw(renderer)
+        return outlines
+
+    def test_guide_circles_are_drawn_only_as_far_as_the_plot_reaches(self):
+        views = self.window.inline_analysis.phase_view
+        for index in [index for index in range(views.count()) if views.itemText(index).startswith("I/Q")]:
+            view = views.itemText(index)
+            views.setCurrentIndex(index)
+            self.settle()
+            ax = self.window.plot_figure.axes[0]
+            radius = max(circle.get_radius() for circle in ax.patches)
+            direction = np.array([np.cos(0.7), np.sin(0.7)])
+            for zoom in (1e3, 1e6, 1e9):
+                with self.subTest(view, zoom=zoom):
+                    half_width = radius / zoom
+                    self.assertEqual(self.circles(0.0, 0.0, half_width), [])
+                    outline, = self.circles(*(radius / 2.0 * direction), half_width)
+                    # The circle passes through the middle of the plot. All points have its radius.
+                    offset = outline - ax.bbox.get_points().mean(axis=0)
+                    pixels = radius / 2.0 * ax.bbox.width / (2.0 * half_width)
+                    distance = offset @ direction + np.sum(offset ** 2, axis=1) / (2.0 * pixels)
+                    self.assertLess(np.max(np.abs(distance)), 0.01)
+                    along = offset @ [-direction[1], direction[0]]
+                    reach = np.hypot(*ax.bbox.size) / 2.0
+                    self.assertLess(along.min(), -reach)
+                    self.assertGreater(along.max(), reach)
+                    self.assertLess(np.ptp(along), 3.0 * reach)
+            self.assertEqual(len(self.circles(0.0, 0.0, 1.5 * radius)), 2)
+
+
+class Legends(WindowTestCase):
+    NAMES = ("_first", "second", "_third")
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        self.datasets = [(name, flat_dataset(level)) for level, name in enumerate(self.NAMES)]
+        for name, dataset in self.datasets:
+            self.add(dataset, name)
+        self.select(0, 1, 2)
+        for values in (self.window.list_az, self.window.list_freq):
+            values.selectAll()
+
+    @staticmethod
+    def names(axes):
+        return tuple(dict.fromkeys(text.get_text().split(" | ")[0].strip() for text in axes.get_legend().get_texts()))
+
+    def test_one_that_is_switched_off_stays_off(self):
+        legend_button, grid = self.window.chk_plot_legend, self.window.chk_plot_grid_visible
+        for mode in ("azimuth_rect", "azimuth_polar", "frequency", "compare", "phase_analysis"):
+            with self.subTest(mode):
+                self.select(*(range(2) if mode == "compare" else range(3)))
+                self.click(mode)
+                if mode == "phase_analysis":
+                    views = self.window.inline_analysis.phase_view
+                    views.setCurrentIndex(views.findText("I/Q repeated runs"))
+                    self.settle()
+                axes = self.window.plot_ax
+                self.assertTrue(axes.get_legend().get_visible())
+                legend_button.setChecked(False)
+                for change in (grid.toggle, grid.toggle,
+                               lambda: self.window._apply_application_palette("Windows Classic", persist=False)):
+                    change()
+                    self.settle()
+                    self.window.plot_canvas.draw()
+                    self.assertFalse(axes.get_legend().get_visible())
+                legend_button.setChecked(True)
+                self.window.plot_canvas.draw()
+                legend = axes.get_legend()
+                self.assertTrue(legend.get_visible())
+                self.assertEqual({text.get_color() for text in legend.get_texts()}, {"#000000"})
+                self.assertEqual(to_hex(legend.get_frame().get_facecolor()), self.window._current_plot_bg())
+                self.window._apply_application_palette("Dark", persist=False)
+
+    def test_analysis_views_show_the_same_ones_whenever_it_is_on(self):
+        window, button = self.window, self.window.chk_plot_legend
+        self.select(1)
+        self.click("phase_analysis")
+        analysis = window.inline_analysis
+
+        def legends():
+            window.plot_canvas.draw()
+            return [tuple(text.get_text() for text in axes.get_legend().get_texts())
+                    if axes.get_legend() is not None and axes.get_legend().get_visible() else ()
+                    for axes in window.plot_figure.axes]
+
+        def update():
+            analysis._queue_diagnostic(analysis.active_key)
+            deadline = time.monotonic() + 10.0
+            while analysis._analysis_runner.busy and time.monotonic() < deadline:
+                self.settle()
+            self.settle()
+        for page, views, names in (("phase_analysis", analysis.phase_view, ("Magnitude + phase", "Frequency phase-slope fit")),
+                                   ("polarization", analysis.pol_view, ("Channel strengths / ratios", "Channel phase difference"))):
+            self.click(page)
+            for name in names:
+                with self.subTest(name):
+                    views.setCurrentIndex(views.findText(name))
+                    update()
+                    shown = legends()
+                    self.assertTrue(any(shown))
+                    button.setChecked(False)
+                    changes = {
+                        "Update": update,
+                        "Grid": window.chk_plot_grid_visible.toggle,
+                        "theme": lambda: window._apply_application_palette("Windows Classic", persist=False),
+                        "Hold": lambda: (window.btn_hold.setChecked(True), update()),
+                        "in the background": lambda: (setattr(analysis, "_analysis_async_threshold", 0), update()),
+                    }
+                    for change, make in changes.items():
+                        make()
+                        self.assertFalse(any(legends()), change)
+                    window.btn_hold.setChecked(False)
+                    update()
+                    button.setChecked(True)
+                    self.assertEqual(legends(), shown)
+                    for axes in window.plot_figure.axes:
+                        if axes.get_legend() is not None:
+                            self.assertEqual({text.get_color() for text in axes.get_legend().get_texts()}, {"#000000"})
+                    del analysis._analysis_async_threshold
+                    update()
+                    self.assertEqual(legends(), shown)
+                    window._apply_application_palette("Dark", persist=False)
+
+    def test_names_that_begin_with_an_underscore_are_in_all_of_them(self):
+        for mode in ("azimuth_rect", "azimuth_polar", "frequency"):
+            with self.subTest(mode):
+                self.click(mode)
+                self.assertEqual(self.names(self.window.plot_ax), self.NAMES)
+        lines = self.window.plot_ax.lines
+        self.assertEqual({self.window._plot_item_name(line._grim_dataset_key) for line in lines}, set(self.NAMES))
+        # With Hold the same curves replace each other, as those of other names do.
+        before = len(lines)
+        self.window.btn_hold.setChecked(True)
+        self.click("frequency")
+        self.assertEqual(len(self.window.plot_ax.lines), before)
+        self.window.btn_hold.setChecked(False)
+        self.click("phase_analysis")
+        views = self.window.inline_analysis.phase_view
+        views.setCurrentIndex(views.findText("I/Q repeated runs"))
+        self.settle()
+        self.assertEqual(self.names(self.window.plot_ax), (*self.NAMES, "Complex mean"))
+
+        for mode in ("azimuth_rect", "frequency", "cdf"):
+            with self.subTest("Python script", mode=mode):
+                figure = plot_datasets(self.datasets, mode=mode, azimuths=[0.0, 1.0], elevations=[0.0],
+                                       frequencies=[8.0, 9.0], polarization="HH")
+                self.assertEqual(self.names(figure.axes[0]), self.NAMES)
+        slide = PlotSpec("p", "frequency", "P", "x", "y", tuple(
+            PlotSeries((1.0, 2.0), (1.0, 2.0), label=name) for name in self.NAMES), show_legend=True)
+        shown = []
+        with patch.object(Figure, "savefig", lambda figure, *_args, **_options: shown.append(self.names(figure.axes[0]))):
+            render_plot_png(slide, self.folder / "plot.png", width_points=400.0, height_points=300.0)
+        self.assertEqual(shown, [self.NAMES])
+
+    def test_every_run_has_a_dot_that_can_be_seen(self):
+        self.click("phase_analysis")
+        views = self.window.inline_analysis.phase_view
+        views.setCurrentIndex(views.findText("I/Q repeated runs"))
+        self.settle()
+
+        def luminance(color):
+            c = np.array([int(to_hex(color)[start:start + 2], 16) for start in (1, 3, 5)]) / 255.0
+            return np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4) @ [0.2126, 0.7152, 0.0722]
+        for name in APPLICATION_PALETTES:
+            self.window._apply_application_palette(name, persist=False)
+            self.window.plot_canvas.draw()
+            axes, back = self.window.plot_ax, luminance(self.window._current_plot_bg())
+            dots = [line for line in (*axes.lines, *axes.get_legend().legend_handles) if line.get_marker() == "o"]
+            self.assertEqual(len(dots), 6)
+            for dot in dots:
+                with self.subTest(theme=name, color=to_hex(dot.get_markerfacecolor())):
+                    contrasts = [(max(back, ink) + 0.05) / (min(back, ink) + 0.05) for ink in map(
+                        luminance, (dot.get_markerfacecolor(), dot.get_markeredgecolor()))]
+                    self.assertGreater(max(contrasts), 2.5)
+
+
+class PanelLegends(WindowTestCase):
+    """The views of Phase Analysis and Polarization with panels above each other."""
+    VIEWS = (("phase_analysis", "Magnitude + phase"), ("phase_analysis", "Frequency phase-slope fit"),
+             ("polarization", "Channel strengths / ratios"), ("polarization", "HV / VH reciprocity"),
+             ("polarization", "Channel phase difference"))
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        frequency, channels = np.linspace(8.0, 12.0, 41), np.arange(1.0, 5.0)
+        for run in (1, 2):
+            phase = 40.0 * frequency[:, None] * (0.1 * run + 0.03 * channels)
+            field = np.exp(1j * phase) * (1.0 + 0.5 * np.cos(6.0 * frequency[:, None] * channels)) / channels
+            self.add(RcsGrid([0.0, 1.0], [0.0], frequency, ["HH", "HV", "VH", "VV"], rcs=np.tile(field, (2, 1, 1, 1)),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), f"rocket_run_{run}")
+        self.select(0, 1)
+        for values in (self.window.list_pol, self.window.list_freq):
+            values.selectAll()
+
+    def show_view(self, page, name):
+        self.click(page)
+        analysis = self.window.inline_analysis
+        views = analysis.phase_view if page == "phase_analysis" else analysis.pol_view
+        self.assertGreaterEqual(views.findText(name), 0)
+        views.setCurrentIndex(views.findText(name))
+        self.update_view()
+
+    def update_view(self):
+        self.window.inline_analysis._queue_diagnostic(self.window.inline_analysis.active_key)
+        self.settle()
+        self.window.plot_canvas.draw()
+
+    def assert_apart(self):
+        figure = self.window.plot_figure
+        renderer = figure._get_renderer()
+        panels = [axes.get_tightbbox(renderer, for_layout_only=True) for axes in figure.axes]
+        titles = [axes.title.get_window_extent(renderer) for axes in figure.axes if axes.get_title()]
+        legends = [axes.get_legend().get_window_extent(renderer) for axes in figure.axes
+                   if axes.get_legend() is not None and axes.get_legend().get_visible()]
+        labels = [axes.yaxis.label.get_window_extent(renderer) for axes in figure.axes]
+        for number, legend in enumerate(legends):
+            for other in (*panels, *titles, *legends[:number]):
+                self.assertFalse(legend.overlaps(other))
+            self.assertGreaterEqual(min(legend.x0, legend.y0), -1.0)
+            self.assertLessEqual(legend.x1, figure.bbox.x1 + 1.0)
+        for upper, lower in zip(labels, labels[1:]):
+            self.assertFalse(upper.overlaps(lower))
+        return legends
+
+    def test_they_stand_beside_the_panels(self):
+        window = self.window
+        for page, name in self.VIEWS:
+            with self.subTest(name):
+                window.btn_hold.setChecked(False)
+                window.inline_analysis and window.inline_analysis.dataset_combo.setCurrentIndex(0)
+                self.show_view(page, name)
+                legends = self.assert_apart()
+                self.assertTrue(legends)
+                texts = [text.get_text() for axes in window.plot_figure.axes if axes.get_legend() is not None
+                         for text in axes.get_legend().get_texts()]
+                self.assertFalse([text for text in texts if "rocket_run" in text])     # The title names it.
+                narrow = window.plot_ax.bbox.width
+                window.chk_plot_legend.setChecked(False)
+                window.plot_canvas.draw()
+                self.assertFalse(self.assert_apart())
+                self.assertGreater(window.plot_ax.bbox.width, narrow + max(legend.width for legend in legends))
+                window.chk_plot_legend.setChecked(True)
+                window.plot_canvas.draw()
+                self.assertTrue(self.assert_apart())
+                self.assertAlmostEqual(window.plot_ax.bbox.width, narrow, delta=2.0)
+                # With Hold every entry names its dataset, and those of a dataset that is removed go.
+                window.btn_hold.setChecked(True)
+                window.inline_analysis.dataset_combo.setCurrentIndex(1)
+                self.update_view()
+                self.assertTrue(self.assert_apart())
+                for axes in window.plot_figure.axes:
+                    if axes.get_legend() is not None:
+                        texts = [text.get_text() for text in axes.get_legend().get_texts()]
+                        self.assertEqual(len(set(texts)), len(axes.lines))
+                        for run in (1, 2):
+                            self.assertEqual(sum(f"run_{run}" in text for text in texts), len(axes.lines) // 2)
+                window._remove_plot_dataset(window.plot_ax.lines[-1]._grim_dataset_key)
+                window.plot_canvas.draw()
+                self.assertTrue(self.assert_apart())
+
+    def test_with_hold_the_entries_name_the_looks(self):
+        """Two azimuths of the same dataset: the title doesn't tell them apart."""
+        for page, name in self.VIEWS:
+            with self.subTest(name):
+                self.window.btn_hold.setChecked(False)
+                for azimuth in (0, 1):
+                    self.window.list_az.clearSelection()
+                    self.window.list_az.item(azimuth).setSelected(True)
+                    self.settle()
+                    self.show_view(page, name)
+                    self.window.btn_hold.setChecked(True)
+                self.assertTrue(self.assert_apart())
+                for axes in self.window.plot_figure.axes:
+                    if axes.get_legend() is not None:
+                        texts = [text.get_text().replace("\n", " ") for text in axes.get_legend().get_texts()]
+                        self.assertEqual(len(set(texts)), len(axes.lines))
+                        for azimuth in (0, 1):
+                            look = f"azimuth={azimuth} deg"
+                            self.assertEqual(sum(text.split(" · ")[0] == look for text in texts), len(axes.lines) // 2, texts)
+
+    def test_with_hold_the_magnitude_panel_names_the_datasets(self):
+        self.check_panel_of_datasets("Magnitude + phase", 0, "Wrapped")
+
+    def test_with_hold_the_residual_panel_names_the_datasets(self):
+        self.check_panel_of_datasets("Frequency phase-slope fit", 1, "Local unwrapped phase")
+
+    def check_panel_of_datasets(self, view, number, same_color):
+        """A panel with one curve for each dataset, which has the color of its curve ``same_color`` in the other panel."""
+        window = self.window
+        self.show_view("phase_analysis", view)
+
+        def curves():
+            return window.plot_figure.axes[number].get_legend_handles_labels()[0]
+
+        def names():
+            window.plot_canvas.draw()
+            legend = window.plot_figure.axes[number].get_legend()
+            self.assert_apart()
+            return [text.get_text() for text in legend.get_texts()] if legend is not None and legend.get_visible() else None
+
+        def assert_same_colors():
+            others = [line for line in window.plot_figure.axes[1 - number].lines if line.get_label().endswith(same_color)]
+            for value in (Line2D.get_color, lambda line: line._grim_dataset_key):
+                self.assertEqual([value(line) for line in curves()], [value(line) for line in others])
+        self.assertIsNone(names())     # The title names a single one.
+        window.chk_plot_legend.setChecked(False)
+        window.chk_plot_legend.setChecked(True)
+        self.assertIsNone(names())
+        window.btn_hold.setChecked(True)
+        window.inline_analysis.dataset_combo.setCurrentIndex(1)
+        self.update_view()
+        self.assertEqual(names(), ["rocket_run_1", "rocket_run_2"])
+        assert_same_colors()
+        colors = [line.get_color() for line in curves()]
+        self.assertEqual(len(set(colors)), 2)
+        window.chk_plot_legend.setChecked(False)
+        self.assertIsNone(names())
+        window.chk_plot_legend.setChecked(True)
+        self.assertEqual(names(), ["rocket_run_1", "rocket_run_2"])
+        # A color for a dataset holds for new curves, too, and can be taken back.
+        key = curves()[1]._grim_dataset_key
+        window._set_dataset_plot_style([key], color="#ff00ff")
+        self.update_view()
+        self.assertEqual(curves()[1].get_color(), "#ff00ff")
+        assert_same_colors()
+        window._set_dataset_plot_style([key])
+        self.assertNotIn(curves()[1].get_color(), ("#ff00ff", colors[0]))
+        assert_same_colors()
+        window._remove_plot_dataset(key)
+        self.assertIsNone(names())
+        # Ten cuts have different colors, also with many markers on them, and one that is drawn again keeps its own.
+        grid = window.table.item(0, 0).data(Qt.UserRole)
+        self.add(RcsGrid(np.arange(9.0), [0.0], grid.frequencies, ["HH"], rcs=np.tile(grid.rcs[:1, :, :, :1], (9, 1, 1, 1)),
+                         units=grid.units), "nine")
+        self.select(2)
+        for azimuth in range(9):
+            window.list_az.clearSelection()
+            window.list_az.item(azimuth).setSelected(True)
+            self.settle()
+            self.show_view("phase_analysis", view)
+            for sample in (5, 15, 25):
+                window._add_plot_marker(curves()[-1], sample)
+        self.assertEqual(len(curves()), 10)
+        color = curves()[-1].get_color()
+        for azimuth in (0, 8):
+            self.assertEqual(len({line.get_color() for line in curves()}), 10)
+            assert_same_colors()
+            window.list_az.clearSelection()
+            window.list_az.item(azimuth).setSelected(True)
+            self.settle()
+            self.show_view("phase_analysis", view)
+        self.assertEqual(len(curves()), 10)
+        self.assertEqual(curves()[-1].get_color(), color)
+        # In a low window, there is room for both legends below each other only.
+        window.plot_figure.set_dpi(100)
+        for height in (720, 640):
+            window.resize(1280, height)
+            self.settle()
+            self.assertEqual(len(names()), 10)
+
+    def test_with_hold_a_phase_residual_names_the_datasets(self):
+        window = self.window
+        grid = window.table.item(0, 0).data(Qt.UserRole)
+
+        def add(run, name):
+            self.add(RcsGrid(np.arange(9.0), [0.0], grid.frequencies, ["HH"], units=grid.units,
+                             rcs=np.tile(grid.rcs[:1, :, :, :1] ** run, (9, 1, 1, 1))), name)
+        for run in (1, 2, 3):
+            add(run, f"plate {run}")
+        self.select(2, 3, 4)
+        self.show_view("phase_analysis", "Phase residual A − B")
+        first, second = window.inline_analysis.dataset_combo, window.inline_analysis.reference_combo
+
+        def show(a, b):
+            for combo, run in ((first, a), (second, b)):
+                combo.setCurrentIndex(combo.findText(f"plate {run}"))
+                self.settle()
+
+        def names():
+            window.plot_canvas.draw()
+            self.assert_apart()
+            axes, = window.plot_figure.axes
+            self.assertEqual(len({line.get_color() for line in axes.lines}), len(axes.lines))
+            legend = axes.get_legend()
+            return [text.get_text() for text in legend.get_texts()] if legend is not None and legend.get_visible() else None
+        show(1, 2)
+        self.assertIsNone(names())     # The title names a single one.
+        window.btn_hold.setChecked(True)
+        show(3, 2)
+        self.assertEqual(names(), ["plate 1", "plate 3"])     # The title names what is subtracted from both.
+        window.chk_plot_legend.setChecked(False)
+        self.assertIsNone(names())
+        window.chk_plot_legend.setChecked(True)
+        # Another B adds a curve, too.
+        show(3, 1)
+        self.assertEqual(names(), ["plate 1 minus plate 2", "plate 3 minus plate 2", "plate 3 minus plate 1"])
+        window._remove_plot_dataset(window.plot_ax.lines[0]._grim_dataset_key)
+        self.assertEqual(names(), ["minus plate 2", "minus plate 1"])
+        self.update_view()
+        self.assertEqual(names(), ["minus plate 2", "minus plate 1"])
+        # What is subtracted stands right after the dataset, and not after the place.
+        window.inline_analysis.fixed["azimuth"].setCurrentIndex(2)
+        self.settle()
+        self.assertEqual([name.replace("\n", " ") for name in names()],
+                         ["minus plate 2 | azimuth=0 deg", "minus plate 1 | azimuth=0 deg", "minus plate 1 | azimuth=2 deg"])
+        show(1, 2)
+        self.assertEqual(names()[-1].replace("\n", " "), "plate 1 minus plate 2 | azimuth=2 deg")
+        # Long names lose their middle, but not the place.
+        add(4, "plate of ten by ten inches, calibrated with the sphere")
+        add(5, "support without a target, with the lid shut")
+        window._clear_plot()
+        self.select(2, 5, 6)
+        self.show_view("phase_analysis", "Phase residual A − B")
+        for combo, number in ((second, 0), (first, 1), (second, 2), (window.inline_analysis.fixed["azimuth"], 1)):
+            combo.setCurrentIndex(number)
+            self.settle()
+        self.assertRegex(names()[-1].replace("\n", " "), r"^plate … sphere minus support … (with )?the lid shut \| azimuth=1 deg$")
+        # Nine looks have different colors, also after one is drawn again.
+        window._clear_plot()
+        self.select(2, 3)
+        for azimuth in (*range(9), 4, 7):
+            window.list_az.clearSelection()
+            window.list_az.item(azimuth).setSelected(True)
+            self.settle()
+            self.show_view("phase_analysis", "Phase residual A − B")
+        self.assertEqual(sorted(names()), [f"azimuth={azimuth} deg" for azimuth in range(9)])
+
+    def test_a_title_wider_than_the_plot_stays_apart_from_the_y_label(self):
+        window, grid = self.window, self.window.table.item(0, 0).data(Qt.UserRole)
+        self.use_normal_letters()
+        for name in ("rocket run 1", "rocket run 2", "empty range day 1", "empty range day 2"):
+            self.add(grid, name)
+        self.select(2, 3, 4, 5)
+        self.show_view("phase_analysis", "Phase residual A − B")
+        first, second = window.inline_analysis.dataset_combo, window.inline_analysis.reference_combo
+        window.btn_hold.setChecked(True)
+        for combo, number in ((second, 2), (first, 1), (second, 3)):
+            combo.setCurrentIndex(number)
+            self.settle()
+        axes, = window.plot_figure.axes
+        self.assertEqual(len(axes.lines), 4)
+        for size, least, most in (((1100, 700), 8.0, 9.9), ((1280, 720), 8.0, 10.0), ((1500, 900), 10.0, 10.0)):
+            window.resize(*size)
+            self.settle()
+            for _ in range(3):
+                window.plot_canvas.draw()
+                with self.subTest(size=size):
+                    self.assertFalse(axes.yaxis.label.get_window_extent().overlaps(axes.title.get_window_extent()))
+                    self.assertGreaterEqual(axes.yaxis.label.get_fontsize(), least)
+                    self.assertLessEqual(axes.yaxis.label.get_fontsize(), most)
+
+    def test_y_labels_stay_apart(self):
+        for size in ((1500, 900), (1280, 720)):
+            self.window.resize(*size)
+            for page, name in (*self.VIEWS, ("phase_analysis", "Magnitude + phase")):
+                with self.subTest(name, size=size):
+                    self.show_view(page, name)
+                    self.assert_apart()
+        # In a high window they have their own size again.
+        self.window.resize(1500, 1600)
+        self.settle()
+        self.window.plot_canvas.draw()
+        self.assertEqual([axes.yaxis.label.get_fontsize() for axes in self.window.plot_figure.axes], [10.0, 10.0])
+
+    def test_a_dragged_one_stays_where_it_is(self):
+        self.show_view("phase_analysis", "Magnitude + phase")
+        canvas, legend = self.window.plot_canvas, self.window.plot_figure.axes[1].get_legend()
+        start = legend.get_window_extent()
+        x, y = start.x0 + start.width / 2.0, start.y1 - 8.0
+
+        def mouse(name, moved):
+            canvas.callbacks.process(name, MouseEvent(name, canvas, x - moved, y + moved, button=1))
+        for moved in (0.0, 60.0):     # A click alone moves nothing.
+            mouse("button_press_event", 0.0)
+            mouse("motion_notify_event", moved)
+            mouse("button_release_event", moved)
+            for _ in range(2):
+                canvas.draw()
+            self.assertIs(self.window.plot_figure.axes[1].get_legend(), legend)
+            self.assertAlmostEqual(legend.get_window_extent().x0, start.x0 - moved, delta=1.0)
+            self.assertAlmostEqual(legend.get_window_extent().y0, start.y0 + moved, delta=1.0)
+
+
+class PhaseAnalysisOptions(WindowTestCase):
+    """What is chosen in Parameters and in Options holds until something else is chosen."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+        frequency = np.linspace(8.0, 12.0, 11)
+        for name, azimuths, elevations, scale, channels in (
+                ("turn", np.arange(0.0, 360.0, 10.0), [0.0, 5.0], 1.0, ["HH", "HV", "VH", "VV"]),
+                ("signed", np.arange(-180.0, 180.0, 10.0), [5.0, 0.0, 10.0], 1000.0, ["VV", "VH", "HH", "HV"]),
+                ("coarse", np.arange(5.0, 365.0, 20.0), [5.0], 1.0, ["HV", "VH"])):
+            field = np.ones((len(azimuths), len(elevations), 11, len(channels)), dtype=complex)
+            self.add(RcsGrid(azimuths, elevations, frequency * scale, channels, rcs=field,
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz" if scale == 1.0 else "MHz"}), name)
+        self.window.table.setCurrentCell(0, 0)
+        self.select(0, 1, 2)
+        self.choose(azimuth=34, elevation=1, channel="VV")
+        self.window.list_freq.selectAll()
+        self.click("phase_analysis")
+        self.analysis = self.window.inline_analysis
+        self.view(self.analysis.phase_view, "Magnitude + phase")
+
+    def choose(self, azimuth=None, elevation=None, channel=None):
+        window = self.window
+        channels = [window.list_pol.item(row).text() for row in range(window.list_pol.count())]
+        for values, row in ((window.list_az, azimuth), (window.list_elev, elevation),
+                            (window.list_pol, None if channel is None else channels.index(channel))):
+            if row is not None:
+                values.clearSelection()
+                values.item(row).setSelected(True)
+        self.settle()
+
+    def view(self, views, name):
+        views.setCurrentIndex(views.findText(name))
+        self.settle()
+
+    def dataset(self, combo, name):
+        combo.setCurrentIndex(combo.findText(name))
+        self.settle()
+
+    def update(self):
+        self.analysis.refresh_button.click()
+        self.settle()
+
+    def title(self):
+        return self.window.plot_figure.axes[0].get_title()
+
+    def test_another_dataset_keeps_the_channel_and_the_place(self):
+        analysis = self.analysis
+        self.assertEqual(self.title(), "turn | VV | azimuth=340 deg, elevation=5 deg")
+        self.dataset(analysis.dataset_combo, "signed")
+        self.assertEqual(self.title(), "signed | VV | azimuth=-20 deg, elevation=5 deg")
+        self.assertNotIn("has no", analysis.summary.text())
+        # The line above the plot says what a dataset doesn't have, and the next dataset has it again.
+        self.dataset(analysis.dataset_combo, "coarse")
+        self.assertEqual(self.title(), "coarse | HV | azimuth=345 deg, elevation=5 deg")
+        self.assertIn("coarse has no azimuth=340 deg, VV: this is azimuth=345 deg, HV.", analysis.summary.text())
+        self.dataset(analysis.dataset_combo, "turn")
+        self.assertEqual(self.title(), "turn | VV | azimuth=340 deg, elevation=5 deg")
+        self.assertNotIn("has no", analysis.summary.text())
+        # Also if B doesn't have the place that is shown instead, which nobody chose.
+        self.dataset(analysis.dataset_combo, "coarse")
+        self.dataset(analysis.reference_combo, "turn")
+        self.view(analysis.phase_view, "Phase residual A − B")
+        self.assertRegex(analysis.summary.text(), r"^coarse has no azimuth=340 deg, VV: this is azimuth=345 deg, HV\. "
+                                                  r"Analysis unavailable: turn has no matching azimuth=345 deg cut\.$")
+        self.dataset(analysis.dataset_combo, "turn")
+        self.view(analysis.phase_view, "Magnitude + phase")
+        # The nearest azimuth can lie beyond the seam: 178 for -180, and not 188.
+        for unit, scale in (("deg", 1.0), ("rad", np.pi / 180.0)):
+            source, other = (RcsGrid(azimuths, [0.0], [10.0], ["HH"], rcs=np.ones((len(azimuths), 1, 1, 1), dtype=complex),
+                                     units={"azimuth": name, "elevation": "deg", "frequency": "GHz"})
+                             for azimuths, name in ((np.arange(-180.0, 180.0, 10.0), "deg"), (np.arange(8.0, 360.0, 10.0) * scale, unit)))
+            self.assertEqual(nearest_sample(source, other, "azimuth", 0)[:2], (17, False))
+        # The axis of the cut has no place that could be missing.
+        self.view(analysis.axis_combo, "Azimuth")
+        self.dataset(analysis.dataset_combo, "coarse")
+        self.assertIn("coarse has no VV: this is HV.", analysis.summary.text())
+        self.view(analysis.axis_combo, "Frequency")
+        # A place chosen in Options holds for the next dataset, and Update takes the one in Parameters.
+        self.dataset(analysis.dataset_combo, "signed")
+        self.view(analysis.fixed["azimuth"], "-90 deg")
+        self.view(analysis.fixed["polarization"], "VH")
+        self.dataset(analysis.dataset_combo, "turn")
+        self.assertEqual(self.title(), "turn | VH | azimuth=270 deg, elevation=5 deg")
+        self.update()
+        self.assertEqual(self.title(), "turn | VV | azimuth=340 deg, elevation=5 deg")
+
+    def test_datasets_without_a_common_sample(self):
+        """Nothing is interpolated. Then the line above the plot says why there is nothing to compare."""
+        analysis, frequency = self.analysis, np.linspace(8.0, 12.0, 11)
+        for name, frequencies in (("between", frequency + 0.2), ("wide steps", frequency[::2])):
+            self.add(RcsGrid(np.arange(0.0, 360.0, 10.0), [0.0, 5.0], frequencies, ["VV"],
+                             rcs=np.ones((36, 2, len(frequencies), 1), dtype=complex),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.select(0, 1, 3, 4)
+
+        def check(name, where=None):
+            for view in ("Phase residual A − B", "I/Q overlay A / B", "I/Q difference A − B"):
+                self.dataset(analysis.reference_combo, name)
+                self.view(analysis.phase_view, view)
+                with self.subTest(name, view=view, where=where):
+                    said = f"turn and {name} have no common frequency{where}, so there is nothing to compare."
+                    if where is None:
+                        self.assertNotIn("no common", analysis.summary.text())
+                        self.assertNotIn("unavailable", analysis.summary.text())
+                    elif view.startswith("I/Q"):
+                        self.assertEqual(analysis.summary.text(), f"Analysis unavailable: {said}")
+                    else:
+                        self.assertEqual(analysis.summary.text(), said)
+        self.update()
+        self.assertEqual(analysis.dataset_combo.currentText(), "turn")
+        check("between", "")
+        check("signed")     # The same frequencies in MHz.
+        check("wide steps")
+        # They have others in common.
+        analysis.region_start.setValue(8.3)
+        analysis.region_stop.setValue(8.5)
+        analysis.use_region.setChecked(True)
+        check("signed")
+        check("wide steps", " in the region")
+        check("between", "")
+        analysis.use_region.setChecked(False)
+        self.window.list_freq.clearSelection()
+        self.window.list_freq.item(1).setSelected(True)
+        self.update()
+        check("wide steps", " among the selected samples")
+        check("signed")
+
+    def test_common_samples_without_a_phase(self):
+        """Then Phase residual A − B is empty, too, and the line above the plot says which dataset is the reason."""
+        analysis, window = self.analysis, self.window
+        units = {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        azimuths, elevations, frequency = np.arange(0.0, 360.0, 10.0), [0.0, 5.0], np.linspace(8.0, 12.0, 11)
+        for name, bad in (("gap", slice(None)), ("late", slice(0, 6)), ("early", slice(6, None))):
+            field = np.ones((36, 2, 11, 1), dtype=complex)
+            field[:, :, bad] = np.nan
+            self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs=field, units=units), name)
+        self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs_power=np.ones((36, 2, 11, 1)), units=units), "strength")
+        self.add(RcsGrid(azimuths, elevations, frequency + 0.2, ["VV"], rcs=np.ones((36, 2, 11, 1)), units=units), "between")
+        self.select(0, 1, *range(3, 8))
+        self.update()
+        self.view(analysis.phase_view, "Phase residual A − B")
+
+        def said(first, second):
+            self.dataset(analysis.dataset_combo, first)
+            self.dataset(analysis.reference_combo, second)
+            text = analysis.summary.text()
+            self.assertTrue(text.startswith("Phase A − B at matching") or text.endswith(", so there is nothing to compare."), text)
+            return text.removesuffix(", so there is nothing to compare.")
+        usual = said("turn", "signed")
+        for first, second, reason in (
+                ("turn", "gap", "gap has no data at the common frequencies"),
+                ("gap", "turn", "gap has no data at the common frequencies"),
+                ("turn", "strength", "strength has no phase at the common frequencies"),
+                ("gap", "strength", "gap has no data and strength has no phase at the common frequencies"),
+                ("late", "early", "late and early have no usable phase at the same frequency"),
+                ("turn", "late", usual), ("early", "turn", usual)):
+            with self.subTest(first, second=second):
+                self.assertEqual(said(first, second), reason)
+        self.view(analysis.axis_combo, "Azimuth")
+        self.assertEqual(said("turn", "gap"), "gap has no data at the common azimuths among the selected samples")
+        self.view(analysis.axis_combo, "Frequency")
+        analysis.region_start.setValue(8.0)
+        analysis.region_stop.setValue(9.0)
+        analysis.use_region.setChecked(True)
+        self.assertEqual(said("turn", "late"), "late has no data at the common frequencies in the region")
+        self.assertEqual(said("turn", "early"), usual)
+        analysis.use_region.setChecked(False)
+
+        # With Hold, what has no curve has no entry in the legend, and the title names the last curve.
+        def shown():
+            axes, = window.plot_figure.axes
+            legend = axes.get_legend()
+            return (axes.get_title().split("\nminus ")[1].split(" | ")[0],
+                    [text.get_text() for text in legend.get_texts()] if legend is not None and legend.get_visible() else None)
+        said("turn", "signed")
+        window.btn_hold.setChecked(True)
+        for name in ("between", "gap", "strength"):
+            said("turn", name)
+            self.assertEqual(shown(), ("signed", None))
+        said("turn", "late")
+        said("turn", "between")
+        self.assertEqual(shown(), ("late", ["minus signed", "minus late"]))
+        analysis.region_start.setValue(8.0)
+        analysis.region_stop.setValue(9.0)
+        analysis.use_region.setChecked(True)
+        self.assertEqual(said("turn", "late"), "late has no data at the common frequencies in the region")
+        self.assertEqual(shown(), ("signed", None))     # It replaces its curve.
+        analysis.use_region.setChecked(False)
+        self.update()
+        self.assertEqual(shown(), ("late", ["minus signed", "minus late"]))
+        window.btn_hold.setChecked(False)
+        said("turn", "gap")
+        self.assertEqual(shown(), ("gap", None))
+        self.click("measure")
+        self.assertEqual(analysis.trace_combo.count(), 1)     # There is no curve to measure.
+
+    def test_iq_views_of_common_samples_without_data(self):
+        """The line above the plot says which dataset is the reason, and the points of the other one stay."""
+        analysis, units = self.analysis, {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        azimuths, elevations, frequency = np.arange(0.0, 360.0, 10.0), [0.0, 5.0], np.linspace(8.0, 12.0, 11)
+        for name, bad, value in (("full", slice(0), 1), ("twin", slice(0), 1), ("gap", slice(None), np.nan),
+                                 ("late", slice(0, 6), np.nan), ("early", slice(6, None), np.nan), ("zero", slice(None), 0)):
+            field = np.ones((36, 2, 11, 1), dtype=complex)
+            field[:, :, bad] = value
+            self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs=field, units=units), name)
+        self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs_power=np.ones((36, 2, 11, 1)), units=units), "strength")
+        self.select(*range(3, 10))
+        self.update()
+        scale = analysis.iq_controls.scale_combo
+        nothing = ", so there is nothing to compare."
+        gap = "gap has no data at the common frequencies" + nothing
+        strength = "strength has no phase at the common frequencies" + nothing
+        both = "gap has no data and strength has no phase at the common frequencies" + nothing
+        apart = "late and early have no usable phase at the same frequency" + nothing
+        # A zero is a value, but it has no direction. Equal fields can be compared, too.
+        zero = "zero has no phase at the common frequencies" + nothing
+        for view, cases in (
+                ("I/Q overlay A / B", (("full", "gap", gap, (11, 0)), ("gap", "full", gap, (0, 11)),
+                                       ("full", "strength", strength, (11, 0)), ("gap", "strength", both, (0, 0)),
+                                       ("late", "early", None, (5, 6)), ("full", "late", None, (11, 5)),
+                                       ("full", "zero", {"phase_only": zero}, None), ("full", "twin", None, (11, 11)))),
+                ("I/Q difference A − B", (("full", "gap", gap, (0,)), ("gap", "full", gap, (0,)),
+                                          ("full", "strength", strength, (0,)), ("gap", "strength", both, (0,)),
+                                          ("late", "early", apart, (0,)), ("full", "late", None, None),
+                                          ("zero", "gap", gap, (0,)), ("full", "zero", None, (11,)),
+                                          ("full", "twin", None, None)))):
+            self.view(analysis.phase_view, view)
+            for scaling in ("native", "phase_only"):
+                scale.setCurrentIndex(scale.findData(scaling))
+                self.settle()
+                for first, second, said, points in cases:
+                    with self.subTest(view, scale=scaling, first=first, second=second):
+                        self.dataset(analysis.dataset_combo, first)
+                        self.dataset(analysis.reference_combo, second)
+                        if isinstance(said, dict):
+                            said = said.get(scaling)
+                        text = analysis.summary.text()
+                        if said is None:
+                            self.assertNotIn("nothing to compare", text)
+                        else:
+                            self.assertEqual(text, said)
+                        if points is not None:
+                            series = analysis._iq_controller.series
+                            self.assertEqual(tuple(np.count_nonzero(each["valid"]) for each in series), points)
+            scale.setCurrentIndex(0)
+            self.settle()
+            self.dataset(analysis.dataset_combo, "full")
+            self.dataset(analysis.reference_combo, "late")
+            self.assertNotIn("nothing to compare", analysis.summary.text())
+            analysis.region_start.setValue(8.0)
+            analysis.region_stop.setValue(9.0)
+            analysis.use_region.setChecked(True)
+            self.update()
+            self.assertEqual(analysis.summary.text(), "late has no data at the common frequencies in the region" + nothing)
+            analysis.use_region.setChecked(False)
+            self.update()
+            self.assertNotIn("nothing to compare", analysis.summary.text())
+
+    def test_errors_can_be_read_in_every_theme(self):
+        def bright(color):
+            parts = np.array(color.getRgbF()[:3])
+            return np.where(parts <= 0.04045, parts / 12.92, ((parts + 0.055) / 1.055) ** 2.4) @ (0.2126, 0.7152, 0.0722)
+
+        def contrast(label):
+            label.ensurePolished()
+            ink = bright(label.palette().color(label.foregroundRole()))
+            backs = [bright(QColor(window.application_palette[name])) for name in ("win_bg", "panel_bg")]
+            return min((max(ink, back) + 0.05) / (min(ink, back) + 0.05) for back in backs)
+        analysis, window = self.analysis, self.window
+        self.view(analysis.axis_combo, "Azimuth")
+        self.view(analysis.phase_view, "Frequency phase-slope fit")
+        self.assertIn("Analysis unavailable", analysis.summary.text())
+        dialog = SectorStatisticsDialog(window._plot_contexts["plotting"].analysis_controls, [0.0, 10.0], parent=window)
+        self.addCleanup(dialog.deleteLater)
+        dialog._show_error("Enter a start below the stop in row 1.")
+        for name in APPLICATION_PALETTES:     # It changes while the texts are shown.
+            window._apply_application_palette(name, persist=False)
+            for label in (analysis.summary, dialog.error_label):
+                with self.subTest(name, text=label.text()):
+                    self.assertGreaterEqual(contrast(label), 4.5)
+                    self.assertNotEqual(label.palette().color(label.foregroundRole()).name(), window.application_palette["text"])
+        self.view(analysis.axis_combo, "Frequency")
+        self.assertEqual(analysis.summary.palette().color(analysis.summary.foregroundRole()).name(), window.application_palette["text"])
+
+    def test_an_unavailable_analysis_leaves_no_other_plot(self):
+        """The plot of other datasets, or of another view, would look like the result."""
+        analysis, window = self.analysis, self.window
+
+        def curves():
+            return [line for axes in window.plot_figure.axes for line in axes.lines if len(line.get_xdata())]
+
+        def unavailable(reason):
+            self.assertEqual(curves(), [])
+            self.assertEqual([axes.get_title() for axes in window.plot_figure.axes], [""])
+            self.assertRegex(analysis.summary.text(), f"Analysis unavailable: {reason}")
+            self.assertEqual(window.status.currentMessage(), analysis.summary.text())
+        self.view(analysis.phase_view, "I/Q overlay A / B")
+        for hold in (False, True):      # This view draws anew with Hold, too.
+            window.btn_hold.setChecked(hold)
+            self.dataset(analysis.dataset_combo, "turn")
+            shown = len(curves())
+            self.assertGreater(shown, 0)
+            self.dataset(analysis.dataset_combo, "coarse")
+            unavailable("signed has no matching azimuth=345 deg cut")
+            self.dataset(analysis.dataset_combo, "turn")
+            self.assertEqual(len(curves()), shown)
+        window.btn_hold.setChecked(False)
+        # The view has the same limits and markers afterward.
+        window.btn_auto_scale.setChecked(False)
+        self.view(analysis.phase_view, "Frequency phase-slope fit")
+        window.plot_figure.axes[0].set_xlim(9.0, 10.0)
+        window._add_plot_marker(window._marker_lines()[0], 3)
+        self.view(analysis.axis_combo, "Azimuth")
+        unavailable("Select Frequency as the cut axis")
+        self.view(analysis.axis_combo, "Azimuth")
+        self.view(analysis.axis_combo, "Frequency")
+        np.testing.assert_allclose(window.plot_figure.axes[0].get_xlim(), (9.0, 10.0))
+        self.assertEqual(len(window._plot_marker_list()), 1)
+        window.btn_auto_scale.setChecked(True)
+        # With Hold, the curves of this view stay, and those of another view don't.
+        window.btn_hold.setChecked(True)
+        self.dataset(analysis.dataset_combo, "coarse")
+        held = curves()
+        self.view(analysis.axis_combo, "Azimuth")
+        self.assertIn("Analysis unavailable", analysis.summary.text())
+        self.assertEqual(curves(), held)
+        self.view(analysis.axis_combo, "Frequency")
+        self.assertEqual(len(curves()), len(held))
+        self.view(analysis.phase_view, "I/Q overlay A / B")
+        unavailable("signed has no matching")
+        window.btn_hold.setChecked(False)
+        # An ordinary plot, and a replot after the panel was closed.
+        self.click("azimuth_rect")
+        self.assertTrue(curves())
+        self.click("phase_analysis")
+        unavailable("coarse and signed have no common azimuth")
+        self.assertFalse(analysis.isHidden())
+        self.dataset(analysis.dataset_combo, "turn")
+        self.assertTrue(curves())
+        analysis.deactivate()
+        self.assertTrue(curves())
+        self.dataset(analysis.dataset_combo, "coarse")
+        window._render_plot_mode(window.last_plot_mode)
+        self.settle()
+        self.assertTrue(analysis.isHidden())
+        unavailable("coarse and signed have no common azimuth")
+        # Polarization without a dataset.
+        self.dataset(analysis.dataset_combo, "turn")
+        self.click("polarization")
+        self.assertTrue(curves())
+        self.select()
+        self.update()
+        unavailable("Select a dataset")
+
+    def test_limits_of_an_older_plot_do_not_come_back(self):
+        """Without Auto Scale, an analysis that is unavailable for a moment keeps the limits, but only once."""
+        analysis, window = self.analysis, self.window
+        window.btn_auto_scale.setChecked(False)
+
+        def limits(*wanted):
+            if wanted:
+                window.plot_figure.axes[0].set_xlim(*wanted)
+            return window.plot_figure.axes[0].get_xlim()
+        self.view(analysis.phase_view, "Phase residual A − B")
+        limits(10.5, 11.0)
+        self.dataset(analysis.reference_combo, "coarse")
+        self.assertIn("Analysis unavailable", analysis.summary.text())
+        self.dataset(analysis.reference_combo, "signed")
+        np.testing.assert_allclose(limits(), (10.5, 11.0))
+        limits(8.5, 9.5)
+        # The plot is cleared in another way.
+        self.set_auto_plot(True)
+        self.select()
+        self.assertFalse([line for line in window.plot_figure.axes[0].lines if len(line.get_xdata())])
+        self.select(0, 1, 2)
+        self.choose(azimuth=34, elevation=1, channel="VV")
+        window.list_freq.selectAll()
+        self.click("phase_analysis")
+        self.dataset(analysis.reference_combo, "signed")
+        self.assertNotIn("unavailable", analysis.summary.text())
+        low, high = limits()
+        self.assertLessEqual(low, 8.0)
+        self.assertGreaterEqual(high, 12.0)
+
+    def test_views_of_a_dataset_without_data_or_phase(self):
+        """They are empty, and the line above the plot says why."""
+        analysis, units = self.analysis, {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        azimuths, elevations, frequency = np.arange(0.0, 360.0, 10.0), [0.0, 5.0], np.linspace(8.0, 12.0, 11)
+        for name, bad, value in (("full", slice(0), 1), ("late", slice(0, 6), np.nan),
+                                 ("gap", slice(None), np.nan), ("zero", slice(None), 0)):
+            field = np.ones((36, 2, 11, 1), dtype=complex)
+            field[18:, :, bad] = value     # The chosen azimuth is 340 degrees.
+            self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs=field, units=units), name)
+        self.add(RcsGrid(azimuths, elevations, frequency, ["VV"], rcs_power=np.ones((36, 2, 11, 1)), units=units), "strength")
+        self.select(*range(3, 8))
+        self.update()
+        scale = analysis.iq_controls.scale_combo
+        for view, missing, scalings in (("I/Q trajectory", "curve", ("native", "phase_only")),
+                                        ("I/Q phase / delay compensation", "curve", ("native", "phase_only")),
+                                        ("I/Q repeated runs", "point", ("native",)),
+                                        ("Frequency phase-slope fit", "curve", ("phase_only",))):
+            self.view(analysis.phase_view, view)
+            for scaling in scalings:
+                if view.startswith("I/Q"):
+                    scale.setCurrentIndex(scale.findData(scaling))
+                    self.settle()
+                for name, lacks in (("gap", "data"), ("strength", "phase"), ("late", None), ("full", None),
+                                    # A zero is a value, but it has no direction.
+                                    ("zero", "phase" if scaling == "phase_only" else None)):
+                    with self.subTest(view, scale=scaling, name=name):
+                        self.dataset(analysis.dataset_combo, name)
+                        if lacks is None:
+                            self.assertNotIn("so it has no", analysis.summary.text())
+                        else:
+                            self.assertEqual(analysis.summary.text(), f"{name} has no {lacks}, so it has no {missing}.")
+            scale.setCurrentIndex(0)
+            self.settle()
+        # A dataset can have data, but not in the region or in the selected samples.
+        self.view(analysis.phase_view, "I/Q trajectory")
+        self.dataset(analysis.dataset_combo, "late")
+        self.assertNotIn("so it has no", analysis.summary.text())
+        analysis.region_start.setValue(8.0)
+        analysis.region_stop.setValue(9.0)
+        analysis.use_region.setChecked(True)
+        self.update()
+        self.assertEqual(analysis.summary.text(), "late has no data in the region, so it has no curve.")
+        analysis.use_region.setChecked(False)
+        self.window.table.setCurrentCell(4, 0)     # The selected samples are those of the active dataset.
+        self.select(*range(3, 8))
+        self.choose(azimuth=34)
+        self.window.list_freq.clearSelection()
+        for row in range(3):
+            self.window.list_freq.item(row).setSelected(True)
+        self.update()
+        self.assertEqual(analysis.summary.text(), "late has no data among the selected samples, so it has no curve.")
+
+    def test_a_missing_channel_is_named(self):
+        analysis = self.analysis
+        self.add(RcsGrid(np.arange(0.0, 360.0, 10.0), [0.0, 5.0], np.linspace(8.0, 12.0, 11), ["HH"],
+                         rcs=np.ones((36, 2, 11, 1), dtype=complex),
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "only HH")
+        self.select(0, 3)
+        self.update()
+        self.assertEqual(self.title(), "turn | VV | azimuth=340 deg, elevation=5 deg")
+        for view in ("Phase residual A − B", "I/Q overlay A / B", "I/Q difference A − B"):
+            with self.subTest(view):
+                self.view(analysis.phase_view, view)
+                self.assertEqual(analysis.summary.text(), "Analysis unavailable: only HH has no VV channel.")
+
+    def add_rising(self):
+        """Select a dataset that has another level at each elevation: 20, 40, 60, and 80 dB."""
+        field = np.ones((36, 4, 11, 2), dtype=complex) * np.array([10.0, 100.0, 1000.0, 10000.0])[:, None, None]
+        self.add(RcsGrid(np.arange(0.0, 360.0, 10.0), [0.0, 5.0, 10.0, 15.0], np.linspace(8.0, 12.0, 11), ["HH", "VV"],
+                         rcs=field * 1j, units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "rising")
+        self.window.table.setCurrentCell(3, 0)
+        self.select(3)
+        self.choose(azimuth=0, elevation=0, channel="VV")
+        self.window.list_freq.selectAll()
+        self.update()
+
+    def levels(self):
+        """The largest value of each curve in the upper plot."""
+        iq = self.analysis._iq_controller
+        curves = ([series["db"] for series in iq.series] if iq is not None else
+                  [np.asarray(line.get_ydata()) for line in self.window.plot_figure.axes[0].lines])
+        return {round(float(np.max(values))) for values in curves if len(values) > 2}
+
+    def colors(self):
+        """The color of each curve in the upper plot, by its largest value and its label."""
+        return {(round(float(np.max(line.get_ydata()))), line.get_label()): line.get_color()
+                for line in self.window.plot_figure.axes[0].lines if getattr(line, "_grim_dataset_key", None) is not None}
+
+    def sweep(self, axis):
+        """Export a sweep, and return its result and, for each picture, the step and the largest value of the plot in dB."""
+        window, bar, taken = self.window, self.window.plot_slider, []
+        bar.combo_axis.setCurrentIndex(bar.combo_axis.findData(axis))
+        self.settle()
+        folder = self.folder / f"sweep {len(list(self.folder.glob('sweep *')))}"
+        exporter = SweepExporter(window, folder, kind="images", seconds=0.1)
+        capture = exporter._capture
+
+        def captured(ok, detail):
+            taken.append((bar.value_label.text(), max(self.levels(), default=None)))
+            capture(ok, detail)
+        exporter._capture = captured
+        exporter.start()
+        self.assertTrue(self.wait(lambda: exporter.finished))
+        self.settle()
+        manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+        return manifest["status"], manifest["detail"], [frame["label"] for frame in manifest["frames"]], taken
+
+    def test_each_picture_of_a_sweep_shows_its_step(self):
+        """Also if the analysis runs in the background, as with a large cut, and in Measure."""
+        window, analysis, bar = self.window, self.analysis, self.window.plot_slider
+        self.add_rising()
+        self.click("slider")
+        steps = [("0 deg", 20), ("5 deg", 40), ("10 deg", 60), ("15 deg", 80)]
+        for button, view in (("phase_analysis", "Magnitude + phase"), ("phase_analysis", "I/Q trajectory"),
+                             ("polarization", None), ("measure", None)):
+            for threshold in (25_000, 0):
+                with self.subTest(button, view=view, threshold=threshold):
+                    analysis._analysis_async_threshold = threshold
+                    self.click(button)
+                    if view is not None:
+                        self.view(analysis.phase_view, view)
+                    if button == "measure":
+                        analysis.trace_combo.setCurrentIndex(0)
+                    self.assertTrue(self.wait(lambda: not analysis._analysis_runner.busy))
+                    self.settle()
+                    status, detail, labels, taken = self.sweep("elevation")
+                    self.assertEqual((status, detail), ("complete", ""))
+                    self.assertEqual(taken, steps)
+                    self.assertEqual(labels, [label for label, _level in steps])
+        # A step in the background ends if something else is shown instead, and Play stops.
+        analysis._analysis_async_threshold = 0
+        for other in ("azimuth_rect", "measure"):
+            with self.subTest(other):
+                self.click("phase_analysis")
+                self.assertTrue(self.wait(lambda: not analysis._analysis_runner.busy))
+                bar.btn_play.setChecked(True)
+                window._on_plot_slider_moved(1)
+                self.assertIsNotNone(window._slider_request)
+                window._plot_controls_by_tab["plotting"][other].click()
+                self.assertIsNone(window._slider_request)
+                self.assertFalse(bar.btn_play.isChecked())
+                self.settle()
+
+    def test_the_slider_replaces_its_own_curve(self):
+        """With Hold, all other curves stay. A large cut is analyzed in the background."""
+        window, analysis, bar = self.window, self.analysis, self.window.plot_slider
+        self.add_rising()
+        self.click("slider")
+        bar.combo_axis.setCurrentIndex(bar.combo_axis.findData("elevation"))
+
+        def finish():
+            self.assertTrue(self.wait(lambda: not analysis._analysis_runner.busy))
+            self.settle()
+            return self.levels()
+
+        def step(row):
+            window._on_plot_slider_moved(row)
+            return finish()
+
+        def show(row):
+            self.choose(elevation=row)
+            analysis.refresh_button.click()
+            return finish()
+        for button, view in (("phase_analysis", "Magnitude + phase"), ("phase_analysis", "I/Q trajectory"), ("polarization", None)):
+            self.click(button)
+            if view is not None:
+                self.view(analysis.phase_view, view)
+            for threshold in (25_000, 0):
+                with self.subTest(button, view=view, threshold=threshold):
+                    analysis._analysis_async_threshold = threshold
+                    self.assertEqual(show(0), {20})
+                    window.btn_hold.setChecked(True)
+                    self.assertEqual([step(1), step(2)], [{20, 40}, {20, 60}])
+                    self.assertEqual([show(3), step(1)], [{20, 60, 80}, {20, 40, 80}])
+                    # A held curve stays, too, after the slider was at its place.
+                    self.assertEqual([step(0), step(2)], [{20, 80}, {20, 60, 80}])
+                    if view != "I/Q trajectory":     # Its colors follow the sweep.
+                        colors = self.colors()
+                        self.assertEqual([step(3), step(2)], [{20, 80}, {20, 60, 80}])
+                        self.assertEqual(self.colors(), colors)
+                window.btn_hold.setChecked(False)
+
+    def test_the_slider_keeps_a_held_curve_at_its_place(self):
+        """Also in the other plot types, and in its color."""
+        window, bar = self.window, self.window.plot_slider
+        self.add_rising()
+        self.click("slider")
+        window.analysis_controls.set_sector_settings(boxes=[
+            {"name": "Front", "azimuth_band": (-5.0, 45.0), "frequency_band": (8e9, 12e9)}])
+
+        def curves():
+            self.assertTrue(self.wait(lambda: not getattr(window, "_ordinary_plot_pending", False)))
+            self.settle()
+            return [(line.get_color(), tuple(np.nan_to_num(line.get_ydata()))) for line in window.plot_figure.axes[0].lines
+                    if getattr(line, "_grim_dataset_key", None) is not None]
+
+        def step(row):
+            window._on_plot_slider_moved(row)
+            return curves()
+        for background in (False, True):
+            window._plot_async_threshold = 0 if background else 10**9
+            for button, axis, sweep in (
+                    ("azimuth_rect", "elevation", window.list_az), ("azimuth_polar", "elevation", window.list_az),
+                    ("frequency", "elevation", window.list_freq), ("elevation_sweep", "azimuth", window.list_elev),
+                    ("sector_stats", "elevation", window.list_az)):
+                with self.subTest(button, background=background):
+                    window.btn_hold.setChecked(False)
+                    for values in (window.list_az, window.list_elev, window.list_freq):
+                        values.clearSelection()
+                        values.item(0).setSelected(True)
+                    sweep.selectAll()
+                    self.click(button)
+                    bar.combo_axis.setCurrentIndex(bar.combo_axis.findData(axis))
+                    held = curves()
+                    self.assertEqual(len(held), 1)
+                    window.btn_hold.setChecked(True)
+                    for row, count in ((1, 2), (0, 1), (2, 2), (0, 1), (3, 2)):
+                        now = step(row)
+                        self.assertEqual((len(now), now[0]), (count, held[0]))
+
+    def test_the_slider_has_colors_of_its_own(self):
+        """With Hold, they are the same at every step, and no held curve has them."""
+        window, bar = self.window, self.window.plot_slider
+        self.add_rising()
+        self.click("slider")
+
+        def colors(row=None):
+            """Those of the held curves, and those of the slider."""
+            if row is not None:
+                window._on_plot_slider_moved(row)
+            self.assertTrue(self.wait(lambda: not getattr(window, "_ordinary_plot_pending", False)))
+            self.settle()
+            lines = [line for line in window.plot_figure.axes[0].lines if getattr(line, "_grim_dataset_key", None) is not None]
+            return tuple([line.get_color() for line in lines if getattr(line, "_grim_slider_trace", False) == slider]
+                         for slider in (False, True))
+        for background in (False, True):
+            window._plot_async_threshold = 0 if background else 10**9
+            for button, bands in (("azimuth_rect", False), ("azimuth_polar", False), ("frequency", False),
+                                  ("azimuth_rect", True), ("azimuth_polar", True), ("frequency", True)):
+                with self.subTest(button, bands=bands, background=background):
+                    window.btn_hold.setChecked(False)
+                    window._plot_controls_by_tab["plotting"]["pbp"].setChecked(bands)
+                    window.list_az.selectAll()
+                    window.list_freq.selectAll()
+                    if not bands:
+                        single = window.list_az if button == "frequency" else window.list_freq
+                        single.clearSelection()
+                        single.item(0).setSelected(True)
+                    self.choose(elevation=0)
+                    window.list_pol.selectAll()
+                    self.click(button)
+                    bar.combo_axis.setCurrentIndex(bar.combo_axis.findData("elevation"))
+                    first, _none = colors()
+                    self.assertEqual(len(set(first)), 2)
+                    window.btn_hold.setChecked(True)
+                    held, own = colors(1)
+                    self.assertEqual((held, len(set(own)), set(own) & set(held)), (first, 2, set()))
+                    for row in (2, 3, 1, 2, 3, 1):     # The colors of the plots start again after ten curves.
+                        self.assertEqual(colors(row), (held, own))
+                    self.choose(elevation=3)     # Another held curve does not change them.
+                    self.click(button)
+                    held, _own = colors()
+                    self.assertEqual((colors(2)[1], set(own) & set(held)), (own, set()))
+
+    def test_the_name_of_a_dataset_does_not_tell_whether_a_plot_is_drawn(self):
+        window = self.window
+        units = {"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}
+        for name, elevations in (("first", [0.0, 5.0, 10.0]), ("second", [0.0, 5.0]), ("updated", [0.0, 5.0])):
+            self.add(RcsGrid(np.arange(0.0, 90.0, 10.0), elevations, np.linspace(8.0, 12.0, 11), ["VV"],
+                             rcs=np.ones((9, len(elevations), 11, 1), dtype=complex), units=units), name)
+        self.click("slider")
+        for button, reason in (("delta_map", "Delta Map: {}: no matching fixed elevation sample"),
+                               ("compare", "No compatible data in '{}' for the selected comparison parameters.")):
+            for row, name in ((4, "second"), (5, "updated")):
+                with self.subTest(button, name=name):
+                    window.table.setCurrentCell(3, 0)
+                    self.select(3, row)
+                    window.list_az.selectAll()
+                    window.list_freq.selectAll()
+                    self.choose(elevation=0)
+                    if button == "compare":
+                        window.list_freq.clearSelection()
+                        window.list_freq.item(0).setSelected(True)
+                    self.click(button)
+                    status, detail, labels, _taken = self.sweep("elevation")
+                    self.assertEqual((status, detail, labels),
+                                     ("failed", f"Frame 3: {reason.format(name)}", ["0 deg", "5 deg"]))
+
+    def test_a_sweep_stops_at_a_step_without_a_result(self):
+        """Also if the name of a dataset has the word that the slider looks for in the status bar."""
+        window, analysis, bar = self.window, self.analysis, self.window.plot_slider
+        self.add(RcsGrid([0.0, 10.0, 30.0], [5.0], np.linspace(8.0, 12.0, 11), ["VV"],
+                         rcs=np.ones((3, 1, 11, 1), dtype=complex),
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "other_updated")
+        self.select(0, 3)
+        self.choose(azimuth=0, elevation=1, channel="VV")
+        self.update()
+        self.click("slider")
+        bar.combo_axis.setCurrentIndex(bar.combo_axis.findData("azimuth"))
+        self.settle()
+        reason = "Analysis unavailable: other_updated has no matching azimuth=20 deg cut."
+        for view in ("Phase residual A − B", "I/Q overlay A / B"):
+            with self.subTest(view):
+                self.view(analysis.phase_view, view)
+                self.assertNotIn("unavailable", analysis.summary.text())
+                window._on_plot_slider_moved(0)
+                bar.btn_play.setChecked(True)
+                self.assertTrue(self.wait(lambda: not bar.btn_play.isChecked()))
+                self.settle()
+                self.assertEqual(bar.value_label.text(), "20 deg")
+                self.assertEqual(window.status.currentMessage(), reason)
+                window._on_plot_slider_moved(0)
+                self.settle()
+                folder = self.folder / f"sweep {view[:3].strip().replace('/', ' ')}"
+                exporter = SweepExporter(window, folder, kind="images", seconds=0.1)
+                exporter.start()
+                self.assertTrue(self.wait(lambda: exporter.finished))
+                self.settle()
+                manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+                self.assertEqual((manifest["status"], manifest["detail"]), ("failed", f"Frame 3: {reason}"))
+                self.assertEqual([frame["label"] for frame in manifest["frames"]], ["0 deg", "10 deg"])
+
+    def test_update_keeps_the_datasets(self):
+        analysis, window = self.analysis, self.window
+
+        def both():
+            return analysis.dataset_combo.currentText(), analysis.reference_combo.currentText()
+        self.assertEqual(both(), ("turn", "signed"))
+        self.dataset(analysis.dataset_combo, "signed")
+        self.dataset(analysis.reference_combo, "turn")
+        self.choose(azimuth=3)
+        self.update()
+        self.assertEqual(both(), ("signed", "turn"))
+        self.assertEqual(self.title(), "signed | VV | azimuth=30 deg, elevation=5 deg")
+        self.click("phase_analysis")
+        self.assertEqual(both(), ("signed", "turn"))
+        # The channels of a phase difference stay, too.
+        self.click("polarization")
+        self.view(analysis.pol_view, "Channel phase difference")
+        self.assertEqual((analysis.pol_a.currentText(), analysis.pol_b.currentText()), ("HH", "VV"))
+        for combo, channel in ((analysis.pol_a, "VH"), (analysis.pol_b, "HV")):
+            self.view(combo, channel)
+        for change in (self.update, lambda: self.dataset(analysis.dataset_combo, "turn")):
+            change()
+            self.assertEqual((analysis.pol_a.currentText(), analysis.pol_b.currentText()), ("VH", "HV"))
+            self.assertEqual({line.get_label().split(" · ")[-1] for line in window.plot_figure.axes[0].lines}, {"VH", "HV"})
+        # Without the chosen dataset, A is the first one again.
+        self.dataset(analysis.dataset_combo, "signed")
+        self.select(0, 2)
+        self.update()
+        self.assertEqual(both(), ("turn", "coarse"))
+        self.select(0, 1, 2)
+        self.update()
+        self.assertEqual(both(), ("turn", "coarse"))
+        # Two datasets that were never chosen are the first ones.
+        self.dataset(analysis.reference_combo, "turn")
+        self.update()
+        self.assertEqual(both(), ("turn", "signed"))
+
+
+class PhaseAnalysisLegend(WindowTestCase):
+    """The legend of the I/Q views lies beside the plot and names what tells the entries apart."""
+
+    VIEWS = ("I/Q overlay A / B", "I/Q difference A − B", "I/Q phase / delay compensation", "I/Q repeated runs")
+
+    def runs(self, names, spread=0.01):
+        chance, frequency = np.random.default_rng(7), np.linspace(8.0, 12.0, 41)
+        k = 2.0 * np.pi * frequency / 0.299792458
+        target = np.exp(0.04j * k) + 0.5 * np.exp(-0.22j * k) + 0.25 * np.exp(0.42j * k)
+        for name in names:
+            field = target + spread * (chance.normal(size=41) + 1j * chance.normal(size=41))
+            self.add(RcsGrid([0.0], [0.0], frequency, ["HH"], rcs=field.reshape(1, 1, -1, 1),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.select(*range(len(names)))
+        self.window.list_freq.selectAll()
+        self.window.btn_auto_scale.setChecked(True)
+        self.click("phase_analysis")
+
+    def show_view(self, name):
+        views = self.window.inline_analysis.phase_view
+        views.setCurrentIndex(views.findText(name))
+        self.settle()
+        self.window.plot_canvas.draw()
+        return self.window.plot_figure.axes[0]
+
+    def boxes(self, ax):
+        renderer = self.window.plot_canvas.get_renderer()
+        parts = {"title": ax.title, "x label": ax.xaxis.label, "y label": ax.yaxis.label, "plot": ax}
+        parts.update({f"offset {number}": axis.get_offset_text() for number, axis in enumerate((ax.xaxis, ax.yaxis))
+                      if axis.get_offset_text().get_text()})
+        boxes = {name: part.get_window_extent(renderer) for name, part in parts.items()}
+        boxes.update({f"panel {number}": other.get_tightbbox(renderer)
+                      for number, other in enumerate(self.window.plot_figure.axes) if other is not ax})
+        return boxes
+
+    def assert_beside(self, ax):
+        legend = ax.get_legend().get_window_extent(self.window.plot_canvas.get_renderer())
+        for part, box in self.boxes(ax).items():
+            self.assertFalse(legend.overlaps(box), f"the legend covers the {part}")
+        canvas = self.window.plot_figure.bbox
+        self.assertGreaterEqual(min(legend.x0, legend.y0), 0.0)
+        self.assertLessEqual(legend.x1, canvas.x1)
+        self.assertLessEqual(legend.y1, canvas.y1)
+
+    def test_it_lies_beside_the_plot(self):
+        self.runs([f"repeat_{number}" for number in range(1, 6)])
+        for size in ((1500, 900), (1900, 1000)):
+            self.window.resize(*size)
+            for view in self.VIEWS:
+                with self.subTest(view, size=size):
+                    self.assert_beside(self.show_view(view))
+        for name in ("Windows Classic", "Dark"):
+            self.window._apply_application_palette(name, persist=False)
+            self.window.plot_canvas.draw()
+            ax = self.window.plot_figure.axes[0]
+            self.assert_beside(ax)
+            self.assertEqual(ax.get_legend().get_title().get_color(), ax.xaxis.label.get_color())
+
+    def test_it_names_what_differs(self):
+        self.runs(["first", "second"])
+        ax = self.show_view("I/Q overlay A / B")
+        legend = ax.get_legend()
+        self.assertEqual([text.get_text() for text in legend.get_texts()], ["A: first", "B: second"])
+        self.assertEqual(legend.get_title().get_text(), "HH, azimuth=0 deg,\nelevation=0 deg")
+        # The curves keep their whole names, which markers and tables show.
+        self.assertEqual(ax.get_legend_handles_labels()[1],
+                         [f"{name} | HH | azimuth=0 deg, elevation=0 deg" for name in ("A: first", "B: second")])
+        self.window.chk_plot_legend.setChecked(False)
+        self.assertFalse(legend.get_visible())
+        ax = self.show_view("I/Q repeated runs")
+        self.assertIsNone(ax.get_legend())
+        self.window.chk_plot_legend.setChecked(True)
+        self.window.plot_canvas.draw()
+        self.assertEqual([text.get_text() for text in ax.get_legend().get_texts()], ["first", "second", "Complex mean"])
+        self.assertEqual(ax.get_legend().get_title().get_text(), "HH, azimuth=0 deg,\nelevation=0 deg")
+        self.assert_beside(ax)
+
+    def test_no_place_in_the_plot_is_looked_for(self):
+        """It took minutes for runs that are almost equal, around which the guide circles are very large."""
+        self.runs(["first", "second"], spread=1e-13)
+        with patch("matplotlib.legend.Legend._find_best_position", return_value=(0.0, 0.0)) as search:
+            for view in self.VIEWS:
+                with self.subTest(view):
+                    self.assert_beside(self.show_view(view))
+                    for _click in range(2):
+                        self.window.chk_plot_legend.click()
+                        self.window.plot_canvas.draw()
+                    self.window.resize(self.window.width(), self.window.height() - 20)
+                    self.settle()
+                    self.window.plot_canvas.draw()
+                    search.assert_not_called()
+
+    def test_a_single_trajectory_has_one_on_request(self):
+        self.runs(["first"])
+        ax = self.show_view("I/Q trajectory")
+        self.assertIsNone(ax.get_legend())
+        self.window.chk_plot_legend.setChecked(False)
+        self.window.chk_plot_legend.setChecked(True)
+        self.window.plot_canvas.draw()
+        self.assertEqual([text.get_text() for text in ax.get_legend().get_texts()], ["first"])
+        self.assertEqual(ax.get_legend().get_title().get_text(), "HH, azimuth=0 deg,\nelevation=0 deg")
+        self.assert_beside(ax)
+
+    def test_linked_panels_have_none(self):
+        self.runs(["first", "second"])
+        self.window.inline_analysis.iq_controls.linked_checkbox.setChecked(True)
+        for view in self.VIEWS[:3]:
+            with self.subTest(view):
+                self.show_view(view)
+                panels = self.window.inline_analysis._iq_controller.axes
+                self.assertEqual(len(panels), 3)
+                for on in (True, False, True):
+                    self.window.chk_plot_legend.setChecked(on)
+                    self.window.plot_canvas.draw()
+                    self.assertEqual([ax.get_legend() is not None and ax.get_legend().get_visible() for ax in panels],
+                                     [on, False, False])
+
+    def test_a_linked_panel_with_two_units_names_them(self):
+        """Its axis can't, because the levels of the two files differ in their unit."""
+        self.runs(["first", "second"])
+        self.window.table.item(1, 0).data(Qt.UserRole).units["rcs_log_unit"] = "dB"
+        self.window.inline_analysis.iq_controls.linked_checkbox.setChecked(True)
+        self.show_view("I/Q overlay A / B")
+        magnitude = self.window.inline_analysis._iq_controller.axes[1]
+        for on in (True, False, True):
+            self.window.chk_plot_legend.setChecked(on)
+            self.assertEqual(magnitude.get_legend().get_visible(), on)
+        self.assertEqual([text.get_text() for text in magnitude.get_legend().get_texts()],
+                         ["A: first (dBsm)", "B: second (dB)"])
+
+    def test_long_names_share_their_beginning(self):
+        self.window.resize(1500, 900)
+        self.runs([f"2026-12-27 sounding rocket with four fins, range 3, run {number}" for number in range(1, 9)])
+        ax = self.show_view("I/Q repeated runs")
+        self.assert_beside(ax)
+        self.assertEqual([text.get_text() for text in ax.get_legend().get_texts()][:2], ["… run 1", "… run 2"])
+        self.assertEqual(ax.get_legend().get_title().get_text(),
+                         "2026-12-27 sounding rocket\nwith four fins, range 3, …\nHH, azimuth=0 deg,\nelevation=0 deg")
+
+    def test_names_that_differ_differ_in_the_legend(self):
+        self.window.resize(1500, 900)
+        end = ", smoothed and calibrated with the 12 in sphere"
+        bodies = [f"{body}, run {run}{end}" for body in ("sounding rocket with four fins", "plate of 10 by 10 in")
+                  for run in (1, 2, 3)]
+        self.runs(bodies)
+        ax = self.show_view("I/Q repeated runs")
+        self.assert_beside(ax)     # It is higher than the plot, and the title is wider.
+        self.assertEqual([text.get_text() for text in ax.get_legend().get_texts()][2:4],
+                         ["sounding … four fins, run 3 …", "plate of 10 by 10 in, run 1 …"])
+        self.assertEqual(ax.get_legend().get_title().get_text(),
+                         "… smoothed and calibrated with\nthe 12 in sphere,\nHH, azimuth=0 deg,\nelevation=0 deg")
+        place = ax.get_legend().get_window_extent().bounds
+        self.window.plot_canvas.draw()
+        np.testing.assert_allclose(ax.get_legend().get_window_extent().bounds, place, atol=0.5)
+
+        states = [f"rocket_{date}_range3_elevation0_{state}_HHVV_calibrated" for date in ("20261201", "20261202")
+                  for state in ("open_door", "shut_door", "no_door")]
+        for names, first in ((states, "rocket_20261201 … open …"),
+                             ([f"{state}_run{run}" for state in states for run in (1, 2)], None),
+                             ([f"{'without' * 9}{letter}{'separator' * 9}" for letter in "ABCDE"], None),
+                             ([f"{'a' * 40}{run} {'b' * 40}{run % 3}" for run in range(9)], None)):
+            with self.subTest(names[0]):
+                shared, own = shared_and_own(tuple(f"{name} | HH | azimuth=0 deg, elevation=0 deg" for name in names))
+                self.assertEqual(len(set(own)), len(names), own)
+                self.assertFalse([text for text in (*shared, *own) if "  " in text])
+                self.assertIn(first, (own[0], None))
+
+    def test_a_dragged_legend_stays_where_it_is(self):
+        self.runs(["first", "second"])
+        ax = self.show_view("I/Q overlay A / B")
+        canvas, legend = self.window.plot_canvas, ax.get_legend()
+        start, plot = legend.get_window_extent(), ax.get_window_extent().bounds
+        x, y = start.x0 + start.width / 2.0, start.y1 - 8.0
+        errors = []
+        canvas.callbacks.exception_handler = errors.append
+
+        def mouse(name, moved):
+            canvas.callbacks.process(name, MouseEvent(name, canvas, x - moved, y - moved, button=1))
+        # A click alone moves nothing, and the legend still follows the plot.
+        mouse("button_press_event", 0.0)
+        mouse("button_release_event", 0.0)
+        ax.set_xlim(-5.0, 5.0)
+        canvas.draw()
+        self.assert_beside(ax)
+        self.window._fit_both()
+        canvas.draw()
+        np.testing.assert_allclose(legend.get_window_extent().bounds, start.bounds, atol=1.0)
+        mouse("button_press_event", 0.0)
+        mouse("motion_notify_event", 100.0)
+        mouse("button_release_event", 100.0)
+        for _ in range(2):
+            canvas.draw()
+        self.assertEqual(errors, [])
+        self.assertAlmostEqual(legend.get_window_extent().x0, start.x0 - 100.0, delta=1.0)
+        self.assertAlmostEqual(legend.get_window_extent().y0, start.y0 - 100.0, delta=1.0)
+        np.testing.assert_allclose(ax.get_window_extent().bounds, plot, atol=1.0)
+
+    def test_every_run_is_whole_at_each_coordinate(self):
+        self.runs([f"repeat_{number}" for number in range(1, 6)])
+        ax = self.show_view("I/Q repeated runs")
+        for index in (0, 17, 40):
+            with self.subTest(index):
+                self.window.inline_analysis.iq_controls.coordinate_slider.setValue(index)
+                self.window.plot_canvas.draw()
+                plot, runs = ax.get_window_extent(), [line for line in ax.lines if line.get_marker() == "o"]
+                self.assertEqual(len(runs), 5)
+                for run in runs:
+                    x, y = ax.transData.transform(np.column_stack(run.get_data()))[0]
+                    radius = run.get_markersize() / 2.0 * self.window.plot_figure.dpi / 72.0
+                    self.assertGreater(min(x - plot.x0, plot.x1 - x, y - plot.y0, plot.y1 - y), radius)
+
+    def test_the_offset_of_almost_equal_runs_is_not_over_the_label(self):
+        self.runs(["first", "second"], spread=1e-6)
+        for view in ("I/Q difference A − B", "I/Q repeated runs"):
+            with self.subTest(view):
+                boxes = self.boxes(self.show_view(view))
+                self.assertFalse(boxes["offset 0"].overlaps(boxes["x label"]))
+                self.assertFalse(boxes["offset 1"].overlaps(boxes["title"]))
+                self.assertGreater(boxes["x label"].y0, 0.0)
+                self.assertLess(boxes["title"].y1, self.window.plot_figure.bbox.y1)
 
 
 class Messages(WindowTestCase):

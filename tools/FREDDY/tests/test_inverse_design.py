@@ -37,9 +37,9 @@ STACK = [sheet(3), bulk(2.2 - 0.02j, count=4), bulk(6 - 2j), sheet(), bulk(4 - 0
 
 
 def request(layers, pol='both', uncertainty=OFF, mode=INVERSE_SCORE_WHOLE_BAND, target=-10.0,
-            checkpoint=None, vectorised=True, setup=None):
+            checkpoint=None, vectorized=True, setup=None):
     return InverseSearchRequest(layers, FREQUENCIES, [0.0, 50.0], pol, uncertainty, mode, checkpoint,
-                                DesignGrid(layers), 5, 'test', 0.0, 50.0, vectorised, target, setup)
+                                DesignGrid(layers), 5, 'test', 0.0, 50.0, vectorized, target, setup)
 
 
 def score_one(*args, **kwargs):
@@ -61,7 +61,7 @@ class BlockKernel(unittest.TestCase):
                 for uncertainty in (OFF, UncertaintyConfig(True, 5, 3, 4)):
                     with self.subTest(mode=mode, pol=pol, uncertainty=uncertainty.enabled):
                         fast, _, rows = search(request(STACK, pol, uncertainty, mode))
-                        slow, _, expected = search(request(STACK, pol, uncertainty, mode, vectorised=False))
+                        slow, _, expected = search(request(STACK, pol, uncertainty, mode, vectorized=False))
                         self.assertEqual(len(rows), 3*4*5)
                         np.testing.assert_allclose(rows, expected, rtol=0, atol=1e-10)
                         self.assertEqual([(c.thickness_in, c.sheet_resistance_ohm) for c in fast[0]],
@@ -106,7 +106,7 @@ class LongStacks(unittest.TestCase):
                 with self.subTest(name, pairs=pairs):
                     layers = [bulk(4 - 0.1j, count=3), *[repeated, bulk(3 - 0.05j)]*pairs]
                     _, _, rows = search(request(layers))
-                    _, _, expected = search(request(layers, vectorised=False))
+                    _, _, expected = search(request(layers, vectorized=False))
                     np.testing.assert_allclose(rows, expected, rtol=0, atol=1e-9)
 
 

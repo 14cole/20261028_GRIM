@@ -749,14 +749,6 @@ if GUI_AVAILABLE:
             return self._preview_plan
 
         @property
-        def preview_is_current(self) -> bool:
-            return self._preview_is_current
-
-        @property
-        def current_slide_index(self) -> int:
-            return self._current_slide_index
-
-        @property
         def last_error(self) -> str:
             return self._last_error
 
@@ -896,11 +888,6 @@ if GUI_AVAILABLE:
             self._dataset_selection_changed()
 
         set_selected_dataset_ids = select_dataset_ids
-
-        def set_selected_ids_provider(
-            self, provider: Callable[[], Iterable[str]] | None
-        ) -> None:
-            self._selected_ids_provider = provider
 
         def selected_frequencies(self) -> tuple[Any, ...]:
             return tuple(

@@ -10,7 +10,8 @@ from PySide6.QtWidgets import (
     QCheckBox, QFormLayout, QHBoxLayout, QLabel, QSizePolicy, QToolButton, QVBoxLayout, QWidget,
 )
 
-from GRIM_Backend.integrations.ghost import load_ghost_module
+from GRIM_Backend.geometry.surface import read_surface_mesh
+from GRIM_Backend.po.calculation import ray_view
 from GRIM_Backend.po.surveys import Survey
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox, NoWheelDoubleSpinBox
 
@@ -101,9 +102,8 @@ class RaySurvey(Survey):
         super().__init__(*files)
 
     def _read(self, mesh, flip):
-        self._view = load_ghost_module("ghost_backend.assembly.ray_view").RayView(
-            load_ghost_module("ghost_backend.geometry.surface").read_surface_mesh(mesh),
-            flip_normals=bool(flip), cancel_check=self._stop.is_set)
+        self._view = ray_view.RayView(
+            read_surface_mesh(mesh), flip_normals=bool(flip), cancel_check=self._stop.is_set)
         self._follow()
 
     def _follow(self):
@@ -152,7 +152,7 @@ class BounceRow(QWidget):
             add(f"From {name}" if entry is self.azimuth else name, entry)
         self.least = NoWheelComboBox(self)
         self.least.setToolTip("Only rays that bounce at least this often are drawn.\n"
-                              "In brackets: how many of those that hit the body do.")
+                              "In parentheses: how many of those that hit the body do.")
         self.least.setSizeAdjustPolicy(NoWheelComboBox.SizeAdjustPolicy.AdjustToContents)
         self.least.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)    # its texts are whole
         self.least.currentIndexChanged.connect(self._choose)

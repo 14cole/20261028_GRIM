@@ -5,6 +5,7 @@ import json
 import hashlib
 import math
 import os
+import re
 import errno
 import shutil
 import tempfile
@@ -17,7 +18,6 @@ import numpy as np
 from ghost_backend.geometry.io import material_sidecar_paths
 from ghost_backend.assembly.line_expansion import (
     C0,
-    EDGE_ON,
     GRAZING_TAPER_DEG,
     PSI_HH_DEG,
     PSI_VV_DEG,
@@ -29,13 +29,11 @@ from ghost_backend.assembly.line_expansion import (
     dbsm,
     expand_perimeter,
     prepare_perimeter_frame,
-    read_perimeter_txt,
     surface_of_revolution_normal,
 )
 from ghost_backend.geometry.occlusion import (
     PackedVisibility,
     PackedVisibilityRow,
-    visible_query_adapter,
 )
 
 PathOrList = Union[str, Sequence[str]]
@@ -111,13 +109,6 @@ RADAR_COMPONENT_PHASE_REFERENCE = (
 RADAR_COMPONENT_FIELD_DOMAIN = (
     "coherent_radar_frame_far_field_amplitude"
 )
-# Retired GHOST delta convention markers. Nothing writes them; the native
-# decoder reads files that still carry them as the physical 2-D convention.
-from ghost_backend.data_tools.cem_tools.native_samples import (  # noqa: E402
-    LEGACY_DELTA_FIELD_DOMAIN as DELTA_FIELD_DOMAIN,
-    LEGACY_DELTA_PHASE_SUFFIX as DELTA_PHASE_SUFFIX,
-)
-
 
 POINT_PATTERN_PHASE_REFERENCE = (
     "origin=(0,0,0) at aperture phase center in cavity frame, "
@@ -182,8 +173,6 @@ def convention_scale(grim: 'Dict[str, Any]',
     """Return the factor converting field magnitude to sqrt(rcs_power).
 
     For sigma_2d the factor is 1/(2*sqrt(k)); for sigma_3d it is sqrt(4*pi).
-    Legacy ``delta_amp_sq`` payloads are converted to this standard form when
-    they are decoded, so no other normalization exists.
     """
     try:
         units = json.loads(str(grim.get("units", "")))
@@ -543,11 +532,78 @@ def _record_metadata_advisory(metadata, message):
     metadata["metadata_advisories_json"] = np.asarray(json.dumps(entries))
 
 
+_PHASE_CENTER_MOVE = re.compile(r"\s*;\s*moved by \(([^()]*)\) m in body axes$")
+
+
+_SAME_ORIGIN_M = 1.0e-7
+
+
+def phase_center_move(metadata, label=""):
+    """The phase reference before GRIM's Phase Center moved the file, and how far it did, x, y, z in m.
+
+    Phase Center turns the samples to the new origin and adds a note such as
+    "; moved by (0, 0, 0.01) m in body axes", so the convention itself stays. The exact sum of
+    all moves is in a record of its own, in the axes of the file. It is taken out when the
+    angles are changed later, and the move is None then.
+    """
+    reference = _metadata_text(metadata, "phase_reference", label, required=False)
+    noted = False
+    while note := _PHASE_CENTER_MOVE.search(reference):
+        try:
+            np.array([float(value) for value in note[1].split(",")]).reshape(3)
+        except ValueError:
+            break
+        reference, noted = reference[:note.start()], True
+    try:
+        record = json.loads(str(np.asarray(metadata["phase_center_translation_json"]).item()))
+        moved = np.array(record["total_offset_m"], float).reshape(3)
+    except (KeyError, TypeError, ValueError):
+        moved = None if noted else np.zeros(3)
+    return reference, moved
+
+
+def phase_center_words(moved, digits=4):
+    """What Phase Center did to a file, in words, or an empty string if it is where it was."""
+    if moved is None:
+        return "moved with Phase Center"
+    if not np.any(np.abs(moved) > _SAME_ORIGIN_M):
+        return ""
+    inches = np.round(np.asarray(moved) / 0.0254, 9) + 0.0
+    return f"moved by ({', '.join(f'{value:.{digits}g}' for value in inches)}) inches with Phase Center"
+
+
+def shared_phase_center(files):
+    """What a result of these files has to say about Phase Center; refuses files with different origins.
+
+    ``files`` holds the name and the metadata of each, as stored: once a convention is filled in,
+    the move can't be seen anymore.
+    """
+    (first, metadata), *others = files
+    moved = phase_center_move(metadata, first)[1]
+    for name, other in others:
+        theirs = phase_center_move(other, name)[1]
+        if moved is None or theirs is None:
+            raise ValueError(
+                f"{first if moved is None else name} was moved with Phase Center and its angles were changed "
+                f"after that, so it can't be checked that {first} and {name} have the same origin. "
+                "Subtract them as they were before the move, and then move the difference.")
+        if np.any(np.abs(moved - theirs) > _SAME_ORIGIN_M):
+            one, two = sorted([(first, phase_center_words(moved, 6)), (name, phase_center_words(theirs, 6))],
+                              key=lambda each: not each[1])
+            raise ValueError(
+                f"{one[0]} was {one[1]} and {two[0]} was {two[1] or 'not'}, so they have different origins. "
+                "Move both alike, or subtract them first and then move the difference.")
+    return {key: np.asarray(metadata[key]) for key in ("phase_reference", "phase_center_translation_json")
+            if key in metadata and phase_center_words(moved)}
+
+
 def _assume_field_metadata(metadata, label, expected, *, strict=False):
     """Fill missing declarations; never reinterpret explicitly incompatible fields."""
     for key, required in expected.items():
         try:
             got = _metadata_text(metadata, key, label, required=False)
+            if key == "phase_reference":
+                got = phase_center_move(metadata, label)[0]
         except ValueError:
             got = "<non-scalar annotation>"
         equivalent = {required}
@@ -555,6 +611,11 @@ def _assume_field_metadata(metadata, label, expected, *, strict=False):
             equivalent = (_V_DOWN_POLARIZATION_BASES
                           if required == ASSEMBLY_POLARIZATION_BASIS
                           else {required, POINT_PATTERN_FRAME_CONVENTION})
+        if key == "phase_reference" and "cavity frame" in required and "vehicle frame" in got:
+            raise ValueError(
+                f"{os.path.basename(label)} is a response in the vehicle's own axes, not that of a point "
+                "feature in the feature's axes, so it can't be placed as a point. In Assembly, add it "
+                "with + Add part, 3-D part.")
         if got and got not in equivalent:
             raise ValueError(
                 f"{label}: {key}={got!r} contradicts required {required!r}. "
@@ -567,24 +628,6 @@ def _assume_field_metadata(metadata, label, expected, *, strict=False):
                 raise ValueError(message)
             _record_metadata_advisory(metadata, message)
         metadata[key] = np.asarray(required)
-
-
-def validate_declared_coherent_delta_domain(
-        metadata: 'Dict[str, Any]', label: 'str') -> 'str':
-    """Deprecated: describe a response's embedded ``rcs_domain`` tag.
-
-    Feature responses no longer need a delta tag or attestation, so this
-    never raises. It returns a provenance description of the stored tag.
-    """
-
-    try:
-        domain = _metadata_text(metadata, "rcs_domain", label, required=False)
-    except ValueError:
-        domain = ""
-    normalized = domain.casefold().replace("-", "_")
-    if not normalized:
-        return "no_domain_tag"
-    return f"rcs_domain:{normalized}"
 
 
 def _units_metadata(grim: 'Dict[str, Any]', label: 'str') -> 'Dict[str, Any]':
@@ -1026,6 +1069,23 @@ def _amp_tables(grims: 'Sequence[Dict[str, Any]]') -> 'Dict[str, Any]':
     return {"azimuths": az, "frequencies": fr, "tables": tables}
 
 
+def is_whole_2d_solution(payload) -> 'bool':
+    """Whether a 2-D response comes straight from a GHOST solve, with nothing subtracted.
+
+    What a gap or seam adds is a difference of two solves. A single solve holds the
+    whole cross-section, whose own return is far stronger. Plotting takes the solver's record
+    out of a file that it changes, such as with Phase Center or Crop, but its own record of
+    the operations then says so.
+    """
+
+    operations = str(payload.get("operation_provenance_json", ""))
+    return (("solver_metadata_json" in payload or '"solver_metadata_json"' in operations)
+            and "sigma_2d" in str(payload.get("units", ""))
+            and "coherent_sample_qa_json" not in payload
+            and not re.search("make_delta_grim|subtract", str(payload.get("history", "")))
+            and not re.search(r'"operation":\s*"\w*(subtract|add|divide)', operations))
+
+
 def make_delta_grim(clean: 'PathOrList', featured: 'PathOrList', out_path: 'str',
                     history: 'str' = "") -> 'str':
     """Subtract matched featured and clean fields and write the delta .grim.
@@ -1040,6 +1100,8 @@ def make_delta_grim(clean: 'PathOrList', featured: 'PathOrList', out_path: 'str'
         raise ValueError("clean and featured must each contain at least one .grim.")
     cg = [_load_grim(p) for p in clean_paths]
     fg = [_load_grim(p) for p in featured_paths]
+    moved = shared_phase_center([
+        (os.path.basename(p), g) for p, g in zip(featured_paths + clean_paths, fg + cg)])
     for path, grim in zip(clean_paths, cg):
         _require_2d_source_semantics(grim, f"clean {path}")
     for path, grim in zip(featured_paths, fg):
@@ -1104,6 +1166,7 @@ def make_delta_grim(clean: 'PathOrList', featured: 'PathOrList', out_path: 'str'
         rcs_amp_imag=amp_imag,
         complex_field_domain=source_field_domain,
     )
+    payload.update(moved)
     for source in cg + fg:
         try:
             for message in json.loads(str(source.get("metadata_advisories_json", "[]"))):
@@ -1136,23 +1199,6 @@ def _coeffs_from_tables(tab, frequency_ghz, tol_ghz, label, slant_correction=Fal
     return SeamCoefficients(float(fr[j]), phi, a_tm, a_te, label=label, **slant)
 
 
-def load_coefficients_from_grim(paths: 'PathOrList', frequency_ghz: 'float',
-                                tol_ghz: 'float' = 1e-6, *,
-                                slant_correction: 'bool' = False) -> 'SeamCoefficients':
-    """Load a FULL-OBJECT coefficient (a wing/fin airfoil 2D solve) from plain
-    2D monostatic .grim export(s) -- the wing analog of load_seam_from_grim
-    (which is for differential deltas).  Accepts one multi-pol file or a list
-    (e.g. one per polarization)."""
-    source_paths = [paths] if isinstance(paths, str) else list(paths)
-    if not source_paths:
-        raise ValueError("coefficient inputs must contain at least one .grim.")
-    grims = [_load_grim(p) for p in source_paths]
-    for path, grim in zip(source_paths, grims):
-        _require_2d_source_semantics(grim, f"coefficient {path}")
-    return _coeffs_from_tables(_amp_tables(grims), frequency_ghz, tol_ghz,
-                               os.path.basename(str(paths)), slant_correction)
-
-
 def _signed_seam(coefficients: 'SeamCoefficients', delta_sign: 'float'
                  ) -> 'SeamCoefficients':
     """Apply the declared subtraction order without changing interpolation."""
@@ -1176,20 +1222,17 @@ def _signed_seam(coefficients: 'SeamCoefficients', delta_sign: 'float'
 
 def load_seam_from_grim(path: 'str', frequency_ghz: 'float',
                         tol_ghz: 'float' = 1e-6, *,
-                        declared_coherent_delta: 'bool' = False,
                         delta_sign: 'float' = 1.0,
                         slant_correction: 'bool' = False,
                         _grim_payload=None) -> 'SeamCoefficients':
     """Load a 2-D seam response at one frequency into a SeamCoefficients.
 
     Any featured-minus-clean 2-D response in the physical 2-D convention is
-    accepted; no delta tag or attestation is needed. ``declared_coherent_delta``
-    is deprecated and ignored. Both physical channels are required.  HH is the
-    accepted alias for TM and VV is the accepted alias for TE.
+    accepted. Both physical channels are required.  HH is the accepted alias
+    for TM and VV is the accepted alias for TE.
     ``slant_correction`` also keeps the file's lower frequencies, which
     ``expand_perimeter`` then uses for looks slanted along the line.
     """
-    del declared_coherent_delta  # deprecated, ignored
     g = _load_grim(path) if _grim_payload is None else _grim_payload
     g = dict(g)
     require_current_2d_amplitude(g, path)
@@ -1221,6 +1264,26 @@ def load_seam_from_grim(path: 'str', frequency_ghz: 'float',
 # Slant advice looks no further than this from broadside: beyond it a long line
 # returns little, and response files rarely hold the low frequencies needed.
 _SLANT_ADVICE_DEG = 60.0
+
+
+def one_for_all(advisories):
+    """One warning in place of several that say the same of different line responses.
+
+    ``advisories`` maps a dataset ID to its messages. The one with the most dB is kept.
+    """
+    alike = {}
+    for dataset_id, messages in advisories.items():
+        for message in messages:
+            _name, text = message.split(": ", 1)
+            alike.setdefault(re.sub(r"[\d.]+|\bT[EM]\b", "#", text), []).append((dataset_id, text))
+    result = []
+    for same in alike.values():
+        names = ", ".join(repr(dataset_id) for dataset_id, _text in same)
+        strongest = max(same, key=lambda each: float((re.findall(r"([\d.]+) dB", each[1]) or [0.0])[0]))[1]
+        result.append(f"Line response {names}: {strongest}" if len(same) == 1 else
+                      f"Line responses {names}: {strongest}".replace("it reads about", "they read up to")
+                      .replace("its Response model", "the Response model of each"))
+    return result
 
 
 def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
@@ -1286,16 +1349,6 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
             f"{abs(change):.1f} dB too {'strong' if change > 0 else 'weak'} at {angle:.0f} "
             f"deg in {channel}, where the error is largest, and Correct slanted looks under "
             "its Response model should be on."]
-
-
-def tag_as_delta(path: 'str', *, source_2d_grim: 'Optional[str]' = None) -> 'str':
-    """Deprecated no-op kept for existing scripts; returns ``path`` unchanged.
-
-    Feature placement no longer needs a delta tag: any compatible response
-    is accepted as it is.
-    """
-    del source_2d_grim
-    return str(path)
 
 
 def _stitch_chains(chains):
@@ -1605,58 +1658,6 @@ def bor_solver_diagnostics_by_frequency(
     return diagnostics
 
 
-def solve_vehicle_body(geometry, frequencies_ghz, aspects_deg,
-                       geometry_units: 'str' = "meters", cfie_alpha: 'float' = 0.5,
-                       workers: 'int' = 4, material_base_dir=None,
-                       return_diagnostics: 'bool' = False):
-    """Solve a BoR body FROM A .geo (or snapshot) WITH ITS MATERIALS and return
-    (bodies, generatrix) ready for sum_features / the exporters.
-
-    Materials are defined in the .geo (TYPE tags + IBCS_Resistances /
-    Dielectrics).  Every layout, including bare PEC, is routed through
-    ``bor_dispatch`` so its wavelength meshing, N controls, geometry preflight,
-    and formulation guards cannot be bypassed.
-
-    ``bodies``      {freq_ghz: {"theta_deg", "amp_vv", "amp_hh"}} (both pols).
-    ``generatrix``  the outer air-facing surface (rho, z) in meters, for the
-                    feature surface normals.
-    ``diagnostics`` optional per-frequency solver metadata when
-                    ``return_diagnostics=True``.
-    """
-    from ghost_backend.geometry.io import parse_geometry, build_geometry_snapshot
-
-    if isinstance(geometry, str):
-        geometry_path = os.path.abspath(os.path.expanduser(geometry))
-        with open(geometry_path, encoding="utf-8") as stream:
-            snap = build_geometry_snapshot(*parse_geometry(stream.read()))
-        snap["source_path"] = geometry_path
-    else:
-        snap = geometry
-    aspects = [float(a) for a in aspects_deg]
-    gen = outer_generatrix(snap, geometry_units)
-    bodies = {}
-    diagnostics = {}
-
-    from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
-    kw = dict(geometry_units=geometry_units, cfie_alpha=cfie_alpha, workers=workers,
-              material_base_dir=material_base_dir, expand_to_360=False)
-    for f in frequencies_ghz:
-        result = solve_monostatic_rcs_bor(
-            snap, [float(f)], aspects, **kw
-        )
-        solved_bodies = bodies_from_bor_solver_result(result)
-        if set(solved_bodies) != {float(f)}:
-            raise RuntimeError(
-                "Single-frequency BoR solve returned an unexpected frequency "
-                "axis."
-        )
-        bodies.update(solved_bodies)
-        diagnostics.update(bor_solver_diagnostics_by_frequency(result))
-    if return_diagnostics:
-        return bodies, gen, diagnostics
-    return bodies, gen
-
-
 _BODY_AZ_MEANING = ("BoR aspect from the +z rotation axis (0 = nose-on, "
                     "90 = broadside, 180 = tail-on) -- NOT radar azimuth")
 _MONOSTATIC_BODY_MODEL_SCHEMA = "ghost.workflow.embedded-bor-body-model.v1"
@@ -1665,24 +1666,6 @@ _DERIVED_FIELD_STALE_AUDIT_KEYS = (
     "production_mesh_certification_json",
     "source_body_mesh_certification_json",
 )
-
-
-def verify_body_artifact_bundle(body_grim: 'str') -> 'Dict[str, Any]':
-    """Validate one self-contained body GRIM and its embedded profile.
-
-    Mesh certification is a solve-time accuracy choice, not an authorization
-    token.  A base-mesh and a certified body therefore pass the same structural
-    checks here and may both be used by downstream feature workflows.
-    """
-
-    path = os.path.abspath(str(body_grim))
-    load_body_grim(path)
-    profile = load_body_profile_grim(path)
-    return {
-        "schema": "ghost.workflow.self-contained-body-grim.v1",
-        "body_grim": path,
-        "profile_points": int(len(profile)),
-    }
 
 
 def load_body_solver_diagnostics(
@@ -1956,168 +1939,6 @@ def _body_solver_metadata_json(
     })
 
 
-def save_body_grim(bodies: 'Dict[float, Dict[str, Any]]', out_path: 'str', *,
-                   history: 'str' = "", source_path: 'str' = "",
-                   geometry_input_sha256: 'str' = "",
-                   solver_source_sha256: 'str' = "",
-                   runtime_environment_sha256: 'str' = "",
-                   run_solve_spec_sha256: 'str' = "",
-                   collection_source_sha256: 'str' = "",
-                   body_profile: 'Optional[np.ndarray]' = None,
-                   frequency_ghz: 'Optional[float]' = None,
-                   solver_diagnostics: 'Optional[Dict[float, Any]]' = None,
-                   requested_radar_grid: 'Optional[Dict[str, Any]]' = None) -> 'str':
-    """Write a BoR body solve as ONE .grim: aspect x 1 x frequency x [VV, HH].
-
-    The 3-D convention, like every BoR export: ``rcs_power`` = sigma = 4 pi |F|^2
-    in m^2 (dBsm), ``rcs_amp_real/imag`` = the field amplitude F, phase preserved.
-
-    THE AZIMUTH AXIS IS THE BoR ASPECT, not radar azimuth.  A body of revolution
-    is axisymmetric, so one polar angle from the axis is its whole angular
-    dependence and [0, 180] covers the sphere.  That aspect equals radar azimuth
-    ONLY when the body axis is horizontal AND you stay in the elevation-0 cut
-    (the waterline); off that cut a whole CONE of (az, el) looks shares one
-    aspect, which is what lets export_radar_grim fill a 2-D radar grid from this
-    1-D sweep.  The meaning is recorded in ``units["azimuth_meaning"]`` and in
-    ``history`` so the axis cannot be silently misread as azimuth downstream.
-    """
-    if not isinstance(bodies, dict) or "theta_deg" in bodies:
-        if frequency_ghz is None:
-            raise ValueError(
-                "A single BoR result has no frequency key; pass its physical "
-                "frequency explicitly as frequency_ghz.")
-        frequency_ghz = float(frequency_ghz)
-        if not math.isfinite(frequency_ghz) or frequency_ghz <= 0.0:
-            raise ValueError(
-                "frequency_ghz must be positive and finite for a single "
-                "BoR result.")
-        bodies = {frequency_ghz: bodies}
-    freqs = sorted(float(f) for f in bodies)
-    th = np.asarray(bodies[freqs[0]]["theta_deg"], dtype=float)
-    for f in freqs:
-        t = np.asarray(bodies[f]["theta_deg"], dtype=float)
-        if not np.array_equal(t, th):
-            raise ValueError(f"{f} GHz has a different aspect sweep from "
-                             f"{freqs[0]} GHz; one .grim needs one shared axis.")
-    amp = np.zeros((len(th), 1, len(freqs), 2), dtype=complex)
-    for kf, f in enumerate(freqs):
-        amp[:, 0, kf, 0] = np.asarray(bodies[f]["amp_vv"], dtype=complex)
-        amp[:, 0, kf, 1] = np.asarray(bodies[f]["amp_hh"], dtype=complex)
-
-    units = {"azimuth": "deg", "elevation": "deg", "frequency": "GHz",
-             "rcs_log_unit": "dBsm", "rcs_linear_quantity": "sigma_3d",
-             "azimuth_meaning": _BODY_AZ_MEANING}
-    # Power and phase come straight from the float64 components; the raw pair
-    # is stored as views of the field rather than copies.
-    amp_real, amp_imag = amp.real, amp.imag
-    stored_power = amp_real * amp_real
-    stored_power += amp_imag * amp_imag
-    stored_power *= 4.0 * math.pi
-    out = out_path if str(out_path).lower().endswith(".grim") else str(out_path) + ".grim"
-    payload = dict(
-        azimuths=th, elevations=np.array([0.0]), frequencies=np.asarray(freqs, float),
-        polarizations=np.asarray(["VV", "HH"], dtype=str),
-        polarization_alias_primary="VV,HH",
-        polarization_aliases_json=json.dumps(["VV", "HH"]),
-        rcs_power=stored_power.astype(np.float32),
-        rcs_phase=np.arctan2(amp_imag, amp_real).astype(np.float32),
-        rcs_domain="power_phase", power_domain="linear_rcs",
-        source_path=str(source_path),
-        history=(history or "save_body_grim: BoR body solve")
-                + f" | axis_frame: azimuth = {_BODY_AZ_MEANING}",
-        units=json.dumps(units),
-        phase_reference=BOR_BODY_PHASE_REFERENCE,
-        amplitude_convention=PHYSICAL_3D_AMPLITUDE_CONVENTION,
-        raw_complex_amplitude_preserved=True,
-        rcs_amp_real=amp_real,
-        rcs_amp_imag=amp_imag,
-        complex_field_domain=BOR_BODY_FIELD_DOMAIN)
-    if geometry_input_sha256:
-        payload["geometry_input_sha256"] = np.asarray(
-            str(geometry_input_sha256))
-    for key, value in (
-        ("solver_source_sha256", solver_source_sha256),
-        ("runtime_environment_sha256", runtime_environment_sha256),
-        ("run_solve_spec_sha256", run_solve_spec_sha256),
-        ("collection_source_sha256", collection_source_sha256),
-    ):
-        if value:
-            payload[key] = np.asarray(str(value))
-    if solver_diagnostics is not None:
-        payload["solver_metadata_json"] = np.asarray(
-            _body_solver_metadata_json(solver_diagnostics, freqs)
-        )
-    if requested_radar_grid is not None:
-        grid = dict(requested_radar_grid)
-        required = {
-            "azimuths_deg",
-            "elevations_deg",
-            "frequencies_ghz",
-            "axis_az_deg",
-            "axis_el_deg",
-        }
-        if set(grid) != required:
-            raise ValueError(
-                "requested_radar_grid must contain exactly "
-                + ", ".join(sorted(required))
-                + "."
-            )
-        requested_az, requested_el = validate_radar_grid(
-            grid["azimuths_deg"], grid["elevations_deg"]
-        )
-        requested_freqs = [float(value) for value in grid["frequencies_ghz"]]
-        if (
-            not requested_freqs
-            or not all(math.isfinite(value) and value > 0.0
-                       for value in requested_freqs)
-            or len(set(requested_freqs)) != len(requested_freqs)
-            or sorted(requested_freqs) != freqs
-        ):
-            raise ValueError(
-                "requested_radar_grid frequencies must uniquely match the "
-                "stored positive body frequencies."
-            )
-        requested_freqs = freqs
-        axis_az = float(grid["axis_az_deg"])
-        axis_el = float(grid["axis_el_deg"])
-        if (
-            not math.isfinite(axis_az)
-            or not math.isfinite(axis_el)
-            or not -90.0 <= axis_el <= 90.0
-        ):
-            raise ValueError(
-                "requested_radar_grid body-axis angles must be finite and "
-                "axis_el_deg must be in [-90, 90]."
-            )
-        payload["requested_radar_grid_json"] = np.asarray(json.dumps(
-            {
-                "schema": "ghost.workflow.requested-radar-grid.v1",
-                "azimuths_deg": requested_az,
-                "elevations_deg": requested_el,
-                "frequencies_ghz": requested_freqs,
-                "axis_az_deg": axis_az,
-                "axis_el_deg": axis_el,
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-        ))
-    if body_profile is not None:
-        profile = np.asarray(body_profile, dtype=float)
-        if (
-            profile.ndim != 2
-            or profile.shape[1] != 2
-            or len(profile) < 2
-            or not np.all(np.isfinite(profile))
-        ):
-            raise ValueError(
-                "body_profile must contain at least two finite rho_m,z_m rows."
-            )
-        payload["body_profile_rho_m"] = profile[:, 0].astype(np.float64)
-        payload["body_profile_z_m"] = profile[:, 1].astype(np.float64)
-    from ghost_backend.io.grim import _save_grim_npz
-    return _save_grim_npz(payload, out)
-
-
 def load_body_profile_grim(path: 'str', *, require_feature_surface: 'bool' = False) -> 'np.ndarray':
     """Load the embedded meter-valued ``rho,z`` generatrix from a body GRIM."""
     with np.load(path, allow_pickle=False) as payload:
@@ -2161,7 +1982,6 @@ def load_body_requested_radar_grid(
         has_radar_body = all(key in payload.files for key in (
             "body_model_aspects_deg", "body_profile_rho_m", "body_profile_z_m",
         ))
-        recorded = recorded_line_expansion_attitude(payload) if has_radar_body else None
         stored = {target: np.asarray(payload[source], dtype=float) for source, target in (
             ("frequencies", "frequencies_ghz"), ("azimuths", "azimuths_deg"),
             ("elevations", "elevations_deg"),
@@ -2176,17 +1996,7 @@ def load_body_requested_radar_grid(
                   axis_az_deg=0.0, axis_el_deg=0.0, roll_deg=0.0)
     if declared is not None:
         stored.update({key: declared[key] for key in ("axis_az_deg", "axis_el_deg", "roll_deg")})
-    if recorded is not None:
-        angles, _ = recorded
-        check_line_expansion_attitude(angles, declared or {}, path)
-        stored.update(angles)
     return stored
-
-
-_LEGACY_EXPANSION_ATTITUDE_WARNING = (
-    "This older Line Expansion file does not bind its body attitude to the saved "
-    "looks. Confirm the Assembly orientation against the original expansion."
-)
 
 
 def same_body_angle(key, first, second):
@@ -2196,71 +2006,13 @@ def same_body_angle(key, first, second):
     return abs(delta) <= 1e-9
 
 
-def check_line_expansion_attitude(angles, supplied, label):
-    """An explicit setting must match the orientation of the stored field."""
-    for key, expected in angles.items():
-        if key not in supplied:
-            continue
-        value = float(supplied[key])
-        if not same_body_angle(key, value, expected):
-            raise ValueError(
-                f"{label}: {key}={value:g} conflicts with the recorded Line "
-                f"Expansion body attitude ({expected:g} degrees). Use the "
-                "base field's orientation or recompute the base field."
-            )
-
-
-def recorded_line_expansion_attitude(payload, *, reject_stale=False):
-    """Read the attitude of an expansion on its original or a compatible grid.
-
-    Older files have no grid binding. Assembly rejects invalidated records
-    before selecting a subset, which could otherwise hide an edited look.
-    """
-    if "line_expansion_provenance_json" not in payload:
-        return None
-    try:
-        raw = np.asarray(payload["line_expansion_provenance_json"]).reshape(()).item()
-        record = json.loads(raw.decode("utf-8") if isinstance(raw, bytes) else str(raw))
-        if "body_attitude_invalidated_by" in record or record.get("schema") != "ghost.assembly.line-expansion.v1":
-            raise ValueError("invalidated or unrecognized record")
-        if "radar_grid_deg" not in record:
-            return None
-        keys = ("axis_az_deg", "axis_el_deg", "roll_deg")
-        angles = {key: float(record["body_attitude_deg"][key]) for key in keys}
-        if not all(math.isfinite(value) for value in angles.values()) or abs(angles["axis_el_deg"]) > 90.0:
-            raise ValueError("invalid body attitude")
-        grid = record["radar_grid_deg"]
-        def labels(values, axis):
-            values = np.asarray(values, dtype=float)
-            if values.ndim != 1 or not values.size or not np.isfinite(values).all():
-                raise ValueError("invalid angular grid")
-            if axis == "azimuths":
-                return set(np.round(values % 360.0, 9) % 360.0)
-            return set(np.round(values, 9))
-
-        for axis in ("azimuths", "elevations"):
-            if not labels(payload[axis], axis) <= labels(grid[axis], axis):
-                raise ValueError("edited angular grid")
-        sources = dict(record.get("body_attitude_source") or {})
-    except (AttributeError, KeyError, TypeError, ValueError, OverflowError) as exc:
-        if reject_stale:
-            raise ValueError(
-                "The Line Expansion body attitude cannot be verified for this "
-                "angular grid. Use the original expansion and select its stored "
-                "looks, or regenerate the base field in the intended frame."
-            ) from exc
-        return None
-    return angles, sources
-
-
 def _load_declared_body_requested_radar_grid(
     path: 'str',
 ) -> 'Optional[Dict[str, Any]]':
     """Read the step-2 radar-grid request embedded for provenance.
 
-    Older or programmatically written body artifacts may not carry this
-    optional record. Exact downstream support is always enforced from the
-    stored BoR aspect nodes themselves.
+    The record is optional. Exact downstream support is always enforced from
+    the stored BoR aspect nodes themselves.
     """
 
     with np.load(path, allow_pickle=False) as payload:
@@ -2433,245 +2185,6 @@ def load_body_grim(
             for kf, f in enumerate(np.asarray(g["frequencies"], dtype=float))}
 
 
-# Corners further off square than this carry a warning: their double bounce is
-# weak enough that the returns this model leaves out are no longer small.
-_CORNER_SQUARE_LIMIT_DEG = 5.0
-# A corner's cross-pol fades out over this angle before a look is edge-on to a face.
-_CORNER_CROSS_POL_TAPER_DEG = 10.0
-# So does a corner whose face width in wavelengths times sin(2 * angle error) is
-# larger than this. At 1.41 the two edges of the reflected beam cancel along the
-# bisector, and the returns this model leaves out are all that remains.
-_CORNER_BEAM_LIMIT = 1.1
-
-
-def corner_amplitude(fold, n_wing, n_body, face_width: 'float',
-                     directions: 'np.ndarray', frequency_ghz: 'float',
-                     internal_phase_deg: 'float' = 0.0,
-                     retro_halfwidth_deg: 'float' = 180.0,
-                     occluder=None) -> 'Dict[str, np.ndarray]':
-    """Physical-optics double bounce of a wing-body corner.
-
-    The line-expansion sum is SINGLE-bounce: body and wing scatter in isolation
-    and their fields add.  The corner where a wing meets the body adds a
-    DOUBLE-bounce (body -> wing -> radar and the reverse) that exists in neither
-    isolated solve.
-
-    Each sense reflects the incident plane wave off the first flat PEC face and
-    integrates the physical-optics current it excites over the part of the
-    second face that the reflected rays reach. With d the look direction, d1 its
-    image in the first face, t the distance from the fold up the second face,
-    T the reached width and L the fold length:
-
-        F = -(j k / 4 pi) e_rx . (2 n2 x H1) L sinc(k L d.f)
-            * integral_0^T exp(j k (d + d1).t2 t) dt * exp(2 j k d.r_fold)
-
-    This gives, without further assumptions:
-      * a square-corner peak sigma_0 = 8 pi a^2 L^2 / lambda^2, falling as
-        (cos phi - |sin phi|)^2 at phi off the bisector;
-      * the rolloff of a corner that is not square: the two reflections miss the
-        radar by twice the angle error, and the width integral carries that
-        phase, so wide faces fall faster;
-      * the ideal-dihedral polarization: co-pol with opposite signs along and
-        across the fold, pure cross-pol with the fold at 45 deg;
-      * the absolute phase, so the corner can be added coherently.
-
-    For a look slanted along the fold there is also cross-pol in the fold's own
-    basis. Physical optics gives it for fields across the fold received along
-    the fold, and zero the other way round, although reciprocity makes the two
-    equal. 3-D solves of finite corners agree with the first in both places,
-    fading out over the last degrees before a look is edge-on to a face.
-
-    2-D solves of two-face PEC corners (faces of 2 to 20 wavelengths, looks
-    within 25 deg of the bisector) agree with this plus the faces' own single
-    bounce within about 3 dB, for corners up to 5 deg off square whose face width
-    in wavelengths times sin(2 * angle error) stays below 1.1. That is 6
-    wavelengths at 5 deg and 15 at 2 deg. Beyond either limit the double bounce
-    fades, and edge diffraction and third bounces, which are NOT modeled, are
-    comparable with it: errors of 10 dB and more are common, and the result
-    carries a warning. The faces are flat, so a curved body returns less.
-
-    ``fold``       (2,3) endpoints or (n,2,3) segments of the root/fold line.
-    ``n_wing``     outward wing face normal (3,).
-    ``n_body``     outward body face normal at the root (3,).
-    ``face_width`` width a (m) of both faces, measured from the fold: how far
-                   the double bounce reaches up the wing / along the body, e.g.
-                   min(wing height, body extent).  The biggest modeling knob.
-    ``internal_phase_deg`` extra phase on top of the physical one above.
-    ``retro_halfwidth_deg`` optional cutoff: looks further than this from the
-                   bisector, in the plane across the fold, get no corner term.
-    Shadowing is tested from the middle of the reflecting region rather than
-    the fold itself, which lies on the body surface.
-    Returns {"F_vv","F_hh","F_vh"} complex over directions (sigma = 4pi|F|^2).
-    """
-    fold = np.asarray(fold, dtype=float)
-    if (fold.ndim == 2 and fold.shape == (2, 3)):
-        p0, p1 = fold[0], fold[1]
-    elif (fold.ndim == 3 and fold.shape[1:] == (2, 3)
-          and len(fold) > 0):
-        seg_lengths = np.linalg.norm(fold[:, 1] - fold[:, 0], axis=1)
-        if np.any(seg_lengths <= 0.0):
-            raise ValueError("corner fold contains a zero-length segment.")
-        if len(fold) > 1:
-            scale = max(float(np.max(np.abs(fold))), 1.0)
-            if np.any(np.linalg.norm(
-                    fold[:-1, 1] - fold[1:, 0], axis=1) > 1e-9 * scale):
-                raise ValueError(
-                    "corner fold segments must form one head-to-tail chain.")
-        p0, p1 = fold[0, 0], fold[-1, 1]
-    else:
-        raise ValueError(
-            "corner fold must have shape (2,3) endpoints or "
-            "(n_segments,2,3).")
-    if not np.all(np.isfinite(fold)):
-        raise ValueError("corner fold contains NaN or infinite coordinates.")
-    f = p1 - p0
-    Lf = float(np.linalg.norm(f))
-    if not math.isfinite(Lf) or Lf <= 0.0:
-        raise ValueError("corner fold line must have positive finite length.")
-    fhat = f / Lf
-    r_c = 0.5 * (p0 + p1)
-    nw = np.asarray(n_wing, float)
-    nb = np.asarray(n_body, float)
-    for label, normal in (("n_wing", nw), ("n_body", nb)):
-        if normal.shape != (3,) or not np.all(np.isfinite(normal)):
-            raise ValueError(f"{label} must be a finite 3-vector.")
-        if float(np.linalg.norm(normal)) <= 1e-12:
-            raise ValueError(f"{label} must be nonzero.")
-    # The faces contain the fold, so only the normals' parts across it count.
-    nw = nw / np.linalg.norm(nw)
-    nb = nb / np.linalg.norm(nb)
-    along_fold = math.degrees(math.asin(min(1.0, max(abs(nw @ fhat), abs(nb @ fhat)))))
-    nw, nb = nw - (nw @ fhat) * fhat, nb - (nb @ fhat) * fhat
-    if min(np.linalg.norm(nw), np.linalg.norm(nb)) <= 0.5:
-        raise ValueError(
-            "corner face normals must be perpendicular to the fold line.")
-    nw = nw / np.linalg.norm(nw)
-    nb = nb / np.linalg.norm(nb)
-    face_width = float(face_width)
-    frequency_ghz = float(frequency_ghz)
-    retro_halfwidth_deg = float(retro_halfwidth_deg)
-    internal_phase_deg = float(internal_phase_deg)
-    if not math.isfinite(face_width) or face_width <= 0.0:
-        raise ValueError("corner face_width must be positive and finite.")
-    if not math.isfinite(frequency_ghz) or frequency_ghz <= 0.0:
-        raise ValueError("corner frequency_ghz must be positive and finite.")
-    if (not math.isfinite(retro_halfwidth_deg)
-            or retro_halfwidth_deg <= 0.0
-            or retro_halfwidth_deg > 180.0):
-        raise ValueError(
-            "corner retro_halfwidth_deg must be finite and in (0, 180].")
-    if not math.isfinite(internal_phase_deg):
-        raise ValueError("corner internal_phase_deg must be finite.")
-
-    bisector = nw + nb
-    bisector_norm = float(np.linalg.norm(bisector))
-    if bisector_norm <= 1e-12:
-        raise ValueError(
-            "corner face normals are antiparallel, so the bisector is "
-            "undefined.")
-    bisector = bisector / bisector_norm
-
-    wavelength = C0 / (frequency_ghz * 1e9)
-    k = 2.0 * math.pi / wavelength
-    dirs = np.atleast_2d(np.asarray(directions, float))
-    if (dirs.ndim != 2 or dirs.shape[1:] != (3,) or len(dirs) == 0
-            or not np.all(np.isfinite(dirs))):
-        raise ValueError(
-            "corner directions must be a nonempty array of finite 3-vectors.")
-    dir_norm = np.linalg.norm(dirs, axis=1)
-    if np.any(dir_norm <= 1e-12):
-        raise ValueError("corner directions contain a zero vector.")
-    dirs = dirs / dir_norm[:, None]
-    F = {c: np.zeros(len(dirs), complex) for c in ("F_vv", "F_hh", "F_vh")}
-    warnings = []
-    if along_fold > _CORNER_SQUARE_LIMIT_DEG + 1e-9:
-        warnings.append(
-            f"a face normal is {along_fold:.0f} deg from perpendicular to the fold "
-            "line; only its part across the fold was used.")
-
-    # Each face runs from the fold toward the side the other face looks at.
-    # The interior angle is 90 deg + asin(n_wing . n_body).
-    cos_alpha = -float(np.clip(nw @ nb, -1.0, 1.0))
-    sin_alpha = math.sqrt(max(0.0, 1.0 - cos_alpha ** 2))
-    if sin_alpha <= 1e-9:
-        warnings.append("the corner faces lie in one plane, so there is no double bounce.")
-        F["warning"] = " ".join(warnings)
-        return F
-    t_wing = (nb + cos_alpha * nw) / sin_alpha
-    t_body = (nw + cos_alpha * nb) / sin_alpha
-
-    across = dirs - (dirs @ fhat)[:, None] * fhat
-    across_norm = np.linalg.norm(across, axis=1)
-    used = ((dirs @ nw > EDGE_ON) & (dirs @ nb > EDGE_ON)
-            & (across @ bisector >= across_norm * math.cos(
-                math.radians(retro_halfwidth_deg)) - 1e-12))
-    if occluder is not None:
-        middle = r_c + 0.25 * face_width * (t_wing + t_body)
-        tested = np.flatnonzero(used)
-        if callable(getattr(occluder, "visible_many", None)):
-            used[tested] = occluder.visible_many(middle[None, :], dirs[tested])[:, 0]
-        else:
-            for i in tested:
-                used[i] = bool(occluder.visible(middle[None, :], dirs[i])[0])
-    if np.any(used):
-        d = dirs[used]
-        # Fields along and across the fold, the basis of the double bounce.
-        along = fhat - (d @ fhat)[:, None] * d
-        along /= np.linalg.norm(along, axis=1)[:, None]
-        crossing = np.cross(d, along)
-        s_along, s_crossing, s_mixed = np.zeros((3, len(d)), complex)
-        for n1, t1, n2, t2 in ((nw, t_wing, nb, t_body), (nb, t_body, nw, t_wing)):
-            d_n1, d_t1 = d @ n1, d @ t1
-            image = d - 2.0 * d_n1[:, None] * n1
-            # Rays that leave the first face within face_width of the fold
-            # reach the second face out to face_width * d_n1 / closing.
-            closing = d_n1 * cos_alpha + d_t1 * sin_alpha
-            hits = (closing > 0.0) & (image @ n2 > 0.0)
-            reached = np.zeros(len(d))
-            reached[hits] = face_width * np.minimum(1.0, d_n1[hits] / closing[hits])
-            slope = k * ((d + image) @ t2)
-            width_integral = (reached * np.exp(0.5j * slope * reached)
-                              * np.sinc(slope * reached / (2.0 * math.pi)))
-            currents = []
-            for e in (along, crossing):
-                h = np.cross(e, d)                      # incident wave travels -d
-                h = h - 2.0 * (h @ n1)[:, None] * n1    # after the PEC reflection
-                currents.append(2.0 * np.cross(n2, h) * width_integral[:, None])
-            s_along += np.sum(along * currents[0], axis=1)
-            s_crossing += np.sum(crossing * currents[1], axis=1)
-            s_mixed += np.sum(along * currents[1], axis=1)
-        grazing = np.degrees(np.arcsin(np.minimum(np.minimum(d @ nw, d @ nb), 1.0)))
-        s_mixed *= 0.5 - 0.5 * np.cos(math.pi * np.minimum(grazing / _CORNER_CROSS_POL_TAPER_DEG, 1.0))
-        common = (-1j * k / (4.0 * math.pi) * Lf
-                  * np.sinc(k * Lf * (d @ fhat) / math.pi)
-                  * np.exp(2j * k * (d @ r_c) + 1j * math.radians(internal_phase_deg)))
-        e_vv, e_hh = (basis[used] for basis in _pol_unit_vectors(dirs))
-        (va, vc), (ha, hc) = ((np.sum(e * along, axis=1), np.sum(e * crossing, axis=1))
-                              for e in (e_vv, e_hh))
-        F["F_vv"][used] = common * (va*va*s_along + vc*vc*s_crossing + 2.0*va*vc*s_mixed)
-        F["F_hh"][used] = common * (ha*ha*s_along + hc*hc*s_crossing + 2.0*ha*hc*s_mixed)
-        F["F_vh"][used] = common * (va*ha*s_along + vc*hc*s_crossing
-                                    + (va*hc + vc*ha)*s_mixed)
-
-    off_square = math.degrees(math.asin(max(-1.0, min(1.0, -cos_alpha))))
-    if abs(off_square) > _CORNER_SQUARE_LIMIT_DEG + 1e-9:
-        warnings.append(
-            f"the corner opens to {90.0 + off_square:.0f} deg, {abs(off_square):.0f} "
-            "deg off square. Its double bounce is weak, and the edge diffraction "
-            "and third bounces that are not modeled may be as strong.")
-    elif (face_width / wavelength * abs(math.sin(2.0 * math.radians(off_square)))
-          > _CORNER_BEAM_LIMIT):
-        warnings.append(
-            f"at {frequency_ghz:g} GHz its faces are {face_width / wavelength:.0f} "
-            f"wavelengths wide, too wide for a corner {abs(off_square):.2g} deg off "
-            "square: most of the double bounce cancels, and the edge diffraction and "
-            "third bounces that are not modeled may be as strong. Errors of 10 dB and "
-            "more are possible.")
-    if warnings:
-        F["warning"] = " ".join(warnings)
-    return F
-
-
 class PreparedPointPattern(NamedTuple):
     """Validated compact pattern cached for reuse at many coordinates."""
 
@@ -2683,12 +2196,8 @@ class PreparedPointPattern(NamedTuple):
 
 
 def _validate_point_pattern_metadata(metadata: 'Dict[str, Any]',
-                                     label: 'str', *,
-                                     declared_coherent_delta: 'bool' = False
-                                     ) -> 'None':
-    """Check the compact-pattern frame conventions (``declared_coherent_delta``
-    is deprecated and ignored)."""
-    del declared_coherent_delta
+                                     label: 'str') -> 'None':
+    """Check the compact-pattern frame conventions."""
     expected = point_pattern_convention_metadata()
     expected.update(time_convention="exp(+jwt)")
     if "polarization_basis" in metadata:
@@ -2696,8 +2205,7 @@ def _validate_point_pattern_metadata(metadata: 'Dict[str, Any]',
     _assume_field_metadata(metadata, label, expected)
 
 
-def _load_pattern(pattern, *, declared_coherent_delta=False,
-                  assume_missing_cross_pol_zero=False):
+def _load_pattern(pattern, *, assume_missing_cross_pol_zero=False):
     """Return (az_deg, el_deg, freqs_ghz, amp[az,el,freq,pol], {ch:idx}) for a
     3-D delta pattern given as a .grim path or a dict with the same axes.  The
     pattern is the COMPLEX differential scattering (featured - clean) of the
@@ -2861,16 +2369,13 @@ def _load_pattern(pattern, *, declared_coherent_delta=False,
     return az, el, fr, amp, idx
 
 
-def prepare_point_pattern(pattern, *, declared_coherent_delta=False,
-                          delta_sign: 'float' = 1.0,
+def prepare_point_pattern(pattern, *, delta_sign: 'float' = 1.0,
                           assume_missing_cross_pol_zero: 'bool' = False
                           ) -> 'PreparedPointPattern':
     """Validate and load one compact pattern once for repeated placement.
 
-    Any compatible compact response is accepted without a delta tag;
-    ``declared_coherent_delta`` is deprecated and ignored. Frame, phase
-    origin, units, grid, polarization, seam, and numerical normalization
-    remain strict.
+    Any compatible compact response is accepted. Frame, phase origin, units,
+    grid, polarization, seam, and numerical normalization remain strict.
     """
     sign = float(delta_sign)
     if not math.isfinite(sign) or sign not in (-1.0, 1.0):
@@ -2878,7 +2383,6 @@ def prepare_point_pattern(pattern, *, declared_coherent_delta=False,
     loaded = pattern if isinstance(pattern, PreparedPointPattern) else PreparedPointPattern(
         *_load_pattern(
             pattern,
-            declared_coherent_delta=declared_coherent_delta,
             assume_missing_cross_pol_zero=assume_missing_cross_pol_zero,
         )
     )
@@ -2995,6 +2499,23 @@ def line_response_sampling(coefficients, angle_range_deg):
     return error / peak, step
 
 
+# A 3-D part still counts this far below its own skin, with its response at elevation 0. The
+# skin direction that a mesh gives for a part seen edge-on is a little off, to either side.
+EDGE_ON_DEG = 0.25
+
+
+def response_elevations(rise, one_sided=True):
+    """Which looks see a 3-D part, and the elevation of its response that each one reads.
+
+    ``rise`` is look . normal. A part that is seen from outside its skin only, and edge-on,
+    is read at elevation 0.
+    """
+    elevation = np.degrees(np.arcsin(np.clip(rise, -1.0, 1.0)))
+    if not one_sided:
+        return np.ones(elevation.shape, dtype=bool), elevation
+    return elevation >= -EDGE_ON_DEG, np.maximum(elevation, 0.0)
+
+
 def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
                               frequency_ghz, roll_ref=None,
                               tol_ghz: 'float' = 1e-6, occluder=None,
@@ -3033,7 +2554,8 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
                          of geometric body shadowing.
 
     Returns {"F_vv","F_hh","F_vh"}.  Contributes only where the aperture faces
-    the radar (d.normal > 0) when one_sided is True. The remaining approximation is single-bounce:
+    the radar or is seen edge-on (response_elevations) when one_sided is True. The remaining
+    approximation is single-bounce:
     body<->cavity mutual coupling is not modeled.
     """
     from scipy.interpolate import RegularGridInterpolator
@@ -3143,12 +2665,11 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
     e_vv, e_hh = _pol_unit_vectors(dirs)
     F = {c: np.zeros(len(dirs), complex) for c in ("F_vv", "F_hh", "F_vh")}
 
-    lit = ((dirs @ zc) > EDGE_ON if one_sided else np.ones(len(dirs), dtype=bool))
+    lit, el_q = response_elevations(dirs @ zc, one_sided)
     if not np.any(lit):
         return F
     dc = dirs @ R
     az_q = az[0] + (np.degrees(np.arctan2(dc[:, 1], dc[:, 0])) - az[0]) % 360.0
-    el_q = np.degrees(np.arcsin(np.clip(dc[:, 2], -1.0, 1.0)))
     support_tol = 1e-9
     outside = lit & ((el_q < el[0] - support_tol)
                      | (el_q > el[-1] + support_tol))
@@ -3340,33 +2861,6 @@ def _aspect_of(directions: 'np.ndarray', axis: 'np.ndarray') -> 'np.ndarray':
     return np.degrees(np.arccos(np.clip(d @ ax, -1.0, 1.0)))
 
 
-def directions_from_aspect_roll(aspects_deg: 'Sequence[float]',
-                                rolls_deg: 'Sequence[float]' = (0.0,),
-                                axis: 'Sequence[float]' = (0.0, 0.0, 1.0)
-                                ) -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]':
-    """Build unit COMING-FROM look directions on an (aspect x roll) grid for a
-    body whose axis is ``axis`` (default +z).  Roll spins the look about the
-    axis; a feature on one side is only seen over part of the roll circle.
-
-    Returns (directions [n,3], aspect_deg [n], roll_deg [n]) flattened.
-    """
-    ax = np.asarray(axis, dtype=float)
-    ax = ax / np.linalg.norm(ax)
-
-    seed = np.array([1.0, 0.0, 0.0]) if abs(ax[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
-    e1 = seed - (seed @ ax) * ax
-    e1 /= np.linalg.norm(e1)
-    e2 = np.cross(ax, e1)
-    asp = np.radians(np.asarray(aspects_deg, dtype=float))
-    rol = np.radians(np.asarray(rolls_deg, dtype=float))
-    A, R = np.meshgrid(asp, rol, indexing="ij")
-    A, R = A.ravel(), R.ravel()
-    d = (np.cos(A)[:, None] * ax[None, :]
-         + np.sin(A)[:, None] * (np.cos(R)[:, None] * e1[None, :]
-                                 + np.sin(R)[:, None] * e2[None, :]))
-    return d, np.degrees(A), np.degrees(R)
-
-
 def _point_shadow_facing_normals(points):
     """Skip front-face culling in ray tracing when any point is two-sided.
 
@@ -3380,6 +2874,24 @@ def _point_shadow_facing_normals(points):
     ).reshape(len(points), 3)
 
 
+def _point_visibility(points, directions, occluder, cancel_check=None, progress_callback=None):
+    """Which looks see each point past the body, as (points, directions).
+
+    An edge-on look runs along the skin of the point. Its ray starts at
+    ``edge_on_shadow_location``, clear of that skin, and stays level with it.
+    """
+    locations = np.asarray([point.get("shadow_location", point["location"])
+                            for point in points], dtype=float).reshape(len(points), 3)
+    level = np.asarray([point.get("edge_on_shadow_location", start)
+                        for point, start in zip(points, locations)], dtype=float).reshape(len(points), 3)
+    normals = np.asarray([point["aperture_normal"] for point in points], dtype=float).reshape(len(points), 3)
+    normals /= np.linalg.norm(normals, axis=1)[:, None]
+    return occluder.visible_many_packed(
+        locations, directions, facing_normals=_point_shadow_facing_normals(points),
+        edge_on=(level, normals, EDGE_ON_DEG),
+        cancel_check=cancel_check, progress_callback=progress_callback)
+
+
 def sum_features(bor_result: 'Dict[str, Any]',
                  placements: 'Sequence[Dict[str, Any]]',
                  directions: 'np.ndarray',
@@ -3387,10 +2899,8 @@ def sum_features(bor_result: 'Dict[str, Any]',
                  normal_fn=None,
                  generatrix: 'Optional[np.ndarray]' = None,
                  mode: 'str' = "coherent",
-                 perimeter_scale: 'float' = 1.0,
                  psi_tm_deg: 'Optional[float]' = None,
                  psi_te_deg: 'Optional[float]' = None,
-                 corners: 'Sequence[Dict[str, Any]]' = (),
                  points: 'Sequence[Dict[str, Any]]' = (),
                  occluder=None,
                  retain_feature_amplitudes: 'bool' = True,
@@ -3405,9 +2915,8 @@ def sum_features(bor_result: 'Dict[str, Any]',
     ``bor_result``  a solve_monostatic_rcs_bor / solve_bor result (needs
                     theta_deg + amp_vv + amp_hh), OR None for features only.
     ``placements``  list of dicts, each:
-                      {"delta": <path to delta/coef .grim OR SeamCoefficients>,
-                       "perimeter": <path OR (n,2,3) array>,
-                       "scale": <optional per-feature unit scale>,
+                      {"delta": <path to a delta .grim OR SeamCoefficients>,
+                       "perimeter": <(n,2,3) array>,
                        "segment_normals": <optional (n,2,3) endpoint normals>,
                        "normal": <optional constant (3,) outward normal>,
                        "psi_tm_deg": <optional per-feature TM phase correction>,
@@ -3417,14 +2926,9 @@ def sum_features(bor_result: 'Dict[str, Any]',
                        "normal_fn": <optional callable overriding the body one>}
                     ``segment_normals`` is mutually exclusive with ``normal``
                     and ``normal_fn`` and is interpolated along each segment.
-                    A WING/FIN is a placement whose ``delta`` is a full-object
-                    airfoil coefficient (line_expand.coefficients_from_2d), whose
-                    ``perimeter`` is the open span line (root -> tip), and which
-                    carries its OWN ``normal`` (the airfoil face normal) instead
-                    of the body surface normal.  Body-surface features omit
-                    ``normal`` and use the generatrix normal.
-    ``directions``  (n_dir, 3) unit COMING-FROM look directions (see
-                    directions_from_aspect_roll).
+                    Features on the body omit ``normal`` and use the generatrix
+                    normal.
+    ``directions``  (n_dir, 3) unit COMING-FROM look directions.
     ``normal_fn``   default surface-normal callable for placements that do not
                     carry their own; if None it is built from ``generatrix``.
 
@@ -3478,7 +2982,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
         else:
             feats.append(feature)
 
-    component_total = len(placements) + len(corners) + len(points)
+    component_total = len(placements) + len(points)
     component_completed = 0
     if _line_visibility_matrices is None:
         line_visibility_matrices = (None,) * len(placements)
@@ -3506,33 +3010,16 @@ def sum_features(bor_result: 'Dict[str, Any]',
         _check_cancel(cancel_check)
         line_label = str(pl.get("line_id", "")).strip() or str(placement_index)
         coef = pl["delta"]
-        if isinstance(coef, SeamCoefficients):
-            pass
-        elif isinstance(coef, (list, tuple)):
-            coef = load_coefficients_from_grim(
-                coef, frequency_ghz,
-                slant_correction=bool(pl.get("slant_correction", False)))
-        else:
-
-
+        if not isinstance(coef, SeamCoefficients):
             kind = str(pl.get("kind", "") or "").strip().lower()
-            if kind in ("delta", "seam", ""):
-                # No tag is needed: an untyped response is read as a seam
-                # response (the same coefficients as an object response).
-                coef = load_seam_from_grim(
-                    str(coef), frequency_ghz,
-                    delta_sign=float(pl.get("delta_sign", 1.0)),
-                    slant_correction=bool(pl.get("slant_correction", False)),
-                )
-            elif kind in ("object", "full", "coefficient"):
-                coef = load_coefficients_from_grim(
-                    str(coef), frequency_ghz,
-                    slant_correction=bool(pl.get("slant_correction", False)))
-            else:
-                raise ValueError(f"placement kind={kind!r}; use 'delta' or 'object'.")
+            if kind not in ("delta", "seam", ""):       # a response without a tag is read as a seam's
+                raise ValueError(f"placement kind={kind!r}; use 'delta'.")
+            coef = load_seam_from_grim(
+                str(coef), frequency_ghz,
+                delta_sign=float(pl.get("delta_sign", 1.0)),
+                slant_correction=bool(pl.get("slant_correction", False)),
+            )
         per = pl["perimeter"]
-        if not isinstance(per, np.ndarray):
-            per = read_perimeter_txt(str(per), scale=float(pl.get("scale", perimeter_scale)))
         segment_normals = pl.get("segment_normals")
         if segment_normals is not None and (
             pl.get("normal") is not None or callable(pl.get("normal_fn"))
@@ -3563,19 +3050,6 @@ def sum_features(bor_result: 'Dict[str, Any]',
         component_completed += 1
         _component_progress(f"Expanded line {line_label}", 0, 1)
 
-    for corner_index, cn in enumerate(corners, 1):
-        _check_cancel(cancel_check)
-        cf = corner_amplitude(cn["fold"], cn["n_wing"], cn["n_body"],
-                              float(cn["face_width"]), dirs, frequency_ghz,
-                              internal_phase_deg=float(cn.get("internal_phase_deg", 0.0)),
-                              retro_halfwidth_deg=float(cn.get("retro_halfwidth_deg", 180.0)),
-                              occluder=occluder)
-        if "warning" in cf:
-            warnings.append(cf.pop("warning"))
-        _record_feature(cf)
-        component_completed += 1
-        _component_progress(f"Evaluated corner {corner_index}", 0, 1)
-
     point_interpolator_cache = {}
     oriented_pattern_cache = {}
     point_visibility = None
@@ -3592,26 +3066,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
                     "(n_points, n_directions)."
                 )
         elif occluder is not None:
-            locations = np.asarray(
-                [point.get("shadow_location", point["location"])
-                 for point in points], dtype=float
-            ).reshape(len(points), 3)
-            facing_normals = _point_shadow_facing_normals(points)
-            if callable(getattr(occluder, "visible_many_packed", None)):
-                point_visibility = occluder.visible_many_packed(
-                    locations,
-                    dirs,
-                    facing_normals=facing_normals,
-                    cancel_check=cancel_check,
-                )
-            else:
-
-
-                point_visibility = occluder.visible_many(
-                    locations,
-                    dirs,
-                    cancel_check=cancel_check,
-                ).T
+            point_visibility = _point_visibility(points, dirs, occluder, cancel_check)
     for point_index, pt in enumerate(points, 1):
         _check_cancel(cancel_check)
         point_label = str(pt.get("placement_id", "")).strip() or str(point_index)
@@ -3651,7 +3106,6 @@ def sum_features(bor_result: 'Dict[str, Any]',
     out["feature_amps"] = feats if retain_feature_amplitudes else None
     if stream_features:
         out["feature_amp_total"] = feature_total
-    out["n_corners"] = len(corners)
     out["frequency_ghz"] = float(frequency_ghz)
     if warnings:
         out["warnings"] = warnings
@@ -3662,7 +3116,6 @@ def _reusable_line_shadow_inputs(
     placements,
     *,
     normal_fn,
-    perimeter_scale,
     cancel_check=None,
 ):
     """Build exact frozen piece origins/normals for reusable line shadows.
@@ -3680,11 +3133,6 @@ def _reusable_line_shadow_inputs(
             prepared.append(None)
             continue
         perimeter = placement["perimeter"]
-        if not isinstance(perimeter, np.ndarray):
-            perimeter = read_perimeter_txt(
-                str(perimeter),
-                scale=float(placement.get("scale", perimeter_scale)),
-            )
         segment_normals = placement.get("segment_normals")
         if segment_normals is not None and (
             placement.get("normal") is not None
@@ -3760,8 +3208,7 @@ def _precompute_line_shadow_visibility(
 ):
     """Return each cacheable line's visibility from every look, for all frequencies.
 
-    Occluder traces whole pieces, so partly shadowed ones keep their visible
-    parts. Integrations without that query are asked for piece midpoints.
+    Whole pieces are traced, so partly shadowed ones keep their visible parts.
     """
 
     dirs = np.atleast_2d(np.asarray(directions, dtype=float))
@@ -3777,11 +3224,6 @@ def _precompute_line_shadow_visibility(
     total_steps = cacheable_count * len(dirs)
     completed_steps = 0
     result = []
-    legacy_visible_query = (
-        None
-        if callable(getattr(occluder, "visible_many_packed", None))
-        else visible_query_adapter(occluder)
-    )
     for item in prepared_inputs:
         if item is None:
             result.append(None)
@@ -3816,53 +3258,10 @@ def _precompute_line_shadow_visibility(
                     f"Preparing reusable line {_label} body-shadow visibility",
                 )
 
-        if callable(getattr(occluder, "visible_lines", None)):
-            visibility = occluder.visible_lines(
-                starts, ends, dirs, facing_normals=normals,
-                cancel_check=cancel_check, progress_callback=line_progress,
-            )
-        elif callable(getattr(occluder, "visible_many_packed", None)):
-            visibility = occluder.visible_many_packed(
-                origins,
-                dirs,
-                facing_normals=normals,
-                cancel_check=cancel_check,
-                progress_callback=line_progress,
-            )
-        else:
-            packed = np.zeros(
-                (len(origins), (len(dirs) + 7) // 8), dtype=np.uint8
-            )
-            point_indices = np.arange(len(origins), dtype=np.intp)
-            for direction_index, direction in enumerate(dirs):
-                _check_cancel(cancel_check)
-                active = np.flatnonzero((normals @ direction) > 0.0)
-                if active.size:
-                    visible = np.asarray(
-                        legacy_visible_query(
-                            origins[active],
-                            direction,
-                            cancel_check=cancel_check,
-                        ),
-                        dtype=bool,
-                    )
-                    if visible.shape != (len(active),):
-                        raise ValueError(
-                            "occluder.visible must return one Boolean per "
-                            "queried line solver piece."
-                        )
-                    visible_points = point_indices[active][visible]
-                    if visible_points.size:
-                        packed[
-                            visible_points, direction_index // 8
-                        ] |= np.uint8(1 << (direction_index % 8))
-                line_progress(direction_index + 1, len(dirs))
-            _check_cancel(cancel_check)
-            visibility = PackedVisibility(
-                packed,
-                n_points=len(origins),
-                n_directions=len(dirs),
-            )
+        visibility = occluder.visible_lines(
+            starts, ends, dirs, facing_normals=normals,
+            cancel_check=cancel_check, progress_callback=line_progress,
+        )
         _check_cancel(cancel_check)
         result.append(visibility)
         completed_steps += len(dirs)
@@ -3942,164 +3341,6 @@ def _feature_export_progress_weights(
     if int(frequency_count) < 0:
         raise ValueError("frequency_count cannot be negative.")
     return point_shadow, line_shadow, per_frequency
-
-def export_signature_grim(out_path: 'str', *,
-                          bor_result: 'Optional[Dict[str, Any]]',
-                          placements: 'Sequence[Dict[str, Any]]',
-                          generatrix: 'np.ndarray',
-                          frequencies_ghz: 'Sequence[float]',
-                          aspects_deg: 'Sequence[float]',
-                          rolls_deg: 'Sequence[float]' = (0.0,),
-                          axis: 'Sequence[float]' = (0.0, 0.0, 1.0),
-                          mode: 'str' = "coherent",
-                          perimeter_scale: 'float' = 1.0,
-                          psi_tm_deg: 'Optional[float]' = None,
-                          psi_te_deg: 'Optional[float]' = None,
-                          corners: 'Sequence[Dict[str, Any]]' = (),
-                          points: 'Sequence[Dict[str, Any]]' = (),
-                          occluder=None,
-                          source_path: 'str' = "", history: 'str' = "") -> 'List[str]':
-    """Combine body + features (+ optional wing-body ``corners``) over an
-    (aspect x roll x frequency) grid and write one .grim per channel (VV, HH,
-    VH), using the same physical field normalization as the radar exporter.
-
-    Axes are BODY-FRAME: ``azimuth`` = roll about the body axis, ``elevation``
-    = aspect from the canonical +z axis (0 = nose-on).  The legacy ``axis``
-    keyword accepts only a positive multiple of +z because the body field,
-    surface-normal callable, feature coordinates, and polarization basis all
-    share that frame.  This is NOT a radar az/el frame -- no
-    earth-vertical rotation is applied, so the VV/HH labels are the body's
-    meridian pols and avoid the radar-frame V/H swap trap. Use
-    ``export_radar_grim`` when a true radar-frame product is needed.
-
-    ``rcs_power`` always equals 4*pi times the squared magnitude of the stored
-    coherent ``rcs_amp_real/imag`` field.  If ``mode`` is hybrid or envelope,
-    that separately requested engineering estimate is stored under
-    ``combination_estimate_power``; it never replaces the physical field pair.
-    """
-    from ghost_backend.io.grim import _save_grim_npz
-
-
-    body_axis = np.array(axis, dtype=float, copy=True)
-    if (
-        body_axis.shape != (3,)
-        or not np.all(np.isfinite(body_axis))
-        or float(np.linalg.norm(body_axis)) <= 1.0e-12
-    ):
-        raise ValueError("axis must be one finite nonzero 3-vector.")
-    body_axis /= np.linalg.norm(body_axis)
-    if not np.allclose(
-        body_axis, np.asarray([0.0, 0.0, 1.0]), rtol=0.0, atol=1.0e-12
-    ):
-        raise ValueError(
-            "export_signature_grim supports only the canonical +z BoR axis. "
-            "Its body interpolation, surface normals, feature coordinates, "
-            "and polarization basis all share that frame; use "
-            "export_radar_grim for a rotated radar-frame product."
-        )
-
-    normal_fn = surface_of_revolution_normal(np.asarray(generatrix, dtype=float))
-    freqs = np.asarray([float(f) for f in frequencies_ghz], dtype=float)
-    asp = np.asarray([float(a) for a in aspects_deg], dtype=float)
-    rol = np.asarray([float(r) for r in rolls_deg], dtype=float)
-    n_a, n_r, n_f = len(asp), len(rol), len(freqs)
-
-    dirs, asp_flat, _ = directions_from_aspect_roll(
-        asp, rol, body_axis
-    )
-    chans = ("vv", "hh", "vh")
-
-    amp = {c: np.zeros((n_r, n_a, n_f), dtype=complex) for c in chans}
-    power = {c: np.zeros((n_r, n_a, n_f), dtype=float) for c in chans}
-    line_payload_cache = {}
-    line_visibility = (None,) * len(placements)
-    if occluder is not None and placements:
-        line_shadow_inputs = _reusable_line_shadow_inputs(
-            placements,
-            normal_fn=normal_fn,
-            perimeter_scale=perimeter_scale,
-        )
-        line_visibility = _precompute_line_shadow_visibility(
-            line_shadow_inputs, dirs, occluder
-        )
-    # Body shadowing is geometry, not frequency: trace it once for the whole
-    # sweep, as export_radar_grim does, instead of once per frequency.
-    point_visibility = None
-    if occluder is not None and points:
-        point_locations = np.asarray(
-            [point.get("shadow_location", point["location"])
-             for point in points], dtype=float
-        ).reshape(len(points), 3)
-        point_normals = _point_shadow_facing_normals(points)
-        if callable(getattr(occluder, "visible_many_packed", None)):
-            point_visibility = occluder.visible_many_packed(
-                point_locations, dirs, facing_normals=point_normals
-            )
-        else:
-            point_visibility = occluder.visible_many(point_locations, dirs).T
-    line_frame_cache = {}
-    for fi, f in enumerate(freqs):
-        frequency_placements = _prepared_line_placements_at_frequency(
-            placements, float(f), line_payload_cache
-        )
-        res = sum_features(_pick_body(bor_result, f), frequency_placements, dirs, float(f),
-                           normal_fn=normal_fn, mode=mode,
-                           perimeter_scale=perimeter_scale,
-                           psi_tm_deg=psi_tm_deg, psi_te_deg=psi_te_deg,
-                           corners=corners, points=points, occluder=occluder,
-                           retain_feature_amplitudes=False,
-                           _point_visibility_matrix=point_visibility,
-                           _line_visibility_matrices=line_visibility,
-                           _line_frame_cache=line_frame_cache)
-        for c in chans:
-            a = np.asarray(res[f"amp_{c}"]).reshape(n_a, n_r).T
-            s = np.asarray(res[f"sigma_{c}"]).reshape(n_a, n_r).T
-            amp[c][:, :, fi] = a
-            power[c][:, :, fi] = s
-
-    units = json.dumps({"azimuth": "deg", "elevation": "deg", "frequency": "GHz",
-                        "rcs_log_unit": "dBsm", "rcs_linear_quantity": "sigma_3d"})
-    aliases = {"vv": ["TE", "VV", "V", "VERTICAL"],
-               "hh": ["TM", "HH", "H", "HORIZONTAL"], "vh": ["VH", "HV"]}
-    root = out_path[:-5] if out_path.lower().endswith(".grim") else out_path
-    written: 'List[str]' = []
-    for c in chans:
-        A = amp[c][..., None]
-        A_real = A.real.astype(np.float64)
-        A_imag = A.imag.astype(np.float64)
-        A_stored = A_real.astype(float) + 1j * A_imag.astype(float)
-        P = 4.0 * math.pi * (
-            A_real.astype(float) ** 2 + A_imag.astype(float) ** 2)
-        P_est = power[c][..., None]
-        payload = {
-            "azimuths": rol, "elevations": asp, "frequencies": freqs,
-            "polarizations": np.asarray([c.upper()], dtype=str),
-            "polarization_alias_primary": c.upper(),
-            "polarization_aliases_json": json.dumps(aliases[c]),
-            "rcs_power": P.astype(np.float32),
-            "combination_estimate_power": P_est.astype(np.float32),
-            "combination_estimate_mode": np.asarray(str(mode)),
-            "combination_estimate_semantics": np.asarray(
-                "engineering/statistical estimate; not represented by rcs_amp"),
-            "rcs_phase": np.angle(A_stored).astype(np.float32),
-            "rcs_domain": "power_phase", "power_domain": "linear_rcs",
-            "source_path": source_path,
-            "history": (history + f" | feature_sum mode={mode} "
-                        "rcs_power_is_4pi_amp2=True "
-                        "estimate_key=combination_estimate_power "
-                        f"axis_frame=body(az=roll,el=aspect) "
-                        f"axis={tuple(float(x) for x in body_axis)}").strip(" |"),
-            "units": units,
-            "phase_reference": "origin=(0,0,0) vehicle frame, convention=exp(+jwt), "
-                               "coherent total far-field amplitude (body+features)",
-            "amplitude_convention": PHYSICAL_3D_AMPLITUDE_CONVENTION,
-            "raw_complex_amplitude_preserved": True,
-            "rcs_amp_real": A_real,
-            "rcs_amp_imag": A_imag,
-            "complex_field_domain": "coherent_body_plus_features_far_field_amplitude",
-        }
-        written.append(os.path.abspath(_save_grim_npz(payload, f"{root}_{c.upper()}")))
-    return written
 
 
 def _direction(az_deg: 'float', el_deg: 'float') -> 'np.ndarray':
@@ -4295,12 +3536,10 @@ def export_radar_grim(out_path: 'str', *,
                       axis_az_deg: 'float' = 0.0,
                       axis_el_deg: 'float' = 0.0,
                       roll_deg: 'float' = 0.0,
-                      perimeter_scale: 'float' = 1.0,
                       psi_tm_deg: 'Optional[float]' = None,
                       psi_te_deg: 'Optional[float]' = None,
-                      corners: 'Sequence[Dict[str, Any]]' = (),
                       points: 'Sequence[Dict[str, Any]]' = (),
-                      wings=(),
+                      parts=(),
                       occluder=None,
                       source_path: 'str' = "", history: 'str' = "",
                       assembly_response_role: 'str' = "",
@@ -4356,7 +3595,6 @@ def export_radar_grim(out_path: 'str', *,
         line_shadow_inputs = _reusable_line_shadow_inputs(
             placements,
             normal_fn=normal_fn,
-            perimeter_scale=perimeter_scale,
             cancel_check=cancel_check,
         )
     has_line_shadow = bool(
@@ -4383,11 +3621,8 @@ def export_radar_grim(out_path: 'str', *,
     point_shadow_start = 0
     line_shadow_start = point_shadow_weight
     shadow_progress_offset = point_shadow_weight + line_shadow_weight
-    # A wing's 2-D section solves usually outweigh the placed features.
-    wing_weight = 4 * frequency_weight if wings else 0
-    step_weight = frequency_weight + wing_weight
     field_progress_total = max(
-        1, (len(freqs) * step_weight) + shadow_progress_offset
+        1, (len(freqs) * frequency_weight) + shadow_progress_offset
     )
     point_visibility = None
     if has_point_shadow:
@@ -4397,11 +3632,6 @@ def export_radar_grim(out_path: 'str', *,
             field_progress_total,
             "Preparing reusable point body-shadow visibility",
         )
-        point_locations = np.asarray(
-            [point.get("shadow_location", point["location"])
-             for point in points], dtype=float
-        ).reshape(len(points), 3)
-        point_normals = _point_shadow_facing_normals(points)
         last_shadow_progress = -1
 
         def shadow_progress(done, total):
@@ -4419,20 +3649,7 @@ def export_radar_grim(out_path: 'str', *,
                 "Preparing reusable point body-shadow visibility",
             )
 
-        if callable(getattr(occluder, "visible_many_packed", None)):
-            point_visibility = occluder.visible_many_packed(
-                point_locations,
-                d_v_flat,
-                facing_normals=point_normals,
-                cancel_check=cancel_check,
-                progress_callback=shadow_progress,
-            )
-        else:
-            point_visibility = occluder.visible_many(
-                point_locations,
-                d_v_flat,
-                cancel_check=cancel_check,
-            ).T
+        point_visibility = _point_visibility(points, d_v_flat, occluder, cancel_check, shadow_progress)
     line_visibility = (None,) * len(placements)
     if has_line_shadow:
         _report_progress(
@@ -4480,15 +3697,14 @@ def export_radar_grim(out_path: 'str', *,
             ))
             _report_progress(
                 progress_callback,
-                shadow_progress_offset + _fi * step_weight + local,
+                shadow_progress_offset + _fi * frequency_weight + local,
                 field_progress_total,
                 f"{_f:g} GHz - {message}",
             )
         res = sum_features(_pick_body(bor_result, f), frequency_placements, d_v_flat, float(f),
                            normal_fn=normal_fn, mode="coherent",
-                           perimeter_scale=perimeter_scale,
                            psi_tm_deg=psi_tm_deg, psi_te_deg=psi_te_deg,
-                           corners=corners, points=points, occluder=occluder,
+                           points=points, occluder=occluder,
                            retain_feature_amplitudes=False,
                            cancel_check=cancel_check,
                            progress_callback=frequency_progress,
@@ -4500,15 +3716,8 @@ def export_radar_grim(out_path: 'str', *,
         S[:, 1, 1] = res["amp_hh"]
         S[:, 0, 1] = res["amp_vh"]
         S[:, 1, 0] = res["amp_vh"]
-        for wi, wing in enumerate(wings):
-            def wing_progress(done, message, *, _start=(
-                    shadow_progress_offset + fi * step_weight + frequency_weight),
-                    _wi=wi, _steps=wing.step_count):
-                fraction = (_wi + done / max(1, _steps)) / len(wings)
-                _report_progress(progress_callback, _start + int(wing_weight * fraction),
-                                 field_progress_total, message)
-            field = wing.field(float(f), occluder=occluder,
-                               cancel_check=cancel_check, report=wing_progress)
+        for part in parts:              # each is a field at the same looks
+            field = part.field(float(f))
             S[:, 0, 0] += field["F_vv"]
             S[:, 1, 1] += field["F_hh"]
             S[:, 0, 1] += field["F_vh"]
@@ -4522,7 +3731,7 @@ def export_radar_grim(out_path: 'str', *,
         amp[:, :, fi, 2] = vh
         _report_progress(
             progress_callback,
-            shadow_progress_offset + (fi + 1) * step_weight,
+            shadow_progress_offset + (fi + 1) * frequency_weight,
             field_progress_total,
             f"Completed {float(f):g} GHz",
         )
@@ -4864,6 +4073,8 @@ def _validate_declared_coherent_base(
             _assume_field_metadata(candidate, label, {key: required})
             continue
         got = _optional_scalar_text(candidate, key, label)
+        if got is not None and key == "phase_reference":
+            got = phase_center_move(candidate, label)[0]
         if got is None:
             legacy_missing.append(key)
         else:
@@ -5305,10 +4516,6 @@ def estimate_feature_assembly_capacity(
                     "max_piece_length_m must be positive and finite."
                 )
             perimeter = placement["perimeter"]
-            if not isinstance(perimeter, np.ndarray):
-                perimeter = read_perimeter_txt(
-                    str(perimeter), scale=float(placement.get("scale", 1.0))
-                )
             segments = np.asarray(perimeter, dtype=float)
             if segments.ndim != 3 or segments.shape[1:] != (2, 3):
                 raise ValueError(
@@ -5671,8 +4878,8 @@ def add_features_to_monostatic_grim(
     *,
     placements: 'Sequence[Dict[str, Any]]' = (),
     points: 'Sequence[Dict[str, Any]]' = (),
-    corners: 'Sequence[Dict[str, Any]]' = (),
-    wings=(),
+    rings=(),
+    pieces=(),
     occluder=None,
     radar_grid: 'Optional[Dict[str, Any]]' = None,
     surface_normal_fn=None,
@@ -5818,8 +5025,8 @@ def add_features_to_monostatic_grim(
             "base. That workflow can double-count the body and cannot recheck "
             "cross-build applicability-footprint coupling. Start from the "
             "clean body and include every enabled point/line feature in one "
-            "plan, or combine separately published feature-only deltas in a "
-            "reviewed Assembly tree."
+            "plan, or add separately published feature-only deltas with "
+            "Coherent + in the Plotting tab."
         )
     _reject_reused_feature_components(
         existing_provenance_records,
@@ -5836,8 +5043,7 @@ def add_features_to_monostatic_grim(
         from ghost_backend.assembly.components import validate_component_schema
         validate_component_schema(base_payload, label)
         validated_base = in_assembly_polarization_basis(base_payload, label)
-    # Identify the body by its stored samples, before any basis conversion, so
-    # the Assembly tree recognizes the same file from its own copy.
+    # Identify the body by its stored samples, before any basis conversion.
     base_response_sha256 = assembly_response_physics_sha256(
         dict(validated_base, _amp=base_payload["_amp"]), label
     )
@@ -5855,13 +5061,6 @@ def add_features_to_monostatic_grim(
     missing_grid = sorted(required_grid - set(grid))
     if missing_grid:
         raise ValueError(f"radar_grid is missing {missing_grid}.")
-    recorded = recorded_line_expansion_attitude(base_payload, reject_stale=True)
-    if recorded is not None:
-        angles, _ = recorded
-        check_line_expansion_attitude(angles, radar_grid or {}, label)
-        grid.update(angles)
-    elif "line_expansion_provenance_json" in base_payload and (placements or points or corners or wings):
-        _record_metadata_advisory(validated_base, _LEGACY_EXPANSION_ATTITUDE_WARNING)
     base_payload, grid = exact_assembly_subset(base_payload, grid)
     validated_base, _ = exact_assembly_subset(validated_base, grid)
     base_grid_contract = validate_assembly_base_grid_metadata(
@@ -5877,8 +5076,7 @@ def add_features_to_monostatic_grim(
 
         load_body_grim(base)
         profile = load_body_profile_grim(
-            base, require_feature_surface=bool(
-                placements or points or corners or (wings and occluder is not None)))
+            base, require_feature_surface=bool(placements or points))
 
     def placement_phase(item):
         convention = getattr(item.get("delta"), "convention", NATIVE_2D_B)
@@ -5911,8 +5109,8 @@ def add_features_to_monostatic_grim(
         },
         "line_feature_count": int(len(placements)),
         "compact_feature_count": int(len(points)),
-        "corner_estimate_count": int(len(corners)),
-        "wing_count": int(len(wings)),
+        **({"ring_gap_count": len(rings)} if rings else {}),
+        **({"solved_piece_count": len(pieces)} if pieces else {}),
         "line_phase_mapping_deg": {
             "TM": uniform_line_setting("psi_tm_deg", default_tm),
             "TE": uniform_line_setting("psi_te_deg", default_te),
@@ -6044,8 +5242,7 @@ def add_features_to_monostatic_grim(
             bor_result=None,
             placements=placements,
             points=points,
-            corners=corners,
-            wings=wings,
+            parts=[*rings, *pieces],
             generatrix=profile,
             normal_fn=surface_normal_fn,
             occluder=occluder,
@@ -6078,7 +5275,7 @@ def add_features_to_monostatic_grim(
                 )
         base_channels, base_order = _canonical_3d_channel_indices(
             base_payload["polarizations"], label,
-            cross_pol=bool(placements or points or corners)
+            cross_pol=bool(placements or points)
         )
         component_channels, component_order = _canonical_3d_channel_indices(
             component["polarizations"], "placed feature field"
@@ -6145,13 +5342,20 @@ def add_features_to_monostatic_grim(
         payload["assembly_response_role"] = np.asarray(
             "body_plus_features"
         )
+        said = history or "coherently added placed features"
+        if (feature_provenance or {}).get("nose_azimuth_source") != "assumed":
+            # What is said of these azimuths holds until something moves them. The history says it too, as
+            # Join in Plotting drops the record: then it contradicts what the body said before it was moved.
+            payload["assembly_angular_coordinate_contract"] = np.asarray(ASSEMBLY_RADAR_ANGULAR_CONTRACT)
+            said += (f" axis_az={grid['axis_az_deg']:.12g} axis_el={grid['axis_el_deg']:.12g}"
+                     f" roll={grid.get('roll_deg', 0.0):.12g}")
         payload["assembly_base_sha256"] = np.asarray(base_snapshot_sha256)
         payload["assembly_base_response_sha256"] = np.asarray(
             base_response_sha256
         )
         payload["history"] = (
             str(np.asarray(payload.get("history", "")).reshape(-1)[0])
-            + " | " + (history or "coherently added placed features")
+            + " | " + said
         ).strip(" |")
         for key in (
             "combination_estimate_power",

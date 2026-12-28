@@ -1,0 +1,31 @@
+"""Colors of texts and marks in the Assembly and PO Solver tabs that can be read on the theme in use."""
+from __future__ import annotations
+
+# On a light theme, on a dark one.
+_TODO, _DONE, _ERROR = ("#92400e", "#d97706"), ("#166534", "#22a45a"), ("#991b1b", "#d65a4a")
+_dark = True
+
+
+def follow(palette) -> None:
+    """Take the shades that can be read on this application palette."""
+
+    global _dark
+    _dark = bool(palette.get("is_dark", True))
+
+
+def shade(pair) -> str:
+    """The one of (on a light theme, on a dark one) that is in use."""
+
+    return pair[_dark]
+
+
+def todo() -> str:
+    return shade(_TODO)
+
+
+def done() -> str:
+    return shade(_DONE)
+
+
+def error() -> str:
+    return shade(_ERROR)

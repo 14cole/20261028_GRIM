@@ -1008,27 +1008,6 @@ def _stable_brackets(points, k, xi, family):
     return p * tt, p * tf, p * ft, p * ff
 
 
-def mfie_for_mode(K: 'np.ndarray', m: 'int', m_max: 'int', odd=False) -> 'np.ndarray':
-    """Extract a signed mode from a centered or nonnegative parity table.
-
-    A table of width ``m_max+1`` holds the orders 0..m_max (the odd brackets,
-    ``odd=True``, change sign with m); one of width ``2*m_max+1`` holds
-    -m_max..m_max.  Any other width, or an order outside the table, is a
-    caller error and raises instead of indexing a wrong layout.
-    """
-    width = K.shape[-1]
-    m, m_max = int(m), int(m_max)
-    if abs(m) > m_max:
-        raise ValueError(f"Mode {m} lies outside the bracket table orders |m| <= {m_max}.")
-    if width == m_max + 1:
-        return K[..., abs(m)] * (-1 if odd and m < 0 else 1)
-    if width == 2 * m_max + 1:
-        return K[..., m + m_max]
-    raise ValueError(
-        f"Bracket table width {width} is neither the nonnegative layout "
-        f"(m_max+1 = {m_max + 1}) nor the centered layout (2*m_max+1 = {2 * m_max + 1}).")
-
-
 def nonnegative_bracket_tables(kind, args, k, m_max, n_xi, near_mask, threads: 'int' = 1,
                                out_dtype=np.complex128):
     """Production far storage needs only nonnegative angular orders."""

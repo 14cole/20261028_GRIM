@@ -31,6 +31,15 @@ COMING_FROM_DIRECTION_CONVENTION = (
 )
 
 
+# The field domain of GHOST 2-D files, which declares their body axes.
+GHOST_2D_FIELD_DOMAIN = "2d_layer_potential_bare_integral_amplitude_B"
+
+
+# Swap El/Az adds this to every text that declares body axes: the angles are no
+# longer those of the text, so it declares nothing until they are swapped back.
+SWAPPED_AXES_NOTE = "elevation and azimuth swapped"
+
+
 GRIM_GC_CONVENTION = "grim_gc_v1"
 
 

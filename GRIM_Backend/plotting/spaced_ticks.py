@@ -21,7 +21,7 @@ class SpacedLocator(MaxNLocator):
         shown = ticks[(ticks >= low) & (ticks <= high)]
         if len(shown) < 2 or self._fit(shown):
             return ticks
-        # Both ends say more about the scale than their neighbours.
+        # Both ends say more about the scale than their neighbors.
         for step in range(2, len(shown)):
             fewer = shown[(len(shown) - 1) % step // 2::step]
             if len(fewer) > 1 and self._fit(fewer):

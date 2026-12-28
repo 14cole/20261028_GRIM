@@ -28,7 +28,7 @@ class GeometryChecks(unittest.TestCase):
         angles = list(range(0, 360, 45))
         # Complex monostatic samples at 0.5 GHz, from 0 to 180 degrees in
         # 45-degree steps. These are regression references, renewed when the
-        # corner panels changed from halves to fifths of their neighbours,
+        # corner panels changed from halves to fifths of their neighbors,
         # except where the coating ends on metal. Against two converged meshes
         # (P2 and P3, 4600 unknowns, apart by 2.5e-6) the largest error fell
         # from 1.5e-4 to 7.1e-5 in VV and from 1.6e-4 to 1.4e-4 in HH.

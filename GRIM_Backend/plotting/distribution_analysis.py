@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 from .modes import common
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
-from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, repeated_directions
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, repeated_directions, tolerance
 from GRIM_Backend.datasets.reduction_workspace import workspace_array, BLOCK_CELLS
 
 
@@ -160,7 +160,7 @@ def population(dataset, selection, *, scale="dbsm", weighting="samples", azimuth
 
 def groups(dataset, reference, selection, config, *, azimuths, frequencies):
     ai, ei, fi, pi = selection
-    az = common.values_for_display(reference, dataset, "azimuth", np.asarray(dataset.azimuths)[ai])
+    az = common.selected_axis_values(reference, dataset, "azimuth", ai, azimuths)
     fr = common.values_for_display(reference, dataset, "frequency", np.asarray(dataset.frequencies)[fi])
     ag = np.zeros(len(ai), dtype=int)
     fg = np.zeros(len(fi), dtype=int)
@@ -169,9 +169,8 @@ def groups(dataset, reference, selection, config, *, azimuths, frequencies):
         az_deg = common.convert_axis_values(az, "azimuth", common.axis_unit(reference, "azimuth"), "deg")
         selected_deg = common.convert_axis_values(azimuths, "azimuth", common.axis_unit(reference, "azimuth"), "deg")
         origin = float(np.min(selected_deg))
-        # Closing 360 is the direction of 0 and belongs to its sector.
-        turn = np.mod(az_deg - origin + 360e-9, 360.) - 360e-9
-        ag = np.floor(turn / config["sector_width_deg"] + 1e-10).astype(int)
+        # Closing 360 is the direction of 0 and belongs to its sector, also as 6.283185 rad.
+        ag = np.floor(np.mod(az_deg - origin + tolerance(360.), 360.) / config["sector_width_deg"]).astype(int)
     if grouping in {"band", "band_sector"}:
         lo, hi = float(np.min(frequencies)), float(np.max(frequencies))
         edges = np.linspace(lo, hi, config["band_count"] + 1)

@@ -8,7 +8,7 @@ error does not shrink with the mesh. Against converged references (k = 2 pi /
 0.3 m, largest block change over the largest block of the pair, modes 0..8
 unless stated): a sphere's self block 3e-3 (1e-2 at m_max = 30), its pole
 element's 0.2 (0.4); 90..150 degree corners 3e-3..5e-3 (MFIE); cone tips and
-disc centres 0.2..0.3 (0.6 at m_max = 30); rotated-PV junction blocks 3e-5 at
+disk centers 0.2..0.3 (0.6 at m_max = 30); rotated-PV junction blocks 3e-5 at
 90 degrees, 8e-5 at 135, 3e-4 next to an element of L/8; a thin junction
 1e-6..6e-5. Sharp pairs were worse:
 
@@ -216,7 +216,7 @@ def _diagonal_rule(n, floor):
     """(s, s', w) of a self pair without a ring scale: the two triangles about
     the diagonal in u = |s - s'| (graded toward 0, innermost x = h t**4) and
     Gauss in s along it. Its samples sit at tiny separations less often than
-    the apex-centred triangles', whose separation is a product of two graded
+    the apex-centered triangles', whose separation is a product of two graded
     variables: the near kernels cost 40 % less at the same accuracy (1e-9 at
     m <= 8, 1e-8 at 30, 512 points)."""
     u, wu = _toward_zero(1.0, n)

@@ -6,7 +6,7 @@ A study of GHOST's 2-D meshes at sharp corners. The rules are replaced inside th
 
 ## Answer
 
-**GHOST's corner panels shrink too slowly.** Next to a sharp corner, each panel is half the size of its neighbour. Making it a fifth of the size, with the same number of panels, costs nothing and lowers the error:
+**GHOST's corner panels shrink too slowly.** Next to a sharp corner, each panel is half the size of its neighbor. Making it a fifth of the size, with the same number of panels, costs nothing and lowers the error:
 
 | Elements, per wavelength | Error, 1/5 instead of 1/2, same unknowns | Error with one more panel at each corner end | Largest error of all shapes, before → after → with one more |
 |---|---|---|---|
@@ -43,7 +43,7 @@ Error relative to today, same unknowns:
 - **The gain holds from 0.1 to 3 GHz**, and is larger for electrically small bodies. This was checked at the ratio 0.25 on four to six shapes.
 - **No shape gets clearly worse.** The dielectric square loses up to 14%. Its small corner error happens to cancel part of the smooth error today.
 - **The condition number stays far below GHOST's limit of 1e6.** Of the shapes checked, the 30-degree metal wedge rises most, from 180 to 600. The dielectric bodies do not change.
-- **Very unequal neighbours do not spoil the integrals.** Deep meshes with the ratios 0.5 and 0.2 agree to 1e-6.
+- **Very unequal neighbors do not spoil the integrals.** Deep meshes with the ratios 0.5 and 0.2 agree to 1e-6.
 
 ### Larger bodies
 
@@ -93,7 +93,7 @@ Every certified result was well inside GHOST's limits. The certificate also repo
 
 The mesher (`ghost_backend/twod/geometry.py`) follows the recommendation, with one correction to the automatic mode that the validation made necessary.
 
-- **Each corner panel is a fifth of its neighbour**, with the same number of panels. The smallest panel stays at 1e-7 m or more, counted in steps of the ratio.
+- **Each corner panel is a fifth of its neighbor**, with the same number of panels. The smallest panel stays at 1e-7 m or more, counted in steps of the ratio.
 - **The elements of the automatic mode follow the same rule**, with one more element at each graded end.
 - **The older stretching stays where the corner rule adds nothing but the field is not smooth.** None of the study's larger shapes had such a place. Seen from an element of 17 mm, the end of a 5 mm dielectric plate looks regular, so nothing was refined there and the worst angle rose from 0.005 to 0.084 dB. Bends of 16 to 20 degrees, on polygons of 18 and 22 sides, went from 2e-5 to 1.5e-4. With the stretching kept, both are as before.
 - **It goes at the inner corners of metal bodies.** The field is smooth there, and stretching only lengthens the elements elsewhere. On the 2 m cavity at 6 GHz it gave an error of 1.1e-4; without it, 4.8e-6.
@@ -118,7 +118,7 @@ The last row was not used to choose anything. All of these runs stay certified, 
 
 ### Where a layer ends on metal
 
-The first version took fifths there too, down to 0.1 micrometres. The [review of that version](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md) found that this raises the condition number where the layer is strongly magnetic, up to GHOST's limit of 1e6. Some bodies lost their higher-order elements, and one got no result.
+The first version took fifths there too, down to 0.1 micrometers. The [review of that version](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-032/README.md) found that this raises the condition number where the layer is strongly magnetic, up to GHOST's limit of 1e6. Some bodies lost their higher-order elements, and one got no result.
 
 - **Linear panels halve there, as before.** Fifths gain nothing with them.
 - **The elements of the automatic mode take fifths**, but the smallest one is at least an eighth of what halving would leave.
@@ -153,7 +153,7 @@ GHOST's coated airfoil has such ends as well. The first version was refused at 8
 
 ### Tapered impedances
 
-GHOST samples a tapered law once per panel, at its centre. Next to a corner, a fifth spans a large part of a law that starts near zero. **Three panels now share each fifth there.** Error in HH of a certified run, and the worst angle within 40 dB of the peak:
+GHOST samples a tapered law once per panel, at its center. Next to a corner, a fifth spans a large part of a law that starts near zero. **Three panels now share each fifth there.** Error in HH of a certified run, and the worst angle within 40 dB of the peak:
 
 | Body | Before | First version | Two panels | **Three panels, now** |
 |---|---|---|---|---|

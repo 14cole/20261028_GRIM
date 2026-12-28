@@ -50,7 +50,7 @@ def material_column_order(columns, expected):
         if repeated:
             details.append("duplicate: " + ", ".join(repeated))
         raise ValueError("Material CSV header must identify exactly " + ",".join(expected)
-                         + ". Column order, case, spaces and brackets may vary; frequency must "
+                         + ". Column order, case, spaces, parentheses and brackets may vary; frequency must "
                          "declare Hz, kHz, MHz or GHz, and impedance must declare ohms. "
                          + "; ".join(details))
     return [canonical.index(name) for name in expected], scales[0]

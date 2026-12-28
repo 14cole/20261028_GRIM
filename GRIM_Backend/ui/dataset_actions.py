@@ -52,18 +52,14 @@ from GRIM_Backend.datasets.constants import C0
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.cross_pol import cross_pol_sign_notes, left_out_channels
 from GRIM_Backend.datasets.operations import operation_notes, operation_recorded_here
-from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval
-from GRIM_Backend.datasets.coordinates import wedge_to_conic_geometry_deg
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval, numbered_like
 from GRIM_Backend.io.loaders import (
     SUPPORTED_EXTENSIONS,
     is_supported_path,
-    load_flat_csv as load_flat_csv_headless,
-    load_dataset as load_dataset_headless,
 )
 from GRIM_Backend.io.csv import write_flat_csv
 from GRIM_Backend.scripting.recorder import DatasetReference
 from GRIM_Backend.datasets.transforms import (
-    _derived_response_extra,
     coherent_divide,
     convert_extrusion,
     crop_dataset,
@@ -84,7 +80,6 @@ from GRIM_Backend.ui.dataset_dialogs import (
     AlignDialog,
     AxisUnitsDialog,
     CropDialog,
-    DatasetAuditDialog,
     DatasetProvenanceDialog,
     DecimateDialog,
     ExportCsvDialog,
@@ -99,7 +94,6 @@ from GRIM_Backend.ui.dataset_dialogs import (
     ShiftDialog,
     StatisticsDialog,
     JoinDialog,
-    SupportReferenceDifferenceDialog,
     TimeGateDialog,
     WedgeConicDialog,
     WrapDialog,
@@ -121,7 +115,6 @@ from GRIM_Backend.io.batch import (
     _stage_and_publish_csv_batch,
     _stage_and_publish_grim_batch,
     _target_path_key,
-    _write_dataset_csv,
 )
 from GRIM_Backend.execution.dataset_jobs import (
     _BackgroundCallableWorker,
@@ -417,51 +410,7 @@ def _sorted_polarization_indices(values, indices) -> list[int]:
 
 
 
-def _wedge_to_conic_deg(phi_deg: np.ndarray, tau_deg: np.ndarray):
-    """Compatibility wrapper around the tested dataset geometry kernel."""
-
-    return wedge_to_conic_geometry_deg(phi_deg, tau_deg)
-
-
 # Compatibility alias for extensions that imported the former dialog class.
-
-
-def _dataset_with_rcs(
-    dataset: "RcsGrid",
-    rcs,
-    *,
-    rcs_power=None,
-    rcs_domain: str | None = None,
-) -> "RcsGrid":
-    return RcsGrid(
-        dataset.azimuths,
-        dataset.elevations,
-        dataset.frequencies,
-        dataset.polarizations,
-        rcs,
-        rcs_power=rcs_power,
-        rcs_domain=(dataset.rcs_domain if rcs_domain is None else rcs_domain),
-        source_path=dataset.source_path,
-        history=dataset.history,
-        units=dict(dataset.units or {}),
-        extra=_derived_response_extra(dataset),
-    )
-
-
-def _load_dataset_csv(path: str) -> "RcsGrid":
-    """Compatibility name for the one authoritative flat-CSV parser."""
-
-    return load_flat_csv_headless(path)
-
-
-def _load_dataset_from_dropped_text(path: str) -> tuple["RcsGrid", str]:
-    """Compatibility wrapper around the authoritative headless dispatcher."""
-
-    dataset = load_dataset_headless(path)
-    history = str(getattr(dataset, "history", "") or "").strip()
-    if not history:
-        history = f"Imported dataset: {path}"
-    return dataset, history
 
 
 HISTORY_COLUMN = 2
@@ -1897,13 +1846,21 @@ class DatasetOpsMixin:
             source = np.asarray(wanted, dtype=float) * old_scale
             target = np.asarray(available, dtype=float) * new_scale
             tolerance = 1.0e-6  # degrees or GHz, independent of storage units
+            stored = target
+            if axis == "azimuth":  # a selected 350 is a stored -10
+                target = numbered_like(stored, source, wanted=source)
             if axis in previous["ranges"]:
                 lower, upper = float(np.min(source)), float(np.max(source))
                 matched = np.flatnonzero(
                     (target >= lower - tolerance) & (target <= upper + tolerance)
                 ).tolist()
-                complete = bool(target.size and target.min() <= lower + tolerance
-                                and target.max() >= upper - tolerance)
+                if axis == "azimuth" and stored.size and np.ptp(stored) <= 360. + tolerance:
+                    first, last, step = stored.min(), stored.max(), np.max(np.diff(np.sort(stored)), initial=0.)
+                    complete = bool(last - first + step >= 360. - tolerance
+                                    or np.all(in_interval(source, first, last)))
+                else:
+                    complete = bool(target.size and target.min() <= lower + tolerance
+                                    and target.max() >= upper - tolerance)
             else:
                 matched = []
                 complete = True
@@ -2459,109 +2416,6 @@ class DatasetOpsMixin:
             "Coherent -", "-", "coherent_subtract", coherent=True
         )
 
-    def _support_reference_difference_selected(self) -> None:
-        datasets = self._selected_datasets_ordered(
-            use_selection_order=True,
-            empty_message=(
-                "Select target+support and support-only datasets, then choose "
-                "Support Ref -."
-            ),
-        )
-        if datasets is None:
-            return
-        if len(datasets) < 2:
-            self.status.showMessage(
-                "Support Ref -: select at least two datasets to assign the "
-                "target+support and support-only roles."
-            )
-            return
-
-        dialog = SupportReferenceDifferenceDialog(datasets, parent=self)
-        if dialog.exec() != QDialog.Accepted:
-            dialog.deleteLater()
-            return
-        params = dialog.get_params()
-        dialog.deleteLater()
-        target_name, target = params["target"]
-        support_name, support = params["support"]
-        metadata_attested = bool(params["metadata_attested"])
-        assumptions_attested = bool(params["assumptions_attested"])
-        inputs = [(target_name, target), (support_name, support)]
-        input_refs = self._python_input_references(inputs)
-        output_name = f"SupportRef[{target_name} - {support_name}]"
-
-        def compute():
-            return target.support_referenced_difference(
-                support,
-                metadata_attested=metadata_attested,
-                assumptions_attested=assumptions_attested,
-                target_label=target_name,
-                support_label=support_name,
-            )
-
-        def publish(result) -> None:
-            raw_provenance = (result.extra or {}).get(
-                "support_reference_difference_json", ""
-            )
-            if isinstance(raw_provenance, np.ndarray):
-                raw_provenance = raw_provenance.reshape(()).item()
-            provenance = json.loads(str(raw_provenance))
-            qa = provenance["qa"]
-            energies = qa["energy_sum_linear"]
-
-            def _metric(value, *, suffix=""):
-                if value is None:
-                    return "not defined"
-                return f"{float(value):.6g}{suffix}"
-
-            common = int(qa["common_finite_sample_count"])
-            total = int(qa["total_sample_count"])
-            excluded = int(qa["excluded_sample_count"])
-            coherence = qa.get("complex_coherence")
-            coherence_phase = qa.get("complex_coherence_phase_deg")
-            coherence_text = (
-                f"{float(coherence):.6f} at "
-                f"{float(coherence_phase):.3f} deg"
-                if coherence is not None and coherence_phase is not None
-                else "not meaningful (fewer than two common samples or zero energy)"
-            )
-            output_id = self._add_dataset_row(
-                result, output_name, "", file_name=""
-            )
-            recorder = getattr(self, "python_recorder", None)
-            if recorder is not None and input_refs is not None:
-                recorder.record_expression(
-                    self._python_output_reference(output_id, output_name),
-                    input_refs,
-                    lambda variables: (
-                        f"{variables[0]}.support_referenced_difference("
-                        f"{variables[1]}, "
-                        f"metadata_attested={metadata_attested!r}, "
-                        f"assumptions_attested={assumptions_attested!r}, "
-                        f"target_label={target_name!r}, "
-                        f"support_label={support_name!r})"
-                    ),
-                    comment=(
-                        "Support-referenced exact complex difference; not a "
-                        "reconstructed free-space target"
-                    ),
-                )
-            note = _combination_note(inputs)
-            self.status.showMessage(
-                f"Support-referenced difference created: {output_name} (unsaved){'.' if note else ';'}{note} "
-                f"usable {common:,}/{total:,}, masked {excluded:,}, "
-                f"after/before {_metric(qa.get('post_to_pre_energy_db'), suffix=' dB')}, "
-                f"coherence {coherence_text}."
-            )
-
-        if self._start_background_callable(
-            "Support-referenced difference", compute, publish
-        ):
-            self.status.showMessage(
-                "Support-referenced exact complex subtraction and QA are "
-                "running in the background..."
-            )
-
     def _incoherent_add_selected(self) -> None:
         self._combine_datasets_add("Incoherent +", "+", "incoherent_add", "incoherent_add_many")
 
@@ -2572,54 +2426,6 @@ class DatasetOpsMixin:
         self._combine_datasets_sub(
             "Δ dB", "Delta", "arithmetic_db_subtract", required_count=2
         )
-
-    def _audit_selected_datasets(self) -> None:
-        datasets = self._selected_datasets_ordered(
-            use_selection_order=True,
-            empty_message="Select one or more datasets to audit.",
-        )
-        if datasets is None:
-            return
-
-        def compute():
-            reports = []
-            for name, dataset in datasets:
-                try:
-                    report = dataset.audit()
-                except Exception as exc:
-                    report = {
-                        "status": "error",
-                        "errors": [f"audit could not inspect this dataset: {exc}"],
-                        "warnings": [],
-                        "info": [],
-                        "metrics": {},
-                    }
-                reports.append((name, report))
-            return reports
-
-        def publish(reports) -> None:
-            dialog = DatasetAuditDialog(reports, parent=self)
-            dialog.exec()
-            dialog.deleteLater()
-            counts = {"pass": 0, "warn": 0, "fail": 0}
-            status_keys = {
-                "ok": "pass",
-                "pass": "pass",
-                "warning": "warn",
-                "warn": "warn",
-                "error": "fail",
-                "fail": "fail",
-            }
-            for _name, report in reports:
-                status = str(report.get("status", "error")).strip().lower()
-                counts[status_keys.get(status, "warn")] += 1
-            self.status.showMessage(
-                "Dataset audit complete: "
-                f"{counts['pass']} pass, {counts['warn']} warning, {counts['fail']} fail."
-            )
-
-        if self._start_background_callable("Dataset audit", compute, publish):
-            self.status.showMessage(f"Auditing {len(datasets)} dataset(s)...")
 
     @staticmethod
     def _provenance_value_text(key: str, value) -> str:
@@ -4757,6 +4563,7 @@ class DatasetOpsMixin:
             self.status.showMessage("Round: no axes selected.")
             return
         decimals = params["decimals"]
+        places = "1 decimal" if decimals == 1 else f"{decimals} decimals"
         axes_label = ",".join(
             ax[:2] for ax, key in (("Az", "azimuths"), ("El", "elevations"), ("Fq", "frequencies"))
             if params[key]
@@ -4775,8 +4582,8 @@ class DatasetOpsMixin:
         def publish(results, skipped) -> None:
             recorder = getattr(self, "python_recorder", None)
             for source_index, name, rounded in results:
-                history = f"Round {axes_label} to {decimals} dp: {name}"
-                output_name = f"{name} [Round {decimals}dp]"
+                history = f"Round {axes_label} to {places}: {name}"
+                output_name = f"{name} [Round {places}]"
                 output_id = self._add_dataset_row(
                     rounded, output_name, history, file_name=""
                 )
@@ -5231,7 +5038,7 @@ class DatasetOpsMixin:
         ]
         verb = "Keep" if params["mode"] == "keep" else "Remove"
         # Name the gate in the dialog's display units (inches, 5 decimals);
-        # the recorded kwargs keep the exact metres passed to time_gate().
+        # the recorded kwargs keep the exact meters passed to time_gate().
         start_in = round(params["start_m"] / 0.0254, 5)
         stop_in = round(params["stop_m"] / 0.0254, 5)
         span = f"{start_in:g} to {stop_in:g} in"
@@ -5558,13 +5365,6 @@ class DatasetOpsMixin:
             self.status.showMessage(
                 f"Converting {len(datasets)} wedge dataset(s) to conic coordinates..."
             )
-
-    def _wedge_to_conic_relabel(self, dataset: "RcsGrid"):
-        raise ValueError(
-            "Wedge samples have paired longitude/latitude coordinates and "
-            "cannot be represented by a one-dimensional RcsGrid relabel. Use "
-            "the physical re-grid with at least two measured wedge tilts."
-        )
 
     def _wedge_to_conic_regrid(
         self,

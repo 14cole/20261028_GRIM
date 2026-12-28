@@ -2,7 +2,7 @@
 
     A x = near x  +  sum over media  Test^T  L2L* M2L M2M*  Source x
 
-Coefficients between neighbouring clusters are stored exactly. Everything else goes through
+Coefficients between neighboring clusters are stored exactly. Everything else goes through
 nested cylindrical expansions, whose translations are stored as Toeplitz generators. Every step
 is a product with a small matrix, so many angles at once are matrix-matrix work.
 """
@@ -68,7 +68,7 @@ class FMMOperator:
         decay, pairs = -complex(self.media[i].k).imag, []
         for a, partners in tree.far.items():
             sources = [b for b in partners if b in kept[1] and decay*(np.linalg.norm(
-                tree.center[a]-tree.center[b])-tree.disc[a]-tree.disc[b]) < 40.] if a in kept[0] else []
+                tree.center[a]-tree.center[b])-tree.disk[a]-tree.disk[b]) < 40.] if a in kept[0] else []
             if sources:
                 pairs.append((a, sources))
 

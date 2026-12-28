@@ -375,7 +375,7 @@ class GridStorageMixin:
         """Choose one representation, retaining exceptional phase information."""
         power, phase = self._power, self._phase
         # The coverage scan is grid-sized; skip it when the quantity cannot
-        # normalise a raw pair at all.
+        # normalize a raw pair at all.
         pair = (
             self._complete_authoritative_raw_arrays()
             if self.linear_quantity() in {"sigma_2d", "sigma_3d"} else None
@@ -457,7 +457,7 @@ class GridStorageMixin:
     def _squared_magnitude(field):
         """Return ``|field|**2`` as ``re*re + im*im`` in the field's real precision.
 
-        This avoids ``hypot`` (a square root that is squared straight away) and
+        This avoids ``hypot`` (a square root that is squared right away) and
         works on a read-only view, so a power read allocates only the result
         and one bounded tile of scratch instead of copying the complex field.
         """

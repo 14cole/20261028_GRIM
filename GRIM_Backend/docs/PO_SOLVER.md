@@ -8,6 +8,8 @@ close it comes.
 1. **Body**: choose the surface mesh, or drop its file anywhere on the tab. The list beside the
    name holds the meshes that you solved lately. The units are inches unless you choose others.
    Compare the size that the tab shows, because mesh files do not say their units.
+   For a rocket or a missile, check **Solve the round body with GHOST** (see
+   [Round body with GHOST](#round-body-with-ghost)).
 2. **Material**: bare metal, one coating, or a material for each block of the mesh.
 3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
    Dots around the shape show from where the radar looks, one for each azimuth at each elevation.
@@ -18,6 +20,9 @@ close it comes.
    mesh is read.
 
 The tab starts with the entries of the last time.
+
+To try it, take the files in [`GRIM_Backend/po/example`](../po/example/README.md): a rocket with a material
+for each of its three blocks, for the tab and for a script.
 
 ### Runs
 
@@ -32,9 +37,9 @@ it still takes. A run solves the files as they were
 when you pressed **Solve**: if its mesh or a coating is saved anew while it waits, it is not
 solved, and the list says **Failed**. Click it to see why.
 
-A run that is done is plotted alone. Tick others to plot them with it, up to five at a time. With
+A run that is done is plotted alone. Check others to plot them with it, up to five at a time. With
 several runs, each has its own color, and the plot shows VV. Choose **VV and HH** above it to see
-both. A run that you tick is shown at a frequency and elevation that it was solved at. Those that were
+both. A run that you check is shown at a frequency and elevation that it was solved at. Those that were
 not solved there are left out, and a line above the plot says so.
 
 Click a run to mark it. A warning sign in the list means that there is something to check, such as
@@ -47,7 +52,7 @@ see what the run was solved with.
 | **Use these settings** | Enters what the marked run was solved with, to change it and solve again |
 | **Remove** | Takes the marked run off the list. Its file stays |
 | **Cancel** | Stands in the place of **Remove** while a run goes on or waits. No file is changed |
-| **Use as the body in Assembly** | Gives Assembly the marked run's response, the mesh and its units, to add wings, points and lines |
+| **Use as the body in Assembly** | Gives Assembly the marked run's response, the mesh and its units, to add inlets, points and lines |
 | **Show in Plotting** | Loads the runs that the plot shows as datasets, beside your measurements and other solvers, and plots the same there |
 
 The list starts empty each time you open GRIM. The files stay, and **Open result…** brings them back.
@@ -105,15 +110,51 @@ These are left out, so the real return is higher where they matter:
 - Waves that creep or travel along the skin. They matter for bodies shorter than about
   5 wavelengths, and near the nose and tail of slender, pointed ones, where they are most
   of the return: the real one can be 5 to 10 dB higher, and far higher where both ends are
-  pointed. Do not judge the nose-on level of such a body by this solver. A coating
+  pointed. Do not judge the nose-on level of such a body by PO alone: if it is round, let
+  [GHOST](#round-body-with-ghost) solve it. A coating
   that absorbs little holds such a wave too: nose-on looks came out 4 to 25 dB low.
 - Anything without metal behind it, such as a radome that the radar looks through.
+
+## Round body with GHOST
+
+PO reads the nose and the tail of a rocket too low, because it leaves out the waves that run along the
+body. GHOST's solver for bodies of revolution has them, but it cannot solve fins. With **Solve the
+round body with GHOST** each does its part, in one run:
+
+1. GRIM finds the round body in your mesh, between the fins, and outlines it in the view. No other
+   file is needed.
+2. PO solves the whole mesh, then the round body alone. The difference is what the fins add.
+3. GHOST solves the round body, and the fins are added to it, with their phase.
+
+It can be checked when most of the skin lies around one straight axis, in any direction. Materials
+must go all the way around the body, such as a coated nose on a metal tube. Fins can have any.
+
+This is how far the average level of a rocket with four fins, 119 in long and of bare metal, was off
+from a full-wave solution that is not part of GRIM, VV / HH, over elevations from 0 to 30 degrees:
+
+| Looks | PO, 1 GHz | With GHOST, 1 GHz | PO, 1.5 GHz | With GHOST, 1.5 GHz |
+| --- | --- | --- | --- | --- |
+| Within 30 degrees of the nose | -7.1 / -7.0 dB | +2.5 / +2.1 dB | -8.0 / -6.4 dB | +0.2 / +1.1 dB |
+| Within 30 degrees of the tail | -5.7 / -6.8 dB | 0.0 / -1.1 dB | -4.2 / -3.9 dB | +0.5 / +0.8 dB |
+
+Single looks near the nose are still about 5 dB off, because waves on the fins, and between fins and
+body, are left out. Between 30 and 75 degrees from the nose it does not help. It is meant for rockets
+and missiles: on a small aircraft, whose wings make most of the return, the average near the nose got
+1 to 2 dB worse.
+
+The run takes about twice as long as PO alone, plus GHOST's time for each frequency: for this rocket
+about 2 seconds at 1 GHz, 9 seconds at 4 GHz and 1.5 minutes at 10 GHz on four processor cores. The tab
+counts both in.
+
+To isolate a feature that goes all the way around, such as a ring gap, use GHOST itself: solve the
+outline with and without the gap. Drop the two results on the Assembly tab, and it adds their
+difference to the body.
 
 ## The mesh
 
 It can be an STL file, a facet file (`.facet`, `.fac`) or an Exodus file (`.exo`, `.e`, `.g`,
-`.gen`). It is solved as it is drawn, in its own axes. If you hand it to Assembly, draw it with the
-nose toward +y, the right side toward +x and the top toward +z.
+`.gen`). It is solved as it is drawn, in its own axes, with +z up. Assembly uses the same axes. Only a gap
+that goes all the way around needs a certain one there: the axis of the round body must lie along y.
 
 It must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to about which frequency it is when you enter a higher
@@ -124,11 +165,10 @@ solids. Join parts that overlap in a flat outer face into one solid before the e
 that lies in one plane twice counts twice, up to 6 dB for that face.
 
 Pieces that are drawn inside out, such as a mirrored wing in a CAD export, are turned the right
-way. Only a mesh with holes cannot tell which side is out: for one that faces inward, tick **Flip
-mesh normals**, which appears for such a mesh.
-
-Leave out a wing that you want to add in Assembly from its 2-D sections. In both it would count
-twice.
+way. Only a mesh with holes cannot tell which side is out. For such a mesh **Show normals** and **Flip
+mesh normals** appear. The first one shows in the view which way the normals point: a side that they
+point away from is blue, with arrows, and its back is red. The body should be blue all around. If it is
+red, flip it.
 
 ## Material
 
@@ -220,7 +260,7 @@ does. How often they bounce depends on the shape: once on a box, two or three ti
 and fuselage, often a dozen times or more in a deep duct. This is **Automatic**, and is right for
 nearly every body.
 
-To see it, tick **Show bounces** below the shape and enter from where the radar looks. The body turns
+To see it, check **Show bounces** below the shape and enter from where the radar looks. The body turns
 transparent, and each ray changes its color with every bounce. The line below says how many of the
 rays bounce more than once, and how often at most. **Rays with** draws only those that bounce at
 least as often as you choose. Up to 60 rays are drawn. The percentages come from about 4,000 that
@@ -231,7 +271,7 @@ bounces is left out: it is dashed in the view. With two bounces or more, the res
 it is, as a share of what the radar lights. Choose a number for two reasons:
 
 - To find out where a return comes from. Solve once with one bounce and once with automatic, and
-  tick both runs: where the two differ, corners and ducts make the return.
+  check both in the list: where the two differ, corners and ducts make the return.
 - To save time. One bounce takes about a third of the time or less. Two or more hardly save any,
   except in a deep duct.
 
@@ -240,7 +280,8 @@ less than 0.3% of what the radar lights.
 
 ## Accuracy
 
-Against exact solutions of bare metal bodies the average level differs by:
+[How the PO solver calculates](PO_SOLVER_METHOD.md) has the formulas and the comparisons behind these
+numbers. Against exact solutions of bare metal bodies the average level differs by:
 
 | Look | Average difference |
 | --- | --- |

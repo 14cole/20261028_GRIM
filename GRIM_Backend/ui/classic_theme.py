@@ -55,7 +55,6 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     dark = str(palette.get("bevel_dark", "#404040"))
     navy = str(palette["checked_bg"])
     grid = str(palette["grid"])
-    muted = str(palette["muted"])
     checked_face = str(palette.get("checked_face", "#e8e6e0"))
     raised = f"{light} {dark} {dark} {light}"
     sunken = f"{shadow} {light} {light} {shadow}"
@@ -107,7 +106,7 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     QToolButton:pressed, QPushButton:pressed {{ border-color: {sunken}; padding: 4px 8px 2px 10px; }}
     QToolButton:checked {{ background: {checked_face}; color: {text}; border-color: {sunken}; }}
     QToolButton:focus, QPushButton:focus {{ border: 2px solid; border-color: {raised}; outline: 1px dotted {text}; }}
-    QToolButton:disabled, QPushButton:disabled {{ background: {face}; color: {muted}; border-color: {raised}; }}
+    QToolButton:disabled, QPushButton:disabled {{ background: {face}; color: {shadow}; border-color: {raised}; }}
     /* FREDDY's embedded navigation rail (its own stylesheet, re-applied by the
        GRIM integration hook). */
     QToolButton#ModeNavButton {{
@@ -129,7 +128,7 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
         border: 2px solid; border-color: {field_sunken};
     }}
     QLineEdit:disabled, QComboBox:disabled, QDoubleSpinBox:disabled, QSpinBox:disabled {{
-        background: {face}; color: {muted}; border-color: {field_sunken};
+        background: {face}; color: {shadow}; border-color: {field_sunken};
     }}
     QComboBox::drop-down {{
         subcontrol-origin: padding; subcontrol-position: top right; width: 16px;
@@ -152,6 +151,23 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     }}
     QCheckBox::indicator:checked {{ background: {field}; border-color: {field_sunken}; image: url("{check_mark}"); }}
     QCheckBox::indicator:disabled {{ background: {face}; }}
+    #vehicleAssemblyPanel QTableView::indicator, #vehicleAssemblyPanel QTreeView::indicator {{
+        width: 12px; height: 12px; background: {field}; border: 1px solid {shadow};
+    }}
+    #vehicleAssemblyPanel QTableView::indicator:checked, #vehicleAssemblyPanel QTreeView::indicator:checked {{
+        image: url("{check_mark}");    /* Else it is almost white in the selected row. */
+    }}
+    #mirrorChoice QRadioButton:disabled {{ color: {shadow}; }}
+    #mirrorChoice QRadioButton::indicator {{ border-color: {shadow}; background: {field}; }}
+    #mirrorChoice QRadioButton::indicator:disabled {{ background: {face}; }}
+    #mirrorChoice QRadioButton::indicator:checked {{
+        background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+            stop:0 {text}, stop:0.5 {text}, stop:0.6 {field});
+    }}
+    #mirrorChoice QRadioButton::indicator:checked:disabled {{
+        background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
+            stop:0 {shadow}, stop:0.5 {shadow}, stop:0.6 {face});
+    }}
 
     QTabWidget::pane {{ background: {face}; border: 2px solid; border-color: {raised}; top: -1px; }}
     QTabBar::tab {{
@@ -171,11 +187,10 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     QTreeWidget::branch {{ background: {field}; }}
     QTreeWidget::branch:has-children:!open {{ image: url("{arrow_right}"); }}
     QTreeWidget::branch:has-children:open {{ image: url("{arrow_down}"); }}
-    /* The assembly tree draws its own expand control. */
-    QTreeWidget#assemblyTree::branch:has-children {{ image: none; }}
     QHeaderView::section {{
         background: {face}; color: {text}; border: 2px solid; border-color: {raised}; padding: 3px 6px;
     }}
+    QTableCornerButton::section {{ background: {face}; border: 2px solid; border-color: {raised}; }}
 
     QScrollBar:vertical {{ background: {checked_face}; width: 16px; margin: 16px 0 16px 0; border: none; }}
     QScrollBar:horizontal {{ background: {checked_face}; height: 16px; margin: 0 16px 0 16px; border: none; }}

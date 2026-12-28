@@ -64,7 +64,7 @@ def fit_labels(figure, renderer) -> bool:
     before = [text.get_fontsize() for text in texts]
     rows, grow = lowest_height(figure) > 200, True
     if has_panels(figure):
-        # Panels move with the size of their titles. These could grow and shrink in turn for ever,
+        # Panels move with the size of their titles. These could grow and shrink in turn forever,
         # so they only grow in the first rounds after a new plot or size.
         shown, (last, rounds) = [*figure.bbox.size, *figure.axes], getattr(figure, "_grim_fits", (None, 0))
         figure._grim_fits = shown, rounds + 1 if shown == last else 1
@@ -74,16 +74,45 @@ def fit_labels(figure, renderer) -> bool:
         # Above and below it are titles where panels stand in rows.
         room = height * axes.get_position().height + 4.0 if rows else height - 32.0
         _fit(axes.yaxis.label, "height", room, renderer, 6.0 if rows else 4.0, grow)
+    stacked = getattr(figure, "_grim_stacked", ())
+    if len(stacked) > 1 and all(axes in figure.axes for axes in stacked):
+        _fit_stacked([axes.yaxis.label for axes in stacked if axes.get_ylabel().strip()], renderer)
     for title in titles:
         middle = title.get_position()[0] if title is figure._suptitle else sum(title.axes.get_position().intervalx) / 2.0
         if title is figure._suptitle or not has_panels(figure):
             _fit(title, "width", width * 2.0 * min(middle, 1.0 - middle) - 6.0, renderer)
+    for axes in () if rows else figure.axes:
+        _keep_below_title(axes, renderer)
     if has_panels(figure):
         plots = [(axes, axes.bbox) for axes in figure.axes]
         plots += [(None, axes.yaxis.label.get_window_extent(renderer)) for axes in figure.axes if axes.get_ylabel().strip()]
         for row in ([axes.title for axes in figure.axes], [axes.xaxis.label for axes in figure.axes]):
             _fit_row([text for text in row if text.get_text().strip()], plots, float(figure.bbox.width), renderer, grow)
     return any(abs(text.get_fontsize() - size) > 0.1 for text, size in zip(texts, before))
+
+
+def _keep_below_title(axes, renderer) -> None:
+    """Make a y label smaller if a title that is wider than the plot, as beside a legend, reaches over its upper end."""
+    title, label = axes.title, axes.yaxis.label
+    if title.get_text().strip() and label.get_text().strip():
+        above, box, points = title.get_window_extent(renderer), label.get_window_extent(renderer), renderer.points_to_pixels
+        if above.padded(points(4.0), points(2.0)).overlaps(box):     # The layout still moves them a little.
+            _fit(label, "height", (2.0 * above.y0 - box.y0 - box.y1) * 72.0 / renderer.dpi - 4.0, renderer, grow=False)
+
+
+def _fit_stacked(labels, renderer) -> None:
+    """Make y labels of panels above each other smaller, all alike, until they stay apart."""
+    gap = renderer.points_to_pixels(6.0)
+    while len(labels) > 1 and min(label.get_fontsize() for label in labels) > 4.0:
+        boxes = [label.get_window_extent(renderer) for label in labels]
+        needed = max(((upper.height + lower.height) / 2.0 + gap) / max(abs(upper.y0 + upper.y1 - lower.y0 - lower.y1) / 2.0, 1.0)
+                     for upper, lower in zip(boxes, boxes[1:]))
+        if needed <= 1.0:
+            break
+        for label in labels:
+            normal = _normal_size(label)
+            label.set_fontsize(max(label.get_fontsize() / max(needed, 1.01), 4.0))
+            label._grim_sizes = normal, label.get_fontsize()
 
 
 def _fit_row(texts, plots, width, renderer, grow) -> None:

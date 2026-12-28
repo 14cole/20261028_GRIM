@@ -553,7 +553,7 @@ def compute_parallel(solve, arguments, directory, store, options, precision, cer
                     fractions[frequency] = min(1., max(0., done_count/max(total, 1)))
             if progress:
                 progress(int(1000*(len(completed)+sum(fractions.values()))), 1000*len(frequencies),
-                         'Frequency sweep: {} of {} complete; {} workers active.'.format(len(completed), len(frequencies), len(running)))
+                         '{} worker{} active'.format(len(running), '' if len(running) == 1 else 's'))
         failed = False
     finally:
         _close(executor, stop, failed)

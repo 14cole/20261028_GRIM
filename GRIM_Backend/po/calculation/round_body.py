@@ -1,0 +1,465 @@
+"""The round body in a mesh, such as that of a rocket with fins, solved by GHOST.
+
+A cut along the axis, between the fins, shows the outline of the body. The estimate from a mesh
+misses waves that run along and around such a body, above all near the nose and the tail. GHOST's
+solver for bodies of revolution has them, so it gives the body, and the estimate gives what the
+fins add to it. See "Round body" in GRIM_Backend/docs/PO_SOLVER_METHOD.md.
+"""
+import math
+from typing import NamedTuple
+
+import numpy as np
+
+from GRIM_Backend.geometry.orientation import welded
+
+# Cuts around the axis that are tried. Fins stand at even angles, so these are at odd ones.
+_CUTS = 29
+# How far, per body size, a corner may lie off the outline and still be on the round body.
+_ON_THE_BODY = 1e-3
+# What share of the round body the mesh must show; the feet of fins and wings hide the rest.
+_LEAST_SHOWN = 0.6
+# Triangles that the search looks at; a finer mesh is thinned out for it.
+_MOST_TRIED = 20_000
+# An axis this near to one of the mesh, in radians, and per body size, is that one.
+_NEARLY_STRAIGHT = 2e-3
+# How far the outline may be off the mesh where points are left out, in wavelengths.
+NEAR = 1e-3
+# Elements of the outline for GHOST. Its own 20 change the average near the nose by up to 0.03 dB.
+_PER_WAVELENGTH = 12
+# Seconds that GHOST took on four processors for a frequency, for each element that is not on a
+# straight tube in each mode, and for each pair of elements in each mode. These told 0.7 to 1.3 times
+# what it took: three rockets, 0.6 to 3 m long, and a body without a straight part, 0.5 to 20 GHz.
+_START, _PER_BENT, _PER_PAIR = 1.2, 8.5e-4, 7.0e-7
+
+
+class RoundBody(NamedTuple):
+    """A body of revolution in the frame and units of its mesh.
+
+    ``outline`` holds points (radius, height) from one end of the axis to the other, from the
+    top down. The height counts from ``foot`` along ``axis``. ``skin`` numbers what covers the
+    piece after each point but the last. ``shown`` is the share of its surface in the mesh, and
+    ``mixed`` the share of that on which the skin is not the one of the outline. The mesh has
+    about so many flat ``sides`` around it.
+    """
+
+    axis: np.ndarray
+    foot: np.ndarray
+    outline: np.ndarray
+    skin: np.ndarray
+    shown: float
+    mixed: float
+    sides: int
+
+
+def across(axis):
+    """Two directions square to ``axis`` and to each other, right-handed with it."""
+    one = np.cross(axis, np.eye(3)[np.argmin(np.abs(axis))])
+    one /= np.linalg.norm(one)
+    return one, np.cross(axis, one)
+
+
+def _straight(axis, foot):
+    """The same line, on an axis of the mesh if it is nearly one, and pointing up along it.
+
+    The mesh is one unit large.
+    """
+    main = np.argmax(np.abs(axis))
+    axis = np.copysign(1.0, axis[main]) * axis / np.linalg.norm(axis)
+    if np.linalg.norm(axis - np.eye(3)[main]) < _NEARLY_STRAIGHT:
+        axis = np.eye(3)[main]
+    foot = foot - (foot @ axis) * axis
+    return axis, np.where(np.abs(foot) < _NEARLY_STRAIGHT, 0.0, foot)
+
+
+def _fitted_axis(axis, foot, middle, normals, area):
+    """The line near this one that the most normals of the skin meet, as those of a round body do."""
+    for limit in (0.1, 0.03, 0.01, 0.003, 0.003):
+        moment = np.cross(foot, axis)
+        lever = np.cross(middle, normals)
+        # The distance of the axis from the line through each triangle, along its normal.
+        apart = normals @ moment + lever @ axis
+        apart /= np.maximum(np.linalg.norm(np.cross(normals, axis), axis=1), 0.05)
+        weight = area / (1.0 + (apart / limit) ** 2)
+        turning = np.einsum("t,ti,tj->ij", weight, lever, lever)
+        both = np.einsum("t,ti,tj->ij", weight, lever, normals)
+        moving = np.linalg.pinv(np.einsum("t,ti,tj->ij", weight, normals, normals), rcond=1e-9)
+        _, found = np.linalg.eigh(turning - both @ moving @ both.T)
+        axis = found[:, np.argmax(np.abs(found.T @ axis))]
+        moment = -moving @ both.T @ axis
+        foot = np.cross(axis, moment)
+    apart = normals @ moment + lever @ axis
+    met = np.abs(apart) < 0.01 * np.maximum(np.linalg.norm(np.cross(normals, axis), axis=1), 0.05)
+    return axis, foot, float(area[met].sum() / area.sum())
+
+
+def _likely_axes(triangles, normals, area):
+    """The lines that may be the axis, the likeliest first."""
+    middle = triangles.mean(axis=1)
+    center = area @ middle / area.sum()
+    corners = triangles - center
+    summed = corners.sum(axis=1)
+    spread = (np.einsum("t,tci,tcj->ij", area, corners, corners)
+              + np.einsum("t,ti,tj->ij", area, summed, summed))
+    tried = [(axis, center) for axis in np.linalg.eigh(spread)[1].T]
+    tried += [(axis, foot) for axis in np.eye(3) for foot in (center, np.zeros(3))]
+    found = [_fitted_axis(axis, foot, middle, normals, area) for axis, foot in tried]
+    lines = {}
+    for axis, foot, met in found:
+        axis, foot = _straight(axis, foot)
+        # An axis of the mesh goes first where others are as good, as in a sphere.
+        lines.setdefault(tuple(np.round([*axis, *foot], 3)), (met + 0.01 * (axis.max() == 1.0), axis, foot))
+    return [each[1:] for each in sorted(lines.values(), key=lambda each: -each[0])]
+
+
+def _cut(corner, radius, height, turn, angle):
+    """The outline in a half plane from the axis, and the triangle of each piece of it.
+
+    ``corner`` numbers the corners of the triangles, whose distance from the axis, height along it
+    and ``turn`` around it are given. None if no line of the cut goes from the axis to the axis.
+    """
+    away = angle - turn
+    beside, out = radius * np.sin(away), radius * np.cos(away)
+    above = beside >= 0.0
+    side = above[corner]
+    crossed = np.flatnonzero(side.any(axis=1) & ~side.all(axis=1))
+    if not len(crossed):
+        return None
+    # The two sides of each triangle that cross the plane, and where.
+    begin, end = corner[crossed], corner[crossed][:, [1, 2, 0]]
+    row, column = np.nonzero(above[begin] != above[end])
+    one, two = begin[row, column], end[row, column]
+    one, two = np.minimum(one, two), np.maximum(one, two)
+    share = beside[one] / (beside[one] - beside[two])
+    outward = out[one] + share * (out[two] - out[one])
+    # Between two corners the flat triangle lies a bit inside the round body.
+    round_ = radius[one] + share * (radius[two] - radius[one])
+    near = (out[one] > 0.8 * radius[one]) & (out[two] > 0.8 * radius[two])
+    points = np.stack([np.where(near, round_, outward), height[one] + share * (height[two] - height[one])], axis=1)
+    number = np.unique(one * len(radius) + two, return_inverse=True)[1].ravel()
+    outward, points, number = (value.reshape(-1, 2, *value.shape[1:]) for value in (outward, points, number))
+    outside = outward > 0.0
+    ends = np.flatnonzero(outside[:, 0] != outside[:, 1])
+    at = {}
+    for piece, pair in enumerate(number.tolist()):
+        for each in pair:
+            at.setdefault(each, []).append(piece)
+    lines, used = [], set()
+    for piece in ends.tolist():
+        if piece in used:
+            continue
+        used.add(piece)
+        far = int(outside[piece, 1])
+        (inner, outer), (low, high) = points[piece, [1 - far, far]], outward[piece, [1 - far, far]]
+        line, faces = [(0.0, inner[1] + low / (low - high) * (outer[1] - inner[1])), tuple(outer)], [piece]
+        knot = int(number[piece, far])
+        while len(at[knot]) == 2:
+            piece = at[knot][at[knot][0] == piece]
+            if piece in used:
+                break
+            used.add(piece)
+            far = int(number[piece, 0] == knot)
+            faces.append(piece)
+            knot = int(number[piece, far])
+            if not outside[piece, far]:
+                low, high = outward[piece, far], outward[piece, 1 - far]
+                last = points[piece, 1 - far, 1]
+                line.append((0.0, last + high / (high - low) * (points[piece, far, 1] - last)))
+                lines.append((np.array(line), crossed[faces]))
+                break
+            line.append(tuple(points[piece, far]))
+    if not lines:
+        return None
+    line, faces = max(lines, key=lambda each: np.ptp(each[0][:, 1]))
+    return (line, faces) if line[0, 1] > line[-1, 1] else (line[::-1], faces[::-1])
+
+
+def _nearest_piece(line, points):
+    """How far each point (radius, height) is from the line, and the piece of it that is next.
+
+    In the size of the body, to a small part of ``_ON_THE_BODY``.
+    """
+    from scipy.spatial import cKDTree
+
+    step = 0.5 * _ON_THE_BODY
+    side = np.diff(line, axis=0)
+    count = np.maximum(1, np.ceil(np.linalg.norm(side, axis=1) / step)).astype(int)
+    piece = np.repeat(np.arange(len(side)), count)
+    place = (np.arange(len(piece)) - np.repeat(np.cumsum(count) - count, count) + 0.5) / count[piece]
+    away, found = cKDTree(line[piece] + place[:, None] * side[piece]).query(points)
+    return away, piece[found]
+
+
+def _surface(line):
+    """The surface that each piece of the line sweeps around the axis."""
+    return math.pi * (line[1:, 0] + line[:-1, 0]) * np.linalg.norm(np.diff(line, axis=0), axis=1)
+
+
+def _sides(triangles, axis):
+    """How many flat sides go around the axis in most of these triangles, whose foot is at 0."""
+    one, two = across(axis)
+    turn = np.arctan2(triangles @ two, triangles @ one)
+    step = np.abs(np.mod(turn - np.roll(turn, 1, axis=1) + math.pi, 2.0 * math.pi) - math.pi).max(axis=1)
+    # What a triangle shows from the side counts, so those of a flat end do not.
+    spread = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    seen = np.linalg.norm(spread - (spread @ axis)[:, None] * axis, axis=1)
+    order = np.argsort(step)
+    seen = np.cumsum(seen[order])
+    middle = step[order][np.searchsorted(seen, 0.5 * seen[-1])]
+    # Every quarter turn is a corner, as fins and symmetric meshes have it.
+    return int(np.clip(4 * round(math.pi / (2.0 * middle)), 24, 1440))
+
+
+def find_round_body(triangles, skin=None, *, cancel_check=None):
+    """The round body that most of these triangles belong to, or None.
+
+    ``skin`` numbers what covers each triangle; without it all are alike.
+    """
+    triangles = np.asarray(triangles, float)
+    size = float(np.ptp(triangles.reshape(-1, 3), axis=0).max())
+    skin = np.zeros(len(triangles), int) if skin is None else np.asarray(skin, int)
+    corner = welded(triangles, size)
+    points = np.empty((corner.max() + 1, 3))
+    points[corner.ravel()] = triangles.reshape(-1, 3) / size
+    spread = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    double = np.linalg.norm(spread, axis=1)
+    normals, area = spread / np.maximum(double, 1e-300)[:, None], 0.5 * double / size ** 2
+    some = np.arange(0, len(triangles), math.ceil(len(triangles) / _MOST_TRIED))
+    part = area[some] * area.sum() / area[some].sum()
+
+    def shown_by(line, corners, weight):
+        """The share of the surface of this outline that lies in the mesh, and which triangles do."""
+        away, _ = _nearest_piece(line, corners.reshape(-1, 2))
+        on = (away < _ON_THE_BODY).reshape(-1, 3).all(axis=1)
+        return float(weight[on].sum() / _surface(line).sum()), on
+
+    best = None
+    for axis, foot in _likely_axes(triangles[some] / size, normals[some], area[some])[:3]:
+        one, two = across(axis)
+        apart = points - foot
+        height, first, second = apart @ axis, apart @ one, apart @ two
+        radius, turn = np.hypot(first, second), np.arctan2(second, first)
+        flat = np.stack([radius, height], axis=1)
+        for step in range(_CUTS):
+            if cancel_check is not None and cancel_check():
+                raise InterruptedError("Canceled.")
+            found = _cut(corner, radius, height, turn, 2.0 * math.pi * (step + 0.317) / _CUTS)
+            if found is not None:
+                shown, _ = shown_by(found[0], flat[corner[some]], part)
+                if best is None or shown > best[0] + 1e-9:
+                    best = shown, axis, foot, *found, flat
+    if best is None or best[0] < 0.9 * _LEAST_SHOWN:
+        return None
+    _, axis, foot, line, faces, flat = best
+    shown, on = shown_by(line, flat[corner], area)
+    if shown < _LEAST_SHOWN:
+        return None
+    _, piece = _nearest_piece(line, flat[corner[on]].mean(axis=1))
+    other = skin[on] != skin[faces][piece]
+    return RoundBody(axis, foot * size, line * size, skin[faces], min(shown, 1.0),
+                     float(area[on][other].sum() / area[on].sum()), _sides(triangles[on] - foot * size, axis))
+
+
+def simplified(outline, skin, away):
+    """The outline without the points that lie within ``away`` of the line past them.
+
+    The ends stay, and the points where the skin changes. Also returns the skin of each piece.
+    """
+    outline, skin = np.asarray(outline, float), np.asarray(skin)
+    fixed = [0, *(np.flatnonzero(np.diff(skin)) + 1).tolist(), len(outline) - 1]
+    kept, spans = set(fixed), list(zip(fixed, fixed[1:]))
+    while spans:
+        begin, end = spans.pop()
+        if end - begin < 2:
+            continue
+        side = outline[end] - outline[begin]
+        between = outline[begin + 1:end] - outline[begin]
+        share = np.clip(between @ side / max(side @ side, 1e-300), 0.0, 1.0)
+        off = np.linalg.norm(between - share[:, None] * side, axis=1)
+        farthest = int(np.argmax(off))
+        if off[farthest] > away:
+            middle = begin + 1 + farthest
+            kept.add(middle)
+            spans += [(begin, middle), (middle, end)]
+    kept = np.array(sorted(kept))
+    return outline[kept], skin[kept[:-1]]
+
+
+def _leveled(line, off):
+    """The line with stretches that keep to one radius within ``off`` made exactly parallel to the axis.
+
+    GHOST solves what repeats along a straight tube once, and a mesh has its rounding.
+    """
+    line, begin = line.copy(), 0
+    for end in range(1, len(line) + 1):
+        if end == len(line) or abs(line[end, 0] - line[begin, 0]) > off:
+            line[begin:end, 0] = line[begin:end, 0].mean()
+            begin = end
+    return line
+
+
+def mesh_of(body, away):
+    """The triangles of the round body, with the sides of its mesh, and the skin of each."""
+    line, skin = simplified(body.outline, body.skin, away)
+    one, two = across(body.axis)
+    turn = 2.0 * math.pi * np.arange(body.sides) / body.sides
+    out = np.cos(turn)[:, None] * one + np.sin(turn)[:, None] * two
+    ring = body.foot + line[:, None, :1] * out + line[:, None, 1:] * body.axis
+    a, b, c, d = ring[:-1], np.roll(ring, -1, axis=1)[:-1], ring[1:], np.roll(ring, -1, axis=1)[1:]
+    triangles = np.concatenate([np.stack([a, c, d], axis=2), np.stack([a, d, b], axis=2)], axis=1)
+    skin = np.repeat(skin, triangles.shape[1])
+    triangles = triangles.reshape(-1, 3, 3)
+    corner = welded(triangles, body.outline.max() - body.outline.min())
+    keep = (corner != np.roll(corner, 1, axis=1)).all(axis=1)
+    return triangles[keep], skin[keep]
+
+
+def _drawing(line, skin, impedance):
+    """The outline as GHOST reads it, in meters: one segment for each stretch of one skin.
+
+    ``impedance`` is that of each skin over free space, with bare metal as number 0.
+    """
+    from GRIM_Backend.po.calculation.coated_skin import ETA0
+
+    begin = [0, *(np.flatnonzero(np.diff(skin)) + 1).tolist()]
+    segments = [dict(
+        name=f"body {number}", seg_type=2,
+        properties=[2, -_PER_WAVELENGTH, int(skin[first]) if impedance is not None else 0, 0, 0],
+        point_pairs=[dict(x1=one[0], y1=one[1], x2=two[0], y2=two[1])
+                     for one, two in zip(line[first:last].tolist(), line[first + 1:last + 1].tolist())])
+        for number, (first, last) in enumerate(zip(begin, begin[1:] + [len(skin)]), 1)]
+    values = [] if impedance is None else (ETA0 * np.asarray(impedance)).tolist()
+    rows = [[str(number), "constant", *map(repr, (value.real, value.imag) * 2)]
+            for number, value in enumerate(values) if number and number in skin]
+    return dict(title="round body", segment_count=len(segments), segments=segments, ibcs=rows, dielectrics=[])
+
+
+def _angles_needed(reach, wavenumber):
+    """How many steps from one end to the other tell the whole response, over any angle.
+
+    The field over the angle from the axis is a sum of cosines, whose number is set by the size.
+    """
+    waves = 2.0 * wavenumber * reach
+    return int(math.ceil(waves + 6.0 * waves ** (1.0 / 3.0) + 12.0))
+
+
+def _between(values, angles):
+    """The field at any angles from the axis, from its values at even steps from 0 to pi."""
+    from scipy.fft import dct
+
+    steps = len(values) - 1
+    share = dct(values.real, type=1, axis=0) + 1j * dct(values.imag, type=1, axis=0)
+    share /= steps
+    share[[0, -1]] *= 0.5
+    return np.concatenate([np.cos(np.outer(some, np.arange(steps + 1))) @ share
+                           for some in np.array_split(angles, max(1, len(angles) // 4096))])
+
+
+def lines_of(body, unit=1.0):
+    """Lines in the CAD frame that show the round body: along it, and around it where it bends.
+
+    What lies inside, such as the wall of a nozzle, is left out.
+    """
+    from GRIM_Backend.geometry.frames import CAD2AXIS
+
+    one, two = across(body.axis)
+    line, _ = simplified(body.outline, body.skin, _ON_THE_BODY * np.ptp(body.outline[:, 1]))
+    wide, back = int(np.argmax(line[:, 0])), np.flatnonzero(np.diff(line[:, 1]) > 0.0)
+    line = line[back[back < wide].max(initial=-1) + 1:back[back >= wide].min(initial=len(line) - 1) + 1]
+    turn = 2.0 * math.pi * np.arange(97) / 96
+    out = np.cos(turn)[:, None] * one + np.sin(turn)[:, None] * two
+    ring = (body.foot + line[:, None, :1] * out + line[:, None, 1:] * body.axis) @ CAD2AXIS * unit
+    along = np.diff(line, axis=0)
+    along /= np.linalg.norm(along, axis=1)[:, None]
+    bent = np.einsum("ij,ij->i", along[1:], along[:-1]) < math.cos(math.radians(20.0))
+    return [*np.swapaxes(ring[:, :-1:24], 0, 1), *ring[1:-1][bent]]
+
+
+def seconds_of(body, frequencies_ghz, unit=1.0):
+    """How long GHOST takes about for the round body at these frequencies. ``unit`` is in meters."""
+    from ghost_backend.assembly.line_expansion import C0
+
+    per_meter = np.asarray(frequencies_ghz, float) * 1e9 / C0 * unit
+    step = np.diff(body.outline, axis=0)
+    length = np.linalg.norm(step, axis=1)
+    elements, bent = (1.15 * _PER_WAVELENGTH * per_meter * part.sum()
+                      for part in (length, length[np.abs(step[:, 0]) > 1e-4 * length]))
+    modes = 2.0 * math.pi * per_meter * body.outline[:, 0].max() + 13.0
+    return float((_START + (_PER_BENT * bent + _PER_PAIR * elements ** 2) * modes).sum())
+
+
+def solved_fields(body, directions, frequencies_ghz, *, impedance=None, cancel_check=None, report=None):
+    """GHOST's (F_vv, F_hh, F_vh) of the round body, in meters, as an array (look, frequency, 3).
+
+    ``directions`` point at the radar. V and H are those of the frame of the body: V in the plane
+    of its z axis. ``impedance`` is (skin, frequency), over that of free space, with bare metal as
+    number 0; None is bare metal all over. ``report(seconds)`` hears how long it still takes.
+    """
+    import threading
+    import time
+
+    from ghost_backend.assembly.fields import bodies_from_bor_solver_result
+    from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
+    from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
+    from ghost_backend.execution.options import fresh_cpu_budget
+
+    looks = np.asarray(directions, float)
+    one, two = across(body.axis)
+    turned = np.stack([looks @ one, looks @ two, looks @ body.axis], axis=1)
+    angle = np.arctan2(np.hypot(turned[:, 0], turned[:, 1]), turned[:, 2])
+    # The parts of V and H of the frame along those of the body's own axis.
+    frame = np.stack([one, two, body.axis])
+    own = np.stack(_pol_unit_vectors(turned), axis=1) @ frame
+    given = np.stack(_pol_unit_vectors(looks), axis=1)
+    parts = np.einsum("nix,njx->nij", own, given) ** 2
+    mixed = np.einsum("nix,njx->nij", own, given).prod(axis=2)
+    middle = 0.5 * (body.outline[:, 1].max() + body.outline[:, 1].min())
+    outline = body.outline - [0.0, middle]
+    reach = float(np.hypot(*outline.T).max())
+    place = looks @ (body.foot + middle * body.axis)
+    needed, which = np.unique(np.round(np.degrees(angle), 9), return_inverse=True)
+    result = np.empty((len(looks), len(frequencies_ghz), 3), complex)
+    # GHOST tells next to nothing while it works, so another thread watches the clock and the button.
+    expected = [seconds_of(body, [frequency]) for frequency in frequencies_ghz]
+    stop, ended, going = threading.Event(), threading.Event(), [0, time.monotonic()]
+
+    def watch():
+        while not (ended.wait(0.25) or stop.is_set()):
+            column, begun = going
+            left = sum(expected[column + 1:]) + max(
+                0.1 * expected[column], expected[column] - (time.monotonic() - begun))
+            try:
+                if cancel_check is not None and cancel_check():
+                    raise InterruptedError
+                if report is not None:
+                    report(left)
+            except InterruptedError:
+                stop.set()
+
+    watcher = threading.Thread(target=watch, daemon=True)
+    watcher.start()
+    try:
+        for column, frequency in enumerate(np.asarray(frequencies_ghz, float).tolist()):
+            going[:] = column, time.monotonic()
+            wavenumber = 2.0 * math.pi * frequency * 1e9 / C0
+            away = NEAR * C0 / (frequency * 1e9)
+            line, skin = simplified(outline, body.skin, away)
+            line = _leveled(line, 0.1 * away)
+            line[[0, -1], 0] = 0.0
+            steps = _angles_needed(reach, wavenumber)
+            few = len(needed) <= steps
+            solved = bodies_from_bor_solver_result(solve_monostatic_rcs_bor(
+                _drawing(line, skin, None if impedance is None else impedance[:, column]), [frequency],
+                needed.tolist() if few else (180.0 * np.arange(steps + 1) / steps).tolist(),
+                geometry_units="meters", workers=fresh_cpu_budget(interactive=True),
+                abort_event=stop))[frequency]
+            field = np.stack([solved["amp_vv"], solved["amp_hh"]], axis=1)
+            field = (field if few else _between(field, np.radians(needed)))[which.ravel()]
+            field = field * np.exp(2j * wavenumber * place)[:, None]
+            result[:, column, :2] = np.einsum("ni,nij->nj", field, parts)
+            result[:, column, 2] = np.einsum("ni,ni->n", field, mixed)
+            pace = (time.monotonic() - going[1]) / expected[column]     # of this computer
+            expected[column + 1:] = [each * pace for each in expected[column + 1:]]
+    finally:
+        ended.set()
+        watcher.join()
+    return result

@@ -100,7 +100,8 @@ def prepare_sweep(request: PlotRequest, cancel=None) -> PlotResult:
                 for _x, values, _label, _key in sweep_analysis.iter_series(
                         plan.name, plan.dataset, request.reference, plan.selection,
                         sweep_axis=axis, config=request.options, phase=request.phase,
-                        scale=request.scale, preserve_zeros=True, cancel=cancel):
+                        scale=request.scale, preserve_zeros=True,
+                        azimuths=request.selectors.get("azimuth"), cancel=cancel):
                     check_cancel(cancel)
                     if not np.any(np.isfinite(values) | ((not request.phase) & np.isneginf(values))):
                         continue
@@ -129,7 +130,7 @@ def prepare_sweep(request: PlotRequest, cancel=None) -> PlotResult:
                 plan.name, plan.dataset, request.reference, plan.selection,
                 sweep_axis=axis, config=request.options, phase=request.phase,
                 scale=request.scale, preserve_zeros=request.preserve_zeros,
-                cancel=cancel)):
+                azimuths=request.selectors.get("azimuth"), cancel=cancel)):
             check_cancel(cancel)
             if not np.any(np.isfinite(series[1])):
                 continue

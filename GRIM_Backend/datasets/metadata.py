@@ -18,6 +18,8 @@ from GRIM_Backend.datasets.constants import (
     _ANGLE_UNITS,
     _FREQUENCY_UNITS,
     COMING_FROM_DIRECTION_CONVENTION,
+    GHOST_2D_FIELD_DOMAIN,
+    SWAPPED_AXES_NOTE,
 )
 from GRIM_Backend.datasets.cross_pol import common_channels
 
@@ -258,7 +260,7 @@ class GridMetadataMixin:
 
         exp(+jwt) and exp(-jwt) phasors of one field are complex conjugates, so
         adding or differencing them as supplied is wrong rather than merely
-        unlabelled.  Inputs without a declaration, or whose own declarations
+        unlabeled.  Inputs without a declaration, or whose own declarations
         contradict each other, cannot be compared and stay advisory.
         """
 
@@ -832,7 +834,11 @@ class GridMetadataMixin:
                 other, metadata_attested=coherent_metadata_attested
             )
 
+    # They decide on which side of the range origin a return appears.
+    _RANGE_LAW_KEYS = ("range_phase_convention", "phase_law")
+
     _FIELD_CONVENTION_EXTRA_KEYS = frozenset({
+        *_RANGE_LAW_KEYS,
         "amplitude_version",
         "phase_reference",
         "time_convention",
@@ -887,17 +893,18 @@ class GridMetadataMixin:
     _RAW_AMPLITUDE_EXTRA_KEYS = ("rcs_amp_real", "rcs_amp_imag")
 
     @staticmethod
-    def _shared_phase_center_translation(grids):
+    def _shared_phase_center_translation(grids, *, keeps_reference=True):
         """The Phase Center record that holds for a result built from ``grids``.
 
         The record defines the body axes, so every grid must have one with the
         same angle definition, or declare the vehicle frame itself; otherwise
         the result is ``None``. So do two different time conventions, but one
         that a grid leaves out, as a CSV file may, contradicts nothing.
-        Offsets that differ are left out.
+        Offsets that differ are left out. Without any record the result needs
+        none if it keeps a phase reference that declares the axes.
         """
         from GRIM_Backend.datasets.phase_conventions import declared_time_sign
-        from GRIM_Backend.isar.source_frame import VEHICLE_FRAME, source_frame
+        from GRIM_Backend.isar.source_frame import VEHICLE_FRAME, is_vehicle_reference, source_frame
         records, directions, time_signs = [], set(), set()
         for grid in grids:
             try:
@@ -918,8 +925,19 @@ class GridMetadataMixin:
             except ValueError:
                 return None
             time_signs.add(canonical_time_convention(record.get("time_convention")))
-        if not any(records) or len(directions) > 1 or len(time_signs - {None, ""}) > 1:
+        time_signs -= {None, ""}
+        if len(directions) > 1 or len(time_signs) > 1:
             return None
+        if not any(records):
+            references = [grid._declared_scalar_metadata("phase_reference") for grid in grids]
+            if (keeps_reference and is_vehicle_reference(references[0])
+                    and len({" ".join(text.split()).casefold() for text in references}) == 1):
+                return None
+            record = {"schema": "grim.phase-center-translation.v1",
+                      "direction_convention": COMING_FROM_DIRECTION_CONVENTION}
+            if time_signs <= {"+jwt", "-jwt"} and time_signs:
+                record["time_convention"] = f"exp({time_signs.pop()})"
+            return json.dumps(record, sort_keys=True)
         shared = dict(next(filter(None, records)))
         for key in ("last_offset_m", "total_offset_m", "source_elevation_convention"):
             if any(record.get(key) != shared.get(key) for record in records):
@@ -928,6 +946,19 @@ class GridMetadataMixin:
         if time_convention:
             shared["time_convention"] = time_convention
         return json.dumps(shared, sort_keys=True)
+
+    @classmethod
+    def _shared_range_law(cls, grids):
+        """The first input's range-phase declarations in ``extra`` if all inputs declare that law."""
+        from GRIM_Backend.datasets.phase_conventions import declared_range_phase_sign
+        if len(grids) > 1:
+            try:
+                signs = {declared_range_phase_sign(grid) for grid in grids}
+            except ValueError:
+                return {}
+            if len(signs) > 1 or None in signs:
+                return {}
+        return {key: copy.deepcopy(grids[0].extra[key]) for key in cls._RANGE_LAW_KEYS if key in grids[0].extra}
 
     def _response_independent_extra(self):
         """Preserve ancillary models for transforms; drop response-bound claims.
@@ -1176,11 +1207,34 @@ class GridMetadataMixin:
             self._invalidate_assembly_sampling_hash(extra, coordinate_change)
         if not preserve_angular_contract:
             extra.pop("assembly_angular_coordinate_contract", None)
-            self._forget_phase_center_offsets(extra)
-        if coordinate_change == "swap-elevation-azimuth":
-            # The swapped angles no longer turn about the body's Z axis.
-            extra.pop("phase_center_translation_json", None)
+            if coordinate_change == "swap-elevation-azimuth":
+                self._note_swapped_axes(extra)
+            else:
+                self._forget_phase_center_offsets(extra)
         return extra
+
+    @staticmethod
+    def _note_swapped_axes(container):
+        """Say in each text that declares body axes that its angles were swapped, or swapped back."""
+        note = f"; {SWAPPED_AXES_NOTE}"
+
+        def swapped(value):
+            text = np.asarray(value)
+            text = str(text.reshape(-1)[0]).strip() if text.size == 1 else ""
+            return text.replace(note, "") if note in text else text and text + note
+
+        for key, start in (("phase_reference", ""), ("complex_field_domain", GHOST_2D_FIELD_DOMAIN)):
+            text = swapped(container.get(key, ""))
+            if text and text.startswith(start):
+                container[key] = text
+        key = "phase_center_translation_json"
+        if key in container:
+            try:
+                record = json.loads(str(np.asarray(container[key]).reshape(()).item()))
+                record["direction_convention"] = swapped(record["direction_convention"])
+                container[key] = json.dumps(record, sort_keys=True)
+            except (KeyError, TypeError, ValueError):
+                container.pop(key)
 
     @staticmethod
     def _forget_phase_center_offsets(extra):
@@ -1286,6 +1340,9 @@ class GridMetadataMixin:
 
 
                     extra.pop(key, None)
+            for key in self._RANGE_LAW_KEYS:
+                extra.pop(key, None)
+            extra.update(self._shared_range_law(sources))
             translation = self._shared_phase_center_translation(sources)
             if translation is None:
                 extra.pop("phase_center_translation_json", None)

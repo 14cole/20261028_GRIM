@@ -189,16 +189,6 @@ def close_near_process_pool(wait=True):
             _close_locked(wait=wait)
 
 
-def near_process_pool_info():
-    """Size, use count and worker process ids of the live persistent pool."""
-    with _PERSISTENT_LOCK:
-        executor = _PERSISTENT['executor']
-        processes = getattr(executor, '_processes', None) or {}
-        return dict(alive=executor is not None, size=int(_PERSISTENT['size']),
-                    uses=int(_PERSISTENT['uses']), created=int(_PERSISTENT['created']),
-                    pids=sorted(int(pid) for pid in list(processes)))
-
-
 def persistent_pool_idle_bytes(size=None):
     """Resident bytes of ``size`` idle workers (default: the live pool)."""
     if size is None:

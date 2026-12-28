@@ -85,7 +85,9 @@ storage, so both operations respect the automatic result-storage allowance.
 
 Buttons wrap to fit the available width. Legend, Auto Plot, Auto Scale, Hold,
 and Clear share the **Plot Tools** row with Dataset Operations, Export Plot,
-and the active view's Settings button aligned on the right. Hold and trace markers are disabled for ISAR and Composite; the parameter slider remains available. The selected tab has a filled
+and the active view's Settings button aligned on the right. Hold and trace markers are disabled for ISAR and Composite; the parameter slider remains available. With **Hold**, the slider
+replaces only the curves that it added last. They keep their colors from step to step,
+and the held curves stay. The selected tab has a filled
 background. Parameter lists use plain row highlights without an additional
 colored selection marker. With **Auto Plot** on, selecting, deselecting, or
 deleting datasets redraws the plot, and it is blank while no dataset is selected.
@@ -107,7 +109,7 @@ unsaved datasets. **Load → Storage** contains result-storage options and
 storage usage/cleanup; automatic RAM/disk handling remains the default.
 
 The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes building a vehicle
-from a body, wings, points and lines, and saving it as a reusable recipe. The
+from a body, 3-D parts, points and lines, and saving it as a reusable recipe. The
 [PO solver guide](PO_SOLVER.md) describes computing the response of a body from its
 surface mesh.
 
@@ -135,11 +137,33 @@ guides. Both stay collapsed until requested. The coordinate box and slider snap
 to native samples; clicking the I/Q curve or a linked plot selects the same
 coordinate. The default colormap is Turbo and follows the sweep coordinate.
 Start/end symbols and arrows show acquisition order, not elapsed time.
+The legend stands beside the plot, where it covers no sample, and can be dragged.
+Its head holds what all entries have in common; each entry names only the rest.
+The other views of Phase Analysis and those of **Polarization** have their
+legends beside the plot, too. With **Hold**, each entry names its dataset. In
+Magnitude + phase, a magnitude curve has the color of its wrapped phase below;
+in Frequency phase-slope fit, a residual has the color of its phase above. In
+Phase residual A − B, an entry names dataset B as well if the curves differ in it.
 
 Use **Hide settings** / **Show settings** in the analysis header to toggle its controls while
 keeping the current plot and I/Q cursor active. Expanded controls scroll when
 needed so the plot retains usable space. Hiding settings preserves your
 selected view and option values.
+
+Dataset A and Reference B stay as chosen in **Options** while they are selected
+in the dataset table. If both are the same dataset, **Update** chooses another
+Reference B. **Update** also takes the channel and the other coordinates from the
+parameter lists. They hold for every Dataset A, also with another unit or azimuth
+numbering. If it does not have them, the nearest coordinate or its first channel
+is shown, and the line above the plot says so. With **Hold**, another Dataset A,
+Reference B, channel, or coordinate adds a curve. A and B are compared at the
+samples that both have. If there are none, as with steps of 8.0, 8.2 and of 8.1,
+8.3 GHz, the line above the plot says that there is nothing to compare. It also
+says so if one of them has no data or no phase there. A view of the phase or of
+I/Q that shows only Dataset A says if A has none.
+
+If a phase or polarization analysis is unavailable, the line above the plot says
+why, and the previous plot is cleared. With **Hold**, the curves of this view stay.
 
 - **I/Q trajectory** shows real versus imaginary complex field. Radius is
   amplitude; squared radius is the dataset's linear RCS, scattering width, or
@@ -236,13 +260,15 @@ frequency_unit,polarization,rcs_linear_quantity,rcs_log_unit,
 angular_coordinate_system,great_circle_coordinate_convention,
 angular_roll_deg,angular_tilt_deg,polarization_basis,time_convention,
 phase_reference,phase_wrap,[direction_convention,phase_center_offset_m],
-[magnitude column(s)],[phase_deg]
+[range_phase_convention,complex_field_domain],[magnitude column(s)],[phase_deg]
 ```
 
 `direction_convention` and `phase_center_offset_m` (three numbers: total body
 x, y, z offset) are written only for data moved with **Phase Center**. They keep
-the body axes that an ISAR image needs. The simple CSV layout has no metadata
-columns and leaves them out.
+the body axes that an ISAR image needs. `range_phase_convention` and
+`complex_field_domain` are written only with phase, for data that declares them.
+They decide on which side of the range origin a return appears. The simple CSV
+layout has no metadata columns and leaves all of them out.
 
 The four angular frame columns are kept for schema compatibility only. GRIM
 writes `conic`, a blank convention, and zero roll/tilt, and ignores their
@@ -673,15 +699,20 @@ range-phase declarations.
 ISAR and Composite place scatterers in the body axes a dataset declares: +X
 toward azimuth 0° and +Y toward azimuth 90°, the axes that **Phase Center** uses.
 This applies to GHOST 2-D and BoR fields, Assembly and other vehicle-frame 3-D
-responses, SENTRi files, and any dataset moved with Phase Center. Composite and
+responses, SENTRi files, and any dataset moved with Phase Center. **Range Cal**
+keeps the axes that the DUT declares; swapping elevation and azimuth ends the
+declaration, and swapping back restores it. **Phase Center** follows the range
+law that a dataset declares, or its time convention if it declares none, so a
+mirrored law moves the same way in the body. Composite and
 wide-aperture axes are then labeled **Body X → azimuth 0°** and **Body Y →
 azimuth 90°**; narrower sectors keep cross-range and range labels at their
-acquired azimuth. Assembly CAD axes (+x right, +y nose) are the same body turned
-90° when the nose is at azimuth 0°: rotate a CAD overlay by −90° to match. With
-the nose at azimuth N, rotate it by N − 90°. Datasets without such a declaration
-keep the cross-range/down-range frame at azimuth 0°, which assumes the opposite
-azimuth direction; use Flip X or Flip Y if a known scatterer appears mirrored.
-A mask saved on an image with a different body frame is not loaded.
+acquired azimuth. The x and y axes of a mesh in Assembly are these body
+axes when the mesh's +y is at azimuth 90°, as in a file that was solved from that
+mesh. With +y at azimuth N, rotate a CAD overlay by N − 90° to match. Datasets
+without such a declaration keep the cross-range/down-range frame at azimuth 0°,
+which assumes the opposite azimuth direction; use Flip X or Flip Y if a known
+scatterer appears mirrored. A mask saved on an image with a different body frame
+is not loaded.
 
 Flip X applies only to ISAR cross-range and is disabled on Az. vs D.R., whose
 horizontal coordinates remain acquired azimuths. Flip Y mirrors the range
@@ -692,7 +723,7 @@ the dataset's phase-reference origin.
 Down-range on Az. vs D.R. is positive away from the radar, as in the Time Gate: a
 scatterer nearer to the radar than the phase-reference origin has a negative
 range. This includes GHOST 2-D files, which earlier versions drew the other way
-round. If you turned on Flip Y to correct them, turn it off.
+around. If you turned on Flip Y to correct them, turn it off.
 
 Fast PFA is the interactive narrow-look path; Accurate Cartesian PFA removes
 the remaining range-curvature approximation for supported apertures. Both are
@@ -870,40 +901,6 @@ interpolation axes are emitted as compact hard-coded
 `numpy.linspace(start, stop, count)` expressions only when that expression
 reproduces every float64 value exactly.
 
-The `GRIM_Backend.isar.bpde` module provides named implicit dictionaries, cross-component coherence
-screening, and residual-constrained complex BPDN that returns every component
-phase history and the residual. Its direct point-scatterer dictionary is a
-bounded reference operator for small problems: phase blocks are
-reused only inside explicit cell, payload-byte, and block-count budgets, and an
-uncached oversized iterative solve is gated both per dictionary and in
-aggregate unless the caller deliberately opts in. The BPDN solve is internally
-amplitude-normalized and reports convergence only after both scaled feasibility
-and primal/dual fixed-point checks pass. PDHG steps use a certified operator-norm
-upper bound (the tighter safe dense bound when available), while the power-method
-value remains a diagnostic only. Workload gates include normalization,
-identifiability sampling, norm estimation, solver, diagnostic, and final
-reconstruction passes.
-The identifiability report samples atom-to-atom
-coherence; it is not a proof that component spans are distinguishable and can
-miss an omitted duplicate atom. Reviewed dictionaries and stronger
-sparsity-/span-aware certification remain mandatory before physical removal
-claims.
-BPDE is intentionally not exposed as a generic GUI cleanup button. A
-target/support/cavity name has no classification power by itself; dictionaries
-must be physically justified, distinguishable, and validated against
-target-only, contaminant-only, combined, and measured cases.
-The `GRIM_Backend.isar.repeats` module uses explicit acquisition IDs and timestamps
-to screen for outliers across repeated measurements. It
-does not overload azimuth as slow time and does not delete or label candidates
-as birds. Recognized two-way range-phase declarations must agree across sweeps.
-Missing, placeholder, and producer-specific unrecognized declarations are
-recorded as assumptions and warnings; a definite opposite sign is still rejected.
-Repeat loading is preallocated, robust statistics use bounded scratch blocks,
-and both stack creation and screening fail before allocation when their
-estimated retained result exceeds `maximum_working_bytes` (or the
-`GRIM_REPEAT_WORKING_SET_MB` workstation limit). `axis_tolerance` is an
-absolute tolerance in the already-matched declared axis units; for example,
-datasets declared in GHz receive a GHz tolerance, not an Hz tolerance.
 The reusable ISAR preprocessing cache is byte-bounded and synchronized so
 independent headless image formations may run concurrently.
 Small interpolation geometry plans share an additional 8 MiB LRU cache; blocks
@@ -919,13 +916,19 @@ cap; the application, raw source arrays and plotting also consume memory.
 **Azimuth ranges and the seam.** Crop, statistics, Sector Stats, RF Compare, CDF
 sectors, Measure means, PPT statistics and ISAR share one rule. A range runs from start up to stop, so 350 to 10,
 or -10 to 10 on a 0–359 axis, passes through the seam. A difference between two
-angles is the shortest way round. A direction stored twice, such as 0 and 360
+angles is the shortest way around. A direction stored twice, such as 0 and 360
 degrees, counts once: its first sample is used, and the repeat only fills cells
 that the first one is missing. Maximum and minimum use both samples, and GRIM
 says when the two differ by more than 0.1 dB. This holds for a sector as well:
 0 to 10 also uses a look stored at 360. An axis longer than one turn passes
-directions again, and there every look counts. RF Compare always uses the first
-look of each direction. Stored coordinates and their order never change.
+directions again, and there every look counts. Stored coordinates and their order
+never change.
+
+A plot of several datasets matches directions too: beside an active dataset from
+0 to 355, a look that another file stores at -10 appears at 350. The axis keeps
+the numbers of the active dataset. A direction, frequency or elevation that the
+other file does not have stays out. An axis longer than one turn is matched by its
+stored numbers.
 
 Crop follows the same rule: 90 to −90 keeps the rear half of a −180 to 180 sweep,
 and −90 to 90 keeps the front. The status line, the history, and the result of a
@@ -1051,23 +1054,23 @@ Scripts that need the strict behavior can pass `seam_conflict="error"` to
 
 ## Assembly
 
-Assembly holds the vehicle as one list of parts: the body, wings and fins, and the
-point and line features of the placement CSVs. **+ Add part** adds one, clicking a
+Assembly holds the vehicle as one list of parts: the body, 3-D parts such as an
+inlet or latches, and line expansions. **+ Add part** adds one, clicking a
 part shows its settings, a message names the next thing to fill in, and **Build
 vehicle** checks everything and saves the result. The
 [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes each step; this section
-covers the file formats, checks and limits. Whole-response arithmetic and display
-visibility remain available from **Combine datasets** as an advanced secondary
-window, so a point or line coupon cannot be confused with a complete platform
-response. The 3-D view remains visible beside the list and uses the vehicle CAD
-frame: `+x` right, `+y` nose, and `+z` up.
+covers the file formats, checks and limits. To add complete responses together, use
+**Coherent +** or **Incoherent +** in the **Plotting** tab. The 3-D view remains
+visible beside the list and uses the vehicle CAD frame: `+x` right, `+y` nose, and
+`+z` up.
 
-The feature form uses the exact strict CSV contracts used by GHOST's local and
-unattended/HPC feature workflow; the GUI does not translate another format.
-The header is followed directly by data rows—do not add a units row or comment
-row. Choose the shared units at the top of the tab. A single point CSV can
-contain all point families and a single line CSV can contain every ordered line
-chain. The form displays an example and can save either blank template:
+Points come from a CSV, in the units at the top of the tab, with one row per point. A line
+expansion has the columns `line, x, y, z` and a 2-D response. A 3-D part has a response that stays
+where it was solved, or a copy of it at each point of a CSV with the columns `x, y, z, angle`.
+
+For the build GRIM writes the points and the lines of all parts to two files of its own, with
+the directions that it took from the surface. GHOST's local and unattended/HPC feature workflow
+reads them too. The header is followed directly by data rows, without a units or comment row:
 
 ```csv
 placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z
@@ -1077,18 +1080,18 @@ placement_id,dataset_id,x,y,z,nx,ny,nz,roll_x,roll_y,roll_z
 line_id,dataset_id,segment_index,x1,y1,z1,x2,y2,z2,n1x,n1y,n1z,n2x,n2y,n2z
 ```
 
-The 3-D view parses those same CSVs and shows their locations with the selected
+The 3-D view shows the locations with the selected
 surface mesh or embedded BoR profile before an output path or response mapping
 is required. It is visual QA only.
-Unticking **Use** on a part, or on a single placement under **Checks and options →
+Unchecking **Use** on a part, or on a single placement under **Checks and options →
 Single points and lines**, omits it from the view, physical validation, response
 loading, and build; a left-out part does not need a response file.
-This live selection survives a rescan of the same CSV for IDs that still exist,
-while new IDs default enabled and choosing a different CSV resets the choice.
+When the CSV of a part is read again, a copy or line that was left out stays left out if it is
+still at its place.
 Use **Find feature** to filter by instance ID, dataset ID, or mapped response;
 filtering never changes membership. **Copy full selection** records the exact
 enabled/disabled configuration even when the on-screen summary is shortened.
-Use **File → Save** to save the body, wings, CSVs, response
+Use **File → Save** to save the body, 3-D parts, CSVs, response
 mappings, tolerances, validation profile, and exact
 membership as one portable
 `.assembly.json` trade-study variant. Paths are stored relative to the recipe
@@ -1096,12 +1099,11 @@ when possible. Loading a recipe warns when an input is missing or has changed;
 it never silently treats changed bytes as the saved configuration. Loading a
 different recipe or closing GRIM with recipe edits presents **Save / Discard /
 Cancel**, so a trade-study configuration is not silently lost. Recipes are saved
-as version 10; versions 5 to 9 still load. Recipes retain the exact study samples.
+as version 12; versions 5 to 11 still load. Recipes retain the exact study samples.
 If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting
-mesh or host declaration and publishes a zero feature-only sibling. Wings can also
-be built with no body, on frequencies and angles entered in the form.
+mesh or host declaration and publishes a zero feature-only sibling.
 The selected clean-body `.grim` is preflighted before it receives a ready check.
 An embedded BoR response may supply its own preview geometry; an external 3-D
 body with enabled features requires its matching surface mesh. A malformed ZIP or incomplete GRIM
@@ -1161,16 +1163,15 @@ enabled, a body temporarily uses the Fast proxy while it is dragged and then
 returns to the selected detail. The status line reports displayed versus
 source facet counts.
 
-Use the always-visible **Combine datasets** button to open the tree. Its **Show**
-controls and global **Show All** affect preview artists
-only. They do not include or exclude a feature from the electromagnetic
-assembly; that membership is controlled only by **Use** in the parts list. A body mesh used for shadowing is likewise kept at full
+The eyes in the parts list hide parts in the 3-D view only. They do not include or
+exclude a feature from the electromagnetic assembly; that membership is controlled
+only by **Use** in the parts list. A body mesh used for shadowing is likewise kept at full
 physics resolution even if its display is sampled or decimated. Display units, body
 style, opacity, facet detail, and faster rotation never reinterpret an input
 CSV/STL or modify placement validation, shadowing, or the assembled RCS.
 
-Point datasets require compatible 3-D feature-minus-skin channels (VV, HH, and
-reciprocal cross-polarization where used). Line datasets require the TE and TM
+A 3-D part at points requires compatible 3-D feature-minus-skin channels (VV, HH, and
+reciprocal cross-polarization), at all azimuths. Line datasets require the TE and TM
 2-D feature-minus-skin responses consumed by line expansion. No "delta" tag or
 declaration is needed: any response with compatible units, conventions, and
 grids is accepted. New assemblies use **General body —
@@ -1208,16 +1209,6 @@ Assembly is a coherent first-order reduced model. Production confidence still
 requires representative clean/featured full-wave comparisons for each feature
 family and the intended host/material/curvature/aspect envelope.
 
-**Edit…** opens the point or line placement table. Add, duplicate,
-delete, and undo/redo rows; generate point rows/circles, distribute points by
-arclength along an open or closed path, or replace a line with
-ordered polyline vertices. Repeat the first vertex to close a boundary. Select
-rows for **Derive normals** (coordinates preserved) or **Snap + normals**
-(coordinates explicitly moved). Inspect the changes and save the CSV. Click a visible point
-or line in the 3-D view to select its row; selecting an editor row focuses its saved
-preview. Unsaved coordinates are refreshed in 3-D after saving and previewing.
-The editor accepts at most 10,000 rows / 16 MiB and keeps bounded undo history.
-
 New embedded-BoR selections enable shadowing and can generate a revolved
 shadow surface without an external mesh. Its radial sag is bounded by one
 quarter of the active skin tolerance; its azimuthal normal rotation is bounded
@@ -1233,28 +1224,16 @@ intrinsic angular or frequency structure.
 After saving, **Results** shows the RCS of the whole vehicle and of each part
 along azimuth, at an exact stored frequency, elevation and channel. A table ranks
 the parts by their average over the chosen angles, with peak and median, and says
-how the vehicle's average changes when a part is left out. A part is one wing, or
-all placements that share a response. Averages and medians are taken in m² and
-weighted by angle. The part curves are computed again from the built plan, on a
+how the vehicle's average changes when a part is left out. A part is one 3-D part,
+one gap around the body, or all placements that share a response. Averages and medians
+are taken in m² and weighted by angle. The part curves are computed again from the built plan, on a
 worker, and are only shown when body and parts add up to the saved vehicle. The RCS
 of all added parts together is `4π|ΔF|²`; it is not the dB difference between total
 and body, which **Show the change from the body alone** draws instead. Saved results
-can be added for comparison. Use the plot toolbar to save a figure. Advanced tree
-builds likewise run on a cancellable worker with a capacity check. Their
-default is Strict axes. Every mode matches the same azimuths numbered a turn apart,
-such as -180 to 180 and 0 to 360. Intersect keeps only exact shared samples and the build
-summary states "N of M samples kept" for each input; a lone `HV` label is
-matched to a lone `VH` label (reciprocity) and the alias is recorded, while an
-input holding both cross-pols is matched exactly. Interpolate is only for
-Power + children and resamples their power, never their I/Q. It leaves out values
-beyond any input's range or in a hole of its sweep (two or more samples missing
-next to regular steps), and the build summary says how many. Untagged leaves
-default to Power +; a dataset tagged `combine_role=coherent` (including every
-GRIM coherent-subtract delta) defaults to Field +. The build summary also
-flags a Power + leaf that carries complete phase, a Field + contributor whose
-phase is identically 0, and phase-reference or polarization-basis differences
-between Field + contributors. Opposite declared time conventions
-(`exp(+jωt)` vs `exp(-jωt)`) stop a Field + build and a coherent subtraction.
+can be added for comparison. Use the plot toolbar to save a figure.
+
+Opposite declared time conventions (`exp(+jωt)` vs `exp(-jωt)`) stop a coherent sum
+or subtraction.
 
 GHOST 2-D `amplitude_version` is provenance, not an eligibility requirement.
 Subtraction uses the supplied complex samples even with mixed or absent
@@ -1452,6 +1431,9 @@ The GHOST tab loads the authoritative backend from
 `tools/GHOST/ghost_backend`. `GHOST_BACKEND_PATH` remains an optional development
 override. Solver exports are routed into GRIM's existing dataset loader.
 
+The PO Solver and Assembly tabs have their calculations in `GRIM_Backend/po/calculation` and
+`GRIM_Backend/assembly/calculation`, which use the solvers and fields of that backend.
+
 ## FREDDY integration
 
 The FREDDY tab loads the authoritative planar-material tool from
@@ -1544,11 +1526,10 @@ machine-readable replay check is required.
 
 ## Dataset files
 
-Files can be dropped onto the main dataset table or the Assembly tree. The
-shared loader accepts `.grim`, native flat `.csv`, SENTRi `.csv`/`.txt`, CST
-`.csv`/`.cst_data`, theta/phi `.txt`, `.out`, Pioneer `.pio`/`.cmplx_di`,
-legacy `.ptm`, and Xpatch `.ss` files. Folder and headless loads use the same
-extension registry.
+Files can be dropped onto the main dataset table. The shared loader accepts
+`.grim`, native flat `.csv`, SENTRi `.csv`/`.txt`, CST `.csv`/`.cst_data`,
+theta/phi `.txt`, `.out`, Pioneer `.pio`/`.cmplx_di`, legacy `.ptm`, and Xpatch
+`.ss` files. Folder and headless loads use the same extension registry.
 
 Text tables are read as UTF-8 (with or without a byte-order mark) or as UTF-16
 when the file starts with a UTF-16 byte-order mark. Any other encoding (for

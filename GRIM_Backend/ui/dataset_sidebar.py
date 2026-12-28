@@ -14,15 +14,14 @@ from PySide6.QtWidgets import (
     QToolButton, QVBoxLayout, QWidget,
 )
 
-from GRIM_Backend.assembly.tree import MIME_BRANCH, MIME_DATASET
 from GRIM_Backend.ui.coordinate_list import CoordinateListView
 from GRIM_Backend.ui.widgets import ClickableLabel, CollapsibleSection, accept_as_copy
+
+MIME_DATASET = "application/x-grim-dataset"     # rows that are dragged within the table
 
 
 class DatasetTable(QTableWidget):
     files_dropped = Signal(list)
-    # branch_name: str, list of (name: str, grid: RcsGrid | None) tuples
-    assembly_branch_dropped = Signal(str, list)
     rows_reordered = Signal()
     delete_requested = Signal()
 
@@ -32,7 +31,6 @@ class DatasetTable(QTableWidget):
         self.setDragDropMode(QAbstractItemView.DragDrop)
         self.setDragEnabled(True)
         self.setDropIndicatorShown(True)
-        self._pending_drag_data: tuple | None = None  # (name, RcsGrid|None)
         self._pending_drag_rows: list[int] = []
 
     def keyPressEvent(self, event) -> None:
@@ -46,28 +44,20 @@ class DatasetTable(QTableWidget):
         rows = sorted({item.row() for item in self.selectedItems()})
         if not rows:
             return
-        entries = []
-        for row in rows:
-            name_item = self.item(row, 0)
-            if name_item is not None:
-                entries.append((name_item.text(), name_item.data(Qt.UserRole)))
-        if not entries:
+        names = [self.item(row, 0).text() for row in rows if self.item(row, 0) is not None]
+        if not names:
             return
-        self._pending_drag_data = entries  # list of (name, RcsGrid|None)
         self._pending_drag_rows = rows
         mime = QMimeData()
-        mime.setData(MIME_DATASET, QByteArray(entries[0][0].encode("utf-8")))
+        mime.setData(MIME_DATASET, QByteArray(names[0].encode("utf-8")))
         drag = QDrag(self)
         drag.setMimeData(mime)
         drag.exec(Qt.CopyAction | Qt.MoveAction)
-        self._pending_drag_data = None
         self._pending_drag_rows = []
 
     def dragEnterEvent(self, event) -> None:
         mime = event.mimeData()
         if event.source() is self:
-            event.acceptProposedAction()
-        elif mime.hasFormat(MIME_BRANCH):
             event.acceptProposedAction()
         elif mime.hasUrls():
             accept_as_copy(event)
@@ -77,8 +67,6 @@ class DatasetTable(QTableWidget):
     def dragMoveEvent(self, event) -> None:
         mime = event.mimeData()
         if event.source() is self:
-            event.acceptProposedAction()
-        elif mime.hasFormat(MIME_BRANCH):
             event.acceptProposedAction()
         elif mime.hasUrls():
             accept_as_copy(event)
@@ -91,13 +79,7 @@ class DatasetTable(QTableWidget):
             self._reorder_to_drop(event)
             event.acceptProposedAction()
             return
-        if mime.hasFormat(MIME_BRANCH):
-            src = event.source()
-            if hasattr(src, "_pending_branch_data") and src._pending_branch_data:
-                branch_name = bytes(mime.data(MIME_BRANCH)).decode("utf-8")
-                self.assembly_branch_dropped.emit(branch_name, src._pending_branch_data)
-            event.acceptProposedAction()
-        elif mime.hasUrls():
+        if mime.hasUrls():
             paths = [u.toLocalFile() for u in mime.urls() if u.isLocalFile()]
             if paths:
                 self.files_dropped.emit(paths)

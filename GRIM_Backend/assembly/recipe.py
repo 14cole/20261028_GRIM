@@ -4,8 +4,9 @@ Form values and preflight policies are resolved lazily from the Qt-free model.
 """
 from __future__ import annotations
 
-from GRIM_Backend.assembly.wings import normalize_wings
-from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_response_settings, parse_nose_azimuth, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
+from GRIM_Backend.assembly.gaps import RING_FILES, normalize_rings, ring_files
+from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files
+from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_point_sources, normalize_response_settings, parse_body_turn
 
 import json
 import os
@@ -66,7 +67,6 @@ def _recipe_source_items(
     from GRIM_Backend.assembly.model import (
         _clean_path,
     )
-    from GRIM_Backend.assembly.wings import wing_section_files
     items: list[tuple[str, str | None, str]] = [
         ("base_grim", None, _clean_path(values.base_grim)),
         ("surface_mesh", None, _clean_path(values.surface_mesh)),
@@ -82,21 +82,22 @@ def _recipe_source_items(
         for dataset_id, path in sorted(values.line_datasets.items())
     )
     items.extend(
-        ("wing_section", section, _clean_path(path))
-        for section, path in wing_section_files(values.wings)
+        ("gap_response", which, _clean_path(path)) for which, path in ring_files(values.rings)
+    )
+    items.extend(
+        ("part_response", name, _clean_path(path)) for name, path in piece_files(values.pieces)
     )
     return tuple(item for item in items if item[2])
 
-def _with_section_paths(wings, convert) -> list[dict[str, Any]]:
-    """Checked wing records with every section path converted."""
+def _with_ring_paths(rings, convert) -> list[dict[str, Any]]:
+    """Checked records of the gaps around the body with both paths converted."""
 
-    return [
-        {**wing, "sections": [
-            {**section, "geometry": convert(section["geometry"])}
-            for section in wing["sections"]
-        ]}
-        for wing in normalize_wings(wings)
-    ]
+    return [{**ring, **{key: convert(ring[key]) for key in RING_FILES}} for ring in normalize_rings(rings)]
+
+def _with_piece_paths(pieces, convert) -> list[dict[str, Any]]:
+    """Checked records of the 3-D parts with every path converted."""
+
+    return [{**piece, "response": convert(piece["response"])} for piece in normalize_pieces(pieces)]
 
 def feature_assembly_recipe_payload(
     values: FeatureAssemblyValues,
@@ -139,7 +140,7 @@ def feature_assembly_recipe_payload(
         "point_response_settings": normalize_response_settings(values.point_response_settings, "point"),
         "line_response_settings": normalize_response_settings(values.line_response_settings, "line"),
         **{key: getattr(values, key) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
-        "nose_azimuth_deg": parse_nose_azimuth(values.nose_azimuth_deg),
+        "body_turn_deg": parse_body_turn(values.body_turn_deg),
         "base_grim": relative(values.base_grim),
         "output_grim": relative(values.output_grim),
         "coordinate_units": str(values.coordinate_units),
@@ -178,7 +179,12 @@ def feature_assembly_recipe_payload(
         "excluded_line_ids": sorted(
             str(value) for value in values.excluded_line_ids
         ),
-        "wings": _with_section_paths(values.wings, relative),
+        "rings": _with_ring_paths(values.rings, relative),
+        "pieces": _with_piece_paths(values.pieces, relative),
+        **{key: {
+            name: {**source, "path": relative(source["path"])}
+            for name, source in sorted(normalize_point_sources(getattr(values, key)).items())
+        } for key in ("point_sources", "line_sources")},
     }
 
     manifest: list[dict[str, Any]] = []
@@ -324,10 +330,10 @@ def read_feature_assembly_recipe(
             f"Not a {FEATURE_RECIPE_SCHEMA!r} Assembly recipe."
         )
     version = payload.get("version")
-    if type(version) is not int or version not in range(5, FEATURE_RECIPE_VERSION + 1):
+    if type(version) is not int or version != FEATURE_RECIPE_VERSION:
         raise ValueError(
-            f"Unsupported Assembly recipe version {version!r}; this GRIM build "
-            f"supports versions 5 to {FEATURE_RECIPE_VERSION}."
+            f"{source.name} was saved by another version of GRIM (recipe version {version!r}, and this one "
+            f"reads {FEATURE_RECIPE_VERSION}). Put the vehicle together again."
         )
     name = payload.get("name")
     variant = payload.get("variant")
@@ -361,6 +367,16 @@ def read_feature_assembly_recipe(
         "line_datasets",
         "excluded_point_placement_ids",
         "excluded_line_ids",
+        "point_response_settings",
+        "line_response_settings",
+        "study_frequencies_ghz",
+        "study_azimuths_deg",
+        "study_elevations_deg",
+        "body_turn_deg",
+        "rings",
+        "pieces",
+        "point_sources",
+        "line_sources",
     }
     missing = sorted(required - set(raw_values))
     if missing:
@@ -427,24 +443,10 @@ def read_feature_assembly_recipe(
     line_paths = _recipe_string_mapping(
         raw_values["line_datasets"], "line_datasets"
     )
-    line_settings = raw_values.get("line_response_settings", {})
-    # Old recipes used empirical phase offsets and a fade toward edge-on looks,
-    # even if no response settings were saved. Write those values out, so that a
-    # saved vehicle keeps its result under today's defaults.
-    if version < 10:
-        if not isinstance(line_settings, Mapping) or any(
-            not isinstance(item, Mapping) for item in line_settings.values()
-        ):
-            raise ValueError("Line response settings must map IDs to objects.")
-        earlier = LEGACY_LINE_RESPONSE_DEFAULTS if version < 7 else VERSION_9_LINE_RESPONSE_DEFAULTS
-        line_settings = {
-            dataset_id: {**earlier, **line_settings.get(dataset_id, {})}
-            for dataset_id in set(line_paths) | set(line_settings)
-        }
     recipe_dir = source.parent
     values = FeatureAssemblyValues(
-        point_response_settings=normalize_response_settings(raw_values.get("point_response_settings", {}), "point"),
-        line_response_settings=normalize_response_settings(line_settings, "line"),
+        point_response_settings=normalize_response_settings(raw_values["point_response_settings"], "point"),
+        line_response_settings=normalize_response_settings(raw_values["line_response_settings"], "line"),
         base_grim=_recipe_absolute_path(raw_values["base_grim"], recipe_dir=recipe_dir),
         output_grim=_recipe_absolute_path(raw_values["output_grim"], recipe_dir=recipe_dir),
         coordinate_units=coordinate_units,
@@ -463,8 +465,8 @@ def read_feature_assembly_recipe(
         skin_phase_tol_deg=phase_tol,
         normal_tol_deg=normal_tol,
         allow_legacy_base_metadata=raw_values["allow_legacy_base_metadata"],
-        **{key: parse_study_samples(raw_values.get(key)) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
-        nose_azimuth_deg=parse_nose_azimuth(raw_values.get("nose_azimuth_deg")),
+        **{key: parse_study_samples(raw_values[key]) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
+        body_turn_deg=parse_body_turn(raw_values["body_turn_deg"]),
         require_feature_manifests=raw_values["require_feature_manifests"],
         require_body_mesh_certification=raw_values["require_body_mesh_certification"],
         base_dir=None,
@@ -483,10 +485,18 @@ def read_feature_assembly_recipe(
         excluded_line_ids=_recipe_id_set(
             raw_values["excluded_line_ids"], "excluded_line_ids"
         ),
-        wings=_with_section_paths(
-            raw_values.get("wings", []),
+        rings=_with_ring_paths(
+            raw_values["rings"],
             lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
         ),
+        pieces=_with_piece_paths(
+            raw_values["pieces"],
+            lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
+        ),
+        **{key: {
+            name: {**source, "path": _recipe_absolute_path(source["path"], recipe_dir=recipe_dir)}
+            for name, source in normalize_point_sources(raw_values[key]).items()
+        } for key in ("point_sources", "line_sources")},
     )
 
     current_sources = {
@@ -494,9 +504,7 @@ def read_feature_assembly_recipe(
         for role, dataset_id, path_value in _recipe_source_items(values)
     }
     warnings: list[str] = []
-    if version < 7 and line_settings:
-        warnings.append("Historical line phase settings were preserved (legacy defaults TM 166.9°, TE -9.2°). New assemblies use native TM 180°, TE 0°; review the response model to change this recipe.")
-    raw_manifest = payload.get("source_manifest", [])
+    raw_manifest = payload.get("source_manifest")
     if not isinstance(raw_manifest, list):
         raise ValueError("Assembly recipe source_manifest must be a list.")
     seen_manifest_keys: set[tuple[str, str | None]] = set()

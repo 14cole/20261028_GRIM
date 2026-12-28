@@ -22,7 +22,7 @@ The local trace uses an analytical cylindrical-wave expansion. It provides a ref
 
 ## Run the cylinders in GHOST
 
-Open a file from [geometries](geometries/) in the Geometry tab. Select **inches**, then use **2D monostatic → Find converged mesh automatically** at 4 and 10 GHz. The study uses incidence angles of 0°, 11°, 47°, 90°, 137° and 180°, with both polarizations. Rotation of an ideal circular cylinder leaves its monostatic scattering width unchanged.
+Open a file from [geometries](geometries/) in the Geometry tab. Select **inches**, then use **2D monostatic** with the **Automatic** mesh at 4 and 10 GHz. The study uses incidence angles of 0°, 11°, 47°, 90°, 137° and 180°, with both polarizations. Rotation of an ideal circular cylinder leaves its monostatic scattering width unchanged.
 
 | Geometry | What it checks |
 |---|---|

@@ -1,6 +1,6 @@
 """The PO solver tab: a mesh, its materials and the looks in; a response file out.
 
-The physics lives in ``ghost_backend.assembly.mesh_estimate``.
+The physics lives in ``GRIM_Backend.po.calculation.mesh_estimate``.
 """
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget,
 )
 
+from GRIM_Backend.assembly import status_colors
 from GRIM_Backend.assembly.model import (
     SURFACE_MESH_FILTER, SURFACE_MESH_SUFFIXES, UNIT_ABBREVIATIONS, UNIT_CHOICES, UNIT_SCALE_M,
 )
@@ -27,8 +28,9 @@ from GRIM_Backend.assembly.panel import _OperationWorker
 from GRIM_Backend.assembly.scene_picking import on_screen, surface_depth
 from GRIM_Backend.assembly.skin_view import for_the_view
 from GRIM_Backend.assembly.vehicle_ui import copy_dropped
-from GRIM_Backend.integrations.ghost import load_ghost_module
+from GRIM_Backend.geometry.surface import read_surface_blocks
 from GRIM_Backend.po.bounces import BounceChoice, BounceRow, RaySurvey
+from GRIM_Backend.po.calculation import coated_skin, estimate_advice, mesh_estimate, round_body
 from GRIM_Backend.po.entries import (
     METAL_COLOR, MaterialList, MeshChoice, ResultName, SamplesEntry,
 )
@@ -41,20 +43,20 @@ from GRIM_Backend.po.surveys import Survey, last_saved, native_path
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
-_WARNING, _ERROR = "color: #d97706;", "color: #d65a4a;"
+_ROUND_BODY = "#38bdf8"                     # its outline, on the mesh
 _REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the settings of GRIM
 
 # The line for the skin of a mesh without blocks, or of its coated part, and that of the rest.
 _BODY, _REST = "", "rest"
 
 
-def suggested_name(mesh, materials=(), area=""):
-    """The name of a result: the mesh, this solver, and the coatings on it."""
+def suggested_name(mesh, materials=(), area="", ghost=False):
+    """The name of a result: the mesh, this solver, with GHOST or not, and the coatings on it."""
     if not str(mesh).strip():
         return ""
     coats = list(dict.fromkeys(Path(file).stem for file in materials if file))
     part = [Path(area).stem] if area and coats else []
-    return "_".join([Path(mesh).stem, "po", *part, *(
+    return "_".join([Path(mesh).stem, "po", *["ghost"] * bool(ghost), *part, *(
         coats if len(coats) < 3 else [f"{len(coats)}_coatings"])])
 
 
@@ -63,10 +65,11 @@ class MeshSurvey(Survey):
 
     _turn = threading.Lock()
     blocks = None                           # {name: share of the skin} once it is read
-    shown = ()                              # (triangles, closed) of each block for the view
+    shown = ()                              # (triangles, closed, normal) of each block for the view
     size = None                             # in units of the mesh
     count = open_parts = 0
     good_to_ghz = math.inf                  # were the units meters
+    round_body = None                       # as GHOST can solve it, or False if there is none
     speeds = {}                             # (coated, one bounce only): estimate_advice.Speed
     _shape = None                           # what the trial looks need, until they are made
 
@@ -75,32 +78,31 @@ class MeshSurvey(Survey):
         super().__init__(*files)
 
     def _read(self, mesh):
-        advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
-        triangles, block, names = load_ghost_module(
-            "ghost_backend.geometry.surface").read_surface_blocks(mesh)
+        triangles, block, names = read_surface_blocks(mesh)
         area = np.linalg.norm(np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]), axis=1)
         share = np.bincount(block, weights=area, minlength=len(names)) / max(area.sum(), 1e-300)
         self.size, self.count = np.ptp(triangles.reshape(-1, 3), axis=0), len(triangles)
         self.shown = for_the_view(triangles, block, len(names))
         self.blocks = dict(zip(names, share.tolist()))
-        self._shape = advice.shape_of(triangles, cancel_check=self._stop.is_set)
+        self._shape = estimate_advice.shape_of(triangles, cancel_check=self._stop.is_set)
         self.open_parts = self._shape.open_part_count
         self.good_to_ghz = self._shape.coarse_above_ghz()
+        self.round_body = round_body.find_round_body(
+            self._shape.triangles, cancel_check=self._stop.is_set) or False
         self._try_looks()
 
     def _stopped(self):
         return self._held or self._stop.is_set()
 
     def _try_looks(self):
-        advice = load_ghost_module("ghost_backend.assembly.estimate_advice")
         for once in (False, True):
             for coated in (False, True):
                 if self._stopped():
                     return
                 if (coated, once) not in self.speeds:
-                    speed = advice.measured_speed(self._shape, coated=coated, bounces=1 if once else None,
-                                                  cancel_check=self._stopped)
+                    speed = estimate_advice.measured_speed(
+                        self._shape, coated=coated, bounces=1 if once else None, cancel_check=self._stopped)
                     self.speeds = {**self.speeds, (coated, once): speed}
         self._shape = None
 
@@ -123,9 +125,8 @@ class AreaSurvey(Survey):
     share, square_meters, warnings, shown = None, 0.0, (), ()
 
     def _read(self, mesh, area, units):
-        share, self.square_meters, self.warnings, triangles, skin = load_ghost_module(
-            "ghost_backend.assembly.mesh_estimate").coated_share(
-                mesh, area, units, cancel_check=self._stop.is_set)
+        share, self.square_meters, self.warnings, triangles, skin = mesh_estimate.coated_share(
+            mesh, area, units, cancel_check=self._stop.is_set)
         self.shown = for_the_view(triangles, skin, 2)       # bare, coated
         self.share = share
 
@@ -150,8 +151,6 @@ class PoSolverWorkspace(QWidget):
         self._settings = settings
         self.setObjectName("poSolver")
         self.setStyleSheet("QWidget#poSolverSide QLabel { border: none; background: transparent; }")
-        # Loading it checks every backend module, 50 ms each time.
-        self._rules = load_ghost_module("ghost_backend.assembly.estimate_advice")
         self._survey = self._area_survey = self._ray_survey = self._drawn = self._drawn_rays = None
         self._looked_at = ""                    # the mesh whose blocks can be hidden in the view
         self._thread = self._worker = self._running = None      # of the run that goes on
@@ -159,6 +158,7 @@ class PoSolverWorkspace(QWidget):
         self._waiting = None
         self._agreed = {}                       # the coatings that were chosen, {line: file}
         self._may_replace = None                # the file that was agreed to, as it was then
+        self._news = []                         # what was told of runs and files, one line each
         self._note = ""                         # what Plotting could not show of the plot
         self._dark = bool(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE]["is_dark"])
         splitter = _Splitter(Qt.Orientation.Horizontal, self)
@@ -181,6 +181,7 @@ class PoSolverWorkspace(QWidget):
         self.units.currentIndexChanged.connect(self.error.hide)
         self.units.currentIndexChanged.connect(self._look_at_files)
         self.flip_normals.toggled.connect(self._follow_rays)
+        self.round_body.toggled.connect(self._with_ghost)
         self.advanced.changed.connect(self._tell_the_looks)
         for signal in (self.advanced.changed, self.bounce_row.changed):
             signal.connect(self._follow_rays)
@@ -206,8 +207,7 @@ class PoSolverWorkspace(QWidget):
         body = self._group("1. Body", column)
         self.mesh = MeshChoice("Choose the surface mesh", SURFACE_MESH_FILTER, self)
         self.mesh.setToolTip(
-            "The whole outer skin as a closed STL, facet or Exodus mesh.\n"
-            "Leave out a wing that you add in Assembly, or it counts twice.")
+            "The whole outer skin as a closed STL, facet or Exodus mesh, with wings and fins.")
         body.addRow("Surface mesh", self.mesh)
         self.units = NoWheelComboBox(self)
         for label, value in UNIT_CHOICES:
@@ -220,12 +220,26 @@ class PoSolverWorkspace(QWidget):
         row.addWidget(self.mesh_size, 1)
         body.addRow("Mesh units", row)
         self.mesh_hint = self._hint("")
-        self.mesh_hint.setStyleSheet(_WARNING)
+        self.mesh_hint.setStyleSheet(f"color: {status_colors.todo()};")
         body.addRow(self.mesh_hint)
         self.flip_normals = QCheckBox("Flip mesh normals", self)
         self.flip_normals.setToolTip(
             "For a mesh with holes whose triangles face inward. A closed mesh needs no flip.")
-        body.addRow("", self.flip_normals)
+        self.show_normals = QCheckBox("Show normals", self)
+        self.show_normals.setToolTip(
+            "Colors the mesh in the 3-D view: blue where its normals point to you, red where they point "
+            "away. A body that is right is blue all around.")
+        self.flip_row = QWidget(self)
+        row = QHBoxLayout(self.flip_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        for box in (self.flip_normals, self.show_normals):
+            row.addWidget(box)
+            box.toggled.connect(self._show_the_normals)
+        row.addStretch(1)
+        self.flip_normals.clicked.connect(lambda: self.show_normals.setChecked(True))
+        body.addRow("", self.flip_row)
+        self.round_body = QCheckBox("Solve the round body with GHOST", self)
+        body.addRow("", self.round_body)
 
         skin = self._group("2. Material", column)
         self.materials = MaterialList(self)
@@ -278,7 +292,7 @@ class PoSolverWorkspace(QWidget):
         self.error = QLabel(side)
         self.error.setWordWrap(True)
         self.error.setTextFormat(Qt.TextFormat.PlainText)
-        self.error.setStyleSheet(_ERROR)
+        self.error.setStyleSheet(f"color: {status_colors.error()};")
         self.error.hide()
         outer.addWidget(self.error)
         self.run_time = self._hint("")
@@ -296,7 +310,7 @@ class PoSolverWorkspace(QWidget):
         self.runs.open_button.clicked.connect(self._choose_result)
         self.runs.use_button.clicked.connect(lambda: self._use(self.runs.current()))
         self.runs.remove_button.clicked.connect(self._remove)
-        self.runs.ticked.connect(self._plot_runs)
+        self.runs.plotted_changed.connect(self._plot_runs)
         self.runs.selected.connect(self._tell_the_run)
         outer.addWidget(self.runs, 1)
         return side
@@ -373,6 +387,11 @@ class PoSolverWorkspace(QWidget):
 
     def apply_application_palette(self, palette):
         self._dark = bool(palette.get("is_dark", True))
+        status_colors.follow(palette)
+        self.error.setStyleSheet(f"color: {status_colors.error()};")
+        for hint in (self.mesh_hint, self.area_hint):
+            if hint.styleSheet():               # a warning, and not only what the part covers
+                hint.setStyleSheet(f"color: {status_colors.todo()};")
         self.canvas.apply_theme(palette)
         self.materials.apply_application_palette(palette)
         self.runs.apply_application_palette(palette)
@@ -414,7 +433,7 @@ class PoSolverWorkspace(QWidget):
 
     def _propose_name(self):
         mesh = self.mesh.path()
-        self.output.propose(suggested_name(mesh, self._agreed.values(), self.area),
+        self.output.propose(suggested_name(mesh, self._agreed.values(), self.area, self.round_body.isChecked()),
                             Path(mesh).expanduser().parent if mesh else "")
 
     def _look_at_files(self):
@@ -498,8 +517,25 @@ class PoSolverWorkspace(QWidget):
         self.mesh_size.setToolTip(tip)
         self.mesh_hint.setText(said.strip())
         self._show_row(self.mesh_hint, bool(said))
-        self._show_row(self.flip_normals, bool(survey is not None and survey.open_parts)
+        self._show_row(self.flip_row, bool(survey is not None and survey.open_parts)
                        or self.flip_normals.isChecked())
+        self._show_the_normals()
+        none = survey is not None and survey.round_body is False
+        self.round_body.setEnabled(not none)
+        self.round_body.setToolTip(
+            "This mesh has no round body." if none else
+            "For a rocket or a missile. GHOST solves the body without its fins, and PO adds the fins.\n"
+            "This is closer near the nose and the tail, and takes longer.")
+        if none:
+            self.round_body.setChecked(False)
+
+    def _with_ghost(self):
+        """Whether GHOST solves the round body has changed."""
+        self.error.hide()
+        self._propose_name()
+        self._tell_the_skin()                   # the mesh may have been read just now
+        self._tell_the_looks()
+        self._draw_shape()
 
     def _tell_the_looks(self):
         survey, takes = self._survey, ""
@@ -509,7 +545,11 @@ class PoSolverWorkspace(QWidget):
         if speed and frequencies and azimuths and elevations:
             looks = len(azimuths) * len(elevations)
             seconds = speed.seconds(looks, len(frequencies))
-            words = self._rules.in_words(seconds)
+            if self.round_body.isChecked() and survey.round_body:
+                # The looks of the body alone take about as long as those of the whole mesh.
+                seconds = 2.0 * seconds + round_body.seconds_of(
+                    survey.round_body, frequencies, UNIT_SCALE_M[self.units.currentData()])
+            words = estimate_advice.in_words(seconds)
             takes = (f"Takes {'about ' if words[0].isdigit() else ''}{words} for {looks:,} "
                      f"look{'s' if looks > 1 else ''}.")
         elif survey is not None and survey.running():
@@ -553,7 +593,7 @@ class PoSolverWorkspace(QWidget):
         if self._other_materials() and not said:
             said, wrong = "The mesh has other blocks than before. Check the materials.", True
         self.area_hint.setText(said)
-        self.area_hint.setStyleSheet(_WARNING if wrong else "")
+        self.area_hint.setStyleSheet(f"color: {status_colors.todo()};" if wrong else "")
         self._show_row(self.area_hint, bool(said))
         self.part_button.setVisible(not blocks)
         self.part_button.setText("Another part\u2026" if self.area else "Coat only a part\u2026")
@@ -614,7 +654,8 @@ class PoSolverWorkspace(QWidget):
         rays = self.bounce_row.wanted.isChecked()
         if rays:                                # the rays go through it, and have colors of their own
             colors = dict.fromkeys(colors, METAL_COLOR)
-        drawn = (survey, units, tuple(colors.items()), part if len(area) else None, rays, hidden)
+        outlined = bool(survey.round_body) and self.round_body.isChecked() and not rays
+        drawn = (survey, units, tuple(colors.items()), part if len(area) else None, rays, hidden, outlined)
         if drawn == self._drawn:
             return
         same = self._drawn is not None and self._drawn[:2] == drawn[:2]
@@ -629,27 +670,34 @@ class PoSolverWorkspace(QWidget):
             else:
                 parts = [(f"block/{name}", shown, colors.get(name, METAL_COLOR))
                          for name, shown in zip(survey.blocks, survey.shown)]
-            parts = [(name, triangles * scale, closed, color)
-                     for name, (triangles, closed), color in parts if len(triangles)]
-            for name, triangles, _closed, color in parts:       # hidden ones can be outlined too
+            parts = [(name, triangles * scale, closed, normal, color)
+                     for name, (triangles, closed, normal), color in parts if len(triangles)]
+            for name, triangles, _closed, _normal, color in parts:      # hidden ones can be outlined too
                 canvas.add_body_triangles(
                     name, triangles, label=name.removeprefix("block/"), color=color, drawn=False)
             left = [part for part in parts if part[0] not in hidden]
             whole, parts = len(left) == len(parts), left        # else one can look inside
             if parts:
                 # All in one surface, or the parts at the back would be drawn over those in front.
+                _names, *drawn, colors = zip(*parts)
+                triangles, closed, normal = map(np.concatenate, drawn)
                 canvas.add_body_triangles(
-                    "body", np.concatenate([triangles for _name, triangles, _closed, _color in parts]),
-                    alpha=0.3 if rays else 1.0, max_triangles=None,
-                    closed=np.concatenate([closed for _name, _triangles, closed, _color in parts]) & whole,
-                    color=to_rgba_array(np.repeat(
-                        [color for _name, _triangles, _closed, color in parts],
-                        [len(triangles) for _name, triangles, _closed, _color in parts])))
+                    "body", triangles, alpha=0.3 if rays else 1.0, max_triangles=None,
+                    closed=closed & whole, normal=normal,
+                    color=to_rgba_array(np.repeat(colors, [len(each) for each in drawn[0]])))
+            if outlined:
+                canvas.add_lines("round body", round_body.lines_of(survey.round_body, scale),
+                                 label="Round body", color=_ROUND_BODY, linewidth=1.2)
             canvas.encircle()
             if not same:
                 canvas.fit_visible()
         finally:
             canvas.end_scene_updates()
+
+    def _show_the_normals(self):
+        """Color the shape by the way its normals point, while that is wanted and can matter."""
+        self.canvas.show_normals(self.show_normals.isChecked() and not self.flip_row.isHidden(),
+                                 self.flip_normals.isChecked())
 
     def _follow_rays(self):
         """Draw the rays of the look under the shape, as soon as they are followed."""
@@ -719,7 +767,7 @@ class PoSolverWorkspace(QWidget):
         """What is entered, to be entered again."""
         return dict(mesh=self.mesh.path(), units=self.units.currentData(),
                     flip_normals=self.flip_normals.isChecked(), bounces=self.advanced.bounces(),
-                    area=self.area, materials=dict(self._agreed),
+                    round_body=self.round_body.isChecked(), area=self.area, materials=dict(self._agreed),
                     looks={key: entry.entered() for key, entry in self.axes.items()})
 
     def enter(self, entries):
@@ -727,6 +775,7 @@ class PoSolverWorkspace(QWidget):
         self._choose_units(entries["units"])
         self.flip_normals.setChecked(bool(entries["flip_normals"]))
         self.advanced.set_bounces(entries["bounces"])
+        self.round_body.setChecked(bool(entries.get("round_body")))
         self.area = entries["area"]
         self.materials.use(entries["materials"])
         self._agreed = {key: file for key, file in self.materials.files.items() if file}
@@ -752,11 +801,10 @@ class PoSolverWorkspace(QWidget):
             if not Path(last["mesh"]).expanduser().is_file():
                 last.update(mesh="", flip_normals=False, area="", materials={})
             self.enter(last)
-            if last["mesh"] and "agreed" in last:
+            if last["mesh"]:
                 self._agreed = dict(last["agreed"])
             self.mesh.use_recent(recent)
-            if "paint" in last:                 # an earlier version did not keep the colors
-                self.materials.repaint_as(last["paint"])
+            self.materials.repaint_as(last["paint"])
             if last["folder"] and Path(last["folder"]).is_dir():
                 self.output.set_folder(last["folder"])
                 self.output.next()
@@ -797,8 +845,7 @@ class PoSolverWorkspace(QWidget):
                 f"The coating file {coating.name} " + (
                     f"of block {block} " if block else "") + "was not found. Choose it again, or metal.")
         try:
-            load_ghost_module("ghost_backend.assembly.coated_skin").skin_impedance(
-                coating, frequencies)
+            coated_skin.skin_impedance(coating, frequencies)
         except ValueError as exc:
             raise ValueError(f"Block {block}: {exc}" if block else str(exc)) from exc
         return str(coating)
@@ -829,11 +876,10 @@ class PoSolverWorkspace(QWidget):
             raise ValueError(survey.problem)
         found = dict(mesh=str(mesh), units=str(self.units.currentData()), coating="",
                      coated_area="", block_coatings={}, bounces=self.advanced.bounces(),
-                     flip_normals=self.flip_normals.isChecked())
+                     flip_normals=self.flip_normals.isChecked(), round_body=self.round_body.isChecked())
         for key, entry in self.axes.items():
             found[key] = entry.samples()
-        load_ghost_module("ghost_backend.assembly.mesh_estimate").check_estimate_grid(
-            *(found[key] for key in self.axes))
+        mesh_estimate.check_estimate_grid(*(found[key] for key in self.axes))
         materials = self.materials.materials()
         if _BODY in materials:
             found.update(self._checked_coating(mesh, found, materials[_BODY]))
@@ -867,15 +913,16 @@ class PoSolverWorkspace(QWidget):
             self._show_reading(False)
             self.status_changed.emit("Canceled. No file was changed.")
         else:
-            self._solve(tuple(self.materials.lines()))
+            self._solve(tuple(self.materials.lines()), self.round_body.isChecked())
 
     def _show_reading(self, reading):
         self._entries.setEnabled(not reading)
         self.solve_button.setText("Cancel" if reading else "Solve")
 
-    def _solve(self, shown, files=None):
+    def _solve(self, shown, ghost, files=None):
         """Solve, if the lines of the materials are still those that were ``shown``.
 
+        ``ghost`` is whether GHOST was to solve the round body when Solve was pressed.
         While the mesh is read the run waits, with its entries locked. ``files`` are those of the
         settings as they were when Solve was pressed.
         """
@@ -888,6 +935,9 @@ class PoSolverWorkspace(QWidget):
                 self._tell_the_skin()
                 raise ValueError("The mesh has other blocks than before. Check the materials, then "
                                  "press Solve again.")
+            if ghost and not self.round_body.isChecked():
+                raise ValueError("GHOST has nothing to solve, as this mesh has no round body. Press Solve "
+                                 "again to solve it without GHOST.")
             settings = self.settings()
         except ValueError as exc:
             self._tell_error(str(exc))
@@ -908,7 +958,7 @@ class PoSolverWorkspace(QWidget):
                 return
             self._may_replace = there
         if reading:
-            self._waiting = shown, files
+            self._waiting = shown, ghost, files
             self._show_reading(True)
             self.status_changed.emit("Reading the mesh\u2026")
             self._look.start()
@@ -925,6 +975,12 @@ class PoSolverWorkspace(QWidget):
     def _tell_error(self, text):
         self.error.setText(text)
         self.error.show()
+
+    def _tell_news(self, text):
+        """Tell what happened to a run or its file, below earlier news that is still shown."""
+        shown = not self.error.isHidden() and self.error.text() == "\n".join(self._news)
+        self._news = [*(each for each in self._news if shown and each != text), text][-3:]
+        self._tell_error("\n".join(self._news))
 
     def _go_on(self):
         """Start the first run that waits, unless one goes on."""
@@ -953,7 +1009,7 @@ class PoSolverWorkspace(QWidget):
             return path.lower() not in {each.lower() for each in self.output.taken()}
 
         def operation(cancel_check, progress_callback):
-            return load_ghost_module("ghost_backend.assembly.mesh_estimate").estimate_body_from_mesh(
+            return mesh_estimate.estimate_body_from_mesh(
                 **settings, may_write=may_write, cancel_check=cancel_check, progress_callback=progress_callback)
 
         thread, worker = QThread(self), _OperationWorker(operation, cooperative=True)
@@ -979,7 +1035,7 @@ class PoSolverWorkspace(QWidget):
         if run is not None and run.state == RUNNING:
             spent, run.percent = time.monotonic() - run.started, percent
             if percent >= 5 and spent > 2.0:
-                run.said = f"{self._rules.in_words(spent * (100 - percent) / percent)} left"
+                run.said = f"{estimate_advice.in_words(spent * (100 - percent) / percent)} left"
             self.runs.refresh(run)
 
     @Slot(object)
@@ -987,16 +1043,16 @@ class PoSolverWorkspace(QWidget):
         run = self._running
         run.path, run.said = str(result["output"]), ""
         if result["saved_elsewhere"]:
-            self._tell_error(f"{result['saved_elsewhere']} The result was saved as {run.path}.")
-            if native_path(self.output.path()).lower() == run.path.lower():
+            if self.output.path().lower() == run.path.lower():
                 self.output.next()              # it was free when it was proposed
+            self._tell_news(f"{result['saved_elsewhere']} The result was saved as {run.path}.")
         try:
             run.read()
         except ValueError as exc:
             self._end(run, f"The body was solved and saved. {exc}")
             return
         self._replace_others(run)
-        self.runs.tick(run, alone=True)
+        self.runs.set_plotted(run, alone=True)
         self._tell_the_run()
         count, waiting = len(result["warnings"]), sum(each.state == WAITING for each in self.runs.runs)
         self.status_changed.emit(
@@ -1008,7 +1064,7 @@ class PoSolverWorkspace(QWidget):
         """Leave a run that failed in the list, and say why."""
         run.state, run.said = FAILED, problem
         self.runs.refresh(run)
-        self._tell_error(f"{run.name}: {problem}")
+        self._tell_news(f"{run.name}: {problem}")
         self.status_changed.emit(f"{run.name} failed.")
 
     @Slot(str)
@@ -1084,7 +1140,7 @@ class PoSolverWorkspace(QWidget):
                 continue
             name, run.seen = Path(run.path).name, there
             if not there:
-                said += [f"{name} is not there any more."] if wanted is not None else []
+                said += [f"{name} is not there anymore."] if wanted is not None else []
                 continue
             try:
                 run.read()
@@ -1098,7 +1154,7 @@ class PoSolverWorkspace(QWidget):
                         "and the plot show what the file holds now.")
             self.plot.show_runs(self.runs.plotted())
         if said:
-            self._tell_error(" ".join(said))
+            self._tell_news(" ".join(said))
         return wanted is None or all(run.is_as_read() for run in wanted) and not replaced
 
     def _show_in_plotting(self):
@@ -1161,7 +1217,7 @@ class PoSolverWorkspace(QWidget):
         self._replace_others(run)
         self.runs.add(run)
         self.runs.select(run)
-        self.runs.tick(run)
+        self.runs.set_plotted(run)
         self.error.hide()
         if not self.mesh.path():
             self._use(run)
@@ -1208,6 +1264,7 @@ class PoSolverWorkspace(QWidget):
                 self.axes[key].show_samples(samples)
             entries = dict(
                 self.entries(), **files, units=record.get("mesh_units"), flip_normals=record.get("flip_normals"),
+                round_body=record.get("round_body"),
                 bounces=None if record.get("all_bounces") else int(record.get("bounces", 1)))
         self.enter(entries)
         self.output.follow(run.path)

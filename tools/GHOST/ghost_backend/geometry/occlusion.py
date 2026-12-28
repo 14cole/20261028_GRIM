@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Self-contained STL body-shadowing (geometric occlusion) for feature placement."""
 
-import inspect
 import struct
 import threading
 from typing import Callable, Optional
@@ -9,6 +8,7 @@ from typing import Callable, Optional
 import numpy as np
 
 from ghost_backend.geometry.triangle_tree import TriangleTree
+from ghost_backend.twod.assembly.native import rays as native_rays
 
 
 def _immutable_array(values):
@@ -27,35 +27,6 @@ def _unpack_little_endian(packed):
     bits = np.unpackbits(packed, axis=-1).reshape(packed.shape + (8,))
     shape = packed.shape[:-1] + (packed.shape[-1] * 8,)
     return bits[..., ::-1].reshape(shape)
-
-
-def visible_query_adapter(occluder):
-    """Bind the visibility-query signature once.
-
-    Support visible(points, direction) and the bounded-query controls exposed by the
-    native Occluder.
-    """
-
-    visible = getattr(occluder, "visible", None)
-    if not callable(visible):
-        raise TypeError("occluder must expose callable visible(points, direction).")
-    try:
-        parameters = inspect.signature(visible).parameters.values()
-    except (TypeError, ValueError):
-        accepts_cancel = False
-    else:
-        accepts_cancel = any(
-            parameter.name == "cancel_check"
-            or parameter.kind == inspect.Parameter.VAR_KEYWORD
-            for parameter in parameters
-        )
-    if accepts_cancel:
-        return lambda points, direction, cancel_check=None: visible(
-            points, direction, cancel_check=cancel_check
-        )
-    return lambda points, direction, cancel_check=None: visible(
-        points, direction
-    )
 
 
 def read_stl(path: 'str') -> 'np.ndarray':
@@ -234,7 +205,7 @@ class Occluder:
         if not np.isfinite(self._bias) or self._bias < 0.0:
             raise ValueError("occlusion bias must be finite and non-negative.")
         self._lock = threading.Lock()
-        self._mesh = None
+        self._mesh = self._native = None
 
     @property
     def tris(self) -> 'np.ndarray':
@@ -262,23 +233,16 @@ class Occluder:
         clone.diag = float(self.diag)
         clone.median_edge = float(self.median_edge)
         clone._bias = float(self._bias)
-        clone._mesh = self._mesh
+        clone._mesh, clone._native = self._mesh, self._native
         clone._lock = threading.Lock()
         return clone
 
-    @classmethod
-    def from_stl(cls, path: 'str', units: 'str' = "meters", bias: 'Optional[float]' = None):
-        scales = {"m": 1.0, "meter": 1.0, "meters": 1.0,
-                  "mm": 1e-3, "millimeter": 1e-3, "millimeters": 1e-3,
-                  "in": 0.0254, "inch": 0.0254, "inches": 0.0254,
-                  "ft": 0.3048, "foot": 0.3048, "feet": 0.3048}
-        key = str(units).strip().lower()
-        if key not in scales:
-            raise ValueError(
-                f"Unsupported STL units {units!r}; use meters, millimeters, "
-                "inches, or feet.")
-        scale = scales[key]
-        return cls(read_stl(path), scale=scale, bias=bias)
+    def __getstate__(self):
+        """For another process: without the lock and what the compiled library reads."""
+        return dict(self.__dict__, _lock=None, _native=None)
+
+    def __setstate__(self, state):
+        self.__dict__.update(state, _lock=threading.Lock())
 
     @staticmethod
     def _cancelled(cancel_check: 'Optional[Callable[[], bool]]') -> bool:
@@ -300,6 +264,8 @@ class Occluder:
                 edge1, edge2 = self.tris[:, 1] - corner, self.tris[:, 2] - corner
                 self._mesh = (TriangleTree(self.tris), corner, edge1, edge2,
                               self._cross_rows(edge1, edge2))
+            if self._native is None and native_rays.available():
+                self._native = native_rays.Rays(*self._mesh, self.diag)
 
     @staticmethod
     def _cross_rows(a: 'np.ndarray', b: 'np.ndarray') -> 'np.ndarray':
@@ -405,6 +371,9 @@ class Occluder:
 
     def _rays_clear(self, origins, directions, minimum_t, cancel_check):
         """True for each ray, given one direction per origin, that meets no triangle."""
+        self.prepare_acceleration(cancel_check)
+        if native_rays.available():
+            return self._native.clear(origins, directions, minimum_t, cancel_check)
         clear = np.ones(len(origins), dtype=bool)
         for query, _low, _high in self.crossings(
                 origins, np.zeros_like(origins), directions, minimum_t, 1e-9, cancel_check):
@@ -417,6 +386,8 @@ class Occluder:
         Of the two sides of a sheet, which lie at one place, the one that faces the ray.
         """
         self.prepare_acceleration(cancel_check)
+        if native_rays.available():
+            return self._native.nearest(origins, directions, minimum_t, cancel_check)
         tree, corner, edge1, edge2, normal = self._mesh
         first, reach = np.full(len(origins), -1), np.full(len(origins), np.inf)
         dot = lambda a, b: np.einsum("ij,ij->i", a, b)
@@ -465,6 +436,7 @@ class Occluder:
             bias: 'Optional[float]' = None,
             *,
             facing_normals: 'Optional[np.ndarray]' = None,
+            edge_on: 'Optional[tuple[np.ndarray, np.ndarray, float]]' = None,
             cancel_check: 'Optional[Callable[[], bool]]' = None,
             progress_callback: 'Optional[Callable[[int, int], None]]' = None,
             ) -> 'PackedVisibility':
@@ -475,6 +447,10 @@ class Occluder:
         remain False without being traced. This matches the point-scatterer's strict
         front-face gate and avoids tracing work whose field contribution is
         known to be zero.
+
+        ``edge_on`` holds a second start and the unit skin normal of each point, and an
+        angle in degrees. A look closer to the skin than that angle is traced from the
+        second start and level with the skin, whichever side of it the look is on.
         """
 
         raw_points = np.asarray(points, dtype=float)
@@ -527,9 +503,19 @@ class Occluder:
             looks = dirs[start:start + block]
             seen = (np.ones((len(pts), len(looks)), dtype=bool)
                     if normals is None else normals @ looks.T > 0.0)
+            if edge_on is not None:
+                level_starts, skin, angle = edge_on
+                rise = skin @ looks.T
+                level = np.abs(rise) <= np.sin(np.radians(angle))
+                seen |= level
             point, look = np.nonzero(seen)
-            seen[point, look] = self._rays_clear(
-                pts[point], looks[look], query_bias, cancel_check)
+            starts, rays = pts[point], looks[look]
+            if edge_on is not None:
+                at = np.flatnonzero(level[point, look])
+                starts[at] = level_starts[point[at]]
+                rays[at] -= rise[point[at], look[at], None] * skin[point[at]]
+                rays[at] /= np.linalg.norm(rays[at], axis=1)[:, None]
+            seen[point, look] = self._rays_clear(starts, rays, query_bias, cancel_check)
             packed[:, start // 8:(start + block) // 8] = np.packbits(
                 seen, axis=1, bitorder="little")
             if progress_callback is not None:

@@ -10,11 +10,12 @@ enables this adapter. Unspecified third-party data is never guessed.
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import numpy as np
 
 from GRIM_Backend.datasets.constants import (
-    COMING_FROM_DIRECTION_CONVENTION, SENTRI_FAR_FIELD_METADATA,
+    COMING_FROM_DIRECTION_CONVENTION, GHOST_2D_FIELD_DOMAIN, SENTRI_FAR_FIELD_METADATA, SWAPPED_AXES_NOTE,
 )
 
 GHOST_FRAME = "ghost_2d_positive_cos_sin_v1"
@@ -38,13 +39,21 @@ def _text(value):
     return " ".join(str(array.reshape(-1)[0]).split()) if array.size == 1 else ""
 
 
+def is_vehicle_reference(text):
+    """Whether a phase reference is an exact producer text that declares the body axes.
+
+    Phase Center adds "; moved by ..." and keeps the angle definition. Any other
+    addition, such as that of Swap El/Az, ends the declaration.
+    """
+    reference, *notes = (part.strip() for part in _text(text).split(";"))
+    return reference in _VEHICLE_PHASE_REFERENCES and all(note.startswith("moved by ") for note in notes)
+
+
 def _declares_vehicle_frame(dataset):
     references = [_text(container["phase_reference"])
                   for container in (dataset.units or {}, dataset.extra or {})
                   if container.get("phase_reference") is not None]
-    # Phase Center appends "; moved by ..." and keeps the angle definition.
-    if references and all(reference.split(";")[0].strip() in _VEHICLE_PHASE_REFERENCES
-                          for reference in references):
+    if references and all(map(is_vehicle_reference, references)):
         return True
     translation = (dataset.extra or {}).get("phase_center_translation_json")
     if translation is None:
@@ -76,6 +85,17 @@ def source_frame(dataset):
     return VEHICLE_FRAME if range_sign in (None, receding) else None
 
 
+def frame_before_swap(dataset):
+    """The body frame that a dataset declares again once Swap El/Az is undone, or None."""
+    units, extra = dict(dataset.units or {}), dict(dataset.extra or {})
+    if not any(SWAPPED_AXES_NOTE in _text(container.get(key, "")) for container in (units, extra)
+               for key in ("phase_reference", "complex_field_domain", "phase_center_translation_json")):
+        return None
+    for container in (units, extra):
+        dataset._note_swapped_axes(container)
+    return source_frame(SimpleNamespace(units=units, extra=extra))
+
+
 def is_ghost_frame(dataset):
     extra = dataset.extra or {}
     explicit = extra.get("imaging_coordinate_convention")
@@ -83,8 +103,7 @@ def is_ghost_frame(dataset):
         return str(explicit) == GHOST_FRAME
     from GRIM_Backend.datasets.phase_conventions import declared_time_sign
     try:
-        return (str(extra.get("complex_field_domain", "")) ==
-                "2d_layer_potential_bare_integral_amplitude_B"
+        return (str(extra.get("complex_field_domain", "")) == GHOST_2D_FIELD_DOMAIN
                 and declared_time_sign(dataset) == "+jwt")
     except ValueError:
         return False

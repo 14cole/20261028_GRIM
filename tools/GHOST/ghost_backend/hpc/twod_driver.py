@@ -1155,13 +1155,6 @@ def main():
 
 
 
-def load_default_settings():
-    """Configure from the canonical run_hpc_monostatic.py parameters (programmatic use and tests)."""
-    import importlib
-    defaults = importlib.import_module("ghost_backend.run_hpc_monostatic")
-    configure(vars(defaults), script=defaults.__file__)
-
-
 def run(namespace, script):
     """Entry point used by the user-facing run_hpc_*.py parameter script."""
     configure(namespace, script=script)

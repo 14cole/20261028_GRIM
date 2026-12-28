@@ -12,7 +12,7 @@ from ghost_backend.execution.provenance import (
 
 _RUNTIME_DATA_GLOBS = (
     "geometry/geometries/*.geo", "geometry/geometries/BOR/*.geo",
-    "geometry/templates/*.csv", "execution/DATACLASSES_LICENSE.txt",
+    "execution/DATACLASSES_LICENSE.txt",
     "execution/thread_control/LICENSE*.txt",
     # The bundled CEM Tools package holds the native-sample decoder that
     # ``hpc.common.read_unit_grims`` needs to collect unit outputs.
