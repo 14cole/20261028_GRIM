@@ -517,7 +517,7 @@ def _display(self, result):
         notes.append("Skipped: " + ", ".join(result.skipped))
     self._last_az_vs_range_generation = getattr(self, "_plot_render_generation", 0)
     self._show_plot_status(f"Az vs Down-Range updated ({len(panels)} panel(s))." +
-                           (" — " + " | ".join(dict.fromkeys(notes)) if notes else ""))
+                           (" — " + " | ".join(dict.fromkeys(notes)) if notes else ""), drawn=True)
 
 
 def _draw_panel(self, request, plan, panel, ax, vmin, vmax):

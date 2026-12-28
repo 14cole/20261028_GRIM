@@ -27,12 +27,8 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Literal, Mapping, Protocol, Sequence
 
-try:  # pywin32 is intentionally optional outside live Windows export.
-    import pythoncom
-    import win32com.client
-except ImportError:  # pragma: no cover - normal on non-Windows systems
-    pythoncom = None
-    win32com = None
+# pywin32 is intentionally optional outside live Windows export.
+from GRIM_Backend.reports.powerpoint import pythoncom, pywin32_problem, win32com
 
 
 POINTS_PER_INCH = 72.0
@@ -1245,9 +1241,7 @@ class PowerPointComBridge:
         if sys.platform != "win32":
             raise RuntimeError("PowerPoint export requires Windows.")
         if pythoncom is None or win32com is None:
-            raise RuntimeError(
-                "pywin32 is not installed. Run: python -m pip install pywin32"
-            )
+            raise RuntimeError(pywin32_problem)
 
     def _new_application(self) -> tuple[Any, bool]:
         if self._application_factory is not None:

@@ -74,6 +74,9 @@ def _place_texts(dataset, axis, row=None):
     return [f"{float(value):.12g} {unit}" for value in values]
 
 
+NO_CURVE = "_no curve"     # The label of a difference without a single value: it has no entry in the legend.
+
+
 class _HeldFigure:
     """Reuse an existing compatible diagnostic layout for an explicit Hold."""
     def __init__(self, figure):
@@ -132,9 +135,11 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         self._saved_canvas_minimum = self.canvas.minimumSize()
         self._updating = True
         self._rendering = False
-        self.active_key = None
+        self.active_key = self._analysis_hidden_replot = None
+        self._cleared_limits = None, []     # The view and the limits of the plot before an unavailable analysis.
         self._analysis_runner = PlotJobRunner(self)
         self._analysis_runner.publication_failed.connect(lambda error: self._show_analysis_error(self.active_key or 'phase', error))
+        self._waiting_slider_step = None
         self._cut_cache = {}
         self._datasets, self._samples, self._regions = [], {}, {}
         self._region_context = None
@@ -222,7 +227,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         details.setContentsMargins(0, 0, 0, 0); details.setSpacing(3)
         outer.addWidget(self.settings_area)
         self.settings_button.toggled.connect(self._toggle_settings)
-        self.summary = QLabel(); self.summary.setWordWrap(True)
+        self.summary = QLabel(objectName="analysisSummary"); self.summary.setWordWrap(True)
         self.summary.setTextFormat(Qt.PlainText); measure_row.addWidget(self.summary, 1)
         details.addLayout(measure_row)
         self.interpretation = QLabel(); self.interpretation.setWordWrap(True)
@@ -378,7 +383,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         self.settings_button.setChecked(True)
         self.settings_button.setVisible(not self._image_measurement_active)
         if self._image_measurement_active:
-            self._analysis_runner.cancel()
+            self._cancel_analysis()
             self._remove_overlays()
             self.results_button.setChecked(False)
             self.results.hide(); self.canvas.show()
@@ -406,7 +411,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if self._image_measurement_active:
             self.image_measurement.open()
             return
-        self._analysis_runner.cancel()
+        self._cancel_analysis()
         self._cut_cache = {}
         old_line = self.trace_combo.currentData()
         prefer_native = self.active_key == "measure" and self._prefer_native_source
@@ -453,7 +458,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             self.axis_combo.setCurrentIndex(self.axis_combo.findData(axis))
         self.trace_combo.clear(); self.trace_combo.addItem("Selected native dataset cut", None)
         reader = getattr(self.owner, "_marker_lines", None)
-        lines = list(reader() if callable(reader) else [])
+        lines = [line for line in (reader() if callable(reader) else []) if line.get_label() != NO_CURVE]
         for line in lines:
             label = line.get_label()
             if getattr(line, "_grim_native_probe_unavailable", False):
@@ -675,9 +680,15 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 self._analyze_measure()
             else:
                 self._render_diagnostic(key)
-            self.summary.setStyleSheet("")
+            self._mark_summary(False)
         except (ValueError, TypeError, IndexError, KeyError) as error:
             self._show_analysis_error(key, error)
+
+    def _mark_summary(self, unavailable):
+        """The theme has a color of its own for the line above the plot if an analysis is unavailable."""
+        self.summary.setProperty("unavailable", unavailable)
+        self.summary.style().unpolish(self.summary)
+        self.summary.style().polish(self.summary)
 
     def _show_analysis_error(self, key, error):
         self._disconnect_iq()
@@ -689,8 +700,52 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         native = key != "measure" or self.trace_combo.currentData() is None
         # Dataset B can lack the place at which A is shown instead of the chosen one.
         self.summary.setText((self._missing_note if native else str)(f"Analysis unavailable: {error}"))
-        self.summary.setStyleSheet("color: #d99c35;")
+        self._mark_summary(True)
+        shown = self.owner.plot_figure is self.figure and key in (self.active_key, self._analysis_hidden_replot)
+        if shown and key != "measure":
+            self._clear_old_plot(key)
+        if shown and (key != "measure" or self._is_measure_step()):
+            status = getattr(self.owner, "status", None)
+            if status is not None:
+                status.showMessage(self.summary.text())     # The panel can be closed.
+            self._end_slider_step(False)
         self.canvas.draw_idle()
+
+    def _clear_old_plot(self, key):
+        """An analysis that is unavailable leaves no other plot in its place. Held curves of the view stay."""
+        view = self.phase_view.currentData() if key == "phase" else self.pol_view.currentData()
+        signature = getattr(self.figure, "_grim_engineering_signature", None)
+        hold = getattr(self.owner, "btn_hold", None)
+        holds = view not in {"iq_compare", "iq_difference", "iq_compensated", "iq_repeat"}
+        if holds and hold is not None and hold.isChecked() and signature is not None and signature[:2] == (key, view):
+            return
+        if signature is not None:
+            self._cleared_limits = signature, [(axes.get_xlim(), axes.get_ylim()) for axes in self.figure.axes]
+        self._rendering = True
+        try:
+            self.owner.last_plot_mode = "engineering_" + key
+            for name, options in (("_start_plot_render", {}), ("_clear_plot", {"keep_annotations": True})):
+                step = getattr(self.owner, name, None)
+                if callable(step): step(**options)
+        finally:
+            self._rendering = False
+
+    def _is_measure_step(self):
+        """Whether the slider moves the cut that Measure draws itself, and not a plot with a measured trace."""
+        return getattr(self.owner, "_slider_dispatching", False) and self.owner.last_plot_mode == "engineering_measure"
+
+    def _cancel_analysis(self):
+        """Stop the analysis in the background. The slider's step that waits for it ends without a plot."""
+        self._analysis_runner.cancel()
+        token, self._waiting_slider_step = self._waiting_slider_step, None
+        if token is not None:
+            self._end_slider_step(False, token)
+
+    def _end_slider_step(self, drawn, token=None):
+        """Tell the slider, Play, and the export of a sweep whether the step has its plot. Then they go on, or stop."""
+        finished = getattr(self.owner, "_slider_frame_finished", None)
+        if callable(finished):
+            finished(drawn, token)
 
     def _invalidate_recipe(self):
         self.owner.last_python_plot_spec = None
@@ -720,6 +775,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         linked = self.iq_controls.linked_checkbox.isChecked()
         generation = int(getattr(self.owner, '_plot_render_generation', 0))
         figure = self.figure
+        step = getattr(self.owner, '_slider_request', None) if getattr(self.owner, '_slider_dispatching', False) else None
         def compute(cancelled):
             def read(item):
                 if cancelled(): raise PlotCancelled()
@@ -739,7 +795,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 signature = (key, view, cut.axis, cut.x_unit, cut.level_unit,
                              settings['scaling'], linked, cut.linear_quantity)
                 result['iq'] = prepare_iq(cut, view, settings=settings, reference=other,
-                                          repeats=(repeats, notes), held=held,
+                                          repeats=(repeats, notes), held=held, slider_step=step is not None,
                                           hold=hold and previous_signature == signature)
                 result['skipped'] = skipped
             elif key == 'phase':
@@ -752,21 +808,38 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         def publish(result, error):
             active = self.active_key == key or (self.active_key is None and getattr(self, '_analysis_hidden_replot', None) == key)
             if self.owner.plot_figure is not figure or not active or generation != int(getattr(self.owner, '_plot_render_generation', 0)):
-                return
+                return False
             if error is not None:
                 self._show_analysis_error(key, error)
-                return
+                return False
             self._iq_repeat_skipped = result.get('skipped', [])
             self._render_diagnostic(key, prepared=result)
+            return True
         requests = [request, *channels.values(), *(item for _, item in repeat_requests)]
         if reference is not None: requests.append(reference)
         cells = sum(len(item.selected) if item.selected is not None else len(item.dataset.get_axis(item.axis)) for item in requests)
-        self._analysis_runner.cancel()
+        self._cancel_analysis()
         if cells <= int(getattr(self, '_analysis_async_threshold', 25_000)) and not self._analysis_runner.busy:
             publish(compute(lambda: False), None)
         else:
             self.summary.setText('Preparing native analysis…')
-            self._analysis_runner.submit(compute, publish)
+            if step is None:
+                self._analysis_runner.submit(compute, publish)
+                return
+            token = self.owner._slider_async_token = self._waiting_slider_step = step[0]
+            def finish_step(result, error):
+                self._waiting_slider_step = None
+                hold = self.owner._button_checked(getattr(self.owner, 'btn_hold', None))
+                before = self.owner._plot_trace_keys()
+                self.owner._slider_dispatching = True     # The plot belongs to this step and doesn't end it.
+                try:
+                    drawn = publish(result, error)
+                finally:
+                    self.owner._slider_dispatching = False
+                if drawn and hold:
+                    self.owner._tag_plot_slider_artists(before)     # The next step replaces them.
+                self._end_slider_step(drawn, token)
+            self._analysis_runner.submit(compute, finish_step)
 
     def _render_diagnostic(self, key, *, prepared=None):
         if prepared is None:
@@ -782,6 +855,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             signature += (self.iq_controls.scale_combo.currentData(), self.iq_controls.linked_checkbox.isChecked(), cut.linear_quantity)
         same_layout = getattr(self.figure, "_grim_engineering_signature", None) == signature
         old_limits = [(axes.get_xlim(), axes.get_ylim()) for axes in self.figure.axes] if same_layout else []
+        if not same_layout and getattr(self.figure, "_grim_blanked_signature", None) == signature == self._cleared_limits[0]:
+            old_limits = self._cleared_limits[1]
         hold = getattr(self.owner, "btn_hold", None)
         held = bool(hold is not None and hold.isChecked() and self.figure.axes and
                     same_layout)
@@ -821,6 +896,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 self._panels[key] = original
             self.figure._grim_engineering_signature = signature
             self.figure._grim_blanked_signature = None
+            self._cleared_limits = None, []     # They are of an older plot now.
             data_axes = self._iq_controller.axes if iq else list(self.figure.axes)
             self.figure._grim_independent_y = len(data_axes) > 1
             self.figure._grim_stacked = () if iq else data_axes     # low_plots.fit_labels
@@ -848,7 +924,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 if callable(sync): sync(self.owner.plot_ax)
             restore_markers = getattr(self.owner, "_restore_plot_markers", None)
             if callable(restore_markers): restore_markers()
-            self.summary.setText(self._missing_note(self._iq_controller.summary if iq else {
+            self.summary.setText(self._missing_note(self._iq_controller.summary if iq else prepared['analysis'].summary or {
                 ("phase", "phase"): "Return strength above; wrapped and locally unwrapped phase below.",
                 ("phase", "residual"): "Phase A − B at matching physical coordinates. Use a common phase reference.",
                 ("phase", "slope"): "Frequency phase slope above; fit residual below. Apparent delay and sign assumptions are in Results.",
@@ -859,7 +935,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             self.summary.setToolTip(self._panels[key][3].text())
             status = getattr(self.owner, "status", None)
             if status is not None:
-                status.showMessage("Phase analysis updated." if key == "phase" else "Polarization analysis updated.")
+                show = getattr(self.owner, "_show_drawn_plot_status", status.showMessage)
+                show("Phase analysis updated." if key == "phase" else "Polarization analysis updated.")
             self.canvas.draw_idle()
         except (ValueError, TypeError, IndexError, KeyError):
             self.figure._grim_engineering_signature = None
@@ -919,6 +996,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             subtracted = None if reference is None else reference.label.rsplit(" | ", 2)[0]
             for line in lines or ():
                 line._grim_cut, line._grim_cut_key = (self._cut_of_curve(), label, subtracted), self._cut_key()
+                if subtracted is not None and not np.isfinite(y).any():
+                    line.set_label(NO_CURVE)
             return lines[0] if lines else None
         xx, yy, reduced = decimate_line(x, y, max_points=20_000)
         if "marker" not in kwargs:
@@ -1067,6 +1146,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if width: summary += f" · Width {width['width']:.6g}"
         self.summary.setText(self._missing_note(summary) if source is None else summary)
         self.summary.setToolTip(note_text)
+        if self._is_measure_step():
+            self._end_slider_step(True)     # The status bar has no message of this plot.
         self.canvas.draw_idle()
 
     def _select_region(self, left, right):
@@ -1129,7 +1210,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
 
     def deactivate(self, *_args):
         if self._rendering: return
-        self._analysis_runner.cancel()
+        self._cancel_analysis()
         self._analysis_hidden_replot = None
         self._cut_cache = {}
         self._remove_overlays()

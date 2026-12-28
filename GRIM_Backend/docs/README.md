@@ -85,7 +85,9 @@ storage, so both operations respect the automatic result-storage allowance.
 
 Buttons wrap to fit the available width. Legend, Auto Plot, Auto Scale, Hold,
 and Clear share the **Plot Tools** row with Dataset Operations, Export Plot,
-and the active view's Settings button aligned on the right. Hold and trace markers are disabled for ISAR and Composite; the parameter slider remains available. The selected tab has a filled
+and the active view's Settings button aligned on the right. Hold and trace markers are disabled for ISAR and Composite; the parameter slider remains available. With **Hold**, the slider
+replaces only the curves that it added last. They keep their colors from step to step,
+and the held curves stay. The selected tab has a filled
 background. Parameter lists use plain row highlights without an additional
 colored selection marker. With **Auto Plot** on, selecting, deselecting, or
 deleting datasets redraws the plot, and it is blank while no dataset is selected.
@@ -154,7 +156,14 @@ Reference B. **Update** also takes the channel and the other coordinates from th
 parameter lists. They hold for every Dataset A, also with another unit or azimuth
 numbering. If it does not have them, the nearest coordinate or its first channel
 is shown, and the line above the plot says so. With **Hold**, another Dataset A,
-Reference B, channel, or coordinate adds a curve.
+Reference B, channel, or coordinate adds a curve. A and B are compared at the
+samples that both have. If there are none, as with steps of 8.0, 8.2 and of 8.1,
+8.3 GHz, the line above the plot says that there is nothing to compare. It also
+says so if one of them has no data or no phase there. A view of the phase or of
+I/Q that shows only Dataset A says if A has none.
+
+If a phase or polarization analysis is unavailable, the line above the plot says
+why, and the previous plot is cleared. With **Hold**, the curves of this view stay.
 
 - **I/Q trajectory** shows real versus imaginary complex field. Radius is
   amplitude; squared radius is the dataset's linear RCS, scattering width, or

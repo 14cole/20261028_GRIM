@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from GRIM_Backend.datasets.metadata import canonical_time_convention
+from GRIM_Backend.plotting.engineering_tools import nothing_in_common, nothing_to_show, nothing_usable
 from GRIM_Backend.plotting.modes.common import NativeSamples, decimate_line, legend_label
 from GRIM_Backend.plotting.iq_tools import (
     compare_iq, compensate_iq, iq_series, prepare_repeat_iq, sample_repeat_iq,
@@ -366,12 +367,17 @@ class IQController:
             def same_cut(other):
                 return (other.label == self.cut.label and np.array_equal(other.x, self.cut.x, equal_nan=True)
                         and np.array_equal(other.field, self.cut.field, equal_nan=True))
+            # The slider replaces the cut that it added last. One that was held anyway is not its own.
+            by_slider, slider_cut = getattr(self.panel, "_iq_slider_step", False), held[2] if cuts else None
+            if by_slider:
+                cuts = [other for other in cuts if other is not slider_cut]
+                slider_cut = None if not cuts or any(map(same_cut, cuts)) else self.cut
             cuts = [other for other in cuts if not same_cut(other)]
             cuts.append(self.cut)
             if len(cuts) > 16:
                 cuts = cuts[-16:]
                 self._notes.append("Hold displays the 16 most recently added distinct cuts.")
-            self.figure._grim_iq_held = (signature, cuts)
+            self.figure._grim_iq_held = (signature, cuts, slider_cut)
             def selected_peak(source):
                 valid = np.isfinite(source.field) & np.isfinite(source.x)
                 if self.panel._region() is not None:
@@ -386,6 +392,8 @@ class IQController:
         elif self.mode in {"iq_compare", "iq_difference"}:
             other = self.panel._cut(reference=True)
             report = compare_iq(self.cut, other, **self._kwargs)
+            if nothing := nothing_in_common(self.cut, other, report["left"]["x"], self.panel._region()):
+                raise ValueError(nothing)
             self._labels = [self.cut.label, other.label]
             self.series = [report["left"], report["right"]] if self.mode == "iq_compare" else [report["difference"]]
             self._primary = self.series[0]
@@ -428,6 +436,15 @@ class IQController:
         if self.scaling == "phase_only":
             self.summary = ("Direction of A − B only: unit radius cannot show the size of the mismatch." if self.mode == "iq_difference"
                             else "Phase-only view: each nonzero return has unit radius. Amplitude differences are removed; readouts retain native values.")
+        if self.mode in {"iq_compare", "iq_difference"}:
+            # A difference of zero has no direction to show with phase only, but the fields were compared.
+            difference = self.mode == "iq_difference"
+            if not (report["compared_count"] if difference else all(np.any(item["valid"]) for item in self.series)):
+                self.summary = nothing_usable(self.cut, other, self.panel._region(),
+                                              zeros=difference or self.scaling != "phase_only")
+        else:
+            self.summary = nothing_to_show(self.cut, self.panel._region(), zeros=self.scaling != "phase_only",
+                                           missing="point" if self.mode == "iq_repeat" else "curve") or self.summary
         self._indices = np.flatnonzero(np.isfinite(self._primary["x"]))
         if self.panel._region() is not None:
             lo, hi = sorted(self.panel._region())
@@ -594,6 +611,10 @@ class IQController:
         """Show the legend, or keep how it is to look for when the Legend button is switched on."""
         ax._grim_legend_from = 1
         options = ax._grim_legend_options = {"fontsize": "small"}
+        if ax is self.iq_axes:
+            # The layout moves it beside the plot. Without a place, Matplotlib first looks for the best one in the plot.
+            # That takes minutes if the guide circles are much larger than the plot, as for runs that are almost equal.
+            options["loc"] = "upper right"
         if ax is self.iq_axes and self.mode in {"iq", "iq_compare", "iq_repeat"}:
             head = legend_head(shared_and_own(tuple(self._labels))[0])
             options.update(title=head, title_fontsize="small", alignment="left")
@@ -893,14 +914,14 @@ def render_iq(panel, cut, mode, *, prepared=None):
     return IQController(panel, cut, mode, prepared=prepared)
 
 
-def prepare_iq(cut, mode, *, settings, reference=None, repeats=None, held=None, hold=False):
+def prepare_iq(cut, mode, *, settings, reference=None, repeats=None, held=None, hold=False, slider_step=False):
     """Prepare numerical I/Q series using captured values, without Qt/Matplotlib access."""
     def value(item):
         return SimpleNamespace(value=lambda: item, currentData=lambda: item)
     controls = SimpleNamespace(phase_offset=value(settings['phase_offset']),
                                delay_ns=value(settings['delay_ns']))
     panel = SimpleNamespace(floor=value(settings['floor_db']), phase_sign=value(settings['time_sign']),
-                            _region=lambda: settings['region'], _iq_hold=hold,
+                            _region=lambda: settings['region'], _iq_hold=hold, _iq_slider_step=slider_step,
                             _cut=lambda **kwargs: reference,
                             _iq_repeat_cuts=lambda: repeats or ([cut], []))
     state = IQController.__new__(IQController)

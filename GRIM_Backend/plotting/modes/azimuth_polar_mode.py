@@ -138,4 +138,4 @@ def render(self) -> None:
     status = "Azimuth/Aspect (Polar) plot updated."
     if skipped:
         status = f"{status[:-1]} Skipped: {', '.join(skipped)}."
-    self._show_plot_status(status)
+    self._show_plot_status(status, drawn=True)

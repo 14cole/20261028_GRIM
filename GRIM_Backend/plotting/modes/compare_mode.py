@@ -837,7 +837,8 @@ def render(self) -> None:
         self._show_plot_status(
             f"Compare plot updated (azimuth statistics "
             f"{statistics_bounds[0]:g} to {statistics_bounds[1]:g}; "
-            f"{display_note})."
+            f"{display_note}).",
+            drawn=True,
         )
     else:
-        self._show_plot_status(f"Compare plot updated ({sweep_axis} sweep).")
+        self._show_plot_status(f"Compare plot updated ({sweep_axis} sweep).", drawn=True)

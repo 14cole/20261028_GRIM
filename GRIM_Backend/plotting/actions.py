@@ -157,7 +157,7 @@ class _PbpBands:
             name = self._names[identity[0]]
             band_description = description.removeprefix(f"Pol {identity[1]}, ")
             label = f"PBP {name} | Pol {identity[1]}, {band_description}"
-            color = owner.plot_ax._get_lines.get_next_color()
+            color = owner._slider_curve_color(owner.plot_ax) or owner.plot_ax._get_lines.get_next_color()
             key = self._band_key()
             if zero_notice is not None:
                 zero_notice._grim_dataset_key = key
@@ -317,12 +317,13 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 if slider_token is not None:
                     self._slider_frame_finished(False, slider_token)
                 return
-            if "updated" in str(self.status.currentMessage()).lower():
+            if self._plot_is_drawn():
                 self.last_python_plot_spec = recipe
                 self._update_current_python_plot_style()
                 slider_before = self._ordinary_plot_slider_before
                 if slider_before is not None:
                     self._tag_plot_slider_artists(slider_before)
+                    self._ordinary_plot_slider_before = None
                 self._restore_plot_markers()
                 fit = getattr(self, "_ordinary_plot_fit", None)
                 if fit:
@@ -332,7 +333,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                     self._emit_last_successful_python_plot()
 
             if slider_token is not None:
-                self._slider_frame_finished("updated" in str(self.status.currentMessage()).lower(), slider_token)
+                self._slider_frame_finished(self._plot_is_drawn(), slider_token)
         session.runner.submit(compute, completed)
         return True
 
@@ -888,7 +889,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
     ) -> None:
         """Append one PBP fill and its edges as one selectable plot item."""
         if color is None:
-            color = self.plot_ax._get_lines.get_next_color()
+            color = self._slider_curve_color(self.plot_ax) or self.plot_ax._get_lines.get_next_color()
         self._plot_pbp_fill(
             x_values, lower, upper, label, polar, density=density, key=key,
             color=color, heatmap=heatmap,
@@ -1279,6 +1280,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
     # --- renderer preflight, unit conversion, and display bounding ----------
 
     def _start_plot_render(self) -> None:
+        self._drawn_plot_status = None
         self._stop_mask_cut()
         update_controls = getattr(self, "_update_plot_display_controls", None)
         if callable(update_controls):
@@ -1354,12 +1356,25 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if note:
             self._note_plot_render(f"{name}: {note}")
 
-    def _show_plot_status(self, message: str) -> None:
+    def _show_plot_status(self, message: str, *, drawn: bool = False) -> None:
         self._refresh_display_reduction_notice()
         notes = list(getattr(self, "_plot_render_notes", []))
         if notes:
             message = f"{message} " + " ".join(notes)
+        if drawn:
+            self._show_drawn_plot_status(message)
+        else:
+            self.status.showMessage(message)
+
+    def _show_drawn_plot_status(self, message: str) -> None:
+        """Show the message of a plot that has been drawn, and remember which one it is."""
         self.status.showMessage(message)
+        self._drawn_plot_status = message
+
+    def _plot_is_drawn(self) -> bool:
+        """Whether the status bar has the message of a drawn plot. Its words don't tell: they can name a dataset."""
+        message = getattr(self, "_drawn_plot_status", None)
+        return message is not None and self.status.currentMessage() == message
 
     @staticmethod
     def _release_artist_native_samples(artist):
@@ -1651,6 +1666,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         label = kwargs.get("label")
         if dataset is not None and isinstance(label, str):
             label = kwargs["label"] = plot_common.legend_label(label)
+        if "color" not in kwargs and (color := self._slider_curve_color(ax)) is not None:
+            kwargs["color"] = color
         if (
             self._button_checked(getattr(self, "btn_hold", None))
             and isinstance(label, str)
@@ -1662,6 +1679,9 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             removed = False
             for existing in list(ax.lines):
                 if trace_key is not None and getattr(existing, "_grim_trace_key", None) == trace_key:
+                    if getattr(self, "_slider_request", None) is not None:
+                        # The slider is at the place of a held curve, which keeps its color.
+                        kwargs["color"] = getattr(existing, "_grim_base_style", {}).get("color", existing.get_color())
                     self._release_artist_native_samples(existing)
                     existing.remove()
                     removed = True
@@ -3078,7 +3098,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         if getattr(self, "_ordinary_plot_pending", False):
             self._ordinary_plot_emit = True
             return
-        if "updated" in str(self.status.currentMessage()).lower():
+        if self._plot_is_drawn():
             self._emit_last_successful_python_plot()
 
     def _set_compare_sector_controls_visible(self, visible: bool) -> None:
@@ -3099,7 +3119,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
     def _capture_successful_python_plot(self, mode: str) -> None:
         """Freeze the semantic spec without recording automatic re-plots."""
 
-        if not getattr(self, "_ordinary_plot_pending", False) and "updated" in str(self.status.currentMessage()).lower():
+        if not getattr(self, "_ordinary_plot_pending", False) and self._plot_is_drawn():
             self._record_python_plot(mode, emit=False)
 
     def _update_current_python_plot_style(

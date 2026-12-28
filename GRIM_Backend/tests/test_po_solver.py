@@ -20,8 +20,9 @@ import numpy as np
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
-    from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QSettings, QSize, Qt, QUrl
+    from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSettings, QSize, Qt, QUrl
     from PySide6.QtGui import QCloseEvent, QColor, QDragEnterEvent, QDropEvent
+    from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
         QApplication, QColorDialog, QFileDialog, QGroupBox, QLineEdit, QMessageBox, QStyle,
         QStyleOptionComboBox,
@@ -1101,6 +1102,136 @@ class PoSolver(BuildFiles):
             (number, "SHELL4", np.array([cells[k] for k in sides]))
             for number, (_name, sides) in enumerate(blocks, 1)], [name for name, _sides in blocks])
 
+    def test_tells_the_runs_apart(self):
+        page, runs = self.page, self.page.runs
+        ram, foam = self.dir / "ram.csv", self.dir / "foam.csv"
+        for file in (ram, foam):
+            file.write_text(RAM)
+        self.blocks("box.exo", ("hull", [0, 1]), ("nose", [2, 3]), ("fin", [4]), ("tail: 5/8", [5]))
+        row = lambda run: [runs.table.item(runs.runs.index(run), column).text() for column in (1, 2, 3)]
+        self.enter("box.exo", "2, 2.5, 3", "0:360:30", "0, 10, 30")
+        looks, wanted, solve = "2 to 3 GHz, el 0 to 30\u00b0", [], mesh_estimate.estimate_body_from_mesh
+        gate = threading.Event()
+
+        def held(**settings):
+            gate.wait(20.0)
+            return solve(**settings)
+
+        with mock.patch.object(mesh_estimate, "estimate_body_from_mesh", held):
+            for coats, name, material in (
+                    ({}, "box_po", "Metal"),
+                    ({"nose": ram}, "box_po_nose_ram", "nose: ram"),
+                    ({"fin": ram}, "box_po_nose_fin_ram", "nose, fin: ram"),
+                    ({"hull": ram}, "box_po_3_blocks_ram", "hull, nose, fin: ram"),
+                    ({"tail: 5/8": ram}, "box_po_ram", "ram"),
+                    ({"tail: 5/8": foam, "fin": "", "hull": ""}, "box_po_nose_ram_tail_ 5_8_foam",
+                     "nose: ram; tail: 5/8: foam")):
+                for block, file in coats.items():
+                    self.coat(file, block) if file else self.material(block, "Metal (PEC)")
+                self.assertEqual(page.output.edit.text(), name)
+                page.solve_button.click()
+                wanted.append([name, material, looks])
+            # Part of a turn is told, and that the bounces are fewer than there are.
+            enter_samples(page.axes["azimuths_deg"], "-30:60:30")
+            enter_samples(page.axes["elevations_deg"], "5")
+            enter_samples(page.axes["frequencies_ghz"], "3")
+            page.advanced.set_bounces(1)
+            page.solve_button.click()
+            wanted.append([wanted[-1][0] + "_2", wanted[-1][1], "3 GHz, el 5\u00b0, az -30 to 60\u00b0, 1 bounce"])
+            self.assertEqual([row(run) for run in runs.runs], wanted)       # before any of them is solved
+            self.assertEqual({run.state for run in runs.runs}, {"Running", "Waiting"})
+            for text in ("box.exo, nose: ram; tail: 5/8: foam",
+                         "Frequency 3 GHz (1), azimuth -30 to 60\u00b0 (4), elevation 5\u00b0 (1)"):
+                self.assertIn(text, runs.table.item(6, 1).toolTip())
+            gate.set()
+            self.until(lambda: not page.job_is_running())
+        self.assertEqual({run.state for run in runs.runs}, {"Done"})
+        self.assertEqual([row(run) for run in runs.runs], wanted)
+        self.assertIn("Frequency 2 to 3 GHz (3), azimuth 0 to 330\u00b0 (12)", runs.table.item(1, 1).toolTip())
+        # The files say the same. With the settings of one, the name goes on from its own.
+        files, self.page = [run.path for run in runs.runs], self.new_page()
+        for file in files:
+            self.page.open_result(file)
+        runs = self.page.runs
+        self.assertEqual([row(run) for run in runs.runs], wanted)
+        for number, name in ((1, "box_po_nose_ram_2"), (4, "box_po_ram_2"), (6, wanted[5][0] + "_3")):
+            runs.select(runs.runs[number])
+            runs.use_button.click()
+            self.look()
+            self.assertEqual(self.page.output.edit.text(), name)
+        self.material("nose", "Metal (PEC)")
+        self.assertEqual(self.page.output.edit.text(), "box_po_tail_ 5_8_foam")
+
+    def test_two_coatings_of_one_name_stay_apart(self):
+        page, files = self.page, [self.dir / folder / "ram.csv" for folder in ("first", "second")]
+        for number, file in enumerate(files):
+            file.parent.mkdir()
+            file.write_text(RAM + f"9e9,{100 + number},0\n")
+        self.blocks("box.exo", ("hull", [0, 1]), ("nose", [2, 3]), ("fin", [4, 5]))
+        self.enter("box.exo")
+        for block, file in zip(("nose", "fin"), files):
+            self.coat(file, block)
+        page.solve_button.click()
+        wanted = ("nose: ram; fin: ram", "box_po_nose_ram_fin_ram")
+        told = lambda run: (run.material(), run.name)
+        self.assertEqual(told(page.runs.current()), wanted)
+        self.until(lambda: not page.job_is_running())
+        self.assertEqual(told(page.runs.current()), wanted)
+        page.open_result(page.result)
+        self.assertEqual(told(page.runs.current()), wanted)
+        self.coat(files[0], "fin")
+        self.assertEqual(page.output.edit.text(), "box_po_nose_fin_ram")
+
+    def test_a_proposed_name_is_never_too_long(self):
+        page, files = self.page, [self.dir / f"{90 * letter}.csv" for letter in "ab"]
+        for file in files:
+            file.write_text(RAM)
+        self.blocks("box.exo", (32 * "h", [0, 1]), (32 * "n", [2, 3]), ("fin", [4, 5]))
+        self.enter("box.exo")
+        self.coat(files[0], "fin")
+        self.assertEqual(page.output.edit.text(), f"box_po_fin_{90 * 'a'}")
+        self.coat(files[0], 32 * "n")
+        self.assertEqual(page.output.edit.text(), "box_po_1_coating")
+        self.coat(files[1], 32 * "h")
+        self.assertEqual(page.output.edit.text(), "box_po_2_coatings")
+        self.solve()
+        self.assertEqual((page.runs.current().state, page.runs.current().name), ("Done", "box_po_2_coatings"))
+        page.runs.use_button.click()            # the next name goes on from the proposal
+        self.look()
+        self.assertEqual(page.output.edit.text(), "box_po_2_coatings_2")
+
+    def test_the_list_tells_azimuths_that_are_no_full_turn(self):
+        run = po.Run("a.grim", settings={"frequencies_ghz": [3.0], "elevations_deg": [0.0, -7.5]})
+        for azimuths, told in ((range(360), ""), (range(0, 361, 5), ""), (range(-180, 180, 30), ""),
+                               (range(180), ", az 0 to 179\u00b0"), ([45.0], ", az 45\u00b0"),
+                               ([350.0, 0.0], ", az 0 to 350\u00b0"), ([0.0, 180.0], ", az 0 to 180\u00b0"),
+                               (range(-160, 161, 5), ", az -160 to 160\u00b0")):
+            run.settings["azimuths_deg"] = tuple(azimuths)
+            self.assertEqual(run.looks(), "3 GHz, el -7.5 to 0\u00b0" + told)
+
+    def test_the_columns_of_the_list_fill_its_width(self):
+        page, table = self.page, self.page.runs.table
+        self.enter()
+        self.solve()
+        page.output.set_path(str(self.dir / f"{40 * 'long '}name.grim"))
+        self.solve()
+        header, fitted = table.horizontalHeader(), []
+        texts = [max(table.sizeHintForColumn(column), header.sectionSizeHint(column)) for column in range(5)]
+        for width in (2400, 1400, 1000):
+            page.resize(width, 700)
+            for _again in range(4):
+                self.app.processEvents()
+            columns = [table.columnWidth(column) for column in range(5)]
+            self.assertEqual(sum(columns), table.viewport().width())
+            self.assertFalse(table.horizontalScrollBar().isVisible())
+            # Only the long name is cut, where the width is enough for that with the letters of this system.
+            whole = 0.75 * (table.viewport().width() - texts[0] - texts[4]) > texts[2] + texts[3]
+            for column in (0, 2, 3, 4) if whole else (0, 4):
+                self.assertGreaterEqual(columns[column], texts[column])
+            self.assertGreater(min(columns), 10)
+            fitted.append(whole)
+        self.assertTrue(fitted[0])
+
     def test_a_material_keeps_its_color(self):
         page, listed = self.page, self.page.materials
         kept = QSettings(str(self.dir / "kept.ini"), QSettings.IniFormat)
@@ -1681,6 +1812,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(run.state, po.DONE)
         self.assertTrue(run.record["round_body"])
         self.assertIn("the round body solved by GHOST", run.tip())
+        self.assertEqual(run.looks(), "3 GHz, el 0\u00b0, with GHOST")
         box_.setChecked(False)
         self.assertEqual(Path(page.output.path()).stem, "rocket_po")
         page.runs.use_button.click()
@@ -1751,7 +1883,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(self.states(), [("box_po", "Failed")])
         self.assertFalse(page.runs.table.item(0, 0).flags() & Qt.ItemFlag.ItemIsUserCheckable)
         page.runs.remove_button.click()
-        self.assertTrue(page.runs.table.isHidden() and page.runs.open_button.isVisible())
+        self.assertTrue(page.runs.isHidden() and page.open_button.isVisible())
 
     def test_runs_wait_for_each_other(self):
         page, runs, said, order, solve = self.page, self.page.runs, [], [], mesh_estimate.estimate_body_from_mesh
@@ -1787,8 +1919,8 @@ class PoSolver(BuildFiles):
             # The list says how much is done, however long it takes. How long is told at the pointer.
             page._running.started -= 60.0
             page._progressed(25, "Solving")
-            self.assertEqual([runs.table.item(row, 3).text() for row in range(5)], ["25%"] + 4 * ["Waiting"])
-            self.assertIn("3 minutes left", runs.table.item(0, 3).toolTip())
+            self.assertEqual([runs.table.item(row, 4).text() for row in range(5)], ["25%"] + 4 * ["Waiting"])
+            self.assertIn("3 minutes left", runs.table.item(0, 4).toolTip())
             self.assertEqual([runs.table.item(row, 2).text() for row in range(5)],
                              ["Metal", "ram", "other", "other", "Metal"])
             self.assertIn("last is solved later. 4 runs waiting.", said)
@@ -1975,6 +2107,106 @@ class PoSolver(BuildFiles):
         runs.remove_button.click()
         self.assertTrue(Path(coated.path).exists())
 
+    def test_a_click_plots_a_run(self):
+        page, runs, handed = self.page, self.page.runs, []
+        table, offered = runs.table, lambda: page.assembly_button.isEnabled()
+        page.use_in_assembly.connect(lambda body: handed.append(Path(body["response"]).stem[-1]))
+        shown = lambda: ([run.name[-1] for run in runs.plotted()], runs.current() and runs.current().name[-1])
+        drawn = lambda: {run.name[-1] for run, *_ in page.plot.curves()[0]}
+
+        def click(row, column=1):
+            table.scrollToItem(table.item(row, column))
+            place = table.visualItemRect(table.item(row, column))
+            where = QPoint(place.left() + 10, place.center().y()) if column == 0 else place.center()
+            QTest.mouseClick(table.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, where)
+
+        page.resize(1500, 900)
+        self.enter()
+        for name in "abc":
+            page.output.set_path(str(self.dir / f"run_{name}.grim"))
+            self.solve()
+        self.assertEqual((shown(), drawn(), offered()), ((["c"], "c"), {"c"}, True))
+        # A click plots a run alone, and the boxes add others. Assembly gets the marked one.
+        for column, row in enumerate((0, 1, 0, 1), 1):
+            click(row, column)
+            self.assertEqual((shown(), drawn()), (([" ab"[row + 1]], " ab"[row + 1]), {" ab"[row + 1]}))
+        click(0, 0)
+        self.assertEqual((shown(), drawn()), ((["a", "b"], "b"), {"a", "b"}))
+        page.assembly_button.click()
+        # One that leaves the plot is not marked anymore, unless nothing else is plotted.
+        click(1, 0)
+        self.assertEqual(shown(), (["a"], "a"))
+        page.assembly_button.click()
+        self.assertEqual(handed, ["b", "a"])
+        click(0, 0)
+        self.assertEqual((shown(), offered()), (([], "a"), False))
+        click(1)
+        self.assertEqual((shown(), offered()), ((["b"], "b"), True))
+        # The arrow keys do the same.
+        for key, wanted in ((Qt.Key.Key_Down, "c"), (Qt.Key.Key_Up, "b"), (Qt.Key.Key_PageUp, "a")):
+            QTest.keyClick(table, key)
+            self.assertEqual(shown(), ([wanted], wanted))
+        # A run that goes on or waits is only marked, and can be canceled without losing the plot.
+        solve, gate = mesh_estimate.estimate_body_from_mesh, threading.Event()
+
+        def held(**settings):
+            while not gate.wait(0.005) and not settings["cancel_check"]():
+                pass
+            return solve(**settings)
+
+        with mock.patch.object(mesh_estimate, "estimate_body_from_mesh", held):
+            for name, frequency in zip("def", ("4", "5", "6")):
+                enter_samples(page.axes["frequencies_ghz"], frequency)
+                page.output.set_path(str(self.dir / f"run_{name}.grim"))
+                page.solve_button.click()
+            click(1, 0)
+            for row in (3, 4):
+                click(row)
+                self.assertEqual((shown(), offered()), ((["a", "b"], "def"[row - 3]), False))
+            runs.remove_button.click()          # the next one is marked, to be canceled too
+            self.assertEqual(shown(), (["a", "b"], "f"))
+            runs.remove_button.click()
+            self.assertEqual(shown(), (["a", "b"], "d"))
+            click(0)
+            # The finished one takes the place of the marked one, in the plot and for Assembly.
+            gate.set()
+            self.until(lambda: not page.job_is_running())
+        self.assertEqual((shown(), offered()), ((["d"], "d"), True))
+        # When the one in the plot is taken off the list, the next one is plotted.
+        runs.remove_button.click()
+        self.assertEqual((shown(), drawn()), ((["c"], "c"), {"c"}))
+        click(0, 0)
+        runs.remove_button.click()              # the marked one of two in the plot
+        self.assertEqual((shown(), drawn()), ((["a"], "a"), {"a"}))
+
+    def test_the_list_of_runs_stands_beside_the_shape(self):
+        page = self.page
+        page.resize(1350, 640)                  # what a small laptop leaves for the tab
+        place = lambda widget: QRect(widget.mapTo(page, QPoint(0, 0)), widget.size())
+        self.enter()
+        self.app.processEvents()
+        self.assertFalse(page.runs.isVisible())
+        whole, width = page.canvas.width(), page.width()        # the shape has the room of the list until there is a run
+        self.solve()
+        for _again in range(4):
+            self.app.processEvents()
+        shape, runs, rays, plot = map(place, (page.canvas, page.runs, page.bounce_row, page.plot))
+        self.assertLess(shape.right(), runs.left())
+        # The entries for the rays stand below both: beside the list, the tab is wider than a small laptop.
+        self.assertTrue(max(shape.bottom(), runs.bottom()) < rays.top() < rays.bottom() < plot.top())
+        self.assertTrue(plot.left() < shape.right() and plot.right() > runs.left())     # below both
+        self.assertLess(shape.width(), 0.6 * whole)
+        # The entries need not share their height with the list: Solve stands right below them.
+        row = page.runs.table.rowHeight(0)
+        self.assertGreater(page.runs.table.viewport().height(), 4 * row)
+        self.assertLess(place(page.solve_button).top() - place(page._entries_area).bottom(), row)
+        # Without a run the shape has all of it again.
+        page.runs.remove_button.click()
+        for _again in range(4):
+            self.app.processEvents()
+        # Wide letters may have made the page wider for the list, and it stays so.
+        self.assertEqual((page.runs.isVisible(), page.canvas.width()), (False, whole + page.width() - width))
+
     def test_a_run_with_one_look_can_be_seen_beside_others(self):
         page, plot = self.page, self.page.plot
         self.enter(azimuths="0:360:10")
@@ -2016,7 +2248,7 @@ class PoSolver(BuildFiles):
         result = page.result
         self.page = again = self.new_page()
         with mock.patch.object(QFileDialog, "getOpenFileNames", return_value=([result], "")):
-            again.runs.open_button.click()
+            again.open_button.click()
         self.look()
         self.assertEqual(again.settings(), page.settings())
         self.assertEqual((again.result, again.result_side.isVisible()), (result, True))
