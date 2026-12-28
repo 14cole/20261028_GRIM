@@ -1070,6 +1070,7 @@ class PoSolverWorkspace(QWidget):
             return
         self._replace_others(run)
         self.runs.set_plotted(run, alone=True)
+        self.runs.mark_what_is_seen()
         self._tell_the_run()
         count, waiting = len(result["warnings"]), sum(each.state == WAITING for each in self.runs.runs)
         self.status_changed.emit(
@@ -1095,6 +1096,7 @@ class PoSolverWorkspace(QWidget):
     def _drop(self, run):
         """Take a run off the list that has written nothing."""
         self.runs.remove(run)
+        self.runs.mark_what_is_seen()
         self.output.next()                      # its name is free again
         self.status_changed.emit(f"Canceled {run.name}. No file was changed.")
 
@@ -1116,7 +1118,11 @@ class PoSolverWorkspace(QWidget):
         elif run.state == WAITING:
             self._drop(run)
         else:
+            plotted = run.plotted
             self.runs.remove(run)
+            self.runs.mark_what_is_seen()
+            if plotted and not self.runs.plotted():
+                self.runs.plot_marked()         # the next one
 
     def job_is_running(self):
         """Whether a run goes on or waits."""
@@ -1200,15 +1206,20 @@ class PoSolverWorkspace(QWidget):
         plotted = self.runs.plotted()
         self.plot.show_runs(plotted)
         self.plotting_button.setEnabled(bool(plotted))
-        self.result_side.setVisible(any(run.state == DONE for run in self.runs.runs))
+        self._offer_to_assembly()
 
     def _tell_the_run(self):
         """Offer what can be done with the marked run, and say why it failed if it did."""
         run = self.runs.current()
-        self.assembly_button.setEnabled(run is not None and run.state == DONE)
-        self.result_side.setVisible(any(each.state == DONE for each in self.runs.runs))
+        self._offer_to_assembly()
         if run is not None and run.state == FAILED:
             self._tell_error(f"{run.name}: {run.said}")
+
+    def _offer_to_assembly(self):
+        """Assembly gets the marked run, if it is seen in the plot."""
+        run = self.runs.current()
+        self.assembly_button.setEnabled(run is not None and run.plotted)
+        self.result_side.setVisible(any(each.state == DONE for each in self.runs.runs))
 
     def _replace_others(self, run):
         """Drop earlier results of the same file from the list, as it holds this one now."""

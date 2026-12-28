@@ -43,14 +43,19 @@ or alone if it covers the whole body. **Looks** has the frequencies and the elev
 azimuths unless they are a full turn. It also says when the bounces are limited, or GHOST solves the
 round body. Rest the pointer on a run, also on one that waits, to read all of it.
 
-A run that is done is plotted alone. Check others to plot them with it, up to five at a time. With
-several runs, each has its own color, and the plot shows VV. Choose **VV and HH** above it to see
-both. A run that you check is shown at a frequency and elevation that it was solved at. Those that were
-not solved there are left out, and a line above the plot says so.
+A run that is done is plotted alone. Click another one to plot that one alone, or go to it with the
+arrow keys. Check others to plot them with it, up to five at a time. With several runs, each has its
+own color, and the plot shows VV. Choose **VV and HH** above it to see both. A run that you check is
+shown at a frequency and elevation that it was solved at. Those that were not solved there are left
+out, and a line above the plot says so.
 
-Click a run to mark it. A warning sign in the list means that there is something to check, such as
-a mesh that is too coarse for the highest frequency. Rest the pointer on the run to read it, and to
-see what the run was solved with.
+The run that you clicked last is marked, and the buttons are for that one. A click on a run that waits
+or goes on only marks it, and the plot stays. Assembly gets a run only if the plot shows it: when the
+marked run leaves the plot, the last one plotted is marked in its place.
+
+A warning sign in the list means that there is something to check, such as a mesh that is too coarse
+for the highest frequency. Rest the pointer on the run to read it, and to see what the run was solved
+with.
 
 | Button | What it does |
 | --- | --- |

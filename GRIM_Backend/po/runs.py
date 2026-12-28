@@ -24,6 +24,7 @@ AXES = (("frequencies_ghz", "frequencies", "Frequencies", "Frequency (GHz)", ran
         ("azimuths_deg", "azimuths", "Azimuths", "Azimuth (\u00b0)", range(360), 360.0),
         ("elevations_deg", "elevations", "Elevations", "Elevation (\u00b0)", (0,), 0.0))
 WAITING, RUNNING, STOPPING, DONE, FAILED = "Waiting", "Running", "Canceling\u2026", "Done", "Failed"
+_ARROWS = (Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_PageUp, Qt.Key.Key_PageDown)
 _LEAST_NAME = 0.22                          # of the width for the texts of the list
 
 
@@ -284,6 +285,8 @@ class RunList(QGroupBox):
         header.setMinimumSectionSize(1)
         self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.table.viewport().installEventFilter(self)
+        self.table.installEventFilter(self)
+        self.table.cellClicked.connect(self._clicked)
         self.table.itemChanged.connect(self._box_changed)
         self.table.itemSelectionChanged.connect(self._tell)
         self.table.itemSelectionChanged.connect(self.selected)
@@ -310,9 +313,23 @@ class RunList(QGroupBox):
                                       else "Take this run off the list. Its file stays.")
 
     def eventFilter(self, watched, event):
-        if event.type() == QEvent.Type.Resize:
+        if watched is self.table.viewport() and event.type() == QEvent.Type.Resize:
             self._share_out()
+        elif watched is self.table and event.type() == QEvent.Type.KeyRelease and event.key() in _ARROWS:
+            self.plot_marked()                 # as the clicks do
         return super().eventFilter(watched, event)
+
+    def _clicked(self, _row, column):
+        if column > 0:
+            self.plot_marked()
+        else:                                   # Qt marks the row again once its box has changed
+            self.mark_what_is_seen()
+
+    def plot_marked(self):
+        """Plot the marked run alone, if it is done."""
+        run = self.current()
+        if run is not None and run.state == DONE and self.plotted() != [run]:
+            self.set_plotted(run, alone=True)
 
     def _share_out(self):
         """Give the columns the width of the list. Where the texts do not fit, the names are cut first,
@@ -389,10 +406,17 @@ class RunList(QGroupBox):
         self.refresh(run)
         self.plotted_changed.emit()
 
+    def mark_what_is_seen(self):
+        """Mark the last one plotted, if a finished run is marked that is not in the plot."""
+        run, plotted = self.current(), self.plotted()
+        if plotted and run is not None and run.state == DONE and not run.plotted:
+            self.select(max(plotted, key=lambda each: each.plotted_at))
+
     def _box_changed(self, item):
         run = self.runs[item.row()]
         if item.column() == 0 and (item.checkState() == Qt.CheckState.Checked) != run.plotted:
             self.set_plotted(run, not run.plotted)
+            self.mark_what_is_seen()
 
     def refresh(self, run):
         """Tell the state of a run in its row."""

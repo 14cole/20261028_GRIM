@@ -22,6 +22,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
     from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSettings, QSize, Qt, QUrl
     from PySide6.QtGui import QCloseEvent, QColor, QDragEnterEvent, QDropEvent
+    from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
         QApplication, QColorDialog, QFileDialog, QGroupBox, QLineEdit, QMessageBox, QStyle,
         QStyleOptionComboBox,
@@ -2062,6 +2063,78 @@ class PoSolver(BuildFiles):
         self.assertEqual(len(runs.plotted()), 4)
         runs.remove_button.click()
         self.assertTrue(Path(coated.path).exists())
+
+    def test_a_click_plots_a_run(self):
+        page, runs, handed = self.page, self.page.runs, []
+        table, offered = runs.table, lambda: page.assembly_button.isEnabled()
+        page.use_in_assembly.connect(lambda body: handed.append(Path(body["response"]).stem[-1]))
+        shown = lambda: ([run.name[-1] for run in runs.plotted()], runs.current() and runs.current().name[-1])
+        drawn = lambda: {run.name[-1] for run, *_ in page.plot.curves()[0]}
+
+        def click(row, column=1):
+            table.scrollToItem(table.item(row, column))
+            place = table.visualItemRect(table.item(row, column))
+            where = QPoint(place.left() + 10, place.center().y()) if column == 0 else place.center()
+            QTest.mouseClick(table.viewport(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, where)
+
+        page.resize(1500, 900)
+        self.enter()
+        for name in "abc":
+            page.output.set_path(str(self.dir / f"run_{name}.grim"))
+            self.solve()
+        self.assertEqual((shown(), drawn(), offered()), ((["c"], "c"), {"c"}, True))
+        # A click plots a run alone, and the boxes add others. Assembly gets the marked one.
+        for column, row in enumerate((0, 1, 0, 1), 1):
+            click(row, column)
+            self.assertEqual((shown(), drawn()), (([" ab"[row + 1]], " ab"[row + 1]), {" ab"[row + 1]}))
+        click(0, 0)
+        self.assertEqual((shown(), drawn()), ((["a", "b"], "b"), {"a", "b"}))
+        page.assembly_button.click()
+        # One that leaves the plot is not marked anymore, unless nothing else is plotted.
+        click(1, 0)
+        self.assertEqual(shown(), (["a"], "a"))
+        page.assembly_button.click()
+        self.assertEqual(handed, ["b", "a"])
+        click(0, 0)
+        self.assertEqual((shown(), offered()), (([], "a"), False))
+        click(1)
+        self.assertEqual((shown(), offered()), ((["b"], "b"), True))
+        # The arrow keys do the same.
+        for key, wanted in ((Qt.Key.Key_Down, "c"), (Qt.Key.Key_Up, "b"), (Qt.Key.Key_PageUp, "a")):
+            QTest.keyClick(table, key)
+            self.assertEqual(shown(), ([wanted], wanted))
+        # A run that goes on or waits is only marked, and can be canceled without losing the plot.
+        solve, gate = mesh_estimate.estimate_body_from_mesh, threading.Event()
+
+        def held(**settings):
+            while not gate.wait(0.005) and not settings["cancel_check"]():
+                pass
+            return solve(**settings)
+
+        with mock.patch.object(mesh_estimate, "estimate_body_from_mesh", held):
+            for name, frequency in zip("def", ("4", "5", "6")):
+                enter_samples(page.axes["frequencies_ghz"], frequency)
+                page.output.set_path(str(self.dir / f"run_{name}.grim"))
+                page.solve_button.click()
+            click(1, 0)
+            for row in (3, 4):
+                click(row)
+                self.assertEqual((shown(), offered()), ((["a", "b"], "def"[row - 3]), False))
+            runs.remove_button.click()          # the next one is marked, to be canceled too
+            self.assertEqual(shown(), (["a", "b"], "f"))
+            runs.remove_button.click()
+            self.assertEqual(shown(), (["a", "b"], "d"))
+            click(0)
+            # The finished one takes the place of the marked one, in the plot and for Assembly.
+            gate.set()
+            self.until(lambda: not page.job_is_running())
+        self.assertEqual((shown(), offered()), ((["d"], "d"), True))
+        # When the one in the plot is taken off the list, the next one is plotted.
+        runs.remove_button.click()
+        self.assertEqual((shown(), drawn()), ((["c"], "c"), {"c"}))
+        click(0, 0)
+        runs.remove_button.click()              # the marked one of two in the plot
+        self.assertEqual((shown(), drawn()), ((["a"], "a"), {"a"}))
 
     def test_the_list_of_runs_stands_beside_the_shape(self):
         page = self.page
