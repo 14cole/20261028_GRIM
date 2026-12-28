@@ -67,7 +67,8 @@ from GRIM_Backend.assembly.skin_view import solid_skin
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
 from GRIM_Backend.assembly.values import (
-    LINE_RESPONSE_DEFAULTS, LoadedFeatureAssemblyRecipe, normalize_response_settings, parse_body_turn,
+    LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, LoadedFeatureAssemblyRecipe, normalize_response_settings,
+    parse_body_turn,
 )
 
 
@@ -361,8 +362,14 @@ if GUI_AVAILABLE:
             self.editing_finished.emit()
 
 
-    class _InchesBox(NoWheelDoubleSpinBox):
-        """A length that is kept as it is and shown with four decimals at most."""
+    class _ExactBox(NoWheelDoubleSpinBox):
+        """A number that is kept as it is and shown with four decimals at most."""
+
+        def __init__(self, lowest: float, highest: float, suffix: str, parent: QWidget | None = None) -> None:
+            super().__init__(parent)
+            self.setDecimals(12)
+            self.setRange(lowest, highest)
+            self.setSuffix(suffix)
 
         def textFromValue(self, value: float) -> str:
             return f"{value:.4f}".rstrip("0").rstrip(".")
@@ -373,90 +380,6 @@ if GUI_AVAILABLE:
 
 
     from GRIM_Backend.assembly.workflow import AssemblyWorkflowMixin
-
-    class _ResponseModelDialog(QDialog):
-        """Edit the physical assumptions applied to one supplied response."""
-
-        def __init__(self, kind: str, dataset_id: str, settings: Mapping[str, Any], parent=None):
-            super().__init__(parent)
-            self.kind = kind
-            self.setWindowTitle(f"Response model · {dataset_id}")
-            self.resize(460, 340 if kind == "line" else 220)
-            layout = QVBoxLayout(self)
-            form = QFormLayout()
-            layout.addLayout(form)
-            self.fields = {}
-            if kind == "point":
-                self.sidedness = NoWheelComboBox(self)
-                self.sidedness.addItem("Front only (flush aperture)", True)
-                self.sidedness.addItem("Full supplied pattern", False)
-                self.sidedness.setCurrentIndex(0 if settings.get("one_sided", True) else 1)
-                form.addRow("Pattern coverage:", self.sidedness)
-                help_text = (
-                    "Front only discards directions behind the feature's outward normal. "
-                    "Full supplied pattern uses backside data when available; it does not "
-                    "invent missing angular coverage. Body shadowing is a separate setting "
-                    "and can still block either pattern."
-                )
-            else:
-                self.preset = NoWheelComboBox(self)
-                self.preset.setMinimumHeight(26)
-                self.preset.addItems(["Native 2-D → 3-D convention", "No phase correction", "Custom"])
-                form.addRow("Phase preset:", self.preset)
-                for key, label in (("psi_tm_deg", "TM phase (deg):"), ("psi_te_deg", "TE phase (deg):"), ("grazing_taper_deg", "Fade toward edge-on (deg; 0 = none):")):
-                    field = QLineEdit(str(settings.get(key, LINE_RESPONSE_DEFAULTS[key])), self)
-                    field.setMinimumHeight(26)
-                    self.fields[key] = field
-                    form.addRow(label, field)
-                    if key != "grazing_taper_deg":
-                        field.textEdited.connect(lambda _text: self.preset.setCurrentIndex(2))
-                self.slant_correction = QCheckBox("Correct slanted looks (bare-metal features)", self)
-                self.slant_correction.setChecked(bool(settings.get("slant_correction", False)))
-                self.slant_correction.setToolTip(
-                    "Reads the response at frequency × cos(slant), for bare metal only. The file must "
-                    "hold lower frequencies: half the look frequency covers slants to 60°."
-                )
-                form.addRow("Slant:", self.slant_correction)
-                phase = tuple(float(self.fields[key].text()) for key in ("psi_tm_deg", "psi_te_deg"))
-                self.preset.setCurrentIndex(0 if phase == (180, 0) else 1 if phase == (0, 0) else 2)
-                self.preset.currentIndexChanged.connect(self._apply_preset)
-                help_text = (
-                    "Native GHOST 2-D B coefficients require TM 180° and TE 0° for 3-D electric fields. "
-                    "These are absolute rotations, applied before projection into radar VV/HH. "
-                    "No correction is for already-converted coefficients. "
-                    "The fade weakens the response when it is seen less than that angle above the skin: "
-                    "by 6 dB halfway and 20 dB at a fifth. Leave it at 0 to use the response as supplied."
-                )
-            help_label = QLabel(help_text, self)
-            help_label.setWordWrap(True)
-            layout.addWidget(help_label)
-            self.error_label = QLabel(self)
-            self.error_label.setWordWrap(True)
-            layout.addWidget(self.error_label)
-            buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel, self)
-            buttons.accepted.connect(self._accept_settings)
-            buttons.rejected.connect(self.reject)
-            layout.addWidget(buttons)
-
-        def _apply_preset(self, index):
-            if index in (0, 1):
-                phases = {0: (180.0, 0.0), 1: (0.0, 0.0)}[index]
-                for key, value in zip(("psi_tm_deg", "psi_te_deg"), phases):
-                    self.fields[key].setText(str(value))
-
-        def settings(self):
-            raw = ({"one_sided": bool(self.sidedness.currentData())} if self.kind == "point"
-                   else {**{key: field.text() for key, field in self.fields.items()},
-                         "slant_correction": self.slant_correction.isChecked()})
-            return normalize_response_settings({"response": raw}, self.kind)["response"]
-
-        def _accept_settings(self):
-            try:
-                self.settings()
-            except ValueError as exc:
-                self.error_label.setText(str(exc))
-                return
-            self.accept()
 
     class _PartResponses(QObject):
         """The response file and the settings of each point or line part, by its dataset_id."""
@@ -481,26 +404,6 @@ if GUI_AVAILABLE:
                 raise KeyError(f"Unknown dataset_id {dataset_id!r}.")
             self._response_settings[dataset_id] = normalize_response_settings({dataset_id: settings}, self.kind)[dataset_id]
             self.response_settings_changed.emit()
-
-        def line_model_words(self, dataset_id: str) -> tuple[str, str]:
-            """How the 2-D response of a line is turned into a 3-D one, in short and in full."""
-
-            values = {**LINE_RESPONSE_DEFAULTS, **self._response_settings.get(dataset_id, {})}
-            phase = (values["psi_tm_deg"], values["psi_te_deg"])
-            summary = "Native 2-D → 3-D" if phase == (180, 0) else "No phase offset" if phase == (0, 0) else "Custom phase"
-            taper = values["grazing_taper_deg"]
-            summary += "" if taper == 0 else f" / fades below {taper:g}°"
-            summary += " / slant" if values["slant_correction"] else ""
-            return summary + "…", (
-                f"TM {phase[0]:g}°, TE {phase[1]:g}°. Fade toward edge-on {taper:g}° (0 = none). "
-                f"Slant correction {'on' if values['slant_correction'] else 'off'}.")
-
-        def edit_response_settings(self, dataset_id: str) -> None:
-            settings = self._response_settings.get(dataset_id, {})
-            dialog = _ResponseModelDialog(self.kind, dataset_id, settings, self.parent())
-            if dialog.exec() == QDialog.Accepted:
-                kept = {key: settings[key] for key in ("mirror", "flip_drawing", "stand_up") if key in settings}
-                self.set_response_settings(dataset_id, {**dialog.settings(), **kept})
 
         def set_dataset_ids(
             self,
@@ -1079,14 +982,10 @@ if GUI_AVAILABLE:
             advanced_form = QFormLayout(advanced)
             advanced_form.setContentsMargins(0, 0, 0, 0)
             advanced_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
-            self.skin_tol = _InchesBox(advanced)
-            self.skin_tol.setDecimals(12)
-            # Round down at the displayed precision to stay within the 0.1 m
-            # physical limit when the maximum is converted back to SI.
-            self.skin_tol.setRange(0.0, 3.937007874015)
+            # The highest value is rounded down, to stay within 0.1 m when converted back.
+            self.skin_tol = _ExactBox(0.0, 3.937007874015, " in", advanced)
             self.skin_tol.setSingleStep(0.001)
             self.skin_tol.setValue(DEFAULT_SKIN_TOL_MM / 25.4)
-            self.skin_tol.setSuffix(" in")
             self.skin_tol.setToolTip(
                 "How far a point or line may lie from the surface."
             )
@@ -1573,6 +1472,9 @@ if GUI_AVAILABLE:
                     values.line_datasets,
                     values.line_response_settings,
                 )
+                if any(settings.get(key, LINE_RESPONSE_DEFAULTS[key]) != LINE_RESPONSE_DEFAULTS[key]
+                       for settings in values.line_response_settings.values() for key in LINE_ADVANCED):
+                    self.line_advanced_section.header.setChecked(True)
                 self.spatial_feature_filter.clear()
                 self.part_eyes.set_hidden(())
                 self.recipe_name_edit.setText(loaded.name)
