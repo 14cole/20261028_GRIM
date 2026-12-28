@@ -108,9 +108,10 @@ class VehicleAssemblyUiMixin:
         from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QPushButton
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
         from .model import UNIT_CHOICES
+        from .panel import _Title
 
         row = QHBoxLayout()
-        self.vehicle_title = QLabel("Vehicle", self)
+        self.vehicle_title = _Title("New vehicle", self)
         self.vehicle_title.setObjectName("featurePanelIntro")
         row.addWidget(self.vehicle_title, 1)
         units_label = QLabel("Units", self)

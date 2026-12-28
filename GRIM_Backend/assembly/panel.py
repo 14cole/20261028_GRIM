@@ -75,7 +75,8 @@ from GRIM_Backend.assembly.values import (
 _GUI_IMPORT_ERROR: Exception | None = None
 try:  # Keep the model importable on headless/minimal installations.
     from GRIM_Backend.assembly.line_table import fit_height
-    from PySide6.QtCore import QObject, QThread, QTimer, Qt, Signal, Slot
+    from PySide6.QtCore import QObject, QSize, QThread, QTimer, Qt, Signal, Slot
+    from PySide6.QtGui import QPainter
     from PySide6.QtWidgets import (
         QAbstractItemView,
         QCheckBox,
@@ -259,6 +260,20 @@ if GUI_AVAILABLE:
             super().resizeEvent(event)
             if event.size().width() != event.oldSize().width():
                 fit_height(self, 6)
+
+
+    class _Title(QLabel):
+        """A line of text that leaves out its middle where there is no room for all of it."""
+
+        def minimumSizeHint(self) -> QSize:
+            return QSize(0, super().minimumSizeHint().height())
+
+        def paintEvent(self, _event: Any) -> None:
+            shown = self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideMiddle, self.contentsRect().width())
+            painter = QPainter(self)
+            self.style().drawItemText(painter, self.contentsRect(), self.alignment(), self.palette(),
+                                      self.isEnabled(), shown, self.foregroundRole())
+            painter.end()
 
 
     class _ChooseResponseButton(QPushButton):
@@ -1226,9 +1241,12 @@ if GUI_AVAILABLE:
             else:
                 self.recipe_status_label.setToolTip("")
             self.recipe_status_label.setText(text)
-            title = variant if name in ("Unnamed assembly", DEFAULT_VEHICLE_NAME) else f"{name} · {variant}"
-            changed = self._recipe_dirty and self._recipe_path is not None
-            self.vehicle_title.setText(f"Vehicle: {title}" + (" (not saved)" if changed else ""))
+            if self._recipe_path is None:
+                title = "New vehicle"
+            else:
+                file = self._recipe_path.name.removesuffix(".json").removesuffix(".assembly")
+                title = f"Vehicle: {file}" + (" (not saved)" if self._recipe_dirty else "")
+            self.vehicle_title.setText(title)
             self.vehicle_title.setToolTip(text)
             self.save_recipe_button.setEnabled(
                 not self.job_is_running() and self._recipe_path is not None
