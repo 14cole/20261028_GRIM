@@ -19,6 +19,8 @@ import zipfile
 
 import numpy as np
 
+from .values import remembered
+
 RING_FILES = {"with_gap": "with the gap", "without_gap": "without the gap"}
 _CLEAN_WORDS = {"no", "not", "without", "wo", "clean", "smooth", "plain", "base", "baseline", "closed", "nogap"}
 _GAP_WORDS = {"with", "gap", "gaps", "gapped", "seam", "slot", "groove", "notch", "step", "joint"}
@@ -157,10 +159,12 @@ def normalize_rings(rings: Any) -> list[dict[str, Any]]:
     return result
 
 
-@lru_cache(maxsize=64)
+@remembered
 def _pair_problem(name, *stamps):
     try:
         _ring_module().RingGap(name, *(path for path, _size, _modified in stamps))
+    except PermissionError:
+        raise
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         return str(exc).removeprefix(f"Gap {name!r}: ").rstrip(".")
     return ""

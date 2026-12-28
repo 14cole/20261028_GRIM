@@ -25,7 +25,11 @@ _ALIKE = 1.0e-3         # of the strongest field, for what must be the same
 
 
 def refuse_damaged(path):
-    if Path(path).is_file() and not zipfile.is_zipfile(path):
+    if not Path(path).is_file():
+        return
+    with open(path, "rb") as file:      # is_zipfile(path) calls a file damaged that is in use
+        whole = zipfile.is_zipfile(file)
+    if not whole:
         raise ValueError(damaged_response(path))
 
 

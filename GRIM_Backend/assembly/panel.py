@@ -67,8 +67,8 @@ from GRIM_Backend.assembly.skin_view import solid_skin
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
 from GRIM_Backend.assembly.values import (
-    LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, LoadedFeatureAssemblyRecipe, normalize_response_settings,
-    parse_body_turn,
+    IN_USE, LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, LoadedFeatureAssemblyRecipe, file_in_use,
+    normalize_response_settings, parse_body_turn,
 )
 
 
@@ -158,6 +158,8 @@ if GUI_AVAILABLE:
                 self.cancelled.emit(
                     str(exc) or "Feature assembly canceled; existing output kept."
                 )
+            except PermissionError as exc:
+                self.failed.emit(file_in_use(exc) if exc.filename else str(exc))
             except Exception as exc:  # The UI reports authoritative validation errors.
                 self.failed.emit(str(exc) or type(exc).__name__)
             else:
@@ -760,6 +762,7 @@ if GUI_AVAILABLE:
             self._part_problems: dict[tuple[str, str], str] = {}
             self._offsets: dict[tuple[str, str], Any] = {}      # see surface_offsets
             self._known_files: dict[str, tuple] = {}            # see _file_stamps()
+            self._a_file_is_in_use = False                      # by another program, when it was to be read
             self._changed_sources: list[tuple[str, str]] = []       # see changed_sources
             self._geometry_preview_pending = False
             self._can_draw = False
@@ -1686,6 +1689,8 @@ if GUI_AVAILABLE:
                 values.base_grim, base_dir=values.base_dir
             )
             body_ready = base_preflight.valid
+            self._a_file_is_in_use = any(IN_USE.rstrip(".") in text for text in (
+                base_preflight.summary, *(text for _part, text in (*ring_problems, *piece_problems, *narrow))))
             self.surface_picker.edit.setPlaceholderText(
                 "Not needed: the body file holds the shape"
                 if base_preflight.embedded_bor else ""
@@ -2044,14 +2049,20 @@ if GUI_AVAILABLE:
             return stamps
 
         def body_files_changed(self) -> bool:
-            """Whether the response or the mesh was saved again under the same name since it was read."""
+            """Whether the response or the mesh was saved again under the same name since it was read.
 
-            return any(self._known_files.get(path, stamp) != stamp for path, stamp in self._file_stamps().items())
+            Also if a file is still to be read, because another program was using it.
+            """
+
+            return self._a_file_is_in_use or any(self._known_files.get(path, stamp) != stamp for path, stamp in self._file_stamps().items())
 
         def _read_body_files_again(self) -> None:
             if self.body_files_changed() and not self.job_is_running():
                 self._known_files = self._file_stamps()
+                modified = self._recipe_dirty
                 self._base_path_changed()
+                self._recipe_dirty = modified       # the vehicle names the same files as before
+                self._update_recipe_status()
 
         def _try_geometry_preview(self) -> None:
             if not self._geometry_preview_pending or self._thread is not None:
