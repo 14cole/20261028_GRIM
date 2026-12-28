@@ -147,7 +147,7 @@ def random_176(number):
                 references[wanted] = reference_176(place, off)
             if not same_170(field_again(path[0]), references[wanted]):
                 wrong_.append(f'not the parts that are checked, {wanted} off')
-            if f'Done. Saved {path[0].name}' not in line[0] or line[1]:
+            if os.path.normcase(f'Done. Saved {path[0].name}') not in os.path.normcase(line[0]) or line[1]:     # Windows: named as it was typed
                 wrong_.append(f'says {line}')
             plan.update(checked=True, path=path[0], guard=None, built=path[0])
         if any(bad_170()):
