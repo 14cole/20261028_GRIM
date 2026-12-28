@@ -63,13 +63,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 08:51 UTC.
+Last updated 2026-12-28 09:33 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing file is named in plain words | [`b83505d8`](https://github.com/14cole/20261028_GRIM/commit/b83505d8d77c88498681cdef72aec7e3bf4ade10) | In review | Review, then the complete test on Linux and Windows |
+| UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing file is named in plain words | [`b83505d8`](https://github.com/14cole/20261028_GRIM/commit/b83505d8d77c88498681cdef72aec7e3bf4ade10) | In review | The output names are right. A damaged file is said to be missing in some cases: the Assembly session corrects it together with its next commit; then the complete test |
 
 ## Skeptical review of `main`
 
