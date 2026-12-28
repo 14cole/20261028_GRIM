@@ -67,7 +67,9 @@ Last updated 2026-12-28 08:51 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing file is named in plain words | [`b83505d8`](https://github.com/14cole/20261028_GRIM/commit/b83505d8d77c88498681cdef72aec7e3bf4ade10) | In review | Review, then the complete test on Linux and Windows |
 
 ## Skeptical review of `main`
 

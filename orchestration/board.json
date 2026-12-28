@@ -2531,6 +2531,19 @@
       "alone": true,
       "merge": "47ee03404dbffdda5da19c0dfabf8f8f54d99877",
       "merged_on": "2026-12-28"
+    },
+    {
+      "id": "UPD-176",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "the same output name again builds at the first click, and a missing file is named in plain words",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "b83505d8d77c88498681cdef72aec7e3bf4ade10",
+      "state": "In review",
+      "next": "Review, then the complete test on Linux and Windows",
+      "comment": 8145383022,
+      "base": "47ee0340",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -2808,7 +2821,8 @@
     8142862522,
     8143035371,
     8143035664,
-    8143485457
+    8143485457,
+    8145383022
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
