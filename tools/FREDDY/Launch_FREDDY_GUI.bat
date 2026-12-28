@@ -26,7 +26,7 @@ if defined VIRTUAL_ENV if exist "%VIRTUAL_ENV%\Scripts\python.exe" (
 where py.exe >nul 2>&1
 if not errorlevel 1 (
     echo --- py.exe -3 --- >>"%FREDDY_LAUNCH_LOG%"
-    py.exe -3 -c "import numpy, scipy; from ibc.ui import QT_AVAILABLE, MPL_AVAILABLE; assert QT_AVAILABLE, 'PySide6 is not available'; assert MPL_AVAILABLE, 'The Matplotlib Qt backend is not available'" >>"%FREDDY_LAUNCH_LOG%" 2>&1
+    py.exe -3 -c "import numpy, scipy; from ibc.ui import QT_AVAILABLE; assert QT_AVAILABLE, 'PySide6 is not available'" >>"%FREDDY_LAUNCH_LOG%" 2>&1
     if not errorlevel 1 goto launch_py
 )
 
@@ -41,7 +41,7 @@ goto missing_dependencies
 :try_python
 set "FREDDY_PYTHON=%~1"
 echo --- %FREDDY_PYTHON% --- >>"%FREDDY_LAUNCH_LOG%"
-"%FREDDY_PYTHON%" -c "import numpy, scipy; from ibc.ui import QT_AVAILABLE, MPL_AVAILABLE; assert QT_AVAILABLE, 'PySide6 is not available'; assert MPL_AVAILABLE, 'The Matplotlib Qt backend is not available'" >>"%FREDDY_LAUNCH_LOG%" 2>&1
+"%FREDDY_PYTHON%" -c "import numpy, scipy; from ibc.ui import QT_AVAILABLE; assert QT_AVAILABLE, 'PySide6 is not available'" >>"%FREDDY_LAUNCH_LOG%" 2>&1
 exit /b %ERRORLEVEL%
 
 :launch_python

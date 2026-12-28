@@ -4,6 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .inverse_performance import band_performance, response_curve, search_progress
+from .plot import style_legend
 from .ui_options import INVERSE_SCORE_YIELD
 
 
@@ -41,7 +42,7 @@ class InverseResultsMixin:
     def _build_inverse_results_workspace(self, work_split, root_layout):
         from PySide6.QtCore import Qt
         from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel,
-                                      QPushButton, QSplitter, QTabWidget, QVBoxLayout, QWidget, QStackedWidget)
+                                      QPushButton, QSplitter, QTabWidget, QVBoxLayout, QWidget, QStackedWidget, QSizePolicy)
         self.inverse_result_metadata = {}
         self._inverse_metrics = []
         self._inverse_curves = []
@@ -59,52 +60,41 @@ class InverseResultsMixin:
         layout.setContentsMargins(10, 6, 10, 6)
         layout.setSpacing(5)
 
-        top = QHBoxLayout()
-        self.inv_result_status = QLabel('Analyze all combinations from Setup to compare candidates here.')
-        self.inv_result_status.setWordWrap(True)
-        top.addWidget(self.inv_result_status, 1)
-        verify = QPushButton('Verify candidates…')
-        verify.clicked.connect(self._open_inverse_verification)
-        top.addWidget(verify)
-        details = QPushButton('Run details…')
-        details.clicked.connect(self._show_inverse_run_details)
-        top.addWidget(details)
-        explain = QPushButton('Explain view')
-        explain.clicked.connect(lambda: self._show_guide('plots-inverse'))
-        top.addWidget(explain)
-        layout.addLayout(top)
-        self.inv_requirement_status = QLabel()
-        self.inv_requirement_status.setWordWrap(True)
-        layout.addWidget(self.inv_requirement_status)
+        self.inv_result_status = QLabel()  # shown for a stopped run only
+        self.inv_result_status.hide()
+        layout.addWidget(self.inv_result_status)
 
         controls = QHBoxLayout()
         self.inv_plot_view = QComboBox()
         self.inv_plot_view.addItems(['Reflection curves', 'Depth vs bandwidth', 'Analysis history',
                                     'Selected candidate angle map', 'Selected candidate tolerance'])
         self.inv_inspect_angle = QComboBox()
-        self.inv_inspect_angle.setToolTip('Angle from the completed run, used by the selected candidate tolerance view.')
         self.inv_inspect_angle.currentIndexChanged.connect(self._update_inverse_plot)
         self.inv_curve_mode = QComboBox()
         self.inv_curve_mode.addItems(['Worst analyzed case', 'Point percentile'])
-        self.inv_curve_mode.setToolTip('Worst analyzed case uses the highest reflection at each frequency across the run’s angles and tolerance corners.')
         self.inv_target_db = QDoubleSpinBox()
         self.inv_target_db.setRange(-200, 0)
         self.inv_target_db.setDecimals(1)
         self.inv_target_db.setValue(-10)
         self.inv_target_db.setSuffix(' dB')
-        self.inv_target_db.setToolTip('Passing means reflection is at or below this target. This changes the comparison, not the search objective.')
         self.inv_percentile_entry.setMaximumWidth(50)
-        self.inv_percentile_entry.setToolTip('Percentile across analyzed angles and tolerance corners. Lower percentiles are more optimistic; this is not manufacturing yield.')
-        for widget in (QLabel('View'), self.inv_plot_view, self.inv_curve_mode,
-                       self.inv_percentile_entry, self.inv_inspect_angle, QLabel('Comparison limit (dB)'), self.inv_target_db):
+        for widget in (QLabel('View'), self.inv_plot_view, self.inv_inspect_angle):
             controls.addWidget(widget)
         controls.addStretch(1)
-        self.inv_table_toggle = QPushButton('Show candidate table')
+        self.inv_table_toggle = QPushButton('Candidate table')
         self.inv_table_toggle.setCheckable(True)
-        self.inv_table_toggle.setToolTip('Compare metrics, sort candidates, and choose which curves to overlay. Hide the table for a larger plot.')
         controls.addWidget(self.inv_table_toggle)
+        from .ui_controls import AdvancedButton, ColorScaleControls
+        advanced = QWidget()
+        controls.addWidget(AdvancedButton(advanced))
         layout.addLayout(controls)
-        from .ui_controls import ColorScaleControls
+        comparison = QHBoxLayout(advanced)
+        comparison.setContentsMargins(0, 0, 0, 0)
+        for widget in (QLabel('Curves'), self.inv_curve_mode, self.inv_percentile_entry,
+                       QLabel('Comparison limit'), self.inv_target_db):
+            comparison.addWidget(widget)
+        comparison.addStretch(1)
+        layout.addWidget(advanced)
         self.inv_color_scale = ColorScaleControls()
         self.inv_color_scale.changed.connect(self._update_inverse_plot)
         layout.addWidget(self.inv_color_scale)
@@ -114,48 +104,39 @@ class InverseResultsMixin:
         plot_layout = QVBoxLayout(plot)
         plot_layout.setContentsMargins(0, 0, 0, 0)
         plot_layout.setSpacing(0)
-        self.inv_figure = self.inv_canvas = self.inv_axis = None
-        try:
-            from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
-            from matplotlib.figure import Figure
-
-            class ResultsToolbar(NavigationToolbar2QT):
-                toolitems = tuple(item for item in NavigationToolbar2QT.toolitems
-                                  if item[0] in ('Home', 'Back', 'Forward', 'Pan', 'Zoom', None))
-
-            self.inv_figure = Figure(figsize=(10, 4), dpi=100, layout='constrained')
-            self.inv_axis = self.inv_figure.add_subplot(111)
-            self.inv_canvas = FigureCanvasQTAgg(self.inv_figure)
-            self.inv_canvas.setMinimumSize(200, 200)
-            toolbar = ResultsToolbar(self.inv_canvas, self)
-            toolbar.setMaximumHeight(32)
-            save = toolbar.addAction('Save plot…')
-            save.triggered.connect(self._save_plot)
-            plot_layout.addWidget(toolbar)
-            plot_layout.addWidget(self.inv_canvas, 1)
-            self.inv_canvas.mpl_connect('pick_event', self._pick_inverse_candidate)
-        except ImportError:
-            plot_layout.addWidget(QLabel('Install matplotlib to enable plots. Candidate scores remain available below.'))
+        from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+        from matplotlib.figure import Figure
+        from .plot_widgets import PlotToolbar
+        self.inv_figure = Figure(figsize=(10, 4), dpi=100, layout='constrained')
+        self.inv_axis = self.inv_figure.add_subplot(111)
+        self.inv_canvas = FigureCanvasQTAgg(self.inv_figure)
+        self.inv_canvas.setMinimumSize(200, 200)
+        toolbar = PlotToolbar(self.inv_canvas, self)
+        spacer = QWidget()
+        spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        toolbar.addWidget(spacer)
+        toolbar.add_command('Save plot…', self._save_plot)
+        toolbar.add_command('Run details…', self._show_inverse_run_details)
+        plot_layout.addWidget(toolbar)
+        plot_layout.addWidget(self.inv_canvas, 1)
+        self.inv_canvas.mpl_connect('pick_event', self._pick_inverse_candidate)
         self.inv_results_split.addWidget(plot)
         self.inv_results_split.addWidget(self.inv_results_list)
         self.inv_results_split.setStretchFactor(0, 1)
         self.inv_results_split.setStretchFactor(1, 0)
         self.inv_results_split.setSizes([460, 115])
-        self.inv_result_note = QLabel()
-        self.inv_result_note.setWordWrap(True)
-        layout.addWidget(self.inv_result_note)
         bottom = QHBoxLayout()
         bottom.addWidget(QLabel('Selected'))
         self.inv_candidate_picker = QComboBox()
         self.inv_candidate_picker.setMinimumWidth(65)
-        self.inv_candidate_picker.setToolTip('Choose the highlighted candidate to inspect, apply, or save. Open the candidate table to change plot overlays.')
         bottom.addWidget(self.inv_candidate_picker)
-        self.inv_selected_description = QLabel('Select a row to inspect a candidate; check Plot to overlay it.')
+        self.inv_selected_description = QLabel()
         self.inv_selected_description.setMinimumWidth(0)
-        from PySide6.QtWidgets import QSizePolicy
         self.inv_selected_description.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         bottom.addWidget(self.inv_selected_description, 1)
-        for button in (self.inv_apply_btn, self.inv_save_candidate_btn, self.inv_extend_btn):
+        verify = QPushButton('Verify candidates…')
+        verify.clicked.connect(self._open_inverse_verification)
+        for button in (verify, self.inv_apply_btn, self.inv_save_candidate_btn, self.inv_extend_btn):
             bottom.addWidget(button)
         layout.addLayout(bottom)
         self.inverse_workspace_tabs.currentChanged.connect(self._inverse_workspace_changed)
@@ -243,19 +224,8 @@ class InverseResultsMixin:
                 item.setData(Qt.UserRole + 1, float('inf') if value is None else value)
                 if col == 1:
                     item.setToolTip(self._inverse_candidate_description(index))
-                elif col == 2:
-                    item.setToolTip(f'Captured search gap = worst PEC reflection − ({requirement:g} dB) across every analyzed frequency/angle/tolerance case. Lower is better; ≤ 0 passes.'
-                                    if requirement is not None else 'Original search objective: mean dB across frequency and angle, then worst or average across tolerance corners. Lower is better.')
-                    if yield_mode:
-                        item.setToolTip('Modeled percentage of shared manufacturing trials failing the captured limit at any sampled frequency, angle or polarization. Lower is better; zero is not a guarantee.')
-                elif col == 8:
-                    item.setToolTip('Captured search requirement margin = −gap. Nonnegative passes every analyzed condition. This does not change with Results target or percentile.')
-                elif col == 3:
-                    item.setToolTip('Estimated fraction of the sampled band at/below target.' if continuous and len(self.inverse_plot_freqs) > 1
-                                    else 'Fraction of discrete target frequencies at/below target; no bandwidth is inferred.')
-                elif col == 4:
-                    item.setToolTip(f'Estimated passing interval: {metric.widest_band[0]:.5g}–{metric.widest_band[1]:.5g} GHz'
-                                    if metric and metric.widest_ghz else 'No positive passing bandwidth, or unavailable for discrete targets.')
+                elif col == 4 and metric and metric.widest_ghz:
+                    item.setToolTip(f'{metric.widest_band[0]:.5g}–{metric.widest_band[1]:.5g} GHz')
                 table.setItem(index, col, item)
         table.setSortingEnabled(True)
         if self.inverse_candidates:
@@ -313,11 +283,10 @@ class InverseResultsMixin:
         view = self.inv_plot_view.currentIndex()
         is_history = view == 2
         self.inv_inspect_angle.setVisible(view == 4)
-        self.inv_color_scale.setVisible(view == 3 and self.inv_axis is not None)  # the one color-mapped view
+        self.inv_color_scale.setVisible(view == 3)  # the one color-mapped view
         self.inv_color_scale.clear()
         self.inv_results_list.setVisible(self.inv_table_toggle.isChecked() and not is_history)
         self.inv_table_toggle.setEnabled(not is_history)
-        self.inv_table_toggle.setText('Hide candidate table' if self.inv_table_toggle.isChecked() else 'Show candidate table')
         self.inv_curve_mode.setEnabled(view in (0, 1))
         self.inv_target_db.setEnabled(not is_history)
         self.inv_percentile_entry.setVisible(self.inv_curve_mode.currentIndex() == 1 and view in (0, 1))
@@ -325,25 +294,12 @@ class InverseResultsMixin:
         blocker = QSignalBlocker(self.inv_candidate_picker)
         self.inv_candidate_picker.setCurrentIndex(selected)
         del blocker
-        self.inv_selected_description.setText(self._inverse_candidate_description(selected) if selected >= 0 else 'Select a candidate.')
+        self.inv_selected_description.setText(self._inverse_candidate_description(selected) if selected >= 0 else '')
         self.inv_selected_description.setToolTip(self.inv_selected_description.text())
         requirement = self.inverse_result_metadata.get('requirement_db')
         yield_mode = self.inverse_result_metadata.get('score_mode') == INVERSE_SCORE_YIELD
-        self.inv_requirement_status.setVisible(requirement is not None)
-        self.inv_requirement_status.setText(
-            f'Captured search requirement: PEC reflection ≤ {requirement:g} dB at every analyzed frequency, angle, and tolerance case. Gap ≤ 0 passes. Results target/percentile only changes comparison plots.'
-            if requirement is not None else '')
-        if yield_mode:
-            self.inv_requirement_status.setText(f'Captured limit {requirement:g} dB. Failure (%) is a modeled statistical estimate, not a guaranteed margin. Comparison curves include nominal; verify with fresh trials before acceptance.')
         continuous = self.inverse_result_metadata.get('band_sweep', False) and len(self.inverse_plot_freqs) > 1
-        note = ('Band widths use linear interpolation between samples; use a finer sweep to verify narrow features.' if continuous else
-                'Discrete targets: coverage counts passing frequencies; no bandwidth between targets is inferred.')
-        ranking = 'modeled failure percentage' if yield_mode else 'worst-point requirement gap' if requirement is not None else 'mean reflection dB'
-        self.inv_result_note.setText(f'History includes each completed combination. A completed run minimizes {ranking} on the configured grid; untested values between steps are not covered.' if is_history else
-                                    note + f'\nComparison covers retained candidates. Analysis ranks {ranking}; increase Keep best to inspect more alternatives.')
-        if self.inv_axis is None:
-            return
-        axis, colors = self.inv_axis, self._colors
+        colors = self._colors
         # The angle map has a colorbar; recreate the axis to remove it when
         # changing views and avoid shrinking the plotting area on every draw.
         self.inv_figure.clear()
@@ -357,18 +313,18 @@ class InverseResultsMixin:
                 x = list(range(1, len(scores) + 1))
                 axis.scatter(x, scores, s=12, alpha=.3, color=colors['plot_line_freq'], label='Completed designs')
                 axis.plot(x, best, color=colors['plot_line_angle'], linewidth=2, label='Best so far')
-                axis.set_title(f'Combination scores · {len(scores):,} unique completed designs')
-                axis.set_xlabel('Completed combination (fixed grid order)')
-                axis.set_ylabel('Modeled failure (%; lower is better)' if yield_mode else 'Worst-point gap (dB; ≤ 0 passes)' if requirement is not None else 'Scoring objective (dB; lower is better)')
+                axis.set_title(f'{len(scores):,} analyzed combinations')
+                axis.set_xlabel('Combination')
+                axis.set_ylabel('Modeled failure (%)' if yield_mode else 'Gap to the requirement (dB)' if requirement is not None else 'Score (dB)')
                 if requirement is not None and not yield_mode:
                     axis.axhline(0., color=colors['plot_text'], linestyle='--', linewidth=1, label='Requirement boundary')
                 axis.legend(fontsize=9)
             else:
-                self._inverse_plot_message('Analyze the configured combinations to see their scores.')
+                self._inverse_plot_message('No results yet')
         elif not self.inverse_candidates:
-            self._inverse_plot_message('Run inverse design from Setup to compare candidate stacks.')
+            self._inverse_plot_message('No results yet')
         elif not any(m is not None for m in self._inverse_metrics):
-            self._inverse_plot_message('Response curves are unavailable for this run.\nScores remain in the table and Analysis history.\nResume the analysis to compute complete curves.')
+            self._inverse_plot_message('No response curves for this run. Resume the analysis to compute them.')
         elif view in (3, 4):
             self._plot_inverse_cases(selected, view)
         elif view == 0:
@@ -379,12 +335,7 @@ class InverseResultsMixin:
         axis.xaxis.label.set_fontsize(10)
         axis.yaxis.label.set_fontsize(10)
         axis.tick_params(labelsize=9)
-        legend = axis.get_legend()
-        if legend is not None:
-            legend.get_frame().set_facecolor(colors['plot_axes_bg'])
-            legend.get_frame().set_edgecolor(colors['plot_spine'])
-            for text in legend.get_texts():
-                text.set_color(colors['plot_text'])
+        style_legend(axis.get_legend(), colors)
         self.inv_canvas.draw_idle()
 
     def _plot_inverse_cases(self, selected, view):
@@ -414,7 +365,6 @@ class InverseResultsMixin:
                 axis.set(xlabel='Incidence angle (deg)', ylabel='Frequency (GHz)',
                          title=f'Candidate #{selected + 1} · PEC reflection (dB) · worst analyzed case/polarization at each angle',
                          xlim=(angles[0], angles[-1]), ylim=(frequencies[0], frequencies[-1]))
-                self.inv_result_note.setText('Uses the angles and tolerance cases captured with this run. Threshold boundaries interpolate the sampled grid.')
             else:
                 angle_index = max(0, self.inv_inspect_angle.currentIndex())
                 nominal_index = self.inverse_result_metadata.get('nominal_case_index')
@@ -427,10 +377,9 @@ class InverseResultsMixin:
                 axis.axhline(self.inv_target_db.value(), color=self._colors['plot_text'], ls='--', linewidth=1)
                 axis.set(xlabel='Frequency (GHz)', ylabel='PEC reflection (dB)', title=f'Candidate #{selected + 1} · {angles[angle_index]:g}° · tolerance envelope')
                 axis.legend(fontsize=8)
-                self.inv_result_note.setText('Captured tolerance cases at this angle. For Both, each curve uses max(TE, TM). The envelope is sampled, not a confidence interval or guaranteed bound.')
         except (ValueError, IndexError, StopIteration) as exc:
             self.inv_color_scale.clear()  # no map was drawn
-            self._inverse_plot_message(str(exc) or 'Labeled nominal tolerance data are unavailable. Analyze this setup to generate them.')
+            self._inverse_plot_message(str(exc) or 'No tolerance data for this run. Analyze again to compute them.')
 
     def _inverse_plot_message(self, text):
         self.inv_axis.set_xticks([])
@@ -459,7 +408,7 @@ class InverseResultsMixin:
         axis.axhline(target, linestyle='--', color=self._colors['text'], alpha=.75, linewidth=1, label=f'Target {target:g} dB')
         mode = 'Worst analyzed case' if self.inv_curve_mode.currentIndex() == 0 else f'P{self._current_inverse_percentile():g} across analyzed cases'
         axis.set_title(f'PEC reflection · {mode}')
-        axis.set_xlabel('Frequency (GHz)' + (' · shaded bands meet target for selected candidate' if continuous else ' · discrete targets'))
+        axis.set_xlabel('Frequency (GHz)')
         axis.set_ylabel('PEC reflection |Γ| (dB)')
         axis.legend(loc='best', ncol=min(5, max(1, (len(shown) + 1) // 2)), fontsize=8)
 
@@ -476,6 +425,6 @@ class InverseResultsMixin:
             j = indices.index(selected)
             axis.scatter([xs[j]], [ys[j]], s=160, marker='*', color=self._colors['plot_line_angle'], zorder=4)
         axis.margins(x=.15, y=.18)
-        axis.set_title(f'Null depth vs useful {"bandwidth" if continuous else "target coverage"} · target {self.inv_target_db.value():g} dB')
-        axis.set_xlabel('Widest continuous passing band (GHz; farther right is wider)' if continuous else 'Discrete targets meeting threshold (%; farther right is more coverage)')
+        axis.set_title(f'Deepest reflection and {"bandwidth" if continuous else "coverage"} at ≤ {self.inv_target_db.value():g} dB')
+        axis.set_xlabel('Widest passing band (GHz)' if continuous else 'Passing frequencies (%)')
         axis.set_ylabel('Deepest reflection (dB)')

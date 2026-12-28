@@ -4,10 +4,18 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 import hashlib
 from pathlib import Path
+from typing import Callable
 
 from .compute import ETA0
 from .inverse_performance import band_performance
 from .requirements import requirement_margin
+
+
+@dataclass
+class CsvExport:
+    """The CSV files of one completed run, ready to write under a chosen name."""
+    paths: Callable  # chosen path -> every path that would be written
+    write: Callable  # those paths -> number of rows
 
 
 @dataclass
@@ -30,6 +38,7 @@ class SweepResult:
     notice: str = ''  # shown with the plots, not only in Run details
     bounded: SweepResult | None = None  # the rows with tolerance bounds, when only some have them
     layers: list = field(default_factory=list)
+    export: CsvExport | None = None  # the run's own CSV, written on request
 
 
 def grid_metrics(out):
@@ -100,22 +109,6 @@ def band_metrics(frequencies, grid, target, low=None, high=None):
     selected = sorted(set([low, high] + [float(v) for v in f if low < v < high]))
     curves = [np.interp(selected, f, data[:, j]).tolist() for j in range(data.shape[1])]
     return [band_performance(selected, curve, target, continuous=True) for curve in curves]
-
-
-def passing_sample_ranges(values, performance, threshold):
-    """Group consecutive passing samples; do not infer between-sample validity."""
-    ranges = []
-    start = None
-    for index, metric in enumerate(performance):
-        if requirement_margin(threshold, metric.worst_db) >= 0:
-            if start is None:
-                start = index
-        elif start is not None:
-            ranges.append((values[start], values[index - 1]))
-            start = None
-    if start is not None:
-        ranges.append((values[start], values[len(performance) - 1]))
-    return ranges
 
 
 def write_comparison_report(path, result, grid, performance, *, polarization,

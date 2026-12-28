@@ -18,7 +18,7 @@ class ProjectStateMixin:
     """Translate between workspace controls and portable project dictionaries."""
 
     def _collect_project_state(self) -> dict[str, object]:
-        self.tolerance_workspace.commit_ranges()
+        self.thickness_tab.commit_ranges()
         self.robust_settings.capture()  # Validate active ranking settings only.
         controls: dict[str, object] = {
             "f_start": self.f_start_var.get(),
@@ -51,20 +51,6 @@ class ProjectStateMixin:
             "angle_unc_t_pct": self.angle_unc_t_pct_var.get(),
             "angle_unc_eps_pct": self.angle_unc_eps_pct_var.get(),
             "angle_unc_mu_pct": self.angle_unc_mu_pct_var.get(),
-            "thk_f_start": self.thk_f_start_var.get(),
-            "thk_f_stop": self.thk_f_stop_var.get(),
-            "thk_f_step": self.thk_f_step_var.get(),
-            "thk_start": self.thk_start_var.get(),
-            "thk_stop": self.thk_stop_var.get(),
-            "thk_step": self.thk_step_var.get(),
-            "thk_layer": self.thk_layer_var.get(),
-            "thk_angle": self.thk_angle_var.get(),
-            "thk_wave_pol": self.thk_wave_pol_var.get(),
-            "thk_output": self.thk_output_var.get(),
-            "thk_uncertainty": self.thk_uncertainty_var.get(),
-            "thk_unc_t_pct": self.thk_unc_t_pct_var.get(),
-            "thk_unc_eps_pct": self.thk_unc_eps_pct_var.get(),
-            "thk_unc_mu_pct": self.thk_unc_mu_pct_var.get(),
             "cbar_auto": self.cbar_auto_var.get(),
             "cbar_min": self.cbar_min_var.get(),
             "cbar_max": self.cbar_max_var.get(),
@@ -122,7 +108,7 @@ class ProjectStateMixin:
             "layers": [layer_config_to_dict(layer) for layer in self.layers],
             "controls": controls,
             "mixes": {"components": [dict(c) for c in self.mix_components]},
-            "tolerance_setup": self.tolerance_workspace.capture_setup(),
+            "tolerance_setup": self.thickness_tab.capture_setup(),
             "robust_setup": self.robust_settings.stored_values(),
         }
         scales = {name: {key: list(limits) for key, limits in control.limits.items()}
@@ -164,11 +150,8 @@ class ProjectStateMixin:
             raise ValueError("Project layers must be a list.")
         if not isinstance(controls, dict):
             raise ValueError("Project controls must be an object.")
-        from .tolerance_config import validate_setup, ENVELOPE_MODE
-        raw_tolerance = state.get('tolerance_setup', {})
-        if not isinstance(raw_tolerance, dict):
-            raise ValueError('Thickness setup must be an object.')
-        tolerance_setup = validate_setup(dict(raw_tolerance, mode=ENVELOPE_MODE))
+        from .thickness_envelopes import validate_setup
+        tolerance_setup = validate_setup(state.get('tolerance_setup', {}))
         from .robust_design import validate_robust_setup
         robust_setup = validate_robust_setup(state.get('robust_setup', {}))
 
@@ -207,18 +190,6 @@ class ProjectStateMixin:
             "angle_unc_t_pct": self.angle_unc_t_pct_var,
             "angle_unc_eps_pct": self.angle_unc_eps_pct_var,
             "angle_unc_mu_pct": self.angle_unc_mu_pct_var,
-            "thk_f_start": self.thk_f_start_var,
-            "thk_f_stop": self.thk_f_stop_var,
-            "thk_f_step": self.thk_f_step_var,
-            "thk_start": self.thk_start_var,
-            "thk_stop": self.thk_stop_var,
-            "thk_step": self.thk_step_var,
-            "thk_angle": self.thk_angle_var,
-            "thk_wave_pol": self.thk_wave_pol_var,
-            "thk_output": self.thk_output_var,
-            "thk_unc_t_pct": self.thk_unc_t_pct_var,
-            "thk_unc_eps_pct": self.thk_unc_eps_pct_var,
-            "thk_unc_mu_pct": self.thk_unc_mu_pct_var,
             "cbar_min": self.cbar_min_var,
             "cbar_max": self.cbar_max_var,
             "inv_freq_mode": self.inv_freq_mode_var,
@@ -273,7 +244,6 @@ class ProjectStateMixin:
             "ibc_refine_rows": self.ibc_refine_rows_var,
             "uncertainty": self.uncertainty_var,
             "angle_uncertainty": self.angle_uncertainty_var,
-            "thk_uncertainty": self.thk_uncertainty_var,
             "cbar_auto": self.cbar_auto_var,
             "inv_uncertainty": self.inv_uncertainty_var,
             "inv_refine": self.inv_refine_var,
@@ -288,7 +258,6 @@ class ProjectStateMixin:
                 value = str(controls[key])
                 if key in {
                     "wave_pol",
-                    "thk_wave_pol",
                     "inv_wave_pol",
                     "mix_perf_wave_pol",
                 }:
@@ -349,7 +318,7 @@ class ProjectStateMixin:
             bool_vars[key].set(value)
 
         self.layers = loaded_layers
-        self.tolerance_workspace.restore_setup(tolerance_setup)
+        self.thickness_tab.restore_setup(tolerance_setup)
         self.robust_settings.restore(robust_setup)
         if hasattr(self, "_inverse_verification_dialog"):
             for key, field in self._inverse_verification_dialog.fields.items():
@@ -360,7 +329,7 @@ class ProjectStateMixin:
             self._inverse_verification_dialog.export_button.setEnabled(False)
             self._inverse_verification_dialog.select_button.setEnabled(False)
             self._inverse_verification_dialog.details.clear()
-            self._inverse_verification_dialog.status.setText('Project loaded; run verification for the new search.')
+            self._inverse_verification_dialog.status.clear()
         self.mix_components = mix_components
         if color_scales is not None:
             for name, control in self._color_scale_controls().items():
@@ -369,20 +338,13 @@ class ProjectStateMixin:
         if self._coerce_bool(controls.get('angle_compare_both', False)):
             self.wave_pol_var.set('Both')
         self._sync_inverse_objective()
-        # The Thickness layer choices are rebuilt from the restored stack, so
-        # the saved selection is re-applied after the combo is repopulated.
-        if "thk_layer" in controls:
-            saved_layer = str(controls["thk_layer"])
-            if saved_layer in [label for _idx, label in self._thickness_layer_choices()]:
-                self.thk_layer_var.set(saved_layer)
+        # The layer choices are rebuilt from the restored stack, so the saved
+        # selection is re-applied after the combo is repopulated.
         if "ibc_batch_layer" in controls:
             saved_layer = str(controls["ibc_batch_layer"])
             if saved_layer in [label for _idx, label in self._thickness_layer_choices()]:
                 self.ibc_batch_layer_var.set(saved_layer)
         self._refresh_ibc_batch_preview()
-        self._sync_uncertainty_state()
-        self._sync_angle_uncertainty_state()
-        self._sync_thickness_uncertainty_state()
         self._sync_inverse_freq_mode_state()
         self._sync_inverse_uncertainty_state()
         self._sync_mix_freq_mode_state()

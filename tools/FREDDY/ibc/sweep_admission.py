@@ -1,8 +1,8 @@
 """Count-first desktop sweep admission, shared by GUI and calculation services.
 
 These are deterministic per-study budgets, not a promise about available system
-RAM. Estimates include boxed scalar/list storage for the non-NumPy path and
-working/captured result copies. Existing streamed candidate/trial loops remain
+RAM. Estimates include boxed scalar/list storage and working/captured result
+copies. Existing streamed candidate/trial loops remain
 streamed; their *retained* caches and result products must fit the same budget.
 """
 from __future__ import annotations

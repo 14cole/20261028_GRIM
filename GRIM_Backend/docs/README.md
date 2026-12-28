@@ -1422,8 +1422,8 @@ GRIM blocks application close while a job runs so the shared process cannot be
 torn down partway through a calculation.
 
 FREDDY's searchable **About & Guide** describes every plot family and gives
-mode-specific workflows with expected results. **F1** opens workflow help;
-**Explain view** in Results opens the plot catalog. Analysis Results include
+mode-specific workflows with expected results. **F1** opens the workflow of the
+active mode, or the plot catalog on a Results page. Analysis Results include
 a sortable reflection margin and **Export comparison CSV…**, preserving the
 completed run's context, target, band, bound, and sample identity.
 

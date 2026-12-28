@@ -382,18 +382,11 @@ except Exception:  # pragma: no cover - pure model remains usable without Qt
 
 
 if QT_AVAILABLE:
-    try:
-        from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-        from matplotlib.backends.backend_qtagg import NavigationToolbar2QT as NavigationToolbar
-        from matplotlib.figure import Figure
+    from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
+    from matplotlib.backends.backend_qtagg import NavigationToolbar2QT as NavigationToolbar
+    from matplotlib.figure import Figure
 
-        from .plot import style_axis
-
-        MPL_AVAILABLE = True
-    except Exception:  # pragma: no cover - Qt table explorer still remains usable
-        MPL_AVAILABLE = False
-else:
-    MPL_AVAILABLE = False
+    from .plot import style_axis, style_legend
 
 
 def _format_number(value: float) -> str:
@@ -694,21 +687,6 @@ if QT_AVAILABLE:
             title = QLabel("Material Explorer")
             title.setObjectName("ExplorerTitle")
             outer.addWidget(title)
-            description = QLabel(
-                "Compare FREDDY material CSVs without changing the layer "
-                "stack or running a solver. Curves use each file's stored frequency "
-                "grid; the tables preserve the signed values from the file."
-            )
-            description.setWordWrap(True)
-            outer.addWidget(description)
-            convention = QLabel(
-                "Convention: e^(+j omega t). Passive loss uses negative imaginary "
-                "epsilon and mu. Tan delta is the only derived value shown "
-                "(-imaginary/real); all other values are direct file data."
-            )
-            convention.setObjectName("ExplorerNote")
-            convention.setWordWrap(True)
-            outer.addWidget(convention)
 
             add_row = QHBoxLayout()
             self.add_files_button = QPushButton("Add material files...")
@@ -750,10 +728,6 @@ if QT_AVAILABLE:
             self.clear_button.clicked.connect(self._clear)
             manage_row.addWidget(self.clear_button)
             self.tools_button = QPushButton("Check, fit, or extract...")
-            self.tools_button.setToolTip(
-                "Check causality, fit Debye/Lorentz terms, or extract \u03b5 and \u03bc "
-                "from S-parameters."
-            )
             self.tools_button.setEnabled(open_tools is not None)
             if open_tools is not None:
                 self.tools_button.clicked.connect(lambda: open_tools())
@@ -767,14 +741,8 @@ if QT_AVAILABLE:
             body = QSplitter(Qt.Horizontal)
             outer.addWidget(body, 1)
 
-            sources_group = QGroupBox("Loaded material files")
+            sources_group = QGroupBox("Material files (drop CSVs here)")
             sources_layout = QVBoxLayout(sources_group)
-            source_hint = QLabel(
-                "Drop five-column material CSVs here. File timestamp/size changes "
-                "are checked when this view opens; reload is always explicit."
-            )
-            source_hint.setWordWrap(True)
-            sources_layout.addWidget(source_hint)
             self.source_list = QListWidget()
             self.source_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
             self.source_list.itemSelectionChanged.connect(self._sync_action_state)
@@ -790,30 +758,13 @@ if QT_AVAILABLE:
             chart_page = QWidget()
             chart_layout = QVBoxLayout(chart_page)
             chart_layout.setContentsMargins(4, 4, 4, 4)
-            self.chart_note = QLabel("")
-            self.chart_note.setObjectName("ExplorerNote")
-            self.chart_note.setVisible(False)
-            chart_layout.addWidget(self.chart_note)
-            if MPL_AVAILABLE:
-                self.figure = Figure(figsize=(8.5, 5.4), dpi=100, constrained_layout=True)
-                axes = self.figure.subplots(2, 2, sharex=True)
-                self.axes = [axes[row][column] for row in range(2) for column in range(2)]
-                self.canvas = FigureCanvas(self.figure)
-                self.chart_toolbar = NavigationToolbar(self.canvas, chart_page)
-                chart_layout.addWidget(self.chart_toolbar)
-                chart_layout.addWidget(self.canvas)
-            else:
-                self.figure = None
-                self.axes = []
-                self.canvas = None
-                self.chart_toolbar = None
-                missing = QLabel(
-                    "Matplotlib is unavailable. Summary and raw data tables are "
-                    "still available."
-                )
-                missing.setWordWrap(True)
-                chart_layout.addWidget(missing)
-                chart_layout.addStretch(1)
+            self.figure = Figure(figsize=(8.5, 5.4), dpi=100, constrained_layout=True)
+            axes = self.figure.subplots(2, 2, sharex=True)
+            self.axes = [axes[row][column] for row in range(2) for column in range(2)]
+            self.canvas = FigureCanvas(self.figure)
+            self.chart_toolbar = NavigationToolbar(self.canvas, chart_page)
+            chart_layout.addWidget(self.chart_toolbar)
+            chart_layout.addWidget(self.canvas)
             self.detail_tabs.addTab(chart_page, "Property curves")
 
             comparison_page = QWidget()
@@ -837,14 +788,6 @@ if QT_AVAILABLE:
             comparison_controls.addWidget(self.shared_midpoint_button)
             comparison_controls.addStretch(1)
             comparison_layout.addLayout(comparison_controls)
-            compare_note = QLabel(
-                "Values between stored samples use component-wise linear "
-                "interpolation. Values outside a file's coverage are marked "
-                "Out of range; extrapolation is never used."
-            )
-            compare_note.setWordWrap(True)
-            compare_note.setObjectName("ExplorerNote")
-            comparison_layout.addWidget(compare_note)
             self.compare_status_label = QLabel("Add materials to compare.")
             comparison_layout.addWidget(self.compare_status_label)
             self.frequency_table = QTableView()
@@ -1112,8 +1055,6 @@ if QT_AVAILABLE:
             self.status_label.setText(text)
 
         def _draw_charts(self) -> None:
-            if not MPL_AVAILABLE or self.figure is None or self.canvas is None:
-                return
             colors = self._colors
             self.figure.patch.set_facecolor(str(colors.get("plot_bg", "#ffffff")))
             specs = (
@@ -1180,16 +1121,7 @@ if QT_AVAILABLE:
                         color=str(colors.get("muted_text", "#64748b")),
                     )
             if self.model.sources:
-                self.axes[0].legend(fontsize=7, loc="best")
-            decimated = any(
-                len(source.table.freq_ghz) > 5000 for source in self.model.sources
-            )
-            self.chart_note.setText(
-                "Display decimated for responsiveness; every plotted bucket keeps "
-                "its minimum and maximum so narrow extrema are retained. Raw values "
-                "remain complete."
-            )
-            self.chart_note.setVisible(decimated)
+                style_legend(self.axes[0].legend(fontsize=7, loc="best"), colors)
             self.canvas.draw_idle()
 
         def _update_compare_status(self) -> None:
@@ -1336,7 +1268,6 @@ else:
 
 
 __all__ = [
-    "MPL_AVAILABLE",
     "QT_AVAILABLE",
     "MaterialExplorerModel",
     "MaterialExplorerSample",

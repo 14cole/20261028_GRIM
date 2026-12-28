@@ -8,10 +8,7 @@ from __future__ import annotations
 from .mix_analysis import build_mix_display, check_aligned_angles, evaluate_mix_performance
 from .particle_shape import BRUGGEMAN_ALIGNED, component_shape
 from dataclasses import dataclass
-try:
-    import numpy as np
-except ImportError:  # The scalar FREDDY path remains available.
-    np = None
+import numpy as np
 import math
 import heapq
 import random
@@ -24,7 +21,6 @@ from .compute import (
     LayerConfig,
     LoadedLayer,
     MIX_RULE_BRUGGEMAN,
-    MIX_RULE_LABELS,
     MaterialTable,
     MixCandidate,
     MixComponent,
@@ -32,11 +28,9 @@ from .compute import (
     blend_density_gcc,
     build_uncertainty_scales,
     combine_mix,
-    compute_angle_metrics_many,
     compute_metal_loss_db_many,
     interp_components_on_grid,
     is_nominal_scale,
-    mix_model_advisories,
     parts_to_fractions,
     prepare_layer_properties_many,
     prepare_layer_wave_terms_many,
@@ -51,79 +45,7 @@ from .robust_config import validate_robust_setup
 from .tolerance_config import StopToleranceAnalysis
 from .inverse_workflow import StopInverseSearch, search_identity
 from .inverse_grid import DesignGrid
-from .requirements import requirement_gap
-from .sweep_admission import validate_inverse_grid, validate_mix_grid, validate_grid
-
-
-def score_inverse_candidate(target_freqs, target_angles, candidate_layers, wave_pol,
-                            scales, score_mode, prepared_wave_terms=None, *,
-                            stop_requested, statistics,
-                            compute_metrics=compute_angle_metrics_many, requirement_db=-10.):
-    """Score a complete candidate, observing cancellation between responses."""
-    validate_grid(len(target_freqs), len(target_angles),
-                  layer_count=len(candidate_layers), label="Inverse candidate")
-    corner_means: list[float] = []
-    nominal_mean: float | None = None
-    requirement_db = inverse_requirement_target(score_mode, requirement_db)
-    worst_point = -math.inf
-    for t_scale, e_scale, m_scale in scales:
-        values: list[float] = []
-        pols = inverse_polarizations(wave_pol)
-        for pol in pols:
-            for angle_deg in target_angles:
-                if stop_requested():
-                    raise StopInverseSearch()
-                prepared = (
-                    prepared_wave_terms.get((pol, angle_deg, e_scale, m_scale) if len(pols)>1 else (angle_deg, e_scale, m_scale))
-                    if prepared_wave_terms is not None
-                    else None
-                )
-                if compute_metrics is compute_angle_metrics_many:
-                    # The score reads only PEC reflection; skip the free-space
-                    # cascade and transmission chain (bit-identical values).
-                    loss_db = compute_metal_loss_db_many(
-                        target_freqs,
-                        angle_deg,
-                        candidate_layers,
-                        pol,
-                        thickness_scale=t_scale,
-                        eps_scale=e_scale,
-                        mu_scale=m_scale,
-                        prepared_wave_terms=prepared,
-                    )
-                    values.extend(loss_db.tolist() if hasattr(loss_db, "tolist") else loss_db)
-                    continue
-                metrics = compute_metrics(
-                    target_freqs,
-                    angle_deg,
-                    candidate_layers,
-                    pol,
-                    thickness_scale=t_scale,
-                    eps_scale=e_scale,
-                    mu_scale=m_scale,
-                    prepared_wave_terms=prepared,
-                )
-                values.extend(metrics["metal_loss_db"])
-        mean_db, _mn, _mx = statistics(values)
-        worst_point = max(worst_point, _mx)
-        corner_means.append(mean_db)
-        if abs(t_scale - 1.0) < 1e-12 and abs(e_scale - 1.0) < 1e-12 and abs(m_scale - 1.0) < 1e-12:
-            nominal_mean = mean_db
-
-    if not corner_means:
-        raise ValueError("No corner scores computed for inverse candidate.")
-    if nominal_mean is None:
-        nominal_mean = corner_means[0]
-
-    worst_mean = max(corner_means)
-    avg_mean = sum(corner_means) / len(corner_means)
-    best_mean = min(corner_means)
-    score_db = worst_mean if "worst" in score_mode.lower() else avg_mean
-    if requirement_db is not None:
-        # A minimax score: negative/zero gap passes every analyzed condition.
-        # Retain the legacy mean diagnostics separately from this objective.
-        score_db = requirement_gap(requirement_db, worst_point)
-    return score_db, nominal_mean, worst_mean, avg_mean, best_mean
+from .sweep_admission import validate_inverse_grid, validate_mix_grid
 
 
 @dataclass(frozen=True)
@@ -141,14 +63,12 @@ class InverseSearchRequest:
     target_freq_desc: str
     a_start: float
     a_stop: float
-    numpy_available: bool
     requirement_db: float = -10.
     robust_setup: dict | None = None
 
 
 def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progress,
-                       score_candidate, read_table=read_material_table,
-                       compute_metrics=compute_angle_metrics_many,
+                       read_table=read_material_table,
                        checkpoint_callback=None, checkpoint_interval=30.0):
     """Evaluate captured inputs; callbacks carry cancellation/progress or pure calculations."""
     completed = {}
@@ -165,7 +85,6 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
     target_freq_desc = request.target_freq_desc
     a_start = request.a_start
     a_stop = request.a_stop
-    numpy_available = request.numpy_available
 
     pols = inverse_polarizations(wave_pol)
     manufacturing = score_mode in MANUFACTURING_OBJECTIVES
@@ -173,7 +92,7 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
         from .robust_design import manufacturing_scenarios, manufacturing_case_count, score_manufacturing, manufacturing_response
     robust_setup = validate_robust_setup(request.robust_setup)
     if manufacturing and uncertainty_cfg.enabled:
-        raise ValueError('Disable shared uncertainty for a per-layer objective. Set layer bounds in Sensitivity & Yield.')
+        raise ValueError('Disable shared uncertainty for a per-layer objective. Use Edit per-layer tolerance bounds.')
     case_count = (manufacturing_case_count(layer_snapshot, robust_setup, score_mode) if manufacturing
                   else len(build_uncertainty_scales(uncertainty_cfg)))
     validate_inverse_grid(len(target_freqs), len(target_angles),
@@ -266,7 +185,7 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
     _coverage_ok, tables_0, tables_90 = prepare_material_combo(chosen_files)
     base_thick, base_rs = grid.design(0)
     prepared_inverse_wave_terms = {}
-    if numpy_available and not manufacturing:
+    if not manufacturing:
         reference_layers = build_loaded_layers(base_thick, base_rs)
         prepared_properties = prepare_layer_properties_many(
             target_freqs, reference_layers
@@ -315,8 +234,7 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
                                  plots_complete=plots_complete))
         last_checkpoint = now
 
-    kernel = None
-    if numpy_available and not manufacturing:
+    if not manufacturing:
         from .inverse_kernel import InverseGridKernel
         kernel = InverseGridKernel(
             grid, target_freqs, target_angles, pols, scales,
@@ -327,7 +245,7 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
     try:
         while next_index < grid.total:
             check_stop()
-            if kernel is not None:
+            if not manufacturing:
                 rows = kernel.score(next_index, score_mode, requirement_db, stop_requested)
                 if not np.all(np.isfinite(rows)):
                     raise ValueError(f'Combination {next_index + 1}: incomplete or nonfinite scores.')
@@ -337,14 +255,8 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
                 publish_checkpoint()
                 continue
             thicknesses, resistances = grid.design(next_index)
-            if manufacturing:
-                scores = score_manufacturing(build_loaded_layers(thicknesses, resistances), target_freqs,
-                    target_angles, wave_pol, params, scenarios, score_mode, requirement_db, stop_requested)
-            else:
-                scores = score_candidate(
-                    target_freqs, target_angles, build_loaded_layers(thicknesses, resistances),
-                    wave_pol, scales, score_mode, prepared_inverse_wave_terms,
-                    **({'requirement_db': requirement_db} if requirement_db is not None else {}))
+            scores = score_manufacturing(build_loaded_layers(thicknesses, resistances), target_freqs,
+                target_angles, wave_pol, params, scenarios, score_mode, requirement_db, stop_requested)
             if len(scores) != 5 or not all(math.isfinite(v) for v in scores):
                 raise ValueError(f'Combination {next_index + 1}: incomplete or nonfinite scores.')
             score_rows.extend(scores)
@@ -382,11 +294,11 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
                         check_stop()
                         pol_values = []
                         for pol in pols:
-                            metrics = compute_metrics(target_freqs, angle_deg, cand_layers, pol,
+                            loss = compute_metal_loss_db_many(target_freqs, angle_deg, cand_layers, pol,
                                 thickness_scale=t_scale, eps_scale=e_scale, mu_scale=m_scale,
                                 prepared_wave_terms=prepared_inverse_wave_terms.get(
                                     (pol, angle_deg, e_scale, m_scale) if len(pols)>1 else (angle_deg, e_scale, m_scale)))
-                            pol_values.append(metrics['metal_loss_db'])
+                            pol_values.append(loss)
                         for fi in range(len(target_freqs)):
                             freq_samples[fi].append(max(v[fi] for v in pol_values))
             inverse_samples.append(freq_samples)
@@ -450,9 +362,6 @@ class MixSearchRequest:
     max_evals: int
     top_n: int
     refine: bool
-    prop_desc: str
-    target_desc: str
-    numpy_available: bool
 
 
 MIX_REFINE_MAX_EVALS = 300
@@ -486,9 +395,6 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
     max_evals = request.max_evals
     top_n = request.top_n
     refine = request.refine
-    prop_desc = request.prop_desc
-    target_desc = request.target_desc
-    numpy_available = request.numpy_available
 
     if max_evals < 1 or not 1 <= top_n <= MAX_MIX_RETAINED:
         raise ValueError(f'Recipe samples must be positive; keep between 1 and {MAX_MIX_RETAINED} recipes.')
@@ -571,8 +477,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
         return score, nominal, worst, average, min(corner_values)
 
     # A blank seed must still be reproducible: draw one, use it, report it.
-    seed_generated = search_seed is None
-    if seed_generated:
+    if search_seed is None:
         search_seed = random.SystemRandom().randrange(2**31)
     rng = random.Random(search_seed)
     current_amounts = [component["parts"] for component in comps]
@@ -658,7 +563,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
         )
 
     refine_evals = 0
-    if refine and numpy_available and not fixed:
+    if refine and not fixed:
         class RefinementBudgetReached(Exception):
             pass
 
@@ -746,51 +651,6 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
             )
         )
 
-    best_candidate = candidates[0]
-    recipe = " | ".join(
-        f"{Path(path).name}: {100 * fraction:.1f}%"
-        for path, fraction in zip(
-            best_candidate.component_files, best_candidate.fractions
-        )
-    )
-    advisories = " ".join(
-        mix_model_advisories(rule_norm, best_candidate.fractions, shapes)
-    )
-    if property_mode:
-        target_text = f"Target: {prop_desc}; {target_desc}"
-        result_text = (
-            f"Match error: {best_candidate.score_db:.3f}% "
-            f"(nominal {best_candidate.nominal_mean_db:.3f}%, "
-            f"worst {best_candidate.worst_mean_db:.3f}%)"
-        )
-    else:
-        relation = "<=" if performance_config["direction"] == "at_most" else ">="
-        angles = performance_config["angles"]
-        status = "PASS" if best_candidate.worst_mean_db <= 0.0 else "MISS"
-        target_text = (
-            f"Target: {performance_config['label']} {relation} "
-            f"{performance_config['target']:g} {performance_config['unit']}; "
-            f"{target_desc}; angles {angles[0]:g}-{angles[-1]:g} deg; "
-            f"pol={performance_config['wave_pol'].upper()}"
-        )
-        result_text = (
-            f"Search score: {best_candidate.score_db:+.3f} "
-            f"{best_candidate.score_unit}; worst sampled-case gap "
-            f"{best_candidate.worst_mean_db:+.3f} {best_candidate.score_unit} "
-            f"({status}; gap <= 0 passes); nominal gap "
-            f"{best_candidate.nominal_mean_db:+.3f}"
-        )
-    message = (
-        "Inverse material recipe search complete.\n"
-        f"{target_text}\n"
-        f"Model: {MIX_RULE_LABELS[rule_norm]}\n"
-        f"Best volume recipe: {recipe}\n"
-        f"{result_text}\n"
-        f"Evaluated {evaluated} bounded recipe sample(s) of up to {sample_budget}; "
-        f"{invalid_count} invalid under model; refinement evaluations "
-        f"{refine_evals}.\n"
-        f"Random seed: {search_seed}"
-        f"{' (generated; enter it as Seed to reproduce this search)' if seed_generated else ''}.\n"
-        f"Applicability: {advisories}"
-    )
+    message = (f"Material Mix: {evaluated:,} recipes evaluated, {invalid_count:,} invalid, "
+               f"{refine_evals:,} refinement steps, seed {search_seed}")
     return candidates, plot_data, message

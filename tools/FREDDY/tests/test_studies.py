@@ -1,4 +1,5 @@
 """Thickness and tolerance studies: fast paths against stack-by-stack answers."""
+from dataclasses import replace
 import unittest
 from unittest.mock import patch
 
@@ -8,11 +9,10 @@ from ibc import inverse_kernel, tolerance_analysis
 from ibc.compute import (INCH_TO_M, ConstantMaterial, LayerConfig, LoadedLayer,
                          compute_angle_metrics_many)
 from ibc.thickness_envelopes import case_thicknesses, run_thickness_envelopes
-from ibc.tolerance_analysis import run_tolerance_study
-from ibc.tolerance_config import DEFAULT_SPEC, ENVELOPE_MODE, SETUP_DEFAULTS, StopToleranceAnalysis
+from ibc.tolerance_config import DEFAULT_SPEC, StopToleranceAnalysis
 
-SETUP = dict(SETUP_DEFAULTS, f_start='4', f_stop='14', f_step='1', a_start='0', a_stop='50', a_step='25',
-             polarization='Both', target='-3', mode=ENVELOPE_MODE)
+SETUP = dict(f_start='4', f_stop='14', f_step='1', a_start='0', a_stop='50', a_step='25',
+             polarization='Both', target='-3')
 
 
 def bulk(eps, mu=1, inches=0.03, count=1, step=0.01, start=0.02, tolerances=None):
@@ -110,27 +110,28 @@ class ThicknessEnvelopes(unittest.TestCase):
             run_thickness_envelopes(load(STACK), STACK, SETUP, stop_requested=stop)
 
 
-class ToleranceStudy(unittest.TestCase):
-    def study(self, compute_metrics=None, cache=None):
-        spec = lambda bound: dict(DEFAULT_SPEC, bound=bound)
-        configs = [bulk(2.5 - 0.05j, tolerances={'thickness': spec(5.0), 'eps_real': spec(5.0)}),
+class PreparedStudy(unittest.TestCase):
+    """Repeated deviations of one stack against stacks built from scratch."""
+
+    def test_deviations_match_the_full_solver(self):
+        spec = lambda bound, units='%': dict(DEFAULT_SPEC, bound=bound, units=units)
+        configs = [bulk(2.5 - 0.05j, tolerances={'thickness': spec(5.0), 'eps_real': spec(0.2, 'Absolute')}),
                    sheet(tolerances={'sheet_resistance': spec(10.0)}),
                    bulk(4 - 0.4j, 1.7 - 0.6j, tolerances={'mu_imag': spec(5.0)})]
-        setup = dict(SETUP, mode='Sensitivity + statistical trials', samples='32', repeats='1', points='5')
-        cache = tolerance_analysis.WAVE_CACHE_BYTES if cache is None else cache
-        with patch.object(tolerance_analysis, 'WAVE_CACHE_BYTES', cache):
-            return run_tolerance_study(load(configs), configs, setup, compute_metrics=compute_metrics)
-
-    def test_cached_terms_match_the_full_solver(self):
-        reference = self.study(compute_metrics=compute_angle_metrics_many)
-        for cache in (None, 0):
-            result = self.study(cache=cache)
-            np.testing.assert_allclose(result['nominal_reflection_db'], reference['nominal_reflection_db'], atol=1e-12)
-            np.testing.assert_allclose(result['trial_margins_db'], reference['trial_margins_db'], atol=1e-12)
-            np.testing.assert_array_equal(result['failure_counts'], reference['failure_counts'])
-            for a, b in zip(result['sensitivities'], reference['sensitivities']):
-                np.testing.assert_allclose(a['margins_db'], b['margins_db'], atol=1e-12)
-        self.assertGreater(np.ptp(reference['trial_margins_db']), 0.01)
+        freqs, angles, pols = [4.0, 9.0, 14.0], [0.0, 50.0], ['te', 'tm']
+        parameters = tolerance_analysis.parameters_from_layers(configs)
+        cases = [np.zeros(4), *next(tolerance_analysis.sampled_deviations(parameters, 16, 7))]
+        for cache in (tolerance_analysis.WAVE_CACHE_BYTES, 0):
+            with patch.object(tolerance_analysis, 'WAVE_CACHE_BYTES', cache):
+                study = tolerance_analysis.PreparedStudy(load(configs), freqs, angles, pols, parameters)
+                for d in cases:
+                    varied = [replace(configs[0], thickness_in=0.03*(1 + 0.05*d[0]), constant_eps_real=2.5 + 0.2*d[1]),
+                              replace(configs[1], sheet_resistance=250.0*(1 + 0.1*d[2])),
+                              replace(configs[2], constant_mu_imag=-0.6 + 0.6*0.05*d[3])]
+                    expected = [[compute_angle_metrics_many(freqs, angle, load(varied), pol)['metal_loss_db']
+                                 for angle in angles] for pol in pols]
+                    np.testing.assert_allclose(study.response(d), expected, atol=1e-10)
+        self.assertGreater(np.abs(cases[1]).max(), 0.01)
 
 
 if __name__ == '__main__':
