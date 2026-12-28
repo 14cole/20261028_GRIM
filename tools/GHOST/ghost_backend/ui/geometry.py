@@ -204,23 +204,28 @@ def _segments(rows):
 class _SegmentComboBox(ScrollSafeComboBox):
     """Its list is as wide as its longest text, also in a narrow column."""
 
-    def whole_width(self):
-        """The width at which the box shows its longest text."""
+    def width_for(self, count):
+        """The width at which the box shows each of its first texts whole."""
         option = QStyleOptionComboBox()
         self.initStyleOption(option)
-        text = self.style().subControlRect(QStyle.CC_ComboBox, option, QStyle.SC_ComboBoxEditField, self)
-        return self.view().sizeHintForColumn(0) + self.width() - text.width()
+        room = self.style().subControlRect(QStyle.CC_ComboBox, option, QStyle.SC_ComboBoxEditField, self)
+        return self._text_width(count) + 4 + self.width() - room.width()
+
+    def _text_width(self, count):
+        # The size hint of the list is the same for every text in Qt's own style.
+        return max(self.fontMetrics().horizontalAdvance(self.itemText(i)) for i in range(count))
 
     def showPopup(self):
         view = self.view()
-        view.setMinimumWidth(view.sizeHintForColumn(0) + view.verticalScrollBar().sizeHint().width())
+        width = max(view.sizeHintForColumn(0), self._text_width(self.count()) + 2 * view.fontMetrics().height())
+        view.setMinimumWidth(width + view.verticalScrollBar().sizeHint().width())
         super().showPopup()
 
 
 class _SegmentTable(QTableWidget):
     """Columns of equal width, except that the narrow ones are as wide as their titles.
 
-    No column is narrower than its title or the names of the types.
+    No column is narrower than its title, the names of the types, or "None" and "Air".
     """
     narrow = {2}
 
@@ -228,9 +233,10 @@ class _SegmentTable(QTableWidget):
         header = self.horizontalHeader()
         titles = {column: header.sectionSizeHint(column) for column in range(self.columnCount())
                   if not self.isColumnHidden(column)}
-        types = self.cellWidget(0, 1)
-        if types is not None:
-            titles[1] = max(titles[1], types.whole_width())
+        for column in titles:
+            box = self.cellWidget(0, column)
+            if box is not None:
+                titles[column] = max(titles[column], box.width_for(box.count() if column == 1 else 1) + 1)
         equal = {column: width for column, width in titles.items() if column not in self.narrow}
         room = self.viewport().width() - sum(titles[column] for column in titles if column in self.narrow)
         while equal and max(equal.values()) * len(equal) > room:

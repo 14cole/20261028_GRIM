@@ -14,7 +14,9 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path[:0] = [str(Path(__file__).resolve().parents[n]) for n in (1, 3)]       # ghost_backend and GRIM_Backend
 
 try:
+    from matplotlib import get_data_path
     from PySide6.QtCore import QItemSelectionModel
+    from PySide6.QtGui import QFontDatabase, QFontMetrics
     from PySide6.QtWidgets import QApplication, QMessageBox, QStyle, QStyleOptionComboBox, QToolButton
     from ghost_backend.ui import geometry
     from ghost_backend.ui.geometry_inspection import ChoiceMenu
@@ -75,6 +77,10 @@ class GeometryPage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
+        letters = QFontMetrics(cls.app.font())
+        if letters.horizontalAdvance("i") == letters.horizontalAdvance("W"):
+            # Windows gives Qt no fonts without a screen. Each letter is a wide box then.
+            QFontDatabase.addApplicationFont(str(Path(get_data_path(), "fonts", "ttf", "DejaVuSans.ttf")))
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -173,13 +179,16 @@ class GeometryPage(unittest.TestCase):
         self.assertEqual([surfaces.itemText(i) for i in range(surfaces.count())],
                          ["None", "1: 50 \u2212 10j \u03a9", "2: 10 \u2026 20 + 5j \u03a9", "3: steel.csv", "4: 0.01 in, material 2"])
 
-    def test_the_longest_type_name_is_whole_in_a_narrow_window(self):
-        types = self.page.table.cellWidget(1, 1)
-        types.setCurrentIndex(types.findData("5"))
+    def test_type_names_none_and_air_are_whole_in_a_narrow_window(self):
+        table = self.page.table
+        table.cellWidget(1, 1).setCurrentIndex(table.cellWidget(1, 1).findData("5"))
         self.page.resize(1000, 620)
         self.settle()
-        text = types.style().subControlRect(QStyle.CC_ComboBox, self.combo_style(types), QStyle.SC_ComboBoxEditField, types)
-        self.assertGreaterEqual(text.width(), types.fontMetrics().horizontalAdvance(types.currentText()))
+        for column, count in ((1, 5), (3, 1), (4, 1), (5, 1)):
+            box = table.cellWidget(1, column)
+            room = box.style().subControlRect(QStyle.CC_ComboBox, self.combo_style(box), QStyle.SC_ComboBoxEditField, box)
+            for text in map(box.itemText, range(count)):
+                self.assertGreaterEqual(room.width(), box.fontMetrics().horizontalAdvance(text), text)
 
     def combo_style(self, combo):
         option = QStyleOptionComboBox()
