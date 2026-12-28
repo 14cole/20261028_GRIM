@@ -84,6 +84,25 @@ def is_supported(x, y, limits, sector_degrees) -> np.ndarray:
     return np.abs(np.asarray(y))[None, :] <= highest[:, None]
 
 
+def supported_share(x, y, azimuth_degrees, frequency_hz, elevation_deg=0.0) -> np.ndarray:
+    """Part of the samples whose steps support each place of the grid ``x`` by ``y``.
+
+    It is 1 inside the outline. Farther out, the lower frequencies still support
+    a place that the highest one doubles, and some looks one that others don't.
+    """
+    limits = sampling_limits(azimuth_degrees, frequency_hz, elevation_deg)
+    looks = np.deg2rad(np.asarray(azimuth_degrees, dtype=float))
+    looks = looks[np.linspace(0, len(looks) - 1, min(len(looks), 41)).astype(int)]
+    low, high = float(np.min(frequency_hz)), float(np.max(frequency_hz))
+    x, y = np.asarray(x, np.float32)[:, None], np.asarray(y, np.float32)[None, :]
+    share = np.zeros((x.size, y.size), np.float32)
+    for sin, cos in zip(np.sin(looks).astype(np.float32), np.cos(looks).astype(np.float32)):
+        across = np.maximum(np.abs(x * cos - y * sin), np.float32(1e-6 * limits[0]))
+        band = np.clip((np.float32(high * limits[0]) / across - np.float32(low)) / np.float32(high - low), 0.0, 1.0)
+        share += band * (np.abs(x * sin + y * cos) <= limits[1])
+    return share / len(looks)
+
+
 def supported_area(limits, sector_degrees, unit_scale=1.0) -> dict:
     """What an image has to know about its supported area, in its own unit of length."""
     limits = [float(limit) * unit_scale for limit in limits]

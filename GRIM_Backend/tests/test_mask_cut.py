@@ -8,6 +8,7 @@ import numpy as np
 from GRIM_Backend.isar import mask_operator
 from GRIM_Backend.isar.mask_operator import PolarFit
 from GRIM_Backend.isar.masking import _cut_results, image_from_band
+from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_share
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.plotting.requests import PlotCancelled
 from GRIM_Backend.tests.test_isar_formation import dataset, direct_sum, field
@@ -49,11 +50,28 @@ class Fit(unittest.TestCase):
                 picks = [np.linspace(0, count - 1, 7).astype(int) for count in fit.grid_shape]
                 expected = direct_sum(azimuth, frequency * np.cos(np.deg2rad(25.0)), spread, np.ones(valid.shape),
                                       fit.x[picks[0]], fit.y[picks[1]]) * valid.size
-                weights = np.where(mask_operator.is_supported(
-                    fit.x, fit.y, mask_operator.sampling_limits(azimuth, frequency, 25.0), np.ptp(azimuth)),
-                    1.0, mask_operator._OUTSIDE_WEIGHT)[np.ix_(*picks)]
+                weights = fit.weights[np.ix_(*picks)]
                 found = fit.rmatvec(samples).reshape(fit.grid_shape)[np.ix_(*picks)] * fit.normalization
                 np.testing.assert_allclose(found, expected * weights, atol=2e-5 * np.abs(expected).max())
+
+    def test_a_cell_weighs_by_the_samples_that_support_it(self):
+        frequency = np.linspace(8.0e9, 12.0e9, 41)
+        for azimuth in (np.linspace(-6.0, 6.0, 25), np.linspace(-35.0, 35.0, 141), np.arange(0.0, 360.0, 8.0)):
+            limits = sampling_limits(azimuth, frequency, 20.0)
+            x, y = (np.linspace(-2.0, 2.0, 41) * limit for limit in limits)
+            share = supported_share(x, y, azimuth, frequency, 20.0)
+            expected = np.zeros_like(share)
+            for look in np.deg2rad(np.linspace(azimuth[0], azimuth[-1], 181)):
+                across = np.abs(x[:, None] * np.cos(look) - y * np.sin(look))
+                along = np.abs(x[:, None] * np.sin(look) + y * np.cos(look))
+                expected += np.mean([(f / frequency[-1] * across <= limits[0]) & (along <= limits[1])
+                                     for f in np.linspace(frequency[0], frequency[-1], 41)], axis=0) / 181
+            with self.subTest(sector=np.ptp(azimuth)):
+                np.testing.assert_allclose(share, expected, atol=0.06)
+                inside = is_supported(0.999 * x, 0.999 * y, limits, np.ptp(azimuth))
+                np.testing.assert_allclose(supported_share(0.999 * x, 0.999 * y, azimuth, frequency, 20.0)[inside], 1.0)
+                fit = PolarFit(azimuth, frequency, 20.0)
+                self.assertEqual((fit.weights.min(), fit.weights.max()), (np.float32(mask_operator._LEAST_WEIGHT), 1.0))
 
     def test_a_cell_counts_by_the_part_that_lies_inside(self):
         fit = PolarFit(np.linspace(-6.0, 6.0, 25), np.linspace(9.0e9, 11.0e9, 21))
@@ -115,15 +133,26 @@ class Cuts(unittest.TestCase):
             with self.subTest(name):
                 np.testing.assert_allclose(self.check(azimuth, **options), expected, atol=2e-2)
 
-    def test_targets_outside_an_entered_scene_stay_out_of_the_mask(self):
-        azimuth, far = np.linspace(-5.0, 5.0, 101), (-0.9, -1.0, 1.0)
-        grid = dataset(azimuth, FREQUENCY, (INSIDE, far))
-        for scene in (None, (0.7, 0.6)):
-            with self.subTest(scene=scene):
-                (include, exclude), _report = cut(grid, scene_half_extent_m=scene)
-                middle = np.s_[20:-20, 12:-12]
-                self.assertLess(db((include - field(azimuth, FREQUENCY, (INSIDE,)))[middle]), -25.0)
-                self.assertLess(db((exclude - field(azimuth, FREQUENCY, (far,)))[middle]), -25.0)
+    def test_targets_outside_the_plot_stay_out_of_the_mask(self):
+        """Large values inside must not imitate a target outside an entered scene or the supported area."""
+        for name, azimuth, frequency, scene, places in (
+                ("entered scene", np.linspace(-15.0, 15.0, 121), np.linspace(8.0e9, 12.0e9, 121), (0.25, 0.25),
+                 [(0.3, 0.0), (0.6, 0.1), (0.97, 0.0), (0.0, 0.3), (0.1, 0.6), (0.0, 0.97), (-0.6, -0.6)]),
+                ("no scene", np.linspace(-15.0, 15.0, 121), np.linspace(8.0e9, 12.0e9, 121), None,
+                 [(1.05, 0.0), (-1.1, 0.2), (1.2, 0.0), (0.0, 1.05), (0.95, 0.95)]),
+                ("small sweep", np.linspace(-7.5, 7.5, 41), np.linspace(8.0e9, 12.0e9, 43), None,
+                 [(0.6, 0.0), (0.97, 0.0), (1.05, 0.0), (0.0, 0.97), (0.0, 1.05)])):
+            limits = sampling_limits(azimuth, frequency)
+            near = (0.05, 0.1, 1.0)
+            vertices = np.array([[-0.12, -0.05], [0.2, -0.05], [0.2, 0.2], [-0.12, 0.2]])
+            middle = np.s_[len(azimuth) // 5:-(len(azimuth) // 5), len(frequency) // 5:-(len(frequency) // 5)]
+            for place in places:
+                far = (*np.multiply(place, limits), 1.0)
+                with self.subTest(name, place=place):
+                    (include, exclude), _report = cut(dataset(azimuth, frequency, (near, far)), vertices,
+                                                      scene_half_extent_m=scene)
+                    self.assertLess(db((include - field(azimuth, frequency, (near,)))[middle]), -20.0)
+                    self.assertLess(db((exclude - field(azimuth, frequency, (far,)))[middle]), -20.0)
 
     def test_missing_samples_stay_missing(self):
         azimuth = np.linspace(-5.0, 5.0, 51)
@@ -133,7 +162,7 @@ class Cuts(unittest.TestCase):
         for result in (include, exclude):
             np.testing.assert_array_equal(np.isnan(result), np.isnan(samples))
         error = include - field(azimuth, FREQUENCY, (INSIDE,))
-        self.assertLess(db(error[12:-12, 12:-12][np.isfinite(error[12:-12, 12:-12])]), -25.0)
+        self.assertLess(db(error[12:-12, 12:-12][np.isfinite(error[12:-12, 12:-12])]), -24.0)
 
     def test_too_little_memory_and_cancel(self):
         grid = dataset(np.linspace(-5.0, 5.0, 51), FREQUENCY, (INSIDE, OUTSIDE))

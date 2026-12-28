@@ -60,7 +60,7 @@ as complex fields; powers and dB values do not add. The fit reaches beyond the
 plotted area, so noise and targets outside the plot are not forced into the mask.
 It has to reproduce the samples to 0.1%, or no dataset is created. Missing samples
 stay missing. A sweep of 81 angles by 201 frequencies takes about a second, and one
-of 401 by 401 about 5 to 20 seconds; noise, a wide sector, and a very wide band take
+of 401 by 401 about 5 to 10 seconds; noise, a wide sector, and a very wide band take
 longest.
 
 A sharp boundary cannot separate better than the image resolves. Inside the band

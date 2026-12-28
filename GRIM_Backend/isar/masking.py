@@ -178,10 +178,8 @@ def _fit_inside(source, vertices, cancel=None):
     observed = measured[valid].conj() if context['conjugate_time'] else measured[valid]
     amplitude = float(np.max(abs(observed), initial=0.)) or 1.
     observed = observed / amplitude
-    scale = context['distance_scale_per_metre']
     fit = PolarFit(context['native_azimuth_degrees'] - context['look_center_degrees'],
-                   context['native_frequency_hz'], context['elevation_degrees'], valid=valid, cancel=cancel,
-                   plotted=[np.max(abs(axis)) / scale for axis in (source.x, source.y)])
+                   context['native_frequency_hz'], context['elevation_degrees'], valid=valid, cancel=cancel)
     solved = fit.solve(observed)
     residual = float(np.linalg.norm(fit.matvec(solved[0]) * fit.normalization - observed) /
                      max(np.linalg.norm(observed), np.finfo(float).tiny))
@@ -189,7 +187,7 @@ def _fit_inside(source, vertices, cancel=None):
         raise ValueError(f'The samples could not be reproduced accurately enough (complex fit error {residual:.3%}). '
                          'No cut dataset was created. Try a narrower aperture.')
     signs = source.metadata.get('contract', {}).get('coordinate_signs', [1, 1])
-    places = np.asarray(vertices, float) * signs / scale
+    places = np.asarray(vertices, float) * signs / context['distance_scale_per_metre']
     share = fit.share_inside(places)
     predicted = fit.matvec(solved[0] * share.ravel()) * fit.normalization * amplitude
     inside = np.full(measured.shape, complex(np.nan, np.nan))

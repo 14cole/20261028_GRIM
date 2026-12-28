@@ -2,8 +2,9 @@
 
 The image is not the plotted one. It reaches so far beyond the area that the
 samples support that it can reproduce any samples, also noise and targets
-outside the plot. Outside the plot and the supported area it costs more, so
-whatever has a place inside goes there.
+outside the plot. A place that only part of the samples supports costs more, so
+whatever has a place in the supported area goes there. What is plotted makes no
+difference: the samples tell a target outside an entered scene from one inside.
 """
 import numpy as np
 from matplotlib.path import Path
@@ -14,13 +15,16 @@ from scipy.sparse.linalg import LinearOperator, lsmr
 from GRIM_Backend.plotting.requests import PlotCancelled
 from .backprojection import _KERNEL_WIDTH, _FourierAxis
 from .memory import resolve_memory_limit
-from .support import C0, is_supported, sampling_limits
+from .support import C0, sampling_limits, supported_share
 
-# Cells of the fit per resolution cell, and the weight outside the plot and the
-# supported area. Finer cells change no cut noticeably. A larger weight leaves more
-# of the removed targets if a scene was entered, a smaller one only takes longer.
+# Cells of the fit per resolution cell. Finer ones change no cut noticeably.
 _CELLS_PER_RESOLUTION = 1.5
-_OUTSIDE_WEIGHT = 0.02
+# A cell's weight is the fourth power of the part of the samples that support it,
+# but at least this. If every cell outside the supported area had the least weight,
+# large values inside would imitate a target just outside it. With a lower power or
+# a larger least weight, targets share more with places that only few samples tell
+# apart from theirs; a smaller least weight takes longer and imitates more.
+_LEAST_WEIGHT = 0.05
 _FFT_WORKERS = -1
 
 
@@ -32,8 +36,7 @@ class PolarFit(LinearOperator):
     ``normalization``.
     """
 
-    def __init__(self, azimuth_degrees, frequency_hz, elevation_degrees=0., *, plotted=(np.inf, np.inf),
-                 valid=None, cancel=None):
+    def __init__(self, azimuth_degrees, frequency_hz, elevation_degrees=0., *, valid=None, cancel=None):
         self.cancel = cancel
         azimuth, frequency = np.asarray(azimuth_degrees, float), np.asarray(frequency_hz, float)
         valid = np.ones((len(azimuth), len(frequency)), bool) if valid is None else np.asarray(valid, bool)
@@ -75,9 +78,9 @@ class PolarFit(LinearOperator):
         self.stencil = csr_matrix((kernels.ravel(), cells.ravel(), np.arange(len(looks) + 1) * nonzero),
                                   shape=(len(looks), int(np.prod(self.fft_shape, dtype=np.int64))))
         self.adjoint_stencil = self.stencil.T
-        inside = is_supported(self.x, self.y, (across, along), np.ptp(azimuth))
-        inside &= (abs(self.x)[:, None] <= plotted[0]) & (abs(self.y) <= plotted[1])
-        self.scaled = (np.where(inside, 1., _OUTSIDE_WEIGHT) / axes[0].response[:, None] / axes[1].response).astype(np.float32)
+        self._check()
+        self.weights = np.maximum(supported_share(self.x, self.y, azimuth, frequency, elevation_degrees)**4, _LEAST_WEIGHT)
+        self.scaled = (self.weights / axes[0].response[:, None] / axes[1].response).astype(np.float32)
         self.normalization = np.sqrt(len(looks))
         super().__init__(np.dtype(np.complex128), (len(looks), int(np.prod(self.grid_shape, dtype=np.int64))))
 
