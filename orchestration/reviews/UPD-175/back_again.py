@@ -29,19 +29,23 @@ import shutil as shutil_175
 
 NEW_175 = hasattr(panel, 'files_changed')
 bad_all, summary_175 = bad_170, set()
+from GRIM_Backend.assembly.model import response_summary as response_summary_175
+PLAIN_175 = response_summary_175(str(D / 'no such file.grim')).endswith('was not found.')          # since UPD-176
 
 
 def bad_170():
-    """Raw or wrong texts. Two of them show Python's own words, as before, and are only told: the summary of a response that is gone,
-    and the line above Save as when the view is drawn anew while a placement CSV of the vehicle itself is gone."""
+    """Raw or wrong texts. Before UPD-176 two of them show Python's own words and are only told: the summary of a response that is
+    gone, and the line above Save as when the view is drawn anew while a placement CSV of the vehicle itself is gone."""
     found = bad_all()
+    if PLAIN_175:
+        return found
     gone = [each for each in found if each.startswith(('Response summary unavailable: [Errno 2]', 'Response summary unavailable: [WinError 2]', 'Response summary unavailable: [WinError 3]'))
             or re_175.search(r'vehicle_(line|point)_\w+\.csv: cannot read', each)]
     summary_175.update(re_175.sub(r'^.*vehicle_(line|point)_\w+', r'vehicle_\1_…', each.split("'")[0]).strip()[:90] for each in gone)
     return [each for each in found if each not in gone]
 
 
-print('files that are back are noticed' if NEW_175 else 'the version before')
+print('files that are back are noticed' + (', and missing ones are named in plain words' if PLAIN_175 else '') if NEW_175 else 'the version before')
 
 
 def files_175():

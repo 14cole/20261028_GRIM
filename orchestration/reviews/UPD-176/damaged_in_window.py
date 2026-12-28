@@ -145,9 +145,10 @@ def results_():
     for name in ('whole.grim', 'whole_parts.grim', 'rocket.grim', 'latch.grim'):
         path = place / name
         whole_, stamp_ = path.read_bytes(), path.stat().st_mtime_ns
-        for how, change in KINDS.items():
+        for how, change in {'gone': None, 'its folder gone': None, **KINDS}.items():
             faults = len(p.problems)
-            path.write_bytes(change(whole_))
+            away = place.with_name(place.name + ' away')
+            path.unlink() if how == 'gone' else place.rename(away) if change is None else path.write_bytes(change(whole_))
             results._known.clear(); turn += 1
             lists = [each for each in (results.frequency, results.elevation, results.polarization) if each.count() > 1]
             list_ = lists[turn % len(lists)]; list_.setCurrentIndex((list_.currentIndex() + 1) % list_.count())
@@ -156,6 +157,11 @@ def results_():
             found = raw_177(told_)
             new = [each['error'] for each in p.problems[faults:]]
             named = name in told_ or not told_ and results.table.rowCount() == rows_          # nothing had to be read again
+            if how == 'its folder gone':
+                away.rename(place)
+                found, named = [each for each in raw_177(told_) if 'was not found' not in each], str(place) in told_
+            elif how == 'gone':
+                found = [each for each in raw_177(told_) if f'{name} was not found.' not in each]
             path.write_bytes(whole_); os.utime(path, ns=(stamp_, stamp_))
             say(not found and named and not new, f'{name}, {how}: {told_[:230]!r}' + (f'; BAD {found}' if found else '') + ('' if named else '; the file is not named') + (f'; errors {new[:2]}' if new else ''))
     panel._recipe_dirty = False

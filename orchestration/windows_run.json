@@ -10,13 +10,13 @@
   },
   "scripts": [
     {
-      "version": "UPD-171,UPD-172,UPD-173,UPD-174,UPD-175",
-      "script": "UPD-172/on_windows_again.py",
+      "version": "UPD-176",
+      "script": "UPD-176/on_windows.py",
       "on": "windows-2022"
     },
     {
-      "version": "UPD-171,UPD-172,UPD-173,UPD-174,UPD-175",
-      "script": "UPD-172/on_windows_again.py",
+      "version": "UPD-176",
+      "script": "UPD-176/on_windows.py",
       "on": "windows-2025"
     }
   ]
