@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 import zipfile
 
-from .values import remembered
+from .values import is_there, remembered
 
 
 def _backend():
@@ -92,7 +92,7 @@ def piece_problem(piece: Mapping[str, Any], *, base_dir: str | None = None, body
     stamps = []
     for path in (piece["response"], body):
         source = _resolved_user_path(path, base_dir=base_dir) if path else None
-        if source is None or not source.is_file():
+        if source is None or not is_there(source):
             stamps.append(None)
             continue
         stat = source.stat()

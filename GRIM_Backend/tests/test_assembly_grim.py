@@ -2531,6 +2531,65 @@ class PanelGuidance(BuildFiles):
         self.pick(panel.surface_picker, self.dir / "box.stl")
         self.assertEqual(self.next_step, "Ready to build.")
 
+    def test_a_missing_file_that_is_back_is_noticed(self):
+        """Such as on a network drive that was away: when the window is used again, as long as it takes."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        self.add_button()
+        vehicle = self.dir / "study.assembly.json"
+        panel.save_recipe_path(vehicle)
+        panel.load_recipe_path(vehicle)         # and with it, the CSV files beside it
+        self.wait()
+        placed = [path.name for path in self.dir.glob("study_*.csv")]
+        self.assertEqual(len(placed), 2)
+        find = "1 thing left: find the missing response file for {}."
+        for name, asked in (("box.stl", "1 thing left: choose the body's surface mesh (.stl, .facet, .exo or .e)."),
+                            ("body.grim", "1 thing left: Clean-body file was not found: "),
+                            ("seam.grim", find.format("seam")), ("button.grim", find.format("button")),
+                            *((name, "1 thing left: read the placement CSV again") for name in placed)):
+            for opened in (False, True) if name in placed else (False,):    # missed by a check, or on opening
+                with self.subTest(name, opened=opened):
+                    os.rename(self.dir / name, self.dir / "away")
+                    if opened:
+                        panel.load_recipe_path(vehicle)
+                    else:
+                        panel.preview_button.click()
+                    self.wait()
+                    self.assertIn(asked, self.next_step)
+                    self.assertFalse(panel.files_changed())         # nothing to read yet
+                    self.back_in_the_window()
+                    self.assertIn(asked, self.next_step)
+                    os.rename(self.dir / "away", self.dir / name)
+                    self.back_in_the_window()
+                    self.assertEqual((self.next_step, panel.status_label.text(), panel._recipe_dirty),
+                                     ("Ready to build.", "", False))
+                    self.assertFalse(panel.files_changed())
+                    self.assertEqual({part.response for part in panel.vehicle_parts()},
+                                     {"body.grim", "seam.grim", "button.grim"})
+
+    def test_a_folder_without_rights_is_a_missing_file(self):
+        """Also for a 3-D part in place and a gap around the body."""
+        panel, theirs = self.panel, self.dir / "theirs"
+        self.round_bodies()
+        self.inlet()
+        theirs.mkdir()
+        for name in ("tube.grim", "notched.grim", "inlet_minus_clean.grim"):
+            shutil.copy(self.dir / name, theirs)
+        self.pick(panel.base_picker, self.dir / "tube.grim")
+        panel.add_piece(str(theirs / "inlet_minus_clean.grim"))
+        panel.add_ring(str(theirs / "notched.grim"), str(theirs / "tube.grim"), "Joint")
+        self.wait()
+        self.assertEqual(self.next_step, "Ready to build.")
+        with self.shut("theirs"):
+            panel.shadow.click()
+            self.wait()
+            self.assertIn("2 things left. Next: find the missing file notched.grim of Joint.", self.next_step)
+            self.back_in_the_window()
+            self.assertIn("2 things left.", self.next_step)
+        self.back_in_the_window()
+        self.assertEqual(self.next_step, "Ready to build.")
+
     def test_a_saved_vehicle_stays_saved_when_its_body_is_solved_again(self):
         panel = self.panel
         self.body_and_mesh()

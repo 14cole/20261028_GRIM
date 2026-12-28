@@ -424,6 +424,7 @@ from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues,
     damaged_response,
     in_words,
+    is_there,
     normalize_response_settings,
     parse_body_turn,
 )
@@ -1139,7 +1140,7 @@ def _fingerprint_file(
 
     resolved = _resolved_user_path(value, base_dir=base_dir)
     key = _path_key(resolved)
-    if not resolved.is_file():
+    if not is_there(resolved):
         return _FileFingerprint(resolved_path=key, exists=False)
 
     if not include_hash:
@@ -2030,54 +2031,33 @@ class FeatureAssemblyFormModel:
             path_signature(values.output_grim, output=True),
         )
 
+    def files_in_use(self) -> list[tuple[str, str]]:
+        """(role, path) of the body's files and of those of the parts in use."""
+
+        values = self.values
+        files = [
+            ("base", values.base_grim),
+            ("surface", values.surface_mesh),
+            ("point CSV", values.point_locations_csv),
+            ("line CSV", values.line_locations_csv),
+            *((f"point:{name}", values.point_datasets.get(name)) for name in self.active_point_dataset_ids()),
+            *((f"line:{name}", values.line_datasets.get(name)) for name in self.active_line_dataset_ids()),
+            *((f"gap:{which}", path) for which, path in ring_files(self.active_rings())),
+            *((f"part:{name}", path) for name, path in piece_files(self.active_pieces())),
+        ]
+        return [(role, path) for role, path in ((role, _clean_path(path)) for role, path in files) if path]
+
     def _source_fingerprints(
         self,
     ) -> tuple[tuple[str, _FileFingerprint], ...]:
-        values = self.values
         # The prepared backend plan already hashes exact source bytes and
         # verifies them again immediately before atomic publication. Re-reading
         # multi-GB GRIM/STL inputs in the GUI cache added no correctness and
         # could dominate Validate -> Build latency; stat identity is sufficient
         # to decide whether to reuse the plan optimistically.
-        sources: list[tuple[str, str, bool]] = [
-            ("base", _clean_path(values.base_grim), False),
-            ("surface", _clean_path(values.surface_mesh), False),
-            ("point CSV", _clean_path(values.point_locations_csv), False),
-            ("line CSV", _clean_path(values.line_locations_csv), False),
-        ]
-        sources.extend(
-            (
-                f"point:{dataset_id}",
-                _clean_path(values.point_datasets.get(dataset_id)),
-                False,
-            )
-            for dataset_id in self.active_point_dataset_ids()
-        )
-        sources.extend(
-            (
-                f"line:{dataset_id}",
-                _clean_path(values.line_datasets.get(dataset_id)),
-                False,
-            )
-            for dataset_id in self.active_line_dataset_ids()
-        )
-        sources.extend(
-            (f"gap:{which}", _clean_path(path), False) for which, path in ring_files(self.active_rings())
-        )
-        sources.extend(
-            (f"part:{name}", _clean_path(path), False) for name, path in piece_files(self.active_pieces())
-        )
         return tuple(
-            (
-                label,
-                _fingerprint_file(
-                    path,
-                    base_dir=values.base_dir,
-                    include_hash=include_hash,
-                ),
-            )
-            for label, path, include_hash in sources
-            if path
+            (role, _fingerprint_file(path, base_dir=self.values.base_dir, include_hash=False))
+            for role, path in self.files_in_use()
         )
 
     @staticmethod
