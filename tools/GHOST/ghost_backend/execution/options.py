@@ -563,13 +563,13 @@ def validate_for_run(options, method='direct', precision='double', scattering='m
     if scattering == 'bistatic' and mode == 'compressed':
         if (kind != '2d' or certified or value['mesh_strategy'] != 'global'
                 or method not in ('direct', 'auto') or precision != 'double'):
-            raise ValueError('Bistatic Compressed requires Solve specified mesh with global sizing and double-precision CPU execution.')
+            raise ValueError('Bistatic Compressed requires a fixed mesh that is not checked, with global sizing and double-precision CPU execution.')
         return value
     if scattering == 'bistatic' and value['basis_order'] > 1:
         if certified:
-            raise ValueError('Checked bistatic solves require Dense P1. Select Solve specified mesh to use P2 or P3.')
+            raise ValueError('Checked bistatic solves require Dense P1. Choose a fixed mesh that is not checked to use P2 or P3.')
         if value['mesh_strategy'] != 'global' or mode != 'dense' or precision != 'double':
-            raise ValueError('For bistatic P2 or P3, select Solve specified mesh with global sizing and double-precision Dense or Compressed.')
+            raise ValueError('For bistatic P2 or P3, choose a fixed mesh that is not checked, with global sizing and double-precision Dense or Compressed.')
     if value['mesh_strategy'] == 'local' and (kind != '2d' or scattering != 'monostatic'):
         raise ValueError('Local material meshing supports 2D monostatic runs only.')
     if kind != '2d' and mode != 'dense':

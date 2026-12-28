@@ -36,13 +36,15 @@ class ColumnTitles(unittest.TestCase):
     def widths(self, table):
         """The widths of all columns, after a check that no title is cut."""
         header = table.horizontalHeader()
-        for column in range(table.columnCount()):
+        columns = [column for column in range(table.columnCount()) if not table.isColumnHidden(column)]
+        for column in columns:
             self.assertGreaterEqual(header.sectionSize(column), header.sectionSizeHint(column),
                                     table.horizontalHeaderItem(column).text())
-        return [header.sectionSize(column) for column in range(table.columnCount())]
+        return [header.sectionSize(column) for column in columns]
 
     def test_segments(self):
         page = GeometryTab()
+        page.table.setColumnHidden(5, False)
         table, self.window = page.table, QMainWindow()
         self.window.setCentralWidget(table)         # alone in the window, so that the test can choose its width
         self.window.show()
@@ -57,8 +59,9 @@ class ColumnTitles(unittest.TestCase):
                     self.give_width(table, sum(titles) + spare)
                     self.assertEqual(sum(self.widths(table)), sum(titles) + spare)
             with self.subTest(style=style, spare="enough for equal widths"):
-                self.give_width(table, 6 * max(titles) + 5)
-                widths = self.widths(table)
+                self.give_width(table, titles[2] + 5 * max(titles) + 5)
+                panels, *widths = sorted(self.widths(table))
+                self.assertEqual(panels, titles[2])
                 self.assertLessEqual(max(widths) - min(widths), 1)
         with self.subTest("a scroll bar takes some of the width"):
             self.give_width(table, sum(titles) + 60)
