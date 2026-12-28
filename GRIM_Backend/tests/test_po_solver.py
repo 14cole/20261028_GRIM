@@ -21,7 +21,9 @@ import numpy as np
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
     from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSettings, QSize, Qt, QUrl
-    from PySide6.QtGui import QCloseEvent, QColor, QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent
+    from PySide6.QtGui import (
+        QCloseEvent, QColor, QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent, QMouseEvent, QWheelEvent,
+    )
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
         QApplication, QColorDialog, QFileDialog, QGroupBox, QLineEdit, QMessageBox, QStyle,
@@ -263,8 +265,7 @@ class PoSolver(BuildFiles):
             self.assertTrue(np.any(picture != np.asarray(canvas.buffer_rgba())))
         self.assertEqual(drawn, [])                         # the body was not drawn again for it
         # A click there takes the look for the rays.
-        plot._point_out(mock.Mock(inaxes=plot.figure.axes[0], xdata=29.0))
-        plot.canvas.callbacks.process("button_press_event", mock.Mock())
+        self.click(29.0)
         self.assertEqual(page.bounce_row.look(), (270.0, 30.0))
         # A view that was zoomed stays so in a panel of another size. A double click fits it again.
         fitted = canvas._limits()
@@ -276,6 +277,18 @@ class PoSolver(BuildFiles):
         canvas.draw()
         around = seen(center + radius * scene.direction(np.arange(0.0, 360.0, 5.0)))
         self.assertTrue(np.all((around > 0.0) & (around < canvas.figure.bbox.size)))
+
+    def place(self, sample, level=None):
+        """Where this sample is in the plot, in the middle of it or at this level."""
+        canvas, axes = self.page.plot.canvas, self.page.plot.figure.axes[0]
+        x, y = axes.transData.transform((sample, np.mean(axes.get_ylim()) if level is None else level))
+        return QPoint(round(x / canvas.device_pixel_ratio), round(canvas.height() - y / canvas.device_pixel_ratio))
+
+    def click(self, sample):
+        canvas = self.page.plot.canvas
+        canvas.draw()
+        QTest.mouseClick(canvas, Qt.LeftButton, Qt.NoModifier, self.place(sample))
+        self.app.processEvents()
 
     def dots(self):
         """Where the dots of the looks are drawn: those behind the body, and those in front of it."""
@@ -2343,6 +2356,116 @@ class PoSolver(BuildFiles):
             self.app.processEvents()
         # Wide letters may have made the page wider for the list, and it stays so.
         self.assertEqual((page.runs.isVisible(), page.canvas.width()), (False, whole + page.width() - width))
+
+    def zoomable(self):
+        """Two runs along the azimuth, one of them coated; the limits of the plot, and how to turn the wheel."""
+        page, canvas = self.page, self.page.plot.canvas
+        page.resize(1200, 900)
+        self.enter(azimuths="0:360:5", frequencies="3, 4")
+        self.solve()
+        (self.dir / "ram.csv").write_text(RAM)
+        self.coat(self.dir / "ram.csv")
+        self.solve()
+        canvas.draw()
+
+        def limits():
+            axes = page.plot.figure.axes[0]
+            return np.array([axes.get_xlim(), axes.get_ylim()])
+
+        def wheel(place, steps):
+            QApplication.sendEvent(canvas, QWheelEvent(
+                QPointF(place), QPointF(canvas.mapToGlobal(place)), QPoint(), QPoint(0, 120 * steps), Qt.NoButton,
+                Qt.NoModifier, Qt.NoScrollPhase, False))
+            canvas.draw()
+
+        return limits, wheel
+
+    def drag(self, start, *places):
+        """Drag the plot from one place over others, and let go at the last one."""
+        canvas = self.page.plot.canvas
+        QTest.mousePress(canvas, Qt.LeftButton, Qt.NoModifier, start)
+        for place in places:
+            QApplication.sendEvent(canvas, QMouseEvent(
+                QEvent.Type.MouseMove, QPointF(place), QPointF(canvas.mapToGlobal(place)), Qt.NoButton, Qt.LeftButton,
+                Qt.NoModifier))
+            canvas.draw()
+        QTest.mouseRelease(canvas, Qt.LeftButton, Qt.NoModifier, places[-1])
+
+    def test_zooms_in_the_plot(self):
+        limits, wheel = self.zoomable()
+        plot, picked = self.page.plot, []
+        plot.picked.connect(picked.append)
+        whole, place = limits(), self.place(180.0)
+        np.testing.assert_allclose(whole[0], (0.0, 355.0))
+        # The wheel zooms, and what is under the pointer stays there.
+        level = np.mean(whole[1])
+        wheel(place, 4)
+        wheel(place, 1)
+        np.testing.assert_allclose(np.ptp(limits(), axis=1), 0.85 ** 5 * np.ptp(whole, axis=1))
+        self.assertLess((self.place(180.0, level) - place).manhattanLength(), 20)       # the numbers can be wider now
+        # A drag moves it with the pointer, and takes no look.
+        zoomed, width = limits(), plot.figure.axes[0].bbox.width / plot.canvas.device_pixel_ratio
+        self.drag(place, place + QPoint(-30, 0), place + QPoint(-90, 0))
+        self.assertAlmostEqual(limits()[0, 0] - zoomed[0, 0], 90.0 / width * np.ptp(zoomed[0]), delta=2.0)
+        np.testing.assert_allclose(np.ptp(limits(), axis=1), np.ptp(zoomed, axis=1))
+        np.testing.assert_allclose(limits()[1], zoomed[1])
+        QTest.qWait(QApplication.doubleClickInterval() + 50)
+        self.assertEqual(picked, [])
+        # A click takes the look, as soon as no second one can follow. A double click shows all of it, and takes none.
+        QTest.mouseClick(plot.canvas, Qt.LeftButton, Qt.NoModifier, self.place(200.0))
+        self.assertEqual(picked, [])
+        plot._point_out(None)                               # the pointer goes away meanwhile
+        self.until(lambda: picked)
+        self.assertEqual(picked, [(200.0, 0.0)])
+        QTest.mouseClick(plot.canvas, Qt.LeftButton, Qt.NoModifier, self.place(200.0))
+        QTest.mouseDClick(plot.canvas, Qt.LeftButton, Qt.NoModifier, self.place(200.0))
+        np.testing.assert_allclose(limits(), whole)
+        QTest.qWait(QApplication.doubleClickInterval() + 50)
+        self.assertEqual(len(picked), 1)
+
+    def test_a_zoom_stays_to_compare_and_goes_no_further_than_the_curves(self):
+        limits, wheel = self.zoomable()
+        page, plot = self.page, self.page.plot
+        page.runs.set_plotted(page.runs.runs[0], alone=True)        # the one of metal, with the higher peak
+        plot.canvas.draw()
+        whole = limits()
+        wheel(self.place(180.0), 4)
+        self.drag(self.place(180.0), self.place(180.0) + QPoint(0, 400))     # to the upper end of the stronger one
+        zoomed = limits()
+        self.assertAlmostEqual(zoomed[1, 1], whole[1, 1])
+        for change in (lambda: page.runs.set_plotted(page.runs.runs[1], alone=True),
+                       lambda: page.runs.set_plotted(page.runs.runs[0]),
+                       lambda: plot.at["frequencies"][1].setCurrentIndex(1),
+                       lambda: plot.polarization.setCurrentIndex(1),
+                       lambda: plot.apply_application_palette(APPLICATION_PALETTES["Windows Classic"])):
+            change()
+            np.testing.assert_allclose(limits(), zoomed)
+        # Along another axis all is shown, and so it is where no curve runs through what was zoomed to.
+        plot.along.setCurrentIndex(1)
+        self.assertEqual(plot.along.currentText(), "Frequency")
+        self.assertIsNone(plot._part)
+        plot.along.setCurrentIndex(0)
+        np.testing.assert_allclose(limits()[0], whole[0])
+        plot._part = "azimuths", np.array([[100.0, 120.0], [80.0, 90.0]])
+        plot._draw()
+        np.testing.assert_allclose(limits()[0], whole[0])
+        # No further out than all samples and all levels, and no closer than two steps.
+        whole = limits()
+        for _again in range(5):
+            wheel(self.place(100.0), -4)
+        np.testing.assert_allclose(limits()[0], whole[0])
+        self.assertLessEqual(limits()[1, 0], min(each[3].min() for each in plot.curves()[0]))
+        self.assertAlmostEqual(limits()[1, 1], whole[1, 1])
+        out = limits()
+        self.drag(self.place(100.0), self.place(100.0) + QPoint(300, 200))
+        np.testing.assert_allclose(limits(), out)
+        plot._draw()                                    # all of it is shown, so other curves are shown whole
+        np.testing.assert_allclose(limits(), whole)
+        for _again in range(30):
+            wheel(self.place(100.0), 4)
+        np.testing.assert_allclose(np.ptp(limits(), axis=1), (10.0, 0.5))
+        steps = np.diff(plot.figure.axes[0].get_xticks())
+        np.testing.assert_allclose(steps, np.full(len(steps), 2.0))
 
     def test_a_run_with_one_look_can_be_seen_beside_others(self):
         page, plot = self.page, self.page.plot
