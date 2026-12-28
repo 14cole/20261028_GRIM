@@ -59,7 +59,7 @@ class ImpedanceExport(unittest.TestCase):
 
     @staticmethod
     def rows(path):
-        lines = [line for line in path.read_text(encoding='utf-8').splitlines() if not line.startswith('#')]
+        lines = [line for line in path.read_text(encoding='utf-8-sig').splitlines() if not line.startswith('#')]
         return np.array([[float(x) for x in line.split(',')] for line in lines[1:]])
 
     def test_lossless_layers_with_tolerances_are_exported(self):

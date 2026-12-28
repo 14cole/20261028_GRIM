@@ -3,8 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import numpy as np
-from PySide6.QtCore import QSize, Qt, QSignalBlocker
-from PySide6.QtGui import QPainter
+from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDoubleSpinBox, QFileDialog, QHBoxLayout,
     QHeaderView, QLabel, QMessageBox, QPushButton, QSplitter, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget)
@@ -13,7 +12,7 @@ from .analysis_data import band_metrics, write_comparison_report
 from .material_explorer import extrema_preserving_indices
 from .plot import data_range, format_readout, show_grid_value_on_hover, style_axis, style_colorbar, style_legend
 from .plot_widgets import PlotToolbar
-from .ui_controls import AdvancedButton, ColorScaleControls
+from .ui_controls import AdvancedButton, ColorScaleControls, ElidedLabel
 from .requirements import requirement_margin
 
 METRICS = {
@@ -36,21 +35,6 @@ PALETTE = ['#479de0', '#eaa33e', '#49b88a', '#c278c9', '#e07070', '#a5a84d', '#9
 class NumericItem(QTableWidgetItem):
     def __lt__(self, other):
         return self.data(Qt.UserRole + 1) < other.data(Qt.UserRole + 1)
-
-
-class ElidedLabel(QLabel):
-    """One-line label that elides its middle, keeping the trailing values,
-    instead of widening its toolbar."""
-
-    def minimumSizeHint(self):
-        return QSize(0, super().minimumSizeHint().height())
-
-    def paintEvent(self, _event):
-        rect = self.contentsRect()
-        text = self.fontMetrics().elidedText(self.text(), Qt.ElideMiddle, rect.width())
-        painter = QPainter(self)
-        self.style().drawItemText(painter, rect, self.alignment(), self.palette(), self.isEnabled(), text, self.foregroundRole())
-        painter.end()
 
 
 class SweepResultsPanel(QWidget):
@@ -498,7 +482,6 @@ class SweepResultsPanel(QWidget):
             axis.tick_params(labelsize=9)
             style_legend(axis.get_legend(), colors)
         self.selection_readout.setText(selection)
-        self.selection_readout.setToolTip(selection)
         self.toolbar.update()
         self.canvas.draw_idle()
 

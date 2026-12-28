@@ -6,7 +6,7 @@ from typing import Callable
 from .plot import fixed_color_limits, format_readout
 
 try:
-    from PySide6.QtCore import QObject, QPointF, QRectF, QSignalBlocker, Qt, QTimer, Signal
+    from PySide6.QtCore import QObject, QPointF, QRectF, QSignalBlocker, QSize, Qt, QTimer, Signal
     from PySide6.QtGui import QAction, QColor, QFont, QPainter, QPen
     from PySide6.QtWidgets import (
         QApplication,
@@ -41,7 +41,7 @@ except Exception:  # pragma: no cover - lets the module import without a GUI too
     QT_AVAILABLE = False
     # Minimal fallbacks so module-level class definitions still import; main() raises
     # a friendly error and any GUI use fails loudly at call time.
-    QObject = QWidget = QMainWindow = QDialog = QToolButton = object  # type: ignore[assignment,misc]
+    QObject = QWidget = QMainWindow = QDialog = QToolButton = QLabel = object  # type: ignore[assignment,misc]
 
     def Signal(*_args: object, **_kwargs: object) -> None:  # type: ignore[misc]
         return None
@@ -56,6 +56,22 @@ def accept_as_copy(event) -> None:
     """
     event.setDropAction(Qt.DropAction.CopyAction)
     event.setAccepted(event.dropAction() != Qt.DropAction.MoveAction)
+
+
+class ElidedLabel(QLabel):
+    """One-line label that leaves out its middle, keeping the trailing values,
+    instead of widening its row. Its tooltip then has the whole text."""
+
+    def minimumSizeHint(self):
+        return QSize(0, super().minimumSizeHint().height())
+
+    def paintEvent(self, _event):
+        rect = self.contentsRect()
+        text = self.fontMetrics().elidedText(self.text(), Qt.ElideMiddle, rect.width())
+        self.setToolTip(self.text() if text != self.text() else '')
+        painter = QPainter(self)
+        self.style().drawItemText(painter, rect, self.alignment(), self.palette(), self.isEnabled(), text, self.foregroundRole())
+        painter.end()
 
 
 class StringVar(QObject):

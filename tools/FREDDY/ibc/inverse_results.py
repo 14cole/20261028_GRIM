@@ -107,6 +107,7 @@ class InverseResultsMixin:
         from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
         from matplotlib.figure import Figure
         from .plot_widgets import PlotToolbar
+        from .ui_controls import ElidedLabel
         self.inv_figure = Figure(figsize=(10, 4), dpi=100, layout='constrained')
         self.inv_axis = self.inv_figure.add_subplot(111)
         self.inv_canvas = FigureCanvasQTAgg(self.inv_figure)
@@ -130,9 +131,7 @@ class InverseResultsMixin:
         self.inv_candidate_picker = QComboBox()
         self.inv_candidate_picker.setMinimumWidth(65)
         bottom.addWidget(self.inv_candidate_picker)
-        self.inv_selected_description = QLabel()
-        self.inv_selected_description.setMinimumWidth(0)
-        self.inv_selected_description.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.inv_selected_description = ElidedLabel()
         bottom.addWidget(self.inv_selected_description, 1)
         verify = QPushButton('Verify candidates…')
         verify.clicked.connect(self._open_inverse_verification)
@@ -295,7 +294,6 @@ class InverseResultsMixin:
         self.inv_candidate_picker.setCurrentIndex(selected)
         del blocker
         self.inv_selected_description.setText(self._inverse_candidate_description(selected) if selected >= 0 else '')
-        self.inv_selected_description.setToolTip(self.inv_selected_description.text())
         requirement = self.inverse_result_metadata.get('requirement_db')
         yield_mode = self.inverse_result_metadata.get('score_mode') == INVERSE_SCORE_YIELD
         continuous = self.inverse_result_metadata.get('band_sweep', False) and len(self.inverse_plot_freqs) > 1
