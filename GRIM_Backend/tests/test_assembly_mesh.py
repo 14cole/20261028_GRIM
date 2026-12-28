@@ -1,8 +1,11 @@
 """The estimate of a body from its mesh, and Assembly with that mesh."""
 import multiprocessing
+from multiprocessing.context import SpawnProcess
 import os
 from pathlib import Path
+import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest import mock
@@ -762,6 +765,32 @@ class EstimateCoating(unittest.TestCase):
             MeshShape(far, coated_area=faces, cancel_check=lambda: True)
 
 
+class EndsWhileAsking:
+    """Work that ends its process while it asks whether to stop. The threads wait until one has done so."""
+
+    def __init__(self, file):
+        self.file = Path(file)
+
+    def __call__(self, part, cancel_check):
+        if multiprocessing.parent_process() is None:
+            until = time.monotonic() + 60.0
+            while not self.file.exists() and time.monotonic() < until:
+                time.sleep(0.01)
+            return part
+        steps = []
+
+        def at_each_step(*_):
+            steps.append(1)
+            if len(steps) == 9:                 # an Event of multiprocessing holds its lock here
+                self.file.touch()
+                os._exit(1)
+            return at_each_step
+
+        sys.settrace(at_each_step)
+        while True:
+            cancel_check()
+
+
 class SharedLooks(unittest.TestCase):
     """The looks of a long run in processes of their own."""
 
@@ -828,7 +857,54 @@ class SharedLooks(unittest.TestCase):
 
         with mock.patch.object(look_workers._Processes, "give", give_the_first):
             np.testing.assert_allclose(self.run_with(2)[0], wanted, rtol=1e-12)
-        self.assertEqual(len(given), 2)
+        self.assertGreater(len(given), 1)       # it is tried again if a thread hands in a part before
+        self.assertEqual(multiprocessing.active_children(), [])
+
+    def test_a_process_that_ends_while_it_asks_to_stop(self):
+        """Nothing that it held keeps the run waiting."""
+        kept = []
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder) / "ended"
+            run = threading.Thread(target=look_workers.share, daemon=True, args=(
+                EndsWhileAsking(file), range(8), 2, lambda part, made: kept.append(made)))
+            run.start()
+            run.join(60.0)
+            self.assertFalse(run.is_alive())
+            self.assertTrue(file.exists())
+        self.assertEqual(sorted(kept), list(range(8)))
+        self.assertEqual(multiprocessing.active_children(), [])
+
+    def test_a_process_that_ends_as_another_one_starts(self):
+        """Python's pool has ended the others by then, and would wait for the new one for good."""
+        wanted, found, pools, started = self.run_with(1)[0], [], [], []
+        give, start = look_workers._Processes.give, SpawnProcess.start
+
+        def give_from_the_pool(processes, part):
+            pools[:] = [processes._pool]
+            give(processes, part)
+
+        def start_and_end_the_first(process):
+            start(process)
+            started.append(process)
+            if len(started) == 2:
+                started[0].kill()
+                # Newer versions of Python notice it only after this start, and end the new process, too.
+                until = time.monotonic() + 3.0
+                while not pools[0]._broken and time.monotonic() < until:
+                    time.sleep(0.01)
+                time.sleep(0.1)
+
+        with (mock.patch.object(look_workers._Processes, "give", give_from_the_pool),
+              mock.patch.object(SpawnProcess, "start", start_and_end_the_first)):
+            run = threading.Thread(target=lambda: found.append(self.run_with(2)[0]), daemon=True)
+            run.start()
+            run.join(60.0)
+        stuck = run.is_alive()
+        for process in started:
+            process.kill()
+        self.assertFalse(stuck)
+        self.assertTrue(pools[0]._broken)
+        np.testing.assert_allclose(found[0], wanted, rtol=1e-12)
         self.assertEqual(multiprocessing.active_children(), [])
 
     def test_cancel_ends_the_processes(self):
