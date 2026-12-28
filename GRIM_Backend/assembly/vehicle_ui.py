@@ -21,6 +21,7 @@ from .gaps import (
 )
 from .line_points import csv_kind
 from .pieces import placed_problem
+from .values import LINE_RESPONSE_DEFAULTS
 
 REVIEW = ("review", "")
 DIFFERENCES = {"difference", "parts only"}      # traits of a response that holds only what is added
@@ -314,10 +315,15 @@ class VehicleAssemblyUiMixin:
             file_filter="GRIM response (*.grim);;All files (*)", allow_loaded_dataset=True, parent=host)
         response.setToolTip("What this part adds: the solution with it less the one without it.")
         response.editing_finished.connect(lambda: self._part_response_chosen(kind))
-        stand_up = None
+        stand_up = bare_metal = model = None
+        advanced = {}
         if kind == "line":
             form.addRow("Points CSV:", points)
             form.addRow("2-D response:", response)
+            bare_metal = QCheckBox("Bare metal: correct slanted looks", host)
+            bare_metal.setToolTip("Not for coated or filled features.")
+            bare_metal.toggled.connect(lambda on: self._change_part_settings(kind, slant_correction=on))
+            form.addRow("", bare_metal)
         else:
             form.addRow("3-D response:", response)
             stand_up = StandUpChoice(host)
@@ -360,15 +366,12 @@ class VehicleAssemblyUiMixin:
             model.activated.connect(
                 lambda _index: self._change_part_settings(kind, one_sided=bool(model.currentData())))
             form.addRow("Seen from:", model)
-        else:
-            model = QPushButton(host)
-            model.setToolTip("How the 2-D response is turned into a 3-D one.")
-            model.clicked.connect(lambda: self._edit_part_response_model(kind))
-            form.addRow("Response model:", model)
         info = QLabel(host)
         info.setWordWrap(True)
         info.setObjectName("featureHint")
         form.addRow(info)
+        if kind == "line":
+            advanced = self._build_line_advanced(form, host)
         layout.addWidget(host)
         unread = QLabel(f"The {kind}s of this vehicle can't be read. Remove them, and add them again from "
                         "their CSVs.", page)
@@ -381,7 +384,36 @@ class VehicleAssemblyUiMixin:
             "form": host, "csv": points, "response": response, "placement": placement,
             "single": single, "notice": notice, "fix": fix, "mirror": mirror, "flip": flip, "lines": lines,
             "model": model, "info": info, "unread": unread, "stand_up": stand_up,
+            "bare_metal": bare_metal, "advanced": advanced,
         }
+
+    def _build_line_advanced(self, form, host):
+        """How a 2-D response is turned into a 3-D one: the box of each setting."""
+
+        from PySide6.QtWidgets import QFormLayout, QWidget
+
+        from .panel import _DisclosureSection, _ExactBox
+
+        section = self.line_advanced_section = _DisclosureSection("Advanced", host)
+        content = QWidget(section)
+        rows = QFormLayout(content)
+        rows.setContentsMargins(0, 0, 0, 0)
+        boxes = {}
+        for key, label, lowest, highest, hint in (
+                ("psi_tm_deg", "TM phase:", -36000.0, 36000.0, "0° for a file that is converted to 3-D already."),
+                ("psi_te_deg", "TE phase:", -36000.0, 36000.0, ""),
+                ("grazing_taper_deg", "Fade toward edge-on:", 0.0, 360.0,
+                 "Weakens the line when seen less than this above the skin.")):
+            box = boxes[key] = _ExactBox(lowest, highest, "°", content)
+            box.setKeyboardTracking(False)      # a number that is still being typed changes nothing
+            box.setToolTip(hint)
+            box.valueChanged.connect(
+                lambda value, key=key: self._change_part_settings("line", **{key: value}))
+            rows.addRow(label, box)
+        section.addWidget(content)
+        section.header.clicked.connect(lambda opened: opened and self._reveal(box))
+        form.addRow(section)
+        return boxes
 
     def _build_next_step_bar(self, outer):
         from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
@@ -683,9 +715,16 @@ class VehicleAssemblyUiMixin:
             controls["stand_up"].setVisible(lies or standing)
             controls["stand_up"].setEnabled(unlocked)
         else:
-            words, in_full = mapping.line_model_words(name)
-            controls["model"].setText(words)
-            controls["model"].setToolTip(in_full)
+            shown = {**LINE_RESPONSE_DEFAULTS, **settings}
+            for control in (controls["bare_metal"], *controls["advanced"].values()):
+                control.blockSignals(True)
+                control.setEnabled(unlocked)
+            controls["bare_metal"].setChecked(shown["slant_correction"])
+            for key, box in controls["advanced"].items():
+                if box.value() != round(shown[key], box.decimals()):
+                    box.setValue(shown[key])
+            for control in (controls["bare_metal"], *controls["advanced"].values()):
+                control.blockSignals(False)
 
     def _list_lines(self, table, name, settings, offsets):
         """Where each line of the part starts and ends, those in use; a mirror image is not listed."""
@@ -845,11 +884,6 @@ class VehicleAssemblyUiMixin:
 
         used = [axis for kind in ("point", "line") for axis in self.model.mirror_axes(kind).values()]
         return used[-1] if used else self._last_mirror_axis
-
-    def _edit_part_response_model(self, kind):
-        if self._selected_part[0] == kind and self._selected_part[1]:
-            self._mapping_editor(kind).edit_response_settings(self._selected_part[1])
-            self._refresh_vehicle_ui()
 
     def _browse_selected_part(self):
         kind, name = self._selected_part

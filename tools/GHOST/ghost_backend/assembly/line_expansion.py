@@ -467,8 +467,7 @@ def line_fade_advisory(dataset_id, taper_deg, normals, directions):
     return (f"Line response {dataset_id!r} is weakened at {faded} of the {len(above)} looks that "
             f"light it, by its fade of {taper:g} deg toward edge-on: 6 dB at {taper / 2:g} deg "
             f"above the skin and 20 dB at {taper / 5:g} deg. Exact solutions of a groove do not "
-            "fade like that. Set the fade to 0 under its Response model unless it was "
-            "calibrated for this response.")
+            "fade like that. Set it to 0 under Advanced unless it was calibrated for this response.")
 
 
 def constant_normal_piece_length(segments, segment_normals):
