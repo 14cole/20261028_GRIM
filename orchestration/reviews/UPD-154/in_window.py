@@ -29,6 +29,7 @@ exec(compile(Path(__file__).read_text(encoding='utf-8').split('\nimport contextl
 sys.path.insert(1, str(HERE_154.parent / 'UPD-093'))
 import json as json_154
 import random
+import time
 import shutil as shutil_154
 from PySide6.QtCore import QPoint
 from PySide6.QtTest import QTest
@@ -53,7 +54,10 @@ def picture(name):
 
 
 def click(widget, place=None):
-    """A click with the mouse where the widget is, as far as it can be seen."""
+    """A click with the mouse where the widget is, as far as it can be seen. The panel is locked for a moment while the 3-D view is worked out."""
+    until = time.monotonic() + 20.
+    while not widget.isEnabled() and panel.job_is_running() and time.monotonic() < until:
+        p.pump(); time.sleep(.01)
     seen = widget.visibleRegion().boundingRect()
     if not widget.isEnabled() or seen.isEmpty():
         raise RuntimeError(f'{widget} cannot be clicked: enabled {widget.isEnabled()}, seen {seen}')

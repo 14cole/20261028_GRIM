@@ -9,14 +9,14 @@ random=N  N random actions (SEED), against a model of my own: which axis each pa
           vehicles saved and opened, parts left out, removed and added
 turned    the same rocket drawn along y and along x: mirrored across x there and across y here, both give the same field
 headless  a vehicle that is mirrored across y and z, built by the window and from the command line
-older     vehicles saved by a version with one check mark
+older     vehicles saved by a version with one check mark; not from UPD-159 on, which opens the present version only
 """
 import os
 import sys
 from pathlib import Path
 
 HERE_144 = Path(__file__).resolve().parent
-mine_144 = sys.argv[5:] or ['looks', 'random=60', 'turned', 'headless', 'older']
+mine_144 = sys.argv[5:] or ['looks', 'random=60', 'turned', 'headless']
 sys.argv[5:] = ['none']
 __file__ = str(HERE_144.parent / 'UPD-142' / 'eyes.py')
 exec(compile(Path(__file__).read_text(encoding='utf-8').split('\n\nfor part in mine_:')[0], __file__, 'exec'), globals())
@@ -158,7 +158,11 @@ def random_axis(number):
         panel.show_part(*key)
         panel.remove_part_button.click()
         settle()
-    state, last, wrong, done = {}, 'x', 0, []
+    first = []
+    p.on_dialog['SolidDialog'] = lambda dialog: (first.append(says(dialog.mirror)), 0)[1]
+    panel.add_part_actions['piece'].trigger()
+    settle()
+    state, last, wrong, done = {}, first[0][1], 0, []       # x at first; after the parts before, the axis that was used last
     out = set()
 
     def proposed():

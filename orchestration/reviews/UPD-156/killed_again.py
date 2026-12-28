@@ -163,9 +163,9 @@ def part_started():
                 time.sleep(.2)      # the pool has ended the others by then
 
         with mock.patch.object(pools.ProcessPoolExecutor, '_spawn_process', noted), mock.patch.object(SpawnProcess, 'start', then):
-            parts = 200
-            came = run(Asking(.05), parts, 25.)
-        judge(f'a process ends (number {ends}) when number {after} has just started', came, parts, 25.)
+            parts = 1000 if os.name == 'nt' else 200        # On Windows the threads would have done 200 before the last process has started.
+            came = run(Asking(.05), parts, 40.)
+        judge(f'a process ends (number {ends}) when number {after} has just started', came, parts, 40.)
         if noticed != [True]:
             tell(False, f'      this did not happen, so nothing was tested: {len(processes)} processes started, noticed {noticed}')
 
