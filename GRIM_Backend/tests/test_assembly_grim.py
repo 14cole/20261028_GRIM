@@ -1119,7 +1119,7 @@ class PanelGuidance(BuildFiles):
         """A preview begins or ends while a question is open. The files that follow wait, and none is lost."""
         panel = self.panel
         self.seam_csv()
-        self.points_csv("rib.csv", [[0.05, -0.2, 0.1], [0.05, 0.3, 0.1]])
+        self.points_csv("rib.csv", [[-0.05, -0.2, 0.1], [-0.05, 0.3, 0.1]])
         write_point_response(self.dir / "button.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
         self.body("body.grim", np.arange(0.0, 360.0, 30.0))
         idle = lambda: not (panel.job_is_running() or panel._geometry_preview_timer.isActive())
@@ -2452,6 +2452,69 @@ class PanelGuidance(BuildFiles):
         panel.add_copies(latch, str(self.latches("rest.csv", ("0.1,0.2,0.1",), "x,y,z")), name="Rest")
         self.assertEqual([part[0] for part in self.parts().values()][1:], ["2 points", "2 points", "1 point"])
 
+    def test_the_same_line_is_not_added_twice(self):
+        """A response counts once along each line, whichever way it runs and however it is divided."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        shutil.copy(self.dir / "seam.grim", self.dir / "other.grim")
+        add = lambda path, response="seam.grim", name="", **more: panel.add_line({
+            "points_csv": str(path), "response": str(self.dir / response), "without_gap": "", "name": name or path.stem,
+            "mirror": False, "flip_drawing": False, "onto_surface": False, **more})
+        long = [[0.05, -0.2, 0.1], [0.05, 0.2, 0.1]]
+        first = self.points_csv("rim.csv", ("left", [[-0.05, -0.2, 0.1], [-0.05, 0.2, 0.1]]), ("right", long))
+        door = self.points_csv("door.csv", [[x, y, -0.1] for x, y in ((0, 0), (0.1, 0), (0.1, 0.1), (0, 0.1), (0, 0))])
+        add(first)
+        add(door)
+        turned = [[x, y, -0.1] for x, y in ((0.1, 0.1), (0.1, 0), (0, 0), (0, 0.1), (0.1, 0.1))]
+        for name, lines, found in (
+                ("again.csv", [("left", long)], ("The line", "rim")), ("back.csv", [long[::-1]], ("The line", "rim")),
+                ("divided.csv", [[long[0], [0.05, 0.07, 0.1], long[1]]], ("The line", "rim")),
+                ("part.csv", [[long[0], [0.05, 0.1, 0.1]]], ("The line", "rim")),
+                ("longer.csv", [[long[0], [0.05, 0.3, 0.1]]], ("The line", "rim")),
+                ("two.csv", [("new", [[0, -0.2, 0.1], [0, 0.2, 0.1]]), ("old one", long)], ("Line old one", "rim")),
+                ("loop.csv", [turned], ("The line", "door"))):
+            with self.subTest(name), self.assertRaisesRegex(
+                    ValueError, f"^{found[0]} of {name} is on the vehicle already, with the same response, as {found[1]}\\.$"):
+                add(self.points_csv(name, *lines), flip_drawing=True)
+        self.assertEqual({key[1]: part[0] for key, part in self.parts().items()}, {"": "1", "rim": "2 lines", "door": "1 line"})
+        # The window says so and stays open.
+        with self.part_dialogs(dict(csv="rim.csv", response="seam.grim")) as said:
+            panel.add_part_actions["line"].trigger()
+        self.assertEqual(said[1], "Line left of rim.csv is on the vehicle already, with the same response, as rim.")
+        # Another response there, a line that crosses or meets one, or runs beside it, or along a part of its length.
+        add(first, "other.grim", "layer")
+        for name, *points in (("cross", [0, 0.05, 0.1], [0.1, 0.05, 0.1]), ("on", [0.05, 0.2, 0.1], [0.05, 0.3, 0.1]),
+                              ("beside", [0.051, -0.2, 0.1], [0.051, 0.2, 0.1]), ("past", [-0.05, 0, 0.1], [-0.05, 0.3, 0.1])):
+            add(self.points_csv(f"{name}.csv", points))
+        self.assertEqual(len(self.parts()), 8)
+        self.assertEqual(self.next_step, "Ready to build.")
+
+    def test_the_two_sides_of_a_sheet_are_two_places(self):
+        """A mesh can hold a fin as a sheet without thickness. The CSV says there which side a feature is on."""
+        panel = self.panel
+        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        corners = np.array([[-0.2, -0.4, 0.0], [0.2, -0.4, 0.0], [0.2, 0.4, 0.0], [-0.2, 0.4, 0.0]])
+        write_stl(self.dir / "sheet.stl", corners[[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]]])
+        self.pick(panel.base_picker, self.dir / "body.grim")
+        self.pick(panel.surface_picker, self.dir / "sheet.stl")
+        self.units(panel.surface_units)
+        self.units(panel.coordinate_units)
+        write_latch(self.dir / "latch.grim")
+        line = lambda name, side: self.points_csv(
+            name, [[0.0, -0.2, 0.0, 0, 0, side], [0.0, 0.2, 0.0, 0, 0, side]], columns="x,y,z,nx,ny,nz")
+        point = lambda name, side: self.latches(name, (f"0.1,0.1,0,0,0,{side}",), "x,y,z,nx,ny,nz")
+        with self.part_dialogs(*[{}] * 8) as said:
+            for name, make, response in (("seam", line, "seam.grim"), ("latch", point, "latch.grim")):
+                for where, side in (("upper", 1), ("lower", -1), ("again", -1), ("top", 1)):
+                    make(f"{name}_{where}.csv", side)
+                    self.drop(f"{name}_{where}.csv", response)
+        self.assertEqual([text for text in said if isinstance(text, str)], [
+            "The line of seam_again.csv is on the vehicle already, with the same response, as seam lower.",
+            "The line of seam_top.csv is on the vehicle already, with the same response, as seam upper.",
+            "latch.grim is at 0.1, 0.1, 0 already, as Latch 2.", "latch.grim is at 0.1, 0.1, 0 already, as Latch."])
+        self.assertEqual([part[0] for part in self.parts().values()], ["1", "1 point", "1 point", "1 line", "1 line"])
+
     def test_a_response_without_a_frequency_of_the_body_is_told_at_once(self):
         """Not only when building. Entering the frequencies that both have settles it."""
         panel = self.panel
@@ -2568,6 +2631,88 @@ class PanelGuidance(BuildFiles):
         with self.part_dialogs(dict(response="half.grim")) as dialogs:
             panel._add_solid((), str(self.dir / "spots.csv"))
         self.assertRegex(dialogs[1], "(?i)half.grim holds azimuths 0 to 180 deg.*needs all azimuths")
+
+    def test_the_files_of_a_part_dropped_again_update_it(self):
+        """The CSV and the response of a part are not a second part, which would count twice."""
+        panel, angles = self.panel, np.arange(0.0, 181.0, 5.0)
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        for name in ("latch.grim", "vent.grim"):
+            write_latch(self.dir / name)
+        clean = np.exp(0.3j * np.radians(angles))[:, None]
+
+        def solve(strength):                                                # a skin with a gap and without it, as GHOST saves them
+            for name, extra in (("skin.grim", 0.0), ("skin_with_gap.grim", strength)):
+                write_line_response(self.dir / name, angles, [3.0], clean + extra, clean + 2 * extra)
+                self.rewrite(self.dir / name, name, lambda payload: payload.update(solver_metadata_json="{}"))
+
+        solve(0.5)
+        line = lambda name, *places: self.points_csv(
+            name, *((f"at {x}", [[x, -0.2, 0.1], [x, 0.2, 0.1]]) for x in places))
+        self.latches("bolts.csv")
+        line("rim.csv", 0.05, 0.1)
+        line("door.csv", -0.05)
+        gap = ("skin_with_gap.grim", "skin.grim")
+        with self.part_dialogs(dict(mirror="x"), dict(name_edit="Vents"), dict(name_edit="edge", flip=True), {}) as said:
+            for files in (("bolts.csv", "latch.grim"), ("bolts.csv", "vent.grim"), ("rim.csv", "seam.grim"), ("door.csv", *gap)):
+                if files[1] == "vent.grim":
+                    self.latches("bolts.csv", ("0.0,0.3,0.1,0",))           # these two parts share the CSV
+                self.drop(*files)
+        self.assertEqual(len(said), 4, said)
+        self.assertEqual({key: part[:2] for key, part in self.parts().items()}, {
+            ("body", ""): ("1", "body.grim"), ("point", "Latch"): ("4 points", "latch.grim"),
+            ("point", "Vents"): ("1 point", "vent.grim"), ("line", "edge"): ("2 lines", "seam.grim"),
+            ("line", "door"): ("1 line", "skin_with_gap_minus_skin.grim")})
+        settings = lambda: (panel.point_mapping.response_settings(), panel.line_mapping.response_settings())
+        placed = lambda: {key[1]: part[:2] for key, part in self.parts().items() if key[1]}
+        before = settings()
+        self.latches("bolts.csv", ("0.05,0.3,0.1,0", "0.05,0.1,0.1,0", "0.05,0.0,0.1,0"))
+        line("rim.csv", 0.1)
+        line("door.csv", -0.05, -0.1)
+        with self.part_dialogs() as said, mock.patch.object(panel, "_may_replace_body", return_value=True):
+            for files, name, points in (
+                    (("bolts.csv", "latch.grim"), "Latch", "6 points"), (("vent.grim", "bolts.csv"), "Vents", "3 points"),
+                    (("rim.csv", "seam.grim"), "edge", "1 line"), (("skin.grim", "door.csv", "skin_with_gap.grim"), "door", "2 lines")):
+                with self.subTest(files):
+                    wanted = {**placed(), name: (points, placed()[name][1])}
+                    self.drop(*files)
+                    self.assertEqual((placed(), panel._selected_part[1]), (wanted, name))
+                    self.assertEqual(panel.status_label.text(), f"{name} has the points of {Path(panel.points_source(*panel._selected_part)).name} now.")
+            # All at once, though no name says that rim.csv goes with seam.grim, or bolts.csv with latch.grim.
+            line("rim.csv", 0.0, 0.05, 0.1)
+            self.latches("bolts.csv", ("0.05,0.3,0.1,0",))
+            self.drop("rim.csv", "latch.grim", "seam.grim", "bolts.csv", "door.csv", *gap, "body.grim", "box.stl")
+            self.assertEqual(placed(), {**wanted, "Latch": ("2 points", "latch.grim"), "Vents": ("3 points", "vent.grim"),
+                                        "edge": ("3 lines", "seam.grim"), "door": ("2 lines", "skin_with_gap_minus_skin.grim")})
+            # Both files of the gap were solved again: the line gets their new difference.
+            solve(0.75)
+            self.drop("door.csv", *gap)
+            self.assertEqual(placed()["door"], ("2 lines", "skin_with_gap_minus_skin_2.grim"))
+        self.assertEqual((said, settings()), ([], before))
+        # Parts that share files are all updated: two lines with one gap, and two 3-D parts at one CSV.
+        line("hatch.csv", 0.15)
+        with self.part_dialogs({}) as said:
+            self.drop("hatch.csv", *gap)
+        solve(0.25)
+        line("door.csv", -0.05)
+        line("hatch.csv", 0.15, 0.16)
+        self.latches("bolts.csv", ("0.05,0.3,0.1,0", "0.05,0.1,0.1,0"))
+        with self.part_dialogs() as said:
+            self.drop("door.csv", "hatch.csv", *gap)
+            third = "skin_with_gap_minus_skin_3.grim"
+            self.assertEqual((placed()["door"], placed()["hatch"]), (("1 line", third), ("2 lines", third)))
+            self.drop("vent.grim", "bolts.csv", "latch.grim")
+            self.assertEqual((placed()["Latch"], placed()["Vents"]), (("4 points", "latch.grim"), ("2 points", "vent.grim")))
+            self.latches("bolts.csv", ("0.05,0.3,0.1,0",))
+            self.drop("bolts.csv")
+            self.assertEqual((placed()["Latch"][0], placed()["Vents"][0]), ("2 points", "1 point"))
+        self.assertEqual((said, list(placed())), ([], ["Latch", "Vents", "edge", "door", "hatch"]))
+        # Another response at the same points, or the same one at others, is a part of its own.
+        shutil.copy(self.dir / "rim.csv", self.dir / "rim2.csv")
+        with self.part_dialogs() as said:
+            self.drop("rim.csv", "skin_with_gap_minus_skin.grim")
+            self.drop("rim2.csv", "seam.grim")
+        self.assertEqual(said, [("rim.csv", "skin_with_gap_minus_skin.grim", ""), ("rim2.csv", "seam.grim", "")])
 
     def test_an_older_vehicle_with_the_points_of_several_parts(self):
         """Its one placement CSV held them all. It opens and builds as before, and takes a CSV per part."""

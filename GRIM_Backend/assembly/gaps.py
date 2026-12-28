@@ -196,6 +196,20 @@ def _arrays(path):
         return {key: held[key] for key in held.files}
 
 
+def made_from(difference, responses) -> tuple:
+    """The (with the gap, without it) in ``responses`` whose difference ``subtract_gap`` saves under this name, or ()."""
+
+    difference, places = Path(difference).resolve(), {path: Path(path).resolve() for path in responses}
+    for with_gap, featured in places.items():
+        start = f"{featured.stem}_minus_"
+        if featured.parent == difference.parent and difference.stem.startswith(start):
+            rest = difference.stem[len(start):]
+            for without_gap, clean in places.items():
+                if clean.stem in (rest, re.sub(r"_\d+$", "", rest)) and clean != featured:      # it may be numbered
+                    return with_gap, without_gap
+    return ()
+
+
 def subtract_gap(with_gap, without_gap) -> str:
     """The file of what a gap adds: its 2-D response less that of the skin without it.
 
