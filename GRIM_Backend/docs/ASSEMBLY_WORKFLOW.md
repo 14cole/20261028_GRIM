@@ -13,8 +13,9 @@ fasteners and seams, for the tab and for a script.
 
 - **The parts list** holds the whole vehicle, one row per part: its color in the
   3-D view, how many are placed, its response file, and ✓ or ● when something is
-  still missing. Rest the pointer on ● to read what. Uncheck **Use** to leave a
-  part out. The eye only [hides it in the 3-D view](#hiding-parts).
+  still missing. Rest the pointer on ● to read what. A file that is back, such as
+  on a network drive, or a response that was saved again is noticed when you return
+  to GRIM's window. Uncheck **Use** to leave a part out. The eye only [hides it in the 3-D view](#hiding-parts).
 - **Click a part**, in the list or in the 3-D view, to see only its settings below
   the list. **Remove** is there too. **More options** holds what most vehicles
   never need.
@@ -57,15 +58,15 @@ depends on how the mesh is drawn.
 
 The selected part has an outline: white on a dark theme, dark on a light one. The
 body has none. Points and lines on the far side of it stay visible, but faint. A click
-selects what is in front. At the points of a 3-D part, arrows show which way each copy is
-turned: along the +X of the solved model. A part with more than 100 points has none. A zoomed view stays as it is while you change the vehicle. A
-fitted one keeps fitting.
+selects what is in front. Many points are drawn as small dots, so that the body stays visible
+between them. At the points of a 3-D part, arrows show which way each copy is
+turned: along the +X of the solved model. A part with more than 100 points has none. A zoomed
+view stays as it is while you change the vehicle. A fitted one keeps fitting.
 
-The badge at the top left says whether the points and lines are on the surface. After a check or a
-build it says that all placements were checked: their distance to the surface, their outward
-directions and their responses.
+A message stands at the top left only when points or lines are not on the surface, or when the
+drawing is out of date.
 
-**Display → Show orientation frames** adds arrows:
+**Display** has the camera, the units, how the body is drawn, and **Arrows**:
 
 | Color | Direction |
 | --- | --- |
@@ -164,8 +165,7 @@ shows whether they are right. For a body from the PO solver, GRIM fills in the m
 units when the mesh is in the same folder and has not changed since.
 
 A surface mesh supplies geometry; it is not a replacement for the body's electromagnetic
-response. Existing metadata, registration, and optional strict-library validation remain
-active.
+response.
 
 Pieces of the mesh that are drawn inside out, such as a mirrored wing in a CAD export,
 are turned the right way for the checks, and a note for the record says so. Only a mesh
@@ -350,8 +350,8 @@ and the build lists it among the things to check when it was chosen for a line i
 
 GRIM measures how far each point is from the surface, and each line between its points, as soon as the CSV is
 chosen. The window says "All 5 points are on the surface", or which point is off and by how
-much, and later the part's page does so too. In the 3-D view a badge says "ALL ON THE SURFACE" or
-"NOT ALL ON THE SURFACE", and a red dot marks each place that is off. The allowed
+much, and later the part's page does so too. In the 3-D view a red dot marks each place that is off,
+and "NOT ALL ON THE SURFACE" stands at the top left. The allowed
 distance is the one of the build, 1 mm or less: at a high frequency a smaller distance matters.
 The vehicle is not built while a part floats.
 
@@ -441,21 +441,24 @@ not make it a valid line response. Backend validation still checks compatibility
 A line response is solved for looks square to the line. For a look slanted along
 the line, a small feature returns less than that: a gap much narrower than a
 wavelength reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
-**Correct slanted looks**, behind the **Response model** button, reads the response at
+**Bare metal: correct slanted looks**, on the line's page, reads the response at
 frequency × cos(slant) instead.
 
-- Use it for bare-metal features, where it is exact for a long line. Leave it off
+- Check it for bare-metal features, where it is exact for a long line. Leave it off
   for coated, filled, or dielectric features.
 - The response file needs lower frequencies: half the look frequency covers slants
   to 60 degrees. The build warns when the file runs out.
 - It is off by default, because response files do not say whether a feature is bare
   metal. The build warns when it would matter and estimates the error.
 
-A line response counts in full at every angle above the skin. Behind **Response model**,
-**Fade toward edge-on** weakens it when it is seen less than that angle above the skin.
-It is 0, meaning none, unless you set it: exact solutions of grooves keep their
-strength down to a few degrees, and a fade over 10 degrees makes such grooves 10 to 18 dB
-too weak. The build says where it matters.
+Under **Advanced**, **TM phase** and **TE phase** turn the response of a 2-D solver into
+that of a 3-D one: 180° and 0° for GHOST. Enter 0° for both if the file was converted already.
+
+A line response counts in full at every angle above the skin. Under **Advanced**,
+**Fade toward edge-on** weakens it when it is seen less than that angle above the skin:
+by 6 dB halfway and 20 dB at a fifth. It is 0, meaning none, unless you set it: exact
+solutions of grooves keep their strength down to a few degrees, and a fade over 10 degrees
+makes such grooves 10 to 18 dB too weak. The build says where it matters.
 
 Between stored cut angles a line response is interpolated linearly too. Validation
 makes the same check as for point responses, over the cut angles the lines use, and
@@ -490,11 +493,10 @@ and both saved with the result:
   response stored too coarsely. The bar at the bottom turns amber and counts them,
   and **Show me** opens the list. The result is saved all the same. Each message
   says what would settle it.
-- **Notes for the record**, such as a response without a library record. They need
-  nothing from you and are under **Advanced**.
+- **Notes for the record**, such as pieces of the mesh that GRIM turned outward. They
+  need nothing from you and are under **Advanced**.
 
-Two cases ask you to accept the list before building: a very large build, and the
-strict profiles.
+Only a very large build asks you to accept the list first.
 
 **Checks and options** also has:
 
@@ -504,8 +506,7 @@ strict profiles.
   stored values as a list (`1, 2, 3`) or as `start:stop:step` to use less. Nothing is
   interpolated;
 - **Advanced**: **Check placements** without building, single points and lines to
-  leave out, placement tolerances and strict checks, and the result of every
-  placement check.
+  leave out, placement tolerances, and the result of every placement check.
 
 This is an approximation assembled from independent responses. It does not add
 a full-vehicle solver for mutual coupling, multiple scattering, diffraction, or
@@ -513,8 +514,9 @@ creeping waves.
 
 ## Results
 
-The page opens after each build. It shows one frequency, elevation and
-polarization at a time.
+The page opens after each build, with one frequency and elevation. Choose **All** in
+either list to take them together: the table then counts every one of them, and the plot
+shows their average at each azimuth. That takes a few seconds the first time.
 
 - **Angles** sets what the table counts: all angles, 45 degrees either side of
   +x, +y, −x or −y of the mesh, or a range you type. A range may run through 0. The
@@ -528,12 +530,15 @@ polarization at a time.
 - **Show the change from the body alone** draws how much the added parts raise or
   lower the RCS at each angle.
 - **Compare with a saved result** adds another vehicle's file to the plot and table.
+- **Save table** writes the table to a CSV file, with the frequency, elevation,
+  polarization and angles that it is about.
 - Point at the plot to read every curve at one angle. Click it to see under
   [Interference](#interference) how the parts add up there.
 
-Averages and medians are taken in m², then written in dBsm. Only the angles in the
-result count, so a narrow peak between two of them is missed, and a stretch without
-stored angles has no weight. The body is listed at the angles the vehicle was built
+Averages and medians are taken in m², then written in dBsm. With All, each stored
+frequency and elevation counts the same. Only the angles in the result count, so a
+narrow peak between two of them is missed, and a stretch without stored angles has no
+weight. The body is listed at the angles the vehicle was built
 at, also when its own file holds more. With all angles, a compared file that has every
 angle of the vehicle counts at just those, and any other file counts wherever the
 vehicle's angles reach. "none" means that the part returns nothing at
@@ -543,7 +548,8 @@ those angles, for example because the body hides it.
 
 Parts add up as waves, so they can strengthen or cancel each other. This page shows it at
 one angle: the one you click in the plot under **Results**, or at first the vehicle's peak.
-**Azimuth** goes to another angle of the result.
+**Azimuth** goes to another angle of the result. With All under Results, it is the frequency
+and elevation where the vehicle returns the most at that angle.
 
 - **Alone** is the RCS that the part has on its own.
 - **Phase to the rest** says how its wave meets that of everything else: at 0 it adds
@@ -606,14 +612,11 @@ other settings of the tab. [`build_headless.py`](../assembly/example/build_headl
 
 The Assembly tab and a run without the GUI both call
 `GRIM_Backend/assembly/calculation/workflow.py`. `place_features.py` in the same folder is a thin
-settings-based wrapper for unattended work. Source certificates, solver-version
-tags, and feature/surface manifests are normally advisory. Explicit phase,
-amplitude, time-sign, and polarization conventions must be compatible; missing
-supported declarations are recorded as assumptions. Numerical units, fields,
-axes, and placement geometry are checked. Strict library metadata and certified-body profiles
-are optional. Only an explicitly selected strict profile or a large workload
-review requires a warning acknowledgment. The GUI uses the same placement,
-phase, expansion, and shadowing implementation.
+settings-based wrapper for unattended work. Units, fields, axes, and placement geometry are
+checked. A stated phase, amplitude, time-sign, or polarization convention has to be compatible;
+one that is not stated is assumed and recorded with the result. Only a very large workload has to
+be accepted before it runs. The GUI uses the same placement, phase, expansion, and shadowing
+implementation.
 
 The 2-D `amplitude_version` is advisory during subtraction and line loading.
 Operations record convention assumptions without inferring a field conversion.
@@ -623,20 +626,5 @@ and grids is accepted. A file that Plotting's **Phase Center…** moved is used 
 origin. For a moved body, the build says how far the mesh and the parts have to move, in the vehicle's
 axes. Any other phase origin or normalization is still rejected.
 
-Create and check a reviewed feature-response sidecar with these commands, from the folder that
-holds `GRIM_Backend`:
-
-```powershell
-py GRIM_Backend/assembly/calculation/create_feature_manifest.py create --help
-py GRIM_Backend/assembly/calculation/create_feature_manifest.py check --help
-py GRIM_Backend/assembly/calculation/create_feature_manifest.py create-surface-binding --help
-py GRIM_Backend/assembly/calculation/create_feature_manifest.py check-surface-binding --help
-```
-
-For `validated` libraries this is now an evidence-binding and integrity tool:
-it consumes the full-wave validator report, re-hashes all four case artifacts,
-and proves that the assembled prediction used the exact response. Team review
-is still required because software cannot establish external-solver
-independence or mesh convergence. The supplied
-`reconstruction.py` in the same folder compares independent full-wave evidence; use its `--help`
-for the supported input format.
+`reconstruction.py` in the same folder compares a vehicle with independent full-wave results; its
+`--help` describes the input format.

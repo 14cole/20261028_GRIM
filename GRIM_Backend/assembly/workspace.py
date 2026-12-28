@@ -19,6 +19,7 @@ usable in headless tests even when GUI packages are absent.
 from collections import OrderedDict
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from functools import partial
 import math
 from typing import Any, Callable, Iterable, Sequence
 from urllib.parse import quote
@@ -50,16 +51,15 @@ try:  # Keep the pure scene model importable in headless/minimal environments.
     from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
     from mpl_toolkits.mplot3d.proj3d import proj_transform
     from PySide6.QtCore import QEvent, Qt, QTimer, Signal
+    from PySide6.QtGui import QActionGroup
     from PySide6.QtWidgets import (
-        QCheckBox,
-        QComboBox,
         QDialog,
         QHBoxLayout,
         QLabel,
         QLineEdit,
+        QMenu,
         QPushButton,
         QSizePolicy,
-        QSlider,
         QSplitter,
         QTabWidget,
         QToolTip,
@@ -81,18 +81,14 @@ _SHARP_CORNER, _MOST_MARKS = math.cos(math.radians(30.0)), 8
 _MOST_TURNS = 100       # points of one part that show an arrow; more would hide the body
 
 DISPLAY_UNIT_SPECS = {
-    "Meters": ("m", 1.0),
     "Inches": ("in", 1.0 / 0.0254),
     "Feet": ("ft", 1.0 / 0.3048),
     "Millimeters": ("mm", 1000.0),
+    "Meters": ("m", 1.0),
 }
 
-TRIANGLE_DETAIL_CAPS = {
-    "Fast": 4_000,
-    "Balanced": 12_000,
-    "High": 30_000,
-}
-MAX_DISPLAY_TRIANGLES = max(TRIANGLE_DETAIL_CAPS.values())
+# What is drawn at most, and while the view is dragged. The build uses the whole mesh.
+MAX_DISPLAY_TRIANGLES, DRAG_TRIANGLES = 30_000, 4_000
 
 BODY_RENDER_MODES = ("Solid", "Solid + edges", "Wireframe")
 
@@ -156,18 +152,6 @@ def format_length_tick(value_m: float, units: str) -> str:
     if abs(value) < 5.0e-13:
         value = 0.0
     return f"{value:.6g}"
-
-
-def triangle_detail_cap(name: str) -> int | None:
-    """Resolve a named visualization-only triangle detail level."""
-
-    key = str(name).strip().casefold()
-    for label, cap in TRIANGLE_DETAIL_CAPS.items():
-        if label.casefold() == key:
-            return cap
-    raise ValueError(
-        "triangle detail must be Fast, Balanced, or High"
-    )
 
 
 def normalize_body_render_mode(name: str) -> str:
@@ -380,6 +364,15 @@ def _line_paths(values: Any, *, copy: bool = True) -> tuple[np.ndarray, ...]:
     if not paths:
         raise ValueError("lines must contain at least one path")
     return tuple(paths)
+
+
+def _dot_size(own: int, placed: int) -> float:
+    """Of the dots of a part with ``own`` points on a vehicle with ``placed``: many are small, or they hide the body.
+
+    By both numbers, so that a single antenna among many fasteners can still be seen.
+    """
+
+    return 28.0 * float(np.clip(60.0 / np.sqrt(max(1, own * placed)), 0.2, 1.0))
 
 
 def orientation_vector_length_m(bounds_m: Any) -> float:
@@ -894,7 +887,7 @@ class AssemblySceneModel:
         group_id: str,
         triangles_m: Any,
         *,
-        max_triangles: int | None = 30_000,
+        max_triangles: int | None = MAX_DISPLAY_TRIANGLES,
         visible: bool = True,
         label: str = "Body surface",
         color: str = "#78909c",
@@ -963,7 +956,7 @@ class AssemblySceneModel:
         profile_rho_z_m: Any,
         *,
         circumferential_samples: int = 48,
-        max_triangles: int | None = 30_000,
+        max_triangles: int | None = MAX_DISPLAY_TRIANGLES,
         visible: bool = True,
         label: str = "BoR body",
         color: str = "#78909c",
@@ -1015,24 +1008,16 @@ class AssemblySceneModel:
         self,
         group_id: str,
         mode: str,
-        opacity: float,
     ) -> None:
         """Update surface appearance without touching its geometry or visibility."""
 
         group = self.group(group_id)
         if group.kind != "surface":
             raise ValueError("body rendering applies only to surface groups")
-        alpha = float(opacity)
-        if not np.isfinite(alpha) or not 0.0 <= alpha <= 1.0:
-            raise ValueError("body opacity must be finite and between 0 and 1")
         normalized_mode = normalize_body_render_mode(mode)
-        if (
-            group.style.get("render_mode") == normalized_mode
-            and group.style.get("alpha") == alpha
-        ):
+        if group.style.get("render_mode") == normalized_mode:
             return
         group.style["render_mode"] = normalized_mode
-        group.style["alpha"] = alpha
         self._notify("replaced", group.group_id)
 
     def add_points(
@@ -1445,10 +1430,7 @@ if GUI_AVAILABLE:
             self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
             self.model = model if model is not None else AssemblySceneModel()
             self._display_units = "Inches"
-            self._orientation_scale = 1.0
             self._orientation_vectors_visible = True
-            self._orthographic_projection = True
-            self._interaction_lod_enabled = True
             self._interaction_detail_caps: dict[str, int | None] = {}
             self._scene_update_depth = 0
             self._scene_draw_pending = False
@@ -1601,16 +1583,6 @@ if GUI_AVAILABLE:
                 # refresh_scene_feedback() also requests the artist redraw.
                 self.refresh_scene_feedback()
 
-        def set_projection_mode(self, orthographic: bool) -> None:
-            """Select a display-only orthographic or perspective camera."""
-
-            use_ortho = bool(orthographic)
-            if use_ortho == self._orthographic_projection:
-                return
-            self.axes.set_proj_type("ortho" if use_ortho else "persp")
-            self._orthographic_projection = use_ortho
-            self._request_draw()
-
         def set_camera_preset(self, name: str) -> None:
             """Apply one CAD-axis camera preset without changing scene limits."""
 
@@ -1743,7 +1715,7 @@ if GUI_AVAILABLE:
                 directions[:, 0],
                 directions[:, 1],
                 directions[:, 2],
-                length=float(length_m) * self._orientation_scale,
+                length=float(length_m),
                 normalize=False,
                 color=color[self._is_dark_theme],
                 linewidth=1.15,
@@ -2049,17 +2021,6 @@ if GUI_AVAILABLE:
             finally:
                 self.end_scene_updates()
 
-        def set_orientation_scale(self, scale: float) -> None:
-            """Set display-only frame arrow scale without changing geometry."""
-
-            value = float(scale)
-            if not np.isfinite(value) or not 0.1 <= value <= 4.0:
-                raise ValueError("orientation scale must be between 0.1 and 4.0")
-            if value == self._orientation_scale:
-                return
-            self._orientation_scale = value
-            self._refresh_orientation_artists()
-
         def _name_axes(self, unit: str, **style: Any) -> None:
             named = (self.axes.set_xlabel, self.axes.set_ylabel, self.axes.set_zlabel)
             for name, set_label in zip(self._axis_names, named):
@@ -2103,22 +2064,15 @@ if GUI_AVAILABLE:
             )
             self._request_draw()
 
-        def set_interaction_lod_enabled(self, enabled: bool) -> None:
-            self._interaction_lod_enabled = bool(enabled)
-            if not self._interaction_lod_enabled:
-                self._end_interaction_lod(None)
-
         def _begin_interaction_lod(self, event: Any) -> None:
             """Temporarily switch large surfaces to the cached Fast proxy."""
 
             if (
-                not self._interaction_lod_enabled
-                or getattr(event, "inaxes", None) is not self.axes
+                getattr(event, "inaxes", None) is not self.axes
                 or self._interaction_detail_caps
             ):
                 return
             self._smooth_skins(False)
-            fast_cap = int(TRIANGLE_DETAIL_CAPS["Fast"])
             for group_id in self.model.group_ids:
                 group = self.model.group(group_id)
                 if (
@@ -2127,12 +2081,12 @@ if GUI_AVAILABLE:
                     and group.style["render_mode"] == "Solid"
                     or not group.style.get("drawn", True)
                     or not group.visible
-                    or group.display_count <= fast_cap
+                    or group.display_count <= DRAG_TRIANGLES
                 ):
                     continue
                 self._interaction_detail_caps[group_id] = group.detail_cap
                 self.model.set_surface_detail(
-                    group_id, fast_cap, remember=False
+                    group_id, DRAG_TRIANGLES, remember=False
                 )
             self._lod_artist.set_visible(bool(self._interaction_detail_caps))
             self._request_draw()
@@ -2238,44 +2192,24 @@ if GUI_AVAILABLE:
             return self._preview_stage
 
         def set_preview_stage(self, stage: str, on_surface: bool | None = None) -> None:
-            """Label input-only, validated, or stale geometry on the canvas.
+            """Label geometry that is not on the surface, or out of date, on the canvas.
 
             ``on_surface`` says of input-only geometry whether its points and
             lines lie on the body's surface; None where that is not known.
             """
 
             normalized = str(stage).strip().lower()
-            labels = {
-                "none": (
-                    "",
-                    self._theme["foreground"],
-                    self._theme["accent"],
-                ),
-                "input": (
-                    "ALL ON THE SURFACE",
-                    self._theme["foreground"],
-                    self._theme["accent"],
-                ) if on_surface else (
-                    "PLACEMENTS NOT CHECKED YET" if on_surface is None else "NOT ALL ON THE SURFACE",
-                    "#fde68a" if self._is_dark_theme else "#92400e",
-                    "#f59e0b" if self._is_dark_theme else "#b45309",
-                ),
-                "validated": (
-                    "PLACEMENTS CHECKED",
-                    self._theme["foreground"],
-                    self._theme["accent"],
-                ),
-                "stale": (
-                    "OUT OF DATE \u2022 INPUTS CHANGED",
-                    "#fed7aa" if self._is_dark_theme else "#9a3412",
-                    "#f97316" if self._is_dark_theme else "#c2410c",
-                ),
-            }
-            if normalized not in labels:
+            if normalized not in ("none", "input", "validated", "stale"):
                 raise ValueError(
                     "preview stage must be none, input, validated, or stale"
                 )
-            text, foreground, border = labels[normalized]
+            text, foreground, border = "", self._theme["foreground"], self._theme["accent"]
+            if normalized == "stale":
+                text = "OUT OF DATE \u2022 INPUTS CHANGED"
+                foreground, border = ("#fed7aa", "#f97316") if self._is_dark_theme else ("#9a3412", "#c2410c")
+            elif normalized == "input" and on_surface is False:
+                text = "NOT ALL ON THE SURFACE"
+                foreground, border = ("#fde68a", "#f59e0b") if self._is_dark_theme else ("#92400e", "#b45309")
             self._preview_stage = normalized
             self._on_surface = on_surface
             self._stage_artist.set_text(text)
@@ -2560,9 +2494,7 @@ if GUI_AVAILABLE:
             self._selecting_by_click = False
             self.scene_canvas.clicked.connect(self._scene_clicked)
             self.scene_canvas.describe_at = self._describe_part
-            self._triangle_detail_name = "High"
             self._body_render_mode = "Solid"
-            self._body_opacity = 1.0
 
             outer = QVBoxLayout(self)
             outer.setContentsMargins(10, 10, 10, 10)
@@ -2573,131 +2505,15 @@ if GUI_AVAILABLE:
             self.btn_fit_visible.setToolTip(
                 "Show everything that is not hidden."
             )
-            self.lbl_legend = QLabel(self._legend_html("#94a3b8"))
             self.lbl_status = QLabel()          # why nothing could be drawn
             self.lbl_status.setWordWrap(True)
             self.lbl_status.hide()
             toolbar.addStretch(1)
             self.btn_display_options = QPushButton("Display")
-            self.btn_display_options.setCheckable(True)
-            self.btn_display_options.setToolTip(
-                "Units, body appearance, detail, orientation arrows and color key."
-            )
+            self.btn_display_options.setMenu(self._display_menu())
             toolbar.addWidget(self.btn_display_options)
             toolbar.addWidget(self.btn_fit_visible)
             outer.addLayout(toolbar)
-
-            self.display_options = QWidget(self)
-            display_layout = QVBoxLayout(self.display_options)
-            display_layout.setContentsMargins(0, 0, 0, 0)
-            self.display_options.setVisible(False)
-            self.btn_display_options.toggled.connect(self.display_options.setVisible)
-            outer.addWidget(self.display_options)
-            display_heading = QLabel("Changes the picture only, never the RCS")
-            display_heading.setStyleSheet("font-weight: 600;")
-            display_layout.addWidget(display_heading)
-            display_layout.addWidget(self.lbl_legend)
-
-            display_row = QHBoxLayout()
-            display_row.setSpacing(6)
-            display_row.addWidget(QLabel("Camera"))
-            self.cmb_camera_preset = QComboBox(self)
-            self.cmb_camera_preset.addItems(tuple(CAMERA_PRESETS))
-            self.cmb_camera_preset.setToolTip(
-                "Look along an axis of the mesh."
-            )
-            display_row.addWidget(self.cmb_camera_preset)
-            self.chk_orthographic = QCheckBox("Orthographic QA", self)
-            self.chk_orthographic.setChecked(True)
-            self.chk_orthographic.setToolTip(
-                "Draw without perspective."
-            )
-            display_row.addWidget(self.chk_orthographic)
-            display_layout.addLayout(display_row)
-            display_row = QHBoxLayout()
-            display_row.addWidget(QLabel("Display units"))
-            self.cmb_display_units = QComboBox(self)
-            for unit_name, (suffix, _scale) in DISPLAY_UNIT_SPECS.items():
-                self.cmb_display_units.addItem(
-                    f"{unit_name} ({suffix})", unit_name
-                )
-            self.cmb_display_units.setCurrentIndex(self.cmb_display_units.findData("Inches"))
-            self.cmb_display_units.setToolTip(
-                "Units along the axes of the view."
-            )
-            display_row.addWidget(self.cmb_display_units)
-
-            display_row.addWidget(QLabel("Body view"))
-            self.cmb_body_render = QComboBox(self)
-            self.cmb_body_render.addItems(BODY_RENDER_MODES)
-            display_row.addWidget(self.cmb_body_render)
-
-            display_row.addWidget(QLabel("Body opacity"))
-            self.sld_body_opacity = QSlider(Qt.Horizontal, self)
-            self.sld_body_opacity.setRange(5, 100)
-            self.sld_body_opacity.setValue(round(100.0 * self._body_opacity))
-            self.sld_body_opacity.setFixedWidth(110)
-            self.sld_body_opacity.setToolTip(
-                "To hide the body, click its eye in the parts list."
-            )
-            self.lbl_body_opacity = QLabel("100%")
-            display_row.addWidget(self.sld_body_opacity)
-            display_row.addWidget(self.lbl_body_opacity)
-            display_row.addStretch(1)
-            display_layout.addLayout(display_row)
-
-            detail_row = QHBoxLayout()
-            detail_row.setSpacing(6)
-            detail_row.addWidget(QLabel("Preview facet detail"))
-            self.cmb_triangle_detail = QComboBox(self)
-            for detail_name, cap in TRIANGLE_DETAIL_CAPS.items():
-                self.cmb_triangle_detail.addItem(
-                    f"{detail_name} ({cap:,} max)", detail_name
-                )
-            self.cmb_triangle_detail.setCurrentIndex(
-                tuple(TRIANGLE_DETAIL_CAPS).index(self._triangle_detail_name)
-            )
-            self.cmb_triangle_detail.setToolTip(
-                "How many triangles are drawn at most. The build uses the whole mesh."
-            )
-            detail_row.addWidget(self.cmb_triangle_detail)
-
-            self.chk_interaction_lod = QCheckBox(
-                "Faster rotation (display only)", self
-            )
-            self.chk_interaction_lod.setChecked(True)
-            self.chk_interaction_lod.setToolTip(
-                "Draws the vehicle more coarsely while dragging."
-            )
-            detail_row.addWidget(self.chk_interaction_lod)
-            display_layout.addLayout(detail_row)
-            detail_row = QHBoxLayout()
-
-            self.chk_orientation_frames = QCheckBox(
-                "Show orientation frames", self
-            )
-            self.chk_orientation_frames.setChecked(False)
-            self.chk_orientation_frames.setToolTip(
-                "Arrows on points and lines: which way they face, and which way a line runs."
-            )
-            detail_row.addWidget(self.chk_orientation_frames)
-            detail_row.addWidget(QLabel("Arrow size"))
-            self.sld_orientation_scale = QSlider(Qt.Horizontal, self)
-            self.sld_orientation_scale.setRange(25, 250)
-            self.sld_orientation_scale.setValue(100)
-            self.sld_orientation_scale.setTracking(False)
-            self.sld_orientation_scale.setFixedWidth(90)
-            self.lbl_orientation_scale = QLabel("100%")
-            detail_row.addWidget(self.sld_orientation_scale)
-            detail_row.addWidget(self.lbl_orientation_scale)
-            detail_row.addStretch(1)
-            display_layout.addLayout(detail_row)
-
-            self.lbl_body_detail = QLabel(
-                "No body is drawn."
-            )
-            self.lbl_body_detail.setWordWrap(True)
-            display_layout.addWidget(self.lbl_body_detail)
 
             splitter = QSplitter(Qt.Horizontal)
             left_host = QWidget(self)
@@ -2747,46 +2563,42 @@ if GUI_AVAILABLE:
             self.splitter = splitter
             self.left_host = left_host
 
-            self._opacity_timer = QTimer(self)
-            self._opacity_timer.setSingleShot(True)
-            self._opacity_timer.setInterval(120)
-            self._opacity_timer.timeout.connect(self._apply_body_rendering)
             self.btn_fit_visible.clicked.connect(self.scene_canvas.fit_visible)
-            self.cmb_camera_preset.currentTextChanged.connect(
-                self.scene_canvas.set_camera_preset
-            )
-            self.chk_orthographic.toggled.connect(
-                self.scene_canvas.set_projection_mode
-            )
-            self.cmb_display_units.currentIndexChanged.connect(
-                self._apply_display_units
-            )
-            self.cmb_display_units.activated.connect(
-                self._on_display_units_chosen
-            )
-            self.cmb_body_render.currentTextChanged.connect(
-                self._apply_body_rendering
-            )
-            self.sld_body_opacity.valueChanged.connect(
-                self._queue_body_opacity
-            )
-            self.sld_body_opacity.sliderReleased.connect(
-                self._apply_body_rendering
-            )
-            self.cmb_triangle_detail.currentIndexChanged.connect(
-                self._apply_triangle_detail
-            )
-            self.chk_interaction_lod.toggled.connect(
-                self.scene_canvas.set_interaction_lod_enabled
-            )
-            self.chk_orientation_frames.toggled.connect(
-                self.scene_canvas.set_orientation_vectors_visible
-            )
             self.scene_canvas.set_orientation_vectors_visible(False)
-            self.sld_orientation_scale.valueChanged.connect(
-                self._apply_orientation_scale
-            )
-            self._update_body_detail_label()
+
+        def _display_menu(self) -> QMenu:
+            """How the 3-D view is drawn. None of it changes the vehicle."""
+
+            def add(title):
+                submenu = QMenu(title, menu)    # with a parent, or Python may delete it
+                menu.addMenu(submenu)
+                return submenu
+
+            def choices(title, names, chosen, first):
+                submenu, group = add(title), QActionGroup(menu)
+                for name, text in names:
+                    action = submenu.addAction(text)
+                    action.setData(name)
+                    action.setCheckable(True)
+                    action.setChecked(name == first)
+                    group.addAction(action)
+                group.triggered.connect(lambda action: chosen(action.data()))
+                return group
+
+            menu = QMenu(self)
+            camera = add("Camera")
+            for name in CAMERA_PRESETS:
+                camera.addAction(name, partial(self.scene_canvas.set_camera_preset, name))
+            self.unit_choices = choices(
+                "Units", [(name, f"{name} ({suffix})") for name, (suffix, _scale) in DISPLAY_UNIT_SPECS.items()],
+                self._choose_display_units, self.scene_canvas.display_units)
+            self.body_choices = choices(
+                "Body", [(mode, mode) for mode in BODY_RENDER_MODES],
+                self._draw_body_as, self._body_render_mode)
+            self.act_arrows = menu.addAction("Arrows")
+            self.act_arrows.setCheckable(True)
+            self.act_arrows.toggled.connect(self.scene_canvas.set_orientation_vectors_visible)
+            return menu
 
         @property
         def group_ids(self) -> tuple[str, ...]:
@@ -2806,21 +2618,6 @@ if GUI_AVAILABLE:
             controls = getattr(self._feature_controls, "apply_application_palette", None)
             if callable(controls):
                 controls(palette)
-            self.lbl_legend.setText(
-                self._legend_html(str(palette.get("muted", "#94a3b8")))
-            )
-
-        @staticmethod
-        def _legend_html(body_color: str) -> str:
-            """The key of the 3-D view: symbols in its colors, words in the color of the other texts."""
-
-            arrows = ((NORMAL_VECTOR_COLOR, "Normals"), (ROLL_VECTOR_COLOR, "Point +x"),
-                      (LINE_TANGENT_VECTOR_COLOR, "Line +t"), (LINE_BINORMAL_VECTOR_COLOR, "Line +b"))
-            return "&nbsp;&nbsp;&nbsp;".join(
-                f'<span style="color:{color}">{symbol}</span>&nbsp;{word}' for color, symbol, word in (
-                    (body_color, "\u25a0", "Body"), (part_color("point", 0), "\u25cf", "Points"),
-                    (part_color("line", 0), "\u2501", "Lines"),
-                    *((status_colors.shade(color), "\u2197", word) for color, word in arrows)))
 
         def _surface_group_ids(self) -> tuple[str, ...]:
             return tuple(
@@ -2836,12 +2633,13 @@ if GUI_AVAILABLE:
             if combo is None or self._display_units_chosen:
                 return
             label = str(combo.currentData() or "inches").capitalize()
-            self.cmb_display_units.setCurrentIndex(
-                self.cmb_display_units.findData(label)
-            )
+            for action in self.unit_choices.actions():
+                action.setChecked(action.data() == label)
+            self.scene_canvas.set_display_units(label)
 
-        def _on_display_units_chosen(self, _index: int) -> None:
+        def _choose_display_units(self, name: str) -> None:
             self._display_units_chosen = True
+            self.scene_canvas.set_display_units(name)
 
         def _show_preview_hint(self, text: str) -> None:
             """Say what an empty view is waiting for."""
@@ -2861,76 +2659,10 @@ if GUI_AVAILABLE:
                 finally:
                     self.scene_canvas.end_scene_updates()
 
-        def _apply_display_units(self, index: int) -> None:
-            units = self.cmb_display_units.itemData(int(index))
-            self.scene_canvas.set_display_units(str(units))
-            self._update_body_detail_label()
-
-        def _apply_orientation_scale(self, value: int) -> None:
-            percent = int(value)
-            self.lbl_orientation_scale.setText(f"{percent}%")
-            self.scene_canvas.set_orientation_scale(percent / 100.0)
-
-        def _queue_body_opacity(self, value: int) -> None:
-            self.lbl_body_opacity.setText(f"{int(value)}%")
-            self._opacity_timer.start()
-
-        def _apply_body_rendering(self, *_args: Any) -> None:
-            self._opacity_timer.stop()
-            self._body_render_mode = normalize_body_render_mode(
-                self.cmb_body_render.currentText()
-            )
-            self._body_opacity = self.sld_body_opacity.value() / 100.0
-            self.lbl_body_opacity.setText(
-                f"{self.sld_body_opacity.value()}%"
-            )
+        def _draw_body_as(self, mode: str) -> None:
+            self._body_render_mode = mode
             for group_id in self._surface_group_ids():
-                self.scene_model.set_surface_rendering(
-                    group_id,
-                    self._body_render_mode,
-                    self._body_opacity,
-                )
-            self._update_body_detail_label()
-
-        def _apply_triangle_detail(self, index: int) -> None:
-            name = str(self.cmb_triangle_detail.itemData(int(index)))
-            cap = triangle_detail_cap(name)
-            for label in TRIANGLE_DETAIL_CAPS:
-                if label.casefold() == str(name).strip().casefold():
-                    self._triangle_detail_name = label
-                    break
-            for group_id in self._surface_group_ids():
-                self.scene_model.set_surface_detail(group_id, cap)
-            self._update_body_detail_label()
-
-        def _update_body_detail_label(self) -> None:
-            surfaces = [
-                self.scene_model.group(group_id)
-                for group_id in self._surface_group_ids()
-            ]
-            has_body = bool(surfaces)
-            has_features = any(
-                self.scene_model.group(group_id).kind in {"points", "lines"}
-                for group_id in self.scene_model.group_ids
-            )
-            for control in (
-                self.cmb_body_render,
-                self.sld_body_opacity,
-                self.cmb_triangle_detail,
-                self.chk_interaction_lod,
-            ):
-                control.setEnabled(has_body)
-            self.chk_orientation_frames.setEnabled(has_features)
-            self.sld_orientation_scale.setEnabled(has_features)
-            self.lbl_orientation_scale.setEnabled(has_features)
-            if not surfaces:
-                self.lbl_body_detail.setText("No body is drawn.")
-                return
-            displayed = sum(group.display_count for group in surfaces)
-            source = sum(group.source_count for group in surfaces)
-            self.lbl_body_detail.setText(
-                f"{displayed:,} of {source:,} body triangles are drawn."
-            )
+                self.scene_model.set_surface_rendering(group_id, mode)
 
         def _hidden_parts(self) -> frozenset[tuple[str, str]]:
             """The parts whose eye in the parts list is closed."""
@@ -2979,7 +2711,6 @@ if GUI_AVAILABLE:
                 self.scene_canvas.set_preview_stage("none")
             finally:
                 self.scene_canvas.end_scene_updates()
-            self._update_body_detail_label()
 
         def clear_vehicle_workspace(self) -> None:
             """Reset the current vehicle."""
@@ -3173,6 +2904,7 @@ if GUI_AVAILABLE:
                     self._part_groups[group_id] = ("ring", name, ())
                     scene_ids.append(group_id)
 
+                placed = sum(map(len, point_groups.values()))
                 for dataset_id in sorted(point_groups):
                     if not isinstance(dataset_id, str) or not dataset_id:
                         raise ValueError(
@@ -3186,6 +2918,7 @@ if GUI_AVAILABLE:
                         roll_references=point_rolls[dataset_id],
                         orientation_length_m=vector_length_m,
                         color=self._part_color("point", dataset_id),
+                        size=_dot_size(len(point_groups[dataset_id]), placed),
                         visible=("point", dataset_id) not in hidden,
                     )
                     self._part_groups[group_id] = (
@@ -3303,28 +3036,12 @@ if GUI_AVAILABLE:
             self.scene_canvas.set_preview_stage("stale")
 
         def add_body_triangles(self, group_id: str, triangles_m: Any, **kwargs):
-            kwargs["max_triangles"] = triangle_detail_cap(
-                self._triangle_detail_name
-            )
-            kwargs["render_mode"] = self._body_render_mode
-            kwargs["alpha"] = self._body_opacity
-            group = self.scene_canvas.add_body_triangles(
-                group_id, triangles_m, solid=True, **kwargs
-            )
-            self._update_body_detail_label()
-            return group
+            return self.scene_canvas.add_body_triangles(
+                group_id, triangles_m, solid=True, render_mode=self._body_render_mode, alpha=1.0, **kwargs)
 
         def add_bor_profile(self, group_id: str, profile_rho_z_m: Any, **kwargs):
-            kwargs["max_triangles"] = triangle_detail_cap(
-                self._triangle_detail_name
-            )
-            kwargs["render_mode"] = self._body_render_mode
-            kwargs["alpha"] = self._body_opacity
-            group = self.scene_canvas.add_bor_profile(
-                group_id, profile_rho_z_m, **kwargs
-            )
-            self._update_body_detail_label()
-            return group
+            return self.scene_canvas.add_bor_profile(
+                group_id, profile_rho_z_m, render_mode=self._body_render_mode, alpha=1.0, **kwargs)
 
         def add_points(self, group_id: str, points_m: Any, **kwargs):
             return self.scene_canvas.add_points(group_id, points_m, **kwargs)
@@ -3542,6 +3259,7 @@ if GUI_AVAILABLE:
                 ("hidden_parts_changed", self._follow_eyes),
                 ("normals_changed", self.scene_canvas.show_normals),
                 ("vehicle_opened", self._show_opened_vehicle),
+                ("assembly_cleared", self._follow_placement_units),
             ):
                 source = getattr(widget, signal, None)
                 if source is not None and callable(getattr(source, "connect", None)):
@@ -3602,7 +3320,6 @@ __all__ = [
     "BODY_RENDER_MODES",
     "CAMERA_PRESETS",
     "DISPLAY_UNIT_SPECS",
-    "TRIANGLE_DETAIL_CAPS",
     "AssemblySceneCanvas",
     "AssemblySceneGroup",
     "AssemblySceneModel",
@@ -3617,5 +3334,4 @@ __all__ = [
     "normalize_body_render_mode",
     "orientation_vector_length_m",
     "revolve_bor_profile_cad",
-    "triangle_detail_cap",
 ]

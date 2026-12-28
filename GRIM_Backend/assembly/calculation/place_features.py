@@ -5,13 +5,9 @@ Edit only the USER SETTINGS block, then run:
 
     python GRIM_Backend/assembly/calculation/place_features.py
 
-Metadata is advisory by default. Imported complex fields need no solver
-certificate or feature-library manifest. The optional ``production`` and
-``external`` profiles enable strict metadata auditing. An external monostatic
-GRIM needs its matching STL, ``.facet`` or Exodus platform surface when
-placing features. Point and
-line datasets use the single canonical OPN-FRD (featured-clean) differential
-response.
+An external monostatic GRIM needs its matching STL, ``.facet`` or Exodus
+platform surface when placing features. Point and line datasets use the single
+canonical OPN-FRD (featured-clean) differential response.
 
 The executable settings wrapper delegates to :mod:`workflow`, which
 is the Qt-free API for programmatic and GUI callers.
@@ -28,26 +24,14 @@ from pathlib import Path
 # USER SETTINGS
 # =============================================================================
 
-# Advisory records assumptions without blocking on missing or conflicting
-# annotations. Strict metadata checks are available through "external";
-# "production" additionally requires a certified local GHOST body.
-VALIDATION_PROFILE = "advisory"         # advisory (default), external, or production
-
-# Large workload reviews (and warnings in an explicitly selected strict
-# profile) require the printed plan digest here. Metadata advisories in the
-# default profile need no acknowledgment. Input changes invalidate a digest.
+# A very large workload requires the printed plan digest here. Input changes
+# invalidate a digest.
 ACKNOWLEDGED_PLAN_SHA256 = None
 
-# The Production profile verifies that this file declares the coherent
-# monostatic platform field in the GHOST global-origin radar VV/HH/VH
-# convention. The default profile assumes the selected body frame; an explicitly
-# power-only file is always refused.
+# The body's coherent monostatic field. A power-only file is refused.
 BASE_MONOSTATIC_GRIM = "tools/GHOST/ghost_backend/results/rcs_runs_bor/run_x/results/body.grim"
 OUTPUT_MONOSTATIC_GRIM = "tools/GHOST/ghost_backend/results/rcs_runs_bor/run_x/results/body_with_features.grim"
 COORDINATE_UNITS = "inches"
-HOST_MATERIAL = ""               # match the library's host.material declaration
-HOST_STACK_ID = ""               # required when the library declares stack_id
-HOST_MINIMUM_RADIUS_M = None      # lower bound for both principal radii over every footprint
 STUDY_FREQUENCIES_GHZ = None      # e.g. (1.0, 2.0); exact stored samples only
 STUDY_AZIMUTHS_DEG = None
 STUDY_ELEVATIONS_DEG = None
@@ -57,11 +41,8 @@ STUDY_ELEVATIONS_DEG = None
 # was turned before it was solved, add its turn to 90, counterclockwise from above.
 NOSE_AZIMUTH_DEG = None
 
-# Required for a non-BoR base. Production also requires the canonical
-# <surface>.assembly.json binding made by create_feature_manifest.py after the
-# exact base/surface/units/frame registration is reviewed. A surface may also
-# be supplied for a BoR result when mesh-based skin checks and shadowing are
-# desired. The mesh and coordinate files must use the same CAD frame/origin
+# Required for a non-BoR base. A surface may also be supplied for a BoR result
+# when mesh-based skin checks and shadowing are desired. The mesh and coordinate files must use the same CAD frame/origin
 # (+z up).
 SURFACE_MESH = None               # e.g. "platform.stl" or "platform.exo"
 SURFACE_UNITS = "inches"
@@ -104,12 +85,7 @@ POINT_FEATURE_DATASETS = {
     # "antenna": "antenna_opn_minus_frd.grim",
 }
 
-# In Production, each listed response needs a team-attested manifest created
-# and checked with create_feature_manifest.py. The manifest binds the exact
-# response bytes and records the reviewed subtraction, phase/frame, host, and
-# applicability evidence; it does not independently certify electromagnetic
-# accuracy. Incorrect declarations produce incorrect coherent phase; do not
-# list standalone fields.
+# List featured-clean differences only, never standalone fields.
 # Every point dataset must contain VV, HH, and reciprocal VH/HV. Missing point
 # cross-polarization is not guessed to be zero. Every line dataset must contain
 # the 2-D TE and TM complex responses. OPN-FRD is the only accepted delta order.
@@ -134,45 +110,11 @@ from GRIM_Backend.assembly.calculation.workflow import (
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
-def _validation_policy():
-    """Return strict backend flags for the one explicit profile setting."""
-
-    profile = str(VALIDATION_PROFILE).strip().casefold()
-    if profile == "production":
-        return profile, False, True, True
-    if profile == "external":
-        return profile, False, True, False
-    if profile == "advisory":
-        return profile, True, False, False
-    raise ValueError(
-        "VALIDATION_PROFILE must be 'advisory', 'production', or 'external'."
-    )
-
-
 def main():
-    try:
-        (
-            profile,
-            allow_legacy_metadata,
-            require_manifests,
-            require_body_certification,
-        ) = _validation_policy()
-    except ValueError as exc:
-        raise SystemExit(str(exc)) from exc
-    print(
-        f"Validation profile: {profile.title()} "
-        f"(strict base metadata={'yes' if not allow_legacy_metadata else 'no'}, "
-        f"validated feature manifests={'yes' if require_manifests else 'no'}, "
-        "certified body mesh="
-        f"{'yes' if require_body_certification else 'not required'})"
-    )
     request = FeatureAssemblyRequest(
         base_grim=BASE_MONOSTATIC_GRIM,
         output_grim=OUTPUT_MONOSTATIC_GRIM,
         coordinate_units=COORDINATE_UNITS,
-        host_material=HOST_MATERIAL,
-        host_stack_id=HOST_STACK_ID,
-        host_minimum_radius_m=HOST_MINIMUM_RADIUS_M,
         study_frequencies_ghz=STUDY_FREQUENCIES_GHZ,
         study_azimuths_deg=STUDY_AZIMUTHS_DEG,
         study_elevations_deg=STUDY_ELEVATIONS_DEG,
@@ -189,9 +131,6 @@ def main():
         skin_tol_m=SKIN_TOL_M,
         skin_phase_tol_deg=SKIN_PHASE_TOL_DEG,
         normal_tol_deg=NORMAL_TOL_DEG,
-        allow_legacy_base_metadata=allow_legacy_metadata,
-        require_feature_manifests=require_manifests,
-        require_body_mesh_certification=require_body_certification,
         base_dir=PROJECT_ROOT,
         history="place_features.py coherent platform line/compact placement",
     )
@@ -207,10 +146,7 @@ def main():
             for index, message in enumerate(messages, start=1):
                 print(f"  {index}. {message}")
     from GRIM_Backend.assembly.calculation.workload import warnings_require_workload_acknowledgment
-    review_required = bool(plan.validation_warnings) and (
-        require_manifests or require_body_certification
-        or warnings_require_workload_acknowledgment(plan.validation_warnings)
-    )
+    review_required = warnings_require_workload_acknowledgment(plan.validation_warnings)
     if review_required:
         plan_sha256 = str(plan.prepared_plan_sha256).strip()
         if len(plan_sha256) != 64 or any(

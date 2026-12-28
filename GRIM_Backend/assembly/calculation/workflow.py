@@ -11,7 +11,6 @@ import os
 from ghost_backend.execution.runtime import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Mapping, Optional, Sequence, Union
-import uuid
 import zipfile
 from contextlib import suppress
 
@@ -24,15 +23,14 @@ from GRIM_Backend.assembly.calculation.mirrored_placements import (
     mirrored_point_pattern,
     with_images,
 )
-from GRIM_Backend.assembly.calculation.placed_response import load_placed_response, refuse_damaged
+from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 from GRIM_Backend.assembly.calculation.workload import (
-    WORKLOAD_REVIEW_WARNING_PREFIX,
     RecordNote,
     estimate_assembly_workload,
     warnings_require_workload_acknowledgment,
     workload_review_warning,
 )
-from GRIM_Backend.assembly.values import mirror_axis
+from GRIM_Backend.assembly.values import mirror_axis, reading
 from GRIM_Backend.geometry.frames import (
     CAD2AXIS,
     AXIS_EL_DEG,
@@ -40,16 +38,14 @@ from GRIM_Backend.geometry.frames import (
     scale_for,
     to_axis_frame,
 )
-from GRIM_Backend.geometry.surface import TriangleSurface, is_surface_file, read_surface_mesh
+from GRIM_Backend.geometry.surface import TriangleSurface, read_surface_mesh
 from ghost_backend.assembly.fields import (
     ASSEMBLY_RADAR_ANGULAR_CONTRACT,
-    POINT_PATTERN_FRAME_CONVENTION,
     PreparedPointPattern,
     _LEGACY_BASE_ASSUMPTIONS_KEY,
     _attitude,
     _canonical_3d_channel_indices,
     _decoded_feature_provenance,
-    _direction,
     _load_grim,
     _validate_declared_coherent_base,
     declares_v_up_basis,
@@ -58,18 +54,12 @@ from ghost_backend.assembly.fields import (
     add_features_to_monostatic_grim,
     feature_only_output_path,
     exact_assembly_subset,
-    line_slant_advisories,
-    one_for_all,
-    load_seam_from_grim,
     load_body_profile_grim,
     load_body_requested_radar_grid,
     same_body_angle,
-    _optional_scalar_text,
     preflight_feature_assembly_capacity,
-    is_whole_2d_solution,
     phase_center_move,
     phase_center_words,
-    require_body_mesh_certification as audit_body_mesh_certification,
     response_elevations,
     surface_of_revolution_distance,
     validate_assembly_base_grid_metadata,
@@ -79,7 +69,6 @@ from ghost_backend.assembly.line_expansion import (
     C0,
     EDGE_ON,
     GRAZING_TAPER_DEG,
-    line_fade_advisory,
     PSI_HH_DEG,
     PSI_VV_DEG,
     constant_normal_piece_length,
@@ -108,34 +97,10 @@ LINE_CSV_COLUMNS = (
 LINE_PLACEMENT_SCHEMA = "ghost.line-placement.v1"
 
 FEATURE_ASSEMBLY_REQUEST_SCHEMA = "ghost.feature-assembly-request.v1"
-FEATURE_LIBRARY_MANIFEST_SCHEMA = "ghost.feature-library-manifest.v3"
-FEATURE_LIBRARY_MANIFEST_KEY = "feature_library_manifest_json"
-FEATURE_VALIDATION_EVIDENCE_SCHEMA = (
-    "ghost.validation.feature-case-evidence.v1"
-)
-FEATURE_VALIDATION_ARTIFACT_ROLES = (
-    "clean_truth",
-    "clean_prediction",
-    "featured_truth",
-    "featured_prediction",
-)
-
-
-FEATURE_VALIDATION_RELEASE_CEILINGS = {
-    "max_normalized_rms": 0.25,
-    "max_magnitude_p95_db": 3.5,
-    "max_phase_rms_deg": 25.0,
-    "min_coherence": 0.95,
-}
-
-
-FEATURE_VALIDATION_MAX_ACTIVE_FLOOR_DB = -40.0
 DECLARED_FEATURE_DELTA_RESPONSE_SCHEMA = (
     "ghost.declared-feature-delta-response.v1"
 )
-LINE_PHASE_CALIBRATION_SCHEMA = "ghost.line-phase-calibration.v2"
 SURFACE_BINDING_SCHEMA = "ghost.assembly-surface-binding.v1"
-SURFACE_FRAME_CONVENTION = "CAD:+y=nose;+x=right;+z=up"
 _OUTWARD_ALIGNMENT_EPS = 1.0e-12
 _FACES_INWARD = (
     " If the mesh has holes and its triangles face inward there, turn on Flip mesh normals."
@@ -184,20 +149,6 @@ class FeatureAssemblyRequest:
 
     enabled_point_placement_ids: 'Optional[tuple[str, ...]]' = None
     enabled_line_ids: 'Optional[tuple[str, ...]]' = None
-
-
-    allow_legacy_base_metadata: 'bool' = True
-
-
-    require_feature_manifests: 'bool' = False
-
-
-    require_body_mesh_certification: 'bool' = False
-
-
-    host_material: 'str' = ""
-    host_stack_id: 'str' = ""
-    host_minimum_radius_m: 'Optional[float]' = None
     study_frequencies_ghz: 'Optional[tuple[float, ...]]' = None
     study_azimuths_deg: 'Optional[tuple[float, ...]]' = None
     study_elevations_deg: 'Optional[tuple[float, ...]]' = None
@@ -269,7 +220,7 @@ class FeatureInputPreview:
     """Strictly parsed placement geometry for interactive 3-D setup.
 
     This preview deliberately stops before response loading, skin/normal
-    certification, and coherent assembly. It lets a user verify file choice,
+    checks, and coherent assembly. It lets a user verify file choice,
     units, CAD orientation, IDs, and location paths while completing the form;
     :func:`prepare_feature_assembly` remains the authoritative physical gate.
     """
@@ -347,7 +298,6 @@ class FeatureAssemblyPlan:
     record_notes: 'tuple[str, ...]' = ()
 
 
-    prepared_absent_paths: 'tuple[str, ...]' = ()
 
 
     prepared_output_sha256: 'Optional[str]' = None
@@ -449,7 +399,6 @@ def feature_assembly_plan_sha256(plan: 'FeatureAssemblyPlan') -> 'str':
         "point_records": normalize(plan.point_records),
         "feature_provenance": normalize(plan.feature_provenance),
         "prepared_source_sha256": normalize(plan.prepared_source_sha256),
-        "prepared_absent_paths": normalize(plan.prepared_absent_paths),
         "prepared_output_sha256": plan.prepared_output_sha256,
         "prepared_output_absent": bool(plan.prepared_output_absent),
         "prepared_features_only_output_sha256": (
@@ -644,6 +593,8 @@ def _csv_rows(path: 'Path', *, label: 'str') -> 'list[tuple[list[str], int]]':
                 for line_number, row in enumerate(csv.reader(stream), 1)
                 if row and any(cell.strip() for cell in row)
             ]
+    except FileNotFoundError:
+        raise FileNotFoundError(f"{label.capitalize()} CSV not found: {path}") from None
     except OSError as exc:
         raise OSError(f"{path}: cannot read {label} CSV: {exc}") from exc
 
@@ -1057,7 +1008,7 @@ def _input_line_preview_paths(
 def _input_line_preview_normals(
     rows: 'Sequence[Mapping[str, Any]]',
 ) -> 'dict[str, dict[str, np.ndarray]]':
-    """Collect supplied line endpoint normals without certifying them.
+    """Collect supplied line endpoint normals without checking them.
 
     Input preview is intentionally visual QA only.  The authoritative line
     placement path still performs every nonzero, interpolation, and surface
@@ -1140,12 +1091,13 @@ def prepare_feature_input_preview(
         base = resolve_path(base_grim, base_dir=base_dir)
         if not base.is_file():
             raise FileNotFoundError(f"Base monostatic GRIM not found: {base}")
-        embedded_grid = load_body_requested_radar_grid(str(base))
-        if embedded_grid is not None:
-            profile = np.array(
-                load_body_profile_grim(str(base)), dtype=float, copy=True
-            )
-            body_source = "embedded_bor_profile"
+        with reading(base):
+            embedded_grid = load_body_requested_radar_grid(str(base))
+            if embedded_grid is not None:
+                profile = np.array(
+                    load_body_profile_grim(str(base)), dtype=float, copy=True
+                )
+                body_source = "embedded_bor_profile"
 
     surface_triangles: 'Optional[np.ndarray]' = None
     if surface_mesh is not None:
@@ -2235,897 +2187,6 @@ def _required_unit_scale(
     return _library_unit_scale(str(units), label=label)
 
 
-def surface_binding_path(surface_path: 'PathValue') -> 'Path':
-    """Canonical reviewed binding sidecar for an external placement mesh."""
-
-    return Path(str(Path(surface_path)) + ".assembly.json")
-
-
-def validate_surface_binding(
-    binding: 'Mapping[str, Any]',
-    *,
-    base_grim_sha256: 'str',
-    surface_sha256: 'str',
-    surface_units: 'str',
-) -> 'dict[str, Any]':
-    """Validate an operator-reviewed external body/surface identity binding."""
-
-    if not isinstance(binding, Mapping):
-        raise ValueError("Assembly surface binding must be a JSON object.")
-    required = {
-        "schema", "base_grim_sha256", "surface_sha256", "surface_units",
-        "frame_convention", "geometry_id", "attestation_case_id",
-    }
-    missing = sorted(required - set(binding))
-    if missing:
-        raise ValueError(f"Assembly surface binding is missing {missing}.")
-    if str(binding["schema"]).strip() != SURFACE_BINDING_SCHEMA:
-        raise ValueError(
-            "Assembly surface binding schema must be "
-            f"{SURFACE_BINDING_SCHEMA!r}."
-        )
-
-    def normalized_digest(value: 'Any', label: 'str') -> 'str':
-        digest = str(value).strip().lower()
-        if len(digest) != 64 or any(
-            character not in "0123456789abcdef" for character in digest
-        ):
-            raise ValueError(f"Assembly surface binding {label} is not SHA-256.")
-        return digest
-
-    bound_base = normalized_digest(
-        binding["base_grim_sha256"], "base_grim_sha256"
-    )
-    bound_surface = normalized_digest(
-        binding["surface_sha256"], "surface_sha256"
-    )
-    if bound_base != str(base_grim_sha256).strip().lower():
-        raise ValueError(
-            "Assembly surface binding names a different clean-body GRIM. "
-            "Recreate/review the binding for the selected base response."
-        )
-    if bound_surface != str(surface_sha256).strip().lower():
-        raise ValueError(
-            "Assembly surface binding names different surface bytes. Recreate/"
-            "review the binding after any mesh change."
-        )
-    bound_units = str(binding["surface_units"]).strip()
-    if not math.isclose(
-        _library_unit_scale(bound_units, label="binding surface_units"),
-        _library_unit_scale(surface_units, label="surface_units"),
-        rel_tol=0.0,
-        abs_tol=0.0,
-    ):
-        raise ValueError(
-            "Assembly surface binding units do not match the selected surface "
-            f"units ({bound_units!r} versus {surface_units!r})."
-        )
-    if str(binding["frame_convention"]).strip() != SURFACE_FRAME_CONVENTION:
-        raise ValueError(
-            "Assembly surface binding frame_convention must be exactly "
-            f"{SURFACE_FRAME_CONVENTION!r}."
-        )
-    geometry_id = str(binding["geometry_id"]).strip()
-    case_id = str(binding["attestation_case_id"]).strip()
-    if not geometry_id or not case_id:
-        raise ValueError(
-            "Assembly surface binding geometry_id and attestation_case_id must "
-            "be nonempty."
-        )
-    normalized = dict(binding)
-    normalized.update({
-        "schema": SURFACE_BINDING_SCHEMA,
-        "base_grim_sha256": bound_base,
-        "surface_sha256": bound_surface,
-        "surface_units": bound_units,
-        "frame_convention": SURFACE_FRAME_CONVENTION,
-        "geometry_id": geometry_id,
-        "attestation_case_id": case_id,
-    })
-    return normalized
-
-
-def load_surface_binding(
-    base_path: 'Path',
-    surface_path: 'Path',
-    *,
-    base_grim_sha256: 'str',
-    surface_sha256: 'str',
-    surface_units: 'str',
-) -> 'tuple[Optional[dict[str, Any]], Path, Optional[str]]':
-    """Load the canonical external surface sidecar, failing on contradictions."""
-
-    sidecar = surface_binding_path(surface_path)
-    if not sidecar.is_file():
-        return None, sidecar, None
-    try:
-        raw_bytes = sidecar.read_bytes()
-        raw_text = raw_bytes.decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise ValueError(f"{sidecar}: surface binding is not UTF-8.") from exc
-    try:
-        raw = json.loads(raw_text)
-    except json.JSONDecodeError as exc:
-        raise ValueError(f"{sidecar}: malformed surface binding JSON.") from exc
-    normalized = validate_surface_binding(
-        raw,
-        base_grim_sha256=base_grim_sha256,
-        surface_sha256=surface_sha256,
-        surface_units=surface_units,
-    )
-    return normalized, sidecar, hashlib.sha256(raw_bytes).hexdigest()
-
-
-def _surface_binding_inputs(
-    base_grim: 'PathValue',
-    surface_mesh: 'PathValue',
-) -> 'tuple[Path, Path]':
-    """Resolve the two exact files accepted by the reviewed binding tools."""
-
-    base = resolve_path(base_grim)
-    surface = resolve_path(surface_mesh)
-    if not base.is_file():
-        raise FileNotFoundError(f"External clean-body GRIM not found: {base}")
-    if base.suffix.casefold() != ".grim":
-        raise ValueError("External clean-body response must use the .grim extension.")
-    if not surface.is_file():
-        raise FileNotFoundError(f"Assembly surface not found: {surface}")
-    if not is_surface_file(surface):
-        raise ValueError(
-            "Assembly surface must be an STL, .facet or Exodus (.exo, .e) file."
-        )
-    return base, surface
-
-
-def _stable_binding_source_digest(path: 'Path') -> 'tuple[str, tuple[int, int, int]]':
-    """Hash one binding source once and reject an ordinary concurrent write."""
-
-    before = path.stat()
-    digest = sha256_file(str(path))
-    after = path.stat()
-    before_key = (
-        int(before.st_size), int(before.st_mtime_ns), int(before.st_ctime_ns)
-    )
-    after_key = (
-        int(after.st_size), int(after.st_mtime_ns), int(after.st_ctime_ns)
-    )
-    if before_key != after_key:
-        raise ValueError(
-            f"{path} changed while it was being hashed. Wait for writes to "
-            "finish, then retry the binding operation."
-        )
-    return digest, after_key
-
-
-def _binding_stat_identity(path: 'Path') -> 'Optional[tuple[int, int, int]]':
-    try:
-        value = path.stat()
-    except FileNotFoundError:
-        return None
-    return int(value.st_size), int(value.st_mtime_ns), int(value.st_ctime_ns)
-
-
-def check_surface_binding(
-    base_grim: 'PathValue',
-    surface_mesh: 'PathValue',
-    *,
-    surface_units: 'str',
-) -> 'tuple[dict[str, Any], Path]':
-    """Check one canonical external-body binding against exact current bytes.
-
-    This is intentionally an explicit operation for desktop clients: hashing a
-    vehicle response and fine CAD mesh can be expensive, so callers should not
-    invoke it from paint/readiness refresh loops.
-    """
-
-    base, surface = _surface_binding_inputs(base_grim, surface_mesh)
-    base_digest, _base_stat = _stable_binding_source_digest(base)
-    surface_digest, _surface_stat = _stable_binding_source_digest(surface)
-    binding, sidecar, _binding_digest = load_surface_binding(
-        base,
-        surface,
-        base_grim_sha256=base_digest,
-        surface_sha256=surface_digest,
-        surface_units=surface_units,
-    )
-    if binding is None:
-        raise FileNotFoundError(
-            f"Canonical Assembly surface binding not found: {sidecar}"
-        )
-    return binding, sidecar
-
-
-def write_surface_binding(
-    base_grim: 'PathValue',
-    surface_mesh: 'PathValue',
-    *,
-    surface_units: 'str',
-    geometry_id: 'str',
-    attestation_case_id: 'str',
-    attest_reviewed_registration: 'bool',
-    overwrite: 'bool' = False,
-) -> 'tuple[dict[str, Any], Path]':
-    """Atomically create the canonical reviewed external-body binding.
-
-    The attestation records a responsible team's registration review; it does
-    not infer or independently prove that the solve and CAD coordinate frames
-    agree. The exact base and mesh bytes plus the selected mesh units are bound.
-    """
-
-    if not bool(attest_reviewed_registration):
-        raise ValueError(
-            "Creating a surface binding requires explicit reviewed-registration "
-            "attestation."
-        )
-    geometry = str(geometry_id).strip()
-    case_id = str(attestation_case_id).strip()
-    if not geometry:
-        raise ValueError("geometry_id must not be blank.")
-    if not case_id:
-        raise ValueError("attestation_case_id must not be blank.")
-    base, surface = _surface_binding_inputs(base_grim, surface_mesh)
-    sidecar = surface_binding_path(surface)
-    replaced_identity = _binding_stat_identity(sidecar)
-    if replaced_identity is not None and not overwrite:
-        raise FileExistsError(
-            f"Assembly surface binding already exists: {sidecar}. Confirm "
-            "replacement explicitly to refresh it."
-        )
-    base_digest, base_stat = _stable_binding_source_digest(base)
-    surface_digest, surface_stat = _stable_binding_source_digest(surface)
-    binding = validate_surface_binding(
-        {
-            "schema": SURFACE_BINDING_SCHEMA,
-            "base_grim_sha256": base_digest,
-            "surface_sha256": surface_digest,
-            "surface_units": str(surface_units).strip(),
-            "frame_convention": SURFACE_FRAME_CONVENTION,
-            "geometry_id": geometry,
-            "attestation_case_id": case_id,
-        },
-        base_grim_sha256=base_digest,
-        surface_sha256=surface_digest,
-        surface_units=surface_units,
-    )
-    temporary = sidecar.with_name(f".{sidecar.name}.{uuid.uuid4().hex}.tmp")
-    try:
-        if not sidecar.parent.is_dir():
-            raise ValueError(
-                f"Surface binding parent directory does not exist: {sidecar.parent}"
-            )
-        with temporary.open("x", encoding="utf-8", newline="\n") as stream:
-            json.dump(binding, stream, indent=2, sort_keys=True, allow_nan=False)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        current_base = base.stat()
-        current_surface = surface.stat()
-        if (
-            (
-                int(current_base.st_size),
-                int(current_base.st_mtime_ns),
-                int(current_base.st_ctime_ns),
-            )
-            != base_stat
-            or (
-                int(current_surface.st_size),
-                int(current_surface.st_mtime_ns),
-                int(current_surface.st_ctime_ns),
-            )
-            != surface_stat
-        ):
-            raise ValueError(
-                "The clean-body GRIM or surface mesh changed while its binding "
-                "was being created. Nothing was published; retry after writes finish."
-            )
-        current_sidecar_identity = _binding_stat_identity(sidecar)
-        if current_sidecar_identity != replaced_identity:
-            raise FileExistsError(
-                f"Assembly surface binding changed during creation: {sidecar}. "
-                "Nothing was replaced; review the newer sidecar and retry."
-            )
-        if current_sidecar_identity is not None and not overwrite:
-            raise FileExistsError(
-                f"Assembly surface binding appeared during creation: {sidecar}. "
-                "Review it before choosing replacement."
-            )
-        os.replace(temporary, sidecar)
-    finally:
-        try:
-            temporary.unlink()
-        except FileNotFoundError:
-            pass
-    checked, checked_path, _sidecar_digest = load_surface_binding(
-        base,
-        surface,
-        base_grim_sha256=base_digest,
-        surface_sha256=surface_digest,
-        surface_units=surface_units,
-    )
-    if checked is None:
-        raise RuntimeError(
-            f"Assembly could not discover the surface binding just written: {sidecar}"
-        )
-    return checked, checked_path
-
-
-_FEATURE_FRAME_CONVENTIONS = {
-    "line": "line_local:+t=head_to_tail;+n=outward;+b=cross(t,n)",
-    "point": POINT_PATTERN_FRAME_CONVENTION,
-}
-_FEATURE_PHASE_ORIGINS = {
-    "line": "placement_line_on_host_outer_skin",
-    "point": "placement_point_at_pattern_phase_center",
-}
-
-
-def _finite_manifest_number(value: 'Any', label: 'str') -> 'float':
-    try:
-        number = float(value)
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"{label} must be numeric.") from exc
-    if not math.isfinite(number):
-        raise ValueError(f"{label} must be finite.")
-    return number
-
-
-def _manifest_sha256(value: 'Any', label: 'str') -> 'str':
-    digest = str(value).strip().lower()
-    if len(digest) != 64 or any(
-        character not in "0123456789abcdef" for character in digest
-    ):
-        raise ValueError(f"{label} must be a lowercase hexadecimal SHA-256 digest.")
-    return digest
-
-
-def _normalize_feature_validation_evidence(
-    value: 'Any',
-    *,
-    response_content_sha256: 'str',
-) -> 'list[dict[str, Any]]':
-    """Validate this response against its full-wave comparison records."""
-
-    if not isinstance(value, list) or not value:
-        raise ValueError(
-            "A current validated feature manifest requires a nonempty "
-            "validation.evidence array generated from passing full-wave cases."
-        )
-    normalized = []
-    seen_case_ids = set()
-    for index, raw in enumerate(value):
-        label = f"validation.evidence[{index}]"
-        if not isinstance(raw, Mapping):
-            raise ValueError(f"{label} must be an object.")
-        if str(raw.get("schema", "")).strip() != FEATURE_VALIDATION_EVIDENCE_SCHEMA:
-            raise ValueError(
-                f"{label}.schema must be {FEATURE_VALIDATION_EVIDENCE_SCHEMA!r}."
-            )
-        case_id = str(raw.get("case_id", "")).strip()
-        if not case_id or case_id in seen_case_ids:
-            raise ValueError(
-                f"{label}.case_id must be nonempty and unique within the manifest."
-            )
-        seen_case_ids.add(case_id)
-        if raw.get("passed") is not True:
-            raise ValueError(f"{label} must record passed=true.")
-        report_sha256 = _manifest_sha256(
-            raw.get("report_sha256"), f"{label}.report_sha256"
-        )
-        comparison_sha256 = _manifest_sha256(
-            raw.get("comparison_sha256"), f"{label}.comparison_sha256"
-        )
-        evidence_response = _manifest_sha256(
-            raw.get("feature_response_content_sha256"),
-            f"{label}.feature_response_content_sha256",
-        )
-        if evidence_response != response_content_sha256:
-            raise ValueError(
-                f"{label} certifies feature response {evidence_response}, not "
-                f"this manifest response {response_content_sha256}."
-            )
-        artifacts = raw.get("artifact_sha256")
-        if not isinstance(artifacts, Mapping) or set(artifacts) != set(
-            FEATURE_VALIDATION_ARTIFACT_ROLES
-        ):
-            raise ValueError(
-                f"{label}.artifact_sha256 must contain exactly "
-                f"{list(FEATURE_VALIDATION_ARTIFACT_ROLES)}."
-            )
-        normalized_artifacts = {
-            role: _manifest_sha256(
-                artifacts[role], f"{label}.artifact_sha256.{role}"
-            )
-            for role in FEATURE_VALIDATION_ARTIFACT_ROLES
-        }
-        raw_limits = raw.get("gate_limits")
-        required_limits = {
-            "active_floor_db",
-            *FEATURE_VALIDATION_RELEASE_CEILINGS,
-        }
-        if not isinstance(raw_limits, Mapping) or set(raw_limits) != required_limits:
-            raise ValueError(
-                f"{label}.gate_limits must contain exactly "
-                f"{sorted(required_limits)}."
-            )
-        gate_limits = {
-            key: _finite_manifest_number(
-                raw_limits[key], f"{label}.gate_limits.{key}"
-            )
-            for key in required_limits
-        }
-        if gate_limits["active_floor_db"] > FEATURE_VALIDATION_MAX_ACTIVE_FLOOR_DB:
-            raise ValueError(
-                f"{label}.gate_limits.active_floor_db="
-                f"{gate_limits['active_floor_db']:g} excludes more weak-field "
-                "samples than the Production maximum "
-                f"{FEATURE_VALIDATION_MAX_ACTIVE_FLOOR_DB:g} dB."
-            )
-        for key in (
-            "max_normalized_rms",
-            "max_magnitude_p95_db",
-            "max_phase_rms_deg",
-        ):
-            if not 0.0 <= gate_limits[key] <= FEATURE_VALIDATION_RELEASE_CEILINGS[key]:
-                raise ValueError(
-                    f"{label}.gate_limits.{key}={gate_limits[key]:g} is looser "
-                    f"than the Production ceiling "
-                    f"{FEATURE_VALIDATION_RELEASE_CEILINGS[key]:g}."
-                )
-        if not FEATURE_VALIDATION_RELEASE_CEILINGS[
-            "min_coherence"
-        ] <= gate_limits["min_coherence"] <= 1.0:
-            raise ValueError(
-                f"{label}.gate_limits.min_coherence={gate_limits['min_coherence']:g} "
-                "is looser than the Production floor "
-                f"{FEATURE_VALIDATION_RELEASE_CEILINGS['min_coherence']:g}."
-            )
-        normalized.append({
-            "schema": FEATURE_VALIDATION_EVIDENCE_SCHEMA,
-            "case_id": case_id,
-            "passed": True,
-            "report_sha256": report_sha256,
-            "comparison_sha256": comparison_sha256,
-            "feature_response_content_sha256": evidence_response,
-            "artifact_sha256": normalized_artifacts,
-            "gate_limits": {
-                key: gate_limits[key] for key in sorted(gate_limits)
-            },
-        })
-    return sorted(normalized, key=lambda item: item["case_id"])
-
-
-def validate_feature_library_manifest(
-    manifest: 'Mapping[str, Any]', *, dataset_id: 'str', feature_kind: 'str'
-) -> 'dict[str, Any]':
-    """Validate and normalize a point/line response manifest.
-
-    Check phase origin, subtraction sign, applicability, and referenced data. Return the
-    normalized manifest and its validation evidence.
-    """
-
-    if feature_kind not in {"point", "line"}:
-        raise ValueError("feature_kind must be 'point' or 'line'.")
-    if not isinstance(manifest, Mapping):
-        raise ValueError("Feature-library manifest must be a JSON object.")
-    required = {
-        "schema", "dataset_id", "feature_kind", "subtraction_order",
-        "phase_origin", "frame_convention", "time_convention",
-        "applicability", "validation", "response_content_sha256",
-    }
-    missing = sorted(required - set(manifest))
-    if missing:
-        raise ValueError(f"Feature-library manifest is missing {missing}.")
-    unknown_identity = str(manifest["dataset_id"])
-    if unknown_identity != dataset_id:
-        raise ValueError(
-            f"Feature-library manifest dataset_id={unknown_identity!r}; "
-            f"expected {dataset_id!r}."
-        )
-    manifest_schema = str(manifest["schema"]).strip()
-    if manifest_schema != FEATURE_LIBRARY_MANIFEST_SCHEMA:
-        raise ValueError(
-            f"Feature-library manifest schema={manifest['schema']!r}; require "
-            f"{FEATURE_LIBRARY_MANIFEST_SCHEMA!r}."
-        )
-    response_content_sha256 = str(
-        manifest["response_content_sha256"]
-    ).strip().lower()
-    if len(response_content_sha256) != 64 or any(
-        character not in "0123456789abcdef"
-        for character in response_content_sha256
-    ):
-        raise ValueError(
-            "Feature-library manifest response_content_sha256 must be a "
-            "64-character lowercase hexadecimal SHA-256 digest."
-        )
-    if str(manifest["feature_kind"]).strip().lower() != feature_kind:
-        raise ValueError(
-            f"Feature-library manifest feature_kind={manifest['feature_kind']!r}; "
-            f"expected {feature_kind!r}."
-        )
-    if str(manifest["subtraction_order"]).strip().lower() != (
-        "featured_minus_clean"
-    ):
-        raise ValueError(
-            "Feature-library manifest subtraction_order must be exactly "
-            "'featured_minus_clean'."
-        )
-    if str(manifest["time_convention"]).strip().replace(" ", "") != "exp(+jwt)":
-        raise ValueError(
-            "Feature-library manifest time_convention must be 'exp(+jwt)'."
-        )
-    expected_origin = _FEATURE_PHASE_ORIGINS[feature_kind]
-    if str(manifest["phase_origin"]).strip() != expected_origin:
-        raise ValueError(
-            f"{feature_kind} manifest phase_origin must be "
-            f"{expected_origin!r}."
-        )
-    expected_frame = _FEATURE_FRAME_CONVENTIONS[feature_kind]
-    if str(manifest["frame_convention"]).strip() != expected_frame:
-        raise ValueError(
-            f"{feature_kind} manifest frame_convention must be "
-            f"{expected_frame!r}."
-        )
-
-    host = manifest.get("host", {})
-    if not isinstance(host, Mapping):
-        raise ValueError("Feature-library manifest host must be an object.")
-    material = str(host.get("material", "")).strip()
-    if not material:
-        raise ValueError("A feature-library manifest requires host.material.")
-    principal_radius = manifest.get("applicability", {}).get("minimum_principal_radius_m") if isinstance(manifest.get("applicability"), Mapping) else None
-    if principal_radius is not None and (not math.isfinite(float(principal_radius)) or float(principal_radius) < 0):
-        raise ValueError("minimum_principal_radius_m must be finite and nonnegative.")
-
-    applicability = manifest["applicability"]
-    if not isinstance(applicability, Mapping):
-        raise ValueError(
-            "Feature-library manifest applicability must be an object."
-        )
-    frequency = applicability.get("frequency_ghz")
-    if not isinstance(frequency, Mapping):
-        raise ValueError(
-            "Feature-library manifest applicability.frequency_ghz must be an "
-            "object with min and max."
-        )
-    frequency_min = _finite_manifest_number(
-        frequency.get("min"), "applicability.frequency_ghz.min"
-    )
-    frequency_max = _finite_manifest_number(
-        frequency.get("max"), "applicability.frequency_ghz.max"
-    )
-    if frequency_min <= 0.0 or frequency_max < frequency_min:
-        raise ValueError(
-            "Feature-library manifest frequency range must be positive and "
-            "ordered."
-        )
-    footprint_radius = _finite_manifest_number(
-        applicability.get("footprint_radius_m"),
-        "applicability.footprint_radius_m",
-    )
-    if footprint_radius <= 0.0:
-        raise ValueError("footprint_radius_m must be positive.")
-
-    conical_max: 'Optional[float]' = None
-    curvature_min: 'Optional[float]' = None
-    path_turn_max: 'Optional[float]' = None
-    if feature_kind == "line":
-        curvature_min = _finite_manifest_number(
-            applicability.get("minimum_along_line_normal_turn_radius_m"),
-            "applicability.minimum_along_line_normal_turn_radius_m",
-        )
-        if curvature_min < 0.0:
-            raise ValueError(
-                "minimum_along_line_normal_turn_radius_m must be nonnegative."
-            )
-        path_turn_max = _finite_manifest_number(
-            applicability.get("maximum_path_vertex_turn_deg"),
-            "applicability.maximum_path_vertex_turn_deg",
-        )
-        if not 0.0 <= path_turn_max <= 180.0:
-            raise ValueError(
-                "maximum_path_vertex_turn_deg must lie in [0, 180]."
-            )
-        conical_max = _finite_manifest_number(
-            applicability.get("maximum_conical_incidence_deg"),
-            "applicability.maximum_conical_incidence_deg",
-        )
-        if not 0.0 <= conical_max <= 90.0:
-            raise ValueError(
-                "maximum_conical_incidence_deg must lie in [0, 90]."
-            )
-        calibration = manifest.get("line_phase_calibration")
-        if not isinstance(calibration, Mapping):
-            raise ValueError(
-                "A line manifest requires line_phase_calibration with the "
-                "exact solver mapping and independent calibration case IDs."
-            )
-        if str(calibration.get("schema", "")).strip() != LINE_PHASE_CALIBRATION_SCHEMA:
-            raise ValueError(
-                f"line_phase_calibration.schema must be {LINE_PHASE_CALIBRATION_SCHEMA!r}."
-            )
-        calibrated_tm = _finite_manifest_number(
-            calibration.get("tm_deg"), "line_phase_calibration.tm_deg"
-        )
-        calibrated_te = _finite_manifest_number(
-            calibration.get("te_deg"), "line_phase_calibration.te_deg"
-        )
-        calibrated_taper = _finite_manifest_number(
-            calibration.get("grazing_taper_deg"),
-            "line_phase_calibration.grazing_taper_deg",
-        )
-        if calibrated_taper < 0.0:
-            raise ValueError(
-                "line_phase_calibration.grazing_taper_deg must be nonnegative "
-                "(0 disables the taper)."
-            )
-        calibration_cases = calibration.get("case_ids")
-        if not isinstance(calibration_cases, list) or not calibration_cases or any(
-            not isinstance(value, str) or not value.strip()
-            for value in calibration_cases
-        ):
-            raise ValueError(
-                "line_phase_calibration.case_ids must contain at least one "
-                "independent phase-calibration case ID."
-            )
-
-    validation = manifest["validation"]
-    if not isinstance(validation, Mapping):
-        raise ValueError("Feature-library manifest validation must be an object.")
-    status = str(validation.get("status", "")).strip().lower()
-    if status not in {"validated", "provisional", "uncertified"}:
-        raise ValueError(
-            "Feature-library manifest validation.status must be validated, "
-            "provisional, or uncertified."
-        )
-    case_ids = validation.get("case_ids")
-    if not isinstance(case_ids, list) or any(
-        not isinstance(value, str) or not value.strip() for value in case_ids
-    ):
-        raise ValueError(
-            "Feature-library manifest validation.case_ids must be a list of "
-            "nonempty strings."
-        )
-    if status == "validated" and not case_ids:
-        raise ValueError(
-            "A validated feature-library manifest requires at least one "
-            "validation.case_ids entry."
-        )
-    cleaned_case_ids = [value.strip() for value in case_ids]
-    if len(set(cleaned_case_ids)) != len(cleaned_case_ids):
-        raise ValueError(
-            "Feature-library manifest validation.case_ids must be unique."
-        )
-    evidence: 'list[dict[str, Any]]' = []
-    if status == "validated":
-        evidence = _normalize_feature_validation_evidence(
-            validation.get("evidence"),
-            response_content_sha256=response_content_sha256,
-        )
-        evidence_case_ids = {item["case_id"] for item in evidence}
-        if evidence_case_ids != set(cleaned_case_ids):
-            raise ValueError(
-                "validation.case_ids must exactly match the passing "
-                "case IDs recorded in validation.evidence."
-            )
-        if feature_kind == "line" and not set(
-            value.strip() for value in calibration_cases
-        ).issubset(evidence_case_ids):
-            raise ValueError(
-                "line_phase_calibration.case_ids must refer to passing "
-                "full-wave evidence cases for this exact response."
-            )
-    elif validation.get("evidence") not in (None, []):
-        raise ValueError(
-            "A provisional or uncertified manifest must not carry passing "
-            "validation.evidence."
-        )
-
-    normalized = json.loads(json.dumps(dict(manifest), sort_keys=True))
-    normalized["response_content_sha256"] = response_content_sha256
-    normalized["dataset_id"] = dataset_id
-    normalized["feature_kind"] = feature_kind
-    normalized["host"] = dict(host)
-    normalized["host"]["material"] = material
-    normalized["applicability"] = dict(applicability)
-    normalized["applicability"]["frequency_ghz"] = {
-        "min": frequency_min,
-        "max": frequency_max,
-    }
-    normalized["applicability"]["footprint_radius_m"] = footprint_radius
-    if curvature_min is not None:
-        normalized["applicability"][
-            "minimum_along_line_normal_turn_radius_m"
-        ] = curvature_min
-    if path_turn_max is not None:
-        normalized["applicability"][
-            "maximum_path_vertex_turn_deg"
-        ] = path_turn_max
-    if conical_max is not None:
-        normalized["applicability"][
-            "maximum_conical_incidence_deg"
-        ] = conical_max
-        normalized["line_phase_calibration"] = {
-            "schema": LINE_PHASE_CALIBRATION_SCHEMA,
-            "tm_deg": calibrated_tm,
-            "te_deg": calibrated_te,
-            "grazing_taper_deg": calibrated_taper,
-            "case_ids": [value.strip() for value in calibration_cases],
-        }
-    normalized["validation"] = dict(validation)
-    normalized["validation"]["status"] = status
-    normalized["validation"]["case_ids"] = cleaned_case_ids
-    normalized["validation"]["evidence"] = evidence
-    return normalized
-
-
-def _json_object(value: 'Any', *, label: 'str') -> 'dict[str, Any]':
-    if isinstance(value, bytes):
-        value = value.decode("utf-8")
-    if isinstance(value, str):
-        try:
-            value = json.loads(value)
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"{label} is not valid JSON.") from exc
-    if not isinstance(value, dict):
-        raise ValueError(f"{label} must decode to a JSON object.")
-    return value
-
-
-def feature_response_content_sha256(dataset: 'PathValue') -> 'str':
-    """Hash the exact serialized response payload, excluding its manifest.
-
-    GRIM files are NPZ archives. Hashing each uncompressed member makes the
-    identity independent of ZIP compression/order while binding every response
-    array and metadata field. The manifest member is excluded so the same
-    digest works for an adjacent sidecar or an embedded declaration without a
-    self-referential file hash.
-    """
-
-    path = resolve_path(dataset)
-    try:
-        with zipfile.ZipFile(path, "r") as archive:
-            members = [
-                info for info in archive.infolist()
-                if Path(info.filename).name
-                != f"{FEATURE_LIBRARY_MANIFEST_KEY}.npy"
-            ]
-            names = [info.filename for info in members]
-            if len(names) != len(set(names)):
-                raise ValueError(
-                    f"{path}: response archive contains duplicate member names."
-                )
-            if not members:
-                raise ValueError(f"{path}: response archive has no payload members.")
-            digest = hashlib.sha256()
-            digest.update(b"ghost-feature-response-content-v1\0")
-            for info in sorted(members, key=lambda value: value.filename):
-                name = info.filename.encode("utf-8")
-                digest.update(len(name).to_bytes(8, "little"))
-                digest.update(name)
-                digest.update(int(info.file_size).to_bytes(8, "little"))
-                with archive.open(info, "r") as stream:
-                    while True:
-                        chunk = stream.read(1024 * 1024)
-                        if not chunk:
-                            break
-                        digest.update(chunk)
-            return digest.hexdigest()
-    except (OSError, zipfile.BadZipFile) as exc:
-        raise ValueError(
-            f"{path}: feature response must be a readable GRIM/NPZ archive."
-        ) from exc
-
-
-def load_feature_library_manifest(
-    dataset: 'PathValue', *, dataset_id: 'str', feature_kind: 'str'
-) -> 'tuple[Optional[dict[str, Any]], list[dict[str, str]]]':
-    """Load an embedded or adjacent feature-library manifest.
-
-    Supported adjacent names are ``name.grim.feature.json`` and
-    ``name.feature.json``.  When both an embedded and adjacent declaration are
-    present they must be byte-semantically identical after JSON decoding.
-    """
-
-    path = resolve_path(dataset)
-    candidates: 'list[\n        tuple[str, dict[str, Any], Optional[Path], Optional[str]]\n    ]' = []
-    try:
-        stored_context = np.load(path, allow_pickle=False)
-    except (OSError, EOFError, ValueError):
-
-
-        stored_context = None
-    if stored_context is not None:
-        with stored_context as stored:
-            if FEATURE_LIBRARY_MANIFEST_KEY in stored.files:
-                try:
-                    raw = np.asarray(stored[FEATURE_LIBRARY_MANIFEST_KEY])
-                    if raw.size != 1:
-                        raise ValueError(
-                            f"{FEATURE_LIBRARY_MANIFEST_KEY} must be scalar."
-                        )
-                    embedded = _json_object(
-                        raw.reshape(()).item(),
-                        label=f"{path}:{FEATURE_LIBRARY_MANIFEST_KEY}",
-                    )
-                except Exception as exc:
-                    raise ValueError(
-                        f"{path}: embedded feature-library manifest is "
-                        "unreadable or malformed."
-                    ) from exc
-                candidates.append(("embedded", embedded, None, None))
-
-    sidecars = list(dict.fromkeys((
-        Path(str(path) + ".feature.json"),
-        path.with_suffix(".feature.json"),
-    )))
-    existing_sidecars = [candidate for candidate in sidecars if candidate.is_file()]
-    if len(existing_sidecars) > 1:
-        raise ValueError(
-            f"{path}: multiple feature-library sidecars exist: "
-            f"{[str(value) for value in existing_sidecars]}. Keep one."
-        )
-    if existing_sidecars:
-        sidecar = existing_sidecars[0]
-        try:
-            sidecar_bytes = sidecar.read_bytes()
-            raw_manifest = json.loads(sidecar_bytes.decode("utf-8-sig"))
-        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-            raise ValueError(
-                f"{sidecar}: feature-library sidecar is not valid UTF-8 JSON."
-            ) from exc
-        candidates.append((
-            "sidecar",
-            _json_object(raw_manifest, label=str(sidecar)),
-            sidecar,
-            hashlib.sha256(sidecar_bytes).hexdigest(),
-        ))
-    absent_sources = [
-        {
-            "source": "sidecar_absent",
-            "path": str(candidate.resolve()),
-            "absent": "true",
-        }
-        for candidate in sidecars
-        if candidate not in existing_sidecars
-    ]
-    if not candidates:
-        return None, absent_sources
-
-    normalized = [
-        validate_feature_library_manifest(
-            value, dataset_id=dataset_id, feature_kind=feature_kind
-        )
-        for _source, value, _path, _digest in candidates
-    ]
-    reference = json.dumps(normalized[0], sort_keys=True, separators=(",", ":"))
-    if any(
-        json.dumps(value, sort_keys=True, separators=(",", ":")) != reference
-        for value in normalized[1:]
-    ):
-        raise ValueError(
-            f"{path}: embedded and adjacent feature-library manifests disagree."
-        )
-    actual_content_sha256 = feature_response_content_sha256(path)
-    if normalized[0]["response_content_sha256"] != actual_content_sha256:
-        raise ValueError(
-            f"{path}: feature-library manifest is bound to response content "
-            f"{normalized[0]['response_content_sha256']}, but this response is "
-            f"{actual_content_sha256}. Regenerate the manifest for these exact "
-            "GRIM bytes."
-        )
-    sources = list(absent_sources)
-    for source, _value, source_path, source_digest in candidates:
-        record = {"source": source}
-        if source_path is not None:
-            record.update({
-                "path": str(source_path.resolve()),
-                "sha256": str(source_digest),
-            })
-        sources.append(record)
-    return normalized[0], sources
-
-
 def assembly_sampling_warnings(radar_grid, lines, points):
     """At most one note: the steps that would follow every lobe between looks.
 
@@ -3298,56 +2359,6 @@ def _line_applicability_metrics(
             "illuminated_requested_look_count": lit_look_count,
         })
 
-    chords = perimeter[:, 1] - perimeter[:, 0]
-    lengths = np.linalg.norm(chords, axis=1)
-    path_tangents = chords / lengths[:, None]
-    endpoint_norms = np.linalg.norm(normals, axis=2)
-    normalized_normals = normals / endpoint_norms[:, :, None]
-    endpoint_dot = np.clip(
-        np.sum(
-            normalized_normals[:, 0] * normalized_normals[:, 1], axis=1
-        ),
-        -1.0,
-        1.0,
-    )
-    normal_turn = np.arccos(endpoint_dot)
-    radii = np.full(len(lengths), math.inf, dtype=float)
-    curved = normal_turn > 1.0e-12
-
-
-    radii[curved] = lengths[curved] / (
-        2.0 * np.tan(0.5 * normal_turn[curved])
-    )
-    vertex_normal_jumps = []
-    path_turns = []
-    for index in range(len(perimeter) - 1):
-        vertex_normal_jumps.append(math.degrees(math.acos(float(np.clip(
-            normalized_normals[index, 1]
-            @ normalized_normals[index + 1, 0], -1.0, 1.0
-        )))))
-        path_turns.append(math.degrees(math.acos(float(np.clip(
-            path_tangents[index] @ path_tangents[index + 1], -1.0, 1.0
-        )))))
-    extent = max(1.0, float(np.max(np.abs(perimeter))))
-    closed = (
-        len(perimeter) > 1
-        and float(np.linalg.norm(perimeter[-1, 1] - perimeter[0, 0]))
-        <= 1.0e-9 * extent
-    )
-    if closed:
-        vertex_normal_jumps.append(math.degrees(math.acos(float(np.clip(
-            normalized_normals[-1, 1] @ normalized_normals[0, 0],
-            -1.0, 1.0,
-        )))))
-        path_turns.append(math.degrees(math.acos(float(np.clip(
-            path_tangents[-1] @ path_tangents[0], -1.0, 1.0
-        )))))
-    maximum_normal_jump = max(vertex_normal_jumps, default=0.0)
-    minimum_radius = float(np.min(radii))
-    if maximum_normal_jump > 1.0e-9:
-
-
-        minimum_radius = 0.0
     return {
         "requested_look_count": int(len(radar_directions)),
 
@@ -3357,10 +2368,6 @@ def _line_applicability_metrics(
             default=0,
         )),
         "maximum_requested_conical_incidence_deg": maximum_conical,
-        "estimated_min_along_line_normal_turn_radius_m": minimum_radius,
-        "along_line_normal_turn_detected": bool(math.isfinite(minimum_radius)),
-        "maximum_shared_vertex_normal_jump_deg": float(maximum_normal_jump),
-        "maximum_path_vertex_turn_deg": float(max(path_turns, default=0.0)),
         "required_cut_angle_ranges_deg": cut_ranges,
     }
 
@@ -3574,243 +2581,6 @@ def _coarse_response_message(label, frequency_ghz, error, steps):
                       f"would keep that near {100 * limit:g}%.")
 
 
-def _point_segment_distance(point: 'np.ndarray', segment: 'np.ndarray') -> 'float':
-    start, end = np.asarray(segment, dtype=float)
-    chord = end - start
-    fraction = float(np.dot(point - start, chord) / np.dot(chord, chord))
-    nearest = start + float(np.clip(fraction, 0.0, 1.0)) * chord
-    return float(np.linalg.norm(point - nearest))
-
-
-def _segment_segment_distance(left: 'np.ndarray', right: 'np.ndarray') -> 'float':
-    """Exact closest distance between two finite non-degenerate 3-D segments."""
-
-    p1, q1 = np.asarray(left, dtype=float)
-    p2, q2 = np.asarray(right, dtype=float)
-    d1 = q1 - p1
-    d2 = q2 - p2
-    r = p1 - p2
-    a = float(d1 @ d1)
-    e = float(d2 @ d2)
-    b = float(d1 @ d2)
-    c = float(d1 @ r)
-    f = float(d2 @ r)
-    denominator = a * e - b * b
-    if denominator > 1.0e-30 * a * e:
-        s = float(np.clip((b * f - c * e) / denominator, 0.0, 1.0))
-    else:
-        s = 0.0
-    t = (b * s + f) / e
-    if t < 0.0:
-        t = 0.0
-        s = float(np.clip(-c / a, 0.0, 1.0))
-    elif t > 1.0:
-        t = 1.0
-        s = float(np.clip((b - c) / a, 0.0, 1.0))
-    return float(np.linalg.norm((p1 + s * d1) - (p2 + t * d2)))
-
-
-def _line_self_footprint_overlap(
-    segments: 'np.ndarray',
-    footprint_radius_m: 'float',
-    *,
-    cancel_check: 'Optional[Callable[[], bool]]' = None,
-) -> 'Optional[tuple[int, int, float]]':
-    """Return the first nonlocal within-line footprint overlap, if any.
-
-    Adjacent segments necessarily meet at one endpoint, so their footprint
-    tubes overlap locally.  They are rejected only when a return segment stays
-    inside the prior tube beyond two footprint diameters from that joint.  This
-    catches near-retraces without rejecting an ordinary 90-degree corner.
-    """
-
-    values = np.asarray(segments, dtype=float)
-    if len(values) < 2:
-        return None
-    radius = float(footprint_radius_m)
-    lower = values.min(axis=1) - radius
-    upper = values.max(axis=1) + radius
-    order = sorted(range(len(values)), key=lambda index: (lower[index, 0], index))
-    extent = max(1.0, float(np.max(np.abs(values))))
-    closed = bool(
-        np.linalg.norm(values[-1, 1] - values[0, 0]) <= 1.0e-9 * extent
-    )
-    active: 'list[int]' = []
-
-    def adjacent_retrace_clearance(
-        left_index: 'int', right_index: 'int'
-    ) -> 'Optional[float]':
-        wrap = bool(
-            closed
-            and {left_index, right_index} == {0, len(values) - 1}
-        )
-        if wrap:
-            before = len(values) - 1
-            after = 0
-        else:
-            before = min(left_index, right_index)
-            after = max(left_index, right_index)
-            if after != before + 1:
-                return None
-        joint = values[before, 1]
-        if np.linalg.norm(joint - values[after, 0]) > 1.0e-8 * extent:
-            return None
-        away_before = values[before, 0] - joint
-        away_after = values[after, 1] - joint
-        before_length = float(np.linalg.norm(away_before))
-        after_length = float(np.linalg.norm(away_after))
-        common_length = min(before_length, after_length)
-
-
-        if common_length <= 2.0 * radius + 1.0e-12:
-            return None
-        probe = min(common_length, 4.0 * radius)
-        before_point = joint + probe * away_before / before_length
-        after_point = joint + probe * away_after / after_length
-        clearance = float(np.linalg.norm(before_point - after_point))
-        if clearance + 1.0e-12 < 2.0 * radius:
-            return clearance
-        return None
-
-    comparisons = 0
-    for index in order:
-        active = [
-            prior for prior in active
-            if upper[prior, 0] + 1.0e-12 >= lower[index, 0]
-        ]
-        for prior in active:
-            comparisons += 1
-            if comparisons % 256 == 0 and (
-                cancel_check is not None and cancel_check()
-            ):
-                raise InterruptedError("Feature placement validation canceled.")
-            adjacent = abs(index - prior) <= 1 or (
-                closed and {index, prior} == {0, len(values) - 1}
-            )
-            if adjacent:
-                clearance = adjacent_retrace_clearance(prior, index)
-                if clearance is not None:
-                    return min(prior, index), max(prior, index), clearance
-                continue
-            if np.any(upper[prior, 1:] + 1.0e-12 < lower[index, 1:]) or np.any(
-                upper[index, 1:] + 1.0e-12 < lower[prior, 1:]
-            ):
-                continue
-            clearance = _segment_segment_distance(values[prior], values[index])
-            if clearance + 1.0e-12 < 2.0 * radius:
-                return min(prior, index), max(prior, index), clearance
-        active.append(index)
-    return None
-
-
-def _component_clearance(left: 'Mapping[str, Any]', right: 'Mapping[str, Any]') -> 'float':
-    if left["kind"] == "point" and right["kind"] == "point":
-        return float(np.linalg.norm(left["location"] - right["location"]))
-    if left["kind"] == "point":
-        return min(
-            _point_segment_distance(left["location"], segment)
-            for segment in right["segments"]
-        )
-    if right["kind"] == "point":
-        return _component_clearance(right, left)
-    return min(
-        _segment_segment_distance(left_segment, right_segment)
-        for left_segment in left["segments"]
-        for right_segment in right["segments"]
-    )
-
-
-def _footprint_candidate_pairs(
-    components: 'Sequence[Mapping[str, Any]]',
-    *,
-    cancel_check: 'Optional[Callable[[], bool]]' = None,
-):
-    """Yield candidate footprint pairs using an x-axis sweep of expanded AABBs."""
-
-    bounded = []
-    for index, component in enumerate(components):
-        if cancel_check is not None and cancel_check():
-            raise InterruptedError("Feature placement validation canceled.")
-        if component["kind"] == "point":
-            vertices = np.asarray(component["location"], dtype=float).reshape(1, 3)
-        else:
-            vertices = np.asarray(component["segments"], dtype=float).reshape(-1, 3)
-        radius = float(component["radius_m"])
-        bounded.append((
-            index,
-            vertices.min(axis=0) - radius,
-            vertices.max(axis=0) + radius,
-        ))
-    bounded.sort(key=lambda value: (float(value[1][0]), value[0]))
-    active: 'list[tuple[int, np.ndarray, np.ndarray]]' = []
-    comparisons = 0
-    for index, lower, upper in bounded:
-        active = [
-            entry for entry in active
-            if float(entry[2][0]) + 1.0e-12 >= float(lower[0])
-        ]
-        for prior_index, prior_lower, prior_upper in active:
-            comparisons += 1
-            if comparisons % 256 == 0 and (
-                cancel_check is not None and cancel_check()
-            ):
-                raise InterruptedError("Feature placement validation canceled.")
-            if np.any(prior_upper[1:] + 1.0e-12 < lower[1:]) or np.any(
-                upper[1:] + 1.0e-12 < prior_lower[1:]
-            ):
-                continue
-            yield components[prior_index], components[index]
-        active.append((index, lower, upper))
-
-
-def validate_installed_host(manifest, *, material, stack_id="", minimum_radius_m=None, required=True, label="feature"):
-    """Match installation declarations to library evidence without guessing.
-
-    A triangle's zero local curvature is not evidence that its parent surface
-    is flat. Principal-radius bounds must describe the whole feature footprint.
-    """
-    def canonical(value):
-        return " ".join(str(value).split()).casefold()
-    host = manifest.get("host", {})
-    warnings = []
-    for key, installed in (("material", material), ("stack_id", stack_id)):
-        expected = host.get(key, "")
-        if expected and installed and canonical(expected) != canonical(installed):
-            message = f"{label}: installed host {key}={installed!r} differs from characterized {expected!r}."
-            if required:
-                raise ValueError(message)
-            warnings.append(message)
-        if expected and not installed:
-            message = f"{label}: declare installed host {key} to match characterized {expected!r}."
-            if required:
-                raise ValueError(message)
-            warnings.append(RecordNote(message))
-    bound = manifest.get("applicability", {}).get("minimum_principal_radius_m")
-    if minimum_radius_m is not None:
-        minimum_radius_m = float(minimum_radius_m)
-        if not math.isfinite(minimum_radius_m) or minimum_radius_m < 0:
-            raise ValueError("Installed host minimum radius must be finite and nonnegative.")
-    if bound is None:
-        warnings.append(RecordNote(f"{label}: library has no principal-curvature envelope over the feature footprint. Along-line normal checks do not certify transverse or point-footprint curvature."))
-    elif minimum_radius_m is None:
-        message = f"{label}: declare the minimum principal radius over every installed feature footprint; library requires at least {float(bound):g} m."
-        if required:
-            raise ValueError(message)
-        warnings.append(RecordNote(message))
-    elif minimum_radius_m < float(bound):
-        message = f"{label}: installed minimum principal radius {minimum_radius_m:g} m is below library limit {float(bound):g} m."
-        if required:
-            raise ValueError(message)
-        warnings.append(message)
-    return {"material": material, "stack_id": stack_id,
-            "minimum_principal_radius_m": minimum_radius_m,
-            "principal_curvature_checked": bound is not None and minimum_radius_m is not None,
-            "declaration_source": "user; match to library evidence", "warnings": warnings}
-
-
-from GRIM_Backend.assembly.calculation.contracts import _apply_feature_library_contracts
-
-
 def _prepared_assembly_workload(
     radar_grid: 'Mapping[str, Any]',
     lines: 'Sequence[Mapping[str, Any]]',
@@ -3908,6 +2678,7 @@ from GRIM_Backend.assembly.calculation.preparation import (
     capture_assembly_sources,
     prepare_assembly_placements,
 )
+from GRIM_Backend.assembly.calculation.response_checks import check_placed_responses
 from GRIM_Backend.assembly.calculation.ring_gaps import active_rings, bind_rings, open_ring, ring_record
 from GRIM_Backend.po.calculation.mesh_estimate import (
     estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, what_is_counted,
@@ -4042,7 +2813,6 @@ def _moved_part_notes(sources):
     for source in dict.fromkeys(map(str, sources)):
         if not source.casefold().endswith(".grim"):
             continue
-        refuse_damaged(source)
         with np.load(source, allow_pickle=False) as archive:
             moved = phase_center_words(phase_center_move({
                 key: archive[key] for key in ("phase_reference", "phase_center_translation_json")
@@ -4069,11 +2839,10 @@ def _turned(axis_az_deg):
     return f"turned by {turn:g} deg from the mesh" if turn else "not turned from the mesh"
 
 
-def _body_axes_advisories(base_payload, records, label, *, requested, used, frame_reviewed):
+def _body_axes_advisories(base_payload, records, label, *, requested, used):
     """Say what the azimuth of the parts rests on when the body file cannot.
 
     ``requested`` is the entered azimuth of the mesh's +y axis, and ``used`` the one that counts.
-    ``frame_reviewed`` means a reviewed binding ties this body file to the mesh.
     """
 
     others = sorted({turn_from_mesh(angle) for angle in attitudes_of_parts(records)
@@ -4094,7 +2863,7 @@ def _body_axes_advisories(base_payload, records, label, *, requested, used, fram
             "If its model was turned before it was solved, enter the turn under the body's More options.")
     if counts_as_phi(base_payload):
         return [RecordNote(same)]
-    return [] if frame_reviewed else [
+    return [
         f"{same} The file does not say how it counts azimuth. Enter 0 to confirm this, or -90 if its azimuth 0 "
         "is at +y."]
 
@@ -4113,7 +2882,6 @@ def prepare_feature_assembly(
     sources = capture_assembly_sources(request, cancel_check=cancel_check, progress_callback=progress_callback)
     rings_selected, pieces_selected = active_rings(request), active_pieces(request)
 
-    refuse_damaged(sources.base)
     with np.load(str(sources.base), allow_pickle=False) as archive:
         capacity_grid = {
             "frequencies_ghz": archive["frequencies"],
@@ -4122,29 +2890,10 @@ def prepare_feature_assembly(
         }
     preflight_feature_assembly_capacity(str(sources.base), str(sources.output), radar_grid=capacity_grid)
     base_payload = _load_grim(str(sources.base))
-    body_mesh_certification = None
-    if request.require_body_mesh_certification:
-        if progress_callback is not None:
-            progress_callback(10, 100, "Checking body mesh certification")
-        body_mesh_certification = audit_body_mesh_certification(
-            str(sources.base), loaded_grim=base_payload
-        )
     existing_feature_records = _decoded_feature_provenance(
         base_payload, sources.base.name
     )
-    if request.require_feature_manifests and existing_feature_records:
-        raise ValueError(
-            f"{sources.base.name}: Production Assembly requires one complete batch "
-            "starting from the clean-body response. This base already carries "
-            "feature provenance, so cross-build applicability/coupling cannot "
-            "be re-evaluated safely. Select the clean body and enable every "
-            "point/line feature in one Assembly plan."
-        )
-    validated_base_payload = _validate_declared_coherent_base(
-        base_payload,
-        str(sources.base),
-        allow_legacy_metadata=request.allow_legacy_base_metadata,
-    )
+    validated_base_payload = _validate_declared_coherent_base(base_payload, str(sources.base))
     body_channels, body_order = _canonical_3d_channel_indices(
         validated_base_payload["polarizations"],
         str(sources.base),
@@ -4174,7 +2923,6 @@ def prepare_feature_assembly(
         raise ValueError(
             f"{sources.base.name} was moved with Phase Center, but a gap around the body stays where it was solved. "
             "Choose the body's file from before the move, and move the finished vehicle instead.")
-    pre_absent_paths: 'set[str]' = set()
     surface_geometry_contract: 'dict[str, Any]' = {
         "schema": "ghost.assembly-surface-geometry-binding.v1",
         "status": "not_applicable_embedded_bor",
@@ -4198,9 +2946,6 @@ def prepare_feature_assembly(
             "status": "embedded_body_model",
             "angular_contract": ASSEMBLY_RADAR_ANGULAR_CONTRACT,
             "legacy_missing_metadata": [],
-            "legacy_compatibility_enabled": bool(
-                request.allow_legacy_base_metadata
-            ),
         }
     else:
         external_attitude = {
@@ -4246,7 +2991,6 @@ def prepare_feature_assembly(
             base_payload,
             grid,
             str(sources.base),
-            allow_legacy_metadata=request.allow_legacy_base_metadata,
         )
 
     for request_key, grid_key in (("study_frequencies_ghz", "frequencies_ghz"),
@@ -4304,11 +3048,6 @@ def prepare_feature_assembly(
             (lambda points: placements.surface.nearest(points)[0]) if placements.surface is not None
             else lambda points: surface_of_revolution_distance(profile, points),
             placements.skin_limit, solved_with_this_shape=estimated_from_this_mesh or profile is not None))
-    if bound_rings and request.require_feature_manifests:
-        pre_validation_warnings.append(
-            "Gaps around the body come from two solved files without validation evidence in a "
-            "response library."
-        )
     bound_pieces = bind_pieces(request, grid)
     piece_records = []
     if bound_pieces:
@@ -4330,84 +3069,24 @@ def prepare_feature_assembly(
             pre_validation_warnings.append(RecordNote(
                 f"{piece.file} was {_moved_in_vehicle(piece.moved_m, {**grid, **piece.used_attitude})}. "
                 "Its origin is now there."))
-    if bound_pieces and request.require_feature_manifests:
-        pre_validation_warnings.append(
-            "Parts solved in 3-D come without validation evidence in a response library.")
     pre_validation_warnings.extend(_moved_part_notes(
         record["dataset"] for record in placements.line_records + placements.point_records))
     pre_validation_warnings.extend(_lying_part_notes(placements.point_records, request.point_response_settings))
 
     if embedded_grid is None and (placements.lines or placements.points):
-        surface_digest = sources.prepared_source_sha256[str(sources.surface_path)]
-        unfit_binding = False
-        try:
-            binding, binding_path, binding_digest = load_surface_binding(
-                sources.base,
-                sources.surface_path,
-                base_grim_sha256=sources.base_sha256,
-                surface_sha256=surface_digest,
-                surface_units=request.surface_units,
-            )
-        except (ValueError, TypeError, KeyError, OSError) as exc:
-            if request.require_feature_manifests:
-                raise
-            binding, binding_path, binding_digest = None, surface_binding_path(sources.surface_path), None
-            unfit_binding = True
-            pre_validation_warnings.append(
-                f"The record that ties the mesh to the body file does not fit them ({exc}). They "
-                "are taken to share units, axes and origin; check the pair again.")
-        if binding is None:
-            message = (
-                f"{sources.base.name}: external body fields do not embed geometry, so "
-                f"Production requires the reviewed surface binding {binding_path}. "
-                "Create it with the supported binding tool after confirming "
-                "that this exact mesh, units, CAD frame, and origin correspond "
-                "to this exact clean-body response."
-            )
-            placements.surface_geometry_contract = {
-                "schema": SURFACE_BINDING_SCHEMA,
-                "status": "unbound_missing_reviewed_sidecar",
-                "surface_mesh": str(sources.surface_path),
-                "expected_sidecar": str(binding_path),
-            }
-            if request.require_feature_manifests:
-                raise ValueError(message)
-            if not (unfit_binding or estimated_from_this_mesh):
-                pre_validation_warnings.append(RecordNote(
-                    "The body file and its mesh are taken to share units, axes and origin. "
-                    "Nothing in the files states it."))
-        else:
-            if request.require_feature_manifests:
-                sources.prepared_source_sha256[str(binding_path)] = str(binding_digest)
-                sources.prepared_input_sources["surface_binding"] = {
-                    "path": str(binding_path),
-                    "sha256": str(binding_digest),
-                }
-            placements.surface_geometry_contract = {
-                **binding,
-                "status": "reviewed_exact_file_binding",
-                "surface_mesh": str(sources.surface_path),
-                "sidecar": str(binding_path),
-            }
+        placements.surface_geometry_contract = {
+            "schema": SURFACE_BINDING_SCHEMA,
+            "status": "taken_to_share_units_axes_and_origin",
+            "surface_mesh": str(sources.surface_path),
+        }
 
-    (
-        feature_library_contracts,
-        contract_warnings,
-        manifest_source_hashes,
-        manifest_absent_paths,
-    ) = (
-        _apply_feature_library_contracts(
-            line_placements=placements.lines,
-            line_records=placements.line_records,
-            point_placements=placements.points,
-            point_records=placements.point_records,
-            radar_grid=grid,
-            require_manifests=bool(request.require_feature_manifests),
-            cancel_check=cancel_check,
-            host_material=request.host_material,
-            host_stack_id=request.host_stack_id,
-            host_minimum_radius_m=request.host_minimum_radius_m,
-        )
+    response_warnings = check_placed_responses(
+        line_placements=placements.lines,
+        line_records=placements.line_records,
+        point_placements=placements.points,
+        point_records=placements.point_records,
+        radar_grid=grid,
+        cancel_check=cancel_check,
     )
     # It does not matter to a part that stays where it was solved and counts azimuth as the body does.
     if nose_azimuth_source != "body file" and (sources.active_features or rings_selected or any(
@@ -4416,55 +3095,25 @@ def prepare_feature_assembly(
         pre_validation_warnings.extend(_body_axes_advisories(
             base_payload, existing_feature_records, sources.base.name,
             requested=nose_azimuth, used=float(grid["axis_az_deg"]),
-            frame_reviewed=(
-                placements.surface_geometry_contract.get("status")
-                == "reviewed_exact_file_binding"
-            ),
         ))
-    validation_warnings = pre_validation_warnings + list(contract_warnings)
+    validation_warnings = pre_validation_warnings + response_warnings
     validation_warnings.extend(assembly_sampling_warnings(grid, placements.lines, placements.points))
-    manifest_absent_paths.update(pre_absent_paths)
     if progress_callback is not None:
-        progress_callback(88, 100, "Checking feature-library applicability")
+        progress_callback(88, 100, "Checking the surface mesh")
     validation_warnings.extend(_unstated_base_metadata(
         (*coherent_base_missing_metadata, *base_grid_contract.get("legacy_missing_metadata", ()))))
     if placements.mesh_topology_report is not None:
-        strict_mesh_errors = []
-        if placements.mesh_topology_report.duplicate_triangle_count:
-            strict_mesh_errors.append("duplicate facets")
-        if placements.mesh_topology_report.nonmanifold_edge_count:
-            strict_mesh_errors.append("non-manifold edges")
-        if placements.mesh_topology_report.inconsistent_winding_edge_count:
-            strict_mesh_errors.append("mixed face winding")
         # The report describes the mesh as it is used, after pieces of it were turned.
         turned = 0 if placements.surface is None else placements.surface.turned_count
         if turned:
             validation_warnings.append(RecordNote(
                 f"{turned:,} of the {placements.mesh_topology_report.triangle_count:,} triangles of "
                 "the surface mesh faced inward. They were turned, so that its outer side counts."))
-        if placements.mesh_topology_report.inward_closed_component_count:
-            strict_mesh_errors.append("closed pieces that face inward")
-        if request.shadow and placements.mesh_topology_report.boundary_edge_count:
-            strict_mesh_errors.append("open boundaries with body shadow enabled")
-        if request.require_feature_manifests and strict_mesh_errors:
-            raise ValueError(
-                "Production Assembly surface mesh failed topology gates: "
-                + ", ".join(strict_mesh_errors)
-                + ". Repair the body mesh or use the "
-                "advisory checks for an intentional open placement patch."
-            )
         validation_warnings.extend(
             placements.mesh_topology_report.messages(
                 shadow_requested=bool(request.shadow),
             )
         )
-    for source, digest in manifest_source_hashes.items():
-        previous = sources.prepared_source_sha256.get(source)
-        if previous is not None and previous != digest:
-            raise ValueError(
-                f"Prepared manifest source has conflicting hashes: {source}."
-            )
-        sources.prepared_source_sha256[source] = digest
 
     normal_fn = (
         placements.surface.normal
@@ -4571,11 +3220,6 @@ def prepare_feature_assembly(
     provenance = {
         "request_schema": FEATURE_ASSEMBLY_REQUEST_SCHEMA,
         "study_grid": {key: np.asarray(grid[key]).tolist() for key in ("frequencies_ghz", "azimuths_deg", "elevations_deg")},
-        "installed_host": {
-            "material": request.host_material, "stack_id": request.host_stack_id,
-            "minimum_principal_radius_m": request.host_minimum_radius_m,
-            "source": "user-declared installation region; not inferred from body RCS",
-        },
         "coordinate_units": request.coordinate_units,
         "surface_mesh": None if sources.surface_path is None else str(sources.surface_path),
         "surface_units": (
@@ -4632,24 +3276,8 @@ def prepare_feature_assembly(
         ),
         "assembly_workload_preflight": assembly_workload.as_dict(),
         "base_grid_contract": base_grid_contract,
-        "legacy_base_metadata_allowed": bool(
-            request.allow_legacy_base_metadata
-        ),
-        "metadata_policy": "advisory" if request.allow_legacy_base_metadata and not request.require_feature_manifests else "strict_opt_in",
         "base_metadata_advisories": json.loads(str(validated_base_payload.get("metadata_advisories_json", "[]"))),
         "feature_field_assumptions": "Selected point/line datasets are installed-minus-clean local fields in the documented placement frames. No conversion is inferred from optional solver annotations.",
-        "feature_library_manifest_policy": (
-            "required_validated"
-            if request.require_feature_manifests
-            else "advisory"
-        ),
-        "body_mesh_certification_policy": (
-            "required_validated"
-            if request.require_body_mesh_certification
-            else "external_or_survey_waiver"
-        ),
-        "body_mesh_certification": body_mesh_certification,
-        "feature_library_contracts": feature_library_contracts,
         "validation_warnings": [str(text) for text in validation_warnings],
         "model_scope": {
             "body_feature_mutual_coupling": False,
@@ -4692,12 +3320,6 @@ def prepare_feature_assembly(
             raise RuntimeError(
                 "Feature-assembly source changed during preparation: "
                 f"{source}. Revalidate the assembly."
-            )
-    for absent_path in manifest_absent_paths:
-        if Path(absent_path).exists():
-            raise RuntimeError(
-                "Feature-library sidecar state changed during preparation: "
-                f"{absent_path} now exists. Revalidate the assembly."
             )
     if sources.prepared_output_absent:
         if sources.output.exists():
@@ -4754,7 +3376,6 @@ def prepare_feature_assembly(
         record_notes=tuple(
             str(text) for text in validation_warnings if isinstance(text, RecordNote)),
         prepared_source_sha256=sources.prepared_source_sha256,
-        prepared_absent_paths=tuple(sorted(manifest_absent_paths)),
         prepared_output_sha256=sources.prepared_output_sha256,
         prepared_output_absent=bool(sources.prepared_output_absent),
         prepared_features_only_output_sha256=(
@@ -4845,7 +3466,6 @@ def _execution_plan_snapshot(plan: 'FeatureAssemblyPlan') -> 'FeatureAssemblyPla
         feature_provenance=copy.deepcopy(plan.feature_provenance),
         occluder=occluder,
         prepared_source_sha256=dict(plan.prepared_source_sha256),
-        prepared_absent_paths=tuple(plan.prepared_absent_paths),
         validation_warnings=tuple(plan.validation_warnings),
     )
 
@@ -4870,8 +3490,7 @@ def retarget_feature_assembly(plan, output_grim, *, cancel_check=None):
     for target in targets:
         if target.exists() and not target.is_file():
             raise ValueError(f"Assembly output exists but is not a file: {target}")
-        # Include sidecars and any other sources captured during preparation.
-        for source in (*plan.prepared_source_sha256, *plan.prepared_absent_paths):
+        for source in plan.prepared_source_sha256:
             path = Path(source)
             if target.resolve() == path.resolve() or (target.exists() and path.exists() and os.path.samefile(target, path)):
                 raise ValueError(f"Assembly output aliases an input: {target}")
@@ -4946,13 +3565,9 @@ def execute_feature_assembly(
         psi_tm_deg=PSI_HH_DEG,
         psi_te_deg=PSI_VV_DEG,
         declared_coherent_base=True,
-        allow_legacy_base_metadata=bool(
-            execution_plan.request.allow_legacy_base_metadata
-        ),
         feature_provenance=execution_plan.feature_provenance,
         history=str(execution_plan.request.history),
         expected_source_sha256=execution_plan.prepared_source_sha256,
-        expected_absent_paths=execution_plan.prepared_absent_paths,
         expected_output_sha256=execution_plan.prepared_output_sha256,
         expect_output_absent=execution_plan.prepared_output_absent,
         expected_features_only_output_sha256=(
@@ -5012,33 +3627,21 @@ def run_feature_assembly(
 __all__ = [
     "DECLARED_FEATURE_DELTA_RESPONSE_SCHEMA",
     "FEATURE_ASSEMBLY_REQUEST_SCHEMA",
-    "FEATURE_LIBRARY_MANIFEST_KEY",
-    "FEATURE_LIBRARY_MANIFEST_SCHEMA",
-    "FEATURE_VALIDATION_ARTIFACT_ROLES",
-    "FEATURE_VALIDATION_EVIDENCE_SCHEMA",
-    "FEATURE_VALIDATION_MAX_ACTIVE_FLOOR_DB",
-    "FEATURE_VALIDATION_RELEASE_CEILINGS",
     "LINE_CSV_COLUMNS",
-    "LINE_PHASE_CALIBRATION_SCHEMA",
     "LINE_PLACEMENT_SCHEMA",
     "POINT_CSV_COLUMNS",
     "POINT_PLACEMENT_SCHEMA",
     "SURFACE_BINDING_SCHEMA",
-    "SURFACE_FRAME_CONVENTION",
     "FeatureAssemblyPlan",
     "FeatureAssemblyRequest",
     "FeatureDatasetRequirements",
     "FeatureInputPreview",
     "FeaturePreviewGeometry",
     "compute_skin_limit",
-    "check_surface_binding",
     "discover_feature_dataset_ids",
     "execute_feature_assembly",
     "feature_assembly_plan_sha256",
     "feature_only_output_path",
-    "feature_response_content_sha256",
-    "load_feature_library_manifest",
-    "load_surface_binding",
     "prepare_feature_input_preview",
     "prepare_feature_assembly",
     "prepare_line_placements",
@@ -5048,11 +3651,7 @@ __all__ = [
     "resolve_path",
     "run_feature_assembly",
     "retarget_feature_assembly",
-    "surface_binding_path",
     "unit_vector",
     "validate_declared_feature_delta_response",
-    "validate_feature_library_manifest",
     "validate_normal_tolerance",
-    "validate_surface_binding",
-    "write_surface_binding",
 ]

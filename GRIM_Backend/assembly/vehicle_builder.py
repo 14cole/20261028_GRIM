@@ -29,6 +29,7 @@ from .line_points import (
 )
 from .pieces import normalize_pieces, piece_name, piece_problem, placed_problem
 from .placed_points import check_points, lay_points, point_rows, read_points
+from .values import refuse_damaged
 from .vehicle_ui import DIFFERENCES, _same_file, part_label
 
 MAX_AUTHORED_ROWS = 10_000
@@ -347,13 +348,13 @@ class VehicleBuilderMixin:
         # malformed entries. Suppress intermediate signals and preview jobs.
         sections = (self.body_more_section, self.feature_selection_section,
                     self.advanced_section, self.tolerance_section, self.checks_section,
-                    self.record_notes_section)
+                    self.record_notes_section, self.line_advanced_section)
         # Block only stable controls: mapping-row children are deleted while
         # clearing their tables and must not be retained by QSignalBlocker.
         controls_to_block = (
             self.coordinate_units, self.surface_units, self.flip_normals,
             self.shadow, self.skin_tol, self.phase_tol, self.normal_tol,
-            self.validation_profile, self.point_mapping, self.line_mapping,
+            self.point_mapping, self.line_mapping,
             self.spatial_feature_filter, self.spatial_feature_tree,
             self.recipe_name_edit, self.recipe_variant_edit,
             self.validation_warning_ack, self.parts_table,
@@ -376,7 +377,6 @@ class VehicleBuilderMixin:
             self.skin_tol.setValue(values.skin_tol_m / UNIT_SCALE_M["inches"])
             self.phase_tol.setValue(values.skin_phase_tol_deg)
             self.normal_tol.setValue(values.normal_tol_deg)
-            self._set_validation_profile_from_values(values)
             for control in self.study_fields.values():
                 control.clear()
             self.point_mapping.set_dataset_ids(())
@@ -392,10 +392,6 @@ class VehicleBuilderMixin:
             self._discovery_paths = None
             self._preview_is_current = False
             self._validated_plan_current = False
-            self._surface_binding_checked_key = None
-            self._surface_binding_checked = None
-            self._surface_binding_error_key = None
-            self._surface_binding_error = ""
             self._surface_dimensions_key = None
             self._surface_dimensions_text = ""
             self.membership_notice.clear()
@@ -684,6 +680,7 @@ class VehicleBuilderMixin:
             raise ValueError("Choose the 2-D response that is expanded along the line.")
         traits = response_traits(response, base_dir=self.model.values.base_dir)
         if "2-D" not in traits:
+            refuse_damaged(response)
             raise ValueError(f"{Path(response).name} is not a 2-D response from GHOST.")
         if not without_gap and "whole" in traits:
             raise ValueError(f"{Path(response).name} is a whole solution, not a difference. "

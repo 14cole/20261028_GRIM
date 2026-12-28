@@ -19,6 +19,8 @@ import zipfile
 
 import numpy as np
 
+from .values import is_there, reading, refuse_damaged, remembered
+
 RING_FILES = {"with_gap": "with the gap", "without_gap": "without the gap"}
 _CLEAN_WORDS = {"no", "not", "without", "wo", "clean", "smooth", "plain", "base", "baseline", "closed", "nogap"}
 _GAP_WORDS = {"with", "gap", "gaps", "gapped", "seam", "slot", "groove", "notch", "step", "joint"}
@@ -64,7 +66,7 @@ def _traits(path, base_dir):
         source = _resolved_user_path(path, base_dir=base_dir)
         stat = source.stat()
         return _response_traits_cached(str(source), stat.st_size, stat.st_mtime_ns)
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+    except Exception:       # that of a damaged file is told where the file is needed
         return frozenset(), ()
 
 
@@ -109,7 +111,8 @@ def is_ring_pair(paths) -> bool:
     if len(paths) != 2 or not all("round body" in response_traits(path) for path in paths):
         return False
     try:
-        return bool(_ring_module().RingGap("", *map(str, paths)).gaps)
+        with reading(*paths):
+            return bool(_ring_module().RingGap("", *map(str, paths)).gaps)
     except (ValueError, KeyError):
         return False
 
@@ -157,11 +160,15 @@ def normalize_rings(rings: Any) -> list[dict[str, Any]]:
     return result
 
 
-@lru_cache(maxsize=64)
+@remembered
 def _pair_problem(name, *stamps):
+    files = [path for path, _size, _modified in stamps]
     try:
-        _ring_module().RingGap(name, *(path for path, _size, _modified in stamps))
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+        with reading(*files):
+            _ring_module().RingGap(name, *files)
+    except PermissionError:
+        raise
+    except (OSError, ValueError, KeyError) as exc:
         return str(exc).removeprefix(f"Gap {name!r}: ").rstrip(".")
     return ""
 
@@ -176,7 +183,7 @@ def ring_problem(ring: Mapping[str, Any], *, base_dir: str | None = None) -> str
         if not ring[key]:
             return f"choose the round body {which}, for {ring['name']}"
         source = _resolved_user_path(ring[key], base_dir=base_dir)
-        if not source.is_file():
+        if not is_there(source):
             return f"find the missing file {source.name} of {ring['name']}"
         stat = source.stat()
         stamps.append((str(source), stat.st_size, stat.st_mtime_ns))
@@ -195,7 +202,7 @@ def ring_files(rings: Iterable[Mapping[str, Any]]):
 # ---- a gap along a line -----------------------------------------------------
 
 def _arrays(path):
-    with np.load(path, allow_pickle=False) as held:
+    with reading(path), np.load(path, allow_pickle=False) as held:
         return {key: held[key] for key in held.files}
 
 
@@ -219,7 +226,7 @@ def made_from(difference, responses) -> tuple:
     try:
         with np.load(difference, allow_pickle=False) as held:
             history = str(held["history"])
-    except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+    except Exception:       # it is gone, damaged or says nothing
         history = ""
     if history.startswith("make_delta_grim: "):
         return next((pair for pair in pairs if history == _made_of(*map(places.get, pair))), ())
@@ -245,6 +252,7 @@ def subtract_gap(with_gap, without_gap) -> str:
     grids = []
     for path in (featured, clean):
         if "2-D" not in response_traits(path):
+            refuse_damaged(path)
             raise ValueError(f"{path.name} is not a 2-D response. For a gap along a line, solve the skin "
                              "with the gap and without it in GHOST's 2-D page.")
         held = _arrays(path)
@@ -275,6 +283,6 @@ def subtract_gap(with_gap, without_gap) -> str:
                 old = _arrays(target)
                 if old.keys() == new.keys() and all(np.array_equal(old[key], new[key]) for key in new):
                     return str(target)
-            except (OSError, ValueError, zipfile.BadZipFile):
+            except (OSError, ValueError):
                 pass
             number += 1

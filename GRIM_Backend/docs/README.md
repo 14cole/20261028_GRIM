@@ -1090,8 +1090,7 @@ still at its place.
 Use **Find** there to filter by instance ID, dataset ID, or mapped response;
 filtering never changes membership.
 Use **File → Save** to save the body, 3-D parts, CSVs, response
-mappings, tolerances, validation profile, and exact
-membership as one portable
+mappings, tolerances, and exact membership as one portable
 `.assembly.json` trade-study variant. Paths are stored relative to the recipe
 when possible. Loading a recipe warns when an input is missing or has changed;
 it never silently treats changed bytes as the saved configuration. Loading a
@@ -1101,18 +1100,11 @@ current version (13) load. Recipes retain the exact study samples.
 If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting
-mesh or host declaration and publishes a zero feature-only sibling.
+mesh and publishes a zero feature-only sibling.
 The selected clean-body `.grim` is preflighted before it receives a ready check.
 An embedded BoR response may supply its own preview geometry; an external 3-D
 body with enabled features requires its matching surface mesh. A malformed ZIP or incomplete GRIM
 key set is shown as unready rather than being counted as a body.
-For an external 3-D body, strict validation also requires a reviewed solve-to-mesh
-binding. **Bind / refresh...** records the team geometry revision and the
-registration evidence ID against the exact clean-body GRIM, mesh bytes, CAD
-frame, and selected mesh units. **Check binding** verifies those exact inputs.
-The adjacent status clearly reports Missing, Unchecked, Stale, Invalid, or
-Current; strict validation remains locked until the current selection has
-been checked. Embedded BoR geometry is self-bound and needs no sidecar.
 **Advanced → Check placements** then checks the body skin, supplied normals, and mapping
 completeness. Placements that no angle sees are listed at once, and **Every placement
 check** under **Advanced** has a row for each enabled point and line. A click on a row
@@ -1124,11 +1116,8 @@ winding; these are warnings because an intentionally open skin can still be a
 valid placement surface, but they deserve review before enabling shadowing.
 **Build vehicle** is locked until every required input is ready. It runs the same
 placement check first unless the exact current configuration has already passed,
-then goes on to the result. Metadata and model advisories are visible but need
-no waiver in the default profile. Large workload reviews and warnings in an
-explicitly selected strict profile still require acknowledgment of the current
-plan. The action performs the full response
-evaluation and writes the result. Its progress bar covers the
+then goes on to the result. Only a very large workload has to be accepted first. The
+action performs the full response evaluation and writes the result. Its progress bar covers the
 direction/frequency work, and **Cancel** cooperatively stops before publication. A canceled or failed build
 keeps any existing output and removes its temporary artifact. An unchanged
 validated plan is reused at assembly time; any
@@ -1153,47 +1142,33 @@ follows the CSV head-to-tail order and `+b = +t × +n` identifies the coupon's
 signed across-gap axis. Reversing line order is therefore a physical change for
 an asymmetric response, not merely a display change.
 
-The viewer's **Display** controls can show axis ticks in meters,
-inches, millimeters, or feet without changing the meter-valued CAD data. The body can be
-drawn as **Solid**, **Solid + edges**, or **Wireframe**, with adjustable
-opacity. **Preview facet detail** limits Matplotlib to 4,000 (Fast), 12,000
-(Balanced), or 30,000 (High) sampled display facets. With **Faster rotation**
-enabled, a body temporarily uses the Fast proxy while it is dragged and then
-returns to the selected detail. A line below the controls reports displayed versus
-source facet counts.
+The viewer's **Display** menu sets the camera, the units of the axes (inches,
+feet, millimeters or meters), and how the body is drawn: **Solid**,
+**Solid + edges** or **Wireframe**. **Arrows** adds the ones described above.
+A body of more than 30,000 facets is drawn with that many, and a wireframe with
+4,000 while it is dragged.
 
 The eyes in the parts list hide parts in the 3-D view only. They do not include or
 exclude a feature from the electromagnetic assembly; that membership is controlled
 only by **Use** in the parts list. A body mesh used for shadowing is likewise kept at full
-physics resolution even if its display is sampled or decimated. Display units, body
-style, opacity, facet detail, and faster rotation never reinterpret an input
-CSV/STL or modify placement validation, shadowing, or the assembled RCS.
+physics resolution even if it is drawn with fewer facets. Nothing under **Display**
+changes an input, the placement checks, shadowing, or the assembled RCS.
 
 A 3-D part at points requires compatible 3-D feature-minus-skin channels (VV, HH, and
 reciprocal cross-polarization), at all azimuths. Line datasets require the TE and TM
 2-D feature-minus-skin responses consumed by line expansion. No "delta" tag or
 declaration is needed: any response with compatible units, conventions, and
-grids is accepted. New assemblies use **General body —
-metadata advisory (default)**. Coherent 3-D body responses can come from any
-solver. Missing, stale, or conflicting convention annotations, solver versions,
-certificates, and manifests do not block the operation. The selected body or
-feature slot supplies the working frame and assumptions; the program never
+grids is accepted. Coherent 3-D body responses can come from any
+solver. A convention that is not stated is assumed from the selected body or feature
+slot and recorded; a stated one that contradicts it is refused. The program never
 conjugates, rephases, or rescales a field merely because an annotation differs.
-**Strict library metadata (optional)** checks host material/stack, curvature,
-surface bindings, and response certificates. **Require certified GHOST BoR
-body** also audits the solver's body-mesh certificate. Saved recipes retain
-their explicit profile.
 
 The `.grim` extension identifies a data container, not the physical role of
 its contents. Assembly checks dimensional units, numerical power/phase
 consistency, polarization channels, and radar axes. A 2-D `sigma_2d`
 response cannot be used directly as a 3-D `sigma_3d` body; a suitable 2-D feature
 delta belongs in a line part for expansion along its placement CSV.
-Optional manifests describe each
-response ID to its installed-minus-clean sign, phase origin, local frame, host
-material and optional stack identity, frequency range, footprint, curvature/conical limits,
-and validation case IDs. These annotations are retained in provenance;
-they become requirements only in an explicitly selected strict profile. Placement skin
+Placement skin
 distance is displayed in inches (stored as meters in recipes); the safe
 controls cap phase error at 90 degrees and provide a one-click reset to the
 1 mm / 15 degree / 15 degree defaults.

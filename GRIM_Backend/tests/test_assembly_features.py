@@ -2033,8 +2033,6 @@ class FullBuild(BuildFiles):
         plan = self.plan(body)
         self.assertLessEqual(set(plan.record_notes), set(plan.validation_warnings))
         notes = " ".join(plan.record_notes)
-        self.assertIn("No library record was found for seam", notes)
-        self.assertIn("taken to share units, axes and origin", notes)
         self.assertRegex(notes, "steps of .*° in azimuth")
         checks = [text for text in plan.validation_warnings if text not in plan.record_notes]
         self.assertEqual(len(checks), 2, checks)
@@ -2098,8 +2096,8 @@ class FullBuild(BuildFiles):
             built[True], built[False] * (1.0 - along ** 2)[:, None],
             atol=2e-3 * np.abs(built[False]).max())
         advice = [" ".join(plans[key].validation_warnings) for key in (False, True)]
-        self.assertIn("Correct slanted looks", advice[0])
-        self.assertNotIn("Correct slanted looks", advice[1])
+        self.assertIn("correct slanted looks", advice[0])
+        self.assertNotIn("correct slanted looks", advice[1])
         record = json.loads(str(load(plans[True].output_path)["feature_provenance_json"]))
         self.assertIn('"slant_correction": true', json.dumps(record))
         sample = ContributionInspector().evaluate(plans[True], GHZ, 45.0, 30.0)
@@ -2197,7 +2195,7 @@ class SlantedLooks(Files):
         say = lambda name, slant, much: [
             f"Line response {name!r}: looks reach {slant} deg from broadside to the line and are not corrected for "
             f"that. If the feature is bare metal, it reads about {much} dB too strong at 60 deg in TE, where the "
-            "error is largest, and Correct slanted looks under its Response model should be on."]
+            "error is largest, and \"Bare metal: correct slanted looks\" should be checked."]
         one, two = say("lower", 90, 13.0), [say("rear", 86, 13.8)[0].replace("in TE", "in TM")]
         self.assertEqual(fields.one_for_all({"lower": one, "rear": [], "front": []}), one)
         together, = fields.one_for_all({"lower": one, "rear": two})

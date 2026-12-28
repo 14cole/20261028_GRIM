@@ -129,8 +129,6 @@ class ContributionInspector:
                 raise InterruptedError("Inspection canceled.")
             if sha256_file(source) != expected:
                 raise ValueError(f"Assembly source changed: {Path(source).name}. Validate again.")
-        if any(Path(path).exists() for path in plan.prepared_absent_paths):
-            raise ValueError("A feature manifest appeared after validation; validate again.")
         key = (plan.prepared_plan_sha256, float(frequency), float(azimuth), float(elevation))
         if key in self.cache:
             self.cache.move_to_end(key)

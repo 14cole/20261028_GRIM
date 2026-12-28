@@ -120,13 +120,9 @@ def prepare_recipe(
         for value in (getattr(plan, "validation_warnings", ()) or ())
         if str(value).strip()
     )
-    values = model.values
-    # Mirror the tab's gate: manifest/certification policies and any workload
-    # threshold crossing require an explicit acknowledgment.
-    strict = bool(values.require_feature_manifests or values.require_body_mesh_certification)
+    # As in the tab, a very large workload has to be accepted.
     review = bool(
-        strict
-        or any(
+        any(
             message.startswith(WORKLOAD_REVIEW_WARNING_PREFIX)
             for message in warnings
         )
@@ -145,8 +141,7 @@ def prepare_recipe(
         source_warnings=(*loaded.source_warnings, *getattr(model, "membership_advisories", ())),
         validation_warnings=warnings,
         review_required=review and bool(warnings),
-        # A strict profile asks for everything to be read and accepted.
-        record_notes=() if strict else tuple(
+        record_notes=tuple(
             str(value).strip() for value in getattr(plan, "record_notes", ()) or ()),
     )
 
@@ -269,7 +264,7 @@ class Vehicle:
         """Add a line expansion: a 2-D response along the lines of a CSV. Returns what was added, in words.
 
         ``response`` is the difference, or with ``without_gap`` the first of the two that GRIM subtracts.
-        ``correct_slant`` is **Correct slanted looks**, for a feature of bare metal.
+        ``correct_slant`` is **Bare metal: correct slanted looks**.
         """
 
         self._parts.add_line(dict(
@@ -313,12 +308,22 @@ class Vehicle:
         """Build the vehicle into ``output`` and save it beside that as ``.assembly.json``.
 
         ``options`` are those of ``run_recipe``. Returns its result, with the paths of the vehicle and
-        of the file with the parts alone.
+        of the file with the parts alone. A build that fails leaves the files of an earlier one as they were.
         """
 
         output = Path(output).expanduser().resolve()
         output = output if output.suffix.lower() == ".grim" else output.with_name(output.name + ".grim")
-        return run_recipe(self.save(output.with_suffix(".assembly.json"), output=output), **options)
+        files = [output.with_suffix(f".assembly.{end}") for end in ("json", "points.csv", "lines.csv")]
+        earlier = [file.read_bytes() if file.is_file() else None for file in files]
+        try:
+            return run_recipe(self.save(files[0], output=output), **options)
+        except BaseException:
+            for file, content in zip(files, earlier):
+                if content is not None:
+                    file.write_bytes(content)
+                elif file.is_file():
+                    file.unlink()
+            raise
 
 
 def _emit(prepared: PreparedRecipe, *, stream=None) -> None:

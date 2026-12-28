@@ -27,7 +27,6 @@ import os
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 import zipfile
-import zlib
 
 # What ``GRIM_Backend.geometry.surface`` reads as the body's surface.
 SURFACE_MESH_SUFFIXES = (".stl", ".facet", ".fac", ".exo", ".e", ".g", ".gen")
@@ -60,11 +59,6 @@ FEATURE_RECIPE_SUFFIX = ".assembly.json"
 # retain size and nanosecond modification-time identity in the manifest.
 FEATURE_RECIPE_HASH_LIMIT_BYTES = 16 * 1024 * 1024
 
-VALIDATION_PROFILES = (
-    ("Require certified GHOST BoR body", "production", False, True, True),
-    ("General body — metadata advisory (default)", "advisory", True, False, False),
-    ("Strict library metadata (optional)", "external", False, True, False),
-)
 DEFAULT_SKIN_TOL_MM = 1.0
 DEFAULT_SKIN_PHASE_TOL_DEG = 15.0
 DEFAULT_NORMAL_TOL_DEG = 15.0
@@ -347,8 +341,6 @@ class FeatureWorkflowAdapter:
     prepare: Callable[..., Any]
     execute: Callable[..., Any]
     preview_inputs: Callable[..., Any]
-    check_surface_binding: Callable[..., Any]
-    write_surface_binding: Callable[..., Any]
     retarget_output: Callable[..., Any]
 
     @classmethod
@@ -368,8 +360,6 @@ class FeatureWorkflowAdapter:
             prepare=module.prepare_feature_assembly,
             execute=module.execute_feature_assembly,
             preview_inputs=module.prepare_feature_input_preview,
-            check_surface_binding=module.check_surface_binding,
-            write_surface_binding=module.write_surface_binding,
             retarget_output=module.retarget_feature_assembly,
         )
 
@@ -427,13 +417,16 @@ def format_study_samples(samples) -> str:
     return ", ".join(f"{value:.12g}" for value in samples)
 
 
-from GRIM_Backend.assembly.gaps import normalize_rings, ring_files, ring_problem
+from GRIM_Backend.assembly.gaps import as_sentence, normalize_rings, ring_files, ring_problem
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files, piece_problem
 from GRIM_Backend.assembly.values import (
+    DamagedResponse,
     FeatureAssemblyValues,
-    damaged_response,
+    in_words,
+    is_there,
     normalize_response_settings,
     parse_body_turn,
+    reading,
 )
 
 
@@ -460,7 +453,7 @@ def _response_summary_cached(path, size, modified):
     import numpy as np
     fields = {}
     with zipfile.ZipFile(path) as archive:
-        for key in ("azimuths", "elevations", "frequencies", "polarizations", "units", "phase_reference", "amplitude_convention", "amplitude_version", "complex_field_domain", "time_convention", "feature_library_manifest_json", MESH_ESTIMATE_KEY):
+        for key in ("azimuths", "elevations", "frequencies", "polarizations", "units", "phase_reference", "amplitude_convention", "amplitude_version", "complex_field_domain", "time_convention", MESH_ESTIMATE_KEY):
             try:
                 member = archive.getinfo(key+".npy")
             except KeyError:
@@ -496,30 +489,18 @@ def response_summary(path, *, base_dir=None):
         return "Choose a response to inspect its stored grid, channels and field frame."
     try:
         source = _resolved_user_path(path, base_dir=base_dir)
-        stat = source.stat()
-        summary = _response_summary_cached(str(source), stat.st_size, stat.st_mtime_ns)
-        manifests = [candidate for candidate in (Path(str(source)+".feature.json"), source.with_suffix(".feature.json")) if candidate.is_file()]
-        if len(manifests) > 1:
-            return summary+"\nConflicting manifest sidecars: keep exactly one."
-        manifest = None
-        if manifests and manifests[0].stat().st_size <= 512*1024:
-            manifest = json.loads(manifests[0].read_text(encoding="utf-8-sig"))
-        elif not manifests:
-            with zipfile.ZipFile(source) as archive:
-                key = "feature_library_manifest_json.npy"
-                if key in archive.namelist() and archive.getinfo(key).file_size <= 512*1024:
-                    import numpy as np
-                    manifest = json.loads(str(np.load(io.BytesIO(archive.read(key)), allow_pickle=False)))
-        if manifest is not None:
-            host = manifest.get("host", {})
-            envelope = manifest.get("applicability", {})
-            summary += f"\nLibrary host: {host.get('material', 'missing')}; stack: {host.get('stack_id', 'unspecified')}"
-            summary += f"\nFootprint radius: {envelope.get('footprint_radius_m', 'missing')} m; validation: {manifest.get('validation', {}).get('status', 'missing')} (source declaration; checked before building)"
-        return summary
-    except zipfile.BadZipFile:
-        return damaged_response(path)
+        try:
+            stat = source.stat()
+        except PermissionError:
+            raise
+        except OSError:             # also on a network drive that is away
+            return f"{Path(path).name} was not found."
+        with reading(source):
+            return _response_summary_cached(str(source), stat.st_size, stat.st_mtime_ns)
+    except (DamagedResponse, PermissionError) as exc:
+        return in_words(exc)
     except Exception as exc:
-        return "Response summary unavailable: "+str(exc)
+        return "Response summary unavailable: "+in_words(exc)
 
 
 def is_estimate(path, *, base_dir=None):
@@ -548,7 +529,8 @@ def solved_mesh(response, chosen="", *, beside=True, base_dir=None):
     try:
         source = _resolved_user_path(response, base_dir=base_dir)
         stat = source.stat()
-        record = _solved_from_cached(str(source), stat.st_size, stat.st_mtime_ns) or {}
+        with reading(source):
+            record = _solved_from_cached(str(source), stat.st_size, stat.st_mtime_ns) or {}
         files = [_resolved_user_path(chosen, base_dir=base_dir)] if chosen else []
         if beside:
             files.append(source.with_name(str(record["mesh"])))
@@ -556,7 +538,7 @@ def solved_mesh(response, chosen="", *, beside=True, base_dir=None):
             if mesh.is_file() and hashlib.sha256(mesh.read_bytes()).hexdigest() == record["mesh_sha256"]:
                 return dict(mesh=str(mesh), units=str(record["mesh_units"]),
                             flip_normals=bool(record["flip_normals"]))
-    except (KeyError, OSError, ValueError, zipfile.BadZipFile):
+    except (KeyError, OSError, ValueError):
         pass
     return None
 
@@ -593,19 +575,6 @@ class BaseGrimPreflight:
         return (f"the body file holds only {', '.join(self.polarizations)}. "
                 + ("Points and lines also need " if placed else "It also needs ")
                 + ", ".join(missing))
-
-
-@dataclass(frozen=True)
-class SurfaceBindingReadiness:
-    """Cheap UI state for an explicitly checked external-body binding."""
-
-    code: str
-    message: str
-    ready: bool
-    required: bool
-    external_body: bool
-    sidecar_path: Path | None = None
-    identity_key: tuple[Any, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -972,7 +941,7 @@ def _preflight_base_grim_zip(
     del size, mtime_ns  # Values deliberately participate in the cache key.
     path = Path(resolved_path)
     try:
-        with zipfile.ZipFile(path, "r") as archive:
+        with reading(path), zipfile.ZipFile(path, "r") as archive:
             members = {
                 Path(name).stem: name
                 for name in archive.namelist()
@@ -991,13 +960,8 @@ def _preflight_base_grim_zip(
                 with suppress(ValueError):  # Preparing the build reports an unreadable axis.
                     polarizations = tuple(map(str, np.load(io.BytesIO(
                         archive.read(members["polarizations"])), allow_pickle=False).ravel()))
-    except (OSError, EOFError, MemoryError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error):
-        return BaseGrimPreflight(
-            False,
-            False,
-            False,
-            damaged_response(path),
-        )
+    except DamagedResponse as exc:
+        return BaseGrimPreflight(False, False, False, str(exc))
     missing = sorted(_BASE_GRIM_REQUIRED_KEYS - keys) + _missing_base_grim_samples(keys)
     if missing:
         return BaseGrimPreflight(
@@ -1038,25 +1002,11 @@ def _preflight_base_grim_zip(
             keys,
         )
     embedded_bor = bool(has_rho and has_z and has_requested_grid)
-    if embedded_bor:
-        summary = (
-            "This file holds its body shape, so no mesh is needed."
-        )
-    elif has_rho and has_z:
-        summary = (
-            "The body profile in this file lacks the requested radar-grid record; provide a "
-            "matching surface mesh or solve the body again."
-        )
-    else:
-        summary = (
-            "This file holds no body shape. Choose its surface mesh to place "
-            "points and lines on it."
-        )
     return BaseGrimPreflight(
         True,
         embedded_bor,
         not embedded_bor,
-        summary,
+        "",
         keys,
         azimuth_count=int(axis_counts.get("azimuths", 0)),
         elevation_count=int(axis_counts.get("elevations", 0)),
@@ -1090,9 +1040,11 @@ def preflight_base_grim(
         return _preflight_base_grim_zip(
             str(path.resolve()), int(stat.st_size), int(stat.st_mtime_ns)
         )
-    except OSError as exc:
+    except PermissionError as exc:
+        return BaseGrimPreflight(False, False, False, in_words(exc))
+    except Exception as exc:
         return BaseGrimPreflight(
-            False, False, False, f"Clean-body preflight failed: {exc}"
+            False, False, False, f"Clean-body preflight failed: {in_words(exc)}"
         )
 
 
@@ -1186,7 +1138,7 @@ def _fingerprint_file(
 
     resolved = _resolved_user_path(value, base_dir=base_dir)
     key = _path_key(resolved)
-    if not resolved.is_file():
+    if not is_there(resolved):
         return _FileFingerprint(resolved_path=key, exists=False)
 
     if not include_hash:
@@ -1220,19 +1172,6 @@ def _fingerprint_file(
                 sha256=digest.hexdigest(),
             )
     raise RuntimeError(f"Input changed while it was being read: {resolved}")
-
-
-def _surface_binding_sidecar_path(
-    surface_mesh: Any,
-    *,
-    base_dir: Any = None,
-) -> Path | None:
-    """Return the backend's canonical ``<surface>.assembly.json`` path."""
-
-    if not _clean_path(surface_mesh):
-        return None
-    resolved = _resolved_user_path(surface_mesh, base_dir=base_dir)
-    return Path(str(resolved) + ".assembly.json")
 
 
 def _surface_preview_identity_key(
@@ -1300,186 +1239,6 @@ def _surface_dimensions_summary(
             else " = " + format_triplet(value / UNIT_SCALE_M["inches"] for value in spans_m) + " in"
         )
         + " (along x, y, z)"
-    )
-
-
-def _surface_binding_identity_key(
-    base_grim: Any,
-    surface_mesh: Any,
-    surface_units: Any,
-    *,
-    base_dir: Any = None,
-) -> tuple[Any, ...] | None:
-    """Stat-only cache key; this deliberately never hashes large body files."""
-
-    sidecar = _surface_binding_sidecar_path(surface_mesh, base_dir=base_dir)
-    if sidecar is None:
-        return None
-    fingerprints = (
-        _fingerprint_file(base_grim, base_dir=base_dir, include_hash=False),
-        _fingerprint_file(surface_mesh, base_dir=base_dir, include_hash=False),
-        _fingerprint_file(sidecar, include_hash=False),
-    )
-    return (
-        str(surface_units).strip(),
-        *(
-            (
-                value.resolved_path,
-                value.exists,
-                value.size,
-                value.mtime_ns,
-                value.ctime_ns,
-            )
-            for value in fingerprints
-        ),
-    )
-
-
-def assess_surface_binding_readiness(
-    *,
-    base_grim: Any,
-    surface_mesh: Any,
-    surface_units: Any,
-    production_profile: bool,
-    base_dir: Any = None,
-    checked_key: tuple[Any, ...] | None = None,
-    checked_binding: Mapping[str, Any] | None = None,
-    error_key: tuple[Any, ...] | None = None,
-    check_error: str = "",
-) -> SurfaceBindingReadiness:
-    """Describe binding readiness without content-hashing from a GUI refresh.
-
-    Exact base/surface hashes are intentionally delegated to the explicit
-    backend Check/Bind actions. A matching stat key means that explicit check
-    still describes the same selected paths, units, and sidecar bytes.
-    """
-
-    required = bool(production_profile)
-    preflight = preflight_base_grim(base_grim, base_dir=base_dir)
-    if not preflight.valid:
-        return SurfaceBindingReadiness(
-            "waiting",
-            "Select a valid clean-body GRIM before checking binding integrity.",
-            ready=not required,
-            required=False,
-            external_body=False,
-        )
-    if preflight.embedded_bor:
-        return SurfaceBindingReadiness(
-            "not_required",
-            "✓ Embedded BoR geometry is self-bound; no external surface "
-            "binding is required.",
-            ready=True,
-            required=False,
-            external_body=False,
-        )
-
-    surface_path = (
-        _resolved_user_path(surface_mesh, base_dir=base_dir)
-        if _clean_path(surface_mesh)
-        else None
-    )
-    sidecar = _surface_binding_sidecar_path(surface_mesh, base_dir=base_dir)
-    if (
-        surface_path is None
-        or not surface_path.is_file()
-        or surface_path.suffix.casefold() not in SURFACE_MESH_SUFFIXES
-    ):
-        return SurfaceBindingReadiness(
-            "waiting",
-            "Choose the matching surface mesh before checking body-binding "
-            "integrity.",
-            ready=not required,
-            required=required,
-            external_body=True,
-            sidecar_path=sidecar,
-        )
-    selected_units = str(surface_units or "").strip()
-    if selected_units not in UNIT_SCALE_M:
-        message = (
-            "Choose the physical units of the selected surface mesh before "
-            "checking body-binding integrity."
-            if not selected_units
-            else f"Unsupported surface mesh units: {selected_units!r}."
-        )
-        return SurfaceBindingReadiness(
-            "waiting",
-            message,
-            ready=not required,
-            required=required,
-            external_body=True,
-            sidecar_path=sidecar,
-        )
-    if sidecar is None or not sidecar.is_file():
-        return SurfaceBindingReadiness(
-            "missing" if required else "optional",
-            f"✗ Binding missing — the strict checks require {surface_path.name}.assembly.json."
-            if required
-            else "None recorded. Only the optional strict checks need one.",
-            ready=not required,
-            required=required,
-            external_body=True,
-            sidecar_path=sidecar,
-        )
-    try:
-        identity = _surface_binding_identity_key(
-            base_grim,
-            surface_mesh,
-            surface_units,
-            base_dir=base_dir,
-        )
-    except OSError as exc:
-        return SurfaceBindingReadiness(
-            "invalid",
-            f"✗ Binding status could not be read: {exc}",
-            ready=not required,
-            required=required,
-            external_body=True,
-            sidecar_path=sidecar,
-        )
-    if error_key == identity and str(check_error).strip():
-        return SurfaceBindingReadiness(
-            "invalid",
-            "✗ Binding is stale or invalid: " + str(check_error).strip(),
-            ready=not required,
-            required=required,
-            external_body=True,
-            sidecar_path=sidecar,
-            identity_key=identity,
-        )
-    if checked_key == identity and isinstance(checked_binding, Mapping):
-        geometry = str(checked_binding.get("geometry_id", "")).strip()
-        case_id = str(checked_binding.get("attestation_case_id", "")).strip()
-        return SurfaceBindingReadiness(
-            "valid",
-            f"✓ Integrity-checked reviewed binding — geometry {geometry}; "
-            f"attested registration case {case_id}.",
-            ready=True,
-            required=required,
-            external_body=True,
-            sidecar_path=sidecar,
-            identity_key=identity,
-        )
-    if checked_key is not None or error_key is not None:
-        message = (
-            "⚠ Binding check is stale — the body, mesh, units, or sidecar changed. "
-            "Click Check binding integrity again."
-        )
-        code = "stale"
-    else:
-        message = (
-            "○ Binding found but not checked for the current body, mesh, and units. "
-            "Click Check binding integrity before Production validation."
-        )
-        code = "unchecked"
-    return SurfaceBindingReadiness(
-        code,
-        message,
-        ready=not required,
-        required=required,
-        external_body=True,
-        sidecar_path=sidecar,
-        identity_key=identity,
     )
 
 
@@ -2079,11 +1838,11 @@ class FeatureAssemblyFormModel:
         for ring in normalize_rings(values.rings):
             problem = ring["enabled"] and ring_problem(ring, base_dir=values.base_dir)
             if problem:
-                raise ValueError(problem[0].upper() + problem[1:] + ".")
+                raise ValueError(as_sentence(problem))
         for piece in normalize_pieces(values.pieces):
             problem = piece["enabled"] and self.piece_problem(piece)
             if problem:
-                raise ValueError(problem[0].upper() + problem[1:] + ".")
+                raise ValueError(as_sentence(problem))
         if not _clean_path(values.output_grim):
             raise ValueError("Choose an output GRIM file.")
 
@@ -2147,7 +1906,7 @@ class FeatureAssemblyFormModel:
             values.skin_phase_tol_deg, "Skin phase tolerance"
         )
         if skin > 0.1:
-            raise ValueError("Skin distance tolerance must not exceed 3.93700787402 in.")
+            raise ValueError("Skin distance tolerance must not exceed 3.937 in.")
         if not 0.0 < phase <= 90.0:
             raise ValueError(
                 "Skin phase tolerance must be above 0 and at most 90 degrees."
@@ -2163,16 +1922,6 @@ class FeatureAssemblyFormModel:
         parse_body_turn(values.body_turn_deg)
         if values.shadow_bias_m is not None:
             _require_finite_nonnegative(values.shadow_bias_m, "Shadow bias")
-        if values.require_body_mesh_certification and (
-            values.allow_legacy_base_metadata
-            or not values.require_feature_manifests
-        ):
-            raise ValueError(
-                "Certified-body Production validation also requires strict "
-                "base metadata and certified feature manifests. Choose the "
-                "Production profile again or use the explicit External/HPC "
-                "profile."
-            )
         self._validate_output_target()
 
     def build_request(self, service: Any) -> Any:
@@ -2226,15 +1975,6 @@ class FeatureAssemblyFormModel:
             skin_tol_m=float(values.skin_tol_m),
             skin_phase_tol_deg=float(values.skin_phase_tol_deg),
             normal_tol_deg=float(values.normal_tol_deg),
-            allow_legacy_base_metadata=bool(
-                values.allow_legacy_base_metadata
-            ),
-            require_feature_manifests=bool(
-                values.require_feature_manifests
-            ),
-            require_body_mesh_certification=bool(
-                values.require_body_mesh_certification
-            ),
             base_dir=values.base_dir,
         )
 
@@ -2278,9 +2018,6 @@ class FeatureAssemblyFormModel:
             float(values.skin_tol_m),
             float(values.skin_phase_tol_deg),
             float(values.normal_tol_deg),
-            bool(values.allow_legacy_base_metadata),
-            bool(values.require_feature_manifests),
-            bool(values.require_body_mesh_certification),
             (
                 _path_key(Path(values.base_dir).expanduser().resolve())
                 if _clean_path(values.base_dir)
@@ -2292,54 +2029,33 @@ class FeatureAssemblyFormModel:
             path_signature(values.output_grim, output=True),
         )
 
+    def files_in_use(self) -> list[tuple[str, str]]:
+        """(role, path) of the body's files and of those of the parts in use."""
+
+        values = self.values
+        files = [
+            ("base", values.base_grim),
+            ("surface", values.surface_mesh),
+            ("point CSV", values.point_locations_csv),
+            ("line CSV", values.line_locations_csv),
+            *((f"point:{name}", values.point_datasets.get(name)) for name in self.active_point_dataset_ids()),
+            *((f"line:{name}", values.line_datasets.get(name)) for name in self.active_line_dataset_ids()),
+            *((f"gap:{which}", path) for which, path in ring_files(self.active_rings())),
+            *((f"part:{name}", path) for name, path in piece_files(self.active_pieces())),
+        ]
+        return [(role, path) for role, path in ((role, _clean_path(path)) for role, path in files) if path]
+
     def _source_fingerprints(
         self,
     ) -> tuple[tuple[str, _FileFingerprint], ...]:
-        values = self.values
         # The prepared backend plan already hashes exact source bytes and
         # verifies them again immediately before atomic publication. Re-reading
         # multi-GB GRIM/STL inputs in the GUI cache added no correctness and
         # could dominate Validate -> Build latency; stat identity is sufficient
         # to decide whether to reuse the plan optimistically.
-        sources: list[tuple[str, str, bool]] = [
-            ("base", _clean_path(values.base_grim), False),
-            ("surface", _clean_path(values.surface_mesh), False),
-            ("point CSV", _clean_path(values.point_locations_csv), False),
-            ("line CSV", _clean_path(values.line_locations_csv), False),
-        ]
-        sources.extend(
-            (
-                f"point:{dataset_id}",
-                _clean_path(values.point_datasets.get(dataset_id)),
-                False,
-            )
-            for dataset_id in self.active_point_dataset_ids()
-        )
-        sources.extend(
-            (
-                f"line:{dataset_id}",
-                _clean_path(values.line_datasets.get(dataset_id)),
-                False,
-            )
-            for dataset_id in self.active_line_dataset_ids()
-        )
-        sources.extend(
-            (f"gap:{which}", _clean_path(path), False) for which, path in ring_files(self.active_rings())
-        )
-        sources.extend(
-            (f"part:{name}", _clean_path(path), False) for name, path in piece_files(self.active_pieces())
-        )
         return tuple(
-            (
-                label,
-                _fingerprint_file(
-                    path,
-                    base_dir=values.base_dir,
-                    include_hash=include_hash,
-                ),
-            )
-            for label, path, include_hash in sources
-            if path
+            (role, _fingerprint_file(path, base_dir=self.values.base_dir, include_hash=False))
+            for role, path in self.files_in_use()
         )
 
     @staticmethod
@@ -2369,11 +2085,13 @@ class FeatureAssemblyFormModel:
                 "Placement validation canceled; no reviewed plan was retained."
             )
         try:
-            plan = adapter.prepare(
-                request,
-                cancel_check=cancel_check,
-                progress_callback=progress_callback,
-            )
+            with reading(*(_resolved_user_path(path, base_dir=self.values.base_dir) for role, path in self.files_in_use()
+                           if role not in ("surface", "point CSV", "line CSV"))):
+                plan = adapter.prepare(
+                    request,
+                    cancel_check=cancel_check,
+                    progress_callback=progress_callback,
+                )
         except InterruptedError:
             self.invalidate_prepared_plan()
             raise

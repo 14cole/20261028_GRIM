@@ -47,7 +47,7 @@ class AssemblyWorkflowMixin:
         path,_ = QFileDialog.getSaveFileName(self,'Save new variant',str(default),'Assembly recipe (*.assembly.json)')
         if path:
             try: self.create_variant_path(path,name)
-            except Exception as exc: self._show_error(str(exc))
+            except Exception as exc: self._show_error(exc)
 
     def _go_to_requirement(self, label):
         """Open the settings that the message is about."""
@@ -61,7 +61,6 @@ class AssemblyWorkflowMixin:
             'Clean-body response': (body, self.base_picker), 'Surface mesh': (body, self.surface_picker),
             'Body turn valid': (body, self.body_turn),
             'Surface mesh units': (body, self.surface_units),
-            'Reviewed solve ↔ mesh binding': (body, self.check_surface_binding_button),
             'Placement coordinate units': (None, self.coordinate_units),
             'Output response selected': (None, self.output_picker),
             'Validation warnings reviewed': (review, self.validation_warning_ack),

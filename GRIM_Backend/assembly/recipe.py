@@ -158,11 +158,6 @@ def feature_assembly_recipe_payload(
         "skin_tol_m": float(values.skin_tol_m),
         "skin_phase_tol_deg": float(values.skin_phase_tol_deg),
         "normal_tol_deg": float(values.normal_tol_deg),
-        "allow_legacy_base_metadata": bool(values.allow_legacy_base_metadata),
-        "require_feature_manifests": bool(values.require_feature_manifests),
-        "require_body_mesh_certification": bool(
-            values.require_body_mesh_certification
-        ),
         # Every effective path above is rebased to this recipe directory.
         "base_dir": ".",
         "point_datasets": {
@@ -359,9 +354,6 @@ def read_feature_assembly_recipe(
         "skin_tol_m",
         "skin_phase_tol_deg",
         "normal_tol_deg",
-        "allow_legacy_base_metadata",
-        "require_feature_manifests",
-        "require_body_mesh_certification",
         "base_dir",
         "point_datasets",
         "line_datasets",
@@ -394,13 +386,7 @@ def read_feature_assembly_recipe(
             raise ValueError(f"Assembly recipe {key} must be a path string.")
     if any(
         not isinstance(raw_values[key], bool)
-        for key in (
-            "flip_surface_normals",
-            "shadow",
-            "allow_legacy_base_metadata",
-            "require_feature_manifests",
-            "require_body_mesh_certification",
-        )
+        for key in ("flip_surface_normals", "shadow")
     ):
         raise ValueError("Assembly recipe boolean settings must be true or false.")
     coordinate_units = str(raw_values["coordinate_units"])
@@ -421,7 +407,7 @@ def read_feature_assembly_recipe(
     )
     if skin_tol > 0.1:
         raise ValueError(
-            "Assembly recipe skin distance tolerance must not exceed 3.93700787402 in."
+            "Assembly recipe skin distance tolerance must not exceed 3.937 in."
         )
     if not 0.0 < phase_tol <= 90.0:
         raise ValueError(
@@ -464,11 +450,8 @@ def read_feature_assembly_recipe(
         skin_tol_m=skin_tol,
         skin_phase_tol_deg=phase_tol,
         normal_tol_deg=normal_tol,
-        allow_legacy_base_metadata=raw_values["allow_legacy_base_metadata"],
         **{key: parse_study_samples(raw_values[key]) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
         body_turn_deg=parse_body_turn(raw_values["body_turn_deg"]),
-        require_feature_manifests=raw_values["require_feature_manifests"],
-        require_body_mesh_certification=raw_values["require_body_mesh_certification"],
         base_dir=None,
         point_datasets={
             dataset_id: _recipe_absolute_path(value, recipe_dir=recipe_dir)

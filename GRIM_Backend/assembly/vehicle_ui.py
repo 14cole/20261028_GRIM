@@ -21,6 +21,7 @@ from .gaps import (
 )
 from .line_points import csv_kind
 from .pieces import placed_problem
+from .values import IN_USE, LINE_RESPONSE_DEFAULTS, damaged_response, in_words, is_there
 
 REVIEW = ("review", "")
 DIFFERENCES = {"difference", "parts only"}      # traits of a response that holds only what is added
@@ -107,9 +108,10 @@ class VehicleAssemblyUiMixin:
         from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QPushButton
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
         from .model import UNIT_CHOICES
+        from .panel import _Title
 
         row = QHBoxLayout()
-        self.vehicle_title = QLabel("Vehicle", self)
+        self.vehicle_title = _Title("New vehicle", self)
         self.vehicle_title.setObjectName("featurePanelIntro")
         row.addWidget(self.vehicle_title, 1)
         units_label = QLabel("Units", self)
@@ -314,10 +316,15 @@ class VehicleAssemblyUiMixin:
             file_filter="GRIM response (*.grim);;All files (*)", allow_loaded_dataset=True, parent=host)
         response.setToolTip("What this part adds: the solution with it less the one without it.")
         response.editing_finished.connect(lambda: self._part_response_chosen(kind))
-        stand_up = None
+        stand_up = bare_metal = model = None
+        advanced = {}
         if kind == "line":
             form.addRow("Points CSV:", points)
             form.addRow("2-D response:", response)
+            bare_metal = QCheckBox("Bare metal: correct slanted looks", host)
+            bare_metal.setToolTip("Not for coated or filled features.")
+            bare_metal.toggled.connect(lambda on: self._change_part_settings(kind, slant_correction=on))
+            form.addRow("", bare_metal)
         else:
             form.addRow("3-D response:", response)
             stand_up = StandUpChoice(host)
@@ -360,15 +367,12 @@ class VehicleAssemblyUiMixin:
             model.activated.connect(
                 lambda _index: self._change_part_settings(kind, one_sided=bool(model.currentData())))
             form.addRow("Seen from:", model)
-        else:
-            model = QPushButton(host)
-            model.setToolTip("How the 2-D response is turned into a 3-D one.")
-            model.clicked.connect(lambda: self._edit_part_response_model(kind))
-            form.addRow("Response model:", model)
         info = QLabel(host)
         info.setWordWrap(True)
         info.setObjectName("featureHint")
         form.addRow(info)
+        if kind == "line":
+            advanced = self._build_line_advanced(form, host)
         layout.addWidget(host)
         unread = QLabel(f"The {kind}s of this vehicle can't be read. Remove them, and add them again from "
                         "their CSVs.", page)
@@ -381,7 +385,36 @@ class VehicleAssemblyUiMixin:
             "form": host, "csv": points, "response": response, "placement": placement,
             "single": single, "notice": notice, "fix": fix, "mirror": mirror, "flip": flip, "lines": lines,
             "model": model, "info": info, "unread": unread, "stand_up": stand_up,
+            "bare_metal": bare_metal, "advanced": advanced,
         }
+
+    def _build_line_advanced(self, form, host):
+        """How a 2-D response is turned into a 3-D one: the box of each setting."""
+
+        from PySide6.QtWidgets import QFormLayout, QWidget
+
+        from .panel import _DisclosureSection, _ExactBox
+
+        section = self.line_advanced_section = _DisclosureSection("Advanced", host)
+        content = QWidget(section)
+        rows = QFormLayout(content)
+        rows.setContentsMargins(0, 0, 0, 0)
+        boxes = {}
+        for key, label, lowest, highest, hint in (
+                ("psi_tm_deg", "TM phase:", -36000.0, 36000.0, "0° for a file that is converted to 3-D already."),
+                ("psi_te_deg", "TE phase:", -36000.0, 36000.0, ""),
+                ("grazing_taper_deg", "Fade toward edge-on:", 0.0, 360.0,
+                 "Weakens the line when seen less than this above the skin.")):
+            box = boxes[key] = _ExactBox(lowest, highest, "°", content)
+            box.setKeyboardTracking(False)      # a number that is still being typed changes nothing
+            box.setToolTip(hint)
+            box.valueChanged.connect(
+                lambda value, key=key: self._change_part_settings("line", **{key: value}))
+            rows.addRow(label, box)
+        section.addWidget(content)
+        section.header.clicked.connect(lambda opened: opened and self._reveal(box))
+        form.addRow(section)
+        return boxes
 
     def _build_next_step_bar(self, outer):
         from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton
@@ -683,9 +716,16 @@ class VehicleAssemblyUiMixin:
             controls["stand_up"].setVisible(lies or standing)
             controls["stand_up"].setEnabled(unlocked)
         else:
-            words, in_full = mapping.line_model_words(name)
-            controls["model"].setText(words)
-            controls["model"].setToolTip(in_full)
+            shown = {**LINE_RESPONSE_DEFAULTS, **settings}
+            for control in (controls["bare_metal"], *controls["advanced"].values()):
+                control.blockSignals(True)
+                control.setEnabled(unlocked)
+            controls["bare_metal"].setChecked(shown["slant_correction"])
+            for key, box in controls["advanced"].items():
+                if box.value() != round(shown[key], box.decimals()):
+                    box.setValue(shown[key])
+            for control in (controls["bare_metal"], *controls["advanced"].values()):
+                control.blockSignals(False)
 
     def _list_lines(self, table, name, settings, offsets):
         """Where each line of the part starts and ends, those in use; a mirror image is not listed."""
@@ -715,7 +755,7 @@ class VehicleAssemblyUiMixin:
                 self.use_points(kind, name, path)
         except Exception as exc:
             picker.set_path(before)
-            self._show_error(str(exc))
+            self._show_error(exc)
         else:
             picker.set_path(self.points_source(kind, name))
 
@@ -731,19 +771,19 @@ class VehicleAssemblyUiMixin:
             else:
                 self.move_onto_surface(kind, name)
         except Exception as exc:
-            self._show_error(str(exc))
+            self._show_error(exc)
 
     # ---- on the surface or not ---------------------------------------------
 
     def event(self, event):
-        """The body's files or a CSV may have been changed in another program when the window is used again."""
+        """When the window is used again, files may have been changed in another program, or be there again."""
 
         from PySide6.QtCore import QEvent, QTimer
         if event.type() == QEvent.WindowActivate and hasattr(self, "build_button"):
             if self.changed_sources() != self._changed_sources:
                 QTimer.singleShot(0, self._update_workflow_readiness)
-            if self.body_files_changed():
-                QTimer.singleShot(0, self._read_body_files_again)
+            if self.files_changed():
+                QTimer.singleShot(0, self._read_files_again)
         return super().event(event)
 
     def surface_offsets(self):
@@ -775,8 +815,8 @@ class VehicleAssemblyUiMixin:
         return list(found.items())
 
     def _narrow_responses(self):
-        """(part key, what to do) for the parts in use whose response lacks a frequency of the body, or can't
-        be used as **Stand it up** is set."""
+        """(part key, what to do) for the parts in use whose response is another kind of file, lacks a frequency
+        of the body, or can't be used as **Stand it up** is set."""
 
         values = self.model.values
         wanted = values.study_frequencies_ghz or frequencies_ghz(values.base_grim, base_dir=values.base_dir)
@@ -785,8 +825,14 @@ class VehicleAssemblyUiMixin:
                     ("point", self.model.active_point_dataset_ids(), values.point_datasets),
                     ("line", self.model.active_line_dataset_ids(), values.line_datasets))
                 for name in names
-                if (problem := frequency_problem(files.get(name, ""), wanted, base_dir=values.base_dir)
+                if (problem := self._ending_problem(files.get(name, ""))
+                    or frequency_problem(files.get(name, ""), wanted, base_dir=values.base_dir)
                     or kind == "point" and self._lying_problem(name))]
+
+    def _ending_problem(self, file):
+        there = file and is_there(_resolved_user_path(file, base_dir=self.model.values.base_dir))
+        return f"choose a response that ends in .grim; {Path(file).name} does not" if (
+            there and not file.lower().endswith(".grim")) else ""
 
     def _lying_problem(self, name):
         values = self.model.values
@@ -845,11 +891,6 @@ class VehicleAssemblyUiMixin:
 
         used = [axis for kind in ("point", "line") for axis in self.model.mirror_axes(kind).values()]
         return used[-1] if used else self._last_mirror_axis
-
-    def _edit_part_response_model(self, kind):
-        if self._selected_part[0] == kind and self._selected_part[1]:
-            self._mapping_editor(kind).edit_response_settings(self._selected_part[1])
-            self._refresh_vehicle_ui()
 
     def _browse_selected_part(self):
         kind, name = self._selected_part
@@ -914,7 +955,7 @@ class VehicleAssemblyUiMixin:
             else:
                 self._clear_placement_csv(kind)
         except Exception as exc:
-            self._show_error(str(exc))
+            self._show_error(exc)
 
     # ---- the body from the PO solver ---------------------------------------
 
@@ -928,7 +969,7 @@ class VehicleAssemblyUiMixin:
         try:
             self._ensure_vehicle_editable()
         except ValueError as exc:
-            self._show_error(str(exc))
+            self._show_error(exc)
             return False
         before, name = self.base_picker.path(), Path(solved["response"]).name
         if not self._may_replace_body(solved["response"]):
@@ -1008,13 +1049,11 @@ class VehicleAssemblyUiMixin:
             if self._active_kind in ("preview", "build"):
                 self._ensure_vehicle_editable()
         except ValueError as exc:
-            self._show_error(str(exc))
+            self._show_error(exc)
             return
         if not self._waiting_files:
             self._csv_errors.clear()
         kinds, files = {}, [str(path) for path in files]
-        bindings = {(path + FEATURE_RECIPE_SUFFIX).casefold() for path in files}
-        files = [path for path in files if path.casefold() not in bindings]     # found beside their mesh
         for path in files:
             name = path.casefold()
             kinds.setdefault(
@@ -1071,8 +1110,8 @@ class VehicleAssemblyUiMixin:
         """Show why something was not done. While dropped files are taken it is said at the end once more."""
 
         if self._using_files:
-            self._drop_problems.append(str(problem))
-        self._show_error(str(problem))
+            self._drop_problems.append(in_words(problem))
+        self._show_error(problem)
 
     @staticmethod
     def _which_one(what, paths):
@@ -1095,7 +1134,7 @@ class VehicleAssemblyUiMixin:
     def _refuse_csv(self, exc):
         """The responses that come with a CSV need to know that it could not be read."""
 
-        self._csv_errors.append(str(exc))
+        self._csv_errors.append(in_words(exc))
         raise exc
 
     def _with_their_points(self, tables, responses):
@@ -1235,6 +1274,9 @@ class VehicleAssemblyUiMixin:
         pieces = [("piece", piece["name"]) for piece in self.model.values.pieces]
         for path in paths:
             name, summary = Path(path).name, response_summary(path)
+            if IN_USE in summary or summary == damaged_response(path):
+                misfits.append(summary)
+                continue
             flat, solid = "Quantity: sigma_2d" in summary, "Quantity: sigma_3d" in summary
             traits = response_traits(path)
             difference = bool(traits & DIFFERENCES)
@@ -1304,7 +1346,7 @@ class VehicleAssemblyUiMixin:
                 else:
                     self.add_piece(path)
             except (OSError, ValueError) as exc:
-                misfits.append(str(exc))
+                misfits.append(in_words(exc))
         if around:                      # the round body with a gap around it, and without it
             self.add_ring(*sort_pair(around))
         if 1 <= len(flats) <= 2:
@@ -1347,7 +1389,7 @@ class VehicleAssemblyUiMixin:
             self.place_piece(name, path)
         except Exception as exc:
             self._refresh_vehicle_ui()
-            self._show_error(str(exc))
+            self._show_error(exc)
 
     def _piece_problems(self):
         """(part key, what to do) for every 3-D part that is in use and incomplete."""
