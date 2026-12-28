@@ -776,14 +776,14 @@ class VehicleAssemblyUiMixin:
     # ---- on the surface or not ---------------------------------------------
 
     def event(self, event):
-        """The body's files or a CSV may have been changed in another program when the window is used again."""
+        """When the window is used again, files may have been changed in another program, or be there again."""
 
         from PySide6.QtCore import QEvent, QTimer
         if event.type() == QEvent.WindowActivate and hasattr(self, "build_button"):
             if self.changed_sources() != self._changed_sources:
                 QTimer.singleShot(0, self._update_workflow_readiness)
-            if self.body_files_changed():
-                QTimer.singleShot(0, self._read_body_files_again)
+            if self.files_changed():
+                QTimer.singleShot(0, self._read_files_again)
         return super().event(event)
 
     def surface_offsets(self):

@@ -13,8 +13,9 @@ fasteners and seams, for the tab and for a script.
 
 - **The parts list** holds the whole vehicle, one row per part: its color in the
   3-D view, how many are placed, its response file, and ✓ or ● when something is
-  still missing. Rest the pointer on ● to read what. Uncheck **Use** to leave a
-  part out. The eye only [hides it in the 3-D view](#hiding-parts).
+  still missing. Rest the pointer on ● to read what. A file that is back, such as
+  on a network drive, is noticed when you return to GRIM's window. Uncheck **Use**
+  to leave a part out. The eye only [hides it in the 3-D view](#hiding-parts).
 - **Click a part**, in the list or in the 3-D view, to see only its settings below
   the list. **Remove** is there too. **More options** holds what most vehicles
   never need.
