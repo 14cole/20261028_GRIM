@@ -7,8 +7,6 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from ghost_backend.geometry.line_visibility import LineVisibility
-from ghost_backend.geometry.occlusion import PackedVisibility, visible_query_adapter
 
 C0 = 299792458.0
 
@@ -17,8 +15,6 @@ C0 = 299792458.0
 # body of revolution, solved exactly, keep their response down to a few degrees
 # above the skin, where a 10 deg fade makes them 10 to 18 dB too weak.
 GRAZING_TAPER_DEG = 0.0
-# What applied before, still used for records that state no value of their own.
-LEGACY_GRAZING_TAPER_DEG = 10.0
 # A face counts as lit when look . normal exceeds this. An exactly edge-on look
 # gives a rounding error of either sign there, which must not light the feature.
 EDGE_ON = 1e-9
@@ -33,7 +29,6 @@ NATIVE_2D_B = "native_2d_B"
 ELECTRIC_LINE = "electric_line"
 PSI_VV_DEG = 0.0   # 2-D TE (magnetic axial scalar) -> 3-D electric field
 PSI_HH_DEG = 180.0 # 2-D TM (electric axial scalar) -> 3-D electric field
-LEGACY_PHASE_MAPPING_DEG = (166.9, -9.2)  # Explicit historical reproduction only.
 
 
 def line_phase_mapping(convention=NATIVE_2D_B, psi_tm_deg=None, psi_te_deg=None):
@@ -196,52 +191,6 @@ class SeamCoefficients:
             _blend(self.dA_tm.real) + 1j * _blend(self.dA_tm.imag),
             _blend(self.dA_te.real) + 1j * _blend(self.dA_te.imag),
         )
-
-
-def read_perimeter_txt(path: 'str', scale: 'float' = 1.0) -> 'np.ndarray':
-    """Read a segmented perimeter file: one segment per line,
-
-        x1 y1 z1 x2 y2 z2
-
-    Returns an (n_seg, 2, 3) array.  Blank lines and '#' comments are skipped.
-    Segments are checked for head-to-tail continuity; a chain whose last point
-    returns to its first is a closed loop (a door outline).
-    """
-    scale = float(scale)
-    if not math.isfinite(scale) or scale <= 0.0:
-        raise ValueError("Perimeter scale must be a positive finite value.")
-    segs: 'List[List[float]]' = []
-    with open(path, "r") as fh:
-        for lineno, raw in enumerate(fh, 1):
-            line = raw.split("#", 1)[0].strip()
-            if not line:
-                continue
-            parts = line.replace(",", " ").split()
-            if len(parts) != 6:
-                raise ValueError(f"{path}:{lineno}: expected 6 numbers "
-                                 f"(x1 y1 z1 x2 y2 z2), got {len(parts)}.")
-            try:
-                values = [float(p) * scale for p in parts]
-            except ValueError as exc:
-                raise ValueError(
-                    f"{path}:{lineno}: perimeter coordinates must be numeric."
-                ) from exc
-            if not all(math.isfinite(value) for value in values):
-                raise ValueError(
-                    f"{path}:{lineno}: perimeter coordinates must be finite."
-                )
-            segs.append(values)
-    if not segs:
-        raise ValueError(f"{path}: no segments found.")
-    arr = np.asarray(segs, dtype=float).reshape(len(segs), 2, 3)
-    span = float(np.max(np.abs(arr))) or 1.0
-    for i in range(len(arr) - 1):
-        gap = float(np.linalg.norm(arr[i, 1] - arr[i + 1, 0]))
-        if gap > 1e-6 * span:
-            raise ValueError(f"{path}: segments {i + 1} and {i + 2} are not "
-                             f"head-to-tail (gap {gap:.3e}).  Perimeters must "
-                             f"chain as drawn, like .geo primitives.")
-    return arr
 
 
 def surface_of_revolution_normal(generatrix: 'np.ndarray') -> 'Callable[[np.ndarray], np.ndarray]':
@@ -635,7 +584,7 @@ def expand_perimeter(segments: 'np.ndarray',
     ``psi_tm_deg`` / ``psi_te_deg``: None automatically converts native B
                     with TM 180/TE 0 degrees, or uses 0/0 for ELECTRIC_LINE.
                     Explicit numbers are absolute rotations of the supplied
-                    coefficients, preserving historical calibrated settings.
+                    coefficients.
                     Applied before projection so cross-pol is consistent too.
     ``grazing_taper_deg`` optional raised-cosine fade above the surface; zero
                     leaves it out while retaining front illumination.
@@ -724,8 +673,8 @@ def expand_perimeter(segments: 'np.ndarray',
     dirs = dirs / direction_norm[:, None]
     e_vv, e_hh = _pol_unit_vectors(dirs)
 
-    line_shadow = _shadow_visibility if isinstance(_shadow_visibility, LineVisibility) else None
-    if line_shadow is None and callable(getattr(occluder, "visible_lines", None)):
+    line_shadow = _shadow_visibility
+    if line_shadow is None and occluder is not None:
         shadow_starts = r0 + (visibility_origins - r_mid)
         line_shadow = occluder.visible_lines(
             shadow_starts, shadow_starts + path_t_hat * dL[:, None], dirs,
@@ -745,30 +694,13 @@ def expand_perimeter(segments: 'np.ndarray',
                 * np.exp(1j * beta * center) * np.sinc(beta * length / (2.0 * math.pi))))
         return phase
 
-    packed_shadow = None
-    dense_shadow = None
-    if line_shadow is not None:
-        visibility_shape = line_shadow.shape
-    elif isinstance(_shadow_visibility, PackedVisibility):
-        packed_shadow = _shadow_visibility
-        visibility_shape = packed_shadow.shape
-    elif _shadow_visibility is not None:
-        dense_shadow = np.asarray(_shadow_visibility, dtype=bool)
-        visibility_shape = dense_shadow.shape
-    else:
-        visibility_shape = None
     expected_shape = (len(visibility_origins), len(dirs))
-    if visibility_shape not in (None, expected_shape):
+    if line_shadow is not None and line_shadow.shape != expected_shape:
         raise ValueError(
             "precomputed line visibility must have shape "
             "(n_solver_pieces, n_directions); expected "
-            f"{expected_shape}, got {visibility_shape}."
+            f"{expected_shape}, got {line_shadow.shape}."
         )
-    visible_query = (
-        visible_query_adapter(occluder)
-        if occluder is not None and visibility_shape is None
-        else None
-    )
 
     F = {"F_vv": np.zeros(len(dirs), dtype=complex),
          "F_hh": np.zeros(len(dirs), dtype=complex),
@@ -812,7 +744,7 @@ def expand_perimeter(segments: 'np.ndarray',
         look_batch_size = min(look_batch_size, _LINE_BATCH_MAX_DIRECTIONS)
 
 
-    use_scalar_looks = look_batch_size <= 1 or visible_query is not None
+    use_scalar_looks = look_batch_size <= 1
 
     scalar_looks = enumerate(dirs) if use_scalar_looks else ()
     for i, d in scalar_looks:
@@ -835,15 +767,6 @@ def expand_perimeter(segments: 'np.ndarray',
         a_te = a_te * cal_te
 
         w_lit = illumination_weight(d_n, lit)
-
-        if packed_shadow is not None:
-            w_lit = w_lit * packed_shadow.column(i).astype(float)
-        elif dense_shadow is not None:
-            w_lit = w_lit * dense_shadow[:, i].astype(float)
-        elif visible_query is not None:
-            w_lit = w_lit * visible_query(
-                visibility_origins, d, cancel_check=cancel_check
-            ).astype(float)
 
         beta = 2.0 * k * d_path
         x = 0.5 * beta * dL
@@ -921,16 +844,6 @@ def expand_perimeter(segments: 'np.ndarray',
         a_te *= cal_te
 
         w_lit = illumination_weight(d_n, lit)
-        if packed_shadow is not None:
-            visible = np.empty(lit.shape, dtype=bool)
-            for local_index, direction_index in enumerate(
-                range(batch_start, batch_stop)
-            ):
-                visible[:, local_index] = packed_shadow.column(direction_index)
-            w_lit *= visible
-        elif dense_shadow is not None:
-            w_lit *= dense_shadow[:, batch_start:batch_stop]
-
 
         x = k * d_path * piece_column
         phase = (

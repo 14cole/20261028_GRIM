@@ -29,13 +29,11 @@ from ghost_backend.assembly.line_expansion import (
     dbsm,
     expand_perimeter,
     prepare_perimeter_frame,
-    read_perimeter_txt,
     surface_of_revolution_normal,
 )
 from ghost_backend.geometry.occlusion import (
     PackedVisibility,
     PackedVisibilityRow,
-    visible_query_adapter,
 )
 
 PathOrList = Union[str, Sequence[str]]
@@ -111,13 +109,6 @@ RADAR_COMPONENT_PHASE_REFERENCE = (
 RADAR_COMPONENT_FIELD_DOMAIN = (
     "coherent_radar_frame_far_field_amplitude"
 )
-# Retired GHOST delta convention markers. Nothing writes them; the native
-# decoder reads files that still carry them as the physical 2-D convention.
-from ghost_backend.data_tools.cem_tools.native_samples import (  # noqa: E402
-    LEGACY_DELTA_FIELD_DOMAIN as DELTA_FIELD_DOMAIN,
-    LEGACY_DELTA_PHASE_SUFFIX as DELTA_PHASE_SUFFIX,
-)
-
 
 POINT_PATTERN_PHASE_REFERENCE = (
     "origin=(0,0,0) at aperture phase center in cavity frame, "
@@ -182,8 +173,6 @@ def convention_scale(grim: 'Dict[str, Any]',
     """Return the factor converting field magnitude to sqrt(rcs_power).
 
     For sigma_2d the factor is 1/(2*sqrt(k)); for sigma_3d it is sqrt(4*pi).
-    Legacy ``delta_amp_sq`` payloads are converted to this standard form when
-    they are decoded, so no other normalization exists.
     """
     try:
         units = json.loads(str(grim.get("units", "")))
@@ -639,24 +628,6 @@ def _assume_field_metadata(metadata, label, expected, *, strict=False):
                 raise ValueError(message)
             _record_metadata_advisory(metadata, message)
         metadata[key] = np.asarray(required)
-
-
-def validate_declared_coherent_delta_domain(
-        metadata: 'Dict[str, Any]', label: 'str') -> 'str':
-    """Deprecated: describe a response's embedded ``rcs_domain`` tag.
-
-    Feature responses no longer need a delta tag or attestation, so this
-    never raises. It returns a provenance description of the stored tag.
-    """
-
-    try:
-        domain = _metadata_text(metadata, "rcs_domain", label, required=False)
-    except ValueError:
-        domain = ""
-    normalized = domain.casefold().replace("-", "_")
-    if not normalized:
-        return "no_domain_tag"
-    return f"rcs_domain:{normalized}"
 
 
 def _units_metadata(grim: 'Dict[str, Any]', label: 'str') -> 'Dict[str, Any]':
@@ -1251,20 +1222,17 @@ def _signed_seam(coefficients: 'SeamCoefficients', delta_sign: 'float'
 
 def load_seam_from_grim(path: 'str', frequency_ghz: 'float',
                         tol_ghz: 'float' = 1e-6, *,
-                        declared_coherent_delta: 'bool' = False,
                         delta_sign: 'float' = 1.0,
                         slant_correction: 'bool' = False,
                         _grim_payload=None) -> 'SeamCoefficients':
     """Load a 2-D seam response at one frequency into a SeamCoefficients.
 
     Any featured-minus-clean 2-D response in the physical 2-D convention is
-    accepted; no delta tag or attestation is needed. ``declared_coherent_delta``
-    is deprecated and ignored. Both physical channels are required.  HH is the
-    accepted alias for TM and VV is the accepted alias for TE.
+    accepted. Both physical channels are required.  HH is the accepted alias
+    for TM and VV is the accepted alias for TE.
     ``slant_correction`` also keeps the file's lower frequencies, which
     ``expand_perimeter`` then uses for looks slanted along the line.
     """
-    del declared_coherent_delta  # deprecated, ignored
     g = _load_grim(path) if _grim_payload is None else _grim_payload
     g = dict(g)
     require_current_2d_amplitude(g, path)
@@ -1381,16 +1349,6 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
             f"{abs(change):.1f} dB too {'strong' if change > 0 else 'weak'} at {angle:.0f} "
             f"deg in {channel}, where the error is largest, and Correct slanted looks under "
             "its Response model should be on."]
-
-
-def tag_as_delta(path: 'str', *, source_2d_grim: 'Optional[str]' = None) -> 'str':
-    """Deprecated no-op kept for existing scripts; returns ``path`` unchanged.
-
-    Feature placement no longer needs a delta tag: any compatible response
-    is accepted as it is.
-    """
-    del source_2d_grim
-    return str(path)
 
 
 def _stitch_chains(chains):
@@ -2024,7 +1982,6 @@ def load_body_requested_radar_grid(
         has_radar_body = all(key in payload.files for key in (
             "body_model_aspects_deg", "body_profile_rho_m", "body_profile_z_m",
         ))
-        recorded = recorded_line_expansion_attitude(payload) if has_radar_body else None
         stored = {target: np.asarray(payload[source], dtype=float) for source, target in (
             ("frequencies", "frequencies_ghz"), ("azimuths", "azimuths_deg"),
             ("elevations", "elevations_deg"),
@@ -2039,17 +1996,7 @@ def load_body_requested_radar_grid(
                   axis_az_deg=0.0, axis_el_deg=0.0, roll_deg=0.0)
     if declared is not None:
         stored.update({key: declared[key] for key in ("axis_az_deg", "axis_el_deg", "roll_deg")})
-    if recorded is not None:
-        angles, _ = recorded
-        check_line_expansion_attitude(angles, declared or {}, path)
-        stored.update(angles)
     return stored
-
-
-_LEGACY_EXPANSION_ATTITUDE_WARNING = (
-    "This older Line Expansion file does not bind its body attitude to the saved "
-    "looks. Confirm the Assembly orientation against the original expansion."
-)
 
 
 def same_body_angle(key, first, second):
@@ -2059,71 +2006,13 @@ def same_body_angle(key, first, second):
     return abs(delta) <= 1e-9
 
 
-def check_line_expansion_attitude(angles, supplied, label):
-    """An explicit setting must match the orientation of the stored field."""
-    for key, expected in angles.items():
-        if key not in supplied:
-            continue
-        value = float(supplied[key])
-        if not same_body_angle(key, value, expected):
-            raise ValueError(
-                f"{label}: {key}={value:g} conflicts with the recorded Line "
-                f"Expansion body attitude ({expected:g} degrees). Use the "
-                "base field's orientation or recompute the base field."
-            )
-
-
-def recorded_line_expansion_attitude(payload, *, reject_stale=False):
-    """Read the attitude of an expansion on its original or a compatible grid.
-
-    Older files have no grid binding. Assembly rejects invalidated records
-    before selecting a subset, which could otherwise hide an edited look.
-    """
-    if "line_expansion_provenance_json" not in payload:
-        return None
-    try:
-        raw = np.asarray(payload["line_expansion_provenance_json"]).reshape(()).item()
-        record = json.loads(raw.decode("utf-8") if isinstance(raw, bytes) else str(raw))
-        if "body_attitude_invalidated_by" in record or record.get("schema") != "ghost.assembly.line-expansion.v1":
-            raise ValueError("invalidated or unrecognized record")
-        if "radar_grid_deg" not in record:
-            return None
-        keys = ("axis_az_deg", "axis_el_deg", "roll_deg")
-        angles = {key: float(record["body_attitude_deg"][key]) for key in keys}
-        if not all(math.isfinite(value) for value in angles.values()) or abs(angles["axis_el_deg"]) > 90.0:
-            raise ValueError("invalid body attitude")
-        grid = record["radar_grid_deg"]
-        def labels(values, axis):
-            values = np.asarray(values, dtype=float)
-            if values.ndim != 1 or not values.size or not np.isfinite(values).all():
-                raise ValueError("invalid angular grid")
-            if axis == "azimuths":
-                return set(np.round(values % 360.0, 9) % 360.0)
-            return set(np.round(values, 9))
-
-        for axis in ("azimuths", "elevations"):
-            if not labels(payload[axis], axis) <= labels(grid[axis], axis):
-                raise ValueError("edited angular grid")
-        sources = dict(record.get("body_attitude_source") or {})
-    except (AttributeError, KeyError, TypeError, ValueError, OverflowError) as exc:
-        if reject_stale:
-            raise ValueError(
-                "The Line Expansion body attitude cannot be verified for this "
-                "angular grid. Use the original expansion and select its stored "
-                "looks, or regenerate the base field in the intended frame."
-            ) from exc
-        return None
-    return angles, sources
-
-
 def _load_declared_body_requested_radar_grid(
     path: 'str',
 ) -> 'Optional[Dict[str, Any]]':
     """Read the step-2 radar-grid request embedded for provenance.
 
-    Older or programmatically written body artifacts may not carry this
-    optional record. Exact downstream support is always enforced from the
-    stored BoR aspect nodes themselves.
+    The record is optional. Exact downstream support is always enforced from
+    the stored BoR aspect nodes themselves.
     """
 
     with np.load(path, allow_pickle=False) as payload:
@@ -2307,12 +2196,8 @@ class PreparedPointPattern(NamedTuple):
 
 
 def _validate_point_pattern_metadata(metadata: 'Dict[str, Any]',
-                                     label: 'str', *,
-                                     declared_coherent_delta: 'bool' = False
-                                     ) -> 'None':
-    """Check the compact-pattern frame conventions (``declared_coherent_delta``
-    is deprecated and ignored)."""
-    del declared_coherent_delta
+                                     label: 'str') -> 'None':
+    """Check the compact-pattern frame conventions."""
     expected = point_pattern_convention_metadata()
     expected.update(time_convention="exp(+jwt)")
     if "polarization_basis" in metadata:
@@ -2320,8 +2205,7 @@ def _validate_point_pattern_metadata(metadata: 'Dict[str, Any]',
     _assume_field_metadata(metadata, label, expected)
 
 
-def _load_pattern(pattern, *, declared_coherent_delta=False,
-                  assume_missing_cross_pol_zero=False):
+def _load_pattern(pattern, *, assume_missing_cross_pol_zero=False):
     """Return (az_deg, el_deg, freqs_ghz, amp[az,el,freq,pol], {ch:idx}) for a
     3-D delta pattern given as a .grim path or a dict with the same axes.  The
     pattern is the COMPLEX differential scattering (featured - clean) of the
@@ -2485,16 +2369,13 @@ def _load_pattern(pattern, *, declared_coherent_delta=False,
     return az, el, fr, amp, idx
 
 
-def prepare_point_pattern(pattern, *, declared_coherent_delta=False,
-                          delta_sign: 'float' = 1.0,
+def prepare_point_pattern(pattern, *, delta_sign: 'float' = 1.0,
                           assume_missing_cross_pol_zero: 'bool' = False
                           ) -> 'PreparedPointPattern':
     """Validate and load one compact pattern once for repeated placement.
 
-    Any compatible compact response is accepted without a delta tag;
-    ``declared_coherent_delta`` is deprecated and ignored. Frame, phase
-    origin, units, grid, polarization, seam, and numerical normalization
-    remain strict.
+    Any compatible compact response is accepted. Frame, phase origin, units,
+    grid, polarization, seam, and numerical normalization remain strict.
     """
     sign = float(delta_sign)
     if not math.isfinite(sign) or sign not in (-1.0, 1.0):
@@ -2502,7 +2383,6 @@ def prepare_point_pattern(pattern, *, declared_coherent_delta=False,
     loaded = pattern if isinstance(pattern, PreparedPointPattern) else PreparedPointPattern(
         *_load_pattern(
             pattern,
-            declared_coherent_delta=declared_coherent_delta,
             assume_missing_cross_pol_zero=assume_missing_cross_pol_zero,
         )
     )
@@ -3002,8 +2882,6 @@ def _point_visibility(points, directions, occluder, cancel_check=None, progress_
     """
     locations = np.asarray([point.get("shadow_location", point["location"])
                             for point in points], dtype=float).reshape(len(points), 3)
-    if not callable(getattr(occluder, "visible_many_packed", None)):
-        return occluder.visible_many(locations, directions, cancel_check=cancel_check).T
     level = np.asarray([point.get("edge_on_shadow_location", start)
                         for point, start in zip(points, locations)], dtype=float).reshape(len(points), 3)
     normals = np.asarray([point["aperture_normal"] for point in points], dtype=float).reshape(len(points), 3)
@@ -3021,7 +2899,6 @@ def sum_features(bor_result: 'Dict[str, Any]',
                  normal_fn=None,
                  generatrix: 'Optional[np.ndarray]' = None,
                  mode: 'str' = "coherent",
-                 perimeter_scale: 'float' = 1.0,
                  psi_tm_deg: 'Optional[float]' = None,
                  psi_te_deg: 'Optional[float]' = None,
                  points: 'Sequence[Dict[str, Any]]' = (),
@@ -3039,8 +2916,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
                     theta_deg + amp_vv + amp_hh), OR None for features only.
     ``placements``  list of dicts, each:
                       {"delta": <path to a delta .grim OR SeamCoefficients>,
-                       "perimeter": <path OR (n,2,3) array>,
-                       "scale": <optional per-feature unit scale>,
+                       "perimeter": <(n,2,3) array>,
                        "segment_normals": <optional (n,2,3) endpoint normals>,
                        "normal": <optional constant (3,) outward normal>,
                        "psi_tm_deg": <optional per-feature TM phase correction>,
@@ -3144,8 +3020,6 @@ def sum_features(bor_result: 'Dict[str, Any]',
                 slant_correction=bool(pl.get("slant_correction", False)),
             )
         per = pl["perimeter"]
-        if not isinstance(per, np.ndarray):
-            per = read_perimeter_txt(str(per), scale=float(pl.get("scale", perimeter_scale)))
         segment_normals = pl.get("segment_normals")
         if segment_normals is not None and (
             pl.get("normal") is not None or callable(pl.get("normal_fn"))
@@ -3242,7 +3116,6 @@ def _reusable_line_shadow_inputs(
     placements,
     *,
     normal_fn,
-    perimeter_scale,
     cancel_check=None,
 ):
     """Build exact frozen piece origins/normals for reusable line shadows.
@@ -3260,11 +3133,6 @@ def _reusable_line_shadow_inputs(
             prepared.append(None)
             continue
         perimeter = placement["perimeter"]
-        if not isinstance(perimeter, np.ndarray):
-            perimeter = read_perimeter_txt(
-                str(perimeter),
-                scale=float(placement.get("scale", perimeter_scale)),
-            )
         segment_normals = placement.get("segment_normals")
         if segment_normals is not None and (
             placement.get("normal") is not None
@@ -3340,8 +3208,7 @@ def _precompute_line_shadow_visibility(
 ):
     """Return each cacheable line's visibility from every look, for all frequencies.
 
-    Occluder traces whole pieces, so partly shadowed ones keep their visible
-    parts. Integrations without that query are asked for piece midpoints.
+    Whole pieces are traced, so partly shadowed ones keep their visible parts.
     """
 
     dirs = np.atleast_2d(np.asarray(directions, dtype=float))
@@ -3357,11 +3224,6 @@ def _precompute_line_shadow_visibility(
     total_steps = cacheable_count * len(dirs)
     completed_steps = 0
     result = []
-    legacy_visible_query = (
-        None
-        if callable(getattr(occluder, "visible_many_packed", None))
-        else visible_query_adapter(occluder)
-    )
     for item in prepared_inputs:
         if item is None:
             result.append(None)
@@ -3396,53 +3258,10 @@ def _precompute_line_shadow_visibility(
                     f"Preparing reusable line {_label} body-shadow visibility",
                 )
 
-        if callable(getattr(occluder, "visible_lines", None)):
-            visibility = occluder.visible_lines(
-                starts, ends, dirs, facing_normals=normals,
-                cancel_check=cancel_check, progress_callback=line_progress,
-            )
-        elif callable(getattr(occluder, "visible_many_packed", None)):
-            visibility = occluder.visible_many_packed(
-                origins,
-                dirs,
-                facing_normals=normals,
-                cancel_check=cancel_check,
-                progress_callback=line_progress,
-            )
-        else:
-            packed = np.zeros(
-                (len(origins), (len(dirs) + 7) // 8), dtype=np.uint8
-            )
-            point_indices = np.arange(len(origins), dtype=np.intp)
-            for direction_index, direction in enumerate(dirs):
-                _check_cancel(cancel_check)
-                active = np.flatnonzero((normals @ direction) > 0.0)
-                if active.size:
-                    visible = np.asarray(
-                        legacy_visible_query(
-                            origins[active],
-                            direction,
-                            cancel_check=cancel_check,
-                        ),
-                        dtype=bool,
-                    )
-                    if visible.shape != (len(active),):
-                        raise ValueError(
-                            "occluder.visible must return one Boolean per "
-                            "queried line solver piece."
-                        )
-                    visible_points = point_indices[active][visible]
-                    if visible_points.size:
-                        packed[
-                            visible_points, direction_index // 8
-                        ] |= np.uint8(1 << (direction_index % 8))
-                line_progress(direction_index + 1, len(dirs))
-            _check_cancel(cancel_check)
-            visibility = PackedVisibility(
-                packed,
-                n_points=len(origins),
-                n_directions=len(dirs),
-            )
+        visibility = occluder.visible_lines(
+            starts, ends, dirs, facing_normals=normals,
+            cancel_check=cancel_check, progress_callback=line_progress,
+        )
         _check_cancel(cancel_check)
         result.append(visibility)
         completed_steps += len(dirs)
@@ -3717,7 +3536,6 @@ def export_radar_grim(out_path: 'str', *,
                       axis_az_deg: 'float' = 0.0,
                       axis_el_deg: 'float' = 0.0,
                       roll_deg: 'float' = 0.0,
-                      perimeter_scale: 'float' = 1.0,
                       psi_tm_deg: 'Optional[float]' = None,
                       psi_te_deg: 'Optional[float]' = None,
                       points: 'Sequence[Dict[str, Any]]' = (),
@@ -3777,7 +3595,6 @@ def export_radar_grim(out_path: 'str', *,
         line_shadow_inputs = _reusable_line_shadow_inputs(
             placements,
             normal_fn=normal_fn,
-            perimeter_scale=perimeter_scale,
             cancel_check=cancel_check,
         )
     has_line_shadow = bool(
@@ -3886,7 +3703,6 @@ def export_radar_grim(out_path: 'str', *,
             )
         res = sum_features(_pick_body(bor_result, f), frequency_placements, d_v_flat, float(f),
                            normal_fn=normal_fn, mode="coherent",
-                           perimeter_scale=perimeter_scale,
                            psi_tm_deg=psi_tm_deg, psi_te_deg=psi_te_deg,
                            points=points, occluder=occluder,
                            retain_feature_amplitudes=False,
@@ -4700,10 +4516,6 @@ def estimate_feature_assembly_capacity(
                     "max_piece_length_m must be positive and finite."
                 )
             perimeter = placement["perimeter"]
-            if not isinstance(perimeter, np.ndarray):
-                perimeter = read_perimeter_txt(
-                    str(perimeter), scale=float(placement.get("scale", 1.0))
-                )
             segments = np.asarray(perimeter, dtype=float)
             if segments.ndim != 3 or segments.shape[1:] != (2, 3):
                 raise ValueError(
@@ -5249,14 +5061,6 @@ def add_features_to_monostatic_grim(
     missing_grid = sorted(required_grid - set(grid))
     if missing_grid:
         raise ValueError(f"radar_grid is missing {missing_grid}.")
-    recorded = recorded_line_expansion_attitude(base_payload, reject_stale=True)
-    if recorded is not None:
-        angles, _ = recorded
-        check_line_expansion_attitude(angles, radar_grid or {}, label)
-        grid.update(angles)
-    elif "line_expansion_provenance_json" in base_payload and (
-            placements or points or rings or pieces):
-        _record_metadata_advisory(validated_base, _LEGACY_EXPANSION_ATTITUDE_WARNING)
     base_payload, grid = exact_assembly_subset(base_payload, grid)
     validated_base, _ = exact_assembly_subset(validated_base, grid)
     base_grid_contract = validate_assembly_base_grid_metadata(

@@ -136,9 +136,6 @@ them to be those of the mesh. That is a note for a SENTRi file, and one of the t
 check for a file that does not say how it counts azimuth. Entering 0 confirms it. An entered
 turn stays when you choose another body file, and the build names it.
 
-Earlier versions took azimuth 0 to be at +y unless **Nose azimuth** said otherwise. A
-vehicle that was saved like that keeps its direction: it opens with -90 entered, and says so.
-
 Files store V in one of two opposite directions: GHOST, SENTRi, and Assembly
 point it down, and GRIM's conic conversion points it up. A body that declares the
 conic basis is converted when features are added. VH and HV change sign; VV
@@ -176,7 +173,7 @@ choosing or dropping its file while the mesh is beside it. The body is
 marked as an estimate in the parts list, in the results, and in every vehicle built from it.
 
 Wings, fins and stores belong in the body's mesh, so its response holds them. Assembly has no
-part of its own for a wing. A vehicle that was saved with one opens without it, and GRIM says so.
+part of its own for a wing.
 
 ## 3-D parts
 
@@ -444,9 +441,8 @@ frequency × cos(slant) instead.
 A line response counts in full at every angle above the skin. Behind **Response model**,
 **Fade toward edge-on** weakens it when it is seen less than that angle above the skin.
 It is 0, meaning none, unless you set it: exact solutions of grooves keep their
-strength down to a few degrees. Earlier versions faded over 10 degrees without saying
-so, which made such grooves 10 to 18 dB too weak. A vehicle saved then keeps its fade,
-and the build says where it matters. Set it to 0 to use the response as supplied.
+strength down to a few degrees, and a fade over 10 degrees makes such grooves 10 to 18 dB
+too weak. The build says where it matters.
 
 Between stored cut angles a line response is interpolated linearly too. Validation
 makes the same check as for point responses, over the cut angles the lines use, and
@@ -546,7 +542,8 @@ try another strength or phase for one of them. It changes nothing in the vehicle
 ## Files and repeatability
 
 **File → Save** writes the vehicle as an `.assembly.json` recipe: its parts,
-files, choices and settings. Recipes from earlier versions still open.
+files, choices and settings. GRIM opens the recipes that the same version of the format saved. One
+from another version is refused with a message, and the vehicle has to be put together again.
 **Save a variant** starts a copy under another name, and **Name and file changes**
 sets the names and lists input files that changed since the recipe was saved.
 
@@ -608,10 +605,7 @@ Feature responses need no "delta" tag or declaration: any response with the
 physical 2-D (line) or cavity-frame 3-D (point) convention, compatible units,
 and grids is accepted. A file that Plotting's **Phase Center…** moved is used about its new
 origin. For a moved body, the build says how far the mesh and the parts have to move, in the vehicle's
-axes. Any other phase origin or normalization is still rejected. Older files tagged
-`power_domain="delta_amp_sq"` / `rcs_domain="delta"` are converted to standard samples when they are
-read; `declared_coherent_delta` arguments are deprecated and ignored, and `tag_as_delta` is a
-deprecated no-op.
+axes. Any other phase origin or normalization is still rejected.
 
 Create and check a reviewed feature-response sidecar with these commands, from the folder that
 holds `GRIM_Backend`:

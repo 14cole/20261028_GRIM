@@ -1,10 +1,10 @@
 """Qt-free Assembly form state, preflight, and backend adaptation.
 
 The physics and placement validation deliberately do not live here, but in
-``GRIM_Backend.assembly.calculation``. ``FeatureWorkflowAdapter`` accepts its
-``workflow`` module (or a compatible injected service), while
-``FeatureAssemblyFormModel`` keeps request construction testable without Qt or
-GHOST on the import path.  The fixed CSV headers are mirrored here only so the
+``GRIM_Backend.assembly.calculation``. ``FeatureWorkflowAdapter`` names what the
+window takes from its ``workflow`` module, while ``FeatureAssemblyFormModel``
+keeps request construction testable without Qt or GHOST on the import path.
+The fixed CSV headers are mirrored here only so the
 GUI can explain the contract and write blank templates before a backend is
 connected; ``workflow`` remains the authoritative parser.
 
@@ -20,32 +20,15 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from functools import lru_cache
 import hashlib
-import inspect
 import io
 import json
 import math
 import os
 from pathlib import Path
 import struct
-import tempfile
-import threading
-from typing import Any, Callable, Iterable, Mapping, Protocol, runtime_checkable
+from typing import Any, Callable, Iterable, Mapping
 import zipfile
 import zlib
-
-# Compatibility imports retain the established module entrypoints.
-from GRIM_Backend.assembly.recipe import (
-    _recipe_absolute_path,
-    _recipe_id_set,
-    _recipe_relative_path,
-    _recipe_source_items,
-    _recipe_string_mapping,
-    _recipe_target_path,
-    feature_assembly_recipe_payload,
-    read_feature_assembly_recipe,
-    write_feature_assembly_recipe,
-)
-
 
 # What ``GRIM_Backend.geometry.surface`` reads as the body's surface.
 SURFACE_MESH_SUFFIXES = (".stl", ".facet", ".fac", ".exo", ".e", ".g", ".gen")
@@ -358,62 +341,29 @@ LINE_PLACEMENT_COLUMNS = (
 )
 
 
-@runtime_checkable
-class _FeatureWorkflowModule(Protocol):
-    FeatureAssemblyRequest: Callable[..., Any]
-
-    def discover_feature_dataset_ids(self, **kwargs: Any) -> Any: ...
-
-    def prepare_feature_assembly(self, request: Any) -> Any: ...
-
-    def execute_feature_assembly(self, plan: Any) -> Any: ...
-
-
 @dataclass(frozen=True)
 class FeatureWorkflowAdapter:
-    """Neutral adapter around the authoritative feature-workflow API.
+    """The callables of ``GRIM_Backend.assembly.calculation.workflow``.
 
-    Pass ``FeatureWorkflowAdapter.from_module(workflow)`` to the panel.
-    Keeping the core callables explicit avoids importing GHOST here and
-    makes dependency injection straightforward in tests and packaged builds.
-    The binding callables are optional for older/limited services; Production
-    external-body readiness reports their absence instead of guessing.
+    Naming them here avoids importing GHOST with the window's form state.
     """
 
     request_factory: Callable[..., Any]
     discover: Callable[..., Any]
-    prepare: Callable[[Any], Any]
-    execute: Callable[[Any], Any]
-    preview_inputs: Callable[..., Any] | None = None
-    check_surface_binding: Callable[..., Any] | None = None
-    write_surface_binding: Callable[..., Any] | None = None
-    surface_binding_path: Callable[[Any], Path] | None = None
-    retarget_output: Callable[..., Any] | None = None
+    prepare: Callable[..., Any]
+    execute: Callable[..., Any]
+    preview_inputs: Callable[..., Any]
+    check_surface_binding: Callable[..., Any]
+    write_surface_binding: Callable[..., Any]
+    retarget_output: Callable[..., Any]
 
     @classmethod
-    def from_module(cls, module: _FeatureWorkflowModule) -> "FeatureWorkflowAdapter":
-        missing = [
-            name
-            for name in (
-                "FeatureAssemblyRequest",
-                "discover_feature_dataset_ids",
-                "prepare_feature_assembly",
-                "execute_feature_assembly",
-            )
-            if not callable(getattr(module, name, None))
-        ]
-        if missing:
-            raise TypeError(
-                "Feature workflow service is missing callable(s): "
-                + ", ".join(missing)
-            )
-        mirrored_contracts = (
+    def from_module(cls, module: Any) -> "FeatureWorkflowAdapter":
+        for name, expected in (
             ("POINT_CSV_COLUMNS", POINT_PLACEMENT_COLUMNS),
             ("LINE_CSV_COLUMNS", LINE_PLACEMENT_COLUMNS),
-        )
-        for name, expected in mirrored_contracts:
-            backend_columns = getattr(module, name, None)
-            if backend_columns is not None and tuple(backend_columns) != expected:
+        ):
+            if tuple(getattr(module, name)) != expected:
                 raise RuntimeError(
                     f"{name} no longer matches the placement format "
                     "shown by GRIM. Update the GUI template before assembly."
@@ -423,55 +373,15 @@ class FeatureWorkflowAdapter:
             discover=module.discover_feature_dataset_ids,
             prepare=module.prepare_feature_assembly,
             execute=module.execute_feature_assembly,
-            preview_inputs=getattr(module, "prepare_feature_input_preview", None),
-            check_surface_binding=getattr(module, "check_surface_binding", None),
-            write_surface_binding=getattr(module, "write_surface_binding", None),
-            surface_binding_path=getattr(module, "surface_binding_path", None),
-            retarget_output=getattr(module, "retarget_feature_assembly", None),
-        )
-
-    @classmethod
-    def from_service(cls, service: Any) -> "FeatureWorkflowAdapter":
-        """Adapt GRIM's small integration service contract.
-
-        The integration-facing names are ``make_request``,
-        ``discover_dataset_ids(point_csv=None, line_csv=None)``, ``prepare``,
-        and ``execute``.  ``from_module`` remains available when the GHOST
-        module itself is injected directly.
-        """
-
-        missing = [
-            name
-            for name in ("make_request", "discover_dataset_ids", "prepare", "execute")
-            if not callable(getattr(service, name, None))
-        ]
-        if missing:
-            raise TypeError(
-                "Feature assembly service is missing callable(s): "
-                + ", ".join(missing)
-            )
-
-        def discover(**kwargs: Any) -> Any:
-            return service.discover_dataset_ids(
-                point_csv=kwargs.get("point_locations_csv"),
-                line_csv=kwargs.get("line_locations_csv"),
-            )
-
-        return cls(
-            request_factory=service.make_request,
-            discover=discover,
-            prepare=service.prepare,
-            execute=service.execute,
-            preview_inputs=getattr(service, "prepare_input_preview", None),
-            check_surface_binding=getattr(service, "check_surface_binding", None),
-            write_surface_binding=getattr(service, "write_surface_binding", None),
-            surface_binding_path=getattr(service, "surface_binding_path", None),
-            retarget_output=getattr(service, "retarget_output", None),
+            preview_inputs=module.prepare_feature_input_preview,
+            check_surface_binding=module.check_surface_binding,
+            write_surface_binding=module.write_surface_binding,
+            retarget_output=module.retarget_feature_assembly,
         )
 
 
 def coerce_feature_workflow(service: Any) -> FeatureWorkflowAdapter:
-    """Return an adapter for an adapter or feature-workflow-like module."""
+    """Return an adapter for an adapter or the feature-workflow module."""
 
     if isinstance(service, FeatureWorkflowAdapter):
         return service
@@ -480,8 +390,6 @@ def coerce_feature_workflow(service: Any) -> FeatureWorkflowAdapter:
             "Feature assembly is unavailable because no GHOST feature service "
             "has been connected."
         )
-    if callable(getattr(service, "make_request", None)):
-        return FeatureWorkflowAdapter.from_service(service)
     return FeatureWorkflowAdapter.from_module(service)
 
 
@@ -529,7 +437,6 @@ from GRIM_Backend.assembly.gaps import normalize_rings, ring_files, ring_problem
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files, piece_problem
 from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues,
-    LoadedFeatureAssemblyRecipe,
     normalize_response_settings,
     parse_body_turn,
 )
@@ -707,11 +614,10 @@ class SurfaceBindingReadiness:
 
 @dataclass(frozen=True)
 class FeatureBuildDispatch:
-    """Result returned by the combined prepare/execute operation."""
+    """What a build published."""
 
     plan: Any
     output_path: str
-    reused_validated_plan: bool = False
     features_only_output_path: str = ""
     features_only_output_published: bool = False
 
@@ -1142,8 +1048,8 @@ def _preflight_base_grim_zip(
         )
     elif has_rho and has_z:
         summary = (
-            "Legacy body profile lacks the requested radar-grid record; provide a "
-            "matching surface mesh or regenerate the body response."
+            "The body profile in this file lacks the requested radar-grid record; provide a "
+            "matching surface mesh or solve the body again."
         )
     else:
         summary = (
@@ -1503,7 +1409,6 @@ def assess_surface_binding_readiness(
     checked_binding: Mapping[str, Any] | None = None,
     error_key: tuple[Any, ...] | None = None,
     check_error: str = "",
-    tools_available: bool = True,
 ) -> SurfaceBindingReadiness:
     """Describe binding readiness without content-hashing from a GUI refresh.
 
@@ -1563,15 +1468,6 @@ def assess_surface_binding_readiness(
         return SurfaceBindingReadiness(
             "waiting",
             message,
-            ready=not required,
-            required=required,
-            external_body=True,
-            sidecar_path=sidecar,
-        )
-    if not tools_available:
-        return SurfaceBindingReadiness(
-            "unavailable",
-            "✗ The connected GHOST backend cannot check external-body bindings.",
             ready=not required,
             required=required,
             external_body=True,
@@ -1656,34 +1552,6 @@ def _callable_key(value: Callable[..., Any]) -> tuple[int, int]:
     owner = getattr(value, "__self__", None)
     function = getattr(value, "__func__", value)
     return (id(owner), id(function))
-
-
-def _callable_accepts_runtime_hooks(value: Callable[..., Any]) -> bool:
-    """Whether ``value`` accepts Assembly progress/cancellation keywords."""
-
-    try:
-        parameters = inspect.signature(value).parameters
-    except (TypeError, ValueError):
-        return False
-    if any(
-        parameter.kind == inspect.Parameter.VAR_KEYWORD
-        for parameter in parameters.values()
-    ):
-        return True
-    return {"cancel_check", "progress_callback"}.issubset(parameters)
-
-
-def _callable_accepts_keyword(value: Callable[..., Any], name: str) -> bool:
-    """Whether a service accepts one optional execution keyword."""
-
-    try:
-        parameters = inspect.signature(value).parameters
-    except (TypeError, ValueError):
-        return False
-    return name in parameters or any(
-        parameter.kind == inspect.Parameter.VAR_KEYWORD
-        for parameter in parameters.values()
-    )
 
 
 def _require_finite_nonnegative(value: Any, label: str) -> float:
@@ -2031,32 +1899,6 @@ class FeatureAssemblyFormModel:
         if normalized in (None, "line"):
             self.values.excluded_line_ids.clear()
         self.invalidate_prepared_plan()
-
-    def feature_selection_source_changed(self, kind: str, path: Any) -> bool:
-        """Return whether ``path`` differs from the CSV that defined the IDs.
-
-        Exclusions are a live trade-study choice tied to one parsed CSV. They
-        survive an in-place rescan of that file, but must not silently migrate
-        to another file merely because it reuses the same placement IDs.
-        """
-
-        normalized = str(kind).strip().lower()
-        if normalized not in {"point", "line"}:
-            raise ValueError("Feature selection kind must be point or line.")
-        recorded = (
-            self._point_requirements_fingerprint
-            if normalized == "point"
-            else self._line_requirements_fingerprint
-        )
-        if recorded is None:
-            return False
-        cleaned = _clean_path(path)
-        if not cleaned:
-            return True
-        candidate = _path_key(
-            _resolved_user_path(cleaned, base_dir=self.values.base_dir)
-        )
-        return candidate != recorded.resolved_path
 
     def _selected_csv_fingerprint(self, kind: str) -> _FileFingerprint | None:
         path = (
@@ -2648,34 +2490,25 @@ class FeatureAssemblyFormModel:
         adapter: FeatureWorkflowAdapter,
         request: Any,
         *,
-        before: tuple[tuple[str, _FileFingerprint], ...] | None = None,
         cancel_check: Callable[[], bool] | None = None,
         progress_callback: Callable[[int, int, str], None] | None = None,
     ) -> Any:
-        # ``assemble`` may already have captured this exact full-content
-        # snapshot while deciding whether a validated plan can be reused.  Pass
-        # it through so a cache miss does not immediately reread every large
-        # GRIM/STL response before the authoritative prepare operation.
         # A user-requested re-validation is a new review attempt: the old plan
         # must not remain publishable if this attempt fails or is canceled.
         self.invalidate_prepared_plan()
         semantic_before = self._semantic_signature()
-        if before is None:
-            before = self._source_fingerprints()
+        before = self._source_fingerprints()
         if cancel_check is not None and cancel_check():
             self.invalidate_prepared_plan()
             raise InterruptedError(
                 "Placement validation canceled; no reviewed plan was retained."
             )
         try:
-            if _callable_accepts_runtime_hooks(adapter.prepare):
-                plan = adapter.prepare(
-                    request,
-                    cancel_check=cancel_check,
-                    progress_callback=progress_callback,
-                )
-            else:
-                plan = adapter.prepare(request)
+            plan = adapter.prepare(
+                request,
+                cancel_check=cancel_check,
+                progress_callback=progress_callback,
+            )
         except InterruptedError:
             self.invalidate_prepared_plan()
             raise
@@ -2747,10 +2580,8 @@ class FeatureAssemblyFormModel:
         cached = self._prepared_plan_cache
         if cached is None:
             return False
-        previous, current = cached.semantic_signature, self._semantic_signature()
-        if adapter.retarget_output is not None:
-            previous, current = previous[:-1], current[:-1]
-        if previous != current:
+        # The output path stands last; retarget_output takes a new one.
+        if cached.semantic_signature[:-1] != self._semantic_signature()[:-1]:
             return False
         if cached.service_key != self._service_key(adapter):
             return False
@@ -2767,11 +2598,6 @@ class FeatureAssemblyFormModel:
         """
 
         adapter = coerce_feature_workflow(service)
-        if not callable(adapter.preview_inputs):
-            raise RuntimeError(
-                "This GHOST backend does not support staged input preview. "
-                "Use Check placements after choosing the responses."
-            )
         values = self.values
         base_grim = _clean_path(values.base_grim)
         surface_mesh = _clean_path(values.surface_mesh)
@@ -2876,87 +2702,6 @@ class FeatureAssemblyFormModel:
         )
         return _VerifiedInputPreview(preview=preview, discovery=discovery)
 
-    def assemble(
-        self,
-        service: Any,
-        *,
-        acknowledged_plan_sha256: str | None = None,
-        cancel_check: Callable[[], bool] | None = None,
-        progress_callback: Callable[[int, int, str], None] | None = None,
-    ) -> FeatureBuildDispatch:
-        adapter = coerce_feature_workflow(service)
-        request = self.build_request(adapter)
-        signature = self._semantic_signature()
-        service_key = self._service_key(adapter)
-        cache = self._prepared_plan_cache
-        reused = False
-        if (
-            cache is not None
-            and cache.semantic_signature == signature
-            and cache.service_key == service_key
-        ):
-            fingerprints = self._source_fingerprints()
-            if cache.source_fingerprints == fingerprints:
-                plan = cache.plan
-                reused = True
-            else:
-                plan = self._prepare_and_cache(
-                    adapter,
-                    request,
-                    before=fingerprints,
-                )
-        else:
-            plan = self._prepare_and_cache(adapter, request)
-        # Recheck filesystem aliases immediately before publication. A link may
-        # have appeared after the initial request validation while a cached plan
-        # was being accepted.
-        self._validate_output_target()
-        if cancel_check is not None and cancel_check():
-            raise InterruptedError(
-                "Feature assembly canceled; existing output kept."
-            )
-        plan_features_path = getattr(plan, "features_only_output_path", None)
-        features_path = (
-            Path(plan_features_path)
-            if plan_features_path is not None
-            else _features_only_grim_output_path(
-                self.values.output_grim,
-                base_dir=self.values.base_dir,
-            )
-        )
-        features_before = _publication_snapshot(features_path)
-        execute_kwargs: dict[str, Any] = {}
-        if _callable_accepts_runtime_hooks(adapter.execute):
-            execute_kwargs.update(
-                cancel_check=cancel_check,
-                progress_callback=progress_callback,
-            )
-        if (
-            acknowledged_plan_sha256 is not None
-            and _callable_accepts_keyword(
-                adapter.execute, "acknowledged_plan_sha256"
-            )
-        ):
-            execute_kwargs["acknowledged_plan_sha256"] = (
-                acknowledged_plan_sha256
-            )
-        if execute_kwargs:
-            output = adapter.execute(plan, **execute_kwargs)
-        else:
-            # Compatible injected/test services may predate runtime hooks. The
-            # authoritative bundled backend accepts them; legacy services still
-            # execute, but cannot be interrupted mid-call.
-            output = adapter.execute(plan)
-        return FeatureBuildDispatch(
-            plan=plan,
-            output_path=str(output),
-            reused_validated_plan=reused,
-            features_only_output_path=str(features_path),
-            features_only_output_published=_published_during_execution(
-                features_path, features_before
-            ),
-        )
-
     def assemble_validated(
         self,
         service: Any,
@@ -2987,57 +2732,32 @@ class FeatureAssemblyFormModel:
                 if _publication_snapshot(Path(path)) != expected:
                     raise RuntimeError("Assembly destination changed after the overwrite review. Review the destination again; no output was published.")
         check_reviewed_destinations()
-        if adapter.retarget_output is not None:
-            updated = adapter.retarget_output(cache.plan,
-                _normalized_grim_output_path(self.values.output_grim, base_dir=self.values.base_dir),
-                cancel_check=cancel_check)
-            if updated is not cache.plan:
-                # The acknowledgment covers unchanged physics and warnings;
-                # only publication guards have been re-sealed by the backend.
-                if acknowledged_plan_sha256 == getattr(cache.plan, "prepared_plan_sha256", None):
-                    acknowledged_plan_sha256 = updated.prepared_plan_sha256
-                cache = _PreparedPlanCache(updated, self._semantic_signature(), cache.source_fingerprints, cache.service_key)
-                self._prepared_plan_cache = cache
+        updated = adapter.retarget_output(cache.plan,
+            _normalized_grim_output_path(self.values.output_grim, base_dir=self.values.base_dir),
+            cancel_check=cancel_check)
+        if updated is not cache.plan:
+            # The acknowledgment covers unchanged physics and warnings;
+            # only publication guards have been re-sealed by the backend.
+            if acknowledged_plan_sha256 == cache.plan.prepared_plan_sha256:
+                acknowledged_plan_sha256 = updated.prepared_plan_sha256
+            cache = _PreparedPlanCache(updated, self._semantic_signature(), cache.source_fingerprints, cache.service_key)
+            self._prepared_plan_cache = cache
         check_reviewed_destinations()
         if cancel_check is not None and cancel_check():
             raise InterruptedError(
                 "Feature assembly canceled; existing output kept."
             )
-        plan_features_path = getattr(
-            cache.plan, "features_only_output_path", None
-        )
-        features_path = (
-            Path(plan_features_path)
-            if plan_features_path is not None
-            else _features_only_grim_output_path(
-                self.values.output_grim,
-                base_dir=self.values.base_dir,
-            )
-        )
+        features_path = Path(cache.plan.features_only_output_path)
         features_before = _publication_snapshot(features_path)
-        execute_kwargs: dict[str, Any] = {}
-        if _callable_accepts_runtime_hooks(adapter.execute):
-            execute_kwargs.update(
-                cancel_check=cancel_check,
-                progress_callback=progress_callback,
-            )
-        if (
-            acknowledged_plan_sha256 is not None
-            and _callable_accepts_keyword(
-                adapter.execute, "acknowledged_plan_sha256"
-            )
-        ):
-            execute_kwargs["acknowledged_plan_sha256"] = (
-                acknowledged_plan_sha256
-            )
-        if execute_kwargs:
-            output = adapter.execute(cache.plan, **execute_kwargs)
-        else:
-            output = adapter.execute(cache.plan)
+        output = adapter.execute(
+            cache.plan,
+            cancel_check=cancel_check,
+            progress_callback=progress_callback,
+            acknowledged_plan_sha256=acknowledged_plan_sha256,
+        )
         return FeatureBuildDispatch(
             plan=cache.plan,
             output_path=str(output),
-            reused_validated_plan=True,
             features_only_output_path=str(features_path),
             features_only_output_published=_published_during_execution(
                 features_path, features_before

@@ -3035,23 +3035,16 @@ if GUI_AVAILABLE:
         def _feature_plan_geometry(plan: object):
             """Read only the prepared CAD-meter preview contract from a plan."""
 
-            required = (
-                "surface_triangles_cad_m",
-                "body_profile_rho_z_m",
-                "point_locations_cad_m",
-                "line_paths_cad_m",
+            base_geometry = (
+                plan.surface_triangles_cad_m,
+                plan.body_profile_rho_z_m,
+                plan.point_locations_cad_m,
+                plan.line_paths_cad_m,
             )
-            missing = [name for name in required if not hasattr(plan, name)]
-            if missing:
-                raise TypeError(
-                    "feature preview plan is missing prepared field(s): "
-                    + ", ".join(missing)
-                )
-            base_geometry = tuple(getattr(plan, name) for name in required)
             orientation = (
-                getattr(plan, "point_normals_cad", {}),
-                getattr(plan, "point_roll_references_cad", {}),
-                getattr(plan, "line_endpoint_normals_cad", {}),
+                plan.point_normals_cad,
+                plan.point_roll_references_cad,
+                plan.line_endpoint_normals_cad,
             )
             if not all(isinstance(value, dict) for value in orientation):
                 raise TypeError(
@@ -3067,63 +3060,59 @@ if GUI_AVAILABLE:
                     "be dicts"
                 )
             point_normals, point_rolls, line_normals = orientation
-            point_placement_ids = getattr(plan, "point_placement_ids", {})
+            point_placement_ids = plan.point_placement_ids
             if not isinstance(point_placement_ids, dict):
                 raise TypeError("prepared point_placement_ids must be a dict")
-            # Empty orientation maps mean a legacy four-field preview object;
-            # it remains displayable with markers/paths only. Once any new
-            # orientation data is supplied, require an exact keyed contract so
-            # vectors can never be silently paired with the wrong placement.
-            if any(bool(value) for value in orientation):
-                point_keys = set(point_groups)
-                if set(point_normals) != point_keys or set(point_rolls) != point_keys:
+            # An exact keyed contract, so that vectors can never be silently
+            # paired with the wrong placement.
+            point_keys = set(point_groups)
+            if set(point_normals) != point_keys or set(point_rolls) != point_keys:
+                raise ValueError(
+                    "point orientation dataset IDs must exactly match point "
+                    "location dataset IDs"
+                )
+            line_keys = set(line_groups)
+            if set(line_normals) != line_keys:
+                raise ValueError(
+                    "line-normal dataset IDs must exactly match line-path "
+                    "dataset IDs"
+                )
+            for dataset_id in line_keys:
+                paths_by_id = line_groups[dataset_id]
+                normals_by_id = line_normals[dataset_id]
+                if not isinstance(paths_by_id, dict) or not isinstance(
+                    normals_by_id, dict
+                ):
+                    raise TypeError(
+                        "line paths and endpoint normals must map line_id "
+                        "to prepared arrays"
+                    )
+                if set(normals_by_id) != set(paths_by_id):
                     raise ValueError(
-                        "point orientation dataset IDs must exactly match point "
-                        "location dataset IDs"
+                        f"line-normal IDs for dataset {dataset_id!r} must "
+                        "exactly match its line-path IDs"
                     )
-                line_keys = set(line_groups)
-                if set(line_normals) != line_keys:
+            if set(point_placement_ids) != set(point_groups):
+                raise ValueError(
+                    "point placement-ID dataset keys must exactly match point "
+                    "location dataset IDs"
+                )
+            all_point_ids: list[str] = []
+            for dataset_id, locations in point_groups.items():
+                identifiers = tuple(
+                    str(value) for value in point_placement_ids[dataset_id]
+                )
+                if len(identifiers) != len(np.asarray(locations)):
                     raise ValueError(
-                        "line-normal dataset IDs must exactly match line-path "
-                        "dataset IDs"
+                        f"point placement-ID count for dataset {dataset_id!r} "
+                        "does not match its location count"
                     )
-                for dataset_id in line_keys:
-                    paths_by_id = line_groups[dataset_id]
-                    normals_by_id = line_normals[dataset_id]
-                    if not isinstance(paths_by_id, dict) or not isinstance(
-                        normals_by_id, dict
-                    ):
-                        raise TypeError(
-                            "line paths and endpoint normals must map line_id "
-                            "to prepared arrays"
-                        )
-                    if set(normals_by_id) != set(paths_by_id):
-                        raise ValueError(
-                            f"line-normal IDs for dataset {dataset_id!r} must "
-                            "exactly match its line-path IDs"
-                        )
-            if point_placement_ids:
-                if set(point_placement_ids) != set(point_groups):
-                    raise ValueError(
-                        "point placement-ID dataset keys must exactly match point "
-                        "location dataset IDs"
-                    )
-                all_point_ids: list[str] = []
-                for dataset_id, locations in point_groups.items():
-                    identifiers = tuple(
-                        str(value) for value in point_placement_ids[dataset_id]
-                    )
-                    if len(identifiers) != len(np.asarray(locations)):
-                        raise ValueError(
-                            f"point placement-ID count for dataset {dataset_id!r} "
-                            "does not match its location count"
-                        )
-                    if any(not value for value in identifiers):
-                        raise ValueError("point placement IDs must be nonempty strings")
-                    all_point_ids.extend(identifiers)
-                if len(all_point_ids) != len(set(all_point_ids)):
-                    raise ValueError("point placement IDs must be globally unique")
-            ring_paths = getattr(plan, "ring_paths_cad_m", {})
+                if any(not value for value in identifiers):
+                    raise ValueError("point placement IDs must be nonempty strings")
+                all_point_ids.extend(identifiers)
+            if len(all_point_ids) != len(set(all_point_ids)):
+                raise ValueError("point placement IDs must be globally unique")
+            ring_paths = plan.ring_paths_cad_m
             if not isinstance(ring_paths, dict):
                 raise TypeError("prepared ring_paths_cad_m must be a dict")
             return (*base_geometry, *orientation, point_placement_ids, ring_paths)
@@ -3238,14 +3227,8 @@ if GUI_AVAILABLE:
                     self.add_points(
                         group_id,
                         point_groups[dataset_id],
-                        normals=(
-                            point_normals[dataset_id]
-                            if point_normals
-                            else None
-                        ),
-                        roll_references=(
-                            point_rolls[dataset_id] if point_rolls else None
-                        ),
+                        normals=point_normals[dataset_id],
+                        roll_references=point_rolls[dataset_id],
                         orientation_length_m=vector_length_m,
                         color=self._part_color("point", dataset_id),
                         visible=("point", dataset_id) not in hidden,
@@ -3253,18 +3236,17 @@ if GUI_AVAILABLE:
                     self._part_groups[group_id] = (
                         "point",
                         dataset_id,
-                        tuple(map(str, point_placement_ids.get(dataset_id, ()))),
+                        tuple(map(str, point_placement_ids[dataset_id])),
                     )
-                    if point_placement_ids:
-                        locations = np.asarray(
-                            point_groups[dataset_id], dtype=float
-                        ).reshape(-1, 3)
-                        for placement_id, location in zip(
-                            point_placement_ids[dataset_id], locations
-                        ):
-                            self._feature_instance_geometry[
-                                ("point", str(placement_id))
-                            ] = np.array(location, dtype=float, copy=True)
+                    locations = np.asarray(
+                        point_groups[dataset_id], dtype=float
+                    ).reshape(-1, 3)
+                    for placement_id, location in zip(
+                        point_placement_ids[dataset_id], locations
+                    ):
+                        self._feature_instance_geometry[
+                            ("point", str(placement_id))
+                        ] = np.array(location, dtype=float, copy=True)
                     scene_ids.append(group_id)
 
                 line_total = sum(map(len, line_groups.values()))
@@ -3280,13 +3262,8 @@ if GUI_AVAILABLE:
                         )
                     ordered_line_ids = tuple(sorted(paths_by_id))
                     paths = tuple(paths_by_id[key] for key in ordered_line_ids)
-                    endpoint_normals = (
-                        tuple(
-                            line_normals[dataset_id][key]
-                            for key in ordered_line_ids
-                        )
-                        if line_normals
-                        else None
+                    endpoint_normals = tuple(
+                        line_normals[dataset_id][key] for key in ordered_line_ids
                     )
                     group_id = feature_preview_group_id("lines", dataset_id)
                     self.add_lines(

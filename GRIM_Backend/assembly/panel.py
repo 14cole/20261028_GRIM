@@ -1,10 +1,10 @@
-"""Qt presentation and compatibility exports for coherent feature assembly.
+"""The window of the Assembly tab for coherent feature assembly.
 
 The physics and placement validation deliberately do not live here, but in
-``GRIM_Backend.assembly.calculation``. ``FeatureWorkflowAdapter`` accepts its
-``workflow`` module (or a compatible injected service), while
-``FeatureAssemblyFormModel`` keeps request construction testable without Qt or
-GHOST on the import path.  The fixed CSV headers are mirrored here only so the
+``GRIM_Backend.assembly.calculation``. ``FeatureWorkflowAdapter`` names what the
+window takes from its ``workflow`` module, while ``FeatureAssemblyFormModel``
+keeps request construction testable without Qt or GHOST on the import path.
+The fixed CSV headers are mirrored here only so the
 GUI can explain the contract and write blank templates before a backend is
 connected; ``workflow`` remains the authoritative parser.
 
@@ -15,120 +15,70 @@ from the coherent physical assembly.
 
 from __future__ import annotations
 
-import ast
-from dataclasses import dataclass, field
-from functools import lru_cache
-import hashlib
-import inspect
-import io
 import json
 import math
 import os
 from pathlib import Path
-import struct
-import tempfile
 import threading
 import uuid
-from typing import Any, Callable, Iterable, Mapping, Protocol, runtime_checkable
-import zipfile
-
+from typing import Any, Callable, Iterable, Mapping
 
 from GRIM_Backend.assembly.model import (
-    ASSEMBLY_REVIEW_LARGE_MESH_SHADOW_RAYS,
-    ASSEMBLY_REVIEW_LARGE_MESH_TRIANGLES,
-    ASSEMBLY_REVIEW_LINE_FIELD_CELLS,
-    ASSEMBLY_REVIEW_POINT_FIELD_CELLS,
-    ASSEMBLY_REVIEW_RADAR_GRID_CELLS,
-    ASSEMBLY_REVIEW_SHADOW_RAYS,
     AssemblyWorkEstimate,
     BaseGrimPreflight,
     DEFAULT_NORMAL_TOL_DEG,
     DEFAULT_SKIN_PHASE_TOL_DEG,
     DEFAULT_SKIN_TOL_MM,
-    FEATURE_RECIPE_HASH_LIMIT_BYTES,
-    FEATURE_RECIPE_SCHEMA,
     FEATURE_RECIPE_SUFFIX,
-    FEATURE_RECIPE_VERSION,
     FEATURE_SELECTION_DISPLAY_ID_LIMIT,
     FeatureAssemblyFormModel,
     FeatureAssemblyValues,
-    FeatureBuildDispatch,
     FeatureWorkflowAdapter,
     LoadedDatasetEntry,
-    LoadedFeatureAssemblyRecipe,
-    POINT_PLACEMENT_COLUMNS,
     SURFACE_MESH_FILTER,
     SURFACE_MESH_SUFFIXES,
-    SurfaceBindingReadiness,
     UNIT_ABBREVIATIONS,
     UNIT_CHOICES,
     UNIT_SCALE_M,
     VALIDATION_PROFILES,
     WORKLOAD_REVIEW_WARNING_PREFIX,
-    _BASE_GRIM_REQUIRED_KEYS,
-    _DatasetDiscovery,
-    _FeatureWorkflowModule,
-    _FileFingerprint,
     _PREVALIDATION_LINE_PIECES_PER_SEGMENT,
-    _PreparedPlanCache,
     _VerifiedInputPreview,
-    _axis_size,
-    _callable_accepts_keyword,
-    _callable_accepts_runtime_hooks,
-    _callable_key,
     _clean_path,
     _coerce_loaded_dataset_catalog,
-    _coerce_loaded_dataset_entry,
-    _entry_value,
     _features_only_grim_output_path,
-    _fingerprint_file,
-    _format_binary_bytes,
     _normalized_grim_output_path,
-    _npy_member_vector_count,
     _path_key,
-    _paths_alias,
-    _preflight_base_grim_zip,
     _publication_snapshot,
-    _published_during_execution,
-    _recipe_absolute_path,
-    _recipe_id_set,
-    _recipe_relative_path,
-    _recipe_source_items,
-    _recipe_string_mapping,
-    _recipe_target_path,
-    _require_finite_nonnegative,
-    _requirements_count,
-    _requirements_ids,
-    _requirements_line_instances,
-    _requirements_point_instances,
     _resolved_user_path,
-    _response_summary_cached,
     _surface_binding_identity_key,
     _surface_binding_sidecar_path,
     _surface_dimensions_summary,
-    _surface_mesh_triangle_hint_cached,
     _surface_preview_identity_key,
     assembly_build_confirmation_required,
     assess_surface_binding_readiness,
     coerce_feature_workflow,
     estimate_assembly_workload,
     estimate_validated_assembly_plan_workload,
-    feature_assembly_recipe_payload,
     format_assembly_work_estimate,
     format_study_samples,
     parse_study_samples,
     preflight_base_grim,
-    read_feature_assembly_recipe,
     response_brief,
     response_summary,
     solved_mesh,
     surface_mesh_triangle_hint,
+)
+from GRIM_Backend.assembly.recipe import (
+    read_feature_assembly_recipe,
     write_feature_assembly_recipe,
 )
 from GRIM_Backend.assembly.skin_view import solid_skin
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
-from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS, kept_turn_text, normalize_response_settings, parse_body_turn
+from GRIM_Backend.assembly.values import (
+    LINE_RESPONSE_DEFAULTS, LoadedFeatureAssemblyRecipe, normalize_response_settings, parse_body_turn,
+)
 
 
 _GUI_IMPORT_ERROR: Exception | None = None
@@ -493,7 +443,7 @@ if GUI_AVAILABLE:
             else:
                 self.preset = NoWheelComboBox(self)
                 self.preset.setMinimumHeight(26)
-                self.preset.addItems(["Native 2-D → 3-D convention", "No phase correction", "Custom", "Legacy empirical correction"])
+                self.preset.addItems(["Native 2-D → 3-D convention", "No phase correction", "Custom"])
                 form.addRow("Phase preset:", self.preset)
                 for key, label in (("psi_tm_deg", "TM phase (deg):"), ("psi_te_deg", "TE phase (deg):"), ("grazing_taper_deg", "Fade toward edge-on (deg; 0 = none):")):
                     field = QLineEdit(str(settings.get(key, LINE_RESPONSE_DEFAULTS[key])), self)
@@ -512,12 +462,12 @@ if GUI_AVAILABLE:
                 )
                 form.addRow("Slant:", self.slant_correction)
                 phase = tuple(float(self.fields[key].text()) for key in ("psi_tm_deg", "psi_te_deg"))
-                self.preset.setCurrentIndex(0 if phase == (180, 0) else 3 if phase == (166.9, -9.2) else 1 if phase == (0, 0) else 2)
+                self.preset.setCurrentIndex(0 if phase == (180, 0) else 1 if phase == (0, 0) else 2)
                 self.preset.currentIndexChanged.connect(self._apply_preset)
                 help_text = (
                     "Native GHOST 2-D B coefficients require TM 180° and TE 0° for 3-D electric fields. "
                     "These are absolute rotations, applied before projection into radar VV/HH. "
-                    "No correction is for already-converted coefficients; legacy preserves historical results. "
+                    "No correction is for already-converted coefficients. "
                     "The fade weakens the response when it is seen less than that angle above the skin: "
                     "by 6 dB halfway and 20 dB at a fifth. Leave it at 0 to use the response as supplied."
                 )
@@ -533,8 +483,8 @@ if GUI_AVAILABLE:
             layout.addWidget(buttons)
 
         def _apply_preset(self, index):
-            if index in (0, 1, 3):
-                phases = {0: (180.0, 0.0), 1: (0.0, 0.0), 3: (166.9, -9.2)}[index]
+            if index in (0, 1):
+                phases = {0: (180.0, 0.0), 1: (0.0, 0.0)}[index]
                 for key, value in zip(("psi_tm_deg", "psi_te_deg"), phases):
                     self.fields[key].setText(str(value))
 
@@ -581,7 +531,7 @@ if GUI_AVAILABLE:
 
             values = {**LINE_RESPONSE_DEFAULTS, **self._response_settings.get(dataset_id, {})}
             phase = (values["psi_tm_deg"], values["psi_te_deg"])
-            summary = "Native 2-D → 3-D" if phase == (180, 0) else "Legacy" if phase == (166.9, -9.2) else "No phase offset" if phase == (0, 0) else "Custom phase"
+            summary = "Native 2-D → 3-D" if phase == (180, 0) else "No phase offset" if phase == (0, 0) else "Custom phase"
             taper = values["grazing_taper_deg"]
             summary += "" if taper == 0 else f" / fades below {taper:g}°"
             summary += " / slant" if values["slant_correction"] else ""
@@ -1858,20 +1808,9 @@ if GUI_AVAILABLE:
             if not self._confirm_dirty_recipe("load another recipe"):
                 return
             try:
-                self._say_what_differs(self.load_recipe_path(path))
+                self.load_recipe_path(path)
             except Exception as exc:
                 self._show_error(str(exc))
-
-        def _say_what_differs(self, loaded: LoadedFeatureAssemblyRecipe) -> None:
-            """What differs from when an earlier vehicle was saved."""
-
-            if loaded.kept_turn_deg is not None:
-                QMessageBox.information(self, "Turned from mesh", kept_turn_text(loaded.kept_turn_deg))
-            if loaded.wings_left_out:
-                QMessageBox.information(
-                    self, "Wing left out",
-                    f"This vehicle was saved with a wing part ({', '.join(loaded.wings_left_out)}), "
-                    "which is left out now. A wing belongs in the body's mesh.")
 
         def _confirm_dirty_recipe(self, action: str) -> bool:
             """Offer Save/Discard/Cancel before losing edited recipe state."""
@@ -1929,10 +1868,9 @@ if GUI_AVAILABLE:
                 str(self._draft_path.parent), "Assembly draft (*.assembly.json)")
             if path and self._confirm_dirty_recipe("resume a draft"):
                 try:
-                    loaded = self.load_recipe_path(path)
+                    self.load_recipe_path(path)
                     self._draft_path, self._recipe_path = Path(path), None
                     self._update_recipe_status()
-                    self._say_what_differs(loaded)
                 except Exception as exc:
                     self._show_error(str(exc))
 
@@ -2166,11 +2104,6 @@ if GUI_AVAILABLE:
                 return
             try:
                 adapter, base, surface, units = self._surface_binding_inputs()
-                if not callable(adapter.check_surface_binding):
-                    raise RuntimeError(
-                        "The connected GHOST backend cannot check external-body "
-                        "surface bindings."
-                    )
             except Exception as exc:
                 self._show_error(str(exc))
                 return
@@ -2203,11 +2136,6 @@ if GUI_AVAILABLE:
                 return
             try:
                 adapter, base, surface, units = self._surface_binding_inputs()
-                if not callable(adapter.write_surface_binding):
-                    raise RuntimeError(
-                        "The connected GHOST backend cannot create external-body "
-                        "surface bindings."
-                    )
                 sidecar = _surface_binding_sidecar_path(surface)
                 if sidecar is None:  # Defensive; surface is validated above.
                     raise RuntimeError("Could not resolve the canonical binding path.")
@@ -2615,10 +2543,6 @@ if GUI_AVAILABLE:
                 checked_binding=self._surface_binding_checked,
                 error_key=self._surface_binding_error_key,
                 check_error=self._surface_binding_error,
-                tools_available=bool(
-                    adapter is not None
-                    and callable(adapter.check_surface_binding)
-                ),
             )
             self.surface_binding_status.setText(binding_status.message)
             self.surface_binding_status.setProperty(
@@ -2640,14 +2564,11 @@ if GUI_AVAILABLE:
             self.check_surface_binding_button.setEnabled(
                 binding_action_ready
                 and adapter is not None
-                and callable(adapter.check_surface_binding)
                 and binding_status.sidecar_path is not None
                 and binding_status.sidecar_path.is_file()
             )
             self.bind_surface_button.setEnabled(
-                binding_action_ready
-                and adapter is not None
-                and callable(adapter.write_surface_binding)
+                binding_action_ready and adapter is not None
             )
             self.bind_surface_button.setText(
                 "Refresh binding…"
@@ -2857,11 +2778,6 @@ if GUI_AVAILABLE:
             busy = self.job_is_running()
             self.next_step_action.setVisible(bool(self._next_requirement))
             self.next_step_action.setEnabled(not busy)
-            input_preview_supported = bool(
-                service_ready
-                and adapter is not None
-                and callable(adapter.preview_inputs)
-            )
             preview_possible = bool(
                 (not has_body or body_ready)
                 and placement_units_ready
@@ -2879,7 +2795,7 @@ if GUI_AVAILABLE:
             self.scan_button.setEnabled(not busy and service_ready and has_placements)
             self.input_preview_button.setEnabled(
                 not busy
-                and input_preview_supported
+                and service_ready
                 and preview_possible
             )
             self.preview_hint.emit(self._describe_missing_preview(
@@ -3034,17 +2950,10 @@ if GUI_AVAILABLE:
                 self.preview_inputs()
 
         def _output_path_changed(self) -> None:
-            try:
-                supports_retarget = coerce_feature_workflow(self._service).retarget_output is not None
-            except (RuntimeError, TypeError):
-                supports_retarget = False
-            if supports_retarget:
-                self.model.values.output_grim = self.output_picker.path()
-                self._saved_output = ""
-                self._set_recipe_dirty()
-                self._update_workflow_readiness()
-            else:
-                self._mark_preview_stale()
+            self.model.values.output_grim = self.output_picker.path()
+            self._saved_output = ""
+            self._set_recipe_dirty()
+            self._update_workflow_readiness()
 
         def _drop_review(self) -> None:
             """Forget the checked plan after any input change."""
@@ -3564,11 +3473,6 @@ if GUI_AVAILABLE:
             try:
                 self._pull_values()
                 adapter = coerce_feature_workflow(self._service)
-                if not callable(adapter.preview_inputs):
-                    raise RuntimeError(
-                        "This GHOST backend does not support staged input preview. "
-                        "Use Check placements after choosing the responses."
-                    )
                 if not any(
                     (
                         self.model.values.base_grim,
@@ -4111,42 +4015,3 @@ else:
                 "FeatureAssemblyPanel requires PySide6. "
                 f"Original import error: {_GUI_IMPORT_ERROR}"
             )
-
-
-__all__ = [
-    "GUI_AVAILABLE",
-    "ASSEMBLY_REVIEW_LARGE_MESH_SHADOW_RAYS",
-    "ASSEMBLY_REVIEW_LARGE_MESH_TRIANGLES",
-    "ASSEMBLY_REVIEW_LINE_FIELD_CELLS",
-    "ASSEMBLY_REVIEW_POINT_FIELD_CELLS",
-    "ASSEMBLY_REVIEW_RADAR_GRID_CELLS",
-    "ASSEMBLY_REVIEW_SHADOW_RAYS",
-    "WORKLOAD_REVIEW_WARNING_PREFIX",
-    "FEATURE_RECIPE_SCHEMA",
-    "FEATURE_RECIPE_SUFFIX",
-    "FEATURE_RECIPE_VERSION",
-    "POINT_PLACEMENT_COLUMNS",
-    "UNIT_CHOICES",
-    "VALIDATION_PROFILES",
-    "BaseGrimPreflight",
-    "AssemblyWorkEstimate",
-    "SurfaceBindingReadiness",
-    "FeatureAssemblyFormModel",
-    "FeatureAssemblyPanel",
-    "FeatureAssemblyValues",
-    "FeatureBuildDispatch",
-    "FeatureWorkflowAdapter",
-    "LoadedDatasetEntry",
-    "LoadedFeatureAssemblyRecipe",
-    "coerce_feature_workflow",
-    "assess_surface_binding_readiness",
-    "assembly_build_confirmation_required",
-    "estimate_assembly_workload",
-    "estimate_validated_assembly_plan_workload",
-    "feature_assembly_recipe_payload",
-    "format_assembly_work_estimate",
-    "preflight_base_grim",
-    "read_feature_assembly_recipe",
-    "surface_mesh_triangle_hint",
-    "write_feature_assembly_recipe",
-]

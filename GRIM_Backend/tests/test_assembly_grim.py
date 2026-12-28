@@ -205,37 +205,6 @@ class SavedFiles(BuildFiles):
         built = amplitude(load(self.dir / "vehicle.grim"))
         self.assertGreater(np.abs(built - amplitude(load(body))).max(), 1e-4)
 
-    def test_an_earlier_vehicle_keeps_the_direction_that_it_was_built_with(self):
-        """Up to version 12 it holds the azimuth of +y in the body's file, and blank was 0 if the file didn't say."""
-        ghost = self.body("ghost.grim", np.arange(0.0, 360.0, 30.0))
-        silent = self.silent(ghost, "silent.grim")
-        phi = self.silent(ghost, "phi.grim", history="feature_sum radar-frame coherent axis_az=90 axis_el=0 roll=0")
-        self.silent(ghost, "part.grim", coherent_sample_qa_json=json.dumps({"operation": "coherent-subtract"}))
-        shutil.copy(ghost, self.dir / "ghost_part.grim")
-        lines = dict(line_locations_csv=str(self.dir / "lines.csv"), line_datasets={"seam": str(self.dir / "seam.grim")})
-        piece = lambda name: dict(pieces=[dict(name="Inlet", enabled=True, response=str(self.dir / name))])
-        for body, nose, parts, turn, kept in (
-                (silent, None, lines, -90.0, True), (silent, 0.0, lines, -90.0, False), (silent, 90.0, lines, 0.0, False),
-                (silent, -135.0, lines, 135.0, False), (ghost, None, lines, None, False), (ghost, 0.0, lines, -90.0, False),
-                # The history did not count then.
-                (phi, None, lines, -90.0, True), (self.dir / "gone.grim", None, lines, None, False),
-                # It makes no difference to a part in place that says nothing either.
-                (silent, None, piece("part.grim"), None, False), (silent, None, piece("ghost_part.grim"), -90.0, True)):
-            with self.subTest(body.name, nose=nose, parts=list(parts)):
-                path = write_feature_assembly_recipe(FeatureAssemblyValues(
-                    base_grim=str(body), output_grim=str(self.dir / "vehicle.grim"), coordinate_units="meters",
-                    surface_mesh=str(self.dir / "box.stl"), surface_units="meters", **parts),
-                    self.dir / "study.assembly.json", name="study", variant="a")
-                loaded = read_feature_assembly_recipe(saved_as_version_12(path, nose))
-                self.assertEqual((loaded.values.body_turn_deg, loaded.kept_turn_deg), (turn, turn if kept else None))
-                if not body.is_file():
-                    continue
-                prepared = prepare_recipe(path, service=workflow)
-                self.assertEqual(prepared.plan.radar_grid["axis_az_deg"] % 360.0,
-                                 90.0 if parts == piece("part.grim") else (nose or 0.0) % 360.0)
-                self.assertEqual(any("clear Turned from mesh in the body's More options" in text
-                                     for text in prepared.source_warnings), kept)
-
     def test_unattended_run_reports_an_unmapped_line(self):
         path = write_feature_assembly_recipe(FeatureAssemblyValues(
             base_grim=str(self.body("body.grim", [0.0])), output_grim=str(self.dir / "v.grim"),
@@ -335,22 +304,10 @@ class Panel(unittest.TestCase):
             panel._pull_values()
 
 
-def saved_with_a_wing(path, wings=({"name": "Main wing", "sections": [{"geometry": "wing.geo"}]},)):
-    """A vehicle file as it was while a wing could be a part."""
-    payload = json.loads(Path(path).read_text())
-    payload["values"]["wings"] = list(wings)
-    payload["source_manifest"] = [{"role": "wing_section", "dataset_id": "Main wing 1", "exists": True}, *(
-        record for record in payload["source_manifest"] if record["role"] != "wing_section")]
-    Path(path).write_text(json.dumps(payload))
-    return path
-
-
-def saved_as_version_12(path, nose=None):
-    """A vehicle file as it was while the tab asked for the nose azimuth."""
+def saved_by_another_version(path, version=12):
+    """The file of a vehicle, as another version of GRIM would have saved it."""
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
-    payload["version"] = 12
-    payload["values"]["nose_azimuth_deg"] = nose
-    del payload["values"]["body_turn_deg"]
+    payload["version"] = version
     Path(path).write_text(json.dumps(payload), encoding="utf-8")
     return path
 
@@ -455,22 +412,22 @@ class SavedVehicles(BuildFiles):
         np.testing.assert_array_equal(amplitude(load(built.output_path)),
                                       amplitude(load(plan.output_path)))
 
-    def test_a_vehicle_saved_with_a_wing_part_is_not_built_without_it(self):
-        """A wing belongs in the body's mesh, and what is left out is said."""
-        path = saved_with_a_wing(self.save(self.values()))
-        loaded = read_feature_assembly_recipe(path)
-        self.assertEqual((loaded.wings_left_out, loaded.source_warnings), (("Main wing",), ()))
-        self.assertEqual(loaded.values.line_datasets, {"seam": str(self.dir / "seam.grim")})
-        with self.assertRaisesRegex(ValueError, "study.assembly.json was saved with a wing part .Main wing.. A wing "
-                                                "belongs in the body's mesh. Open the vehicle"):
-            run_recipe(path, service=workflow)
+    def test_only_a_vehicle_that_this_version_saved_is_read(self):
+        path = self.save(self.values())
+        text = path.read_text(encoding="utf-8")
+        for version in (FEATURE_RECIPE_VERSION - 1, FEATURE_RECIPE_VERSION + 1, None):
+            with self.subTest(version=version), self.assertRaisesRegex(
+                    ValueError, f"study.assembly.json was saved by another version of GRIM .recipe version {version}, and "
+                                f"this one reads {FEATURE_RECIPE_VERSION}.. Put the vehicle together again."):
+                run_recipe(saved_by_another_version(path, version), service=workflow)
+        # Nothing is filled in for an entry that is not there.
+        for key in json.loads(text)["values"]:
+            payload = json.loads(text)
+            del payload["values"][key]
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.subTest(key), self.assertRaisesRegex(ValueError, f"missing value.s.: {key}$"):
+                read_feature_assembly_recipe(path)
         self.assertFalse((self.dir / "out.grim").exists())
-        # One that was not in use, or none, changes nothing.
-        for wings in ([{"name": "Main wing", "enabled": False}], []):
-            saved_with_a_wing(path, wings)
-            self.assertEqual(read_feature_assembly_recipe(path).wings_left_out, ())
-        run_recipe(path, service=workflow)
-        self.assertTrue((self.dir / "out.grim").exists())
 
     def test_a_run_keeps_the_parts_file_of_another_vehicle(self):
         """x_vehicle.grim and x.grim both have x_parts.grim beside them."""
@@ -496,25 +453,17 @@ class SavedVehicles(BuildFiles):
                 self.assertEqual(run(one), 0)
             self.assertNotEqual(parts.read_bytes(), before)
 
-    def test_an_earlier_vehicle_keeps_its_fade_toward_edge_on(self):
+    def test_the_fade_toward_edge_on_is_only_there_when_it_is_asked_for(self):
         low = self.body("low.grim", np.arange(0.0, 360.0, 30.0), (3.0,))
-        path = self.save(self.values(base_grim="low.grim"))
-        payload = json.loads(path.read_text())
-        self.assertEqual(payload["version"], FEATURE_RECIPE_VERSION)
         built = {}
-        for version, stated, wanted in ((10, None, 0.0), (9, None, 10.0), (9, 0.0, 0.0)):
-            payload["version"] = version
-            payload["values"]["line_response_settings"] = (
-                {} if stated is None else {"seam": {"grazing_taper_deg": stated}})
-            path.write_text(json.dumps(payload))
-            settings = read_feature_assembly_recipe(path).values.line_response_settings
-            self.assertEqual(settings.get("seam", {}).get("grazing_taper_deg", 0.0), wanted)
+        for stated in (None, 0.0, 10.0):
+            path = self.save(self.values(base_grim="low.grim", line_response_settings=(
+                {} if stated is None else {"seam": {"grazing_taper_deg": stated}})))
             plan = run_recipe(path, service=workflow, acknowledge_warnings=True).plan
-            self.assertEqual(
-                any("weakened" in text for text in plan.validation_warnings), wanted > 0.0)
-            built[version, stated] = amplitude(load(plan.output_path)) - amplitude(load(low))
-        np.testing.assert_array_equal(built[9, 0.0], built[10, None])
-        self.assertLess(np.abs(built[9, None]).max(), 0.5 * np.abs(built[10, None]).max())
+            self.assertEqual(any("weakened" in text for text in plan.validation_warnings), bool(stated))
+            built[stated] = amplitude(load(plan.output_path)) - amplitude(load(low))
+        np.testing.assert_array_equal(built[0.0], built[None])
+        self.assertLess(np.abs(built[10.0]).max(), 0.5 * np.abs(built[None]).max())
 
     def test_only_a_new_output_name_keeps_the_checked_plan(self):
         values = self.values()
@@ -744,8 +693,14 @@ class ScenePicking(unittest.TestCase):
         workspace = AssemblyWorkspace()
         self.addCleanup(app.processEvents)
         self.addCleanup(workspace.deleteLater)
+        points, lines = parts.get("point_locations_cad_m", {}), parts.get("line_paths_cad_m", {})
+        each = lambda vector: {name: np.tile(np.array(vector, float), (len(at), 1)) for name, at in points.items()}
         plan = dict(surface_triangles_cad_m=slab((-0.2, -1, -0.1), (0.2, 1, 0.1)), body_profile_rho_z_m=None,
-                    point_locations_cad_m={}, line_paths_cad_m={}, point_placement_ids={},
+                    point_locations_cad_m=points, line_paths_cad_m=lines, ring_paths_cad_m={},
+                    point_placement_ids={name: tuple(f"{name} {i}" for i in range(len(at))) for name, at in points.items()},
+                    point_normals_cad=each([0, 0, 1]), point_roll_references_cad=each([1, 0, 0]),
+                    line_endpoint_normals_cad={name: {line: np.tile([0.0, 0.0, 1.0], (len(path) - 1, 2, 1))
+                                                      for line, path in paths.items()} for name, paths in lines.items()},
                     preview_stage="input")
         workspace.load_feature_preview(SimpleNamespace(**{**plan, **parts}))
         canvas = workspace.scene_canvas
@@ -3096,8 +3051,8 @@ class PanelGuidance(BuildFiles):
             self.drop("rim2.csv", "seam.grim")
         self.assertEqual(said, [("rim.csv", "skin_with_gap_minus_skin.grim", ""), ("rim2.csv", "seam.grim", "")])
 
-    def test_an_older_vehicle_with_the_points_of_several_parts(self):
-        """Its one placement CSV held them all. It opens and builds as before, and takes a CSV per part."""
+    def test_a_vehicle_from_a_script_with_the_points_of_several_parts(self):
+        """Its one placement CSV holds them all. It opens and builds, and takes a CSV per part."""
         panel = self.panel
         self.body_and_mesh()
         self.units(panel.coordinate_units)
@@ -3109,11 +3064,7 @@ class PanelGuidance(BuildFiles):
         values = panel.model.values
         values.point_locations_csv = str(self.dir / "points.csv")
         values.point_datasets = {name: str(self.dir / f"{name}.grim") for name in ("bolt", "knob")}
-        saved = write_feature_assembly_recipe(values, self.dir / "older.assembly.json", name="study", variant="a")
-        payload = json.loads(saved.read_text())
-        for key in ("point_sources", "line_sources"):
-            del payload["values"][key]
-        saved.write_text(json.dumps(payload))
+        saved = write_feature_assembly_recipe(values, self.dir / "script.assembly.json", name="study", variant="a")
         with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
             self.drop(saved.name)
         self.assertEqual((self.parts()["point", "bolt"], self.parts()["point", "knob"], self.next_step),
@@ -3299,20 +3250,16 @@ class PanelGuidance(BuildFiles):
         asked.assert_not_called()
 
     def test_a_line_csv_chosen_again_keeps_its_settings(self):
-        """A vehicle from before version 10 states its fade nowhere else."""
         panel = self.panel
         self.body_and_mesh()
         self.add_seam()
         saved = {}
-        for name, version in (("older", 9), ("newer", 10)):
-            path = write_feature_assembly_recipe(
+        for name, settings in (("faded", {"seam": {"grazing_taper_deg": 10.0}}), ("plain", {})):
+            panel.model.values.line_response_settings = settings
+            saved[name] = write_feature_assembly_recipe(
                 panel.model.values, self.dir / f"{name}.assembly.json", name="study", variant="a")
-            payload = json.loads(path.read_text())
-            payload["version"], payload["values"]["line_response_settings"] = version, {}
-            path.write_text(json.dumps(payload))
-            saved[name] = path
         fade = lambda: panel.model.values.line_response_settings.get("seam", {}).get("grazing_taper_deg", 0.0)
-        panel.load_recipe_path(saved["older"])
+        panel.load_recipe_path(saved["faded"])
         self.wait()
         self.assertEqual(fade(), 10.0)
         (self.dir / "moved").mkdir()
@@ -3322,7 +3269,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(panel.points_source("line", "seam"), str(moved))
         self.assertEqual(fade(), 10.0)
         self.assertEqual(panel.line_mapping.response_settings()["seam"]["grazing_taper_deg"], 10.0)
-        panel.load_recipe_path(saved["newer"])
+        panel.load_recipe_path(saved["plain"])
         self.wait()
         self.assertEqual(fade(), 0.0)
 
@@ -4018,17 +3965,16 @@ class PanelGuidance(BuildFiles):
         with self.part_dialogs(dict(mirror="z")):
             self.drop("side.csv", "seam.grim")
         self.assertEqual(panel.model.values.line_response_settings["side"]["mirror"], "z")
-        # A saved vehicle keeps both, and an older one has true for x.
+        # A saved vehicle keeps both.
         path = write_feature_assembly_recipe(
             panel.model.values, self.dir / "axes.assembly.json", name="study", variant="a")
         self.assertEqual(read_feature_assembly_recipe(path).values.line_response_settings["side"]["mirror"], "z")
         text = path.read_text()
         self.assertEqual(text.count('"mirror": "y"'), 1)
-        path.write_text(text.replace('"mirror": "y"', '"mirror": true'))
-        self.assertEqual(read_feature_assembly_recipe(path).values.point_response_settings["Latch"]["mirror"], "x")
-        path.write_text(text.replace('"mirror": "y"', '"mirror": "w"'))
-        self.assertRaisesRegex(ValueError, "Point response Latch: mirror must be x, y or z, or false",
-                               read_feature_assembly_recipe, path)
+        for other in ("true", '"w"'):
+            path.write_text(text.replace('"mirror": "y"', f'"mirror": {other}'))
+            self.assertRaisesRegex(ValueError, "Point response Latch: mirror must be x, y or z, or false",
+                                   read_feature_assembly_recipe, path)
 
     def test_points_and_lines_also_on_the_other_side(self):
         panel = self.panel
@@ -4209,45 +4155,17 @@ class PanelGuidance(BuildFiles):
         self.pick(panel.base_picker, self.silent("body.grim", "two.grim"))
         self.assertEqual((panel.body_turn.text(), panel.body_more_section.header.isChecked()), ("-90", True))
 
-    def test_an_earlier_vehicle_says_that_it_keeps_its_direction(self):
-        panel, saved = self.panel, self.dir / "vehicle.assembly.json"
-        self.body_and_mesh()
-        self.pick(panel.base_picker, self.silent("body.grim"))
-        self.add_seam()
-        for nose, entered, said in ((None, "-90", 1), (90.0, "0", 0)):
-            panel.save_recipe_path(saved)
-            saved_as_version_12(saved, nose)
-            with self.subTest(nose=nose), mock.patch.object(QMessageBox, "information") as shown:
-                panel._load_recipe_file(str(saved))
-                self.wait()
-                self.assertEqual((panel.body_turn.text(), shown.call_count), (entered, said))
-                if said:
-                    self.assertIn("It keeps what it was built with: turned from the mesh by -90 deg",
-                                  shown.call_args.args[2])
-        # Saved again, it says so without a word.
-        panel.body_turn.setText("")
-        panel.body_turn.editingFinished.emit()
-        panel.save_recipe_path(saved)
-        with mock.patch.object(QMessageBox, "information") as shown:
-            panel._load_recipe_file(str(saved))
-        self.assertEqual((panel.body_turn.text(), shown.call_count), ("", 0))
-
-    def test_a_vehicle_saved_with_a_wing_part_opens_without_it(self):
+    def test_a_vehicle_that_another_version_saved_is_not_opened(self):
         panel = self.panel
         self.body_and_mesh()
         self.add_seam()
         kept, saved = self.parts(), self.dir / "vehicle.assembly.json"
         panel.save_recipe_path(saved)
-        for wings, said in (({"name": "Main wing"}, {"name": "Fin"}), 1), ([], 0):
-            saved_with_a_wing(saved, wings)
-            with self.subTest(wings=len(wings)), mock.patch.object(QMessageBox, "information") as shown:
-                self.drop(saved.name)
-                self.assertEqual(shown.call_count, said)
-            if said:
-                self.assertEqual(
-                    shown.call_args.args[2], "This vehicle was saved with a wing part (Main wing, Fin), which is "
-                                             "left out now. A wing belongs in the body's mesh.")
-            self.assertEqual((self.parts(), self.next_step), (kept, "Ready to build."))
+        saved_by_another_version(saved)
+        panel.status_label.clear()
+        self.drop(saved.name)
+        self.assertIn("vehicle.assembly.json was saved by another version of GRIM", panel.status_label.text())
+        self.assertEqual((self.parts(), self.next_step), (kept, "Ready to build."))
 
     def test_opening_a_vehicle_leaves_the_last_one_behind(self):
         self.body_and_mesh()

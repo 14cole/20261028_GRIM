@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Optional, Sequence, Union
 import uuid
 import zipfile
+from contextlib import suppress
 
 import numpy as np
 
@@ -62,11 +63,8 @@ from ghost_backend.assembly.fields import (
     load_seam_from_grim,
     load_body_profile_grim,
     load_body_requested_radar_grid,
-    check_line_expansion_attitude,
-    recorded_line_expansion_attitude,
     same_body_angle,
     _optional_scalar_text,
-    _LEGACY_EXPANSION_ATTITUDE_WARNING,
     preflight_feature_assembly_capacity,
     is_whole_2d_solution,
     phase_center_move,
@@ -74,7 +72,6 @@ from ghost_backend.assembly.fields import (
     require_body_mesh_certification as audit_body_mesh_certification,
     response_elevations,
     surface_of_revolution_distance,
-    validate_declared_coherent_delta_domain,
     validate_assembly_base_grid_metadata,
     validate_radar_grid,
 )
@@ -82,7 +79,6 @@ from ghost_backend.assembly.line_expansion import (
     C0,
     EDGE_ON,
     GRAZING_TAPER_DEG,
-    LEGACY_GRAZING_TAPER_DEG,
     line_fade_advisory,
     PSI_HH_DEG,
     PSI_VV_DEG,
@@ -113,8 +109,6 @@ LINE_PLACEMENT_SCHEMA = "ghost.line-placement.v1"
 
 FEATURE_ASSEMBLY_REQUEST_SCHEMA = "ghost.feature-assembly-request.v1"
 FEATURE_LIBRARY_MANIFEST_SCHEMA = "ghost.feature-library-manifest.v3"
-PREVIOUS_FEATURE_LIBRARY_MANIFEST_SCHEMA = "ghost.feature-library-manifest.v2"
-LEGACY_FEATURE_LIBRARY_MANIFEST_SCHEMA = "ghost.feature-library-manifest.v1"
 FEATURE_LIBRARY_MANIFEST_KEY = "feature_library_manifest_json"
 FEATURE_VALIDATION_EVIDENCE_SCHEMA = (
     "ghost.validation.feature-case-evidence.v1"
@@ -140,7 +134,6 @@ DECLARED_FEATURE_DELTA_RESPONSE_SCHEMA = (
     "ghost.declared-feature-delta-response.v1"
 )
 LINE_PHASE_CALIBRATION_SCHEMA = "ghost.line-phase-calibration.v2"
-LEGACY_LINE_PHASE_CALIBRATION_SCHEMA = "ghost.line-phase-calibration.v1"
 SURFACE_BINDING_SCHEMA = "ghost.assembly-surface-binding.v1"
 SURFACE_FRAME_CONVENTION = "CAD:+y=nose;+x=right;+z=up"
 _OUTWARD_ALIGNMENT_EPS = 1.0e-12
@@ -1487,69 +1480,24 @@ def _resolved_dataset_paths(
 def validate_declared_feature_delta_response(
     dataset: 'PathValue',
 ) -> 'dict[str, Any]':
-    """Enforce and describe the response role behind an Assembly mapping.
+    """Describe the response behind an Assembly mapping for its placement record.
 
-    The canonical filename grammar is authoritative when it explicitly says
-    OPN or FRD.  Role-free GUI Coherent-minus results remain accepted under the
-    existing mapping attestation even though their storage-domain tag is often
-    ``power_phase`` rather than ``delta``.  The classification is retained in
-    placement provenance so that compatibility is visible rather than silent.
-
-    A non-archive compatibility double is deferred to the real response loader;
-    this keeps injected service tests/backends working without weakening real
-    GRIM metadata checks.
+    That is the role that a canonical file name states (OPN or FRD), and the file's own
+    ``rcs_domain`` tag. Neither decides anything: the response loader checks the file itself.
     """
 
     path = resolve_path(dataset)
     variation, filename_role = parse_variation(str(path))
-    metadata_access = "readable"
-    metadata: 'dict[str, Any]' = {}
-    embedded_domain: 'Optional[str]' = None
-    try:
-        stored_context = np.load(path, allow_pickle=False)
-    except (OSError, EOFError, ValueError, zipfile.BadZipFile):
-        stored_context = None
-        metadata_access = "deferred_to_response_loader"
-    if stored_context is not None:
-        if not hasattr(stored_context, "files"):
-            metadata_access = "deferred_to_response_loader"
-        else:
-            try:
-                with stored_context as stored:
-                    if "rcs_domain" not in stored.files:
-                        pass
-                    else:
-                        raw_domain = np.asarray(stored["rcs_domain"])
-                        if raw_domain.size != 1:
-                            raise ValueError(
-                                "rcs_domain metadata must be scalar."
-                            )
-                        embedded_domain = str(
-                            raw_domain.reshape(-1)[0]
-                        ).strip()
-                        metadata["rcs_domain"] = embedded_domain
-            except (
-                OSError,
-                EOFError,
-                TypeError,
-                ValueError,
-                zipfile.BadZipFile,
-            ):
-                # The tag is informative only; the response loader checks
-                # the file itself.
-                metadata_access = "deferred_to_response_loader"
-    status = (
-        validate_declared_coherent_delta_domain(metadata, str(path))
-        if metadata_access == "readable"
-        else "response_loader_deferred"
-    )
+    domain: 'Optional[str]' = None
+    with suppress(OSError, EOFError, TypeError, ValueError, zipfile.BadZipFile):
+        with np.load(path, allow_pickle=False) as stored:
+            if "rcs_domain" in stored.files:
+                domain = str(np.asarray(stored["rcs_domain"]).item()).strip()
     return {
         "schema": DECLARED_FEATURE_DELTA_RESPONSE_SCHEMA,
         "filename_role": (filename_role.lower() if filename_role else "role_free"),
         "filename_variation": variation,
-        "embedded_rcs_domain": embedded_domain,
-        "metadata_access": metadata_access,
-        "status": status,
+        "embedded_rcs_domain": domain,
     }
 
 
@@ -2774,18 +2722,11 @@ def validate_feature_library_manifest(
             f"expected {dataset_id!r}."
         )
     manifest_schema = str(manifest["schema"]).strip()
-    if manifest_schema not in {
-        FEATURE_LIBRARY_MANIFEST_SCHEMA,
-        PREVIOUS_FEATURE_LIBRARY_MANIFEST_SCHEMA,
-        LEGACY_FEATURE_LIBRARY_MANIFEST_SCHEMA,
-    }:
+    if manifest_schema != FEATURE_LIBRARY_MANIFEST_SCHEMA:
         raise ValueError(
             f"Feature-library manifest schema={manifest['schema']!r}; require "
-            f"{FEATURE_LIBRARY_MANIFEST_SCHEMA!r} (or Legacy-only "
-            f"{PREVIOUS_FEATURE_LIBRARY_MANIFEST_SCHEMA!r}/"
-            f"{LEGACY_FEATURE_LIBRARY_MANIFEST_SCHEMA!r})."
+            f"{FEATURE_LIBRARY_MANIFEST_SCHEMA!r}."
         )
-    v1_manifest = manifest_schema == LEGACY_FEATURE_LIBRARY_MANIFEST_SCHEMA
     response_content_sha256 = str(
         manifest["response_content_sha256"]
     ).strip().lower()
@@ -2830,8 +2771,8 @@ def validate_feature_library_manifest(
     if not isinstance(host, Mapping):
         raise ValueError("Feature-library manifest host must be an object.")
     material = str(host.get("material", "")).strip()
-    if manifest_schema == FEATURE_LIBRARY_MANIFEST_SCHEMA and not material:
-        raise ValueError("Current feature-library manifest requires host.material.")
+    if not material:
+        raise ValueError("A feature-library manifest requires host.material.")
     principal_radius = manifest.get("applicability", {}).get("minimum_principal_radius_m") if isinstance(manifest.get("applicability"), Mapping) else None
     if principal_radius is not None and (not math.isfinite(float(principal_radius)) or float(principal_radius) < 0):
         raise ValueError("minimum_principal_radius_m must be finite and nonnegative.")
@@ -2877,14 +2818,9 @@ def validate_feature_library_manifest(
             raise ValueError(
                 "minimum_along_line_normal_turn_radius_m must be nonnegative."
             )
-        path_turn_value = applicability.get("maximum_path_vertex_turn_deg")
-        path_turn_max = (
-            180.0
-            if v1_manifest and path_turn_value is None
-            else _finite_manifest_number(
-                path_turn_value,
-                "applicability.maximum_path_vertex_turn_deg",
-            )
+        path_turn_max = _finite_manifest_number(
+            applicability.get("maximum_path_vertex_turn_deg"),
+            "applicability.maximum_path_vertex_turn_deg",
         )
         if not 0.0 <= path_turn_max <= 180.0:
             raise ValueError(
@@ -2904,18 +2840,9 @@ def validate_feature_library_manifest(
                 "A line manifest requires line_phase_calibration with the "
                 "exact solver mapping and independent calibration case IDs."
             )
-        calibration_schema = str(calibration.get("schema", "")).strip()
-        allowed_calibration_schemas = (
-            {
-                LINE_PHASE_CALIBRATION_SCHEMA,
-                LEGACY_LINE_PHASE_CALIBRATION_SCHEMA,
-            }
-            if v1_manifest else {LINE_PHASE_CALIBRATION_SCHEMA}
-        )
-        if calibration_schema not in allowed_calibration_schemas:
+        if str(calibration.get("schema", "")).strip() != LINE_PHASE_CALIBRATION_SCHEMA:
             raise ValueError(
-                "line_phase_calibration.schema must be "
-                f"{LINE_PHASE_CALIBRATION_SCHEMA!r} for a current manifest."
+                f"line_phase_calibration.schema must be {LINE_PHASE_CALIBRATION_SCHEMA!r}."
             )
         calibrated_tm = _finite_manifest_number(
             calibration.get("tm_deg"), "line_phase_calibration.tm_deg"
@@ -2923,15 +2850,9 @@ def validate_feature_library_manifest(
         calibrated_te = _finite_manifest_number(
             calibration.get("te_deg"), "line_phase_calibration.te_deg"
         )
-        taper_value = calibration.get("grazing_taper_deg")
-        calibrated_taper = (
-            float(LEGACY_GRAZING_TAPER_DEG)
-            if calibration_schema == LEGACY_LINE_PHASE_CALIBRATION_SCHEMA
-            and taper_value is None
-            else _finite_manifest_number(
-                taper_value,
-                "line_phase_calibration.grazing_taper_deg",
-            )
+        calibrated_taper = _finite_manifest_number(
+            calibration.get("grazing_taper_deg"),
+            "line_phase_calibration.grazing_taper_deg",
         )
         if calibrated_taper < 0.0:
             raise ValueError(
@@ -2976,30 +2897,29 @@ def validate_feature_library_manifest(
             "Feature-library manifest validation.case_ids must be unique."
         )
     evidence: 'list[dict[str, Any]]' = []
-    if manifest_schema == FEATURE_LIBRARY_MANIFEST_SCHEMA:
-        if status == "validated":
-            evidence = _normalize_feature_validation_evidence(
-                validation.get("evidence"),
-                response_content_sha256=response_content_sha256,
-            )
-            evidence_case_ids = {item["case_id"] for item in evidence}
-            if evidence_case_ids != set(cleaned_case_ids):
-                raise ValueError(
-                    "validation.case_ids must exactly match the passing "
-                    "case IDs recorded in validation.evidence."
-                )
-            if feature_kind == "line" and not set(
-                value.strip() for value in calibration_cases
-            ).issubset(evidence_case_ids):
-                raise ValueError(
-                    "line_phase_calibration.case_ids must refer to passing "
-                    "full-wave evidence cases for this exact response."
-                )
-        elif validation.get("evidence") not in (None, []):
+    if status == "validated":
+        evidence = _normalize_feature_validation_evidence(
+            validation.get("evidence"),
+            response_content_sha256=response_content_sha256,
+        )
+        evidence_case_ids = {item["case_id"] for item in evidence}
+        if evidence_case_ids != set(cleaned_case_ids):
             raise ValueError(
-                "A provisional or uncertified manifest must not carry passing "
-                "validation.evidence."
+                "validation.case_ids must exactly match the passing "
+                "case IDs recorded in validation.evidence."
             )
+        if feature_kind == "line" and not set(
+            value.strip() for value in calibration_cases
+        ).issubset(evidence_case_ids):
+            raise ValueError(
+                "line_phase_calibration.case_ids must refer to passing "
+                "full-wave evidence cases for this exact response."
+            )
+    elif validation.get("evidence") not in (None, []):
+        raise ValueError(
+            "A provisional or uncertified manifest must not carry passing "
+            "validation.evidence."
+        )
 
     normalized = json.loads(json.dumps(dict(manifest), sort_keys=True))
     normalized["response_content_sha256"] = response_content_sha256
@@ -3035,8 +2955,7 @@ def validate_feature_library_manifest(
     normalized["validation"] = dict(validation)
     normalized["validation"]["status"] = status
     normalized["validation"]["case_ids"] = cleaned_case_ids
-    if manifest_schema == FEATURE_LIBRARY_MANIFEST_SCHEMA:
-        normalized["validation"]["evidence"] = evidence
+    normalized["validation"]["evidence"] = evidence
     return normalized
 
 
@@ -4170,11 +4089,6 @@ def _body_axes_advisories(base_payload, records, label, *, requested, used, fram
         return [] if same_body_angle("axis_az_deg", recorded, used) else [
             f"{label} says that it is {_turned(recorded)}, but it was entered as {_turned(used)}. "
             "Leave the entry blank to go by the file."]
-    if turn_from_mesh(used):        # only from an earlier version
-        return [
-            f"{label} holds parts that were placed with it {_turned(used)}, so this build takes it so too. That was "
-            "assumed and not entered. If the body and the mesh have the same axes, those parts are out of place: "
-            "build the vehicle again from the body's own file."]
     same = (f"{label} is taken to have the same axes as the mesh: azimuth 0 is +x and 90 is +y. "
             "If its model was turned before it was solved, enter the turn under the body's More options.")
     if counts_as_phi(base_payload):
@@ -4306,26 +4220,6 @@ def prepare_feature_assembly(
             ),
             **external_attitude,
         }
-    recorded = recorded_line_expansion_attitude(base_payload, reject_stale=True)
-    if recorded is not None:
-        angles, origins = recorded
-        if embedded_grid is None:
-            # What was not entered goes by the orientation of the base field.
-            configured = {key: value for key, value in external_attitude.items()
-                          if value != 0.0 and key != "axis_az_deg"}
-            if nose_azimuth is not None:
-                configured["axis_az_deg"] = nose_azimuth
-            check_line_expansion_attitude(angles, configured, sources.base)
-        grid.update(angles)
-        assumed = sorted(key for key, source in origins.items() if source == "assumed")
-        if assumed:
-            pre_validation_warnings.append(
-                "The base's body attitude was an assumption in Line Expansion ("
-                + ", ".join(assumed) + "). Features are placed at the same assumed attitude."
-            )
-    elif "line_expansion_provenance_json" in base_payload and (
-            sources.active_features or rings_selected or pieces_selected):
-        pre_validation_warnings.append(_LEGACY_EXPANSION_ATTITUDE_WARNING)
     estimate_unchanged = estimate is not None and estimate_is_unchanged(
         base_payload, estimate, sources.base.name)
     if estimate is not None:
@@ -4342,7 +4236,7 @@ def prepare_feature_assembly(
             f"{sources.base.name} was {_moved_in_vehicle(body_move, grid)}. The mesh and the parts must have "
             "their origin there too.")
     nose_azimuth_source = (
-        "body file" if embedded_grid is not None or recorded is not None or estimate_unchanged
+        "body file" if embedded_grid is not None or estimate_unchanged
         else "stated" if nose_azimuth is not None
         else "assumed" if file_azimuth is None or rests_on_an_assumption(base_payload) else "body file"
     )
@@ -4555,8 +4449,8 @@ def prepare_feature_assembly(
             raise ValueError(
                 "Production Assembly surface mesh failed topology gates: "
                 + ", ".join(strict_mesh_errors)
-                + ". Repair the body mesh or use the explicitly waived Legacy "
-                "profile for an intentional open placement patch."
+                + ". Repair the body mesh or use the "
+                "advisory checks for an intentional open placement patch."
             )
         validation_warnings.extend(
             placements.mesh_topology_report.messages(
@@ -4759,7 +4653,7 @@ def prepare_feature_assembly(
         "model_scope": {
             "body_feature_mutual_coupling": False,
             "multiple_scattering": False,
-            "line_mapping_validation_scope": "per-response engineer selection; legacy preset derived from circumferential PEC groove",
+            "line_mapping_validation_scope": "per-response engineer selection",
             "point_pattern_semantics": (
                 "installed-feature-minus-clean-skin local complex Jones field"
             ),
@@ -4773,14 +4667,8 @@ def prepare_feature_assembly(
         **({"pieces": piece_records} if piece_records else {}),
     }
     for record in placements.line_records + placements.point_records:
-        dataset = record.get("dataset")
-        dataset_sha256 = record.get("dataset_sha256")
-        if dataset is None or dataset_sha256 is None:
-
-
-            continue
-        source = str(resolve_path(dataset, base_dir=request.base_dir))
-        digest = str(dataset_sha256)
+        source = str(resolve_path(record["dataset"], base_dir=request.base_dir))
+        digest = str(record["dataset_sha256"])
         previous = sources.prepared_source_sha256.get(source)
         if previous is not None and previous != digest:
             raise ValueError(
@@ -5129,14 +5017,11 @@ __all__ = [
     "FEATURE_VALIDATION_EVIDENCE_SCHEMA",
     "FEATURE_VALIDATION_MAX_ACTIVE_FLOOR_DB",
     "FEATURE_VALIDATION_RELEASE_CEILINGS",
-    "LEGACY_FEATURE_LIBRARY_MANIFEST_SCHEMA",
-    "LEGACY_LINE_PHASE_CALIBRATION_SCHEMA",
     "LINE_CSV_COLUMNS",
     "LINE_PHASE_CALIBRATION_SCHEMA",
     "LINE_PLACEMENT_SCHEMA",
     "POINT_CSV_COLUMNS",
     "POINT_PLACEMENT_SCHEMA",
-    "PREVIOUS_FEATURE_LIBRARY_MANIFEST_SCHEMA",
     "SURFACE_BINDING_SCHEMA",
     "SURFACE_FRAME_CONVENTION",
     "FeatureAssemblyPlan",

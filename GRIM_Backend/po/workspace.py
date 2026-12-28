@@ -801,11 +801,10 @@ class PoSolverWorkspace(QWidget):
             if not Path(last["mesh"]).expanduser().is_file():
                 last.update(mesh="", flip_normals=False, area="", materials={})
             self.enter(last)
-            if last["mesh"] and "agreed" in last:
+            if last["mesh"]:
                 self._agreed = dict(last["agreed"])
             self.mesh.use_recent(recent)
-            if "paint" in last:                 # an earlier version did not keep the colors
-                self.materials.repaint_as(last["paint"])
+            self.materials.repaint_as(last["paint"])
             if last["folder"] and Path(last["folder"]).is_dir():
                 self.output.set_folder(last["folder"])
                 self.output.next()

@@ -199,8 +199,6 @@ class Skin:
         """
 
         if self.surface is not None:
-            if hints is not None:       # an older vehicle may have 0, 0, 0
-                hints = np.where(np.any(hints, axis=1, keepdims=True), hints, 1.0)
             _distances, places, outward, _faces = self.surface.nearest(points, normal_hints=hints)
             return places, outward
         return _on_outline(np.asarray(points, float), np.asarray(self.profile, float))

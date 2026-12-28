@@ -19,7 +19,6 @@ def _apply_feature_library_contracts(
     """Bind manifests, applicability gates, and component identities to a plan."""
     from GRIM_Backend.assembly.calculation.workflow import (
         Any,
-        FEATURE_LIBRARY_MANIFEST_SCHEMA,
         Optional,
         _canonical_point_roll,
         _component_clearance,
@@ -86,31 +85,7 @@ def _apply_feature_library_contracts(
             if cancel_check is not None and cancel_check():
                 raise InterruptedError("Feature placement validation canceled.")
             dataset_id = str(record["dataset_id"])
-            dataset_value = record.get("dataset")
-            dataset_digest = record.get("dataset_sha256")
-            required_geometry = (
-                {"perimeter", "segment_normals"}
-                if feature_kind == "line"
-                else {"location", "aperture_normal", "roll_ref"}
-            )
-            if (
-                dataset_value is None
-                or dataset_digest is None
-                or not required_geometry.issubset(placement)
-            ):
-                message = (
-                    f"Injected/custom {feature_kind} dataset {dataset_id!r} "
-                    "predates the production manifest/component-identity "
-                    "contract."
-                )
-                if require_manifests:
-                    raise ValueError(message)
-                warnings.append(message)
-                contracts[f"{feature_kind}:{dataset_id}"] = {
-                    "status": "legacy_injected_placement",
-                }
-                continue
-            dataset = str(dataset_value)
+            dataset = str(record["dataset"])
             contract_key = f"{feature_kind}:{dataset_id}"
             if dataset_id not in manifests:
                 unusable_record = False
@@ -147,7 +122,7 @@ def _apply_feature_library_contracts(
 
 
                         response_content_identities[dataset_id] = str(
-                            dataset_digest
+                            record["dataset_sha256"]
                         )
                 if manifest is None:
                     if require_manifests:
@@ -163,18 +138,6 @@ def _apply_feature_library_contracts(
                         "source_manifest": advisory_manifest,
                     }
                 else:
-                    if manifest["schema"] != FEATURE_LIBRARY_MANIFEST_SCHEMA:
-                        message = (
-                            f"{feature_kind} dataset {dataset_id!r} uses "
-                            f"Legacy manifest schema {manifest['schema']!r}; "
-                            f"Production requires {FEATURE_LIBRARY_MANIFEST_SCHEMA!r} "
-                            "so passing full-wave cases, all four artifacts, "
-                            "and the exact exercised response are bound. "
-                            "Migrate it with the supported manifest tool."
-                        )
-                        if require_manifests:
-                            raise ValueError(message)
-                        warnings.append(RecordNote(message))
                     contracts[contract_key] = {
                         "status": manifest["validation"]["status"],
                         "dataset": dataset,
