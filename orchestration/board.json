@@ -2360,7 +2360,7 @@
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "dd832b1d50cb4dfced48a01fed20d3bb1feeb1eb",
       "state": "In review",
-      "next": "Right on Linux and Windows. Goes into `main` together with UPD-170",
+      "next": "Right. The last complete test on Linux and Windows is running",
       "comment": 8139045613,
       "base": "bd45c3241824649a4526034e403203cccacbf09c"
     },
@@ -2372,7 +2372,7 @@
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "8ea9055ffe0c09ec1c0903a6a814e2aa1b43cd98",
       "state": "In review",
-      "next": "Right on Linux and Windows. Goes into `main` together with UPD-170",
+      "next": "Right. The last complete test on Linux and Windows is running",
       "comment": 8139045885,
       "base": "bd45c3241824649a4526034e403203cccacbf09c"
     },
@@ -2384,7 +2384,7 @@
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "2e60bc225c8c853b0e737917b397624ed310cb4f",
       "state": "In review",
-      "next": "Right on Linux and Windows. Goes into `main` together with UPD-170",
+      "next": "Right. The last complete test on Linux and Windows is running",
       "comment": 8141251577,
       "base": "bd45c3241824649a4526034e403203cccacbf09c"
     },
@@ -2396,7 +2396,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "0def5975e6a085057792fdc94de934b1df650b33",
       "state": "In review",
-      "next": "Right on Linux and Windows. Goes into `main` together with UPD-170",
+      "next": "Right. The last complete test on Linux and Windows is running",
       "comment": 8139621110,
       "base": "55e2723c09d8939b642aaa03809a248899e8f153",
       "alone": true
@@ -2409,7 +2409,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "a8841314c1b388c71f6c370ed538b6185438006b",
       "state": "In review",
-      "next": "Right on Linux and Windows. Goes into `main` together with UPD-170",
+      "next": "Right. The last complete test on Linux and Windows is running",
       "comment": 8139621338,
       "base": "0def5975e6a085057792fdc94de934b1df650b33",
       "alone": true
@@ -2422,7 +2422,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "15c302549bbd306e38731bf3a9e175dc62eb06d0",
       "state": "In review",
-      "next": "Right on Linux and Windows. Goes into `main` together with UPD-170",
+      "next": "Right. The last complete test on Linux and Windows is running",
       "comment": 8140505955,
       "base": "a8841314c1b388c71f6c370ed538b6185438006b",
       "alone": true
@@ -2435,7 +2435,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "e84a52bef254ecbdcbf3c799ac0141df5d537562",
       "state": "Changes requested",
-      "next": "Both points are corrected. One line of the correction can lock the tab in a rare case, and the Assembly session corrects it",
+      "next": "One line of the correction can lock the tab in a rare case. The Assembly session corrects it",
       "comment": 8140917808,
       "base": "61856f23fab6918495330496752c3034cd6e29f2",
       "alone": true,
@@ -2713,7 +2713,8 @@
     8140917573,
     8140917808,
     8140924913,
-    8141251577
+    8141251577,
+    8142165393
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

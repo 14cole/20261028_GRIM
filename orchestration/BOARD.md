@@ -60,13 +60,13 @@ Last updated 2026-12-28 06:38 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-164 | **GHOST 2-D** · clear plots, sizes, bistatic start and solver hint | [`dd832b1d`](https://github.com/14cole/20261028_GRIM/commit/dd832b1d50cb4dfced48a01fed20d3bb1feeb1eb) | In review | Right on Linux and Windows. Goes into `main` together with UPD-170 |
-| UPD-165 | **GHOST 2-D** · less clutter on the Geometry and Solver pages | [`8ea9055f`](https://github.com/14cole/20261028_GRIM/commit/8ea9055ffe0c09ec1c0903a6a814e2aa1b43cd98) | In review | Right on Linux and Windows. Goes into `main` together with UPD-170 |
-| UPD-166 | **GHOST 2-D** · Show in Plotting, remembered entries, one geometry | [`2e60bc22`](https://github.com/14cole/20261028_GRIM/commit/2e60bc225c8c853b0e737917b397624ed310cb4f) | In review | Right on Linux and Windows. Goes into `main` together with UPD-170 |
-| UPD-167 | **Assembly** · strict checks, library records and mesh registration removed | [`0def5975`](https://github.com/14cole/20261028_GRIM/commit/0def5975e6a085057792fdc94de934b1df650b33) | In review | Right on Linux and Windows. Goes into `main` together with UPD-170 |
-| UPD-168 | **Assembly** · Display is a small menu, and fewer texts | [`a8841314`](https://github.com/14cole/20261028_GRIM/commit/a8841314c1b388c71f6c370ed538b6185438006b) | In review | Right on Linux and Windows. Goes into `main` together with UPD-170 |
-| UPD-169 | **Assembly** · "Bare metal: correct slanted looks" is a check box on the line page | [`15c30254`](https://github.com/14cole/20261028_GRIM/commit/15c302549bbd306e38731bf3a9e175dc62eb06d0) | In review | Right on Linux and Windows. Goes into `main` together with UPD-170 |
-| UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`e84a52be`](https://github.com/14cole/20261028_GRIM/commit/e84a52bef254ecbdcbf3c799ac0141df5d537562) | Changes requested | Both points are corrected. One line of the correction can lock the tab in a rare case, and the Assembly session corrects it |
+| UPD-164 | **GHOST 2-D** · clear plots, sizes, bistatic start and solver hint | [`dd832b1d`](https://github.com/14cole/20261028_GRIM/commit/dd832b1d50cb4dfced48a01fed20d3bb1feeb1eb) | In review | Right. The last complete test on Linux and Windows is running |
+| UPD-165 | **GHOST 2-D** · less clutter on the Geometry and Solver pages | [`8ea9055f`](https://github.com/14cole/20261028_GRIM/commit/8ea9055ffe0c09ec1c0903a6a814e2aa1b43cd98) | In review | Right. The last complete test on Linux and Windows is running |
+| UPD-166 | **GHOST 2-D** · Show in Plotting, remembered entries, one geometry | [`2e60bc22`](https://github.com/14cole/20261028_GRIM/commit/2e60bc225c8c853b0e737917b397624ed310cb4f) | In review | Right. The last complete test on Linux and Windows is running |
+| UPD-167 | **Assembly** · strict checks, library records and mesh registration removed | [`0def5975`](https://github.com/14cole/20261028_GRIM/commit/0def5975e6a085057792fdc94de934b1df650b33) | In review | Right. The last complete test on Linux and Windows is running |
+| UPD-168 | **Assembly** · Display is a small menu, and fewer texts | [`a8841314`](https://github.com/14cole/20261028_GRIM/commit/a8841314c1b388c71f6c370ed538b6185438006b) | In review | Right. The last complete test on Linux and Windows is running |
+| UPD-169 | **Assembly** · "Bare metal: correct slanted looks" is a check box on the line page | [`15c30254`](https://github.com/14cole/20261028_GRIM/commit/15c302549bbd306e38731bf3a9e175dc62eb06d0) | In review | Right. The last complete test on Linux and Windows is running |
+| UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`e84a52be`](https://github.com/14cole/20261028_GRIM/commit/e84a52bef254ecbdcbf3c799ac0141df5d537562) | Changes requested | One line of the correction can lock the tab in a rare case. The Assembly session corrects it |
 
 ## Skeptical review of `main`
 

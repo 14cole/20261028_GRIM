@@ -15,7 +15,7 @@ calls = [lambda: held('each', 'view'),
          lambda: held('adding', 'asking'),
          lambda: held('returns', 'unused'),
          lambda: held('around', 'saved'),
-         lambda: held('result'),
+         lambda: held('result', 'private'),
          lambda: held('random=80', seed='81'),
          lambda: held('random=80', seed='82'),
          lambda: read_again('kept', 'solved', 'during', 'idle', 'half', 'locked', 'random=40', seed='83')]
