@@ -1,0 +1,89 @@
+diff --git a/GRIM_Backend/reports/image_imprinter.py b/GRIM_Backend/reports/image_imprinter.py
+index ea71ce56..87517cb4 100644
+--- a/GRIM_Backend/reports/image_imprinter.py
++++ b/GRIM_Backend/reports/image_imprinter.py
+@@ -11,13 +11,6 @@ import sys
+ from dataclasses import dataclass
+ from typing import Any, Sequence
+ 
+-try:  # pywin32 is intentionally an optional, Windows-only dependency.
+-    import pythoncom
+-    import win32com.client
+-except ImportError:  # pragma: no cover - normal on non-Windows systems
+-    pythoncom = None
+-    win32com = None
+-
+ from PySide6.QtCore import QSettings, Qt
+ from PySide6.QtGui import QCloseEvent, QFont
+ from PySide6.QtWidgets import (
+@@ -34,6 +27,7 @@ from PySide6.QtWidgets import (
+     QWidget,
+ )
+ 
++from GRIM_Backend.reports.powerpoint import load_pywin32
+ from GRIM_Backend.ui.palette import (
+     APPLICATION_PALETTES,
+     APPLICATION_PALETTE_SETTINGS_KEY,
+@@ -41,6 +35,9 @@ from GRIM_Backend.ui.palette import (
+     normalize_application_palette_name,
+ )
+ 
++# pywin32 is intentionally an optional, Windows-only dependency.
++pythoncom, win32com = load_pywin32()
++
+ PP_SELECTION_SHAPES = 2
+ MSO_FALSE = 0
+ MSO_PICTURE = 13
+diff --git a/GRIM_Backend/reports/powerpoint.py b/GRIM_Backend/reports/powerpoint.py
+new file mode 100644
+index 00000000..93af5ad1
+--- /dev/null
++++ b/GRIM_Backend/reports/powerpoint.py
+@@ -0,0 +1,26 @@
++"""pywin32, the library that talks to PowerPoint, if it is there."""
++
++from pathlib import Path
++
++
++def load_pywin32():
++    """``pythoncom`` and ``win32com``, or None for both, as outside Windows.
++
++    pywin32 keeps a small file in the temporary folder. While that file is damaged, as after a
++    power cut, pywin32 cannot be imported. It writes a new one when there is none.
++    """
++
++    try:
++        import pythoncom
++        import win32com
++
++        try:
++            import win32com.client
++        except ImportError:
++            raise
++        except Exception:
++            Path(win32com.__gen_path__, "dicts.dat").unlink()
++            import win32com.client
++    except Exception:       # GRIM starts without PowerPoint, too
++        return None, None
++    return pythoncom, win32com
+diff --git a/GRIM_Backend/reports/report.py b/GRIM_Backend/reports/report.py
+index 79e66bf0..78143a2e 100644
+--- a/GRIM_Backend/reports/report.py
++++ b/GRIM_Backend/reports/report.py
+@@ -27,12 +27,10 @@ from dataclasses import asdict, dataclass, field, replace
+ from pathlib import Path
+ from typing import Any, Callable, Iterable, Iterator, Literal, Mapping, Protocol, Sequence
+ 
+-try:  # pywin32 is intentionally optional outside live Windows export.
+-    import pythoncom
+-    import win32com.client
+-except ImportError:  # pragma: no cover - normal on non-Windows systems
+-    pythoncom = None
+-    win32com = None
++from GRIM_Backend.reports.powerpoint import load_pywin32
++
++# pywin32 is intentionally optional outside live Windows export.
++pythoncom, win32com = load_pywin32()
+ 
+ 
+ POINTS_PER_INCH = 72.0

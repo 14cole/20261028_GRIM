@@ -1,7 +1,7 @@
 """Does GRIM start on Windows when the small file that pywin32 keeps in the temporary folder is damaged? damaged_cache.py CHECKOUT
 
 pywin32 writes gen_py/VERSION/dicts.dat when it is first used. It is empty for a moment while another program writes it, and stays so when that
-program is ended just then. A session of random use met that when three programs started together."""
+program is ended just then. Three programs that were started together met that once."""
 import os
 import subprocess
 import sys
@@ -11,13 +11,14 @@ from pathlib import Path
 
 tree, started, wrong = Path(sys.argv[1]).resolve(), time.monotonic(), 0
 env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', PYTHONPATH=os.pathsep.join((str(tree), str(tree / 'tools/GHOST'))), QT_QPA_PLATFORM='offscreen')
-START = "import GRIM_Backend.ui.app\nfrom GRIM_Backend.reports import report\nprint('GRIM starts; pywin32 is there:', report.win32com is not None)"
+START = "import GRIM_Backend.ui.app\nfrom GRIM_Backend.reports import report\nprint('GRIM starts; pywin32 is there:', report.win32com is not None, end='; ')\n" \
+        "print('it reaches another program:', report.win32com is not None and bool(report.win32com.client.Dispatch('Scripting.FileSystemObject').GetTempName()))"
 
 
 def start(name):
     global wrong
     done = subprocess.run([sys.executable, '-W', 'ignore', '-c', START], cwd=tempfile.mkdtemp(), env=env, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=200)
-    right = done.returncode == 0 and 'GRIM starts' in done.stdout
+    right = done.returncode == 0 and 'program: True' in done.stdout
     wrong += not right
     print('right' if right else 'WRONG', f'{name}: {done.stdout.strip()!r}', '\n'.join(done.stderr.strip().splitlines()[-3:]), flush=True)
 
