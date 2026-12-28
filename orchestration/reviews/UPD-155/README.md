@@ -1,8 +1,8 @@
 # UPD-155: GRIM says when GHOST solved a part lying on its side, and offers to stand it up
 
-- **Version:** `c1287cfb`, from the Assembly session. The owner asked for the message and for a box that is not checked by itself.
+- **Version:** `c1287cfb`, corrected in `4d3add91`, from the Assembly session. The owner asked for the message and for a box that is not checked by itself.
 
-**State: small corrections asked for. A tried correction is in [proposed.diff](proposed.diff).**
+**State: right, and merged into `main` as `@153@`.**
 
 ## What is new
 
@@ -24,16 +24,19 @@ Against exact fields of a round part with different strengths along and across i
 | A vehicle saved with `main` | Is built as before, and the record says how the part lies |
 | Files that Plotting cropped, turned, offset or thinned out | Right or refused |
 
-## To correct
+## Corrected on the way
 
-1. **New, and a wrong result without a word: a file that Phase Center moved off the axis of the part.** For a part that lies on its side the axis is along x. With 0, 0, z, as the guide has it for other parts, the sweep from 0 to 90 degrees doesn't change at all, and with 0, y, 0 its change can't be told from another part. The copies stand about the old origin: 0.7 and 2.0 of the peak off for 0.03 m, while the record says "Its origin is now there." Moved along x it is right. *(`stand_up.py … moved`)*
-2. **Two whole round bodies and a CSV of points,** in the window that adds a 3-D part: the CSV, **Mirror** and **Stand it up** are dropped without a word, a gap all around the body is added, and the build fails with a text about the vehicle's own round body. The CSV was dropped before, too. *(`stand_up.py … pair`)*
-3. **`add_3d_part(…, stand_up=True)` without a CSV** is ignored without a word, and so are `mirror` and `onto_surface`. *(`stand_up.py … script`)*
-4. **At a window width of 1,100** the page of the part is wider than its place as long as the box is checked for a file that doesn't lie on its side: the last letters of "Stand it up" are cut off. *(`stand_up.py … looks`)*
+1. **A file that Phase Center moved off the axis of the part gave a wrong result without a word.** Now such a file can't be stood up, and GRIM says why.
+2. Two whole round bodies with a CSV of points are refused in the window, with the reason. Before, the CSV was dropped without a word.
+3. `add_3d_part` refuses `stand_up`, `mirror` and `onto_surface` without a CSV. Before, they were ignored.
+4. "Stand it up" can be read whole in a window 1,100 pixels wide.
+5. If angles are missing for a part that is stood up, GRIM names the azimuths to solve and no longer elevations.
+6. A test of the window failed on Windows without a screen, where Qt has no fonts and each letter is a wide box ([test_without_fonts.diff](test_without_fonts.diff)). In GRIM itself nothing was wrong.
 
 ## Small points, as you like
 
-- `"placed" in history` is also true for "replaced" and "misplaced". GRIM itself writes no names into the history, so nobody meets it today. The tried correction looks for GHOST's own words.
-- A part that is stood up and seen from every direction, with a sweep from 0 to 90 only: GRIM says "Solve it at elevations -90 to 90 deg.", which leads to the same message again. It takes azimuths 0 to 180.
-- In the same way, a sweep with wide steps in azimuth is said to have too wide steps "in elevation": "(30 deg in elevation) … Steps of about 24 deg in elevation would keep that near 5%." The file holds only elevation 0.
 - Older: if a CSV was changed and is chosen again with **Browse…**, nothing happens, while the page asks to read it again. **Read it again** works.
+
+## Tests
+
+New tests for the message, the box, the fields against exact ones, and each point above. The complete runs on Linux and Windows are on the page of [UPD-156](../UPD-156/README.md).

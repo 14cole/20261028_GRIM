@@ -1,8 +1,8 @@
 # UPD-154: the way back from Checks and options, mesh normals to see, shadowing by default, examples
 
-- **Version:** `9068b682`, from the Assembly session. The owner asked for it.
+- **Version:** `9068b682`, corrected in `4d3add91`, from the Assembly session. The owner asked for it.
 
-**State: two small corrections asked for. A tried correction is in [proposed.diff](proposed.diff).**
+**State: right, and merged into `main` as `@153@`.**
 
 ## What is new
 
@@ -22,17 +22,16 @@ In the real window ([in_window.py](in_window.py), [po_example.py](po_example.py)
 | 112 random vehicles by script and in the window with the same settings | The same refusals, and the same fields bit for bit |
 | The way back, from every kind of part, with the mouse; also 250 random steps | 0 faults |
 | Colors, texts and key of the normals in all four themes | Right and readable |
-| 300 random meshes: the side that the view shows and the side that the calculation uses | The same, apart from point 1 |
+| 300 random meshes: the side that the view shows and the side that the calculation uses | The same |
 | Saved vehicles | Keep their choice of shadowing |
 
-## To correct
+## Corrected on the way
 
-1. **New: two closed solids that share a face, one of them drawn inside out,** such as a mirrored part in a CAD export. The view shows that solid red, treats both as open and offers **Flip mesh normals**. The calculation turns it right by itself, and a flip only turns the other solid red. `for_the_view` drops copies of faces before it looks for shared faces. *(`normals.py … same=300`, `in_window.py … normals`)*
-2. **Older: a saved vehicle that has only a body, or a body and a part that stays where it was solved,** shows "Nothing to show yet" in the 3-D view after it is opened, and **Show mesh normals** shows nothing, until something is changed. `load_recipe_path` draws only for vehicles with a CSV of points or lines. *(`in_window.py … opened`)*
+1. Two closed solids that share a face, one of them drawn inside out: the view showed that one red, while the calculation turns it right by itself. Now both say the same.
+2. A saved vehicle that has only a body showed "Nothing to show yet" in the 3-D view after it was opened, also in older versions. Now the body is there at once.
+3. `Vehicle` says it in plain words when a mesh is given in place of the response, and `flip_normals` also counts for a mesh that is found beside the response.
+4. The tooltip and the guide say that both sides of a fin without thickness count.
 
-## Small points, as you like
+## Tests
 
-- A fin without thickness that the mesh draws from one side is blue on one side and red on the other. Both sides count there since UPD-153, but the tooltip and the guide say that the body should be blue all around.
-- `Vehicle("rocket.stl")`, a mesh in place of the response, gives NumPy's text about pickled data.
-- `Vehicle(…, flip_normals=True)` does nothing if the mesh is found beside the response.
-- A 2-D file in `add_3d_part` is refused with words of the window: "Use + Add part → Line expansion…".
+New tests for the button, the normals, the default and both examples, and for each point above. The complete runs on Linux and Windows are on the page of [UPD-156](../UPD-156/README.md).

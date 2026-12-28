@@ -1,0 +1,100 @@
+diff --git a/GRIM_Backend/po/calculation/look_workers.py b/GRIM_Backend/po/calculation/look_workers.py
+index 3d196200..850d3ac5 100644
+--- a/GRIM_Backend/po/calculation/look_workers.py
++++ b/GRIM_Backend/po/calculation/look_workers.py
+@@ -37,7 +37,7 @@ def _begin(file, stop):
+     from ghost_backend.bor.near_parallel import _watch_parent
+     _watch_parent()
+     work = pickle.loads(Path(file).read_bytes())
+-    _work = lambda part: work(part, stop.is_set)
++    _work = lambda part: work(part, lambda: stop.value)
+ 
+ 
+ def _compute(part):
+@@ -53,7 +53,8 @@ class _Processes:
+         file = Path(self._folder.name) / "body.bin"
+         file.write_bytes(payload)
+         spawn = multiprocessing.get_context("spawn")
+-        self._stop = spawn.Event()
++        # Not an Event: a process that is ended while it asks one would keep its lock for good.
++        self._stop = spawn.RawValue("b", 0)
+         self._pool = ProcessPoolExecutor(count, spawn, _begin, (str(file), self._stop))
+ 
+     def give(self, part):
+@@ -71,7 +72,7 @@ class _Processes:
+         future.add_done_callback(done)
+ 
+     def close(self):
+-        self._stop.set()
++        self._stop.value = 1
+         self._pool.shutdown(wait=True, cancel_futures=True)
+         self._folder.cleanup()
+ 
+diff --git a/GRIM_Backend/tests/test_assembly_mesh.py b/GRIM_Backend/tests/test_assembly_mesh.py
+index 5f499b51..f9bfa8dc 100644
+--- a/GRIM_Backend/tests/test_assembly_mesh.py
++++ b/GRIM_Backend/tests/test_assembly_mesh.py
+@@ -2,7 +2,9 @@
+ import multiprocessing
+ import os
+ from pathlib import Path
++import sys
+ import tempfile
++import threading
+ import time
+ import unittest
+ from unittest import mock
+@@ -762,6 +764,32 @@ class EstimateCoating(unittest.TestCase):
+             MeshShape(far, coated_area=faces, cancel_check=lambda: True)
+ 
+ 
++class EndsWhileAsking:
++    """Work that ends its process while it asks whether to stop. The threads wait until one has done so."""
++
++    def __init__(self, file):
++        self.file = Path(file)
++
++    def __call__(self, part, cancel_check):
++        if multiprocessing.parent_process() is None:
++            until = time.monotonic() + 60.0
++            while not self.file.exists() and time.monotonic() < until:
++                time.sleep(0.01)
++            return part
++        steps = []
++
++        def at_each_step(*_):
++            steps.append(1)
++            if len(steps) == 9:                 # an Event of multiprocessing holds its lock here
++                self.file.touch()
++                os._exit(1)
++            return at_each_step
++
++        sys.settrace(at_each_step)
++        while True:
++            cancel_check()
++
++
+ class SharedLooks(unittest.TestCase):
+     """The looks of a long run in processes of their own."""
+ 
+@@ -831,6 +859,20 @@ class SharedLooks(unittest.TestCase):
+         self.assertEqual(len(given), 2)
+         self.assertEqual(multiprocessing.active_children(), [])
+ 
++    def test_a_process_that_ends_while_it_asks_to_stop(self):
++        """Nothing that it held keeps the run waiting."""
++        kept = []
++        with tempfile.TemporaryDirectory() as folder:
++            file = Path(folder) / "ended"
++            run = threading.Thread(target=look_workers.share, daemon=True, args=(
++                EndsWhileAsking(file), range(8), 2, lambda part, made: kept.append(made)))
++            run.start()
++            run.join(60.0)
++            self.assertFalse(run.is_alive())
++            self.assertTrue(file.exists())
++        self.assertEqual(sorted(kept), list(range(8)))
++        self.assertEqual(multiprocessing.active_children(), [])
++
+     def test_cancel_ends_the_processes(self):
+         said = []
+         with self.assertRaises(InterruptedError):

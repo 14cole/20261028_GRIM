@@ -1,8 +1,8 @@
 # UPD-153: a fin without thickness has two sides
 
-- **Version:** `4ba2418e`, from the Assembly session. The owner approved it, the session says.
+- **Version:** `4ba2418e`, corrected in `4d3add91`, from the Assembly session. The owner approved it, the session says.
 
-**State: four small corrections asked for. A tried correction is in [proposed.diff](proposed.diff).**
+**State: right, and merged into `main` as `@153@`.**
 
 ## What is new
 
@@ -18,17 +18,20 @@ In the window, on a rocket whose four fins are sheets ([two_sides.py](two_sides.
 | A seam and a 3-D part on one side of a fin, mirrored across the plane of the fin | The field is that of a CSV with both sides, and what the image adds is the mirror image of the field |
 | The same with a fin drawn from one side, from the other and from both | The same field |
 | A feature on a flat side of a closed body in the mirror plane | Refused, and GRIM says why |
+| 6,000 random meshes with 240,000 places, and 1,200 random closed bodies whose sides are divided differently ([parted_bodies.py](parted_bodies.py)) | The outward direction is right, and the inside of a body is never given |
 | Nine vehicles saved with `main`, opened and built again ([saved_before.py](saved_before.py)) | The same fields. With **Mirror** on a fin in the mirror plane, the image on the other side counts now, as announced |
 
-## To correct
+## Corrected on the way
 
-1. **New, and a wrong result without a word.** In a body whose sides are divided differently and share no corners, each side is an open piece of its own, and `is_sheet` takes it for a sheet. If the directions of the CSV point into the body, they are followed: a seam counts on the inside, and a 3-D part is built there. Before, the seam went on the outside and the 3-D part was refused with the reason. *(`two_sides.py … cracks`, `sheet_surface.py … cracks`)*
-2. **The root of a fin.** Where faces are equally near, `nearest` takes the one whose drawn normal fits best. On a fin drawn from the other side the worse one wins: a seam along the root, whose CSV gives the side of the fin, faces out of the body instead. In 484 of 120,000 random places the side depends on the drawing. It was so before, but the update says that the CSV decides. *(`two_sides.py … root`, `sheet_surface.py … root nearest=3000`)*
-3. **A bent fin drawn from both sides.** `Skin.outward` rounds the facets off on one of the two sides only. On the other the outward direction is 0.46 degrees off on average and up to 1.14, in place of 0.07 and 0.14 (facets of 2.4 degrees). *(`sheet_surface.py … rounded`)*
-4. **A 3-D part on both sides of a fin at the same place** is refused in one CSV: "Rows 2 and 3 of both.csv are the same point." A CSV of lines is accepted. *(`two_sides.py … together`)*
-
-With the tried correction, 6,000 random meshes with 240,000 places are right, and so is everything above.
+1. In a body whose sides share no corners, each side was taken for a fin, and a CSV that points into the body was followed. Now a fin has to be open to both sides.
+2. At the root of a fin, the side depended on how the fin is drawn. Now the CSV decides.
+3. On a bent fin drawn from both sides, the outward direction was up to 1.14 degrees off on one side. Now it is 0.14 on both.
+4. One CSV can have a 3-D part on each side of a fin at the same place.
 
 ## For later
 
 A seam along the root of a fin, whose CSV gives the direction along the fin's own plane, counts on one of its sides, and which one depends on the drawing. The directions of the CSV say nothing about the side there. GRIM doesn't mention it.
+
+## Tests
+
+New tests for the two sides of a fin, for bodies whose sides share no corners, and for each point above. The complete runs on Linux and Windows are on the page of [UPD-156](../UPD-156/README.md).

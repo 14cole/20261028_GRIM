@@ -2241,6 +2241,18 @@
       "next": "Now being checked on Linux and Windows",
       "comment": 8135760863,
       "base": "a0f7670faa1755b034f104ea552c2b92883747c3"
+    },
+    {
+      "id": "UPD-158",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "I/Q views: nearly equal runs are drawn at once",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "6cdbea8863f8ced02170e72ec98dfa3bb56365bf",
+      "state": "In review",
+      "next": "Now being checked on Linux and Windows",
+      "comment": 8135831953,
+      "base": "a0f7670faa1755b034f104ea552c2b92883747c3"
     }
   ],
   "waiting": [],
@@ -2491,7 +2503,8 @@
     8134715810,
     8135248666,
     8135760863,
-    8135764412
+    8135764412,
+    8135831953
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
