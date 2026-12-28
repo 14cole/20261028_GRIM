@@ -1,0 +1,158 @@
+diff --git a/tools/FREDDY/ibc/analysis_data.py b/tools/FREDDY/ibc/analysis_data.py
+index acc2d52c..88972112 100644
+--- a/tools/FREDDY/ibc/analysis_data.py
++++ b/tools/FREDDY/ibc/analysis_data.py
+@@ -124,7 +124,8 @@ def write_comparison_report(path, result, grid, performance, *, polarization,
+     path = Path(path)
+     _validate_csv_path(path)
+     nulls = np.asarray(result.frequencies)[np.argmin(grid, axis=0)]
+-    with _atomic_text_file(path, newline='') as stream:
++    # With the mark at its start, Excel reads ε, μ, Ω and the dashes.
++    with _atomic_text_file(path, newline='', encoding='utf-8-sig') as stream:
+         writer = csv.writer(stream, lineterminator='\n')
+         writer.writerow(['selection_index', 'selection_axis', 'selection_value',
+                          'polarization', 'reflection_basis', 'bound', 'target_db',
+diff --git a/tools/FREDDY/ibc/inverse_results.py b/tools/FREDDY/ibc/inverse_results.py
+index 19bc7ac0..3fe02f22 100644
+--- a/tools/FREDDY/ibc/inverse_results.py
++++ b/tools/FREDDY/ibc/inverse_results.py
+@@ -43,6 +43,7 @@ class InverseResultsMixin:
+         from PySide6.QtCore import Qt
+         from PySide6.QtWidgets import (QComboBox, QDoubleSpinBox, QHBoxLayout, QLabel,
+                                       QPushButton, QSplitter, QTabWidget, QVBoxLayout, QWidget, QStackedWidget, QSizePolicy)
++        from .sweep_results import ElidedLabel
+         self.inverse_result_metadata = {}
+         self._inverse_metrics = []
+         self._inverse_curves = []
+@@ -130,7 +131,7 @@ class InverseResultsMixin:
+         self.inv_candidate_picker = QComboBox()
+         self.inv_candidate_picker.setMinimumWidth(65)
+         bottom.addWidget(self.inv_candidate_picker)
+-        self.inv_selected_description = QLabel()
++        self.inv_selected_description = ElidedLabel()
+         self.inv_selected_description.setMinimumWidth(0)
+         self.inv_selected_description.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+         bottom.addWidget(self.inv_selected_description, 1)
+diff --git a/tools/FREDDY/ibc/io.py b/tools/FREDDY/ibc/io.py
+index fa9d9f70..c78a1d02 100644
+--- a/tools/FREDDY/ibc/io.py
++++ b/tools/FREDDY/ibc/io.py
+@@ -66,7 +66,9 @@ HZ_PER_GHZ = 1e9
+ 
+ 
+ @contextmanager
+-def _atomic_text_file(path: Path, *, newline: str | None = None) -> Iterator[TextIO]:
++def _atomic_text_file(
++    path: Path, *, newline: str | None = None, encoding: str = "utf-8"
++) -> Iterator[TextIO]:
+     """Yield a same-directory temporary text file and atomically publish it.
+ 
+     Keeping the temporary file beside the destination makes ``os.replace`` an
+@@ -84,7 +86,7 @@ def _atomic_text_file(path: Path, *, newline: str | None = None) -> Iterator[Tex
+     temporary_path = Path(temporary_name)
+     fd_needs_close = True
+     try:
+-        stream = os.fdopen(fd, "w", encoding="utf-8", newline=newline)
++        stream = os.fdopen(fd, "w", encoding=encoding, newline=newline)
+         fd_needs_close = False
+         with stream:
+             yield stream
+@@ -528,8 +530,11 @@ def write_impedance_bundle(
+     ]
+     if uncertainty_path is not None and uncertainty_rows is not None:
+         def write_uncertainty(stream: TextIO) -> None:
++            # A report for people: with the mark at its start, Excel reads the
++            # signs, and without commas it keeps each note in one cell.
++            stream.write("\ufeff")
+             for line in _uncertainty_comment_lines(uncertainty_note, backing):
+-                stream.write(line + "\n")
++                stream.write(line.replace(",", ";") + "\n")
+             stream.write(IMPEDANCE_UNCERTAINTY_HEADER + "\n")
+             for row in uncertainty_rows:
+                 values = (row[0] * HZ_PER_GHZ, *row[1:])
+diff --git a/tools/FREDDY/ibc/thickness_envelopes.py b/tools/FREDDY/ibc/thickness_envelopes.py
+index 7e1dfc07..e7414b78 100644
+--- a/tools/FREDDY/ibc/thickness_envelopes.py
++++ b/tools/FREDDY/ibc/thickness_envelopes.py
+@@ -305,7 +305,7 @@ def export_envelope_csv(path,result,polarization=None):
+     if result.get('kind')!='thickness_envelopes': raise ValueError('Run thickness envelopes before exporting curves.')
+     if polarization is not None and polarization.upper() not in [p.upper() for p in result['polarizations']]:
+         raise ValueError('That polarization was not analyzed in this study.')
+-    with _atomic_text_file(path, newline='') as stream:
++    with _atomic_text_file(path, newline='', encoding='utf-8-sig') as stream:  # Excel reads ε and μ
+         writer=csv.writer(stream)
+         writer.writerow(['case','layer_index_1based','polarization','incidence_deg','frequency_ghz',
+                          'nominal_reflection_db','minimum_reflection_db','maximum_reflection_db','thickness_combinations',
+diff --git a/tools/FREDDY/ibc/ui.py b/tools/FREDDY/ibc/ui.py
+index f777abbc..c87d0445 100644
+--- a/tools/FREDDY/ibc/ui.py
++++ b/tools/FREDDY/ibc/ui.py
+@@ -21,7 +21,7 @@ import scipy.optimize as _scipy_optimize
+ 
+ try:
+     from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, Signal
+-    from PySide6.QtGui import QAction, QColor, QFont, QPainter, QPen
++    from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics, QPainter, QPen
+     from PySide6.QtWidgets import (
+         QApplication,
+         QButtonGroup,
+@@ -1824,6 +1824,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
+             color: {colors['selection_fg']};
+         }}
+         QStatusBar {{ background-color: {colors['panel_bg']}; color: {colors['muted_text']}; }}
++        QStatusBar::item {{ border: none; }}
+         QStatusBar QLabel {{ color: {colors['muted_text']}; }}
+         QFrame#NavRail {{
+             background-color: {colors['field_bg']};
+@@ -2240,7 +2241,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
+         n = len(self.layers)
+         n_bulk = sum(1 for layer in self.layers if not layer.is_sheet)
+         n_sheet = n - n_bulk
+-        sheet_h = 6.0
++        small_font = QFont(base_font)
++        small_font.setPointSize(8)
++        sheet_h = min(QFontMetrics(small_font).height() + 2.0, (y1 - y0) / n)
+         stack_h = y1 - y0 - n_sheet * sheet_h
+         if n_bulk > 0:
+             min_h = min(22.0, stack_h / max(float(n_bulk), 1.0))
+@@ -2271,19 +2274,20 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
+                 pen.setWidth(2)
+                 pen.setStyle(Qt.CustomDashLine)
+                 pen.setDashPattern([6, 3])
+-                painter.setPen(pen)
+-                painter.drawLine(QPointF(x0, mid), QPointF(x1, mid))
+                 label = f"{i}. SHEET {layer.sheet_resistance:g} \u03a9/sq"
+                 max_chars = max(16, int((x1 - x0) / 6.7))
+                 if len(label) > max_chars:
+                     label = label[: max_chars - 3] + "..."
+-                small_font = QFont(base_font)
+-                small_font.setPointSize(8)
++                # The dashed line stops on both sides of its label.
+                 painter.setFont(small_font)
+-                small_h = painter.fontMetrics().height()
+-                painter.setPen(QColor(colors["preview_layer_text"]))
++                half = painter.fontMetrics().horizontalAdvance(label) / 2.0 + 6.0
++                center = (x0 + x1) / 2.0
++                painter.setPen(pen)
++                painter.drawLine(QPointF(x0, mid), QPointF(center - half, mid))
++                painter.drawLine(QPointF(center + half, mid), QPointF(x1, mid))
++                painter.setPen(QColor(colors["preview_text"]))  # it stands on the ground, not on a layer
+                 painter.drawText(
+-                    QRectF(x0, mid - 7 - small_h / 2.0, x1 - x0, small_h),
++                    QRectF(x0, y, x1 - x0, layer_h),
+                     Qt.AlignHCenter | Qt.AlignVCenter,
+                     label,
+                 )
+diff --git a/tools/FREDDY/tests/test_impedance_export.py b/tools/FREDDY/tests/test_impedance_export.py
+index 39141044..6aafadae 100644
+--- a/tools/FREDDY/tests/test_impedance_export.py
++++ b/tools/FREDDY/tests/test_impedance_export.py
+@@ -59,7 +59,7 @@ class ImpedanceExport(unittest.TestCase):
+ 
+     @staticmethod
+     def rows(path):
+-        lines = [line for line in path.read_text(encoding='utf-8').splitlines() if not line.startswith('#')]
++        lines = [line for line in path.read_text(encoding='utf-8-sig').splitlines() if not line.startswith('#')]
+         return np.array([[float(x) for x in line.split(',')] for line in lines[1:]])
+ 
+     def test_lossless_layers_with_tolerances_are_exported(self):
