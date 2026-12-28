@@ -56,7 +56,6 @@ _PROJECT_CONTROL_PATH_KEYS = (
     "output",
     "ibc_batch_output_dir",
     "angle_output",
-    "thk_output",
     "mix_prop_file",
 )
 
@@ -564,6 +563,37 @@ def write_material_table(path: Path, table: MaterialTable) -> None:
                 f"{freq_ghz * HZ_PER_GHZ:.17g},{eps.real:.17g},{eps.imag:.17g},"
                 f"{mu.real:.17g},{mu.imag:.17g}\n"
             )
+
+
+# Off Angle report: column name, computed quantity
+ANGLE_COLUMNS = (
+    ("pec_reflection_db", "metal_loss_db"),
+    ("pec_reflection_phase_deg", "metal_phase_deg"),
+    ("pec_absorbed_power_db", "metal_absorption_db"),
+    ("air_reflection_db", "air_loss_db"),
+    ("air_reflection_phase_deg", "air_phase_deg"),
+    ("air_absorbed_power_db", "air_absorption_db"),
+    ("transmission_db", "insertion_loss_db"),
+    ("transmission_phase_deg", "insertion_phase_deg"),
+)
+
+
+def write_angle_csv(path: Path, grid: dict, lower: dict | None = None, upper: dict | None = None) -> None:
+    """Write one polarization of an Off Angle run, with bounds if given."""
+    _validate_csv_path(path)
+    names, columns = ["frequency_hz", "angle_deg"], []
+    for name, key in ANGLE_COLUMNS:
+        names.append(name)
+        columns.append(grid[key])
+        if lower is not None:
+            names += [f"{name}_min", f"{name}_max"]
+            columns += [lower[key], upper[key]]
+    with _atomic_text_file(path) as f:
+        f.write(",".join(names) + "\n")
+        for i, f_ghz in enumerate(grid["freq_ghz"]):
+            for angle, *values in zip(grid["angle_deg"], *(column[i] for column in columns)):
+                f.write(f"{f_ghz * HZ_PER_GHZ:.17g},{angle:.12g},"
+                        + ",".join(f"{value:.12g}" for value in values) + "\n")
 
 
 def layer_config_to_dict(layer: LayerConfig) -> dict[str, Any]:

@@ -516,15 +516,7 @@ class MixComponentDialog(QDialog):
         browse.clicked.connect(self._browse)
         grid.addWidget(browse, 1, 2)
 
-        recipe_help = QLabel(
-            "Mixing laws use volume fraction. Enter relative volume amounts "
-            "for the known recipe (for example 30 and 70). FREDDY normalizes "
-            "all component amounts to 100%."
-        )
-        recipe_help.setWordWrap(True)
-        grid.addWidget(recipe_help, 2, 0, 1, 3)
-
-        grid.addWidget(QLabel("Recipe volume amount"), 3, 0, Qt.AlignLeft)
+        grid.addWidget(QLabel("Volume amount (relative)"), 3, 0, Qt.AlignLeft)
         parts_edit = QLineEdit()
         bind_line_edit(self.parts_var, parts_edit)
         grid.addWidget(parts_edit, 3, 1)

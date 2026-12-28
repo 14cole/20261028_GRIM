@@ -61,13 +61,23 @@ checks support both. Material Explorer continues to inspect measured CSVs.
 
 **About & Guide** is the single home for application help, angle and polarization
 conventions, material definitions, and result interpretation. Search its topic
-list for a plot or task. Eight mode-specific workflows explain setup, the
+list for a plot or task. Mode-specific workflows explain setup, the
 expected response, how to make a decision, and the next step. Plot catalogs
 cover sweep/IBC views, inverse candidates, blend targets, and Material Explorer.
-**F1** opens the active mode's workflow; **Explain view** in sweep and inverse
-Results opens its plot catalog. Workflow links open Setup while preserving
+**F1** opens the workflow of the active mode, or the plot catalog on a Results
+page. Workflow links open Setup while preserving
 inputs and completed results. The guide fills the workspace without layer
 controls or plots. File and View actions remain in the menu bar.
+
+**Compute** in Impedance and Off Angle only plots. **Export IBC CSV…** or
+**Export angle CSV…** above the plot writes the displayed run to a file. IBC Batch
+is itself an export and writes its files at once.
+
+Rarely needed settings are under **Advanced**, which is closed at first: tolerance
+cases and added frequency rows in Impedance, Off Angle and IBC Batch, the number of
+kept candidates, tolerance percentages and recovery file in Inverse Design, the
+search settings in Material Mix, and the comparison limit and band in Results.
+Setup pages open it by themselves for a project that uses these settings.
 
 Analysis Results also offer **Export comparison CSV…** in the plot toolbar.
 The report includes every sampled thickness/angle, reflection basis and bound,
@@ -301,16 +311,15 @@ sampled every 0.5 GHz can be off by more than 1 in reflection coefficient. By
 default, PEC-backed Impedance and IBC Batch exports therefore add rows where
 the interpolated normal-incidence reflection coefficient would differ from the
 stack by more than 0.01. The requested rows are always kept unchanged, smooth
-absorbers usually gain no rows, and a note above the Results plots states how
-many rows were added and the error before and after. Clear **Add frequency rows where
-interpolation would change the reflection** to export only the requested rows.
-Each interval is tested at seven points, so an extremely narrow resonance far
+absorbers usually gain no rows, and **Run details** states how many rows were
+added and the error before and after. Clear **Advanced → Add frequency rows near
+resonances** to export only the requested rows. Each interval is tested at seven points, so an extremely narrow resonance far
 inside a coarse step can still be missed. An unresolved interval (a nearly
-lossless resonance or the 20,000-row limit) is reported there too. Impedance
+lossless resonance or the 20,000-row limit) is reported above the plot. Impedance
 plots, bandwidths and extremes use the exported rows. Averages and tolerance
 bounds use the requested ones.
 
-Uncertainty envelope estimates are written to a separate `_uncertainty.csv` analysis file
+With **Tolerance cases** on, exporting also writes the envelope estimates to a separate `_uncertainty.csv` analysis file
 so the nominal file remains directly readable by GHOST. The seed envelope is the
 min/max over sampled tolerance cases: the corners of the ±δ thickness/ε/μ box
 plus 9 evenly spaced points along each scale axis across `[-δ, +δ]` (the other
@@ -318,7 +327,7 @@ two scales nominal). Impedance exports and plots additionally refine sampled
 axis extrema and susceptance zero crossings at each frequency. This catches
 narrow impedance resonances between seed points; resistance, reactance and
 reflection extrema are searched on both sides. If the tolerance range includes an
-infinite impedance, no bounds exist: the nominal file is still written and a note
+infinite impedance, no bounds exist: the nominal file is still written and a message
 gives the reason. Refinement is capped at 1,024
 additional evaluations per frequency; the report identifies incomplete searches.
 One scale per axis applies to all layers together (fully correlated).
@@ -345,9 +354,7 @@ analysis. Check **Vary** on each selected bulk layer and enter **Minimum,
 Maximum, and Step**, in inches. Ranges are shared with Inverse Design and can
 also be changed in the layer editor. Unchecked layers stay nominal. Set the
 frequency and incidence-angle sweeps, polarization, and PEC reflection target.
-Angles are measured from the surface normal. The former standalone Sensitivity
-only, Sensitivity + statistical trials, and thickness-envelope modes have been
-consolidated; there are no sampling-count controls in this workflow.
+Angles are measured from the surface normal.
 
 Every minimum + k × step value not exceeding maximum is evaluated. An off-step
 maximum is excluded: 0.090–0.110 in with step 0.006 gives 0.090, 0.096, 0.102,
@@ -402,7 +409,7 @@ completed study. Projects save inputs, and loading a project clears results.
 
 Inverse Design shows its frequency, incidence-angle, objective and tolerance
 settings directly. The combination count updates as inputs change and shows
-the total response points to evaluate. **Keep best for comparison** controls
+the total response points to evaluate. **Advanced → Keep best** controls
 storage only; every defined design is still evaluated. Layer Edit, Thickness
 and inverse layer selection share the same **Vary / Minimum / Maximum / Step**
 controls. Unchecked Vary means Fixed; inactive range fields are ignored.
@@ -420,8 +427,7 @@ remain available under **Inverse Design → Edit per-layer tolerance bounds**.
 They support thickness, sheet resistance, and signed ε/μ component bounds,
 uniform or truncated-normal distributions, and shared Gaussian factors.
 These assumptions estimate modeled yield; they do not change the exhaustive
-Thickness grid. Old project layer tolerance metadata is preserved. Retired
-standalone sample-count and seed settings do not affect Thickness runs.
+Thickness grid.
 
 ## Thickness-batch IBC export
 
@@ -438,8 +444,7 @@ Each file can contain extra frequency rows near its own resonances (see
 file on the requested frequencies. Added rows count toward the 1,000,000-row
 batch limit.
 
-The preflight line shows the exact file count and endpoint names before the
-run. Existing destinations require one confirmation for the complete set.
+The page shows the exact file count and endpoint names before the run. Existing destinations require one confirmation for the complete set.
 FREDDY computes and stages the complete set before publishing it, and restores
 prior files if publication fails, so a partial batch is not left behind. A
 multi-file batch is deliberately not auto-selected for GHOST; attach the CSV
@@ -463,9 +468,8 @@ the cached results; loading a project clears the session's result caches.
 Thickness and Off Angle add reflection threshold contours, multiple frequency
 overlays, nominal/worst-case passing bandwidth and coverage, tolerance envelopes,
 and selected-frequency slices. Thickness also tracks the sampled null location.
-A user-selected comparison band reports passing sampled thickness/angle ranges.
-Bandwidth interpolates frequency samples without extrapolation, and grouped
-passing samples do not guarantee untested intermediate conditions.
+Bandwidth interpolates frequency samples without extrapolation, and passing
+samples do not guarantee untested intermediate conditions.
 
 Hovering a sweep, TE/TM, coating-error, inverse angle, or sensitivity failure
 map shows `(x, y, z)` in the plot toolbar, where z is the sampled value of the
@@ -484,7 +488,7 @@ the **Auto color scale**, **Min** and **Max** fields above it; press Enter in
 Min or Max to apply typed limits.
 
 Off Angle uses one **Polarization: TE / TM / Both** selector. Both computes two
-responses and writes `<name>_TE.csv` and `<name>_TM.csv`, with the same metric
+responses and exports `<name>_TE.csv` and `<name>_TM.csv`, with the same metric
 columns and full sample grids. Results compare them on a shared map scale.
 Comparison CSV exports also include every captured polarization in separate
 named files, regardless of which polarization is displayed. Existing destinations
@@ -506,30 +510,29 @@ while reducing display points only; exported values and band metrics are intact.
 
 ## Inverse design: analyze all combinations
 
-**Fixed / variable layers…** defines fixed values or finite minimum/maximum/step
+**Layer ranges…** defines fixed values or finite minimum/maximum/step
 ranges. **Analyze all combinations** evaluates their complete Cartesian product
-in a stable order. The setup displays the exact combination count, per-layer
-value count and sampled limits, and frequency/angle/tolerance workload. Values
+in a stable order. The setup displays the exact combination count and the
+response points to evaluate. Values
 start at Minimum and advance by Step without exceeding Maximum; an off-step
 Maximum is excluded. A varying range needs an explicit step.
 
 The design grid is always exhaustive. Joint tolerance sample counts and seeds
 control the uncertainty analysis, not how many designs are searched. Legacy
-design-search budget/refinement settings remain ignored. **Keep best for
-comparison** limits displayed candidates only, not evaluations. **Stop and keep
+design-search budget/refinement settings remain ignored. **Keep best** limits displayed candidates only, not evaluations. **Stop and keep
 best** retains complete scores and marks an interrupted analysis incomplete.
 **Resume remaining** finishes the same grid without rescoring completed designs,
 or finishes interrupted plots. It is disabled once the run is complete. Inputs
 and material contents must still match. For recovery after closing the
-application, choose an optional **Recovery file** before starting. Completed
+application, choose an optional **Advanced → Recovery file** before starting. Completed
 scores are saved about every 30 seconds at combination boundaries and when
-scoring stops or completes. **Choose / save...** can also save an idle search.
-Reopen the matching saved project, choose **Load checkpoint...**, then
+scoring stops or completes. **Choose…** can also save an idle search.
+Reopen the matching saved project, choose **Load…**, then
 **Resume remaining**. Clearing the recovery field disables disk saves.
 Starting a fresh analysis with an existing recovery path selects a new
 `-fresh-...fsearch` file automatically and leaves the existing file intact.
 The Recovery file field shows the new destination. A loaded checkpoint can be
-copied with **Choose / save...** before Resume rebuilds its plots.
+copied with **Choose…** before Resume rebuilds its plots.
 Recovery archives contain scores and identity checks, not a project or material
 copies; changed code, changed inputs, and corrupted scores are rejected. Plots
 are rebuilt after loading without rescoring completed combinations. Recovery
@@ -656,9 +659,8 @@ grid order, making identical runs reproducible without a random seed.
   layer alike, including the out-of-plane one that was not measured.
 - Air-backed impedance is a planar analysis result, not generally a valid
   one-sided boundary condition for a closed transmitting body.
-- Effective-medium rules are morphology-dependent approximations. The GUI
-  reports their assumptions and should not be treated as a substitute for
-  measured mixture properties.
+- Effective-medium rules are morphology-dependent approximations. The guide
+  lists their assumptions. They do not replace measured mixture properties.
 - Wiener series describes laminae with the electric field normal to them. It
   uses the harmonic mean for permittivity and the arithmetic mean for
   permeability, because the magnetic field then lies in the laminae.
@@ -698,18 +700,17 @@ inside a particle, so conducting particles must be thinner than about a skin
 depth, and every dimension must be small against the wavelength in the mixture.
 Long conducting fibers often break the second condition. Randomly oriented
 flakes start to overlap near a volume fraction of 1.5 ÷ aspect ratio, and fibers
-near 1.5 ÷ aspect ratio squared. The advisory reports when a recipe is above that
+near 1.5 ÷ aspect ratio squared. A line under the recipe reports when a recipe is above that
 level, where contacts and clusters make any mixing rule qualitative.
 
 ### Search and export
 
 Recipe samples are evaluated as they are generated; at most 100 candidates are
 retained for comparison. Fixed bounds defining one recipe evaluate it once.
-The setup shows the sample budget plus up to 300 additional refinement
-evaluations per retained candidate. **Stop search** cancels sampling, refinement,
+Refinement adds up to 300 evaluations per retained candidate. **Stop search** cancels sampling, refinement,
 or result preparation without publishing an incomplete result. Changing inputs
 while a search runs invalidates its eventual result. A blank **Seed** draws a
-random seed for that run; the result message reports the seed actually used,
+random seed for that run; the status line reports the seed actually used,
 so entering it reproduces the search.
 
 **Export selected CSV** and **Add selected as layer** use the properties,

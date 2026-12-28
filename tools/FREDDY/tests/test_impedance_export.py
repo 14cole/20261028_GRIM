@@ -47,13 +47,15 @@ class ImpedanceExport(unittest.TestCase):
         self.gui._summarize_frequency_run = lambda *args: ImpedanceGui._summarize_frequency_run(self.gui, *args)
 
     def export(self, layers, uncertainty, refine_rows=True, sweep=SWEEP):
-        capture = {}
-        count, text = ImpedanceGui._compute_frequency_mode(
-            self.gui, self.path, layers, 'pec', uncertainty, sweep, 'te', capture, refine_rows)
+        capture = ImpedanceGui._compute_frequency_mode(
+            self.gui, layers, 'pec', uncertainty, sweep, 'te', refine_rows)
         metrics = compute_angle_metrics_many(capture['frequencies'], 0.0, layers, 'te')
         result = impedance_result(capture['frequencies'], capture, metrics, 'pec', 'context')
-        result.notice, result.summary = capture['notice'], text
-        return count, text, result
+        result.notice, result.summary = capture['notice'], capture['summary']
+        files = capture['export']
+        count = files.write(files.paths(self.path))
+        self.assertEqual(count, len(capture['frequencies']))
+        return count, result.summary, result
 
     @staticmethod
     def rows(path):
@@ -61,7 +63,7 @@ class ImpedanceExport(unittest.TestCase):
         return np.array([[float(x) for x in line.split(',')] for line in lines[1:]])
 
     def test_lossless_layers_with_tolerances_are_exported(self):
-        count, _text, result = self.export(LOSSLESS, ON)
+        count, text, result = self.export(LOSSLESS, ON)
         self.assertGreater(count, len(SWEEP))
         nominal, bounds = self.rows(self.path), self.rows(self.report)
         self.assertEqual(len(nominal), count)
@@ -69,7 +71,8 @@ class ImpedanceExport(unittest.TestCase):
         envelope = impedance_envelope(SWEEP, LOSSLESS, 'pec', ON)
         np.testing.assert_allclose(bounds[:, 3], envelope['impedance_bounds']['real_min'], atol=1e-9)
         np.testing.assert_allclose(bounds[:, 6], envelope['impedance_bounds']['imag_max'], rtol=1e-9)
-        self.assertIn('Tolerance bounds cover the 33 requested frequencies', result.notice)
+        self.assertIn('Tolerance bounds cover the 33 requested frequencies', text)
+        self.assertEqual(result.notice, '')  # nothing went wrong
 
     def test_infinite_impedance_in_the_tolerance_range_keeps_the_nominal_file(self):
         self.report.write_text('older report')
@@ -79,7 +82,6 @@ class ImpedanceExport(unittest.TestCase):
         self.assertEqual(self.report.read_text(), 'older report')
         for words in (text, result.notice):
             self.assertIn('No tolerance bounds or uncertainty report: Nonfinite impedance.', words)
-            self.assertIn('coating_uncertainty.csv is from an earlier export', words)
         self.assertEqual((result.lower, result.upper, result.impedance_bounds), ({}, {}, {}))
 
     def test_requested_rows_keep_their_values(self):
@@ -92,9 +94,9 @@ class ImpedanceExport(unittest.TestCase):
     def test_long_sweeps_fit_the_study_limit(self):
         sweep = make_frequency_sweep(2, 18, 16/240_000)
         with patch.object(ImpedanceGui, '_summarize_frequency_run'):
-            count, _text = ImpedanceGui._compute_frequency_mode(
-                self.gui, self.path, stack((3 - 0.01j, 1, 0.25)), 'pec', OFF, sweep, 'te', None, True)
-        self.assertGreaterEqual(count, len(sweep))
+            result = ImpedanceGui._compute_frequency_mode(
+                self.gui, stack((3 - 0.01j, 1, 0.25)), 'pec', OFF, sweep, 'te', True)
+        self.assertGreaterEqual(len(result['frequencies']), len(sweep))
 
     def test_summary_and_results_panel_agree(self):
         class Host(QWidget):
@@ -115,10 +117,9 @@ class ImpedanceExport(unittest.TestCase):
                     self.assertGreater(nominal.widest_ghz, 0.1)
                     self.assertIn(f'at 0 deg: {nominal.widest_ghz:.3f} GHz', text)
                     self.assertIn(f'/ {nominal.worst_db:.3f}\n', text)
-                    self.assertEqual(panel.notice.text(), result.notice)
-                    self.assertEqual(panel.notice.isHidden(), not refine)
+                    self.assertTrue(panel.notice.isHidden())
                     self.assertEqual(panel.has_bounds('metal_loss_db'), uncertainty.enabled)
-                    self.assertEqual('Tolerance bounds cover' in result.notice, refine and uncertainty.enabled)
+                    self.assertEqual('Tolerance bounds cover' in text, refine and uncertainty.enabled)
                     for view in ('Resistance', 'Reactance', 'Frequency curves', 'Power balance'):
                         panel.view.setCurrentText(view)
                         self.assertEqual(len(panel.figure.axes[0].lines[0].get_xdata()), count, view)

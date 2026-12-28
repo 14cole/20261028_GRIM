@@ -14,10 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 
-try:
-    import numpy as np
-except ImportError:  # the scalar solver in compute.py runs without NumPy
-    np = None
+import numpy as np
 
 SPHERE, FLAKE, FIBER = 'sphere', 'flake', 'fiber'
 RANDOM, IN_PLANE = 'random', 'in-plane'
@@ -120,8 +117,6 @@ def shape_fields(shape: ParticleShape) -> dict:
 def _validated(columns, fractions, shapes):
     if not len(columns) == len(fractions) == len(shapes):
         raise ValueError('Particle shapes must match the number of components.')
-    if np is None:
-        raise RuntimeError('Flakes and fibers require NumPy.')
     return [np.asarray(column, dtype=complex) for column in columns]
 
 

@@ -9,6 +9,8 @@ from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import (QHBoxLayout, QLabel, QLineEdit, QListWidget,
                               QListWidgetItem, QSplitter, QTextBrowser, QVBoxLayout, QWidget)
 
+from .compute import MIX_RULE_DESCRIPTIONS, MIX_RULE_LABELS, MIX_RULES
+
 
 MODE_TOPICS = {'Impedance': 'impedance', 'IBC Batch': 'batch', 'Off Angle': 'angle',
                'Thickness': 'thickness', 'Inverse Design': 'inverse',
@@ -22,9 +24,9 @@ def workflow(mode, steps, expected):
             + '</ol><h3>Expected results and decisions</h3>' + expected)
 
 
-def catalog(rows):
+def catalog(rows, headings=('Plot / view', 'What it shows and how to read it')):
     return ('<table cellspacing="0" cellpadding="7" width="100%">'
-            '<tr><th align="left">Plot / view</th><th align="left">What it shows and how to read it</th></tr>'
+            '<tr>' + ''.join(f'<th align="left">{text}</th>' for text in headings) + '</tr>'
             + ''.join(f'<tr><td valign="top"><b>{name}</b></td><td>{description}</td></tr>'
                       for name, description in rows) + '</table>')
 
@@ -54,7 +56,7 @@ INVERSE_PLOTS = [
 ]
 
 MIX_PLOTS = [
-    ('Synthesized ε/μ', 'Effective relative permittivity and permeability versus frequency for the recipe or selected candidate. Solid/dashed curves distinguish real and imaginary parts; dotted target curves appear for property matching. Passive imaginary parts are negative under FREDDY’s convention.'),
+    ('ε and μ of the mix', 'Effective relative permittivity and permeability versus frequency for the recipe or selected candidate. Solid/dashed curves distinguish real and imaginary parts; dotted target curves appear for property matching. Passive imaginary parts are negative under FREDDY’s convention.'),
     ('Effective loss tangent', '−Im(ε)/Re(ε) and −Im(μ)/Re(μ) versus frequency. Near-zero real parts can make a ratio unstable or undefined; examine the original ε/μ curves. A larger loss tangent does not by itself mean better absorber performance.'),
     ('Property match error', 'Relative property mismatch (%) at target frequencies. Lower is a closer property match under the chosen weights; it does not establish a stack reflection requirement. Zero means an exact match under that error definition.'),
     ('Model sensitivity', 'Effective-property differences among available mixing rules at the indicated comparison frequency. Large separation means the morphology/model choice matters; it is not a statistically calibrated uncertainty interval.'),
@@ -72,8 +74,8 @@ def guide_topics(physics_html):
 <p><b>FREDDY — Frequency-Dependent Reflection and EM Dielectric Dimensional Yield</b></p>
 <p>Use FREDDY to design and examine an <b>infinite planar material stack</b>:
 reflection, transmission, absorption, and input impedance. It does not predict finite-object RCS or dBsm.</p>
-<p>Search for a task, plot name, or term, then choose a topic. Press <b>F1</b> from a mode for its workflow,
-or use <b>Explain view</b> in analysis results for the plot catalog. Workflow links open Setup and preserve your inputs.</p>
+<p>Search for a task, plot name, or term, then choose a topic. Press <b>F1</b> on a Setup page for its workflow
+and on a Results page for its plot catalog. Workflow links open Setup and preserve your inputs.</p>
 <h3>Choose your starting point</h3>
 <ul><li>Check measured ε/μ files and overlap: <a href="topic:explorer">Material Explorer</a>.</li>
 <li>Evaluate a known coating and produce one nominal IBC: <a href="topic:impedance">Impedance</a>.</li>
@@ -83,21 +85,23 @@ or use <b>Explain view</b> in analysis results for the plot catalog. Workflow li
 <li>Predict a blend or search ingredient fractions: <a href="topic:mix">Material Mix</a>.</li></ul>
 <h3>A useful design loop</h3>
 <p>Validate material coverage → build incident-side-to-backing stack → compute a nominal response →
-tune thickness or run inverse design → check angles and tolerance bounds → export the chosen nominal material/IBC →
+tune thickness or run inverse design → check angles and tolerance bounds → export the chosen material/IBC →
 validate its use in GHOST. Save a project to preserve the configuration and material references.</p>
 <h3>Understand the target first</h3>
 <p>For example, reflection ≤ −10 dB means at most 10% reflected power. With PEC backing this implies at least 90%
 absorption. With air backing it can instead mean transmission. Absorbed power in dB approaches <b>0 dB</b> as absorption
 approaches 100%; more-negative absorption dB is less absorption.</p>
 <p>Results retain the last successful run and its original context. Setup edits require another run to affect them.
-Opening a project clears results. Save plot exports the displayed figure; solver CSVs retain full computed samples.</p>'''),
+Opening a project clears results. Compute only plots; the buttons above a plot save what you want to keep:
+<b>Save plot</b> the displayed figure, <b>Export IBC CSV</b> or <b>Export angle CSV</b> the full computed samples.
+<b>Run details</b> shows the stack, settings and summary of the displayed run.</p>'''),
         ('impedance', 'Workflow · Impedance and GHOST', workflow('Impedance', [
             'Choose Add Layer and select Measured material CSV or Constant εr / μr (all frequencies). For a constant layer enter relative εr real/imaginary and μr real/imaginary, plus thickness; no CSV is needed. Add Sheet creates a zero-thickness resistive sheet. Arrange layers from the illuminated face toward the backing.',
-            'Choose a frequency sweep inside every material’s coverage, PEC or air backing, an output CSV, and optional systematic tolerances. Compute the broadside response.',
+            'Choose a frequency sweep inside every material’s coverage, and PEC or air backing. Compute the broadside response. Tolerance cases and added frequency rows are under Advanced.',
             'In Results inspect Resistance, Reactance, Frequency curves, and Power balance. Set a comparison target and band. Use Run details to verify the captured setup.',
             'For a GHOST coating, choose PEC backing and run Check GHOST coating approximation over relevant angles. Review both coating-error plots.',
-            'Export the nominal IBC. In integrated GRIM, attach the verified nominal export to a saved/loaded GHOST geometry, then Save Geometry to persist it. Use the physics topic’s polarization mapping when comparing.'
-        ], '<p>A useful PEC absorber has low reflection over the required band, adequate tolerance margin, and impedance close to the incident wave impedance. Broadside air-backed impedance is not generally a one-sided closed-body IBC. Off-angle and tolerance reports are analysis CSVs; select the nominal three-column file for GHOST.</p>')),
+            'In Results choose Export IBC CSV. In integrated GRIM, attach it to a saved/loaded GHOST geometry, then Save Geometry to persist it. Use the physics topic’s polarization mapping when comparing.'
+        ], '<p><b>Added frequency rows</b> (on by default, PEC backing only) keep GHOST accurate between rows near a coating resonance, where resistance and reactance swing through thousands of ohms. The requested rows are never changed. Run details names the rows added and the error before and after; a message above the plot appears only when an interval could not be resolved.</p><p><b>Tolerance cases</b> scale every layer together. The bounds cover the sampled cases only. Exporting then also writes a separate _uncertainty.csv report.</p><p>A useful PEC absorber has low reflection over the required band, adequate tolerance margin, and impedance close to the incident wave impedance. Broadside air-backed impedance is not generally a one-sided closed-body IBC. Off-angle and tolerance reports are analysis CSVs; select the nominal three-column file for GHOST.</p>')),
         ('thickness', 'Workflow · individual and combined thickness sweeps', workflow('Thickness', [
             'Build the stack. In Thickness Setup, check Vary for each bulk layer to sweep and enter its minimum, maximum and step in inches. These ranges are shared with Inverse Design. Unchecked layers stay nominal.',
             'Choose frequency and incidence-angle start/stop/step, TE/TM or Both, and a reflection target. Every minimum + k × step value up to maximum is included; an off-step maximum is excluded.',
@@ -109,41 +113,44 @@ Opening a project clears results. Save plot exports the displayed figure; solver
         ], '<p>Material properties and sheet resistances remain nominal. Nominal is a separate reference and can lie outside the grid bounds. Different envelope points may come from different stacks; the envelope need not be realizable by one stack. Whole-band best/worst uses a fixed stack across the full operating grid. Exhaustive means every defined discrete combination, not certified continuous extrema. Reduce thickness/frequency/angle steps to check resolution. Preflight rejects excessive work rather than silently skipping combinations. Projects store inputs and clear results when loaded.</p>')),
         ('angle', 'Workflow · Off Angle (TE/TM)', workflow('Off Angle', [
             'Start with a promising stack. Set frequency range and incidence angles from the surface normal (0° broadside, less than 90°).',
-            'Choose TE, TM or Both, then Compute. Both exports separate _TE.csv and _TM.csv files. Directional materials support oblique TE only, and only when nonmagnetic; other oblique cases are rejected because out-of-plane properties are not measured.',
+            'Choose TE, TM or Both, then Compute. Export angle CSV in Results writes the full grid; Both gives separate _TE.csv and _TM.csv files. Directional materials support oblique TE only, and only when nonmagnetic; other oblique cases are rejected because out-of-plane properties are not measured.',
             'Compare TE/TM maps on their common scale. Click an angle to inspect its curve. Use the upper analyzed reflection bound when screening tolerance cases.',
-            'Set the required band and target. Read the passing sampled angular ranges in the note or export comparison CSV, then refine angle/frequency sampling near a pass/fail boundary.'
-        ], '<p>TE/TM should coincide at broadside for an isotropic stack. Oblique response can split, shift, or degrade. A grouped passing angular range only describes the sampled angles; it does not prove every intermediate angle passes.</p>')),
+            'Set the Comparison limit and Band under Advanced. The comparison table shows which sampled angles pass; refine angle/frequency sampling near a pass/fail boundary.'
+        ], '<p>TE/TM should coincide at broadside for an isotropic stack. Oblique response can split, shift, or degrade. The table only describes the sampled angles; it does not prove every intermediate angle passes.</p>')),
         ('batch', 'Workflow · export several IBCs', workflow('IBC Batch', [
             'Use Impedance to set the shared frequency sweep and build the stack. Select one bulk layer in IBC Batch.',
-            'Set its thickness start/stop/step and unit (in or mm), an output folder, and filename settings. Review the preview count and endpoints.',
-            'Keep Add frequency rows checked so each file stays accurate between rows when GHOST interpolates near a coating resonance. The requested rows are never changed.',
+            'Set its thickness start/stop/step and unit (in or mm), an output folder, and file prefix. The Export button shows the number of files.',
             'Choose Export IBC batch. Existing outputs are listed for replacement confirmation; successful publication produces a nominal broadside PEC-backed IBC per thickness.',
             'Compare reflection, bandwidth, resistance, or reactance in Results. Select a row or thickness, then Use selected IBC for GHOST for the file you intend to attach.'
-        ], '<p>The files differ by one layer’s nominal thickness. They are not angle-specific IBCs or tolerance envelopes. Selecting a batch for export does not choose one output automatically for GHOST. A file changed after export must be re-exported before the verified handoff.</p>')),
+        ], '<p>The files differ by one layer’s nominal thickness; the stack order, other layers, and material data stay fixed. Each file can gain frequency rows near its own resonances (Advanced; see <a href="topic:impedance">Impedance</a>). They are not angle-specific IBCs or tolerance envelopes. Selecting a batch for export does not choose one output automatically for GHOST. A file changed after export must be re-exported before the verified handoff.</p>')),
         ('inverse', 'Workflow · Inverse Design', workflow('Inverse Design', [
-            'Add/edit layers from measured CSVs or constant εr/μr. Define fixed values or minimum/maximum/step for variable bulk thickness and sheet resistance. Material values stay fixed during the search; keep other parameters fixed to control the combination count.',
+            'Add/edit layers from measured CSVs or constant εr/μr. In Layer ranges define fixed values or minimum/maximum/step for variable bulk thickness and sheet resistance. Material values stay fixed during the search; keep other parameters fixed to control the combination count.',
             'Choose a band sweep or discrete frequency targets, incidence angles, and TE, TM or Both. Both ranks against both polarizations together; comparison curves show the worse polarization at each case/angle. Review the exact Cartesian-grid combination count. A maximum off the configured step is not included.',
             'For a peak requirement choose Whole-band PEC reflection requirement (worst point), then enter Reflection Target (dB), for example −10. The score is the worst reflection across all analyzed frequencies, angles, and tolerance cases minus that limit; lower is better and a gap ≤ 0 passes. The existing worst-corner and average-corner mean objectives remain available.',
-            'Choose how many best candidates to retain. Optional .fsearch checkpoints save scores and run identity; also save the project and source materials. Constant material values live in the project. Changing the search objective, requirement, or ε/μ invalidates reuse of prior scores.',
+            'Shared stack variation (on by default) scores every design with all layers varied together by the percentages shown beside it; change them under Advanced.',
+            'Under Advanced, choose how many best candidates to keep and an optional recovery file (.fsearch), which saves scores and run identity; also save the project and source materials. Constant material values live in the project. Changing the search objective, requirement, or ε/μ invalidates reuse of prior scores.',
             'Analyze all combinations. Stop and keep best retains finished scores; Resume remaining continues matching inputs. Reducing Keep best saves result storage but does not reduce evaluations.',
             'In Results compare Reflection curves and Depth vs bandwidth at the display target. Inspect Selected candidate angle map and Selected candidate tolerance, then Apply Selected or save the candidate stack.',
-            'For per-layer robustness, use Edit per-layer tolerance bounds in Inverse Design and disable shared uncertainty. Choose Per-layer tolerances: worst sampled reflection gap or modeled failure fraction (%). Worst-gap probes the rectangular support independently of distributions/groups; yield uses the entered distribution/group model. Every design uses the same trial deviations. Zero sampled failures is not a guarantee.',
-            'Use Verify candidates in Results and set verification samples, seed, yield repeats and refinements in that dialog. Only applicable controls are shown. Each refinement bisects frequency/angle intervals and doubles joint interior tolerance samples. Discrete frequency targets remain discrete. Verification uses fresh seeds, reports worst conditions and refinement changes, and estimates yield with independent repeats on the finest grid. Sort retained candidates by verified margin or yield and export the captured JSON report.',
+            'For per-layer robustness, choose the score Per-layer tolerances: worst sampled reflection gap or modeled failure fraction (%), then Edit per-layer tolerance bounds. This replaces the shared stack variation. Worst-gap probes the rectangular support independently of distributions/groups; yield uses the entered distribution/group model. Every design uses the same trial deviations. Zero sampled failures is not a guarantee.',
+            'Use Verify candidates in Results and set verification samples, seed, yield repeats and refinements in that dialog. Each refinement bisects frequency/angle intervals and doubles joint interior tolerance samples. Discrete frequency targets remain discrete. Verification uses fresh seeds, reports worst conditions and refinement changes, and estimates yield with independent repeats on the finest grid. Sort retained candidates by verified margin or yield and export the captured JSON report.',
             'Recompute the chosen stack in Impedance/Off Angle as needed and export its nominal IBC when satisfied.'
         ], '<p>For example, a design with reflection −40 and −1 dB has a better mean than a flat −11 dB design, but misses a −10 dB whole-band requirement by 9 dB. The flat design passes with 1 dB margin and wins under the whole-band objective. Results shows the captured requirement, Gap, and Req. margin; margin = −gap and nonnegative passes. Changing the Results target or percentile only changes plotted bandwidth/coverage, not rank, captured pass/fail, or margin. Discrete targets require every requested point to pass; no bandwidth between them is implied. A completed grid exhausts configured combinations, not a continuous design space. Verify between samples with a finer sweep. Point percentiles are not manufacturing yield.</p>')),
         ('tolerance', 'Workflow · tolerance analysis', workflow('Thickness', [
-            'Use Thickness for exhaustive individual and combined thickness ranges. Sensitivity is a result of this study, not a separate sampling mode.',
+            'Use Thickness for exhaustive individual and combined thickness ranges. Layer sensitivity is one of its results.',
             'For distribution-based inverse objectives, use Inverse Design → Edit per-layer tolerance bounds. Those manufacturing assumptions remain separate from the exhaustive thickness grid.',
-            'Inverse manufacturing bounds support thickness, sheet resistance and signed material components, using percent of nominal magnitude or absolute units. Distribution and shared-group settings affect modeled yield, not exhaustive thickness results.'
-        ], '<p>Manufacturing yield is conditional on assumed distributions and correlations; counting equally weighted grid cases is not measured yield. The former standalone Sensitivity only and Sensitivity + statistical trials modes have been consolidated into Thickness. Old projects retain their layer manufacturing metadata for inverse verification; dormant sample counts and seeds do not control thickness runs.</p>')),
+            'These bounds support thickness, sheet resistance and signed material components, using percent of nominal magnitude or absolute units. Distribution and shared-group settings affect modeled yield, not exhaustive thickness results.'
+        ], '<p>Manufacturing yield is conditional on assumed distributions and correlations; counting equally weighted grid cases is not measured yield.</p>')),
         ('mix', 'Workflow · Material Mix', workflow('Material Mix', [
-            'Add measured ingredient files and check their common frequency coverage. Choose a mixing rule consistent with the expected morphology; inspect its advisory. Enter volume parts/fraction bounds and optional explicit densities.',
+            'Add measured ingredient files and check their common frequency coverage. Choose a mixing rule that suits the mixture (table below). Enter volume amounts (relative: 30 and 70 is the same recipe as 3 and 7), search bounds and optional densities.',
             'For flaky or fibrous fillers, set Particle shape and Aspect ratio in the component dialog. Bruggeman and Maxwell-Garnett use them. Enter the ε/μ of the particle itself, not of a filled composite. Particles lying in the layer plane need Maxwell-Garnett and are valid at normal incidence only.',
             'For a known formulation use Calculate recipe. For property matching select a constant ε/μ or material-file target, property weights, and Find matching recipes.',
-            'For a performance target choose the metric/direction, band, angles, backing-related objective, and candidate thickness range. Select the sampling budget and optional refinement, then run the search.',
+            'For a performance target choose the metric, target, angles and the stack-layer thickness. The requirement applies to the worst frequency/angle point. PEC-backed metrics model the mix on a conductor; air-backed metrics a free-standing slab.',
+            'Under Advanced, set the number of recipe samples, how many to keep, refinement (up to 300 more evaluations for each kept recipe), a seed for repeatable runs (the status line shows the one used) and tolerance cases. Tolerances scale the ε of all ingredients together, and their μ together; thickness tolerance matters for performance targets only.',
             'Inspect synthesized ε/μ, property errors or the performance map, and model sensitivity. For performance objectives a requirement gap ≤ 0 passes; worst analyzed tolerance corners determine pass/fail.',
             'Select the recipe to Export selected CSV or Add selected as layer, then validate the complete multilayer stack with Impedance and Off Angle.'
-        ], '<p>A property match is not automatically a good absorber. A passing performance candidate applies to its captured recipe, thickness, band, angles, and assumptions. Fractions are volumetric; densities must be supplied to derive weight fractions. Mixing laws are effective-medium predictions, so compare them with measured blends. Stop search discards an incomplete mix search; it does not preserve partial candidates like Inverse Design.</p>')),
+        ], '<p>A property match is not automatically a good absorber. A passing performance candidate applies to its captured recipe, thickness, band, angles, and assumptions. Fractions are volumetric; densities must be supplied to derive weight fractions. Mixing laws are effective-medium predictions, so compare them with measured blends. Stop search discards an incomplete mix search; it does not preserve partial candidates like Inverse Design.</p><h3>Mixing rules</h3>'
+         + catalog(((MIX_RULE_LABELS[rule], MIX_RULE_DESCRIPTIONS[rule]) for rule in MIX_RULES), ('Rule', 'When to use it'))
+         + '<p>Every particle model assumes particles that are small against the wavelength in the mix, evenly distributed and not in contact. Conducting particles must also be thinner than about a skin depth. A line under the recipe says when it goes beyond its rule.</p>')),
         ('explorer', 'Workflow · Material Explorer', workflow('Material Explorer', [
             'Add or drop material CSVs, or add current stack/mix sources. Select sources to show their native-frequency curves. Add Air as a reference when useful.',
             'Read the coverage table to find a common band. Inspect ε/μ real and imaginary curves for discontinuities, unexpected units, or sign conventions.',
@@ -152,7 +159,7 @@ Opening a project clears results. Save plot exports the displayed figure; solver
             'Open the raw-values table only when needed. If a file changes on disk, reload it explicitly; failed reload keeps the last valid data visible with a status message.'
         ], '<p>Expect passive loss to have negative imaginary ε/μ in the e<sup>+jωt</sup> convention. If a source lists loss as positive, convert it with File → File Converter and check Flip sign for eps_imag and mu_imag. This view inspects files without editing the stack or exporting a GHOST coating. Explorer sources are session-only and are not saved in the project.</p>')),
         ('plots-analysis', 'Plot catalog · sweeps and IBC', '<p>Available views depend on the mode and captured run. Metric chooses PEC/air reflection, phase, absorption, or transmission where supported.</p>' + catalog(ANALYSIS_PLOTS) + '''
-<h3>Comparison controls and exports</h3><p>Comparison limit and Band GHz apply to <b>reflection</b>. The chosen reflection basis is PEC or air; transmission uses the air basis.
+<h3>Comparison controls and exports</h3><p>Comparison limit and Band GHz (under Advanced) apply to <b>reflection</b>. The chosen reflection basis is PEC or air; transmission uses the air basis.
 Nominal, upper analyzed bound, and lower analyzed bound select pointwise data. Tolerance span is upper minus lower, and is a difference, not absolute reflection;
 its comparison table uses nominal reflection. Bandwidth charts show nominal and worst analyzed reflection together.</p>
 <p><b>Export comparison CSV</b> writes every sampled choice in original sweep order with its basis, target, band, widest passing bandwidth,
