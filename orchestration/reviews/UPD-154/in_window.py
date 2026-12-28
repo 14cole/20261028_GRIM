@@ -15,6 +15,8 @@ modes      the normals in each way that the body can be drawn, for a look
 vehicle=N  N random vehicles put together in a script and in the window: the same settings, the same refusals, the same field
 refused    what the script says about wrong files, units and names; it must not write over a file that it reads
 """
+import io
+import tarfile
 import os
 import sys
 from pathlib import Path
@@ -168,7 +170,9 @@ def example_():
     import subprocess
     place = D / 'My GRIM folder'
     place.mkdir()
-    subprocess.run(f'git -C "{tree}" archive HEAD GRIM_Backend tools/GHOST | tar -x -C "{place}"', shell=True, check=True)
+    packed = subprocess.run(['git', '-C', str(tree), 'archive', 'HEAD', 'GRIM_Backend', 'tools/GHOST'], capture_output=True, check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(packed)) as archive:
+        archive.extractall(place, **({'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}))
     for word, python in (('this Python', sys.executable), ('a Python without Qt', os.environ.get('NO_QT', ''))):
         if not python:
             continue

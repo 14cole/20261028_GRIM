@@ -43,16 +43,17 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-27 23:40 UTC.
+Last updated 2026-12-27 23:42 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`5813c4b3`](https://github.com/14cole/20261028_GRIM/commit/5813c4b3354c0af1bc407de0291994623c401f39) | In review | Right in all checks. It waits for the corrections of UPD-153 and 154, as they are on one branch |
-| UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`f9a27bfb`](https://github.com/14cole/20261028_GRIM/commit/f9a27bfba28325c2a18c01a9f52d470f6d117d8c) | In review | Right in all checks. It waits for the corrections of UPD-153 and 154, as they are on one branch |
-| UPD-153 | **Assembly** · Assembly: a fin without thickness has two sides | [`4ba2418e`](https://github.com/14cole/20261028_GRIM/commit/4ba2418e150dca9bd7a231504e0c00472874b88d) | In review | Checked, four small gaps found: a tried correction is in [the review folder](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-153). One message follows for all four updates |
-| UPD-154 | **Assembly** · Assembly and PO Solver: way back from Checks and options, mesh normals to see, shadowing by default, examples | [`9068b682`](https://github.com/14cole/20261028_GRIM/commit/9068b682c3c8039be8fed9e978927c528c782e54) | In review | Checked, one fault in the view of the normals and an older one found: a tried correction is in [the review folder](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-154) |
+| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`5813c4b3`](https://github.com/14cole/20261028_GRIM/commit/5813c4b3354c0af1bc407de0291994623c401f39) | In review | Right in all checks. It waits for the corrections of UPD-153 to 155, as they are on one branch |
+| UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`f9a27bfb`](https://github.com/14cole/20261028_GRIM/commit/f9a27bfba28325c2a18c01a9f52d470f6d117d8c) | In review | Right in all checks. It waits for the corrections of UPD-153 to 155, as they are on one branch |
+| UPD-153 | **Assembly** · Assembly: a fin without thickness has two sides | [`4ba2418e`](https://github.com/14cole/20261028_GRIM/commit/4ba2418e150dca9bd7a231504e0c00472874b88d) | Changes requested | Right on a rocket with fins and for saved vehicles. Four small gaps, one of them with a wrong result: a tried correction is in [the review folder](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-153) |
+| UPD-154 | **Assembly** · Assembly and PO Solver: way back from Checks and options, mesh normals to see, shadowing by default, examples | [`9068b682`](https://github.com/14cole/20261028_GRIM/commit/9068b682c3c8039be8fed9e978927c528c782e54) | Changes requested | Right in the window, in the script and in both examples. One fault in the view of the normals and an older one: a tried correction is in [the review folder](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-154) |
+| UPD-155 | **Assembly** · Assembly: says when GHOST solved a part lying on its side, and offers to stand it up | [`c1287cfb`](https://github.com/14cole/20261028_GRIM/commit/c1287cfb0cf6d0a95a40acc6fd0be96b7cf68f08) | Changes requested | Right against exact fields and a GHOST solve. A part that Phase Center moved off its axis is built in the wrong place, and three small points: a tried correction is in [the review folder](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-155) |
 
 ## Skeptical review of `main`
 
@@ -151,7 +152,7 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. UPD-148, 151, 153 and 154 are being tested, all its other updates are in `main`. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly and PO Solver tabs. UPD-148 and 151 are right, UPD-153 to 155 get small corrections, all its other updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |

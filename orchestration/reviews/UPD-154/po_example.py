@@ -2,6 +2,8 @@
 
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-154/po_example.py [example] [normals]          NO_QT=a Python without Qt  PICTURES=folder
 """
+import io
+import tarfile
 import faulthandler
 import os
 import shutil
@@ -116,7 +118,9 @@ def example():
     # without the window
     place = work / 'My GRIM folder'
     place.mkdir()
-    subprocess.run(f'git -C "{tree}" archive HEAD GRIM_Backend tools/GHOST | tar -x -C "{place}"', shell=True, check=True)
+    packed = subprocess.run(['git', '-C', str(tree), 'archive', 'HEAD', 'GRIM_Backend', 'tools/GHOST'], capture_output=True, check=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(packed)) as archive:
+        archive.extractall(place, **({'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}))
     for word, python in (('this Python', sys.executable), ('a Python without Qt', os.environ.get('NO_QT', ''))):
         if not python:
             continue

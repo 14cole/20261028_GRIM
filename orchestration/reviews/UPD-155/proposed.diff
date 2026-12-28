@@ -1,0 +1,109 @@
+diff --git a/GRIM_Backend/assembly/calculation/body_axes.py b/GRIM_Backend/assembly/calculation/body_axes.py
+index 760ba5b0..8366c6a8 100644
+--- a/GRIM_Backend/assembly/calculation/body_axes.py
++++ b/GRIM_Backend/assembly/calculation/body_axes.py
+@@ -120,6 +120,10 @@ def recorded_azimuth_of_file(path, *, parts=True):
+         return recorded_azimuth({key: archive[key] for key in archive.files if not key.startswith("rcs")}, parts=parts)
+ 
+ 
++# What GHOST writes when it adds parts to a body.
++_WITH_PARTS = re.compile(r"\bplaced (?:coherent )?features?\b")
++
++
+ def lies_on_its_side(payload):
+     """Whether the file says that GHOST's round-body solver wrote it, with the axis level toward azimuth 0.
+ 
+@@ -130,7 +134,8 @@ def lies_on_its_side(payload):
+     from ghost_backend.assembly.fields import same_body_angle
+ 
+     history = str(payload.get("history", ""))
+-    if "feature_sum radar-frame" not in history or "placed" in history or "feature_provenance_json" in payload:
++    if ("feature_sum radar-frame" not in history or _WITH_PARTS.search(history)
++            or "feature_provenance_json" in payload):
+         return False
+     azimuth = recorded_azimuth(payload)
+     return azimuth is not None and same_body_angle("axis_az_deg", azimuth, 0.0)
+diff --git a/GRIM_Backend/assembly/calculation/placed_response.py b/GRIM_Backend/assembly/calculation/placed_response.py
+index c22af66f..5d6f4dfa 100644
+--- a/GRIM_Backend/assembly/calculation/placed_response.py
++++ b/GRIM_Backend/assembly/calculation/placed_response.py
+@@ -68,6 +68,9 @@ def _stood_up(held, file, delta_sign):
+     their common plane. One sweep from the axis to 90 degrees off it has all of that.
+     """
+ 
++    if held.moved_m is not None and np.abs(held.moved_m[1:]).max() > 1.0e-6:       # the sweep may not show it
++        raise ValueError(f"{file} was moved off the axis of the part with Phase Center. A part that lies on its side "
++                         "has its axis along x: enter only x there.")
+     azimuths, elevations, frequencies = held._axes
+     fields = np.stack([_channels(held)[name] for name in ("VV", "HH")], axis=-1)
+     crossed = np.stack([field for name, field in _channels(held).items() if name not in ("VV", "HH")]
+diff --git a/GRIM_Backend/assembly/headless.py b/GRIM_Backend/assembly/headless.py
+index 6f54150f..9d6365f1 100644
+--- a/GRIM_Backend/assembly/headless.py
++++ b/GRIM_Backend/assembly/headless.py
+@@ -257,6 +257,9 @@ class Vehicle:
+         added, in words.
+         """
+ 
++        if not points_csv and (mirror or onto_surface or stand_up):
++            raise ValueError("Without a CSV of points the part stays where it was solved. mirror, onto_surface and "
++                             "stand_up are for copies at points.")
+         self._parts.add_part(dict(
+             response=self._file(response), points_csv=self._file(points_csv), without_gap="", mirror=self._axis(mirror),
+             name=name or piece_name(response), onto_surface=onto_surface, stand_up=stand_up))
+diff --git a/GRIM_Backend/assembly/part_dialogs.py b/GRIM_Backend/assembly/part_dialogs.py
+index f95f71a5..a64bbd5b 100644
+--- a/GRIM_Backend/assembly/part_dialogs.py
++++ b/GRIM_Backend/assembly/part_dialogs.py
+@@ -248,7 +248,7 @@ class SolidDialog(_PartDialog):
+         around = self.form.isRowVisible(self.pickers["without_gap"])
+         self.form.setRowVisible(self.csv, copies or not around)
+         self.form.setRowVisible(self.mirror, copies)
+-        lies = copies and "on its side" in response_traits(self.pickers["response"].path())
++        lies = copies and not around and "on its side" in response_traits(self.pickers["response"].path())
+         self.form.setRowVisible(self.stand_up, lies)
+         if not lies:
+             self.stand_up.show_state(False, True)
+diff --git a/GRIM_Backend/assembly/stand_up_choice.py b/GRIM_Backend/assembly/stand_up_choice.py
+index e6d35f93..09ef87f2 100644
+--- a/GRIM_Backend/assembly/stand_up_choice.py
++++ b/GRIM_Backend/assembly/stand_up_choice.py
+@@ -30,7 +30,7 @@ class StandUpChoice(QWidget):
+         """``lies`` is whether the file says that the part lies on its side."""
+ 
+         self.said.setText("GHOST solved this part lying on its side." if lies else
+-                          "This file doesn't say that the part lies on its side.")
++                          "This file doesn't say that it lies on its side.")
+         blocked = self.box.blockSignals(True)
+         self.box.setChecked(on)
+         self.box.blockSignals(blocked)
+diff --git a/GRIM_Backend/assembly/vehicle_builder.py b/GRIM_Backend/assembly/vehicle_builder.py
+index f7a08840..31b206e4 100644
+--- a/GRIM_Backend/assembly/vehicle_builder.py
++++ b/GRIM_Backend/assembly/vehicle_builder.py
+@@ -565,6 +565,11 @@ class VehicleBuilderMixin:
+         if "2-D" in traits:
+             raise ValueError(f"{Path(response).name} is a 2-D response, to be expanded along a line. "
+                              "Use + Add part → Line expansion….")
++        if entries["without_gap"] and path:
++            raise ValueError(
++                f"{Path(response).name} and {Path(entries['without_gap']).name} are whole bodies, and what they differ "
++                "by goes all the way around the body. For a copy at each point, subtract them with Coherent - in "
++                "Plotting and choose the result.")
+         if entries["without_gap"]:
+             return self.add_ring(response, entries["without_gap"], name or "Gap")
+         if "round body" in traits and not traits & DIFFERENCES:
+diff --git a/GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md b/GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md
+index f1a5e1cb..46b808d8 100644
+--- a/GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md
++++ b/GRIM_Backend/docs/ASSEMBLY_WORKFLOW.md
+@@ -229,7 +229,8 @@ and solve azimuths 0 to 90 degrees at elevation 0, with and without the part. GH
+ the part flat, while on the vehicle it has to point out of the skin. GRIM says "GHOST solved this part
+ lying on its side." and never turns it by itself: check **Stand it up** next to the message. The top of the
+ drawing, azimuth 0 in GHOST, then points outward, and the one sweep gives all looks. The box is
+-on the part's page too. Leave it unchecked if you turned the part already.
++on the part's page too. Leave it unchecked if you turned the part already. If the skin is not at z = 0 in
++the drawing, move the subtracted file with **Phase Center…** along x, as the axis of the part lies there.
+ 
+ The CSV has one row per copy, in the vehicle's units and the axes of the mesh:
+ 

@@ -125,7 +125,7 @@ def parse(body):
     if short:
         found = {'Commit': f'`{short[1]}`', 'Branch': short[2]}
     for line in lines[1:] if words else []:
-        match = re.match(r'\s*\**(' + '|'.join(map(re.escape, KEYS)) + r')s?\**\s*:\**\s*(.*)', line)
+        match = re.match(r'\s*\**(' + '|'.join(map(re.escape, KEYS)) + r')s?\**\s*(?:, on top of [^:]*)?:\**\s*(.*)', line)
         if match:
             key = match.group(1)
             found[key] = match.group(2)
