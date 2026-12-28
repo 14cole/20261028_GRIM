@@ -40,7 +40,13 @@ automatic; completed frequencies are saved for recovery and export. Each
 new run computes fresh results. Geometry and material checks run automatically
 when **Run Solver** is pressed.
 
-On the Solver tab, choose the geometry, units, solver, and scattering mode in
+Load a `.geo` file with **Load** on the Geometry tab or **Browse…** on the Solver tab,
+or drop it on either one. Both tabs have the same geometry, and **Run Solver** solves it
+as it is on the Geometry tab, with changes that are not saved yet (`*` after the name).
+If another program has written the file again in the meantime, the run takes the new one,
+unless you changed the geometry in GHOST. **Save** suggests the name of the loaded file.
+
+On the Solver tab, choose the units, solver, and scattering mode in
 **Model**. The size of the body stands beside the units: a `.geo` file does not
 store its units, so check there that they are right. Set frequencies and angles in **Sweep**, choose the file destination
 in **Output**, and press **Run Solver**. Each completed frequency adds its curves
@@ -48,8 +54,17 @@ to the plot. Each frequency has its own color; VV is a solid line and HH a dashe
 one. Above twelve frequencies a color bar replaces their names. The counter beside the progress bar shows how many frequencies have
 finished. The `.grim` export contains the full
 frequency and angle grid. Use **Save .grim** or **Export Last Result**.
-If you cancel after a frequency finishes, its curves stay on screen. Use
-**Advanced → Recover Completed Run** to open or export the saved partial result.
+**Show in Plotting** plots the result on GRIM's Plotting tab, and saves it first if it is
+not saved yet. The entries are there again at the next start, except for the geometry and
+the output file. **Advanced** then opens by itself if a setting in it is not the usual one.
+
+**More** above the result has the accuracy and performance report, the boundary
+densities at the first frequency and azimuth, and **Open interrupted run…**. If you
+cancel after a frequency finishes, its curves stay on screen, and that last entry
+opens the partial result for export.
+
+You can load or edit another geometry while a run goes on. A result stays with its saved
+`.geo` file when you load another one. After an edit, solve again to export.
 
 For a 2D bistatic pattern, set **Scattering** to **Bistatic**. Choose the incident
 azimuths (0° at first; each one gets its own `.grim` file), then choose **List** or **Range** under **Observation azimuth (°)**.
@@ -82,8 +97,7 @@ Use **Mesh** above **Run Solver** to choose how GHOST selects and checks the mes
 
 For 2D monostatic runs, **Advanced** also contains the linear solver choice
 (**Automatic**, **Dense**, or **Compressed**), global or local material sizing,
-corner grading, the minimum-density check for single runs, the accuracy/performance
-report, and boundary-density tools. Switching **Mesh**
+corner grading, and the minimum-density check for single runs. Switching **Mesh**
 preserves the backend, grading, and manual mesh settings. **Comparison target**
 appears in Advanced when meshes are compared.
 A mesh comparison measures numerical agreement, not physical-model validity.

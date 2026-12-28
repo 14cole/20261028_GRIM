@@ -263,6 +263,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
 
     geometry_changed = Signal()
+    file_changed = Signal()         # another file was loaded, or the geometry was saved
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -494,6 +495,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self._selected_row: 'Optional[int]' = None
         self._last_ext: 'str' = ".geo"
         self.loaded_path: 'str' = ""
+        self._loaded_stamp = None
         self._dirty: 'bool' = False
         self._plot_theme: 'Optional[Dict[str, str]]' = None
         self.issue_rows: 'Set[int]' = set()
@@ -718,13 +720,36 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         fname, _ = QFileDialog.getOpenFileName(
             self, "Open Geometry File", "", "Geometry Files (*.geo);;All Files (*)"
         )
-        if not fname:
-            return False
+        return bool(fname) and self.open_file(fname)
+
+    @staticmethod
+    def _stamp(path):
+        """What tells whether the file was written again."""
+        try:
+            found = os.stat(path)
+        except OSError:
+            return None
+        return found.st_mtime_ns, found.st_size
+
+    def saved_file(self) -> 'str':
+        """The file that holds the geometry as it is here, or nothing."""
+        return "" if self.is_dirty() else self.loaded_path
+
+    def follow_file(self) -> 'bool':
+        """Load the file again if another program wrote it and nothing was edited here since."""
+        stamp = self._stamp(self.loaded_path) if self.saved_file() else None
+        return stamp in (None, self._loaded_stamp) or self.open_file(self.loaded_path)
+
+    def open_file(self, fname) -> 'bool':
         if not self._confirm_unsaved_changes(action="loading another geometry"):
             return False
+        stamp = self._stamp(fname)
         try:
-            with open(fname, "r") as f:
-                text = f.read()
+            raw = Path(fname).read_bytes()
+            try:
+                text = raw.decode("utf-8-sig")
+            except UnicodeDecodeError:          # written by a Windows program
+                text = raw.decode("cp1252")
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to read file: {e}")
             return False
@@ -740,6 +765,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self.ibcs_entries = ibcs_entries
         self.dielectric_entries = dielectric_entries
         self.loaded_path = os.path.abspath(fname)
+        self._loaded_stamp = stamp
 
         self._populating = True
         try:
@@ -806,6 +832,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
 
         self.geometry_changed.emit()
         self._set_dirty(False)
+        self.file_changed.emit()
         return True
 
     def _populate_small_table(self, table: 'QTableWidget', rows: 'List[List[str]]', title_prefix: 'str'):
@@ -1401,7 +1428,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         current.append([str(next_flag), filename])
         self.ibcs_entries = current
         self._populate_small_table(
-            self.table_ibc, current, 
+            self.table_ibc, current,
             title_prefix="IBCS/Resistances"
         )
         self._refresh_segment_dropdowns()
@@ -1452,7 +1479,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         current.append([str(next_flag), filename])
         self.dielectric_entries = current
         self._populate_small_table(
-            self.table_diel, current, 
+            self.table_diel, current,
             title_prefix="Dielectrics"
         )
         self._refresh_segment_dropdowns()
@@ -2101,7 +2128,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         if seg_type == 1:
             base = "TYPE 1 . free-floating sheet"
         elif seg_type == 2:
-            base = "TYPE 2 . PEC" if ibc == 0 else f"TYPE 2 . IBC-coated PEC"
+            base = "TYPE 2 . PEC" if ibc == 0 else "TYPE 2 . IBC-coated PEC"
         elif seg_type in (3, 4, 5):
             dstr = f"pos_mat={pos_mat}" + (f", neg_mat={neg_mat}" if seg_type == 5 else "")
             base = f"TYPE {seg_type} . dielectric interface ({dstr})"
@@ -2351,7 +2378,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         dialog.open()
 
     def save_geo(self):
-        default_name = f"geometry_out{self._last_ext}"
+        default_name = self.loaded_path or f"geometry{self._last_ext}"
         fname, selected_filter = QFileDialog.getSaveFileName(
             self, "Save Geometry File", default_name, "Geometry Files (*.geo);;All Files (*)"
         )
@@ -2483,7 +2510,9 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             return False
         transaction.commit()
         self.loaded_path = str(target)
+        self._loaded_stamp = self._stamp(target)
         self._set_dirty(False)
+        self.file_changed.emit()
         self.lbl_status.setText(f"Saved {target.name}.")
         return True
 
