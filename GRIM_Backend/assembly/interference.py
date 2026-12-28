@@ -7,6 +7,7 @@ from PySide6.QtCore import QObject, QThread, QTimer, Signal, Slot, Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView, QFileDialog, QMessageBox
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+from GRIM_Backend.assembly.values import unread_response
 
 _CHANGED = "The vehicle has changed since it was built. Build it again to see its points and lines."
 
@@ -24,7 +25,8 @@ class _InspectorWorker(QObject):
             value = self.service.evaluate(self.plan, *self.sample, cancel_check=self.cancel.is_set)
             self.done.emit(dict(value, _generation=self.generation))
         except Exception as exc:
-            self.done.emit({"error": str(exc), "_generation": self.generation})
+            sources = getattr(self.plan, "prepared_source_sha256", ())      # a family study has none
+            self.done.emit({"error": unread_response(exc, *sources), "_generation": self.generation})
 
 
 class InterferenceInspector(QWidget):
