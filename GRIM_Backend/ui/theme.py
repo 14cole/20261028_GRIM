@@ -174,6 +174,8 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
         background: {palette['head_bg']};
     }}
     QToolButton:checked {{ background: {palette['checked_bg']}; color: white; border-color: {palette['checked_border']}; }}
+    /* Room for the arrow of its menu, which Qt draws over the right end. */
+    QToolButton#sectorStats {{ padding-right: 18px; }}
     QComboBox QAbstractItemView {{ background: {palette['panel_bg']}; color: {palette['text']}; border: 1px solid {palette['border']}; }}
     QTableWidget::item:selected, QTableView::item:selected {{ background: {palette['checked_bg']}; color: white; }}
     QProgressBar {{

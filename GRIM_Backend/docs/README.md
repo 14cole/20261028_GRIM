@@ -39,8 +39,8 @@ selections of 90 degrees or more, including full 360-degree sweeps, always use i
 Narrower selections can also use **Fast PFA** or **Accurate PFA**; see
 [ISAR formation](#isar-formation-and-numerical-results) for what they cost in accuracy.
 
-To cut by place, plot an **ISAR** image, click **Mask Cut**, and draw a polygon or
-rectangle on the plot; with several panels, first click the one to cut.
+To cut by place, plot an **ISAR** or **Composite** image, click **Mask Cut**, and draw
+a polygon or rectangle on the plot; with several panels, first click the one to cut.
 **Cut Include** keeps what lies inside the boundary, **Cut Exclude** removes it.
 **Finish Cut** adds the result to the dataset table as a radar dataset with the
 azimuths, frequencies, elevation, and polarization of the plot; save, export, and
@@ -50,7 +50,7 @@ finishing a cut creates no dataset. The boundary stays selected after a cut, and
 each shape remembers its own while Mask Cut is open. **Save Mask…** and
 **Load Mask…** store and reuse a boundary in physical coordinates. Loading widens
 the view if the mask lies outside it, and a message says if the mask reaches
-beyond the area that the samples support, or beyond the image.
+beyond the image.
 
 A cut works on the measured samples, not on the plotted pixels, so the method,
 taper window, and pixel size of the plot do not matter. A complex image is fitted
@@ -61,7 +61,21 @@ plotted area, so noise and targets outside the plot are not forced into the mask
 It has to reproduce the samples to 0.1%, or no dataset is created. Missing samples
 stay missing. A sweep of 81 angles by 201 frequencies takes about a second, and one
 of 401 by 401 about 5 to 10 seconds; noise, a wide sector, and a very wide band take
-longest.
+longest. A full circle of 1,440 angles by 201 frequencies takes about 15 to 30 seconds.
+
+A Composite shows magnitudes only, but the samples behind it have their phase. The
+same boundary therefore gives the same cut on Composite and on ISAR. All azimuths of
+the panel are cut together, not look by look.
+
+Each look supports only a limited distance to the side of the center, c/(4 f da) for
+azimuth steps da in radians: 17 in at 10 GHz with steps of 1°, 34 in with steps of
+0.5°. The frequency steps limit the distance ahead of and behind the center in the
+same way. A Composite also shows places that only some looks support, at their right
+level. In a cut of such a place, Include reads too low at the other azimuths, by a few
+dB just beyond the limit and by tens of dB at twice the distance, and Exclude keeps the
+rest. A message says so as soon as the boundary is drawn or loaded. To cut the place
+right, plot only the azimuths from which it lies within the limits. A target outside
+the mask can also fold into it if it lies about twice the supported distance away.
 
 A sharp boundary cannot separate better than the image resolves. Inside the band
 and sector, an isolated target several resolution cells from the boundary keeps
@@ -72,8 +86,7 @@ window hides that when the cut is plotted in ISAR again, but not in Azimuth or
 Frequency plots. The boundary, the fit error, and the settings are kept with the
 new dataset.
 
-Composite combines magnitudes and has no phase, so it cannot be cut; plot ISAR
-for the same selection. A dataset that Mask Cut made can be plotted and cut again.
+A dataset that Mask Cut made can be plotted and cut again.
 
 Buttons wrap to fit the available width. Legend, Auto Plot, Auto Scale, Hold,
 and Clear share the **Plot Tools** row with Dataset Operations, Export Plot,
@@ -584,9 +597,9 @@ plot's playback.
 
 ISAR and Composite slider/export frames retain lightweight display results and
 their formation recipes. Opening Mask Cut stops playback and rebuilds the selected
-ISAR frame's cut source in the background, including its complex pixels. This
-preserves cut accuracy without retaining those extra arrays for every
-playback frame. If the underlying source changed, replot before cutting.
+frame's cut source in the background: its measured samples and, for ISAR, its
+complex pixels. This preserves cut accuracy without retaining those extra arrays for
+every playback frame. If the underlying source changed, replot before cutting.
 
 **Seconds / frame** sets GUI playback pacing. Playback waits for each completed
 plot, then waits the chosen interval before advancing; expensive reconstruction

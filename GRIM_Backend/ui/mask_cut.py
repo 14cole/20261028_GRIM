@@ -11,7 +11,7 @@ from GRIM_Backend.ui.responsive_controls import ResponsiveButtonPanel
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.execution.plot_jobs import PlotJobRunner
 from GRIM_Backend.isar.masking import (finish_cut, comparison_cuts,
-                                     MaskImageRequest, prepare_mask_source)
+                                     MaskImageRequest, prepare_mask_source, support_note)
 
 
 class ClickPolygonSelector(PolygonSelector):
@@ -178,7 +178,7 @@ class MaskCutPanel(QWidget):
     def _show_source(self, *_args):
         image = self._current()
         if image is None:
-            self._set_details("Select a dataset in the table, plot ISAR, then click Mask Cut.")
+            self._set_details("Select a dataset in the table, plot ISAR or Composite, then click Mask Cut.")
             self.vertices = None
             self.finish.setEnabled(False)
             self.comparison.setEnabled(False)
@@ -209,15 +209,14 @@ class MaskCutPanel(QWidget):
             return
         image = result
         self.image = image
-        if image.inverse is None or 'native_samples' not in image.inverse or image.complex_image is None:
+        if image.inverse is None or 'native_samples' not in image.inverse:
             self.image = None
             self.vertices = None
             self.finish.setEnabled(False)
             self.comparison.setEnabled(False)
             self.load_button.setEnabled(False)
             self.save_button.setEnabled(False)
-            self._set_details("This image has no retained complex reconstruction source. "
-                              "Plot ISAR again, then click Mask Cut. Composite magnitude images cannot produce radar cuts.")
+            self._set_details("This image has not kept the measured samples. Plot it again, then click Mask Cut.")
             return
         from GRIM_Backend.ui.dataset_actions import DATASET_ID_ROLE
         source_id = image.metadata.get('source_dataset_id')
@@ -254,6 +253,7 @@ class MaskCutPanel(QWidget):
         self.comparison.setEnabled(False)
         if self._current() is None or isinstance(self._current(), MaskImageRequest) or self.runner.busy:
             return
+        self._set_message("")
         if self.shape.currentText() == "Polygon":
             self.selector = ClickPolygonSelector(
                 self.ax, self._polygon, useblit=False,
@@ -278,6 +278,7 @@ class MaskCutPanel(QWidget):
             self.finish.setEnabled(True)
             self.comparison.setEnabled(True)
             self.save_button.setEnabled(True)
+            self._set_message(support_note(self.image, self.vertices))
         self.canvas.draw_idle()
 
     def _polygon(self, vertices):
@@ -287,6 +288,7 @@ class MaskCutPanel(QWidget):
         self.finish.setEnabled(len(vertices) >= 3 and not self.runner.busy)
         self.comparison.setEnabled(len(vertices) >= 3 and not self.runner.busy)
         self.save_button.setEnabled(len(vertices) >= 3 and not self.runner.busy)
+        self._set_message(support_note(self.image, vertices))
 
     def _save_mask(self):
         from pathlib import Path
@@ -302,7 +304,8 @@ class MaskCutPanel(QWidget):
         try:
             self._mask_definition = save_mask(filename, self.image, self.vertices,
                 include=self.operation.currentIndex() == 0, definition=self._mask_definition)
-            self._set_message('Mask saved. Reuse it on datasets with the same physical target origin.')
+            self._set_message(' '.join(('Mask saved. Reuse it on datasets with the same physical target origin.',
+                                        support_note(self.image, self.vertices))).strip())
         except (OSError, ValueError, KeyError, TypeError) as exc:
             self._set_message(f'Could not save mask: {exc}')
 
@@ -342,13 +345,11 @@ class MaskCutPanel(QWidget):
             self._set_message(f'Could not load mask: {exc}')
 
     def _show_all_of(self, vertices):
-        """Widen the view to a loaded mask, and say what an engineer should know about its place."""
+        """Widen the view to a loaded mask, and say where it lies."""
         from GRIM_Backend.isar.geometry import axis_edges
         low, high = np.min(vertices, axis=0), np.max(vertices, axis=0)
         shown = np.sort([self.ax.get_xlim(), self.ax.get_ylim()])
         image = np.sort([axis_edges(self.image.x), axis_edges(self.image.y)])
-        usual = getattr(self.ax, "_grim_data_limits", None)
-        usual = image if usual is None else np.sort(np.reshape(usual, (2, 2)))
 
         def outside(area):
             return np.any(low < area[:, 0]) or np.any(high > area[:, 1])
@@ -368,10 +369,8 @@ class MaskCutPanel(QWidget):
             text += ' The view was widened to show it.'
         if outside(image):
             text += ' Part of it lies outside this image.'
-        elif outside(usual):
-            text += (' It reaches beyond the area that the samples support: points out there read too low '
-                     'and appear again on the other side.')
-        return text
+        note = support_note(self.image, vertices)
+        return f'{text} {note}' if note else text
 
     def _rectangle(self, first, last):
         if None in (first.xdata, first.ydata, last.xdata, last.ydata):

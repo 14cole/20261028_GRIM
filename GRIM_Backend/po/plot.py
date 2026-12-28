@@ -7,8 +7,8 @@ from matplotlib.figure import Figure
 from matplotlib.font_manager import FontProperties
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 from GRIM_Backend.datasets.periodic_azimuth import numbered_like
 from GRIM_Backend.ui.no_wheel import NoWheelComboBox
@@ -21,6 +21,18 @@ RUN_COLORS = {True: ("#338ced", "#e76624", "#00a888", "#d28e05", "#9887ef"),
 _PATTERNS = ("-", "--", "-.", ":", (0, (6, 1.5, 1, 1.5, 1, 1.5)))
 _MARKERS = "os^vD"
 _LONGEST = 40           # letters of a name in the plot
+_DRAG = 4               # pixels that the pointer goes in a drag, and not in a click
+
+
+class _Angles(MaxNLocator):
+    """Steps that divide 90 degrees, or a degree where a zoom shows only a few."""
+
+    def __init__(self):
+        super().__init__(nbins=9)
+
+    def tick_values(self, first, last):
+        self.set_params(steps=[1, 1.5, 3, 4.5, 9, 10] if abs(last - first) > 12.0 else [1, 2, 5, 10])
+        return super().tick_values(first, last)
 
 
 def shortened(name):
@@ -50,6 +62,8 @@ def _in_words(values, unit):
 
 class ResultPlot(QWidget):
     """The levels of runs along one axis, at one sample of each other axis.
+
+    The wheel zooms, a drag moves what is seen, and a double click shows all of it again.
 
     ``pointed`` tells the look, (azimuth, elevation), next to the pointer, or None; ``picked`` the
     one that was clicked. ``redrawn`` tells that other curves may be shown.
@@ -100,9 +114,11 @@ class ResultPlot(QWidget):
         self.canvas.setMinimumHeight(170)
         self.canvas.mpl_connect("draw_event", self._drawn)
         self.canvas.mpl_connect("resize_event", lambda _event: self._columns != self._fitting() and self._draw())
-        self.canvas.mpl_connect("motion_notify_event", self._point_out)
+        self.canvas.mpl_connect("motion_notify_event", self._pointer_moved)
         self.canvas.mpl_connect("axes_leave_event", lambda _event: self._point_out(None))
-        self.canvas.mpl_connect("button_press_event", lambda _event: self._look and self.picked.emit(self._look))
+        self.canvas.mpl_connect("button_press_event", self._pressed)
+        self.canvas.mpl_connect("button_release_event", self._released)
+        self.canvas.mpl_connect("scroll_event", self._wheel_turned)
         layout.addWidget(self.canvas, 1)
         self._palette = dict(APPLICATION_PALETTES[DEFAULT_APPLICATION_PALETTE])
         self._runs, self._samples, self._cursor, self._note = [], {}, None, ""
@@ -111,6 +127,13 @@ class ResultPlot(QWidget):
         self._keys, self._columns = [], 0       # of the legend
         self._look = None                       # next to the pointer
         self._wanted = None                     # the polarization that was chosen by hand
+        self._part = None                       # what is zoomed to: the axis along, and the limits of both axes
+        self._whole = self._reach = self._least = None      # limits: at first, at most, and their least distance
+        self._grip = None                       # of the pressed button: its pixel, the limits then, if it is a drag
+        # A click takes the look next to the pointer. The first one of a double click does not.
+        self._clicked, self._click = None, QTimer(self)
+        self._click.setSingleShot(True)
+        self._click.timeout.connect(lambda: self.picked.emit(self._clicked))
         self.along.currentIndexChanged.connect(self._along_changed)
 
     # ---- what is plotted ---------------------------------------------------
@@ -283,11 +306,13 @@ class ResultPlot(QWidget):
         samples = self._samples[key]
         if len(samples) > 1 and not few:
             axes.set_xlim(samples[0], samples[-1])
+        self._set_zoom(axes, key, curves, samples, levels)
         name, unit = next((name, unit) for each, name, unit in self._AXES if each == key)
         axes.set_xlabel(f"{name} ({unit.strip()})", color=text)
         axes.set_ylabel(f"RCS {shown[0]} (dBsm)" if len(shown) == 1 else "RCS (dBsm)", color=text)
         if key != "frequencies":
-            axes.xaxis.set_major_locator(MaxNLocator(nbins=9, steps=[1, 1.5, 3, 4.5, 9, 10]))
+            axes.xaxis.set_major_locator(_Angles())
+        axes.ticklabel_format(useOffset=False)
         axes.grid(color=palette["grid"], linewidth=0.6, alpha=0.5)
         axes.set_axisbelow(True)
         axes.tick_params(colors=text, length=0)
@@ -300,6 +325,94 @@ class ResultPlot(QWidget):
                                frameon=False, labelcolor=text, handlelength=2.6)
         self._cursor = axes.axvline(samples[0], color=palette["muted"], linewidth=1.0, visible=False, animated=True)
         self.canvas.draw_idle()
+
+    # ---- zoom --------------------------------------------------------------
+
+    def _set_zoom(self, axes, key, curves, samples, levels):
+        """How far one can zoom, and the very part that was shown before if a curve still runs through it."""
+        self._whole = np.array([axes.get_xlim(), axes.get_ylim()])
+        self._reach, across = self._whole.copy(), np.ptp(self._whole, axis=1)
+        if len(levels):                         # the deep nulls can be reached
+            self._reach[1, 0] = min(self._reach[1, 0], levels.min() - 0.06 * across[1])
+        step = np.diff(samples).min() if len(samples) > 1 else np.inf
+        self._least = np.minimum(across, [max(2.0 * step, 1e-4 * across[0]), 0.5])
+        part, self._part = self._part, None
+        if part is None or part[0] != key:
+            return
+        (left, right), (low, high) = part[1]
+        for *_run, own, each in curves:
+            at = np.union1d(np.linspace(left, right, 200), own[(own >= left) & (own <= right)])
+            seen = np.interp(at, own, np.where(np.isfinite(each), each, np.nan), left=np.nan, right=np.nan)
+            if np.any((seen >= low) & (seen <= high)):
+                self._reach = np.stack([np.minimum(self._reach[:, 0], part[1][:, 0]),
+                                        np.maximum(self._reach[:, 1], part[1][:, 1])], axis=1)
+                self._show_part(axes, part[1])
+                return
+
+    def _show_part(self, axes, limits):
+        """Show what lies within these limits, or the next part to it that has something to show."""
+        first, last = self._reach.T
+        across = np.minimum(np.ptp(limits, axis=1), last - first)
+        low = np.clip(np.asarray(limits)[:, 0], first, last - across)
+        limits = np.stack([low, low + across], axis=1)
+        # Once all of it is seen again, the next curves get limits of their own.
+        all_of_it = np.allclose(np.clip(self._whole, limits[:, :1], limits[:, 1:]), self._whole)
+        self._part = None if all_of_it else (self.along.currentData(), limits)
+        axes.set_xlim(*limits[0])
+        axes.set_ylim(*limits[1])
+        self.canvas.draw_idle()
+
+    def _is_over_the_plot(self, event):
+        return self._cursor is not None and event.inaxes is self._cursor.axes
+
+    def _wheel_turned(self, event):
+        """Zoom in or out around the pointer, by as much as in the 3-D view."""
+        # Matplotlib counts a trackpad's scrolling in pixels. Qt's angle is the same for it and a wheel.
+        turned = getattr(event.guiEvent, "angleDelta", None)
+        steps = event.step if turned is None else turned().y() / 120.0
+        if self._is_over_the_plot(event) and steps:
+            axes, at = event.inaxes, np.array([[event.xdata], [event.ydata]])
+            limits, self._grip = np.array([axes.get_xlim(), axes.get_ylim()]), None
+            factor = np.maximum(0.85 ** np.clip(steps, -4.0, 4.0), self._least / np.ptp(limits, axis=1))
+            self._show_part(axes, at + factor[:, None] * (limits - at))
+
+    def _pressed(self, event):
+        if not self._is_over_the_plot(event) or event.button != 1:
+            return
+        axes = event.inaxes
+        if event.dblclick:
+            self._click.stop()
+            self._part = None
+            axes.set_xlim(*self._whole[0])
+            axes.set_ylim(*self._whole[1])
+            self.canvas.draw_idle()
+        else:
+            self._grip = (event.x, event.y), np.array([axes.get_xlim(), axes.get_ylim()]), False
+
+    def _pointer_moved(self, event):
+        """Move what is seen while the button is held, or tell the levels next to the pointer."""
+        if self._grip is None or self._cursor is None or 1 not in event.buttons:    # let go in another window
+            self._grip = None
+            self._point_out(event)
+            return
+        start, limits, drags = self._grip
+        moved = np.array([event.x, event.y]) - start
+        if drags or np.hypot(*moved) > _DRAG * self.canvas.device_pixel_ratio:
+            if not drags:
+                self._grip = start, limits, True
+                self._point_out(None)
+            axes = self._cursor.axes
+            self._show_part(axes, limits - (moved / axes.bbox.size * np.ptp(limits, axis=1))[:, None])
+
+    def _released(self, event):
+        grip, self._grip = self._grip, None
+        if grip is None or event.button != 1:
+            return
+        self._point_out(event)
+        if self._look and not grip[2]:
+            self._clicked = self._look
+            # A second click can follow where there is a zoom to undo.
+            self._click.start(0 if np.allclose(grip[1], self._whole) else QApplication.doubleClickInterval())
 
     def _fitting(self):
         """The columns of a legend that fits, or 0: the colors are in the list of runs as well."""

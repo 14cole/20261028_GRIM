@@ -959,6 +959,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             if "cdf" in controls:
                 controls["cdf"].clicked.connect(self._plot_cdf)
             if "sector_stats" in controls:
+                controls["sector_stats"].setObjectName("sectorStats")
                 controls["sector_stats"].clicked.connect(self._plot_sector_stats)
                 sector_menu = QMenu(controls['sector_stats'])
                 sector_menu.addAction('Box settings…', self._show_sector_statistics_settings)
@@ -1777,7 +1778,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
                 "polarization": "Plot channel strengths, co-/cross-channel ratios, reciprocity, and channel phase differences on this canvas.",
                 "isar_image": "Form a coherent ISAR image of the selected aperture.",
                 "isar_composite": "Combine sublook magnitudes into a composite image.",
-                "mask_cut": "Draw a polygon on the current coherent ISAR image and add Include or Exclude cuts to the dataset table.",
+                "mask_cut": "Draw a polygon on the current ISAR or Composite image and add Include or Exclude cuts to the dataset table.",
                 "image_compare": "Compare captured images with locked coordinates and scales, linked cursors, blink/swipe, signed differences, and region statistics.",
                 "sector_stats": (
                     "Mean, median, max, min, or a percentile of linear power inside "
