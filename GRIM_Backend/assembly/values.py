@@ -1,11 +1,15 @@
 """Shared Qt-free form values and loaded Assembly recipe records."""
 from __future__ import annotations
 
+from contextlib import suppress
 from dataclasses import dataclass, field
 from functools import lru_cache, wraps
 from pathlib import Path
 import math
+import os
 from typing import Any, Mapping
+import zipfile
+import zlib
 
 
 MIRROR_AXES = ("x", "y", "z")
@@ -29,6 +33,9 @@ IN_USE = "can't be opened now. Another program may be using it."
 
 def in_words(problem: Any) -> str:
     """What to say of an error, or a text as it is."""
+    if isinstance(problem, FileNotFoundError) and problem.filename:
+        folder, name = os.path.split(problem.filename)
+        return f"The folder {folder} was not found." if folder and not os.path.isdir(folder) else f"{name} was not found."
     if not (isinstance(problem, PermissionError) and problem.filename):
         return str(problem)
     names = [Path(name) for name in (problem.filename2, problem.filename) if name]
@@ -41,6 +48,27 @@ def in_words(problem: Any) -> str:
             pass
         return f"{name.name} {IN_USE}"
     return f"GRIM can't write to {names[-1].parent}. Choose another folder."
+
+
+_DAMAGED = (zipfile.BadZipFile, zlib.error, EOFError)
+
+
+def _readable_archive(path: Any, all_of_it: bool) -> bool:
+    try:
+        with zipfile.ZipFile(path) as archive:
+            return not all_of_it or archive.testzip() is None
+    except _DAMAGED:
+        return False
+
+
+def unread_response(problem: Any, *files: Any) -> str:
+    """What to say of an error while these files were read. NumPy and zipfile don't name a damaged response."""
+    if not isinstance(problem, OSError):
+        for file in files:
+            with suppress(OSError):
+                if str(file).lower().endswith(".grim") and not _readable_archive(file, isinstance(problem, _DAMAGED)):
+                    return damaged_response(file)
+    return in_words(problem)
 
 
 def is_there(path: Path) -> bool:

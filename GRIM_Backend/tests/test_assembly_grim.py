@@ -4122,6 +4122,53 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(panel.clear_all())
         self.assertFalse(results.save_table.isEnabled())
 
+    def test_results_name_a_file_that_is_gone_or_damaged(self):
+        """One that was built, or that the vehicle was built from; so does the window for single placements."""
+        panel, results, inspector = self.panel, self.results, self.workspace.interference_inspector
+        self.body_and_mesh()
+        self.add_seam()
+        self.pick(panel.output_picker, self.dir / "whole.grim")
+        panel.build_button.click()
+        self.wait()
+        parts, rows = "The parts could not be shown one by one: ", len(self.table())
+        for name, before in (("whole.grim", ""), ("whole_parts.grim", ""), ("seam.grim", parts), ("body.grim", "")):
+            file = self.dir / name
+            whole, saved = file.read_bytes(), file.stat().st_mtime_ns
+            inside = whole[:len(whole) // 3] + bytes(400) + whole[len(whole) // 3 + 400:]
+            for content in (None, whole[:len(whole) // 2], b"some text", inside):
+                with self.subTest(name, content=content and content[:9], size=content and len(content)):
+                    if content is None:
+                        file.unlink()
+                    else:
+                        file.write_bytes(content)
+                    said = f"{name} was not found." if content is None else (
+                        f"{name} is damaged or not a .grim response. Export it again, or choose another file.")
+                    results._known.clear()          # the fields of the parts that were worked out before
+                    results.elevation.setCurrentText("20.0" if results.elevation.currentText() == "0.0" else "0.0")
+                    self.wait()
+                    told = results.status.text().split(" | ")
+                    self.assertIn(said, [each.removeprefix(parts) for each in told])
+                    self.assertEqual(len(told), len(set(told)))
+                    if content is not inside:
+                        self.assertEqual(told, [before + said])
+                        inspector.inspect_at(3.0, 45.0, 0.0, "VV")
+                        self.wait(lambda: inspector._thread)
+                        (self.assertNotIn if "whole" in name else self.assertIn)(said, inspector.status.text())
+                    file.write_bytes(whole)
+                    os.utime(file, ns=(saved, saved))
+            results.elevation.setCurrentText("-20.0")
+            self.wait()
+            self.assertEqual((results.status.text(), len(self.table())), ("", rows))
+        # The folder is named when it is gone itself, as on a network drive that is away.
+        folder = Path(results._paths[-1][2]).parent
+        os.rename(self.dir, f"{self.dir}_away")
+        try:
+            results.elevation.setCurrentText("20.0")
+            self.wait()
+        finally:
+            os.rename(f"{self.dir}_away", self.dir)
+        self.assertEqual(results.status.text(), f"The folder {folder} was not found.")
+
     def test_results_plot_follows_the_check_marks_and_the_theme(self):
         from GRIM_Backend.ui.palette import APPLICATION_PALETTES
         from matplotlib.backend_bases import MouseEvent
