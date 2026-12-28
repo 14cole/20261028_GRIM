@@ -68,6 +68,7 @@ if QT_AVAILABLE:
 from .ui_controls import (
     BooleanVar,
     CollapsibleFrame,
+    ElidedLabel,
     StringVar,
     _FileDialog,
     _MessageBox,
@@ -1097,9 +1098,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.thickness_tab.attach_layer_details(self.analysis_panels['Thickness'])
 
         # Status text and the busy indicator live in the window status bar.
-        self.status_label = QLabel(self.status_var.get())
+        self.status_label = ElidedLabel(self.status_var.get())
         self.status_var.valueChanged.connect(self.status_label.setText)
-        self.statusBar().addWidget(self.status_label)
+        self.statusBar().addWidget(self.status_label, 1)
         self.status_progress = QProgressBar()
         self.status_progress.setRange(0, 0)
         self.status_progress.setMaximumWidth(120)
@@ -1824,6 +1825,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             color: {colors['selection_fg']};
         }}
         QStatusBar {{ background-color: {colors['panel_bg']}; color: {colors['muted_text']}; }}
+        QStatusBar::item {{ border: none; }}
         QStatusBar QLabel {{ color: {colors['muted_text']}; }}
         QFrame#NavRail {{
             background-color: {colors['field_bg']};
@@ -2208,7 +2210,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             return
 
         base_font = painter.font()
-        line_h = painter.fontMetrics().height()
+        small_font = QFont(base_font)
+        small_font.setPointSize(8)
+        painter.setFont(small_font)
+        small_h = painter.fontMetrics().height()
+        painter.setFont(base_font)
 
         if not self.layers:
             painter.setPen(QColor(colors["preview_empty"]))
@@ -2240,7 +2246,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         n = len(self.layers)
         n_bulk = sum(1 for layer in self.layers if not layer.is_sheet)
         n_sheet = n - n_bulk
-        sheet_h = 6.0
+        sheet_h = (y1 - y0) / n  # sheets alone share the whole height
+        if n_bulk > 0:
+            sheet_h = min(small_h + 2.0, sheet_h)
         stack_h = y1 - y0 - n_sheet * sheet_h
         if n_bulk > 0:
             min_h = min(22.0, stack_h / max(float(n_bulk), 1.0))
@@ -2261,33 +2269,35 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
         layer_colors = colors["layer_colors"]
 
+        def draw_label(text: str, font: QFont, color: str, top: float, row_h: float) -> float:
+            """Write the label of one row and return its width, 0 if the row is too low for it."""
+            painter.setFont(font)
+            metrics = painter.fontMetrics()
+            if row_h < 0.8 * metrics.height():
+                return 0.0
+            text = metrics.elidedText(text, Qt.ElideMiddle, int(x1 - x0 - 24))
+            painter.setPen(QColor(color))
+            painter.drawText(QRectF(x0, top, x1 - x0, row_h), Qt.AlignCenter | Qt.TextDontClip, text)
+            return metrics.horizontalAdvance(text)
+
         y = y0
         for i, (layer, layer_h) in enumerate(zip(self.layers, heights), start=1):
             yn = y1 if i == n else y + layer_h
-            mid = (y + yn) * 0.5
 
             if layer.is_sheet:
+                # A sheet has no layer behind it: its label stands on the page's
+                # ground, and the dashed line stops on both sides of it.
+                gap = draw_label(f"{i}. SHEET {layer.sheet_resistance:g} \u03a9/sq",
+                                 small_font, colors["preview_text"], y, yn - y)
+                half = gap / 2.0 + 6.0 if gap else 0.0
                 pen = QPen(QColor(colors.get("accent", "#3b82f6")))
                 pen.setWidth(2)
                 pen.setStyle(Qt.CustomDashLine)
                 pen.setDashPattern([6, 3])
                 painter.setPen(pen)
-                painter.drawLine(QPointF(x0, mid), QPointF(x1, mid))
-                label = f"{i}. SHEET {layer.sheet_resistance:g} \u03a9/sq"
-                max_chars = max(16, int((x1 - x0) / 6.7))
-                if len(label) > max_chars:
-                    label = label[: max_chars - 3] + "..."
-                small_font = QFont(base_font)
-                small_font.setPointSize(8)
-                painter.setFont(small_font)
-                small_h = painter.fontMetrics().height()
-                painter.setPen(QColor(colors["preview_layer_text"]))
-                painter.drawText(
-                    QRectF(x0, mid - 7 - small_h / 2.0, x1 - x0, small_h),
-                    Qt.AlignHCenter | Qt.AlignVCenter,
-                    label,
-                )
-                painter.setFont(base_font)
+                mid, center = (y + yn) / 2.0, (x0 + x1) / 2.0
+                painter.drawLine(QPointF(x0, mid), QPointF(center - half, mid))
+                painter.drawLine(QPointF(x1, mid), QPointF(center + half, mid))
                 y = yn
                 continue
 
@@ -2301,16 +2311,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
             material_name = 'Constant εr / μr' if layer.is_constant else Path(layer.file_0deg).stem or Path(layer.file_0deg).name or "material"
             layer_type = "aniso" if layer.anisotropic else "iso"
-            label = f"{i}. {material_name} | {layer.thickness_in:g} in | {layer_type}"
-            max_chars = max(16, int((x1 - x0) / 6.7))
-            if len(label) > max_chars:
-                label = label[: max_chars - 3] + "..."
-            painter.setPen(QColor(colors["preview_layer_text"]))
-            painter.drawText(
-                QRectF(x0, mid - line_h / 2.0, x1 - x0, line_h),
-                Qt.AlignHCenter | Qt.AlignVCenter,
-                label,
-            )
+            draw_label(f"{i}. {material_name} | {layer.thickness_in:g} in | {layer_type}",
+                       base_font, colors["preview_layer_text"], y, yn - y)
             y = yn
 
         pen = QPen(QColor(colors["preview_outline"]))

@@ -301,11 +301,11 @@ def case_thicknesses(result,panel,case_index):
 def export_envelope_csv(path,result,polarization=None):
     import csv
     import json
-    from .io import _atomic_text_file
+    from .io import _atomic_text_file, report_row
     if result.get('kind')!='thickness_envelopes': raise ValueError('Run thickness envelopes before exporting curves.')
     if polarization is not None and polarization.upper() not in [p.upper() for p in result['polarizations']]:
         raise ValueError('That polarization was not analyzed in this study.')
-    with _atomic_text_file(path, newline='') as stream:
+    with _atomic_text_file(path, newline='', encoding='utf-8-sig') as stream:  # the mark lets Excel read ε and μ
         writer=csv.writer(stream)
         writer.writerow(['case','layer_index_1based','polarization','incidence_deg','frequency_ghz',
                          'nominal_reflection_db','minimum_reflection_db','maximum_reflection_db','thickness_combinations',
@@ -317,10 +317,10 @@ def export_envelope_csv(path,result,polarization=None):
                 for ai,angle in enumerate(result['angles_deg']):
                     for fi,freq in enumerate(result['frequencies_ghz']):
                         low=int(panel['min_case_index'][pi,ai,fi]); high=int(panel['max_case_index'][pi,ai,fi])
-                        writer.writerow([panel['label'],'' if panel['layer_index'] is None else panel['layer_index']+1,
+                        writer.writerow(report_row([panel['label'],'' if panel['layer_index'] is None else panel['layer_index']+1,
                             pol.upper(),angle,freq,result['nominal_reflection_db'][pi,ai,fi],
                             panel['min_db'][pi,ai,fi],panel['max_db'][pi,ai,fi],panel['cases'],low,high,
-                            json.dumps(case_thicknesses(result,panel,low)),json.dumps(case_thicknesses(result,panel,high))])
+                            json.dumps(case_thicknesses(result,panel,low)),json.dumps(case_thicknesses(result,panel,high))]))
 
 
 def export_envelope_files(path, result):

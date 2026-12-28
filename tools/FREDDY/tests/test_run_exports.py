@@ -1,4 +1,5 @@
 """Impedance and Off Angle plot first and write their CSV files only on request."""
+import csv
 import os
 import tempfile
 import time
@@ -102,6 +103,44 @@ class RunExports(unittest.TestCase):
                          'pec_absorbed_power_db,air_reflection_db,air_reflection_phase_deg,air_absorbed_power_db,'
                          'transmission_db,transmission_phase_deg')
         self.assertEqual(self.events, [])
+
+    def test_excel_can_read_every_table(self):
+        """Without the UTF-8 mark, Excel takes a file for the letters of Windows, and each comma starts a column."""
+        self.gui.uncertainty_var.set(True)
+        self.gui.f_start_var.set('2')
+        self.gui.f_step_var.set('0.01')  # 1,601 rows: the note must not split at that comma
+        self.gui.layers[0].constant_eps_imag = -0.0004  # sharp enough for added rows
+        self.gui.layers[0].inv_t_min_in, self.gui.layers[0].inv_t_max_in, self.gui.layers[0].inv_t_accuracy_in = 0.09, 0.11, 0.01
+        self.gui._refresh_layers()
+        for compute, mode in ((self.gui._compute_impedance, 'Impedance'), (self.gui._compute_off_angle, 'Off Angle')):
+            compute()
+            self.finish()
+            self.export(mode, f'{mode}.csv')
+            with patch('ibc.sweep_results.QFileDialog.getSaveFileName', return_value=(str(self.folder / f'{mode} comparison.csv'), '')):
+                self.gui.analysis_panels[mode].export_comparison()
+                self.finish()
+        self.gui.thickness_tab.run()
+        self.finish()
+        with patch.object(ui.filedialog, 'asksaveasfilename', return_value=str(self.folder / 'Thickness.csv')):
+            self.gui.thickness_tab.export_csv()
+            self.finish()
+        for_solvers = {'Impedance.csv', 'Off Angle_TE.csv', 'Off Angle_TM.csv'}  # plain letters, no mark
+        reports = {name for name in self.files() if name not in for_solvers}
+        self.assertEqual(len(self.files()), len(for_solvers) + len(reports))
+        self.assertLessEqual({'Impedance_uncertainty.csv', 'Impedance comparison.csv', 'Off Angle comparison_TE.csv'}, reports)
+        self.assertTrue(any(name.startswith('Thickness') for name in reports))
+        for name in self.files():
+            data = (self.folder / name).read_bytes()
+            with self.subTest(name):
+                self.assertEqual(data.startswith(b'\xef\xbb\xbf'), name in reports)
+                self.assertEqual(data.isascii(), name in for_solvers)
+        with (self.folder / 'Impedance_uncertainty.csv').open(encoding='utf-8-sig', newline='') as stream:
+            rows = list(csv.reader(stream))
+        self.assertEqual([len(row) for row in rows if row[0].startswith('#')], [1, 1])
+        for row in rows[3:]:
+            self.assertLessEqual(max(len(value.strip('-').split('e')[0].replace('.', '').strip('0')) for value in row), 12)
+        self.assertIn('(thickness ±5%; ε ±5%; μ ±5%)', rows[0][0])
+        self.assertIn('cover the 1601 requested frequencies; not', rows[1][0])
 
     def test_an_export_does_not_change_the_project(self):
         project = self.folder / 'coating.json'

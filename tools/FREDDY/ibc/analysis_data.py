@@ -120,11 +120,12 @@ def write_comparison_report(path, result, grid, performance, *, polarization,
     """
     import csv
     import numpy as np
-    from .io import _atomic_text_file, _validate_csv_path
+    from .io import _atomic_text_file, _validate_csv_path, report_row
     path = Path(path)
     _validate_csv_path(path)
     nulls = np.asarray(result.frequencies)[np.argmin(grid, axis=0)]
-    with _atomic_text_file(path, newline='') as stream:
+    # Excel reads ε, μ, Ω and the dashes only with the mark of utf-8-sig.
+    with _atomic_text_file(path, newline='', encoding='utf-8-sig') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(['selection_index', 'selection_axis', 'selection_value',
                          'polarization', 'reflection_basis', 'bound', 'target_db',
@@ -133,13 +134,13 @@ def write_comparison_report(path, result, grid, performance, *, polarization,
                          'passes_entire_band', 'sampled_null_full_sweep_ghz',
                          'output_file', 'run_context', 'stack_at_run'])
         for index, metric in enumerate(performance):
-            writer.writerow([index + 1, result.axis_label, result.values[index],
+            writer.writerow(report_row([index + 1, result.axis_label, result.values[index],
                              polarization, 'air' if reflection_key == 'air_loss_db' else 'pec',
                              bound, target, low, high, metric.widest_ghz,
                              metric.coverage_pct, metric.worst_db, requirement_margin(target, metric.worst_db),
                              requirement_margin(target, metric.worst_db) >= 0, nulls[index],
                              str(result.files[index]) if index < len(result.files) else '',
-                             result.context, '\n'.join(result.layers)])
+                             result.context, '\n'.join(result.layers)]))
     return len(performance)
 
 
