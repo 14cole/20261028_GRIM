@@ -2246,7 +2246,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         n = len(self.layers)
         n_bulk = sum(1 for layer in self.layers if not layer.is_sheet)
         n_sheet = n - n_bulk
-        sheet_h = min(small_h + 2.0, (y1 - y0) / n)
+        sheet_h = (y1 - y0) / n  # sheets alone share the whole height
+        if n_bulk > 0:
+            sheet_h = min(small_h + 2.0, sheet_h)
         stack_h = y1 - y0 - n_sheet * sheet_h
         if n_bulk > 0:
             min_h = min(22.0, stack_h / max(float(n_bulk), 1.0))

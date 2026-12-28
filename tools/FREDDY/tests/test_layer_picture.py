@@ -61,6 +61,18 @@ class LayerPicture(unittest.TestCase):
                 for i, row in enumerate(rows):
                     self.assertFalse(any(row.intersects(other) for other in rows[i + 1:] + lines), texts[i][1])
 
+    def test_each_sheet_has_its_line_beside_its_label(self):
+        self.gui = ui.ImpedanceGui()
+        self.addCleanup(self.gui.deleteLater)
+        for layers in ([sheet(500), sheet(377), sheet(100)], [sheet(500), bulk(0.1), sheet(300), sheet(77)]):
+            texts, lines = self.draw(layers, 340)
+            labels = [rect.center().y() for rect, text in texts if 'SHEET' in text]
+            self.assertEqual(len(lines), 2*len(labels))  # left and right of the label
+            for i, line in enumerate(lines):
+                self.assertAlmostEqual(line.center().y(), labels[i//2], delta=1.0)
+            if len(labels) == len(layers):  # sheets alone share the height
+                self.assertAlmostEqual(labels[1] - labels[0], labels[2] - labels[1], delta=1.0)
+
     def test_a_label_without_room_shows_dots_and_has_its_text_in_the_tooltip(self):
         label = ElidedLabel('Exported 1,801 rows: a folder with a long name/coating.csv')
         self.addCleanup(label.deleteLater)
