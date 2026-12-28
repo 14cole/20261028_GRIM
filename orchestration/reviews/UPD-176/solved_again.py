@@ -26,7 +26,7 @@ FILES_179 = {'rocket.grim': 'body', 'inlet.grim': 'piece', 'latch.grim': 'point'
 
 def solved_again_179(path, factor, whole):
     """The response with its field times a factor, saved as a solver would."""
-    time.sleep(.02)
+    time.sleep(.02)                                 # SLOW=.3: the file is written in two parts, with this many seconds between them
     if factor == 1:
         path.write_bytes(whole); return
     with np.load(io_179.BytesIO(whole), allow_pickle=False) as held:
@@ -36,6 +36,13 @@ def solved_again_179(path, factor, whole):
             content[key] = (content[key] * factor).astype(content[key].dtype)
         elif key == 'rcs_power':
             content[key] = (content[key] * factor ** 2).astype(content[key].dtype)
+    slow = float(os.environ.get('SLOW', '0'))
+    if slow:                                        # as on a network drive: half of it, and the rest some time later
+        kept = io_179.BytesIO(); np.savez(kept, **content); kept = kept.getvalue()
+        with path.open('wb') as out:
+            out.write(kept[:len(kept) // 2]); out.flush()
+            time.sleep(slow); out.write(kept[len(kept) // 2:])
+        return
     with path.open('wb') as out:
         np.savez(out, **content)
 

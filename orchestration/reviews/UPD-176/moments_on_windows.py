@@ -11,7 +11,7 @@ def moments(later):
 
 show(*script('../UPD-123/rocket_files.py', tree, files))
 with ThreadPoolExecutor(3) as together:
-    for name, ended, seconds, lines in together.map(moments, ('0', '.005', '.01', '.02', '.035')):
+    for name, ended, seconds, lines in together.map(moments, ('0', '0', '0', '.003', '.012', '.027')):
         show(name, ended, seconds, lines)
         print('\n'.join(line[:700] for line in lines if 'an error in the console' in line or '; words [' in line))
 print(f'ALL IN {time.monotonic() - started:.0f} s: {counts[0]} right, {counts[1]} wrong', flush=True)

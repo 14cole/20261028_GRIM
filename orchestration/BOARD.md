@@ -69,7 +69,7 @@ Last updated 2026-12-28 10:14 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing or damaged file is always named | [`b83505d8`](https://github.com/14cole/20261028_GRIM/commit/b83505d8d77c88498681cdef72aec7e3bf4ade10) | In review | The first three commits are right in the complete test on Linux and Windows. One new point: a file with another ending than .grim, chosen as a response, is not handled yet; the Assembly session has it. Then the complete test of all commits |
+| UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing or damaged file is always named | [`b83505d8`](https://github.com/14cole/20261028_GRIM/commit/b83505d8d77c88498681cdef72aec7e3bf4ade10) | In review | All five commits are right in the complete test on Linux and Windows. One last check: responses that another program saves while GRIM checks or builds |
 
 ## Skeptical review of `main`
 
