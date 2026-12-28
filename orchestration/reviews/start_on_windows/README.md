@@ -3,7 +3,7 @@
 - **Found by:** a check on Windows that started three programs at the same moment.
 - **Version:** `main` a0f7670f, and older ones. It is in no open update.
 
-**State: confirmed on Windows, a tried correction is there. It goes to the PPT session.**
+**State: corrected with [UPD-157](../UPD-157/README.md), confirmed on Windows.**
 
 ## What happens
 

@@ -36,7 +36,7 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "area": "Assembly",
       "branch": "claude/youthful-gates-63eksi",
-      "doing": "The Assembly tab. UPD-148, 151 and 153 to 155 are right, UPD-156 gets a last correction, UPD-159 is being checked. The PO Solver tab has a session of its own now.",
+      "doing": "The Assembly tab. UPD-148, 151, 153 to 156 and 159 are right. One small correction is still to be committed, then they go into `main`.",
       "comment": 8013205219
     },
     {
@@ -2130,7 +2130,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "5813c4b3354c0af1bc407de0291994623c401f39",
       "state": "In review",
-      "next": "Right in all checks. It goes into main together with UPD-153 to 159",
+      "next": "Right on Linux and Windows. It goes into main together with UPD-156",
       "comment": 8132317677,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     },
@@ -2170,7 +2170,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "f9a27bfba28325c2a18c01a9f52d470f6d117d8c",
       "state": "In review",
-      "next": "Right in all checks. It goes into main together with UPD-153 to 159",
+      "next": "Right on Linux and Windows. It goes into main together with UPD-156",
       "comment": 8131708961,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     },
@@ -2220,7 +2220,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0",
       "state": "In review",
-      "next": "Right on Linux and Windows. One new test fails on Windows without a screen, where Qt has no fonts. It goes into main together with UPD-156",
+      "next": "Right on Linux and Windows, with one small correction to a test. It goes into main together with UPD-156",
       "comment": 8135248666,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     },
@@ -2232,7 +2232,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "6eb5012fa7b3415fe280d5c88ddf607879c5db22",
       "state": "In review",
-      "next": "The results are right. A run could wait forever if one of its processes was ended from outside. The correction is found and is being tested on Windows",
+      "next": "Right on Linux and Windows with one small correction, so that a run never waits forever if one of its processes is ended from outside. Waiting for the Assembly session to commit that correction. Then all nine go into main",
       "comment": 8135764412,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884",
       "alone": true
@@ -2269,7 +2269,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "6e3369226affd0abaed27ed39c60420732698948",
       "state": "In review",
-      "next": "Read in full, right so far. The complete checks are running",
+      "next": "Right on Linux and Windows. It goes into main together with UPD-156",
       "comment": 8135857652,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     }

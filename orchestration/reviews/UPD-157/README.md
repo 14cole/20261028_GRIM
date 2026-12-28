@@ -18,12 +18,12 @@ The code read in full, and [damaged_cache.py](../start_on_windows/damaged_cache.
 | --- | --- | --- |
 | The file as pywin32 wrote it | starts | starts |
 | The file is empty, half of it, or something else in it | **does not start** | starts, pywin32 works |
-| The file names a module that is not there | **does not start** | starts, pywin32 works |
+| The file names a module that is not there | starts, but without PowerPoint | starts, pywin32 works |
 | Six GRIMs started together without the file | all start | all start |
-| 24 starts while another program keeps writing the file | CACHE_MAIN | CACHE_NEW |
+| 48 starts while another program keeps writing the file | **18 don't start** | all start, one of them without PowerPoint, and it says why |
 
 Not checked: an export to the real PowerPoint. What the export does is unchanged, only where pywin32 is loaded.
 
 ## Tests
 
-@TESTS@
+Eight new tests (`test_ppt_pywin32`). The complete runs on Linux and Windows are on the page of [UPD-156](../UPD-156/README.md).

@@ -20,4 +20,4 @@ The reason was a search for the best place of the legend inside the plot, althou
 
 ## Tests
 
-@TESTS@
+A new test draws runs that are almost equal. The complete runs on Linux and Windows are on the page of [UPD-156](../UPD-156/README.md).

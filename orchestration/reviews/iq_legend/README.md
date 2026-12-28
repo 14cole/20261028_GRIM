@@ -3,7 +3,7 @@
 - **Found by:** random use on Windows, seed 6624, twice at the same place.
 - **Version:** `main` a0f7670f, and every version since the legend moved beside the plot (UPD-126). It is in no open update.
 
-**State: cause found, a tried correction is there. It goes to the Plotting session.**
+**State: corrected with [UPD-158](../UPD-158/README.md).**
 
 ## What happens
 

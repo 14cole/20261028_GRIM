@@ -36,6 +36,17 @@ def alone(git, sha):
     return taken
 
 
+def with_corrections(git, sha, corrections):
+    """The commit with these corrections from further up on its branch, without what lies between them."""
+    here = subprocess.run([*git, 'rev-parse', 'HEAD'], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+    subprocess.run([*git, 'checkout', '--quiet', '--detach', sha], check=True)
+    for correction in corrections:
+        subprocess.run([*git, 'cherry-pick', '-x', correction], check=True, stdout=subprocess.DEVNULL)
+    taken = subprocess.run([*git, 'rev-parse', 'HEAD'], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+    subprocess.run([*git, 'checkout', '--quiet', '--detach', here], check=True)
+    return taken
+
+
 def main(folder, what):
     what, *patches = what.split('+')
     board = json.loads((HERE.parent / 'board.json').read_text(encoding='utf-8'))
@@ -43,8 +54,10 @@ def main(folder, what):
     subprocess.run([*git, 'worktree', 'add', '--detach', str(folder), what[7:] if what.startswith('commit:') else board['main']['sha']], check=True)
     git[2] = str(folder)
     for update in wanted(board, what):
-        print(f"merging {update['id']} {update['sha']}{' alone' if update.get('alone') else ''}", flush=True)
+        print(f"merging {update['id']} {update['sha']}{' alone' if update.get('alone') else ''}{' plus ' + ', '.join(update['plus']) if update.get('plus') else ''}", flush=True)
         sha = alone(git, update['sha']) if update.get('alone') else update['sha']
+        if update.get('plus'):
+            sha = with_corrections(git, sha, update['plus'])
         subprocess.run([*git, 'merge', '--quiet', '--no-ff', '-m', update['id'], sha], check=True)
     for patch in patches:
         print(f'applying {patch}', flush=True)

@@ -6,7 +6,8 @@
 
 TESTED_TREE is the tree checkout.py printed for the version that passed the checks. Nothing is pushed if the
 result differs from it, if main has moved, or if an update is not Approved on the board. Never forces.
-An update marked "alone" on the board is one commit, taken without the ones below it on its branch.
+An update marked "alone" on the board is one commit, taken without the ones below it on its branch. "plus" names
+corrections further up on the branch, taken without what lies between them and the update.
 """
 import datetime
 import pathlib
@@ -57,6 +58,14 @@ def main(names, tested, push):
                     git(folder, 'cherry-pick', '-x', sha)
                     sha = git(folder, 'rev-parse', 'HEAD')
                     git(folder, 'reset', '--quiet', '--hard', here)
+                if update.get('plus'):
+                    here = git(folder, 'rev-parse', 'HEAD')
+                    git(folder, 'checkout', '--quiet', '--detach', sha)
+                    for correction in update['plus']:
+                        git(folder, 'merge-base', '--is-ancestor', correction, f"origin/{update['branch']}")
+                        git(folder, 'cherry-pick', '-x', correction)
+                    sha = git(folder, 'rev-parse', 'HEAD')
+                    git(folder, 'checkout', '--quiet', '--detach', here)
                 titles = [re.sub(r'^(Assembly, )?\d+ of \d+: |^Assembly: ', '', one['title']) for one in along]
                 what = titles[0] if len(along) == 1 else f"{len(along)} updates that share a branch"
                 listed = ''.join(f"- {one['id']}: {title}\n" for one, title in zip(along, titles)) if len(along) > 1 else ''
