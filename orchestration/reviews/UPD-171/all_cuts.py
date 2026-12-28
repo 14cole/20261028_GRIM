@@ -26,6 +26,12 @@ import csv as csv_171
 from PySide6.QtCore import QTimer as Timer_171
 from PySide6.QtWidgets import QApplication as App_171
 
+def settle(done=lambda: True):
+    """As in probe_assembly.py, with more time: a check and a build of many frequencies are two jobs, one after the other."""
+    for _ in range(2):
+        p.pump(lambda: done() and panel._thread is None and not panel._geometry_preview_timer.isActive(), 240, 'the Assembly tab')
+
+
 results = space.response_comparison
 interference = space.interference_page
 NEW_171 = hasattr(results, 'save_table')
@@ -295,7 +301,9 @@ def built_171():
 
 
 def numbers_():
+    SAME_171.clear()                                                # the lists are looked at as they stand after a build
     place, kept = built_171()
+    results.sector.setCurrentIndex(0); finish_171()
     print('      parts:', list(names_171().values()), 'frequencies and elevations:', axes_171(kept))
     say([results.frequency.itemText(0), results.elevation.itemText(0)] == (['All', 'All'] if NEW_171 else ['2.0', '0.0']) and results.frequency.currentText() == '2.0',
         f'after a build the lists stand at {results.frequency.currentText()} GHz and {results.elevation.currentText()} deg')
@@ -332,6 +340,7 @@ def sample_():
     place, kept = built_171()
     if not NEW_171:
         return
+    results.sector.setCurrentIndex(0); finish_171()                 # the strongest of all angles
     az, el, f, _field = field_171(kept['whole'], 'VV')
     bad, count = [], 0
     for angle in (None, 37., 90., 211., 359.):
@@ -421,6 +430,7 @@ def beside_():
     place, kept = built_171()
     if not NEW_171:
         return
+    results.sector.setCurrentIndex(0); finish_171()                 # all angles, whatever a part before has chosen
     az, el, f, _field = field_171(kept['whole'], 'VV')
     others = {'same': kept['without', 'Bolts']}
     for name, frequencies, elevations in (('more', [2., 2.5, 3., 3.5], [0., 7.5, 15., 22.5, 30.]), ('fewer', [3.], [0., 15., 30.]), ('other', [2., 3.], [0., 15., 25.])):

@@ -33,8 +33,9 @@ bad_all, summary_175 = bad_170, set()
 def bad_170():
     """Raw or wrong texts. The summary of a response that is gone shows Python's own words, as before: only told."""
     found = bad_all()
-    summary_175.update(each.split(':')[0] + ': ' + each.split(':')[1].strip() for each in found if each.startswith('Response summary unavailable: [Errno 2]'))
-    return [each for each in found if not each.startswith('Response summary unavailable: [Errno 2]')]
+    gone = [each for each in found if each.startswith(('Response summary unavailable: [Errno 2]', 'Response summary unavailable: [WinError 2]', 'Response summary unavailable: [WinError 3]'))]
+    summary_175.update(each.split("'")[0].strip() for each in gone)
+    return [each for each in found if each not in gone]
 
 
 print('files that are back are noticed' if NEW_175 else 'the version before')

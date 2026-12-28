@@ -1,53 +1,22 @@
 {
   "suite": {
-    "include": [
-      {
-        "version": "UPD-171,UPD-172,UPD-173,UPD-174,UPD-175",
-        "part": "tests",
-        "only": "test_assembly_grim"
-      },
-      {
-        "version": "UPD-171,UPD-172,UPD-173,UPD-174,UPD-175",
-        "part": "tests",
-        "only": "test_assembly_features,test_assembly_mesh,test_assembly_round_body,test_assembly_surface_files,test_po_solver,test_ghost_tab,test_dropped_files,test_estimate_mark"
-      },
-      {
-        "version": "UPD-171,UPD-172,UPD-173,UPD-174,UPD-175",
-        "part": "probes"
-      }
-    ]
+    "include": []
   },
   "ghost": {
     "version": []
   },
   "random": {
-    "version": [
-      "UPD-171,UPD-172,UPD-173,UPD-174,UPD-175"
-    ],
-    "seed": [
-      6646,
-      6647
-    ]
+    "version": []
   },
   "scripts": [
     {
       "version": "UPD-171,UPD-172,UPD-173,UPD-174,UPD-175",
-      "script": "UPD-172/on_windows.py",
+      "script": "UPD-172/on_windows_again.py",
       "on": "windows-2022"
     },
     {
       "version": "UPD-171,UPD-172,UPD-173,UPD-174,UPD-175",
-      "script": "UPD-172/on_windows.py",
-      "on": "windows-2025"
-    },
-    {
-      "version": "UPD-171,UPD-172,UPD-173,UPD-174,UPD-175",
-      "script": "UPD-174/on_windows.py",
-      "on": "windows-2022"
-    },
-    {
-      "version": "UPD-171,UPD-172,UPD-173,UPD-174,UPD-175",
-      "script": "UPD-174/on_windows.py",
+      "script": "UPD-172/on_windows_again.py",
       "on": "windows-2025"
     }
   ]

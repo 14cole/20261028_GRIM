@@ -248,7 +248,7 @@ def pick_():
         ahead, spots = front_172(skin)
         spots = spots[ahead]
         apart = np.min(np.linalg.norm(spots[:, None, :2] - drawn[None, :, :2], axis=2), axis=1)
-        free = spots[apart > 12]
+        free = spots[apart > 12 * view_172.device_pixel_ratio]                  # 8 pixels of the screen as Windows counts them are the reach
         wrong_body = 0
         for at in rng_172.permutation(len(free))[:6]:
             click_row(('body', '') if count <= 100 else ('point', 'Many')); settle()       # a picked part with up to 100 points has arrows, which can be clicked, too
