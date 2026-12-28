@@ -22,7 +22,7 @@ def freddy(name, *parts, version=tree, kept=None, many=8, **options):
 
 
 show(*script('../../checks/starters.py', tree))
-show(*script('../UPD-178/mixes.py', tree, 20, 5))
+show(*script('../UPD-178/mixes.py', tree, 20, 6))
 for seed in '1', '2':
     show(*freddy(f'save {seed}', 'save', version=older, kept=work / f'kept {seed}', seed=seed))
 calls = [lambda: freddy('layers', 'layers', 'export'),
@@ -36,7 +36,7 @@ calls = [lambda: freddy('layers', 'layers', 'export'),
 with ThreadPoolExecutor(3) as together:
     for result in together.map(lambda call: call(), calls):
         show(*result)
-show(*script('../../checks/random_use.py', tree, tempfile.mkdtemp(), 6656, 200, 'FREDDY'))
+show(*script('../../checks/random_use.py', tree, tempfile.mkdtemp(), 6660, 200, 'FREDDY'))
 for name in ('Windows_Classic_1366_Impedance_a', 'Dark_1366_Off_Angle_a', 'Windows_Classic_1366_Thickness_a', 'Dark_1366_Material_Mix_a', 'Windows_Classic_1366_Inverse_Design_a'):
     for folder in ('looks', 'looks 150'):
         path = shots / folder / f'{name}.png'

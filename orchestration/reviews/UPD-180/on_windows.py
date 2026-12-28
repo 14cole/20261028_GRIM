@@ -24,7 +24,7 @@ calls = [lambda: script('../UPD-180/cuts.py', tree, 16, 5),
          lambda: window('classic', start='Windows Classic'),
          lambda: window('scale 125', 'images', 'cut', 'scene', scale='1.25'),
          lambda: window('scale 150', 'images', 'cut', 'scene', scale='1.5')]
-with ThreadPoolExecutor(2) as together:
+with ThreadPoolExecutor(3) as together:
     for result in together.map(lambda call: call(), calls):
         show(*result)
 show(*script('../../checks/random_use.py', tree, tempfile.mkdtemp(), 6659, 200, 'Plotting'))
