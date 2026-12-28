@@ -20,12 +20,13 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
+from matplotlib import get_data_path
 import numpy as np
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
     from PySide6.QtCore import QEvent, QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
-    from PySide6.QtGui import QDragEnterEvent, QDropEvent, QWheelEvent
+    from PySide6.QtGui import QDragEnterEvent, QDropEvent, QFontDatabase, QFontMetrics, QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
         QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QLabel, QMessageBox,
@@ -964,6 +965,10 @@ class PanelGuidance(BuildFiles):
         from GRIM_Backend.assembly.workspace import AssemblyWorkspace
 
         self.app = QApplication.instance() or QApplication([])
+        letters = QFontMetrics(self.app.font())
+        if letters.horizontalAdvance("i") == letters.horizontalAdvance("W"):
+            # Windows gives Qt no fonts without a screen. Each letter is a wide box then.
+            QFontDatabase.addApplicationFont(str(Path(get_data_path(), "fonts", "ttf", "DejaVuSans.ttf")))
         self.workspace, self.panel = AssemblyWorkspace(), FeatureAssemblyPanel()
         self.workspace.set_feature_controls(self.panel)
         self.panel.set_service(workflow)
