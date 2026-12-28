@@ -179,6 +179,7 @@ def _sag(area, turn, length, sides):
 def _corner_normals(corner, triangles, normals, area, smooth):
     """Normal of the skin at every triangle corner, smooth across all but sharp sides.
 
+    Goes with the number of the point that each corner is, on each skin that meets there.
     ``smooth`` holds the pairs of triangle sides (numbered as in ``_neighbors``)
     that the skin crosses without an edge. Flat stretches weigh by their size, so
     that a wall keeps its direction where a rounding begins.
@@ -207,29 +208,48 @@ def _corner_normals(corner, triangles, normals, area, smooth):
     total = np.stack([np.bincount(point, weight * np.repeat(normals[:, axis], 3))
                       for axis in range(3)], axis=1)
     total /= np.maximum(np.linalg.norm(total, axis=1), 1e-300)[:, None]
-    return total[point].reshape(-1, 3, 3)
+    return total[point].reshape(-1, 3, 3), point
 
 
-def _beside_edges(normals, joined, faces, along):
-    """Direction of the skin on both sides of each edge, and how far its triangle leans, in radians.
+def _beside_edges(sides, triangles, normals, skin, point):
+    """The skin beside each edge: its direction, how the triangle leans from it, how far it rises.
 
     A flat triangle at the rim of a curved skin leans from it, by a degree or two in a mesh of
-    irregular triangles, and those next to it lean the other way. The mean of both is the skin.
-    One with another in its plane is a wall, or a strip along a straight skin, and does not lean.
-    ``joined`` holds the pairs of triangles that meet without an edge, and ``faces`` the two at
-    each edge, whose unit direction is ``along``. All directions are square to the edge.
+    irregular triangles: its corner off the rim lies on the skin, and the middle of a straight
+    edge lies under it. How the rim turns from one edge to the next tells how far. ``sides``
+    holds the two triangle sides (numbered as in ``_neighbors``) at each edge, ``skin`` the number
+    of each triangle's skin, and ``point`` is from ``_corner_normals``. Directions are square to
+    the edge. The lean is in radians, and the rise that of the skin over the middle of the edge.
     """
-    one, two = np.concatenate([joined, joined[::-1]], axis=1)
-    beside = np.stack([np.bincount(one, normals[two, axis], len(normals)) for axis in range(3)], axis=1)
-    beside[one[np.einsum("ij,ij->i", normals[one], normals[two]) > 1.0 - 1e-9]] = 0.0
-    beside /= np.maximum(np.linalg.norm(beside, axis=1), 1e-300)[:, None]
+    dot = lambda a, b: np.einsum("ij,ij->i", a, b)
+    face, side = sides.ravel() // 3, sides.ravel() % 3
+    start, end, top = (triangles[face, (side + step) % 3] for step in range(3))
+    along, inward, normal = end - start, top - 0.5 * (start + end), normals[face]
+    length = np.linalg.norm(along, axis=1)
+    along /= length[:, None]
 
-    def square(directions):
-        directions = directions - np.einsum("eij,ej->ei", directions, along)[..., None] * along[:, None]
-        return directions / np.maximum(np.linalg.norm(directions, axis=2), 1e-300)[..., None]
+    # The edges of one skin follow each other around it, the next from where this one ends.
+    ends = 3 * face + (side + np.arange(2)[:, None]) % 3
+    ends = np.unique(point[ends] * (skin.max() + 1) + skin[face], return_inverse=True)[1]
+    ends = ends.reshape(2, -1)
+    leaves = np.full(ends.size, -1)
+    leaves[ends[0]] = np.arange(len(face))
+    before, after = np.arange(len(face)), leaves[ends[1]]
+    goes_on = (after >= 0) & (dot(along, along[after]) > 0.85)
+    before, after = before[goes_on], after[goes_on]
+    turn = 2.0 * (along[before] - along[after]) / (length[before] + length[after])[:, None]
+    both = np.concatenate([before, after])
+    curve = (np.bincount(both, dot(np.concatenate([turn, turn]), normal[both]), len(face))
+             / np.maximum(np.bincount(both, minlength=len(face)), 1))
 
-    flat, skin = square(normals[faces]), square(normals[faces] + beside[faces])
-    return skin, np.linalg.norm(skin - flat, axis=2)
+    across = dot(inward, along)
+    inward -= across[:, None] * along
+    height = np.maximum(np.linalg.norm(inward, axis=1), 1e-300)
+    lean = 0.5 * curve * (0.25 * length ** 2 - across ** 2) / height
+    normal += (lean / height)[:, None] * inward
+    normal /= np.linalg.norm(normal, axis=1)[:, None]
+    return (normal.reshape(-1, 2, 3), np.abs(lean).reshape(-1, 2),
+            np.maximum(curve * length ** 2 / 8.0, 0.0).reshape(-1, 2))
 
 
 def _spread(triangles):
@@ -439,21 +459,19 @@ class MeshShape:
             self._coat(_CoatedArea(np.asarray(coated_area, float), self.extent), cancel_check)
         _stop_if(cancel_check)
         outer = sharp & ~inner | smooth & (self.skin[face] != self.skin[other])
-        ends, faces = np.stack([head, tail], axis=1)[outer], np.stack([face, other], axis=1)[outer]
+        ends, sides = (np.stack(both, axis=1)[outer] for both in ((head, tail), (first, second)))
         # The face with the higher number comes first, so bare metal comes last.
-        swap = self.skin[faces[:, 0]] < self.skin[faces[:, 1]]
-        ends[swap], faces[swap] = ends[swap, ::-1], faces[swap, ::-1]
-        self.edges, self.edge_faces = ends, faces
+        swap = self.skin[sides[:, 0] // 3] < self.skin[sides[:, 1] // 3]
+        ends[swap], sides[swap] = ends[swap, ::-1], sides[swap, ::-1]
+        self.edges, self.edge_faces = ends, sides // 3
         joined = smooth & alike
-        along = ends[:, 1] - ends[:, 0]
-        along /= np.linalg.norm(along, axis=1)[:, None]
-        self.edge_normals, self.edge_lean = _beside_edges(
-            self.normals, np.stack([face, other])[:, joined], faces, along)
+        self.corner_normals, point = _corner_normals(
+            corner, triangles, self.normals, self.area, (first[joined], second[joined]))
+        self.edge_normals, self.edge_lean, self.edge_rise = _beside_edges(
+            sides, triangles, self.normals, self.skin, point)
         # Outside the wedge. Where a coating ends on smooth skin, it is flat there.
         self.edge_angle = math.pi + np.where(sharp[outer], np.arccos(np.clip(
             np.einsum("ei,ei->e", *self.edge_normals.swapaxes(0, 1)), -1.0, 1.0)), 0.0)
-        self.corner_normals = _corner_normals(
-            corner, triangles, self.normals, self.area, (first[joined], second[joined]))
 
         _stop_if(cancel_check)
         self.free = self._never_hidden(np.unique(corner, return_index=True)[1])
@@ -943,10 +961,9 @@ class MeshBody:
         # Clear of a rounding too small to matter, which would hide its own edge.
         lift = self._lift + 2.0 * shape.strayed[faces[edge]].max(axis=1)
         self._edge_seen_from = self._edge_middle + lift[:, None] * out
-        # A straight edge cuts through the curve that it stands for. The skin ahead rises over it by
-        # this much, twice to be safe, and would hide it.
-        length = np.linalg.norm(ends[:, 1] - ends[:, 0], axis=1)[:, None]
-        self._edge_clear = (2.0 * shape.edge_lean * 2.0 * shape.area[faces] / length)[edge]
+        # A straight edge cuts through the curve that it stands for. The skin ahead rises over it,
+        # and would hide it. Twice that is safe.
+        self._edge_clear = 2.0 * shape.edge_rise[edge]
         self._occluder.prepare_acceleration(cancel_check)
 
     def _grouped(self, middle, normals, size):

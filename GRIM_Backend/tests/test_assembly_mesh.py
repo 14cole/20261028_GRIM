@@ -185,9 +185,14 @@ class EstimateFields(unittest.TestCase):
         lean = lambda normals: np.degrees(np.arcsin(np.abs(np.where(
             np.abs(normals[..., 2]) < 0.5, normals[..., 2], 0.0)))).max()
         self.assertGreater(lean(shape.normals[shape.edge_faces[rim]]), 1.0)
-        self.assertLess(lean(shape.edge_normals[rim]), 0.1)
-        np.testing.assert_allclose(np.degrees(shape.edge_angle[rim]), 270.0, atol=0.1)
-        looks, lossy = toward([0.0, 0.2, 0.5, 1.0, 2.0, 3.0], 20.0), (120 + 150j) / 376.73
+        self.assertLess(lean(shape.edge_normals[rim]), 0.02)
+        np.testing.assert_allclose(np.degrees(shape.edge_angle[rim]), 270.0, atol=0.02)
+        # So does the skin on both sides of the place where a coating ends on the tube.
+        ends = MeshShape(body, skin=(body[..., 2].mean(axis=1) > 0.2).astype(int))
+        ring = np.abs(ends.edge_angle - np.pi) < 1e-9
+        self.assertGreater(lean(ends.normals[ends.edge_faces[ring]]), 1.0)
+        self.assertLess(lean(ends.edge_normals[ring]), 0.05)
+        looks, lossy = toward(np.arange(0.0, 3.05, 0.1), 20.0), (120 + 150j) / 376.73
         for name, coated in (("metal", 0), ("coated nose", 1)):
             with self.subTest(name):
                 exact = solved_fields(

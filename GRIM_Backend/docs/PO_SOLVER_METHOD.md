@@ -40,12 +40,12 @@ that a look from the very nose of a cylinder or a box is like the looks beside i
 none to all within `_ALONG_A_FACE` = 1e-4 rad to either side of the face.
 
 A flat triangle leans from the round skin that it stands for. At the rear rim of a tube, in a mesh of
-irregular triangles, all lean away from the nose, by 1.1 to 2.0 degrees with 36 sides, and those
-between them lean the other way. So the skin at an edge takes the mean direction of its triangle and of
-those that join it without an edge, square to the edge, which is within 0.5 degrees of the tube. The
-edge fades in within a third of the angle between the two directions, and what the skin ahead rises
-over the straight edge does not hide it. A triangle with another in its plane is a wall or a strip
-along a straight skin, and keeps its direction.
+irregular triangles, they lean away from the nose, by 1 to 2 degrees with 36 sides. A corner off the
+rim lies on the skin, and the middle of a straight edge lies under it, by `c L^2 / 8` for an edge of
+length `L` on a skin that bends by `c` rad per meter along it. How the rim turns from one edge to the
+next gives `c`, and with it the lean of each triangle, to 0.01 degrees with 36 sides and 0.1 degrees with
+18. The edge takes the direction of the skin, fades in within a third of the lean, and is not hidden by
+the skin ahead that rises over its middle.
 
 Reflections are followed until the ray leaves the body, or up to a number that the user
 chooses. What is still inside after `MAX_BOUNCES` = 50 is given up. The result holds a
@@ -223,10 +223,10 @@ sides, as irregular triangles and as straight strips, and, as described under Ro
 
 | Body | Irregular | Strips | Irregular, with GHOST |
 | --- | --- | --- | --- |
-| Ogive nose, 1 GHz | -10.9 / -13.0 | -11.8 / -11.7 | +0.1 / -0.2 |
-| Ogive nose, 3 GHz | -2.5 / -1.0 | -2.4 / -1.6 | -0.1 / +0.6 |
-| Cone, 1 GHz | -11.7 / -10.3 | -9.5 / -9.3 | -0.7 / -0.2 |
-| Cone, 3 GHz | -9.7 / -4.1 | -5.4 / -4.2 | -1.6 / -0.5 |
+| Ogive nose, 1 GHz | -11.0 / -12.7 | -11.8 / -11.7 | +0.1 / -0.1 |
+| Ogive nose, 3 GHz | -2.5 / -0.7 | -2.4 / -1.6 | -0.2 / +0.8 |
+| Cone, 1 GHz | -9.5 / -9.7 | -9.5 / -9.3 | 0.0 / 0.0 |
+| Cone, 3 GHz | -5.3 / -3.2 | -5.4 / -4.2 | -0.2 / +0.1 |
 
 With the direction of each triangle alone, the rear rim was missing there: the ogive nose at 3 GHz
 read -14.5 / -5.2 dB, and -5.2 / -2.6 dB with GHOST.
