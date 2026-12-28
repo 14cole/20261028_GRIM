@@ -33,7 +33,7 @@ bad_all, summary_175 = bad_170, set()
 
 def bad_170():
     """Raw or wrong texts. Two of them show Python's own words, as before, and are only told: the summary of a response that is gone,
-    and the line under the button when the view is drawn anew while a placement CSV of the vehicle itself is gone."""
+    and the line above Save as when the view is drawn anew while a placement CSV of the vehicle itself is gone."""
     found = bad_all()
     gone = [each for each in found if each.startswith(('Response summary unavailable: [Errno 2]', 'Response summary unavailable: [WinError 2]', 'Response summary unavailable: [WinError 3]'))
             or re_175.search(r'vehicle_(line|point)_\w+\.csv: cannot read', each)]

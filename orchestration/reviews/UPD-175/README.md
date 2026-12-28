@@ -30,7 +30,7 @@ None of these gives a wrong result, and all three are older than this update:
 
 - **A build is refused once when the same output name was confirmed again.** Build, press Enter in the field **Save as** or choose the same file with **Browse…**, and build again: GRIM asks whether to replace the file, and then says "output was created after Assembly validation". The next click works. [same_name.py](same_name.py) repeats it, and [same_name.diff](same_name.diff) is a trial of a correction that passes all tests of the tab.
 - While a response is missing, its summary shows Python's own words, such as "[WinError 2] The system cannot find the file specified". The line above names the file in plain words.
-- The same words stand under the button when the view is drawn while the vehicle's own file with the placements is gone.
+- The same words stand in the line above **Save as** when the view is drawn while the vehicle's own file with the placements is gone.
 
 ## Tests
 
