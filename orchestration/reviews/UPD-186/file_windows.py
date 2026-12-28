@@ -26,11 +26,10 @@ print(f'the endings of known files are {"hidden" if hidden else "shown"} (the ru
 from PySide6.QtWidgets import QFileDialog
 TRUE = {kind: getattr(QFileDialog, kind) for kind in ('getOpenFileName', 'getSaveFileName', 'getExistingDirectory')}
 sys.argv[4:] = ['none']
-source = Path(__file__).resolve().with_name('vehicle_files.py')
-__file__ = str(source)
-exec(compile(source.read_text(encoding='utf-8').split('\nBox_186.question, ')[0], str(source), 'exec'), globals())
+CHECKS = Path(__file__).resolve().parents[2] / 'checks'
+__file__ = str(Path(__file__).resolve().with_name('vehicle_files.py'))
+exec(compile(Path(__file__).read_text(encoding='utf-8').split('\nBox_186.question, ')[0], __file__, 'exec'), globals())
 Box_186.question, Box_186.warning = answer_186('question'), answer_186('warning')
-CHECKS = source.parents[2] / 'checks'
 number_ = 0
 
 

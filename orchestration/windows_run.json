@@ -10,13 +10,13 @@
   },
   "scripts": [
     {
-      "version": "main",
-      "script": "UPD-186/server_on_windows.py",
-      "on": "windows-2025"
+      "version": "UPD-186",
+      "script": "UPD-186/file_windows_on_windows.py",
+      "on": "windows-2022"
     },
     {
       "version": "UPD-186",
-      "script": "UPD-186/server_on_windows.py",
+      "script": "UPD-186/file_windows_on_windows.py",
       "on": "windows-2025"
     }
   ]
