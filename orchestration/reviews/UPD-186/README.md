@@ -2,7 +2,7 @@
 
 - **Version:** `e4756f9b`, from the Assembly session. The owner asked for it: "Proceed with all four recommendations".
 
-**State: changes requested.** The four parts work. Six corrections are asked for, most of them for drives and folders that can't be reached.
+**State: changes requested.** The four parts work. Six corrections are asked for, above all that a click on **File** does not wait for servers that can't be reached.
 
 ## What is new
 
@@ -25,7 +25,7 @@ No calculation was changed.
    - **New** throws a vehicle away that was never saved if one of its numbers can't be read at that moment, such as only "-" as the turn of the body.
    - After **Discard** and a vehicle that can't be opened, the changed vehicle stays on the form without "(not saved)", and GRIM closes without a question.
    - A vehicle on a server that is not reachable at the moment is taken out of **Recent**.
-6. **`study.json` saved beside `study.assembly.json` replaces the points of that vehicle** without a question, as both use `study.assembly.points.csv`. `main` gave each its own. It takes someone who types ".json": Windows makes `study.assembly.json` of "study".
+6. **`study.json` saved beside `study.assembly.json` replaces the points of that vehicle** without a question, as both use `study.assembly.points.csv`. `main` gave each its own. It takes someone who types ".json": Windows makes `study.assembly.json` of "study". Either the points are named after the whole file name, or **Save as…** always ends a name in `.assembly.json`.
 
 Smaller:
 
@@ -42,7 +42,7 @@ Smaller:
 - **Drives that are not there** (`offline`), and work that must not get lost (`kept`, `drafts`, `cases`).
 - **Odd names** with "&", "%", brackets, "<b>", letters of other alphabets, and 120 letters (`names`), narrow windows in the four themes (`sizes`), the menu with the mouse and the keyboard (`click`), the 3-D view (`view`), the box for bare metal (`bare`), a vehicle that the version before saved (`old`), and the command line (`script`).
 
-**[file_windows.py](file_windows.py)** types names into the real file windows of Windows with the real keyboard, with the endings of files hidden and shown. "study", "wing" and "v1.2" become `study.assembly.json` and so on, a vehicle of the same name is replaced only after one question, and **Open…** opens what was typed.
+**[file_windows.py](file_windows.py)** types names into the real file windows of Windows with the real keyboard, with the endings of files hidden and shown. "study", "wing" and "v1.2" become `study.assembly.json` and so on, a vehicle of the same name is replaced only after one question, **Open…** opens what was typed, and **Find files…** takes the folder. Right on Windows Server 2022 and 2025.
 
 **[server_gone.py](server_gone.py)**: the files of the vehicle are on a server that can't be reached. Windows takes 21 s for the first question and remembers the answer for a while, so opening such a vehicle takes that long once, in `main` as well.
 
@@ -52,7 +52,7 @@ The scripts of earlier updates give the same as before: files that are held or s
 
 | First version | Linux | Windows |
 | --- | --- | --- |
-| Assembly tests | right (153 in the tab, 173 of the calculation, also on Python 3.13) | right |
+| Assembly tests | right (153 in the tab; 173 of the calculation, on Python 3.13) | right |
 | Checks of the Assembly tab | right; 26 recorded results are the same as in `main`, 3 texts changed as intended | right, and so are three others |
 | The scripts above | right except for the corrections | the same, on Server 2022 and 2025 |
 | Random use of GRIM | 2,647 actions, no error | 3,508 actions, no error |
