@@ -14,6 +14,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[n]) for n in (1, 3)]       
 try:
     from PySide6.QtWidgets import QApplication
     from ghost_backend.ui import solver
+    from ghost_backend.ui.app import GhostWorkspace
 except ImportError as error:
     raise unittest.SkipTest(f"The desktop interface is not installed: {error}")
 from matplotlib.colors import to_hex
@@ -41,8 +42,9 @@ class ResultPlotTests(unittest.TestCase):
         cls.app = QApplication.instance() or QApplication([])
 
     def setUp(self):
-        self.tab = solver.SolverTab()
-        self.addCleanup(self.tab.deleteLater)
+        window = GhostWorkspace()
+        self.addCleanup(window.deleteLater)
+        self.tab = window.solver_tab
         self.tab.apply_plot_theme(**DARK)
 
     def show_result(self, made_up):

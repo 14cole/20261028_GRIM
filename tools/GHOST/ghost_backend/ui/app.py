@@ -4,11 +4,12 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 import sys
 from typing import Sequence
 
 try:
-    from PySide6.QtCore import Signal
+    from PySide6.QtCore import QSettings, Qt, QTimer, Signal
     from PySide6.QtWidgets import (
         QApplication,
         QMainWindow,
@@ -16,7 +17,7 @@ try:
         QTabWidget,
     )
 except ImportError:
-    from PySide2.QtCore import Signal  # type: ignore
+    from PySide2.QtCore import QSettings, Qt, QTimer, Signal  # type: ignore
     from PySide2.QtWidgets import (  # type: ignore
         QApplication,
         QMainWindow,
@@ -32,10 +33,16 @@ class GhostWorkspace(QTabWidget):
     """Reusable GHOST geometry/solver workspace for standalone or GRIM hosts."""
 
     files_exported = Signal(list, str)
+    show_in_plotting = Signal(object)       # {"files", "cut"}
 
-    def __init__(self, parent=None) -> None:
+    def __init__(self, parent=None, settings=None, *, plotting=False) -> None:
+        """``settings`` is the QSettings that keeps the last entries, if any does.
+
+        A host that plots what ``show_in_plotting`` hands over sets ``plotting``.
+        """
         super().__init__(parent)
         self.setDocumentMode(True)
+        self.setAcceptDrops(True)
 
         self.geometry_tab = GeometryTab(self)
         self.solver_tab = SolverTab(self.geometry_tab, self)
@@ -45,10 +52,12 @@ class GhostWorkspace(QTabWidget):
             0, "Load, edit, visualize, validate, and save 2-D or BoR geometry."
         )
         self.setTabToolTip(
-            1, "Solve the current Geometry tab or an explicitly selected .geo file."
+            1, "Solve the geometry of the Geometry tab."
         )
         self.geometry_tab.dirty_changed.connect(self._sync_geometry_tab_title)
         self.solver_tab.files_exported.connect(self.files_exported.emit)
+        self.solver_tab.show_in_plotting.connect(self.show_in_plotting.emit)
+        self.solver_tab.btn_plotting.setVisible(plotting)
         self.solver_tab.cmb_solver_kind.currentIndexChanged.connect(
             self._sync_geometry_mode_from_solver
         )
@@ -59,6 +68,33 @@ class GhostWorkspace(QTabWidget):
         self.solver_tab.cmb_units.currentTextChanged.connect(self._sync_geometry_units_from_solver)
         self.geometry_tab.cmb_geometry_units.currentTextChanged.connect(self._sync_solver_units_from_geometry)
         self._sync_geometry_units_from_solver()
+        self.solver_tab.use_settings(settings)
+
+    # ---- a geometry dropped on the pages ------------------------------------
+
+    @staticmethod
+    def _dropped_geometry(event) -> str:
+        return next((url.toLocalFile() for url in event.mimeData().urls()
+                     if Path(url.toLocalFile()).suffix.lower() == ".geo"), "")
+
+    def dragEnterEvent(self, event) -> None:  # noqa: N802 - Qt API name
+        if not self._dropped_geometry(event):
+            super().dragEnterEvent(event)       # the host takes other files
+            return
+        self._leave_in_place(event)
+
+    @staticmethod
+    def _leave_in_place(event) -> None:
+        """Refuse a move, after which Explorer removes the file from its folder."""
+        event.setDropAction(Qt.CopyAction)
+        event.setAccepted(event.dropAction() != Qt.MoveAction)
+
+    def dropEvent(self, event) -> None:  # noqa: N802 - Qt API name
+        path = self._dropped_geometry(event)
+        self._leave_in_place(event)
+        if event.isAccepted():
+            # Explorer waits for the drop to end, and this can ask about unsaved changes.
+            QTimer.singleShot(0, lambda: self.geometry_tab.open_file(path))
 
     def _sync_geometry_mode_from_solver(self, _index: int = 0) -> None:
         self.geometry_tab.set_geometry_mode(
@@ -128,13 +164,13 @@ class GhostWorkspace(QTabWidget):
 class GhostMainWindow(QMainWindow):
     """Host the existing geometry editor and solver as one application."""
 
-    def __init__(self) -> None:
+    def __init__(self, settings=None) -> None:
         super().__init__()
         self.setWindowTitle("GHOST 2-D RCS Solver")
         self.resize(1500, 900)
         self.setMinimumSize(1000, 650)
 
-        self.workspace = GhostWorkspace(self)
+        self.workspace = GhostWorkspace(self, settings)
 
 
         self.tabs = self.workspace
@@ -189,7 +225,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     app.setApplicationName("GHOST 2-D RCS Solver")
     app.setOrganizationName("GHOST")
 
-    window = GhostMainWindow()
+    window = GhostMainWindow(QSettings())
     window.show()
     if not owns_app:
         return 0

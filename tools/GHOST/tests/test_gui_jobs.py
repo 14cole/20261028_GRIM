@@ -24,6 +24,7 @@ try:
     from PySide6.QtCore import Qt
     from PySide6.QtWidgets import QApplication, QMessageBox
     from ghost_backend.ui import solver
+    from ghost_backend.ui.app import GhostWorkspace
 except ImportError as error:
     raise unittest.SkipTest(f"The desktop interface is not installed: {error}")
 
@@ -65,9 +66,10 @@ class JobObjectTests(unittest.TestCase):
         self.addCleanup(held.stop)
 
     def solver_tab(self):
-        tab = solver.SolverTab()
-        self.addCleanup(tab.deleteLater)
-        tab.edit_geo_path.setText(str(self.rod))
+        window = GhostWorkspace()
+        self.addCleanup(window.deleteLater)
+        tab = window.solver_tab
+        self.assertTrue(window.geometry_tab.open_file(str(self.rod)))
         tab.cmb_units.setCurrentText("meters")
         tab.cmb_freq_mode.setCurrentIndex(0)
         tab.edit_freq_list.setText("0.5")
@@ -122,19 +124,19 @@ class JobObjectTests(unittest.TestCase):
     def test_boundary_densities(self):
         self.held(solver, "compute_boundary_densities")
         tab = self.solver_tab()
-        self.check(tab, "_density_worker", tab.btn_currents.click)
+        self.check(tab, "_density_worker", tab.action_densities.trigger)
         self.assertIn("Boundary densities plotted", tab.lbl_status.text())
 
     def test_failed_boundary_densities(self):
         self.held(solver, "compute_boundary_densities")
         self.fail_job, tab = True, self.solver_tab()
-        self.check(tab, "_density_worker", tab.btn_currents.click)
+        self.check(tab, "_density_worker", tab.action_densities.trigger)
         self.assertIn("The job failed.", tab.lbl_status.text())
 
     def test_canceled_boundary_densities(self):
         self.held(solver, "compute_boundary_densities")
         tab = self.solver_tab()
-        self.check(tab, "_density_worker", tab.btn_currents.click, tab.btn_cancel.click)
+        self.check(tab, "_density_worker", tab.action_densities.trigger, tab.btn_cancel.click)
         self.assertIn("canceled", tab.lbl_status.text())
 
 
