@@ -23,7 +23,7 @@ from GRIM_Backend.assembly.calculation.mirrored_placements import (
     mirrored_point_pattern,
     with_images,
 )
-from GRIM_Backend.assembly.calculation.placed_response import load_placed_response, refuse_damaged
+from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 from GRIM_Backend.assembly.calculation.workload import (
     RecordNote,
     estimate_assembly_workload,
@@ -2812,7 +2812,6 @@ def _moved_part_notes(sources):
     for source in dict.fromkeys(map(str, sources)):
         if not source.casefold().endswith(".grim"):
             continue
-        refuse_damaged(source)
         with np.load(source, allow_pickle=False) as archive:
             moved = phase_center_words(phase_center_move({
                 key: archive[key] for key in ("phase_reference", "phase_center_translation_json")
@@ -2882,7 +2881,6 @@ def prepare_feature_assembly(
     sources = capture_assembly_sources(request, cancel_check=cancel_check, progress_callback=progress_callback)
     rings_selected, pieces_selected = active_rings(request), active_pieces(request)
 
-    refuse_damaged(sources.base)
     with np.load(str(sources.base), allow_pickle=False) as archive:
         capacity_grid = {
             "frequencies_ghz": archive["frequencies"],

@@ -21,7 +21,7 @@ from .gaps import (
 )
 from .line_points import csv_kind
 from .pieces import placed_problem
-from .values import IN_USE, LINE_RESPONSE_DEFAULTS, in_words
+from .values import IN_USE, LINE_RESPONSE_DEFAULTS, damaged_response, in_words
 
 REVIEW = ("review", "")
 DIFFERENCES = {"difference", "parts only"}      # traits of a response that holds only what is added
@@ -1268,7 +1268,7 @@ class VehicleAssemblyUiMixin:
         pieces = [("piece", piece["name"]) for piece in self.model.values.pieces]
         for path in paths:
             name, summary = Path(path).name, response_summary(path)
-            if IN_USE in summary:
+            if IN_USE in summary or summary == damaged_response(path):
                 misfits.append(summary)
                 continue
             flat, solid = "Quantity: sigma_2d" in summary, "Quantity: sigma_3d" in summary
