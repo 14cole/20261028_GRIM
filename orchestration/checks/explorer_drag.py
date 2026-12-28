@@ -1,6 +1,6 @@
 """Files dragged out of a real Explorer window with the real mouse, and dropped on GRIM.
 
-    python explorer_drag.py CHECKOUT OUT [po] [assembly] [datasets]        PICTURES=folder  OWN=1
+    python explorer_drag.py CHECKOUT OUT [po] [assembly] [folders] [datasets]        PICTURES=folder  OWN=1
 
 GRIM stands at the left of the screen, and Explorer at the right with a folder of files. Windows itself says where each file stands
 (UI Automation). Then the mouse is pressed on it, moved over GRIM, and let go, once as it is and once with Shift held, where Explorer
@@ -10,6 +10,7 @@ that was moved. On Linux the same drags are only sent to the window, to try the 
 
 po          a material file on a block in the view, on a line, on All blocks, and on places where nothing takes it
 assembly    a body and its mesh, a part with its points
+folders     after "assembly", parts onto the folders of the parts list (UPD-186); not done unless it is asked for
 datasets    a result onto the list of datasets
 """
 import os
@@ -288,6 +289,52 @@ if 'assembly' in wanted_here:
             say(now != before and (folder / name).is_file() and 'False' not in now, f'{name} dragged {"with Shift" if shift else "as it is"} from Explorer onto the Assembly tab: {before!r} -> {now!r}, '
                 f'still in its folder: {(folder / name).is_file()}, {told}')
         screen_picture('after_assembly')
+    close(handle)
+
+if 'folders' in wanted_here:
+    folder, example = p.work / 'for_folders', p.tree / 'GRIM_Backend/assembly/example'
+    folder.mkdir()
+    for number, name in enumerate(('bolt_a.grim', 'bolt_b.grim', 'bolt_c.grim')):
+        held = dict(np.load(example / 'fastener.grim', allow_pickle=False))
+        held['rcs_complex'] = held['rcs_complex'] * (1.1 + number / 10)
+        with open(folder / name, 'wb') as file:
+            np.savez(file, **held)
+    window.main_tabs.setCurrentIndex([window.main_tabs.tabText(at).startswith('Assembly') for at in range(window.main_tabs.count())].index(True))
+    pause(1)
+    panel = window.feature_assembly_panel
+    for name in ('Fasteners', 'Upper'):
+        panel._change_folders(lambda folders: folders.add((name,)))
+    panel._change_folders(lambda folders: folders.add(('Fasteners', 'Size one')))
+    panel._refresh_vehicle_ui(); pause(.5)
+    table = panel.parts_table
+
+    def row_of(key):
+        # Where the row of a folder or a part is, to drop on.
+        at = next(row for row, (part, *_) in enumerate(panel._shown_rows) if part.key == key)
+        return on_screen_at(table.viewport(), table.visualItemRect(table.item(at, 1)).center())
+
+    handle, places = where_files_stand(folder, ['bolt_a.grim', 'bolt_b.grim', 'bolt_c.grim'])
+    say(len(places) == 3, f'Explorer shows the files: {places}')
+    if len(places) == 3:
+        for shift, name, key, goal in ((False, 'bolt_a.grim', ('folder', ('Upper',)), ('Upper',)), (True, 'bolt_b.grim', ('folder', ('Fasteners', 'Size one')), ('Fasteners', 'Size one'))):
+            dialogs, had = len(p.dialogs), {part.key for part in panel.vehicle_parts()}
+            look = (lambda: screen_picture('over_a_folder')) if shift else None
+            drag(places[name], [on_screen_at(table.viewport(), QPoint(60, 12)), row_of(key)], shift, look)
+            p.pump(lambda: not panel.job_is_running(), 40, 'the part')
+            pause(1)
+            new = [part.key for part in panel.vehicle_parts() if part.key not in had]
+            say(len(new) == 1 and panel.model.values.folders.of(new[0]) == goal and (folder / name).is_file(), f'{name} dragged {"with Shift" if shift else "as it is"} from Explorer onto {key[1]}: '
+                f'new {new} in {[panel.model.values.folders.of(each) for each in new]}, still in its folder: {(folder / name).is_file()}, {p.dialogs[dialogs:]}')
+        # One that is dropped on a part is the response of that part from then on.
+        before = [part.key for part in panel.vehicle_parts()]
+        drag(places['bolt_c.grim'], [on_screen_at(table.viewport(), QPoint(60, 12)), row_of(('piece', 'Bolt a'))])
+        p.pump(lambda: not panel.job_is_running(), 40, 'the response')
+        pause(1)
+        now = {part.key: Path(str(part.response)).name for part in panel.vehicle_parts()}
+        say(list(now) == before and now['piece', 'Bolt a'] == 'bolt_c.grim' and panel.model.values.folders.of(('piece', 'Bolt a')) == ('Upper',) and (folder / 'bolt_c.grim').is_file(),
+            f'bolt_c.grim dragged from Explorer onto the part Bolt a: {now}, still in its folder: {(folder / "bolt_c.grim").is_file()}')
+        screen_picture('after_folders')
+    panel._recipe_dirty = False
     close(handle)
 
 if 'datasets' in wanted_here:
