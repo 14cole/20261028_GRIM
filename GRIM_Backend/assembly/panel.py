@@ -974,7 +974,7 @@ if GUI_AVAILABLE:
             review_form = QFormLayout(review_group)
             review_form.setContentsMargins(0, 0, 0, 0)
             review_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
-            self.study_fields = {}
+            self.study_fields, self._study_said = {}, None
             study_group = QGroupBox("Frequencies and angles", review_content)
             study_form = QFormLayout(study_group)
             for key, label in (("study_frequencies_ghz", "Frequencies (GHz):"), ("study_azimuths_deg", "Azimuths (deg):"), ("study_elevations_deg", "Elevations (deg):")):
@@ -1851,18 +1851,33 @@ if GUI_AVAILABLE:
                     self.show_part(kind, instance[1])
                     break
 
-        def _study_changed(self) -> None:
-            try:
-                for key, control in self.study_fields.items():
+        def _pull_study(self) -> list[ValueError]:
+            """Take over the frequencies and angles; what is wrong with those that can't be read, which stay."""
+
+            problems = []
+            for key, control in self.study_fields.items():
+                try:
                     setattr(self.model.values, key, parse_study_samples(control.text()))
+                except ValueError as exc:
+                    problems.append(exc)
+            return problems
+
+        def _study_changed(self) -> None:
+            values = self.model.values
+            before = [getattr(values, key) for key in self.study_fields]
+            problems = self._pull_study()
+            if not problems or before != [getattr(values, key) for key in self.study_fields]:
                 self._mark_checks_stale()
-            except ValueError as exc:
-                self._show_error(exc)
+            if problems:
+                self._show_error(problems[0])
+                self._study_said = self.status_label.text()
+            elif self.status_label.text() == self._study_said:
+                self.status_changed.emit("")            # it is corrected
 
         def _pull_values(self) -> None:
             """Take over the form. What can't be read stays as it was, and is told once the rest is taken."""
 
-            values, problems = self.model.values, []
+            values, problems = self.model.values, self._pull_study()
 
             def take(key, read, wrong=""):
                 try:
@@ -1870,8 +1885,6 @@ if GUI_AVAILABLE:
                 except ValueError as exc:
                     problems.append(ValueError(wrong) if wrong else exc)
 
-            for key, control in self.study_fields.items():
-                take(key, lambda control=control: parse_study_samples(control.text()))
             values.base_grim = self.base_picker.path()
             values.output_grim = self.output_picker.path()
             values.coordinate_units = str(self.coordinate_units.currentData())

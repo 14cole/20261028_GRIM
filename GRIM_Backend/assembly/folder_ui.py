@@ -208,6 +208,8 @@ class PartFolderMixin:
 
         from PySide6.QtWidgets import QMenu
 
+        if self._folder_on_page is not None:        # the click ended the typing of a name, which counts first
+            self._rename_folder(self._folder_on_page, self.folder_name.text().strip())
         menu, folders = QMenu(self.parts_table), self.model.values.folders
         held, parts = self._movable()
         if held or parts:

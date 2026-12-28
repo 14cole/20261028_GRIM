@@ -1869,10 +1869,18 @@ class PanelGuidance(BuildFiles):
             panel.preview_button, panel.feature_selection_section, panel.tolerance_section, panel.checks_section)))
         panel.advanced_section.header.click()
 
+        # What can't be read leaves the check as it is, but not when another entry changes beside it.
+        for key, text, checked in (("study_elevations_deg", "x", True), ("study_azimuths_deg", "90", False)):
+            panel.study_fields[key].setText(text)
+            panel.study_fields[key].editingFinished.emit()
+            self.assertEqual(panel.validation_qa_label.text().startswith("✓"), checked)
+            self.assertIn("Study samples must be", panel.status_label.text())
+
         # Seen from the side alone, the line on top adds nothing. It is listed without opening anything.
         for key, text in (("study_azimuths_deg", "90"), ("study_elevations_deg", "0")):
             panel.study_fields[key].setText(text)
             panel.study_fields[key].editingFinished.emit()
+        self.assertEqual(panel.status_label.text(), "")
         panel.preview_button.click()
         self.wait()
         table = panel.problem_table
@@ -2383,6 +2391,15 @@ class PanelGuidance(BuildFiles):
             self.new_folder("NEW FOLDER", lambda: self.list_menu("Rename"))
             self.assertEqual((panel.status_label.text(), panel.folder_name.text()),
                              ("Another folder is already named NEW FOLDER.", "hardware"))
+            # A name that is still being typed counts before the menu that ends the typing.
+            self.click_row("Hardware")
+            panel.folder_name.setText("Small parts")
+            self.assertEqual(self.list_menu()["Move to"], ["No folder", "New folder"])
+            self.assertEqual(self.listed()[2:4], [">Small parts*", ">>hardware"])
+            panel.folder_name.setText("Hardware")
+            self.list_menu("New folder in it")
+            self.assertEqual(self.listed()[2:5], [">Hardware", ">>hardware", ">>New folder"])
+            self.list_menu("Remove folder")
             # Its parts stay when a folder is removed.
             self.click_row("Hardware")
             panel.remove_part_button.click()
