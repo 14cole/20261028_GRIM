@@ -560,8 +560,8 @@ class RangeStatistics(unittest.TestCase):
         self.addCleanup(page.deleteLater)
 
         def averages(built, stored):
-            curves = [(WHOLE, "Whole vehicle", built, decibels(pattern(built))),
-                      (("variant", "other"), "other", stored, decibels(pattern(stored)))]
+            curves = [(WHOLE, "Whole vehicle", built, pattern(built)[None]),
+                      (("variant", "other"), "other", stored, pattern(stored)[None])]
             page._last_result = dict(axes=(built, None, None, None), curves=curves, errors=[])
             page._collect(True)
             return [row["statistics"] and row["statistics"]["average"] for row in page._rows]
@@ -592,7 +592,7 @@ class RangeStatistics(unittest.TestCase):
         stored = np.arange(14_400) / 40.0
         built = stored[::2]
         page._last_result = dict(axes=(built, None, None, None), errors=[], curves=[
-            (WHOLE, "Whole vehicle", built, np.zeros(7_200)), (BODY, "Body", stored, np.arange(14_400) % 2 * 10.0)])
+            (WHOLE, "Whole vehicle", built, np.ones((1, 7_200))), (BODY, "Body", stored, 10.0 ** (np.arange(14_400) % 2)[None])])
         tracemalloc.start()
         self.addCleanup(tracemalloc.stop)
         page._collect(True)
@@ -616,12 +616,12 @@ class RangeStatistics(unittest.TestCase):
         azimuths = np.arange(0.0, 360.0, 45.0)
 
         def show(**strengths):
-            fields = [(("point", name), np.full(8, value, complex)) for name, value in strengths.items()]
+            fields = [(("point", name), np.full((1, 8), value, complex)) for name, value in strengths.items()]
             power = 4 * np.pi * np.abs(sum(field for _key, field in fields)) ** 2
             page._show(dict(
                 axes=(azimuths, np.zeros(1), np.ones(1), np.array(["VV"])), selected=(1.0, 0.0, "VV"),
-                curves=[(WHOLE, "Whole vehicle", azimuths, decibels(power))], errors=[],
-                shares=dict(azimuths=azimuths, fields=fields, known=None)))
+                cuts=[(1.0, 0.0)], curves=[(WHOLE, "Whole vehicle", azimuths, power)], errors=[],
+                shares=dict(azimuths=azimuths, fields=fields)))
             return [row["label"] for row in page._rows[1:]], {row["label"] for row in page._rows[1:] if row["shown"]}
 
         self.assertEqual(show(a=4, b=3, c=2, d=1), (["a", "b", "c", "d"], {"a", "b", "c"}))
@@ -3814,6 +3814,7 @@ class PanelGuidance(BuildFiles):
             rows = {row[0]: row[1:] for row in self.table()}
             self.assertEqual([row[0] for row in self.table()][0], "Whole vehicle")
             self.assertEqual(set(rows), {"Whole vehicle", "Body", "button", "seam", "All added parts"})
+            self.assertEqual((results.frequency.findText("All"), results.elevation.findText("All")), (-1, 0))
             # Another cut and the angles around +y, which is at azimuth 0 here.
             results.elevation.setCurrentIndex(results.elevation.findData(20.0))
             self.wait()
@@ -3886,6 +3887,76 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(panel.clear_all())
         self.assertEqual(self.table(), [])
         self.assertIn("Build the vehicle", results.status.text())
+
+    def test_results_over_all_frequencies_and_elevations(self):
+        """The table counts every sample of the files, and the plot shows their average."""
+        panel, results, page = self.panel, self.results, self.workspace.interference_page
+
+        def and_weaker(payload):
+            """At a second frequency."""
+            payload["frequencies"] = np.array([3.0, 3.2])
+            for key, share in (("rcs_amp_real", 0.5), ("rcs_amp_imag", 0.5), ("rcs_power", 0.25), ("rcs_phase", 1.0)):
+                payload[key] = np.concatenate([payload[key], share * payload[key]], axis=2)
+
+        self.body_and_mesh()
+        self.pick(panel.base_picker, self.rewrite(self.dir / "body.grim", "two.grim", and_weaker))
+        seam = load(self.dir / "seam.grim")
+        field = np.linspace(0.2, 1.0, len(seam["azimuths"]))[:, None] * [1.0, 3.0]
+        write_line_response(self.dir / "seam.grim", seam["azimuths"], [3.0, 3.2], field, 0.5j * field)
+        self.add_seam()
+        panel.build_button.click()
+        self.wait()
+        total = Path(results._paths[-1][2])
+
+        def sigma(path):
+            stored = load(path)
+            return 4 * np.pi * np.abs(amplitude(stored)[..., list(stored["polarizations"]).index("VV")]) ** 2
+        whole, body = sigma(total), sigma(self.dir / "two.grim")
+        azimuths, elevations = np.arange(0.0, 360.0, 30.0), [-20.0, 0.0, 20.0]
+        for frequency, elevation, sector in ((None, None, "All angles"), (3.2, None, "+x"), (None, 20.0, "+x")):
+            with self.subTest(frequency, elevation=elevation, sector=sector):
+                for combo, value in ((results.frequency, frequency), (results.elevation, elevation)):
+                    combo.setCurrentIndex(0 if value is None else combo.findData(value))
+                    self.wait()
+                results.sector.setCurrentText(next(
+                    results.sector.itemText(i) for i in range(results.sector.count())
+                    if results.sector.itemText(i).startswith(sector)))
+                at = (slice(None) if elevation is None else [elevations.index(elevation)],
+                      slice(None) if frequency is None else [[3.0, 3.2].index(frequency)])
+                seen = np.isin(azimuths, (240.0, 270.0, 300.0)) if sector == "+x" else np.full(12, True)
+                vehicle, alone = whole[:, at[0]][:, :, at[1]], body[:, at[0]][:, :, at[1]]
+                rows = {row[0]: row[1:] for row in self.table()}
+                chosen = vehicle[seen]
+                self.assertEqual(rows["Whole vehicle"][:4], [
+                    f"{decibels(chosen.max()):.1f}", f"{azimuths[seen][np.argmax(chosen.max(axis=(1, 2)))]:g}",
+                    f"{decibels(chosen.mean()):.1f}", f"{decibels(np.median(chosen)):.1f}"])
+                self.assertEqual(rows["Body"][2], f"{decibels(alone[seen].mean()):.1f}")
+                self.assertEqual(rows["seam"][4], f"{decibels(alone[seen].mean() / chosen.mean()):+.1f}")
+                self.assertEqual(results.axes.get_ylabel(), "Average RCS (dBsm)")
+                drawn = next(line for line in results.axes.lines if line.get_label() == "Whole vehicle")
+                np.testing.assert_allclose(drawn.get_ydata(), decibels(vehicle.mean(axis=(1, 2))), atol=1e-4)
+                # The Interference page is about one sample: where the vehicle returns the most.
+                place = np.unravel_index(np.argmax(vehicle), vehicle.shape)
+                self.assertEqual((page.azimuth.value(), page.sample.text()), (
+                    azimuths[place[0]], f"{np.array([3.0, 3.2])[at[1]][place[2]]:g} GHz, "
+                                        f"elevation {np.array(elevations)[at[0]][place[1]]:g}°, VV"))
+                self.assertEqual(page.table.item(0, 1).text(), f"{decibels(vehicle.max()):.1f}")
+        # The table can be saved, with what it was taken over.
+        saved = self.dir / "out.csv"
+        saved.touch()
+        with mock.patch.object(QFileDialog, "getSaveFileName", return_value=(str(saved), "")) as asked:
+            with self.refused("out.csv"):
+                results.save_table.click()
+            self.assertIn("out.csv can't be opened now.", results.status.text())
+            results.save_table.click()
+        self.assertEqual(Path(asked.call_args.args[2]), total.with_name(f"{total.stem}_results.csv"))
+        with open(saved, encoding="utf-8-sig", newline="") as stream:
+            header, *rows = csv.reader(stream)
+        self.assertEqual(header[:2] + header[-5:], [
+            "Part", "Peak (dBsm)", "GHz", "Elevation (°)", "Pol", "Angles from (°)", "Angles to (°)"])
+        self.assertEqual(rows, [[*row, "All", "20.0", "VV", "225", "315"] for row in self.table()])
+        self.assertTrue(panel.clear_all())
+        self.assertFalse(results.save_table.isEnabled())
 
     def test_results_plot_follows_the_check_marks_and_the_theme(self):
         from GRIM_Backend.ui.palette import APPLICATION_PALETTES
@@ -4123,6 +4194,13 @@ class PanelGuidance(BuildFiles):
                     self.assertEqual((results.polarization.currentText(), results._last_result["errors"]),
                                      (polarization, []))
                     self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "seam", "All added parts"})
+                    drawn = {}
+                    for each in ("-20.0", "20.0", "All", "0.0"):
+                        results.elevation.setCurrentText(each)
+                        self.wait()
+                        self.assertEqual(results._last_result["errors"], [])
+                        drawn[each] = np.nan_to_num(10 ** (results.axes.lines[0].get_ydata() / 10))
+                    np.testing.assert_allclose(drawn.pop("All"), np.mean(list(drawn.values()), axis=0), rtol=1e-6)
                     page = self.workspace.interference_page
                     self.assertEqual({page.table.item(row, 0).text() for row in range(page.table.rowCount())},
                                      {"Whole vehicle", "Body", "seam"})
