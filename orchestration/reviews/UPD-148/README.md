@@ -2,7 +2,7 @@
 
 - **Versions:** `5813c4b3` (UPD-148) and `f9a27bfb` (UPD-151), from the Assembly session. The owner approved both, the session says.
 
-**State: right in all checks. They go into `main` together with UPD-153 to 156, as they are on one branch.**
+**State: right, and merged into `main` as `6abb069d` and `ee2723c9`.**
 
 ## What is new
 

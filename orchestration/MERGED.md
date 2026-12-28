@@ -2,6 +2,15 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-159 | **Assembly** · Assembly, PO Solver: code for older files and older ways of working removed | [`02019cb3`](https://github.com/14cole/20261028_GRIM/commit/02019cb3b8c0e42160a3b445a039d8ce9b0da4b0) | 2026-12-28 |
+| UPD-158 | **Plotting, ISAR** · I/Q views: nearly equal runs are drawn at once | [`bd45c324`](https://github.com/14cole/20261028_GRIM/commit/bd45c3241824649a4526034e403203cccacbf09c) | 2026-12-28 |
+| UPD-157 | **PPT** · PPT: GRIM starts although a small file of pywin32 is damaged | [`0ac24b12`](https://github.com/14cole/20261028_GRIM/commit/0ac24b1264d7ce55521cdbafe4844158e0028177) | 2026-12-28 |
+| UPD-156 | **Assembly** · PO Solver and GHOST's round-body solver: faster, same results | [`c1dce628`](https://github.com/14cole/20261028_GRIM/commit/c1dce6286bdecfc411b90af47cc124dff0145589) | 2026-12-28 |
+| UPD-155 | **Assembly** · Assembly: says when GHOST solved a part lying on its side, and offers to stand it up | [`0adfe0b9`](https://github.com/14cole/20261028_GRIM/commit/0adfe0b97c18da1e10816dea483dace815ec8e63) | 2026-12-28 |
+| UPD-154 | **Assembly** · Assembly and PO Solver: way back from Checks and options, mesh normals to see, shadowing by default, examples | [`0adfe0b9`](https://github.com/14cole/20261028_GRIM/commit/0adfe0b97c18da1e10816dea483dace815ec8e63) | 2026-12-28 |
+| UPD-153 | **Assembly** · Assembly: a fin without thickness has two sides | [`0adfe0b9`](https://github.com/14cole/20261028_GRIM/commit/0adfe0b97c18da1e10816dea483dace815ec8e63) | 2026-12-28 |
+| UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`ee2723c9`](https://github.com/14cole/20261028_GRIM/commit/ee2723c909476cc10f83395b1b9e6096efa577b9) | 2026-12-28 |
+| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`6abb069d`](https://github.com/14cole/20261028_GRIM/commit/6abb069d451247be8199435949aa3e44b2ee717b) | 2026-12-28 |
 | UPD-152 | **Plotting, ISAR** · Plotting: with Hold, the slider's curve keeps one color of its own | [`a0f7670f`](https://github.com/14cole/20261028_GRIM/commit/a0f7670faa1755b034f104ea552c2b92883747c3) | 2026-12-27 |
 | UPD-150 | **Plotting, ISAR** · Plotting: with Hold, the slider never removes a held curve | [`4f130a06`](https://github.com/14cole/20261028_GRIM/commit/4f130a06c7672aa7e43860d8af69c9906f8e1355) | 2026-12-27 |
 | UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`bf1d9aa1`](https://github.com/14cole/20261028_GRIM/commit/bf1d9aa1449e4937e8d154b8972492578fa8df53) | 2026-12-27 |

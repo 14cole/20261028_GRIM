@@ -2,7 +2,7 @@
 
 - **Version:** `6cdbea88`, from the Plotting session. It answers [my finding](../iq_legend/README.md).
 
-**State: right, and merged into `main` as `@158@`.**
+**State: right, and merged into `main` as `bd45c324`.**
 
 ## What is new
 

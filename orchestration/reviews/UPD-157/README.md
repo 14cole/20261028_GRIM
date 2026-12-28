@@ -2,7 +2,7 @@
 
 - **Version:** `0647a19b`, from the PPT session. It answers [my finding](../start_on_windows/README.md).
 
-**State: right, and merged into `main` as `@157@`.**
+**State: right, and merged into `main` as `0ac24b12`.**
 
 ## What is new
 

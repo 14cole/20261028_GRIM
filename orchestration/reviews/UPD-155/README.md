@@ -2,7 +2,7 @@
 
 - **Version:** `c1287cfb`, corrected in `4d3add91`, from the Assembly session. The owner asked for the message and for a box that is not checked by itself.
 
-**State: right, and merged into `main` as `@153@`.**
+**State: right, and merged into `main` as `0adfe0b9`.**
 
 ## What is new
 

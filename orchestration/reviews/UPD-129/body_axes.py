@@ -153,7 +153,7 @@ with step('a body from a SENTRi table'):
     side = ((.05, -.45, .1), (.15, -.2, .1), (.08, .12, .1))
     write_lines('side.csv', line_rows('joint', 'seam', side, [UP] * 3))
     built('SENTRi, parts on both sides', 's0.grim', 90., nose_azimuth_deg=None, mirrored=True, joint=side, line_locations_csv='side.csv',
-          point_response_settings={kind: dict(one_sided=True, mirror=True) for kind in ('ball', 'wire')}, line_response_settings={'seam': dict(mirror=True)})
+          point_response_settings={kind: dict(one_sided=True, mirror='x') for kind in ('ball', 'wire')}, line_response_settings={'seam': dict(mirror='x')})
 
 with step('the SENTRi body after operations in Plotting'):
     whole, one = RcsGrid.load(str(p.work / 's0.grim')), RcsGrid.load(str(p.work / 's0.grim'))

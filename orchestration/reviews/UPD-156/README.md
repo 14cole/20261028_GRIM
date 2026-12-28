@@ -1,8 +1,8 @@
 # UPD-156: the PO Solver and GHOST's solver for round bodies are faster, with the same results
 
-- **Version:** `932efc1a`, corrected in `6eb5012f` and `LASTCOMMIT`, from the Assembly session. The owner approved it, the session says.
+- **Version:** `932efc1a`, corrected in `6eb5012f` and `61574842`, from the Assembly session. The owner approved it, the session says.
 
-**State: right, and merged into `main` as `@156@`.**
+**State: right, and merged into `main` as `c1dce628`.**
 
 ## What is new
 
@@ -23,7 +23,17 @@
 | A process ended from outside at the worst moments, and at 50 random ones ([killed_again.py](killed_again.py)) | every run ends with the right result, on both Windows versions and on Linux |
 | In the window: solve, cancel at seven moments, replace an older file, three runs in a row, plots in the meantime, GRIM closed at four moments ([in_window.py](in_window.py)) | right on Linux and Windows. The window never stands still for more than 0.2 s, an older file stays until the new one is complete |
 
-TIMES
+Times in the window, on 4 cores, with the example rocket at 10 GHz and 360 azimuths ([in_window.py](in_window.py)):
+
+| | `main` before | Now |
+| --- | --- | --- |
+| Elevation 0 | 31.6 s | 4.1 s |
+| Elevations 0, 5 and 10 deg | 102 s | 11.1 s |
+| Elevations 0 to 10 deg in steps of 1 deg | 371 s | 40.2 s |
+| 21 frequencies from 8 to 12 GHz | 67.8 s | 14.4 s |
+| Solved as a round body with GHOST | 77.1 s | 29.3 s |
+
+The time that the tab tells before a run fits, too: the runs took between 0.7 and 1.0 of it.
 
 ## Corrected on the way
 
@@ -34,4 +44,12 @@ TIMES
 
 ## Tests
 
-TESTS
+The nine updates UPD-148, 151 and 153 to 159 were tested together, as they are in `main` now.
+
+| | Result |
+| --- | --- |
+| Complete run on Linux | 96 of 96 files, 1,127 tests, 46 of them new. All 2,309 recorded results are the same as before |
+| Complete run on Windows | 82 of 82 test files, 14 of 14 probes |
+| GHOST's folder alone on Windows, with Python 3.13 | 457 tests right |
+| Random use of the whole window on Windows | 8,961 actions without an error |
+| The shares of a long run, with processes ended from outside, on Windows 10 and 11 ([on_windows.py](on_windows.py), [on_windows_killed.py](on_windows_killed.py), [on_windows_started.py](on_windows_started.py)) | right on both |

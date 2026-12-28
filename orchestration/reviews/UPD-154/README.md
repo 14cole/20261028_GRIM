@@ -2,7 +2,7 @@
 
 - **Version:** `9068b682`, corrected in `4d3add91`, from the Assembly session. The owner asked for it.
 
-**State: right, and merged into `main` as `@153@`.**
+**State: right, and merged into `main` as `0adfe0b9`.**
 
 ## What is new
 
