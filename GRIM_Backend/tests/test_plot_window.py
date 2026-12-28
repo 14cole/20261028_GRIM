@@ -2445,6 +2445,21 @@ class PhaseAnalysisLegend(WindowTestCase):
         self.assertEqual(ax.get_legend().get_title().get_text(), "HH, azimuth=0 deg,\nelevation=0 deg")
         self.assert_beside(ax)
 
+    def test_no_place_in_the_plot_is_looked_for(self):
+        """It took minutes for runs that are almost equal, around which the guide circles are very large."""
+        self.runs(["first", "second"], spread=1e-13)
+        with patch("matplotlib.legend.Legend._find_best_position", return_value=(0.0, 0.0)) as search:
+            for view in self.VIEWS:
+                with self.subTest(view):
+                    self.assert_beside(self.show_view(view))
+                    for _click in range(2):
+                        self.window.chk_plot_legend.click()
+                        self.window.plot_canvas.draw()
+                    self.window.resize(self.window.width(), self.window.height() - 20)
+                    self.settle()
+                    self.window.plot_canvas.draw()
+                    search.assert_not_called()
+
     def test_a_single_trajectory_has_one_on_request(self):
         self.runs(["first"])
         ax = self.show_view("I/Q trajectory")

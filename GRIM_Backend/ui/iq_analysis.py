@@ -611,6 +611,10 @@ class IQController:
         """Show the legend, or keep how it is to look for when the Legend button is switched on."""
         ax._grim_legend_from = 1
         options = ax._grim_legend_options = {"fontsize": "small"}
+        if ax is self.iq_axes:
+            # The layout moves it beside the plot. Without a place, Matplotlib first looks for the best one in the plot.
+            # That takes minutes if the guide circles are much larger than the plot, as for runs that are almost equal.
+            options["loc"] = "upper right"
         if ax is self.iq_axes and self.mode in {"iq", "iq_compare", "iq_repeat"}:
             head = legend_head(shared_and_own(tuple(self._labels))[0])
             options.update(title=head, title_fontsize="small", alignment="left")
