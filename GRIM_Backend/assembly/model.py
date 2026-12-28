@@ -25,7 +25,6 @@ import json
 import math
 import os
 from pathlib import Path
-import struct
 from typing import Any, Callable, Iterable, Mapping
 import zipfile
 import zlib
@@ -52,11 +51,6 @@ UNIT_ABBREVIATIONS = {
     "meters": "m",
     "feet": "ft",
 }
-
-# Keep the always-visible trade-study status readable for large fastener sets.
-# The complete disabled-ID list remains available through the explicit copy
-# action next to the summary.
-FEATURE_SELECTION_DISPLAY_ID_LIMIT = 8
 
 FEATURE_RECIPE_SCHEMA = "grim.feature-assembly-recipe"
 FEATURE_RECIPE_VERSION = 13
@@ -437,6 +431,7 @@ from GRIM_Backend.assembly.gaps import normalize_rings, ring_files, ring_problem
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files, piece_problem
 from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues,
+    damaged_response,
     normalize_response_settings,
     parse_body_turn,
 )
@@ -476,8 +471,7 @@ def _response_summary_cached(path, size, modified):
     estimate = mesh_estimate_record(fields.get(MESH_ESTIMATE_KEY))
     if estimate is not None:
         from GRIM_Backend.po.calculation.mesh_estimate import what_is_counted
-        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {what_is_counted(estimate)}. "
-                     "An estimate, not a full-wave result.")
+        parts.append(f"{_ESTIMATED} {estimate.get('mesh', '')}: {what_is_counted(estimate)}.")
     for key, label, unit in (("frequencies", "Frequency", " GHz"), ("azimuths", "Azimuth", "°"), ("elevations", "Elevation", "°")):
         values = np.asarray(fields.get(key, []), float).ravel()
         if len(values):
@@ -522,6 +516,8 @@ def response_summary(path, *, base_dir=None):
             summary += f"\nLibrary host: {host.get('material', 'missing')}; stack: {host.get('stack_id', 'unspecified')}"
             summary += f"\nFootprint radius: {envelope.get('footprint_radius_m', 'missing')} m; validation: {manifest.get('validation', {}).get('status', 'missing')} (source declaration; checked before building)"
         return summary
+    except zipfile.BadZipFile:
+        return damaged_response(path)
     except Exception as exc:
         return "Response summary unavailable: "+str(exc)
 
@@ -995,12 +991,12 @@ def _preflight_base_grim_zip(
                 with suppress(ValueError):  # Preparing the build reports an unreadable axis.
                     polarizations = tuple(map(str, np.load(io.BytesIO(
                         archive.read(members["polarizations"])), allow_pickle=False).ravel()))
-    except (OSError, EOFError, MemoryError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error) as exc:
+    except (OSError, EOFError, MemoryError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error):
         return BaseGrimPreflight(
             False,
             False,
             False,
-            f"Invalid GRIM container: {exc}",
+            damaged_response(path),
         )
     missing = sorted(_BASE_GRIM_REQUIRED_KEYS - keys) + _missing_base_grim_samples(keys)
     if missing:
@@ -1098,65 +1094,6 @@ def preflight_base_grim(
         return BaseGrimPreflight(
             False, False, False, f"Clean-body preflight failed: {exc}"
         )
-
-
-@lru_cache(maxsize=64)
-def _surface_mesh_triangle_hint_cached(
-    resolved_path: str,
-    size: int,
-    mtime_ns: int,
-) -> tuple[int, bool]:
-    """Read only a mesh header; return (triangle hint, exact)."""
-
-    del mtime_ns
-    path = Path(resolved_path)
-    try:
-        if path.suffix.casefold() in {".facet", ".fac"}:
-            with path.open("r", encoding="utf-8-sig") as stream:
-                for raw in stream:
-                    text = raw.split("#", 1)[0].strip()
-                    if not text:
-                        continue
-                    tokens = text.split()
-                    if len(tokens) != 2:
-                        return 0, False
-                    facets = int(tokens[1])
-                    # A facet is a triangle or quad; two triangles per declared
-                    # facet is a safe pre-validation upper hint.
-                    return max(0, 2 * facets), False
-            return 0, False
-        if path.suffix.casefold() == ".stl" and size >= 84:
-            with path.open("rb") as stream:
-                header = stream.read(84)
-            if len(header) != 84:
-                return 0, False
-            triangles = int(struct.unpack("<I", header[80:84])[0])
-            if 84 + 50 * triangles == size:
-                return max(0, triangles), True
-    except (OSError, UnicodeError, ValueError, struct.error):
-        return 0, False
-    return 0, False
-
-
-def surface_mesh_triangle_hint(
-    value: Any,
-    *,
-    base_dir: Any = None,
-) -> tuple[int, bool]:
-    """Return a cheap triangle-count hint without loading mesh coordinates."""
-
-    if not _clean_path(value):
-        return 0, False
-    try:
-        path = _resolved_user_path(value, base_dir=base_dir)
-        if not path.is_file():
-            return 0, False
-        stat = path.stat()
-        return _surface_mesh_triangle_hint_cached(
-            str(path.resolve()), int(stat.st_size), int(stat.st_mtime_ns)
-        )
-    except OSError:
-        return 0, False
 
 
 def _axis_size(value: Any) -> int:
@@ -1702,20 +1639,6 @@ class FeatureAssemblyFormModel:
         return None if cache is None else cache.plan
 
     @property
-    def enabled_line_segment_count(self) -> int:
-        """Segments in use, those of mirror images included."""
-
-        enabled = self.enabled_line_ids
-        if enabled is None:
-            return int(self._line_segment_count)
-        selected, mirrored = set(enabled), set(self.mirrored_instance_ids("line"))
-        return sum(
-            int(segment_count) * (2 if line_id in mirrored else 1)
-            for line_id, _dataset_id, segment_count in self._line_instances
-            if line_id in selected
-        )
-
-    @property
     def enabled_point_placement_ids(self) -> tuple[str, ...] | None:
         if not self._point_instances:
             return None
@@ -1831,64 +1754,6 @@ class FeatureAssemblyFormModel:
         self.values.excluded_point_placement_ids = points
         self.values.excluded_line_ids = lines
         self.invalidate_prepared_plan()
-
-    def feature_selection_summary(
-        self, *, max_disabled_ids_per_kind: int | None = None
-    ) -> str:
-        """Describe exact membership, optionally shortening displayed ID lists.
-
-        The default is deliberately lossless for logs, the clipboard action,
-        and headless callers. The GUI passes a small limit only to its
-        always-visible label so a large fastener trade study does not become a
-        wall of text.
-        """
-
-        if max_disabled_ids_per_kind is not None:
-            max_disabled_ids_per_kind = int(max_disabled_ids_per_kind)
-            if max_disabled_ids_per_kind < 0:
-                raise ValueError("Disabled-ID summary limit must be non-negative.")
-
-        def disabled_text(kind: str, identifiers: Iterable[str]) -> str:
-            ordered = sorted(str(value) for value in identifiers)
-            if (
-                max_disabled_ids_per_kind is None
-                or len(ordered) <= max_disabled_ids_per_kind
-            ):
-                return f"{kind}=[" + ", ".join(ordered) + "]"
-            visible = ordered[:max_disabled_ids_per_kind]
-            omitted = len(ordered) - len(visible)
-            prefix = ", ".join(visible)
-            if prefix:
-                prefix += ", "
-            return (
-                f"{kind}=[{prefix}… +{omitted} more]"
-                " (use Copy full selection)"
-            )
-
-        point_total = len(self._point_instances)
-        line_total = len(self._line_instances)
-        point_enabled = self.enabled_point_placement_ids
-        line_enabled = self.enabled_line_ids
-        summary = (
-            f"Enabled spatial features: {len(point_enabled or ())}/{point_total} "
-            f"point placement(s), {len(line_enabled or ())}/{line_total} line "
-            "path(s). Disabled features remain in the parsed configuration but "
-            "are omitted from preview, validation, response loading, and build."
-        )
-        disabled_parts = []
-        if self.values.excluded_point_placement_ids:
-            disabled_parts.append(disabled_text(
-                "point", self.values.excluded_point_placement_ids
-            ))
-        if self.values.excluded_line_ids:
-            disabled_parts.append(disabled_text(
-                "line", self.values.excluded_line_ids
-            ))
-        if disabled_parts:
-            return summary + " Disabled IDs: " + "; ".join(disabled_parts) + "."
-        if point_total or line_total:
-            return summary + " All parsed spatial features are enabled."
-        return summary + " Refresh a placement CSV to populate the hierarchy."
 
     def clear_feature_selection(self, kind: str | None = None) -> None:
         normalized = None if kind is None else str(kind).strip().lower()

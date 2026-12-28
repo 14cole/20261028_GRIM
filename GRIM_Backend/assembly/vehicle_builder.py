@@ -327,7 +327,6 @@ class VehicleBuilderMixin:
     def clear_all(self):
         """Start an empty vehicle without modifying any source or output file."""
         from PySide6.QtCore import QSignalBlocker
-        from .model import AssemblyWorkEstimate
         from .values import FeatureAssemblyValues
 
         # A finished thread may still have queued results awaiting delivery.
@@ -347,8 +346,8 @@ class VehicleBuilderMixin:
         # Do not pull/validate the old form: starting again must also recover from
         # malformed entries. Suppress intermediate signals and preview jobs.
         sections = (self.body_more_section, self.feature_selection_section,
-                    self.advanced_section, self.readiness_section, self.study_section,
-                    self.model_scope_section, self.record_notes_section, self.preview_guide)
+                    self.advanced_section, self.tolerance_section, self.checks_section,
+                    self.record_notes_section)
         # Block only stable controls: mapping-row children are deleted while
         # clearing their tables and must not be retained by QSignalBlocker.
         controls_to_block = (
@@ -399,7 +398,6 @@ class VehicleBuilderMixin:
             self._surface_binding_error = ""
             self._surface_dimensions_key = None
             self._surface_dimensions_text = ""
-            self._current_work_estimate = AssemblyWorkEstimate(available=False)
             self.membership_notice.clear()
             self.membership_notice.hide()
             self._clear_validation_qa("Not checked yet.")
