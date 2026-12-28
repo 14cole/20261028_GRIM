@@ -69,6 +69,25 @@
       ]
     },
     {
+      "path": "ghost_backend/twod/assembly/native/libghost_rays.so",
+      "bytes": 6616,
+      "sha256": "e1107ebdeffa75631a530eefa614075679f4e68ab87c040af7f8e72b077696a2",
+      "source": "ghost_backend/twod/assembly/native/rays.c",
+      "source_sha256": "6b95a4a9a1bc5732e143e0c5d2f933d832e1912a8871056439a5c328809b6391",
+      "required_exports": [
+        "ghost_rays_clear",
+        "ghost_rays_nearest"
+      ],
+      "needed_libraries": [
+        "libc.so.6"
+      ],
+      "required_symbol_versions": [
+        "GLIBC_2.2.5"
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-linux-gnu.2.28 -march=x86_64",
+      "vector_dispatch": "SSE2 baseline"
+    },
+    {
       "path": "ghost_backend/twod/assembly/native/libghost_fmm_passes.so",
       "bytes": 29368,
       "sha256": "370ce5004ec2dbc0f195f06677b4311a8e7235c6fdcd28045b7effe4be995b82",

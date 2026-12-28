@@ -33,6 +33,7 @@ from ghost_backend.geometry import triangle_tree
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
 from ghost_backend.geometry.occlusion import Occluder
 from ghost_backend.io.grim import _save_grim_npz
+from ghost_backend.twod.assembly.native import rays as native_rays
 
 GHZ = 3.0
 LINE_HEADER = (
@@ -2469,6 +2470,35 @@ class SurfaceSearch(unittest.TestCase):
                 lambda point, tris: tested.append(len(tris)) or test(point, tris))):
             surface.nearest(points)
         self.assertLess(sum(tested), 12 * len(points))
+
+    @unittest.skipUnless(native_rays.available(), "the ray library is for 64-bit Windows and Linux")
+    def test_rays_in_the_library_equal_those_in_numpy(self):
+        triangles, rng = scattered_triangles(400), np.random.default_rng(8)
+        sheet = np.array([[[0, 0, 0], [1, 0, 0], [0, 1, 0]], [[1, 0, 0], [1, 1, 0], [0, 1, 0]]], float)
+        both_sides = np.concatenate([sheet[:, ::-1] + [0, 0, 1e-8], sheet, sheet + [0, 0, 1.0]])
+        for mesh in (triangles, both_sides, box(), sheet[:1]):
+            occluder, count = Occluder(mesh), 3000
+            # Aimed at places on the mesh, some of them on an edge or corner, some along an axis.
+            weight = rng.dirichlet(np.ones(3), count)
+            weight[:300], weight[300:600] = (0.5, 0.5, 0.0), (1.0, 0.0, 0.0)
+            look = rng.normal(size=(count, 3))
+            look[::3] = np.eye(3)[rng.integers(3, size=1000)] * rng.choice([-1.0, 1.0], (1000, 1))
+            look /= np.linalg.norm(look, axis=1)[:, None]
+            start = np.einsum("ni,nij->nj", weight, mesh[rng.integers(len(mesh), size=count)])
+            start -= rng.choice([0.0, 1.0], (count, 1)) * rng.random((count, 1)) * look * occluder.diag
+            found = []
+            for native in (True, False):
+                with mock.patch.object(native_rays, "ENABLED", native):
+                    found.append((occluder._rays_clear(start, look, occluder.bias, None),
+                                  *occluder.nearest(start, look, occluder.bias)))
+            (clear, face, reach), (clear_, face_, reach_) = found
+            np.testing.assert_array_equal(clear, clear_)
+            np.testing.assert_array_equal(np.isfinite(reach), ~clear)
+            np.testing.assert_allclose(reach, reach_, rtol=0.0, atol=1e-10 * occluder.diag)
+            # On an edge the rounding may choose between the triangles there.
+            self.assertGreater(np.mean(face == face_), 0.95)
+        with self.assertRaises(InterruptedError):
+            occluder.nearest(start, look, 0.0, lambda: True)
 
     def test_shadows_equal_testing_every_triangle(self):
         triangles, rng = scattered_triangles(120), np.random.default_rng(6)

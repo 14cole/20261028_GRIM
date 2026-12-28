@@ -7,8 +7,10 @@ from typing import NamedTuple
 
 import numpy as np
 
+from GRIM_Backend.po.calculation.look_workers import WORTH_SECONDS
 from ghost_backend.assembly.line_expansion import C0
 
+_LOOKS = 8          # that are timed
 _TRIED = (1, 17)    # numbers of frequencies that are timed
 
 
@@ -25,16 +27,22 @@ def in_words(seconds):
 
 
 class Speed(NamedTuple):
-    """Seconds that an estimate takes on this computer."""
+    """Seconds that an estimate takes on one processor of this computer, which has ``cores``."""
 
     start: float
     frequency: float
     look: float
     look_and_frequency: float
+    cores: int = 1
 
     def seconds(self, looks, frequencies):
-        return self.start + frequencies * self.frequency + looks * (
-            self.look + frequencies * self.look_and_frequency)
+        """How long the run takes, with all of them."""
+        alone = looks * (self.look + frequencies * self.look_and_frequency)
+        # Threads take turns for the most part. Processes do not, and start in about a second.
+        spent = alone / min(self.cores, 1.5)
+        if spent > WORTH_SECONDS:
+            spent = min(spent, 1.0 + alone / self.cores)
+        return self.start + frequencies * self.frequency + spent
 
 
 def shape_of(mesh_cad, *, cancel_check=None):
@@ -49,28 +57,27 @@ def measured_speed(shape, *, coated=False, bounces=None, cancel_check=None):
     """Try some looks around a shape, in bare metal or ``coated`` all over, with this many
     ``bounces`` (None: all). Neither its units nor the frequencies matter for this."""
     from GRIM_Backend.po.calculation.mesh_estimate import MeshBody
-    from ghost_backend.execution.options import fresh_cpu_budget
+    from ghost_backend.execution.options import fresh_cpu_budget, physical_core_count
 
     begun = time.perf_counter()
     body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
     start = time.perf_counter() - begun
-    workers = max(1, fresh_cpu_budget(interactive=True))
-    looks = 2 * max(4, workers)
-    turn = 2.0 * math.pi * (np.arange(looks) + 0.3) / looks
+    turn = 2.0 * math.pi * (np.arange(_LOOKS) + 0.3) / _LOOKS
     # Every other one from above, where the radar sees more of the skin.
-    up = np.radians(20.0) * (np.arange(looks) % 2)
+    up = np.radians(20.0) * (np.arange(_LOOKS) % 2)
     around = np.stack([np.sin(up), np.cos(up) * np.sin(turn), np.cos(up) * np.cos(turn)], axis=1)
 
     def spent(directions, count):
         band = np.linspace(40.0, 50.0, count) * C0 / shape.extent / 1e9
         begun = time.perf_counter()
         body.fields(directions, band, impedance=np.full(count, 0.5 + 0.5j) if coated else None,
-                    looks_at_once=1, workers=workers, cancel_check=cancel_check)
+                    workers=1, cancel_check=cancel_check)
         return time.perf_counter() - begun
 
     few, many = _TRIED
     # Without a look, only what each frequency needs once.
     once = spent(around[:0], many) / many
-    first, last = (max(0.0, spent(around, count) - count * once) / looks for count in _TRIED)
+    first, last = (max(0.0, spent(around, count) - count * once) / _LOOKS for count in _TRIED)
     more = max(0.0, last - first) / (many - few)
-    return Speed(start, once, max(0.0, first - few * more), more)
+    return Speed(start, once, max(0.0, first - few * more), more,
+                 max(1, min(fresh_cpu_budget(interactive=True), physical_core_count())))

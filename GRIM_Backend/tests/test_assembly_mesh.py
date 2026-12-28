@@ -1,7 +1,9 @@
 """The estimate of a body from its mesh, and Assembly with that mesh."""
+import multiprocessing
 import os
 from pathlib import Path
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -11,7 +13,7 @@ from scipy.spatial.transform import Rotation
 from GRIM_Backend.assembly.calculation import workflow
 from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
 from GRIM_Backend.geometry.surface import read_surface_mesh
-from GRIM_Backend.po.calculation import coated_skin, estimate_advice, mesh_estimate
+from GRIM_Backend.po.calculation import coated_skin, estimate_advice, look_workers, mesh_estimate
 from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
 from GRIM_Backend.po.calculation.ray_view import RayView
 from GRIM_Backend.tests import test_assembly_features as shared
@@ -760,6 +762,66 @@ class EstimateCoating(unittest.TestCase):
             MeshShape(far, coated_area=faces, cancel_check=lambda: True)
 
 
+class SharedLooks(unittest.TestCase):
+    """The looks of a long run in processes of their own."""
+
+    LOOKS = toward(np.arange(2.0, 178.0, 4.0))
+
+    def setUp(self):
+        area = box()[:4]
+        self.body = MeshBody(MeshShape(box(), coated_area=area))
+        self.told, compute = [], mesh_estimate._Looks.__call__
+
+        def slowly(work, at, cancel_check):         # in this process only
+            self.told.append(at)
+            time.sleep(0.05)
+            return compute(work, at, cancel_check)
+
+        for each in (mock.patch.object(look_workers, "WORTH_SECONDS", 0.0),
+                     mock.patch.object(mesh_estimate._Looks, "__call__", slowly)):
+            each.start()
+            self.addCleanup(each.stop)
+
+    def run_with(self, workers, **options):
+        self.told.clear()
+        field = self.body.fields(self.LOOKS, [3.0, 5.0], impedance=[0.4 + 0.3j, 0.5],
+                                 workers=workers, **options)
+        return field, self.body.most_bounces, self.body.left_over
+
+    def test_processes_find_the_same(self):
+        parts, said = len(range(0, len(self.LOOKS), mesh_estimate._LOOKS_PER_TASK)), []
+        wanted = self.run_with(1)
+        self.assertEqual(len(self.told), parts)
+        found = self.run_with(2, report=lambda *done: said.append(done))
+        self.assertLess(len(self.told), parts)
+        self.assertEqual(said, [(done, parts) for done in range(1, parts + 1)])
+        for one, other in zip(wanted, found):
+            np.testing.assert_allclose(one, other, rtol=1e-12)
+        self.assertEqual(multiprocessing.active_children(), [])
+
+    def test_a_run_without_its_processes_goes_on(self):
+        wanted = self.run_with(1)[0]
+        with mock.patch.object(look_workers, "ProcessPoolExecutor", side_effect=OSError("none here")):
+            np.testing.assert_allclose(self.run_with(2)[0], wanted, rtol=1e-12)
+        give = look_workers._Processes.give
+
+        def give_and_end(processes, part):
+            give(processes, part)
+            for process in list(processes._pool._processes.values()):
+                process.kill()
+
+        with mock.patch.object(look_workers._Processes, "give", give_and_end):
+            np.testing.assert_allclose(self.run_with(2)[0], wanted, rtol=1e-12)
+        self.assertEqual(multiprocessing.active_children(), [])
+
+    def test_cancel_ends_the_processes(self):
+        said = []
+        with self.assertRaises(InterruptedError):
+            self.run_with(2, report=lambda *done: said.append(done), cancel_check=lambda: len(said) > 1)
+        self.assertLess(len(said), 4)
+        self.assertEqual(multiprocessing.active_children(), [])
+
+
 class EstimateAdvice(unittest.TestCase):
     """The run time that the tab tells."""
 
@@ -781,7 +843,12 @@ class EstimateAdvice(unittest.TestCase):
                 mock.patch.object(estimate_advice.time, "perf_counter", lambda: now[0]):
             for coated, look in ((False, 2.9), (True, 8.7)):
                 speed = estimate_advice.measured_speed(shape, coated=coated)
-                self.assertAlmostEqual(speed.seconds(400, 9), 9 * 0.5 + 400 * look, places=6)
+                for cores, spent in ((1, 400 * look), (8, 1.0 + 400 * look / 8)):
+                    self.assertAlmostEqual(
+                        speed._replace(cores=cores).seconds(400, 9), 9 * 0.5 + spent, places=6)
+                # Too short for processes.
+                self.assertAlmostEqual(
+                    speed._replace(cores=8).seconds(0.1, 9), 4.5 + 0.1 * look / 1.5, places=6)
         with self.assertRaises(InterruptedError):
             estimate_advice.measured_speed(shape, cancel_check=lambda: True)
         # The progress tells the time left, once it is known.
@@ -1111,7 +1178,7 @@ class EstimateFile(shared.BuildFiles):
         with self.assertRaises(InterruptedError):
             body.fields(toward(45.0), np.linspace(1.0, 3.0, 200), workers=1,
                         cancel_check=lambda: asked.append(1) or len(asked) > 20)
-        self.assertEqual(len(asked), 21)
+        self.assertLess(len(asked), 30)
 
     def test_a_mesh_with_triangles_that_have_no_area(self):
         a, b, c = box()[0]

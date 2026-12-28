@@ -47,6 +47,20 @@
       ]
     },
     {
+      "path": "ghost_backend/twod/assembly/native/ghost_rays.dll",
+      "bytes": 21504,
+      "coff_timestamp": 0,
+      "sha256": "861c03b03bc0012650b7393f35cbc21a2664c2259cc7b824ce771d60830201c5",
+      "source": "ghost_backend/twod/assembly/native/rays.c",
+      "source_sha256": "6b95a4a9a1bc5732e143e0c5d2f933d832e1912a8871056439a5c328809b6391",
+      "required_exports": [
+        "ghost_rays_clear",
+        "ghost_rays_nearest"
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-windows-gnu -march=x86_64",
+      "vector_dispatch": "SSE2 baseline"
+    },
+    {
       "path": "ghost_backend/twod/assembly/native/ghost_fmm_passes.dll",
       "bytes": 55808,
       "coff_timestamp": 0,

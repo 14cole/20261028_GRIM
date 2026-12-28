@@ -19,6 +19,7 @@ REQUIRED_SYMBOLS = {
     'near': ('ghost_near_box_arguments', 'ghost_near_box_blocks', 'ghost_thin_analytic',
              'ghost_thin_squares', 'ghost_thin_remainder', 'ghost_thin_contract',
              'ghost_near_has_fused'),
+    'rays': ('ghost_rays_clear', 'ghost_rays_nearest'),
     'fmm_passes': ('ghost_fmm_run', 'ghost_fmm_sizes', 'ghost_fmm_digest'),
     'fmm_nearfield': ('ghost_fmm_nearfield', 'ghost_fmm_expansions'),
     'fmm_inverse': ('ghost_fmm_eliminate', 'ghost_fmm_blocks', 'ghost_fmm_free'),
@@ -188,13 +189,15 @@ def main():
                         help='Rebuild and verify ghost_far.dll with Zig 0.13.0 in a separate --output-dir.')
     parser.add_argument('--reproduce-fmm', action='store_true',
                         help='The same for the FMM libraries of Windows and Linux.')
+    parser.add_argument('--reproduce-rays', action='store_true',
+                        help='The same for the ray libraries of Windows and Linux.')
     args = parser.parse_args()
-    if args.reproduce_fmm:
+    if args.reproduce_fmm or args.reproduce_rays:
         if args.output_dir is None:
-            parser.error('--reproduce-fmm requires --output-dir')
+            parser.error('--reproduce-fmm and --reproduce-rays require --output-dir')
         for system in ('windows', 'linux'):
             for name in REQUIRED_SYMBOLS:
-                if name.startswith('fmm_'):
+                if args.reproduce_fmm and name.startswith('fmm_') or args.reproduce_rays and name == 'rays':
                     print(f'Verified release SHA-256 of {reproduce(name, system, args.output_dir, args.compiler)}')
         return
     if args.reproduce_windows_far:
