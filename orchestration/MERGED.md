@@ -2,6 +2,11 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-175 | **Assembly** · a missing file that is back is noticed | [`47ee0340`](https://github.com/14cole/20261028_GRIM/commit/47ee03404dbffdda5da19c0dfabf8f8f54d99877) | 2026-12-28 |
+| UPD-174 | **GHOST 2-D** · Stop ends a sweep in several processes sooner, and cannot hang | [`711b75af`](https://github.com/14cole/20261028_GRIM/commit/711b75af5b2dc54e59510a5a839a78ad804e4922) | 2026-12-28 |
+| UPD-173 | **GHOST 2-D** · the FMM's check no longer refuses good operators of thin sheets | [`ca7253fc`](https://github.com/14cole/20261028_GRIM/commit/ca7253fc8094594342653ee766d13dc7f6c54987) | 2026-12-28 |
+| UPD-172 | **Assembly** · the 3-D view stays readable with many points, and tells only problems | [`4ddf8628`](https://github.com/14cole/20261028_GRIM/commit/4ddf8628ba82075b3179cf42ff9767f579bd564f) | 2026-12-28 |
+| UPD-171 | **Assembly** · Results over all frequencies and elevations, and Save table | [`d60b4a5f`](https://github.com/14cole/20261028_GRIM/commit/d60b4a5f18d7f001f93c7a923a03c02266048563) | 2026-12-28 |
 | UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`1044cc92`](https://github.com/14cole/20261028_GRIM/commit/1044cc92d0bb3548c7fdceab2221e0b7a200cd84) | 2026-12-28 |
 | UPD-169 | **Assembly** · "Bare metal: correct slanted looks" is a check box on the line page | [`fff73375`](https://github.com/14cole/20261028_GRIM/commit/fff733750ac9b2b9d846331c087c0cc70a435dd0) | 2026-12-28 |
 | UPD-168 | **Assembly** · Display is a small menu, and fewer texts | [`414c69e9`](https://github.com/14cole/20261028_GRIM/commit/414c69e9387be96dced1004313877bfe0c971563) | 2026-12-28 |

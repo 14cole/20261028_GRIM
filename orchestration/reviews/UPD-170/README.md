@@ -38,7 +38,7 @@ None of these gives a wrong result:
 
 - With an entry under **Frequencies and angles** that can't be read, the page still shows "Checks passed" of the last check. A part that you switch off stays in the 3-D view until the entry is right.
 - When the folder of a body or a 3-D part can no longer be entered, GRIM doesn't always say so.
-- When such a folder can be entered again, GRIM asks for the file until something is changed, checked or built. The Assembly session looks at that later.
+- When such a folder could be entered again, GRIM went on asking for the file until something was changed, checked or built. [UPD-175](../UPD-175/README.md) has corrected that.
 
 ## Tests
 

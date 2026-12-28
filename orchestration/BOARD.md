@@ -1,11 +1,16 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`1044cc92`](https://github.com/14cole/20261028_GRIM/commit/1044cc92d0bb3548c7fdceab2221e0b7a200cd84). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last forty-six updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`47ee0340`](https://github.com/14cole/20261028_GRIM/commit/47ee03404dbffdda5da19c0dfabf8f8f54d99877). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last fifty-one updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
+- **GHOST: Cancel ends a run within a second**, also when several processes solve it. Before, it took about two seconds, and could wait forever when one of these processes had ended by itself ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-174/README.md)).
+- **GHOST: the fast method (FMM) also solves long thin sheets.** Before, GHOST took a slower one there. A sheet of 2 m at 200 GHz now takes 36 seconds on 4 cores. The results are the same ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-173/README.md)).
+- **Assembly: Results over all frequencies and elevations.** Choose **All** in the lists **GHz** and **Elevation**. **Save table…** writes the table as a CSV ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-171/README.md)).
+- **Assembly: a cleaner 3-D view.** Many points get smaller dots, only problems have a label, and the title names the vehicle's file ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-172/README.md)).
+- **Assembly: GRIM notices when a missing file is back**, as soon as you come back to its window ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-175/README.md)).
 - **GHOST: clearer Geometry and Solver pages.** The result plot has one color for each frequency, solid lines for VV and dashed ones for HH. **Show in Plotting** plots a result in the Plotting tab. The entries of the Solver page are there again at the next start. Both pages have one geometry: drop a `.geo` file on either of them ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-166/README.md)).
 - **Assembly: "Bare metal: correct slanted looks" is a check box** on the page of a line expansion, in place of the window **Response model**. The two phases and the fade stand under **Advanced** on the same page ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-169/README.md)).
 - **Assembly: Display is a small menu** for the camera, the units, a solid or wireframe body, and the arrows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-168/README.md)). The strict checks, the library records and the mesh registration are gone, and no result changes ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-167/README.md)).
@@ -58,17 +63,11 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 08:24 UTC.
+Last updated 2026-12-28 08:51 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-171 | **Assembly** · Results over all frequencies and elevations, and Save table | [`12d257f0`](https://github.com/14cole/20261028_GRIM/commit/12d257f0e7b16ce9a5b77b3e802830d43dcb2f91) | Approved | Merge into main |
-| UPD-172 | **Assembly** · the 3-D view stays readable with many points, and tells only problems | [`31f0ebdf`](https://github.com/14cole/20261028_GRIM/commit/31f0ebdf5d6ebf363e24f5aa966cc6b338dcdf21) | Approved | Merge into main |
-| UPD-173 | **GHOST 2-D** · the FMM's check no longer refuses good operators of thin sheets | [`1b92a3cf`](https://github.com/14cole/20261028_GRIM/commit/1b92a3cf8baa2ea9f025854e1527dec823f5a0fe) | Approved | Merge into main |
-| UPD-174 | **GHOST 2-D** · Stop ends a sweep in several processes sooner, and cannot hang | [`1f9d7ca8`](https://github.com/14cole/20261028_GRIM/commit/1f9d7ca89d96371e4c5cfa310504b3db04f62808) | Approved | Merge into main |
-| UPD-175 | **Assembly** · a missing file that is back is noticed | [`44303d58`](https://github.com/14cole/20261028_GRIM/commit/44303d58ef114155b6def7e0b5e4e24eb78807f8) | Approved | Merge into main |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -83,10 +82,15 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 170, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 175, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-175 | **Assembly** · a missing file that is back is noticed | [`47ee0340`](https://github.com/14cole/20261028_GRIM/commit/47ee03404dbffdda5da19c0dfabf8f8f54d99877) | 2026-12-28 |
+| UPD-174 | **GHOST 2-D** · Stop ends a sweep in several processes sooner, and cannot hang | [`711b75af`](https://github.com/14cole/20261028_GRIM/commit/711b75af5b2dc54e59510a5a839a78ad804e4922) | 2026-12-28 |
+| UPD-173 | **GHOST 2-D** · the FMM's check no longer refuses good operators of thin sheets | [`ca7253fc`](https://github.com/14cole/20261028_GRIM/commit/ca7253fc8094594342653ee766d13dc7f6c54987) | 2026-12-28 |
+| UPD-172 | **Assembly** · the 3-D view stays readable with many points, and tells only problems | [`4ddf8628`](https://github.com/14cole/20261028_GRIM/commit/4ddf8628ba82075b3179cf42ff9767f579bd564f) | 2026-12-28 |
+| UPD-171 | **Assembly** · Results over all frequencies and elevations, and Save table | [`d60b4a5f`](https://github.com/14cole/20261028_GRIM/commit/d60b4a5f18d7f001f93c7a923a03c02266048563) | 2026-12-28 |
 | UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`1044cc92`](https://github.com/14cole/20261028_GRIM/commit/1044cc92d0bb3548c7fdceab2221e0b7a200cd84) | 2026-12-28 |
 | UPD-169 | **Assembly** · "Bare metal: correct slanted looks" is a check box on the line page | [`fff73375`](https://github.com/14cole/20261028_GRIM/commit/fff733750ac9b2b9d846331c087c0cc70a435dd0) | 2026-12-28 |
 | UPD-168 | **Assembly** · Display is a small menu, and fewer texts | [`414c69e9`](https://github.com/14cole/20261028_GRIM/commit/414c69e9387be96dced1004313877bfe0c971563) | 2026-12-28 |
@@ -112,11 +116,6 @@ The latest 30 of 170, newest first. [All of them](https://github.com/14cole/2026
 | UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`bf1d9aa1`](https://github.com/14cole/20261028_GRIM/commit/bf1d9aa1449e4937e8d154b8972492578fa8df53) | 2026-12-27 |
 | UPD-147 | **Assembly** · Assembly: the list of single placements shows plain names, whole | [`d47a0b54`](https://github.com/14cole/20261028_GRIM/commit/d47a0b54154dd6fb662a8cca9cbb8d9bbc79d183) | 2026-12-27 |
 | UPD-146 | **Assembly** · Assembly: x, y and z in place of nose, tail, left and right; the check mark of the selected part can be seen | [`5611a9cc`](https://github.com/14cole/20261028_GRIM/commit/5611a9cc352e43c65bb5f9fa8f9659fd3c9a5aa5) | 2026-12-27 |
-| UPD-145 | **Plotting, ISAR** · Plotting: each picture of a sweep shows its step, and clearer messages in the analysis views | [`993dbb7b`](https://github.com/14cole/20261028_GRIM/commit/993dbb7b33f70d75d8050e51e698ec3c3509ab58) | 2026-12-27 |
-| UPD-144 | **Assembly** · Assembly: choose the axis that a part is mirrored across | [`c4f5494c`](https://github.com/14cole/20261028_GRIM/commit/c4f5494c5671146ab46b7b98d829b5462f136797) | 2026-12-27 |
-| UPD-143 | **Assembly** · Assembly: the Combine datasets window is gone | [`039d2043`](https://github.com/14cole/20261028_GRIM/commit/039d2043b6e047665542cd4901765a6e1caa0f6a) | 2026-12-27 |
-| UPD-142 | **Assembly** · Assembly: an eye hides a part in the 3-D view | [`95c238c8`](https://github.com/14cole/20261028_GRIM/commit/95c238c859a3f442865f67b12376d7fb5eaa337f) | 2026-12-27 |
-| UPD-141 | **Plotting, ISAR** · Plotting: I/Q overlay and I/Q difference say which dataset has no data at the common samples | [`bcc72ad4`](https://github.com/14cole/20261028_GRIM/commit/bcc72ad43fcb59fdb53d4c9b6b419f928e045a60) | 2026-12-27 |
 
 ## Questions for the owner
 
@@ -163,6 +162,9 @@ None.
 - **Assembly and PO Solver:** no code that only keeps older files or older ways of working. The other tabs keep theirs for now (answered in the Assembly session, 2026-12-28). That is UPD-159.
 - **GHOST:** 14 changes that make the Geometry and Solver pages clearer, less cluttered and quicker to use (answered in the GHOST session, 2026-12-28). These are UPD-164 to 166.
 - **Assembly:** the strict checks, the library records and the mesh registration go, **Display** becomes a small menu, and a line expansion gets the check box "Bare metal: correct slanted looks" (answered in the Assembly session, 2026-12-28). These are UPD-167 to 169.
+- **Assembly:** **All** in Results with a button to save the table, and a cleaner 3-D view. Two other recommendations were not chosen (answered in the Assembly session, 2026-12-28). These are UPD-171 and 172.
+- **Assembly:** "Yes, make the tab notice when a missing file is back" (answered in the Assembly session, 2026-12-28). This is UPD-175.
+- **GHOST:** both corrections, of the check of the fast method (FMM) and of Cancel (answered in the GHOST session, 2026-12-28). These are UPD-173 and 174.
 
 ## Enrolled sessions
 
