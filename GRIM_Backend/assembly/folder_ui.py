@@ -182,6 +182,12 @@ class PartFolderMixin:
         if folder is not None and name != folder[-1]:
             QTimer.singleShot(0, lambda: self._rename_folder(folder, name))
 
+    def _take_folder_name(self):
+        """Take a name that is still being typed."""
+
+        if self._folder_on_page is not None:
+            self._rename_folder(self._folder_on_page, self.folder_name.text().strip())
+
     def _rename_folder(self, folder, name):
         folders = self.model.values.folders
         if folder not in folders.parts or folder[-1] == name:
@@ -208,8 +214,7 @@ class PartFolderMixin:
 
         from PySide6.QtWidgets import QMenu
 
-        if self._folder_on_page is not None:        # the click ended the typing of a name, which counts first
-            self._rename_folder(self._folder_on_page, self.folder_name.text().strip())
+        self._take_folder_name()                    # the click ended the typing of a name, which counts first
         menu, folders = QMenu(self.parts_table), self.model.values.folders
         held, parts = self._movable()
         if held or parts:

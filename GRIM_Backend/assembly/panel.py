@@ -1688,8 +1688,12 @@ if GUI_AVAILABLE:
             Also if a file is still to be read, because it was missing or another program was using it.
             """
 
-            return self._a_file_is_in_use or any(
-                stamp and self._known_files.get(path, stamp) != stamp for path, stamp in self._file_stamps().items())
+            return self._a_file_is_in_use or self._differ_from(self._known_files)
+
+        def _differ_from(self, known) -> bool:
+            """Whether a file in use is there, but not as it was ``known``."""
+
+            return any(stamp and known.get(path, stamp) != stamp for path, stamp in self._file_stamps().items())
 
         def _read_files_again(self) -> None:
             if self.files_changed() and not self.job_is_running():
@@ -2515,6 +2519,8 @@ if GUI_AVAILABLE:
                 self._preview_is_current = True
                 self._show_validation_qa(result)
                 self._validated_plan_current, self._built_output = True, ""
+                if not self._result_files():        # it is from before a file was saved again
+                    self._saved_output = ""
                 self.status_changed.emit("")
                 self._remember_surface_dimensions(result)
                 self.preview_ready.emit(result)
@@ -2548,7 +2554,7 @@ if GUI_AVAILABLE:
                 self._built_output = str(dispatch.output_path)
                 self._saved_output = Path(dispatch.output_path).name + (
                     f" and {Path(features_only_path).name}" if features_only_saved else "")
-                self._result_stamp = self._stamp_of_result()
+                self._result_stamp = self._stamp_of_result(), self._known_files
                 self.status_changed.emit(self._save_with_result(dispatch.output_path))
                 self._update_workflow_readiness()
 
@@ -2590,6 +2596,9 @@ if GUI_AVAILABLE:
             self._worker = None
             self._active_kind = ""
             self._set_busy(False)
+            if kind == "copy":
+                self._read_files_again()
+                self._keep_status = self._geometry_preview_pending      # what was said about the copy stays
             if self._calculate_pending:
                 self._calculate_pending = False
                 if kind == "preview" and self._validated_plan_current:

@@ -755,10 +755,10 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
     # ---- on the surface or not ---------------------------------------------
 
     def event(self, event):
-        """When the window is used again, files may have been changed in another program, or be there again."""
+        """When the window or this tab is used again, files may have been changed elsewhere, or be there again."""
 
         from PySide6.QtCore import QEvent, QTimer
-        if event.type() == QEvent.WindowActivate and hasattr(self, "build_button"):
+        if event.type() in (QEvent.WindowActivate, QEvent.Show) and hasattr(self, "build_button"):
             if self.changed_sources() != self._changed_sources:
                 QTimer.singleShot(0, self._update_workflow_readiness)
             if self.files_changed():

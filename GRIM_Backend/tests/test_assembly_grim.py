@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import runpy
 import shutil
+import stat
 import sys
 import tempfile
 import threading
@@ -28,7 +29,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
     from PySide6.QtCore import QEvent, QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
     from PySide6.QtGui import (
-        QDrag, QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontDatabase, QFontMetrics, QMouseEvent, QWheelEvent,
+        QDrag, QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontDatabase, QFontMetrics, QMouseEvent, QShowEvent,
+        QWheelEvent,
     )
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
@@ -350,6 +352,16 @@ class Folders(unittest.TestCase):
             "loose": ("Lines",), "ten": ("Lines", "Size 10"), "two": ("Lines", "Size 2 2")})
         self.assertEqual(folders.parts["Lines", "Size 2"], [])
 
+    def test_a_folder_is_removed_around_one_of_its_own_name(self):
+        folders = PartFolders()
+        for number, folder in enumerate((("A",), ("A", "A"), ("A", "A", "B"), ("A", "B"), ("A", "B", "A"), ("B",))):
+            folders.put([("line", str(number))], folder)
+        folders.remove(("A",))
+        self.assertEqual({part[1]: folder for folder, parts in folders.parts.items() for part in parts}, {
+            "1": ("A",), "2": ("A", "B"), "3": ("B 2",), "4": ("B 2", "A"), "5": ("B",)})
+        folders.remove(("A",))
+        self.assertEqual((folders.of(("line", "2")), len(folders.parts)), (("B 3",), 4))
+
     def test_only_whole_folders_are_read_from_a_file(self):
         saved = json.loads(json.dumps(self.folders.saved()))
         self.assertEqual(PartFolders.read(saved), self.folders)
@@ -505,12 +517,16 @@ class SavedVehicles(BuildFiles):
         (kept / "lines" / "seam.csv").unlink()
         twice = opened.values
         shutil.copy(kept / "lines" / "seam.grim", kept / "Body" / "fastener.grim")
+        (kept / "Body" / "fastener.grim").chmod(stat.S_IREAD)
         twice.line_datasets = {name: str(kept / "Body" / "fastener.grim") for name in twice.line_datasets}
         twice.folders.put(twice.folders.within(("lines",)), ("Fasteners", 'Size 1/4"'))
         _saved, missing = copy_with_files(twice, self.dir / "second", "study")
         self.assertEqual((missing, listed(self.dir / "second")), (["seam.csv"], {
             path for path in there if not path.startswith(("lines", "study.grim", "study_parts"))}
             | {"Fasteners/Size 1-4-/fastener_2.grim"}))
+        # Windows does not remove a file that can only be read. The copy of one can be written and removed.
+        self.assertTrue((self.dir / "second" / "Fasteners" / "Size 1-4-" / "fastener_2.grim").stat().st_mode & stat.S_IWRITE)
+        (kept / "Body" / "fastener.grim").chmod(stat.S_IREAD | stat.S_IWRITE)
         # Nothing is written over, and a copy that fails leaves nothing.
         with self.assertRaisesRegex(ValueError, "second exists already. Give the new folder another name."):
             copy_with_files(twice, self.dir / "second", "study")
@@ -520,7 +536,9 @@ class SavedVehicles(BuildFiles):
         self.assertFalse((self.dir / "third").exists())
 
     def test_folders_get_names_that_windows_allows(self):
-        for name, now in (("Size 1/4", "Size 1-4"), ("Upper lines", "Upper lines"), ("con", "con_"), ("LPT1.x", "LPT1.x_"),
+        for name, now in (("Size 1/4", "Size 1-4"), ("Upper lines", "Upper lines"), ("con", "con_"), ("LPT1.x", "LPT1_.x"),
+                          ("Aux. panels", "Aux_. panels"), ("aux .txt", "aux_ .txt"), ("nul.con", "nul_.con"),
+                          ("CONIN$", "CONIN$_"), ("COM¹", "COM¹_"), ("Console", "Console"), ("con panels", "con panels"),
                           ("a. .", "a"), ("..", "Folder"), ('<>:"/\\|?*', "---------"), (" x ", "x")):
             with self.subTest(name):
                 self.assertEqual(on_disk(name), now)
@@ -2577,6 +2595,58 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(len(panel._result_files()), 2)
         self.assertTrue(all(Path(path).is_relative_to(self.dir / "kept") for path in all_files(panel.model.values)))
 
+    def test_a_second_copy_does_not_go_into_the_first(self):
+        """A file window that is given a folder that is there opens in it."""
+        self.body_and_mesh()
+        for name in ("body_vehicle files", "body_vehicle files 2", "body_vehicle files 3"):
+            with mock.patch.object(QFileDialog, "getSaveFileName", side_effect=lambda *given: (given[2], "")):
+                self.panel.save_copy_action.trigger()
+                self.wait()
+            self.assertEqual(self.panel.status_label.text(), f"Saved {name} with all files of the vehicle.")
+            self.assertTrue((self.dir / name / "body_vehicle.assembly.json").is_file())
+
+    def test_a_result_from_before_a_file_was_solved_again_is_an_old_one(self):
+        """Also when GRIM's window was in front all the time, as when its PO Solver tab saved the body again."""
+        panel, vehicle, body = self.panel, self.dir / "body_vehicle.assembly.json", self.dir / "body.grim"
+        self.with_parts()
+
+        def built_and_solved_again():
+            self.builds(QMessageBox.Yes if vehicle.exists() else None)
+            self.assertEqual((self.next_step[:5], len(panel._result_files())), ("Done.", 2))
+            self.assertTrue(read_feature_assembly_recipe(vehicle).result_is_current)
+            later = body.stat().st_mtime_ns + 10**9
+            os.utime(body, ns=(later, later))
+
+        def is_old(next_step="Ready to build."):
+            self.wait()
+            self.assertEqual((panel._result_files(), self.next_step), ((), next_step))
+            panel.save_vehicle_action.trigger()
+            self.wait()
+            self.assertEqual(panel.status_label.text(), "Saved body_vehicle.assembly.json.")
+            self.assertFalse(read_feature_assembly_recipe(vehicle).result_is_current)
+
+        with self.subTest("Save"):
+            built_and_solved_again()
+            panel.save_vehicle_action.trigger()
+            is_old()
+        with self.subTest("copy"):
+            built_and_solved_again()
+            with mock.patch.object(QFileDialog, "getSaveFileName", return_value=(str(self.dir / "kept"), "")):
+                panel.save_copy_action.trigger()
+                self.wait()
+            self.assertEqual(panel.status_label.text(), "Saved kept with all files of the vehicle. "
+                                                        "The result is not in it: build the vehicle again first.")
+            self.assertFalse((self.dir / "kept" / "body_vehicle.grim").exists())
+            is_old()
+        with self.subTest("check"):
+            built_and_solved_again()
+            panel.preview_button.click()
+            is_old("Placements checked. 2 things to check, or build now.")
+        with self.subTest("another tab was shown"):
+            built_and_solved_again()
+            QApplication.sendEvent(panel, QShowEvent())
+            is_old()
+
     def test_an_eye_hides_a_part_in_the_view_alone(self):
         from GRIM_Backend.ui.palette import APPLICATION_PALETTES
         panel, scene = self.panel, self.workspace.scene_model
@@ -3255,6 +3325,26 @@ class PanelGuidance(BuildFiles):
             panel._new_vehicle()
             self.assertEqual((asked.call_count, panel.vehicle_title.text(), panel._recipe_dirty), (3, "New vehicle", False))
         self.assertTrue(panel.request_close())
+
+    def test_what_is_being_typed_counts_when_grim_is_closed(self):
+        """The X of the window does not end the typing, as a click on a button does."""
+        panel = self.panel
+        self.with_parts()
+        self.new_folder("Lines")
+        for field, text in ((panel.folder_name, "Seams"), (panel.study_fields["study_frequencies_ghz"], "3")):
+            self.saves_as("study", QMessageBox.Yes if (self.dir / "study.assembly.json").exists() else None)
+            self.wait()
+            if field is not panel.folder_name:
+                panel._go_to_requirement("Study scope")
+            field.setFocus()
+            field.selectAll()
+            QTest.keyClicks(field, text)
+            self.assertFalse(panel._recipe_dirty)
+            with mock.patch.object(QMessageBox, "warning", return_value=QMessageBox.StandardButton.Save) as asked:
+                self.assertTrue(panel.request_close())
+            self.assertEqual(asked.call_count, 1)
+        saved = read_feature_assembly_recipe(self.dir / "study.assembly.json").values
+        self.assertEqual((saved.folders.all(), saved.study_frequencies_ghz), ([("Seams",)], (3.0,)))
 
     def test_a_vehicle_with_changes_is_not_lost(self):
         panel = self.panel

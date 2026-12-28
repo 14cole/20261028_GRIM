@@ -90,11 +90,13 @@ class PartFolders:
     def remove(self, folder):
         """Remove a folder. What is in it goes to the one that it was in."""
 
-        outer = folder[:-1]
+        outer, within = folder[:-1], self.names(folder)
         self.put(list(self.parts[folder]), outer)
+        held = {each: self.parts.pop(each) for each in self.all(folder)}
         del self.parts[folder]
-        for each in self.names(folder):
-            self.move(each, (*outer, self.free_name(each[-1], outer)))
+        for each in within:                     # all of them are out by now: one may have the name of this folder
+            now = (*outer, self.free_name(each[-1], outer))
+            self.parts.update({now + inner[len(each):]: parts for inner, parts in held.items() if inside(inner, each)})
 
     def arranged(self, parts, outer=()):
         """[(folder, None) or (its folder, part)] of these parts in the order of the list: folders first."""
