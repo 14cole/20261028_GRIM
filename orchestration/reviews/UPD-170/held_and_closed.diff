@@ -1,0 +1,165 @@
+diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
+index 098bd94c..1fac9426 100644
+--- a/GRIM_Backend/assembly/panel.py
++++ b/GRIM_Backend/assembly/panel.py
+@@ -67,7 +67,7 @@ from GRIM_Backend.assembly.skin_view import solid_skin
+ from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
+ from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
+ from GRIM_Backend.assembly.values import (
+-    IN_USE, LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, LoadedFeatureAssemblyRecipe, file_in_use,
++    IN_USE, LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, LoadedFeatureAssemblyRecipe, in_words,
+     normalize_response_settings, parse_body_turn,
+ )
+ 
+@@ -158,10 +158,8 @@ if GUI_AVAILABLE:
+                 self.cancelled.emit(
+                     str(exc) or "Feature assembly canceled; existing output kept."
+                 )
+-            except PermissionError as exc:
+-                self.failed.emit(file_in_use(exc) if exc.filename else str(exc))
+             except Exception as exc:  # The UI reports authoritative validation errors.
+-                self.failed.emit(str(exc) or type(exc).__name__)
++                self.failed.emit(in_words(exc) or type(exc).__name__)
+             else:
+                 self.succeeded.emit(result)
+ 
+@@ -2911,6 +2909,9 @@ if GUI_AVAILABLE:
+                     self.validation_qa_label.setText(
+                         "The check stopped at the error shown below."
+                     )
++            if IN_USE in text:          # one of the body's files is read at the next return to the window
++                self._known_files = {path: None if Path(path).name in text else stamp
++                                     for path, stamp in self._known_files.items()}
+             self._show_error(text)
+ 
+         @Slot()
+diff --git a/GRIM_Backend/assembly/part_dialogs.py b/GRIM_Backend/assembly/part_dialogs.py
+index a64bbd5b..a4c9858b 100644
+--- a/GRIM_Backend/assembly/part_dialogs.py
++++ b/GRIM_Backend/assembly/part_dialogs.py
+@@ -18,6 +18,7 @@ from .mirror_choice import MirrorChoice
+ from .pieces import piece_name
+ from .placed_points import COLUMNS as COPY_COLUMNS
+ from .stand_up_choice import StandUpChoice
++from .values import in_words
+ from .vehicle_ui import DIFFERENCES
+ 
+ CSV_FILTER = "Points (*.csv);;All files (*)"
+@@ -119,7 +120,9 @@ class _PartDialog(QDialog):
+                 self._found = self._look(path, self.onto_surface.isChecked())
+                 text = self._found.text
+         except (ValueError, OSError, RuntimeError) as exc:
+-            text = str(exc)
++            text = in_words(exc)
++            if isinstance(exc, PermissionError):        # read it again at the next return to the window
++                self._read = ()
+         finally:
+             self.unsetCursor()
+         well = not path or self._found is not None and self._found.well
+@@ -164,7 +167,7 @@ class _PartDialog(QDialog):
+         try:
+             self._submit(self.entries())
+         except (ValueError, OSError, RuntimeError) as exc:
+-            self.problem.setText(str(exc))
++            self.problem.setText(in_words(exc))
+             self.problem.show()
+             return
+         finally:
+diff --git a/GRIM_Backend/assembly/values.py b/GRIM_Backend/assembly/values.py
+index 4c6fda80..69dc58b6 100644
+--- a/GRIM_Backend/assembly/values.py
++++ b/GRIM_Backend/assembly/values.py
+@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
+ from functools import lru_cache, wraps
+ from pathlib import Path
+ import math
++import os
+ from typing import Any, Mapping
+ 
+ 
+@@ -28,7 +29,15 @@ IN_USE = "can't be opened now. Another program may be using it."
+ 
+ 
+ def file_in_use(problem: PermissionError) -> str:
+-    return f"{Path(problem.filename).name if problem.filename else 'A file'} {IN_USE}"
++    path = problem.filename
++    if path and not os.path.exists(path):       # it was to be written
++        return f"GRIM can't write to {Path(path).parent}. Choose another folder for the result."
++    return f"{Path(path).name if path else 'A file'} {IN_USE}"
++
++
++def in_words(problem: Any) -> str:
++    """What to say of an error, also of one that names a file only by its number and path."""
++    return file_in_use(problem) if isinstance(problem, PermissionError) and problem.filename else str(problem)
+ 
+ 
+ def remembered(function: Any) -> Any:
+diff --git a/GRIM_Backend/assembly/vehicle_ui.py b/GRIM_Backend/assembly/vehicle_ui.py
+index 5145f033..9598cd33 100644
+--- a/GRIM_Backend/assembly/vehicle_ui.py
++++ b/GRIM_Backend/assembly/vehicle_ui.py
+@@ -21,7 +21,7 @@ from .gaps import (
+ )
+ from .line_points import csv_kind
+ from .pieces import placed_problem
+-from .values import LINE_RESPONSE_DEFAULTS
++from .values import LINE_RESPONSE_DEFAULTS, in_words
+ 
+ REVIEW = ("review", "")
+ DIFFERENCES = {"difference", "parts only"}      # traits of a response that holds only what is added
+@@ -754,7 +754,7 @@ class VehicleAssemblyUiMixin:
+                 self.use_points(kind, name, path)
+         except Exception as exc:
+             picker.set_path(before)
+-            self._show_error(str(exc))
++            self._show_error(in_words(exc))
+         else:
+             picker.set_path(self.points_source(kind, name))
+ 
+@@ -770,7 +770,7 @@ class VehicleAssemblyUiMixin:
+             else:
+                 self.move_onto_surface(kind, name)
+         except Exception as exc:
+-            self._show_error(str(exc))
++            self._show_error(in_words(exc))
+ 
+     # ---- on the surface or not ---------------------------------------------
+ 
+@@ -1103,8 +1103,8 @@ class VehicleAssemblyUiMixin:
+         """Show why something was not done. While dropped files are taken it is said at the end once more."""
+ 
+         if self._using_files:
+-            self._drop_problems.append(str(problem))
+-        self._show_error(str(problem))
++            self._drop_problems.append(in_words(problem))
++        self._show_error(in_words(problem))
+ 
+     @staticmethod
+     def _which_one(what, paths):
+@@ -1127,7 +1127,7 @@ class VehicleAssemblyUiMixin:
+     def _refuse_csv(self, exc):
+         """The responses that come with a CSV need to know that it could not be read."""
+ 
+-        self._csv_errors.append(str(exc))
++        self._csv_errors.append(in_words(exc))
+         raise exc
+ 
+     def _with_their_points(self, tables, responses):
+@@ -1336,7 +1336,7 @@ class VehicleAssemblyUiMixin:
+                 else:
+                     self.add_piece(path)
+             except (OSError, ValueError) as exc:
+-                misfits.append(str(exc))
++                misfits.append(in_words(exc))
+         if around:                      # the round body with a gap around it, and without it
+             self.add_ring(*sort_pair(around))
+         if 1 <= len(flats) <= 2:
+@@ -1379,7 +1379,7 @@ class VehicleAssemblyUiMixin:
+             self.place_piece(name, path)
+         except Exception as exc:
+             self._refresh_vehicle_ui()
+-            self._show_error(str(exc))
++            self._show_error(in_words(exc))
+ 
+     def _piece_problems(self):
+         """(part key, what to do) for every 3-D part that is in use and incomplete."""

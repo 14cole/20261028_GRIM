@@ -10,6 +10,8 @@ each       each file of the vehicle saved again and held at once: what GRIM says
            at a build, and that all is right again by itself once the file is free
 view       a mesh that is held when it was saved again: the view has the new one after the file is free
 adding     files that are held at the moment when they are added (only told)
+asking     the window that asks for a part while a file is held, and after it is free (only told)
+instead    a response that can't be read, dropped on a vehicle that has a body (only told)
 returns    many returns to the window while a file is held: no message box, no change of the page or the entries
 unused     a file of a part that is not checked is held: what an earlier check is worth
 around     the same for the two files of a gap all the way around
@@ -22,7 +24,7 @@ import os
 import sys
 from pathlib import Path
 
-mine_170 = sys.argv[4:] or ['each', 'view', 'adding', 'returns', 'unused', 'around', 'saved', 'result', 'random=60']
+mine_170 = sys.argv[4:] or ['each', 'view', 'adding', 'asking', 'returns', 'unused', 'around', 'saved', 'result', 'random=60']
 sys.argv[4:] = ['none']
 HERE_170 = Path(__file__).resolve().parent
 __file__ = str(HERE_170.parent / 'UPD-160' / 'read_again.py')
@@ -88,15 +90,22 @@ def held_170(*paths, shared=False):
             kernel.CloseHandle(wintypes.HANDLE(handle))
 
 
-boxes, made = [], []          # message boxes that nobody asked for, and the files that were built
+class Boxes:
+    """The message boxes since the last clear(). Nobody asked for one."""
+    mark = 0
+
+    def clear(self):
+        questions.clear()
+        self.mark = len(p.dialogs)
+
+    def __bool__(self):
+        return bool(questions or p.dialogs[self.mark:])
+
+    def __repr__(self):
+        return repr([*questions, *p.dialogs[self.mark:]])
 
 
-def answer_170(box):
-    boxes.append((box.windowTitle(), box.text()))
-    box.reject() if hasattr(box, 'reject') else box.close()
-
-
-p.on_dialog['QMessageBox'] = answer_170
+boxes, made = Boxes(), []          # and the files that were built
 
 
 def rocket_170(folder='held'):
@@ -129,7 +138,7 @@ def line_170():
     return panel.next_step_label.text(), panel.status_label.text()
 
 
-def press(button):
+def push_170(button):
     if button.isEnabled():
         button.click()
         wait_160()
@@ -148,7 +157,7 @@ def result_170(place, name=''):
     made.append(name or f'built_{len(made)}.grim')
     out = place / made[-1]
     panel.output_picker.set_path(str(out)); panel._output_path_changed(); settle()
-    pressed = press(panel.build_button)
+    pressed = push_170(panel.build_button)
     if not pressed or not out.is_file():
         return None, line_170()
     return field_again(out), line_170()
@@ -165,14 +174,14 @@ def each_():
     for name in ROCKET:
         print(f'   {name}')
         boxes.clear()
+        newer(place / name)
         with held_170(place / name):
-            newer(place / name)
             activate()
             said_ = f'{name} can\'t be opened now. Another program may be using it.'
             back_, bad = line_170(), bad_170()
             print(f'      at the return to the window: {back_}, build {panel.build_button.isEnabled()}')
             panel.advanced_section.header.setChecked(True); p.pump()
-            checked_ = press(panel.preview_button) and line_170()
+            checked_ = push_170(panel.preview_button) and line_170()
             bad += bad_170()
             print(f'      a check: {checked_ or "can not be pressed"}')
             got, built_ = result_170(place)
@@ -212,7 +221,7 @@ def view_():
     with held_170(place / 'rocket.stl'):
         activate()
         panel.advanced_section.header.setChecked(True); p.pump()
-        pressed = press(panel.preview_button)
+        pressed = push_170(panel.preview_button)
         print(f'      a check while it is held (pressed {pressed}): {line_170()}')
     got, told_ = result_170(place)
     say(got is not None, f'free again, and Build vehicle pressed without leaving the window: {told_}, drawn {body_drawn()}')
@@ -241,13 +250,60 @@ def adding_():
         print(f'      {names} free again: {missing} parts, after the drop is repeated {len(panel.vehicle_parts())}: {told_}; said while it was held {bad}')
 
 
+def asking_():
+    """The window that asks for a part, opened while the mesh is held; then the file is free, and the user comes back to it."""
+    for names, kind in ((['latch.grim', 'latches.csv'], 'SolidDialog'), (['joint.grim', 'joint.csv'], 'LineDialog')):
+        place = rocket_170('asking')
+        panel.clear_all(); settle()
+        quiet_154(drop, ['asking/rocket.grim', 'asking/rocket.stl'])
+        choose(panel.surface_units, 'inches'); choose(panel.coordinate_units, 'inches'); settle()
+        for held_file in ('rocket.stl', names[1], names[0]):
+            before, holding, told_ = p.on_dialog[kind], held_170(place / held_file), []
+
+            def answer(dialog, before=before, holding=holding, told_=told_):
+                told_.append(dialog.check.text())
+                dialog.accept(); told_.append(dialog.problem.text() if not dialog.problem.isHidden() else '')
+                holding.__exit__(None, None, None)
+                QApplication.sendEvent(dialog, QEvent(QEvent.WindowActivate)); p.pump()
+                told_.append(dialog.check.text())
+                return 0            # left with Cancel
+
+            newer(place / held_file)
+            p.on_dialog[kind] = answer
+            holding.__enter__()
+            try:
+                quiet_154(drop, [f'asking/{name}' for name in names])
+            finally:
+                p.on_dialog[kind] = before
+                if not told_:
+                    holding.__exit__(None, None, None)
+            print(f'      {names} with {held_file} held: ' + (f'{told_[0]!r}, OK: {told_[1]!r}; free, and back in the window: {told_[2]!r}' if len(told_) == 3 else f'no window, or not to its end {told_}: {line_170()}'))
+        panel.clear_all(); settle()
+
+
+def instead_():
+    """A response that can't be read is dropped on a vehicle that has its body: does it take the body's place?"""
+    place = rocket_170('instead')
+    (place / 'broken.grim').write_text('no response')
+    shutil_170.copy(place / 'joint.csv', place / 'broken.csv')
+    for names, held_file in ((['broken.grim'], ''), (['broken.grim', 'broken.csv'], ''), (['joint.grim'], 'joint.grim'), (['joint.grim', 'joint.csv'], 'joint.grim'), (['latch.grim', 'latches.csv'], 'latch.grim')):
+        panel.clear_all(); settle()
+        quiet_154(drop, ['instead/rocket.grim', 'instead/rocket.stl'])
+        choose(panel.surface_units, 'inches'); choose(panel.coordinate_units, 'inches'); settle()
+        before = Path(panel.base_picker.path()).name
+        with held_170(*([place / held_file] if held_file else [])):
+            quiet_154(drop, [f'instead/{name}' for name in names])
+            now_ = Path(panel.base_picker.path()).name
+            print(f'      {names} ' + (f'with {held_file} held' if held_file else 'with a file that is no response') + f': the body {before} -> {now_}, parts {[part.label for part in panel.vehicle_parts()]}, windows {[each[:1] + each[2:] for each in windows]}, questions {questions}; {line_170()}')
+
+
 def returns_():
     place = rocket_170()
     for name in ('rocket.grim', 'rocket.stl', 'joint.grim', 'inlet.grim', 'latch.grim'):
         click_row(next(part.key for part in panel.vehicle_parts() if part.kind == 'line'))
         boxes.clear()
+        newer(place / name)
         with held_170(place / name):
-            newer(place / name)
             activate()
             entries_, page_now, row_, part_ = every_entry(), panel.part_pages.currentWidget(), panel.parts_table.currentRow(), panel._selected_part
             jobs, back = watch_jobs()
@@ -274,8 +330,8 @@ def unused_():
         settle()
         check_160()
         valid = panel._validated_plan_current
+        newer(place / name)
         with held_170(place / name):
-            newer(place / name)
             for _ in range(3):
                 activate()
             now_ = panel._validated_plan_current
@@ -314,8 +370,8 @@ def around_():
     first, told_ = result_170(place)
     say(first is not None, f'a gap all the way around: {told_}')
     for name in ('tube.grim', 'notched.grim', 'body.grim'):
+        newer(place / name)
         with held_170(place / name):
-            newer(place / name)
             activate()
             back_ = line_170()
             got, told_ = result_170(place)
@@ -390,24 +446,24 @@ def result_():
         for target in filter(None, (out, parts_out)):
             before, others = target.read_bytes(), sorted(each.name for each in place.iterdir())
             with held_170(target, shared=shared):
-                pressed = press(panel.build_button)
+                pressed = push_170(panel.build_button)
                 told_, bad = line_170(), bad_170()
             said_ = f'{target.name} can\'t be opened now. Another program may be using it.'
             say(pressed and said_ in ' '.join(told_) and target.read_bytes() == before and sorted(each.name for each in place.iterdir()) == others,
                 f'{target.name} held by a program that {"lets others read it" if shared else "shares it with nobody"}: {told_}; it is what it was {target.read_bytes() == before}, files left over {sorted(set(each.name for each in place.iterdir()) - set(others))}, {bad}')
-            press(panel.build_button)
+            push_170(panel.build_button)
             say(same_170(field_again(out), first), f'free again: {line_170()}')
     # a folder in which this user may write nothing
     closed = D / 'closed'
     closed.mkdir(exist_ok=True)
     if REAL:
-        print('      ', subprocess_170.run(['icacls', str(closed), '/deny', '*S-1-1-0:(W)'], capture_output=True, text=True).stdout.strip())
+        print('      ', subprocess_170.run(['icacls', str(closed), '/deny', '*S-1-1-0:(WD,AD)'], capture_output=True, text=True).stdout.strip())
     else:
         closed_now.append(os.path.abspath(closed))
     try:
         panel.output_picker.set_path(str(closed / 'vehicle.grim')); panel._output_path_changed(); settle()
         began = time.perf_counter()
-        pressed = press(panel.build_button)
+        pressed = push_170(panel.build_button)
         print(f'      a folder in which nothing may be written ({time.perf_counter() - began:.1f} s, pressed {pressed}): {line_170()}')
         said_ = ' '.join(line_170())
         say(str(closed) in said_ and 'write' in said_ and '.lock' not in said_ and 'link-probe' not in said_ and not list(closed.iterdir()), f'GRIM names the folder, and nothing is left there: {[each.name for each in closed.iterdir()]}')
@@ -432,16 +488,16 @@ def random_170(number):
         if act == 'save' and name not in keep:
             newer(place / name)
         elif act == 'hold' and name not in keep and len(keep) < 3:
-            holding = held_170(place / name); holding.__enter__(); keep[name] = holding
-            if rng.random() < .5 and not REAL:
+            if rng.random() < .5:
                 newer(place / name)
+            holding = held_170(place / name); holding.__enter__(); keep[name] = holding
         elif act == 'free' and keep:
             name = str(rng.choice(sorted(keep))); keep.pop(name).__exit__(None, None, None)
         elif act == 'back':
             activate()
         elif act == 'check':
             panel.advanced_section.header.setChecked(True); p.pump()
-            press(panel.preview_button)
+            push_170(panel.preview_button)
         elif act == 'build':
             got, told_ = result_170(place)
             if got is not None and not same_170(got, first):
@@ -467,7 +523,7 @@ def random_170(number):
     say(not faults and same_170(got, first) and not p.problems, f'{number} random steps {({each: [act for act, _ in history_].count(each) for each in sorted({act for act, _ in history_})})}: {faults} faults; in the end {told_}; problems {[each["error"] for each in p.problems][:2]}')
 
 
-ALL_170 = {'each': each_, 'view': view_, 'adding': adding_, 'returns': returns_, 'unused': unused_, 'around': around_, 'saved': saved_, 'result': result_, 'random': random_170}
+ALL_170 = {'each': each_, 'view': view_, 'adding': adding_, 'asking': asking_, 'instead': instead_, 'returns': returns_, 'unused': unused_, 'around': around_, 'saved': saved_, 'result': result_, 'random': random_170}
 for part_170 in mine_170:
     name_170, _, count_170 = part_170.partition('=')
     began_170 = time.perf_counter()
