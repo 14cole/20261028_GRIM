@@ -20,7 +20,7 @@ import numpy as np
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
-    from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QSettings, QSize, Qt, QUrl
+    from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSettings, QSize, Qt, QUrl
     from PySide6.QtGui import QCloseEvent, QColor, QDragEnterEvent, QDropEvent
     from PySide6.QtWidgets import (
         QApplication, QColorDialog, QFileDialog, QGroupBox, QLineEdit, QMessageBox, QStyle,
@@ -1751,7 +1751,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(self.states(), [("box_po", "Failed")])
         self.assertFalse(page.runs.table.item(0, 0).flags() & Qt.ItemFlag.ItemIsUserCheckable)
         page.runs.remove_button.click()
-        self.assertTrue(page.runs.table.isHidden() and page.runs.open_button.isVisible())
+        self.assertTrue(page.runs.isHidden() and page.open_button.isVisible())
 
     def test_runs_wait_for_each_other(self):
         page, runs, said, order, solve = self.page, self.page.runs, [], [], mesh_estimate.estimate_body_from_mesh
@@ -1975,6 +1975,32 @@ class PoSolver(BuildFiles):
         runs.remove_button.click()
         self.assertTrue(Path(coated.path).exists())
 
+    def test_the_list_of_runs_stands_beside_the_shape(self):
+        page = self.page
+        page.resize(1350, 640)                  # what a small laptop leaves for the tab
+        place = lambda widget: QRect(widget.mapTo(page, QPoint(0, 0)), widget.size())
+        self.enter()
+        self.app.processEvents()
+        self.assertFalse(page.runs.isVisible())
+        whole = page.canvas.width()             # the shape has the room of the list until there is a run
+        self.solve()
+        for _again in range(4):
+            self.app.processEvents()
+        shape, runs, plot = map(place, (page.canvas, page.runs, page.plot))
+        self.assertLess(shape.right(), runs.left())
+        self.assertLess(max(shape.bottom(), runs.bottom()), plot.top())
+        self.assertTrue(plot.left() < shape.right() and plot.right() > runs.left())     # below both
+        self.assertLess(shape.width(), 0.6 * whole)
+        # The entries need not share their height with the list: Solve stands right below them.
+        row = page.runs.table.rowHeight(0)
+        self.assertGreater(page.runs.table.viewport().height(), 4 * row)
+        self.assertLess(place(page.solve_button).top() - place(page._entries_area).bottom(), row)
+        # Without a run the shape has all of it again.
+        page.runs.remove_button.click()
+        for _again in range(4):
+            self.app.processEvents()
+        self.assertEqual((page.runs.isVisible(), page.canvas.width()), (False, whole))
+
     def test_a_run_with_one_look_can_be_seen_beside_others(self):
         page, plot = self.page, self.page.plot
         self.enter(azimuths="0:360:10")
@@ -2016,7 +2042,7 @@ class PoSolver(BuildFiles):
         result = page.result
         self.page = again = self.new_page()
         with mock.patch.object(QFileDialog, "getOpenFileNames", return_value=([result], "")):
-            again.runs.open_button.click()
+            again.open_button.click()
         self.look()
         self.assertEqual(again.settings(), page.settings())
         self.assertEqual((again.result, again.result_side.isVisible()), (result, True))

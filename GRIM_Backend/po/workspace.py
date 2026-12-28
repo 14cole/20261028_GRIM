@@ -139,7 +139,7 @@ class _Splitter(QSplitter):
 
 
 class PoSolverWorkspace(QWidget):
-    """Mesh, materials and looks on the left; the shape and the result on the right."""
+    """Mesh, materials and looks on the left; the shape, the runs and their plot on the right."""
 
     status_changed = Signal(str)
     show_in_plotting = Signal(object)       # {"files", "cut", "note"}
@@ -306,17 +306,15 @@ class PoSolverWorkspace(QWidget):
         row.addWidget(self.run_time, 1)
         row.addWidget(self.solve_button)
         outer.addLayout(row)
-        self.runs = RunList(side)
-        self.runs.open_button.clicked.connect(self._choose_result)
-        self.runs.use_button.clicked.connect(lambda: self._use(self.runs.current()))
-        self.runs.remove_button.clicked.connect(self._remove)
-        self.runs.plotted_changed.connect(self._plot_runs)
-        self.runs.selected.connect(self._tell_the_run)
-        outer.addWidget(self.runs, 1)
+        self.open_button = QPushButton("Open result\u2026", side)
+        self.open_button.setToolTip("Add a saved result of this solver to the list of runs.")
+        self.open_button.clicked.connect(self._choose_result)
+        outer.addWidget(self.open_button, 0, Qt.AlignmentFlag.AlignLeft)
+        outer.addStretch(1)
         return side
 
     def eventFilter(self, watched, event):
-        """Give the entries the size that they need, and the list of runs the rest of the height."""
+        """Give the entries no more height than they need, so that Solve stands right below them."""
         if watched is self._entries and event.type() in (QEvent.Type.LayoutRequest, QEvent.Type.Resize):
             area, layout = self._entries_area, watched.layout()
             width = area.viewport().width()
@@ -340,7 +338,17 @@ class PoSolverWorkspace(QWidget):
         column.addWidget(self.canvas, 1)
         self.bounce_row = BounceRow(page)
         column.addWidget(self.bounce_row)
-        views.addWidget(page)
+        self.runs = RunList(self)               # hidden until there is a run
+        self.runs.use_button.clicked.connect(lambda: self._use(self.runs.current()))
+        self.runs.remove_button.clicked.connect(self._remove)
+        self.runs.plotted_changed.connect(self._plot_runs)
+        self.runs.selected.connect(self._tell_the_run)
+        upper = _Splitter(Qt.Orientation.Horizontal, self)
+        upper.setChildrenCollapsible(False)
+        for widget in (page, self.runs):
+            upper.addWidget(widget)
+        upper.setSizes([1000, 1000])
+        views.addWidget(upper)
         self.result_side = page = QWidget(self)
         page.setObjectName("poSolverSide")
         column = QVBoxLayout(page)

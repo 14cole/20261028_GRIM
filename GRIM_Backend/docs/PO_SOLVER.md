@@ -15,8 +15,8 @@ close it comes.
    Dots around the shape show from where the radar looks, one for each azimuth at each elevation.
 4. **Result**: a name is proposed from the mesh and its materials. Type another one if you like.
    Results go beside the mesh, or to the folder that you choose with **Folder…**.
-5. Press **Solve**. The run joins the list below, and its plot takes the place of the one before
-   when it is done. You can press it while the tab still reads the mesh: the run starts once the
+5. Press **Solve**. The run joins the list beside the shape, and its plot takes the place of the one
+   before when it is done. You can press it while the tab still reads the mesh: the run starts once the
    mesh is read.
 
 The tab starts with the entries of the last time.
@@ -48,7 +48,7 @@ see what the run was solved with.
 
 | Button | What it does |
 | --- | --- |
-| **Open result…** | Adds saved results to the list. You can also drop their files on the tab |
+| **Open result…** | Adds saved results to the list. It stands below the entries. You can also drop their files on the tab |
 | **Use these settings** | Enters what the marked run was solved with, to change it and solve again |
 | **Remove** | Takes the marked run off the list. Its file stays |
 | **Cancel** | Stands in the place of **Remove** while a run goes on or waits. No file is changed |
@@ -74,7 +74,7 @@ read them. An arrow at the shape above then shows from where the radar looks. Th
 shape shows the azimuths, and the dots the looks that are entered. Those behind the shape are
 fainter. Looks whose dots would run into each other share one. Click in the plot to follow the
 rays of that look with **Show bounces** (see [Bounces](#bounces)). The dots are gone meanwhile.
-Drag the line between plot and shape to give one of them more room.
+Drag the lines between the shape, the list of runs and the plot to give one of them more room.
 
 The shape is the mesh of the entries. When you mark a run of another mesh, press **Use these
 settings** to see its shape.
