@@ -2416,6 +2416,19 @@ class PanelGuidance(BuildFiles):
         with mock.patch("builtins.open", refuse), mock.patch("io.open", refuse), mock.patch("os.replace", keep):
             yield
 
+    @contextlib.contextmanager
+    def shut(self, folder):
+        """Without rights to this folder: its files can't be opened, and not even be looked for."""
+        def refuse(function):
+            def call(file, *given, **more):
+                if os.path.dirname(str(file)) == str(self.dir / folder):
+                    raise PermissionError(13, "Permission denied", str(file))
+                return function(file, *given, **more)
+            return call
+        with mock.patch("builtins.open", refuse(open)), mock.patch("io.open", refuse(open)), \
+                mock.patch("os.stat", refuse(os.stat)):
+            yield
+
     def back_in_the_window(self, window=None):
         QApplication.sendEvent(window or self.panel, QEvent(QEvent.Type.WindowActivate))
         self.wait()
@@ -2499,6 +2512,24 @@ class PanelGuidance(BuildFiles):
             panel.build_button.click()
             self.wait()
         self.assertEqual(panel.status_label.text(), f"GRIM can't write to {closed}. Choose another folder.")
+
+    def test_a_folder_without_rights_does_not_lock_the_tab(self):
+        """Such as that of a colleague: a check ends, and says which file it is about."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        theirs = self.dir / "theirs"
+        theirs.mkdir()
+        shutil.copy(self.dir / "box.stl", theirs)
+        self.pick(panel.surface_picker, theirs / "box.stl")
+        self.assertEqual(self.next_step, "Ready to build.")
+        with self.shut("theirs"):
+            panel.preview_button.click()
+            self.wait()
+            self.assertFalse(panel.job_is_running())
+            self.assertEqual(panel.status_label.text(), "box.stl can't be opened now. Another program may be using it.")
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.assertEqual(self.next_step, "Ready to build.")
 
     def test_a_saved_vehicle_stays_saved_when_its_body_is_solved_again(self):
         panel = self.panel
