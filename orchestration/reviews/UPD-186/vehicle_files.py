@@ -704,8 +704,9 @@ def names_186():
         if name.startswith('x'):
             print(f'    {told_186()["bar"][:200]!r}, {told_186()["below"][:200]!r}')
         say(all(good) and built_, f'{name[:40]!r}: file, title, result, points, listed, opened again {good}, built {built_}, {asked_186}')
-    kept, files = window.width(), window.minimumSizeHint().width()
-    say(files <= 1100, f'the window can still be as narrow as {files} px with a name of 120 letters; the menu is {panel.recent_menu.sizeHint().width()} px wide')
+    long = window.minimumSizeHint().width()
+    menu_186(panel.new_vehicle_action); usual = window.minimumSizeHint().width()
+    say(long <= usual + 4, f'the window can still be as narrow as {long} px with a name of 120 letters, and {usual} px without; the menu is {panel.recent_menu.sizeHint().width()} px wide')
     picture_186('names'); panel.recent_menu.menuAction()
     recent_186(); picture_186('names_menu', panel.recent_menu)
 

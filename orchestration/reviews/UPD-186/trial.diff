@@ -1,0 +1,251 @@
+diff --git a/GRIM_Backend/assembly/headless.py b/GRIM_Backend/assembly/headless.py
+index 5a48fbfa..79fcc030 100644
+--- a/GRIM_Backend/assembly/headless.py
++++ b/GRIM_Backend/assembly/headless.py
+@@ -264,8 +264,10 @@ class Vehicle:
+         self._parts.add_line(dict(
+             response=self._file(response), points_csv=self._file(points_csv), without_gap=self._file(without_gap),
+             name=name or Path(points_csv).stem.replace("_", " "), mirror=self._axis(mirror), flip_drawing=flip_drawing,
+-            slant_correction=correct_slant, onto_surface=onto_surface))
+-        return self._parts.said
++            onto_surface=onto_surface))
++        said = self._parts.said
++        self._parts._change_part_settings("line", slant_correction=correct_slant)
++        return said
+ 
+     @staticmethod
+     def _axis(mirror):
+diff --git a/GRIM_Backend/assembly/recipe.py b/GRIM_Backend/assembly/recipe.py
+index 829f4365..1383defa 100644
+--- a/GRIM_Backend/assembly/recipe.py
++++ b/GRIM_Backend/assembly/recipe.py
+@@ -544,7 +544,7 @@ def saved_files(path: str | Path) -> dict[str, Path]:
+ 
+     path = Path(path)
+     return {"vehicle": path, **{
+-        kind: path.with_name(f"{vehicle_name(path)}.assembly.{word}.csv") for kind, word in PLACED.items()}}
++        kind: path.with_name(f"{path.name.removesuffix('.json')}.{word}.csv") for kind, word in PLACED.items()}}
+ 
+ 
+ def built_vehicle(output: str | Path) -> Path:
+@@ -617,8 +617,10 @@ def missing_files(values: FeatureAssemblyValues) -> list[str]:
+             if not is_there(_resolved_user_path(path, base_dir=values.base_dir))]
+ 
+ 
+-def find_by_name(paths: Iterable[str], folder: str | Path, *, seconds: float = 10.0) -> tuple[dict[str, str], list[str]]:
+-    """({path: where a file of that name is now}, names for which that is not clear) in a folder.
++def find_by_name(
++    paths: Iterable[str], folder: str | Path, *, seconds: float = 10.0,
++) -> tuple[dict[str, str], list[str], bool]:
++    """({path: where a file of that name is now}, names for which that is not clear, whether all of it was searched).
+ 
+     One in the folder itself is taken before those in the folders within it. Of several there, the one
+     whose own folders are named as before is taken. One file is not taken for two different ones. A
+@@ -628,7 +630,7 @@ def find_by_name(paths: Iterable[str], folder: str | Path, *, seconds: float = 1
+     folder, wanted, inside = Path(folder), {}, {}
+     for path in paths:
+         wanted.setdefault(Path(path).name.casefold(), []).append(path)
+-    end = time.monotonic() + seconds
++    end, whole = time.monotonic() + seconds, True
+     for place, _folders, names in os.walk(folder):
+         for name in names:
+             if name.casefold() in wanted:
+@@ -636,6 +638,7 @@ def find_by_name(paths: Iterable[str], folder: str | Path, *, seconds: float = 1
+         if time.monotonic() > end:
+             inside = {name: near for name, files in inside.items()
+                       if (near := [file for file in files if file.parent == folder])}
++            whole = False
+             break
+ 
+     def alike(file, path):          # how many of the folders above have the same names
+@@ -660,7 +663,23 @@ def find_by_name(paths: Iterable[str], folder: str | Path, *, seconds: float = 1
+                 found[path] = each[0]
+             elif each:
+                 unclear.append(Path(each[0]).name)
+-    return found, list(dict.fromkeys(unclear))
++    return found, list(dict.fromkeys(unclear)), whole
++
++
++def changed_since_saved(vehicle: str | Path, found: Mapping[str, str]) -> list[str]:
++    """Those of the files ``found`` elsewhere that are not the ones which the vehicle was saved with."""
++
++    from GRIM_Backend.assembly.model import _fingerprint_file
++
++    folder, changed = Path(vehicle).parent, []
++    for record in json.loads(Path(vehicle).read_text(encoding="utf-8"))["source_manifest"]:
++        now = found.get(_recipe_absolute_path(record["path"], recipe_dir=folder))
++        if now is None or not record["exists"]:
++            continue
++        known = "sha256" if "sha256" in record else "size"      # a large file is not read; a copy can have another date
++        if getattr(_fingerprint_file(now, include_hash=known == "sha256"), known) != record[known]:
++            changed.append(Path(now).name)
++    return list(dict.fromkeys(changed))
+ 
+ 
+ def with_other_paths(values: FeatureAssemblyValues, convert: Callable[[str], str]) -> FeatureAssemblyValues:
+diff --git a/GRIM_Backend/assembly/vehicle_file.py b/GRIM_Backend/assembly/vehicle_file.py
+index f7fcf792..01284c3b 100644
+--- a/GRIM_Backend/assembly/vehicle_file.py
++++ b/GRIM_Backend/assembly/vehicle_file.py
+@@ -8,17 +8,19 @@ from __future__ import annotations
+ 
+ from datetime import datetime
+ import json
++import os
+ from pathlib import Path
+ import time
+ import uuid
+ 
+ from .model import (
+-    FEATURE_RECIPE_SUFFIX, FeatureAssemblyFormModel, UNIT_SCALE_M, _normalized_grim_output_path, _path_key,
++    FEATURE_RECIPE_SUFFIX, FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, UNIT_SCALE_M,
++    _normalized_grim_output_path, _path_key,
+     _resolved_user_path, coerce_feature_workflow, format_study_samples,
+ )
+ from .recipe import (
+-    _recipe_target_path, all_files, built_vehicle, find_by_name, missing_files, read_feature_assembly_recipe,
+-    save_vehicle, vehicle_name, with_other_paths, write_feature_assembly_recipe,
++    _recipe_target_path, all_files, built_vehicle, changed_since_saved, find_by_name, missing_files,
++    read_feature_assembly_recipe, save_vehicle, vehicle_name, with_other_paths, write_feature_assembly_recipe,
+ )
+ from .values import LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, in_words, is_there
+ from .vehicle_ui import _same_file, _short_list, _short_names
+@@ -41,6 +43,12 @@ def _on(seconds):
+     return f"{at:%b} {at.day}, {at.hour % 12 or 12}:{at:%M} {'AM' if at.hour < 12 else 'PM'}"
+ 
+ 
++def _as_text(path):
++    """A path to compare with others without asking its drive, which may not be connected."""
++
++    return os.path.normcase(os.path.abspath(path))
++
++
+ class VehicleFileMixin:
+     _recorded_output = ""       # the result that the file of the vehicle names
+     _opened_notes = ()          # what is to be told about a vehicle once its points are read
+@@ -94,7 +102,7 @@ class VehicleFileMixin:
+             return {}                           # nothing was kept yet
+ 
+     def _remember_vehicle(self, path, *, forget=False):
+-        kept = {each: when for each, when in self._recent_vehicles().items() if not _same_file(each, str(path))}
++        kept = {each: when for each, when in self._recent_vehicles().items() if _as_text(each) != _as_text(path)}
+         if not forget:
+             kept[str(path)] = time.time()
+         latest = sorted(kept, key=kept.get, reverse=True)[:RECENT]
+@@ -115,11 +123,14 @@ class VehicleFileMixin:
+                 continue
+         listed = []
+         for when, path in sorted(found, reverse=True)[:RECENT]:
+-            try:
+-                values = read_feature_assembly_recipe(path).values
+-            except (OSError, ValueError):
+-                continue                        # such as one of another version
+-            named = [values.base_grim, *values.point_datasets.values(), *values.line_datasets.values()]
++            try:                                # the files that it names are not looked at
++                kept = json.loads(path.read_text(encoding="utf-8"))
++                values = kept["values"]
++                if kept["version"] != FEATURE_RECIPE_VERSION:
++                    continue
++                named = [values["base_grim"], *values["point_datasets"].values(), *values["line_datasets"].values()]
++            except (OSError, ValueError, KeyError, TypeError, AttributeError):
++                continue
+             listed.append((when, next((Path(file).stem for file in named if file), "Vehicle"), path))
+         return listed
+ 
+@@ -135,7 +146,7 @@ class VehicleFileMixin:
+         entries += [(when, f"{name}, not saved ({_on(when)})", str(path), True)
+                     for when, name, path in self._unsaved_vehicles()]
+         for _when, label, path, unsaved in sorted(entries, reverse=True)[:RECENT + 1]:
+-            if not _same_file(path, current):
++            if _as_text(path) != _as_text(current):
+                 action = self.recent_menu.addAction(
+                     label.replace("&", "&&"), lambda path=path, unsaved=unsaved: self._load_recipe_file(path, unsaved))
+                 action.setToolTip("" if unsaved else path)
+@@ -147,15 +158,8 @@ class VehicleFileMixin:
+     def _new_vehicle(self):
+         """Clear the form, first keeping work that is not saved."""
+ 
+-        if self._thread is None and self._recipe_dirty:
+-            if self._recipe_path is not None:
+-                if not self._confirm_dirty_recipe("start a new one"):
+-                    return
+-            else:
+-                try:
+-                    self._keep_unsaved()
+-                except (OSError, ValueError):
+-                    pass  # A half-typed form must not block starting again.
++        if self._thread is None and not self._confirm_dirty_recipe("start a new one"):
++            return
+         self.clear_all()
+ 
+     def _choose_vehicle(self):
+@@ -183,7 +187,7 @@ class VehicleFileMixin:
+         try:
+             self.load_recipe_path(path)
+         except Exception as exc:
+-            if isinstance(exc, FileNotFoundError) and not unsaved:
++            if isinstance(exc, FileNotFoundError) and not unsaved and os.path.isdir(Path(path).anchor):
+                 self._remember_vehicle(path, forget=True)
+             self._show_error(exc)
+             return
+@@ -403,7 +407,10 @@ class VehicleFileMixin:
+     def _keep_unsaved(self):
+         """Keep a vehicle that has no file yet, for **Recent**."""
+ 
+-        self._pull_values()
++        try:
++            self._pull_values()
++        except ValueError:
++            pass                                # a number that is typed by halves stays as it was last
+         if all_files(self.model.values):
+             self._draft_path.parent.mkdir(parents=True, exist_ok=True)
+             write_feature_assembly_recipe(self.model.values, self._draft_path, include_source_manifest=False)
+@@ -431,11 +438,7 @@ class VehicleFileMixin:
+         if answer == QMessageBox.StandardButton.Save:
+             self._save_vehicle()
+             return not self._recipe_dirty
+-        if answer == QMessageBox.StandardButton.Discard:
+-            self._recipe_dirty = False
+-            self._update_title()
+-            return True
+-        return False
++        return answer == QMessageBox.StandardButton.Discard
+ 
+     # ---- files that were moved ---------------------------------------------
+ 
+@@ -456,7 +459,7 @@ class VehicleFileMixin:
+         from PySide6.QtWidgets import QFileDialog
+ 
+         missing = self.files_to_find()
+-        near = next((folder for path in missing for folder in Path(path).parents if folder.is_dir()), Path.cwd())
++        near = next((folder for path in missing for folder in Path(path).parents if os.path.isdir(folder)), Path.cwd())
+         folder = QFileDialog.getExistingDirectory(self, f"Find {_short_names(missing)}", str(near))
+         if folder:
+             self.find_files(folder)
+@@ -474,9 +477,10 @@ class VehicleFileMixin:
+             if not missing:                     # they are back where they were
+                 self._read_files_again()
+                 return
+-            found, unclear = find_by_name(missing, folder)
++            found, unclear, whole = find_by_name(missing, folder)
+             if found:
+                 path, recorded = self._recipe_path, self._recorded_output
++                changed = changed_since_saved(path, found) if path is not None and is_there(path) else ()
+                 self._show_vehicle(with_other_paths(
+                     self.model.values, lambda path: found.get(path, path)), path=path)
+                 self._recorded_output = recorded
+@@ -486,8 +490,12 @@ class VehicleFileMixin:
+             return
+         finally:
+             self.unsetCursor()
+-        told = (f"Several files are named {_short_list(unclear)}. Choose the right one in its part." if unclear
+-                else "" if found else f"None of the missing files is in {Path(folder).name}.")
++        place = Path(folder).name or folder
++        told = " ".join(text for text in (
++            f"Several files are named {_short_list(unclear)}. Choose the right one in its part." if unclear else "",
++            f"{place} has too many files to look through. Choose a folder in it." if not whole and len(found) < len(missing)
++            else "" if found or unclear else f"None of the missing files is in {place}.",
++            f"{_short_list(changed)} changed since this vehicle was saved." if found and changed else "") if text)
+         if found:
+             self._opened_notes = (told,) if told else ()
+             self._read_placements()
