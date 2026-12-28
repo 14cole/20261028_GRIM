@@ -11,13 +11,18 @@
   "scripts": [
     {
       "version": "commit:b7f28a15b569fe5ec77cd28ad5489cbf8950e41a",
-      "script": "UPD-177/on_windows.py",
-      "on": "windows-2022"
+      "script": "UPD-177/arrow_on_windows.py",
+      "on": "windows-2025"
+    },
+    {
+      "version": "commit:0c288749b19048534e59caaf676a87bbe8191019",
+      "script": "UPD-177/arrow_on_windows.py",
+      "on": "windows-2025"
     },
     {
       "version": "commit:b7f28a15b569fe5ec77cd28ad5489cbf8950e41a",
-      "script": "UPD-177/on_windows.py",
-      "on": "windows-2025"
+      "script": "UPD-177/arrow_on_windows.py",
+      "on": "windows-2022"
     }
   ]
 }

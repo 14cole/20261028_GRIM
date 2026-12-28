@@ -99,30 +99,52 @@ def drag(one, other, steps=6):
     pause(.05)
 
 
+def from_arrow(name):
+    """Choose a hidden tool in the menu of the arrow, with real clicks. Returns (its entries or None, what happened)."""
+    seen, began = {}, time.monotonic()
+    timer = QTimer()
+
+    def look():
+        now, menu = time.monotonic() - began, QApplication.activePopupWidget()
+        if isinstance(menu, QMenu):
+            seen.setdefault('opened', now)
+            if now - seen['opened'] < .1:
+                return
+            timer.stop()
+            entries = {action.text(): action for action in menu.actions() if action.text()}
+            seen['entries'] = list(entries)
+            if name in entries:
+                QTest.mouseClick(menu, Qt.LeftButton, Qt.NoModifier, menu.actionGeometry(entries[name]).center())
+            else:
+                menu.close()
+        elif 'opened' in seen:
+            timer.stop()
+            seen['closed by itself after'] = now - seen['opened']
+        elif now > 1.5:
+            timer.stop()
+            seen['never opened'] = now
+    timer.timeout.connect(look)
+    timer.start(15)
+    QTest.mouseClick(arrow(), Qt.LeftButton)            # stays here until the menu closes
+    pause(2.5, lambda: not timer.isActive())
+    what = ', '.join(f'{key} {value:.2f} s' if isinstance(value, float) else f'{key} {value}' for key, value in seen.items())
+    return seen.get('entries'), f'{what}; active {type(QApplication.activeWindow()).__name__}, own menu {[action.text() for action in arrow().menu().actions() if action.text()] if arrow().menu() else None}'
+
+
 def press(name):
     """A click on a tool. A hidden tool is in the menu of the arrow at the end of the bar."""
     button = tools()[name]
     if button.isVisible():
         button.click()
     else:
-        seen = []
-
-        def choose_it():
-            menu = QApplication.activePopupWidget()
-            if not isinstance(menu, QMenu):
-                seen.append(f'the arrow opened {menu}')
-                return
-            entries = {action.text(): action for action in menu.actions() if action.text()}
-            seen.append(list(entries))
-            if name in entries:
-                QTest.mouseClick(menu, Qt.LeftButton, Qt.NoModifier, menu.actionGeometry(entries[name]).center())
-            else:
-                menu.close()
-        QTimer.singleShot(150, choose_it)
-        QTest.mouseClick(arrow(), Qt.LeftButton)            # stays here until the menu closes
-        pause(2, lambda: bool(seen))
-        if seen[:1] != [hidden()]:
-            say(False, f'{name}: the menu of the arrow has {seen}, hidden are {hidden()}')
+        gone = hidden()
+        for attempt in range(3):                # another window that comes to the front closes the menu
+            entries, what = from_arrow(name)
+            if entries is not None:
+                break
+            print(f'      {name}: the arrow, attempt {attempt + 1}: {what}')
+        if entries != gone:
+            say(False, f'{name}: the menu of the arrow has {entries}, hidden are {gone}')
     pause(.05)
 
 
@@ -257,6 +279,9 @@ def own_():
     editor, page = ghost.geometry_tab, ghost.solver_tab
     try:
         geometry_()
+        if os.environ.get('FRONT'):
+            from probe_kit import in_front
+            print('      in front:', in_front(own))
         for width in (1024, 1280, 1600):
             got = wide(width)
             gone = hidden()
