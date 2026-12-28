@@ -12,9 +12,11 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import os
 from pathlib import Path
 import re
 import shutil
+import stat
 
 from .model import (
     FEATURE_RECIPE_SUFFIX, _feature_record, _features_only_grim_output_path, _normalized_grim_output_path, _path_key,
@@ -24,14 +26,15 @@ from .recipe import save_vehicle, saved_files, with_other_paths
 from .values import is_there
 
 BODY, LOOSE = "Body", "Parts"
-RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", re.IGNORECASE)       # names that Windows keeps
+# Names that Windows keeps for itself, also with a dot and more after them, such as "Aux. panels".
+RESERVED = re.compile(r"(con|prn|aux|nul|com[\d¹²³]|lpt[\d¹²³]|conin\$|conout\$)(?=\s*(\.|$))", re.IGNORECASE)
 
 
 def on_disk(name):
     """The name of a folder of the list as Windows allows it."""
 
     name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "-", name).strip().rstrip(". ") or "Folder"
-    return f"{name}_" if RESERVED.fullmatch(name) else name
+    return RESERVED.sub(r"\1_", name, count=1) if RESERVED.match(name) else name
 
 
 def _free(name, used, end=""):
@@ -42,6 +45,15 @@ def _free(name, used, end=""):
         unique, number = f"{stem}_{number}{end}", number + 1
     used.add(unique.casefold())
     return unique
+
+
+def _copy(source, target):
+    """Copy a file with its date. A copy of a file that can only be read can be written, and removed again."""
+
+    shutil.copy2(source, target)
+    mode = os.stat(target).st_mode
+    if not mode & stat.S_IWRITE:
+        os.chmod(target, mode | stat.S_IWRITE)
 
 
 def result_files(output):
@@ -92,7 +104,7 @@ def copy_with_files(values, folder, name, *, result=()):
                 continue
             place.mkdir(parents=True, exist_ok=True)
             target = place / _free(source.name, used.setdefault(place, set()), source.suffix)
-            shutil.copy2(source, target)
+            _copy(source, target)
             copied[_path_key(source)] = str(target)
 
     try:
@@ -101,7 +113,7 @@ def copy_with_files(values, folder, name, *, result=()):
             take(files, places[values.folders.of(part)])
         output = values.output_grim and _normalized_grim_output_path(values.output_grim, base_dir=values.base_dir)
         for path in result:
-            shutil.copy2(path, folder / Path(path).name)
+            _copy(path, folder / Path(path).name)
         placed = with_other_paths(values, lambda path: copied.get(
             _path_key(_resolved_user_path(path, base_dir=values.base_dir)), path) if path else path)
         saved = save_vehicle(replace(placed, output_grim=str(folder / output.name) if output else ""),

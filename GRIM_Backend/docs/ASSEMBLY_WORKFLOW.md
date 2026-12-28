@@ -617,8 +617,8 @@ rocket_vehicle files/
 ```
 
 The copy needs none of the first files. It can be moved, zipped or handed on, and it opens with the
-same folders. The result is in it only when it was built from the vehicle as it is now. A file that
-several parts use is there once, with the first of them, and one that is not found is named.
+same folders. The result is in it only when it was built from the vehicle and its files as they are now.
+A file that several parts use is there once, with the first of them, and one that is not found is named.
 
 The vehicle that you work on stays the open one, with its own files.
 

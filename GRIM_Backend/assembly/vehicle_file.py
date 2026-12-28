@@ -53,7 +53,7 @@ def _same_path(one, other):
 
 class VehicleFileMixin:
     _recorded_output = ""       # the result that the file of the vehicle names
-    _result_stamp = None        # that of the result on the disk, while it is from the vehicle as it is
+    _result_stamp = None        # (the result on the disk, the files it is from), while the vehicle is as it was then
     _opened_notes = ()          # what is to be told about a vehicle once its points are read
 
     # ---- the menu ----------------------------------------------------------
@@ -99,11 +99,13 @@ class VehicleFileMixin:
             self.model.values.output_grim, base_dir=self.model.values.base_dir))
 
     def _result_files(self):
-        """The files of the result, if it is there and from the vehicle as it is."""
+        """The files of the result, if it is there and from the vehicle and its files as they are."""
 
         output = self.output_picker.path()
-        return result_files(output) if (
-            output and self._result_stamp is not None and self._result_stamp == self._stamp_of_result()) else ()
+        if not output or self._result_stamp is None:
+            return ()
+        result, made_from = self._result_stamp
+        return () if result != self._stamp_of_result() or self._differ_from(made_from) else result_files(output)
 
     # ---- recent vehicles ---------------------------------------------------
 
@@ -221,7 +223,7 @@ class VehicleFileMixin:
             raise RuntimeError("Wait for the current operation before opening a vehicle.")
         loaded = read_feature_assembly_recipe(path)
         self._show_vehicle(loaded.values, path=loaded.path)
-        self._result_stamp = self._stamp_of_result() if loaded.result_is_current else None
+        self._result_stamp = (self._stamp_of_result(), self._file_stamps()) if loaded.result_is_current else None
         self._start_draft()
         if loaded.changed_files:
             self._opened_notes = (f"{_short_list(loaded.changed_files)} changed since this vehicle was saved.",)
@@ -318,9 +320,10 @@ class VehicleFileMixin:
 
         if self.job_is_running():
             raise RuntimeError("Wait for the current operation before saving the vehicle.")
+        self._read_files_again()
         self._pull_values()
         saved = self._save_to(path)
-        self.status_changed.emit(f"Saved {saved.name}.")
+        (self._announce if self._geometry_preview_pending else self.status_changed.emit)(f"Saved {saved.name}.")
         return saved
 
     def _save_to(self, path):
@@ -383,9 +386,11 @@ class VehicleFileMixin:
         output = self.output_picker.path()
         near = self._recipe_path or (built_vehicle(Path(output).expanduser()) if output else None)
         name = vehicle_name(near) if near else "vehicle"
-        folder, _ = QFileDialog.getSaveFileName(
-            self, "Name a new folder for the copy", str((near.parent if near else self._folder()) / f"{name} files"),
-            "New folder (*)")
+        first = proposed = str((near.parent if near else self._folder()) / f"{name} files")
+        number = 2
+        while os.path.exists(proposed):         # the window would open in it, and the copy would land there
+            proposed, number = f"{first} {number}", number + 1
+        folder, _ = QFileDialog.getSaveFileName(self, "Name a new folder for the copy", proposed, "New folder (*)")
         if folder:
             values, result = copy.deepcopy(self.model.values), self._result_files()
             self._start_operation("copy", lambda: copy_with_files(values, folder, name, result=result))
@@ -468,6 +473,10 @@ class VehicleFileMixin:
 
         from PySide6.QtWidgets import QMessageBox
 
+        typed = self.focusWidget()
+        if typed is not None:
+            typed.clearFocus()                  # what is still being typed counts, too
+        self._take_folder_name()
         if not self._recipe_dirty:
             return True
         if self._recipe_path is None:
