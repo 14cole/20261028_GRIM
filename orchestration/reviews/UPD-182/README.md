@@ -34,3 +34,30 @@ At 1.5 times the distance the cut still looks right when it is plotted as Compos
 A cut from only those azimuths that support the place is right at any distance: at 1.05 to 2 times the distance it stays within 0.6 dB in the middle of the sector.
 
 **Asked for:** Mask Cut says so in its message line when a drawn or loaded mask reaches beyond the supported area, as it does today for a mask that is loaded on ISAR, and the guide says what to do. The test for the area is already in `isar/support.py`. Not asked for: a general note about azimuth steps.
+
+## Checked
+
+**[composite_cuts.py](composite_cuts.py)** makes random targets and random masks of three to six corners. Every scene has its own axes, time convention, unit, flips, elevation, and order of the azimuths. The field of every target is exact, so the samples that a cut must hold are known.
+
+- 146 random cuts on Composite, on Linux: the error of Include is −28 dB in the median and −18.5 dB at worst, in the middle of the sector and the band. The worst ones have a gap in the azimuths or noise.
+- The mask saved on the Composite gives the same cut on ISAR, and on ISAR of another part of the sweep, which looks from another side. The loaded boundary stands where it was drawn, to the last digit.
+- With the image formed, every target stands on the Composite where the check expects it, at its level within 0.1 dB.
+- The two faults of `main` are repeated there with [the same script](composite_cuts.py) and gone here: azimuths backward in every cut with body axes, and saved masks 0.17 to 1.85 m beside their place with one flip.
+
+**[same_cuts.py](same_cuts.py)** compares cuts on ISAR images with the version before, for all four methods: 52 of 52 are identical, value for value.
+
+**[in_window.py](in_window.py)** uses the real window with the mouse: polygon and rectangle, inches, feet, and meters, flips, plain and body axes, Include and Exclude, **Coherent +** and **−** with the source, two panels, a frame of a sweep, another plot during a cut, and a change of the theme. A full circle of 1,440 by 401 samples is cut in about 50 s here, with 2.1 GB; the window answers within 0.4 s meanwhile, and closing Mask Cut stops the cut.
+
+## Tests
+
+For `b3972fab` on `main` 29f44f14:
+
+| | Linux | Windows |
+| --- | --- | --- |
+| Test files | 93 of 93, with 1,250 tests, 3 of them new | 93 of 93 |
+| Checks of every tab | 14 of 14 | 14 of 14 |
+| Recorded results against `main` | 2,307 identical; 1 changed, a mask loaded with one flip | |
+| The scripts above | right | right on Windows Server 2022 and 2025, at 100, 125, and 150 percent |
+| Random use of GRIM | 3,353 actions, no error | 12,688 actions, no error |
+
+The new tests fail on the version before, and also pass on a system without fonts and at a normal screen resolution.
