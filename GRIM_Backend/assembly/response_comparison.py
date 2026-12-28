@@ -804,7 +804,7 @@ class ResponseComparison(QWidget):
             self._draw()
 
     def _say(self):
-        """One line under the table: what to know about these numbers."""
+        """One line under the table when there is no result to show, or not yet."""
         result = self._last_result
         if result is None:
             return
@@ -817,16 +817,7 @@ class ResponseComparison(QWidget):
         if self._rows and all(row["statistics"] is None for row in self._rows):
             self.status.setText("The result holds no angle within this range.")
             return
-        changes = [row for row in self._rows if row["key"][0] in ("ring", "piece", "point", "line") and row["removed"] is not None]
-        text = "Only the angles stored in the result count, not what lies between them."
-        if changes:
-            most = max(changes, key=lambda row: abs(row["removed"]))
-            if np.isneginf(most["removed"]):
-                text = f"All of the RCS comes from {most['label']}. " + text
-            elif abs(most["removed"]) >= .05:
-                text = (f"Leaving out {most['label']} would change the vehicle's average most: "
-                        f"{most['removed']:+.1f} dB. ") + text
-        self.status.setText(text)
+        self.status.setText("")
 
     # One angle, for the Interference page
 
