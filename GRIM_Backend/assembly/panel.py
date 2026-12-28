@@ -2059,7 +2059,7 @@ if GUI_AVAILABLE:
         def _file_stamps(self) -> dict[str, tuple | None]:
             """The files in use as they are on the disk now; None for one that can't be found.
 
-            For the body's response and mesh: when they were saved, and their sizes.
+            A placement CSV is only there or not: it is read again when the user asks for it.
             """
 
             values, stamps = self.model.values, {}
@@ -2067,14 +2067,14 @@ if GUI_AVAILABLE:
                 path = _resolved_user_path(file, base_dir=values.base_dir)
                 try:
                     found = path.stat()
-                    stamp = (found.st_mtime_ns, found.st_size) if role in ("base", "surface") else ("there",)
+                    stamp = ("there",) if role.endswith("CSV") else (found.st_mtime_ns, found.st_size)
                 except OSError:
                     stamp = None
                 stamps.setdefault(str(path), stamp)
             return stamps
 
         def files_changed(self) -> bool:
-            """Whether the body's response or mesh was saved again under the same name since it was read.
+            """Whether a response or the mesh was saved again under the same name since it was read.
 
             Also if a file is still to be read, because it was missing or another program was using it.
             """
@@ -2823,7 +2823,7 @@ if GUI_AVAILABLE:
                 self._preview_is_current = False
                 self._validated_plan_current = False
                 self.model.invalidate_prepared_plan()
-                self._operation_failed("Could not apply the Assembly result: " + str(exc))
+                self._operation_failed("Could not apply the Assembly result: " + in_words(exc))
 
         def _apply_operation_result(self, result: Any) -> None:
             kind = self._active_kind

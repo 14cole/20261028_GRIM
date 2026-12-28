@@ -11,9 +11,8 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Iterable, Mapping
-import zipfile
 
-from .values import is_there, remembered
+from .values import is_there, reading, remembered
 
 
 def _backend():
@@ -66,13 +65,16 @@ def _problem(name, response, body, looks, nose_azimuth_deg):
 
     backend = _backend()
     try:
-        piece = backend.Piece(name, response[0])
+        with reading(response[0]):
+            piece = backend.Piece(name, response[0])
         if body is not None:
-            piece.on_grid(backend.grid_of_body(body[0], *looks, nose_azimuth_deg=nose_azimuth_deg),
-                          body_counts_as_phi=file_counts_as_phi(body[0]))
+            with reading(body[0]):
+                grid = backend.grid_of_body(body[0], *looks, nose_azimuth_deg=nose_azimuth_deg)
+                as_phi = file_counts_as_phi(body[0])
+            piece.on_grid(grid, body_counts_as_phi=as_phi)
     except PermissionError:
         raise
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+    except (OSError, ValueError, KeyError) as exc:
         return str(exc).removeprefix(f"Part {name!r}: ").rstrip(".")
     return ""
 
@@ -108,10 +110,11 @@ def _placed_problem(path, stand_up, _size, _modified):
     from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 
     try:
-        load_placed_response(path, stand_up=stand_up)
+        with reading(path):
+            load_placed_response(path, stand_up=stand_up)
     except PermissionError:
         raise
-    except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
+    except (OSError, ValueError, KeyError) as exc:
         return str(exc).removeprefix("Part '': ").rstrip(".")
     return ""
 

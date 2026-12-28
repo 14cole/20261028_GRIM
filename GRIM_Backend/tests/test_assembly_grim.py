@@ -18,6 +18,7 @@ import tracemalloc
 from types import SimpleNamespace
 import unittest
 from unittest import mock
+import zipfile
 
 from matplotlib import get_data_path
 import numpy as np
@@ -2574,6 +2575,83 @@ class PanelGuidance(BuildFiles):
                     self.assertFalse(panel.files_changed())
                     self.assertEqual({part.response for part in panel.vehicle_parts()},
                                      {"body.grim", "seam.grim", "button.grim"})
+
+    def test_a_damaged_response_never_silences_build(self):
+        """Each damage has its own kind of error. All are told with the file's name, and gone once it is right."""
+        def unpackable(content):
+            with zipfile.ZipFile(io.BytesIO(content)) as archive:
+                starts = [each.header_offset + 80 + len(each.filename) for each in archive.infolist()]
+            for start in starts:
+                content = content[:start] + b"\xff" * 8 + content[start + 8:]
+            return content
+
+        def other_version(content):         # of zip, asked for by the first entry of the list at its end
+            at = content.index(b"PK\x01\x02") + 6
+            return content[:at] + b"\x63" + content[at + 1:]
+
+        panel, names = self.panel, ("body.grim", "seam.grim", "button.grim", "inlet.grim")
+        self.body_and_mesh()
+        self.add_seam()
+        self.add_button()
+        panel.add_piece(self.body("inlet.grim", np.arange(0.0, 360.0, 30.0)))
+        for name in names:                  # as the solvers write them
+            with np.load(self.dir / name) as held:
+                fields = dict(held)
+            np.savez_compressed(self.dir / "small.npz", **fields)
+            os.replace(self.dir / "small.npz", self.dir / name)
+        self.back_in_the_window()
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done.", self.next_step)
+        self.pick(panel.output_picker, self.dir / "new.grim")
+        damages = dict(
+            unpackable=unpackable, start_lost=lambda content: content[700:], empty=lambda content: b"",
+            cut=lambda content: content[:len(content) // 2], other_version=other_version,
+            middle_lost=lambda content: content[:len(content) // 3] + content[len(content) // 3 + 700:])
+        for name in names:
+            whole = (self.dir / name).read_bytes()
+            # The window itself reads the files of the body and of a part in place.
+            for damage, change in list(damages.items())[:2 if name in ("seam.grim", "button.grim") else None]:
+                with self.subTest(name, damage=damage), mock.patch.object(sys, "excepthook") as escaped:
+                    (self.dir / name).write_bytes(change(whole))
+                    self.back_in_the_window()
+                    panel.build_button.click()
+                    self.wait()
+                    self.assertIn(f"{name} is damaged or not a .grim response. Export it again, or choose another file.",
+                                  (self.next_step.split(": ", 1)[-1], panel.status_label.text()))
+                    if name == "body.grim":
+                        self.assertIn("body.grim is damaged", panel.body_response_summary.text())
+                    self.assertFalse((self.dir / "new.grim").exists())
+                    (self.dir / name).write_bytes(whole)
+                    self.back_in_the_window()
+                    self.assertEqual((self.next_step, panel.status_label.text()), ("Ready to build.", ""))
+                    self.assertEqual(escaped.call_args_list, [])
+
+    def test_a_damaged_response_is_not_taken(self):
+        """Neither dropped nor in the window of a new part."""
+        panel, said = self.panel, "other.grim is damaged or not a .grim response."
+        self.body_and_mesh()
+        self.add_seam()
+        self.add_button()
+        parts = self.parts()
+        (self.dir / "other.grim").write_bytes((self.dir / "body.grim").read_bytes()[:3000])
+        self.assertTrue(self.drop("other.grim"))
+        self.assertIn(said, panel.status_label.text())
+        other, whole = str(self.dir / "other.grim"), str(self.dir / "seam.grim")
+        line = dict(points_csv=str(self.dir / "seam.csv"), name="gap", mirror=False, flip_drawing=False,
+                    onto_surface=False)
+        part = dict(name="gap", mirror=False, onto_surface=False, stand_up=False)
+        for add, entries in ((panel.add_line, dict(line, response=other, without_gap="")),
+                             (panel.add_line, dict(line, response=other, without_gap=whole)),
+                             (panel.add_line, dict(line, response=whole, without_gap=other)),
+                             (panel.add_part, dict(part, response=other, without_gap="", points_csv="")),
+                             (panel.add_part, dict(part, response=other, without_gap=str(self.dir / "body.grim"),
+                                                   points_csv="")),
+                             (panel.add_part, dict(part, response=other, without_gap="",
+                                                   points_csv=str(self.dir / "buttons.csv")))):
+            with self.subTest(entries), self.assertRaisesRegex(ValueError, said):
+                add(entries)
+        self.assertEqual(self.parts(), parts)
 
     def test_the_same_output_name_again_builds_at_the_first_click(self):
         """Return in Save as, the same file chosen, or another name in between: the build did save there."""
