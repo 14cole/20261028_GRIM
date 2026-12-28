@@ -30,7 +30,7 @@ def show(name, ended, seconds, lines):
     counts[0] += right
     counts[1] += wrong
     print(f'=== {name}: {right} right, {wrong} wrong ({seconds:.0f} s, ended with {ended})')
-    print('\n'.join(line[:300] for line in lines[-80:]), flush=True)
+    print('\n'.join([*(line[:900] for line in lines[:-80] if line.startswith(('WRONG', 'PROBLEM', '      step'))), *(line[:900 if line.startswith('WRONG') else 300] for line in lines[-80:])]), flush=True)
 
 
 def eyes(folder, *parts, **options):

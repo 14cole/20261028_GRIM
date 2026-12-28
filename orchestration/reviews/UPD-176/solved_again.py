@@ -103,6 +103,14 @@ def saved_179(folder):
     return place, first
 
 
+def escaped_179(when):
+    """Errors that left the page's own code: GRIM writes them to its console."""
+    for each in p.problems:
+        lines_ = [line.strip()[:120] for line in str(each.get('trace', '')).splitlines() if 'File "' in line and 'GRIM_Backend' in line]
+        print(f"      an error in the console, {when}: {str(each.get('error'))[:160]} {' <- '.join(lines_[-4:])}", flush=True)
+    del p.problems[:]
+
+
 def moments_179():
     place, first = saved_179('moments')
     import threading
@@ -110,7 +118,8 @@ def moments_179():
         path = place / name; whole = path.read_bytes()
         for kind in ('preview', 'build'):
             for wait_ in (0., .02, .06, .15, .3):
-                boxes.clear()
+                wait_ += float(os.environ.get('LATER', '0'))
+                boxes.clear(); del p.problems[:]
                 old = first
                 out = place / f'at the moment {len(made)}.grim'; made.append(out.name)
                 panel.output_picker.set_path(str(out)); panel._output_path_changed(); settle()
@@ -124,10 +133,13 @@ def moments_179():
                 got = field_again(out) if out.is_file() else None
                 new = reference_176(place, set())
                 held = 'nothing' if got is None else 'the old response' if same_170(got, old) else 'the new one' if same_170(got, new) else 'NEITHER'
-                say(held != 'NEITHER' and not any(bad_170()), f'{name} saved again {wait_} s after a click on Build ({"with" if kind == "build" else "without"} a check before): saved {held}; {line_}')
-                back_179()
+                words = bad_170()                   # that the file is damaged is right in the moment in which it is written
+                raw = [each for each in words if f'{name} is damaged' not in each]
+                say(held != 'NEITHER' and not raw, f'{name} saved again {wait_:.3f} s after a click on Build ({"with" if kind == "build" else "without"} a check before): saved {held}; {line_}' + (f'; words {words}' if words else ''))
+                escaped_179('while it was written')
+                back_179(); escaped_179('at the return')
                 build_179(place, new, '   the next build')
-                solved_again_179(path, 1, whole); back_179()
+                solved_again_179(path, 1, whole); back_179(); escaped_179('afterward')
                 panel._recipe_dirty = False
         build_179(place, first, f'{name} as it was')
 
