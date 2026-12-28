@@ -23,17 +23,18 @@ calls = [lambda: window('../UPD-182/in_window.py', 'axes', 'axes'),
          lambda: window('../UPD-182/in_window.py', 'classic 125', 'axes', scale='1.25', start='Windows Classic'),
          lambda: window('../UPD-182/in_window.py', 'scale 150', 'axes', 'panels', scale='1.5'),
          lambda: window('../UPD-182/in_window.py', 'panels', 'panels', 'slider', 'other'),
-         lambda: window('../UPD-182/in_window.py', 'beyond', 'beyond', seed='3'),
-         lambda: window('../UPD-182/in_window.py', 'beyond 125', 'beyond', scale='1.25', start='Windows Classic', seed='4'),
-         lambda: script('../UPD-182/composite_cuts.py', tree, 4, 8, extra=dict(LOOK='1')),
-         lambda: script('../UPD-182/composite_cuts.py', tree, 6, 9),
-         lambda: script('../UPD-180/cuts.py', tree, 6, 7),
+         lambda: window('../UPD-182/in_window.py', 'beyond', 'beyond', seed='7'),
+         lambda: window('../UPD-182/in_window.py', 'beyond 125', 'beyond', scale='1.25', start='Windows Classic', seed='8'),
+         lambda: script('../UPD-182/notes.py', tree, 120, 11),
+         lambda: script('../UPD-182/composite_cuts.py', tree, 4, 10, extra=dict(LOOK='1')),
+         lambda: script('../UPD-182/composite_cuts.py', tree, 6, 11),
+         lambda: script('../UPD-180/cuts.py', tree, 6, 11),
          lambda: window('../UPD-180/in_window.py', 'isar', 'cut', 'scene', 'noise', 'cancel')]
 with ThreadPoolExecutor(3) as together:
     for result in together.map(lambda call: call(), calls):
         show(*result)
 show(*window('../UPD-182/in_window.py', 'circle', 'circle'))       # alone: it takes 2 GB and all processors
-show(*script('../../checks/random_use.py', tree, tempfile.mkdtemp(), 6667, 200, 'Plotting'))
+show(*script('../../checks/random_use.py', tree, tempfile.mkdtemp(), 6671, 200, 'Plotting'))
 for folder, names in (('axes', ('composite_mask_drawn', 'composite_comparison_set')), ('scale 150', ('composite_mask_drawn', 'composite_panels')), ('beyond', ('beyond_beyond',)), ('beyond 125', ('beyond_beyond',)), ('circle', ('circle_720',))):
     for name in names:
         path = shots / folder / f'{name}.png'

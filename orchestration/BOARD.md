@@ -69,13 +69,15 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 17:26 UTC.
+Last updated 2026-12-28 18:02 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-182 | **Plotting, ISAR** · Mask Cut works on Composite images too | [`b3972fab`](https://github.com/14cole/20261028_GRIM/commit/b3972fab7fc65ab664cef69a3264a6d47aef0750) | Changes requested | Plotting session: Mask Cut has to say when a mask lies beyond what the azimuth steps support; the cut reads too low there without a word ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-182/README.md)). The rest is right on Linux and Windows. |
+| UPD-182 | **Plotting, ISAR** · Mask Cut works on Composite images too | [`37a8704b`](https://github.com/14cole/20261028_GRIM/commit/37a8704b7645b18195b01281ddc5f40571ba5717) | In review | Checks of the revised commit on Linux and Windows |
+| UPD-183 | **PO Solver** · PO Solver: materials are chosen faster | [`6706dffd`](https://github.com/14cole/20261028_GRIM/commit/6706dffd20e9a72a2b7d8823ac2050fb9662f641) | In review | Checks on Linux and Windows |
+| UPD-184 | **PO Solver** · PO Solver: the plot can be zoomed | [`c4a8e1e5`](https://github.com/14cole/20261028_GRIM/commit/c4a8e1e5469759e8ed4ecdb3f73ce93f553e671b) | In review | Checks on Linux and Windows |
 
 ## Skeptical review of `main`
 
