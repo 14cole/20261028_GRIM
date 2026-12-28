@@ -244,7 +244,8 @@ class SavedFiles(BuildFiles):
                 path = self.dir / f"damaged{number}.grim"
                 path.write_bytes(whole[:place] + damage + whole[place + len(damage):])
                 found = preflight_base_grim(str(path))
-                self.assertIn("Invalid GRIM container", found.summary)
+                self.assertEqual(found.summary, f"{path.name} is damaged or not a .grim response. "
+                                 "Export it again, or choose another file.")
 
     def test_a_command_line_run_names_a_part_that_is_built_again(self):
         self.body("body.grim", [0.0])
@@ -2361,6 +2362,67 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(len(said), 1)
         self.assertRegex(self.parts()["line", "side"][3], r"^line .* of side is 0\.04 m above the surface at -0\.22, ")
 
+    def test_a_canceled_check_changes_nothing(self):
+        """So the view is not out of date by it."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        drawn = set(self.workspace.scene_model.group_ids)
+        panel.preview_button.click()
+        self.assertTrue(panel.job_is_running())
+        panel.cancel_operation_button.click()
+        self.wait()
+        self.assertIn("canceled", panel.status_label.text())
+        self.assertEqual((self.canvas.preview_stage, self.next_step), ("input", "Ready to build."))
+        self.assertEqual(set(self.workspace.scene_model.group_ids), drawn)
+
+    def test_a_mesh_exported_again_is_drawn_again(self):
+        """The view follows it when the window is used again. An earlier check no longer counts."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        length = lambda: np.ptp(np.asarray(self.workspace.scene_model.bounds())[:, 1])
+        before = length()
+        panel.preview_button.click()
+        self.wait()
+        self.assertEqual(self.canvas.preview_stage, "validated")
+        write_stl(self.dir / "box.stl", box() * [1.0, 1.5, 1.0])
+        QApplication.sendEvent(panel, QEvent(QEvent.Type.WindowActivate))
+        self.wait()
+        self.assertAlmostEqual(length(), 1.5 * before)
+        self.assertEqual((self.canvas.preview_stage, self.next_step), ("input", "Ready to build."))
+
+    def test_a_damaged_response_is_named(self):
+        """As when it was cut off while it was copied, or is another kind of file."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        self.add_button()
+        for name in ("seam.grim", "button.grim", "body.grim"):
+            file = self.dir / name
+            whole = file.read_bytes()
+            for damaged in (whole[:len(whole) // 2], b"some text"):
+                file.write_bytes(damaged)
+                panel.preview_button.click()
+                self.wait()
+                self.assertEqual(panel.status_label.text(), f"{name} is damaged or not a .grim response. "
+                                 "Export it again, or choose another file.")
+            file.write_bytes(whole)
+        # The body's file is looked at before a check, and again when the window is used again.
+        self.assertIn("body.grim is damaged", self.next_step)
+        QApplication.sendEvent(panel, QEvent(QEvent.Type.WindowActivate))
+        self.wait()
+        self.assertEqual(self.next_step, "Ready to build.")
+        panel.preview_button.click()
+        self.wait()
+        self.assertEqual(panel.status_label.text(), "")
+        # So is one that was solved again.
+        self.body("body.grim", np.arange(0.0, 180.0, 30.0))
+        QApplication.sendEvent(panel, QEvent(QEvent.Type.WindowActivate))
+        self.wait()
+        self.assertIn("Azimuth: 0 to 150", panel.body_response_summary.text())
+        self.assertFalse(panel._validated_plan_current)
+
     def test_a_changed_csv_is_read_again(self):
         """The vehicle keeps the points that were read; it tells when the CSV has others now."""
         panel = self.panel
@@ -3551,6 +3613,22 @@ class PanelGuidance(BuildFiles):
                 panel._go_to_requirement(label)
                 self.wait()
                 self.assertEqual(field.visibleRegion().boundingRect(), field.rect(), label)
+
+    def test_show_me_scrolls_to_a_field_two_sections_deep(self):
+        panel, field = self.panel, self.panel.shadow_bias
+        self.workspace.show()
+        self.body_and_mesh()
+        for height in range(550, 800, 50):
+            self.workspace.resize(1100, height)
+            panel.show_part("review")
+            panel.tolerance_section.header.setChecked(False)
+            for looked_at in (True, False):         # before, with the sections in it closed
+                panel.advanced_section.header.setChecked(looked_at)
+                self.wait()
+            panel.show_part("body")
+            panel._go_to_requirement("Advanced settings valid")
+            self.wait()
+            self.assertEqual(field.visibleRegion().boundingRect(), field.rect(), height)
 
     def test_single_precision_azimuths_keep_every_angle_of_the_body(self):
         def single(data):  # a sector in steps of 0.1 degree with one strong look

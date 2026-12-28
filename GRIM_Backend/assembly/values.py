@@ -17,6 +17,11 @@ LINE_RESPONSE_DEFAULTS = {
     "flip_drawing": False,  # the 2-D drawing has left and right the other way around
 }
 
+def damaged_response(path: Any) -> str:
+    """What to say of a response file that can't be opened. NumPy and zipfile don't name it."""
+    return f"{Path(path).name} is damaged or not a .grim response. Export it again, or choose another file."
+
+
 def mirror_axis(value: Any, label: str) -> str | bool:
     """The axis across which a part is mirrored, or False."""
     if value is False or value in MIRROR_AXES:

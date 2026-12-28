@@ -1052,8 +1052,7 @@ vehicle** checks everything and saves the result. The
 [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes each step; this section
 covers the file formats, checks and limits. To add complete responses together, use
 **Coherent +** or **Incoherent +** in the **Plotting** tab. The 3-D view remains
-visible beside the list and uses the vehicle CAD frame: `+x` right, `+y` nose, and
-`+z` up.
+visible beside the list and uses the axes of the vehicle's CAD model, with `+z` up.
 
 Points come from a CSV, in the units at the top of the tab, with one row per point. A line
 expansion has the columns `line, x, y, z` and a 2-D response. A 3-D part has a response that stays
@@ -1079,9 +1078,8 @@ Advanced → Single points and lines**, omits it from the view, physical validat
 loading, and build; a left-out part does not need a response file.
 When the CSV of a part is read again, a copy or line that was left out stays left out if it is
 still at its place.
-Use **Find feature** to filter by instance ID, dataset ID, or mapped response;
-filtering never changes membership. **Copy full selection** records the exact
-enabled/disabled configuration even when the on-screen summary is shortened.
+Use **Find** there to filter by instance ID, dataset ID, or mapped response;
+filtering never changes membership.
 Use **File → Save** to save the body, 3-D parts, CSVs, response
 mappings, tolerances, validation profile, and exact
 membership as one portable
@@ -1089,8 +1087,8 @@ membership as one portable
 when possible. Loading a recipe warns when an input is missing or has changed;
 it never silently treats changed bytes as the saved configuration. Loading a
 different recipe or closing GRIM with recipe edits presents **Save / Discard /
-Cancel**, so a trade-study configuration is not silently lost. Recipes are saved
-as version 12; versions 5 to 11 still load. Recipes retain the exact study samples.
+Cancel**, so a trade-study configuration is not silently lost. Only recipes of the
+current version (13) load. Recipes retain the exact study samples.
 If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting

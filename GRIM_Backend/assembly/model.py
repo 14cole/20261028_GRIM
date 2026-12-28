@@ -431,6 +431,7 @@ from GRIM_Backend.assembly.gaps import normalize_rings, ring_files, ring_problem
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files, piece_problem
 from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues,
+    damaged_response,
     normalize_response_settings,
     parse_body_turn,
 )
@@ -515,6 +516,8 @@ def response_summary(path, *, base_dir=None):
             summary += f"\nLibrary host: {host.get('material', 'missing')}; stack: {host.get('stack_id', 'unspecified')}"
             summary += f"\nFootprint radius: {envelope.get('footprint_radius_m', 'missing')} m; validation: {manifest.get('validation', {}).get('status', 'missing')} (source declaration; checked before building)"
         return summary
+    except zipfile.BadZipFile:
+        return damaged_response(path)
     except Exception as exc:
         return "Response summary unavailable: "+str(exc)
 
@@ -988,12 +991,12 @@ def _preflight_base_grim_zip(
                 with suppress(ValueError):  # Preparing the build reports an unreadable axis.
                     polarizations = tuple(map(str, np.load(io.BytesIO(
                         archive.read(members["polarizations"])), allow_pickle=False).ravel()))
-    except (OSError, EOFError, MemoryError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error) as exc:
+    except (OSError, EOFError, MemoryError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error):
         return BaseGrimPreflight(
             False,
             False,
             False,
-            f"Invalid GRIM container: {exc}",
+            damaged_response(path),
         )
     missing = sorted(_BASE_GRIM_REQUIRED_KEYS - keys) + _missing_base_grim_samples(keys)
     if missing:

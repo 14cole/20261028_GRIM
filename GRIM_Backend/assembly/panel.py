@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import math
+from contextlib import suppress
 import os
 from pathlib import Path
 import threading
@@ -938,6 +939,7 @@ if GUI_AVAILABLE:
             self._keep_status = False
             self._part_problems: dict[tuple[str, str], str] = {}
             self._offsets: dict[tuple[str, str], Any] = {}      # see surface_offsets
+            self._known_files: dict[str, tuple] = {}            # see _file_stamps()
             self._changed_sources: list[tuple[str, str]] = []       # see changed_sources
             self._geometry_preview_pending = False
             self._can_draw = False
@@ -2149,6 +2151,7 @@ if GUI_AVAILABLE:
             )
 
             has_body = bool(values.base_grim)
+            self._known_files = {**self._file_stamps(), **self._known_files}
             base_preflight = preflight_base_grim(
                 values.base_grim, base_dir=values.base_dir
             )
@@ -2546,6 +2549,27 @@ if GUI_AVAILABLE:
             if not self._loading_recipe:
                 self._geometry_preview_pending = True
                 self._geometry_preview_timer.start()
+
+        def _file_stamps(self) -> dict[str, tuple]:
+            """When the body's response and mesh were saved, and their sizes, as on the disk now."""
+
+            values, stamps = self.model.values, {}
+            for file in filter(None, (values.base_grim, values.surface_mesh)):
+                path = _resolved_user_path(file, base_dir=values.base_dir)
+                with suppress(OSError):                 # gone for now, such as while it is written again
+                    found = path.stat()
+                    stamps[str(path)] = found.st_mtime_ns, found.st_size
+            return stamps
+
+        def body_files_changed(self) -> bool:
+            """Whether the response or the mesh was saved again under the same name since it was read."""
+
+            return any(self._known_files.get(path, stamp) != stamp for path, stamp in self._file_stamps().items())
+
+        def _read_body_files_again(self) -> None:
+            if self.body_files_changed() and not self.job_is_running():
+                self._known_files = self._file_stamps()
+                self._base_path_changed()
 
         def _try_geometry_preview(self) -> None:
             if not self._geometry_preview_pending or self._thread is not None:
@@ -2997,6 +3021,7 @@ if GUI_AVAILABLE:
             except Exception as exc:
                 self._show_error(str(exc))
                 return
+            self._known_files = self._file_stamps()
             self._start_operation(
                 "input_preview",
                 lambda: self._with_offsets(_drawn_ahead(self.model.prepare_input_preview(adapter))),
@@ -3014,6 +3039,7 @@ if GUI_AVAILABLE:
             except Exception as exc:
                 self._show_error(str(exc))
                 return
+            self._known_files = self._file_stamps()
             self._clear_validation_qa(
                 "Checking placements…"
             )
@@ -3273,11 +3299,8 @@ if GUI_AVAILABLE:
                 self._clear_validation_qa(
                     "Not checked: the check was canceled."
                 )
-                self.status_changed.emit(
-                    text
-                    or "Check canceled."
-                )
-                self.preview_stale.emit()
+                self._announce(text or "Check canceled.")
+                self._schedule_geometry_preview()       # nothing changed: the view is not out of date
                 return
             self.status_changed.emit(text or "Canceled. The existing file was kept.")
 
