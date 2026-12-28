@@ -14,6 +14,8 @@ from ghost_backend.compressed.regional_coefficients import PreparedOracle
 from ghost_backend.fmm.errors import Unsupported
 from ghost_backend.twod.constants import EPS
 
+SHORT = 2e-6                # of the largest coordinate, whose rounding changes the length of such an element by 1e-10
+
 
 @dataclass
 class Medium:
@@ -162,8 +164,11 @@ def pinned(oracle):
     return np.asarray(oracle.endpoints if getattr(oracle, 'kind', None) in ('sheet', 'sheet_dielectric') else [], int)
 
 
-def special(oracle, coordinates, changes=True):
-    """Unknowns at free ends, at junctions, and where the boundary condition ``changes``: they have terms of their own."""
+def special(oracle, coordinates, loose=False):
+    """Unknowns at free ends, at junctions, and where the boundary condition changes: they have terms of their own.
+
+    ``loose``: those that ``integrity.JOINTS`` is for, at free ends, at junctions, and on very short elements.
+    """
     mesh, mark = oracle.mesh, np.zeros((len(oracle.mesh.elements), 3), complex)
     if isinstance(oracle, PreparedOracle):
         for i, face in enumerate(oracle.layout['ifaces']):
@@ -177,7 +182,9 @@ def special(oracle, coordinates, changes=True):
     first[place] = np.repeat(mark, 2, axis=0)
     odd = np.zeros(len(first), bool)
     odd[:len(count)] = (count != 2) & (count > 0)
-    if changes:
+    if loose:
+        odd[place[np.repeat(np.linalg.norm(ends[1::2]-ends[::2], axis=1) < SHORT*abs(ends).max(initial=0.), 2)]] = True
+    else:
         odd[place[(first[place] != np.repeat(mark, 2, axis=0)).any(1)]] = True
     return np.flatnonzero(odd[at])
 

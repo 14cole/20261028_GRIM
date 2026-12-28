@@ -212,15 +212,18 @@ if GUI_AVAILABLE:
         """Host GHOST inside GRIM, or show an actionable unavailable message."""
 
         files_exported = Signal(list, str)
+        show_in_plotting = Signal(object)       # {"files", "cut"}
 
         def __init__(
             self,
             parent: QWidget | None = None,
+            settings=None,
             *,
             backend_path: str | os.PathLike[str] | None = None,
             lazy: bool = False,
         ) -> None:
             super().__init__(parent)
+            self._settings = settings
             self.backend_path = discover_ghost_backend(backend_path)
             self.workspace = None
             self.load_error = ""
@@ -244,7 +247,7 @@ if GUI_AVAILABLE:
             layout = self.layout()
             try:
                 workspace_class = _load_workspace_class(self.backend_path)
-                self.workspace = workspace_class(self)
+                self.workspace = workspace_class(self, self._settings, plotting=True)
             except Exception as exc:
                 self.load_error = str(exc)
                 message = QLabel(
@@ -259,6 +262,7 @@ if GUI_AVAILABLE:
             else:
                 layout.addWidget(self.workspace)
                 self.workspace.files_exported.connect(self.files_exported.emit)
+                self.workspace.show_in_plotting.connect(self.show_in_plotting.emit)
                 if self._pending_palette is not None:
                     self.apply_application_palette(self._pending_palette)
             return self.workspace is not None

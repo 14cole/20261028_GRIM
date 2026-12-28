@@ -3,7 +3,7 @@
 METERS_PER_INCH = 0.0254
 
 MATERIAL_MODELS = {
-    1: ("Free sheet: impedance / thin dielectric", ("Air", "Sheet", "Air"),
+    1: ("Sheet", ("Air", "Sheet", "Air"),
         "Choose a surface flag: complex sheet impedance, or a thin_dielectric "
         "layer with thickness in geometry units and a dielectric material flag. The thin "
         "layer transmits and includes normal polarization. It is a first-order "
@@ -14,7 +14,7 @@ MATERIAL_MODELS = {
         "TYPE 3 bodies. Split the dielectric edge at each card endpoint. BoR supports "
         "electric impedance sheets alone or joined to PEC along one meridian; "
         "disconnected sheets and thin dielectric layers are not yet supported there."),
-    2: ("Opaque conductor: PEC / IBC", ("Air", "Surface", "Conductor"),
+    2: ("Conductor", ("Air", "Surface", "Conductor"),
         "IBC flag 0 gives PEC. A positive flag specifies Zs = R + jX. "
         "The conductor interior is excluded; this model does not transmit "
         "through the conductor. BoR uses a combined-field formulation for a "
@@ -23,7 +23,7 @@ MATERIAL_MODELS = {
         "Draw the outer coating envelope and omit the explicit bulk layers. "
         "The CSV is a normal-incidence scalar approximation; use FREDDY's "
         "coating check to assess planar angle sensitivity."),
-    3: ("Bulk material / air", ("Air", "Interface", "Dielectric"),
+    3: ("Material / air", ("Air", "Interface", "Dielectric"),
         "A penetrable isotropic material with complex relative epsilon and "
         "mu. Geometry explicitly describes its boundary. Assign pos_mat; "
         "do not assign an IBC flag on this interface."),

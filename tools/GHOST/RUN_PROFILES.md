@@ -1,8 +1,8 @@
 # Running 2D solves
 
-The GHOST solver tab separates mesh workflow from the linear solver.
+The GHOST solver tab separates the choice of the mesh from the linear solver.
 Automatic is the default linear-solver policy for 2D monostatic runs. Dense and
-Compressed remain explicit Advanced choices. Changing the mesh workflow does not reset
+Compressed remain explicit Advanced choices. Changing the mesh does not reset
 the selected backend, manual polynomial order, or corner grading.
 
 ## What you choose
@@ -12,42 +12,40 @@ the selected backend, manual polynomial order, or corner grading.
 | Geometry and units | A `.geo` file or the Geometry tab; inches or meters. |
 | Frequencies | A list or a start/stop/step sweep in GHz. |
 | Azimuths | A list or a start/stop/step sweep in degrees. |
-| Scattering mode | Monostatic, or bistatic with a separate observation angle list or start/stop/step range. |
-| Mesh workflow | Solve specified mesh; Check specified mesh; Find converged mesh automatically. See below. |
+| Scattering mode | Monostatic, or bistatic with a separate observation azimuth list or start/stop/step range. |
+| Mesh | Automatic; Fixed, compared with a finer mesh; Fixed, not checked. See below. |
 | Comparison target | Standard, or tight (1% maximum complex change) for the base/fine comparison. The dB and phase changes are compared where the pattern is above -30 dB of its peak (deep nulls are judged by the complex change). |
 
-## Mesh workflow in the GUI
+## The mesh in the GUI
 
-The **Mesh workflow** selector is directly above **Run Solver**.
+**Mesh** is directly above **Run Solver**.
 
-- **Solve specified mesh** uses the geometry's N values by default. Set the
+- **Fixed, not checked** uses the geometry's N values by default. Set the
   polynomial order beside the mesh density for a 2D monostatic or bistatic run. It solves
   one mesh per frequency with `mesh_convergence_certified=false`. Condition
   estimation, residual checks, and quadrature checks apply to every solve.
-- **Check specified mesh:** solve that mesh and a finer copy at the same
+- **Fixed, compared with a finer mesh:** solve that mesh and a finer copy at the same
   polynomial order, using the selected linear solver. Publish the finer result
   only when both polarizations pass the existing comparison criteria. Failed
   Local sizing can retry Global material sizing, with the same backend.
-- **Find converged mesh automatically:** the previous checked/adaptive startup
-  behavior, now explicit. Eligible cases start with coarsened P2/P3 candidates;
+- **Automatic:** eligible cases start with coarsened P2/P3 candidates;
   comparison failures can trigger refinement and a P1 reference fallback.
-  This option applies to 2D monostatic runs only. BoR and bistatic retain the
-  specified-mesh single/checked workflows. Bistatic mesh checks use Dense P1.
+  This option applies to 2D monostatic runs only. BoR and bistatic have the
+  two fixed choices. Bistatic mesh checks use Dense P1.
 
 Mesh agreement is numerical evidence for the requested fields and tolerances;
 it is not proof that the geometry or material model represents the real object.
 The reported certificate and quality metadata retain their existing meanings.
 
-The one-shot preset and certification checkbox have been replaced by this
-workflow selector. Specified-mesh order and sizing are retained when visiting
+The order and sizing of a fixed mesh are retained when visiting
 Automatic and restored when returning. Monostatic mesh checks preserve the selected
 linear solver. Bistatic mesh checks use Dense P1 and restore the manual choices
-when you return to **Solve specified mesh**. Monostatic Automatic may select different
+when you return to **Fixed, not checked**. Monostatic Automatic may select different
 backends as mesh size changes;
 explicit Dense and Compressed requests remain fixed. Backend-specific details and
 fallbacks remain part of the chosen solver. There is no universal fastest backend.
 
-For an already validated mesh, select **Solve specified mesh** and match its
+For an already validated mesh, select **Fixed, not checked** and match its
 polynomial order and density. Global or local sizing and corner grading are in
 **Advanced**.
 An existing certified result's refined mesh is not automatically reused.
@@ -56,8 +54,8 @@ Dense and Compressed on the same mesh and frequency for your particular workload
 A larger single P1 solve can take longer than an automatic checked P2/P3 pair.
 The GUI makes no promise that an unchecked solve is the fastest configuration.
 
-For a manual density study in **2D monostatic or bistatic**, choose **Solve specified
-mesh** and set **Polynomial order** to P2 or P3. Choose one of three settings
+For a manual density study in **2D monostatic or bistatic**, choose **Fixed, not
+checked** and set **Polynomial order** to P2 or P3. Choose one of three settings
 under **Mesh density**.
 
 | Mesh density | Effect |
@@ -201,7 +199,7 @@ Monostatic runs:
   collection to the GUI. Earlier runs are never reused by Start Run.
 
 For **2D bistatic**, the GUI and the fresh-sweep API can pool double-precision
-CPU Dense and specified-mesh Compressed solves. Each worker owns one frequency and both polarizations.
+CPU Dense and fixed-mesh Compressed solves. Each worker owns one frequency and both polarizations.
 Admission accounts for the incident by observation angle grid at each frequency,
 including the finer mesh when checking convergence. Small sweeps can finish
 sequentially. A single-frequency run still uses threaded linear algebra where
@@ -210,7 +208,7 @@ receiver grid, and the run diagnostics. Each file lists receiver azimuths in
 ascending order, with the field values at their labeled angles. The supplied
 local and Slurm batch drivers target monostatic runs.
 
-Bistatic uses global mesh sizing. In **Solve specified mesh**, P1 and Dense
+Bistatic uses global mesh sizing. In **Fixed, not checked**, P1 and Dense
 are the defaults. **Advanced → Linear solver → Compressed** can reduce matrix
 memory at the cost of a longer build. Both backends support P1, P2 and P3
 in double precision. Each reuses its factor across incident angles. Adding
@@ -219,9 +217,9 @@ Increasing order retains the panels and adds interpolation nodes inside
 them. A coarser higher-order mesh can reduce solve time if it still resolves
 the fields. Compare both polarizations over the full incident and receiver
 grid when changing density. On bodies with corners, keep corner grading fixed
-when comparing the time and accuracy of different orders. **Solve specified
-mesh** still checks the numerical conditioning of the system and can refuse
-a solve on a fine mesh. **Check specified mesh** compares two meshes using Dense P1.
+when comparing the time and accuracy of different orders. **Fixed, not
+checked** still checks the numerical conditioning of the system and can refuse
+a solve on a fine mesh. **Fixed, compared with a finer mesh** compares two meshes using Dense P1.
 
 Select P1 for a collapsed thin dielectric layer. This model requires every
 segment to use the same layer and cannot be combined with a separate PEC
@@ -282,7 +280,7 @@ integer. Grading can add panels. For counts already in the geometry, leave
 both overrides at `None`. The input files stay intact. A single-mesh run is
 exported as uncertified; its algebraic and quadrature checks still apply.
 
-For a checked specified mesh, use `MESH_CERTIFICATION = True` with `"global"`
+For a checked fixed mesh, use `MESH_CERTIFICATION = True` with `"global"`
 or `"local"`, the selected order, both density overrides at `None` and the
 density floor enabled. The comparison starts from the file's density. The
 default `True` with `"adaptive"` lets GHOST choose the mesh and order.
@@ -345,7 +343,7 @@ Documents/GRIM Outputs directory. The folder contains:
   Open or drag these into GRIM's results viewer just like a final export;
   `run.json` is not needed for viewing an individual file. BoR files preserve
   the requested radar grid and embedded body model. Bistatic runs have one
-  file per frequency and incidence angle.
+  file per frequency and incident azimuth.
 - `frequencies/`: internal recovery records plus checksums. Files
   are flushed and published atomically; incomplete or damaged outputs are
   excluded from recovery.
@@ -356,9 +354,9 @@ Documents/GRIM Outputs directory. The folder contains:
 The `.npz` records support exact solver-result recovery and should not be
 renamed to `.grim`. The directly loadable files are in `completed/`. Older
 recovery folders from before this feature can still be opened through
-**Recover Completed Run** and exported using **Export Last Result**.
+**Open interrupted run…** and exported using **Export Last Result**.
 
-In the Solver tab's Tools section, choose **Recover Completed Run** and open
+On the Solver tab, choose **More → Open interrupted run…** and open
 that run's `run.json`. Completed frequencies become available for plotting
 and **Export Last Result**. Missing frequencies stay missing, and a partial
 export is marked as partial in its metadata. Recovery does not start or

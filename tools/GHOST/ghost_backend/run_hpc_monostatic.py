@@ -27,23 +27,23 @@ AZIMUTHS_DEG    = [0.0, 30.0, 60.0, 90.0, 120.0, 150.0, 180.0]
 
 GEOMETRY_UNITS = "inches"        # "inches" | "meters"
 
-# Mesh workflow:
-#   Find converged mesh automatically: MESH_CERTIFICATION=True, MESH_STRATEGY="adaptive".
-#   Check specified mesh: True and "global" or "local"; compares two meshes at BASIS_ORDER.
-#   Solve specified mesh: False and "global" or "local"; one mesh per frequency at BASIS_ORDER.
+# Mesh:
+#   Automatic: MESH_CERTIFICATION=True, MESH_STRATEGY="adaptive".
+#   Fixed, compared with a finer mesh: True and "global" or "local"; compares two meshes at BASIS_ORDER.
+#   Fixed, not checked: False and "global" or "local"; one mesh per frequency at BASIS_ORDER.
 MESH_CERTIFICATION = True
 MESH_STRATEGY = "adaptive"       # "global": one controlling wavelength; "local": adjacent materials
-BASIS_ORDER = 1                  # 1 (linear), 2 (quadratic), 3 (cubic) on specified meshes
+BASIS_ORDER = 1                  # 1 (linear), 2 (quadratic), 3 (cubic) on fixed meshes
 MESH_GRADING = True              # grade corners, open ends and material junctions
 ACCURACY_TARGET = "standard"     # "standard" | "tight"; used for mesh comparisons
 
-# Solve specified mesh only. With both counts None, each primitive uses its saved N.
+# A fixed mesh that is not checked only. With both counts None, each primitive uses its saved N.
 # Set one positive count to override all primitives for this run. Keep the other None.
 PANELS_PER_WAVELENGTH = None     # e.g. 10, equivalent to N=-10
 PANELS_PER_PRIMITIVE = None      # e.g. 4 before optional corner grading
-ENFORCE_MESH_DENSITY = True      # False permits a coarser specified mesh
+ENFORCE_MESH_DENSITY = True      # False permits a coarser fixed mesh
 
-# Linear solver, independent of the mesh workflow.
+# Linear solver, independent of the mesh.
 FACTORIZATION = "automatic"     # "automatic" | "dense" | "compressed"
 
 # Output root. A new run_YYYYMMDD_HHMMSS/ subfolder is created inside.

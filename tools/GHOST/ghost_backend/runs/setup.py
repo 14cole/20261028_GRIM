@@ -1,4 +1,5 @@
 """Run requests, setup checks and output notes for the GHOST solver tab."""
+from collections import Counter
 import math
 from pathlib import Path
 
@@ -51,6 +52,31 @@ def geometry_dimensions(snapshot, units):
     width = (max(x for x,y in points) - min(x for x,y in points)) * scale
     height = (max(y for x,y in points) - min(y for x,y in points)) * scale
     return f'X span {width/.0254:g} in \u00d7 Y span {height/.0254:g} in'
+
+
+def body_size(x, y, units, *, round_body=False):
+    """The size of a drawing in the units it is taken to have, for a look at whether they are right."""
+    points = [(float(a), float(b)) for a, b in zip(x, y) if math.isfinite(a) and math.isfinite(b)]
+    if not points:
+        return ''
+    x, y = zip(*points)
+    across, name = (2 * max(map(abs, x)), '\u00d8 ') if round_body else (max(x) - min(x), '')
+    return f"{name}{across:.4g} \u00d7 {max(y) - min(y):.4g} {'in' if units == 'inches' else 'm'}"
+
+
+HALF_OUTLINE = 'This looks like the half outline of a round body. Choose BoR as the solver.'
+
+
+def looks_like_half_outline(snapshot):
+    """Whether the drawing has open ends, all of them on X = 0, and nothing left of that line."""
+    ends = [(float(pair[a]), float(pair[b])) for seg in snapshot.get('segments', [])
+            for pair in seg.get('point_pairs', []) for a, b in (('x1', 'y1'), ('x2', 'y2'))]
+    near = 1e-6 * max((x for x, _ in ends), default=0.)
+    if not (math.isfinite(near) and near > 0 and all(math.isfinite(y) and x >= -near for x, y in ends)):
+        return False
+    lines_at = Counter((round(x / near), round(y / near)) for x, y in ends)
+    open_ends = [x for (x, _), lines in lines_at.items() if lines == 1]
+    return bool(open_ends) and all(abs(x) <= 1 for x in open_ends)
 
 
 def validate_material_coverage(snapshot, library, frequencies, checkpoint=None):
@@ -126,39 +152,35 @@ class RunSetupMixin:
     def _update_run_dimensions(self, *_):
         try:
             snapshot,_,_ = self._load_geometry_for_solver()
-            self.lbl_run_dimensions.setText(geometry_dimensions(snapshot,self.cmb_units.currentText()))
-        except Exception as exc:
-            self.lbl_run_dimensions.setText(str(exc))
+            pairs = [pair for seg in snapshot['segments'] for pair in seg['point_pairs']]
+            text = body_size([pair[key] for pair in pairs for key in ('x1', 'x2')],
+                             [pair[key] for pair in pairs for key in ('y1', 'y2')],
+                             self.cmb_units.currentText(), round_body=self.cmb_solver_kind.currentData() == 'bor')
+        except Exception:
+            text = ''
+        self.lbl_run_dimensions.setText(text)
 
     def _update_run_output_note(self, *_, folder=None):
         if not self.chk_export_after_solve.isChecked():
-            self.run_output_notice.setText("Save later with Export Last Result.")
-            self.run_output_notice.setToolTip("")
+            self.run_output_notice.hide()
             return
         raw = self.edit_output.text().strip()
         try:
             if folder is None:
-                source = self.edit_geo_path.text().strip() or getattr(self.geometry_tab, "loaded_path", "")
-                folder = self._default_output_dir(source)
+                folder = self._default_output_dir(self.geometry_tab.loaded_path)
             if raw:
                 path = folder / Path(raw).expanduser()
                 if path.suffix.lower() != ".grim":
                     path = Path(str(path) + ".grim")
                 folder = path.parent
             destination = str(path if raw else folder)
-            existing_file = bool(raw) and path.is_file()
         except (OSError, ValueError, RuntimeError):
             self.run_output_notice.setText("Check the geometry and output paths.")
-            self.run_output_notice.setToolTip("")
+            self.run_output_notice.show()
             return
-        location = folder.name or str(folder)
-        if self.cmb_scatter_mode.currentData() == "bistatic":
-            note = f"One file per incident angle in {location}."
-        elif raw:
-            note = f"Saves in {location}."
-        else:
-            note = f"Saves a timestamped file in {location}."
-        if existing_file and self.cmb_scatter_mode.currentData() != "bistatic":
-            note += " You will be asked before replacing the existing file."
-        self.run_output_notice.setText(note)
-        self.run_output_notice.setToolTip(destination)
+        self.edit_output.setPlaceholderText(f"Automatic \u00b7 {folder.name or folder}")
+        self.edit_output.setToolTip(destination)
+        bistatic = self.cmb_scatter_mode.currentData() == "bistatic"
+        count = self._incident_azimuth_count() if bistatic else 1
+        self.run_output_notice.setText(f"{count or 'Several'} files, one per incident azimuth")
+        self.run_output_notice.setVisible(count != 1)

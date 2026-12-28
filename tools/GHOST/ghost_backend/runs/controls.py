@@ -17,6 +17,11 @@ CONTROL_FIELDS = {
     'ENFORCE_MESH_DENSITY': 'enforce_mesh_density',
 }
 DENSITY_FIELDS = ('panels_per_primitive', 'panels_per_wavelength')
+MESH_WORKFLOWS = {
+    'automatic': 'Automatic',
+    'check': 'Fixed, compared with a finer mesh',
+    'single': 'Fixed, not checked',
+}
 FACTORIZATION_LABELS = {
     'automatic': 'Automatic (recommended)',
     'compressed': 'Compressed (lower memory)',
@@ -48,7 +53,7 @@ def validate_density_workflow(density, options, mesh_certification):
     from ghost_backend.twod.constants import MIN_EXPLICIT_PANELS_PER_WAVELENGTH
     if (density or not options['enforce_mesh_density']) and (
             mesh_certification or options['mesh_strategy'] == 'adaptive'):
-        raise ValueError('The density override and optional density floor require Solve specified mesh.')
+        raise ValueError(f'The density override and optional density floor require the mesh "{MESH_WORKFLOWS["single"]}".')
     if ('panels_per_wavelength' in density and options['enforce_mesh_density']
             and density['panels_per_wavelength'] < MIN_EXPLICIT_PANELS_PER_WAVELENGTH):
         raise ValueError(f'Enter {MIN_EXPLICIT_PANELS_PER_WAVELENGTH} or more panels per wavelength '
@@ -110,11 +115,9 @@ def run_control_summary(options, mesh_certification, mesh_density=None):
                       'Single P1 reference mesh (no refinement)')
     else:
         mesh_label = '{}; polynomial order: P{}'.format(mesh.capitalize(), options['basis_order'])
-    workflow = ('Find converged mesh automatically' if mesh_certification and mesh == 'adaptive' else
-                'Check specified mesh' if mesh_certification else
-                'Solve specified mesh — mesh convergence not checked')
-    summary = ('Linear solver: {}. Mesh: {}. Corner grading: {}. Workflow: {}.'.format(
-        factor, mesh_label, 'On' if options['mesh_grading'] else 'Off', workflow))
+    workflow = 'single' if not mesh_certification else 'automatic' if mesh == 'adaptive' else 'check'
+    summary = ('Linear solver: {}. Mesh: {}. Sizing: {}. Corner grading: {}.'.format(
+        factor, MESH_WORKFLOWS[workflow], mesh_label, 'On' if options['mesh_grading'] else 'Off'))
     if not mesh_certification and mesh != 'adaptive':
         source = specified_mesh_density_label(mesh_density or {})
         floor = 'on' if options['enforce_mesh_density'] else 'off'
