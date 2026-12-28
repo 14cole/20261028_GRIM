@@ -91,13 +91,15 @@ if 'copy' in wanted_w:
     said = typed(copy_, title_, '=')
     say(there_186(place / 'rocket.v2 files') == ALL_FILES if (place / 'rocket.v2 files').is_dir() else False, f'the name that GRIM proposes: {told_186()["below"]!r}, folders {sorted(each.name for each in place.iterdir() if each.is_dir())}')
     say(panel._recipe_path == vehicle, f'the first vehicle stays open: {told_186()["title"]!r}')
+    # Once more: the folder that GRIM named first is there now.
+    said = typed(copy_, title_, '=')
+    held = said[1].split("'")[1] if len(said) > 1 and "'" in said[1] else ''
+    say(held not in ('', 'rocket.v2 files') and (place / held).is_dir() and there_186(place / held) == ALL_FILES, f'the name that GRIM proposes then: {held!r}, {told_186()["below"]!r}, folders {sorted(each.name for each in place.iterdir() if each.is_dir())}')
     said = typed(copy_, title_, '^for the archive 1.5')
-    say(there_186(place / 'for the archive 1.5') == ALL_FILES if (place / 'for the archive 1.5').is_dir() else False, f'"for the archive 1.5": {told_186()["below"]!r}, folders {sorted(each.name for each in place.iterdir() if each.is_dir())}')
-    said = typed(copy_, title_, '^for the archive 1.5')
-    print(f'    the name of a folder that is there: {told_186()["below"]!r}, in it {sorted(each.name for each in (place / "for the archive 1.5").iterdir())}')
-    say(all((place / 'for the archive 1.5' / name).is_file() for name in ALL_FILES), 'what was in it is still there')
+    made = next(place.rglob('for the archive 1.5'), None)
+    say(made is not None and made.parent == place and there_186(made) == ALL_FILES, f'"for the archive 1.5": {told_186()["below"]!r}, it is in {made and made.parent.name!r}')
     said = typed(copy_, title_, '^joint.csv')
-    say((place / 'joint.csv').is_file() and 'exists already' in told_186()['below'], f'the name of a file that is there: {told_186()["below"]!r}, still a file {(place / "joint.csv").is_file()}')
+    say((place / 'joint.csv').is_file() and (made is None or made.parent != place or 'exists already' in told_186()['below']), f'the name of a file that is there: {told_186()["below"]!r}, still a file {(place / "joint.csv").is_file()}')
     # A part is solved again while GRIM is in front, and the copy is the next click. The file window comes between.
     panel.output_picker.set_path(str(place / 'built.grim')); panel._output_path_changed(); settle()
     say(build_186('Yes', 'Yes'), f'built: {told_186()["bar"]}')
@@ -109,7 +111,8 @@ if 'copy' in wanted_w:
         with open(place / 'inlet.grim', 'wb') as file:
             np.savez(file, **held)
     said = typed(copy_, title_, '^solved again', solved_again)
-    names_ = there_186(place / 'solved again') if (place / 'solved again').is_dir() else []
+    made = next(place.rglob('solved again'), None)
+    names_ = there_186(made) if made else []
     say('built.grim' not in names_ and names_, f'a part was solved again just before: the result from before is in the copy: {"built.grim" in names_}; {told_186()["below"]!r}')
 for problem in p.problems:
     print('PROBLEM', problem.get('where'), str(problem.get('error'))[:900])

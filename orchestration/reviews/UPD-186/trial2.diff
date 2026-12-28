@@ -1,0 +1,134 @@
+diff --git a/GRIM_Backend/assembly/folders.py b/GRIM_Backend/assembly/folders.py
+index bb7f5428..da900c14 100644
+--- a/GRIM_Backend/assembly/folders.py
++++ b/GRIM_Backend/assembly/folders.py
+@@ -90,11 +90,12 @@ class PartFolders:
+     def remove(self, folder):
+         """Remove a folder. What is in it goes to the one that it was in."""
+ 
+-        outer = folder[:-1]
++        outer, in_it = folder[:-1], self.names(folder)
+         self.put(list(self.parts[folder]), outer)
+-        del self.parts[folder]
+-        for each in self.names(folder):
+-            self.move(each, (*outer, self.free_name(each[-1], outer)))
++        taken = {each: self.parts.pop(each) for each in list(self.parts) if inside(each, folder)}
++        for each in in_it:                      # all are out by now: one in it may be named as this one was
++            to = (*outer, self.free_name(each[-1], outer))
++            self.parts.update({to + inner[len(each):]: parts for inner, parts in taken.items() if inside(inner, each)})
+ 
+     def arranged(self, parts, outer=()):
+         """[(folder, None) or (its folder, part)] of these parts in the order of the list: folders first."""
+diff --git a/GRIM_Backend/assembly/vehicle_copy.py b/GRIM_Backend/assembly/vehicle_copy.py
+index ce41c546..33c6fe47 100644
+--- a/GRIM_Backend/assembly/vehicle_copy.py
++++ b/GRIM_Backend/assembly/vehicle_copy.py
+@@ -15,6 +15,7 @@ from dataclasses import replace
+ from pathlib import Path
+ import re
+ import shutil
++import stat
+ 
+ from .model import (
+     FEATURE_RECIPE_SUFFIX, _feature_record, _features_only_grim_output_path, _normalized_grim_output_path, _path_key,
+@@ -24,14 +25,16 @@ from .recipe import save_vehicle, saved_files, with_other_paths
+ from .values import is_there
+ 
+ BODY, LOOSE = "Body", "Parts"
+-RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", re.IGNORECASE)       # names that Windows keeps
++RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d|conin\$|conout\$)(?=\s*(\.|$))", re.IGNORECASE)
++# Windows keeps these names for itself, also with a dot and more after them.
+ 
+ 
+ def on_disk(name):
+     """The name of a folder of the list as Windows allows it."""
+ 
+     name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "-", name).strip().rstrip(". ") or "Folder"
+-    return f"{name}_" if RESERVED.fullmatch(name) else name
++    kept = RESERVED.match(name)
++    return f"{kept[1]}_{name[kept.end():]}" if kept else name
+ 
+ 
+ def _free(name, used, end=""):
+@@ -44,6 +47,13 @@ def _free(name, used, end=""):
+     return unique
+ 
+ 
++def _copy(source, target):
++    """Copy a file with its time. The copy can be written and removed also if the file can only be read."""
++
++    shutil.copy2(source, target)
++    target.chmod(target.stat().st_mode | stat.S_IWRITE)
++
++
+ def result_files(output):
+     """The files of a result: itself, and that of its parts alone if that is from the same build."""
+ 
+@@ -92,7 +102,7 @@ def copy_with_files(values, folder, name, *, result=()):
+                 continue
+             place.mkdir(parents=True, exist_ok=True)
+             target = place / _free(source.name, used.setdefault(place, set()), source.suffix)
+-            shutil.copy2(source, target)
++            _copy(source, target)
+             copied[_path_key(source)] = str(target)
+ 
+     try:
+@@ -101,7 +111,7 @@ def copy_with_files(values, folder, name, *, result=()):
+             take(files, places[values.folders.of(part)])
+         output = values.output_grim and _normalized_grim_output_path(values.output_grim, base_dir=values.base_dir)
+         for path in result:
+-            shutil.copy2(path, folder / Path(path).name)
++            _copy(path, folder / Path(path).name)
+         placed = with_other_paths(values, lambda path: copied.get(
+             _path_key(_resolved_user_path(path, base_dir=values.base_dir)), path) if path else path)
+         saved = save_vehicle(replace(placed, output_grim=str(folder / output.name) if output else ""),
+diff --git a/GRIM_Backend/assembly/vehicle_file.py b/GRIM_Backend/assembly/vehicle_file.py
+index ff507a8f..0c446e1b 100644
+--- a/GRIM_Backend/assembly/vehicle_file.py
++++ b/GRIM_Backend/assembly/vehicle_file.py
+@@ -99,11 +99,12 @@ class VehicleFileMixin:
+             self.model.values.output_grim, base_dir=self.model.values.base_dir))
+ 
+     def _result_files(self):
+-        """The files of the result, if it is there and from the vehicle as it is."""
++        """The files of the result, if it is there and from the vehicle and its files as they are."""
+ 
+         output = self.output_picker.path()
+         return result_files(output) if (
+-            output and self._result_stamp is not None and self._result_stamp == self._stamp_of_result()) else ()
++            output and self._result_stamp is not None and self._result_stamp == self._stamp_of_result()
++            and not self.files_changed()) else ()
+ 
+     # ---- recent vehicles ---------------------------------------------------
+ 
+@@ -383,9 +384,11 @@ class VehicleFileMixin:
+         output = self.output_picker.path()
+         near = self._recipe_path or (built_vehicle(Path(output).expanduser()) if output else None)
+         name = vehicle_name(near) if near else "vehicle"
++        proposed, number = str((near.parent if near else self._folder()) / f"{name} files"), 1
++        while os.path.exists(proposed if number == 1 else f"{proposed} {number}"):     # the window would open in it
++            number += 1
+         folder, _ = QFileDialog.getSaveFileName(
+-            self, "Name a new folder for the copy", str((near.parent if near else self._folder()) / f"{name} files"),
+-            "New folder (*)")
++            self, "Name a new folder for the copy", proposed if number == 1 else f"{proposed} {number}", "New folder (*)")
+         if folder:
+             values, result = copy.deepcopy(self.model.values), self._result_files()
+             self._start_operation("copy", lambda: copy_with_files(values, folder, name, result=result))
+diff --git a/GRIM_Backend/assembly/vehicle_ui.py b/GRIM_Backend/assembly/vehicle_ui.py
+index 51b8a051..e2d1979b 100644
+--- a/GRIM_Backend/assembly/vehicle_ui.py
++++ b/GRIM_Backend/assembly/vehicle_ui.py
+@@ -755,10 +755,10 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
+     # ---- on the surface or not ---------------------------------------------
+ 
+     def event(self, event):
+-        """When the window is used again, files may have been changed in another program, or be there again."""
++        """When the window or this tab is used again, files may have been changed elsewhere, or be there again."""
+ 
+         from PySide6.QtCore import QEvent, QTimer
+-        if event.type() == QEvent.WindowActivate and hasattr(self, "build_button"):
++        if event.type() in (QEvent.WindowActivate, QEvent.Show) and hasattr(self, "build_button"):
+             if self.changed_sources() != self._changed_sources:
+                 QTimer.singleShot(0, self._update_workflow_readiness)
+             if self.files_changed():

@@ -792,7 +792,7 @@ def names_f():
     keys = [part.key for part in panel.vehicle_parts()[1:]]
     print('   ', rows_f())
     ODD = ['CON', 'a/b', 'a?b', 'A*B', 'dots...', '..', '.', 'Body', 'parts', 'PARTS', 'rocket_vehicle.grim', 'rocket_vehicle.assembly.json', 'Café 部品 Δ', '<b>x</b>', 'nul.txt', 'COM1',
-           'tab\tin it', '..\\..\\up', '../../up', 'Latch.grim', 'latches.csv', 'x' * 120, 'C:', ' ', 'latch', '%TEMP%', "it's", '"quoted"', 'a & b', '-', 'CONIN$', 'aux .txt', 'Ⅷ', 'ß', 'SS']
+           'tab\tin it', '..\\..\\up', '../../up', 'Latch.grim', 'latches.csv', 'x' * 120, 'C:', ' ', 'latch', '%TEMP%', "it's", '"quoted"', 'a & b', '-', 'CONIN$', 'aux .txt', 'Aux. panels', 'Ⅷ', 'ß', 'SS']
     rng = random.Random(int(os.environ.get('SEED', 1)))
     from GRIM_Backend.assembly.folders import PartFolders
     for turn in range(int(os.environ.get('TURNS', 14))):
@@ -1099,34 +1099,40 @@ def scripts_f():
 
 def during_f():
     """Folders are made, named, filled and removed while a build runs (it is held for some seconds): what is saved with the result?"""
+    global settle
+    patient, quick = settle, lambda *_: [p.pump() or time.sleep(.01) for _turn in range(20)]        # the first waits for the end of each job
     place = many_f('during')
     click_f(('point', 'Latch')); folder_f('Fasteners', holding=True)
     start = panel._start_operation
 
     def held_back(kind, work, *more, **named):
-        def slower():
+        def slower(*given_, **more_):
             time.sleep(6.)
-            return work()
-        return start(kind, slower, *more, **named)
+            return work(*given_, **more_)
+        return start(kind, slower if kind in ('build', 'copy') else work, *more, **named)
 
     def meanwhile(what, *acts):
+        global settle
+        settle = quick
         for act in acts:
             if not panel.job_is_running():
-                say(False, f'{what}: it was over too early'); return
+                say(False, f'{what}: it was over too early'); break
             act(); p.pump()
+        settle = patient
         print(f'    {what}: {rows_f()}, running {panel.job_is_running()}, title {told_186()["title"]!r}')
 
     settle(); wait_160()
     with mock.patch.object(panel, '_start_operation', held_back):
-        print(f'    {told_186()}, the button is on: {panel.build_button.isEnabled()}, running: {panel.job_is_running()}')
         quiet_154(lambda: panel.build_button.click())
-        print(f'    clicked: {told_186()}, running: {panel.job_is_running()}')
-        p.pump(panel.job_is_running, 20, 'the build to begin')
+        p.pump(lambda: panel._active_kind == 'build', 30, 'the build to begin')
         meanwhile('while the build runs', lambda: click_f(('point', 'Left_latch')), lambda: menu_f('Move to', 'Fasteners'),
-                  lambda: drag_f(('point', 'Right_latch'), ('folder', ('Fasteners',))), lambda: click_f(('line', 'joint')), lambda: folder_f('Upper lines', holding=True))
+                  lambda: drag_f(('point', 'Right_latch'), ('folder', ('Fasteners',))), lambda: click_f(('line', 'joint')), lambda: menu_f('Move to', 'New folder'))
+        print(f'    its name can be typed: {panel.folder_name.isEnabled()}, it has the keyboard: {panel.folder_name.hasFocus()}, build {panel._active_kind}')
+        if panel.folder_name.isEnabled():
+            settle = quick; name_f('Upper lines'); settle = patient
         during = folders_f()
         wait_160()
-    say(during == {'Fasteners': ['Latch', 'Left_latch', 'Right_latch'], 'Upper lines': ['joint']}, f'the folders could be changed: {during}')
+    say(during in ({'Fasteners': ['Latch', 'Left_latch', 'Right_latch'], name: ['joint']} for name in ('New folder', 'Upper lines')), f'the folders could be changed: {during}')
     said = told_186()
     say(said['bar'].startswith('Done') and folders_f() == during and not said['title'].endswith('(not saved)'), f'after the build: {said}, the folders are as they were left: {folders_f() == during}')
     kept_ = panel._recipe_path
@@ -1134,12 +1140,13 @@ def during_f():
     panel._recipe_dirty = False
     panel.load_recipe_path(kept_); settle(); wait_160()
     say(folders_f() == during and bool(panel._result_files()), f'opened again: the same folders {folders_f() == during}, its result is current {bool(panel._result_files())}')
+    lines_ = next(name for name, parts in during.items() if parts == ['joint'])
     # The same while a copy is written: the copy has the folders that there were when it was asked for.
     with mock.patch.object(panel, '_start_operation', held_back):
         p.files.append(str(place / 'copy'))
         panel.save_copy_action.trigger()
         p.pump(panel.job_is_running, 20, 'the copy to begin')
-        meanwhile('while the copy is written', lambda: click_f(('folder', ('Upper lines',))), lambda: menu_f('Remove folder'), lambda: click_f(('point', 'Latch')), lambda: menu_f('Move to', 'No folder'))
+        meanwhile('while the copy is written', lambda: click_f(('folder', (lines_,))), lambda: menu_f('Remove folder'), lambda: click_f(('point', 'Latch')), lambda: menu_f('Move to', 'No folder'))
         after = folders_f()
         wait_160()
     say(after == {'Fasteners': ['Left_latch', 'Right_latch']} and folders_f() == after and told_186()['title'].endswith('(not saved)'), f'the open vehicle has the change, and is not saved: {after}, {told_186()}')
@@ -1150,10 +1157,10 @@ def during_f():
     panel._recipe_dirty = False
     panel.load_recipe_path(kept_); settle(); wait_160()
     panel.remove_vehicle_feature('line', 'joint'); settle(); wait_160()
-    say(folders_f() == {**during, 'Upper lines': []}, f'the line removed: {rows_f()}')
+    say(folders_f() == {**during, lines_: []}, f'the line removed: {rows_f()}')
     saved_ = panel.save_recipe_path(kept_)
     panel.load_recipe_path(saved_); settle(); wait_160()
-    say(folders_f() == {**during, 'Upper lines': []}, f'saved and opened again: {rows_f()}')
+    say(folders_f() == {**during, lines_: []}, f'saved and opened again: {rows_f()}')
     say(build_186('Yes', 'Yes') and not same_170(first, field_f(place / 'rocket_vehicle.grim')), f'built without the line: {told_186()["bar"]}')
     panel._recipe_dirty = False
 
