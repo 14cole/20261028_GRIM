@@ -180,7 +180,8 @@ class PartFolderMixin:
 
         folder, name = self._folder_on_page, self.folder_name.text().strip()
         if folder is not None and name != folder[-1]:
-            QTimer.singleShot(0, lambda: self._rename_folder(folder, name))
+            vehicle = self.model                # another one may be open by then, with a folder of this name
+            QTimer.singleShot(0, lambda: self.model is vehicle and self._rename_folder(folder, name))
 
     def _take_folder_name(self):
         """Take a name that is still being typed."""

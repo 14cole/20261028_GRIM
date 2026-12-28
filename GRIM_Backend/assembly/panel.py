@@ -1665,14 +1665,14 @@ if GUI_AVAILABLE:
                 self._geometry_preview_pending = True
                 self._geometry_preview_timer.start()
 
-        def _file_stamps(self) -> dict[str, tuple | None]:
-            """The files in use as they are on the disk now; None for one that can't be found.
+        def _file_stamps(self, files=None) -> dict[str, tuple | None]:
+            """The files in use, or these (role, path), as they are on the disk now; None for one that can't be found.
 
             A placement CSV is only there or not: it is read again when the user asks for it.
             """
 
             values, stamps = self.model.values, {}
-            for role, file in self.model.files_in_use():
+            for role, file in self.model.files_in_use() if files is None else files:
                 path = _resolved_user_path(file, base_dir=values.base_dir)
                 try:
                     found = path.stat()
