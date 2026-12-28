@@ -42,7 +42,7 @@ try:
     )
     from GRIM_Backend.assembly.line_table import LineTable
     from GRIM_Backend.assembly.model import (
-        FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
+        FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES, _publication_snapshot,
         coerce_feature_workflow, format_study_samples, parse_study_samples, preflight_base_grim,
     )
     from GRIM_Backend.assembly.part_dialogs import LineDialog, SolidDialog
@@ -2557,6 +2557,13 @@ class PanelGuidance(BuildFiles):
                         panel.preview_button.click()
                     self.wait()
                     self.assertIn(asked, self.next_step)
+                    if name == "body.grim":
+                        self.assertEqual(panel.body_response_summary.text(), "body.grim was not found.")
+                    elif name.endswith(".grim"):
+                        kind = "line" if name == "seam.grim" else "point"
+                        panel.show_part(kind, name[:-5])
+                        self.assertEqual(panel.vehicle_feature_controls[kind]["info"].text(), f"{name} was not found.")
+                    self.assertNotIn("No such file", panel.status_label.text())     # Python's own words
                     self.assertFalse(panel.files_changed())         # nothing to read yet
                     self.back_in_the_window()
                     self.assertIn(asked, self.next_step)
@@ -2567,6 +2574,41 @@ class PanelGuidance(BuildFiles):
                     self.assertFalse(panel.files_changed())
                     self.assertEqual({part.response for part in panel.vehicle_parts()},
                                      {"body.grim", "seam.grim", "button.grim"})
+
+    def test_the_same_output_name_again_builds_at_the_first_click(self):
+        """Return in Save as, the same file chosen, or another name in between: the build did save there."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        out, other = self.dir / "study.grim", self.dir / "other.grim"
+        checks = []
+        prepare = panel.model.prepare_preview
+
+        def build(name, checked):
+            self.pick(panel.output_picker, name)
+            checks.clear()
+            before = _publication_snapshot(name)
+            with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes), \
+                    mock.patch.object(panel.model, "prepare_preview",
+                                      lambda *given, **more: checks.append(1) or prepare(*given, **more)):
+                panel.build_button.click()
+                self.wait()
+            self.assertEqual(panel.status_label.text(), "")
+            self.assertIn(f"Done. Saved {name.name}", self.next_step)
+            self.assertNotEqual(_publication_snapshot(name), before)
+            self.assertEqual(len(checks), checked)
+
+        build(out, 1)
+        build(out, 1)                       # it is checked anew, as the last check did not see the file
+        self.pick(panel.output_picker, other)
+        build(out, 1)
+        build(other, 0)                     # nothing was saved there after the check
+        build(out, 0)
+        build(out, 1)
+        # A check after the build saw the files.
+        panel.preview_button.click()
+        self.wait()
+        build(out, 0)
 
     def test_a_folder_without_rights_is_a_missing_file(self):
         """Also for a 3-D part in place and a gap around the body."""

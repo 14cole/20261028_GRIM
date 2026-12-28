@@ -43,6 +43,7 @@ from GRIM_Backend.assembly.model import (
     _features_only_grim_output_path,
     _normalized_grim_output_path,
     _path_key,
+    _paths_alias,
     _publication_snapshot,
     _resolved_user_path,
     _surface_dimensions_summary,
@@ -763,7 +764,8 @@ if GUI_AVAILABLE:
             self._surface_dimensions_key: tuple[Any, ...] | None = None
             self._surface_dimensions_text = ""
             self._calculate_pending = False
-            self._saved_output = ""
+            self._saved_output = ""             # what the bar says after a build
+            self._built_output = ""             # what the checked plan has been built to
             self._next_requirement = ""
             self._selected_part = ("body", "")
             self._waiting_files: list[Callable[[], None]] = []
@@ -2578,13 +2580,16 @@ if GUI_AVAILABLE:
                 self._ensure_vehicle_editable()
                 self._pull_values()
                 current = self.model.validated_plan_is_current(self._service, verify_sources=True)
+                output = _normalized_grim_output_path(
+                    self.model.values.output_grim, base_dir=self.model.values.base_dir)
             except Exception as exc:
                 self._show_error(exc)
                 return
-            if current and self._validated_plan_current and not self._saved_output:
+            # The last check did not see the files that a build saved under this name after it.
+            built = bool(self._built_output) and _paths_alias(output, Path(self._built_output))
+            if current and self._validated_plan_current and not built:
                 self.assemble_and_save()
             else:
-                # The last check did not see the files that the last build saved.
                 self._saved_output = ""
                 self._calculate_pending = True
                 self.validate_and_preview()
@@ -2878,7 +2883,7 @@ if GUI_AVAILABLE:
             elif kind == "preview":
                 self._preview_is_current = True
                 self._show_validation_qa(result)
-                self._validated_plan_current = True
+                self._validated_plan_current, self._built_output = True, ""
                 self.status_changed.emit("")
                 self._remember_surface_dimensions(result)
                 self.preview_ready.emit(result)
@@ -2907,6 +2912,7 @@ if GUI_AVAILABLE:
                     # dataset loader for immediate before/after plotting.
                     self.feature_built.emit(features_only_path)
                 self.comparison_ready.emit(str(getattr(dispatch.plan, "base_path", self.model.values.base_grim)), features_only_path if features_only_saved else "", str(dispatch.output_path))
+                self._built_output = str(dispatch.output_path)
                 self._saved_output = Path(dispatch.output_path).name + (
                     f" and {Path(features_only_path).name}" if features_only_saved else "")
                 self.status_changed.emit("")
