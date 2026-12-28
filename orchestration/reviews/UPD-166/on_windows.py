@@ -30,7 +30,7 @@ calls = [lambda: ghost('few', 'curves=0', 'curves=1', 'curves=2'),
          lambda: ghost('round', 'curves=11', 'curves=12', 'half'),
          lambda: ghost('many 125', 'curves=9', scale='1.25'),
          lambda: ghost('many 150', 'curves=9', 'curves=8', scale='1.5', start='Windows Classic'),
-         lambda: ghost('live', 'live', 'bistatic'),
+         lambda: ghost('live', 'bistatic', 'live'),
          lambda: ghost('kept', 'remembered', 'broken', 'drops'),
          lambda: ghost('plotting', 'plotting', 'more', 'follow'),
          lambda: ghost('random 1', 'random=80', seed='71'),
@@ -45,16 +45,16 @@ calls = [lambda: ghost('few', 'curves=0', 'curves=1', 'curves=2'),
          lambda: menu('random 1', 'random=100', seed='74'),
          lambda: menu('random 2', 'random=100', seed='75', start='Windows Classic'),
          lambda: bare_metal('line page', 'page', 'box', 'two'),
-         lambda: bare_metal('typed', 'typed', 'locked', 'told'),
          lambda: bare_metal('saved', 'saved'),
          lambda: bare_metal('line page 150', 'low', 'page', scale='1.5', start='Windows Classic'),
-         lambda: bare_metal('line, random', 'random=120', seed='80'),
          lambda: assembly('less text', 'page', 'rows', 'lead', 'again'),
          lambda: assembly('less text, random', 'random=120', seed='76'),
          lambda: read_again('kept', 'during', 'random=60', seed='77'),
          lambda: script('../UPD-154/in_window.py', tree, tempfile.mkdtemp(), files, 'example', 'back', 'normals', 'shadow', 'random=80', seed='78'),
          lambda: script('../UPD-148/drop_again.py', tree, tempfile.mkdtemp(), files),
          lambda: script('../UPD-142/eyes.py', tree, tempfile.mkdtemp(), files, 'each', 'random=60', 'build', 'zoom', seed='79')]
+for call in (lambda: bare_metal('typed', 'typed', 'locked', 'away', 'told'), lambda: bare_metal('line, random', 'random=120', seed='80')):
+    show(*call())                   # alone: a number that is typed needs GRIM in front, and only one window can be there
 with ThreadPoolExecutor(3) as together:
     for result in together.map(lambda call: call(), calls):
         show(*result)

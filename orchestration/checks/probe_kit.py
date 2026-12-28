@@ -262,6 +262,31 @@ class Probe:
         leave(1 if self.problems else 0)
 
 
+def in_front(window):
+    """Bring a window to the front as a user does, with a click on its title bar, and say whether it is there. Windows leaves the window of a script
+    behind the others. Then no box in it has the keyboard, and a number that a script types stays in its box without being taken."""
+    from PySide6.QtWidgets import QApplication
+    for _attempt in range(5):
+        QApplication.processEvents()
+        if window.isActiveWindow() or sys.platform != 'win32':
+            break
+        import ctypes
+        import ctypes.wintypes
+        user = ctypes.WinDLL('user32')
+        user.SetWindowPos.argtypes = [ctypes.c_void_p, ctypes.c_void_p, *[ctypes.c_int] * 4, ctypes.c_uint]
+        user.GetWindowRect.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.wintypes.RECT)]
+        handle, frame = int(window.winId()), ctypes.wintypes.RECT()
+        user.SetWindowPos(handle, -1, 0, 0, 0, 0, 0x13)             # above all others, same place and size, for the click
+        user.GetWindowRect(handle, ctypes.byref(frame))
+        user.SetCursorPos(max(frame.left, 0) + 220, max(frame.top, 0) + 14)
+        user.mouse_event(2, 0, 0, 0, 0); user.mouse_event(4, 0, 0, 0, 0)
+        end = time.monotonic() + 1
+        while time.monotonic() < end and not window.isActiveWindow():
+            QApplication.processEvents(); time.sleep(.01)
+        user.SetWindowPos(handle, -2, 0, 0, 0, 0, 0x13)
+    return window.isActiveWindow()
+
+
 def leave(code):
     """End at once. On Windows os._exit still runs the clean-up of every loaded library, which can crash after
     the results are written. probe_shell checks separately that the application itself closes cleanly."""

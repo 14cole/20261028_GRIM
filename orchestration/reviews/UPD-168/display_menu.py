@@ -598,6 +598,10 @@ def random_(count):
     state = dict(units='Inches', chosen=False, mode='Solid', arrows=False)
     pick_in('Body', 'Solid'); space.act_arrows.setChecked(False)
     kept, faults, done = D / 'random168.assembly.json', 0, {}
+    choose(panel.coordinate_units, 'meters'); settle(); panel._recipe_dirty = False; panel.clear_all(); settle()
+    follows = view_168.display_units == 'Inches'          # up to UPD-170 a new vehicle left the units of the view as they were
+    print('      a new vehicle brings the view back to inches:', follows)
+    space._follow_placement_units(); example_vehicle()
     for step in range(count):
         kind = str(rng_.choice(['camera', 'units', 'mode', 'mode', 'arrows', 'points units', 'eye', 'use', 'theme', 'turn', 'new', 'open', 'check', 'select', 'fit', 'resize']))
         done[kind] = done.get(kind, 0) + 1
@@ -629,7 +633,7 @@ def random_(count):
             panel._recipe_dirty = False; panel.clear_all(); settle()
             space_units = str(panel.coordinate_units.currentData())
             example_vehicle()
-            if not state['chosen']:
+            if follows and not state['chosen']:
                 state['units'] = 'Inches'
         elif kind == 'open':
             unit = str(panel.coordinate_units.currentData())

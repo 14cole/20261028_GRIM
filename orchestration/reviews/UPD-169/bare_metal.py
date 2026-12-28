@@ -9,6 +9,7 @@ page       the line page of the example rocket: what can be read, in which order
 box        the check box with the mouse and the keyboard: what is stored, what the check says, and the field that is built
 typed      numbers typed into the three boxes: taken with Enter, Tab or a click elsewhere, not before; odd texts, limits, arrows
 locked     the panel is locked by a short job while a number is typed: what the box shows then is what is stored
+away       a number is typed, then another program comes to the front; meanwhile a job runs, files are dropped, a new vehicle is started
 two        two lines with other settings, one picked after the other; a change of one leaves the other alone
 saved      the vehicles of "save", opened in each way: the settings, Advanced, and the field
 told       what the check says about a slant or a fade, for one line and for several
@@ -58,6 +59,8 @@ HERE_169 = Path(__file__).resolve().parent
 __file__ = str(HERE_169.parent / 'UPD-160' / 'less_text.py')
 exec(compile(Path(__file__).read_text(encoding='utf-8').split('\nfor part_160 in mine_160:')[0], __file__, 'exec'), globals())
 from GRIM_Backend.assembly.values import LINE_RESPONSE_DEFAULTS
+from probe_kit import in_front
+print('GRIM is in front:', in_front(window), flush=True)             # else no typed number is taken when its box is left
 KEYS_169 = ('psi_tm_deg', 'psi_te_deg', 'grazing_taper_deg')
 line_169 = panel.vehicle_feature_controls['line']
 box_169, numbers_169 = line_169['bare_metal'], line_169['advanced']
@@ -302,6 +305,35 @@ def locked_():
             say(fits(), f'      and after Enter: stored {stored()[key]:g}, shown {numbers_169[key].text()!r}')
 
 
+def away_():
+    from PySide6.QtWidgets import QWidget as Widget
+    other = Widget(); other.resize(200, 100)
+
+    def to_front(widget):
+        widget.show(); widget.activateWindow(); widget.raise_()
+        end = time.monotonic() + 2
+        while time.monotonic() < end and not widget.isActiveWindow():
+            p.pump(); time.sleep(.01)
+        return widget.isActiveWindow()
+    for what in ('nothing', 'a job', 'the same files dropped', 'another line dropped', 'a new vehicle'):
+        for key in KEYS_169:
+            example_vehicle(); second_line(); click_row(('line', 'seam')); settle()
+            enter(key, '20'); enter(key, '33.25', end=None)
+            gone, taken = to_front(other), stored()[key]
+            if what == 'a job':
+                panel._mark_preview_stale(); panel._schedule_geometry_preview(); wait_160()
+            elif what == 'the same files dropped':
+                quiet_154(drop, ['the example/seam.csv', 'the example/seam.grim']); wait_160()
+            elif what == 'another line dropped':
+                quiet_154(drop, ['the example/other.csv', 'the example/other.grim']); wait_160()
+            elif what == 'a new vehicle':
+                panel._recipe_dirty = False; panel.clear_all(); settle()
+            other.hide(); back = to_front(window); settle()
+            there = 'seam' in lines_169()
+            say(gone and back and taken == 33.25 and (not there or stored()[key] == 33.25), f'{what}, {key}: another window in front {gone}, taken {taken:g}, afterward {stored()[key] if there else "no part"}')
+    example_vehicle()
+
+
 def two_():
     example_vehicle()
     second_line(); second_line('third', 140.)
@@ -489,7 +521,7 @@ def random_(number):
 
 
 ALL_169 = {name[:-1]: value for name, value in list(globals().items()) if name.endswith('_') and callable(value) and name[:-1] in (
-    'page', 'box', 'typed', 'locked', 'two', 'saved', 'told', 'low', 'random')}
+    'page', 'box', 'typed', 'locked', 'away', 'two', 'saved', 'told', 'low', 'random')}
 for part_169 in mine_169:
     name_169, _, number_169 = part_169.partition('=')
     print('---', part_169, flush=True)

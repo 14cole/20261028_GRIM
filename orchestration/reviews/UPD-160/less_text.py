@@ -720,7 +720,8 @@ def random_160(number):
             faults.append((turn, what, str(problem)[:200]))
         wait_160()
         done[what] = done.get(what, 0) + 1
-        faults += [(turn, what, each) for each in fits_160()]
+        if 'Study samples must be' not in panel.next_step_label.text():          # while an entry can't be read, the last check and the view stay as they were
+            faults += [(turn, what, each) for each in fits_160()]
         if len(faults) > 12:
             break
     print('      done:', done)

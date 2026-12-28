@@ -833,5 +833,6 @@ for part in sys.argv[1:] or ['curves', 'live', 'bistatic', 'half', 'remembered',
 print(f'=== {wrong} WRONG', flush=True)
 editor._set_dirty(False)
 window.close(); pause(.2)
-sys.stdout.flush()
-os._exit(bool(wrong))
+sys.path.append(str(HERE.parents[1] / 'checks'))
+from probe_kit import leave
+leave(int(bool(wrong)))
