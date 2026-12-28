@@ -11,13 +11,6 @@ import sys
 from dataclasses import dataclass
 from typing import Any, Sequence
 
-try:  # pywin32 is intentionally an optional, Windows-only dependency.
-    import pythoncom
-    import win32com.client
-except ImportError:  # pragma: no cover - normal on non-Windows systems
-    pythoncom = None
-    win32com = None
-
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QCloseEvent, QFont
 from PySide6.QtWidgets import (
@@ -34,6 +27,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+# pywin32 is intentionally an optional, Windows-only dependency.
+from GRIM_Backend.reports.powerpoint import pythoncom, pywin32_problem, win32com
 from GRIM_Backend.ui.palette import (
     APPLICATION_PALETTES,
     APPLICATION_PALETTE_SETTINGS_KEY,
@@ -196,9 +191,7 @@ class PowerPointBridge:
         if sys.platform != "win32":
             raise RuntimeError("Live PowerPoint automation requires Windows.")
         if pythoncom is None or win32com is None:
-            raise RuntimeError(
-                "pywin32 is not installed. Run: python -m pip install pywin32"
-            )
+            raise RuntimeError(pywin32_problem)
 
     def get_ppt_app(self):
         """Connect to the running desktop PowerPoint instance."""
