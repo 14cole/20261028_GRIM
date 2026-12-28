@@ -364,6 +364,8 @@ class VehicleBuilderMixin:
                 section.header.setChecked(False)
                 section._sync(False)
             self._selected_part = ("body", "")
+            self._forget_folder_view()
+            self._result_stamp = None
             self.part_eyes.set_hidden(())
             self.operation_progress.setValue(0)
             self.operation_progress.hide()
@@ -402,7 +404,9 @@ class VehicleBuilderMixin:
         self._pull_values()
         edit = prepare_vehicle_feature(self.model.values, definition,
             directory=self._draft_path.parent, service=self._service)
+        folder = self._folder_for_new()
         self._adopt_vehicle_edit(edit)
+        self.model.values.folders.put([(definition["kind"], edit.dataset_id)], folder)
         self.show_part(definition["kind"], edit.dataset_id)
         word = definition["kind"] if edit.instance_count == 1 else definition["kind"] + "s"
         self._announce(f"Added {part_label(edit.dataset_id)}: {edit.instance_count} {word}.")
@@ -613,6 +617,7 @@ class VehicleBuilderMixin:
         piece = self._piece_record(name)
         dataset_id = self.add_copies(piece["response"], path, piece["name"], may_lie=True)
         self.model.values.pieces = [other for other in self.model.values.pieces if other["name"] != name]
+        self.model.values.folders.rename_part(("piece", name), ("point", dataset_id))
         self._parts_changed()
         return dataset_id
 
@@ -622,6 +627,7 @@ class VehicleBuilderMixin:
         self._ensure_vehicle_editable()
         self._pull_values()
         name = self.add_piece(self.model.values.point_datasets.get(dataset_id, ""), part_label(dataset_id))
+        self.model.values.folders.rename_part(("point", dataset_id), ("piece", name))
         self.remove_vehicle_feature("point", dataset_id)
         self.show_part("piece", name)
         self._announce(f"{name} stays where it was solved now.")
@@ -756,6 +762,7 @@ class VehicleBuilderMixin:
         if problem:
             raise ValueError(as_sentence(problem))
         self.model.values.rings = [*self.model.values.rings, ring]
+        self.model.values.folders.put([("ring", unique)], self._folder_for_new())
         self._selected_part = ("ring", unique)
         self._parts_changed()
         self._announce(f"Added {unique}, all the way around the body.")
@@ -778,6 +785,7 @@ class VehicleBuilderMixin:
         if problem:
             raise ValueError(as_sentence(problem))
         values.pieces = [*values.pieces, piece]
+        values.folders.put([("piece", unique)], self._folder_for_new())
         self._selected_part = ("piece", unique)
         self._parts_changed()
         self._announce(f"Added {unique}. It stays where it was solved.")
@@ -789,4 +797,5 @@ class VehicleBuilderMixin:
         edit = prepare_vehicle_feature_removal(self.model.values, kind, dataset_id,
             directory=self._draft_path.parent, service=self._service)
         self._adopt_vehicle_edit(edit)
+        self.model.values.folders.put([(kind, dataset_id)])         # one of this name that is added later is another
         self._announce(f"Removed {part_label(dataset_id)} from this vehicle. Its files are not changed.")

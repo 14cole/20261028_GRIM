@@ -1,4 +1,4 @@
-"""The file of the vehicle: new, open, recent, save, and files that were moved.
+"""The file of the vehicle: new, open, recent, save, a copy with all files, and files that were moved.
 
 A vehicle has one file, ``NAME.assembly.json``, with its points and lines beside it. A build saves it
 too, so that every result can be opened, changed and built again. What was never saved is kept in
@@ -6,6 +6,7 @@ GRIM's own folder, and can be opened again under **Recent**.
 """
 from __future__ import annotations
 
+import copy
 from datetime import datetime
 import json
 from pathlib import Path
@@ -14,13 +15,14 @@ import uuid
 
 from .model import (
     FEATURE_RECIPE_SUFFIX, FeatureAssemblyFormModel, UNIT_SCALE_M, _normalized_grim_output_path, _path_key,
-    _resolved_user_path, coerce_feature_workflow, format_study_samples,
+    _publication_snapshot, _resolved_user_path, coerce_feature_workflow, format_study_samples,
 )
 from .recipe import (
     _recipe_target_path, all_files, built_vehicle, find_by_name, missing_files, read_feature_assembly_recipe,
     save_vehicle, vehicle_name, with_other_paths, write_feature_assembly_recipe,
 )
 from .values import LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, in_words, is_there
+from .vehicle_copy import copy_with_files, result_files
 from .vehicle_ui import _same_file, _short_list, _short_names
 
 VEHICLE_FILTER = "GRIM vehicle (*.assembly.json);;All files (*)"
@@ -43,6 +45,7 @@ def _on(seconds):
 
 class VehicleFileMixin:
     _recorded_output = ""       # the result that the file of the vehicle names
+    _result_stamp = None        # that of the result on the disk, while it is from the vehicle as it is
     _opened_notes = ()          # what is to be told about a vehicle once its points are read
 
     # ---- the menu ----------------------------------------------------------
@@ -59,13 +62,14 @@ class VehicleFileMixin:
         menu.addSeparator()
         self.save_vehicle_action = menu.addAction("Save", self._save_vehicle)
         self.save_vehicle_as_action = menu.addAction("Save as…", self._save_vehicle_as)
+        self.save_copy_action = menu.addAction("Save copy with files…", self._save_copy)
         menu.aboutToShow.connect(self._list_recent)
         self.file_button.setMenu(menu)
         return self.file_button
 
     def _allow_file_actions(self, allowed):
         for action in (self.new_vehicle_action, self.open_vehicle_action, self.recent_menu.menuAction(),
-                       self.save_vehicle_action, self.save_vehicle_as_action):
+                       self.save_vehicle_action, self.save_vehicle_as_action, self.save_copy_action):
             action.setEnabled(allowed)
 
     def _update_title(self):
@@ -74,10 +78,24 @@ class VehicleFileMixin:
             f"Vehicle: {vehicle_name(path)}" + (" (not saved)" if self._recipe_dirty else "")))
         self.vehicle_title.setToolTip("" if path is None else str(path))
 
-    def _set_recipe_dirty(self):
+    def _set_recipe_dirty(self, *, result_too=True):
+        """The vehicle was changed; its result does not belong to it anymore, unless ``result_too`` is not set."""
+
         if not self._loading_recipe:
             self._recipe_dirty = True
+            self._result_stamp = None if result_too else self._result_stamp
             self._update_title()
+
+    def _stamp_of_result(self):
+        return _publication_snapshot(_normalized_grim_output_path(
+            self.model.values.output_grim, base_dir=self.model.values.base_dir))
+
+    def _result_files(self):
+        """The files of the result, if it is there and from the vehicle as it is."""
+
+        output = self.output_picker.path()
+        return result_files(output) if (
+            output and self._result_stamp is not None and self._result_stamp == self._stamp_of_result()) else ()
 
     # ---- recent vehicles ---------------------------------------------------
 
@@ -200,6 +218,7 @@ class VehicleFileMixin:
             raise RuntimeError("Wait for the current operation before opening a vehicle.")
         loaded = read_feature_assembly_recipe(path)
         self._show_vehicle(loaded.values, path=loaded.path)
+        self._result_stamp = self._stamp_of_result() if loaded.result_is_current else None
         self._start_draft()
         if loaded.changed_files:
             self._opened_notes = (f"{_short_list(loaded.changed_files)} changed since this vehicle was saved.",)
@@ -254,7 +273,8 @@ class VehicleFileMixin:
                 self.line_advanced_section.header.setChecked(True)
             self.spatial_feature_filter.clear()
             self.part_eyes.set_hidden(())
-            self._recipe_path, self._recipe_dirty = path, False
+            self._forget_folder_view()
+            self._recipe_path, self._recipe_dirty, self._result_stamp = path, False, None
             self._recorded_output, self._opened_notes = values.output_grim, ()
             self._saved_output = ""
             self._preview_is_current = False
@@ -301,7 +321,7 @@ class VehicleFileMixin:
         return saved
 
     def _save_to(self, path):
-        saved = save_vehicle(self.model.values, path)
+        saved = save_vehicle(self.model.values, path, built=bool(self._result_files()))
         self._recipe_path, self._recipe_dirty = saved, False
         self._recorded_output = self.model.values.output_grim
         self._update_title()
@@ -340,12 +360,40 @@ class VehicleFileMixin:
             self.output_picker.set_path(self._output_of(target))
             self._remember_vehicle(self.save_recipe_path(target))
             if self.output_picker.path() != output:
-                self._saved_output = ""         # the vehicle of this name is not built yet
+                self._saved_output, self._result_stamp = "", None       # the vehicle of this name is not built yet
         except Exception as exc:
             self.output_picker.set_path(output)
             self._recipe_dirty = dirty
             self._show_error(exc)
         self._update_workflow_readiness()
+
+    def _save_copy(self):
+        """Ask for a new folder, and save the vehicle in it with all its files. The open vehicle stays the open one."""
+
+        from PySide6.QtWidgets import QFileDialog
+
+        try:
+            self._pull_values()
+        except ValueError as exc:
+            self._show_error(exc)
+            return
+        output = self.output_picker.path()
+        near = self._recipe_path or (built_vehicle(Path(output).expanduser()) if output else None)
+        name = vehicle_name(near) if near else "vehicle"
+        folder, _ = QFileDialog.getSaveFileName(
+            self, "Name a new folder for the copy", str((near.parent if near else self._folder()) / f"{name} files"),
+            "New folder (*)")
+        if folder:
+            values, result = copy.deepcopy(self.model.values), self._result_files()
+            self._start_operation("copy", lambda: copy_with_files(values, folder, name, result=result))
+
+    def _copy_saved(self, result):
+        saved, missing = result
+        self._remember_vehicle(saved)
+        output = self._stamp_of_result()[0] and not self._result_files()        # there, but from before a change
+        self._announce(f"Saved {saved.parent.name} " + (
+            f"without {_short_list(missing)}: not found." if missing else "with all files of the vehicle.") + (
+            " The result is not in it: build the vehicle again first." if output else ""))
 
     def _same_output(self, one, other):
         paths = [_normalized_grim_output_path(path, base_dir=self.model.values.base_dir)

@@ -1153,7 +1153,7 @@ if GUI_AVAILABLE:
             return self._service
 
         def request_close(self, parent: QWidget | None = None) -> bool:
-            """Whether nothing runs any more, and what is not saved was dealt with."""
+            """Whether nothing runs anymore, and what is not saved was dealt with."""
             self._geometry_preview_timer.stop()
             self._geometry_preview_pending = False
             if self.is_busy():
@@ -1161,7 +1161,7 @@ if GUI_AVAILABLE:
                     self.request_cancel()
                 else:
                     self.status_changed.emit(
-                        "Feature validation is still running; wait before closing."
+                        "Files are still being read or copied. Close GRIM when that is done."
                     )
                 return False
             return self._confirm_dirty_recipe("close GRIM")
@@ -2393,6 +2393,7 @@ if GUI_AVAILABLE:
             self._set_busy(True)
             status = {
                 "discover": "Reading the placement CSV…",
+                "copy": "Copying the files…",
             }.get(kind)
             if status is not None:
                 self.status_changed.emit(status)
@@ -2496,6 +2497,8 @@ if GUI_AVAILABLE:
                 self._remember_surface_dimensions(result)
                 self.preview_ready.emit(result)
                 self._update_workflow_readiness()
+            elif kind == "copy":
+                self._copy_saved(result)
             elif kind == "build":
                 dispatch = result
                 self._preview_is_current = True
@@ -2523,6 +2526,7 @@ if GUI_AVAILABLE:
                 self._built_output = str(dispatch.output_path)
                 self._saved_output = Path(dispatch.output_path).name + (
                     f" and {Path(features_only_path).name}" if features_only_saved else "")
+                self._result_stamp = self._stamp_of_result()
                 self.status_changed.emit(self._save_with_result(dispatch.output_path))
                 self._update_workflow_readiness()
 

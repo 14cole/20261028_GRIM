@@ -19,8 +19,8 @@ fasteners and seams, for the tab and for a script.
 - **Click a part**, in the list or in the 3-D view, to see only its settings below
   the list. **Remove** is there too. **More options** holds what most vehicles
   never need.
-- **+ Add part** adds a body, a [3-D part](#3-d-parts), or a
-  [line expansion](#line-expansions) (gap, seam, door).
+- **+ Add part** adds a body, a [3-D part](#3-d-parts), a
+  [line expansion](#line-expansions) (gap, seam, door), or a [folder](#folders) for parts.
 - **Drop files** anywhere on the tab, one or all of them at once. See
   [Dropping files](#dropping-files).
 - **The message** above **Save as** says how many things are left and names the
@@ -30,8 +30,8 @@ fasteners and seams, for the tab and for a script.
   vehicle. It stays in the same place whichever part is open.
 - **Units**, at the top, are those of the points in the CSVs. They start at inches.
   The 3-D view uses the same units until you pick others under **Display**.
-- **File** starts, opens and [saves vehicles](#saving-and-opening). Its **Recent** list
-  also has the ones that you left without saving.
+- **File** starts, opens and [saves vehicles](#saving-and-opening), also with all their files. Its
+  **Recent** list also has the ones that you left without saving.
 - **Checks and options** shows what can change the result, and takes a smaller set
   of frequencies and angles. The rest is under **Advanced**. **Back**, or the
   button again, returns to the part.
@@ -477,7 +477,24 @@ same limit applies, that steps far too coarse can look smooth in the samples.
 - Double-click a part to choose its file.
 - **Remove** takes the part out of the vehicle. Its files are kept.
 
-Any change to a part or a setting clears the previous check. Hiding a part does not.
+Any change to a part or a setting clears the previous check. Hiding a part or moving it to a folder
+does not.
+
+### Folders
+
+Folders sort a long list, such as `Fasteners` with `Size one` and `Size two` in it, and `Upper lines`.
+They change nothing in the result.
+
+- **+ Add part → Folder** makes one, in the selected folder if there is one. Type its name.
+- Drag parts onto a folder, or right-click them and choose **Move to**. Ctrl and Shift select
+  several parts. **Move to → New folder** puts them in a new one. Drop a part on the body, or
+  choose **No folder**, to take it out.
+- A folder can hold other folders. Drag one onto another, or right-click it for
+  **New folder in it**.
+- Click its arrow to close it, or double-click it. **Use** and the eye of a folder are those of
+  all parts in it.
+- A new part goes into the selected folder. Files that you drop on a folder go into that one.
+- **Remove folder** keeps its parts.
 
 ## Building
 
@@ -574,6 +591,7 @@ time. The title of the tab is its name.
 
 - **Save as…** gives the vehicle a new name, such as to try another response and keep the first
   vehicle. The result then gets the same name, unless you chose one for it yourself.
+- **Save copy with files…** keeps the vehicle with [everything it needs](#a-copy-with-all-files).
 - **Recent** has the vehicles that you saved or opened last. Those that you left without saving
   are there too, with the name of the body and the time.
 - **New** and **Open…** ask first when a saved vehicle has changes that are not saved.
@@ -583,10 +601,32 @@ time. The title of the tab is its name.
 GRIM opens the vehicles that the same version of the format saved. One from another version is
 refused with a message, and the vehicle has to be put together again.
 
+### A copy with all files
+
+**File → Save copy with files…** makes a new folder with the vehicle and a copy of each of its files,
+sorted as in the parts list:
+
+```
+rocket_vehicle files/
+    rocket_vehicle.assembly.json     open this one, or drop it on the tab
+    rocket_vehicle.grim              the result, with rocket_parts.grim
+    Body/                            response and mesh
+    Fasteners/Size one/              response and CSV of each part in this folder
+    Upper lines/
+    Parts/                           the parts that are in no folder
+```
+
+The copy needs none of the first files. It can be moved, zipped or handed on, and it opens with the
+same folders. The result is in it only when it was built from the vehicle as it is now. A file that
+several parts use is there once, with the first of them, and one that is not found is named.
+
+The vehicle that you work on stays the open one, with its own files.
+
 ### Files that were moved
 
-Responses, meshes and your own CSVs are not copied, so a saved vehicle needs them where they
-were. A folder that is moved or copied as a whole, with the vehicle in it, opens as before.
+**Save** and **Build vehicle** don't copy responses, meshes and your own CSVs, so a saved vehicle needs
+them where they were. A folder that is moved or copied as a whole, with the vehicle in it, opens as
+before.
 
 When some are missing, **Find files…** appears beside the message. Choose the folder that they
 are in now, or one above it. GRIM takes every missing file from there by its name, all at once,
@@ -621,6 +661,8 @@ vehicle.build("rocket_vehicle.grim")
 ```
 
 `add_3d_part(..., stand_up=True)` stands up a round part that GHOST solved lying on its side.
+`folder="Fasteners"`, or `folder=("Fasteners", "Size one")` for one in another, puts a part or line in a
+[folder](#folders) of the list.
 `build` also writes `rocket_vehicle.assembly.json`, which the tab opens. `vehicle.values` holds the
 other settings of the tab. [`build_headless.py`](../assembly/example/build_headless.py) is a complete script.
 

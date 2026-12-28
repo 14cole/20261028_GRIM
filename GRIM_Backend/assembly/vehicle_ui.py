@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 
 from . import status_colors
+from .folder_ui import PartFolderMixin
 from .model import (
     FEATURE_RECIPE_SUFFIX, SURFACE_MESH_SUFFIXES,
     _path_key, _resolved_user_path, is_estimate, response_summary,
@@ -29,9 +30,10 @@ DIFFERENCES = {"difference", "parts only"}      # traits of a response that hold
 
 @dataclass(frozen=True)
 class VehiclePart:
-    # body, piece (a 3-D part where it was solved), point (copies of one), line, or ring (a gap around the body)
+    # body, piece (a 3-D part where it was solved), point (copies of one), line, or ring (a gap around the body);
+    # folder for the row of one in the list
     kind: str
-    name: str           # name of a piece or ring, or dataset_id; "" for the body or an unread CSV
+    name: str           # name of a piece or ring, or dataset_id; "" for the body or an unread CSV; path of a folder
     label: str
     placed: str
     response: str
@@ -99,8 +101,9 @@ def _short_list(names, limit=3):
     return ", ".join(names[:limit]) + (f" and {extra} more" if extra > 0 else "")
 
 
-class VehicleAssemblyUiMixin:
+class VehicleAssemblyUiMixin(PartFolderMixin):
     _last_mirror_axis = "x"         # chosen for a part in this window
+    _shown_parts = _shown_rows = None       # what the parts list holds, and what it lists of that
 
     # ---- building ----------------------------------------------------------
 
@@ -148,25 +151,23 @@ class VehicleAssemblyUiMixin:
         return layout
 
     def _build_parts_list(self, outer):
-        from PySide6.QtCore import QSize, Qt
-        from PySide6.QtWidgets import (
-            QAbstractItemView, QHBoxLayout, QHeaderView, QMenu, QPushButton, QTableWidget,
-        )
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QAbstractItemView, QHBoxLayout, QHeaderView, QMenu, QPushButton
 
         from .part_eyes import PartEyes
+        from .parts_table import PartsTable
 
-        table = self.parts_table = QTableWidget(0, 6, self)
+        table = self.parts_table = PartsTable(6, self)
         table.setObjectName("vehicleParts")
         table.setHorizontalHeaderLabels(["Use", "Part", "Placed", "Response", "", ""])
         self.part_eyes = PartEyes(table, 5)
         self.hidden_parts_changed = self.part_eyes.changed
         table.verticalHeader().hide()
         table.setSelectionBehavior(QAbstractItemView.SelectRows)
-        table.setSelectionMode(QAbstractItemView.SingleSelection)
+        table.setSelectionMode(QAbstractItemView.ExtendedSelection)     # to put several in a folder
         table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         table.setAlternatingRowColors(True)
         table.setShowGrid(False)
-        table.setIconSize(QSize(12, 12))
         table.setSizeAdjustPolicy(QAbstractItemView.AdjustToContents)
         table.setToolTip("Click a part to see its settings. Uncheck Use to leave it out.")
         header = table.horizontalHeader()
@@ -179,6 +180,11 @@ class VehicleAssemblyUiMixin:
         table.itemChanged.connect(self._part_use_changed)
         table.itemSelectionChanged.connect(self._part_row_selected)
         table.cellDoubleClicked.connect(lambda *_: self._browse_selected_part())
+        table.folder_clicked.connect(self._folder_row_clicked)
+        table.folder_opened.connect(lambda row, on: self._close_folder(self._shown_rows[row][0].name, not on))
+        table.dropped.connect(self._dropped_in_list)
+        table.setContextMenuPolicy(Qt.CustomContextMenu)
+        table.customContextMenuRequested.connect(self._show_list_menu)
         outer.addWidget(table)
 
         row = QHBoxLayout()
@@ -189,6 +195,8 @@ class VehicleAssemblyUiMixin:
             "piece": menu.addAction("3-D part…", lambda: self._add_solid()),
             "line": menu.addAction("Line expansion (gap, seam, door)…", lambda: self._add_line()),
         }
+        menu.addSeparator()
+        self.add_part_actions["folder"] = menu.addAction("Folder", self._add_folder)
         self.add_part_button.setMenu(menu)
         row.addWidget(self.add_part_button)
         row.addStretch(1)
@@ -233,7 +241,7 @@ class VehicleAssemblyUiMixin:
         self.part_pages = QStackedWidget(card)
         self.part_pages.setMinimumHeight(150)  # a few rows; below that the parts area scrolls
         self._part_scrolls, layouts = {}, {}
-        for kind in ("body", "piece", "ring", "point", "line", "review"):
+        for kind in ("body", "piece", "ring", "point", "line", "folder", "review"):
             scroll = QScrollArea(self.part_pages)
             scroll.setObjectName("featureReviewScroll")
             scroll.setFrameShape(QFrame.NoFrame)
@@ -247,6 +255,7 @@ class VehicleAssemblyUiMixin:
             scroll.setWidget(content)
             self.part_pages.addWidget(scroll)
             self._part_scrolls[kind] = scroll
+        self._build_folder_page(layouts["folder"])
         card_layout.addWidget(self.part_pages, 1)
         outer.addWidget(card, 1)
         return layouts
@@ -494,68 +503,64 @@ class VehicleAssemblyUiMixin:
         if not hasattr(self, "part_pages") or not hasattr(self, "line_mapping"):
             return
         parts = self.vehicle_parts()
-        keys = [part.key for part in parts]
+        keys = [part.key for part in parts] + [("folder", folder) for folder in self.model.values.folders.all()]
         if self._selected_part != REVIEW and self._selected_part not in keys:
             kind = self._selected_part[0]
-            self._selected_part = next((key for key in keys if key[0] == kind), keys[0])
-        if parts != getattr(self, "_shown_parts", None):
-            self._shown_parts = parts
-            self._draw_parts_table(parts)
+            self._selected_part = next((key for key in keys if key[0] == kind != "folder"), keys[0])
+        self._open_to_selected()
+        rows = self._list_rows(parts)
+        if (parts, rows) != (self._shown_parts, self._shown_rows):
+            self._shown_parts, self._shown_rows = parts, rows
+            self._draw_parts_table(rows)
+        keys = [row[0].key for row in rows]
+        marked = [key for key in self._marked if key in keys]
+        self._marked = tuple(marked if self._selected_part in marked else {self._selected_part}.intersection(keys))
         self.parts_table.blockSignals(True)
-        if self._selected_part in keys:
-            self.parts_table.selectRow(keys.index(self._selected_part))
-        else:
-            self.parts_table.clearSelection()
-            self.parts_table.setCurrentCell(-1, -1)
+        self.parts_table.mark([keys.index(key) for key in self._marked],
+                              keys.index(self._selected_part) if self._marked else -1)
         self.parts_table.blockSignals(False)
-        self._refresh_part_card(parts)
+        self._refresh_part_card()
 
-    def _draw_parts_table(self, parts):
+    def _draw_parts_table(self, rows):
         from PySide6.QtCore import Qt
-        from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
+        from PySide6.QtGui import QColor
         from PySide6.QtWidgets import QTableWidgetItem
 
         table = self.parts_table
         table.blockSignals(True)
         try:
-            table.setRowCount(len(parts))
-            for row, part in enumerate(parts):
+            table.setRowCount(len(rows))
+            table.make_room(max(depth for _part, depth, _closed in rows))
+            for row, (part, depth, closed) in enumerate(rows):
+                folder = part.kind == "folder"
                 use = QTableWidgetItem()
                 use.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable)
                 if part.used is not None:
                     use.setFlags(use.flags() | Qt.ItemIsUserCheckable)
                     use.setCheckState((Qt.Unchecked, Qt.PartiallyChecked, Qt.Checked)[part.used])
-                pixmap = QPixmap(24, 24)
-                pixmap.fill(Qt.transparent)
-                painter = QPainter(pixmap)
-                painter.setRenderHint(QPainter.Antialiasing)
-                painter.setPen(Qt.NoPen)
-                painter.setBrush(QColor(self.part_color(part.kind, part.name)))
-                painter.drawEllipse(3, 3, 18, 18)
-                painter.end()
-                icon = QIcon(pixmap)
-                icon.addPixmap(pixmap, QIcon.Selected)  # keep the color on the selected row
-                name = QTableWidgetItem(icon, part.label)
-                name.setToolTip(part.label)
+                name = table.name_item(
+                    part.label, self.palette().text().color() if folder else self.part_color(part.kind, part.name),
+                    depth=depth, folder=folder, closed=closed, movable=part.kind != "body" and bool(part.name))
                 response = QTableWidgetItem(part.response)
-                response.setToolTip(part.source or "Double-click to choose the file.")
+                response.setToolTip("" if folder else part.source or "Double-click to choose the file.")
                 if part.response == "Choose file…":
                     response.setForeground(QColor(status_colors.todo()))
                 left_out = part.used == 0
-                status = QTableWidgetItem("" if left_out else "●" if part.problem else "✓")
+                status = QTableWidgetItem("" if left_out or part.placed == "empty" else "●" if part.problem else "✓")
                 status.setForeground(QColor(status_colors.todo() if part.problem else status_colors.done()))
-                status.setToolTip("Left out of this vehicle." if left_out else
-                                  as_sentence(part.problem) if part.problem else "Nothing left to fill in.")
+                status.setToolTip("Left out of this vehicle." if left_out else "\n".join(
+                    map(as_sentence, part.problem.split("\n"))) if part.problem else "Nothing left to fill in.")
                 status.setTextAlignment(Qt.AlignCenter)
                 for column, item in enumerate((use, name, QTableWidgetItem(part.placed), response, status)):
                     table.setItem(row, column, item)
-            self.part_eyes.fill({part.key: part.label for part in parts})
+            self.part_eyes.fill([(part.label, self._parts_of(part.key)) for part, _depth, _closed in rows],
+                                [part.key for part in self._shown_parts])
         finally:
             table.blockSignals(False)
         # Every part shows when there is room; a small window scrolls the list.
         def height(rows):
             return (table.horizontalHeader().sizeHint().height() + 2 * table.frameWidth() + 2
-                    + sum(table.rowHeight(row) for row in range(min(rows, len(parts)))))
+                    + sum(table.rowHeight(row) for row in range(min(rows, table.rowCount()))))
         table.setMinimumHeight(height(4))
         table.setMaximumHeight(height(8))
 
@@ -564,7 +569,7 @@ class VehicleAssemblyUiMixin:
 
         if (kind, name) == REVIEW != self._selected_part:
             self._before_review = self._selected_part
-        self._selected_part = (kind, name)
+        self._selected_part, self._marked = (kind, name), ()
         self._refresh_vehicle_ui()
 
     def pick_part(self, kind, name):
@@ -580,23 +585,27 @@ class VehicleAssemblyUiMixin:
         return next((part.label for part in self._shown_parts if part.key == (kind, name)), name or "Body")
 
     def _part_row_selected(self):
-        row = self.parts_table.currentRow()
-        if 0 <= row < len(self._shown_parts):
-            self._selected_part = self._shown_parts[row].key
-            self._refresh_part_card(self._shown_parts)
+        rows, row = self.parts_table.marked_rows(), self.parts_table.currentRow()
+        if rows and max(rows) < len(self._shown_rows):
+            self._marked = tuple(self._shown_rows[each][0].key for each in rows)
+            self._selected_part = self._shown_rows[row if row in rows else rows[-1]][0].key
+            self._refresh_part_card()
+        elif not rows:                          # one row always stays selected
+            self._refresh_vehicle_ui()
 
     # ---- the selected part -------------------------------------------------
 
-    def _refresh_part_card(self, parts):
+    def _refresh_part_card(self):
         kind, name = self._selected_part
-        part = next((part for part in parts if part.key == self._selected_part), None)
+        part = next((row[0] for row in self._shown_rows if row[0].key == self._selected_part), None)
         self.part_pages.setCurrentWidget(self._part_scrolls[kind])
         self.part_title.setText("Checks and options" if part is None else part.label)
-        self.part_selected.emit(kind, name)
+        self.part_selected.emit(kind, name if kind != "folder" else " › ".join(name))
         self.part_eyes.draw()                   # the selected row has colors of its own
         unlocked = not self.job_is_running()
         self.review_button.setChecked(part is None)
         self.back_button.setVisible(part is None)
+        self.remove_part_button.setText("Remove folder" if kind == "folder" else "Remove")
         self.remove_part_button.setVisible(part is not None and bool(kind != "body" or part.placed))
         self.remove_part_button.setEnabled(unlocked)
         self.add_part_button.setEnabled(unlocked)
@@ -608,6 +617,8 @@ class VehicleAssemblyUiMixin:
             piece = self._piece_record(name)
             if piece is not None:
                 self.piece_page.set_piece(piece, self.model.piece_problem(piece))
+        elif kind == "folder":
+            self._show_folder_page(name)
         elif kind in ("point", "line"):
             self._refresh_feature_page(kind, name, part, unlocked)
 
@@ -862,9 +873,11 @@ class VehicleAssemblyUiMixin:
 
     def _browse_selected_part(self):
         kind, name = self._selected_part
-        if self.job_is_running():
+        if kind == "folder":
+            self._close_folder(name, name not in self._closed_folders)
+        elif self.job_is_running():
             return
-        if kind == "body":
+        elif kind == "body":
             self.base_picker._browse()
         elif kind == "ring":
             self.ring_page.pickers["with_gap"]._browse()
@@ -883,28 +896,30 @@ class VehicleAssemblyUiMixin:
         from PySide6.QtCore import Qt
         if item.column() != 0:
             return
-        part = self._shown_parts[item.row()]
+        keys = self._parts_of(self._shown_rows[item.row()][0].key)
         included = item.checkState() != Qt.Unchecked
-        self._shown_parts = None
+        self._shown_rows = None
         if self.job_is_running():
             # Reset the view so an ignored click cannot misrepresent membership.
             self._refresh_vehicle_ui()
             return
-        if part.kind == "ring":
-            self._ring_record(part.name)["enabled"] = included
-        elif part.kind == "piece":
-            self._piece_record(part.name)["enabled"] = included
-        else:
-            instances = self.model.point_instances if part.kind == "point" else self.model.line_instances
-            for instance in instances:
-                if instance[1] == part.name:
-                    self.model.set_feature_instance_enabled(part.kind, instance[0], included)
-            self._refresh_spatial_feature_tree()
+        for records, kind in ((self.model.values.rings, "ring"), (self.model.values.pieces, "piece")):
+            for record in records:
+                if (kind, record["name"]) in keys:
+                    record["enabled"] = included
+        for kind, instances in (("point", self.model.point_instances), ("line", self.model.line_instances)):
+            for instance_id, name, *_rest in instances:
+                if (kind, name) in keys:
+                    self.model.set_feature_instance_enabled(kind, instance_id, included)
+        self._refresh_spatial_feature_tree()
         self._mark_preview_stale()
         self._schedule_geometry_preview()
 
     def _remove_selected_part(self):
         kind, name = self._selected_part
+        if kind == "folder":
+            self._remove_folder(name)
+            return
         try:
             self._ensure_vehicle_editable()
             if kind == "body":
@@ -914,9 +929,11 @@ class VehicleAssemblyUiMixin:
                 self._base_path_changed()
             elif kind == "ring":
                 self.model.values.rings = [r for r in self.model.values.rings if r["name"] != name]
+                self.model.values.folders.put([(kind, name)])
                 self._parts_changed()
             elif kind == "piece":
                 self.model.values.pieces = [p for p in self.model.values.pieces if p["name"] != name]
+                self.model.values.folders.put([(kind, name)])
                 self._parts_changed()
             elif name:
                 self.remove_vehicle_feature(kind, name)
@@ -999,18 +1016,19 @@ class VehicleAssemblyUiMixin:
     # ---- files dropped on the tab -------------------------------------------
 
     def part_at(self, place):
-        """The part whose row of the list is at this place on the screen."""
+        """The part or folder whose row of the list is at this place on the screen."""
 
         table = self.parts_table
         place = table.viewport().mapFromGlobal(place)
         row = table.rowAt(place.y()) if table.viewport().rect().contains(place) else -1
-        return self._shown_parts[row].key if 0 <= row < len(self._shown_parts) else None
+        return self._shown_rows[row][0].key if 0 <= row < len(self._shown_rows) else None
 
     def use_files(self, files, part=None):
         """Take files as the surface mesh, the points of parts, the body or responses.
 
         A vehicle file is opened, and then the only one that is used. ``part`` is the one that a
-        single file was dropped on, if any.
+        single file was dropped on, if any. New parts go in its folder, or in the folder that they
+        were dropped on.
         """
 
         try:
@@ -1019,6 +1037,10 @@ class VehicleAssemblyUiMixin:
         except ValueError as exc:
             self._show_error(exc)
             return
+        if part is not None and part[0] == "folder":
+            self.show_part(*part)
+            part = None
+        self._folder_of_files = self._selected_folder() if part is None else self.model.values.folders.of(part)
         if not self._waiting_files:
             self._csv_errors.clear()
         kinds, files = {}, [str(path) for path in files]
@@ -1068,6 +1090,8 @@ class VehicleAssemblyUiMixin:
                     self._tell_problem(exc)
         finally:
             self._using_files = False
+        if not self._waiting_files:
+            self._folder_of_files = None
         if self._drop_problems and not self._waiting_files:
             # What was left out has to be read, also when other files were taken after it.
             told, said = " ".join(dict.fromkeys(self._drop_problems)), self.status_label.text()
@@ -1346,6 +1370,7 @@ class VehicleAssemblyUiMixin:
             record["name"] = name
         self.model.values.pieces = [
             record if piece["name"] == name else piece for piece in self.model.values.pieces]
+        self.model.values.folders.rename_part(("piece", name), ("piece", record["name"]))
         if self._selected_part == ("piece", name):
             self._selected_part = ("piece", record["name"])
         self._parts_changed()
@@ -1379,6 +1404,7 @@ class VehicleAssemblyUiMixin:
             record["name"] = name
         self.model.values.rings = [
             record if ring["name"] == name else ring for ring in self.model.values.rings]
+        self.model.values.folders.rename_part(("ring", name), ("ring", record["name"]))
         if self._selected_part == ("ring", name):
             self._selected_part = ("ring", record["name"])
         self._parts_changed()

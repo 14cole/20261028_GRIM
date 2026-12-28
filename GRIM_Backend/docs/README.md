@@ -1109,7 +1109,9 @@ when possible. Opening a vehicle warns when an input is missing or has changed;
 it never silently treats changed bytes as the saved configuration. Opening
 another vehicle or closing GRIM with changes that are not saved presents **Save / Discard /
 Cancel**; a vehicle that never had a file is kept under **File → Recent**. Only files of the
-current version (13) open.
+current version (13) open. The folders of the parts list are saved with the vehicle and never change
+its plan or result. **File → Save copy with files…** writes the vehicle and a copy of every file that it
+uses into a new folder, sorted as in the parts list.
 If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting
