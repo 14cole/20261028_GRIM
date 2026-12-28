@@ -9,17 +9,19 @@ from __future__ import annotations
 import copy
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import time
 import uuid
 
 from .model import (
-    FEATURE_RECIPE_SUFFIX, FeatureAssemblyFormModel, UNIT_SCALE_M, _normalized_grim_output_path, _path_key,
-    _publication_snapshot, _resolved_user_path, coerce_feature_workflow, format_study_samples,
+    FEATURE_RECIPE_SUFFIX, FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, UNIT_SCALE_M,
+    _normalized_grim_output_path, _path_key, _publication_snapshot, _resolved_user_path, coerce_feature_workflow,
+    format_study_samples,
 )
 from .recipe import (
-    _recipe_target_path, all_files, built_vehicle, find_by_name, missing_files, read_feature_assembly_recipe,
-    save_vehicle, vehicle_name, with_other_paths, write_feature_assembly_recipe,
+    _recipe_target_path, all_files, built_vehicle, changed_since_saved, find_by_name, missing_files,
+    read_feature_assembly_recipe, save_vehicle, vehicle_name, with_other_paths, write_feature_assembly_recipe,
 )
 from .values import LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, in_words, is_there
 from .vehicle_copy import copy_with_files, result_files
@@ -41,6 +43,12 @@ def _on(seconds):
 
     at = datetime.fromtimestamp(seconds)
     return f"{at:%b} {at.day}, {at.hour % 12 or 12}:{at:%M} {'AM' if at.hour < 12 else 'PM'}"
+
+
+def _same_path(one, other):
+    """Whether two paths are the same as text. Nothing is asked of their drives: one that can't be reached waits."""
+
+    return len({os.path.normcase(os.path.abspath(path)) for path in (one, other)}) == 1
 
 
 class VehicleFileMixin:
@@ -112,7 +120,7 @@ class VehicleFileMixin:
             return {}                           # nothing was kept yet
 
     def _remember_vehicle(self, path, *, forget=False):
-        kept = {each: when for each, when in self._recent_vehicles().items() if not _same_file(each, str(path))}
+        kept = {each: when for each, when in self._recent_vehicles().items() if not _same_path(each, path)}
         if not forget:
             kept[str(path)] = time.time()
         latest = sorted(kept, key=kept.get, reverse=True)[:RECENT]
@@ -133,11 +141,14 @@ class VehicleFileMixin:
                 continue
         listed = []
         for when, path in sorted(found, reverse=True)[:RECENT]:
-            try:
-                values = read_feature_assembly_recipe(path).values
-            except (OSError, ValueError):
-                continue                        # such as one of another version
-            named = [values.base_grim, *values.point_datasets.values(), *values.line_datasets.values()]
+            try:                                # its files are not looked at
+                kept = json.loads(path.read_text(encoding="utf-8"))
+                values = kept["values"]
+                if kept["version"] != FEATURE_RECIPE_VERSION:
+                    continue
+                named = [values["base_grim"], *values["point_datasets"].values(), *values["line_datasets"].values()]
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                continue
             listed.append((when, next((Path(file).stem for file in named if file), "Vehicle"), path))
         return listed
 
@@ -153,7 +164,7 @@ class VehicleFileMixin:
         entries += [(when, f"{name}, not saved ({_on(when)})", str(path), True)
                     for when, name, path in self._unsaved_vehicles()]
         for _when, label, path, unsaved in sorted(entries, reverse=True)[:RECENT + 1]:
-            if not _same_file(path, current):
+            if not _same_path(path, current):
                 action = self.recent_menu.addAction(
                     label.replace("&", "&&"), lambda path=path, unsaved=unsaved: self._load_recipe_file(path, unsaved))
                 action.setToolTip("" if unsaved else path)
@@ -165,16 +176,8 @@ class VehicleFileMixin:
     def _new_vehicle(self):
         """Clear the form, first keeping work that is not saved."""
 
-        if self._thread is None and self._recipe_dirty:
-            if self._recipe_path is not None:
-                if not self._confirm_dirty_recipe("start a new one"):
-                    return
-            else:
-                try:
-                    self._keep_unsaved()
-                except (OSError, ValueError):
-                    pass  # A half-typed form must not block starting again.
-        self.clear_all()
+        if self._thread is not None or self._confirm_dirty_recipe("start a new one"):
+            self.clear_all()
 
     def _choose_vehicle(self):
         from PySide6.QtWidgets import QFileDialog
@@ -201,8 +204,8 @@ class VehicleFileMixin:
         try:
             self.load_recipe_path(path)
         except Exception as exc:
-            if isinstance(exc, FileNotFoundError) and not unsaved:
-                self._remember_vehicle(path, forget=True)
+            if isinstance(exc, FileNotFoundError) and not unsaved and os.path.isdir(Path(path).anchor):
+                self._remember_vehicle(path, forget=True)       # it is gone, and not just its drive or server
             self._show_error(exc)
             return
         if unsaved:
@@ -451,7 +454,10 @@ class VehicleFileMixin:
     def _keep_unsaved(self):
         """Keep a vehicle that has no file yet, for **Recent**."""
 
-        self._pull_values()
+        try:
+            self._pull_values()
+        except ValueError:
+            pass                                # what can't be read, such as a number typed by halves, stays as it was
         if all_files(self.model.values):
             self._draft_path.parent.mkdir(parents=True, exist_ok=True)
             write_feature_assembly_recipe(self.model.values, self._draft_path, include_source_manifest=False)
@@ -479,11 +485,7 @@ class VehicleFileMixin:
         if answer == QMessageBox.StandardButton.Save:
             self._save_vehicle()
             return not self._recipe_dirty
-        if answer == QMessageBox.StandardButton.Discard:
-            self._recipe_dirty = False
-            self._update_title()
-            return True
-        return False
+        return answer == QMessageBox.StandardButton.Discard     # the changes go with the vehicle, once it is replaced
 
     # ---- files that were moved ---------------------------------------------
 
@@ -504,7 +506,7 @@ class VehicleFileMixin:
         from PySide6.QtWidgets import QFileDialog
 
         missing = self.files_to_find()
-        near = next((folder for path in missing for folder in Path(path).parents if folder.is_dir()), Path.cwd())
+        near = next((folder for path in missing for folder in Path(path).parents if os.path.isdir(folder)), Path.cwd())
         folder = QFileDialog.getExistingDirectory(self, f"Find {_short_names(missing)}", str(near))
         if folder:
             self.find_files(folder)
@@ -522,9 +524,12 @@ class VehicleFileMixin:
             if not missing:                     # they are back where they were
                 self._read_files_again()
                 return
-            found, unclear = find_by_name(missing, folder)
+            found, unclear, whole = find_by_name(missing, folder)
+            changed = ()
             if found:
                 path, recorded = self._recipe_path, self._recorded_output
+                if path is not None and is_there(path):
+                    changed = changed_since_saved(path, found)
                 self._show_vehicle(with_other_paths(
                     self.model.values, lambda path: found.get(path, path)), path=path)
                 self._recorded_output = recorded
@@ -534,8 +539,13 @@ class VehicleFileMixin:
             return
         finally:
             self.unsetCursor()
-        told = (f"Several files are named {_short_list(unclear)}. Choose the right one in its part." if unclear
-                else "" if found else f"None of the missing files is in {Path(folder).name}.")
+        place = Path(folder).name or str(folder)            # a drive has no name
+        told = " ".join(filter(None, (
+            f"Several files are named {_short_list(unclear)}. Choose the right one in its part." if unclear else "",
+            f"{place} has too many files to look through. Choose a folder in it."
+            if not whole and len(found) < len(missing) else
+            "" if found or unclear else f"None of the missing files is in {place}.",
+            f"{_short_list(changed)} changed since this vehicle was saved." if changed else "")))
         if found:
             self._opened_notes = (told,) if told else ()
             self._read_placements()

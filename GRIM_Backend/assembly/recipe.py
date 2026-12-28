@@ -310,17 +310,32 @@ def _recipe_id_set(value: Any, label: str) -> set[str]:
         )
     return result
 
+def _is_as_recorded(path: str, record: Mapping[str, Any], *, moved: bool = False) -> bool | None:
+    """Whether a file is the one that a vehicle was saved with, or None if it is not there.
+
+    One that was ``moved`` can have another date. Where the vehicle has no checksum, its size has to do then.
+    """
+    from GRIM_Backend.assembly.model import FEATURE_RECIPE_HASH_LIMIT_BYTES, _fingerprint_file
+
+    now, checksum = _fingerprint_file(path, include_hash=False), record.get("sha256")
+    if not now.exists or now.size != record.get("size"):
+        return False if now.exists else None
+    same = now.mtime_ns == record.get("mtime_ns")
+    if not isinstance(checksum, str):
+        return same or moved
+    # A large file is only read for this if it has another date.
+    return same and now.size > FEATURE_RECIPE_HASH_LIMIT_BYTES or _fingerprint_file(path).sha256 == checksum
+
+
 def read_feature_assembly_recipe(
     path: str | Path,
 ) -> LoadedFeatureAssemblyRecipe:
     """Read a saved vehicle, and which of its files are gone or have changed since."""
     from GRIM_Backend.assembly.model import (
-        FEATURE_RECIPE_HASH_LIMIT_BYTES,
         FEATURE_RECIPE_SCHEMA,
         FEATURE_RECIPE_VERSION,
         UNIT_CHOICES,
         _clean_path,
-        _fingerprint_file,
         _require_finite_nonnegative,
         parse_study_samples,
     )
@@ -525,19 +540,13 @@ def read_feature_assembly_recipe(
             raise ValueError(
                 f"The saved vehicle's source_manifest {display} has invalid exists state."
             )
-        saved_hash, stamp = record.get("sha256"), (record.get("size"), record.get("mtime_ns"))
         try:
-            current = _fingerprint_file(current_path, include_hash=False)
-            same = (current.size, current.mtime_ns) == stamp
-            # A large file is only read for this if it has another date.
-            if isinstance(saved_hash, str) and current.size == stamp[0] and not (
-                    same and current.size > FEATURE_RECIPE_HASH_LIMIT_BYTES):
-                same = _fingerprint_file(current_path).sha256 == saved_hash
+            same = _is_as_recorded(current_path, record)
         except OSError as exc:
             if role != RESULT:
                 warnings.append(f"{display} could not be compared with the saved vehicle ({exc})")
             continue
-        if not current.exists:
+        if same is None:
             if role != RESULT:
                 warnings.append(f"{display} was not found")
             continue
@@ -570,11 +579,14 @@ def vehicle_name(path: str | Path) -> str:
 
 
 def saved_files(path: str | Path) -> dict[str, Path]:
-    """The file of a vehicle, and those of its points and lines beside it."""
+    """The file of a vehicle, and those of its points and lines beside it.
+
+    ``study.json`` and ``study.assembly.json`` are two vehicles, and each has its own.
+    """
 
     path = Path(path)
     return {"vehicle": path, **{
-        kind: path.with_name(f"{vehicle_name(path)}.assembly.{word}.csv") for kind, word in PLACED.items()}}
+        kind: path.with_name(f"{path.name.removesuffix('.json')}.{word}.csv") for kind, word in PLACED.items()}}
 
 
 def built_vehicle(output: str | Path) -> Path:
@@ -649,8 +661,10 @@ def missing_files(values: FeatureAssemblyValues) -> list[str]:
             if not is_there(_resolved_user_path(path, base_dir=values.base_dir))]
 
 
-def find_by_name(paths: Iterable[str], folder: str | Path, *, seconds: float = 10.0) -> tuple[dict[str, str], list[str]]:
-    """({path: where a file of that name is now}, names for which that is not clear) in a folder.
+def find_by_name(
+    paths: Iterable[str], folder: str | Path, *, seconds: float = 10.0
+) -> tuple[dict[str, str], list[str], bool]:
+    """({path: where a file of that name is now}, names for which that is not clear, whether all was searched).
 
     One in the folder itself is taken before those in the folders within it. Of several there, the one
     whose own folders are named as before is taken. One file is not taken for two different ones. A
@@ -660,7 +674,7 @@ def find_by_name(paths: Iterable[str], folder: str | Path, *, seconds: float = 1
     folder, wanted, inside = Path(folder), {}, {}
     for path in paths:
         wanted.setdefault(Path(path).name.casefold(), []).append(path)
-    end = time.monotonic() + seconds
+    end, whole = time.monotonic() + seconds, True
     for place, _folders, names in os.walk(folder):
         for name in names:
             if name.casefold() in wanted:
@@ -668,6 +682,7 @@ def find_by_name(paths: Iterable[str], folder: str | Path, *, seconds: float = 1
         if time.monotonic() > end:
             inside = {name: near for name, files in inside.items()
                       if (near := [file for file in files if file.parent == folder])}
+            whole = False
             break
 
     def alike(file, path):          # how many of the folders above have the same names
@@ -692,7 +707,18 @@ def find_by_name(paths: Iterable[str], folder: str | Path, *, seconds: float = 1
                 found[path] = each[0]
             elif each:
                 unclear.append(Path(each[0]).name)
-    return found, list(dict.fromkeys(unclear))
+    return found, list(dict.fromkeys(unclear)), whole
+
+
+def changed_since_saved(vehicle: str | Path, found: Mapping[str, str]) -> list[str]:
+    """The names of those files, ``found`` in another place, that are not as the vehicle was saved with them."""
+
+    folder = Path(vehicle).parent
+    records = json.loads(Path(vehicle).read_text(encoding="utf-8"))["source_manifest"]
+    return list(dict.fromkeys(
+        Path(now).name for record in records
+        if (now := found.get(_recipe_absolute_path(record["path"], recipe_dir=folder))) and record["exists"]
+        and not _is_as_recorded(now, record, moved=True)))
 
 
 def with_other_paths(values: FeatureAssemblyValues, convert: Callable[[str], str]) -> FeatureAssemblyValues:

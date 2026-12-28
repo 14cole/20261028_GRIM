@@ -631,7 +631,8 @@ before.
 When some are missing, **Find files…** appears beside the message. Choose the folder that they
 are in now, or one above it. GRIM takes every missing file from there by its name, all at once,
 first from the folder itself and then from the folders within it. If several of them have the same
-name, GRIM says so, and you choose the right one in its part.
+name, GRIM says so, and you choose the right one in its part. It also says when a file is not the
+one that the vehicle was saved with, and when a folder has too many files to look through.
 
 ### Without the window
 

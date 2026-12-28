@@ -272,6 +272,7 @@ class Vehicle:
             response=self._file(response), points_csv=self._file(points_csv), without_gap=self._file(without_gap),
             name=name or Path(points_csv).stem.replace("_", " "), mirror=self._axis(mirror), flip_drawing=flip_drawing,
             slant_correction=correct_slant, onto_surface=onto_surface))
+        self._parts._change_part_settings("line")       # so that all of them are there to be changed in values
         return self._parts.said
 
     @staticmethod
