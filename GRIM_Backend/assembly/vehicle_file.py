@@ -223,7 +223,9 @@ class VehicleFileMixin:
             raise RuntimeError("Wait for the current operation before opening a vehicle.")
         loaded = read_feature_assembly_recipe(path)
         self._show_vehicle(loaded.values, path=loaded.path)
-        self._result_stamp = (self._stamp_of_result(), self._file_stamps()) if loaded.result_is_current else None
+        if loaded.result_is_current:            # which parts the points and lines use is read later
+            every = self._file_stamps([("", file) for file in all_files(self.model.values)])
+            self._result_stamp = self._stamp_of_result(), {**every, **self._file_stamps()}
         self._start_draft()
         if loaded.changed_files:
             self._opened_notes = (f"{_short_list(loaded.changed_files)} changed since this vehicle was saved.",)

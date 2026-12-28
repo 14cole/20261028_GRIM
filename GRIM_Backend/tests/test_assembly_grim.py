@@ -2647,6 +2647,56 @@ class PanelGuidance(BuildFiles):
             QApplication.sendEvent(panel, QShowEvent())
             is_old()
 
+    def test_an_opened_vehicle_notices_a_part_that_was_solved_again(self):
+        """Also a point or a line part, which is known to be in use only once the CSVs are read."""
+        panel, vehicle, kept = self.panel, self.dir / "body_vehicle.assembly.json", self.dir / "kept"
+        self.with_parts()
+        self.builds()
+        built = vehicle.read_bytes()
+
+        def is_current():
+            """Whether the result goes into a copy of the vehicle with its files."""
+            shutil.rmtree(kept, ignore_errors=True)
+            with mock.patch.object(QFileDialog, "getSaveFileName", return_value=(str(kept), "")):
+                panel.save_copy_action.trigger()
+                self.wait()
+            self.assertEqual((kept / "body_vehicle.grim").exists(), bool(panel._result_files()))
+            return bool(panel._result_files())
+
+        for name in ("seam.grim", "button.grim", "inlet.grim", "body.grim", "box.stl", "buttons.csv"):
+            with self.subTest(name):
+                same, file = name.endswith("csv"), self.dir / name      # the points stay as they were read
+                vehicle.write_bytes(built)
+                panel._recipe_dirty = False
+                panel.load_recipe_path(vehicle)
+                self.wait()
+                self.assertTrue(panel._result_files())
+                before = file.stat()
+                os.utime(file, ns=(before.st_atime_ns, before.st_mtime_ns + 10**9))
+                self.assertEqual(is_current(), same)
+                panel.preview_button.click()
+                self.wait()
+                panel.save_vehicle_action.trigger()
+                self.wait()
+                self.assertEqual((is_current(), read_feature_assembly_recipe(vehicle).result_is_current), (same, same))
+                os.utime(file, ns=(before.st_atime_ns, before.st_mtime_ns))
+
+    def test_a_folder_name_stays_with_its_vehicle(self):
+        """A name that is being typed is not for the folder of that name in another vehicle that is opened then."""
+        panel, other = self.panel, self.dir / "other.assembly.json"
+        self.with_parts()
+        self.click_row("button")
+        self.new_folder("Small", lambda: self.list_menu("Move to", "New folder"))
+        panel.save_recipe_path(other)
+        self.click_row("Small")
+        panel.folder_name.setText("Large")
+        panel._folder_name_entered()                        # which renames it a moment later
+        panel._recipe_dirty = False
+        panel.load_recipe_path(other)
+        self.wait()
+        self.assertEqual([row.rstrip("*") for row in self.listed()], ["Body", "Small", ">button", "inlet", "seam"])
+        self.assertFalse(panel._recipe_dirty)
+
     def test_an_eye_hides_a_part_in_the_view_alone(self):
         from GRIM_Backend.ui.palette import APPLICATION_PALETTES
         panel, scene = self.panel, self.workspace.scene_model
