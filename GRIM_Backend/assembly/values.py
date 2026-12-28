@@ -32,10 +32,15 @@ def in_words(problem: Any) -> str:
     if not (isinstance(problem, PermissionError) and problem.filename):
         return str(problem)
     names = [Path(name) for name in (problem.filename2, problem.filename) if name]
-    held = next((name for name in names if name.exists()), None)
-    if held is None:        # it was to be written
-        return f"GRIM can't write to {names[-1].parent}. Choose another folder."
-    return f"{held.name} {IN_USE}"
+    for name in names:
+        try:
+            name.stat()
+        except FileNotFoundError:       # it was to be written
+            continue
+        except OSError:                 # nor may its folder be opened
+            pass
+        return f"{name.name} {IN_USE}"
+    return f"GRIM can't write to {names[-1].parent}. Choose another folder."
 
 
 def remembered(function: Any) -> Any:
