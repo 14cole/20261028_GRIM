@@ -547,7 +547,7 @@ def search(mode, spread, checkpoint=None, stop=lambda: False, progress=lambda *_
     request = fits(InverseSearchRequest, layer_snapshot=stack, target_freqs=SEARCH_F, target_angles=SEARCH_A,
                    wave_pol='both', uncertainty_cfg=spread, score_mode=mode, checkpoint=checkpoint,
                    grid=DesignGrid(stack), top_n=5, target_freq_desc='band', a_start=0., a_stop=40.,
-                   vectorized=True, requirement_db=target, robust_setup=dict(samples=16, seed=3))
+                   numpy_available=True, requirement_db=target, robust_setup=dict(samples=16, seed=3))
     more = dict(score_candidate=score) if hasattr(design_search, 'score_inverse_candidate') else {}   # up to UPD-177
     return run_inverse_search(request, stop_requested=stop, progress=progress, **more)
 
@@ -903,10 +903,15 @@ def sheet_answer(ohms, span):
     return fill
 
 
+# Names of curves since UPD-178, and the ones that this probe has always recorded them under.
+RENAMED = {'ε′': "eps'", 'ε″': "eps''", 'μ′': "mu'", 'μ″': "mu''", 'Best stack': 'Best complete stack',
+           'Worst stack': 'Worst complete stack'}
+
+
 def curves(figure):
     """Labeled curves of a figure as {label: [x, y]}."""
-    return {line.get_label(): np.array(line.get_data(), float) for ax in figure.axes for line in ax.lines
-            if not line.get_label().startswith('_')}
+    return {RENAMED.get(line.get_label(), line.get_label()): np.array(line.get_data(), float)
+            for ax in figure.axes for line in ax.lines if not line.get_label().startswith('_')}
 
 
 def color_map(ax):
@@ -1481,7 +1486,7 @@ with p.step('project saved and reopened'):
     kept, recipe = [replace(layer) for layer in gui.layers], [dict(part) for part in gui.mix_components]
     # Left out: the theme, three settings no page shows anymore, and a relative path that returns as an absolute one.
     settings = {name: var for name, var in vars(gui).items() if name.endswith('_var') and name not in (
-        'dark_mode_var', 'inv_max_evals_var', 'inv_refine_var', 'inv_seed_var', 'thk_output_var')}
+        'dark_mode_var', 'inv_max_evals_var', 'inv_refine_var', 'inv_seed_var', 'thk_output_var', 'status_var')}
     before = {name: var.get() for name, var in settings.items()}
     gui.layer_list.setCurrentRow(3)
     gui.layer_remove_btn.click()
