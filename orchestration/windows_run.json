@@ -1,6 +1,12 @@
 {
   "suite": {
-    "include": []
+    "include": [
+      {
+        "version": "UPD-181",
+        "part": "probes",
+        "only": "freddy"
+      }
+    ]
   },
   "ghost": {
     "version": []
@@ -11,12 +17,12 @@
   "scripts": [
     {
       "version": "UPD-181",
-      "script": "UPD-181/on_windows.py",
+      "script": "UPD-178/on_windows.py",
       "on": "windows-2022"
     },
     {
       "version": "UPD-181",
-      "script": "UPD-181/on_windows.py",
+      "script": "UPD-178/on_windows.py",
       "on": "windows-2025"
     }
   ]

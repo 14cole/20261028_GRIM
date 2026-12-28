@@ -120,6 +120,14 @@ def files():
             and f.name != 'settings.ini'}
 
 
+def content(path):
+    """A CSV file to compare: byte for byte, but the tolerance report by its columns and its numbers at 12 digits (all that UPD-181 left of them)."""
+    if not path.stem.endswith('_uncertainty'):
+        return path.read_bytes()
+    rows = [line.split(',') for line in path.read_text(encoding='utf-8-sig').splitlines() if not line.startswith('#')]
+    return [rows[0]] + [[f'{float(value):.12g}' for value in row] for row in rows[1:]]
+
+
 def picture(name, widget=None):
     if pictures:
         pictures.mkdir(parents=True, exist_ok=True)
@@ -555,8 +563,7 @@ if 'save' in wanted or 'open' in wanted:
             for mode, name in (('Impedance', 'normal.csv'), ('Off Angle', 'tilt.csv')):
                 page(mode)
                 run(mode, out / name)
-            old = {f.name: f.read_bytes() for f in folder.iterdir() if f.suffix == '.csv'}
-            new = {f.name: f.read_bytes() for f in out.iterdir() if f.suffix == '.csv'}
+            old, new = ({f.name: content(f) for f in place.iterdir() if f.suffix == '.csv'} for place in (folder, out))
             say(old == new and len(new) >= 2, f'{number}: {len(new)} files, the same bytes: {sorted(new)}' + ('' if old == new else f' but before {sorted(old)}, different {[n for n in new if old.get(n) != new[n]]}'))
             told()
 

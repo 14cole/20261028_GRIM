@@ -419,7 +419,7 @@ with p.step('thickness envelopes'):
               [np.delete(choices[i], 1) for i in (peaks.argmin(), peaks.argmax())], 1e-12)
     files = export_envelope_files(p.work / 'envelope.csv', result)
     p.text('envelope files', ' '.join(f.name for f in files))
-    table = [row for f in files for row in csv.DictReader(f.read_text().splitlines())]
+    table = [row for f in files for row in csv.DictReader(f.read_text(encoding='utf-8-sig').splitlines())]
     p.text('envelope file columns', ','.join(table[0]))
     exported = np.array([[float(row[k]) for k in ('incidence_deg', 'frequency_ghz', 'nominal_reflection_db',
                                                   'minimum_reflection_db', 'maximum_reflection_db')]
@@ -647,7 +647,7 @@ from ibc.uncertainty import impedance_envelope
 
 def read_csv(path):
     """Comment lines, header line and numbers of an exported file."""
-    lines = path.read_text(encoding='utf-8').splitlines()
+    lines = path.read_text(encoding='utf-8-sig').splitlines()     # reports have the mark for Excel
     data = [line for line in lines if not line.startswith('#')]
     return [line for line in lines if line.startswith('#')], data[0], np.array(list(csv.reader(data[1:])), float)
 
@@ -1162,7 +1162,7 @@ with p.step('off-angle page'):
     panel.export_action.trigger()
     p.pump(lambda: not gui.job_is_running(), what='the comparison export')
     rows = [row for pol in ('TE', 'TM') for row in csv.DictReader(
-        (p.work / f'comparison_{pol}.csv').read_text(encoding='utf-8').splitlines())]
+        (p.work / f'comparison_{pol}.csv').read_text(encoding='utf-8-sig').splitlines())]
     p.value('comparison file: angle, band, coverage, worst, margin, null', [[float(row[k]) for k in (
         'selection_value', 'widest_band_ghz', 'coverage_pct', 'worst_reflection_db', 'margin_db',
         'sampled_null_full_sweep_ghz')] for row in rows])
