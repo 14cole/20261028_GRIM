@@ -39,50 +39,41 @@ selections of 90 degrees or more, including full 360-degree sweeps, always use i
 Narrower selections can also use **Fast PFA** or **Accurate PFA**; see
 [ISAR formation](#isar-formation-and-numerical-results) for what they cost in accuracy.
 
-To cut an image, open **Plot Manipulation → Mask Cut**, select the displayed
-image/panel, and draw a rectangle or polygon. **Cut Include** retains the selected
-area; **Cut Exclude** removes it. **Finish Cut** creates an independent dataset.
-Cuts use native pixel centers and preserve image coordinates: discarded pixels
-become zero, and existing unknown pixels remain unknown. A reduced preview does
-not reduce the cut's numerical resolution. The source dataset is unchanged.
-The preview preserves the strongest pixel in each display block and uses the
-source plot's color limits and palette. Preview preparation runs in the background.
-Pixels keep the levels of the plotted image, so a cut reads the same dB as its
-source. Include and Exclude add up to the source image exactly.
-**Load Mask…** widens the view if the mask lies outside it. A message says if the
-mask reaches beyond the area that the samples support, or beyond the image.
-The source and drawn boundary stay selected after finishing a cut; choose the
-new result in the image list to inspect or save it. Boundaries are remembered per
-image and shape while the dialog remains open.
+To cut by place, plot an **ISAR** image, click **Mask Cut**, and draw a polygon or
+rectangle on the plot; with several panels, first click the one to cut.
+**Cut Include** keeps what lies inside the boundary, **Cut Exclude** removes it.
+**Finish Cut** adds the result to the dataset table as a radar dataset with the
+azimuths, frequencies, elevation, and polarization of the plot; save, export, and
+plot it like any other. **Create comparison set** adds Include and Exclude for the
+same boundary. The source dataset is unchanged, and closing Mask Cut without
+finishing a cut creates no dataset. The boundary stays selected after a cut, and
+each shape remembers its own while Mask Cut is open. **Save Mask…** and
+**Load Mask…** store and reuse a boundary in physical coordinates. Loading widens
+the view if the mask lies outside it, and a message says if the mask reaches
+beyond the area that the samples support, or beyond the image.
 
-**Create comparison set** creates **Baseline**, **Include**, and **Exclude** from
-the same source and exact boundary. For Fourier ISAR these also appear as three
-radar datasets in the main table. Baseline goes through the same reconstruction
-without a new cut; it retains any cuts already present on the chosen source.
-Compare it with Exclude to assess the mask's effect, or plot Include to inspect
-the retained region. Their complex fields add; powers and dB values do not.
+A cut works on the measured samples, not on the plotted pixels, so the method,
+taper window, and pixel size of the plot do not matter. A complex image is fitted
+to the samples, and the part of it inside the boundary is turned back into samples.
+That is Include; Exclude is the source minus Include. The two add up to the source
+as complex fields; powers and dB values do not add. The fit reaches beyond the
+plotted area, so noise and targets outside the plot are not forced into the mask.
+It has to reproduce the samples to 0.1%, or no dataset is created. Missing samples
+stay missing. A sweep of 81 angles by 201 frequencies takes about a second, and one
+of 401 by 401 about 5 to 10 seconds; noise, a wide sector, and a very wide band take
+longest.
 
-For Fourier ISAR (Fast/Accurate, including the Recommended choice), Mask Cut adds
-reconstructed complex radar data to the main dataset table, using the selected
-native azimuth, frequency, elevation, and polarization axes. Save/export and
-plot this row like other radar datasets. Reconstruction inverts the normalized
-Fourier transform, then interpolates back from the imaging grid. It is approximate:
-aperture taper and coverage remain applied, cropped-out image regions are zero,
-and samples outside supported imaging coordinates or originally missing remain
-unknown. It does not restore the original untapered measurement. Cut geometry,
-window, phase convention, and reconstruction notes are retained in provenance.
+A sharp boundary cannot separate better than the image resolves. Inside the band
+and sector, an isolated target several resolution cells from the boundary keeps
+its level; a cut through a target splits it. At the first and last few
+percent of the angles and frequencies the cut's levels are uncertain by several
+dB, because a target there shares its energy with its surroundings. The taper
+window hides that when the cut is plotted in ISAR again, but not in Azimuth or
+Frequency plots. The boundary, the fit error, and the settings are kept with the
+new dataset.
 
-Composite has no coherent phase to invert. Composite cuts create
-image datasets in the Mask Cut list; Fourier ISAR cuts also retain an image there.
-Use **Save Image…** / **Open Image…** for `.grim-image.npz` files containing the
-numerical pixels, coordinates, and cut history. Fourier images also retain the
-complex pixels and inverse context, so reopened cuts can reconstruct radar data
-again. Image datasets remain in the dialog's list for the current GRIM session;
-save them before closing GRIM. They are not frequency/azimuth rows or screenshots.
-Closing Mask Cut without finishing a cut creates no dataset.
-Opening a saved image preflights its array headers and streams numerical data
-into managed RAM or temporary disk storage. Scene cropping also uses managed
-storage, so both operations respect the automatic result-storage allowance.
+Composite combines magnitudes and has no phase, so it cannot be cut; plot ISAR
+for the same selection. A dataset that Mask Cut made can be plotted and cut again.
 
 Buttons wrap to fit the available width. Legend, Auto Plot, Auto Scale, Hold,
 and Clear share the **Plot Tools** row with Dataset Operations, Export Plot,
@@ -593,8 +584,8 @@ plot's playback.
 
 ISAR and Composite slider/export frames retain lightweight display results and
 their formation recipes. Opening Mask Cut stops playback and rebuilds the selected
-frame's native cut source in the background, including complex pixels for Fourier
-ISAR. This preserves cut accuracy without retaining those extra arrays for every
+ISAR frame's cut source in the background, including its complex pixels. This
+preserves cut accuracy without retaining those extra arrays for every
 playback frame. If the underlying source changed, replot before cutting.
 
 **Seconds / frame** sets GUI playback pacing. Playback waits for each completed

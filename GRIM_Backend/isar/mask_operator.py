@@ -1,70 +1,88 @@
-"""Adjoint-consistent, oversampled Fourier operator for native polar samples.
+"""Fit measured polar samples with a spatial image, for cutting them by place.
 
-The interpolation is a bounded 16-tap Kaiser-windowed sinc on each axis.
-Forward/adjoint use the same sparse stencil; no measured sample is fabricated.
+The image is not the plotted one. It reaches so far beyond the area that the
+samples support that it can reproduce any samples, also noise and targets
+outside the plot. A place that only part of the samples supports costs more, so
+whatever has a place in the supported area goes there. What is plotted makes no
+difference: the samples tell a target outside an entered scene from one inside.
 """
 import numpy as np
-from scipy.fft import fft2, ifft2, next_fast_len
-from scipy.sparse import coo_matrix
-from scipy.sparse.linalg import LinearOperator
-from .quality import C0
+from matplotlib.path import Path
+from scipy.fft import fft2, ifft2
+from scipy.sparse import csr_matrix
+from scipy.sparse.linalg import LinearOperator, lsmr
+
 from GRIM_Backend.plotting.requests import PlotCancelled
+from .backprojection import _KERNEL_WIDTH, _FourierAxis
+from .memory import resolve_memory_limit
+from .support import C0, sampling_limits, supported_share
+
+# Cells of the fit per resolution cell. Finer ones change no cut noticeably.
+_CELLS_PER_RESOLUTION = 1.5
+# A cell's weight is the fourth power of the part of the samples that support it,
+# but at least this. If every cell outside the supported area had the least weight,
+# large values inside would imitate a target just outside it. With a lower power or
+# a larger least weight, targets share more with places that only few samples tell
+# apart from theirs; a smaller least weight takes longer and imitates more.
+_LEAST_WEIGHT = 0.05
+_FFT_WORKERS = -1
 
 
-class MaskPolarOperator(LinearOperator):
-    def __init__(self, x, y, azimuth_degrees, frequency_hz, elevation_degrees=0.,
-                 *, valid=None, cancel=None, maximum_bytes=384 * 1024**2):
+class PolarFit(LinearOperator):
+    """Samples of the image cells: sum c(x, y) exp(-j 4 pi f/c cos(el) (x sin a + y cos a)).
+
+    ``matvec`` and ``rmatvec`` are a nonuniform FFT and its exact adjoint. The
+    unknowns are the cells divided by their weights, the samples are divided by
+    ``normalization``.
+    """
+
+    def __init__(self, azimuth_degrees, frequency_hz, elevation_degrees=0., *, valid=None, cancel=None):
         self.cancel = cancel
-        self.x, self.y = np.asarray(x, float), np.asarray(y, float)
-        for axis in (self.x, self.y):
-            if (axis.ndim != 1 or len(axis) < 2 or not np.isfinite(axis).all()
-                    or not np.allclose(np.diff(axis), np.diff(axis)[0], rtol=1e-7, atol=1e-12)
-                    or np.diff(axis)[0] == 0):
-                raise ValueError('Mask reconstruction needs a uniform spatial grid.')
-        self.grid_shape = (len(x), len(y))
-        self.fft_shape = tuple(next_fast_len(2 * n) for n in self.grid_shape)
-        self.size_fft = int(np.prod(self.fft_shape))
-        az_values, freq_values = np.asarray(azimuth_degrees, float), np.asarray(frequency_hz, float)
-        if (az_values.ndim != 1 or freq_values.ndim != 1 or not len(az_values) or not len(freq_values)
-                or not np.isfinite(az_values).all() or not np.isfinite(freq_values).all()
-                or np.any(freq_values <= 0) or not np.isfinite(elevation_degrees)):
-            raise ValueError('Mask reconstruction needs finite native angles and positive frequencies.')
-        az = np.deg2rad(az_values)[:, None]
-        freq = freq_values[None, :]
-        native_shape = (len(az), freq.shape[1])
-        self.valid = np.ones(native_shape, bool) if valid is None else np.asarray(valid, bool)
-        if self.valid.shape != native_shape or not self.valid.any():
+        azimuth, frequency = np.asarray(azimuth_degrees, float), np.asarray(frequency_hz, float)
+        valid = np.ones((len(azimuth), len(frequency)), bool) if valid is None else np.asarray(valid, bool)
+        looks, columns = np.nonzero(valid)
+        if not len(looks):
             raise ValueError('Mask reconstruction requires finite native samples.')
-        count = int(self.valid.sum())
-        # COO construction plus CSR stencil, FFT vectors, and solver vectors.
-        estimate = count * 256 * 40 + self.size_fft * 64 + np.prod(self.grid_shape) * 128
-        if estimate > maximum_bytes:
-            raise ValueError('Mask reconstruction exceeds its memory budget. Select a smaller aperture, band, or scene.')
-        factor = 2 / C0 * abs(np.cos(np.deg2rad(float(elevation_degrees))))
-        kx = np.broadcast_to(factor * freq * np.sin(az), native_shape)[self.valid]
-        ky = np.broadcast_to(factor * freq * np.cos(az), native_shape)[self.valid]
-        self.phase = np.exp(-2j*np.pi*(kx*self.x[len(x)//2] + ky*self.y[len(y)//2]))
-        self.ix = (np.arange(len(x)) - len(x)//2) % self.fft_shape[0]
-        self.iy = (np.arange(len(y)) - len(y)//2) % self.fft_shape[1]
-        coordinates = (kx*np.diff(self.x)[0]*self.fft_shape[0], ky*np.diff(self.y)[0]*self.fft_shape[1])
-        indices, weights = [], []
-        for q, size in zip(coordinates, self.fft_shape):
-            base = np.floor(q).astype(np.int64)
-            ids = base[:, None] + np.arange(-7, 9)
-            delta = q[:, None]-ids
-            window = np.i0(8.6*np.sqrt(np.maximum(0., 1-(delta/8)**2))) / np.i0(8.6)
-            weight = np.sinc(delta)*window
-            weight /= weight.sum(axis=1)[:, None]
-            indices.append(ids % size)
-            weights.append(weight)
+        theta = np.deg2rad(azimuth)
+        scale = 4 * np.pi / C0 * abs(np.cos(np.deg2rad(float(elevation_degrees))))
+        across, along = sampling_limits(azimuth, frequency, elevation_degrees)
+        # At each look, the samples repeat after these distances. The step across is longest at the lowest frequency.
+        sin, cos = abs(np.sin(theta)), abs(np.cos(theta))
+        lowest = across * frequency.max() / frequency.min()
+        half = np.array([np.max(lowest * cos + along * sin), np.max(lowest * sin + along * cos)])
+        ends = scale * np.array([frequency.min(), frequency.max()])
+        spans = np.array([np.ptp(np.outer(ends, part)) for part in (np.sin(theta), np.cos(theta))])
+        cell = 2 * np.pi / spans / _CELLS_PER_RESOLUTION
+        counts = np.ceil(half / cell).astype(int)
+        self.grid_shape = tuple(int(2 * n + 1) for n in counts)
+        needed = 700 * len(looks) + 260 * int(np.prod(self.grid_shape, dtype=np.int64)) + 16 * 1024**2
+        if needed > resolve_memory_limit():
+            raise ValueError(f'Mask reconstruction needs about {needed / 1024**3:.1f} GiB of memory, more than half of what '
+                             'is free. Select fewer azimuths or frequencies.')
+        self.x, self.y = (np.arange(-n, n + 1) * step for n, step in zip(counts, cell))
         self._check()
-        cols = (indices[0][:, :, None]*self.fft_shape[1]+indices[1][:, None, :]).reshape(-1)
-        vals = (weights[0][:, :, None]*weights[1][:, None, :]).reshape(-1)
-        rows = np.repeat(np.arange(count), 256)
-        self.sampling = coo_matrix((vals, (rows, cols)), shape=(count, self.size_fft)).tocsr()
-        self.sampling_transpose = self.sampling.T
-        self.normalization = np.sqrt(count)
-        super().__init__(dtype=np.dtype(np.complex128), shape=(count, int(np.prod(self.grid_shape))))
+        axes = [_FourierAxis(self.x), _FourierAxis(self.y)]
+        self.fft_shape = tuple(axis.size for axis in axes)
+        self.pixels = np.ix_(*(axis.pixels for axis in axes))
+        nonzero = _KERNEL_WIDTH**2
+        cells = np.empty((len(looks), nonzero), np.int32 if np.prod(self.fft_shape) < 2**31 else np.int64)
+        kernels = np.empty((len(looks), nonzero), np.float32)
+        for start in range(0, len(looks), 16384):
+            self._check()
+            block = slice(start, start + 16384)
+            wavenumber = scale * frequency[columns[block]]
+            ix, wx = axes[0].stencil(wavenumber * np.sin(theta[looks[block]]))
+            iy, wy = axes[1].stencil(wavenumber * np.cos(theta[looks[block]]))
+            cells[block] = (ix[:, :, None] * self.fft_shape[1] + iy[:, None, :]).reshape(-1, nonzero)
+            kernels[block] = (wx[:, :, None] * wy[:, None, :]).reshape(-1, nonzero)
+        self.stencil = csr_matrix((kernels.ravel(), cells.ravel(), np.arange(len(looks) + 1) * nonzero),
+                                  shape=(len(looks), int(np.prod(self.fft_shape, dtype=np.int64))))
+        self.adjoint_stencil = self.stencil.T
+        self._check()
+        self.weights = np.maximum(supported_share(self.x, self.y, azimuth, frequency, elevation_degrees)**4, _LEAST_WEIGHT)
+        self.scaled = (self.weights / axes[0].response[:, None] / axes[1].response).astype(np.float32)
+        self.normalization = np.sqrt(len(looks))
+        super().__init__(np.dtype(np.complex128), (len(looks), int(np.prod(self.grid_shape, dtype=np.int64))))
 
     def _check(self):
         if self.cancel is not None and self.cancel():
@@ -72,12 +90,52 @@ class MaskPolarOperator(LinearOperator):
 
     def _matvec(self, value):
         self._check()
-        padded = np.zeros(self.fft_shape, complex)
-        padded[np.ix_(self.ix, self.iy)] = np.asarray(value).reshape(self.grid_shape)
-        return self.phase * (self.sampling @ fft2(padded).ravel()) / self.normalization
+        padded = np.zeros(self.fft_shape, np.complex64)
+        padded[self.pixels] = np.asarray(value).reshape(self.grid_shape) * self.scaled
+        return self.stencil @ fft2(padded, workers=_FFT_WORKERS, overwrite_x=True).ravel() / self.normalization
 
     def _rmatvec(self, value):
         self._check()
-        spectrum = self.sampling_transpose @ (self.phase.conj()*np.asarray(value).ravel())
-        pixels = ifft2(spectrum.reshape(self.fft_shape))*self.size_fft
-        return pixels[np.ix_(self.ix, self.iy)].ravel() / self.normalization
+        spectrum = self.adjoint_stencil @ np.asarray(value).ravel().astype(np.complex64)
+        padded = ifft2(spectrum.reshape(self.fft_shape), norm='forward', workers=_FFT_WORKERS, overwrite_x=True)
+        return (padded[self.pixels] * self.scaled).ravel() / self.normalization
+
+    def solve(self, samples, *, tolerance=5e-4, maximum_steps=300):
+        """Smallest image that reproduces ``samples``, with the solver's report."""
+        solved = lsmr(self, np.asarray(samples) / self.normalization, atol=1e-8, btol=tolerance,
+                      conlim=1e6, maxiter=maximum_steps)
+        self._check()
+        return solved
+
+    def share_inside(self, vertices):
+        """Part of each cell that lies inside the polygon ``vertices`` (m)."""
+        vertices = np.asarray(vertices, float)
+        polygon = Path(np.vstack((vertices, vertices[:1])))
+        share = np.zeros(self.grid_shape)
+        step = np.array([self.x[1] - self.x[0], self.y[1] - self.y[0]])
+        first = np.array([self.x[0], self.y[0]])
+        low = np.clip(np.floor((vertices.min(axis=0) - first) / step + .5).astype(int), 0, np.array(self.grid_shape) - 1)
+        high = np.clip(np.floor((vertices.max(axis=0) - first) / step + .5).astype(int), 0, np.array(self.grid_shape) - 1)
+        x, y = self.x[low[0]:high[0] + 1], self.y[low[1]:high[1] + 1]
+        places = np.stack(np.meshgrid(x, y, indexing='ij'), axis=-1)
+        self._check()
+        inside = polygon.contains_points(places.reshape(-1, 2)).reshape(places.shape[:2]).astype(float)
+        # Cells that an edge passes count by the part of an 8 by 8 raster that lies inside.
+        edges = np.zeros(inside.shape, bool)
+        for start, end in zip(vertices, np.roll(vertices, -1, axis=0)):
+            count = int(np.ceil(np.max(abs(end - start) / step) * 4)) + 2
+            passed = np.floor((np.linspace(start, end, count) - first) / step + .5).astype(int) - low
+            for shift in np.stack(np.meshgrid((-1, 0, 1), (-1, 0, 1)), axis=-1).reshape(-1, 2):
+                near = passed + shift
+                near = near[np.all((near >= 0) & (near < inside.shape), axis=1)]
+                edges[near[:, 0], near[:, 1]] = True
+        offsets = (np.arange(8) - 3.5) / 8
+        raster = np.stack(np.meshgrid(offsets, offsets, indexing='ij'), axis=-1).reshape(-1, 2) * step
+        on_edge = places[edges]
+        for start in range(0, len(on_edge), 4096):
+            self._check()
+            points = on_edge[start:start + 4096, None, :] + raster
+            on_edge[start:start + 4096, 0] = polygon.contains_points(points.reshape(-1, 2)).reshape(len(points), -1).mean(axis=1)
+        inside[edges] = on_edge[:, 0]
+        share[low[0]:high[0] + 1, low[1]:high[1] + 1] = inside
+        return share
