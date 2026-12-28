@@ -150,26 +150,8 @@ def _result_sample_counts(result: 'Dict[str, Any]', axes=None) -> 'Dict[str, int
 
 
 def _result_summary(result: 'Dict[str, Any]', axes=None) -> 'str':
-    kind = _result_kind(result)
-    counts = _result_sample_counts(result, axes)
-    if kind == "bor":
-        return (
-            "Solved BoR monostatic RCS with "
-            f"{counts['frequency_count']} frequency(ies) and "
-            f"{counts['aspect_count']} aspect angle(s)."
-        )
-    if kind == "2d_bistatic":
-        return (
-            "Solved 2-D bistatic scattering width with "
-            f"{counts['frequency_count']} frequency(ies), "
-            f"{counts['incidence_count']} incidence angle(s), and "
-            f"{counts['observation_count']} observation angle(s)."
-        )
-    return (
-        "Solved 2-D monostatic scattering width with "
-        f"{counts['frequency_count']} frequency(ies) and "
-        f"{counts['observation_count']} cut angle(s)."
-    )
+    count = _result_sample_counts(result, axes)["frequency_count"]
+    return "1 frequency solved." if count == 1 else f"{count} frequencies solved."
 
 
 def _files_in_words(paths) -> 'str':
@@ -179,22 +161,26 @@ def _files_in_words(paths) -> 'str':
     return f"{len(paths)} files in {os.path.basename(os.path.dirname(paths[0])) or os.path.dirname(paths[0])}"
 
 
-def _quality_gate_suffix(metadata: 'Dict[str, Any]') -> 'str':
-    """Render PASS only for an explicit, boolean pass attestation."""
+def _checks_in_words(metadata: 'Dict[str, Any]') -> 'str':
+    """What the checks of the solve found. Only a reported pass counts as one, and a failure says why."""
 
-    qg = metadata.get("quality_gate")
-    if not isinstance(qg, dict) or qg.get("passed") is not True:
-        if not isinstance(qg, dict) or "passed" not in qg:
-            return " Quality gate: NOT REPORTED."
-        violations = qg.get("violations", []) or []
-        joined = "; ".join(str(v) for v in violations[:2])
-        if len(violations) > 2:
-            joined += f" (+{len(violations) - 2} more)"
-        reason = joined or str(
-            qg.get("reason", "") or "criteria not met"
-        )
-        return f" Quality gate: FAIL ({reason})."
-    return " Quality gate: PASS."
+    gate = metadata.get("quality_gate")
+    if not isinstance(gate, dict) or "passed" not in gate:
+        quality = "Quality checks NOT REPORTED"
+    elif gate["passed"] is True:
+        quality = "Quality checks passed"
+    else:
+        violations = [str(violation) for violation in gate.get("violations") or []]
+        reason = "; ".join(violations[:2]) or str(gate.get("reason") or "criteria not met")
+        more = f" (+{len(violations) - 2} more)" if len(violations) > 2 else ""
+        quality = f"Quality checks FAILED: {reason}{more}"
+    mesh = metadata.get("mesh_convergence") or {}
+    if metadata.get("mesh_convergence_certified"):
+        if mesh.get("passed"):
+            change = f" (max {float(mesh['max_abs_db']):.2g} dB)" if "max_abs_db" in mesh else ""
+            return f" {quality}, mesh converged{change}."
+        return f" {quality}, mesh NOT CONVERGED: {mesh.get('reason') or 'criteria not met'}."
+    return f" {quality}, mesh not checked." if metadata.get("survey_mode") else f" {quality}."
 
 
 def _result_history(
@@ -719,6 +705,7 @@ class _BoundaryDensityWorker(QObject):
         self.finished.emit(self.run_id, result)
 
 
+from ghost_backend.runs.controls import MESH_WORKFLOWS
 from ghost_backend.runs.setup import (
     DEFAULT_QUALITY, HALF_OUTLINE, RunSetupMixin, check_run_setup, looks_like_half_outline,
 )
@@ -784,7 +771,7 @@ class SolverTab(RunSetupMixin, QWidget):
         splitter = QSplitter(Qt.Horizontal)
         splitter.addWidget(self._build_left_panel())
         splitter.addWidget(self._build_right_panel())
-        splitter.setSizes([400, 700])
+        splitter.setSizes([480, 870])
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
 
@@ -839,7 +826,7 @@ class SolverTab(RunSetupMixin, QWidget):
             self._last_result_stale = True
             self._sync_export_state()
             self.lbl_status.setText(
-                "Geometry changed after the last solve. Run the solver again before export."
+                "The geometry changed after the last solve. Run the solver again to export."
             )
 
     def _sync_export_state(self) -> 'None':
@@ -991,15 +978,9 @@ class SolverTab(RunSetupMixin, QWidget):
         self.cmb_solver_kind.addItem("2D (cylindrical, dBke)", userData="2d")
         self.cmb_solver_kind.addItem("BoR (axisymmetric, dBsm)", userData="bor")
         self.cmb_solver_kind.setToolTip(
-            "2D: azimuth cut in the geometry plane (2D width).\n"
-            "BoR: true 3-D RCS of a body of revolution. The drawing is the\n"
-            "(rho, z) half-profile: x = radius >= 0, y = rotation axis, drawn\n"
-            "from the +z axis end to the -z axis end. Enter radar azimuths\n"
-            "and elevations; the body axis is horizontal toward azimuth 0.\n\n"
-            "2D runs produce both VV (TE) and HH (TM). A zero-thickness sheet "
-            "attached to a PEC body is unsupported for TE and prevents the "
-            "combined run, even when TM alone is valid. Model an attached fin "
-            "as a closed finite-thickness PEC contour."
+            "2D: the cross section of an endless body.\n"
+            "BoR: the half outline at X \u2265 0, turned around the Y axis. "
+            "The nose is at +Y and points to azimuth 0\u00b0, elevation 0\u00b0."
         )
         self.cmb_solver_kind.currentIndexChanged.connect(self._on_solver_kind_changed)
 
@@ -1013,21 +994,12 @@ class SolverTab(RunSetupMixin, QWidget):
         mesh_form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         mesh_form.setRowWrapPolicy(QFormLayout.WrapLongRows)
         self.cmb_mesh_workflow = QComboBox()
-        self.cmb_mesh_workflow.setAccessibleName('Mesh workflow')
-        mesh_form.addRow('Mesh workflow', self.cmb_mesh_workflow)
-        self.cmb_mesh_workflow.addItem('Solve specified mesh', 'single')
-        self.cmb_mesh_workflow.addItem('Check specified mesh', 'check')
-        self.cmb_mesh_workflow.addItem('Find converged mesh automatically', 'automatic')
-        # Preserve the previous checked/adaptive startup policy, now explicit.
-        self.cmb_mesh_workflow.setCurrentIndex(2)
+        self.cmb_mesh_workflow.setAccessibleName('Mesh')
+        mesh_form.addRow('Mesh', self.cmb_mesh_workflow)
+        for workflow, label in MESH_WORKFLOWS.items():
+            self.cmb_mesh_workflow.addItem(label, workflow)
         self.cmb_mesh_workflow.setToolTip(
-            'A mesh comparison checks numerical agreement, not correctness of the physical model. '
-            'All workflows retain algebraic quality checks. Changing this choice preserves '
-            'the selected linear solver, specified-mesh order, and corner grading.')
-        self.lbl_mesh_workflow = QLabel()
-        self.lbl_mesh_workflow.setWordWrap(True)
-        self.lbl_linear_solver = QLabel()
-        self.lbl_linear_solver.setWordWrap(True)
+            'Automatic refines the mesh until the result settles. Fixed takes the panels of the geometry.')
 
         self.btn_tools = QToolButton()
         self.btn_tools.setText("Advanced")
@@ -1044,14 +1016,10 @@ class SolverTab(RunSetupMixin, QWidget):
         self.advanced_form = tools_form
         self.tools_widget.setVisible(False)
 
-        self.lbl_cfie_alpha = QLabel("BoR CFIE alpha")
+        self.lbl_cfie_alpha = QLabel("CFIE alpha")
         self.edit_cfie_alpha = QLineEdit("0.0")
         self.edit_cfie_alpha.setEnabled(False)
-        self.edit_cfie_alpha.setToolTip(
-            "BoR closed-PEC CFIE coupling, strictly between 0 and 1 "
-            "(0.5 recommended). Use the explicit solver API when pure EFIE "
-            "is intended."
-        )
+        self.edit_cfie_alpha.setToolTip("For closed conductors, between 0 and 1. 0.5 is recommended.")
 
         self.cmb_freq_mode = QComboBox()
         self.cmb_freq_mode.addItems(["List", "Range"])
@@ -1077,18 +1045,10 @@ class SolverTab(RunSetupMixin, QWidget):
         self.edit_bor_elev_start = QLineEdit("-90")
         self.edit_bor_elev_stop = QLineEdit("90")
         self.edit_bor_elev_step = QLineEdit("5")
-        self.edit_bor_elev_list.setToolTip(
-            "Radar elevations in degrees, from -90 to 90. "
-            "Use commas or spaces between discrete values."
-        )
 
         self.cmb_scatter_mode = QComboBox()
         self.cmb_scatter_mode.addItem("Monostatic", userData="monostatic")
         self.cmb_scatter_mode.addItem("Bistatic", userData="bistatic")
-        self.cmb_scatter_mode.setToolTip(
-            "Monostatic: backscatter (obs = inc). "
-            "Bistatic: specify separate observation angles."
-        )
 
         self.cmb_obs_mode = QComboBox()
         self.cmb_obs_mode.addItems(["List", "Range"])
@@ -1096,14 +1056,6 @@ class SolverTab(RunSetupMixin, QWidget):
         self.edit_obs_start = QLineEdit("0")
         self.edit_obs_stop = QLineEdit("180")
         self.edit_obs_step = QLineEdit("1")
-        self.cmb_obs_mode.setToolTip(
-            "Observation angles in degrees. The incident angle gives backscatter. "
-            "Adding 180° gives forward scatter."
-        )
-        self.edit_obs_angles.setToolTip("Enter observation angles in degrees, separated by commas or spaces.")
-        self.edit_obs_angles.setAccessibleName("Observation azimuth list in degrees")
-        self.lbl_obs_angles = QLabel("Observation azimuth (°)")
-        self.lbl_obs_angles.setBuddy(self.cmb_obs_mode)
         # The azimuths are looks in a monostatic run and transmitters in a bistatic one. Each keeps its own.
         self._azimuths_of = "monostatic"
         self._azimuth_entries = {"bistatic": (0, "0", "0", "360", "1")}
@@ -1113,11 +1065,11 @@ class SolverTab(RunSetupMixin, QWidget):
             row = QWidget()
             fields = QHBoxLayout(row)
             fields.setContentsMargins(0, 0, 0, 0)
-            for name, editor in (("Start", start), ("Stop", stop), ("Step", step)):
-                label = QLabel(name)
-                label.setBuddy(editor)
-                editor.setAccessibleName(f"{quantity} {name.lower()}")
-                fields.addWidget(label)
+            fields.setSpacing(4)
+            for before, name, editor in (("", "start", start), ("to", "stop", stop), ("step", "step", step)):
+                editor.setAccessibleName(f"{quantity} {name}")
+                if before:
+                    fields.addWidget(QLabel(before))
                 fields.addWidget(editor, 1)
             return row
 
@@ -1139,9 +1091,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self.cmb_accuracy_target.addItem("Standard", "standard")
         self.cmb_accuracy_target.addItem("Tight (1% maximum complex change)", "tight")
         self.cmb_accuracy_target.setToolTip(
-            "Sets the base/fine mesh comparison tolerances for both channels. "
-            "These are numerical tolerances, not a guarantee about a reduced "
-            "material model."
+            "How closely the results of two meshes must agree"
         )
         from ghost_backend.ui.bor_options import BorOptionsWidget
         self.bor_options_widget = BorOptionsWidget()
@@ -1157,30 +1107,30 @@ class SolverTab(RunSetupMixin, QWidget):
         self.edit_freq_list.setAccessibleName("Frequency list in GHz")
         self.edit_elev_list.setAccessibleName("Azimuth list in degrees")
         self.edit_bor_elev_list.setAccessibleName("Elevation list in degrees")
-        sweep_form.addRow("Frequency (GHz)", self.cmb_freq_mode)
-        sweep_form.addRow(self.edit_freq_list)
-        sweep_form.addRow(self.freq_sweep_row)
+        self.edit_obs_angles.setAccessibleName("Observation azimuth list in degrees")
         self.lbl_angle_mode = QLabel("Azimuth (°)")
-        sweep_form.addRow(self.lbl_angle_mode, self.cmb_elev_mode)
-        sweep_form.addRow(self.edit_elev_list)
-        sweep_form.addRow(self.elev_sweep_row)
-        self.lbl_bor_elev_mode = QLabel("Elevation (°)")
-        sweep_form.addRow(self.lbl_bor_elev_mode, self.cmb_bor_elev_mode)
-        sweep_form.addRow(self.edit_bor_elev_list)
-        sweep_form.addRow(self.bor_elev_sweep_row)
-        self.lbl_bor_radar_frame = QLabel("The BoR axis is horizontal, with the nose toward azimuth 0°.")
-        self.lbl_bor_radar_frame.setWordWrap(True)
-        sweep_form.addRow(self.lbl_bor_radar_frame)
-        sweep_form.addRow(self.lbl_obs_angles, self.cmb_obs_mode)
-        sweep_form.addRow(self.edit_obs_angles)
-        sweep_form.addRow(self.obs_sweep_row)
-        mesh_form.addRow(self.lbl_mesh_workflow)
+
+        def sweep_line(mode, values, value_range):
+            line = QWidget()
+            fields = QHBoxLayout(line)
+            fields.setContentsMargins(0, 0, 0, 0)
+            fields.addWidget(mode)
+            fields.addWidget(values, 1)
+            fields.addWidget(value_range, 1)
+            return line
+
+        self.sweep_form = sweep_form
+        self.bor_elev_line = sweep_line(self.cmb_bor_elev_mode, self.edit_bor_elev_list, self.bor_elev_sweep_row)
+        self.obs_line = sweep_line(self.cmb_obs_mode, self.edit_obs_angles, self.obs_sweep_row)
+        sweep_form.addRow("Frequency (GHz)", sweep_line(self.cmb_freq_mode, self.edit_freq_list, self.freq_sweep_row))
+        sweep_form.addRow(self.lbl_angle_mode, sweep_line(self.cmb_elev_mode, self.edit_elev_list, self.elev_sweep_row))
+        sweep_form.addRow("Elevation (°)", self.bor_elev_line)
+        sweep_form.addRow("Observation azimuth (°)", self.obs_line)
         tools_form.addRow("Comparison target", self.cmb_accuracy_target)
         tools_form.addRow(self.twod_options_widget)
         tools_form.addRow(self.bistatic_options_widget)
         tools_form.addRow(self.lbl_cfie_alpha, self.edit_cfie_alpha)
         tools_form.addRow(self.bor_options_widget)
-        tools_form.addRow(self.lbl_linear_solver)
         tools_form.addRow(self.btn_solver_report)
         self.run_output_notice = QLabel()
         self.run_output_notice.setWordWrap(True)
@@ -1194,22 +1144,21 @@ class SolverTab(RunSetupMixin, QWidget):
         output_group = QGroupBox("Output")
         output_grid = QGridLayout(output_group)
         self.edit_output = QLineEdit()
-        self.edit_output.setPlaceholderText("Automatic output path")
-        self.edit_output.setToolTip("Leave empty for a unique .grim file beside the geometry or in Documents/GRIM Outputs.")
-        self.btn_browse_output = QPushButton("Browse...")
-        self.chk_export_after_solve = QCheckBox("Save .grim after solving")
+        self.btn_browse_output = QPushButton("Browse\u2026")
+        self.chk_export_after_solve = QCheckBox("Save .grim")
         self.chk_export_after_solve.setChecked(True)
         self.edit_output.setAccessibleName("GRIM output path")
         self.btn_browse_output.setAccessibleName("Browse for an output file")
-        output_grid.addWidget(self.chk_export_after_solve, 0, 0, 1, 2)
-        output_grid.addWidget(self.edit_output, 1, 0)
-        output_grid.addWidget(self.btn_browse_output, 1, 1)
+        output_grid.addWidget(self.chk_export_after_solve, 0, 0)
+        output_grid.addWidget(self.edit_output, 0, 1)
+        output_grid.addWidget(self.btn_browse_output, 0, 2)
         self.run_output_notice.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Maximum)
-        output_grid.addWidget(self.run_output_notice, 2, 0, 1, 2)
-        output_grid.setColumnStretch(0, 1)
+        output_grid.addWidget(self.run_output_notice, 1, 1, 1, 2)
+        output_grid.setColumnStretch(1, 1)
         layout.addWidget(output_group)
         self.edit_output.textChanged.connect(self._update_run_output_note)
         self.edit_geo_path.textChanged.connect(self._update_run_output_note)
+        self.chk_export_after_solve.toggled.connect(self._sync_output)
         self.chk_export_after_solve.toggled.connect(self._update_run_output_note)
         for combo in (self.cmb_scatter_mode, self.cmb_elev_mode):
             combo.currentIndexChanged.connect(self._update_run_output_note)
@@ -1230,21 +1179,25 @@ class SolverTab(RunSetupMixin, QWidget):
         self.btn_recover.setToolTip('Open completed frequencies from an interrupted run. This does not resume a solve.')
         self.btn_currents = QPushButton("Boundary Densities")
         self.btn_currents.setToolTip(
-            "Plot VV/HH boundary-integral density magnitude and phase on the "
-            "geometry at the first frequency and incidence angle. "
-            "These are formulation-specific layer densities, not surface currents."
+            "The unknowns of the solver along the geometry, at the first frequency and azimuth. "
+            "They are not surface currents."
         )
         btn_row.addWidget(self.btn_run, 1)
         btn_row.addWidget(self.btn_cancel)
         tools_form.addRow(self.btn_recover)
         tools_form.addRow(self.btn_currents)
-        outer.addWidget(self.mesh_workflow_widget)
-        outer.addLayout(btn_row)
+        below = QVBoxLayout()
+        below.setContentsMargins(9, 0, 9, 0)
+        below.addWidget(self.mesh_workflow_widget)
+        below.addLayout(btn_row)
 
+        self.progress_box = QWidget()
+        progress_layout = QVBoxLayout(self.progress_box)
+        progress_layout.setContentsMargins(0, 0, 0, 0)
         self.lbl_progress = QLabel()
         self.lbl_progress.setWordWrap(True)
         self.lbl_progress.hide()
-        outer.addWidget(self.lbl_progress)
+        progress_layout.addWidget(self.lbl_progress)
 
         progress_row = QHBoxLayout()
         self.progress = QProgressBar()
@@ -1254,11 +1207,14 @@ class SolverTab(RunSetupMixin, QWidget):
         self.lbl_frequency_count = QLabel()
         self.lbl_frequency_count.hide()
         progress_row.addWidget(self.lbl_frequency_count)
-        outer.addLayout(progress_row)
+        progress_layout.addLayout(progress_row)
+        self.progress_box.hide()
+        below.addWidget(self.progress_box)
 
-        self.lbl_status = QLabel("Ready.")
+        self.lbl_status = QLabel()
         self.lbl_status.setWordWrap(True)
-        outer.addWidget(self.lbl_status)
+        below.addWidget(self.lbl_status)
+        outer.addLayout(below)
 
         self.btn_browse_geo.clicked.connect(self._browse_geo)
         self.btn_use_tab.clicked.connect(self._use_geometry_tab)
@@ -1391,6 +1347,10 @@ class SolverTab(RunSetupMixin, QWidget):
         )
         return answer == buttons.Yes
 
+    def _sync_output(self, *_):
+        for widget in (self.edit_output, self.btn_browse_output):
+            widget.setEnabled(self.chk_export_after_solve.isChecked() and not self._job_is_active())
+
     def _toggle_tools(self, checked: 'bool'):
         self.tools_widget.setVisible(bool(checked))
         self.btn_tools.setArrowType(Qt.DownArrow if checked else Qt.RightArrow)
@@ -1417,12 +1377,11 @@ class SolverTab(RunSetupMixin, QWidget):
         bor_elev_discrete = self.cmb_bor_elev_mode.currentIndex() == 0
         is_bistatic = not is_bor and self.cmb_scatter_mode.currentData() == "bistatic"
         obs_discrete = self.cmb_obs_mode.currentIndex() == 0
-        self.lbl_obs_angles.setVisible(is_bistatic)
-        self.cmb_obs_mode.setVisible(is_bistatic)
+        self.sweep_form.setRowVisible(self.obs_line, is_bistatic)
         self.cmb_obs_mode.setEnabled(is_bistatic and not busy)
-        self.edit_obs_angles.setVisible(is_bistatic and obs_discrete)
+        self.edit_obs_angles.setVisible(obs_discrete)
         self.edit_obs_angles.setEnabled(is_bistatic and obs_discrete and not busy)
-        self.obs_sweep_row.setVisible(is_bistatic and not obs_discrete)
+        self.obs_sweep_row.setVisible(not obs_discrete)
         self.obs_sweep_row.setEnabled(is_bistatic and not obs_discrete and not busy)
 
         self.edit_freq_list.setVisible(freq_discrete)
@@ -1440,11 +1399,9 @@ class SolverTab(RunSetupMixin, QWidget):
         self.edit_elev_stop.setEnabled(not busy and not elev_discrete)
         self.edit_elev_step.setEnabled(not busy and not elev_discrete)
 
-        for widget in (self.lbl_bor_elev_mode, self.cmb_bor_elev_mode,
-                       self.lbl_bor_radar_frame):
-            widget.setVisible(is_bor)
-        self.edit_bor_elev_list.setVisible(is_bor and bor_elev_discrete)
-        self.bor_elev_sweep_row.setVisible(is_bor and not bor_elev_discrete)
+        self.sweep_form.setRowVisible(self.bor_elev_line, is_bor)
+        self.edit_bor_elev_list.setVisible(bor_elev_discrete)
+        self.bor_elev_sweep_row.setVisible(not bor_elev_discrete)
         self.cmb_bor_elev_mode.setEnabled(not busy and is_bor)
         self.edit_bor_elev_list.setEnabled(not busy and is_bor and bor_elev_discrete)
         for widget in (self.edit_bor_elev_start, self.edit_bor_elev_stop,
@@ -1556,12 +1513,12 @@ class SolverTab(RunSetupMixin, QWidget):
 
     def _collect_observation_values(self) -> 'List[float]':
         if self.cmb_obs_mode.currentIndex() == 0:
-            return self._parse_list(self.edit_obs_angles.text(), "Observation angles")
+            return self._parse_list(self.edit_obs_angles.text(), "Observation azimuths")
         return self._parse_sweep(
             self.edit_obs_start.text(),
             self.edit_obs_stop.text(),
             self.edit_obs_step.text(),
-            "Observation angles",
+            "Observation azimuths",
         )
 
     def _collect_bor_radar_grid(self) -> 'Dict[str, Any]':
@@ -1668,9 +1625,9 @@ class SolverTab(RunSetupMixin, QWidget):
         self.btn_currents.setEnabled(not busy and not is_bor)
         self.btn_browse_geo.setEnabled(not busy)
         self.btn_use_tab.setEnabled(not busy)
-        self.btn_browse_output.setEnabled(not busy)
+        self._sync_output()
+        self.progress_box.setVisible(busy)
         self.edit_geo_path.setEnabled(not busy)
-        self.edit_output.setEnabled(not busy)
         self.cmb_solver_kind.setEnabled(not busy)
         self.cmb_units.setEnabled(not busy)
         self.cmb_scatter_mode.setEnabled(not busy and not is_bor)
@@ -1688,9 +1645,9 @@ class SolverTab(RunSetupMixin, QWidget):
         self.bistatic_options_widget.setEnabled(not busy and is_bistatic)
         self._update_run_policy()
         self.btn_tools.setEnabled(not busy)
-        self.btn_run.setText("Solving..." if self._is_solving else "Run Solver")
+        self.btn_run.setText("Solving\u2026" if self._is_solving else "Run Solver")
         self.btn_currents.setText(
-            "Computing..."
+            "Computing\u2026"
             if self._is_computing_density
             else "Boundary Densities"
         )
@@ -1742,28 +1699,8 @@ class SolverTab(RunSetupMixin, QWidget):
         self._update_run_policy()
 
     def _update_run_policy(self, *_):
-        is_bor = self.cmb_solver_kind.currentData() == 'bor'
-        scattering = self.cmb_scatter_mode.currentData()
         self.cmb_accuracy_target.setEnabled(not self._job_is_active() and self._mesh_check_enabled())
         self.advanced_form.setRowVisible(self.cmb_accuracy_target, self._mesh_check_enabled())
-        workflow = self.cmb_mesh_workflow.currentData()
-        if workflow == 'single':
-            message = 'One mesh per frequency, without a convergence check.'
-        elif workflow == 'check':
-            message = 'Compare with a finer mesh before publishing the result.'
-        else:
-            message = 'GHOST selects and checks the mesh.'
-        if is_bor and workflow == 'single':
-            message += ' Fourier-mode convergence is still checked.'
-        self.lbl_mesh_workflow.setText(message)
-        if is_bor:
-            backend = 'BoR modal solver'
-        elif scattering == 'bistatic':
-            backend = self.bistatic_options_widget.factorization.currentText() if workflow == 'single' else 'Dense (2D bistatic)'
-        else:
-            backend = self.twod_options_widget.factorization.currentText()
-        self.lbl_linear_solver.setVisible(is_bor or (scattering == 'bistatic' and workflow != 'single'))
-        self.lbl_linear_solver.setText('Linear solver: ' + backend)
 
     def _on_scatter_mode_changed(self, _index: 'int' = 0) -> 'None':
         scattering = self.cmb_scatter_mode.currentData()
@@ -1887,7 +1824,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._set_frequency_count(0, 0)
         self._stop_solver_progress(0)
         self.lbl_status.setText(
-            "Starting boundary-density calculation in the background..."
+            "Starting\u2026"
         )
         self._set_density_state(True)
         thread.start()
@@ -1897,14 +1834,11 @@ class SolverTab(RunSetupMixin, QWidget):
         """Signal the active solver-tab calculation to abort."""
         if self._is_computing_density and self._density_abort_event is not None:
             self._density_abort_event.set()
-            self.lbl_status.setText(
-                "Canceling boundary-density calculation... The current dense "
-                "linear-algebra step must finish before cancellation completes."
-            )
+            self.lbl_status.setText("Canceling after the current step\u2026")
             self.btn_cancel.setEnabled(False)
         elif self._is_solving and self._abort_event is not None:
             self._abort_event.set()
-            self.lbl_status.setText("Canceling solve...")
+            self.lbl_status.setText("Canceling\u2026")
             self.btn_cancel.setEnabled(False)
 
     @Slot(int, str)
@@ -1938,8 +1872,7 @@ class SolverTab(RunSetupMixin, QWidget):
             self._select_result_view("density_abs")
             self.progress.setValue(100)
             self.lbl_status.setText(
-                f"Boundary densities plotted at {result['frequency_ghz']:g} GHz, "
-                f"{result['cut_angle_deg']:g} deg incidence. Choose magnitude or phase above the plot."
+                f"Boundary densities plotted at {result['frequency_ghz']:g} GHz, azimuth {result['cut_angle_deg']:g}\u00b0."
             )
         except Exception as exc:
             self.progress.setValue(0)
@@ -1992,7 +1925,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._completed_frequency_count = completed
         self._requested_frequency_count = requested
         noun = "frequency" if requested == 1 else "frequencies"
-        self.lbl_frequency_count.setText(f"{completed}/{requested} {noun} complete")
+        self.lbl_frequency_count.setText(f"{completed}/{requested} {noun}")
         self.lbl_frequency_count.setVisible(requested > 0)
 
     def _record_completed_frequency(self, frequency):
@@ -2020,20 +1953,15 @@ class SolverTab(RunSetupMixin, QWidget):
         self.progress.setRange(0, 100)
         self.progress.setValue(0)
         if self._solver_progress_indeterminate:
-            label = ('Checking mesh and mode convergence' if mesh_certification else
-                     'Checking mode convergence') if solver_kind == 'bor' else 'Checking mesh convergence'
-            self._show_progress_activity(label + ' — additional passes may be needed.')
+            self._show_progress_activity(('Checking mesh and mode convergence' if mesh_certification else
+                     'Checking mode convergence') if solver_kind == 'bor' else 'Checking mesh convergence')
         else:
             self.lbl_progress.hide()
-            self.progress.setToolTip(
-                'Completed frequencies. The current solver stage is shown below.'
-                if len(frequencies) > 1 else 'Completed solve work.')
 
     def _show_progress_activity(self, message):
         # Adaptive passes and retries have no reliable total-work denominator.
         self._solver_progress_indeterminate = True
         self.progress.setRange(0, 0)
-        self.progress.setToolTip('The amount of remaining work is not yet known. See the current stage below.')
         self.lbl_progress.setText(message)
         self.lbl_progress.show()
 
@@ -2042,7 +1970,6 @@ class SolverTab(RunSetupMixin, QWidget):
         self.progress.setRange(0, 100)
         self.progress.setValue(max(0, min(100, int(value))))
         self.progress.setFormat(text)
-        self.progress.setToolTip('')
         self.lbl_progress.hide()
 
     def _solver_progress_is_active(self):
@@ -2062,8 +1989,6 @@ class SolverTab(RunSetupMixin, QWidget):
         tree_rss = event.get('process_tree_rss_bytes')
         if tree_rss is not None:
             memory = ' | RAM including workers ~{:.2f} GiB'.format(tree_rss / 1024**3)
-        self.lbl_status.setToolTip(
-            'RAM is sampled. Worker totals may count shared pages more than once and include other jobs.')
         self.lbl_status.setText('{} | {}m {:02d}s{}'.format(title, minutes, seconds, memory))
 
     def _on_solver_progress(self, pct: 'int', message: 'str'):
@@ -2071,13 +1996,13 @@ class SolverTab(RunSetupMixin, QWidget):
             return
         if self._requested_frequency_count == 1 and not self._solver_progress_indeterminate:
             if pct < 0:
-                self._show_progress_activity('Solving — remaining work is not yet known.')
+                self._show_progress_activity('Solving')
             else:
                 # A refinement pass may restart at zero or reach 100 before final checks.
                 self._solver_progress_percent = max(self._solver_progress_percent, min(99, int(pct)))
                 self.progress.setValue(self._solver_progress_percent)
         if message:
-            self.lbl_status.setText(f"Solving... {message}")
+            self.lbl_status.setText(message)
 
     @Slot(object, str)
     def _on_solver_finished(self, result: 'Dict[str, Any]', source_path: 'str'):
@@ -2110,51 +2035,28 @@ class SolverTab(RunSetupMixin, QWidget):
         partial = bool(metadata.get('partial_result'))
         units = str(metadata.get("geometry_units_in", self.cmb_units.currentText()))
         write_summary = _result_summary(result, self._result_axes)
-        quality_suffix = _quality_gate_suffix(metadata)
-        mesh_suffix = ""
-        mesh = metadata.get("mesh_convergence", {}) or {}
-        if bool(metadata.get("mesh_convergence_certified", False)):
-            if bool(mesh.get("passed", False)):
-                if "rms_db" in mesh and "max_abs_db" in mesh:
-                    mesh_suffix = (
-                        " Mesh convergence: PASS "
-                        f"(rms={float(mesh['rms_db']):.3g} dB, "
-                        f"max={float(mesh['max_abs_db']):.3g} dB)."
-                    )
-                else:
-                    mesh_suffix = " Mesh convergence: PASS."
-            else:
-                reason = str(mesh.get("reason", "") or "criteria not met")
-                mesh_suffix = f" Mesh convergence: FAIL ({reason})."
-        elif bool(metadata.get("survey_mode", False)):
-            mesh_suffix = " Specified mesh solved; mesh convergence not checked."
+        checks = _checks_in_words(metadata)
         if metadata.get('frequency_checkpoints', {}).get('write_warnings') and not partial:
-            mesh_suffix += ' Checkpoint storage warning: computed samples are available, but some frequencies cannot be resumed.'
+            checks += ' Not all frequencies could be stored for Recover Completed Run.'
         for note in list(getattr(self, "_sweep_notes", []) or []):
-            mesh_suffix += f" Note: {note}"
+            checks += f" Note: {note}"
 
         if partial:
             recovery = metadata.get('run_recovery', {})
             checkpoints = metadata.get('frequency_checkpoints', {})
             completed = recovery.get('completed', checkpoints.get('completed', 0))
             requested = max(recovery.get('requested', metadata.get('requested_frequency_count', 1)), 1)
-            write_summary = 'PARTIAL RESULT ({}/{} frequencies). '.format(completed, requested) + write_summary
-            mesh_suffix += ' Data for the remaining frequencies are unavailable in this result.'
+            write_summary = f'PARTIAL RESULT, {completed} of {requested} frequencies solved.'
             if not self._last_result_stale:
-                mesh_suffix += ' Use Export Last Result to save the available data.'
+                checks += ' Not saved. Export Last Result saves these frequencies.'
             self._set_frequency_count(completed, requested)
             completed_progress = min(99, int(100 * completed / requested))
         else:
             self._set_frequency_count(self._requested_frequency_count, self._requested_frequency_count)
             completed_progress = 100
-        self.lbl_status.setText(write_summary + quality_suffix + mesh_suffix)
+        self.lbl_status.setText(write_summary + checks)
         if self._last_result_stale:
-            self.lbl_status.setText(
-                write_summary
-                + quality_suffix
-                + mesh_suffix
-                + " Geometry changed during the solve; result is stale and was not exported."
-            )
+            self.lbl_status.setText(write_summary + checks + " Not saved: the geometry changed during the solve.")
 
         if self.chk_export_after_solve.isChecked() and not self._last_result_stale and not partial:
             try:
@@ -2168,12 +2070,7 @@ class SolverTab(RunSetupMixin, QWidget):
                 if not self._confirm_export_replacements(
                     _planned_export_paths(result, out_text, self._result_axes)
                 ):
-                    self.lbl_status.setText(
-                        write_summary
-                        + quality_suffix
-                        + mesh_suffix
-                        + " Automatic export was canceled; the result remains available."
-                    )
+                    self.lbl_status.setText(write_summary + checks + " Not saved.")
                     self._stop_solver_progress(100)
                     self._set_solving_state(False)
                     return
@@ -2183,12 +2080,7 @@ class SolverTab(RunSetupMixin, QWidget):
                     result, completed_context
                 ):
                     self.lbl_status.setText(
-                        write_summary
-                        + quality_suffix
-                        + mesh_suffix
-                        + " Automatic export skipped because geometry or the "
-                        "active solver result changed during export confirmation."
-                    )
+                        write_summary + checks + " Not saved: the geometry or the result changed meanwhile.")
                     self._stop_solver_progress(100)
                     self._set_solving_state(False)
                     return
@@ -2202,19 +2094,14 @@ class SolverTab(RunSetupMixin, QWidget):
                         axes=self._result_axes,
                     ),
                 )
-                self.lbl_status.setText(
-                    write_summary
-                    + quality_suffix
-                    + mesh_suffix
-                    + " Exported "
-                    + _files_in_words(files)
-                )
+                self.lbl_status.setText(f"{write_summary}{checks} Saved {_files_in_words(files)}.")
                 self.files_exported.emit(
                     [str(path) for path in files],
                     "bor" if _result_kind(result) == "bor" else "2d",
                 )
             except Exception as exc:
-                QMessageBox.warning(self, "Export Warning", f"Solve completed, but export failed:\n{exc}")
+                self.lbl_status.setText(write_summary + checks + " Not saved.")
+                QMessageBox.warning(self, "Export Warning", f"The solve is complete, but it was not saved:\n{exc}")
 
         self._stop_solver_progress(completed_progress, 'Partial — %p%' if partial else '%p%')
         self._set_solving_state(False)
@@ -2280,7 +2167,7 @@ class SolverTab(RunSetupMixin, QWidget):
         self._start_solver_progress(mesh_certification, solver_kind, preflight_setup['frequencies_ghz'])
         sweep_notes = list(getattr(self, "_sweep_notes", []) or [])
         self.lbl_status.setText(
-            "Starting solver thread..." + "".join(f" Note: {note}" for note in sweep_notes))
+            "Starting\u2026" + "".join(f" Note: {note}" for note in sweep_notes))
         abort_event = threading.Event()
         self._abort_event = abort_event
         # Button state needs the new cancellation event before the job starts.
@@ -2396,9 +2283,7 @@ class SolverTab(RunSetupMixin, QWidget):
             self._set_frequency_count(completed, requested)
             self._stop_solver_progress(100 * completed // requested,
                                        'Partial — %p%' if completed < requested else '%p%')
-            self.lbl_status.setText('Recovered {} of {} frequencies. Missing frequencies were not filled or solved. '
-                'Use Export Last Result to export the completed data. Folder: {}'.format(
-                    info['completed'], info['requested'], run.directory))
+            self.lbl_status.setText(f'{completed} of {requested} frequencies recovered. Export Last Result saves them.')
         except Exception as exc:
             QMessageBox.warning(self, 'Recovery Error', str(exc))
 
@@ -2439,7 +2324,7 @@ class SolverTab(RunSetupMixin, QWidget):
             return
         if not self._confirm_export_replacements(planned):
             self.lbl_status.setText(
-                "Export canceled; the solver result remains available."
+                "Not saved."
             )
             return
 
@@ -2447,8 +2332,7 @@ class SolverTab(RunSetupMixin, QWidget):
         if not self._result_is_current_for_export(result, solve_context):
             self._sync_export_state()
             self.lbl_status.setText(
-                "Export skipped because geometry or the active solver result "
-                "changed during export confirmation. No files were written."
+                "Not saved: the geometry or the result changed meanwhile."
             )
             QMessageBox.warning(
                 self,
@@ -2478,8 +2362,7 @@ class SolverTab(RunSetupMixin, QWidget):
         except Exception as exc:
             QMessageBox.critical(self, "Export Error", str(exc))
             return
-        QMessageBox.information(self, "Exported", files[0] if len(files) == 1 else _files_in_words(files))
-        self.lbl_status.setText("Exported: " + _files_in_words(files))
+        self.lbl_status.setText(f"Saved {_files_in_words(files)}.")
         self.files_exported.emit(
             [str(path) for path in files],
             "bor" if _result_kind(result) == "bor" else "2d",
@@ -2524,15 +2407,15 @@ class SolverTab(RunSetupMixin, QWidget):
         if self._preview_outcome:
             message = f"{self._preview_outcome} sweep. Recover the completed frequencies to export them."
         elif self._preview_curves:
-            message = "Showing completed frequencies."
+            message = ""
         else:
             message = "Waiting for the first completed frequency…"
         if self._preview_geometry_stale:
-            message += " These curves use the geometry before your edits."
+            message = f"{message} These curves use the geometry before your edits.".strip()
         if self._preview_mesh_lines:
             message += "\n" + " ".join(self._preview_mesh_lines)
-        self.lbl_result_details.setText(message)
-        self.lbl_result_details.show()
+        self.lbl_result_details.setText(message.strip())
+        self.lbl_result_details.setVisible(bool(message))
 
     def _refresh_preview_chart(self):
         if self.cmb_result_view.currentData() == "preview":
@@ -2731,15 +2614,15 @@ class SolverTab(RunSetupMixin, QWidget):
         ax = self.canvas.ax
         if kind == "bor":
             ax.set_title("Monostatic RCS (BoR)")
-            ax.set_xlabel("Aspect angle from +z axis (deg)")
+            ax.set_xlabel("Angle from the nose, +Y (\u00b0)")
             ax.set_ylabel("RCS (dBsm)")
         elif kind == "2d_bistatic":
             ax.set_title("Bistatic 2-D Scattering Width")
-            ax.set_xlabel("Observation angle (deg)")
+            ax.set_xlabel("Observation azimuth (\u00b0)")
             ax.set_ylabel("2-D scattering width (dBke)")
         else:
             ax.set_title("Monostatic 2-D Scattering Width")
-            ax.set_xlabel("Cut angle (deg)")
+            ax.set_xlabel("Azimuth (\u00b0)")
             ax.set_ylabel("2-D scattering width (dBke)")
         ax.grid(True, alpha=0.3)
         self._apply_plot_theme_to_axes()
