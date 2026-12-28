@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import lru_cache, wraps
 from pathlib import Path
 import math
 from typing import Any, Mapping
@@ -21,6 +22,39 @@ LINE_ADVANCED = ("psi_tm_deg", "psi_te_deg", "grazing_taper_deg")   # those that
 def damaged_response(path: Any) -> str:
     """What to say of a response file that can't be opened. NumPy and zipfile don't name it."""
     return f"{Path(path).name} is damaged or not a .grim response. Export it again, or choose another file."
+
+
+IN_USE = "can't be opened now. Another program may be using it."
+
+
+def in_words(problem: Any) -> str:
+    """What to say of an error, or a text as it is."""
+    if not (isinstance(problem, PermissionError) and problem.filename):
+        return str(problem)
+    names = [Path(name) for name in (problem.filename2, problem.filename) if name]
+    for name in names:
+        try:
+            name.stat()
+        except FileNotFoundError:       # it was to be written
+            continue
+        except OSError:                 # nor may its folder be opened
+            pass
+        return f"{name.name} {IN_USE}"
+    return f"GRIM can't write to {names[-1].parent}. Choose another folder."
+
+
+def remembered(function: Any) -> Any:
+    """Keep the answer about a file with this path, size and time, but not that it is in use."""
+    kept = lru_cache(maxsize=64)(function)
+
+    @wraps(function)
+    def answer(*given):
+        try:
+            return kept(*given)
+        except PermissionError as problem:
+            return in_words(problem).rstrip(".")
+
+    return answer
 
 
 def mirror_axis(value: Any, label: str) -> str | bool:

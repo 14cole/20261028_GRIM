@@ -3268,6 +3268,7 @@ if GUI_AVAILABLE:
                 ("hidden_parts_changed", self._follow_eyes),
                 ("normals_changed", self.scene_canvas.show_normals),
                 ("vehicle_opened", self._show_opened_vehicle),
+                ("assembly_cleared", self._follow_placement_units),
             ):
                 source = getattr(widget, signal, None)
                 if source is not None and callable(getattr(source, "connect", None)):

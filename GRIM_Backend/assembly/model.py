@@ -423,6 +423,7 @@ from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files, piece_pr
 from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues,
     damaged_response,
+    in_words,
     normalize_response_settings,
     parse_body_turn,
 )
@@ -491,6 +492,8 @@ def response_summary(path, *, base_dir=None):
         return _response_summary_cached(str(source), stat.st_size, stat.st_mtime_ns)
     except zipfile.BadZipFile:
         return damaged_response(path)
+    except PermissionError as exc:
+        return in_words(exc)
     except Exception as exc:
         return "Response summary unavailable: "+str(exc)
 
@@ -951,6 +954,8 @@ def _preflight_base_grim_zip(
                 with suppress(ValueError):  # Preparing the build reports an unreadable axis.
                     polarizations = tuple(map(str, np.load(io.BytesIO(
                         archive.read(members["polarizations"])), allow_pickle=False).ravel()))
+    except PermissionError:     # in use now, which must not be kept
+        raise
     except (OSError, EOFError, MemoryError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error):
         return BaseGrimPreflight(
             False,
@@ -1036,6 +1041,8 @@ def preflight_base_grim(
         return _preflight_base_grim_zip(
             str(path.resolve()), int(stat.st_size), int(stat.st_mtime_ns)
         )
+    except PermissionError as exc:
+        return BaseGrimPreflight(False, False, False, in_words(exc))
     except OSError as exc:
         return BaseGrimPreflight(
             False, False, False, f"Clean-body preflight failed: {exc}"

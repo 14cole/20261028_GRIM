@@ -47,7 +47,7 @@ class AssemblyWorkflowMixin:
         path,_ = QFileDialog.getSaveFileName(self,'Save new variant',str(default),'Assembly recipe (*.assembly.json)')
         if path:
             try: self.create_variant_path(path,name)
-            except Exception as exc: self._show_error(str(exc))
+            except Exception as exc: self._show_error(exc)
 
     def _go_to_requirement(self, label):
         """Open the settings that the message is about."""

@@ -18,6 +18,7 @@ from .mirror_choice import MirrorChoice
 from .pieces import piece_name
 from .placed_points import COLUMNS as COPY_COLUMNS
 from .stand_up_choice import StandUpChoice
+from .values import in_words
 from .vehicle_ui import DIFFERENCES
 
 CSV_FILTER = "Points (*.csv);;All files (*)"
@@ -119,7 +120,9 @@ class _PartDialog(QDialog):
                 self._found = self._look(path, self.onto_surface.isChecked())
                 text = self._found.text
         except (ValueError, OSError, RuntimeError) as exc:
-            text = str(exc)
+            text = in_words(exc)
+            if isinstance(exc, PermissionError):        # read again at the next return to the window
+                self._read = ()
         finally:
             self.unsetCursor()
         well = not path or self._found is not None and self._found.well
@@ -164,7 +167,7 @@ class _PartDialog(QDialog):
         try:
             self._submit(self.entries())
         except (ValueError, OSError, RuntimeError) as exc:
-            self.problem.setText(str(exc))
+            self.problem.setText(in_words(exc))
             self.problem.show()
             return
         finally:

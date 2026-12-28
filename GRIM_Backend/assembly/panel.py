@@ -67,8 +67,8 @@ from GRIM_Backend.assembly.skin_view import solid_skin
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
 from GRIM_Backend.assembly.values import (
-    LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, LoadedFeatureAssemblyRecipe, normalize_response_settings,
-    parse_body_turn,
+    IN_USE, LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, LoadedFeatureAssemblyRecipe, in_words,
+    normalize_response_settings, parse_body_turn,
 )
 
 
@@ -159,7 +159,7 @@ if GUI_AVAILABLE:
                     str(exc) or "Feature assembly canceled; existing output kept."
                 )
             except Exception as exc:  # The UI reports authoritative validation errors.
-                self.failed.emit(str(exc) or type(exc).__name__)
+                self.failed.emit(in_words(exc) or type(exc).__name__)
             else:
                 self.succeeded.emit(result)
 
@@ -760,6 +760,7 @@ if GUI_AVAILABLE:
             self._part_problems: dict[tuple[str, str], str] = {}
             self._offsets: dict[tuple[str, str], Any] = {}      # see surface_offsets
             self._known_files: dict[str, tuple] = {}            # see _file_stamps()
+            self._a_file_is_in_use = False                      # by another program, when it was to be read
             self._changed_sources: list[tuple[str, str]] = []       # see changed_sources
             self._geometry_preview_pending = False
             self._can_draw = False
@@ -1290,7 +1291,7 @@ if GUI_AVAILABLE:
             try:
                 self.save_recipe_path(self._recipe_path)
             except Exception as exc:
-                self._show_error(str(exc))
+                self._show_error(exc)
 
         @Slot()
         def _save_recipe_as(self) -> None:
@@ -1310,7 +1311,7 @@ if GUI_AVAILABLE:
             try:
                 self.save_recipe_path(path)
             except Exception as exc:
-                self._show_error(str(exc))
+                self._show_error(exc)
 
         @Slot()
         def _load_recipe_dialog(self) -> None:
@@ -1334,7 +1335,7 @@ if GUI_AVAILABLE:
             try:
                 self.load_recipe_path(path)
             except Exception as exc:
-                self._show_error(str(exc))
+                self._show_error(exc)
 
         def _confirm_dirty_recipe(self, action: str) -> bool:
             """Offer Save/Discard/Cancel before losing edited recipe state."""
@@ -1346,7 +1347,7 @@ if GUI_AVAILABLE:
                     self._retain_draft()
                     return True
                 except Exception as exc:
-                    self._show_error("Could not retain the Assembly draft: " + str(exc))
+                    self._show_error("Could not retain the Assembly draft: " + in_words(exc))
                     return False
             answer = QMessageBox.warning(
                 self,
@@ -1371,7 +1372,7 @@ if GUI_AVAILABLE:
                 try:
                     self.save_recipe_path(self._recipe_path)
                 except Exception as exc:
-                    self._show_error(str(exc))
+                    self._show_error(exc)
                     return False
             else:
                 self._save_recipe_as()
@@ -1396,7 +1397,7 @@ if GUI_AVAILABLE:
                     self._draft_path, self._recipe_path = Path(path), None
                     self._update_recipe_status()
                 except Exception as exc:
-                    self._show_error(str(exc))
+                    self._show_error(exc)
 
         def request_close(self, parent: QWidget | None = None) -> bool:
             """Return True only when active work and unsaved recipes are resolved."""
@@ -1686,6 +1687,8 @@ if GUI_AVAILABLE:
                 values.base_grim, base_dir=values.base_dir
             )
             body_ready = base_preflight.valid
+            self._a_file_is_in_use = any(IN_USE.rstrip(".") in text for text in (
+                base_preflight.summary, *(text for _part, text in (*ring_problems, *piece_problems, *narrow))))
             self.surface_picker.edit.setPlaceholderText(
                 "Not needed: the body file holds the shape"
                 if base_preflight.embedded_bor else ""
@@ -2044,14 +2047,20 @@ if GUI_AVAILABLE:
             return stamps
 
         def body_files_changed(self) -> bool:
-            """Whether the response or the mesh was saved again under the same name since it was read."""
+            """Whether the response or the mesh was saved again under the same name since it was read.
 
-            return any(self._known_files.get(path, stamp) != stamp for path, stamp in self._file_stamps().items())
+            Also if a file is still to be read, because another program was using it.
+            """
+
+            return self._a_file_is_in_use or any(self._known_files.get(path, stamp) != stamp for path, stamp in self._file_stamps().items())
 
         def _read_body_files_again(self) -> None:
             if self.body_files_changed() and not self.job_is_running():
                 self._known_files = self._file_stamps()
+                modified = self._recipe_dirty
                 self._base_path_changed()
+                self._recipe_dirty = modified       # the vehicle names the same files as before
+                self._update_recipe_status()
 
         def _try_geometry_preview(self) -> None:
             if not self._geometry_preview_pending or self._thread is not None:
@@ -2211,7 +2220,7 @@ if GUI_AVAILABLE:
                     setattr(self.model.values, key, parse_study_samples(control.text()))
                 self._mark_checks_stale()
             except ValueError as exc:
-                self._show_error(str(exc))
+                self._show_error(exc)
 
         def _pull_values(self) -> None:
             for key, control in self.study_fields.items():
@@ -2243,8 +2252,8 @@ if GUI_AVAILABLE:
             # The bar above already says it.
             self.status_label.setVisible(bool(text.strip()) and text != self.next_step_label.text())
 
-        def _show_error(self, text: str) -> None:
-            message = str(text).strip() or "Feature assembly failed."
+        def _show_error(self, problem: Any) -> None:
+            message = in_words(problem).strip() or "Feature assembly failed."
             if message in self.status_label.text():     # it stands there, with what follows from it
                 message = self.status_label.text()
             self.status_changed.emit(message)
@@ -2270,7 +2279,7 @@ if GUI_AVAILABLE:
                     return
                 adapter = coerce_feature_workflow(self._service)
             except Exception as exc:
-                self._show_error(str(exc))
+                self._show_error(exc)
                 return
             self._discovery_paths = (
                 self.model.values.point_locations_csv,
@@ -2465,7 +2474,7 @@ if GUI_AVAILABLE:
                     line_ids=line_ids,
                 )
             except Exception as exc:
-                self._show_error(str(exc))
+                self._show_error(exc)
                 self._refresh_spatial_feature_tree()
                 return
             self._update_spatial_selection_summary()
@@ -2492,7 +2501,7 @@ if GUI_AVAILABLE:
                 ):
                     raise ValueError("Add a part first.")
             except Exception as exc:
-                self._show_error(str(exc))
+                self._show_error(exc)
                 return
             self._known_files = self._file_stamps()
             self._start_operation(
@@ -2510,7 +2519,7 @@ if GUI_AVAILABLE:
                 self._pull_values()
                 adapter = coerce_feature_workflow(self._service)
             except Exception as exc:
-                self._show_error(str(exc))
+                self._show_error(exc)
                 return
             self._known_files = self._file_stamps()
             self._clear_validation_qa(
@@ -2544,7 +2553,7 @@ if GUI_AVAILABLE:
                 self._pull_values()
                 current = self.model.validated_plan_is_current(self._service, verify_sources=True)
             except Exception as exc:
-                self._show_error(str(exc))
+                self._show_error(exc)
                 return
             if current and self._validated_plan_current and not self._saved_output:
                 self.assemble_and_save()
@@ -2586,7 +2595,7 @@ if GUI_AVAILABLE:
                         "accept it before building."
                     )
             except Exception as exc:
-                self._show_error(str(exc))
+                self._show_error(exc)
                 return
             output = _normalized_grim_output_path(
                 self.model.values.output_grim,
@@ -2900,6 +2909,9 @@ if GUI_AVAILABLE:
                     self.validation_qa_label.setText(
                         "The check stopped at the error shown below."
                     )
+            if IN_USE in text:          # a mesh or response is read again at the next return to the window
+                self._known_files = {path: None if Path(path).name in text else stamp
+                                     for path, stamp in self._known_files.items()}
             self._show_error(text)
 
         @Slot()

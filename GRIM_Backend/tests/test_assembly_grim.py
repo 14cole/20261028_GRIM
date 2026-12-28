@@ -46,6 +46,7 @@ try:
         coerce_feature_workflow, format_study_samples, parse_study_samples, preflight_base_grim,
     )
     from GRIM_Backend.assembly.part_dialogs import LineDialog, SolidDialog
+    from GRIM_Backend.assembly.pieces import piece_problem
     from GRIM_Backend.assembly.placed_points import check_points, lay_points, read_points
     from GRIM_Backend.assembly.recipe import (
         read_feature_assembly_recipe, write_feature_assembly_recipe,
@@ -2395,6 +2396,156 @@ class PanelGuidance(BuildFiles):
         self.assertIn("Azimuth: 0 to 150", panel.body_response_summary.text())
         self.assertFalse(panel._validated_plan_current)
 
+    @contextlib.contextmanager
+    def refused(self, *names):
+        """These files can't be opened or replaced: on Windows, when another program shares them with nobody.
+
+        For a folder, no file can be made in it.
+        """
+        opened, replaced, held = open, os.replace, {str(self.dir / name) for name in names}
+
+        def refuse(file, *given, **more):
+            if held & {str(file), os.path.dirname(str(file))}:
+                raise PermissionError(13, "Permission denied", str(file))
+            return opened(file, *given, **more)
+
+        def keep(source, target):
+            if str(target) in held:
+                raise PermissionError(13, "Access is denied", str(source), None, str(target))
+            return replaced(source, target)
+        with mock.patch("builtins.open", refuse), mock.patch("io.open", refuse), mock.patch("os.replace", keep):
+            yield
+
+    @contextlib.contextmanager
+    def shut(self, folder):
+        """Without rights to this folder: its files can't be opened, and not even be looked for."""
+        def refuse(function):
+            def call(file, *given, **more):
+                if os.path.dirname(str(file)) == str(self.dir / folder):
+                    raise PermissionError(13, "Permission denied", str(file))
+                return function(file, *given, **more)
+            return call
+        with mock.patch("builtins.open", refuse(open)), mock.patch("io.open", refuse(open)), \
+                mock.patch("os.stat", refuse(os.stat)):
+            yield
+
+    def back_in_the_window(self, window=None):
+        QApplication.sendEvent(window or self.panel, QEvent(QEvent.Type.WindowActivate))
+        self.wait()
+
+    def test_a_file_that_another_program_uses_is_read_later(self):
+        panel, in_use, back_in_the_window = self.panel, self.refused, self.back_in_the_window
+        self.body_and_mesh()
+        self.add_seam()
+        self.add_button()
+        said = lambda name: f"{name} can't be opened now. Another program may be using it."
+        # The body is read when it was saved again, and once more after the other program is done.
+        self.body("body.grim", np.arange(0.0, 180.0, 30.0))
+        with in_use("body.grim"):
+            back_in_the_window()
+            self.assertEqual(self.next_step, f"1 thing left: {said('body.grim')}")
+        back_in_the_window()
+        self.assertEqual(self.next_step, "Ready to build.")
+        self.assertIn("Azimuth: 0 to 150", panel.body_response_summary.text())
+        # So is the mesh, and the view has the new one.
+        length = lambda: np.ptp(np.asarray(self.workspace.scene_model.bounds())[:, 1])
+        before = length()
+        write_stl(self.dir / "box.stl", box() * [1.0, 1.5, 1.0])
+        with in_use("box.stl"):
+            for _twice in range(2):
+                back_in_the_window()
+                self.assertEqual((panel.status_label.text(), length()), (said("box.stl"), before))
+        back_in_the_window()
+        self.assertEqual(panel.status_label.text(), "")
+        self.assertAlmostEqual(length(), 1.5 * before)
+        # So is a response of a 3-D part. A check says the same of any file.
+        piece = dict(name="inlet", response=str(self.dir / "body.grim"), enabled=True)
+        with in_use("body.grim"):
+            os.utime(self.dir / "body.grim", (1.0e9, 1.0e9))
+            self.assertEqual(piece_problem(piece) + ".", said("body.grim"))
+        self.assertEqual(piece_problem(piece), "")
+        for name in ("seam.grim", "button.grim"):
+            with in_use(name):
+                panel.preview_button.click()
+                self.wait()
+                self.assertEqual(panel.status_label.text(), said(name))
+        panel.preview_button.click()
+        self.wait()
+        self.assertEqual(panel.status_label.text(), "")
+
+    def test_a_file_in_use_or_a_closed_folder_is_named(self):
+        """Where parts are added or dropped, where the vehicle is saved, and where the result goes."""
+        panel = self.panel
+        self.body_and_mesh()
+        said = lambda name: f"{name} can't be opened now. Another program may be using it."
+        dialog = LineDialog(type(panel.base_picker), panel.add_line, panel.look_at_lines, units="meters")
+        self.addCleanup(dialog.deleteLater)
+        self.pick(dialog.pickers["response"], self.dir / "seam.grim")
+        self.units(panel.coordinate_units)
+        csv_file = self.seam_csv("edge.csv")
+        with self.refused("edge.csv"):
+            self.pick(dialog.csv, csv_file)
+            self.assertEqual(dialog.check.text(), said("edge.csv"))
+            self.drop("edge.csv")
+            self.assertEqual(panel.status_label.text(), said("edge.csv"))
+        self.back_in_the_window(dialog)
+        self.assertNotIn("edge.csv", dialog.check.text())
+        with self.refused("edge.csv"):
+            dialog.accept()
+            self.assertEqual(dialog.problem.text(), said("edge.csv"))
+        with self.refused("seam.grim"):
+            before = panel.model.values.base_grim
+            self.drop("seam.grim")              # it is not known what it is, and not taken as the body
+            self.assertEqual((panel.status_label.text(), panel.model.values.base_grim), (said("seam.grim"), before))
+        dialog.accept()
+        self.wait()
+        self.assertEqual(panel.vehicle_parts()[-1].name, "edge")
+        panel.save_recipe_path(self.dir / "study.assembly.json")
+        with self.refused("study.assembly.json"):
+            panel.save_recipe_button.click()
+            self.assertEqual(panel.status_label.text(), said("study.assembly.json"))
+        closed = self.dir / "closed"
+        closed.mkdir()
+        panel.output_picker.set_path(str(closed / "vehicle.grim"))
+        panel.output_picker.editing_finished.emit()
+        with self.refused("closed"):
+            panel.build_button.click()
+            self.wait()
+        self.assertEqual(panel.status_label.text(), f"GRIM can't write to {closed}. Choose another folder.")
+
+    def test_a_folder_without_rights_does_not_lock_the_tab(self):
+        """Such as that of a colleague: a check ends, and says which file it is about."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        theirs = self.dir / "theirs"
+        theirs.mkdir()
+        shutil.copy(self.dir / "box.stl", theirs)
+        self.pick(panel.surface_picker, theirs / "box.stl")
+        self.assertEqual(self.next_step, "Ready to build.")
+        with self.shut("theirs"):
+            panel.preview_button.click()
+            self.wait()
+            self.assertFalse(panel.job_is_running())
+            self.assertEqual(panel.status_label.text(), "box.stl can't be opened now. Another program may be using it.")
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.assertEqual(self.next_step, "Ready to build.")
+
+    def test_a_saved_vehicle_stays_saved_when_its_body_is_solved_again(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        panel.save_recipe_path(self.dir / "study.assembly.json")
+        for modified in (False, True):
+            if modified:
+                panel.shadow.click()
+                self.wait()
+            self.body("body.grim", np.arange(0.0, 180.0, 30.0 if modified else 60.0))
+            write_stl(self.dir / "box.stl", box() * [1.0, 1.5 if modified else 1.25, 1.0])
+            QApplication.sendEvent(panel, QEvent(QEvent.Type.WindowActivate))
+            self.wait()
+            self.assertEqual(panel._recipe_dirty, modified)
+
     def test_a_changed_csv_is_read_again(self):
         """The vehicle keeps the points that were read; it tells when the CSV has others now."""
         panel = self.panel
@@ -4397,6 +4548,9 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(self.canvas.display_units, "Inches")
         self.units(self.panel.coordinate_units, "millimeters")
         self.assertEqual(self.canvas.display_units, "Millimeters")
+        self.assertTrue(self.panel.clear_all())
+        self.assertEqual((self.panel.coordinate_units.currentData(), self.canvas.display_units), ("inches", "Inches"))
+        self.units(self.panel.coordinate_units, "millimeters")
         choices = {action.data(): action for action in self.workspace.unit_choices.actions()}
         self.assertEqual([name for name, action in choices.items() if action.isChecked()], ["Millimeters"])
         choices["Feet"].trigger()
@@ -4433,11 +4587,15 @@ class PanelGuidance(BuildFiles):
         box = self.panel.skin_tol
         self.assertEqual(box.text(), "0.0394 in")
         self.assertAlmostEqual(box.value() * 0.0254, 1.0e-3, places=13)
-        for typed, value, shown in (("0.02", 0.02, "0.02 in"), ("1", 1.0, "1 in"), ("0", 0.0, "0 in")):
+        QTest.keyClick(box, Qt.Key.Key_Return)      # without typing anything
+        self.assertAlmostEqual(box.value() * 0.0254, 1.0e-3, places=13)
+        for typed, value, shown in (("0.02", 0.02, "0.02 in"), ("1", 1.0, "1 in"), ("0", 0.0, "0 in"),
+                                    ("0.00012", 0.00012, "0.0001 in"), ("0.12345678", 0.12345678, "0.1235 in")):
             box.lineEdit().selectAll()
             QTest.keyClicks(box.lineEdit(), typed)
-            QTest.keyClick(box, Qt.Key.Key_Return)
-            self.assertEqual((box.value(), box.text()), (value, shown))
+            for _once_more in range(2):
+                QTest.keyClick(box, Qt.Key.Key_Return)
+                self.assertEqual((box.value(), box.text()), (value, shown))
 
 
 if __name__ == "__main__":
