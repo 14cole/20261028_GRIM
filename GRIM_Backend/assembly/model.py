@@ -417,7 +417,7 @@ def format_study_samples(samples) -> str:
     return ", ".join(f"{value:.12g}" for value in samples)
 
 
-from GRIM_Backend.assembly.gaps import normalize_rings, ring_files, ring_problem
+from GRIM_Backend.assembly.gaps import as_sentence, normalize_rings, ring_files, ring_problem
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files, piece_problem
 from GRIM_Backend.assembly.values import (
     DamagedResponse,
@@ -1838,11 +1838,11 @@ class FeatureAssemblyFormModel:
         for ring in normalize_rings(values.rings):
             problem = ring["enabled"] and ring_problem(ring, base_dir=values.base_dir)
             if problem:
-                raise ValueError(problem[0].upper() + problem[1:] + ".")
+                raise ValueError(as_sentence(problem))
         for piece in normalize_pieces(values.pieces):
             problem = piece["enabled"] and self.piece_problem(piece)
             if problem:
-                raise ValueError(problem[0].upper() + problem[1:] + ".")
+                raise ValueError(as_sentence(problem))
         if not _clean_path(values.output_grim):
             raise ValueError("Choose an output GRIM file.")
 

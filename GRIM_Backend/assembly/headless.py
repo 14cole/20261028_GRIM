@@ -308,12 +308,22 @@ class Vehicle:
         """Build the vehicle into ``output`` and save it beside that as ``.assembly.json``.
 
         ``options`` are those of ``run_recipe``. Returns its result, with the paths of the vehicle and
-        of the file with the parts alone.
+        of the file with the parts alone. A build that fails leaves the files of an earlier one as they were.
         """
 
         output = Path(output).expanduser().resolve()
         output = output if output.suffix.lower() == ".grim" else output.with_name(output.name + ".grim")
-        return run_recipe(self.save(output.with_suffix(".assembly.json"), output=output), **options)
+        files = [output.with_suffix(f".assembly.{end}") for end in ("json", "points.csv", "lines.csv")]
+        earlier = [file.read_bytes() if file.is_file() else None for file in files]
+        try:
+            return run_recipe(self.save(files[0], output=output), **options)
+        except BaseException:
+            for file, content in zip(files, earlier):
+                if content is not None:
+                    file.write_bytes(content)
+                elif file.is_file():
+                    file.unlink()
+            raise
 
 
 def _emit(prepared: PreparedRecipe, *, stream=None) -> None:
