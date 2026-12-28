@@ -1,0 +1,18 @@
+diff --git a/GRIM_Backend/po/entries.py b/GRIM_Backend/po/entries.py
+index e876e2b0..96d4fdc1 100644
+--- a/GRIM_Backend/po/entries.py
++++ b/GRIM_Backend/po/entries.py
+@@ -536,8 +536,11 @@ class MaterialList(QWidget):
+         self.painted.emit()
+ 
+     def show_all(self):
+-        for key in self.hidden():
+-            self.show_line(key, True)
++        shut, self._hidden = self._hidden, set()
++        for key in shut:
++            self._draw_eye(key)
++        if shut:
++            self.painted.emit()             # once, as the lines may be others after it
+ 
+     def hidden(self):
+         """The keys of the lines that the view leaves out."""

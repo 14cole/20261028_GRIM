@@ -784,7 +784,8 @@ def random_(count):
             say(False, f"step {step}: {error}: {now} | {panel.next_step_label.text()} | {panel.status_label.text()} | enabled {panel.build_button.isEnabled()} | thread {panel._thread} | {dataset_names()[-2:]}")
             break
         except RuntimeError as error:
-            missing = 'elevation' in str(error) and not now['one_sided']
+            # The file of a part that stands on the skin names its looks by azimuth.
+            missing = not now['one_sided'] and ('azimuths 0 to 180 deg' if lies and now['stand'] else 'elevations -90 to 90 deg') in str(error)
             if not missing:
                 say(False, f'step {step}: {now} {str(error)[:300]}')
             refused += 1
