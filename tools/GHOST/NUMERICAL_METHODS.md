@@ -1044,7 +1044,7 @@ Mirror images of points and lines are described with the
 estimate from a mesh with the [PO Solver tab](../../GRIM_Backend/docs/PO_SOLVER_METHOD.md). Both are
 calculated in `GRIM_Backend`, with the fields and solvers of GHOST.
 
-### Conversion and historical compatibility
+### Conversion
 
 `SeamCoefficients.convention` defaults to `native_2d_B`. Native 2-D file loaders
 require the current B convention. For analytic or preconverted electric-line
@@ -1055,18 +1055,11 @@ normalization. It does not rotate local polarizations into the radar basis.
 
 Low-level and public field APIs use `psi_tm_deg=None, psi_te_deg=None` for
 automatic conversion. Explicit numbers remain absolute rotations of the
-supplied coefficients, so historical calls with 166.9/-9.2 reproduce their
-previous behavior. To apply separate empirical calibration, first convert
+supplied coefficients. To apply separate empirical calibration, first convert
 with `as_electric_line()`, then supply the residual TM/TE rotations. Automatic
 conversion and explicit conversion agree for co-pol and cross-pol fields.
 
-GUI assemblies use the native 180/0 preset. The legacy empirical preset
-remains available. Recipe version 7 introduced these defaults, version 8
-adds the nose azimuth of the body data, version 9 added wings as parts, which are gone
-again, version 10 sets the fade toward edge-on to 0, and version 13 holds how far the body is
-turned from the mesh in place of the nose azimuth. Versions 5 to 9 keep a fade of 10 degrees where they state none.
-Loading version 5 or 6 preserves explicit settings and materializes missing settings
-as historical 166.9/-9.2, with a visible compatibility notice. Saved output
+GUI assemblies use the native 180/0 preset and no fade toward edge-on. Saved output
 provenance records each line's input coefficient convention and applied angles.
 
 ## Certification

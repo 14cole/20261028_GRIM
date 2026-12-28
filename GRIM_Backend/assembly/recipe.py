@@ -6,14 +6,13 @@ from __future__ import annotations
 
 from GRIM_Backend.assembly.gaps import RING_FILES, normalize_rings, ring_files
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files
-from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_point_sources, normalize_response_settings, parse_body_turn, LEGACY_LINE_RESPONSE_DEFAULTS, VERSION_9_LINE_RESPONSE_DEFAULTS
+from GRIM_Backend.assembly.values import FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, normalize_point_sources, normalize_response_settings, parse_body_turn
 
 import json
 import os
 from pathlib import Path
 import tempfile
 from typing import Any, Mapping
-import zipfile
 
 
 def _recipe_target_path(value: str | Path) -> Path:
@@ -303,36 +302,6 @@ def _recipe_id_set(value: Any, label: str) -> set[str]:
         )
     return result
 
-def _turn_of_an_earlier_vehicle(values: FeatureAssemblyValues, nose: Any) -> tuple[float | None, bool]:
-    """The body's turn that builds a vehicle as before version 13, and whether nobody entered it.
-
-    ``nose`` is the azimuth of the mesh's +y axis in the body's file. If it was left blank it was 0,
-    unless the file says it, and a file with the axes of the mesh has it at 90. What the file says
-    in its parts or its history did not count.
-    """
-    from GRIM_Backend.assembly.calculation.body_axes import (
-        MESH_AXES_AZIMUTH_DEG, recorded_azimuth_of_file, turn_from_mesh,
-    )
-
-    entered = parse_body_turn(nose)
-    if entered is not None:
-        return turn_from_mesh(entered), False
-
-    def recorded(path, **which):
-        try:
-            return recorded_azimuth_of_file(path, **which)
-        except (OSError, ValueError, KeyError, zipfile.BadZipFile):
-            return None
-
-    if (not values.base_grim or not Path(values.base_grim).is_file()
-            or recorded(values.base_grim, parts=False) is not None or recorded(values.base_grim) == 0.0):
-        return None, False
-    counts = (values.point_locations_csv or values.line_locations_csv
-              or any(ring["enabled"] for ring in values.rings)
-              or any(piece["enabled"] and recorded(piece["response"]) is not None for piece in values.pieces))
-    return (-MESH_AXES_AZIMUTH_DEG, True) if counts else (None, False)
-
-
 def read_feature_assembly_recipe(
     path: str | Path,
 ) -> LoadedFeatureAssemblyRecipe:
@@ -361,10 +330,10 @@ def read_feature_assembly_recipe(
             f"Not a {FEATURE_RECIPE_SCHEMA!r} Assembly recipe."
         )
     version = payload.get("version")
-    if type(version) is not int or version not in range(5, FEATURE_RECIPE_VERSION + 1):
+    if type(version) is not int or version != FEATURE_RECIPE_VERSION:
         raise ValueError(
-            f"Unsupported Assembly recipe version {version!r}; this GRIM build "
-            f"supports versions 5 to {FEATURE_RECIPE_VERSION}."
+            f"{source.name} was saved by another version of GRIM (recipe version {version!r}, and this one "
+            f"reads {FEATURE_RECIPE_VERSION}). Put the vehicle together again."
         )
     name = payload.get("name")
     variant = payload.get("variant")
@@ -398,6 +367,16 @@ def read_feature_assembly_recipe(
         "line_datasets",
         "excluded_point_placement_ids",
         "excluded_line_ids",
+        "point_response_settings",
+        "line_response_settings",
+        "study_frequencies_ghz",
+        "study_azimuths_deg",
+        "study_elevations_deg",
+        "body_turn_deg",
+        "rings",
+        "pieces",
+        "point_sources",
+        "line_sources",
     }
     missing = sorted(required - set(raw_values))
     if missing:
@@ -464,24 +443,10 @@ def read_feature_assembly_recipe(
     line_paths = _recipe_string_mapping(
         raw_values["line_datasets"], "line_datasets"
     )
-    line_settings = raw_values.get("line_response_settings", {})
-    # Old recipes used empirical phase offsets and a fade toward edge-on looks,
-    # even if no response settings were saved. Write those values out, so that a
-    # saved vehicle keeps its result under today's defaults.
-    if version < 10:
-        if not isinstance(line_settings, Mapping) or any(
-            not isinstance(item, Mapping) for item in line_settings.values()
-        ):
-            raise ValueError("Line response settings must map IDs to objects.")
-        earlier = LEGACY_LINE_RESPONSE_DEFAULTS if version < 7 else VERSION_9_LINE_RESPONSE_DEFAULTS
-        line_settings = {
-            dataset_id: {**earlier, **line_settings.get(dataset_id, {})}
-            for dataset_id in set(line_paths) | set(line_settings)
-        }
     recipe_dir = source.parent
     values = FeatureAssemblyValues(
-        point_response_settings=normalize_response_settings(raw_values.get("point_response_settings", {}), "point"),
-        line_response_settings=normalize_response_settings(line_settings, "line"),
+        point_response_settings=normalize_response_settings(raw_values["point_response_settings"], "point"),
+        line_response_settings=normalize_response_settings(raw_values["line_response_settings"], "line"),
         base_grim=_recipe_absolute_path(raw_values["base_grim"], recipe_dir=recipe_dir),
         output_grim=_recipe_absolute_path(raw_values["output_grim"], recipe_dir=recipe_dir),
         coordinate_units=coordinate_units,
@@ -500,8 +465,8 @@ def read_feature_assembly_recipe(
         skin_phase_tol_deg=phase_tol,
         normal_tol_deg=normal_tol,
         allow_legacy_base_metadata=raw_values["allow_legacy_base_metadata"],
-        **{key: parse_study_samples(raw_values.get(key)) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
-        body_turn_deg=parse_body_turn(raw_values.get("body_turn_deg")),
+        **{key: parse_study_samples(raw_values[key]) for key in ("study_frequencies_ghz", "study_azimuths_deg", "study_elevations_deg")},
+        body_turn_deg=parse_body_turn(raw_values["body_turn_deg"]),
         require_feature_manifests=raw_values["require_feature_manifests"],
         require_body_mesh_certification=raw_values["require_body_mesh_certification"],
         base_dir=None,
@@ -521,32 +486,25 @@ def read_feature_assembly_recipe(
             raw_values["excluded_line_ids"], "excluded_line_ids"
         ),
         rings=_with_ring_paths(
-            raw_values.get("rings", []),
+            raw_values["rings"],
             lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
         ),
         pieces=_with_piece_paths(
-            raw_values.get("pieces", []),
+            raw_values["pieces"],
             lambda path: _recipe_absolute_path(path, recipe_dir=recipe_dir),
         ),
         **{key: {
             name: {**source, "path": _recipe_absolute_path(source["path"], recipe_dir=recipe_dir)}
-            for name, source in normalize_point_sources(raw_values.get(key, {})).items()
+            for name, source in normalize_point_sources(raw_values[key]).items()
         } for key in ("point_sources", "line_sources")},
     )
-
-    kept_turn = None
-    if version < 13:
-        values.body_turn_deg, kept = _turn_of_an_earlier_vehicle(values, raw_values.get("nose_azimuth_deg"))
-        kept_turn = values.body_turn_deg if kept else None
 
     current_sources = {
         (role, dataset_id): path_value
         for role, dataset_id, path_value in _recipe_source_items(values)
     }
     warnings: list[str] = []
-    if version < 7 and line_settings:
-        warnings.append("Historical line phase settings were preserved (legacy defaults TM 166.9°, TE -9.2°). New assemblies use native TM 180°, TE 0°; review the response model to change this recipe.")
-    raw_manifest = payload.get("source_manifest", [])
+    raw_manifest = payload.get("source_manifest")
     if not isinstance(raw_manifest, list):
         raise ValueError("Assembly recipe source_manifest must be a list.")
     seen_manifest_keys: set[tuple[str, str | None]] = set()
@@ -564,8 +522,6 @@ def read_feature_assembly_recipe(
                 "Assembly recipe source_manifest contains a blank or duplicate role."
             )
         seen_manifest_keys.add(key)
-        if role == "wing_section":      # of a wing that is left out
-            continue
         current_path = current_sources.get(key)
         if not current_path:
             warnings.append(f"{role}: referenced source is no longer configured")
@@ -612,9 +568,4 @@ def read_feature_assembly_recipe(
         variant=variant.strip(),
         values=values,
         source_warnings=tuple(warnings),
-        wings_left_out=tuple(
-            str(wing.get("name", "Wing")) for wing in raw_values.get("wings") or ()
-            if isinstance(wing, Mapping) and wing.get("enabled", True)
-        ),
-        kept_turn_deg=kept_turn,
     )

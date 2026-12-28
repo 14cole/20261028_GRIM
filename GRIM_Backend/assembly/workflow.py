@@ -5,9 +5,8 @@ from pathlib import Path
 
 class AssemblyWorkflowMixin:
     def create_variant_path(self, path, name):
-        from GRIM_Backend.assembly.panel import (
-            write_feature_assembly_recipe, _features_only_grim_output_path, _recipe_target_path,
-        )
+        from GRIM_Backend.assembly.model import _features_only_grim_output_path
+        from GRIM_Backend.assembly.recipe import _recipe_target_path, write_feature_assembly_recipe
         if self.job_is_running():
             raise ValueError('Wait for the current assembly operation before creating a variant.')
         name = str(name).strip()

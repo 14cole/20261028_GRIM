@@ -12,7 +12,7 @@ from unittest import mock
 import numpy as np
 
 from GRIM_Backend.assembly.calculation import workflow
-from GRIM_Backend.assembly.calculation.body_axes import recorded_azimuth_of_file
+from GRIM_Backend.assembly.calculation.body_axes import recorded_azimuth
 from GRIM_Backend.assembly.pieces import piece_problem
 from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, part_cut
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
@@ -1316,10 +1316,10 @@ class PlacedParts(BuildFiles):
             self.built("x,y,z\n0,0.2,0.1\n", box(), "low.grim")
         with self.assertRaisesRegex(ValueError, "holds elevations 10 to 90 deg, but the radar also sees this part at 0 deg"):
             self.built("x,y,z\n0,0.2,0.1\n", box(), "high.grim")
-        # One that states the frame of a placed part, such as an older one, is taken as before.
+        # One that states the frame of a placed part is taken as it is.
         write_point_response(self.dir / "handed.grim", handed_point_response(5.0, 5.0, 0.01, GHZ))
-        older, now = fields.prepare_point_pattern(str(self.dir / "handed.grim")), load_placed_response(self.dir / "handed.grim")
-        np.testing.assert_allclose(now.amplitude, older.amplitude, atol=1e-12)
+        wanted, taken = fields.prepare_point_pattern(str(self.dir / "handed.grim")), load_placed_response(self.dir / "handed.grim")
+        np.testing.assert_allclose(taken.amplitude, wanted.amplitude, atol=1e-12)
 
 
 class MirrorImages(BuildFiles):
@@ -1426,15 +1426,16 @@ class MirrorImages(BuildFiles):
         # Each axis gives another one.
         for first, second in itertools.combinations(images[:3], 2):
             self.assertGreater(np.abs(first - second).max(), 0.1 * np.abs(first).max())
-        # Points and lines can have axes of their own, and older vehicles say true for x.
+        # Points and lines can have axes of their own.
         self.assertEqual(plan.feature_provenance["line_response_settings"]["seam"]["mirror"], "z")
         shown = workflow.prepare_feature_input_preview(
             point_locations_csv=self.dir / "points.csv", line_locations_csv=self.dir / "lines.csv",
             coordinate_units="meters", mirrored_point_datasets={"cavity": "y"}, mirrored_line_datasets={"seam": "z"})
         np.testing.assert_allclose(shown.point_locations_cad_m["cavity"], np.array(skin(0.1, 0.15)) * [[1, 1, 1], [1, -1, 1]])
         np.testing.assert_allclose(shown.line_paths_cad_m["seam"]["gap (mirror)"], np.array(path)[::-1] * [1, 1, -1])
-        _field, plan = self.build(point_response_settings={"cavity": {"mirror": True}})
-        self.assertEqual(plan.feature_provenance["point_response_settings"]["cavity"]["mirror"], "x")
+        for other in (True, "w"):
+            with self.assertRaisesRegex(ValueError, "'cavity' mirror must be x, y or z, or false"):
+                self.build(point_response_settings={"cavity": {"mirror": other}})
 
     def test_what_the_build_records(self):
         _field, plan = self.build(**self.MIRROR)
@@ -1902,30 +1903,6 @@ class LineSampling(BuildFiles):
 
 
 class FullBuild(BuildFiles):
-    def test_a_body_from_the_former_line_expansion_page_keeps_its_attitude(self):
-        azimuths = np.arange(0.0, 90.0, 20.0)
-        record = dict(schema="ghost.assembly.line-expansion.v1",
-                      body_attitude_deg=dict(axis_az_deg=90.0, axis_el_deg=0.0, roll_deg=0.0),
-                      body_attitude_source=dict(axis_az_deg="assumed", axis_el_deg="given", roll_deg="given"),
-                      radar_grid_deg=dict(azimuths=list(azimuths), elevations=[-20.0, 0.0, 20.0]))
-
-        def state(grid):
-            def change(payload):
-                payload["line_expansion_provenance_json"] = np.asarray(json.dumps(dict(record, radar_grid_deg=grid)))
-            return change
-
-        plain = self.body("plain.grim", azimuths)
-        self.assertEqual(self.plan(plain).radar_grid["axis_az_deg"], 0.0)
-        body = self.rewrite(plain, "expanded.grim", state(record["radar_grid_deg"]))
-        plan = self.plan(body)
-        self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0)
-        self.assertIn("was an assumption in Line Expansion (axis_az_deg)", " ".join(plan.validation_warnings))
-        with self.assertRaisesRegex(ValueError, "conflicts with the recorded Line Expansion body attitude"):
-            self.plan(body, nose_azimuth_deg=20.0)
-        moved = self.rewrite(plain, "moved.grim", state(dict(azimuths=[5.0], elevations=[0.0])))
-        with self.assertRaisesRegex(ValueError, "cannot be verified"):
-            self.plan(moved)
-
     def test_nose_azimuth_places_features_in_the_body_frame(self):
         nose_first = np.arange(0.0, 360.0, 45.0)
         reference = self.features(self.plan(self.body("nose.grim", nose_first), "a.grim"))
@@ -1986,12 +1963,12 @@ class FullBuild(BuildFiles):
                                    (source.coherent_subtract(offset_db(source, -3.0)), azimuth),
                                    (shift_dataset(source, azimuth_degrees=30.0), None)):
                 change.save(str(self.dir / "changed.grim"))
-                self.assertEqual(recorded_azimuth_of_file(self.dir / "changed.grim"), wanted)
+                self.assertEqual(recorded_azimuth(load(self.dir / "changed.grim")), wanted)
         # A build was told how they lie after a shift, and the history still has what was before.
         shift_dataset(ghost, azimuth_degrees=30.0).save(str(self.dir / "shifted.grim"))
         workflow.execute_feature_assembly(self.plan(self.dir / "shifted.grim", "told.grim", nose_azimuth_deg=30.0))
         self.assertIn("axis_az=0 axis_el=0", str(load(self.dir / "told.grim")["history"]))
-        self.assertEqual(recorded_azimuth_of_file(self.dir / "told.grim"), 30.0)
+        self.assertEqual(recorded_azimuth(load(self.dir / "told.grim")), 30.0)
 
     def test_halves_that_are_joined_in_plotting(self):
         """That drops the records of the builds, so the history has to say how the azimuths lie."""
@@ -2010,7 +1987,7 @@ class FullBuild(BuildFiles):
                 join_datasets(crop_dataset(vehicle, azimuth_range=(first, first + 150.0)),
                               crop_dataset(vehicle, azimuth_range=(first + 180.0, last))).save(str(self.dir / "joined.grim"))
                 self.assertNotIn("feature_provenance_json", load(self.dir / "joined.grim"))
-                self.assertEqual(recorded_azimuth_of_file(self.dir / "joined.grim"), azimuth)
+                self.assertEqual(recorded_azimuth(load(self.dir / "joined.grim")), azimuth)
                 plan = self.plan(self.dir / "joined.grim", "second.grim")
                 self.assertEqual(plan.radar_grid["axis_az_deg"], 90.0 if azimuth is None else azimuth)
                 self.assertEqual(asks in str([text for text in plan.validation_warnings
@@ -2049,20 +2026,6 @@ class FullBuild(BuildFiles):
                 self.assertEqual("first.grim is taken as turned by -60 deg from the mesh, as entered." in told,
                                  entered is None and bool(first))
                 self.assertEqual("Enter the same turn for the body" in told, entered is not None or not first)
-
-        # Earlier versions assumed that +y is at azimuth 0.
-        def earlier(payload):
-            records = json.loads(str(payload["feature_provenance_json"]))
-            record = records[-1] if isinstance(records, list) else records
-            record["details"]["nose_azimuth_source"] = "assumed"
-            del record["details"]["body_counts_as_phi"]
-            payload["feature_provenance_json"] = json.dumps(records)
-
-        for first, azimuth in (({}, 0.0), (none, 90.0)):
-            plan = self.plan(self.rewrite(built(silent, nose_azimuth_deg=0.0, **first)[0], "earlier.grim", earlier))
-            self.assertEqual(plan.radar_grid["axis_az_deg"], azimuth)
-            self.assertEqual("earlier.grim holds parts that were placed with it turned by -90 deg from the mesh, so this "
-                             "build takes it so too. That was assumed" in str(plan.validation_warnings), azimuth == 0.0)
 
     def test_messages_that_ask_for_nothing_are_told_apart(self):
         # The body is only sampled every 90 deg, and does not say how it lies on the mesh.

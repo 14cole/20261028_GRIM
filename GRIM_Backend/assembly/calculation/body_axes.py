@@ -75,28 +75,25 @@ def rests_on_an_assumption(payload):
     return _assumed(build) and not build["details"].get("body_counts_as_phi")
 
 
-def recorded_azimuth(payload, *, parts=True):
+def recorded_azimuth(payload):
     """The azimuth of the mesh's +y axis as far as the file itself says so, else None.
 
     The PO solver records it, a finished vehicle has it with its parts, and GHOST writes it into
     the history. What moves the azimuths leaves these entries stale, and then they don't count.
     The last build of a vehicle read or was told the others, so it has the last word. If it only
     assumed it and placed nothing by that, the file says nothing. Neither does a file that says
-    two different things. ``parts=False`` leaves out the builds and the history, as saved vehicles
-    before version 13 did.
+    two different things.
     """
     from GRIM_Backend.po.calculation.mesh_estimate import nose_azimuth_of
-    from ghost_backend.assembly.fields import recorded_line_expansion_attitude, same_body_angle
+    from ghost_backend.assembly.fields import same_body_angle
 
-    build = _last_build(payload) if parts else {}
+    build = _last_build(payload)
     if "vehicle_attitude_deg" in build:
         return next(iter(attitudes_of_parts([build])), None)
     said = []
     if (solved := nose_azimuth_of(payload)) is not None:
         said.append(float(solved))
-    if (expansion := recorded_line_expansion_attitude(payload)) is not None:
-        said.append(float(expansion[0]["axis_az_deg"]))
-    if parts and _azimuths_are_as_written(payload):
+    if _azimuths_are_as_written(payload):
         for azimuth, *others in _WRITTEN_ATTITUDE.findall(str(payload.get("history", ""))):
             try:
                 if not any(float(value) for value in others):
@@ -106,18 +103,6 @@ def recorded_azimuth(payload, *, parts=True):
     if not said or any(not same_body_angle("axis_az_deg", said[0], other) for other in said[1:]):
         return None
     return said[0]
-
-
-def recorded_azimuth_of_file(path, *, parts=True):
-    """:func:`recorded_azimuth` of a saved file, without reading its samples."""
-
-    from ghost_backend.assembly.fields import load_body_requested_radar_grid
-
-    grid = load_body_requested_radar_grid(str(path))
-    if grid is not None:
-        return float(grid["axis_az_deg"])
-    with np.load(str(path), allow_pickle=False) as archive:
-        return recorded_azimuth({key: archive[key] for key in archive.files if not key.startswith("rcs")}, parts=parts)
 
 
 # What GHOST writes when it adds parts to a body.

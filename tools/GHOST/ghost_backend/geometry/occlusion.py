@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Self-contained STL body-shadowing (geometric occlusion) for feature placement."""
 
-import inspect
 import struct
 import threading
 from typing import Callable, Optional
@@ -28,35 +27,6 @@ def _unpack_little_endian(packed):
     bits = np.unpackbits(packed, axis=-1).reshape(packed.shape + (8,))
     shape = packed.shape[:-1] + (packed.shape[-1] * 8,)
     return bits[..., ::-1].reshape(shape)
-
-
-def visible_query_adapter(occluder):
-    """Bind the visibility-query signature once.
-
-    Support visible(points, direction) and the bounded-query controls exposed by the
-    native Occluder.
-    """
-
-    visible = getattr(occluder, "visible", None)
-    if not callable(visible):
-        raise TypeError("occluder must expose callable visible(points, direction).")
-    try:
-        parameters = inspect.signature(visible).parameters.values()
-    except (TypeError, ValueError):
-        accepts_cancel = False
-    else:
-        accepts_cancel = any(
-            parameter.name == "cancel_check"
-            or parameter.kind == inspect.Parameter.VAR_KEYWORD
-            for parameter in parameters
-        )
-    if accepts_cancel:
-        return lambda points, direction, cancel_check=None: visible(
-            points, direction, cancel_check=cancel_check
-        )
-    return lambda points, direction, cancel_check=None: visible(
-        points, direction
-    )
 
 
 def read_stl(path: 'str') -> 'np.ndarray':

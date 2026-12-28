@@ -43,7 +43,7 @@ from GRIM_Backend.assembly.model import (
 from GRIM_Backend.assembly.gaps import response_traits
 from GRIM_Backend.assembly.pieces import piece_name
 from GRIM_Backend.assembly.recipe import read_feature_assembly_recipe, write_feature_assembly_recipe
-from GRIM_Backend.assembly.values import MIRROR_AXES, FeatureAssemblyValues, kept_turn_text, normalize_response_settings
+from GRIM_Backend.assembly.values import MIRROR_AXES, FeatureAssemblyValues, normalize_response_settings
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.geometry.surface import is_surface_file
 
@@ -96,11 +96,6 @@ def prepare_recipe(
     """Load, validate and authoritatively prepare one recipe. Publishes nothing."""
 
     loaded = read_feature_assembly_recipe(recipe_path)
-    if loaded.wings_left_out:
-        raise ValueError(
-            f"{Path(loaded.path).name} was saved with a wing part ({', '.join(loaded.wings_left_out)}). A wing "
-            "belongs in the body's mesh. Open the vehicle in the Assembly tab, check it and save it again."
-        )
     model = FeatureAssemblyFormModel(loaded.values)
     adapter = coerce_feature_workflow(
         load_service(backend_path) if service is None else service
@@ -147,9 +142,7 @@ def prepare_recipe(
         service=adapter,
         plan=plan,
         # A placement left out by a name that the CSV no longer has is built again.
-        source_warnings=(*(loaded.source_warnings or ()),
-                         *(() if loaded.kept_turn_deg is None else (kept_turn_text(loaded.kept_turn_deg),)),
-                         *getattr(model, "membership_advisories", ())),
+        source_warnings=(*loaded.source_warnings, *getattr(model, "membership_advisories", ())),
         validation_warnings=warnings,
         review_required=review and bool(warnings),
         # A strict profile asks for everything to be read and accepted.
@@ -453,7 +446,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "features_only_output_published": bool(
                     dispatch.features_only_output_published
                 ),
-                "reused_validated_plan": bool(dispatch.reused_validated_plan),
                 "plan_sha256": prepared.plan_sha256,
                 "source_warnings": list(prepared.source_warnings),
                 "validation_warnings": list(prepared.validation_warnings),

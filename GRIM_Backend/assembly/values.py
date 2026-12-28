@@ -17,17 +17,8 @@ LINE_RESPONSE_DEFAULTS = {
     "flip_drawing": False,  # the 2-D drawing has left and right the other way around
 }
 
-LEGACY_LINE_RESPONSE_DEFAULTS = {
-    "psi_tm_deg": 166.9, "psi_te_deg": -9.2, "grazing_taper_deg": 10.0,
-}
-# Recipes up to version 9 faded lines over 10 degrees without saying so.
-VERSION_9_LINE_RESPONSE_DEFAULTS = {"grazing_taper_deg": 10.0}
-
-
 def mirror_axis(value: Any, label: str) -> str | bool:
-    """The axis across which a part is mirrored, or False. Older vehicles have true for x."""
-    if value is True:
-        return "x"
+    """The axis across which a part is mirrored, or False."""
     if value is False or value in MIRROR_AXES:
         return value
     raise ValueError(f"{label} mirror must be x, y or z, or false.")
@@ -83,14 +74,6 @@ def parse_body_turn(value: Any) -> float | None:
     if not math.isfinite(angle) or abs(angle) > 360.0:
         raise ValueError("The body's turn from the mesh must be blank or a number from -360 to 360 degrees.")
     return angle
-
-
-def kept_turn_text(turn: float) -> str:
-    """Why a vehicle from before version 13 has a turn that nobody entered."""
-    return (f"This vehicle was saved without saying how its body's file lies on the mesh. It keeps what it was "
-            f"built with: turned from the mesh by {turn:g} deg, so that azimuth 0 is at +y. If the file and the "
-            "mesh have the same axes, as when both come from one mesh, clear Turned from mesh in the body's "
-            "More options.")
 
 
 def normalize_point_sources(sources: Any) -> dict[str, dict[str, Any]]:
@@ -165,7 +148,3 @@ class LoadedFeatureAssemblyRecipe:
     variant: str
     values: FeatureAssemblyValues
     source_warnings: tuple[str, ...] = ()
-    # Names of the wings that a vehicle saved as parts. They belong in the body's mesh now.
-    wings_left_out: tuple[str, ...] = ()
-    # The turn that a vehicle from before the default was "same axes as the mesh" keeps, if it has to.
-    kept_turn_deg: float | None = None

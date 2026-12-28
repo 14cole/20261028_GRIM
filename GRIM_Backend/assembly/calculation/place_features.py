@@ -125,31 +125,13 @@ NORMAL_TOL_DEG = 15.0
 # =============================================================================
 
 from GRIM_Backend.assembly.calculation.workflow import (
-    LINE_CSV_COLUMNS,
-    LINE_PLACEMENT_SCHEMA,
-    POINT_CSV_COLUMNS,
-    POINT_PLACEMENT_SCHEMA,
     FeatureAssemblyRequest,
     execute_feature_assembly,
     prepare_feature_assembly,
-    resolve_path,
-    unit_vector,
 )
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
-
-def _path(value):
-    """Compatibility path resolver: settings remain repository-relative."""
-
-    return resolve_path(value, base_dir=PROJECT_ROOT)
-
-
-def _unit(value, label):
-    """Compatibility alias for the shared finite-vector validation."""
-
-    return unit_vector(value, label)
 
 
 def _validation_policy():
@@ -160,7 +142,7 @@ def _validation_policy():
         return profile, False, True, True
     if profile == "external":
         return profile, False, True, False
-    if profile in {"advisory", "legacy"}:
+    if profile == "advisory":
         return profile, True, False, False
     raise ValueError(
         "VALIDATION_PROFILE must be 'advisory', 'production', or 'external'."

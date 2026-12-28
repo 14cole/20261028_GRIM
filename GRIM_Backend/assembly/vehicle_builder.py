@@ -464,7 +464,7 @@ class VehicleBuilderMixin:
                  for path in (values.base_grim, values.surface_mesh)]
         if values.surface_units not in UNIT_SCALE_M:
             paths[1] = None
-        if not callable(adapter.preview_inputs) or not any(path and path.is_file() for path in paths):
+        if not any(path and path.is_file() for path in paths):
             return Skin()
         stamps = [(str(path), path.stat().st_size, path.stat().st_mtime_ns)
                   if path and path.is_file() else None for path in paths]
