@@ -4493,11 +4493,15 @@ class PanelGuidance(BuildFiles):
         box = self.panel.skin_tol
         self.assertEqual(box.text(), "0.0394 in")
         self.assertAlmostEqual(box.value() * 0.0254, 1.0e-3, places=13)
-        for typed, value, shown in (("0.02", 0.02, "0.02 in"), ("1", 1.0, "1 in"), ("0", 0.0, "0 in")):
+        QTest.keyClick(box, Qt.Key.Key_Return)      # without typing anything
+        self.assertAlmostEqual(box.value() * 0.0254, 1.0e-3, places=13)
+        for typed, value, shown in (("0.02", 0.02, "0.02 in"), ("1", 1.0, "1 in"), ("0", 0.0, "0 in"),
+                                    ("0.00012", 0.00012, "0.0001 in"), ("0.12345678", 0.12345678, "0.1235 in")):
             box.lineEdit().selectAll()
             QTest.keyClicks(box.lineEdit(), typed)
-            QTest.keyClick(box, Qt.Key.Key_Return)
-            self.assertEqual((box.value(), box.text()), (value, shown))
+            for _once_more in range(2):
+                QTest.keyClick(box, Qt.Key.Key_Return)
+                self.assertEqual((box.value(), box.text()), (value, shown))
 
 
 if __name__ == "__main__":
