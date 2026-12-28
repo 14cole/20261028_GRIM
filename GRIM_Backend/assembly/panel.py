@@ -1141,7 +1141,8 @@ if GUI_AVAILABLE:
             )
             self.mesh_normals.setToolTip(
                 "Colors the mesh in the 3-D view: blue where its normals point to you, red where they "
-                "point away. A body that is right is blue all around."
+                "point away. A body that is right is blue all around. Both sides of a fin without thickness count, "
+                "whichever is blue."
             )
             body_form.addRow(self.mesh_normals)
             body_form.addRow(self.flip_normals)
@@ -2065,6 +2066,8 @@ if GUI_AVAILABLE:
                     can_refresh = False
             if can_refresh:
                 self.refresh_dataset_ids()
+            else:                               # nothing is placed at points: the view shows the body
+                self._schedule_geometry_preview()
             return loaded
 
         def set_loaded_dataset_catalog(self, entries: Iterable[Any]) -> None:

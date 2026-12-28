@@ -162,7 +162,7 @@ are turned the right way for the checks, and a note for the record says so. Only
 with holes cannot tell which side is out. **More options → Show mesh normals** shows it in the
 3-D view: a side that the normals point away from is blue, with arrows, and its back is red. The
 body should be blue all around. If it is red, check **Flip mesh normals**. For a closed mesh there
-is nothing to flip.
+is nothing to flip. A fin without thickness can be red on one side: both of its sides count.
 
 **Shadowing** leaves out a point or line at the angles where the body blocks the view of it. It is on by
 default. A vehicle that was saved without it stays without it.
@@ -229,7 +229,8 @@ and solve azimuths 0 to 90 degrees at elevation 0, with and without the part. GH
 the part flat, while on the vehicle it has to point out of the skin. GRIM says "GHOST solved this part
 lying on its side." and never turns it by itself: check **Stand it up** next to the message. The top of the
 drawing, azimuth 0 in GHOST, then points outward, and the one sweep gives all looks. The box is
-on the part's page too. Leave it unchecked if you turned the part already.
+on the part's page too. Leave it unchecked if you turned the part already. If the skin is not at z = 0 in
+the drawing, move the subtracted file with **Phase Center…** along x, as the axis of the part lies there.
 
 The CSV has one row per copy, in the vehicle's units and the axes of the mesh:
 

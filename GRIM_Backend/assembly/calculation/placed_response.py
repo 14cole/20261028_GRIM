@@ -68,6 +68,9 @@ def _stood_up(held, file, delta_sign):
     their common plane. One sweep from the axis to 90 degrees off it has all of that.
     """
 
+    if held.moved_m is not None and np.abs(held.moved_m[1:]).max() > 1.0e-6:       # the sweep may not show it
+        raise ValueError(f"{file} was moved off the axis of the part with Phase Center. A part that lies on its side "
+                         "has its axis along x: enter only x there.")
     azimuths, elevations, frequencies = held._axes
     fields = np.stack([_channels(held)[name] for name in ("VV", "HH")], axis=-1)
     crossed = np.stack([field for name, field in _channels(held).items() if name not in ("VV", "HH")]

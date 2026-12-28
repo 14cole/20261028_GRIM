@@ -563,8 +563,13 @@ class VehicleBuilderMixin:
             raise ValueError("Choose the 3-D response of the part.")
         traits = response_traits(response, base_dir=self.model.values.base_dir)
         if "2-D" in traits:
-            raise ValueError(f"{Path(response).name} is a 2-D response, to be expanded along a line. "
-                             "Use + Add part → Line expansion….")
+            raise ValueError(f"{Path(response).name} is a 2-D response. Add it as a line expansion, "
+                             "with the CSV of its lines.")
+        if entries["without_gap"] and path:
+            raise ValueError(
+                f"{Path(response).name} and {Path(entries['without_gap']).name} are whole bodies, and what they differ "
+                "by goes all the way around the body. For a copy at each point, subtract them with Coherent - in "
+                "Plotting and choose the result.")
         if entries["without_gap"]:
             return self.add_ring(response, entries["without_gap"], name or "Gap")
         if "round body" in traits and not traits & DIFFERENCES:
@@ -806,8 +811,8 @@ class VehicleBuilderMixin:
         self._ensure_vehicle_editable()
         values, file = self.model.values, Path(response).name
         if "2-D" in response_traits(response):
-            raise ValueError(f"{file} is a 2-D response, to be expanded along a line. "
-                             "Use + Add part → Line expansion….")
+            raise ValueError(f"{file} is a 2-D response. Add it as a line expansion, "
+                             "with the CSV of its lines.")
         for other in values.pieces:
             if _same_file(other["response"], str(response)):
                 raise ValueError(f"{file} is on the vehicle already, as {other['name']}.")

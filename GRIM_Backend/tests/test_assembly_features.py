@@ -1262,6 +1262,38 @@ class PlacedParts(BuildFiles):
         self.assertEqual(said, {"latch": [], "off": [], "back": [], "fixed": [
             "fixed.grim was moved by (0.1575, -0.1181, 0.2362) inches with Phase Center. Its origin is now there."]})
 
+    def test_a_lying_part_that_phase_center_moved(self):
+        """Its one sweep shows a move along its axis, x, but not one off it, which would be lost."""
+        sweep, height = np.arange(0.0, 91.0, 2.0), 0.03
+        write_round_part(self.dir / "bolt.grim", sweep, [0.0])
+        write_round_part(self.dir / "high.grim", sweep, [0.0], lambda angle: [
+            field * np.exp(4j * np.pi * GHZ * 1e9 / C0 * height * np.cos(np.radians(angle))) for field in bolt(angle)])
+        wanted = load_placed_response(self.dir / "bolt.grim", stand_up=True).amplitude
+        self.moved("high.grim", "along.grim", x=height)
+        np.testing.assert_allclose(load_placed_response(self.dir / "along.grim", stand_up=True).amplitude, wanted, atol=1e-6)
+        for name, move in (("up", dict(z=height)), ("beside", dict(y=height)), ("both", dict(x=height, z=0.001))):
+            self.moved("high.grim", f"{name}.grim", **move)
+            with self.subTest(name), self.assertRaisesRegex(
+                    ValueError, f"{name}.grim was moved off the axis of the part with Phase Center.*enter only x there"):
+                load_placed_response(self.dir / f"{name}.grim", stand_up=True)
+
+    def test_angles_of_a_part_that_is_stood_up_are_named_as_in_its_file(self):
+        """The file holds azimuths, which count from the axis of the part."""
+        setting = {"latch": {"stand_up": True, "one_sided": False}}
+        text = "x,y,z\n0.05,0.2,0.1\n"
+        write_round_part(self.dir / "half.grim", np.arange(0.0, 91.0, 5.0), [0.0])
+        with self.assertRaisesRegex(ValueError, "The response of latch holds looks up to 90 deg off the axis of the part, but the "
+                                                "radar also sees it 110 deg off the axis. Solve it at azimuths 0 to 180 deg"):
+            self.built(text, box(), "half.grim", point_response_settings=setting)
+        write_round_part(self.dir / "whole.grim", np.arange(0.0, 181.0, 5.0), [0.0])
+        self.built(text, box(), "whole.grim", point_response_settings=setting)
+        lobes = lambda angle: (0.01 * np.cos(np.radians(8.0 * angle)), 0.01 * np.cos(np.radians(8.0 * angle)))
+        write_round_part(self.dir / "coarse.grim", np.arange(0.0, 181.0, 10.0), [0.0], lobes)
+        _added, plan = self.built(text, box(), "coarse.grim", point_response_settings=setting)
+        coarse, = (note for note in plan.validation_warnings if "too far apart" in note)
+        self.assertIn("(10 deg in azimuth)", coarse)
+        self.assertNotIn("elevation", coarse)
+
     def test_what_a_placed_part_needs(self):
         level = np.arange(0.0, 91.0, 10.0)
         around = np.arange(0.0, 361.0, 30.0)
@@ -2459,6 +2491,30 @@ class SurfaceSearch(unittest.TestCase):
         edge = np.tile([[0.2, 0.1, 0.1]], (2, 1))       # where +x meets +z
         _, _, normal, _ = surface.nearest(edge, normal_hints=[[1.0, 0, 0.2], [0.2, 0, 5.0]])
         np.testing.assert_allclose(normal, [[1.0, 0, 0], [0, 0, 1.0]], atol=1e-12)
+
+    def test_the_inside_of_a_body_is_no_side_of_a_sheet(self):
+        """Not even where its sides share no corners, so that each of them is an open piece of its own."""
+        turn = lambda count: 2.0 * np.pi * np.arange(count + 1) / count
+        round_edge = lambda count, height, start=0.0: np.stack(
+            [np.cos(turn(count) + start), np.sin(turn(count) + start), 0.0 * turn(count) + height], axis=1)
+
+        def cap(count, height, start=0.0):
+            edge = round_edge(count, height, start)
+            return np.stack([edge[:-1], edge[1:], np.broadcast_to([0.0, 0.0, height], edge[1:].shape)], axis=1)
+
+        low, high = round_edge(36, 0.0), round_edge(36, 6.0)
+        tube = np.concatenate([np.stack([low[:-1], low[1:], high[1:]], axis=1), np.stack([low[:-1], high[1:], high[:-1]], axis=1)])
+        fin = np.array([[[1.0, 0.0, 1.0], [2.0, 0.0, 1.0], [2.0, 0.0, 3.0]], [[1.0, 0.0, 1.0], [2.0, 0.0, 3.0], [1.0, 0.0, 3.0]]])
+        ways = lambda way: np.array([way, np.negative(way)], float)
+        for name, count, start in (("the same corners", 36, 0.0), ("turned a little", 36, 0.03), ("finer", 72, 0.0), ("coarser", 20, 0.0)):
+            for drawn in (1, -1):
+                surface = TriangleSurface(np.concatenate([tube, cap(count, 6.0, start), cap(36, 0.0)[:, ::-1], fin[:, ::drawn]]))
+                normals = lambda place, way: surface.nearest([place] * 2, normal_hints=ways(way))[2]
+                with self.subTest(name, drawn=drawn):
+                    np.testing.assert_allclose(normals([0.5, 0.1, 6.0], [0, 0, 1]), [[0, 0, 1]] * 2, atol=1e-12)
+                    np.testing.assert_allclose(normals([1.5, 0.0, 2.0], [0, 1, 0]), ways([0, 1, 0]), atol=1e-12)
+                    # Its root lies on the tube: the direction still gives the side.
+                    np.testing.assert_allclose(normals([1.0, 0.0, 2.0], [0, 1, 0]), ways([0, 1, 0]), atol=1e-12)
 
     def test_long_thin_facets_do_not_draw_in_the_whole_mesh(self):
         body = revolved([[0, 4.0], [0.3, 4.0], [0.3, 0.0], [0, 0.0]])

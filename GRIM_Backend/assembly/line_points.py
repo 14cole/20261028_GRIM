@@ -219,8 +219,6 @@ class Skin:
             return self.nearest(points)[1]
         _distances, places, flat, faces = self.surface.nearest(points, normal_hints=hints)
         outward = flat.copy()
-        # -1 on the side of a sheet that its triangles do not face.
-        side = np.sign(np.einsum("ij,ij->i", self.surface.face_normals[faces], flat))
         # As wide as the triangle is at its narrowest: one flat piece of a tube, however long it is.
         sides = np.roll(self.surface.triangles[faces], -1, axis=1) - self.surface.triangles[faces]
         radius = np.linalg.norm(np.cross(sides[:, 0], sides[:, 1]), axis=1) / np.linalg.norm(sides, axis=2).max(axis=1)
@@ -234,8 +232,9 @@ class Skin:
                 break
             size, up = share * radius[left], flat[left]
             around = places[left, None] + size[:, None, None] * rays[left]
-            _distances, feet, facing, _faces = self.surface.nearest(around.reshape(-1, 3))
-            feet, facing = feet.reshape(around.shape), facing.reshape(around.shape) * side[left, None, None]
+            _distances, feet, facing, _faces = self.surface.nearest(
+                around.reshape(-1, 3), normal_hints=np.repeat(up, _AROUND, axis=0))
+            feet, facing = feet.reshape(around.shape), facing.reshape(around.shape)
             alike = np.einsum("ijk,ik->ij", facing, up)
             bend = np.arccos(np.clip(alike.min(axis=1), -1.0, 1.0))
             smooth = bend < math.radians(_ROUND)

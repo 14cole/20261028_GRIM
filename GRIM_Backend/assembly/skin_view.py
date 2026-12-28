@@ -70,12 +70,14 @@ def for_the_view(triangles, part, parts, most=SHOWN):
 
     extent = np.ptp(triangles.reshape(-1, 3), axis=0).max()
     corner = skin.welded(triangles, extent)
-    kept = (corner != corner[:, [1, 2, 0]]).all(axis=1) & skin.drawn_once(corner)
+    kept = (corner != corner[:, [1, 2, 0]]).all(axis=1)
     triangles, corner, label = triangles[kept], corner[kept], 8 * part[kept] + _FLIPS
     if len(triangles):
+        # As the solver does, but a face that two solids share stays for when one is hidden.
+        # Copies go after that: such a face can be drawn the same way by both.
+        shared, once = skin.shared_faces(triangles, corner), skin.drawn_once(corner)
+        triangles, corner, label, shared = triangles[once], corner[once], label[once], shared[once]
         try:
-            # As the solver does, but a face that two solids share stays for when one is hidden.
-            shared = skin.shared_faces(triangles, corner)
             rest = np.flatnonzero(~shared)
             found = skin.outside(triangles[rest], corner[rest])
             turn = rest[found.turn]

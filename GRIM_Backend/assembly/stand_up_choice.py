@@ -30,7 +30,7 @@ class StandUpChoice(QWidget):
         """``lies`` is whether the file says that the part lies on its side."""
 
         self.said.setText("GHOST solved this part lying on its side." if lies else
-                          "This file doesn't say that the part lies on its side.")
+                          "This file doesn't say that it lies on its side.")
         blocked = self.box.blockSignals(True)
         self.box.setChecked(on)
         self.box.blockSignals(blocked)

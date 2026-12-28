@@ -45,6 +45,7 @@ from GRIM_Backend.assembly.pieces import piece_name
 from GRIM_Backend.assembly.recipe import read_feature_assembly_recipe, write_feature_assembly_recipe
 from GRIM_Backend.assembly.values import MIRROR_AXES, FeatureAssemblyValues, kept_turn_text, normalize_response_settings
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
+from GRIM_Backend.geometry.surface import is_surface_file
 
 
 @dataclass(frozen=True)
@@ -233,6 +234,9 @@ class Vehicle:
         for unit in (units, mesh_units or units):
             if unit not in (known := [each for _label, each in UNIT_CHOICES]):
                 raise ValueError(f"Units are {', '.join(known)}, not {unit!r}.")
+        if is_surface_file(response):
+            raise ValueError(f"{Path(response).name} is a mesh. The response of the body comes first, then its mesh: "
+                             f"Vehicle(\"body.grim\", \"{Path(response).name}\").")
         self.name, self.variant = name, variant
         self._drafts = tempfile.TemporaryDirectory(prefix="grim_vehicle_")
         values = FeatureAssemblyValues(
@@ -241,7 +245,7 @@ class Vehicle:
         solved = None if mesh else solved_mesh(values.base_grim)
         if solved:
             values.surface_mesh, values.surface_units = solved["mesh"], solved["units"]
-            values.flip_surface_normals = solved["flip_normals"]
+            values.flip_surface_normals = flip_normals or solved["flip_normals"]
         self._parts = _Parts(values, load_service(), self._drafts.name)
 
     @property
@@ -257,6 +261,9 @@ class Vehicle:
         added, in words.
         """
 
+        if not points_csv and (mirror or onto_surface or stand_up):
+            raise ValueError("Without a CSV of points the part stays where it was solved. mirror, onto_surface and "
+                             "stand_up are for copies at points.")
         self._parts.add_part(dict(
             response=self._file(response), points_csv=self._file(points_csv), without_gap="", mirror=self._axis(mirror),
             name=name or piece_name(response), onto_surface=onto_surface, stand_up=stand_up))

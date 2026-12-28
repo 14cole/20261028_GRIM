@@ -384,6 +384,8 @@ class SavedVehicles(BuildFiles):
                          "Added Bolts at 12 points of fastener.csv.")
         self.assertEqual(vehicle.add_line(file("seam.grim"), file("seam.csv"), mirror="x", correct_slant=True),
                          "Added seam from seam.csv.")
+        self.assertFalse(vehicle.values.flip_surface_normals)
+        self.assertTrue(headless.Vehicle(file("rocket.grim"), flip_normals=True).values.flip_surface_normals)
         settings = vehicle.values.line_response_settings["seam"]
         self.assertEqual((settings["mirror"], settings["slant_correction"]), ("x", True))
         built = vehicle.build(file("study"))
@@ -397,6 +399,8 @@ class SavedVehicles(BuildFiles):
                 (lambda: vehicle.add_line(*line), "on the vehicle already"),
                 (lambda: vehicle.add_line(*line, mirror=True), 'mirror is "x", "y" or "z"'),
                 (lambda: headless.Vehicle(file("rocket.grim"), units="in"), "Units are inches, .* not 'in'"),
+                (lambda: vehicle.add_3d_part(file("seam.grim")), "is a 2-D response. Add it as a line expansion, with the CSV"),
+                (lambda: headless.Vehicle(file("rocket.stl")), r'rocket.stl is a mesh.*Vehicle\("body.grim", "rocket.stl"\)'),
                 (lambda: headless.Vehicle(file("missing.grim")), "missing.grim was not found")):
             with self.assertRaisesRegex((ValueError, FileNotFoundError), wrong):
                 refused()
@@ -438,6 +442,9 @@ class SavedVehicles(BuildFiles):
         self.assertEqual(vehicle.values.point_response_settings, {})
         with self.assertRaisesRegex(ValueError, "Uncheck Stand it up"):
             vehicle.add_3d_part(example / "fastener.grim", example / "fastener.csv", stand_up=True)
+        for option in (dict(stand_up=True), dict(mirror="x"), dict(onto_surface=True)):
+            with self.subTest(option), self.assertRaisesRegex(ValueError, "Without a CSV of points the part stays where it was"):
+                vehicle.add_3d_part(lying, **option)
 
     def test_a_saved_vehicle_builds_as_a_direct_call_does(self):
         path = self.save(self.values())
@@ -1121,6 +1128,31 @@ class PanelGuidance(BuildFiles):
             panel.clear_all()
         self.assertFalse(panel.mesh_normals.isChecked() or panel.flip_normals.isChecked())
         self.assertIsNone(canvas._normals_key)
+
+    def test_the_normals_of_solids_that_share_a_face(self):
+        """The second is a mirror image, drawn inside out. The build turns it right by itself, and so does the view."""
+        from GRIM_Backend.assembly.skin_view import for_the_view
+        image = box() * [-1.0, 1.0, 1.0] + [0.4, 0.0, 0.0]
+        for name, beside in (("one inside out", image), ("both right", image[:, ::-1])):
+            mesh = np.concatenate([box(), beside])
+            with self.subTest(name):
+                (shown, closed, normal), = for_the_view(mesh, np.zeros(len(mesh), int), 1)
+                between = np.all(np.isclose(shown[:, :, 0], 0.2), axis=1)
+                self.assertTrue(between.any() and closed[~between].all())
+                self.assertEqual(set(normal.tolist()), {1})         # blue, and nothing to flip
+                self.assertTrue(np.all(TriangleSurface(mesh).open_piece < 0))
+
+    def test_a_saved_vehicle_without_points_is_drawn_when_it_is_opened(self):
+        panel, saved = self.panel, self.dir / "body_only.json"
+        self.body_and_mesh()
+        panel.save_recipe_path(saved)
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
+            panel.clear_all()
+        self.wait()
+        self.assertNotIn("feature-assembly/body", self.canvas._artists)
+        panel.load_recipe_path(saved)
+        self.wait()
+        self.assertIn("feature-assembly/body", self.canvas._artists)
 
     def test_leaves_checks_and_options_again(self):
         panel = self.panel
@@ -1869,12 +1901,17 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(panel.status_label.text(), "Added Gap, all the way around the body.")
         panel._remove_selected_part()
         # The same two chosen as a 3-D part.
+        self.latches("places.csv", ("0.1,0.2,0",), "x,y,z")
         with self.part_dialogs(dict(response="notched.grim"), dict(
+                response="notched.grim", without_gap="tube.grim", csv="places.csv"), dict(
                 response="notched.grim", without_gap="tube.grim", name_edit="Joint")) as asked:
-            panel.add_part_actions["piece"].trigger()
-            panel.add_part_actions["piece"].trigger()
+            for _ in range(3):
+                panel.add_part_actions["piece"].trigger()
         self.assertEqual(asked, [("", "", ""), "notched.grim is a whole round body, with nothing subtracted. "
-                                 "Choose the one without the gap too.", ("", "", "")])
+                                 "Choose the one without the gap too.", ("", "", ""),
+                                 "notched.grim and tube.grim are whole bodies, and what they differ by goes all the way "
+                                 "around the body. For a copy at each point, subtract them with Coherent - in Plotting and "
+                                 "choose the result.", ("", "", "")])
         self.wait()
         self.assertEqual(self.parts()["ring", "Joint"], ("all around", "notched.grim", 2, ""))
         self.assertEqual(self.parts()["body", ""][1], "tube.grim")
@@ -2635,6 +2672,13 @@ class PanelGuidance(BuildFiles):
         self.assertEqual((shown(), self.next_step), (
             (True, False, True), "1 thing left: latch.grim doesn't say that GHOST solved it lying on its side. "
                                  "Uncheck Stand it up."))
+        self.workspace.show()
+        self.workspace.resize(1100, 700)            # its words fit into a narrow window
+        for _ in range(5):
+            self.app.processEvents()
+        for each in (choice.said, choice.box):
+            self.assertGreaterEqual(each.width(), each.sizeHint().width())
+            self.assertGreaterEqual(each.visibleRegion().boundingRect().width(), each.width())
         choice.box.click()
         self.assertEqual((shown()[0], settings()["stand_up"], self.next_step), (False, False, "Ready to build."))
 
@@ -2830,7 +2874,15 @@ class PanelGuidance(BuildFiles):
             for side in (1.0, -1.0):
                 with self.subTest(drawn_from=name, side=side):
                     outward = Skin(TriangleSurface(mesh)).outward(points, side * up, limit=0.01)
-                    self.assertGreater(np.einsum("ij,ij->i", outward, side * up).min(), np.cos(np.radians(2.0)))
+                    self.assertGreater(np.einsum("ij,ij->i", outward, side * up).min(), np.cos(np.radians(0.3)))
+        # One CSV can hold a part on each side at the same place, but not twice on one side.
+        path = self.dir / "both.csv"
+        path.write_text("x,y,z,nx,ny,nz\n0,0,0.5,1,0,0\n0,0,0.5,-1,0,0\n0,0.1,0.5,1,0,0\n")
+        self.assertEqual(len(read_points(path).points), 3)
+        for text in ("x,y,z,nx,ny,nz\n0,0,0.5,1,0,0\n0,0,0.5,-1,0,0\n0,0,0.5,1,0,0\n", "x,y,z\n0,0,0.5\n1,0,0.5\n0,0,0.5\n"):
+            path.write_text(text)
+            with self.assertRaisesRegex(ValueError, "Rows 2 and 4 of both.csv are the same point"):
+                read_points(path)
 
     def test_a_response_without_a_frequency_of_the_body_is_told_at_once(self):
         """Not only when building. Entering the frequencies that both have settles it."""

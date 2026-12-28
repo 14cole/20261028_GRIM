@@ -81,9 +81,11 @@ def read_points(path) -> CsvPoints:
         if np.isfinite(angle) and np.isfinite(turn[0]):
             raise ValueError(f"Row {number} of {file} gives the turn twice, as angle and as roll_x, roll_y, "
                              "roll_z. Keep one of them.")
-        if tuple(place) in seen:
-            raise ValueError(f"Rows {seen[tuple(place)]} and {number} of {file} are the same point.")
-        seen[tuple(place)] = number
+        # The two sides of a sheet, such as a fin without thickness, are two places.
+        for other, there in seen.setdefault(tuple(place), []):
+            if not np.dot(outward, there) < 0.0:
+                raise ValueError(f"Rows {other} and {number} of {file} are the same point.")
+        seen[tuple(place)].append((number, outward))
         names.append(table.cell(row, named))
         held.append([*place, *outward, angle, *turn])
     held = np.array(held)

@@ -120,6 +120,10 @@ def recorded_azimuth_of_file(path, *, parts=True):
         return recorded_azimuth({key: archive[key] for key in archive.files if not key.startswith("rcs")}, parts=parts)
 
 
+# What GHOST writes when it adds parts to a body.
+_WITH_PARTS = re.compile(r"\bplaced (?:coherent )?features?\b")
+
+
 def lies_on_its_side(payload):
     """Whether the file says that GHOST's round-body solver wrote it, with the axis level toward azimuth 0.
 
@@ -130,7 +134,8 @@ def lies_on_its_side(payload):
     from ghost_backend.assembly.fields import same_body_angle
 
     history = str(payload.get("history", ""))
-    if "feature_sum radar-frame" not in history or "placed" in history or "feature_provenance_json" in payload:
+    if ("feature_sum radar-frame" not in history or _WITH_PARTS.search(history)
+            or "feature_provenance_json" in payload):
         return False
     azimuth = recorded_azimuth(payload)
     return azimuth is not None and same_body_angle("axis_az_deg", azimuth, 0.0)

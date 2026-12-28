@@ -81,6 +81,7 @@ def _apply_feature_library_contracts(
         line_reads: 'dict[str, dict[float, tuple[Any, float, float]]]' = {}
         line_fades: 'dict[tuple[str, float], list[np.ndarray]]' = {}
         point_reads: 'dict[str, tuple[Any, float, float]]' = {}
+        stood_up: 'set[str]' = set()
         for placement, record in zip(placements, records):
             if cancel_check is not None and cancel_check():
                 raise InterruptedError("Feature placement validation canceled.")
@@ -248,6 +249,8 @@ def _apply_feature_library_contracts(
                     placement, directions, frequencies, dataset_id=dataset_id
                 )
                 record.update(point_support)
+                if placement.get("stood_up"):
+                    stood_up.add(dataset_id)
                 if seen is not None:
                     _, low, high = point_reads.get(dataset_id, (None, *seen))
                     point_reads[dataset_id] = (
@@ -488,7 +491,8 @@ def _apply_feature_library_contracts(
             if advisory is not None:
                 warnings.append(advisory)
         for dataset_id, (pattern, *elevations) in point_reads.items():
-            advisory = point_sampling_advisory(pattern, dataset_id, frequencies, elevations)
+            advisory = point_sampling_advisory(
+                pattern, dataset_id, frequencies, elevations, dataset_id in stood_up)
             if advisory is not None:
                 warnings.append(advisory)
 

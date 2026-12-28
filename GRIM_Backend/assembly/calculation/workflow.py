@@ -2221,6 +2221,7 @@ def prepare_point_placements(
             "aperture_normal": normal,
             "roll_ref": roll,
             "placement_id": str(row["placement_id"]),
+            "stood_up": dataset_id in standing_datasets,
             **shadow_starts,
         })
         records.append({
@@ -3573,6 +3574,12 @@ def _validate_point_requested_support(
         | (queried_elevation > elevations[-1] + 1.0e-9)
     )
     if np.any(outside):
+        if placement.get("stood_up"):           # its file counts from the axis, which points out of the skin
+            raise ValueError(
+                f"The response of {_part_words(dataset_id)} holds looks up to {90.0 - elevations[0]:g} deg off the "
+                f"axis of the part, but the radar also sees it {90.0 - queried_elevation[outside].min():.3g} deg off "
+                "the axis. Solve it at azimuths 0 to 180 deg."
+            )
         low, high = (f"{value:.3g}" for value in (queried_elevation[outside].min(), queried_elevation[outside].max()))
         raise ValueError(
             f"The response of {_part_words(dataset_id)} holds elevations {elevations[0]:g} to {elevations[-1]:g} "
@@ -3587,8 +3594,11 @@ def _validate_point_requested_support(
     }, (None if not len(seen) else (float(seen.min()), float(seen.max())))
 
 
-def point_sampling_advisory(pattern, dataset_id, frequencies, elevation_range):
-    """Warn when a point response is stored too coarsely to interpolate, or None."""
+def point_sampling_advisory(pattern, dataset_id, frequencies, elevation_range, stood_up=False):
+    """Warn when a point response is stored too coarsely to interpolate, or None.
+
+    The elevations of a part that was ``stood_up`` are the azimuths in its file.
+    """
 
     from ghost_backend.assembly.fields import SAMPLING_ERROR_LIMIT, point_pattern_sampling
 
@@ -3604,9 +3614,10 @@ def point_sampling_advisory(pattern, dataset_id, frequencies, elevation_range):
     if error <= SAMPLING_ERROR_LIMIT:
         if worst["elevation_error"] is not None:
             return None
-        return (f"{label}: only two elevations are stored, {worst['elevation_step_deg']:g} deg "
-                "apart, so the field between them is a guess. Store more elevations.")
-    steps = [(worst[axis + "_step_deg"], axis) for axis in ("azimuth", "elevation")
+        angles = "azimuths" if stood_up else "elevations"
+        return (f"{label}: only two {angles} are stored, {worst['elevation_step_deg']:g} deg "
+                f"apart, so the field between them is a guess. Store more {angles}.")
+    steps = [(worst[axis + "_step_deg"], "azimuth" if stood_up else axis) for axis in ("azimuth", "elevation")
              if (worst[axis + "_error"] or 0.0) > 0.2 * error]
     return _coarse_response_message(label, at, error, steps)
 

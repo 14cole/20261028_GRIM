@@ -248,7 +248,7 @@ class SolidDialog(_PartDialog):
         around = self.form.isRowVisible(self.pickers["without_gap"])
         self.form.setRowVisible(self.csv, copies or not around)
         self.form.setRowVisible(self.mirror, copies)
-        lies = copies and "on its side" in response_traits(self.pickers["response"].path())
+        lies = copies and not around and "on its side" in response_traits(self.pickers["response"].path())
         self.form.setRowVisible(self.stand_up, lies)
         if not lies:
             self.stand_up.show_state(False, True)
