@@ -151,8 +151,9 @@ class Run:
         """{block: its coating, or an empty text for metal}, also of a coated part and, without a
         name, the rest or the whole body."""
         found = self.record or self.settings
-        if found.get("blocks"):
-            return {str(block["name"]): block["coating"] or "" for block in found["blocks"]}
+        if found.get("blocks"):                 # two files of one name are told apart by what they hold
+            return {str(block["name"]): f"{block['coating_sha256']}/{block['coating']}" if block["coating"] else ""
+                    for block in found["blocks"]}
         if found.get("block_coatings"):
             return {block: file or "" for block, file in found["block_coatings"].items()}
         coating, area = found.get("coating") or "", found.get("coated_area")

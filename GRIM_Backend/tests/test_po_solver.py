@@ -1162,6 +1162,44 @@ class PoSolver(BuildFiles):
         self.material("nose", "Metal (PEC)")
         self.assertEqual(self.page.output.edit.text(), "box_po_tail_ 5_8_foam")
 
+    def test_two_coatings_of_one_name_stay_apart(self):
+        page, files = self.page, [self.dir / folder / "ram.csv" for folder in ("first", "second")]
+        for number, file in enumerate(files):
+            file.parent.mkdir()
+            file.write_text(RAM + f"9e9,{100 + number},0\n")
+        self.blocks("box.exo", ("hull", [0, 1]), ("nose", [2, 3]), ("fin", [4, 5]))
+        self.enter("box.exo")
+        for block, file in zip(("nose", "fin"), files):
+            self.coat(file, block)
+        page.solve_button.click()
+        wanted = ("nose: ram; fin: ram", "box_po_nose_ram_fin_ram")
+        told = lambda run: (run.material(), run.name)
+        self.assertEqual(told(page.runs.current()), wanted)
+        self.until(lambda: not page.job_is_running())
+        self.assertEqual(told(page.runs.current()), wanted)
+        page.open_result(page.result)
+        self.assertEqual(told(page.runs.current()), wanted)
+        self.coat(files[0], "fin")
+        self.assertEqual(page.output.edit.text(), "box_po_nose_fin_ram")
+
+    def test_a_proposed_name_is_never_too_long(self):
+        page, files = self.page, [self.dir / f"{90 * letter}.csv" for letter in "ab"]
+        for file in files:
+            file.write_text(RAM)
+        self.blocks("box.exo", (32 * "h", [0, 1]), (32 * "n", [2, 3]), ("fin", [4, 5]))
+        self.enter("box.exo")
+        self.coat(files[0], "fin")
+        self.assertEqual(page.output.edit.text(), f"box_po_fin_{90 * 'a'}")
+        self.coat(files[0], 32 * "n")
+        self.assertEqual(page.output.edit.text(), "box_po_1_coating")
+        self.coat(files[1], 32 * "h")
+        self.assertEqual(page.output.edit.text(), "box_po_2_coatings")
+        self.solve()
+        self.assertEqual((page.runs.current().state, page.runs.current().name), ("Done", "box_po_2_coatings"))
+        page.runs.use_button.click()            # the next name goes on from the proposal
+        self.look()
+        self.assertEqual(page.output.edit.text(), "box_po_2_coatings_2")
+
     def test_the_list_tells_azimuths_that_are_no_full_turn(self):
         run = po.Run("a.grim", settings={"frequencies_ghz": [3.0], "elevations_deg": [0.0, -7.5]})
         for azimuths, told in ((range(360), ""), (range(0, 361, 5), ""), (range(-180, 180, 30), ""),
@@ -1177,7 +1215,8 @@ class PoSolver(BuildFiles):
         self.solve()
         page.output.set_path(str(self.dir / f"{40 * 'long '}name.grim"))
         self.solve()
-        texts = [table.sizeHintForColumn(column) for column in range(5)]
+        header, fitted = table.horizontalHeader(), []
+        texts = [max(table.sizeHintForColumn(column), header.sectionSizeHint(column)) for column in range(5)]
         for width in (2400, 1400, 1000):
             page.resize(width, 700)
             for _again in range(4):
@@ -1185,9 +1224,13 @@ class PoSolver(BuildFiles):
             columns = [table.columnWidth(column) for column in range(5)]
             self.assertEqual(sum(columns), table.viewport().width())
             self.assertFalse(table.horizontalScrollBar().isVisible())
-            for column in (0, 4) if width == 1000 else (0, 2, 3, 4):        # only the long name is cut
+            # Only the long name is cut, where the width is enough for that with the letters of this system.
+            whole = 0.75 * (table.viewport().width() - texts[0] - texts[4]) > texts[2] + texts[3]
+            for column in (0, 2, 3, 4) if whole else (0, 4):
                 self.assertGreaterEqual(columns[column], texts[column])
             self.assertGreater(min(columns), 10)
+            fitted.append(whole)
+        self.assertTrue(fitted[0])
 
     def test_a_material_keeps_its_color(self):
         page, listed = self.page, self.page.materials
@@ -2143,13 +2186,14 @@ class PoSolver(BuildFiles):
         self.enter()
         self.app.processEvents()
         self.assertFalse(page.runs.isVisible())
-        whole = page.canvas.width()             # the shape has the room of the list until there is a run
+        whole, width = page.canvas.width(), page.width()        # the shape has the room of the list until there is a run
         self.solve()
         for _again in range(4):
             self.app.processEvents()
-        shape, runs, plot = map(place, (page.canvas, page.runs, page.plot))
+        shape, runs, rays, plot = map(place, (page.canvas, page.runs, page.bounce_row, page.plot))
         self.assertLess(shape.right(), runs.left())
-        self.assertLess(max(shape.bottom(), runs.bottom()), plot.top())
+        # The entries for the rays stand below both: beside the list, the tab is wider than a small laptop.
+        self.assertTrue(max(shape.bottom(), runs.bottom()) < rays.top() < rays.bottom() < plot.top())
         self.assertTrue(plot.left() < shape.right() and plot.right() > runs.left())     # below both
         self.assertLess(shape.width(), 0.6 * whole)
         # The entries need not share their height with the list: Solve stands right below them.
@@ -2160,7 +2204,8 @@ class PoSolver(BuildFiles):
         page.runs.remove_button.click()
         for _again in range(4):
             self.app.processEvents()
-        self.assertEqual((page.runs.isVisible(), page.canvas.width()), (False, whole))
+        # Wide letters may have made the page wider for the list, and it stays so.
+        self.assertEqual((page.runs.isVisible(), page.canvas.width()), (False, whole + page.width() - width))
 
     def test_a_run_with_one_look_can_be_seen_beside_others(self):
         page, plot = self.page, self.page.plot
