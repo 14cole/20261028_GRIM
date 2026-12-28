@@ -437,8 +437,9 @@ def random_(number):
         marks_ = [group for group in space.scene_model.group_ids if 'loose' in group.lower() or space.scene_model.group(group).label == 'Off the surface']
         if bool(marks_) != bool(red):
             faults.append(f'red marks: {marks_}')
-        badge = canvas._stage_artist.get_text()
-        if badge != ('NOT ALL ON THE SURFACE' if ('point', 'lifted') in drawn else 'ALL ON THE SURFACE') and features:
+        badge = canvas._stage_artist.get_text() if canvas._stage_artist.get_visible() else ''
+        fine = '' if hasattr(sys.modules[type(space).__module__], '_dot_size') else 'ALL ON THE SURFACE'         # since UPD-172 only problems are told
+        if badge != ('NOT ALL ON THE SURFACE' if ('point', 'lifted') in drawn else fine) and features:
             faults.append(f'the badge says {badge!r}')
         if canvas._mark_artists and panel._selected_part in hidden:
             faults.append(f'{panel._selected_part} is hidden, but its marks are drawn')

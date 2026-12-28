@@ -2467,7 +2467,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "12d257f0e7b16ce9a5b77b3e802830d43dcb2f91",
       "state": "In review",
-      "next": "My own checks are right. The complete test on Linux and Windows is running",
+      "next": "My own checks and the complete test on Windows are right. The complete test on Linux and my scripts on Windows are running",
       "comment": 8142666293,
       "base": "61856f23fab6918495330496752c3034cd6e29f2",
       "alone": true
@@ -2480,7 +2480,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "31f0ebdf5d6ebf363e24f5aa966cc6b338dcdf21",
       "state": "In review",
-      "next": "My own checks are right. The complete test on Linux and Windows is running",
+      "next": "My own checks and the complete test on Windows are right. The complete test on Linux and my scripts on Windows are running",
       "comment": 8142666561,
       "base": "61856f23fab6918495330496752c3034cd6e29f2",
       "alone": true
@@ -2493,7 +2493,7 @@
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "1b92a3cf8baa2ea9f025854e1527dec823f5a0fe",
       "state": "In review",
-      "next": "Read in full. The complete test on Linux and Windows and my own checks are running",
+      "next": "My own checks are right on Linux. The complete test on Linux and my scripts on Windows are running",
       "comment": 8143035371,
       "base": "fd400018cd5de559b174f125abb1e1e027377f9b"
     },
@@ -2505,9 +2505,22 @@
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "1f9d7ca89d96371e4c5cfa310504b3db04f62808",
       "state": "In review",
-      "next": "Read in full. The complete test on Linux and Windows and my own checks are running",
+      "next": "My own checks are right on Linux, with and without the window. My scripts on Windows are running",
       "comment": 8143035664,
       "base": "fd400018cd5de559b174f125abb1e1e027377f9b"
+    },
+    {
+      "id": "UPD-175",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "a missing file that is back is noticed",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "44303d58ef114155b6def7e0b5e4e24eb78807f8",
+      "state": "In review",
+      "next": "Read in full; my own checks are right on Linux. The complete test on Linux and the tests on Windows are running",
+      "comment": 8143485457,
+      "base": "676347084e2ad804b10c7bf2581530027f1527bb",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -2784,7 +2797,8 @@
     8142666561,
     8142862522,
     8143035371,
-    8143035664
+    8143035664,
+    8143485457
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
