@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-177 | **GHOST 2-D** · the Geometry page loses Subplots and Customize, so that Save fits in a narrow window | [`b7f28a15`](https://github.com/14cole/20261028_GRIM/commit/b7f28a15b569fe5ec77cd28ad5489cbf8950e41a) | 2026-12-28 |
 | UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing or damaged file is always named | [`0c288749`](https://github.com/14cole/20261028_GRIM/commit/0c288749b19048534e59caaf676a87bbe8191019) | 2026-12-28 |
 | UPD-175 | **Assembly** · a missing file that is back is noticed | [`47ee0340`](https://github.com/14cole/20261028_GRIM/commit/47ee03404dbffdda5da19c0dfabf8f8f54d99877) | 2026-12-28 |
 | UPD-174 | **GHOST 2-D** · Stop ends a sweep in several processes sooner, and cannot hang | [`711b75af`](https://github.com/14cole/20261028_GRIM/commit/711b75af5b2dc54e59510a5a839a78ad804e4922) | 2026-12-28 |

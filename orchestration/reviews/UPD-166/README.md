@@ -56,7 +56,7 @@ The code and its tests read in full, and two scripts in GRIM's window: [pages.py
 None of these gives a wrong result:
 
 - At 1,024 pixels of width, the title and the legend of a bistatic plot still overlap.
-- In a narrow window, some tools of the plot on the Geometry page are hidden behind an arrow at the end of the row. The GHOST session asks the owner about it.
+- In a narrow window, some tools of the plot on the Geometry page are hidden behind an arrow at the end of the row. [UPD-177](../UPD-177/README.md) has corrected this: the owner decided to remove **Subplots** and **Customize** there.
 - In the Plotting tab, the legend of a GHOST result repeats the long file name on each line.
 
 ## Tests

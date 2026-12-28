@@ -5,6 +5,7 @@
 widths       which plot tools are hidden at each width, and the least width at which all of them can be seen
 tools        each tool with the mouse, in every theme: Zoom, Back, Forward, Pan, Home, Save, and the arrow when a tool is hidden
 own          the same in GHOST's own window
+margins      without Subplots nobody can widen the margins: do the labels of tiny, huge and shifted outlines fit?
 random=N     N random steps: widths, themes, pages, files, tools and drags
 """
 import os
@@ -250,6 +251,44 @@ def own_():
         ghost, editor, page = before
         own.close()
         pause(.1)
+
+
+def margins_():
+    """The labels of the axes for outlines of every size, also far from the origin, whole and zoomed in."""
+    ghost.setCurrentWidget(editor)
+    outlines = {f'{size:g}': ring(size, 24) for size in (2e-5, 3e-4, .004, .05, .7, 9., 120., 1500., 23456.)}
+    outlines |= {'flat': [(-5., 0.), (5., 0.), (5., .001), (-5., .001), (-5., 0.)], 'tall': [(0., -900.), (.5, -900.), (.5, 900.), (0., 900.), (0., -900.)],
+                 'far away': ring(.05, 24, middle=(1234.5, -98765.4))}
+    for name in ('Dark', 'Windows Classic'):
+        theme(name)
+        for width, height in ((1024, 650), (1280, 650), (1600, 900)):
+            wide(width, height)
+            for label, points in outlines.items():
+                editor.open_file(geo('outline ' + label.replace('.', '_'), points))
+                pause(.1)
+                editor.btn_fit_all.click()
+                for zoom in (1., .01):
+                    ax, canvas = editor.canvas.ax, editor.canvas
+                    if zoom != 1:
+                        x0, x1, y0, y1 = view()
+                        ax.set_xlim((x0 + x1) / 2 - zoom * (x1 - x0) / 2, (x0 + x1) / 2 + zoom * (x1 - x0) / 2)
+                        ax.set_ylim((y0 + y1) / 2 - zoom * (y1 - y0) / 2, (y0 + y1) / 2 + zoom * (y1 - y0) / 2)
+                    canvas.draw()
+                    draw, paper = canvas.get_renderer(), canvas.fig.bbox
+                    gone = []
+                    for what, text in (('y label', ax.yaxis.label), ('x label', ax.xaxis.label), ('title', ax.title), ('y offset', ax.yaxis.get_offset_text()), ('x offset', ax.xaxis.get_offset_text())):
+                        if text.get_text():
+                            box = text.get_window_extent(draw)
+                            over = max(paper.x0 - box.x0, box.x1 - paper.x1, paper.y0 - box.y0, box.y1 - paper.y1)
+                            if over > 1:
+                                gone.append(f'{what} {over:.0f} px outside')
+                    ticks = [tick.get_window_extent(draw) for tick in ax.get_yticklabels() if tick.get_text()]
+                    left = min((box.x0 for box in ticks), default=paper.x1)
+                    if left < paper.x0 - 1:
+                        gone.append(f'numbers {paper.x0 - left:.0f} px outside')
+                    if gone:
+                        say(False, f'{name}, {width} px, outline {label}{", zoomed in" if zoom != 1 else ""}: {gone}, numbers such as {[tick.get_text() for tick in ax.get_yticklabels()][1:2]}')
+    say(True, 'all outlines looked at')
 
 
 def random_(number):

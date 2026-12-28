@@ -1,11 +1,12 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`0c288749`](https://github.com/14cole/20261028_GRIM/commit/0c288749b19048534e59caaf676a87bbe8191019). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last fifty-two updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`b7f28a15`](https://github.com/14cole/20261028_GRIM/commit/b7f28a15b569fe5ec77cd28ad5489cbf8950e41a). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last fifty-three updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
+- **GHOST: the Geometry page's plot tools fit in a narrower window.** **Subplots** and **Customize** are gone there, as the owner decided, so **Save** isn't hidden behind an arrow any more. The Solver page keeps both ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-177/README.md)).
 - **Assembly: building again under the same output name works at the first click**, and a file that is missing, damaged or of another kind is always named in plain words. GRIM also notices when the response of a part was solved again ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-176/README.md)).
 - **GHOST: Cancel ends a run within a second**, also when several processes solve it. Before, it took about two seconds, and could wait forever when one of these processes had ended by itself ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-174/README.md)).
 - **GHOST: the fast method (FMM) also solves long thin sheets.** Before, GHOST took a slower one there. A sheet of 2 m at 200 GHz now takes 36 seconds on 4 cores. The results are the same ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-173/README.md)).
@@ -64,13 +65,11 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 13:22 UTC.
+Last updated 2026-12-28 13:38 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-177 | **GHOST 2-D** · Geometry page: no Subplots and Customize buttons, so that Save fits in a narrow window | [`f957fa8a`](https://github.com/14cole/20261028_GRIM/commit/f957fa8acb5d0a510f6ca6868cfde2c95d832afe) | In review | The code is right. The complete tests are running on Linux and Windows |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -85,10 +84,11 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 176, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 177, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-177 | **GHOST 2-D** · the Geometry page loses Subplots and Customize, so that Save fits in a narrow window | [`b7f28a15`](https://github.com/14cole/20261028_GRIM/commit/b7f28a15b569fe5ec77cd28ad5489cbf8950e41a) | 2026-12-28 |
 | UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing or damaged file is always named | [`0c288749`](https://github.com/14cole/20261028_GRIM/commit/0c288749b19048534e59caaf676a87bbe8191019) | 2026-12-28 |
 | UPD-175 | **Assembly** · a missing file that is back is noticed | [`47ee0340`](https://github.com/14cole/20261028_GRIM/commit/47ee03404dbffdda5da19c0dfabf8f8f54d99877) | 2026-12-28 |
 | UPD-174 | **GHOST 2-D** · Stop ends a sweep in several processes sooner, and cannot hang | [`711b75af`](https://github.com/14cole/20261028_GRIM/commit/711b75af5b2dc54e59510a5a839a78ad804e4922) | 2026-12-28 |
@@ -118,7 +118,6 @@ The latest 30 of 176, newest first. [All of them](https://github.com/14cole/2026
 | UPD-152 | **Plotting, ISAR** · Plotting: with Hold, the slider's curve keeps one color of its own | [`a0f7670f`](https://github.com/14cole/20261028_GRIM/commit/a0f7670faa1755b034f104ea552c2b92883747c3) | 2026-12-27 |
 | UPD-150 | **Plotting, ISAR** · Plotting: with Hold, the slider never removes a held curve | [`4f130a06`](https://github.com/14cole/20261028_GRIM/commit/4f130a06c7672aa7e43860d8af69c9906f8e1355) | 2026-12-27 |
 | UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`bf1d9aa1`](https://github.com/14cole/20261028_GRIM/commit/bf1d9aa1449e4937e8d154b8972492578fa8df53) | 2026-12-27 |
-| UPD-147 | **Assembly** · Assembly: the list of single placements shows plain names, whole | [`d47a0b54`](https://github.com/14cole/20261028_GRIM/commit/d47a0b54154dd6fb662a8cca9cbb8d9bbc79d183) | 2026-12-27 |
 
 ## Questions for the owner
 
@@ -168,6 +167,7 @@ None.
 - **Assembly:** **All** in Results with a button to save the table, and a cleaner 3-D view. Two other recommendations were not chosen (answered in the Assembly session, 2026-12-28). These are UPD-171 and 172.
 - **Assembly:** "Yes, make the tab notice when a missing file is back" (answered in the Assembly session, 2026-12-28). This is UPD-175.
 - **GHOST:** both corrections, of the check of the fast method (FMM) and of Cancel (answered in the GHOST session, 2026-12-28). These are UPD-173 and 174.
+- **GHOST:** the Geometry page loses the plot tools **Subplots** and **Customize** (answered in the GHOST session, 2026-12-28). This is UPD-177.
 
 ## Enrolled sessions
 
