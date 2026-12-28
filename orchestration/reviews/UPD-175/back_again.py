@@ -24,6 +24,7 @@ HERE_175 = Path(__file__).resolve().parent
 __file__ = str(HERE_175.parent / 'UPD-170' / 'held_files.py')
 exec(compile(Path(__file__).read_text(encoding='utf-8').split('\nALL_170 = ')[0], __file__, 'exec'), globals())
 import contextlib
+import re as re_175
 import shutil as shutil_175
 
 NEW_175 = hasattr(panel, 'files_changed')
@@ -31,10 +32,12 @@ bad_all, summary_175 = bad_170, set()
 
 
 def bad_170():
-    """Raw or wrong texts. The summary of a response that is gone shows Python's own words, as before: only told."""
+    """Raw or wrong texts. Two of them show Python's own words, as before, and are only told: the summary of a response that is gone,
+    and the line under the button when the view is drawn anew while a placement CSV of the vehicle itself is gone."""
     found = bad_all()
-    gone = [each for each in found if each.startswith(('Response summary unavailable: [Errno 2]', 'Response summary unavailable: [WinError 2]', 'Response summary unavailable: [WinError 3]'))]
-    summary_175.update(each.split("'")[0].strip() for each in gone)
+    gone = [each for each in found if each.startswith(('Response summary unavailable: [Errno 2]', 'Response summary unavailable: [WinError 2]', 'Response summary unavailable: [WinError 3]'))
+            or re_175.search(r'vehicle_(line|point)_\w+\.csv: cannot read', each)]
+    summary_175.update(re_175.sub(r'^.*vehicle_(line|point)_\w+', r'vehicle_\1_…', each.split("'")[0]).strip()[:90] for each in gone)
     return [each for each in found if each not in gone]
 
 

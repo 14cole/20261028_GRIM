@@ -337,6 +337,7 @@ def numbers_():
 
 
 def sample_():
+    SAME_171.clear()                                                # an angle that was chosen before stays, also over builds
     place, kept = built_171()
     if not NEW_171:
         return

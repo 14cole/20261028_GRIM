@@ -1,0 +1,44 @@
+diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
+index 36bc8281..d3c21bb4 100644
+--- a/GRIM_Backend/assembly/panel.py
++++ b/GRIM_Backend/assembly/panel.py
+@@ -763,7 +763,7 @@ if GUI_AVAILABLE:
+             self._surface_dimensions_key: tuple[Any, ...] | None = None
+             self._surface_dimensions_text = ""
+             self._calculate_pending = False
+-            self._saved_output = ""
++            self._saved_output, self._plan_is_built = "", False
+             self._next_requirement = ""
+             self._selected_part = ("body", "")
+             self._waiting_files: list[Callable[[], None]] = []
+@@ -2106,7 +2106,7 @@ if GUI_AVAILABLE:
+ 
+             self.model.invalidate_prepared_plan()
+             self._validated_plan_current = False
+-            self._saved_output = ""
++            self._saved_output, self._plan_is_built = "", False
+             self._clear_validation_qa("Not checked since the last change.")
+             self._set_recipe_dirty()
+             self._update_workflow_readiness()
+@@ -2581,11 +2581,11 @@ if GUI_AVAILABLE:
+             except Exception as exc:
+                 self._show_error(exc)
+                 return
+-            if current and self._validated_plan_current and not self._saved_output:
++            if current and self._validated_plan_current and not self._plan_is_built:
+                 self.assemble_and_save()
+             else:
+                 # The last check did not see the files that the last build saved.
+-                self._saved_output = ""
++                self._saved_output, self._plan_is_built = "", False
+                 self._calculate_pending = True
+                 self.validate_and_preview()
+                 if self._thread is None:
+@@ -2907,6 +2907,7 @@ if GUI_AVAILABLE:
+                     # dataset loader for immediate before/after plotting.
+                     self.feature_built.emit(features_only_path)
+                 self.comparison_ready.emit(str(getattr(dispatch.plan, "base_path", self.model.values.base_grim)), features_only_path if features_only_saved else "", str(dispatch.output_path))
++                self._plan_is_built = True                  # whatever name the next build gets
+                 self._saved_output = Path(dispatch.output_path).name + (
+                     f" and {Path(features_only_path).name}" if features_only_saved else "")
+                 self.status_changed.emit("")
