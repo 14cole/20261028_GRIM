@@ -2608,6 +2608,18 @@
       "base": "b7f28a15b569fe5ec77cd28ad5489cbf8950e41a",
       "merge": "b00f9b823d9a680fc7ad84f6ccced311916e034c",
       "merged_on": "2026-12-28"
+    },
+    {
+      "id": "UPD-181",
+      "area": "FREDDY",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "title": "FREDDY: reports for Excel, a readable picture of the layers, no cut-off lines",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "3c8359beaaf17a65f1d71148bb3c9162b5551839",
+      "state": "In review",
+      "next": "Complete runs on Linux and Windows",
+      "comment": 8156669385,
+      "base": "b00f9b823d9a680fc7ad84f6ccced311916e034c"
     }
   ],
   "waiting": [],
@@ -2897,7 +2909,9 @@
     8152689604,
     8154274999,
     8154689095,
-    8156130047
+    8156130047,
+    8156607876,
+    8156669385
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

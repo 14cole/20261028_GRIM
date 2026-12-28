@@ -72,7 +72,9 @@ Last updated 2026-12-28 16:10 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-181 | **FREDDY** · FREDDY: reports for Excel, a readable picture of the layers, no cut-off lines | [`3c8359be`](https://github.com/14cole/20261028_GRIM/commit/3c8359beaaf17a65f1d71148bb3c9162b5551839) | In review | Complete runs on Linux and Windows |
 
 ## Skeptical review of `main`
 
