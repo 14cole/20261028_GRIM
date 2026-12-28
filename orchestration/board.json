@@ -2686,15 +2686,16 @@
       "title": "a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "e4756f9bbde296a690dcf887a779859813170748",
-      "state": "Changes requested",
-      "next": "The six corrections of the first round are right, and folders and the copy work well. Six small corrections are asked for, above all that an old result does not count as the current one when a file was solved again in another tab ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-186/README.md))",
-      "comment": 8162857973,
+      "state": "In review",
+      "next": "All six corrections are submitted; tests on Linux and Windows are running",
+      "comment": 8165576483,
       "base": "29f44f14207b6f3751ef4688363286eed77204ec",
       "alone": true,
       "plus": [
         "a3c3073a3cb417ea1be97a41a3e131c4430bb6bd",
         "330ac12877a1bd6bc58498763f20e95871190cad",
-        "a246d5fa6d3a328357e97b3fb66d4465a3c3bd0b"
+        "a246d5fa6d3a328357e97b3fb66d4465a3c3bd0b",
+        "4b263fa634246fe16f20447103432fe4fcef64b2"
       ]
     }
   ],
@@ -2994,7 +2995,8 @@
     8159081436,
     8159515726,
     8159792328,
-    8162857973
+    8162857973,
+    8165576483
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
