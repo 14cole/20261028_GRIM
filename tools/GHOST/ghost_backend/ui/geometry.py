@@ -86,6 +86,8 @@ class MplCanvas(FigureCanvas):
 
 
 class GeometryNavigationToolbar(NavigationToolbar):
+    toolitems = [item for item in NavigationToolbar.toolitems if item[0] not in ("Subplots", "Customize")]
+
     def __init__(self, canvas, parent):
         super().__init__(canvas, parent, coordinates=False)
         self.position = QLabel(parent)
