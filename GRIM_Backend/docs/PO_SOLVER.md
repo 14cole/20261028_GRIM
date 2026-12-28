@@ -13,8 +13,9 @@ close it comes.
 2. **Material**: bare metal, one coating, or a material for each block of the mesh.
 3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
    Dots around the shape show from where the radar looks, one for each azimuth at each elevation.
-4. **Result**: a name is proposed from the mesh and its materials. Type another one if you like.
-   Results go beside the mesh, or to the folder that you choose with **Folder…**.
+4. **Result**: a name is proposed from the mesh and its materials, such as `body_po_nose_ram` with the
+   coating `ram` on the block `nose`, or `body_po_ram` with it on the whole body. Type another one if
+   you like. Results go beside the mesh, or to the folder that you choose with **Folder…**.
 5. Press **Solve**. The run joins the list beside the shape, and its plot takes the place of the one
    before when it is done. You can press it while the tab still reads the mesh: the run starts once the
    mesh is read.
@@ -36,6 +37,11 @@ one after another. **State** says how much of a run is done. Rest the pointer on
 it still takes. A run solves the files as they were
 when you pressed **Solve**: if its mesh or a coating is saved anew while it waits, it is not
 solved, and the list says **Failed**. Click it to see why.
+
+The list tells the runs apart: **Material** names each coating with its blocks, such as `nose: ram`,
+or alone if it covers the whole body. **Looks** has the frequencies and the elevations, and the
+azimuths unless they are a full turn. It also says when the bounces are limited, or GHOST solves the
+round body. Rest the pointer on a run, also on one that waits, to read all of it.
 
 A run that is done is plotted alone. Check others to plot them with it, up to five at a time. With
 several runs, each has its own color, and the plot shows VV. Choose **VV and HH** above it to see
