@@ -68,7 +68,7 @@ def levels_of(targets):
     found = []
     for tx, ty, size in targets:
         near = level[np.ix_(abs(x - tx) < max(.035, 1.1 * (x[1] - x[0])), abs(y - ty) < max(.035, 1.1 * (y[1] - y[0])))]
-        found.append(near.max() - 20 * np.log10(abs(size)))
+        found.append(near.max() - 20 * np.log10(abs(size)) if near.size else np.nan)         # the image of an older version may end before
     return np.array(found)
 
 
@@ -109,10 +109,14 @@ if 'cut' in wanted_180:
     around_nose = [(-.3, -1.35), (.3, -1.35), (.3, -.95), (-.3, -.95)]
     panel = outline('Polygon', *around_nose)
     picture('mask_drawn')
-    begun = time.time()
+    rows, begun = window.table.rowCount(), time.time()
     (name, kept), = add_cuts(panel, panel.finish)
-    error, count = cut_error(kept.rcs, around_nose)
-    say(error < -20, f'Include of the nose, whole area: {error:.1f} dB, {count} target(s), {time.time() - begun:.1f} s, "{panel.message.text() if panel.isVisible() else name}"')
+    if window.table.rowCount() == rows:
+        say(not new, f'Include of the nose, whole area: no dataset, "{panel.message.text()}"')
+        panel.close_button.click()
+    else:
+        error, count = cut_error(kept.rcs, around_nose)
+        say(error < -20, f'Include of the nose, whole area: {error:.1f} dB, {count} target(s), {time.time() - begun:.1f} s, "{name}"')
     picture('include_of_the_nose')
 
 if 'scene' in wanted_180:
@@ -150,9 +154,14 @@ if 'noise' in wanted_180:
     press(window.btn_isar_image)
     around_nose = [(-.3, -1.35), (.3, -1.35), (.3, -.95), (-.3, -.95)]
     panel = outline('Polygon', *around_nose)
+    rows = window.table.rowCount()
     (name, kept), = add_cuts(panel, panel.finish)
-    error, count = cut_error(kept.rcs, around_nose)
-    say(error < -18, f'Include of the nose, with noise: {error:.1f} dB off')
+    if window.table.rowCount() == rows:
+        say(not new, f'Include of the nose, with noise: no dataset, "{panel.message.text()}"')
+        panel.close_button.click()
+    else:
+        error, count = cut_error(kept.rcs, around_nose)
+        say(error < -18, f'Include of the nose, with noise: {error:.1f} dB off')
 
 if 'cancel' in wanted_180:
     az, f = np.linspace(-20, 20, 401), np.linspace(8, 12, 401)
@@ -173,8 +182,12 @@ if 'cancel' in wanted_180:
     say(was_busy and window.table.rowCount() == rows, f'401 by 401: closed during the cut (busy: {was_busy}), stopped after {time.time() - begun:.1f} s, no dataset added')
     panel = outline('Rectangle', *corners_fins)
     begun = time.time()
+    rows = window.table.rowCount()
     got = add_cuts(panel, panel.finish)
     took = time.time() - begun
+    if window.table.rowCount() == rows:
+        say(not new, f'401 by 401: no dataset, "{panel.message.text()}"')
+        leave(1 if wrong else 0)
     inside = Outline([*corners_fins, corners_fins[0]]).contains_points([(x, y) for x, y, _s in POINTS_180])
     alone = field(az, f, [each for each, is_in in zip(POINTS_180, inside) if is_in])
     middle = np.s_[80:-80, 0, 80:-80]
