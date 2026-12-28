@@ -65,15 +65,15 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 15:00 UTC.
+Last updated 2026-12-28 15:16 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-178 | **FREDDY** · plain pages, plot first, export on request, one Bruggeman solver | [`c5c33f3e`](https://github.com/14cole/20261028_GRIM/commit/c5c33f3e0016aa83bf50d248124a7c20b02e0d3c) | In review | The four corrections are right on Linux; checks on Windows are running. Merged together with UPD-179 and the corrected UPD-180 |
-| UPD-179 | **Plotting, ISAR** · ISAR and Composite images read the right level everywhere by default | [`3e7def06`](https://github.com/14cole/20261028_GRIM/commit/3e7def0612ac0ae6feeb0b013cf075307fe9b24a) | In review | No fault found on Linux and Windows. Merged together with the corrected UPD-180 |
-| UPD-180 | **Plotting, ISAR** · Mask Cut takes ordinary sweeps and noisy data | [`0896f9d5`](https://github.com/14cole/20261028_GRIM/commit/0896f9d549369facb3d583cb8449ec336b70eb27) | Changes requested | One correction asked of the Plotting session: with an entered scene, Include keeps part of a strong target outside it. The cause is known and a trial fix is right in all random cuts |
+| UPD-178 | **FREDDY** · plain pages, plot first, export on request, one Bruggeman solver | [`c5c33f3e`](https://github.com/14cole/20261028_GRIM/commit/c5c33f3e0016aa83bf50d248124a7c20b02e0d3c) | In review | The four corrections are right on Linux and Windows. The final test of all three updates together is running |
+| UPD-179 | **Plotting, ISAR** · ISAR and Composite images read the right level everywhere by default | [`3e7def06`](https://github.com/14cole/20261028_GRIM/commit/3e7def0612ac0ae6feeb0b013cf075307fe9b24a) | In review | No fault found on Linux and Windows. The final test of all three updates together is running |
+| UPD-180 | **Plotting, ISAR** · Mask Cut takes ordinary sweeps and noisy data | [`35ea8ba4`](https://github.com/14cole/20261028_GRIM/commit/35ea8ba49d007b18543b1010be2d1bea87add674) | In review | The correction is right in the window. The final test of all three updates together is running |
 
 ## Skeptical review of `main`
 

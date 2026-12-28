@@ -18,8 +18,8 @@ def window(name, *parts, **options):
     return script('../UPD-180/in_window.py', tree, tempfile.mkdtemp(), files, *parts, extra=extra, **options)
 
 
-calls = [lambda: script('../UPD-180/cuts.py', tree, 16, 5),
-         lambda: script('../UPD-179/levels.py', tree, 16, 4),
+calls = [lambda: script('../UPD-180/cuts.py', tree, 16, 6),
+         lambda: script('../UPD-179/levels.py', tree, 16, 5),
          lambda: window('dark'),
          lambda: window('classic', start='Windows Classic'),
          lambda: window('scale 125', 'images', 'cut', 'scene', scale='1.25'),
@@ -27,7 +27,7 @@ calls = [lambda: script('../UPD-180/cuts.py', tree, 16, 5),
 with ThreadPoolExecutor(3) as together:
     for result in together.map(lambda call: call(), calls):
         show(*result)
-show(*script('../../checks/random_use.py', tree, tempfile.mkdtemp(), 6659, 200, 'Plotting'))
+show(*script('../../checks/random_use.py', tree, tempfile.mkdtemp(), 6661, 200, 'Plotting'))
 for folder, names in (('dark', ('image_at_the_start', 'scene_include')), ('classic', ('composite_Recommended', 'mask_drawn')), ('scale 150', ('image_at_the_start', 'mask_drawn'))):
     for name in names:
         path = shots / folder / f'{name}.png'
