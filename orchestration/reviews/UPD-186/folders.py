@@ -737,7 +737,7 @@ def where_f(place, vehicle):
     """{part: the folder of its response in the copy}"""
     from GRIM_Backend.assembly.vehicle_copy import files_of_parts
     loaded = read_186(vehicle)
-    return {key[1]: [str(Path(path).parent.relative_to(place)).replace(os.sep, '/') for path in paths if path] for key, paths in files_of_parts(loaded.values)}
+    return {key[1]: [str(Path(path).resolve().parent.relative_to(place.resolve())).replace(os.sep, '/') for path in paths if path] for key, paths in files_of_parts(loaded.values)}
 
 
 def copies_f():
@@ -767,7 +767,7 @@ def copies_f():
     panel.load_recipe_path(away / vehicle.name); settle(); wait_160()
     say(told_186()['bar'].startswith('Ready') and not panel.files_to_find() and bool(panel._result_files()), f'moved and opened without the first files: {told_186()}, {rows_f()}')
     out = Path(panel.output_picker.path())
-    say(out.parent == away, f'its result goes to {out.name} in the copy: {out.parent == away}')
+    say(out.parent.resolve() == away.resolve(), f'its result goes to {out.name} in the copy: {out.parent.resolve() == away.resolve()}')
     out.unlink(); (away / 'rocket_parts.grim').unlink()
     say(build_186() and same_170(result, field_f(out)), f'built there: {told_186()["bar"]}, the same result {same_170(result, field_f(out)) if out.is_file() else None}')
     say([each.rstrip('*') for each in rows_f()] == ['Body (estimate)', '/Fasteners', '>/Size 2', '>>Right latch', '>Left latch', '/Nothing in it', '/Upper lines', '>joint', 'Inlet', 'Latch', 'Rear latch'],

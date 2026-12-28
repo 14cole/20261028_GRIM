@@ -72,6 +72,27 @@ if hasattr(panel, 'find_files_button'):
     measured('a click on Find files…, until its window opens', panel.find_files_button.click)
     p.files.clear()
     measured('the File menu', lambda: panel.file_button.menu().aboutToShow.emit())
+
+
+
+def another_tab():
+    """Another tab of the window, and back."""
+    here = window.main_tabs.currentIndex()
+    window.main_tabs.setCurrentIndex(0); settle(); asked.clear()
+    window.main_tabs.setCurrentIndex(here)
+
+
+measured('another tab, and back to this one', another_tab)
+if hasattr(panel, 'save_vehicle_action'):
+    measured('Save', lambda: panel.save_vehicle_action.trigger())
+else:
+    measured('Save', lambda: panel.save_recipe_path(panel._recipe_path))
+print('    ', panel.status_label.text()[:150])
+if hasattr(panel, 'save_copy_action'):
+    p.files.append(str(place / 'a copy'))
+    measured('Save copy with files…', lambda: panel.save_copy_action.trigger())
+    p.files.clear()
+    print('    ', panel.status_label.text()[:150])
 for problem in p.problems:
     print('PROBLEM', problem.get('where'), str(problem.get('error'))[:900])
 panel._recipe_dirty = False

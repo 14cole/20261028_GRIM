@@ -1,0 +1,51 @@
+diff --git a/GRIM_Backend/assembly/folder_ui.py b/GRIM_Backend/assembly/folder_ui.py
+index 15e55961..1e6c250a 100644
+--- a/GRIM_Backend/assembly/folder_ui.py
++++ b/GRIM_Backend/assembly/folder_ui.py
+@@ -180,7 +180,8 @@ class PartFolderMixin:
+ 
+         folder, name = self._folder_on_page, self.folder_name.text().strip()
+         if folder is not None and name != folder[-1]:
+-            QTimer.singleShot(0, lambda: self._rename_folder(folder, name))
++            model = self.model                      # another vehicle may be open by then
++            QTimer.singleShot(0, lambda: self.model is model and self._rename_folder(folder, name))
+ 
+     def _take_folder_name(self):
+         """Take a name that is still being typed."""
+diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
+index 8b14ed7f..8a515451 100644
+--- a/GRIM_Backend/assembly/panel.py
++++ b/GRIM_Backend/assembly/panel.py
+@@ -1665,14 +1665,14 @@ if GUI_AVAILABLE:
+                 self._geometry_preview_pending = True
+                 self._geometry_preview_timer.start()
+ 
+-        def _file_stamps(self) -> dict[str, tuple | None]:
+-            """The files in use as they are on the disk now; None for one that can't be found.
++        def _file_stamps(self, files=None) -> dict[str, tuple | None]:
++            """The files in use, or these, as they are on the disk now; None for one that can't be found.
+ 
+             A placement CSV is only there or not: it is read again when the user asks for it.
+             """
+ 
+             values, stamps = self.model.values, {}
+-            for role, file in self.model.files_in_use():
++            for role, file in files or self.model.files_in_use():
+                 path = _resolved_user_path(file, base_dir=values.base_dir)
+                 try:
+                     found = path.stat()
+diff --git a/GRIM_Backend/assembly/vehicle_file.py b/GRIM_Backend/assembly/vehicle_file.py
+index b2263a7d..14905e6a 100644
+--- a/GRIM_Backend/assembly/vehicle_file.py
++++ b/GRIM_Backend/assembly/vehicle_file.py
+@@ -223,7 +223,9 @@ class VehicleFileMixin:
+             raise RuntimeError("Wait for the current operation before opening a vehicle.")
+         loaded = read_feature_assembly_recipe(path)
+         self._show_vehicle(loaded.values, path=loaded.path)
+-        self._result_stamp = (self._stamp_of_result(), self._file_stamps()) if loaded.result_is_current else None
++        if loaded.result_is_current:            # which parts its points and lines use is read later
++            every = self._file_stamps([("", file) for file in all_files(self.model.values)])
++            self._result_stamp = self._stamp_of_result(), {**every, **self._file_stamps()}
+         self._start_draft()
+         if loaded.changed_files:
+             self._opened_notes = (f"{_short_list(loaded.changed_files)} changed since this vehicle was saved.",)

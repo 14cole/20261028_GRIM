@@ -36,6 +36,10 @@ sys.argv[4:] = ['none']
 HERE_186 = Path(__file__).resolve().parent
 __file__ = str(HERE_186.parent / 'UPD-170' / 'held_files.py')
 exec(compile(Path(__file__).read_text(encoding='utf-8').split('\nALL_170 = ')[0], __file__, 'exec'), globals())
+if os.environ.get('PLACE'):         # the vehicles lie elsewhere, such as on a network drive with a letter, or behind a link: resolve() gives them another name
+    D = Path(os.environ['PLACE'])
+    D.mkdir(parents=True, exist_ok=True)
+    print(f'the vehicles are in {D}, which is {D.resolve()}')
 import json as json_186
 import shutil as shutil_186
 from PySide6.QtWidgets import QCheckBox, QMessageBox as Box_186, QPushButton

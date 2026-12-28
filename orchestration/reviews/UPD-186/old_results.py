@@ -109,7 +109,145 @@ def each_o():
     panel._recipe_dirty = False
 
 
-ALL_O = dict(each=each_o)
+def typed_o():
+    """The X of the window does not end the typing in a field, as a click elsewhere does."""
+    import json
+    from PySide6.QtWidgets import QAbstractSpinBox, QLineEdit
+    from GRIM_Backend.assembly.vehicle_ui import REVIEW
+    in_front(window); settle()
+    place = rocket_170('typing')
+    click_f(('point', 'Latch')); folder_f('Fasteners', holding=True)
+    say(build_186(), f'built: {told_186()["bar"]}')
+    vehicle = panel._recipe_path
+    kept = D / 'typing kept'
+    shutil_186.copytree(place, kept)
+    names = {id(value): name for name, value in vars(panel).items()}
+    for holder in (panel.base_picker, panel.surface_picker, panel.output_picker, panel.piece_page, panel.point_mapping, panel.line_mapping):
+        mine = next((name for name, value in vars(panel).items() if value is holder), '?')
+        names.update({id(value): f'{mine}.{name}' for name, value in vars(holder).items()})
+    names.update({id(value): name for name, value in panel.study_fields.items()})
+
+    def fields():
+        found = []
+        for edit in panel.findChildren(QLineEdit):
+            if edit.isVisible() and edit.isEnabled() and not edit.isReadOnly():
+                owner = edit.parentWidget() if isinstance(edit.parentWidget(), QAbstractSpinBox) else edit
+                found.append(owner)
+        return found
+
+    def opened(page):
+        for name in there_186(place):
+            if not (kept / name).is_file():
+                (place / name).unlink()
+        for name in there_186(kept):
+            shutil_186.copy2(kept / name, place / name)
+        panel._recipe_dirty = False
+        panel.load_recipe_path(vehicle); settle(); wait_160()
+        for section in ('body_more_section', 'advanced_section', 'feature_selection_section', 'tolerance_section', 'checks_section', 'record_notes_section', 'line_advanced_section'):
+            getattr(panel, section).header.setChecked(True)
+        panel.show_part(*page); settle(); p.pump()
+
+    def closed(page, number, text, leave_first):
+        opened(page)
+        field = fields()[number]
+        field.setFocus(); p.pump()
+        assert field.hasFocus() or panel.focusWidget() is field, f'no focus in {names.get(id(field))}'
+        QTest.keyClick(field, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)
+        QTest.keyClicks(field, text); p.pump()
+        if leave_first:
+            panel.parts_table.setFocus(); p.pump(); settle(); wait_160()
+        asked_186.clear(); answers_186[:] = ['Save']
+        done = panel.request_close()
+        questions, said = [each[2] for each in asked_186], panel.status_label.text()
+        settle(); wait_160()
+        saved = json.loads(vehicle.read_text(encoding='utf-8'))
+        return done, questions, said, saved['values'], saved.get('built')
+
+    tried = 0
+    for page in (('body', ''), ('piece', 'Inlet'), ('point', 'Latch'), ('line', 'joint'), ('folder', ('Fasteners',)), REVIEW):
+        opened(page)
+        for number, field in enumerate(fields()):
+            name = names.get(id(field)) or field.objectName() or type(field).__name__
+            found = {}
+            for text in ('3', '3x'):
+                one, other = closed(page, number, text, True), closed(page, number, text, False)
+                same = one == other
+                changed = sorted(key for key in one[3] if one[3][key] != json.loads((kept / vehicle.name).read_text(encoding='utf-8'))['values'][key])
+                found[text] = f'closes {one[0]}, asked {len(one[1])}, {one[2]!r}, changed {changed}' + ('' if same else (
+                    f'; WHILE TYPING closes {other[0]}, asked {len(other[1])}, {other[2]!r}, changed '
+                    f'{sorted(key for key in other[3] if other[3][key] != json.loads((kept / vehicle.name).read_text(encoding="utf-8"))["values"][key])}'))
+                tried += 1
+                say(same, f'{page[0]}, {name}, {text!r} typed when GRIM is closed: {found[text]}')
+    print(f'    {tried} tried')
+    panel._recipe_dirty = False
+
+
+def other_o():
+    """The name of a folder is being typed when another vehicle is opened that has a folder of the same first name."""
+    in_front(window); settle()
+    saved = {}
+    for which in ('one', 'two'):
+        place = rocket_170(which)
+        click_f(('point', 'Latch')); folder_f('Fasteners', holding=True)
+        saved[which] = panel.save_recipe_path(place / f'{which}.assembly.json')
+        panel._remember_vehicle(saved[which])
+
+    def begin(unsaved=False):
+        panel._recipe_dirty = False
+        if unsaved:
+            rocket_170('new'); click_f(('point', 'Latch')); folder_f('Fasteners', holding=True)
+        else:
+            panel.load_recipe_path(saved['one']); settle(); wait_160()
+        click_f(('folder', ('Fasteners',)))
+        panel.folder_name.setFocus(); p.pump()
+        QTest.keyClick(panel.folder_name, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier)
+        QTest.keyClicks(panel.folder_name, 'Bolts'); p.pump()
+
+    def recent():
+        panel.file_button.menu().aboutToShow.emit()
+        actions = panel.recent_menu.actions()
+        next(each for each in actions if each.toolTip() and Path(each.toolTip()) == Path(saved['two'])).trigger()
+
+    def recent_by_mouse():
+        """A click on File, one on Recent, and one on the vehicle."""
+        from PySide6.QtCore import QTimer
+        menu, chosen = panel.file_button.menu(), []
+
+        def second():
+            entries = panel.recent_menu.actions()
+            entry = next(each for each in entries if each.toolTip() and Path(each.toolTip()) == Path(saved['two']))
+            QTest.mouseClick(panel.recent_menu, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, panel.recent_menu.actionGeometry(entry).center())
+            chosen.append(entry)
+
+        def first():
+            QTimer.singleShot(300, second)
+            QTest.mouseClick(menu, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, menu.actionGeometry(panel.recent_menu.menuAction()).center())
+        QTimer.singleShot(300, first)
+        QTest.mouseClick(panel.file_button, Qt.MouseButton.LeftButton)
+        p.pump(lambda: bool(chosen), 20, 'the vehicle under Recent')
+
+    ways = {'Recent, with the mouse': recent_by_mouse, 'Open…, with the mouse': lambda: by_mouse_f(panel.open_vehicle_action, saved['two']),
+            'Recent, by its entry': recent,
+            'Open…, by its entry': lambda: (p.files.append(str(saved['two'])), panel.open_vehicle_action.trigger()),
+            'the file dropped on the tab': lambda: quiet_154(drop, ['two/two.assembly.json'])}
+    for unsaved in (False, True):
+        for way, act in ways.items():
+            begin(unsaved)
+            asked_186.clear(); answers_186[:] = ['Save'] * 2
+            act(); settle(); wait_160(); p.pump(); p.files.clear()
+            now, title = folders_f(), told_186()['title']
+            first = folders_f(read_o(saved['one']).values)
+            say(title == 'Vehicle: two' and now == {'Fasteners': ['Latch']} and (unsaved or first == {'Bolts': ['Latch']}),
+                f'{"a new vehicle" if unsaved else "a saved vehicle"}, {way}: opened {title!r} with {now}; asked {[each[2] for each in asked_186]}' + ('' if unsaved else f'; the first one was saved with {first}'))
+            if not unsaved:                 # the first one as it was
+                panel.load_recipe_path(saved['one']); settle(); wait_160()
+                for folder in list(folders_f()):
+                    panel._rename_folder((folder,), 'Fasteners')
+                panel.save_recipe_path(saved['one'])
+    panel._recipe_dirty = False
+
+
+ALL_O = dict(each=each_o, typed=typed_o, other=other_o)
 for part_o in mine_o:
     name_, _, number_ = part_o.partition('=')
     print(f'== {part_o}', flush=True)
