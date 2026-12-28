@@ -65,11 +65,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 13:38 UTC.
+Last updated 2026-12-28 13:49 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-178 | **FREDDY** · plain pages, plot first, export on request, one Bruggeman solver | [`d91c70ac`](https://github.com/14cole/20261028_GRIM/commit/d91c70acc6f44645d1e2e53f7e5ce4f648295e1f) | In review | The change is being read, and the complete tests are running on Linux |
 
 ## Skeptical review of `main`
 
