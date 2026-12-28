@@ -13,16 +13,16 @@ it that was calculated again, or a run and what is left of it after Align. GRIM 
 | How far the runs are apart, as a part of the field | I/Q repeated runs | I/Q overlay A / B |
 |---|---|---|
 | 1e-3 | 0.1 s | 0.2 s |
-| 1e-9 | 1.6 s | 1.5 s |
+| 1e-9 | 1.6 s | 1.4 s |
 | 1e-11 | 20 s | 16 s |
 | 1e-12 and less | not drawn after 40 s | not drawn after 40 s |
 
-Every later drawing takes as long again: another window height, a theme, a drag. One dataset alone is not affected.
+Another window height makes it look again: 13 s at 1e-11. One dataset alone is not affected.
 
 ## Why
 
 `_LegendBesideLayout` moves the legend beside the plot, but `_add_legend` gives it no `loc`. So Matplotlib first looks for the best place
-inside the plot (`Legend._find_best_position`), and does so each time the size of the legend is asked for. For that it follows every curve
+inside the plot (`Legend._find_best_position`), once for each size of the legend that the layout tries. For that it follows every curve
 of the plot, and the dotted guide circles, too. Around runs that are almost equal the axes are tiny, and the circles, whose center is 0, have
 a radius of 1e13 pixels and more. Following them takes minutes, for a place that is thrown away.
 
