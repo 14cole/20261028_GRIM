@@ -41,16 +41,18 @@ new run computes fresh results. Geometry and material checks run automatically
 when **Run Solver** is pressed.
 
 On the Solver tab, choose the geometry, units, solver, and scattering mode in
-**Model**. Set frequencies and angles in **Sweep**, choose the file destination
+**Model**. The size of the body stands beside the units: a `.geo` file does not
+store its units, so check there that they are right. Set frequencies and angles in **Sweep**, choose the file destination
 in **Output**, and press **Run Solver**. Each completed frequency adds its curves
-to the plot. The counter beside the progress bar shows how many frequencies have
+to the plot. Each frequency has its own color; VV is a solid line and HH a dashed
+one. Above twelve frequencies a color bar replaces their names. The counter beside the progress bar shows how many frequencies have
 finished and stays visible after the run. The `.grim` export contains the full
 frequency and angle grid. Use **Save .grim after solving** or **Export Last Result**.
 If you cancel after a frequency finishes, its curves stay on screen. Use
 **Advanced → Recover Completed Run** to open or export the saved partial result.
 
 For a 2D bistatic pattern, set **Scattering** to **Bistatic**. Choose the incident
-azimuths, then choose **List** or **Range** under **Observation azimuth (°)**.
+azimuths (0° at first; each one gets its own `.grim` file), then choose **List** or **Range** under **Observation azimuth (°)**.
 For example, an incidence of 0° and an observation range from 0° to 180° in
 1° steps gives 181 receiver directions per polarization. Each incidence shares
 its solved fields across all receiver directions. On a multi-frequency sweep,
@@ -95,7 +97,8 @@ the existing editing actions without dedicated buttons for each action.
 
 In Geometry, **Validate** opens a report with counted **Errors** and **Warnings**
 tabs. **Information** appears when there are notes, including a single count for
-segments joined at both ends. The report opens on the most severe finding. Scroll
+segments joined at both ends. A half outline that is checked as 2D geometry gets
+a warning to choose BoR. The report opens on the most severe finding. Scroll
 to read every reported finding or click a row number to locate its segment.
 The geometry checker reports up to 30 intersecting primitive pairs per validation
 and displays a warning when it reaches that limit.

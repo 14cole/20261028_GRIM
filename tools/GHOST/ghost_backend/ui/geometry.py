@@ -48,6 +48,7 @@ from ghost_backend.geometry.io import (
     material_filename_from_row,
     parse_geometry,
 )
+from ghost_backend.runs.setup import HALF_OUTLINE, looks_like_half_outline
 
 
 SEGMENT_TYPE_OPTIONS: 'List[Tuple[str, str]]' = segment_type_options()
@@ -2293,6 +2294,8 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             self.lbl_status.setText('Geometry changed during validation. Validate again for current results.')
             return
         findings, issue_rows = result
+        if self.geometry_mode() == "2d" and looks_like_half_outline(self.get_geometry_snapshot()):
+            findings = [("WARN", -1, HALF_OUTLINE), *findings]
         grouped = {"ERROR": [], "WARN": [], "INFO": []}
         for finding in findings:
             grouped[finding[0]].append(finding)

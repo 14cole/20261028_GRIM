@@ -14,6 +14,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle, ConnectionPatch
 from ghost_backend.ui.table_editors import ScrollSafeComboBox
 from ghost_backend.geometry.measurements import point_to_primitive, closest_segment_points
+from ghost_backend.runs.setup import body_size
 
 
 
@@ -88,8 +89,10 @@ class GeometryInspectionMixin:
         self.cmb_geometry_units = ScrollSafeComboBox()
         self.cmb_geometry_units.addItems(["inches", "meters"])
         self.cmb_geometry_units.setToolTip("Sets the units of the stored coordinates and thin-layer thickness for Geometry and Solver. Changing units keeps the numeric values.")
+        self.lbl_size = QLabel()
+        self.lbl_size.setAccessibleName("Size of the geometry")
         for widget in (self.btn_measure_gap, self.btn_min_gap, self.btn_clear_gap,
-                       QLabel("Units"), self.cmb_geometry_units):
+                       QLabel("Units"), self.cmb_geometry_units, self.lbl_size):
             ruler.addWidget(widget)
         ruler.addStretch(1)
         plot_layout.insertLayout(4, ruler)
@@ -108,6 +111,9 @@ class GeometryInspectionMixin:
         self.btn_clear_gap.clicked.connect(self._clear_gap)
         self.cmb_geometry_units.currentTextChanged.connect(self._inspection_units_changed)
         self.geometry_changed.connect(self._inspection_geometry_changed)
+        self.geometry_changed.connect(self._update_size)
+        self.cmb_geometry_mode.currentIndexChanged.connect(self._update_size)
+        self.cmb_geometry_units.currentTextChanged.connect(self._update_size)
         self.cmb_geometry_mode.currentIndexChanged.connect(self._inspection_geometry_changed)
         self.canvas.mpl_connect("key_press_event", self._inspection_key_press)
 
@@ -118,6 +124,11 @@ class GeometryInspectionMixin:
         if str(units).lower() not in ("inches", "meters"):
             raise ValueError("Geometry units must be inches or meters.")
         self.cmb_geometry_units.setCurrentText(str(units).lower())
+
+    def _update_size(self, *_):
+        self.lbl_size.setText(body_size([x for segment in self.segments for x in segment.x],
+                                        [y for segment in self.segments for y in segment.y],
+                                        self.geometry_units(), round_body=self.geometry_mode() == "bor"))
 
     def _geometry_unit_label(self):
         return "in" if self.geometry_units() == "inches" else "m"
