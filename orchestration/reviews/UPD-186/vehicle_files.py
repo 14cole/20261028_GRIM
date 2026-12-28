@@ -18,6 +18,8 @@ view       a vehicle whose files are missing is opened after another one: what t
 names      vehicles with odd names in the title, the menu, the files and the results
 drafts     more vehicles were left without saving than Recent shows; GRIM is closed
 sizes      the message with Find files… and the menu in narrow windows and all themes
+kept       nothing is lost without a word: a half-typed number, Discard before a vehicle that can't be opened, a server that is not there now
+cases      single cases: study.json beside study.assembly.json, a removed part, saving while files are missing, closing with changes
 click      the File menu with the mouse and with the keyboard
 bare       the box "Bare metal: correct slanted looks" in the window that adds a line
 old        a vehicle that the version before saved (OLD=folder with one), or one that is made to look like it
@@ -38,6 +40,7 @@ import json as json_186
 import shutil as shutil_186
 from PySide6.QtWidgets import QCheckBox, QMessageBox as Box_186, QPushButton
 from GRIM_Backend.assembly.recipe import read_feature_assembly_recipe as read_186
+from probe_kit import in_front
 
 pictures_186 = Path(os.environ['PICTURES']) if os.environ.get('PICTURES') else None
 asked_186, answers_186 = [], []
@@ -579,14 +582,16 @@ def failures_186():
 
 
 def offline_186():
-    """Recent vehicles on a drive that is not connected: how long does the File menu take to open?"""
+    """Recent vehicles on a drive that is not connected: how long do the File menu, Save and Build take?"""
     place = rocket_170('offline')
     panel.save_recipe_path(place / 'here.assembly.json')
-    if REAL:
-        places = [fr'\\192.0.2.{number}\share\vehicle {number}.assembly.json' for number in range(1, 4)]
-    else:
-        places = [f'/offline/{number}/vehicle {number}.assembly.json' for number in range(1, 4)]
-    panel._recent_file().write_text(json_186.dumps({each: time.time() - at for at, each in enumerate(places)}), encoding='utf-8')
+    away = r'\\192.0.2.{}\share' if REAL else '/offline/{}'                 # an address that nobody has
+    places = [str(Path(away.format(number)) / f'vehicle {number}.assembly.json') for number in range(1, 4)]
+    # One that was left without saving, with its files on such a drive.
+    left = json_186.loads((place / 'here.assembly.json').read_text(encoding='utf-8'))
+    for key in ('base_grim', 'surface_mesh', 'output_grim'):
+        left['values'][key] = str(Path(away.format(9)) / Path(left['values'][key]).name)
+    left['source_manifest'] = []
     asked, real_ = [], os.path.realpath
     if not REAL:                                    # each question about such a file waits for the drive
         def realpath(path, *rest, **more):
@@ -594,17 +599,31 @@ def offline_186():
                 asked.append(str(path)); time.sleep(.2)
             return real_(path, *rest, **more)
         os.path.realpath = realpath
+
+    def times(what, do):
+        asked.clear()
+        started = time.time()
+        do()
+        took = time.time() - started
+        print(f'    {what}: {took:.1f} s' + ('' if REAL else f', {len(asked)} questions to the drive'))
+        return took if REAL else len(asked) / 10
+
     try:
-        for attempt in (1, 2):
-            started = time.time()
-            shown = recent_186()
-            took = time.time() - started
-            print(f'    opened the {attempt}. time in {took:.1f} s with {len(shown)} entries' + ('' if REAL else f', {len(asked)} questions to the drive'))
-            say(took < 1. if REAL else not asked, 'the menu does not wait for the drive')
-            asked.clear()
+        plain = times('Save, with nothing under Recent', lambda: menu_186(panel.save_vehicle_action))
+        panel._recent_file().write_text(json_186.dumps({each: time.time() - at for at, each in enumerate(places)}), encoding='utf-8')
+        took = times('the File menu, with three recent vehicles on such drives', recent_186)
+        say(took < 1. if REAL else not took, 'the menu does not wait for them')
+        say(times('the File menu once more', recent_186) < 1. if REAL else not times('the File menu once more', recent_186), 'nor the second time')
+        took = times('Save', lambda: menu_186(panel.save_vehicle_action))
+        say(took < plain + 1. if REAL else not took, 'Save does not wait for them')
+        panel._recent_file().unlink()
+        (panel._draft_path.parent / 'left.assembly.json').write_text(json_186.dumps(left), encoding='utf-8')
+        took = times('the File menu, with a vehicle that was not saved and has its files there', recent_186)
+        say(took < 1. if REAL else not took, 'the menu does not wait for them')
     finally:
         os.path.realpath = real_
-    panel._recent_file().unlink()
+    print('    Recent:', recent_186())
+    (panel._draft_path.parent / 'left.assembly.json').unlink()
 
 
 def groups_186():
@@ -825,6 +844,14 @@ def script_186():
     code, text = call('--quiet', '--json', 'run', vehicle, '--acknowledge-warnings') if '--json' in ' '.join(call('--help')[1].split()) else call('--quiet', 'run', vehicle, '--acknowledge-warnings')
     print('    run:', code, ' '.join(text.split())[:300])
     say(code == 0 and same_170(field_again(place / 'rocket ship.grim'), first), 'the same result')
+    # The other settings of a line, as the guide has them: vehicle.values holds them.
+    (place / 'own.py').write_text(
+        'from GRIM_Backend.assembly.headless import Vehicle\n'
+        'made = Vehicle("rocket.grim", "rocket.stl")\nmade.add_line("joint.grim", "joint.csv")\n'
+        'made.values.line_response_settings["joint"]["grazing_taper_deg"] = 10.0\nmade.save("own.assembly.json")\nprint("saved")\n', encoding='utf-8')
+    got = subprocess_170.run([sys.executable, '-W', 'ignore', str(place / 'own.py')], capture_output=True, text=True, env=environment, cwd=str(place), timeout=200)
+    kept = json_186.loads((place / 'own.assembly.json').read_text(encoding='utf-8'))['values']['line_response_settings'] if (place / 'own.assembly.json').exists() else None
+    say(got.returncode == 0 and kept and kept['joint']['grazing_taper_deg'] == 10., f'the fade of a line, set in a script: {kept} {got.stderr.strip()[-120:]}')
     os.rename(place / 'joint.grim', place / 'joint2.grim')
     code, text = call('--quiet', 'validate', vehicle)
     print('    without joint.grim:', code, ' '.join(text.split())[:300])
@@ -920,7 +947,99 @@ def click_186():
     say(not [part for part in panel.vehicle_parts() if part.name == 'Latch' and part.used], 'and it is saved as it is on the form')
 
 
-ALL_186 = dict(click=click_186, bare=bare_186, rings=rings_186, sources=sources_186, old=old_186, script=script_186, walk=walk_186, forbidden=forbidden_186, large=large_186, random=random_186, other=other_186, failures=failures_186, offline=offline_186, view=view_186,
+def cases_186():
+    """Single cases: study.json beside study.assembly.json, a removed part, saving while files are missing, closing with changes."""
+    place = rocket_170('cases')
+    menu_186(panel.save_vehicle_as_action, place / 'study.assembly.json')
+    first, _ = result_170(place, 'first.grim')
+    panel.load_recipe_path(place / 'study.assembly.json'); settle(); wait_160()
+    lines = (place / 'latches.csv').read_text(encoding='utf-8').splitlines()
+    (place / 'two latches.csv').write_text('\n'.join(lines[:3]) + '\n', encoding='utf-8')
+    name = next(part.name for part in panel.vehicle_parts() if part.kind == 'point')
+    panel.use_points('point', name, str(place / 'two latches.csv')); settle(); wait_160()
+    menu_186(panel.save_vehicle_as_action, place / 'study.json')
+    print(f'    saved as study.json: {told_186()}, files {[each for each in there_186(place) if each.startswith("study")]}')
+    panel.load_recipe_path(place / 'study.assembly.json'); settle(); wait_160()
+    count = next(part.placed for part in panel.vehicle_parts() if part.kind == 'point')
+    said = told_186()
+    second, _ = result_170(place, 'second.grim')
+    say(same_170(first, second), f'study.assembly.json still has its own points: {count}, on opening {said}')
+    # A part is removed, and the vehicle is saved.
+    panel.load_recipe_path(place / 'first.assembly.json'); settle(); wait_160()
+    panel.remove_vehicle_feature('point', name); settle(); wait_160()
+    menu_186(panel.save_vehicle_action)
+    print(f'    without its latches: {told_186()}, files {[each for each in there_186(place) if each.startswith("first")]}')
+    panel.load_recipe_path(place / 'first.assembly.json'); settle(); wait_160()
+    say([part.kind for part in panel.vehicle_parts()].count('point') == 0 and told_186()['bar'] == 'Ready to build.', f'opened again: {[part.name for part in panel.vehicle_parts()]}')
+    # Files are missing: the vehicle can still be changed and saved, and nothing is lost of it.
+    gone, vehicle, where = moved_186('cases gone', 'elsewhere')
+    panel.load_recipe_path(vehicle); settle(); wait_160()
+    check_part('Inlet', False)
+    menu_186(panel.save_vehicle_action)
+    said = told_186()
+    for each in ROCKET:
+        shutil_186.move(where / each, gone / each)
+    panel.load_recipe_path(vehicle); settle(); wait_160()
+    say(said['title'] == 'Vehicle: rocket ship' and told_186()['bar'] == 'Ready to build.' and [part.name for part in panel.vehicle_parts() if part.kind != 'body' and part.used] == ['Latch', 'joint'],
+        f'saved while its files were missing: {said}; once they are back: {told_186()}')
+    # GRIM is closed with changes.
+    for answer, closes, on in (('Cancel', False, True), ('Discard', True, False), ('Save', True, True)):
+        panel._recipe_dirty = False
+        panel.load_recipe_path(vehicle); settle(); wait_160()
+        check_part('Inlet', True)
+        asked_186.clear(); answers_186[:] = [answer]
+        closed = panel.request_close(); settle(); wait_160()
+        asked = list(asked_186)
+        panel._recipe_dirty = False
+        panel.load_recipe_path(vehicle); settle(); wait_160()
+        now = 'Inlet' in [part.name for part in panel.vehicle_parts() if part.kind != 'body' and part.used]
+        say(closed is closes and len(asked) == 1 and now is (answer == 'Save'), f'closed with changes, {answer}: closes {closed}, the inlet is in the file {now}, asked {asked[0][2]!r}')
+    panel._recipe_dirty = False
+
+
+def kept_186():
+    """No work of the user is lost without a word: a number that is typed by halves, Discard before a vehicle that can't be opened, a server that is not there now."""
+    used = lambda: [part.name for part in panel.vehicle_parts() if part.kind != 'body' and part.used]
+    place = rocket_170('kept')
+    broken = place / 'broken.assembly.json'
+    broken.write_text('{', encoding='utf-8')
+    check_part('Latch', False)
+    before = len(recent_186())
+    panel.body_turn.setText('half'); settle()
+    menu_186(panel.new_vehicle_action)
+    listed = [text for text, _tip in recent_186()]
+    if len(listed) > before:
+        menu_186(panel.recent_menu.actions()[0])
+    say(used() == ['Inlet', 'joint'], f'New with a half-typed turn: under Recent {listed}, opened from there {used()}, said {told_186()["below"]!r}')
+    if not used():
+        place = rocket_170('kept again'); check_part('Latch', False)
+    panel.body_turn.setText(''); settle()
+    menu_186(panel.save_vehicle_as_action, place / 'mine.assembly.json')
+    check_part('Inlet', False)
+    menu_186(panel.open_vehicle_action, broken, answers=['Discard'])
+    say(told_186()['title'] == 'Vehicle: mine (not saved)' and used() == ['joint'], f'Discard, and then a vehicle that is damaged: {told_186()}, {used()}')
+    asked_186.clear(); answers_186[:] = ['Cancel']
+    closed = panel.request_close()
+    say(not closed and len(asked_186) == 1, f'then GRIM is closed: closes {closed}, asked {[each[2] for each in asked_186]}')
+    panel._recipe_dirty = False
+    # A vehicle that was deleted leaves the list; one on a server that is not there now does not.
+    gone = place / 'gone.assembly.json'
+    gone.write_text('{}', encoding='utf-8')
+    away = Path(r'\\192.0.2.7\share\on a server.assembly.json') if REAL else None
+    gone.unlink()
+    now = time.time()
+    panel._recent_file().write_text(json_186.dumps({str(gone): now + 5, **({str(away): now + 4} if REAL else {})}), encoding='utf-8')
+    for number, (path, stays) in enumerate([(gone, False)] + ([(away, True)] if REAL else [])):
+        recent_186()
+        entry = next((each for each in panel.recent_menu.actions() if each.text().startswith(path.name.split('.')[0])), None)
+        started = time.time()
+        menu_186(entry)
+        listed = [text for text, _tip in recent_186()]
+        say(any(text.startswith(path.name.split('.')[0]) for text in listed) is stays, f'{path.name}: {told_186()["below"]!r} after {time.time() - started:.1f} s, Recent {listed}')
+    panel._recipe_dirty = False
+
+
+ALL_186 = dict(kept=kept_186, cases=cases_186, click=click_186, bare=bare_186, rings=rings_186, sources=sources_186, old=old_186, script=script_186, walk=walk_186, forbidden=forbidden_186, large=large_186, random=random_186, other=other_186, failures=failures_186, offline=offline_186, view=view_186,
                sizes=sizes_186, names=names_186, drafts=drafts_186)
 Box_186.question, Box_186.warning = answer_186('question'), answer_186('warning')
 for part_186 in mine_186:

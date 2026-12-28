@@ -1,38 +1,22 @@
 {
   "suite": {
-    "include": [
-      {
-        "version": "UPD-186",
-        "part": "tests",
-        "only": "test_assembly_grim,test_assembly_features,test_assembly_surface_files,test_assembly_mesh"
-      },
-      {
-        "version": "UPD-186",
-        "part": "probes",
-        "only": "assembly,po,handoff,freeze,imports"
-      }
-    ]
+    "include": []
   },
   "ghost": {
     "version": []
   },
   "random": {
-    "version": [
-      "UPD-186"
-    ],
-    "seed": [
-      6674
-    ]
+    "version": []
   },
   "scripts": [
     {
       "version": "UPD-186",
-      "script": "UPD-186/on_windows.py",
+      "script": "UPD-186/again_on_windows.py",
       "on": "windows-2022"
     },
     {
       "version": "UPD-186",
-      "script": "UPD-186/on_windows.py",
+      "script": "UPD-186/again_on_windows.py",
       "on": "windows-2025"
     }
   ]
