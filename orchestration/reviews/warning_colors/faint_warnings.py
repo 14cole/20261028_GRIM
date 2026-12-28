@@ -158,7 +158,9 @@ def assembly():
     index = next(n for n in range(window.main_tabs.count()) if window.main_tabs.tabText(n).startswith('Assembly'))
     window.main_tabs.setCurrentIndex(index)
     settle(window, .5)
-    legend = next(label for label in window.findChildren(QLabel) if 'Points' in label.text() and 'Normals' in label.text())
+    legend = next((label for label in window.findChildren(QLabel) if 'Points' in label.text() and 'Normals' in label.text()), None)
+    if legend is None:
+        print('Assembly: no color key since UPD-168'); return
     next(each for each in window.findChildren(QPushButton) if each.isVisible() and each.text() == 'Display').click()
     print('Assembly', flush=True)
     for theme in ('Dark', 'Neutral Dark', 'Colorful', 'Windows Classic'):
