@@ -15,8 +15,9 @@ straight seam underneath. All sizes are in inches.
 ## In the window
 
 1. Open the Assembly tab and drop the six files on it, all at once.
-2. Press **OK** in the window for the fastener and in the one for the seam.
-3. The seams are bare metal, so select the seam and check **Bare metal: correct slanted looks**.
+2. Press **Add** in the window for the fastener.
+3. The seams are bare metal, so check **Bare metal: correct slanted looks** in the window for the seam,
+   and press **Add**.
 4. Press **Build vehicle**.
 
 ## Without the window

@@ -114,7 +114,7 @@ unsaved datasets. **Load → Storage** contains result-storage options and
 storage usage/cleanup; automatic RAM/disk handling remains the default.
 
 The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes building a vehicle
-from a body, 3-D parts, points and lines, and saving it as a reusable recipe. The
+from a body, 3-D parts, points and lines, and saving it for later. The
 [PO solver guide](PO_SOLVER.md) describes computing the response of a body from its
 surface mesh.
 
@@ -1102,14 +1102,14 @@ When the CSV of a part is read again, a copy or line that was left out stays lef
 still at its place.
 Use **Find** there to filter by instance ID, dataset ID, or mapped response;
 filtering never changes membership.
-Use **File → Save** to save the body, 3-D parts, CSVs, response
-mappings, tolerances, and exact membership as one portable
-`.assembly.json` trade-study variant. Paths are stored relative to the recipe
-when possible. Loading a recipe warns when an input is missing or has changed;
-it never silently treats changed bytes as the saved configuration. Loading a
-different recipe or closing GRIM with recipe edits presents **Save / Discard /
-Cancel**, so a trade-study configuration is not silently lost. Only recipes of the
-current version (13) load. Recipes retain the exact study samples.
+A build, or **File → Save**, saves the body, 3-D parts, CSVs, response
+mappings, tolerances, study samples and exact membership in one `.assembly.json` file,
+with the points and lines beside it. Paths are stored relative to that file
+when possible. Opening a vehicle warns when an input is missing or has changed;
+it never silently treats changed bytes as the saved configuration. Opening
+another vehicle or closing GRIM with changes that are not saved presents **Save / Discard /
+Cancel**; a vehicle that never had a file is kept under **File → Recent**. Only files of the
+current version (13) open.
 If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting
@@ -1182,7 +1182,7 @@ consistency, polarization channels, and radar axes. A 2-D `sigma_2d`
 response cannot be used directly as a 3-D `sigma_3d` body; a suitable 2-D feature
 delta belongs in a line part for expansion along its placement CSV.
 Placement skin
-distance is displayed in inches (stored as meters in recipes); the safe
+distance is displayed in inches (saved in meters); the safe
 controls cap phase error at 90 degrees and provide a one-click reset to the
 1 mm / 15 degree / 15 degree defaults.
 
@@ -1200,7 +1200,7 @@ New embedded-BoR selections enable shadowing and can generate a revolved
 shadow surface without an external mesh. Its radial sag is bounded by one
 quarter of the active skin tolerance; its azimuthal normal rotation is bounded
 by half the normal tolerance. The validation report records the actual mesh
-and topology. Explicit recipe shadow choices are retained.
+and topology. The shadow choice of a saved vehicle is retained.
 
 **Checks and options → Frequencies and angles** accepts frequency, azimuth, and
 elevation values as a list or as `start:stop:step`; blank retains an entire axis. No interpolation

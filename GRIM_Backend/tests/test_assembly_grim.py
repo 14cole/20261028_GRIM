@@ -8,6 +8,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import shutil
 import sys
@@ -50,7 +51,7 @@ try:
     from GRIM_Backend.assembly.pieces import piece_problem
     from GRIM_Backend.assembly.placed_points import check_points, lay_points, read_points
     from GRIM_Backend.assembly.recipe import (
-        read_feature_assembly_recipe, write_feature_assembly_recipe,
+        all_files, read_feature_assembly_recipe, write_feature_assembly_recipe,
     )
     from GRIM_Backend.assembly.response_comparison import (
         BODY, WHOLE, ResponseComparison, range_statistics, within_angles,
@@ -193,7 +194,7 @@ class SavedFiles(BuildFiles):
             line_datasets={"seam": str(self.dir / "seam.grim")}, body_turn_deg=-30.0,
             line_response_settings={"seam": {"slant_correction": True}})
         path = write_feature_assembly_recipe(
-            values, self.dir / "study.assembly.json", name="study", variant="a")
+            values, self.dir / "study.assembly.json")
         model = FeatureAssemblyFormModel(read_feature_assembly_recipe(path).values)
         service = coerce_feature_workflow(workflow)
         model.update_dataset_requirements(model.query_dataset_ids(service))
@@ -212,7 +213,7 @@ class SavedFiles(BuildFiles):
             base_grim=str(self.body("body.grim", [0.0])), output_grim=str(self.dir / "v.grim"),
             coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"),
             surface_units="meters", line_locations_csv=str(self.dir / "lines.csv")),
-            self.dir / "study.assembly.json", name="study", variant="a")
+            self.dir / "study.assembly.json")
         with self.assertRaisesRegex(ValueError, "seam"):
             run_recipe(path)
 
@@ -225,7 +226,7 @@ class SavedFiles(BuildFiles):
             coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"), surface_units="meters",
             line_locations_csv=str(self.dir / "lines.csv"),
             line_datasets={"seam": str(self.dir / "seam.grim")}, excluded_line_ids={"other \u03bb"}),
-            self.dir / "study.assembly.json", name="study", variant="a")
+            self.dir / "study.assembly.json")
         console = io.TextIOWrapper(io.BytesIO(), encoding="cp1252", write_through=True)
         with contextlib.redirect_stdout(console):
             status = headless.main(["--quiet", "run", str(path), "--acknowledge-warnings"])
@@ -255,7 +256,7 @@ class SavedFiles(BuildFiles):
             coordinate_units="meters", surface_mesh=str(self.dir / "box.stl"), surface_units="meters",
             line_locations_csv=str(self.dir / "lines.csv"),
             line_datasets={"seam": str(self.dir / "seam.grim")}, excluded_line_ids={"side"}),
-            self.dir / "study.assembly.json", name="study", variant="a")
+            self.dir / "study.assembly.json")
         rows = self.dir / "lines.csv"
         for renamed in (False, True):
             if renamed:
@@ -284,8 +285,6 @@ class Panel(unittest.TestCase):
         panel._pull_values()
         self.assertEqual(panel.model.values.body_turn_deg, -30.0)
         with tempfile.TemporaryDirectory() as folder:
-            panel.recipe_name_edit.setText("study")
-            panel.recipe_variant_edit.setText("a")
             path = panel.save_recipe_path(Path(folder) / "study.assembly.json")
             panel.body_turn.setText("0")
             panel.load_recipe_path(path, refresh=False)
@@ -318,7 +317,7 @@ class SavedVehicles(BuildFiles):
             line_locations_csv="lines.csv", line_datasets={"seam": "seam.grim"}), **options})
 
     def save(self, values, name="study.assembly.json"):
-        return write_feature_assembly_recipe(values, self.dir / name, name="study", variant="a")
+        return write_feature_assembly_recipe(values, self.dir / name)
 
     def test_a_script_puts_a_vehicle_together(self):
         example = Path(headless.__file__).parent / "example"
@@ -418,7 +417,7 @@ class SavedVehicles(BuildFiles):
         text = path.read_text(encoding="utf-8")
         for version in (FEATURE_RECIPE_VERSION - 1, FEATURE_RECIPE_VERSION + 1, None):
             with self.subTest(version=version), self.assertRaisesRegex(
-                    ValueError, f"study.assembly.json was saved by another version of GRIM .recipe version {version}, and "
+                    ValueError, f"study.assembly.json was saved by another version of GRIM .file version {version}, and "
                                 f"this one reads {FEATURE_RECIPE_VERSION}.. Put the vehicle together again."):
                 run_recipe(saved_by_another_version(path, version), service=workflow)
         # Nothing is filled in for an entry that is not there.
@@ -1219,7 +1218,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(entered(), ("", "inches"))
         self.assertIn("saves the body alone", self.next_step)
         saved = write_feature_assembly_recipe(
-            panel.model.values, self.dir / "bare.assembly.json", name="study", variant="a")
+            panel.model.values, self.dir / "bare.assembly.json")
         shutil.copy(elsewhere, solved["mesh"])
         panel.load_recipe_path(saved)
         self.wait()
@@ -1332,7 +1331,7 @@ class PanelGuidance(BuildFiles):
                     field.axes[entry].click()
                 elif name == "stand_up":
                     field.box.setChecked(entry)
-                elif name in ("flip", "onto_surface"):
+                elif name in ("flip", "bare_metal", "onto_surface"):
                     field.setChecked(entry)
                 elif name == "name_edit":
                     field.setText(entry)
@@ -1494,7 +1493,7 @@ class PanelGuidance(BuildFiles):
         self.assertIn("Inlet", [item.text() for item in listed if item])
         # Saved and opened again, and built without the window.
         saved = write_feature_assembly_recipe(
-            panel.model.values, self.dir / "whole.assembly.json", name="study", variant="a")
+            panel.model.values, self.dir / "whole.assembly.json")
         self.set_checked("Inlet", Qt.Unchecked)
         self.assertEqual((self.parts()[part][2], panel.model.active_pieces()), (0, []))
         panel._remove_selected_part()
@@ -1682,7 +1681,7 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertEqual(rows(controls["lines"]), [["door", "0.02, -0.2, 0.1", *flipped[0][2:]], flipped[1]])
         path = write_feature_assembly_recipe(
-            panel.model.values, self.dir / "door.assembly.json", name="study", variant="a")
+            panel.model.values, self.dir / "door.assembly.json")
         settings = read_feature_assembly_recipe(path).values.line_response_settings["Door"]
         self.assertEqual((settings["flip_drawing"], settings["mirror"]), (True, "x"))
         # The left door is the mirror image of the right one, marks included.
@@ -1948,7 +1947,7 @@ class PanelGuidance(BuildFiles):
                                if self.results.table.item(row, column)])
         # It is saved with the vehicle, and can be left out or removed as any part.
         saved = write_feature_assembly_recipe(
-            panel.model.values, self.dir / "ringed.assembly.json", name="study", variant="a")
+            panel.model.values, self.dir / "ringed.assembly.json")
         self.set_checked("Seal", Qt.Unchecked)
         self.assertFalse(self.parts()["ring", "Seal"][2])
         self.assertEqual(panel.model.active_rings(), [])
@@ -2512,7 +2511,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(panel.vehicle_parts()[-1].name, "edge")
         panel.save_recipe_path(self.dir / "study.assembly.json")
         with self.refused("study.assembly.json"):
-            panel.save_recipe_button.click()
+            panel.save_vehicle_action.trigger()
             self.assertEqual(panel.status_label.text(), said("study.assembly.json"))
         closed = self.dir / "closed"
         closed.mkdir()
@@ -2551,13 +2550,10 @@ class PanelGuidance(BuildFiles):
         panel.save_recipe_path(vehicle)
         panel.load_recipe_path(vehicle)         # and with it, the CSV files beside it
         self.wait()
-        placed = [path.name for path in self.dir.glob("study_*.csv")]
-        self.assertEqual(len(placed), 2)
-        find = "1 thing left: find the missing response file for {}."
-        for name, asked in (("box.stl", "1 thing left: choose the body's surface mesh (.stl, .facet, .exo or .e)."),
-                            ("body.grim", "1 thing left: Clean-body file was not found: "),
-                            ("seam.grim", find.format("seam")), ("button.grim", find.format("button")),
-                            *((name, "1 thing left: read the placement CSV again") for name in placed)):
+        placed = sorted(path.name for path in self.dir.glob("study*.csv"))
+        self.assertEqual(placed, ["study.assembly.lines.csv", "study.assembly.points.csv"])
+        for name in ("box.stl", "body.grim", "seam.grim", "button.grim", *placed):
+            asked = f"1 thing left: {name} was not found."
             for opened in (False, True) if name in placed else (False,):    # missed by a check, or on opening
                 with self.subTest(name, opened=opened):
                     os.rename(self.dir / name, self.dir / "away")
@@ -2567,6 +2563,7 @@ class PanelGuidance(BuildFiles):
                         panel.preview_button.click()
                     self.wait()
                     self.assertIn(asked, self.next_step)
+                    self.assertFalse(panel.find_files_button.isHidden())
                     if name == "body.grim":
                         self.assertEqual(panel.body_response_summary.text(), "body.grim was not found.")
                     elif name.endswith(".grim"):
@@ -2582,8 +2579,225 @@ class PanelGuidance(BuildFiles):
                     self.assertEqual((self.next_step, panel.status_label.text(), panel._recipe_dirty),
                                      ("Ready to build.", "", False))
                     self.assertFalse(panel.files_changed())
+                    self.assertTrue(panel.find_files_button.isHidden())
                     self.assertEqual({part.response for part in panel.vehicle_parts()},
                                      {"body.grim", "seam.grim", "button.grim"})
+
+    def saves_as(self, name, answer=None):
+        """**Save as…** with this file name, and the answer if it is asked something; what it proposed."""
+        with mock.patch.object(QFileDialog, "getSaveFileName", return_value=(str(self.dir / name) if name else "", "")) as window, \
+                mock.patch.object(QMessageBox, "question", return_value=answer) as question:
+            self.panel.save_vehicle_as_action.trigger()
+        self.assertEqual(question.called, answer is not None)
+        return Path(window.call_args[0][2]).name
+
+    def builds(self, answer=None):
+        """Build with this answer if it is asked something; what that names."""
+        with mock.patch.object(QMessageBox, "question", return_value=answer) as question:
+            self.panel.build_button.click()
+            self.wait()
+        self.assertEqual(question.called, answer is not None)
+        return re.findall(r"• (.*)", question.call_args[0][2]) if question.called else []
+
+    def recent(self):
+        """The entries of **Recent**: {what they read: action}."""
+        self.panel._list_recent()
+        return {re.sub(r"\(\w+ \d+, \d+:\d\d [AP]M\)", "(when)", action.text()): action
+                for action in self.panel.recent_menu.actions()}
+
+    def test_a_build_saves_the_vehicle(self):
+        """In a file beside the result, or in the one that it has."""
+        panel, title = self.panel, lambda: self.panel.vehicle_title.text()
+        there = lambda: {path.name for path in self.dir.glob("*.assembly.*") if path.suffix != ".lock"}
+        files = lambda name: {f"{name}.assembly.{end}" for end in ("json", "points.csv", "lines.csv")}
+        self.body_and_mesh()
+        self.add_seam()
+        self.add_button()
+        self.assertEqual(self.builds(), [])
+        self.assertIn("Done. Saved body_vehicle.grim and body_parts.grim.", self.next_step)
+        self.assertEqual((title(), there(), panel.status_label.text()),
+                         ("Vehicle: body_vehicle", files("body_vehicle"), ""))
+        # A script builds the same from it.
+        first = load(self.dir / "body_vehicle.grim")
+        run_recipe(self.dir / "body_vehicle.assembly.json", acknowledge_warnings=True)
+        np.testing.assert_array_equal(load(self.dir / "body_vehicle.grim")["rcs_power"], first["rcs_power"])
+        # Its own file is saved again without a question.
+        self.set_checked("button", Qt.Unchecked)
+        self.assertEqual(title(), "Vehicle: body_vehicle (not saved)")
+        self.assertEqual(self.builds(QMessageBox.Yes), ["body_vehicle.grim", "body_parts.grim"])
+        self.assertEqual(title(), "Vehicle: body_vehicle")
+        excluded = lambda name: read_feature_assembly_recipe(
+            self.dir / f"{name}.assembly.json").values.excluded_point_placement_ids
+        self.assertEqual(excluded("body_vehicle"), {"button1"})
+        # A result under another name is another vehicle; the first one stays as it was built.
+        self.set_checked("button", Qt.Checked)
+        self.pick(panel.output_picker, self.dir / "with_button.grim")
+        self.assertEqual(self.builds(), [])
+        self.assertEqual((title(), there()), ("Vehicle: with_button", files("body_vehicle") | files("with_button")))
+        self.assertEqual((excluded("body_vehicle"), excluded("with_button")), ({"button1"}, set()))
+        # One that belongs to another vehicle is replaced only after a question.
+        self.pick(panel.output_picker, self.dir / "body_vehicle.grim")
+        os.remove(self.dir / "body_vehicle.grim")
+        self.assertEqual(self.builds(QMessageBox.No), ["body_parts.grim", "body_vehicle.assembly.json"])
+        self.assertEqual((title(), excluded("body_vehicle")), ("Vehicle: with_button (not saved)", {"button1"}))
+        # The result stays when the vehicle can't be saved, and that is told.
+        shutil.copy(self.dir / "with_button.assembly.json", self.dir / "third.assembly.json")
+        self.pick(panel.output_picker, self.dir / "third.grim")
+        with self.refused("third.assembly.json"):
+            self.assertEqual(self.builds(QMessageBox.Yes), ["third.assembly.json"])
+        self.assertTrue((self.dir / "third.grim").is_file())
+        self.assertEqual(panel.status_label.text(), "The vehicle itself was not saved: third.assembly.json can't be "
+                                                    "opened now. Another program may be using it.")
+        self.assertEqual((title(), there()), ("Vehicle: with_button (not saved)", {
+            "third.assembly.json", *files("body_vehicle"), *files("with_button")}))
+
+    def test_a_vehicle_is_saved_under_a_name(self):
+        """It proposes that of the result, and the result follows it, so that a copy has its own."""
+        panel, output = self.panel, lambda: Path(self.panel.output_picker.path()).name
+        saved = lambda name: Path(read_feature_assembly_recipe(self.dir / f"{name}.assembly.json").values.output_grim).name
+        self.assertEqual(self.saves_as(""), "vehicle.assembly.json")            # canceled
+        self.body_and_mesh()
+        self.add_seam()
+        # A new one has no file yet.
+        with mock.patch.object(QFileDialog, "getSaveFileName", return_value=("", "")) as window:
+            panel.save_vehicle_action.trigger()
+        self.assertEqual(Path(window.call_args[0][2]).name, "body_vehicle.assembly.json")
+        self.assertEqual(self.saves_as("study"), "body_vehicle.assembly.json")
+        self.assertEqual((panel.vehicle_title.text(), panel.status_label.text(), output(), saved("study")),
+                         ("Vehicle: study", "Saved study.assembly.json.", "study.grim", "study.grim"))
+        self.assertTrue(panel.vehicle_title.toolTip().endswith("study.assembly.json"))
+        self.assertEqual(self.saves_as("copy"), "study.assembly.json")
+        self.assertEqual((output(), saved("copy"), saved("study")), ("copy.grim", "copy.grim", "study.grim"))
+        # A name that another vehicle has is asked about.
+        self.saves_as("study", QMessageBox.No)
+        self.assertEqual((panel.vehicle_title.text(), output()), ("Vehicle: copy", "copy.grim"))
+        # The user's own name for the result stays, and no input is ever written over.
+        self.pick(panel.output_picker, self.dir / "mine.grim")
+        self.assertEqual(panel.vehicle_title.text(), "Vehicle: copy (not saved)")
+        self.saves_as("third")
+        self.assertEqual((output(), saved("third")), ("mine.grim", "mine.grim"))
+        self.saves_as("body")
+        self.assertEqual(output(), "body_vehicle.grim")
+        panel.save_vehicle_action.trigger()                                     # and into its own file, without a window
+        self.assertEqual(panel.status_label.text(), "Saved body.assembly.json.")
+
+    def test_recent_vehicles(self):
+        """Also those that were never saved, by the name of their body."""
+        panel = self.panel
+        self.assertEqual((self.recent(), panel.recent_menu.menuAction().isEnabled()), ({}, False))
+        panel._new_vehicle()                        # nothing to keep
+        self.assertEqual(self.recent(), {})
+        self.body_and_mesh()
+        self.add_seam()
+        kept = self.parts()
+        self.assertEqual(self.recent(), {})         # the one that is open is not listed
+        panel._new_vehicle()
+        self.wait()
+        self.assertEqual((list(self.recent()), panel.status_label.text(), len(self.parts())),
+                         (["body, not saved (when)"], "", 1))
+        self.recent()["body, not saved (when)"].trigger()
+        self.wait()
+        self.assertEqual((panel.vehicle_title.text(), self.parts(), self.next_step),
+                         ("New vehicle", kept, "Ready to build."))
+        self.assertEqual(self.recent(), {})
+        # Once it is saved, that is what is listed.
+        self.saves_as("study")
+        other = self.dir / "other"
+        other.mkdir()
+        self.saves_as("other/study")
+        panel._new_vehicle()
+        self.assertEqual(list(self.recent()), ["study  (other)", f"study  ({self.dir.name})"])
+        self.assertEqual([action.toolTip() for action in self.recent().values()],
+                         [str(place / "study.assembly.json") for place in (other, self.dir)])
+        # One that was deleted since is told, and no longer listed.
+        os.remove(other / "study.assembly.json")
+        self.recent()["study  (other)"].trigger()
+        self.assertIn("study.assembly.json was not found", panel.status_label.text())
+        self.assertEqual(list(self.recent()), ["study"])
+        self.recent()["study"].trigger()
+        self.wait()
+        self.assertEqual((panel.vehicle_title.text(), panel.status_label.text(), self.recent()), ("Vehicle: study", "", {}))
+        # What changed in the files of a vehicle is said when it is opened.
+        write_point_response(self.dir / "seam.grim", handed_point_response(5.0, 5.0, 0.01, 3.0))
+        self.drop("study.assembly.json")
+        self.assertEqual(panel.status_label.text(), "seam.grim changed since this vehicle was saved.")
+
+    def test_a_vehicle_with_changes_is_not_lost(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.saves_as("study")
+        self.add_seam()
+        with mock.patch.object(QMessageBox, "warning", return_value=QMessageBox.StandardButton.Cancel) as asked:
+            self.assertFalse(panel.request_close())
+            panel._new_vehicle()
+        self.assertEqual([call[0][2] for call in asked.call_args_list], [
+            f"study has changes that are not saved. Save them before you {what}?" for what in ("close GRIM", "start a new one")])
+        self.assertIn(("line", "seam"), self.parts())
+        with mock.patch.object(QMessageBox, "warning", return_value=QMessageBox.StandardButton.Save):
+            panel._new_vehicle()
+        self.assertEqual(len(self.parts()), 1)
+        self.recent()["study"].trigger()
+        self.wait()
+        self.assertIn(("line", "seam"), self.parts())
+
+    def test_moved_files_are_found_in_one_folder(self):
+        panel, vehicle = self.panel, self.dir / "study.assembly.json"
+        self.body_and_mesh()
+        self.add_seam()
+        self.add_button()
+        self.set_checked("button", Qt.Unchecked)            # also what is left out for now is found
+        self.assertTrue(panel.find_files_button.isHidden())
+        panel.save_recipe_path(vehicle)
+        kept, moved = self.parts(), ("body.grim", "box.stl", "seam.grim", "button.grim", "seam.csv", "buttons.csv")
+
+        def move(where):
+            (self.dir / where).mkdir(parents=True)
+            for name in moved:
+                shutil.move(self.dir / name, self.dir / where / name)
+
+        def find(folder):
+            with mock.patch.object(QFileDialog, "getExistingDirectory", return_value=str(self.dir / folder)) as window:
+                panel.find_files_button.click()
+            self.wait()
+            return window.call_args[0][1:]
+
+        move("moved/responses")
+        panel.load_recipe_path(vehicle)
+        self.wait()
+        self.assertEqual((self.next_step, self.canvas.feedback_text),
+                         ("3 things left. Next: body.grim was not found.", "body.grim was not found"))
+        self.assertFalse(panel.find_files_button.isHidden())
+        (self.dir / "empty").mkdir()
+        find("empty")
+        self.assertEqual((panel.status_label.text(), panel._recipe_dirty), ("None of the missing files is in empty.", False))
+        self.assertEqual(find("moved"), ("Find body.grim, box.stl, seam.grim", str(self.dir)))
+        self.assertEqual((self.parts(), self.next_step, panel.status_label.text(), panel.vehicle_title.text()),
+                         (kept, "Ready to build.", "", "Vehicle: study (not saved)"))
+        self.assertTrue(panel.find_files_button.isHidden())
+        values = panel.model.values
+        self.assertEqual({Path(path).parent.name for path in all_files(values) if ".assembly." not in path}, {"responses"})
+        self.assertEqual(Path(values.output_grim).parent, self.dir)         # the result stays where it was wanted
+        # The one in the folder itself counts before those in the folders of it. Of two others it can't know which.
+        for name in ("more/one", "more/two"):
+            (self.dir / name).mkdir(parents=True)
+            shutil.copy(self.dir / "moved/responses/seam.grim", self.dir / name)
+        panel.load_recipe_path(vehicle)
+        self.wait()
+        find("")
+        self.assertEqual((panel.status_label.text(), self.next_step), (
+            "Several files are named seam.grim. Choose the right one in its part.", "1 thing left: seam.grim was not found."))
+        shutil.copy(self.dir / "more/one/seam.grim", self.dir / "more")
+        find("more")
+        self.assertEqual((panel.status_label.text(), self.next_step), ("", "Ready to build."))
+        self.assertEqual(Path(panel.line_mapping.mapping()["seam"]).parent.name, "more")
+        # Files that are back where they were are just read.
+        panel.load_recipe_path(vehicle)
+        self.wait()
+        for name in moved:
+            shutil.copy(self.dir / "moved/responses" / name, self.dir)
+        find("empty")
+        self.assertEqual((panel.status_label.text(), self.next_step, panel.vehicle_title.text()),
+                         ("", "Ready to build.", "Vehicle: study"))
 
     def test_a_damaged_response_never_silences_build(self):
         """Each damage has its own kind of error. All are told with the file's name, and gone once it is right."""
@@ -2779,7 +2993,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(self.next_step, "Ready to build.")
         controls = panel.vehicle_feature_controls["line"]
         ends = lambda: [row[:2] for row in self.line_rows()["top"]]
-        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "lined.assembly.json", name="study", variant="a")
+        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "lined.assembly.json")
         self.assertEqual(json.loads(saved.read_text())["values"]["line_sources"]["top"]["path"], "top.csv")
         self.points_csv("top.csv", [[0.05, -0.2, 0.1], [0.05, 0.2, 0.1]])
         QApplication.sendEvent(panel, QEvent(QEvent.Type.WindowActivate))
@@ -2812,7 +3026,7 @@ class PanelGuidance(BuildFiles):
         panel = self.panel
         self.body_and_mesh()
         self.add_seam()
-        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "lined.assembly.json", name="study", variant="a")
+        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "lined.assembly.json")
         Path(panel.model.values.line_locations_csv).unlink()
         panel.load_recipe_path(saved)
         self.wait()
@@ -3017,7 +3231,7 @@ class PanelGuidance(BuildFiles):
                      for along, at in (([c, s, 0], [0.05, 0.2, 0.1]), ([0, -1, 0], [-0.05, -0.2, 0.1])))
         np.testing.assert_allclose(added, wanted, atol=0.01 * np.abs(wanted).max())
         # The vehicle keeps the points and knows their CSV.
-        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "latched.assembly.json", name="study", variant="a")
+        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "latched.assembly.json")
         self.assertEqual(json.loads(saved.read_text())["values"]["point_sources"]["Latch"]["path"], "latches.csv")
         self.latches(rows=("0.05,0.2,0.1,55",))
         with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
@@ -3081,7 +3295,7 @@ class PanelGuidance(BuildFiles):
         controls["model"].setCurrentIndex(1)
         controls["model"].activated.emit(1)
         self.assertEqual(settings(), {"one_sided": False, "stand_up": True, "mirror": False})
-        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "bolted.assembly.json", name="study", variant="a")
+        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "bolted.assembly.json")
         choice.box.click()
         self.assertEqual((settings()["stand_up"], shown()), (False, (True, True, False)))
         self.assertIn("1 thing left: bolt.grim holds azimuths 0 to 90 deg.", self.next_step)
@@ -3540,7 +3754,7 @@ class PanelGuidance(BuildFiles):
         values = panel.model.values
         values.point_locations_csv = str(self.dir / "points.csv")
         values.point_datasets = {name: str(self.dir / f"{name}.grim") for name in ("bolt", "knob")}
-        saved = write_feature_assembly_recipe(values, self.dir / "script.assembly.json", name="study", variant="a")
+        saved = write_feature_assembly_recipe(values, self.dir / "script.assembly.json")
         with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
             self.drop(saved.name)
         self.assertEqual((self.parts()["point", "bolt"], self.parts()["point", "knob"], self.next_step),
@@ -3684,7 +3898,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(files(), kept)
         # A vehicle file is opened, and used alone. Until a body is chosen, a 3-D response is the body.
         saved = write_feature_assembly_recipe(
-            panel.model.values, self.dir / "whole.assembly.json", name="study", variant="a")
+            panel.model.values, self.dir / "whole.assembly.json")
         with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
             panel.clear_all()
             self.units(panel.coordinate_units)
@@ -3742,8 +3956,20 @@ class PanelGuidance(BuildFiles):
         QTest.keyClick(phase, Qt.Key.Key_Return)    # once more, without a change
         self.assertEqual((stored()["psi_tm_deg"], phase.text()), (33.123456, "33.1235°"))
         self.assertEqual((stored()["slant_correction"], stored()["psi_te_deg"]), (True, 0.0))
+        # The window that adds a line has the box too, and starts without it.
+        self.points_csv("side.csv", [[0.2, 0.1, 0.0], [0.2, 0.3, 0.0]])
+        self.points_csv("coated.csv", [[0.2, 0.1, 0.05], [0.2, 0.3, 0.05]])
+        for name, answer in ("side", {"bare_metal": True}), ("coated", {}):
+            with self.part_dialogs(answer):
+                self.drop(f"{name}.csv", "seam.grim")
+            self.assertEqual(panel.model.values.line_response_settings.get(name, {}).get("slant_correction", False),
+                             bool(answer))
+            panel.show_part("line", name)
+            self.assertEqual(shown(), [bool(answer), "180°", "0°", "0°"])
+            panel.remove_part_button.click()
+            self.wait()
         path = write_feature_assembly_recipe(
-            panel.model.values, self.dir / "metal.assembly.json", name="study", variant="a")
+            panel.model.values, self.dir / "metal.assembly.json")
         # A new vehicle starts plain. The saved one opens what differs from that.
         self.assertTrue(panel.clear_all())
         self.assertFalse(section.header.isChecked())
@@ -3767,7 +3993,7 @@ class PanelGuidance(BuildFiles):
         for name, settings in (("faded", {"seam": {"grazing_taper_deg": 10.0}}), ("plain", {})):
             panel.model.values.line_response_settings = settings
             saved[name] = write_feature_assembly_recipe(
-                panel.model.values, self.dir / f"{name}.assembly.json", name="study", variant="a")
+                panel.model.values, self.dir / f"{name}.assembly.json")
         fade = lambda: panel.model.values.line_response_settings.get("seam", {}).get("grazing_taper_deg", 0.0)
         panel.load_recipe_path(saved["faded"])
         self.wait()
@@ -4646,7 +4872,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(panel.model.values.line_response_settings["side"]["mirror"], "z")
         # A saved vehicle keeps both.
         path = write_feature_assembly_recipe(
-            panel.model.values, self.dir / "axes.assembly.json", name="study", variant="a")
+            panel.model.values, self.dir / "axes.assembly.json")
         self.assertEqual(read_feature_assembly_recipe(path).values.line_response_settings["side"]["mirror"], "z")
         text = path.read_text()
         self.assertEqual(text.count('"mirror": "y"'), 1)
@@ -4710,7 +4936,7 @@ class PanelGuidance(BuildFiles):
 
         # Saved, loaded and built without the window: both sides, as the window shows.
         path = write_feature_assembly_recipe(
-            panel.model.values, self.dir / "both.assembly.json", name="study", variant="a")
+            panel.model.values, self.dir / "both.assembly.json")
         model = FeatureAssemblyFormModel(read_feature_assembly_recipe(path).values)
         model.values.output_grim = str(self.dir / "vehicle.grim")
         service = coerce_feature_workflow(workflow)

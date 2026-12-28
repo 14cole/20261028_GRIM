@@ -28,7 +28,6 @@ from GRIM_Backend.assembly.model import (
     DEFAULT_NORMAL_TOL_DEG,
     DEFAULT_SKIN_PHASE_TOL_DEG,
     DEFAULT_SKIN_TOL_MM,
-    FEATURE_RECIPE_SUFFIX,
     FeatureAssemblyFormModel,
     LoadedDatasetEntry,
     SURFACE_MESH_FILTER,
@@ -52,23 +51,18 @@ from GRIM_Backend.assembly.model import (
     coerce_feature_workflow,
     estimate_validated_assembly_plan_workload,
     format_assembly_work_estimate,
-    format_study_samples,
     parse_study_samples,
     preflight_base_grim,
     response_brief,
     response_summary,
     solved_mesh,
 )
-from GRIM_Backend.assembly.recipe import (
-    read_feature_assembly_recipe,
-    write_feature_assembly_recipe,
-)
 from GRIM_Backend.assembly.skin_view import solid_skin
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
-from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _short_list, part_label
+from GRIM_Backend.assembly.vehicle_file import VehicleFileMixin, proposed_output
+from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _same_file, _short_list, part_label
 from GRIM_Backend.assembly.values import (
-    IN_USE, LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, LoadedFeatureAssemblyRecipe, in_words,
-    normalize_response_settings, parse_body_turn,
+    IN_USE, in_words, normalize_response_settings, parse_body_turn,
 )
 
 
@@ -80,8 +74,6 @@ try:  # Keep the model importable on headless/minimal installations.
     from PySide6.QtWidgets import (
         QAbstractItemView,
         QCheckBox,
-        QDialog,
-        QDialogButtonBox,
         QFileDialog,
         QFormLayout,
         QGroupBox,
@@ -108,7 +100,6 @@ except (ImportError, RuntimeError) as exc:  # pragma: no cover - environment-spe
 
 
 GUI_AVAILABLE = _GUI_IMPORT_ERROR is None
-DEFAULT_VEHICLE_NAME = "Vehicle feature assembly"
 
 
 if GUI_AVAILABLE:
@@ -717,7 +708,8 @@ if GUI_AVAILABLE:
             return True
 
 
-    class FeatureAssemblyPanel(VehicleBuilderMixin, VehicleAssemblyUiMixin, AssemblyWorkflowMixin, QWidget):
+    class FeatureAssemblyPanel(
+            VehicleBuilderMixin, VehicleFileMixin, VehicleAssemblyUiMixin, AssemblyWorkflowMixin, QWidget):
         """New-user-facing feature assembly form with background execution."""
 
         preview_ready = Signal(object)
@@ -759,7 +751,6 @@ if GUI_AVAILABLE:
             self._loaded_dataset_catalog: tuple[LoadedDatasetEntry, ...] = ()
             self._recipe_path: Path | None = None
             self._recipe_dirty = False
-            self._recipe_source_warnings: tuple[str, ...] = ()
             self._loading_recipe = False
             self._surface_dimensions_key: tuple[Any, ...] | None = None
             self._surface_dimensions_text = ""
@@ -802,62 +793,6 @@ if GUI_AVAILABLE:
             outer.setSpacing(6)
 
             self._build_vehicle_header(outer)
-
-            recipe_group = QGroupBox(self)
-            recipe_group.setObjectName("featureRecipeBar")
-            recipe_layout = QVBoxLayout(recipe_group)
-            recipe_layout.setContentsMargins(8, 6, 8, 6)
-            recipe_layout.setSpacing(5)
-            recipe_fields = QHBoxLayout()
-            recipe_fields.addWidget(QLabel("Assembly:"))
-            self.recipe_name_edit = QLineEdit(recipe_group)
-            self.recipe_name_edit.setPlaceholderText(DEFAULT_VEHICLE_NAME)
-            self.recipe_name_edit.setText(DEFAULT_VEHICLE_NAME)
-            self.recipe_name_edit.setToolTip(
-                "A human-readable name stored in the portable recipe."
-            )
-            recipe_fields.addWidget(self.recipe_name_edit, 2)
-            recipe_fields.addWidget(QLabel("Variant:"))
-            self.recipe_variant_edit = QLineEdit(recipe_group)
-            self.recipe_variant_edit.setPlaceholderText("Baseline / Option A")
-            self.recipe_variant_edit.setText("Baseline")
-            self.recipe_variant_edit.setToolTip(
-                "Tells saved versions of this vehicle apart."
-            )
-            recipe_fields.addWidget(self.recipe_variant_edit, 2)
-            recipe_layout.addLayout(recipe_fields)
-            recipe_actions = QHBoxLayout()
-            self.recipe_status_label = QLabel(recipe_group)
-            self.recipe_status_label.setObjectName("featureRecipeStatus")
-            self.recipe_status_label.setWordWrap(True)
-            recipe_actions.addWidget(self.recipe_status_label, 1)
-            self.load_recipe_button = QPushButton("Load…", recipe_group)
-            self.load_recipe_button.setToolTip(
-                "Open a saved vehicle."
-            )
-            recipe_actions.addWidget(self.load_recipe_button)
-            self.save_recipe_button = QPushButton("Save", recipe_group)
-            self.save_recipe_button.setToolTip(
-                "Save this vehicle. Opening it tells which of its files changed since."
-            )
-            recipe_actions.addWidget(self.save_recipe_button)
-            self.save_recipe_as_button = QPushButton("Save as…", recipe_group)
-            self.save_recipe_as_button.setToolTip(
-                "Save this vehicle under another name."
-            )
-            recipe_actions.addWidget(self.save_recipe_as_button)
-            recipe_layout.addLayout(recipe_actions)
-            self.create_variant_button = QPushButton('Create variant…', recipe_group)
-            self.create_variant_button.clicked.connect(self._create_variant)
-            recipe_layout.addWidget(self.create_variant_button)
-            self.recipe_dialog = QDialog(self)
-            self.recipe_dialog.setWindowTitle("Vehicle name, file and variants")
-            self.recipe_dialog.resize(600, 310)
-            recipe_dialog_layout = QVBoxLayout(self.recipe_dialog)
-            recipe_dialog_layout.addWidget(recipe_group)
-            recipe_close = QDialogButtonBox(QDialogButtonBox.Close, self.recipe_dialog)
-            recipe_close.rejected.connect(self.recipe_dialog.hide)
-            recipe_dialog_layout.addWidget(recipe_close)
 
             parts = self._build_parts_area(outer)
             self._build_parts_list(parts)
@@ -1153,11 +1088,6 @@ if GUI_AVAILABLE:
             )
 
             self.status_changed.connect(self._show_status)
-            self.recipe_name_edit.textEdited.connect(self._recipe_metadata_changed)
-            self.recipe_variant_edit.textEdited.connect(self._recipe_metadata_changed)
-            self.load_recipe_button.clicked.connect(self._load_recipe_dialog)
-            self.save_recipe_button.clicked.connect(self._save_recipe)
-            self.save_recipe_as_button.clicked.connect(self._save_recipe_as)
             self.base_picker.editing_finished.connect(self._base_path_changed)
             self.surface_picker.editing_finished.connect(self._surface_path_changed)
             self.output_picker.editing_finished.connect(self._output_path_changed)
@@ -1201,7 +1131,7 @@ if GUI_AVAILABLE:
                 self.request_cancel
             )
             self._refresh_spatial_feature_tree()
-            self._update_recipe_status()
+            self._update_title()
             self._update_workflow_readiness()
 
         @Slot()
@@ -1222,204 +1152,8 @@ if GUI_AVAILABLE:
         def service(self) -> Any:
             return self._service
 
-        def _update_recipe_status(self) -> None:
-            name = self.recipe_name_edit.text().strip() or "Unnamed assembly"
-            variant = self.recipe_variant_edit.text().strip() or "Unnamed variant"
-            state = "modified — save to keep changes" if self._recipe_dirty else "saved"
-            if self._recipe_path is None:
-                text = f"{name} · {variant} · not saved yet"
-            else:
-                text = (
-                    f"{name} · {variant} · {state} · "
-                    f"{self._recipe_path.name}"
-                )
-            if self._recipe_source_warnings:
-                count = len(self._recipe_source_warnings)
-                text += f" · ⚠ {count} source warning(s)"
-                self.recipe_status_label.setToolTip(
-                    "\n".join(self._recipe_source_warnings)
-                )
-            else:
-                self.recipe_status_label.setToolTip("")
-            self.recipe_status_label.setText(text)
-            if self._recipe_path is None:
-                title = "New vehicle"
-            else:
-                file = self._recipe_path.name.removesuffix(".json").removesuffix(".assembly")
-                title = f"Vehicle: {file}" + (" (not saved)" if self._recipe_dirty else "")
-            self.vehicle_title.setText(title)
-            self.vehicle_title.setToolTip(text)
-            self.save_recipe_button.setEnabled(
-                not self.job_is_running() and self._recipe_path is not None
-            )
-
-        @Slot(str)
-        def _recipe_metadata_changed(self, _text: str) -> None:
-            self._set_recipe_dirty()
-
-        def _set_recipe_dirty(self) -> None:
-            if self._loading_recipe:
-                return
-            self._recipe_dirty = True
-            # Once edited, the saved source warning snapshot no longer exactly
-            # describes the live configuration. The next save records a new one.
-            self._recipe_source_warnings = ()
-            self._update_recipe_status()
-
-        def _recipe_default_path(self) -> str:
-            anchor = self.output_picker.path() or self.base_picker.path()
-            parent = Path(anchor).expanduser().parent if anchor else Path.cwd()
-            raw_name = self.recipe_variant_edit.text().strip() or "baseline"
-            safe_name = "_".join(raw_name.split())
-            safe_name = "".join(
-                character
-                for character in safe_name
-                if character.isalnum() or character in {"-", "_"}
-            ) or "baseline"
-            return str(parent / f"{safe_name}{FEATURE_RECIPE_SUFFIX}")
-
-        def save_recipe_path(self, path: str | Path) -> Path:
-            """Save the live form to ``path``; exposed for integration tests."""
-
-            if self.job_is_running():
-                raise RuntimeError(
-                    "Wait for the current feature operation before saving its recipe."
-                )
-            self._pull_values()
-            recipe_values = self.recipe_values_with_vehicle_placements(path)
-            saved = write_feature_assembly_recipe(
-                recipe_values,
-                path,
-                name=self.recipe_name_edit.text(),
-                variant=self.recipe_variant_edit.text(),
-            )
-            self._recipe_path = saved
-            self._recipe_dirty = False
-            self._recipe_source_warnings = ()
-            self._update_recipe_status()
-            self.status_changed.emit(
-                f"Saved recipe {saved.name}."
-            )
-            return saved
-
-        @Slot()
-        def _save_recipe(self) -> None:
-            if self._recipe_path is None:
-                self._save_recipe_as()
-                return
-            try:
-                self.save_recipe_path(self._recipe_path)
-            except Exception as exc:
-                self._show_error(exc)
-
-        @Slot()
-        def _save_recipe_as(self) -> None:
-            if self.job_is_running():
-                self.status_changed.emit(
-                    "Wait for the current feature operation before saving a recipe."
-                )
-                return
-            path, _ = QFileDialog.getSaveFileName(
-                self,
-                "Save Assembly recipe",
-                self._recipe_default_path(),
-                "GRIM Assembly recipe (*.assembly.json);;JSON file (*.json);;All files (*)",
-            )
-            if not path:
-                return
-            try:
-                self.save_recipe_path(path)
-            except Exception as exc:
-                self._show_error(exc)
-
-        @Slot()
-        def _load_recipe_dialog(self) -> None:
-            if self.job_is_running():
-                self.status_changed.emit(
-                    "Wait for the current feature operation before loading a recipe."
-                )
-                return
-            path, _ = QFileDialog.getOpenFileName(
-                self,
-                "Load Assembly recipe",
-                str(self._recipe_path or Path.cwd()),
-                "GRIM Assembly recipe (*.assembly.json *.json);;All files (*)",
-            )
-            if path:
-                self._load_recipe_file(path)
-
-        def _load_recipe_file(self, path: str) -> None:
-            if not self._confirm_dirty_recipe("load another recipe"):
-                return
-            try:
-                self.load_recipe_path(path)
-            except Exception as exc:
-                self._show_error(exc)
-
-        def _confirm_dirty_recipe(self, action: str) -> bool:
-            """Offer Save/Discard/Cancel before losing edited recipe state."""
-
-            if not self._recipe_dirty:
-                return True
-            if self._recipe_path is None:
-                try:
-                    self._retain_draft()
-                    return True
-                except Exception as exc:
-                    self._show_error("Could not retain the Assembly draft: " + in_words(exc))
-                    return False
-            answer = QMessageBox.warning(
-                self,
-                "Unsaved Assembly recipe",
-                "This Assembly recipe has unsaved changes. Save them before you "
-                f"{action}?",
-                QMessageBox.StandardButton.Save
-                | QMessageBox.StandardButton.Discard
-                | QMessageBox.StandardButton.Cancel,
-                QMessageBox.StandardButton.Cancel,
-            )
-            if answer == QMessageBox.StandardButton.Cancel:
-                return False
-            if answer == QMessageBox.StandardButton.Discard:
-                self._recipe_dirty = False
-                self._recipe_source_warnings = ()
-                self._update_recipe_status()
-                return True
-            if answer != QMessageBox.StandardButton.Save:
-                return False
-            if self._recipe_path is not None:
-                try:
-                    self.save_recipe_path(self._recipe_path)
-                except Exception as exc:
-                    self._show_error(exc)
-                    return False
-            else:
-                self._save_recipe_as()
-            return not self._recipe_dirty
-
-        def _retain_draft(self) -> None:
-            self._pull_values()
-            self._draft_path.parent.mkdir(parents=True, exist_ok=True)
-            write_feature_assembly_recipe(self.model.values, self._draft_path,
-                name=self.recipe_name_edit.text().strip() or "Assembly draft",
-                variant=self.recipe_variant_edit.text().strip() or "Draft",
-                include_source_manifest=False)
-            self._recipe_dirty = False
-            self.status_changed.emit("Kept as a draft.")
-
-        def _resume_draft(self) -> None:
-            path, _ = QFileDialog.getOpenFileName(self, "Resume Assembly draft",
-                str(self._draft_path.parent), "Assembly draft (*.assembly.json)")
-            if path and self._confirm_dirty_recipe("resume a draft"):
-                try:
-                    self.load_recipe_path(path)
-                    self._draft_path, self._recipe_path = Path(path), None
-                    self._update_recipe_status()
-                except Exception as exc:
-                    self._show_error(exc)
-
         def request_close(self, parent: QWidget | None = None) -> bool:
-            """Return True only when active work and unsaved recipes are resolved."""
+            """Whether nothing runs any more, and what is not saved was dealt with."""
             self._geometry_preview_timer.stop()
             self._geometry_preview_pending = False
             if self.is_busy():
@@ -1431,128 +1165,6 @@ if GUI_AVAILABLE:
                     )
                 return False
             return self._confirm_dirty_recipe("close GRIM")
-
-        def load_recipe_path(
-            self,
-            path: str | Path,
-            *,
-            refresh: bool = True,
-        ) -> LoadedFeatureAssemblyRecipe:
-            """Restore one recipe and optionally parse its placement CSVs."""
-
-            if self.job_is_running():
-                raise RuntimeError(
-                    "Wait for the current feature operation before loading a recipe."
-                )
-            loaded = read_feature_assembly_recipe(path)
-            previous_preview = self._preview_is_current
-            self._loading_recipe = True
-            try:
-                self.model = FeatureAssemblyFormModel(loaded.values)
-                values = self.model.values
-                self.base_picker.set_path(values.base_grim)
-                self.surface_picker.set_path(values.surface_mesh)
-                self.output_picker.set_path(values.output_grim)
-                # Units that were not chosen are asked for only where they count.
-                placed = values.point_locations_csv or values.line_locations_csv
-                coordinate_index = self.coordinate_units.findData(
-                    values.coordinate_units or ("" if placed else "inches")
-                )
-                surface_index = self.surface_units.findData(
-                    values.surface_units or ("" if values.surface_mesh else "inches"))
-                if coordinate_index < 0 or surface_index < 0:
-                    raise ValueError("Recipe units are unavailable in this GRIM build.")
-                self.coordinate_units.setCurrentIndex(coordinate_index)
-                self.surface_units.setCurrentIndex(surface_index)
-                self.flip_normals.setChecked(values.flip_surface_normals)
-                self.shadow.setChecked(values.shadow)
-                self.body_turn.setText(
-                    "" if values.body_turn_deg is None else format(values.body_turn_deg, ".17g")
-                )
-                if values.body_turn_deg:
-                    self.body_more_section.header.setChecked(True)
-                for key, control in self.study_fields.items():
-                    selected = getattr(values, key)
-                    control.setText(format_study_samples(selected))
-                self.skin_tol.setValue(values.skin_tol_m / UNIT_SCALE_M["inches"])
-                self.phase_tol.setValue(values.skin_phase_tol_deg)
-                self.normal_tol.setValue(values.normal_tol_deg)
-                self.shadow_bias.setText(
-                    "" if values.shadow_bias_m is None else format(values.shadow_bias_m / UNIT_SCALE_M["inches"], ".17g")
-                )
-                # Display saved mappings immediately, while readiness still
-                # requires the authoritative CSV re-scan before validation.
-                self.point_mapping.set_dataset_ids(
-                    tuple(values.point_datasets),
-                    values.point_datasets,
-                    values.point_response_settings,
-                )
-                self.line_mapping.set_dataset_ids(
-                    tuple(values.line_datasets),
-                    values.line_datasets,
-                    values.line_response_settings,
-                )
-                if any(settings.get(key, LINE_RESPONSE_DEFAULTS[key]) != LINE_RESPONSE_DEFAULTS[key]
-                       for settings in values.line_response_settings.values() for key in LINE_ADVANCED):
-                    self.line_advanced_section.header.setChecked(True)
-                self.spatial_feature_filter.clear()
-                self.part_eyes.set_hidden(())
-                self.recipe_name_edit.setText(loaded.name)
-                self.recipe_variant_edit.setText(loaded.variant)
-                self._recipe_path = loaded.path
-                self._recipe_dirty = False
-                self._recipe_source_warnings = loaded.source_warnings
-                self._saved_output = ""
-                self._preview_is_current = False
-                self._validated_plan_current = False
-                self._validation_warning_count = 0
-                self._refresh_spatial_feature_tree()
-                self._clear_validation_qa(
-                    "Not checked since the recipe was loaded."
-                )
-                self._update_recipe_status()
-                self._update_workflow_readiness()
-            finally:
-                self._loading_recipe = False
-
-            self.vehicle_opened.emit()
-            if previous_preview:
-                self.preview_stale.emit()
-
-            warning_text = ""
-            if loaded.source_warnings:
-                warning_text = (
-                    f" {len(loaded.source_warnings)} input file(s) moved or changed "
-                    "since it was saved; see Recipe."
-                )
-            self.status_changed.emit(
-                f"Loaded recipe {loaded.name} · {loaded.variant}."
-                + warning_text
-            )
-
-            placement_paths = tuple(
-                value
-                for value in (
-                    loaded.values.point_locations_csv,
-                    loaded.values.line_locations_csv,
-                )
-                if value
-            )
-            can_refresh = bool(
-                refresh
-                and placement_paths
-                and all(Path(value).is_file() for value in placement_paths)
-            )
-            if can_refresh:
-                try:
-                    coerce_feature_workflow(self._service)
-                except (RuntimeError, TypeError):
-                    can_refresh = False
-            if can_refresh:
-                self.refresh_dataset_ids()
-            else:                               # nothing is placed at points: the view shows the body
-                self._schedule_geometry_preview()
-            return loaded
 
         def set_loaded_dataset_catalog(self, entries: Iterable[Any]) -> None:
             """Offer saved, file-backed GRIM rows without replacing Browse.
@@ -1580,7 +1192,7 @@ if GUI_AVAILABLE:
 
         def _describe_missing_preview(
             self, body_has_shape, mesh_ready, mesh_units_ready, has_body,
-            has_placements, placement_units_ready,
+            has_placements, placement_units_ready, missing=(),
         ) -> str:
             """Say why chosen inputs cannot be drawn yet."""
 
@@ -1599,6 +1211,8 @@ if GUI_AVAILABLE:
                 )
             if mesh_ready and not mesh_units_ready:
                 waiting.append("Choose the mesh units to see the body")
+            elif missing:                       # the files that hold the shape
+                waiting.append(f"{Path(missing[0]).name} was not found")
             elif has_body and not body_has_shape and not mesh_ready:
                 waiting.append("This body file holds no shape; choose its surface mesh to see it")
             return "\n".join(waiting)
@@ -1689,6 +1303,11 @@ if GUI_AVAILABLE:
             )
 
             has_body = bool(values.base_grim)
+            missing = self.files_to_find()
+            not_found = lambda *paths: (
+                f"{_short_list(dict.fromkeys(Path(path).name for path in paths))} "
+                f"{'was' if len(set(paths)) == 1 else 'were'} not found")
+            csv_missing = [path for path in (values.point_locations_csv, values.line_locations_csv) if path in missing]
             # A file that is missing now is to be read once it is there again.
             self._known_files = {path: stamp and self._known_files.get(path, stamp)
                                  for path, stamp in self._file_stamps().items()}
@@ -1810,12 +1429,14 @@ if GUI_AVAILABLE:
                 (service_ready, "GHOST feature backend",
                  "the GHOST backend is unavailable; repair the GRIM installation"),
                 (has_body, "Clean-body response", "choose the body's response file, or solve its mesh in the PO Solver tab"),
-                (body_ready or not has_body, "Clean-body response", base_preflight.summary),
+                (body_ready or not has_body, "Clean-body response",
+                 not_found(values.base_grim) if values.base_grim in missing else base_preflight.summary),
                 (not channel_problem, "Clean-body response", channel_problem),
                 (turn_ready, "Body turn valid",
                  "enter the turn from the mesh as a number, or leave it blank"),
                 (surface_ready, "Surface mesh",
-                 "choose the body's surface mesh (.stl, .facet, .exo or .e)"),
+                 not_found(values.surface_mesh) if values.surface_mesh in missing
+                 else "choose the body's surface mesh (.stl, .facet, .exo or .e)"),
                 (surface_units_ready or not surface_ready, "Surface mesh units",
                  "choose the units of the surface mesh"),
                 (placement_units_ready, "Placement coordinate units",
@@ -1824,14 +1445,15 @@ if GUI_AVAILABLE:
                 *((False, f"Part: {name}", text) for (_kind, name), text in piece_problems),
                 *((False, f"{kind.capitalize()}: {name}", text) for (kind, name), text in placement_problems),
                 (scans_current, "Placement CSV read",
+                 not_found(*csv_missing) if csv_missing else
                  "read the placement CSV again, and correct any error it reports"),
                 (mappings_complete, "Every dataset_id mapped",
                  "choose a response file for "
                  + _short_list(part_label(name) for name in point_missing + line_missing)),
                 (not (point_unusable or line_unusable) or not mappings_complete,
                  "Mapped response files available",
-                 "find the missing response file for "
-                 + _short_list(part_label(name) for name in point_unusable + line_unusable)),
+                 not_found(*(values.point_datasets[name] for name in point_unusable),
+                           *(values.line_datasets[name] for name in line_unusable))),
                 *((False, "Mapped response files available", text) for _part, text in narrow),
                 (settings_ready, "Advanced settings valid",
                  "enter the shadow ray bias as a number of 0 or more, or leave it blank"),
@@ -1884,7 +1506,9 @@ if GUI_AVAILABLE:
             self._set_next_step(next_step, todo=bool(self._next_requirement))
 
             busy = self.job_is_running()
-            self.next_step_action.setVisible(bool(self._next_requirement))
+            self.find_files_button.setVisible(bool(missing) and not busy)
+            self.next_step_action.setVisible(bool(self._next_requirement) and not (
+                csv_missing and self._next_requirement == "Placement CSV read"))
             self.next_step_action.setText("Read again" if self._next_requirement == "Placement CSV read" else "Show me")
             self.next_step_action.setEnabled(not busy)
             preview_possible = bool(
@@ -1904,20 +1528,19 @@ if GUI_AVAILABLE:
             self._can_draw = service_ready and preview_possible and not input_error
             self.preview_hint.emit(self._describe_missing_preview(
                 body_ready and base_preflight.embedded_bor, surface_file_ready,
-                surface_units_ready, has_body, has_placements, placement_units_ready))
+                surface_units_ready, has_body, has_placements, placement_units_ready,
+                missing=[path for path in (values.base_grim, values.surface_mesh) if path in missing]))
             self.preview_button.setEnabled(not busy and full_ready)
             self.build_button.setEnabled(
                 not busy and full_ready and (not validation_current or warnings_reviewed)
             )
             for widget in (self.base_picker, self.surface_picker, self.coordinate_units, self.surface_units,
-                           self.load_recipe_button, self.create_variant_button,
                            self.add_part_button, self.remove_part_button):
                 widget.setEnabled(not busy)
             closed = surface_selected and self._mesh_flips is False
             self.mesh_normals.setEnabled(surface_selected)
             self.flip_normals.setEnabled(not busy and not (closed and not self.flip_normals.isChecked()))
             self.flip_normals.setText("Flip mesh normals" + (" (not needed: the mesh is closed)" if closed else ""))
-            self.new_vehicle_action.setEnabled(not busy)
             if input_error:
                 self.preview_button.setEnabled(False)
                 self.build_button.setEnabled(False)
@@ -1987,9 +1610,7 @@ if GUI_AVAILABLE:
                 self.shadow.setChecked(True)
             self._mark_preview_stale()
             if base and not self.output_picker.path():
-                source = Path(base)
-                suggestion = source.with_name(source.stem + "_vehicle.grim")
-                self.output_picker.set_path(str(suggestion))
+                self.output_picker.set_path(proposed_output(base))
             self.model.values.base_grim = base
             if base != previous:
                 self._enter_solved_mesh(beside=True)
@@ -2076,7 +1697,7 @@ if GUI_AVAILABLE:
                 modified = self._recipe_dirty
                 self._base_path_changed()
                 self._recipe_dirty = modified       # the vehicle names the same files as before
-                self._update_recipe_status()
+                self._update_title()
 
         def _try_geometry_preview(self) -> None:
             if not self._geometry_preview_pending or self._thread is not None:
@@ -2309,7 +1930,6 @@ if GUI_AVAILABLE:
         def _apply_requirements_to_tables(self) -> None:
             notices = getattr(self.model, "membership_advisories", ())
             if notices:
-                self._recipe_source_warnings = tuple(dict.fromkeys((*self._recipe_source_warnings, *notices)))
                 self.status_changed.emit(" ".join(notices))
                 self.membership_notice.setText(" ".join(notices))
                 self.membership_notice.show()
@@ -2624,8 +2244,10 @@ if GUI_AVAILABLE:
                 self.model.values.output_grim,
                 base_dir=self.model.values.base_dir,
             )
+            vehicle = self._vehicle_of(output)
             existing_outputs = [
-                path for path in (output, features_only_output) if path.exists()
+                path for path in (output, features_only_output, vehicle)
+                if path.exists() and not _same_file(str(path), str(self._recipe_path or ""))
             ]
             publication_snapshots = {str(path): _publication_snapshot(path)
                                      for path in (output, features_only_output)}
@@ -2700,21 +2322,18 @@ if GUI_AVAILABLE:
             # while preventing edits that would invalidate the running plan.
             for widget in self._busy_form_widgets:
                 widget.setEnabled(not busy)
-            self.load_recipe_button.setEnabled(not busy)
-            self.save_recipe_as_button.setEnabled(not busy)
-            self.create_variant_button.setEnabled(not busy)
-            self.new_vehicle_action.setEnabled(not busy)
+            self._allow_file_actions(not busy)
             if busy:
                 self.add_part_button.setEnabled(False)
                 self.remove_part_button.setEnabled(False)
                 self.next_step_action.setVisible(False)
+                self.find_files_button.setVisible(False)
                 if self._active_kind == "build" or self._calculate_pending:
                     self._set_next_step("Building the vehicle…", todo=False)
                 elif self._active_kind == "preview":
                     self._set_next_step("Checking the placements…", todo=False)
                 self.preview_button.setEnabled(False)
                 self.build_button.setEnabled(False)
-                self.save_recipe_button.setEnabled(False)
                 self._style_build_button()
                 self.operation_progress.setVisible(True)
                 if self._active_kind in {"preview", "build"}:
@@ -2740,7 +2359,7 @@ if GUI_AVAILABLE:
                 self.operation_progress.setRange(0, 100)
                 self.cancel_operation_button.setVisible(False)
                 self.cancel_operation_button.setEnabled(False)
-                self._update_recipe_status()
+                self._update_title()
                 self._update_workflow_readiness()
 
         def _start_operation(
@@ -2843,7 +2462,8 @@ if GUI_AVAILABLE:
                 if recipe_state_after != recipe_state_before:
                     self._set_recipe_dirty()
                 self._apply_requirements_to_tables()
-                self._announce(" ".join(getattr(self.model, "membership_advisories", ())))
+                self._announce(" ".join((*self._opened_notes, *getattr(self.model, "membership_advisories", ()))))
+                self._opened_notes = ()
                 self._update_workflow_readiness()
             elif kind == "input_preview":
                 preview_result = (
@@ -2903,7 +2523,7 @@ if GUI_AVAILABLE:
                 self._built_output = str(dispatch.output_path)
                 self._saved_output = Path(dispatch.output_path).name + (
                     f" and {Path(features_only_path).name}" if features_only_saved else "")
-                self.status_changed.emit("")
+                self.status_changed.emit(self._save_with_result(dispatch.output_path))
                 self._update_workflow_readiness()
 
         @Slot(str)
