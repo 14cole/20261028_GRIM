@@ -2,6 +2,7 @@
 from pathlib import Path
 from collections import OrderedDict
 from html import escape
+import csv
 import json
 import threading
 import zipfile
@@ -44,6 +45,7 @@ def response_axes(path):
 _CUT_CACHE = OrderedDict()
 _CUT_CACHE_LOCK = threading.Lock()
 _CUT_CACHE_LIMIT = 16*1024**2
+_KNOWN_LIMIT = 256*1024**2      # of the fields of the parts, which take the time
 
 
 def _response_sample_storage(path):
@@ -125,19 +127,44 @@ def _channel(polarizations, wanted):
     return stored.index(wanted)
 
 
-def _read_response_cut(path, *, frequency, elevation, polarization, cancel_check=lambda: False):
-    """Stream only the selected values from compressed NPY, without a grid copy."""
-    az, el, frequencies, pol = response_axes(path)
-    def exact(axis, value):
-        matches = np.flatnonzero(np.isclose(axis.astype(float), value, rtol=0, atol=1e-10))
-        if len(matches) != 1:
-            raise ValueError(f"{Path(path).name}: cut sample {value!r} is not stored exactly once.")
-        return int(matches[0])
-    ei, fi = exact(el, elevation), exact(frequencies, frequency)
+def _places(path, axes, frequencies, elevations, polarization):
+    """Where these elevations, frequencies and this polarization are stored."""
+    _az, el, stored, pol = axes
+    found = []
+    for axis, wanted, text in ((el, elevations, "elevation {:g}°"), (stored, frequencies, "{:g} GHz")):
+        near = [np.flatnonzero(np.isclose(axis.astype(float), value, rtol=0, atol=1e-10)) for value in wanted]
+        missing = next((value for value, places in zip(wanted, near) if len(places) != 1), None)
+        if missing is not None:
+            raise ValueError(f"{Path(path).name} does not hold {text.format(missing)}.")
+        found.append([int(places[0]) for places in near])
     try:
-        pi = _channel(pol, str(polarization))
+        return (*found, _channel(pol, str(polarization)))
     except ValueError as exc:
         raise ValueError(f"{Path(path).name}: {exc}") from exc
+
+
+def read_response_cuts(path, *, cuts, polarization, cancel_check=lambda: False):
+    """The azimuths of a response, and its RCS in m2 at each (frequency, elevation), as (cut, azimuth)."""
+    if len(cuts) == 1:
+        (frequency, elevation), = cuts
+        az, db = read_response_cut(path, frequency=frequency, elevation=elevation, polarization=polarization,
+                                   cancel_check=cancel_check)
+        return az, 10**(db[None]/10)
+    from GRIM_Backend.datasets.grid import RcsGrid
+    axes = response_axes(path)
+    ei, fi, pi = _places(path, axes, *zip(*cuts), polarization)
+    if cancel_check():
+        raise InterruptedError("Response comparison canceled.")
+    power = np.asarray(RcsGrid.load(path).power[..., pi], dtype=float)[:, ei, fi].T
+    if np.any(np.isinf(power)) or np.any(power < 0):
+        raise ValueError("Response cut contains infinite or negative RCS power.")
+    return axes[0], power
+
+
+def _read_response_cut(path, *, frequency, elevation, polarization, cancel_check=lambda: False):
+    """Stream only the selected values from compressed NPY, without a grid copy."""
+    az, el, frequencies, pol = axes = response_axes(path)
+    (ei,), (fi,), pi = _places(path, axes, [frequency], [elevation], polarization)
     storage = _response_sample_storage(path)
     if storage is None:
         from GRIM_Backend.datasets.grid import RcsGrid
@@ -278,13 +305,15 @@ def _to_db(power):
 def range_statistics(azimuths, power, chosen):
     """Peak, average and median of RCS (m2) over the chosen azimuths, in dBsm.
 
-    The average and median are taken in m2, weighted by angle. Unknown samples
-    are left out. None when nothing is left.
+    ``power`` can hold several cuts, as (cut, azimuth); each counts the same. The
+    average and median are taken in m2, weighted by angle. Unknown samples are
+    left out. None when nothing is left.
     """
     used = np.asarray(chosen) & np.isfinite(power)
     if not np.any(used):
         return None
-    weights, values, angles = _angle_weights(azimuths)[used], power[used], azimuths[used]
+    weights, angles = (np.broadcast_to(each, power.shape)[used] for each in (_angle_weights(azimuths), azimuths))
+    values = power[used]
     order = np.argsort(values)
     running = np.cumsum(weights[order])
     half = running[-1]/2
@@ -296,6 +325,13 @@ def range_statistics(azimuths, power, chosen):
     return {"peak": float(_to_db(values[peak])), "peak_azimuth": float(angles[peak]),
             "average": float(_to_db(np.average(values, weights=weights))),
             "median": float(_to_db(median))}
+
+
+def _over_cuts(power):
+    """The average over the cuts at each azimuth, without unknown samples."""
+    known = np.isfinite(power)
+    with np.errstate(invalid="ignore"):
+        return np.where(known, power, 0.).sum(axis=0)/known.sum(axis=0)
 
 
 def _readable(color, background, contrast=3.):
@@ -318,12 +354,13 @@ class _CutWorker(QObject):
     """Reads the saved curves, then works out each part's field along the cut."""
 
     done = Signal(object)
+    progress = Signal(int, int)
     finished = Signal()
 
     def __init__(self, paths, selected, cancel, generation=0, plan=None, known=None):
         super().__init__()
         self.paths, self.selected, self.cancel = paths, selected, cancel
-        self.generation, self.plan, self.known = generation, plan, known
+        self.generation, self.plan, self.known = generation, plan, {} if known is None else known
 
     @Slot()
     def run(self):
@@ -331,19 +368,23 @@ class _CutWorker(QObject):
         try:
             axes = response_axes(self.paths[-1][2])
             selection = self.selected or (float(axes[2][0]), float(axes[1][np.argmin(np.abs(axes[1]))]), str(axes[3][0]))
-            result.update(axes=axes, selected=selection)
+            # None stands for all of them.
+            frequencies, elevations = ([float(each) for each in axis] if chosen is None else [chosen]
+                                       for chosen, axis in zip(selection, (axes[2], axes[1])))
+            cuts = [(frequency, elevation) for elevation in elevations for frequency in frequencies]
+            result.update(axes=axes, selected=selection, cuts=cuts)
             for key, label, path in self.paths:
                 if self.cancel.is_set():
                     return
                 try:
-                    az, db = read_response_cut(path, frequency=selection[0], elevation=selection[1], polarization=selection[2], cancel_check=self.cancel.is_set)
-                    result["curves"].append((key, label, az, db))
+                    result["curves"].append((key, label, *read_response_cuts(
+                        path, cuts=cuts, polarization=selection[2], cancel_check=self.cancel.is_set)))
                 except Exception as exc:
                     result["errors"].append(in_words(exc))
             if self.plan is not None:
                 self.done.emit(dict(result, working=True))
                 try:
-                    result["shares"] = self._shares(selection, result["curves"])
+                    result["shares"] = self._shares(cuts, selection[2], result["curves"])
                 except InterruptedError:
                     return
                 except Exception as exc:
@@ -354,25 +395,33 @@ class _CutWorker(QObject):
             self.done.emit(result)
             self.finished.emit()
 
-    def _shares(self, selection, curves):
-        """Azimuths and complex fields of the body and each part in one channel."""
-        frequency, elevation, polarization = selection
-        saved = {key: (az, db) for key, _label, az, db in curves}.get(WHOLE)
+    def _shares(self, cuts, polarization, curves):
+        """Azimuths, and the complex fields of the body and each part in one channel, as (cut, azimuth)."""
+        from GRIM_Backend.assembly.calculation.inspector import part_cut
+
+        saved = {key: (az, power) for key, _label, az, power in curves}.get(WHOLE)
         if saved is None:
             raise ValueError("the saved vehicle could not be read.")
-        key = (self.plan.prepared_plan_sha256, frequency, elevation)
-        if self.known is None or self.known[0] != key:
-            from GRIM_Backend.assembly.calculation.inspector import part_cut
-            self.known = key, part_cut(self.plan, frequency, elevation, self.cancel.is_set)
-        cut = self.known[1]
-        channel = cut["channels"].index(polarization)
-        shares = [(("body", ""), cut["body"][:, channel])]
-        shares += [((kind, name), field[:, channel]) for kind, name, field in cut["parts"]]
-        power, stored = 4*np.pi*np.abs(sum(field for _key, field in shares))**2, 10**(saved[1]/10)
-        if (len(power) != len(stored) or not np.allclose(cut["azimuths_deg"], saved[0], rtol=0, atol=1e-9)
-                or not np.allclose(power, stored, rtol=1e-4, atol=1e-5*np.nanmax(stored))):
-            raise ValueError("a file behind this result has changed since it was built. Build again.")
-        return {"azimuths": cut["azimuths_deg"], "fields": shares, "known": self.known}
+        fields = []
+        for place, (cut, stored) in enumerate(zip(cuts, saved[1])):
+            parts = self.known.get(cut)
+            if parts is None:
+                if place:
+                    self.progress.emit(place + 1, len(cuts))
+                parts = part_cut(self.plan, *cut, self.cancel.is_set)
+                size = sum(field.nbytes for _kind, _name, field in parts["parts"]) + parts["body"].nbytes
+                if size*(len(self.known) + 1) <= _KNOWN_LIMIT:
+                    self.known[cut] = parts
+            channel = parts["channels"].index(polarization)
+            azimuths = parts["azimuths_deg"]
+            fields.append([field[:, channel].copy() for field in (
+                parts["body"], *(field for _kind, _name, field in parts["parts"]))])
+            power = 4*np.pi*np.abs(sum(fields[-1]))**2
+            if (len(power) != len(stored) or not np.allclose(azimuths, saved[0], rtol=0, atol=1e-9)
+                    or not np.allclose(power, stored, rtol=1e-4, atol=1e-5*np.nanmax(stored))):
+                raise ValueError("a file behind this result has changed since it was built. Build again.")
+        keys = BODY, *((kind, name) for kind, name, _field in parts["parts"])
+        return {"azimuths": azimuths, "fields": list(zip(keys, map(np.stack, zip(*fields))))}
 
 
 # (kind, name) of the curves that every build has.
@@ -446,7 +495,8 @@ class ResponseComparison(QWidget):
         self._paths, self._thread, self._pending = [], None, None
         self._cancel = threading.Event()
         self._generation = 0
-        self._plan = self._known = self._last_result = self._home = None
+        self._plan = self._last_result = self._home = None
+        self._known = {}        # the fields of the parts at the cuts that were shown
         # The angle for the Interference page: a click sets it, before that it is the vehicle's peak.
         self._angle = self._down = None
         # Check marks set by the user, and the curves left out where the user set none.
@@ -523,7 +573,12 @@ class ResponseComparison(QWidget):
         layout.addWidget(splitter, 1)
         self.status = QLabel(START_TEXT)
         self.status.setWordWrap(True)
-        layout.addWidget(self.status)
+        self.save_table = QPushButton("Save table…")
+        self.save_table.clicked.connect(self._save_table)
+        below = QHBoxLayout()
+        below.addWidget(self.status, 1)
+        below.addWidget(self.save_table)
+        layout.addLayout(below)
         # Laid over the canvas, so that following the pointer draws nothing again.
         self._crosshair, self._readout = QFrame(self.canvas), QLabel(self.canvas)
         for overlay in (self._crosshair, self._readout):
@@ -541,7 +596,7 @@ class ResponseComparison(QWidget):
     def set_outputs(self, body, features, total):
         plan = self.plan_provider()
         built_here = Path(getattr(plan, "output_path", "")) == Path(total)
-        self._plan, self._known, self._colors = plan if built_here else None, None, {}
+        self._plan, self._known, self._colors = plan if built_here else None, {}, {}
         self._paths = [(key, label, str(path)) for key, label, path in (
             (BODY, "Body (estimate)" if is_estimate(body) else "Body", body), (ADDED, "All added parts", features), (WHOLE, "Whole vehicle", total)) if path]
         self._fill_sectors()
@@ -552,7 +607,8 @@ class ResponseComparison(QWidget):
         self._generation += 1
         self._cancel.set()
         self._paths, self._pending = [], None
-        self._plan = self._known = self._last_result = self._angle = None
+        self._plan = self._last_result = self._angle = None
+        self._known = {}
         self._checks, self._unchecked, self._colors = {}, {ADDED}, {}
         for combo in (self.frequency, self.elevation, self.polarization):
             blocked = combo.blockSignals(True)
@@ -564,7 +620,7 @@ class ResponseComparison(QWidget):
 
     def refresh(self, *_):
         if self._paths and all(combo.count() for combo in (self.frequency, self.elevation, self.polarization)):
-            self._queue((float(self.frequency.currentData()), float(self.elevation.currentData()), str(self.polarization.currentData())))
+            self._queue((self.frequency.currentData(), self.elevation.currentData(), str(self.polarization.currentData())))
 
     def _queue(self, selection):
         self._pending = (list(self._paths), selection)
@@ -579,6 +635,7 @@ class ResponseComparison(QWidget):
         self._worker.moveToThread(self._thread)
         self._thread.started.connect(self._worker.run)
         self._worker.done.connect(self._show)
+        self._worker.progress.connect(self._tell_progress)
         self._worker.finished.connect(self._thread.quit)
         self._thread.finished.connect(self._stopped)
         self.status.setText("Reading the saved result…")
@@ -593,18 +650,22 @@ class ResponseComparison(QWidget):
             for combo, values, selected in zip((self.frequency, self.elevation, self.polarization), (frequencies, el, pol), result["selected"]):
                 combo.blockSignals(True)
                 combo.clear()
+                if combo is not self.polarization and len(values) > 1:
+                    combo.addItem("All")
                 for value in values:
                     item = value.item() if isinstance(value, np.generic) else value
                     combo.addItem(str(item), item)
-                combo.setCurrentIndex(max(0, combo.findData(selected)))
+                combo.setCurrentIndex(0 if selected is None else max(0, combo.findData(selected)))
                 combo.blockSignals(False)
-        if "shares" in result:
-            self._known = result["shares"]["known"]
         self._place_sector()
         self._update(new_cut=True)
         # Once per result, so the page does not come back after the user left it.
         if result.get("working") or self._plan is None:
             self.ready.emit()
+
+    def _tell_progress(self, done, total):
+        if not self._cancel.is_set():
+            self.status.setText(f"Working out what each part adds… {done} of {total}")
 
     def _stopped(self):
         self._thread.deleteLater()
@@ -686,7 +747,7 @@ class ResponseComparison(QWidget):
         same = np.all(np.isin(built, own))
         # Left out before the weights are worked out: the others must not take angle from their neighbors.
         chosen = np.isin(own, built) if same else _covered(built, own)
-        return range_statistics(azimuths[chosen], power[chosen], np.ones(np.count_nonzero(chosen), dtype=bool))
+        return range_statistics(azimuths[chosen], power[..., chosen], np.ones(np.count_nonzero(chosen), dtype=bool))
 
     # Table
 
@@ -702,13 +763,13 @@ class ResponseComparison(QWidget):
         """One row per curve: the whole vehicle, its parts from strong to weak, the rest."""
         result = self._last_result or {"curves": [], "errors": []}
         rows = {}
-        for key, label, az, db in result["curves"]:
+        for key, label, az, power in result["curves"]:
             azimuths = np.asarray(az, float)
             if key == BODY:
                 # The body file may hold more azimuths than the vehicle was built at.
                 built = np.isin(np.round(azimuths, 9), np.round(result["axes"][0], 9))
-                azimuths, db = azimuths[built], db[built]
-            rows[key] = dict(key=key, label=label, azimuths=azimuths, db=db, removed=None)
+                azimuths, power = azimuths[built], power[:, built]
+            rows[key] = dict(key=key, label=label, azimuths=azimuths, power=power, removed=None)
         parts = []
         shares = result.get("shares")
         if shares:
@@ -724,9 +785,10 @@ class ResponseComparison(QWidget):
                         rows[ADDED]["removed"] = alone["average"] - whole["average"]
                     continue
                 parts.append(dict(key=key, label=key[1] if key[0] in ("ring", "piece") else part_label(key[1]),
-                                  azimuths=azimuths, db=_to_db(4*np.pi*np.abs(field)**2), removed=change))
+                                  azimuths=azimuths, power=4*np.pi*np.abs(field)**2, removed=change))
         for row in (*rows.values(), *parts):
-            row["statistics"] = self._statistics(row["azimuths"], 10**(row["db"]/10))
+            power = row.pop("power")
+            row["statistics"], row["db"] = self._statistics(row["azimuths"], power), _to_db(_over_cuts(power))
 
         def strength(row):
             return -(row["statistics"] or {"average": -np.inf})["average"]
@@ -744,6 +806,7 @@ class ResponseComparison(QWidget):
         if self._angle is not None and "axes" in (self._last_result or {}):
             azimuths = self._last_result["axes"][0]             # a new body can have others
             self._angle = _nearest(azimuths, self._angle) if _covered(azimuths, [self._angle])[0] else None
+        self.save_table.setEnabled(bool(self._rows) and not self._last_result.get("working"))
         self.show_difference.setEnabled(any(
             row["key"] == BODY and np.any(np.isfinite(row["db"])) for row in self._rows))
         self._fill_table()
@@ -781,6 +844,27 @@ class ResponseComparison(QWidget):
                 for column in range(self.table.columnCount()):
                     self.table.item(index, column).setFont(font)
         self.table.blockSignals(False)
+
+    def _save_table(self):
+        total = Path(self._paths[-1][2])
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save the table", str(total.with_name(f"{total.stem}_results.csv")), "CSV file (*.csv)")
+        if not path:
+            return
+        shown = ["All" if each is None else str(each) for each in self._last_result["selected"]]
+        shown += [f"{box.value():g}" for box in (self.range_from, self.range_to)]
+        rows = [[name for name, _tip in COLUMNS] + ["GHz", "Elevation (°)", "Pol", "Angles from (°)", "Angles to (°)"]]
+        for row in range(self.table.rowCount()):
+            texts = [self.table.item(row, column).text() for column in range(len(COLUMNS))]
+            rows.append(["" if text == "–" else text for text in texts] + shown)
+        try:
+            # With the mark at its start, Excel reads the degree signs.
+            with open(path, "w", encoding="utf-8-sig", newline="") as file:
+                csv.writer(file).writerows(rows)
+        except OSError as exc:
+            self.status.setText(in_words(exc))
+        else:
+            self.status.setText(f"Saved {Path(path).name}.")
 
     def _line_icon(self, key):
         size, ratio = self.table.iconSize(), 2
@@ -840,15 +924,18 @@ class ResponseComparison(QWidget):
         fields, azimuths = dict(shares["fields"]), shares["azimuths"]
         whole = sum(fields.values())
         strengths = np.nan_to_num(np.abs(whole), nan=-1.)
-        index = int(np.argmax(strengths) if self._angle is None else np.argmin(np.abs(azimuths - self._angle)))
+        if self._angle is not None:
+            strengths[:, np.arange(len(azimuths)) != np.argmin(np.abs(azimuths - self._angle))] = -2.
+        # Of several cuts, the one where the vehicle returns the most.
+        cut, index = np.unravel_index(np.argmax(strengths), strengths.shape)
         rows = [dict(label=row["label"], icon=self._line_icon(row["key"]), color=self._color(row["key"]),
                      style=LINE_STYLES.get(row["key"][0], "-"),
-                     field=complex((whole if row["key"] == WHOLE else fields[row["key"]])[index]))
+                     field=complex((whole if row["key"] == WHOLE else fields[row["key"]])[cut, index]))
                 for row in self._rows if row["key"] == WHOLE or row["key"] in fields]
-        frequency, elevation, polarization = result["selected"]
+        frequency, elevation = result["cuts"][cut]
         self.parts_changed.emit(dict(
-            azimuths=azimuths, azimuth=float(azimuths[index]), frequency=float(frequency),
-            elevation=float(elevation), polarization=str(polarization),
+            azimuths=azimuths, azimuth=float(azimuths[index]), frequency=frequency,
+            elevation=elevation, polarization=str(result["selected"][2]),
             rows=[rows[0], *sorted(rows[1:], key=lambda row: -abs(row["field"]))]), "")
 
     # Plot
@@ -904,7 +991,9 @@ class ResponseComparison(QWidget):
                       linestyle=LINE_STYLES.get(key[0], "-"), linewidth=self._width(key),
                       solid_joinstyle="round", zorder=3 if key == WHOLE else 2)
         axes.set_xlabel("Azimuth (°)", color=text, fontsize=TEXT_SIZE)
-        axes.set_ylabel("Change from the body alone (dB)" if change else "RCS (dBsm)", color=text, fontsize=TEXT_SIZE)
+        several = len((self._last_result or {}).get("cuts", ())) > 1
+        axes.set_ylabel("Change from the body alone (dB)" if change else "Average RCS (dBsm)" if several else "RCS (dBsm)",
+                        color=text, fontsize=TEXT_SIZE)
         axes.grid(color=palette["grid"], linewidth=.6, alpha=.5)
         axes.set_axisbelow(True)
         axes.xaxis.set_major_locator(MaxNLocator(nbins=9, steps=[1, 1.5, 3, 4.5, 9, 10]))

@@ -513,8 +513,9 @@ creeping waves.
 
 ## Results
 
-The page opens after each build. It shows one frequency, elevation and
-polarization at a time.
+The page opens after each build, with one frequency and elevation. Choose **All** in
+either list to take them together: the table then counts every one of them, and the plot
+shows their average at each azimuth. That takes a few seconds the first time.
 
 - **Angles** sets what the table counts: all angles, 45 degrees either side of
   +x, +y, −x or −y of the mesh, or a range you type. A range may run through 0. The
@@ -528,12 +529,15 @@ polarization at a time.
 - **Show the change from the body alone** draws how much the added parts raise or
   lower the RCS at each angle.
 - **Compare with a saved result** adds another vehicle's file to the plot and table.
+- **Save table** writes the table to a CSV file, with the frequency, elevation,
+  polarization and angles that it is about.
 - Point at the plot to read every curve at one angle. Click it to see under
   [Interference](#interference) how the parts add up there.
 
-Averages and medians are taken in m², then written in dBsm. Only the angles in the
-result count, so a narrow peak between two of them is missed, and a stretch without
-stored angles has no weight. The body is listed at the angles the vehicle was built
+Averages and medians are taken in m², then written in dBsm. With All, each stored
+frequency and elevation counts the same. Only the angles in the result count, so a
+narrow peak between two of them is missed, and a stretch without stored angles has no
+weight. The body is listed at the angles the vehicle was built
 at, also when its own file holds more. With all angles, a compared file that has every
 angle of the vehicle counts at just those, and any other file counts wherever the
 vehicle's angles reach. "none" means that the part returns nothing at
@@ -543,7 +547,8 @@ those angles, for example because the body hides it.
 
 Parts add up as waves, so they can strengthen or cancel each other. This page shows it at
 one angle: the one you click in the plot under **Results**, or at first the vehicle's peak.
-**Azimuth** goes to another angle of the result.
+**Azimuth** goes to another angle of the result. With All under Results, it is the frequency
+and elevation where the vehicle returns the most at that angle.
 
 - **Alone** is the RCS that the part has on its own.
 - **Phase to the rest** says how its wave meets that of everything else: at 0 it adds
