@@ -304,8 +304,12 @@ With steps of one lobe the average is right, but the highest level of a cut can 
 two looks: it read up to 4 dB low, and up to 1 dB with half the step. The steps are the user's
 choice: nothing checks them.
 
-The run time that `estimate_advice.py` tells is that of a few looks around the mesh, tried
-with 1 and 17 frequencies on all the processors that the estimate gets, half of them at
-elevation 0 and half at 20, in bare metal and coated all over. Runs of a second or more on a winged body, with 1 to
-60 frequencies at one or both of these elevations, took 0.7 to 1.4 times as long as told, and
-with 200 frequencies at elevation 20 about twice as long.
+The rays are followed in a small compiled library (`ghost_rays`), or in NumPy with the same
+result where that is missing. Looks that would take more than about 5 seconds are shared out to
+one process per processor core, shorter ones to threads. On 4 cores, 360 looks at the example rocket at
+10 GHz take about 5 seconds, against 25 without either.
+
+The run time that `estimate_advice.py` tells is reckoned from 8 looks around the mesh, tried
+with 1 and 17 frequencies, half of them at elevation 0 and half at 20, in bare metal and coated
+all over. Runs on that rocket and a winged body, with 1 to 200 frequencies at one or both of these
+elevations, took 0.75 to 1.15 times as long as told on 4 cores.

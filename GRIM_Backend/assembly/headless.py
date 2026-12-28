@@ -1,4 +1,4 @@
-"""Run a saved Assembly recipe without Qt.
+"""Run a saved Assembly recipe, or put a vehicle together in a script, without Qt.
 
 The Assembly tab already separates its state from its widgets: recipes,
 ``FeatureAssemblyValues`` and ``FeatureAssemblyFormModel`` are Qt-free, and the
@@ -10,6 +10,9 @@ The operator review gate is preserved rather than bypassed.  A plan that the
 tab would make an operator acknowledge is refused here too unless
 ``acknowledge_warnings`` is set, and the acknowledgment is bound to that
 plan's sha256 exactly as the tab binds it.
+
+``Vehicle`` starts from the files instead: a body, and responses with the CSVs of their points,
+as **+ Add part** takes them in the tab. ``GRIM_Backend/assembly/example`` shows it.
 """
 
 from __future__ import annotations
@@ -17,13 +20,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import sys
-from dataclasses import dataclass
+import tempfile
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
 from GRIM_Backend.assembly.model import (
     WORKLOAD_REVIEW_WARNING_PREFIX,
+    UNIT_CHOICES,
     FeatureAssemblyFormModel,
     _features_only_grim_output_path,
     _normalized_grim_output_path,
@@ -32,9 +38,14 @@ from GRIM_Backend.assembly.model import (
     coerce_feature_workflow,
     estimate_validated_assembly_plan_workload,
     format_assembly_work_estimate,
+    solved_mesh,
 )
-from GRIM_Backend.assembly.recipe import read_feature_assembly_recipe
-from GRIM_Backend.assembly.values import kept_turn_text
+from GRIM_Backend.assembly.gaps import response_traits
+from GRIM_Backend.assembly.pieces import piece_name
+from GRIM_Backend.assembly.recipe import read_feature_assembly_recipe, write_feature_assembly_recipe
+from GRIM_Backend.assembly.values import MIRROR_AXES, FeatureAssemblyValues, kept_turn_text, normalize_response_settings
+from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
+from GRIM_Backend.geometry.surface import is_surface_file
 
 
 @dataclass(frozen=True)
@@ -182,6 +193,139 @@ def run_recipe(
         cancel_check=cancel_check,
         progress_callback=progress_callback,
     )
+
+
+class _Parts(VehicleBuilderMixin):
+    """The steps behind + Add part, with what they need of the tab around them."""
+
+    def __init__(self, values, service, folder):
+        self.model, self._service = FeatureAssemblyFormModel(values), service
+        self._draft_path, self._selected_part, self.said = Path(folder) / "draft", ("body", ""), ""
+
+    def _ensure_vehicle_editable(self):
+        pass
+
+    _pull_values = _parts_changed = _ensure_vehicle_editable
+
+    def _adopt_vehicle_edit(self, edit):
+        self.model.__dict__.update(edit.model.__dict__)
+
+    def show_part(self, kind, name=""):
+        self._selected_part = kind, name
+
+    def _announce(self, text):
+        self.said = text
+
+    def _change_part_settings(self, kind, **changes):
+        settings, name = getattr(self.model.values, f"{kind}_response_settings"), self._selected_part[1]
+        settings.update(normalize_response_settings({name: {**settings.get(name, {}), **changes}}, kind))
+
+
+class Vehicle:
+    """A vehicle put together in a script, from the files that the Assembly tab takes.
+
+    ``response`` is the body, ``mesh`` its surface, and ``units`` are those of the points. A mesh may
+    have others, ``mesh_units``. The mesh of a PO Solver result is found beside it, and a round body
+    from GHOST needs none. Other settings of the tab are in ``values``.
+    """
+
+    def __init__(self, response, mesh="", *, units="inches", mesh_units="", flip_normals=False, shadow=True,
+                 name="Vehicle feature assembly", variant="Baseline"):
+        for unit in (units, mesh_units or units):
+            if unit not in (known := [each for _label, each in UNIT_CHOICES]):
+                raise ValueError(f"Units are {', '.join(known)}, not {unit!r}.")
+        if is_surface_file(response):
+            raise ValueError(f"{Path(response).name} is a mesh. The response of the body comes first, then its mesh: "
+                             f"Vehicle(\"body.grim\", \"{Path(response).name}\").")
+        self.name, self.variant = name, variant
+        self._drafts = tempfile.TemporaryDirectory(prefix="grim_vehicle_")
+        values = FeatureAssemblyValues(
+            base_grim=self._file(response), surface_mesh=self._file(mesh), coordinate_units=units,
+            surface_units=(mesh_units or units) if mesh else "", flip_surface_normals=flip_normals, shadow=shadow)
+        solved = None if mesh else solved_mesh(values.base_grim)
+        if solved:
+            values.surface_mesh, values.surface_units = solved["mesh"], solved["units"]
+            values.flip_surface_normals = flip_normals or solved["flip_normals"]
+        self._parts = _Parts(values, load_service(), self._drafts.name)
+
+    @property
+    def values(self) -> FeatureAssemblyValues:
+        return self._parts.model.values
+
+    def add_3d_part(self, response, points_csv="", *, name="", mirror=False, onto_surface=False,
+                    stand_up=False) -> str:
+        """Add a 3-D part: a copy at each point of the CSV. Without a CSV it stays where it was solved.
+
+        ``mirror`` is "x", "y" or "z", the axis across which to add the other side. ``stand_up`` turns a
+        round part that GHOST solved lying on its side, see **Stand it up** in the tab. Returns what was
+        added, in words.
+        """
+
+        if not points_csv and (mirror or onto_surface or stand_up):
+            raise ValueError("Without a CSV of points the part stays where it was solved. mirror, onto_surface and "
+                             "stand_up are for copies at points.")
+        self._parts.add_part(dict(
+            response=self._file(response), points_csv=self._file(points_csv), without_gap="", mirror=self._axis(mirror),
+            name=name or piece_name(response), onto_surface=onto_surface, stand_up=stand_up))
+        lies = points_csv and not stand_up and "on its side" in response_traits(self._file(response))
+        return self._parts.said + (
+            " GHOST solved this part lying on its side. With stand_up=True it is stood up." if lies else "")
+
+    def add_line(self, response, points_csv, *, name="", without_gap="", mirror=False, flip_drawing=False,
+                 correct_slant=False, onto_surface=False) -> str:
+        """Add a line expansion: a 2-D response along the lines of a CSV. Returns what was added, in words.
+
+        ``response`` is the difference, or with ``without_gap`` the first of the two that GRIM subtracts.
+        ``correct_slant`` is **Correct slanted looks**, for a feature of bare metal.
+        """
+
+        self._parts.add_line(dict(
+            response=self._file(response), points_csv=self._file(points_csv), without_gap=self._file(without_gap),
+            name=name or Path(points_csv).stem.replace("_", " "), mirror=self._axis(mirror), flip_drawing=flip_drawing,
+            onto_surface=onto_surface))
+        said = self._parts.said
+        self._parts._change_part_settings("line", slant_correction=correct_slant)
+        return said
+
+    @staticmethod
+    def _axis(mirror):
+        if mirror and mirror not in MIRROR_AXES:
+            raise ValueError(f'mirror is "x", "y" or "z", the axis to mirror across, not {mirror!r}.')
+        return mirror or False
+
+    @staticmethod
+    def _file(path) -> str:
+        if not path:
+            return ""
+        source = Path(path).expanduser().resolve()
+        if not source.is_file():
+            raise FileNotFoundError(f"{source} was not found.")
+        return str(source)
+
+    def save(self, path, *, output="") -> Path:
+        """Save the vehicle as a file that **File → Open** in the tab, or ``run`` here, reads."""
+
+        target = Path(path).expanduser().resolve()
+        stem = target.name.removesuffix(".json").removesuffix(".assembly")
+        values = replace(self.values, output_grim=str(
+            Path(output).expanduser().resolve() if output else target.with_name(stem + ".grim")))
+        for kind in ("point", "line"):
+            if source := getattr(values, f"{kind}_locations_csv"):
+                copy = target.with_name(f"{stem}.assembly.{kind}s.csv")
+                shutil.copyfile(source, copy)
+                setattr(values, f"{kind}_locations_csv", str(copy))
+        return write_feature_assembly_recipe(values, target, name=self.name, variant=self.variant)
+
+    def build(self, output, **options) -> Any:
+        """Build the vehicle into ``output`` and save it beside that as ``.assembly.json``.
+
+        ``options`` are those of ``run_recipe``. Returns its result, with the paths of the vehicle and
+        of the file with the parts alone.
+        """
+
+        output = Path(output).expanduser().resolve()
+        output = output if output.suffix.lower() == ".grim" else output.with_name(output.name + ".grim")
+        return run_recipe(self.save(output.with_suffix(".assembly.json"), output=output), **options)
 
 
 def _emit(prepared: PreparedRecipe, *, stream=None) -> None:

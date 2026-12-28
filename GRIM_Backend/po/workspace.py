@@ -65,7 +65,7 @@ class MeshSurvey(Survey):
 
     _turn = threading.Lock()
     blocks = None                           # {name: share of the skin} once it is read
-    shown = ()                              # (triangles, closed) of each block for the view
+    shown = ()                              # (triangles, closed, normal) of each block for the view
     size = None                             # in units of the mesh
     count = open_parts = 0
     good_to_ghz = math.inf                  # were the units meters
@@ -225,7 +225,19 @@ class PoSolverWorkspace(QWidget):
         self.flip_normals = QCheckBox("Flip mesh normals", self)
         self.flip_normals.setToolTip(
             "For a mesh with holes whose triangles face inward. A closed mesh needs no flip.")
-        body.addRow("", self.flip_normals)
+        self.show_normals = QCheckBox("Show normals", self)
+        self.show_normals.setToolTip(
+            "Colors the mesh in the 3-D view: blue where its normals point to you, red where they point "
+            "away. A body that is right is blue all around.")
+        self.flip_row = QWidget(self)
+        row = QHBoxLayout(self.flip_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        for box in (self.flip_normals, self.show_normals):
+            row.addWidget(box)
+            box.toggled.connect(self._show_the_normals)
+        row.addStretch(1)
+        self.flip_normals.clicked.connect(lambda: self.show_normals.setChecked(True))
+        body.addRow("", self.flip_row)
         self.round_body = QCheckBox("Solve the round body with GHOST", self)
         body.addRow("", self.round_body)
 
@@ -505,8 +517,9 @@ class PoSolverWorkspace(QWidget):
         self.mesh_size.setToolTip(tip)
         self.mesh_hint.setText(said.strip())
         self._show_row(self.mesh_hint, bool(said))
-        self._show_row(self.flip_normals, bool(survey is not None and survey.open_parts)
+        self._show_row(self.flip_row, bool(survey is not None and survey.open_parts)
                        or self.flip_normals.isChecked())
+        self._show_the_normals()
         none = survey is not None and survey.round_body is False
         self.round_body.setEnabled(not none)
         self.round_body.setToolTip(
@@ -657,22 +670,21 @@ class PoSolverWorkspace(QWidget):
             else:
                 parts = [(f"block/{name}", shown, colors.get(name, METAL_COLOR))
                          for name, shown in zip(survey.blocks, survey.shown)]
-            parts = [(name, triangles * scale, closed, color)
-                     for name, (triangles, closed), color in parts if len(triangles)]
-            for name, triangles, _closed, color in parts:       # hidden ones can be outlined too
+            parts = [(name, triangles * scale, closed, normal, color)
+                     for name, (triangles, closed, normal), color in parts if len(triangles)]
+            for name, triangles, _closed, _normal, color in parts:      # hidden ones can be outlined too
                 canvas.add_body_triangles(
                     name, triangles, label=name.removeprefix("block/"), color=color, drawn=False)
             left = [part for part in parts if part[0] not in hidden]
             whole, parts = len(left) == len(parts), left        # else one can look inside
             if parts:
                 # All in one surface, or the parts at the back would be drawn over those in front.
+                _names, *drawn, colors = zip(*parts)
+                triangles, closed, normal = map(np.concatenate, drawn)
                 canvas.add_body_triangles(
-                    "body", np.concatenate([triangles for _name, triangles, _closed, _color in parts]),
-                    alpha=0.3 if rays else 1.0, max_triangles=None,
-                    closed=np.concatenate([closed for _name, _triangles, closed, _color in parts]) & whole,
-                    color=to_rgba_array(np.repeat(
-                        [color for _name, _triangles, _closed, color in parts],
-                        [len(triangles) for _name, triangles, _closed, _color in parts])))
+                    "body", triangles, alpha=0.3 if rays else 1.0, max_triangles=None,
+                    closed=closed & whole, normal=normal,
+                    color=to_rgba_array(np.repeat(colors, [len(each) for each in drawn[0]])))
             if outlined:
                 canvas.add_lines("round body", round_body.lines_of(survey.round_body, scale),
                                  label="Round body", color=_ROUND_BODY, linewidth=1.2)
@@ -681,6 +693,11 @@ class PoSolverWorkspace(QWidget):
                 canvas.fit_visible()
         finally:
             canvas.end_scene_updates()
+
+    def _show_the_normals(self):
+        """Color the shape by the way its normals point, while that is wanted and can matter."""
+        self.canvas.show_normals(self.show_normals.isChecked() and not self.flip_row.isHidden(),
+                                 self.flip_normals.isChecked())
 
     def _follow_rays(self):
         """Draw the rays of the look under the shape, as soon as they are followed."""

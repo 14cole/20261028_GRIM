@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import sys
 import tempfile
@@ -64,7 +65,7 @@ from GRIM_Backend.geometry.surface import SURFACE_SUFFIXES, TriangleSurface
 from GRIM_Backend.po.calculation import mesh_estimate
 from GRIM_Backend.tests.test_assembly_features import (
     RingGaps, BuildFiles, amplitude, as_conic, box, handed_point_response, latch_field, load, revolved,
-    write_latch, write_line_response, write_lines, write_point_response, write_points, write_stl,
+    write_latch, write_line_response, write_lines, write_point_response, write_points, write_round_part, write_stl,
 )
 from ghost_backend.assembly import fields
 
@@ -369,6 +370,81 @@ class SavedVehicles(BuildFiles):
 
     def save(self, values, name="study.assembly.json"):
         return write_feature_assembly_recipe(values, self.dir / name, name="study", variant="a")
+
+    def test_a_script_puts_a_vehicle_together(self):
+        example = Path(headless.__file__).parent / "example"
+        for name in ("rocket.grim", "rocket.stl", "fastener.grim", "fastener.csv", "seam.grim", "seam.csv"):
+            shutil.copy(example / name, self.dir / name)
+        file = self.dir.joinpath
+        # The mesh of a body from the PO Solver is found, with its units.
+        vehicle = headless.Vehicle(file("rocket.grim"))
+        self.assertEqual((vehicle.values.surface_mesh, vehicle.values.surface_units, vehicle.values.coordinate_units),
+                         (str(file("rocket.stl").resolve()), "inches", "inches"))
+        self.assertEqual(vehicle.add_3d_part(file("fastener.grim"), file("fastener.csv"), name="Bolts"),
+                         "Added Bolts at 12 points of fastener.csv.")
+        self.assertEqual(vehicle.add_line(file("seam.grim"), file("seam.csv"), mirror="x", correct_slant=True),
+                         "Added seam from seam.csv.")
+        self.assertFalse(vehicle.values.flip_surface_normals)
+        self.assertTrue(headless.Vehicle(file("rocket.grim"), flip_normals=True).values.flip_surface_normals)
+        settings = vehicle.values.line_response_settings["seam"]
+        self.assertEqual((settings["mirror"], settings["slant_correction"]), ("x", True))
+        built = vehicle.build(file("study"))
+        self.assertEqual(Path(built.output_path).name, "study.grim")
+        again = run_recipe(file("study.assembly.json"))
+        np.testing.assert_array_equal(amplitude(load(again.output_path)), amplitude(load(built.output_path)))
+
+        line = (file("seam.grim"), file("seam.csv"))
+        for refused, wrong in (
+                (lambda: vehicle.add_3d_part(file("fastener.grim"), file("fastener.csv")), "at 3, 13, 0 already, as Bolts"),
+                (lambda: vehicle.add_line(*line), "on the vehicle already"),
+                (lambda: vehicle.add_line(*line, mirror=True), 'mirror is "x", "y" or "z"'),
+                (lambda: headless.Vehicle(file("rocket.grim"), units="in"), "Units are inches, .* not 'in'"),
+                (lambda: vehicle.add_3d_part(file("seam.grim")), "is a 2-D response. Add it as a line expansion, with the CSV"),
+                (lambda: headless.Vehicle(file("rocket.stl")), r'rocket.stl is a mesh.*Vehicle\("body.grim", "rocket.stl"\)'),
+                (lambda: headless.Vehicle(file("missing.grim")), "missing.grim was not found")):
+            with self.assertRaisesRegex((ValueError, FileNotFoundError), wrong):
+                refused()
+
+    def test_a_script_stands_a_round_part_up(self):
+        """The example's fastener as GHOST's own page solves it: lying down, one sweep from its axis to its side."""
+        example = Path(headless.__file__).parent / "example"
+        upright = load(example / "fastener.grim")
+        sweep = 90.0 - upright["elevations"][::-1]
+        frequencies = upright["frequencies"].tolist()
+        fastener = lambda layer: lambda looks: [
+            np.interp(looks, sweep, amplitude(upright)[0, ::-1, layer, channel]) for channel in (0, 1)]
+        nothing = lambda layer: lambda looks: (0.0 * looks, 0.0 * looks)
+
+        def difference(name, azimuths, elevations):
+            """With the fastener less without it, subtracted in Plotting."""
+            whole, less = (RcsGrid.load(write_round_part(self.dir / "one.grim", azimuths, elevations, response, frequencies))
+                           for response in (fastener, nothing))
+            whole.coherent_subtract(less).save(str(self.dir / name))
+            return self.dir / name
+
+        lying = difference("lying.grim", sweep, [0.0])
+        parts = {}
+        for name, response, options in (("up", example / "fastener.grim", {}), ("stood", lying, dict(stand_up=True))):
+            vehicle = headless.Vehicle(example / "rocket.grim")
+            vehicle.values.study_azimuths_deg = tuple(range(0, 360, 15))
+            self.assertEqual(vehicle.add_3d_part(response, example / "fastener.csv", name="Bolts", **options),
+                             "Added Bolts at 12 points of fastener.csv.")
+            parts[name] = amplitude(load(vehicle.build(self.dir / name).features_only_output_path))
+        np.testing.assert_allclose(parts["stood"], parts["up"], atol=1e-6 * np.abs(parts["up"]).max())
+        kept = read_feature_assembly_recipe(self.dir / "stood.assembly.json").values.point_response_settings
+        self.assertEqual(kept, {"Bolts": {"one_sided": True, "stand_up": True, "mirror": False}})
+        # Not asked to, it doesn't turn the part, but says how it lies.
+        around = difference("around.grim", np.arange(0.0, 360.0, 15.0), [0.0, 45.0, 90.0])
+        vehicle = headless.Vehicle(example / "rocket.grim")
+        self.assertEqual(vehicle.add_3d_part(around, example / "fastener.csv", name="Bolts"),
+                         "Added Bolts at 12 points of fastener.csv. GHOST solved this part lying on its side. "
+                         "With stand_up=True it is stood up.")
+        self.assertEqual(vehicle.values.point_response_settings, {})
+        with self.assertRaisesRegex(ValueError, "Uncheck Stand it up"):
+            vehicle.add_3d_part(example / "fastener.grim", example / "fastener.csv", stand_up=True)
+        for option in (dict(stand_up=True), dict(mirror="x"), dict(onto_surface=True)):
+            with self.subTest(option), self.assertRaisesRegex(ValueError, "Without a CSV of points the part stays where it was"):
+                vehicle.add_3d_part(lying, **option)
 
     def test_a_saved_vehicle_builds_as_a_direct_call_does(self):
         path = self.save(self.values())
@@ -1002,6 +1078,155 @@ class PanelGuidance(BuildFiles):
             output_grim=str(self.dir / f"{name}_po.grim")), **options})
         return dict(response=made["output"], mesh=str(mesh), units="meters", flip_normals=False)
 
+    def test_shows_which_way_the_normals_of_the_mesh_point(self):
+        """Blue is a side that they point away from, seen from outside. Flip mesh normals changes it at once."""
+        from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+        panel, canvas = self.panel, self.canvas
+        self.assertFalse(panel.mesh_normals.isEnabled())            # there is no mesh yet
+        self.body_and_mesh()
+
+        def seen():
+            """The share of the view that is blue, and the share that is red."""
+            canvas.draw()
+            red, green, blue = np.moveaxis(np.asarray(canvas.buffer_rgba())[..., :3].astype(int), -1, 0)
+            return [float(np.mean(each)) for each in ((blue > red + 60) & (green > red + 20), (red > blue + 60) & (red > green + 60))]
+
+        plain = seen()
+        panel.mesh_normals.click()
+        blue, red = seen()
+        self.assertGreater(blue, plain[0] + 0.02)
+        self.assertLess(red, 0.005)                                 # that is the key
+        # The box is closed, so a flip would do nothing.
+        self.assertEqual((panel.flip_normals.text(), panel.flip_normals.isEnabled()),
+                         ("Flip mesh normals (not needed: the mesh is closed)", False))
+        # Without its lower side, and drawn from inside.
+        write_stl(self.dir / "open.stl", box()[2:, ::-1])
+        self.pick(panel.surface_picker, self.dir / "open.stl")
+        self.assertEqual((panel.flip_normals.text(), panel.flip_normals.isEnabled()), ("Flip mesh normals", True))
+        blue, red = seen()
+        self.assertGreater(red, 0.02)
+        self.assertLess(blue, 0.005)
+        arrows = lambda: len(canvas._artists["feature-assembly/body"][0].get_segments())
+        self.assertEqual(arrows(), 0)                               # they are inside the body
+        panel.mesh_normals.click()
+        self.assertLess(max(seen()), 0.005)
+        panel.flip_normals.click()                                  # shows them too
+        self.assertTrue(panel.mesh_normals.isChecked())
+        for _ in range(2):                                          # at once, and drawn anew
+            blue, red = seen()
+            self.assertGreater(blue, 0.02)
+            self.assertLess(red, 0.005)
+            self.assertGreater(arrows(), 5)
+            self.wait()
+        # The build goes by the same normals: they point out of the body.
+        surface = panel._body_skin().surface
+        self.assertTrue(np.all(np.einsum("ij,ij->i", surface.face_normals, surface.centroids) > 0.0))
+        for theme in ("Windows Classic", "Dark"):
+            canvas.apply_theme(APPLICATION_PALETTES[theme])
+            self.assertGreater(seen()[0], 0.02)
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
+            panel.clear_all()
+        self.assertFalse(panel.mesh_normals.isChecked() or panel.flip_normals.isChecked())
+        self.assertIsNone(canvas._normals_key)
+
+    def test_the_normals_of_solids_that_share_a_face(self):
+        """The second is a mirror image, drawn inside out. The build turns it right by itself, and so does the view."""
+        from GRIM_Backend.assembly.skin_view import for_the_view
+        image = box() * [-1.0, 1.0, 1.0] + [0.4, 0.0, 0.0]
+        for name, beside in (("one inside out", image), ("both right", image[:, ::-1])):
+            mesh = np.concatenate([box(), beside])
+            with self.subTest(name):
+                (shown, closed, normal), = for_the_view(mesh, np.zeros(len(mesh), int), 1)
+                between = np.all(np.isclose(shown[:, :, 0], 0.2), axis=1)
+                self.assertTrue(between.any() and closed[~between].all())
+                self.assertEqual(set(normal.tolist()), {1})         # blue, and nothing to flip
+                self.assertTrue(np.all(TriangleSurface(mesh).open_piece < 0))
+
+    def test_a_saved_vehicle_without_points_is_drawn_when_it_is_opened(self):
+        panel, saved = self.panel, self.dir / "body_only.json"
+        self.body_and_mesh()
+        panel.save_recipe_path(saved)
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
+            panel.clear_all()
+        self.wait()
+        self.assertNotIn("feature-assembly/body", self.canvas._artists)
+        panel.load_recipe_path(saved)
+        self.wait()
+        self.assertIn("feature-assembly/body", self.canvas._artists)
+
+    def test_leaves_checks_and_options_again(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.latches("bolts.csv")
+        write_latch(self.dir / "latch.grim")
+        with self.part_dialogs({}):
+            self.drop("bolts.csv", "latch.grim")
+        part = panel._selected_part
+        self.assertEqual(part[0], "point")
+        self.assertFalse(panel.review_button.isChecked() or panel.back_button.isVisibleTo(panel))
+        for leave in (panel.back_button, panel.review_button):
+            with self.subTest(leave.text()):
+                panel.review_button.click()
+                self.assertEqual(panel._selected_part, ("review", ""))
+                self.assertTrue(panel.review_button.isChecked() and panel.back_button.isVisibleTo(panel))
+                self.assertFalse(panel.remove_part_button.isVisibleTo(panel))
+                leave.click()
+                self.assertEqual(panel._selected_part, part)
+                self.assertFalse(panel.review_button.isChecked() or panel.back_button.isVisibleTo(panel))
+        # A part that is gone by then is no way back.
+        panel.review_button.click()
+        panel._before_review = ("point", "gone")
+        panel.back_button.click()
+        self.assertEqual(panel._selected_part, part)
+
+    def test_the_body_hides_parts_unless_the_vehicle_says_otherwise(self):
+        panel = self.panel
+        self.assertTrue(panel.shadow.isChecked() and FeatureAssemblyValues().shadow)
+        self.body_and_mesh()
+        panel.shadow.click()
+        panel._pull_values()
+        saved = self.dir / "seen.json"
+        panel.save_recipe_path(saved)
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
+            panel.clear_all()
+        self.assertTrue(panel.shadow.isChecked())
+        panel.load_recipe_path(saved)
+        self.wait()
+        self.assertFalse(panel.shadow.isChecked())
+
+    def test_the_example_builds_the_same_in_the_tab_and_in_a_script(self):
+        source = Path(headless.__file__).parent / "example"
+        files = ("rocket.grim", "rocket.stl", "fastener.grim", "fastener.csv", "seam.grim", "seam.csv")
+        for name in files:
+            shutil.copy(source / name, self.dir / name)
+        with self.part_dialogs({}, {}):
+            self.assertTrue(self.drop(*files))
+        found = [(part.label, part.placed, part.problem) for part in self.panel.vehicle_parts()]
+        self.assertEqual(found, [("Body (estimate)", "1", ""), ("Fastener", "12 points", ""), ("seam", "2 lines", "")])
+        self.panel.show_part("line", "seam")
+        self.panel._change_part_settings("line", slant_correction=True)
+        self.assertEqual(self.next_step, "Ready to build.")
+        self.panel._pull_values()
+        self.panel.save_recipe_path(self.dir / "tab.assembly.json")
+
+        script = runpy.run_path(str(source / "build_headless.py"))
+        said = io.StringIO()
+        with mock.patch.dict(script["main"].__globals__, OUTPUT=self.dir / "output" / "rocket_vehicle.grim"), \
+                contextlib.redirect_stdout(said):
+            script["main"]()
+        self.assertIn("Added Fastener at 12 points of fastener.csv.\nAdded seam from seam.csv.\n", said.getvalue())
+        output = self.dir / "output"
+        self.assertEqual(sorted(path.name for path in output.glob("*.grim")), ["rocket_parts.grim", "rocket_vehicle.grim"])
+        said = " ".join(prepare_recipe(output / "rocket_vehicle.assembly.json").validation_warnings)
+        self.assertNotIn("Correct slanted looks", said)
+        tab = run_recipe(self.dir / "tab.assembly.json")
+        np.testing.assert_array_equal(amplitude(load(tab.output_path)), amplitude(load(output / "rocket_vehicle.grim")))
+        # The parts are there, and the tab opens what the script saved.
+        self.assertGreater(np.abs(amplitude(load(output / "rocket_parts.grim"))).max(), 0.01)
+        self.panel.load_recipe_path(output / "rocket_vehicle.assembly.json")
+        self.wait()
+        self.assertEqual([(part.label, part.placed, part.problem) for part in self.panel.vehicle_parts()], found)
+
     def test_takes_the_body_from_the_po_solver(self):
         panel, solved = self.panel, self.solved("pod")
         self.assertIn("or solve its mesh in the PO Solver tab", self.next_step)
@@ -1160,6 +1385,8 @@ class PanelGuidance(BuildFiles):
                 if name == "mirror":
                     field.box.setChecked(True)
                     field.axes[entry].click()
+                elif name == "stand_up":
+                    field.box.setChecked(entry)
                 elif name in ("flip", "onto_surface"):
                     field.setChecked(entry)
                 elif name == "name_edit":
@@ -1298,7 +1525,7 @@ class PanelGuidance(BuildFiles):
         self.workspace.resize(1200, 800)
         self.workspace.show()
         self.round_bodies()
-        self.assertEqual(response_traits(self.inlet()), {"3-D", "difference", "vehicle axes"})
+        self.assertEqual(response_traits(self.inlet()), {"3-D", "difference", "vehicle axes", "on its side"})
         self.drop("inlet_minus_clean.grim", "tube.grim")
         part = "piece", "Inlet minus clean"
         self.assertEqual(self.parts(), {("body", ""): ("1", "tube.grim", None, ""),
@@ -1674,12 +1901,17 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(panel.status_label.text(), "Added Gap, all the way around the body.")
         panel._remove_selected_part()
         # The same two chosen as a 3-D part.
+        self.latches("places.csv", ("0.1,0.2,0",), "x,y,z")
         with self.part_dialogs(dict(response="notched.grim"), dict(
+                response="notched.grim", without_gap="tube.grim", csv="places.csv"), dict(
                 response="notched.grim", without_gap="tube.grim", name_edit="Joint")) as asked:
-            panel.add_part_actions["piece"].trigger()
-            panel.add_part_actions["piece"].trigger()
+            for _ in range(3):
+                panel.add_part_actions["piece"].trigger()
         self.assertEqual(asked, [("", "", ""), "notched.grim is a whole round body, with nothing subtracted. "
-                                 "Choose the one without the gap too.", ("", "", "")])
+                                 "Choose the one without the gap too.", ("", "", ""),
+                                 "notched.grim and tube.grim are whole bodies, and what they differ by goes all the way "
+                                 "around the body. For a copy at each point, subtract them with Coherent - in Plotting and "
+                                 "choose the result.", ("", "", "")])
         self.wait()
         self.assertEqual(self.parts()["ring", "Joint"], ("all around", "notched.grim", 2, ""))
         self.assertEqual(self.parts()["body", ""][1], "tube.grim")
@@ -2379,6 +2611,77 @@ class PanelGuidance(BuildFiles):
                          (("piece", "Latch"), "Latch stays where it was solved now."))
         self.assertEqual(panel.model.values.point_sources, {})
 
+    def test_a_round_part_that_ghost_solved_lying_down(self):
+        """The window and the page say so. Only the check box turns the part, and it can be taken back."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.units(panel.coordinate_units)
+        write_latch(self.dir / "latch.grim")
+        level = np.arange(0.0, 91.0, 5.0)
+        less = RcsGrid.load(write_round_part(self.dir / "less.grim", level, [0.0], lambda angle: (0.0 * angle, 0.0 * angle)))
+        RcsGrid.load(write_round_part(self.dir / "whole.grim", level, [0.0])).coherent_subtract(less).save(
+            str(self.dir / "bolt.grim"))
+        self.latches("bolts.csv", ("0.05,0.2,0.1", "-0.05,-0.2,0.1"), "x,y,z")
+        dialog = SolidDialog(panel._picker_type, panel.add_part, panel.look_at_points, units="meters", parent=panel)
+        self.addCleanup(dialog.deleteLater)
+        choice, lies = dialog.stand_up, "GHOST solved this part lying on its side."
+
+        def choose(picker, name):
+            picker.set_path(str(self.dir / name) if name else "")
+            picker.editing_finished.emit()
+            return dialog.form.isRowVisible(choice), choice.box.isChecked()
+
+        response = dialog.pickers["response"]
+        self.assertEqual(choose(response, "bolt.grim"), (False, False))         # without points it isn't turned
+        self.assertEqual(choose(dialog.csv, "bolts.csv"), (True, False))
+        self.assertEqual((choice.said.text(), choice.box.text()), (lies, "Stand it up"))
+        dialog.accept()
+        self.assertIn("isn't enough: check Stand it up", dialog.problem.text())
+        choice.box.click()
+        self.assertEqual(choose(response, "latch.grim"), (False, False))        # another file, asked anew
+        self.assertEqual(choose(response, "bolt.grim"), (True, False))
+        choice.box.click()
+        dialog.accept()
+        self.wait()
+        part, controls = ("point", "Bolt"), panel.vehicle_feature_controls["point"]
+        choice, settings = controls["stand_up"], lambda: panel.model.values.point_response_settings["Bolt"]
+        shown = lambda: (not choice.isHidden(), choice.said.text() == lies, choice.box.isChecked())
+        self.assertEqual((panel._selected_part, shown(), self.next_step), (part, (True, True, True), "Ready to build."))
+        controls["model"].setCurrentIndex(1)
+        controls["model"].activated.emit(1)
+        self.assertEqual(settings(), {"one_sided": False, "stand_up": True, "mirror": False})
+        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "bolted.assembly.json", name="study", variant="a")
+        choice.box.click()
+        self.assertEqual((settings()["stand_up"], shown()), (False, (True, True, False)))
+        self.assertIn("1 thing left: bolt.grim holds azimuths 0 to 90 deg.", self.next_step)
+        with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
+            panel.clear_all()
+            self.drop(saved.name)
+        panel.show_part(*part)
+        self.assertEqual((shown(), self.next_step), ((True, True, True), "Ready to build."))
+        # One that stayed where it was solved gets its points on its page, which then asks.
+        self.pick(controls["csv"], "")
+        self.assertEqual(panel._selected_part, ("piece", "Bolt"))
+        self.pick(panel.piece_page.csv, self.dir / "bolts.csv")
+        self.assertEqual((panel._selected_part, shown()), (part, (True, True, False)))
+        self.assertIn("1 thing left: bolt.grim holds azimuths 0 to 90 deg.", self.next_step)
+        choice.box.click()
+        self.assertEqual((shown(), self.next_step), ((True, True, True), "Ready to build."))
+        # Another file that doesn't lie on its side is not turned, and has no box once it is unchecked.
+        self.pick(controls["response"], self.dir / "latch.grim")
+        self.assertEqual((shown(), self.next_step), (
+            (True, False, True), "1 thing left: latch.grim doesn't say that GHOST solved it lying on its side. "
+                                 "Uncheck Stand it up."))
+        self.workspace.show()
+        self.workspace.resize(1100, 700)            # its words fit into a narrow window
+        for _ in range(5):
+            self.app.processEvents()
+        for each in (choice.said, choice.box):
+            self.assertGreaterEqual(each.width(), each.sizeHint().width())
+            self.assertGreaterEqual(each.visibleRegion().boundingRect().width(), each.width())
+        choice.box.click()
+        self.assertEqual((shown()[0], settings()["stand_up"], self.next_step), (False, False, "Ready to build."))
+
     def test_what_is_left_out_stays_left_out_when_a_csv_is_read_again(self):
         """It is the copy or line at that place, also when its number changes with the rows before it."""
         from GRIM_Backend.assembly import vehicle_builder
@@ -2571,7 +2874,15 @@ class PanelGuidance(BuildFiles):
             for side in (1.0, -1.0):
                 with self.subTest(drawn_from=name, side=side):
                     outward = Skin(TriangleSurface(mesh)).outward(points, side * up, limit=0.01)
-                    self.assertGreater(np.einsum("ij,ij->i", outward, side * up).min(), np.cos(np.radians(2.0)))
+                    self.assertGreater(np.einsum("ij,ij->i", outward, side * up).min(), np.cos(np.radians(0.3)))
+        # One CSV can hold a part on each side at the same place, but not twice on one side.
+        path = self.dir / "both.csv"
+        path.write_text("x,y,z,nx,ny,nz\n0,0,0.5,1,0,0\n0,0,0.5,-1,0,0\n0,0.1,0.5,1,0,0\n")
+        self.assertEqual(len(read_points(path).points), 3)
+        for text in ("x,y,z,nx,ny,nz\n0,0,0.5,1,0,0\n0,0,0.5,-1,0,0\n0,0,0.5,1,0,0\n", "x,y,z\n0,0,0.5\n1,0,0.5\n0,0,0.5\n"):
+            path.write_text(text)
+            with self.assertRaisesRegex(ValueError, "Rows 2 and 4 of both.csv are the same point"):
+                read_points(path)
 
     def test_a_response_without_a_frequency_of_the_body_is_told_at_once(self):
         """Not only when building. Entering the frequencies that both have settles it."""
@@ -3746,7 +4057,8 @@ class PanelGuidance(BuildFiles):
         # The other setting of the part keeps it, and the other way around.
         controls["model"].setCurrentIndex(1)
         controls["model"].activated.emit(1)
-        self.assertEqual(panel.model.values.point_response_settings["bolt"], {"one_sided": False, "mirror": "x"})
+        self.assertEqual(panel.model.values.point_response_settings["bolt"],
+                         {"one_sided": False, "stand_up": False, "mirror": "x"})
         controls["model"].setCurrentIndex(0)
         controls["model"].activated.emit(0)
         # Leaving one point out leaves out both of its sides.

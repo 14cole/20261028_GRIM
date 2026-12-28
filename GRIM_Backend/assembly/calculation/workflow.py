@@ -2047,9 +2047,13 @@ def prepare_point_placements(
     prepare_shadow_origins: 'bool' = False,
     cancel_check: 'Optional[Callable[[], bool]]' = None,
     mirrored_datasets: 'Optional[Mapping[str, str]]' = None,
+    standing_datasets: 'Sequence[str]' = (),
     questions: 'Optional[list[str]]' = None,
 ) -> 'tuple[list[dict[str, Any]], list[dict[str, Any]]]':
-    """Validate and prepare compact 3-D point-feature placements."""
+    """Validate and prepare compact 3-D point-feature placements.
+
+    ``standing_datasets`` are round parts to stand up, as GHOST solved them lying on their side.
+    """
 
     if locations_csv is None:
         if enabled_point_placement_ids:
@@ -2134,6 +2138,7 @@ def prepare_point_placements(
                 str(dataset),
                 delta_sign=1.0,
                 assume_missing_cross_pol_zero=False,
+                **({"stand_up": True} if dataset_id in standing_datasets else {}),
             )
         pattern = patterns[dataset_id]
         if "_mirror_of" in row:
@@ -2216,6 +2221,7 @@ def prepare_point_placements(
             "aperture_normal": normal,
             "roll_ref": roll,
             "placement_id": str(row["placement_id"]),
+            "stood_up": dataset_id in standing_datasets,
             **shadow_starts,
         })
         records.append({
@@ -3568,6 +3574,12 @@ def _validate_point_requested_support(
         | (queried_elevation > elevations[-1] + 1.0e-9)
     )
     if np.any(outside):
+        if placement.get("stood_up"):           # its file counts from the axis, which points out of the skin
+            raise ValueError(
+                f"The response of {_part_words(dataset_id)} holds looks up to {90.0 - elevations[0]:g} deg off the "
+                f"axis of the part, but the radar also sees it {90.0 - queried_elevation[outside].min():.3g} deg off "
+                "the axis. Solve it at azimuths 0 to 180 deg."
+            )
         low, high = (f"{value:.3g}" for value in (queried_elevation[outside].min(), queried_elevation[outside].max()))
         raise ValueError(
             f"The response of {_part_words(dataset_id)} holds elevations {elevations[0]:g} to {elevations[-1]:g} "
@@ -3582,8 +3594,11 @@ def _validate_point_requested_support(
     }, (None if not len(seen) else (float(seen.min()), float(seen.max())))
 
 
-def point_sampling_advisory(pattern, dataset_id, frequencies, elevation_range):
-    """Warn when a point response is stored too coarsely to interpolate, or None."""
+def point_sampling_advisory(pattern, dataset_id, frequencies, elevation_range, stood_up=False):
+    """Warn when a point response is stored too coarsely to interpolate, or None.
+
+    The elevations of a part that was ``stood_up`` are the azimuths in its file.
+    """
 
     from ghost_backend.assembly.fields import SAMPLING_ERROR_LIMIT, point_pattern_sampling
 
@@ -3599,9 +3614,10 @@ def point_sampling_advisory(pattern, dataset_id, frequencies, elevation_range):
     if error <= SAMPLING_ERROR_LIMIT:
         if worst["elevation_error"] is not None:
             return None
-        return (f"{label}: only two elevations are stored, {worst['elevation_step_deg']:g} deg "
-                "apart, so the field between them is a guess. Store more elevations.")
-    steps = [(worst[axis + "_step_deg"], axis) for axis in ("azimuth", "elevation")
+        angles = "azimuths" if stood_up else "elevations"
+        return (f"{label}: only two {angles} are stored, {worst['elevation_step_deg']:g} deg "
+                f"apart, so the field between them is a guess. Store more {angles}.")
+    steps = [(worst[axis + "_step_deg"], "azimuth" if stood_up else axis) for axis in ("azimuth", "elevation")
              if (worst[axis + "_error"] or 0.0) > 0.2 * error]
     return _coarse_response_message(label, at, error, steps)
 
@@ -3965,8 +3981,8 @@ def bor_shadow_triangles(profile, *, max_sag_m, normal_tolerance_deg):
 
 
 from GRIM_Backend.assembly.calculation.body_axes import (
-    MESH_AXES_AZIMUTH_DEG, attitudes_of_parts, counts_as_phi, recorded_azimuth, rests_on_an_assumption,
-    turn_from_mesh,
+    MESH_AXES_AZIMUTH_DEG, attitudes_of_parts, counts_as_phi, file_lies_on_its_side, recorded_azimuth,
+    rests_on_an_assumption, turn_from_mesh,
 )
 from GRIM_Backend.assembly.calculation.pieces import active_pieces, bind_pieces, piece_record
 from GRIM_Backend.assembly.calculation.preparation import (
@@ -3991,7 +4007,7 @@ def _normalized_response_settings(settings, *, kind):
     for dataset_id, values in settings.items():
         if not isinstance(dataset_id, str) or not isinstance(values, Mapping):
             raise TypeError(f"{kind} response settings need string dataset IDs and setting objects.")
-        switches = ("mirror", "flip_drawing") if kind == "line" else ("mirror",)
+        switches = ("mirror", "flip_drawing" if kind == "line" else "stand_up")
         unknown = set(values) - set(defaults) - set(switches)
         if unknown:
             raise ValueError(f"Unknown {kind} response settings for {dataset_id!r}: {sorted(unknown)}")
@@ -4045,9 +4061,9 @@ def _apply_response_settings(request, placements):
         for placement, record in zip(items, records):
             dataset_id = str(record["dataset_id"])
             controls = dict(defaults, **configured.get(dataset_id, {}))
-            # The mirror images are placements of their own by now, and flipped lines are turned.
+            # The mirror images are placements of their own by now. Lines are flipped, and parts stood up.
             placement.update({key: value for key, value in controls.items()
-                              if key not in ("mirror", "flip_drawing")})
+                              if key not in ("mirror", "flip_drawing", "stand_up")})
             record["response_settings"] = dict(controls)
             effective[kind][dataset_id] = controls
     return effective
@@ -4113,6 +4129,18 @@ def _moved_part_notes(sources):
                 if key in archive.files}, source)[1])
         if moved:
             notes.append(RecordNote(f"{Path(source).name} was {moved}. Its origin is now there."))
+    return notes
+
+
+def _lying_part_notes(records, settings):
+    """Which round parts GHOST solved lying on their side, and whether they are stood up."""
+
+    notes = []
+    for dataset_id, source in {str(record["dataset_id"]): str(record["dataset"]) for record in records}.items():
+        if source.casefold().endswith(".grim") and file_lies_on_its_side(source):
+            stood = settings.get(dataset_id, {}).get("stand_up", False)
+            notes.append(RecordNote(f"GHOST solved {Path(source).name} lying on its side. "
+                                    f"It is {'stood up' if stood else 'placed that way'}."))
     return notes
 
 
@@ -4412,6 +4440,7 @@ def prepare_feature_assembly(
             "Parts solved in 3-D come without validation evidence in a response library.")
     pre_validation_warnings.extend(_moved_part_notes(
         record["dataset"] for record in placements.line_records + placements.point_records))
+    pre_validation_warnings.extend(_lying_part_notes(placements.point_records, request.point_response_settings))
 
     if embedded_grid is None and (placements.lines or placements.points):
         surface_digest = sources.prepared_source_sha256[str(sources.surface_path)]

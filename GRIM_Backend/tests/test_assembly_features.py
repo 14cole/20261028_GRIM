@@ -33,6 +33,7 @@ from ghost_backend.geometry import triangle_tree
 from ghost_backend.geometry.line_visibility import skin_height_along_pieces
 from ghost_backend.geometry.occlusion import Occluder
 from ghost_backend.io.grim import _save_grim_npz
+from ghost_backend.twod.assembly.native import rays as native_rays
 
 GHZ = 3.0
 LINE_HEADER = (
@@ -113,6 +114,29 @@ def write_point_response(path, pattern):
 
 
 LATCH = [(0.02, 0.0, 0.0), (0.0, 0.01, 0.02)], [[1.0, 0.3, 0.2], [0.3, 0.8, -0.1], [0.2, -0.1, 0.6]]
+
+
+def bolt(angle):
+    """VV and HH of an invented round part, by the angle from its axis in degrees. Along the axis they are alike."""
+    angle = np.radians(angle)
+    along = 0.02 * np.exp(0.8j * np.cos(angle))
+    return along + 0.01j * np.sin(angle), along * np.cos(2.0 * angle) - 0.004 * np.sin(angle)
+
+
+def write_round_part(path, azimuths, elevations, response=bolt, frequencies=(GHZ,), axis_el=0.0):
+    """A round part as GHOST's round-body solver saves it, whose axis is level unless ``axis_el`` says otherwise.
+
+    ``response`` gives VV and HH by the angle from the axis, or such a function for each number of a frequency.
+    """
+    looks = fields.radar_grid_aspects(azimuths, elevations, 0.0, axis_el)
+    solved = {}
+    for layer, frequency in enumerate(frequencies):
+        vv, hh = (response if len(frequencies) == 1 else response(layer))(looks)
+        solved[frequency] = dict(theta_deg=looks, amp_vv=vv, amp_hh=hh)
+    return Path(fields.save_monostatic_grim(
+        solved,
+        np.array([(0.0, 0.01), (0.01, 0.0), (0.0, -0.01)]), str(path), azimuths_deg=azimuths, elevations_deg=elevations,
+        axis_az_deg=0.0, axis_el_deg=axis_el))
 
 
 def latch_field(azimuths, elevations, turn=np.eye(3), at=(0.0, 0.0, 0.0), frequency=GHZ):
@@ -1047,7 +1071,7 @@ class PlacedParts(BuildFiles):
 
     AZIMUTHS, ELEVATIONS = np.arange(0.0, 360.0, 20.0), (-20.0, 0.0, 25.0, 60.0)
 
-    def built(self, text, triangles, response="latch.grim", shadow=False):
+    def built(self, text, triangles, response="latch.grim", shadow=False, **options):
         """What the points of a CSV add to a body with this skin, and the plan."""
         (self.dir / "latches.csv").write_text(text)
         laid = lay_points(read_points(self.dir / "latches.csv"), Skin(TriangleSurface(triangles)), scale=1.0, limit=1e-3)
@@ -1058,8 +1082,72 @@ class PlacedParts(BuildFiles):
         plan = self.plan(self.body("body.grim", self.AZIMUTHS, self.ELEVATIONS), shadow=shadow,
                          surface_mesh=str(self.dir / "skin.stl"), line_locations_csv=None, line_datasets={}, nose_azimuth_deg=90.0,
                          point_locations_csv=str(self.dir / "points.csv"),
-                         point_datasets={"latch": str(self.dir / response)})
+                         point_datasets={"latch": str(self.dir / response)}, **options)
         return amplitude(self.features(plan))[:, :, 0], plan
+
+    def test_a_round_part_that_ghost_solved_lying_down_is_stood_up(self):
+        """From any sweep that goes from its axis to 90 degrees off it, and only if the user says so."""
+        level = np.arange(0.0, 91.0, 5.0)
+        write_round_part(self.dir / "upright.grim", np.arange(0.0, 360.0, 30.0), level, axis_el=90.0)
+        upright = amplitude(load(self.dir / "upright.grim"))
+        self.assertGreater(np.abs(upright[0, :, 0, 0] - upright[0, :, 0, 1]).max(), 0.01)
+        around = np.arange(0.0, 360.0, 5.0)
+        for name, azimuths, elevations in (
+                ("sweep", level, [0.0]), ("half", np.arange(-90.0, 91.0, 5.0), [0.0]), ("circle", around, [0.0]),
+                ("upward", [0.0], level), ("grid", around, [0.0, 30.0, 60.0, 90.0])):
+            path = write_round_part(self.dir / f"{name}.grim", azimuths, elevations)
+            with self.subTest(name):
+                stood = load_placed_response(path, stand_up=True)
+                kept = stood.elevations >= 0.0
+                np.testing.assert_allclose(stood.elevations[kept], level)
+                np.testing.assert_allclose(stood.amplitude[0][kept], upright[0], atol=1e-12)
+                self.assertEqual((stood.azimuths[0], stood.azimuths[-1]), (0.0, 360.0))
+                self.assertIn("on its side", response_traits(path))
+        # What it adds to a body is what the upright solution adds. Left alone, it lies on the body.
+        text, setting = "x,y,z\n0.05,0.2,0.1\n", {"latch": {"stand_up": True}}
+        write_latch(self.dir / "latch.grim", around, level, np.repeat(upright[:1, :, 0], len(around), axis=0))
+        wanted, plan = self.built(text, box())
+        self.assertNotIn("lying on its side", str(plan.validation_warnings))
+        stood, plan = self.built(text, box(), "sweep.grim", point_response_settings=setting)
+        np.testing.assert_allclose(stood, wanted, atol=1e-7)
+        self.assertIn("GHOST solved sweep.grim lying on its side. It is stood up.", plan.record_notes)
+        self.assertEqual(plan.point_records[0]["response_settings"], {"one_sided": True, "stand_up": True})
+        lying, plan = self.built(text, box(), "grid.grim")
+        self.assertGreater(np.abs(lying - wanted).max(), 0.3 * np.abs(wanted).max())
+        self.assertIn("GHOST solved grid.grim lying on its side. It is placed that way.", plan.record_notes)
+        # Plotting's difference still knows how it lies, a turned one and a vehicle on a round body don't.
+        whole = RcsGrid.load(self.dir / "sweep.grim")
+        whole.coherent_subtract(RcsGrid.load(write_round_part(self.dir / "less.grim", level, [0.0], lambda angle: (
+            0.001 * angle + 0.01, 0.01 - 0.001 * angle)))).save(str(self.dir / "difference.grim"))
+        self.assertIn("on its side", response_traits(self.dir / "difference.grim"))
+        load_placed_response(self.dir / "difference.grim", stand_up=True)
+        for name, change in (("turned", lambda payload: payload.pop("assembly_angular_coordinate_contract")),
+                             ("vehicle", lambda payload: payload.update(feature_provenance_json="[]"))):
+            self.rewrite(self.dir / "sweep.grim", f"{name}.grim", change)
+            self.assertNotIn("on its side", response_traits(self.dir / f"{name}.grim"))
+
+    def test_what_a_part_needs_to_be_stood_up(self):
+        write_latch(self.dir / "latch.grim")
+        write_round_part(self.dir / "short.grim", np.arange(0.0, 61.0, 5.0), [0.0])
+        sweep = write_round_part(self.dir / "sweep.grim", np.arange(0.0, 91.0, 5.0), [0.0])
+        full = write_round_part(self.dir / "full.grim", np.arange(0.0, 360.0, 30.0), [0.0])
+
+        def one_side(payload):
+            payload["rcs_amp_real"][2] *= 1.5
+            payload["rcs_power"] = (4.0 * np.pi * (payload["rcs_amp_real"] ** 2 + payload["rcs_amp_imag"] ** 2)).astype(np.float32)
+            payload["rcs_phase"] = np.angle(payload["rcs_amp_real"] + 1j * payload["rcs_amp_imag"]).astype(np.float32)
+
+        self.rewrite(full, "lopsided.grim", one_side)
+        for name, wrong in (("latch", "latch.grim doesn't say that GHOST solved it lying on its side. Uncheck Stand it up"),
+                            ("short", "can't be stood up. That takes azimuths 0 to 90 deg at elevation 0"),
+                            ("lopsided", "isn't of a round part")):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, wrong):
+                load_placed_response(self.dir / f"{name}.grim", stand_up=True)
+        with self.assertRaisesRegex(ValueError, "azimuths 0 to 90 deg. For a part that lies on its side that isn't enough: "
+                                                "check Stand it up, or solve 0 to 360 deg in even steps"):
+            load_placed_response(sweep)
+        with self.assertRaisesRegex(ValueError, "stand_up must be True or False"):
+            self.built("x,y,z\n0,0.2,0.1\n", box(), point_response_settings={"latch": {"stand_up": "yes"}})
 
     def test_a_turned_part_is_as_if_it_was_solved_there(self):
         """On a slanted skin, at the angle that its CSV gives, seen from above."""
@@ -1173,6 +1261,38 @@ class PlacedParts(BuildFiles):
         self.assertGreater(np.abs(added["off"] - added["latch"]).max(), 0.5 * strongest)
         self.assertEqual(said, {"latch": [], "off": [], "back": [], "fixed": [
             "fixed.grim was moved by (0.1575, -0.1181, 0.2362) inches with Phase Center. Its origin is now there."]})
+
+    def test_a_lying_part_that_phase_center_moved(self):
+        """Its one sweep shows a move along its axis, x, but not one off it, which would be lost."""
+        sweep, height = np.arange(0.0, 91.0, 2.0), 0.03
+        write_round_part(self.dir / "bolt.grim", sweep, [0.0])
+        write_round_part(self.dir / "high.grim", sweep, [0.0], lambda angle: [
+            field * np.exp(4j * np.pi * GHZ * 1e9 / C0 * height * np.cos(np.radians(angle))) for field in bolt(angle)])
+        wanted = load_placed_response(self.dir / "bolt.grim", stand_up=True).amplitude
+        self.moved("high.grim", "along.grim", x=height)
+        np.testing.assert_allclose(load_placed_response(self.dir / "along.grim", stand_up=True).amplitude, wanted, atol=1e-6)
+        for name, move in (("up", dict(z=height)), ("beside", dict(y=height)), ("both", dict(x=height, z=0.001))):
+            self.moved("high.grim", f"{name}.grim", **move)
+            with self.subTest(name), self.assertRaisesRegex(
+                    ValueError, f"{name}.grim was moved off the axis of the part with Phase Center.*enter only x there"):
+                load_placed_response(self.dir / f"{name}.grim", stand_up=True)
+
+    def test_angles_of_a_part_that_is_stood_up_are_named_as_in_its_file(self):
+        """The file holds azimuths, which count from the axis of the part."""
+        setting = {"latch": {"stand_up": True, "one_sided": False}}
+        text = "x,y,z\n0.05,0.2,0.1\n"
+        write_round_part(self.dir / "half.grim", np.arange(0.0, 91.0, 5.0), [0.0])
+        with self.assertRaisesRegex(ValueError, "The response of latch holds looks up to 90 deg off the axis of the part, but the "
+                                                "radar also sees it 110 deg off the axis. Solve it at azimuths 0 to 180 deg"):
+            self.built(text, box(), "half.grim", point_response_settings=setting)
+        write_round_part(self.dir / "whole.grim", np.arange(0.0, 181.0, 5.0), [0.0])
+        self.built(text, box(), "whole.grim", point_response_settings=setting)
+        lobes = lambda angle: (0.01 * np.cos(np.radians(8.0 * angle)), 0.01 * np.cos(np.radians(8.0 * angle)))
+        write_round_part(self.dir / "coarse.grim", np.arange(0.0, 181.0, 10.0), [0.0], lobes)
+        _added, plan = self.built(text, box(), "coarse.grim", point_response_settings=setting)
+        coarse, = (note for note in plan.validation_warnings if "too far apart" in note)
+        self.assertIn("(10 deg in azimuth)", coarse)
+        self.assertNotIn("elevation", coarse)
 
     def test_what_a_placed_part_needs(self):
         level = np.arange(0.0, 91.0, 10.0)
@@ -2372,6 +2492,30 @@ class SurfaceSearch(unittest.TestCase):
         _, _, normal, _ = surface.nearest(edge, normal_hints=[[1.0, 0, 0.2], [0.2, 0, 5.0]])
         np.testing.assert_allclose(normal, [[1.0, 0, 0], [0, 0, 1.0]], atol=1e-12)
 
+    def test_the_inside_of_a_body_is_no_side_of_a_sheet(self):
+        """Not even where its sides share no corners, so that each of them is an open piece of its own."""
+        turn = lambda count: 2.0 * np.pi * np.arange(count + 1) / count
+        round_edge = lambda count, height, start=0.0: np.stack(
+            [np.cos(turn(count) + start), np.sin(turn(count) + start), 0.0 * turn(count) + height], axis=1)
+
+        def cap(count, height, start=0.0):
+            edge = round_edge(count, height, start)
+            return np.stack([edge[:-1], edge[1:], np.broadcast_to([0.0, 0.0, height], edge[1:].shape)], axis=1)
+
+        low, high = round_edge(36, 0.0), round_edge(36, 6.0)
+        tube = np.concatenate([np.stack([low[:-1], low[1:], high[1:]], axis=1), np.stack([low[:-1], high[1:], high[:-1]], axis=1)])
+        fin = np.array([[[1.0, 0.0, 1.0], [2.0, 0.0, 1.0], [2.0, 0.0, 3.0]], [[1.0, 0.0, 1.0], [2.0, 0.0, 3.0], [1.0, 0.0, 3.0]]])
+        ways = lambda way: np.array([way, np.negative(way)], float)
+        for name, count, start in (("the same corners", 36, 0.0), ("turned a little", 36, 0.03), ("finer", 72, 0.0), ("coarser", 20, 0.0)):
+            for drawn in (1, -1):
+                surface = TriangleSurface(np.concatenate([tube, cap(count, 6.0, start), cap(36, 0.0)[:, ::-1], fin[:, ::drawn]]))
+                normals = lambda place, way: surface.nearest([place] * 2, normal_hints=ways(way))[2]
+                with self.subTest(name, drawn=drawn):
+                    np.testing.assert_allclose(normals([0.5, 0.1, 6.0], [0, 0, 1]), [[0, 0, 1]] * 2, atol=1e-12)
+                    np.testing.assert_allclose(normals([1.5, 0.0, 2.0], [0, 1, 0]), ways([0, 1, 0]), atol=1e-12)
+                    # Its root lies on the tube: the direction still gives the side.
+                    np.testing.assert_allclose(normals([1.0, 0.0, 2.0], [0, 1, 0]), ways([0, 1, 0]), atol=1e-12)
+
     def test_long_thin_facets_do_not_draw_in_the_whole_mesh(self):
         body = revolved([[0, 4.0], [0.3, 4.0], [0.3, 0.0], [0, 0.0]])
         angle = np.linspace(0.0, 2.0 * np.pi, 500)
@@ -2382,6 +2526,35 @@ class SurfaceSearch(unittest.TestCase):
                 lambda point, tris: tested.append(len(tris)) or test(point, tris))):
             surface.nearest(points)
         self.assertLess(sum(tested), 12 * len(points))
+
+    @unittest.skipUnless(native_rays.available(), "the ray library is for 64-bit Windows and Linux")
+    def test_rays_in_the_library_equal_those_in_numpy(self):
+        triangles, rng = scattered_triangles(400), np.random.default_rng(8)
+        sheet = np.array([[[0, 0, 0], [1, 0, 0], [0, 1, 0]], [[1, 0, 0], [1, 1, 0], [0, 1, 0]]], float)
+        both_sides = np.concatenate([sheet[:, ::-1] + [0, 0, 1e-8], sheet, sheet + [0, 0, 1.0]])
+        for mesh in (triangles, both_sides, box(), sheet[:1]):
+            occluder, count = Occluder(mesh), 3000
+            # Aimed at places on the mesh, some of them on an edge or corner, some along an axis.
+            weight = rng.dirichlet(np.ones(3), count)
+            weight[:300], weight[300:600] = (0.5, 0.5, 0.0), (1.0, 0.0, 0.0)
+            look = rng.normal(size=(count, 3))
+            look[::3] = np.eye(3)[rng.integers(3, size=1000)] * rng.choice([-1.0, 1.0], (1000, 1))
+            look /= np.linalg.norm(look, axis=1)[:, None]
+            start = np.einsum("ni,nij->nj", weight, mesh[rng.integers(len(mesh), size=count)])
+            start -= rng.choice([0.0, 1.0], (count, 1)) * rng.random((count, 1)) * look * occluder.diag
+            found = []
+            for native in (True, False):
+                with mock.patch.object(native_rays, "ENABLED", native):
+                    found.append((occluder._rays_clear(start, look, occluder.bias, None),
+                                  *occluder.nearest(start, look, occluder.bias)))
+            (clear, face, reach), (clear_, face_, reach_) = found
+            np.testing.assert_array_equal(clear, clear_)
+            np.testing.assert_array_equal(np.isfinite(reach), ~clear)
+            np.testing.assert_allclose(reach, reach_, rtol=0.0, atol=1e-10 * occluder.diag)
+            # On an edge the rounding may choose between the triangles there.
+            self.assertGreater(np.mean(face == face_), 0.95)
+        with self.assertRaises(InterruptedError):
+            occluder.nearest(start, look, 0.0, lambda: True)
 
     def test_shadows_equal_testing_every_triangle(self):
         triangles, rng = scattered_triangles(120), np.random.default_rng(6)

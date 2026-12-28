@@ -10,7 +10,6 @@ See GRIM_Backend/docs/PO_SOLVER_METHOD.md.
 
 The result is an ordinary radar-frame body file, marked as an estimate.
 """
-from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 import os
@@ -26,6 +25,7 @@ from GRIM_Backend.geometry.orientation import (
     drawn_once, facing_alike, neighbors, outside, same_corners, shared_faces, welded,
 )
 from GRIM_Backend.po.calculation import coated_skin, estimate_advice as advice
+from GRIM_Backend.po.calculation.look_workers import share, stop_if as _stop_if
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
@@ -67,7 +67,7 @@ _ALONG_A_FACE = 1e-4
 _PIECES_ACROSS = 80
 _MAX_PIECES = 120_000
 _MAX_TRACED = 20_000
-_LOOKS_PER_TASK = 8
+_LOOKS_PER_TASK = 4
 # Reflections followed at most, the first one included. Without a number chosen, rays are
 # followed until they leave the body. The few that do not, deep in a duct, end here.
 MAX_BOUNCES = 50
@@ -88,11 +88,6 @@ _HALVINGS = 3
 # On a coated skin every tube carries a field for each frequency. So many of them at
 # most are followed at once by each worker, which keeps it to about 100 MB.
 _MAX_CARRIED = 100_000
-
-
-def _stop_if(cancel_check):
-    if cancel_check is not None and cancel_check():
-        raise InterruptedError("Mesh estimate canceled; existing file kept.")
 
 
 def _above(turn, limit_deg):
@@ -845,6 +840,24 @@ def _roots_within(c0, c1, c2, limit):
         return ((found > 0.0) & (found < limit)).sum(axis=0).astype(float)
 
 
+class _Looks(NamedTuple):
+    """What it takes to compute some of the looks, here or in another process."""
+
+    body: "MeshBody"
+    looks: np.ndarray
+    vertical: np.ndarray
+    horizontal: np.ndarray
+    k: np.ndarray
+    coated: object
+    at_once: int
+
+    def __call__(self, at, cancel_check):
+        _stop_if(cancel_check)
+        part = slice(at, at + self.at_once)
+        return self.body._some(self.looks[part], self.k, self.vertical[part], self.horizontal[part],
+                               self.coated, cancel_check)
+
+
 class MeshBody:
     """The estimate of one mesh over a fixed set of looks."""
 
@@ -941,25 +954,19 @@ class MeshBody:
                 self._edge_angle[(self._edge_skins == (one, two)).all(axis=1)],
                 impedance[[one, two]], cancel_check)
                 for one, two in np.unique(self._edge_skins, axis=0).tolist() if one}
-        tasks = [slice(at, at + looks_at_once) for at in range(0, len(looks), looks_at_once)]
+        starts = range(0, len(looks), looks_at_once)
+        kept = []
 
-        def run(part):
-            _stop_if(cancel_check)
-            result[part], self.most_bounces[part], self.left_over[part] = self._some(
-                looks[part], k, vertical[part], horizontal[part], coated, cancel_check)
+        def keep(at, found):
+            part = slice(at, at + looks_at_once)
+            result[part], self.most_bounces[part], self.left_over[part] = found
+            kept.append(at)
+            if report is not None:
+                report(len(kept), len(starts))
 
-        workers = fresh_cpu_budget(interactive=True) if workers is None else int(workers)
-        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-            futures = [pool.submit(run, part) for part in tasks]
-            try:
-                for done, future in enumerate(futures, 1):
-                    future.result()
-                    if report is not None:
-                        report(done, len(futures))
-            except BaseException:
-                for future in futures:
-                    future.cancel()
-                raise
+        share(_Looks(self, looks, vertical, horizontal, k, coated, looks_at_once), starts,
+              fresh_cpu_budget(interactive=True) if workers is None else int(workers),
+              keep, cancel_check)
         return result
 
     def _some(self, looks, k, vertical, horizontal, coated, cancel_check):

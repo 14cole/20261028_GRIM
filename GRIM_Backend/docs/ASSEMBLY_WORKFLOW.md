@@ -6,6 +6,9 @@ inlets, antennas, latches and fasteners, and lines such as gaps, seams and doors
 
 **Drop the files on the tab, or add the parts → follow the message → Build vehicle.**
 
+To try it, take the files in [`GRIM_Backend/assembly/example`](../assembly/example/README.md): a rocket with
+fasteners and seams, for the tab and for a script.
+
 ## Main layout
 
 - **The parts list** holds the whole vehicle, one row per part: its color in the
@@ -30,7 +33,7 @@ inlets, antennas, latches and fasteners, and lines such as gaps, seams and doors
   that **File → Resume a draft** brings back.
 - **Checks and options** holds the placement results, what can change the
   result, a smaller set of frequencies and angles, single placements, and
-  tolerances.
+  tolerances. **Back**, or the button again, returns to the part.
 - **The 3-D view** redraws after each change, and says what it is waiting for
   when it is empty. **Results** and **Interference** fill in after a build. See
   [3-D view](#3-d-view).
@@ -156,11 +159,13 @@ active.
 
 Pieces of the mesh that are drawn inside out, such as a mirrored wing in a CAD export,
 are turned the right way for the checks, and a note for the record says so. Only a mesh
-with holes cannot tell which side is out: if a build refuses its normals, turn on **Flip
-mesh normals** under **More options**.
+with holes cannot tell which side is out. **More options → Show mesh normals** shows it in the
+3-D view: a side that the normals point away from is blue, with arrows, and its back is red. The
+body should be blue all around. If it is red, check **Flip mesh normals**. For a closed mesh there
+is nothing to flip. A fin without thickness can be red on one side: both of its sides count.
 
-**The body hides parts behind it** leaves out a point or line where the body
-blocks the view. It is switched on when a mesh or a BoR body is chosen.
+**Shadowing** leaves out a point or line at the angles where the body blocks the view of it. It is on by
+default. A vehicle that was saved without it stays without it.
 
 ### A body from the PO solver
 
@@ -218,6 +223,14 @@ skin at z = 0.1 in, the phase at 10 GHz is off by up to 61 degrees, and the buil
 part was solved elsewhere, select the subtracted file in Plotting, choose **Phase Center…**, and enter
 where the middle of the part meets the outer skin in that solve, such as 0, 0, 0.1 in. Save the new
 dataset and use that file. The build says how far it was moved.
+
+For a round part, GHOST's round-body page is enough. Draw it with the skin at z = 0 and its outer end up,
+and solve azimuths 0 to 90 degrees at elevation 0, with and without the part. GHOST lays the axis of
+the part flat, while on the vehicle it has to point out of the skin. GRIM says "GHOST solved this part
+lying on its side." and never turns it by itself: check **Stand it up** next to the message. The top of the
+drawing, azimuth 0 in GHOST, then points outward, and the one sweep gives all looks. The box is
+on the part's page too. Leave it unchecked if you turned the part already. If the skin is not at z = 0 in
+the drawing, move the subtracted file with **Phase Center…** along x, as the axis of the part lies there.
 
 The CSV has one row per copy, in the vehicle's units and the axes of the mesh:
 
@@ -561,6 +574,22 @@ replaces one. A run without the GUI stops when that file holds the parts of the 
 give the output another name.
 
 ## Scripts and response checks
+
+A script can put a vehicle together from the same files as the tab:
+
+```python
+from GRIM_Backend.assembly.headless import Vehicle
+
+vehicle = Vehicle("rocket.grim", "rocket.stl", units="inches")
+vehicle.add_3d_part("fastener.grim", "fastener.csv")            # a copy at each point
+vehicle.add_3d_part("inlet.grim")                               # stays where it was solved
+vehicle.add_line("seam.grim", "seam.csv", mirror="x", correct_slant=True)
+vehicle.build("rocket_vehicle.grim")
+```
+
+`add_3d_part(..., stand_up=True)` stands up a round part that GHOST solved lying on its side.
+`build` also writes `rocket_vehicle.assembly.json`, which the tab opens. `vehicle.values` holds the
+other settings of the tab. [`build_headless.py`](../assembly/example/build_headless.py) is a complete script.
 
 The Assembly tab and a run without the GUI both call
 `GRIM_Backend/assembly/calculation/workflow.py`. `place_features.py` in the same folder is a thin

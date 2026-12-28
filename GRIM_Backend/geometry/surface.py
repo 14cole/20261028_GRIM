@@ -285,7 +285,7 @@ class TriangleSurface:
         self._centroid_tree = cKDTree(self.centroids)
         self._box_tree = TriangleTree(self.triangles)
         self._topology_report = None
-        self._sheets = {-1: False}
+        self._sheets, self._around = {-1: False}, None
 
     def _on_a_sheet(self, faces):
         """Which of these triangles belong to a sheet."""
@@ -293,8 +293,30 @@ class TriangleSurface:
 
         pieces = self.open_piece[faces].tolist()
         for piece in set(pieces) - set(self._sheets):
-            self._sheets[piece] = is_sheet(self.triangles[self.open_piece == piece])
+            mine = self.open_piece == piece
+            self._sheets[piece] = is_sheet(self.triangles[mine]) and self._open_to_both_sides(mine)
         return np.array([self._sheets[piece] for piece in pieces], bool)
+
+    def _open_to_both_sides(self, mine):
+        """Whether one can look out of the mesh from either side of these triangles.
+
+        The sides of a body that share no corners are open pieces of their own, too, but nothing can be
+        seen from inside it.
+        """
+        from ghost_backend.geometry.occlusion import Occluder
+
+        if mine.all():
+            return True
+        if self._around is None:
+            self._around = Occluder(self.triangles)
+        chosen = np.flatnonzero(mine)
+        chosen = chosen[np.linspace(0, len(chosen) - 1, min(24, len(chosen))).astype(int)]
+        count = np.arange(200) + 0.5                    # evenly over all directions
+        up, turn = 1.0 - count / 100.0, np.pi * (1.0 + 5.0 ** 0.5) * count
+        looks = np.stack([np.sqrt(1.0 - up ** 2) * np.cos(turn), np.sqrt(1.0 - up ** 2) * np.sin(turn), up], axis=1)
+        clear = self._around.visible_many(self.centroids[chosen], looks, 1e-6 * self.extent).T
+        front = self.face_normals[chosen] @ looks.T > 0.0
+        return bool(min(clear[front].mean(), clear[~front].mean()) > 0.1)
 
     @staticmethod
     def _turned_outward(triangles, flip):
@@ -430,7 +452,10 @@ class TriangleSurface:
             else:
                 alignment = np.einsum("ij,ij->i", self.face_normals[triangle_ids], hints[owners])
                 nearest_squared = np.repeat(minimum, np.diff(first, append=len(owners)))
-                alignment[np.sqrt(squared) > np.sqrt(nearest_squared) + tie[owners]] = -np.inf
+                tied = np.sqrt(squared) <= np.sqrt(nearest_squared) + tie[owners]
+                behind = np.flatnonzero(tied & (alignment < 0.0))
+                alignment[behind[self._on_a_sheet(triangle_ids[behind])]] *= -1.0      # both its sides are out
+                alignment[~tied] = -np.inf
             chosen = np.lexsort((triangle_ids, squared, -alignment, owners))[first]
             distances[points_here] = np.sqrt(minimum)
             nearest[points_here] = closest[chosen]

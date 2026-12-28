@@ -21,6 +21,9 @@ close it comes.
 
 The tab starts with the entries of the last time.
 
+To try it, take the files in [`GRIM_Backend/po/example`](../po/example/README.md): a rocket with a material
+for each of its three blocks, for the tab and for a script.
+
 ### Runs
 
 Each solve is a run with a file of its own. The name goes on by itself, such as to `body_po_2`,
@@ -140,7 +143,8 @@ and missiles: on a small aircraft, whose wings make most of the return, the aver
 1 to 2 dB worse.
 
 The run takes about twice as long as PO alone, plus GHOST's time for each frequency: for this rocket
-about 8 seconds at 1 GHz, 25 seconds at 4 GHz and 3 minutes at 10 GHz. The tab counts both in.
+about 2 seconds at 1 GHz, 9 seconds at 4 GHz and 1.5 minutes at 10 GHz on four processor cores. The tab
+counts both in.
 
 To isolate a feature that goes all the way around, such as a ring gap, use GHOST itself: solve the
 outline with and without the gap. Drop the two results on the Assembly tab, and it adds their
@@ -161,8 +165,10 @@ solids. Join parts that overlap in a flat outer face into one solid before the e
 that lies in one plane twice counts twice, up to 6 dB for that face.
 
 Pieces that are drawn inside out, such as a mirrored wing in a CAD export, are turned the right
-way. Only a mesh with holes cannot tell which side is out: for one that faces inward, check **Flip
-mesh normals**, which appears for such a mesh.
+way. Only a mesh with holes cannot tell which side is out. For such a mesh **Show normals** and **Flip
+mesh normals** appear. The first one shows in the view which way the normals point: a side that they
+point away from is blue, with arrows, and its back is red. The body should be blue all around. If it is
+red, flip it.
 
 ## Material
 

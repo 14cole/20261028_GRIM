@@ -370,7 +370,8 @@ class VehicleBuilderMixin:
             self.coordinate_units.setCurrentIndex(self.coordinate_units.findData("inches"))
             self.surface_units.setCurrentIndex(self.surface_units.findData("inches"))
             self.flip_normals.setChecked(False)
-            self.shadow.setChecked(False)
+            self.mesh_normals.setChecked(False)
+            self.shadow.setChecked(values.shadow)
             self.shadow_bias.clear()
             self.body_turn.clear()
             self.skin_tol.setValue(values.skin_tol_m / UNIT_SCALE_M["inches"])
@@ -562,8 +563,13 @@ class VehicleBuilderMixin:
             raise ValueError("Choose the 3-D response of the part.")
         traits = response_traits(response, base_dir=self.model.values.base_dir)
         if "2-D" in traits:
-            raise ValueError(f"{Path(response).name} is a 2-D response, to be expanded along a line. "
-                             "Use + Add part → Line expansion….")
+            raise ValueError(f"{Path(response).name} is a 2-D response. Add it as a line expansion, "
+                             "with the CSV of its lines.")
+        if entries["without_gap"] and path:
+            raise ValueError(
+                f"{Path(response).name} and {Path(entries['without_gap']).name} are whole bodies, and what they differ "
+                "by goes all the way around the body. For a copy at each point, subtract them with Coherent - in "
+                "Plotting and choose the result.")
         if entries["without_gap"]:
             return self.add_ring(response, entries["without_gap"], name or "Gap")
         if "round body" in traits and not traits & DIFFERENCES:
@@ -571,19 +577,24 @@ class VehicleBuilderMixin:
                              "Choose the one without the gap too.")
         if not path:
             return self.add_piece(response, name)
-        return self.add_copies(response, path, name, mirror=entries["mirror"], onto_surface=entries["onto_surface"])
+        return self.add_copies(response, path, name, **{
+            key: entries[key] for key in ("mirror", "onto_surface", "stand_up")})
 
-    def add_copies(self, response, path, name="", *, mirror=False, onto_surface=False):
+    def add_copies(self, response, path, name="", *, mirror=False, onto_surface=False, stand_up=False,
+                   may_lie=False):
         """Add a 3-D part with a copy at each point of a CSV; return its dataset_id.
 
-        ``mirror`` is the axis across which each copy gets its mirror image, or False.
+        ``mirror`` is the axis across which each copy gets its mirror image, or False. ``stand_up``
+        is for a round part that GHOST solved lying on its side. With ``may_lie`` one that has to be stood
+        up is added as it is, and its page asks.
         """
 
         self._ensure_vehicle_editable()
         self._pull_values()
         found, name = self.look_at_points(path, onto_surface), name or piece_name(response)
-        problem = placed_problem(response, base_dir=self.model.values.base_dir)
-        if problem:
+        problem = placed_problem(response, base_dir=self.model.values.base_dir, stand_up=stand_up)
+        if problem and not (may_lie and not placed_problem(
+                response, base_dir=self.model.values.base_dir, stand_up=True)):
             raise ValueError(as_sentence(problem))
         rows = self._rows_of("point", found, name)
         self._refuse_copies_twice(response, rows)
@@ -591,8 +602,8 @@ class VehicleBuilderMixin:
             "kind": "point", "name": name, "response": response, "units": self.model.values.coordinate_units,
             "rows": rows})
         self._remember_source("point", dataset_id, path, onto_surface)
-        if mirror:
-            self._change_part_settings("point", mirror=mirror)
+        if mirror or stand_up:
+            self._change_part_settings("point", mirror=mirror, stand_up=stand_up)
         count = len(found.laid.points)
         self._announce(f"Added {part_label(dataset_id)} at {count} point{'' if count == 1 else 's'} of "
                        f"{Path(path).name}." + ("" if found.well else " " + found.text))
@@ -645,7 +656,7 @@ class VehicleBuilderMixin:
         """Put a copy of a 3-D part that stayed where it was solved at each point of a CSV instead."""
 
         piece = self._piece_record(name)
-        dataset_id = self.add_copies(piece["response"], path, piece["name"])
+        dataset_id = self.add_copies(piece["response"], path, piece["name"], may_lie=True)
         self.model.values.pieces = [other for other in self.model.values.pieces if other["name"] != name]
         self._parts_changed()
         return dataset_id
@@ -800,8 +811,8 @@ class VehicleBuilderMixin:
         self._ensure_vehicle_editable()
         values, file = self.model.values, Path(response).name
         if "2-D" in response_traits(response):
-            raise ValueError(f"{file} is a 2-D response, to be expanded along a line. "
-                             "Use + Add part → Line expansion….")
+            raise ValueError(f"{file} is a 2-D response. Add it as a line expansion, "
+                             "with the CSV of its lines.")
         for other in values.pieces:
             if _same_file(other["response"], str(response)):
                 raise ValueError(f"{file} is on the vehicle already, as {other['name']}.")

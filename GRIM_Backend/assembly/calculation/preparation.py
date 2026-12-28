@@ -293,6 +293,8 @@ def prepare_assembly_placements(request, sources: 'AssemblySources', *, embedded
         normal_tolerance_deg=normal_tolerance,
         locations_csv=sources.point_coordinates_path,
         mirrored_datasets=mirror_axes(request.point_response_settings),
+        standing_datasets=tuple(
+            key for key, settings in request.point_response_settings.items() if settings.get("stand_up", False)),
         questions=pre_validation_warnings,
         datasets=request.point_datasets,
         enabled_point_placement_ids=request.enabled_point_placement_ids,

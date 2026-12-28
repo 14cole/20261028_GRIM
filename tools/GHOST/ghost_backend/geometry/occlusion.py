@@ -9,6 +9,7 @@ from typing import Callable, Optional
 import numpy as np
 
 from ghost_backend.geometry.triangle_tree import TriangleTree
+from ghost_backend.twod.assembly.native import rays as native_rays
 
 
 def _immutable_array(values):
@@ -234,7 +235,7 @@ class Occluder:
         if not np.isfinite(self._bias) or self._bias < 0.0:
             raise ValueError("occlusion bias must be finite and non-negative.")
         self._lock = threading.Lock()
-        self._mesh = None
+        self._mesh = self._native = None
 
     @property
     def tris(self) -> 'np.ndarray':
@@ -262,9 +263,16 @@ class Occluder:
         clone.diag = float(self.diag)
         clone.median_edge = float(self.median_edge)
         clone._bias = float(self._bias)
-        clone._mesh = self._mesh
+        clone._mesh, clone._native = self._mesh, self._native
         clone._lock = threading.Lock()
         return clone
+
+    def __getstate__(self):
+        """For another process: without the lock and what the compiled library reads."""
+        return dict(self.__dict__, _lock=None, _native=None)
+
+    def __setstate__(self, state):
+        self.__dict__.update(state, _lock=threading.Lock())
 
     @staticmethod
     def _cancelled(cancel_check: 'Optional[Callable[[], bool]]') -> bool:
@@ -286,6 +294,8 @@ class Occluder:
                 edge1, edge2 = self.tris[:, 1] - corner, self.tris[:, 2] - corner
                 self._mesh = (TriangleTree(self.tris), corner, edge1, edge2,
                               self._cross_rows(edge1, edge2))
+            if self._native is None and native_rays.available():
+                self._native = native_rays.Rays(*self._mesh, self.diag)
 
     @staticmethod
     def _cross_rows(a: 'np.ndarray', b: 'np.ndarray') -> 'np.ndarray':
@@ -391,6 +401,9 @@ class Occluder:
 
     def _rays_clear(self, origins, directions, minimum_t, cancel_check):
         """True for each ray, given one direction per origin, that meets no triangle."""
+        self.prepare_acceleration(cancel_check)
+        if native_rays.available():
+            return self._native.clear(origins, directions, minimum_t, cancel_check)
         clear = np.ones(len(origins), dtype=bool)
         for query, _low, _high in self.crossings(
                 origins, np.zeros_like(origins), directions, minimum_t, 1e-9, cancel_check):
@@ -403,6 +416,8 @@ class Occluder:
         Of the two sides of a sheet, which lie at one place, the one that faces the ray.
         """
         self.prepare_acceleration(cancel_check)
+        if native_rays.available():
+            return self._native.nearest(origins, directions, minimum_t, cancel_check)
         tree, corner, edge1, edge2, normal = self._mesh
         first, reach = np.full(len(origins), -1), np.full(len(origins), np.inf)
         dot = lambda a, b: np.einsum("ij,ij->i", a, b)

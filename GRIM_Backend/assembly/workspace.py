@@ -34,7 +34,7 @@ from GRIM_Backend.assembly.scene_picking import (
     outline,
     surface_depth,
 )
-from GRIM_Backend.assembly.skin_view import SHOWN, solid_skin
+from GRIM_Backend.assembly.skin_view import SHOWN, normal_arrows, solid_skin
 from GRIM_Backend.assembly.vehicle_ui import copy_dropped, vehicle_files
 
 
@@ -44,7 +44,9 @@ try:  # Keep the pure scene model importable in headless/minimal environments.
     from matplotlib.collections import CircleCollection, LineCollection, PolyCollection
     from matplotlib.colors import to_rgba, to_rgba_array
     from matplotlib.figure import Figure
+    from matplotlib.offsetbox import AnchoredOffsetbox, HPacker, TextArea, VPacker
     from matplotlib.ticker import FuncFormatter, MaxNLocator
+    from matplotlib.transforms import IdentityTransform
     from mpl_toolkits.mplot3d.art3d import Line3DCollection, Poly3DCollection
     from mpl_toolkits.mplot3d.proj3d import proj_transform
     from PySide6.QtCore import QEvent, Qt, QTimer, Signal
@@ -844,7 +846,7 @@ class AssemblySceneModel:
     def _cached_surface_proxy(
         group: AssemblySceneGroup,
         max_triangles: int | None,
-    ) -> tuple[np.ndarray, Any]:
+    ) -> tuple[np.ndarray, Any, Any]:
         source = group.master_geometry
         if source is None:
             raise ValueError("surface group does not retain a display master")
@@ -860,17 +862,17 @@ class AssemblySceneModel:
         else:
             fewer = decimate_triangles_for_display(source, cap)
             fewer.setflags(write=False)
-            proxy = fewer, None
+            proxy = fewer, None, None
         group.display_cache[cap] = proxy
         return proxy
 
     def _show_surface(self, group: AssemblySceneGroup, max_triangles: int | None) -> bool:
         """Draw a surface with at most this many triangles; whether that changes it."""
 
-        proxy, closed = self._cached_surface_proxy(group, max_triangles)
+        proxy, closed, normal = self._cached_surface_proxy(group, max_triangles)
         if group.geometry is proxy:
             return False
-        group.geometry, group.style["closed"] = proxy, closed
+        group.geometry, group.style["closed"], group.style["normal"] = proxy, closed, normal
         group.display_count = len(proxy)
         return True
 
@@ -901,6 +903,7 @@ class AssemblySceneModel:
         render_mode: str = "Solid",
         drawn: bool = True,
         closed: Any = None,
+        normal: Any = None,
         solid: bool = False,
         bounds_m: np.ndarray | None = None,
     ) -> AssemblySceneGroup:
@@ -910,7 +913,7 @@ class AssemblySceneModel:
         clicked and outlined. ``solid`` prepares any mesh so that it is drawn without gaps.
         ``closed`` is for one that is prepared: whether each triangle belongs to a closed piece,
         if all of them have their outside out. Then no far side shows through a thin part, and
-        parts hide each other.
+        parts hide each other. ``normal`` says on which side of each its normal is.
         """
 
         key = _group_id(group_id)
@@ -921,7 +924,7 @@ class AssemblySceneModel:
         # prepared STL here can double peak memory; the backend remains the
         # authoritative owner of full physics geometry.
         if solid:
-            master, closed = solid_skin(source)
+            master, closed, normal = solid_skin(source)
         else:
             master = decimate_triangles_for_display(
                 source, MAX_DISPLAY_TRIANGLES
@@ -942,12 +945,13 @@ class AssemblySceneModel:
                 "render_mode": normalize_body_render_mode(render_mode),
                 "drawn": bool(drawn),
                 "closed": closed,
+                "normal": normal,
             },
             source_count=source_count,
             display_count=len(master),
             display_only=True,
             master_geometry=master,
-            display_cache={MAX_DISPLAY_TRIANGLES: (master, closed)},
+            display_cache={MAX_DISPLAY_TRIANGLES: (master, closed, normal)},
             detail_cap=cap,
         )
         self._show_surface(group, cap)
@@ -1224,7 +1228,7 @@ if GUI_AVAILABLE:
             self._parts, self._together = {}, None
 
         def put(self, group_id, part):
-            """Draw this part of a group: triangles, closed and colors. None takes it out."""
+            """Draw this part of a group: triangles, closed, and their colors on both sides. None takes it out."""
             self._parts.pop(group_id, None)
             if part is not None:
                 self._parts[group_id] = part
@@ -1240,7 +1244,7 @@ if GUI_AVAILABLE:
                 return np.inf
             if self._together is None:
                 self._together = [np.concatenate(each) for each in zip(*self._parts.values())]
-            triangles, closed, colors = self._together
+            triangles, closed, colors, other = self._together
             corners = np.stack(proj_transform(*triangles.reshape(-1, 3).T, self.axes.M), axis=1)
             corners = np.asarray(corners).reshape(-1, 3, 3)
             one, two = np.moveaxis(corners[:, 1:, :2] - corners[:, :1, :2], 1, 0)
@@ -1257,7 +1261,7 @@ if GUI_AVAILABLE:
             self.set_edgecolor("face" if opaque else "none")
             self.set_linewidth(0.5 if opaque and self.smooth else 0.0)
             self.set_verts(corners[seen][..., :2])
-            self.set_facecolor(colors[seen])
+            self.set_facecolor(np.where(faces[:, None], colors, other)[seen])
             return depth[seen].min(initial=np.inf)
 
     class _SkinPart:
@@ -1357,11 +1361,43 @@ if GUI_AVAILABLE:
             self.set_edgecolor(edges[order])
             return 0.0
 
+    class _NormalArrows(LineCollection):
+        """Arrows along the normals of a skin, for axes in 3-D: those that point to the viewer and are not hidden."""
+
+        def __init__(self, triangles, places, normals, length, color, **options):
+            super().__init__([], colors=color, linewidths=1.3, capstyle="round",
+                             transform=IdentityTransform(), **options)
+            self._all = triangles, places, places + length * normals
+
+        def do_3d_projection(self):
+            triangles, places, tips = self._all
+            tails, tips, skin = (on_screen(self.axes, each) for each in (places, tips, triangles))
+            corners = skin.reshape(-1, 3, 3)
+            low, high, near = corners[..., :2].min(axis=1), corners[..., :2].max(axis=1), corners[..., 2].min(axis=1)
+            slack = 1e-3 * np.ptp(skin[:, 2])
+            seen = []
+            for number in np.flatnonzero(tips[:, 2] < tails[:, 2]):
+                (x, y), limit = tails[number, :2], tails[number, 2] - slack
+                front = np.flatnonzero((low[:, 0] <= x) & (x <= high[:, 0]) & (low[:, 1] <= y) & (y <= high[:, 1])
+                                       & (near < limit))
+                depth = surface_depth(corners[front], tails[number, :2]) if len(front) else None
+                if depth is None or depth >= limit:
+                    seen.append(number)
+            tails, tips = tails[seen, :2], tips[seen, :2]
+            along = tips - tails
+            long = np.linalg.norm(along, axis=1, keepdims=True)
+            back = -along / np.maximum(long, 1e-9) * np.minimum(5.0 * self.figure.dpi / 72.0, 0.6 * long)
+            side = 0.5 * back[:, ::-1] * (-1.0, 1.0)
+            self.set_segments([*np.stack((tails, tips), axis=1),
+                               *np.stack((tips + back + side, tips, tips + back - side), axis=1)])
+            return 0.0
+
     # Drawing order. One mean depth per group would hide features behind the
     # large body they sit on, so features are always drawn over surfaces. A click
     # picks in the same order.
     _SURFACE_ZORDER, _LINE_ZORDER, _POINT_ZORDER, _ARROW_ZORDER = 1, 3, 4, 5
     _FAR_SIDE = 0.25    # how much of the color features on the far side of the body keep
+    _NORMAL_SIDES = "#3987e5", "#e34948"    # a skin whose normals point to the viewer, or away
     _CLICK_SLOP = 4.0  # pixels the pointer may move before a click is a drag
     # The marks of a selected line, along it and to its right, in units of this many points or
     # this share of its length, whichever is less.
@@ -1433,6 +1469,8 @@ if GUI_AVAILABLE:
             self._artists: dict[str, Any] = {}
             self._skin = _Skin(zorder=_SURFACE_ZORDER)
             self.axes.add_collection3d(self._skin, autolim=False)
+            self._normals: bool | None = None           # whether they are flipped, while they are shown
+            self._normals_key: Any = None
             self._marked_group: str | None = None
             self._mark_artists: list[Any] = []
             self._outline_of: tuple[Any, Any] = (None, None)
@@ -1658,6 +1696,11 @@ if GUI_AVAILABLE:
                 "#f59e0b" if self._is_dark_theme else "#b45309"
             )
             self._draw_mark()
+            self._draw_normals_key()
+            if self._normals is not None:           # the arrows have the color of the texts
+                for group_id in self.model.group_ids:
+                    if self.model.group(group_id).style.get("normal") is not None:
+                        self._add_artist(self.model.group(group_id))
             current_feedback = self.feedback_text
             self.set_preview_stage(self._preview_stage, self._on_surface)
             self.set_feedback(self._preview_state, current_feedback)
@@ -1718,6 +1761,44 @@ if GUI_AVAILABLE:
                 self._draw_mark()
                 self._request_draw()
 
+        def show_normals(self, shown: bool, flipped: bool = False) -> None:
+            """Color the side of each surface that its normals point away from in blue and the other in red."""
+
+            normals = bool(flipped) if shown else None
+            if normals == self._normals:
+                return
+            self._normals = normals
+            self.begin_scene_updates()
+            try:
+                for group_id in self.model.group_ids:
+                    group = self.model.group(group_id)
+                    if group.kind == "surface" and group.style.get("normal") is not None:
+                        self._add_artist(group)
+                self._draw_normals_key()
+                self._scene_draw_pending = True
+            finally:
+                self.end_scene_updates()
+
+        def _draw_normals_key(self) -> None:
+            """The key of the two colors, in a corner of the view, if there is a surface that has them."""
+
+            if self._normals_key is not None:
+                self._normals_key.remove()
+                self._normals_key = None
+            if self._normals is None or not any(
+                    group.visible and group.style.get("normal") is not None
+                    for group in map(self.model.group, self.model.group_ids)):
+                return
+            rows = [HPacker(children=[TextArea("\u25a0", textprops=dict(color=color, fontsize=11)),
+                                      TextArea(word, textprops=dict(color=self._theme["foreground"], fontsize=9))],
+                            align="center", pad=0, sep=4)
+                    for color, word in zip(_NORMAL_SIDES, ("Normals point to you", "Normals point away"))]
+            self._normals_key = AnchoredOffsetbox(
+                "lower right", child=VPacker(children=rows, align="left", pad=0, sep=2), pad=0.5, borderpad=0.8,
+                bbox_to_anchor=(1.0, 0.0), bbox_transform=self.figure.transFigure, zorder=21)
+            self._normals_key.patch.set(facecolor=self._theme["head_bg"], edgecolor=self._theme["accent"], alpha=0.92)
+            self.figure.add_artist(self._normals_key)
+
         def _draw_mark(self) -> None:
             while self._mark_artists:
                 self._mark_artists.pop().remove()
@@ -1775,6 +1856,9 @@ if GUI_AVAILABLE:
                 mode = normalize_body_render_mode(
                     style.get("render_mode", "Solid")
                 )
+                normal = style.get("normal") if self._normals is not None else None
+                if normal is not None:
+                    mode = "Solid"
                 color = style.get("color", "#78909c")
                 if mode == "Wireframe":
                     facecolor = (0.0, 0.0, 0.0, 0.0)
@@ -1805,15 +1889,27 @@ if GUI_AVAILABLE:
                         zorder=_SURFACE_ZORDER,
                     )
                 elif style.get("closed") is not None and mode == "Solid":
-                    colors = _lit_facecolors(facecolor, group.geometry)
-                    colors[:, 3] = alpha
+                    sides = [facecolor]
+                    if normal is not None:
+                        back = (normal < 0) ^ (self._normals & (np.abs(normal) == 2))
+                        sides = [to_rgba_array(_NORMAL_SIDES)[side.astype(int)] for side in (back, ~back)]
+                    colors = [_lit_facecolors(side, group.geometry) for side in sides]
+                    for side in colors:
+                        side[:, 3] = alpha
                     artist = _SkinPart(
                         self._skin,
                         group.group_id,
                         group.geometry,
                         np.asarray(style["closed"], dtype=bool),
-                        colors,
+                        colors[0],
+                        colors[-1],
                     )
+                    if normal is not None:
+                        places, normals, turns, length = normal_arrows(group.geometry, normal)
+                        normals = normals * np.where(self._normals & turns, -1.0, 1.0)[:, None]
+                        artists.append(_NormalArrows(group.geometry, places, normals, length,
+                                                     self._theme["foreground"], zorder=_ARROW_ZORDER))
+                        self.axes.add_collection3d(artists[-1], autolim=False)
                 else:
                     artist = Poly3DCollection(
                         group.geometry,
@@ -2230,6 +2326,7 @@ if GUI_AVAILABLE:
 
             # An explicit refresh satisfies any queued model-change request.
             self._scene_feedback_pending = False
+            self._draw_normals_key()
             if not self.model.group_ids:
                 self.set_feedback("empty")
             elif any(
@@ -3096,6 +3193,9 @@ if GUI_AVAILABLE:
                 if surface is not None:
                     body_group = self.add_body_triangles(body_id, surface, visible=body_shown)
                     scene_ids.append(body_id)
+                    tell = getattr(self._feature_controls, "tell_flips", None)
+                    if callable(tell):
+                        tell(bool(np.any(np.abs(body_group.style["normal"]) == 2)))
                     body_description = (
                         f"Mesh body ({body_group.source_count:,} triangles)"
                     )
@@ -3531,6 +3631,7 @@ if GUI_AVAILABLE:
                 ("checks_stale", self._on_checks_stale),
                 ("part_selected", self._mark_selected_part),
                 ("hidden_parts_changed", self._follow_eyes),
+                ("normals_changed", self.scene_canvas.show_normals),
                 ("vehicle_opened", self._show_opened_vehicle),
             ):
                 source = getattr(widget, signal, None)

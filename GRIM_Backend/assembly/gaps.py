@@ -28,6 +28,7 @@ _GAP_WORDS = {"with", "gap", "gaps", "gapped", "seam", "slot", "groove", "notch"
 
 @lru_cache(maxsize=64)
 def _response_traits_cached(path, size, modified):
+    from GRIM_Backend.assembly.calculation.body_axes import file_lies_on_its_side
     from GRIM_Backend.integrations.ghost import load_ghost_module
 
     kept = ("units", "history", "assembly_response_role", "coherent_sample_qa_json", "phase_reference",
@@ -43,6 +44,8 @@ def _response_traits_cached(path, size, modified):
     if load_ghost_module("ghost_backend.assembly.fields").is_whole_2d_solution(
             {**fields, **({"solver_metadata_json": True} if "solver_metadata_json" in held else {})}):
         traits.add("whole")
+    if "feature_sum radar-frame" in text("history") and file_lies_on_its_side(path):
+        traits.add("on its side")
     if text("assembly_response_role") == "features_only_delta":
         traits.add("parts only")
     if '"coherent-subtract"' in text("coherent_sample_qa_json"):
@@ -74,8 +77,8 @@ def as_sentence(problem) -> str:
 def response_traits(path, *, base_dir=None) -> frozenset[str]:
     """What sets a response apart: "2-D" or "3-D", "round body" for one that GHOST solved,
     "whole" for a 2-D solution with nothing subtracted, "difference" and "parts only", and
-    "vehicle axes" for one that was solved in the axes of its mesh, and "own axes" for one of
-    GHOST that is for points only."""
+    "vehicle axes" for one that was solved in the axes of its mesh, "own axes" for one of GHOST
+    that is for points only, and "on its side" for a round part that GHOST solved lying down."""
 
     return _traits(path, base_dir)[0]
 
