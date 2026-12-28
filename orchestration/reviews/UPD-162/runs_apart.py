@@ -259,6 +259,8 @@ def looks_(count):
             if ':' in texts[-1]:
                 start, stop, step = (float(part) for part in texts[-1].split(':'))
                 values.append([start + step * at for at in range(int((stop - start) / step + 1e-9) + 1)])
+                if key == 'azimuth' and values[-1][-1] - values[-1][0] == 360:
+                    values[-1].pop()                        # the same look as the first one, so it is solved once
             else:
                 values.append([float(part) for part in texts[-1].split(',')])
         looks(page, *texts)

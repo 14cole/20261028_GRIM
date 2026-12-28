@@ -92,6 +92,23 @@ index 14953506..e0adfcbe 100644
          return super().event(event)
  
      def surface_offsets(self):
+diff --git a/GRIM_Backend/assembly/workflow.py b/GRIM_Backend/assembly/workflow.py
+index 37aa7196..efa99677 100644
+--- a/GRIM_Backend/assembly/workflow.py
++++ b/GRIM_Backend/assembly/workflow.py
+@@ -124,8 +124,10 @@ class AssemblyWorkflowMixin:
+             if isinstance(parent, QScrollArea):
+                 areas.append(parent)
+             parent = parent.parentWidget()
+-        # What was just opened gets its place now, not after this call.
+-        QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest.value)
++        # What was just opened gets its place now, not after this call. Each section around
++        # another one asks for its place only after the inner one has got its own.
++        for _section in range(8):
++            QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest.value)
+         # Of a table, the current cell counts. Qt's ensureWidgetVisible does the same, but is
+         # content with a field as soon as its text cursor is in view.
+         place = widget.rect()
 diff --git a/GRIM_Backend/docs/README.md b/GRIM_Backend/docs/README.md
 index d6461281..bbbb7a87 100644
 --- a/GRIM_Backend/docs/README.md
@@ -119,7 +136,7 @@ index d6461281..bbbb7a87 100644
  mappings, tolerances, validation profile, and exact
  membership as one portable
 diff --git a/GRIM_Backend/tests/test_assembly_grim.py b/GRIM_Backend/tests/test_assembly_grim.py
-index 3ac7124f..96f5969b 100644
+index 3ac7124f..8744965c 100644
 --- a/GRIM_Backend/tests/test_assembly_grim.py
 +++ b/GRIM_Backend/tests/test_assembly_grim.py
 @@ -2361,6 +2361,36 @@ class PanelGuidance(BuildFiles):
@@ -159,3 +176,26 @@ index 3ac7124f..96f5969b 100644
      def test_a_changed_csv_is_read_again(self):
          """The vehicle keeps the points that were read; it tells when the CSV has others now."""
          panel = self.panel
+@@ -3552,6 +3582,22 @@ class PanelGuidance(BuildFiles):
+                 self.wait()
+                 self.assertEqual(field.visibleRegion().boundingRect(), field.rect(), label)
+ 
++    def test_show_me_scrolls_to_a_field_two_sections_deep(self):
++        panel, field = self.panel, self.panel.shadow_bias
++        self.workspace.show()
++        self.body_and_mesh()
++        for height in range(550, 800, 50):
++            self.workspace.resize(1100, height)
++            panel.show_part("review")
++            panel.tolerance_section.header.setChecked(False)
++            for looked_at in (True, False):         # before, with the sections in it closed
++                panel.advanced_section.header.setChecked(looked_at)
++                self.wait()
++            panel.show_part("body")
++            panel._go_to_requirement("Advanced settings valid")
++            self.wait()
++            self.assertEqual(field.visibleRegion().boundingRect(), field.rect(), height)
++
+     def test_single_precision_azimuths_keep_every_angle_of_the_body(self):
+         def single(data):  # a sector in steps of 0.1 degree with one strong look
+             data["azimuths"] = (100.0 + 0.1 * np.arange(1, 101)).astype(np.float32)
