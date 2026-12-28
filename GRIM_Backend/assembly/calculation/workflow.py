@@ -30,7 +30,7 @@ from GRIM_Backend.assembly.calculation.workload import (
     warnings_require_workload_acknowledgment,
     workload_review_warning,
 )
-from GRIM_Backend.assembly.values import mirror_axis
+from GRIM_Backend.assembly.values import mirror_axis, reading
 from GRIM_Backend.geometry.frames import (
     CAD2AXIS,
     AXIS_EL_DEG,
@@ -1091,12 +1091,13 @@ def prepare_feature_input_preview(
         base = resolve_path(base_grim, base_dir=base_dir)
         if not base.is_file():
             raise FileNotFoundError(f"Base monostatic GRIM not found: {base}")
-        embedded_grid = load_body_requested_radar_grid(str(base))
-        if embedded_grid is not None:
-            profile = np.array(
-                load_body_profile_grim(str(base)), dtype=float, copy=True
-            )
-            body_source = "embedded_bor_profile"
+        with reading(base):
+            embedded_grid = load_body_requested_radar_grid(str(base))
+            if embedded_grid is not None:
+                profile = np.array(
+                    load_body_profile_grim(str(base)), dtype=float, copy=True
+                )
+                body_source = "embedded_bor_profile"
 
     surface_triangles: 'Optional[np.ndarray]' = None
     if surface_mesh is not None:

@@ -341,6 +341,15 @@ class SavedVehicles(BuildFiles):
         self.assertEqual(Path(built.output_path).name, "study.grim")
         again = run_recipe(file("study.assembly.json"))
         np.testing.assert_array_equal(amplitude(load(again.output_path)), amplitude(load(built.output_path)))
+        # A build that fails leaves no vehicle behind, and keeps the one of an earlier build.
+        kept = {path: path.read_bytes() for path in self.dir.iterdir()}
+        file("rocket.grim").write_bytes(kept[file("rocket.grim")][:3000])
+        vehicle.values.normal_tol_deg = 30.0
+        for output in ("study", "other"):
+            with self.assertRaisesRegex(ValueError, "rocket.grim is damaged or not a .grim response"):
+                vehicle.build(file(output))
+        file("rocket.grim").write_bytes(kept[file("rocket.grim")])
+        self.assertEqual({path: path.read_bytes() for path in self.dir.iterdir()}, kept)
 
         line = (file("seam.grim"), file("seam.csv"))
         for refused, wrong in (
@@ -2652,6 +2661,11 @@ class PanelGuidance(BuildFiles):
             with self.subTest(entries), self.assertRaisesRegex(ValueError, said):
                 add(entries)
         self.assertEqual(self.parts(), parts)
+        # A line is held against the surface, for which the body's file is looked at too. So in a script.
+        for content in (b"", b"some text", (self.dir / "body.grim").read_bytes()[700:]):
+            with self.subTest(content=content[:9]), self.assertRaisesRegex(ValueError, said):
+                (self.dir / "other.grim").write_bytes(content)
+                headless.Vehicle(other, units="meters").add_line(whole, line["points_csv"])
 
     def test_the_same_output_name_again_builds_at_the_first_click(self):
         """Return in Save as, the same file chosen, or another name in between: the build did save there."""
