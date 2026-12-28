@@ -65,13 +65,15 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 13:49 UTC.
+Last updated 2026-12-28 14:25 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-178 | **FREDDY** · plain pages, plot first, export on request, one Bruggeman solver | [`d91c70ac`](https://github.com/14cole/20261028_GRIM/commit/d91c70acc6f44645d1e2e53f7e5ce4f648295e1f) | In review | The change is being read, and the complete tests are running on Linux |
+| UPD-178 | **FREDDY** · plain pages, plot first, export on request, one Bruggeman solver | [`d91c70ac`](https://github.com/14cole/20261028_GRIM/commit/d91c70acc6f44645d1e2e53f7e5ce4f648295e1f) | In review | Checks on Linux are done except the complete run; two faults found (Add Layer, Launch_FREDDY_GUI.bat); Windows run with a trial fix |
+| UPD-179 | **Plotting, ISAR** · ISAR and Composite images read the right level everywhere by default | [`3e7def06`](https://github.com/14cole/20261028_GRIM/commit/3e7def0612ac0ae6feeb0b013cf075307fe9b24a) | In review | Own checks of levels and places; complete runs on Linux and Windows |
+| UPD-180 | **Plotting, ISAR** · Mask Cut takes ordinary sweeps and noisy data | [`0896f9d5`](https://github.com/14cole/20261028_GRIM/commit/0896f9d549369facb3d583cb8449ec336b70eb27) | In review | Needs UPD-179; own checks of cuts; complete runs on Linux and Windows |
 
 ## Skeptical review of `main`
 
