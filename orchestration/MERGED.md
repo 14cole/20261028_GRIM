@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-181 | **FREDDY** · FREDDY: reports for Excel, a readable picture of the layers, no cut-off lines | [`29f44f14`](https://github.com/14cole/20261028_GRIM/commit/29f44f14207b6f3751ef4688363286eed77204ec) | 2026-12-28 |
 | UPD-180 | **Plotting, ISAR** · Mask Cut takes ordinary sweeps and noisy data | [`b00f9b82`](https://github.com/14cole/20261028_GRIM/commit/b00f9b823d9a680fc7ad84f6ccced311916e034c) | 2026-12-28 |
 | UPD-179 | **Plotting, ISAR** · ISAR and Composite images read the right level everywhere by default | [`009e1a0e`](https://github.com/14cole/20261028_GRIM/commit/009e1a0e43edb506f9187404c23cf885dcfdacb2) | 2026-12-28 |
 | UPD-178 | **FREDDY** · plain pages, plot first, export on request, one Bruggeman solver | [`b6225998`](https://github.com/14cole/20261028_GRIM/commit/b6225998ec9191f377d9da9baff7b45e25327981) | 2026-12-28 |

@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`b00f9b82`](https://github.com/14cole/20261028_GRIM/commit/b00f9b823d9a680fc7ad84f6ccced311916e034c). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-28 with this version ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8156130047)). One fault came out, which older versions have as well: Excel shows signs such as ± and ε wrong in three of FREDDY's reports; the numbers are right ([details and a correction to try](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PC_b00f9b82/README.md)). The FREDDY session has it.
+**main** is [`29f44f14`](https://github.com/14cole/20261028_GRIM/commit/29f44f14207b6f3751ef4688363286eed77204ec). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were made on 2026-12-28 with `b00f9b82`, one update before ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8156130047)). They were right, apart from signs that Excel showed wrong in FREDDY's reports, and four small flaws. This version corrects the reports and three of the flaws.
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -8,6 +8,7 @@ What you will notice:
 
 - **Plotting: ISAR and Composite show every target with its right level by default.** Before, targets away from the center were too low: the nose of a test rocket, 1.1 m away in a 30° sweep, by 7 dB. The new default method is **Recommended**. An image takes longer, 0.7 s instead of 0.2 s for 401 by 401 samples ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-179/README.md)).
 - **Plotting: Mask Cut takes ordinary sweeps and noisy data.** Before, it refused everything above about 11,000 samples. 401 by 401 samples take about 5 to 10 s ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-180/README.md)).
+- **FREDDY: Excel shows its reports right**, with signs such as ± and ε. The picture of the layers can be read with sheets in it, and lines that are too long lose their middle instead of their end ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-181/README.md)).
 - **FREDDY: plainer pages.** On Impedance and Off Angle, **Compute** only plots, and **Export IBC CSV…** and **Export angle CSV…** write the files. Rarely needed settings are under **Advanced**, and explanations in **About & Guide**. Only some Bruggeman mixes of lossless plasmas give other results, which were wrong before ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-178/README.md)).
 - **GHOST: the Geometry page's plot tools fit in a narrower window.** **Subplots** and **Customize** are gone there, as the owner decided, so **Save** isn't hidden behind an arrow any more. The Solver page keeps both ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-177/README.md)).
 - **Assembly: building again under the same output name works at the first click**, and a file that is missing, damaged or of another kind is always named in plain words. GRIM also notices when the response of a part was solved again ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-176/README.md)).
@@ -74,7 +75,6 @@ Last updated 2026-12-28 16:10 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-181 | **FREDDY** · FREDDY: reports for Excel, a readable picture of the layers, no cut-off lines | [`3c8359be`](https://github.com/14cole/20261028_GRIM/commit/3c8359beaaf17a65f1d71148bb3c9162b5551839) | Approved | Merge into `main` |
 | UPD-182 | **Plotting, ISAR** · Mask Cut works on Composite images too | [`b3972fab`](https://github.com/14cole/20261028_GRIM/commit/b3972fab7fc65ab664cef69a3264a6d47aef0750) | In review | Checks on Linux and Windows |
 
 ## Skeptical review of `main`
@@ -90,10 +90,11 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 180, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 181, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-181 | **FREDDY** · FREDDY: reports for Excel, a readable picture of the layers, no cut-off lines | [`29f44f14`](https://github.com/14cole/20261028_GRIM/commit/29f44f14207b6f3751ef4688363286eed77204ec) | 2026-12-28 |
 | UPD-180 | **Plotting, ISAR** · Mask Cut takes ordinary sweeps and noisy data | [`b00f9b82`](https://github.com/14cole/20261028_GRIM/commit/b00f9b823d9a680fc7ad84f6ccced311916e034c) | 2026-12-28 |
 | UPD-179 | **Plotting, ISAR** · ISAR and Composite images read the right level everywhere by default | [`009e1a0e`](https://github.com/14cole/20261028_GRIM/commit/009e1a0e43edb506f9187404c23cf885dcfdacb2) | 2026-12-28 |
 | UPD-178 | **FREDDY** · plain pages, plot first, export on request, one Bruggeman solver | [`b6225998`](https://github.com/14cole/20261028_GRIM/commit/b6225998ec9191f377d9da9baff7b45e25327981) | 2026-12-28 |
@@ -123,7 +124,6 @@ The latest 30 of 180, newest first. [All of them](https://github.com/14cole/2026
 | UPD-154 | **Assembly** · Assembly and PO Solver: way back from Checks and options, mesh normals to see, shadowing by default, examples | [`0adfe0b9`](https://github.com/14cole/20261028_GRIM/commit/0adfe0b97c18da1e10816dea483dace815ec8e63) | 2026-12-28 |
 | UPD-153 | **Assembly** · Assembly: a fin without thickness has two sides | [`0adfe0b9`](https://github.com/14cole/20261028_GRIM/commit/0adfe0b97c18da1e10816dea483dace815ec8e63) | 2026-12-28 |
 | UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`ee2723c9`](https://github.com/14cole/20261028_GRIM/commit/ee2723c909476cc10f83395b1b9e6096efa577b9) | 2026-12-28 |
-| UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`6abb069d`](https://github.com/14cole/20261028_GRIM/commit/6abb069d451247be8199435949aa3e44b2ee717b) | 2026-12-28 |
 
 ## Questions for the owner
 

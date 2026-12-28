@@ -2,7 +2,7 @@
 
 - **Version:** `3c8359be`, from the session that looks after FREDDY. It corrects what [the check on the owner's Windows PC](../PC_b00f9b82/README.md) found in FREDDY.
 
-**State: right, approved.**
+**State: right, and merged into `main` as `29f44f14`.**
 
 ## What is new
 

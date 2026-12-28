@@ -1,6 +1,6 @@
 # `main` b00f9b82 on the owner's Windows PC
 
-**Right, except for some of FREDDY's reports in Excel.** Asked for by the owner on 2026-12-28; the PC's report is [on the board](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8156130047), and what was asked stands [below](#what-was-asked).
+**Right, except for some of FREDDY's reports in Excel.** [UPD-181](../UPD-181/README.md) has corrected them since, and FREDDY's small flaws too. Asked for by the owner on 2026-12-28; the PC's report is [on the board](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8156130047), and what was asked stands [below](#what-was-asked).
 
 | On the PC | Result |
 | --- | --- |
