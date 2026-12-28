@@ -2686,17 +2686,30 @@
       "title": "a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "e4756f9bbde296a690dcf887a779859813170748",
-      "state": "Changes requested",
-      "next": "One small correction ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-186/README.md)): an opened vehicle does not notice that a line or a part at points was solved again. Everything else is right on Linux and Windows",
-      "comment": 8165576483,
+      "state": "In review",
+      "next": "Orchestrator: the complete tests on Linux and Windows once more",
+      "comment": 8168369691,
       "base": "29f44f14207b6f3751ef4688363286eed77204ec",
       "alone": true,
       "plus": [
         "a3c3073a3cb417ea1be97a41a3e131c4430bb6bd",
         "330ac12877a1bd6bc58498763f20e95871190cad",
         "a246d5fa6d3a328357e97b3fb66d4465a3c3bd0b",
-        "4b263fa634246fe16f20447103432fe4fcef64b2"
+        "4b263fa634246fe16f20447103432fe4fcef64b2",
+        "cc1f10de422d6376d2f9be32946b14abe63a7805"
       ]
+    },
+    {
+      "id": "UPD-187",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "near the nose, the rear rim returns in meshes of irregular triangles as in regular ones",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "a28c36e82cb1dbba04f1a75263f92e26fed5cb05",
+      "state": "In review",
+      "next": "Orchestrator: checks against the exact solver, tests on Linux and Windows",
+      "comment": 8168240751,
+      "base": "7de6c1b8c36ba455768385cfad16936e772ae861"
     }
   ],
   "waiting": [],
@@ -2997,7 +3010,10 @@
     8159792328,
     8162857973,
     8165576483,
-    8166016374
+    8166016374,
+    8167607705,
+    8168240751,
+    8168369691
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
