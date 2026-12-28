@@ -27,8 +27,15 @@ def damaged_response(path: Any) -> str:
 IN_USE = "can't be opened now. Another program may be using it."
 
 
-def file_in_use(problem: PermissionError) -> str:
-    return f"{Path(problem.filename).name if problem.filename else 'A file'} {IN_USE}"
+def in_words(problem: Any) -> str:
+    """What to say of an error, or a text as it is."""
+    if not (isinstance(problem, PermissionError) and problem.filename):
+        return str(problem)
+    names = [Path(name) for name in (problem.filename2, problem.filename) if name]
+    held = next((name for name in names if name.exists()), None)
+    if held is None:        # it was to be written
+        return f"GRIM can't write to {names[-1].parent}. Choose another folder."
+    return f"{held.name} {IN_USE}"
 
 
 def remembered(function: Any) -> Any:
@@ -40,7 +47,7 @@ def remembered(function: Any) -> Any:
         try:
             return kept(*given)
         except PermissionError as problem:
-            return file_in_use(problem).rstrip(".")
+            return in_words(problem).rstrip(".")
 
     return answer
 

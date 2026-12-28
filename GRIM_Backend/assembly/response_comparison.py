@@ -17,6 +17,7 @@ from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 from GRIM_Backend.assembly.model import is_estimate
+from GRIM_Backend.assembly.values import in_words
 from GRIM_Backend.assembly.vehicle_ui import part_label
 
 
@@ -338,7 +339,7 @@ class _CutWorker(QObject):
                     az, db = read_response_cut(path, frequency=selection[0], elevation=selection[1], polarization=selection[2], cancel_check=self.cancel.is_set)
                     result["curves"].append((key, label, az, db))
                 except Exception as exc:
-                    result["errors"].append(str(exc))
+                    result["errors"].append(in_words(exc))
             if self.plan is not None:
                 self.done.emit(dict(result, working=True))
                 try:
@@ -346,9 +347,9 @@ class _CutWorker(QObject):
                 except InterruptedError:
                     return
                 except Exception as exc:
-                    result["errors"].append(f"The parts could not be shown one by one: {exc}")
+                    result["errors"].append(f"The parts could not be shown one by one: {in_words(exc)}")
         except Exception as exc:
-            result["errors"].append(str(exc))
+            result["errors"].append(in_words(exc))
         finally:
             self.done.emit(result)
             self.finished.emit()

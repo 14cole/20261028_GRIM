@@ -21,7 +21,7 @@ from .gaps import (
 )
 from .line_points import csv_kind
 from .pieces import placed_problem
-from .values import LINE_RESPONSE_DEFAULTS
+from .values import IN_USE, LINE_RESPONSE_DEFAULTS, in_words
 
 REVIEW = ("review", "")
 DIFFERENCES = {"difference", "parts only"}      # traits of a response that holds only what is added
@@ -754,7 +754,7 @@ class VehicleAssemblyUiMixin:
                 self.use_points(kind, name, path)
         except Exception as exc:
             picker.set_path(before)
-            self._show_error(str(exc))
+            self._show_error(exc)
         else:
             picker.set_path(self.points_source(kind, name))
 
@@ -770,7 +770,7 @@ class VehicleAssemblyUiMixin:
             else:
                 self.move_onto_surface(kind, name)
         except Exception as exc:
-            self._show_error(str(exc))
+            self._show_error(exc)
 
     # ---- on the surface or not ---------------------------------------------
 
@@ -948,7 +948,7 @@ class VehicleAssemblyUiMixin:
             else:
                 self._clear_placement_csv(kind)
         except Exception as exc:
-            self._show_error(str(exc))
+            self._show_error(exc)
 
     # ---- the body from the PO solver ---------------------------------------
 
@@ -962,7 +962,7 @@ class VehicleAssemblyUiMixin:
         try:
             self._ensure_vehicle_editable()
         except ValueError as exc:
-            self._show_error(str(exc))
+            self._show_error(exc)
             return False
         before, name = self.base_picker.path(), Path(solved["response"]).name
         if not self._may_replace_body(solved["response"]):
@@ -1042,7 +1042,7 @@ class VehicleAssemblyUiMixin:
             if self._active_kind in ("preview", "build"):
                 self._ensure_vehicle_editable()
         except ValueError as exc:
-            self._show_error(str(exc))
+            self._show_error(exc)
             return
         if not self._waiting_files:
             self._csv_errors.clear()
@@ -1103,8 +1103,8 @@ class VehicleAssemblyUiMixin:
         """Show why something was not done. While dropped files are taken it is said at the end once more."""
 
         if self._using_files:
-            self._drop_problems.append(str(problem))
-        self._show_error(str(problem))
+            self._drop_problems.append(in_words(problem))
+        self._show_error(problem)
 
     @staticmethod
     def _which_one(what, paths):
@@ -1127,7 +1127,7 @@ class VehicleAssemblyUiMixin:
     def _refuse_csv(self, exc):
         """The responses that come with a CSV need to know that it could not be read."""
 
-        self._csv_errors.append(str(exc))
+        self._csv_errors.append(in_words(exc))
         raise exc
 
     def _with_their_points(self, tables, responses):
@@ -1267,6 +1267,9 @@ class VehicleAssemblyUiMixin:
         pieces = [("piece", piece["name"]) for piece in self.model.values.pieces]
         for path in paths:
             name, summary = Path(path).name, response_summary(path)
+            if IN_USE in summary:
+                misfits.append(summary)
+                continue
             flat, solid = "Quantity: sigma_2d" in summary, "Quantity: sigma_3d" in summary
             traits = response_traits(path)
             difference = bool(traits & DIFFERENCES)
@@ -1336,7 +1339,7 @@ class VehicleAssemblyUiMixin:
                 else:
                     self.add_piece(path)
             except (OSError, ValueError) as exc:
-                misfits.append(str(exc))
+                misfits.append(in_words(exc))
         if around:                      # the round body with a gap around it, and without it
             self.add_ring(*sort_pair(around))
         if 1 <= len(flats) <= 2:
@@ -1379,7 +1382,7 @@ class VehicleAssemblyUiMixin:
             self.place_piece(name, path)
         except Exception as exc:
             self._refresh_vehicle_ui()
-            self._show_error(str(exc))
+            self._show_error(exc)
 
     def _piece_problems(self):
         """(part key, what to do) for every 3-D part that is in use and incomplete."""

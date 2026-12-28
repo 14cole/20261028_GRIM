@@ -423,7 +423,7 @@ from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files, piece_pr
 from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues,
     damaged_response,
-    file_in_use,
+    in_words,
     normalize_response_settings,
     parse_body_turn,
 )
@@ -493,7 +493,7 @@ def response_summary(path, *, base_dir=None):
     except zipfile.BadZipFile:
         return damaged_response(path)
     except PermissionError as exc:
-        return file_in_use(exc)
+        return in_words(exc)
     except Exception as exc:
         return "Response summary unavailable: "+str(exc)
 
@@ -1042,7 +1042,7 @@ def preflight_base_grim(
             str(path.resolve()), int(stat.st_size), int(stat.st_mtime_ns)
         )
     except PermissionError as exc:
-        return BaseGrimPreflight(False, False, False, file_in_use(exc))
+        return BaseGrimPreflight(False, False, False, in_words(exc))
     except OSError as exc:
         return BaseGrimPreflight(
             False, False, False, f"Clean-body preflight failed: {exc}"
