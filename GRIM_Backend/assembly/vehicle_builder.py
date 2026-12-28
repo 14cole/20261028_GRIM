@@ -13,9 +13,7 @@ import hashlib
 import os
 from pathlib import Path
 import re
-import shutil
 import tempfile
-import uuid
 
 from .model import (
     FeatureAssemblyFormModel, LINE_PLACEMENT_COLUMNS, POINT_PLACEMENT_COLUMNS,
@@ -291,39 +289,6 @@ class PointsFound:
     off: dict | None = None     # how far each line is off the surface, by its name
 
 
-def portable_vehicle_values(values, recipe_target, *, draft_directory):
-    """Copy managed placement documents beside a recipe; leave imports intact.
-
-    Returns a separate values object so saving does not discard a validated plan.
-    Unique files preserve earlier recipe variants and support safe Save As.
-    """
-    result = copy.deepcopy(values)
-    target = Path(recipe_target).expanduser().resolve()
-    draft_directory = Path(draft_directory).resolve()
-    if not target.parent.is_dir():
-        raise FileNotFoundError(f"Assembly recipe folder does not exist: {target.parent}")
-    created = []
-    try:
-        for kind in ("point", "line"):
-            raw = getattr(result, f"{kind}_locations_csv")
-            if not raw:
-                continue
-            source = _resolved_user_path(raw, base_dir=values.base_dir)
-            if source.parent != draft_directory or target.parent == draft_directory:
-                continue
-            with tempfile.NamedTemporaryFile(prefix=f"{target.name.removesuffix('.assembly.json')}_{kind}_",
-                    suffix=".csv", dir=target.parent, delete=False) as stream:
-                destination = Path(stream.name)
-            created.append(destination)
-            shutil.copyfile(source, destination)
-            setattr(result, f"{kind}_locations_csv", str(destination))
-        return result
-    except Exception:
-        for path in created:
-            path.unlink(missing_ok=True)
-        raise
-
-
 class VehicleBuilderMixin:
     def clear_all(self):
         """Start an empty vehicle without modifying any source or output file."""
@@ -356,7 +321,6 @@ class VehicleBuilderMixin:
             self.shadow, self.skin_tol, self.phase_tol, self.normal_tol,
             self.point_mapping, self.line_mapping,
             self.spatial_feature_filter, self.spatial_feature_tree,
-            self.recipe_name_edit, self.recipe_variant_edit,
             self.validation_warning_ack, self.parts_table,
             *(section.header for section in sections),
         )
@@ -384,11 +348,8 @@ class VehicleBuilderMixin:
             self.spatial_feature_filter.clear()
             self._recipe_path = None
             self._recipe_dirty = False
-            self._recipe_source_warnings = ()
-            self._draft_path = self._draft_path.with_name(uuid.uuid4().hex + ".assembly.json")
-            self.recipe_name_edit.setText("Vehicle feature assembly")
-            self.recipe_variant_edit.setText("Baseline")
-            self.recipe_dialog.hide()
+            self._recorded_output, self._opened_notes = "", ()
+            self._start_draft()
             self._discovery_paths = None
             self._preview_is_current = False
             self._validated_plan_current = False
@@ -412,7 +373,7 @@ class VehicleBuilderMixin:
         finally:
             self._loading_recipe = False
             blockers.clear()
-        self._update_recipe_status()
+        self._update_title()
         self._update_workflow_readiness()
         self.assembly_cleared.emit()
         self.status_changed.emit("")
@@ -693,7 +654,7 @@ class VehicleBuilderMixin:
         dataset_id = self.add_vehicle_feature({
             "kind": "line", "name": name, "response": made, "units": units, "rows": rows})
         self._remember_source("line", dataset_id, path, entries["onto_surface"])
-        chosen = {key: entries[key] for key in ("mirror", "flip_drawing") if entries[key]}
+        chosen = {key: entries[key] for key in ("mirror", "flip_drawing", "slant_correction") if entries.get(key)}
         if chosen:
             self._change_part_settings("line", **chosen)
         self._announce(f"Added {part_label(dataset_id)} from {Path(path).name}." + (
@@ -829,7 +790,3 @@ class VehicleBuilderMixin:
             directory=self._draft_path.parent, service=self._service)
         self._adopt_vehicle_edit(edit)
         self._announce(f"Removed {part_label(dataset_id)} from this vehicle. Its files are not changed.")
-
-    def recipe_values_with_vehicle_placements(self, recipe_target):
-        return portable_vehicle_values(self.model.values, recipe_target,
-                                       draft_directory=self._draft_path.parent)

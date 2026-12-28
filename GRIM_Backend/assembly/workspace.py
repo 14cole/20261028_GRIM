@@ -2727,6 +2727,9 @@ if GUI_AVAILABLE:
             self.response_comparison.clear_outputs()
             self.interference_inspector.clear_results()
             self.viewer_tabs.setCurrentWidget(self.scene_canvas)
+            if self._preview_hint:              # this one can't be drawn yet
+                self.clear_feature_preview()
+                self._show_preview_hint(self._preview_hint)
             self.fit_visible()
 
         @staticmethod

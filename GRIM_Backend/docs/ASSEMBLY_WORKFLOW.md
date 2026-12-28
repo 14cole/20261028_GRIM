@@ -24,14 +24,14 @@ fasteners and seams, for the tab and for a script.
 - **Drop files** anywhere on the tab, one or all of them at once. See
   [Dropping files](#dropping-files).
 - **The message** above **Save as** says how many things are left and names the
-  next one. **Show me** goes there.
-- **Build vehicle** checks everything, adds the parts and saves the result. It
-  stays in the same place whichever part is open.
+  next one. **Show me** goes there. **Find files…** is beside it when
+  [files were moved](#files-that-were-moved).
+- **Build vehicle** checks everything, adds the parts, and saves the result and the
+  vehicle. It stays in the same place whichever part is open.
 - **Units**, at the top, are those of the points in the CSVs. They start at inches.
   The 3-D view uses the same units until you pick others under **Display**.
-- **File** starts, opens and saves vehicles. **New vehicle** empties the tab.
-  Source files and saved results are kept, and unsaved work is kept as a draft
-  that **File → Resume a draft** brings back.
+- **File** starts, opens and [saves vehicles](#saving-and-opening). Its **Recent** list
+  also has the ones that you left without saving.
 - **Checks and options** shows what can change the result, and takes a smaller set
   of frequencies and angles. The rest is under **Advanced**. **Back**, or the
   button again, returns to the part.
@@ -441,8 +441,8 @@ not make it a valid line response. Backend validation still checks compatibility
 A line response is solved for looks square to the line. For a look slanted along
 the line, a small feature returns less than that: a gap much narrower than a
 wavelength reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
-**Bare metal: correct slanted looks**, on the line's page, reads the response at
-frequency × cos(slant) instead.
+**Bare metal: correct slanted looks**, in the window that adds a line and on its page,
+reads the response at frequency × cos(slant) instead.
 
 - Check it for bare-metal features, where it is exact for a long line. Leave it off
   for coated, filled, or dielectric features.
@@ -485,6 +485,10 @@ Any change to a part or a setting clears the previous check. Hiding a part does 
 `…_vehicle.grim` is the whole vehicle, and `…_parts.grim` is everything that was added to
 the body. The first name can be changed under **Save as**.
 Canceling keeps the existing file.
+
+The vehicle itself is saved too, so that every result can be opened, changed and built again: in
+the file that it has, or in a new one beside the result, such as `…_vehicle.assembly.json`. With
+another name for the result, the vehicle of the first one stays as it was.
 
 What the build has to say comes in two groups, both under **Checks and options**
 and both saved with the result:
@@ -561,27 +565,37 @@ and elevation where the vehicle returns the most at that angle.
 **Single points and lines** opens a table of every placement at this angle. There you can
 try another strength or phase for one of them. It changes nothing in the vehicle.
 
-## Files and repeatability
+## Saving and opening
 
-**File → Save** writes the vehicle as an `.assembly.json` recipe: its parts,
-files, choices and settings. GRIM opens the recipes that the same version of the format saved. One
-from another version is refused with a message, and the vehicle has to be put together again.
-**Save a variant** starts a copy under another name, and **Name and file changes**
-sets the names and lists input files that changed since the recipe was saved.
+A vehicle is one file, `NAME.assembly.json`, with its parts, settings and the places of their
+files. Its points and lines are beside it, in `NAME.assembly.points.csv` and
+`NAME.assembly.lines.csv`. [Build vehicle](#building) saves it, and so does **File → Save** at any
+time. The title of the tab is its name.
 
-Points and lines are stored in GRIM's own placement CSVs, in the form that
-the headless workflow reads. Each add/remove operation stages a new
-file, runs the authoritative parser, and adopts the result only on success.
-Imported CSVs are never rewritten by those operations. Adding or removing
-groups preserves other groups' mappings and included/excluded membership.
+- **Save as…** gives the vehicle a new name, such as to try another response and keep the first
+  vehicle. The result then gets the same name, unless you chose one for it yourself.
+- **Recent** has the vehicles that you saved or opened last. Those that you left without saving
+  are there too, with the name of the body and the time.
+- **New** and **Open…** ask first when a saved vehicle has changes that are not saved.
+- When a response or the mesh was changed since the vehicle was saved, GRIM says which one as it
+  opens the vehicle.
 
-Saving a recipe copies managed placement files beside the recipe so it can
-survive removal of transient drafts. Input response and imported placement files
-remain referenced sources; copy those referenced files too when moving the
-assembly to another machine. Distinct saved variants keep independent placement
-copies and output names.
+GRIM opens the vehicles that the same version of the format saved. One from another version is
+refused with a message, and the vehicle has to be put together again.
 
-A saved recipe also runs without the GUI, with the same checks:
+### Files that were moved
+
+Responses, meshes and your own CSVs are not copied, so a saved vehicle needs them where they
+were. A folder that is moved or copied as a whole, with the vehicle in it, opens as before.
+
+When some are missing, **Find files…** appears beside the message. Choose the folder that they
+are in now, or one above it. GRIM takes every missing file from there by its name, all at once,
+first from the folder itself and then from the folders within it. If several of them have the same
+name, GRIM says so, and you choose the right one in its part.
+
+### Without the window
+
+A saved vehicle also runs without the GUI, with the same checks:
 
 ```powershell
 python -m GRIM_Backend.assembly.headless validate vehicle.assembly.json

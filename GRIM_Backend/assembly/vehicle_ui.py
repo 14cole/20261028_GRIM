@@ -105,7 +105,7 @@ class VehicleAssemblyUiMixin:
     # ---- building ----------------------------------------------------------
 
     def _build_vehicle_header(self, outer):
-        from PySide6.QtWidgets import QHBoxLayout, QLabel, QMenu, QPushButton
+        from PySide6.QtWidgets import QHBoxLayout, QLabel
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
         from .model import UNIT_CHOICES
         from .panel import _Title
@@ -124,47 +124,8 @@ class VehicleAssemblyUiMixin:
         units_label.setBuddy(self.coordinate_units)
         row.addWidget(units_label)
         row.addWidget(self.coordinate_units)
-        self.file_button = QPushButton("File", self)
-        menu = QMenu(self.file_button)
-        self.new_vehicle_action = menu.addAction("New vehicle", self._new_vehicle)
-        self.new_vehicle_action.setToolTip(
-            "Start an empty vehicle. Source files and saved results are kept.")
-        menu.addSeparator()
-        # The recipe dialog's buttons own what each action does and when it can run.
-        self._file_actions = {
-            menu.addAction("Open…"): "load_recipe_button",
-            menu.addAction("Save"): "save_recipe_button",
-            menu.addAction("Save as…"): "save_recipe_as_button",
-            menu.addAction("Save a variant…"): "create_variant_button",
-        }
-        for action, name in self._file_actions.items():
-            action.triggered.connect(lambda _checked=False, name=name: getattr(self, name).click())
-        menu.addSeparator()
-        menu.addAction("Name and file changes…", lambda: self.recipe_dialog.show())
-        self.resume_draft_action = menu.addAction("Resume a draft…", self._resume_draft)
-        menu.aboutToShow.connect(self._sync_file_menu)
-        self.file_button.setMenu(menu)
-        row.addWidget(self.file_button)
+        row.addWidget(self._build_file_button())
         outer.addLayout(row)
-
-    def _sync_file_menu(self):
-        for action, name in self._file_actions.items():
-            action.setEnabled(getattr(self, name).isEnabled())
-        self.resume_draft_action.setVisible(any(self._draft_path.parent.glob("*.assembly.json")))
-
-    def _new_vehicle(self):
-        """Clear the form, first keeping unsaved work as a recipe or a draft."""
-
-        if self._thread is None and self._recipe_dirty:
-            if self._recipe_path is not None:
-                if not self._confirm_dirty_recipe("start a new vehicle"):
-                    return
-            else:
-                try:
-                    self._retain_draft()
-                except (OSError, ValueError):
-                    pass  # A half-typed form must not block starting again.
-        self.clear_all()
 
     def _build_parts_area(self, outer):
         """A layout for the parts list and the settings, which scroll together in a low window."""
@@ -298,7 +259,9 @@ class VehicleAssemblyUiMixin:
         )
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
-        from .part_dialogs import COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT
+        from .part_dialogs import (
+            BARE_METAL_HINT, BARE_METAL_TEXT, COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT,
+        )
         from .line_table import LineTable
         from .mirror_choice import MirrorChoice
         from .stand_up_choice import StandUpChoice
@@ -321,8 +284,8 @@ class VehicleAssemblyUiMixin:
         if kind == "line":
             form.addRow("Points CSV:", points)
             form.addRow("2-D response:", response)
-            bare_metal = QCheckBox("Bare metal: correct slanted looks", host)
-            bare_metal.setToolTip("Not for coated or filled features.")
+            bare_metal = QCheckBox(BARE_METAL_TEXT, host)
+            bare_metal.setToolTip(BARE_METAL_HINT)
             bare_metal.toggled.connect(lambda on: self._change_part_settings(kind, slant_correction=on))
             form.addRow("", bare_metal)
         else:
@@ -433,6 +396,11 @@ class VehicleAssemblyUiMixin:
         self.next_step_label.setObjectName("featureNextStep")
         self.next_step_label.setWordWrap(True)
         row.addWidget(self.next_step_label, 1)
+        self.find_files_button = QPushButton("Find files…", bar)
+        self.find_files_button.setToolTip("Choose the folder they were moved to.")
+        self.find_files_button.clicked.connect(self._find_files)
+        self.find_files_button.hide()
+        row.addWidget(self.find_files_button)
         self.next_step_action = QPushButton("Show me", bar)
         self.next_step_action.setToolTip("Go to the next thing to fill in.")
         self.next_step_action.clicked.connect(self._fix_next_requirement)

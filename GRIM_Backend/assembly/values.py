@@ -1,4 +1,4 @@
-"""Shared Qt-free form values and loaded Assembly recipe records."""
+"""Shared Qt-free form values, and what is read from the file of a vehicle."""
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -243,10 +243,9 @@ class FeatureAssemblyValues:
 
 @dataclass(frozen=True)
 class LoadedFeatureAssemblyRecipe:
-    """One validated recipe plus non-fatal source-integrity observations."""
+    """One vehicle as it was saved, and what became of its files since."""
 
     path: Path
-    name: str
-    variant: str
     values: FeatureAssemblyValues
-    source_warnings: tuple[str, ...] = ()
+    source_warnings: tuple[str, ...] = ()       # in words: files that are gone or have changed
+    changed_files: tuple[str, ...] = ()         # the names of those that have changed
