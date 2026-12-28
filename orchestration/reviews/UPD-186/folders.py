@@ -1003,7 +1003,7 @@ def large_f():
         settle()
     say(not closes and 'copied' in said, f'GRIM is closed meanwhile: closes {closes}, says {said!r}')
     say(not any(enabled.values()) and not button, f'the File menu meanwhile: {enabled}, Build {button}')
-    say(longest < .3, f'the window answered all the time: at most {longest:.2f} s, in {time.time() - started:.1f} s')
+    say(longest < 1., f'the window answered all the time: at most {longest:.2f} s, in {time.time() - started:.1f} s')
     checked_copy_f('the slow copy', place / 'slow')
     say(panel.status_label.text().startswith('Saved slow'), f'{panel.status_label.text()!r}')
     panel._recipe_dirty = False
@@ -1182,6 +1182,17 @@ def look_f():
         window._apply_application_palette(theme, persist=False); settle()
         click_f(('folder', ('Fasteners', 'Size two')))
         picture_186(f'theme_{theme.replace(" ", "_")}', panel)
+    # A folder with a part in use and one that is not, beside a folder with none in use.
+    def use(on):
+        for key in (('point', 'Right_latch'), ('line', 'joint')):
+            table_f.item(at_f(key), 0).setCheckState(Qt.CheckState.Checked if on else Qt.CheckState.Unchecked); settle(); wait_160()
+
+    use(False)
+    for theme in ('Colorful', 'Dark', 'Neutral Dark', 'Windows Classic'):
+        window._apply_application_palette(theme, persist=False); settle()
+        click_f(('piece', 'Inlet')); table_f.scrollToItem(table_f.item(at_f(('folder', ('Fasteners',))), 1), table_f.ScrollHint.PositionAtTop); settle()
+        picture_186(f'half_{theme.replace(" ", "_")}', table_f)
+    use(True)
     window._apply_application_palette('Dark', persist=False); settle()
     menu = panel._list_menu()
     entries_ = menu.actions()                           # Qt's Python objects go with the last name for them

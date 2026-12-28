@@ -1,3 +1,30 @@
+diff --git a/GRIM_Backend/assembly/folder_ui.py b/GRIM_Backend/assembly/folder_ui.py
+index 5ed717d7..15e55961 100644
+--- a/GRIM_Backend/assembly/folder_ui.py
++++ b/GRIM_Backend/assembly/folder_ui.py
+@@ -182,6 +182,12 @@ class PartFolderMixin:
+         if folder is not None and name != folder[-1]:
+             QTimer.singleShot(0, lambda: self._rename_folder(folder, name))
+ 
++    def _take_folder_name(self):
++        """Take a name that is still being typed."""
++
++        if self._folder_on_page is not None:
++            self._rename_folder(self._folder_on_page, self.folder_name.text().strip())
++
+     def _rename_folder(self, folder, name):
+         folders = self.model.values.folders
+         if folder not in folders.parts or folder[-1] == name:
+@@ -208,8 +214,7 @@ class PartFolderMixin:
+ 
+         from PySide6.QtWidgets import QMenu
+ 
+-        if self._folder_on_page is not None:        # the click ended the typing of a name, which counts first
+-            self._rename_folder(self._folder_on_page, self.folder_name.text().strip())
++        self._take_folder_name()                    # the click ended the typing of a name, which counts first
+         menu, folders = QMenu(self.parts_table), self.model.values.folders
+         held, parts = self._movable()
+         if held or parts:
 diff --git a/GRIM_Backend/assembly/folders.py b/GRIM_Backend/assembly/folders.py
 index bb7f5428..da900c14 100644
 --- a/GRIM_Backend/assembly/folders.py
@@ -19,6 +46,18 @@ index bb7f5428..da900c14 100644
  
      def arranged(self, parts, outer=()):
          """[(folder, None) or (its folder, part)] of these parts in the order of the list: folders first."""
+diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
+index 27afc452..508dd6a0 100644
+--- a/GRIM_Backend/assembly/panel.py
++++ b/GRIM_Backend/assembly/panel.py
+@@ -1164,6 +1164,7 @@ if GUI_AVAILABLE:
+                         "Files are still being read or copied. Close GRIM when that is done."
+                     )
+                 return False
++            self._take_folder_name()
+             return self._confirm_dirty_recipe("close GRIM")
+ 
+         def set_loaded_dataset_catalog(self, entries: Iterable[Any]) -> None:
 diff --git a/GRIM_Backend/assembly/vehicle_copy.py b/GRIM_Backend/assembly/vehicle_copy.py
 index ce41c546..33c6fe47 100644
 --- a/GRIM_Backend/assembly/vehicle_copy.py
@@ -132,3 +171,16 @@ index 51b8a051..e2d1979b 100644
              if self.changed_sources() != self._changed_sources:
                  QTimer.singleShot(0, self._update_workflow_readiness)
              if self.files_changed():
+diff --git a/GRIM_Backend/tests/test_assembly_grim.py b/GRIM_Backend/tests/test_assembly_grim.py
+index ecfe70ef..7c9601db 100644
+--- a/GRIM_Backend/tests/test_assembly_grim.py
++++ b/GRIM_Backend/tests/test_assembly_grim.py
+@@ -520,7 +520,7 @@ class SavedVehicles(BuildFiles):
+         self.assertFalse((self.dir / "third").exists())
+ 
+     def test_folders_get_names_that_windows_allows(self):
+-        for name, now in (("Size 1/4", "Size 1-4"), ("Upper lines", "Upper lines"), ("con", "con_"), ("LPT1.x", "LPT1.x_"),
++        for name, now in (("Size 1/4", "Size 1-4"), ("Upper lines", "Upper lines"), ("con", "con_"), ("LPT1.x", "LPT1_.x"),
+                           ("a. .", "a"), ("..", "Folder"), ('<>:"/\\|?*', "---------"), (" x ", "x")):
+             with self.subTest(name):
+                 self.assertEqual(on_disk(name), now)
