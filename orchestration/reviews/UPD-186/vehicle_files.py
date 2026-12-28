@@ -687,7 +687,7 @@ def sizes_186():
 def names_186():
     """Names of vehicles with signs that menus, titles, or paths could take for something else."""
     place = rocket_170('names')
-    names = ['R&D ship', 'save && exit', '100% <b>bold', "it's {here} [2] (3)", 'v1.2.3', 'Ärger 部品 Δ', 'two  blanks', 'rocket.assembly', 'x' * 120]
+    names = ['R&D ship', 'save && exit', '100% <b>bold', "it's {here} [2] (3)", 'v1.2.3', 'Café 部品 Δ', 'two  blanks', 'rocket.assembly', 'x' * 120]
     if REAL:
         names[2] = '100% bold'                                    # < and > are not allowed there
     for name in names:

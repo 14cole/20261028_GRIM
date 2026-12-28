@@ -122,11 +122,15 @@ if text != '=':
     time.sleep(.5)
     tell(f'typed, the field now holds {field()[0]!r}')
 keys(ENTER)
-end = time.time() + 20
+end, again = time.time() + 20, time.time() + 3
 while time.time() < end:
     time.sleep(.3)
     now, name = in_front()
     if now == handle:
+        if time.time() > again:                     # the window for a folder goes into it first
+            tell(f'still open, the field holds {field()[0]!r}: Enter once more')
+            again = time.time() + 3
+            keys(ENTER)
         continue
     kind = words_of(now, user.GetClassNameW) if now else ''
     if kind != '#32770':                            # no window of Windows any more
