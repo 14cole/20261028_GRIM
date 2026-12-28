@@ -121,7 +121,7 @@ def use_only(*wanted):
 def made_171(place, name):
     """Build into this file, and wait for the Results page."""
     out = place / name
-    out.unlink(missing_ok=True)
+    out.unlink(missing_ok=True); out.with_name(out.stem + '_parts.grim').unlink(missing_ok=True)
     panel.output_picker.set_path(str(out)); panel._output_path_changed(); settle()
     if panel.build_button.isEnabled():
         panel.build_button.click(); wait_160()

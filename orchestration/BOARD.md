@@ -1,11 +1,15 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`fd400018`](https://github.com/14cole/20261028_GRIM/commit/fd400018cd5de559b174f125abb1e1e027377f9b). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last thirty-nine updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`1044cc92`](https://github.com/14cole/20261028_GRIM/commit/1044cc92d0bb3548c7fdceab2221e0b7a200cd84). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last forty-six updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
+- **GHOST: clearer Geometry and Solver pages.** The result plot has one color for each frequency, solid lines for VV and dashed ones for HH. **Show in Plotting** plots a result in the Plotting tab. The entries of the Solver page are there again at the next start. Both pages have one geometry: drop a `.geo` file on either of them ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-166/README.md)).
+- **Assembly: "Bare metal: correct slanted looks" is a check box** on the page of a line expansion, in place of the window **Response model**. The two phases and the fade stand under **Advanced** on the same page ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-169/README.md)).
+- **Assembly: Display is a small menu** for the camera, the units, a solid or wireframe body, and the arrows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-168/README.md)). The strict checks, the library records and the mesh registration are gone, and no result changes ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-167/README.md)).
+- **Assembly: GRIM says when another program is using a file**, and reads the file as soon as it is free and you come back to the window. Before, it called such a file damaged ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-170/README.md)).
 - **Assembly: less to read.** **Checks and options** shows what needs a look, and only when there is something. What you rarely need stands under **Advanced**, which is closed at first. When you export a mesh or a body response again under its name, GRIM reads it again as soon as you come back to its window ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-160/README.md)).
 - **PO Solver: a click on a run plots it alone**, and the checkboxes add others. So **Use as the body in Assembly** takes the run that you see. The list of runs stands beside the shape and names the block with its material, the frequencies and the elevations of each run ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-161/README.md)).
 - **Assembly: vehicles saved with 27f42d0b or an older version no longer open, and GRIM says so.** Put them together again from the same files. As the owner asked, code that only kept older files or older ways of working is gone from Assembly and the PO Solver ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-159/README.md)).
@@ -49,7 +53,7 @@ What you will notice:
 - **Plotting, files from different programs:** a SENTRi file and a PO Solver result now fit together, although one counts azimuth from 0 to 355 and the other from -180 to 175 degrees, and although their channels differ. This holds for differences, Align, Overlap, Join and its four merge policies ([channels and Align](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-075_to_077/README.md), [Overlap and Join](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-079_to_081/README.md), [merge policies](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-084/README.md)).
 - **Plotting, colors:** each dataset keeps its own ISAR colors. Azimuth vs. Downrange has a color scale of its own, which now ends 60 dB below the peak and no longer at the deepest null.
 - **Plotting:** plots stay whole and readable in low windows ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-062/README.md)), and titles of images side by side stay apart ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-066/README.md)). Azimuth vs. Downrange draws GHOST 2-D files with the same range direction as all other data, so older pictures of these files look mirrored. ISAR opens at the area that the samples support, and VH and HV are right when files store V in opposite directions ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/plotting_three_points/README.md)).
-- **Scaled screens and small windows:** at 125, 150 and 175 percent, plots no longer have a white line at their edge ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-090/README.md)). On GHOST's Geometry page, the column title "IBC/Resistance" is whole, and so are the texts in the boxes of the PO Solver tab.
+- **Scaled screens and small windows:** at 125, 150 and 175 percent, plots no longer have a white line at their edge ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-090/README.md)). The texts in the boxes of the PO Solver tab are whole.
 - **No more freezes or crashes** when a background job ends ([cause and fix](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/window_freeze/README.md)). The PPT tab no longer closes a template that is open in PowerPoint ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/open_template/README.md)).
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
@@ -60,15 +64,8 @@ Last updated 2026-12-28 07:24 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-164 | **GHOST 2-D** · clear plots, sizes, bistatic start and solver hint | [`dd832b1d`](https://github.com/14cole/20261028_GRIM/commit/dd832b1d50cb4dfced48a01fed20d3bb1feeb1eb) | In review | Right. The last complete test on Linux and Windows is running |
-| UPD-165 | **GHOST 2-D** · less clutter on the Geometry and Solver pages | [`8ea9055f`](https://github.com/14cole/20261028_GRIM/commit/8ea9055ffe0c09ec1c0903a6a814e2aa1b43cd98) | In review | Right. The last complete test on Linux and Windows is running |
-| UPD-166 | **GHOST 2-D** · Show in Plotting, remembered entries, one geometry | [`2e60bc22`](https://github.com/14cole/20261028_GRIM/commit/2e60bc225c8c853b0e737917b397624ed310cb4f) | In review | Right. The last complete test on Linux and Windows is running |
-| UPD-167 | **Assembly** · strict checks, library records and mesh registration removed | [`0def5975`](https://github.com/14cole/20261028_GRIM/commit/0def5975e6a085057792fdc94de934b1df650b33) | In review | Right. The last complete test on Linux and Windows is running |
-| UPD-168 | **Assembly** · Display is a small menu, and fewer texts | [`a8841314`](https://github.com/14cole/20261028_GRIM/commit/a8841314c1b388c71f6c370ed538b6185438006b) | In review | Right. The last complete test on Linux and Windows is running |
-| UPD-169 | **Assembly** · "Bare metal: correct slanted looks" is a check box on the line page | [`15c30254`](https://github.com/14cole/20261028_GRIM/commit/15c302549bbd306e38731bf3a9e175dc62eb06d0) | In review | Right. The last complete test on Linux and Windows is running |
-| UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`e84a52be`](https://github.com/14cole/20261028_GRIM/commit/e84a52bef254ecbdcbf3c799ac0141df5d537562) | In review | Right. The last complete test on Linux and Windows is running |
-| UPD-171 | **Assembly** · Results over all frequencies and elevations, and Save table | [`12d257f0`](https://github.com/14cole/20261028_GRIM/commit/12d257f0e7b16ce9a5b77b3e802830d43dcb2f91) | In review | Comes after UPD-164 to 170. My own checks have begun |
-| UPD-172 | **Assembly** · the 3-D view stays readable with many points, and tells only problems | [`31f0ebdf`](https://github.com/14cole/20261028_GRIM/commit/31f0ebdf5d6ebf363e24f5aa966cc6b338dcdf21) | In review | Comes after UPD-164 to 170. My own checks have begun |
+| UPD-171 | **Assembly** · Results over all frequencies and elevations, and Save table | [`12d257f0`](https://github.com/14cole/20261028_GRIM/commit/12d257f0e7b16ce9a5b77b3e802830d43dcb2f91) | In review | My own checks are right so far. The complete test on Linux and Windows comes next |
+| UPD-172 | **Assembly** · the 3-D view stays readable with many points, and tells only problems | [`31f0ebdf`](https://github.com/14cole/20261028_GRIM/commit/31f0ebdf5d6ebf363e24f5aa966cc6b338dcdf21) | In review | My own checks are right so far. The complete test on Linux and Windows comes next |
 
 ## Skeptical review of `main`
 
@@ -83,10 +80,17 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 163, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 170, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`1044cc92`](https://github.com/14cole/20261028_GRIM/commit/1044cc92d0bb3548c7fdceab2221e0b7a200cd84) | 2026-12-28 |
+| UPD-169 | **Assembly** · "Bare metal: correct slanted looks" is a check box on the line page | [`fff73375`](https://github.com/14cole/20261028_GRIM/commit/fff733750ac9b2b9d846331c087c0cc70a435dd0) | 2026-12-28 |
+| UPD-168 | **Assembly** · Display is a small menu, and fewer texts | [`414c69e9`](https://github.com/14cole/20261028_GRIM/commit/414c69e9387be96dced1004313877bfe0c971563) | 2026-12-28 |
+| UPD-167 | **Assembly** · strict checks, library records and mesh registration removed | [`63e52116`](https://github.com/14cole/20261028_GRIM/commit/63e5211626c4ac92bbe19d549a0a9b76185c7964) | 2026-12-28 |
+| UPD-166 | **GHOST 2-D** · Show in Plotting, remembered entries, one geometry | [`cda1a54a`](https://github.com/14cole/20261028_GRIM/commit/cda1a54ae7d05d292d132f9d36a1184cb1efd855) | 2026-12-28 |
+| UPD-165 | **GHOST 2-D** · less clutter on the Geometry and Solver pages | [`4ac2a352`](https://github.com/14cole/20261028_GRIM/commit/4ac2a352dcd77d72fd4fc1a18fe99bbb47c92261) | 2026-12-28 |
+| UPD-164 | **GHOST 2-D** · clear plots, sizes, bistatic start and solver hint | [`7e66314b`](https://github.com/14cole/20261028_GRIM/commit/7e66314bfe0f868821bb762a1952c4182f2b0681) | 2026-12-28 |
 | UPD-163 | **PO Solver** · a click plots a run | [`fd400018`](https://github.com/14cole/20261028_GRIM/commit/fd400018cd5de559b174f125abb1e1e027377f9b) | 2026-12-28 |
 | UPD-162 | **PO Solver** · the list tells the runs apart | [`b6f89a44`](https://github.com/14cole/20261028_GRIM/commit/b6f89a447ed64365763d51dbacfd82063bf430d5) | 2026-12-28 |
 | UPD-161 | **PO Solver** · the list of runs stands beside the shape | [`87e3ffc5`](https://github.com/14cole/20261028_GRIM/commit/87e3ffc59b8fcfd18d4f27663ad714d01806476e) | 2026-12-28 |
@@ -110,13 +114,6 @@ The latest 30 of 163, newest first. [All of them](https://github.com/14cole/2026
 | UPD-143 | **Assembly** · Assembly: the Combine datasets window is gone | [`039d2043`](https://github.com/14cole/20261028_GRIM/commit/039d2043b6e047665542cd4901765a6e1caa0f6a) | 2026-12-27 |
 | UPD-142 | **Assembly** · Assembly: an eye hides a part in the 3-D view | [`95c238c8`](https://github.com/14cole/20261028_GRIM/commit/95c238c859a3f442865f67b12376d7fb5eaa337f) | 2026-12-27 |
 | UPD-141 | **Plotting, ISAR** · Plotting: I/Q overlay and I/Q difference say which dataset has no data at the common samples | [`bcc72ad4`](https://github.com/14cole/20261028_GRIM/commit/bcc72ad43fcb59fdb53d4c9b6b419f928e045a60) | 2026-12-27 |
-| UPD-140 | **Plotting, ISAR** · Plotting: errors that can be read in every theme, and clearer empty phase residuals | [`ba301056`](https://github.com/14cole/20261028_GRIM/commit/ba3010562f0681383af8df30df7972bea5bad90b) | 2026-12-27 |
-| UPD-139 | **Assembly** · Assembly and PO Solver: texts and arrows that can be read on Windows Classic | [`3cb0dc15`](https://github.com/14cole/20261028_GRIM/commit/3cb0dc15f8cf10fb8dc29a26beca06603ca26724) | 2026-12-27 |
-| UPD-138 | **Plotting, ISAR** · Phase and polarization views: no old plot under "Analysis unavailable" | [`1f40a22f`](https://github.com/14cole/20261028_GRIM/commit/1f40a22f89c7ca72e21ac9d8cef1d8f4a9ce7a2f) | 2026-12-27 |
-| UPD-137 | **Plotting, ISAR** · Phase views say when datasets A and B have no common sample | [`66b4e975`](https://github.com/14cole/20261028_GRIM/commit/66b4e975c98e9210f5601e1699390148588998f4) | 2026-12-27 |
-| UPD-136 | **Plotting, ISAR** · Held phase curves: the title stays apart from the y label, and clearer words | [`f5fb850f`](https://github.com/14cole/20261028_GRIM/commit/f5fb850f6e3f87b2e6f2036e1c13e1860b9e7601) | 2026-12-27 |
-| UPD-135 | **Plotting, ISAR** · Phase views keep the chosen datasets, channel and angle, and every held curve | [`0a22ef08`](https://github.com/14cole/20261028_GRIM/commit/0a22ef08e7d577e868e655a9f50b7c477eef657d) | 2026-12-27 |
-| UPD-134 | **Plotting, ISAR** · Phase residual A − B: a legend for held curves, and different colors | [`a566e8bf`](https://github.com/14cole/20261028_GRIM/commit/a566e8bfc7f7e0386a1268d9830424c424245aed) | 2026-12-27 |
 
 ## Questions for the owner
 
@@ -161,6 +158,8 @@ None.
 - **Assembly:** a body file has the axes of its mesh, unless the file or the user says otherwise. This takes the place of the nose azimuth (answered in the Assembly session, 2026-12-27). That is UPD-129.
 - **Plotting:** the legends of Phase Analysis and Polarization go beside the plots, and the axis labels stay apart (answered in the Plotting session, 2026-12-27). That is UPD-130.
 - **Assembly and PO Solver:** no code that only keeps older files or older ways of working. The other tabs keep theirs for now (answered in the Assembly session, 2026-12-28). That is UPD-159.
+- **GHOST:** 14 changes that make the Geometry and Solver pages clearer, less cluttered and quicker to use (answered in the GHOST session, 2026-12-28). These are UPD-164 to 166.
+- **Assembly:** the strict checks, the library records and the mesh registration go, **Display** becomes a small menu, and a line expansion gets the check box "Bare metal: correct slanted looks" (answered in the Assembly session, 2026-12-28). These are UPD-167 to 169.
 
 ## Enrolled sessions
 

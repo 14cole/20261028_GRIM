@@ -2,6 +2,13 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`1044cc92`](https://github.com/14cole/20261028_GRIM/commit/1044cc92d0bb3548c7fdceab2221e0b7a200cd84) | 2026-12-28 |
+| UPD-169 | **Assembly** · "Bare metal: correct slanted looks" is a check box on the line page | [`fff73375`](https://github.com/14cole/20261028_GRIM/commit/fff733750ac9b2b9d846331c087c0cc70a435dd0) | 2026-12-28 |
+| UPD-168 | **Assembly** · Display is a small menu, and fewer texts | [`414c69e9`](https://github.com/14cole/20261028_GRIM/commit/414c69e9387be96dced1004313877bfe0c971563) | 2026-12-28 |
+| UPD-167 | **Assembly** · strict checks, library records and mesh registration removed | [`63e52116`](https://github.com/14cole/20261028_GRIM/commit/63e5211626c4ac92bbe19d549a0a9b76185c7964) | 2026-12-28 |
+| UPD-166 | **GHOST 2-D** · Show in Plotting, remembered entries, one geometry | [`cda1a54a`](https://github.com/14cole/20261028_GRIM/commit/cda1a54ae7d05d292d132f9d36a1184cb1efd855) | 2026-12-28 |
+| UPD-165 | **GHOST 2-D** · less clutter on the Geometry and Solver pages | [`4ac2a352`](https://github.com/14cole/20261028_GRIM/commit/4ac2a352dcd77d72fd4fc1a18fe99bbb47c92261) | 2026-12-28 |
+| UPD-164 | **GHOST 2-D** · clear plots, sizes, bistatic start and solver hint | [`7e66314b`](https://github.com/14cole/20261028_GRIM/commit/7e66314bfe0f868821bb762a1952c4182f2b0681) | 2026-12-28 |
 | UPD-163 | **PO Solver** · a click plots a run | [`fd400018`](https://github.com/14cole/20261028_GRIM/commit/fd400018cd5de559b174f125abb1e1e027377f9b) | 2026-12-28 |
 | UPD-162 | **PO Solver** · the list tells the runs apart | [`b6f89a44`](https://github.com/14cole/20261028_GRIM/commit/b6f89a447ed64365763d51dbacfd82063bf430d5) | 2026-12-28 |
 | UPD-161 | **PO Solver** · the list of runs stands beside the shape | [`87e3ffc5`](https://github.com/14cole/20261028_GRIM/commit/87e3ffc59b8fcfd18d4f27663ad714d01806476e) | 2026-12-28 |
