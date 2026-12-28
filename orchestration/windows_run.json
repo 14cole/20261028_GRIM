@@ -4,7 +4,12 @@
       {
         "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170",
         "part": "tests",
-        "only": "test_assembly_grim.py,test_assembly_features.py"
+        "only": "test_assembly_grim"
+      },
+      {
+        "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170",
+        "part": "tests",
+        "only": "test_assembly_features,test_assembly_mesh"
       }
     ]
   },
@@ -14,16 +19,5 @@
   "random": {
     "version": []
   },
-  "scripts": [
-    {
-      "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170",
-      "script": "UPD-170/on_windows.py",
-      "on": "windows-2022"
-    },
-    {
-      "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170",
-      "script": "UPD-170/on_windows.py",
-      "on": "windows-2025"
-    }
-  ]
+  "scripts": []
 }
