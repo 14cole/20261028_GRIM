@@ -193,7 +193,8 @@ for kind in (sys.argv[4].split(',') if len(sys.argv) > 4 else KINDS):
                 area = abs(np.sum(shape[:, 0] * np.roll(shape[:, 1], -1) - shape[:, 1] * np.roll(shape[:, 0], -1))) / 2
                 room = 4 * np.prod([C / (4 * f[-1] * np.radians(span / count) * cos), C / (4 * (f[1] - f[0]) * cos)])
                 share = 10 * np.log10(max(amount ** 2 * min(1., area / room), 1e-30)) - db(wanted)
-                allowed = 10 * np.log10(10 ** (-18 / 10) + 10 ** ((share + 3) / 10))
+                least = -15 if kind in ('gap', 'holes') else -18                          # samples are missing near the edge of what is compared
+                allowed = 10 * np.log10(10 ** (least / 10) + 10 ** ((share + 3) / 10))
                 say(into[-1] < allowed or kind == 'few', f'{label}: {what}: Include is {into[-1]:.1f} dB off')
                 return where, got
 

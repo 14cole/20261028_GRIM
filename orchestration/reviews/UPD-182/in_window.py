@@ -325,6 +325,12 @@ if 'beyond' in wanted_182:
                 mouse(panel.ax, corner)
             text = panel.message.text()
             say(len(panel.vertices or ()) == 4 and told(text) == (which == 'beyond'), f'{label}: mask at {reach(corners):.2f} of the supported distance, drawn: "{text}"')
+            if number == 0:
+                window.resize(1100, 800)                        # a laptop's window: the sentence needs two lines there
+                p.pump()
+                picture(f'drawn_{which}')
+                window.resize(1500, 900)
+                p.pump()
             file = p.work / f'beyond {number} {which}.csv'
             p.files.append(file)
             panel.save_button.click()

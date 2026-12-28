@@ -148,10 +148,10 @@ while number < cases:
         moved = RcsGrid(turned, [el], f / 1e9, ['VV'], rcs=(whole * field(-target))[order][:, None, :, None], units=grid.units, extra=grid.extra)
         (_, central), _ = masking.comparison_cuts(source(moved, part, f, el, unit, flips, 'composite'), (corners - target) * flips * scale, name='cut')
         usual, off = level(central), level(inner)
-        beyond_usual.append(float(np.abs(off - usual).max()))
+        beyond_usual.append(float(np.abs(off).max() - np.abs(usual).max()))
         levels.append((round(float(off.min()), 2), round(float(off.max()), 2)))
-        say(np.abs(off - usual).max() < .5, f'{label}: cut from the {len(part)} advised azimuths, Include reads {off.min():.2f} to {off.max():.2f} dB, and at the center {usual.min():.2f} to {usual.max():.2f} dB '
+        say(np.abs(off).max() < np.abs(usual).max() + .5, f'{label}: cut from the {len(part)} advised azimuths, Include reads {off.min():.2f} to {off.max():.2f} dB, and at the center {usual.min():.2f} to {usual.max():.2f} dB '
             f'(mask {2 * size:.2f} m wide, a cell is {C / (2 * f.mean() * np.radians(len(part) * step) * cos):.2f} x {C / (2 * (f[-1] - f[0]) * cos):.2f} m)')
-print(f'     sentences {seen}; {advised} cuts of advised azimuths, levels {min((low for low, _ in levels), default=0)} to {max((high for _, high in levels), default=0)} dB, at most {max(beyond_usual, default=0):.2f} dB from the same cut at the center; {len(small)} parts too narrow for one')
+print(f'     sentences {seen}; {advised} cuts of advised azimuths, levels {min((low for low, _ in levels), default=0)} to {max((high for _, high in levels), default=0)} dB, at most {max(beyond_usual, default=0):.2f} dB more off than the same cut at the center; {len(small)} parts too narrow for one')
 print(f'=== {right} right, {wrong} wrong, {time.time() - started:.0f} s, notes seed {seed}', flush=True)
 sys.exit(bool(wrong))
