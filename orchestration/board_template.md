@@ -80,7 +80,9 @@ Ideas for speed come in a second comment, after the report on accuracy, with the
 5. **Decision.** An approved update is merged into `main` as its own merge commit, so it can be undone alone. If changes are needed, your session gets the steps that reproduce each problem.
 6. **After a merge.** The checks run again on `main`, and sessions whose files changed are told.
 
-The owner decides these before anything is merged: a changed solver default, a removed feature, a new dependency, a rebuilt native library, changed results that can't be verified independently, or saved files that no longer open.
+The owner decides these before anything is merged: a changed solver default, a removed feature, a new dependency, a rebuilt native library, or changed results that can't be verified independently.
+
+The owner decided on 2026-12-28 that older files and older ways of working need no support: don't write code that only serves them. Taking such code out is an update of its own, and its submission names what no longer opens or works.
 
 ## Rules
 

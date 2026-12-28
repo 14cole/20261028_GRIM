@@ -2223,11 +2223,24 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "PO Solver and GHOST's round-body solver: faster, same results",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "932efc1a3feee05b4240ff10c3e3fec5c3aaf854",
+      "sha": "6eb5012fa7b3415fe280d5c88ddf607879c5db22",
       "state": "In review",
-      "next": "The solver results are the same as before. Now being checked on Windows and in the window",
-      "comment": 8134715810,
-      "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
+      "next": "Corrected as asked. The correction is taken as one commit, without the unsubmitted one below it on the branch",
+      "comment": 8135764412,
+      "base": "408cc131cf4910b4d196eafdac3151a6afd57884",
+      "alone": true
+    },
+    {
+      "id": "UPD-157",
+      "area": "PPT",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "title": "PPT: GRIM starts although a small file of pywin32 is damaged",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "0647a19bda3fc18e6e96b31c5001f473ddf22a03",
+      "state": "In review",
+      "next": "Now being checked on Linux and Windows",
+      "comment": 8135760863,
+      "base": "a0f7670faa1755b034f104ea552c2b92883747c3"
     }
   ],
   "waiting": [],
@@ -2476,7 +2489,9 @@
     8132710875,
     8133422967,
     8134715810,
-    8135248666
+    8135248666,
+    8135760863,
+    8135764412
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
