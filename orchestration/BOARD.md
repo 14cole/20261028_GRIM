@@ -63,13 +63,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 09:36 UTC.
+Last updated 2026-12-28 10:14 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing or damaged file is named in plain words | [`b83505d8`](https://github.com/14cole/20261028_GRIM/commit/b83505d8d77c88498681cdef72aec7e3bf4ade10) | In review | The output names are right. Files with some kinds of damage are still told in the wrong words, and Build can stay silent because of them (this is older): the Assembly session corrects it in a third commit; then the complete test |
+| UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing or damaged file is always named | [`b83505d8`](https://github.com/14cole/20261028_GRIM/commit/b83505d8d77c88498681cdef72aec7e3bf4ade10) | In review | All points of the review are taken up in a third commit. The complete test on Linux and Windows is running |
 
 ## Skeptical review of `main`
 
