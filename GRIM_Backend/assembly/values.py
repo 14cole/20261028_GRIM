@@ -43,6 +43,14 @@ def in_words(problem: Any) -> str:
     return f"GRIM can't write to {names[-1].parent}. Choose another folder."
 
 
+def is_there(path: Path) -> bool:
+    """Whether this file can be found. In a folder without rights it can't."""
+    try:
+        return path.is_file()
+    except OSError:
+        return False
+
+
 def remembered(function: Any) -> Any:
     """Keep the answer about a file with this path, size and time, but not that it is in use."""
     kept = lru_cache(maxsize=64)(function)

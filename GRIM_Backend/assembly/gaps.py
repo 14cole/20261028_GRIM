@@ -19,7 +19,7 @@ import zipfile
 
 import numpy as np
 
-from .values import remembered
+from .values import is_there, remembered
 
 RING_FILES = {"with_gap": "with the gap", "without_gap": "without the gap"}
 _CLEAN_WORDS = {"no", "not", "without", "wo", "clean", "smooth", "plain", "base", "baseline", "closed", "nogap"}
@@ -180,7 +180,7 @@ def ring_problem(ring: Mapping[str, Any], *, base_dir: str | None = None) -> str
         if not ring[key]:
             return f"choose the round body {which}, for {ring['name']}"
         source = _resolved_user_path(ring[key], base_dir=base_dir)
-        if not source.is_file():
+        if not is_there(source):
             return f"find the missing file {source.name} of {ring['name']}"
         stat = source.stat()
         stamps.append((str(source), stat.st_size, stat.st_mtime_ns))

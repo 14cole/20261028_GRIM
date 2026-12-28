@@ -16,7 +16,6 @@ from the coherent physical assembly.
 from __future__ import annotations
 
 import math
-from contextlib import suppress
 import os
 from pathlib import Path
 import threading
@@ -774,7 +773,7 @@ if GUI_AVAILABLE:
             self._keep_status = False
             self._part_problems: dict[tuple[str, str], str] = {}
             self._offsets: dict[tuple[str, str], Any] = {}      # see surface_offsets
-            self._known_files: dict[str, tuple] = {}            # see _file_stamps()
+            self._known_files: dict[str, tuple | None] = {}     # see _file_stamps()
             self._a_file_is_in_use = False                      # by another program, when it was to be read
             self._changed_sources: list[tuple[str, str]] = []       # see changed_sources
             self._geometry_preview_pending = False
@@ -1700,7 +1699,9 @@ if GUI_AVAILABLE:
             )
 
             has_body = bool(values.base_grim)
-            self._known_files = {**self._file_stamps(), **self._known_files}
+            # A file that is missing now is to be read once it is there again.
+            self._known_files = {path: stamp and self._known_files.get(path, stamp)
+                                 for path, stamp in self._file_stamps().items()}
             base_preflight = preflight_base_grim(
                 values.base_grim, base_dir=values.base_dir
             )
@@ -2053,27 +2054,34 @@ if GUI_AVAILABLE:
                 self._geometry_preview_pending = True
                 self._geometry_preview_timer.start()
 
-        def _file_stamps(self) -> dict[str, tuple]:
-            """When the body's response and mesh were saved, and their sizes, as on the disk now."""
+        def _file_stamps(self) -> dict[str, tuple | None]:
+            """The files in use as they are on the disk now; None for one that can't be found.
 
-            values, stamps = self.model.values, {}
-            for file in filter(None, (values.base_grim, values.surface_mesh)):
-                path = _resolved_user_path(file, base_dir=values.base_dir)
-                with suppress(OSError):                 # gone for now, such as while it is written again
-                    found = path.stat()
-                    stamps[str(path)] = found.st_mtime_ns, found.st_size
-            return stamps
-
-        def body_files_changed(self) -> bool:
-            """Whether the response or the mesh was saved again under the same name since it was read.
-
-            Also if a file is still to be read, because another program was using it.
+            For the body's response and mesh: when they were saved, and their sizes.
             """
 
-            return self._a_file_is_in_use or any(self._known_files.get(path, stamp) != stamp for path, stamp in self._file_stamps().items())
+            values, stamps = self.model.values, {}
+            for role, file in self.model.files_in_use():
+                path = _resolved_user_path(file, base_dir=values.base_dir)
+                try:
+                    found = path.stat()
+                    stamp = (found.st_mtime_ns, found.st_size) if role in ("base", "surface") else ("there",)
+                except OSError:
+                    stamp = None
+                stamps.setdefault(str(path), stamp)
+            return stamps
 
-        def _read_body_files_again(self) -> None:
-            if self.body_files_changed() and not self.job_is_running():
+        def files_changed(self) -> bool:
+            """Whether the body's response or mesh was saved again under the same name since it was read.
+
+            Also if a file is still to be read, because it was missing or another program was using it.
+            """
+
+            return self._a_file_is_in_use or any(
+                stamp and self._known_files.get(path, stamp) != stamp for path, stamp in self._file_stamps().items())
+
+        def _read_files_again(self) -> None:
+            if self.files_changed() and not self.job_is_running():
                 self._known_files = self._file_stamps()
                 modified = self._recipe_dirty
                 self._base_path_changed()
@@ -2906,7 +2914,10 @@ if GUI_AVAILABLE:
 
         @Slot(str)
         def _operation_failed(self, text: str) -> None:
-            if self._active_kind == "discover":
+            self._keep_status = False           # what is told now goes with the next success
+            if not (self.model.point_dataset_ids or self.model.line_dataset_ids):
+                pass        # no CSV was read yet: the responses that an opened vehicle names stay until one is
+            elif self._active_kind == "discover":
                 changed = False
                 for kind, chosen in (
                     ("point", self.model.values.point_locations_csv),
@@ -2922,11 +2933,11 @@ if GUI_AVAILABLE:
                 # during its operation. Mirror that safe model state into the
                 # mapping tables before readiness is recomputed.
                 self._apply_requirements_to_tables()
-                if self._active_kind in {"preview", "build"}:
-                    self._validated_plan_current = False
-                    self.validation_qa_label.setText(
-                        "The check stopped at the error shown below."
-                    )
+            if self._active_kind in {"preview", "build"}:
+                self._validated_plan_current = False
+                self.validation_qa_label.setText(
+                    "The check stopped at the error shown below."
+                )
             if IN_USE in text:          # a mesh or response is read again at the next return to the window
                 self._known_files = {path: None if Path(path).name in text else stamp
                                      for path, stamp in self._known_files.items()}
