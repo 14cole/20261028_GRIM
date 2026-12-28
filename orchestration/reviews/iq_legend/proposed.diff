@@ -1,0 +1,15 @@
+diff --git a/GRIM_Backend/ui/iq_analysis.py b/GRIM_Backend/ui/iq_analysis.py
+index 42ba6cca..b9c9d876 100644
+--- a/GRIM_Backend/ui/iq_analysis.py
++++ b/GRIM_Backend/ui/iq_analysis.py
+@@ -611,6 +611,10 @@ class IQController:
+         """Show the legend, or keep how it is to look for when the Legend button is switched on."""
+         ax._grim_legend_from = 1
+         options = ax._grim_legend_options = {"fontsize": "small"}
++        if ax is self.iq_axes:
++            # The layout moves this legend beside the plot. Matplotlib's own search for the best place takes minutes
++            # where the guide circles are far larger than the plot, as for runs that are almost equal.
++            options["loc"] = "upper right"
+         if ax is self.iq_axes and self.mode in {"iq", "iq_compare", "iq_repeat"}:
+             head = legend_head(shared_and_own(tuple(self._labels))[0])
+             options.update(title=head, title_fontsize="small", alignment="left")

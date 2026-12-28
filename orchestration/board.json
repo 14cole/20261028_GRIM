@@ -2123,7 +2123,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "5813c4b3354c0af1bc407de0291994623c401f39",
       "state": "In review",
-      "next": "Right in all checks. It waits for the corrections of UPD-153 to 155, as they are on one branch",
+      "next": "Right in all checks. It goes into main together with UPD-153 to 156, as they are on one branch",
       "comment": 8132317677,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     },
@@ -2163,7 +2163,7 @@
       "branch": "claude/youthful-gates-63eksi",
       "sha": "f9a27bfba28325c2a18c01a9f52d470f6d117d8c",
       "state": "In review",
-      "next": "Right in all checks. It waits for the corrections of UPD-153 to 155, as they are on one branch",
+      "next": "Right in all checks. It goes into main together with UPD-153 to 156, as they are on one branch",
       "comment": 8131708961,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     },
@@ -2187,10 +2187,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly: a fin without thickness has two sides",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "4ba2418e150dca9bd7a231504e0c00472874b88d",
-      "state": "Changes requested",
-      "next": "Right on a rocket with fins and for saved vehicles. Four small gaps, one of them with a wrong result: a tried correction is in [the review folder](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-153)",
-      "comment": 8132317447,
+      "sha": "4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0",
+      "state": "In review",
+      "next": "Corrected as asked, now being checked again on Linux and Windows",
+      "comment": 8135248666,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     },
     {
@@ -2199,10 +2199,10 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly and PO Solver: way back from Checks and options, mesh normals to see, shadowing by default, examples",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "9068b682c3c8039be8fed9e978927c528c782e54",
-      "state": "Changes requested",
-      "next": "Right in the window, in the script and in both examples. One fault in the view of the normals and an older one: a tried correction is in [the review folder](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-154)",
-      "comment": 8132710875,
+      "sha": "4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0",
+      "state": "In review",
+      "next": "Corrected as asked, now being checked again on Linux and Windows",
+      "comment": 8135248666,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     },
     {
@@ -2211,10 +2211,22 @@
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "title": "Assembly: says when GHOST solved a part lying on its side, and offers to stand it up",
       "branch": "claude/youthful-gates-63eksi",
-      "sha": "c1287cfb0cf6d0a95a40acc6fd0be96b7cf68f08",
-      "state": "Changes requested",
-      "next": "Right against exact fields and a GHOST solve. A part that Phase Center moved off its axis is built in the wrong place, and three small points: a tried correction is in [the review folder](https://github.com/14cole/20261028_GRIM/tree/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-155)",
-      "comment": 8133422967,
+      "sha": "4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0",
+      "state": "In review",
+      "next": "Corrected as asked, now being checked again on Linux and Windows",
+      "comment": 8135248666,
+      "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
+    },
+    {
+      "id": "UPD-156",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "PO Solver and GHOST's round-body solver: faster, same results",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "932efc1a3feee05b4240ff10c3e3fec5c3aaf854",
+      "state": "In review",
+      "next": "The solver results are the same as before. Now being checked on Windows and in the window",
+      "comment": 8134715810,
       "base": "408cc131cf4910b4d196eafdac3151a6afd57884"
     }
   ],
@@ -2462,7 +2474,9 @@
     8132317447,
     8132317677,
     8132710875,
-    8133422967
+    8133422967,
+    8134715810,
+    8135248666
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

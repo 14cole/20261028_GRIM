@@ -1,6 +1,6 @@
 """Does a faster PO solver or a faster round-body solver still give the same fields?
 
-    same_fields.py solve CHECKOUT OUT [po] [bor] [large] [ONLY=text]      every case of these kinds, OUT/KIND/CASE.npz with its fields and seconds
+    same_fields.py solve CHECKOUT OUT [po] [bor] [round] [large] [ONLY=text]      every case of these kinds, OUT/KIND/CASE.npz with its fields and seconds
     same_fields.py compare OLD NEW                                        the largest difference as a part of the peak, and the seconds
 
 po      bodies with corners, a channel, two ducts, an aircraft, a finned rocket, plates close together, sheets, loose triangles; bare, coated,
@@ -8,6 +8,8 @@ po      bodies with corners, a channel, two ducts, an aircraft, a finned rocket,
 bor     round bodies with straight tubes, where equal integrals can be used again, and with everything that is nearly a tube and must not be
         taken for one: pieces of unequal length, a radius that changes a little, steps, grooves, a tube in a tube, coats, a dielectric rod,
         a surface impedance. Every body is solved for aspects from end to end
+round   meshes in single precision whose round body GHOST solves: tilted, far from the origin, many rings, rings that differ by rounding or
+        a little more, a little wider at one end, coated in the middle with a step of any height
 large   one case of each solver that takes a minute or more, for the time
 
 No reference is needed: the version before is one, and probe_bor.py and the reviews of UPD-045 and 053 hold the exact ones.
@@ -149,6 +151,58 @@ def po_cases():
     yield 'rocket, its body by GHOST', small, 'meters', [3.], dict(azimuths_deg=np.arange(0., 360., 45.), elevations_deg=[0., 25.]), dict(round_body=True)
 
 
+def round_cases():
+    """Bodies whose round part GHOST solves, as a mesh in single precision has them: tilted, far away, almost straight, stepped, coated."""
+    from rocket import rocket, spun
+    small = np.concatenate(list(rocket(.4).values())) * .4
+    grid = dict(azimuths_deg=np.arange(0., 360., 20.), elevations_deg=[0., 35.])
+
+    def tilted(points, angles=(20., 35., 10.)):
+        a, b, c = np.radians(angles)
+        turn = np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
+        turn = np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]]) @ turn
+        return points @ (np.array([[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]]) @ turn).T
+
+    def turned(profile, sides=96):
+        turn = 2 * np.pi * (np.arange(sides) + .5) / sides
+        ring = np.array([np.column_stack([radius * np.cos(turn), radius * np.sin(turn), np.full(sides, z)]) for radius, z in profile])
+        a, b = ring[:-1], ring[1:]
+        c, d = np.roll(b, -1, axis=1), np.roll(a, -1, axis=1)
+        mesh = np.concatenate([np.stack([a, b, c], 2).reshape(-1, 3, 3), np.stack([a, c, d], 2).reshape(-1, 3, 3)])
+        area = np.linalg.norm(np.cross(mesh[:, 1] - mesh[:, 0], mesh[:, 2] - mesh[:, 0]), axis=1)
+        return mesh[area > 1e-10 * area.max()]
+
+    nose = [(.05 * math.sin(t), .25 + .1 * math.cos(t)) for t in np.linspace(0, np.pi / 2, 13)]
+    nose[0] = (0., .35)
+    rings = [(.05, z) for z in np.linspace(.2, -.3, 11)]
+    end = [(0., -.3)]
+    yield 'rocket', small, 'meters', [3.], grid, dict(round_body=True)
+    yield 'rocket, tilted', tilted(small), 'meters', [3.], grid, dict(round_body=True)
+    yield 'rocket, tilted, 20 m away', tilted(small) + [20., -8., 5.], 'meters', [3.], grid, dict(round_body=True)
+    yield 'rocket, another turn', spun(small, .4), 'meters', [1., 5.], grid, dict(round_body=True)
+    yield 'tube with many rings', turned(nose + rings + end), 'meters', [2., 6.], grid, dict(round_body=True)
+    yield 'tube with many rings, tilted', tilted(turned(nose + rings + end)), 'meters', [2., 6.], grid, dict(round_body=True)
+    draw = np.random.default_rng(7)
+    for size in (1e-6, 5e-6, 2e-5, 1e-4):       # the wavelength is 50 mm, and lines are straight within 5e-6 m
+        rough = [(r + draw.uniform(-size, size), z) for r, z in rings]
+        yield f'rings that differ by {size:g} m', turned(nose + rough + end), 'meters', [6.], grid, dict(round_body=True)
+    for size in (2e-6, 1e-5, 1e-4, 1e-3):
+        cone = [(r + size * (.2 - z) / .5, z) for r, z in rings]
+        yield f'{size:g} m wider at the end', turned(nose + cone + end), 'meters', [6.], grid, dict(round_body=True)
+    coat = impedance_file('coat', 90 + 60j, 300 + 40j, 150 - 80j)
+    for step in (0., 2e-6, 1e-4, 2e-3):         # a coat in the middle, whose edge is a step this high
+        with_coat = [(.05, .2), (.05, .1), (.05 + step, .1), (.05 + step, -.1), (.05, -.1), (.05, -.3)]
+        mesh = turned(nose + [p for k, p in enumerate(with_coat) if not k or p != with_coat[k - 1]] + end)
+        middle = mesh.mean(axis=1)
+        yield f'coated in the middle, a step of {step:g} m', mesh, 'meters', [6.], grid, dict(round_body=True, coating=coat, coated_area=write_stl(f'area{step:g}', mesh[np.abs(middle[:, 2]) < .1000001]))
+    # the faces of the steps have a skin of their own
+    for step in (2e-6, 1e-4):
+        with_coat = [(.05, .2), (.05, .1), (.05 + step, .1), (.05 + step, -.1), (.05, -.1), (.05, -.3)]
+        mesh = turned(nose + with_coat + end)
+        yield f'only the faces of steps of {step:g} m coated', mesh, 'meters', [6.], grid, dict(
+            round_body=True, coating=coat, coated_area=write_stl(f'faces{step:g}', mesh[np.ptp(mesh[..., 2], axis=1) < 1e-9][:-96]))
+
+
 def po(name, mesh, units, frequencies, grid, options):
     from GRIM_Backend.po.calculation.mesh_estimate import estimate_body_from_mesh
     source = write_stl('mesh', mesh)
@@ -239,10 +293,10 @@ def large_cases():
 print(f'{TREE.name}: {KINDS}', flush=True)
 for kind in KINDS:
     (OUT / kind).mkdir(parents=True, exist_ok=True)
-    for case in {'po': po_cases, 'bor': bor_cases, 'large': large_cases}[kind]():
+    for case in {'po': po_cases, 'bor': bor_cases, 'round': round_cases, 'large': large_cases}[kind]():
         if ONLY not in case[0]:
             continue
-        run, arguments = (case[1], (case[0], *case[2])) if kind == 'large' else ({'po': po, 'bor': bor}[kind], case)
+        run, arguments = (case[1], (case[0], *case[2])) if kind == 'large' else (bor if kind == 'bor' else po, case)
         try:
             field, seconds, said = run(*arguments)
             np.savez(OUT / kind / f"{case[0].replace(':', '')}.npz", field=field, seconds=seconds, said=said)
