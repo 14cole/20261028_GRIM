@@ -12,6 +12,7 @@ mesh       the mesh exported again under the same name: what the 3-D view shows,
 said       the texts of the bar and of the line below it through a check, a build, a canceled and a failed one, New vehicle and a saved vehicle
 many=N     N points in the tables: how long it takes
 random=N   N random actions; after each the texts, the buttons and the view have to fit the vehicle
+low        Checks and options with everything open in low and narrow windows: nothing cut, each control can be scrolled into view
 """
 import os
 import sys
@@ -23,7 +24,7 @@ HERE_160 = Path(__file__).resolve().parent
 __file__ = str(HERE_160.parent / 'UPD-154' / 'in_window.py')
 exec(compile(Path(__file__).read_text(encoding='utf-8').split('\nfor part_154 in mine_154:')[0], __file__, 'exec'), globals())
 from PySide6.QtCore import QEvent
-from PySide6.QtWidgets import QAbstractButton, QGroupBox, QLineEdit, QTableWidget, QToolButton, QTreeWidget, QWidget
+from PySide6.QtWidgets import QAbstractButton, QGroupBox, QLineEdit, QScrollArea, QTableWidget, QToolButton, QTreeWidget, QWidget
 from GRIM_Backend.assembly.model import UNIT_SCALE_M
 
 NEW = hasattr(panel, 'tolerance_section')           # the version with everything else under Advanced
@@ -575,6 +576,51 @@ def fits_160():
     return wrong_
 
 
+def low_():
+    """Every section open at the sizes of small screens. A text may only be cut where the user chose it (names of files)."""
+    example_vehicle(); check_160()
+    for size in ((1920, 1000), (1366, 700), (1280, 650), (1110, 650)):
+        window.resize(*size); settle()
+        if not panel.back_button.isVisible():
+            click(panel.review_button)
+        for section in (panel.advanced_section, *sections_160()):
+            if section.isVisibleTo(review_page.widget()) and not section.header.isChecked():
+                section.header.setChecked(True); p.pump()
+        settle()
+        across = review_page.horizontalScrollBar().maximum()
+        cut, hidden, count = [], [], 0
+        for each in review_page.widget().findChildren(QWidget):
+            if not each.isVisibleTo(review_page.widget()) or not each.width():
+                continue
+            if isinstance(each, (QPushButton, QToolButton, QCheckBox)) and each.text():
+                need = each.sizeHint().width()
+            elif isinstance(each, QLabel) and each.text() and not each.wordWrap():
+                need = each.fontMetrics().horizontalAdvance(each.text())
+            elif isinstance(each, QLabel) and each.text():
+                need = 0 if each.height() >= each.heightForWidth(each.width()) else 9999
+            elif isinstance(each, (QLineEdit, QTableWidget, QTreeWidget)):
+                need = 0
+            else:
+                continue
+            count += 1
+            if need > each.width():
+                cut.append((type(each).__name__, getattr(each, 'text', str)()[:50], need, each.width()))
+            outer = each.parentWidget()
+            while outer is not None:                            # in a low window the left side as a whole scrolls, too
+                if isinstance(outer, QScrollArea):
+                    outer.ensureWidgetVisible(each, 0, 0); p.pump()
+                outer = outer.parentWidget()
+            if each.visibleRegion().isEmpty():
+                hidden.append((type(each).__name__, getattr(each, 'text', str)()[:50]))
+        review_page.verticalScrollBar().setValue(0); p.pump()
+        fits = window.width() <= size[0] and window.height() <= size[1]
+        say(fits and not across and not cut and not hidden, f'{size[0]} x {size[1]}: the window is {window.width()} x {window.height()}, {count} controls and texts, page {review_page.viewport().height()} of {review_page.widget().height()} px high; '
+            f'to scroll sideways {across} px; cut {cut}; never in view {hidden}')
+        picture(f'8_{size[0]}x{size[1]}_top')
+        review_page.verticalScrollBar().setValue(review_page.verticalScrollBar().maximum()); p.pump()
+        picture(f'8_{size[0]}x{size[1]}_end')
+
+
 def random_160(number):
     chance = random.Random(int(os.environ.get('SEED', '1')))
     place = example_vehicle()
@@ -681,7 +727,7 @@ def random_160(number):
     say(not faults, f'{sum(done.values())} random actions, SEED={os.environ.get("SEED", "1")}: {len(faults)} faults')
 
 
-ALL_160 = dict(page=page_, rows=rows_, lead=lead_, again=again_, mesh=mesh_, said=said_, many=many_, random=random_160)
+ALL_160 = dict(page=page_, rows=rows_, lead=lead_, again=again_, mesh=mesh_, said=said_, many=many_, random=random_160, low=low_)
 for part_160 in mine_160:
     name_160, _, count_160 = part_160.partition('=')
     begin_160 = time.perf_counter()

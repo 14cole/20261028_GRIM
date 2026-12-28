@@ -247,6 +247,8 @@ with redirect_stderr(stderr):
             for elevation in ('0', '0, 5', '0, 10')[:3 - number]:
                 enter(page, 'elevations_deg', elevation); solve(wait=False)
         pause(120, lambda: not page.job_is_running())
+        for run in page.runs.runs:                                                                 # a run that is done is plotted alone since UPD-100
+            set_box(page, run)
         plotted = [run for run in page.runs.runs if run.plotted]
         with Pulse() as pulse:
             for x in np.linspace(5, 355, 120):

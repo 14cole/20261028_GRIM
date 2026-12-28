@@ -358,9 +358,10 @@ def random_(number):
 
 
 def share():
-    """How much of the 3-D view is blue and how much is red, without the key."""
+    """How much of the 3-D view is blue and how much is red, without the key and the label in the corner."""
     canvas_154.draw()
     picture_ = np.asarray(canvas_154.buffer_rgba())[..., :3].astype(int)
+    picture_[:45, :300] = 0                                     # "OUT OF DATE" is written in orange
     key = canvas_154._normals_key
     if key is not None:
         box = key.get_window_extent(canvas_154.get_renderer())

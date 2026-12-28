@@ -1,3 +1,35 @@
+diff --git a/GRIM_Backend/docs/PO_SOLVER.md b/GRIM_Backend/docs/PO_SOLVER.md
+index 3e43ce3c..de8b1a8f 100644
+--- a/GRIM_Backend/docs/PO_SOLVER.md
++++ b/GRIM_Backend/docs/PO_SOLVER.md
+@@ -100,8 +100,8 @@ They count in the axes of the mesh, as in SENTRi and other solvers that are run
+ 
+ Elevation counts up from the horizon, SENTRi's theta down from +z. To compare the two in Plotting,
+ use **SENTRi El→GRIM** on the SENTRi file. GHOST's bodies of revolution count azimuth from the
+-nose instead: add 90 to theirs with **Shift** before you compare. Assembly takes +y as the
+-nose, as for every mesh.
++nose instead: add 90 to theirs with **Shift** before you compare. Assembly uses the axes of
++the mesh as well, so a result fits its mesh there without a turn.
+ 
+ The file holds VV, HH and VH with their phase,
+ and is an ordinary `.grim` response. It says that it was solved from a mesh, with which
+diff --git a/GRIM_Backend/docs/PO_SOLVER_METHOD.md b/GRIM_Backend/docs/PO_SOLVER_METHOD.md
+index 53995751..eaab5aac 100644
+--- a/GRIM_Backend/docs/PO_SOLVER_METHOD.md
++++ b/GRIM_Backend/docs/PO_SOLVER_METHOD.md
+@@ -236,9 +236,9 @@ diffraction of concave edges and of reflected rays at edges are not included. Th
+ marked in `component_provenance_json` with the mesh's hash and units, the number of bounces
+ and whether these are all, the name and hash of the coating file and of the mesh of the
+ coated area with its share of the skin, or of the coating file of each block, the warnings,
+-the azimuth of the nose (`nose_azimuth_deg`: 90, as the azimuth counts from CAD +x toward
+-+y; the first files counted from the nose), and a hash of the response. While that hash
+-fits, the nose is known to be there.
++the azimuth of CAD +y (`nose_azimuth_deg`: 90, as the azimuth counts from CAD +x toward
+++y), and a hash of the response. While that hash fits, Assembly takes the axes of the file
++from there.
+ 
+ ## Round body
+ 
 diff --git a/GRIM_Backend/po/runs.py b/GRIM_Backend/po/runs.py
 index 2aa409e0..5dedc9fc 100644
 --- a/GRIM_Backend/po/runs.py
@@ -55,7 +87,7 @@ index 3bb4ece0..2cce04f3 100644
          page.setObjectName("poSolverSide")
          column = QVBoxLayout(page)
 diff --git a/GRIM_Backend/tests/test_po_solver.py b/GRIM_Backend/tests/test_po_solver.py
-index 2ebfe9e0..51a89153 100644
+index 2ebfe9e0..e191664a 100644
 --- a/GRIM_Backend/tests/test_po_solver.py
 +++ b/GRIM_Backend/tests/test_po_solver.py
 @@ -1177,7 +1177,8 @@ class PoSolver(BuildFiles):
@@ -83,13 +115,31 @@ index 2ebfe9e0..51a89153 100644
  
      def test_a_material_keeps_its_color(self):
          page, listed = self.page, self.page.materials
-@@ -2160,7 +2165,8 @@ class PoSolver(BuildFiles):
+@@ -2143,13 +2148,14 @@ class PoSolver(BuildFiles):
+         self.enter()
+         self.app.processEvents()
+         self.assertFalse(page.runs.isVisible())
+-        whole = page.canvas.width()             # the shape has the room of the list until there is a run
++        whole, width = page.canvas.width(), page.width()        # the shape has the room of the list until there is a run
+         self.solve()
+         for _again in range(4):
+             self.app.processEvents()
+-        shape, runs, plot = map(place, (page.canvas, page.runs, page.plot))
++        shape, runs, rays, plot = map(place, (page.canvas, page.runs, page.bounce_row, page.plot))
+         self.assertLess(shape.right(), runs.left())
+-        self.assertLess(max(shape.bottom(), runs.bottom()), plot.top())
++        # The entries for the rays stand below both: beside the list, the tab is wider than a small laptop.
++        self.assertTrue(max(shape.bottom(), runs.bottom()) < rays.top() < rays.bottom() < plot.top())
+         self.assertTrue(plot.left() < shape.right() and plot.right() > runs.left())     # below both
+         self.assertLess(shape.width(), 0.6 * whole)
+         # The entries need not share their height with the list: Solve stands right below them.
+@@ -2160,7 +2166,8 @@ class PoSolver(BuildFiles):
          page.runs.remove_button.click()
          for _again in range(4):
              self.app.processEvents()
 -        self.assertEqual((page.runs.isVisible(), page.canvas.width()), (False, whole))
-+        # Wide letters make the page wider for the list, and it stays so.
-+        self.assertEqual((page.runs.isVisible(), page.canvas.width()), (False, whole + page.width() - 1350))
++        # Wide letters may have made the page wider for the list, and it stays so.
++        self.assertEqual((page.runs.isVisible(), page.canvas.width()), (False, whole + page.width() - width))
  
      def test_a_run_with_one_look_can_be_seen_beside_others(self):
          page, plot = self.page, self.page.plot
