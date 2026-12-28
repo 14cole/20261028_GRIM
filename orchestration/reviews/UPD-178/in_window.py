@@ -483,7 +483,7 @@ if 'guide' in wanted and not before:
 if 'close' in wanted:
     with part('close'):
         stack(*FIRST)
-        gui.output_var.set('changed.csv')
+        gui.f_stop_var.set('17.25')                          # the name of an export does not count as a change
         questions = []
         from PySide6.QtWidgets import QMessageBox
         QMessageBox.warning = staticmethod(lambda parent=None, title='', text='', *rest, **named: (questions.append(f'{title}: {text}'), QMessageBox.StandardButton.Cancel)[1])
