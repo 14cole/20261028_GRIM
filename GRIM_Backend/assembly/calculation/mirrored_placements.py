@@ -3,6 +3,7 @@
 A mirror image is a row like those of the placement CSV, so every check of a
 placement covers it too. A placement gets none where the CSV already holds it:
 one on the plane between is its own image, and some files list both sides.
+On a sheet that lies in that plane the image is on the other side of the sheet.
 A line can also be read with the left and right of its 2-D drawing swapped.
 """
 
@@ -21,6 +22,10 @@ NEAR_ITSELF_M = 0.01
 # Of a line's length: below it lines cross, above it they run on top of each other.
 _CROSSING = 0.05
 _SMOOTH_TURN = np.deg2rad(45.0)
+# The cosine between the outward directions of two sides. Those at the same place count as the two
+# sides of a sheet if they are clearly more than a right angle apart. A feature on the mirror plane
+# may be at the edge of a thin solid fin as well, which has one, so there they must be opposite.
+_TWO_SIDES, _OPPOSITE = -0.1, -0.9999
 
 
 def mirror_axes(settings):
@@ -62,13 +67,24 @@ def _same_place(rows):
     return SAME_PLACE * max(abs(row[axis + end]) for row in rows for end in ends for axis in "xyz")
 
 
+def _outward(rows):
+    """The directions out of the skin: of points, or halfway along the segments of lines."""
+    if "nx" in rows[0]:
+        found = np.array([[row["nx"], row["ny"], row["nz"]] for row in rows], float)
+    else:
+        found = np.array([[row[f"n1{axis}"] + row[f"n2{axis}"] for axis in "xyz"] for row in rows], float)
+    return found / np.maximum(np.linalg.norm(found, axis=1), 1e-300)[:, None]
+
+
 def _lines(rows):
-    """{line_id: (dataset_id, its segments (n, 2, 3))}"""
+    """{line_id: (dataset_id, its segments (n, 2, 3), their outward directions (n, 3))}"""
     found = {}
-    for row in rows:
-        found.setdefault(str(row["line_id"]), (str(row["dataset_id"]), []))[1].append(
-            [[row["x1"], row["y1"], row["z1"]], [row["x2"], row["y2"], row["z2"]]])
-    return {key: (dataset, np.array(segments, float)) for key, (dataset, segments) in found.items()}
+    for row, outward in zip(rows, _outward(rows) if rows else ()):
+        _dataset, segments, sides = found.setdefault(str(row["line_id"]), (str(row["dataset_id"]), [], []))
+        segments.append([[row["x1"], row["y1"], row["z1"]], [row["x2"], row["y2"], row["z2"]]])
+        sides.append(outward)
+    return {key: (dataset, np.array(segments, float), np.array(sides))
+            for key, (dataset, segments, sides) in found.items()}
 
 
 def _facet_height(path):
@@ -85,12 +101,12 @@ def _facet_height(path):
     return float(np.max(0.5 * longest * np.tan(turn / 4.0), initial=0.0))
 
 
-def other_side(outward, other):
+def other_side(outward, other, limit=_TWO_SIDES):
     """Whether two outward directions belong to the two sides of a sheet, not to one skin or its corner."""
-    return np.sum(np.multiply(outward, other), axis=-1) < -0.1
+    return np.sum(np.multiply(outward, other), axis=-1) < limit
 
 
-def _near(points, segments, distance, outward=None):
+def _near(points, segments, distance, outward=None, limit=_OPPOSITE):
     """Which points lie within a distance of any of the segments.
 
     ``outward`` holds the directions out of the skin at the points and at the segments. A segment on
@@ -110,7 +126,7 @@ def _near(points, segments, distance, outward=None):
         part = np.clip(np.sum(offset * way, axis=1) / square[segment], 0.0, 1.0)
         near = np.linalg.norm(offset - part[:, None] * way, axis=1) <= distance
         if outward is not None:
-            near &= ~other_side(outward[0][point], outward[1][segment])
+            near &= ~other_side(outward[0][point], outward[1][segment], limit)
         found[point[near]] = True
     return found
 
@@ -121,6 +137,11 @@ def _spots(path):
     along = (path[:, 1] - path[:, 0])[:, None]
     return np.concatenate([
         (path[:, 0, None] + along * fractions[:, None]).reshape(-1, 3), [path[0, 0], path[-1, 1]]])
+
+
+def _of_spots(sides):
+    """The outward directions at the ``_spots`` of a line, from those of its segments."""
+    return np.concatenate([np.repeat(sides, 8, axis=0), sides[[0, -1]]])
 
 
 def line_there_already(paths, others, outward=None):
@@ -134,9 +155,8 @@ def line_there_already(paths, others, outward=None):
     same = SAME_PLACE * max(np.abs(path).max() for path in (*paths, *others))
 
     def runs_along(path, other, sides=None):
-        if sides:
-            sides = np.concatenate([np.repeat(sides[0], 8, axis=0), sides[0][[0, -1]]]), sides[1]
-        return _near(_spots(path), other, same, sides).all()
+        return _near(
+            _spots(path), other, same, sides and (_of_spots(sides[0]), sides[1]), _TWO_SIDES).all()
 
     low, high = (np.array([side(path, axis=(0, 1)) for path in others]) for side in (np.min, np.max))
     for index, path in enumerate(paths):
@@ -156,14 +176,14 @@ def _line_images(rows, same, axis):
     lines = _lines(rows)
     if not lines:
         return set(), ()
-    boxes = {key: (path.min(axis=(0, 1)), path.max(axis=(0, 1))) for key, (_d, path) in lines.items()}
+    boxes = {key: (path.min(axis=(0, 1)), path.max(axis=(0, 1))) for key, (_d, path, _out) in lines.items()}
     keys = list(lines)
     low, high = (np.array([boxes[key][side] for key in keys]) for side in (0, 1))
     datasets = np.array([lines[key][0] for key in keys])
     missing, covered = set(), []
     signs, across = _signs(axis), MIRROR_AXES.index(axis)
-    for key, (dataset, path) in lines.items():
-        image = path * signs
+    for key, (dataset, path, outward) in lines.items():
+        image, out = path * signs, _of_spots(outward * signs)
         height = _facet_height(path)
         reach = same + 2.0 * height
         bottom, top = image.min(axis=(0, 1)) - reach, image.max(axis=(0, 1)) + reach
@@ -174,16 +194,17 @@ def _line_images(rows, same, axis):
         weights = np.r_[np.repeat(np.linalg.norm(image[:, 1] - image[:, 0], axis=1), 8), 0.0, 0.0]
         there = np.zeros(len(points), bool)
         if beside:
-            there = _near(points, np.concatenate([lines[other][1] for other in beside]), same)
+            there = _near(points, np.concatenate([lines[other][1] for other in beside]), same,
+                          (out, np.concatenate([lines[other][2] for other in beside])))
         closed = np.linalg.norm(ends[1] - ends[0]) <= same
         for other in beside:
             if there.all():
                 break
-            twin = lines[other][1]
+            _dataset, twin, twin_out = lines[other]
             twin_ends = np.array([twin[0, 0], twin[-1, 1]])
             meets = closed or np.linalg.norm(
                 ends[:, None] - twin_ends, axis=2).min(axis=1).max() <= same
-            if meets and _near(points, twin, same + height + _facet_height(twin)).all():
+            if meets and _near(points, twin, same + height + _facet_height(twin), (out, twin_out)).all():
                 there[:] = True
         if there.all():
             continue
@@ -194,19 +215,31 @@ def _line_images(rows, same, axis):
     return missing, tuple(covered)
 
 
+def _taken(tree, tree_sides, places, sides, same):
+    """Which places have one of the tree's points, unless it is on the other side of a sheet."""
+    distance, nearest = tree.query(places)
+    found = distance <= same
+    # Several can be at one place.
+    for index in np.flatnonzero(found)[other_side(sides[found], tree_sides[nearest[found]], _OPPOSITE)]:
+        there = tree.query_ball_point(places[index], same)
+        found[index] = not other_side(sides[index], tree_sides[there], _OPPOSITE).all()
+    return found
+
+
 def _point_images(rows, same, axis):
     from scipy.spatial import cKDTree
 
     if not rows:
         return set()
     places = np.array([[row["x"], row["y"], row["z"]] for row in rows], float)
+    outward, signs = _outward(rows), _signs(axis)
     datasets = np.array([str(row["dataset_id"]) for row in rows])
     missing = set()
     for dataset in dict.fromkeys(datasets):
         members = np.flatnonzero(datasets == dataset)
-        tree = cKDTree(places[members])
-        distance, _nearest = tree.query(places[members] * _signs(axis))
-        missing.update(str(rows[index]["placement_id"]) for index in members[distance > same])
+        there = _taken(cKDTree(places[members]), outward[members],
+                       places[members] * signs, outward[members] * signs, same)
+        missing.update(str(rows[index]["placement_id"]) for index in members[~there])
     return missing
 
 
@@ -311,10 +344,12 @@ def image_questions(rows, kind, scale):
         if "_mirror_of" in row:
             images.setdefault(str(row[key]), []).append(index)
             images_of[str(row[key])] = str(row["_mirror_of"])
-    questions, near = [], {}
+    questions, near, outward = [], {}, _outward(rows)
     for name, members in images.items():
         axis = rows[members[0]]["_mirror_axis"]
-        if 2.0 * np.abs(ends[members][..., MIRROR_AXES.index(axis)]).max() * scale < NEAR_ITSELF_M:
+        # The image of what is on a fin's side is on the other side, however thin the fin is.
+        if 2.0 * np.abs(ends[members][..., MIRROR_AXES.index(axis)]).max() * scale < NEAR_ITSELF_M and not other_side(
+                outward[members], outward[members] * _signs(axis), _OPPOSITE).all():
             near[images_of[name]] = axis
     for axis in dict.fromkeys(near.values()):
         names = [name for name in near if near[name] == axis]
@@ -332,16 +367,17 @@ def image_questions(rows, kind, scale):
         drawn, mirrored = (np.flatnonzero((datasets == dataset) & which) for which in (placed, ~placed))
         spots = np.concatenate([ends[mirrored], places[mirrored, None]], axis=1)
         beside[mirrored] = _near(
-            spots.reshape(-1, 3), ends[drawn], NEAR_ITSELF_M / scale).reshape(-1, 3).all(axis=1)
+            spots.reshape(-1, 3), ends[drawn], NEAR_ITSELF_M / scale,
+            (np.repeat(outward[mirrored], 3, axis=0), outward[drawn])).reshape(-1, 3).all(axis=1)
     taken, doubled, given = {}, {}, {}
     for name, members in images.items():
         dataset = datasets[members[0]]
         if beside[members].all() and images_of[name] not in near:
             given.setdefault(dataset, []).append(images_of[name])
         if dataset not in taken:
-            others = places[placed & (datasets != dataset)]
-            taken[dataset] = cKDTree(others) if len(others) else None
-        if taken[dataset] is not None and np.all(taken[dataset].query(places[members])[0] <= same):
+            others = placed & (datasets != dataset)
+            taken[dataset] = (cKDTree(places[others]), outward[others]) if others.any() else None
+        if taken[dataset] and _taken(*taken[dataset], places[members], outward[members], same).all():
             doubled.setdefault(dataset, []).append(images_of[name])
     for dataset, names in given.items():
         questions.append(

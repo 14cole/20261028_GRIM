@@ -250,6 +250,8 @@ class TriangleSurface:
     Closed pieces that are drawn inside out are turned, so their normals point outward.
     ``flip_normals`` is for open pieces, which cannot tell which side is out.
     ``turned_count`` is the number of triangles that no longer face the way they were drawn.
+    An open piece can be a sheet, such as a fin without thickness. Both of its sides are out, however
+    many of them are drawn. ``open_piece`` is the number of the open piece of each triangle, or -1.
     """
 
     def __init__(self, triangles, *, flip_normals=False):
@@ -258,7 +260,7 @@ class TriangleSurface:
             raise ValueError("triangles must have shape (n, 3, 3).")
         if len(self.triangles) == 0 or not np.all(np.isfinite(self.triangles)):
             raise ValueError("triangle surface must be finite and nonempty.")
-        turn = self._turned_outward(self.triangles, bool(flip_normals))
+        turn, self.open_piece = self._turned_outward(self.triangles, bool(flip_normals))
         self.turned_count = int(np.count_nonzero(turn))
         if turn.any():
             self.triangles = self.triangles.copy()
@@ -276,21 +278,32 @@ class TriangleSurface:
             raise ValueError("No triangle of the surface has an area.")
         if not solid.all():
             self.triangles, raw, magnitude = self.triangles[solid], raw[solid], magnitude[solid]
+            self.open_piece = self.open_piece[solid]
         self.face_normals = raw / magnitude[:, None]
         self.centroids = np.mean(self.triangles, axis=1)
         from scipy.spatial import cKDTree
         self._centroid_tree = cKDTree(self.centroids)
         self._box_tree = TriangleTree(self.triangles)
         self._topology_report = None
+        self._sheets = {-1: False}
+
+    def _on_a_sheet(self, faces):
+        """Which of these triangles belong to a sheet."""
+        from GRIM_Backend.geometry.orientation import is_sheet
+
+        pieces = self.open_piece[faces].tolist()
+        for piece in set(pieces) - set(self._sheets):
+            self._sheets[piece] = is_sheet(self.triangles[self.open_piece == piece])
+        return np.array([self._sheets[piece] for piece in pieces], bool)
 
     @staticmethod
     def _turned_outward(triangles, flip):
-        """Which triangles to turn for normals that point outward."""
+        """Which triangles to turn for normals that point outward, and the open piece of each, or -1."""
         from GRIM_Backend.geometry.orientation import (
             outside, same_corners, shared_faces, welded,
         )
 
-        turn = np.full(len(triangles), flip)
+        turn, piece = np.full(len(triangles), flip), np.full(len(triangles), -1)
         size = float(np.ptp(triangles.reshape(-1, 3), axis=0).max())
         corner = welded(triangles, size)
         sliver = ((corner[:, 0] == corner[:, 1]) | (corner[:, 1] == corner[:, 2])
@@ -298,7 +311,7 @@ class TriangleSurface:
         whole = np.flatnonzero(~sliver)
         whole = whole[~shared_faces(triangles[whole], corner[whole])]
         if not len(whole):
-            return turn
+            return turn, piece
         # What is drawn twice turns with the first one of its kind.
         number, way = same_corners(corner[whole])
         first, kind = np.unique(2 * number + way, return_index=True, return_inverse=True)[1:]
@@ -306,13 +319,14 @@ class TriangleSurface:
         try:
             found = outside(triangles[once], corner[once], flip_open=flip)
         except ValueError:          # no side is out: leave it as drawn, for the report
-            return turn
+            return turn, piece
         turn[whole] = found.turn[kind.ravel()]
+        piece[whole] = np.where(found.open[found.part], found.part, -1)[kind.ravel()]
         # Slivers thinner than the joining distance turn with a neighbor.
         near = np.full(corner.max() + 1, flip)
         near[corner[whole]] = turn[whole][:, None]
         turn[sliver] = near[corner[sliver, 0]]
-        return turn
+        return turn, piece
 
     @property
     def topology_report(self):
@@ -374,7 +388,8 @@ class TriangleSurface:
         face is the one whose wound normal best aligns with that hint, then the
         nearest one, then the lowest index.  This keeps a line or point
         feature's explicitly supplied outward frame from being rejected merely
-        because triangle storage order owned the tie.
+        because triangle storage order owned the tie.  On a sheet that is drawn
+        from the other side only, the returned normal is that of the hint's side.
         """
         query = np.atleast_2d(np.asarray(points, dtype=float))
         if query.ndim != 2 or query.shape[1] != 3 or not np.all(np.isfinite(query)):
@@ -415,12 +430,16 @@ class TriangleSurface:
             else:
                 alignment = np.einsum("ij,ij->i", self.face_normals[triangle_ids], hints[owners])
                 nearest_squared = np.repeat(minimum, np.diff(first, append=len(owners)))
-                alignment[squared > nearest_squared + tie[owners] ** 2] = -np.inf
+                alignment[np.sqrt(squared) > np.sqrt(nearest_squared) + tie[owners]] = -np.inf
             chosen = np.lexsort((triangle_ids, squared, -alignment, owners))[first]
             distances[points_here] = np.sqrt(minimum)
             nearest[points_here] = closest[chosen]
             indices[points_here] = triangle_ids[chosen]
-        return distances, nearest, self.face_normals[indices], indices
+        normals = self.face_normals[indices]
+        if hints is not None:
+            behind = np.flatnonzero(np.einsum("ij,ij->i", normals, hints) < 0.0)
+            normals[behind[self._on_a_sheet(indices[behind])]] *= -1.0
+        return distances, nearest, normals, indices
 
     @staticmethod
     def _parts(count, size=16384):

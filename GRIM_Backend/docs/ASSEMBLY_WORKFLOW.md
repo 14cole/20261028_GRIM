@@ -236,7 +236,7 @@ x,y,z,angle
   and two across it.
 - The outward direction comes from the surface: on round skin that of the round shape, not that of
   the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
-  edge.
+  edge and on which side of a fin without thickness the part is.
 - On a vertical wall an angle seen from above does not tell up from down, and where the
   surface faces straight along y there is no way toward +y. GRIM says so. Give the direction of +X
   there with the columns `roll_x, roll_y, roll_z`.
@@ -292,7 +292,7 @@ seam,0,10,-4
   first one again, no matter how round the body is.
 - The outward direction comes from the surface: on round skin that of the round shape, not that of
   the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
-  edge.
+  edge and on which side of a fin without thickness the line is.
 - Other columns are left out. A file with three numbers per row needs no names.
 - A line that is on the vehicle already with the same response is not added again, as it would
   count twice.
@@ -381,7 +381,8 @@ other side. A part that stays where it was solved is not mirrored: solve it with
 
 Nothing counts twice. A feature on the plane between, such as x = 0, is its own mirror image and
 stays one, and so does a hatch that is the same on both sides of it. Where the CSV already holds the
-other side, nothing is added.
+other side, nothing is added. A fin at x = 0 that the mesh has as a sheet without thickness has two
+sides there: the image of what is on one side goes on the other.
 
 - The body must be the same on both sides, with its middle at 0: a mirror image is checked like any
   other placement, so the build stops if it is off the skin.

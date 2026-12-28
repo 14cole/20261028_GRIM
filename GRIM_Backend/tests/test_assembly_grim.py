@@ -2493,7 +2493,7 @@ class PanelGuidance(BuildFiles):
     def test_the_two_sides_of_a_sheet_are_two_places(self):
         """A mesh can hold a fin as a sheet without thickness. The CSV says there which side a feature is on."""
         panel = self.panel
-        self.body("body.grim", np.arange(0.0, 360.0, 30.0))
+        body = amplitude(load(self.body("body.grim", np.arange(0.0, 360.0, 30.0), (-40.0, -15.0, 15.0, 40.0))))
         corners = np.array([[-0.2, -0.4, 0.0], [0.2, -0.4, 0.0], [0.2, 0.4, 0.0], [-0.2, 0.4, 0.0]])
         write_stl(self.dir / "sheet.stl", corners[[[0, 1, 2], [0, 2, 3], [0, 2, 1], [0, 3, 2]]])
         self.pick(panel.base_picker, self.dir / "body.grim")
@@ -2514,6 +2514,64 @@ class PanelGuidance(BuildFiles):
             "The line of seam_top.csv is on the vehicle already, with the same response, as seam upper.",
             "latch.grim is at 0.1, 0.1, 0 already, as Latch 2.", "latch.grim is at 0.1, 0.1, 0 already, as Latch."])
         self.assertEqual([part[0] for part in self.parts().values()], ["1", "1 point", "1 point", "1 line", "1 line"])
+        # Mirrored across the plane of the sheet, what is on its one side is on the other side too.
+        def built(name):
+            self.pick(panel.output_picker, self.dir / name)
+            panel.build_button.click()
+            self.wait()
+            self.assertIn("Done", self.next_step)
+            self.assertNotIn("twice", panel.validation_warning_label.text())
+            return amplitude(load(self.dir / name))
+
+        for kind, name in (("point", "Latch"), ("line", "seam_upper")):
+            with self.subTest(kind):
+                for each in ("Latch", "Latch_2", "seam_upper", "seam_lower"):
+                    self.set_checked(each, Qt.CheckState.Checked if each == name else Qt.CheckState.Unchecked)
+                self.wait()
+                one = built(f"one_{kind}.grim") - body
+                panel.show_part(kind, name)
+                panel._change_part_settings(kind, mirror="z")
+                self.wait()
+                self.assertRegex(self.parts()[kind, name][0], "^2 ")
+                wanted = one[:, ::-1] * [1.0, 1.0, -1.0]
+                self.assertGreater(np.abs(wanted - one).max(), 0.1 * np.abs(one).max())
+                np.testing.assert_allclose(
+                    built(f"two_{kind}.grim") - body - one, wanted, atol=1e-5 * np.abs(one).max())
+
+    def test_the_csv_gives_the_side_of_a_sheet(self):
+        """Also of one that the mesh draws from its other side only, and not of the skin of a body."""
+        fin = np.array([[[0.0, -0.4, 0.2], [0.0, 0.4, 0.2], [0.0, 0.4, 0.9]],
+                        [[0.0, -0.4, 0.2], [0.0, 0.4, 0.9], [0.0, -0.4, 0.9]]])
+        with_a_hole = box()[2:] + [-0.2, 0.0, 0.5]
+        for name, side in (("right", 1), ("left", -1), ("none", None)):
+            given = "" if side is None else f",{side},0,0"
+            columns = "x,y,z" + (",nx,ny,nz" if given else "")
+            (self.dir / f"{name}.csv").write_text(f"{columns}\n0.001,-0.2,0.45{given}\n0.001,0.1,0.55{given}\n")
+            for mesh, wanted in ((fin, side or 1), (fin[:, ::-1], side or -1), (with_a_hole, 1)):
+                skin = Skin(TriangleSurface(mesh))
+                line, = (lay_line(each, skin, scale=1.0, limit=0.01) for each in read_lines(self.dir / f"{name}.csv"))
+                np.testing.assert_allclose(line.outward, np.broadcast_to([wanted, 0, 0], line.outward.shape), atol=1e-12)
+                # Above or below it is told from there as well.
+                np.testing.assert_allclose(line.off, 0.001 * wanted, atol=1e-9)
+                if mesh is with_a_hole:
+                    continue
+                points = lay_points(read_points(self.dir / f"{name}.csv"), skin, scale=1.0, limit=0.01)
+                np.testing.assert_allclose(points.outward, [[wanted, 0, 0]] * 2, atol=1e-12)
+                np.testing.assert_allclose(points.off, 0.001 * wanted, atol=1e-9)
+        # On a curved one the points are a little off its flat triangles.
+        x, y = np.meshgrid(np.linspace(0.0, 2.0, 13), [0.0, 1.0], indexing="ij")
+        corner = np.stack([x, y, 0.1 * np.sin(0.5 * np.pi * x)], axis=-1)
+        a, b, c, d = corner[:-1, 0], corner[1:, 0], corner[1:, 1], corner[:-1, 1]
+        fin = np.concatenate([np.stack([a, b, c], axis=1), np.stack([a, c, d], axis=1)])
+        x = np.linspace(0.21, 1.77, 9)
+        points = np.stack([x, 0.2 + 0.3 * x, 0.1 * np.sin(0.5 * np.pi * x)], axis=1)
+        up = np.stack([-0.05 * np.pi * np.cos(0.5 * np.pi * x), 0.0 * x, 1.0 + 0.0 * x], axis=1)
+        up /= np.linalg.norm(up, axis=1)[:, None]
+        for name, mesh in (("above", fin), ("below", fin[:, ::-1]), ("both", np.concatenate([fin, fin[:, ::-1]]))):
+            for side in (1.0, -1.0):
+                with self.subTest(drawn_from=name, side=side):
+                    outward = Skin(TriangleSurface(mesh)).outward(points, side * up, limit=0.01)
+                    self.assertGreater(np.einsum("ij,ij->i", outward, side * up).min(), np.cos(np.radians(2.0)))
 
     def test_a_response_without_a_frequency_of_the_body_is_told_at_once(self):
         """Not only when building. Entering the frequencies that both have settles it."""
@@ -2707,6 +2765,19 @@ class PanelGuidance(BuildFiles):
             self.drop("bolts.csv")
             self.assertEqual((placed()["Latch"][0], placed()["Vents"][0]), ("2 points", "1 point"))
         self.assertEqual((said, list(placed())), ([], ["Latch", "Vents", "edge", "door", "hatch"]))
+        # The number in skin_2.grim is not that of the door's third difference.
+        for name, source in (("wide_gap.grim", "skin_with_gap.grim"), ("skin_2.grim", "skin.grim")):
+            self.rewrite(self.dir / source, name, lambda payload: payload.update(
+                {key: 1.1 * payload[key] for key in ("rcs_amp_real", "rcs_amp_imag")}, rcs_power=1.21 * payload["rcs_power"]))
+        line("rib.csv", 0.12)
+        with self.part_dialogs({}) as said:
+            self.drop("rib.csv", "wide_gap.grim", "skin_2.grim")
+        known = placed()
+        self.assertEqual(known["rib"], ("1 line", "wide_gap_minus_skin_2.grim"))
+        with self.part_dialogs() as said:
+            for files in (files := ["door.csv", "hatch.csv", "rib.csv", *gap, "wide_gap.grim", "skin_2.grim"], files[::-1]):
+                self.drop(*files)
+                self.assertEqual((said, placed()), ([], known))
         # Another response at the same points, or the same one at others, is a part of its own.
         shutil.copy(self.dir / "rim.csv", self.dir / "rim2.csv")
         with self.part_dialogs() as said:

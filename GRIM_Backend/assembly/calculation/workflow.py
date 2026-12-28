@@ -147,6 +147,7 @@ _OUTWARD_ALIGNMENT_EPS = 1.0e-12
 _FACES_INWARD = (
     " If the mesh has holes and its triangles face inward there, turn on Flip mesh normals."
 )
+_IMAGE_INSIDE = " The mirror image would be inside the body there: uncheck Mirror."
 
 PathValue = Union[str, os.PathLike]
 
@@ -1950,7 +1951,8 @@ def prepare_line_placements(
                 "supplied normal interpolation is not an outward skin normal "
                 f"({differences[flat_index]:.2f} deg at segment fraction "
                 f"{normal_parameters[flat_index]:.5g}); outward normals must "
-                "have a positive dot product with the body normal." + _FACES_INWARD
+                "have a positive dot product with the body normal."
+                + _IMAGE_INSIDE * ("_mirror_of" in group[0]) + _FACES_INWARD
             )
         if np.any(differences > normal_tolerance):
             flat_index = int(np.argmax(differences))
@@ -2185,7 +2187,8 @@ def prepare_point_placements(
             raise ValueError(
                 f"{_row_place(coordinates, row)} supplied normal is not an "
                 f"outward skin normal ({difference:.2f} deg); outward normals "
-                "must have a positive dot product with the body normal." + _FACES_INWARD
+                "must have a positive dot product with the body normal."
+                + _IMAGE_INSIDE * ("_mirror_of" in row) + _FACES_INWARD
             )
         if difference > normal_tolerance:
             raise ValueError(

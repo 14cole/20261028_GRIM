@@ -130,6 +130,20 @@ def _surrounded(point, skin):
     return float(np.arctan2(volume, rest).sum() / (2.0 * np.pi))
 
 
+def is_sheet(triangles, looks=24):
+    """Whether an open piece is a sheet, such as a fin without thickness, so that both its sides are out.
+
+    Seen from right behind its triangles, a sheet fills about half of all directions. The skin of a
+    body with a hole fills nearly all of them, or nearly none if it is drawn inside out.
+    """
+    chosen = triangles[np.linspace(0, len(triangles) - 1, min(looks, len(triangles))).astype(int)]
+    spread = np.cross(chosen[:, 1] - chosen[:, 0], chosen[:, 2] - chosen[:, 0])
+    size = np.linalg.norm(spread, axis=1)[:, None]
+    behind = chosen.mean(axis=1) - 1e-6 * spread / np.sqrt(np.maximum(size, 1e-300))
+    filled = np.average([_surrounded(point, triangles) for point in behind], weights=size[:, 0])
+    return bool(abs(filled - 0.5) < 0.2)
+
+
 def facing_alike(corner, area):
     """Which triangles to turn so that neighbors face the same side, and the part of each.
 

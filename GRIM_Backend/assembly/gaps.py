@@ -196,17 +196,34 @@ def _arrays(path):
         return {key: held[key] for key in held.files}
 
 
+def _made_of(featured, clean) -> str:
+    """What the file of a difference says about where it is from."""
+
+    return f"make_delta_grim: {featured.name} - {clean.name}"
+
+
 def made_from(difference, responses) -> tuple:
-    """The (with the gap, without it) in ``responses`` whose difference ``subtract_gap`` saves under this name, or ()."""
+    """The (with the gap, without it) in ``responses`` that ``subtract_gap`` made this file from, or ().
+
+    The file says so itself. If it is gone its name tells, where a number at the end can belong to the
+    second response or count the differences.
+    """
 
     difference, places = Path(difference).resolve(), {path: Path(path).resolve() for path in responses}
-    for with_gap, featured in places.items():
-        start = f"{featured.stem}_minus_"
-        if featured.parent == difference.parent and difference.stem.startswith(start):
-            rest = difference.stem[len(start):]
-            for without_gap, clean in places.items():
-                if clean.stem in (rest, re.sub(r"_\d+$", "", rest)) and clean != featured:      # it may be numbered
-                    return with_gap, without_gap
+    pairs = [(with_gap, without_gap) for with_gap, featured in places.items()
+             if featured.parent == difference.parent and difference.stem.startswith(f"{featured.stem}_minus_")
+             for without_gap, clean in places.items() if clean != featured]
+    try:
+        with np.load(difference, allow_pickle=False) as held:
+            history = str(held["history"])
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+        history = ""
+    if history.startswith("make_delta_grim: "):
+        return next((pair for pair in pairs if history == _made_of(*map(places.get, pair))), ())
+    for name in (difference.stem, re.sub(r"_\d+$", "", difference.stem)):
+        for with_gap, without_gap in pairs:
+            if name == f"{places[with_gap].stem}_minus_{places[without_gap].stem}":
+                return with_gap, without_gap
     return ()
 
 
@@ -236,7 +253,7 @@ def subtract_gap(with_gap, without_gap) -> str:
     with tempfile.TemporaryDirectory(prefix="grim_gap_") as folder:
         made = Path(load_ghost_module("ghost_backend.assembly.fields").make_delta_grim(
             str(clean), str(featured), str(Path(folder) / "gap.grim"),
-            history=f"make_delta_grim: {featured.name} - {clean.name}"))
+            history=_made_of(featured, clean)))
         new = _arrays(made)
         if not np.any(new["rcs_complex"]):
             raise ValueError(f"{featured.name} and {clean.name} hold the same response, so the gap adds nothing.")

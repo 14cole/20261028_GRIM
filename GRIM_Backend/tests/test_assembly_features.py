@@ -16,7 +16,7 @@ from GRIM_Backend.assembly.calculation.body_axes import recorded_azimuth_of_file
 from GRIM_Backend.assembly.pieces import piece_problem
 from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, part_cut
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
-from GRIM_Backend.assembly.gaps import response_traits, subtract_gap
+from GRIM_Backend.assembly.gaps import made_from, response_traits, subtract_gap
 from GRIM_Backend.assembly.line_points import Skin
 from GRIM_Backend.assembly.placed_points import check_points, lay_points, point_rows, read_points
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -1412,6 +1412,79 @@ class MirrorImages(BuildFiles):
             with self.subTest(name):
                 self.assertEqual(images(lines=lines), wanted)
 
+    def test_a_sheet_in_the_plane_has_two_sides(self):
+        """A fin without thickness at x = 0: the image of what is on its one side is on the other."""
+        fin = np.array([[[0, -0.4, 0.2], [0, 0.4, 0.2], [0, 0.4, 0.9]], [[0, -0.4, 0.2], [0, 0.4, 0.9], [0, -0.4, 0.9]]])
+        meshes = {"both sides": np.concatenate([fin, fin[:, ::-1]]), "one side": fin}
+        places = {"point": lambda name, side, x=0: [[name, "cavity", x, 0.1, 0.5, side, 0, 0, 0, 0.6, 0.8]],
+                  "line": lambda name, side, x=0: [[name, "seam", 1, x, -0.2, 0.4, x, 0.1, 0.6, *[side, 0, 0] * 2]]}
+
+        def built(kind, rows, mirror=False):
+            write_points(self.dir / "points.csv", rows if kind == "point" else [["none", "none", *[0] * 9]])
+            write_lines(self.dir / "lines.csv", rows if kind == "line" else [["none", "none", 1, *[0] * 12]])
+            found = workflow.discover_feature_dataset_ids(
+                point_locations_csv=self.dir / "points.csv", line_locations_csv=self.dir / "lines.csv")
+            other = {"point": "enabled_line_ids", "line": "enabled_point_placement_ids"}[kind]
+            field, plan = self.build(**{other: ()}, **(self.MIRROR if mirror else {}))
+            self.assertFalse([text for text in plan.validation_warnings if "twice" in text])
+            return field, len(getattr(plan, f"{kind}_records")), getattr(found, f"{kind}s_without_image")["x"]
+
+        for kind, place in places.items():
+            # Two fins whose triangles face the same way.
+            write_stl(self.dir / "box.stl", np.concatenate([self.mesh, fin + [0.25, 0, 0], fin - [0.25, 0, 0]]))
+            alone, pair = (built(kind, place("a", 1, 0.25), mirror)[0] for mirror in (False, True))
+            np.testing.assert_allclose(pair - alone, self.mirrored(alone), atol=1e-6 * np.abs(alone).max())
+            one, both = place("a", 1), place("a", 1) + place("b", -1)
+            fields = {}
+            for name, fin_mesh in meshes.items():
+                with self.subTest(kind=kind, mesh=name):
+                    write_stl(self.dir / "box.stl", np.concatenate([self.mesh, fin_mesh]))
+                    alone, count, without = built(kind, one)
+                    self.assertEqual((count, without), (1, ("a",)))
+                    fields[name], count, _without = built(kind, one, mirror=True)
+                    self.assertEqual(count, 2)
+                    wanted = self.mirrored(alone)
+                    np.testing.assert_allclose(fields[name] - alone, wanted, atol=1e-6 * np.abs(wanted).max())
+                    self.assertGreater(np.abs(wanted - alone).max(), 0.1 * np.abs(wanted).max())
+            np.testing.assert_allclose(*fields.values(), atol=1e-6 * np.abs(wanted).max())
+            # Its other side counts too where the CSV gives it, however it is drawn.
+            behind = []
+            for fin_mesh in meshes.values():
+                write_stl(self.dir / "box.stl", np.concatenate([self.mesh, fin_mesh]))
+                behind.append(built(kind, place("a", -1))[0])
+            np.testing.assert_allclose(*behind, atol=1e-6 * np.abs(wanted).max())
+            self.assertGreater(np.abs(behind[0] - alone).max(), 0.1 * np.abs(wanted).max())
+            # The inside of a body does not, also if its mesh has a hole or if it is an image.
+            write_stl(self.dir / "box.stl", box((1.0, 1.0, 1.0))[2:] + [-0.5, 0.0, 0.5])
+            built(kind, one)
+            with self.assertRaisesRegex(ValueError, "is not an outward skin normal"):
+                built(kind, place("a", -1))
+            write_stl(self.dir / "box.stl", box((1.0, 1.0, 1.0)) + [-0.5, 0.0, 0.5])
+            built(kind, one)
+            with self.assertRaisesRegex(ValueError, "is not an outward.*inside the body there: uncheck Mirror"):
+                built(kind, one, mirror=True)
+            # A CSV that holds both sides gets nothing more.
+            write_stl(self.dir / "box.stl", np.concatenate([self.mesh, meshes["both sides"]]))
+            given, mirrored = (built(kind, both, mirror) for mirror in (False, True))
+            self.assertEqual((given[1:], mirrored[1:]), ((2, ()), (2, ())))
+            np.testing.assert_array_equal(given[0], mirrored[0])
+        # What another part has at that place counts twice only if it is on the side of the image.
+        for others, wanted in (([1], 0), ([-1], 1), ([1, -1], 1), ([-1, 1], 1)):
+            write_points(self.dir / "points.csv", places["point"]("a", 1) + [
+                [f"o{side}", "other", 0, 0.1, 0.5, side, 0, 0, 0, 1, 0] for side in others])
+            _field, plan = self.build(
+                point_datasets={name: str(self.dir / "cavity.grim") for name in ("cavity", "other")},
+                point_response_settings=self.MIRROR["point_response_settings"], enabled_line_ids=())
+            self.assertEqual(len([text for text in plan.validation_warnings if "twice" in text]), wanted, others)
+        # The sharp edge of a solid fin lies in that plane too, but there is only one.
+        for angle in (1.0, 5.0, 60.0):
+            lean = [np.cos(np.radians(angle)), 0, np.sin(np.radians(angle))]
+            write_points(self.dir / "points.csv", [["p", "cavity", 0, 0.1, 0.9, *lean, 0, 1, 0]])
+            write_lines(self.dir / "lines.csv", [["l", "seam", 1, 0, -0.2, 0.9, 0, 0.1, 0.9, *lean * 2]])
+            found = workflow.discover_feature_dataset_ids(
+                point_locations_csv=self.dir / "points.csv", line_locations_csv=self.dir / "lines.csv")
+            self.assertEqual((found.points_without_image["x"], found.lines_without_image["x"]), ((), ()))
+
     def test_lines_over_their_own_image_are_refused(self):
         for lines in ([["frame", (0.0, 0.0), (0.2, 0.0), (0.2, 0.2), (0.0, 0.2), (0.0, 0.0)]],
                       [["frame", (-0.1, 0.1), (0.2, 0.1)]], [["frame", (-0.1, 0.1), (0.2, 0.3)]],
@@ -1600,6 +1673,45 @@ class WholeSolutions(BuildFiles):
         operations["move"](whole).save(str(self.dir / "moved.grim"))
         self.assertIn("is a whole 2-D solution, not a difference", str(self.plan(
             body, line_datasets={"seam": str(self.dir / "moved.grim")}).validation_warnings))
+
+
+    def test_a_difference_knows_its_files(self):
+        """A number at the end of its name can belong to the second file or count the differences."""
+        places = {}
+
+        def solve(name, share):
+            self.rewrite(self.dir / "seam.grim", f"{name}.grim", lambda payload: payload.update(
+                solver_metadata_json="{}", rcs_amp_real=share * payload["rcs_amp_real"],
+                rcs_amp_imag=share * payload["rcs_amp_imag"], rcs_power=share ** 2 * payload["rcs_power"]))
+            places[name] = str(self.dir / f"{name}.grim")
+
+        def made(difference, *names):
+            return tuple(Path(each).stem for each in made_from(difference, [places[name] for name in names]))
+
+        for name, share in (("skin", 0.1), ("skin_2", 0.2), ("gap_a", 1.0), ("gap_b", 2.0)):
+            solve(name, share)
+        pairs = {}
+        for pair in (("gap_a", "skin"), ("gap_a", "skin_2"), ("gap_b", "skin_2")):
+            pairs[subtract_gap(*(places[name] for name in pair))] = pair
+        solve("gap_b", 3.0)
+        pairs[subtract_gap(places["gap_b"], places["skin"])] = "gap_b", "skin"
+        solve("gap_b", 4.0)
+        pairs[subtract_gap(places["gap_b"], places["skin"])] = "gap_b", "skin"
+        self.assertEqual([Path(each).stem for each in pairs], [
+            "gap_a_minus_skin", "gap_a_minus_skin_2", "gap_b_minus_skin_2", "gap_b_minus_skin", "gap_b_minus_skin_3"])
+        for names in itertools.permutations(places):
+            for difference, pair in pairs.items():
+                self.assertEqual(made(difference, *names), pair)
+        last = list(pairs)[-1]
+        self.assertEqual(made(last, "gap_b", "skin_2", "gap_a"), ())
+        # Without the file its name has to do, the one that is right without counting first.
+        for difference in pairs:
+            Path(difference).unlink()
+        for names in itertools.permutations(places):
+            self.assertEqual(made(self.dir / "gap_a_minus_skin_2.grim", *names), ("gap_a", "skin_2"))
+            self.assertEqual(made(last, *names), ("gap_b", "skin"))
+        self.assertEqual(made(self.dir / "gap_a_minus_skin_2.grim", "skin", "gap_a"), ("gap_a", "skin"))
+        self.assertEqual(made(self.dir / "seam.grim", *places), ())
 
 
 class LineFade(BuildFiles):
