@@ -1101,6 +1101,93 @@ class PoSolver(BuildFiles):
             (number, "SHELL4", np.array([cells[k] for k in sides]))
             for number, (_name, sides) in enumerate(blocks, 1)], [name for name, _sides in blocks])
 
+    def test_tells_the_runs_apart(self):
+        page, runs = self.page, self.page.runs
+        ram, foam = self.dir / "ram.csv", self.dir / "foam.csv"
+        for file in (ram, foam):
+            file.write_text(RAM)
+        self.blocks("box.exo", ("hull", [0, 1]), ("nose", [2, 3]), ("fin", [4]), ("tail: 5/8", [5]))
+        row = lambda run: [runs.table.item(runs.runs.index(run), column).text() for column in (1, 2, 3)]
+        self.enter("box.exo", "2, 2.5, 3", "0:360:30", "0, 10, 30")
+        looks, wanted, solve = "2 to 3 GHz, el 0 to 30\u00b0", [], mesh_estimate.estimate_body_from_mesh
+        gate = threading.Event()
+
+        def held(**settings):
+            gate.wait(20.0)
+            return solve(**settings)
+
+        with mock.patch.object(mesh_estimate, "estimate_body_from_mesh", held):
+            for coats, name, material in (
+                    ({}, "box_po", "Metal"),
+                    ({"nose": ram}, "box_po_nose_ram", "nose: ram"),
+                    ({"fin": ram}, "box_po_nose_fin_ram", "nose, fin: ram"),
+                    ({"hull": ram}, "box_po_3_blocks_ram", "hull, nose, fin: ram"),
+                    ({"tail: 5/8": ram}, "box_po_ram", "ram"),
+                    ({"tail: 5/8": foam, "fin": "", "hull": ""}, "box_po_nose_ram_tail_ 5_8_foam",
+                     "nose: ram; tail: 5/8: foam")):
+                for block, file in coats.items():
+                    self.coat(file, block) if file else self.material(block, "Metal (PEC)")
+                self.assertEqual(page.output.edit.text(), name)
+                page.solve_button.click()
+                wanted.append([name, material, looks])
+            # Part of a turn is told, and that the bounces are fewer than there are.
+            enter_samples(page.axes["azimuths_deg"], "-30:60:30")
+            enter_samples(page.axes["elevations_deg"], "5")
+            enter_samples(page.axes["frequencies_ghz"], "3")
+            page.advanced.set_bounces(1)
+            page.solve_button.click()
+            wanted.append([wanted[-1][0] + "_2", wanted[-1][1], "3 GHz, el 5\u00b0, az -30 to 60\u00b0, 1 bounce"])
+            self.assertEqual([row(run) for run in runs.runs], wanted)       # before any of them is solved
+            self.assertEqual({run.state for run in runs.runs}, {"Running", "Waiting"})
+            for text in ("box.exo, nose: ram; tail: 5/8: foam",
+                         "Frequency 3 GHz (1), azimuth -30 to 60\u00b0 (4), elevation 5\u00b0 (1)"):
+                self.assertIn(text, runs.table.item(6, 1).toolTip())
+            gate.set()
+            self.until(lambda: not page.job_is_running())
+        self.assertEqual({run.state for run in runs.runs}, {"Done"})
+        self.assertEqual([row(run) for run in runs.runs], wanted)
+        self.assertIn("Frequency 2 to 3 GHz (3), azimuth 0 to 330\u00b0 (12)", runs.table.item(1, 1).toolTip())
+        # The files say the same. With the settings of one, the name goes on from its own.
+        files, self.page = [run.path for run in runs.runs], self.new_page()
+        for file in files:
+            self.page.open_result(file)
+        runs = self.page.runs
+        self.assertEqual([row(run) for run in runs.runs], wanted)
+        for number, name in ((1, "box_po_nose_ram_2"), (4, "box_po_ram_2"), (6, wanted[5][0] + "_3")):
+            runs.select(runs.runs[number])
+            runs.use_button.click()
+            self.look()
+            self.assertEqual(self.page.output.edit.text(), name)
+        self.material("nose", "Metal (PEC)")
+        self.assertEqual(self.page.output.edit.text(), "box_po_tail_ 5_8_foam")
+
+    def test_the_list_tells_azimuths_that_are_no_full_turn(self):
+        run = po.Run("a.grim", settings={"frequencies_ghz": [3.0], "elevations_deg": [0.0, -7.5]})
+        for azimuths, told in ((range(360), ""), (range(0, 361, 5), ""), (range(-180, 180, 30), ""),
+                               (range(180), ", az 0 to 179\u00b0"), ([45.0], ", az 45\u00b0"),
+                               ([350.0, 0.0], ", az 0 to 350\u00b0"), ([0.0, 180.0], ", az 0 to 180\u00b0"),
+                               (range(-160, 161, 5), ", az -160 to 160\u00b0")):
+            run.settings["azimuths_deg"] = tuple(azimuths)
+            self.assertEqual(run.looks(), "3 GHz, el -7.5 to 0\u00b0" + told)
+
+    def test_the_columns_of_the_list_fill_its_width(self):
+        page, table = self.page, self.page.runs.table
+        self.enter()
+        self.solve()
+        page.output.set_path(str(self.dir / f"{40 * 'long '}name.grim"))
+        self.solve()
+        texts = [table.sizeHintForColumn(column) for column in range(5)]
+        for width in (2400, 1400, 1000):
+            page.resize(width, 700)
+            for _again in range(4):
+                self.app.processEvents()
+            columns = [table.columnWidth(column) for column in range(5)]
+            self.assertEqual(sum(columns), table.viewport().width())
+            self.assertFalse(table.horizontalScrollBar().isVisible())
+            for column in (0, 4) if width == 1000 else (0, 2, 3, 4):        # only the long name is cut
+                self.assertGreaterEqual(columns[column], texts[column])
+            self.assertGreater(min(columns), 10)
+
     def test_a_material_keeps_its_color(self):
         page, listed = self.page, self.page.materials
         kept = QSettings(str(self.dir / "kept.ini"), QSettings.IniFormat)
@@ -1681,6 +1768,7 @@ class PoSolver(BuildFiles):
         self.assertEqual(run.state, po.DONE)
         self.assertTrue(run.record["round_body"])
         self.assertIn("the round body solved by GHOST", run.tip())
+        self.assertEqual(run.looks(), "3 GHz, el 0\u00b0, with GHOST")
         box_.setChecked(False)
         self.assertEqual(Path(page.output.path()).stem, "rocket_po")
         page.runs.use_button.click()
@@ -1787,8 +1875,8 @@ class PoSolver(BuildFiles):
             # The list says how much is done, however long it takes. How long is told at the pointer.
             page._running.started -= 60.0
             page._progressed(25, "Solving")
-            self.assertEqual([runs.table.item(row, 3).text() for row in range(5)], ["25%"] + 4 * ["Waiting"])
-            self.assertIn("3 minutes left", runs.table.item(0, 3).toolTip())
+            self.assertEqual([runs.table.item(row, 4).text() for row in range(5)], ["25%"] + 4 * ["Waiting"])
+            self.assertIn("3 minutes left", runs.table.item(0, 4).toolTip())
             self.assertEqual([runs.table.item(row, 2).text() for row in range(5)],
                              ["Metal", "ram", "other", "other", "Metal"])
             self.assertIn("last is solved later. 4 runs waiting.", said)

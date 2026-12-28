@@ -8,6 +8,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import threading
 import time
 from hashlib import sha256
@@ -36,7 +37,7 @@ from GRIM_Backend.po.entries import (
 )
 from GRIM_Backend.po.plot import ResultPlot
 from GRIM_Backend.po.runs import (
-    AXES, DONE, FAILED, RUNNING, STOPPING, WAITING, Run, RunList, files_of, is_result,
+    AXES, DONE, FAILED, RUNNING, STOPPING, WAITING, Run, RunList, coats, files_of, is_result,
 )
 from GRIM_Backend.po.scene import LookScene
 from GRIM_Backend.po.surveys import Survey, last_saved, native_path
@@ -44,20 +45,26 @@ from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
 _ROUND_BODY = "#38bdf8"                     # its outline, on the mesh
+_IN_NO_NAME = '<>:"|?*\\/'                  # what no file can have in its name
+_BLOCK_LETTERS = 32                         # of the name of a block in the name of a result
 _REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the settings of GRIM
 
 # The line for the skin of a mesh without blocks, or of its coated part, and that of the rest.
 _BODY, _REST = "", "rest"
 
 
-def suggested_name(mesh, materials=(), area="", ghost=False):
-    """The name of a result: the mesh, this solver, with GHOST or not, and the coatings on it."""
+def suggested_name(mesh, materials, ghost=False):
+    """The name of a result: the mesh, this solver, with GHOST or not, and the coatings with their
+    blocks. ``materials`` is {block: file, or nothing for metal}."""
     if not str(mesh).strip():
         return ""
-    coats = list(dict.fromkeys(Path(file).stem for file in materials if file))
-    part = [Path(area).stem] if area and coats else []
-    return "_".join([Path(mesh).stem, "po", *["ghost"] * bool(ghost), *part, *(
-        coats if len(coats) < 3 else [f"{len(coats)}_coatings"])])
+    found, words = coats(materials), [Path(mesh).stem, "po", *["ghost"] * bool(ghost)]
+    for blocks, file in found if len(found) < 3 else ():
+        # A mesh can give its blocks names that no file can have.
+        words += [re.sub(f"[{re.escape(_IN_NO_NAME)}]", "_", block)[:_BLOCK_LETTERS]
+                  for block in blocks] if len(blocks) < 3 else [f"{len(blocks)}_blocks"]
+        words.append(Path(file).stem)
+    return "_".join(words + [f"{len(found)}_coatings"] * (len(found) > 2))
 
 
 class MeshSurvey(Survey):
@@ -347,7 +354,7 @@ class PoSolverWorkspace(QWidget):
         upper.setChildrenCollapsible(False)
         for widget in (page, self.runs):
             upper.addWidget(widget)
-        upper.setSizes([1000, 1000])
+        upper.setSizes([1000, 1200])            # the texts of the list need more width than the shape
         views.addWidget(upper)
         self.result_side = page = QWidget(self)
         page.setObjectName("poSolverSide")
@@ -440,8 +447,10 @@ class PoSolverWorkspace(QWidget):
             self.units.setCurrentIndex(index)
 
     def _propose_name(self):
-        mesh = self.mesh.path()
-        self.output.propose(suggested_name(mesh, self._agreed.values(), self.area, self.round_body.isChecked()),
+        mesh, coating = self.mesh.path(), self._agreed.get(_BODY)
+        materials = ({block: self._agreed.get(block) for block in self._block_names()} if self._has_blocks()
+                     else {Path(self.area).stem: coating, "": ""} if self.area else {_BODY: coating})
+        self.output.propose(suggested_name(mesh, materials, self.round_body.isChecked()),
                             Path(mesh).expanduser().parent if mesh else "")
 
     def _look_at_files(self):
@@ -899,7 +908,7 @@ class PoSolverWorkspace(QWidget):
         if not self.output.path():
             raise ValueError("Enter a name for the result.")
         output = Path(self.output.path())
-        if set(output.name) & set('<>:"|?*\\/'):
+        if set(output.name) & set(_IN_NO_NAME):
             raise ValueError(f"The name of a file cannot hold any of < > : \" | ? *. Change {output.stem}.")
         if not output.parent.is_dir():
             raise ValueError(f"The folder {output.parent} does not exist.")
@@ -1275,7 +1284,7 @@ class PoSolverWorkspace(QWidget):
                 round_body=record.get("round_body"),
                 bounces=None if record.get("all_bounces") else int(record.get("bounces", 1)))
         self.enter(entries)
-        self.output.follow(run.path)
+        self.output.follow(run.path, suggested_name(entries["mesh"], run.materials(), entries["round_body"]))
         self._may_replace = None
         self.error.hide()
         self._look_at_files()

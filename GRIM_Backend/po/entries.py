@@ -273,11 +273,12 @@ class ResultName(QWidget):
         self._typed = path.name.removesuffix(".grim")
         self.edit.setText(self._typed)
 
-    def follow(self, path):
-        """Go on from this result: its folder, and its name if that is not the proposed one."""
+    def follow(self, path, proposed):
+        """Go on from this result: its folder, and its name if that is not the one ``proposed`` for it."""
         path = Path(path)
         self.set_folder(path.parent)
-        self._typed = "" if re.fullmatch(re.escape(self._proposed) + r"(_\d+)?", path.stem) else path.stem
+        self._proposed = proposed
+        self._typed = "" if re.fullmatch(re.escape(proposed) + r"(_\d+)?", path.stem) else path.stem
         self.next()
 
     def set_folder(self, folder):
