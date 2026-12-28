@@ -196,7 +196,7 @@ class _Progress(QStyledItemDelegate):
 
 
 class RunList(QGroupBox):
-    """The list of the runs, with a check mark for each one that is plotted."""
+    """The list of the runs, with a check mark for each one that is plotted. Hidden while it is empty."""
 
     plotted_changed = Signal()              # other runs are plotted
     selected = Signal()                     # another run is marked
@@ -226,13 +226,11 @@ class RunList(QGroupBox):
         self.table.itemChanged.connect(self._box_changed)
         self.table.itemSelectionChanged.connect(self._tell)
         self.table.itemSelectionChanged.connect(self.selected)
-        self.open_button = QPushButton("Open result\u2026", self)
-        self.open_button.setToolTip("Add a saved result of this solver to the list.")
         self.use_button = QPushButton("Use these settings", self)
         self.use_button.setToolTip("Enter the mesh, the materials and the looks of this run again.")
         self.remove_button = QPushButton("Remove", self)
         row = QHBoxLayout()
-        for button in (self.open_button, self.use_button, self.remove_button):
+        for button in (self.use_button, self.remove_button):
             row.addWidget(button)
         row.addStretch(1)
         column = QVBoxLayout(self)
@@ -242,9 +240,8 @@ class RunList(QGroupBox):
 
     def _tell(self):
         run = self.current()
-        self.table.setVisible(bool(self.runs))
+        self.setVisible(bool(self.runs))
         for button in (self.use_button, self.remove_button):
-            button.setVisible(bool(self.runs))
             button.setEnabled(run is not None and run.state != STOPPING)
         going = run is not None and run.is_open()
         self.remove_button.setText("Cancel" if going else "Remove")
