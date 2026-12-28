@@ -1,0 +1,161 @@
+diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
+index e88f909b..23330354 100644
+--- a/GRIM_Backend/assembly/panel.py
++++ b/GRIM_Backend/assembly/panel.py
+@@ -938,6 +938,7 @@ if GUI_AVAILABLE:
+             self._keep_status = False
+             self._part_problems: dict[tuple[str, str], str] = {}
+             self._offsets: dict[tuple[str, str], Any] = {}      # see surface_offsets
++            self._drawn_mesh: tuple = ()            # see _mesh_stamp()
+             self._changed_sources: list[tuple[str, str]] = []       # see changed_sources
+             self._geometry_preview_pending = False
+             self._can_draw = False
+@@ -2547,6 +2548,28 @@ if GUI_AVAILABLE:
+                 self._geometry_preview_pending = True
+                 self._geometry_preview_timer.start()
+ 
++        def _mesh_stamp(self) -> tuple:
++            """Which mesh file this is, as it is on the disk now."""
++
++            values = self.model.values
++            path = _resolved_user_path(values.surface_mesh, base_dir=values.base_dir) if values.surface_mesh else None
++            try:
++                found = path.stat() if path else None
++            except OSError:
++                return ()                               # gone for now, such as while it is written again
++            return (str(path), found.st_mtime_ns, found.st_size) if found else ()
++
++        def mesh_changed(self) -> bool:
++            """Whether the mesh was saved again under the same name since it was drawn."""
++
++            now = self._mesh_stamp()
++            return bool(now and self._drawn_mesh and now != self._drawn_mesh and now[0] == self._drawn_mesh[0])
++
++        def _draw_mesh_again(self) -> None:
++            if self.mesh_changed():
++                self._mark_preview_stale()
++                self._schedule_geometry_preview()
++
+         def _try_geometry_preview(self) -> None:
+             if not self._geometry_preview_pending or self._thread is not None:
+                 return
+@@ -2997,6 +3020,7 @@ if GUI_AVAILABLE:
+             except Exception as exc:
+                 self._show_error(str(exc))
+                 return
++            self._drawn_mesh = self._mesh_stamp()
+             self._start_operation(
+                 "input_preview",
+                 lambda: self._with_offsets(_drawn_ahead(self.model.prepare_input_preview(adapter))),
+@@ -3014,6 +3038,7 @@ if GUI_AVAILABLE:
+             except Exception as exc:
+                 self._show_error(str(exc))
+                 return
++            self._drawn_mesh = self._mesh_stamp()
+             self._clear_validation_qa(
+                 "Checking placements…"
+             )
+@@ -3273,11 +3298,8 @@ if GUI_AVAILABLE:
+                 self._clear_validation_qa(
+                     "Not checked: the check was canceled."
+                 )
+-                self.status_changed.emit(
+-                    text
+-                    or "Check canceled."
+-                )
+-                self.preview_stale.emit()
++                self._announce(text or "Check canceled.")
++                self._schedule_geometry_preview()       # nothing changed: the view is not out of date
+                 return
+             self.status_changed.emit(text or "Canceled. The existing file was kept.")
+ 
+diff --git a/GRIM_Backend/assembly/vehicle_ui.py b/GRIM_Backend/assembly/vehicle_ui.py
+index 14953506..e0adfcbe 100644
+--- a/GRIM_Backend/assembly/vehicle_ui.py
++++ b/GRIM_Backend/assembly/vehicle_ui.py
+@@ -736,12 +736,14 @@ class VehicleAssemblyUiMixin:
+     # ---- on the surface or not ---------------------------------------------
+ 
+     def event(self, event):
+-        """The CSV of a part may have been changed in another program when the window is used again."""
++        """The mesh or the CSV of a part may have been changed in another program when the window is used again."""
+ 
+         from PySide6.QtCore import QEvent, QTimer
+-        if event.type() == QEvent.WindowActivate and hasattr(self, "build_button") and (
+-                self.changed_sources() != self._changed_sources):
+-            QTimer.singleShot(0, self._update_workflow_readiness)
++        if event.type() == QEvent.WindowActivate and hasattr(self, "build_button"):
++            if self.changed_sources() != self._changed_sources:
++                QTimer.singleShot(0, self._update_workflow_readiness)
++            if self.mesh_changed():
++                QTimer.singleShot(0, self._draw_mesh_again)
+         return super().event(event)
+ 
+     def surface_offsets(self):
+diff --git a/GRIM_Backend/docs/README.md b/GRIM_Backend/docs/README.md
+index d6461281..bbbb7a87 100644
+--- a/GRIM_Backend/docs/README.md
++++ b/GRIM_Backend/docs/README.md
+@@ -1061,8 +1061,7 @@ vehicle** checks everything and saves the result. The
+ [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes each step; this section
+ covers the file formats, checks and limits. To add complete responses together, use
+ **Coherent +** or **Incoherent +** in the **Plotting** tab. The 3-D view remains
+-visible beside the list and uses the vehicle CAD frame: `+x` right, `+y` nose, and
+-`+z` up.
++visible beside the list and uses the axes of the vehicle's CAD model, with `+z` up.
+ 
+ Points come from a CSV, in the units at the top of the tab, with one row per point. A line
+ expansion has the columns `line, x, y, z` and a 2-D response. A 3-D part has a response that stays
+@@ -1088,9 +1087,8 @@ Advanced → Single points and lines**, omits it from the view, physical validat
+ loading, and build; a left-out part does not need a response file.
+ When the CSV of a part is read again, a copy or line that was left out stays left out if it is
+ still at its place.
+-Use **Find feature** to filter by instance ID, dataset ID, or mapped response;
+-filtering never changes membership. **Copy full selection** records the exact
+-enabled/disabled configuration even when the on-screen summary is shortened.
++Use **Find** there to filter by instance ID, dataset ID, or mapped response;
++filtering never changes membership.
+ Use **File → Save** to save the body, 3-D parts, CSVs, response
+ mappings, tolerances, validation profile, and exact
+ membership as one portable
+diff --git a/GRIM_Backend/tests/test_assembly_grim.py b/GRIM_Backend/tests/test_assembly_grim.py
+index 3ac7124f..96f5969b 100644
+--- a/GRIM_Backend/tests/test_assembly_grim.py
++++ b/GRIM_Backend/tests/test_assembly_grim.py
+@@ -2361,6 +2361,36 @@ class PanelGuidance(BuildFiles):
+         self.assertEqual(len(said), 1)
+         self.assertRegex(self.parts()["line", "side"][3], r"^line .* of side is 0\.04 m above the surface at -0\.22, ")
+ 
++    def test_a_canceled_check_changes_nothing(self):
++        """So the view is not out of date by it."""
++        panel = self.panel
++        self.body_and_mesh()
++        self.add_seam()
++        drawn = set(self.workspace.scene_model.group_ids)
++        panel.preview_button.click()
++        self.assertTrue(panel.job_is_running())
++        panel.cancel_operation_button.click()
++        self.wait()
++        self.assertIn("canceled", panel.status_label.text())
++        self.assertEqual((self.canvas.preview_stage, self.next_step), ("input", "Ready to build."))
++        self.assertEqual(set(self.workspace.scene_model.group_ids), drawn)
++
++    def test_a_mesh_exported_again_is_drawn_again(self):
++        """The view follows it when the window is used again. An earlier check no longer counts."""
++        panel = self.panel
++        self.body_and_mesh()
++        self.add_seam()
++        length = lambda: np.ptp(np.asarray(self.workspace.scene_model.bounds())[:, 1])
++        before = length()
++        panel.preview_button.click()
++        self.wait()
++        self.assertEqual(self.canvas.preview_stage, "validated")
++        write_stl(self.dir / "box.stl", box() * [1.0, 1.5, 1.0])
++        QApplication.sendEvent(panel, QEvent(QEvent.Type.WindowActivate))
++        self.wait()
++        self.assertAlmostEqual(length(), 1.5 * before)
++        self.assertEqual((self.canvas.preview_stage, self.next_step), ("input", "Ready to build."))
++
+     def test_a_changed_csv_is_read_again(self):
+         """The vehicle keeps the points that were read; it tells when the CSV has others now."""
+         panel = self.panel

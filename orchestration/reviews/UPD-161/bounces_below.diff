@@ -1,0 +1,95 @@
+diff --git a/GRIM_Backend/po/runs.py b/GRIM_Backend/po/runs.py
+index 2aa409e0..5dedc9fc 100644
+--- a/GRIM_Backend/po/runs.py
++++ b/GRIM_Backend/po/runs.py
+@@ -151,8 +151,9 @@ class Run:
+         """{block: its coating, or an empty text for metal}, also of a coated part and, without a
+         name, the rest or the whole body."""
+         found = self.record or self.settings
+-        if found.get("blocks"):
+-            return {str(block["name"]): block["coating"] or "" for block in found["blocks"]}
++        if found.get("blocks"):                 # two files of one name are told apart by what they hold
++            return {str(block["name"]): f"{block['coating_sha256']}/{block['coating']}" if block["coating"] else ""
++                    for block in found["blocks"]}
+         if found.get("block_coatings"):
+             return {block: file or "" for block, file in found["block_coatings"].items()}
+         coating, area = found.get("coating") or "", found.get("coated_area")
+diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
+index 3bb4ece0..2cce04f3 100644
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -338,24 +338,25 @@ class PoSolverWorkspace(QWidget):
+         views.setChildrenCollapsible(False)
+         self.canvas = LookScene(self)
+         self.canvas.clicked.connect(self._choose_block_at)
+-        page = QWidget(self)
+-        page.setObjectName("poSolverSide")
+-        column = QVBoxLayout(page)
+-        column.setContentsMargins(0, 0, 0, 0)
+-        column.addWidget(self.canvas, 1)
+-        self.bounce_row = BounceRow(page)
+-        column.addWidget(self.bounce_row)
+         self.runs = RunList(self)               # hidden until there is a run
+         self.runs.use_button.clicked.connect(lambda: self._use(self.runs.current()))
+         self.runs.remove_button.clicked.connect(self._remove)
+         self.runs.plotted_changed.connect(self._plot_runs)
+         self.runs.selected.connect(self._tell_the_run)
+-        upper = _Splitter(Qt.Orientation.Horizontal, self)
++        page = QWidget(self)
++        page.setObjectName("poSolverSide")
++        column = QVBoxLayout(page)
++        column.setContentsMargins(0, 0, 0, 0)
++        upper = _Splitter(Qt.Orientation.Horizontal, page)
+         upper.setChildrenCollapsible(False)
+-        for widget in (page, self.runs):
++        for widget in (self.canvas, self.runs):
+             upper.addWidget(widget)
+         upper.setSizes([1000, 1200])            # the texts of the list need more width than the shape
+-        views.addWidget(upper)
++        column.addWidget(upper, 1)
++        # Below both: beside the list, the entries for the rays make the window wider than a laptop.
++        self.bounce_row = BounceRow(page)
++        column.addWidget(self.bounce_row)
++        views.addWidget(page)
+         self.result_side = page = QWidget(self)
+         page.setObjectName("poSolverSide")
+         column = QVBoxLayout(page)
+diff --git a/GRIM_Backend/tests/test_po_solver.py b/GRIM_Backend/tests/test_po_solver.py
+index 2ebfe9e0..51a89153 100644
+--- a/GRIM_Backend/tests/test_po_solver.py
++++ b/GRIM_Backend/tests/test_po_solver.py
+@@ -1177,7 +1177,8 @@ class PoSolver(BuildFiles):
+         self.solve()
+         page.output.set_path(str(self.dir / f"{40 * 'long '}name.grim"))
+         self.solve()
+-        texts = [table.sizeHintForColumn(column) for column in range(5)]
++        header, fitted = table.horizontalHeader(), []
++        texts = [max(table.sizeHintForColumn(column), header.sectionSizeHint(column)) for column in range(5)]
+         for width in (2400, 1400, 1000):
+             page.resize(width, 700)
+             for _again in range(4):
+@@ -1185,9 +1186,13 @@ class PoSolver(BuildFiles):
+             columns = [table.columnWidth(column) for column in range(5)]
+             self.assertEqual(sum(columns), table.viewport().width())
+             self.assertFalse(table.horizontalScrollBar().isVisible())
+-            for column in (0, 4) if width == 1000 else (0, 2, 3, 4):        # only the long name is cut
++            # Only the long name is cut, where the width is enough for that with the letters of this system.
++            whole = 0.75 * (table.viewport().width() - texts[0] - texts[4]) > texts[2] + texts[3]
++            for column in (0, 2, 3, 4) if whole else (0, 4):
+                 self.assertGreaterEqual(columns[column], texts[column])
+             self.assertGreater(min(columns), 10)
++            fitted.append(whole)
++        self.assertTrue(fitted[0])
+ 
+     def test_a_material_keeps_its_color(self):
+         page, listed = self.page, self.page.materials
+@@ -2160,7 +2165,8 @@ class PoSolver(BuildFiles):
+         page.runs.remove_button.click()
+         for _again in range(4):
+             self.app.processEvents()
+-        self.assertEqual((page.runs.isVisible(), page.canvas.width()), (False, whole))
++        # Wide letters make the page wider for the list, and it stays so.
++        self.assertEqual((page.runs.isVisible(), page.canvas.width()), (False, whole + page.width() - 1350))
+ 
+     def test_a_run_with_one_look_can_be_seen_beside_others(self):
+         page, plot = self.page, self.page.plot

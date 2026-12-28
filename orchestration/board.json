@@ -2304,6 +2304,42 @@
       "next": "Read in full. The complete run on Linux is going, Windows follows",
       "comment": 8137532560,
       "base": "6eb5012fa7b3415fe280d5c88ddf607879c5db22"
+    },
+    {
+      "id": "UPD-161",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "PO Solver: the list of runs stands beside the shape",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "a2ce3599b95a1ecb0b347d88e351d8f99113af08",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8137829202,
+      "base": "bd45c3241824649a4526034e403203cccacbf09c"
+    },
+    {
+      "id": "UPD-162",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "PO Solver: the list tells the runs apart",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "de7ae70c87397b4958a4b9504452007de4f75e26",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8137988818,
+      "base": "bd45c3241824649a4526034e403203cccacbf09c"
+    },
+    {
+      "id": "UPD-163",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "PO Solver: a click plots a run",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "97b406c4f739a64e4e6fd0bf7792131427913280",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8138039518,
+      "base": "bd45c3241824649a4526034e403203cccacbf09c"
     }
   ],
   "waiting": [],
@@ -2559,7 +2595,10 @@
     8135857652,
     8136627906,
     8137532311,
-    8137532560
+    8137532560,
+    8137829202,
+    8137988818,
+    8138039518
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

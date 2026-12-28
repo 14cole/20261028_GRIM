@@ -6,8 +6,9 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path[1:1] = [str(HERE.parent / 'UPD-063')]
-from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
+from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog
 from by_hand import coat, coat_part, enter, entered, looks
 
@@ -60,18 +61,32 @@ def set_box(page, run, wanted=True):
     item.setCheckState(Qt.CheckState.Checked if wanted else Qt.CheckState.Unchecked)
 
 
-def mark(page, run):
-    """Click on the row of this run."""
-    page.runs.table.setCurrentCell(page.runs.runs.index(run), 1)
+def mark(page, run, title='Name', keys=Qt.KeyboardModifier.NoModifier):
+    """Click on the row of this run with the mouse. Since UPD-163 that plots it alone, if it is done."""
+    table, row = page.runs.table, page.runs.runs.index(run)
+    item = table.item(row, column(page, title))
+    if not table.isVisible():                           # as in the older scripts that never show the tab
+        table.setCurrentCell(row, 1)
+        getattr(page.runs, 'plot_marked', lambda: None)()
+        return
+    table.scrollToItem(item)
+    place = table.visualItemRect(item)
+    QTest.mouseClick(table.viewport(), Qt.MouseButton.LeftButton, keys, QPoint(place.left() + 10, place.center().y()) if title == 'Plot' else place.center())
 
 
 def open_results(page, *files):
     """Press "Open result…" and choose these."""
     with mock.patch.object(QFileDialog, 'getOpenFileNames', return_value=([str(file) for file in files], '')):
-        page.runs.open_button.click()
+        (getattr(page, 'open_button', None) or page.runs.open_button).click()       # beside the entries since UPD-161
+
+
+def column(page, title):
+    """The column of the list with this heading: State is the fifth one since UPD-162."""
+    table = page.runs.table
+    return next(at for at in range(table.columnCount()) if table.horizontalHeaderItem(at).text() == title)
 
 
 def rows(page):
     """What the list says: (checked, name, material, state) for each run."""
     table = page.runs.table
-    return [(table.item(row, 0).checkState() == Qt.CheckState.Checked, *(table.item(row, column).text() for column in (1, 2, 3))) for row in range(table.rowCount())]
+    return [(table.item(row, 0).checkState() == Qt.CheckState.Checked, *(table.item(row, column(page, title)).text() for title in ('Name', 'Material', 'State'))) for row in range(table.rowCount())]

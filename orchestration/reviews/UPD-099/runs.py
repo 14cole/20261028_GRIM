@@ -57,7 +57,7 @@ def going():
     """Note what State says while a run goes on; whether any does."""
     for row, run in enumerate(runs.runs):
         if row < runs.table.rowCount() and run.state == 'Running':
-            states.add(runs.table.item(row, 3).text()); rising.setdefault(id(run), []).append(int(re.sub(r'\D', '', runs.table.item(row, 3).text()) or -1)); tips.add(re.sub(r'\d+', 'N', runs.table.item(row, 3).toolTip())[:60])
+            states.add(runs.table.item(row, runs.table.columnCount() - 1).text()); rising.setdefault(id(run), []).append(int(re.sub(r'\D', '', runs.table.item(row, runs.table.columnCount() - 1).text()) or -1)); tips.add(re.sub(r'\d+', 'N', runs.table.item(row, runs.table.columnCount() - 1).toolTip())[:60])
     return page.job_is_running()
 
 
@@ -97,7 +97,7 @@ if part == 'alone':
         folder.mkdir(parents=True, exist_ok=True); window.grab().save(str(folder / 'runs.png'))
     one, two = runs.runs[:2]; set_box(page, runs.runs[4], False); pause(.1); set_box(page, one); pause(.2); drawn([one], 'an old run checked by hand, alone')
     set_box(page, two); pause(.2); print('   both of elevation 0 and 15 checked:', plot.at['elevations'][1].currentText(), '| said:', plot.readout.text(), '| drawn:', len(plot.curves()[0]))
-    print('   what the marks beside "Done" say:', {re.sub(r'\s+', ' ', runs.table.item(row, 3).toolTip())[:300] for row in range(len(runs.runs))})
+    print('   what the marks beside "Done" say:', {re.sub(r'\s+', ' ', runs.table.item(row, runs.table.columnCount() - 1).toolTip())[:300] for row in range(len(runs.runs))})
 else:
     enter('2, 3', TURN, '0'); solve(); drawn(runs.runs[-1:], 'the first run'); one = runs.runs[0]
 if part == 'waiting':
