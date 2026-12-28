@@ -231,8 +231,7 @@ class VehicleAssemblyUiMixin:
         row.addStretch(1)
         self.review_button = QPushButton("Checks and options", self)
         self.review_button.setToolTip(
-            "What was checked, what can change the result, a smaller set of frequencies and angles, "
-            "and placement tolerances.")
+            "What can change the result, and which frequencies and angles are built.")
         self.review_button.setCheckable(True)
         self._before_review = ("body", "")
         self.review_button.clicked.connect(
@@ -357,8 +356,7 @@ class VehicleAssemblyUiMixin:
             model.addItem("Outside the skin only", True)
             model.addItem("Every direction in the file", False)
             model.setToolTip(
-                "Outside the skin only leaves out looks from behind the skin that the part is on. "
-                "Whether the body hides it is a setting of the body.")
+                "Outside the skin only: no return at looks from behind the skin that the part is on.")
             model.activated.connect(
                 lambda _index: self._change_part_settings(kind, one_sided=bool(model.currentData())))
             form.addRow("Seen from:", model)
@@ -738,12 +736,14 @@ class VehicleAssemblyUiMixin:
     # ---- on the surface or not ---------------------------------------------
 
     def event(self, event):
-        """The CSV of a part may have been changed in another program when the window is used again."""
+        """The body's files or a CSV may have been changed in another program when the window is used again."""
 
         from PySide6.QtCore import QEvent, QTimer
-        if event.type() == QEvent.WindowActivate and hasattr(self, "build_button") and (
-                self.changed_sources() != self._changed_sources):
-            QTimer.singleShot(0, self._update_workflow_readiness)
+        if event.type() == QEvent.WindowActivate and hasattr(self, "build_button"):
+            if self.changed_sources() != self._changed_sources:
+                QTimer.singleShot(0, self._update_workflow_readiness)
+            if self.body_files_changed():
+                QTimer.singleShot(0, self._read_body_files_again)
         return super().event(event)
 
     def surface_offsets(self):
@@ -867,7 +867,6 @@ class VehicleAssemblyUiMixin:
     def _choose_single_placements(self):
         _kind, name = self._selected_part
         self.show_part(*REVIEW)
-        self.feature_selection_section.header.setChecked(True)
         self.spatial_feature_filter.setText(part_label(name))
         self._scroll_to(self.spatial_feature_tree)
 

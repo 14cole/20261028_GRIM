@@ -12,6 +12,16 @@ from .model import UNIT_ABBREVIATIONS
 _MOST_ROWS = 200
 
 
+def fit_height(table, most):
+    """Make a table as high as its rows, up to ``most`` of them."""
+
+    rows = sum(table.rowHeight(row) for row in range(min(table.rowCount(), most)))
+    header, frame = table.horizontalHeader(), 2 * table.frameWidth()
+    scrolls = header.length() > table.width() - frame
+    table.setFixedHeight(rows + header.sizeHint().height() + frame + (
+        table.horizontalScrollBar().sizeHint().height() if scrolls else 0))
+
+
 class LineTable(QTableWidget):
     """Lists the lines that carry a 2-D response along the surface."""
 
@@ -80,11 +90,7 @@ class LineTable(QTableWidget):
         """As high as its rows, up to six of them."""
 
         self.resizeRowsToContents()
-        rows = sum(self.rowHeight(row) for row in range(min(self.rowCount(), 6)))
-        header, frame = self.horizontalHeader(), 2 * self.frameWidth()
-        scrolls = header.length() > self.width() - frame
-        self.setFixedHeight(rows + header.sizeHint().height() + frame + (
-            self.horizontalScrollBar().sizeHint().height() if scrolls else 0))
+        fit_height(self, 6)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)

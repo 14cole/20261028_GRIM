@@ -13,10 +13,11 @@ close it comes.
 2. **Material**: bare metal, one coating, or a material for each block of the mesh.
 3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
    Dots around the shape show from where the radar looks, one for each azimuth at each elevation.
-4. **Result**: a name is proposed from the mesh and its materials. Type another one if you like.
-   Results go beside the mesh, or to the folder that you choose with **Folder…**.
-5. Press **Solve**. The run joins the list below, and its plot takes the place of the one before
-   when it is done. You can press it while the tab still reads the mesh: the run starts once the
+4. **Result**: a name is proposed from the mesh and its materials, such as `body_po_nose_ram` with the
+   coating `ram` on the block `nose`, or `body_po_ram` with it on the whole body. Type another one if
+   you like. Results go beside the mesh, or to the folder that you choose with **Folder…**.
+5. Press **Solve**. The run joins the list beside the shape, and its plot takes the place of the one
+   before when it is done. You can press it while the tab still reads the mesh: the run starts once the
    mesh is read.
 
 The tab starts with the entries of the last time.
@@ -37,18 +38,28 @@ it still takes. A run solves the files as they were
 when you pressed **Solve**: if its mesh or a coating is saved anew while it waits, it is not
 solved, and the list says **Failed**. Click it to see why.
 
-A run that is done is plotted alone. Check others to plot them with it, up to five at a time. With
-several runs, each has its own color, and the plot shows VV. Choose **VV and HH** above it to see
-both. A run that you check is shown at a frequency and elevation that it was solved at. Those that were
-not solved there are left out, and a line above the plot says so.
+The list tells the runs apart: **Material** names each coating with its blocks, such as `nose: ram`,
+or alone if it covers the whole body. **Looks** has the frequencies and the elevations, and the
+azimuths unless they are a full turn. It also says when the bounces are limited, or GHOST solves the
+round body. Rest the pointer on a run, also on one that waits, to read all of it.
 
-Click a run to mark it. A warning sign in the list means that there is something to check, such as
-a mesh that is too coarse for the highest frequency. Rest the pointer on the run to read it, and to
-see what the run was solved with.
+A run that is done is plotted alone. Click another one to plot that one alone, or go to it with the
+arrow keys. Check others to plot them with it, up to five at a time. With several runs, each has its
+own color, and the plot shows VV. Choose **VV and HH** above it to see both. A run that you check is
+shown at a frequency and elevation that it was solved at. Those that were not solved there are left
+out, and a line above the plot says so.
+
+The run that you clicked last is marked, and the buttons are for that one. A click on a run that waits
+or goes on only marks it, and the plot stays. Assembly gets a run only if the plot shows it: when the
+marked run leaves the plot, the last one plotted is marked in its place.
+
+A warning sign in the list means that there is something to check, such as a mesh that is too coarse
+for the highest frequency. Rest the pointer on the run to read it, and to see what the run was solved
+with.
 
 | Button | What it does |
 | --- | --- |
-| **Open result…** | Adds saved results to the list. You can also drop their files on the tab |
+| **Open result…** | Adds saved results to the list. It stands below the entries. You can also drop their files on the tab |
 | **Use these settings** | Enters what the marked run was solved with, to change it and solve again |
 | **Remove** | Takes the marked run off the list. Its file stays |
 | **Cancel** | Stands in the place of **Remove** while a run goes on or waits. No file is changed |
@@ -74,7 +85,7 @@ read them. An arrow at the shape above then shows from where the radar looks. Th
 shape shows the azimuths, and the dots the looks that are entered. Those behind the shape are
 fainter. Looks whose dots would run into each other share one. Click in the plot to follow the
 rays of that look with **Show bounces** (see [Bounces](#bounces)). The dots are gone meanwhile.
-Drag the line between plot and shape to give one of them more room.
+Drag the lines between the shape, the list of runs and the plot to give one of them more room.
 
 The shape is the mesh of the entries. When you mark a run of another mesh, press **Use these
 settings** to see its shape.
@@ -89,8 +100,8 @@ They count in the axes of the mesh, as in SENTRi and other solvers that are run 
 
 Elevation counts up from the horizon, SENTRi's theta down from +z. To compare the two in Plotting,
 use **SENTRi El→GRIM** on the SENTRi file. GHOST's bodies of revolution count azimuth from the
-nose instead: add 90 to theirs with **Shift** before you compare. Assembly takes +y as the
-nose, as for every mesh.
+nose instead: add 90 to theirs with **Shift** before you compare. Assembly uses the axes of
+the mesh as well, so a result fits its mesh there without a turn.
 
 The file holds VV, HH and VH with their phase,
 and is an ordinary `.grim` response. It says that it was solved from a mesh, with which

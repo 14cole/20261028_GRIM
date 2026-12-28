@@ -8,6 +8,9 @@ Those are the feature's own axes. What GHOST needs besides is done here: one cro
 GHOST's round-body solver has the axis of the part level, toward azimuth 0. Such a part is stood
 up here if the user says so, never by itself.
 """
+from pathlib import Path
+import zipfile
+
 import numpy as np
 
 from ghost_backend.assembly.fields import (
@@ -16,8 +19,14 @@ from ghost_backend.assembly.fields import (
 
 from GRIM_Backend.assembly.calculation.body_axes import file_lies_on_its_side
 from GRIM_Backend.assembly.calculation.pieces import Piece
+from GRIM_Backend.assembly.values import damaged_response
 
 _ALIKE = 1.0e-3         # of the strongest field, for what must be the same
+
+
+def refuse_damaged(path):
+    if Path(path).is_file() and not zipfile.is_zipfile(path):
+        raise ValueError(damaged_response(path))
 
 
 def load_placed_response(path, *, delta_sign=1.0, assume_missing_cross_pol_zero=False, stand_up=False):
@@ -28,6 +37,7 @@ def load_placed_response(path, *, delta_sign=1.0, assume_missing_cross_pol_zero=
 
     path = str(path)
     file = path.replace("\\", "/").rsplit("/", 1)[-1]
+    refuse_damaged(path)
     if stand_up:
         if not path.casefold().endswith(".grim") or not file_lies_on_its_side(path):
             raise ValueError(f"{file} doesn't say that GHOST solved it lying on its side. Uncheck Stand it up.")

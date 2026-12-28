@@ -8,6 +8,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import threading
 import time
 from hashlib import sha256
@@ -36,7 +37,7 @@ from GRIM_Backend.po.entries import (
 )
 from GRIM_Backend.po.plot import ResultPlot
 from GRIM_Backend.po.runs import (
-    AXES, DONE, FAILED, RUNNING, STOPPING, WAITING, Run, RunList, files_of, is_result,
+    AXES, DONE, FAILED, RUNNING, STOPPING, WAITING, Run, RunList, coats, files_of, is_result,
 )
 from GRIM_Backend.po.scene import LookScene
 from GRIM_Backend.po.surveys import Survey, last_saved, native_path
@@ -44,20 +45,28 @@ from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PALETTE
 
 _ROUND_BODY = "#38bdf8"                     # its outline, on the mesh
+_IN_NO_NAME = '<>:"|?*\\/'                  # what no file can have in its name
+_MOST_LETTERS = 100                         # for the materials in the name of a result
 _REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the settings of GRIM
 
 # The line for the skin of a mesh without blocks, or of its coated part, and that of the rest.
 _BODY, _REST = "", "rest"
 
 
-def suggested_name(mesh, materials=(), area="", ghost=False):
-    """The name of a result: the mesh, this solver, with GHOST or not, and the coatings on it."""
+def suggested_name(mesh, materials, ghost=False):
+    """The name of a result: the mesh, this solver, with GHOST or not, and the coatings with their
+    blocks. ``materials`` is {block: file, or nothing for metal}."""
     if not str(mesh).strip():
         return ""
-    coats = list(dict.fromkeys(Path(file).stem for file in materials if file))
-    part = [Path(area).stem] if area and coats else []
-    return "_".join([Path(mesh).stem, "po", *["ghost"] * bool(ghost), *part, *(
-        coats if len(coats) < 3 else [f"{len(coats)}_coatings"])])
+    found, words = coats(materials), []
+    for blocks, file in found:
+        # A mesh can give its blocks names that no file can have.
+        words += [re.sub(f"[{re.escape(_IN_NO_NAME)}]", "_", block) for block in blocks] if len(blocks) < 3 else [
+            f"{len(blocks)}_blocks"]
+        words.append(Path(file).stem)
+    if len(found) > 2 or len("_".join(words)) > _MOST_LETTERS:
+        words = [f"{len(found)}_coating{'s' if len(found) > 1 else ''}"]
+    return "_".join([Path(mesh).stem, "po", *["ghost"] * bool(ghost), *words])
 
 
 class MeshSurvey(Survey):
@@ -139,7 +148,7 @@ class _Splitter(QSplitter):
 
 
 class PoSolverWorkspace(QWidget):
-    """Mesh, materials and looks on the left; the shape and the result on the right."""
+    """Mesh, materials and looks on the left; the shape, the runs and their plot on the right."""
 
     status_changed = Signal(str)
     show_in_plotting = Signal(object)       # {"files", "cut", "note"}
@@ -306,17 +315,15 @@ class PoSolverWorkspace(QWidget):
         row.addWidget(self.run_time, 1)
         row.addWidget(self.solve_button)
         outer.addLayout(row)
-        self.runs = RunList(side)
-        self.runs.open_button.clicked.connect(self._choose_result)
-        self.runs.use_button.clicked.connect(lambda: self._use(self.runs.current()))
-        self.runs.remove_button.clicked.connect(self._remove)
-        self.runs.plotted_changed.connect(self._plot_runs)
-        self.runs.selected.connect(self._tell_the_run)
-        outer.addWidget(self.runs, 1)
+        self.open_button = QPushButton("Open result\u2026", side)
+        self.open_button.setToolTip("Add a saved result of this solver to the list of runs.")
+        self.open_button.clicked.connect(self._choose_result)
+        outer.addWidget(self.open_button, 0, Qt.AlignmentFlag.AlignLeft)
+        outer.addStretch(1)
         return side
 
     def eventFilter(self, watched, event):
-        """Give the entries the size that they need, and the list of runs the rest of the height."""
+        """Give the entries no more height than they need, so that Solve stands right below them."""
         if watched is self._entries and event.type() in (QEvent.Type.LayoutRequest, QEvent.Type.Resize):
             area, layout = self._entries_area, watched.layout()
             width = area.viewport().width()
@@ -333,11 +340,22 @@ class PoSolverWorkspace(QWidget):
         views.setChildrenCollapsible(False)
         self.canvas = LookScene(self)
         self.canvas.clicked.connect(self._choose_block_at)
+        self.runs = RunList(self)               # hidden until there is a run
+        self.runs.use_button.clicked.connect(lambda: self._use(self.runs.current()))
+        self.runs.remove_button.clicked.connect(self._remove)
+        self.runs.plotted_changed.connect(self._plot_runs)
+        self.runs.selected.connect(self._tell_the_run)
         page = QWidget(self)
         page.setObjectName("poSolverSide")
         column = QVBoxLayout(page)
         column.setContentsMargins(0, 0, 0, 0)
-        column.addWidget(self.canvas, 1)
+        upper = _Splitter(Qt.Orientation.Horizontal, page)
+        upper.setChildrenCollapsible(False)
+        for widget in (self.canvas, self.runs):
+            upper.addWidget(widget)
+        upper.setSizes([1000, 1200])            # the texts of the list need more width than the shape
+        column.addWidget(upper, 1)
+        # Below both: beside the list, the entries for the rays make the window wider than a laptop.
         self.bounce_row = BounceRow(page)
         column.addWidget(self.bounce_row)
         views.addWidget(page)
@@ -432,8 +450,10 @@ class PoSolverWorkspace(QWidget):
             self.units.setCurrentIndex(index)
 
     def _propose_name(self):
-        mesh = self.mesh.path()
-        self.output.propose(suggested_name(mesh, self._agreed.values(), self.area, self.round_body.isChecked()),
+        mesh, coating = self.mesh.path(), self._agreed.get(_BODY)
+        materials = ({block: self._agreed.get(block) for block in self._block_names()} if self._has_blocks()
+                     else {Path(self.area).stem: coating, "": ""} if self.area else {_BODY: coating})
+        self.output.propose(suggested_name(mesh, materials, self.round_body.isChecked()),
                             Path(mesh).expanduser().parent if mesh else "")
 
     def _look_at_files(self):
@@ -891,7 +911,7 @@ class PoSolverWorkspace(QWidget):
         if not self.output.path():
             raise ValueError("Enter a name for the result.")
         output = Path(self.output.path())
-        if set(output.name) & set('<>:"|?*\\/'):
+        if set(output.name) & set(_IN_NO_NAME):
             raise ValueError(f"The name of a file cannot hold any of < > : \" | ? *. Change {output.stem}.")
         if not output.parent.is_dir():
             raise ValueError(f"The folder {output.parent} does not exist.")
@@ -1053,6 +1073,7 @@ class PoSolverWorkspace(QWidget):
             return
         self._replace_others(run)
         self.runs.set_plotted(run, alone=True)
+        self.runs.mark_what_is_seen()
         self._tell_the_run()
         count, waiting = len(result["warnings"]), sum(each.state == WAITING for each in self.runs.runs)
         self.status_changed.emit(
@@ -1078,6 +1099,7 @@ class PoSolverWorkspace(QWidget):
     def _drop(self, run):
         """Take a run off the list that has written nothing."""
         self.runs.remove(run)
+        self.runs.mark_what_is_seen()
         self.output.next()                      # its name is free again
         self.status_changed.emit(f"Canceled {run.name}. No file was changed.")
 
@@ -1099,7 +1121,11 @@ class PoSolverWorkspace(QWidget):
         elif run.state == WAITING:
             self._drop(run)
         else:
+            plotted = run.plotted
             self.runs.remove(run)
+            self.runs.mark_what_is_seen()
+            if plotted and not self.runs.plotted():
+                self.runs.plot_marked()         # the next one
 
     def job_is_running(self):
         """Whether a run goes on or waits."""
@@ -1183,15 +1209,20 @@ class PoSolverWorkspace(QWidget):
         plotted = self.runs.plotted()
         self.plot.show_runs(plotted)
         self.plotting_button.setEnabled(bool(plotted))
-        self.result_side.setVisible(any(run.state == DONE for run in self.runs.runs))
+        self._offer_to_assembly()
 
     def _tell_the_run(self):
         """Offer what can be done with the marked run, and say why it failed if it did."""
         run = self.runs.current()
-        self.assembly_button.setEnabled(run is not None and run.state == DONE)
-        self.result_side.setVisible(any(each.state == DONE for each in self.runs.runs))
+        self._offer_to_assembly()
         if run is not None and run.state == FAILED:
             self._tell_error(f"{run.name}: {run.said}")
+
+    def _offer_to_assembly(self):
+        """Assembly gets the marked run, if it is seen in the plot."""
+        run = self.runs.current()
+        self.assembly_button.setEnabled(run is not None and run.plotted)
+        self.result_side.setVisible(any(each.state == DONE for each in self.runs.runs))
 
     def _replace_others(self, run):
         """Drop earlier results of the same file from the list, as it holds this one now."""
@@ -1267,7 +1298,7 @@ class PoSolverWorkspace(QWidget):
                 round_body=record.get("round_body"),
                 bounces=None if record.get("all_bounces") else int(record.get("bounces", 1)))
         self.enter(entries)
-        self.output.follow(run.path)
+        self.output.follow(run.path, suggested_name(entries["mesh"], run.materials(), entries["round_body"]))
         self._may_replace = None
         self.error.hide()
         self._look_at_files()

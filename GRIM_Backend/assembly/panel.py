@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import math
+from contextlib import suppress
 import os
 from pathlib import Path
 import threading
@@ -30,7 +31,6 @@ from GRIM_Backend.assembly.model import (
     DEFAULT_SKIN_PHASE_TOL_DEG,
     DEFAULT_SKIN_TOL_MM,
     FEATURE_RECIPE_SUFFIX,
-    FEATURE_SELECTION_DISPLAY_ID_LIMIT,
     FeatureAssemblyFormModel,
     FeatureAssemblyValues,
     FeatureWorkflowAdapter,
@@ -42,7 +42,6 @@ from GRIM_Backend.assembly.model import (
     UNIT_SCALE_M,
     VALIDATION_PROFILES,
     WORKLOAD_REVIEW_WARNING_PREFIX,
-    _PREVALIDATION_LINE_PIECES_PER_SEGMENT,
     _VerifiedInputPreview,
     _clean_path,
     _coerce_loaded_dataset_catalog,
@@ -58,7 +57,6 @@ from GRIM_Backend.assembly.model import (
     assembly_build_confirmation_required,
     assess_surface_binding_readiness,
     coerce_feature_workflow,
-    estimate_assembly_workload,
     estimate_validated_assembly_plan_workload,
     format_assembly_work_estimate,
     format_study_samples,
@@ -67,7 +65,6 @@ from GRIM_Backend.assembly.model import (
     response_brief,
     response_summary,
     solved_mesh,
-    surface_mesh_triangle_hint,
 )
 from GRIM_Backend.assembly.recipe import (
     read_feature_assembly_recipe,
@@ -83,10 +80,10 @@ from GRIM_Backend.assembly.values import (
 
 _GUI_IMPORT_ERROR: Exception | None = None
 try:  # Keep the model importable on headless/minimal installations.
+    from GRIM_Backend.assembly.line_table import fit_height
     from PySide6.QtCore import QObject, QThread, QTimer, Qt, Signal, Slot
     from PySide6.QtWidgets import (
         QAbstractItemView,
-        QApplication,
         QCheckBox,
         QDialog,
         QDialogButtonBox,
@@ -228,6 +225,46 @@ if GUI_AVAILABLE:
 
         def addLayout(self, layout: Any, stretch: int = 0) -> None:
             self.body_layout.addLayout(layout, stretch)
+
+
+    class _PlacementTable(QTableWidget):
+        """Checked points and lines, one per row. Hidden without any."""
+
+        picked = Signal(str, str)
+
+        def __init__(self, parent: QWidget | None = None) -> None:
+            super().__init__(0, 5, parent)
+            self.setHorizontalHeaderLabels(["Name", "Part", "Off the surface", "Normal error", "Result"])
+            self.horizontalHeader().setStretchLastSection(True)
+            self.verticalHeader().setVisible(False)
+            self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+            self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+            self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+            self.setAlternatingRowColors(True)
+            self.setToolTip("Click a row to find it in the view.")
+            self.setVisible(False)
+            self.cellClicked.connect(
+                lambda row, _column: self.picked.emit(*self.item(row, 0).data(Qt.ItemDataRole.UserRole)))
+
+        def show_rows(self, rows: list[tuple[str, ...]]) -> None:
+            """(kind, name, part, distance, normal error, result) of each placement."""
+
+            self.setRowCount(len(rows))
+            self.setVisible(bool(rows))
+            for at, (kind, name, part, *rest) in enumerate(rows):
+                for column, text in enumerate((part_label(name), part_label(part), *rest)):
+                    self.setItem(at, column, QTableWidgetItem(text))
+                self.item(at, 0).setData(Qt.ItemDataRole.UserRole, (kind, name))
+            # Once at the end and for one row only: a vehicle can have thousands.
+            self.resizeColumnsToContents()
+            self.resizeRowToContents(0)
+            self.verticalHeader().setDefaultSectionSize(self.rowHeight(0))
+            fit_height(self, 6)
+
+        def resizeEvent(self, event: Any) -> None:
+            super().resizeEvent(event)
+            if event.size().width() != event.oldSize().width():
+                fit_height(self, 6)
 
 
     class _ChooseResponseButton(QPushButton):
@@ -455,10 +492,8 @@ if GUI_AVAILABLE:
                 self.slant_correction = QCheckBox("Correct slanted looks (bare-metal features)", self)
                 self.slant_correction.setChecked(bool(settings.get("slant_correction", False)))
                 self.slant_correction.setToolTip(
-                    "For a look slanted along the line, read the response at frequency × "
-                    "cos(slant). Exact for a long bare-metal feature; not for coated, "
-                    "filled or dielectric ones. The response file must hold lower "
-                    "frequencies: half the look frequency covers slants to 60°."
+                    "Reads the response at frequency × cos(slant), for bare metal only. The file must "
+                    "hold lower frequencies: half the look frequency covers slants to 60°."
                 )
                 form.addRow("Slant:", self.slant_correction)
                 phase = tuple(float(self.fields[key].text()) for key in ("psi_tm_deg", "psi_te_deg"))
@@ -588,8 +623,7 @@ if GUI_AVAILABLE:
                 header.setSectionResizeMode(column, mode)
             self.headerItem().setToolTip(
                 self._USE_COLUMN,
-                "Include this spatial feature in preview, physical validation, "
-                "response loading, and assembly.",
+                "Uncheck to leave it out of the vehicle.",
             )
             self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
             self.setMinimumHeight(190)
@@ -726,12 +760,8 @@ if GUI_AVAILABLE:
                 body.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
                 body.setToolTip(
                     0,
-                    "The clean-body response is always required. Feature checkboxes "
-                    "control installed-minus-clean deltas added to it.\n"
-                    f"Response: {_clean_path(model.values.base_grim) or 'not selected'}\n"
-                    f"Surface: {_clean_path(model.values.surface_mesh) or 'embedded/not selected'}\n"
-                    f"Surface units: {model.values.surface_units}; "
-                    f"flip normals: {bool(model.values.flip_surface_normals)}",
+                    f"Response: {_clean_path(model.values.base_grim) or 'not chosen'}\n"
+                    f"Surface: {_clean_path(model.values.surface_mesh) or 'none'}",
                 )
                 self.addTopLevelItem(body)
 
@@ -852,7 +882,7 @@ if GUI_AVAILABLE:
         """New-user-facing feature assembly form with background execution."""
 
         preview_ready = Signal(object)
-        preview_stale = Signal(str)
+        preview_stale = Signal()
         feature_built = Signal(str)
         build_failed = Signal(str)
         status_changed = Signal(str)
@@ -898,7 +928,6 @@ if GUI_AVAILABLE:
             self._surface_binding_error = ""
             self._surface_dimensions_key: tuple[Any, ...] | None = None
             self._surface_dimensions_text = ""
-            self._current_work_estimate = AssemblyWorkEstimate(available=False)
             self._calculate_pending = False
             self._saved_output = ""
             self._next_requirement = ""
@@ -910,8 +939,10 @@ if GUI_AVAILABLE:
             self._keep_status = False
             self._part_problems: dict[tuple[str, str], str] = {}
             self._offsets: dict[tuple[str, str], Any] = {}      # see surface_offsets
+            self._known_files: dict[str, tuple] = {}            # see _file_stamps()
             self._changed_sources: list[tuple[str, str]] = []       # see changed_sources
             self._geometry_preview_pending = False
+            self._can_draw = False
             self._geometry_preview_timer = QTimer(self)
             self._geometry_preview_timer.setSingleShot(True)
             self._geometry_preview_timer.setInterval(250)
@@ -954,7 +985,7 @@ if GUI_AVAILABLE:
             self.recipe_variant_edit.setPlaceholderText("Baseline / Option A")
             self.recipe_variant_edit.setText("Baseline")
             self.recipe_variant_edit.setToolTip(
-                "Name this exact feature membership for repeatable trade studies."
+                "Tells saved versions of this vehicle apart."
             )
             recipe_fields.addWidget(self.recipe_variant_edit, 2)
             recipe_layout.addLayout(recipe_fields)
@@ -965,19 +996,17 @@ if GUI_AVAILABLE:
             recipe_actions.addWidget(self.recipe_status_label, 1)
             self.load_recipe_button = QPushButton("Load…", recipe_group)
             self.load_recipe_button.setToolTip(
-                "Restore body, placements, response mappings, tolerances, and exact "
-                "enabled/disabled feature membership from a versioned recipe."
+                "Open a saved vehicle."
             )
             recipe_actions.addWidget(self.load_recipe_button)
             self.save_recipe_button = QPushButton("Save", recipe_group)
             self.save_recipe_button.setToolTip(
-                "Save changes to the current recipe. Source identities are recorded "
-                "so moved, missing, or modified inputs can be reported on load."
+                "Save this vehicle. Opening it tells which of its files changed since."
             )
             recipe_actions.addWidget(self.save_recipe_button)
             self.save_recipe_as_button = QPushButton("Save as…", recipe_group)
             self.save_recipe_as_button.setToolTip(
-                "Save this named variant as a separate portable .assembly.json file."
+                "Save this vehicle under another name."
             )
             recipe_actions.addWidget(self.save_recipe_as_button)
             recipe_layout.addLayout(recipe_actions)
@@ -1048,15 +1077,13 @@ if GUI_AVAILABLE:
                 "A point or line does not count at angles where the body blocks the view of it."
             )
             self.base_picker.setToolTip(
-                "The clean body's response, from any solver. Its frequencies and "
-                "angles are the ones the vehicle gets, and every part is added to it."
+                "The clean body's response, from any solver. The vehicle gets its frequencies and angles."
             )
             self.surface_picker.setToolTip(
-                "The body's surface as an STL, facet or Exodus mesh. Points and lines are "
-                "checked against it. Not needed when the body file holds the shape."
+                "The body's surface as an STL, facet or Exodus mesh. Points and lines have to lie on it."
             )
             self.surface_units.setToolTip(
-                "Units of the mesh file. They can differ from the vehicle's units."
+                "Units of the mesh file."
             )
             body_form.addRow("Response file:", self.base_picker)
             self.body_response_summary = QLabel(body_group)
@@ -1086,23 +1113,18 @@ if GUI_AVAILABLE:
             body_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
             self.body_more_section.addWidget(body_more)
             self.flip_normals.setToolTip(
-                "For a mesh with holes whose triangles face inward. Closed pieces are "
-                "turned the right way on their own."
+                "For an open mesh whose triangles face inward. A closed one is turned right by itself."
             )
             self.mesh_normals.setToolTip(
-                "Colors the mesh in the 3-D view: blue where its normals point to you, red where they "
-                "point away. A body that is right is blue all around. Both sides of a fin without thickness count, "
-                "whichever is blue."
+                "Blue where the normals point to you, red where they point away. A body that is right is "
+                "blue all around."
             )
             body_form.addRow(self.mesh_normals)
             body_form.addRow(self.flip_normals)
             self.body_turn = QLineEdit(body_more)
             self.body_turn.setPlaceholderText("Blank: same axes as the mesh")
             self.body_turn.setToolTip(
-                "Leave this blank if the response and the mesh have the same axes, whichever way "
-                "the vehicle points. A file that records its own axes is read that way.\n"
-                "If the model was turned before it was solved, enter by how much, "
-                "counterclockwise seen from above.\n"
+                "How far the model was turned before it was solved, counterclockwise seen from above.\n"
                 "-90: azimuth 0 of the file is at the mesh's +y axis."
             )
             body_form.addRow("Turned from mesh (deg):", self.body_turn)
@@ -1120,16 +1142,13 @@ if GUI_AVAILABLE:
                 "Check binding integrity", binding_box
             )
             self.check_surface_binding_button.setToolTip(
-                "Hash-check the exact clean-body response, mesh, units, frame "
-                "declaration, and reviewer attestations recorded by the binding. "
-                "This does not independently prove solve-to-CAD registration."
+                "Checks that the response and the mesh are the ones that were recorded together."
             )
             self.bind_surface_button = QPushButton(
                 "Bind / refresh…", binding_box
             )
             self.bind_surface_button.setToolTip(
-                "Create the canonical <surface>.assembly.json after a responsible "
-                "team member reviews solve-to-CAD registration."
+                "Records that the response was solved from this mesh, once someone has checked it."
             )
             binding_actions.addWidget(self.check_surface_binding_button)
             binding_actions.addWidget(self.bind_surface_button)
@@ -1150,38 +1169,15 @@ if GUI_AVAILABLE:
             feature_layout = QVBoxLayout(feature_group)
             self.point_mapping = _PartResponses("point", self)
             self.line_mapping = _PartResponses("line", self)
-            scan_row = QHBoxLayout()
-            self.scan_button = QPushButton("Read the CSVs again", feature_group)
-            self.scan_button.setToolTip(
-                "Parse the selected CSVs with the authoritative GHOST parser "
-                "and list every response dataset that must be supplied."
-            )
-            scan_row.addWidget(self.scan_button)
-            scan_hint = QLabel(
-                "Only needed after changing a CSV in another program.", feature_group
-            )
-            scan_hint.setObjectName("featureHint")
-            scan_hint.setWordWrap(True)
-            scan_row.addWidget(scan_hint, 1)
-            feature_layout.addLayout(scan_row)
-            hierarchy_help = QLabel(
-                "Uncheck a feature or a single placement to leave it out. The CSV "
-                "itself is not changed.",
-                feature_group,
-            )
-            hierarchy_help.setWordWrap(True)
-            hierarchy_help.setObjectName("featureHint")
-            feature_layout.addWidget(hierarchy_help)
             filter_row = QHBoxLayout()
-            filter_label = QLabel("Find feature:", feature_group)
+            filter_label = QLabel("Find:", feature_group)
             self.spatial_feature_filter = QLineEdit(feature_group)
             self.spatial_feature_filter.setPlaceholderText(
                 "Part, point, line or response file"
             )
             self.spatial_feature_filter.setClearButtonEnabled(True)
             self.spatial_feature_filter.setToolTip(
-                "Shortens the list only. The Use box of a part still counts for all "
-                "of its points or lines, also those that are not shown."
+                "Shortens the list only. The Use box of a part still counts for all of it."
             )
             filter_row.addWidget(filter_label)
             filter_row.addWidget(self.spatial_feature_filter, 1)
@@ -1191,38 +1187,15 @@ if GUI_AVAILABLE:
             self.spatial_feature_filter.textChanged.connect(
                 self.spatial_feature_tree.set_filter_text
             )
-            self.spatial_selection_summary = QLabel(feature_group)
-            self.spatial_selection_summary.setWordWrap(True)
-            self.spatial_selection_summary.setTextInteractionFlags(
-                Qt.TextInteractionFlag.TextSelectableByMouse
-            )
-            self.spatial_selection_summary.setToolTip(
-                "Large disabled-ID lists are shortened here. Use Copy full selection "
-                "to record exact trade-study membership."
-            )
-            self.spatial_selection_summary.setObjectName("featureSummary")
-            summary_row = QHBoxLayout()
-            summary_row.addWidget(self.spatial_selection_summary, 1)
-            self.copy_spatial_selection_button = QPushButton(
-                "Copy full selection", feature_group
-            )
-            self.copy_spatial_selection_button.setToolTip(
-                "Copy the complete unshortened enabled/disabled membership summary."
-            )
-            self.copy_spatial_selection_button.clicked.connect(
-                self._copy_full_spatial_selection_summary
-            )
-            summary_row.addWidget(self.copy_spatial_selection_button)
-            feature_layout.addLayout(summary_row)
+            # What only some vehicles need stands under Advanced, closed.
+            self.advanced_section = _DisclosureSection("Advanced", review_content)
             self.feature_selection_section = _DisclosureSection(
-                "Single points and lines", review_content,
-                expanded=False,
-            )
+                "Single points and lines", self.advanced_section)
             self.feature_selection_section.addWidget(feature_group)
 
-            advanced = QWidget(review_content)
+            advanced = QWidget(self.advanced_section)
             advanced_form = QFormLayout(advanced)
-            advanced_form.setContentsMargins(8, 8, 8, 8)
+            advanced_form.setContentsMargins(0, 0, 0, 0)
             advanced_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
             self.skin_tol = NoWheelDoubleSpinBox(advanced)
             self.skin_tol.setDecimals(12)
@@ -1233,8 +1206,7 @@ if GUI_AVAILABLE:
             self.skin_tol.setValue(DEFAULT_SKIN_TOL_MM / 25.4)
             self.skin_tol.setSuffix(" in")
             self.skin_tol.setToolTip(
-                "Maximum accepted distance from a feature to the host skin. This "
-                "control is displayed in inches."
+                "How far a point or line may lie from the surface."
             )
             self.phase_tol = NoWheelDoubleSpinBox(advanced)
             self.phase_tol.setDecimals(1)
@@ -1243,8 +1215,7 @@ if GUI_AVAILABLE:
             self.phase_tol.setValue(DEFAULT_SKIN_PHASE_TOL_DEG)
             self.phase_tol.setSuffix("°")
             self.phase_tol.setToolTip(
-                "Maximum two-way phase error used to derive a frequency-aware "
-                "skin-distance limit. Values above 90° are intentionally blocked."
+                "Tightens the distance at high frequencies: the phase error it may cause, there and back."
             )
             self.normal_tol = NoWheelDoubleSpinBox(advanced)
             self.normal_tol.setDecimals(1)
@@ -1273,17 +1244,11 @@ if GUI_AVAILABLE:
                 )
             self.validation_profile.setCurrentIndex(1)
             self.validation_profile.setToolTip(
-                "General body accepts compatible 3-D responses from any solver, "
-                "with advisory metadata and no required source certificates or "
-                "feature manifests. Numerical units, samples and placement "
-                "geometry remain checked. Strict library and certified GHOST "
-                "BoR checks are optional."
+                "General body takes responses from any solver. The other two refuse a file "
+                "without its library record."
             )
             self.reset_qa_defaults_button = QPushButton(
                 "Reset placement-check defaults", advanced
-            )
-            self.reset_qa_defaults_button.setToolTip(
-                "Restore 0.03937007874 in skin distance, 15° phase, and 15° normal limits."
             )
             advanced_form.addRow("Maximum skin distance:", self.skin_tol)
             advanced_form.addRow("Maximum two-way phase error:", self.phase_tol)
@@ -1291,115 +1256,24 @@ if GUI_AVAILABLE:
             advanced_form.addRow("Shadow ray bias (in):", self.shadow_bias)
             advanced_form.addRow("Validation profile:", self.validation_profile)
             advanced_form.addRow("", self.reset_qa_defaults_button)
-            self.advanced_section = _DisclosureSection(
-                "Placement tolerances and strict checks",
-                review_content,
-                expanded=False,
-            )
-            self.advanced_section.addWidget(advanced)
-            self.advanced_section.header.setToolTip(
-                "The displayed defaults remain active while this section is collapsed."
-            )
-
-            self.preview_help_label = QLabel(
-                "The view shows where each part is, in the colors of the parts list. "
-                "Its badge says whether the points and lines are on the surface, and after "
-                "a check or a build that all placements were checked: distance to the skin, "
-                "outward normals and matching responses. "
-                "With Display → Show orientation frames, magenta arrows are normals and "
-                "lavender arrows are the points' roll references; along a line, cyan +t "
-                "follows the points of the CSV and blue +b is the across-line axis "
-                "(+t × +n).",
-                review_content,
-            )
-            self.preview_help_label.setWordWrap(True)
-            self.preview_guide = _DisclosureSection(
-                "How to read the 3-D preview", review_content, expanded=False
-            )
-            self.preview_guide.addWidget(self.preview_help_label)
+            self.tolerance_section = _DisclosureSection(
+                "Placement tolerances and strict checks", self.advanced_section)
+            self.tolerance_section.addWidget(advanced)
 
             review_group = QWidget(review_content)
             review_form = QFormLayout(review_group)
             review_form.setContentsMargins(0, 0, 0, 0)
             review_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
             self.study_fields = {}
-            study_group = QWidget(review_content)
+            study_group = QGroupBox("Frequencies and angles", review_content)
             study_form = QFormLayout(study_group)
-            study_note = QLabel(
-                "Blank uses everything in the body file. To use less, enter some of its "
-                "stored values as a list (1, 2, 3) or as start:stop:step. Nothing is "
-                "interpolated.", study_group)
-            study_note.setWordWrap(True)
-            study_form.addRow(study_note)
             for key, label in (("study_frequencies_ghz", "Frequencies (GHz):"), ("study_azimuths_deg", "Azimuths (deg):"), ("study_elevations_deg", "Elevations (deg):")):
                 control = QLineEdit(study_group)
+                control.setPlaceholderText("All")
+                control.setToolTip("Values of the body file, as a list (1, 2, 3) or as start:stop:step.")
                 control.editingFinished.connect(self._study_changed)
                 self.study_fields[key] = control
                 study_form.addRow(label, control)
-            self.study_section = _DisclosureSection("Frequencies and angles", review_content, expanded=False)
-            self.study_section.addWidget(study_group)
-            self.readiness_checklist = QTreeWidget(review_group)
-            self.readiness_checklist.setObjectName("featureReadinessChecklist")
-            self.readiness_checklist.setHeaderLabels(["Requirement", "Status"])
-            self.readiness_checklist.setRootIsDecorated(True)
-            self.readiness_checklist.setSelectionMode(
-                QAbstractItemView.SelectionMode.NoSelection
-            )
-            self.readiness_checklist.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            self.readiness_checklist.header().setSectionResizeMode(
-                0, QHeaderView.ResizeMode.Stretch
-            )
-            self.readiness_checklist.header().setSectionResizeMode(
-                1, QHeaderView.ResizeMode.ResizeToContents
-            )
-            self.readiness_checklist.setMinimumHeight(245)
-            self.readiness_checklist.setToolTip(
-                "Updates immediately when an Assembly input, mapping, option, or "
-                "validation result changes. Every required row must be ready before "
-                "the final run is enabled."
-            )
-            self.readiness_section = _DisclosureSection(
-                "Input checklist", review_content, expanded=False
-            )
-            self.readiness_section.addWidget(self.readiness_checklist)
-            self.readiness_checklist.itemDoubleClicked.connect(self._go_to_requirement)
-            self.build_summary_label = QLabel(review_group)
-            self.build_summary_label.setObjectName("featureBuildSummary")
-            self.build_summary_label.setWordWrap(True)
-            review_form.addRow(self.build_summary_label)
-            self.effective_physics_label = QLabel(review_group)
-            self.effective_physics_label.setObjectName("featureEffectivePhysics")
-            self.effective_physics_label.setWordWrap(True)
-            self.effective_physics_label.setToolTip(
-                "The settings that will actually be sent to validation and assembly."
-            )
-            self.work_estimate_label = QLabel(review_group)
-            self.work_estimate_label.setObjectName("featureWorkEstimate")
-            self.work_estimate_label.setWordWrap(True)
-            self.work_estimate_label.setTextInteractionFlags(
-                Qt.TextInteractionFlag.TextSelectableByMouse
-            )
-            self.work_estimate_label.setToolTip(
-                "A broad static workload model, not a runtime benchmark. It "
-                "uses radar looks/frequencies, enabled features, solver line "
-                "pieces, mesh triangles, and optional body-shadow rays."
-            )
-            self.model_scope_label = QLabel(
-                "Model boundary: Assembly coherently superposes reviewed local "
-                "feature deltas. It does not solve body–feature mutual coupling, "
-                "feature–feature multiple scattering, diffraction, or creeping "
-                "waves. Production validation checks the inputs and declared "
-                "applicability envelope—not full-vehicle Maxwell accuracy.",
-                review_group,
-            )
-            self.model_scope_label.setWordWrap(True)
-            self.model_scope_label.setObjectName("featureModelBoundary")
-            self.model_scope_section = _DisclosureSection(
-                "Settings, model limits and workload", review_content, expanded=False
-            )
-            self.model_scope_section.addWidget(self.effective_physics_label)
-            self.model_scope_section.addWidget(self.model_scope_label)
-            self.model_scope_section.addWidget(self.work_estimate_label)
             self.validation_qa_label = QLabel(
                 "Not checked yet.",
                 review_group,
@@ -1422,13 +1296,22 @@ if GUI_AVAILABLE:
                 review_group,
             )
             self.validation_warning_ack.setToolTip(
-                "Applies to this check only. Any change to the vehicle, or another check, "
-                "clears it."
+                "Any change to the vehicle clears it."
             )
             self.validation_warning_ack.setVisible(False)
             review_form.addRow(self.validation_warning_ack)
-            # Messages that ask for nothing, out of the way.
-            self.record_notes_section = _DisclosureSection("Notes for the record", review_group)
+            # The placements that ask for a look. All of them are listed under Advanced.
+            self.problem_table = _PlacementTable(review_group)
+            self.problem_table.setColumnHidden(2, True)
+            self.problem_table.setColumnHidden(3, True)
+            review_form.addRow(self.problem_table)
+            self.validation_qa_table = _PlacementTable(self.advanced_section)
+            self.checks_section = _DisclosureSection("Every placement check", self.advanced_section)
+            self.checks_section.body_layout.setContentsMargins(0, 0, 0, 0)
+            self.checks_section.addWidget(self.validation_qa_table)
+            self.checks_section.setVisible(False)
+            # Messages that ask for nothing.
+            self.record_notes_section = _DisclosureSection("Notes for the record", self.advanced_section)
             self.record_notes_label = QLabel(self.record_notes_section)
             self.record_notes_label.setWordWrap(True)
             self.record_notes_label.setTextFormat(Qt.TextFormat.PlainText)
@@ -1437,51 +1320,9 @@ if GUI_AVAILABLE:
             )
             self.record_notes_section.addWidget(self.record_notes_label)
             self.record_notes_section.setVisible(False)
-            review_form.addRow(self.record_notes_section)
-            self.validation_qa_table = QTableWidget(0, 6, review_group)
-            self.validation_qa_table.setHorizontalHeaderLabels(
-                ["Type", "Instance", "Response ID", "Skin offset", "Normal error", "Result"]
-            )
-            self.validation_qa_table.horizontalHeader().setSectionResizeMode(
-                0, QHeaderView.ResizeMode.ResizeToContents
-            )
-            self.validation_qa_table.horizontalHeader().setSectionResizeMode(
-                1, QHeaderView.ResizeMode.Stretch
-            )
-            self.validation_qa_table.horizontalHeader().setSectionResizeMode(
-                2, QHeaderView.ResizeMode.Stretch
-            )
-            for column in (3, 4, 5):
-                self.validation_qa_table.horizontalHeader().setSectionResizeMode(
-                    column, QHeaderView.ResizeMode.ResizeToContents
-                )
-            self.validation_qa_table.verticalHeader().setVisible(False)
-            self.validation_qa_table.setEditTriggers(
-                QAbstractItemView.EditTrigger.NoEditTriggers
-            )
-            self.validation_qa_table.setSelectionBehavior(
-                QAbstractItemView.SelectionBehavior.SelectRows
-            )
-            self.validation_qa_table.setSelectionMode(
-                QAbstractItemView.SelectionMode.SingleSelection
-            )
-            self.validation_qa_table.setAlternatingRowColors(True)
-            self.validation_qa_table.setMinimumHeight(135)
-            self.validation_qa_table.setToolTip(
-                "Authoritative placement records. WARN means the placement "
-                "passed physical checks but is not illuminated by any requested "
-                "look and therefore contributes zero. Click a row to show it in "
-                "the 3-D view and under Single points and lines."
-            )
-            self.validation_qa_table.setVisible(False)
-            review_form.addRow(self.validation_qa_table)
             review_content_layout.addWidget(review_group)
-            review_content_layout.addWidget(self.readiness_section)
-            review_content_layout.addWidget(self.study_section)
-            review_content_layout.addWidget(self.feature_selection_section)
+            review_content_layout.addWidget(study_group)
             review_content_layout.addWidget(self.advanced_section)
-            review_content_layout.addWidget(self.model_scope_section)
-            review_content_layout.addWidget(self.preview_guide)
 
             self._build_next_step_bar(outer)
             # Reports what just happened; the bar above says what to do next.
@@ -1498,48 +1339,30 @@ if GUI_AVAILABLE:
             self.operation_progress.setValue(0)
             self.operation_progress.setTextVisible(True)
             self.operation_progress.setFormat("Preparing…")
-            self.operation_progress.setToolTip(
-                "Live progress for the current Assembly operation. Cancellation "
-                "is cooperative and never publishes a partial response."
-            )
             self.operation_progress.setVisible(False)
             operation_row.addWidget(self.operation_progress, 1)
             self.cancel_operation_button = QPushButton("Cancel", self)
             self.cancel_operation_button.setToolTip(
-                "Cooperatively stop validation or assembly after the current safe "
-                "physics step. Cancellation never publishes a partial output or "
-                "retains a partially validated plan."
+                "Stops after the current step. Nothing is saved."
             )
             self.cancel_operation_button.setVisible(False)
             self.cancel_operation_button.setEnabled(False)
             operation_row.addWidget(self.cancel_operation_button)
             outer.addLayout(operation_row)
 
-            action_row = QHBoxLayout()
-            self.input_preview_button = QPushButton("Redraw", self)
-            self.input_preview_button.setObjectName("featureWorkflowAction")
-            self.input_preview_button.setToolTip(
-                "Show available body geometry and enabled CSV locations without "
-                "requiring response mappings or an output path. This is visual QA only."
-            )
             self.preview_button = QPushButton("Check placements", self)
-            self.preview_button.setObjectName("featureWorkflowAction")
-            self.preview_button.setToolTip(
-                "Validate body skin, normals, and response mapping completeness, then "
-                "show the prepared body and features in the 3-D Assembly view."
-            )
+            self.preview_button.setToolTip("Checks the vehicle without building it. Build vehicle does this too.")
+            check_row = QHBoxLayout()
+            check_row.addWidget(self.preview_button)
+            check_row.addStretch(1)
+            self.advanced_section.addLayout(check_row)
+            for section in (self.feature_selection_section, self.tolerance_section, self.checks_section,
+                            self.record_notes_section):
+                self.advanced_section.addWidget(section)
             self.build_button = QPushButton("Build vehicle", self)
             self.build_button.setObjectName("featureWorkflowAction")
-            self.build_button.setToolTip(
-                "Check every part, add them all to the body and save the result, with a "
-                "second file that holds the added parts on their own."
-            )
+            self.build_button.setToolTip("Checks every part, adds them to the body and saves the result.")
             self.build_button.setDefault(True)
-            # Building checks everything by itself; these only repeat one step.
-            action_row.addWidget(self.input_preview_button)
-            action_row.addWidget(self.preview_button)
-            action_row.addStretch(1)
-            review_form.insertRow(0, action_row)
             output_row = QFormLayout()
             output_row.setRowWrapPolicy(QFormLayout.WrapLongRows)
             output_row.addRow("Save as:", self.output_picker)
@@ -1604,9 +1427,8 @@ if GUI_AVAILABLE:
             self.spatial_feature_tree.selection_changed.connect(
                 self._spatial_selection_changed
             )
-            self.validation_qa_table.cellClicked.connect(self._qa_row_clicked)
-            self.scan_button.clicked.connect(self.refresh_dataset_ids)
-            self.input_preview_button.clicked.connect(self.preview_inputs)
+            self.validation_qa_table.picked.connect(self._show_placement)
+            self.problem_table.picked.connect(self._show_placement)
             self.preview_button.clicked.connect(self.validate_and_preview)
             self.build_button.clicked.connect(self.calculate_and_save)
             self.cancel_operation_button.clicked.connect(
@@ -1696,10 +1518,7 @@ if GUI_AVAILABLE:
                     "\n".join(self._recipe_source_warnings)
                 )
             else:
-                self.recipe_status_label.setToolTip(
-                    "Recipes preserve all effective paths, units, mappings, "
-                    "tolerances, and feature membership."
-                )
+                self.recipe_status_label.setToolTip("")
             self.recipe_status_label.setText(text)
             title = variant if name in ("Unnamed assembly", DEFAULT_VEHICLE_NAME) else f"{name} · {variant}"
             changed = self._recipe_dirty and self._recipe_path is not None
@@ -1971,7 +1790,7 @@ if GUI_AVAILABLE:
 
             self.vehicle_opened.emit()
             if previous_preview:
-                self.preview_stale.emit("This is still the previous vehicle.")
+                self.preview_stale.emit()
 
             warning_text = ""
             if loaded.source_warnings:
@@ -2188,66 +2007,9 @@ if GUI_AVAILABLE:
 
             self._start_operation("binding_write", operation)
 
-        def _refresh_work_estimate(
-            self,
-            base_preflight: BaseGrimPreflight,
-            *,
-            validation_current: bool,
-        ) -> AssemblyWorkEstimate:
-            """Refresh the displayed estimate from current or reviewed inputs."""
-
-            estimate = AssemblyWorkEstimate(available=False)
-            plan = self.model.prepared_plan if validation_current else None
-            if plan is not None:
-                estimate = estimate_validated_assembly_plan_workload(plan)
-            if not estimate.available:
-                enabled_points = self.model.enabled_point_placement_ids
-                enabled_lines = self.model.enabled_line_ids
-                point_count = (
-                    len(enabled_points)
-                    if enabled_points is not None
-                    else self.model.point_placement_count
-                ) + len(self.model.mirrored_instance_ids("point"))
-                line_count = (
-                    len(enabled_lines)
-                    if enabled_lines is not None
-                    else self.model.line_path_count
-                ) + len(self.model.mirrored_instance_ids("line"))
-                segment_count = self.model.enabled_line_segment_count
-                line_piece_count = max(
-                    line_count,
-                    segment_count * _PREVALIDATION_LINE_PIECES_PER_SEGMENT,
-                )
-                triangle_count, triangle_exact = surface_mesh_triangle_hint(
-                    self.model.values.surface_mesh,
-                    base_dir=self.model.values.base_dir,
-                )
-                values = self.model.values
-                azimuth_count = len(values.study_azimuths_deg) if values.study_azimuths_deg else int(base_preflight.azimuth_count)
-                elevation_count = len(values.study_elevations_deg) if values.study_elevations_deg else int(base_preflight.elevation_count)
-                frequency_count = len(values.study_frequencies_ghz) if values.study_frequencies_ghz else int(base_preflight.frequency_count)
-                estimate = estimate_assembly_workload(
-                    look_count=azimuth_count * elevation_count,
-                    frequency_count=frequency_count,
-                    point_count=point_count,
-                    line_path_count=line_count,
-                    line_segment_count=segment_count,
-                    line_piece_count=line_piece_count,
-                    mesh_triangle_count=triangle_count,
-                    shadow_enabled=bool(self.model.values.shadow),
-                    quantities_validated=False,
-                    line_piece_count_exact=False,
-                    mesh_triangle_count_exact=triangle_exact,
-                )
-            self._current_work_estimate = estimate
-            self.work_estimate_label.setText(
-                format_assembly_work_estimate(estimate)
-            )
-            return estimate
-
         @staticmethod
         def _open_issues(*requirements) -> list[tuple[str, str]]:
-            """(checklist row, what to do) for every requirement not yet met."""
+            """(what it is about, what to do) for every requirement not yet met."""
 
             return [(row, text) for ready, row, text in requirements if not ready]
 
@@ -2276,44 +2038,8 @@ if GUI_AVAILABLE:
                 waiting.append("This body file holds no shape; choose its surface mesh to see it")
             return "\n".join(waiting)
 
-        def _set_readiness_checklist(self, groups) -> None:
-            """Render the live, grouped run gate shown under Checks and options."""
-
-            if groups == getattr(self, "_readiness_groups", None):
-                return
-            self._readiness_groups = groups
-            tree = self.readiness_checklist
-            tree.setUpdatesEnabled(False)
-            try:
-                tree.clear()
-                for group_label, requirements in groups:
-                    required_rows = [row for row in requirements if row[2]]
-                    group_ready = bool(required_rows) and all(
-                        bool(row[1]) for row in required_rows
-                    )
-                    group = QTreeWidgetItem(
-                        [
-                            str(group_label),
-                            "✓ Ready" if group_ready else "○ Action needed",
-                        ]
-                    )
-                    group.setData(0, Qt.ItemDataRole.UserRole, bool(group_ready))
-                    tree.addTopLevelItem(group)
-                    for label, ready, required in requirements:
-                        if not required:
-                            status = "— Not required"
-                        else:
-                            status = "✓ Ready" if ready else "○ Needed"
-                        child = QTreeWidgetItem([str(label), status])
-                        child.setData(0, Qt.ItemDataRole.UserRole, bool(ready))
-                        child.setData(1, Qt.ItemDataRole.UserRole, bool(required))
-                        group.addChild(child)
-                    group.setExpanded(True)
-            finally:
-                tree.setUpdatesEnabled(True)
-
         def _update_workflow_readiness(self) -> None:
-            """Keep the compact step summary and actions honest and actionable."""
+            """Say what is left to do, and enable what can be done."""
 
             input_error = ""
             try:
@@ -2342,9 +2068,6 @@ if GUI_AVAILABLE:
                 point_current = False
                 line_current = False
 
-            point_count = self.model.point_placement_count
-            line_count = self.model.line_path_count
-            segment_count = self.model.line_segment_count
             missing_mappings = self.model.missing_dataset_mappings()
             point_missing = tuple(
                 value.split(":", 1)[1]
@@ -2358,10 +2081,6 @@ if GUI_AVAILABLE:
             )
             active_point_ids = self.model.active_point_dataset_ids()
             active_line_ids = self.model.active_line_dataset_ids()
-            enabled_point_count = len(
-                self.model.enabled_point_placement_ids or ()
-            )
-            enabled_line_count = len(self.model.enabled_line_ids or ())
             try:
                 adapter = coerce_feature_workflow(self._service)
                 service_ready = True
@@ -2416,16 +2135,6 @@ if GUI_AVAILABLE:
                 and not existing_grim_file(values.line_datasets.get(dataset_id, ""))
             )
 
-            selected_parts = []
-            if point_selected:
-                selected_parts.append(
-                    f"{enabled_point_count} of {point_count or '?'} points"
-                )
-            if line_selected:
-                selected_parts.append(
-                    f"{enabled_line_count} of {line_count or '?'} lines "
-                    f"({segment_count or '?'} segments)"
-                )
             strict_feature_library = bool(values.require_feature_manifests)
             production_profile = bool(
                 strict_feature_library and not values.allow_legacy_base_metadata
@@ -2433,36 +2142,7 @@ if GUI_AVAILABLE:
             certified_body_profile = bool(
                 values.require_body_mesh_certification
             )
-            if certified_body_profile:
-                qa_mode = (
-                    "Production — certified fine-mesh body, strict metadata, "
-                    "certified response manifests"
-                )
-            elif production_profile:
-                qa_mode = (
-                    "General body — strict metadata and response manifests"
-                )
-            else:
-                qa_mode = ""
-            self.build_summary_label.setText(
-                f"In use: {', '.join(selected_parts)}." + (f" Checks: {qa_mode}." if qa_mode else "")
-                if selected_parts else ""
-            )
-            shadow_state = "on" if values.shadow else "off"
-            normals_state = (
-                "flipped" if values.flip_surface_normals else "as stored"
-            )
-            self.effective_physics_label.setText(
-                "Effective settings — "
-                f"body shadowing: {shadow_state}; mesh normals: {normals_state}; "
-                "body turned from mesh: "
-                + ("not entered" if values.body_turn_deg is None else f"{values.body_turn_deg:g}°")
-                + "; "
-                f"skin distance ≤ {values.skin_tol_m / UNIT_SCALE_M['inches']:.6g} in; "
-                f"two-way phase error ≤ {values.skin_phase_tol_deg:.4g}°; "
-                f"normal mismatch ≤ {values.normal_tol_deg:.4g}°."
-            )
-            self.advanced_section.set_title(
+            self.tolerance_section.set_title(
                 "Placement tolerances and strict checks"
                 + (
                     " · certified BoR" if certified_body_profile
@@ -2471,6 +2151,7 @@ if GUI_AVAILABLE:
             )
 
             has_body = bool(values.base_grim)
+            self._known_files = {**self._file_stamps(), **self._known_files}
             base_preflight = preflight_base_grim(
                 values.base_grim, base_dir=values.base_dir
             )
@@ -2596,9 +2277,6 @@ if GUI_AVAILABLE:
                 turn_ready = True
             except ValueError:
                 turn_ready = False
-            self.build_summary_label.setVisible(
-                has_placements and (point_current or line_current)
-            )
             full_ready = all(
                 (
                     service_ready,
@@ -2626,73 +2304,9 @@ if GUI_AVAILABLE:
             )
             if not validation_current:
                 self._validated_plan_current = False
-            self._refresh_work_estimate(
-                base_preflight,
-                validation_current=validation_current,
-            )
-
             warnings_reviewed = bool(
                 not self._validation_warning_count
                 or self.validation_warning_ack.isChecked()
-            )
-            self._set_readiness_checklist(
-                (
-                    (
-                        "Body",
-                        (
-                            ("GHOST feature backend", service_ready, True),
-                            ("Clean-body response", body_ready and not channel_problem, True),
-                            ("Body turn valid", turn_ready, True),
-                            (
-                                "Surface mesh",
-                                surface_ready,
-                                bool(surface_selected or surface_required),
-                            ),
-                            (
-                                "Surface mesh units",
-                                surface_units_ready,
-                                bool(surface_selected),
-                            ),
-                            (
-                                "Reviewed solve ↔ mesh binding",
-                                binding_status.ready,
-                                bool(binding_status.required and has_enabled_features),
-                            ),
-                        ),
-                    ),
-                    (
-                        "Parts",
-                        (
-                            ("Gaps around the body complete", not ring_problems, bool(rings)),
-                            ("3-D parts complete", not piece_problems, bool(pieces)),
-                            ("Placement CSV selected", has_placements, has_placements),
-                            ("Placement coordinate units", placement_units_ready, has_placements),
-                            ("Placement CSV read", scans_current, has_placements),
-                            ("Body-only baseline when no features enabled", True,
-                             not (has_enabled_features or rings or pieces)),
-                            ("Every dataset_id mapped", mappings_complete, True),
-                            ("Mapped response files available", response_files_ready, True),
-                        ),
-                    ),
-                    (
-                        "Build",
-                        (
-                            ("Advanced settings valid", settings_ready, True),
-                            ("Output response selected", output_ready, True),
-                            ("Placements validated", validation_current, True),
-                            (
-                                "Body mesh certificate",
-                                validation_current,
-                                bool(certified_body_profile),
-                            ),
-                            (
-                                "Validation warnings reviewed",
-                                warnings_reviewed,
-                                bool(self._validation_warning_count),
-                            ),
-                        ),
-                    ),
-                )
             )
 
             issues = self._open_issues(
@@ -2777,6 +2391,7 @@ if GUI_AVAILABLE:
 
             busy = self.job_is_running()
             self.next_step_action.setVisible(bool(self._next_requirement))
+            self.next_step_action.setText("Read again" if self._next_requirement == "Placement CSV read" else "Show me")
             self.next_step_action.setEnabled(not busy)
             preview_possible = bool(
                 (not has_body or body_ready)
@@ -2792,12 +2407,7 @@ if GUI_AVAILABLE:
                     )
                 )
             )
-            self.scan_button.setEnabled(not busy and service_ready and has_placements)
-            self.input_preview_button.setEnabled(
-                not busy
-                and service_ready
-                and preview_possible
-            )
+            self._can_draw = service_ready and preview_possible and not input_error
             self.preview_hint.emit(self._describe_missing_preview(
                 body_ready and base_preflight.embedded_bor, surface_file_ready,
                 surface_units_ready, has_body, has_placements, placement_units_ready))
@@ -2817,8 +2427,6 @@ if GUI_AVAILABLE:
             if input_error:
                 self.preview_button.setEnabled(False)
                 self.build_button.setEnabled(False)
-                self.input_preview_button.setEnabled(False)
-                self.build_button.setToolTip(input_error)
             self._style_build_button()
             self._refresh_vehicle_ui()
 
@@ -2942,11 +2550,32 @@ if GUI_AVAILABLE:
                 self._geometry_preview_pending = True
                 self._geometry_preview_timer.start()
 
+        def _file_stamps(self) -> dict[str, tuple]:
+            """When the body's response and mesh were saved, and their sizes, as on the disk now."""
+
+            values, stamps = self.model.values, {}
+            for file in filter(None, (values.base_grim, values.surface_mesh)):
+                path = _resolved_user_path(file, base_dir=values.base_dir)
+                with suppress(OSError):                 # gone for now, such as while it is written again
+                    found = path.stat()
+                    stamps[str(path)] = found.st_mtime_ns, found.st_size
+            return stamps
+
+        def body_files_changed(self) -> bool:
+            """Whether the response or the mesh was saved again under the same name since it was read."""
+
+            return any(self._known_files.get(path, stamp) != stamp for path, stamp in self._file_stamps().items())
+
+        def _read_body_files_again(self) -> None:
+            if self.body_files_changed() and not self.job_is_running():
+                self._known_files = self._file_stamps()
+                self._base_path_changed()
+
         def _try_geometry_preview(self) -> None:
             if not self._geometry_preview_pending or self._thread is not None:
                 return
             self._geometry_preview_pending = False
-            if self.input_preview_button.isEnabled() and not self._validated_plan_current:
+            if self._can_draw and not self._validated_plan_current:
                 self.preview_inputs()
 
         def _output_path_changed(self) -> None:
@@ -2984,7 +2613,7 @@ if GUI_AVAILABLE:
             self._preview_is_current = False
             self._drop_review()
             if had_current_review:
-                self.preview_stale.emit("The inputs changed since this was drawn.")
+                self.preview_stale.emit()
 
         def _clear_placement_csv(self, kind: str) -> None:
             """Remove all points or lines, such as those of a CSV that can't be read."""
@@ -3182,6 +2811,7 @@ if GUI_AVAILABLE:
                 self.status_changed.emit(" ".join(notices))
                 self.membership_notice.setText(" ".join(notices))
                 self.membership_notice.show()
+                self.advanced_section.header.setChecked(True)
                 self.feature_selection_section.header.setChecked(True)
             self.point_mapping.set_dataset_ids(
                 self.model.point_dataset_ids,
@@ -3203,8 +2833,7 @@ if GUI_AVAILABLE:
             self._validated_plan_current = False
             self._validation_warning_count = 0
             self._things_to_check = 0
-            self.validation_qa_table.setRowCount(0)
-            self.validation_qa_table.setVisible(False)
+            self._list_placements([], [])
             self.validation_qa_label.setText(str(message))
             self.validation_warning_label.clear()
             self.validation_warning_label.setVisible(False)
@@ -3214,6 +2843,11 @@ if GUI_AVAILABLE:
             self.validation_warning_ack.setChecked(False)
             self.validation_warning_ack.blockSignals(False)
             self.validation_warning_ack.setVisible(False)
+
+        def _list_placements(self, rows: list, problems: list) -> None:
+            self.validation_qa_table.show_rows(rows)
+            self.checks_section.setVisible(bool(rows))
+            self.problem_table.show_rows(problems)
 
         def _show_validation_qa(self, plan: Any) -> None:
             """Present backend-produced pass records without redoing physics."""
@@ -3259,8 +2893,6 @@ if GUI_AVAILABLE:
                 for record in records:
                     if isinstance(record, Mapping):
                         raw_rows.append((kind, record))
-            self.validation_qa_table.setRowCount(len(raw_rows))
-            self.validation_qa_table.setVisible(bool(raw_rows))
             skin_limit = getattr(plan, "skin_limit_m", None)
             try:
                 skin_limit_value = float(skin_limit)
@@ -3270,10 +2902,9 @@ if GUI_AVAILABLE:
             qa_unit = self.model.values.coordinate_units or "meters"
             qa_scale = UNIT_SCALE_M.get(qa_unit, 1.0)
             qa_suffix = UNIT_ABBREVIATIONS.get(qa_unit, "m")
-            offsets: list[float] = []
-            normal_errors: list[float] = []
-            not_illuminated_count = 0
-            for row, (kind, record) in enumerate(raw_rows):
+            rows: list[tuple[str, ...]] = []
+            problems: list[tuple[str, ...]] = []
+            for kind, record in raw_rows:
                 identifier_key = "line_id" if kind == "line" else "placement_id"
                 identifier = str(record.get(identifier_key, "")).strip()
                 dataset_id = str(record.get("dataset_id", "")).strip()
@@ -3285,7 +2916,6 @@ if GUI_AVAILABLE:
                 except (TypeError, ValueError):
                     offset = float("nan")
                 if math.isfinite(offset):
-                    offsets.append(offset)
                     ratio = (
                         0.0
                         if skin_limit_value == 0.0 and offset == 0.0
@@ -3296,9 +2926,9 @@ if GUI_AVAILABLE:
                             else float("nan")
                         )
                     )
-                    offset_text = f"{offset / qa_scale:.4g} {qa_suffix}"
+                    offset_text = f"{round(offset / qa_scale, 5):g} {qa_suffix}"
                     if math.isfinite(ratio):
-                        offset_text += f" ({ratio:.1f}%)"
+                        offset_text += f" ({ratio:.0f}%)"
                 else:
                     offset_text = "checked"
                 normal_raw = record.get("max_normal_error_deg")
@@ -3307,113 +2937,41 @@ if GUI_AVAILABLE:
                 except (TypeError, ValueError):
                     normal_error = float("nan")
                 if math.isfinite(normal_error):
-                    normal_errors.append(normal_error)
-                    normal_text = f"{normal_error:.3g}° / {normal_limit:.3g}°"
+                    normal_text = f"{normal_error:.2g}° / {normal_limit:.3g}°"
                 else:
                     normal_text = "outward ✓"
                 illumination_raw = record.get(
                     "illuminated_requested_look_count"
                 )
-                requested_raw = record.get("requested_look_count")
                 try:
                     illuminated_looks = int(illumination_raw)
                 except (TypeError, ValueError):
                     illuminated_looks = -1
-                try:
-                    requested_looks = int(requested_raw)
-                except (TypeError, ValueError):
-                    requested_looks = -1
                 not_illuminated = (
                     "illuminated_requested_look_count" in record
                     and illuminated_looks == 0
                 )
+                row = (kind, identifier, dataset_id, offset_text, normal_text,
+                       "Not seen" if not_illuminated else "PASS")
+                rows.append(row)
                 if not_illuminated:
-                    not_illuminated_count += 1
-                result_text = (
-                    "WARN: not illuminated" if not_illuminated else "PASS"
-                )
-                values = (
-                    "Line" if kind == "line" else "Point",
-                    identifier,
-                    dataset_id,
-                    offset_text,
-                    normal_text,
-                    result_text,
-                )
-                for column, value in enumerate(values):
-                    item = QTableWidgetItem(value)
-                    if column == 0:
-                        item.setData(Qt.ItemDataRole.UserRole, (kind, identifier))
-                    if column == 5:
-                        if not_illuminated:
-                            requested_text = (
-                                str(requested_looks)
-                                if requested_looks >= 0
-                                else "the"
-                            )
-                            item.setToolTip(
-                                "Not illuminated: 0 of " + requested_text
-                                + " requested looks illuminate this enabled "
-                                "feature, so it contributes zero on this radar "
-                                "grid. Physical placement checks passed; review "
-                                "the normal/aperture if this is unexpected."
-                            )
-                        else:
-                            item.setToolTip(
-                                "Passed the authoritative skin, outward-normal, "
-                                "frame, response-mapping, illumination, and "
-                                "source-integrity checks."
-                            )
-                    self.validation_qa_table.setItem(row, column, item)
+                    problems.append((*row[:-1], "Not seen from any angle"))
+            self._list_placements(rows, problems)
+            counts = [
+                f"{count} {word}{'' if count == 1 else 's'}"
+                for word in ("point", "line") if (count := sum(row[0] == word for row in rows))
+            ]
+            self.validation_qa_label.setText(
+                f"✓ Checks passed: {', '.join(counts)}." if counts else "✓ Checks passed.")
 
-            if not raw_rows:
-                self.validation_qa_label.setText(
-                    "✓ Checked. There are no points or lines to compare with the body."
-                )
-                return
-            point_count = sum(kind == "point" for kind, _record in raw_rows)
-            line_count = len(raw_rows) - point_count
-            summary = (
-                "✓ Placements passed: "
-                + ", ".join(
-                    f"{count} {word}{'' if count == 1 else 's'}"
-                    for count, word in ((point_count, "point"), (line_count, "line")) if count
-                )
-                + "."
-            )
-            if not_illuminated_count:
-                summary += (
-                    f" ⚠ {not_illuminated_count} not seen from any requested angle, "
-                    "so adding nothing."
-                )
-            if offsets:
-                summary += f" Farthest from the skin: {max(offsets) / qa_scale:.3g} {qa_suffix}."
-            if normal_errors:
-                summary += f" Largest normal error: {max(normal_errors):.3g}°."
-            summary += " Click a row to find it in the view."
-            self.validation_qa_label.setText(summary)
+        @Slot(str, str)
+        def _show_placement(self, kind: str, name: str) -> None:
+            """Find a checked point or line in the view, and in the list of single ones."""
 
-        @Slot(int, int)
-        def _qa_row_clicked(self, row: int, _column: int) -> None:
-            item = self.validation_qa_table.item(int(row), 0)
-            payload = None if item is None else item.data(Qt.ItemDataRole.UserRole)
-            if isinstance(payload, (tuple, list)) and len(payload) == 2:
-                kind = str(payload[0])
-                identifier = str(payload[1])
-                # A QA result is an explicit navigation request. Clear a
-                # display-only filter so the selected authoritative row cannot
-                # remain hidden behind stale search text.
-                self.spatial_feature_filter.clear()
-                found_in_tree = self.spatial_feature_tree.select_instance(
-                    kind, identifier
-                )
-                self.feature_instance_selected.emit(kind, identifier)
-                self.show_part("review")
-                if found_in_tree:
-                    self.feature_selection_section.header.setChecked(True)
-                self.status_changed.emit(
-                    f"Selected {kind} {identifier}."
-                )
+            self.spatial_feature_filter.clear()
+            self.spatial_feature_tree.select_instance(kind, name)
+            self.feature_instance_selected.emit(kind, name)
+            self.show_part("review")
 
         def _update_spatial_selection_summary(self) -> None:
             excluded_count = (
@@ -3423,22 +2981,6 @@ if GUI_AVAILABLE:
             self.feature_selection_section.set_title(
                 f"Single points and lines ({excluded_count} left out)"
                 if excluded_count else "Single points and lines"
-            )
-            self.spatial_selection_summary.setText(
-                self.model.feature_selection_summary(
-                    max_disabled_ids_per_kind=FEATURE_SELECTION_DISPLAY_ID_LIMIT
-                )
-            )
-            self.copy_spatial_selection_button.setEnabled(
-                bool(self.model.point_instances or self.model.line_instances)
-            )
-
-        @Slot()
-        def _copy_full_spatial_selection_summary(self) -> None:
-            summary = self.model.feature_selection_summary()
-            QApplication.clipboard().setText(summary)
-            self.status_changed.emit(
-                "Copied the full list to the clipboard."
             )
 
         @Slot()
@@ -3455,13 +2997,6 @@ if GUI_AVAILABLE:
                 return
             self._update_spatial_selection_summary()
             self._mark_preview_stale()
-            if not (
-                self.model.enabled_point_placement_ids
-                or self.model.enabled_line_ids
-            ):
-                self.status_changed.emit(
-                    "Every feature is switched off, so the result is the body alone."
-                )
 
         @Slot()
         def preview_inputs(self) -> None:
@@ -3486,6 +3021,7 @@ if GUI_AVAILABLE:
             except Exception as exc:
                 self._show_error(str(exc))
                 return
+            self._known_files = self._file_stamps()
             self._start_operation(
                 "input_preview",
                 lambda: self._with_offsets(_drawn_ahead(self.model.prepare_input_preview(adapter))),
@@ -3503,6 +3039,7 @@ if GUI_AVAILABLE:
             except Exception as exc:
                 self._show_error(str(exc))
                 return
+            self._known_files = self._file_stamps()
             self._clear_validation_qa(
                 "Checking placements…"
             )
@@ -3674,8 +3211,6 @@ if GUI_AVAILABLE:
                     self._set_next_step("Building the vehicle…", todo=False)
                 elif self._active_kind == "preview":
                     self._set_next_step("Checking the placements…", todo=False)
-                self.scan_button.setEnabled(False)
-                self.input_preview_button.setEnabled(False)
                 self.preview_button.setEnabled(False)
                 self.build_button.setEnabled(False)
                 self.save_recipe_button.setEnabled(False)
@@ -3740,11 +3275,11 @@ if GUI_AVAILABLE:
                 "discover": "Reading the placement CSV…",
                 "binding_check": "Checking exact body-to-mesh binding integrity…",
                 "binding_write": "Writing and integrity-checking reviewed body binding…",
-                "preview": "Checking the placements…",
-                "build": "Building the vehicle…",
             }.get(kind)
             if status is not None:
                 self.status_changed.emit(status)
+            elif cooperative:                   # the bar says what goes on
+                self.status_changed.emit("")
             thread.start()
 
         @Slot(int, str)
@@ -3761,15 +3296,11 @@ if GUI_AVAILABLE:
             if self._active_kind == "preview":
                 self.model.invalidate_prepared_plan()
                 self._preview_is_current = False
-                stale_message = "The placement check was canceled."
                 self._clear_validation_qa(
                     "Not checked: the check was canceled."
                 )
-                self.status_changed.emit(
-                    text
-                    or "Check canceled."
-                )
-                self.preview_stale.emit(stale_message)
+                self._announce(text or "Check canceled.")
+                self._schedule_geometry_preview()       # nothing changed: the view is not out of date
                 return
             self.status_changed.emit(text or "Canceled. The existing file was kept.")
 
@@ -3832,9 +3363,7 @@ if GUI_AVAILABLE:
                         "Body binding refreshed. Check the placements again so the "
                         "reviewed plan includes the new exact sidecar."
                     )
-                    self.preview_stale.emit(
-                        "The body binding changed; the prior Assembly review is stale."
-                    )
+                    self.preview_stale.emit()
                     verb = "Created and integrity-checked"
                 else:
                     verb = "Integrity-checked"
@@ -3873,16 +3402,7 @@ if GUI_AVAILABLE:
                 if recipe_state_after != recipe_state_before:
                     self._set_recipe_dirty()
                 self._apply_requirements_to_tables()
-                counts = [
-                    f"{count} {word}{'' if count == 1 else 's'}"
-                    for count, word in (
-                        (self.model.point_placement_count, "point"),
-                        (self.model.line_path_count, "line"),
-                    ) if count
-                ]
-                self._announce(
-                    f"Read {' and '.join(counts) or 'the placement CSV'}."
-                )
+                self._announce(" ".join(getattr(self.model, "membership_advisories", ())))
                 self._update_workflow_readiness()
             elif kind == "input_preview":
                 preview_result = (
@@ -3911,7 +3431,7 @@ if GUI_AVAILABLE:
                 self._preview_is_current = True
                 self._show_validation_qa(result)
                 self._validated_plan_current = True
-                self.status_changed.emit("Placements checked.")
+                self.status_changed.emit("")
                 self._remember_surface_dimensions(result)
                 self.preview_ready.emit(result)
                 self._update_workflow_readiness()
@@ -3994,7 +3514,6 @@ if GUI_AVAILABLE:
                 if kind == "preview" and self._validated_plan_current:
                     if self._validation_warning_count and not self.validation_warning_ack.isChecked():
                         self._go_to_requirement("Validation warnings reviewed")
-                        self.status_changed.emit("Placements checked. Accept what can change the result to go on.")
                     else:
                         QTimer.singleShot(0, self.assemble_and_save)
             elif kind == "discover":

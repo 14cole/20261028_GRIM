@@ -31,9 +31,9 @@ fasteners and seams, for the tab and for a script.
 - **File** starts, opens and saves vehicles. **New vehicle** empties the tab.
   Source files and saved results are kept, and unsaved work is kept as a draft
   that **File → Resume a draft** brings back.
-- **Checks and options** holds the placement results, what can change the
-  result, a smaller set of frequencies and angles, single placements, and
-  tolerances. **Back**, or the button again, returns to the part.
+- **Checks and options** shows what can change the result, and takes a smaller set
+  of frequencies and angles. The rest is under **Advanced**. **Back**, or the
+  button again, returns to the part.
 - **The 3-D view** redraws after each change, and says what it is waiting for
   when it is empty. **Results** and **Interference** fill in after a build. See
   [3-D view](#3-d-view).
@@ -60,6 +60,19 @@ body has none. Points and lines on the far side of it stay visible, but faint. A
 selects what is in front. At the points of a 3-D part, arrows show which way each copy is
 turned: along the +X of the solved model. A part with more than 100 points has none. A zoomed view stays as it is while you change the vehicle. A
 fitted one keeps fitting.
+
+The badge at the top left says whether the points and lines are on the surface. After a check or a
+build it says that all placements were checked: their distance to the surface, their outward
+directions and their responses.
+
+**Display → Show orientation frames** adds arrows:
+
+| Color | Direction |
+| --- | --- |
+| Magenta | Outward, at a point or an end of a line |
+| Lavender | The turn of a point's copy (its roll reference) |
+| Cyan, +t | Along a line, in the order of its points in the CSV |
+| Blue, +b | Across a line: +t × +n, with n the outward direction |
 
 ### Hiding parts
 
@@ -478,18 +491,21 @@ and both saved with the result:
   and **Show me** opens the list. The result is saved all the same. Each message
   says what would settle it.
 - **Notes for the record**, such as a response without a library record. They need
-  nothing from you and stay folded.
+  nothing from you and are under **Advanced**.
 
 Two cases ask you to accept the list before building: a very large build, and the
 strict profiles.
 
 **Checks and options** also has:
 
-- the result of each placement check. Click a row to find it in the view;
-- **Frequencies and angles**: blank uses everything in the body file. Enter stored
-  values as a list (`1, 2, 3`) or as `start:stop:step` to use less. Nothing is
+- a table of the placements that no angle sees, when there are any. Click a row to
+  find it in the view;
+- **Frequencies and angles**: an empty box uses everything in the body file. Enter
+  stored values as a list (`1, 2, 3`) or as `start:stop:step` to use less. Nothing is
   interpolated;
-- **Redraw** and **Check placements**, which repeat one step without building.
+- **Advanced**: **Check placements** without building, single points and lines to
+  leave out, placement tolerances and strict checks, and the result of every
+  placement check.
 
 This is an approximation assembled from independent responses. It does not add
 a full-vehicle solver for mutual coupling, multiple scattering, diffraction, or

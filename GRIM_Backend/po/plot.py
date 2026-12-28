@@ -20,7 +20,7 @@ RUN_COLORS = {True: ("#338ced", "#e76624", "#00a888", "#d28e05", "#9887ef"),
               False: ("#1b64be", "#c2410c", "#007a1a", "#6a4ce2", "#8a5a00")}
 _PATTERNS = ("-", "--", "-.", ":", (0, (6, 1.5, 1, 1.5, 1, 1.5)))
 _MARKERS = "os^vD"
-_LONGEST = 24           # letters of a name in the plot
+_LONGEST = 40           # letters of a name in the plot
 
 
 def shortened(name):
