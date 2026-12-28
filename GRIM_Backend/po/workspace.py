@@ -46,7 +46,7 @@ from GRIM_Backend.ui.palette import APPLICATION_PALETTES, DEFAULT_APPLICATION_PA
 
 _ROUND_BODY = "#38bdf8"                     # its outline, on the mesh
 _IN_NO_NAME = '<>:"|?*\\/'                  # what no file can have in its name
-_BLOCK_LETTERS = 32                         # of the name of a block in the name of a result
+_MOST_LETTERS = 100                         # for the materials in the name of a result
 _REMEMBERED = "po-solver/entries-v1"        # the key of the last entries in the settings of GRIM
 
 # The line for the skin of a mesh without blocks, or of its coated part, and that of the rest.
@@ -58,13 +58,15 @@ def suggested_name(mesh, materials, ghost=False):
     blocks. ``materials`` is {block: file, or nothing for metal}."""
     if not str(mesh).strip():
         return ""
-    found, words = coats(materials), [Path(mesh).stem, "po", *["ghost"] * bool(ghost)]
-    for blocks, file in found if len(found) < 3 else ():
+    found, words = coats(materials), []
+    for blocks, file in found:
         # A mesh can give its blocks names that no file can have.
-        words += [re.sub(f"[{re.escape(_IN_NO_NAME)}]", "_", block)[:_BLOCK_LETTERS]
-                  for block in blocks] if len(blocks) < 3 else [f"{len(blocks)}_blocks"]
+        words += [re.sub(f"[{re.escape(_IN_NO_NAME)}]", "_", block) for block in blocks] if len(blocks) < 3 else [
+            f"{len(blocks)}_blocks"]
         words.append(Path(file).stem)
-    return "_".join(words + [f"{len(found)}_coatings"] * (len(found) > 2))
+    if len(found) > 2 or len("_".join(words)) > _MOST_LETTERS:
+        words = [f"{len(found)}_coating{'s' if len(found) > 1 else ''}"]
+    return "_".join([Path(mesh).stem, "po", *["ghost"] * bool(ghost), *words])
 
 
 class MeshSurvey(Survey):
@@ -338,24 +340,25 @@ class PoSolverWorkspace(QWidget):
         views.setChildrenCollapsible(False)
         self.canvas = LookScene(self)
         self.canvas.clicked.connect(self._choose_block_at)
-        page = QWidget(self)
-        page.setObjectName("poSolverSide")
-        column = QVBoxLayout(page)
-        column.setContentsMargins(0, 0, 0, 0)
-        column.addWidget(self.canvas, 1)
-        self.bounce_row = BounceRow(page)
-        column.addWidget(self.bounce_row)
         self.runs = RunList(self)               # hidden until there is a run
         self.runs.use_button.clicked.connect(lambda: self._use(self.runs.current()))
         self.runs.remove_button.clicked.connect(self._remove)
         self.runs.plotted_changed.connect(self._plot_runs)
         self.runs.selected.connect(self._tell_the_run)
-        upper = _Splitter(Qt.Orientation.Horizontal, self)
+        page = QWidget(self)
+        page.setObjectName("poSolverSide")
+        column = QVBoxLayout(page)
+        column.setContentsMargins(0, 0, 0, 0)
+        upper = _Splitter(Qt.Orientation.Horizontal, page)
         upper.setChildrenCollapsible(False)
-        for widget in (page, self.runs):
+        for widget in (self.canvas, self.runs):
             upper.addWidget(widget)
         upper.setSizes([1000, 1200])            # the texts of the list need more width than the shape
-        views.addWidget(upper)
+        column.addWidget(upper, 1)
+        # Below both: beside the list, the entries for the rays make the window wider than a laptop.
+        self.bounce_row = BounceRow(page)
+        column.addWidget(self.bounce_row)
+        views.addWidget(page)
         self.result_side = page = QWidget(self)
         page.setObjectName("poSolverSide")
         column = QVBoxLayout(page)
@@ -1070,6 +1073,7 @@ class PoSolverWorkspace(QWidget):
             return
         self._replace_others(run)
         self.runs.set_plotted(run, alone=True)
+        self.runs.mark_what_is_seen()
         self._tell_the_run()
         count, waiting = len(result["warnings"]), sum(each.state == WAITING for each in self.runs.runs)
         self.status_changed.emit(
@@ -1095,6 +1099,7 @@ class PoSolverWorkspace(QWidget):
     def _drop(self, run):
         """Take a run off the list that has written nothing."""
         self.runs.remove(run)
+        self.runs.mark_what_is_seen()
         self.output.next()                      # its name is free again
         self.status_changed.emit(f"Canceled {run.name}. No file was changed.")
 
@@ -1116,7 +1121,11 @@ class PoSolverWorkspace(QWidget):
         elif run.state == WAITING:
             self._drop(run)
         else:
+            plotted = run.plotted
             self.runs.remove(run)
+            self.runs.mark_what_is_seen()
+            if plotted and not self.runs.plotted():
+                self.runs.plot_marked()         # the next one
 
     def job_is_running(self):
         """Whether a run goes on or waits."""
@@ -1200,15 +1209,20 @@ class PoSolverWorkspace(QWidget):
         plotted = self.runs.plotted()
         self.plot.show_runs(plotted)
         self.plotting_button.setEnabled(bool(plotted))
-        self.result_side.setVisible(any(run.state == DONE for run in self.runs.runs))
+        self._offer_to_assembly()
 
     def _tell_the_run(self):
         """Offer what can be done with the marked run, and say why it failed if it did."""
         run = self.runs.current()
-        self.assembly_button.setEnabled(run is not None and run.state == DONE)
-        self.result_side.setVisible(any(each.state == DONE for each in self.runs.runs))
+        self._offer_to_assembly()
         if run is not None and run.state == FAILED:
             self._tell_error(f"{run.name}: {run.said}")
+
+    def _offer_to_assembly(self):
+        """Assembly gets the marked run, if it is seen in the plot."""
+        run = self.runs.current()
+        self.assembly_button.setEnabled(run is not None and run.plotted)
+        self.result_side.setVisible(any(each.state == DONE for each in self.runs.runs))
 
     def _replace_others(self, run):
         """Drop earlier results of the same file from the list, as it holds this one now."""

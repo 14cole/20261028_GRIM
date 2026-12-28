@@ -43,14 +43,19 @@ or alone if it covers the whole body. **Looks** has the frequencies and the elev
 azimuths unless they are a full turn. It also says when the bounces are limited, or GHOST solves the
 round body. Rest the pointer on a run, also on one that waits, to read all of it.
 
-A run that is done is plotted alone. Check others to plot them with it, up to five at a time. With
-several runs, each has its own color, and the plot shows VV. Choose **VV and HH** above it to see
-both. A run that you check is shown at a frequency and elevation that it was solved at. Those that were
-not solved there are left out, and a line above the plot says so.
+A run that is done is plotted alone. Click another one to plot that one alone, or go to it with the
+arrow keys. Check others to plot them with it, up to five at a time. With several runs, each has its
+own color, and the plot shows VV. Choose **VV and HH** above it to see both. A run that you check is
+shown at a frequency and elevation that it was solved at. Those that were not solved there are left
+out, and a line above the plot says so.
 
-Click a run to mark it. A warning sign in the list means that there is something to check, such as
-a mesh that is too coarse for the highest frequency. Rest the pointer on the run to read it, and to
-see what the run was solved with.
+The run that you clicked last is marked, and the buttons are for that one. A click on a run that waits
+or goes on only marks it, and the plot stays. Assembly gets a run only if the plot shows it: when the
+marked run leaves the plot, the last one plotted is marked in its place.
+
+A warning sign in the list means that there is something to check, such as a mesh that is too coarse
+for the highest frequency. Rest the pointer on the run to read it, and to see what the run was solved
+with.
 
 | Button | What it does |
 | --- | --- |
@@ -95,8 +100,8 @@ They count in the axes of the mesh, as in SENTRi and other solvers that are run 
 
 Elevation counts up from the horizon, SENTRi's theta down from +z. To compare the two in Plotting,
 use **SENTRi El→GRIM** on the SENTRi file. GHOST's bodies of revolution count azimuth from the
-nose instead: add 90 to theirs with **Shift** before you compare. Assembly takes +y as the
-nose, as for every mesh.
+nose instead: add 90 to theirs with **Shift** before you compare. Assembly uses the axes of
+the mesh as well, so a result fits its mesh there without a turn.
 
 The file holds VV, HH and VH with their phase,
 and is an ordinary `.grim` response. It says that it was solved from a mesh, with which
