@@ -2508,7 +2508,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
             incidences = [incidence for _, incidence, _ in curves]
             self._curve_colors = CurveColors(frequencies, incidences, dark=self._plot_is_dark())
             if len(set(incidences)) == 1 and incidences[0] is not None:
-                ax.set_title(f"{ax.get_title()}, incident azimuth {incidences[0]:g}\u00b0")
+                ax.set_title(f"{ax.get_title()}, incident {incidences[0]:g}\u00b0")
         for key, (x, y) in curves.items():
             frequency, incidence, polarization = key
             label = f"{frequency:g} GHz, {polarization}"
@@ -2541,6 +2541,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         if colors.color_bar and len(self.canvas.fig.axes) == 1:
             scale, title = colors.color_bar
             self.canvas.fig.colorbar(scale, ax=ax, label=title)
+            ax.title.set(x=0, horizontalalignment="left")       # the legend stands at the other end
         ax.legend(handles=handles, borderaxespad=0, **(
             dict(loc="lower right", bbox_to_anchor=(1, 1.01), ncols=2) if colors.color_bar else
             dict(loc="upper left", bbox_to_anchor=(1.01, 1))))

@@ -95,6 +95,10 @@ class GhostWorkspace(QTabWidget):
         if event.isAccepted():
             # Explorer waits for the drop to end, and this can ask about unsaved changes.
             QTimer.singleShot(0, lambda: self.geometry_tab.open_file(path))
+            window = self.window()
+            if window is not self:
+                window.dropEvent(event)         # it takes the other files of the same drop
+                self._leave_in_place(event)
 
     def _sync_geometry_mode_from_solver(self, _index: int = 0) -> None:
         self.geometry_tab.set_geometry_mode(

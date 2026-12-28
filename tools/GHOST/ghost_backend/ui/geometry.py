@@ -1428,7 +1428,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         current.append([str(next_flag), filename])
         self.ibcs_entries = current
         self._populate_small_table(
-            self.table_ibc, current, 
+            self.table_ibc, current,
             title_prefix="IBCS/Resistances"
         )
         self._refresh_segment_dropdowns()
@@ -1479,7 +1479,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         current.append([str(next_flag), filename])
         self.dielectric_entries = current
         self._populate_small_table(
-            self.table_diel, current, 
+            self.table_diel, current,
             title_prefix="Dielectrics"
         )
         self._refresh_segment_dropdowns()
@@ -2128,7 +2128,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         if seg_type == 1:
             base = "TYPE 1 . free-floating sheet"
         elif seg_type == 2:
-            base = "TYPE 2 . PEC" if ibc == 0 else f"TYPE 2 . IBC-coated PEC"
+            base = "TYPE 2 . PEC" if ibc == 0 else "TYPE 2 . IBC-coated PEC"
         elif seg_type in (3, 4, 5):
             dstr = f"pos_mat={pos_mat}" + (f", neg_mat={neg_mat}" if seg_type == 5 else "")
             base = f"TYPE {seg_type} . dielectric interface ({dstr})"
