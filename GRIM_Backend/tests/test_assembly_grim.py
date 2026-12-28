@@ -2636,6 +2636,35 @@ class PanelGuidance(BuildFiles):
                     self.assertEqual((self.next_step, panel.status_label.text()), ("Ready to build.", ""))
                     self.assertEqual(escaped.call_args_list, [])
 
+    def test_a_response_with_another_ending(self):
+        """All files can be chosen in the file dialogs. Whatever they hold, the page goes on."""
+        panel, choose = self.panel, "choose a response that ends in .grim; {} does not."
+        (self.dir / "table.csv").write_text("x,y,z\n1,2,3\n")
+        (self.dir / "nothing.txt").write_bytes(b"")
+        others = ["table.csv", "nothing.txt", "half.bak"]
+        damaged = "{} is damaged or not a .grim response. Export it again, or choose another file."
+        with mock.patch.object(sys, "excepthook") as escaped:
+            self.body_and_mesh()
+            (self.dir / "half.bak").write_bytes((self.dir / "body.grim").read_bytes()[:3000])
+            self.add_seam()
+            self.add_button()
+            panel.add_piece(self.body("inlet.grim", np.arange(0.0, 360.0, 30.0)))
+            for kind, name, picker, right, said in (
+                    ("body", "", panel.base_picker, "body.grim", "Clean-body response must use the .grim extension."),
+                    ("point", "button", panel.vehicle_feature_controls["point"]["response"], "button.grim", choose),
+                    ("line", "seam", panel.vehicle_feature_controls["line"]["response"], "seam.grim", choose),
+                    ("piece", "Inlet", panel.piece_page.picker, "inlet.grim", damaged)):
+                panel.show_part(kind, name)
+                for other in others:
+                    with self.subTest(kind, other=other):
+                        self.pick(picker, self.dir / other)
+                        self.assertEqual(self.next_step.split(": ", 1)[-1], said.format(other))
+                        if kind == "body":
+                            self.assertEqual(panel.body_response_summary.text(), damaged.format(other))
+                        self.pick(picker, self.dir / right)
+                        self.assertEqual(self.next_step, "Ready to build.")
+        escaped.assert_not_called()
+
     def test_a_damaged_response_is_not_taken(self):
         """Neither dropped nor in the window of a new part."""
         panel, said = self.panel, "other.grim is damaged or not a .grim response."

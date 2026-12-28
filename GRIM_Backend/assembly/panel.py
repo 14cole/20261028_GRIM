@@ -1663,18 +1663,6 @@ if GUI_AVAILABLE:
                 except OSError:
                     return False
 
-            def existing_grim_file(path: str) -> bool:
-                if not _clean_path(path):
-                    return False
-                try:
-                    resolved = _resolved_user_path(path, base_dir=values.base_dir)
-                    return (
-                        resolved.is_file()
-                        and resolved.suffix.casefold() == ".grim"
-                    )
-                except OSError:
-                    return False
-
             def existing_surface_file(path: str) -> bool:
                 if not _clean_path(path):
                     return False
@@ -1691,13 +1679,13 @@ if GUI_AVAILABLE:
                 dataset_id
                 for dataset_id in active_point_ids
                 if _clean_path(values.point_datasets.get(dataset_id))
-                and not existing_grim_file(values.point_datasets.get(dataset_id, ""))
+                and not existing_file(values.point_datasets.get(dataset_id, ""))
             )
             line_unusable = tuple(
                 dataset_id
                 for dataset_id in active_line_ids
                 if _clean_path(values.line_datasets.get(dataset_id))
-                and not existing_grim_file(values.line_datasets.get(dataset_id, ""))
+                and not existing_file(values.line_datasets.get(dataset_id, ""))
             )
 
             has_body = bool(values.base_grim)

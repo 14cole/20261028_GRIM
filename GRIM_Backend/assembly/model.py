@@ -2085,8 +2085,8 @@ class FeatureAssemblyFormModel:
                 "Placement validation canceled; no reviewed plan was retained."
             )
         try:
-            with reading(*(_resolved_user_path(path, base_dir=self.values.base_dir)
-                           for _role, path in self.files_in_use())):
+            with reading(*(_resolved_user_path(path, base_dir=self.values.base_dir) for role, path in self.files_in_use()
+                           if role not in ("surface", "point CSV", "line CSV"))):
                 plan = adapter.prepare(
                     request,
                     cancel_check=cancel_check,

@@ -78,13 +78,18 @@ def _is_damaged(file: Any) -> bool:
 
 
 def refuse_damaged(file: Any) -> None:
-    if str(file).lower().endswith(".grim") and _is_damaged(file):
+    if _is_damaged(file):
         raise DamagedResponse(damaged_response(file))
+
+
+def responses_of(plan: Any) -> list[str]:
+    """The responses among the files that a plan was made from. A family study has none."""
+    return [path for path in getattr(plan, "prepared_source_sha256", ()) if path.lower().endswith(".grim")]
 
 
 @contextmanager
 def reading(*files: Any) -> Any:
-    """Around code that reads these files: an error from a damaged response becomes one that names it."""
+    """Around code that reads these responses: an error from a damaged one, or from another kind of file, names it."""
     try:
         yield
     except (PermissionError, FileNotFoundError, InterruptedError):
