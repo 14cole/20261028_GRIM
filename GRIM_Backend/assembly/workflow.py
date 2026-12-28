@@ -124,8 +124,10 @@ class AssemblyWorkflowMixin:
             if isinstance(parent, QScrollArea):
                 areas.append(parent)
             parent = parent.parentWidget()
-        # What was just opened gets its place now, not after this call.
-        QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest.value)
+        # What was just opened gets its place now, not after this call. Each section around
+        # another one asks for its place only after the inner one has got its own.
+        for _section in range(8):
+            QCoreApplication.sendPostedEvents(None, QEvent.LayoutRequest.value)
         # Of a table, the current cell counts. Qt's ensureWidgetVisible does the same, but is
         # content with a field as soon as its text cursor is in view.
         place = widget.rect()
