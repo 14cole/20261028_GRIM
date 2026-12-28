@@ -49,17 +49,15 @@ class AssemblyWorkflowMixin:
             try: self.create_variant_path(path,name)
             except Exception as exc: self._show_error(str(exc))
 
-    def _go_to_requirement(self, item, *_):
-        """Open the settings that a checklist row or the message is about."""
+    def _go_to_requirement(self, label):
+        """Open the settings that the message is about."""
 
-        label = item if isinstance(item, str) else item.text(0)
         problems = self._part_problems
         body, review = ('body', ''), ('review', '')
         feature = next((key for key in problems if key[0] in ('point', 'line') and key[1]),
                        next((key for key in problems if key[0] in ('point', 'line')), None))
         routes = {
             'GHOST feature backend': (body, self.base_picker),
-            'Body-only baseline when no features enabled': (body, self.base_picker),
             'Clean-body response': (body, self.base_picker), 'Surface mesh': (body, self.surface_picker),
             'Body turn valid': (body, self.body_turn),
             'Surface mesh units': (body, self.surface_units),
@@ -70,8 +68,6 @@ class AssemblyWorkflowMixin:
             'Things to check': (review, self.validation_warning_label),
             'Advanced settings valid': (review, self.shadow_bias),
             'Study scope': (review, self.study_fields['study_frequencies_ghz']),
-            'Placements validated': (review, self.preview_button),
-            'Body mesh certificate': (review, self.preview_button),
         }
         ring = next((key for key in problems if key[0] == 'ring'), None)
         if label.startswith('Gap: '):
@@ -87,8 +83,7 @@ class AssemblyWorkflowMixin:
             self.show_part(*page)
             if not widget.isEnabledTo(self) or widget.isHidden():
                 widget = controls['csv']
-        elif label in ('Placement CSV selected', 'Placement CSV read', 'Every dataset_id mapped',
-                     'Mapped response files available') and feature is not None:
+        elif label in ('Every dataset_id mapped', 'Mapped response files available') and feature is not None:
             page, widget = feature, (
                 self.vehicle_feature_controls[feature[0]]['response'] if feature[1] else self.remove_part_button)
         elif (label == 'Gaps around the body complete' or label.startswith('Gap: ')) and ring is not None:
@@ -98,7 +93,7 @@ class AssemblyWorkflowMixin:
         elif (label == '3-D parts complete' or label.startswith('Part: ')) and piece is not None:
             page, widget = piece, self.piece_page.picker
         else:
-            page, widget = routes.get(label, (review, self.readiness_checklist))
+            page, widget = routes.get(label, (review, self.validation_qa_label))
         if page is not None:
             self.show_part(*page)
         self._scroll_to(widget)
@@ -142,5 +137,7 @@ class AssemblyWorkflowMixin:
                                min(place.height() + 100, port.height()) // 2)
 
     def _fix_next_requirement(self):
-        if self._next_requirement:
+        if self._next_requirement == 'Placement CSV read':
+            self.refresh_dataset_ids()
+        elif self._next_requirement:
             self._go_to_requirement(self._next_requirement)

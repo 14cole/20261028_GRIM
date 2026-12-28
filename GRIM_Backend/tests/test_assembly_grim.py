@@ -28,7 +28,7 @@ try:
     from PySide6.QtGui import QDragEnterEvent, QDropEvent, QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
-        QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QMessageBox,
+        QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QLabel, QMessageBox,
         QPushButton, QToolButton, QWidget,
     )
     from GRIM_Backend.assembly import (
@@ -1196,8 +1196,8 @@ class PanelGuidance(BuildFiles):
         self.assertTrue(panel.shadow.isChecked())
         self.assertEqual((panel.body_turn.text(), panel.study_fields["study_frequencies_ghz"].text()), ("", ""))
         self.assertEqual(panel.vehicle_parts()[0].label, "Body (estimate)")
-        self.assertIn("Solved by physical optics from the mesh pod.stl: bare metal, all bounces. "
-                      "An estimate, not a full-wave result.\nFrequency: 3 GHz", panel.body_response_summary.text())
+        self.assertIn("Solved by physical optics from the mesh pod.stl: bare metal, all bounces.\nFrequency: 3 GHz",
+                      panel.body_response_summary.text())
         self.assertIn("Ready to build.", self.next_step)
         # The saved vehicle is marked too, here and in Results.
         panel.build_button.click()
@@ -1712,6 +1712,68 @@ class PanelGuidance(BuildFiles):
         panel.show_part("body")
         self.assertIsNone(self.marked())
 
+    def test_checks_and_options_shows_problems_and_keeps_the_rest_under_advanced(self):
+        panel = self.panel
+        panel.feature_instance_selected.connect(self.workspace.focus_feature_instance)
+        self.workspace.resize(1200, 800)
+        self.workspace.show()
+        self.body_and_mesh()
+        self.add_seam()
+        texts = lambda: [label.text() for label in panel.part_pages.currentWidget().findChildren(QLabel)
+                         if label.isVisible() and label.text()]
+        entries = ["Frequencies (GHz):", "Azimuths (deg):", "Elevations (deg):"]
+        panel.review_button.click()
+        self.assertEqual(texts(), ["Not checked yet.", *entries])
+        self.assertEqual({field.placeholderText() for field in panel.study_fields.values()}, {"All"})
+        self.assertFalse(panel.advanced_section.header.isChecked())
+        panel.preview_button.click()
+        self.wait()
+        rows = panel.validation_qa_table.rowCount()
+        self.assertGreater(rows, 1)
+        self.assertEqual(texts()[0], f"\u2713 Checks passed: {rows} lines.")
+        self.assertFalse(panel.problem_table.isVisible() or panel.validation_qa_table.isVisible())
+        # The bar says that they were checked, so no second line does.
+        self.assertIn("Placements checked.", self.next_step)
+        self.assertEqual(panel.status_label.text(), "")
+        self.assertTrue(self.workspace.lbl_status.isHidden())
+        panel.advanced_section.header.click()
+        self.assertTrue(all(widget.isVisible() for widget in (
+            panel.preview_button, panel.feature_selection_section, panel.tolerance_section, panel.checks_section)))
+        panel.advanced_section.header.click()
+
+        # Seen from the side alone, the line on top adds nothing. It is listed without opening anything.
+        for key, text in (("study_azimuths_deg", "90"), ("study_elevations_deg", "0")):
+            panel.study_fields[key].setText(text)
+            panel.study_fields[key].editingFinished.emit()
+        panel.preview_button.click()
+        self.wait()
+        table = panel.problem_table
+        self.assertEqual({panel.validation_qa_table.item(at, 0).text(): panel.validation_qa_table.item(at, 4).text()
+                          for at in range(rows)}, {"top": "Not seen", "side": "PASS"})
+        self.assertTrue(table.isVisible())
+        self.assertEqual([table.item(at, 0).text() for at in range(table.rowCount())], ["top"])
+        self.assertIn("lit at none of the vehicle's looks", panel.validation_warning_label.text())
+        # A click on one marks it in the view, and the page stays as it is.
+        table.cellClicked.emit(0, 0)
+        self.assertIn("feature-assembly/selection", self.workspace.scene_model.group_ids)
+        self.assertEqual((panel._selected_part, panel.advanced_section.header.isChecked()), (("review", ""), False))
+        panel.normal_tol.setValue(20.0)
+        self.assertFalse(table.isVisible())
+
+    def test_points_that_changed_behind_the_tab_are_read_again_from_the_bar(self):
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        kept = Path(panel.model.values.line_locations_csv)
+        kept.write_bytes(kept.read_bytes() + b"\n")
+        panel._update_workflow_readiness()
+        self.assertIn("read the placement CSV again", self.next_step)
+        self.assertEqual(panel.next_step_action.text(), "Read again")
+        panel.next_step_action.click()
+        self.wait()
+        self.assertEqual(self.next_step, "Ready to build.")
+        self.assertEqual(panel.next_step_action.text(), "Show me")
+
     def test_the_list_of_single_placements_shows_plain_whole_names(self):
         """Behind Choose which: also where an underscore stands in the CSV, and for a name that is long."""
         panel, long = self.panel, "seam_over_the_access_panel_of_the_forward_equipment_bay"
@@ -1729,6 +1791,8 @@ class PanelGuidance(BuildFiles):
              if button.text() == "Choose which\u2026" and button.isVisibleTo(self.workspace)).click()
         self.app.processEvents()
         self.assertEqual(find.text(), "bay seams")
+        self.assertTrue(tree.isVisibleTo(self.workspace))       # it stands under Advanced, closed until now
+        self.assertFalse(tree.visibleRegion().isEmpty())
 
         def shown(item):
             return [] if item.isHidden() else [item.text(0), *sum((shown(item.child(at)) for at in range(item.childCount())), [])]
@@ -4039,7 +4103,6 @@ class PanelGuidance(BuildFiles):
         model.update_dataset_requirements(model.query_dataset_ids(service))
         plan = model.prepare_preview(service)
         self.assertEqual((len(plan.point_records), len(plan.line_records)), (5, 4))
-        self.assertEqual(model.enabled_line_segment_count, 4)
 
         # A part that is removed takes its setting along.
         panel.show_part("point", "bolt")
@@ -4103,7 +4166,7 @@ class PanelGuidance(BuildFiles):
         self.workspace.fit_visible()
         self.click(seam[1].mean(axis=0), twice=True)
         self.assertIn("feature-assembly/selection", scene.group_ids)
-        self.assertIn("Zoomed to line", self.workspace.lbl_status.text())
+        self.assertLess(np.ptp(canvas._limits()[1]), 0.7 * np.ptp(fitted[1]))
         panel.show_part("point", "button")
         self.assertNotIn("feature-assembly/selection", scene.group_ids)
         # The body and the checks have no outline.

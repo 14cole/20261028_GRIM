@@ -1075,7 +1075,7 @@ The 3-D view shows the locations with the selected
 surface mesh or embedded BoR profile before an output path or response mapping
 is required. It is visual QA only.
 Unchecking **Use** on a part, or on a single placement under **Checks and options →
-Single points and lines**, omits it from the view, physical validation, response
+Advanced → Single points and lines**, omits it from the view, physical validation, response
 loading, and build; a left-out part does not need a response file.
 When the CSV of a part is read again, a copy or line that was left out stays left out if it is
 still at its place.
@@ -1106,11 +1106,12 @@ frame, and selected mesh units. **Check binding** verifies those exact inputs.
 The adjacent status clearly reports Missing, Unchecked, Stale, Invalid, or
 Current; strict validation remains locked until the current selection has
 been checked. Embedded BoR geometry is self-bound and needs no sidecar.
-**Check placements** then checks the body skin, supplied normals, and mapping
-completeness. The placement-QA table gives every enabled point and line a
-pass/fail-ready record and selects the matching placement when clicked.
+**Advanced → Check placements** then checks the body skin, supplied normals, and mapping
+completeness. Placements that no angle sees are listed at once, and **Every placement
+check** under **Advanced** has a row for each enabled point and line. A click on a row
+marks the placement in the view.
 What can change the result is listed in full and counted in the bar at the bottom;
-routine notes are kept apart under **Notes for the record**. Mesh QA also
+routine notes are kept apart under **Advanced → Notes for the record**. Mesh QA also
 reports open edges, nonmanifold edges, duplicate facets, and inconsistent
 winding; these are warnings because an intentionally open skin can still be a
 valid placement surface, but they deserve review before enabling shadowing.
@@ -1151,7 +1152,7 @@ drawn as **Solid**, **Solid + edges**, or **Wireframe**, with adjustable
 opacity. **Preview facet detail** limits Matplotlib to 4,000 (Fast), 12,000
 (Balanced), or 30,000 (High) sampled display facets. With **Faster rotation**
 enabled, a body temporarily uses the Fast proxy while it is dragged and then
-returns to the selected detail. The status line reports displayed versus
+returns to the selected detail. A line below the controls reports displayed versus
 source facet counts.
 
 The eyes in the parts list hide parts in the 3-D view only. They do not include or

@@ -2099,9 +2099,7 @@ if GUI_AVAILABLE:
                 )
             self._name_axes(suffix)
             self.setToolTip(
-                f"Drag to rotate and use the mouse wheel to zoom. Axis ticks are "
-                f"shown in {self._display_units.lower()}; underlying CAD and "
-                "physics geometry remains in meters."
+                "Drag to rotate, scroll to zoom. Double-click a part to zoom to it."
             )
             self._request_draw()
 
@@ -2573,11 +2571,12 @@ if GUI_AVAILABLE:
             toolbar = QHBoxLayout()
             self.btn_fit_visible = QPushButton("Fit")
             self.btn_fit_visible.setToolTip(
-                "Refit the 3-D camera to the parts that are shown. This changes the view only."
+                "Show everything that is not hidden."
             )
             self.lbl_legend = QLabel(self._legend_html("#94a3b8"))
-            self.lbl_status = QLabel("The view updates as you work.")
+            self.lbl_status = QLabel()          # why nothing could be drawn
             self.lbl_status.setWordWrap(True)
+            self.lbl_status.hide()
             toolbar.addStretch(1)
             self.btn_display_options = QPushButton("Display")
             self.btn_display_options.setCheckable(True)
@@ -2605,15 +2604,13 @@ if GUI_AVAILABLE:
             self.cmb_camera_preset = QComboBox(self)
             self.cmb_camera_preset.addItems(tuple(CAMERA_PRESETS))
             self.cmb_camera_preset.setToolTip(
-                "Choose a reproducible CAD-axis view. Parentheses name the plane "
-                "visible in the viewport."
+                "Look along an axis of the mesh."
             )
             display_row.addWidget(self.cmb_camera_preset)
             self.chk_orthographic = QCheckBox("Orthographic QA", self)
             self.chk_orthographic.setChecked(True)
             self.chk_orthographic.setToolTip(
-                "Remove perspective foreshortening for placement inspection. "
-                "This changes the camera only."
+                "Draw without perspective."
             )
             display_row.addWidget(self.chk_orthographic)
             display_layout.addLayout(display_row)
@@ -2626,18 +2623,13 @@ if GUI_AVAILABLE:
                 )
             self.cmb_display_units.setCurrentIndex(self.cmb_display_units.findData("Inches"))
             self.cmb_display_units.setToolTip(
-                "Changes 3-D axis labels and tick values only. CAD and physics "
-                "coordinates always remain meters."
+                "Units along the axes of the view."
             )
             display_row.addWidget(self.cmb_display_units)
 
             display_row.addWidget(QLabel("Body view"))
             self.cmb_body_render = QComboBox(self)
             self.cmb_body_render.addItems(BODY_RENDER_MODES)
-            self.cmb_body_render.setToolTip(
-                "Choose a solid, edged, or wireframe display. Rendering never "
-                "changes the body used for validation or shadowing."
-            )
             display_row.addWidget(self.cmb_body_render)
 
             display_row.addWidget(QLabel("Body opacity"))
@@ -2646,8 +2638,7 @@ if GUI_AVAILABLE:
             self.sld_body_opacity.setValue(round(100.0 * self._body_opacity))
             self.sld_body_opacity.setFixedWidth(110)
             self.sld_body_opacity.setToolTip(
-                "Visualization-only body opacity (minimum 5%). To hide the body, "
-                "click its eye in the parts list."
+                "To hide the body, click its eye in the parts list."
             )
             self.lbl_body_opacity = QLabel("100%")
             display_row.addWidget(self.sld_body_opacity)
@@ -2667,10 +2658,7 @@ if GUI_AVAILABLE:
                 tuple(TRIANGLE_DETAIL_CAPS).index(self._triangle_detail_name)
             )
             self.cmb_triangle_detail.setToolTip(
-                "Display-only facet caps: Fast 4k, Balanced 12k, or High 30k. "
-                "The unbounded full mesh is intentionally not rendered because "
-                "large STL files can freeze Matplotlib. Backend validation and "
-                "shadowing are never rebuilt from this view."
+                "How many triangles are drawn at most. The build uses the whole mesh."
             )
             detail_row.addWidget(self.cmb_triangle_detail)
 
@@ -2679,8 +2667,7 @@ if GUI_AVAILABLE:
             )
             self.chk_interaction_lod.setChecked(True)
             self.chk_interaction_lod.setToolTip(
-                "Draws the vehicle more coarsely while dragging, then restores it "
-                "on release."
+                "Draws the vehicle more coarsely while dragging."
             )
             detail_row.addWidget(self.chk_interaction_lod)
             display_layout.addLayout(detail_row)
@@ -2691,8 +2678,7 @@ if GUI_AVAILABLE:
             )
             self.chk_orientation_frames.setChecked(False)
             self.chk_orientation_frames.setToolTip(
-                "Show display-only point +z/+x and line +n/+t/+b arrows. "
-                "For lines, +t follows the points of the CSV and +b = +t × +n."
+                "Arrows on points and lines: which way they face, and which way a line runs."
             )
             detail_row.addWidget(self.chk_orientation_frames)
             detail_row.addWidget(QLabel("Arrow size"))
@@ -2701,10 +2687,6 @@ if GUI_AVAILABLE:
             self.sld_orientation_scale.setValue(100)
             self.sld_orientation_scale.setTracking(False)
             self.sld_orientation_scale.setFixedWidth(90)
-            self.sld_orientation_scale.setToolTip(
-                "Scale orientation arrows from 25% to 250%. This never changes "
-                "feature coordinates, frames, validation, or RCS."
-            )
             self.lbl_orientation_scale = QLabel("100%")
             detail_row.addWidget(self.sld_orientation_scale)
             detail_row.addWidget(self.lbl_orientation_scale)
@@ -2712,8 +2694,7 @@ if GUI_AVAILABLE:
             display_layout.addLayout(detail_row)
 
             self.lbl_body_detail = QLabel(
-                "Display units: inches. No body preview loaded. Original geometry "
-                "is unchanged for validation, shadowing, and assembly."
+                "No body is drawn."
             )
             self.lbl_body_detail.setWordWrap(True)
             display_layout.addWidget(self.lbl_body_detail)
@@ -2942,21 +2923,13 @@ if GUI_AVAILABLE:
             self.chk_orientation_frames.setEnabled(has_features)
             self.sld_orientation_scale.setEnabled(has_features)
             self.lbl_orientation_scale.setEnabled(has_features)
-            unit_text = self.scene_canvas.display_units.lower()
             if not surfaces:
-                self.lbl_body_detail.setText(
-                    f"Display units: {unit_text}. No body preview loaded. Original "
-                    "geometry is unchanged for validation, shadowing, and assembly."
-                )
+                self.lbl_body_detail.setText("No body is drawn.")
                 return
             displayed = sum(group.display_count for group in surfaces)
             source = sum(group.source_count for group in surfaces)
             self.lbl_body_detail.setText(
-                f"Display: {unit_text}; {self._body_render_mode} at "
-                f"{round(100.0 * self._body_opacity)}% opacity; {displayed:,} of "
-                f"{source:,} body triangles shown ({self._triangle_detail_name}). "
-                "Original geometry is unchanged for validation, shadowing, and "
-                "assembly."
+                f"{displayed:,} of {source:,} body triangles are drawn."
             )
 
         def _hidden_parts(self) -> frozenset[tuple[str, str]]:
@@ -2989,14 +2962,11 @@ if GUI_AVAILABLE:
         def clear(self) -> None:
             self.clear_feature_preview()
             self.scene_canvas.clear()
-            self.lbl_status.setText(
-                "Preview cleared. Choose an optional surface mesh or BoR body, then "
-                "add point or line placements."
-            )
 
         def clear_feature_preview(self) -> None:
             """Remove only the service-owned feature scene."""
 
+            self.lbl_status.hide()
             self.scene_canvas.begin_scene_updates()
             try:
                 for group_id in tuple(self._feature_preview_group_ids):
@@ -3019,9 +2989,6 @@ if GUI_AVAILABLE:
             self.response_comparison.clear_outputs()
             self.interference_inspector.clear_results()
             self.viewer_tabs.setCurrentWidget(self.scene_canvas)
-            self.lbl_status.setText(
-                "The view updates as you work."
-            )
 
         def _show_opened_vehicle(self) -> None:
             """Drop the previous vehicle's results; its geometry is replaced when read."""
@@ -3123,10 +3090,8 @@ if GUI_AVAILABLE:
             message = f"Preview unavailable: {exc}"
             self.scene_canvas.set_feedback("error", message)
             self.scene_canvas.set_preview_stage("none")
-            self.lbl_status.setText(
-                f"{message}. Correct the reported body or placement input; "
-                "no assembly result was changed."
-            )
+            self.lbl_status.setText(message)
+            self.lbl_status.show()
 
         def load_feature_preview(self, plan: object):
             """Render one already-prepared feature plan in CAD meters.
@@ -3172,10 +3137,6 @@ if GUI_AVAILABLE:
             try:
                 self.clear_feature_preview()
                 self.scene_canvas.set_feedback("loading")
-                self.lbl_status.setText(
-                    "Drawing the vehicle\u2026"
-                )
-                body_description = "No body shape"
                 body_id = feature_preview_group_id("body")
                 body_group: AssemblySceneGroup | None = None
                 body_shown = ("body", "") not in hidden
@@ -3185,14 +3146,9 @@ if GUI_AVAILABLE:
                     tell = getattr(self._feature_controls, "tell_flips", None)
                     if callable(tell):
                         tell(bool(np.any(np.abs(body_group.style["normal"]) == 2)))
-                    body_description = (
-                        f"Mesh body ({body_group.source_count:,} triangles)"
-                    )
                 elif profile is not None:
                     body_group = self.add_bor_profile(body_id, profile, visible=body_shown)
                     scene_ids.append(body_id)
-                    profile_count = int(np.asarray(profile).shape[0])
-                    body_description = f"BoR body ({profile_count:,} profile points)"
 
                 if body_group is not None:
                     self._part_groups[body_id] = ("body", "", ())
@@ -3217,7 +3173,6 @@ if GUI_AVAILABLE:
                     self._part_groups[group_id] = ("ring", name, ())
                     scene_ids.append(group_id)
 
-                point_total = sum(len(np.asarray(locations)) for locations in point_groups.values())
                 for dataset_id in sorted(point_groups):
                     if not isinstance(dataset_id, str) or not dataset_id:
                         raise ValueError(
@@ -3249,7 +3204,6 @@ if GUI_AVAILABLE:
                         ] = np.array(location, dtype=float, copy=True)
                     scene_ids.append(group_id)
 
-                line_total = sum(map(len, line_groups.values()))
                 for dataset_id in sorted(line_groups):
                     if not isinstance(dataset_id, str) or not dataset_id:
                         raise ValueError(
@@ -3296,22 +3250,6 @@ if GUI_AVAILABLE:
                 self.scene_canvas.set_preview_stage(
                     preview_stage if scene_ids else "none", self._tell("placements_on_surface")
                 )
-                if scene_ids:
-                    counts = [
-                        f"{count:,} {word}{'' if count == 1 else 's'}"
-                        for count, word in (
-                            (len(ring_paths), "ring gap"),
-                            (point_total, "point"),
-                            (line_total, "line"),
-                        ) if count
-                    ]
-                    self.lbl_status.setText(
-                        "; ".join([body_description, *counts])
-                        + ". Click a part to select it, double-click to zoom to it. "
-                        "Drag to rotate, scroll to zoom."
-                    )
-                else:
-                    self.lbl_status.setText("The view updates as you work.")
             except Exception as exc:
                 # Never leave stale artists after a malformed third-party plan
                 # reaches this display boundary.
@@ -3352,7 +3290,7 @@ if GUI_AVAILABLE:
             tell = getattr(self._feature_controls, "turned_lines", None)
             return tell(dataset_id, line_ids) if callable(tell) else [False] * len(line_ids)
 
-        def mark_preview_stale(self, reason: str = "") -> None:
+        def mark_preview_stale(self) -> None:
             """Keep the last geometry visible while clearly marking it outdated.
 
             Controllers call this as soon as a body, response, or placement
@@ -3363,9 +3301,6 @@ if GUI_AVAILABLE:
             if not self._feature_preview_group_ids:
                 return
             self.scene_canvas.set_preview_stage("stale")
-            self.lbl_status.setText(
-                str(reason).strip() or "The inputs changed since this was drawn."
-            )
 
         def add_body_triangles(self, group_id: str, triangles_m: Any, **kwargs):
             kwargs["max_triangles"] = triangle_detail_cap(
@@ -3572,9 +3507,6 @@ if GUI_AVAILABLE:
             if self._selecting_by_click:
                 return True  # a single click never moves the camera
             self._zoom_to(selected.bounds_m)
-            self.lbl_status.setText(
-                f"Zoomed to {category} {identifier}. Fit shows the whole vehicle again."
-            )
             return True
 
         def set_feature_controls(self, widget: QWidget | None) -> None:
