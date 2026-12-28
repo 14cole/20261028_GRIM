@@ -21,25 +21,22 @@ class TwoDOptionsWidget(QWidget):
         self._set_factorization_choices()
         if bistatic:
             self.factorization.setToolTip(
-                'Dense is the default. Compressed can use less matrix memory and may take longer.')
+                'Compressed can take less memory and more time.')
         else:
             self.factorization.setToolTip(
-                'Automatic chooses Dense for smaller systems when RAM permits and Compressed '
-                'for larger or memory-limited systems. Explicit choices stay fixed. '
-                'Mesh checking does not change your selected policy.')
+                'Automatic takes Dense when it is small enough for the memory, and Compressed otherwise.')
         self.form.addRow('Linear solver', self.factorization)
         self.mesh = QComboBox()
         self.mesh.addItem('Global wavelength sizing', 'global')
         self.mesh.addItem('Local material sizing', 'local')
         self.mesh.setToolTip(
-            'Global sizes wavelength-based counts using the controlling material wavelength. '
-            'Local uses local material sizing. A failed '
-            'Local mesh comparison can retry Global sizing with the same linear solver.')
-        self.form.addRow('Specified mesh sizing', self.mesh)
+            'Global: the shortest wavelength of all materials sets the panels everywhere.\n'
+            'Local: the materials on both sides of a segment set its panels.')
+        self.form.addRow('Mesh sizing', self.mesh)
         self.order = QComboBox()
         for degree in (1, 2, 3):
             self.order.addItem('P{} ({})'.format(degree, ('linear', 'quadratic', 'cubic')[degree - 1]), degree)
-        self.order.setToolTip('Set the polynomial degree on each panel. Higher orders add unknowns per panel.')
+        self.order.setToolTip('Higher orders have more unknowns on each panel.')
         self.order.setAccessibleName('Polynomial order')
         self.mesh_form.addRow('Polynomial order', self.order)
         self.density_mode = QComboBox()
@@ -47,20 +44,13 @@ class TwoDOptionsWidget(QWidget):
         self.density_mode.addItem('Use geometry settings', 'geometry')
         self.density_mode.addItem('Panels per wavelength', 'panels_per_wavelength')
         self.density_mode.addItem('Panels per primitive', 'panels_per_primitive')
-        self.density_mode.setToolTip(
-            'Use the N values in the geometry or override all segments for this run.')
         self.panels_per_wavelength = ScrollSafeSpinBox()
         self.panels_per_wavelength.setRange(1, 2_147_483_647)
         self.panels_per_wavelength.setValue(20)
         self.panels_per_wavelength.setAccessibleName('Panels per wavelength')
-        self.panels_per_wavelength.setToolTip(
-            'Panels per material wavelength. The frequency, material, and specified '
-            'mesh sizing determine the panel count for each drawn primitive.')
         self.panels_per_primitive = ScrollSafeSpinBox()
         self.panels_per_primitive.setRange(1, 100_000)
         self.panels_per_primitive.setAccessibleName('Panels per primitive')
-        self.panels_per_primitive.setToolTip(
-            'Panels for each drawn primitive, before optional grading.')
         self.density_row = QWidget()
         density_fields = QHBoxLayout(self.density_row)
         density_fields.setContentsMargins(0, 0, 0, 0)
@@ -73,8 +63,7 @@ class TwoDOptionsWidget(QWidget):
         self.enforce_mesh_density = QCheckBox('Enforce minimum panels per wavelength')
         self.enforce_mesh_density.setChecked(True)
         self.enforce_mesh_density.setToolTip(
-            'Reject explicit N values that fall below the minimum density. '
-            'Clear this to test a coarser mesh and check convergence yourself.')
+            'Uncheck it to try a coarser mesh.')
         self.form.addRow(self.enforce_mesh_density)
         self.density_note = QLabel(
             'Panels with |k|L > 3 can give inaccurate fields even with a small residual. '
@@ -84,9 +73,7 @@ class TwoDOptionsWidget(QWidget):
         self.grading = QCheckBox('Grade corners, open ends, and material junctions')
         self.grading.setChecked(True)
         self.grading.setToolTip(
-            'Clustering can add or redistribute panels, including in a single-mesh solve. '
-            'Keep the grading used when validating your mesh; turn it off for an already '
-            'specified panel layout that needs no additional grading.')
+            'Smaller panels toward these points')
         self.form.addRow(self.grading)
         for combo in (self.factorization, self.mesh, self.order, self.density_mode):
             combo.currentIndexChanged.connect(lambda *_: self.changed.emit())

@@ -57,7 +57,7 @@ CPU budget among the workers actually used.
 
 Automatic mode selection starts with a margin above the incident bandwidth. If the Fourier tail has not converged at the cap, the solver can extend it twice. It checks the larger allocation and computes the additional modes while retaining the accumulated complex field. The result lists each extension in `automatic_mode_cap_extensions`. An explicit `n_modes` is an upper limit. The sum stops once two consecutive modes satisfy `mode_tol`. A cap reached before the tail converges results in a refusal.
 
-Self, adjacent and junction panel pairs use graded integration. To compare two integration levels on the same mesh, choose **Compare refined integration** (`quadrature_check='refine'`). The comparison publishes the refined result only when the complex fields agree. To test the geometric faceting error, use a mesh convergence check. The solver also records the EFIE reciprocity defect in `near_quadrature.efie_near_block_asymmetry_max` and warns if it exceeds 1e-3.
+Self, adjacent and junction panel pairs use graded integration. To compare two integration levels on the same mesh, choose **Advanced > Integration accuracy check > Compare with finer integration** (`quadrature_check='refine'`). The comparison publishes the refined result only when the complex fields agree. To test the geometric faceting error, use a mesh convergence check. The solver also records the EFIE reciprocity defect in `near_quadrature.efie_near_block_asymmetry_max` and warns if it exceeds 1e-3.
 
 ## Execution details
 

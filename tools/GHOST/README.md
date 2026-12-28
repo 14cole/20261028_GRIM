@@ -7,7 +7,7 @@ Open `Launch_GHOST_GUI.bat` to start GHOST. For guided propagation and diffracti
 [traveling- and creeping-wave study](studies/surface_waves/README.md) and
 the [PEC cylinder step diffraction benchmark](studies/creeping_wave_step/README.md).
 
-BOR controls include a bounded coefficient cache for compressed solves. See
+See
 [BOR controls and angle conventions](BOR_PERFORMANCE.md) and the shared
 [driver workflow](#local-and-hpc-drivers) for local/HPC transfer.
 
@@ -35,7 +35,7 @@ Use the [backend folder map](#ghost-solver-and-feature-workflows) to find solver
 geometry operations, feature fields, and run management.
 
 The 2D monostatic GUI defaults to the **Automatic** linear solver, corner grading, and
-**Find converged mesh automatically**. Threads and memory admission remain
+the **Automatic** mesh. Threads and memory admission remain
 automatic; completed frequencies are saved for recovery and export. Each
 new run computes fresh results. Geometry and material checks run automatically
 when **Run Solver** is pressed.
@@ -46,8 +46,8 @@ store its units, so check there that they are right. Set frequencies and angles 
 in **Output**, and press **Run Solver**. Each completed frequency adds its curves
 to the plot. Each frequency has its own color; VV is a solid line and HH a dashed
 one. Above twelve frequencies a color bar replaces their names. The counter beside the progress bar shows how many frequencies have
-finished and stays visible after the run. The `.grim` export contains the full
-frequency and angle grid. Use **Save .grim after solving** or **Export Last Result**.
+finished. The `.grim` export contains the full
+frequency and angle grid. Use **Save .grim** or **Export Last Result**.
 If you cancel after a frequency finishes, its curves stay on screen. Use
 **Advanced → Recover Completed Run** to open or export the saved partial result.
 
@@ -59,9 +59,9 @@ its solved fields across all receiver directions. On a multi-frequency sweep,
 GHOST can run eligible frequencies together within the CPU, RAM, and scratch
 budgets.
 
-Use **Mesh workflow** above **Run Solver** to choose how GHOST selects and checks the mesh.
+Use **Mesh** above **Run Solver** to choose how GHOST selects and checks the mesh.
 
-- **Solve specified mesh** runs one mesh per frequency. For a manual 2D
+- **Fixed, not checked** runs one mesh per frequency. For a manual 2D
   monostatic or bistatic run, choose **Polynomial order** and **Mesh density** directly
   above the run button. For example, select **P3 (cubic)**, **Panels per
   wavelength**, and enter **10**. **Use geometry settings** uses the file's
@@ -73,21 +73,28 @@ Use **Mesh workflow** above **Run Solver** to choose how GHOST selects and check
   global sizing. To check convergence yourself, increase the panel
   density at the same order and compare both complex polarization fields
   across the requested receiver angles.
-- **Check specified mesh** compares that mesh with a finer copy and publishes
+- **Fixed, compared with a finer mesh** compares that mesh with a finer copy and publishes
   the finer result only if both polarizations pass. This preserves the selected
   backend and polynomial order for monostatic. Bistatic checks use Dense P1.
   Local monostatic sizing can retry Global sizing if needed.
-- **Find converged mesh automatically** enables the 2D monostatic
+- **Automatic** enables the 2D monostatic
   P2/P3 candidate search, refinement, and P1 fallback when needed.
 
 For 2D monostatic runs, **Advanced** also contains the linear solver choice
 (**Automatic**, **Dense**, or **Compressed**), global or local material sizing,
 corner grading, the minimum-density check for single runs, the accuracy/performance
-report, and boundary-density tools. Switching mesh workflows
+report, and boundary-density tools. Switching **Mesh**
 preserves the backend, grading, and manual mesh settings. **Comparison target**
-appears in Advanced for workflows that compare meshes.
+appears in Advanced when meshes are compared.
 A mesh comparison measures numerical agreement, not physical-model validity.
 See [run profiles](RUN_PROFILES.md) for setup details and speed tradeoffs.
+
+In Geometry, **View** shows the normals, the impedances, the materials, one
+material alone, or a magnified detail. **Measure** gives the gap between two
+clicked boundaries or the smallest gap of two selected segments. In the table,
+**Panels** is N, **Surface** the IBC flag, and **Material** the dielectric of a
+segment, as in the `.geo` file. A second material column appears when a segment
+of type 5 needs it.
 
 In Geometry, **Segment tools** contains corner/junction selection, refinement,
 and direction reversal. **Add surface material** offers constant impedance,
@@ -140,8 +147,8 @@ remain available to Python callers for tests and diagnostics. NumPy and SciPy ar
 numerical methods and condition-number checks.
 BoR supports its separate optional native streaming kernel.
 BoR also has [bounded aspect batches, incident-basis reuse, and experimental
-compressed modal assembly](BOR_PERFORMANCE.md), with separate controls in
-the BoR solver options and local/HPC driver configurations.
+compressed modal assembly](BOR_PERFORMANCE.md), with controls in the
+local/HPC driver configurations. The Solver tab uses their automatic settings.
 
 In the Solver tab, select **BoR** under **Model**. Under **Sweep**, enter the
 radar **Azimuth** and **Elevation** using **List** or **Range** for each.

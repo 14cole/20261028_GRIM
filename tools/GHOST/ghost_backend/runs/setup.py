@@ -162,8 +162,7 @@ class RunSetupMixin:
 
     def _update_run_output_note(self, *_, folder=None):
         if not self.chk_export_after_solve.isChecked():
-            self.run_output_notice.setText("Save later with Export Last Result.")
-            self.run_output_notice.setToolTip("")
+            self.run_output_notice.hide()
             return
         raw = self.edit_output.text().strip()
         try:
@@ -176,21 +175,13 @@ class RunSetupMixin:
                     path = Path(str(path) + ".grim")
                 folder = path.parent
             destination = str(path if raw else folder)
-            existing_file = bool(raw) and path.is_file()
         except (OSError, ValueError, RuntimeError):
             self.run_output_notice.setText("Check the geometry and output paths.")
-            self.run_output_notice.setToolTip("")
+            self.run_output_notice.show()
             return
-        location = folder.name or str(folder)
-        if self.cmb_scatter_mode.currentData() == "bistatic":
-            count = self._incident_azimuth_count()
-            note = (f"One file in {location}." if count == 1 else
-                    f"{count or 'Several'} files in {location}, one per incident azimuth.")
-        elif raw:
-            note = f"Saves in {location}."
-        else:
-            note = f"Saves a timestamped file in {location}."
-        if existing_file and self.cmb_scatter_mode.currentData() != "bistatic":
-            note += " You will be asked before replacing the existing file."
-        self.run_output_notice.setText(note)
-        self.run_output_notice.setToolTip(destination)
+        self.edit_output.setPlaceholderText(f"Automatic \u00b7 {folder.name or folder}")
+        self.edit_output.setToolTip(destination)
+        bistatic = self.cmb_scatter_mode.currentData() == "bistatic"
+        count = self._incident_azimuth_count() if bistatic else 1
+        self.run_output_notice.setText(f"{count or 'Several'} files, one per incident azimuth")
+        self.run_output_notice.setVisible(count != 1)
