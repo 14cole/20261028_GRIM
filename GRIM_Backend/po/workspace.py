@@ -15,7 +15,7 @@ from hashlib import sha256
 
 import numpy as np
 from matplotlib.colors import to_rgba_array
-from PySide6.QtCore import QEvent, Qt, QThread, QTimer, Signal, Slot
+from PySide6.QtCore import QEvent, QPointF, Qt, QThread, QTimer, Signal, Slot
 from PySide6.QtWidgets import (
     QCheckBox, QFileDialog, QFormLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
     QPushButton, QScrollArea, QSplitter, QVBoxLayout, QWidget,
@@ -166,6 +166,8 @@ class PoSolverWorkspace(QWidget):
         # The material lines and the files when Solve was pressed, until the mesh is read.
         self._waiting = None
         self._agreed = {}                       # the coatings that were chosen, {line: file}
+        self._carried = []                      # the material files that are dragged over the tab
+        self._aimed, self._selected = (), ()    # the lines that they would coat; those selected before
         self._may_replace = None                # the file that was agreed to, as it was then
         self._news = []                         # what was told of runs and files, one line each
         self._note = ""                         # what Plotting could not show of the plot
@@ -253,6 +255,7 @@ class PoSolverWorkspace(QWidget):
         skin = self._group("2. Material", column)
         self.materials = MaterialList(self)
         self.materials.chosen.connect(self._mark_line)
+        self.materials.mesh_folder = lambda: self.mesh.path() and str(Path(self.mesh.path()).parent)
         self.area = ""                          # the mesh of a coated part, or an empty text
         self.part_button, self.whole_button = QPushButton(self), QPushButton("Whole body", self)
         self.whole_button.setToolTip("Coat the whole body again.")
@@ -768,18 +771,27 @@ class PoSolverWorkspace(QWidget):
             self.area and key == _BODY and self.materials.is_selected(key)) else None
         self.canvas.mark_group(name)
 
-    def _choose_block_at(self, x, y, _twice=False):
-        """Point out the line of the block that was clicked in the view."""
+    def _line_at(self, x, y):
+        """The key of the line whose surface is seen at this pixel of the view, or None."""
+        if self._has_blocks():
+            groups = {name: f"block/{name}" for name in self._block_names()}
+        elif self.area:
+            groups = {_BODY: "coated area", _REST: "bare metal"}
+        else:
+            groups = {_BODY: f"block/{name}" for name in self._block_names()}
         axes, model, seen = self.canvas.axes, self.canvas.model, []
-        for name in self._block_names() if self._has_blocks() else ():
-            group = f"block/{name}"
-            if group in model.group_ids and name not in self.materials.hidden():
+        for key, group in groups.items():
+            if group in model.group_ids and key not in self.materials.hidden():
                 depth = surface_depth(
                     on_screen(axes, model.group(group).master_geometry), np.array([x, y], float))
                 if depth is not None:
-                    seen.append((depth, name))
-        if seen:
-            self.materials.select(min(seen)[1])
+                    seen.append((depth, key))
+        return min(seen)[1] if seen else None
+
+    def _choose_block_at(self, x, y, _twice=False):
+        """Point out the line of the block that was clicked in the view."""
+        if self._has_blocks() and (key := self._line_at(x, y)) is not None:
+            self.materials.select(key)
 
     # ---- entries -----------------------------------------------------------
 
@@ -834,12 +846,36 @@ class PoSolverWorkspace(QWidget):
     # ---- files dropped on the tab ------------------------------------------
 
     def dragEnterEvent(self, event):
-        if self._droppable(event.mimeData()):
+        other = self._droppable(event.mimeData())
+        self._carried = [] if other else self._coatings(event.mimeData())
+        if other or self._carried:
             copy_dropped(event)
         else:                                   # other files go to the datasets, as in every tab
             super().dragEnterEvent(event)
 
+    def dragMoveEvent(self, event):
+        """A material can be dropped on a line, or on the surface in the view, and nowhere else."""
+        if not self._carried:
+            super().dragMoveEvent(event)
+            return
+        keys = self._keys_at(event.position().toPoint())
+        self._aim(keys)
+        if keys:
+            copy_dropped(event)
+        else:
+            event.ignore()
+
+    def dragLeaveEvent(self, event):
+        self._aim(())
+        super().dragLeaveEvent(event)
+
     def dropEvent(self, event):
+        self._aim(())
+        if self._carried:
+            if not (keys := self._keys_at(event.position().toPoint())):
+                event.ignore()
+                return
+            self.materials.coat(keys, *self._carried)
         for path in self._droppable(event.mimeData()):
             if Path(path).suffix.casefold() in SURFACE_MESH_SUFFIXES:
                 self.mesh.set_path(path)
@@ -847,6 +883,33 @@ class PoSolverWorkspace(QWidget):
             else:
                 self.open_result(path)
         copy_dropped(event)
+
+    def _aim(self, keys):
+        """Point out these lines while a file is dragged over them, or again those from before for none."""
+        if keys != self._aimed:
+            if not self._aimed:
+                self._selected = self.materials.selected()
+            self._aimed = keys
+            self.materials.select(*(keys or self._selected))
+
+    def _keys_at(self, point):
+        """The keys of the lines that the material would coat if it were dropped at this point of the tab."""
+        widget = self.childAt(point)
+        # One line takes one file. While Solve still reads the mesh, the entries are locked.
+        if widget is None or len(self._carried) != 1 or self._waiting is not None:
+            return ()
+        if self.materials.isAncestorOf(widget) or widget is self.materials:
+            return self.materials.keys_at(self.materials.mapFrom(self, point))
+        if widget is not self.canvas:
+            return ()
+        key = self._line_at(*self.canvas.mouseEventCoords(self.canvas.mapFrom(self, QPointF(point))))
+        return () if key is None or key == _REST and not self._has_blocks() else (key,)
+
+    @staticmethod
+    def _coatings(dropped):
+        """The dropped files, if all of them are material files."""
+        files = [url.toLocalFile() for url in dropped.urls()]
+        return files if all(map(coated_skin.is_material, files)) else []
 
     def _droppable(self, dropped):
         """The first mesh among the dropped files, or else the results of this solver."""

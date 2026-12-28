@@ -21,7 +21,7 @@ import numpy as np
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
     from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, QRect, QSettings, QSize, Qt, QUrl
-    from PySide6.QtGui import QCloseEvent, QColor, QDragEnterEvent, QDropEvent
+    from PySide6.QtGui import QCloseEvent, QColor, QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
         QApplication, QColorDialog, QFileDialog, QGroupBox, QLineEdit, QMessageBox, QStyle,
@@ -523,6 +523,143 @@ class PoSolver(BuildFiles):
         (self.dir / "other.grim").write_text("no result")
         self.assertFalse(self.drop(self.dir / "note.txt", self.dir / "other.grim"))
         self.assertFalse(page.error.isVisible())
+
+    def test_a_material_is_dropped_on_a_block(self):
+        page, listed, canvas = self.page, self.page.materials, self.page.canvas
+        ram, foam, metal = str(self.dir / "ram.csv"), str(self.dir / "foam.csv"), "Metal (PEC)"
+        for file in (ram, foam):
+            Path(file).write_text("# from FREDDY\n\n" + RAM)
+        (self.dir / "table.csv").write_text("azimuth,frequency,rcs\n0,10,1\n")
+        self.blocks("box.exo", ("hull", [0, 1, 2, 3]), ("top", [5]), ("under", [4]))
+        self.enter("box.exo")
+        page.resize(1200, 900)
+        self.app.processEvents()
+        canvas.draw()
+
+        def line(key):
+            return listed.choice(key).mapTo(page, listed.choice(key).rect().center())
+
+        def surface(group):
+            """A place in the view where this group is seen."""
+            at = on_screen(canvas.axes, canvas.model.group(group).master_geometry)[:3].mean(axis=0) / (
+                canvas.device_pixel_ratio)
+            return canvas.mapTo(page, QPoint(round(at[0]), round(canvas.height() - at[1])))
+
+        def drag(place, *files):
+            """Drag files there, from the edge of the tab: whether they can be dropped, and what is pointed out."""
+            dropped = QMimeData()
+            dropped.setUrls([QUrl.fromLocalFile(str(file)) for file in files])
+            event = Qt.CopyAction | Qt.MoveAction, dropped, Qt.LeftButton, Qt.ShiftModifier
+            entered, moved = (QDragEnterEvent(QPoint(1, 1), *event), QDragMoveEvent(place, *event))
+            page.dragEnterEvent(entered)
+            self.assertTrue(entered.isAccepted())
+            page.dragMoveEvent(moved)
+            pointed = listed.selected(), canvas._marked_group
+            done = QDropEvent(QPointF(place), *event)
+            page.dropEvent(done)
+            self.look()
+            self.assertEqual(done.isAccepted(), moved.isAccepted())
+            if moved.isAccepted():
+                self.assertEqual((moved.dropAction(), done.dropAction()), (Qt.CopyAction, Qt.CopyAction))
+            return moved.isAccepted(), *pointed
+
+        used = lambda: [name for _key, name in listed.lines().values()]
+        listed.select("under")
+        self.assertEqual(drag(line("hull"), ram), (True, ("hull",), "block/hull"))
+        self.assertEqual(used(), ["ram.csv", metal, metal])
+        self.assertEqual(drag(surface("block/top"), foam), (True, ("top",), "block/top"))
+        self.assertEqual(used(), ["ram.csv", "foam.csv", metal])
+        self.assertEqual((listed.selected(), canvas._marked_group), (("under",), "block/under"))    # as before
+        # Beside the blocks, or with another one, it is refused, and does not go to the datasets.
+        for place, *files in ((QPoint(1, 1), ram), (canvas.mapTo(page, QPoint(3, 3)), ram), (line("top"), ram, foam)):
+            self.assertEqual(drag(place, *files), (False, ("under",), "block/under"))
+        self.assertFalse(self.drop(self.dir / "table.csv"))         # that one is no material
+        self.assertFalse(self.drop(ram, self.dir / "table.csv"))
+        self.assertEqual(used(), ["ram.csv", "foam.csv", metal])
+        # Dropped above the lines, it is for all of them.
+        self.assertEqual(drag(line(None), foam), (True, ("hull", "top", "under"), None))
+        self.assertEqual(used(), ["foam.csv"] * 3)
+        # What is dragged away again leaves nothing behind.
+        moved = QMimeData()
+        moved.setUrls([QUrl.fromLocalFile(ram)])
+        for place, kind in ((QPoint(1, 1), QDragEnterEvent), (line("top"), QDragMoveEvent)):
+            event = kind(place, Qt.CopyAction, moved, Qt.LeftButton, Qt.NoModifier)
+            (page.dragEnterEvent if kind is QDragEnterEvent else page.dragMoveEvent)(event)
+        self.assertEqual(listed.selected(), ("top",))
+        page.dragLeaveEvent(QDragLeaveEvent())
+        self.assertEqual((listed.selected(), used()), (("under",), ["foam.csv"] * 3))
+        # The entries are locked while Solve reads the mesh.
+        page._waiting = ()
+        self.assertEqual(drag(line("top"), ram)[0], False)
+        page._waiting = None
+        # A body without blocks takes it anywhere on its surface, and one with a coated part on that part.
+        self.enter()
+        canvas.draw()
+        self.assertEqual(drag(surface(f"block/{page._block_names()[0]}"), ram)[0], True)
+        self.assertEqual(page.settings()["coating"], ram)
+        write_stl(self.dir / "part.stl", box()[:2])
+        page.set_area(str(self.dir / "part.stl"))
+        self.look()
+        canvas.draw()
+        self.assertEqual(drag(line("rest"), foam)[0], False)
+        self.assertEqual(drag(line(""), foam)[0], True)
+        self.assertEqual(used(), ["foam.csv", metal])
+        seen = {page._keys_at(canvas.mapTo(page, QPoint(x, y)))
+                for x in range(0, canvas.width(), 9) for y in range(0, canvas.height(), 9)}
+        self.assertLessEqual(seen, {(), ("",)})
+
+    def test_one_line_sets_all_blocks(self):
+        page, listed = self.page, self.page.materials
+        ram, foam, metal = str(self.dir / "ram.csv"), str(self.dir / "foam.csv"), "Metal (PEC)"
+        for file in (ram, foam):
+            Path(file).write_text(RAM)
+        self.enter()
+        self.assertEqual(listed._of_all, ())                # a body without blocks has one line already
+        self.blocks("box.exo", ("hull", [0, 1, 2, 3]), ("top", [5]), ("under", [4]))
+        self.enter("box.exo")
+        used = lambda: (listed.choice(None).currentText(), [name for _key, name in listed.lines().values()])
+        self.assertEqual(used(), (metal, [metal] * 3))
+        told = mock.Mock()
+        listed.changed.connect(told)
+        self.coat(ram, None)
+        self.assertEqual((used(), told.call_count), (("ram.csv", ["ram.csv"] * 3), 1))
+        self.assertEqual(page.output.edit.text(), "box_po_ram")
+        self.assertEqual(page.settings()["block_coatings"], dict.fromkeys(("hull", "top", "under"), ram))
+        self.coat(foam, "top")
+        self.assertEqual((listed.choice(None).currentIndex(), listed.choice(None).placeholderText()), (-1, "Mixed"))
+        self.coat("", None)                                 # canceled
+        self.assertEqual(used(), ("", ["ram.csv", "foam.csv", "ram.csv"]))
+        self.material(None, metal)
+        self.assertEqual(used(), (metal, [metal] * 3))
+
+    def test_a_material_is_looked_for_beside_the_mesh(self):
+        asked = []
+        library = self.dir / "library"
+        library.mkdir()
+        ram, foam = str(library / "ram.csv"), str(library / "foam.csv")
+        for file in (ram, foam):
+            Path(file).write_text(RAM)
+
+        def ask(key, answer=""):
+            choice = self.page.materials.choice(key)
+            choice.setCurrentIndex(choice.count() - 1)
+            with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(answer, "")) as window:
+                choice.activated.emit(choice.currentIndex())
+            asked.append(window.call_args.args[1:3])
+            return asked[-1]
+
+        self.assertEqual(ask(""), ("Choose the material of Whole body", ""))
+        self.blocks("box.exo", ("hull", [0, 1, 2, 3]), ("ends", [4, 5]))
+        self.enter("box.exo")
+        self.assertEqual(ask("hull", ram), ("Choose the material of hull", str(self.dir)))
+        # Then beside the last material, or at the file that the line has.
+        self.assertEqual(ask("ends"), ("Choose the material of ends", str(library)))
+        self.assertEqual(ask("hull"), ("Choose the material of hull", ram))
+        self.assertEqual(ask(None, foam), ("Choose the material of all blocks", str(library)))
+        self.assertEqual(ask("hull"), ("Choose the material of hull", foam))
+        # A folder that is gone counts for nothing.
+        shutil.rmtree(library)
+        self.assertEqual(ask("ends"), ("Choose the material of ends", str(self.dir)))
 
     def test_a_file_counts_once_however_it_is_written(self):
         """On Windows Qt writes C:/folder/file, and the rest of GRIM C:\\folder\\file."""
@@ -1320,7 +1457,7 @@ class PoSolver(BuildFiles):
         point_out = lambda: (canvas.clicked.emit(*at, False), next(
             (key for key in listed.lines() if listed.is_selected(key)), None))[1]
         self.assertEqual(point_out(), "top")
-        listed.select(None)
+        listed.select()
         self.assertEqual(eyes["top"].accessibleName(), "Hide top")
         eyes["top"].click()
         self.assertEqual(drawn(), whole - len(model.group("block/top").master_geometry))

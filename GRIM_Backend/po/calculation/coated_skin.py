@@ -5,6 +5,7 @@ exports it for a stack on metal and as GHOST's solvers read it. The impedance is
 same at every angle of incidence. Time runs as exp(+j*omega*t).
 See GRIM_Backend/docs/PO_SOLVER_METHOD.md.
 """
+import csv
 import math
 
 import numpy as np
@@ -36,6 +37,21 @@ def skin_impedance(path, frequencies_ghz):
             f"The coating file covers {low:g} to {high:g} GHz. The estimate needs "
             f"{wanted.min():g} to {wanted.max():g} GHz.")
     return np.array([table.sample(frequency) for frequency in np.clip(wanted, low, high)]) / ETA0
+
+
+def is_material(path):
+    """Whether this is a CSV file whose header names a surface impedance, as ``skin_impedance`` reads it."""
+    from ghost_backend.geometry.material_columns import material_column_order
+
+    try:
+        if not str(path).lower().endswith(".csv"):
+            return False
+        with open(path, encoding="utf-8-sig", newline="") as file:
+            header = next(line for line in file if line.strip() and not line.lstrip().startswith("#"))
+        material_column_order(next(csv.reader([header])), ["frequency_hz", "resistance_ohm", "reactance_ohm"])
+    except (OSError, ValueError, StopIteration, csv.Error):
+        return False
+    return True
 
 
 def bounded(impedance):
