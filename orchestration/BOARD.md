@@ -52,16 +52,19 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 04:21 UTC.
+Last updated 2026-12-28 04:47 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-160 | **Assembly** · Assembly: less text in the tab, with the rest of Checks and options under Advanced | [`50fe57c0`](https://github.com/14cole/20261028_GRIM/commit/50fe57c077f3d54e9ee767d3e54dbaf04be0b957) | Changes requested | Read in full and tested on Linux: three corrections in the window and old words in one guide, with a trial ([redraw.diff](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-160/redraw.diff)). Next: the Assembly session |
-| UPD-161 | **PO Solver** · PO Solver: the list of runs stands beside the shape | [`a2ce3599`](https://github.com/14cole/20261028_GRIM/commit/a2ce3599b95a1ecb0b347d88e351d8f99113af08) | In review | Read in full; the corrections from the review are in ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8138692261)). Right on Linux in my checks; the complete runs on Linux and Windows follow |
-| UPD-162 | **PO Solver** · PO Solver: the list tells the runs apart | [`de7ae70c`](https://github.com/14cole/20261028_GRIM/commit/de7ae70c87397b4958a4b9504452007de4f75e26) | In review | Read in full; the corrections from the review are in ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8138692261)). Right on Linux in my checks; the complete runs on Linux and Windows follow |
-| UPD-163 | **PO Solver** · PO Solver: a click plots a run | [`edeb1afb`](https://github.com/14cole/20261028_GRIM/commit/edeb1afbc11f1e27a2d510b41b806370b2e010b1) | In review | Read in full; the corrections from the review are in ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8138692261)). Right on Linux in my checks; the complete runs on Linux and Windows follow |
+| UPD-160 | **Assembly** · Assembly: less text in the tab, with the rest of Checks and options under Advanced | [`50fe57c0`](https://github.com/14cole/20261028_GRIM/commit/50fe57c077f3d54e9ee767d3e54dbaf04be0b957) | In review | Read in full, with the corrections from the review ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8139078505)). Right on Linux; the complete run on Windows is going |
+| UPD-161 | **PO Solver** · PO Solver: the list of runs stands beside the shape | [`a2ce3599`](https://github.com/14cole/20261028_GRIM/commit/a2ce3599b95a1ecb0b347d88e351d8f99113af08) | In review | Read in full; the corrections from the review are in ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8138692261)). Right on Linux; the complete run on Windows is going |
+| UPD-162 | **PO Solver** · PO Solver: the list tells the runs apart | [`de7ae70c`](https://github.com/14cole/20261028_GRIM/commit/de7ae70c87397b4958a4b9504452007de4f75e26) | In review | Read in full; the corrections from the review are in ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8138692261)). Right on Linux; the complete run on Windows is going |
+| UPD-163 | **PO Solver** · PO Solver: a click plots a run | [`edeb1afb`](https://github.com/14cole/20261028_GRIM/commit/edeb1afbc11f1e27a2d510b41b806370b2e010b1) | In review | Read in full; the corrections from the review are in ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8138692261)). Right on Linux; the complete run on Windows is going |
+| UPD-164 | **GHOST 2-D** · GHOST: clear plots, sizes, bistatic start and solver hint | [`dd832b1d`](https://github.com/14cole/20261028_GRIM/commit/dd832b1d50cb4dfced48a01fed20d3bb1feeb1eb) | In review | Read in full; the orchestrator tests it in the window |
+| UPD-165 | **GHOST 2-D** · GHOST: less clutter on the Geometry and Solver pages | [`8ea9055f`](https://github.com/14cole/20261028_GRIM/commit/8ea9055ffe0c09ec1c0903a6a814e2aa1b43cd98) | In review | Read in full; the orchestrator tests it in the window |
+| UPD-166 | **GHOST 2-D** · GHOST: Show in Plotting, remembered entries, one geometry | [`aa6debdb`](https://github.com/14cole/20261028_GRIM/commit/aa6debdb0ba21a4a3a5679e3e51db3dd523df1e7) | In review | Read in full; the orchestrator tests it in the window |
 
 ## Skeptical review of `main`
 
@@ -159,10 +162,10 @@ None.
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. UPD-164 to 166, clearer Geometry and Solver pages, are being tested. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
 | PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | The PO Solver tab. UPD-161 to 163, the list of runs, are corrected and being tested. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab. UPD-160, less text in the tab, needs a few corrections. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab. UPD-160, less text in the tab, is corrected and being tested. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |

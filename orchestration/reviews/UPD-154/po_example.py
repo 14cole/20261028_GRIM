@@ -160,7 +160,7 @@ def normals():
         first = share()
         picture(f'po_{name}')
         outward = name == 'open'
-        mostly = lambda one, other: one > .01 and other < .25 * one
+        mostly = lambda one, other: one > .004 and other < .25 * one    # of the view, which the list of runs stands beside since UPD-161
         less = lambda seen: tuple(round(a - b, 4) for a, b in zip(seen, plain))          # without what is blue and red anyway
         say(mostly(*(less(first) if outward else less(first)[::-1])), f'      without {plain}, with normals {first} (blue, red)')
         click(flip)

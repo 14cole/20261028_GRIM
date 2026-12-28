@@ -22,6 +22,10 @@ def assembly(name, *parts, **options):
     return script('../UPD-160/less_text.py', tree, tempfile.mkdtemp(), files, *parts, extra=dict(PICTURES=pictures(name)), **options)
 
 
+def read_again(*parts, **options):
+    return script('../UPD-160/read_again.py', tree, tempfile.mkdtemp(), files, *parts, **options)
+
+
 def po_solver(name, *parts, folder='po', **options):
     return script(f'../{name}', *parts, extra=dict(TREE=str(tree), PYTHONPATH=os.pathsep.join(map(str, folders)), PICTURES=pictures(folder)), **options)
 
@@ -44,7 +48,10 @@ calls = [lambda: assembly('page', 'page', 'rows', 'lead'),
          lambda: po_solver('UPD-073/tab_window.py', 'sizes', pictures('sizes 125'), scale='1.25'),
          lambda: po_solver('UPD-073/tab_window.py', 'sizes', pictures('sizes 150'), scale='1.5'),
          lambda: po_solver('UPD-078/another_mesh.py'),
-         lambda: po_solver('UPD-156/in_window.py', 'solve', 'cancel', 'replace', 'waiting', 'others')]
+         lambda: po_solver('UPD-156/in_window.py', 'solve', 'cancel'),
+         lambda: po_solver('UPD-156/in_window.py', 'replace', 'waiting', 'others'),
+         lambda: read_again('kept', 'solved', 'during', 'idle', 'half', 'locked'),
+         lambda: read_again('random=60', seed='68')]
 with ThreadPoolExecutor(3) as together:
     for result in together.map(lambda call: call(), calls):
         show(*result)

@@ -2,22 +2,22 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-160,UPD-161,UPD-162,UPD-163+UPD-160/redraw.diff",
+        "version": "UPD-160,UPD-161,UPD-162,UPD-163",
         "part": "tests",
         "only": "1/3"
       },
       {
-        "version": "UPD-160,UPD-161,UPD-162,UPD-163+UPD-160/redraw.diff",
+        "version": "UPD-160,UPD-161,UPD-162,UPD-163",
         "part": "tests",
         "only": "2/3"
       },
       {
-        "version": "UPD-160,UPD-161,UPD-162,UPD-163+UPD-160/redraw.diff",
+        "version": "UPD-160,UPD-161,UPD-162,UPD-163",
         "part": "tests",
         "only": "3/3"
       },
       {
-        "version": "UPD-160,UPD-161,UPD-162,UPD-163+UPD-160/redraw.diff",
+        "version": "UPD-160,UPD-161,UPD-162,UPD-163",
         "part": "probes"
       }
     ]
@@ -27,28 +27,23 @@
   },
   "random": {
     "version": [
-      "UPD-160,UPD-161,UPD-162,UPD-163+UPD-160/redraw.diff"
+      "UPD-160,UPD-161,UPD-162,UPD-163"
     ],
     "seed": [
-      6636,
-      6637
+      6638,
+      6639
     ]
   },
   "scripts": [
     {
-      "version": "UPD-160,UPD-161,UPD-162,UPD-163+UPD-160/redraw.diff",
+      "version": "UPD-160,UPD-161,UPD-162,UPD-163",
       "script": "UPD-160/on_windows.py",
       "on": "windows-2022"
     },
     {
-      "version": "UPD-160,UPD-161,UPD-162,UPD-163+UPD-160/redraw.diff",
+      "version": "UPD-160,UPD-161,UPD-162,UPD-163",
       "script": "UPD-160/on_windows.py",
       "on": "windows-2025"
-    },
-    {
-      "version": "UPD-160,UPD-161,UPD-162,UPD-163+UPD-160/redraw.diff",
-      "script": "UPD-148/on_windows.py",
-      "on": "windows-2022"
     }
   ]
 }

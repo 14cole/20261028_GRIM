@@ -125,6 +125,7 @@ def one(name, worth=None, **entries):
         say(False, f'{name}: did not start: {page.error.text()!r}')
         return None
     states, most, still, seconds = follow(run)
+    look_workers.WORTH_SECONDS = 5.                            # for the parts after this one
     pause(1.)
     seen = percents(states)
     say(state_of(run).lower().startswith(('done', 'solved')) or Path(run.path).is_file(), f'{name}: {seconds:.1f} s, told {told_time!r}, {most} processes, last state {state_of(run)!r}, error {page.error.text() if page.error.isVisible() else ""!r}')

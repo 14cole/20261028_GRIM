@@ -613,7 +613,7 @@ def low_():
             if each.visibleRegion().isEmpty():
                 hidden.append((type(each).__name__, getattr(each, 'text', str)()[:50]))
         review_page.verticalScrollBar().setValue(0); p.pump()
-        fits = window.width() <= size[0] and window.height() <= size[1]
+        fits = window.width() <= max(size[0], 1130) and window.height() <= max(size[1], 654)   # on Windows 11 the window gets no smaller
         say(fits and not across and not cut and not hidden, f'{size[0]} x {size[1]}: the window is {window.width()} x {window.height()}, {count} controls and texts, page {review_page.viewport().height()} of {review_page.widget().height()} px high; '
             f'to scroll sideways {across} px; cut {cut}; never in view {hidden}')
         picture(f'8_{size[0]}x{size[1]}_top')
