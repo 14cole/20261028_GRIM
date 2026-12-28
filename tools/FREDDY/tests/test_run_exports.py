@@ -69,7 +69,7 @@ class RunExports(unittest.TestCase):
         self.assertEqual(self.files(), ['coating.csv', 'coating_uncertainty.csv'])
         self.assertEqual(self.events, [('ibc', 'coating.csv')])
         written = (self.folder / 'coating.csv').read_bytes()
-        self.assertTrue(written.startswith(b'frequency_hz,resistance_ohm,reactance_ohm\n'))
+        self.assertEqual(written.splitlines()[0], b'frequency_hz,resistance_ohm,reactance_ohm')
         # The save window asks about the chosen file; FREDDY about the report beside it.
         self.assertEqual(self.export('Impedance', 'coating.csv', replace=False), (1, 0))
         # A new run makes the CSV of the earlier one unfit for GHOST.
@@ -102,6 +102,31 @@ class RunExports(unittest.TestCase):
                          'pec_absorbed_power_db,air_reflection_db,air_reflection_phase_deg,air_absorbed_power_db,'
                          'transmission_db,transmission_phase_deg')
         self.assertEqual(self.events, [])
+
+    def test_an_export_does_not_change_the_project(self):
+        project = self.folder / 'coating.json'
+        with patch.object(ui.filedialog, 'asksaveasfilename', return_value=str(project)):
+            self.assertTrue(self.gui._save_project())
+        proposed = []
+
+        def save_as(**options):
+            proposed.append(options['initialfile'])
+            return options['initialfile']
+        for compute, mode in ((self.gui._compute_impedance, 'Impedance'), (self.gui._compute_off_angle, 'Off Angle')):
+            compute()
+            self.finish()
+            for asksaveasfilename in (save_as, lambda **_: str(self.folder / f'other {mode}.csv')):
+                with patch.object(ui.filedialog, 'asksaveasfilename', asksaveasfilename):
+                    self.gui._export_run_csv(mode)
+                    self.finish()
+                self.assertFalse(self.gui.is_dirty())
+        self.assertEqual(proposed, [str(self.folder / name) for name in ('impedance_out.csv', 'angle_out.csv')])
+        self.assertEqual(len(self.files()), 1 + 2*(1 + 2))
+        # The names are still saved, relative to the project.
+        self.assertTrue(self.gui._save_project())
+        self.assertIn('"output": "other Impedance.csv"', project.read_text(encoding='utf-8'))
+        self.gui.f_step_var.set('2')
+        self.assertTrue(self.gui.is_dirty())
 
     def test_advanced_is_closed_until_a_project_uses_it(self):
         def opened():

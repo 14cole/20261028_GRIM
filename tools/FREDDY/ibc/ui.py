@@ -772,12 +772,19 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         )
 
     def _mark_project_clean(self) -> None:
-        self._clean_project_state = copy.deepcopy(self._collect_project_state())
+        self._clean_project_state = copy.deepcopy(self._entered_project_state())
+
+    def _entered_project_state(self) -> dict[str, object]:
+        """The project without the names of the last exports, which nobody enters."""
+        state = self._collect_project_state()
+        for name in ("output", "angle_output"):
+            del state["controls"][name]
+        return state
 
     def is_dirty(self) -> bool:
         clean = self._clean_project_state
         try:
-            return clean is not None and self._collect_project_state() != clean
+            return clean is not None and self._entered_project_state() != clean
         except ValueError:
             return True  # Unfinished range edits may still be discarded on close.
 
