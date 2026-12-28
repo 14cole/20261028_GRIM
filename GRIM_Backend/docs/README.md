@@ -50,7 +50,7 @@ finishing a cut creates no dataset. The boundary stays selected after a cut, and
 each shape remembers its own while Mask Cut is open. **Save Mask…** and
 **Load Mask…** store and reuse a boundary in physical coordinates. Loading widens
 the view if the mask lies outside it, and a message says if the mask reaches
-beyond the area that the samples support, or beyond the image.
+beyond the image.
 
 A cut works on the measured samples, not on the plotted pixels, so the method,
 taper window, and pixel size of the plot do not matter. A complex image is fitted
@@ -66,6 +66,16 @@ longest. A full circle of 1,440 angles by 201 frequencies takes about 15 to 30 s
 A Composite shows magnitudes only, but the samples behind it have their phase. The
 same boundary therefore gives the same cut on Composite and on ISAR. All azimuths of
 the panel are cut together, not look by look.
+
+Each look supports only a limited distance to the side of the center, c/(4 f da) for
+azimuth steps da in radians: 17 in at 10 GHz with steps of 1°, 34 in with steps of
+0.5°. The frequency steps limit the distance ahead of and behind the center in the
+same way. A Composite also shows places that only some looks support, at their right
+level. In a cut of such a place, Include reads too low at the other azimuths, by a few
+dB just beyond the limit and by tens of dB at twice the distance, and Exclude keeps the
+rest. A message says so as soon as the boundary is drawn or loaded. To cut the place
+right, plot only the azimuths from which it lies within the limits. A target outside
+the mask can also fold into it if it lies about twice the supported distance away.
 
 A sharp boundary cannot separate better than the image resolves. Inside the band
 and sector, an isolated target several resolution cells from the boundary keeps

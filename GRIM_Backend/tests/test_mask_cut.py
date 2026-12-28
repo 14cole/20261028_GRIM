@@ -11,7 +11,7 @@ import numpy as np
 from GRIM_Backend.isar import mask_operator
 from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
 from GRIM_Backend.isar.mask_operator import PolarFit
-from GRIM_Backend.isar.masking import _cut_results, image_from_band
+from GRIM_Backend.isar.masking import _cut_results, image_from_band, support_note
 from GRIM_Backend.isar.source_frame import VEHICLE_FRAME
 from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_share
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
@@ -237,8 +237,59 @@ class OnComposite(unittest.TestCase):
                 error = (result - field(azimuth[kept], frequency, (INSIDE,)))[:, 6:-6]
                 self.assertLess(db(error[np.isfinite(error)]), -25.0)
 
+    def test_a_place_that_only_some_azimuths_support(self):
+        turn, frequency = np.arange(-180.0, 180.0, 1.0), np.linspace(2.0e9, 3.0e9, 41)
+        side, _ahead = sampling_limits(turn, frequency)
+        ahead = 1.5 * side
+        around = np.array([[-0.3, -0.3], [0.3, -0.3], [0.3, 0.3], [-0.3, 0.3]]) + [0.0, ahead]
+
+        def include(azimuth):
+            source = image(dataset(azimuth, frequency, ((0.0, ahead, 1.0), (0.2, -0.1, 1.0))),
+                           aperture_mode="composite", composite_side=128)
+            samples = _cut_results(source, around, name="cut")[0][1].rcs[:, 0, 8:-8, 0]
+            return support_note(source, around), 20.0 * np.log10(np.sqrt(np.mean(np.abs(samples)**2, axis=1)))
+
+        note, level = include(turn)
+        self.assertIn("support only 1.43 m to the side of the center. Part of the mask lies farther out at some", note)
+        self.assertLess(level[turn == 90.0], -20.0)
+        # The advice of the message: these azimuths have all of the mask within the limit.
+        a = np.deg2rad(turn)[:, None]
+        within = (np.abs(around[:, 0] * np.cos(a) - around[:, 1] * np.sin(a)) <= side).all(axis=1) & (np.abs(turn) < 90.0)
+        note, level = include(turn[within])
+        self.assertEqual(note, "")
+        self.assertGreater(len(level), 40)
+        self.assertLess(np.abs(level[8:-8]).max(), 0.5)
+
+    def test_what_the_steps_support(self):
+        everywhere = [[-9.0, -9.0], [9.0, -9.0], [9.0, 9.0], [-9.0, 9.0]]
+        for name, azimuth, frequency, mask, said in (
+                ("frequency steps", np.arange(-180.0, 180.0, 0.5), np.linspace(2.0e9, 3.0e9, 11), [0.0, 0.9],
+                 "The frequency steps support only 0.749 m ahead of and behind the center. Part of the mask lies "
+                 "farther out at some azimuths, where Include reads too low. Plot only the other azimuths to cut it right."),
+                ("no azimuth", np.linspace(-10.0, 10.0, 21), np.linspace(2.0e9, 3.0e9, 41), [1.6, 0.0],
+                 "The azimuth steps support only 1.43 m to the side of the center. Part of the mask lies farther out "
+                 "at every azimuth, so Include reads too low."),
+                ("inside", np.linspace(-10.0, 10.0, 21), np.linspace(2.0e9, 3.0e9, 41), [1.2, 0.0], "")):
+            with self.subTest(name):
+                source = image(dataset(azimuth, frequency), aperture_mode="composite", composite_side=128)
+                corners = np.array([[-0.1, -0.1], [0.1, -0.1], [0.0, 0.1]]) + mask
+                self.assertEqual(support_note(source, corners), said)
+                # A mask of the whole image is no fit: it passes the samples on.
+                self.assertEqual(support_note(source, everywhere), "")
+
 
 class InTheWindow(WindowTestCase):
+    def composite(self, azimuth, frequency, targets, unit="m"):
+        self.set_auto_plot(False)
+        self.add(dataset(azimuth, frequency, targets), "panel")
+        self.select(0)
+        window = self.window
+        for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+            listing.selectAll()
+        window._show_isar_workspace()
+        window.combo_isar_units.setCurrentText(unit)
+        self.plot("isar_composite")
+
     def plot(self, name):
         self.window.status.showMessage("")
         self.window._plot_controls_by_tab["isar"][name].click()
@@ -269,19 +320,15 @@ class InTheWindow(WindowTestCase):
         (_name, result), = self.window._selected_datasets()
         return result.rcs[:, 0, :, 0]
 
+    def draw(self, panel, corners):
+        for place in (*corners, corners[0]):
+            self.click_at(panel.ax, place)
+
     def test_a_cut_drawn_on_composite(self):
         window, azimuth = self.window, np.linspace(100.0, 130.0, 121)
-        self.set_auto_plot(False)
-        self.add(dataset(azimuth, FREQUENCY, (INSIDE, OUTSIDE)), "panel")
-        self.select(0)
-        for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
-            listing.selectAll()
-        window._show_isar_workspace()
-        window.combo_isar_units.setCurrentText("m")
-        self.plot("isar_composite")
+        self.composite(azimuth, FREQUENCY, (INSIDE, OUTSIDE))
         panel = self.open_mask_cut()
-        for place in (*AROUND, AROUND[0]):
-            self.click_at(panel.ax, place)
+        self.draw(panel, AROUND)
         np.testing.assert_allclose(panel.vertices, AROUND, atol=0.01)
         file = self.folder / "mask.csv"
         with patch.object(QFileDialog, "getSaveFileName", return_value=(str(file), "")):
@@ -305,6 +352,31 @@ class InTheWindow(WindowTestCase):
         self.assertGreater(np.abs(np.subtract(panel.vertices, AROUND)).max(), 0.1)
         np.testing.assert_allclose(self.finish(panel), samples, atol=1e-6)
         self.assertEqual(window.last_plot_mode, "isar_image")
+
+    def test_a_mask_beyond_what_the_azimuth_steps_support(self):
+        window = self.window
+        # Steps of 2 degrees support 0.716 m, which is 28.2 in, to the side at 3 GHz.
+        window.chk_isar_flip_x.setChecked(True)
+        self.addCleanup(window.chk_isar_flip_x.setChecked, False)
+        self.composite(np.arange(0.0, 360.0, 2.0), np.linspace(2.0e9, 3.0e9, 21), ((0.4, 0.2, 1.0), (0.8, 0.6, 1.0)), "in")
+        panel = self.open_mask_cut()
+        square = np.array([[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0]])
+        beyond = "The azimuth steps support only 28.2 in to the side of the center."
+        for number, (center, said) in enumerate((((-0.4, 0.2), False), ((-0.8, 0.6), True))):
+            corners = square + np.divide(center, 0.0254)
+            with self.subTest(center=center):
+                panel.selector.clear()
+                self.draw(panel, corners)
+                np.testing.assert_allclose(panel.vertices, corners, atol=0.3)
+                self.assertEqual(beyond in panel.message.text(), said, panel.message.text())
+                self.assertEqual(bool(panel.message.text()), said)
+                file = self.folder / f"{number}.csv"
+                with patch.object(QFileDialog, "getSaveFileName", return_value=(str(file), "")):
+                    panel.save_button.click()
+                with patch.object(QFileDialog, "getOpenFileName", return_value=(str(file), "")):
+                    panel.load_button.click()
+                self.assertIn("Mask loaded", panel.message.text())
+                self.assertEqual(beyond in panel.message.text(), said, panel.message.text())
 
 
 if __name__ == "__main__":

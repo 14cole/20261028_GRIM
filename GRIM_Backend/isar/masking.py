@@ -193,6 +193,46 @@ def cut_image(source, vertices, *, include, name, cancel=None):
                      complex_image, source.inverse, metadata)
 
 
+def _fit_places(source, vertices):
+    """Displayed positions in the frame of the fit (m)."""
+    context = source.inverse
+    signs = source.metadata.get('contract', {}).get('coordinate_signs', [1, 1])
+    places = np.asarray(vertices, float) * signs / context['distance_scale_per_metre']
+    turn = np.deg2rad(context['image_turn_degrees'])
+    return places @ [[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]]
+
+
+def support_note(source, vertices):
+    """What to know before a cut if some look does not support the whole mask, or an empty text.
+
+    A Composite shows every place that some look supports. All looks are fitted
+    together, though, and Include loses level at those that do not support it.
+    """
+    from .support import sampling_limits
+    context = source.inverse
+    # What every look supports is convex, so the corners tell for the whole mask.
+    x, y = _fit_places(source, vertices).T
+    azimuth = np.asarray(context['native_azimuth_degrees'])
+    looks = np.deg2rad(azimuth[np.isfinite(context['native_samples']).any(axis=1)] - context['look_center_degrees'])
+    sin, cos = np.sin(looks)[:, None], np.cos(looks)[:, None]
+    limits = sampling_limits(azimuth, context['native_frequency_hz'], context['elevation_degrees'])
+    text, supported = '', np.ones(len(looks), bool)
+    for limit, distance, steps, where in ((limits[0], x * cos - y * sin, 'azimuth', 'to the side of'),
+                                          (limits[1], x * sin + y * cos, 'frequency', 'ahead of and behind')):
+        near = (np.abs(distance) <= limit * (1. + 1e-9)).all(axis=1)
+        if not near.all():
+            shown = float(f"{limit * context['distance_scale_per_metre']:.3g}")
+            text += f"The {steps} steps support only {shown:g} {source.metadata['unit']} {where} the center. "
+        supported &= near
+    ends = [(across, along) for across in source.x[[0, -1]] for along in source.y[[0, -1]]]
+    if not text or Path(vertices).contains_points(ends).all():  # a mask of the whole image passes the samples on
+        return ''
+    if not supported.any():
+        return text + 'Part of the mask lies farther out at every azimuth, so Include reads too low.'
+    return text + ('Part of the mask lies farther out at some azimuths, where Include reads too low. '
+                   'Plot only the other azimuths to cut it right.')
+
+
 def _fit_inside(source, vertices, cancel=None):
     """Samples of everything inside ``vertices``, and how well the fit reproduces all samples."""
     from .mask_operator import PolarFit
@@ -210,11 +250,7 @@ def _fit_inside(source, vertices, cancel=None):
     if not np.isfinite(residual) or residual > .001 or solved[1] in (3, 6):
         raise ValueError(f'The samples could not be reproduced accurately enough (complex fit error {residual:.3%}). '
                          'No cut dataset was created. Try a narrower aperture.')
-    signs = source.metadata.get('contract', {}).get('coordinate_signs', [1, 1])
-    places = np.asarray(vertices, float) * signs / context['distance_scale_per_metre']
-    turn = np.deg2rad(context['image_turn_degrees'])
-    places = places @ [[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]]
-    share = fit.share_inside(places)
+    share = fit.share_inside(_fit_places(source, vertices))
     predicted = fit.matvec(solved[0] * share.ravel()) * fit.normalization * amplitude
     inside = np.full(measured.shape, complex(np.nan, np.nan))
     inside[valid] = predicted.conj() if context['conjugate_time'] else predicted
