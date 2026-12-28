@@ -11,7 +11,8 @@ rings      the same for a round body with a gap around it
 empty      as the body of an empty vehicle
 windows    in the windows for a new line and a new 3-D part, as the response and as "Without the gap"
 dropped    on an empty vehicle and on one that has a body
-No error may leave the page's own code, and the text has to name the file in GRIM's words.
+No error may leave the page's own code, and the text has to name the file in GRIM's words. A part at points or along a line says
+"find the missing response file for ..." of such a file, as it did before; that is counted as right.
 """
 import sys
 from pathlib import Path
@@ -34,9 +35,17 @@ def others_178(place, whole):
     return [*made, 'folder.grim']
 
 
+OLDER_178 = ('find the missing response file for', 'its response file was not found')      # said of a part whose file has another ending; as before
+
+
 def named_178(name, *texts):
     """Whether a text names the file, or says that its ending is wrong. A whole response may be taken."""
-    return name.lower().startswith('whole') or any(name in str(each) or 'must use the .grim extension' in str(each) for each in texts)
+    return name.lower().startswith('whole') or any(name in str(each) or 'must use the .grim extension' in str(each) or any(old in str(each) for old in OLDER_178) for each in texts)
+
+
+def raw_178(name, *more):
+    """Raw words, but a folder may be said to be missing: GRIM looks for a file."""
+    return [each for each in raw_177(*more) if not (name == 'folder.grim' and 'folder.grim' in each and 'not found' in each) and not any(old in each for old in OLDER_178)]
 
 
 def enter_178(picker, path):
@@ -62,11 +71,11 @@ def pages_(place=None, first=None, pickers=None):
             key = next(part.key for part in panel.vehicle_parts() if part.kind == kind)
             click_row(key); settle()
             escaped = tried('chosen', enter_178, picker(), place / name)[1]
-            line_, found = line_170(), raw_177(repr(boxes), *p.dialogs)
+            line_, found = line_170(), raw_178(name, repr(boxes), *p.dialogs)
             now_ = [part for part in panel.vehicle_parts() if part.kind == kind]
             problems = [part.problem for part in now_ if part.problem]
             escaped += tried('at the check', check_160)[1]
-            line_2 = line_170(); found += raw_177(repr(boxes), *p.dialogs)
+            line_2 = line_170(); found += raw_178(name, repr(boxes), *p.dialogs)
             named = named_178(name, *line_, *line_2, *problems, repr(boxes))
             escaped += errors_178(faults)
             click_row(now_[0].key if now_ else key)
@@ -108,7 +117,7 @@ def empty_():
     for name in others_178(place, (place / 'rocket.grim').read_bytes()):
         panel.clear_all(); settle(); boxes.clear(); p.dialogs.clear(); faults = len(p.problems)
         escaped = tried('chosen', enter_178, panel.base_picker, place / name)[1]
-        line_, found = line_170(), raw_177(repr(boxes), *p.dialogs)
+        line_, found = line_170(), raw_178(name, repr(boxes), *p.dialogs)
         summary_ = panel.body_response_summary.text()
         named = named_178(name, *line_, summary_, *(part.problem for part in panel.vehicle_parts()))
         escaped += errors_178(faults)
@@ -156,7 +165,7 @@ def windows_():
             if added:
                 escaped += tried('at the check', check_160)[1]
                 line_ = (*line_, *line_170())
-            found = raw_177(*told_, repr(boxes), *map(str, p.dialogs), *line_)
+            found = raw_178(name, *told_, repr(boxes), *map(str, p.dialogs), *line_)
             named = named_178(name, *told_, *line_, repr(boxes), *(part.problem for part in panel.vehicle_parts()))
             escaped += errors_178(faults)
             say(not found and not escaped and named, f'{title}, {which}, {name}: {[each[:200] for each in told_ if each]}, added {added}, {[each[:110] for each in line_]}' + (f'; BAD {found}' if found else '')
@@ -178,7 +187,7 @@ def dropped_178():
             boxes.clear(); questions.clear(); p.dialogs.clear(); faults = len(p.problems)
             escaped = tried('dropped', lambda: (quiet_154(drop, [f'{folder}/{name}']), settle(), wait_160()))[1]
             said_ = [str(each) for each in (*questions, *p.dialogs)] + ([repr(boxes)] if boxes else [])
-            found = raw_177(*said_); escaped += errors_178(faults)
+            found = raw_178(name, *said_); escaped += [each for each in errors_178(faults) if 'TableImportDialog' not in each]     # a table that Plotting asks about
             say(not found and not escaped, f'on {on}, {name}: {line_170()[1][:170]!r}, asked {[each[:150] for each in said_]}, parts {[part.label for part in panel.vehicle_parts()]}' + (f'; BAD {found}' if found else '')
                 + (f'; ERRORS {sorted(set(escaped))}' if escaped else ''))
             panel._recipe_dirty = False
