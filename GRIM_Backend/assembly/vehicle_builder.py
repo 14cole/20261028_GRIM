@@ -29,6 +29,7 @@ from .line_points import (
 )
 from .pieces import normalize_pieces, piece_name, piece_problem, placed_problem
 from .placed_points import check_points, lay_points, point_rows, read_points
+from .values import refuse_damaged
 from .vehicle_ui import DIFFERENCES, _same_file, part_label
 
 MAX_AUTHORED_ROWS = 10_000
@@ -679,6 +680,7 @@ class VehicleBuilderMixin:
             raise ValueError("Choose the 2-D response that is expanded along the line.")
         traits = response_traits(response, base_dir=self.model.values.base_dir)
         if "2-D" not in traits:
+            refuse_damaged(response)
             raise ValueError(f"{Path(response).name} is not a 2-D response from GHOST.")
         if not without_gap and "whole" in traits:
             raise ValueError(f"{Path(response).name} is a whole solution, not a difference. "

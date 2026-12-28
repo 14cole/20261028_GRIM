@@ -23,14 +23,14 @@ from GRIM_Backend.assembly.calculation.mirrored_placements import (
     mirrored_point_pattern,
     with_images,
 )
-from GRIM_Backend.assembly.calculation.placed_response import load_placed_response, refuse_damaged
+from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 from GRIM_Backend.assembly.calculation.workload import (
     RecordNote,
     estimate_assembly_workload,
     warnings_require_workload_acknowledgment,
     workload_review_warning,
 )
-from GRIM_Backend.assembly.values import mirror_axis
+from GRIM_Backend.assembly.values import mirror_axis, reading
 from GRIM_Backend.geometry.frames import (
     CAD2AXIS,
     AXIS_EL_DEG,
@@ -593,6 +593,8 @@ def _csv_rows(path: 'Path', *, label: 'str') -> 'list[tuple[list[str], int]]':
                 for line_number, row in enumerate(csv.reader(stream), 1)
                 if row and any(cell.strip() for cell in row)
             ]
+    except FileNotFoundError:
+        raise FileNotFoundError(f"{label.capitalize()} CSV not found: {path}") from None
     except OSError as exc:
         raise OSError(f"{path}: cannot read {label} CSV: {exc}") from exc
 
@@ -1089,12 +1091,13 @@ def prepare_feature_input_preview(
         base = resolve_path(base_grim, base_dir=base_dir)
         if not base.is_file():
             raise FileNotFoundError(f"Base monostatic GRIM not found: {base}")
-        embedded_grid = load_body_requested_radar_grid(str(base))
-        if embedded_grid is not None:
-            profile = np.array(
-                load_body_profile_grim(str(base)), dtype=float, copy=True
-            )
-            body_source = "embedded_bor_profile"
+        with reading(base):
+            embedded_grid = load_body_requested_radar_grid(str(base))
+            if embedded_grid is not None:
+                profile = np.array(
+                    load_body_profile_grim(str(base)), dtype=float, copy=True
+                )
+                body_source = "embedded_bor_profile"
 
     surface_triangles: 'Optional[np.ndarray]' = None
     if surface_mesh is not None:
@@ -2810,7 +2813,6 @@ def _moved_part_notes(sources):
     for source in dict.fromkeys(map(str, sources)):
         if not source.casefold().endswith(".grim"):
             continue
-        refuse_damaged(source)
         with np.load(source, allow_pickle=False) as archive:
             moved = phase_center_words(phase_center_move({
                 key: archive[key] for key in ("phase_reference", "phase_center_translation_json")
@@ -2880,7 +2882,6 @@ def prepare_feature_assembly(
     sources = capture_assembly_sources(request, cancel_check=cancel_check, progress_callback=progress_callback)
     rings_selected, pieces_selected = active_rings(request), active_pieces(request)
 
-    refuse_damaged(sources.base)
     with np.load(str(sources.base), allow_pickle=False) as archive:
         capacity_grid = {
             "frequencies_ghz": archive["frequencies"],

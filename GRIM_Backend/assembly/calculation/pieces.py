@@ -229,6 +229,9 @@ def grid_of_body(path, frequencies_ghz=None, azimuths_deg=None, elevations_deg=N
     if grid is None:
         with np.load(str(path), allow_pickle=False) as archive:
             payload = {key: archive[key] for key in archive.files if not key.startswith("rcs")}
+        for axis in ("azimuths", "elevations", "frequencies"):
+            if axis not in payload:
+                raise ValueError(f"{path}: missing GRIM axis {axis!r}.")
         azimuth = nose_azimuth_deg if nose_azimuth_deg is not None else recorded_azimuth(payload)
         grid = {"frequencies_ghz": payload["frequencies"], "azimuths_deg": payload["azimuths"],
                 "elevations_deg": payload["elevations"], "axis_el_deg": AXIS_EL_DEG, "roll_deg": ROLL_DEG,

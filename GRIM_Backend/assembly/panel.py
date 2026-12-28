@@ -43,6 +43,7 @@ from GRIM_Backend.assembly.model import (
     _features_only_grim_output_path,
     _normalized_grim_output_path,
     _path_key,
+    _paths_alias,
     _publication_snapshot,
     _resolved_user_path,
     _surface_dimensions_summary,
@@ -763,7 +764,8 @@ if GUI_AVAILABLE:
             self._surface_dimensions_key: tuple[Any, ...] | None = None
             self._surface_dimensions_text = ""
             self._calculate_pending = False
-            self._saved_output = ""
+            self._saved_output = ""             # what the bar says after a build
+            self._built_output = ""             # what the checked plan has been built to
             self._next_requirement = ""
             self._selected_part = ("body", "")
             self._waiting_files: list[Callable[[], None]] = []
@@ -1661,18 +1663,6 @@ if GUI_AVAILABLE:
                 except OSError:
                     return False
 
-            def existing_grim_file(path: str) -> bool:
-                if not _clean_path(path):
-                    return False
-                try:
-                    resolved = _resolved_user_path(path, base_dir=values.base_dir)
-                    return (
-                        resolved.is_file()
-                        and resolved.suffix.casefold() == ".grim"
-                    )
-                except OSError:
-                    return False
-
             def existing_surface_file(path: str) -> bool:
                 if not _clean_path(path):
                     return False
@@ -1689,13 +1679,13 @@ if GUI_AVAILABLE:
                 dataset_id
                 for dataset_id in active_point_ids
                 if _clean_path(values.point_datasets.get(dataset_id))
-                and not existing_grim_file(values.point_datasets.get(dataset_id, ""))
+                and not existing_file(values.point_datasets.get(dataset_id, ""))
             )
             line_unusable = tuple(
                 dataset_id
                 for dataset_id in active_line_ids
                 if _clean_path(values.line_datasets.get(dataset_id))
-                and not existing_grim_file(values.line_datasets.get(dataset_id, ""))
+                and not existing_file(values.line_datasets.get(dataset_id, ""))
             )
 
             has_body = bool(values.base_grim)
@@ -2057,7 +2047,7 @@ if GUI_AVAILABLE:
         def _file_stamps(self) -> dict[str, tuple | None]:
             """The files in use as they are on the disk now; None for one that can't be found.
 
-            For the body's response and mesh: when they were saved, and their sizes.
+            A placement CSV is only there or not: it is read again when the user asks for it.
             """
 
             values, stamps = self.model.values, {}
@@ -2065,14 +2055,14 @@ if GUI_AVAILABLE:
                 path = _resolved_user_path(file, base_dir=values.base_dir)
                 try:
                     found = path.stat()
-                    stamp = (found.st_mtime_ns, found.st_size) if role in ("base", "surface") else ("there",)
+                    stamp = ("there",) if role.endswith("CSV") else (found.st_mtime_ns, found.st_size)
                 except OSError:
                     stamp = None
                 stamps.setdefault(str(path), stamp)
             return stamps
 
         def files_changed(self) -> bool:
-            """Whether the body's response or mesh was saved again under the same name since it was read.
+            """Whether a response or the mesh was saved again under the same name since it was read.
 
             Also if a file is still to be read, because it was missing or another program was using it.
             """
@@ -2578,13 +2568,16 @@ if GUI_AVAILABLE:
                 self._ensure_vehicle_editable()
                 self._pull_values()
                 current = self.model.validated_plan_is_current(self._service, verify_sources=True)
+                output = _normalized_grim_output_path(
+                    self.model.values.output_grim, base_dir=self.model.values.base_dir)
             except Exception as exc:
                 self._show_error(exc)
                 return
-            if current and self._validated_plan_current and not self._saved_output:
+            # The last check did not see the files that a build saved under this name after it.
+            built = bool(self._built_output) and _paths_alias(output, Path(self._built_output))
+            if current and self._validated_plan_current and not built:
                 self.assemble_and_save()
             else:
-                # The last check did not see the files that the last build saved.
                 self._saved_output = ""
                 self._calculate_pending = True
                 self.validate_and_preview()
@@ -2818,7 +2811,7 @@ if GUI_AVAILABLE:
                 self._preview_is_current = False
                 self._validated_plan_current = False
                 self.model.invalidate_prepared_plan()
-                self._operation_failed("Could not apply the Assembly result: " + str(exc))
+                self._operation_failed("Could not apply the Assembly result: " + in_words(exc))
 
         def _apply_operation_result(self, result: Any) -> None:
             kind = self._active_kind
@@ -2878,7 +2871,7 @@ if GUI_AVAILABLE:
             elif kind == "preview":
                 self._preview_is_current = True
                 self._show_validation_qa(result)
-                self._validated_plan_current = True
+                self._validated_plan_current, self._built_output = True, ""
                 self.status_changed.emit("")
                 self._remember_surface_dimensions(result)
                 self.preview_ready.emit(result)
@@ -2907,6 +2900,7 @@ if GUI_AVAILABLE:
                     # dataset loader for immediate before/after plotting.
                     self.feature_built.emit(features_only_path)
                 self.comparison_ready.emit(str(getattr(dispatch.plan, "base_path", self.model.values.base_grim)), features_only_path if features_only_saved else "", str(dispatch.output_path))
+                self._built_output = str(dispatch.output_path)
                 self._saved_output = Path(dispatch.output_path).name + (
                     f" and {Path(features_only_path).name}" if features_only_saved else "")
                 self.status_changed.emit("")

@@ -1,11 +1,14 @@
 """Shared Qt-free form values and loaded Assembly recipe records."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import lru_cache, wraps
 from pathlib import Path
 import math
+import os
 from typing import Any, Mapping
+import zipfile
 
 
 MIRROR_AXES = ("x", "y", "z")
@@ -29,6 +32,9 @@ IN_USE = "can't be opened now. Another program may be using it."
 
 def in_words(problem: Any) -> str:
     """What to say of an error, or a text as it is."""
+    if isinstance(problem, FileNotFoundError) and problem.filename:
+        folder, name = os.path.split(problem.filename)
+        return f"The folder {folder} was not found." if folder and not os.path.isdir(folder) else f"{name} was not found."
     if not (isinstance(problem, PermissionError) and problem.filename):
         return str(problem)
     names = [Path(name) for name in (problem.filename2, problem.filename) if name]
@@ -41,6 +47,57 @@ def in_words(problem: Any) -> str:
             pass
         return f"{name.name} {IN_USE}"
     return f"GRIM can't write to {names[-1].parent}. Choose another folder."
+
+
+class DamagedResponse(ValueError):
+    """A response file that can't be read, or another kind of file."""
+
+
+@lru_cache(maxsize=64)
+def _is_whole(path: str, _size: int, _modified: int) -> bool:
+    with open(path, "rb") as file:
+        if file.read(4) != b"PK\x03\x04":
+            return False
+        try:
+            with zipfile.ZipFile(file) as archive:
+                return archive.testzip() is None
+        except OSError:                 # it can also be the drive: this is not kept
+            raise
+        except Exception:               # many kinds, by what is damaged
+            return False
+
+
+def _is_damaged(file: Any) -> bool:
+    try:
+        found = os.stat(file)
+        return not _is_whole(str(file), found.st_size, found.st_mtime_ns)
+    except (PermissionError, FileNotFoundError):
+        return False
+    except OSError:
+        return True
+
+
+def refuse_damaged(file: Any) -> None:
+    if _is_damaged(file):
+        raise DamagedResponse(damaged_response(file))
+
+
+def responses_of(plan: Any) -> list[str]:
+    """The responses among the files that a plan was made from. A family study has none."""
+    return [path for path in getattr(plan, "prepared_source_sha256", ()) if path.lower().endswith(".grim")]
+
+
+@contextmanager
+def reading(*files: Any) -> Any:
+    """Around code that reads these responses: an error from a damaged one, or from another kind of file, names it."""
+    try:
+        yield
+    except (PermissionError, FileNotFoundError, InterruptedError):
+        raise
+    except Exception:
+        for file in files:
+            refuse_damaged(file)
+        raise
 
 
 def is_there(path: Path) -> bool:

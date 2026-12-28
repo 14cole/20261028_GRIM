@@ -27,7 +27,6 @@ import os
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 import zipfile
-import zlib
 
 # What ``GRIM_Backend.geometry.surface`` reads as the body's surface.
 SURFACE_MESH_SUFFIXES = (".stl", ".facet", ".fac", ".exo", ".e", ".g", ".gen")
@@ -418,15 +417,16 @@ def format_study_samples(samples) -> str:
     return ", ".join(f"{value:.12g}" for value in samples)
 
 
-from GRIM_Backend.assembly.gaps import normalize_rings, ring_files, ring_problem
+from GRIM_Backend.assembly.gaps import as_sentence, normalize_rings, ring_files, ring_problem
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files, piece_problem
 from GRIM_Backend.assembly.values import (
+    DamagedResponse,
     FeatureAssemblyValues,
-    damaged_response,
     in_words,
     is_there,
     normalize_response_settings,
     parse_body_turn,
+    reading,
 )
 
 
@@ -489,14 +489,18 @@ def response_summary(path, *, base_dir=None):
         return "Choose a response to inspect its stored grid, channels and field frame."
     try:
         source = _resolved_user_path(path, base_dir=base_dir)
-        stat = source.stat()
-        return _response_summary_cached(str(source), stat.st_size, stat.st_mtime_ns)
-    except zipfile.BadZipFile:
-        return damaged_response(path)
-    except PermissionError as exc:
+        try:
+            stat = source.stat()
+        except PermissionError:
+            raise
+        except OSError:             # also on a network drive that is away
+            return f"{Path(path).name} was not found."
+        with reading(source):
+            return _response_summary_cached(str(source), stat.st_size, stat.st_mtime_ns)
+    except (DamagedResponse, PermissionError) as exc:
         return in_words(exc)
     except Exception as exc:
-        return "Response summary unavailable: "+str(exc)
+        return "Response summary unavailable: "+in_words(exc)
 
 
 def is_estimate(path, *, base_dir=None):
@@ -525,7 +529,8 @@ def solved_mesh(response, chosen="", *, beside=True, base_dir=None):
     try:
         source = _resolved_user_path(response, base_dir=base_dir)
         stat = source.stat()
-        record = _solved_from_cached(str(source), stat.st_size, stat.st_mtime_ns) or {}
+        with reading(source):
+            record = _solved_from_cached(str(source), stat.st_size, stat.st_mtime_ns) or {}
         files = [_resolved_user_path(chosen, base_dir=base_dir)] if chosen else []
         if beside:
             files.append(source.with_name(str(record["mesh"])))
@@ -533,7 +538,7 @@ def solved_mesh(response, chosen="", *, beside=True, base_dir=None):
             if mesh.is_file() and hashlib.sha256(mesh.read_bytes()).hexdigest() == record["mesh_sha256"]:
                 return dict(mesh=str(mesh), units=str(record["mesh_units"]),
                             flip_normals=bool(record["flip_normals"]))
-    except (KeyError, OSError, ValueError, zipfile.BadZipFile):
+    except (KeyError, OSError, ValueError):
         pass
     return None
 
@@ -936,7 +941,7 @@ def _preflight_base_grim_zip(
     del size, mtime_ns  # Values deliberately participate in the cache key.
     path = Path(resolved_path)
     try:
-        with zipfile.ZipFile(path, "r") as archive:
+        with reading(path), zipfile.ZipFile(path, "r") as archive:
             members = {
                 Path(name).stem: name
                 for name in archive.namelist()
@@ -955,15 +960,8 @@ def _preflight_base_grim_zip(
                 with suppress(ValueError):  # Preparing the build reports an unreadable axis.
                     polarizations = tuple(map(str, np.load(io.BytesIO(
                         archive.read(members["polarizations"])), allow_pickle=False).ravel()))
-    except PermissionError:     # in use now, which must not be kept
-        raise
-    except (OSError, EOFError, MemoryError, NotImplementedError, zipfile.BadZipFile, zipfile.LargeZipFile, zlib.error):
-        return BaseGrimPreflight(
-            False,
-            False,
-            False,
-            damaged_response(path),
-        )
+    except DamagedResponse as exc:
+        return BaseGrimPreflight(False, False, False, str(exc))
     missing = sorted(_BASE_GRIM_REQUIRED_KEYS - keys) + _missing_base_grim_samples(keys)
     if missing:
         return BaseGrimPreflight(
@@ -1044,9 +1042,9 @@ def preflight_base_grim(
         )
     except PermissionError as exc:
         return BaseGrimPreflight(False, False, False, in_words(exc))
-    except OSError as exc:
+    except Exception as exc:
         return BaseGrimPreflight(
-            False, False, False, f"Clean-body preflight failed: {exc}"
+            False, False, False, f"Clean-body preflight failed: {in_words(exc)}"
         )
 
 
@@ -1840,11 +1838,11 @@ class FeatureAssemblyFormModel:
         for ring in normalize_rings(values.rings):
             problem = ring["enabled"] and ring_problem(ring, base_dir=values.base_dir)
             if problem:
-                raise ValueError(problem[0].upper() + problem[1:] + ".")
+                raise ValueError(as_sentence(problem))
         for piece in normalize_pieces(values.pieces):
             problem = piece["enabled"] and self.piece_problem(piece)
             if problem:
-                raise ValueError(problem[0].upper() + problem[1:] + ".")
+                raise ValueError(as_sentence(problem))
         if not _clean_path(values.output_grim):
             raise ValueError("Choose an output GRIM file.")
 
@@ -2087,11 +2085,13 @@ class FeatureAssemblyFormModel:
                 "Placement validation canceled; no reviewed plan was retained."
             )
         try:
-            plan = adapter.prepare(
-                request,
-                cancel_check=cancel_check,
-                progress_callback=progress_callback,
-            )
+            with reading(*(_resolved_user_path(path, base_dir=self.values.base_dir) for role, path in self.files_in_use()
+                           if role not in ("surface", "point CSV", "line CSV"))):
+                plan = adapter.prepare(
+                    request,
+                    cancel_check=cancel_check,
+                    progress_callback=progress_callback,
+                )
         except InterruptedError:
             self.invalidate_prepared_plan()
             raise

@@ -18,7 +18,7 @@ from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 from GRIM_Backend.assembly.model import is_estimate
-from GRIM_Backend.assembly.values import in_words
+from GRIM_Backend.assembly.values import in_words, reading, responses_of
 from GRIM_Backend.assembly.vehicle_ui import part_label
 
 
@@ -366,7 +366,8 @@ class _CutWorker(QObject):
     def run(self):
         result = {"curves": [], "errors": [], "_generation": self.generation}
         try:
-            axes = response_axes(self.paths[-1][2])
+            with reading(self.paths[-1][2]):
+                axes = response_axes(self.paths[-1][2])
             selection = self.selected or (float(axes[2][0]), float(axes[1][np.argmin(np.abs(axes[1]))]), str(axes[3][0]))
             # None stands for all of them.
             frequencies, elevations = ([float(each) for each in axis] if chosen is None else [chosen]
@@ -377,8 +378,9 @@ class _CutWorker(QObject):
                 if self.cancel.is_set():
                     return
                 try:
-                    result["curves"].append((key, label, *read_response_cuts(
-                        path, cuts=cuts, polarization=selection[2], cancel_check=self.cancel.is_set)))
+                    with reading(path):
+                        result["curves"].append((key, label, *read_response_cuts(
+                            path, cuts=cuts, polarization=selection[2], cancel_check=self.cancel.is_set)))
                 except Exception as exc:
                     result["errors"].append(in_words(exc))
             if self.plan is not None:
@@ -388,7 +390,9 @@ class _CutWorker(QObject):
                 except InterruptedError:
                     return
                 except Exception as exc:
-                    result["errors"].append(f"The parts could not be shown one by one: {in_words(exc)}")
+                    problem = in_words(exc)
+                    if problem not in result["errors"]:
+                        result["errors"].append(f"The parts could not be shown one by one: {problem}")
         except Exception as exc:
             result["errors"].append(in_words(exc))
         finally:
@@ -408,7 +412,8 @@ class _CutWorker(QObject):
             if parts is None:
                 if place:
                     self.progress.emit(place + 1, len(cuts))
-                parts = part_cut(self.plan, *cut, self.cancel.is_set)
+                with reading(*responses_of(self.plan)):
+                    parts = part_cut(self.plan, *cut, self.cancel.is_set)
                 size = sum(field.nbytes for _kind, _name, field in parts["parts"]) + parts["body"].nbytes
                 if size*(len(self.known) + 1) <= _KNOWN_LIMIT:
                     self.known[cut] = parts

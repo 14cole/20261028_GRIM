@@ -21,7 +21,7 @@ from .gaps import (
 )
 from .line_points import csv_kind
 from .pieces import placed_problem
-from .values import IN_USE, LINE_RESPONSE_DEFAULTS, in_words
+from .values import IN_USE, LINE_RESPONSE_DEFAULTS, damaged_response, in_words, is_there
 
 REVIEW = ("review", "")
 DIFFERENCES = {"difference", "parts only"}      # traits of a response that holds only what is added
@@ -815,8 +815,8 @@ class VehicleAssemblyUiMixin:
         return list(found.items())
 
     def _narrow_responses(self):
-        """(part key, what to do) for the parts in use whose response lacks a frequency of the body, or can't
-        be used as **Stand it up** is set."""
+        """(part key, what to do) for the parts in use whose response is another kind of file, lacks a frequency
+        of the body, or can't be used as **Stand it up** is set."""
 
         values = self.model.values
         wanted = values.study_frequencies_ghz or frequencies_ghz(values.base_grim, base_dir=values.base_dir)
@@ -825,8 +825,14 @@ class VehicleAssemblyUiMixin:
                     ("point", self.model.active_point_dataset_ids(), values.point_datasets),
                     ("line", self.model.active_line_dataset_ids(), values.line_datasets))
                 for name in names
-                if (problem := frequency_problem(files.get(name, ""), wanted, base_dir=values.base_dir)
+                if (problem := self._ending_problem(files.get(name, ""))
+                    or frequency_problem(files.get(name, ""), wanted, base_dir=values.base_dir)
                     or kind == "point" and self._lying_problem(name))]
+
+    def _ending_problem(self, file):
+        there = file and is_there(_resolved_user_path(file, base_dir=self.model.values.base_dir))
+        return f"choose a response that ends in .grim; {Path(file).name} does not" if (
+            there and not file.lower().endswith(".grim")) else ""
 
     def _lying_problem(self, name):
         values = self.model.values
@@ -1268,7 +1274,7 @@ class VehicleAssemblyUiMixin:
         pieces = [("piece", piece["name"]) for piece in self.model.values.pieces]
         for path in paths:
             name, summary = Path(path).name, response_summary(path)
-            if IN_USE in summary:
+            if IN_USE in summary or summary == damaged_response(path):
                 misfits.append(summary)
                 continue
             flat, solid = "Quantity: sigma_2d" in summary, "Quantity: sigma_3d" in summary

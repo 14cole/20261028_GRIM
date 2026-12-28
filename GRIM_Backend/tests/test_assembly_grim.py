@@ -18,6 +18,7 @@ import tracemalloc
 from types import SimpleNamespace
 import unittest
 from unittest import mock
+import zipfile
 
 from matplotlib import get_data_path
 import numpy as np
@@ -42,7 +43,7 @@ try:
     )
     from GRIM_Backend.assembly.line_table import LineTable
     from GRIM_Backend.assembly.model import (
-        FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES,
+        FEATURE_RECIPE_VERSION, FeatureAssemblyFormModel, SURFACE_MESH_SUFFIXES, _publication_snapshot,
         coerce_feature_workflow, format_study_samples, parse_study_samples, preflight_base_grim,
     )
     from GRIM_Backend.assembly.part_dialogs import LineDialog, SolidDialog
@@ -340,6 +341,15 @@ class SavedVehicles(BuildFiles):
         self.assertEqual(Path(built.output_path).name, "study.grim")
         again = run_recipe(file("study.assembly.json"))
         np.testing.assert_array_equal(amplitude(load(again.output_path)), amplitude(load(built.output_path)))
+        # A build that fails leaves no vehicle behind, and keeps the one of an earlier build.
+        kept = {path: path.read_bytes() for path in self.dir.iterdir()}
+        file("rocket.grim").write_bytes(kept[file("rocket.grim")][:3000])
+        vehicle.values.normal_tol_deg = 30.0
+        for output in ("study", "other"):
+            with self.assertRaisesRegex(ValueError, "rocket.grim is damaged or not a .grim response"):
+                vehicle.build(file(output))
+        file("rocket.grim").write_bytes(kept[file("rocket.grim")])
+        self.assertEqual({path: path.read_bytes() for path in self.dir.iterdir()}, kept)
 
         line = (file("seam.grim"), file("seam.csv"))
         for refused, wrong in (
@@ -2557,6 +2567,13 @@ class PanelGuidance(BuildFiles):
                         panel.preview_button.click()
                     self.wait()
                     self.assertIn(asked, self.next_step)
+                    if name == "body.grim":
+                        self.assertEqual(panel.body_response_summary.text(), "body.grim was not found.")
+                    elif name.endswith(".grim"):
+                        kind = "line" if name == "seam.grim" else "point"
+                        panel.show_part(kind, name[:-5])
+                        self.assertEqual(panel.vehicle_feature_controls[kind]["info"].text(), f"{name} was not found.")
+                    self.assertNotIn("No such file", panel.status_label.text())     # Python's own words
                     self.assertFalse(panel.files_changed())         # nothing to read yet
                     self.back_in_the_window()
                     self.assertIn(asked, self.next_step)
@@ -2567,6 +2584,152 @@ class PanelGuidance(BuildFiles):
                     self.assertFalse(panel.files_changed())
                     self.assertEqual({part.response for part in panel.vehicle_parts()},
                                      {"body.grim", "seam.grim", "button.grim"})
+
+    def test_a_damaged_response_never_silences_build(self):
+        """Each damage has its own kind of error. All are told with the file's name, and gone once it is right."""
+        def unpackable(content):
+            with zipfile.ZipFile(io.BytesIO(content)) as archive:
+                starts = [each.header_offset + 80 + len(each.filename) for each in archive.infolist()]
+            for start in starts:
+                content = content[:start] + b"\xff" * 8 + content[start + 8:]
+            return content
+
+        def other_version(content):         # of zip, asked for by the first entry of the list at its end
+            at = content.index(b"PK\x01\x02") + 6
+            return content[:at] + b"\x63" + content[at + 1:]
+
+        panel, names = self.panel, ("body.grim", "seam.grim", "button.grim", "inlet.grim")
+        self.body_and_mesh()
+        self.add_seam()
+        self.add_button()
+        panel.add_piece(self.body("inlet.grim", np.arange(0.0, 360.0, 30.0)))
+        for name in names:                  # as the solvers write them
+            with np.load(self.dir / name) as held:
+                fields = dict(held)
+            np.savez_compressed(self.dir / "small.npz", **fields)
+            os.replace(self.dir / "small.npz", self.dir / name)
+        self.back_in_the_window()
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done.", self.next_step)
+        self.pick(panel.output_picker, self.dir / "new.grim")
+        damages = dict(
+            unpackable=unpackable, start_lost=lambda content: content[700:], empty=lambda content: b"",
+            cut=lambda content: content[:len(content) // 2], other_version=other_version,
+            middle_lost=lambda content: content[:len(content) // 3] + content[len(content) // 3 + 700:])
+        for name in names:
+            whole = (self.dir / name).read_bytes()
+            # The window itself reads the files of the body and of a part in place.
+            for damage, change in list(damages.items())[:2 if name in ("seam.grim", "button.grim") else None]:
+                with self.subTest(name, damage=damage), mock.patch.object(sys, "excepthook") as escaped:
+                    (self.dir / name).write_bytes(change(whole))
+                    self.back_in_the_window()
+                    panel.build_button.click()
+                    self.wait()
+                    self.assertIn(f"{name} is damaged or not a .grim response. Export it again, or choose another file.",
+                                  (self.next_step.split(": ", 1)[-1], panel.status_label.text()))
+                    if name == "body.grim":
+                        self.assertIn("body.grim is damaged", panel.body_response_summary.text())
+                    self.assertFalse((self.dir / "new.grim").exists())
+                    (self.dir / name).write_bytes(whole)
+                    self.back_in_the_window()
+                    self.assertEqual((self.next_step, panel.status_label.text()), ("Ready to build.", ""))
+                    self.assertEqual(escaped.call_args_list, [])
+
+    def test_a_response_with_another_ending(self):
+        """All files can be chosen in the file dialogs. Whatever they hold, the page goes on."""
+        panel, choose = self.panel, "choose a response that ends in .grim; {} does not."
+        (self.dir / "table.csv").write_text("x,y,z\n1,2,3\n")
+        (self.dir / "nothing.txt").write_bytes(b"")
+        others = ["table.csv", "nothing.txt", "half.bak"]
+        damaged = "{} is damaged or not a .grim response. Export it again, or choose another file."
+        with mock.patch.object(sys, "excepthook") as escaped:
+            self.body_and_mesh()
+            (self.dir / "half.bak").write_bytes((self.dir / "body.grim").read_bytes()[:3000])
+            self.add_seam()
+            self.add_button()
+            panel.add_piece(self.body("inlet.grim", np.arange(0.0, 360.0, 30.0)))
+            for kind, name, picker, right, said in (
+                    ("body", "", panel.base_picker, "body.grim", "Clean-body response must use the .grim extension."),
+                    ("point", "button", panel.vehicle_feature_controls["point"]["response"], "button.grim", choose),
+                    ("line", "seam", panel.vehicle_feature_controls["line"]["response"], "seam.grim", choose),
+                    ("piece", "Inlet", panel.piece_page.picker, "inlet.grim", damaged)):
+                panel.show_part(kind, name)
+                for other in others:
+                    with self.subTest(kind, other=other):
+                        self.pick(picker, self.dir / other)
+                        self.assertEqual(self.next_step.split(": ", 1)[-1], said.format(other))
+                        if kind == "body":
+                            self.assertEqual(panel.body_response_summary.text(), damaged.format(other))
+                        self.pick(picker, self.dir / right)
+                        self.assertEqual(self.next_step, "Ready to build.")
+        escaped.assert_not_called()
+
+    def test_a_damaged_response_is_not_taken(self):
+        """Neither dropped nor in the window of a new part."""
+        panel, said = self.panel, "other.grim is damaged or not a .grim response."
+        self.body_and_mesh()
+        self.add_seam()
+        self.add_button()
+        parts = self.parts()
+        (self.dir / "other.grim").write_bytes((self.dir / "body.grim").read_bytes()[:3000])
+        self.assertTrue(self.drop("other.grim"))
+        self.assertIn(said, panel.status_label.text())
+        other, whole = str(self.dir / "other.grim"), str(self.dir / "seam.grim")
+        line = dict(points_csv=str(self.dir / "seam.csv"), name="gap", mirror=False, flip_drawing=False,
+                    onto_surface=False)
+        part = dict(name="gap", mirror=False, onto_surface=False, stand_up=False)
+        for add, entries in ((panel.add_line, dict(line, response=other, without_gap="")),
+                             (panel.add_line, dict(line, response=other, without_gap=whole)),
+                             (panel.add_line, dict(line, response=whole, without_gap=other)),
+                             (panel.add_part, dict(part, response=other, without_gap="", points_csv="")),
+                             (panel.add_part, dict(part, response=other, without_gap=str(self.dir / "body.grim"),
+                                                   points_csv="")),
+                             (panel.add_part, dict(part, response=other, without_gap="",
+                                                   points_csv=str(self.dir / "buttons.csv")))):
+            with self.subTest(entries), self.assertRaisesRegex(ValueError, said):
+                add(entries)
+        self.assertEqual(self.parts(), parts)
+        # A line is held against the surface, for which the body's file is looked at too. So in a script.
+        for content in (b"", b"some text", (self.dir / "body.grim").read_bytes()[700:]):
+            with self.subTest(content=content[:9]), self.assertRaisesRegex(ValueError, said):
+                (self.dir / "other.grim").write_bytes(content)
+                headless.Vehicle(other, units="meters").add_line(whole, line["points_csv"])
+
+    def test_the_same_output_name_again_builds_at_the_first_click(self):
+        """Return in Save as, the same file chosen, or another name in between: the build did save there."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        out, other = self.dir / "study.grim", self.dir / "other.grim"
+        checks = []
+        prepare = panel.model.prepare_preview
+
+        def build(name, checked):
+            self.pick(panel.output_picker, name)
+            checks.clear()
+            before = _publication_snapshot(name)
+            with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes), \
+                    mock.patch.object(panel.model, "prepare_preview",
+                                      lambda *given, **more: checks.append(1) or prepare(*given, **more)):
+                panel.build_button.click()
+                self.wait()
+            self.assertEqual(panel.status_label.text(), "")
+            self.assertIn(f"Done. Saved {name.name}", self.next_step)
+            self.assertNotEqual(_publication_snapshot(name), before)
+            self.assertEqual(len(checks), checked)
+
+        build(out, 1)
+        build(out, 1)                       # it is checked anew, as the last check did not see the file
+        self.pick(panel.output_picker, other)
+        build(out, 1)
+        build(other, 0)                     # nothing was saved there after the check
+        build(out, 0)
+        build(out, 1)
+        # A check after the build saw the files.
+        panel.preview_button.click()
+        self.wait()
+        build(out, 0)
 
     def test_a_folder_without_rights_is_a_missing_file(self):
         """Also for a 3-D part in place and a gap around the body."""
@@ -4079,6 +4242,53 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(rows, [[*row, "All", "20.0", "VV", "225", "315"] for row in self.table()])
         self.assertTrue(panel.clear_all())
         self.assertFalse(results.save_table.isEnabled())
+
+    def test_results_name_a_file_that_is_gone_or_damaged(self):
+        """One that was built, or that the vehicle was built from; so does the window for single placements."""
+        panel, results, inspector = self.panel, self.results, self.workspace.interference_inspector
+        self.body_and_mesh()
+        self.add_seam()
+        self.pick(panel.output_picker, self.dir / "whole.grim")
+        panel.build_button.click()
+        self.wait()
+        parts, rows = "The parts could not be shown one by one: ", len(self.table())
+        for name, before in (("whole.grim", ""), ("whole_parts.grim", ""), ("seam.grim", parts), ("body.grim", "")):
+            file = self.dir / name
+            whole, saved = file.read_bytes(), file.stat().st_mtime_ns
+            inside = whole[:len(whole) // 3] + bytes(400) + whole[len(whole) // 3 + 400:]
+            for content in (None, whole[:len(whole) // 2], b"some text", inside):
+                with self.subTest(name, content=content and content[:9], size=content and len(content)):
+                    if content is None:
+                        file.unlink()
+                    else:
+                        file.write_bytes(content)
+                    said = f"{name} was not found." if content is None else (
+                        f"{name} is damaged or not a .grim response. Export it again, or choose another file.")
+                    results._known.clear()          # the fields of the parts that were worked out before
+                    results.elevation.setCurrentText("20.0" if results.elevation.currentText() == "0.0" else "0.0")
+                    self.wait()
+                    told = results.status.text().split(" | ")
+                    self.assertIn(said, [each.removeprefix(parts) for each in told])
+                    self.assertEqual(len(told), len(set(told)))
+                    if content is not inside:
+                        self.assertEqual(told, [before + said])
+                        inspector.inspect_at(3.0, 45.0, 0.0, "VV")
+                        self.wait(lambda: inspector._thread)
+                        (self.assertNotIn if "whole" in name else self.assertIn)(said, inspector.status.text())
+                    file.write_bytes(whole)
+                    os.utime(file, ns=(saved, saved))
+            results.elevation.setCurrentText("-20.0")
+            self.wait()
+            self.assertEqual((results.status.text(), len(self.table())), ("", rows))
+        # The folder is named when it is gone itself, as on a network drive that is away.
+        folder = Path(results._paths[-1][2]).parent
+        os.rename(self.dir, f"{self.dir}_away")
+        try:
+            results.elevation.setCurrentText("20.0")
+            self.wait()
+        finally:
+            os.rename(f"{self.dir}_away", self.dir)
+        self.assertEqual(results.status.text(), f"The folder {folder} was not found.")
 
     def test_results_plot_follows_the_check_marks_and_the_theme(self):
         from GRIM_Backend.ui.palette import APPLICATION_PALETTES
