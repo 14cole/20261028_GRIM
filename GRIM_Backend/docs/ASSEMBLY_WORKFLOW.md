@@ -57,13 +57,13 @@ depends on how the mesh is drawn.
 
 The selected part has an outline: white on a dark theme, dark on a light one. The
 body has none. Points and lines on the far side of it stay visible, but faint. A click
-selects what is in front. At the points of a 3-D part, arrows show which way each copy is
-turned: along the +X of the solved model. A part with more than 100 points has none. A zoomed view stays as it is while you change the vehicle. A
-fitted one keeps fitting.
+selects what is in front. Many points are drawn as small dots, so that the body stays visible
+between them. At the points of a 3-D part, arrows show which way each copy is
+turned: along the +X of the solved model. A part with more than 100 points has none. A zoomed
+view stays as it is while you change the vehicle. A fitted one keeps fitting.
 
-The badge at the top left says whether the points and lines are on the surface. After a check or a
-build it says that all placements were checked: their distance to the surface, their outward
-directions and their responses.
+A message stands at the top left only when points or lines are not on the surface, or when the
+drawing is out of date.
 
 **Display** has the camera, the units, how the body is drawn, and **Arrows**:
 
@@ -349,8 +349,8 @@ and the build lists it among the things to check when it was chosen for a line i
 
 GRIM measures how far each point is from the surface, and each line between its points, as soon as the CSV is
 chosen. The window says "All 5 points are on the surface", or which point is off and by how
-much, and later the part's page does so too. In the 3-D view a badge says "ALL ON THE SURFACE" or
-"NOT ALL ON THE SURFACE", and a red dot marks each place that is off. The allowed
+much, and later the part's page does so too. In the 3-D view a red dot marks each place that is off,
+and "NOT ALL ON THE SURFACE" stands at the top left. The allowed
 distance is the one of the build, 1 mm or less: at a high frequency a smaller distance matters.
 The vehicle is not built while a part floats.
 
