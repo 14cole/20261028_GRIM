@@ -15,7 +15,10 @@ from PySide6.QtGui import QHelpEvent, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QLabel, QToolTip
 
 bar, line = gui.statusBar(), gui.status_label
-long_text = 'Exported 1,801 rows: ' + str(p.work / 'a folder with a rather long name' / 'another one below it that is long too' / 'and a third one, as it happens on a shared drive' / 'coating of the inlet lip, second try.csv')
+long_text = 'Exported 1,801 rows: '
+while line.fontMetrics().horizontalAdvance(long_text) < 1130:                       # too long for a window of 1000, short enough for 1366
+    long_text += 'one more folder' + os.sep
+long_text += 'x.csv'
 
 
 class Paints(QObject):
@@ -60,9 +63,26 @@ with part('the status line'):
         window.resize(width, 728)
         p.pump()
         line.grab()
-        cut = line.fontMetrics().horizontalAdvance(long_text) > line.contentsRect().width()
+        needed = line.fontMetrics().horizontalAdvance(long_text)
+        cut = needed > line.contentsRect().width()
         say(line.geometry().right() <= bar.width() and hover(line) == (long_text if cut else ''),
-            f'window {window.width()}: the line has {line.width()} of {bar.width()} dots, {"is shortened, and hovering shows all of it" if cut else "stands whole, without a hover text"}')
+            f'window {window.width()}: the line has {line.width()} of {bar.width()} dots, needs {needed}, {"is shortened, and hovering shows all of it" if cut else "stands whole, without a hover text"}')
+    window.resize(1366, 728)
+    p.pump()
+    room, odd, states = line.contentsRect().width(), [], []
+    edge = 'Exported 1,801 rows: '
+    while line.fontMetrics().horizontalAdvance(edge) < room - 14:
+        edge += 'i'
+    for _ in range(14):                                     # letter by letter over the width of the line
+        gui.status_var.set(edge)
+        p.pump()
+        line.grab()
+        needed = line.fontMetrics().horizontalAdvance(edge)
+        states.append(bool(line.toolTip()))
+        if line.toolTip() not in ('', edge) or (needed <= room - 1 and states[-1]) or (needed >= room + 1 and not states[-1]):
+            odd.append((needed, line.toolTip()[:20]))
+        edge += 'i'
+    say(not odd and states[0] is False and states[-1] is True, f'dots and hover text begin where the text is wider than the {room} dots: {odd}')
     window.resize(1000, 728)
     p.pump()
     gui.status_var.set('Exported 36 rows: R&D <b>coating</b> &1.csv')

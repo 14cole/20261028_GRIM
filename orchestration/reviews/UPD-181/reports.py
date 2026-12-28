@@ -28,7 +28,8 @@ def number(text):
 
 def plain(text, folder):
     """Without the folders of the two versions."""
-    return re.sub(r'[^;,|\n]*[\\/]tools[\\/]FREDDY[\\/]materials[\\/]', '', text.replace(str(folder), '').replace('\r\n', '\n'))
+    text = text.replace(str(folder), '').replace(str(folder.resolve()), '').replace('\r\n', '\n')    # Windows also has short names
+    return re.sub(r'[^;,|\n]*[\\/]tools[\\/]FREDDY[\\/]materials[\\/]', '', text)
 
 
 def same(old, new):
