@@ -50,6 +50,11 @@ own color, and the plot shows VV. Choose **VV and HH** above it to see both. A r
 shown at a frequency and elevation that it was solved at. Those that were not solved there are left
 out, and a line above the plot says so.
 
+Turn the wheel over the plot to zoom in on what is under the pointer, and drag to move it. The zoom
+stays when you plot another run or choose another frequency, so that you can compare them. Double-click
+to see the whole plot again. The deepest nulls are below its lower end at first: zoom out, or drag the
+plot up, to see them.
+
 The run that you clicked last is marked, and the buttons are for that one. A click on a run that waits
 or goes on only marks it, and the plot stays. Assembly gets a run only if the plot shows it: when the
 marked run leaves the plot, the last one plotted is marked in its place.
