@@ -2207,7 +2207,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(self.loose_marks(), [[0.1, 0.25, 0.104]])
         # The marks follow the distance that the build accepts, under Checks and options.
         panel.phase_tol.setValue(60.0)
-        for limit, count, text in ((0.3, 0, "ALL ON THE SURFACE"), (0.04, 1, "NOT ALL ON THE SURFACE")):
+        for limit, count, text in ((0.3, 0, ""), (0.04, 1, "NOT ALL ON THE SURFACE")):      # only a problem is told
             panel.skin_tol.setValue(limit)
             self.assertEqual((len(self.loose_marks()), badge()), (count, text))
         panel.skin_tol.setValue(0.001 / 0.0254)
@@ -2231,7 +2231,7 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertEqual([row[:2] for row in self.line_rows()["door"]], list(zip(self.DOOR, self.DOOR[1:])))
         self.assertEqual((controls["placement"].text(), self.loose_marks()), ("1 line, on the surface", []))
-        self.assertEqual(badge(), "ALL ON THE SURFACE")
+        self.assertEqual((badge(), self.canvas._stage_artist.get_visible()), ("", False))
         self.assertFalse(shown("notice") or shown("fix"))
         # Points are told in the same way.
         with self.part_dialogs(dict(name_edit="button")) as asked:
@@ -3809,6 +3809,38 @@ class PanelGuidance(BuildFiles):
         self.assertAlmostEqual(body["statistics"]["peak"], 10.0 * np.log10(4.0 * np.pi), places=3)
         self.assertAlmostEqual(body["statistics"]["average"],
                                10.0 * np.log10(4.0 * np.pi * (1.0 + 99e-4) / 100.0), delta=0.05)
+
+    def test_the_title_is_the_name_of_the_file(self):
+        """A long one asks for no more room: its middle is left out."""
+        panel = self.panel
+        title = lambda: panel.vehicle_title.text()
+        self.assertEqual(title(), "New vehicle")
+        self.body_and_mesh()
+        self.assertEqual(title(), "New vehicle")
+        for name in ("rocket", "rocket" + 5 * "_with_a_long_name"):
+            panel.save_recipe_path(self.dir / f"{name}.assembly.json")
+            self.assertEqual((title(), panel.vehicle_title.minimumSizeHint().width()), (f"Vehicle: {name}", 0))
+        self.add_seam()
+        self.assertEqual(title(), f"Vehicle: {name} (not saved)")
+        self.assertTrue(panel.clear_all())
+        self.assertEqual(title(), "New vehicle")
+
+    def test_many_points_are_small_dots(self):
+        """The body and its seams stay visible between them. A single one is as large as ever."""
+        self.body_and_mesh()
+        self.add_button()
+        size = lambda name: next(group.style["size"] for group in map(
+            self.workspace.scene_model.group, self.workspace.scene_model.group_ids) if group.label == name
+            or group.group_id.endswith(name))
+        alone = size("button")
+        x, y = (each.ravel() for each in np.meshgrid(np.linspace(-0.15, 0.15, 16), np.linspace(-0.4, 0.4, 25)))
+        write_points(self.dir / "bolts.csv", [
+            [f"bolt{i}", "bolt", *place, 0.1, 0, 0, 1, 1, 0, 0] for i, place in enumerate(zip(x, y))])
+        shutil.copy(self.dir / "button.grim", self.dir / "bolt.grim")
+        self.panel.add_copies(str(self.dir / "bolt.grim"), str(self.dir / "bolts.csv"), "bolt")
+        self.wait()
+        self.assertEqual(size("button"), alone)
+        self.assertLess(size("bolt"), alone / 4.0)
 
     def test_the_mouse_wheel_changes_no_setting(self):
         self.add_seam()

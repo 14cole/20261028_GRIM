@@ -366,6 +366,15 @@ def _line_paths(values: Any, *, copy: bool = True) -> tuple[np.ndarray, ...]:
     return tuple(paths)
 
 
+def _dot_size(own: int, placed: int) -> float:
+    """Of the dots of a part with ``own`` points on a vehicle with ``placed``: many are small, or they hide the body.
+
+    By both numbers, so that a single antenna among many fasteners can still be seen.
+    """
+
+    return 28.0 * float(np.clip(60.0 / np.sqrt(max(1, own * placed)), 0.2, 1.0))
+
+
 def orientation_vector_length_m(bounds_m: Any) -> float:
     """Choose a visible, scene-relative arrow length in meters.
 
@@ -2183,44 +2192,24 @@ if GUI_AVAILABLE:
             return self._preview_stage
 
         def set_preview_stage(self, stage: str, on_surface: bool | None = None) -> None:
-            """Label input-only, validated, or stale geometry on the canvas.
+            """Label geometry that is not on the surface, or out of date, on the canvas.
 
             ``on_surface`` says of input-only geometry whether its points and
             lines lie on the body's surface; None where that is not known.
             """
 
             normalized = str(stage).strip().lower()
-            labels = {
-                "none": (
-                    "",
-                    self._theme["foreground"],
-                    self._theme["accent"],
-                ),
-                "input": (
-                    "ALL ON THE SURFACE",
-                    self._theme["foreground"],
-                    self._theme["accent"],
-                ) if on_surface else (
-                    "PLACEMENTS NOT CHECKED YET" if on_surface is None else "NOT ALL ON THE SURFACE",
-                    "#fde68a" if self._is_dark_theme else "#92400e",
-                    "#f59e0b" if self._is_dark_theme else "#b45309",
-                ),
-                "validated": (
-                    "PLACEMENTS CHECKED",
-                    self._theme["foreground"],
-                    self._theme["accent"],
-                ),
-                "stale": (
-                    "OUT OF DATE \u2022 INPUTS CHANGED",
-                    "#fed7aa" if self._is_dark_theme else "#9a3412",
-                    "#f97316" if self._is_dark_theme else "#c2410c",
-                ),
-            }
-            if normalized not in labels:
+            if normalized not in ("none", "input", "validated", "stale"):
                 raise ValueError(
                     "preview stage must be none, input, validated, or stale"
                 )
-            text, foreground, border = labels[normalized]
+            text, foreground, border = "", self._theme["foreground"], self._theme["accent"]
+            if normalized == "stale":
+                text = "OUT OF DATE \u2022 INPUTS CHANGED"
+                foreground, border = ("#fed7aa", "#f97316") if self._is_dark_theme else ("#9a3412", "#c2410c")
+            elif normalized == "input" and on_surface is False:
+                text = "NOT ALL ON THE SURFACE"
+                foreground, border = ("#fde68a", "#f59e0b") if self._is_dark_theme else ("#92400e", "#b45309")
             self._preview_stage = normalized
             self._on_surface = on_surface
             self._stage_artist.set_text(text)
@@ -2915,6 +2904,7 @@ if GUI_AVAILABLE:
                     self._part_groups[group_id] = ("ring", name, ())
                     scene_ids.append(group_id)
 
+                placed = sum(map(len, point_groups.values()))
                 for dataset_id in sorted(point_groups):
                     if not isinstance(dataset_id, str) or not dataset_id:
                         raise ValueError(
@@ -2928,6 +2918,7 @@ if GUI_AVAILABLE:
                         roll_references=point_rolls[dataset_id],
                         orientation_length_m=vector_length_m,
                         color=self._part_color("point", dataset_id),
+                        size=_dot_size(len(point_groups[dataset_id]), placed),
                         visible=("point", dataset_id) not in hidden,
                     )
                     self._part_groups[group_id] = (
