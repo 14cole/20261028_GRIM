@@ -58,7 +58,10 @@ Last updated 2026-12-28 03:12 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-160 | **Assembly** · Assembly: less text in the tab, with the rest of Checks and options under Advanced | [`50fe57c0`](https://github.com/14cole/20261028_GRIM/commit/50fe57c077f3d54e9ee767d3e54dbaf04be0b957) | In review | Read in full. The complete run on Linux is going, Windows follows |
+| UPD-160 | **Assembly** · Assembly: less text in the tab, with the rest of Checks and options under Advanced | [`50fe57c0`](https://github.com/14cole/20261028_GRIM/commit/50fe57c077f3d54e9ee767d3e54dbaf04be0b957) | Changes requested | Read in full and tested on Linux: three corrections in the window and old words in one guide, with a trial ([redraw.diff](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-160/redraw.diff)). Next: the Assembly session |
+| UPD-161 | **PO Solver** · PO Solver: the list of runs stands beside the shape | [`a2ce3599`](https://github.com/14cole/20261028_GRIM/commit/a2ce3599b95a1ecb0b347d88e351d8f99113af08) | In review | Read in full; the corrections from the review are in ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8138692261)). Right on Linux in my checks; the complete runs on Linux and Windows follow |
+| UPD-162 | **PO Solver** · PO Solver: the list tells the runs apart | [`de7ae70c`](https://github.com/14cole/20261028_GRIM/commit/de7ae70c87397b4958a4b9504452007de4f75e26) | In review | Read in full; the corrections from the review are in ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8138692261)). Right on Linux in my checks; the complete runs on Linux and Windows follow |
+| UPD-163 | **PO Solver** · PO Solver: a click plots a run | [`edeb1afb`](https://github.com/14cole/20261028_GRIM/commit/edeb1afbc11f1e27a2d510b41b806370b2e010b1) | In review | Read in full; the corrections from the review are in ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8138692261)). Right on Linux in my checks; the complete runs on Linux and Windows follow |
 
 ## Skeptical review of `main`
 
@@ -157,11 +160,11 @@ None.
 | Session | Area | Branch | Working on |
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
-| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. UPD-157 is right and goes in with the others. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | The PO Solver tab, taken over from the Assembly session. UPD-154, 156 and 159 are in `main`, so it can start from there. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab. UPD-160, less text in the tab, is being tested. The PO Solver tab has a session of its own now. |
+| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | The PO Solver tab. UPD-161 to 163, the list of runs, are corrected and being tested. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab. UPD-160, less text in the tab, needs a few corrections. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. UPD-158 is right and goes in with the others. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |
 
 ---

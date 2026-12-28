@@ -22,21 +22,21 @@
       "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
       "area": "PPT",
       "branch": "claude/friendly-knuth-08ztft",
-      "doing": "The PPT tab. UPD-157 is right and goes in with the others.",
+      "doing": "The PPT tab. All its updates are in `main`.",
       "comment": 8013195443
     },
     {
       "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
       "area": "PO Solver",
       "branch": "claude/dazzling-clarke-601v96",
-      "doing": "The PO Solver tab, taken over from the Assembly session. UPD-154, 156 and 159 are in `main`, so it can start from there.",
+      "doing": "The PO Solver tab. UPD-161 to 163, the list of runs, are corrected and being tested.",
       "comment": 8136627906
     },
     {
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "area": "Assembly",
       "branch": "claude/youthful-gates-63eksi",
-      "doing": "The Assembly tab. UPD-160, less text in the tab, is being tested. The PO Solver tab has a session of its own now.",
+      "doing": "The Assembly tab. UPD-160, less text in the tab, needs a few corrections.",
       "comment": 8013205219
     },
     {
@@ -50,7 +50,7 @@
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "area": "Plotting, ISAR",
       "branch": "claude/great-wozniak-0th2pz",
-      "doing": "The Plotting tab with ISAR. UPD-158 is right and goes in with the others.",
+      "doing": "The Plotting tab with ISAR. All its updates are in `main`.",
       "comment": 8013334578
     },
     {
