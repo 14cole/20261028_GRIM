@@ -556,11 +556,12 @@ if expand_wing_sections:
         near('moving a corner turns its phase', moved[:, :, 0], square[:, :, 0] * step[..., None], 1e-6)
 
 
-# --- a recipe saved by main, from the command line ---------------------------
-# Written by main's Assembly tab, recipe version 7. Later versions must keep reading it.
+# --- a saved vehicle, from the command line ----------------------------------
+# Recipe version 13, as the Assembly tab writes it. GRIM reads the present version only (UPD-159).
+# The files count azimuth from +y, so the body is turned by -90 deg from its mesh.
 # Size and time in the source record are those of an older points.csv, the checksum is that of the present one: only that counts.
-OLD_RECIPE = '''{
-  "schema": "grim.feature-assembly-recipe", "version": 7, "name": "deck study", "variant": "open",
+RECIPE = '''{
+  "schema": "grim.feature-assembly-recipe", "version": 13, "name": "deck study", "variant": "open",
   "path_policy": "relative-to-recipe",
   "values": {
     "point_response_settings": {"wire": {"one_sided": false}},
@@ -572,7 +573,7 @@ OLD_RECIPE = '''{
     "point_locations_csv": "points.csv", "line_locations_csv": "lines.csv",
     "skin_tol_m": 0.000999999999996, "skin_phase_tol_deg": 15.0, "normal_tol_deg": 15.0,
     "allow_legacy_base_metadata": true, "require_feature_manifests": false, "require_body_mesh_certification": false,
-    "base_dir": ".",
+    "base_dir": ".", "body_turn_deg": -90.0, "rings": [], "pieces": [], "point_sources": {}, "line_sources": {},
     "point_datasets": {"ball": "ball.grim", "wire": "wire.grim"}, "line_datasets": {"seam": "seam.grim"},
     "excluded_point_placement_ids": ["left"], "excluded_line_ids": []
   },
@@ -600,9 +601,9 @@ def command(*words):
 
 
 with p.step('recipes from the command line'):
-    (p.work / 'old.assembly.json').write_text(OLD_RECIPE)
-    (p.work / 'headless.assembly.json').write_text(OLD_RECIPE.replace('old.grim', 'headless.grim'))
-    bare = json.loads(OLD_RECIPE.replace('old.grim', 'bare.grim'))
+    (p.work / 'old.assembly.json').write_text(RECIPE)
+    (p.work / 'headless.assembly.json').write_text(RECIPE.replace('old.grim', 'headless.grim'))
+    bare = json.loads(RECIPE.replace('old.grim', 'bare.grim'))
     bare['values'].update(point_locations_csv='', line_locations_csv='', point_datasets={}, line_datasets={})
     (p.work / 'bare.assembly.json').write_text(json.dumps(bare))
     codes = []

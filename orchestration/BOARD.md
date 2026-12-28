@@ -43,7 +43,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 02:21 UTC.
+Last updated 2026-12-28 02:28 UTC.
 
 ## Submissions
 
@@ -54,10 +54,10 @@ Last updated 2026-12-28 02:21 UTC.
 | UPD-153 | **Assembly** · Assembly: a fin without thickness has two sides | [`4d3add91`](https://github.com/14cole/20261028_GRIM/commit/4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0) | In review | Right on Linux and Windows. It goes into main together with UPD-156 |
 | UPD-154 | **Assembly** · Assembly and PO Solver: way back from Checks and options, mesh normals to see, shadowing by default, examples | [`4d3add91`](https://github.com/14cole/20261028_GRIM/commit/4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0) | In review | Right on Linux and Windows. It goes into main together with UPD-156 |
 | UPD-155 | **Assembly** · Assembly: says when GHOST solved a part lying on its side, and offers to stand it up | [`4d3add91`](https://github.com/14cole/20261028_GRIM/commit/4d3add91cbd744fcb6c63b2abf8cc0e4af2fb1b0) | In review | Right on Linux and Windows. One new test fails on Windows without a screen, where Qt has no fonts. It goes into main together with UPD-156 |
-| UPD-156 | **Assembly** · PO Solver and GHOST's round-body solver: faster, same results | [`6eb5012f`](https://github.com/14cole/20261028_GRIM/commit/6eb5012fa7b3415fe280d5c88ddf607879c5db22) | In review | The results are right. A last correction: a run can wait forever if one of its processes is ended from outside |
+| UPD-156 | **Assembly** · PO Solver and GHOST's round-body solver: faster, same results | [`6eb5012f`](https://github.com/14cole/20261028_GRIM/commit/6eb5012fa7b3415fe280d5c88ddf607879c5db22) | In review | The results are right. A run could wait forever if one of its processes was ended from outside. The correction is found and is being tested on Windows |
 | UPD-157 | **PPT** · PPT: GRIM starts although a small file of pywin32 is damaged | [`0647a19b`](https://github.com/14cole/20261028_GRIM/commit/0647a19bda3fc18e6e96b31c5001f473ddf22a03) | In review | Right on Linux and Windows. It goes into main together with UPD-156 |
 | UPD-158 | **Plotting, ISAR** · I/Q views: nearly equal runs are drawn at once | [`6cdbea88`](https://github.com/14cole/20261028_GRIM/commit/6cdbea8863f8ced02170e72ec98dfa3bb56365bf) | In review | Right on Linux and Windows. It goes into main together with UPD-156 |
-| UPD-159 | **Assembly** · Assembly, PO Solver: code for older files and older ways of working removed | [`6e336922`](https://github.com/14cole/20261028_GRIM/commit/6e3369226affd0abaed27ed39c60420732698948) | In review | Read in full, right so far. The complete checks come next |
+| UPD-159 | **Assembly** · Assembly, PO Solver: code for older files and older ways of working removed | [`6e336922`](https://github.com/14cole/20261028_GRIM/commit/6e3369226affd0abaed27ed39c60420732698948) | In review | Read in full, right so far. The complete checks are running |
 
 ## Skeptical review of `main`
 
@@ -157,7 +157,8 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. UPD-157 is right and goes in with the others. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab, and the PO Solver tab until its new session has enrolled. UPD-148, 151 and 153 to 155 are right, UPD-156 gets a last correction, UPD-159 is being checked. |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | The PO Solver tab, taken over from the Assembly session. First a list of improvements for the owner. No changes to the code before UPD-154, 156 and 159 are in `main`. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab. UPD-148, 151 and 153 to 155 are right, UPD-156 gets a last correction, UPD-159 is being checked. The PO Solver tab has a session of its own now. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. UPD-158 is right and goes in with the others. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |

@@ -1,15 +1,18 @@
 """A process of a PO run is ended from outside at a bad moment: the run must still finish.
 
-    killed_again.py [asking] [starting] [random=N] [often]        with PYTHONPATH = the checkout and its tools/GHOST; SEED
+    killed_again.py [asking] [starting] [started] [random=N] [often]        with PYTHONPATH = the checkout and its tools/GHOST; SEED
 
 asking   the process ends while it asks whether to stop, so that whatever this takes is never given back
 starting a process ends while another one is being started
+started  a process ends when another one has just started, but Python's pool hasn't noted that one yet. The pool then ends the
+         processes that it knows, and waits for the new one, which nobody ends
 random   N runs, in each of which one process is killed at a random moment
 often    how often, and for how long, a process asks
 
 A run that takes too long counts as WRONG. Where each thread stands is printed then, and the script goes on.
 """
 import concurrent.futures.process as pools
+from multiprocessing.context import SpawnProcess
 import faulthandler
 import glob
 import os
@@ -39,7 +42,14 @@ def tell(right, text):
 
 
 def children():
-    return [child for child in psutil.Process().children(recursive=True) if 'resource_tracker' not in ' '.join(child.cmdline())]
+    there = []
+    for child in psutil.Process().children(recursive=True):
+        try:
+            if 'resource_tracker' not in ' '.join(child.cmdline()):
+                there.append(child)
+        except psutil.Error:
+            pass    # it has just ended
+    return there
 
 
 def clean():
@@ -61,7 +71,8 @@ def run(work, parts, limit, cancel_check=None, meanwhile=lambda: None):
 
     def go():
         try:
-            with mock.patch.object(look_workers, 'WORTH_SECONDS', 0.):
+            # Processes from the start, and four of them also where little memory is free
+            with mock.patch.object(look_workers, 'WORTH_SECONDS', 0.), mock.patch.object(look_workers, '_PROCESS_BYTES', 1):
                 look_workers.share(work, range(parts), 4, found.__setitem__, cancel_check)
         except BaseException as problem:
             problems.append(problem)
@@ -129,6 +140,34 @@ def part_starting():
         with mock.patch.object(pools.ProcessPoolExecutor, '_spawn_process', slowly):
             parts = 200
             judge(f'a process ends (number {ends}) while number {during} is being started', run(Asking(.05), parts, 25.), parts, 25.)
+
+
+def part_started():
+    start, spawn = SpawnProcess.start, pools.ProcessPoolExecutor._spawn_process
+    for ends, after in ((1, 2), (2, 3), (1, 4)):
+        processes, at, noticed = [], [], []
+
+        def noted(self):
+            at[:] = [self]
+            spawn(self)
+
+        def then(self):
+            start(self)
+            processes.append(self)
+            if len(processes) == after:
+                processes[ends - 1].kill()
+                until = time.monotonic() + 10.
+                while not at[0]._broken and time.monotonic() < until:
+                    time.sleep(.01)
+                noticed.append(bool(at[0]._broken))
+                time.sleep(.2)      # the pool has ended the others by then
+
+        with mock.patch.object(pools.ProcessPoolExecutor, '_spawn_process', noted), mock.patch.object(SpawnProcess, 'start', then):
+            parts = 200
+            came = run(Asking(.05), parts, 25.)
+        judge(f'a process ends (number {ends}) when number {after} has just started', came, parts, 25.)
+        if noticed != [True]:
+            tell(False, f'      this did not happen, so nothing was tested: {len(processes)} processes started, noticed {noticed}')
 
 
 def part_random(times=100):

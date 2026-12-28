@@ -856,8 +856,10 @@ with p.step('without PowerPoint'):
     export('export on this machine', reports / 'never.pptx')
     report.sys = image_imprinter.sys = Windows()
     report.pythoncom, module = None, report.pythoncom
+    problem = getattr(report, 'pywin32_problem', None)      # the reason, from UPD-157 on
+    report.pywin32_problem = 'pywin32 is not installed. Run: python -m pip install pywin32'
     export('export without pywin32', reports / 'never.pptx')
-    report.pythoncom = module
+    report.pythoncom, report.pywin32_problem = module, problem
 
 
 def try_to_leave():
