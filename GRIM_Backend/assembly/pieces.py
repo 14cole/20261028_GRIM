@@ -9,10 +9,11 @@ The physics lives in ``GRIM_Backend.assembly.calculation.pieces``.
 """
 from __future__ import annotations
 
-from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 import zipfile
+
+from .values import remembered
 
 
 def _backend():
@@ -57,7 +58,7 @@ def piece_name(path) -> str:
     return name[:1].upper() + name[1:]
 
 
-@lru_cache(maxsize=64)
+@remembered
 def _problem(name, response, body, looks, nose_azimuth_deg):
     """Why this response can't be added, given the (path, size, time) of the files."""
 
@@ -69,6 +70,8 @@ def _problem(name, response, body, looks, nose_azimuth_deg):
         if body is not None:
             piece.on_grid(backend.grid_of_body(body[0], *looks, nose_azimuth_deg=nose_azimuth_deg),
                           body_counts_as_phi=file_counts_as_phi(body[0]))
+    except PermissionError:
+        raise
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         return str(exc).removeprefix(f"Part {name!r}: ").rstrip(".")
     return ""
@@ -100,12 +103,14 @@ def piece_problem(piece: Mapping[str, Any], *, base_dir: str | None = None, body
     return _problem(piece["name"], stamps[0], stamps[1], looks, nose_azimuth_deg)
 
 
-@lru_cache(maxsize=64)
+@remembered
 def _placed_problem(path, stand_up, _size, _modified):
     from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 
     try:
         load_placed_response(path, stand_up=stand_up)
+    except PermissionError:
+        raise
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
         return str(exc).removeprefix("Part '': ").rstrip(".")
     return ""
