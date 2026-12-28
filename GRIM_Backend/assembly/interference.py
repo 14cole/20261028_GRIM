@@ -7,7 +7,7 @@ from PySide6.QtCore import QObject, QThread, QTimer, Signal, Slot, Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QComboBox, QPushButton, QTableWidget, QTableWidgetItem, QHeaderView, QFileDialog, QMessageBox
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
-from GRIM_Backend.assembly.values import in_words, reading
+from GRIM_Backend.assembly.values import in_words, reading, responses_of
 
 _CHANGED = "The vehicle has changed since it was built. Build it again to see its points and lines."
 
@@ -22,7 +22,7 @@ class _InspectorWorker(QObject):
     @Slot()
     def run(self):
         try:
-            with reading(*getattr(self.plan, "prepared_source_sha256", ())):        # a family study has none
+            with reading(*responses_of(self.plan)):
                 value = self.service.evaluate(self.plan, *self.sample, cancel_check=self.cancel.is_set)
             self.done.emit(dict(value, _generation=self.generation))
         except Exception as exc:

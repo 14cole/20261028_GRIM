@@ -18,7 +18,7 @@ from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 from GRIM_Backend.assembly.model import is_estimate
-from GRIM_Backend.assembly.values import in_words, reading
+from GRIM_Backend.assembly.values import in_words, reading, responses_of
 from GRIM_Backend.assembly.vehicle_ui import part_label
 
 
@@ -412,7 +412,7 @@ class _CutWorker(QObject):
             if parts is None:
                 if place:
                     self.progress.emit(place + 1, len(cuts))
-                with reading(*self.plan.prepared_source_sha256):
+                with reading(*responses_of(self.plan)):
                     parts = part_cut(self.plan, *cut, self.cancel.is_set)
                 size = sum(field.nbytes for _kind, _name, field in parts["parts"]) + parts["body"].nbytes
                 if size*(len(self.known) + 1) <= _KNOWN_LIMIT:
