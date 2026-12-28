@@ -1,5 +1,6 @@
 """Check what the GHOST tab hands to the window, and which dropped files it takes itself."""
 import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 
@@ -89,7 +90,7 @@ class GhostTab(WindowTestCase):
                     self.settle()
                     self.assertEqual((geometry.loaded_path, len(taken)), (str(self.geometry), before))
                     self.assertTrue(self.drop(widget, result))
-                    self.assertEqual(taken[before:], [str(result)], "results go to the datasets")
+                    self.assertEqual([Path(file) for file in taken[before:]], [result], "results go to the datasets")
         self.assertNotIn("file:", self.page.edit_output.text() + self.page.edit_freq_start.text())
 
     def test_the_entries_stay_with_the_settings_of_the_window(self):
