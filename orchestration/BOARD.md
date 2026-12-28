@@ -69,15 +69,17 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 18:02 UTC.
+Last updated 2026-12-28 18:17 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-182 | **Plotting, ISAR** · Mask Cut works on Composite images too | [`37a8704b`](https://github.com/14cole/20261028_GRIM/commit/37a8704b7645b18195b01281ddc5f40571ba5717) | In review | Checks of the revised commit on Linux and Windows |
-| UPD-183 | **PO Solver** · PO Solver: materials are chosen faster | [`6706dffd`](https://github.com/14cole/20261028_GRIM/commit/6706dffd20e9a72a2b7d8823ac2050fb9662f641) | In review | Checks on Linux and Windows |
-| UPD-184 | **PO Solver** · PO Solver: the plot can be zoomed | [`c4a8e1e5`](https://github.com/14cole/20261028_GRIM/commit/c4a8e1e5469759e8ed4ecdb3f73ce93f553e671b) | In review | Checks on Linux and Windows |
+| UPD-182 | **Plotting, ISAR** · Mask Cut works on Composite images too | [`37a8704b`](https://github.com/14cole/20261028_GRIM/commit/37a8704b7645b18195b01281ddc5f40571ba5717) | In review | Right on Linux; complete run on Windows together with UPD-183 to 185 |
+| UPD-183 | **PO Solver** · PO Solver: materials are chosen faster | [`6706dffd`](https://github.com/14cole/20261028_GRIM/commit/6706dffd20e9a72a2b7d8823ac2050fb9662f641) | In review | Right on Linux and Windows; complete run on Windows together with UPD-182, 184, and 185 |
+| UPD-184 | **PO Solver** · PO Solver: the plot can be zoomed | [`c4a8e1e5`](https://github.com/14cole/20261028_GRIM/commit/c4a8e1e5469759e8ed4ecdb3f73ce93f553e671b) | In review | Right on Linux and Windows; complete run on Windows together with UPD-182, 183, and 185 |
+| UPD-185 | **Plotting, ISAR** · the arrow of Sector Stats stands apart from its text | [`ae6041b1`](https://github.com/14cole/20261028_GRIM/commit/ae6041b1381ced874a50a3f5eeb663e7bb0eb8c9) | In review | Complete run on Windows |
+| UPD-186 | **Assembly** · a build saves the vehicle, a short File menu, and moved files are found in one step | [`e4756f9b`](https://github.com/14cole/20261028_GRIM/commit/e4756f9bbde296a690dcf887a779859813170748) | Submitted | The review starts when UPD-182 to 185 are in main |
 
 ## Skeptical review of `main`
 

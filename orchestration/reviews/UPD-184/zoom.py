@@ -9,6 +9,7 @@ random    four runs of the example rocket with other looks and materials; MANY r
 clicks    a click takes the look next to the pointer, a drag, a double click and the other buttons take none
 numbers   the numbers at both axes are different ones and right, and so is the text above the plot, however far it is zoomed
 plotting  Show in Plotting hands over the same, zoomed or not
+odd       the wheel and the mouse without a run, beside the axes, and while the plot changes or its runs are removed in the middle of a drag
 """
 import os
 import sys
@@ -16,7 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 source = HERE.parent / 'UPD-183/drops.py'
-wanted_184 = sys.argv[3:] or ['random', 'clicks', 'numbers', 'plotting']
+wanted_184 = sys.argv[3:] or ['random', 'clicks', 'numbers', 'plotting', 'odd']
 sys.argv[3:] = ['none']
 exec(compile(source.read_text(encoding='utf-8').split('\n# ---- what a person sees')[0].replace("Probe('drops'", "Probe('zoom'"), str(source), 'exec'))
 from PySide6.QtCore import QEvent
@@ -127,6 +128,8 @@ def runs_through(part, wider):
     middle, half = part.mean(axis=1), .5 * np.ptp(part, axis=1) * (1 + wider)
     (left, low), (right_, high) = middle - half, middle + half
     for *_run, own, each in plot.curves()[0]:
+        if len(own) == 1 and left <= own[0] <= right_ and low <= each[0] <= high:       # a single look is a marker
+            return True
         for (x0, y0), (x1, y1) in zip(zip(own, each), zip(own[1:], each[1:])):
             if not np.isfinite([y0, y1]).all() or x1 < left or x0 > right_:
                 continue
@@ -368,6 +371,76 @@ if 'plotting' in wanted_184:
     wheel(place(.4, .5), 4)
     drawn()
     say([repr(each) for each in plot.for_plotting()[1:]] == whole_ and not np.allclose(limits(), at_first()), 'Show in Plotting gets the same cut from a zoomed plot')
+
+if 'odd' in wanted_184:
+    def sound(what):
+        """No error, and the plot shows a part of its curves with numbers that make sense."""
+        drawn()
+        errors = [each['error'][:300] for each in p.problems]
+        del p.problems[:]
+        now = limits() if plot.figure.axes else None
+        good = not errors and (now is None or np.isfinite(now).all() and (np.ptp(now, axis=1) > 0).all())
+        if good and now is not None and plot.curves()[0]:
+            double_click(place(.5, .5))
+            good = bool(np.allclose(limits(), at_first())) and not p.problems
+        say(good, f'{what}: {errors} {None if now is None else now.round(3).tolist()}')
+
+    page.runs.set_plotted(runs[0], alone=True)
+    plot.along.setCurrentIndex(0)
+    drawn()
+    left, top, width, height = box()
+    for what, at in (('below the axes', QPointF(left + width / 2, top + height + 20)), ('left of the axes', QPointF(left - 20, top + 30)), ('above the axes', QPointF(left + 40, 3))):
+        before = limits()
+        wheel(at, 2)
+        click(at)
+        double_click(at)
+        send(QEvent.Type.MouseButtonPress, at, LEFT, LEFT)
+        send(QEvent.Type.MouseMove, place(.5, .5), NO, LEFT)
+        send(QEvent.Type.MouseButtonRelease, place(.5, .5), LEFT, NO)
+        say(np.array_equal(before, limits()), f'wheel, click and drag {what} change nothing')
+    wheel(place(.4, .5), 3)
+    send(QEvent.Type.MouseButtonPress, place(.5, .5), LEFT, LEFT)
+    send(QEvent.Type.MouseMove, place(.6, .5), NO, LEFT)
+    wheel(place(.6, .5), 2)
+    send(QEvent.Type.MouseMove, place(.7, .4), NO, LEFT)
+    send(QEvent.Type.MouseButtonRelease, place(.7, .4), LEFT, NO)
+    send(QEvent.Type.MouseMove, place(.2, .2), NO, NO)
+    sound('the wheel in the middle of a drag')
+    wheel(place(.4, .5), 3)
+    send(QEvent.Type.MouseButtonPress, place(.5, .5), LEFT, LEFT)
+    send(QEvent.Type.MouseMove, place(.6, .5), NO, LEFT)
+    page.runs.set_plotted(runs[3], alone=True)
+    p.pump()
+    send(QEvent.Type.MouseMove, place(.7, .4), NO, LEFT)
+    plot.along.setCurrentIndex(plot.along.count() - 1)
+    p.pump()
+    send(QEvent.Type.MouseMove, place(.3, .4) if plot.figure.axes else QPointF(50, 50), NO, LEFT)
+    send(QEvent.Type.MouseButtonRelease, QPointF(60, 60), LEFT, NO)
+    sound('another run and another axis in the middle of a drag')
+    plot.along.setCurrentIndex(0)
+    page.runs.set_plotted(runs[0], alone=True)
+    drawn()
+    wheel(place(.4, .5), 3)
+    send(QEvent.Type.MouseButtonPress, place(.5, .5), LEFT, LEFT)
+    send(QEvent.Type.MouseMove, place(3, -2), NO, LEFT)
+    held = limits()
+    p.app().sendEvent(screen, QEvent(QEvent.Type.Leave))
+    send(QEvent.Type.MouseMove, place(.2, .2), NO, NO)              # the button was let go outside the window, which nobody told GRIM
+    send(QEvent.Type.MouseMove, place(.8, .6), NO, NO)
+    say(np.array_equal(held, limits()), 'after the button was let go outside, the plot does not follow the pointer any more')
+    sound('letting go outside the window')
+    wheel(place(.4, .5), 3)
+    send(QEvent.Type.MouseButtonPress, place(.5, .5), LEFT, LEFT)
+    send(QEvent.Type.MouseMove, place(.6, .5), NO, LEFT)
+    for run in list(runs):
+        page.runs.set_plotted(run, False) if 'wanted' in page.runs.set_plotted.__code__.co_varnames else page.runs.remove(run) if hasattr(page.runs, 'remove') else None
+    p.pump()
+    send(QEvent.Type.MouseMove, QPointF(200, 100), NO, LEFT)
+    send(QEvent.Type.MouseButtonRelease, QPointF(210, 110), LEFT, NO)
+    wheel(QPointF(200, 100), 1)
+    double_click(QPointF(200, 100))
+    print(f'     curves left: {len(plot.curves()[0]) if plot._runs else 0}, axes {len(plot.figure.axes)}', flush=True)
+    sound('the runs are gone in the middle of a drag')
 
 for each in p.problems:
     say(False, f"{each['where']}: {each['error'][:300]}")
