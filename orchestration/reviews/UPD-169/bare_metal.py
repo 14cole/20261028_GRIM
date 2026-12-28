@@ -314,6 +314,7 @@ def away_():
         end = time.monotonic() + 2
         while time.monotonic() < end and not widget.isActiveWindow():
             p.pump(); time.sleep(.01)
+        settle()                                    # Windows says so before Qt has told the box that the keyboard is gone
         return widget.isActiveWindow()
     for what in ('nothing', 'a job', 'the same files dropped', 'another line dropped', 'a new vehicle'):
         for key in KEYS_169:

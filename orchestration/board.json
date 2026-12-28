@@ -2443,6 +2443,32 @@
         "e9b3fde338af079b69595b583aca4527f1f96de2",
         "1b85afb1380684aea6341234c433409f123e627b"
       ]
+    },
+    {
+      "id": "UPD-171",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Results over all frequencies and elevations, and Save table",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "12d257f0e7b16ce9a5b77b3e802830d43dcb2f91",
+      "state": "In review",
+      "next": "Comes after UPD-164 to 170. My own checks have begun",
+      "comment": 8142666293,
+      "base": "61856f23fab6918495330496752c3034cd6e29f2",
+      "alone": true
+    },
+    {
+      "id": "UPD-172",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "the 3-D view stays readable with many points, and tells only problems",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "31f0ebdf5d6ebf363e24f5aa966cc6b338dcdf21",
+      "state": "In review",
+      "next": "Comes after UPD-164 to 170. My own checks have begun",
+      "comment": 8142666561,
+      "base": "61856f23fab6918495330496752c3034cd6e29f2",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -2714,7 +2740,9 @@
     8140917808,
     8140924913,
     8141251577,
-    8142165393
+    8142165393,
+    8142666293,
+    8142666561
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

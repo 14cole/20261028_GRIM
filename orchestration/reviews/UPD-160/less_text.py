@@ -700,7 +700,7 @@ def random_160(number):
                 from PySide6.QtWidgets import QApplication as Application
                 if Application.activePopupWidget():
                     Application.activePopupWidget().close()
-                focus = Application.focusWidget()
+                focus = Application.focusWidget() or window.focusWidget()           # none has the keyboard while another window is in front
                 if focus is None or not in_view(focus):
                     faults.append((turn, what, f'{panel.next_step_label.text()!r} leads to {type(focus).__name__}, not in view'))
             elif what == 'line':

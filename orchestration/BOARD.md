@@ -67,6 +67,8 @@ Last updated 2026-12-28 07:05 UTC.
 | UPD-168 | **Assembly** · Display is a small menu, and fewer texts | [`a8841314`](https://github.com/14cole/20261028_GRIM/commit/a8841314c1b388c71f6c370ed538b6185438006b) | In review | Right. The last complete test on Linux and Windows is running |
 | UPD-169 | **Assembly** · "Bare metal: correct slanted looks" is a check box on the line page | [`15c30254`](https://github.com/14cole/20261028_GRIM/commit/15c302549bbd306e38731bf3a9e175dc62eb06d0) | In review | Right. The last complete test on Linux and Windows is running |
 | UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`e84a52be`](https://github.com/14cole/20261028_GRIM/commit/e84a52bef254ecbdcbf3c799ac0141df5d537562) | Changes requested | One line of the correction can lock the tab in a rare case. The Assembly session corrects it |
+| UPD-171 | **Assembly** · Results over all frequencies and elevations, and Save table | [`12d257f0`](https://github.com/14cole/20261028_GRIM/commit/12d257f0e7b16ce9a5b77b3e802830d43dcb2f91) | In review | Comes after UPD-164 to 170. My own checks have begun |
+| UPD-172 | **Assembly** · the 3-D view stays readable with many points, and tells only problems | [`31f0ebdf`](https://github.com/14cole/20261028_GRIM/commit/31f0ebdf5d6ebf363e24f5aa966cc6b338dcdf21) | In review | Comes after UPD-164 to 170. My own checks have begun |
 
 ## Skeptical review of `main`
 
