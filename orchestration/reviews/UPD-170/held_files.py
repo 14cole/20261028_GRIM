@@ -17,6 +17,8 @@ unused     a file of a part that is not checked is held: what an earlier check i
 around     the same for the two files of a gap all the way around
 saved      the vehicle counts as saved after its body or its mesh was solved again, also when GRIM is closed
 result     the file to be built is held by another program, in two ways; a folder in which nothing may be written
+private    each file of the vehicle in a folder that this user may no longer enter, and later may again
+           (on Linux as root only without two rights: capsh --drop=cap_dac_override,cap_dac_read_search -- -c '…')
 random=N   N random steps: files saved again, held and let go, the window used, checks and builds; in the end the build is right
 """
 import contextlib
@@ -474,6 +476,54 @@ def result_():
             closed_now.clear()
 
 
+@contextlib.contextmanager
+def private_170(folder):
+    """A folder that this user may not enter: a colleague took the rights back, or the login to a network drive has ended."""
+    if REAL:
+        print('      ', subprocess_170.run(['icacls', str(folder), '/deny', '*S-1-1-0:(OI)(CI)(F)'], capture_output=True, text=True).stdout.strip()[:120])
+    else:
+        folder.chmod(0)
+    try:
+        yield
+    finally:
+        if REAL:
+            print('      ', subprocess_170.run(['icacls', str(folder), '/remove:d', '*S-1-1-0'], capture_output=True, text=True).stdout.strip()[:120])
+        else:
+            folder.chmod(0o755)
+
+
+def private_():
+    for name in ROCKET:
+        place, private = rocket_170('open'), D / 'private'
+        shutil_170.rmtree(private, ignore_errors=True); private.mkdir()
+        shutil_170.move(place / name, private / name)
+        panel.clear_all(); settle()
+        quiet_154(drop, [f'private/{name}' if each == name else f'open/{each}' for each in ROCKET])
+        choose(panel.surface_units, 'inches'); choose(panel.coordinate_units, 'inches'); settle()
+        first, told_ = result_170(place)
+        say(first is not None, f'{name} in a folder of its own: {told_}')
+        faults, seen = len(p.problems), []
+        with private_170(private):
+            try:
+                (private / name).open('rb').close()
+                print('      THE FOLDER IS STILL OPEN: nothing is tested'); continue
+            except PermissionError:
+                pass
+            for what, act in (('back in the window', activate), ('a check', lambda: (panel.advanced_section.header.setChecked(True), p.pump(), push_170(panel.preview_button))),
+                              ('a build', lambda: result_170(place)), ('dropped once more', lambda: (quiet_154(drop, [f'private/{name}']), settle()))):
+                try:
+                    act()
+                    panel.vehicle_parts()
+                except Exception as problem:
+                    seen.append(f'{what}: {type(problem).__name__} {problem}')
+                print(f'      {what}: {line_170()}, build {panel.build_button.isEnabled()}, {bad_170() if not seen else ""}', flush=True)
+        new = [each['error'] for each in p.problems[faults:]]
+        say(not seen and not new, f'{name}: no error of Python while the folder may not be entered: {seen[:2]} {new[:3]}')
+        activate(); activate()
+        got, told_ = result_170(place)
+        say(same_170(got, first) and not bad_170(), f'{name}: the folder may be entered again: {told_}, {bad_170()}')
+
+
 def random_170(number):
     rng = np.random.default_rng(int(os.environ.get('SEED', 1)))
     place = rocket_170('random')
@@ -523,7 +573,7 @@ def random_170(number):
     say(not faults and same_170(got, first) and not p.problems, f'{number} random steps {({each: [act for act, _ in history_].count(each) for each in sorted({act for act, _ in history_})})}: {faults} faults; in the end {told_}; problems {[each["error"] for each in p.problems][:2]}')
 
 
-ALL_170 = {'each': each_, 'view': view_, 'adding': adding_, 'asking': asking_, 'instead': instead_, 'returns': returns_, 'unused': unused_, 'around': around_, 'saved': saved_, 'result': result_, 'random': random_170}
+ALL_170 = {'each': each_, 'view': view_, 'adding': adding_, 'asking': asking_, 'instead': instead_, 'returns': returns_, 'unused': unused_, 'around': around_, 'saved': saved_, 'result': result_, 'private': private_, 'random': random_170}
 for part_170 in mine_170:
     name_170, _, count_170 = part_170.partition('=')
     began_170 = time.perf_counter()

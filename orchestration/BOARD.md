@@ -66,7 +66,7 @@ Last updated 2026-12-28 06:38 UTC.
 | UPD-167 | **Assembly** · strict checks, library records and mesh registration removed | [`0def5975`](https://github.com/14cole/20261028_GRIM/commit/0def5975e6a085057792fdc94de934b1df650b33) | In review | Right on Linux and Windows. Goes into `main` together with UPD-170 |
 | UPD-168 | **Assembly** · Display is a small menu, and fewer texts | [`a8841314`](https://github.com/14cole/20261028_GRIM/commit/a8841314c1b388c71f6c370ed538b6185438006b) | In review | Right on Linux and Windows. Goes into `main` together with UPD-170 |
 | UPD-169 | **Assembly** · "Bare metal: correct slanted looks" is a check box on the line page | [`15c30254`](https://github.com/14cole/20261028_GRIM/commit/15c302549bbd306e38731bf3a9e175dc62eb06d0) | In review | Right on Linux and Windows. Goes into `main` together with UPD-170 |
-| UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`e84a52be`](https://github.com/14cole/20261028_GRIM/commit/e84a52bef254ecbdcbf3c799ac0141df5d537562) | Changes requested | The Assembly session corrects two small points |
+| UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`e84a52be`](https://github.com/14cole/20261028_GRIM/commit/e84a52bef254ecbdcbf3c799ac0141df5d537562) | Changes requested | Both points are corrected. One line of the correction can lock the tab in a rare case, and the Assembly session corrects it |
 
 ## Skeptical review of `main`
 

@@ -188,7 +188,10 @@ def solver_():
     files_ = {}
     for name, radius, along in (('with', .02, .05), ('without', .012, .02)):
         path = space_['write_geo'](name, [('skin', '2 0 0 0 0', space_['profile'](radius, along))])
-        page.edit_geo_path.setText(str(path))
+        if hasattr(page, 'edit_geo_path'):
+            page.edit_geo_path.setText(str(path))
+        else:                               # since UPD-166 both pages have one geometry
+            window.ghost_integration.workspace.geometry_tab.open_file(str(path))
         page.cmb_solver_kind.setCurrentIndex(page.cmb_solver_kind.findData('bor'))
         page.cmb_units.setCurrentIndex(next(i for i in range(page.cmb_units.count()) if 'meter' in page.cmb_units.itemText(i).lower() and 'milli' not in page.cmb_units.itemText(i).lower()))
         page.cmb_freq_mode.setCurrentIndex(0); page.edit_freq_list.setText('3, 3.5')
@@ -743,7 +746,7 @@ def random_(count):
                 same = pick.random() < .4                    # the same file, corrected in another program, or another one
                 csv_ = Path(controls['csv'].path()).name if same else f'Bolt_{step}.csv'
                 (p.work / csv_).write_text('x,y,z\n' + ''.join(','.join(repr(float(v)) for v in np.divide(SPOTS_155[i], INCH)) + '\n' for i in now['rows']))
-                if same:
+                if same or csv_ == Path(controls['csv'].path()).name:         # GRIM says that it was changed, and offers to read it again
                     panel._update_workflow_readiness(); settle()
                     if not controls['fix'].isHidden():
                         mouse(controls['fix'])

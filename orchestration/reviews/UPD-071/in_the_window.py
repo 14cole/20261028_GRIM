@@ -80,7 +80,11 @@ def enter(path, output):
     page.cmb_units.setCurrentText('meters')
     page.cmb_freq_mode.setCurrentIndex(0)
     page.cmb_elev_mode.setCurrentIndex(1)
-    for field, text in ((page.edit_geo_path, path), (page.edit_freq_list, F), (page.edit_elev_start, 0), (page.edit_elev_stop, 360), (page.edit_elev_step, 5), (page.edit_output, folder / output)):
+    if hasattr(page, 'edit_geo_path'):
+        page.edit_geo_path.setText(str(path)); page.edit_geo_path.editingFinished.emit()
+    else:                                   # since UPD-166 both pages have one geometry
+        window.ghost_integration.workspace.geometry_tab.open_file(str(path))
+    for field, text in ((page.edit_freq_list, F), (page.edit_elev_start, 0), (page.edit_elev_stop, 360), (page.edit_elev_step, 5), (page.edit_output, folder / output)):
         field.setText(str(text)); field.editingFinished.emit()
 
 
@@ -97,7 +101,7 @@ def solve(path, output, seconds=900, each=None):
     return time.perf_counter() - began, still
 
 
-print(f'      the page opens with: {page.cmb_mesh_workflow.currentText()} | {page.lbl_linear_solver.text()}', flush=True)
+print(f'      the page opens with: {page.cmb_mesh_workflow.currentText()} | {page.lbl_linear_solver.text() if hasattr(page, "lbl_linear_solver") else ""}', flush=True)
 took = 40.
 if 'solve' in parts:
     lines = []
