@@ -2,7 +2,7 @@
 
 - **Version:** `3c8359be`, from the session that looks after FREDDY. It corrects what [the check on the owner's Windows PC](../PC_b00f9b82/README.md) found in FREDDY.
 
-**State: in review.**
+**State: right, approved.**
 
 ## What is new
 
@@ -23,8 +23,8 @@ No result changes. The IBC and angle files for GHOST are the same as before, byt
 
 **The window.** [lines.py](lines.py) and [layer_labels.py](../PC_b00f9b82/layer_labels.py):
 
-- Three stacks in all four themes, with up to five sheets, and at 150 percent: every label can be read.
-- Long messages in three widths of the window: the dots begin where the text is wider than the line, a long message doesn't widen the window, and nothing is painted again and again.
+- Three stacks in all four themes, with up to five sheets, on Windows also at 150 percent: every label can be read.
+- Long messages in three widths of the window, on Windows also at 125 and 150 percent: the dots begin where the text is wider than the line, a long message doesn't widen the window, and nothing is painted again and again.
 - Projects saved by older versions open, and give the same files.
 
 The three new tests of FREDDY fail on the version before.
@@ -33,10 +33,12 @@ The three new tests of FREDDY fail on the version before.
 
 | | Linux | Windows |
 | --- | --- | --- |
-| Test files | TODO | TODO |
-| Checks of every tab | TODO | 14 of 14 |
-| Recorded results against the version before | TODO | |
-| The scripts for FREDDY's pages | all right | TODO |
-| Random use of GRIM | TODO | 6,853 actions in all tabs, no error |
+| Test files | 93 of 93, with 1,247 tests | 93 of 93 |
+| Checks of every tab | 14 of 14 | 14 of 14 |
+| Recorded results against the version before | 2,308 the same, none changed | |
+| The scripts for FREDDY's pages | all right | all right on Windows Server 2022 and 2025: 209 checks on each |
+| Random use of GRIM | 3,308 actions on the FREDDY tab, no error | 6,853 actions in all tabs, no error |
+
+Two of my own scripts had to learn that a report now begins with the mark for Excel. Their parts were repeated on Windows.
 
 **Not checked:** Excel itself. The files begin with the same mark as Assembly's table, which Excel on the owner's PC showed right.

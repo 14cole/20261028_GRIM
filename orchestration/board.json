@@ -2616,8 +2616,8 @@
       "title": "FREDDY: reports for Excel, a readable picture of the layers, no cut-off lines",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "3c8359beaaf17a65f1d71148bb3c9162b5551839",
-      "state": "In review",
-      "next": "Complete runs on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge into `main`",
       "comment": 8156669385,
       "base": "b00f9b823d9a680fc7ad84f6ccced311916e034c"
     },
