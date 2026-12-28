@@ -2,7 +2,7 @@
 
 - **Version:** `d91c70ac` with the corrections `c5c33f3e`, from the FREDDY session. The owner chose points 1 to 5, 8 and 10 of its ten proposals.
 
-**State: right on Linux. Checks on Windows are running.**
+**State: right, and merged into `main` as `b6225998`.**
 
 ## What is new
 
@@ -31,4 +31,14 @@ All four are right in `c5c33f3e`. It has tests that open every dialog of the win
 | [mixes.py](mixes.py): 1,008 random Bruggeman mixes against the exact roots in 40 digits | all right. `main` had 31 wrong or no answers in 420 of them, all for lossless plasmas |
 | [in_window.py](in_window.py): the pages as a person uses them (layers, plots, exports and their files, the offer to GHOST, Advanced, F1, low and narrow windows, closing) | all right |
 | Projects saved by `main` with settings on every page | open with all 17 settings, and give the same files byte by byte |
-| [starters.py](../../checks/starters.py): the lines of all four Windows starters | all right |
+| [starters.py](../../checks/starters.py): the lines of all four Windows starters, and on Windows the real start of GRIM, FREDDY and GHOST | all right, and all three windows open |
+
+## Tests
+
+| | Linux | Windows |
+| --- | --- | --- |
+| Test files | 106 of 106, with 1,243 tests | 92 of 92 |
+| Checks of every tab | 14 of 14 | 14 of 14 |
+| Recorded results against `main` | 211: 203 the same, 8 equal to rounding, none changed | |
+| The scripts above | all right | all right on Windows Server 2022 and 2025 |
+| Random use of GRIM | 5,215 actions on the FREDDY tab, no error | 7,516 actions in all tabs and 7,176 on the FREDDY tab, no error |

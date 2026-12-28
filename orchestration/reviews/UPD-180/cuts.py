@@ -6,7 +6,8 @@ The field of every target is exact, so the field of those inside the mask alone 
 resolution cells away from the boundary, as a sharp boundary cannot separate better than the image resolves. The error is
 stated in dB below the targets inside (for Include) in the middle 60% of the angles and frequencies, and at their ends.
 Noise inside the mask can't be told from targets: its share is reckoned with. WEIGHT=0.1 tries another weight of the cells
-outside the supported area, SIZE=3 takes three times as many looks and more frequencies.
+outside the supported area (before the correction), SIZE=3 takes three times as many looks and more frequencies, and SCENE=1
+enters a scene for every cut that holds all of its targets.
 """
 import os
 import sys
@@ -112,7 +113,7 @@ for kind in (sys.argv[4].split(',') if len(sys.argv) > 4 else KINDS):
         begun = time.time()
         try:
             options = dict(aperture_mode='coherent', retain_complex=True)
-            if kind == 'outside':
+            if kind == 'outside' or os.environ.get('SCENE'):
                 options['scene_half_extent_m'] = tuple(reach * 1.05)
             images = api.form_isar(grid, **options)[0]
             recipe = {'dataset': grid, 'bands': [list(range(len(az)))], 'freq_indices_sorted': list(range(len(f))), 'freq_hz': f, 'elev_idx': 0, 'pol_idx': 0,

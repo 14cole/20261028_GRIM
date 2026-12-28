@@ -1,11 +1,14 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`b7f28a15`](https://github.com/14cole/20261028_GRIM/commit/b7f28a15b569fe5ec77cd28ad5489cbf8950e41a). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last fifty-three updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
+**main** is [`b00f9b82`](https://github.com/14cole/20261028_GRIM/commit/b00f9b823d9a680fc7ad84f6ccced311916e034c). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were right too, on 2026-12-27 with 27f42d0b, the version before the last fifty-six updates ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8114535887)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
+- **Plotting: ISAR and Composite show every target with its right level by default.** Before, targets away from the center were too low: the nose of a test rocket, 1.1 m away in a 30° sweep, by 7 dB. The new default method is **Recommended**. An image takes longer, 0.7 s instead of 0.2 s for 401 by 401 samples ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-179/README.md)).
+- **Plotting: Mask Cut takes ordinary sweeps and noisy data.** Before, it refused everything above about 11,000 samples. 401 by 401 samples take about 5 to 10 s ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-180/README.md)).
+- **FREDDY: plainer pages.** On Impedance and Off Angle, **Compute** only plots, and **Export IBC CSV…** and **Export angle CSV…** write the files. Rarely needed settings are under **Advanced**, and explanations in **About & Guide**. Only some Bruggeman mixes of lossless plasmas give other results, which were wrong before ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-178/README.md)).
 - **GHOST: the Geometry page's plot tools fit in a narrower window.** **Subplots** and **Customize** are gone there, as the owner decided, so **Save** isn't hidden behind an arrow any more. The Solver page keeps both ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-177/README.md)).
 - **Assembly: building again under the same output name works at the first click**, and a file that is missing, damaged or of another kind is always named in plain words. GRIM also notices when the response of a part was solved again ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-176/README.md)).
 - **GHOST: Cancel ends a run within a second**, also when several processes solve it. Before, it took about two seconds, and could wait forever when one of these processes had ended by itself ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-174/README.md)).
@@ -65,15 +68,11 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 15:16 UTC.
+Last updated 2026-12-28 15:37 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-178 | **FREDDY** · plain pages, plot first, export on request, one Bruggeman solver | [`c5c33f3e`](https://github.com/14cole/20261028_GRIM/commit/c5c33f3e0016aa83bf50d248124a7c20b02e0d3c) | In review | The four corrections are right on Linux and Windows. The final test of all three updates together is running |
-| UPD-179 | **Plotting, ISAR** · ISAR and Composite images read the right level everywhere by default | [`3e7def06`](https://github.com/14cole/20261028_GRIM/commit/3e7def0612ac0ae6feeb0b013cf075307fe9b24a) | In review | No fault found on Linux and Windows. The final test of all three updates together is running |
-| UPD-180 | **Plotting, ISAR** · Mask Cut takes ordinary sweeps and noisy data | [`35ea8ba4`](https://github.com/14cole/20261028_GRIM/commit/35ea8ba49d007b18543b1010be2d1bea87add674) | In review | The correction is right in the window. The final test of all three updates together is running |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -88,10 +87,13 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 177, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 180, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-180 | **Plotting, ISAR** · Mask Cut takes ordinary sweeps and noisy data | [`b00f9b82`](https://github.com/14cole/20261028_GRIM/commit/b00f9b823d9a680fc7ad84f6ccced311916e034c) | 2026-12-28 |
+| UPD-179 | **Plotting, ISAR** · ISAR and Composite images read the right level everywhere by default | [`009e1a0e`](https://github.com/14cole/20261028_GRIM/commit/009e1a0e43edb506f9187404c23cf885dcfdacb2) | 2026-12-28 |
+| UPD-178 | **FREDDY** · plain pages, plot first, export on request, one Bruggeman solver | [`b6225998`](https://github.com/14cole/20261028_GRIM/commit/b6225998ec9191f377d9da9baff7b45e25327981) | 2026-12-28 |
 | UPD-177 | **GHOST 2-D** · the Geometry page loses Subplots and Customize, so that Save fits in a narrow window | [`b7f28a15`](https://github.com/14cole/20261028_GRIM/commit/b7f28a15b569fe5ec77cd28ad5489cbf8950e41a) | 2026-12-28 |
 | UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing or damaged file is always named | [`0c288749`](https://github.com/14cole/20261028_GRIM/commit/0c288749b19048534e59caaf676a87bbe8191019) | 2026-12-28 |
 | UPD-175 | **Assembly** · a missing file that is back is noticed | [`47ee0340`](https://github.com/14cole/20261028_GRIM/commit/47ee03404dbffdda5da19c0dfabf8f8f54d99877) | 2026-12-28 |
@@ -119,9 +121,6 @@ The latest 30 of 177, newest first. [All of them](https://github.com/14cole/2026
 | UPD-153 | **Assembly** · Assembly: a fin without thickness has two sides | [`0adfe0b9`](https://github.com/14cole/20261028_GRIM/commit/0adfe0b97c18da1e10816dea483dace815ec8e63) | 2026-12-28 |
 | UPD-151 | **Assembly** · Assembly: a line that is on the vehicle already is not added again | [`ee2723c9`](https://github.com/14cole/20261028_GRIM/commit/ee2723c909476cc10f83395b1b9e6096efa577b9) | 2026-12-28 |
 | UPD-148 | **Assembly** · Assembly: the files of a part dropped again update that part | [`6abb069d`](https://github.com/14cole/20261028_GRIM/commit/6abb069d451247be8199435949aa3e44b2ee717b) | 2026-12-28 |
-| UPD-152 | **Plotting, ISAR** · Plotting: with Hold, the slider's curve keeps one color of its own | [`a0f7670f`](https://github.com/14cole/20261028_GRIM/commit/a0f7670faa1755b034f104ea552c2b92883747c3) | 2026-12-27 |
-| UPD-150 | **Plotting, ISAR** · Plotting: with Hold, the slider never removes a held curve | [`4f130a06`](https://github.com/14cole/20261028_GRIM/commit/4f130a06c7672aa7e43860d8af69c9906f8e1355) | 2026-12-27 |
-| UPD-149 | **Plotting, ISAR** · Phase and polarization views: with Hold, the slider replaces its own curve for large cuts, too | [`bf1d9aa1`](https://github.com/14cole/20261028_GRIM/commit/bf1d9aa1449e4937e8d154b8972492578fa8df53) | 2026-12-27 |
 
 ## Questions for the owner
 
@@ -172,6 +171,8 @@ None.
 - **Assembly:** "Yes, make the tab notice when a missing file is back" (answered in the Assembly session, 2026-12-28). This is UPD-175.
 - **GHOST:** both corrections, of the check of the fast method (FMM) and of Cancel (answered in the GHOST session, 2026-12-28). These are UPD-173 and 174.
 - **GHOST:** the Geometry page loses the plot tools **Subplots** and **Customize** (answered in the GHOST session, 2026-12-28). This is UPD-177.
+- **FREDDY:** seven of ten recommendations: plain pages, figures that can be read, **Compute** only plots, rarely used settings under **Advanced**, no boxes around labels, one solver for Bruggeman mixes, and unused code goes (answered in the FREDDY session, 2026-12-28). This is UPD-178.
+- **Plotting:** both corrections, of the levels in ISAR images and of Mask Cut (answered in the Plotting session, 2026-12-28). These are UPD-179 and 180.
 
 ## Enrolled sessions
 
