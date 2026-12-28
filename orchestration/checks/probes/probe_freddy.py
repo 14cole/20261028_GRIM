@@ -374,8 +374,18 @@ with p.step('mixing rules against real laminates'):
 # --- design studies -------------------------------------------------------------
 from ibc.robust_design import load_design, verify_candidates
 from ibc.thickness_envelopes import export_envelope_files, run_thickness_envelopes
-from ibc.tolerance_analysis import parameters_from_layers, run_tolerance_study, sampled_deviations
-from ibc.tolerance_config import ENVELOPE_MODE
+from ibc.tolerance_analysis import PreparedStudy, parameters_from_layers, sampled_deviations
+try:
+    from ibc.tolerance_analysis import run_tolerance_study
+    from ibc.tolerance_config import ENVELOPE_MODE
+except ImportError:                                    # UPD-178 removed the study behind these two
+    run_tolerance_study, ENVELOPE_MODE = None, ''
+
+
+def fits(kind, **entries):
+    """The entries that this version of a request knows."""
+    return kind(**{name: value for name, value in entries.items() if name in kind.__dataclass_fields__})
+
 
 off = fc.UncertaintyConfig(False, 0, 0, 0)
 # A real absorber (sheet between two layers) that just meets the target, so studies have passes and failures.
@@ -446,8 +456,20 @@ def margins(rows):
 
 
 with p.step('tolerance study'):
-    setup = dict(sweep, mode='Sensitivity + statistical trials', points=5, samples=64, seed=7, repeats=2)
-    result = run_tolerance_study(load_design(toleranced), toleranced, setup)
+    params = parameters_from_layers(toleranced)
+    if run_tolerance_study is None:                    # its prepared stack is what Inverse Design still uses
+        ready = PreparedStudy(load_design(toleranced), STUDY_F, STUDY_A, list(POLS), params)
+        peak = lambda rows: [TARGET - np.max(ready.response(row)) for row in rows]
+        drawn = np.vstack([batch for seed in (7, 8) for batch in sampled_deviations(params, 64, seed)])
+        every = np.array([ready.response(row) for row in drawn])
+        result = dict(nominal_reflection_db=ready.response(np.zeros(5)), trial_margins_db=peak(drawn),
+                      sensitivities=[dict(label=one.label, margins_db=peak([row * offset for offset in (-1, -.5, 0, .5, 1)]))
+                                     for one, row in zip(params, np.eye(5))],
+                      failure_counts=(every > TARGET).sum(0))
+        result['pass_fraction_pct'] = 100 * np.mean(np.array(result['trial_margins_db']) >= 0)
+    else:
+        setup = dict(sweep, mode='Sensitivity + statistical trials', points=5, samples=64, seed=7, repeats=2)
+        result = run_tolerance_study(load_design(toleranced), toleranced, setup)
     p.value('tolerance study: nominal reflection [pol, angle, f]', result['nominal_reflection_db'])
     close('tolerance study: nominal reflection', result['nominal_reflection_db'],
           over_pec(STUDY_F, STUDY_A, [as_stack(toleranced)])[0])
@@ -456,7 +478,6 @@ with p.step('tolerance study'):
             [row['margins_db'] for row in result['sensitivities']])
     close('tolerance study: one-at-a-time margins', [row['margins_db'] for row in result['sensitivities']],
           [margins([row * offset for offset in (-1, -.5, 0, .5, 1)]) for row in np.eye(5)])
-    params = parameters_from_layers(toleranced)
     offsets = np.vstack([batch for seed in (7, 8) for batch in sampled_deviations(params, 64, seed)])
     trials = margins(offsets)
     p.value('tolerance study: trial margins', result['trial_margins_db'])
@@ -505,8 +526,8 @@ with p.step('robust verification'):
     p.text('verification of five designs without tolerances', answer)
 
 # --- searches -------------------------------------------------------------------
-from ibc.design_search import (InverseSearchRequest, MixSearchRequest, run_inverse_search, run_mix_search,
-                               score_inverse_candidate)
+from ibc import design_search
+from ibc.design_search import InverseSearchRequest, MixSearchRequest, run_inverse_search, run_mix_search
 from ibc.inverse_grid import DesignGrid
 from ibc.search_checkpoint import load_checkpoint, save_checkpoint
 from ibc.ui_options import (INVERSE_SCORE_MODE_OPTIONS, MIX_OBJECTIVE_OPTIONS, MIX_PERFORMANCE_SPEC_BY_LABEL,
@@ -520,12 +541,15 @@ choices = [layer(2.5 - .05j, inches=.18, span=(.165, .195, .015)), sheet(250., s
 def search(mode, spread, checkpoint=None, stop=lambda: False, progress=lambda *_: None, stack=choices, target=-12.):
     """Run FREDDY's design search as its page does."""
     def score(*values, **named):
-        return score_inverse_candidate(*values, stop_requested=lambda: False, statistics=lambda x: (
+        return design_search.score_inverse_candidate(*values, stop_requested=lambda: False, statistics=lambda x: (
             sum(x) / len(x), min(x), max(x)), **named)
 
-    request = InverseSearchRequest(stack, SEARCH_F, SEARCH_A, 'both', spread, mode, checkpoint, DesignGrid(stack), 5,
-                                   'band', 0., 40., True, target, dict(samples=16, seed=3))
-    return run_inverse_search(request, stop_requested=stop, progress=progress, score_candidate=score)
+    request = fits(InverseSearchRequest, layer_snapshot=stack, target_freqs=SEARCH_F, target_angles=SEARCH_A,
+                   wave_pol='both', uncertainty_cfg=spread, score_mode=mode, checkpoint=checkpoint,
+                   grid=DesignGrid(stack), top_n=5, target_freq_desc='band', a_start=0., a_stop=40.,
+                   vectorized=True, requirement_db=target, robust_setup=dict(samples=16, seed=3))
+    more = dict(score_candidate=score) if hasattr(design_search, 'score_inverse_candidate') else {}   # up to UPD-177
+    return run_inverse_search(request, stop_requested=stop, progress=progress, **more)
 
 
 with p.step('inverse design'):
@@ -594,7 +618,7 @@ with p.step('recipe searches'):
                     thickness_in=.12, performance_config=None, score_mode=MIX_SCORE_MODE_OPTIONS[0], search_seed=11,
                     lower=[0., 0.], upper=[1., 1.], max_evals=40, top_n=3, refine=True, prop_desc='eps and mu',
                     target_desc='8-12 GHz', numpy_available=True)
-        return run_mix_search(MixSearchRequest(**{**base, **changes}))
+        return run_mix_search(fits(MixSearchRequest, **{**base, **changes}))
 
     found, plots, message = recipes()
     p.value('recipe for target properties: share, error %, density', [found[0].fractions[1], found[0].score_db,
@@ -824,6 +848,22 @@ def press(button):
     p.pump(lambda: not gui.job_is_running(), what=button.text())
 
 
+def write(mode, setting, button, path):
+    """Compute a page and write its file. Up to UPD-177 Compute wrote it under the name on the page."""
+    if hasattr(gui, 'tolerance_workspace'):
+        enter(setting, path)
+        press(button)
+        return
+    before = sorted(p.work.rglob('*'))
+    press(button)
+    p.check(f'{mode} computes without writing a file', sorted(p.work.rglob('*')) == before)
+    action = gui.analysis_panels[mode].csv_action
+    p.check(f'{mode} can be exported', action.isEnabled())
+    p.files.append(path)
+    action.trigger()
+    p.pump(lambda: not gui.job_is_running(), what=f'the export of {mode}')
+
+
 def named(kind, text, parent=None):
     """The button or menu entry with this wording."""
     return next(w for w in (parent or gui).findChildren(kind) if w.text() == text)
@@ -939,13 +979,12 @@ with p.step('build a stack on the page'):
 
 with p.step('impedance page'):
     open_page('Impedance')
-    for setting, value in ((gui.f_start_var, 8), (gui.f_stop_var, 13), (gui.f_step_var, .625),
-                           (gui.output_var, p.work / 'coating.csv')):
+    for setting, value in ((gui.f_start_var, 8), (gui.f_stop_var, 13), (gui.f_step_var, .625)):
         enter(setting, value)
     gui.uncertainty_var.set(True)
     for setting, value in ((gui.unc_t_pct_var, 5), (gui.unc_eps_pct_var, 4), (gui.unc_mu_pct_var, 0)):
         enter(setting, value)
-    press(gui.compute_btn)
+    write('Impedance', gui.output_var, gui.compute_btn, p.work / 'coating.csv')
     p.text('impedance page: status', gui.status_label.text())
     impedance_file('impedance page', p.work / 'coating.csv', skin, F)
     panel = gui.analysis_panels['Impedance']
@@ -974,13 +1013,12 @@ with p.step('impedance page'):
           worst, 2e-2)
     panel.view.setCurrentText('Frequency curves')
     p.value('impedance page: band, coverage, worst, null, margin', numbers(panel.table, (2, 3, 4, 5, 7)))
-    p.text('impedance page: note', panel.note.text())
+    p.text('impedance page: note', (getattr(panel, 'note', None) or panel.notice).text())
     p.text('impedance page: run summary', panel.result.summary)
     p.text('uncertainty file: columns', read_csv(p.work / 'coating_uncertainty.csv')[1])
     p.check('the impedance can be attached to GHOST', home.attach_to_ghost_button.isEnabled())
     gui.backing_combo.setCurrentText('air')
-    enter(gui.output_var, p.work / 'open.csv')
-    press(gui.compute_btn)
+    write('Impedance', gui.output_var, gui.compute_btn, p.work / 'open.csv')
     panel.view.setCurrentText('Resistance')
     air = fields(F, 0., 'te', skin(F), 'air')[0]
     x, y = curves(panel.figure)['Nominal stack selected']
@@ -1041,12 +1079,12 @@ with p.step('off-angle page'):
     open_page('Off Angle')
     for setting, value in ((gui.angle_f_start_var, 4), (gui.angle_f_stop_var, 16), (gui.angle_f_step_var, 1.5),
                            (gui.angle_start_var, 0), (gui.angle_stop_var, 60), (gui.angle_step_var, 20),
-                           (gui.angle_output_var, p.work / 'tilt.csv'), (gui.angle_unc_t_pct_var, 5),
+                           (gui.angle_unc_t_pct_var, 5),
                            (gui.angle_unc_eps_pct_var, 0), (gui.angle_unc_mu_pct_var, 0)):
         enter(setting, value)
     gui.wave_pol_var.set('Both')
     gui.angle_uncertainty_var.set(True)
-    press(gui.angle_compute_btn)
+    write('Off Angle', gui.angle_output_var, gui.angle_compute_btn, p.work / 'tilt.csv')
     panel = gui.analysis_panels['Off Angle']
     pec = {pol: np.array([fields(WIDE, a, pol, skin(WIDE))[0] for a in TILTS]).T for pol in POLS}
     # Only thickness is uncertain, so its bounds are the extremes of nine steps between -5 and +5 %.
@@ -1129,7 +1167,7 @@ with p.step('off-angle page'):
 FIRST, LAST = (.165, .18, .195), (.11, .12, .13)
 with p.step('thickness page'):
     open_page('Thickness')
-    study = gui.tolerance_workspace
+    study = getattr(gui, 'thickness_tab', None) or gui.tolerance_workspace
     for key, value in dict(f_start=8, f_stop=13, f_step=.625, a_start=0, a_stop=40, a_step=40, target=-14).items():
         study.fields[key].setText(str(value))
     study.fields['polarization'].setCurrentText('Both')
@@ -1145,11 +1183,12 @@ with p.step('thickness page'):
     p.text('thickness page: passing cases', ', '.join(study.summary.item(row, 4).text() for row in range(3)))
     p.check('thickness page: passing cases', [study.summary.item(row, 4).text() for row in range(3)] ==
             [f'{(v <= -14).sum()} / {len(v)}' for v in peaks.values()])
-    p.text('thickness page: best and worst stacks', study.stack_details.text())
+    p.text('thickness page: best and worst stacks', study.stack_details.text() if hasattr(study, 'stack_details') else
+           '\n'.join(' | '.join(study.summary.item(row, c).text() for c in (0, 5, 6)) for row in range(3)))
     study.angle_choice.setCurrentIndex(2)              # 40 degrees; the first entry pools all angles
     study.pol_choice.setCurrentIndex(1)
     for index in range(3):
-        study.parameter_choice.setCurrentIndex(index + 1)
+        (study.parameter_choice if hasattr(study, 'parameter_choice') else study.panel_choice).setCurrentIndex(index + 1)
         ax = study.figure.axes[0]
         x, low, high = np.array([(x, *np.sort(v[v[:, 0] == x, 1])[[0, -1]]) for v in [
             ax.collections[0].get_paths()[0].vertices] for x in np.unique(v[:, 0])]).T
@@ -1208,7 +1247,8 @@ with p.step('inverse design page'):
                        options[i][0] + options[i][2], -gaps[i]] for i, row in zip(best, curve)])
     close('inverse page: gap, coverage, band, deepest, worst, thickness, margin', got, truth, 6e-3)
     p.text('inverse page: status', gui.inv_result_status.text())
-    p.text('inverse page: requirement', gui.inv_requirement_status.text())
+    if hasattr(gui, 'inv_requirement_status'):         # up to UPD-177
+        p.text('inverse page: requirement', gui.inv_requirement_status.text())
     p.text('inverse page: selected design', gui.inv_selected_description.text())
     drawn = curves(gui.inv_figure)
     p.value('inverse page: curves of the kept designs', [drawn[k][1] for k in sorted(drawn) if k.startswith('#')])
@@ -1251,11 +1291,12 @@ with p.step('verify and apply a design'):
                 0, POLS.index(worst['polarization']), 0, 0], 1e-9)
     checker.reject()
     table.setCurrentRow(1)
+    asked = len(p.dialogs)
     press(gui.inv_apply_btn)
     a, ohms, b = options[best[1]]
     close('applying the second design changes the stack', [gui.layers[0].thickness_in, gui.layers[1].sheet_resistance,
                                                            gui.layers[2].thickness_in], [a, ohms, b], 1e-12)
-    p.text('applied design', p.dialogs[-1])
+    p.text('applied design', '\n'.join(p.dialogs[asked:]) or gui.status_label.text())
 
 def component_answer(preset, amount, density):
     def fill(dialog):
@@ -1423,15 +1464,14 @@ with p.step('file converter window'):
 
 with p.step('project saved and reopened'):
     open_page('Impedance')
-    enter(gui.output_var, p.work / 'too far.csv')
+    gui.output_var.set(str(p.work / 'too far.csv'))
     press(gui.compute_btn)                             # the mixed layer has no data above 12 GHz
     p.check('a sweep past the data writes no file', not (p.work / 'too far.csv').exists())
     p.text('message for a sweep past the data', p.dialogs[-1])
     enter(gui.f_stop_var, 12)
     enter(gui.f_step_var, .5)
     gui.uncertainty_var.set(False)
-    enter(gui.output_var, p.work / 'before.csv')
-    press(gui.compute_btn)
+    write('Impedance', gui.output_var, gui.compute_btn, p.work / 'before.csv')
     p.files.append(p.work / 'skin.json')
     named(QAction, 'Save Project…').trigger()
     p.check('a saved project is clean', not gui.is_dirty())
@@ -1465,8 +1505,7 @@ with p.step('project saved and reopened'):
     p.check('reopening restores the recipe', gui.mix_components == recipe, gui.mix_components)
     lost = [name for name, var in settings.items() if var.get() != before[name]]
     p.check('reopening restores every setting', not lost and study.fields['target'].text() == '-14', lost)
-    enter(gui.output_var, p.work / 'after.csv')
-    press(gui.compute_btn)
+    write('Impedance', gui.output_var, gui.compute_btn, p.work / 'after.csv')
     p.check('the reopened project gives the same file', (p.work / 'after.csv').read_bytes() ==
             (p.work / 'before.csv').read_bytes())
     f = MIX_F
@@ -1484,8 +1523,7 @@ with p.step('hand-off to GHOST'):
     p.files.append(p.work / 'strip.geo')
     geometry.btn_load.click()
     (p.work / 'exports').mkdir()
-    enter(gui.output_var, p.work / 'exports' / 'coat.csv')
-    press(gui.compute_btn)
+    write('Impedance', gui.output_var, gui.compute_btn, p.work / 'exports' / 'coat.csv')
     home.attach_to_ghost_button.click()
     p.text('attaching to a geometry', p.dialogs[-1])
     p.text('GHOST impedance table', ' '.join(geometry.table_ibc.item(0, c).text() for c in range(2)))

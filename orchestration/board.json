@@ -2578,6 +2578,30 @@
       "next": "The change is being read, and the complete tests are running on Linux",
       "comment": 8152323422,
       "base": "0c288749b19048534e59caaf676a87bbe8191019"
+    },
+    {
+      "id": "UPD-179",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "ISAR and Composite images read the right level everywhere by default",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "3e7def0612ac0ae6feeb0b013cf075307fe9b24a",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8152688257,
+      "base": "b7f28a15b569fe5ec77cd28ad5489cbf8950e41a"
+    },
+    {
+      "id": "UPD-180",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Mask Cut takes ordinary sweeps and noisy data",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "0896f9d549369facb3d583cb8449ec336b70eb27",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8152689604,
+      "base": "b7f28a15b569fe5ec77cd28ad5489cbf8950e41a"
     }
   ],
   "waiting": [],
@@ -2862,7 +2886,9 @@
     8147534195,
     8148298417,
     8151543312,
-    8152323422
+    8152323422,
+    8152688257,
+    8152689604
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
