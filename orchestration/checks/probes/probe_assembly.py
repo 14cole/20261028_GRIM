@@ -774,11 +774,19 @@ def start_vehicle(mesh='body.stl'):
     choose(panel.coordinate_units, 'inches')
 
 
+def press(entry, button):
+    """An entry of the File menu, or the button of versions before UPD-186."""
+    if hasattr(panel, entry):
+        getattr(panel, entry).trigger()
+    else:
+        getattr(panel, button).click()
+
+
 def open_recipe(name):
     panel.clear_all()                       # opening over unsaved changes asks first
     settle()
     p.files.append(p.work / name)
-    panel.load_recipe_button.click()
+    press('open_vehicle_action', 'load_recipe_button')
     settle()
 
 
@@ -896,7 +904,7 @@ with p.step('a variant with a part off and fewer looks'):
 
 with p.step('save the recipe and open it again'):
     p.files.append(p.work / 'variant.assembly.json')
-    panel.save_recipe_as_button.click()
+    press('save_vehicle_as_action', 'save_recipe_as_button')
     settle()
     panel.clear_all()
     settle()

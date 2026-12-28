@@ -18,6 +18,7 @@ view       a vehicle whose files are missing is opened after another one: what t
 names      vehicles with odd names in the title, the menu, the files and the results
 drafts     more vehicles were left without saving than Recent shows; GRIM is closed
 sizes      the message with Find files… and the menu in narrow windows and all themes
+click      the File menu with the mouse and with the keyboard
 bare       the box "Bare metal: correct slanted looks" in the window that adds a line
 old        a vehicle that the version before saved (OLD=folder with one), or one that is made to look like it
 script     the saved vehicle without the window: validate, run, --json
@@ -861,7 +862,65 @@ def bare_186():
     panel._recipe_dirty = False
 
 
-ALL_186 = dict(bare=bare_186, rings=rings_186, sources=sources_186, old=old_186, script=script_186, walk=walk_186, forbidden=forbidden_186, large=large_186, random=random_186, other=other_186, failures=failures_186, offline=offline_186, view=view_186,
+def click_186():
+    """The File menu with the mouse: a click on File, on Recent, and on the first vehicle there; and with the keyboard."""
+    from PySide6.QtCore import QTimer
+    place = rocket_170('click')
+    menu_186(panel.save_vehicle_as_action, place / 'one.assembly.json')
+    menu_186(panel.save_vehicle_as_action, place / 'two.assembly.json')
+    if REAL:
+        in_front(window)
+    seen = {}
+
+    def on_recent():
+        menu = panel.file_button.menu()
+        seen['open'] = menu.isVisible()
+        seen['entries'] = [(each.text(), each.isEnabled()) for each in menu.actions() if not each.isSeparator()]
+        QTest.mouseMove(menu, menu.actionGeometry(panel.recent_menu.menuAction()).center())
+        QTest.mouseClick(menu, Qt.LeftButton, Qt.NoModifier, menu.actionGeometry(panel.recent_menu.menuAction()).center())
+        QTimer.singleShot(500, on_first)
+
+    def on_first():
+        seen['recent'] = [each.text() for each in panel.recent_menu.actions()], panel.recent_menu.isVisible()
+        if pictures_186:
+            pictures_186.mkdir(parents=True, exist_ok=True)
+            (panel.recent_menu if panel.recent_menu.isVisible() else panel.file_button.menu()).grab().save(str(pictures_186 / 'clicked.png'))
+        first = panel.recent_menu.actions()[0]
+        QTest.mouseClick(panel.recent_menu, Qt.LeftButton, Qt.NoModifier, panel.recent_menu.actionGeometry(first).center())
+        QTimer.singleShot(300, close)
+
+    def close():                                                    # nothing may stay open, whatever happened
+        for menu in (panel.recent_menu, panel.file_button.menu()):
+            if menu.isVisible():
+                seen.setdefault('stayed', []).append(menu.title()); menu.close()
+
+    QTimer.singleShot(500, on_recent)
+    QTest.mouseClick(panel.file_button, Qt.LeftButton)
+    p.pump(lambda: panel.vehicle_title.text() == 'Vehicle: one', 10, 'the vehicle that was clicked')
+    settle(); wait_160()
+    say(seen.get('open') and seen.get('recent') == (['one'], True) and 'stayed' not in seen and told_186()['title'] == 'Vehicle: one', f'with the mouse: {seen}, {told_186()}')
+
+    def by_keys():
+        menu = QApplication.activePopupWidget()
+        seen['keys'] = menu is panel.file_button.menu()
+        for key in (Qt.Key_Down, Qt.Key_Down, Qt.Key_Down, Qt.Key_Down, Qt.Key_Return):         # New, Open, Recent, Save
+            QTest.keyClick(menu, key)
+            seen.setdefault('at', []).append(menu.activeAction().text() if menu.activeAction() else '')
+        QTimer.singleShot(300, close)
+
+    check_part('Latch', False)
+    before = told_186()['title']
+    panel.file_button.setFocus()
+    QTimer.singleShot(500, by_keys)
+    QTest.keyClick(panel.file_button, Qt.Key_Space)
+    p.pump(lambda: panel.vehicle_title.text() == 'Vehicle: one', 10, 'the menu by the keyboard')
+    p.pump(lambda: not panel.file_button.menu().isVisible(), 2, 'the end of the menu')
+    settle(); wait_160()
+    say(before == 'Vehicle: one (not saved)' and seen.get('keys') and told_186()['title'] == 'Vehicle: one', f'with the keyboard, Save: {before!r}, then {told_186()}, {seen.get("keys")}, {seen.get("at")}')
+    say(not [part for part in panel.vehicle_parts() if part.name == 'Latch' and part.used], 'and it is saved as it is on the form')
+
+
+ALL_186 = dict(click=click_186, bare=bare_186, rings=rings_186, sources=sources_186, old=old_186, script=script_186, walk=walk_186, forbidden=forbidden_186, large=large_186, random=random_186, other=other_186, failures=failures_186, offline=offline_186, view=view_186,
                sizes=sizes_186, names=names_186, drafts=drafts_186)
 Box_186.question, Box_186.warning = answer_186('question'), answer_186('warning')
 for part_186 in mine_186:

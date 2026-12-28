@@ -76,11 +76,26 @@ def reference_176(place, off):
     from GRIM_Backend.assembly.headless import run_recipe
     from GRIM_Backend.assembly.recipe import write_feature_assembly_recipe
     recipe = place / 'for the script.assembly.json'
-    values = copy.deepcopy(panel.recipe_values_with_vehicle_placements(recipe))
+    if hasattr(panel, 'recipe_values_with_vehicle_placements'):
+        values, named = copy.deepcopy(panel.recipe_values_with_vehicle_placements(recipe)), dict(name='reference', variant='of the script')
+    else:                                       # since UPD-186 a vehicle has no name but that of its file
+        panel._pull_values()
+        values, named = copy.deepcopy(panel.model.values), {}
     values.output_grim = str(place / 'reference.grim')
-    write_feature_assembly_recipe(values, recipe, name='reference', variant='of the script')
+    write_feature_assembly_recipe(values, recipe, **named)
     run_recipe(str(recipe), acknowledge_warnings=True)
     return field_again(place / 'reference.grim')
+
+
+def other_vehicle_176(output):
+    """Since UPD-186 a build saves the vehicle too, and asks before it replaces the file of another one: that file, if there is one."""
+    if not hasattr(panel, '_vehicle_of'):
+        return []
+    own, recorded = panel._recipe_path, panel._recorded_output
+    file = output.with_name(output.stem + '.assembly.json')
+    if own is not None and (not recorded or key_176(Path(os.path.realpath(recorded))) == key_176(output) or key_176(Path(os.path.realpath(own))) == key_176(file)):
+        return []
+    return [file] if file.exists() else []
 
 
 def random_176(number):
@@ -106,7 +121,7 @@ def random_176(number):
     def build(answer=True, stop=False):
         path = target_176()
         needed = not (plan['checked'] and not (plan['built'] and key_176(path[0]) == key_176(plan['built'])))
-        there = [each for each in path if each.exists()]
+        there = [each for each in path if each.exists()] + other_vehicle_176(path[0])
         before = state(path)
         allowed = not needed and plan['path'] and key_176(plan['path']) == key_176(path[0]) and plan['guard'] != before
         checks_176.clear(); asked_176.clear(); answers_176[:] = [answer]

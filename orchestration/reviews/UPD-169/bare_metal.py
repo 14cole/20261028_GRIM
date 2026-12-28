@@ -45,7 +45,7 @@ if sys.argv[1] == 'save':
         vehicle_169 = headless.Vehicle(place_169 / 'rocket.grim', place_169 / 'rocket.stl', name=name_169)
         vehicle_169.add_line(place_169 / 'seam.grim', place_169 / 'seam.csv', name='seam', mirror=given_169.get('mirror', False),
                              flip_drawing=given_169.get('flip_drawing', False), correct_slant=given_169.get('slant_correction', False))
-        vehicle_169.values.line_response_settings['seam'].update(given_169)
+        vehicle_169.values.line_response_settings.setdefault('seam', {}).update(given_169)
         vehicle_169.save(place_169 / 'kept.assembly.json', output=place_169 / 'kept.grim')
         done_169 = headless.run_recipe(place_169 / 'kept.assembly.json', acknowledge_warnings=True)
         (place_169 / 'said.json').write_text(json.dumps(dict(settings=vehicle_169.values.line_response_settings['seam'],
@@ -279,7 +279,7 @@ def typed_():
     vehicle.add_3d_part(D / 'the example/fastener.grim', D / 'the example/fastener.csv')
     for name in ('seam', 'other'):
         vehicle.add_line(D / f'the example/{name}.grim', D / f'the example/{name}.csv')
-    vehicle.values.line_response_settings['seam'].update(stored())
+    vehicle.values.line_response_settings.setdefault('seam', {}).update(stored())
     vehicle.build(D / 'script 90.grim', acknowledge_warnings=True)
     say(np.array_equal(amplitude_169(D / 'typed.grim'), amplitude_169(D / 'script 90.grim')), 'the result is that of a script with 90')
 
