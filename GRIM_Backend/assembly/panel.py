@@ -361,6 +361,13 @@ if GUI_AVAILABLE:
             self.editing_finished.emit()
 
 
+    class _InchesBox(NoWheelDoubleSpinBox):
+        """A length that is kept as it is and shown with four decimals at most."""
+
+        def textFromValue(self, value: float) -> str:
+            return f"{value:.4f}".rstrip("0").rstrip(".")
+
+
     from GRIM_Backend.assembly.workflow import AssemblyWorkflowMixin
 
     class _ResponseModelDialog(QDialog):
@@ -1034,14 +1041,6 @@ if GUI_AVAILABLE:
                 "-90: azimuth 0 of the file is at the mesh's +y axis."
             )
             body_form.addRow("Turned from mesh (deg):", self.body_turn)
-            self.body_preview_help = QLabel(
-                "Body preview: selected mesh, or the base file's embedded BoR. "
-                "A 3-D base without embedded geometry needs its matching mesh.",
-                body_group,
-            )
-            self.body_preview_help.setWordWrap(True)
-            self.body_preview_help.setObjectName("featureHint")
-            body_form.addRow(self.body_preview_help)
             body_content_layout.addStretch(1)
 
             feature_group = QWidget(review_content)
@@ -1076,7 +1075,7 @@ if GUI_AVAILABLE:
             advanced_form = QFormLayout(advanced)
             advanced_form.setContentsMargins(0, 0, 0, 0)
             advanced_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
-            self.skin_tol = NoWheelDoubleSpinBox(advanced)
+            self.skin_tol = _InchesBox(advanced)
             self.skin_tol.setDecimals(12)
             # Round down at the displayed precision to stay within the 0.1 m
             # physical limit when the maximum is converted back to SI.
@@ -1787,7 +1786,6 @@ if GUI_AVAILABLE:
             )
             for control in (self.surface_units, self.surface_dimensions_label):
                 self.body_form.setRowVisible(control, bool(values.surface_mesh))
-            self.body_preview_help.setText(base_preflight.summary)
             self.body_response_summary.setToolTip(
                 response_summary(values.base_grim, base_dir=values.base_dir)
                 if values.base_grim else ""

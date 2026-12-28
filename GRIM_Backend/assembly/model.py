@@ -998,25 +998,11 @@ def _preflight_base_grim_zip(
             keys,
         )
     embedded_bor = bool(has_rho and has_z and has_requested_grid)
-    if embedded_bor:
-        summary = (
-            "This file holds its body shape, so no mesh is needed."
-        )
-    elif has_rho and has_z:
-        summary = (
-            "The body profile in this file lacks the requested radar-grid record; provide a "
-            "matching surface mesh or solve the body again."
-        )
-    else:
-        summary = (
-            "This file holds no body shape. Choose its surface mesh to place "
-            "points and lines on it."
-        )
     return BaseGrimPreflight(
         True,
         embedded_bor,
         not embedded_bor,
-        summary,
+        "",
         keys,
         azimuth_count=int(axis_counts.get("azimuths", 0)),
         elevation_count=int(axis_counts.get("elevations", 0)),
@@ -1914,7 +1900,7 @@ class FeatureAssemblyFormModel:
             values.skin_phase_tol_deg, "Skin phase tolerance"
         )
         if skin > 0.1:
-            raise ValueError("Skin distance tolerance must not exceed 3.93700787402 in.")
+            raise ValueError("Skin distance tolerance must not exceed 3.937 in.")
         if not 0.0 < phase <= 90.0:
             raise ValueError(
                 "Skin phase tolerance must be above 0 and at most 90 degrees."

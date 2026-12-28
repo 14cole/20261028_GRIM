@@ -1133,21 +1133,17 @@ follows the CSV head-to-tail order and `+b = +t × +n` identifies the coupon's
 signed across-gap axis. Reversing line order is therefore a physical change for
 an asymmetric response, not merely a display change.
 
-The viewer's **Display** controls can show axis ticks in meters,
-inches, millimeters, or feet without changing the meter-valued CAD data. The body can be
-drawn as **Solid**, **Solid + edges**, or **Wireframe**, with adjustable
-opacity. **Preview facet detail** limits Matplotlib to 4,000 (Fast), 12,000
-(Balanced), or 30,000 (High) sampled display facets. With **Faster rotation**
-enabled, a body temporarily uses the Fast proxy while it is dragged and then
-returns to the selected detail. A line below the controls reports displayed versus
-source facet counts.
+The viewer's **Display** menu sets the camera, the units of the axes (inches,
+feet, millimeters or meters), and how the body is drawn: **Solid**,
+**Solid + edges** or **Wireframe**. **Arrows** adds the ones described above.
+A body of more than 30,000 facets is drawn with that many, and a wireframe with
+4,000 while it is dragged.
 
 The eyes in the parts list hide parts in the 3-D view only. They do not include or
 exclude a feature from the electromagnetic assembly; that membership is controlled
 only by **Use** in the parts list. A body mesh used for shadowing is likewise kept at full
-physics resolution even if its display is sampled or decimated. Display units, body
-style, opacity, facet detail, and faster rotation never reinterpret an input
-CSV/STL or modify placement validation, shadowing, or the assembled RCS.
+physics resolution even if it is drawn with fewer facets. Nothing under **Display**
+changes an input, the placement checks, shadowing, or the assembled RCS.
 
 A 3-D part at points requires compatible 3-D feature-minus-skin channels (VV, HH, and
 reciprocal cross-polarization), at all azimuths. Line datasets require the TE and TM
