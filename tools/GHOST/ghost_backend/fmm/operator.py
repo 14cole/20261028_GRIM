@@ -14,7 +14,7 @@ import numpy as np
 from ghost_backend.execution.memory_budget import register
 from ghost_backend.fmm import passes
 from ghost_backend.fmm.factor import factored
-from ghost_backend.fmm.integrity import Seal, Stamps
+from ghost_backend.fmm.integrity import COARSE, Seal, Stamps
 
 
 class FMMOperator:
@@ -28,13 +28,14 @@ class FMMOperator:
     comparison = near_error = None      # results of integrity.py
     near_check_seconds = 0.
 
-    def __init__(self, oracle, coordinates, media, near, expansions, leaves, side, pool, *, stamps=None, slack=1.):
+    def __init__(self, oracle, coordinates, media, near, expansions, leaves, side, pool, *, stamps=None, width=2):
         """``near``: [(leaf, column ranges, block)]. ``expansions`` and its ``leaves``' matrices serve every
-        polarization, of which this is number ``side``. ``slack``: see ``integrity.COARSE``."""
+        polarization, of which this is number ``side``. ``width``: nodes per element."""
         started = time.perf_counter()
         self.oracle, self.coordinates, self.media, self.n = oracle, coordinates, media, oracle.n
         self.evidence = {}
-        self.tree, self.order, self.near, self.pool, self.slack = expansions.tree, expansions.tree.order, near, pool, slack
+        self.tree, self.order, self.near, self.pool = expansions.tree, expansions.tree.order, near, pool
+        self.width, self.slack = width, 1. if width == 2 else COARSE
         self.programs, self.spectra = {}, {}
         stamps = stamps or Stamps()
         self.up, self.down, self.m2l, self.media_slices, self.sizes = [], [], [], [], [0, 0]

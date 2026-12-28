@@ -45,12 +45,20 @@ GROUP = 16                  # neighboring leaves share an oracle call, which has
 WIDTH = 64                  # rows or columns per FMM product
 LARGE = 8192                # bytes from which the compiled checksum is used
 PIECE = 8192                # unknowns per oracle call for whole rows and columns
-# Limits for a row's errors over the norm. The sum is what GHOST limits for Compressed. The
-# root-sum-square is what rounding with random signs amounts to, so it can be far stricter.
-SUM_LIMIT, SQUARE_LIMIT = 1e-11, 2e-12
-# GHOST integrates quadratic and cubic elements to about 4e-11 of a row's largest coefficient,
-# and ``fmm_nearfield.c`` to 1e-13. Comparing the two needs limits this many times wider. So do the rows at
-# joints and free ends for every order: GHOST's floor under distances costs digits on elements of a few nm.
+# Limits for the sum of a row's errors over the norm, and for their root-sum-square. Rounding has random
+# signs and adds up like the second, which can therefore be far stricter. Both mostly have to allow for GHOST's
+# own coefficients. Where the two evaluations differ most, integrals to 13 and more digits side with the FMM:
+#   - In TE, coefficients between distant places of a free-standing sheet lose digits by cancellation. Their
+#     errors add up over the length of a sheet, to 1e-11 for 27,000 unknowns and 2.7e-11 for 55,000.
+SUM_LIMIT, SQUARE_LIMIT = 1e-10, 2e-12
+#   - GHOST integrates quadratic and cubic elements to about 4e-11 of a row's largest coefficient, and
+#     ``fmm_nearfield.c`` to 1e-13. The root-sum-square is up to 2.7e-10 for a free-standing sheet in TE.
+CURVED = 5e-10, 5e-10
+#   - At joints and free ends, GHOST's floor under distances costs digits on elements of a few nm, for every order.
+#     On the short elements around them, the rounding of coordinates shows: 1e-11 at 10 m from the origin.
+JOINTS = 5e-10, 1e-10
+# For the same reasons, the solutions of quadratic and cubic elements get a limit this many times wider on
+# GHOST's exact rows.
 COARSE = 50.
 # Both evaluations of ``fmm_nearfield.c`` agree to 3e-13 of a row's and column's scale, on every shape tried.
 NEAR_LIMIT = 1e-11
@@ -280,9 +288,9 @@ def _unit(n, ids):
 
 
 def acceptable(comparison):
-    slack = comparison['slack']
-    return (comparison['row_error'] <= SUM_LIMIT*slack and comparison['row_error_scaled'] <= SUM_LIMIT*slack
-            and comparison['row_noise'] <= SQUARE_LIMIT*slack and comparison['row_noise_scaled'] <= SQUARE_LIMIT*slack)
+    total, square = comparison['limits']                    # a NaN fails each of these
+    return (comparison['row_error'] <= total and comparison['row_error_scaled'] <= total
+            and comparison['row_noise'] <= square and comparison['row_noise_scaled'] <= square)
 
 
 def compare(operators, oracle, seed=None, enforce=True):
@@ -322,10 +330,11 @@ def compare(operators, oracle, seed=None, enforce=True):
         inside = drawn[(drawn >= tree.start[leaf]) & (drawn < tree.stop[leaf])]
         return len(inside) and all(m.tests[inside].any() or not m.tests[tree.start[leaf]:tree.stop[leaf]].any() for m in every)
     sources = getattr(oracle, 'oracles', (oracle,))
-    joints, odd = (np.unique(np.concatenate([special(source, first.coordinates, changes) for source in sources]))
-                   for changes in (False, True))
-    trust = np.ones(n)
-    trust[joints] = first.slack/COARSE
+    joints, odd = (np.unique(np.concatenate([special(source, first.coordinates, loose) for source in sources]))
+                   for loose in (True, False))
+    limits = (SUM_LIMIT, SQUARE_LIMIT) if first.width == 2 else CURVED
+    trust = np.ones((2, n))             # for the sum of a row's errors, and for their root-sum-square
+    trust[:, joints] = np.minimum(1., np.divide(limits, JOINTS))[:, None]
     if len(odd) > SPECIAL:
         odd = rng.choice(odd, SPECIAL, replace=False)
     position = np.empty(n, int)
@@ -372,37 +381,36 @@ def compare(operators, oracle, seed=None, enforce=True):
         scaled_norm = float(np.maximum(scales.scaled_norm, ((size/scales.column).sum(1)/scales.row[rows]).max()))
         worst = dict(row_error=0., row_error_scaled=0., row_noise=0., row_noise_scaled=0.)
 
-        def record(error, row_scale, column_scale, total=True):
+        def record(error, row_scale, column_scale, trust):
             """Largest sum and root-sum-square of the errors seen in a row, as they are and equilibrated.
 
             Nothing is scaled up from a sample to the whole row. A few harmless coefficients
             stand out by a factor of 1,000, so scaling would reject good operators at random.
             """
             for suffix, e, size in (('', error, norm), ('_scaled', error/column_scale/row_scale, scaled_norm)):
-                for name, value in (('row_error', e.sum(1).max() if total else 0.), ('row_noise', np.sqrt((e*e).sum(1).max()))):
+                for name, values, weight in zip(('row_error', 'row_noise'), (e.sum(1), np.sqrt((e*e).sum(1))), trust):
                     # Unlike max(), np.maximum keeps a NaN, so that it fails the limits below.
-                    worst[name+suffix] = float(np.maximum(worst[name+suffix], value/size))
+                    worst[name+suffix] = float(np.maximum(worst[name+suffix], (values*weight).max()/size))
         # Neighboring leaves share one product: their rows are added with random signs, so
         # an error in any of them shows in the sum at its full size. So does the rounding of
         # all of them, which only the root-sum-square leaves small.
         mixed = np.zeros((n, len(groups)), complex)
-        signs = [rng.choice((-1., 1.), len(chosen))*trust[chosen]/scales.row[chosen] for chosen, _ in groups]
+        signs = [rng.choice((-1., 1.), len(chosen))*trust[1, chosen]/scales.row[chosen] for chosen, _ in groups]
         for j, ((chosen, _), sign) in enumerate(zip(groups, signs)):
             mixed[chosen, j] = sign
         probes = np.concatenate((_unit(n, rows), mixed), axis=1)
         found = np.concatenate([f.adjoint(probes[:, s:s+WIDTH]).conj() for s in range(0, probes.shape[1], WIDTH)], axis=1)
-        record(abs(found[:, :len(rows)].T-exact)*trust[rows][:, None], scales.row[rows][:, None], scales.column)
+        record(abs(found[:, :len(rows)].T-exact), scales.row[rows][:, None], scales.column, trust[:, rows])
         for j, ((chosen, across), sign, value) in enumerate(zip(groups, signs, blocks)):
             largest = scales.row[chosen].max()
             error = abs(found[order[across], len(rows)+j]-sign @ value[side])*largest
-            record(error[None], largest, scales.column[order[across]], total=False)
+            record(error[None], largest, scales.column[order[across]], (0., 1.))
         for start in range(0, len(columns), WIDTH):
             part = columns[start:start+WIDTH]
-            record(abs(f @ _unit(n, part)-tall[side][:, start:start+WIDTH])*trust[:, None],
-                   scales.row[:, None], scales.column[part])
+            record(abs(f @ _unit(n, part)-tall[side][:, start:start+WIDTH]), scales.row[:, None], scales.column[part], trust)
         f.sample, f.exact = rows, exact
         f.comparison = dict(seed=seed, rows=len(rows), columns=len(columns), leaves=len(leaves),
-                            leaf_rows=sum(len(g[0]) for g in groups), slack=f.slack, **worst)
+                            leaf_rows=sum(len(g[0]) for g in groups), limits=limits, **worst)
     seconds = time.perf_counter()-started
     for f in operators:
         c = f.comparison
