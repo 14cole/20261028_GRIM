@@ -65,7 +65,7 @@ The badge at the top left says whether the points and lines are on the surface. 
 build it says that all placements were checked: their distance to the surface, their outward
 directions and their responses.
 
-**Display → Show orientation frames** adds arrows:
+**Display** has the camera, the units, how the body is drawn, and **Arrows**:
 
 | Color | Direction |
 | --- | --- |

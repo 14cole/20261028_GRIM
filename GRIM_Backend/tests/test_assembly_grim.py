@@ -8,7 +8,6 @@ import io
 import json
 import os
 from pathlib import Path
-import re
 import runpy
 import shutil
 import sys
@@ -29,7 +28,7 @@ try:
     from PySide6.QtGui import QDragEnterEvent, QDropEvent, QFontDatabase, QFontMetrics, QWheelEvent
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
-        QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QLabel, QMessageBox,
+        QAbstractButton, QAbstractSpinBox, QApplication, QComboBox, QDialog, QFileDialog, QLabel, QMenu, QMessageBox,
         QPushButton, QToolButton, QWidget,
     )
     from GRIM_Backend.assembly import (
@@ -753,15 +752,13 @@ class ScenePicking(unittest.TestCase):
             point_placement_ids={"rivet": ("r1", "r2")},
             line_paths_cad_m={"gap": {"left": np.array([[-0.1, -0.9, 0.1], [-0.1, 0.0, 0.1]]),
                                       "right": np.array([[0.1, -0.9, 0.1], [0.1, 0.0, 0.1]])}})
-        for orthographic in (True, False):
-            canvas.set_projection_mode(orthographic)
-            for elevation in (85, -85):
-                canvas.axes.view_init(elev=elevation, azim=-90)
-                self.assertEqual(pick([0.6, 0, 0.61]), ("point", "rivet", "r1"))
-                self.assertEqual(pick([0.0, 0.3, 0.1]), ("point", "rivet", "r2"))
-                self.assertEqual(pick([0.1, -0.7, 0.1]), ("line", "gap", "right"))
-                self.assertEqual(pick([0.0, -0.8, 0.1]), ("body", "", ""))
-                self.assertIsNone(pick([0.9, 0.9, 0.0]))
+        for elevation in (85, -85):
+            canvas.axes.view_init(elev=elevation, azim=-90)
+            self.assertEqual(pick([0.6, 0, 0.61]), ("point", "rivet", "r1"))
+            self.assertEqual(pick([0.0, 0.3, 0.1]), ("point", "rivet", "r2"))
+            self.assertEqual(pick([0.1, -0.7, 0.1]), ("line", "gap", "right"))
+            self.assertEqual(pick([0.0, -0.8, 0.1]), ("body", "", ""))
+            self.assertIsNone(pick([0.9, 0.9, 0.0]))
         # A click may miss a point by a few pixels, and a hidden part is not there.
         canvas.axes.view_init(elev=85, azim=-90)
         reach = 8.0 * canvas.device_pixel_ratio
@@ -780,7 +777,6 @@ class ScenePicking(unittest.TestCase):
                 point_placement_ids={"rivet": names},
                 line_paths_cad_m={"gap": {name: np.array([[-0.1, -0.9, z], [-0.1, 0.0, z]])
                                           for name, z in zip(names, sides)}})
-            canvas.set_projection_mode(True)
             for elevation, front in ((90, "upper"), (-90, "lower")):
                 with self.subTest(csv=names, seen_from=elevation):
                     canvas.axes.view_init(elev=elevation, azim=-90)
@@ -797,18 +793,14 @@ class ScenePicking(unittest.TestCase):
 
         spot = np.mean(canvas._limits(), axis=1) + [0.15, -0.6, 0.0]
         fitted = canvas._limits()
-        for orthographic in (True, False):
-            canvas.set_projection_mode(orthographic)
-            x, y, _depth = on_screen(canvas.axes, [spot])[0]
-            before = canvas._limits()
-            turn(2, (x, y))
-            now = canvas._limits()
-            np.testing.assert_allclose(np.ptp(now, axis=1), 0.85**2 * np.ptp(before, axis=1), rtol=1e-9)
-            if orthographic:  # there, depth does not move a spot on the screen
-                # (the event itself carries whole pixels)
-                np.testing.assert_allclose(on_screen(canvas.axes, [spot])[0, :2], [x, y], atol=0.5)
-            turn(-2, (x, y))
-            np.testing.assert_allclose(canvas._limits(), before, atol=1e-9)
+        x, y, _depth = on_screen(canvas.axes, [spot])[0]
+        turn(2, (x, y))
+        now = canvas._limits()
+        np.testing.assert_allclose(np.ptp(now, axis=1), 0.85**2 * np.ptp(fitted, axis=1), rtol=1e-9)
+        # (the event itself carries whole pixels)
+        np.testing.assert_allclose(on_screen(canvas.axes, [spot])[0, :2], [x, y], atol=0.5)
+        turn(-2, (x, y))
+        np.testing.assert_allclose(canvas._limits(), fitted, atol=1e-9)
         # It stops before the view turns into nothing.
         for steps, low, high in ((4, 1e-5, 1e-2), (-4, 10, 200)):
             for _ in range(60):
@@ -884,7 +876,7 @@ class ScenePicking(unittest.TestCase):
         self.assertFalse(faint("lines/gap").any() or faint("points/rivet").any())
 
     def test_the_theme_that_is_in_use_decides_the_colors_of_the_scene(self):
-        """The arrows, their key, and the mark on the drawing's right side."""
+        """The arrows, and the mark on the drawing's right side."""
         from matplotlib.colors import to_hex
         from GRIM_Backend.ui.palette import APPLICATION_PALETTES
         up = np.array([0.0, 0.0, 1.0])
@@ -903,17 +895,9 @@ class ScenePicking(unittest.TestCase):
                 arrows = [to_hex(artist.get_edgecolor()[0]) for part in ("points/rivet", "lines/gap")
                           for artist in canvas._artists[f"feature-assembly/{part}"][1:]]
                 self.assertEqual(len(arrows), 5)
-                key = re.findall(r'<span style="color:(#\w+)">(.)</span>&nbsp;([^&]+)', workspace.lbl_legend.text())
-                self.assertEqual([word for _color, _symbol, word in key],
-                                 ["Body", "Points", "Lines", "Normals", "Point +x", "Line +t", "Line +b"])
-                shades = {word: color for color, _symbol, word in key}
-                self.assertEqual(arrows, [shades[word] for word in (
-                    "Normals", "Point +x", "Normals", "Line +t", "Line +b")])
-                # Only the symbols have a color of their own.
-                self.assertNotRegex(re.sub(r"<span[^>]*>.</span>", "", workspace.lbl_legend.text()), "[<#]")
                 table.set_lines([("gap", [[0, 0, 0], [0, 1, 0]], [[0, 0, 1]] * 2)], "inches")
                 mark = table.horizontalHeaderItem(3).icon().pixmap(12, 12).toImage().pixelColor(6, 6).name()
-                self.assertEqual(mark, shades["Line +b"])
+                self.assertEqual(mark, arrows[4])       # the arrow across the line
                 for color in arrows:
                     self.assertEqual(response_comparison._readable(color, palette["panel_bg"], 4.5), color)
 
@@ -942,7 +926,7 @@ class ScenePicking(unittest.TestCase):
         self.assertEqual((skin.smooth, body.display_count), (False, full))
         mouse("button_release_event", 40, button=1)
         self.assertEqual((skin.smooth, len(clicks)), (True, 1))
-        # Fewer triangles are chosen in Display. They too leave no holes.
+        # Fewer triangles are drawn while it is dragged as a wireframe. They too leave no holes.
         canvas.model.set_surface_detail("feature-assembly/body", 4000)
         self.assertTrue(2000 < body.display_count <= 4000, body.display_count)
         self.assertGreater(np.mean(body.style["closed"]), 0.95)
@@ -3750,6 +3734,7 @@ class PanelGuidance(BuildFiles):
             body = next(row for row in self.table() if row[0] == "Body")
             self.assertEqual([body[index] for index in (1, 3, 4)], [
                 f"{decibels(value):.1f}" for value in (quarter.max(), quarter.mean(), np.median(quarter))])
+        self.assertEqual(results.status.text(), "")
         # Typing a range leaves the named ones; a range without angles says so.
         results.range_from.setValue(31.0)
         results.range_to.setValue(59.0)
@@ -4392,11 +4377,47 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(self.canvas.display_units, "Inches")
         self.units(self.panel.coordinate_units, "millimeters")
         self.assertEqual(self.canvas.display_units, "Millimeters")
-        combo = self.workspace.cmb_display_units
-        combo.setCurrentIndex(combo.findData("Feet"))
-        combo.activated.emit(combo.currentIndex())
+        choices = {action.data(): action for action in self.workspace.unit_choices.actions()}
+        self.assertEqual([name for name, action in choices.items() if action.isChecked()], ["Millimeters"])
+        choices["Feet"].trigger()
         self.units(self.panel.coordinate_units, "meters")
         self.assertEqual(self.canvas.display_units, "Feet")
+        self.assertTrue(choices["Feet"].isChecked())
+
+    def test_the_display_menu_changes_how_the_vehicle_is_drawn(self):
+        self.body_and_mesh()
+        menu, canvas = self.workspace.btn_display_options.menu(), self.canvas
+        self.assertEqual([action.text() for action in menu.actions()], ["Camera", "Units", "Body", "Arrows"])
+        camera, units, body = ({action.text(): action for action in submenu.actions()}
+                               for submenu in menu.findChildren(QMenu))
+        surface = canvas.model.group("feature-assembly/body")
+        for entries, first in ((units, "Inches (in)"), (body, "Solid")):
+            self.assertEqual([name for name, action in entries.items() if action.isChecked()], [first])
+        canvas.axes.view_init(elev=10.0, azim=10.0)
+        for _twice in range(2):                 # also after the view was turned by hand
+            camera["From +z (x\u2013y)"].trigger()
+            self.assertEqual((canvas.axes.elev, canvas.axes.azim), (90.0, -90.0))
+            canvas.axes.view_init(elev=10.0, azim=10.0)
+        units["Meters (m)"].trigger()
+        self.assertEqual((canvas.display_units, canvas.axes.get_xlabel()), ("Meters", "x (m)"))
+        body["Wireframe"].trigger()
+        self.assertEqual(surface.style["render_mode"], "Wireframe")
+        self.panel._schedule_geometry_preview()
+        self.wait()                             # a view that is drawn anew keeps it
+        self.assertEqual(canvas.model.group("feature-assembly/body").style["render_mode"], "Wireframe")
+        self.assertFalse(canvas._orientation_vectors_visible)
+        self.workspace.act_arrows.trigger()
+        self.assertTrue(canvas._orientation_vectors_visible)
+
+    def test_the_skin_distance_is_kept_exactly_and_shown_short(self):
+        box = self.panel.skin_tol
+        self.assertEqual(box.text(), "0.0394 in")
+        self.assertAlmostEqual(box.value() * 0.0254, 1.0e-3, places=13)
+        for typed, value, shown in (("0.02", 0.02, "0.02 in"), ("1", 1.0, "1 in"), ("0", 0.0, "0 in")):
+            box.lineEdit().selectAll()
+            QTest.keyClicks(box.lineEdit(), typed)
+            QTest.keyClick(box, Qt.Key.Key_Return)
+            self.assertEqual((box.value(), box.text()), (value, shown))
 
 
 if __name__ == "__main__":
