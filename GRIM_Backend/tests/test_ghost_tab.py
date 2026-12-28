@@ -8,6 +8,7 @@ import numpy as np
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 
+from GRIM_Backend.ui.palette import APPLICATION_PALETTES
 from test_plot_window import WindowTestCase
 
 ROD = "\n".join(("Title: rod", "Segment: skin 2", "properties: 2 0 0 0 0", *(
@@ -99,6 +100,20 @@ class GhostTab(WindowTestCase):
                 self.assertEqual((geometry.loaded_path, [Path(file) for file in taken]), (str(self.geometry), [result]),
                                  "each file of one drop goes to its place")
         self.assertNotIn("file:", self.page.edit_output.text() + self.page.edit_freq_start.text())
+
+    def test_every_plot_button_can_be_seen_in_a_narrow_window(self):
+        geometry = self.ghost.geometry_tab
+        self.ghost.setCurrentWidget(geometry)
+        self.window.resize(1280, 650)
+        buttons = [action for action in geometry.toolbar.actions() if action.text()]
+        self.assertEqual([action.text() for action in buttons], ["Home", "Back", "Forward", "Pan", "Zoom", "Save"])
+        for name in APPLICATION_PALETTES:
+            self.window._apply_application_palette(name)
+            self.settle()
+            with self.subTest(theme=name):
+                self.assertEqual(self.window.width(), 1280)
+                self.assertEqual([action.text() for action in buttons
+                                  if not geometry.toolbar.widgetForAction(action).isVisible()], [])
 
     def test_the_entries_stay_with_the_settings_of_the_window(self):
         self.page.edit_freq_stop.setText("7")

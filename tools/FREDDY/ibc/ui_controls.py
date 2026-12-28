@@ -6,7 +6,7 @@ from typing import Callable
 from .plot import fixed_color_limits, format_readout
 
 try:
-    from PySide6.QtCore import QObject, QPointF, QRectF, QSignalBlocker, Qt, QTimer, Signal
+    from PySide6.QtCore import QObject, QPointF, QRectF, QSignalBlocker, QSize, Qt, QTimer, Signal
     from PySide6.QtGui import QAction, QColor, QFont, QPainter, QPen
     from PySide6.QtWidgets import (
         QApplication,
@@ -41,7 +41,7 @@ except Exception:  # pragma: no cover - lets the module import without a GUI too
     QT_AVAILABLE = False
     # Minimal fallbacks so module-level class definitions still import; main() raises
     # a friendly error and any GUI use fails loudly at call time.
-    QObject = QWidget = QMainWindow = QDialog = object  # type: ignore[assignment,misc]
+    QObject = QWidget = QMainWindow = QDialog = QToolButton = QLabel = object  # type: ignore[assignment,misc]
 
     def Signal(*_args: object, **_kwargs: object) -> None:  # type: ignore[misc]
         return None
@@ -56,6 +56,22 @@ def accept_as_copy(event) -> None:
     """
     event.setDropAction(Qt.DropAction.CopyAction)
     event.setAccepted(event.dropAction() != Qt.DropAction.MoveAction)
+
+
+class ElidedLabel(QLabel):
+    """One-line label that leaves out its middle, keeping the trailing values,
+    instead of widening its row. Its tooltip then has the whole text."""
+
+    def minimumSizeHint(self):
+        return QSize(0, super().minimumSizeHint().height())
+
+    def paintEvent(self, _event):
+        rect = self.contentsRect()
+        text = self.fontMetrics().elidedText(self.text(), Qt.ElideMiddle, rect.width())
+        self.setToolTip(self.text() if text != self.text() else '')
+        painter = QPainter(self)
+        self.style().drawItemText(painter, rect, self.alignment(), self.palette(), self.isEnabled(), text, self.foregroundRole())
+        painter.end()
 
 
 class StringVar(QObject):
@@ -222,10 +238,6 @@ class _MessageBox:
                                if isinstance(w, QMainWindow) and w.isVisible()), None)
 
     @staticmethod
-    def showinfo(title: str = "", message: str = "", **kw: object) -> None:
-        QMessageBox.information(_MessageBox._parent(kw), str(title), str(message))
-
-    @staticmethod
     def showwarning(title: str = "", message: str = "", **kw: object) -> None:
         QMessageBox.warning(_MessageBox._parent(kw), str(title), str(message))
 
@@ -258,11 +270,16 @@ class _FileDialog:
     @staticmethod
     def asksaveasfilename(**kw: object) -> str:
         path, _ = QFileDialog.getSaveFileName(
-            kw.get("parent"), str(kw.get("title", "")), "", _qt_filter(kw.get("filetypes"))
+            kw.get("parent"), str(kw.get("title", "")), str(kw.get("initialfile", "")),
+            _qt_filter(kw.get("filetypes"))
         )
         ext = str(kw.get("defaultextension", ""))
         if path and ext and not os.path.splitext(path)[1]:
             path = path + ext
+            # The window has asked about the name without its ending.
+            if os.path.exists(path) and not _MessageBox.askyesno(
+                    "Replace file?", f"{path} already exists. Replace it?", parent=kw.get("parent")):
+                return ""
         return path
 
     @staticmethod
@@ -295,11 +312,7 @@ class ColorScaleControls(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         self.label = QLabel("Color scale")
         self.auto = QCheckBox("Auto")
-        self.auto.setToolTip(
-            "Clear Auto to fix this map's color limits. Fixed limits are kept for later "
-            "runs and saved with the project, so maps of different stacks share one "
-            "scale. Colorbar arrows mark values clipped to the limits."
-        )
+        self.auto.setToolTip("Clear to fix the limits for later runs too")
         self.low = QLineEdit()
         self.high = QLineEdit()
         layout.addWidget(self.label)
@@ -375,3 +388,81 @@ class ColorScaleControls(QWidget):
         if [format_readout(v) for v in limits] != [format_readout(v) for v in stored]:
             self.limits[self._key] = limits
             self.changed.emit()
+
+
+class CollapsibleFrame(QWidget):
+    """A section with a clickable header that shows/hides its body."""
+
+    def __init__(
+        self,
+        text: str,
+        *,
+        expanded: bool = True,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self._text = text
+        self._expanded = expanded
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        self._header = QToolButton()
+        self._header.setObjectName("CollapsibleHeader")
+        self._header.setCursor(Qt.PointingHandCursor)
+        self._header.setToolButtonStyle(Qt.ToolButtonTextOnly)
+        self._header.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self._header.clicked.connect(self.toggle)
+        outer.addWidget(self._header)
+
+        separator = QFrame()
+        separator.setFrameShape(QFrame.HLine)
+        separator.setFrameShadow(QFrame.Sunken)
+        outer.addWidget(separator)
+
+        self.body = QWidget()
+        outer.addWidget(self.body)
+
+        self._refresh_label()
+        self.body.setVisible(expanded)
+
+    def _refresh_label(self) -> None:
+        arrow = "▾" if self._expanded else "▸"
+        self._header.setText(f"{arrow}  {self._text}")
+
+    def toggle(self) -> None:
+        if self._expanded:
+            self.collapse()
+        else:
+            self.expand()
+
+    def expand(self) -> None:
+        if self._expanded:
+            return
+        self._expanded = True
+        self._refresh_label()
+        self.body.setVisible(True)
+
+    def collapse(self) -> None:
+        if not self._expanded:
+            return
+        self._expanded = False
+        self._refresh_label()
+        self.body.setVisible(False)
+
+
+class AdvancedButton(QToolButton):
+    """Shows the rarely used settings of a results page; closed at first."""
+
+    def __init__(self, panel: QWidget) -> None:
+        super().__init__()
+        self.setObjectName("CollapsibleHeader")
+        self.setCheckable(True)
+        self.toggled.connect(panel.setVisible)
+        self.toggled.connect(self._label)
+        panel.hide()
+        self._label(False)
+
+    def _label(self, shown: bool) -> None:
+        self.setText(("▾" if shown else "▸") + "  Advanced")

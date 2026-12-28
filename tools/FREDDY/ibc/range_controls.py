@@ -4,14 +4,12 @@ from PySide6.QtWidgets import QCheckBox, QLineEdit
 
 
 class RangeControls(QObject):
-    def __init__(self, parent, values, unit):
+    def __init__(self, parent, values):
         super().__init__(parent)
         self.toggle = QCheckBox('Vary')
         self.toggle.setChecked(values[0] not in (None, '') or values[1] not in (None, ''))
-        self.toggle.setToolTip('Vary evaluates every defined value. Unchecked means Fixed at the nominal value; range fields are ignored.')
         self.fields = [QLineEdit('' if value is None else str(value)) for value in values]
-        for field, name in zip(self.fields, ('Minimum', 'Maximum', 'Step')):
-            field.setToolTip(f'{name} ({unit}). Values are minimum + k × step, without exceeding maximum. An off-step maximum is excluded. Equal bounds define one value.')
+        self.fields[1].setToolTip('Left out if the steps from the minimum do not reach it.')
         self.toggle.toggled.connect(self.sync)
         self.sync()
 

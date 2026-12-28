@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (QWidget, QDialog, QGridLayout, QVBoxLayout, QHBox
 
 from .robust_design import ROBUST_DEFAULTS, validate_robust_setup, verify_candidates
 from .tolerance_analysis import export_tolerance_report
+from .tolerance_ui import BoundsDialog
 from .io import layer_config_to_dict
 from .ui_controls import messagebox, filedialog
 
@@ -28,22 +29,21 @@ class RobustSettings(QWidget):
             if options: edit.addItems(options)
             (edit.setCurrentText if options else edit.setText)(str(ROBUST_DEFAULTS[key]))
             self.fields[key] = edit
-            edit.setToolTip({'samples': 'Number of joint manufacturing probes per candidate. These sample material tolerances; nominal design ranges still evaluate every defined combination.',
-                'seed': 'Integer seed for repeatable manufacturing samples shared across candidate designs.',
-                'repeats': 'Independent yield trials; configured in Verify candidates.',
-                'levels': 'Finer operating grids; configured in Verify candidates.'}[key])
             grid.addWidget(QLabel(label), i//2, 2*(i%2))
             grid.addWidget(edit, i//2, 2*(i%2)+1)
             if key in ('repeats', 'levels'):
                 grid.itemAtPosition(i//2, 2*(i%2)).widget().hide()
                 edit.hide()  # Stored for project compatibility; edited in verification.
             (edit.currentTextChanged if options else edit.textChanged).connect(host._schedule_inverse_work_count)
-        note = QLabel('Per-layer objectives use the manufacturing bounds edited below. These are separate from the exhaustive Thickness ranges. Worst-gap ranking samples the rectangular bounds; yield ranking uses the chosen distributions/groups. Shared stack variation is disabled in this mode. Verification uses fresh seeds and finer grids; sampled bounds are not guarantees.')
-        note.setWordWrap(True)
-        grid.addWidget(note, 2, 0, 1, 4)
         button = QPushButton('Edit per-layer tolerance bounds…')
-        button.clicked.connect(lambda: host.tolerance_workspace.edit_manufacturing_bounds())
+        button.clicked.connect(self.edit_bounds)
         grid.addWidget(button, 3, 0, 1, 4)
+
+    def edit_bounds(self):
+        if self.host.job_is_running():
+            return
+        BoundsDialog(self.host.layers, self).exec()
+        self.host._schedule_inverse_work_count()
 
     def capture(self, *, verification=False):
         from .ui_options import MANUFACTURING_OBJECTIVES
@@ -84,9 +84,6 @@ class VerificationDialog(QDialog):
         self.setWindowTitle('Verify inverse candidates')
         self.resize(1000, 560)
         layout = QVBoxLayout(self)
-        note = QLabel('Checks the captured reflection target using nested frequency/angle grids and increasing joint tolerance samples. Discrete frequency targets remain discrete. Independent yield repeats use the finest operating grid. This comparison covers retained candidates only; it does not prove continuous acceptance.')
-        note.setWordWrap(True)
-        layout.addWidget(note)
         self.choice = QComboBox()
         self.choice.addItems(['All retained candidates', 'Selected candidate'])
         layout.addWidget(self.choice)
@@ -96,15 +93,11 @@ class VerificationDialog(QDialog):
         for row, (key, label) in enumerate((('samples', 'Joint tolerance samples'), ('seed', 'Sampling seed'),
                 ('repeats', 'Independent yield repeats'), ('levels', 'Frequency/angle refinements'))):
             field = QLineEdit(str(host.robust_settings.stored_values()[key]))
-            field.setToolTip({'samples': 'Joint tolerance cases per verification level; must be a supported power of two.',
-                'seed': 'Reproducible sampling seed. Verification uses fresh scenarios distinct from ranking.',
-                'repeats': 'Independent trials used to estimate variation in modeled manufacturing yield.',
-                'levels': 'Number of finer frequency/angle grids. Discrete frequency targets remain discrete.'}[key])
             self.fields[key] = field
             self.field_labels[key] = QLabel(label)
             settings.addWidget(self.field_labels[key], row, 0); settings.addWidget(field, row, 1)
         layout.addLayout(settings)
-        self.status = QLabel('Choose verification settings, then run verification. These do not change the search ranking.')
+        self.status = QLabel()
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         self.table = QTableWidget(0, 6)
@@ -157,7 +150,7 @@ class VerificationDialog(QDialog):
     def reject(self):
         if self.active:
             self.stop_event.set()
-            self.status.setText('Stopping verification before closing; previous results retained.')
+            self.status.setText('Stopping…')
             return
         super().reject()
 
@@ -172,8 +165,8 @@ class VerificationDialog(QDialog):
             self.stop_button.setEnabled(False)
             self.export_button.setEnabled(self.result is not None)
             self.select_button.setEnabled(self.result is not None)
-            if self.stop_event.is_set(): self.status.setText('Stopped; previous captured verification retained.')
-            elif self.last_error: self.status.setText('Verification failed; previous captured report retained. ' + self.last_error)
+            if self.stop_event.is_set(): self.status.setText('Stopped. The table shows the previous verification.' if self.result else 'Stopped.')
+            elif self.last_error: self.status.setText('Verification failed. ' + self.last_error)
 
     def run(self):
         if self.host.job_is_running(): return
@@ -236,7 +229,7 @@ class VerificationDialog(QDialog):
             self.table.sortItems(1, Qt.DescendingOrder)
             self.table.selectRow(0)
             self.progress_value = None
-            self.status.setText(f'Verified {len(indices)} retained candidates. Sort by margin or modeled yield. Bounds remain sampled; repeat spread measures sampling variability only.')
+            self.status.clear()
         self.host._run_background_task('Verify inverse candidates', worker, success, 'Candidate verification error')
 
     def current_result(self):
@@ -248,9 +241,8 @@ class VerificationDialog(QDialog):
         if index is None or not self.result: return
         c = self.result['candidates'][index]
         w = c['worst_condition']
-        self.details.setText(f'Worst sampled condition: {w["frequency_ghz"]:g} GHz, {w["angle_deg"]:g}°, {w["polarization"].upper()}. '
-                             + ('Last two refinement changes ≤0.05 dB. ' if c['sampled_stable'] else 'Refinement stability not established. ')
-                             + self.result['support_model'] + '. No continuous guarantee; zero failures or zero repeat spread does not establish zero failure probability.')
+        self.details.setText(f'Worst: {w["frequency_ghz"]:g} GHz, {w["angle_deg"]:g}°, {w["polarization"].upper()}'
+                             + ('' if c['sampled_stable'] else '. Refinement has not settled to 0.05 dB yet.'))
 
     def select_candidate(self):
         index = self.current_result()

@@ -4,7 +4,7 @@ import math
 from .sweep_admission import validate_mix_grid
 from .requirements import requirement_gap
 from .compute import (
-    NUMPY_AVAILABLE, INCH_TO_M, LoadedLayer, MaterialTable, MixComponent,
+    INCH_TO_M, LoadedLayer, MaterialTable, MixComponent,
     MIX_RULES, MIX_RULE_LABELS, prepare_layer_properties_many,
     compute_angle_metrics_many, mix_material_tables, parts_to_fractions,
     weight_fractions_from_volume, blend_density_gcc, normalize_mix_rule,
@@ -60,9 +60,7 @@ def evaluate_mix_performance(
         table_90deg=None,
     )
     freqs = list(table.freq_ghz)
-    prepared_properties = (
-        prepare_layer_properties_many(freqs, [layer]) if NUMPY_AVAILABLE else None
-    )
+    prepared_properties = prepare_layer_properties_many(freqs, [layer])
     grid = [[0.0 for _angle in config["angles"]] for _freq in freqs]
     all_values: list[float] = []
     for angle_index, angle_deg in enumerate(config["angles"]):

@@ -3,16 +3,16 @@ from __future__ import annotations
 
 from pathlib import Path
 import numpy as np
-from PySide6.QtCore import QSize, Qt, QSignalBlocker
-from PySide6.QtGui import QPainter
+from PySide6.QtCore import Qt, QSignalBlocker
 from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDoubleSpinBox, QFileDialog, QHBoxLayout,
     QHeaderView, QLabel, QMessageBox, QPushButton, QSplitter, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget)
 
-from .analysis_data import band_metrics, passing_sample_ranges, write_comparison_report
+from .analysis_data import band_metrics, write_comparison_report
 from .material_explorer import extrema_preserving_indices
-from .plot import data_range, format_readout, show_grid_value_on_hover, style_axis, style_colorbar
-from .ui_controls import ColorScaleControls
+from .plot import data_range, format_readout, show_grid_value_on_hover, style_axis, style_colorbar, style_legend
+from .plot_widgets import PlotToolbar
+from .ui_controls import AdvancedButton, ColorScaleControls, ElidedLabel
 from .requirements import requirement_margin
 
 METRICS = {
@@ -37,21 +37,6 @@ class NumericItem(QTableWidgetItem):
         return self.data(Qt.UserRole + 1) < other.data(Qt.UserRole + 1)
 
 
-class ElidedLabel(QLabel):
-    """One-line label that elides its middle, keeping the trailing values,
-    instead of widening its toolbar."""
-
-    def minimumSizeHint(self):
-        return QSize(0, super().minimumSizeHint().height())
-
-    def paintEvent(self, _event):
-        rect = self.contentsRect()
-        text = self.fontMetrics().elidedText(self.text(), Qt.ElideMiddle, rect.width())
-        painter = QPainter(self)
-        self.style().drawItemText(painter, rect, self.alignment(), self.palette(), self.isEnabled(), text, self.foregroundRole())
-        painter.end()
-
-
 class SweepResultsPanel(QWidget):
     def __init__(self, host, mode):
         super().__init__(host)
@@ -67,18 +52,7 @@ class SweepResultsPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(10, 6, 10, 6)
         layout.setSpacing(5)
-        top = QHBoxLayout()
-        self.status = QLabel('Run from Setup to populate these results.')
-        self.status.setWordWrap(True)
-        top.addWidget(self.status, 1)
-        details = QPushButton('Run details…')
-        details.clicked.connect(self.show_details)
-        top.addWidget(details)
-        explain = QPushButton('Explain view')
-        explain.clicked.connect(lambda: host._show_guide('plots-analysis'))
-        top.addWidget(explain)
-        layout.addLayout(top)
-        self.notice = QLabel()
+        self.notice = QLabel()  # problems only, such as added rows that ran out
         self.notice.setWordWrap(True)
         self.notice.setTextInteractionFlags(Qt.TextSelectableByMouse)
         layout.addWidget(self.notice)
@@ -89,7 +63,6 @@ class SweepResultsPanel(QWidget):
         self.quantity.addItems(METRICS)
         self.bound = QComboBox()
         self.bound.addItems(['Nominal', 'Upper analyzed bound', 'Lower analyzed bound', 'Tolerance span'])
-        self.bound.setToolTip('Controls maps, curves, and comparison-table values. Bandwidth charts show nominal and worst reflection together; span views use nominal reflection in the comparison table.')
         self.polarization = QComboBox()
         self.polarization.addItem('TE')
         for label, widget in [('View', self.view), ('Metric', self.quantity), ('', self.bound), ('Pol', self.polarization)]:
@@ -97,11 +70,12 @@ class SweepResultsPanel(QWidget):
                 controls.addWidget(QLabel(label))
             controls.addWidget(widget)
         controls.addStretch(1)
-        self.table_toggle = QPushButton('Show comparison table')
+        self.table_toggle = QPushButton('Comparison table')
         self.table_toggle.setCheckable(True)
         controls.addWidget(self.table_toggle)
+        advanced = QWidget()
+        controls.addWidget(AdvancedButton(advanced))
         layout.addLayout(controls)
-        band = QHBoxLayout()
         self.target = QDoubleSpinBox()
         self.target.setRange(-200, 0)
         self.target.setValue(-10)
@@ -118,16 +92,23 @@ class SweepResultsPanel(QWidget):
         self.selected_picker = QComboBox()
         self.selected_picker.setMinimumWidth(115)
         self.selected_picker.setMaximumWidth(210)
-        for label, widget in [('Comparison limit', self.target), ('Band GHz', self.start), ('to', self.stop),
-                              ('Selected', self.selected_picker), ('Slice GHz', self.frequency)]:
-            band.addWidget(QLabel(label))
-            band.addWidget(widget)
-        band.addStretch(1)
+        point = QHBoxLayout()
+        self.selected_label, self.frequency_label = QLabel('Selected'), QLabel('Slice GHz')
+        for widget in (self.selected_label, self.selected_picker, self.frequency_label, self.frequency):
+            point.addWidget(widget)
+        point.addStretch(1)
         self.use_ibc = QPushButton('Use selected IBC for GHOST')
         self.use_ibc.clicked.connect(lambda: host._use_batch_result(self.result, self.selected))
         self.use_ibc.setVisible(mode == 'IBC Batch')
-        band.addWidget(self.use_ibc)
-        layout.addLayout(band)
+        point.addWidget(self.use_ibc)
+        layout.addLayout(point)
+        band = QHBoxLayout(advanced)
+        band.setContentsMargins(0, 0, 0, 0)
+        for label, widget in [('Comparison limit', self.target), ('Band GHz', self.start), ('to', self.stop)]:
+            band.addWidget(QLabel(label))
+            band.addWidget(widget)
+        band.addStretch(1)
+        layout.addWidget(advanced)
         self.color_scale = ColorScaleControls()
         self.color_scale.changed.connect(self.draw)
         layout.addWidget(self.color_scale)
@@ -137,39 +118,35 @@ class SweepResultsPanel(QWidget):
         plot_layout = QVBoxLayout(plot)
         plot_layout.setContentsMargins(0, 0, 0, 0)
         plot_layout.setSpacing(0)
-        try:
-            from matplotlib.figure import Figure
-            from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
-            class Toolbar(NavigationToolbar2QT):
-                toolitems = tuple(item for item in NavigationToolbar2QT.toolitems
-                                  if item[0] in ('Home', 'Back', 'Forward', 'Pan', 'Zoom', None))
-            self.figure = Figure(figsize=(10, 4), dpi=100, layout='constrained')
-            self.canvas = FigureCanvasQTAgg(self.figure)
-            self.canvas.setMinimumSize(200, 200)
-            self.toolbar = Toolbar(self.canvas, self)
-            self.toolbar.setMaximumHeight(32)
-            # The snapped (Selected, Slice GHz) point sits beside the hover
-            # callout. It elides first when narrow so the hover stays readable.
-            hover = self.toolbar.locLabel
-            hover.setMinimumWidth(hover.fontMetrics().horizontalAdvance('(x, y, z) = (0.00000, 00.0000, -000.00)'))
-            self.selection_readout = ElidedLabel(self.toolbar)
-            self.selection_readout.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-            self.selection_readout.setContentsMargins(12, 0, 6, 0)
-            self.toolbar.addWidget(self.selection_readout)
-            self.toolbar.addAction('Save plot…').triggered.connect(host._save_plot)
-            self.export_action = self.toolbar.addAction('Export comparison CSV…')
-            self.export_action.setToolTip('Export all sampled reflection choices, band metrics, passing margin, and captured run context.')
-            self.export_action.triggered.connect(self.export_comparison)
-            plot_layout.addWidget(self.toolbar)
-            plot_layout.addWidget(self.canvas, 1)
-            self.canvas.mpl_connect('button_press_event', self.plot_clicked)
-        except ImportError:
-            plot_layout.addWidget(QLabel('Install matplotlib to view plots.'))
+        from matplotlib.figure import Figure
+        from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+        self.figure = Figure(figsize=(10, 4), dpi=100, layout='constrained')
+        self.canvas = FigureCanvasQTAgg(self.figure)
+        self.canvas.setMinimumSize(200, 200)
+        self.toolbar = PlotToolbar(self.canvas, self)
+        # The snapped (Selected, Slice GHz) point sits beside the hover
+        # callout. It elides first when narrow so the hover stays readable.
+        hover = self.toolbar.locLabel
+        hover.setMinimumWidth(hover.fontMetrics().horizontalAdvance('(x, y, z) = (0.00000, 00.0000, -000.00)'))
+        self.selection_readout = ElidedLabel(self.toolbar)
+        self.selection_readout.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.selection_readout.setContentsMargins(12, 0, 6, 0)
+        self.toolbar.addWidget(self.selection_readout)
+        self.toolbar.add_command('Save plot…', host._save_plot)
+        self.csv_action = None
+        if mode in ('Impedance', 'Off Angle'):  # IBC Batch writes its files itself; Thickness has its own exports
+            self.csv_action = self.toolbar.add_command(
+                'Export IBC CSV…' if mode == 'Impedance' else 'Export angle CSV…', lambda: host._export_run_csv(mode))
+        self.export_action = self.toolbar.add_command('Export comparison CSV…', self.export_comparison)
+        self.details_action = self.toolbar.add_command('Run details…', self.show_details)
+        plot_layout.addWidget(self.toolbar)
+        plot_layout.addWidget(self.canvas, 1)
+        self.canvas.mpl_connect('button_press_event', self.plot_clicked)
         self.split.addWidget(plot)
         self.table = QTableWidget(0, 8)
         self.table.setHorizontalHeaderLabels(['Plot', 'Selection', 'Widest band (GHz)', 'Coverage (%)', 'Worst (dB)', 'Null at (GHz)', 'Output file', 'Margin (dB)'])
-        self.table.horizontalHeaderItem(5).setToolTip('Sampled reflection minimum over the entire completed frequency sweep, not just the comparison band.')
-        self.table.horizontalHeaderItem(7).setToolTip('Target minus worst reflection in the selected band. Nonnegative means the entire band passes under the displayed bound.')
+        self.table.horizontalHeaderItem(5).setToolTip('Lowest reflection of the whole sweep, not only of the band.')
+        self.table.horizontalHeaderItem(7).setToolTip('Comparison limit minus the worst reflection in the band.')
         self.table.verticalHeader().hide()
         self.table.verticalHeader().setDefaultSectionSize(25)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -184,9 +161,6 @@ class SweepResultsPanel(QWidget):
         self.split.setStretchFactor(0, 1)
         self.split.setStretchFactor(1, 0)
         self.split.setSizes([460, 115])
-        self.note = QLabel('Band metrics apply to reflection. Tolerance bounds describe analyzed cases, not manufacturing yield.')
-        self.note.setWordWrap(True)
-        layout.addWidget(self.note)
         self.table.itemSelectionChanged.connect(self.table_selected)
         self.table.itemChanged.connect(self.table_checked)
         self.selected_picker.currentIndexChanged.connect(self.picker_selected)
@@ -277,7 +251,6 @@ class SweepResultsPanel(QWidget):
         for index in range(1, 4): self.bound.model().item(index).setEnabled(choices[index])
         if self.bound.currentIndex() and not choices[self.bound.currentIndex()]: self.bound.setCurrentIndex(0)
         self.bound.setVisible(available)
-        self.bound.setToolTip('Captured tolerance bounds for this metric and polarization.' if available else 'No tolerance bounds were calculated for this metric and polarization.')
         del blocker
         index = self.view.findText('Tolerance envelope')
         if index >= 0:
@@ -313,8 +286,7 @@ class SweepResultsPanel(QWidget):
             return
         try:
             metrics = self.performance()[self.comparison_index()]
-        except ValueError as exc:
-            self.note.setText(str(exc))
+        except ValueError:  # the plot shows the message
             self._table_key = None
             self.table.setRowCount(0)
             self.draw()
@@ -351,7 +323,6 @@ class SweepResultsPanel(QWidget):
             margin = requirement_margin(self.target.value(), metric.worst_db)
             item = NumericItem(f'{margin:+.5g}')
             item.setData(Qt.UserRole + 1, margin)
-            item.setToolTip('Passes the whole selected band' if margin >= 0 else 'Misses the whole-band requirement')
             self.table.setItem(index, 7, item)
         self.table.setSortingEnabled(True)
         self.select_table_row()
@@ -387,11 +358,9 @@ class SweepResultsPanel(QWidget):
         from .ghost_coating import coating_report_text
         if self.view.currentText().startswith('Coating') and self.coating:
             text = self.coating_context + '\n\n' + coating_report_text(self.coating)
-        elif self.result:
+        else:
             text = self.result.context + '\n\n' + self.result.summary
             text += '\n\nStack at run time:\n' + '\n'.join(self.result.layers)
-        else:
-            text = 'No completed run yet.'
         QMessageBox.information(self, 'Run details', text)
 
     def export_comparison(self):
@@ -449,6 +418,15 @@ class SweepResultsPanel(QWidget):
         if self.view.currentText() in ('Heatmap', 'TE/TM comparison') and event.ydata is not None:
             self.frequency.setValue(self.result.frequencies[int(np.argmin(abs(np.asarray(self.result.frequencies) - event.ydata)))])
 
+    def sync_actions(self):
+        coating = self.view.currentText().startswith('Coating')
+        ready = self.result is not None and not self.host.job_is_running()
+        self.use_ibc.setEnabled(ready)
+        self.export_action.setEnabled(ready and not coating)
+        if self.csv_action is not None:
+            self.csv_action.setEnabled(ready and not coating)
+        self.details_action.setEnabled(bool(self.coating if coating else self.result))
+
     def draw(self, *_):
         has_bounds = self.sync_bounds()
         view = self.view.currentText()
@@ -458,77 +436,52 @@ class SweepResultsPanel(QWidget):
             self.bound.setCurrentIndex(0)
             del blocker
         self.table.setVisible(self.table_toggle.isChecked() and not coating)
-        self.table_toggle.setText('Hide comparison table' if self.table_toggle.isChecked() else 'Show comparison table')
         self.color_scale.setVisible(view in MAP_VIEWS)
         self.color_scale.clear()  # a drawn map activates its own quantity
         self.quantity.setEnabled(not coating and view in ('Heatmap', 'Frequency curves', 'At selected frequency', 'Power balance'))
-        for control in (self.target, self.start, self.stop, self.selected_picker, self.table_toggle):
+        for control in (self.target, self.start, self.stop, self.table_toggle):
             control.setEnabled(not coating)
+        for control in (self.selected_label, self.selected_picker):
+            control.setVisible(self.mode != 'Impedance')  # one stack only
+        for control in (self.frequency_label, self.frequency):
+            control.setVisible(view in ('Heatmap', 'At selected frequency', 'TE/TM comparison'))
         self.polarization.setEnabled(not coating and view != 'TE/TM comparison')
-        self.frequency.setEnabled(view in ('Heatmap', 'At selected frequency', 'TE/TM comparison'))
         self.bound.setEnabled(has_bounds and not coating and view not in (*NOMINAL_VIEWS, 'Tolerance envelope'))
-        self.use_ibc.setEnabled(self.result is not None and not self.host.job_is_running())
-        if hasattr(self, 'export_action'):
-            self.export_action.setEnabled(self.result is not None and not coating and not self.host.job_is_running())
-        self.status.setText(self.coating_context if coating else self.result.context if self.result else 'Run from Setup to populate these results.')
+        self.sync_actions()
+        context = self.coating_context if coating else self.result.context if self.result else ''
         notice = '' if coating or self.result is None else self.result.notice
         self.notice.setText(notice)
         self.notice.setVisible(bool(notice))
-        if self.figure is None:
-            return
         self.figure.clear()
         colors = self.host._colors
         self.figure.patch.set_facecolor(colors['plot_bg'])
         import textwrap
-        self.figure.suptitle(textwrap.fill(self.status.text(), 150), fontsize=8, color=colors['plot_text'])
+        self.figure.suptitle(textwrap.fill(context, 150), fontsize=8, color=colors['plot_text'])
         ax = self.figure.add_subplot(111)
         selection = ''
         try:
             if coating:
                 self.draw_coating(ax)
-                self.note.setText('Absolute complex-reflection difference for a planar scalar IBC. This does not certify finite-body RCS accuracy.')
             elif self.result is None:
-                self.message(ax, 'Run from Setup to see the results here.')
+                self.message(ax, 'No results yet')
             else:
                 selection = self.draw_result(ax, view)
-                basis = 'Air' if self.reflection_key() == 'air_loss_db' else 'PEC'
-                metrics = self.performance()[self.comparison_index()]
                 # A view may reset a span bound above; keep visible table values
                 # and CSV interpretation in step with that effective bound.
-                self._populate_table(metrics)
-                passing = passing_sample_ranges(self.result.values, metrics, self.target.value())
-                unit = self.result.axis_label.split('(')[-1].rstrip(')')
-                passed = '; '.join((f'{low:g}' if low == high else f'{low:g}–{high:g}') + f' {unit}' for low, high in passing[:5])
-                if self.mode == 'Impedance' and passing:
-                    passed = 'nominal stack'
-                if len(passing) > 5:
-                    passed += ' …'
-                self.note.setText(f'{basis} reflection ≤ {self.target.value():g} dB over {self.start.value():g}–{self.stop.value():g} GHz: '
-                                  + (f'passing sampled ranges: {passed}.' if passing else 'no sampled choice passes the entire band.')
-                                  + '\nRanges group passing samples; verify between them. Bandwidth interpolates frequencies; tolerance bounds are not yield.'
-                                  + (' Span view: comparison uses nominal reflection.' if self.bound.currentIndex() == 3 else '')
-                                  + (' No tolerance bounds calculated for this metric/polarization.' if not has_bounds else '')
-                                  + (' Curves are reduced for display only.' if len(self.result.frequencies) > 5000 else ''))
+                self._populate_table(self.performance()[self.comparison_index()])
         except (ValueError, KeyError, IndexError) as exc:
             selection = ''
             self.color_scale.clear()  # no map was drawn
             ax.clear()
             self.message(ax, str(exc))
-            self.note.setText('Choose an available view and a band within the completed run.')
         for axis in self.figure.axes:
             style_axis(axis, colors)
             axis.title.set_fontsize(11)
             axis.xaxis.label.set_fontsize(10)
             axis.yaxis.label.set_fontsize(10)
             axis.tick_params(labelsize=9)
-            legend = axis.get_legend()
-            if legend:
-                legend.get_frame().set_facecolor(colors['plot_axes_bg'])
-                legend.get_frame().set_edgecolor(colors['plot_spine'])
-                for text in legend.get_texts():
-                    text.set_color(colors['plot_text'])
+            style_legend(axis.get_legend(), colors)
         self.selection_readout.setText(selection)
-        self.selection_readout.setToolTip(selection)
         self.toolbar.update()
         self.canvas.draw_idle()
 
@@ -617,7 +570,7 @@ class SweepResultsPanel(QWidget):
             grid = (nominal, upper, lower)[self.comparison_index()]
             locations = np.asarray(f)[np.argmin(grid, axis=0)]
             ax.plot(r.values, locations, color=PALETTE[0], marker='.', lw=1.5)
-            ax.set(xlabel=r.axis_label, ylabel='Frequency of sampled minimum (GHz)', title='Track the reflection minimum; compare bandwidth before choosing a design')
+            ax.set(xlabel=r.axis_label, ylabel='Frequency of sampled minimum (GHz)', title=f'Frequency of the lowest reflection · {pol}')
         elif view == 'At selected frequency':
             index = self.slice_index()
             ax.plot(r.values, grid[index, :], color=PALETTE[0], marker='.', lw=2)

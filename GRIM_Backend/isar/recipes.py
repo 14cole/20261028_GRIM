@@ -98,7 +98,7 @@ def recipe_arguments(dataset, recipe):
         raise ValueError('Recipe contains unsupported formation options')
     options['window'] = _window_name(options.get('window', 'Hanning'))
     options['length_unit'] = _length_unit(options.get('length_unit', 'm'))[0]
-    if options.get('reconstruction', 'fast') not in {'fft', 'fast', 'accurate', 'auto', 'backprojection'}:
+    if options.get('reconstruction', 'auto') not in {'fft', 'fast', 'accurate', 'auto', 'backprojection'}:
         raise ValueError('Unknown recipe reconstruction')
     aperture_mode(options.get('aperture_mode', 'auto'))
     scene_extents(options.get('scene_half_extent_m'))

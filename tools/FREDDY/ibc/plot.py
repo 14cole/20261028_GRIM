@@ -15,6 +15,15 @@ def style_axis(axis: object, colors: Mapping[str, str]) -> None:
         spine.set_color(colors["plot_spine"])
 
 
+def style_legend(legend: object, colors: Mapping[str, str] | None) -> None:
+    if legend is None or not colors:
+        return
+    legend.get_frame().set_facecolor(colors["plot_axes_bg"])
+    legend.get_frame().set_edgecolor(colors["plot_spine"])
+    for text in legend.get_texts():
+        text.set_color(colors["plot_text"])
+
+
 def style_colorbar(colorbar: object, colors: Mapping[str, str]) -> None:
     colorbar.ax.tick_params(colors=colors["plot_text"])
     colorbar.ax.yaxis.label.set_color(colors["plot_text"])

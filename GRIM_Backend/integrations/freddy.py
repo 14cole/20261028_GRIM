@@ -252,9 +252,7 @@ class FreddyIntegrationWidget(QWidget):
         )
         self.attach_to_ghost_button.setEnabled(False)
         self.attach_to_ghost_button.setToolTip(
-            "First compute a nominal PEC-backed IBC or export a nominal mixed "
-            "material CSV. This action copies that exact solver artifact beside "
-            "the active saved .geo file and adds the appropriate GHOST row."
+            "First export a PEC-backed IBC or a mixed material CSV."
         )
         self.attach_to_ghost_button.clicked.connect(
             self._request_attach_to_ghost
@@ -340,8 +338,7 @@ class FreddyIntegrationWidget(QWidget):
         self._attachable_path = None
         self.attach_to_ghost_button.setEnabled(False)
         self.attach_to_ghost_button.setToolTip(
-            "First compute a nominal PEC-backed IBC or export a nominal mixed "
-            "material CSV."
+            "First export a PEC-backed IBC or a mixed material CSV."
         )
 
     def _request_attach_to_ghost(self) -> None:
@@ -366,8 +363,8 @@ class FreddyIntegrationWidget(QWidget):
             QMessageBox.warning(
                 self,
                 "No Nominal FREDDY Export",
-                "Compute a nominal PEC-backed IBC or export a nominal mixed "
-                "material CSV first. Analysis CSVs cannot be attached to GHOST.",
+                "First export a PEC-backed IBC or a mixed material CSV. "
+                "Analysis CSVs cannot be attached to GHOST.",
             )
             return
         self.attach_to_ghost_requested.emit(

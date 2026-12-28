@@ -73,11 +73,36 @@ class MaxwellGarnett(unittest.TestCase):
 
 
 class Bruggeman(unittest.TestCase):
-    def test_spheres_match_the_existing_solver(self):
-        columns = [values(30), values(30), values(30)]
-        got = bruggeman(columns, [0.5, 0.3, 0.2], [SPHERES]*3)
-        table = combine_mix(list(range(1, 31)), columns, columns, [0.5, 0.3, 0.2], 'bruggeman')
-        np.testing.assert_allclose(got, table.eps_r, rtol=1e-10)
+    def test_two_kinds_of_spheres_match_the_closed_form(self):
+        a, b = values(30), values(30)
+        for f in (0.05, 0.3, 0.6, 0.95):
+            linear = (3*(1 - f) - 1)*a + (3*f - 1)*b
+            root = np.sqrt(linear**2 + 8*a*b)
+            both = np.stack([linear + root, linear - root])/4
+            expected = np.take_along_axis(both, both.imag.argmin(axis=0)[None], axis=0)[0]
+            np.testing.assert_allclose(bruggeman([a, b], [1 - f, f], [SPHERES]*2), expected, rtol=1e-10)
+
+    def test_lossless_negative_constituents_follow_the_only_lossy_root(self):
+        """Trace the root from strong loss, where one is passive, down to none."""
+        rng = np.random.default_rng(5)
+        for _ in range(12):
+            z = np.array([-10**rng.uniform(0, 1.5), rng.uniform(1, 12), -10**rng.uniform(0, 1.5)])
+            f = rng.dirichlet(np.ones(3))
+            traced = None
+            for loss in np.r_[np.linspace(1, 0.01, 300), np.geomspace(0.01, 1e-9, 300)]:
+                turned = np.abs(z)*np.exp(-1j*np.pi*(np.where(z > 0, 0, 1)*(1 - loss) + loss/2))
+                poly = np.zeros(1, complex)
+                for i in range(3):
+                    product = f[i]*np.array([-1, turned[i]])
+                    for j in range(3):
+                        if j != i:
+                            product = np.polymul(product, [2, turned[j]])
+                    poly = np.polyadd(poly, product)
+                roots = np.roots(poly)
+                traced = roots[roots.imag.argmin() if traced is None else np.abs(roots - traced).argmin()]
+            table = combine_mix([1.0], [[complex(v)] for v in z], [[1 + 0j]]*3, list(f), 'bruggeman')
+            self.assertLess(abs(table.eps_r[0] - traced), 1e-3*abs(traced))
+            self.assertEqual(table.mu_r[0], 1)
 
     def test_root_is_the_only_one_between_the_constituents(self):
         """Compare with every root of the equivalent polynomial."""
@@ -203,7 +228,7 @@ class Recipes(unittest.TestCase):
             target_freqs=[2.0, 10.0], rule_norm='bruggeman', property_mode=True, performance_mode=False,
             target=dict(freqs=[2.0, 10.0], eps=[5 + 0j]*2, mu=[2 + 0j]*2, w_eps=1.0, w_mu=1.0), thickness_in=0.05,
             performance_config=None, score_mode='worst', search_seed=1, lower=[0.0, 0.0], upper=[1.0, 1.0],
-            max_evals=20, top_n=3, refine=False, prop_desc='', target_desc='', numpy_available=True)
+            max_evals=20, top_n=3, refine=False)
         scored = []
         with self.assertRaisesRegex(ValueError, 'Maxwell-Garnett or random'):
             run_mix_search(request, read_table=lambda path: table(3), progress=lambda *args: scored.append(args))

@@ -9,7 +9,7 @@ from . import isar_mode as computation
 from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import (
     aperture_bands, aperture_indices, angular_sublooks, shown_extent, draw_image, attach_block_peak_probe,
-    image_axis_labels,
+    blank_unsupported, image_axis_labels,
 )
 from GRIM_Backend.isar.quality import reconstruction_advisories
 from GRIM_Backend.plotting.low_plots import colorbar_gap, need_height, panel_title
@@ -304,7 +304,7 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
     unit_name, unit_scale = computation._length_unit(units_combo.currentText() if units_combo else "in")
 
     recon_combo = getattr(self, "combo_isar_recon", None)
-    recon_text = recon_combo.currentText() if recon_combo is not None else "Fast PFA (FFT)"
+    recon_text = recon_combo.currentText() if recon_combo is not None else "Recommended"
     recon_lower = recon_text.lower()
     if recon_lower.startswith("recommended"):
         recon = "auto"
@@ -325,6 +325,17 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         if band_center is not None:
             band_degrees = computation._unwrap_degrees(band_degrees, band_center)
         band_span = float(np.max(band_degrees) - np.min(band_degrees))
+        try:
+            with computation.compute_memory_policy(options["memory_limit_bytes"],
+                    allow_exceed=options.get("memory_allow_exceed", False)):
+                method = computation.plan_isar(
+                    band_degrees, freq_hz, elevation_degrees=elevation_deg,
+                    scene_half_extent_m=options.get("scene_half_extent_m"), reconstruction=recon, mode=image_mode,
+                    look_center_degrees=band_center, azimuth_grid=az_target_deg is not None,
+                )["selected_reconstruction"]
+        except ValueError as exc:
+            self.status.showMessage(f"ISAR planning: {exc}")
+            return
         if use_composite(band_span):
             try:
                 looks = angular_sublooks(range(len(band)), band_degrees, maximum_span=computation._COMPOSITE_SUB_DEG)
@@ -335,19 +346,29 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
             from GRIM_Backend.isar.source_frame import processing_params
             processing = processing_params(dict(dataset=dataset, az_center_deg=band_center))
             grid_plan = computation._composite_geometry(processing['dataset'], band, freq_hz, unit_scale,
-                recon="accurate" if recon in {"auto", "backprojection"} else recon,
-                elevation_deg=elevation_deg, az_center_deg=processing.get('az_center_deg'),
+                recon=method, elevation_deg=elevation_deg, az_center_deg=processing.get('az_center_deg'),
                 composite_side=composite_side, scene_half_extent_m=options.get("scene_half_extent_m"))
             if isinstance(grid_plan, str):
                 self.status.showMessage(grid_plan)
                 return
             output_shape = grid_plan[-1]
             retained = 12 * output_shape[0] * output_shape[1]  # magnitude, display, artist
-            working = computation._estimate_band_working_set_bytes(
-                sublook_count, len(freq_indices_sorted),
-                reconstruction="accurate" if recon in {"auto", "backprojection"} else recon,
-                retain_complex=False) + retained + computation.BATCH_BYTES
-        elif recon == "backprojection" or band_span >= 90:
+            if method == "backprojection":
+                from GRIM_Backend.isar.backprojection import geometry, working_set_bytes
+                look = max(looks, key=len)
+                try:
+                    with computation.compute_memory_policy(options["memory_limit_bytes"],
+                            allow_exceed=options.get("memory_allow_exceed", False)):
+                        axes = geometry(np.asarray(band_degrees)[look], freq_hz, elevation_deg)[4]
+                except ValueError as exc:
+                    self.status.showMessage(f"ISAR planning: {exc}")
+                    return
+                working = working_set_bytes(axes, len(freq_hz))
+            else:
+                working = computation._estimate_band_working_set_bytes(
+                    sublook_count, len(freq_indices_sorted), reconstruction=method, retain_complex=False)
+            working += retained + computation.BATCH_BYTES
+        elif method == "backprojection":
             from GRIM_Backend.isar.backprojection import geometry, working_set_bytes
             try:
                 with computation.compute_memory_policy(options["memory_limit_bytes"],
@@ -369,7 +390,7 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
             working = computation._estimate_band_working_set_bytes(
                 az_count,
                 len(freq_indices_sorted),
-                reconstruction="accurate" if recon == "auto" else recon,
+                reconstruction=method,
                 retain_complex=retain_complex,
             )
             n_az_fft = computation._fft_size(az_count)
@@ -421,18 +442,6 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
         "isar_contract_assumptions": contract_assumptions,
         "isar_metadata_notes": metadata_notes,
     }
-    # Validate geometry and sampling before starting the worker. Wide coherent
-    # selections resolve to backprojection in the shared planner.
-    try:
-        for band, band_center in zip(bands, band_centers):
-            az = azimuth_degrees[band]
-            if band_center is not None:
-                az = computation._unwrap_degrees(az, band_center)
-            computation.plan_isar(az, freq_hz, elevation_degrees=elevation_deg,
-                scene_half_extent_m=options.get("scene_half_extent_m"), reconstruction=recon, mode=image_mode, look_center_degrees=band_center)
-    except ValueError as exc:
-        self.status.showMessage(f"ISAR planning: {exc}")
-        return
     reference_for_dataset = getattr(self, "_python_reference_for_dataset", None)
     reference = reference_for_dataset(dataset) if callable(reference_for_dataset) else None
     if reference is not None:
@@ -499,6 +508,7 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             np.log10(intensity, out=intensity)
             intensity *= np.float32(10.0)
             br["isar_display"] = intensity
+        blank_unsupported(br, br["isar_display"])
 
     n_bands = len(band_results)
     square_widget = getattr(self, "chk_isar_square", None)
@@ -632,7 +642,8 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
     if len(resolved) > 1:
         recon_label = " | Method selected per aperture"
     elif 'backprojection' in resolved:
-        recon_label = " | Coherent backprojection"
+        recon_label = (" | Backprojection" if any(br.get("composite") for br in band_results)
+                       else " | Coherent backprojection")
     elif 'accurate' in resolved:
         recon_label = " | Cartesian PFA"
     else:
@@ -752,7 +763,7 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
     if len(resolved) > 1:
         mode_label = 'Method selected per aperture'
     elif 'backprojection' in resolved:
-        mode_label = "Coherent backprojection"
+        mode_label = "Backprojection" if composite_subs else "Coherent backprojection"
     elif 'accurate' in resolved:
         mode_label = "Cartesian PFA"
     else:
@@ -825,18 +836,19 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
         )
     samplings = [br["sampling"] for br in band_results if br.get("sampling")]
     if samplings:
-        extent_label = "conservative sampling bounds" if "backprojection" in resolved else "unambiguous"
         values = {key: _panel_values([sampling[key] for sampling in samplings]) for key in (
             "cross_resolution", "range_resolution", "cross_half_extent", "range_half_extent")}
         notes.append(
             f"nominal resolution Δx≈{values['cross_resolution']} {unit_name}, "
             f"Δr≈{values['range_resolution']} {unit_name}; "
-            f"{extent_label} |x|≤{values['cross_half_extent']}, "
+            f"unambiguous |x|≤{values['cross_half_extent']}, "
             f"|r|≤{values['range_half_extent']} {unit_name}"
             + (" (in panel order)" if any("/" in value for value in values.values()) else "")
+            + (", except in the blank corners" if not params.get("scene_half_extent_m")
+               and any(br.get("supported_area") for br in band_results) else "")
         )
     # Keep these at the front of the status so they are visible on small windows.
-    advisories = reconstruction_advisories(band_results)
+    advisories = reconstruction_advisories(band_results, unit_name, params["unit_scale"])
     if hasattr(self.status, 'setToolTip'):
         self.status.setToolTip("\n".join(advisories))
     if advisories:

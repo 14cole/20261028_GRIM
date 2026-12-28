@@ -132,27 +132,47 @@ def check_layers(layers, frequencies, *, materials=True):
 
 
 class InverseWorkflowMixin:
-    def _build_inverse_workflow(self, layout):
-        from PySide6.QtWidgets import QHBoxLayout, QPushButton, QLabel
+    def _build_inverse_layer_actions(self, layout):
+        from PySide6.QtWidgets import QHBoxLayout, QPushButton
         self._inverse_stop_event = threading.Event()
         self._inverse_checkpoint = None
         self._inverse_result_identity = None
         self._inverse_active = False
         self._inverse_progress = None
         row = QHBoxLayout()
-        self.inv_setup_btn = QPushButton('Fixed / variable layers…')
+        self.inv_setup_btn = QPushButton('Layer ranges…')
         self.inv_check_btn = QPushButton('Check setup')
         for b in (self.inv_setup_btn, self.inv_check_btn):
             row.addWidget(b)
+        row.addStretch(1)
         layout.addLayout(row)
-        self.inv_setup_status = QLabel()
-        self.inv_setup_status.setWordWrap(True)
-        layout.addWidget(self.inv_setup_status)
         self.inv_setup_btn.clicked.connect(self._edit_inverse_layers)
         self.inv_check_btn.clicked.connect(self._check_inverse_setup)
+
+    def _build_inverse_run_actions(self, layout):
+        from PySide6.QtWidgets import QHBoxLayout, QPushButton, QLabel
+        row = QHBoxLayout()
+        self.inv_run_btn = QPushButton('Analyze all combinations')
+        self.inv_run_btn.clicked.connect(self._run_inverse_design)
+        self.inv_stop_btn = QPushButton('Stop and keep best')
+        self.inv_stop_btn.setEnabled(False)
+        self.inv_stop_btn.clicked.connect(self._stop_inverse_search)
         self.inv_work_count = QLabel()
         self.inv_work_count.setWordWrap(True)
-        layout.addWidget(self.inv_work_count)
+        row.addWidget(self.inv_run_btn)
+        row.addWidget(self.inv_stop_btn)
+        row.addWidget(self.inv_work_count, 1)
+        layout.addLayout(row)
+        self.inv_setup_status = QLabel()  # problems, progress and Check setup
+        self.inv_setup_status.setWordWrap(True)
+        self.inv_setup_status.hide()
+        layout.addWidget(self.inv_setup_status)
+        # These two stand on the Results page.
+        self.inv_extend_btn = QPushButton('Resume remaining')
+        self.inv_save_candidate_btn = QPushButton('Save selected stack…')
+        self.inv_extend_btn.setEnabled(False)
+        self.inv_extend_btn.clicked.connect(self._resume_inverse_analysis)
+        self.inv_save_candidate_btn.clicked.connect(self._save_inverse_candidate)
         from PySide6.QtCore import QTimer
         self._inverse_count_timer = QTimer(self)
         self._inverse_count_timer.setSingleShot(True)
@@ -164,34 +184,24 @@ class InverseWorkflowMixin:
             getattr(self, name + '_var').valueChanged.connect(self._schedule_inverse_work_count)
         self._schedule_inverse_work_count()
 
-    def _build_inverse_continue_actions(self, layout):
+    def _set_inverse_status(self, text):
+        self.inv_setup_status.setText(text)
+        self.inv_setup_status.setVisible(bool(text))
+
+    def _build_inverse_recovery(self, grid, row):
         from PySide6.QtWidgets import QHBoxLayout, QPushButton, QLineEdit, QLabel
-        row = QHBoxLayout()
-        self.inv_stop_btn = QPushButton('Stop and keep best')
-        self.inv_extend_btn = QPushButton('Resume remaining')
-        self.inv_save_candidate_btn = QPushButton('Save selected stack…')
-        for button in (self.inv_stop_btn, self.inv_extend_btn, self.inv_save_candidate_btn):
-            row.addWidget(button)
-        self.inv_stop_btn.setEnabled(False)
-        self.inv_extend_btn.setEnabled(False)
-        self.inv_stop_btn.clicked.connect(self._stop_inverse_search)
-        self.inv_extend_btn.clicked.connect(self._resume_inverse_analysis)
-        self.inv_save_candidate_btn.clicked.connect(self._save_inverse_candidate)
-        self.inv_extend_btn.setToolTip('Finish an interrupted analysis without repeating completed combinations. Inputs and material files must still match.')
-        layout.addLayout(row)
         recovery = QHBoxLayout()
-        recovery.addWidget(QLabel('Recovery file'))
         self.inverse_recovery_path = QLineEdit()
-        self.inverse_recovery_path.setPlaceholderText('Optional: choose a file before a long search')
+        self.inverse_recovery_path.setPlaceholderText('None')
         recovery.addWidget(self.inverse_recovery_path, 1)
-        self.inv_checkpoint_save_btn = QPushButton('Choose / save...')
-        self.inv_checkpoint_load_btn = QPushButton('Load checkpoint...')
+        self.inv_checkpoint_save_btn = QPushButton('Choose…')
+        self.inv_checkpoint_load_btn = QPushButton('Load…')
         self.inv_checkpoint_save_btn.clicked.connect(self._choose_inverse_checkpoint)
         self.inv_checkpoint_load_btn.clicked.connect(self._load_inverse_checkpoint)
-        self.inv_checkpoint_load_btn.setToolTip('Open the matching project first. Resume validates the setup and material contents before reusing scores.')
         recovery.addWidget(self.inv_checkpoint_save_btn)
         recovery.addWidget(self.inv_checkpoint_load_btn)
-        layout.addLayout(recovery)
+        grid.addWidget(QLabel('Recovery file'), row, 0)
+        grid.addLayout(recovery, row, 1, 1, 5)
 
     def _choose_inverse_checkpoint(self):
         from PySide6.QtWidgets import QFileDialog, QMessageBox
@@ -213,7 +223,7 @@ class InverseWorkflowMixin:
                     self._ensure_inverse_result_current()
                 save_checkpoint(path, self._inverse_checkpoint)
             self.inverse_recovery_path.setText(str(Path(path).resolve()))
-            self.status_var.set('Recovery file selected. Complete scores are saved every 30 seconds and when the search stops.')
+            self.status_var.set(f'Recovery file: {self.inverse_recovery_path.text()}')
         except Exception as exc:
             QMessageBox.warning(self, 'Search checkpoint', str(exc))
 
@@ -242,17 +252,17 @@ class InverseWorkflowMixin:
         self._refresh_inverse_results_list()
         self.inverse_recovery_path.setText(str(Path(path).resolve()))
         self.inv_extend_btn.setEnabled(True)
-        self.inv_setup_status.setText(f"Loaded {checkpoint['next_index']:,} completed combinations. Resume checks the current setup and material files, then rebuilds the comparison plots.")
+        self._set_inverse_status(f"Loaded {checkpoint['next_index']:,} completed combinations. Resume on the Results page continues with them.")
 
     def _edit_inverse_layers(self):
         from PySide6.QtWidgets import (QDialog, QVBoxLayout, QTableWidget, QTableWidgetItem,
-                                      QComboBox, QDialogButtonBox, QMessageBox, QHeaderView)
+                                      QDialogButtonBox, QMessageBox, QHeaderView)
         from PySide6.QtCore import Qt
         if self.job_is_running():
             return
         dialog = QDialog(self)
-        dialog.setWindowTitle('Allowed layer values — fixed or variable')
-        dialog.resize(810, 380)
+        dialog.setWindowTitle('Layer ranges')
+        dialog.resize(900, 380)
         layout = QVBoxLayout(dialog)
         table = QTableWidget(len(self.layers), 6)
         table.setHorizontalHeaderLabels(['Layer / material', 'Mode', 'Current', 'Minimum', 'Maximum', 'Step'])
@@ -268,16 +278,12 @@ class InverseWorkflowMixin:
                 item = QTableWidgetItem(value)
                 item.setFlags(item.flags() & ~Qt.ItemIsEditable)
                 table.setItem(i, col, item)
-            controls = RangeControls(dialog, (lo, hi, step), 'Ω/sq' if layer.is_sheet else 'in')
+            controls = RangeControls(dialog, (lo, hi, step))
             range_controls.append(controls)
             table.setCellWidget(i, 1, controls.toggle)
             for col, field in zip((3,4,5), controls.fields):
                 table.setCellWidget(i, col, field)
         layout.addWidget(table)
-        from PySide6.QtWidgets import QLabel
-        help_text = QLabel('Vary: set Minimum, Maximum, and Step. Values start at Minimum and advance by Step.\nAn off-step Maximum is not added. Fixed layers use their current value. Equal limits define one value.')
-        help_text.setWordWrap(True)
-        layout.addWidget(help_text)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         layout.addWidget(buttons)
         def accept():
@@ -299,7 +305,7 @@ class InverseWorkflowMixin:
         from .robust_design import manufacturing_case_count
         if self.inv_score_mode_var.get() in MANUFACTURING_OBJECTIVES:
             if cfg.enabled:
-                raise ValueError('Per-layer manufacturing objectives replace shared stack variation; use Edit per-layer tolerance bounds.')
+                raise ValueError('Per-layer manufacturing objectives replace shared stack variation. Turn it off under Advanced.')
             return manufacturing_case_count(layers, self.robust_settings.capture(), self.inv_score_mode_var.get())
         return len(build_uncertainty_scales(cfg))
 
@@ -338,17 +344,15 @@ class InverseWorkflowMixin:
                 raise ValueError('Keep best must be a positive integer.')
             inverse_requirement_target(self.inv_score_mode_var.get(), self.inv_requirement_db_var.get())
         except Exception as exc:
-            self.inv_setup_status.setText(str(exc))
+            self._set_inverse_status(str(exc))
             return
         def worker():
             try:
                 check_layers(layers, freqs)
             except Exception as exc:
-                return f'Correct setup:\n{exc}'
-            return 'Setup ready. ' + self._inverse_work_description(layers, len(freqs), len(angles), cfg)
-        def success(text):
-            self.inv_setup_status.setText(text)
-        self._run_background_task('Check analysis setup', worker, success, 'Analysis setup — open Fixed / variable layers to correct the listed layer')
+                return str(exc)
+            return 'Setup ready.'
+        self._run_background_task('Check analysis setup', worker, self._set_inverse_status, 'Analysis setup')
 
     def _schedule_inverse_work_count(self, *_args):
         if hasattr(self, '_inverse_count_timer'):
@@ -358,9 +362,8 @@ class InverseWorkflowMixin:
         grid = DesignGrid(layers)
         from .ui_options import inverse_polarizations
         cases = self._inverse_case_count(layers, cfg)*len(inverse_polarizations(self.inv_wave_pol_var.get()))
-        return (f'{grid.total:,} combinations × {frequency_count:,} frequencies × '
-                f'{angle_count:,} angles × {cases} case/polarization evaluations = '
-                f'{grid.total*frequency_count*angle_count*cases:,} response points.')
+        return (f'{grid.total:,} combinations · '
+                f'{grid.total*frequency_count*angle_count*cases:,} response points')
 
     def _refresh_inverse_work_count(self):
         try:
@@ -379,7 +382,7 @@ class InverseWorkflowMixin:
             text = self._inverse_work_description(self._snapshot_layers(), frequency_count, angle_count,
                                                   self._read_inverse_uncertainty_config())
         except Exception as exc:
-            text = 'Complete setup: ' + str(exc)
+            text = str(exc)
         self.inv_work_count.setText(text)
 
     def _inverse_can_resume(self):
@@ -393,14 +396,14 @@ class InverseWorkflowMixin:
         done, total, phase = self._inverse_progress
         text = f'{phase}: {done:,} / {total:,} combinations ({100 * done / total:.1f}%)'
         self.status_var.set(text)
-        self.inv_setup_status.setText(text)
+        self._set_inverse_status(text)
         self.status_progress.setRange(0, 1000)
         self.status_progress.setValue(int(1000 * done / total))
 
     def _stop_inverse_search(self):
         if self._inverse_active:
             self._inverse_stop_event.set()
-            self.status_var.set('Stopping at the next safe boundary; keeping complete candidates…')
+            self.status_var.set('Stopping…')
             self.inv_stop_btn.setEnabled(False)
 
     def _resume_inverse_analysis(self):
@@ -432,11 +435,11 @@ class InverseWorkflowMixin:
             target = Path(path).resolve()
             base = target.stem
             serial = 1
-            while any((target.parent / (base + suffix)).exists() for suffix in ('_impedance.csv','_angle.csv','_thickness.csv','_ibc')):
+            while any((target.parent / (base + suffix)).exists() for suffix in ('_impedance.csv','_angle.csv','_ibc')):
                 serial += 1
                 base = f'{target.stem}_{serial}'
             for key, suffix in [('output','_impedance.csv'), ('angle_output','_angle.csv'),
-                                ('thk_output','_thickness.csv'), ('ibc_batch_output_dir','_ibc')]:
+                                ('ibc_batch_output_dir','_ibc')]:
                 state['controls'][key] = str(target.parent / (base + suffix))
             save_project_file(Path(path), state)
             self.status_var.set(f'Saved candidate to {path}. The current stack is unchanged.')

@@ -117,8 +117,7 @@ class InverseGridKernel:
     def score(self, index, score_mode, requirement_db, stop_requested):
         """Return score rows from ``index`` to the end of its block.
 
-        Columns match ``score_inverse_candidate``: score, nominal mean, worst
-        mean, average mean and best mean.
+        Columns: score, nominal mean, worst mean, average mean, best mean.
         """
         start, values = self._block(index)
         designs = int(np.prod([len(v) for v in values]))
