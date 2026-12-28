@@ -44,9 +44,8 @@ REFERENCE_PAIRS = [
 # They remain included in normalized complex-field error.
 ACTIVE_FIELD_FLOOR_DB = -40.0
 
-# Initial engineering release gates only. No supporting calibration fixture is
-# shipped; projects must justify or tighten them with their own independent
-# reference family before releasing a feature library.
+# Initial engineering gates only. No supporting calibration fixture is
+# shipped; justify or tighten them with your own independent references.
 MAX_NORMALIZED_COMPLEX_RMS = 0.25
 MAX_MAGNITUDE_ERROR_P95_DB = 3.5
 MAX_PHASE_ERROR_RMS_DEG = 25.0
@@ -55,9 +54,6 @@ MIN_COMPLEX_COHERENCE = 0.95
 REPORT_JSON = "feature_validation_report.json"
 
 CASE_MANIFEST_SCHEMA = "ghost.validation.feature-cases.v1"
-FEATURE_VALIDATION_EVIDENCE_SCHEMA = (
-    "ghost.validation.feature-case-evidence.v1"
-)
 CASE_REQUIRED_PATHS = (
     "clean_truth",
     "clean_prediction",
@@ -88,66 +84,6 @@ def _load_hashed_grim(path):
             f"{path}: validation artifact changed while it was being loaded."
         )
     return payload, before
-
-
-def _feature_response_content_hashes(payload, label):
-    """Return reusable feature-library hashes proven by one Assembly output.
-
-    A full-wave comparison certifies an installed reconstruction, not merely a
-    case name. Assembly records the exact reusable response-content hash in
-    each prepared placement. Preserve those bindings in the report so the
-    manifest tool can prove that a selected case actually exercised the
-    response being certified.
-    """
-
-    if "feature_provenance_json" not in payload:
-        return []
-    raw = np.asarray(payload["feature_provenance_json"])
-    if raw.size != 1:
-        raise ValueError(
-            f"{label}: feature_provenance_json must contain one JSON value."
-        )
-    try:
-        records = json.loads(str(raw.reshape(-1)[0]))
-    except json.JSONDecodeError as exc:
-        raise ValueError(
-            f"{label}: feature_provenance_json is malformed."
-        ) from exc
-    if not isinstance(records, list) or any(
-        not isinstance(record, dict) for record in records
-    ):
-        raise ValueError(
-            f"{label}: feature_provenance_json must decode to an array of objects."
-        )
-    hashes = set()
-    for record in records:
-        details = record.get("details", record)
-        if not isinstance(details, dict):
-            continue
-        placements = details.get("placements", [])
-        if not isinstance(placements, list):
-            raise ValueError(
-                f"{label}: feature provenance placements must be an array."
-            )
-        for placement in placements:
-            if not isinstance(placement, dict):
-                raise ValueError(
-                    f"{label}: feature provenance placement must be an object."
-                )
-            value = str(
-                placement.get("dataset_content_sha256", "")
-            ).strip().lower()
-            if not value:
-                continue
-            if len(value) != 64 or any(
-                character not in "0123456789abcdef" for character in value
-            ):
-                raise ValueError(
-                    f"{label}: feature provenance contains an invalid "
-                    "dataset_content_sha256."
-                )
-            hashes.add(value)
-    return sorted(hashes)
 
 
 def _text(payload, key, label):
@@ -519,12 +455,6 @@ def compare_feature_case(
         "schema": "ghost.validation.feature-case.v1",
         "paths": paths,
         "artifact_sha256": artifact_sha256,
-        "feature_response_content_sha256": (
-            _feature_response_content_hashes(
-                payloads["featured_prediction"],
-                paths["featured_prediction"],
-            )
-        ),
         "clean_baseline": clean_result,
         "featured_total": featured_result,
         "isolated_feature_delta": delta_result,

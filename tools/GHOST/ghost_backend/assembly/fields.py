@@ -489,18 +489,6 @@ def polarization_conversion_note(label):
             "and HH did not.")
 
 
-def _validate_optional_field_tags(metadata, label, *, point=False):
-    """Reject contradictory redundant declarations at every field boundary."""
-    time_sign = _metadata_text(metadata, "time_convention", label, required=False)
-    if time_sign and time_sign != "exp(+jwt)":
-        raise ValueError(f"{label}: time_convention={time_sign!r} contradicts required exp(+jwt).")
-    basis = _metadata_text(metadata, "polarization_basis", label, required=False)
-    allowed = ({"cavity theta/phi", POINT_PATTERN_FRAME_CONVENTION} if point
-               else _V_DOWN_POLARIZATION_BASES | {V_UP_POLARIZATION_BASIS})
-    if basis and basis not in allowed:
-        raise ValueError(f"{label}: polarization_basis={basis!r} contradicts the required field frame.")
-
-
 def require_current_2d_amplitude(metadata, label):
     """Record solver-version advisories without blocking numerical operations."""
     versions = []
@@ -597,7 +585,7 @@ def shared_phase_center(files):
             if key in metadata and phase_center_words(moved)}
 
 
-def _assume_field_metadata(metadata, label, expected, *, strict=False):
+def _assume_field_metadata(metadata, label, expected):
     """Fill missing declarations; never reinterpret explicitly incompatible fields."""
     for key, required in expected.items():
         try:
@@ -624,8 +612,6 @@ def _assume_field_metadata(metadata, label, expected, *, strict=False):
             )
         if not got:
             message = f"{label}: {key}={got or '<unspecified>'!r}; operation assumes {required!r}. No field conversion was applied."
-            if strict:
-                raise ValueError(message)
             _record_metadata_advisory(metadata, message)
         metadata[key] = np.asarray(required)
 
@@ -747,14 +733,12 @@ def validate_assembly_base_grid_metadata(
     base_payload,
     radar_grid,
     label,
-    *,
-    allow_legacy_metadata=True,
 ):
     """Validate a base field at the Assembly coordinate-system boundary.
 
     The numerical grid must be the exact canonical radar azimuth/elevation
     grid used by :func:`export_radar_grim`. Descriptive metadata is advisory
-    by default and assumptions are returned for provenance. Actual coordinate
+    and assumptions are returned for provenance. Actual coordinate
     units and unconverted angle systems still need explicit conversion.
 
     In particular, CREATE-RF SENTRi reports polar ``theta`` and
@@ -879,8 +863,6 @@ def validate_assembly_base_grid_metadata(
     )
     if contract is not None and contract != ASSEMBLY_RADAR_ANGULAR_CONTRACT:
         message = f"{label}: assembly_angular_coordinate_contract={contract!r}; operation uses the numerical conic radar axes."
-        if not allow_legacy_metadata:
-            raise ValueError(message)
         _record_metadata_advisory(base_payload, message)
     explicit_canonical = contract == ASSEMBLY_RADAR_ANGULAR_CONTRACT
 
@@ -921,12 +903,6 @@ def validate_assembly_base_grid_metadata(
                     "unrotated base grid and applies vehicle attitude itself."
                 )
 
-    if legacy_missing and not bool(allow_legacy_metadata):
-        raise ValueError(
-            f"{label}: strict Assembly metadata validation is missing "
-            f"{legacy_missing}. Re-export/canonicalize the base or explicitly "
-            "enable the recorded legacy compatibility path."
-        )
     return {
         "schema": "ghost.assembly-base-grid-contract.v1",
         "status": (
@@ -937,7 +913,6 @@ def validate_assembly_base_grid_metadata(
             contract if explicit_canonical else "legacy conic azimuth/elevation attestation"
         ),
         "legacy_missing_metadata": legacy_missing,
-        "legacy_compatibility_enabled": bool(allow_legacy_metadata),
     }
 
 
@@ -1668,204 +1643,6 @@ _DERIVED_FIELD_STALE_AUDIT_KEYS = (
 )
 
 
-def load_body_solver_diagnostics(
-    path: 'str',
-    *,
-    loaded_grim: 'Optional[Dict[str, Any]]' = None,
-) -> 'Dict[str, Any]':
-    """Read the canonical per-frequency solver audit from a body artifact."""
-
-    label = str(path)
-    try:
-        grim = _load_grim(label) if loaded_grim is None else loaded_grim
-        body = load_body_grim(label, loaded_grim=grim)
-    except (OSError, KeyError, TypeError, ValueError) as exc:
-        raise ValueError(
-            f"{label}: GHOST BoR solver diagnostics cannot be read: {exc}"
-        ) from exc
-    try:
-        frequencies = [
-            float(value)
-            for value in np.asarray(
-                grim["frequencies"], dtype=float
-            ).ravel()
-        ]
-        raw = np.asarray(
-            grim["solver_metadata_json"]
-        ).reshape(()).item()
-    except KeyError as exc:
-        raise ValueError(
-            f"{label}: body has no solver diagnostics; rerun the body with "
-            "the current solver."
-        ) from exc
-    except (OSError, TypeError, ValueError) as exc:
-        raise ValueError(
-            f"{label}: body solver diagnostics cannot be read."
-        ) from exc
-    if (
-        not frequencies
-        or any(
-            not math.isfinite(frequency) or frequency <= 0.0
-            for frequency in frequencies
-        )
-        or len(set(frequencies)) != len(frequencies)
-        or set(body) != set(frequencies)
-    ):
-        raise ValueError(
-            f"{label}: body frequency axis must be nonempty, positive, "
-            "finite, and unique."
-        )
-    if isinstance(raw, bytes):
-        raw = raw.decode("utf-8")
-    try:
-        audit = json.loads(str(raw))
-        per_frequency = audit["metadata"]["per_frequency"]
-    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
-        raise ValueError(
-            f"{label}: body solver diagnostics are malformed."
-        ) from exc
-    from ghost_backend.io.grim import SOLVER_METADATA_SCHEMA
-    if (
-        audit.get("schema") != SOLVER_METADATA_SCHEMA
-        or audit.get("solver") != "bor_mom_rcs"
-        or audit.get("scattering_mode") != "monostatic"
-        or audit.get("polarizations") != ["VV", "HH"]
-        or audit.get("polarization_mapping")
-        != {"VV": "VV", "HH": "HH"}
-        or audit.get("metadata", {}).get("co_solved_polarizations")
-        != ["VV", "HH"]
-    ):
-        raise ValueError(
-            f"{label}: body solver diagnostics do not declare the canonical "
-            "co-solved VV/HH BoR contract."
-        )
-    if not isinstance(per_frequency, dict):
-        raise ValueError(
-            f"{label}: body solver diagnostics have no frequency records."
-        )
-    expected = {str(float(frequency)) for frequency in frequencies}
-    if set(per_frequency) != expected or any(
-        not isinstance(per_frequency[key], dict) for key in expected
-    ):
-        raise ValueError(
-            f"{label}: body solver diagnostics do not exactly cover the "
-            "stored frequency axis."
-        )
-    for key in expected:
-        record = per_frequency[key]
-        frequency = float(key)
-        scope = record.get("certification_frequency_scope")
-        scope_frequencies = record.get(
-            "certification_frequency_scope_ghz"
-        )
-        valid_scope = (
-            scope == "single_frequency_unit"
-            and scope_frequencies == [frequency]
-        ) or (
-            scope == "joint_requested_frequency_grid"
-            and scope_frequencies == frequencies
-        )
-        if (
-            record.get("solver") != "bor_mom_rcs"
-            or record.get("scattering_mode") != "monostatic"
-            or record.get("polarizations") != ["VV", "HH"]
-            or record.get("polarization_mapping")
-            != {"VV": "VV", "HH": "HH"}
-            or not isinstance(record.get("metadata"), dict)
-            or not valid_scope
-        ):
-            raise ValueError(
-                f"{label}: {float(key):g} GHz has a malformed dual-channel "
-                "solver record."
-            )
-    return {
-        "frequencies_ghz": frequencies,
-        "per_frequency": per_frequency,
-        "audit": audit,
-    }
-
-
-def require_body_mesh_certification(
-    path: 'str',
-    *,
-    loaded_grim: 'Optional[Dict[str, Any]]' = None,
-) -> 'Dict[str, Any]':
-    """Audit that a body used the passed dual-channel refined-mesh path.
-
-    The optional certified GHOST BoR profile calls this authoritatively.
-    General body Assembly checks field compatibility without requiring a
-    solver-specific certificate.
-    """
-
-    label = str(path)
-    try:
-        loaded = load_body_solver_diagnostics(label, loaded_grim=loaded_grim)
-    except ValueError as exc:
-        raise ValueError(
-            f"{label}: the selected validation profile requires a certified "
-            "GHOST BoR body. For another solver's 3-D body response, use the "
-            "General body profile in Advanced placement checks. "
-            f"Diagnostic detail: {exc}"
-        ) from exc
-    frequencies = list(loaded["frequencies_ghz"])
-    per_frequency = dict(loaded["per_frequency"])
-
-    certified = {}
-    for frequency in frequencies:
-        record = per_frequency.get(str(float(frequency)))
-        if not isinstance(record, dict):
-            raise ValueError(
-                f"{label}: no mesh certification for {frequency:g} GHz."
-            )
-        metadata = record.get("metadata")
-        mesh = (
-            metadata.get("mesh_convergence")
-            if isinstance(metadata, dict)
-            else None
-        )
-        if (
-            metadata.get("mesh_convergence_certified") is not True
-            or metadata.get("certified_entry_point") is not True
-            or not isinstance(metadata.get("quality_gate"), dict)
-            or metadata["quality_gate"].get("passed") is not True
-            or not isinstance(mesh, dict)
-            or mesh.get("schema") != "ghost.solver.mesh-convergence.v1"
-            or mesh.get("passed") is not True
-            or mesh.get("published_mesh") != "fine"
-            or mesh.get("co_solved_polarizations") != ["VV", "HH"]
-            or not isinstance(mesh.get("base_quality_gate"), dict)
-            or mesh["base_quality_gate"].get("passed") is not True
-            or not isinstance(mesh.get("fine_quality_gate"), dict)
-            or mesh["fine_quality_gate"].get("passed") is not True
-        ):
-            raise ValueError(
-                f"{label}: {frequency:g} GHz is not certified as a "
-                "passed fine-mesh body result."
-            )
-        polarizations = mesh.get("polarizations")
-        if (
-            not isinstance(polarizations, dict)
-            or set(polarizations) != {"VV", "HH"}
-            or any(
-                not isinstance(polarizations[pol], dict)
-                or polarizations[pol].get("passed") is not True
-                for pol in ("VV", "HH")
-            )
-        ):
-            raise ValueError(
-                f"{label}: {frequency:g} GHz lacks passed VV/HH mesh "
-                "certification."
-            )
-        certified[str(float(frequency))] = mesh
-    return {
-        "schema": "ghost.workflow.body-mesh-certification.v1",
-        "passed": True,
-        "published_mesh": "fine",
-        "frequencies_ghz": frequencies,
-        "per_frequency": certified,
-    }
-
-
 def _body_solver_metadata_json(
     solver_diagnostics: 'Dict[float, Any]',
     frequencies_ghz: 'Sequence[float]',
@@ -1967,17 +1744,13 @@ def load_body_profile_grim(path: 'str', *, require_feature_surface: 'bool' = Fal
     return profile
 
 
-def load_body_requested_radar_grid(
-    path: 'str', *, strict_metadata=False,
-) -> 'Optional[Dict[str, Any]]':
+def load_body_requested_radar_grid(path: 'str') -> 'Optional[Dict[str, Any]]':
     """Use stored radar axes for current BoR files; the request is provenance.
 
     Compact aspect-only body tables still need an explicit radar-grid request.
     For a complete monostatic field, an absent/stale request cannot invalidate
     its numerical axes. Valid body attitude values are retained.
     """
-    if strict_metadata:
-        return _load_declared_body_requested_radar_grid(path)
     with np.load(path, allow_pickle=False) as payload:
         has_radar_body = all(key in payload.files for key in (
             "body_model_aspects_deg", "body_profile_rho_m", "body_profile_z_m",
@@ -3972,15 +3745,13 @@ def save_monostatic_grim(
     return destination
 
 
-def _validate_declared_coherent_base(
-    base_payload, label, *, allow_legacy_metadata=True
-):
+def _validate_declared_coherent_base(base_payload, label):
     """Validate a GUI-derived platform field under an explicit declaration.
 
     GRIM may retain only sigma and phase after a derived operation. Selecting
     that file as BASE_MONOSTATIC_GRIM attests the missing common-origin,
-    radar-frame coherent semantics. Missing declarations are advisory by
-    default; explicitly incompatible conventions are always rejected. The returned payload is a canonical
+    radar-frame coherent semantics. Missing declarations are advisory;
+    explicitly incompatible conventions are always rejected. The returned payload is a canonical
     in-memory view used only for validation and summation, with assumptions
     recorded. Its complex samples are unchanged unless the file declares GRIM's
     V-up conic basis, whose cross-pol sign is converted.
@@ -3993,10 +3764,7 @@ def _validate_declared_coherent_base(
     )
 
     candidate = dict(in_assembly_polarization_basis(base_payload, label))
-    if not allow_legacy_metadata:
-        _validate_optional_field_tags(candidate, label)
-    else:
-        _assume_field_metadata(candidate, label, {"time_convention": "exp(+jwt)", "polarization_basis": ASSEMBLY_POLARIZATION_BASIS})
+    _assume_field_metadata(candidate, label, {"time_convention": "exp(+jwt)", "polarization_basis": ASSEMBLY_POLARIZATION_BASIS})
     if "combine_role" in candidate:
         role = _metadata_text(candidate, "combine_role", label).strip().lower()
         if role != "coherent":
@@ -4046,57 +3814,30 @@ def _validate_declared_coherent_base(
         )
     )
     if sentri_import:
-        time_convention = _optional_scalar_text(candidate, "time_convention", label)
-        if not allow_legacy_metadata and time_convention not in (None, "exp(+jwt)"):
-            raise ValueError(
-                f"{label}: SENTRi export time_convention={time_convention!r} "
-                "contradicts its documented exp(+jwt) far-field convention."
-            )
         for key in ("phase_reference", "amplitude_convention", "complex_field_domain"):
-            if allow_legacy_metadata:
-                _assume_field_metadata(candidate, label, {key: expected[key]})
-            elif _optional_scalar_text(candidate, key, label) is None:
-                candidate[key] = np.asarray(expected[key])
+            _assume_field_metadata(candidate, label, {key: expected[key]})
         candidate["sentri_far_field_reference"] = np.asarray(
             "SENTRi export: exp(+jwt); global coordinate origin; "
             "outgoing exp(-jkr)/r removed; incident propagation opposite look; "
             "unchanged theta/phi polarization vectors"
         )
-    normalized_aliases = {
-        "rcs_domain": lambda value: value.lower().replace("-", "_"),
-        "power_domain": lambda value: value.lower().replace("-", "_"),
-    }
     for key, required in expected.items():
-        if allow_legacy_metadata and key not in {"rcs_domain", "power_domain"}:
+        if key not in {"rcs_domain", "power_domain"}:
             if key not in candidate:
                 legacy_missing.append(key)
             _assume_field_metadata(candidate, label, {key: required})
             continue
         got = _optional_scalar_text(candidate, key, label)
-        if got is not None and key == "phase_reference":
-            got = phase_center_move(candidate, label)[0]
         if got is None:
             legacy_missing.append(key)
-        else:
-            normalize = normalized_aliases.get(key, lambda value: value)
-            if normalize(got) != normalize(required) and (not allow_legacy_metadata or key in {"rcs_domain", "power_domain"}):
-                raise ValueError(
-                    f"{label}: declared coherent base metadata contradicts "
-                    f"the Assembly contract: {key}={got!r}; require "
-                    f"{required!r}. Re-export or explicitly canonicalize the "
-                    "base; contradictory metadata cannot be overwritten."
-                )
-        if allow_legacy_metadata and key not in {"rcs_domain", "power_domain"}:
-            _assume_field_metadata(candidate, label, {key: required})
-        else:
-            candidate[key] = np.asarray(required)
-
-    if legacy_missing and not bool(allow_legacy_metadata):
-        raise ValueError(
-            f"{label}: strict coherent-base validation is missing "
-            f"{legacy_missing}. Re-export the base with canonical metadata or "
-            "explicitly enable the recorded legacy compatibility path."
-        )
+        elif got.lower().replace("-", "_") != required:
+            raise ValueError(
+                f"{label}: declared coherent base metadata contradicts "
+                f"the Assembly contract: {key}={got!r}; require "
+                f"{required!r}. Re-export or explicitly canonicalize the "
+                "base; contradictory metadata cannot be overwritten."
+            )
+        candidate[key] = np.asarray(required)
 
     amplitude = np.asarray(candidate["_amp"], dtype=np.complex128)
     candidate["rcs_amp_real"] = amplitude.real.astype(np.float64)
@@ -4257,25 +3998,6 @@ def _verify_expected_source_sha256(
                 f"Prepared feature-assembly source changed {stage}: {path}. "
                 "Revalidate the assembly before building; output was not "
                 "published."
-            )
-
-
-def _normalize_expected_absent_paths(paths) -> 'Tuple[str, ...]':
-    if paths is None:
-        return ()
-    if isinstance(paths, (str, bytes, os.PathLike)):
-        raise TypeError("expected_absent_paths must be a sequence of paths.")
-    return tuple(dict.fromkeys(
-        os.path.abspath(os.fspath(path)) for path in paths
-    ))
-
-
-def _verify_expected_absent_paths(paths: 'Sequence[str]', *, stage: 'str') -> None:
-    for path in paths:
-        if os.path.exists(path):
-            raise RuntimeError(
-                f"Prepared feature-assembly sidecar state changed {stage}: "
-                f"{path} now exists. Revalidate before publishing output."
             )
 
 
@@ -4886,11 +4608,9 @@ def add_features_to_monostatic_grim(
     psi_tm_deg: 'Optional[float]' = None,
     psi_te_deg: 'Optional[float]' = None,
     declared_coherent_base: 'bool' = False,
-    allow_legacy_base_metadata: 'bool' = True,
     feature_provenance: 'Optional[Dict[str, Any]]' = None,
     history: 'str' = "",
     expected_source_sha256: 'Optional[Dict[str, str]]' = None,
-    expected_absent_paths: 'Optional[Sequence[str]]' = None,
     expected_output_sha256: 'Optional[str]' = None,
     expect_output_absent: 'bool' = False,
     expected_features_only_output_sha256: 'Optional[str]' = None,
@@ -4913,12 +4633,8 @@ def add_features_to_monostatic_grim(
     expected_sources = _normalize_expected_source_sha256(
         expected_source_sha256
     )
-    absent_sources = _normalize_expected_absent_paths(expected_absent_paths)
     _verify_expected_source_sha256(
         expected_sources, stage="before execution"
-    )
-    _verify_expected_absent_paths(
-        absent_sources, stage="before execution"
     )
     def normalized_expected_digest(value, *, label):
         if value is None:
@@ -5014,31 +4730,13 @@ def add_features_to_monostatic_grim(
         base_payload, label
     )
     incoming_provenance = dict(feature_provenance or {})
-    existing_assembly_role = _optional_scalar_text(
-        base_payload, "assembly_response_role", label
-    )
-    if not allow_legacy_base_metadata and (existing_provenance_records or existing_assembly_role in {
-        "body_plus_features",
-    }):
-        raise ValueError(
-            f"{label}: Assembly cannot add another batch to a feature-bearing "
-            "base. That workflow can double-count the body and cannot recheck "
-            "cross-build applicability-footprint coupling. Start from the "
-            "clean body and include every enabled point/line feature in one "
-            "plan, or add separately published feature-only deltas with "
-            "Coherent + in the Plotting tab."
-        )
     _reject_reused_feature_components(
         existing_provenance_records,
         incoming_provenance,
         label,
     )
     if declared_coherent_base:
-        validated_base = _validate_declared_coherent_base(
-            base_payload,
-            label,
-            allow_legacy_metadata=allow_legacy_base_metadata,
-        )
+        validated_base = _validate_declared_coherent_base(base_payload, label)
     else:
         from ghost_backend.assembly.components import validate_component_schema
         validate_component_schema(base_payload, label)
@@ -5067,7 +4765,6 @@ def add_features_to_monostatic_grim(
         base_payload,
         grid,
         label,
-        allow_legacy_metadata=allow_legacy_base_metadata,
     )
 
     profile = None
@@ -5143,9 +4840,6 @@ def add_features_to_monostatic_grim(
         "base_coherent_metadata_contract": {
             "source_field_convention": _optional_scalar_text(
                 validated_base, "sentri_far_field_reference", label
-            ),
-            "legacy_compatibility_enabled": bool(
-                allow_legacy_base_metadata
             ),
             "legacy_missing_metadata": list(
                 validated_base.get(_LEGACY_BASE_ASSUMPTIONS_KEY, ())
@@ -5379,9 +5073,6 @@ def add_features_to_monostatic_grim(
 
         _verify_expected_source_sha256(
             expected_sources, stage="during execution"
-        )
-        _verify_expected_absent_paths(
-            absent_sources, stage="during execution"
         )
         if sha256_file(base) != base_snapshot_sha256:
             raise RuntimeError(

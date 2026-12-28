@@ -164,8 +164,7 @@ shows whether they are right. For a body from the PO solver, GRIM fills in the m
 units when the mesh is in the same folder and has not changed since.
 
 A surface mesh supplies geometry; it is not a replacement for the body's electromagnetic
-response. Existing metadata, registration, and optional strict-library validation remain
-active.
+response.
 
 Pieces of the mesh that are drawn inside out, such as a mirrored wing in a CAD export,
 are turned the right way for the checks, and a note for the record says so. Only a mesh
@@ -490,11 +489,10 @@ and both saved with the result:
   response stored too coarsely. The bar at the bottom turns amber and counts them,
   and **Show me** opens the list. The result is saved all the same. Each message
   says what would settle it.
-- **Notes for the record**, such as a response without a library record. They need
-  nothing from you and are under **Advanced**.
+- **Notes for the record**, such as pieces of the mesh that GRIM turned outward. They
+  need nothing from you and are under **Advanced**.
 
-Two cases ask you to accept the list before building: a very large build, and the
-strict profiles.
+Only a very large build asks you to accept the list first.
 
 **Checks and options** also has:
 
@@ -504,8 +502,7 @@ strict profiles.
   stored values as a list (`1, 2, 3`) or as `start:stop:step` to use less. Nothing is
   interpolated;
 - **Advanced**: **Check placements** without building, single points and lines to
-  leave out, placement tolerances and strict checks, and the result of every
-  placement check.
+  leave out, placement tolerances, and the result of every placement check.
 
 This is an approximation assembled from independent responses. It does not add
 a full-vehicle solver for mutual coupling, multiple scattering, diffraction, or
@@ -606,14 +603,11 @@ other settings of the tab. [`build_headless.py`](../assembly/example/build_headl
 
 The Assembly tab and a run without the GUI both call
 `GRIM_Backend/assembly/calculation/workflow.py`. `place_features.py` in the same folder is a thin
-settings-based wrapper for unattended work. Source certificates, solver-version
-tags, and feature/surface manifests are normally advisory. Explicit phase,
-amplitude, time-sign, and polarization conventions must be compatible; missing
-supported declarations are recorded as assumptions. Numerical units, fields,
-axes, and placement geometry are checked. Strict library metadata and certified-body profiles
-are optional. Only an explicitly selected strict profile or a large workload
-review requires a warning acknowledgment. The GUI uses the same placement,
-phase, expansion, and shadowing implementation.
+settings-based wrapper for unattended work. Units, fields, axes, and placement geometry are
+checked. A stated phase, amplitude, time-sign, or polarization convention has to be compatible;
+one that is not stated is assumed and recorded with the result. Only a very large workload has to
+be accepted before it runs. The GUI uses the same placement, phase, expansion, and shadowing
+implementation.
 
 The 2-D `amplitude_version` is advisory during subtraction and line loading.
 Operations record convention assumptions without inferring a field conversion.
@@ -623,20 +617,5 @@ and grids is accepted. A file that Plotting's **Phase Center…** moved is used 
 origin. For a moved body, the build says how far the mesh and the parts have to move, in the vehicle's
 axes. Any other phase origin or normalization is still rejected.
 
-Create and check a reviewed feature-response sidecar with these commands, from the folder that
-holds `GRIM_Backend`:
-
-```powershell
-py GRIM_Backend/assembly/calculation/create_feature_manifest.py create --help
-py GRIM_Backend/assembly/calculation/create_feature_manifest.py check --help
-py GRIM_Backend/assembly/calculation/create_feature_manifest.py create-surface-binding --help
-py GRIM_Backend/assembly/calculation/create_feature_manifest.py check-surface-binding --help
-```
-
-For `validated` libraries this is now an evidence-binding and integrity tool:
-it consumes the full-wave validator report, re-hashes all four case artifacts,
-and proves that the assembled prediction used the exact response. Team review
-is still required because software cannot establish external-solver
-independence or mesh convergence. The supplied
-`reconstruction.py` in the same folder compares independent full-wave evidence; use its `--help`
-for the supported input format.
+`reconstruction.py` in the same folder compares a vehicle with independent full-wave results; its
+`--help` describes the input format.

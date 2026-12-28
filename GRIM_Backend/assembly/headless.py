@@ -120,13 +120,9 @@ def prepare_recipe(
         for value in (getattr(plan, "validation_warnings", ()) or ())
         if str(value).strip()
     )
-    values = model.values
-    # Mirror the tab's gate: manifest/certification policies and any workload
-    # threshold crossing require an explicit acknowledgment.
-    strict = bool(values.require_feature_manifests or values.require_body_mesh_certification)
+    # As in the tab, a very large workload has to be accepted.
     review = bool(
-        strict
-        or any(
+        any(
             message.startswith(WORKLOAD_REVIEW_WARNING_PREFIX)
             for message in warnings
         )
@@ -145,8 +141,7 @@ def prepare_recipe(
         source_warnings=(*loaded.source_warnings, *getattr(model, "membership_advisories", ())),
         validation_warnings=warnings,
         review_required=review and bool(warnings),
-        # A strict profile asks for everything to be read and accepted.
-        record_notes=() if strict else tuple(
+        record_notes=tuple(
             str(value).strip() for value in getattr(plan, "record_notes", ()) or ()),
     )
 

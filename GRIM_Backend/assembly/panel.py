@@ -15,7 +15,6 @@ from the coherent physical assembly.
 
 from __future__ import annotations
 
-import json
 import math
 from contextlib import suppress
 import os
@@ -32,15 +31,12 @@ from GRIM_Backend.assembly.model import (
     DEFAULT_SKIN_TOL_MM,
     FEATURE_RECIPE_SUFFIX,
     FeatureAssemblyFormModel,
-    FeatureAssemblyValues,
-    FeatureWorkflowAdapter,
     LoadedDatasetEntry,
     SURFACE_MESH_FILTER,
     SURFACE_MESH_SUFFIXES,
     UNIT_ABBREVIATIONS,
     UNIT_CHOICES,
     UNIT_SCALE_M,
-    VALIDATION_PROFILES,
     WORKLOAD_REVIEW_WARNING_PREFIX,
     _VerifiedInputPreview,
     _clean_path,
@@ -50,12 +46,9 @@ from GRIM_Backend.assembly.model import (
     _path_key,
     _publication_snapshot,
     _resolved_user_path,
-    _surface_binding_identity_key,
-    _surface_binding_sidecar_path,
     _surface_dimensions_summary,
     _surface_preview_identity_key,
     assembly_build_confirmation_required,
-    assess_surface_binding_readiness,
     coerce_feature_workflow,
     estimate_validated_assembly_plan_workload,
     format_assembly_work_estimate,
@@ -366,89 +359,6 @@ if GUI_AVAILABLE:
                 path += ".grim"
             self.set_path(path)
             self.editing_finished.emit()
-
-
-    class _SurfaceBindingDialog(QDialog):
-        """Small attestation form for one exact external body/mesh pair."""
-
-        def __init__(
-            self,
-            parent: QWidget,
-            *,
-            geometry_id: str = "",
-            attestation_case_id: str = "",
-        ) -> None:
-            super().__init__(parent)
-            self.setWindowTitle("Bind clean-body solve to surface mesh")
-            self.setModal(True)
-            layout = QVBoxLayout(self)
-            explanation = QLabel(
-                "Create the canonical reviewed registration record for the exact "
-                "clean-body GRIM, selected mesh bytes, and selected mesh units.",
-                self,
-            )
-            explanation.setWordWrap(True)
-            layout.addWidget(explanation)
-            form = QFormLayout()
-            self.geometry_id_edit = QLineEdit(self)
-            self.geometry_id_edit.setPlaceholderText("Example: vehicle-door-mesh-r7")
-            self.geometry_id_edit.setText(str(geometry_id))
-            self.case_id_edit = QLineEdit(self)
-            self.case_id_edit.setPlaceholderText("Example: solver-registration-042")
-            self.case_id_edit.setText(str(attestation_case_id))
-            form.addRow("Team geometry revision ID:", self.geometry_id_edit)
-            form.addRow("Reviewed registration / case ID:", self.case_id_edit)
-            layout.addLayout(form)
-            attestation_text = QLabel(
-                "Required review: a responsible team member confirmed that this "
-                "exact mesh, selected units, CAD axes, and origin match the exact "
-                "clean-body solve.",
-                self,
-            )
-            attestation_text.setWordWrap(True)
-            layout.addWidget(attestation_text)
-            self.attestation = QCheckBox(
-                "I attest that the required registration review is complete.", self
-            )
-            layout.addWidget(self.attestation)
-            limitation = QLabel(
-                "This records the review and exact file identities; it does not "
-                "independently prove electromagnetic or solve-to-CAD correctness.",
-                self,
-            )
-            limitation.setObjectName("featureHint")
-            limitation.setWordWrap(True)
-            layout.addWidget(limitation)
-            self.buttons = QDialogButtonBox(
-                QDialogButtonBox.StandardButton.Ok
-                | QDialogButtonBox.StandardButton.Cancel,
-                parent=self,
-            )
-            self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(
-                "Create reviewed binding"
-            )
-            self.buttons.accepted.connect(self.accept)
-            self.buttons.rejected.connect(self.reject)
-            layout.addWidget(self.buttons)
-            self.geometry_id_edit.textChanged.connect(self._update_accept_enabled)
-            self.case_id_edit.textChanged.connect(self._update_accept_enabled)
-            self.attestation.toggled.connect(self._update_accept_enabled)
-            self._update_accept_enabled()
-
-        def _update_accept_enabled(self, *_args: Any) -> None:
-            self.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(
-                bool(
-                    self.geometry_id_edit.text().strip()
-                    and self.case_id_edit.text().strip()
-                    and self.attestation.isChecked()
-                )
-            )
-
-        def binding_values(self) -> tuple[str, str]:
-            return (
-                self.geometry_id_edit.text().strip(),
-                self.case_id_edit.text().strip(),
-            )
 
 
     from GRIM_Backend.assembly.workflow import AssemblyWorkflowMixin
@@ -922,10 +832,6 @@ if GUI_AVAILABLE:
             self._recipe_dirty = False
             self._recipe_source_warnings: tuple[str, ...] = ()
             self._loading_recipe = False
-            self._surface_binding_checked_key: tuple[Any, ...] | None = None
-            self._surface_binding_checked: Mapping[str, Any] | None = None
-            self._surface_binding_error_key: tuple[Any, ...] | None = None
-            self._surface_binding_error = ""
             self._surface_dimensions_key: tuple[Any, ...] | None = None
             self._surface_dimensions_text = ""
             self._calculate_pending = False
@@ -1128,33 +1034,6 @@ if GUI_AVAILABLE:
                 "-90: azimuth 0 of the file is at the mesh's +y axis."
             )
             body_form.addRow("Turned from mesh (deg):", self.body_turn)
-            binding_box = QWidget(body_group)
-            binding_layout = QVBoxLayout(binding_box)
-            binding_layout.setContentsMargins(0, 0, 0, 0)
-            binding_layout.setSpacing(4)
-            self.surface_binding_status = QLabel(binding_box)
-            self.surface_binding_status.setObjectName("featureSurfaceBindingStatus")
-            self.surface_binding_status.setWordWrap(True)
-            binding_layout.addWidget(self.surface_binding_status)
-            binding_actions = QHBoxLayout()
-            binding_actions.setContentsMargins(0, 0, 0, 0)
-            self.check_surface_binding_button = QPushButton(
-                "Check binding integrity", binding_box
-            )
-            self.check_surface_binding_button.setToolTip(
-                "Checks that the response and the mesh are the ones that were recorded together."
-            )
-            self.bind_surface_button = QPushButton(
-                "Bind / refresh…", binding_box
-            )
-            self.bind_surface_button.setToolTip(
-                "Records that the response was solved from this mesh, once someone has checked it."
-            )
-            binding_actions.addWidget(self.check_surface_binding_button)
-            binding_actions.addWidget(self.bind_surface_button)
-            binding_actions.addStretch(1)
-            binding_layout.addLayout(binding_actions)
-            body_form.addRow("Solve ↔ mesh registration:", binding_box)
             self.body_preview_help = QLabel(
                 "Body preview: selected mesh, or the base file's embedded BoR. "
                 "A 3-D base without embedded geometry needs its matching mesh.",
@@ -1225,28 +1104,6 @@ if GUI_AVAILABLE:
             self.normal_tol.setSuffix("°")
             self.shadow_bias = QLineEdit(advanced)
             self.shadow_bias.setPlaceholderText("Auto (recommended)")
-            self.validation_profile = NoWheelComboBox(advanced)
-            for (
-                label,
-                key,
-                allow_legacy,
-                require_manifests,
-                require_body_certification,
-            ) in VALIDATION_PROFILES:
-                self.validation_profile.addItem(
-                    label,
-                    (
-                        key,
-                        allow_legacy,
-                        require_manifests,
-                        require_body_certification,
-                    ),
-                )
-            self.validation_profile.setCurrentIndex(1)
-            self.validation_profile.setToolTip(
-                "General body takes responses from any solver. The other two refuse a file "
-                "without its library record."
-            )
             self.reset_qa_defaults_button = QPushButton(
                 "Reset placement-check defaults", advanced
             )
@@ -1254,10 +1111,9 @@ if GUI_AVAILABLE:
             advanced_form.addRow("Maximum two-way phase error:", self.phase_tol)
             advanced_form.addRow("Maximum normal mismatch:", self.normal_tol)
             advanced_form.addRow("Shadow ray bias (in):", self.shadow_bias)
-            advanced_form.addRow("Validation profile:", self.validation_profile)
             advanced_form.addRow("", self.reset_qa_defaults_button)
             self.tolerance_section = _DisclosureSection(
-                "Placement tolerances and strict checks", self.advanced_section)
+                "Placement tolerances", self.advanced_section)
             self.tolerance_section.addWidget(advanced)
 
             review_group = QWidget(review_content)
@@ -1393,12 +1249,6 @@ if GUI_AVAILABLE:
             self.coordinate_units.currentIndexChanged.connect(self._lay_points_again)
             self.coordinate_units.currentIndexChanged.connect(self._schedule_geometry_preview)
             self.surface_units.currentIndexChanged.connect(self._schedule_geometry_preview)
-            self.check_surface_binding_button.clicked.connect(
-                self.check_selected_surface_binding
-            )
-            self.bind_surface_button.clicked.connect(
-                self.bind_selected_surface
-            )
             for control in (self.mesh_normals, self.flip_normals):
                 control.toggled.connect(lambda _on: self.normals_changed.emit(
                     self.mesh_normals.isChecked(), self.flip_normals.isChecked()))
@@ -1411,9 +1261,6 @@ if GUI_AVAILABLE:
             self.normal_tol.valueChanged.connect(self._mark_checks_stale)
             self.shadow_bias.editingFinished.connect(self._mark_checks_stale)
             self.body_turn.editingFinished.connect(self._mark_checks_stale)
-            self.validation_profile.currentIndexChanged.connect(
-                self._validation_profile_changed
-            )
             self.reset_qa_defaults_button.clicked.connect(
                 self._reset_qa_defaults
             )
@@ -1437,50 +1284,6 @@ if GUI_AVAILABLE:
             self._refresh_spatial_feature_tree()
             self._update_recipe_status()
             self._update_workflow_readiness()
-
-        def _validation_profile_flags(self) -> tuple[bool, bool, bool]:
-            data = self.validation_profile.currentData()
-            if not isinstance(data, (tuple, list)) or len(data) != 4:
-                return False, True, True
-            return bool(data[1]), bool(data[2]), bool(data[3])
-
-        def _set_validation_profile_from_values(
-            self, values: FeatureAssemblyValues
-        ) -> None:
-            target = (
-                bool(values.allow_legacy_base_metadata),
-                bool(values.require_feature_manifests),
-                bool(values.require_body_mesh_certification),
-            )
-            index = 0
-            for candidate in range(self.validation_profile.count()):
-                data = self.validation_profile.itemData(candidate)
-                if (
-                    isinstance(data, (tuple, list))
-                    and len(data) == 4
-                    and (
-                        bool(data[1]),
-                        bool(data[2]),
-                        bool(data[3]),
-                    ) == target
-                ):
-                    index = candidate
-                    break
-            self.validation_profile.setCurrentIndex(index)
-
-        @Slot()
-        def _validation_profile_changed(self, *_args: Any) -> None:
-            (
-                allow_legacy,
-                require_manifests,
-                require_body_certification,
-            ) = self._validation_profile_flags()
-            self.model.values.allow_legacy_base_metadata = allow_legacy
-            self.model.values.require_feature_manifests = require_manifests
-            self.model.values.require_body_mesh_certification = (
-                require_body_certification
-            )
-            self._mark_preview_stale()
 
         @Slot()
         def _reset_qa_defaults(self) -> None:
@@ -1752,7 +1555,6 @@ if GUI_AVAILABLE:
                 self.skin_tol.setValue(values.skin_tol_m / UNIT_SCALE_M["inches"])
                 self.phase_tol.setValue(values.skin_phase_tol_deg)
                 self.normal_tol.setValue(values.normal_tol_deg)
-                self._set_validation_profile_from_values(values)
                 self.shadow_bias.setText(
                     "" if values.shadow_bias_m is None else format(values.shadow_bias_m / UNIT_SCALE_M["inches"], ".17g")
                 )
@@ -1844,168 +1646,6 @@ if GUI_AVAILABLE:
                 controls["response"].set_loaded_dataset_catalog(catalog)
             for picker in (*self.ring_page.pickers.values(), self.piece_page.picker):
                 picker.set_loaded_dataset_catalog(catalog)
-
-        def _surface_binding_inputs(
-            self,
-        ) -> tuple[FeatureWorkflowAdapter, Path, Path, str]:
-            """Return validated absolute inputs for an explicit binding action."""
-
-            self._pull_values()
-            values = self.model.values
-            preflight = preflight_base_grim(
-                values.base_grim, base_dir=values.base_dir
-            )
-            if not preflight.valid:
-                raise ValueError(preflight.summary)
-            if preflight.embedded_bor:
-                raise ValueError(
-                    "This clean-body GRIM embeds its BoR geometry; an external "
-                    "solve-to-mesh binding is not required."
-                )
-            base = _resolved_user_path(values.base_grim, base_dir=values.base_dir)
-            surface = _resolved_user_path(
-                values.surface_mesh, base_dir=values.base_dir
-            )
-            if (not surface.is_file()
-                    or surface.suffix.casefold() not in SURFACE_MESH_SUFFIXES):
-                raise ValueError("Choose the matching surface mesh of the body first.")
-            if values.surface_units not in UNIT_SCALE_M:
-                raise ValueError(
-                    "Choose the physical units of the selected surface mesh "
-                    "before checking or creating its binding."
-                )
-            adapter = coerce_feature_workflow(self._service)
-            return adapter, base, surface, str(values.surface_units)
-
-        def _prompt_surface_binding_details(
-            self,
-            sidecar: Path,
-        ) -> tuple[str, str] | None:
-            """Collect reviewed IDs and a deliberate attestation in one dialog."""
-
-            geometry_id = ""
-            case_id = ""
-            if isinstance(self._surface_binding_checked, Mapping):
-                geometry_id = str(
-                    self._surface_binding_checked.get("geometry_id", "")
-                ).strip()
-                case_id = str(
-                    self._surface_binding_checked.get("attestation_case_id", "")
-                ).strip()
-            elif sidecar.is_file():
-                # Prefill human IDs only. This is convenience, never validation;
-                # the backend hashes and validates again after the dialog.
-                try:
-                    if sidecar.stat().st_size <= 1024 * 1024:
-                        raw = json.loads(sidecar.read_text(encoding="utf-8-sig"))
-                        if isinstance(raw, Mapping):
-                            geometry_id = str(raw.get("geometry_id", "")).strip()
-                            case_id = str(
-                                raw.get("attestation_case_id", "")
-                            ).strip()
-                except (OSError, UnicodeError, json.JSONDecodeError):
-                    pass
-            dialog = _SurfaceBindingDialog(
-                self,
-                geometry_id=geometry_id,
-                attestation_case_id=case_id,
-            )
-            if dialog.exec() != QDialog.DialogCode.Accepted:
-                return None
-            return dialog.binding_values()
-
-        @Slot()
-        def check_selected_surface_binding(self) -> None:
-            """Integrity-check the current reviewed external-body binding."""
-
-            if self.job_is_running():
-                self.status_changed.emit("An Assembly operation is already running.")
-                return
-            try:
-                adapter, base, surface, units = self._surface_binding_inputs()
-            except Exception as exc:
-                self._show_error(str(exc))
-                return
-
-            def operation() -> Mapping[str, Any]:
-                binding, sidecar = adapter.check_surface_binding(
-                    base,
-                    surface,
-                    surface_units=units,
-                )
-                return {
-                    "binding": dict(binding),
-                    "sidecar": str(sidecar),
-                    "base": str(base),
-                    "surface": str(surface),
-                    "surface_units": units,
-                    "identity_key": _surface_binding_identity_key(
-                        base, surface, units
-                    ),
-                }
-
-            self._start_operation("binding_check", operation)
-
-        @Slot()
-        def bind_selected_surface(self) -> None:
-            """Create or refresh one explicitly reviewed exact-file binding."""
-
-            if self.job_is_running():
-                self.status_changed.emit("An Assembly operation is already running.")
-                return
-            try:
-                adapter, base, surface, units = self._surface_binding_inputs()
-                sidecar = _surface_binding_sidecar_path(surface)
-                if sidecar is None:  # Defensive; surface is validated above.
-                    raise RuntimeError("Could not resolve the canonical binding path.")
-                details = self._prompt_surface_binding_details(sidecar)
-                if details is None:
-                    self.status_changed.emit("Surface binding was not changed.")
-                    return
-                geometry_id, case_id = details
-                overwrite = sidecar.exists()
-                if overwrite:
-                    answer = QMessageBox.warning(
-                        self,
-                        "Replace reviewed surface binding?",
-                        f"{sidecar.name} already exists. Replace it with a new "
-                        "binding for the exact current body, mesh, units, and "
-                        "reviewed IDs?",
-                        QMessageBox.StandardButton.Yes
-                        | QMessageBox.StandardButton.No,
-                        QMessageBox.StandardButton.No,
-                    )
-                    if answer != QMessageBox.StandardButton.Yes:
-                        self.status_changed.emit(
-                            "Surface binding refresh canceled; existing sidecar kept."
-                        )
-                        return
-            except Exception as exc:
-                self._show_error(str(exc))
-                return
-
-            def operation() -> Mapping[str, Any]:
-                binding, written = adapter.write_surface_binding(
-                    base,
-                    surface,
-                    surface_units=units,
-                    geometry_id=geometry_id,
-                    attestation_case_id=case_id,
-                    attest_reviewed_registration=True,
-                    overwrite=overwrite,
-                )
-                return {
-                    "binding": dict(binding),
-                    "sidecar": str(written),
-                    "base": str(base),
-                    "surface": str(surface),
-                    "surface_units": units,
-                    "identity_key": _surface_binding_identity_key(
-                        base, surface, units
-                    ),
-                }
-
-            self._start_operation("binding_write", operation)
 
         @staticmethod
         def _open_issues(*requirements) -> list[tuple[str, str]]:
@@ -2135,21 +1775,6 @@ if GUI_AVAILABLE:
                 and not existing_grim_file(values.line_datasets.get(dataset_id, ""))
             )
 
-            strict_feature_library = bool(values.require_feature_manifests)
-            production_profile = bool(
-                strict_feature_library and not values.allow_legacy_base_metadata
-            )
-            certified_body_profile = bool(
-                values.require_body_mesh_certification
-            )
-            self.tolerance_section.set_title(
-                "Placement tolerances and strict checks"
-                + (
-                    " · certified BoR" if certified_body_profile
-                    else " · strict" if strict_feature_library else ""
-                )
-            )
-
             has_body = bool(values.base_grim)
             self._known_files = {**self._file_stamps(), **self._known_files}
             base_preflight = preflight_base_grim(
@@ -2214,49 +1839,6 @@ if GUI_AVAILABLE:
                 else not surface_selected or surface_file_ready
             )
             self._update_surface_dimensions_display(base_preflight)
-            binding_status = assess_surface_binding_readiness(
-                base_grim=values.base_grim,
-                surface_mesh=values.surface_mesh,
-                surface_units=values.surface_units,
-                production_profile=production_profile,
-                base_dir=values.base_dir,
-                checked_key=self._surface_binding_checked_key,
-                checked_binding=self._surface_binding_checked,
-                error_key=self._surface_binding_error_key,
-                check_error=self._surface_binding_error,
-            )
-            self.surface_binding_status.setText(binding_status.message)
-            self.surface_binding_status.setProperty(
-                "bindingState", binding_status.code
-            )
-            if self.surface_binding_status.property("styledBindingState") != binding_status.code:
-                self.surface_binding_status.setProperty(
-                    "styledBindingState", binding_status.code
-                )
-                style = self.surface_binding_status.style()
-                style.unpolish(self.surface_binding_status)
-                style.polish(self.surface_binding_status)
-            binding_action_ready = bool(
-                not self.job_is_running()
-                and binding_status.external_body
-                and surface_file_ready
-                and surface_units_ready
-            )
-            self.check_surface_binding_button.setEnabled(
-                binding_action_ready
-                and adapter is not None
-                and binding_status.sidecar_path is not None
-                and binding_status.sidecar_path.is_file()
-            )
-            self.bind_surface_button.setEnabled(
-                binding_action_ready and adapter is not None
-            )
-            self.bind_surface_button.setText(
-                "Refresh binding…"
-                if binding_status.sidecar_path is not None
-                and binding_status.sidecar_path.is_file()
-                else "Bind body to mesh…"
-            )
             has_output = bool(values.output_grim)
             output_ready = has_output
             if has_output:
@@ -2291,7 +1873,6 @@ if GUI_AVAILABLE:
                     surface_ready,
                     placement_units_ready,
                     surface_units_ready,
-                    binding_status.ready or not has_enabled_features,
                     settings_ready,
                     turn_ready,
                 )
@@ -2336,8 +1917,6 @@ if GUI_AVAILABLE:
                  "find the missing response file for "
                  + _short_list(part_label(name) for name in point_unusable + line_unusable)),
                 *((False, "Mapped response files available", text) for _part, text in narrow),
-                (binding_status.ready or not (has_enabled_features and binding_status.required),
-                 "Reviewed solve ↔ mesh binding", binding_status.message.lstrip("✗⚠○ ")),
                 (settings_ready, "Advanced settings valid",
                  "enter the shadow ray bias as a number of 0 or more, or leave it blank"),
                 (has_output, "Output response selected", "choose where to save the result"),
@@ -2346,8 +1925,7 @@ if GUI_AVAILABLE:
                 (not input_error or not (turn_ready and settings_ready), "Study scope",
                  input_error),
             )
-            body_rows = {"Clean-body response", "Body turn valid", "Surface mesh",
-                         "Surface mesh units", "Reviewed solve ↔ mesh binding"}
+            body_rows = {"Clean-body response", "Body turn valid", "Surface mesh", "Surface mesh units"}
             self._part_problems = {
                 **{("body", ""): text.rstrip(".") for row, text in reversed(issues) if row in body_rows},
                 **dict(ring_problems), **dict(piece_problems), **dict(narrow), **dict(placement_problems),
@@ -2754,11 +2332,6 @@ if GUI_AVAILABLE:
             values.skin_tol_m = self.skin_tol.value() * UNIT_SCALE_M["inches"]
             values.skin_phase_tol_deg = self.phase_tol.value()
             values.normal_tol_deg = self.normal_tol.value()
-            (
-                values.allow_legacy_base_metadata,
-                values.require_feature_manifests,
-                values.require_body_mesh_certification,
-            ) = self._validation_profile_flags()
 
         @Slot(str)
         def _show_status(self, text: str) -> None:
@@ -2857,14 +2430,10 @@ if GUI_AVAILABLE:
                 for value in (getattr(plan, "validation_warnings", ()) or ())
                 if str(value).strip()
             )
-            # A strict profile asks for everything to be read and accepted.
-            strict = bool(self.model.values.require_feature_manifests
-                          or self.model.values.require_body_mesh_certification)
-            routine = () if strict else {
-                str(value).strip() for value in getattr(plan, "record_notes", ()) or ()}
+            routine = {str(value).strip() for value in getattr(plan, "record_notes", ()) or ()}
             checks = [text for text in validation_warnings if text not in routine]
             notes = [text for text in validation_warnings if text in routine]
-            review_required = strict or any(
+            review_required = any(
                 text.startswith(WORKLOAD_REVIEW_WARNING_PREFIX) for text in checks)
             self._validation_warning_count = len(checks) if review_required else 0
             self._things_to_check = len(checks)
@@ -3273,8 +2842,6 @@ if GUI_AVAILABLE:
             self._set_busy(True)
             status = {
                 "discover": "Reading the placement CSV…",
-                "binding_check": "Checking exact body-to-mesh binding integrity…",
-                "binding_write": "Writing and integrity-checking reviewed body binding…",
             }.get(kind)
             if status is not None:
                 self.status_changed.emit(status)
@@ -3316,65 +2883,7 @@ if GUI_AVAILABLE:
 
         def _apply_operation_result(self, result: Any) -> None:
             kind = self._active_kind
-            if kind in {"binding_check", "binding_write"}:
-                try:
-                    values = self.model.values
-                    current_base = _resolved_user_path(
-                        self.base_picker.path(), base_dir=values.base_dir
-                    )
-                    current_surface = _resolved_user_path(
-                        self.surface_picker.path(), base_dir=values.base_dir
-                    )
-                    current_units = str(self.surface_units.currentData())
-                    current_key = _surface_binding_identity_key(
-                        current_base, current_surface, current_units
-                    )
-                    result_key = result.get("identity_key")
-                    same_selection = (
-                        _path_key(current_base) == _path_key(Path(result["base"]))
-                        and _path_key(current_surface)
-                        == _path_key(Path(result["surface"]))
-                        and current_units == str(result["surface_units"])
-                    )
-                    if not same_selection or current_key != result_key:
-                        raise RuntimeError(
-                            "Body binding inputs changed while the operation was "
-                            "finishing. Check the current selection again."
-                        )
-                    binding = result["binding"]
-                    if not isinstance(binding, Mapping):
-                        raise RuntimeError(
-                            "The backend returned an invalid binding result."
-                        )
-                except Exception as exc:
-                    self._surface_binding_error_key = None
-                    self._surface_binding_error = str(exc)
-                    self.status_changed.emit(str(exc))
-                    self._update_workflow_readiness()
-                    return
-                self._surface_binding_checked_key = current_key
-                self._surface_binding_checked = dict(binding)
-                self._surface_binding_error_key = None
-                self._surface_binding_error = ""
-                if kind == "binding_write":
-                    self.model.invalidate_prepared_plan()
-                    self._preview_is_current = False
-                    self._clear_validation_qa(
-                        "Body binding refreshed. Check the placements again so the "
-                        "reviewed plan includes the new exact sidecar."
-                    )
-                    self.preview_stale.emit()
-                    verb = "Created and integrity-checked"
-                else:
-                    verb = "Integrity-checked"
-                self.status_changed.emit(
-                    f"✓ {verb} reviewed body-binding record: geometry "
-                    f"{binding.get('geometry_id')!r}; attested registration case "
-                    f"{binding.get('attestation_case_id')!r}. The hash check does "
-                    "not independently prove solve-to-CAD registration."
-                )
-                self._update_workflow_readiness()
-            elif kind == "discover":
+            if kind == "discover":
                 current_paths = (
                     self.model.values.point_locations_csv,
                     self.model.values.line_locations_csv,
@@ -3466,20 +2975,7 @@ if GUI_AVAILABLE:
 
         @Slot(str)
         def _operation_failed(self, text: str) -> None:
-            if self._active_kind in {"binding_check", "binding_write"}:
-                try:
-                    self._surface_binding_error_key = (
-                        _surface_binding_identity_key(
-                            self.base_picker.path(),
-                            self.surface_picker.path(),
-                            str(self.surface_units.currentData()),
-                            base_dir=self.model.values.base_dir,
-                        )
-                    )
-                except OSError:
-                    self._surface_binding_error_key = None
-                self._surface_binding_error = str(text)
-            elif self._active_kind == "discover":
+            if self._active_kind == "discover":
                 changed = False
                 for kind, chosen in (
                     ("point", self.model.values.point_locations_csv),

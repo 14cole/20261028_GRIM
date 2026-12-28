@@ -2033,8 +2033,6 @@ class FullBuild(BuildFiles):
         plan = self.plan(body)
         self.assertLessEqual(set(plan.record_notes), set(plan.validation_warnings))
         notes = " ".join(plan.record_notes)
-        self.assertIn("No library record was found for seam", notes)
-        self.assertIn("taken to share units, axes and origin", notes)
         self.assertRegex(notes, "steps of .*° in azimuth")
         checks = [text for text in plan.validation_warnings if text not in plan.record_notes]
         self.assertEqual(len(checks), 2, checks)
