@@ -4,6 +4,7 @@ Form values and preflight policies are resolved lazily from the Qt-free model.
 """
 from __future__ import annotations
 
+from GRIM_Backend.assembly.folders import PartFolders
 from GRIM_Backend.assembly.gaps import RING_FILES, normalize_rings, ring_files
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files
 from GRIM_Backend.assembly.values import (
@@ -68,6 +69,15 @@ def _recipe_absolute_path(value: Any, *, recipe_dir: Path) -> str:
         path = recipe_dir / path
     return str(path.resolve())
 
+RESULT = "result"       # its role among the files that the file of a vehicle lists
+
+
+def _result_path(values: FeatureAssemblyValues) -> str:
+    from GRIM_Backend.assembly.model import _normalized_grim_output_path
+
+    return str(_normalized_grim_output_path(values.output_grim, base_dir=values.base_dir))
+
+
 def _recipe_source_items(
     values: FeatureAssemblyValues,
 ) -> tuple[tuple[str, str | None, str], ...]:
@@ -111,8 +121,14 @@ def feature_assembly_recipe_payload(
     *,
     recipe_path: str | Path,
     include_source_manifest: bool = True,
+    built: bool = False,
+    to_keep: bool = False,
 ) -> dict[str, Any]:
-    """What is written for a vehicle, with a lightweight identity of each of its files."""
+    """What is written for a vehicle, with a lightweight identity of each of its files.
+
+    When its result was ``built`` from it as it is, that is told by the identity of the result. A copy
+    ``to_keep`` has a checksum of large files too: they can get another date when it is moved or unpacked.
+    """
     from GRIM_Backend.assembly.model import (
         FEATURE_RECIPE_HASH_LIMIT_BYTES,
         FEATURE_RECIPE_SCHEMA,
@@ -179,15 +195,17 @@ def feature_assembly_recipe_payload(
             name: {**source, "path": relative(source["path"])}
             for name, source in sorted(normalize_point_sources(getattr(values, key)).items())
         } for key in ("point_sources", "line_sources")},
+        **({"folders": values.folders.saved()} if values.folders.parts else {}),
     }
 
     manifest: list[dict[str, Any]] = []
-    for role, dataset_id, path in (_recipe_source_items(values) if include_source_manifest else ()):
+    items = _recipe_source_items(values) + (((RESULT, None, _result_path(values)),) if built else ())
+    for role, dataset_id, path in (items if include_source_manifest else ()):
         resolved = _resolved_user_path(path, base_dir=values.base_dir)
         try:
             size = int(resolved.stat().st_size) if resolved.is_file() else None
             include_hash = bool(
-                size is not None and size <= FEATURE_RECIPE_HASH_LIMIT_BYTES
+                size is not None and (to_keep or size <= FEATURE_RECIPE_HASH_LIMIT_BYTES)
             )
             fingerprint = _fingerprint_file(
                 path,
@@ -224,6 +242,8 @@ def write_feature_assembly_recipe(
     path: str | Path,
     *,
     include_source_manifest: bool = True,
+    built: bool = False,
+    to_keep: bool = False,
 ) -> Path:
     """Write the file of a vehicle in one step. Its points and lines stay in the files they are in."""
 
@@ -234,6 +254,8 @@ def write_feature_assembly_recipe(
         values,
         recipe_path=target,
         include_source_manifest=include_source_manifest,
+        built=built,
+        to_keep=to_keep,
     )
     serialized = json.dumps(
         payload,
@@ -293,6 +315,7 @@ def read_feature_assembly_recipe(
 ) -> LoadedFeatureAssemblyRecipe:
     """Read a saved vehicle, and which of its files are gone or have changed since."""
     from GRIM_Backend.assembly.model import (
+        FEATURE_RECIPE_HASH_LIMIT_BYTES,
         FEATURE_RECIPE_SCHEMA,
         FEATURE_RECIPE_VERSION,
         UNIT_CHOICES,
@@ -463,18 +486,22 @@ def read_feature_assembly_recipe(
             name: {**source, "path": _recipe_absolute_path(source["path"], recipe_dir=recipe_dir)}
             for name, source in normalize_point_sources(raw_values[key]).items()
         } for key in ("point_sources", "line_sources")},
+        folders=PartFolders.read(raw_values.get("folders", [])),
     )
 
     current_sources = {
         (role, dataset_id): path_value
         for role, dataset_id, path_value in _recipe_source_items(values)
     }
+    if values.output_grim:
+        current_sources[RESULT, None] = _result_path(values)
     warnings: list[str] = []
     changed: list[str] = []
     raw_manifest = payload.get("source_manifest")
     if not isinstance(raw_manifest, list):
         raise ValueError("The saved vehicle's source_manifest must be a list.")
     seen_manifest_keys: set[tuple[str, str | None]] = set()
+    result_is_current = False
     for index, record in enumerate(raw_manifest):
         if not isinstance(record, Mapping):
             raise ValueError(
@@ -498,25 +525,27 @@ def read_feature_assembly_recipe(
             raise ValueError(
                 f"The saved vehicle's source_manifest {display} has invalid exists state."
             )
+        saved_hash, stamp = record.get("sha256"), (record.get("size"), record.get("mtime_ns"))
         try:
-            current = _fingerprint_file(
-                current_path,
-                include_hash=isinstance(record.get("sha256"), str),
-            )
+            current = _fingerprint_file(current_path, include_hash=False)
+            same = (current.size, current.mtime_ns) == stamp
+            # A large file is only read for this if it has another date.
+            if isinstance(saved_hash, str) and current.size == stamp[0] and not (
+                    same and current.size > FEATURE_RECIPE_HASH_LIMIT_BYTES):
+                same = _fingerprint_file(current_path).sha256 == saved_hash
         except OSError as exc:
-            warnings.append(f"{display} could not be compared with the saved vehicle ({exc})")
+            if role != RESULT:
+                warnings.append(f"{display} could not be compared with the saved vehicle ({exc})")
             continue
         if not current.exists:
-            warnings.append(f"{display} was not found")
+            if role != RESULT:
+                warnings.append(f"{display} was not found")
             continue
         if not saved_exists:
             continue
-        saved_hash = record.get("sha256")
-        if isinstance(saved_hash, str):
-            if current.sha256 != saved_hash:
-                changed.append(display)
-        # A large file is not read for this; its size and date tell.
-        elif (current.size, current.mtime_ns) != (record.get("size"), record.get("mtime_ns")):
+        if role == RESULT:
+            result_is_current = same
+        elif not same:
             changed.append(display)
 
     changed = list(dict.fromkeys(changed))
@@ -525,6 +554,7 @@ def read_feature_assembly_recipe(
         values=values,
         source_warnings=(*dict.fromkeys(warnings), *(f"{name} changed since the vehicle was saved" for name in changed)),
         changed_files=tuple(changed),
+        result_is_current=result_is_current and not changed and not warnings,
     )
 
 
@@ -574,10 +604,12 @@ def as_before_on_failure(files: Iterable[Path]):
         raise
 
 
-def save_vehicle(values: FeatureAssemblyValues, path: str | Path) -> Path:
+def save_vehicle(values: FeatureAssemblyValues, path: str | Path, *, built: bool = False,
+                 to_keep: bool = False) -> Path:
     """Save a vehicle with copies of its points and lines beside it, so that it shares them with no other.
 
-    ``values`` stay as they are. Responses, meshes and the user's own CSVs are named, not copied.
+    ``values`` stay as they are. Responses, meshes and the user's own CSVs are named, not copied; see
+    ``vehicle_copy`` for that. ``built`` and ``to_keep`` are told in ``feature_assembly_recipe_payload``.
     """
 
     from GRIM_Backend.assembly.model import _path_key, _resolved_user_path
@@ -595,7 +627,7 @@ def save_vehicle(values: FeatureAssemblyValues, path: str | Path) -> Path:
             if _path_key(source) != _path_key(files[kind]):
                 shutil.copyfile(source, files[kind])
             setattr(saved, f"{kind}_locations_csv", str(files[kind]))
-        return write_feature_assembly_recipe(saved, target)
+        return write_feature_assembly_recipe(saved, target, built=built, to_keep=to_keep)
 
 
 # ---- files that were moved -----------------------------------------------------------------------

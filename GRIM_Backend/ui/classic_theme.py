@@ -60,6 +60,7 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     sunken = f"{shadow} {light} {light} {shadow}"
     field_sunken = f"{shadow} {light} {light} {shadow}"
     check_mark = _glyph_path("check")
+    some_mark = _glyph_path("some")
     selected_check = _glyph_path("check_selected")
     arrow_up = _glyph_path("arrow_up")
     arrow_down = _glyph_path("arrow_down")
@@ -156,6 +157,9 @@ def classic_qss_overrides(palette: Mapping[str, object]) -> str:
     }}
     #vehicleAssemblyPanel QTableView::indicator:checked, #vehicleAssemblyPanel QTreeView::indicator:checked {{
         image: url("{check_mark}");    /* Else it is almost white in the selected row. */
+    }}
+    #vehicleAssemblyPanel QTableView::indicator:indeterminate, #vehicleAssemblyPanel QTreeView::indicator:indeterminate {{
+        image: url("{some_mark}");
     }}
     #mirrorChoice QRadioButton:disabled {{ color: {shadow}; }}
     #mirrorChoice QRadioButton::indicator {{ border-color: {shadow}; background: {field}; }}

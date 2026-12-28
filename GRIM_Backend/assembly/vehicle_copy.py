@@ -1,0 +1,114 @@
+"""A copy of a vehicle with all its files in one folder, sorted as in the parts list, to keep or to hand on.
+
+::
+
+    rocket/
+        rocket.assembly.json        opens in the tab, with its points and lines beside it
+        rocket.grim                 the result, if it is that of the vehicle as it is
+        Body/                       the response and the mesh of the body
+        Fasteners/Size one/         the response and the CSV of each part in this folder of the list
+        Parts/                      those of the parts that are in no folder
+"""
+from __future__ import annotations
+
+from dataclasses import replace
+from pathlib import Path
+import re
+import shutil
+
+from .model import (
+    FEATURE_RECIPE_SUFFIX, _feature_record, _features_only_grim_output_path, _normalized_grim_output_path, _path_key,
+    _resolved_user_path,
+)
+from .recipe import save_vehicle, saved_files, with_other_paths
+from .values import is_there
+
+BODY, LOOSE = "Body", "Parts"
+RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", re.IGNORECASE)       # names that Windows keeps
+
+
+def on_disk(name):
+    """The name of a folder of the list as Windows allows it."""
+
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "-", name).strip().rstrip(". ") or "Folder"
+    return f"{name}_" if RESERVED.fullmatch(name) else name
+
+
+def _free(name, used, end=""):
+    """The name itself, or with a number after it if it is used there; ``end`` stays last."""
+
+    stem, unique, number = name.removesuffix(end), name, 2
+    while unique.casefold() in used:
+        unique, number = f"{stem}_{number}{end}", number + 1
+    used.add(unique.casefold())
+    return unique
+
+
+def result_files(output):
+    """The files of a result: itself, and that of its parts alone if that is from the same build."""
+
+    result, parts = _normalized_grim_output_path(output), _features_only_grim_output_path(output)
+    record = _feature_record(result)
+    return (str(result), *((str(parts),) if record and record == _feature_record(parts) else ()))
+
+
+def files_of_parts(values):
+    """[(part key, its files)] in the order of the parts list."""
+
+    return ([(("piece", piece["name"]), (piece["response"],)) for piece in values.pieces]
+            + [(("ring", ring["name"]), (ring["with_gap"], ring["without_gap"])) for ring in values.rings]
+            + [((kind, name), (path, getattr(values, f"{kind}_sources").get(name, {}).get("path", "")))
+               for kind in ("point", "line") for name, path in getattr(values, f"{kind}_datasets").items()])
+
+
+def copy_with_files(values, folder, name, *, result=()):
+    """Save a vehicle as ``name`` with all its files in a new ``folder``; returns (its file, those not found).
+
+    ``result`` are the files of its result. A file that several parts use is there once, with the first of them.
+    """
+
+    folder = Path(folder)
+    if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
+        raise ValueError(f"{folder.name} exists already. Give the new folder another name.")
+    there_before = folder.exists()
+    folder.mkdir(exist_ok=True)
+    vehicle = folder / (name + FEATURE_RECIPE_SUFFIX)
+    places, used = {(): folder / LOOSE}, {folder: {
+        Path(path).name.casefold() for path in (*result, *saved_files(vehicle).values())}}
+    for each in values.folders.all():               # one that is outside comes before those in it
+        outer, own = places[each[:-1]] if each[:-1] else folder, on_disk(each[-1])
+        shared = next((name for name in (BODY, LOOSE) if outer == folder and name.casefold() == own.casefold()), "")
+        places[each] = outer / (shared or _free(own, used.setdefault(outer, set())))
+    copied, missing = {}, [Path(path).name for path in (values.point_locations_csv, values.line_locations_csv)
+                           if path and not is_there(_resolved_user_path(path, base_dir=values.base_dir))]
+
+    def take(paths, place):
+        for path in filter(None, paths):
+            source = _resolved_user_path(path, base_dir=values.base_dir)
+            if _path_key(source) in copied:
+                continue
+            if not is_there(source):
+                missing.append(source.name)
+                continue
+            place.mkdir(parents=True, exist_ok=True)
+            target = place / _free(source.name, used.setdefault(place, set()), source.suffix)
+            shutil.copy2(source, target)
+            copied[_path_key(source)] = str(target)
+
+    try:
+        take((values.base_grim, values.surface_mesh), folder / BODY)
+        for part, files in files_of_parts(values):
+            take(files, places[values.folders.of(part)])
+        output = values.output_grim and _normalized_grim_output_path(values.output_grim, base_dir=values.base_dir)
+        for path in result:
+            shutil.copy2(path, folder / Path(path).name)
+        placed = with_other_paths(values, lambda path: copied.get(
+            _path_key(_resolved_user_path(path, base_dir=values.base_dir)), path) if path else path)
+        saved = save_vehicle(replace(placed, output_grim=str(folder / output.name) if output else ""),
+                             vehicle, built=bool(result), to_keep=True)
+    except BaseException:
+        shutil.rmtree(folder, ignore_errors=True)
+        if there_before:
+            folder.mkdir(exist_ok=True)
+        raise
+    return saved, list(dict.fromkeys(missing))

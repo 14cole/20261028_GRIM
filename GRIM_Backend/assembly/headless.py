@@ -185,6 +185,7 @@ class _Parts(VehicleBuilderMixin):
     def __init__(self, values, service, folder):
         self.model, self._service = FeatureAssemblyFormModel(values), service
         self._draft_path, self._selected_part, self.said = Path(folder) / "draft", ("body", ""), ""
+        self.folder = ()                # of the parts list, for the part that is added next
 
     def _ensure_vehicle_editable(self):
         pass
@@ -196,6 +197,9 @@ class _Parts(VehicleBuilderMixin):
 
     def show_part(self, kind, name=""):
         self._selected_part = kind, name
+
+    def _folder_for_new(self):
+        return self.folder
 
     def _announce(self, text):
         self.said = text
@@ -235,17 +239,19 @@ class Vehicle:
         return self._parts.model.values
 
     def add_3d_part(self, response, points_csv="", *, name="", mirror=False, onto_surface=False,
-                    stand_up=False) -> str:
+                    stand_up=False, folder="") -> str:
         """Add a 3-D part: a copy at each point of the CSV. Without a CSV it stays where it was solved.
 
         ``mirror`` is "x", "y" or "z", the axis across which to add the other side. ``stand_up`` turns a
-        round part that GHOST solved lying on its side, see **Stand it up** in the tab. Returns what was
-        added, in words.
+        round part that GHOST solved lying on its side, see **Stand it up** in the tab. ``folder`` is the
+        one of the parts list, such as "Fasteners", or ("Fasteners", "Size one") for one in another.
+        Returns what was added, in words.
         """
 
         if not points_csv and (mirror or onto_surface or stand_up):
             raise ValueError("Without a CSV of points the part stays where it was solved. mirror, onto_surface and "
                              "stand_up are for copies at points.")
+        self._parts.folder = self._folder(folder)
         self._parts.add_part(dict(
             response=self._file(response), points_csv=self._file(points_csv), without_gap="", mirror=self._axis(mirror),
             name=name or piece_name(response), onto_surface=onto_surface, stand_up=stand_up))
@@ -254,13 +260,14 @@ class Vehicle:
             " GHOST solved this part lying on its side. With stand_up=True it is stood up." if lies else "")
 
     def add_line(self, response, points_csv, *, name="", without_gap="", mirror=False, flip_drawing=False,
-                 correct_slant=False, onto_surface=False) -> str:
+                 correct_slant=False, onto_surface=False, folder="") -> str:
         """Add a line expansion: a 2-D response along the lines of a CSV. Returns what was added, in words.
 
         ``response`` is the difference, or with ``without_gap`` the first of the two that GRIM subtracts.
-        ``correct_slant`` is **Bare metal: correct slanted looks**.
+        ``correct_slant`` is **Bare metal: correct slanted looks**, and ``folder`` as for a 3-D part.
         """
 
+        self._parts.folder = self._folder(folder)
         self._parts.add_line(dict(
             response=self._file(response), points_csv=self._file(points_csv), without_gap=self._file(without_gap),
             name=name or Path(points_csv).stem.replace("_", " "), mirror=self._axis(mirror), flip_drawing=flip_drawing,
@@ -272,6 +279,11 @@ class Vehicle:
         if mirror and mirror not in MIRROR_AXES:
             raise ValueError(f'mirror is "x", "y" or "z", the axis to mirror across, not {mirror!r}.')
         return mirror or False
+
+    @staticmethod
+    def _folder(folder) -> tuple[str, ...]:
+        names = (folder,) if isinstance(folder, str) else tuple(folder)
+        return tuple(name.strip() for name in names if name.strip())
 
     @staticmethod
     def _file(path) -> str:
@@ -287,7 +299,10 @@ class Vehicle:
 
         target = Path(path).expanduser().resolve()
         output = Path(output).expanduser().resolve() if output else target.with_name(vehicle_name(target) + ".grim")
-        return save_vehicle(replace(self.values, output_grim=str(output)), target)
+        return self._save(target, output)
+
+    def _save(self, target, output, *, built=False) -> Path:
+        return save_vehicle(replace(self.values, output_grim=str(output)), target, built=built)
 
     def build(self, output, **options) -> Any:
         """Build the vehicle into ``output`` and save it beside that as ``.assembly.json``.
@@ -300,7 +315,9 @@ class Vehicle:
         output = output if output.suffix.lower() == ".grim" else output.with_name(output.name + ".grim")
         files = saved_files(built_vehicle(output))
         with as_before_on_failure(files.values()):
-            return run_recipe(self.save(files["vehicle"], output=output), **options)
+            dispatch = run_recipe(self._save(files["vehicle"], output), **options)
+            self._save(files["vehicle"], output, built=True)        # now the result is that of this vehicle
+            return dispatch
 
 
 def _emit(prepared: PreparedRecipe, *, stream=None) -> None:
