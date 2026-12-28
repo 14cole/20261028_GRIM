@@ -1,0 +1,16 @@
+diff --git a/GRIM_Backend/assembly/panel.py b/GRIM_Backend/assembly/panel.py
+index 522715d4..a48869da 100644
+--- a/GRIM_Backend/assembly/panel.py
++++ b/GRIM_Backend/assembly/panel.py
+@@ -367,6 +367,11 @@ if GUI_AVAILABLE:
+         def textFromValue(self, value: float) -> str:
+             return f"{value:.4f}".rstrip("0").rstrip(".")
+ 
++        def valueFromText(self, text: str) -> float:
++            # Return without an edit reads the short text again. It must not become the value.
++            same = text.removesuffix(self.suffix()).strip() == self.textFromValue(self.value())
++            return self.value() if same else super().valueFromText(text)
++
+ 
+     from GRIM_Backend.assembly.workflow import AssemblyWorkflowMixin
+ 

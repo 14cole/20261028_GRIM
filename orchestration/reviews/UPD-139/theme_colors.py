@@ -40,6 +40,8 @@ for each in files.iterdir():
         shutil.copy(each, p.work / each.name)
 bad, THEMES = 0, ('Dark', 'Neutral Dark', 'Colorful', 'Windows Classic')
 canvas = space.scene_canvas
+from display_strip import old_names         # since UPD-168 Display is a menu
+old_names(space)
 
 
 def say(right, text):

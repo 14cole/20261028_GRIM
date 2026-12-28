@@ -14,6 +14,8 @@ probe = Path(__file__).resolve().parents[2] / 'checks' / 'probes' / 'probe_assem
 source = probe.read_text(encoding='utf-8')
 exec(compile(source[:source.index("with p.step('write the parts')")], str(probe), 'exec'))
 exec(compile(source[source.index('# --- the Assembly tab'):source.index("with p.step('a vehicle built in the tab')")], str(probe), 'exec'))
+from display_strip import old_names         # since UPD-168 Display is a menu
+old_names(space)
 from PySide6.QtCore import QMimeData, QPointF, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDragMoveEvent, QDropEvent
 from PySide6.QtWidgets import QApplication, QMessageBox

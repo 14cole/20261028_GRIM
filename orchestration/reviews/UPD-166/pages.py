@@ -223,7 +223,7 @@ def curves_(only=None):
              'one incidence': dict(scattering='bistatic', azimuths='30'), 'three incidences': dict(scattering='bistatic', azimuths='-30 0 45'),
              'two frequencies, three incidences': dict(frequencies='0.5 0.75', scattering='bistatic', azimuths='-30 0 45'),
              'three frequencies, five incidences': dict(frequencies='0.5 0.75 1', scattering='bistatic', azimuths='-30 0 45 90 135'),
-             'one incidence, fourteen frequencies': dict(frequencies=many, scattering='bistatic', azimuths='30'),
+             'one incidence, fourteen frequencies': dict(frequencies=many, scattering='bistatic', azimuths=os.environ.get('FROM', '30')),
              'fourteen incidences': dict(scattering='bistatic', azimuths=' '.join(str(10 * k) for k in range(14))),
              'a round body': dict(solver='bor', frequencies='0.5 0.75', azimuths='0 30 60 90 120 150 180'), 'a round body, one look': dict(solver='bor', frequencies='0.5 0.75', azimuths='90')}
     for name, entries in cases.items():

@@ -313,6 +313,8 @@ def lead_():
 
 
 def choose_profile(at):
+    if not hasattr(panel, 'validation_profile'):        # UPD-167 took the strict checks out
+        return
     box = panel.validation_profile
     names_ = [box.itemText(i) for i in range(box.count())]
     for i, name in enumerate(names_):

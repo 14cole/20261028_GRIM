@@ -75,7 +75,7 @@ else:
         was, now = before[name] - alone, field - alone
         size, (kind, where, mirror, _) = np.abs(was).max(), given
         off = np.abs(now - was).max() / size
-        if where != 'tube' and mirror == 'x':
+        if where != 'tube' and mirror == 'x' and off >= 1e-9:   # a version that has UPD-153 already gives the same field
             image = np.abs(now - was - mirrored(was, 'x')).max() / size
             say(image < 1e-4, f'{name}: {placed}, the image on the other side counts now, too, as UPD-153 says: its field is the mirror image, {image:.1e} off')
         else:

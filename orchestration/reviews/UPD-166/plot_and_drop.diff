@@ -1,0 +1,58 @@
+diff --git a/tools/GHOST/ghost_backend/ui/app.py b/tools/GHOST/ghost_backend/ui/app.py
+index 4a093192..004f17b4 100644
+--- a/tools/GHOST/ghost_backend/ui/app.py
++++ b/tools/GHOST/ghost_backend/ui/app.py
+@@ -95,6 +95,8 @@ class GhostWorkspace(QTabWidget):
+         if event.isAccepted():
+             # Explorer waits for the drop to end, and this can ask about unsaved changes.
+             QTimer.singleShot(0, lambda: self.geometry_tab.open_file(path))
++            self.window().dropEvent(event)          # the host takes the other files of the same drop
++            self._leave_in_place(event)
+ 
+     def _sync_geometry_mode_from_solver(self, _index: int = 0) -> None:
+         self.geometry_tab.set_geometry_mode(
+diff --git a/tools/GHOST/ghost_backend/ui/result_curves.py b/tools/GHOST/ghost_backend/ui/result_curves.py
+index abc18a03..eb46689a 100644
+--- a/tools/GHOST/ghost_backend/ui/result_curves.py
++++ b/tools/GHOST/ghost_backend/ui/result_curves.py
+@@ -14,7 +14,7 @@ from ghost_backend.twod.samples import sample_column
+ # tell neighbors apart.
+ CURVE_COLORS = {True: ("#338ced", "#e76624", "#00a888", "#d28e05", "#9887ef", "#e24d8b"),
+                 False: ("#1b64be", "#c2410c", "#6a4ce2", "#8a5a00", "#b0186a", "#007a1a")}
+-_RAMP = {True: (0.3, 1.0), False: (0.0, 0.58)}      # the part of viridis that stands out there
++_RAMP = {True: ("viridis", 0.42, 1.0), False: ("inferno", 0.0, 0.55)}     # the part that stands out there by at least 3 to 1
+ LINE_STYLES = {"VV": "-", "HH": "--"}
+ _LEGEND_ROWS = 12
+ 
+@@ -46,7 +46,8 @@ class CurveColors:
+         if len(groups) <= len(CURVE_COLORS[dark]):
+             colors = CURVE_COLORS[dark]
+         else:
+-            ramp = ListedColormap(colormaps["viridis"](np.linspace(*_RAMP[dark], 256)))
++            name, first, last = _RAMP[dark]
++            ramp = ListedColormap(colormaps[name](np.linspace(first, last, 256)))
+             scale = Normalize(values[0], values[-1])
+             colors = [ramp(float(scale(value))) for value in values]
+             if len(groups) > _LEGEND_ROWS:
+diff --git a/tools/GHOST/ghost_backend/ui/solver.py b/tools/GHOST/ghost_backend/ui/solver.py
+index 31ab5864..2478967f 100644
+--- a/tools/GHOST/ghost_backend/ui/solver.py
++++ b/tools/GHOST/ghost_backend/ui/solver.py
+@@ -2508,7 +2508,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
+             incidences = [incidence for _, incidence, _ in curves]
+             self._curve_colors = CurveColors(frequencies, incidences, dark=self._plot_is_dark())
+             if len(set(incidences)) == 1 and incidences[0] is not None:
+-                ax.set_title(f"{ax.get_title()}, incident azimuth {incidences[0]:g}\u00b0")
++                ax.set_title(f"{ax.get_title()}, incident {incidences[0]:g}\u00b0")
+         for key, (x, y) in curves.items():
+             frequency, incidence, polarization = key
+             label = f"{frequency:g} GHz, {polarization}"
+@@ -2541,6 +2541,8 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
+         if colors.color_bar and len(self.canvas.fig.axes) == 1:
+             scale, title = colors.color_bar
+             self.canvas.fig.colorbar(scale, ax=ax, label=title)
++        if colors.color_bar:
++            ax.title.set(x=0, horizontalalignment="left")       # the legend stands at the right end
+         ax.legend(handles=handles, borderaxespad=0, **(
+             dict(loc="lower right", bbox_to_anchor=(1, 1.01), ncols=2) if colors.color_bar else
+             dict(loc="upper left", bbox_to_anchor=(1.01, 1))))
