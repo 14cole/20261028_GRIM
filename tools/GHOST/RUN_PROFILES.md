@@ -354,9 +354,9 @@ Documents/GRIM Outputs directory. The folder contains:
 The `.npz` records support exact solver-result recovery and should not be
 renamed to `.grim`. The directly loadable files are in `completed/`. Older
 recovery folders from before this feature can still be opened through
-**Recover Completed Run** and exported using **Export Last Result**.
+**Open interrupted run…** and exported using **Export Last Result**.
 
-In the Solver tab's Tools section, choose **Recover Completed Run** and open
+On the Solver tab, choose **More → Open interrupted run…** and open
 that run's `run.json`. Completed frequencies become available for plotting
 and **Export Last Result**. Missing frequencies stay missing, and a partial
 export is marked as partial in its metadata. Recovery does not start or

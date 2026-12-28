@@ -167,8 +167,7 @@ class RunSetupMixin:
         raw = self.edit_output.text().strip()
         try:
             if folder is None:
-                source = self.edit_geo_path.text().strip() or getattr(self.geometry_tab, "loaded_path", "")
-                folder = self._default_output_dir(source)
+                folder = self._default_output_dir(self.geometry_tab.loaded_path)
             if raw:
                 path = folder / Path(raw).expanduser()
                 if path.suffix.lower() != ".grim":
