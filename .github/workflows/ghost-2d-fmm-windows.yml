@@ -70,7 +70,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_twod_[!f]*.py" -v
       - name: Stop a sweep again and again
         if: matrix.part == 'suite'
-        run: foreach ($i in 1..10) { python -m unittest tests.test_twod_stop; if ($LASTEXITCODE) { exit 1 } }
+        run: foreach ($i in 1..25) { python -m unittest tests.test_twod_stop; if ($LASTEXITCODE) { exit 1 } }
       - name: Whole solves against Dense
         if: matrix.part == 'bodies'
         run: python studies/fmm/compare.py --bodies kite:10 airfoil:4 kite:16 glass:8 duct:12 airfoil:8 --solvers dense fmm
