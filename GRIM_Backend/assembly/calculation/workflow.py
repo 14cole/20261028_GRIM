@@ -593,6 +593,8 @@ def _csv_rows(path: 'Path', *, label: 'str') -> 'list[tuple[list[str], int]]':
                 for line_number, row in enumerate(csv.reader(stream), 1)
                 if row and any(cell.strip() for cell in row)
             ]
+    except FileNotFoundError:
+        raise FileNotFoundError(f"{label.capitalize()} CSV not found: {path}") from None
     except OSError as exc:
         raise OSError(f"{path}: cannot read {label} CSV: {exc}") from exc
 

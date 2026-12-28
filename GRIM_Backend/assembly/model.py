@@ -495,6 +495,8 @@ def response_summary(path, *, base_dir=None):
         return damaged_response(path)
     except PermissionError as exc:
         return in_words(exc)
+    except OSError:                 # also on a network drive that is away
+        return f"{Path(path).name} was not found."
     except Exception as exc:
         return "Response summary unavailable: "+str(exc)
 
