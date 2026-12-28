@@ -16,9 +16,9 @@ calls = [lambda: held('each', 'view'),
          lambda: held('returns', 'unused'),
          lambda: held('around', 'saved'),
          lambda: held('result', 'private'),
-         lambda: held('random=80', seed='81'),
-         lambda: held('random=80', seed='82'),
-         lambda: read_again('kept', 'solved', 'during', 'idle', 'half', 'locked', 'random=40', seed='83')]
+         lambda: held('random=80', seed='85'),
+         lambda: held('random=80', seed='86'),
+         lambda: read_again('kept', 'solved', 'during', 'idle', 'half', 'locked', 'random=40', seed='87')]
 with ThreadPoolExecutor(3) as together:
     for result in together.map(lambda call: call(), calls):
         show(*result)

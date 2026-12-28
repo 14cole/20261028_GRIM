@@ -2434,14 +2434,15 @@
       "title": "a file in use is read later, and a body solved again leaves the vehicle saved",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "e84a52bef254ecbdcbf3c799ac0141df5d537562",
-      "state": "Changes requested",
-      "next": "One line of the correction can lock the tab in a rare case. The Assembly session corrects it",
+      "state": "In review",
+      "next": "Right. The last complete test on Linux and Windows is running",
       "comment": 8140917808,
       "base": "61856f23fab6918495330496752c3034cd6e29f2",
       "alone": true,
       "plus": [
         "e9b3fde338af079b69595b583aca4527f1f96de2",
-        "1b85afb1380684aea6341234c433409f123e627b"
+        "1b85afb1380684aea6341234c433409f123e627b",
+        "8f3e4efc48fec2affc0ad48153a050d58c074538"
       ]
     },
     {
@@ -2742,7 +2743,8 @@
     8141251577,
     8142165393,
     8142666293,
-    8142666561
+    8142666561,
+    8142862522
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -1,6 +1,12 @@
 {
   "suite": {
-    "include": []
+    "include": [
+      {
+        "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170",
+        "part": "tests",
+        "only": "test_assembly_grim.py,test_assembly_features.py"
+      }
+    ]
   },
   "ghost": {
     "version": []
@@ -10,13 +16,13 @@
   },
   "scripts": [
     {
-      "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170+UPD-170/closed_folder.diff",
-      "script": "UPD-169/on_windows_typed.py",
+      "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170",
+      "script": "UPD-170/on_windows.py",
       "on": "windows-2022"
     },
     {
-      "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170+UPD-170/closed_folder.diff",
-      "script": "UPD-169/on_windows_typed.py",
+      "version": "UPD-164,UPD-165,UPD-166,UPD-167,UPD-168,UPD-169,UPD-170",
+      "script": "UPD-170/on_windows.py",
       "on": "windows-2025"
     }
   ]
