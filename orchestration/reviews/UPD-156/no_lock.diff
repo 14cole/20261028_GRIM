@@ -36,7 +36,7 @@ index 3d196200..59505947 100644
          self._folder.cleanup()
  
 diff --git a/GRIM_Backend/tests/test_assembly_mesh.py b/GRIM_Backend/tests/test_assembly_mesh.py
-index 5f499b51..0b84303d 100644
+index 5f499b51..54f0f648 100644
 --- a/GRIM_Backend/tests/test_assembly_mesh.py
 +++ b/GRIM_Backend/tests/test_assembly_mesh.py
 @@ -1,8 +1,11 @@
@@ -84,7 +84,7 @@ index 5f499b51..0b84303d 100644
  class SharedLooks(unittest.TestCase):
      """The looks of a long run in processes of their own."""
  
-@@ -828,7 +857,53 @@ class SharedLooks(unittest.TestCase):
+@@ -828,7 +857,54 @@ class SharedLooks(unittest.TestCase):
  
          with mock.patch.object(look_workers._Processes, "give", give_the_first):
              np.testing.assert_allclose(self.run_with(2)[0], wanted, rtol=1e-12)
@@ -120,7 +120,8 @@ index 5f499b51..0b84303d 100644
 +            started.append(process)
 +            if len(started) == 2:
 +                started[0].kill()
-+                until = time.monotonic() + 60.0
++                # Newer versions of Python notice it only after this start, and end the new process, too.
++                until = time.monotonic() + 3.0
 +                while not pools[0]._broken and time.monotonic() < until:
 +                    time.sleep(0.01)
 +                time.sleep(0.1)

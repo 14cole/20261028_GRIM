@@ -1,8 +1,8 @@
 # UPD-156: the PO Solver and GHOST's solver for round bodies are faster, with the same results
 
-- **Version:** `932efc1a`, from the Assembly session. The owner approved it, the session says.
+- **Version:** `932efc1a`, corrected in `6eb5012f` and `LASTCOMMIT`, from the Assembly session. The owner approved it, the session says.
 
-**State: one correction asked for. A tried correction is in [proposed.diff](proposed.diff).**
+**State: right, and merged into `main` as `@156@`.**
 
 ## What is new
 
@@ -19,14 +19,18 @@
 | 20 round bodies found in rough meshes, whose rings differ by rounding | 16 the same within 1e-12, the others within 3e-4, which is the solver's own accuracy: it now takes one mesh piece more there |
 | The library against a test of every triangle, 1,500 rays through each of 78 bodies, also with needles, triangles without area, and tiny and huge bodies ([every_triangle.py](every_triangle.py)) | not one wrong, and NumPy gives the same bit for bit |
 | Built again from its source with the named compiler | the same files, byte for byte |
-| Processes that can't start, are killed, meet an error or run out of memory, canceled at 12 moments, two runs at once, from a script ([processes.py](processes.py)) | right with the tried correction, and nothing is left behind |
+| Processes that can't start, are killed, meet an error or run out of memory, canceled at 12 moments, two runs at once, from a script ([processes.py](processes.py)) | right, and nothing is left behind |
+| A process ended from outside at the worst moments, and at 50 random ones ([killed_again.py](killed_again.py)) | every run ends with the right result, on both Windows versions and on Linux |
 | In the window: solve, cancel at seven moments, replace an older file, three runs in a row, plots in the meantime, GRIM closed at four moments ([in_window.py](in_window.py)) | right on Linux and Windows. The window never stands still for more than 0.2 s, an older file stays until the new one is complete |
 
 TIMES
 
-## To correct
+## Corrected on the way
 
-**A run can end with "Mesh estimate canceled; existing file kept." although nobody canceled it.** It happens when the first process works already and a later one can't start, for lack of memory for example. The first one is told to stop then, and its answer "canceled" is taken for the end of the run. The threads have to do the rest, as when no process starts. *(`processes.py unstarted`)*
+1. **A run could end with "Mesh estimate canceled; existing file kept." although nobody canceled it**, if its first process worked already and a later one couldn't start, for lack of memory for example. Now the run goes on without the processes ([proposed.diff](proposed.diff)).
+2. **A run could wait forever if one of its processes was ended from outside**, by the Task Manager or a virus scanner for example. There were two causes, and both needed a bad moment: 4 to 7 of 50 runs on Windows. A process that was ended while it asked whether to stop kept a lock that the run then waited for. And Python's own pool of processes waits for good for a process that was just being started when another one ended ([no_lock.diff](no_lock.diff)).
+3. **Older, in `main` since [UPD-078](../UPD-078/README.md): with two or more blocks hidden, choosing another mesh in the PO Solver tab ended in an error** (`KeyError`). Now all blocks are shown again when another mesh is chosen ([another_mesh.py](../UPD-078/another_mesh.py)).
+4. A new test counted too strictly and failed on a slow Windows machine.
 
 ## Tests
 

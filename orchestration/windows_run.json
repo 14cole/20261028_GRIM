@@ -1,38 +1,20 @@
 {
   "suite": {
-    "include": []
+    "include": [
+      {
+        "version": "UPD-151,UPD-148,UPD-153,UPD-154,UPD-155,UPD-156,UPD-157,UPD-158,UPD-159+UPD-155/test_without_fonts.diff+UPD-156/no_lock.diff",
+        "part": "tests",
+        "only": "test_assembly_mesh,test_assembly_round_body,test_po_solver"
+      }
+    ]
   },
   "ghost": {
-    "version": []
+    "version": [
+      "UPD-151,UPD-148,UPD-153,UPD-154,UPD-155,UPD-156,UPD-157,UPD-158,UPD-159+UPD-155/test_without_fonts.diff+UPD-156/no_lock.diff"
+    ]
   },
   "random": {
     "version": []
   },
-  "scripts": [
-    {
-      "version": "main",
-      "script": "start_on_windows/damaged_cache.py",
-      "on": "windows-2022"
-    },
-    {
-      "version": "main",
-      "script": "start_on_windows/damaged_cache.py",
-      "on": "windows-2025"
-    },
-    {
-      "version": "UPD-151,UPD-148,UPD-153,UPD-154,UPD-155,UPD-156,UPD-157,UPD-158,UPD-159+UPD-155/test_without_fonts.diff+UPD-156/no_lock.diff",
-      "script": "UPD-156/on_windows_started.py",
-      "on": "windows-2022"
-    },
-    {
-      "version": "UPD-151,UPD-148,UPD-153,UPD-154,UPD-155,UPD-156,UPD-157,UPD-158,UPD-159+UPD-155/test_without_fonts.diff+UPD-156/no_lock.diff",
-      "script": "UPD-156/on_windows_started.py",
-      "on": "windows-2025"
-    },
-    {
-      "version": "UPD-151,UPD-148,UPD-153,UPD-154,UPD-155,UPD-156,UPD-157,UPD-158,UPD-159+UPD-155/test_without_fonts.diff",
-      "script": "UPD-156/on_windows_started.py",
-      "on": "windows-2022"
-    }
-  ]
+  "scripts": []
 }
