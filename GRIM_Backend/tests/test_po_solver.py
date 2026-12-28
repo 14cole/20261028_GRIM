@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import runpy
 import shutil
+import sys
 import threading
 import time
 from types import SimpleNamespace
@@ -1234,6 +1235,20 @@ class PoSolver(BuildFiles):
         page.whole_button.click()
         self.look()
         self.assertEqual((listed.hidden(), drawn()), (set(), whole))
+
+    def test_another_mesh_after_blocks_were_hidden(self):
+        """A file that is not there has no blocks, and showing them all again must not ask for one."""
+        page, listed = self.page, self.page.materials
+        self.blocks("box.exo", ("hull", [0, 1, 2]), ("top", [3]), ("under", [4, 5]))
+        self.enter("box.exo")
+        for key in ("hull", "top"):
+            listed._eyes[key].click()
+        with mock.patch.object(sys, "excepthook") as failed:
+            self.choose(page.mesh, self.dir / "gone.exo")
+        failed.assert_not_called()
+        self.assertEqual([name for name, _material in listed.lines().values()], ["Whole body"])
+        self.assertEqual((listed.hidden(), page.mesh_size.text(), page.mesh_hint.text()),
+                         (set(), "", "There is no such file."))
 
     def test_a_mesh_that_was_just_read_can_be_drawn_at_once(self):
         """The window can be used before the next look at what was read."""

@@ -813,6 +813,23 @@ class SharedLooks(unittest.TestCase):
         with mock.patch.object(look_workers._Processes, "give", give_and_end):
             np.testing.assert_allclose(self.run_with(2)[0], wanted, rtol=1e-12)
         self.assertEqual(multiprocessing.active_children(), [])
+        given = []
+
+        def give_the_first(processes, part):
+            """The first process works on a part when the second one cannot start."""
+            given.append(part)
+            if len(given) > 1:
+                until = time.monotonic() + 60.0
+                while not any(work.running() for work in processes._pool._pending_work_items.copy().values()):
+                    self.assertLess(time.monotonic(), until)
+                    time.sleep(0.01)
+                raise OSError("no memory")
+            give(processes, part)
+
+        with mock.patch.object(look_workers._Processes, "give", give_the_first):
+            np.testing.assert_allclose(self.run_with(2)[0], wanted, rtol=1e-12)
+        self.assertEqual(len(given), 2)
+        self.assertEqual(multiprocessing.active_children(), [])
 
     def test_cancel_ends_the_processes(self):
         said = []

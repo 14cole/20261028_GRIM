@@ -536,8 +536,11 @@ class MaterialList(QWidget):
         self.painted.emit()
 
     def show_all(self):
-        for key in self.hidden():
-            self.show_line(key, True)
+        shut, self._hidden = self._hidden, set()
+        for key in shut:
+            self._draw_eye(key)
+        if shut:
+            self.painted.emit()             # once, as other lines may take their place then
 
     def hidden(self):
         """The keys of the lines that the view leaves out."""

@@ -147,8 +147,10 @@ def share(work, parts, workers, keep, cancel_check=None):
                 if processes is None:
                     begin()
                 continue
-            if isinstance(error, BrokenProcessPool):
-                # A process could not start, or was ended from outside: the threads do the rest.
+            if isinstance(error, BrokenProcessPool) or (
+                    by_process and processes is None and isinstance(error, InterruptedError)):
+                # A process could not start, or was ended from outside, and the others were told
+                # to stop: the threads do the rest.
                 if processes is not None:
                     processes.close()
                     processes = None
