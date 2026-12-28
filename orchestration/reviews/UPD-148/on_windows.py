@@ -5,7 +5,7 @@ from pathlib import Path
 
 pattern = Path(__file__).resolve().parents[1] / 'UPD-142' / 'on_windows.py'
 text = pattern.read_text(encoding='utf-8').split("\n\ndef eyes(")[0]
-for old, new in (("scale=None, limit=700):", "scale=None, limit=700, extra={}):"), ("'QT_SCALE_FACTOR': scale} if scale else {}),", "'QT_SCALE_FACTOR': scale} if scale else {}), **extra,")):
+for old, new in (("scale=None, limit=700):", "scale=None, limit=700, extra={}):"), ("    began = time.monotonic()\n", "    env.update(extra)\n    began = time.monotonic()\n")):
     assert text.count(old) == 1, old
     text = text.replace(old, new)
 exec(compile(text, str(pattern), 'exec'))

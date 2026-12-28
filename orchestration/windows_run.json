@@ -1,38 +1,14 @@
 {
   "suite": {
-    "include": [
-      {
-        "version": "UPD-151,UPD-153,UPD-148,UPD-154,UPD-155+UPD-153/proposed.diff+UPD-154/proposed.diff+UPD-155/proposed.diff",
-        "part": "tests",
-        "only": "1/3"
-      },
-      {
-        "version": "UPD-151,UPD-153,UPD-148,UPD-154,UPD-155+UPD-153/proposed.diff+UPD-154/proposed.diff+UPD-155/proposed.diff",
-        "part": "tests",
-        "only": "2/3"
-      },
-      {
-        "version": "UPD-151,UPD-153,UPD-148,UPD-154,UPD-155+UPD-153/proposed.diff+UPD-154/proposed.diff+UPD-155/proposed.diff",
-        "part": "tests",
-        "only": "3/3"
-      },
-      {
-        "version": "UPD-151,UPD-153,UPD-148,UPD-154,UPD-155+UPD-153/proposed.diff+UPD-154/proposed.diff+UPD-155/proposed.diff",
-        "part": "probes"
-      }
-    ]
+    "include": []
   },
   "ghost": {
-    "version": []
-  },
-  "random": {
     "version": [
       "UPD-151,UPD-153,UPD-148,UPD-154,UPD-155+UPD-153/proposed.diff+UPD-154/proposed.diff+UPD-155/proposed.diff"
-    ],
-    "seed": [
-      6623,
-      6624
     ]
+  },
+  "random": {
+    "version": []
   },
   "scripts": [
     {

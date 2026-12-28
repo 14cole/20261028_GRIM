@@ -368,7 +368,8 @@ def share():
 
 
 def mostly(one, other):
-    return one > .01 and other < .2 * one
+    """A thousandth of the picture is always red: the x axis and the sample in the key."""
+    return one > .01 and other - .001 < .2 * one
 
 
 def normals_():
