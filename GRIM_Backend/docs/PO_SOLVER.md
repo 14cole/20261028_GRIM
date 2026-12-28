@@ -143,7 +143,8 @@ and missiles: on a small aircraft, whose wings make most of the return, the aver
 1 to 2 dB worse.
 
 The run takes about twice as long as PO alone, plus GHOST's time for each frequency: for this rocket
-about 8 seconds at 1 GHz, 25 seconds at 4 GHz and 3 minutes at 10 GHz. The tab counts both in.
+about 2 seconds at 1 GHz, 9 seconds at 4 GHz and 1.5 minutes at 10 GHz on four processor cores. The tab
+counts both in.
 
 To isolate a feature that goes all the way around, such as a ring gap, use GHOST itself: solve the
 outline with and without the gap. Drop the two results on the Assembly tab, and it adds their

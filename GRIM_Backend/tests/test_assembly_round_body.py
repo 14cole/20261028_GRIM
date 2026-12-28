@@ -143,6 +143,33 @@ class Solving(unittest.TestCase):
         self.assertLess(asked[0], 100)
         np.testing.assert_allclose(many[7::48], some, atol=1e-5 * np.abs(many).max())
 
+    def test_the_tube_of_a_tilted_mesh_is_straight(self):
+        """The rounding in a file does not keep GHOST from using what repeats along a tube."""
+        turned = Rotation.from_euler("xyz", (20.0, 35.0, 10.0), degrees=True).as_matrix()
+        body = find_round_body((round_mesh(OUTLINE, 48) @ turned.T).astype(np.float32).astype(float))
+        self.assertGreater(np.ptp(body.outline[np.abs(body.outline[:, 0] - 0.05) < 1e-6, 0]), 0.0)
+        drawn, draw = [], round_body._drawing
+
+        def drawing(line, *args):
+            drawn.append(line)
+            return draw(line, *args)
+
+        with mock.patch.object(round_body, "_drawing", drawing):
+            solved_fields(body, turned[:, 2:].T, [1.0])
+        line = drawn[0]
+        # The nose joins the tube, and keeps its shape.
+        self.assertEqual(np.count_nonzero(np.diff(line[:, 0]) == 0.0), 1)
+        self.assertAlmostEqual(line[:, 0].max(), 0.05, places=7)
+        sloped = np.array([(0.0, 1.0), (0.05, 0.5), (0.0502, 0.0), (0.0504, -0.5), (0.0, -0.5)])
+        np.testing.assert_array_equal(round_body._leveled(sloped, 1e-4), sloped)
+
+    def test_the_time_told_is_shorter_for_a_tube(self):
+        tube = by_hand()
+        bent = tube._replace(outline=np.array([(0.0, 0.3), (0.03, 0.05), (0.05, -0.2), (0.0, -0.2)]))
+        self.assertLess(1.5 * round_body.seconds_of(tube, [10.0]), round_body.seconds_of(bent, [10.0]))
+        self.assertAlmostEqual(round_body.seconds_of(tube, [2.0, 3.0]), sum(
+            round_body.seconds_of(tube, [each]) for each in (2.0, 3.0)))
+
     def test_can_be_canceled(self):
         begun = threading.Event()
         with self.assertRaises(InterruptedError):

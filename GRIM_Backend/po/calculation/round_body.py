@@ -26,9 +26,10 @@ _NEARLY_STRAIGHT = 2e-3
 NEAR = 1e-3
 # Elements of the outline for GHOST. Its own 20 change the average near the nose by up to 0.03 dB.
 _PER_WAVELENGTH = 12
-# Seconds that GHOST took on four processors for a frequency, for each element of the outline, and
-# for each pair of them in each mode: 0.5 to 10 GHz on a rocket 3 m long, and on one of a fifth of that.
-_START, _PER_ELEMENT, _PER_PAIR = 4.4, 0.016, 1.35e-6
+# Seconds that GHOST took on four processors for a frequency, for each element that is not on a
+# straight tube in each mode, and for each pair of elements in each mode. These told 0.7 to 1.3 times
+# what it took: three rockets, 0.6 to 3 m long, and a body without a straight part, 0.5 to 20 GHz.
+_START, _PER_BENT, _PER_PAIR = 1.2, 8.5e-4, 7.0e-7
 
 
 class RoundBody(NamedTuple):
@@ -283,6 +284,19 @@ def simplified(outline, skin, away):
     return outline[kept], skin[kept[:-1]]
 
 
+def _leveled(line, off):
+    """The line with stretches that keep to one radius within ``off`` made exactly parallel to the axis.
+
+    GHOST solves what repeats along a straight tube once, and a mesh has its rounding.
+    """
+    line, begin = line.copy(), 0
+    for end in range(1, len(line) + 1):
+        if end == len(line) or abs(line[end, 0] - line[begin, 0]) > off:
+            line[begin:end, 0] = line[begin:end, 0].mean()
+            begin = end
+    return line
+
+
 def mesh_of(body, away):
     """The triangles of the round body, with the sides of its mesh, and the skin of each."""
     line, skin = simplified(body.outline, body.skin, away)
@@ -365,9 +379,12 @@ def seconds_of(body, frequencies_ghz, unit=1.0):
     from ghost_backend.assembly.line_expansion import C0
 
     per_meter = np.asarray(frequencies_ghz, float) * 1e9 / C0 * unit
-    elements = 1.15 * _PER_WAVELENGTH * per_meter * np.linalg.norm(np.diff(body.outline, axis=0), axis=1).sum()
+    step = np.diff(body.outline, axis=0)
+    length = np.linalg.norm(step, axis=1)
+    elements, bent = (1.15 * _PER_WAVELENGTH * per_meter * part.sum()
+                      for part in (length, length[np.abs(step[:, 0]) > 1e-4 * length]))
     modes = 2.0 * math.pi * per_meter * body.outline[:, 0].max() + 13.0
-    return float((_START + _PER_ELEMENT * elements + _PER_PAIR * elements ** 2 * modes).sum())
+    return float((_START + (_PER_BENT * bent + _PER_PAIR * elements ** 2) * modes).sum())
 
 
 def solved_fields(body, directions, frequencies_ghz, *, impedance=None, cancel_check=None, report=None):
@@ -424,7 +441,9 @@ def solved_fields(body, directions, frequencies_ghz, *, impedance=None, cancel_c
         for column, frequency in enumerate(np.asarray(frequencies_ghz, float).tolist()):
             going[:] = column, time.monotonic()
             wavenumber = 2.0 * math.pi * frequency * 1e9 / C0
-            line, skin = simplified(outline, body.skin, NEAR * C0 / (frequency * 1e9))
+            away = NEAR * C0 / (frequency * 1e9)
+            line, skin = simplified(outline, body.skin, away)
+            line = _leveled(line, 0.1 * away)
             line[[0, -1], 0] = 0.0
             steps = _angles_needed(reach, wavenumber)
             few = len(needed) <= steps

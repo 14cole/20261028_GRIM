@@ -73,6 +73,34 @@ def compact_layout(pairs, node_count, preserve_sources=False):
                 row_ptr=np.searchsorted(rows, np.arange(node_count + 1))), destination.reshape(-1, 4)
 
 
+def equal_pairs(gp, gq, pairs, joins):
+    """Group element pairs that differ only by a shift along the axis, as on a straight tube.
+
+    The near blocks depend on the radii of the four nodes and on the distances
+    between them along the axis; ``joins`` tells how each pair touches (one
+    integer per pair).  Values count as equal within the rounding of the
+    coordinates, so a shared block is as accurate as one of its own.
+    Returns one array of indices into ``pairs`` per group: the pair to
+    integrate first, groups in order of that pair.
+    """
+    if not len(pairs):
+        return []
+    e, f = np.asarray(pairs, dtype=np.intp).reshape(-1, 2).T
+    p0, p1, q0, q1 = gp.nodes[e], gp.nodes[e + 1], gq.nodes[f], gq.nodes[f + 1]
+    size = max(float(np.max(np.abs(gp.nodes))), float(np.max(np.abs(gq.nodes))))
+    keys = [np.asarray(joins, dtype=np.intp)]
+    for value in (p0[:, 0], p1[:, 0], q0[:, 0], q1[:, 0],
+                  p1[:, 1] - p0[:, 1], q0[:, 1] - p0[:, 1], q1[:, 1] - p0[:, 1]):
+        order = np.argsort(value, kind='stable')
+        key = np.zeros(len(value), dtype=np.intp)
+        key[order[1:]] = np.cumsum(np.diff(value[order]) > 16 * np.finfo(float).eps * size)
+        keys.append(key)
+    order = np.lexsort(keys)
+    ranked = np.array(keys)[:, order]
+    groups = np.split(order, 1 + np.flatnonzero(np.any(ranked[:, 1:] != ranked[:, :-1], axis=0)))
+    return sorted(groups, key=lambda group: group[0])
+
+
 def reciprocal_pair_order(pairs):
     """Integrate both directions independently, adjacent in the result stream.
 
