@@ -31,6 +31,8 @@ __file__ = str(Path(__file__).resolve().with_name('vehicle_files.py'))
 exec(compile(Path(__file__).read_text(encoding='utf-8').split('\nBox_186.question, ')[0], __file__, 'exec'), globals())
 Box_186.question, Box_186.warning = answer_186('question'), answer_186('warning')
 number_ = 0
+for each in ('Desktop', 'Documents', 'Downloads', 'Music', 'Pictures', 'Videos'):       # the probe's own home folder has none, and Windows misses them
+    Path(os.environ['USERPROFILE'], each).mkdir(parents=True, exist_ok=True)
 
 
 def typed(press, title, text):

@@ -105,8 +105,11 @@ handle, name = in_front()
 if name != title:
     tell('no window named', title, 'in front, but', repr(name))
     sys.exit(1)
-time.sleep(1.5)                                     # it fills itself
-held, chosen, kind = field()
+for _attempt in range(20):                          # it fills itself
+    time.sleep(.5)
+    held, chosen, kind = field()
+    if kind == 'Edit':
+        break
 tell(f'field {held!r}, selected {chosen!r}, {kind}')
 if picture:
     picture.parent.mkdir(parents=True, exist_ok=True)

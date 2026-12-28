@@ -17,13 +17,13 @@ No calculation was changed.
 
 [trial.diff](trial.diff) is a trial of all of them. With it every check below is right, and so is `test_assembly_grim.py`. It only shows that small changes are enough; the wording and the way are up to the Assembly session.
 
-1. **The File menu waits for drives that are not connected.** With three recent vehicles on servers that can't be reached, a click on **File** took 66 s on Windows Server 2022 and 63 s on 2025, each time, even to press **New**. **Save** and **Build vehicle** wait the same way. `_list_recent` and `_remember_vehicle` compare paths with `Path.resolve()`, which asks the drive, and the list of unsaved vehicles resolves every file that they name. The remembered paths can be compared as text.
+1. **The File menu waits for servers that can't be reached**, such as with a laptop away from the office. Each click on **File** then takes about 20 s for each such server, even to press **New**: 22 s with unsaved work whose files are on one, and 66 s with recent vehicles on three (Windows Server 2022; 63 s on 2025). **Save** and **Build vehicle** wait the same way. `_list_recent` and `_remember_vehicle` compare paths with `Path.resolve()`, which asks the server, and the list of unsaved vehicles resolves every file that they name. The remembered paths can be compared as text.
 2. **Find files… does nothing** when the missing files were in a folder that the user may not enter, such as a colleague's: `folder.is_dir()` raises `PermissionError` before the file window opens (Windows: `[WinError 5]`). `os.path.isdir` does not raise.
 3. **`study.json` saved beside `study.assembly.json` replaces the points of that vehicle** without a question, as both use `study.assembly.points.csv`. `main` gave each its own.
 4. **Find files… says more than it knows.** When its 10 seconds are over before it has looked through everything, it still says "None of the missing files is in archive." For a whole drive it says "… is in ."
 5. **Find files… takes another file of the same name without a word.** Opened with the same file in the old place, GRIM says "rocket.grim changed since this vehicle was saved."
 6. **Work can still be lost without a word**, as in `main`, but now **Recent** promises to keep it:
-   - **New** while a number is half typed (such as "1." in a wrong place) throws a vehicle away that was never saved.
+   - **New** throws a vehicle away that was never saved if one of its numbers can't be read at that moment, such as only "-" as the turn of the body.
    - After **Discard** and a vehicle that can't be opened, the changed vehicle stays on the form without "(not saved)", and GRIM closes without a question.
    - A vehicle on a server that is not reachable at the moment is taken out of **Recent**.
 

@@ -12,12 +12,12 @@
     {
       "version": "UPD-186",
       "script": "UPD-186/file_windows_on_windows.py",
-      "on": "windows-2022"
+      "on": "windows-2025"
     },
     {
       "version": "UPD-186",
       "script": "UPD-186/file_windows_on_windows.py",
-      "on": "windows-2025"
+      "on": "windows-2022"
     }
   ]
 }
