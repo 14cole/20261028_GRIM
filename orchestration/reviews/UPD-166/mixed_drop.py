@@ -1,7 +1,10 @@
 """UPD-166: a .geo and a .grim file in one drop on the GHOST tab, in either order, and one that names a folder; runs with the version before, too.
 
     ../UPD-024_to_028/run.sh CHECKOUT ../UPD-166/mixed_drop.py
+
+Before the update a .geo is not taken here, and a .grim is loaded in each case. A file that is not taken any more would be a step back.
 """
+import os
 import sys
 import time
 from pathlib import Path
@@ -42,7 +45,13 @@ result = work / 'result.grim'
 RcsGrid([0., 1.], [0.], [1.], ['VV'], np.ones((2, 1, 1, 1), complex), units=dict(UNITS)).save(str(result))
 
 
+wrong = 0
+takes_geometry = 'dropEvent' in type(ghost).__dict__
+
+
 def drop(*files):
+    global wrong
+    before = window.table.rowCount(), Path(str(getattr(editor, 'loaded_path', '') or '-')).name
     told.clear()
     data = QMimeData(); data.setUrls([QUrl.fromLocalFile(str(each)) for each in files])
     where = ghost.mapTo(window, ghost.rect().center())
@@ -55,7 +64,11 @@ def drop(*files):
     fall = QDropEvent(spot, Qt.CopyAction | Qt.MoveAction, data, Qt.LeftButton, Qt.NoModifier)
     QApplication.sendEvent(handle, fall)
     pause(1.2)
-    print(f"{[each.name for each in files]}: accepted {enter.isAccepted()}, {fall.isAccepted()}; geometry {Path(str(getattr(editor, 'loaded_path', '') or '-')).name}; "
+    geometries, results = [each.name for each in files if each.suffix == '.geo'], [each for each in files if each.suffix == '.grim']
+    loaded = Path(str(getattr(editor, 'loaded_path', '') or '-')).name
+    right = window.table.rowCount() == before[0] + len(results) and loaded == (geometries[0] if geometries and takes_geometry else before[1])
+    wrong += not right
+    print(f"{'right' if right else 'WRONG'} {[each.name for each in files]}: accepted {enter.isAccepted()}, {fall.isAccepted()}; geometry {loaded}; "
           f"{window.table.rowCount()} datasets; tab {window.main_tabs.tabText(window.main_tabs.currentIndex())}; status {window.statusBar().currentMessage()!r}; said {told}", flush=True)
     window.main_tabs.setCurrentWidget(window.ghost_integration); pause(.2)
 
@@ -66,4 +79,5 @@ drop(names[1], result)
 drop(result, names[0])
 drop(names[0], names[1])
 drop(work)
-window.close()
+print(f'=== {wrong} WRONG', flush=True)
+os._exit(bool(wrong))
