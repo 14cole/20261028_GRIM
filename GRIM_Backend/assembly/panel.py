@@ -367,6 +367,10 @@ if GUI_AVAILABLE:
         def textFromValue(self, value: float) -> str:
             return f"{value:.4f}".rstrip("0").rstrip(".")
 
+        def valueFromText(self, text: str) -> float:
+            unchanged = self.cleanText() == self.textFromValue(self.value())
+            return self.value() if unchanged else super().valueFromText(text)
+
 
     from GRIM_Backend.assembly.workflow import AssemblyWorkflowMixin
 
