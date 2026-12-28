@@ -35,9 +35,17 @@ At the shadow edge of a face both parts are infinite and their difference is fin
 look is moved by 2e-5 rad there. The angle across the edge is the one in the plane square
 to it, which is exact for an infinite wedge. A look that runs along a face to the edge at its
 far end meets half the wave there: the limit of the coefficients from the lit side of the face
-holds the wave and its image in the skin, which are one at grazing. Such an edge, within
-`_ALONG_A_FACE` = 1e-4 rad, counts half, so that a look from the very nose of a cylinder or a box
-is like the looks beside it.
+holds the wave and its image in the skin, which are one at grazing. Such an edge counts half, so
+that a look from the very nose of a cylinder or a box is like the looks beside it. It fades in from
+none to all within `_ALONG_A_FACE` = 1e-4 rad to either side of the face.
+
+A flat triangle leans from the round skin that it stands for. At the rear rim of a tube, in a mesh of
+irregular triangles, all lean away from the nose, by 1.1 to 2.0 degrees with 36 sides, and those
+between them lean the other way. So the skin at an edge takes the mean direction of its triangle and of
+those that join it without an edge, square to the edge, which is within 0.5 degrees of the tube. The
+edge fades in within a third of the angle between the two directions, and what the skin ahead rises
+over the straight edge does not hide it. A triangle with another in its plane is a wall or a strip
+along a straight skin, and keeps its direction.
 
 Reflections are followed until the ray leaves the body, or up to a number that the user
 chooses. What is still inside after `MAX_BOUNCES` = 50 is given up. The result holds a
@@ -208,6 +216,20 @@ PEC, over the looks in each range (degrees, 0 is the nose):
 Near the ends of the last three the estimate is always too low. What returns there is the
 wave that runs along the skin to the far end and back, strongest in VV. The estimate leaves
 it out, and says so wherever it is shown.
+
+How the triangles lie matters little. Average level in VV / HH less that of `solve_monostatic_rcs_bor`
+over 0 to 3 degrees from the nose at elevation 0, bare metal, bodies 96 in long and 8 in wide with about 40
+sides, as irregular triangles and as straight strips, and, as described under Round body, with GHOST:
+
+| Body | Irregular | Strips | Irregular, with GHOST |
+| --- | --- | --- | --- |
+| Ogive nose, 1 GHz | -10.9 / -13.0 | -11.8 / -11.7 | +0.1 / -0.2 |
+| Ogive nose, 3 GHz | -2.5 / -1.0 | -2.4 / -1.6 | -0.1 / +0.6 |
+| Cone, 1 GHz | -11.7 / -10.3 | -9.5 / -9.3 | -0.7 / -0.2 |
+| Cone, 3 GHz | -9.7 / -4.1 | -5.4 / -4.2 | -1.6 / -0.5 |
+
+With the direction of each triangle alone, the rear rim was missing there: the ogive nose at 3 GHz
+read -14.5 / -5.2 dB, and -5.2 / -2.6 dB with GHOST.
 
 Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
 `8*pi*(a*b)^2/lambda^2` for two plates and `12*pi*a^4/lambda^2` for three. Largest error of

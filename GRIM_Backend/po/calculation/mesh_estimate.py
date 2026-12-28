@@ -59,9 +59,11 @@ _NARROW_STRIP = 1e-4
 _ON_THE_SKIN = 1e-3
 # Points that tell where the border of that area crosses triangles of the body, about.
 _BORDER_POINTS = 200_000
-# A look within this many radians of a face runs along it. The edge at the far end of that
-# face then counts half, the mean of a look from just above the face and one from below.
-_ALONG_A_FACE = 1e-4
+# A look along a face counts the edge at the far end of that face half, the mean of a look from
+# just above the face and one from below. From one to the other the edge fades in, within this many
+# radians of the face, and within this share of the angle by which a flat triangle leans from the
+# curved skin that it stands for: so far the direction of that skin is in doubt.
+_ALONG_A_FACE, _IN_DOUBT = 1e-4, 1.0 / 3.0
 # Pieces the skin is cut into where another part of the body may hide it, per
 # body size, and how many of them are traced.
 _PIECES_ACROSS = 80
@@ -206,6 +208,28 @@ def _corner_normals(corner, triangles, normals, area, smooth):
                       for axis in range(3)], axis=1)
     total /= np.maximum(np.linalg.norm(total, axis=1), 1e-300)[:, None]
     return total[point].reshape(-1, 3, 3)
+
+
+def _beside_edges(normals, joined, faces, along):
+    """Direction of the skin on both sides of each edge, and how far its triangle leans, in radians.
+
+    A flat triangle at the rim of a curved skin leans from it, by a degree or two in a mesh of
+    irregular triangles, and those next to it lean the other way. The mean of both is the skin.
+    One with another in its plane is a wall, or a strip along a straight skin, and does not lean.
+    ``joined`` holds the pairs of triangles that meet without an edge, and ``faces`` the two at
+    each edge, whose unit direction is ``along``. All directions are square to the edge.
+    """
+    one, two = np.concatenate([joined, joined[::-1]], axis=1)
+    beside = np.stack([np.bincount(one, normals[two, axis], len(normals)) for axis in range(3)], axis=1)
+    beside[one[np.einsum("ij,ij->i", normals[one], normals[two]) > 1.0 - 1e-9]] = 0.0
+    beside /= np.maximum(np.linalg.norm(beside, axis=1), 1e-300)[:, None]
+
+    def square(directions):
+        directions = directions - np.einsum("eij,ej->ei", directions, along)[..., None] * along[:, None]
+        return directions / np.maximum(np.linalg.norm(directions, axis=2), 1e-300)[..., None]
+
+    flat, skin = square(normals[faces]), square(normals[faces] + beside[faces])
+    return skin, np.linalg.norm(skin - flat, axis=2)
 
 
 def _spread(triangles):
@@ -420,9 +444,14 @@ class MeshShape:
         swap = self.skin[faces[:, 0]] < self.skin[faces[:, 1]]
         ends[swap], faces[swap] = ends[swap, ::-1], faces[swap, ::-1]
         self.edges, self.edge_faces = ends, faces
-        # Outside the wedge. Where a coating ends on smooth skin, it is flat there.
-        self.edge_angle = math.pi + np.where(sharp, turn, 0.0)[outer]
         joined = smooth & alike
+        along = ends[:, 1] - ends[:, 0]
+        along /= np.linalg.norm(along, axis=1)[:, None]
+        self.edge_normals, self.edge_lean = _beside_edges(
+            self.normals, np.stack([face, other])[:, joined], faces, along)
+        # Outside the wedge. Where a coating ends on smooth skin, it is flat there.
+        self.edge_angle = math.pi + np.where(sharp[outer], np.arccos(np.clip(
+            np.einsum("ei,ei->e", *self.edge_normals.swapaxes(0, 1)), -1.0, 1.0)), 0.0)
         self.corner_normals = _corner_normals(
             corner, triangles, self.normals, self.area, (first[joined], second[joined]))
 
@@ -901,18 +930,23 @@ class MeshBody:
         self._edge_middle = ends[edge, 0] + (step + 0.5)[:, None] * side
         self._edge_length = np.linalg.norm(side, axis=1)
         self._edge_along = side / np.maximum(self._edge_length, 1e-300)[:, None]
-        self._edge_up = shape.normals[faces[edge, 0]]
+        self._edge_faces = shape.edge_normals[edge]
+        self._edge_up = self._edge_faces[:, 0]
         # Into the first face, away from the edge.
         self._edge_in = np.cross(self._edge_up, self._edge_along)
         self._edge_angle = shape.edge_angle[edge]
-        self._edge_faces = shape.normals[faces[edge]]
+        self._edge_doubt = _ALONG_A_FACE + _IN_DOUBT * shape.edge_lean[edge]
         self._edge_skins = shape.skin[faces[edge]]
         self._edge_free = shape.free[faces[edge]].all(axis=1)
-        out = self._edge_up + shape.normals[faces[edge, 1]]
+        out = self._edge_faces.sum(axis=1)
         out /= np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None]
         # Clear of a rounding too small to matter, which would hide its own edge.
         lift = self._lift + 2.0 * shape.strayed[faces[edge]].max(axis=1)
         self._edge_seen_from = self._edge_middle + lift[:, None] * out
+        # A straight edge cuts through the curve that it stands for. The skin ahead rises over it by
+        # this much, twice to be safe, and would hide it.
+        length = np.linalg.norm(ends[:, 1] - ends[:, 0], axis=1)[:, None]
+        self._edge_clear = (2.0 * shape.edge_lean * 2.0 * shape.area[faces] / length)[edge]
         self._occluder.prepare_acceleration(cancel_check)
 
     def _grouped(self, middle, normals, size):
@@ -982,21 +1016,22 @@ class MeshBody:
             self._traced[columns], looks[rows], self._occluder.bias, cancel_check)
         lit[:, hidden] &= wanted[:, self._group[hidden]]
 
-        # Angle of each look around each edge, from its first face.
+        # Angle of each look around each edge, from its first face. Less than none is behind that face.
         across = np.mod(np.arctan2(looks @ self._edge_up.T, looks @ self._edge_in.T), 2 * math.pi)
-        across = np.where(across > 2 * math.pi - _ALONG_A_FACE, 0.0, across)
-        reach = across <= self._edge_angle + _ALONG_A_FACE
-        across = np.minimum(across, self._edge_angle)
-        along = (across < _ALONG_A_FACE, across > self._edge_angle - _ALONG_A_FACE)
-        rows, columns = np.nonzero(reach & ~self._edge_free)
-        seen_from = self._edge_seen_from[columns]
-        for side, runs in enumerate(along):         # clear of the face that it runs along
-            some = np.flatnonzero(runs[rows, columns])
-            seen_from[some] += (2.0 * _ALONG_A_FACE * self.shape.extent
-                                * self._edge_faces[columns[some], side])
-        reach[rows, columns] = self._occluder._rays_clear(
-            seen_from, looks[rows], self._occluder.bias, cancel_check)
-        counted = np.where(along[0] | along[1], 0.5, 1.0) * self._edge_length
+        across = np.where(across > math.pi + 0.5 * self._edge_angle, across - 2 * math.pi, across)
+        above = np.stack([across, self._edge_angle - across])           # each of its two faces
+        counted = np.clip(0.5 + 0.5 * above / self._edge_doubt.T[:, None], 0.0, 1.0).prod(axis=0)
+        across = np.clip(across, 0.0, self._edge_angle)
+        rows, columns = np.nonzero((counted > 0.0) & ~self._edge_free)
+        side = np.argmin(above[:, rows, columns], axis=0)
+        near, face = above[side, rows, columns], self._edge_faces[columns, side]
+        # The ray to the radar goes out over the nearer face, or along it at least.
+        counted[rows, columns] *= self._occluder._rays_clear(
+            self._edge_seen_from[columns] + self._edge_clear[columns, side, None] * face,
+            looks[rows] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face,
+            self._occluder.bias, cancel_check)
+        reach = counted > 0.0
+        counted *= self._edge_length
 
         field = np.zeros((count, len(k), 3), complex)
         most, left = np.ones(count, int), np.zeros(count)

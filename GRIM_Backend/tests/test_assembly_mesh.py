@@ -19,6 +19,7 @@ from GRIM_Backend.geometry.surface import read_surface_mesh
 from GRIM_Backend.po.calculation import coated_skin, estimate_advice, look_workers, mesh_estimate
 from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
 from GRIM_Backend.po.calculation.ray_view import RayView
+from GRIM_Backend.po.calculation.round_body import RoundBody, solved_fields
 from GRIM_Backend.tests import test_assembly_features as shared
 from GRIM_Backend.tests.test_assembly_features import amplitude, box, load, write_stl
 from GRIM_Backend.tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
@@ -59,6 +60,30 @@ def round_mesh(profile, sides=64):
     a, b, c, d = ring[:-1, :-1], ring[1:, :-1], ring[1:, 1:], ring[:-1, 1:]
     mesh = np.concatenate([np.stack([a, b, c], 2).reshape(-1, 3, 3),
                            np.stack([a, c, d], 2).reshape(-1, 3, 3)])
+    area = np.linalg.norm(np.cross(mesh[:, 1] - mesh[:, 0], mesh[:, 2] - mesh[:, 0]), axis=1)
+    return mesh[area > 1e-12]
+
+
+def offset_mesh(profile, sides=40):
+    """The same body with every other ring of corners turned by half a side, as a mesher draws it.
+
+    Its triangles lean from the round skin, those at the rear rim away from the nose.
+    """
+    line = [np.array(profile[0], float)]
+    for point in np.asarray(profile[1:], float):
+        steps = max(1, round(np.linalg.norm(point - line[-1]) / (2.0 * np.pi * max(profile)[0] / sides)))
+        line += [line[-1] + (point - line[-1]) * step / steps for step in range(1, steps + 1)]
+        line[-1] = point
+    turn = 2.0 * np.pi * (np.arange(sides + 1) + 0.5 * (np.arange(len(line)) % 2)[:, None]) / sides
+    radius, axis = np.array(line).T[..., None]
+    ring = np.stack([radius * np.cos(turn), radius * np.sin(turn), axis + 0.0 * turn], axis=-1)
+    ring[:, -1] = ring[:, 0]
+    parts = []
+    for number, (one, two) in enumerate(zip(ring, ring[1:])):
+        a, b, c, d = one[:-1], one[1:], two[:-1], two[1:]
+        parts += ([np.stack([a, c, d], 1), np.stack([a, d, b], 1)] if number % 2 else
+                  [np.stack([a, c, b], 1), np.stack([b, c, d], 1)])
+    mesh = np.concatenate(parts)
     area = np.linalg.norm(np.cross(mesh[:, 1] - mesh[:, 0], mesh[:, 2] - mesh[:, 0]), axis=1)
     return mesh[area > 1e-12]
 
@@ -149,6 +174,36 @@ class EstimateFields(unittest.TestCase):
         looks = toward(90.0, [1e-3, 0.0, -1e-3])
         above, along, below = MeshBody(MeshShape(box((1.0, 0.3, 1.0)))).fields(looks, [3.0])[:, 0, :2]
         np.testing.assert_allclose(along, 0.5 * (above + below), atol=1e-3 * np.abs(along).max())
+
+    def test_the_rear_rim_in_a_mesh_of_leaning_triangles(self):
+        """Near the nose it returns as much as in a mesh of straight strips, and as GHOST has it."""
+        profile = [(0.0, 0.5), (0.05, 0.35), (0.05, 0.0), (0.0, 0.0)]
+        body, straight = offset_mesh(profile), round_mesh(profile, 40)
+        shape = MeshShape(body)
+        rim = (np.hypot(*shape.edges.mean(axis=1)[:, :2].T) > 0.049) & (shape.edges[..., 2].max(axis=1) < 1e-9)
+        self.assertEqual(np.count_nonzero(rim), 40)
+        lean = lambda normals: np.degrees(np.arcsin(np.abs(np.where(
+            np.abs(normals[..., 2]) < 0.5, normals[..., 2], 0.0)))).max()
+        self.assertGreater(lean(shape.normals[shape.edge_faces[rim]]), 1.0)
+        self.assertLess(lean(shape.edge_normals[rim]), 0.1)
+        np.testing.assert_allclose(np.degrees(shape.edge_angle[rim]), 270.0, atol=0.1)
+        looks, lossy = toward([0.0, 0.2, 0.5, 1.0, 2.0, 3.0], 20.0), (120 + 150j) / 376.73
+        for name, coated in (("metal", 0), ("coated nose", 1)):
+            with self.subTest(name):
+                exact = solved_fields(
+                    RoundBody(np.array([0.0, 0.0, 1.0]), np.zeros(3), np.array(profile),
+                              np.array([coated, 0, 0]), 1.0, 0.0, 40),
+                    looks, [6.0], impedance=np.array([[0.0], [lossy]]))[:, 0, :2]
+                found, wanted = (MeshBody(MeshShape(mesh, skin=coated * (mesh[..., 2].min(axis=1) > 0.349))).fields(
+                    looks, [6.0], impedance=lossy)[:, 0, :2] for mesh in (body, straight))
+                np.testing.assert_allclose(found, wanted, atol=0.1 * np.abs(exact).max())
+                np.testing.assert_allclose(level(found), level(exact), atol=3.0)
+        # A wall with a rounding beside it does not lean, however its rim is drawn.
+        turn = np.radians(np.arange(0.0, 91.0, 9.0))[:, None]
+        wall = MeshShape(prism(np.vstack([[[-0.3, -0.3], [0.1, -0.3]], np.hstack(
+            [np.cos(turn), np.sin(turn)]) * 0.1, [[-0.3, 0.1]]]), -0.5, 0.5))
+        flat = np.abs(wall.normals[wall.edge_faces]).max(axis=2) > 1.0 - 1e-9
+        np.testing.assert_allclose(wall.edge_normals[flat], wall.normals[wall.edge_faces][flat], atol=1e-12)
 
     def test_hidden_faces_and_inner_parts_return_nothing(self):
         looks = toward(np.arange(0.0, 26.0, 5.0), 30.0)
