@@ -1,8 +1,8 @@
 # UPD-186: a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files
 
-- **Version:** `4b263fa6` from the Assembly session: `e4756f9b`, corrected in `330ac128`, `a246d5fa` and `4b263fa6`, with folders and the copy in `a3c3073a`. The owner asked for the first part ("Proceed with all four recommendations") and for folders with sub parts that are saved and loaded together with the files.
+- **Version:** `cc1f10de` from the Assembly session: `e4756f9b`, corrected in `330ac128`, `a246d5fa`, `4b263fa6` and `cc1f10de`, with folders and the copy in `a3c3073a`. The owner asked for the first part ("Proceed with all four recommendations") and for folders with sub parts that are saved and loaded together with the files.
 
-**State: one small correction asked for.** The six corrections of the second round are right, and all tests pass on Linux and Windows. One rare way is left in which an old result counts as the current one.
+**State: approved.** All thirteen corrections that I asked for are right, and all tests pass on Linux and Windows.
 
 ## What is new
 
@@ -15,14 +15,9 @@
 
 No calculation was changed: the 2,308 results that the checks record are the same as in `main`.
 
-## Correction asked for
-
-**An opened vehicle does not notice that a line or a 3-D part at points was solved again.** GRIM now keeps the result together with the dates and sizes of the files that it was made from. For a vehicle that is opened, it takes them before the points and lines are read, so the responses of these parts are not among them. When such a file is saved again while the Assembly tab is shown, for example by a sweep in the GHOST tab that ends in the meantime, **Save copy with files…** puts the result from before beside the new file, and **Check placements** followed by **Save** keeps it as the current one. The body, its mesh, and 3-D parts that stay where they were solved are right, and so is everything right after a build.
-
-[trial3.diff](trial3.diff) takes the dates of every file that the vehicle names (9 lines, for `4b263fa6`). It also has one line for a case that a person can hardly reach: a folder's name that is still being typed can be given to a folder of the same name in the vehicle that is opened next. With the trial the scripts below that look at old results, typed text, folders and the copy are right on Linux and on Windows Server 2022 and 2025.
-
 ## The rounds before
 
+- **Third round:** one correction for `4b263fa6`, with [trial3.diff](trial3.diff), right in `cc1f10de`. An opened vehicle did not notice that a line or a 3-D part at points was solved again while the Assembly tab was shown, so that **Save copy with files…** could put the result from before beside the new file. GRIM now takes the dates of every file that the vehicle names. A folder's name that is still being typed also stays with its vehicle when another one is opened.
 - **Second round:** six corrections for `a246d5fa`, with [trial2.diff](trial2.diff). All are right in `4b263fa6`: an old result does not count as the current one when a file was solved again in another tab, a second copy gets a name of its own, a copy that fails leaves nothing behind, folders such as "Aux. panels" can be copied on Windows 10, removing a folder keeps the place of every part, and text that is still being typed counts when GRIM is closed. For the last one the session went further than I had asked: it holds for every field of the tab, not only for the name of a folder.
 - **First round:** six corrections for `e4756f9b`, with [trial.diff](trial.diff). All are right since `330ac128`: the **File** menu asks nothing of servers that can't be reached, **Find files…** opens beside a folder that may not be entered, says when it could not look through everything and when it took another file of the same name, work is not lost anymore after **New**, **Discard** or without the server, and `study.json` has points of its own.
 
@@ -37,6 +32,8 @@ No calculation was changed: the 2,308 results that the checks record are the sam
 - **The copy** (`copies`, `lost`, `names`, `failures`, `large`): opened after the first files are gone, it builds the same result. Missing files, files used twice, 36 odd names, a folder that is there, no rights, a full drive, held and read-only files, a path of 238 characters, large files.
 - **Pictures** in the four themes, with long names, narrow windows and deep folders (`look`).
 
+**The random use of GRIM** first reported an error in the folders: it had typed a folder's name while the list's right-click menu was open. Nobody can do that, because an open menu has the mouse and the keyboard. The script now waits until the menu is answered.
+
 **[old_results.py](old_results.py)** looks at the state of the result: each file of the vehicle is saved again, one at a time, while GRIM stays in front, right after a build and with an opened vehicle, followed by a check, **Save** or a copy (`each`). It also types text in every field of the tab and closes GRIM, 56 cases (`typed`), and opens another vehicle while a name is being typed (`other`).
 
 **[on_a_drive.py](on_a_drive.py)** gives a Windows machine a network drive with a letter and runs the scripts with the vehicles on it, where each file has two names (`X:\…` and `\\server\share\…`). Nothing in GRIM goes wrong there, and **Recent** shows each vehicle once.
@@ -49,13 +46,13 @@ The scripts of earlier updates give the same as before: UPD-148, 154, 160, 168, 
 
 ## Tests
 
-| Version `4b263fa6` | Linux | Windows |
+| Version `cc1f10de` | Linux | Windows |
 | --- | --- | --- |
-| Complete set of tests and checks | right: 107 of 107 files, 1,282 tests, 23 of them new | right: 107 of 107 files |
-| Random use of GRIM | 2,004 actions with the trial, no error | 9,304 actions, no error |
-| Scripts for the vehicle's file, **Recent** and **Find files…**, and those of earlier updates | right | right, 415 of 415 on Server 2022 and on 2025 |
-| Scripts for folders and the copy | right | right, 197 of 197 on Server 2022 and on 2025 |
-| Scripts for old results and typed text | right except for the correction; all right with the trial | right with the trial on Server 2022 and on 2025 |
-| Vehicles on a network drive | right with the trial, with a linked folder in its place | right with the trial on both, 241 of 241; the random use of the vehicle's file has to run again, because my script took the two names of a file for two files |
+| Complete set of tests and checks | right: 107 of 107 files, 1,284 tests, 25 of them new | right: 107 of 107 files |
+| Random use of GRIM | 8,979 actions on the Assembly tab, no error | 9,231 actions, no error |
+| Scripts for the vehicle's file, **Recent** and **Find files…**, and those of earlier updates | right with the versions before; no file of theirs was changed since, apart from the correction | right, 415 of 415 on Server 2022 and on 2025 |
+| Scripts for folders and the copy | the same | right, 197 of 197 on Server 2022 and on 2025 |
+| Scripts for old results and typed text | right, 82 of 82 | right on both, on the network drive |
+| Vehicles on a network drive | right with the third version, with a linked folder in its place | right, 237 of 237 on Server 2022 and on 2025 |
 
 The 2,308 results that the checks record are the same as in `main`.

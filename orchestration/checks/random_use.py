@@ -453,6 +453,10 @@ def solve(root):
 
 
 def act(root):
+    for _ in range(100):                    # an open menu has the mouse and the keyboard: nobody can use anything else until it is answered
+        if app.activePopupWidget() is None:
+            break
+        settle(1)
     window = root is w                      # the others only make sense for GRIM's own window
     rng.choices((press, pick, rows, number, words, plot, tab, drop, key, solve, monitor, size, bar), (
         30, 12, 26, 8, 8 if not only else 16, 10, 4 * (window and not only), 2 * window, 3, 12 * (window and only.startswith('PO')), .7 * window, .7 * window, 2 * window))[0](root)
