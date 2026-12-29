@@ -2019,7 +2019,7 @@ class PanelGuidance(BuildFiles):
 
     def test_the_list_of_lines_names_directions(self):
         for vector, words in (((1, 0, 0), "+x"), ((0.87, 0, -0.5), "+x and −z"), ((-0.26, 0, 0.97), "+z"),
-                              ((0, -1, 0), "−y"), ((-0.5, 0.71, 0.5), "+y, −x and +z")):
+                              ((0, -1, 0), "−y"), ((-0.5, 0.71, 0.5), "+y, −x and +z"), ((0, 0, 0), "")):
             self.assertEqual(direction_words(vector), words)
         # Along +y with the skin facing up, the right side is toward +x.
         path, up = [[0, 0, 0], [0, 1, 0], [0, 3, 0]], [[0, 0, 1]] * 3
@@ -5630,6 +5630,103 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertIn("has changed since it was built", results.status.text())
         self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "All added parts", "half_turn"})
+
+    def test_results_say_when_the_vehicle_has_changed_since_the_build(self):
+        """While a build would give another result, and not for what changes none."""
+        panel, results, tabs = self.panel, self.results, self.workspace.viewer_tabs
+        file, inlet = lambda name: self.dir / name, lambda: panel.model.values.pieces[0]
+
+        def told():
+            self.wait()
+            tabs.setCurrentWidget(results)
+            return results.changed_note.isVisible()
+
+        def saved_again(name, seconds):
+            before = file(name).stat()
+            os.utime(file(name), ns=(before.st_atime_ns, before.st_mtime_ns + seconds * 10**9))
+            QApplication.sendEvent(panel, QShowEvent())
+
+        def moved(name, to):
+            os.rename(file(name), file(to))
+            QApplication.sendEvent(panel, QShowEvent())
+
+        def seam_from(y):
+            self.points_csv("seam.csv", ("top", [[0.05, y, 0.1, 0, 0, 1], [0.05, 0.3, 0.1, 0, 0, 1]]),
+                            columns="x,y,z,nx,ny,nz")
+            QApplication.sendEvent(panel, QShowEvent())
+
+        def entered(box, text):
+            box.setText(text)
+            box.editingFinished.emit()
+
+        def settings(kind, name, **changes):
+            panel.show_part(kind, name)
+            panel._change_part_settings(kind, **changes)
+
+        self.with_parts()
+        self.assertFalse(told())                            # there is no result yet
+        self.builds()
+        self.assertFalse(told())
+        self.assertEqual(results.changed_note.text(), "The vehicle has changed since this build.")
+        azimuths, read = panel.study_fields["study_azimuths_deg"], lambda: panel.use_points("line", "seam", file("seam.csv"))
+        for what, change, take_back in (
+                ("a part left out", lambda: self.set_checked("button", Qt.Unchecked),
+                 lambda: self.set_checked("button", Qt.Checked)),
+                ("a part removed", lambda: panel.remove_vehicle_feature("line", "seam"), self.add_seam),
+                ("shadows", panel.shadow.click, panel.shadow.click),
+                ("the turn of the body", lambda: entered(panel.body_turn, "30"), lambda: entered(panel.body_turn, "")),
+                ("azimuths", lambda: entered(azimuths, "0, 30"), lambda: entered(azimuths, "")),
+                ("units", lambda: self.units(panel.coordinate_units, "inches"), lambda: self.units(panel.coordinate_units)),
+                ("mirror", lambda: settings("point", "button", mirror="x"), lambda: settings("point", "button", mirror=False)),
+                ("sides", lambda: settings("line", "seam", flip_drawing=True),
+                 lambda: settings("line", "seam", flip_drawing=False)),
+                ("the mesh", lambda: self.pick(panel.surface_picker, ""), lambda: (
+                    self.pick(panel.surface_picker, file("box.stl")), self.units(panel.surface_units))),
+                *((name, lambda name=name: saved_again(name, 1), lambda name=name: saved_again(name, -1))
+                  for name in ("body.grim", "box.stl", "button.grim", "seam.grim", "inlet.grim"))):
+            with self.subTest(what):
+                change()
+                self.assertTrue(told())
+                take_back()
+                self.assertFalse(told())
+        with self.subTest("the points of a line"):
+            whole = file("seam.csv").read_bytes()
+            seam_from(-0.1)                                 # in another program; the build asks to read it again
+            self.assertTrue(told())
+            read()
+            self.assertTrue(told())
+            file("seam.csv").write_bytes(whole)
+            read()
+            self.assertFalse(told())
+        for what, change in (
+                ("the name of a part", lambda: panel._piece_edited("inlet", dict(inlet(), name="duct"))),
+                ("a folder", lambda: (self.click_row("seam"), self.new_folder(
+                    "Lines", lambda: self.list_menu("Move to", "New folder")))),
+                ("an eye", lambda: panel.part_eyes.set_hidden([("point", "button")])),
+                ("the units of the view", lambda: self.workspace._choose_display_units("Feet")),
+                ("a tolerance", lambda: panel.normal_tol.setValue(panel.normal_tol.value() + 5.0)),
+                ("the place of the result", lambda: self.pick(panel.output_picker, file("other.grim"))),
+                ("the place of the vehicle", lambda: panel.save_recipe_path(file("other.assembly.json"))),
+                ("a file that is gone", lambda: moved("button.grim", "kept.grim")),
+                ("a file that is back", lambda: moved("kept.grim", "button.grim")),
+                ("the same part, added again", lambda: (
+                    panel.show_part("piece", "duct"), panel.remove_part_button.click(),
+                    panel.add_piece(str(file("inlet.grim")))))):
+            with self.subTest(what):
+                change()
+                self.assertFalse(told())
+        # A new build ends it, and another vehicle has no result here yet.
+        panel.shadow.click()
+        self.assertTrue(told())
+        self.builds()
+        self.assertFalse(told())
+        panel.shadow.click()
+        self.assertTrue(told())
+        panel._recipe_dirty = False
+        panel.load_recipe_path(file("other.assembly.json"))
+        self.assertFalse(told())
+        panel.shadow.click()
+        self.assertFalse(told())
 
     def test_interference_shows_the_parts_at_the_clicked_angle(self):
         panel, results, page = self.panel, self.results, self.workspace.interference_page
