@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-205 | **PPT** · Statistics and sectors of files that store a direction twice, left-out frequencies, and a report saved by another program | [`7f17623d`](https://github.com/14cole/20261028_GRIM/commit/7f17623d0c87b5fad0a2fa131c3a21431c7afcc0) | 2026-12-29 |
+| UPD-204 | **GHOST 2-D** · CEM Tools, Rename: a target that is open in another program costs no file | [`7140d772`](https://github.com/14cole/20261028_GRIM/commit/7140d772dbfe87f45419340ae268248ef440e625) | 2026-12-29 |
 | UPD-203 | **GHOST 2-D** · Round bodies of foam-like material, and a saved frequency survives a full disk | [`f52955c4`](https://github.com/14cole/20261028_GRIM/commit/f52955c44254914220ac1f976ba76fe7eeb249b8) | 2026-12-29 |
 | UPD-202 | **Plotting, ISAR** · Mask Cut levels and ISAR area for sweeps with finer parts, and for passes with a small offset | [`5614af70`](https://github.com/14cole/20261028_GRIM/commit/5614af70174706815e0940edf75b23f7b2f1ea32) | 2026-12-29 |
 | UPD-201 | **GHOST 2-D** · CEM Tools keeps source files when it renames copies, stale results are marked, number of segments in bistatic results | [`9bc2e49d`](https://github.com/14cole/20261028_GRIM/commit/9bc2e49d2d24cb741d513d370b166b6c8060d606) | 2026-12-29 |

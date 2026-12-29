@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`f52955c4`](https://github.com/14cole/20261028_GRIM/commit/f52955c44254914220ac1f976ba76fe7eeb249b8). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
+**main** is [`7f17623d`](https://github.com/14cole/20261028_GRIM/commit/7f17623d0c87b5fad0a2fa131c3a21431c7afcc0). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -72,16 +72,16 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 10:56 UTC.
+Last updated 2026-12-29 11:05 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-204 | **GHOST 2-D** · CEM Tools, Rename: a target that is open in another program costs no file | [`7f5ce4c9`](https://github.com/14cole/20261028_GRIM/commit/7f5ce4c9b8fb930bc68697d6e44bbe5150b72ca4) | In review | Orchestrator: right on Linux; complete tests on Windows are running |
-| UPD-205 | **PPT** · Statistics and sectors of files that store a direction twice, left-out frequencies, and a report saved by another program | [`98ea01c0`](https://github.com/14cole/20261028_GRIM/commit/98ea01c0ad607f6f3916d050995e1bc3ad2a24f3) | In review | Orchestrator: own random checks right on Linux; complete tests on Windows are running |
-| UPD-206 | **Plotting, ISAR** · ISAR: an even sweep stored with rounded positions has its full area again | [`b6c715a8`](https://github.com/14cole/20261028_GRIM/commit/b6c715a86db8e8daa3b8d2b097e0989ba027a37e) | In review | Orchestrator: right for positions rounded to decimals; tests on Linux and Windows next. Sweeps with an offset after the rounding follow in the second update |
-| UPD-207 | **FREDDY** · FREDDY: phase branch of lossy and resonant samples, added rows behind a sheet, and an IBC Batch stop of 1e30 | [`fbd8105b`](https://github.com/14cole/20261028_GRIM/commit/fbd8105bc3f4e1471fe1f6919f4b1e5111892e84) | In review | Orchestrator: own random checks, tests on Linux and Windows |
+| UPD-206 | **Plotting, ISAR** · ISAR: an even sweep stored with rounded positions has its full area again | [`b6c715a8`](https://github.com/14cole/20261028_GRIM/commit/b6c715a86db8e8daa3b8d2b097e0989ba027a37e) | In review | Orchestrator: own checks right; complete tests on Windows are nearly done |
+| UPD-207 | **FREDDY** · FREDDY: phase branch of lossy and resonant samples, added rows behind a sheet, and an IBC Batch stop of 1e30 | [`fbd8105b`](https://github.com/14cole/20261028_GRIM/commit/fbd8105bc3f4e1471fe1f6919f4b1e5111892e84) | In review | Orchestrator: own checks right; complete tests on Windows are nearly done |
+| UPD-208 | **Plotting, ISAR** · Mask Cut with two looks close together, PIO and PTM exports, and names of held sectors | [`7d094dc5`](https://github.com/14cole/20261028_GRIM/commit/7d094dc5399d51fa3e50e2f553e81d54327a6d51) | In review | Orchestrator: own checks right; complete tests on Linux and Windows are running |
+| UPD-209 | **Assembly** · Assembly: seams along round bodies and from the tip of a nose, and a deleted points file | [`d3fcb69f`](https://github.com/14cole/20261028_GRIM/commit/d3fcb69f0dc2e7ca2e336019a61871abc98acacd) | In review | Orchestrator: own checks right; complete tests on Linux and Windows are running |
 
 ## Skeptical review of `main`
 
@@ -97,10 +97,12 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 203, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 205, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-205 | **PPT** · Statistics and sectors of files that store a direction twice, left-out frequencies, and a report saved by another program | [`7f17623d`](https://github.com/14cole/20261028_GRIM/commit/7f17623d0c87b5fad0a2fa131c3a21431c7afcc0) | 2026-12-29 |
+| UPD-204 | **GHOST 2-D** · CEM Tools, Rename: a target that is open in another program costs no file | [`7140d772`](https://github.com/14cole/20261028_GRIM/commit/7140d772dbfe87f45419340ae268248ef440e625) | 2026-12-29 |
 | UPD-203 | **GHOST 2-D** · Round bodies of foam-like material, and a saved frequency survives a full disk | [`f52955c4`](https://github.com/14cole/20261028_GRIM/commit/f52955c44254914220ac1f976ba76fe7eeb249b8) | 2026-12-29 |
 | UPD-202 | **Plotting, ISAR** · Mask Cut levels and ISAR area for sweeps with finer parts, and for passes with a small offset | [`5614af70`](https://github.com/14cole/20261028_GRIM/commit/5614af70174706815e0940edf75b23f7b2f1ea32) | 2026-12-29 |
 | UPD-201 | **GHOST 2-D** · CEM Tools keeps source files when it renames copies, stale results are marked, number of segments in bistatic results | [`9bc2e49d`](https://github.com/14cole/20261028_GRIM/commit/9bc2e49d2d24cb741d513d370b166b6c8060d606) | 2026-12-29 |
@@ -129,8 +131,6 @@ The latest 30 of 203, newest first. [All of them](https://github.com/14cole/2026
 | UPD-178 | **FREDDY** · plain pages, plot first, export on request, one Bruggeman solver | [`b6225998`](https://github.com/14cole/20261028_GRIM/commit/b6225998ec9191f377d9da9baff7b45e25327981) | 2026-12-28 |
 | UPD-177 | **GHOST 2-D** · the Geometry page loses Subplots and Customize, so that Save fits in a narrow window | [`b7f28a15`](https://github.com/14cole/20261028_GRIM/commit/b7f28a15b569fe5ec77cd28ad5489cbf8950e41a) | 2026-12-28 |
 | UPD-176 | **Assembly** · the same output name again builds at the first click, and a missing or damaged file is always named | [`0c288749`](https://github.com/14cole/20261028_GRIM/commit/0c288749b19048534e59caaf676a87bbe8191019) | 2026-12-28 |
-| UPD-175 | **Assembly** · a missing file that is back is noticed | [`47ee0340`](https://github.com/14cole/20261028_GRIM/commit/47ee03404dbffdda5da19c0dfabf8f8f54d99877) | 2026-12-28 |
-| UPD-174 | **GHOST 2-D** · Stop ends a sweep in several processes sooner, and cannot hang | [`711b75af`](https://github.com/14cole/20261028_GRIM/commit/711b75af5b2dc54e59510a5a839a78ad804e4922) | 2026-12-28 |
 
 ## Questions for the owner
 
