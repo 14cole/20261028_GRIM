@@ -56,9 +56,10 @@ def _sectors_of_a_turn(looks, angles):
     # The widest step, at the seam if others are as wide, is where a sweep starts and ends.
     widest = len(steps) - 1 if steps[-1] >= steps.max() - 1e-6 else int(np.argmax(steps))
     looks, steps = starting_after(widest, looks, steps)
-    gaps = missing_steps(steps[:-1])
+    largest = np.abs(angles[looks]).max()
+    gaps = missing_steps(steps[:-1], largest)
     # In a full circle even that one is no gap beside the six steps on each side, and at most 90 degrees.
-    around = missing_steps(steps[np.arange(-6, len(steps) + 6) % len(steps)])[6:-6]
+    around = missing_steps(steps[np.arange(-6, len(steps) + 6) % len(steps)], largest)[6:-6]
     if steps[-1] <= 90. and not around[-1]:
         if not around.any():
             return None
@@ -86,7 +87,7 @@ def angular_bands(indices, degrees):
     steps = np.diff(angles)
     if np.any(steps <= 0):
         raise ValueError("Selected ISAR azimuths must be distinct")
-    cuts = np.flatnonzero(missing_steps(steps)) + 1
+    cuts = np.flatnonzero(missing_steps(steps, np.abs(angles).max())) + 1
     return [part.tolist() for part in np.split(ids, cuts)]
 
 

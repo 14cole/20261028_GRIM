@@ -172,6 +172,25 @@ class SupportedArea(unittest.TestCase):
         exact = np.delete(np.round(0.7 * np.arange(60), 1), [20, 41])
         np.testing.assert_array_equal(without_rounding(exact)[0], exact)
 
+    def test_a_missing_look_does_not_split_a_rounded_sweep_far_from_zero(self):
+        # Azimuths near 345 degrees are off by up to 1.5e-5 degrees if they are stored with 32 bits.
+        for step, decimals, start in ((0.0226, 2, 345.3), (0.00413, 3, 170.4), (0.0206, 2, 300.0), (0.00109, 3, 120.0)):
+            azimuth = np.round(start + step * np.arange(400), decimals)
+            for missing in range(10, 390, 7):
+                sweep = np.delete(azimuth, missing).astype(np.float32).astype(float)
+                with self.subTest(step=step, missing=missing):
+                    self.assertEqual(len(angular_bands(range(399), sweep)), 1)
+
+    def test_joined_exact_sweeps_and_two_of_three_passes_stay_as_they_are(self):
+        runs = [0.2 * np.arange(40), 8.1 + 0.2 * np.arange(25), 12.8 + 0.2 * np.arange(60)]
+        passes = 0.6 * np.arange(-10, 11)
+        for sweep in (np.concatenate(runs[:2]), np.concatenate(runs), np.r_[runs[0], 7.9 + 0.2 * np.arange(30)],
+                      np.sort(np.r_[passes, passes + 0.2])):
+            sweep = np.round(sweep, 9)
+            np.testing.assert_array_equal(without_rounding(sweep)[0], sweep)
+        across = sampling_limits(np.sort(np.round(np.r_[passes, passes + 0.2], 9)), BAND)[0]
+        self.assertAlmostEqual(across / sampling_limits(passes, BAND)[0], 1.0, delta=0.02)
+
     def test_a_short_exact_sweep_that_lacks_two_or_three_looks_stays_as_it_is(self):
         # Every second look of such a sweep has steps of two and three units, like a rounded sweep.
         for count in (16, 20, 24, 30):
