@@ -2,7 +2,7 @@
 
 [Submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177522169), `509cf57e`, on top of UPD-191. It corrects four faults of the [second review round](../../cross_review/results/second_round/chain.md).
 
-**State: STATE**
+**State: a new commit is asked for.** GRIM passes on Windows, but two of the new tests fail there: one leaves a file of the disk cache open, the other compares a long folder name with its short one.
 
 ## What was checked
 
@@ -17,7 +17,7 @@
 
 | | sessions | same files | stops | warns | silently something else |
 | --- | --- | --- | --- | --- | --- |
-| UPD-194 | 123 | 90 | 25 | 8 | 3 |
+| UPD-194 | 123 | 90 | 25 | 8 | 2, and 1 more in a series that my own script broke off |
 | with the [trial](recorder_trial.diff) | 155 | 103 | 35 | 17 | 0, and 1 at a known limit |
 
 The three belong to two rare cases, passed on to the Plotting session for its next update:

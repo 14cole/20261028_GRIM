@@ -28,9 +28,9 @@ print('samples asked for:', gui.mix_max_evals_var.get(), '| refine', gui.mix_ref
 gui.mix_objective_var.set('Find a recipe for target stack performance'); gui.mix_perf_angle_start_var.set('0'); gui.mix_perf_angle_stop_var.set('0')
 gui.mix_rule_var.set(next(l for l in ui.MIX_RULE_LABEL_OPTIONS if ui.normalize_mix_rule(l) == 'maxwell-garnett') if hasattr(ui, 'normalize_mix_rule') else gui.mix_rule_var.get())
 gui.mix_target_step_var.set('0.05'); gui.mix_thickness_var.set('0.1'); gui.mix_target_start_var.set('11.75'); gui.mix_target_stop_var.set('12.25')
-for top, tag in ((1, '0 to 1 %'), (100, '0 to 100 %')):
+for top, tag in ((100, '0 to 100 %'),) if 'full' in sys.argv else ((1, '0 to 1 %'), (100, '0 to 100 %')):
     gui.mix_components = [comp('epoxy', 0, 100), comp('fiber', 0, top, shape='fiber', aspect=300., orientation='random')]
-    for seed in range(11, 19):
+    for seed in range(1, 25) if 'full' in sys.argv else range(11, 19):
         gui.mix_seed_var.set(str(seed)); msgs.clear(); gui._run_mix_design(); end = time.monotonic()+40
         while gui.job_is_running() and time.monotonic() < end: app.processEvents(); time.sleep(.003)
         app.processEvents(); c = gui.mix_candidates[0]; x = c.fractions[1]

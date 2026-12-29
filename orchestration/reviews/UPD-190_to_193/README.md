@@ -7,7 +7,7 @@
 
 All four start from `main` `c01fce49` and merge without a conflict.
 
-**State: UPD-190 to 192 are in `main` since `a056a9e8`. UPD-193 waits for its Windows run.**
+**State: all four are in `main` (`52ae152c`).**
 
 ## What was checked
 
@@ -25,5 +25,5 @@ All four start from `main` `c01fce49` and merge without a conflict.
 
 - [looks.py](looks.py) draws every changed place in Dark and Windows Classic; I looked at the pictures.
 - Numbers: 2,308 recorded results of `main` are identical with UPD-190 and 191. Changed texts are the ones that the updates name.
-- Linux: all 112 test files and checks pass with UPD-190 and 191. The run with all four is going.
-- Windows: all 98 test files, all 14 checks and 7,956 random actions pass with UPD-190 to 192.
+- Linux: all 112 test files and checks pass with all four.
+- Windows: all 98 test files, all 14 checks and 7,956 random actions pass with UPD-190 to 192. With UPD-193 (and UPD-194) all checks, 8,814 random actions and every test file but one pass; that one tests UPD-194 only.
