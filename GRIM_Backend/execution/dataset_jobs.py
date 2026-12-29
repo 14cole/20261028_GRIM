@@ -18,7 +18,7 @@ from GRIM_Backend.datasets.work_control import work_control, checkpoint, WorkCan
 from PySide6.QtCore import QObject, QThread, Signal
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.io.loaders import (
-    UnrecognizedTableError, is_supported_path, load_dataset as load_dataset_headless,
+    UnrecognizedTableError, file_identity, is_supported_path, load_dataset as load_dataset_headless,
 )
 from GRIM_Backend.io.batch import _stage_and_publish_csv_batch
 
@@ -244,6 +244,7 @@ def _load_dataset_path_task(task: tuple[int, str], *, load_options=None, max_out
         checkpoint()
         if discovery_plan is not None:
             options['discovery_plan'] = discovery_plan
+        identity = file_identity(path)
         dataset = load_dataset_headless(path, **options)
         checkpoint()
         history = str(getattr(dataset, "history", "") or path)
@@ -270,6 +271,7 @@ def _load_dataset_path_task(task: tuple[int, str], *, load_options=None, max_out
         "history": history,
         "dataset": dataset,
         "load_options": dict(load_options or {}),
+        "file_identity": identity,
     }
 
 def _join_many_with_progress(

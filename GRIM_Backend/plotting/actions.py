@@ -308,12 +308,14 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         generation = int(getattr(self, "_plot_render_generation", 0))
         tab_key = self._active_plot_tab
         old_recipe = getattr(self, "last_python_plot_spec", None)
+        old_limits = getattr(self.plot_figure, "_grim_fitted_limits", {})
         if record is None:
             self._record_python_plot(request.mode, emit=False)
         else:
             record()
         recipe = self.last_python_plot_spec
         self.last_python_plot_spec = old_recipe
+        self.plot_figure._grim_fitted_limits = old_limits
         self._ordinary_plot_pending = True
         slider_request = getattr(self, "_slider_request", None)
         slider_token = slider_request[0] if slider_request else None
@@ -343,6 +345,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 if slider_token is not None:
                     self._slider_frame_finished(False, slider_token)
                 return
+            self.plot_figure._grim_fitted_limits = {}
             try:
                 publish(result)
             except Exception as exc:
@@ -2704,6 +2707,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         # Applying the toolbar writes both coordinates, so read both current
         # bounds even when only one dimension was fitted.
         self._sync_plot_limit_spins_from_axes(selected, sync_x=True, sync_y=True)
+        self._limits_are_fitted("x" * scalex + "y" * scaley)
 
     def _fit_x(self) -> None:
         if (getattr(self.plot_figure, "_grim_independent_x", False)
@@ -2733,6 +2737,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         self.spin_plot_xmin.blockSignals(False)
         self.spin_plot_xmax.blockSignals(False)
         self._apply_plot_limits()
+        self._limits_are_fitted("x")
 
     def _fit_y(self) -> None:
         if (getattr(self.plot_figure, "_grim_independent_x", False)
@@ -2747,6 +2752,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 ax.set_autoscaley_on(False)
             self._clear_tick_step("y")
             self._sync_plot_limit_spins_from_axes(self.plot_ax, sync_x=False, sync_y=True)
+            self._limits_are_fitted("y")
             return
         if self.plot_ax.name == "polar":
             ymin, ymax = self._fit_polar_y_range()
@@ -2762,6 +2768,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 ax.set_autoscale_on(False)
                 ax.set_ylim(ymin, ymax)
             self.plot_canvas.draw_idle()
+            self._limits_are_fitted("y")
             return
         elif self._waterfall_coordinate_limits(1) is not None:
             ymin, ymax = self._waterfall_coordinate_limits(1)
@@ -2786,7 +2793,32 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         self.spin_plot_ymin.blockSignals(False)
         self.spin_plot_ymax.blockSignals(False)
         self._apply_plot_limits()
+        self._limits_are_fitted("y")
 
+    def _limits_are_fitted(self, coordinates: str) -> None:
+        """Keep what Fit chose for this plot, to tell typed or zoomed limits from it."""
+        fitted = self.plot_figure.__dict__.setdefault("_grim_fitted_limits", {})
+        for coordinate in coordinates:
+            fitted[coordinate] = self._limit_boxes(coordinate)
+
+    def _limit_boxes(self, coordinate: str) -> tuple[float, float]:
+        return tuple(getattr(self, f"spin_plot_{coordinate}{end}").value() for end in ("min", "max"))
+
+    def _unfitted_limits_text(self) -> str:
+        """The limits of this plot that Fit did not choose, for the recorded script."""
+        fitted = dict(getattr(self.plot_figure, "_grim_fitted_limits", {}))
+        images = [getattr(ax, "_grim_data_limits", None) for ax in self.plot_axes or [self.plot_ax]]
+        if self.last_plot_mode in ("isar_image", "isar_composite") and None not in images:
+            # An ISAR plot starts with all of its images, also without Auto Scale.
+            left, right, bottom, top = np.transpose(images)
+            fitted.setdefault("x", (left.min(), right.max()))
+            fitted.setdefault("y", (bottom.min(), top.max()))
+        # A polar plot always shows all angles.
+        return " and ".join(
+            "{} from {:g} to {:g}".format(coordinate, *self._limit_boxes(coordinate))
+            for coordinate in ("y" if self.plot_ax.name == "polar" else "xy")
+            if coordinate not in fitted or not self._same_range(self._limit_boxes(coordinate), fitted[coordinate])
+        )
 
     def _legend_kwargs(self) -> dict[str, object]:
         kwargs: dict[str, object] = {
@@ -3231,6 +3263,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         reference_getter = getattr(self, "_python_reference_for_dataset", None)
         if recorder is None or not callable(reference_getter):
             return
+        # A new plot is not fitted yet, even if its limits are those of the last one.
+        self.plot_figure._grim_fitted_limits = {}
 
         from GRIM_Backend.plotting.registry import HEADLESS_PLOT_MODES
         supported_modes = HEADLESS_PLOT_MODES

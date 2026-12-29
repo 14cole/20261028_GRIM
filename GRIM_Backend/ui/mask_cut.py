@@ -423,6 +423,11 @@ class MaskCutPanel(QWidget):
         identifiers = [self.owner._add_dataset_row(
             radar, image.name, "Mask Cut: reconstructed radar data", notify=False,
         ) for image, radar in results]
+        recorder = getattr(self.owner, "python_recorder", None)
+        if recorder is not None:
+            names = " and ".join(image.name for image, _radar in results)
+            recorder.record_omission(
+                f"Mask Cut was not recorded: {names} came from a boundary drawn on the image of {self.source_name}.")
         self.deactivate()
         table = self.owner.table
         selection = QItemSelection()

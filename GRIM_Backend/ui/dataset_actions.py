@@ -1038,6 +1038,7 @@ class DatasetOpsMixin:
             recorder.bind_loaded(
                 DatasetReference(dataset_id, name, container_path),
                 load_options=entry.get('load_options'),
+                identity=entry.get('file_identity'),
             )
         return dataset_id
 
@@ -1115,7 +1116,16 @@ class DatasetOpsMixin:
             )
             return
         paths = [str(path) for path in payload.get("paths", [])]
+        if len(paths) == 1:
+            self._record_dataset_export("CSV", paths[0])
+        elif paths:
+            self._record_dataset_export("CSV", os.path.dirname(paths[0]), files=len(paths))
         self.status.showMessage(f"Exported {len(paths)} dataset(s) to CSV.")
+
+    def _record_dataset_export(self, kind: str, path: str, *, files: int | None = None) -> None:
+        recorder = getattr(self, "python_recorder", None)
+        if recorder is not None:
+            recorder.record_export(kind, path, files=files)
 
     def _on_join_worker_progress(self, done_count: int, total_count: int, _: str) -> None:
         self._set_background_progress(done_count, total_count, "Join")
@@ -3534,17 +3544,9 @@ class DatasetOpsMixin:
                     # so the newer in-memory row must remain visibly unsaved.
                     rows_not_marked += 1
                     continue
+                # The file that held the dataset before this save, if any.
+                recorded_saves.append((self._python_reference_for_dataset(saved_dataset), output_path))
                 self._set_dataset_row_saved(found_row, output_path)
-                recorded_saves.append(
-                    (
-                        DatasetReference(
-                            dataset_id,
-                            name_item.text(),
-                            output_path,
-                        ),
-                        output_path,
-                    )
-                )
 
             recorder = getattr(self, "python_recorder", None)
             if recorder is not None and len(recorded_saves) == 1:
@@ -3636,7 +3638,7 @@ class DatasetOpsMixin:
             # Plot wrappers freeze their resolved semantic spec only after a
             # successful render. Selector edits that fail validation therefore
             # cannot replace the export target with an invalid or stale spec.
-            recorder.record_plot_save(path, dpi=200)
+            recorder.record_plot_save(path, dpi=200, limits=self._unfitted_limits_text())
         self.status.showMessage(f"Plot exported: {os.path.basename(path)}")
 
     def _on_plot_context_menu(self, pos) -> None:
@@ -5770,6 +5772,7 @@ class DatasetOpsMixin:
                     return saved
 
                 def publish_single(saved) -> None:
+                    self._record_dataset_export("PIO", saved)
                     self.status.showMessage(
                         f"Exported {os.path.basename(saved)}."
                     )
@@ -5814,6 +5817,7 @@ class DatasetOpsMixin:
             return produced
 
         def publish_batch(produced) -> None:
+            self._record_dataset_export("PIO", directory, files=produced)
             self.status.showMessage(
                 f"Exported {produced} .pio file(s) to {directory}."
             )
@@ -5932,6 +5936,7 @@ class DatasetOpsMixin:
                         return saved
 
                     def publish_single(saved) -> None:
+                        self._record_dataset_export("PTM", saved)
                         self.status.showMessage(
                             f"Exported {os.path.basename(saved)}."
                         )
@@ -5973,6 +5978,7 @@ class DatasetOpsMixin:
                 return produced
 
             def publish_batch(produced) -> None:
+                self._record_dataset_export("PTM", directory, files=produced)
                 self.status.showMessage(
                     f"Exported {produced} .ptm file(s) to {directory}."
                 )

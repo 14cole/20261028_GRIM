@@ -11,6 +11,7 @@ import tempfile
 import numpy as np
 
 from GRIM_Backend.datasets.constants import _PTM_GRIM_GC_MARKER
+from GRIM_Backend.datasets.phase_conventions import conjugate_for_export
 
 
 _PTM_FLOAT32_MAX = float(np.finfo(np.float32).max)
@@ -611,43 +612,6 @@ def write_ptm(
     return path
 
 
-def _ptm_conjugate_for_time_convention(grid) -> bool:
-    """Return True when ``grid`` must be conjugated to become exp(+jwt).
-
-    PTM has no time-convention field and its I/Q samples are read back as
-    exp(+jwt) phasors.  An explicit exp(-jwt) declaration is honored by
-    conjugating on write (with a warning); an unrecognized declaration is
-    refused rather than guessed.
-    """
-
-    import warnings
-
-    from GRIM_Backend.datasets.metadata import canonical_time_convention
-
-    evidence = grid.inspect_scalar_metadata("time_convention")
-    if evidence.malformed_sources or evidence.conflicting:
-        raise ValueError(
-            "save_ptm: dataset time_convention metadata is "
-            f"{evidence.status}; PTM requires one exp(+jwt) or exp(-jwt) declaration")
-    if not evidence.declarations:
-        return False
-    declared = evidence.declarations[0]
-    sign = canonical_time_convention(declared)
-    if sign == "+jwt":
-        return False
-    if sign != "-jwt":
-        raise ValueError(
-            f"save_ptm: unrecognized time_convention {declared!r}; PTM stores "
-            "exp(+jwt) I/Q and cannot record another convention")
-    warnings.warn(
-        f"save_ptm: dataset declares time_convention {declared!r}; PTM has no "
-        "time-convention field, so samples are conjugated to exp(+jwt) on write",
-        UserWarning,
-        stacklevel=3,
-    )
-    return True
-
-
 def header_to_extra(header: PtmHeader) -> dict[str, object]:
     """Map PTM header metadata to pickle-free grid extras."""
 
@@ -804,7 +768,7 @@ class PtmFormatMixin:
         # PTM I/Q samples are exp(+jwt) phasors and the header has no field
         # for another convention, so conjugate an exp(-jwt) dataset on write
         # instead of silently dropping its declaration.
-        conjugate = _ptm_conjugate_for_time_convention(self)
+        conjugate = conjugate_for_export(self, "PTM")
 
         def read_block(row, first, last):
             selection = (row, el_idx, slice(first, last), pol_idx)
