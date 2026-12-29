@@ -124,6 +124,50 @@ class Finding(unittest.TestCase):
         np.testing.assert_array_equal(
             find_round_body(np.concatenate([round_mesh(OUTLINE, 48), hole])).outline, one.outline)
 
+    def test_layers_steps_and_rings(self):
+        """Thin layers and small steps are in the outline, a ring wing on its struts is not."""
+        line = OUTLINE.tolist()
+        nose, tube = line[:13], round_mesh([[0.0, 0.15], *line[12:]], 40)
+        ring = lambda inner, outer, low, high: round_mesh(
+            [[outer, high], [outer, low], [inner, low], [inner, high], [outer, high]], 48)
+        raised = lambda outer, low, high: [
+            *nose, [0.05, high], [outer, high], [outer, low], [0.05, low], [0.05, -0.2], [0.0, -0.2]]
+        wider = [[0.0504 / 0.05 * radius, height] for radius, height in nose]
+        whole = round_mesh(OUTLINE, 48)
+        row = np.concatenate([fins() @ Rotation.from_euler("z", turn, degrees=True).as_matrix().T
+                              for turn in (0.0, 30.0, 60.0)])
+        # Three solids with the same triangles at the joints, and a sleeve over one of these, lying along x.
+        # The triangles of the tube go from end to end, and the sleeve covers one of them.
+        middle = [[0.0, 0.15], [0.05, 0.15], [0.05, 0.0], [0.045, 0.0], [0.045, -0.05], [0.0, -0.05]]
+        rear = [[0.0, -0.05], [0.045, -0.05], [0.045, 0.0], [0.05, 0.0], [0.05, -0.2], [0.0, -0.2]]
+        joined = np.concatenate([
+            round_mesh([*nose, [0.0, 0.15]], 48), round_mesh(middle, 48), round_mesh(rear, 48),
+            ring(0.05, 0.052, -0.05, 0.05)]) @ Rotation.from_euler("y", 90.0, degrees=True).as_matrix().T
+        joined = MeshShape(joined.astype(np.float32).astype(float)).triangles
+        for name, solids, more, outline in (
+                ("layer of 0.05% of the length", [whole, ring(0.05, 0.05025, -0.1, 0.1)], [],
+                 raised(0.05025, -0.1, 0.1)),
+                ("layer of 0.1% of the length", [whole, ring(0.05, 0.0505, -0.1, 0.1)], [],
+                 raised(0.0505, -0.1, 0.1)),
+                ("fin can", [whole, ring(0.05, 0.0506, -0.2, -0.1)], [fins()],
+                 [*nose, [0.05, -0.1], [0.0506, -0.1], [0.0506, -0.2], [0.0, -0.2]]),
+                ("nose wider than the tube", [round_mesh([*wider, [0.0, 0.15]], 48), tube], [], [*wider, *line[12:]]),
+                ("sleeve over a joint", [joined], [], raised(0.052, -0.05, 0.05)),
+                ("two rows of twelve fins", [whole], [row, row + [0.0, 0.0, 0.2]], line),
+                ("ring wing", [whole], [fins(), ring(0.095, 0.098, -0.19, -0.13)], line)):
+            with self.subTest(name):
+                body = find_round_body(np.concatenate(solids + more))
+                self.assertGreater(body.shown, 0.98)
+                found, right = body.outline / 0.5, np.array(outline) / 0.5
+                for one, other in ((found, right), (right, found)):
+                    away, _ = round_body._nearest_piece(one, round_body._dotted(other, 0.01)[0])
+                    self.assertLess(away.max(), 3e-4)
+                # It never turns back, which GHOST refuses.
+                side = np.diff(found, axis=0) / np.linalg.norm(np.diff(found, axis=0), axis=1)[:, None]
+                self.assertGreater(np.einsum("ij,ij->i", side[1:], side[:-1]).min(), -0.99)
+                drawn = 0 if len(solids) == 1 and name != "sleeve over a joint" else sum(map(len, solids))
+                np.testing.assert_array_equal(body.drawn, np.arange(drawn))
+
     def test_other_shapes_have_none(self):
         rng = np.random.default_rng(3)
         ribbon = round_mesh(OUTLINE, 48) * [1.6, 1.0, 1.0]

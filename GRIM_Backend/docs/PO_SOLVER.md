@@ -152,7 +152,8 @@ must go all the way around the body, such as a coated nose on a metal tube. Fins
 The body can be made of several solids, as in a CAD assembly: a nose whose shoulder sits in the bored
 tube, or a tube between two caps. They must touch, or lie within 0.2% of the body's length of each other,
 about 0.25 in on 10 ft. If they lie farther apart, the box cannot be checked, and its tooltip says how long
-the longest of them is.
+the longest of them is. A sleeve or a layer around the tube is part of the body, and a ring wing on struts
+stays with PO, as fins do.
 
 This is how far the average level of a rocket with four fins, 119 in long and of bare metal, was off
 from a full-wave solution that is not part of GRIM, VV / HH, over elevations from 0 to 30 degrees:
