@@ -15,4 +15,4 @@ Random sweeps, 30 to 45 s, [isar_rounded_random.py](../../cross_review/results/t
 - The eight examples of the finding ([isar_rounded.py](../../cross_review/results/third_round/scripts/isar_rounded.py)) have the area of the exact sweep again, and the strong target at 1.2 m is there.
 - Uneven and mixed sweeps ([isar_steps_random.py](../../cross_review/results/second_round/scripts/isar_steps_random.py), seed 6) read the same as on `main`.
 
-**Result:** right for the usual files, and worth having in `main` now. **Still open, for the session's second update:** sweeps that got an offset after the rounding, and units such as 1/64. The unit can be taken from the steps alone.
+**Result:** right for the usual files, and worth having in `main` now. Sweeps that got an offset after the rounding, and units such as 1/64, were still open here. UPD-210 closes both. Complete tests: 117 of 117 files on Linux; [Windows run 52508500561](https://github.com/14cole/20261028_GRIM/actions/runs/52508500561): 103 of 103 test files, 14 of 14 probes, 4,339 random actions (seed 6704) without an error. Merged into `main` as `4a1c5b36` on 2026-12-29.

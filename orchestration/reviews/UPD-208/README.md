@@ -15,4 +15,4 @@ Commit 7d094dc5399d51fa3e50e2f553e81d54327a6d51, reviewed together with UPD-206,
 
 **Seen by the session, still to be corrected:** a sweep through 0/360 or 180/-180 whose step changes by more than 2.5 times within three coarse looks of the seam gives two images or more. [Repeated](../../cross_review/results/third_round/scripts/isar_step_change_at_seam.py): 947 of 28,597 random sweeps. It is older than today (cc7573ce: 307 of 8,234).
 
-**Result:** right.
+**Result:** right. Complete tests: 117 of 117 files on Linux; [Windows run 52508500561](https://github.com/14cole/20261028_GRIM/actions/runs/52508500561): 103 of 103 test files, 14 of 14 probes, 4,339 random actions (seed 6704) without an error. Merged into `main` as `3bc9abb7` on 2026-12-29.

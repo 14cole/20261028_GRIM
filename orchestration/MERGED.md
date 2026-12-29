@@ -2,6 +2,12 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-211 | **Assembly** · Assembly: edge-on looks read the same whichever other frequencies are in the build | [`2291f6ef`](https://github.com/14cole/20261028_GRIM/commit/2291f6ef1852b095965691a43f45d4053d0ec1ac) | 2026-12-29 |
+| UPD-210 | **Plotting, ISAR** · ISAR: rounded sweeps with an offset or in other units keep their full area | [`94328261`](https://github.com/14cole/20261028_GRIM/commit/94328261f1a7e81b033a82542f500e38fda9b566) | 2026-12-29 |
+| UPD-209 | **Assembly** · Assembly: seams along round bodies and from the tip of a nose, and a deleted points file | [`ae2699b6`](https://github.com/14cole/20261028_GRIM/commit/ae2699b6ca057f1549325da5be10e4361e4a9350) | 2026-12-29 |
+| UPD-208 | **Plotting, ISAR** · Mask Cut with two looks close together, PIO and PTM exports, and names of held sectors | [`3bc9abb7`](https://github.com/14cole/20261028_GRIM/commit/3bc9abb7fe9d945aa6d55b8d9381362ca627c59e) | 2026-12-29 |
+| UPD-207 | **FREDDY** · FREDDY: phase branch of lossy and resonant samples, added rows behind a sheet, and an IBC Batch stop of 1e30 | [`eee1dcf7`](https://github.com/14cole/20261028_GRIM/commit/eee1dcf7afd4fa2dfe7e1a96043c74d503c838a3) | 2026-12-29 |
+| UPD-206 | **Plotting, ISAR** · ISAR: an even sweep stored with rounded positions has its full area again | [`4a1c5b36`](https://github.com/14cole/20261028_GRIM/commit/4a1c5b3640e5be24d78b2f671d35b90f92cdf7f5) | 2026-12-29 |
 | UPD-205 | **PPT** · Statistics and sectors of files that store a direction twice, left-out frequencies, and a report saved by another program | [`7f17623d`](https://github.com/14cole/20261028_GRIM/commit/7f17623d0c87b5fad0a2fa131c3a21431c7afcc0) | 2026-12-29 |
 | UPD-204 | **GHOST 2-D** · CEM Tools, Rename: a target that is open in another program costs no file | [`7140d772`](https://github.com/14cole/20261028_GRIM/commit/7140d772dbfe87f45419340ae268248ef440e625) | 2026-12-29 |
 | UPD-203 | **GHOST 2-D** · Round bodies of foam-like material, and a saved frequency survives a full disk | [`f52955c4`](https://github.com/14cole/20261028_GRIM/commit/f52955c44254914220ac1f976ba76fe7eeb249b8) | 2026-12-29 |

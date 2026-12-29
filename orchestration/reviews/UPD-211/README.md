@@ -17,4 +17,4 @@ Edge-on looks are traced from 1/16 wavelength above the skin. That was the wavel
 
 **Known limit:** on a curved body with coarse triangles, a lower frequency can still change a little at the edge of a shadow when a higher one joins.
 
-**Result:** right.
+**Result:** right. Complete tests: 117 of 117 files on Linux; [Windows run 52508500561](https://github.com/14cole/20261028_GRIM/actions/runs/52508500561): 103 of 103 test files, 14 of 14 probes, 4,339 random actions (seed 6704) without an error. Merged into `main` as `2291f6ef` on 2026-12-29.

@@ -21,4 +21,4 @@ Some steps can be read as two passes or as a rounded even sweep, such as 0, 0.2,
 - [Random uneven and mixed sweeps](../../cross_review/results/second_round/scripts/isar_steps_random.py), seeds 7 and 8: as before.
 - [Joined passes in the window](../../cross_review/results/second_round/scripts/isar_pairs.py), ISAR and Composite: one image, the target at its place and level.
 
-**Result:** right.
+**Result:** right. Complete tests: 117 of 117 files on Linux; [Windows run 52508500561](https://github.com/14cole/20261028_GRIM/actions/runs/52508500561): 103 of 103 test files, 14 of 14 probes, 4,339 random actions (seed 6704) without an error. Merged into `main` as `94328261` on 2026-12-29.

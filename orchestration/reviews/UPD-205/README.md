@@ -16,4 +16,4 @@ Commit 98ea01c0ad607f6f3916d050995e1bc3ad2a24f3, reviewed together with UPD-204 
 
 Two frequencies that would read the same now have more digits in the list and in the titles.
 
-**Result:** right. The complete tests on Linux and Windows are running.
+**Result:** right. [Windows run 52504249740](https://github.com/14cole/20261028_GRIM/actions/runs/52504249740): 103 of 103 test files, 14 of 14 probes, 3,947 random actions (seed 6701) without an error. Merged into `main` as `7f17623d` on 2026-12-29.

@@ -16,4 +16,4 @@ Commit 7f5ce4c9b8fb930bc68697d6e44bbe5150b72ca4, reviewed on `main` f52955c4 (tr
 
 Read as well: names that differ only in upper and lower case on Windows (a chain can't become a circle), and the way back after an error in place.
 
-**Result:** right. The complete tests on Windows run together with the next corrections.
+**Result:** right. [Windows run 52504249740](https://github.com/14cole/20261028_GRIM/actions/runs/52504249740): 103 of 103 test files, 14 of 14 probes, 3,947 random actions (seed 6701) without an error. Merged into `main` as `7140d772` on 2026-12-29.
