@@ -1704,9 +1704,10 @@ load directly as azimuth and elevation, and export writes the selected
 elevation as the PTM pitch; no coordinate conversion happens in either
 direction. Header roll/tilt are kept as PTM metadata only and are never
 applied as rotations. PTM I/Q is `exp(+jwt)` and the header has no field for
-another convention: exporting a dataset that declares `exp(-jwt)` conjugates
-the samples on write and emits a `UserWarning`; an unrecognized declaration is
-refused. PIO has no such field either, and its export does the same. PTM
+another convention: exporting a dataset that declares `exp(-jwt)`, in any field
+where ISAR reads it, conjugates the samples on write and emits a `UserWarning`;
+an unrecognized or contradictory declaration is refused. PIO has no such field
+either, and its export does the same. PTM
 samples are stored as float32, so a sample with |I| or |Q| above the float32
 maximum (about 3.4e38) is refused rather than written as infinity.
 Because no formal PTM

@@ -62,8 +62,9 @@ def conjugate_for_export(dataset, label) -> bool:
     """Whether samples are conjugated for a file that can only hold exp(+jwt).
 
     PTM and PIO have no field for the time convention, and what they hold is
-    read as exp(+jwt). A declared exp(-jwt) is honored, with a warning. An
-    unrecognized declaration is refused rather than guessed.
+    read as exp(+jwt). A declared exp(-jwt) is honored, with a warning, in every
+    field where ISAR reads it. An unrecognized or contradictory declaration is
+    refused rather than guessed.
     """
     writer = f"save_{label.lower()}"
     evidence = dataset.inspect_scalar_metadata("time_convention")
@@ -72,17 +73,18 @@ def conjugate_for_export(dataset, label) -> bool:
             f"{writer}: dataset time_convention metadata is "
             f"{evidence.status}; {label} requires one exp(+jwt) or exp(-jwt) declaration")
     declared = evidence.declarations[0] if evidence.declarations else None
-    if metadata_is_unspecified(declared):
-        return False
-    sign = canonical_time_convention(declared)
-    if sign == "+jwt":
-        return False
-    if sign != "-jwt":
+    if not metadata_is_unspecified(declared) and canonical_time_convention(declared) not in {"+jwt", "-jwt"}:
         raise ValueError(
             f"{writer}: unrecognized time_convention {declared!r}; {label} stores "
             "exp(+jwt) I/Q and cannot record another convention")
+    try:
+        sign = declared_time_sign(dataset)
+    except ValueError as exc:
+        raise ValueError(f"{writer}: {exc}; {label} requires one exp(+jwt) or exp(-jwt) declaration") from exc
+    if sign != "-jwt":
+        return False
     warnings.warn(
-        f"{writer}: dataset declares time_convention {declared!r}; {label} has no "
+        f"{writer}: dataset declares exp(-jwt); {label} has no "
         "time-convention field, so samples are conjugated to exp(+jwt) on write",
         UserWarning,
         stacklevel=3,

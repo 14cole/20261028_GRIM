@@ -213,11 +213,12 @@ def _local_steps(positions, scales=(1.0,)) -> tuple[np.ndarray, np.ndarray]:
             finest[start:stop] = np.minimum(finest[start:stop], step)
             coarsest[start:stop] = np.maximum(coarsest[start:stop], repeat)
         limit = coarsest.max()
-        # What lies between two parts, such as the step from one to the next.
+        # What lies between two parts. A single step, which can be tiny, leaves its looks with the parts.
         ends = np.flatnonzero(np.diff(np.r_[False, kept & (coarsest == 0.0), False]))
         for start, stop in zip(ends[::2], ends[1::2]):
-            finest[start:stop] = np.mean(steps[start:stop])
-            coarsest[start:stop] = np.minimum(finest[start:stop], limit)
+            if stop - start > 1:
+                finest[start:stop] = np.mean(steps[start:stop])
+                coarsest[start:stop] = np.minimum(finest[start:stop], limit)
     finest[~kept], coarsest[~kept] = np.inf, 0.0
     finest = np.minimum(np.r_[np.inf, finest], np.r_[finest, np.inf])
     coarsest = np.maximum(np.r_[0.0, coarsest], np.r_[coarsest, 0.0])

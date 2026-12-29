@@ -269,10 +269,15 @@ class FilesWithoutATimeConvention(unittest.TestCase):
                     samples, said, data = self.through(kind, grid(1, {"time_convention": time}), **options)
                     self.assertEqual((said, data), ([], plain))
                     np.testing.assert_allclose(samples, field(1), atol=2e-6)
-                samples, said, _data = self.through(kind, grid(-1, {"time_convention": "exp(-j*omega*t)"}), **options)
-                np.testing.assert_allclose(samples, field(1), atol=2e-6)
-                self.assertEqual(len(said), 1)
-                self.assertIn(f"{kind.upper()} has no time-convention field, so samples are conjugated", said[0])
+                # The sign counts in every field where ISAR reads it.
+                for extra in ({"time_convention": "exp(-j*omega*t)"}, {"phase_reference": "model origin; exp(-jwt)"},
+                              {"amplitude_convention": "sqrt(sigma), exp(-jwt)", "time_convention": "unknown"}):
+                    samples, said, _data = self.through(kind, grid(-1, extra), **options)
+                    np.testing.assert_allclose(samples, field(1), atol=2e-6)
+                    self.assertEqual(len(said), 1)
+                    self.assertIn(f"{kind.upper()} has no time-convention field, so samples are conjugated", said[0])
+                with self.assertRaisesRegex(ValueError, f"save_{kind}: dataset declares contradictory time conventions"):
+                    self.through(kind, grid(1, {"time_convention": "exp(+jwt)", "phase_reference": "exp(-jwt)"}), **options)
                 with self.assertRaisesRegex(ValueError, f"save_{kind}: unrecognized time_convention 'exp\\(iwt\\)'"):
                     self.through(kind, grid(1, {"time_convention": "exp(iwt)"}), **options)
 
