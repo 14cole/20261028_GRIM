@@ -207,8 +207,10 @@ facets that the body really has cannot be told apart from that.
 
 Triangles with the whole body behind their plane are never hidden. The others are cut to at
 most 1/80 of the body size, and each piece is lit when the ray from its middle is clear.
-Beyond 20,000 pieces, near pieces that face alike share a ray. Tracing 15 times more points
-changed the average level of a winged body by at most 0.13 dB.
+Beyond 20,000 pieces, near pieces that face alike share a ray, with as many rays as that allows.
+Tracing 15 times more points changed the average level of a winged body by at most 0.13 dB. A rocket with
+four fins, 3.2 m long at 10 GHz, was compared with pieces a quarter as large, all traced, after one bounce:
+81% of the looks were within 3 dB, 71 to 73% of those within 30 degrees of the nose.
 
 Largest error of the average level in VV and HH against `solve_monostatic_rcs_bor`, bare
 PEC, over the looks in each range (degrees, 0 is the nose):
