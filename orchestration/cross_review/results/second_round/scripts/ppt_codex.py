@@ -3,7 +3,7 @@ from win import *
 from GRIM_Backend.datasets.grid import RcsGrid as _Grid
 from GRIM_Backend.reports.plot_data import NamedGrid
 from GRIM_Backend.reports.statistics import build_statistical_specs
-from GRIM_Backend.reports.report import _has_consecutive_finite_pair
+import GRIM_Backend.reports.report as _report
 units = {'azimuth': 'deg', 'elevation': 'deg', 'frequency': 'GHz', 'rcs_log_unit': 'dBsm', 'rcs_linear_quantity': 'sigma_3d'}
 def grid(az, f, power): return _Grid(np.asarray(az, float), [0.], np.asarray(f, float), ['VV'], np.sqrt(np.asarray(power, float))[:, None, :, None] + 0j, units=units)
 grid(range(0, 50, 10), [8.], [[1], [10], [1], [1], [10]]).save(str(FILES / 'peak.grim'))
@@ -24,7 +24,17 @@ def plots(thing, depth=0):
         for name in thing.__dataclass_fields__: yield from plots(getattr(thing, name), depth + 1)
 for plot in plots(plan):
     print('   the slide draws', plot.title, [(list(s.x), [round(y, 2) for y in s.y]) for s in plot.series], 'limits', plot.x_limits)
-x = (0., 30., 60., 90.); y = (20., float('nan'), 0., 0.); print('P4 series with a gap: markers drawn at single samples:', not _has_consecutive_finite_pair(x, y), '(the 20 dB sample at 0 deg has no neighbor)')
+# P4: a sweep whose first sample has no neighbor (the one beside it is missing). What does the slide's figure draw?
+from matplotlib.figure import Figure as _Figure
+from matplotlib.axes import Axes as _Axes
+drawn = []; keep_plot = _Axes.plot
+def seen(self, *args, **options): lines = keep_plot(self, *args, **options); drawn.extend((len(l.get_xdata()), l.get_marker(), l.get_markevery(), l.get_markersize()) for l in lines); return lines
+_Axes.plot = seen
+from GRIM_Backend.reports.plot_data import build_azimuth_specs as _cuts
+gap = grid([0, 30, 60, 90], [8.], [[100.], [0.], [1.], [1.]]); spec = _cuts([NamedGrid('gap', gap)], frequencies=[8.], elevation=0., polarization='VV')[0]
+print('P4 the series:', [(list(s.x), [round(v, 1) for v in s.y]) for s in spec.series])
+_report.render_plot_png(spec, FILES / 'gap.png', width_points=300, height_points=200); print('   its figure draws (points, marker, at which samples, size):', [d for d in drawn if d[0] == 4 or d[1] not in (None, 'None', '')])
+_Axes.plot = keep_plot
 g = grid([0, 90, 180], [10., 10.00001, 10.0005, 10.00025, 12.34567], np.ones((3, 5)))
 print('P7 titles:', [s.title.split('|')[0] for s in build_statistical_specs([NamedGrid('a', g)], frequencies=[10., 10.00001, 10.0005, 10.00025, 12.34567], elevation=0., polarization='VV', kind='exceedance')])
 tab.setCurrentIndex(0); p.pump(); W.table.clearSelection(); p.pump(); rect.click(); wait(); print('P5 after a click without a dataset:', say()[:120])
