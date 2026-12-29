@@ -156,7 +156,9 @@ footprint is the closed form above. VH and HV, which physical optics gives unequ
 are averaged. Pieces are at most 1/40 of the body size, and 1/160 where another surface
 rises from the piece or cuts through it. A tube is split into four, up to three times, while
 its phase bends by more than 2 rad across the footprint or the slope at which it lands
-varies by more than half. Doubling the number of pieces changed strong looks of a winged
+varies by more than half. The footprint is flat, so on a curved wall its parts lie off the skin,
+on a hollow one behind it. Each part of a tube that has bounced is therefore followed again from halfway
+along its last leg to where it lands itself. Doubling the number of pieces changed strong looks of a winged
 body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
 
 ## Coated skin
@@ -337,10 +339,13 @@ moment-method solution (EFIE, 5 to 8 unknown edges per wavelength) for the other
 
 On that last body VH stayed 5 to 15 dB low. Rays do not describe what is narrower than about
 a wavelength: a body with a groove 0.2 wavelengths wide and deep read up to 7 dB low
-nose-on, so a groove belongs in a line feature. Deep ducts need many reflections. For five
-round ones, 1.8 to 3.6 wavelengths wide and 2.5 or 5 widths deep, the average over 105 to
-170 degrees is 2.1 dB low to 0.8 dB high, and averages over 15 degrees are up to 5.7 dB low
-and 10.7 dB high. With six reflections they read up to 5.6 dB and 15.6 dB low. `ray_view.py`
+nose-on, so a groove belongs in a line feature. Deep ducts need many reflections. For round
+ones of 1.8, 2.7, 3.6, 6 and 10 wavelengths, 2.5 and 5 widths deep, in meshes of 36 and 72 sides, the
+average over 105 to 170 degrees is 3.4 dB low to 2.3 dB high. Averages over 15 degrees are up to 5.8 dB
+low and 11.4 dB high up to 3.6 wavelengths, and up to 6.5 dB low and 8.2 dB high in the wider ones. Of the
+same pipe, 8 wavelengths wide and 2.5 widths deep, 36, 72 and 144 sides give averages over 15 degrees within
+0.9 dB of each other, and 16 times as many tubes change them by up to 0.9 dB: what is left is the limit of
+rays. `ray_view.py`
 follows single rays by the same rules, to show them. Creeping and traveling waves, and the
 diffraction of concave edges and of reflected rays at edges are not included. The file is
 marked in `component_provenance_json` with the mesh's hash and units, the number of bounces
