@@ -63,4 +63,4 @@ while time.time() < end and (only is None or number <= only):
     count['include'] += abs(w[0]) > 1.; count['exclude'] += w[1] > -10
     if bad_image or false > -12 or abs(w[0]) > 1. or w[1] > -10 or only: worst.append((abs(w[0]), where + f' | targets {np.round(lev, 1)} ({name}), elsewhere {false:.0f} dB | Include, error of Exclude by part ' + ' '.join(text) + f' | box {box:.2f} m, area {across:.2f} x {along:.2f} m'))
 print({k: int(v) for k, v in count.items()}, f'(include: more than 1 dB off, exclude: more than -10 dB of it left or lost of the others, image: a target more than 1.5 dB off, false: above -12 dB elsewhere)')
-for _v, t in sorted(worst, key=lambda q: -q[0])[:14]: print('  ' + t[:700])
+for _v, t in sorted(worst, key=lambda q: -q[0])[:int(__import__('os').environ.get('SHOW', 14))]: print('  ' + t[:700])
