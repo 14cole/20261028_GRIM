@@ -38,6 +38,9 @@ RECORD_KEY = "component_provenance_json"
 # run on the same mesh. The nose, CAD +y, is then at 90.
 NOSE_AZIMUTH_DEG = 90.0
 
+# The names that a result keeps for the units. The PO Solver and Assembly tabs know no others.
+_UNIT_NAMES = {"m": "meters", "mm": "millimeters", "in": "inches", "inch": "inches", "ft": "feet"}
+
 # Said wherever an estimate is shown.
 LIMITS = ("Near the nose and tail of a pointed body the real return can be 5 to 10 dB higher, "
           "and far higher where both ends are pointed.")
@@ -95,6 +98,8 @@ _HALVINGS = 3
 # On a coated skin every tube carries a field for each frequency. So many of them at
 # most are followed at once by each worker, which keeps it to about 100 MB.
 _MAX_CARRIED = 100_000
+# So many frequencies of a coated body are computed at once. The tables of its edges take 0.2 MB for each.
+_FREQUENCIES_AT_ONCE = 500
 
 
 def _above(turn, limit_deg):
@@ -724,6 +729,7 @@ class _Bounces:
     def __init__(self, shape, occluder, lift, limit, cancel_check=None):
         self.shape, self.occluder, self.lift, self.limit = shape, occluder, lift, limit
         self._skin_of = shape.skin
+        self.finest = 0.0                       # largest wavenumber of the run: how finely tubes are split
         rest = np.flatnonzero(~shape.free & (shape.area > 0.0))
         longest = max(shape.extent / _TUBES_ACROSS,
                       math.sqrt(4.0 * shape.area[rest].sum() / _MAX_TUBES))
@@ -806,7 +812,7 @@ class _Bounces:
                     source, tubes, size, bend, fan = (
                         source[lit], tubes.take(lit), size[lit], bend[lit], fan[lit])
                 # A tube that lands on too much of a curve goes on as smaller ones.
-                split = ((bend * k.max() > _MAX_BEND) | (fan > _MAX_FAN)) & (tubes.halvings > 0)
+                split = ((bend * self.finest > _MAX_BEND) | (fan > _MAX_FAN)) & (tubes.halvings > 0)
                 seen = np.flatnonzero(~split & (self.shape.normals[tubes.face] @ look > 1e-6))
                 seen = seen[self._clear(tubes.point[seen], tubes.face[seen], look, cancel_check)]
                 if len(seen):
@@ -1086,25 +1092,37 @@ class MeshBody:
             size *= max(1.02, math.sqrt(count / _MAX_TRACED))
 
     def fields(self, directions, frequencies_ghz, *, impedance=None, edges=None, cancel_check=None,
-               report=None, workers=None, looks_at_once=_LOOKS_PER_TASK):
+               report=None, workers=None, looks_at_once=_LOOKS_PER_TASK, highest_ghz=None):
         """Axis-frame (F_vv, F_hh, F_vh) as an array (look, frequency, 3).
 
         ``impedance`` is that of the coated skin at each frequency, over that of free space,
         or that of each coating, (coating, frequency). None is bare metal all over.
-        ``edges`` are those of ``edges_at`` for these frequencies, if they are known.
+        ``edges`` are those of ``edges_at`` for these frequencies, if they are known, and
+        ``highest_ghz`` is for some of the frequencies of a run: the highest of them all.
         """
         from ghost_backend.execution.options import fresh_cpu_budget
 
-        looks = np.asarray(directions, float)
-        k = 2.0 * math.pi * np.asarray(frequencies_ghz, float) * 1e9 / C0
+        looks, frequencies = np.asarray(directions, float), np.asarray(frequencies_ghz, float)
+        k = 2.0 * math.pi * frequencies * 1e9 / C0
+        highest = frequencies.max() if highest_ghz is None else highest_ghz
         result = np.zeros((len(looks), len(k), 3), complex)
         self.most_bounces, self.left_over = np.ones(len(looks), int), np.zeros(len(looks))
         vertical, horizontal = _pol_unit_vectors(looks)
-        edges = self.edges_at(frequencies_ghz, cancel_check) if edges is None else edges
+        edges = self.edges_at(frequencies, cancel_check) if edges is None else edges
         coated = None
         if impedance is not None:
             coatings = np.atleast_2d(np.broadcast_to(
                 impedance, np.shape(impedance)[:-1] + k.shape))
+            parts = [slice(at, at + _FREQUENCIES_AT_ONCE) for at in range(0, len(k), _FREQUENCIES_AT_ONCE)]
+            if len(parts) > 1:
+                for number, part in enumerate(parts):
+                    result[:, part] = self.fields(
+                        looks, frequencies[part], impedance=coatings[:, part], cancel_check=cancel_check,
+                        edges=edges._replace(rungs=edges.rungs[:, part]), workers=workers,
+                        looks_at_once=looks_at_once, highest_ghz=highest,
+                        report=None if report is None else (
+                            lambda done, total, before=number: report(before * total + done, len(parts) * total)))
+                return result
             # Bare metal is number 0.
             impedance = np.concatenate([
                 np.zeros((1, len(k)), complex), coated_skin.bounded(coatings)])
@@ -1112,6 +1130,8 @@ class MeshBody:
                 edges.angle[(edges.skins == (one, two)).all(axis=1)],
                 impedance[[one, two]], cancel_check)
                 for one, two in np.unique(edges.skins, axis=0).tolist() if one}
+        if self._bounces is not None:
+            self._bounces.finest = 2.0 * math.pi * highest * 1e9 / C0
         starts = range(0, len(looks), looks_at_once)
         kept = []
 
@@ -1196,10 +1216,10 @@ class MeshBody:
                 for pair, table in tables.items():
                     some = np.flatnonzero((edges.skins[seen] == pair).all(axis=1))
                     at = seen[some]
-                    every[some] = table.strength(
+                    every[some] = np.where(table.metal[:, None], every[some], table.strength(
                         edges.angle[at], across[row, at], slant[some], edges.faces[at],
                         edges.along[at], look, vertical[row], horizontal[row]
-                    ) * counted[row, at, None, None]
+                    ) * counted[row, at, None, None])
             edge_path, parts = 2.0 * (edges.middle[seen] @ look), edges.share[seen]
             for column, wavenumber in enumerate(k):
                 _stop_if(cancel_check)
@@ -1537,9 +1557,9 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
             progress_callback(int(done), 100, message)
 
     source = Path(mesh)
-    key = str(units).strip().lower()
-    if key not in UNIT_SCALE:
+    if (key := str(units).strip().lower()) not in UNIT_SCALE:
         raise ValueError("Choose the units of the mesh.")
+    key = _UNIT_NAMES.get(key, key)
     frequencies, azimuths, elevations = check_estimate_grid(
         frequencies_ghz, azimuths_deg, elevations_deg)
     bounces = check_bounces(bounces)

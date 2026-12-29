@@ -66,7 +66,7 @@ less bend each follow each other. They count in full up to a radius of 0.3 wavel
 0.5 on, where physical optics is enough. The radius comes from the turns of all triangle sides around a bend.
 In a rounding of few steps, bends of up to 70 degrees that are edges by themselves are joined the same way.
 Edges are found for wavelengths that lie a factor of `sqrt(2)` apart, and those between share them. A
-frequency gives the same alone as in a run, and nothing jumps where the rule begins or ends.
+frequency gives the same edges alone as in a run, and nothing jumps where the rule begins or ends.
 
 What counts as such a rounding:
 
@@ -196,10 +196,11 @@ a    = sqrt(A0*A) / |u.N|
 with `u` the direction of travel and `A0` the cross-section at the start, so that a tube
 that spreads carries a weaker field, and `m` the number of foci passed. The mean over the
 footprint is the closed form above. VH and HV, which physical optics gives unequal values,
-are averaged. Pieces are at most 1/40 of the body size, and 1/160 where another surface
-rises from the piece or cuts through it. A tube is split into four, up to three times, while
-its phase bends by more than 2 rad across the footprint or the slope at which it lands
-varies by more than half. The footprint is flat, so on a curved wall its parts lie off the skin,
+are averaged. Pieces are to be at most 1/40 of the body size, and 1/160 where another surface
+rises from the piece or cuts through it. On a body with much skin they are larger, because at most
+about 40,000 are aimed at. A tube is split into four, up to three times, while
+its phase bends by more than 2 rad across the footprint at the highest frequency of the run, or the
+slope at which it lands varies by more than half. The footprint is flat, so on a curved wall its parts lie off the skin,
 on a hollow one behind it. Each part of a tube that has bounced is therefore followed again from halfway
 along its last leg to where it lands itself. Doubling the number of pieces changed strong looks of a winged
 body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
@@ -229,10 +230,10 @@ angle of incidence, less physical optics, and what the exact solution adds to th
 tabulated over wedge angle and look at each frequency. The table is within 0.003 of the exact
 solution for skins that absorb, where a square metal edge returns about 1.
 
-`z` is kept between 1e-4 and 1e4. Only the edge table takes bare metal beside a coating as 1e-6
-and stays 1e-3 rad off the metal's own plane, where even 1e-4 would keep the wave off it. A layer
-has another impedance at other angles, which one number per frequency leaves out, here as in
-GHOST's solvers. Largest error of the average level in VV and HH against GHOST's
+`z` is kept between 1e-4 and 1e4, but exactly 0 ohm is bare metal. Only the edge table takes bare
+metal beside a coating as 1e-6 and stays 1e-3 rad off the metal's own plane, where even 1e-4 would
+keep the wave off it. A layer has another impedance at other angles, which one number per
+frequency leaves out, here as in GHOST's solvers. Largest error of the average level in VV and HH against GHOST's
 `solve_monostatic_rcs_bor` with the same impedance on TYPE 2, at 6 GHz:
 
 | Body | Impedance (ohm) | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
@@ -331,7 +332,8 @@ their distance from the circle through them reaches 1/16 wavelength on 5% of the
 facets that the body really has cannot be told apart from that.
 
 Triangles with the whole body behind their plane are never hidden. The others are cut to at
-most 1/80 of the body size, and each piece is lit when the ray from its middle is clear.
+most 1/80 of the body size, or larger where that would be more than 120,000 pieces, and each piece
+is lit when the ray from its middle is clear.
 Beyond 20,000 pieces, near pieces that face alike share a ray, with as many rays as that allows.
 Tracing 15 times more points changed the average level of a winged body by at most 0.13 dB. A rocket with
 four fins, 3.2 m long at 10 GHz, was compared with pieces a quarter as large, all traced, after one bounce:
@@ -366,6 +368,11 @@ sides, as irregular triangles and as straight strips, and, as described under Ro
 
 With the direction of each triangle alone, the rear rim was missing there: the ogive nose at 3 GHz
 read -14.5 / -5.2 dB, and -5.2 / -2.6 dB with GHOST.
+
+Single looks at bounces depend on the mesh more. Of the looks at the example rocket within 40 dB of the
+peak, 3.6 / 8.6 / 8.1% moved by more than 3 dB at 3 / 5 / 10 GHz when every triangle was cut into four,
+and up to 2% when it was turned by 33 degrees, but at most 0.3% with one bounce. Solved together with
+10 GHz, 0.15% of them moved that far at 3 GHz, because the highest frequency sets how finely rays split.
 
 Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
 `8*pi*(a*b)^2/lambda^2` for two plates and `12*pi*a^4/lambda^2` for three. Largest error of
