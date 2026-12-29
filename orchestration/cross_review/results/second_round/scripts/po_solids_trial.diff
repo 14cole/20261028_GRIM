@@ -1,0 +1,222 @@
+diff --git a/GRIM_Backend/po/calculation/round_body.py b/GRIM_Backend/po/calculation/round_body.py
+index 8bd4af9b..9356bb8b 100644
+--- a/GRIM_Backend/po/calculation/round_body.py
++++ b/GRIM_Backend/po/calculation/round_body.py
+@@ -16,6 +16,8 @@ from GRIM_Backend.geometry.orientation import welded
+ _CUTS = 29
+ # How far, per body size, a corner may lie off the outline and still be on the round body.
+ _ON_THE_BODY = 1e-3
++# How far apart, per body size, two solids may stand and still be one body, such as a nose in a tube.
++_JOINED = 1e-3
+ # What share of the round body the mesh must show; the feet of fins and wings hide the rest.
+ _LEAST_SHOWN = 0.6
+ # Triangles that the search looks at; a finer mesh is thinned out for it.
+@@ -111,11 +113,111 @@ def _likely_axes(triangles, normals, area):
+     return [each[1:] for each in sorted(lines.values(), key=lambda each: -each[0])]
+ 
+ 
++def _joined(contours):
++    """The outer line, from the axis to the axis, of solids that touch, overlap or fit into each other.
++
++    ``contours`` holds the points and the triangles of the line around each solid. None if no line
++    along their outsides goes from the axis to the axis.
++    """
++    from scipy.spatial import cKDTree
++
++    step, parts = 0.5 * _JOINED, []
++    for line, faces in contours:
++        x, y = line.T
++        if (x * np.roll(y, -1) - np.roll(x, -1) * y).sum() > 0.0:      # from the top down, the outside is on the left
++            line, faces = line[::-1], faces[::-1]
++        side = np.diff(line, axis=0)
++        some = np.linalg.norm(side, axis=1) > 1e-12
++        line, faces, side = np.concatenate([line[:1], line[1:][some]]), np.asarray(faces)[some], side[some]
++        length = np.linalg.norm(side, axis=1)
++        count = np.maximum(1, np.ceil(length / step)).astype(int)
++        piece = np.repeat(np.arange(len(side)), count)
++        first = (np.arange(len(piece)) - np.repeat(np.cumsum(count) - count, count)) / count[piece]
++        out = np.stack([-side[:, 1], side[:, 0]], axis=1)[piece] / length[piece, None]
++        middle = line[piece] + (first + 0.5 / count[piece])[:, None] * side[piece]
++        parts.append((line, faces, piece, first, first + 1.0 / count[piece], middle, out))
++    runs = []
++    for number, (line, faces, piece, first, last, middle, out) in enumerate(parts):
++        hidden = np.zeros(len(piece), bool)
++        for other, (edge, _, _, _, _, there, facing) in enumerate(parts):
++            # Next to a skin that faces this one, or inside the other solid.
++            away, found = cKDTree(there).query(middle, k=min(12, len(there)), distance_upper_bound=_JOINED)
++            away, found = away.reshape(len(middle), -1), found.reshape(len(middle), -1)
++            opposite = np.einsum("nx,nkx->nk", out, np.concatenate([facing, [[0.0, 0.0]]])[found]) < -0.5
++            if other == number:             # where solids share corners, one line goes down their joint and up again
++                ahead = np.concatenate([there, [[0.0, 0.0]]])[found] - middle[:, None]
++                opposite &= np.einsum("nx,nkx->nk", out, ahead) > -0.1 * _JOINED
++            hidden |= (np.isfinite(away) & opposite).any(axis=1)
++            if other == number:
++                continue
++            place = middle + 0.1 * _JOINED * out
++            low, high = edge.min(axis=0), edge.max(axis=0)
++            asked = np.flatnonzero(~hidden & (place >= low).all(axis=1) & (place <= high).all(axis=1))
++            one, two = edge, np.roll(edge, -1, axis=0)
++            for some in np.array_split(asked, max(1, len(asked) * len(edge) // 4_000_000)):
++                x, y = place[some, 0, None], place[some, 1, None]
++                between = (one[:, 1] > y) != (two[:, 1] > y)
++                with np.errstate(divide="ignore", invalid="ignore"):
++                    at = one[:, 0] + (y - one[:, 1]) * (two[:, 0] - one[:, 0]) / (two[:, 1] - one[:, 1])
++                hidden[some] |= (between & (x < at)).sum(axis=1) % 2 == 1
++        closed = line[0, 0] > 0.0
++        order = np.arange(len(piece))
++        if closed and hidden.any():                                 # begin where it is hidden
++            order = np.roll(order, -int(np.argmax(hidden)))
++        seen = ~hidden[order]
++        edges = np.flatnonzero(np.diff(np.r_[False, seen, False]))
++        for begin, end in zip(edges[::2], edges[1::2]):
++            own = order[begin:end]
++            new = np.r_[True, piece[own][1:] != piece[own][:-1]]
++            starts = np.flatnonzero(new)
++            stops = np.r_[starts[1:], len(own)] - 1
++            of = piece[own][starts]
++            side = line[of + 1] - line[of]
++            points = np.concatenate([(line[of] + first[own][starts, None] * side)[:1], line[of] + last[own][stops, None] * side])
++            whole = last[own][stops] > 1.0 - 1e-9
++            points[1:][whole] = line[of + 1][whole]
++            if first[own][0] == 0.0:
++                points[0] = line[of[0]]
++            runs.append((points, faces[of], not closed and own[0] == 0, not closed and own[-1] == len(piece) - 1))
++    best = None
++    for begin, (_, _, on_axis, _) in enumerate(runs):
++        if not on_axis:
++            continue
++        line, faces, used, at = [runs[begin][0]], [runs[begin][1]], {begin}, begin
++        while not runs[at][3]:
++            left = [each for each in range(len(runs)) if each not in used and not runs[each][2]]
++            far = [float(np.linalg.norm(runs[each][0][0] - line[-1][-1])) for each in left]
++            if not left or min(far) > 3.0 * _JOINED:
++                break
++            at = left[int(np.argmin(far))]
++            used.add(at)
++            points, own, _, _ = runs[at]
++            # Steps at the joint that are smaller than the play go, and the outermost corner stays.
++            while len(line[-1]) > 2 and np.linalg.norm(line[-1][-2] - line[-1][-1]) < _JOINED:
++                line[-1], faces[-1] = line[-1][:-1], faces[-1][:-1]
++            while len(points) > 2 and np.linalg.norm(points[1] - points[0]) < _JOINED:
++                points, own = points[1:], own[1:]
++            if np.linalg.norm(points[0] - line[-1][-1]) < 1.5 * _JOINED:
++                line[-1] = line[-1].copy()
++                line[-1][-1] = max(line[-1][-1], points[0], key=lambda each: each[0])
++                points = points[1:]
++            else:
++                own = np.r_[own[:1], own]
++            line.append(points)
++            faces.append(own)
++        else:
++            line, faces = np.concatenate(line), np.concatenate(faces)
++            if best is None or np.ptp(line[:, 1]) > np.ptp(best[0][:, 1]):
++                best = line, faces
++    return best
++
++
+ def _cut(corner, radius, height, turn, angle):
+-    """The outline in a half plane from the axis, and the triangle of each piece of it.
++    """The outline in a half plane from the axis, the triangle of each piece of it, and whether it is whole.
+ 
+     ``corner`` numbers the corners of the triangles, whose distance from the axis, height along it
+-    and ``turn`` around it are given. None if no line of the cut goes from the axis to the axis.
++    and ``turn`` around it are given. None if no line of the cut goes from the axis to the axis. The
++    outline of several solids is whole if their lines could be joined, otherwise it is the longest.
+     """
+     away = angle - turn
+     beside, out = radius * np.sin(away), radius * np.cos(away)
+@@ -128,7 +230,9 @@ def _cut(corner, radius, height, turn, angle):
+     begin, end = corner[crossed], corner[crossed][:, [1, 2, 0]]
+     row, column = np.nonzero(above[begin] != above[end])
+     one, two = begin[row, column], end[row, column]
++    rising = (one < two).reshape(-1, 2)
+     one, two = np.minimum(one, two), np.maximum(one, two)
++    toward = above[two].reshape(-1, 2)
+     share = beside[one] / (beside[one] - beside[two])
+     outward = out[one] + share * (out[two] - out[one])
+     # Between two corners the flat triangle lies a bit inside the round body.
+@@ -143,6 +247,24 @@ def _cut(corner, radius, height, turn, angle):
+     for piece, pair in enumerate(number.tolist()):
+         for each in pair:
+             at.setdefault(each, []).append(piece)
++
++    def beyond(piece, knot):
++        """The piece on the other side of this knot, of the same solid if several meet there, or None."""
++        here = at[knot]
++        if len(here) == 2:
++            return here[here[0] == piece]
++        if len(here) < 4 or len(here) % 2:
++            return None
++        end = [int(number[each, 0] != knot) for each in here]
++        away = [points[each, 1 - far] - points[each, far] for each, far in zip(here, end)]
++        # Around the edge that is cut, a solid lies between a falling triangle and the next rising one.
++        sign = np.array([1 if rising[each, far] else -1 for each, far in zip(here, end)])
++        sense = 1.0 if toward[here[0], end[0]] else -1.0
++        order = np.argsort(np.mod(sense * np.array([math.atan2(y, x) for x, y in away]) - 1e-5 * sign, 2.0 * math.pi))
++        place = int(np.flatnonzero(order == here.index(piece))[0])
++        partner = order[(place - sign[order[place]]) % len(here)]
++        return here[partner] if sign[partner] == -sign[order[place]] else None
++
+     lines, used = [], set()
+     for piece in ends.tolist():
+         if piece in used:
+@@ -152,10 +274,7 @@ def _cut(corner, radius, height, turn, angle):
+         (inner, outer), (low, high) = points[piece, [1 - far, far]], outward[piece, [1 - far, far]]
+         line, faces = [(0.0, inner[1] + low / (low - high) * (outer[1] - inner[1])), tuple(outer)], [piece]
+         knot = int(number[piece, far])
+-        while len(at[knot]) == 2:
+-            piece = at[knot][at[knot][0] == piece]
+-            if piece in used:
+-                break
++        while (piece := beyond(piece, knot)) is not None and piece not in used:
+             used.add(piece)
+             far = int(number[piece, 0] == knot)
+             faces.append(piece)
+@@ -170,7 +289,27 @@ def _cut(corner, radius, height, turn, angle):
+     if not lines:
+         return None
+     line, faces = max(lines, key=lambda each: np.ptp(each[0][:, 1]))
+-    return (line, faces) if line[0, 1] > line[-1, 1] else (line[::-1], faces[::-1])
++    whole, loops = True, []
++    for piece in np.flatnonzero(outside.all(axis=1)).tolist():      # solids beside the axis, such as a pipe
++        if piece in used:
++            continue
++        used.add(piece)
++        around, faces_around, knot, first = [tuple(points[piece, 0]), tuple(points[piece, 1])], [piece], int(number[piece, 1]), piece
++        while (piece := beyond(piece, knot)) is not None and piece not in used:
++            used.add(piece)
++            far = int(number[piece, 0] == knot)
++            faces_around.append(piece)
++            knot = int(number[piece, far])
++            around.append(tuple(points[piece, far]))
++        if piece == first and len(faces_around) > 2:
++            loops.append((np.array(around), crossed[faces_around]))
++    if len(lines) + len(loops) > 1 or max(map(len, at.values())) > 2:
++        joined = _joined(lines + loops)
++        if joined is not None and np.ptp(joined[0][:, 1]) > np.ptp(line[:, 1]) - 1e-6:
++            line, faces = joined
++        else:
++            whole = False
++    return (line, faces, whole) if line[0, 1] > line[-1, 1] else (line[::-1], faces[::-1], whole)
+ 
+ 
+ def _nearest_piece(line, points):
+@@ -244,12 +383,13 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
+                 raise InterruptedError("Canceled.")
+             found = _cut(corner, radius, height, turn, 2.0 * math.pi * (step + 0.317) / _CUTS)
+             if found is not None:
+-                shown, _ = shown_by(found[0], flat[corner[some]], part)
+-                if best is None or shown > best[0] + 1e-9:
+-                    best = shown, axis, foot, *found, flat
+-    if best is None or best[0] < 0.9 * _LEAST_SHOWN:
++                line, faces, whole = found
++                shown, _ = shown_by(line, flat[corner[some]], part)
++                if best is None or (whole, shown) > (best[0], best[1] + 1e-9):
++                    best = whole, shown, axis, foot, line, faces, flat
++    if best is None or best[1] < 0.9 * _LEAST_SHOWN:
+         return None
+-    _, axis, foot, line, faces, flat = best
++    _, _, axis, foot, line, faces, flat = best
+     shown, on = shown_by(line, flat[corner], area)
+     if shown < _LEAST_SHOWN:
+         return None

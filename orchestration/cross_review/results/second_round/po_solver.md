@@ -25,3 +25,22 @@ From 20,000 pieces of skin on, GRIM checks the shadow of fewer points than its o
 All three went to the PO Solver session.
 
 Scripts: `po_pipe.py`, `po_pipe_exact.py`, `po_lost_rays.py`, `po_other_frequencies.py`, `po_reland.py` (1), `po_two_solids.py` (2), `po_shadow_rays.py x 10 3.2 72,0.05` (3); start them with `x` as the first argument.
+
+## Trials of 2026-12-29 for fault 2, and what remains (orchestrator)
+
+**Fault 2, a round body made of several solids.** `scripts/po_solids_trial.diff` (for `round_body.py`, on `main` with UPD-212) joins the outlines of solids that touch, overlap or fit into each other within a thousandth of the body's length. `_cut` follows each solid by itself where several meet at one corner, collects loops that do not reach the axis (pipes) as well, and `_joined` keeps only what no other solid covers. If no joined line goes from axis to axis, the longest outline is used as today.
+
+- `scripts/po_assembled_outline.py x`: 14 bodies, such as a nose that touches the tube, a nose with a shoulder and 0 to 0.5 mm of play, a pipe with a nose and a tail plug, separate fins. `main` finds the whole outline in 3 of them. The trial finds it in all 14.
+- `scripts/po_assembled_levels.py x 1.5`: "Solve the round body with GHOST" against GHOST's solution of the whole outline, 1.5 GHz, 0 to 180 degrees. Nose and tube with the same triangles at the joint, and a nose with a shoulder without play: 100% of looks within 3 dB. A pipe with a bulkhead, open at the rear: 95% (PO alone 39%). Other triangles on both sides of the joint: 63 to 68%, see below.
+- `scripts/po_assembled_same.py`: 40 random rockets of one solid, with and without separate fins, regular and irregular: outline, axis and skin the same to the last digit.
+- Finding the body takes 0.7 to 1.7 s for these meshes, 0.3 to 0.7 s in `main`.
+
+**What remains there: hidden rims return like edges.** Where two solids touch and their triangles differ, the rim of each hidden end face counts as a 90 degree edge, although the skin outside is smooth. `scripts/po_joint_rims.py x GHZ`, PO alone, average within 30 degrees of the nose, against the same body in one solid:
+
+| GHz | two solids | without the two hidden faces |
+| --- | --- | --- |
+| 1.5 | +2.8 / +4.0 dB | 0.0 / 0.0 dB |
+| 3 | +3.4 / +5.2 dB | 0.0 / 0.0 dB |
+| 6 | +3.9 / +5.8 dB | 0.0 / 0.0 dB |
+
+An edge is none if one of its two faces is covered right beside it by a skin that faces it, within the play of a joint. A rim that stands out over the other solid keeps its edge, because its face is free beside it.
