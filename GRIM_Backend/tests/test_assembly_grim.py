@@ -2816,6 +2816,26 @@ class PanelGuidance(BuildFiles):
         panel.clear_all()
         self.assertEqual((self.eyes(), panel.part_eyes.hidden()), ({}, frozenset()))
 
+    def test_the_mouse_on_an_eye_selects_nothing(self):
+        """The rule for the cell at the mouse makes Qt follow the mouse in the list, and give the keyboard to an eye there."""
+        from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+        from GRIM_Backend.ui.theme import build_qss
+        panel = self.panel
+        self.with_parts()
+        panel.show_part("body")
+        self.workspace.setStyleSheet(build_qss(APPLICATION_PALETTES["Dark"]))
+        self.workspace.resize(1400, 900)
+        self.workspace.show()
+        self.workspace.activateWindow()
+        self.app.processEvents()
+        self.assertTrue(self.workspace.isActiveWindow())
+        for row in range(panel.parts_table.rowCount()):
+            eye = panel.parts_table.cellWidget(row, 5)
+            QTest.mouseMove(self.workspace.windowHandle(), eye.mapTo(self.workspace, eye.rect().center()))
+            self.app.processEvents()
+            self.assertTrue(eye.underMouse())
+            self.assertEqual((panel.parts_table.marked_rows(), eye.hasFocus()), ([0], False))
+
     def loose_marks(self):
         """Where the 3-D view marks points off the surface."""
         from GRIM_Backend.assembly.workspace import _LOOSE_GROUP_ID
