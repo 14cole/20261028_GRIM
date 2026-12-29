@@ -2,8 +2,8 @@
 import sys, time, os, subprocess, pathlib
 tree = sys.argv[1]
 CASES = ('off-angle', 'off-angle long', 'impedance', 'impedance long', 'inverse shared', 'inverse layers', 'inverse layers wide', 'mix', 'verify')
-if len(sys.argv) == 2:
-    for name in CASES:
+if len(sys.argv) == 2 or sys.argv[2] == 'last':
+    for name in CASES[5:] if len(sys.argv) > 2 else CASES:
         out = subprocess.run([sys.executable, '-W', 'ignore', __file__, tree, name], capture_output=True, text=True, timeout=600); print(pathlib.Path(tree).name, (out.stdout.strip() or out.stderr.strip()[-300:]), flush=True)
     raise SystemExit
 name = sys.argv[2]; os.environ['QT_QPA_PLATFORM'] = 'offscreen'; sys.path.insert(0, tree + '/tools/FREDDY')
@@ -22,7 +22,8 @@ def layer(t, e, lo=None, hi=None, step=.01, **tol): return LayerConfig(t, False,
 def ohms(r, lo=None, hi=None, step=50., **tol): return LayerConfig(0., False, '', '', 0., is_sheet=True, sheet_resistance=r, inv_rs_min=lo or r, inv_rs_max=hi or r, inv_rs_accuracy=step, tolerances={k: {'bound': b} for k, b in tol.items()})
 def inverse(mode, spread, tol, F, A, pol):
     T = dict(thickness=5., eps_real=5., eps_imag=10.) if tol else {}; S = dict(sheet_resistance=10.) if tol else {}
-    specs = [ohms(700, 500, 900, **S), layer(.16, 1.1-.01j, .10, .20, .02, **T), ohms(377, 250, 500, **S), layer(.16, 1.1-.01j, .10, .20, .02, **T), layer(.12, 3-.1j, .08, .14, .02, **T)]; grid = DesignGrid(specs)
+    a, b, c = (200., .05, .03) if tol else (50., .02, .02)     # with a tolerance for each layer a design takes far longer: fewer of them
+    specs = [ohms(700, 500, 900, a, **S), layer(.16, 1.1-.01j, .10, .20, b, **T), ohms(377, 250, 500, a, **S), layer(.16, 1.1-.01j, .10, .20, b, **T), layer(.12, 3-.1j, .08, .14, c, **T)]; grid = DesignGrid(specs)
     (listed, message, _f, _s), done = run_inverse_search(InverseSearchRequest(specs, F, A, pol, spread, mode, None, grid, 10, 'band', A[0], A[-1], -12., None), stop_requested=lambda: False, progress=lambda *_: None); return specs, listed, f'{grid.total} designs'
 t0 = time.time(); more = ''
 if name.startswith('off-angle'):

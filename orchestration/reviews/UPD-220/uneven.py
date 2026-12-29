@@ -19,10 +19,12 @@ def crowded(az):
     a = np.unique(np.round(np.mod(az, 360.), 7)); a = a[a < 360-1e-6]; n = len(a)
     if n < 3: return [(0., 0., 0., None)]
     step = np.diff(np.r_[a, a[0]+360]); beside = np.maximum(np.roll(step, 1), np.roll(step, -1)); step = np.where(step > 2*beside, beside, step); angle = step+np.roll(step, 1); angle = angle/angle.sum()
-    twice = np.r_[0, np.cumsum(np.r_[angle, angle])]; runs = []
-    for size in range(1, n):
-        part = twice[size:size+n]-twice[:n]; runs += [(size/n-part[k], size/n, part[k], (a[k], a[(k+size-1) % n])) for k in np.flatnonzero(part < part.min()+1e-9)]
-    top = max(r[0] for r in runs); return [r for r in runs if r[0] > top-1e-9]        # several with the same surplus
+    twice = np.r_[0, np.cumsum(np.r_[angle, angle])]; ahead = np.array([size/n-(twice[size:size+n]-twice[:n]).min() for size in range(1, n)]); top = ahead.max()
+    if top < 1e-3: return [(0., 0., 0., None)]
+    runs = []
+    for size in np.flatnonzero(ahead > top-1e-6)+1:                                   # several with the same surplus, but for the rounding of radians
+        part = twice[size:size+n]-twice[:n]; runs += [(size/n-part[k], size/n, part[k], (a[k], a[(k+size-1) % n])) for k in np.flatnonzero(part < part.min()+1e-6)]
+    return runs
 
 
 def sweep():

@@ -18,8 +18,13 @@ except ImportError: SR=None
 INCH=.0254; WAVE=11.80285*INCH   # m at 1 GHz
 def none(self,wavelengths,cancel_check=None):
     n=len(np.atleast_1d(wavelengths)); e=np.zeros((0,3))
-    out=SR.JoinedEdges(e,e,np.zeros(0),np.zeros((0,2,3)),np.zeros((0,2)),np.zeros((0,2)),np.zeros(0),np.zeros((0,2),int),np.zeros((0,n)),np.zeros((0,2),bool)),np.ones((len(self.turn),n))
-    return out+(SR.LowSteps(np.zeros(0),np.zeros((0,n))),) if hasattr(SR,'LowSteps') else out        # a third value since commit 031fcb98
+    many=n; w=np.atleast_1d(np.asarray(wavelengths,float))
+    if 'rung' in (SR.JoinedEdges.__doc__ or ''):        # since commit eb3249f0 a fourth value tells how much each of a few wavelengths counts
+        step=np.log(w)/math.log(SR._APART); low=np.floor(step+1e-9); part=np.clip(step-low,0.,1.); rungs=np.unique(np.concatenate([low,low[part>0.]+1.])); many=len(rungs)
+        shares=(rungs[:,None]==low)*(1.-part)+(rungs[:,None]==low+1.)*part
+    out=SR.JoinedEdges(e,e,np.zeros(0),np.zeros((0,2,3)),np.zeros((0,2)),np.zeros((0,2)),np.zeros(0),np.zeros((0,2),int),np.zeros((0,many)),np.zeros((0,2),bool)),np.ones((len(self.turn),many))
+    if hasattr(SR,'LowSteps'): out+=(SR.LowSteps(np.zeros(0),np.zeros((0,many))),)        # a third value since commit 031fcb98
+    return out+(shares,) if 'rung' in (SR.JoinedEdges.__doc__ or '') else out
 def field(tri,looks,ghz,rule=True,impedance=None,**k):
     body=tri if isinstance(tri,MeshBody) else MeshBody(MeshShape(tri,**k),bounces=1)
     if SR: SR.Roundings.joined=JOINED if rule else none

@@ -3084,11 +3084,12 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "d2af2cfddf199c9e3411aa602d893f4def57526d",
       "state": "In review",
-      "next": "Corrected on 2026-12-29 (low steps, ribs and gaps are no edges); being reviewed and tested",
-      "comment": "8189702144",
+      "next": "Corrected on 2026-12-29 (low steps, ribs and gaps are no edges; memory with many frequencies); being reviewed and tested",
+      "comment": "8190062854",
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
       "plus": [
-        "031fcb989c0b60911967261cbdea7dd774576249"
+        "031fcb989c0b60911967261cbdea7dd774576249",
+        "eb3249f0dc9aa67e6cae35c5605a14781d695b95"
       ],
       "alone": true
     },
@@ -3206,8 +3207,8 @@
       "title": "PPT: six small faults (uneven azimuths, refused figure, renamed dataset, leftover file, long title, Image Imprinter)",
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "cc89f4aafcd7a5e15d58bc5e1b0a72bd067c868d",
-      "state": "In review",
-      "next": "Being reviewed and tested",
+      "state": "Approved",
+      "next": "Reviewed and tested ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-220/README.md)), goes into `main`",
       "comment": 8188995170,
       "base": "0f3d4736a2cef9204579b771f975a4b0b385be72",
       "alone": true
@@ -3219,8 +3220,8 @@
       "title": "FREDDY: tolerances search for the highest reflection",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "a3d328f58b6272d70a7954e17be0d4b1827e2298",
-      "state": "In review",
-      "next": "Being reviewed and tested",
+      "state": "Approved",
+      "next": "Reviewed and tested ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-221/README.md)), goes into `main`",
       "comment": 8189010079,
       "base": "0f3d4736a2cef9204579b771f975a4b0b385be72",
       "alone": true
@@ -3584,7 +3585,8 @@
     8187756818,
     8188995170,
     8189010079,
-    8189702144
+    8189702144,
+    8190062854
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
