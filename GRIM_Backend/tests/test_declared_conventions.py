@@ -1,8 +1,10 @@
 """Check that a dataset's declared axes, phase laws and V direction survive the operations on it."""
+from datetime import datetime
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import warnings
 
 import numpy as np
@@ -15,7 +17,10 @@ from GRIM_Backend.datasets.transforms import coherent_divide, crop_dataset, tran
 from GRIM_Backend.io.csv import load_flat_csv, write_flat_csv
 from GRIM_Backend.isar.comparison import comparison_issues
 from GRIM_Backend.isar.source_frame import GHOST_FRAME, VEHICLE_FRAME, source_frame
+from GRIM_Backend.plotting.engineering_tools import dataset_cut
+from GRIM_Backend.plotting.iq_tools import compare_iq
 from GRIM_Backend.plotting.modes.az_vs_range_mode import _range_convention
+from GRIM_Backend.plotting.modes.common import coherent_metadata_plot_warnings
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 
 C0 = 299_792_458.0
@@ -55,7 +60,8 @@ def through_csv(grid, **options):
 class RangeCal(unittest.TestCase):
     def test_a_declared_negative_time_sign_is_refused(self):
         ones = np.ones((1, 1), dtype=complex)
-        for time in ("exp(-jwt)", "exp(-iwt)", "exp(-i*omega*t)", "exp(-iωt)", "-jwt", "-iwt"):
+        for time in ("exp(-jwt)", "exp(-iwt)", "exp(-i*omega*t)", "exp(-iωt)", "-jwt", "-iwt", "exp(−jωt)",
+                     "e^{-jwt}", "e^(-jwt)", "exp(-j2*pi*f*t)"):
             for key in ("time_convention", "phase_reference", "amplitude_convention"):
                 grid = dataset({key: time}, field=ones)
                 with self.subTest(time=time, key=key), self.assertRaisesRegex(ValueError, "Range Cal uses GRIM's"):
@@ -67,6 +73,62 @@ class RangeCal(unittest.TestCase):
         mixed = dataset({"time_convention": "exp(+jwt)", "phase_reference": "exp(-iwt)"}, field=ones)
         with self.assertRaisesRegex(ValueError, "contradictory"):
             mixed.range_calibrate(mixed, mixed, 0.4)
+
+    def test_an_unrecognized_time_convention_is_refused(self):
+        """It once counted as exp(+jwt), which put every return twice the offset away."""
+        ones = np.ones((1, 1), dtype=complex)
+        plain = dataset(field=ones)
+        for time in ("physics", "exp(st)", "exp(+jwt) or exp(-jwt)"):
+            odd = dataset({"time_convention": time}, field=ones)
+            for trio in ((odd, plain, plain), (plain, odd, plain), (plain, plain, odd)):
+                with self.subTest(time=time), self.assertRaisesRegex(ValueError, "time.convention.*Range Cal requires"):
+                    trio[0].range_calibrate(*trio[1:], 0.4)
+        self.assertEqual(plain.range_calibrate(plain, dataset({"time_convention": "unknown"}, field=ones), 0.4).rcs.shape,
+                         plain.rcs.shape)
+
+
+class CoherentSums(unittest.TestCase):
+    """Add and subtract read the time convention where ISAR, Range Cal and the exports read it."""
+
+    def test_opposite_time_conventions_are_refused_in_every_field_and_spelling(self):
+        """Two identical 0 dBsm targets once left up to +6 dBsm."""
+        plus = dataset({"time_convention": "exp(+jwt)", "phase_reference": "origin"})
+        for extra in ({"phase_reference": "origin, exp(-jwt)"}, {"amplitude_convention": "sqrt(sigma), exp(-iωt)"},
+                      {"time_convention": "exp(−jwt)"}, {"time_convention": "e^{-jwt}"},
+                      {"time_convention": "unknown", "phase_reference": "origin, exp(-jwt)"}):
+            minus = dataset(extra, field=np.conj(plus.rcs[:, 0, :, 0]))
+            for combine in (plus.coherent_subtract, plus.coherent_add, plus.coherent_add_many,
+                            lambda other: coherent_divide(plus, other)):
+                with self.subTest(**extra), self.assertRaisesRegex(ValueError, "different time conventions"):
+                    combine(minus)
+
+    def test_the_result_keeps_a_time_convention_that_its_inputs_share(self):
+        first = dataset({"time_convention": "exp(-jwt)", "phase_reference": "origin"})
+        for extra in ({"time_convention": "exp(−jwt)"}, {"time_convention": "exp(-iwt)"},
+                      {"phase_reference": "model origin, exp(-jwt)"}):
+            for pair in ((first, dataset(extra)), (dataset(extra), first)):
+                for combined in (pair[0].coherent_subtract(pair[1]), pair[0].coherent_add(pair[1]), coherent_divide(*pair)):
+                    with self.subTest(**extra):
+                        self.assertEqual(plot_phase_conventions(combined)[0], "-jwt")
+
+    def test_an_analysis_cut_names_the_convention_of_any_field(self):
+        for extra, named in (({"phase_reference": "origin, exp(-jwt)"}, "-jwt"), ({"time_convention": "exp(−jωt)"}, "-jwt"),
+                             ({"time_convention": "exp(+jwt)", "phase_reference": "origin"}, "+jwt"), ({}, "")):
+            cut = dataset_cut(dataset(extra), polarization="VH")
+            with self.subTest(**extra):
+                self.assertEqual(canonical_time_convention(cut.time_convention), named)
+
+    def test_notes_on_two_datasets_go_by_the_meaning(self):
+        first = dataset({"time_convention": "exp(-jwt)", "phase_reference": "origin"})
+        for extra, differ in (({"time_convention": "exp(−iωt)"}, False), ({"phase_reference": "origin, exp(-jwt)"}, False),
+                              ({"time_convention": "exp(+jwt)"}, True), ({"phase_reference": "origin, exp(+jwt)"}, True)):
+            second = dataset(extra)
+            notes = compare_iq(*(dataset_cut(grid, polarization="VH") for grid in (first, second)))["notes"]
+            warned = coherent_metadata_plot_warnings([("A", first), ("B", second)])
+            with self.subTest(**extra):
+                self.assertEqual(any("Time-convention declarations differ" in note for note in notes), differ)
+                self.assertEqual(any("time convention declarations differ" in note for note in warned), differ)
+                self.assertFalse(any("time convention is unspecified" in note for note in warned))
 
 
 class BodyAxes(unittest.TestCase):
@@ -227,7 +289,8 @@ class RangeLaw(unittest.TestCase):
         """An image of exp(-iwt) samples once showed the target mirrored through the origin."""
         look = np.deg2rad(TURN)[:, None]
         field = np.exp(-4e9j * np.pi / C0 * FREQUENCY * (POINT[0] * np.cos(look) + POINT[1] * np.sin(look)))
-        for time in ("exp(-jwt)", "exp(-iwt)", "exp(-i*omega*t)", "exp(-iωt)", "-iwt"):
+        for time in ("exp(-jwt)", "exp(-iwt)", "exp(-i*omega*t)", "exp(-iωt)", "-iwt", "exp(−jωt)", "e^{-iωt}",
+                     "exp(-j 2π f t)", "exp(-1j*omega*t)"):
             with self.subTest(time):
                 self.assertEqual(canonical_time_convention(time), "-jwt")
                 grid = dataset({"time_convention": time, "phase_reference": GHOST_FRAME}, field=field)
@@ -269,6 +332,12 @@ class RangeLaw(unittest.TestCase):
 
 class FilesWithoutATimeConvention(unittest.TestCase):
     """PIO and PTM hold only samples, which every reader takes as exp(+jwt)."""
+
+    def setUp(self):
+        # PTM also holds the time of writing.
+        clock = patch("GRIM_Backend.io.ptm.datetime", now=lambda: datetime(2026, 1, 2, 3, 4, 5))
+        clock.start()
+        self.addCleanup(clock.stop)
 
     def through(self, kind, grid, **options):
         with tempfile.TemporaryDirectory() as folder, warnings.catch_warnings(record=True) as caught:
