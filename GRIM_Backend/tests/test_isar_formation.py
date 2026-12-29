@@ -10,7 +10,9 @@ from GRIM_Backend.isar.comparison import compare_images, hydrate_band
 from GRIM_Backend.isar.masking import _cut_results, image_from_band
 from GRIM_Backend.isar.quality import physical_coefficients, reconstruction_advisories
 from GRIM_Backend.isar.support import supported_half_extents
+from GRIM_Backend.plotting.modes.az_vs_range_mode import prepare_azimuth_range
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
+from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest
 
 C0 = 299_792_458.0
 POINTS = ((0.10, 0.05, 1.0), (-0.12, 0.10, 0.5j), (0.05, -0.15, 0.25))
@@ -103,6 +105,47 @@ class RoundedPositions(unittest.TestCase):
         for reconstruction in ("fast", "backprojection"):
             with self.subTest(reconstruction):
                 self.check(exact, rounded, reconstruction=reconstruction, aperture_mode="coherent")
+
+    def test_steps_just_above_a_whole_unit_give_the_exact_image(self):
+        frequency = np.linspace(9.5e9, 10.5e9, 21)
+        for step, count, place in ((0.105, 121, 1.0), (0.205, 81, 0.5), (0.305, 61, 0.4), (0.505, 61, 0.2)):
+            azimuth = step * (np.arange(count) - count // 2)
+            samples = field(azimuth, frequency, ((place, 0.0, 1.0),))
+            with self.subTest(azimuth_step=step):
+                self.check(dataset(azimuth, frequency, samples=samples),
+                           dataset(np.round(azimuth, 1), frequency, samples=samples), aperture_mode="coherent")
+        # 8.2 to 12.4 GHz in 1,024 points and whole MHz
+        azimuth, frequency = np.linspace(-1.5, 1.5, 13), np.linspace(8.2e9, 12.4e9, 1024)
+        samples = field(azimuth, frequency, ((0.0, 7.0, 1.0),))
+        self.check(dataset(azimuth, frequency, samples=samples),
+                   dataset(azimuth, np.round(frequency / 1.0e6) * 1.0e6, samples=samples), aperture_mode="coherent")
+
+    def test_fast_and_accurate_use_the_coarser_parts_of_a_sweep(self):
+        # They counted as gaps, so that two targets ran together and read up to 4 dB too high.
+        fine, coarse = 0.35 * np.arange(-6, 7), 2.1 + 1.05 * np.arange(1, 7)
+        azimuth, frequency = np.r_[-coarse[::-1], fine, coarse], np.linspace(9.0e9, 11.0e9, 41)
+        samples = field(azimuth, frequency, ((0.0, 0.0, 1.0), (0.12, 0.0, 1.0)))
+        for reconstruction in ("fast", "accurate"):
+            exact, rounded = (image(dataset(axis, frequency, samples=samples), reconstruction)
+                              for axis in (azimuth, np.round(azimuth, 1)))
+            with self.subTest(reconstruction):
+                self.assertEqual((exact["az_gap_count"], rounded["az_gap_count"]), (0, 0))
+                self.assertAlmostEqual(peak_db(exact), 0.0, delta=0.5)
+                difference = np.nan_to_num(np.abs(exact["complex_image"] - rounded["complex_image"]))
+                self.assertLess(difference.max(), 0.05 * np.nanmax(np.abs(exact["complex_image"])))
+
+    def test_azimuth_against_range_uses_the_even_frequencies(self):
+        azimuth, frequency = np.linspace(-1.0, 1.0, 3), np.linspace(8.0e9, 12.0e9, 256)
+        samples, panels = field(azimuth, frequency, ((0.0, 2.0, 1.0),)), []
+        for axis in (frequency, np.round(frequency / 1.0e9, 2) * 1.0e9):
+            grid = dataset(azimuth, axis, samples=samples)
+            plan = PlotPlan("a", grid, (range(3), [0], range(256), [0]))
+            panels.append(prepare_azimuth_range(PlotRequest("az_vs_range", grid, (plan,), options=dict(
+                window="Hanning", unit_name="m", unit_scale=1.0))).items[0])
+            np.testing.assert_array_equal(panels[-1]["freq_hz"], grid.frequencies)
+        exact, rounded = (10.0 ** (np.asarray(panel["display"]) / 20.0) for panel in panels)
+        self.assertLess(np.abs(rounded - exact).max(), 0.01 * exact.max())
+        np.testing.assert_allclose(panels[1]["range_axis"], panels[0]["range_axis"], rtol=1e-3)
 
     def test_a_rounded_circle_is_still_closed(self):
         azimuth, frequency = np.arange(1081) / 3.0, np.linspace(2.0e9, 3.0e9, 21)
