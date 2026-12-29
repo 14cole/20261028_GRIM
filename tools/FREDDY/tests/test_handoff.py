@@ -12,7 +12,7 @@ from ibc.compute import (C0, ETA0, INCH_TO_M, ConstantMaterial, LoadedLayer, Mat
                          compute_stack_impedance_many, make_frequency_sweep)
 from ibc.ghost_coating import assess_scalar_coating, coating_report_text
 from ibc.impedance_rows import (MIN_RELATIVE_INTERVAL, OPEN_CIRCUIT, ROW_TOLERANCE, refine_impedance_rows,
-                                refine_stack_rows)
+                                refine_stack_rows, stack_test_points)
 
 GHOST = Path(__file__).resolve().parents[2] / 'GHOST'
 SWEEP = make_frequency_sweep(2, 18, 0.5)
@@ -121,15 +121,18 @@ class StackRows(unittest.TestCase):
         line = np.interp(points, f, z.real) + 1j * np.interp(points, f, z.imag)
         return np.abs(reflection(line) - exact(points)).max()
 
-    def check(self, layer, requested, eps, thickness):
+    def check(self, layer, requested, eps, thickness, sheet=None):
         def exact(f):
             n = np.sqrt(np.asarray(eps(f), dtype=complex))
             n = np.where(n.imag > 0, -n, n)
             # Written so that an infinite impedance needs no division.
             angle = 2e9 * np.pi * f / C0 * n * thickness
             short, opened = 1j * np.sin(angle) / n, np.cos(angle)
+            if sheet:
+                opened = opened + short * ETA0 / sheet
             return (short - opened) / (short + opened)
-        rows = refine_stack_rows(requested, [layer])
+        front = [LoadedLayer(0.0, False, 0.0, None, None, True, sheet)] if sheet else []
+        rows = refine_stack_rows(requested, [*front, layer])
         self.assertEqual(rows.unresolved, 0)
         self.assertLessEqual(rows.after, ROW_TOLERANCE)
         self.assertLess(self.largest_error(rows, exact), 1.002 * ROW_TOLERANCE)
@@ -149,6 +152,21 @@ class StackRows(unittest.TestCase):
         rows = self.check(slab(4, inches=thickness / INCH_TO_M), [1.0, 2.0], lambda f: 4 + 0 * f, thickness)
         self.assertGreater(rows.added, 100)
 
+    def test_resonances_behind_a_sheet_of_low_resistance_are_found(self):
+        for eps, thickness, sheet, step in ((1.05 - 0.001j, 55.998e-3, 5.0, 4), (1.05 - 0j, 63.2e-3, 4.3, 2),
+                                            (2.2 - 0.002j, 20.46e-3, 4.0, 2)):
+            with self.subTest(sheet=sheet):
+                rows = self.check(slab(eps, inches=thickness / INCH_TO_M), np.arange(2.0, 19.0, step).tolist(),
+                                  lambda f: eps + 0 * f, thickness, sheet)
+                self.assertGreater(rows.added, 0)
+
+    def test_a_sheet_too_low_to_matter_needs_no_extra_points(self):
+        foam = slab(1.05, inches=2)
+        points = [stack_test_points([2.0, 18.0], [LoadedLayer(0.0, False, 0.0, None, None, True, rs), foam]).size
+                  for rs in (1e-6, 5.0, 1e6)]
+        self.assertEqual(points[0], points[2])
+        self.assertGreater(points[1], 50 * points[0])
+
     def test_the_largest_error_beside_the_probes_is_found(self):
         self.check(slab(9 - 0.0002j, inches=15e-3 / INCH_TO_M), [1.0, 20.0], lambda f: 9 - 0.0002j + 0 * f, 15e-3)
 
@@ -166,6 +184,11 @@ class Exports(unittest.TestCase):
         export_pec_ibc_thickness_batch(items, self.layers, 0, SWEEP,
                                        on_result=lambda item, rows: results.update({item.path: rows}), **options)
         return items, results
+
+    def test_a_range_with_far_too_many_steps_is_refused(self):
+        for start, stop, step in (('0.1', '1e30', '0.01'), ('0.1', '0.2', '1e-40'), ('0.1', '0.2', '0.00001')):
+            with self.subTest(stop=stop, step=step), self.assertRaisesRegex(ValueError, 'the limit is 1000'):
+                plan_ibc_thickness_batch(self.folder, 'ibc', start, stop, step, 'in')
 
     def test_batch_files_read_by_ghost_keep_the_reflection(self):
         if not (GHOST / 'ghost_backend').is_dir():

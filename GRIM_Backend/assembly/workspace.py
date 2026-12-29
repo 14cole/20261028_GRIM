@@ -3245,6 +3245,7 @@ if GUI_AVAILABLE:
             self.interference_inspector.plan_provider = lambda: getattr(getattr(widget, "model", None), "built_plan", None)
             self.response_comparison.plan_provider = self.interference_inspector.plan_provider
             self.response_comparison.color_provider = self._part_color
+            self.response_comparison.changed_provider = getattr(widget, "changed_since_build", lambda: False)
             while self.feature_controls_layout.count():
                 entry = self.feature_controls_layout.takeAt(0)
                 old_widget = entry.widget()
@@ -3261,6 +3262,7 @@ if GUI_AVAILABLE:
                 ("part_selected", self._mark_selected_part),
                 ("hidden_parts_changed", self._follow_eyes),
                 ("normals_changed", self.scene_canvas.show_normals),
+                ("readiness_updated", self.response_comparison.tell_if_changed),
                 ("vehicle_opened", self._show_opened_vehicle),
                 ("assembly_cleared", self._follow_placement_units),
             ):

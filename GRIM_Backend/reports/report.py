@@ -916,9 +916,25 @@ def fit_slide_title(
     it on one line, or on as many lines as the box is high enough for.
     """
 
+    return _fit_title(text, box, size, family)[:2]
+
+
+def slide_title_warnings(plan: "PresentationPlan") -> tuple[str, ...]:
+    """Name titles that leave their box even in the smallest letters, such as one very long word."""
+
+    boxes = {slide.title: geometry_for_layout(slide.layout).title for slide in plan.slides}
+    return tuple(
+        f"The slide title “{title[:40]}{'…' if len(title) > 40 else ''}” is too long for its box, "
+        "even in the smallest letters. Shorten it."
+        for title, box in boxes.items()
+        if not _fit_title(title, box, SLIDE_TITLE_FONT_SIZE_POINTS, "Arial")[2]
+    )
+
+
+def _fit_title(text: str, box: Rect, size: float, family: str) -> tuple[float, str, bool]:
     words = str(text).split()
     if not words:
-        return float(size), str(text)
+        return float(size), str(text), True
     widths, space = _word_widths(words, family)
     fitted = float(size)
     while True:
@@ -927,7 +943,7 @@ def fit_slide_title(
             len(lines) == 1 or 1.2 * fitted * len(lines) <= box.height
         )
         if fits or fitted <= 0.2 * size:
-            return fitted, "\n".join(lines)
+            return fitted, "\n".join(lines), fits
         fitted -= 0.02 * size
 
 
@@ -1179,7 +1195,8 @@ class PresentationWriter(Protocol):
         *,
         template_path: Path | None = None,
         template_layouts: TemplateLayoutNames | None = None,
-    ) -> None: ...
+    ) -> Sequence[str] | None:
+        """Write the file. Return what the user should know about it, if anything."""
 
 
 def _normalize_template_layouts(
@@ -1311,7 +1328,8 @@ class PowerPointComBridge:
     def preflight_template(self, template_path: Path, selectors: Sequence[str]) -> list[str]:
         """Resolve actual PowerPoint master/layout names on GRIM's own copy.
 
-        Returns a hint for each layout whose title GRIM's pictures would cover.
+        Returns a hint for each layout whose title GRIM's pictures would cover
+        or whose title box doesn't wrap its text.
         """
 
         with self._template_copy(template_path) as copy:
@@ -1326,10 +1344,12 @@ class PowerPointComBridge:
             presentation = self._open_presentation(application, template_path)
             for selector in selectors:
                 if str(selector).strip():
-                    layout = self._find_custom_layout(presentation, str(selector).strip())
-                    hint = self._covered_title_hint(presentation, layout, str(selector).strip())
-                    if hint and hint not in hints:
-                        hints.append(hint)
+                    name = str(selector).strip()
+                    layout = self._find_custom_layout(presentation, name)
+                    for hint in (self._covered_title_hint(presentation, layout, name),
+                                 self._unwrapped_title_hint(layout, name)):
+                        if hint and hint not in hints:
+                            hints.append(hint)
             return hints
         finally:
             try:
@@ -1564,6 +1584,30 @@ class PowerPointComBridge:
         )
 
     @staticmethod
+    def _unwrapped_title_hint(layout: Any, name: str) -> str:
+        """Say so if a layout's title would go on in one line, past the edge of its box."""
+
+        try:
+            wraps = int(layout.Shapes.Title.TextFrame.WordWrap) != MSO_FALSE
+        except Exception:
+            return ""  # no title placeholder: GRIM adds its own title
+        return "" if wraps else (
+            f"In the layout {name}, the title box doesn't wrap its text, so a long title runs past its edge. "
+            "Turn on Wrap text in shape for it in the template."
+        )
+
+    @staticmethod
+    def _leaves_its_shape(shape: Any) -> bool:
+        """Whether text still reaches past the edges of its shape, by PowerPoint's measure."""
+
+        try:
+            text = shape.TextFrame.TextRange
+            return (float(text.BoundWidth) > float(shape.Width) + 0.5
+                    or float(text.BoundHeight) > float(shape.Height) + 0.5)
+        except Exception:
+            return False
+
+    @staticmethod
     def _shrink_to_placeholder(shape: Any, smallest: float = 8.0) -> None:
         """Reduce the font until PowerPoint measures the text inside its shape.
 
@@ -1638,7 +1682,10 @@ class PowerPointComBridge:
         rendered_images: Mapping[RenderedImageKey, Path],
         *,
         custom_layouts: Mapping[LayoutKind, Any] | None = None,
-    ) -> None:
+    ) -> list[int]:
+        """Add the slides. Return the numbers of those whose title leaves the template's title box."""
+
+        too_long: list[int] = []
         page_width = float(presentation.PageSetup.SlideWidth)
         page_height = float(presentation.PageSetup.SlideHeight)
         if page_width <= 0 or page_height <= 0:
@@ -1669,7 +1716,7 @@ class PowerPointComBridge:
                 geometry.title,
                 SLIDE_TITLE_FONT_SIZE_POINTS * min(x_scale, y_scale),
             )
-            self._add_or_fill_title(
+            title_shape = self._add_or_fill_title(
                 slide,
                 geometry.title,
                 slide_plan.title,
@@ -1677,6 +1724,8 @@ class PowerPointComBridge:
                 size=title_size,
                 color=_office_rgb(23, 32, 51),
             )
+            if custom_layout is not None and self._leaves_its_shape(title_shape):
+                too_long.append(slide_index + 1)
             for placement_index, placement in enumerate(slide_plan.plots):
                 image_path = Path(rendered_images[(slide_index, placement_index)])
                 if not image_path.is_file():
@@ -1737,6 +1786,7 @@ class PowerPointComBridge:
                     alignment=PP_ALIGN_LEFT,
                     color=_office_rgb(72, 86, 106),
                 )
+        return too_long
 
     def write(
         self,
@@ -1746,11 +1796,20 @@ class PowerPointComBridge:
         *,
         template_path: Path | None = None,
         template_layouts: TemplateLayoutNames | None = None,
-    ) -> None:
-        """Create one PPTX and close only the presentation created by GRIM."""
+    ) -> tuple[str, ...]:
+        """Create one PPTX and close only the presentation created by GRIM.
+
+        Returns a warning if a title leaves the title box of the template.
+        """
 
         with self._template_copy(template_path) as copy:
-            self._write(plan, rendered_images, output_path, copy, template_layouts)
+            too_long = self._write(plan, rendered_images, output_path, copy, template_layouts)
+        if not too_long:
+            return ()
+        return (
+            f"Warning: the title on slide {', '.join(map(str, too_long))} runs past the title box of the "
+            "template. Shorten it, or make the box larger or turn on Wrap text in shape for it in the template.",
+        )
 
     def _write(
         self,
@@ -1759,7 +1818,8 @@ class PowerPointComBridge:
         output_path: Path,
         template_path: Path | None,
         template_layouts: TemplateLayoutNames | None,
-    ) -> None:
+    ) -> list[int]:
+        too_long: list[int] = []
         application = None
         presentation = None
         com_initialized = False
@@ -1780,7 +1840,7 @@ class PowerPointComBridge:
                 plan,
                 layout_names,
             )
-            self._populate_presentation(
+            too_long = self._populate_presentation(
                 presentation,
                 plan,
                 rendered_images,
@@ -1839,6 +1899,7 @@ class PowerPointComBridge:
                 "PowerPoint saved the report but GRIM could not close its "
                 f"temporary presentation: {close_error}"
             ) from None
+        return too_long
 
 
 def is_widescreen(width: float, height: float) -> bool:
@@ -1894,14 +1955,27 @@ def _output_is_not_ours(output: Path) -> RuntimeError:
     )
 
 
-def _publish_report(staging: Path, output: Path, *, overwrite: bool) -> None:
-    """Move the finished report into place, or say which of the two files is held."""
+def _saved_state(path: Path) -> tuple[int, int] | None:
+    """Return the size and time of a file, by which a later save shows, or None without one."""
+
+    try:
+        state = os.stat(path)
+    except FileNotFoundError:
+        return None
+    return state.st_size, state.st_mtime_ns
+
+
+def _publish_report(staging: Path, output: Path, *, replaces: tuple[int, int] | None) -> None:
+    """Move the finished report into place, or say which of the two files is held.
+
+    ``replaces`` is the state of the file that the user agreed to replace.
+    """
 
     def move() -> None:
-        if overwrite:
-            os.replace(staging, output)
-        elif os.path.exists(output):
+        if _saved_state(output) not in (None, replaces):
             raise FileExistsError(output)
+        if replaces is not None:
+            os.replace(staging, output)
         else:
             os.rename(staging, output)      # Windows refuses if the file comes only now.
 
@@ -1945,18 +2019,21 @@ def export_powerpoint_report(
     renderer: Callable[..., Path] = render_plot_png,
     legend_renderer: Callable[..., Path] = render_master_legend_png,
     temporary_parent: str | os.PathLike[str] | None = None,
+    notes: list[str] | None = None,
 ) -> Path:
     """Render individual PNGs and safely publish a PPTX report.
 
     PowerPoint writes to a unique sibling staging file.  The requested output
     is replaced only after the writer returns and the staging file exists, so
     a failed render or COM operation leaves any previous report untouched.
-    Without ``overwrite``, a file that is already there or comes meanwhile is kept.
+    Without ``overwrite``, a file that is already there is kept. One that comes or
+    changes meanwhile is always kept.
     All plot images are kept in a temporary directory and removed on success
-    or failure.
+    or failure. ``notes`` receives what the user should know about the report.
     """
 
     output, template = _validate_export_paths(destination, template_path)
+    replaces = None
     if output.is_file():
         if not overwrite:
             raise _output_is_not_ours(output)
@@ -1965,6 +2042,7 @@ def export_powerpoint_report(
             _when_released(lambda: open(output, "r+b").close())
         except PermissionError as exc:
             raise _output_is_held(output) from exc
+        replaces = _saved_state(output)
     layout_names = _normalize_template_layouts(template_layouts)
     if layout_names and template is None:
         raise ValueError(
@@ -2003,15 +2081,22 @@ def export_powerpoint_report(
             write_kwargs: dict[str, Any] = {"template_path": template}
             if layout_names:
                 write_kwargs["template_layouts"] = layout_names
-            bridge.write(plan, rendered, staging, **write_kwargs)
+            remarks = bridge.write(plan, rendered, staging, **write_kwargs)
             if not staging.is_file() or staging.stat().st_size <= 0:
                 raise RuntimeError("PowerPoint did not create a valid staging presentation.")
-            _publish_report(staging, output, overwrite=overwrite)
-    finally:
+            _publish_report(staging, output, replaces=replaces)
+    except BaseException as exc:
         try:
             staging.unlink(missing_ok=True)
         except OSError:
-            pass
+            if isinstance(exc, Exception) and os.path.exists(staging):
+                raise RuntimeError(
+                    f"{(str(exc) or type(exc).__name__).rstrip('.')}. GRIM could not delete its "
+                    f"temporary file {staging.name} in {staging.parent}. Delete it yourself."
+                ) from exc
+        raise
+    if notes is not None:
+        notes.extend(remarks or ())
     return output
 
 

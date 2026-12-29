@@ -114,6 +114,54 @@ class CopiedFigureTests(FigureCase):
                 self.draw_azimuth()
                 self.assertEqual(self.copied(), "RCS Report — Azimuth")
 
+    def test_a_refused_plot_of_the_same_type(self):
+        """The picture of the click before stays on the canvas, and it isn't what was asked for."""
+        def offered():
+            return self.report._figure_source.choices()
+
+        self.canvas.analysis_controls._sector_boxes = BOXES
+        for hold in (False, True):
+            for mode, label in {"azimuth_rect": "Azimuth", **LABELS}.items():
+                with self.subTest(mode=mode, hold=hold):
+                    self.window._clear_plot()
+                    self.window._plot_async_threshold = 10 ** 9
+                    self.window.btn_hold.setChecked(False)
+                    rows = (0, 1) if mode in ("delta_map", "compare") else (0,)
+                    chosen = dict(elevations=None if mode == "elevation_sweep" else [0],
+                                  frequencies=[3] if mode in ("azimuth_rect", "azimuth_polar", "compare",
+                                                              "elevation_sweep") else None)
+                    self.choose(*rows, **chosen)
+                    self.window._render_plot_mode(mode)
+                    self.settle()
+                    self.assertEqual(offered(), (("plotting", label),))
+                    self.window.btn_hold.setChecked(hold)
+                    self.choose(*rows, elevations=[], frequencies=[])
+                    self.window._render_plot_mode(mode)
+                    self.settle()
+                    # Delta Map clears the canvas if it can't draw.
+                    self.assertIn("has no plot" if mode == "delta_map" else f"{label}, was not drawn", self.copied())
+                    self.choose(*rows, **chosen)
+                    self.window._render_plot_mode(mode)
+                    self.settle()
+                    self.assertEqual(offered(), (("plotting", label),))
+
+    def test_changes_to_a_drawn_plot_do_not_make_it_an_older_one(self):
+        """They restyle the plot or draw a part of it anew without another click."""
+        self.window._plot_async_threshold = 10 ** 9
+        self.choose(0, elevations=[0])
+        self.window._plot_waterfall()
+        self.settle()
+        self.window.chk_colorbar.setChecked(not self.window.chk_colorbar.isChecked())
+        self.window._fit_both()
+        self.settle()
+        self.assertEqual(self.copied(), "RCS Report — Waterfall")
+        self.choose(0, elevations=[0])
+        self.window._plot_cdf()
+        self.canvas.analysis_controls.spin_cdf_threshold.setValue(-20.0)
+        self.canvas.analysis_controls.chk_cdf_threshold.setChecked(True)
+        self.settle()
+        self.assertEqual(self.copied(), "RCS Report — CDF")
+
     def test_opening_the_ppt_tab_while_a_plot_is_prepared(self):
         prepared = set()
         self.canvas.analysis_controls._sector_boxes = BOXES
@@ -144,6 +192,20 @@ class CopiedFigureTests(FigureCase):
         self.settle()
         self.assertIn("ISAR composite, was not drawn", self.copied("isar"))
 
+    def test_a_refused_isar_image_of_the_same_type(self):
+        for draw, label in ((self.window._plot_isar_image, "ISAR image"),
+                            (self.window._plot_isar_composite, "ISAR composite")):
+            with self.subTest(label=label):
+                for elevations in ([0], [], [0]):
+                    self.choose(0, elevations=elevations, tab="isar")
+                    draw()
+                    self.settle()
+                    shown = self.copied("isar")
+                    if elevations:
+                        self.assertEqual(shown, f"RCS Report — {label}")
+                    else:
+                        self.assertIn(f"{label}, was not drawn", shown)
+
     def test_analysis_plots_are_copied_only_while_shown(self):
         self.draw_azimuth()
         self.window._show_engineering_tool().render_plot_mode("phase")
@@ -154,6 +216,23 @@ class CopiedFigureTests(FigureCase):
         self.window._plot_waterfall()
         self.settle()
         self.assertIn("Waterfall, was not drawn", self.copied())
+
+    def test_an_analysis_refused_with_hold_keeps_older_curves(self):
+        """Without Hold it clears the canvas. A slope needs the frequency axis."""
+        drawn = "RCS Report — Engineering phase"
+        for hold, message in ((True, "Engineering phase, was not drawn"), (False, "has no plot")):
+            with self.subTest(hold=hold):
+                self.window.btn_hold.setChecked(False)
+                self.choose(0, elevations=[0])
+                panel = self.window._show_engineering_tool()
+                panel.phase_view.setCurrentIndex(panel.phase_view.findData("slope"))
+                for axis, wanted in (("frequency", drawn), ("azimuth", message), ("frequency", drawn)):
+                    self.window._show_plot_workspace("plotting")
+                    panel.axis_combo.setCurrentIndex(panel.axis_combo.findData(axis))
+                    panel.render_plot_mode("phase")
+                    self.settle()
+                    self.assertIn(wanted, self.copied())
+                    self.window.btn_hold.setChecked(hold)
 
 
 class SetupTests(FigureCase):
@@ -211,11 +290,12 @@ class SetupTests(FigureCase):
                     self.assertRegex(self.transfer("azimuth_polar", left_out, row),
                                      "^Polar reports draw every azimuth, so .*Add Plotting figure")
 
-    def add_sweeps(self, **axes):
+    def add_sweeps(self, frequencies=(10.0,), **axes):
         """Add a dataset for each azimuth axis. It gets the next free row."""
         for name, axis in axes.items():
+            power = np.repeat(0.01 * (1.0 + np.mod(axis, 360.0))[:, None, None, None], len(frequencies), axis=2)
             self.window._add_dataset_row(
-                RcsGrid(axis, [0.0], [10.0], ["VV"], rcs_power=0.01 * (1.0 + np.mod(axis, 360.0))[:, None, None, None],
+                RcsGrid(axis, [0.0], frequencies, ["VV"], rcs_power=power,
                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
                 name, "", file_name=f"{name}.grim")
         self.settle()
@@ -335,6 +415,74 @@ class SetupTests(FigureCase):
                 for chosen, zoom in (([30], None), (range(20, 61), (70.0, 80.0))):
                     self.assertIn("at least two of the selected", self.shown(mode, 4, chosen=chosen, zoom=zoom))
 
+    def test_a_frequency_sweep_shows_what_plotting_shows(self):
+        """One file has frequencies between those of the other."""
+        window = self.window
+        for name, axis in (("Fine", [8.0, 8.5, 9.0, 9.5, 10.0]), ("Coarse", [8.0, 9.0, 10.0]), ("Wide", [7.0, 8.0, 10.0, 11.0])):
+            window._add_dataset_row(
+                RcsGrid([0.0], [0.0], axis, ["VV"], rcs_power=0.01 * np.asarray(axis)[None, None, :, None],
+                        units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
+                name, "", file_name=f"{name}.grim")
+        self.settle()
+        fine, coarse, wide = 4, 5, 6
+        for rows, active, chosen, refused in (
+                ((fine, coarse), fine, [8.0, 9.0, 10.0], True),
+                ((fine, coarse), fine, [8.0, 8.5, 9.0, 9.5, 10.0], False),
+                ((fine, coarse), fine, [8.5, 9.0, 9.5], False),
+                ((fine, coarse), fine, [8.0, 8.5, 9.5, 10.0], True),
+                ((fine, coarse), coarse, [8.0, 9.0, 10.0], False),
+                ((fine, coarse), coarse, [8.0, 10.0], True),
+                ((fine,), fine, [8.0, 9.0, 10.0], True),
+                ((fine, wide), fine, [8.0, 8.5, 9.0, 9.5, 10.0], False),
+                ((fine, wide), wide, [7.0, 8.0, 10.0, 11.0], False)):
+            with self.subTest(rows=rows, active=active, chosen=chosen):
+                window.table.setCurrentCell(active, 0)
+                self.choose(*rows, frequencies=())
+                for index in range(window.list_freq.count()):
+                    item = window.list_freq.item(index)
+                    item.setSelected(float(item.text()) in chosen)
+                window._render_plot_mode("frequency")
+                self.settle()
+                plotting = {line._grim_dataset_key: line.get_xdata()[np.isfinite(line.get_ydata())].tolist()
+                            for line in self.canvas.plot_ax.lines}
+                self.assertEqual(plotting[window.last_python_plot_spec[1][rows.index(active)].dataset_id], chosen)
+                window.main_tabs.setCurrentWidget(self.report)
+                self.report._show_error("")
+                self.report._use_current_plot_setup()
+                if refused:
+                    self.assertRegex(self.report.last_error, "^Frequency reports draw every frequency between .*Add Plotting figure")
+                    continue
+                self.assertTrue(self.report.build_preview(), self.report.last_error)
+                plot = self.report.preview_plan.slides[0].plots[0].plot
+                low, high = plot.x_limits
+                self.assertEqual({key: [x for x in series.x if low <= x <= high] for key, series in
+                                  zip(self.report.selected_dataset_ids(), plot.series)}, plotting)
+
+    def test_a_cut_at_either_number_of_the_seam(self):
+        """Plotting draws -180 of an active file from -180 to 180, also beside a file that has only 180."""
+        window = self.window
+        self.add_sweeps((9.0, 10.0), Closed=np.arange(-180.0, 181.0, 10.0), Other=np.arange(0.0, 361.0, 10.0),
+                        Open=np.arange(0.0, 360.0, 10.0))
+        for active, others in ((4, (5, 6)), (5, (4, 6))):
+            for other in others:
+                for cut in (0, 36):
+                    with self.subTest(active=active, other=other, cut=cut):
+                        window.table.setCurrentCell(active, 0)
+                        self.choose(active, other)
+                        for index in range(window.list_az.count()):
+                            window.list_az.item(index).setSelected(index == cut)
+                        window._render_plot_mode("frequency")
+                        self.settle()
+                        plotting = {line._grim_dataset_key: line.get_ydata() for line in self.canvas.plot_ax.lines}
+                        self.assertEqual(len(plotting), 2)
+                        window.main_tabs.setCurrentWidget(self.report)
+                        self.report._show_error("")
+                        self.report._use_current_plot_setup()
+                        self.assertTrue(self.report.build_preview(), self.report.last_error)
+                        plot = self.report.preview_plan.slides[0].plots[0].plot
+                        for key, series in zip(self.report.selected_dataset_ids(), plot.series):
+                            np.testing.assert_allclose(series.y, plotting[key], atol=1e-6)
+
     def test_a_frequency_sweep_of_files_written_in_two_ways(self):
         """In Hz the two axes differ in the last digit at 17.2 and 17.7 GHz."""
         steps, window = np.arange(101), self.window
@@ -344,7 +492,7 @@ class SetupTests(FigureCase):
                         units={"azimuth": "deg", "elevation": "deg", "frequency": "Hz"}),
                 name, "", file_name=f"{name}.grim")
         self.settle()
-        for left_out, refusal in ((None, ""), (92, "Select all frequencies")):
+        for left_out, refusal in ((None, ""), (92, "Select them too")):
             self.choose(4, 5, frequencies=set(steps) - {left_out})
             window.list_az.item(0).setSelected(False)
             window._render_plot_mode("frequency")
@@ -482,6 +630,54 @@ class FigureDatasetTests(FigureCase):
         self.window.table.item(0, 0).setText(" ")
         self.draw("azimuth_rect", 0)
         self.assertFalse(self.marked_when_added())
+
+    def test_renamed_while_the_plot_is_prepared(self):
+        """The picture shows the name of the click, so a new name leaves it behind, as after drawing."""
+        self.window._plot_async_threshold = 1
+        self.window.btn_auto_plot.setChecked(False)
+        item, prepared = self.window.table.item(0, 0), set()
+        for number, mode in enumerate(("waterfall", "frequency", "cdf", "az_vs_range", "range_freq", "isar")):
+            with self.subTest(mode=mode):
+                canvas = "isar" if mode == "isar" else "plotting"
+                self.choose(0, 1, elevations=[0], tab=canvas)
+                if canvas == "isar":
+                    self.window._plot_isar_image(composite=False)
+                    prepared |= {mode} if self.window._isar_busy else set()
+                else:
+                    self.window._render_plot_mode(mode)
+                    prepared |= {mode} if self.window._ordinary_plot_pending else set()
+                before = item.text()
+                item.setText(f"Name {number}")
+                self.settle()
+                self.assertTrue(self.marked_when_added(canvas))
+                names = {name for _row, name, _data in self.report._figure_source.datasets(canvas)}
+                self.assertEqual(names, {before, "D1"})
+                if canvas == "plotting":
+                    self.draw(mode, 0, 1)
+                    names = {name for _row, name, _data in self.report._figure_source.datasets(canvas)}
+                    self.assertEqual(names, {item.text(), "D1"})
+        self.assertLessEqual({"waterfall", "frequency", "cdf", "az_vs_range", "isar"}, prepared)
+
+    def test_renamed_while_an_analysis_is_prepared(self):
+        panel = self.window._show_engineering_tool()
+        panel._analysis_async_threshold = 0
+        self.window.btn_auto_plot.setChecked(False)
+        item = self.window.table.item(0, 0)
+        for view in ("phase", "iq", "residual"):
+            with self.subTest(view=view):
+                item.setText("Before")
+                self.choose(0, 1, elevations=[0], frequencies=[3])
+                panel.phase_view.setCurrentIndex(panel.phase_view.findData(view))
+                panel.render_plot_mode("phase")
+                self.assertTrue(panel._analysis_runner.busy)
+                item.setText("After")
+                deadline = time.monotonic() + 20.0
+                while panel._analysis_runner.busy and time.monotonic() < deadline:
+                    self.app.processEvents()
+                self.settle()
+                self.assertTrue(self.marked_when_added())
+                item.setText("Before")
+                self.assertFalse(self.marked_when_added())
 
     def test_datasets_that_were_left_out_do_not_count(self):
         self.window._add_dataset_row(dataset(3, start=2.0), "Other band", "", file_name="other.grim")

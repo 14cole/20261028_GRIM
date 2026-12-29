@@ -20,6 +20,9 @@ from GRIM_Backend.reports.report import PlotSeries, PlotSpec
 
 STATISTICAL_KINDS = frozenset({"cdf", "exceedance", "sector_stats"})
 DISTRIBUTION_KINDS = frozenset({"cdf", "exceedance"})
+# A warning tells of uneven steps if a part of the azimuths has this much more of
+# the samples than of the angle, and is this much denser than the whole.
+UNEVEN_SHARE, UNEVEN_DENSITY = .02, 1.1
 
 
 def _directions(values, period, tol):
@@ -65,7 +68,7 @@ def azimuth_coverage_warnings(datasets, *, tol=1e-6):
     if not available.azimuths:
         return ()
     period, tol = azimuth_period(selected[0].grid), available.azimuth_tolerance
-    used = _directions(available.azimuths, period, tol)
+    used = _directions(available.swept_azimuths, period, tol)
     partial = []
     for item in selected:
         values = _directions(item.grid.azimuths, period, tol)
@@ -76,9 +79,86 @@ def azimuth_coverage_warnings(datasets, *, tol=1e-6):
         return ()
     listed = ", ".join(partial[:3]) + (f" and {len(partial) - 3} more" if len(partial) > 3 else "")
     covered = _azimuth_range_text(
-        cuts._convert_angles(available.azimuths, available.azimuth_unit, "deg"))
+        cuts._convert_angles(available.swept_azimuths, available.azimuth_unit, "deg"))
     return (f"Statistics use only the {used.size} azimuths every dataset shares, {covered}. "
             f"Directions left out: {listed}.",)
+
+
+def _swept_degrees(available, period):
+    """Return the swept azimuths in degrees, each direction with its first number, and their range."""
+    azimuths = available.swept_azimuths
+    degrees = np.array(cuts._convert_angles(azimuths, available.azimuth_unit, "deg"), dtype=float)
+    low, high = degrees[0], degrees[-1]
+    # A closing 360 is the direction of 0 and belongs to the sector starting there.
+    repeats, firsts = repeated_directions(azimuths, period)
+    degrees[repeats] = degrees[firsts]
+    return degrees, low, high
+
+
+def _sectors(degrees, low, high, width):
+    """Return the start and stop of each sector and which azimuths it holds."""
+    # Radians don't turn back into whole degrees, so edges need a tolerance.
+    margin = tolerance(360.)
+    edges = np.r_[np.arange(low, high - margin, width), high]
+    reach = np.r_[np.full(len(edges) - 2, -margin), margin]
+    return [(start, stop, (degrees >= start - margin) & (degrees < stop + more))
+            for start, stop, more in zip(edges[:-1], edges[1:], reach)]
+
+
+def _crowded_part(degrees):
+    """Return the shares of the samples and of the angle where samples are crowded, and its ends in degrees.
+
+    A sample stands for the angle halfway to its neighbors. A gap, as after a
+    partial sweep, counts as the step beside it. Steps that vary but even out
+    within a few samples crowd nothing.
+    """
+    margin = tolerance(360.)
+    turned = np.mod(degrees, 360.)
+    turned[turned >= 360. - margin] = 0.
+    order = np.argsort(turned, kind="stable")
+    order = order[np.r_[True, np.diff(turned[order]) > margin]]
+    steps = np.diff(np.r_[turned[order], turned[order[0]] + 360.])
+    beside = np.maximum(np.roll(steps, 1), np.roll(steps, -1))
+    steps = np.where(steps > 2 * beside, beside, steps)
+    angle = steps + np.roll(steps, 1)
+    angle /= angle.sum()
+    # Going around, the samples run ahead of the angle from the lowest to the highest point.
+    ahead = np.cumsum(1. / order.size - angle)
+    first = (int(np.argmin(ahead)) + 1) % order.size
+    part = np.roll(np.arange(order.size), -first)[:(int(np.argmax(ahead)) - first) % order.size + 1]
+    return part.size / order.size, float(angle[part].sum()), degrees[order[part[0]]], degrees[order[part[-1]]]
+
+
+def uneven_azimuth_warnings(datasets, *, sector_width_deg=None, azimuth_band=None, tol=1e-6):
+    """Report azimuths so unevenly spaced that equal sample weights favor a part of them.
+
+    Steps that are finer around the nose, for instance, give the nose more
+    weight than its angle. The statistics themselves count samples.
+    """
+    selected = cuts._coerce_named_grids(datasets)
+    available = cuts.get_plot_availability(selected, tol=tol, evaluate_phase=False)
+    if azimuth_band is not None:
+        azimuths = cuts._rows_in_band(selected, available, azimuth_band)[0]
+        degrees = np.array(cuts._convert_angles(azimuths, available.azimuth_unit, "deg"), dtype=float)
+    else:
+        degrees, low, high = _swept_degrees(available, azimuth_period(selected[0].grid))
+    sectors = [(None, None, slice(None))] if sector_width_deg is None else _sectors(
+        degrees, low, high, sector_width_deg)
+    found = []
+    for start, stop, members in sectors:
+        part = degrees[members]
+        if part.size:
+            samples, angle, first, last = _crowded_part(part)
+            if samples - angle >= UNEVEN_SHARE and samples >= UNEVEN_DENSITY * angle:
+                found.append((samples - angle, start, stop, samples, angle, first, last))
+    if not found:
+        return ()
+    _excess, start, stop, samples, angle, first, last = max(found)
+    where = ": " if len(sectors) == 1 else (
+        f" in {len(found)} of {len(sectors)} sectors. In the one from {start:.6g} to {stop:.6g} deg, ")
+    return (f"The azimuths are unevenly spaced{where}{samples:.0%} of the samples lie between "
+            f"{first:.6g} and {last:.6g} deg, which is {angle:.0%} of the covered angle. "
+            "Every sample counts the same, so the part with finer steps weighs more.",)
 
 
 def level_samples(plot, series):
@@ -115,18 +195,14 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     cuts._exact_index(available.elevations, elevation, tol=tol,
                       axis_name="common elevation", dataset_name="selected overlays")
     polarizations = cuts._requested_polarizations(polarization, available.polarizations)
-    azimuths = available.azimuths
+    azimuths = available.swept_azimuths
     if len(azimuths) < 2:
         raise ValueError("Statistical reports require at least two common azimuth samples.")
     period = azimuth_period(selected[0].grid)
     directions = len(distinct_directions(azimuths, period))
     if directions < 2:
         raise ValueError("Statistical reports require at least two distinct common azimuth directions.")
-    degrees = np.array(cuts._convert_angles(azimuths, available.azimuth_unit, "deg"), dtype=float)
-    # A closing 360 is the direction of 0 and belongs to the sector starting there.
-    repeats, firsts = repeated_directions(azimuths, period)
-    degrees[repeats] = degrees[firsts]
-    low, high = cuts._convert_angles((azimuths[0], azimuths[-1]), available.azimuth_unit, "deg")
+    degrees, low, high = _swept_degrees(available, period)
     covered = _azimuth_range_text(cuts._convert_angles(azimuths, available.azimuth_unit, "deg"))
     if kind == "sector_stats":
         width = float(sector_width_deg)
@@ -136,9 +212,6 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
             raise ValueError("Choose mean, median, maximum, or percentile sector statistics.")
         if not math.isfinite(float(percentile)) or not 0 <= percentile <= 100:
             raise ValueError("Sector percentile must be between 0 and 100.")
-        # Radians don't turn back into whole degrees, so edges need a tolerance.
-        margin = tolerance(360.)
-        edges = np.r_[np.arange(low, high - margin, width), high]
         config = dict(mode=statistic, percentile=float(percentile), interpolate=False)
         statistic_label = {"mean": "Mean power", "median": "Median power", "max": "Maximum",
                            "percentile": f"P{percentile:g} nearest rank"}[statistic]
@@ -147,14 +220,14 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     prepared = []
     for item, ai, fi in zip(selected, available.azimuth_rows, frequency_rows):
         grid = item.grid
-        stored = np.argsort(ai)  # the first stored look of a direction is the one that counts
+        ai, place = cuts._all_looks(grid, ai[available.azimuth_sweep])
         ei = cuts._exact_index(grid.elevations, elevation, tol=tol,
                               axis_name="elevation", dataset_name=item.name)
-        prepared.append((item, ai[stored], degrees[stored], ei, fi))
+        prepared.append((item, ai, degrees[place], ei, fi))
     result = []
     elevation_deg = cuts._convert_angles([elevation], available.elevation_unit, "deg")[0]
     for pol in polarizations:
-        for panel, frequency in enumerate(frequencies):
+        for panel, frequency_text in enumerate(available.frequency_texts(frequencies)):
             series, curves = [], []
             has_zero = has_invalid = False
             for item, ai, placed, ei, fi in prepared:
@@ -180,9 +253,7 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
                     # Neither look of a direction may hide the strongest one.
                     looks = power if statistic == "max" else once
                     x, y = [], []
-                    for index, (start, stop) in enumerate(zip(edges[:-1], edges[1:])):
-                        reach = margin if index == len(edges) - 2 else -margin
-                        members = (placed >= start - margin) & (placed < stop + reach)
+                    for start, stop, members in _sectors(placed, low, high, width):
                         values = looks[members]
                         if values.size:
                             reduced, _count = reduce_power(values, config)
@@ -210,8 +281,7 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
                         label=cuts._series_label(item, "magnitude", available),
                         draw_style="steps-pre" if kind == "exceedance" else "steps-post",
                         sample_count=int(curve["population"]["counts"]["valid"])))
-            frequency_ghz = cuts._convert_frequencies([frequency], available.frequency_unit, "GHz")[0]
-            title = (f"{cuts._format_value(frequency_ghz)} GHz | "
+            title = (f"{frequency_text} GHz | "
                      f"Elevation {cuts._format_value(elevation_deg)} deg | {pol}")
             # The population is not visible on a level axis, so state it.
             note = [f"{directions} common azimuths, {covered}."]

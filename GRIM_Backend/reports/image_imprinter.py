@@ -42,6 +42,8 @@ MSO_PICTURE = 13
 MSO_LINKED_PICTURE = 11
 MSO_PLACEHOLDER = 14
 MSO_GROUP = 6
+# PowerPoint rounds what it is given. A smaller difference than this can't be seen.
+SAME_POSITION_POINTS = 0.05
 
 
 @dataclass(frozen=True)
@@ -107,6 +109,15 @@ def _shape_slide_index(shape: Any) -> int:
         except Exception:
             parent = getattr(parent, "Parent", None)
     return -1
+
+
+def _picture_names(profiles: Sequence[ShapeProfile]) -> str:
+    """Name up to three pictures with their slides."""
+
+    names = list(dict.fromkeys(
+        f"{profile.name!r}" + (f" on slide {profile.slide_index}" if profile.slide_index > 0 else "")
+        for profile in profiles))
+    return ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
 
 
 def capture_profile_from_shape(shape: Any) -> ShapeProfile:
@@ -178,6 +189,52 @@ def apply_profile_to_shape(
     if options.location:
         shape.Left = profile.left
         shape.Top = profile.top
+
+
+def restore_shape(before: ShapeProfile, shape: Any, options: ApplyOptions) -> bool:
+    """Put back what applying these options can have changed. Return whether all of it is as before.
+
+    Each value is written for itself, so that one PowerPoint refuses doesn't
+    keep the others. A new crop also moves the edges of a picture.
+    """
+
+    values: dict[str, float] = {}
+    if options.crop:
+        values |= {f"Crop{side}": getattr(before.crop, side.lower()) for side in ("Left", "Top", "Right", "Bottom")}
+    if options.size or options.crop:
+        values |= {"Width": before.width, "Height": before.height}
+    if options.location or options.crop:
+        values |= {"Left": before.left, "Top": before.top}
+
+    def owner(name: str) -> Any:
+        return shape.PictureFormat if name.startswith("Crop") else shape
+
+    def is_as_before() -> bool:
+        try:
+            return all(abs(float(getattr(owner(name), name)) - value) <= SAME_POSITION_POINTS
+                       for name, value in values.items())
+        except Exception:
+            return False
+
+    if is_as_before():
+        return True
+    lock = None
+    try:
+        lock = int(shape.LockAspectRatio)
+        shape.LockAspectRatio = MSO_FALSE
+    except Exception:
+        pass
+    for name, value in values.items():
+        try:
+            setattr(owner(name), name, value)
+        except Exception:
+            pass
+    if lock is not None:
+        try:
+            shape.LockAspectRatio = lock
+        except Exception:
+            pass
+    return is_as_before()
 
 
 class PowerPointBridge:
@@ -290,25 +347,32 @@ class PowerPointBridge:
         targets, skipped = self.selected_picture_shapes()
         pairs = map_profiles_to_targets(profiles, targets)
 
-        # Snapshot every destination.  If one COM write fails, restore all
-        # destinations already touched rather than leave a partially formatted
-        # slide with no clear indication of which pictures changed.
+        # Snapshot every destination before the first change.  If one COM write
+        # fails, restore all destinations already touched rather than leave a
+        # partially formatted slide.  A crop that can't be read can't be put
+        # back either, so nothing is changed then.
         snapshots = [capture_profile_from_shape(target) for _, target in pairs]
+        if options.crop:
+            for whose, found, again in (("captured", [profile for profile, _ in pairs], "Capture it again"),
+                                        ("selected", snapshots, "Try again")):
+                unread = [profile for profile in found if profile.crop is None]
+                if unread:
+                    raise RuntimeError(
+                        f"PowerPoint did not give the crop of the {whose} picture {_picture_names(unread)}, "
+                        f"so no picture was changed. {again}, or uncheck Imprint Crop."
+                    )
+        touched: list[tuple[ShapeProfile, Any]] = []
         try:
-            for profile, target in pairs:
+            for before, (profile, target) in zip(snapshots, pairs):
+                touched.append((before, target))
                 apply_profile_to_shape(profile, target, options)
         except Exception as exc:
-            rollback_options = ApplyOptions(location=True, size=True, crop=True)
-            for snapshot, (_, target) in zip(snapshots, pairs):
-                try:
-                    if snapshot.crop is None:
-                        rollback_options = ApplyOptions(location=True, size=True, crop=False)
-                    else:
-                        rollback_options = ApplyOptions(location=True, size=True, crop=True)
-                    apply_profile_to_shape(snapshot, target, rollback_options)
-                except Exception:
-                    pass
-            raise RuntimeError(f"PowerPoint rejected a formatting change: {exc}") from exc
+            changed = [before for before, target in touched if not restore_shape(before, target, options)]
+            raise RuntimeError(
+                f"PowerPoint rejected a formatting change: {str(exc).rstrip('.')}. " + (
+                    f"These pictures could not be put back as they were: {_picture_names(changed)}. "
+                    "Check them in PowerPoint." if changed else "All pictures are as they were.")
+            ) from exc
         return len(pairs), skipped
 
     def close(self) -> None:

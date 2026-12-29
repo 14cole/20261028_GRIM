@@ -1,6 +1,8 @@
 """Check that titles stay in their place, that plots show every sample, that the preview has the slide's shape, and that a held report is explained."""
+from contextlib import nullcontext
 import os
 from pathlib import Path
+import re
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -181,6 +183,28 @@ class SlideTitleTests(unittest.TestCase):
         size, _lines = report.fit_slide_title("x" * 500, self.box, 21.0)
         self.assertGreater(size, 0)
 
+    def test_a_title_that_cannot_fit_is_named(self):
+        for title, named in (("RCS Azimuth Sweeps", ()), ((WORDS * 5)[:400].strip(), ()),
+                             ("x" * 100, ()), ("x" * 500, ("x" * 40 + "…",))):
+            with self.subTest(length=len(title)):
+                warnings = report.slide_title_warnings(report.plan_frequency_slides([a_plot()], slide_titles=title))
+                self.assertEqual(len(warnings), len(named), warnings)
+                for shown, warning in zip(named, warnings):
+                    self.assertIn(f"“{shown}” is too long for its box", warning)
+                size, lines = report.fit_slide_title(title, self.box, 21.0)
+                fits = (max(report._text_width(line, size, "Arial") for line in lines.split("\n")) <= self.box.width
+                        and ("\n" not in lines or 1.2 * size * (lines.count("\n") + 1) <= self.box.height))
+                self.assertEqual(fits, not warnings)
+
+    def test_a_template_title_that_leaves_its_box_is_found(self):
+        """A box that doesn't wrap has one long line, and the height of that fits."""
+        for width, height, leaves in ((449.0, 34.0, False), (850.5, 57.0, False), (900.0, 34.0, True), (800.0, 90.0, True)):
+            with self.subTest(width=width, height=height):
+                text = SimpleNamespace(BoundWidth=width, BoundHeight=height)
+                shape = SimpleNamespace(TextFrame=SimpleNamespace(TextRange=text), Width=850.0, Height=57.2)
+                self.assertEqual(report.PowerPointComBridge._leaves_its_shape(shape), leaves)
+        self.assertFalse(report.PowerPointComBridge._leaves_its_shape(SimpleNamespace()))      # can't be measured
+
     def test_the_export_uses_the_fitted_size(self):
         added = []
 
@@ -352,9 +376,34 @@ class HeldReportTests(unittest.TestCase):
             with self.subTest(code=code), self.assertRaises(RuntimeError) as caught, \
                     patch.object(report.os, "replace", side_effect=refusal), patch.object(Path, "unlink", unlink):
                 self.export()
+            left, = (path for path in self.output.parent.iterdir() if path != self.output)
+            self.assertIn(f"could not delete its temporary file {left.name} in {self.output.parent}. Delete it yourself.",
+                          str(caught.exception))
+            left.unlink()
             self.assertIn(message, str(caught.exception))
-            self.assertEqual(str(self.output.parent) in str(caught.exception), code == 5)
+            self.assertEqual(str(self.output.parent) in str(caught.exception).split("GRIM could not delete")[0], code == 5)
             self.assertIn("The old report is unchanged.", str(caught.exception))
+
+    def test_a_file_left_by_a_failed_job_is_named(self):
+        """Whatever the reason was, it comes first. Without a file left behind it stays as it is."""
+        def fail(plan, images, output, **options):
+            if writes:
+                output.write_bytes(b"half a report")
+            raise ValueError("PowerPoint went away")
+
+        for writes, refuses in ((False, True), (True, False), (True, True)):
+            held = patch.object(Path, "unlink", side_effect=PermissionError(13, "In use")) if refuses else nullcontext()
+            with self.subTest(writes=writes, refuses=refuses), patch.object(self, "write", fail), held, \
+                    self.assertRaises((ValueError, RuntimeError)) as caught:
+                self.export()
+            left = [path for path in self.output.parent.iterdir() if path != self.output]
+            self.assertEqual(len(left), writes and refuses)
+            if left:
+                self.assertRegex(str(caught.exception), "^PowerPoint went away. GRIM could not delete its "
+                                 f"temporary file {re.escape(left[0].name)} in ")
+                left[0].unlink()
+            else:
+                self.assertEqual(str(caught.exception), "PowerPoint went away")
 
     def test_a_file_that_is_released_in_a_moment_is_waited_for(self):
         replace, refusals = os.replace, [1, 2, 3]
@@ -392,6 +441,32 @@ class HeldReportTests(unittest.TestCase):
                 self.refused(message, overwrite=False)
         self.output.unlink()
         self.export(overwrite=False)
+        self.assertEqual(self.output.read_bytes(), b"new report")
+
+    def test_a_file_that_changes_after_it_was_agreed_to_is_kept(self):
+        """The user agreed to replace the report that was there when the export began."""
+        write, replace = self.write, os.replace
+
+        def write_and_save(plan, images, output, **options):
+            write(plan, images, output)
+            self.output.write_bytes(b"old report")
+            os.utime(self.output, ns=(later, later))
+
+        def held_while_saving(*paths):      # Windows, while the other program writes
+            write_and_save(None, None, self.written[-1])
+            raise PermissionError(13, "Access is denied")
+
+        for moment, change in (("while the report is written", patch.object(self, "write", write_and_save)),
+                               ("while GRIM waits for it", patch.object(report.os, "replace", held_while_saving))):
+            for content, seconds in ((b"earlier", 0), (b"old report", 1)):      # another size or another time
+                with self.subTest(moment, content=content), change:
+                    self.output.write_bytes(content)
+                    later = self.output.stat().st_mtime_ns + seconds * 10 ** 9
+                    self.refused(r"report\.pptx was saved by another program during the export.*Export again to replace it")
+        self.assertIs(os.replace, replace)
+        self.output.write_bytes(b"old report")
+        with patch.object(self, "write", lambda *args, **options: (write(*args, **options), self.output.unlink())):
+            self.export()                   # It is gone, so there is nothing to keep.
         self.assertEqual(self.output.read_bytes(), b"new report")
 
     def test_a_free_report_is_replaced(self):

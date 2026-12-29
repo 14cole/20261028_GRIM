@@ -12,6 +12,7 @@ labels, and titles after the physical selections have been resolved.
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 import math
 import re
@@ -98,6 +99,8 @@ class PlotAvailability:
     numbered_azimuths: tuple[np.ndarray, ...] = field(repr=False, compare=False)
     frequency_rows: tuple[np.ndarray, ...] = field(repr=False, compare=False)
     azimuth_rows: tuple[np.ndarray, ...] = field(repr=False, compare=False)
+    # The part of ``azimuths`` that statistics, bands and their ranges use (see ``_common_azimuths``).
+    azimuth_sweep: slice = field(repr=False, compare=False)
     frequency_tolerance: float
     azimuth_tolerance: float
 
@@ -134,6 +137,21 @@ class PlotAvailability:
                 "is not in every selected dataset; no interpolation is performed."
             )
         return tuple(rows[list(positions)] for rows in self.frequency_rows)
+
+    def frequency_texts(self, requested: Sequence[float], unit: str = "GHz") -> list[str]:
+        """Return common frequencies for titles, with more digits where two would read the same."""
+
+        shown = _convert_frequencies(self.frequencies, self.frequency_unit, unit)
+        texts = [_format_value(value) for value in shown]
+        count = Counter(texts)
+        return [texts[position] if count[texts[position]] == 1 else f"{shown[position]:.12g}"
+                for position in self.frequency_positions(requested)]
+
+    @property
+    def swept_azimuths(self) -> tuple[float, ...]:
+        """The azimuths of a sweep. A cut can also be at the other number of its last one, -180 for 180."""
+
+        return self.azimuths[self.azimuth_sweep]
 
     def azimuth_position(self, requested: float) -> int:
         """Return where an azimuth stands in ``azimuths``, -1 if it isn't common."""
@@ -515,8 +533,8 @@ def get_plot_availability(
     azimuth_unit = _angle_unit(reference, "azimuth")
     azimuth_tolerance = float(_convert_angles([tol], "rad", azimuth_unit)[0])
     numbered_azimuths = [numbered_axis(reference, item.grid, "azimuth") for item in selected]
-    azimuths, azimuth_rows = _common_values(
-        _with_one_seam(numbered_azimuths, azimuth_period(reference), azimuth_tolerance), azimuth_tolerance)
+    azimuths, azimuth_rows, azimuth_sweep = _common_azimuths(
+        numbered_azimuths, [item.grid.azimuths for item in selected], azimuth_period(reference), azimuth_tolerance)
     return PlotAvailability(
         azimuths=azimuths,
         elevations=_numeric_intersection([item.grid.elevations for item in selected], tol),
@@ -533,6 +551,7 @@ def get_plot_availability(
         numbered_azimuths=tuple(numbered_azimuths),
         frequency_rows=frequency_rows,
         azimuth_rows=azimuth_rows,
+        azimuth_sweep=azimuth_sweep,
         frequency_tolerance=frequency_tolerance,
         azimuth_tolerance=azimuth_tolerance,
     )
@@ -674,6 +693,7 @@ def build_azimuth_specs(
     if not requested_frequencies:
         raise ValueError("Select at least one common frequency for azimuth slides.")
     frequency_rows = availability.rows_of_frequencies(requested_frequencies)
+    frequency_texts = availability.frequency_texts(requested_frequencies, frequency_unit)
 
     _exact_index(
         availability.elevations,
@@ -690,7 +710,6 @@ def build_azimuth_specs(
     reference = selected[0].grid
     native_angle_unit = _angle_unit(reference, "azimuth")
     native_elevation_unit = _angle_unit(reference, "elevation")
-    native_frequency_unit = _frequency_unit(reference)
     elevation_display = float(
         _convert_angles([elevation], native_elevation_unit, angle_unit)[0]
     )
@@ -760,12 +779,7 @@ def build_azimuth_specs(
 
     specs: list[PlotSpec] = []
     for requested_polarization in requested_polarizations:
-        for panel_index, frequency in enumerate(requested_frequencies):
-            display_frequency = float(
-                _convert_frequencies(
-                    [frequency], native_frequency_unit, frequency_unit
-                )[0]
-            )
+        for panel_index, frequency_text in enumerate(frequency_texts):
             series: list[PlotSeries] = []
             for (
                 dataset,
@@ -803,7 +817,7 @@ def build_azimuth_specs(
                 )
 
             title = (
-                f"{_format_value(display_frequency)} {frequency_unit} | "
+                f"{frequency_text} {frequency_unit} | "
                 f"{fixed_angle_label} {_format_value(elevation_display)} "
                 f"{angle_unit} | {requested_polarization}"
             )
@@ -812,7 +826,7 @@ def build_azimuth_specs(
                     plot_id=_safe_id(
                         f"az_{plot_kind}_{plot_quantity}_"
                         f"{requested_polarization}_{panel_index:03d}_"
-                        f"{_format_value(display_frequency)}_{frequency_unit}"
+                        f"{frequency_text}_{frequency_unit}"
                     ),
                     kind=plot_kind,  # type: ignore[arg-type]
                     title=title,
@@ -874,6 +888,7 @@ def build_elevation_specs(
     if not requested_frequencies:
         raise ValueError("Select at least one common frequency for elevation slides.")
     frequency_rows = availability.rows_of_frequencies(requested_frequencies)
+    frequency_texts = availability.frequency_texts(requested_frequencies, frequency_unit)
     azimuth_rows = availability.rows_of_azimuth(azimuth)
     requested_polarizations = _requested_polarizations(
         polarization,
@@ -883,7 +898,6 @@ def build_elevation_specs(
     reference = selected[0].grid
     native_azimuth_unit = _angle_unit(reference, "azimuth")
     native_elevation_unit = _angle_unit(reference, "elevation")
-    native_frequency_unit = _frequency_unit(reference)
     azimuth_display = float(
         _convert_angles([azimuth], native_azimuth_unit, angle_unit)[0]
     )
@@ -939,12 +953,7 @@ def build_elevation_specs(
 
     specs: list[PlotSpec] = []
     for requested_polarization in requested_polarizations:
-        for panel_index, frequency in enumerate(requested_frequencies):
-            display_frequency = float(
-                _convert_frequencies(
-                    [frequency], native_frequency_unit, frequency_unit
-                )[0]
-            )
+        for panel_index, frequency_text in enumerate(frequency_texts):
             series: list[PlotSeries] = []
             for (
                 dataset,
@@ -981,7 +990,7 @@ def build_elevation_specs(
                 )
 
             title = (
-                f"{_format_value(display_frequency)} {frequency_unit} | "
+                f"{frequency_text} {frequency_unit} | "
                 f"{fixed_angle_label} {_format_value(azimuth_display)} "
                 f"{angle_unit} | {requested_polarization}"
             )
@@ -989,7 +998,7 @@ def build_elevation_specs(
                 PlotSpec(
                     plot_id=_safe_id(
                         f"el_{plot_quantity}_{requested_polarization}_"
-                        f"{panel_index:03d}_{_format_value(display_frequency)}_"
+                        f"{panel_index:03d}_{frequency_text}_"
                         f"{frequency_unit}"
                     ),
                     kind="elevation",
@@ -1086,32 +1095,66 @@ def _common_azimuths_in_band(
     return tuple(float(value) for value in selected)
 
 
-def _with_one_seam(axes: Sequence[np.ndarray], period: float, tol: float) -> Sequence[np.ndarray]:
-    """Return numbered azimuths in which every file has the same number at the seam.
+def _common_azimuths(
+    numbered: Sequence[np.ndarray], stored: Sequence[np.ndarray], period: float, tol: float
+) -> tuple[tuple[float, ...], tuple[np.ndarray, ...], slice]:
+    """Return the shared azimuths, their rows in each dataset, and the part of them that is a sweep.
 
-    A closed first file has two, such as -180 and 180, and a file with a single
-    look there can have either. The files would otherwise not share that direction.
+    A closed first file has two numbers for its seam, such as -180 and 180. A
+    file with one look there has it at both, as in Plotting. If its sweep only
+    ends there, as 90 to 180 does, the second number is good for a cut, but it
+    would stretch the range of a sweep around the circle.
     """
 
-    if not axes[0].size:
-        return axes
-    end = np.max(axes[0])
-    at_start, at_end = ([np.abs(axis - value) <= tol for axis in axes] for value in (end - period, end))
-    if all(map(np.any, at_start)) or all(map(np.any, at_end)):
-        return axes
-    return [axis if start.any() else np.where(stop, axis - period, axis)
-            for axis, start, stop in zip(axes, at_start, at_end)]
+    ends = (np.min(numbered[0]), np.max(numbered[0])) if numbered[0].size else (0.0, 0.0)
+    if abs(ends[1] - ends[0] - period) > tol:
+        return (*_common_values(numbered, tol), slice(None))
+    axes, looks, goes_on = [], [], [True, True]
+    for axis, own in zip(numbered, stored):
+        at = [np.flatnonzero(np.abs(axis - end) <= tol) for end in ends]
+        rows = np.arange(axis.size)
+        if sorted(map(len, at)) == [0, 1]:
+            missing = 1 if at[0].size else 0
+            widest = np.max(np.diff(np.sort(own)), initial=0.0) + 2 * tol
+            goes_on[missing] &= bool(np.min(np.abs(axis - ends[missing])) <= widest)
+            axis = np.r_[axis, ends[missing]]
+            rows = np.r_[rows, at[1 - missing]]
+        axes.append(axis)
+        looks.append(rows)
+    azimuths, found = _common_values(axes, tol)
+    closed = len(azimuths) > 1 and abs(azimuths[-1] - azimuths[0] - period) <= tol
+    sweep = slice(None) if not closed or all(goes_on) else slice(1, None) if goes_on[1] else slice(None, -1)
+    return azimuths, tuple(rows[chosen] for rows, chosen in zip(looks, found)), sweep
+
+
+def _all_looks(grid: RcsGrid, rows: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Return every look of the chosen directions in stored order, and its place among them.
+
+    ``rows`` has one look for each direction. A file that stores one twice, such
+    as 0 and 360, keeps both looks beside files with one, so that it gives the
+    same statistics as alone. A look that has both numbers is listed once.
+    """
+
+    place = np.full(len(grid.azimuths), -1)
+    place[rows[::-1]] = np.arange(rows.size)[::-1]
+    repeats, firsts = repeated_directions(grid.azimuths, azimuth_period(grid))
+    for look, other in ((repeats, firsts), (firsts, repeats)):
+        place[look] = np.where(place[look] < 0, place[other], place[look])
+    looks = np.flatnonzero(place >= 0)
+    return looks, place[looks]
 
 
 def _rows_in_band(
-    availability: PlotAvailability, band: tuple[float, float]
+    selected: Sequence[NamedGrid], availability: PlotAvailability, band: tuple[float, float]
 ) -> tuple[tuple[float, ...], tuple[np.ndarray, ...]]:
-    """Return the common azimuths in a band, and their rows in each dataset."""
+    """Return the common azimuths in a band, and all looks at them in each dataset."""
 
+    sweep = availability.swept_azimuths
     azimuths = _common_azimuths_in_band(
-        availability.azimuths, band, angle_unit=availability.azimuth_unit, tol=availability.azimuth_tolerance)
-    inside = np.isin(availability.azimuths, azimuths)
-    return azimuths, tuple(rows[inside] for rows in availability.azimuth_rows)
+        sweep, band, angle_unit=availability.azimuth_unit, tol=availability.azimuth_tolerance)
+    inside = np.isin(sweep, azimuths)
+    return azimuths, tuple(_all_looks(item.grid, rows[availability.azimuth_sweep][inside])[0]
+                           for item, rows in zip(selected, availability.azimuth_rows))
 
 
 def _power_once(power: np.ndarray, azimuths: np.ndarray, period: float) -> np.ndarray:
@@ -1134,7 +1177,10 @@ def repeated_look_warnings(
 
     selected = _coerce_named_grids(datasets)
     available = get_plot_availability(selected, tol=tol, evaluate_phase=False)
-    azimuth_rows = available.azimuth_rows if azimuth_band is None else _rows_in_band(available, azimuth_band)[1]
+    azimuth_rows = (
+        [_all_looks(item.grid, rows)[0] for item, rows in zip(selected, available.azimuth_rows)]
+        if azimuth_band is None else _rows_in_band(selected, available, azimuth_band)[1]
+    )
     polarizations = _requested_polarizations(polarization, available.polarizations)
     rows = [slice(None)] * len(selected) if frequencies is None else available.rows_of_frequencies(frequencies)
     notes = []
@@ -1142,7 +1188,7 @@ def repeated_look_warnings(
         grid = item.grid
         note = repeat_note(
             grid,
-            np.sort(azimuth_indices),
+            azimuth_indices,
             [_exact_index(grid.elevations, elevation, tol=tol, axis_name="elevation", dataset_name=item.name)],
             frequency_indices,
             [_exact_index(grid.polarizations, value, tol=0.0, axis_name="polarization",
@@ -1231,7 +1277,7 @@ def build_frequency_spec(
                 "Azimuth-band percentiles are unavailable for wrapped phase; "
                 "use an exact azimuth phase cut."
             )
-        selected_band_azimuths, azimuth_rows = _rows_in_band(availability, band_request[0])
+        selected_band_azimuths, azimuth_rows = _rows_in_band(selected, availability, band_request[0])
         band_period = azimuth_period(reference)
         band_directions = len(distinct_directions(selected_band_azimuths, band_period))
     _exact_index(
@@ -1298,8 +1344,6 @@ def build_frequency_spec(
                 frequency_values=native_frequencies,
             )
         else:
-            # In stored order, so that the first look of a direction is known.
-            azimuth_indices = np.sort(azimuth_indices)
             raw_band = np.asarray(
                 source[azimuth_indices, elevation_index, :, polarization_index],
                 dtype=float,

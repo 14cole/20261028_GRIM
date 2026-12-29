@@ -14,6 +14,7 @@ import re
 import tempfile
 import time
 import weakref
+from collections import Counter
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
@@ -49,11 +50,12 @@ from GRIM_Backend.reports.report import (
     plan_frequency_slides,
     render_master_legend_png,
     render_plot_png,
+    slide_title_warnings,
     wrap_text,
 )
 from GRIM_Backend.reports.statistics import (
-    DISTRIBUTION_KINDS, STATISTICAL_KINDS, azimuth_coverage_warnings, level_samples,
-    build_statistical_specs,
+    DISTRIBUTION_KINDS, STATISTICAL_KINDS, azimuth_coverage_warnings,
+    build_statistical_specs, level_samples, uneven_azimuth_warnings,
 )
 
 
@@ -348,6 +350,8 @@ if GUI_AVAILABLE:
             self._template_path = template_path
             self._template_layouts = dict(template_layouts)
             self._overwrite = overwrite
+            self.notes: list[str] = []      # What the user should know about a saved report.
+            self.deck: tuple[int, ...] | None = None    # The sections it exports, if it exports the deck.
 
         @Slot()
         def run(self) -> None:
@@ -358,6 +362,7 @@ if GUI_AVAILABLE:
                 if self._template_path is not None:
                     kwargs["template_path"] = self._template_path or None
                     kwargs["overwrite"] = self._overwrite
+                    kwargs["notes"] = self.notes
                 if self._template_layouts:
                     kwargs["template_layouts"] = self._template_layouts
                 from GRIM_Backend.datasets.result_storage import configured_working_folder
@@ -2022,7 +2027,7 @@ if GUI_AVAILABLE:
                 tuple(availability.polarizations), preferred="HH"
             )
             self._sync_azimuth_band_axis(
-                tuple(availability.azimuths), angle_unit
+                tuple(availability.swept_azimuths), angle_unit
             )
             self._set_frequency_choices(
                 tuple(availability.frequencies), frequency_unit
@@ -2248,9 +2253,13 @@ if GUI_AVAILABLE:
                     self._note_left_out_frequencies(missing)
             self.frequency_list.blockSignals(True)
             self.frequency_list.clear()
-            for index, value in enumerate(values):
-                raw = _plain_scalar(value)
-                item = QListWidgetItem(_format_frequency_value(raw, unit))
+            raw_values = [_plain_scalar(value) for value in values]
+            texts = [_format_frequency_value(raw, unit) for raw in raw_values]
+            count = Counter(texts)
+            for index, (raw, text) in enumerate(zip(raw_values, texts)):
+                if count[text] > 1:         # Two frequencies would read the same.
+                    text = _format_frequency_value(raw, unit, digits=12)
+                item = QListWidgetItem(text)
                 item.setData(_AXIS_VALUE_ROLE, raw)
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                 item.setCheckState(
@@ -2302,7 +2311,7 @@ if GUI_AVAILABLE:
                              for series in placement.plot.series for x in series.x)
             if family == "azimuth":
                 return self._display_axis_values(
-                    tuple(availability.azimuths),
+                    tuple(availability.swept_azimuths),
                     str(availability.azimuth_unit),
                     family,
                 )
@@ -2882,6 +2891,11 @@ if GUI_AVAILABLE:
                 )
                 if kind in STATISTICAL_KINDS:
                     self._last_plan_warnings += azimuth_coverage_warnings(datasets)
+                    sectors = kind == "sector_stats"
+                    # A maximum has no weights.
+                    if not sectors or self.sector_statistic_combo.currentData() != "max":
+                        self._last_plan_warnings += uneven_azimuth_warnings(
+                            datasets, sector_width_deg=self.sector_width_spin.value() if sectors else None)
                     self._last_plan_warnings += repeated_look_warnings(
                         datasets, elevation=elevation, polarization=polarization,
                         frequencies=frequencies)
@@ -2949,6 +2963,7 @@ if GUI_AVAILABLE:
                     y_tick_step=y_tick_step,
                 )
                 if azimuth_band is not None:
+                    self._last_plan_warnings += uneven_azimuth_warnings(datasets, azimuth_band=azimuth_band)
                     self._last_plan_warnings += repeated_look_warnings(
                         datasets, elevation=elevation, polarization=polarization,
                         azimuth_band=azimuth_band)
@@ -3036,6 +3051,7 @@ if GUI_AVAILABLE:
                         " This preview is not part of the deck. Add it to the deck, "
                         "or choose Preview deck to export the deck."
                     )
+            warnings += slide_title_warnings(plan)
             if warnings:
                 warning_text = "\n".join(f"• {warning}" for warning in warnings)
                 self.axis_warning_label.setText(warning_text)
@@ -3207,6 +3223,7 @@ if GUI_AVAILABLE:
 
         def _start_export(self, worker: _ExportWorker, operation: str,
                           message: str, succeeded: Callable[[str], None]) -> bool:
+            worker.deck = self._deck_keys() if self._preview_is_deck else None
             thread = QThread(self)
             worker.moveToThread(thread)
             thread.started.connect(worker.run)
@@ -3230,8 +3247,9 @@ if GUI_AVAILABLE:
         def _export_succeeded(self, path: str) -> None:
             self._last_error = ""
             self._last_exported_presentation = path
+            self._remember_exported_deck()
             self.open_presentation_button.setEnabled(True)
-            self._set_status(f"PowerPoint report saved: {path}")
+            self._set_status(" ".join((f"PowerPoint report saved: {path}", *getattr(self._worker, "notes", ()))))
             self.report_exported.emit(path)
 
         @Slot(str)
@@ -3242,6 +3260,7 @@ if GUI_AVAILABLE:
         def _images_export_succeeded(self, path: str) -> None:
             self._last_error = ""
             self._last_exported_images = path
+            self._remember_exported_deck()
             self._set_status(f"PNG images saved: {path}")
             self.images_exported.emit(path)
 
@@ -3464,7 +3483,7 @@ def _format_axis_value(value: Any, unit: str) -> str:
     return _format_number(value) + (f" {suffix}" if suffix else "")
 
 
-def _format_frequency_value(value: Any, unit: str) -> str:
+def _format_frequency_value(value: Any, unit: str, digits: int = 8) -> str:
     try:
         number = float(value)
     except (TypeError, ValueError):
@@ -3480,12 +3499,12 @@ def _format_frequency_value(value: Any, unit: str) -> str:
         return _format_axis_value(value, unit)
     hz = number * hz_scale
     if abs(hz) >= 1.0e8:
-        return f"{hz / 1.0e9:.8g} GHz"
+        return f"{hz / 1.0e9:.{digits}g} GHz"
     if abs(hz) >= 1.0e5:
-        return f"{hz / 1.0e6:.8g} MHz"
+        return f"{hz / 1.0e6:.{digits}g} MHz"
     if abs(hz) >= 1.0e2:
-        return f"{hz / 1.0e3:.8g} kHz"
-    return f"{hz:.8g} Hz"
+        return f"{hz / 1.0e3:.{digits}g} kHz"
+    return f"{hz:.{digits}g} Hz"
 
 
 __all__ = [

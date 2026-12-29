@@ -190,6 +190,32 @@ class OpenTemplateTests(unittest.TestCase):
         self.run_job(self.tab._check_presentation)
         self.assertIn("start 1.05 in from the top, and the box reaches down to 1.85 in", self.tab.status_label.text())
 
+    def test_check_tells_if_the_title_box_does_not_wrap(self):
+        for wraps, told in ((-1, False), (0, True), (None, False)):     # msoTrue, msoFalse, unknown
+            frame = SimpleNamespace() if wraps is None else SimpleNamespace(WordWrap=wraps)
+            self.office.title = {"Title": SimpleNamespace(Left=36, Top=10, Width=888, Height=64, TextFrame=frame)}
+            with self.subTest(wraps=wraps):
+                self.run_job(self.tab._check_presentation)
+                shown = self.tab.status_label.text()
+                self.assertIn("PowerPoint is available.", shown)
+                self.assertEqual("GRIM Azimuth 3x2, the title box doesn't wrap its text" in shown, told, shown)
+
+    def test_export_tells_if_a_title_leaves_its_box(self):
+        def shape(*_place):
+            made = plain()
+            made.Width, made.Height = 300.0, 36.0
+            made.TextFrame.TextRange.BoundWidth, made.TextFrame.TextRange.BoundHeight = width, 26.0
+            return made
+
+        plain = Slide.shape
+        for width, told in ((300.0, False), (448.8, True)):
+            with self.subTest(width=width), patch.object(Slide, "shape", staticmethod(shape)):
+                self.output.unlink(missing_ok=True)
+                self.run_job(self.tab.export_report)
+                shown = self.tab.status_label.text()
+                self.assertIn(f"PowerPoint report saved: {self.output}", shown)
+                self.assertEqual("the title on slide 1 runs past the title box of the template" in shown, told, shown)
+
     def test_check_without_a_template(self):
         """The two layout names stay in their fields, but nothing uses them."""
         self.tab.template_edit.clear()

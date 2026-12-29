@@ -2470,6 +2470,13 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             event.ignore()
             return
 
+        if self.ppt_workspace.has_unexported_deck():
+            # The tab shows the deck behind the question, and then how its export goes.
+            self.main_tabs.setCurrentWidget(self.ppt_workspace)
+            if not self.ppt_workspace.request_close(self):
+                event.ignore()
+                return
+
         if not self._confirm_python_script_close():
             self.main_tabs.setCurrentWidget(self.tab_python)
             event.ignore()

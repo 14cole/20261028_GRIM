@@ -116,32 +116,31 @@ def current_plot_report_setup(window):
             raise ValueError(f'This report requires one {axis} cut. Select one in Plotting and redraw.')
         state['combos'][axis+'_combo'] = (float(convert_axis_values([values[0]],axis,axis_unit(reference,axis),getattr(availability,axis+'_unit'))[0]) if values else None)
     state['frequencies']=[float(v) for v in convert_axis_values(params['frequencies'],'frequency',axis_unit(reference,'frequency'),availability.frequency_unit)]
-    if mode=='frequency' and sorted(availability.frequency_positions(state['frequencies']))!=list(range(len(availability.frequencies))):
-        raise ValueError('Frequency reports sweep the full dataset axis. Select all frequencies in Plotting and redraw before copying, or configure the report directly.')
-    if mode!='frequency':
-        swept='elevation' if mode=='elevation' else 'azimuth'
-        values=params[swept+'s']
-        rows=native_axis_selection(reference,reference,swept,values)
-        # A polar report shows the whole circle, the others only a range.
-        polar=mode=='azimuth_polar'
-        if rows is not None and (polar and len(rows)<len(reference.azimuths) or selection_breaks(reference,reference,swept,rows,values).size):
-            drawn='Polar reports draw every azimuth' if polar else f'{swept.capitalize()} reports draw every {swept} between the first and the last one'
-            raise ValueError(f'{drawn}, so those left out in Plotting would come back. Select them too and redraw before copying, or keep the gaps with Add Plotting figure.')
-        for entry in [catalog[key] for key in selected] if polar else ():
-            # The selection comes from one file. Another one can have azimuths beyond it.
-            stored=np.asarray(entry.grid.azimuths,dtype=float)
-            rows=native_axis_selection(reference,entry.grid,swept,values)
-            if rows is None or len(distinct_directions(stored[rows],azimuth_period(entry.grid)))<len(distinct_directions(stored,azimuth_period(entry.grid))):
-                raise ValueError(f'Polar reports draw every azimuth, but Plotting shows only some of those in {entry.name!r}. Keep the plot as it is with Add Plotting figure.')
+    if mode=='frequency':
+        # The sweep draws them all. The list for other reports has only the common ones.
+        state['frequencies']=[v for v,position in zip(state['frequencies'],availability.frequency_positions(state['frequencies'])) if position>=0]
+    axis = mode if mode in ('frequency','elevation') else 'azimuth'
+    name = 'frequencies' if axis=='frequency' else axis+'s'
+    values=params[name]
+    rows=native_axis_selection(reference,reference,axis,values)
+    # A polar report shows the whole circle, the others only a range.
+    polar=mode=='azimuth_polar'
+    if rows is not None and (polar and len(rows)<len(reference.azimuths) or selection_breaks(reference,reference,axis,rows,values).size):
+        drawn='Polar reports draw every azimuth' if polar else f'{axis.capitalize()} reports draw every {axis} between the first and the last one'
+        raise ValueError(f'{drawn}, so those left out in Plotting would come back. Select them too and redraw before copying, or keep the gaps with Add Plotting figure.')
+    for entry in [catalog[key] for key in selected] if polar else ():
+        # The selection comes from one file. Another one can have azimuths beyond it.
+        stored=np.asarray(entry.grid.azimuths,dtype=float)
+        rows=native_axis_selection(reference,entry.grid,axis,values)
+        if rows is None or len(distinct_directions(stored[rows],azimuth_period(entry.grid)))<len(distinct_directions(stored,azimuth_period(entry.grid))):
+            raise ValueError(f'Polar reports draw every azimuth, but Plotting shows only some of those in {entry.name!r}. Keep the plot as it is with Add Plotting figure.')
     axes = window.plot_ax if window._active_plot_tab=='plotting' else context.plot_ax
-    axis = 'frequency' if mode=='frequency' else 'elevation' if mode=='elevation' else 'azimuth'
     limits=axes.get_xlim()
     if mode=='azimuth_polar':
         xlimits=[-180.,180.]
     else:
         # A report draws all samples in its range, also those that weren't selected.
         # Beyond the selection, the range must therefore not reach into the plot's margin.
-        name='frequencies' if axis=='frequency' else axis+'s'
         stored=np.concatenate([numbered_axis(reference,catalog[key].grid,axis) for key in selected])
         first,last=min(params[name]),max(params[name])
         beyond=axis_matching_tolerance(reference,axis)

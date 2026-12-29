@@ -1220,8 +1220,9 @@ controls cap phase error at 90 degrees and provide a one-click reset to the
 
 Shadowing is geometric blockage accelerated on the full source mesh; it
 does not add diffraction, creeping waves, or body-feature multiple scattering.
-Line shadow rays start just above the highest skin under each line piece, so a
-faceted curved surface does not hide the line lying on it. A straight segment
+Line shadow rays start just above the highest skin under each line piece, and
+level with the corners of the triangles there (at most 1/16 wavelength higher),
+so a faceted curved surface does not hide the line lying on it. A straight segment
 with a constant normal on flat skin is traced once, with exact visible lengths;
 other segments use pieces of at most 1/20 wavelength.
 Assembly is a coherent first-order reduced model. Production confidence still
@@ -1316,7 +1317,10 @@ HH plots in the same report instead of requiring a second export:
   samples are excluded and noted on the panel. Frequencies are not pooled.
   Each statistical panel states its number of common azimuths and their range.
   GRIM warns when a dataset has directions the others lack, and counts them.
-  Different steps and partial sweeps cause this.
+  Different steps and partial sweeps cause this. Because every sample counts the
+  same, a part with finer steps, such as the nose, weighs more than its angle.
+  GRIM warns of such uneven steps, here and for sectors and azimuth bands, and
+  names the part. The statistics themselves stay those of the samples.
 - **Azimuth sector statistics**: summarize those common directions in
   equal-width sectors starting at the common azimuth minimum. On a full circle
   a look stored again at the end belongs to the first sector. Choose mean
@@ -1330,11 +1334,11 @@ The statistical types support preview, PowerPoint export, PNG export, dataset
 styles, and saved recipes. Configure them directly in PPT; **Use current
 Plotting setup** continues to transfer ordinary angular/frequency cuts because
 Plotting distributions can use different pooled populations and weighting. A
-report draws every azimuth or elevation between the first and the last one, so a
-sweep with some left out in between isn't transferred. A polar report draws every
-azimuth of its files, so Plotting must show all of them, too. **Add Plotting
-figure** keeps such gaps and sectors. The other reports end at the first and last
-selected sample if the file has more beyond them.
+report draws every azimuth, elevation, or frequency between the first and the
+last one, so a sweep with some left out in between isn't transferred. A polar
+report draws every azimuth of its files, so Plotting must show all of them, too.
+**Add Plotting figure** keeps such gaps and sectors. The other reports end at the
+first and last selected sample if the file has more beyond them.
 
 Selected datasets are overlaid within each plot. GRIM uses exact common fixed
 axes without coordinate interpolation or extrapolation. Frequencies of different
@@ -1385,14 +1389,19 @@ adds the figure last drawn in the Plotting tab, such as a waterfall, delta map,
 range plot, or ISAR image, as one full-size slide. It is redrawn at slide size
 on a white page; a plot background chosen under **Plot Colors** is kept. If the
 last plot chosen was refused or interrupted, the canvas still shows an older
-one, so GRIM asks for it to be drawn first instead of copying the wrong plot.
+one, even if both are of the same type, so GRIM asks for it to be drawn first
+instead of copying the wrong plot.
 **Preview deck** shows every section, and both exports write what the preview
 shows. **Build Preview** returns to the current settings without changing the
 deck. Sections are finished slides: each keeps the data, title, and vertical
 scale it was added with, and is marked if its datasets later change. A figure
-is marked if they changed after it was drawn, so draw it again in the Plotting
-tab before adding it again. Recipes store the current settings, not the deck,
-and closing GRIM discards it.
+is marked if they changed or were renamed after its plot was chosen, so draw it
+again in the Plotting tab before adding it again. Recipes store the current settings, not the deck,
+and it is lost when GRIM closes. If slides were added, removed or moved since the
+deck was last exported, to PowerPoint or as PNG images, GRIM asks before it
+closes. **Export deck** writes the PowerPoint report and then closes GRIM. GRIM
+stays open with the deck if that export fails or is canceled, or if it has a
+warning about the report.
 
 **Build Preview** renders the real 16:9 slide geometry used by export. Review
 pages with Previous/Next, choose either a fresh blank deck or a widescreen 16:9
@@ -1416,16 +1425,21 @@ only reduces the font size of a title that would overflow it;
 layouts without one use the documented GRIM title rectangle. Keep the title
 placeholder above 1.05 in from the top of the slide, where GRIM's legend and
 plots begin. The title boxes of PowerPoint's own designs often reach lower, and
-**Check PowerPoint and template** tells you if yours does. Legend and plot
+**Check PowerPoint and template** tells you if yours does, or if its text
+doesn't wrap. After an export GRIM names the slides whose title still runs past
+the title box of the template. Legend and plot
 rectangles retain their fixed coordinates. Report any desired coordinate
 changes after tuning the examples.
 
 Export writes to a staging file and replaces the requested output only after
 PowerPoint succeeds. A report that is open in PowerPoint or read-only can't be
-replaced; GRIM says so before it starts. A slide title that is too long for its
-line gets a smaller font, in the preview as well as in the report.
-An existing output requires explicit replacement confirmation, and a file that
-another program saves there during the export is kept. The preview
+replaced; GRIM says so before it starts. If an export fails and its staging file
+can't be deleted, the message names that file. A slide title that is too long for
+its line gets a smaller font, in the preview as well as in the report. A warning
+beside the preview names a title that doesn't fit even then.
+An existing output requires explicit replacement confirmation. If another program
+saves a file there during the export, GRIM keeps that file, even if you agreed to
+replace the earlier one. The preview
 shows GRIM content on a white page; a custom template's theme and master
 graphics appear only in the exported PPTX, which should be reviewed before use.
 GRIM will not close while an export is running. Export closes only the temporary

@@ -131,6 +131,13 @@ class PackedVisibility:
     def nbytes(self) -> int:
         return int(self._packed.nbytes)
 
+    def with_pairs(self, points: 'np.ndarray', looks: 'np.ndarray') -> 'PackedVisibility':
+        """A copy in which these pairs are visible, too."""
+
+        packed = self._packed.copy()
+        np.bitwise_or.at(packed, (points, looks >> 3), np.uint8(1) << (looks & 7).astype(np.uint8))
+        return PackedVisibility(packed, n_points=self._n_points, n_directions=self._n_directions)
+
     def row(self, point_index: int) -> 'PackedVisibilityRow':
         index = int(point_index)
         if index < 0:
@@ -158,6 +165,22 @@ class PackedVisibility:
             return np.empty((self._n_points, 0), dtype=bool)
         return _unpack_little_endian(self._packed)[:, :self._n_directions].astype(
             bool, copy=False)
+
+
+class PointsFromRises:
+    """Visibility of points whose edge-on looks were traced from several heights.
+
+    Only those looks differ between the heights, so the others are kept once.
+    """
+
+    def __init__(self, others, seen):
+        self._others = others               # PackedVisibility without the edge-on looks
+        self._seen = seen                   # per height the (points, looks) of those that see it
+
+    def at(self, index: int) -> 'PackedVisibility':
+        """The visibility for one of the heights."""
+
+        return self._others.with_pairs(*self._seen[index])
 
 
 class Occluder:
@@ -338,7 +361,8 @@ class Occluder:
         Pairs with ``direction.normal <= 0`` are left out as not visible when
         ``facing_normals`` is given. ``edge_on`` then holds a height and an angle in
         degrees: a look closer to the skin than that angle is traced level with it from
-        that height, whichever side of it the look is on. Returns a :class:`LineVisibility`.
+        that height, whichever side of it the look is on. Returns a :class:`LineVisibility`,
+        or for a list of heights a :class:`LinesFromRises` with one ``at`` each.
         """
         from ghost_backend.geometry.line_visibility import trace_lines
         return trace_lines(self, starts, ends, directions, facing_normals, edge_on,
@@ -438,7 +462,7 @@ class Occluder:
             bias: 'Optional[float]' = None,
             *,
             facing_normals: 'Optional[np.ndarray]' = None,
-            edge_on: 'Optional[tuple[np.ndarray, np.ndarray, float]]' = None,
+            edge_on: 'Optional[tuple[np.ndarray, np.ndarray, np.ndarray, float]]' = None,
             cancel_check: 'Optional[Callable[[], bool]]' = None,
             progress_callback: 'Optional[Callable[[int, int], None]]' = None,
             ) -> 'PackedVisibility':
@@ -450,9 +474,11 @@ class Occluder:
         front-face gate and avoids tracing work whose field contribution is
         known to be zero.
 
-        ``edge_on`` holds a second start and the unit skin normal of each point, and an
-        angle in degrees. A look closer to the skin than that angle is traced from the
-        second start and level with the skin, whichever side of it the look is on.
+        ``edge_on`` holds the place on the skin and the unit skin normal of each point, one
+        or more heights per point as (heights, points), and an angle in degrees. A look closer
+        to the skin than that angle is traced level with it from that height, whichever side
+        of it the look is on. The result is then a :class:`PointsFromRises` with one ``at``
+        for each height.
         """
 
         raw_points = np.asarray(points, dtype=float)
@@ -501,31 +527,37 @@ class Occluder:
         )
         # Whole bytes of looks at a time.
         block = 8 * max(1, self._RAY_BLOCK // (8 * max(1, len(pts))))
+        pairs = []
         for start in range(0, len(dirs), block):
             looks = dirs[start:start + block]
             seen = (np.ones((len(pts), len(looks)), dtype=bool)
                     if normals is None else normals @ looks.T > 0.0)
             if edge_on is not None:
-                level_starts, skin, angle = edge_on
+                places, skin, heights, angle = edge_on
                 rise = skin @ looks.T
                 level = np.abs(rise) <= np.sin(np.radians(angle))
-                seen |= level
+                seen &= ~level
+                point, look = np.nonzero(level)
+                pairs.append((point, start + look))
             point, look = np.nonzero(seen)
-            starts, rays = pts[point], looks[look]
-            if edge_on is not None:
-                at = np.flatnonzero(level[point, look])
-                starts[at] = level_starts[point[at]]
-                rays[at] -= rise[point[at], look[at], None] * skin[point[at]]
-                rays[at] /= np.linalg.norm(rays[at], axis=1)[:, None]
-            seen[point, look] = self._rays_clear(starts, rays, query_bias, cancel_check)
+            seen[point, look] = self._rays_clear(pts[point], looks[look], query_bias, cancel_check)
             packed[:, start // 8:(start + block) // 8] = np.packbits(
                 seen, axis=1, bitorder="little")
             if progress_callback is not None:
                 progress_callback(min(start + block, len(dirs)), len(dirs))
         if self._cancelled(cancel_check):
             raise InterruptedError("Body-shadow query canceled.")
-        return PackedVisibility(
+        others = PackedVisibility(
             packed,
             n_points=len(pts),
             n_directions=len(dirs),
         )
+        if edge_on is None:
+            return others
+        point, look = (np.concatenate(column) for column in zip((np.empty(0, int),) * 2, *pairs))
+        up, rays = skin[point], dirs[look]
+        rays -= np.einsum("ij,ij->i", rays, up)[:, None] * up
+        rays /= np.linalg.norm(rays, axis=1)[:, None]
+        clear = [self._rays_clear(places[point] + each[point, None] * up, rays, query_bias, cancel_check)
+                 for each in heights]
+        return PointsFromRises(others, [(point[seen], look[seen]) for seen in clear])

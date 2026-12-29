@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+from contextlib import suppress
 from dataclasses import replace
 import os
 from pathlib import Path
@@ -83,8 +84,21 @@ def copy_with_files(values, folder, name, *, result=()):
     folder = Path(folder)
     if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
         raise ValueError(f"{folder.name} exists already. Give the new folder another name.")
-    there_before = folder.exists()
-    folder.mkdir(exist_ok=True)
+    made = []                                       # what is taken away again if the copy fails
+
+    def make(place):
+        made.extend(reversed([each for each in (place, *place.parents) if not each.exists()]))
+        place.mkdir(parents=True, exist_ok=True)
+
+    def copy(source, target):
+        if target.exists():
+            raise ValueError(f"{target.name} is in {folder.name} already. Give the new folder another name.")
+        made.append(target)
+        _copy(source, target)
+
+    if not folder.exists():
+        folder.mkdir()
+        made.append(folder)
     vehicle = folder / (name + FEATURE_RECIPE_SUFFIX)
     places, used = {(): folder / LOOSE}, {folder: {
         Path(path).name.casefold() for path in (*result, *saved_files(vehicle).values())}}
@@ -103,9 +117,9 @@ def copy_with_files(values, folder, name, *, result=()):
             if not is_there(source):
                 missing.append(source.name)
                 continue
-            place.mkdir(parents=True, exist_ok=True)
+            make(place)
             target = place / _free(source.name, used.setdefault(place, set()), source.suffix)
-            _copy(source, target)
+            copy(source, target)
             copied[_path_key(source)] = str(target)
 
     try:
@@ -114,14 +128,14 @@ def copy_with_files(values, folder, name, *, result=()):
             take(files, places[values.folders.of(part)])
         output = values.output_grim and _normalized_grim_output_path(values.output_grim, base_dir=values.base_dir)
         for path in result:
-            _copy(path, folder / Path(path).name)
+            copy(path, folder / Path(path).name)
         placed = with_other_paths(values, lambda path: copied.get(
             _path_key(_resolved_user_path(path, base_dir=values.base_dir)), path) if path else path)
         saved = save_vehicle(replace(placed, output_grim=str(folder / output.name) if output else ""),
                              vehicle, built=bool(result), to_keep=True)
     except BaseException:
-        shutil.rmtree(folder, ignore_errors=True)
-        if there_before:
-            folder.mkdir(exist_ok=True)
+        for path in reversed(made):                 # a folder stays if something else is in it by now
+            with suppress(OSError):
+                path.rmdir() if path.is_dir() else path.unlink()
         raise
     return saved, list(dict.fromkeys(missing))

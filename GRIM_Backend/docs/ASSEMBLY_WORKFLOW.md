@@ -313,13 +313,15 @@ seam,0,10,-4
 - `line` is a name for each line. Leave the column out if there is only one.
 - A line that ends at its first point is a closed loop, as the door above.
 - Between two points GRIM bends the line with the surface. A door needs its four corners and the
-  first one again, no matter how round the body is.
+  first one again, no matter how round the body is. A curve within a flat panel, such as a round
+  hatch, needs more: the straight pieces should stay within 1/100 of a wavelength of the curve.
 - The outward direction comes from the surface: on round skin that of the round shape, not that of
   the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
   edge and on which side of a fin without thickness the line is.
 - Other columns are left out. A file with three numbers per row needs no names.
 - A line that is on the vehicle already with the same response is not added again, as it would
-  count twice.
+  count twice. Nor may two lines with the same response share a stretch: the build stops and says
+  where. If two doors share an edge, draw it in one of them only.
 
 Export the points from CAD, or save them from a spreadsheet as CSV. If the file is changed later,
 the part says so and **Read it again** takes the new points. A saved vehicle keeps the points
@@ -448,7 +450,8 @@ reads the response at frequency × cos(slant) instead.
 - Check it for bare-metal features, where it is exact for a long line. Leave it off
   for coated, filled, or dielectric features.
 - The response file needs lower frequencies: half the look frequency covers slants
-  to 60 degrees. The build warns when the file runs out.
+  to 60 degrees. The build warns when the file runs out. It says nothing of looks more than
+  60 degrees off, which only matter for lines shorter than about a wavelength.
 - It is off by default, because response files do not say whether a feature is bare
   metal. The build warns when it would matter and estimates the error.
 
@@ -458,7 +461,8 @@ that of a 3-D one: 180° and 0° for GHOST. Enter 0° for both if the file was c
 A line adds to the looks above its own skin. Seen edge-on, such as a seam on a flat top in a cut at
 elevation 0 or a gap around a straight tube seen from its end, it uses its response along the skin, at
 0 or 180 degrees. As for a 3-D part, up to 0.25 degrees below its skin counts as edge-on. So solve the
-whole range from 0 to 180 degrees.
+whole range from 0 to 180 degrees. A look exactly along the line, such as nose-on for a seam that runs
+straight along the body, gets nothing from it, as the 2-D response has no single value there.
 
 A line response counts in full at every angle above the skin. Under **Advanced**,
 **Fade toward edge-on** weakens it when it is seen less than that angle above the skin:
@@ -572,6 +576,9 @@ angle of the vehicle counts at just those, and any other file counts wherever th
 vehicle's angles reach. "none" means that the part returns nothing at
 those angles, for example because the body hides it.
 
+**The vehicle has changed since this build** stands above the plot while the vehicle, or one of its
+files, is no longer as it was built, so that a new build could give another result.
+
 ## Interference
 
 Parts add up as waves, so they can strengthen or cancel each other. This page shows it at
@@ -594,8 +601,9 @@ try another strength or phase for one of them. It changes nothing in the vehicle
 A vehicle is one file, `NAME.assembly.json`, with its parts, settings and the places of their
 files. Its points and lines are beside it, in `NAME.assembly.points.csv` and
 `NAME.assembly.lines.csv`. [Build vehicle](#building) saves it, and so does **File → Save** at any
-time. The title of the tab is its name. No two vehicles share these files. If the points or lines are
-gone when you save, GRIM says so and saves nothing.
+time. The title of the tab is its name. No two vehicles share these files. If one of them is deleted
+while the vehicle is open, saving writes it again. If the points or lines were gone when the vehicle
+was opened, GRIM says so and saves nothing.
 
 - **Save as…** gives the vehicle a new name, such as to try another response and keep the first
   vehicle. The result then gets the same name, unless you chose one for it yourself.
