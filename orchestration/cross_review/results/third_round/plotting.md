@@ -16,7 +16,7 @@ The same with steps of 1/3 degree and one decimal (±1.07 m becomes ±0.36 m, In
 
 **Cause:** `_local_steps` (`isar/support.py`) takes steps of 0.03, 0.04, 0.03 for three passes that alternate.
 
-**Tried** in [isar_rounded_trial.diff](scripts/isar_rounded_trial.diff): steps that are whole multiples of their difference are no passes, because rounding an even sweep gives exactly such steps (0.03 and 0.04 with 0.01, 0.35 and 0.30 with 0.05). [isar_rounded_random.py](scripts/isar_rounded_random.py) tries even sweeps rounded to ten different units, in 64 and 32 bits, with and without missing samples, and sweeps of two and three passes:
+**Tried** in [isar_rounded_trial.diff](scripts/isar_rounded_trial.diff): steps that are whole multiples of their difference are no passes, because rounding an even sweep gives exactly such steps (0.03 and 0.04 with 0.01, 0.35 and 0.30 with 0.05). [isar_rounded_random.py](scripts/isar_rounded_random.py) tries even sweeps rounded to nine units, in 64 and 32 bits, with and without missing samples, and sweeps of two and three passes:
 
 | | taken as another step, now | with the trial |
 | --- | --- | --- |

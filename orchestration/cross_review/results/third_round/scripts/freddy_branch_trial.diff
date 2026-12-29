@@ -1,0 +1,90 @@
+diff --git a/tools/FREDDY/ibc/s_parameters.py b/tools/FREDDY/ibc/s_parameters.py
+index 99148a52..6f9f947d 100644
+--- a/tools/FREDDY/ibc/s_parameters.py
++++ b/tools/FREDDY/ibc/s_parameters.py
+@@ -294,33 +294,44 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
+     if steps.size and steps.max() > 2.0:
+         notes.append(f'The phase changes by up to {math.degrees(steps.max()):.0f}° between rows. Above 180° the '
+                      'result is wrong: use a finer frequency step.')
+-    branch, note = _choose_branch(f, phase, -np.log(np.abs(through))/d, kc, d, setup.branch)
+-    if note:
+-        notes.append(note)
+-    phase = phase - 2*math.pi*branch
+ 
+-    def solve(s11, s21):
++    def solve(s11, s21, branch, nonmagnetic=setup.nonmagnetic):
+         g, t = _interface_and_transmission(s11, s21)
+-        angle = np.angle(t)
+-        angle += 2*math.pi*np.round((phase - angle)/(2*math.pi))
++        angle, turned = np.angle(t), phase - 2*math.pi*branch
++        angle += 2*math.pi*np.round((turned - angle)/(2*math.pi))
+         propagation = (-np.log(np.abs(t)) - 1j*angle)/d
+         product = (kc*kc - propagation**2)/(k0*k0)
+-        if setup.nonmagnetic:
++        if nonmagnetic:
+             return _fit_nonmagnetic(f, product, s11, s21, d, setup.cutoff_ghz)
+         mu = (1 + g)/(1 - g)*propagation/(1j*beta0)
+         return product/mu, mu
+ 
+-    with np.errstate(all='ignore'):
+-        eps, mu = solve(s11, s21)
+-        spread_eps = spread_mu = 0.0
+-        for change in (setup.s_error, 1j*setup.s_error):
+-            for a, b in ((change, 0), (0, change)):
+-                e, m = solve(s11 + a, s21 + b)
+-                spread_eps = spread_eps + np.abs(e - eps)**2
+-                spread_mu = spread_mu + np.abs(m - mu)**2
++    def solve_with_spread(branch, **options):
++        with np.errstate(all='ignore'):
++            eps, mu = solve(s11, s21, branch, **options)
++            spread_eps = spread_mu = 0.0
++            for change in (setup.s_error, 1j*setup.s_error):
++                for a, b in ((change, 0), (0, change)):
++                    e, m = solve(s11 + a, s21 + b, branch, **options)
++                    spread_eps = spread_eps + np.abs(e - eps)**2
++                    spread_mu = spread_mu + np.abs(m - mu)**2
++        return eps, mu, *(np.nan_to_num(np.sqrt(x), nan=np.inf) for x in (spread_eps, spread_mu))
++
++    def likely(branch):
++        """2: μ = 1 at every frequency, which no other branch gives by chance. 1: a passive sample. 0: gain."""
++        eps, mu, spread_eps, spread_mu = solve_with_spread(branch, nonmagnetic=False)
++        known = spread_mu < 0.1
++        if known.mean() > 0.5 and np.mean(np.abs(mu - 1)[known] < 3*spread_mu[known] + 1e-3) > 0.9:
++            return 2
++        gain = (eps.imag > 3*spread_eps + 1e-3*np.abs(eps)) | (mu.imag > 3*spread_mu + 1e-3*np.abs(mu))
++        return 0 if gain.mean() > 0.1 else 1
++
++    branch, note = _choose_branch(f, phase, -np.log(np.abs(through))/d, kc, d, setup.branch, likely)
++    if note:
++        notes.append(note)
++    eps, mu, spread_eps, spread_mu = solve_with_spread(branch)
+     if not (np.all(np.isfinite(eps)) and np.all(np.isfinite(mu))):
+         raise ValueError('The extraction is singular at some frequencies. Check the thickness and reference planes.')
+-    spread_eps, spread_mu = (np.nan_to_num(np.sqrt(x), nan=np.inf) for x in (spread_eps, spread_mu))
+     if setup.nonmagnetic:
+         a, b = sample_response(f, eps, mu, d, setup.cutoff_ghz)
+         miss = np.sqrt((np.abs(a - s11)**2 + np.abs(b - s21)**2)/2)
+@@ -351,7 +362,7 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
+     return replace(result, notes=tuple(notes))
+ 
+ 
+-def _choose_branch(f, phase, loss, kc, d, wanted):
++def _choose_branch(f, phase, loss, kc, d, wanted, likely):
+     """Pick the whole turns for which phase delay and group delay agree.
+ 
+     ``loss`` is the attenuation per meter, which below the sample's own cutoff
+@@ -374,10 +385,12 @@ def _choose_branch(f, phase, loss, kc, d, wanted):
+         errors.append(float(np.median(np.abs(rest[apart:] - rest[:-apart]))))
+         if len(errors) > 2 and errors[-1] > errors[-2] > errors[-3]:
+             break
+-    ranked = np.argsort(errors)
++    # The delays tell little near a resonance or in a very lossy sample. ε and μ of a wrong branch often do.
++    kinds = np.array([likely(least + number) for number in range(len(errors))])
++    ranked = np.lexsort((errors, -kinds))
+     best = least + int(ranked[0])
+     note = ''
+-    if len(errors) > 1 and errors[ranked[0]] > 0.5*errors[ranked[1]]:
++    if len(errors) > 1 and kinds[ranked[0]] < 2 and errors[ranked[0]] > 0.5*errors[ranked[1]]:
+         note = (f'Phase branch {best} is uncertain; branch {least + int(ranked[1])} fits almost as well. '
+                 'Compare the result with a rough expected ε, or measure a thinner sample.')
+     return best, note
