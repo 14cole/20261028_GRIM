@@ -1,0 +1,15 @@
+diff --git a/GRIM_Backend/po/calculation/small_roundings.py b/GRIM_Backend/po/calculation/small_roundings.py
+index 7707628f..f0381de3 100644
+--- a/GRIM_Backend/po/calculation/small_roundings.py
++++ b/GRIM_Backend/po/calculation/small_roundings.py
+@@ -659,6 +659,10 @@ class Roundings:
+         middle += (tip - np.einsum("ij,ij->i", middle, out))[:, None] * out
+         # How far the skin on each side stands out over that place.
+         clear = np.stack([-np.einsum("ij,ij->i", middle, normals[:, k]) for k in (0, 1)], axis=1)
++        # The narrow strips of a tiny rounding have the normal of the wall, so not all of them bend.
++        passing = np.flatnonzero((way.stop <= reach) & (spot[way.bend] >= 0))
++        row = spot[way.bend[passing]]
++        points = way.point[passing] - start[row]
+         for k in (0, 1):
+             np.maximum.at(clear[:, k], row, np.einsum("ij,ij->i", points - middle[row], normals[row, k]))
+         # The skin bulges along the edge as well, most over the wide triangles of a wall. Twice that is safe.
