@@ -20,7 +20,7 @@ from GRIM_Backend.isar.quality import (
     plan_isar, image_contract, psf_metrics, scene_extents, cartesian_support_scale, ENGINE_VERSION,
     COMPOSITE_LOOK_DEGREES, aperture_mode as normalize_aperture_mode,
 )
-from GRIM_Backend.isar.support import sampling_limits, spacing_summary, supported_area, supported_half_extents
+from GRIM_Backend.isar.support import sampling_limits, spacing_summary, supported_area, supported_half_extents, without_rounding
 from GRIM_Backend.isar.memory import (
     BATCH_BYTES, compute_memory_policy, current_memory_policy, resolve_memory_limit,
 )
@@ -1092,7 +1092,7 @@ def _selected_data_token(
 
     update_array(
         b"azimuth-values-native",
-        np.asarray(dataset.azimuths)[azimuth_indices],
+        np.asarray(getattr(dataset, "stored", dataset).azimuths)[azimuth_indices],
     )
     update_array(
         b"frequency-values-native",
@@ -2259,6 +2259,30 @@ def compute_bands(params: dict):
                 return restore_source_contract(_compute_bands(processing_params(params)), params["dataset"])
 
 
+class _EvenLooks:
+    """``stored`` with the azimuths ``indices`` at the ``degrees`` that they had before they were rounded."""
+
+    def __init__(self, stored, indices, degrees):
+        self.stored = stored
+        self.azimuths = np.array(stored.azimuths, dtype=float)
+        self.azimuths[indices] = common.convert_axis_values(
+            degrees, "azimuth", "deg", common.axis_unit(stored, "azimuth"))
+
+    def __getattr__(self, name):
+        return getattr(self.stored, name)
+
+
+def _looks_without_rounding(degrees):
+    """The azimuths of one sector before they were rounded. 0 and 360 stay one turn apart."""
+    order = np.argsort(degrees)
+    looks = np.asarray(degrees, dtype=float)[order]
+    even, unit = without_rounding(looks)
+    if unit > 0.0 and abs(looks[-1] - looks[0] - 360.0) <= 1e-6:
+        even = even[0] + (even - even[0]) * 360.0 / (even[-1] - even[0])
+    even[order] = even.copy()
+    return even, unit
+
+
 def _compute_bands(params: dict):
     """Heavy half of the ISAR render: slicing, resampling, FFTs, display
     decimation. Pure numpy over the arrays captured in `params` — no Qt
@@ -2276,7 +2300,13 @@ def _compute_bands(params: dict):
         return "Composite grid side must be an integer of at least 32."
     progress = params.get("progress")
     centers = params.get("band_centers") or [None] * len(params["bands"])
+    # Rounded frequencies and azimuths would show a target again at places that the samples support.
+    frequencies, rounding = without_rounding(params["freq_hz"])
+    if rounding > 0.0:
+        params = dict(params, freq_hz=frequencies, df=float(np.mean(np.diff(frequencies))))
+    source = params["dataset"]
     for band_az_indices, band_center in zip(params["bands"], centers):
+        params = dict(params, dataset=source)
         if band_center is not None:  # this sector crosses the azimuth seam
             params = dict(params, az_center_deg=band_center)
         elif params.get("band_centers"):
@@ -2291,6 +2321,9 @@ def _compute_bands(params: dict):
         )
         if params.get("az_center_deg") is not None:
             az_band = _unwrap_degrees(az_band, params["az_center_deg"])
+        stored_looks, (az_band, rounding) = az_band, _looks_without_rounding(az_band)
+        if rounding > 0.0:
+            params = dict(params, dataset=_EvenLooks(source, band_az_indices, az_band))
         span = float(az_band.max() - az_band.min())
         measured = _measured_samples(params["dataset"], band_az_indices, params["freq_indices_sorted"],
                                      params["elev_idx"], params["pol_idx"], cancel_check=cancel_check)
@@ -2359,6 +2392,9 @@ def _compute_bands(params: dict):
             )
         if isinstance(result, str):
             return result
+        if rounding > 0.0:  # The image is named after the stored azimuths.
+            looks, stored = np.sort(az_band), np.sort(stored_looks)
+            result["az_values"] = stored[np.searchsorted((looks[1:] + looks[:-1]) / 2.0, result["az_values"])]
         result["accuracy_plan"] = plan
         result["resolved_reconstruction"] = recon
         result["memory_budget"] = {

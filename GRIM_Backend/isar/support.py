@@ -28,6 +28,8 @@ EQUAL_STEPS = 0.1
 _STEPS_OF_A_PART = {1: 3, 2: 10, 3: 15}
 # Whether rounding explains uneven steps is seen in so many successive ones.
 _STEPS_OF_ROUNDING = 10
+# So many steps of two units among those of one are rounding and not missing samples.
+_LARGER_STEPS = 4
 
 
 def spacing_summary(differences: np.ndarray) -> tuple[float, float, float]:
@@ -65,9 +67,12 @@ def missing_steps(steps) -> np.ndarray:
     Every step is compared with its neighbors on both sides. Three or more
     coarse steps in a row are a coarser part of the sweep and not gaps, and
     neither are the steps between two or three passes whose looks alternate.
+    Rounding, which can make a step look too large, does not count.
     """
     steps = np.asarray(steps, dtype=float)
     count = len(steps)
+    if np.isfinite(steps).all():
+        steps = np.diff(without_rounding(np.r_[0.0, np.cumsum(steps)])[0])
     if count < 2:
         return np.zeros(count, bool)
     windows = sliding_window_view(np.r_[np.full(6, np.nan), steps, np.full(6, np.nan)], 6)
@@ -126,26 +131,122 @@ def _rounding_units(steps, error) -> np.ndarray:
     return units
 
 
-def _without_rounding(positions) -> tuple[np.ndarray, float]:
-    """``(steps, unit)``: the steps between the ``positions``, and the unit of their rounding or 0.
+def _is_even(numbers, positions, unit, allowed) -> bool:
+    """Whether the ``positions`` with these ``numbers`` spread by no more than ``allowed`` around some even sweep."""
+    step, reach = np.polyfit(numbers, positions, 1)[0], 2.0 * unit / np.ptp(numbers)
+    for _ in range(8):
+        steps = step + reach * np.linspace(-1.0, 1.0, 9)
+        spreads = np.ptp(positions - steps[:, None] * numbers, axis=1)
+        # Another step changes the spread by this much at most.
+        if spreads.min() <= allowed or spreads.min() > allowed + reach / 4.0 * np.ptp(numbers):
+            break
+        step, reach = steps[spreads.argmin()], reach / 4.0
+    return bool(spreads.min() <= allowed)
 
-    Where rounding explains uneven steps, they get their mean.
+
+def _even_sweep(positions, start, unit, error, lowest) -> tuple[int, int, np.ndarray]:
+    """``(first, stop, values)``: the even sweep behind the rounded ``positions[first:stop]``.
+
+    Rounding explains the ten steps from ``start`` on. Whatever continues their
+    sweep belongs to it, also after one or two missing samples, down to the
+    position ``lowest``. Steps of one and two units can also come from missing
+    samples. They count as rounding if there are several of two, and if the sweep
+    explains all such steps around it. Otherwise the positions stay as they are.
     """
-    steps = np.diff(positions)
-    even, rounding = steps.copy(), 0.0
-    if len(steps) < 3:
-        return even, rounding
+    first, stop = start, min(start + _STEPS_OF_ROUNDING + 1, len(positions))
+    numbers, steps = np.arange(stop - first), np.diff(positions)
+    usual = steps[first:stop - 1].max() + 0.1 * unit  # one sample further
+    allowed = 1.002 * unit + 2.0 * min(error, 0.05 * unit)
+    more = {True: len(positions), False: len(positions)}
+    while any(more.values()):
+        for forward in more:
+            size = min(more[forward], max(3, len(numbers) // 2), len(positions) - stop if forward else first - lowest)
+            more[forward] = size // 2
+            if not size:
+                continue
+            ends = (first, stop + size) if forward else (first - size, stop)
+            beside = steps[stop - 1:ends[1] - 1] if forward else steps[ends[0]:first]
+            ratios = beside * (len(numbers) - 1) / (positions[stop - 1] - positions[first])
+            hops = np.where(beside <= usual, 1, np.maximum(np.round(ratios), 1)).astype(int)
+            # Rounding can hide how many samples are missing at a single step.
+            for hop in (hops, hops + np.sign(ratios - hops).astype(int))[:1 + (size == 1)]:
+                grown = np.cumsum(np.r_[0, np.diff(numbers), hop] if forward else np.r_[0, hop, np.diff(numbers)])
+                if 1 <= hop.min() and hop.max() <= 3 and _is_even(grown, positions[slice(*ends)], unit, allowed):
+                    numbers, (first, stop), more[forward] = grown, ends, 2 * size
+                    break
+    values, steps = np.polyval(np.polyfit(numbers, positions[first:stop], 1), numbers), steps / unit
+    own, beside = steps[first:stop - 1], np.r_[steps[max(first - 1, 0):first], steps[stop - 1:stop]]
+    if own.min() < 1.5 and (np.count_nonzero(own > 1.5) < _LARGER_STEPS or np.any(beside < 2.5)):
+        values = positions[first:stop]
+    return first, stop, values
+
+
+def without_rounding(positions) -> tuple[np.ndarray, float]:
+    """``(values, unit)``: increasing ``positions`` before they were rounded, and the unit of the rounding or 0.
+
+    Where rounding explains uneven steps, the values are the even sweep that fits
+    the positions best, also for each of two or three passes whose looks
+    alternate. All other positions stay as they are.
+    """
+    positions = np.asarray(positions, dtype=float)
     # The positions can have been stored with 32 bits.
-    units = _rounding_units(steps, 5e-7 * np.abs(positions).max())
+    error = 5e-7 * np.abs(positions).max(initial=0.0)
+    if len(positions) < 4:
+        return positions, 0.0
+    units = _rounding_units(np.diff(positions), error)
+    if not (units > 0.0).all():
+        for passes in (2, 3):
+            values, unit = _passes_without_rounding(positions, passes, error)
+            if unit > 0.0:
+                return values, unit
+    values, rounding, done = positions.copy(), 0.0, 0
     ends = np.flatnonzero(np.diff(np.r_[False, units > 0.0, False]))
     for start, stop in zip(ends[::2], ends[1::2]):
         unit = units[start:stop].max()
-        stop += len(steps) - len(units)
+        last = stop + len(positions) - 1 - len(units)
         # One step of another size at either end belongs to the next part of the sweep.
-        if np.ptp(steps[start + 1:stop - 1]) > unit / 2.0:
-            even[start:stop] = np.mean(steps[start:stop])
-            rounding = max(rounding, unit)
-    return even, rounding
+        if np.ptp(np.diff(positions[start + 1:last])) <= unit / 2.0:
+            continue
+        start = max(start, done)
+        while start < stop:
+            first, done, even = _even_sweep(positions, start, unit, error, done)
+            if np.any(even != positions[first:done]):
+                values[first:done], rounding = even, max(rounding, unit)
+            start = done
+    return (values, rounding) if np.all(np.diff(values) > 0.0) else (positions, 0.0)
+
+
+def _passes_without_rounding(positions, passes, error) -> tuple[np.ndarray, float]:
+    """``without_rounding`` if the looks of so many rounded even sweeps alternate, otherwise the unit is 0."""
+    if len(positions) < 6 * passes:
+        return positions, 0.0
+    # An even sweep that only lacks a few looks. Uneven passes leave out more of them.
+    ratios = np.diff(positions) / np.diff(positions).min()
+    if (np.abs(ratios - np.round(ratios)).max() < 0.05
+            and (np.count_nonzero(ratios > 1.5) < _LARGER_STEPS or ratios.mean() < 1.15)):
+        return positions, 0.0
+    count = len(positions) // passes
+    offsets = [np.mean(positions[number::passes][:count] - positions[::passes][:count]) for number in range(passes)]
+    step = (positions[(count - 1) * passes] - positions[0]) / (count - 1)
+    # Looks that lie evenly between each other are those of one sweep.
+    if np.abs(np.array(offsets) / step - np.arange(passes) / passes).max() <= 1.5 * EQUAL_STEPS / passes:
+        return positions, 0.0
+    values, rounding = positions.copy(), 0.0
+    for number in range(passes):
+        own = positions[number::passes]
+        steps = np.diff(own)
+        if np.ptp(steps) <= 4.0 * error:
+            continue
+        units = _rounding_units(steps, error)
+        if not (units > 0.0).all():
+            if np.ptp(steps) <= EQUAL_STEPS * steps.mean():
+                continue
+            return positions, 0.0
+        _first, stop, even = _even_sweep(own, 0, units.max(), error, 0)
+        if stop < len(own):
+            return positions, 0.0
+        values[number::passes], rounding = even, max(rounding, units.max())
+    return (values, rounding) if np.all(np.diff(values) > 0.0) else (positions, 0.0)
 
 
 def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
@@ -155,16 +256,16 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
     coarser equal steps, every part has its own. Where the looks of two or three
     passes alternate, a target repeats, only weaker, at the distance that the
     step of one pass gives, and the samples can hold something else at each look.
-    Gaps do not count, and neither does rounding (see ``_without_rounding``).
+    Gaps do not count, and neither does rounding (see ``without_rounding``).
     """
     count = len(positions)
     if count < 2:
         return np.full(count, np.nan), np.full(count, np.nan)
+    positions, rounding = without_rounding(positions)
     steps = np.diff(positions)
     kept = ~missing_steps(steps)
     mean = float(np.mean(steps[kept]))
     finest, coarsest = np.full(count - 1, mean), np.full(count - 1, mean)
-    steps, rounding = _without_rounding(positions)
     known = np.where(kept, steps, np.nan)
     parts, repeats, neighbors_differ = [], [], 0.0
     for passes, length in _STEPS_OF_A_PART.items():

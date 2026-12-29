@@ -477,6 +477,7 @@ from .analysis_data import (CsvExport, SweepResult, grid_metrics, impedance_resu
 from .impedance_rows import MAX_ADDED_ROWS, ROW_TOLERANCE, refine_stack_rows
 from .particle_shape import component_shape, shape_fields
 from .inverse_performance import band_performance
+from .worst_case import SharedBox, highest_scales
 
 
 from .project_state import ProjectStateMixin
@@ -2830,7 +2831,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         thickness_scale: float = 1.0,
         eps_scale: float = 1.0,
         mu_scale: float = 1.0,
+        scales: np.ndarray | None = None,
     ) -> dict[str, list[list[float]] | list[float]]:
+        """``scales`` holds own thickness, epsilon and mu factors for each angle and frequency."""
         if freqs is None:
             f_start = float(self.f_start_var.get().strip())
             f_stop = float(self.f_stop_var.get().strip())
@@ -2854,6 +2857,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         prepared_properties = prepare_layer_properties_many(freqs, loaded_layers)
         grids = {k: np.zeros((len(freqs), len(angles)), dtype=float) for k in HEATMAP_METRIC_KEYS}
         for j, a in enumerate(angles):
+            if scales is not None:
+                thickness_scale, eps_scale, mu_scale = scales[j].T
             col = compute_angle_metrics_many(
                 freqs,
                 a,
@@ -3036,6 +3041,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 )
                 accumulate_grid_bounds(out, envelope_min, envelope_max, s_out)
                 del s_out
+            box = SharedBox(freqs, loaded_layers, uncertainty)
+            for metric in ('metal_loss_db', 'air_loss_db'):
+                scales = highest_scales(freqs, angles, wave_pol, box, metric)
+                accumulate_grid_bounds(out, envelope_min, envelope_max, self._compute_heatmap_data(
+                    loaded_layers, wave_pol, angles, freqs=freqs, scales=scales))
 
         summary = self._summarize_angle_run(out, wave_pol, envelope_enabled)
         return out, envelope_min, envelope_max, summary
@@ -3256,6 +3266,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 'scales': build_uncertainty_scales(uncertainty_cfg),
                 'case_count': completed['case_count'],
                 'nominal_case_index': completed['nominal_case_index'],
+                'worst_reflection': completed['worst_reflection'],
                 'polarizations': list(pols),
                 'manufacturing': score_mode in MANUFACTURING_OBJECTIVES,
                 'robust_setup': request.robust_setup,
