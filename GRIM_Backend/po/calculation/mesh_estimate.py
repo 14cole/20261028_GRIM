@@ -985,6 +985,7 @@ class _Edges(NamedTuple):
     seen_from: np.ndarray
     clear: np.ndarray           # so far the skin on each side rises over it, (edge, 2)
     share: np.ndarray           # of its strength that counts, (edge, frequency)
+    low: object = None          # of all edges together: the LowSteps, which hide none
 
 
 class MeshBody:
@@ -1046,7 +1047,7 @@ class MeshBody:
     def edges_at(self, frequencies_ghz, cancel_check=None):
         """The edges at these frequencies: sharp ones, and those that small roundings are there."""
         shape = self.shape
-        joined, alone = shape.roundings.joined(C0 / (np.asarray(frequencies_ghz, float) * 1e9), cancel_check)
+        joined, alone, low = shape.roundings.joined(C0 / (np.asarray(frequencies_ghz, float) * 1e9), cancel_check)
         side = shape.edges[:, 1] - shape.edges[:, 0]
         length = np.linalg.norm(side, axis=1)
         out = shape.edge_normals.sum(axis=1)
@@ -1069,7 +1070,7 @@ class MeshBody:
             np.cos(half) * first + np.sin(half) * np.cross(joined.along, first), joined.share,
             np.zeros(len(joined.length), bool))
         return _Edges(*(np.concatenate([one, two])[np.concatenate(
-            [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp, small)))
+            [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp[:-1], small[:-1])), low)
 
     @staticmethod
     def _grouped(middle, normals, cells):
@@ -1163,10 +1164,18 @@ class MeshBody:
         side = np.argmin(above[:, rows, columns], axis=0)
         near, face = above[side, rows, columns], edges.faces[columns, side]
         # The ray to the radar goes out over the nearer face, or along it at least.
-        counted[rows, columns] *= self._occluder._rays_clear(
-            edges.seen_from[columns] + edges.clear[columns, side, None] * face,
-            looks[rows] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face,
-            self._occluder.bias, cancel_check)
+        start = edges.seen_from[columns] + edges.clear[columns, side, None] * face
+        toward = looks[rows] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face
+        clear = self._occluder._rays_clear(start, toward, self._occluder.bias, cancel_check)
+        # What hides an edge at each frequency: nothing, or a step that is too low there. Number 0 is none.
+        behind, passed = np.zeros(counted.shape, np.int8), np.ones((len(edges.low.height) + 1, len(k)))
+        for number, height in enumerate(edges.low.height, 1):
+            passed[number] = edges.low.share[number - 1:].sum(axis=0)
+            hidden = np.flatnonzero(~clear)
+            over = hidden[self._occluder._rays_clear(
+                start[hidden] + 1.01 * height * face[hidden], toward[hidden], self._occluder.bias, cancel_check)]
+            clear[over], behind[rows[over], columns[over]] = True, number
+        counted[rows, columns] *= clear
         reach = counted > 0.0
         counted *= edges.length
 
@@ -1213,7 +1222,7 @@ class MeshBody:
                     strength = every[:, column].T
                     field[row, column] = [scale * np.sum(returned * share) for share in (
                         coated_skin.facet_return(impedance[skin, column], cosine, *sides))]
-                part = edges.share[seen, column]
+                part = edges.share[seen, column] * passed[behind[row, seen], column]
                 some = part != 0.0
                 phase = (np.exp(1j * wavenumber * edge_path[some]) * part[some]
                          * np.sinc(wavenumber * slant[some] * edges.length[seen[some]] / math.pi))
@@ -1475,8 +1484,11 @@ def _round_body_of(shape, units, cancel_check):
     return body
 
 
-def _round_body_change(body, whole, looks, frequencies, impedance, bounces, clock, cancel_check):
-    """GHOST's field of the round body in the whole one, less what the estimate says for the same body."""
+def _round_body_change(body, whole, low, looks, frequencies, impedance, bounces, clock, cancel_check):
+    """GHOST's field of the round body in the whole one, less what the estimate says for the same body.
+
+    ``low`` are the steps of the whole one that hide no edge.
+    """
     from GRIM_Backend.po.calculation import round_body
 
     several = len(body.drawn) > 0
@@ -1491,7 +1503,8 @@ def _round_body_change(body, whole, looks, frequencies, impedance, bounces, cloc
         # look for what hides the skin here where it does so in the whole mesh.
         alone.free &= whole.shape.free[body.drawn]
     estimate = MeshBody(alone, bounces=bounces, part_of=whole if several else None, cancel_check=cancel_check)
-    estimate = estimate.fields(looks, frequencies, impedance=impedance,
+    edges = estimate.edges_at(frequencies, cancel_check)._replace(low=low)
+    estimate = estimate.fields(looks, frequencies, impedance=impedance, edges=edges,
                                cancel_check=cancel_check, report=clock.tell)
     if impedance is not None:
         impedance = np.concatenate([np.zeros((1, len(frequencies)), complex), np.atleast_2d(impedance)])
@@ -1592,12 +1605,13 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         counted["round_body"] = True
     body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
     clock.begin()
-    field = body.fields(directions, frequencies, impedance=impedance,
+    edges = body.edges_at(frequencies, cancel_check)
+    field = body.fields(directions, frequencies, impedance=impedance, edges=edges,
                         cancel_check=cancel_check, report=clock.tell)
     warnings += _count_bounces(counted, body, bounces)
     if round_body:
         field += _round_body_change(
-            round_, body, directions, frequencies, impedance, bounces, clock, cancel_check)
+            round_, body, edges.low, directions, frequencies, impedance, bounces, clock, cancel_check)
     scatter = np.empty(field.shape[:2] + (2, 2), complex)
     scatter[..., 0, 0], scatter[..., 1, 1] = field[..., 0], field[..., 1]
     scatter[..., 0, 1] = scatter[..., 1, 0] = field[..., 2]

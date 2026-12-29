@@ -78,7 +78,14 @@ What counts as such a rounding:
 - It bends outward, by more than 12 degrees in all, and counts in full from 24 degrees on. A fillet at the root
   of a fin has no edge. Less is what the uneven triangles of a mesh do.
 - It does not cross the border of a coating. Under one, it gets the edge of the coated skin.
-- A bend of more than 70 degrees, as at a square-cut end, stays an edge of its own.
+- A bend of more than 70 degrees, as at a square-cut end, stays an edge of its own, but for low steps.
+
+A step, a rib or a gap much lower than the wavelength is no edge, whether its corners are drawn sharp or
+round: behind it the skin goes on as before. So an inward bend takes its angle from the outward ones within
+0.1 wavelengths of it along the skin, from each in proportion to its own. This counts where the skin bends
+back by more than 12 degrees in all, in full from 24 degrees on, and runs along the edge there, as the body
+at the root of a swept fin does not. Such a step hides no edge either: the ray to the radar starts as much
+higher as the steps are that make up a length of a wavelength or more.
 
 Beside a rounding, the direction of a wall is that of the way along it, from the last bend of the rounding to
 where the joined skin ends. A single triangle there can lean from the wall by several degrees.

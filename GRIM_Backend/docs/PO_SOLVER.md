@@ -119,7 +119,8 @@ It counts what the metal skin reflects, what bounces between its surfaces, such 
 and fuselage, which parts of the body hide others, and sharp edges. An edge is where the
 skin turns by more than 30 degrees, or by more than 10 where it does not go on turning
 beside it. A rounding much smaller than the wavelength is an edge too, such as the front of a
-thin fin or a small fillet, however finely it is meshed.
+thin fin or a small fillet, however finely it is meshed. A step, rib or gap lower than about a tenth of
+the wavelength is none, whether its corners are drawn sharp or round.
 Every bounce is followed until the ray leaves the body (see [Bounces](#bounces)).
 
 These are left out, so the real return is higher where they matter:
