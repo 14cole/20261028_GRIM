@@ -36,6 +36,7 @@ from .compute import (
     prepare_layer_wave_terms_many,
     project_bounded_fractions,
     property_match_error,
+    recipe_percents,
     validate_sweep_coverage,
     weight_fractions_from_volume,
 )
@@ -372,6 +373,20 @@ class StopMixSearch(RuntimeError):
     """A requested stop, distinct from an invalid material or calculation error."""
 
 
+def draw_recipe(rng, lower, upper):
+    """Random amounts inside their limits, which add to one."""
+    amounts = [0.] * len(lower)
+    order = list(range(len(lower)))
+    rng.shuffle(order)
+    rest, low, high = 1., sum(lower), sum(upper)
+    for i in order:  # the materials still to come can take from low to high
+        low -= lower[i]
+        high -= upper[i]
+        amounts[i] = rng.uniform(max(lower[i], rest - high), min(upper[i], rest - low))
+        rest -= amounts[i]
+    return amounts
+
+
 def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_mix_performance,
                    build_display=build_mix_display,
                    read_table=read_material_table, optimizer=None,
@@ -510,7 +525,12 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
             check_stop()
             attempts += 1
             raw = [-math.log(max(rng.random(), 1e-15)) for _ in comps]
-            proposal = project_bounded_fractions(parts_to_fractions(raw), lower, upper)
+            drawn = parts_to_fractions(raw)
+            if attempts % 2 and any(not lo <= v <= hi for v, lo, hi in zip(drawn, lower, upper)):
+                # Every other draw outside the limits goes to their edge, where the
+                # best recipe often is. In a small range nearly all are outside.
+                drawn = draw_recipe(rng, lower, upper)
+            proposal = project_bounded_fractions(drawn, lower, upper)
             key = fraction_key(proposal)
             if key in seen:
                 duplicates += 1
@@ -606,8 +626,13 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
             except (RefinementBudgetReached, ValueError):
                 pass
             refined.append(best_refined)
-        refined.sort(key=lambda candidate: candidate["score"])
-        candidates_raw = refined[:top_n]
+        candidates_raw = sorted(refined, key=lambda candidate: candidate["score"])
+
+    # Refinement often takes several samples to one recipe: keep the best of each.
+    distinct = {}
+    for candidate in candidates_raw:
+        distinct.setdefault(tuple(recipe_percents(candidate["fractions"])), candidate)
+    candidates_raw = list(distinct.values())
 
     candidates: list[MixCandidate] = []
     plot_data: list[dict] = []

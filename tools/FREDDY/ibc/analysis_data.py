@@ -38,6 +38,8 @@ class SweepResult:
     notice: str = ''  # shown with the plots, not only in Run details
     bounded: SweepResult | None = None  # the rows with tolerance bounds, when only some have them
     layers: list = field(default_factory=list)
+    stacks: list = field(default_factory=list)  # the layers of every selection, when they differ
+    setup: dict = field(default_factory=dict)  # what was entered for the run
     export: CsvExport | None = None  # the run's own CSV, written on request
 
 
@@ -140,7 +142,7 @@ def write_comparison_report(path, result, grid, performance, *, polarization,
                              metric.coverage_pct, metric.worst_db, requirement_margin(target, metric.worst_db),
                              requirement_margin(target, metric.worst_db) >= 0, nulls[index],
                              str(result.files[index]) if index < len(result.files) else '',
-                             result.context, '\n'.join(result.layers)]))
+                             result.context, '\n'.join(result.stacks[index] if result.stacks else result.layers)]))
     return len(performance)
 
 

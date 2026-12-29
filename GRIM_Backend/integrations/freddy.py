@@ -367,6 +367,21 @@ class FreddyIntegrationWidget(QWidget):
                 "Analysis CSVs cannot be attached to GHOST.",
             )
             return
+        outdated = getattr(self.workspace, "exported_ibc_is_outdated", None)
+        if (
+            self._attachable_kind == "ibc"
+            and callable(outdated)
+            and outdated()
+            and QMessageBox.question(
+                self,
+                "Earlier FREDDY Setup",
+                f"The layers, frequencies or backing have changed since "
+                f"'{path.name}' was computed. Attach it anyway?",
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.No,
+            ) != QMessageBox.Yes
+        ):
+            return
         self.attach_to_ghost_requested.emit(
             self._attachable_kind, str(path)
         )

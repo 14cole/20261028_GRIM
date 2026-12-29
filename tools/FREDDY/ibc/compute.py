@@ -359,6 +359,17 @@ def project_bounded_fractions(
     return result
 
 
+def recipe_percents(fractions: list[float]) -> list[str]:
+    """Amounts in percent, with three significant digits of the smallest one.
+
+    Below 0.0001 % an amount counts as what an optimizer leaves of zero.
+    """
+    percents = [100 * value for value in fractions]
+    smallest = min((value for value in percents if value >= 1e-4), default=100)
+    decimals = max(0, 2 - math.floor(math.log10(smallest)))
+    return [np.format_float_positional(value, decimals, unique=False, trim='-') for value in percents]
+
+
 def shaped_components(
     rule: str, fractions: list[float], shapes: list[ParticleShape] | None
 ) -> list[tuple[int, ParticleShape]]:
