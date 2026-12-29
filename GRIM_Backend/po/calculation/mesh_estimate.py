@@ -3,7 +3,8 @@
 Each triangle returns its physical-optics field, integrated exactly over the
 triangle, where the radar sees it. Every sharp outer edge adds the part of edge
 diffraction that physical optics leaves out (Ufimtsev's fringe field of the
-wedge). What bounces from face to face, as in corners and ducts, is followed by
+wedge), and so does a rounding much smaller than the wavelength, however finely it
+is drawn. What bounces from face to face, as in corners and ducts, is followed by
 ray tubes. A coating on the skin, on a part of it, or one for each block of the
 mesh, is described by its surface impedance. Waves that travel along or creep around the body are left out.
 See GRIM_Backend/docs/PO_SOLVER_METHOD.md.
@@ -26,6 +27,7 @@ from GRIM_Backend.geometry.orientation import (
 )
 from GRIM_Backend.po.calculation import coated_skin, estimate_advice as advice
 from GRIM_Backend.po.calculation.look_workers import share, stop_if as _stop_if
+from GRIM_Backend.po.calculation.small_roundings import Roundings
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
@@ -480,9 +482,11 @@ class MeshShape:
                  np.stack([corner[face, first % 3], corner[face, (first % 3 + 1) % 3]], axis=1),
                  face, other)
         sharp = _above(turn, SHARP_EDGE_DEG)
-        sharp |= _single_bends(*sides, CREASE_DEG, SHARP_EDGE_DEG)
+        single = _single_bends(*sides, CREASE_DEG, SHARP_EDGE_DEG) & ~sharp
+        sharp |= single
         smooth = ~sharp
         self.sag = _sag(self.area, turn, length, sides)
+        bends = first, second, np.where(inner, -turn, turn), sharp, single, alike
         if coated_area is not None:
             self._coat(_CoatedArea(np.asarray(coated_area, float), self.extent), cancel_check)
         _stop_if(cancel_check)
@@ -507,6 +511,13 @@ class MeshShape:
 
         _stop_if(cancel_check)
         self.free = self._never_hidden(np.unique(corner, return_index=True)[1])
+        self.roundings = Roundings(self.triangles, point, self.normals, self.area, self.corner_normals,
+                                   _NARROW_STRIP * self.extent, *bends, self.skin[face] != self.skin[other])
+        self.edge_bends = np.flatnonzero(outer)
+
+    def __getstate__(self):
+        """For another process, which gets the edges with its looks."""
+        return {name: value for name, value in vars(self).items() if name != "roundings"}
 
     def _coat(self, area, cancel_check=None):
         """Find the triangles that lie in ``area``, a mesh of a part of the skin.
@@ -929,12 +940,29 @@ class _Looks(NamedTuple):
     k: np.ndarray
     coated: object
     at_once: int
+    edges: "_Edges"
 
     def __call__(self, at, cancel_check):
         _stop_if(cancel_check)
         part = slice(at, at + self.at_once)
         return self.body._some(self.looks[part], self.k, self.vertical[part], self.horizontal[part],
-                               self.coated, cancel_check)
+                               self.coated, self.edges, cancel_check)
+
+
+class _Edges(NamedTuple):
+    """Straight pieces of edge, one row for each."""
+
+    middle: np.ndarray
+    length: np.ndarray
+    along: np.ndarray           # unit direction
+    faces: np.ndarray           # direction of the skin on both sides, (edge, 2, 3)
+    angle: np.ndarray           # open angle outside
+    doubt: np.ndarray           # how far a look along each side fades in, (edge, 2)
+    skins: np.ndarray           # what covers both sides, the higher number first
+    free: np.ndarray            # nothing can hide it
+    seen_from: np.ndarray
+    clear: np.ndarray           # so far the skin on each side rises over it, (edge, 2)
+    share: np.ndarray           # of its strength that counts, (edge, frequency)
 
 
 class MeshBody:
@@ -971,32 +999,50 @@ class MeshBody:
         bounces = MAX_BOUNCES if bounces is None else bounces
         self._bounces = _Bounces(
             shape, self._occluder, self._lift, bounces - 1, cancel_check) if bounces > 1 else None
-        ends, faces = shape.edges, shape.edge_faces
-        pieces = np.where(shape.free[faces].all(axis=1), 1, np.maximum(1, np.ceil(
-            np.linalg.norm(ends[:, 1] - ends[:, 0], axis=1) / longest))).astype(int)
-        edge = np.repeat(np.arange(len(ends)), pieces)
+        self._longest = longest
+        self._occluder.prepare_acceleration(cancel_check)
+
+    def _pieces(self, middle, length, along, normals, angle, lean, clear, faces, out, share, free):
+        """Edges cut into pieces that are seen or hidden as one. ``out`` points away from the body."""
+        shape = self.shape
+        pieces = np.where(free, 1, np.maximum(1, np.ceil(length / self._longest))).astype(int)
+        edge = np.repeat(np.arange(len(length)), pieces)
         step = np.arange(len(edge)) - np.repeat(np.cumsum(pieces) - pieces, pieces)
-        side = (ends[:, 1] - ends[:, 0])[edge] / pieces[edge, None]
-        self._edge_middle = ends[edge, 0] + (step + 0.5)[:, None] * side
-        self._edge_length = np.linalg.norm(side, axis=1)
-        self._edge_along = side / np.maximum(self._edge_length, 1e-300)[:, None]
-        self._edge_faces = shape.edge_normals[edge]
-        self._edge_up = self._edge_faces[:, 0]
-        # Into the first face, away from the edge.
-        self._edge_in = np.cross(self._edge_up, self._edge_along)
-        self._edge_angle = shape.edge_angle[edge]
-        self._edge_doubt = _ALONG_A_FACE + _IN_DOUBT * shape.edge_lean[edge]
-        self._edge_skins = shape.skin[faces[edge]]
-        self._edge_free = shape.free[faces[edge]].all(axis=1)
-        out = self._edge_faces.sum(axis=1)
-        out /= np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None]
+        length = length[edge] / pieces[edge]
+        middle = middle[edge] + ((step + 0.5 - 0.5 * pieces[edge]) * length)[:, None] * along[edge]
         # Clear of a rounding too small to matter, which would hide its own edge.
         lift = self._lift + 2.0 * shape.strayed[faces[edge]].max(axis=1)
-        self._edge_seen_from = self._edge_middle + lift[:, None] * out
+        return _Edges(middle, length, along[edge], normals[edge], angle[edge],
+                      _ALONG_A_FACE + _IN_DOUBT * lean[edge], shape.skin[faces[edge]], free[edge],
+                      middle + lift[:, None] * out[edge], clear[edge], share[edge])
+
+    def edges_at(self, frequencies_ghz, cancel_check=None):
+        """The edges at these frequencies: sharp ones, and those that small roundings are there."""
+        shape = self.shape
+        joined, alone = shape.roundings.joined(C0 / (np.asarray(frequencies_ghz, float) * 1e9), cancel_check)
+        side = shape.edges[:, 1] - shape.edges[:, 0]
+        length = np.linalg.norm(side, axis=1)
+        out = shape.edge_normals.sum(axis=1)
         # A straight edge cuts through the curve that it stands for. The skin ahead rises over it,
         # and would hide it. Twice that is safe.
-        self._edge_clear = 2.0 * shape.edge_rise[edge]
-        self._occluder.prepare_acceleration(cancel_check)
+        sharp = self._pieces(
+            shape.edges.mean(axis=1), length, side / np.maximum(length, 1e-300)[:, None],
+            shape.edge_normals, shape.edge_angle, shape.edge_lean, 2.0 * shape.edge_rise,
+            shape.edge_faces, out / np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None],
+            alone[shape.edge_bends], shape.free[shape.edge_faces].all(axis=1))
+        # Bare metal comes last, as at the sharp edges.
+        swap = shape.skin[joined.faces[:, 0]] < shape.skin[joined.faces[:, 1]]
+        joined.along[swap] *= -1.0
+        for both in (joined.normals, joined.lean, joined.clear, joined.faces):
+            both[swap] = both[swap, ::-1]
+        half, first = 0.5 * (joined.angle - math.pi)[:, None], joined.normals[:, 0]
+        small = self._pieces(
+            joined.middle, joined.length, joined.along, joined.normals, joined.angle, joined.lean,
+            joined.clear, joined.faces,
+            np.cos(half) * first + np.sin(half) * np.cross(joined.along, first), joined.share,
+            np.zeros(len(joined.length), bool))
+        return _Edges(*(np.concatenate([one, two])[np.concatenate(
+            [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp, small)))
 
     def _grouped(self, middle, normals, size):
         """Which traced point speaks for each piece: itself, or a near one like it."""
@@ -1012,12 +1058,13 @@ class MeshBody:
                 return group.ravel()
             size *= 1.25
 
-    def fields(self, directions, frequencies_ghz, *, impedance=None, cancel_check=None,
+    def fields(self, directions, frequencies_ghz, *, impedance=None, edges=None, cancel_check=None,
                report=None, workers=None, looks_at_once=_LOOKS_PER_TASK):
         """Axis-frame (F_vv, F_hh, F_vh) as an array (look, frequency, 3).
 
         ``impedance`` is that of the coated skin at each frequency, over that of free space,
         or that of each coating, (coating, frequency). None is bare metal all over.
+        ``edges`` are those of ``edges_at`` for these frequencies, if they are known.
         """
         from ghost_backend.execution.options import fresh_cpu_budget
 
@@ -1026,6 +1073,7 @@ class MeshBody:
         result = np.zeros((len(looks), len(k), 3), complex)
         self.most_bounces, self.left_over = np.ones(len(looks), int), np.zeros(len(looks))
         vertical, horizontal = _pol_unit_vectors(looks)
+        edges = self.edges_at(frequencies_ghz, cancel_check) if edges is None else edges
         coated = None
         if impedance is not None:
             coatings = np.atleast_2d(np.broadcast_to(
@@ -1034,9 +1082,9 @@ class MeshBody:
             impedance = np.concatenate([
                 np.zeros((1, len(k)), complex), coated_skin.bounded(coatings)])
             coated = impedance, {(one, two): coated_skin.CoatedEdges(
-                self._edge_angle[(self._edge_skins == (one, two)).all(axis=1)],
+                edges.angle[(edges.skins == (one, two)).all(axis=1)],
                 impedance[[one, two]], cancel_check)
-                for one, two in np.unique(self._edge_skins, axis=0).tolist() if one}
+                for one, two in np.unique(edges.skins, axis=0).tolist() if one}
         starts = range(0, len(looks), looks_at_once)
         kept = []
 
@@ -1047,12 +1095,12 @@ class MeshBody:
             if report is not None:
                 report(len(kept), len(starts))
 
-        share(_Looks(self, looks, vertical, horizontal, k, coated, looks_at_once), starts,
+        share(_Looks(self, looks, vertical, horizontal, k, coated, looks_at_once, edges), starts,
               fresh_cpu_budget(interactive=True) if workers is None else int(workers),
               keep, cancel_check)
         return result
 
-    def _some(self, looks, k, vertical, horizontal, coated, cancel_check):
+    def _some(self, looks, k, vertical, horizontal, coated, edges, cancel_check):
         count = len(looks)
         faced = looks @ self._normals.T
         lit = faced > 0.0
@@ -1065,22 +1113,25 @@ class MeshBody:
             self._traced[columns], looks[rows], self._occluder.bias, cancel_check)
         lit[:, hidden] &= wanted[:, self._group[hidden]]
 
+        # Into the first face, away from the edge.
+        up = edges.faces[:, 0]
+        into = np.cross(up, edges.along)
         # Angle of each look around each edge, from its first face. Less than none is behind that face.
-        across = np.mod(np.arctan2(looks @ self._edge_up.T, looks @ self._edge_in.T), 2 * math.pi)
-        across = np.where(across > math.pi + 0.5 * self._edge_angle, across - 2 * math.pi, across)
-        above = np.stack([across, self._edge_angle - across])           # each of its two faces
-        counted = np.clip(0.5 + 0.5 * above / self._edge_doubt.T[:, None], 0.0, 1.0).prod(axis=0)
-        across = np.clip(across, 0.0, self._edge_angle)
-        rows, columns = np.nonzero((counted > 0.0) & ~self._edge_free)
+        across = np.mod(np.arctan2(looks @ up.T, looks @ into.T), 2 * math.pi)
+        across = np.where(across > math.pi + 0.5 * edges.angle, across - 2 * math.pi, across)
+        above = np.stack([across, edges.angle - across])           # each of its two faces
+        counted = np.clip(0.5 + 0.5 * above / edges.doubt.T[:, None], 0.0, 1.0).prod(axis=0)
+        across = np.clip(across, 0.0, edges.angle)
+        rows, columns = np.nonzero((counted > 0.0) & ~edges.free)
         side = np.argmin(above[:, rows, columns], axis=0)
-        near, face = above[side, rows, columns], self._edge_faces[columns, side]
+        near, face = above[side, rows, columns], edges.faces[columns, side]
         # The ray to the radar goes out over the nearer face, or along it at least.
         counted[rows, columns] *= self._occluder._rays_clear(
-            self._edge_seen_from[columns] + self._edge_clear[columns, side, None] * face,
+            edges.seen_from[columns] + edges.clear[columns, side, None] * face,
             looks[rows] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face,
             self._occluder.bias, cancel_check)
         reach = counted > 0.0
-        counted *= self._edge_length
+        counted *= edges.length
 
         field = np.zeros((count, len(k), 3), complex)
         most, left = np.ones(count, int), np.zeros(count)
@@ -1088,17 +1139,17 @@ class MeshBody:
             pieces = np.flatnonzero(lit[row])
             path = 2.0 * (self._corners[pieces] @ look)
             weight = faced[row, pieces]
-            edges = np.flatnonzero(reach[row])
-            along_v = self._edge_along[edges] @ vertical[row]
-            along_h = self._edge_along[edges] @ horizontal[row]
-            slant = self._edge_along[edges] @ look
+            seen = np.flatnonzero(reach[row])
+            along_v = edges.along[seen] @ vertical[row]
+            along_h = edges.along[seen] @ horizontal[row]
+            slant = edges.along[seen] @ look
             transverse = np.maximum(1.0 - slant * slant, 1e-9)
-            electric, magnetic = _fringe(self._edge_angle[edges], across[row, edges])
+            electric, magnetic = _fringe(edges.angle[seen], across[row, seen])
             strength = np.stack([
                 electric * along_v ** 2 - magnetic * along_h ** 2,
                 electric * along_h ** 2 - magnetic * along_v ** 2,
                 (electric + magnetic) * along_v * along_h,
-            ]) * counted[row, edges] / transverse
+            ]) * counted[row, seen] / transverse
             impedance = None
             if coated is not None:
                 impedance, tables = coated
@@ -1108,13 +1159,13 @@ class MeshBody:
                     self._normals[pieces], look, vertical[row], horizontal[row])
                 every = np.repeat(strength.T[:, None], len(k), axis=1).astype(complex)
                 for pair, table in tables.items():
-                    some = np.flatnonzero((self._edge_skins[edges] == pair).all(axis=1))
-                    at = edges[some]
+                    some = np.flatnonzero((edges.skins[seen] == pair).all(axis=1))
+                    at = seen[some]
                     every[some] = table.strength(
-                        self._edge_angle[at], across[row, at], slant[some], self._edge_faces[at],
-                        self._edge_along[at], look, vertical[row], horizontal[row]
+                        edges.angle[at], across[row, at], slant[some], edges.faces[at],
+                        edges.along[at], look, vertical[row], horizontal[row]
                     ) * counted[row, at, None, None]
-            edge_path = 2.0 * (self._edge_middle[edges] @ look)
+            edge_path = 2.0 * (edges.middle[seen] @ look)
             for column, wavenumber in enumerate(k):
                 _stop_if(cancel_check)
                 returned = weight * _phase_integral(*(wavenumber * path.T))
@@ -1125,9 +1176,11 @@ class MeshBody:
                     strength = every[:, column].T
                     field[row, column] = [scale * np.sum(returned * share) for share in (
                         coated_skin.facet_return(impedance[skin, column], cosine, *sides))]
-                phase = (np.exp(1j * wavenumber * edge_path)
-                         * np.sinc(wavenumber * slant * self._edge_length[edges] / math.pi))
-                field[row, column] += strength @ phase / (2.0 * math.pi)
+                part = edges.share[seen, column]
+                some = part != 0.0
+                phase = (np.exp(1j * wavenumber * edge_path[some]) * part[some]
+                         * np.sinc(wavenumber * slant[some] * edges.length[seen[some]] / math.pi))
+                field[row, column] += strength[:, some] @ phase / (2.0 * math.pi)
             if self._bounces is not None:
                 more, most[row], rest = self._bounces.field(
                     look, k, vertical[row], horizontal[row], cancel_check, impedance)

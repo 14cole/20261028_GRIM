@@ -54,6 +54,87 @@ another one in its plane beside it lies in the skin, as in the strips of a tube 
 lean. The edge takes the direction of the skin, fades in within a third of the lean, and is not hidden by
 the skin ahead that rises over its middle.
 
+A rounding much smaller than the wavelength is an edge to the radar as well: the front of a thin fin, the lip
+of a duct, a fillet. Physical optics misses it when it is meshed finely, because no two triangles of it
+meet at an angle. `small_roundings.py` finds it in any number of steps. Each bend of such a rounding gets
+its share of one edge: the one that joins the skin 0.1 wavelengths before the bend with the skin as far
+behind it, measured along the skin and square to the rounding (`JOINED` = 0.2 for both sides). The
+faces of that edge have the directions of the skin at these two places. It lies in the middle of the bends
+between them, out at the tip of the rounding. Its strength is the angle of the bend over that of all bends
+between the two places. So a rounding shorter than that is one edge in all. Along a larger one, edges with
+less bend each follow each other. They count in full up to a radius of 0.3 wavelengths, and not at all from
+0.5 on, where physical optics is enough. The radius comes from the turns of all triangle sides around a bend.
+In a rounding of few steps, bends of up to 70 degrees that are edges by themselves are joined the same way.
+Edges are found for wavelengths that lie a factor of `sqrt(2)` apart, and those between share them. A
+frequency gives the same alone as in a run, and nothing jumps where the rule begins or ends.
+
+What counts as such a rounding:
+
+- It ends in flat skin on both sides. Within 8 radii there is a stretch, one radius long, that bends by
+  less than a tenth of what the rounding does over that length, and it counts in part up to a quarter. The
+  skin of a tube and the tip of a nose go on bending, and have no such edge. Neither has a ball.
+  Near the end of a swept wing, the way across its front runs off the wing before that. The rounding is
+  then taken for what it is a little further along.
+- It bends outward, by more than 12 degrees in all, and counts in full from 24 degrees on. A fillet at the root
+  of a fin has no edge. Less is what the uneven triangles of a mesh do.
+- It does not cross the border of a coating. Under one, it gets the edge of the coated skin.
+- A bend of more than 70 degrees, as at a square-cut end, stays an edge of its own.
+
+Beside a rounding, the direction of a wall is that of the way along it, from the last bend of the rounding to
+where the joined skin ends. A single triangle there can lean from the wall by several degrees.
+Pieces of edge that lie within about 1/24 wavelength and have nearly the same faces are taken as one. Those that
+reach a wall are kept apart from those that end within the rounding: the mean of both would lean from the wall
+by a few tenths of a degree, and a look along the wall would miss the edge.
+Whether another part hides the edge, a ray tells as for a drawn one. It starts above what the triangles beside
+the edge bulge, or irregular ones would hide a rim from a look along the body.
+
+Average level less that of GHOST's 2-D solver, for the half-round front of a long fin 12 in deep, bare metal,
+0 to 60 degrees off its plane, with the field along the edge (HH), and share of looks within 3 dB. The rounding
+has 3 to 48 steps:
+
+| Radius, wavelengths | Without the rule, 6 to 48 steps | With it, 3 to 48 steps |
+| --- | --- | --- |
+| 0.02 | -9.9 dB, 0% | -0.6 to -0.4 dB, 100% |
+| 0.06 | -5.8 dB, 0% | -0.7 to -0.3 dB, 100% |
+| 0.12 | -2.6 dB, 68 to 77% | -0.7 to -0.5 dB, 100% |
+| 0.2 | -0.8 dB, 100% | -0.6 to +0.5 dB, 100% |
+| 0.3 | -0.2 to -0.1 dB, 100% | -0.3 to +0.2 dB, 100% |
+
+With the field across the edge (VV) the wave that runs over the fin to its rear and back matters more, and
+the rule does not help: the average is -3.5 to +4.0 dB off, and -1.6 to +2.5 dB without it.
+
+The same for a fillet on the rear rim of a body 96 in long and 8 in wide, against `solve_monostatic_rcs_bor`,
+0 to 3 degrees from the nose, PO alone, HH / VV:
+
+| Radius, wavelengths | Without the rule | With it |
+| --- | --- | --- |
+| 0.01 to 0.03 | -31 to -28 dB | -2.7 to -1.1 dB |
+| 0.06 | -28 to -27 dB | -1.5 to +0.2 dB |
+| 0.13 | -26 to -16 dB | -0.6 to +4.3 dB |
+| 0.19 | -24 to -11 dB | +3.1 to +9.4 dB |
+| 0.25 | -29 to -26 dB | -7.8 to +0.5 dB |
+| 0.38 | -27 to -26 dB | -27 to -17 dB |
+
+The number of steps matters little: from 0.03 to 0.17 wavelengths and up to 3 degrees from the nose, 5 to 48
+steps agree within 1.5 dB at every frequency tried, and within 0.5 dB on average.
+
+Between about 0.13 and 0.4 wavelengths a fillet there is neither an edge nor smooth, and physical optics is
+several dB off with the rule or without. At 0.38 wavelengths the rule makes HH worse from 10 to 30 degrees from
+the nose, -15 to -10 dB instead of -9 to -7 dB. With the round body solved by GHOST, the rim is right at every
+radius.
+
+A mesh can be too rough for the rule. Where the flat faces of irregular triangles cut more than about a quarter
+of one step of the fillet into the curve of the body, the bends of the fillet drown in those of the mesh, and the
+rim stays up to 8 dB too low, as without the rule. For a fillet of 1 mm on a tube 10 cm wide this is so with fewer
+than 40 triangles around in 3 steps, 60 in 6 and 100 in 12. With more of them, regular and irregular meshes agree
+within about 1 dB straight from the front at 1 to 6 GHz.
+
+A crease of 10 to 30 degrees at the other end of a flat side that touches a rounding in few steps is taken for a
+part of that rounding, and is then no edge. This is so when the half-round front of a fin has up to 360 / angle
+steps, 25 for 14 degrees. For a swept fin 0.25 in thick with a bevel of 14 degrees at its rear, VV near the nose
+then differs by up to 14 dB at 3 GHz from that of a finer mesh. With a bevel of 32 degrees, 3 to 48 steps agree
+within 0.6 dB in both polarizations, wherever the fin returns more than -40 dBsm.
+
 Reflections are followed until the ray leaves the body, or up to a number that the user
 chooses. What is still inside after `MAX_BOUNCES` = 50 is given up. The result holds a
 warning when more than 1% of the lit cross-section would go on to another reflection at some

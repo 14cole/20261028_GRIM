@@ -105,13 +105,16 @@ class MeshSurvey(Survey):
         return self._held or self._stop.is_set()
 
     def _try_looks(self):
+        edges = None
         for once in (False, True):
             for coated in (False, True):
                 if self._stopped():
                     return
                 if (coated, once) not in self.speeds:
+                    edges = edges or estimate_advice.tried_edges(self._shape, self._stopped)
                     speed = estimate_advice.measured_speed(
-                        self._shape, coated=coated, bounces=1 if once else None, cancel_check=self._stopped)
+                        self._shape, coated=coated, bounces=1 if once else None, edges=edges,
+                        cancel_check=self._stopped)
                     self.speeds = {**self.speeds, (coated, once): speed}
         self._shape = None
 
