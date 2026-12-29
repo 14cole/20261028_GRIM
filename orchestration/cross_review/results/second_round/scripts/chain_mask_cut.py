@@ -1,0 +1,28 @@
+from win import *
+out = Path('out_mask').resolve(); out.mkdir(parents=True, exist_ok=True)
+rows = load(FILES/'vehicle.grim')
+W.python_recorder.clear()
+W._show_isar_workspace(); pick(0, pols='VV', el=0.)
+W.btn_isar_image.click(); wait()
+W._show_mask_cut(); panel = W._mask_cut_panel
+p.pump(lambda: not panel.runner.busy, what='mask source'); wait()
+h = W._isar_meshes[0]._grim_image_record; print('units', h.x_unit, 'x', h.x[[0, -1]], 'y', h.y[[0, -1]], panel.message.text()[:200])
+panel.shape.setCurrentText('Rectangle'); panel.operation.setCurrentIndex(0); p.pump()
+class E:
+    def __init__(s, x, y): s.xdata, s.ydata = x, y
+panel._rectangle(E(.05/.0254, -.62/.0254), E(.35/.0254, -.30/.0254)); p.pump()
+print('vertices', panel.vertices, panel.finish.isEnabled())
+print('the panel says', panel.message.text()[:200]); panel.finish.click(); p.pump(lambda: W.table.rowCount() > 1 and not panel.runner.busy, what='cut'); wait()
+print(names(), say()[:200])
+print('----- script after the cut'); print(W.python_recorder.script.split('raise\n')[-1])
+r = 1; d = ds(1); a = list(ds(0).azimuths).index(0.)
+print('level at 10 GHz, az 0 of the vehicle', 10*np.log10(ds(0).power[a, 0, 20, list(ds(0).polarizations).index('VV')]), 'of the cut', d.power.shape, 10*np.log10(d.power[list(d.azimuths).index(0.) if 0. in list(d.azimuths) else len(d.azimuths)//2, 0, len(d.frequencies)//2, 0]))
+sm = W.table.selectionModel(); sm.clearSelection(); W.table.selectRow(1); p.pump()
+target = out/'near_part.grim'; target.unlink(missing_ok=True)
+p.files.append(str(target)); W.btn_dataset_save.click(); p.pump(lambda: target.exists(), what='saving'); wait()
+print(names(), say()[:200])
+print('----- script after Save'); print(W.python_recorder.script.split('raise\n')[-1])
+W._plot_azimuth_rect(); wait()
+print('----- script after an azimuth plot'); print(W.python_recorder.script.split('raise\n')[-1][:3000])
+(out/'recorded.py').write_text(W.python_recorder.script)
+done()
