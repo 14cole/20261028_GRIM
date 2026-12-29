@@ -1,0 +1,13 @@
+B_uncached magnetic time 15.65406733599957 ghost ('real', 9.80268002199955)
+A_seed dielectric time 10.684617947999868 ghost ('real', 7.065328939999745)
+B_reuse magnetic time 7.49286921500061 ghost ('cached', 0.0006397930001185159)
+B only speedup 2.089195325158 amortized two variants 1.4489728446960888 max difference m 0.0 levels 0.0 max material change m 0.04301359700231198
+bitwise True
+C_new_nose magnetic time 42.86898418100009 ghost ('real', 30.7968494200004)
+changed nose cache miss, max m against B 0.043134643543228
+frequency miss True
+angle miss True
+drawing miss True
+resolution miss True
+units miss True
+version miss True

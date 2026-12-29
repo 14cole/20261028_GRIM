@@ -1,0 +1,13 @@
+seed dielectric time 38.24000034399978 ghost ('real', 26.6650905460001)
+variant0 magnetic time 33.32501490499999 ghost ('real', 18.580102601000362)
+miss max error 0.0 CPU 17.885156619
+variant1 magnetic time 11.026301639999474 ghost ('cached', 0.0006860109997433028)
+hit max error 0.0 CPU 5.872733489000005
+variant2 magnetic time 19.10078411199993 ghost ('cached', 0.0010724209996624268)
+hit max error 0.0 CPU 8.215292457000004
+variant3 magnetic time 40.11914868799977 ghost ('real', 26.995904958999745)
+miss max error 0.0 CPU 18.256667986999993
+variant4 magnetic time 16.834975026000393 ghost ('cached', 0.011118967000584234)
+hit max error 0.0 CPU 7.2644580959999985
+variant5 magnetic time 62.853549028001 ghost ('real', 36.27135948099931)
+miss max error 0.0 CPU 25.852678089999998

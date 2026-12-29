@@ -1,0 +1,10 @@
+alias,expected,current,current_delta,current_assembly_valid,prototype,prototype_delta,prototype_assembly_valid
+meters,meters,meters,0.0,True,meters,0.0,True
+m,meters,inches,-63.8066513,False,meters,0.0,True
+mm,millimeters,inches,56.1933487,False,millimeters,0.0,True
+millimeters,millimeters,millimeters,0.0,True,millimeters,0.0,True
+inches,inches,inches,0.0,True,inches,0.0,True
+in,inches,inches,0.0,False,inches,0.0,True
+inch,inches,inches,0.0,False,inches,0.0,True
+ft,feet,inches,-43.1672498,False,feet,0.0,True
+feet,feet,feet,0.0,True,feet,0.0,True

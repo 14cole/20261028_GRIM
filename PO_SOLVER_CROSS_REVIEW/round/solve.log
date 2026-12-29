@@ -1,0 +1,39 @@
+short 130560
+short whole 0.9225342160007131
+po 10.340817927999524
+short find 9.84665605400005
+short whole 0.8113658870006475
+short sub 0.22651873899940256
+short ghost 19.65128674600055
+hybrid 40.91115798499959
+{'triangles': 130560, 'tag': 'short', 'whole': 0.8113658870006475, 'po_wall': 10.340817927999524, 'po_warnings': ['The body is only 0.8 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.'], 'find': 9.84665605400005, 'sub': 0.22651873899940256, 'ghost': 19.65128674600055, 'sides': 256, 'axis': [0.0, 0.0, 1.0], 'drawn': 0, 'shown': 0.9999665343517153, 'hybrid_wall': 40.91115798499959, 'hybrid_warnings': ['The body is only 0.8 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.'], 'rss_kib': 771976}
+po repeat 0.0
+po max 14.893767175193876 mae 2.288998176642575 p95 7.75561201270127 gt3 18 max phase 166.84930572947889
+hybrid max 0.38888195265709413 mae 0.02852901667481619 p95 0.06255062286135792 gt3 0 max phase 1.561563691405515
+ghost max 0.39599809900585115 mae 0.031852564832294886 p95 0.06340388324823444 gt3 0 max phase 1.571940324509992
+coated 130560
+coated whole 1.2930942250004591
+po 9.376735361000101
+coated find 14.042700955000328
+coated whole 1.850357401999645
+coated sub 0.2616511670003092
+coated ghost 66.38699526900018
+hybrid 94.07791233399985
+{'triangles': 130560, 'tag': 'coated', 'whole': 1.850357401999645, 'po_wall': 9.376735361000101, 'po_warnings': ['The body is only 0.8 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.'], 'find': 14.042700955000328, 'sub': 0.2616511670003092, 'ghost': 66.38699526900018, 'sides': 256, 'axis': [0.0, 0.0, 1.0], 'drawn': 0, 'shown': 0.9999665343517153, 'hybrid_wall': 94.07791233399985, 'hybrid_warnings': ['The body is only 0.8 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.'], 'rss_kib': 914516}
+po repeat 0.0
+po max 14.935053987300186 mae 2.895000365157302 p95 10.017855271876853 gt3 23 max phase 118.54338268777087
+hybrid max 0.10661306073397725 mae 0.013797196471818736 p95 0.03599798165803314 gt3 0 max phase 2.2683883119909583
+ghost max 0.10791157011702524 mae 0.015427724325559219 p95 0.03975479196823775 gt3 0 max phase 2.3004155055747564
+long 73536
+long whole 1.96591180500036
+po 23.152679871000146
+long find 13.837151360999997
+long whole 1.4421826340003463
+long sub 0.21837931499976548
+long ghost 106.11246456199933
+hybrid 135.60330338599942
+{'triangles': 73536, 'tag': 'long', 'whole': 1.4421826340003463, 'po_wall': 23.152679871000146, 'po_warnings': [], 'find': 13.837151360999997, 'sub': 0.21837931499976548, 'ghost': 106.11246456199933, 'sides': 96, 'axis': [0.0, 0.0, 1.0], 'drawn': 0, 'shown': 0.9998036822493308, 'hybrid_wall': 135.60330338599942, 'hybrid_warnings': [], 'rss_kib': 1167060}
+po repeat 0.0
+po max 10.62388465853137 mae 1.710005454215736 p95 5.6907175690532075 gt3 8 max phase 54.07328902074421
+hybrid max 0.27865002433296837 mae 0.023332756686690298 p95 0.0586456553613397 gt3 0 max phase 1.38033430017361
+ghost max 0.2953044109210019 mae 0.02374582716355626 p95 0.06003453930530611 gt3 0 max phase 1.3798157798277049

@@ -1,0 +1,6 @@
+h 0.001 open parts 0 step heights [0.001] rungs (3, 17)
+as-is problem 'could not broadcast input array from shape (17,) into shape (1,)' available modes 0 surface 44
+UI 'The mesh cannot be used. could not broadcast input array from shape (17,) into shape (1,)' size '' settings accepted True
+aligned problem '' available modes 4 surface 44
+UI '' size '0.102 × 1 × 0.102 m' settings accepted True
+direct one-frequency solve VV dBsm 21.056690028513966

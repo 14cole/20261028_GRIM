@@ -1,0 +1,15 @@
+patches 0 facets 12 area 0.245 cap 0.06 unpaired edges 0
+warnings ['The body is only 1 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']
+patches 1 facets 11 area 0.21500000000000002 cap 0.03 unpaired edges 3
+warnings ['The body is only 1 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.', 'The mesh has holes. Only the outer side of its triangles returns anything, and the radar can see through the holes. A closed mesh is safer.']
+patches 2 facets 12 area 0.24500000000000002 cap 0.06 unpaired edges 0
+warnings ['The body is only 1 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']
+f_GHz pol plain_dBsm one_dBsm two_dBsm one_minus_plain two_minus_plain
+1 VV -3.827911 -11.009571 -3.827904 -7.18166 8e-06
+1 HH -4.482384 -12.238999 -4.482384 -7.756615 -0.0
+3 VV 6.611683 0.633537 6.611684 -5.978146 2e-06
+3 HH 6.59186 0.629763 6.591861 -5.962096 1e-06
+6 VV 12.586605 6.568953 12.586605 -6.017652 0.0
+6 HH 12.588529 6.581805 12.588529 -6.006724 -0.0
+10 VV 17.111671 11.181421 17.111671 -5.93025 0.0
+10 HH 17.154342 11.267676 17.154342 -5.886666 0.0

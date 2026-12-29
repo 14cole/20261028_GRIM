@@ -1,0 +1,10 @@
+Absolute and paired tables checked 6048 5616
+co-pol pooled 1 all 1085 656
+co-pol pooled 1 hyb 1085 498
+co-pol pooled 3 all 780 344
+co-pol pooled 3 hyb 780 277
+example all -13.822479952293431
+example hyb -13.066034611868467
+component closure complex m 1 1.1102230246251565e-16
+agreement with mode harness 0.0
+component closure complex m 2 1.1102230246251565e-16

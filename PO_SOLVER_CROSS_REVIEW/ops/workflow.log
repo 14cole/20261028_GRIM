@@ -1,0 +1,16 @@
+Unit cases 9 see units.csv
+Assembly handed off changed mesh 1 True verified lookup None
+Saved and replacement at 10 GHz, VV 17.01870958933528 23.039309502614906
+Cut 1 cut2 visible ['cut1'] current ('cut2',) guarded ()
+Cut 2 cut2 visible ['cut2'] current ('cut2',) guarded ('cut2',)
+Queue normal edit skin.csv
+Queue preserved timestamp '' hash mismatch True
+First vs queued 12.294388933937539 -1.8902635561097028
+Publish current ['out.grim', 'out.grim'] [2.0]
+Publish exclusive ['out.grim', 'out_2.grim'] [1.0, 2.0]
+Block collision ('fin (1)', 'fin (2)', 'fin (1)') {'fin (1)': 0.33333333333333326, 'fin (2)': 0.3333333333333334}
+Assignment ['fin (1)', 'fin (2)'] [True, False, True]
+Actual coated share 0.666667 fin (1): example -4.564915331617209
+Single coated share 0.3333333333333333 1.455684581662411
+Validation reuse False calls 32 median ms 183.59362900000065 sd 53.703466346487026
+Validation reuse True calls 1 median ms 4.313957000000812 sd 14.252234166571606

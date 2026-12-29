@@ -1,0 +1,25 @@
+{
+  "triangles": 130560,
+  "tag": "coated",
+  "whole": 1.850357401999645,
+  "po_wall": 9.376735361000101,
+  "po_warnings": [
+    "The body is only 0.8 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+  ],
+  "find": 14.042700955000328,
+  "sub": 0.2616511670003092,
+  "ghost": 66.38699526900018,
+  "sides": 256,
+  "axis": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "drawn": 0,
+  "shown": 0.9999665343517153,
+  "hybrid_wall": 94.07791233399985,
+  "hybrid_warnings": [
+    "The body is only 0.8 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+  ],
+  "rss_kib": 914516
+}

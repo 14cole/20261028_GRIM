@@ -1,0 +1,18 @@
+patches 0 facets 12 area 0.245 cap 0.06 unpaired edges 0
+warnings ['The body is only 1 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']
+shell [6 7 8]
+patches 1 facets 12 area 0.24500000000000002 cap 0.06 unpaired edges 0
+warnings ['The body is only 1 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']
+largest absolute level change, dB 3.834788217194074e-06
+shell [5 7 8]
+patches 1 facets 12 area 0.24500000000000002 cap 0.06 unpaired edges 0
+warnings ['The body is only 1 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']
+largest absolute level change, dB 3.7636586056599697e-06
+shell [5 6 8]
+patches 1 facets 12 area 0.24500000000000002 cap 0.06 unpaired edges 0
+warnings ['The body is only 1 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']
+largest absolute level change, dB 3.7636586056599697e-06
+shell [5 6 7]
+patches 1 facets 12 area 0.24500000000000002 cap 0.06 unpaired edges 0
+warnings ['The body is only 1 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']
+largest absolute level change, dB 3.834788217194074e-06
