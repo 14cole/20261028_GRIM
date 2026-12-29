@@ -383,7 +383,7 @@ F = F_estimate(whole mesh) - F_estimate(round body) + F_BoR(round body)
 ```
 
 `round_body.py` finds that body in the mesh. Lines that the normals of most of the skin meet are
-tried as its axis. 29 cuts along the axis, at odd angles so that some pass between the fins, each give
+tried as its axis. One within 0.00005 of the body size of an axis of the mesh is that axis. 29 cuts along the axis, at odd angles so that some pass between the fins, each give
 an outline from one end of the axis to the other. The one whose surface shows the most in the mesh is
 taken: a corner within 0.001 of the body size of it is on the body, and at least 60% of its surface must
 be there. Fins hide only their feet. If other round solids lie outside that outline on the same axis, the

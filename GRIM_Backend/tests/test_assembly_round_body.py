@@ -168,6 +168,20 @@ class Finding(unittest.TestCase):
                 drawn = 0 if len(solids) == 1 and name != "sleeve over a joint" else sum(map(len, solids))
                 np.testing.assert_array_equal(body.drawn, np.arange(drawn))
 
+    def test_a_body_a_little_beside_an_axis_of_the_mesh(self):
+        """Its own axis counts there, and not the one of the mesh beside it."""
+        mesh = np.concatenate([round_mesh(OUTLINE, 48), fins()])
+        for beside, tilt in ((1e-4, 0.0), (5e-4, 0.0), (1.5e-3, 0.0), (0.0, 0.05), (4e-3, 0.2)):
+            turned = Rotation.from_euler("x", tilt, degrees=True).as_matrix()
+            place = 0.5 * beside * np.array([0.8, 0.6, 0.0])
+            with self.subTest(beside=beside, tilt=tilt):
+                body = find_round_body((mesh @ turned.T + place).astype(np.float32).astype(float))
+                self.assertGreater(body.shown, 0.98)
+                np.testing.assert_allclose(np.cross(body.axis, body.foot - place), 0.0, atol=1e-5)
+                np.testing.assert_allclose(body.axis, turned[:, 2], atol=1e-5)
+                away, _ = round_body._nearest_piece(body.outline, OUTLINE)
+                self.assertLess(away.max(), 3e-4)
+
     def test_other_shapes_have_none(self):
         rng = np.random.default_rng(3)
         ribbon = round_mesh(OUTLINE, 48) * [1.6, 1.0, 1.0]
