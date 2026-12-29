@@ -25,9 +25,11 @@ def price(kind,diameter,backend):
 
 
 if __name__=='__main__':
-    with open('forecasts.csv','w') as out:
+    import sys
+    selected=sys.argv[1:] or ['pec','dielectric','coated']
+    with open('forecasts.csv','a' if sys.argv[1:] else 'w') as out:
         writer=None
-        for kind in ('pec','dielectric','coated'):
+        for kind in selected:
             for mode in ('dense','compressed'):
                 lo,hi=0.,None
                 for step in range(22):
@@ -35,12 +37,12 @@ if __name__=='__main__':
                     row=price(kind,d,mode)
                     if writer is None:
                         writer=csv.DictWriter(out,fieldnames=row.keys(),lineterminator='\n')
-                        writer.writeheader()
+                        if not sys.argv[1:]: writer.writeheader()
                     writer.writerow(row)
                     out.flush()
                     if row['within12']:
                         lo=d
                     else:
                         hi=d
-                    if (hi is not None and hi-lo<=.25) or lo>=128: break
+                    if (hi is not None and hi-lo<=(4 if mode=="compressed" else .25)) or lo>=128: break
                 print(kind,mode,lo,hi,flush=True)

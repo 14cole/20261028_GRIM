@@ -1,0 +1,2 @@
+preview 1.0142744768 128
+{"mode": "small", "chords": 64, "start_mib": 88.75, "peak_mib": 202.33203125, "forecast_gib": 0.9446167171001435, "held_gib": 0.028195559978485107, "elements": 128, "modes_cap": 18, "peak_field_pct": 0.16358838970341455, "max_abs_dB": 0.0007489049500549404, "stages": [[151.91796875, "Base mesh: 5.72561 GHz: mode 0/18"], [200.70703125, "Certified mesh: 5.72561 GHz: mode 0/18"], [202.08203125, "Certified mesh: 5.72561 GHz: mode 1/18"]]}
