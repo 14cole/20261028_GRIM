@@ -1,0 +1,11 @@
+## Replaying the prior review
+
+In a fresh review root, put the prior branch archive at commit f41f4a9fc4ca7f343f068f26cb27e107be405b9e in first/ and keep grim.zip and the extracted snapshot from the current review. Do not use a checkout as a scratch folder. Run each driver below with venv/bin/python.
+
+1. `proto/first_run.py` copies first/ to out/first and resolves its src symlink to the unmodified snapshot. It runs every named comparison in the old README, with the prior prerequisites ordered. In the recorded run, selectors had an initial 125-second timeout. For a long rerun, set the timeout argument default to None in the driver or use the repeat driver below. Check exit statuses and output under out/first/out. A selector returning zero can still describe a difference.
+2. `proto/first_compat.py` reruns handoff and H against the already exported data. Handoff now tests the old straight-line zero using endpoints because refinement inserted an open-circuit row. H checks that declining attachment after an on-disk change leaves no copied file. Its later “restored attachment” diagnostic runs after the GeometryTab listener was disconnected. Do not infer transfer success or failure from that diagnostic.
+3. `proto/first_repeat.py` repeats the fiber selector without a timeout. The four ceiling values run separately with the same 24 seeds each. Pass other selector names on the command line to rerun those without the initial cutoff.
+4. `proto/first_short.py` is an optional Linux duplication of individual comparisons in separate forked workers with shared imports and a separate scratch directory. Only run with single-thread BLAS. 
+5. `proto/first_mut.py` runs the archived mutation scripts in a second isolated copy under out/first_mut. Printed fault paths intentionally point inside that copy. The two old scripts have their own timeouts. Inspect each log for actual detection including missing source patterns and outdated harness assumptions. `proto/first_units.py` repeats the archived inch change against the newer absolute-units test omitted from that mutation script.
+
+The previous make.py generated expectations. We used its already committed inputs. No regenerated answer replaces a prior expected value.
