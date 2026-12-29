@@ -1309,7 +1309,10 @@ HH plots in the same report instead of requiring a second export:
 The statistical types support preview, PowerPoint export, PNG export, dataset
 styles, and saved recipes. Configure them directly in PPT; **Use current
 Plotting setup** continues to transfer ordinary angular/frequency cuts because
-Plotting distributions can use different pooled populations and weighting.
+Plotting distributions can use different pooled populations and weighting. A
+report draws every azimuth or elevation between the first and the last one, so a
+sweep with some left out in between isn't transferred. **Add Plotting figure**
+keeps such gaps.
 
 Selected datasets are overlaid within each plot. GRIM uses exact common fixed
 axes without coordinate interpolation or extrapolation. Report magnitude

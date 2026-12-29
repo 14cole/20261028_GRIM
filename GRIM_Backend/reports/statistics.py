@@ -227,7 +227,8 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
                         draw_style="steps-pre" if kind == "exceedance" else "steps-post",
                         sample_count=int(curve["population"]["counts"]["valid"])))
             frequency_ghz = cuts._convert_frequencies([frequency], available.frequency_unit, "GHz")[0]
-            title = f"{frequency_ghz:g} GHz | Elevation {elevation_deg:g} deg | {pol}"
+            title = (f"{cuts._format_value(frequency_ghz)} GHz | "
+                     f"Elevation {cuts._format_value(elevation_deg)} deg | {pol}")
             # The population is not visible on a level axis, so state it.
             note = [f"{directions} common azimuths, {covered}."]
             if has_zero:
