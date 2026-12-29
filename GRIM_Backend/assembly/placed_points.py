@@ -116,7 +116,8 @@ def lay_points(found, skin, *, scale, limit, onto_surface=False) -> LaidPoints:
         else:
             off = np.copysign(distance, np.einsum("ij,ij->i", away, facing))
         if not np.all(given):
-            outward[~given] = skin.outward(points[~given], limit=limit)
+            tips = skin.at_tips(points[~given], limit=limit)
+            outward[~given] = np.where(np.isnan(tips), skin.outward(points[~given], limit=limit), tips)
     elif not np.all(given):
         raise ValueError("Choose the body's surface mesh first: the part gets its outward direction from it. "
                          "Or add the columns nx, ny, nz to the CSV.")

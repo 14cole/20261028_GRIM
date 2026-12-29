@@ -23,7 +23,7 @@ from .model import (
     _resolved_user_path,
 )
 from .recipe import save_vehicle, saved_files, with_other_paths
-from .values import is_there
+from .values import is_there, writing
 
 BODY, LOOSE = "Body", "Parts"
 # Names that Windows keeps for itself, also with a dot and more after them, such as "Aux. panels".
@@ -50,7 +50,8 @@ def _free(name, used, end=""):
 def _copy(source, target):
     """Copy a file with its date. A copy of a file that can only be read can be written, and removed again."""
 
-    shutil.copy2(source, target)
+    with writing(target):
+        shutil.copy2(source, target)
     mode = os.stat(target).st_mode
     if not mode & stat.S_IWRITE:
         os.chmod(target, mode | stat.S_IWRITE)

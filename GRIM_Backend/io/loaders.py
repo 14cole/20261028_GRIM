@@ -3,8 +3,10 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
+from datetime import datetime
 import glob
 import os
+import warnings
 
 from GRIM_Backend.datasets.combine import combine_datasets
 from GRIM_Backend.datasets.constants import C0
@@ -67,6 +69,39 @@ def read_SENTRi(path: str) -> RcsGrid:
     """Read a CREATE-RF SENTRi RCS table with its vendor conventions."""
 
     return RcsGrid.read_SENTRi(path)
+
+
+def file_identity(path) -> tuple[int, int] | None:
+    """Size and time of a file, which change when it is replaced. None if there is none."""
+    try:
+        found = os.stat(path)
+    except OSError:
+        return None
+    return found.st_size, found.st_mtime_ns
+
+
+def file_time(modified_ns: int) -> str:
+    return datetime.fromtimestamp(modified_ns / 1e9).isoformat(" ", "milliseconds")
+
+
+def check_source_file(path, *, size, modified_ns, replaced=False) -> None:
+    """Tell when a recorded script gets another file than GRIM had at this step.
+
+    The script goes on with a warning. With ``replaced`` it stops: GRIM saw
+    another file come in under this name, so it did not work on this one.
+    """
+    found = os.stat(path)
+    if (found.st_size, found.st_mtime_ns) == (size, modified_ns):
+        return
+    text = (f"{path} is not the file that GRIM loaded at this step. That one had {size:,} bytes and was "
+            f"from {file_time(modified_ns)}. This one has {found.st_size:,} bytes and is from "
+            f"{file_time(found.st_mtime_ns)}.")
+    if replaced:
+        raise RuntimeError(
+            f"{text} It was replaced while the script was recorded, so the script cannot repeat what GRIM "
+            "showed. Put the earlier file back, or give it a name of its own and use that name here. "
+            "To work on the file as it is now, delete this check.")
+    warnings.warn(f"{text} The script works on the file as it is now.", UserWarning, stacklevel=2)
 
 
 def load_dataset(path: str, *, allow_legacy_pickle=False, max_output_bytes=None,

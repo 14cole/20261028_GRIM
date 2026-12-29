@@ -2232,10 +2232,13 @@ if GUI_AVAILABLE:
             else:
                 checks = self._match_axis_values(values, unit, "frequency", wanted)
                 shown = self._display_axis_values(values, unit, "frequency")
+                # In the datasets' unit, whose tolerance decides what is shared.
+                native = self._display_axis_values((1.0,), unit, "frequency")[0]
+                chosen = tuple(value / native for value in wanted)
                 missing = tuple(
                     value
                     for value, found in zip(
-                        wanted, self._match_axis_values(wanted, "GHz", "frequency", shown)
+                        wanted, self._match_axis_values(chosen, unit, "frequency", shown)
                     )
                     if not found
                 )

@@ -5,6 +5,7 @@ from GRIM_Backend.datasets.result_storage import operation_result_storage
 from GRIM_Backend.io.loaders import (
     SUPPORTED_EXTENSIONS,
     _matching_dataset_paths,
+    check_source_file,
     is_supported_path,
     load_dataset,
     load_flat_csv,

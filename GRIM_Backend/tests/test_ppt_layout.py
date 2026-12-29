@@ -1,4 +1,4 @@
-"""Check that titles stay in their place, that the preview has the slide's shape, and that a held report is explained."""
+"""Check that titles stay in their place, that plots show every sample, that the preview has the slide's shape, and that a held report is explained."""
 import os
 from pathlib import Path
 import tempfile
@@ -9,6 +9,7 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
+from matplotlib import image as plt_image
 from matplotlib.figure import Figure
 from PySide6.QtWidgets import QApplication
 
@@ -51,6 +52,49 @@ class PlotTitleTests(unittest.TestCase):
         self.assertTrue(text.endswith("| HH"), text)
         self.assertGreaterEqual(title.x0, 0)
         self.assertLessEqual(title.x1, width)
+
+
+class LoneSampleTests(unittest.TestCase):
+    """A sample between two gaps has no line to a neighbor."""
+
+    def ink(self, kind, levels, folder):
+        """Draw levels at 0, 30, 60, ... degrees and tell at which of them the picture has the curve's color."""
+        angles = tuple(30.0 * index for index in range(len(levels)))
+        plot = report.PlotSpec(
+            "p", kind, "P", "x", "y", (report.PlotSeries(angles, levels, label="D", color="#0000ff"),),
+            x_limits=(-180.0, 180.0) if kind == "azimuth_polar" else (-10.0, 190.0), y_limits=(-10.0, 30.0),
+            show_legend=False)
+        save, places = Figure.savefig, []
+
+        def measure(figure, *args, **options):
+            save(figure, *args, **options)
+            axes = figure.axes[0]
+            turned = np.deg2rad(angles) if kind == "azimuth_polar" else angles
+            places.extend(axes.transData.transform([(x, y) for x, y in zip(turned, levels)]))
+
+        path = Path(folder) / "plot.png"
+        with patch.object(Figure, "savefig", measure):
+            report.render_plot_png(plot, path, width_points=320, height_points=230)
+        picture = plt_image.imread(path)
+        blue = (picture[..., 2] > 0.8) & (picture[..., 0] < 0.4)
+        return [bool(np.isfinite(y) and blue[(row := round(len(picture) - y)) - 2:row + 3, round(x) - 2:round(x) + 3].any())
+                for x, y in places]
+
+    def test_it_is_drawn_beside_a_line(self):
+        gap = float("nan")
+        with tempfile.TemporaryDirectory() as folder:
+            for kind in ("azimuth_rect", "azimuth_polar"):
+                for levels in ((20.0, gap, 0.0, 0.0, gap, 10.0), (0.0, 0.0, gap, 20.0, gap, 0.0),
+                               (20.0, gap, 10.0, gap, 0.0), (5.0,)):
+                    with self.subTest(kind=kind, levels=levels):
+                        self.assertEqual(self.ink(kind, levels, folder), [value == value for value in levels])
+
+    def test_a_whole_line_has_no_markers(self):
+        drawn = []
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(Figure, "savefig", lambda figure, *args, **options: drawn.extend(figure.axes[0].lines)):
+            report.render_plot_png(a_plot(), Path(folder) / "plot.png", width_points=320, height_points=230)
+        self.assertEqual([line.get_marker() for line in drawn], ["None"])
 
 
 class Placeholder:
@@ -319,6 +363,27 @@ class HeldReportTests(unittest.TestCase):
 
         with patch.object(report.os, "replace", busy):
             report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
+        self.assertEqual(self.output.read_bytes(), b"new report")
+
+    def test_a_file_that_comes_during_the_export_is_kept(self):
+        """Nobody was asked about it, because it wasn't there when the export began."""
+        write = self.write
+
+        def write_and_save(plan, images, output, **options):
+            write(plan, images, output)
+            self.output.write_bytes(b"old report")
+
+        def refuse(source, target):         # Windows, for a file that comes at the last moment
+            self.output.write_bytes(b"old report")
+            raise FileExistsError(17, "File exists")
+
+        for moment, change in (("while the report is written", patch.object(self, "write", write_and_save)),
+                               ("at the last moment", patch.object(report.os, "rename", refuse))):
+            with self.subTest(moment), change:
+                self.output.unlink()
+                self.export(r"report\.pptx was saved by another program during the export.*Export again to replace it")
+        self.output.unlink()
+        report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
         self.assertEqual(self.output.read_bytes(), b"new report")
 
     def test_a_free_report_is_replaced(self):

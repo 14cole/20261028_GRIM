@@ -135,7 +135,7 @@ def _uncovered(queries, low, high):
     return owners[order], begin[order], end[order]
 
 
-def trace_lines(occluder, starts, ends, directions, facing_normals=None,
+def trace_lines(occluder, starts, ends, directions, facing_normals=None, edge_on=None,
                 cancel_check=None, progress_callback=None):
     """Trace every piece from every look; see ``Occluder.visible_lines``."""
     starts, ends = np.asarray(starts, float), np.asarray(ends, float)
@@ -153,11 +153,26 @@ def trace_lines(occluder, starts, ends, directions, facing_normals=None,
     bits, partial = [], []
     for start in range(0, len(directions), block):
         looks = directions[start:start + block]
-        whole = (np.ones((len(looks), len(starts)), dtype=bool) if facing_normals is None
-                 else looks @ np.asarray(facing_normals, float).T > 0.0)
+        if facing_normals is None:
+            whole = np.ones((len(looks), len(starts)), dtype=bool)
+        else:
+            normals = np.asarray(facing_normals, float)
+            rise = looks @ normals.T
+            whole = rise > 0.0
+            if edge_on is not None:
+                height, angle = edge_on
+                level = np.abs(rise) <= np.sin(np.radians(angle))
+                whole |= level
         look, piece = np.nonzero(whole)
+        origins, rays = starts[piece], looks[look]
+        if facing_normals is not None and edge_on is not None:
+            at = np.flatnonzero(level[look, piece])
+            skin = normals[piece[at]]
+            origins[at] += height * skin
+            rays[at] -= rise[look[at], piece[at], None] * skin
+            rays[at] /= np.linalg.norm(rays[at], axis=1)[:, None]
         for query, low, high in occluder.crossings(
-                starts[piece], deltas[piece], looks[look], occluder.bias, 1e-12, cancel_check):
+                origins, deltas[piece], rays, occluder.bias, 1e-12, cancel_check):
             whole[look[query], piece[query]] = False
             if not len(query):
                 continue

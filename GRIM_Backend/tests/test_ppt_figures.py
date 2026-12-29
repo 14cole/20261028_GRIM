@@ -156,6 +156,60 @@ class CopiedFigureTests(FigureCase):
         self.assertIn("Waterfall, was not drawn", self.copied())
 
 
+class SetupTests(FigureCase):
+    """Use current Plotting setup must not bring back what was left out in Plotting."""
+
+    def setUp(self):
+        super().setUp()
+        self.window._plot_async_threshold = 10 ** 9
+        axis = np.arange(0.0, 36.0, 5.0)
+        power = 0.01 * (1.0 + np.random.default_rng(3).random((8, 8, 2, 1)))
+        self.window._add_dataset_row(
+            RcsGrid(axis, axis, [9.0, 10.0], ["VV"], rcs_power=power,
+                    units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
+            "Square", "", file_name="Square.grim")
+        self.settle()
+
+    def transfer(self, mode, left_out):
+        """Draw a sweep without these rows and take it over. Return what both show, or the refusal."""
+        window = self.window
+        swept, fixed = window.list_az, window.list_elev
+        if mode == "elevation_sweep":
+            swept, fixed = fixed, swept
+        self.choose(2, frequencies=[1])
+        for widget, wanted in ((swept, set(range(8)) - set(left_out)), (fixed, {3})):
+            for index in range(widget.count()):
+                widget.item(index).setSelected(index in wanted)
+        window._render_plot_mode(mode)
+        self.settle()
+        line = self.canvas.plot_ax.lines[0]
+        x = np.asarray(line.get_xdata(), dtype=float)[np.isfinite(line.get_ydata())]
+        drawn = np.round(np.rad2deg(x) if mode == "azimuth_polar" else x, 6).tolist()
+        self.assertEqual(drawn, [5.0 * index for index in range(8) if index not in left_out])
+        window.main_tabs.setCurrentWidget(self.report)
+        self.report._show_error("")
+        self.report._use_current_plot_setup()
+        if self.report.last_error:
+            return self.report.last_error
+        self.assertTrue(self.report.build_preview(), self.report.last_error)
+        plot = self.report.preview_plan.slides[0].plots[0].plot
+        return drawn, [x for x in plot.series[0].x if plot.x_limits[0] <= x <= plot.x_limits[1]]
+
+    def test_a_sweep_with_a_hole_is_refused(self):
+        for mode, axis in (("azimuth_rect", "Azimuth"), ("azimuth_polar", "Azimuth"), ("elevation_sweep", "Elevation")):
+            for left_out in ([4], [1, 2], [1, 3, 5]):
+                with self.subTest(mode=mode, left_out=left_out):
+                    self.assertRegex(self.transfer(mode, left_out),
+                                     f"^{axis} reports draw every {axis.lower()} between .*Add Plotting figure")
+
+    def test_whole_sweeps_and_sectors_go_over(self):
+        for mode, left_out in (("azimuth_rect", []), ("azimuth_rect", [0, 1, 7]), ("azimuth_polar", []),
+                               ("elevation_sweep", []), ("elevation_sweep", [0, 6, 7])):
+            with self.subTest(mode=mode, left_out=left_out):
+                drawn, shown = self.transfer(mode, left_out)
+                self.assertEqual(shown, drawn)
+
+
 class FigureDatasetTests(FigureCase):
     """A figure in the deck is marked once a dataset it shows changes, and only then."""
 

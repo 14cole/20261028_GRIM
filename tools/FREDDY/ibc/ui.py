@@ -474,7 +474,7 @@ from .inverse_results import InverseResultsMixin
 from .analysis_workflow import AnalysisWorkflowMixin, stack_description, tolerance_description
 from .analysis_data import (CsvExport, SweepResult, grid_metrics, impedance_result, reflection_from_impedance,
                             file_digest, expected_ibc_digest)
-from .impedance_rows import MAX_ADDED_ROWS, ROW_TOLERANCE, refine_impedance_rows
+from .impedance_rows import MAX_ADDED_ROWS, ROW_TOLERANCE, refine_stack_rows
 from .particle_shape import component_shape, shape_fields
 from .inverse_performance import band_performance
 
@@ -558,6 +558,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.output_var = StringVar("impedance_out.csv")
         self._published_kind = ''
         self._published_setup = None  # what an IBC offered to GHOST was solved with
+        self._published_file = None  # path and content of the file offered to GHOST
         # Shared by Impedance and IBC Batch, like the frequency grid above.
         self.ibc_refine_rows_var = BooleanVar(True)
         # Nominal IBC batch: one PEC-backed broadside solver CSV per selected-
@@ -771,6 +772,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             )
         self._published_kind = artifact_kind
         self._published_setup = setup
+        self._published_file = artifact_path, file_digest(artifact_path)
         self.nominal_artifact_exported.emit(
             artifact_kind, str(artifact_path)
         )
@@ -2889,9 +2891,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             spare = MAX_ADDED_ROWS
             while spare and not fits(spare):  # never refuse an export for its added rows
                 spare //= 2
-            refined = refine_impedance_rows(
-                requested, lambda f: compute_stack_impedance_many(f, loaded_layers, backing),
-                max_added=spare)
+            refined = refine_stack_rows(requested, loaded_layers, max_added=spare)
             sweep, z_nom, rows_note = refined.frequencies, refined.impedance, refined.note()
             requested_rows = refined.requested
             if refined.unresolved:

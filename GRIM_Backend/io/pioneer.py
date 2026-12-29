@@ -8,6 +8,7 @@ import unicodedata
 
 import numpy as np
 
+from GRIM_Backend.datasets.phase_conventions import conjugate_for_export
 from GRIM_Backend.datasets.work_control import checkpoint
 
 
@@ -669,7 +670,10 @@ class PioFormatMixin:
         back via this method produces the same complex samples within the
         selected on-disk precision.  If the input grid itself contains a
         repeated full-turn closing azimuth, export omits that closing row using
-        the same angle-independent rule as the loader.
+        the same angle-independent rule as the loader.  A .pio file has no field
+        for the time convention and is read as exp(+jwt), so samples declared as
+        exp(-jwt) are conjugated on write, with a warning; an unrecognized
+        declaration is refused.
 
         Args:
             path: Output path. `.pio` is appended if missing.
@@ -814,6 +818,8 @@ class PioFormatMixin:
         )
         elevation_value = float(self.elevations[el_idx]) if len(self.elevations) else 0.0
 
+        conjugate = conjugate_for_export(self, "PIO")
+
         def _axis_summary(values):
             if len(values) == 1:
                 return float(values[0]), float(values[0]), 0.0
@@ -917,6 +923,8 @@ class PioFormatMixin:
                     interleaved = np.empty(
                         (stop - start, xsize, 2), dtype=dtype
                     )
+                    if conjugate:
+                        complex_block = np.conj(complex_block)
                     transposed = complex_block.T
                     interleaved[..., 0] = transposed.real
                     interleaved[..., 1] = transposed.imag

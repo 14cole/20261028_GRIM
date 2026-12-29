@@ -63,7 +63,7 @@ from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.assembly.vehicle_file import VehicleFileMixin, proposed_output
 from GRIM_Backend.assembly.vehicle_ui import VehicleAssemblyUiMixin, _same_file, _short_list, part_label
 from GRIM_Backend.assembly.values import (
-    IN_USE, in_words, normalize_response_settings, parse_body_turn,
+    IN_USE, in_words, normalize_response_settings, parse_body_turn, writing,
 )
 
 
@@ -74,6 +74,7 @@ try:  # Keep the model importable on headless/minimal installations.
     from PySide6.QtGui import QPainter
     from PySide6.QtWidgets import (
         QAbstractItemView,
+        QApplication,
         QCheckBox,
         QFileDialog,
         QFormLayout,
@@ -780,6 +781,8 @@ if GUI_AVAILABLE:
             draft_root = Path(os.environ.get("GRIM_ASSEMBLY_DRAFT_DIR") or
                               str(Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GRIM" / "AssemblyDrafts"))
             self._draft_path = draft_root / (uuid.uuid4().hex + ".assembly.json")
+            self._point_files: set[Path] = set()        # see _drop_point_files
+            QApplication.instance().aboutToQuit.connect(self._drop_last_point_files)
             self._build_ui()
             self.membership_notice = QLabel(self)
             self.membership_notice.setWordWrap(True)
@@ -1084,7 +1087,7 @@ if GUI_AVAILABLE:
             # The parts list stays live while a job runs, so progress can be
             # followed from any page.
             self._busy_form_widgets = (
-                *(scroll.widget() for scroll in self._part_scrolls.values()),
+                *(scroll.widget() for kind, scroll in self._part_scrolls.items() if kind != "folder"),
                 self.coordinate_units,
                 self.output_picker,
             )
@@ -2333,17 +2336,19 @@ if GUI_AVAILABLE:
                 and self.validation_warning_ack.isChecked()
                 else None
             )
-            self._start_operation(
-                "build",
-                lambda cancel_check, progress_callback: self.model.assemble_validated(
-                    adapter,
-                    publication_snapshots=publication_snapshots,
-                    acknowledged_plan_sha256=acknowledged_plan_sha256,
-                    cancel_check=cancel_check,
-                    progress_callback=progress_callback,
-                ),
-                cooperative=True,
-            )
+            output = self.model.values.output_grim
+
+            def build(cancel_check, progress_callback):
+                with writing(output):
+                    return self.model.assemble_validated(
+                        adapter,
+                        publication_snapshots=publication_snapshots,
+                        acknowledged_plan_sha256=acknowledged_plan_sha256,
+                        cancel_check=cancel_check,
+                        progress_callback=progress_callback,
+                    )
+
+            self._start_operation("build", build, cooperative=True)
 
         def _set_busy(self, busy: bool) -> None:
             # Keep step navigation, progress, and cooperative cancellation live

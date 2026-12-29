@@ -258,8 +258,9 @@ x,y,z,angle
   90 is +y. Without it +X points toward +y. These four are latches around a door: two lie along y
   and two across it.
 - The outward direction comes from the surface: on round skin that of the round shape, not that of
-  the flat triangle. Columns `nx, ny, nz` give it where the body has no mesh, and decide at a thin
-  edge and on which side of a fin without thickness the part is.
+  the flat triangle, and at the tip of a pointed nose or tail straight ahead. Columns `nx, ny, nz` give
+  it where the body has no mesh, and decide at a thin edge and on which side of a fin without
+  thickness the part is.
 - On a vertical wall an angle seen from above does not tell up from down, and where the
   surface faces straight along y there is no way toward +y. GRIM says so. Give the direction of +X
   there with the columns `roll_x, roll_y, roll_z`.
@@ -454,6 +455,11 @@ reads the response at frequency × cos(slant) instead.
 Under **Advanced**, **TM phase** and **TE phase** turn the response of a 2-D solver into
 that of a 3-D one: 180° and 0° for GHOST. Enter 0° for both if the file was converted already.
 
+A line adds to the looks above its own skin. Seen edge-on, such as a seam on a flat top in a cut at
+elevation 0 or a gap around a straight tube seen from its end, it uses its response along the skin, at
+0 or 180 degrees. As for a 3-D part, up to 0.25 degrees below its skin counts as edge-on. So solve the
+whole range from 0 to 180 degrees.
+
 A line response counts in full at every angle above the skin. Under **Advanced**,
 **Fade toward edge-on** weakens it when it is seen less than that angle above the skin:
 by 6 dB halfway and 20 dB at a fifth. It is 0, meaning none, unless you set it: exact
@@ -472,7 +478,7 @@ same limit applies, that steps far too coarse can look smooth in the samples.
   on a point or line part does the same for single placements.
 - To move, add or remove copies or lines, change the CSV and save it. The part then says so, and
   **Read it again** takes the new points. A copy or line that was left out stays left out if it is
-  still at its place.
+  still at its place. A part that was left out as a whole stays left out in any case.
 - **Points CSV** on the page of a part that stays in place gives it a copy at each point.
 - Double-click a part to choose its file.
 - **Remove** takes the part out of the vehicle. Its files are kept.
@@ -550,7 +556,8 @@ shows their average at each azimuth. That takes a few seconds the first time.
   that part.
 - **Show the change from the body alone** draws how much the added parts raise or
   lower the RCS at each angle.
-- **Compare with a saved result** adds another vehicle's file to the plot and table.
+- **Compare with a saved result** adds another vehicle's file to the plot and table. Files of the
+  same name are listed with their folders.
 - **Save table** writes the table to a CSV file, with the frequency, elevation,
   polarization and angles that it is about.
 - Point at the plot to read every curve at one angle. Click it to see under
@@ -587,7 +594,8 @@ try another strength or phase for one of them. It changes nothing in the vehicle
 A vehicle is one file, `NAME.assembly.json`, with its parts, settings and the places of their
 files. Its points and lines are beside it, in `NAME.assembly.points.csv` and
 `NAME.assembly.lines.csv`. [Build vehicle](#building) saves it, and so does **File → Save** at any
-time. The title of the tab is its name.
+time. The title of the tab is its name. No two vehicles share these files. If the points or lines are
+gone when you save, GRIM says so and saves nothing.
 
 - **Save as…** gives the vehicle a new name, such as to try another response and keep the first
   vehicle. The result then gets the same name, unless you chose one for it yourself.
@@ -631,8 +639,9 @@ before.
 When some are missing, **Find files…** appears beside the message. Choose the folder that they
 are in now, or one above it. GRIM takes every missing file from there by its name, all at once,
 first from the folder itself and then from the folders within it. If several of them have the same
-name, GRIM says so, and you choose the right one in its part. It also says when a file is not the
-one that the vehicle was saved with, and when a folder has too many files to look through.
+name, GRIM says so, and you choose the right one in its part. A file that another part already uses is
+taken only if it is the one that the vehicle was saved with. GRIM also says when a file is not the one
+that the vehicle was saved with, and when a folder has too many files to look through.
 
 ### Without the window
 

@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from .compute import INCH_TO_M, _scaled_layer_matrix_many, ambient_wave_impedance
+from .compute import (CANCEL_DECAY, INCH_TO_M, _scaled_layer_matrix_many, ambient_wave_impedance,
+                      lossless_decay, refuse_cancelled_decay)
 from .inverse_workflow import StopInverseSearch
 from .requirements import requirement_gap
 
@@ -30,6 +31,7 @@ class InverseGridKernel:
     def __init__(self, grid, frequencies, angles, polarizations, scales, wave_terms):
         """``wave_terms(pol, angle, eps_scale, mu_scale)`` returns prepared terms."""
         self.grid = grid
+        self.frequencies = frequencies
         self.nf = len(frequencies)
         self.scales = list(scales)
         self.nominal = next((i for i, scale in enumerate(self.scales)
@@ -76,6 +78,7 @@ class InverseGridKernel:
         # vanishing q at a quarter-wave resonance.
         p = np.zeros((1, self.nf), dtype=complex)
         q = np.ones((1, self.nf), dtype=complex)
+        self._refuse_cancelled_decay(z0, terms, thickness_scale, values)
         layers = zip(reversed(self.grid.kinds), reversed(terms), reversed(values))
         for done, (kind, term, value) in enumerate(layers, start=1):
             # (choices, 1, frequency) against (1, designs below, frequency)
@@ -98,6 +101,17 @@ class InverseGridKernel:
         if not np.all(np.isfinite(power)):
             raise ValueError('A design in the grid produced nonfinite reflection.')
         return 10.0 * np.log10(np.maximum(power, 1e-30))
+
+    def _refuse_cancelled_decay(self, z0, terms, thickness_scale, values):
+        bulk = [kind != 'rs' for kind in self.grid.kinds]
+        if sum(lossless_decay(term[1]) * float(value.max()) * thickness_scale
+               for is_bulk, term, value in zip(bulk, terms, values) if is_bulk) <= CANCEL_DECAY:
+            return
+        # One row per design of the block, in the order of the grid.
+        rows = [column.reshape(-1, 1) for column in np.meshgrid(*values, indexing='ij')]
+        refuse_cancelled_decay(self.frequencies, [
+            _scaled_layer_matrix_many(term.upper, term.lower, term[1], row * thickness_scale) if is_bulk else None
+            for is_bulk, term, row in zip(bulk, terms, rows)], rows, (0.0,), z0)
 
     def block_reflection(self, index, check_stop):
         """Return the block's first design and dB reflection for ``index``'s block.

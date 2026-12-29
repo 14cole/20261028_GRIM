@@ -43,5 +43,10 @@ class FreddyTab(WindowTestCase):
         self.assertIn("have changed since 'coating.csv' was computed", question)
         self.assertEqual(attached, [])
         self.assertEqual(self.attach(QMessageBox.Yes)[1], file)
+        path.write_text(path.read_text() + "19e9,1,0\n")
+        question, attached = self.attach(QMessageBox.No)
+        self.assertIn("have changed since 'coating.csv' was computed", question)
+        self.assertIn("'coating.csv' has changed since FREDDY exported it", question)
+        self.assertEqual(attached, [])
         gui._publish_nominal_artifact("material", path)  # a mixed material has no layers
         self.assertEqual(self.attach(QMessageBox.No), ("", [("material", file[0][1])]))

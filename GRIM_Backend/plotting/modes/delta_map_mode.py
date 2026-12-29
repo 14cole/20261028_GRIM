@@ -308,6 +308,7 @@ def render(self):
         _display(self, result, options)
         self._mark_datasets(self.plot_ax, *(dataset for _, dataset in datasets))
         record()
+        self._limits_are_fitted("xy")
 
     cells = len(selections[options["x_axis"]]) * len(selections[options["y_axis"]])
     return self._submit_plot_preparation(

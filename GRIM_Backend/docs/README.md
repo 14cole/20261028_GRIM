@@ -1309,7 +1309,10 @@ HH plots in the same report instead of requiring a second export:
 The statistical types support preview, PowerPoint export, PNG export, dataset
 styles, and saved recipes. Configure them directly in PPT; **Use current
 Plotting setup** continues to transfer ordinary angular/frequency cuts because
-Plotting distributions can use different pooled populations and weighting.
+Plotting distributions can use different pooled populations and weighting. A
+report draws every azimuth or elevation between the first and the last one, so a
+sweep with some left out in between isn't transferred. **Add Plotting figure**
+keeps such gaps.
 
 Selected datasets are overlaid within each plot. GRIM uses exact common fixed
 axes without coordinate interpolation or extrapolation. Report magnitude
@@ -1513,6 +1516,25 @@ code. Use **Copy** or **Save As…** to run the same work headlessly. The record
 ignores selection gestures, tab changes, zoom/pan, and non-dataset tool
 workflows.
 
+A comment names what the script leaves out: a Mask Cut, exports as CSV, PIO or
+PTM, saving a dataset that no step of the script makes, and axis limits that
+were typed or zoomed before **Export Plot**. Steps after such a save load the
+file that GRIM saved.
+
+**Clear** empties the script only. The next step loads each file again as GRIM
+did, with the confirmed frequency unit, the region, and the memory options.
+
+A script loads its files by name, and a solver or a save can replace a file
+under its name. Before each file, `check_source_file(...)` compares the size and
+time with those of the file that GRIM loaded:
+
+- If GRIM saw the file being replaced, for example because two results were
+  loaded under one name or a result was saved over its own input, the script
+  stops with a message and saves nothing from there on. Put the earlier file
+  back, or give it a name of its own and use that name in the script.
+- If the file changed only later, the script goes on with the file as it is
+  now and gives a warning.
+
 Recorded ordinary line plots retain every selected polarization and each
 dataset's native sample spacing, including mixed dB overlays.
 
@@ -1667,8 +1689,9 @@ direction. Header roll/tilt are kept as PTM metadata only and are never
 applied as rotations. PTM I/Q is `exp(+jwt)` and the header has no field for
 another convention: exporting a dataset that declares `exp(-jwt)` conjugates
 the samples on write and emits a `UserWarning`; an unrecognized declaration is
-refused. Samples are stored as float32, so a sample with |I| or |Q| above the
-float32 maximum (about 3.4e38) is refused rather than written as infinity.
+refused. PIO has no such field either, and its export does the same. PTM
+samples are stored as float32, so a sample with |I| or |Q| above the float32
+maximum (about 3.4e38) is refused rather than written as infinity.
 Because no formal PTM
 specification or known-good sample accompanied the reference code, byte-level
 interoperability with the originating program remains provisional until it is

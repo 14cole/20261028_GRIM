@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Triangulated platform surfaces for feature placement and shadowing."""
 
+import math
 from pathlib import Path
 
 import numpy as np
@@ -240,6 +241,12 @@ def _closest_on_segments(point, starts, ends):
     return starts + parameter[:, None] * edges
 
 
+_AT_TIP = 0.05            # of the shortest side of a triangle, how far from its corner a place may be
+_BLUNT = 10.0             # degrees off the mean from which the triangles around a corner make a point
+_UNEVEN = 30.0            # degrees that their slopes may differ: the corner of a thin fin has steep sides and flat ends
+_WIDEST_SIDE = 119.0      # degrees around a tip from one triangle to the next: three sides, as of a box, make a corner
+
+
 class TriangleSurface:
     """Exact closest-point/face-normal queries on a triangle surface.
 
@@ -465,6 +472,44 @@ class TriangleSurface:
             behind = np.flatnonzero(np.einsum("ij,ij->i", normals, hints) < 0.0)
             normals[behind[self._on_a_sheet(indices[behind])]] *= -1.0
         return distances, nearest, normals, indices
+
+    def at_tips(self, points, *, limit):
+        """The outward directions of the points at the tip of a pointed nose or tail, else NaN.
+
+        The triangles that touch a tip face all around it, so none of them tells which way it points.
+        That is their mean, weighted by their angles there. ``limit`` is how far off a point may be.
+        """
+        _distances, places, _normals, faces = self.nearest(points)
+        found = np.full(places.shape, np.nan)
+        corners = self.triangles[faces]
+        side = np.linalg.norm(np.roll(corners, -1, axis=1) - corners, axis=2).min(axis=1)
+        away = np.linalg.norm(corners - places[:, None], axis=2)
+        for index in np.flatnonzero(away.min(axis=1) <= np.minimum(limit, _AT_TIP * side)):
+            tip, close = corners[index, away[index].argmin()], 1e-3 * side[index]
+            around = np.unique(np.concatenate([each for _owners, each in self._box_tree.within(tip[None], np.array([close]))]))
+            off = np.linalg.norm(self.triangles[around] - tip, axis=2)
+            here = off.argmin(axis=1)
+            touching = np.flatnonzero(off.min(axis=1) <= close)
+            around, here = self.triangles[around[touching]], here[touching]
+            legs = [around[np.arange(len(around)), (here + step) % 3] - tip for step in (1, 2)]
+            facing = np.cross(*legs)
+            size = np.linalg.norm(facing, axis=1)
+            facing /= size[:, None]
+            mean = np.arctan2(size, np.einsum("ij,ij->i", *legs)) @ facing
+            length = np.linalg.norm(mean)
+            if length < 1e-9:
+                continue
+            mean /= length
+            rise = facing @ mean
+            level = facing - rise[:, None] * mean
+            level = level[np.linalg.norm(level, axis=1) > math.sin(math.radians(_BLUNT))]
+            if not len(level) or rise.min() <= 0.0 or np.degrees(np.ptp(np.arcsin(np.minimum(rise, 1.0)))) > _UNEVEN:
+                continue
+            across = np.cross(mean, level[0])
+            turn = np.sort(np.arctan2(level @ across / np.linalg.norm(across), level @ level[0] / np.linalg.norm(level[0])))
+            if np.diff(turn, append=turn[0] + 2.0 * np.pi).max() <= math.radians(_WIDEST_SIDE):
+                found[index] = mean
+        return found
 
     @staticmethod
     def _parts(count, size=16384):

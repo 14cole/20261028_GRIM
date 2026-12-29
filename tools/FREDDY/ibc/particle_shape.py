@@ -154,7 +154,7 @@ def bruggeman(columns, fractions, shapes) -> np.ndarray:
 
     With no loss at all and one negative constituent, real roots lie exactly on
     the edge of the half-plane. The physical root is then the limit of
-    vanishing loss, so TRACE_LOSS is added to those samples.
+    vanishing loss, so TRACE_LOSS is added to those samples to find it.
     """
     if any(shape.in_plane for shape in shapes):
         raise ValueError(BRUGGEMAN_ALIGNED)
@@ -190,8 +190,36 @@ def bruggeman(columns, fractions, shapes) -> np.ndarray:
             result[missing] = _bruggeman_root(terms, seed[missing], middle[missing], tolerance[missing])
             missing = np.flatnonzero(np.isnan(result))
             if not missing.size:
+                if edge.any():
+                    result[edge] = _without_trace_loss(
+                        [(fraction*weight, factor, column[edge]) for column, fraction, shape
+                         in zip(columns, fractions, shapes) if fraction > 0
+                         for weight, factor in shape.factors()], result[edge])
                 return result
     raise ValueError('Bruggeman solver did not converge to a passive physical root.')
+
+
+def _without_trace_loss(terms, value):
+    """Move roots found with TRACE_LOSS to the nearby roots of the real constituents.
+
+    Where two roots meet, that loss alone shifts the result by its square root.
+    """
+    def balance(value):
+        parts = [(share/(value + factor*(z - value)), share, z) for share, factor, z in terms]
+        return sum(part*(z - value) for part, _share, z in parts), -sum(part*part*z/share for part, share, z in parts)
+
+    start = value
+    with np.errstate(all='ignore'):
+        residual, slope = balance(value)
+        for _ in range(60):
+            trial = value - residual/slope
+            after, trial_slope = balance(trial)
+            good = ((np.abs(after) < np.abs(residual)) & (np.abs(trial - start) < 100*TRACE_LOSS**0.5*np.abs(start)))
+            if not np.any(good & (np.abs(trial - value) > 1e-13*np.abs(value))):
+                break
+            value, residual, slope = (np.where(good, a, b) for a, b in (
+                (trial, value), (after, residual), (trial_slope, slope)))
+    return value.real + 1j*np.minimum(value.imag, 0.0)
 
 
 def _bruggeman_root(terms, value, middle, tolerance):
@@ -208,11 +236,20 @@ def _bruggeman_root(terms, value, middle, tolerance):
         return residual, slope, weighted/total
 
     residual, slope, fixed = balance(value)
-    for _ in range(500):
+    for turn in range(500):
         newton = value - residual/slope
         trial = balance(newton)
         good = np.abs(newton - value) <= 1e-13*np.abs(value)
         good |= ((newton*middle).real > 0) & (np.abs(trial[0]) < np.abs(residual))
+        if turn >= 30 and not np.all(good):
+            # Newton stalls between two roots that nearly meet; a parabola has both.
+            bend = sum(share*z*(1 - factor)/(value + factor*(z - value))**3 for share, factor, z in terms)
+            spread = np.sqrt(slope*slope - 4*residual*bend)
+            for sign in (1, -1):
+                both = value - 2*residual/(slope + sign*spread)
+                better = ~good & ((both*middle).real > 0) & (np.abs(balance(both)[0]) < np.abs(residual))
+                newton, good = np.where(better, both, newton), good | better
+            trial = balance(newton)
         following = np.where(good, newton, fixed)
         moved = np.abs(following - value) > 1e-13*np.abs(value)
         value = following
