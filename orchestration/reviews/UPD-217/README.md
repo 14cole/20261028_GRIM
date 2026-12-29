@@ -22,4 +22,4 @@ So it is as good as with every piece traced. Where it got worse (6 GHz, near the
 - Meshes of up to 20,000 pieces don't use this code.
 - [Time and memory](run_time.py), 13,872 triangles, 37,344 pieces, 120 looks at 10 GHz, one process: one bounce 0.9 to 1.3 s, all bounces 4.9 to 4.0 s, 186 MB both times.
 
-**Result:** right. Waits for the next complete tests.
+**Result:** right. Merged into `main` as `8545095b` with UPD-219 (`0f3d4736a2cef9204579b771f975a4b0b385be72`) on 2026-12-29. Complete tests of both together on 2026-12-29: [Windows run 52530509688](https://github.com/14cole/20261028_GRIM/actions/runs/52530509688): 103 of 103 test files, 14 of 14 probes, 4,535 random actions (seed 6709) without an error. Linux: 117 of 117 test files and probes, 2,308 recorded results the same as in `main`, none changed; 1,163 random actions on the Plotting tab (seed 6740) without an error. The new test passes on Python 3.11 and 3.13.

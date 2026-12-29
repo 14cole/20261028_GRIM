@@ -32,6 +32,6 @@ Before it was up to 11.8/13.1 dB too low at 10 GHz and 6.6/8.3 dB at 4 GHz, and 
 | Flare, 0.14 m wide at the bottom | before | -1.5/-1.7, 30% | -3.3/+5.1, 0% | +5.2/+6.7, 25% | -1.8/+0.4, 42% |
 | | now | -1.6/-1.7, 30% | -2.9/+5.2, 0% | +6.9/+7.6, 20% | -1.1/+1.3, 38% |
 
-So the round bottom gets better, the step stays as it was, and the flare gets up to 1.7 dB worse at 33 to 45 degrees. At 2 GHz (1.6 wavelengths) the openings are too narrow for rays: averages stay up to 9 dB off, as before. Looks into a pipe take up to 1.23 times as long.
+So the round bottom gets better, the step stays as it was, and the flare gets up to 1.7 dB worse at 33 to 45 degrees. At 8 GHz (6.4 wavelengths) the averages of the flare are within 5 dB, before and now, with 29 to 55% of single looks within 3 dB. At 2 GHz (1.6 wavelengths) the openings are too narrow for rays: averages stay up to 9 dB off, as before. Looks into a pipe take up to 1.23 times as long.
 
 **Result:** right. Merged into `main` as `c750f51d0b5fd901c4d17079cfccb51abdbc21c0` on 2026-12-29. Complete tests with UPD-214 on 2026-12-29: [Windows run 52523509075](https://github.com/14cole/20261028_GRIM/actions/runs/52523509075): 103 of 103 test files, 14 of 14 probes, 3,069 random actions (seed 6707) without an error. Linux: 117 of 117 test files and probes, 2,308 recorded results the same as in `main`, none changed; 735 random actions on the PO Solver tab (seed 6739) without an error. The new test passes on Python 3.11 and 3.13.

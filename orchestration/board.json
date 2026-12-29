@@ -3169,8 +3169,8 @@
       "title": "ISAR: positions rounded in the file are read as the even sweep they came from",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "815cf67f15b1bb5036d138e72569254b7173ef27",
-      "state": "In review",
-      "next": "The correction is in. Complete tests",
+      "state": "Approved",
+      "next": "Right, with all complete tests ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-218/README.md))",
       "comment": 8187756818,
       "base": "eedc8b50225f8a888123b07036880681540c3b1b",
       "plus": [
@@ -3192,6 +3192,30 @@
       "alone": true,
       "merge": "0f3d4736a2cef9204579b771f975a4b0b385be72",
       "merged_on": "2026-12-29"
+    },
+    {
+      "id": "UPD-220",
+      "area": "PPT",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "title": "PPT: six small faults (uneven azimuths, refused figure, renamed dataset, leftover file, long title, Image Imprinter)",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "cc89f4aafcd7a5e15d58bc5e1b0a72bd067c868d",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8188995170,
+      "base": "0f3d4736a2cef9204579b771f975a4b0b385be72"
+    },
+    {
+      "id": "UPD-221",
+      "area": "FREDDY",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "title": "FREDDY: tolerances search for the highest reflection",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "a3d328f58b6272d70a7954e17be0d4b1827e2298",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8189010079,
+      "base": "0f3d4736a2cef9204579b771f975a4b0b385be72"
     }
   ],
   "waiting": [],
@@ -3549,7 +3573,9 @@
     8186226205,
     8186278917,
     8187440882,
-    8187756818
+    8187756818,
+    8188995170,
+    8189010079
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

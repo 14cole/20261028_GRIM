@@ -21,7 +21,7 @@ Two targets, azimuths in steps of 0.15 degrees with one decimal, frequencies in 
 - [Every way of forming the image](rounded_ways.py): Recommended, Fast PFA, Accurate PFA, Backprojection, Interp Az, Composite and another window, for a sector, a sector across 360 degrees and a full circle in steps of 1/3 degree. Levels within 0.05 dB of those from exact positions, and no false target: -48 dB or less with the Hanning window, as from exact positions. `main` shows false targets of -13 to -23 dB.
 - [In the window](cut_in_window.py): Include and Exclude from ISAR and Composite are as clean as from exact positions, the new datasets hold the stored azimuths and frequencies to the last bit, and the recorded script forms the same image.
 
-**What has to change first: short exact sweeps with two or three looks missing.** GRIM takes some of them for two or three rounded runs whose looks alternate. The shown area then shrinks to a third, and the looks move by up to half a step. `main` gets all of them right.
+**What had to change first (corrected, see below): short exact sweeps with two or three looks missing.** GRIM took some of them for two or three rounded runs whose looks alternate. The shown area then shrank to a third, and the looks moved by up to half a step. `main` got all of them right.
 
 [Exact sweeps with single looks missing](exact_with_missing.py), 300 random ones each (seed 1), positions changed / shown area less than 0.7 of the right one:
 
@@ -45,4 +45,13 @@ Cause: `_passes_without_rounding` reads each second look by itself. There the st
 
 [Trial](few_looks_missing_trial.diff), five lines at the start of `_passes_without_rounding`: a sweep whose steps are whole multiples of the smallest one, with fewer than four larger ones or a mean step under 1.15 of the smallest, only lacks looks and stays as it is. With it 0% for two and three missing looks at every length, and everything in the first table stays as good. With four and more looks missing out of 30 or fewer it is as submitted.
 
-**Result:** changes requested on 2026-12-29.
+## Correction, commit 0db751c75b4cd574340ee854f375c67c349ed32e
+
+It holds the five lines of the trial and a test with 16, 20, 24 and 30 looks. The test fails without them. Checked on `main` 0f3d4736 with both commits (tree 9d12e4a852e907a6ecde3e5e838031cc08c20970):
+
+- Exact sweeps with one, two or three looks missing (seed 3, 300 of each): 0% moved, 0% with a wrong area, at every length. With four missing out of 20, 24 or 30 it still happens: 8 to 38% moved, 2 to 6% with too small an area.
+- The example with 24 looks: ±0.75 m shown, and Exclude leaves -19.6 dB, both as in `main`.
+- Two rounded runs joined: 0 of 1,375 wrong, and 0 of 4,000 even sweeps touched.
+- Every way of forming the image, Include, Exclude and the recorded script: as in the list above. Random sweeps with pictures and Mask Cut (seed 11): 61 sweeps, 1 Include, 1 Exclude, no image off, 6 with a false target above -12 dB, all of them sweeps with mixed steps.
+
+**Result:** right. Complete tests on 2026-12-29: [Windows run 52536624644](https://github.com/14cole/20261028_GRIM/actions/runs/52536624644): 14 of 14 probes, 5,133 random actions (seed 6710) without an error, 101 of 103 test files right at once and the other two when run alone. Neither has to do with this update: `test_declared_conventions` compares two PTM files byte by byte, and their time stamps fell into two different seconds; `test_po_solver` dropped a file on a line of the material list that Windows had not laid out yet. Linux: 117 of 117 test files and probes, 1,489 tests (7 new), 2,308 recorded results the same as in `main`, none changed; 680 random actions on the Plotting tab (seed 6741) without an error.

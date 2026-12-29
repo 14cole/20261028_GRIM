@@ -10,4 +10,4 @@ Range Cal had its own search for the time convention, which knew only j. A file 
 | `exp(-jwt)` | refused | refused |
 | `exp(-iwt)`, `-iwt` | calibrated, target at 0.10 m | refused, with the file and its sign named |
 
-**Result:** right. Waits for the next complete tests.
+**Result:** right. Merged into `main` as `0f3d4736a2cef9204579b771f975a4b0b385be72` with UPD-217 on 2026-12-29. Complete tests of both together on 2026-12-29: [Windows run 52530509688](https://github.com/14cole/20261028_GRIM/actions/runs/52530509688): 103 of 103 test files, 14 of 14 probes, 4,535 random actions (seed 6709) without an error. Linux: 117 of 117 test files and probes, 2,308 recorded results the same as in `main`, none changed; 1,163 random actions on the Plotting tab (seed 6740) without an error.

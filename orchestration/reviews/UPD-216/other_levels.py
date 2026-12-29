@@ -4,7 +4,7 @@ less GHOST's exact solution of the true outline. Azimuths 0 to 180 degrees from 
 import sys, pathlib, tempfile
 tree, ghz, wanted = sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 1.5, sys.argv[3:]
 sys.argv = [sys.argv[0], tree]; source = pathlib.Path(__file__).with_name('other_solids.py'); __file__ = str(source)
-exec(source.read_text().split("\nif __name__ == '__main__':")[0])
+chosen = wanted; exec(source.read_text().split("\nif __name__ == '__main__':")[0]); wanted = chosen
 from GRIM_Backend.po.calculation.mesh_estimate import estimate_body_from_mesh
 az = np.arange(0, 181, 1.); looks = np.stack([np.sin(np.radians(az)), 0*az, np.cos(np.radians(az))], 1); folder = tempfile.mkdtemp()
 print(pathlib.Path(tree).name, ghz, 'GHz', flush=True)
