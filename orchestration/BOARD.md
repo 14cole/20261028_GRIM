@@ -72,11 +72,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 10:14 UTC.
+Last updated 2026-12-29 10:39 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-204 | **GHOST 2-D** · CEM Tools, Rename: a target that is open in another program costs no file | [`7f5ce4c9`](https://github.com/14cole/20261028_GRIM/commit/7f5ce4c9b8fb930bc68697d6e44bbe5150b72ca4) | In review | Orchestrator: reviewed, right on Linux; complete tests on Windows together with the next corrections |
 
 ## Skeptical review of `main`
 
