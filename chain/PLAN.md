@@ -9,3 +9,5 @@ Flag mismatched axes, channels, quantity, missing certification, more than 0.2 d
 Additional controls after the first successful pass. Repeat the 10 GHz 48-chord large case in inches. Rotate a temporary copy of the saved archive by 3 degrees and check reloaded plotted samples. Add a TM logarithmic limit, trace invariance under basis rotation and an exact matched-focus check. Use the same limits.
 
 Supplemental weak-return experiment. Use the same saved difference, rotated line, angles 90 plus or minus 1.5, 0.15 and 0.015 degrees and the 90 degree symmetry null. Test interpolated levels and phase at every nonzero point, extending the 0.2 dB and 2 degree gates below −40 dB for these additional cases. Keep the same complex and null gates. Use the original rotated channel peaks for denominators.
+
+The 3 degree grid failed the extra 0.2 dB/2% gates halfway between nodes. Before a finer solve, prescribe a 1.5 degree full-turn repeat on both 48-sided inputs and the exact two-sample complex interpolation of a translated cylinder. Keep the same angles and gates. Record every original failure without aborting on the first one.
