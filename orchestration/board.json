@@ -3438,6 +3438,19 @@
       "comment": 8199602860,
       "base": "8ade52a69dbc124212b0df603d2fde0bf154930f",
       "alone": true
+    },
+    {
+      "id": "UPD-236",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Azimuth vs. Downrange with frequencies that scatter around even steps",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "3ad079fc62e4b5b1827f657fc70b0b4bfea2dbbb",
+      "state": "In review",
+      "next": "Being checked together with UPD-234",
+      "comment": 8199642307,
+      "base": "48fbd5c8b2fa957a39719d053f2de6af7e555428",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -3825,7 +3838,8 @@
     8197477644,
     8198629024,
     8199374395,
-    8199602860
+    8199602860,
+    8199642307
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -49,6 +49,7 @@ Last updated 2026-12-29 20:57 UTC.
 | UPD-232 | **PO Solver** · "Solve the round body with GHOST" finds a body whose axis lies a little beside the origin | [`8ade52a6`](https://github.com/14cole/20261028_GRIM/commit/8ade52a69dbc124212b0df603d2fde0bf154930f) | In review | Being checked. Goes in with UPD-216 |
 | UPD-234 | **Plotting, ISAR** · Shown area of ISAR look by look, and four smaller faults from the cross review | [`48fbd5c8`](https://github.com/14cole/20261028_GRIM/commit/48fbd5c8b2fa957a39719d053f2de6af7e555428) | In review | Being checked |
 | UPD-235 | **PO Solver** · The joint between two touching solids is no edge | [`96ae5cdd`](https://github.com/14cole/20261028_GRIM/commit/96ae5cdd6fc52ebda7bd496aab060e8d4a0081a4) | In review | Being checked. Builds on UPD-212, 216 and 232, and goes in with them |
+| UPD-236 | **Plotting, ISAR** · Azimuth vs. Downrange with frequencies that scatter around even steps | [`3ad079fc`](https://github.com/14cole/20261028_GRIM/commit/3ad079fc62e4b5b1827f657fc70b0b4bfea2dbbb) | In review | Being checked together with UPD-234 |
 
 ## Skeptical review of `main`
 
