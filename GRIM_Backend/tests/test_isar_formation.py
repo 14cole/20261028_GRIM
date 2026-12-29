@@ -6,10 +6,11 @@ import numpy as np
 
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.isar.artifact import build_isar_manifest
+from GRIM_Backend.isar.backprojection import _window_at
 from GRIM_Backend.isar.comparison import compare_images, hydrate_band
 from GRIM_Backend.isar.masking import _cut_results, image_from_band
 from GRIM_Backend.isar.quality import physical_coefficients, reconstruction_advisories
-from GRIM_Backend.isar.support import supported_half_extents
+from GRIM_Backend.isar.support import spacing_weights, supported_half_extents
 from GRIM_Backend.plotting.modes.az_vs_range_mode import prepare_azimuth_range
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest
@@ -53,8 +54,10 @@ def peak_db(band):
 class Backprojection(unittest.TestCase):
     def check(self, azimuth, frequency, samples, **options):
         band = image(dataset(azimuth, frequency, samples=samples), "backprojection", **options)
-        across = np.ones(len(azimuth)) if np.ptp(azimuth) > 300.0 else np.hanning(len(azimuth))
-        weights = across[:, None] * np.hanning(len(frequency)) * np.isfinite(samples)
+        circle = np.ptp(azimuth) > 300.0
+        across = np.ones(len(azimuth)) if circle else _window_at(np.hanning, azimuth)
+        weights = (across[:, None] * _window_at(np.hanning, frequency) * np.isfinite(samples)
+                   * spacing_weights(azimuth, frequency, np.isfinite(samples), circle)(slice(None)))
         look = band["image_contract"]["look_center_degrees"]
         expected = direct_sum(azimuth - look, frequency, samples, weights, band["x_range"], band["y_range"])
         formed = physical_coefficients(band["complex_image"], band["x_range"], band["y_range"], band["image_contract"])
@@ -152,6 +155,68 @@ class RoundedPositions(unittest.TestCase):
         samples = field(azimuth, frequency, ((0.3, 0.2, 1.0),))
         self.check(dataset(azimuth, frequency, samples=samples),
                    dataset(np.round(azimuth, 1), frequency, samples=samples), aperture_mode="coherent")
+
+
+class MixedSteps(unittest.TestCase):
+    """A part with finer steps once counted more, which left a false return beside a strong target."""
+
+    FREQUENCY = 9.0e9 + 1.0e7 * np.arange(201)
+    AZIMUTH = np.linspace(-8.0, 8.0, 161)
+    POINT = (0.35, 0.5, 1.0)
+
+    def check(self, azimuth, frequency, limit, measured=None, **options):
+        """The target reads 0 dB, and nothing away from it is stronger than ``limit`` (dB)."""
+        samples = field(azimuth, frequency, (self.POINT,))
+        if measured is not None:
+            samples[~measured] = np.nan
+        band = form_isar(dataset(azimuth, frequency, samples=samples), reconstruction="backprojection",
+                         **{"aperture_mode": "coherent", **options})[0][0]
+        level = 20.0 * np.log10(np.fmax(np.asarray(band["magnitude"], float), 1e-6))
+        near = ((np.abs(np.asarray(band["x_range"]) - self.POINT[0]) < 0.45)[:, None]
+                & (np.abs(np.asarray(band["y_range"]) - self.POINT[1]) < 0.35))
+        self.assertAlmostEqual(level[near].max(), 0.0, delta=0.2)
+        self.assertLess(level[~near].max(), limit)
+
+    def test_a_part_with_finer_steps_does_not_count_more(self):
+        fine = np.r_[9.0e9 + 2.0e6 * np.arange(200), 9.4e9 + 1.0e7 * np.arange(161)]
+        self.check(self.AZIMUTH, fine, -50.0)
+        coarse = np.arange(2.3, 8.0, 0.3)
+        self.check(np.r_[-coarse[::-1], np.linspace(-2.0, 2.0, 41), coarse], self.FREQUENCY, -34.0)
+        self.check(np.r_[np.arange(-30.0, -10.0, 0.25), np.arange(-10.0, 10.0, 0.05), np.arange(10.0, 30.1, 0.25)],
+                   self.FREQUENCY[::4], -30.0, aperture_mode="composite")
+
+    def test_in_a_joined_file_each_look_goes_by_its_own_frequencies(self):
+        left = self.AZIMUTH < 0.0
+        for other in (2.0e7, 7.0e6):
+            own = 9.0e9 + other * np.arange(int(2.0e9 / other) + 1)
+            frequency = np.union1d(self.FREQUENCY, own)
+            with self.subTest(frequency_step=other):
+                self.check(self.AZIMUTH, frequency, -50.0,
+                           np.where(left[:, None], np.isin(frequency, self.FREQUENCY), np.isin(frequency, own)))
+        upper = self.FREQUENCY >= 1.0e10
+        self.check(self.AZIMUTH, self.FREQUENCY, -50.0, ~(upper & (np.arange(161) % 2 == 1)[:, None]))
+
+    def test_a_full_circle_goes_around(self):
+        looks = np.r_[np.arange(0.0, 90.0), np.arange(90.0, 360.0, 5.0)]
+        weights = spacing_weights(looks, self.FREQUENCY, None, True)(slice(None))[:, 0]
+        np.testing.assert_allclose(weights[[0, 1, 89, 90, 91, -1]] / weights[1], [3.0, 1.0, 1.0, 3.0, 5.0, 5.0])
+
+    def test_an_even_sweep_has_equal_weights(self):
+        """Also with gaps, so its image is the same to the last bit as without weights."""
+        azimuth, frequency = self.AZIMUTH, self.FREQUENCY
+        holes = np.random.default_rng(3).random((len(azimuth), len(frequency))) > 0.1
+        for name, looks, band, measured in (
+                ("even", azimuth, frequency, None), ("32 bits", (azimuth + 340.0).astype(np.float32), frequency, None),
+                ("missing samples", azimuth, frequency, holes),
+                ("missing looks", np.delete(azimuth, [20, 60, 61, 62]), frequency, None),
+                ("missing band", azimuth, np.delete(frequency, np.arange(40, 90)), None),
+                ("full circle", np.arange(0.0, 360.0, 2.0), frequency, None)):
+            with self.subTest(name):
+                weights = spacing_weights(looks, band, measured, name == "full circle")(slice(None))
+                np.testing.assert_array_equal(weights, np.ones((len(looks), len(band))))
+                for positions in (looks, band):
+                    np.testing.assert_array_equal(_window_at(np.hanning, np.asarray(positions, float)),
+                                                  np.hanning(len(positions)))
 
 
 class FastPolarFormat(unittest.TestCase):

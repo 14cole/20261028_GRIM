@@ -7,13 +7,16 @@ missing-sample mask.
 """
 from __future__ import annotations
 
+from functools import partial
+
 import numpy as np
 from scipy.fft import ifft, next_fast_len
 
 from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, tolerance
 
 from .quality import C0
-from .support import gap_summary, sampling_limits, supported_area, supported_half_extents
+from .support import (gap_summary, sampling_limits, spacing_weights, steps_without_gaps, supported_area,
+                      supported_half_extents)
 
 
 def geometry(azimuth_degrees, frequency_hz, elevation_degrees, half=None, center=None, measured=None):
@@ -174,6 +177,18 @@ def _cut_metrics(response, axis):
             'reason': 'Origin cut on output grid; sidelobe metrics not evaluated'}
 
 
+def _window_at(window, positions):
+    """The aperture window at the increasing ``positions``, whatever their steps are. A gap takes no part of it."""
+    count = len(positions)
+    if count > 2:
+        places = np.r_[0., np.cumsum(steps_without_gaps(positions))]
+        unit = places[-1] / (count - 1)
+        # In an even sweep the number of a sample is its place. Positions can have been stored with 32 bits.
+        if np.abs(places / unit - np.arange(count)).max() > 1e-3 + 1e-6 * np.abs(positions).max() / unit:
+            return np.interp(places / places[-1], np.linspace(0., 1., 4097), window(4097))
+    return window(count)
+
+
 def form_band(params, indices, plan, resident_bytes=0):
     """One coherent image. ``params['measured']`` tells which samples of ``indices`` exist, or is None if all do."""
     # Import lazily to share established source, units, storage and budget rules.
@@ -203,8 +218,9 @@ def form_band(params, indices, plan, resident_bytes=0):
     if digest is None:
         raise InterruptedError('ISAR computation superseded.')
     # A full circle has no aperture endpoints to taper. Preserve all looks.
-    wa = np.ones(len(az)) if circular else core._window_array(params['window_name'], len(az))
-    wf = core._window_array(params['window_name'], len(freq))
+    window = partial(core._window_array, params['window_name'])
+    wa, wf = np.ones(len(az)) if circular else _window_at(window, az), _window_at(window, freq)
+    spacing = spacing_weights(az, freq, measured, circular)
     total = PolarSum(x, y, factor, origin)
     cuts = _OriginCut(x), _OriginCut(y)
     gain, valid_count = 0., 0
@@ -224,7 +240,7 @@ def form_band(params, indices, plan, resident_bytes=0):
         if native_samples is not None:
             native_samples[rows] = samples
         valid_count += int(valid.sum())
-        weights = valid * wa[rows, None] * wf
+        weights = valid * wa[rows, None] * wf * spacing(rows)
         gain += weights.sum()
         samples = np.where(valid, samples, 0.)
         if conjugate:
@@ -276,4 +292,4 @@ def form_band(params, indices, plan, resident_bytes=0):
              'range': _cut_metrics(psf_y, y*scale)},
         spatial_frequency_support={'coverage_interpolation': 'native angles and frequencies; nonuniform FFT with an 8-point kernel on a 2x oversampled grid',
             'angular_window': 'uniform over full circle' if circular else params['window_name'],
-            'sample_weighting': 'equal acquired samples with aperture taper; missing samples zero weighted'})
+            'sample_weighting': 'acquired samples weighted by their spacing, with aperture taper; missing samples zero weighted'})
