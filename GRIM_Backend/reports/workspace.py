@@ -339,6 +339,7 @@ if GUI_AVAILABLE:
             output_path: str,
             template_path: str | None,
             template_layouts: Mapping[str, str],
+            overwrite: bool = False,
         ) -> None:
             super().__init__()
             self._exporter = exporter
@@ -346,6 +347,7 @@ if GUI_AVAILABLE:
             self._output_path = output_path
             self._template_path = template_path
             self._template_layouts = dict(template_layouts)
+            self._overwrite = overwrite
 
         @Slot()
         def run(self) -> None:
@@ -355,6 +357,7 @@ if GUI_AVAILABLE:
                 kwargs: dict[str, Any] = {}
                 if self._template_path is not None:
                     kwargs["template_path"] = self._template_path or None
+                    kwargs["overwrite"] = self._overwrite
                 if self._template_layouts:
                     kwargs["template_layouts"] = self._template_layouts
                 from GRIM_Backend.datasets.result_storage import configured_working_folder
@@ -906,9 +909,7 @@ if GUI_AVAILABLE:
                 wanted, unit, "frequency"
             )
             self._selection_notices.pop("frequencies", None)
-            matches = self._match_axis_values(
-                self._listed_frequencies(), unit, "frequency", self._wanted_frequencies
-            )
+            matches, _missing = self._match_wanted_frequencies()
             self._syncing = True
             self.frequency_list.blockSignals(True)
             for index, checked in enumerate(matches):
@@ -920,12 +921,6 @@ if GUI_AVAILABLE:
             self._syncing = False
             self._update_selection_notice()
             self._mark_preview_stale()
-
-        def _listed_frequencies(self) -> tuple[float, ...]:
-            return tuple(
-                self.frequency_list.item(index).data(_AXIS_VALUE_ROLE)
-                for index in range(self.frequency_list.count())
-            )
 
         def set_plot_kind(self, kind: str) -> None:
             index = self.plot_type_combo.findData(str(kind))
@@ -1856,26 +1851,33 @@ if GUI_AVAILABLE:
             if self._syncing or self._availability is None:
                 return
             unit = str(self._availability.frequency_unit)
-            listed = self._display_axis_values(
-                self._listed_frequencies(), unit, "frequency"
-            )
             # Chosen frequencies hidden by the current overlay stay chosen.
-            hidden = tuple(
-                value
-                for value, shown in zip(
-                    self._wanted_frequencies or (),
-                    self._match_axis_values(
-                        self._wanted_frequencies or (), "GHz", "frequency", listed
-                    ),
-                )
-                if not shown
-            )
+            _checks, hidden = self._match_wanted_frequencies()
             self._wanted_frequencies = hidden + self._display_axis_values(
                 self.selected_frequencies(), unit, "frequency"
             )
             # A choice made here replaces any earlier fallback.
             self._note_left_out_frequencies(hidden)
             self._update_selection_notice()
+
+        def _match_wanted_frequencies(self) -> tuple[tuple[bool, ...], tuple[float, ...]]:
+            """Report which listed frequencies are chosen, and the chosen ones that aren't listed."""
+
+            wanted = self._wanted_frequencies or ()
+            if self._availability is None:
+                return (), wanted
+            native = self._display_axis_values(
+                (1.0,), self._availability.frequency_unit, "frequency"
+            )[0]
+            positions = self._availability.frequency_positions(
+                [value / native for value in wanted]
+            )
+            return (
+                tuple(
+                    np.isin(np.arange(len(self._availability.frequencies)), positions).tolist()
+                ),
+                tuple(value for value, position in zip(wanted, positions) if position < 0),
+            )
 
         def _note_left_out_frequencies(self, missing: Sequence[float]) -> None:
             """Name chosen frequencies that the current overlay cannot show."""
@@ -2044,9 +2046,11 @@ if GUI_AVAILABLE:
                 return (False,) * len(values)
             shown = np.asarray(cls._display_axis_values(values, unit, family))
             wanted = np.sort(np.asarray(targets, dtype=float))
-            # Overlays match stored axes within 1e-6 native units, so a cut can
-            # move that far when a different dataset supplies the shared axis.
-            native = abs(cls._display_axis_values((1.0,), unit, family)[0])
+            # Overlays match stored azimuths within 1e-6 rad and elevations within
+            # 1e-6 native units, so a cut can move that far when a different
+            # dataset supplies the shared axis.
+            native = math.degrees(1.0) if family == "azimuth" else abs(
+                cls._display_axis_values((1.0,), unit, family)[0])
             tolerance = np.maximum(
                 1.0e-6 * native, 1.0e-8 * np.maximum(1.0, np.abs(shown))
             )
@@ -2230,18 +2234,7 @@ if GUI_AVAILABLE:
                     for index in range(len(values))
                 )
             else:
-                checks = self._match_axis_values(values, unit, "frequency", wanted)
-                shown = self._display_axis_values(values, unit, "frequency")
-                # In the datasets' unit, whose tolerance decides what is shared.
-                native = self._display_axis_values((1.0,), unit, "frequency")[0]
-                chosen = tuple(value / native for value in wanted)
-                missing = tuple(
-                    value
-                    for value, found in zip(
-                        wanted, self._match_axis_values(chosen, unit, "frequency", shown)
-                    )
-                    if not found
-                )
+                checks, missing = self._match_wanted_frequencies()
                 if wanted and not any(checks):
                     checks = tuple(
                         index < _INITIAL_AZIMUTH_FREQUENCY_COUNT
@@ -3123,7 +3116,8 @@ if GUI_AVAILABLE:
             if output_path.exists() and not output_path.is_file():
                 self._show_error(f"PowerPoint output is not a file: {output}")
                 return False
-            if output_path.is_file():
+            overwrite = output_path.is_file()
+            if overwrite:
                 answer = QMessageBox.question(
                     self,
                     "Replace existing PowerPoint report?",
@@ -3152,6 +3146,7 @@ if GUI_AVAILABLE:
                 output,
                 template,
                 template_layouts,
+                overwrite,
             )
             return self._start_export(
                 worker, "PowerPoint report export",
@@ -3377,7 +3372,7 @@ def _fit_azimuth_band(
     axis: tuple[float, float],
     *,
     step: float = 0.0,
-    tol: float = 1.0e-6,
+    tol: float = math.degrees(1.0e-6),
 ) -> tuple[tuple[float, float], str]:
     """Place a chosen sector (degrees) on another stored azimuth range.
 

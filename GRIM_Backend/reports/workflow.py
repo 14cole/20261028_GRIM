@@ -9,6 +9,10 @@ import tempfile
 import zipfile
 from xml.etree import ElementTree as ET
 
+import numpy as np
+
+from GRIM_Backend.reports.report import is_widescreen
+
 COMBOS = ('plot_type_combo', 'frequency_azimuth_mode_combo', 'sector_statistic_combo', 'elevation_combo', 'azimuth_combo',
           'polarization_combo', 'x_scale_mode_combo', 'scale_mode_combo', 'legend_mode_combo', 'global_line_style_combo')
 SPINS = ('azimuth_band_min_spin', 'azimuth_band_max_spin', 'azimuth_percentile_spin', 'sector_width_spin', 'sector_percentile_spin',
@@ -50,7 +54,7 @@ def inspect_template(path, layouts):
     with zipfile.ZipFile(path) as archive:
         presentation = ET.fromstring(archive.read('ppt/presentation.xml'))
         size = presentation.find('p:sldSz',ns)
-        if size is None or not math.isclose(int(size.attrib['cx'])/int(size.attrib['cy']),16/9,rel_tol=.005):
+        if size is None or not is_widescreen(int(size.attrib['cx']),int(size.attrib['cy'])):
             raise ValueError('Template must use widescreen 16:9 slides.')
         names=[]
         for member in archive.namelist():
@@ -73,9 +77,10 @@ def _plain(value):
 
 def current_plot_report_setup(window):
     """Transfer the last successful Plotting view, using its frozen input units."""
+    from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, distinct_directions
     from GRIM_Backend.reports.plot_data import NamedGrid, get_plot_availability
     from GRIM_Backend.plotting.modes.common import (
-        axis_unit, convert_axis_values, native_axis_selection, selection_breaks)
+        axis_matching_tolerance, axis_unit, convert_axis_values, native_axis_selection, numbered_axis, selection_breaks)
     context = window._plot_contexts['plotting']
     # The active context is bound to the host; inactive contexts store the snapshot.
     spec = window.last_python_plot_spec if window._active_plot_tab == 'plotting' else context.last_python_plot_spec
@@ -91,6 +96,10 @@ def current_plot_report_setup(window):
     if any(key not in catalog for key in selected):
         raise ValueError('A plotted dataset was removed. Redraw the plot with the current datasets.')
     reference=catalog[selected[int(params.get('reference_index',0))]].grid
+    first=catalog[selected[0]].grid
+    if any(not np.allclose(numbered_axis(first,grid,'azimuth'),numbered_axis(reference,grid,'azimuth'),rtol=0,atol=1) for grid in [catalog[key].grid for key in selected]):
+        # They differ by whole turns. PPT numbers azimuths like the first dataset, and Plotting like its active one.
+        selected.sort(key=lambda key: catalog[key].grid is not reference)
     availability=get_plot_availability([NamedGrid(catalog[key].name,catalog[key].grid) for key in selected], evaluate_phase=False)
     state=window.ppt_workspace.capture_report_setup()
     state['selected']=selected
@@ -107,20 +116,42 @@ def current_plot_report_setup(window):
             raise ValueError(f'This report requires one {axis} cut. Select one in Plotting and redraw.')
         state['combos'][axis+'_combo'] = (float(convert_axis_values([values[0]],axis,axis_unit(reference,axis),getattr(availability,axis+'_unit'))[0]) if values else None)
     state['frequencies']=[float(v) for v in convert_axis_values(params['frequencies'],'frequency',axis_unit(reference,'frequency'),availability.frequency_unit)]
-    if mode=='frequency' and set(state['frequencies'])!=set(availability.frequencies):
+    if mode=='frequency' and sorted(availability.frequency_positions(state['frequencies']))!=list(range(len(availability.frequencies))):
         raise ValueError('Frequency reports sweep the full dataset axis. Select all frequencies in Plotting and redraw before copying, or configure the report directly.')
     if mode!='frequency':
         swept='elevation' if mode=='elevation' else 'azimuth'
         values=params[swept+'s']
         rows=native_axis_selection(reference,reference,swept,values)
-        if rows is not None and selection_breaks(reference,reference,swept,rows,values).size:
-            raise ValueError(f'{swept.capitalize()} reports draw every {swept} between the first and the last one, so those left out in Plotting would come back. Select them too and redraw before copying, or keep the gaps with Add Plotting figure.')
+        # A polar report shows the whole circle, the others only a range.
+        polar=mode=='azimuth_polar'
+        if rows is not None and (polar and len(rows)<len(reference.azimuths) or selection_breaks(reference,reference,swept,rows,values).size):
+            drawn='Polar reports draw every azimuth' if polar else f'{swept.capitalize()} reports draw every {swept} between the first and the last one'
+            raise ValueError(f'{drawn}, so those left out in Plotting would come back. Select them too and redraw before copying, or keep the gaps with Add Plotting figure.')
+        for entry in [catalog[key] for key in selected] if polar else ():
+            # The selection comes from one file. Another one can have azimuths beyond it.
+            stored=np.asarray(entry.grid.azimuths,dtype=float)
+            rows=native_axis_selection(reference,entry.grid,swept,values)
+            if rows is None or len(distinct_directions(stored[rows],azimuth_period(entry.grid)))<len(distinct_directions(stored,azimuth_period(entry.grid))):
+                raise ValueError(f'Polar reports draw every azimuth, but Plotting shows only some of those in {entry.name!r}. Keep the plot as it is with Add Plotting figure.')
     axes = window.plot_ax if window._active_plot_tab=='plotting' else context.plot_ax
     axis = 'frequency' if mode=='frequency' else 'elevation' if mode=='elevation' else 'azimuth'
     limits=axes.get_xlim()
     if mode=='azimuth_polar':
         xlimits=[-180.,180.]
     else:
+        # A report draws all samples in its range, also those that weren't selected.
+        # Beyond the selection, the range must therefore not reach into the plot's margin.
+        name='frequencies' if axis=='frequency' else axis+'s'
+        stored=np.concatenate([numbered_axis(reference,catalog[key].grid,axis) for key in selected])
+        first,last=min(params[name]),max(params[name])
+        beyond=axis_matching_tolerance(reference,axis)
+        low,high=limits
+        if low<high:
+            if stored.min()<first-beyond: low=max(low,first)
+            if stored.max()>last+beyond: high=min(high,last)
+            if low>=high:
+                raise ValueError(f'A report needs at least two of the selected {name} in view. Select more or zoom out in Plotting and redraw before copying, or use Add Plotting figure.')
+        limits=low,high
         xlimits=convert_axis_values(limits,axis,axis_unit(reference,axis),'GHz' if axis=='frequency' else 'deg')
     ylimits=axes.get_ylim()
     state['combos']['x_scale_mode_combo']='fixed'
@@ -279,7 +310,7 @@ class ReportWorkflowMixin:
         self._set_status('Report setup loaded. Build and review the preview before exporting.')
 
     def _install_report_setup(self,value,*,strict):
-        from GRIM_Backend.reports.workspace import _find_combo_value, _AXIS_VALUE_ROLE, _axis_values_equal, _CATALOG_ID_ROLE
+        from GRIM_Backend.reports.workspace import _find_combo_value, _CATALOG_ID_ROLE
         ordered=[key for key in value['order'] if key in self._catalog]
         ordered.extend(key for key in self.dataset_ids_in_order() if key not in ordered)
         self.dataset_list.blockSignals(True)
@@ -310,7 +341,9 @@ class ReportWorkflowMixin:
         for key in COMBOS:
             widget=getattr(self,key)
             target=combos[key]
-            index=_find_combo_value(widget,target)
+            if key=='azimuth_combo' and target is not None and self._availability:
+                index=self._availability.azimuth_position(target)
+            else: index=_find_combo_value(widget,target)
             kind=combos['plot_type_combo']
             inactive = ((key=='azimuth_combo' and (kind in ('azimuth_rect','azimuth_polar','cdf','exceedance','sector_stats') or (kind=='frequency' and combos['frequency_azimuth_mode_combo']=='band')))
                         or (key=='elevation_combo' and kind=='elevation'))
@@ -320,8 +353,8 @@ class ReportWorkflowMixin:
                 raise ValueError(f'Unavailable {key.removesuffix("_combo").replace("_"," ")}: {target}. Choose matching datasets or revise the recipe.')
             widget.setCurrentIndex(index)
         if strict and combos['plot_type_combo']!='frequency':
-            available=[self.frequency_list.item(i).data(_AXIS_VALUE_ROLE) for i in range(self.frequency_list.count())]
-            missing=[v for v in frequencies if not any(_axis_values_equal(v,x) for x in available)]
+            positions=self._availability.frequency_positions(frequencies) if self._availability else [-1]*len(frequencies)
+            missing=[v for v,position in zip(frequencies,positions) if position<0]
             if missing: raise ValueError('Unavailable report frequencies: '+', '.join(map(str,missing))+'. No substitute cuts were selected.')
         self.select_frequencies(frequencies)
         # Availability and plot-family signals can reset default axes; apply saved overrides last.
@@ -372,7 +405,7 @@ class ReportWorkflowMixin:
         path=self.template_edit.text().strip()
         if self._preview_is_deck: families={slide.layout for slide in self._preview_plan.slides}
         else: families={'frequency_single' if self.plot_type_combo.currentData()=='frequency' else 'azimuth_3x2'}
-        layouts=[edit.text() for family,edit in (('azimuth_3x2',self.azimuth_layout_edit),('frequency_single',self.frequency_layout_edit)) if family in families]
+        layouts=[name for family,name in self._selected_template_layouts().items() if family in families]
         class Worker(QObject):
             done=Signal(str)
             @Slot()

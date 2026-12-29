@@ -1304,9 +1304,7 @@ HH plots in the same report instead of requiring a second export:
   samples are excluded and noted on the panel. Frequencies are not pooled.
   Each statistical panel states its number of common azimuths and their range.
   GRIM warns when a dataset has directions the others lack, and counts them.
-  Different steps and partial sweeps cause this. So do different conventions:
-  -180 to 180 and 0 to 360 axes share only 0 to 180, so apply **Wrap** in
-  Plotting first to compare the full circle.
+  Different steps and partial sweeps cause this.
 - **Azimuth sector statistics**: summarize those common directions in
   equal-width sectors starting at the common azimuth minimum. On a full circle
   a look stored again at the end belongs to the first sector. Choose mean
@@ -1321,13 +1319,20 @@ styles, and saved recipes. Configure them directly in PPT; **Use current
 Plotting setup** continues to transfer ordinary angular/frequency cuts because
 Plotting distributions can use different pooled populations and weighting. A
 report draws every azimuth or elevation between the first and the last one, so a
-sweep with some left out in between isn't transferred. **Add Plotting figure**
-keeps such gaps.
+sweep with some left out in between isn't transferred. A polar report draws every
+azimuth of its files, so Plotting must show all of them, too. **Add Plotting
+figure** keeps such gaps and sectors. The other reports end at the first and last
+selected sample if the file has more beyond them.
 
 Selected datasets are overlaid within each plot. GRIM uses exact common fixed
-axes without coordinate interpolation or extrapolation. Report magnitude
-is taken from stored linear power and converted with each dataset's native
-dBsm, dBke, or dB convention. Report phase uses the dataset's declared
+axes without coordinate interpolation or extrapolation. Frequencies of different
+files within 1 kHz of each other are the same, and so are azimuths within 1e-6 rad,
+as when aligning. Of several close values, only the two that are each other's
+closest match, whichever dataset comes first. Azimuths have the numbers of the
+first dataset, as in Plotting: beside one from 0 to 360, a stored -10 is 350, so
+both show the full circle and count in full. Report magnitude is taken from
+stored linear power and converted with each dataset's native dBsm, dBke, or dB
+convention. Report phase uses the dataset's declared
 phase wrap, as the Plotting view does, and leaves zero-power or missing
 samples blank rather than drawing 0°. Mixed report overlays label the axis **Mixed dB**
 and show each source's unit in both plot and slide-header legends. A report
@@ -1407,7 +1412,8 @@ Export writes to a staging file and replaces the requested output only after
 PowerPoint succeeds. A report that is open in PowerPoint or read-only can't be
 replaced; GRIM says so before it starts. A slide title that is too long for its
 line gets a smaller font, in the preview as well as in the report.
-An existing output requires explicit replacement confirmation. The preview
+An existing output requires explicit replacement confirmation, and a file that
+another program saves there during the export is kept. The preview
 shows GRIM content on a white page; a custom template's theme and master
 graphics appear only in the exported PPTX, which should be reviewed before use.
 GRIM will not close while an export is running. Export closes only the temporary

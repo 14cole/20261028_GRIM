@@ -6,17 +6,19 @@ the same, so it shows whether GRIM edits, saves or closes the user's work.
 """
 import os
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
+import zipfile
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 from GRIM_Backend.datasets import result_storage
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -63,7 +65,7 @@ class Slides(Items):
 class Presentation:
     def __init__(self, office, path):
         self.office, self.path, self.Saved = office, path, 0
-        self.PageSetup = SimpleNamespace(SlideWidth=960.0, SlideHeight=540.0)
+        self.PageSetup = SimpleNamespace(SlideWidth=office.width, SlideHeight=540.0)
         self.Slides = Slides()
         self.Slides.extend(Slide(self.Slides, name) for name in ("example 1", "example 2"))
         layouts = Items(SimpleNamespace(Name=name, Shapes=SimpleNamespace(**office.title)) for name in office.layouts)
@@ -98,6 +100,7 @@ class Presentations(Items):
 class PowerPoint:
     layouts = ("GRIM Azimuth 3x2", "GRIM Frequency Sweep")
     title = {}      # the layouts have no title placeholder
+    width = 960.0
 
     def __init__(self):
         self.opened, self.file_was_there, self.fault = [], [], ""
@@ -186,6 +189,35 @@ class OpenTemplateTests(unittest.TestCase):
         self.office.title = {"Title": SimpleNamespace(Left=66, Top=28.75, Width=828, Height=104.4)}
         self.run_job(self.tab._check_presentation)
         self.assertIn("start 1.05 in from the top, and the box reaches down to 1.85 in", self.tab.status_label.text())
+
+    def test_check_without_a_template(self):
+        """The two layout names stay in their fields, but nothing uses them."""
+        self.tab.template_edit.clear()
+        self.assertTrue(self.tab.azimuth_layout_edit.text())
+        self.run_job(self.tab._check_presentation)
+        self.assertEqual(self.tab.status_label.text(), "PowerPoint is available. Generic widescreen presentation.")
+
+    def test_check_and_export_agree_on_widescreen(self):
+        for width, wide in ((960, True), (958, False), (720, False)):
+            template = self.folder / f"{width}.pptx"
+            with zipfile.ZipFile(self.template) as source, zipfile.ZipFile(template, "w") as copy:
+                for name in source.namelist():
+                    data = source.read(name)
+                    if name == "ppt/presentation.xml":
+                        data, count = re.subn(rb'(<p:sldSz [^>]*cx=")\d+', rb"\g<1>%d" % (width * 12700), data)
+                        self.assertEqual(count, 1)
+                    copy.writestr(name, data)
+            self.tab.template_edit.setText(str(template))
+            for start, done in ((self.tab._check_presentation, "PowerPoint is available."),
+                                (self.tab.export_report, "PowerPoint report saved")):
+                with self.subTest(width=width, start=start.__name__), \
+                        patch.object(self.office, "width", width), \
+                        patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
+                    self.tab.build_preview()
+                    self.run_job(start)
+                    shown = self.tab.status_label.text()
+                    self.assertEqual(done in shown, wide, shown)
+                    self.assertEqual("16:9" in shown, not wide, shown)
 
     def test_check_that_finds_a_fault(self):
         self.office.layouts = ()
