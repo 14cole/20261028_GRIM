@@ -1386,7 +1386,11 @@ deck. Sections are finished slides: each keeps the data, title, and vertical
 scale it was added with, and is marked if its datasets later change. A figure
 is marked if they changed or were renamed after its plot was chosen, so draw it
 again in the Plotting tab before adding it again. Recipes store the current settings, not the deck,
-and closing GRIM discards it.
+and it is lost when GRIM closes. If slides were added, removed or moved since the
+deck was last exported, to PowerPoint or as PNG images, GRIM asks before it
+closes. **Export deck** writes the PowerPoint report and then closes GRIM. GRIM
+stays open with the deck if that export fails or is canceled, or if it has a
+warning about the report.
 
 **Build Preview** renders the real 16:9 slide geometry used by export. Review
 pages with Previous/Next, choose either a fresh blank deck or a widescreen 16:9
