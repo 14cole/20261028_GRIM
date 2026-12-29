@@ -984,8 +984,11 @@ class _Edges(NamedTuple):
     free: np.ndarray            # nothing can hide it
     seen_from: np.ndarray
     clear: np.ndarray           # so far the skin on each side rises over it, (edge, 2)
-    share: np.ndarray           # of its strength that counts, (edge, frequency)
-    low: object = None          # of all edges together: the LowSteps, which hide none
+    share: np.ndarray           # of its strength that counts, (edge, rung)
+    # Of all edges together: the LowSteps, which hide none, and how much each rung counts,
+    # (rung, frequency).
+    low: object = None
+    rungs: np.ndarray = None
 
 
 class MeshBody:
@@ -1047,7 +1050,7 @@ class MeshBody:
     def edges_at(self, frequencies_ghz, cancel_check=None):
         """The edges at these frequencies: sharp ones, and those that small roundings are there."""
         shape = self.shape
-        joined, alone, low = shape.roundings.joined(C0 / (np.asarray(frequencies_ghz, float) * 1e9), cancel_check)
+        joined, alone, low, rungs = shape.roundings.joined(C0 / (np.asarray(frequencies_ghz, float) * 1e9), cancel_check)
         side = shape.edges[:, 1] - shape.edges[:, 0]
         length = np.linalg.norm(side, axis=1)
         out = shape.edge_normals.sum(axis=1)
@@ -1070,7 +1073,7 @@ class MeshBody:
             np.cos(half) * first + np.sin(half) * np.cross(joined.along, first), joined.share,
             np.zeros(len(joined.length), bool))
         return _Edges(*(np.concatenate([one, two])[np.concatenate(
-            [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp[:-1], small[:-1])), low)
+            [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp[:-2], small[:-2])), low, rungs)
 
     @staticmethod
     def _grouped(middle, normals, cells):
@@ -1170,7 +1173,7 @@ class MeshBody:
         # What hides an edge at each frequency: nothing, or a step that is too low there. Number 0 is none.
         behind, passed = np.zeros(counted.shape, np.int8), np.ones((len(edges.low.height) + 1, len(k)))
         for number, height in enumerate(edges.low.height, 1):
-            passed[number] = edges.low.share[number - 1:].sum(axis=0)
+            passed[number] = edges.low.share[number - 1:].sum(axis=0) @ edges.rungs
             hidden = np.flatnonzero(~clear)
             over = hidden[self._occluder._rays_clear(
                 start[hidden] + 1.01 * height * face[hidden], toward[hidden], self._occluder.bias, cancel_check)]
@@ -1211,7 +1214,7 @@ class MeshBody:
                         edges.angle[at], across[row, at], slant[some], edges.faces[at],
                         edges.along[at], look, vertical[row], horizontal[row]
                     ) * counted[row, at, None, None]
-            edge_path = 2.0 * (edges.middle[seen] @ look)
+            edge_path, parts = 2.0 * (edges.middle[seen] @ look), edges.share[seen]
             for column, wavenumber in enumerate(k):
                 _stop_if(cancel_check)
                 returned = weight * _phase_integral(*(wavenumber * path.T))
@@ -1222,7 +1225,7 @@ class MeshBody:
                     strength = every[:, column].T
                     field[row, column] = [scale * np.sum(returned * share) for share in (
                         coated_skin.facet_return(impedance[skin, column], cosine, *sides))]
-                part = edges.share[seen, column] * passed[behind[row, seen], column]
+                part = parts @ edges.rungs[:, column] * passed[behind[row, seen], column]
                 some = part != 0.0
                 phase = (np.exp(1j * wavenumber * edge_path[some]) * part[some]
                          * np.sinc(wavenumber * slant[some] * edges.length[seen[some]] / math.pi))

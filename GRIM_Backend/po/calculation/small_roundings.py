@@ -70,14 +70,14 @@ _LEAST_LEAN = math.radians(1.0)
 _MOST = 0.9
 # A way along the skin goes over so many triangles at most, and so many are kept at once, about.
 _MOST_STEPS = 2_000
-_AT_ONCE = 1_000_000
+_AT_ONCE = 500_000
 # The six different entries of a symmetric matrix, and where each of the nine finds its own.
 _PAIRS = np.array([[0, 1, 2, 0, 0, 1], [0, 1, 2, 1, 2, 2]])
 _SQUARE = np.array([[0, 3, 4], [3, 1, 5], [4, 5, 2]])
 
 
 class JoinedEdges(NamedTuple):
-    """Edges that stand for small roundings. ``share`` is their strength, (edge, wavelength)."""
+    """Edges that stand for small roundings. ``share`` is their strength, (edge, rung)."""
 
     middle: np.ndarray
     along: np.ndarray           # unit direction
@@ -92,7 +92,7 @@ class JoinedEdges(NamedTuple):
 
 
 class LowSteps(NamedTuple):
-    """Steps too low to be edges, which hide none either. ``share`` tells how much, (height, wavelength)."""
+    """Steps too low to be edges, which hide none either. ``share`` tells how much, (height, rung)."""
 
     height: np.ndarray
     share: np.ndarray
@@ -483,15 +483,19 @@ class Roundings:
         return np.arctan2(-np.einsum("...j,...j->...", up, on), np.einsum("...j,...j->...", onward, on))
 
     def joined(self, wavelengths, cancel_check=None):
-        """The edges for these wavelengths (m), how much of every sharp bend is left to itself, and the
-        steps that are none."""
+        """The edges for these wavelengths (m), how much of every sharp bend is left to itself, (bend, rung),
+        the steps that are none, and how much each rung counts, (rung, wavelength).
+
+        The rungs are the wavelengths that all of this is found for. There are few of them, however
+        many wavelengths are asked for.
+        """
         wavelengths = np.asarray(wavelengths, float)
         step = np.log(wavelengths) / math.log(_APART)
         low = np.floor(step + 1e-9)
         part = np.clip(step - low, 0.0, 1.0)
         rungs = np.unique(np.concatenate([low, low[part > 0.0] + 1.0]))
         shares = (rungs[:, None] == low) * (1.0 - part) + (rungs[:, None] == low + 1.0) * part
-        lengths = _APART ** rungs
+        lengths, single_rung = _APART ** rungs, np.eye(len(rungs))
         # Whole octaves of radius, so that one wavelength does not change what another one gets.
         largest = 2.0 ** math.ceil(math.log2(LARGE_RADIUS * lengths.max()))
         self._bent(2.0 * largest)
@@ -507,10 +511,10 @@ class Roundings:
         kept[bends] = _within(self.ball[bends], *_BALL) * self._ends_flat(bends, cancel_check)
         sharp = np.flatnonzero(self.sharp & ~self.single & ~self.ends)
         between = self._between_walls(sharp, lengths, cancel_check)
-        alone = np.ones((len(self.turn), len(wavelengths)))
+        alone = np.ones((len(self.turn), len(rungs)))
         drawn = np.flatnonzero(self.drawn & ~self.border)
         left, height = self._left_of(drawn, lengths, cancel_check)
-        alone[drawn] = left @ shares
+        alone[drawn] = left
         steps = [[(height[:, rung], self.length[drawn] * (1.0 - left[:, rung]))] for rung in range(len(rungs))]
         found = []
         for rung, length in enumerate(lengths):
@@ -548,7 +552,7 @@ class Roundings:
             reach = 0.5 * JOINED * length
             for part in self._parts(some, reach):
                 steps[rung].append(self._join(
-                    some[part], strength[part], counts, rounds, inside, reach, shares[rung], alone, edges,
+                    some[part], strength[part], counts, rounds, inside, reach, single_rung[rung], alone, edges,
                     cancel_check))
             if edges:
                 found.append(_merged(JoinedEdges(
@@ -556,14 +560,14 @@ class Roundings:
         heights, which = np.unique([
             _height(*(np.concatenate(column) for column in zip(*some)), length)
             for some, length in zip(steps, lengths)], return_inverse=True)
-        low = LowSteps(heights, (np.arange(len(heights))[:, None] == which) @ shares)
+        low = LowSteps(heights, (np.arange(len(heights))[:, None] == which).astype(float))
         low = LowSteps(*(part[heights > 0.0] for part in low))
         if not found:
             empty = np.zeros((0, 3))
             return JoinedEdges(empty, empty, np.zeros(0), np.zeros((0, 2, 3)), np.zeros((0, 2)),
                                np.zeros((0, 2)), np.zeros(0), np.zeros((0, 2), int),
-                               np.zeros((0, len(wavelengths))), np.zeros((0, 2), bool)), alone, low
-        return JoinedEdges(*(np.concatenate(column) for column in zip(*found))), alone, low
+                               np.zeros((0, len(rungs))), np.zeros((0, 2), bool)), alone, low, shares
+        return JoinedEdges(*(np.concatenate(column) for column in zip(*found))), alone, low, shares
 
     def _join(self, bends, strength, counts, rounds, inside, reach, share, alone, found, cancel_check):
         """The edges that join the skin within ``reach`` of these outward bends, for one wavelength.
