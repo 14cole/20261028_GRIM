@@ -120,7 +120,9 @@ class PartsTable(QTableWidget):
         self._pressed(event, super().mouseDoubleClickEvent)
 
     def mouseMoveEvent(self, event):
-        if not (self._arrow_held and event.buttons()):      # else it would mark the rows that it passes
+        # A held arrow would mark the rows that it passes. Without a button, Qt would give the keyboard to an eye
+        # at the mouse, and so select its part.
+        if event.buttons() and not self._arrow_held:
             super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event):
