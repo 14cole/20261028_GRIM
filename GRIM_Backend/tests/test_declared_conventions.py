@@ -9,6 +9,7 @@ import numpy as np
 
 from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION, SENTRI_FAR_FIELD_METADATA
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.datasets.metadata import canonical_time_convention
 from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
 from GRIM_Backend.datasets.transforms import coherent_divide, crop_dataset, translate_phase_center
 from GRIM_Backend.io.csv import load_flat_csv, write_flat_csv
@@ -205,6 +206,18 @@ class RangeLaw(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "contradictory two-way range-phase"):
             translate_phase_center(both, x_m=0.1, y_m=0.0, z_m=0.0)
 
+    def test_i_and_j_name_the_same_time_convention(self):
+        """An image of exp(-iwt) samples once showed the target mirrored through the origin."""
+        look = np.deg2rad(TURN)[:, None]
+        field = np.exp(-4e9j * np.pi / C0 * FREQUENCY * (POINT[0] * np.cos(look) + POINT[1] * np.sin(look)))
+        for time in ("exp(-jwt)", "exp(-iwt)", "exp(-i*omega*t)", "exp(-iωt)", "-iwt"):
+            with self.subTest(time):
+                self.assertEqual(canonical_time_convention(time), "-jwt")
+                grid = dataset({"time_convention": time, "phase_reference": GHOST_FRAME}, field=field)
+                self.assertEqual(plot_phase_conventions(grid)[0], "-jwt")
+                expected = peak(dataset({"time_convention": "exp(-jwt)", "phase_reference": GHOST_FRAME}, field=field))
+                self.assertEqual(peak(grid), expected)
+
     def test_both_mirrored_pairs_of_laws_are_noted(self):
         for time in ("exp(+jwt)", "exp(-jwt)"):
             for law in ("exp(+j2kR)", "exp(-j2kR)"):
@@ -265,12 +278,13 @@ class FilesWithoutATimeConvention(unittest.TestCase):
             with self.subTest(kind=kind, **options):
                 _samples, said, plain = self.through(kind, grid(1, {}), **options)
                 self.assertEqual(said, [])
-                for time in ("exp(+jwt)", "exp(jwt)", "unknown"):
+                for time in ("exp(+jwt)", "exp(jwt)", "exp(iwt)", "+iwt", "unknown"):
                     samples, said, data = self.through(kind, grid(1, {"time_convention": time}), **options)
                     self.assertEqual((said, data), ([], plain))
                     np.testing.assert_allclose(samples, field(1), atol=2e-6)
                 # The sign counts in every field where ISAR reads it.
                 for extra in ({"time_convention": "exp(-j*omega*t)"}, {"phase_reference": "model origin; exp(-jwt)"},
+                              {"time_convention": "exp(-i*omega*t)"}, {"time_convention": "-iwt"},
                               {"amplitude_convention": "sqrt(sigma), exp(-jwt)", "time_convention": "unknown"}):
                     samples, said, _data = self.through(kind, grid(-1, extra), **options)
                     np.testing.assert_allclose(samples, field(1), atol=2e-6)
@@ -278,8 +292,8 @@ class FilesWithoutATimeConvention(unittest.TestCase):
                     self.assertIn(f"{kind.upper()} has no time-convention field, so samples are conjugated", said[0])
                 with self.assertRaisesRegex(ValueError, f"save_{kind}: dataset declares contradictory time conventions"):
                     self.through(kind, grid(1, {"time_convention": "exp(+jwt)", "phase_reference": "exp(-jwt)"}), **options)
-                with self.assertRaisesRegex(ValueError, f"save_{kind}: unrecognized time_convention 'exp\\(iwt\\)'"):
-                    self.through(kind, grid(1, {"time_convention": "exp(iwt)"}), **options)
+                with self.assertRaisesRegex(ValueError, f"save_{kind}: unrecognized time_convention 'exp\\(st\\)'"):
+                    self.through(kind, grid(1, {"time_convention": "exp(st)"}), **options)
 
 
 class Ratio(unittest.TestCase):
