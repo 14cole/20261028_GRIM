@@ -26,11 +26,19 @@ Commits `48fbd5c8` ([submission](https://github.com/14cole/20261028_GRIM/issues/
 | Windows (Python 3.11) | 106 of 106 test files, 14 of 14 probes; one of my own probes still calculated "95% of points within" the old way and was corrected |
 | Random use of the window | Windows 3,651 actions, Linux 907 actions, no error |
 
-## Passed on, for a small update of its own
+## Corrected since: UPD-237 and UPD-238
 
-1. A file with samples at only one azimuth or one frequency ends with "ISAR planning: Points cannot contain NaN". It could never give an image, but the text should say what is missing (`odd_sweeps.py`).
-2. A Composite leaves out a strip at its border that is supported: up to 4% of the area in usual sweeps with the default method (`composite_edges.py`, with a trial that shows all of it).
-3. Older: Composite with Accurate or Fast PFA puts a target beside its place if the azimuth step changes within a look, by 0.05 m at 1.2 m from the center when the step changes from 0.05 to 0.4 degrees (`look_center.py`). Backprojection, the default, is right.
+Commits `abbc8ae5` ([submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8200811881)) and `dd2c7acc` ([submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8201382249)). Read completely. **Right.** The three points passed on from here:
+
+| What | Before | Now | Script |
+| --- | --- | --- | --- |
+| Composite: share of the supported area that is shown, eight usual sweeps, three methods | 96 to 99.7% with the default method | 100%, and nothing beyond it | `composite_edges.py` |
+| Composite with Accurate or Fast PFA, azimuth step changing within a look: target beside its place | up to 0.05 m | at most 0.01 m | `look_center.py` |
+| Samples at only one azimuth or one frequency | "Points cannot contain NaN" | "Samples with phase are needed at two or more azimuths and two or more frequencies" | `odd_sweeps.py` |
+
+In 2,325 more random images no target was lost and no level changed (`shown_places.py`), and in 60 almost empty sweeps with seven methods none was missing (`sparse_looks.py`).
+
+UPD-238 adds one note to the status line if GRIM used the even steps behind a rounded sweep, for example "azimuths treated as even steps rounded to 0.1°"; the owner approved it in the Plotting session. `rounding_line.py`, 93 random sweeps stored exactly, with 32 bits or rounded, in GHz, MHz or Hz: 136 notes, every one with the right axis, unit and rounding, and none for a sweep that was not rounded. The 223 images compared are the same as without it.
 
 ## What stays
 
