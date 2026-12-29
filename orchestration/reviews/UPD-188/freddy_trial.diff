@@ -1,0 +1,13 @@
+diff --git a/tools/FREDDY/ibc/material_explorer.py b/tools/FREDDY/ibc/material_explorer.py
+index 66834db1..f88a1329 100644
+--- a/tools/FREDDY/ibc/material_explorer.py
++++ b/tools/FREDDY/ibc/material_explorer.py
+@@ -815,6 +815,8 @@ if QT_AVAILABLE:
+         @staticmethod
+         def _configure_table(table: QTableView) -> None:
+             table.setAlternatingRowColors(True)
++            # Windows 11 would fill the cell at the mouse like a selected one.
++            table.setStyleSheet("QTableView::item:hover:!selected { background: transparent; }")
+             table.setSelectionBehavior(QAbstractItemView.SelectRows)
+             table.setSelectionMode(QAbstractItemView.ExtendedSelection)
+             table.setEditTriggers(QAbstractItemView.NoEditTriggers)

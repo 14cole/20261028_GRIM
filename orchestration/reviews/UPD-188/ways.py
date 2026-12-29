@@ -3,7 +3,9 @@
 Sets each style sheet on Assembly's three lists and FREDDY's two, and compares the lists with those of the checkout as it is, in each theme and
 without the mouse: as they are, with a row selected, with the keyboard in that row, and with a part left out. Then moves the mouse over every cell of the parts list while a field has the
 keyboard: no row may be selected by that, and the field has to keep the keyboard. Works on any system; Windows' own colors need hover_tables.py.
+On Windows it moves the real mouse out of the way: only on a GitHub runner there.
 """
+import os
 import sys
 import time
 import zlib
@@ -11,6 +13,8 @@ from pathlib import Path
 
 from probe_kit import Probe, in_front, leave
 
+if sys.platform == 'win32' and os.environ.get('GITHUB_ACTIONS') != 'true':
+    sys.exit('It moves the real mouse: only on a GitHub runner.')
 p = Probe('ways', limit=400)
 window = p.window()
 from PySide6.QtCore import QPoint, Qt
@@ -82,7 +86,11 @@ own = {name: view.styleSheet() for name, view in views.items()}
 wrong = 0
 print('style', app.style().objectName(), '| the lists have a sheet of their own:', {name: bool(sheet) for name, sheet in own.items()}, flush=True)
 other, count, had = {way: [] for way in WAYS}, dict.fromkeys(WAYS, 0), dict.fromkeys(WAYS, 0)
-in_front(window) if sys.platform == 'win32' else window.activateWindow()
+if sys.platform == 'win32':
+    import ctypes
+    in_front(window); ctypes.windll.user32.SetCursorPos(1919, 1079); rest(.5)
+else:
+    window.activateWindow()
 for theme in ('Dark', 'Colorful', 'Neutral Dark', 'Windows Classic'):
     window._apply_application_palette(theme, persist=False); rest()
     mouse(window.mapToGlobal(QPoint(window.width() // 2, 4)))
