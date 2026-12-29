@@ -491,6 +491,8 @@ def spacing_weights(azimuth_degrees, frequency_hz, measured=None, full_circle=Fa
 
 def _distances(steps, frequency_hz, elevation_deg):
     """Distances (m) across and along the line of sight that these azimuth and frequency steps support."""
+    if np.isnan(steps).any():  # one position has no step
+        raise ValueError("Samples with phase are needed at two or more azimuths and two or more frequencies")
     scale = C0 / (4.0 * abs(float(np.cos(np.deg2rad(elevation_deg)))))
     return scale / (float(np.max(frequency_hz)) * np.deg2rad(steps[0])), scale / steps[1]
 

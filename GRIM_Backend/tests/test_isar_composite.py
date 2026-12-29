@@ -5,7 +5,7 @@ import numpy as np
 
 from GRIM_Backend.isar.geometry import angular_sublooks
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
-from GRIM_Backend.tests.test_isar_formation import dataset, field
+from GRIM_Backend.tests.test_isar_formation import C0, dataset, field
 
 FREQUENCY = np.linspace(9.0e9, 11.0e9, 41)
 POINT = (0.3, 0.2)
@@ -87,6 +87,61 @@ class Flashes(unittest.TestCase):
         np.testing.assert_allclose((band["x_range"][x], band["y_range"][y]), POINT, atol=0.012)
         self.assertAlmostEqual(level_db(band), 0.0, delta=0.2)
 
+
+class Sectors(unittest.TestCase):
+    METHODS = ("auto", "accurate", "fast")
+
+    def form(self, azimuth, frequency, samples, reconstruction, mode="composite", side=256):
+        return form_isar(dataset(azimuth, frequency, samples=samples), reconstruction=reconstruction,
+                         aperture_mode=mode, composite_side=side, length_unit="m")[0][0]
+
+    def test_what_a_look_supports_is_shown_and_nothing_else(self):
+        """Up to one pixel all around each look was once left out, 4% of the area in the first sweep."""
+        for azimuth, frequency in ((np.linspace(-30.0, 30.0, 61), np.linspace(2.0e9, 4.0e9, 41)),
+                                   (np.linspace(-15.0, 15.0, 61), FREQUENCY), (np.linspace(20.0, 25.0, 21), FREQUENCY)):
+            across = C0 / (4.0 * frequency[-1] * np.deg2rad(azimuth[1] - azimuth[0]))
+            along = C0 / (4.0 * (frequency[1] - frequency[0]))
+            for reconstruction in self.METHODS:
+                with self.subTest(span=np.ptp(azimuth), method=reconstruction):
+                    band = self.form(azimuth, frequency, field(azimuth, frequency, ((0.0, 0.0, 1.0),)), reconstruction)
+                    x, y = band["x_range"][:, None], band["y_range"]
+                    # 1 on the border of the area that every azimuth of at least one look supports.
+                    border = np.min([np.max([np.maximum(abs(x * cos - y * sin) / across, abs(x * sin + y * cos) / along)
+                                             for angle in np.deg2rad(azimuth[look["source_indices"]])
+                                             for sin, cos in ((np.sin(angle), np.cos(angle)),)], axis=0)
+                                     for look in band["composite_sublooks"]], axis=0)
+                    shown = np.isfinite(band["magnitude"])
+                    # A PFA image ends up to one pixel before its limit, which only the tip of a look reaches.
+                    self.assertGreater(shown[border < 1.0].mean(), 0.999)
+                    self.assertFalse(shown[border > 1.0 + 1.0e-6].any())
+
+    def test_a_target_is_in_its_place_if_the_azimuth_step_changes_inside_a_look(self):
+        """PFA forms such a look around its middle, not around the mean of its samples."""
+        for fine in (0.05, 0.1):
+            azimuth = np.r_[np.arange(-5.0, -fine / 2.0, fine), np.arange(0.0, 4.9, 0.4)]
+            for point in ((0.0, 1.2), (0.3, -1.1)):
+                for reconstruction in self.METHODS:
+                    with self.subTest(fine=fine, point=point, method=reconstruction):
+                        band = self.form(azimuth, FREQUENCY, field(azimuth, FREQUENCY, ((*point, 1.0),)),
+                                         reconstruction, side=512)
+                        row, column = np.unravel_index(np.nanargmax(band["magnitude"]), band["magnitude"].shape)
+                        away = np.hypot(band["x_range"][row] - point[0], band["y_range"][column] - point[1])
+                        self.assertLess(away, 0.012)
+
+    def test_too_few_azimuths_or_frequencies_with_samples_are_named(self):
+        azimuth = np.linspace(-10.0, 10.0, 41)
+        everything = np.ones((len(azimuth), len(FREQUENCY)), bool)
+        one_look, one_frequency, one_frequency_each = ~everything, ~everything, ~everything
+        one_look[7], one_frequency[:, 30] = True, True
+        one_frequency_each[azimuth < 0.0, 12] = one_frequency_each[azimuth >= 0.0, 30] = True
+        for name, measured in (("one azimuth", one_look), ("one frequency", one_frequency),
+                               ("one frequency in some looks", one_frequency_each)):
+            samples = np.where(measured, field(azimuth, FREQUENCY, ((*POINT, 1.0),)), np.nan)
+            for mode in ("composite", "coherent")[:1 if measured is one_frequency_each else 2]:
+                for reconstruction in self.METHODS:
+                    with self.subTest(name, mode=mode, method=reconstruction):
+                        with self.assertRaisesRegex(ValueError, "two or more azimuths and two or more frequencies"):
+                            self.form(azimuth, FREQUENCY, samples, reconstruction, mode)
 
 
 class Gaps(unittest.TestCase):
