@@ -84,8 +84,8 @@ def measured_speed(shape, *, coated=False, bounces=None, edges=None, cancel_chec
     around = np.stack([np.sin(up), np.cos(up) * np.sin(turn), np.cos(up) * np.cos(turn)], axis=1)
 
     def spent(directions, count):
-        begun = time.perf_counter()
-        body.fields(directions, _band(shape)[:count], edges=edges, workers=1, cancel_check=cancel_check,
+        begun, some = time.perf_counter(), edges._replace(rungs=edges.rungs[:, :count])
+        body.fields(directions, _band(shape)[:count], edges=some, workers=1, cancel_check=cancel_check,
                     impedance=np.full(count, 0.5 + 0.5j) if coated else None)
         return time.perf_counter() - begun
 

@@ -1369,12 +1369,19 @@ class EstimateAdvice(unittest.TestCase):
                           "1.7 hours", "10 hours", "1,111 hours"])
         shape = estimate_advice.shape_of(box())
         self.assertGreater(estimate_advice.measured_speed(shape).seconds(400, 9), 0.0)
+        # A step that is an edge at some frequencies only. The trial looks take fewer of them.
+        shape = estimate_advice.shape_of(round_mesh(
+            [(0.0, 1.0), (0.1, 1.0), (0.1, 0.5), (0.101, 0.5), (0.101, 0.4), (0.1, 0.4), (0.1, 0.0), (0.0, 0.0)], 12))
+        edges = estimate_advice.tried_edges(shape)
+        self.assertTrue(len(edges[0].low.height))
+        self.assertGreater(estimate_advice.measured_speed(shape, edges=edges).seconds(400, 9), 0.0)
         # By a clock that only the search for edges and the looks move. A coated one takes three times
         # as long here.
         now = [0.0]
 
         def edges_at(*_):
             now[0] += 7.0
+            return mock.MagicMock()
 
         def fields(directions, frequencies, impedance, **_):
             once = 2.0 + 0.1 * len(frequencies)
