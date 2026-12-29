@@ -1,0 +1,16 @@
+diff --git a/GRIM_Backend/isar/support.py b/GRIM_Backend/isar/support.py
+index 21ff4e77..89de8dc5 100644
+--- a/GRIM_Backend/isar/support.py
++++ b/GRIM_Backend/isar/support.py
+@@ -220,6 +220,11 @@ def _passes_without_rounding(positions, passes, error) -> tuple[np.ndarray, floa
+     """``without_rounding`` if the looks of so many rounded even sweeps alternate, otherwise the unit is 0."""
+     if len(positions) < 6 * passes:
+         return positions, 0.0
++    # An even sweep that only lacks a few looks. Uneven passes leave out more of them.
++    ratios = np.diff(positions) / np.diff(positions).min()
++    if (np.abs(ratios - np.round(ratios)).max() < 0.05
++            and (np.count_nonzero(ratios > 1.5) < _LARGER_STEPS or ratios.mean() < 1.15)):
++        return positions, 0.0
+     count = len(positions) // passes
+     offsets = [np.mean(positions[number::passes][:count] - positions[::passes][:count]) for number in range(passes)]
+     step = (positions[(count - 1) * passes] - positions[0]) / (count - 1)
