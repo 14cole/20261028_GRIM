@@ -1,0 +1,2 @@
+## 9. Fixed sampling experiment
+Use the two synthetic clusters and five fixed supports in check.py, additive 0.000001 error on each affected coefficient of an identity reference. Require the closed form to match independent random simulation to 0.006 absolute at 200000 and 1000000 trials. With actual compare on seeds 0 to 47, a clean matrix must always pass, a full source half by one leaf must always fail and one bad entry should both pass and fail on different seeds. No tuning of GHOST tolerances. No physical field is involved.
