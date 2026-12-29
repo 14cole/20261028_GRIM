@@ -2709,7 +2709,7 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "8ebf4461d626f4450e1c96c162c93bd6bb97151d",
       "state": "In review",
-      "next": "All checks of its own pass so far, on Python 3.11 and 3.13 and on Windows; the complete test together with UPD-189 is running",
+      "next": "All checks of its own pass. Being tested on Windows 10 and 11, and completely on Linux, together with UPD-188 and UPD-189",
       "comment": 8172422686,
       "base": "7de6c1b8c36ba455768385cfad16936e772ae861"
     },
@@ -2720,11 +2720,14 @@
       "title": "the cell at the mouse no longer looks like a selected part on Windows 11",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "c60d15eca45546c375e2a48b4a28af85ced42094",
-      "state": "Changes requested",
-      "next": "Assembly session: with the rule that I had suggested, the mouse over an eye selects that part. A tested trial is in the [review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md)",
-      "comment": 8171094024,
+      "state": "In review",
+      "next": "Being tested on Windows 10 and 11, and completely on Linux, together with UPD-187 and UPD-189",
+      "comment": 8172921866,
       "base": "cc7573cefb7e952dbb867d3ab5400c698371ce6c",
-      "alone": true
+      "alone": true,
+      "plus": [
+        "dbdb91917c5c9819f87410d0450866eb4e1e82df"
+      ]
     },
     {
       "id": "UPD-189",
@@ -2734,7 +2737,7 @@
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "1265805c1b27b4aa13268e90d306c49535461fe1",
       "state": "In review",
-      "next": "Being tested on Windows 10 and 11, together with UPD-187",
+      "next": "Being tested on Windows 10 and 11, and completely on Linux, together with UPD-187 and UPD-188",
       "comment": 8172768965,
       "base": "cc7573cefb7e952dbb867d3ab5400c698371ce6c"
     }
@@ -3044,7 +3047,8 @@
     8170247010,
     8171094024,
     8172422686,
-    8172768965
+    8172768965,
+    8172921866
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
