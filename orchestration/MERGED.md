@@ -2,6 +2,9 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-192 | **PPT** · a Plotting figure in the deck is marked when its data change, no false warning of clipped samples | [`a056a9e8`](https://github.com/14cole/20261028_GRIM/commit/a056a9e868e84e61df5a66d06518177ecf72aff1) | 2026-12-29 |
+| UPD-191 | **Plotting, ISAR** · files with different phase centers are named, a repeated percentile band stands once, dark Time Gate preview and Images A and B | [`d27a4b22`](https://github.com/14cole/20261028_GRIM/commit/d27a4b220e14095b8151190a3b417b637a618b23) | 2026-12-29 |
+| UPD-190 | **FREDDY** · a changed setup shows beside its results, and five more faults | [`5e1439dc`](https://github.com/14cole/20261028_GRIM/commit/5e1439dcab12e9e6e8114455e81795135dc38d9c) | 2026-12-29 |
 | UPD-189 | **FREDDY** · the cell at the mouse no longer looks selected on Windows 11 | [`c01fce49`](https://github.com/14cole/20261028_GRIM/commit/c01fce4956cd1e054f7c2d7628c564fad48a9765) | 2026-12-29 |
 | UPD-188 | **Assembly** · the cell at the mouse no longer looks like a selected part on Windows 11 | [`fe6b6485`](https://github.com/14cole/20261028_GRIM/commit/fe6b648520e5254ae9836d876c77baa2bd2bc108) | 2026-12-29 |
 | UPD-187 | **PO Solver** · near the nose, the rear rim returns in meshes of irregular triangles as in regular ones | [`fa26515c`](https://github.com/14cole/20261028_GRIM/commit/fa26515c458c6c3c274f1b98d012b288551fe959) | 2026-12-29 |

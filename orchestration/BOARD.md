@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`c01fce49`](https://github.com/14cole/20261028_GRIM/commit/c01fce4956cd1e054f7c2d7628c564fad48a9765). All tests pass on it, on Windows and Linux. The version before it was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
+**main** is [`a056a9e8`](https://github.com/14cole/20261028_GRIM/commit/a056a9e868e84e61df5a66d06518177ecf72aff1). All tests pass on it on Windows, and on Linux without UPD-192; the Linux run with it is going. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -72,15 +72,12 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 07:06 UTC.
+Last updated 2026-12-29 07:11 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-190 | **FREDDY** · a changed setup shows beside its results, and five more faults | [`cd3b67e9`](https://github.com/14cole/20261028_GRIM/commit/cd3b67e969dae53e9406991e3aa6b44104c82991) | In review | Checks |
-| UPD-191 | **Plotting, ISAR** · files with different phase centers are named, a repeated percentile band stands once, dark Time Gate preview and Images A and B | [`33880ded`](https://github.com/14cole/20261028_GRIM/commit/33880ded92c25e36ac5743842be288a89d167e62) | In review | Checks |
-| UPD-192 | **PPT** · a Plotting figure in the deck is marked when its data change, no false warning of clipped samples | [`a3a89518`](https://github.com/14cole/20261028_GRIM/commit/a3a89518d3c79275488bc00805383ca669cab78a) | In review | Checks |
 | UPD-193 | **GHOST 2-D** · CEM Tools refuses to join files with different origins, two plot texts in small windows | [`728acf76`](https://github.com/14cole/20261028_GRIM/commit/728acf76a83e6b6f95390cb0be6450113a8c3398) | In review | Checks |
 | UPD-194 | **Plotting, ISAR** · PIO export of exp(−jωt) data, and recorded Python scripts that notice replaced files and name what they leave out | [`509cf57e`](https://github.com/14cole/20261028_GRIM/commit/509cf57e86ba125a3344d75dd287ff4437b97611) | In review | Checks |
 
@@ -98,10 +95,13 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 189, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 192, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-192 | **PPT** · a Plotting figure in the deck is marked when its data change, no false warning of clipped samples | [`a056a9e8`](https://github.com/14cole/20261028_GRIM/commit/a056a9e868e84e61df5a66d06518177ecf72aff1) | 2026-12-29 |
+| UPD-191 | **Plotting, ISAR** · files with different phase centers are named, a repeated percentile band stands once, dark Time Gate preview and Images A and B | [`d27a4b22`](https://github.com/14cole/20261028_GRIM/commit/d27a4b220e14095b8151190a3b417b637a618b23) | 2026-12-29 |
+| UPD-190 | **FREDDY** · a changed setup shows beside its results, and five more faults | [`5e1439dc`](https://github.com/14cole/20261028_GRIM/commit/5e1439dcab12e9e6e8114455e81795135dc38d9c) | 2026-12-29 |
 | UPD-189 | **FREDDY** · the cell at the mouse no longer looks selected on Windows 11 | [`c01fce49`](https://github.com/14cole/20261028_GRIM/commit/c01fce4956cd1e054f7c2d7628c564fad48a9765) | 2026-12-29 |
 | UPD-188 | **Assembly** · the cell at the mouse no longer looks like a selected part on Windows 11 | [`fe6b6485`](https://github.com/14cole/20261028_GRIM/commit/fe6b648520e5254ae9836d876c77baa2bd2bc108) | 2026-12-29 |
 | UPD-187 | **PO Solver** · near the nose, the rear rim returns in meshes of irregular triangles as in regular ones | [`fa26515c`](https://github.com/14cole/20261028_GRIM/commit/fa26515c458c6c3c274f1b98d012b288551fe959) | 2026-12-29 |
@@ -129,9 +129,6 @@ The latest 30 of 189, newest first. [All of them](https://github.com/14cole/2026
 | UPD-165 | **GHOST 2-D** · less clutter on the Geometry and Solver pages | [`4ac2a352`](https://github.com/14cole/20261028_GRIM/commit/4ac2a352dcd77d72fd4fc1a18fe99bbb47c92261) | 2026-12-28 |
 | UPD-164 | **GHOST 2-D** · clear plots, sizes, bistatic start and solver hint | [`7e66314b`](https://github.com/14cole/20261028_GRIM/commit/7e66314bfe0f868821bb762a1952c4182f2b0681) | 2026-12-28 |
 | UPD-163 | **PO Solver** · a click plots a run | [`fd400018`](https://github.com/14cole/20261028_GRIM/commit/fd400018cd5de559b174f125abb1e1e027377f9b) | 2026-12-28 |
-| UPD-162 | **PO Solver** · the list tells the runs apart | [`b6f89a44`](https://github.com/14cole/20261028_GRIM/commit/b6f89a447ed64365763d51dbacfd82063bf430d5) | 2026-12-28 |
-| UPD-161 | **PO Solver** · the list of runs stands beside the shape | [`87e3ffc5`](https://github.com/14cole/20261028_GRIM/commit/87e3ffc59b8fcfd18d4f27663ad714d01806476e) | 2026-12-28 |
-| UPD-160 | **Assembly** · less text in the tab, with the rest of Checks and options under Advanced | [`3c37588e`](https://github.com/14cole/20261028_GRIM/commit/3c37588e71dc4000772852c122ec6457f1923bb3) | 2026-12-28 |
 
 ## Questions for the owner
 
@@ -192,14 +189,15 @@ None.
 | Session | Area | Branch | Working on |
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | Submitted UPD-193, three small faults. Next: the [thin dielectric strip](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/ghost.md) of the second review round. All its earlier updates are in `main`. |
-| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | Submitted UPD-192, which corrects three faults of the [second review round](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/chain.md). All its earlier updates are in `main`. |
+| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`. A Codex session is reviewing the last one. |
 | PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Building: a rounding much thinner than the wavelength counts as an edge, however finely it is meshed ([what was found](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_thin_edges/README.md)). Then [three faults of the second review round](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/po_solver.md). All its earlier updates are in `main`. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | Fixing eight faults of the second review round ([numbers](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/assembly.md), [files](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/files.md)), such as a line on a flat top at elevation 0, and four small ones. All its earlier updates are in `main`. |
-| FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | Submitted UPD-190, which corrects six faults of the second review round. All its earlier updates are in `main`. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | Submitted UPD-191. Next, faults of the second review round: Mask Cut and images of sweeps with [uneven steps](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/plotting.md), and [exports and recorded scripts](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/chain.md). All its earlier updates are in `main`. |
+| FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`. Next: what the Codex session [found in FREDDY](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177650452). |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | Submitted UPD-194 (exports and recorded scripts). Next: Mask Cut and images of sweeps with [uneven steps](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/plotting.md). |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` cc7573ce on 2026-12-29, all right but for one small flaw, which is corrected in the present `main`. |
-| Codex cross review of FREDDY | Review of FREDDY | `review/freddy-codex` | Reviews UPD-190 without having seen the other reviews, then looks further. Scripts only, no changes to GRIM. |
+| Codex cross review of FREDDY | Review of FREDDY | `review/freddy-codex` | [Part 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177650452): ten findings on UPD-190. Part 2 is going. |
 | Codex cross review of PPT | Review of PPT | `review/ppt-codex` | Reviews UPD-192 without having seen the other reviews, then looks further. Scripts only, no changes to GRIM. |
+| Codex cross review of GHOST | Review of GHOST | `codex/ghost-review-2026-12-29` | [Seven findings](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177593295) on `main` c01fce49, and [ideas](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177605143). |
 
 ---
 
