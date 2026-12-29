@@ -1,5 +1,5 @@
 """Offscreen FREDDY only. Use model edits at the bound variables + explicit notice refresh."""
-import json,time,threading
+import json,time,threading,sys
 from t1 import c
 from ibc import ui,analysis_workflow as aw
 from PySide6.QtWidgets import QApplication
@@ -10,7 +10,9 @@ w.show()
 w._select_mode(w._mode_labels.index('Impedance'))
 app.processEvents()
 ui.messagebox.showerror=lambda *a,**k:print(a,k)
-p=Path('out/t9.csv').resolve()
+base='t9solo' if 'race' in sys.argv else 't9model'
+p=Path('out',base+'.csv').resolve()
+if 'race' not in sys.argv:w.setUpdatesEnabled(False)
 def write(i):
  p.write_text('frequency_hz,eps_real,eps_imag,mu_real,mu_imag\n'+''.join(f'{f},{3+4*i},-0.1,1,0\n' for f in [9000000000,10000000000]))
 write(0)
@@ -37,6 +39,7 @@ def stale():
 print('initial',stale(),panel.notice.text())
 def model():
  for i,(a,edit,replace,air,step,expect) in enumerate(actions):
+  if i%300==0:print('step',i,flush=True)
   if a in ('restore','edit'):w.layers[0].thickness_in=.11 if edit else .09
   if a in ('restore','replace'):write(replace)
   if a in ('restore','backing'):w.backing_var.set('air' if air else 'pec')
@@ -87,7 +90,7 @@ wait()
 print('material B, stale?',stale())
 write(0)
 print('material restored to A, stale?',stale())
-path=Path('out/t9race.csv').resolve()
+path=Path('out',base+'export.csv').resolve()
 ui.filedialog.asksaveasfilename=lambda *a,**kw:str(path)
 w._export_run_csv('Impedance')
 wait()

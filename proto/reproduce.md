@@ -38,3 +38,15 @@ All lengths in ref/t1.py and proto/t1ghost.py are measured in free-space wavelen
 The empirical mesh screen requires less than 0.25 dB change in each width and 5% relative complex amplitude change under refinement. Distance from the 3 dB threshold must exceed the sum of the absolute width changes. Grey indicates insufficient resolution or proximity to the threshold. This does not bound continuum error. Use the analytic series where available. The reference matches tangential fields on both radii and checks truncation and air-on-PEC independence. A separate radial integration bypasses Bessel functions inside the shell. The P1 columns are alternative predictions for the same body. Curvature uses exact order zero at all orders. Symbol uses the planar impedance at tangential wavenumber n/r. Both adds the order-zero correction to that symbol, and midpoint replaces r with r−t/2 only in the tangential wavenumber. No fit. This is a cylinder-only exploratory calculation, with no passivity guarantee for arbitrary evanescent orders.
 
 An exact CSV row removes interpolation as a source of the T1 body errors. A cylinder separates the error from edges. Order zero versus higher orders distinguishes radial curvature from missing tangential dependence. In a finite cross section the different contributions interfere. A single width measurement cannot uniquely divide the error into curvature, obliquity and edge powers. Large changes close to nulls can be small in absolute width. Consult both columns.
+
+Run the extra refinements before mapping and export the data with the following commands.
+
+```sh
+venv/bin/python proto/t1null.py
+venv/bin/python proto/t1map.py
+venv/bin/python proto/t1publish.py
+refenv/bin/python proto/p1test.py
+venv/bin/python proto/t8rank.py
+```
+
+The last map command writes cases/t1_map.md and cases/t1_angles.csv.gz. The mesh numbers for the cylinder are target counts per free-space wavelength subject to rounding and a minimum of 36 panels per ring. On other shapes they control both uniform length limits and sampling of curves. The two meshes in the CSV are the finest two available independently for each row. The first mesh in proto/t1more.py for the high-index 0.23λ cylinder uses 92 outer and 72 inner panels. Fresh runs include the finer checks. Extra T1 angle samples are calculated results. Original expected values are in t1.json.
