@@ -14,7 +14,7 @@ The target is a 50 mm radius sphere with relative permittivity 9.6145 and relati
 
 Repeating the 12-chord case in inches with N = 7 on every primitive gave 132 published elements and -34.03430 dBsm. The change was only 0.000244 dB.
 
-Confidence in the cause is high. In `tools/GHOST/ghost_backend/bor/dispatch.py`, lines 534–554 interpolate on straight primitives. Lines 3042–3057 refine the element counts on those same primitives. The certificate sees no missing curvature. A full-wave fit directly on the 12-chord drawing gives **-34.04279 dBsm**, within 0.00824 dB and 0.1451% of the sampled complex field of the certified result. The same method applied to the smooth sphere gives -50.54473 dBsm. The equal-volume smooth approximation to the 12-chord drawing gives -34.19778 dBsm. These last two controls use no GHOST output.
+Confidence in the cause is high. In `tools/GHOST/ghost_backend/bor/dispatch.py`, lines 534–554 interpolate on straight primitives. Lines 3042–3057 refine the element counts on those same primitives. The certificate sees no missing curvature. A full-wave fit directly on the 12-chord drawing gives **-34.04279 dBsm**, within 0.00824 dB and 0.1451% of the fitted field magnitude. The same method applied to the smooth sphere gives -50.54473 dBsm. The equal-volume smooth approximation to the 12-chord drawing gives -34.19778 dBsm. These last two controls use no GHOST output.
 
 For this case, redrawing with 48 chords brought the error within 3 dB at the cost of 36 more published elements. It would be unsafe to generalize that chord count to other materials or frequencies. Where a circular section is intended, a first step is to compare a second drawing with twice as many chords near weak frequencies. This experiment does not require any format or default change.
 
@@ -45,6 +45,23 @@ The cylinder, cone and disk have flat ends where applicable. All inputs are expl
 | Cylinder | 1.02 | 1 | 1.2 | -0.00746 | -0.01151 |
 
 All eight cases meet the original reference acceptance gates. The largest discrepancy is the weak cone at -65.36018 versus -65.32074 dBsm, 0.71956% of sampled peak field. The last reference changes are comparable with some of the discrepancies. These checks support the 3 dB target. They cannot establish an error bound of 0.04 dB or isolate how much of the improvement came from tip and edge treatments.
+
+## Other spheres
+
+These cases sample 0, 45 and 90 degrees in both channels. Each comparison uses the exact smooth-sphere Mie field at the requested radius. Thus both the polygon and the field discretization contribute to the discrepancy. Each reference level is 0 dB below the angular peak. For the metal core the coating occupies the outer 22 percent of the radius. See `cases.py` for the radius, relative material parameters, size parameters and chord counts.
+
+| Case | Chords | Largest absolute difference, dB | Largest complex error, % of peak |
+|---|---:|---:|---:|
+| Permittivity 1.02 | 32 | 0.00749 | 0.086 |
+| Lossy dielectric | 32 | 0.00216 | 0.197 |
+| Magnetic | 40 | 0.00933 | 0.189 |
+| Magnetic coating on metal | 40 | 0.03759 | 0.892 |
+| Permittivity 10, ka = 0.04 | 24 | 0.03746 | 0.430 |
+| Permittivity 10, ka = 1.9 | 12 | 2.01183 | 29.506 |
+| Permittivity 10, ka = 1.9 | 48 | 0.14113 | 1.832 |
+| Permittivity 3, permeability 2.98 | 44 | 0.02709 | 0.730 |
+
+The summary file `errors.csv` lists the largest level discrepancy for each case, including the angle, polarization and signed difference. A flag on a sphere is a comparison against an intended smooth shape. The separate fitted reference in `shape.jsonl` checks the actual 12-chord cancellation geometry. The scope excludes off-axis checks of cones and cylinders, sharp coated edges, arbitrary material junctions and broad frequency sweeps.
 
 ## Independent calculations
 
