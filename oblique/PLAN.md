@@ -19,3 +19,5 @@ Use independent cylindrical mode matching in ring.py on a circumferential groove
 Additional ring validation with no change in acceptance rules. In air take a very shallow recess on a 12 mm cylinder, width 6 mm. Compare against the first shape derivative of the exact PEC cylinder scattering coefficient, whose zero axial Fourier component depends only on the integrated recession.
 
 Supplemental implementation check. Replay the 12 mm radius absorber ring through GHOST expand_perimeter with 128, 256, 512 straight chords and 20, 40, 80 groove modes respectively. Give the sampler broadside nodes at every chord's exact reduced frequency. Same limits and references.
+
+For the worst local samples, challenge the reduced cylindrical admittance with a direct six-unknown mode system and challenge the real-space air kernel with contour-integrated plane waves retaining the same cavity traces. Double the mode count on the smallest absorber ring. These are supplemental checks, with no change in limits.
