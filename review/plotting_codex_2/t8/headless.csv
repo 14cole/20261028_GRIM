@@ -1,0 +1,11 @@
+route,pol,n_freq,n_az,expected_m2,actual_m2,history_mentions_basis,stderr_mentions_basis
+grim,VV,1,1,4.0,4,0,0
+grim,VH,1,1,4.0,4,0,0
+csv,VV,1,1,4.0,4,0,0
+csv,VH,1,1,4.0,4,0,0
+simple,VV,1,1,4.0,4,0,0
+simple,VH,1,1,4.0,1.4997598e-32,1,0
+ptm,VV,37,2,4.0,4,0,0
+ptm,VH,37,2,4.0,0,1,0
+pio,VV,2,2,4.0,4,0,0
+pio,VH,2,2,4.0,0,1,0

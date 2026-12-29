@@ -1,0 +1,9 @@
+declaration,route,gain_dB,expected_x_m,expected_y_m,actual_x_m,actual_y_m,peak_dB
+time_convention,window,0,0.2,0.3,0.195191,0.294275,-0.050249
+time_convention,replay,0,0.2,0.3,0.195191,0.294275,-0.050249
+time_convention,window,6,0.2,0.3,0.195191,0.294275,5.949750
+time_convention,replay,6,0.2,0.3,0.195191,0.294275,5.949750
+amplitude_convention,window,0,0.2,0.3,0.195191,0.294275,-0.050249
+amplitude_convention,replay,0,0.2,0.3,0.195191,0.294275,-0.050249
+amplitude_convention,window,6,0.2,0.3,-0.195191,-0.294275,5.949750
+amplitude_convention,replay,6,0.2,0.3,-0.195191,-0.294275,5.949750

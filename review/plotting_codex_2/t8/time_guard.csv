@@ -1,0 +1,10 @@
+field,case,actual,actual_m2,physical_sum_if_normalized_m2
+time_convention,explicit negative,refused,,16.0
+time_convention,negative after gain,refused,,16.0
+time_convention,normalized positive,combined,16.0,16.0
+phase_reference,explicit negative,refused,,16.0
+phase_reference,negative after gain,refused,,16.0
+phase_reference,normalized positive,combined,16.0,16.0
+amplitude_convention,explicit negative,refused,,16.0
+amplitude_convention,negative after gain,combined,0.0,16.0
+amplitude_convention,normalized positive,combined,16.0,16.0

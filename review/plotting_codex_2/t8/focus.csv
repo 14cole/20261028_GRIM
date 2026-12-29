@@ -1,0 +1,13 @@
+declaration,route,peak_x_m,peak_y_m,peak_dB,truth_dB,at_truth_dB,error_dB
+time_convention,direct,0.19519,0.29427,-0.0502,0.0000,-0.0502,-0.0502
+time_convention,gain,0.19519,0.29427,5.9704,6.0206,5.9704,-0.0502
+time_convention,csv,0.19519,0.29427,-0.0502,0.0000,-0.0502,-0.0502
+time_convention,simple,-0.19519,-0.29427,-0.0502,0.0000,-120.2868,-120.2868
+phase_reference,direct,0.19519,0.29427,-0.0502,0.0000,-0.0502,-0.0502
+phase_reference,gain,0.19519,0.29427,5.9704,6.0206,5.9704,-0.0502
+phase_reference,csv,0.19519,0.29427,-0.0502,0.0000,-0.0502,-0.0502
+phase_reference,simple,-0.19519,-0.29427,-0.0502,0.0000,-120.2868,-120.2868
+amplitude_convention,direct,0.19519,0.29427,-0.0502,0.0000,-0.0502,-0.0502
+amplitude_convention,gain,-0.19519,-0.29427,5.9703,6.0206,-114.2662,-120.2868
+amplitude_convention,csv,-0.19519,-0.29427,-0.0502,0.0000,-120.2868,-120.2868
+amplitude_convention,simple,-0.19519,-0.29427,-0.0502,0.0000,-120.2868,-120.2868

@@ -1,0 +1,7 @@
+declaration,route,range_sign,got_dB,truth_dB,error_dB
+range_phase_convention,direct,1,0.000000,0.000000,0.000000
+range_phase_convention,gain,1,6.020600,6.020600,0.000000
+range_phase_convention,csv,1,0.000000,0.000000,0.000000
+amplitude_convention,direct,1,0.000000,0.000000,0.000000
+amplitude_convention,gain,missing,0.000000,6.020600,-6.020600
+amplitude_convention,csv,1,0.000000,0.000000,0.000000
