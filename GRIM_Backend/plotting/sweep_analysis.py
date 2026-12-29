@@ -54,6 +54,34 @@ def axis_tag(config, *, phase=False):
     return "" if config["mode"] == "individual" else " " + short_statistic(config, phase=phase)
 
 
+def sector_text(reference, azimuths):
+    """The selected ``azimuths``, in the reference's unit, from one end to the other."""
+    unit = common.axis_unit(reference, "azimuth")
+    values = np.sort(np.asarray(azimuths, dtype=float))
+    start, stop = values[0], values[-1]
+    if len(values) > 1:
+        gaps = np.diff(values)
+        # A sector through the seam, such as 350 to 10, has its gap inside the axis.
+        if 0. < azimuth_period(reference) - (stop - start) < gaps.max():
+            start, stop = values[gaps.argmax() + 1], values[gaps.argmax()]
+    ends = f"{start:.6g}" if start == stop else f"{start:.6g} to {stop:.6g}"
+    return f"Az {ends} {unit}"
+
+
+def name_sectors(curves, labels):
+    """Legend texts, with the azimuth sector of each statistic if held curves differ in it."""
+    sectors = [getattr(curve, "_grim_sector", None) for curve in curves]
+    if len(set(sectors) - {None}) < 2:
+        return labels
+    named = []
+    for label, sector in zip(labels, sectors):
+        if sector is not None:
+            cut, separator, statistic = label.rpartition(", ")
+            label = f"{cut}{separator}{sector}, {statistic}"
+        named.append(label)
+    return named
+
+
 def reduce_power(power, config):
     """Reduce finite nonnegative linear powers along axis 0, retaining zeros.
 

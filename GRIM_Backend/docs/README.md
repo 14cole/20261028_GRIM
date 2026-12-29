@@ -70,7 +70,8 @@ the panel are cut together, not look by look.
 Each look supports only a limited distance to the side of the center, c/(4 f da) for
 azimuth steps da in radians: 17 in at 10 GHz with steps of 1°, 34 in with steps of
 0.5°. The frequency steps limit the distance ahead of and behind the center in the
-same way. A Composite also shows places that only some looks support, at their right
+same way. If parts of a sweep have different steps, each look counts with the steps
+around it. A Composite also shows places that only some looks support, at their right
 level. In a cut of such a place, Include reads too low at the other azimuths, by a few
 dB just beyond the limit and by tens of dB at twice the distance, and Exclude keeps the
 rest. A message says so as soon as the boundary is drawn or loaded. To cut the place
@@ -350,7 +351,8 @@ polarizations to draw separate labeled curves in azimuth, frequency,
 elevation, CDF, or Sector Stats plots. Frequency and elevation sweep legend
 entries name the polarization, the fixed cut, the azimuth statistic (P50 by
 default), and how many of the selected azimuth samples were finite, for
-example n9/9. All data curves default to solid lines; use the line-type
+example n9/9. If curves kept with **Hold** combine different azimuths, the entries
+name them, too, for example Az 90 to 130 deg. All data curves default to solid lines; use the line-type
 controls to choose another style.
 Sweep mean, median, and percentile reduce finite nonnegative linear powers,
 including zero, before converting to the selected display unit. In Plot
@@ -760,8 +762,16 @@ azimuth step `da` in radians, and up to `c/(4 df)` along it. A place is supporte
 if that holds for all looks of the sector. In a narrow sector the area is nearly a
 rectangle; in a wide one its corners are missing and stay blank. For **ISAR**, the
 status line states the largest cross-range and range of the area. A point outside
-it reads too low and appears again elsewhere. For apertures of 90 degrees or more
-the plot is a square that every look supports. To image another area, enter the
+it reads too low and appears again elsewhere.
+
+If parts of a sweep have different steps, the coarsest part sets the area: three or
+more equal coarse steps in a row are such a part. A missing sector or band is a gap
+instead and leaves the area as it is, and so do single missing looks and uneven steps.
+In a joined file, each look counts with the frequencies that it has. Two or three
+passes with a small azimuth offset form one image together, with the area of one pass.
+
+For apertures of 90 degrees or more the plot is a square that every look supports. To
+image another area, enter the
 cross-range and range half extents in meters in **Plot Settings → Advanced**; that
 scene is shown whole. Each image's plan, made from the acquired samples, is recorded
 with the result. Passing a sampling check is not a guarantee of interpolation

@@ -1275,6 +1275,7 @@ def _compute_band(
     elevation_deg: float = 0.0,
     retain_complex: bool = False,
     resident_bytes: int = 0,
+    measured: np.ndarray | None = None,
     progress=None,
     cancel_check=None,
 ):
@@ -1560,7 +1561,7 @@ def _compute_band(
     # The image grid can reach farther than the samples support.
     grid_limits = (299_792_458.0 / (4.0 * projection * fc_eff * dtheta_eff),
                    299_792_458.0 / (4.0 * projection * df_eff))
-    limits = np.minimum(grid_limits, sampling_limits(band_az_values, freq_hz, elevation_deg))
+    limits = np.minimum(grid_limits, sampling_limits(band_az_values, freq_hz, elevation_deg, measured))
     support = supported_area(limits, np.ptp(az_values), unit_scale)
     sampling = {
         "range_resolution": 299_792_458.0 / (2.0 * projection * bandwidth) * unit_scale,
@@ -1812,6 +1813,7 @@ def _predict_sublook_scene_axes(
     reconstruction: str,
     elevation_deg: float,
     az_center_deg: float | None,
+    measured: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Predict the exact coherent image axes without slicing field data."""
 
@@ -1822,11 +1824,11 @@ def _predict_sublook_scene_axes(
     )
     if az_center_deg is not None:
         az_values = _unwrap_degrees(az_values, az_center_deg)
-    az_values = np.sort(np.asarray(az_values, dtype=float))
     if reconstruction == "backprojection":
         from GRIM_Backend.isar.backprojection import geometry
         return tuple(axis * unit_scale for axis in geometry(
-            az_values, freq_hz, elevation_deg, center=az_center_deg)[4])
+            az_values, freq_hz, elevation_deg, center=az_center_deg, measured=measured)[4])
+    az_values = np.sort(np.asarray(az_values, dtype=float))
     max_az_samples = max(
         az_values.size,
         _MAX_INTERP_COMPLEX_CELLS // max(freq_hz.size, 1),
@@ -1860,8 +1862,12 @@ def _predict_sublook_scene_axes(
 
 def _composite_geometry(dataset, band_az_indices, freq_hz, unit_scale, *, recon,
                         elevation_deg, az_center_deg=None, composite_side=1024,
-                        scene_half_extent_m=None, cancel_check=None):
-    """Shared GUI/worker output geometry, before allocating image pixels."""
+                        scene_half_extent_m=None, measured=None, cancel_check=None):
+    """Shared GUI/worker output geometry, before allocating image pixels.
+
+    ``measured`` tells which samples of ``band_az_indices`` exist. Without it, all count.
+    """
+    row_of = {} if measured is None else {index: row for row, index in enumerate(band_az_indices)}
     az_all = _angle_values_to_degrees(dataset, "azimuth", dataset.azimuths)
     az_vals = az_all[band_az_indices]
     if az_center_deg is not None:
@@ -1894,6 +1900,7 @@ def _composite_geometry(dataset, band_az_indices, freq_hz, unit_scale, *, recon,
                 reconstruction=recon,
                 elevation_deg=elevation_deg,
                 az_center_deg=float(np.mean(chunk_az)),
+                measured=None if measured is None else measured[[row_of[index] for index in chunk]],
             )
         except ValueError as exc:
             return f"Wide-aperture composite preflight failed: {exc}"
@@ -1943,18 +1950,17 @@ def _max_rotated_look(comp, x_axis, y_axis, look, theta_c):
     run_tiles(update, range(0, comp.shape[0], count))
 
 
-def _band_samples_per_azimuth(dataset, azimuth_indices, frequency_indices, elevation_index,
-                              polarization_index, *, cancel_check=None):
-    """Count the complex samples each azimuth holds in the band, or None if canceled."""
+def _measured_samples(dataset, azimuth_indices, frequency_indices, elevation_index,
+                      polarization_index, *, cancel_check=None):
+    """Which complex samples of the band exist, by azimuth and frequency, or None if canceled."""
     ids, frequencies = np.asarray(azimuth_indices), np.asarray(frequency_indices)
-    held = np.zeros(len(ids), dtype=np.int64)
-    for block in result_blocks((len(ids), len(frequencies))):
+    measured = np.zeros((len(ids), len(frequencies)), dtype=bool)
+    for block in result_blocks(measured.shape):
         if _cancel_requested(cancel_check):
             return None
-        tile = dataset.rcs_slice(np.ix_(
-            ids[block[0]], [elevation_index], frequencies[block[1]], [polarization_index]))[:, 0, :, 0]
-        held[block[0]] += np.count_nonzero(np.isfinite(tile), axis=1)
-    return held
+        measured[block] = np.isfinite(dataset.rcs_slice(np.ix_(
+            ids[block[0]], [elevation_index], frequencies[block[1]], [polarization_index]))[:, 0, :, 0])
+    return measured
 
 
 def _composite_azimuths(held, degrees):
@@ -2048,10 +2054,11 @@ def _compute_band_composite(
         az_values = _unwrap_degrees(az_values, az_center_deg)
     order = np.argsort(az_values)
     band_az_indices, az_values = [band_az_indices[i] for i in order], az_values[order]
-    held = _band_samples_per_azimuth(dataset, band_az_indices, freq_indices_sorted,
-                                     elev_idx, pol_idx, cancel_check=cancel_check)
-    if held is None:
+    present = _measured_samples(dataset, band_az_indices, freq_indices_sorted,
+                                elev_idx, pol_idx, cancel_check=cancel_check)
+    if present is None:
         return "ISAR computation superseded."
+    held = np.count_nonzero(present, axis=1)
     if not held.any():
         return _NO_PHASE_HISTORY
     positions, center, empty, stranded = _composite_azimuths(held, az_values)
@@ -2061,9 +2068,10 @@ def _compute_band_composite(
     geometry = _composite_geometry(dataset, measured, freq_hz, unit_scale,
         recon=recon, elevation_deg=elevation_deg, az_center_deg=az_center_deg,
         composite_side=composite_side, scene_half_extent_m=scene_half_extent_m,
-        cancel_check=cancel_check)
+        measured=present[positions], cancel_check=cancel_check)
     if isinstance(geometry, str):
         return geometry
+    row_of = {index: row for row, index in enumerate(band_az_indices)}
     chunk_specs, half, body_half, pitch, counts = geometry
     full_source_token = _selected_data_token(
         dataset,
@@ -2110,16 +2118,18 @@ def _compute_band_composite(
             return "ISAR computation superseded."
         ct, st = abs(np.cos(theta_c)), abs(np.sin(theta_c))
         look_half = None if half is None else (ct*half[0] + st*half[1], st*half[0] + ct*half[1])
-        look_plan = plan_isar(chunk_az, freq_hz, elevation_degrees=elevation_deg,
-            scene_half_extent_m=look_half, reconstruction=recon, mode='coherent', window=window_name)
+        look_measured = present[[row_of[index] for index in chunk]]
+        look_plan = plan_isar(chunk_az, freq_hz, elevation_degrees=elevation_deg, scene_half_extent_m=look_half,
+            reconstruction=recon, mode='coherent', window=window_name, measured=look_measured)
         if recon == "backprojection":
             from GRIM_Backend.isar.backprojection import form_band
-            seen = supported_half_extents(chunk_az, freq_hz, elevation_deg)
+            seen = supported_half_extents(chunk_az, freq_hz, elevation_deg, look_measured)
             r = form_band(dict(
                 dataset=dataset, window_name=window_name, freq_indices_sorted=freq_indices_sorted,
                 elev_idx=elev_idx, pol_idx=pol_idx, freq_hz=freq_hz, unit_scale=unit_scale,
                 az_center_deg=center_deg, elevation_deg=elevation_deg, cancel_check=cancel_check,
                 scene_half_extent_m=seen if look_half is None else np.minimum(seen, look_half),
+                measured=look_measured,
             ), chunk, look_plan, resident_bytes + composite_bytes)
         else:
             r = _compute_band(
@@ -2129,6 +2139,7 @@ def _compute_band_composite(
                 az_center_deg=center_deg, elevation_deg=elevation_deg,
                 retain_complex=False,
                 resident_bytes=resident_bytes + composite_bytes,
+                measured=look_measured,
                 cancel_check=cancel_check,
             )
         if isinstance(r, str):
@@ -2281,11 +2292,17 @@ def _compute_bands(params: dict):
         if params.get("az_center_deg") is not None:
             az_band = _unwrap_degrees(az_band, params["az_center_deg"])
         span = float(az_band.max() - az_band.min())
+        measured = _measured_samples(params["dataset"], band_az_indices, params["freq_indices_sorted"],
+                                     params["elev_idx"], params["pol_idx"], cancel_check=cancel_check)
+        if measured is None:
+            return "ISAR computation superseded."
+        if not measured.any():
+            return _NO_PHASE_HISTORY
         try:
             plan = plan_isar(az_band, params["freq_hz"], elevation_degrees=params.get("elevation_deg", 0.),
                 scene_half_extent_m=half, reconstruction=params.get("recon", "auto"), mode=mode,
                 look_center_degrees=params.get("az_center_deg"), window=params["window_name"],
-                azimuth_grid=params.get("az_target_deg") is not None)
+                azimuth_grid=params.get("az_target_deg") is not None, measured=measured)
         except ValueError as exc:
             return f"ISAR planning: {exc}"
         recon = plan["selected_reconstruction"]
@@ -2316,7 +2333,7 @@ def _compute_bands(params: dict):
         elif recon == "backprojection":
             from GRIM_Backend.isar.backprojection import form_band
             try:
-                result = form_band(params, band_az_indices, plan, resident_bytes)
+                result = form_band(dict(params, measured=measured), band_az_indices, plan, resident_bytes)
             except (ValueError, InterruptedError) as exc:
                 return str(exc)
         else:
@@ -2336,6 +2353,7 @@ def _compute_bands(params: dict):
                 elevation_deg=params.get("elevation_deg", 0.0),
                 retain_complex=bool(params.get("retain_complex", False)),
                 resident_bytes=resident_bytes,
+                measured=measured,
                 progress=progress,
                 cancel_check=cancel_check,
             )

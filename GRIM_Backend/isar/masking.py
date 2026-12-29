@@ -208,20 +208,22 @@ def support_note(source, vertices):
     A Composite shows every place that some look supports. All looks are fitted
     together, though, and Include loses level at those that do not support it.
     """
-    from .support import sampling_limits
+    from .support import look_limits
     context = source.inverse
     # What every look supports is convex, so the corners tell for the whole mask.
     x, y = _fit_places(source, vertices).T
     azimuth = np.asarray(context['native_azimuth_degrees'])
-    looks = np.deg2rad(azimuth[np.isfinite(context['native_samples']).any(axis=1)] - context['look_center_degrees'])
+    measured = np.isfinite(context['native_samples'])
+    filled = measured.any(axis=1)
+    looks = np.deg2rad(azimuth[filled] - context['look_center_degrees'])
     sin, cos = np.sin(looks)[:, None], np.cos(looks)[:, None]
-    limits = sampling_limits(azimuth, context['native_frequency_hz'], context['elevation_degrees'])
+    limits, _repeat = look_limits(azimuth, context['native_frequency_hz'], context['elevation_degrees'], measured)
     text, supported = '', np.ones(len(looks), bool)
-    for limit, distance, steps, where in ((limits[0], x * cos - y * sin, 'azimuth', 'to the side of'),
-                                          (limits[1], x * sin + y * cos, 'frequency', 'ahead of and behind')):
-        near = (np.abs(distance) <= limit * (1. + 1e-9)).all(axis=1)
+    for limit, distance, steps, where in ((limits[0, filled], x * cos - y * sin, 'azimuth', 'to the side of'),
+                                          (limits[1, filled], x * sin + y * cos, 'frequency', 'ahead of and behind')):
+        near = (np.abs(distance) <= limit[:, None] * (1. + 1e-9)).all(axis=1)
         if not near.all():
-            shown = float(f"{limit * context['distance_scale_per_metre']:.3g}")
+            shown = float(f"{limit[~near].min() * context['distance_scale_per_metre']:.3g}")
             text += f"The {steps} steps support only {shown:g} {source.metadata['unit']} {where} the center. "
         supported &= near
     ends = [(across, along) for across in source.x[[0, -1]] for along in source.y[[0, -1]]]

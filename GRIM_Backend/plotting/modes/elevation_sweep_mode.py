@@ -100,8 +100,11 @@ def render(self) -> None:
         rendered, omitted = len(result.items), result.omitted
         for plan, (x_values, display, label, trace_key) in result.items:
             line_breaks = common.selection_breaks(reference, plan.dataset, "elevation", plan.selection[1], elev_values)
-            self._plot_bounded_line(self.plot_ax, x_values, display, label=label,
+            lines = self._plot_bounded_line(self.plot_ax, x_values, display, label=label,
                 dataset=plan.dataset, trace_key=trace_key, break_before=line_breaks)
+            if not individual:
+                for line in lines:
+                    line._grim_sector = sweep_analysis.sector_text(reference, az_values)
 
         if rendered == 0:
             detail = f" Skipped: {', '.join(skipped)}." if skipped else ""
