@@ -788,7 +788,9 @@ the coarsest part limits the area most. Such a part is three or more equal coars
 in a row, or eight uneven ones that are larger on average. In a **Composite**, every
 look adds the area that it supports itself. A missing sector or band is a gap
 instead and leaves the area as it is, and so do single missing looks, uneven steps,
-and an even sweep whose azimuths or frequencies were rounded.
+and an even sweep whose azimuths or frequencies were rounded. If rounding explains
+the uneven steps of a sweep, ISAR, Composite, and Az. vs D.R. use the even steps, and the
+status line says so with the unit of the rounding.
 In a joined file, each look counts with the frequencies that it has. Two or three
 passes with a small azimuth offset form one image together, with the area of one pass.
 Az. vs D.R. shows each azimuth up to `c/(4 df)` in the same way. If its frequency steps

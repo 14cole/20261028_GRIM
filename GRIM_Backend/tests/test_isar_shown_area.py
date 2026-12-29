@@ -451,6 +451,37 @@ class ShownArea(WindowTestCase):
         np.testing.assert_array_equal(blank, ~is_supported(mesh.native_x, mesh.native_y, outline).T)
         self.assertIn(", except in the blank corners", self.window.status.currentMessage())
 
+    def test_the_status_line_says_that_a_sweep_was_taken_as_rounded(self):
+        window, status = self.window, self.window.status
+        self.set_auto_plot(False)
+        azimuth, frequency = np.linspace(-10.0, 10.0, 150), np.linspace(8.0, 12.0, 256)
+        samples = field(azimuth, 1.0e9 * frequency, POINT)
+        azimuths = "azimuths treated as even steps rounded to 0.1°"
+        frequencies = "frequencies treated as even steps rounded to 0.01 GHz"
+        for row, (name, looks, band, notes) in enumerate((
+                ("even", azimuth, frequency, []), ("azimuths", np.round(azimuth, 1), frequency, [azimuths]),
+                ("both", np.round(azimuth, 1), np.round(frequency, 2), [azimuths, frequencies]))):
+            grid = dataset(looks, band, samples=samples)
+            grid.units["frequency"] = "GHz"
+            self.add(grid, name)
+            self.select(row)
+            for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+                listing.selectAll()
+            self.settle()
+            for button in ("isar_image", "isar_composite", "az_vs_range"):
+                with self.subTest(name, button=button):
+                    status.showMessage("")
+                    window._plot_controls_by_tab["isar"][button].click()
+                    self.assertTrue(self.wait(lambda: "updated" in status.currentMessage()), status.currentMessage())
+                    self.settle()
+                    # Azimuth vs. Downrange has no use for the azimuth steps.
+                    expected = [note for note in notes if button != "az_vs_range" or note is frequencies]
+                    message = status.currentMessage()
+                    said = re.findall(r"\w+ treated as even steps rounded to [\d.]+(?:°| GHz)", message)
+                    self.assertEqual(said, expected)
+                    if expected and button != "az_vs_range":
+                        self.assertTrue(message.startswith(f"Accuracy notes: {expected[0]}"), message)
+
     def test_a_full_circle_has_no_blank_corners(self):
         mesh = self.plot(np.arange(0.0, 360.0, 1.0), reconstruction="auto")
         self.assertTrue(np.isfinite(mesh.native_values).all())
