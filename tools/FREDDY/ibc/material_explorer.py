@@ -815,6 +815,8 @@ if QT_AVAILABLE:
         @staticmethod
         def _configure_table(table: QTableView) -> None:
             table.setAlternatingRowColors(True)
+            # Windows 11 would fill the cell at the mouse like a selected one.
+            table.setStyleSheet("QTableView::item:hover:!selected { background: transparent; }")
             table.setSelectionBehavior(QAbstractItemView.SelectRows)
             table.setSelectionMode(QAbstractItemView.ExtendedSelection)
             table.setEditTriggers(QAbstractItemView.NoEditTriggers)
