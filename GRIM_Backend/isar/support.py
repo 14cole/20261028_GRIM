@@ -410,6 +410,72 @@ def look_steps(azimuth_degrees, frequency_hz, measured=None) -> tuple[np.ndarray
     return finest[:, which], coarsest[:, which]
 
 
+def steps_without_gaps(positions, full_circle=False) -> np.ndarray:
+    """The steps between increasing ``positions``, where a gap counts as the smaller step beside it.
+
+    So does a single larger step: larger weights around a missing sample would
+    add to what it leaves far from the center of the image. In a ``full_circle``
+    (degrees) the last step leads back to the first look.
+    """
+    steps = np.diff(positions)
+    if full_circle:
+        steps = np.tile(np.r_[steps, 360.0 - np.ptp(positions)], 3)
+    steps = np.where(missing_steps(steps, np.abs(positions).max()), np.nan, steps)
+    near = sliding_window_view(np.r_[np.full(3, np.nan), steps, np.full(3, np.nan)], 7)
+    steps = np.fmin(steps, np.fmax.reduce(near[:, [0, 1, 2, 4, 5, 6]], axis=1))
+    gaps, known = np.flatnonzero(np.isnan(steps)), np.flatnonzero(np.isfinite(steps))
+    after = np.searchsorted(known, gaps)
+    steps[gaps] = np.minimum(steps[known[np.maximum(after - 1, 0)]], steps[known[np.minimum(after, len(known) - 1)]])
+    return steps[len(positions):2 * len(positions)] if full_circle else steps
+
+
+def _sample_spacing(positions, full_circle) -> np.ndarray:
+    """The part of a sweep that each of the increasing ``positions`` stands for: half the way to both neighbors."""
+    steps = steps_without_gaps(positions, full_circle)
+    return (np.r_[steps[-1 if full_circle else 0], steps] + np.r_[steps, steps[-1:]])[:len(positions)] / 2.0
+
+
+def _spacing_table(positions, measured, full_circle=False) -> tuple[np.ndarray, np.ndarray]:
+    """``(table, which)``: every row of ``measured`` has the weights ``table[which]`` along ``positions``."""
+    table, which = [np.ones(len(positions))], np.zeros(len(measured), int)
+    unit = float(_sample_spacing(positions[measured.any(axis=0)], full_circle).mean())
+    # The positions can have been stored with 32 bits.
+    allowed = 1e-3 + 1e-6 * np.abs(positions).max() / unit
+
+    def add(present, alike):
+        weights = np.ones(len(positions))
+        weights[present] = _sample_spacing(positions[present], full_circle) / unit
+        if np.abs(weights - 1.0).max() > allowed:
+            which[alike] = len(table)
+            table.append(weights)
+    others = measured.any(axis=1)
+    for present, alike in _patterns(measured):
+        add(present, alike)
+        others &= ~alike
+    present = measured[others].any(axis=0)
+    # Samples missing here and there do not matter. Rows that hold little of what they
+    # have together come from several sweeps, which cannot be told apart.
+    if np.count_nonzero(present) > 1 and measured[others][:, present].mean() >= 2.0 / 3.0:
+        add(present, others)
+    return np.array(table), which
+
+
+def spacing_weights(azimuth_degrees, frequency_hz, measured=None, full_circle=False):
+    """Weights that give each part of the samples its share whatever its steps are, as a function of the looks.
+
+    A sample weighs as much as it stands for in the sweep of its look and among
+    the looks at its frequency. ``measured`` tells which samples exist, by
+    increasing azimuth and frequency; without it, all do. The weights of an even
+    sweep are exactly 1, also if samples are missing.
+    """
+    azimuth, frequency = np.asarray(azimuth_degrees, dtype=float), np.asarray(frequency_hz, dtype=float)
+    if measured is None:
+        measured = np.ones((len(azimuth), len(frequency)), bool)
+    along, look = _spacing_table(frequency, measured)
+    across, column = _spacing_table(azimuth, measured.T, full_circle)
+    return lambda rows: along[look[rows]] * across[:, rows][column].T
+
+
 def _distances(steps, frequency_hz, elevation_deg):
     """Distances (m) across and along the line of sight that these azimuth and frequency steps support."""
     scale = C0 / (4.0 * abs(float(np.cos(np.deg2rad(elevation_deg)))))

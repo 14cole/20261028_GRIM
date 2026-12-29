@@ -823,7 +823,16 @@ takes no longer than even spacing.
 The optional azimuth interpolation grid (**Interp Az**) is not used by backprojection. At a
 full circle the angular weights are uniform, avoiding an arbitrary seam taper;
 the chosen frequency window still applies. Sectors use both selected windows.
-These are weights per acquired sample, not angular-density compensation.
+
+If parts of a sweep have finer steps, backprojection gives every sample the weight of
+the part of the sweep that it stands for, half the way to its neighbors on both sides.
+Otherwise the finer part would count more and leave a false return beside a strong
+target. In a joined file each look goes by the frequencies that it has. A gap or a
+missing look counts as the smaller step beside it, so an even sweep has equal weights
+also with gaps, and the taper goes by the part that was measured. Unequal weights
+raise the noise a little, typically by about 1 dB. The part with the coarse steps now
+has its full share, so what it alone would show away from a target can stand out a
+little more.
 
 Full-circle images use the fixed 0-degree body frame unless an aperture center
 is explicitly supplied. Other sectors use their mean-look frame. Advanced scene
