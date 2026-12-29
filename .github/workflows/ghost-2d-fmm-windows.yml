@@ -74,6 +74,14 @@ jobs:
       - name: Whole solves against Dense
         if: matrix.part == 'bodies'
         run: python studies/fmm/compare.py --bodies kite:10 airfoil:4 kite:16 glass:8 duct:12 airfoil:8 --solvers dense fmm
+      - name: Round bodies and kept files
+        if: matrix.part == 'bodies'
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python -m unittest -v tests.test_kept_files
+          if ($LASTEXITCODE) { exit 1 }
+          python -m unittest discover -s tests -p "test_bor_*.py" -v
       - name: The window's own jobs
         if: matrix.part == 'window'
         env:
