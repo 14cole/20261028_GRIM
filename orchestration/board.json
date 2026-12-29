@@ -3110,7 +3110,7 @@
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "eedc8b50225f8a888123b07036880681540c3b1b",
       "state": "In review",
-      "next": "Reads right; Range Cal is to follow; complete tests together with the next ISAR update",
+      "next": "Complete tests together with UPD-215, on Linux and Windows",
       "comment": 8185434522,
       "base": "4ac55618088b1e4b43b754396e2b5da36ae85dc1"
     },
@@ -3122,9 +3122,10 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "d341e13ca13c520ccedcc6eb56318fcd1dcfd7a8",
       "state": "In review",
-      "next": "Being checked against exact pipes",
+      "next": "Right against exact pipes so far; complete tests together with UPD-214",
       "comment": 8185503343,
-      "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0"
+      "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
+      "alone": true
     }
   ],
   "waiting": [],

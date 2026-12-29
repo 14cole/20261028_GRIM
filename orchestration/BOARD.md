@@ -37,8 +37,8 @@ Last updated 2026-12-29 12:45 UTC.
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`d2af2cfd`](https://github.com/14cole/20261028_GRIM/commit/d2af2cfddf199c9e3411aa602d893f4def57526d) | Changes requested | Low steps, ribs and gaps with rounded corners read as full edges, up to 6 dB off; creases counted twice in finer meshes (see the review) |
-| UPD-214 | **Plotting, ISAR** · ISAR and Plotting: exp(-iwt) is read like exp(-jwt); a held sector beside a stored 360 keeps its name | [`eedc8b50`](https://github.com/14cole/20261028_GRIM/commit/eedc8b50225f8a888123b07036880681540c3b1b) | In review | Reads right; Range Cal is to follow; complete tests together with the next ISAR update |
-| UPD-215 | **PO Solver** · PO Solver: looks into a round pipe no longer lose the rays that a hollow wall splits | [`d341e13c`](https://github.com/14cole/20261028_GRIM/commit/d341e13ca13c520ccedcc6eb56318fcd1dcfd7a8) | In review | Being checked against exact pipes |
+| UPD-214 | **Plotting, ISAR** · ISAR and Plotting: exp(-iwt) is read like exp(-jwt); a held sector beside a stored 360 keeps its name | [`eedc8b50`](https://github.com/14cole/20261028_GRIM/commit/eedc8b50225f8a888123b07036880681540c3b1b) | In review | Complete tests together with UPD-215, on Linux and Windows |
+| UPD-215 | **PO Solver** · PO Solver: looks into a round pipe no longer lose the rays that a hollow wall splits | [`d341e13c`](https://github.com/14cole/20261028_GRIM/commit/d341e13ca13c520ccedcc6eb56318fcd1dcfd7a8) | In review | Right against exact pipes so far; complete tests together with UPD-214 |
 
 ## Skeptical review of `main`
 

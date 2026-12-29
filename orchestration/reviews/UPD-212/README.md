@@ -14,11 +14,13 @@ GRIM found an edge only where two triangles bend by more than 30 degrees. A roun
 | [Fillet on the rear rim](../PO_thin_edges/joined_edges.py), 1/16 to 1/4 in, 0 to 3 degrees off the nose, PO alone, less GHOST | about 30 dB too low | 0 to 3 dB too low |
 | [Coated fins](coated_fin.py), 100 ohm, 50+100j ohm and 377 ohm, HH, less GHOST's 2-D solver (new) | 100 ohm 4 to 19 dB too low, depending on the mesh | 100 ohm 4 to 5.5 dB too low in every mesh; 50+100j ohm 2 to 4 dB; 377 ohm 11 to 18 dB. A fin cut square reads the same in `main` |
 | [Level over frequency](jump.py), 0.4 to 20 GHz in steps of 0.5% | | no jump |
-| [Each frequency alone against a run, five positions in space](../PO_thin_edges/rule_checks.py) | | the same; within 0.04 dB |
+| [Each frequency alone against a run, five positions in space](../PO_thin_edges/rule_checks.py) | | the same; within 0.04 dB for these bodies; the independent review found up to 1.0 dB in VV and 0.6 dB in HH for a rounded block |
 | Box, cylinders, ogive, ball, thick fin | | the same, at most 0.03% of the strongest return |
 
 **Limits that stay**
 - VV of thin fins is not better: a little worse with fine meshes, at front radii of 0.1 to 0.25 wavelengths by up to 1.3 dB, a little better with coarse ones. Coated edges are still 4 to 5 dB (100 ohm) too low in HH, more for an absorber. Both are limits of the edges in PO, not of this rule.
 - A run with very many frequencies needs more memory at its start: 47,880 triangles with 501 frequencies 0.86 GB instead of 0.24, 191,520 triangles with 1,001 frequencies 3.7 GB instead of 0.3 ([script](many_frequencies.py)). The session gets this as a small fix of its own.
 
-**Result:** right. Complete tests on 2026-12-29: 117 of 117 files on Linux, and all 2,308 recorded numbers the same as in `main`. [Windows run 52511603858](https://github.com/14cole/20261028_GRIM/actions/runs/52511603858): 103 of 103 test files, 14 of 14 probes, 3,182 random actions (seed 6705) without an error. 75 tests of the PO Solver on Python 3.13, and 2,683 random actions on its tab on Linux (seed 6738) without an error.
+**Result: changes requested on 2026-12-29.** The rule does what it was built for, but the [independent review](../../cross_review/results/fourth_round/po_solver.md) found two cases that it makes worse, and I could repeat both: a low step, rib or gap with rounded corners reads as a full edge (up to 6 dB too high near the nose), and the creases at the ends of a rounding count twice in a finer mesh (up to 9.5 dB in VV). It also turned up an older fault with the same cause: drawn with sharp corners, such a step or gap is off by as much in `main` today. A trial that mends all three is there.
+
+Tests of commit d2af2cfd, before that: 117 of 117 files on Linux, and all 2,308 recorded numbers the same as in `main`. [Windows run 52511603858](https://github.com/14cole/20261028_GRIM/actions/runs/52511603858): 103 of 103 test files, 14 of 14 probes, 3,182 random actions (seed 6705) without an error. 75 tests of the PO Solver on Python 3.13, and 2,683 random actions on its tab on Linux (seed 6738) without an error.

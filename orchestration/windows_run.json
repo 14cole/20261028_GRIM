@@ -1,37 +1,37 @@
 {
- "suite": {
-  "include": [
-   {
-    "version": "UPD-212,UPD-213",
-    "part": "tests",
-    "only": "1/3"
-   },
-   {
-    "version": "UPD-212,UPD-213",
-    "part": "tests",
-    "only": "2/3"
-   },
-   {
-    "version": "UPD-212,UPD-213",
-    "part": "tests",
-    "only": "3/3"
-   },
-   {
-    "version": "UPD-212,UPD-213",
-    "part": "probes"
-   }
-  ]
- },
- "ghost": {
-  "version": []
- },
- "random": {
-  "version": [
-   "UPD-212,UPD-213"
-  ],
-  "seed": [
-   6706
-  ]
- },
- "scripts": []
+  "suite": {
+    "include": [
+      {
+        "version": "UPD-214,UPD-215",
+        "part": "tests",
+        "only": "1/3"
+      },
+      {
+        "version": "UPD-214,UPD-215",
+        "part": "tests",
+        "only": "2/3"
+      },
+      {
+        "version": "UPD-214,UPD-215",
+        "part": "tests",
+        "only": "3/3"
+      },
+      {
+        "version": "UPD-214,UPD-215",
+        "part": "probes"
+      }
+    ]
+  },
+  "ghost": {
+    "version": []
+  },
+  "random": {
+    "version": [
+      "UPD-214,UPD-215"
+    ],
+    "seed": [
+      6707
+    ]
+  },
+  "scripts": []
 }
