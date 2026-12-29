@@ -176,7 +176,7 @@ def render(self) -> None:
             axes = list(slots[:len(panels)])
             for extra in slots[len(panels):]:
                 self.plot_figure.delaxes(extra)
-        need_height(self.plot_figure, axes, 200 if show_horizontal else 130)
+        need_height(self.plot_figure, axes, 200 if show_horizontal else 130, beside=show_vertical)
         self.plot_axes, self.plot_ax = axes, axes[0]
         zmin, zmax = self.spin_plot_zmin.value(), self.spin_plot_zmax.value()
         limits = common.finite_data_limits(p["display"] for p in panels) if shared else None
