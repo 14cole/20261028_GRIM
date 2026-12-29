@@ -38,6 +38,16 @@ PROFILES = {
 
 def contour(shape, n, targets=False):
     """Nodes, tangents, local mesh width."""
+    if isinstance(shape, int):
+        assert n % shape == 0
+        a = np.pi*np.arange(shape+1)/shape
+        pts = np.column_stack((np.sin(a),np.cos(a)))
+        t=np.repeat(np.arange(shape),n//shape)
+        y=np.tile((np.arange(n//shape)+.5)/(n//shape),shape)
+        v=pts[t+1]-pts[t]
+        L=np.linalg.norm(v,axis=1)
+        x,z=(pts[t]+y[:,None]*v).T
+        return x,z,v[:,0]/L,v[:,1]/L,L*shape/n
     if shape == "sphere":
         a = np.pi*(np.arange(n)+.5)/n
         return np.sin(a),np.cos(a),np.cos(a),-np.sin(a),np.full(n,np.pi/n)
