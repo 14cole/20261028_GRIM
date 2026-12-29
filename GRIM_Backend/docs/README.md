@@ -793,7 +793,11 @@ In a joined file, each look counts with the frequencies that it has. Two or thre
 passes with a small azimuth offset form one image together, with the area of one pass.
 Az. vs D.R. shows each azimuth up to `c/(4 df)` in the same way. If its frequency steps
 differ, it also sums the samples at their own frequencies, each with the share of the
-band that its steps cover.
+band that its steps cover. If the frequencies scatter around even ones by up to about
+0.4 of a step, it first computes what an even sweep would have measured, which can raise
+the noise by up to 3 dB. That works for looks without missing samples and up to 2,001
+frequencies. Other scattered looks also show each target weakly at all ranges, 12 to
+40 dB below it: the more scatter, the stronger.
 
 For apertures of 90 degrees or more the plot is a square that every look supports. To
 image another area, enter the

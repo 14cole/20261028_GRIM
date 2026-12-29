@@ -64,6 +64,8 @@ def _spin_band_bounds(lo_spin, hi_spin, lo: float, hi: float) -> tuple[float, fl
 
 # Padding never falls with dataset size: destinations can be disk-backed.
 _RANGE_PAD_FACTOR = 4
+# More frequencies than this would take seconds to move to even ones.
+_MOST_EVENED_FREQUENCIES = 2001
 
 
 def _range_fft_size(n_frequency: int) -> int:
@@ -95,19 +97,18 @@ class _EvenProfiles:
 
 
 class _UnevenProfiles:
-    """Range profiles of any other sweep: the sum of the samples at their own frequencies, up to the delay ``limit`` (s).
+    """Range profiles of any other sweep on ``delay`` (s, two ways): the sum of the samples at their own frequencies.
 
     Samples interpolated onto even frequencies read too low far from the origin,
     where the phase turns fast from one sample to the next.
     """
 
-    def __init__(self, frequency_hz, limit):
+    def __init__(self, frequency_hz, delay):
         turns = 2.0 * np.pi * (frequency_hz - (frequency_hz[0] + frequency_hz[-1]) / 2.0)
-        resolution = 1.0 / float(np.ptp(frequency_hz))
-        cells = max(1, int(np.ceil(_RANGE_PAD_FACTOR * limit / resolution)))
-        self.delay = np.linspace(-limit, limit, 2 * cells + 1)
-        self.padding = resolution * cells / limit
-        self.half_cell = turns * limit / cells / 2.0
+        self.delay = delay
+        cell = float(delay[1] - delay[0])
+        self.padding = 1.0 / (float(np.ptp(frequency_hz)) * cell)
+        self.half_cell = turns * cell / 2.0
         self.axis = _FourierAxis(self.delay)
         self.size = self.axis.size
         points, weights = self.axis.stencil(turns)
@@ -118,6 +119,32 @@ class _UnevenProfiles:
     def sum(self, samples):
         """``(sums, scale)`` as from ``_EvenProfiles``."""
         return self.axis.transform(np.asarray(samples @ self.stencil, dtype=np.complex64), 1), 1
+
+
+def _uneven_delays(frequency_hz, limit):
+    """Range cells up to the delay ``limit`` (s), as fine as those of an even sweep."""
+    cells = max(1, int(np.ceil(_RANGE_PAD_FACTOR * limit * float(np.ptp(frequency_hz)))))
+    return np.linspace(-limit, limit, 2 * cells + 1)
+
+
+def _evening(frequency_hz):
+    """``(even frequencies, matrix)`` if the frequencies scatter around even ones, else None.
+
+    Summed as they are, such samples show each target weakly at all ranges. But they tell what
+    an even sweep would have measured, for all places that its steps tell apart: the samples
+    times the matrix. The farther they lie off, the more that raises their noise, 3 dB at most.
+    """
+    looks = np.arange(len(frequency_hz))
+    if not 2 < len(looks) <= _MOST_EVENED_FREQUENCIES:
+        return None
+    step, start = np.polyfit(looks, frequency_hz - frequency_hz[0], 1)
+    places = (frequency_hz - frequency_hz[0] - start) / step
+    if np.abs(places - looks).max() >= 0.5:
+        return None
+    matrix = np.linalg.inv(np.sinc(places[:, None] - looks)).T
+    if np.square(matrix).sum() > 2.0 * len(looks):
+        return None
+    return frequency_hz[0] + start + step * looks, matrix.astype(np.float32)
 
 
 def _form_range_image(history, weights, profiles):
@@ -411,15 +438,18 @@ def _prepare_panel(request, plan, freq_hz, frequency_plan, index, cancel, batch_
         raise ValueError(_NO_PROFILE)
     limits = _supported_delays(freq_hz, measured)
     even = not frequency_plan["info"]["resampled"]
-    profiles = _EvenProfiles(freq_hz) if even else _UnevenProfiles(freq_hz, float(limits.max()))
+    evening = None if even else _evening(freq_hz)
+    profiles = _EvenProfiles(freq_hz) if even else _UnevenProfiles(freq_hz, _uneven_delays(freq_hz, float(limits.max())))
     window = request.options.get("window_array")
     if "window_arrays" in request.options:
         window = request.options["window_arrays"][index]
     if even:
         window = _window_array(request.options["window"], len(freq_hz)) if window is None else np.asarray(window)
     else:
-        window = _window_at(partial(_window_array, request.options["window"]) if window is None
-                            else partial(_resized, window), freq_hz)
+        taper = partial(_window_array, request.options["window"]) if window is None else partial(_resized, window)
+        window = _window_at(taper, freq_hz)
+    if evening is not None:
+        evened_profiles, evened_window = _UnevenProfiles(evening[0], profiles.delay), taper(len(freq_hz))
     # Each part of the band has its share, whatever its steps are. In an even sweep, all weights are 1.
     spacing, which = _spacing_table(freq_hz, measured)
     # One full frequency vector is unavoidable; all additional azimuth rows
@@ -440,7 +470,14 @@ def _prepare_panel(request, plan, freq_hz, frequency_plan, index, cancel, batch_
             weights = valid * window
             if len(spacing) > 1:
                 weights = weights * spacing[which[first:first + rows]]
-            image, usable = _form_range_image(history, weights, profiles)
+            whole = valid.all(axis=1) if evening is not None else np.zeros(len(history), bool)
+            if not whole.any():
+                image, usable = _form_range_image(history, weights, profiles)
+            else:
+                evened = history.real @ evening[1] + 1j * (history.imag @ evening[1])
+                image, usable = _form_range_image(evened, np.broadcast_to(evened_window, evened.shape), evened_profiles)
+                if not whole.all():
+                    image[~whole], usable[~whole] = _form_range_image(history[~whole], weights[~whole], profiles)
             scalloping_loss = max(scalloping_loss, _range_scalloping_loss_db(weights, profiles.half_cell))
             any_usable = any_usable or bool(np.any(usable))
             missing_profiles += int(np.count_nonzero(~usable))
@@ -533,8 +570,7 @@ def _display(self, result):
         details.append(f"full grid; FFT padding {panel['range_padding_factor']:.2f}×; "
                        f"sampled-peak loss ≤{panel['range_scalloping_loss_db']:.3f} dB for the weighted support")
         if sampling["resampled"]:
-            details.append(f"uneven frequency steps (spread {sampling['non_uniformity']*100:.1f}%): "
-                           "samples summed at their own frequencies")
+            details.append(f"uneven frequency steps (spread {sampling['non_uniformity']*100:.1f}%)")
         if sampling["gap_count"]:
             details.append(f"{sampling['gap_count']} missing frequency band(s) left out "
                            f"({100 * sampling['unsupported_fraction']:.1f}% of the band)")
