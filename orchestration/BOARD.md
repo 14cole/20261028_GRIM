@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`c750f51d`](https://github.com/14cole/20261028_GRIM/commit/c750f51d0b5fd901c4d17079cfccb51abdbc21c0). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
+**main** is [`9afda8b1`](https://github.com/14cole/20261028_GRIM/commit/9afda8b1bb3a09215d04406dd8304bc168cc9504). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -37,10 +37,9 @@ Last updated 2026-12-29 13:36 UTC.
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`d2af2cfd`](https://github.com/14cole/20261028_GRIM/commit/d2af2cfddf199c9e3411aa602d893f4def57526d) | Changes requested | Low steps, ribs and gaps with rounded corners read as full edges, up to 6 dB off; creases counted twice in finer meshes (see the review) |
-| UPD-216 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes all of a body that is drawn as several solids | [`db234b34`](https://github.com/14cole/20261028_GRIM/commit/db234b34ec256f1929badc563c8cfc480c207679) | Changes requested | Solids that share points at their joint are still missed, a hollow body even without a word (see the review) |
-| UPD-217 | **PO Solver** · PO Solver: long bodies are checked for shadows at as many points as the limit allows | [`716cfdda`](https://github.com/14cole/20261028_GRIM/commit/716cfdda0a0c98b1b869d9766a851fdf1132bfca) | In review | Right. Complete tests of both together, on Linux and Windows |
-| UPD-218 | **Plotting, ISAR** · ISAR: positions rounded in the file are read as the even sweep they came from | [`815cf67f`](https://github.com/14cole/20261028_GRIM/commit/815cf67f15b1bb5036d138e72569254b7173ef27) | Changes requested | Short exact sweeps with two or three looks missing are read as rounded (see the review) |
-| UPD-219 | **Plotting, ISAR** · Range Cal reads the time convention as the other tools do | [`1320cf6f`](https://github.com/14cole/20261028_GRIM/commit/1320cf6f7e11ccc949f08db43aa167562c38bc60) | In review | Right. Complete tests of both together, on Linux and Windows |
+| UPD-216 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes all of a body that is drawn as several solids | [`db234b34`](https://github.com/14cole/20261028_GRIM/commit/db234b34ec256f1929badc563c8cfc480c207679) | In review | The correction is in. Checks, after UPD-217 |
+| UPD-220 | **PPT** · PPT: six small faults (uneven azimuths, refused figure, renamed dataset, leftover file, long title, Image Imprinter) | [`cc89f4aa`](https://github.com/14cole/20261028_GRIM/commit/cc89f4aafcd7a5e15d58bc5e1b0a72bd067c868d) | In review | Being reviewed and tested |
+| UPD-221 | **FREDDY** · FREDDY: tolerances search for the highest reflection | [`a3d328f5`](https://github.com/14cole/20261028_GRIM/commit/a3d328f58b6272d70a7954e17be0d4b1827e2298) | In review | Being reviewed and tested |
 
 ## Skeptical review of `main`
 
@@ -58,10 +57,13 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 214, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 217, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-219 | **Plotting, ISAR** · Range Cal reads the time convention as the other tools do | [`0f3d4736`](https://github.com/14cole/20261028_GRIM/commit/0f3d4736a2cef9204579b771f975a4b0b385be72) | 2026-12-29 |
+| UPD-218 | **Plotting, ISAR** · ISAR: positions rounded in the file are read as the even sweep they came from | [`9afda8b1`](https://github.com/14cole/20261028_GRIM/commit/9afda8b1bb3a09215d04406dd8304bc168cc9504) | 2026-12-29 |
+| UPD-217 | **PO Solver** · PO Solver: long bodies are checked for shadows at as many points as the limit allows | [`8545095b`](https://github.com/14cole/20261028_GRIM/commit/8545095b7e1808f35f59a814150f4504e523296e) | 2026-12-29 |
 | UPD-215 | **PO Solver** · PO Solver: looks into a round pipe no longer lose the rays that a hollow wall splits | [`c750f51d`](https://github.com/14cole/20261028_GRIM/commit/c750f51d0b5fd901c4d17079cfccb51abdbc21c0) | 2026-12-29 |
 | UPD-214 | **Plotting, ISAR** · ISAR and Plotting: exp(-iwt) is read like exp(-jwt); a held sector beside a stored 360 keeps its name | [`27f82030`](https://github.com/14cole/20261028_GRIM/commit/27f820306fa1ba7d870d09b47862723e2845151d) | 2026-12-29 |
 | UPD-213 | **Plotting, ISAR** · ISAR: a sweep whose step changes beside 0/360 or 180/-180 degrees stays one aperture | [`400f3d1b`](https://github.com/14cole/20261028_GRIM/commit/400f3d1bfa650dab7382a7a3c7ed4b5500707e8a) | 2026-12-29 |
@@ -89,9 +91,6 @@ The latest 30 of 214, newest first. [All of them](https://github.com/14cole/2026
 | UPD-190 | **FREDDY** · a changed setup shows beside its results, and five more faults | [`5e1439dc`](https://github.com/14cole/20261028_GRIM/commit/5e1439dcab12e9e6e8114455e81795135dc38d9c) | 2026-12-29 |
 | UPD-189 | **FREDDY** · the cell at the mouse no longer looks selected on Windows 11 | [`c01fce49`](https://github.com/14cole/20261028_GRIM/commit/c01fce4956cd1e054f7c2d7628c564fad48a9765) | 2026-12-29 |
 | UPD-188 | **Assembly** · the cell at the mouse no longer looks like a selected part on Windows 11 | [`fe6b6485`](https://github.com/14cole/20261028_GRIM/commit/fe6b648520e5254ae9836d876c77baa2bd2bc108) | 2026-12-29 |
-| UPD-187 | **PO Solver** · near the nose, the rear rim returns in meshes of irregular triangles as in regular ones | [`fa26515c`](https://github.com/14cole/20261028_GRIM/commit/fa26515c458c6c3c274f1b98d012b288551fe959) | 2026-12-29 |
-| UPD-186 | **Assembly** · a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files | [`cc7573ce`](https://github.com/14cole/20261028_GRIM/commit/cc7573cefb7e952dbb867d3ab5400c698371ce6c) | 2026-12-29 |
-| UPD-185 | **Plotting, ISAR** · the arrow of Sector Stats stands apart from its text | [`7de6c1b8`](https://github.com/14cole/20261028_GRIM/commit/7de6c1b8c36ba455768385cfad16936e772ae861) | 2026-12-28 |
 
 ## Questions for the owner
 

@@ -2,6 +2,9 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-219 | **Plotting, ISAR** · Range Cal reads the time convention as the other tools do | [`0f3d4736`](https://github.com/14cole/20261028_GRIM/commit/0f3d4736a2cef9204579b771f975a4b0b385be72) | 2026-12-29 |
+| UPD-218 | **Plotting, ISAR** · ISAR: positions rounded in the file are read as the even sweep they came from | [`9afda8b1`](https://github.com/14cole/20261028_GRIM/commit/9afda8b1bb3a09215d04406dd8304bc168cc9504) | 2026-12-29 |
+| UPD-217 | **PO Solver** · PO Solver: long bodies are checked for shadows at as many points as the limit allows | [`8545095b`](https://github.com/14cole/20261028_GRIM/commit/8545095b7e1808f35f59a814150f4504e523296e) | 2026-12-29 |
 | UPD-215 | **PO Solver** · PO Solver: looks into a round pipe no longer lose the rays that a hollow wall splits | [`c750f51d`](https://github.com/14cole/20261028_GRIM/commit/c750f51d0b5fd901c4d17079cfccb51abdbc21c0) | 2026-12-29 |
 | UPD-214 | **Plotting, ISAR** · ISAR and Plotting: exp(-iwt) is read like exp(-jwt); a held sector beside a stored 360 keeps its name | [`27f82030`](https://github.com/14cole/20261028_GRIM/commit/27f820306fa1ba7d870d09b47862723e2845151d) | 2026-12-29 |
 | UPD-213 | **Plotting, ISAR** · ISAR: a sweep whose step changes beside 0/360 or 180/-180 degrees stays one aperture | [`400f3d1b`](https://github.com/14cole/20261028_GRIM/commit/400f3d1bfa650dab7382a7a3c7ed4b5500707e8a) | 2026-12-29 |
