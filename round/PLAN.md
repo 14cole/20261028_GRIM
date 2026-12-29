@@ -35,3 +35,10 @@ by a factor (true volume / faceted volume)^(1/3). Reference remains the
 smooth sphere of radius 50 mm and the failure threshold stays 3 dB.
 If improved, test 24 chords too. This changes the supplied geometry and
 is only meaningful if the intended target is known to be smooth.
+
+## Further reference refinement
+
+Initially neither the disk nor the epsilon 10 cone meets MFS stability
+requirements. refine.py increases source count, varies displacement and
+quadrature again, and modifies placement on the disk to keep sources
+across both flat faces. Keep the 0.15 dB and 3 percent acceptance limits.

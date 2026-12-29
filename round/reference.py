@@ -70,7 +70,7 @@ def contour(shape, n, targets=False):
     return np.hstack(faces)
 
 
-def mfs(shape,x,eps,mu=1,n=20,quad=52,offset=1.5,particular=False):
+def mfs(shape,x,eps,mu=1,n=20,quad=52,offset=1.5,particular=False,disk_shift=False):
     """Method of fundamental solutions. Place electric dipoles on two
     displaced meridians, Fourier order +1. Fit four tangential fields."""
     r,z,a,b,h = contour(shape,2*n,True)
@@ -79,6 +79,15 @@ def mfs(shape,x,eps,mu=1,n=20,quad=52,offset=1.5,particular=False):
     # shape, including near tips. Distances capped to avoid axis crossing.
     d = np.minimum(offset*w / (s*(-v)+t*u), .46)
     def sources(sign):
+        if disk_shift:
+            # A thin disk needs sources distributed over its faces. Moving
+            # each point along the radius from the origin can leave the
+            # middle of a face undersampled.
+            assert shape == "disk"
+            shift = offset*w
+            dz = np.where(v==0, np.minimum(shift,.132)*np.sign(t),0.)
+            dr = np.minimum(shift,.22)*s
+            return s+sign*dr,t+sign*dz
         return s*(1+sign*d), t*(1+sign*d)
     phi,wt = roots_legendre(quad)
     # Polynomial map clusters nodes near closest source.
