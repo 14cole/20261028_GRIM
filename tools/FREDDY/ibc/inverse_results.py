@@ -7,7 +7,7 @@ import numpy as np
 
 from .inverse_performance import band_performance, response_curve, search_progress
 from .plot import style_legend
-from .ui_options import INVERSE_SCORE_YIELD
+from .ui_options import INVERSE_SCORE_YIELD, SETUP_CHANGED
 
 
 class InverseResultsMixin:
@@ -62,6 +62,9 @@ class InverseResultsMixin:
         layout.setContentsMargins(10, 6, 10, 6)
         layout.setSpacing(5)
 
+        self.inv_notice = QLabel(SETUP_CHANGED)
+        self.inv_notice.hide()
+        layout.addWidget(self.inv_notice)
         self.inv_result_status = QLabel()  # shown for a stopped run only
         self.inv_result_status.hide()
         layout.addWidget(self.inv_result_status)
@@ -293,6 +296,7 @@ class InverseResultsMixin:
         from PySide6.QtCore import QSignalBlocker
         if not hasattr(self, 'inv_plot_view'):
             return
+        self._refresh_notice()
         view = self.inv_plot_view.currentIndex()
         is_history = view == 2
         self.inv_inspect_angle.setVisible(view == 4)
