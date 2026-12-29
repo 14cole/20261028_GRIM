@@ -19,7 +19,7 @@ from .tolerance_analysis import PreparedStudy, parameters_from_layers, sampled_d
 from .tolerance_config import validate_tolerances
 from .sweep_admission import validate_grid
 from .requirements import requirement_gap, requirement_margin
-from .worst_case import LayerBox, Scattering, SharedBox, highest, peaks
+from .worst_case import LayerBox, Scattering, SharedBox, highest
 from .ui_options import INVERSE_SCORE_YIELD, inverse_polarizations
 
 from .robust_config import ROBUST_DEFAULTS, validate_robust_setup
@@ -136,21 +136,19 @@ def verification_plan(setup, params, uncertainty, frequencies, angles, continuou
     return plan
 
 
-def search_worst(freqs, angles, pols, box, cases, peak, stop_requested):
-    """Climb from the highest points of the analyzed cases, all tolerances free.
+def search_worst(freqs, angles, pols, box, cases, stop_requested):
+    """Climb from the analyzed cases at every point, all tolerances free.
 
-    ``peak`` is their highest reflection by polarization, angle and frequency.
-    Returns the value and where it stands.
+    Returns the highest reflection and where it stands.
     """
     def check_stop():
         if stop_requested(): raise StopToleranceAnalysis('Verification stopped.')
     best = -math.inf, None
-    for pol, grid in zip(pols, peak):
-        points = peaks(grid)
-        values, positions = highest(Scattering(freqs, angles, pol, box), points, cases, check_stop)
+    for pol in pols:
+        values, positions = highest(Scattering(freqs, angles, pol, box), range(len(angles)*len(freqs)), cases, check_stop)
         i = int(values.argmax())
         if values[i] > best[0]:
-            angle, row = divmod(int(points[i]), len(freqs))
+            angle, row = divmod(i, len(freqs))
             best = float(values[i]), dict(frequency_ghz=freqs[row], angle_deg=angles[angle], polarization=pol,
                                           deviations_or_scales=box.scales(positions[i]).tolist())
     return best
@@ -210,7 +208,8 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
         design = candidate_configs(configs, candidate)
         layers = load_design(design)
         history = []
-        worst_condition = None
+        # Each level holds all points and cases of the one before, so what that found still counts.
+        peak, worst_condition = -math.inf, None
         for level, (freqs, sampled_angles, cases) in enumerate(plan):
             engine = manufacturing_response(layers, freqs, sampled_angles, polarization, params, stop_requested)
             if params:
@@ -227,24 +226,21 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
                                 prepared_properties=engine.properties))
                         out.append(plane)
                     return np.asarray(out)
-            peak = -math.inf
-            highest_case = np.full((len(pols), len(sampled_angles), len(freqs)), -np.inf)
             for case_index, case in enumerate(cases):
                 values = response(case)
                 if not np.all(np.isfinite(values)):
                     raise ValueError('Verification produced nonfinite reflection.')
-                np.maximum(highest_case, values, out=highest_case)
                 value = float(values.max())
                 if value > peak:
                     peak = value
                     pi, ai, fi = np.unravel_index(int(values.argmax()), values.shape)
                     worst_condition = dict(frequency_ghz=freqs[fi], angle_deg=sampled_angles[ai], polarization=pols[pi],
-                                           deviations_or_scales=case.tolist(), case_index=case_index)
+                                           deviations_or_scales=case.tolist(), level=level, case_index=case_index)
             if len(cases) > 1:
                 box = LayerBox(engine, cases) if params else SharedBox(freqs, layers, uncertainty, engine.properties)
-                value, condition = search_worst(freqs, sampled_angles, pols, box, box.positions(cases), highest_case, stop_requested)
+                value, condition = search_worst(freqs, sampled_angles, pols, box, box.positions(cases), stop_requested)
                 if value > peak:
-                    peak, worst_condition = value, dict(condition, case_index=None)  # between the cases
+                    peak, worst_condition = value, dict(condition, level=level, case_index=None)  # between the cases
             history.append(dict(level=level, frequencies=len(freqs), angles=len(sampled_angles),
                                 cases=len(cases), worst_reflection_db=peak, margin_db=requirement_margin(target, peak)))
             progress(ci, len(candidates), f'Candidate {ci+1}: refinement {level}/{setup["levels"]}')

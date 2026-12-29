@@ -221,6 +221,48 @@ class Decisions(unittest.TestCase):
         self.assertIn('3 most promising designs searched', message)
         self.assertIn('The limit was reached', message)
 
+    def test_best_design_is_listed_however_few_are_kept(self):
+        """The search from the peaks of the grid alone puts another design first, 0.9 dB worse."""
+        stack = [sheet_layer(2465.7, sheet_resistance=5), layer(4.7805/25.4, 1.05 - 0.021j, thickness=5, eps_real=10),
+                 sheet_layer(478.9, sheet_resistance=10),
+                 layer(4.4137/25.4, 1.1 - 0.022j, thickness=2, eps_real=2, eps_imag=10),
+                 sheet_layer(144.6, 197.3, 25.5, sheet_resistance=20), layer(2.3116/25.4, 4.4 - 0.088j, thickness=2)]
+        thickness = stack[3].thickness_in
+        stack[3].inv_t_min_in, stack[3].inv_t_max_in, stack[3].inv_t_accuracy_in = (
+            0.93*thickness, 1.071*thickness, 0.07*thickness)
+        grid = stack, OFF, INVERSE_SCORE_ROBUST, [10.911, 12.275, 13.639, 15.003, 16.367], [0.0, 5.0], 'tm'
+        every_design, *_rest = inverse(*grid, top_n=9)
+        for kept in (1, 3):
+            listed, *_rest = inverse(*grid, top_n=kept)
+            self.assertEqual([(c.score_db, c.thickness_in, c.sheet_resistance_ohm) for c in listed],
+                             [(c.score_db, c.thickness_in, c.sheet_resistance_ohm) for c in every_design[:kept]])
+
+    def test_verification_agrees_with_the_listed_gap(self):
+        """Twelve tolerances: the peaks of the analyzed cases alone lead to -15.3 dB, a pass."""
+        stack = [sheet_layer(628.2, sheet_resistance=10), layer(4.924/25.4, 1.05 - 0.021j, thickness=2, eps_real=2),
+                 sheet_layer(276.9, sheet_resistance=20), layer(3.438/25.4, 2.2 - 0.044j, thickness=10, eps_real=5),
+                 sheet_layer(166.4, sheet_resistance=5), layer(3.079/25.4, 3 - 0.006j, thickness=5, eps_real=2),
+                 sheet_layer(512.1, sheet_resistance=5), layer(2.565/25.4, 3, thickness=2, eps_real=10)]
+        frequencies = [12.4091, 13.9602, 15.5113, 17.0625, 18.6136]
+        [candidate], *_rest = inverse(stack, OFF, INVERSE_SCORE_ROBUST, frequencies, [0.0, 5.0])
+        self.assertAlmostEqual(candidate.score_db, -4.77, delta=0.02)
+        [row] = robust_design.verify_candidates(stack, [candidate], frequencies, [0.0, 5.0], 'te', OFF, -15.0, None,
+                                                continuous=False)['candidates']
+        for level in row['refinement_history']:
+            self.assertAlmostEqual(level['worst_reflection_db'], candidate.score_db - 10, delta=0.02)
+        self.assertLess(row['worst_margin_db'], -0.2)
+
+    def test_a_finer_level_keeps_what_a_coarser_one_found(self):
+        [candidate], *_rest = inverse(PER_LAYER, OFF, INVERSE_SCORE_ROBUST, [10.0])
+        found, search = [], robust_design.search_worst
+        with patch.object(robust_design, 'search_worst',
+                          side_effect=lambda *args: found.append(search(*args) if not found else (-np.inf, None)) or found[-1]):
+            [row] = self.verify(PER_LAYER, [candidate], OFF, [10.0])
+        self.assertEqual(len(found), 2)
+        self.assertEqual([level['worst_reflection_db'] for level in row['refinement_history']], [found[0][0]]*2)
+        self.assertEqual(row['worst_margin_db'], -10 - found[0][0])
+        self.assertEqual(row['worst_condition']['level'], 0)
+
     def test_stop_during_the_search_and_resume(self):
         stop = []
         with patch.object(design_search, 'highest_of_grid', side_effect=lambda *args: stop.append(1) or highest_of_grid(*args)):
