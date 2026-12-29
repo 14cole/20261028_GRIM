@@ -75,8 +75,8 @@ is itself an export and writes its files at once.
 
 Results show **Setup changed since this run** when the layers, the settings or the
 contents of a material file are no longer those they were computed with. The line
-goes away with a new run or when the change is undone. It is checked when a page or
-the window is opened again. Material Mix empties its results after a change on its
+goes away with a new run or when the change is undone. It is checked when a page,
+FREDDY's tab in GRIM or the window is opened again. Material Mix empties its results after a change on its
 page, so there the line stands for a changed material file.
 
 Rarely needed settings are under **Advanced**, which is closed at first: tolerance
