@@ -1,0 +1,48 @@
+plotting ['auto_plot', 'auto_scale', 'azimuth_polar', 'azimuth_rect', 'clear', 'compare', 'delta_map', 'elevation_sweep', 'fit_both', 'fit_x', 'fit_y', 'frequency', 'hold', 'markers', 'mask_cut', 'measure', 'overlays', 'pan', 'pbp', 'phase', 'phase_analysis', 'polarization', 'sector_stats', 'slider', 'waterfall', 'zoom_box']
+[0.0, 1.0, 2.0, 3.0]
+[9000000000.0, 10000000000.0, 11000000000.0]
+[0.0]
+Frequency plot updated.
+[('synthetic | Pol HH, El 0 deg, P50; n3–4/4', (array([9.0e+09, 1.0e+10, 1.1e+10]), array([0.        , 8.12913357, 8.12913357])))]
+replayed Hz and dB (array([9.0e+09, 1.0e+10, 1.1e+10]), array([0.        , 8.12913357, 8.12913357]))
+hold repeat 1
+hold add 2
+PBP [array([       -inf,  0.        ,  9.54242509, 12.04119983]), array([ 0.        ,  6.02059991, 20.        , 12.04119983])]
+separate runs (array([ 0.,  1.,  2., nan,  4.,  5.,  6.]), array([-20., -20., -20.,  nan,   0.,   0., -20.])) native (memmap([0., 1., 2., 4., 5., 6.]), memmap([-20., -20., -20.,   0.,   0., -20.]))
+script (array([ 0.,  1.,  2., nan,  4.,  5.,  6.]), array([-20., -20., -20.,  nan,   0.,   0., -20.]))
+measure choices [('Selected native dataset cut', False), ('case1 | Pol HH, Freq 9000000000 Hz, Elevation 0 deg', True)]
+measure gap None {'selected_count': 6, 'finite_count': 6, 'coverage': 1.0, 'peaks': [], 'crossings': [5.5], 'bandwidth': None, 'mean': -4.685210829577448, 'mean_of_db': -13.333333333333334, 'peak': {'index': 4, 'x': 4.0, 'y': 0.0}, 'minimum': {'index': 0, 'x': 0.0, 'y': -20.0}, 'median': -20.0, 'std': 9.428090415820634, 'peak_to_peak': 20.0, 'bandwidth_level': -3.0, 'bandwidth_note': 'Peak lobe is not bracketed by two crossings in one finite run.'}
+polar (array([3.10668607, 3.12413936, 3.15904595, 3.17649924]), array([0., 0., 0., 0.]))
+M2  case2
+x -179 deg
+y 0 dBsm
+Δ M1: +2, +0
+Waterfall updated.
+1 · case3 | HH
+Mean azimuth (n=4) | dBsm [masked_array(
+  data=[[14.10777233],
+        [14.10777233],
+        [14.10777233]],
+  mask=False,
+  fill_value=1e+20)]
+Horizontal cuts · frequency = 1e+10 Hz []
+Vertical cuts
+elevation = 0 deg []
+ []
+script Waterfall [[14.10777233 14.10777233 14.10777233]]
+one per direction 14.107772333772097
+latest only [0.         6.02059991 6.02059991] [1.0]
+slider SweepFrames(rows=array([0, 1, 2]), spans=array([[0, 1],
+       [1, 2],
+       [2, 3]]), bounds=array([[9.0e+09, 9.0e+09],
+       [1.0e+10, 1.0e+10],
+       [1.1e+10, 1.1e+10]]), unit='Hz', band=False, step_by_width=False, advance=None)
+played [ 0.          6.02059991  9.54242509 12.04119983]
+export complete [[0], [1], [2]] restored {1}
+overlay mirror pivot rotate translate [[3. 3.]]
+image controls ['auto_plot', 'auto_scale', 'az_vs_range', 'clear', 'fit_both', 'fit_x', 'fit_y', 'isar_composite', 'isar_image', 'mask_cut', 'measure', 'overlays', 'pan', 'phase_analysis', 'polarization', 'slider', 'zoom_box']
+ISAR image updated in 0.07s (Coherent backprojection) — adaptive preview; full computed grid for inspection and export, missing or ambiguous ISAR conventions as
+actual UI mask limits 0.4 0.4
+UI mask RMS [np.float64(0.02476262657462955), np.float64(0.9989160631252147)]
+UI/replay shapes (45, 43) (45, 43)
+ISAR replay max dB error 0.0

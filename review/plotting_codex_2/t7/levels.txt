@@ -1,0 +1,33 @@
+mean False [33.66666667 25.25      ]
+median False [1.  0.5]
+max False [400. 100.]
+percentile False [100.   1.]
+sector {'count': 7, 'mean': 28.857142857142858, 'max': 400.0, 'min': 0.0, 'median': 1.0, 'percentile': 100.0}
+percentile True [50.5  25.75]
+sector {'count': 7, 'mean': 28.857142857142858, 'max': 400.0, 'min': 0.0, 'median': 1.0, 'percentile': 50.5}
+box data mean [28.85714286]
+box data max [400.]
+box data median [1.]
+box data percentile [100.]
+angles [ True  True False False  True  True]
+phase (array([-180.]), array([2]))
+phase (array([180.]), array([2]))
+envelope (array([179.]), array([181.]), array([2]))
+delta [[ 0. nan  0.]
+ [20.  0. nan]]
+width [13.21359165 16.22389161] [13.21359165 16.22389161]
+identity 100.0
+RF within 30.0 actual % 100.0 empirical bound 30.0
+phase [60, 60] mean, consistency, score 59.99999999999999 1.0 50.000000000000014
+phase [179, 179] mean, consistency, score -2.0 1.0000000000000002 99.93908270190957
+phase [0, 180] mean, consistency, score nan 6.123233995736766e-17 0.0
+phase [0, -180] mean, consistency, score nan 6.123233995736766e-17 0.0
++jwt delay error s 1.6543612251060553e-24
+IQ max err 1.340381472520453e-13
+-jwt delay error s 1.6543612251060553e-24
+IQ max err 1.340381472520453e-13
+channel max error dB 3.552713678800501e-15
+measure 17.032913781186615
+cdf ordinary 17.032913781186615
+elevation mean [15.27200119 17.03291378]
+elevation median [ 0.         17.03291378]

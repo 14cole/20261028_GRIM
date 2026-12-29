@@ -1,0 +1,30 @@
+sparse 2 False expected 3.747405725 shown 7.476305742716049 alias dB -0.07315185 true peak dB -0.00047632796
+sparse 3 False expected 3.747405725 shown 3.7381528713580243 alias dB None true peak dB -0.00047632796
+sparse 8 False expected 3.747405725 shown 3.7381528713580243 alias dB None true peak dB -0.00047632796
+sparse 8 True expected 3.747405725 shown 7.476305742716049 alias dB -0.071777865 true peak dB -0.00046804355
+ISAR spacing 0 expected -5.977917323025906 got -5.9779177
+ISAR spacing 1 expected -6.0639211484097775 got -6.063922
+ISAR spacing 2 expected -6.020599913279624 got -9.542426
+area 0 shown 24999 excess 0 hidden 0 worst 1.0000000000000007
+area 43 shown 24999 excess 0 hidden 0 worst 1.0000000000000009
+rounded 0.105 inferred 0.10000000000000009 max reconstruction error deg 0.010046592894583206
+rounded 0.11 inferred 0.10000000000000009 max reconstruction error deg 0.003785672684919028
+rounded 0.12 inferred 0.10000000000000002 max reconstruction error deg 0.0011648223645925881
+rounded 0.125 inferred 0.10000000000000006 max reconstruction error deg 0.002242283051835159
+rounded 0.13 inferred 0.10000000000000006 max reconstruction error deg 0.0037856726849199163
+rounded 0.14 inferred 0.10000000000000002 max reconstruction error deg 0.0011648223645890354
+rounded 0.15 inferred 0.10000000000000003 max reconstruction error deg 0.004368083867208661
+rounded 0.175 inferred 0.10000000000000003 max reconstruction error deg 0.0017181129877705814
+rounded 0.19 inferred 0.10000000000000002 max reconstruction error deg 0.0008736167734451072
+rounded 0.21 inferred 0.10000000000000006 max reconstruction error deg 0.0008736167734504363
+rounded 0.225 inferred 0.10000000000000005 max reconstruction error deg 0.005678509027381651
+0 0.5 80 0 {'n': 17, 'seed': 2, 'fraction': 0.5, 'hole': 0, 'true_m': 3.747405725, 'got_m': np.float64(3.660213746087446), 'peak_db': np.float32(-0.15792488), 'closest_db': np.float32(-0.15792488), 'loss_bound': 0.10169823910794798, 'excess': np.float32(0.056226633)}
+0 0.8 80 0 {'n': 33, 'seed': 2, 'fraction': 0.8, 'hole': 0, 'true_m': 5.995849160000001, 'got_m': np.float64(6.04686091841555), 'peak_db': np.float32(-0.124851085), 'closest_db': np.float32(-0.124851085), 'loss_bound': 0.09096006461108634, 'excess': np.float32(0.033891022)}
+0 0.9 80 2 {'n': 17, 'seed': 9, 'fraction': 0.9, 'hole': 0, 'true_m': 6.745330305, 'got_m': np.float64(6.683062217515926), 'peak_db': np.float32(-0.43745163), 'closest_db': np.float32(-0.43745163), 'loss_bound': 0.09342243857446908, 'excess': np.float32(0.3440292)}
+0 0.95 80 0 {'n': 129, 'seed': 15, 'fraction': 0.95, 'hole': 0, 'true_m': 7.1200708775, 'got_m': np.float64(7.134433309929717), 'peak_db': np.float32(-0.1479697), 'closest_db': np.float32(-0.1479697), 'loss_bound': 0.08734243638707337, 'excess': np.float32(0.06062726)}
+0 0.98 79 3 {'n': 17, 'seed': 15, 'fraction': 0.98, 'hole': 0, 'true_m': 7.344915221, 'got_m': np.float64(7.572243239491627), 'peak_db': np.float32(-0.32343626), 'closest_db': np.float32(-0.36006984), 'loss_bound': 0.09823694591118011, 'excess': np.float32(0.22519931)}
+1 0.5 80 0 {'n': 65, 'seed': 3, 'fraction': 0.5, 'hole': 1, 'true_m': 3.747405725, 'got_m': np.float64(3.7211753647813817), 'peak_db': np.float32(-0.073881134), 'closest_db': np.float32(-0.073881134), 'loss_bound': 0.0907739979383941, 'excess': np.float32(-0.016892865)}
+1 0.8 80 0 {'n': 65, 'seed': 6, 'fraction': 0.8, 'hole': 1, 'true_m': 5.995849160000001, 'got_m': np.float64(6.025092380564536), 'peak_db': np.float32(-0.08999341), 'closest_db': np.float32(-0.08999341), 'loss_bound': 0.09002354274679808, 'excess': np.float32(-3.0130148e-05)}
+1 0.9 80 0 {'n': 17, 'seed': 15, 'fraction': 0.9, 'hole': 1, 'true_m': 6.745330305, 'got_m': np.float64(6.862345435789288), 'peak_db': np.float32(-0.096084565), 'closest_db': np.float32(-0.096084565), 'loss_bound': 0.09823694591118011, 'excess': np.float32(-0.0021523833)}
+1 0.95 80 0 {'n': 17, 'seed': 16, 'fraction': 0.95, 'hole': 1, 'true_m': 7.1200708775, 'got_m': np.float64(7.003604605772588), 'peak_db': np.float32(-0.09363168), 'closest_db': np.float32(-0.09363168), 'loss_bound': 0.09405188879344886, 'excess': np.float32(-0.00042021275)}
+1 0.98 79 0 {'n': 129, 'seed': 18, 'fraction': 0.98, 'hole': 1, 'true_m': 7.344915221, 'got_m': np.float64(7.359545464978129), 'peak_db': np.float32(-0.0885454), 'closest_db': np.float32(-0.0885454), 'loss_bound': 0.08891214030403084, 'excess': np.float32(-0.00036673993)}

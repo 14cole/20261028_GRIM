@@ -1,0 +1,20 @@
+note none shape (207, 219) fit 0.000468597874683781 max sum error 1.1443916996305594e-16 holes 0
+coherent 2 include exclude dB -32.12407 -0.00942
+note none shape (43, 45) fit 0.000468597874683781 max sum error 1.1443916996305594e-16 holes 0
+coherent 0.4 include exclude dB -32.12407 -0.00942
+note none shape (219, 219) fit 0.000468597874683781 max sum error 1.1443916996305594e-16 holes 0
+composite 2 include exclude dB -32.12407 -0.00942
+note none shape (129, 129) fit 0.000468597874683781 max sum error 1.1443916996305594e-16 holes 0
+composite 0.4 include exclude dB -32.12407 -0.00942
+note none shape (207, 219) fit 0.0004551338146733637 max sum error 1.1443916996305594e-16 holes 0
+flip X False peak [ 0.95145631  0.62385321 -0.039279  ] loaded center [0.95 0.63] include exclude dB -0.28738 -16.51152
+note none shape (207, 219) fit 0.0004551338146733637 max sum error 1.1443916996305594e-16 holes 0
+flip X True peak [-0.95145631  0.62385321 -0.039279  ] loaded center [0.95 0.63] include exclude dB -32.79921 -0.0072
+note none shape (207, 219) fit 0.00046788367757089495 max sum error 1.2412670766236366e-16 holes 1
+outside amplitude 0 RMS in,out,error dB -0.29921 -16.87048 -16.87048 inner 80% each axis: inc RMS, percentiles dB 0.10661 [-0.68440256 -0.43859225  0.0506755   0.75445106  1.38546667] inc matched dB -0.38690403678858476
+note none shape (207, 219) fit 0.0004415932939579651 max sum error 2.2887833992611187e-16 holes 1
+outside amplitude 1 RMS in,out,error dB -0.29932 0.08658 -16.85801 inner 80% each axis: inc RMS, percentiles dB 0.10666 [-0.68652174 -0.43845645  0.05039658  0.75515955  1.3901986 ] inc matched dB -0.3872770211816834
+note none shape (207, 219) fit 0.0004570080034659002 max sum error 1.9860273225978185e-15 holes 1
+outside amplitude 10 RMS in,out,error dB -0.29594 20.00038 -16.54725 inner 80% each axis: inc RMS, percentiles dB 0.10738 [-0.71839123 -0.44352571  0.04990207  0.76884374  1.45183808] inc matched dB -0.3909192804848607
+note none shape (207, 219) fit 0.0004559141736023227 max sum error 1.464821375527116e-14 holes 1
+outside amplitude 100 RMS in,out,error dB 0.16224 39.99962 -8.72537 inner 80% each axis: inc RMS, percentiles dB 0.13592 [-1.58348067 -0.71410214  0.02086908  1.22355262  2.96146245] inc matched dB -0.42684005919232904

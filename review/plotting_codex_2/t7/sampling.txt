@@ -1,0 +1,55 @@
+split 10 peak m, dB, native at pixel dB, scallop 3.709931667749999 -0.024594394 -0.0253056074728389 0.08759456650332371
+split 40 peak m, dB, native at pixel dB, scallop 3.709931667749999 -0.02460845 -0.026031501682546206 0.08764607273106467
+uniform max moved MHz 0.0
+true 0.0 m, got m,dB 0.0 0.0 limit m 7.4763 scallop 0.0855
+true 2.9 m, got m,dB 2.88689 -0.04287 limit m 7.4763 scallop 0.0855
+true 3.5 m, got m,dB 3.51608 -0.06455 limit m 7.4763 scallop 0.0855
+true 6.0 m, got m,dB 5.99585 -0.0043 limit m 7.4763 scallop 0.0855
+gap max moved MHz 0.0
+true 0.0 m, got m,dB -0.0 0.0 limit m 7.4948 scallop 0.1878
+true 2.9 m, got m,dB 2.8855 -0.11219 limit m 7.4948 scallop 0.1878
+true 3.5 m, got m,dB 3.48509 -0.11873 limit m 7.4948 scallop 0.1878
+true 6.0 m, got m,dB 5.99585 -0.00917 limit m 7.4948 scallop 0.1878
+uneven max moved MHz 0.0
+true 0.0 m, got m,dB -0.0 -0.0 limit m 3.7474 scallop 0.0876
+true 2.9 m, got m,dB 2.8855 -0.05245 limit m 3.7474 scallop 0.0876
+true 3.5 m, got m,dB 3.48509 -0.0555 limit m 3.7474 scallop 0.0876
+true 6.0 m, got m,dB -1.49896 -3.18011 limit m 3.7474 scallop 0.0876
+interleaved max moved MHz 0.0
+true 0.0 m, got m,dB 0.0 -0.04095 limit m 3.7474 scallop 0.0867
+true 2.9 m, got m,dB 2.91465 -0.05244 limit m 3.7474 scallop 0.0867
+true 3.5 m, got m,dB 3.48244 -0.07541 limit m 3.7474 scallop 0.0867
+true 6.0 m, got m,dB 0.0 -35.54385 limit m 3.7474 scallop 0.0867
+alternating max moved MHz 2.5902484763240814
+true 0.0 m, got m,dB 0.0 0.0 limit m 4.9973 scallop 0.0854
+true 2.9 m, got m,dB 2.90469 -0.41371 limit m 4.9973 scallop 0.0854
+true 3.5 m, got m,dB 3.49813 -0.59986 limit m 4.9973 scallop 0.0854
+true 6.0 m, got m,dB -3.99786 -1.84962 limit m 4.9973 scallop 0.0854
+rounded max moved MHz 5.167118337850571
+true 0.0 m, got m,dB 0.0 0.0 limit m 4.998 scallop 0.0855
+true 2.9 m, got m,dB 2.9001 -0.81505 limit m 4.998 scallop 0.0855
+true 3.5 m, got m,dB 3.48629 -1.27398 limit m 4.998 scallop 0.0855
+true 6.0 m, got m,dB -3.97993 -3.76105 limit m 4.998 scallop 0.0855
+jitter max moved MHz 0.0
+true 0.0 m, got m,dB 0.0 -0.0 limit m 7.5074 scallop 0.0873
+true 2.9 m, got m,dB 2.89034 -0.02324 limit m 7.5074 scallop 0.0873
+true 3.5 m, got m,dB 3.49093 -0.02044 limit m 7.5074 scallop 0.0873
+true 6.0 m, got m,dB 6.0059 -0.00868 limit m 7.5074 scallop 0.0873
++jwt False LOS 0.9993081933333333 -0.00011855936
+-jwt False LOS 0.9993081933333333 -0.00011855936
++jwt True LOS -0.9993081933333333 -0.00011855936
+81 latent uniform peak [ 2.          0.         -0.01263636] largest move deg 0.0660426076482965 supported m [2.6069871587109352, 3.7474057250000006]
+81 as given peak [ 2.          0.         -1.07119596] largest move deg 0.0660426076482965 supported m [2.6069871587109352, 3.7474057250000006]
+91 latent uniform peak [ 2.00000000e+00  0.00000000e+00 -6.31619914e-05] largest move deg 0.03401815575728673 supported m [2.9275212131378874, 3.747405725]
+91 as given peak [ 2.          0.         -0.70275974] largest move deg 0.03401815575728673 supported m [2.9275212131378874, 3.747405725]
+101 latent uniform peak [ 2.00000000e+00  0.00000000e+00 -1.66189508e-04] largest move deg 0.04109493302271883 supported m [3.2525584391625677, 3.747405725]
+101 as given peak [ 2.          0.         -0.75808072] largest move deg 0.04109493302271883 supported m [3.2525584391625677, 3.747405725]
+coherent peak [0.         0.         2.75075674] coverage 1.0 holes in mask 0
+composite peak [ 0.          0.         21.71110535] coverage 1.0 holes in mask 0
+coherent peak [0.         0.         2.75075674] coverage 1.0 holes in mask 0
+composite peak [ 0.          0.         21.71110535] coverage 1.0 holes in mask 0
+expected coherent dB 2.7507574117266795
+coherent None peak [ 0.00000000e+00  0.00000000e+00 -1.55315831e-06] mask max 1.0
+coherent vehicle_coming_from_cos_sin_v1 peak [ 0.00000000e+00  0.00000000e+00 -1.55315831e-06] mask max 1.0
+composite None peak [0.00000000e+00 0.00000000e+00 1.03543857e-06] mask max 1.0
+composite vehicle_coming_from_cos_sin_v1 peak [0.00000000e+00 0.00000000e+00 1.03543857e-06] mask max 1.0
