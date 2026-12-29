@@ -21,6 +21,7 @@ from GRIM_Backend.assembly.calculation.mirrored_placements import (
     ids_without_image,
     image_questions,
     mirrored_point_pattern,
+    shared_stretch,
     with_images,
 )
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
@@ -1582,6 +1583,31 @@ def _row_place(coordinates, row):
     return f"{coordinates}:line {row['_csv_line']}{image}"
 
 
+def _refuse_shared_stretch(rows, responses, scale, limit_m):
+    """A response counts once along each stretch of the skin, whichever line it belongs to."""
+
+    found = shared_stretch(rows, responses, limit_m / scale)
+    if found:
+        line, other, length, place = found
+        row_of = {row["line_id"]: row for row in rows}
+        parts = [str(row_of[name]["dataset_id"]) for name in (line, other)]
+
+        def words(name, part):
+            if parts[0] == parts[1]:
+                return name
+            own = row_of[name].get("_mirror_of", name)          # a part with one line has it under its own name
+            return name.replace(own, _part_words(part), 1) if own.casefold() == part.casefold() else (
+                f"{name} of {_part_words(part)}")
+
+        at = ", ".join(f"{axis} {value:.4g}" for axis, value in zip("xyz", np.round(place * scale / 0.0254, 3) + 0.0))
+        mirrored = any("_mirror_of" in row_of[name] for name in (line, other))
+        lines = " and ".join(map(words, (line, other), parts))
+        raise ValueError(
+            f"{f'Line {line} overlaps itself' if line == other else f'Lines {lines} overlap'} for "
+            f"{length * scale / 0.0254:.3g} in near {at} in, so this stretch would count twice. Draw it "
+            f"{'once' if line == other else 'in one of them only'}{', or uncheck Mirror' if mirrored else ''}.")
+
+
 def prepare_line_placements(
     profile: 'Optional[np.ndarray]',
     surface: 'Optional[TriangleSurface]',
@@ -1954,6 +1980,7 @@ def prepare_line_placements(
                 line_id
             ] = np.array(normal_cad, dtype=float, copy=True)
         start = end
+    _refuse_shared_stretch(rows, dataset_hashes, scale, limit)
     return placements, records
 
 
@@ -2070,6 +2097,7 @@ def prepare_point_placements(
                 str(dataset),
                 delta_sign=1.0,
                 assume_missing_cross_pol_zero=False,
+                notes=questions,
                 **({"stand_up": True} if dataset_id in standing_datasets else {}),
             )
         pattern = patterns[dataset_id]
@@ -2516,7 +2544,7 @@ def _validate_point_requested_support(
             frequencies, float(requested), rtol=0.0, atol=1.0e-6
         )):
             raise ValueError(
-                f"The response of {_part_words(dataset_id)} has no {requested:g} GHz, only "
+                f"The response of {_part_words(dataset_id)} has no {requested:.10g} GHz, only "
                 f"{', '.join(f'{value:g}' for value in frequencies[:8])}{', ...' if len(frequencies) > 8 else ''} "
                 "GHz. Solve it at the body's frequencies."
             )
