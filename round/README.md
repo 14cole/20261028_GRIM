@@ -12,7 +12,9 @@ The target is a 50 mm radius sphere with relative permittivity 9.6145 and relati
 | 24 | 120 | -42.94406 | -50.54466 | +7.60059 | 140.009 |
 | 48 | 144 | -47.95694 | -50.54466 | +2.58771 | 34.721 |
 
-High confidence in the cause. In `tools/GHOST/ghost_backend/bor/dispatch.py`, lines 534–554 interpolate on straight primitives. Lines 3042–3057 refine the element counts on those same primitives. The certificate sees no missing curvature. A full-wave fit directly on the 12-chord drawing gives **-34.04279 dBsm**, within 0.00824 dB and 0.1451% of the sampled complex field of the certified result. The same method applied to the smooth sphere gives -50.54473 dBsm. The equal-volume smooth approximation to the 12-chord drawing gives -34.19778 dBsm. These last two controls use no GHOST output.
+Repeating the 12-chord case in inches with N = 7 on every primitive gave 132 published elements and -34.03430 dBsm. The change was only 0.000244 dB.
+
+Confidence in the cause is high. In `tools/GHOST/ghost_backend/bor/dispatch.py`, lines 534–554 interpolate on straight primitives. Lines 3042–3057 refine the element counts on those same primitives. The certificate sees no missing curvature. A full-wave fit directly on the 12-chord drawing gives **-34.04279 dBsm**, within 0.00824 dB and 0.1451% of the sampled complex field of the certified result. The same method applied to the smooth sphere gives -50.54473 dBsm. The equal-volume smooth approximation to the 12-chord drawing gives -34.19778 dBsm. These last two controls use no GHOST output.
 
 For this case, redrawing with 48 chords brought the error within 3 dB at the cost of 36 more published elements. It would be unsafe to generalize that chord count to other materials or frequencies. Where a circular section is intended, a first step is to compare a second drawing with twice as many chords near weak frequencies. This experiment does not require any format or default change.
 
@@ -23,6 +25,10 @@ All amplitudes use the exp(+i omega t) convention and the radiated field exp(-ik
 * `reference.py` matches Riccati spherical waves, using a regular radial solution for a solid sphere. In a coating, the independent Neumann wave is added with a coefficient that sets the electric-mode radial derivative or magnetic-mode radial function to zero on the metal. At the outer radius the radial function is continuous and so is its derivative divided by the appropriate material coefficient. The backscatter sum uses outgoing Hankel waves of the second kind. Orders 16 and 24 agree to better than 1e-8 relative amplitude in every sphere case. The dielectric Rayleigh limit has relative errors 3.65e-5, 9.10e-6, 2.27e-6 at ka = 0.02, 0.01, 0.005. An air shell recovers the bare metal core to better than 1e-12 in normalized field.
 * The second reference solves the vector Maxwell problem with the method of fundamental solutions (MFS). It fits two sets of displaced electric dipole rings, one inside the surface to radiate the scattered field and one outside to radiate the transmitted field. Axis incidence excites only azimuthal orders +1 and -1. Weighted least squares matches four tangential field components at about twice as many meridian points as ring locations. There are no on-surface singular kernels or current jump terms. For weak media an exact plane wave in the interior medium is included before fitting the correction.
 * MFS agrees with Mie to 0.000014 dB or better on the four initial smooth sphere checks at density 32, including a magnetic sphere and epsilon 10. For the 12-chord surface, 48, 72, 96 and 144 rings per side give -34.06561, -34.05309, -34.04630 and -34.04279 dBsm. The final relative boundary residual is 1.0162%. Residual here means a weighted fit on the collocation grid. The observed stability and calibration are evidence of convergence, with no formal error bound.
+
+## Fault detection
+
+In an in-memory copy of the dielectric solver, `fault.py` divides the amplitudes of both polarizations on both meshes by the square root of two. The RCS consistently loses a factor of two. The modified solver still certifies the cylinder. The independent reference catches the error at -3.01157 dB, above the fixed 3 dB absolute limit. The unmodified result differs by -0.00127 dB.
 
 ## Reproduction
 
