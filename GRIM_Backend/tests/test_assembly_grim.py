@@ -7,6 +7,7 @@ import csv
 import errno
 import io
 import json
+import ntpath
 import os
 from pathlib import Path
 import re
@@ -3184,7 +3185,8 @@ class PanelGuidance(BuildFiles):
         self.body_and_mesh()
         self.add_seam()
         def said(folder, needs=""):
-            drive = os.path.splitdrive(folder)[0] or f"the drive of {folder}"
+            root = os.path.splitdrive(folder)[0]
+            drive = f"drive {root[:-1]}" if root else f"the drive of {folder}"
             return f"There is not enough space on {drive}{needs}. Free some, or choose another folder."
         with mock.patch.object(fields, "_feature_assembly_disk_free_bytes", return_value=0):
             panel.build_button.click()
@@ -3207,6 +3209,9 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(in_words(raised.exception), said(self.dir))
         self.assertEqual(in_words(OSError(*full.args)),
                          "There is not enough space on the drive. Free some, or choose another folder.")
+        with mock.patch.object(os, "path", ntpath):
+            self.assertEqual(in_words(OSError(*full.args, "D:\\runs\\a.grim")),
+                             "There is not enough space on drive D. Free some, or choose another folder.")
 
     def test_points_of_earlier_edits_do_not_pile_up(self):
         """GRIM's own folder holds those of the open vehicle, and of the ones that were never saved."""

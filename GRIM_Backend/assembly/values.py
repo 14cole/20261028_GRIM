@@ -43,7 +43,8 @@ def in_words(problem: Any) -> str:
         drive = "the drive"
         if file:
             folder = os.path.dirname(os.path.abspath(file))
-            drive = os.path.splitdrive(folder)[0] or f"the drive of {folder}"
+            root = os.path.splitdrive(folder)[0]
+            drive = f"drive {root[:-1]}" if root.endswith(":") else root or f"the drive of {folder}"
         return (f"There is not enough space on {drive}" + (f": the build needs about {needed:.2g} GB" if needed else "")
                 + ". Free some, or choose another folder.")
     if not (isinstance(problem, PermissionError) and problem.filename):
