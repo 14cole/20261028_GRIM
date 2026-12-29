@@ -65,7 +65,7 @@ def azimuth_coverage_warnings(datasets, *, tol=1e-6):
     if not available.azimuths:
         return ()
     period, tol = azimuth_period(selected[0].grid), available.azimuth_tolerance
-    used = _directions(available.azimuths, period, tol)
+    used = _directions(available.swept_azimuths, period, tol)
     partial = []
     for item in selected:
         values = _directions(item.grid.azimuths, period, tol)
@@ -76,7 +76,7 @@ def azimuth_coverage_warnings(datasets, *, tol=1e-6):
         return ()
     listed = ", ".join(partial[:3]) + (f" and {len(partial) - 3} more" if len(partial) > 3 else "")
     covered = _azimuth_range_text(
-        cuts._convert_angles(available.azimuths, available.azimuth_unit, "deg"))
+        cuts._convert_angles(available.swept_azimuths, available.azimuth_unit, "deg"))
     return (f"Statistics use only the {used.size} azimuths every dataset shares, {covered}. "
             f"Directions left out: {listed}.",)
 
@@ -115,7 +115,7 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     cuts._exact_index(available.elevations, elevation, tol=tol,
                       axis_name="common elevation", dataset_name="selected overlays")
     polarizations = cuts._requested_polarizations(polarization, available.polarizations)
-    azimuths = available.azimuths
+    azimuths = available.swept_azimuths
     if len(azimuths) < 2:
         raise ValueError("Statistical reports require at least two common azimuth samples.")
     period = azimuth_period(selected[0].grid)
@@ -147,14 +147,14 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     prepared = []
     for item, ai, fi in zip(selected, available.azimuth_rows, frequency_rows):
         grid = item.grid
-        stored = np.argsort(ai)  # the first stored look of a direction is the one that counts
+        ai, place = cuts._all_looks(grid, ai[available.azimuth_sweep])
         ei = cuts._exact_index(grid.elevations, elevation, tol=tol,
                               axis_name="elevation", dataset_name=item.name)
-        prepared.append((item, ai[stored], degrees[stored], ei, fi))
+        prepared.append((item, ai, degrees[place], ei, fi))
     result = []
     elevation_deg = cuts._convert_angles([elevation], available.elevation_unit, "deg")[0]
     for pol in polarizations:
-        for panel, frequency in enumerate(frequencies):
+        for panel, frequency_text in enumerate(available.frequency_texts(frequencies)):
             series, curves = [], []
             has_zero = has_invalid = False
             for item, ai, placed, ei, fi in prepared:
@@ -210,8 +210,7 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
                         label=cuts._series_label(item, "magnitude", available),
                         draw_style="steps-pre" if kind == "exceedance" else "steps-post",
                         sample_count=int(curve["population"]["counts"]["valid"])))
-            frequency_ghz = cuts._convert_frequencies([frequency], available.frequency_unit, "GHz")[0]
-            title = (f"{cuts._format_value(frequency_ghz)} GHz | "
+            title = (f"{frequency_text} GHz | "
                      f"Elevation {cuts._format_value(elevation_deg)} deg | {pol}")
             # The population is not visible on a level axis, so state it.
             note = [f"{directions} common azimuths, {covered}."]

@@ -211,11 +211,12 @@ class SetupTests(FigureCase):
                     self.assertRegex(self.transfer("azimuth_polar", left_out, row),
                                      "^Polar reports draw every azimuth, so .*Add Plotting figure")
 
-    def add_sweeps(self, **axes):
+    def add_sweeps(self, frequencies=(10.0,), **axes):
         """Add a dataset for each azimuth axis. It gets the next free row."""
         for name, axis in axes.items():
+            power = np.repeat(0.01 * (1.0 + np.mod(axis, 360.0))[:, None, None, None], len(frequencies), axis=2)
             self.window._add_dataset_row(
-                RcsGrid(axis, [0.0], [10.0], ["VV"], rcs_power=0.01 * (1.0 + np.mod(axis, 360.0))[:, None, None, None],
+                RcsGrid(axis, [0.0], frequencies, ["VV"], rcs_power=power,
                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
                 name, "", file_name=f"{name}.grim")
         self.settle()
@@ -335,6 +336,74 @@ class SetupTests(FigureCase):
                 for chosen, zoom in (([30], None), (range(20, 61), (70.0, 80.0))):
                     self.assertIn("at least two of the selected", self.shown(mode, 4, chosen=chosen, zoom=zoom))
 
+    def test_a_frequency_sweep_shows_what_plotting_shows(self):
+        """One file has frequencies between those of the other."""
+        window = self.window
+        for name, axis in (("Fine", [8.0, 8.5, 9.0, 9.5, 10.0]), ("Coarse", [8.0, 9.0, 10.0]), ("Wide", [7.0, 8.0, 10.0, 11.0])):
+            window._add_dataset_row(
+                RcsGrid([0.0], [0.0], axis, ["VV"], rcs_power=0.01 * np.asarray(axis)[None, None, :, None],
+                        units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
+                name, "", file_name=f"{name}.grim")
+        self.settle()
+        fine, coarse, wide = 4, 5, 6
+        for rows, active, chosen, refused in (
+                ((fine, coarse), fine, [8.0, 9.0, 10.0], True),
+                ((fine, coarse), fine, [8.0, 8.5, 9.0, 9.5, 10.0], False),
+                ((fine, coarse), fine, [8.5, 9.0, 9.5], False),
+                ((fine, coarse), fine, [8.0, 8.5, 9.5, 10.0], True),
+                ((fine, coarse), coarse, [8.0, 9.0, 10.0], False),
+                ((fine, coarse), coarse, [8.0, 10.0], True),
+                ((fine,), fine, [8.0, 9.0, 10.0], True),
+                ((fine, wide), fine, [8.0, 8.5, 9.0, 9.5, 10.0], False),
+                ((fine, wide), wide, [7.0, 8.0, 10.0, 11.0], False)):
+            with self.subTest(rows=rows, active=active, chosen=chosen):
+                window.table.setCurrentCell(active, 0)
+                self.choose(*rows, frequencies=())
+                for index in range(window.list_freq.count()):
+                    item = window.list_freq.item(index)
+                    item.setSelected(float(item.text()) in chosen)
+                window._render_plot_mode("frequency")
+                self.settle()
+                plotting = {line._grim_dataset_key: line.get_xdata()[np.isfinite(line.get_ydata())].tolist()
+                            for line in self.canvas.plot_ax.lines}
+                self.assertEqual(plotting[window.last_python_plot_spec[1][rows.index(active)].dataset_id], chosen)
+                window.main_tabs.setCurrentWidget(self.report)
+                self.report._show_error("")
+                self.report._use_current_plot_setup()
+                if refused:
+                    self.assertRegex(self.report.last_error, "^Frequency reports draw every frequency between .*Add Plotting figure")
+                    continue
+                self.assertTrue(self.report.build_preview(), self.report.last_error)
+                plot = self.report.preview_plan.slides[0].plots[0].plot
+                low, high = plot.x_limits
+                self.assertEqual({key: [x for x in series.x if low <= x <= high] for key, series in
+                                  zip(self.report.selected_dataset_ids(), plot.series)}, plotting)
+
+    def test_a_cut_at_either_number_of_the_seam(self):
+        """Plotting draws -180 of an active file from -180 to 180, also beside a file that has only 180."""
+        window = self.window
+        self.add_sweeps((9.0, 10.0), Closed=np.arange(-180.0, 181.0, 10.0), Other=np.arange(0.0, 361.0, 10.0),
+                        Open=np.arange(0.0, 360.0, 10.0))
+        for active, others in ((4, (5, 6)), (5, (4, 6))):
+            for other in others:
+                for cut in (0, 36):
+                    with self.subTest(active=active, other=other, cut=cut):
+                        window.table.setCurrentCell(active, 0)
+                        self.choose(active, other)
+                        for index in range(window.list_az.count()):
+                            window.list_az.item(index).setSelected(index == cut)
+                        window._render_plot_mode("frequency")
+                        self.settle()
+                        plotting = {line._grim_dataset_key: line.get_ydata() for line in self.canvas.plot_ax.lines}
+                        self.assertEqual(len(plotting), 2)
+                        window.main_tabs.setCurrentWidget(self.report)
+                        self.report._show_error("")
+                        self.report._use_current_plot_setup()
+                        self.assertTrue(self.report.build_preview(), self.report.last_error)
+                        plot = self.report.preview_plan.slides[0].plots[0].plot
+                        for key, series in zip(self.report.selected_dataset_ids(), plot.series):
+                            np.testing.assert_allclose(series.y, plotting[key], atol=1e-6)
+
     def test_a_frequency_sweep_of_files_written_in_two_ways(self):
         """In Hz the two axes differ in the last digit at 17.2 and 17.7 GHz."""
         steps, window = np.arange(101), self.window
@@ -344,7 +413,7 @@ class SetupTests(FigureCase):
                         units={"azimuth": "deg", "elevation": "deg", "frequency": "Hz"}),
                 name, "", file_name=f"{name}.grim")
         self.settle()
-        for left_out, refusal in ((None, ""), (92, "Select all frequencies")):
+        for left_out, refusal in ((None, ""), (92, "Select them too")):
             self.choose(4, 5, frequencies=set(steps) - {left_out})
             window.list_az.item(0).setSelected(False)
             window._render_plot_mode("frequency")
