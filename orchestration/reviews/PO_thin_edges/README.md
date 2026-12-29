@@ -72,15 +72,15 @@ The PO Solver session asked the owner about two additions to the rule of UPD-212
 
 **One edge instead of two at a thin rear that is cut square** ([square_rear.py](square_rear.py), 0.125 to 0.5 in thick, 1.5 to 10 GHz, 0 to 30° from the plane of the fin):
 
-- HH is right already: within 1.1 dB at every look.
-- VV: up to 0.064 wavelengths of thickness, looks within 3 dB go from 16 to 29% up to 26 to 58%, and the average rises by about 2 dB. In the plane of the fin VV stays 12 to 35 dB too high. From 0.1 wavelength on, nothing changes.
+- HH is right already: averages within 0.5 dB, every look within 3 dB.
+- VV: up to 0.064 wavelengths of thickness, looks within 3 dB go from 16 to 29% up to 26 to 58%, and the average rises by about 2 dB. In the plane of the fin VV stays 12 to 35 dB too high. From 0.1 wavelength on, hardly anything changes.
 
 **The crease of a shallow bevel, 10 to 27°, as an edge in every mesh** ([crease.py](crease.py), 0.25 to 1 in thick, 1.5 to 10 GHz, 0 to 90°):
 
 - HH with and without the crease: every look within 3 dB. The average from 0 to 30° moves by up to 1.4 dB.
-- VV: as many looks within 3 dB without the crease as with it. The average moves by up to 1.7 dB.
+- VV from 0 to 30°: 46% of looks within 3 dB with the crease, 55% without it. The average moves by up to 1.7 dB.
 
-So neither brings fins within 3 dB. What is off is VV near the plane of the fin, and physical optics doesn't have the wave that causes it.
+So neither brings fins within 3 dB. What is off is VV near the plane of the fin, where a wave runs along the skin. Physical optics doesn't have that wave.
 
 ## What to do until then
 
