@@ -129,6 +129,7 @@ from .compute import (
     property_match_error,
     property_match_error_curve,
     project_bounded_fractions,
+    recipe_percents,
     validate_incidence_angle,
     validate_fraction_bounds,
     validate_sweep_coverage,
@@ -556,6 +557,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         # Suggested names for the CSV exports of Impedance and Off Angle.
         self.output_var = StringVar("impedance_out.csv")
         self._published_kind = ''
+        self._published_setup = None  # what an IBC offered to GHOST was solved with
         # Shared by Impedance and IBC Batch, like the frequency grid above.
         self.ibc_refine_rows_var = BooleanVar(True)
         # Nominal IBC batch: one PEC-backed broadside solver CSV per selected-
@@ -749,7 +751,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         """Return whether FREDDY currently owns an active background job."""
         return bool(self._task_running)
 
-    def _publish_nominal_artifact(self, kind: str, path: Path | str) -> None:
+    def _publish_nominal_artifact(self, kind: str, path: Path | str, setup: dict | None = None) -> None:
         """Publish one validated, solver-facing CSV to an embedding host.
 
         Keeping this whitelist at FREDDY's authoritative export boundary makes
@@ -768,6 +770,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 f"Attachable FREDDY artifact is not a readable CSV: {artifact_path}"
             )
         self._published_kind = artifact_kind
+        self._published_setup = setup
         self.nominal_artifact_exported.emit(
             artifact_kind, str(artifact_path)
         )
@@ -2365,6 +2368,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self.layer_list.addItem(desc)
         self.layer_preview.update()
         self._refresh_thickness_layers()
+        panel = self._active_analysis_panel()
+        if panel is not None:
+            panel.show_notice()
 
     def _thickness_layer_choices(self) -> list[tuple[int, str]]:
         """Layers whose thickness can be swept, as (index, label) pairs. Sheet
@@ -3423,9 +3429,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             rule = normalize_mix_rule(self.mix_rule_var.get())
         except Exception:
             rule = ""
+        percents = recipe_percents([float(c.get("parts", 0.0)) / total if total > 0 else 0.0
+                                    for c in self.mix_components])
         for i, c in enumerate(self.mix_components, start=1):
-            parts = float(c.get("parts", 0.0))
-            frac = (parts / total * 100.0) if total > 0 else 0.0
             name = Path(str(c.get("file", ""))).name or str(c.get("file", ""))
             density = float(c.get("density", 0.0))
             density_text = f" | ρ={density:g} g/cc" if density > 0 else ""
@@ -3436,7 +3442,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             bounds = (f" | search {float(c.get('min', 0.0)):g}–{float(c.get('max', 100.0)):g} vol%"
                       if self._mix_objective_is_property() or self._mix_objective_is_performance() else "")
             self.mix_list.addItem(
-                f"{i}. {role}{name} | {frac:.1f} vol%{bounds}{shape_text}{density_text}"
+                f"{i}. {role}{name} | {percents[i - 1]} vol%{bounds}{shape_text}{density_text}"
             )
         if 0 <= row < len(self.mix_components):
             self.mix_list.setCurrentRow(row)
@@ -3698,15 +3704,15 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         fractions = display.get("fractions", [])
         names = display.get("component_names", [])
         recipe = " | ".join(
-            f"{name}: {100 * value:.1f}%"
-            for name, value in zip(names, fractions)
+            f"{name}: {percent}%"
+            for name, percent in zip(names, recipe_percents(fractions))
         )
         weight = display.get("weight_fractions")
         weight_text = (
             "\nWeight recipe: "
             + " | ".join(
-                f"{name}: {100 * value:.1f}%"
-                for name, value in zip(names, weight)
+                f"{name}: {percent}%"
+                for name, percent in zip(names, recipe_percents(weight))
             )
             if weight
             else ""
@@ -3866,14 +3872,14 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.mix_results_list.clear()
         for i, c in enumerate(self.mix_candidates, start=1):
             frac_text = " | ".join(
-                f"{Path(path).stem}: {fraction * 100:.0f}%"
-                for path, fraction in zip(c.component_files, c.fractions)
+                f"{Path(path).stem}: {percent}%"
+                for path, percent in zip(c.component_files, recipe_percents(c.fractions))
             )
             wt_text = (
                 " | wt=["
                 + " | ".join(
-                    f"{Path(path).stem}: {fraction * 100:.0f}%"
-                    for path, fraction in zip(c.component_files, c.weight_fractions)
+                    f"{Path(path).stem}: {percent}%"
+                    for path, percent in zip(c.component_files, recipe_percents(c.weight_fractions))
                 )
                 + "]"
                 if c.weight_fractions
@@ -4324,6 +4330,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 raise ValueError("Add at least one layer.")
             layer_index = self._selected_ibc_batch_layer_index()
             plan = self._plan_ibc_batch()
+            setup = self._run_setup('IBC Batch')
             layer_snapshot = self._snapshot_layers()
             # The selected layer is overwritten for every output. Seed only
             # the frozen worker snapshot so loading does not depend on its
@@ -4388,7 +4395,10 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 f'IBC Batch · Layer {layer_index + 1} · {len(plan)} thicknesses · {frequencies[0]:g}–{frequencies[-1]:g} GHz · PEC · normal incidence',
                 {'TE': {'metal_loss_db': reflection_from_impedance(impedance)}},
                 impedance=impedance, files=[item.path.resolve() for item in plan],
-                file_hashes=expected_hashes, layers=stack_description(layer_snapshot))
+                file_hashes=expected_hashes, setup=setup,
+                layers=stack_description(layer_snapshot, layer_index,
+                                         '–'.join(f'{t:g}' for t in dict.fromkeys((plan[0].thickness_in, plan[-1].thickness_in)))),
+                stacks=[stack_description(layer_snapshot, layer_index, f'{item.thickness_in:g}') for item in plan])
             return {"count": count, "frequency_count": len(frequencies), "analysis": analysis,
                     "added": added, "unresolved": unresolved}
 
@@ -4398,7 +4408,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             # the host's singular nominal-artifact signal.
             if len(plan) == 1:
                 try:
-                    self._publish_nominal_artifact("ibc", plan[0].path)
+                    self._publish_nominal_artifact("ibc", plan[0].path, setup)
                 except Exception as exc:
                     messagebox.showerror(
                         "Attachable IBC Export",
@@ -4443,6 +4453,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 raise ValueError("Select PEC backing for a coating on a GHOST conductor.")
             if not self.layers:
                 raise ValueError("Add the coating layers first.")
+            setup = self._run_setup('Impedance')
+            del setup['tolerances']  # the check is nominal
             snapshot = self._snapshot_layers()
             frequencies = make_frequency_sweep(float(self.f_start_var.get()),
                                               float(self.f_stop_var.get()),
@@ -4460,7 +4472,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
         def on_success(report):
             context = f'GHOST coating check · PEC · {frequencies[0]:g}–{frequencies[-1]:g} GHz · TE and TM'
-            self.analysis_panels['Impedance'].set_coating(report, context)
+            self.analysis_panels['Impedance'].set_coating(report, context, setup)
             self._open_analysis_results('Impedance')
 
         self._run_background_task("GHOST coating check", worker, on_success, "GHOST coating check")
@@ -4470,6 +4482,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             if not self.layers:
                 raise ValueError("Add at least one layer.")
 
+            setup = self._run_setup('Impedance')
             layer_snapshot = self._snapshot_layers()
             uncertainty = self._read_uncertainty_config(
                 self.uncertainty_var,
@@ -4504,6 +4517,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             analysis.summary = capture['summary']
             analysis.export = capture['export']
             analysis.layers = stack_description(layer_snapshot)
+            analysis.setup = setup
             analysis.notice = capture['notice']
             if analysis.bounded is not None:
                 analysis.bounded.layers = analysis.layers
@@ -4548,7 +4562,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 if result.backing == 'pec':
                     # Only a PEC-backed broadside result is a one-sided IBC for
                     # a closed Type 2 GHOST body.
-                    self._publish_nominal_artifact('ibc', path)
+                    self._publish_nominal_artifact('ibc', path, result.setup)
                 else:
                     messagebox.showwarning(
                         'Air-backed impedance', 'This is not an IBC for a closed body. '
@@ -4563,6 +4577,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             if not self.layers:
                 raise ValueError("Add at least one layer.")
 
+            setup = self._run_setup('Off Angle')
             layer_snapshot = self._snapshot_layers()
             uncertainty = self._read_uncertainty_config(
                 self.angle_uncertainty_var,
@@ -4628,7 +4643,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 f'Off Angle · {freqs[0]:g}–{freqs[-1]:g} GHz · {angles[0]:g}–{angles[-1]:g}° · ' +
                 '/'.join(metrics) + ' · ' + tolerance_description(uncertainty),
                 metrics, polarization=wave_pol.upper(), lower=lower, upper=upper,
-                summary='\n'.join(summaries), layers=stack_description(layer_snapshot),
+                summary='\n'.join(summaries), layers=stack_description(layer_snapshot), setup=setup,
                 export=CsvExport(paths, write))
 
         def on_success(result: SweepResult) -> None:

@@ -48,7 +48,8 @@ def configure_layers(layers, rows):
 
 
 def search_identity(layers, frequencies, angles, polarization, uncertainty, score_mode, requirement_db=-10., robust_setup=None):
-    """Hash physics inputs, not run budget, display choices, or output paths."""
+    """Hash physics inputs, not run budget, display choices, output paths, or the
+    present value of what the search varies, which applying a candidate changes."""
     sources = {}
     for index, layer in enumerate(layers,1):
         if layer.is_sheet or layer.is_constant:
@@ -68,6 +69,8 @@ def search_identity(layers, frequencies, angles, polarization, uncertainty, scor
     serialized_layers = []
     for layer in layers:
         fields = asdict(layer)
+        if (layer.inv_rs_min if layer.is_sheet else layer.inv_t_min_in) is not None:
+            del fields['sheet_resistance' if layer.is_sheet else 'thickness_in']
         if not manufacturing:
             fields.pop('tolerances', None)  # Legacy/systematic objectives are independent of manufacturing inputs.
         if layer.is_constant:

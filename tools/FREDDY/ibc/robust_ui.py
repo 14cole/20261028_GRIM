@@ -249,7 +249,8 @@ class VerificationDialog(QDialog):
         if index is None or self.host.job_is_running(): return
         try:
             self.host._ensure_inverse_result_current()
-            if self.host._inverse_result_identity != self.result['search_identity'] or [layer_config_to_dict(c) for c in self.host._snapshot_layers()] != self.result['layers']:
+            bounds = [layer_config_to_dict(layer).get('tolerances') for layer in self.host.layers]
+            if self.host._inverse_result_identity != self.result['search_identity'] or bounds != [layer.get('tolerances') for layer in self.result['layers']]:
                 raise ValueError('Search inputs or tolerance bounds changed. Rerun verification before using this comparison.')
             self.host.inv_results_list.setCurrentRow(self.result['search_candidate_indices'][index])
             self.host.inverse_workspace_tabs.setCurrentIndex(1)
