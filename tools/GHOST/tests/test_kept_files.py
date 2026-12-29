@@ -83,6 +83,19 @@ class KeptFiles(unittest.TestCase):
                     if locked == "aaaaaaaa.grim":
                         self.assertEqual(after, {name: name for name in names})
 
+    @unittest.skipUnless(os.name == "nt", "only Windows keeps an open file from being replaced")
+    def test_a_file_that_is_really_open(self):
+        names = ("a.grim", "aa.grim", "aaaa.grim")
+        for in_place in (False, True):
+            with self.subTest(in_place=in_place):
+                for name in names:
+                    (self.folder / name).write_text(name)
+                with (self.folder / "aaaa.grim").open(), self.assertRaises(PermissionError):
+                    rename_files(self.folder, self.folder, "a", "aa", in_place=in_place, overwrite=True)
+                after = self.files()
+                self.assertEqual({name: after[name] for name in names}, {name: name for name in names})
+                self.assertFalse([name for name in after if name.startswith(".")])
+
     def test_renaming_in_place_stops_at_an_open_file(self):
         names, real = ("a1.grim", "a2.grim", "a3.grim", "b1.grim"), os.replace
 
