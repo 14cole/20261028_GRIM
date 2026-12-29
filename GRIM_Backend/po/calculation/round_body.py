@@ -25,6 +25,11 @@ _MOST_TRIED = 20_000
 _PLAY = 2e-3
 # Two points of an outline that are this near to each other, per body size, are one where solids join.
 _SAME = 2.5e-4
+# A point this near to the axis, per body size, is on it.
+_ON_THE_AXIS = 1e-6
+# Points in a triangle, each as the shares of its corners: the middles of 36 alike parts of it.
+_IN_A_TRIANGLE = np.array([[one, two, 18 - one - two] for first in (1, 2) for one in range(first, 18, 3)
+                           for two in range(first, 18 - one, 3)]) / 18.0
 # Skin all the way around the axis but outside the body, per surface of the body: with more of it, the
 # body that was found is only a part.
 _MOST_LEFT = 0.05
@@ -165,7 +170,7 @@ def _cut(corner, radius, height, turn, angle):
     points = np.stack([np.where(near, round_, outward), height[one] + share * (height[two] - height[one])], axis=1)
     number = np.unique(one * len(radius) + two, return_inverse=True)[1].ravel()
     outward, points, number = (value.reshape(-1, 2, *value.shape[1:]) for value in (outward, points, number))
-    outside = outward > 0.0
+    outside = outward > _ON_THE_AXIS
     ends = np.flatnonzero(outside[:, 0] != outside[:, 1])
     at = {}
     for piece, pair in enumerate(number.tolist()):
@@ -227,8 +232,8 @@ def _cut(corner, radius, height, turn, angle):
             line, faces = np.array([*line, line[0]]), crossed[faces]
             turned = np.sum(line[:-1, 0] * line[1:, 1] - line[1:, 0] * line[:-1, 1])
             lines.append((line, faces) if turned < 0.0 else (line[::-1], faces[::-1]))
-    lines = [_unfolded(line, faces) for line, faces in lines]
-    return [each for each in lines if len(each[1])]
+    lines = [_without_spikes(*_unfolded(line, faces)) for line, faces in lines]
+    return [each for each in lines if np.ptp(each[0], axis=0).max() > _SAME]
 
 
 def _unfolded(line, faces):
@@ -254,6 +259,24 @@ def _unfolded(line, faces):
     return line[kept], faces[begin[:-1]]
 
 
+def _without_spikes(line, faces):
+    """The outline without the ways along a face and back, and without pieces of next to no length."""
+    side = np.diff(line, axis=0)
+    long = np.linalg.norm(side, axis=1)
+    if (long > 1e-6).all() and (np.einsum("ij,ij->i", side[1:], side[:-1]) > -0.9999 * long[1:] * long[:-1]).all():
+        return line, faces
+    line, faces, now = list(line), list(faces), 1
+    while now < len(line) - 1:
+        before, after = line[now] - line[now - 1], line[now + 1] - line[now]
+        one, two = math.hypot(*before), math.hypot(*after)
+        if min(one, two) > 1e-6 and before @ after > -0.9999 * one * two:
+            now += 1
+            continue
+        del line[now], faces[now - 1 if one <= two else now]
+        now = max(now - 1, 1)
+    return np.array(line), np.array(faces)
+
+
 def _dotted(line, step):
     """Points along the line, its corners among them, and the piece that each is on."""
     side = np.diff(line, axis=0)
@@ -264,9 +287,9 @@ def _dotted(line, step):
             np.append(piece, len(side) - 1))
 
 
-def _within(line, points):
+def _within(line, points, skin=_ON_THE_BODY):
     """Which points (radius, height) lie in the solid with this outline, or on its skin."""
-    inside = _nearest_piece(line, points)[0] <= _ON_THE_BODY
+    inside = _nearest_on(line, points)[1] <= skin
     (r1, h1), (r2, h2) = line[:-1].T, line[1:].T
     left = np.flatnonzero(~inside)
     for some in np.split(left, range(4096, len(left), 4096)):
@@ -277,9 +300,27 @@ def _within(line, points):
     return inside
 
 
-def _holds(line, other):
+def _holds(line, other, skin=_ON_THE_BODY):
     """Whether the other outline lies in the solid with this one, or on its skin."""
-    return bool(_within(line, _dotted(other, 5.0 * _PLAY)[0]).all())
+    return bool(_within(line, _dotted(other, 5.0 * _PLAY)[0], skin).all())
+
+
+def _nearest_on(line, points):
+    """The nearest point of the line to each of these, how far it is, and the piece that it is on.
+
+    Of two that are as near it is the one farther along the line.
+    """
+    from scipy.spatial import cKDTree
+
+    dots, on = _dotted(line, 0.25 * _PLAY)
+    piece = np.clip(on[cKDTree(dots).query(points)[1]][:, None] + [1, 0, -1], 0, len(line) - 2)
+    begin, along = line[piece], line[piece + 1] - line[piece]
+    share = np.einsum("ijk,ijk->ij", points[:, None] - begin, along) / np.maximum(
+        np.einsum("ijk,ijk->ij", along, along), 1e-300)
+    spots = begin + np.clip(share, 0.0, 1.0)[..., None] * along
+    away = np.linalg.norm(spots - points[:, None], axis=2)
+    nearest = np.arange(len(points)), away.argmin(axis=1)
+    return spots[nearest], away[nearest], piece[nearest]
 
 
 def _meeting(line, others, last):
@@ -289,44 +330,54 @@ def _meeting(line, others, last):
     clear of it. Returns the piece of the line, the point, the number of the other outline, its piece
     and the point there.
     """
-    from scipy.spatial import cKDTree
-
     points, piece = _dotted(line, 0.25 * _PLAY)
     side = np.diff(line, axis=0)[piece]
-    outward = np.stack([-side[:, 1], side[:, 0]], 1) / np.maximum(np.linalg.norm(side, axis=1), 1e-300)[:, None]
+    onward = side / np.maximum(np.linalg.norm(side, axis=1), 1e-300)[:, None]
+    outward = np.stack([-onward[:, 1], onward[:, 0]], axis=1)
+    begun = np.maximum.accumulate(np.linalg.norm(points - points[0], axis=1) >= _SAME) | (last is None)
     best = None
     for number, other in others.items():
-        dots, on = _dotted(other, 0.25 * _PLAY)
-        away, near = cKDTree(dots).query(points)
-        toward = np.einsum("ij,ij->i", dots[near] - points, outward)
-        meets = (away < _PLAY) & (toward >= -0.5 * away - 1e-6)
+        spots, away, on = _nearest_on(other, points)
+        toward, ahead = (np.einsum("ij,ij->i", spots - points, way) for way in (outward, onward))
+        # A layer thinner than the play is clear at half the distance that the way gets from it.
+        play = min(_PLAY, 0.5 * away.max()) if number == last else _PLAY
+        # What lies behind has been passed, as where a sleeve begins at a joint.
+        meets = begun & (away < play) & (toward >= -0.5 * away - 1e-6) & (ahead >= -0.1 * away - 1e-6)
         if number == last:
-            clear = np.flatnonzero(away >= _PLAY)
+            clear = np.flatnonzero(away >= play)
             meets[:clear[0] if len(clear) else len(meets)] = False
         if not meets.any():
             continue
         first = int(np.argmax(meets))
         if best is not None and first >= best[0]:
             continue
-        while (away[first] > _SAME and first + 1 < len(points) and away[first + 1] < away[first] - 1e-9):
+        # In single precision, two faces on each other are up to some 1e-7 apart.
+        while first + 1 < len(points) and away[first + 1] < away[first] - 2e-6:
             first += 1
-        # The nearest point of the other outline itself, on the pieces around that dot.
-        found = []
-        for each in range(max(on[near[first]] - 1, 0), min(on[near[first]] + 2, len(other) - 1)):
-            along = other[each + 1] - other[each]
-            share = np.clip((points[first] - other[each]) @ along / max(along @ along, 1e-300), 0.0, 1.0)
-            spot = other[each] + share * along
-            found.append((np.linalg.norm(points[first] - spot), -each, spot))
-        _, each, spot = min(found, key=lambda one: one[:2])
-        best = first, (piece[first], points[first], number, -each, spot)
+        best = first, (piece[first], points[first], number, on[first], spots[first])
     return best and best[1]
 
 
-def _joined(lines):
-    """The outer outline of these solids, and the triangles of its pieces; None if they do not join."""
+def _touching(solids):
+    """The solids on the axis, and the rings that touch them or each other there: no ring wing on struts."""
+    rings = [each for each in solids if each[0][0, 0] > 0.0]
+    solids = [each for each in solids if each[0][0, 0] == 0.0]
+    for _ in range(len(rings)):
+        near = [any(_nearest_piece(line, _dotted(ring, _PLAY)[0])[0].min() <= _PLAY for line, _ in solids)
+                for ring, _ in rings]
+        solids += [ring for ring, one in zip(rings, near) if one]
+        rings = [ring for ring, one in zip(rings, near) if not one]
+    return solids
+
+
+def _joined(lines, least=_ON_THE_BODY):
+    """The outer outline of these solids, and the triangles of its pieces; None if they do not join.
+
+    What lies outside of another one by no more than ``least`` is a part of it.
+    """
     lines = dict(enumerate(lines))
     for number, (line, _) in list(lines.items()):
-        if any(other != number and _holds(lines[other][0], line) for other in lines):
+        if any(other != number and _holds(lines[other][0], line, least) for other in lines):
             del lines[number]
     if len(lines) == 1:
         return next(iter(lines.values()))
@@ -342,6 +393,14 @@ def _joined(lines):
         points.append(line[1:piece + 1])
         found.append(faces[:piece])
         next_line, next_faces = lines[other]
+        ring = next_line[0, 0] > 0.0
+        ahead, back = line[piece + 1] - line[piece], next_line[begin + 1] - there
+        share = (next_line[begin + 1] - line[piece]) @ ahead / (ahead @ ahead)
+        if (0.0 < np.linalg.norm(back) < _PLAY and (ring or begin + 2 < len(next_line)) and -1e-6 < share < 1.0
+                and back @ ahead < -0.9 * np.linalg.norm(back) * np.linalg.norm(ahead)):
+            # The way has gone a little past the corner of the other one, along a face that lies on this.
+            there, begin = next_line[begin + 1], (begin + 1) % (len(next_line) - 1)
+            spot = line[piece] + max(share, 0.0) * ahead
         if np.linalg.norm(spot - there) > _SAME:
             points += [spot[None], there[None]]
             found += [faces[piece:piece + 1], next_faces[begin:begin + 1]]
@@ -349,7 +408,7 @@ def _joined(lines):
             points.append(there[None])
             found.append(faces[piece:piece + 1])
         line, faces = np.concatenate([there[None], next_line[begin + 1:]]), next_faces[begin:]
-        if next_line[0, 0] > 0.0:
+        if ring:
             line = np.concatenate([line, next_line[1:begin + 1], there[None]])
             faces = np.concatenate([faces, next_faces[:begin + 1]])
         now, last = other, now
@@ -359,8 +418,8 @@ def _joined(lines):
         return None
     points, found = np.concatenate([*points, line[1:]]), np.concatenate([*found, faces])
     kept = np.linalg.norm(np.diff(points, axis=0), axis=1) > 1e-9
-    points, found = np.concatenate([points[:1], points[1:][kept]]), found[kept]
-    return (points, found) if all(_holds(points, other) for other, _ in lines.values()) else None
+    points, found = _without_spikes(np.concatenate([points[:1], points[1:][kept]]), found[kept])
+    return (points, found) if all(_holds(points, other, least) for other, _ in lines.values()) else None
 
 
 def _nearest_piece(line, points):
@@ -418,9 +477,13 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
 
     def shown_by(line, corners, weight):
         """The share of the surface of this outline that lies in the mesh, and which triangles do."""
-        away, _ = _nearest_piece(line, corners.reshape(-1, 2))
-        on = (away < _ON_THE_BODY).reshape(-1, 3).all(axis=1)
-        return float(weight[on].sum() / _surface(line).sum()), on
+        near = (_nearest_piece(line, corners.reshape(-1, 2))[0] < _ON_THE_BODY).reshape(-1, 3)
+        on = near.all(axis=1)
+        # A tube can have triangles from end to end, and a sleeve cover one end of them.
+        partly = np.flatnonzero(near.any(axis=1) & ~on)
+        seen = _nearest_piece(line, (_IN_A_TRIANGLE @ corners[partly]).reshape(-1, 2))[0] < _ON_THE_BODY
+        seen = weight[partly] @ seen.reshape(len(partly), len(_IN_A_TRIANGLE)).mean(axis=1)
+        return float((weight[on].sum() + seen) / _surface(line).sum()), on
 
     def cuts(axis, foot):
         """The outlines in each half plane, and (radius, height) of all corners."""
@@ -428,12 +491,13 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
         apart = points - foot
         height, first, second = apart @ axis, apart @ one, apart @ two
         radius, turn = np.hypot(first, second), np.arctan2(second, first)
+        flat = np.stack([radius, height], axis=1)
         for step in range(_CUTS):
             if cancel_check is not None and cancel_check():
                 raise InterruptedError("Canceled.")
             found = _cut(corner, radius, height, turn, 2.0 * math.pi * (step + 0.317) / _CUTS)
             if found and found[0][0][0, 0] == 0.0:
-                yield found, np.stack([radius, height], axis=1)
+                yield found, flat
 
     best = None
     for axis, foot in _likely_axes(triangles[some] / size, normals[some], area[some])[:3]:
@@ -444,73 +508,96 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
     if best is None or best[0] < 0.9 * _LEAST_SHOWN:
         return None
     _, axis, foot, lines, flat = best
+    # The sides of a fin face around the axis, those of a round body do not.
+    middle = points[corner].mean(axis=1) - foot
+    around = np.cross(axis, middle)
+    around /= np.maximum(np.linalg.norm(around, axis=1), 1e-300)[:, None]
+    bare = np.abs(np.einsum("ij,ij->i", normals, around)) < 0.2
 
-    def round_ones(lines, flat):
-        """The longest outline, and those outside of it that the mesh shows all around, too."""
+    def round_ones(lines, flat, least):
+        """The longest outline, and those outside of it by ``least`` that the mesh shows all around, too."""
         return lines[:1] + [
             each for each in lines[1:] if each[0][:, 0].max() > _ON_THE_BODY
-            and not _holds(lines[0][0], each[0])
-            and shown_by(each[0], flat[corner[some]], part)[0] >= _LEAST_SHOWN]
+            and not _holds(lines[0][0], each[0], least)
+            and shown_by(each[0], flat[corner[some]], part * bare[some])[0] >= _LEAST_SHOWN]
 
-    def solids_of(lines, flat):
-        """The numbers of the triangles of these solids. Empty if fins belong to one of them."""
+    def drawn_in(line, seen, solids, flat):
+        """The numbers of the triangles of these solids, whose outline this is, and ``seen`` lie on it.
+
+        Empty if fins belong to one of them, and for one solid with nothing inside.
+        """
         from scipy.sparse import coo_array
         from scipy.sparse.csgraph import connected_components
 
-        on = np.zeros(len(triangles), bool)
-        for line, _ in round_ones(lines, flat):
-            on |= shown_by(line, flat[corner], area)[1]
+        on = seen.copy()
+        for each, _ in solids:
+            on |= shown_by(each, flat[corner], area)[1]
+        # The faces of a joint inside the body are round, too, and may be on none of these outlines.
+        inside = np.flatnonzero(~on & bare)
+        on[inside] = _within(line, flat[corner[inside]].reshape(-1, 2)).reshape(-1, 3).all(axis=1)
         ends = np.concatenate([corner[:, :2], corner[:, 1:]])
         solid = connected_components(coo_array(
             (np.ones(len(ends)), ends.T), shape=2 * [len(points)]), directed=False)[1][corner[:, 0]]
         round_ = np.bincount(solid, area * on) > 0.999 * np.bincount(solid, area)
         drawn = round_[solid]
-        return np.flatnonzero(drawn & (area[on & ~drawn].sum() < 0.05 * area[on].sum()))
+        alone = len(solids) == 1 and not (drawn & ~seen).any() and len(np.unique(solid[drawn])) == 1
+        return np.flatnonzero(drawn & (not alone and area[on & ~drawn].sum() < 0.05 * area[on].sum()))
 
     def left_around(line, on, flat):
         """The skin outside of this outline that goes all the way around, and up to where it lies."""
-        middle = points[corner].mean(axis=1) - foot
-        around = np.cross(axis, middle)
-        around /= np.maximum(np.linalg.norm(around, axis=1), 1e-300)[:, None]
-        # The sides of a fin face around the axis, those of a round body do not.
-        left = np.flatnonzero(~on & (np.abs(np.einsum("ij,ij->i", normals, around)) < 0.2))
+        left = np.flatnonzero(~on & bare)
         left = left[~_within(line, flat[corner[left]].mean(axis=1))]
+        # Each triangle counts in every direction that it covers. What three quarters of them have is all
+        # the way around, and the edges and tips of many fins are not.
         one, two = across(axis)
-        seen = np.concatenate([points[corner[left]] - foot, middle[left][:, None]], axis=1)
-        turn = np.floor((np.arctan2(seen @ two, seen @ one) / (2.0 * math.pi) % 1.0) * 24).astype(int) % 24
-        parts = np.bincount(turn.ravel(), np.repeat(0.25 * area[left], 4), minlength=24)
-        return 24 * float(np.sort(parts)[5]), flat[corner[left], 1]
+        seen, begin = points[corner[left]] - foot, np.arctan2(middle[left] @ two, middle[left] @ one)
+        turn = np.mod(np.arctan2(seen @ two, seen @ one) - begin[:, None] + math.pi, 2.0 * math.pi) - math.pi
+        turn[flat[corner[left], 0] < _SAME] = 0.0
+        low, high = turn.min(axis=1), turn.max(axis=1)
+        turn = (begin + low)[:, None] + (high - low)[:, None] * (np.arange(9) + 0.5) / 9
+        turn = np.floor(turn / (2.0 * math.pi) % 1.0 * 72).astype(int) % 72
+        parts = np.bincount(turn.ravel(), np.repeat(area[left] / 9, 9), minlength=72)
+        return 72 * float(np.sort(parts)[17]), flat[corner[left], 1]
 
-    (line, faces), drawn = lines[0], np.zeros(0, int)
+    (line, faces), solids = lines[0], lines[:1]
     if len(lines) > 1:
         # Do other solids lie on the same axis? Then the body is what they are together. How they meet
         # asks for a more exact axis.
         near = _straight(*_fitted_axis(
             axis, foot, triangles[some].mean(axis=1) / size, normals[some], area[some])[:2])
-        best, several = None, []
-        for lines, around in cuts(*near):
-            solids = round_ones(lines, around)
-            if len(solids) < 2:
-                continue
-            several += [each[:, 1] for each, _ in solids]
-            found = _joined(solids)
-            if found is not None:
-                # The most of the skin, and the least that is not in the mesh, as where a fin is cut.
-                on = _surface(found[0]).sum() * (2.0 * shown_by(found[0], around[corner[some]], part)[0] - 1.0)
-                if best is None or on > best[0] + 1e-9:
-                    best = on, *found, lines, around
+        # A thin layer on the body is one of its solids, if that gives an outline.
+        for least in (_SAME, _ON_THE_BODY):
+            tried = [(_touching(round_ones(lines, around, least)), around) for lines, around in cuts(*near)]
+            # In a cut along a fin, that can look like one more solid. What most cuts show is right.
+            usual = np.bincount([len(each) for each, _ in tried]).argmax()
+            best, several = None, []
+            for each, around in tried:
+                if len(each) != usual or usual < 2:
+                    continue
+                several += [one[:, 1] for one, _ in each]
+                found = _joined(each, least)
+                if found is not None:
+                    # The most of the skin, and the least that is not in the mesh, as where a fin is cut.
+                    on = _surface(found[0]).sum() * (
+                        2.0 * shown_by(found[0], around[corner[some]], part)[0] - 1.0)
+                    if best is None or on > best[0] + 1e-9:
+                        best = on, *found, each, around
+            if best is not None or not several:
+                break
         if best is not None:
-            (_, line, faces, lines, flat), (axis, foot) = best, near
-            drawn = solids_of(lines, flat)
+            (_, line, faces, solids, flat), (axis, foot) = best, near
         elif several:
             raise PartsApart(size * max(map(np.ptp, several)), size * np.ptp(np.concatenate(several)))
     shown, on = shown_by(line, flat[corner], area)
     if shown < _LEAST_SHOWN:
         return None
+    # A ring around a short part of the body stays with the estimate, as fins do.
     left, heights = left_around(line, on, flat)
-    if left > _MOST_LEFT * _surface(line).sum():
-        ends = np.concatenate([line[:, 1], heights.ravel()])
+    ends = np.concatenate([line[:, 1], heights.ravel()])
+    if left > _MOST_LEFT * _surface(line).sum() and (
+            np.ptp(heights) > 0.5 * np.ptp(line[:, 1]) or np.ptp(ends) > 1.02 * np.ptp(line[:, 1])):
         raise PartsApart(size * np.ptp(line[:, 1]), size * np.ptp(ends))
+    drawn = drawn_in(line, on, solids, flat)
     _, piece = _nearest_piece(line, flat[corner[on]].mean(axis=1))
     other = skin[on] != skin[faces][piece]
     return RoundBody(axis, foot * size, line * size, skin[faces], min(shown, 1.0),

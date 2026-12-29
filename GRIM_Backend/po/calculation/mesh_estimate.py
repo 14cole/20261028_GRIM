@@ -1008,7 +1008,7 @@ class MeshBody:
         self._occluder = Occluder(shape.triangles) if occluder is None else occluder
         free = np.flatnonzero(shape.free)
         rest = np.flatnonzero(~shape.free)
-        longest = part_of._longest if part_of else max(
+        self._longest = longest = part_of._longest if part_of else max(
             shape.extent / _PIECES_ACROSS, math.sqrt(4.0 * shape.area[rest].sum() / _MAX_PIECES))
         cut, owner = _split(shape.triangles[rest], rest, longest)
         self._corners = np.concatenate([shape.triangles[free], cut])
@@ -1030,7 +1030,6 @@ class MeshBody:
         bounces = MAX_BOUNCES if bounces is None else bounces
         self._bounces = _Bounces(
             shape, self._occluder, self._lift, bounces - 1, cancel_check) if bounces > 1 else None
-        self._longest = longest
         self._occluder.prepare_acceleration(cancel_check)
 
     def _pieces(self, middle, length, along, normals, angle, lean, clear, faces, out, share, free):

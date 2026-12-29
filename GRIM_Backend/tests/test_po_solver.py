@@ -614,6 +614,7 @@ class PoSolver(BuildFiles):
         write_stl(self.dir / "part.stl", box()[:2])
         page.set_area(str(self.dir / "part.stl"))
         self.look()
+        self.app.processEvents()                        # the list is laid out
         canvas.draw()
         self.assertEqual(drag(line("rest"), foam)[0], False)
         self.assertEqual(drag(line(""), foam)[0], True)
