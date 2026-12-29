@@ -182,18 +182,19 @@ class ChangedSetup(unittest.TestCase):
         self.assertFalse(gui.exported_ibc_is_outdated())
 
     def test_a_material_file_with_its_old_time_and_size(self):
-        """The handoff reads the file itself: size and times can be those of the earlier one."""
-        gui, state = self.gui, os.stat(self.material)
+        """The pages and the handoff read the file itself. On Windows, a file that is
+        written twice within some 16 ms keeps its time, and it always keeps that of its creation."""
+        gui, state, look_up = self.gui, os.stat(self.material), os.stat
         self.solve('Impedance', gui._compute_impedance)
         with patch.object(ui.filedialog, 'asksaveasfilename', return_value=str(self.folder/'a.csv')):
             gui._export_run_csv('Impedance')
             self.finish()
-        with patch.object(analysis_workflow.os, 'stat', return_value=state):
-            self.assertFalse(gui.exported_ibc_is_outdated())
-            self.write_material(5)
-            self.assertTrue(gui.exported_ibc_is_outdated())
-            self.write_material(4)
-            self.assertFalse(gui.exported_ibc_is_outdated())
+        with patch.object(os, 'stat', lambda path, *args, **options: state if str(path) == str(self.material)
+                          else look_up(path, *args, **options)):
+            for eps, outdated in ((4, False), (5, True), (4, False)):
+                self.write_material(eps)
+                self.assertEqual(self.notice('Impedance'), CHANGED * outdated)
+                self.assertEqual(gui.exported_ibc_is_outdated(), outdated)
 
     def test_thickness_study_of_a_changed_material_file(self):
         gui, page = self.gui, self.gui.thickness_tab
