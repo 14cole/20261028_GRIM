@@ -1,11 +1,12 @@
-"""shown_area_random.py CHECKOUT SEED SECONDS OUT.npz: random sweeps with parts of different steps (the generator of isar_steps_random.py): the strongest false return inside the area that GRIM shows, and in the whole image; levels of the targets.
+"""shown_area_random.py CHECKOUT SEED SECONDS OUT.npz: random sweeps with parts of different steps (the generator of isar_steps_random.py): the strongest false return inside the area that GRIM shows, in the whole image, and inside the area that the part with the coarsest steps supports; levels of the targets.
 shown_area_random.py compare OLD.npz NEW.npz
 Start from any folder: PYTHONPATH=<second round's scripts>:CHECKOUT:CHECKOUT/tools/GHOST; also from inside that scripts folder."""
 import sys, time, warnings; warnings.simplefilter('ignore')
 import numpy as np
 if sys.argv[1] == 'compare':
     a, b = (dict(np.load(f, allow_pickle=True)) for f in sys.argv[2:4]); ka, kb = {int(n): i for i, n in enumerate(a['number'])}, {int(n): i for i, n in enumerate(b['number'])}; both = sorted(set(ka) & set(kb)); ia, ib = [ka[n] for n in both], [kb[n] for n in both]
-    for what in ('shown', 'whole'):
+    for what in ('shown', 'whole', 'coarse'):
+        if what not in a or what not in b: continue
         x, y = a[what][ia], b[what][ib]; d = y-x; q = lambda v: ' '.join(f'{p:6.1f}' for p in np.percentile(v, [10, 50, 90, 100]))
         print(f'{what:6s} {len(both)} sweeps; strongest false return under the strongest target, 10th 50th 90th percentile and worst: before {q(x)}, now {q(y)} dB; above -12 dB {int((x > -12).sum())} -> {int((y > -12).sum())}, above -20 dB {int((x > -20).sum())} -> {int((y > -20).sum())}; 3 dB better or more {np.mean(d < -3):.0%}, 3 dB worse or more {np.mean(d > 3):.0%}')
         for i in np.argsort(-d)[:4]: print(f'      worse: {x[i]:.1f} -> {y[i]:.1f}  case {both[i]}: {a["text"][ia[i]][:230]}')
@@ -28,5 +29,5 @@ while time.time() < end_all:
     peaks = [level[(np.abs(x[:, None]-tx) < .35*box) & (np.abs(y[None]-ty) < .35*box)].max(initial=-99.)-tl for tx, ty, tl, _ in pts]; away = np.ones(level.shape, bool)
     if max(map(abs, peaks)) > 6: continue                       # another frame than that of the targets
     for tx, ty, *_ in pts: away &= np.hypot(x[:, None]-tx, y[None]-ty) > 2.2*box
-    top = max(t[2] for t in pts); shown = is_supported(x, y, area['limits'], area['sector_degrees']); rows.append((number, level[away & shown].max(initial=-99.)-top, level[away].max(initial=-99.)-top, max(map(abs, peaks)), space['where']))
-np.savez(target_file, number=[r[0] for r in rows], shown=[r[1] for r in rows], whole=[r[2] for r in rows], target=[r[3] for r in rows], text=np.array([r[4] for r in rows], dtype=object)); print(len(rows), 'sweeps, up to case', number)
+    top = max(t[2] for t in pts); shown = is_supported(x, y, area['limits'], area['sector_degrees']); coarse = is_supported(x, y, np.minimum(area['limits'], [space['across'], space['along']]), area['sector_degrees']); rows.append((number, level[away & shown].max(initial=-99.)-top, level[away].max(initial=-99.)-top, max(map(abs, peaks)), space['where'], level[away & coarse].max(initial=-99.)-top, area['limits'][0]/space['across'], area['limits'][1]/space['along']))
+np.savez(target_file, number=[r[0] for r in rows], shown=[r[1] for r in rows], whole=[r[2] for r in rows], target=[r[3] for r in rows], text=np.array([r[4] for r in rows], dtype=object), coarse=[r[5] for r in rows], wider=[r[6] for r in rows], longer=[r[7] for r in rows]); print(len(rows), 'sweeps, up to case', number)

@@ -18,6 +18,20 @@ Below is what the orchestrator session measured itself, on the example rocket un
 | A7, A8, A10 | A weak channel's sampling, a low wall under a grazing ray, no coupling between parts | Not repeated: limits of the method, or meant that way | Nothing |
 | O1 to O3 | Three ways to save a few seconds | Not repeated; the gain in a whole build is small | The user decides |
 
+## After the fixes
+
+All eight faults are gone in UPD-229, which is in `main` ([review](../../../reviews/UPD-225_to_230/README.md)). [Codex's second look](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8196827043)
+found three variants that the fixes did not cover. The Assembly session had corrected them in UPD-231 before I could repeat them. `variants.py` on `main` bd952868 and with UPD-231:
+
+| Variant | `main` | UPD-231 |
+|---|---|---|
+| A shallow groove with ramps of 10 or 30 mm, 0.3 or 0.9 mm deep, that the body has already | Built, so it counts twice | Refused, like the square one |
+| A 3-D part in place that holds two fields for 0 and 360 degrees at its weak frequency only | Built | Refused; a difference of 0.005% is still accepted |
+| Another program puts `test.assembly.json` into the folder while a copy is written | Overwritten | Kept, and the copy stops with a message |
+
+Groove shapes at random (square, vee, round, with ramps; on the tube and on the nose; drawn with other points): of 1,493 pairs a real gap is missed in 2, before in 201 of 2,263. Gaps where there are none are as frequent as before
+(510 of the 1,493; 366 of them are pairs that differ only in the points that draw the nose).
+
 The same point twice in one CSV is refused already (`points_twice.py`).
 
-Start: `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore scripts/a1_overlap.py CHECKOUT`; `a2_to_i3.py CHECKOUT [a1 a2 a3 a4 a5 i1 i2 i3]` runs the others.
+Start: `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore scripts/a1_overlap.py CHECKOUT`; `a2_to_i3.py CHECKOUT [a1 a2 a3 a4 a5 i1 i2 i3]` runs the others; `variants.py CHECKOUT` the three variants.

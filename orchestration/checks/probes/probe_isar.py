@@ -15,7 +15,7 @@ p = Probe('isar')
 os.environ['GRIM_FFT_WORKERS'] = '1'    # read once, when the suite is imported
 from GRIM_Backend.datasets.constants import SENTRI_FAR_FIELD_METADATA
 from GRIM_Backend.datasets.grid import RcsGrid
-from GRIM_Backend.isar import masking, mask_geometry
+from GRIM_Backend.isar import masking, mask_geometry, support
 from GRIM_Backend.isar.artifact import build_isar_manifest
 from GRIM_Backend.isar.geometry import image_axis_labels
 from GRIM_Backend.scripting import api
@@ -50,11 +50,19 @@ TAPERS = {'Hanning': lambda n: cosines(n, .5, -.5),
           'Rectangular': np.ones}
 
 
-def matched_filter(az, f, samples, x, y, el=0., window='Hanning'):
+def hanning_by_spacing(positions):
+    """The window at each sample's own place, times half the way between its neighbors (since UPD-230)."""
+    turn, steps = 2 * np.pi * (positions - positions[0]) / np.ptp(positions), np.diff(positions)
+    return (.5 - .5 * np.cos(turn)) * np.r_[steps[0], (steps[1:] + steps[:-1]) / 2, steps[-1]]
+
+
+def matched_filter(az, f, samples, x, y, el=0., window='Hanning', by_spacing=False):
     """A coherent image by definition: the weighted mean of S exp(+j 2k (x sin az + y cos az) cos el)."""
     k = 4 * np.pi * np.asarray(f) / C * np.cos(np.radians(el))
     seen = np.isfinite(samples)
     weights = np.outer(TAPERS[window](len(az)), TAPERS[window](len(f))) * seen
+    if by_spacing:
+        weights = np.outer(hanning_by_spacing(np.asarray(az)), hanning_by_spacing(np.asarray(f))) * seen
     image = np.zeros((len(x), len(y)), complex)
     for angle, row in zip(np.radians(az), np.where(seen, samples, 0) * weights):
         image += (np.exp(1j * np.outer(x, k * np.sin(angle))) * row) @ np.exp(1j * np.outer(k * np.cos(angle), y))
@@ -270,9 +278,11 @@ with p.step('uneven and missing samples'):
                          aperture_center_degrees=0.)
             record(f'{case}, {method}', band)
             p.text(f'{case}, {method}: quality notes', ' | '.join(band['accuracy_plan']['warnings']))
-            truth = lambda x, y: matched_filter(az, f, data, x, y)
+            weighted = case == 'uneven frequencies' and method == 'backprojection' and hasattr(support, 'spacing_weights')
+            truth = lambda x, y: matched_filter(az, f, data, x, y, by_spacing=weighted)
             if method == 'backprojection':
-                coherent(f'{case}, {method}', band, truth, 1e-4)
+                # GRIM takes a step that is larger than all near it for the next smaller one: 0.4% at the last tone.
+                coherent(f'{case}, {method}', band, truth, 1e-3 if weighted else 1e-4)
             else:
                 coherent(f'{case}, {method}', band, truth, .12, POINTS)
 
