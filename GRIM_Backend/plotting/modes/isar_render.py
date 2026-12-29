@@ -586,6 +586,7 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
                 br["x_range"], br["y_range"], br["display_peak_x_indices"], br["display_peak_y_indices"])
         from GRIM_Backend.plotting.image_analysis import attach_isar_record
         attach_isar_record(self, mesh, br, panel_params)
+        self._mark_datasets(mesh, panel_params["dataset"])
         from GRIM_Backend.isar.masking import image_from_band, MaskImageRequest
         if panel_params.get("retain_mask_source", True):
             mesh._grim_mask_source = image_from_band(br, panel_params)

@@ -385,6 +385,7 @@ class IQController:
                     valid &= (source.x >= low) & (source.x <= high)
                 return float(np.max(np.abs(source.field[valid]))) if np.any(valid) else 0.
             peak = max(selected_peak(source) for source in cuts)
+            self._cuts = cuts
             self.series = [iq_series(c, common_peak=peak, **self._kwargs) for c in cuts]
             self._labels = [c.label for c in cuts]
             self._primary = self.series[-1]
@@ -394,7 +395,7 @@ class IQController:
             report = compare_iq(self.cut, other, **self._kwargs)
             if nothing := nothing_in_common(self.cut, other, report["left"]["x"], self.panel._region()):
                 raise ValueError(nothing)
-            self._labels = [self.cut.label, other.label]
+            self._cuts, self._labels = [self.cut, other], [self.cut.label, other.label]
             self.series = [report["left"], report["right"]] if self.mode == "iq_compare" else [report["difference"]]
             self._primary = self.series[0]
             self.result_rows.extend((("Reference B", other.label, "Shared physical coordinates; no interpolation"),
@@ -410,7 +411,7 @@ class IQController:
                                    delay_ns=self.controls.delay_ns.value() if self.cut.axis == "frequency" else 0.,
                                    time_sign=sign, **self._kwargs)
             self.series, self._primary = [report["original"], report["compensated"]], report["original"]
-            self._labels = [self.cut.label]
+            self._cuts, self._labels = [self.cut], [self.cut.label]
             self.result_rows.extend((("Removed phase offset", f"{report['phase_offset_deg']:.9g}", "deg at reference frequency"),
                                      ("Removed delay", f"{report['delay_ns']:.9g}", "ns; frequency cuts only"),
                                      ("Reference frequency", str(report["reference_frequency"]), self.cut.x_unit if self.cut.axis == "frequency" else "Not applicable"),
@@ -421,7 +422,7 @@ class IQController:
         elif self.mode == "iq_repeat":
             self._repeat_cuts, notes = self.panel._iq_repeat_cuts()
             self._notes.extend(notes)
-            self._labels = [cut.label for cut in self._repeat_cuts]
+            self._cuts, self._labels = self._repeat_cuts, [cut.label for cut in self._repeat_cuts]
             self._repeat_prepared = prepare_repeat_iq(self._repeat_cuts, floor_db=self.panel.floor.value())
             self._primary = iq_series(self.cut, **self._kwargs)
             self.summary = "Each point is one selected run at the same physical coordinate. Cross = complex mean; spread describes repeatability."
@@ -469,6 +470,7 @@ class IQController:
         else:
             self.iq_axes = self.figure.add_subplot(111)
             self.axes = [self.iq_axes]
+        self.iq_axes._grim_datasets = tuple(cut.mark for cut in self._cuts if cut.mark)
         for ax in self.axes[1:]:
             ax._grim_legend_from = np.inf     # None, unless ``_add_legend`` is called for it.
         layout.axes = self.iq_axes
@@ -933,7 +935,8 @@ def prepare_iq(cut, mode, *, settings, reference=None, repeats=None, held=None, 
                          maximum_gap=settings['maximum_gap'], region=settings['region'])
     state._prepare()
     result = {key: getattr(state, key) for key in
-              ('series', 'result_rows', '_notes', '_repeat_cuts', '_kwargs', '_primary', 'summary', '_indices', '_labels')}
+              ('series', 'result_rows', '_notes', '_repeat_cuts', '_kwargs', '_primary', 'summary', '_indices', '_labels',
+               '_cuts')}
     if hasattr(state, '_repeat_prepared'):
         result['_repeat_prepared'] = state._repeat_prepared
     if hasattr(state.figure, '_grim_iq_held'):

@@ -18,11 +18,12 @@ class DeckSection:
     plan: PresentationPlan
     warnings: tuple[str, ...] = ()
     sources: tuple[tuple[str, str, weakref.ref], ...] = ()
+    drawn: bool = False     # A figure of the Plotting tab, whose data can be older than the section.
 
     def is_outdated(self, catalog):
         return any(
             dataset_id not in catalog
-            or catalog[dataset_id].name != name
+            or name and catalog[dataset_id].name != name     # A figure can show a dataset without a name.
             or catalog[dataset_id].grid is not grid()
             for dataset_id, name, grid in self.sources
         )
@@ -124,14 +125,15 @@ class ReportDeckMixin:
             self._show_error(f'The figure could not be added. {exc}')
             return False
         caption = plot.title if len(plot.title) <= 60 else plot.title[:59].rstrip() + '…'
-        return self._add_section(f'Figure: {caption}', plan)
+        return self._add_section(f'Figure: {caption}', plan, drawn=True,
+                                 sources=self._figure_source.datasets(canvas_key))
 
-    def _add_section(self, label, plan, *, warnings=(), sources=()):
+    def _add_section(self, label, plan, *, warnings=(), sources=(), drawn=False):
         from PySide6.QtCore import Qt
         from PySide6.QtWidgets import QListWidgetItem
         key, self._next_deck_key = self._next_deck_key, self._next_deck_key + 1
         self._deck[key] = DeckSection(
-            key, label, prefix_plot_ids(plan, f's{key:02d}_'), tuple(warnings), tuple(sources))
+            key, label, prefix_plot_ids(plan, f's{key:02d}_'), tuple(warnings), tuple(sources), drawn)
         item = QListWidgetItem(label)
         item.setData(Qt.ItemDataRole.UserRole, key)
         self.deck_list.addItem(item)
@@ -194,15 +196,17 @@ class ReportDeckMixin:
     def _deck_warnings(self):
         sections = self.deck_sections()
         return tuple(
-            f'{section.label}: its datasets were changed, renamed, or removed after it was added. '
-            'Remove it and add it again to use the current data.'
+            f'{section.label}: its datasets were changed, renamed, or removed after it was '
+            + ('drawn. Draw it again in the Plotting tab, then remove' if section.drawn else 'added. Remove')
+            + ' it and add it again to use the current data.'
             for section in sections if section.is_outdated(self._catalog)
         ) + tuple(f'{section.label}: {warning}' for section in sections for warning in section.warnings)
 
     def _refresh_deck_rows(self):
         for row, section in enumerate(self.deck_sections(), start=1):
             count = len(section.plan.slides)
-            suffix = ' (data changed since added)' if section.is_outdated(self._catalog) else ''
+            suffix = (f' (data changed since {"drawn" if section.drawn else "added"})'
+                      if section.is_outdated(self._catalog) else '')
             item = self.deck_list.item(row - 1)
             item.setText(f'{row}. {section.label}, {count} slide{"s" if count > 1 else ""}{suffix}')
             item.setToolTip(item.text() + '\nDouble-click to show this section.')

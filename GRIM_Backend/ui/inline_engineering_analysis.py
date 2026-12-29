@@ -996,6 +996,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             subtracted = None if reference is None else reference.label.rsplit(" | ", 2)[0]
             for line in lines or ():
                 line._grim_cut, line._grim_cut_key = (self._cut_of_curve(), label, subtracted), self._cut_key()
+                if reference is not None:
+                    line._grim_datasets += (reference.mark,)
                 if subtracted is not None and not np.isfinite(y).any():
                     line.set_label(NO_CURVE)
             return lines[0] if lines else None

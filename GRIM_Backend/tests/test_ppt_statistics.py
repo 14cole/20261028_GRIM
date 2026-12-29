@@ -279,6 +279,17 @@ class WorkspaceTests(unittest.TestCase):
         self.assertTrue(tab.build_preview(), tab.last_error)
         self.assertIn("leaves out 50 of 345 samples", " ".join(tab._last_plan_warnings))
 
+    def test_shares_do_not_pass_the_fixed_probability_axis(self):
+        """A sum of equal weights can round to a little over 100%, which read as clipped samples."""
+        for count in range(2, 120):
+            for kind in ("exceedance", "cdf"):
+                series = panel(kind, dataset(np.arange(float(count)))).series[0]
+                self.assertEqual((min(series.y), max(series.y)), (0.0, 100.0), (count, kind))
+        for count in (11, 35, 41, 47):
+            tab = self.workspace(dataset(np.arange(float(count))), kind="exceedance")
+            self.assertTrue(tab.build_preview(), tab.last_error)
+            self.assertNotIn("clip", " ".join(tab._last_plan_warnings))
+
     def test_frequency_fallback_notice_ends_with_a_new_choice(self):
         tab = self.workspace(dataset(FULL, frequencies=(8.0, 9.0, 10.0, 11.0)),
                              dataset(FULL, frequencies=(2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 7.5)))

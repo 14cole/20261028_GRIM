@@ -220,6 +220,8 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
                     limits = (center - 1., center + 1.)
                 for item, curve in zip(selected, curves):
                     x, y = distribution.draw_values(curve, limits, exceedance=kind == "exceedance")
+                    # A share is a running sum, which can round to slightly more than everything.
+                    np.minimum(y, 100., out=y)
                     series.append(PlotSeries(tuple(x), tuple(y),
                         label=cuts._series_label(item, "magnitude", available),
                         draw_style="steps-pre" if kind == "exceedance" else "steps-post",
