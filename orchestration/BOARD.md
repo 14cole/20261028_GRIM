@@ -72,7 +72,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 06:54 UTC.
+Last updated 2026-12-29 07:01 UTC.
 
 ## Submissions
 
@@ -198,6 +198,7 @@ None.
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | Submitted UPD-191. Next, faults of the second review round: Mask Cut and images of sweeps with [uneven steps](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/plotting.md), and [exports and recorded scripts](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/chain.md). All its earlier updates are in `main`. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` cc7573ce on 2026-12-29, all right but for one small flaw, which is corrected in the present `main`. |
 | Codex cross review of FREDDY | Review of FREDDY | `review/freddy-codex` | Reviews UPD-190 without having seen the other reviews, then looks further. Scripts only, no changes to GRIM. |
+| Codex cross review of PPT | Review of PPT | `review/ppt-codex` | Reviews UPD-192 without having seen the other reviews, then looks further. Scripts only, no changes to GRIM. |
 
 ---
 
