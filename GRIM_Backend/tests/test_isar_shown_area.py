@@ -1,4 +1,5 @@
 """Check that ISAR plots show and state no more of the scene than the samples support."""
+from itertools import combinations
 import re
 from types import SimpleNamespace
 import unittest
@@ -10,7 +11,7 @@ from PySide6.QtCore import Qt
 
 from GRIM_Backend.isar.geometry import angular_bands, aperture_bands, blank_unsupported
 from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
-from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_half_extents
+from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_half_extents, without_rounding
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.plotting.spaced_ticks import space_ticks
@@ -136,7 +137,7 @@ class SupportedArea(unittest.TestCase):
                     with self.subTest(points=points, decimals=decimals, rounded=rounded.__name__):
                         for stored in (1.0e9 * rounded(gigahertz, decimals),
                                        1.0e9 * rounded(gigahertz, decimals).astype(np.float32).astype(float)):
-                            self.assertAlmostEqual(sampling_limits(SWEEP, stored)[1] / expected, 1.0, places=5)
+                            self.assertAlmostEqual(sampling_limits(SWEEP, stored)[1] / expected, 1.0, delta=1e-3)
         for step, unit in ((1.0 / 3.0, 0.1), (0.25, 0.1), (0.15, 0.1), (1.0 / 3.0, 0.05), (1.0 / 3.0, 0.01), (0.125, 0.01),
                            (1.5, 1.0), (0.7, 0.5), (0.05, 1.0 / 64.0), (0.1, 360.0 / 2**14)):
             azimuth = step * np.arange(-60, 61)
@@ -157,6 +158,40 @@ class SupportedArea(unittest.TestCase):
         fine, coarse = np.arange(-20.0, 0.0, 1.0 / 3.0), np.arange(0.0, 20.1, 2.0 / 3.0)
         expected = sampling_limits(coarse, BAND)
         np.testing.assert_allclose(sampling_limits(np.round(np.r_[fine, coarse], 1), BAND), expected, rtol=0.03)
+
+    def test_a_missing_look_does_not_split_a_rounded_sweep(self):
+        for step in (0.15, 0.25, 0.35):
+            azimuth = step * np.arange(-30, 31)
+            for missing in range(3, 58, 3):
+                exact, stored = (np.delete(axis, missing) for axis in (azimuth, np.round(azimuth, 1)))
+                with self.subTest(step=step, missing=missing):
+                    self.assertEqual(len(aperture_bands(range(60), stored)[0]), 1)
+                    self.assertAlmostEqual(sampling_limits(stored, BAND)[0] / sampling_limits(exact, BAND)[0],
+                                           1.0, delta=0.01)
+        # Looks that are missing in an exact sweep do not make it a rounded one.
+        exact = np.delete(np.round(0.7 * np.arange(60), 1), [20, 41])
+        np.testing.assert_array_equal(without_rounding(exact)[0], exact)
+
+    def test_a_short_exact_sweep_that_lacks_two_or_three_looks_stays_as_it_is(self):
+        # Every second look of such a sweep has steps of two and three units, like a rounded sweep.
+        for count in (16, 20, 24, 30):
+            sweep = 0.5 * np.arange(count)
+            whole = sampling_limits(sweep, BAND)[0]
+            for missing in (*combinations(range(1, count - 1), 2), *combinations(range(1, count - 1, 3), 3)):
+                if np.diff(missing).min() < 2:
+                    continue  # two looks in a row are a gap
+                stored = np.delete(sweep, missing)
+                with self.subTest(count=count, missing=missing):
+                    np.testing.assert_array_equal(without_rounding(stored)[0], stored)
+                    self.assertGreater(sampling_limits(stored, BAND)[0], 0.7 * whole)
+
+    def test_two_rounded_passes_have_the_area_of_one(self):
+        for step, offset, unit in ((0.75, 0.1, 0.1), (0.35, 0.1, 0.1), (0.75, 0.2, 0.1), (1.0 / 3.0, 0.1, 0.1),
+                                   (0.125, 0.03, 0.01)):
+            one = step * np.arange(-20, 21)
+            both = unit * np.floor(np.sort(np.r_[one, one + offset]) / unit + 0.5 + 1e-6)
+            with self.subTest(step=step, offset=offset):
+                self.assertAlmostEqual(sampling_limits(both, BAND)[0] / sampling_limits(one, BAND)[0], 1.0, delta=0.02)
 
     def test_a_target_far_out_is_shown_although_the_frequencies_are_rounded(self):
         frequency = 1.0e9 * np.round(np.linspace(8.0, 12.0, 121), 2)

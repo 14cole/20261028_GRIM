@@ -84,6 +84,7 @@ def native_source(dataset, azimuth_ids, frequency_ids, elevation_index, polariza
     """
     from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
     azimuth_ids, frequency_ids = np.asarray(azimuth_ids), np.asarray(frequency_ids)
+    stored = getattr(dataset, 'stored', dataset)  # A cut keeps azimuths that were rounded.
     if samples is None:
         samples = allocate_result((len(azimuth_ids), len(frequency_ids)), np.complex128)
         for block in result_blocks(samples.shape):
@@ -96,7 +97,7 @@ def native_source(dataset, azimuth_ids, frequency_ids, elevation_index, polariza
         native_frequency_hz=np.array(frequency_hz, float), look_center_degrees=float(center),
         image_turn_degrees=float(turn), elevation_degrees=elevation_degrees, distance_scale_per_metre=scale,
         conjugate_time=plot_phase_conventions(dataset)[0] == '-jwt',
-        azimuths=np.asarray(dataset.azimuths)[azimuth_ids], frequencies=np.asarray(dataset.frequencies)[frequency_ids],
+        azimuths=np.asarray(stored.azimuths)[azimuth_ids], frequencies=np.asarray(dataset.frequencies)[frequency_ids],
         elevations=np.asarray(dataset.elevations)[[elevation_index]],
         polarizations=[str(dataset.polarizations[polarization_index])],
         units=dict(dataset.units or {}), extra=reconstruction_extra(dataset),
