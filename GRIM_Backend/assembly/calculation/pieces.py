@@ -25,6 +25,15 @@ _CROSS_POL_APART = 1.0e-3       # share of the strongest field
 _ONE_LOOK_APART = 0.01          # the same, between two solutions of one look
 
 
+def strongest(samples):
+    """The largest magnitude at each frequency. Samples are (azimuth, elevation, frequency, channel).
+
+    What fields are compared with: at another frequency they may be a thousand times as strong.
+    """
+
+    return np.abs(samples).max(axis=(0, 1, 3))
+
+
 def active_pieces(request):
     return [piece for piece in request.pieces if piece.get("enabled", True)]
 
@@ -47,15 +56,16 @@ def _nearest(stored, wanted, limit):
     return order[place], np.abs(ranked[place] - wanted) > limit
 
 
-def cross_pol_note(file, apart, alike, strongest, record_note):
+def cross_pol_note(file, compared, record_note):
     """What to say of a file whose VH and HV differ, of which the average is used, or nothing.
 
-    ``apart`` is the largest difference of the two, and ``alike`` is negative if they mostly have opposite signs.
+    ``compared`` holds VH, HV and the strongest field at each frequency.
     """
 
-    if apart <= _CROSS_POL_APART * strongest:
+    differ = [(vh, hv) for vh, hv, limit in compared if np.abs(vh - hv).max() > _CROSS_POL_APART * limit]
+    if not differ:
         return None
-    if alike < 0.0:
+    if any(np.linalg.norm(vh + hv) < 0.7 * np.linalg.norm(vh - hv) for vh, hv in differ):
         return (f"VH and HV have opposite signs in {file}, so its cross-pol mostly cancels. Save it with the same sign "
                 "for both.")
     return record_note(f"VH and HV differ in {file}, though a radar at one place sees both alike. Their average is used.")
@@ -96,8 +106,8 @@ class Piece:
         self.is_difference = is_difference(payload)
         self._axes = [np.asarray(payload[key], float) for key in ("azimuths", "elevations", "frequencies")]
         first, last = self._axes[0][[0, -1]]
-        if abs(last - first - 360.0) <= _SAME_LOOK_DEG and np.abs(
-                self._samples[0] - self._samples[-1]).max() > _ONE_LOOK_APART * np.abs(self._samples).max():
+        if abs(last - first - 360.0) <= _SAME_LOOK_DEG and np.any(
+                strongest(self._samples[:1] - self._samples[-1:]) > _ONE_LOOK_APART * strongest(self._samples)):
             raise ValueError(f"Part {name!r}: {self.file} holds different fields at azimuths {first:g} and {last:g} deg, "
                              "which are the same look.")
         # The file may say how the vehicle lies in its azimuths. Else SENTRi's count from the
@@ -211,18 +221,17 @@ class Piece:
             found.append(record_note(f"{self.file} holds VV and HH only, so {self.name} adds no cross-pol."))
         both = [self.channels.index(channel) for channel in ("VV", "HH")]
         theirs = [body_channels.index(channel) for channel in ("VV", "HH")]
-        shared = own = body = apart = alike = strongest = 0.0
+        shared = own = body = 0.0
+        compared = []
         for frequency in self._frequencies:
             mine = self.samples(frequency)
             if {"VH", "HV"} <= set(self.channels):
                 crossed = [mine[:, self.channels.index(channel)] for channel in ("VH", "HV")]
-                apart = max(apart, float(np.abs(crossed[0] - crossed[1]).max()))
-                alike += np.vdot(*crossed).real
-            strongest = max(strongest, float(np.abs(mine).max()))
+                compared.append((*crossed, np.abs(mine).max()))
             mine, other = mine[:, both], body_samples(frequency)[:, theirs]
             shared += np.vdot(other, mine)
             own, body = own + np.vdot(mine, mine).real, body + np.vdot(other, other).real
-        if note := cross_pol_note(self.file, apart, alike, strongest, record_note):
+        if note := cross_pol_note(self.file, compared, record_note):
             found.append(note)
         if not own:
             found.append(f"{self.file} holds no field at these frequencies and angles, so {self.name} adds nothing.")

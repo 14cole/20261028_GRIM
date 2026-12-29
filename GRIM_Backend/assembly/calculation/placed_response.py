@@ -16,7 +16,7 @@ from ghost_backend.assembly.fields import (
 )
 
 from GRIM_Backend.assembly.calculation.body_axes import file_lies_on_its_side
-from GRIM_Backend.assembly.calculation.pieces import Piece, cross_pol_note
+from GRIM_Backend.assembly.calculation.pieces import Piece, cross_pol_note, strongest
 from GRIM_Backend.assembly.calculation.workload import RecordNote
 
 _ALIKE = 1.0e-3         # of the strongest field, for what must be the same
@@ -53,14 +53,15 @@ def load_placed_response(path, *, delta_sign=1.0, assume_missing_cross_pol_zero=
     if not crossed and not assume_missing_cross_pol_zero:
         raise ValueError(f"{file} holds VV and HH only. A part that is placed at points is seen turned, so "
                          "it needs the cross-pol (VH or HV) too.")
-    note = cross_pol_note(file, np.abs(crossed[0] - crossed[1]).max(), np.vdot(*crossed).real,
-                          np.abs(held._samples).max(), RecordNote) if len(crossed) == 2 else None
+    most = strongest(held._samples)
+    note = cross_pol_note(file, zip(*(np.moveaxis(field, -1, 0) for field in crossed), most), RecordNote) if len(
+        crossed) == 2 else None
     if note and notes is not None:
         notes.append(note)
     amplitude = np.stack((channels["VV"], channels["HH"],
                           sum(crossed) / len(crossed) if crossed else np.zeros_like(channels["VV"])), axis=-1)
     for pole in np.flatnonzero(np.isclose(np.abs(elevations), 90.0, rtol=0.0, atol=1.0e-9)):
-        amplitude[:, pole] = _straight_down(amplitude[:, pole], azimuths, elevations[pole], file, note)
+        amplitude[:, pole] = _straight_down(amplitude[:, pole], azimuths, elevations[pole], file, most, note)
     return _pattern(azimuths, elevations, frequencies, amplitude, delta_sign)
 
 
@@ -94,9 +95,9 @@ def _stood_up(held, file, delta_sign):
         raise ValueError(f"{file} can't be stood up. That takes azimuths 0 to 90 deg at elevation 0 from GHOST.")
     angles, field, crossed = max(sweeps, key=lambda sweep: np.count_nonzero(sweep[0] <= 90.0))
     steps, first, group = np.unique(np.round(angles, 6), return_index=True, return_inverse=True)
-    limit = 10.0 * _ALIKE * max(float(np.abs(field).max()), 1.0e-300)
-    if (np.abs(field - field[first][group]).max() > limit or np.abs(crossed).max() > limit
-            or np.abs(field[first[0], :, 0] - field[first[0], :, 1]).max() > limit):
+    limit = 10.0 * _ALIKE * np.abs(field).max(axis=(0, 2))          # at each frequency
+    off_round = (field - field[first][group], crossed, field[first[:1]] - field[first[:1], :, ::-1])
+    if any(np.any(np.abs(off).max(axis=(0, 2)) > limit) for off in off_round):
         raise ValueError(f"{file} isn't of a round part, so it can't be stood up. Uncheck Stand it up.")
     around, upward = np.arange(0.0, 361.0, 90.0), first[::-1]       # from the farthest off the axis to the axis
     amplitude = np.zeros((len(around), len(steps), len(frequencies), 3), complex)
@@ -124,10 +125,11 @@ def _all_around(azimuths, path, file):
             "steps.")
 
 
-def _straight_down(rows, azimuths, elevation, file, note=None):
+def _straight_down(rows, azimuths, elevation, file, most, note=None):
     """The matrix of the one look along the outward direction, in the feature's own x and y.
 
     A solver writes that look once for every azimuth, each time with V and H turned along.
+    ``most`` is the strongest field of the file at each frequency.
     """
 
     apart = lambda fields: np.abs(fields - fields.mean(axis=0)).max(axis=(0, 2))        # at each frequency
@@ -139,7 +141,7 @@ def _straight_down(rows, azimuths, elevation, file, note=None):
                        cos * sin * (vv - hh) + (cos * cos - sin * sin) * vh), axis=-1)
     # Some files hold it with V and H in the same place for all azimuths.
     rows = np.where((apart(rows) <= apart(turned))[:, None], rows, turned)
-    if apart(rows).max() > 10.0 * _ALIKE * np.abs(rows).max():
+    if np.any(apart(rows) > 10.0 * _ALIKE * most):
         raise ValueError(f"{file}: at an elevation of {elevation:g} deg all azimuths are the same look, but the "
                          f"file holds different fields for them.{f' {note}' if note else ''}")
     return np.broadcast_to(rows.mean(axis=0), rows.shape)
