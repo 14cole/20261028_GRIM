@@ -635,8 +635,8 @@ def coherent_divide(
 
     extra = {}
     for key in ("time_convention", "polarization_basis"):
-        left_value = numerator._declared_scalar_metadata(key)
-        right_value = denominator._declared_scalar_metadata(key)
+        left_value = numerator._declared_convention(key)
+        right_value = denominator._declared_convention(key)
         if left_value and right_value:
             extra[key] = left_value
     history, attestation_extra = numerator._coherent_attestation_provenance(
