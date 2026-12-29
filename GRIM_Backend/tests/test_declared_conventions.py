@@ -52,6 +52,23 @@ def through_csv(grid, **options):
         return load_flat_csv(path, RcsGrid, None), path.read_text(encoding="utf-8").splitlines()[0]
 
 
+class RangeCal(unittest.TestCase):
+    def test_a_declared_negative_time_sign_is_refused(self):
+        ones = np.ones((1, 1), dtype=complex)
+        for time in ("exp(-jwt)", "exp(-iwt)", "exp(-i*omega*t)", "exp(-iωt)", "-jwt", "-iwt"):
+            for key in ("time_convention", "phase_reference", "amplitude_convention"):
+                grid = dataset({key: time}, field=ones)
+                with self.subTest(time=time, key=key), self.assertRaisesRegex(ValueError, "Range Cal uses GRIM's"):
+                    grid.range_calibrate(grid, grid, 0.4)
+        for time in ("exp(+jwt)", "exp(iwt)", "+iwt"):
+            grid = dataset({"time_convention": time}, field=ones)
+            with self.subTest(time=time):
+                self.assertEqual(grid.range_calibrate(grid, grid, 0.0).rcs.shape, grid.rcs.shape)
+        mixed = dataset({"time_convention": "exp(+jwt)", "phase_reference": "exp(-iwt)"}, field=ones)
+        with self.assertRaisesRegex(ValueError, "contradictory"):
+            mixed.range_calibrate(mixed, mixed, 0.4)
+
+
 class BodyAxes(unittest.TestCase):
     def check(self, grid):
         self.assertEqual(source_frame(grid), VEHICLE_FRAME)
