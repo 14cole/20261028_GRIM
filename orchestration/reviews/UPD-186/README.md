@@ -2,7 +2,7 @@
 
 - **Version:** `cc1f10de` from the Assembly session: `e4756f9b`, corrected in `330ac128`, `a246d5fa`, `4b263fa6` and `cc1f10de`, with folders and the copy in `a3c3073a`. The owner asked for the first part ("Proceed with all four recommendations") and for folders with sub parts that are saved and loaded together with the files.
 
-**State: approved.** All thirteen corrections that I asked for are right, and all tests pass on Linux and Windows.
+**State: approved, and in `main` since 2026-12-29.** All thirteen corrections that I asked for are right, and all tests pass on Linux and Windows.
 
 ## What is new
 
@@ -52,7 +52,7 @@ The scripts of earlier updates give the same as before: UPD-148, 154, 160, 168, 
 | Random use of GRIM | 8,979 actions on the Assembly tab, no error | 9,231 actions, no error |
 | Scripts for the vehicle's file, **Recent** and **Find files…**, and those of earlier updates | right with the versions before; no file of theirs was changed since, apart from the correction | right, 415 of 415 on Server 2022 and on 2025 |
 | Scripts for folders and the copy | the same | right, 197 of 197 on Server 2022 and on 2025 |
-| Scripts for old results and typed text | right, 82 of 82 | right on both, on the network drive |
+| Scripts for old results and typed text | right, 82 of 82 | right, 82 of 82 on Server 2022 and on 2025 |
 | Vehicles on a network drive | right with the third version, with a linked folder in its place | right, 237 of 237 on Server 2022 and on 2025 |
 
 The 2,308 results that the checks record are the same as in `main`.

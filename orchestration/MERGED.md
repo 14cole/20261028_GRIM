@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-186 | **Assembly** · a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files | [`cc7573ce`](https://github.com/14cole/20261028_GRIM/commit/cc7573cefb7e952dbb867d3ab5400c698371ce6c) | 2026-12-29 |
 | UPD-185 | **Plotting, ISAR** · the arrow of Sector Stats stands apart from its text | [`7de6c1b8`](https://github.com/14cole/20261028_GRIM/commit/7de6c1b8c36ba455768385cfad16936e772ae861) | 2026-12-28 |
 | UPD-184 | **PO Solver** · PO Solver: the plot can be zoomed | [`2a531f06`](https://github.com/14cole/20261028_GRIM/commit/2a531f0655fe3b9aeebbc56449835c87a085cf28) | 2026-12-28 |
 | UPD-183 | **PO Solver** · PO Solver: materials are chosen faster | [`dabefab0`](https://github.com/14cole/20261028_GRIM/commit/dabefab043d12f350d3937841b419de2311bbea5) | 2026-12-28 |

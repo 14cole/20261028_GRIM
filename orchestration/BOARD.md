@@ -1,11 +1,12 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`7de6c1b8`](https://github.com/14cole/20261028_GRIM/commit/7de6c1b8c36ba455768385cfad16936e772ae861). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were made on 2026-12-28 with `b00f9b82`, five updates before ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8156130047)). They were right, apart from signs that Excel showed wrong in FREDDY's reports, and four small flaws. This version corrects the reports and all four flaws.
+**main** is [`cc7573ce`](https://github.com/14cole/20261028_GRIM/commit/cc7573cefb7e952dbb867d3ab5400c698371ce6c). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were made on 2026-12-28 with `b00f9b82`, six updates before ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8156130047)). They were right, apart from signs that Excel showed wrong in FREDDY's reports, and four small flaws. This version corrects the reports and all four flaws.
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
+- **Assembly: a build saves the vehicle, and parts go into folders.** **Build vehicle** also saves the vehicle (`NAME.assembly.json`) beside the result. Put parts into folders with **+ Add part → Folder**, by dragging them, or with **Move to** on a right click. **File** is short now: **New**, **Open…**, **Recent**, **Save**, **Save as…** and **Save copy with files…**. The last one makes a folder with the vehicle and a copy of every file it uses, sorted as in your parts list. If files were moved, **Find files…** takes all missing ones from one folder ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-186/README.md)).
 - **Plotting: ISAR and Composite show every target with its right level by default.** Before, targets away from the center were too low: the nose of a test rocket, 1.1 m away in a 30° sweep, by 7 dB. The new default method is **Recommended**. An image takes longer, 0.7 s instead of 0.2 s for 401 by 401 samples ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-179/README.md)).
 - **Plotting: Mask Cut takes ordinary sweeps and noisy data, and works on Composite too.** Before, it refused everything above about 11,000 samples. 401 by 401 samples take about 5 to 10 s, a full circle of 1,440 by 401 samples 50 to 90 s. If part of a mask lies farther out than the azimuth or frequency steps support, the panel says so, and at which azimuths the cut is right. Draw a mask again if you saved it from an image with only one of **Flip X** and **Flip Y** checked ([Composite](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-182/README.md), [sweeps](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-180/README.md)).
 - **PO Solver: choose materials faster, and zoom in the plot.** Drop a material file on a block, on its line or in the view, or give all blocks one material in the line **All blocks**. In the plot, the wheel zooms, a drag moves, and a double click shows all of it again ([materials](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-183/README.md), [zoom](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-184/README.md)).
@@ -70,13 +71,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-28 22:32 UTC.
+Last updated 2026-12-29 00:42 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-186 | **Assembly** · a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files | [`e4756f9b`](https://github.com/14cole/20261028_GRIM/commit/e4756f9bbde296a690dcf887a779859813170748) | Changes requested | One small correction ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-186/README.md)): an opened vehicle does not notice that a line or a part at points was solved again. Everything else is right on Linux and Windows |
+| UPD-187 | **PO Solver** · near the nose, the rear rim returns in meshes of irregular triangles as in regular ones | [`a28c36e8`](https://github.com/14cole/20261028_GRIM/commit/a28c36e82cb1dbba04f1a75263f92e26fed5cb05) | In review | Orchestrator: checks against the exact solver, tests on Linux and Windows |
 
 ## Skeptical review of `main`
 
@@ -91,10 +92,11 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 185, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 186, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-186 | **Assembly** · a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files | [`cc7573ce`](https://github.com/14cole/20261028_GRIM/commit/cc7573cefb7e952dbb867d3ab5400c698371ce6c) | 2026-12-29 |
 | UPD-185 | **Plotting, ISAR** · the arrow of Sector Stats stands apart from its text | [`7de6c1b8`](https://github.com/14cole/20261028_GRIM/commit/7de6c1b8c36ba455768385cfad16936e772ae861) | 2026-12-28 |
 | UPD-184 | **PO Solver** · PO Solver: the plot can be zoomed | [`2a531f06`](https://github.com/14cole/20261028_GRIM/commit/2a531f0655fe3b9aeebbc56449835c87a085cf28) | 2026-12-28 |
 | UPD-183 | **PO Solver** · PO Solver: materials are chosen faster | [`dabefab0`](https://github.com/14cole/20261028_GRIM/commit/dabefab043d12f350d3937841b419de2311bbea5) | 2026-12-28 |
@@ -124,7 +126,6 @@ The latest 30 of 185, newest first. [All of them](https://github.com/14cole/2026
 | UPD-159 | **Assembly** · Assembly, PO Solver: code for older files and older ways of working removed | [`02019cb3`](https://github.com/14cole/20261028_GRIM/commit/02019cb3b8c0e42160a3b445a039d8ce9b0da4b0) | 2026-12-28 |
 | UPD-158 | **Plotting, ISAR** · I/Q views: nearly equal runs are drawn at once | [`bd45c324`](https://github.com/14cole/20261028_GRIM/commit/bd45c3241824649a4526034e403203cccacbf09c) | 2026-12-28 |
 | UPD-157 | **PPT** · PPT: GRIM starts although a small file of pywin32 is damaged | [`0ac24b12`](https://github.com/14cole/20261028_GRIM/commit/0ac24b1264d7ce55521cdbafe4844158e0028177) | 2026-12-28 |
-| UPD-156 | **Assembly** · PO Solver and GHOST's round-body solver: faster, same results | [`c1dce628`](https://github.com/14cole/20261028_GRIM/commit/c1dce6286bdecfc411b90af47cc124dff0145589) | 2026-12-28 |
 
 ## Questions for the owner
 
