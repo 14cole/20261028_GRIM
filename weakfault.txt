@@ -1,0 +1,60 @@
+probe_card_2_point_0.001_123 1.413 ok
+operator [(623, 2, 60, True), (623, 2, 60, True)]
+probe_card_2_point_0.001_123 HH peak 8.802822891060334e-07 local 6.7462691344354225e-06 at 3
+probe_card_2_point_0.001_123 VV peak 4.3581442499618614e-05 local 0.0009246355244343397 at 4
+probe_card_2_point_0.005_123 1.79 ok
+operator [(623, 2, 60, True), (623, 2, 60, True)]
+probe_card_2_point_0.005_123 HH peak 4.401411715596112e-06 local 3.373134774770626e-05 at 3
+probe_card_2_point_0.005_123 VV peak 6.162320467199696e-13 local 4.230113270968776e-12 at 2
+probe_card_2_point_0.01_123 1.734 ok
+operator [(623, 2, 60, True), (623, 2, 60, True)]
+probe_card_2_point_0.01_123 HH peak 8.802824109866831e-06 local 6.746270069537004e-05 at 3
+probe_card_2_point_0.01_123 VV peak 6.162320467199696e-13 local 4.230113270968776e-12 at 2
+probe_card_3_point_0.001_123 1.841 ok
+operator [(934, 2, 124, True), (934, 2, 124, True)]
+probe_card_3_point_0.001_123 HH peak 4.991306672456197e-07 local 3.825209077708981e-06 at 3
+probe_card_3_point_0.001_123 VV peak 3.9170532366432024e-05 local 0.0008310420025786179 at 4
+probe_card_3_point_0.005_123 2.639 ok
+operator [(934, 2, 124, True), (934, 2, 124, True)]
+probe_card_3_point_0.005_123 HH peak 2.4956534142831634e-06 local 1.9126046001088643e-05 at 3
+probe_card_3_point_0.005_123 VV peak 0.00019585903522640748 local 0.00415534523075879 at 4
+probe_card_3_point_0.01_123 3.212 ok
+operator [(934, 2, 124, True), (934, 2, 124, True)]
+probe_card_3_point_0.01_123 HH peak 8.837549715271386e-14 local 5.960624459499134e-13 at 2
+probe_card_3_point_0.01_123 VV peak 6.58403257526424e-13 local 4.247406202823524e-12 at 4
+probe_short_1_point_0.001_123 1.042 ok
+operator [(309, 4, 28, True), (309, 4, 28, True)]
+probe_short_1_point_0.001_123 HH peak 2.669385498074869e-06 local 2.0285330896837278e-05 at 3
+probe_short_1_point_0.001_123 VV peak 4.306937455845184e-05 local 0.000931771366196727 at 4
+probe_short_1_point_0.005_123 1.187 ok
+operator [(309, 4, 28, True), (309, 4, 28, True)]
+probe_short_1_point_0.005_123 HH peak 1.3346932593017033e-05 local 0.00010142669326534781 at 3
+probe_short_1_point_0.005_123 VV peak 0.00021535472339455686 local 0.004659026672424113 at 4
+probe_short_1_point_0.01_123 1.711 ok
+operator [(309, 4, 28, True), (309, 4, 28, True)]
+probe_short_1_point_0.01_123 HH peak 2.669387794318343e-05 local 0.0002028534834779208 at 3
+probe_short_1_point_0.01_123 VV peak 1.284380281656416e-13 local 1.2369390045131604e-12 at 4
+probe_film_1_point_0.001_123 3.049 ok
+operator [(436, 4, 60, True)]
+probe_film_1_point_0.001_123 HH peak 4.327904794413385e-06 local 0.0035195050933148563 at 0
+probe_film_1_point_0.001_123 VV peak 0.0 local 0.0 at 0
+probe_film_1_point_0.005_123 3.252 ok
+operator [(436, 4, 60, True)]
+probe_film_1_point_0.005_123 HH peak 2.16395235955775e-05 local 0.017597525160897708 at 0
+probe_film_1_point_0.005_123 VV peak 0.0 local 0.0 at 0
+probe_film_1_point_0.01_123 3.19 ok
+operator [(436, 4, 60, True)]
+probe_film_1_point_0.01_123 HH peak 4.327904625075272e-05 local 0.03519504955719047 at 0
+probe_film_1_point_0.01_123 VV peak 0.0 local 0.0 at 0
+probe_away_1_point_0.001_123 1.484 ok
+operator [(312, 12, 28, False), (312, 12, 28, False)]
+probe_away_1_point_0.001_123 HH peak 8.599833461089821e-14 local 5.800287328345786e-13 at 2
+probe_away_1_point_0.001_123 VV peak 5.213750869923556e-13 local 3.579365967246841e-12 at 2
+probe_away_1_point_0.005_123 1.445 ok
+operator [(312, 12, 28, False), (312, 12, 28, False)]
+probe_away_1_point_0.005_123 HH peak 8.599833461089821e-14 local 5.800287328345786e-13 at 2
+probe_away_1_point_0.005_123 VV peak 5.213750869923556e-13 local 3.579365967246841e-12 at 2
+probe_away_1_point_0.01_123 1.749 ok
+operator [(312, 12, 28, False), (312, 12, 28, False)]
+probe_away_1_point_0.01_123 HH peak 8.599833461089821e-14 local 5.800287328345786e-13 at 2
+probe_away_1_point_0.01_123 VV peak 5.213750869923556e-13 local 3.579365967246841e-12 at 2

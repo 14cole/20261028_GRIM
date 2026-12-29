@@ -1,0 +1,42 @@
+a.grim ['VV' 'HH'] [1.] roundtrip 0.0
+aa.grim ['VV' 'HH'] [1.] roundtrip 0.0
+cli rename 0 Wrote 2 file(s)
+copy a.grim box
+copy aa.grim box
+copy aaaa.grim box
+a.grim ['VV' 'HH'] [1.] roundtrip 0.0
+aa.grim ['VV' 'HH'] [1.] roundtrip 0.0
+cli rename 0 Wrote 2 file(s)
+in-place aa.grim box
+in-place aaaa.grim polygon
+a.grim ['VV' 'HH'] [1.] roundtrip 0.0
+aa.grim ['VV' 'HH'] [1.] roundtrip 0.0
+cli rename 0 Wrote 2 file(s)
+separate aa.grim box
+separate aaaa.grim polygon
+Q_1gap_OPN.grim ['VV' 'HH'] [1.] roundtrip 0.0
+Q_1gap_FRD.grim ['VV' 'HH'] [1.] roundtrip 0.0
+cli subtract 0 Wrote 1 file(s)
+subtract error 5.551115123125783e-17
+cli convert 0 Wrote 1 file(s)
+cli convert 0 Wrote 1 file(s)
+csv complex roundtrip error 4.594012029157012
+cli concat-freqs 0 Wrote 1 file(s)
+join ['VV' 'HH'] [1.   1.03] max difference 0.0
+box True
+ibc True
+random7 True
+random9 True
+bulk True
+back True
+backZ True
+nested True
+join True
+touch True
+thin True
+sheet1 True
+sheet2 True
+sheet3 True
+sheet4 True
+bundle verified True
+BundleError Bundle payload differs from its inventory: payload/BOR/0000_profile/bulk.csv.

@@ -1,0 +1,26 @@
+killed worker
+execution {'mode': 'parallel', 'workers': 2, 'maximum_active_workers': 2, 'cpu_budget': 4, 'memory_budget_gib': 12.591773986816406, 'peak_reserved_gib': 1.7233798503875732, 'interpreter_reservation_gib': 1.0, 'peak_reserved_scratch_bytes': 0, 'units_deferred_for_scratch': 0, 'units_lost_to_worker_failure': 2, 'units_deferred_for_memory': 0, 'memory_deferrals': [], 'computed_frequencies': 6, 'reused_frequencies': 0, 'persistent_solve_cache': False}
+kill acknowledged [1.03, 1.0, 1.01, 1.02, 1.04, 1.05] readable [1.0, 1.01, 1.02, 1.03, 1.04, 1.05]
+kill 1.0 field error 0.0
+kill 1.01 field error 0.0
+kill 1.02 field error 0.0
+kill 1.03 field error 0.0
+kill 1.04 field error 0.0
+kill 1.05 field error 0.0
+ended InterruptedError Solve canceled; no result was published.
+cancel acknowledged [1.04] readable [1.04]
+cancel 1.04 field error 0.0
+killed worker
+ended InterruptedError Solve canceled; no result was published.
+killcancel acknowledged [1.03] readable [1.03, 1.04]
+killcancel 1.03 field error 0.0
+killcancel 1.04 field error 0.0
+digest OSError [Errno 28] No space left on device
+after ENOSPC digest [1.0] ['.npz']
+payload OSError [Errno 28] No space left on device
+after ENOSPC payload [1.0] []
+export OSError [Errno 28] No space left on device
+after ENOSPC export [1.0, 1.03] ['.json', '.npz']
+cross-geometry copy []
+complete before retry [1.0, 1.03]
+after interrupted overwrite [1.03]

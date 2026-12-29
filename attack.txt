@@ -1,0 +1,118 @@
+probe_card_1_point_0_123 1.089 ok
+operator [(312, 2, 28, True), (312, 2, 28, True)]
+probe_card_1_point_1e-10_123 1.481 ok
+operator [(312, 2, 28, False), (312, 2, 28, False)]
+probe_card_1_point_1e-10_123 HH peak 8.528757831628606e-14 local 5.752349298521623e-13 at 2
+probe_card_1_point_1e-10_123 VV peak 5.200458728228145e-13 local 3.5702405907572715e-12 at 2
+probe_card_1_point_0.5_123 1.447 ok
+operator [(312, 2, 28, False), (312, 2, 28, False)]
+probe_card_1_point_0.5_123 HH peak 8.528757831628606e-14 local 5.752349298521623e-13 at 2
+probe_card_1_point_0.5_123 VV peak 5.200458728228145e-13 local 3.5702405907572715e-12 at 2
+probe_card_1_diagonal_0.5_123 1.688 ok
+operator [(312, 2, 28, False), (312, 2, 28, False)]
+probe_card_1_diagonal_0.5_123 HH peak 8.528757831628606e-14 local 5.752349298521623e-13 at 2
+probe_card_1_diagonal_0.5_123 VV peak 5.200458728228145e-13 local 3.5702405907572715e-12 at 2
+probe_card_1_block_0.001_123 1.562 ok
+operator [(312, 2, 28, False), (312, 2, 28, False)]
+probe_card_1_block_0.001_123 HH peak 8.528757831628606e-14 local 5.752349298521623e-13 at 2
+probe_card_1_block_0.001_123 VV peak 5.200458728228145e-13 local 3.5702405907572715e-12 at 2
+probe_card_2_point_0_123 1.123 ok
+operator [(623, 2, 60, True), (623, 2, 60, True)]
+probe_card_2_point_1e-10_123 1.061 ok
+operator [(623, 2, 60, True), (623, 2, 60, True)]
+probe_card_2_point_1e-10_123 HH peak 8.857770145988755e-14 local 6.748790716765184e-13 at 4
+probe_card_2_point_1e-10_123 VV peak 4.357195965511722e-12 local 9.246212681664343e-11 at 4
+probe_card_2_point_0.5_123 2.21 ok
+operator [(623, 2, 60, True), (623, 2, 60, True)]
+probe_card_2_point_0.5_123 HH peak 8.084831016932611e-14 local 5.452941401206419e-13 at 2
+probe_card_2_point_0.5_123 VV peak 6.162320467199696e-13 local 4.230113270968776e-12 at 2
+probe_card_2_diagonal_0.5_123 2.247 ok
+operator [(623, 2, 60, False), (623, 2, 60, False)]
+probe_card_2_diagonal_0.5_123 HH peak 8.084831016932611e-14 local 5.452941401206419e-13 at 2
+probe_card_2_diagonal_0.5_123 VV peak 6.162320467199696e-13 local 4.230113270968776e-12 at 2
+probe_card_2_block_0.001_123 0.526 The FMM operator changed before its inverse was built: near block of leaf 62.
+operator [(623, 2, 60, True)]
+probe_card_3_point_0_123 1.829 ok
+operator [(934, 2, 124, True), (934, 2, 124, True)]
+probe_card_3_point_1e-10_123 1.835 ok
+operator [(934, 2, 124, True), (934, 2, 124, True)]
+probe_card_3_point_1e-10_123 HH peak 5.009408850854264e-14 local 3.8339381680902123e-13 at 3
+probe_card_3_point_1e-10_123 VV peak 3.91540444305277e-12 local 8.310299605905581e-11 at 4
+probe_card_3_point_0.5_123 3.463 ok
+operator [(934, 2, 124, True), (934, 2, 124, True)]
+probe_card_3_point_0.5_123 HH peak 8.837549715271386e-14 local 5.960624459499134e-13 at 2
+probe_card_3_point_0.5_123 VV peak 6.58403257526424e-13 local 4.247406202823524e-12 at 4
+probe_card_3_diagonal_0.5_123 3.322 ok
+operator [(934, 2, 124, True), (934, 2, 124, True)]
+probe_card_3_diagonal_0.5_123 HH peak 8.837549715271386e-14 local 5.960624459499134e-13 at 2
+probe_card_3_diagonal_0.5_123 VV peak 6.58403257526424e-13 local 4.247406202823524e-12 at 4
+probe_card_3_block_0.001_123 0.826 The FMM operator changed before its inverse was built: near block of leaf 126.
+operator [(934, 2, 124, True)]
+probe_short_1_point_0_123 0.762 ok
+operator [(309, 4, 28, True), (309, 4, 28, True)]
+probe_short_1_point_1e-10_123 0.786 ok
+operator [(309, 4, 28, True), (309, 4, 28, True)]
+probe_short_1_point_1e-10_123 HH peak 2.6702750163528785e-13 local 2.028160889065567e-12 at 3
+probe_short_1_point_1e-10_123 VV peak 4.3071325310354384e-12 local 9.317724599234373e-11 at 4
+probe_short_1_point_0.5_123 1.525 ok
+operator [(309, 4, 28, True), (309, 4, 28, True)]
+probe_short_1_point_0.5_123 HH peak 1.2258186335117868e-13 local 8.267722820548024e-13 at 2
+probe_short_1_point_0.5_123 VV peak 1.284380281656416e-13 local 1.2369390045131604e-12 at 4
+probe_short_1_diagonal_0.5_123 1.464 ok
+operator [(309, 4, 28, True), (309, 4, 28, True)]
+probe_short_1_diagonal_0.5_123 HH peak 1.2258186335117868e-13 local 8.267722820548024e-13 at 2
+probe_short_1_diagonal_0.5_123 VV peak 1.284380281656416e-13 local 1.2369390045131604e-12 at 4
+probe_short_1_block_0.001_123 1.379 ok
+operator [(309, 4, 28, False), (309, 4, 28, False)]
+probe_short_1_block_0.001_123 HH peak 1.2258186335117868e-13 local 8.267722820548024e-13 at 2
+probe_short_1_block_0.001_123 VV peak 1.284380281656416e-13 local 1.2369390045131604e-12 at 4
+probe_away_1_point_0_123 0.644 ok
+operator [(312, 12, 28, True), (312, 12, 28, True)]
+probe_away_1_point_1e-10_123 1.38 ok
+operator [(312, 12, 28, False), (312, 12, 28, False)]
+probe_away_1_point_1e-10_123 HH peak 8.599833461089821e-14 local 5.800287328345786e-13 at 2
+probe_away_1_point_1e-10_123 VV peak 5.213750869923556e-13 local 3.579365967246841e-12 at 2
+probe_away_1_point_0.5_123 1.444 ok
+operator [(312, 12, 28, False), (312, 12, 28, False)]
+probe_away_1_point_0.5_123 HH peak 8.599833461089821e-14 local 5.800287328345786e-13 at 2
+probe_away_1_point_0.5_123 VV peak 5.213750869923556e-13 local 3.579365967246841e-12 at 2
+probe_away_1_diagonal_0.5_123 1.456 ok
+operator [(312, 12, 28, False), (312, 12, 28, False)]
+probe_away_1_diagonal_0.5_123 HH peak 8.599833461089821e-14 local 5.800287328345786e-13 at 2
+probe_away_1_diagonal_0.5_123 VV peak 5.213750869923556e-13 local 3.579365967246841e-12 at 2
+probe_away_1_block_0.001_123 1.491 ok
+operator [(312, 12, 28, False), (312, 12, 28, False)]
+probe_away_1_block_0.001_123 HH peak 8.599833461089821e-14 local 5.800287328345786e-13 at 2
+probe_away_1_block_0.001_123 VV peak 5.213750869923556e-13 local 3.579365967246841e-12 at 2
+probe_body_1_point_0_123 2.504 ok
+operator [(328, 328, 24, True), (328, 328, 24, True)]
+probe_body_1_point_1e-10_123 2.393 ok
+operator [(328, 328, 24, True), (328, 328, 24, True)]
+probe_body_1_point_1e-10_123 HH peak 0.0 local 0.0 at 0
+probe_body_1_point_1e-10_123 VV peak 0.0 local 0.0 at 0
+probe_body_1_point_0.5_123 2.363 ok
+operator [(328, 328, 24, True), (328, 328, 24, True)]
+probe_body_1_point_0.5_123 HH peak 0.0 local 0.0 at 0
+probe_body_1_point_0.5_123 VV peak 0.0 local 0.0 at 0
+probe_body_1_diagonal_0.5_123 2.38 ok
+operator [(328, 328, 24, True), (328, 328, 24, True)]
+probe_body_1_diagonal_0.5_123 HH peak 0.0 local 0.0 at 0
+probe_body_1_diagonal_0.5_123 VV peak 0.0 local 0.0 at 0
+probe_body_1_block_0.001_123 0.458 The FMM operator changed before its inverse was built: near block of leaf 30.
+operator [(328, 328, 24, True)]
+probe_film_1_point_0_123 2.777 ok
+operator [(436, 4, 60, True)]
+probe_film_1_point_1e-10_123 3.094 ok
+operator [(436, 4, 60, True)]
+probe_film_1_point_1e-10_123 HH peak 4.327954466100521e-13 local 3.519818184873641e-10 at 0
+probe_film_1_point_1e-10_123 VV peak 0.0 local 0.0 at 0
+probe_film_1_point_0.5_123 3.579 ok
+operator [(436, 4, 60, True)]
+probe_film_1_point_0.5_123 HH peak 1.3424493982074302e-14 local 1.6210684168575897e-13 at 4
+probe_film_1_point_0.5_123 VV peak 0.0 local 0.0 at 0
+probe_film_1_diagonal_0.5_123 5.31 ok
+operator [(436, 4, 60, False)]
+probe_film_1_diagonal_0.5_123 HH peak 1.3424493982074302e-14 local 1.6210684168575897e-13 at 4
+probe_film_1_diagonal_0.5_123 VV peak 0.0 local 0.0 at 0
+probe_film_1_block_0.001_123 4.512 The FMM operator changed before its inverse was built: near block of leaf 62.
+operator [(436, 4, 60, True)]

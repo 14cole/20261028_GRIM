@@ -1,0 +1,19 @@
+opened box.geo inches inches False False None
+solved box.geo meters meters True False True 1 frequency solved. Quality checks passed, mesh not checked.
+before [[-0.20028974+1.1499412j   5.01067349-0.5805375j  -0.20028974+1.1499412j
+   5.01067349-0.5805375j  -0.20028974+1.1499412j ]
+ [-3.64710456-1.47957476j -5.06248369+2.48156342j -3.64710456-1.47957476j
+  -5.06248369+2.48156342j -3.64710456-1.47957476j]]
+opened box.geo meters meters False True True The geometry changed after the last solve. Run the solver again to export.
+editing 0
+edit box.geo* meters meters False True True The geometry changed after the last solve. Run the solver again to export.
+export box.geo* meters meters False True True The geometry changed after the last solve. Run the solver again to export.
+solved box.geo* meters meters True False True 1 frequency solved. Quality checks passed, mesh not checked.
+after [[ 4.28717793-0.53500189j  2.85493297+1.13686892j  4.81111863-0.18029384j
+   3.11498107-0.45562911j  4.28717793-0.53500189j]
+ [-3.51271989+1.93133814j -3.56119642-0.18049053j -3.71066086+2.90608219j
+  -3.0684857 +2.13985373j -3.51271989+1.93133814j]]
+peak local 1.0769462733893571 1.1094658512385194
+changed units box.geo* inches inches True False True 1 frequency solved. Quality checks passed, mesh not checked.
+second edit box.geo* inches inches False True True The geometry changed after the last solve. Run the solver again to export.
+reopen inches inches 1.0 single

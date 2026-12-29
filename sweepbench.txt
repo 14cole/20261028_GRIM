@@ -1,0 +1,9 @@
+warm seconds 3.2073255430000245
+preparation0 seconds 2.43770721199985
+peak difference 0.0
+preparation1 seconds 3.020271864000051
+peak difference 0.0
+preparation2 seconds 3.0592665950000537
+peak difference 0.0
+preparation3 seconds 2.34950091099995
+peak difference 0.0

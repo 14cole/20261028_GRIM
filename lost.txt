@@ -1,0 +1,10 @@
+verified before parent rewrite [1.0, 1.03, 1.04, 1.05]
+previously saved [-3.59344356-1.09710763j -4.64953179+2.23138396j -3.55991113+0.41990593j]
+[Errno 28] disk full when opening second digest
+ENOSPC True verified after retry [1.03, 1.04, 1.05]
+1 GHz export remains 1
+verified before parent rewrite [1.0, 1.03, 1.04, 1.05]
+previously saved [-3.59344356-1.09710763j -4.64953179+2.23138396j -3.55991113+0.41990593j]
+parent result 2
+ENOSPC False verified after retry [1.0, 1.01, 1.02, 1.03, 1.04, 1.05]
+1 GHz export remains 1

@@ -1,0 +1,10 @@
+guardbefore 7.656 ok
+before wall including save 7.659837409999909 [] [1.36132394e-05+5.74761802e-07j] [4.66836202e-06-5.8031886e-07j]
+guardafter 7.533 ok
+after wall including save 7.540929354999889 [('HH', 60.0), ('VV', 60.0)] [1.36132394e-05+5.74761802e-07j] [4.66836202e-06-5.8031886e-07j]
+guardafter2 7.93 ok
+after2 wall including save 7.933470418999832 [('HH', 60.0), ('VV', 60.0)] [1.36132394e-05+5.74761802e-07j] [4.66836202e-06-5.8031886e-07j]
+guardbefore2 6.045 ok
+before2 wall including save 6.046995757000104 [] [1.36132394e-05+5.74761802e-07j] [4.66836202e-06-5.8031886e-07j]
+guard alone, average ms 0.766527424999822
+flat 96 per primitive []

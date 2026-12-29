@@ -1,0 +1,11 @@
+opened box.geo inches inches False False None
+solved box.geo meters meters True False True 1 frequency solved. Quality checks passed, mesh not checked.
+opened random7.geo meters meters True False False 1 frequency solved. Quality checks passed, mesh not checked.
+opened box.geo meters meters True False False 1 frequency solved. Quality checks passed, mesh not checked.
+editing 0
+edit box.geo* meters meters True False False 1 frequency solved. Quality checks passed, mesh not checked.
+solved box.geo* meters meters True False True 1 frequency solved. Quality checks passed, mesh not checked.
+editing 32
+edit box.geo* meters meters True False True 1 frequency solved. Quality checks passed, mesh not checked.
+changed units box.geo* inches inches True False True 1 frequency solved. Quality checks passed, mesh not checked.
+reopen inches inches 1.0 single

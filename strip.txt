@@ -1,0 +1,8 @@
+stripplain 0.644 ok
+plain VV (-0.21064971400969562+0.007074415059646828j) (0.0039847481894357065-9.481324130138944e-06j) 9.386482125421974 53.89317276256544 ['Geometry contains 2 dangling endpoint node(s).']
+stripinch 0.271 ok
+inch VV (-0.2106497139906009+0.007074415063595669j) (0.0039847481894357065-9.481324130138944e-06j) 9.386482124593519 53.893172757808806 ['Geometry contains 2 dangling endpoint node(s).']
+stripsurvey 0.19 Quality gate failed: condition_est_max=5.46098e+06 exceeds limit 1e+06
+stripchecked 0.221 Quality gate failed: condition_est_max=5.46098e+06 exceeds limit 1e+06
+stripbistatic 0.281 ok
+bistatic VV (-0.21064971400969718+0.007074415059652601j) (0.0039847481894357065-9.481324130138944e-06j) 11.353687740563545 75.35066782957234 ['Geometry contains 2 dangling endpoint node(s).']

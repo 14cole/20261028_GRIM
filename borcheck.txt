@@ -1,0 +1,16 @@
+bcflatNone0 3.085 Certified BoR mesh convergence failed: VV: RMS dB delta 2.115 exceeds limit 1; Max |dB| delta 3.87527 exceeds limit 3; RMS normalized complex-field delta 0.140443 exceeds limit 0.02; Max normalized complex-field delta 0.260477 exceeds limit 0.05; HH: RMS dB delta 2.73172 exceeds limit 1; Max |dB| delta 4.94579 exceeds limit 3; RMS normalized complex-field delta 0.243627 exceeds limit 0.02; Max normalized complex-field delta 0.453602 exceeds limit 0.05
+bcconeNone0 7.289 Certified BoR mesh convergence failed: VV: RMS dB delta 3.17893 exceeds limit 1; Max |dB| delta 6.20973 exceeds limit 3; RMS normalized complex-field delta 0.298529 exceeds limit 0.02; Max normalized complex-field delta 0.532993 exceeds limit 0.05; RMS phase delta 8.16813 deg exceeds limit 5 deg; HH: RMS dB delta 2.37461 exceeds limit 1; Max |dB| delta 4.01937 exceeds limit 3; RMS normalized complex-field delta 0.215476 exceeds limit 0.02; Max normalized complex-field delta 0.383918 exceeds limit 0.05
+bcflatNone-48 6.415 ok
+certificate True [] [0.00035058-2.59001615e-05j 0.00047715-2.77880941e-05j
+ 0.00096929-3.57824841e-05j 0.00156443-4.82049569e-05j
+ 0.00161054-4.93725186e-05j 0.00114629-3.90610351e-05j
+ 0.00035058-2.59000856e-05j]
+bcflat10 0.938 Azimuthal mode truncation did not reach two consecutive increments below mode_tol=1e-06 at or above the physical tail start m=1 before the cap m=1 (last relative increment 1.54). Increase n_modes or verify mode convergence before trusting this result. No RCS/amplitude result is returned for an unconverged modal truncation.
+bccone10 2.222 Azimuthal mode truncation did not reach two consecutive increments below mode_tol=1e-06 at or above the physical tail start m=1 before the cap m=1 (last relative increment 1.34). Increase n_modes or verify mode convergence before trusting this result. No RCS/amplitude result is returned for an unconverged modal truncation.
+bcflat1-48 1.735 Azimuthal mode truncation did not reach two consecutive increments below mode_tol=1e-06 at or above the physical tail start m=1 before the cap m=1 (last relative increment 1.13). Increase n_modes or verify mode convergence before trusting this result. No RCS/amplitude result is returned for an unconverged modal truncation.
+bsflat 2.06 ok
+['SURVEY MODE: solved on the base BoR mesh only. No mesh-convergence certificate exists for this field.']
+bscone 3.685 ok
+['SURVEY MODE: solved on the base BoR mesh only. No mesh-convergence certificate exists for this field.']
+coat0 3.604 ok
+coat-60 5.276 ok

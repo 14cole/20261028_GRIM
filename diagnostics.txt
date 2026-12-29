@@ -1,0 +1,18 @@
+diagboxsolve_monostatic_rcs_2d 0.409 ok
+true count 1 reported 1
+diagboxsolve_bistatic_rcs_2d 0.084 ok
+true count 1 reported 0
+diagboxsolve_bistatic_rcs_2d_certified 0.182 ok
+true count 1 reported 0
+diagboxsolve_bistatic_rcs_2d_survey 0.089 ok
+true count 1 reported 0
+diagnestedsolve_monostatic_rcs_2d 0.306 ok
+true count 2 reported 2
+diagnestedsolve_bistatic_rcs_2d 0.256 ok
+true count 2 reported 0
+diagnestedsolve_bistatic_rcs_2d_certified 0.527 ok
+true count 2 reported 0
+diagnestedsolve_bistatic_rcs_2d_survey 0.271 ok
+true count 2 reported 0
+diagshell1 0.005 Unsupported BoR material combination: TYPE 2 conductors can only mix with dielectric interfaces via the TYPE 2+3+4 partial-coating layout.
+diagshell1.3 0.003 Unsupported BoR material combination: TYPE 2 conductors can only mix with dielectric interfaces via the TYPE 2+3+4 partial-coating layout.

@@ -1,0 +1,29 @@
+opened box.geo inches inches False False None
+solved box.geo meters meters True False True 1 frequency solved. Quality checks passed, mesh not checked.
+before [[-0.20028974+1.1499412j   5.01067349-0.5805375j  -0.20028974+1.1499412j
+   5.01067349-0.5805375j  -0.20028974+1.1499412j ]
+ [-3.64710456-1.47957476j -5.06248369+2.48156342j -3.64710456-1.47957476j
+  -5.06248369+2.48156342j -3.64710456-1.47957476j]]
+opened random7.geo meters meters True False False 1 frequency solved. Quality checks passed, mesh not checked.
+replaced via Save box.geo meters meters True False False 1 frequency solved. Quality checks passed, mesh not checked.
+export box.geo meters meters True False False Saved from_ui.grim.
+from_ui.grim [-0.20028974+1.1499412j  -3.64710456-1.47957476j  5.01067349-0.5805375j
+ -5.06248369+2.48156342j] ./box.geo
+solved box.geo meters meters True False True 1 frequency solved. Quality checks passed, mesh not checked.
+after [[ 4.28736518-0.53262167j  2.85467003+1.13743023j  4.81007934-0.17981264j
+   3.1149773 -0.45521438j  4.28736518-0.53262167j]
+ [-3.51265179+1.93139262j -3.56129956-0.17999764j -3.71026947+2.90595053j
+  -3.06828152+2.14007497j -3.51265179+1.93139262j]]
+peak local 1.0769483310890426 1.109340697416641
+changed units box.geo inches inches True False True 1 frequency solved. Quality checks passed, mesh not checked.
+second edit box.geo* inches inches False True True The geometry changed after the last solve. Run the solver again to export.
+reopen inches inches 1.0 single
+dialog 'box.geo' has unsaved geometry or material changes. Save them before loading another geometry?
+opened half.geo inches inches False True False The geometry changed after the last solve. Run the solver again to export.
+half outline 0.042 × 0.13 m
+dialog This looks like the half outline of a round body. Choose BoR as the solver.
+
+The 2D solver says: Open TYPE 2 PEC/IBC contours are not supported for TE polarization: the available TE Robin MFIE is a closed-obstacle formulation and the geometry has 2 o
+solved half.geo meters meters False True False Solve failed: This looks like the half outline of a round body. Choose BoR as the solver.
+opened box.geo meters meters False True False Solve failed: This looks like the half outline of a round body. Choose BoR as the solver.
+canceled box.geo meters meters False True False Canceled after 1 of 40 frequencies.

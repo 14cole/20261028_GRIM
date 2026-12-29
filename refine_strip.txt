@@ -1,0 +1,12 @@
+survey0.4995 0.68 ok
+0.4995 99 262506.9211648668 (-0.006316632458579139+1.3176547126517944e-05j) 0.4505364852599923 2.5867881397434846 ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']
+survey0.5005 0.28 ok
+0.5005 99 291561.4928364685 (0.015406692110026187+1.1299837664520733e-06j) 0.498564774190272 2.8625460688828444 ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']
+survey0.499 0.36 ok
+0.499 99 134401.8005044774 (-0.0012920622209345377-2.278518207680678e-06j) 0.23075543694830603 1.324899196864689 ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']
+survey0.501 0.276 ok
+0.501 99 141982.40353002283 (0.009560807016110713-9.704070252967937e-06j) 0.24288766912383256 1.394557294104374 ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']
+survey0.498 0.259 ok
+0.498 99 67940.97726779939 (0.0013081443627816639-7.25201001101395e-06j) 0.1167610448625264 0.6703920679368364 ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']
+survey0.502 0.32 ok
+0.502 99 70165.4992356416 (0.006755758234352582-1.1255296028570145e-05j) 0.11994058736033779 0.6886476434390129 ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']

@@ -1,0 +1,22 @@
+FEM 0.003 [0.00399094-6.48242820e-06j 0.0228986 -5.04773734e-05j
+ 0.00943585-1.90800058e-05j] [-67.21268458 -52.03799231 -59.73854936]
+FEM 0.0015 [0.0039889 -9.49965530e-06j 0.0229015 -6.36131084e-05j
+ 0.00943463-2.67809277e-05j] [-67.21710533 -52.03687928 -59.73965736]
+FEM 0.001 [0.00398634-1.00649991e-05j 0.02290845-6.59355320e-05j
+ 0.00943277-2.75120309e-05j] [-67.22268493 -52.03424177 -59.74136759]
+slab-156Truesolve_monostatic_rcs_2d_survey 0.606 ok
+VV -156 [0.01540669+1.12998377e-06j 0.02186928-6.58758317e-05j
+ 0.01266211-2.07347681e-05j] [-55.48000347 -52.43746325 -57.18406155] peak [0.49851973 0.04536173 0.14096662] local [2.86486728 0.04536173 0.34235177] ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']
+slab-156Falsesolve_monostatic_rcs_2d_survey 0.266 ok
+VV -156 [0.01540669+1.12998387e-06j 0.02186928-6.58758317e-05j
+ 0.01266211-2.07347681e-05j] [-55.48000347 -52.43746325 -57.18406155] peak [0.49851973 0.04536173 0.14096662] local [2.86486728 0.04536173 0.34235177] ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']
+slab-156Truesolve_monostatic_rcs_2d_certified 0.732 Certified 2-D mesh convergence failed: RMS dB delta 6.34808 exceeds limit 1; Max |dB| delta 10.7229 exceeds limit 3; RMS normalized complex-field delta 0.300128 exceeds limit 0.02; Max normalized complex-field delta 0.498393 exceeds limit 0.05
+slab-64Truesolve_monostatic_rcs_2d_survey 0.134 ok
+VV -64 [0.00397242-1.03291196e-05j 0.02289669-6.70213859e-05j
+ 0.0094305 -2.88142754e-05j] [-67.25305253 -52.0386991  -59.74345762] peak [0.00060746 0.00051536 0.00011437] local [0.0034909  0.00051536 0.00027775] ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']
+slab-300Truesolve_monostatic_rcs_2d_survey 0.487 ok
+VV -300 [0.00398243-1.03374105e-05j 0.02289624-6.70213585e-05j
+ 0.00943448-2.88165875e-05j] [-67.23120386 -52.03887144 -59.73978969] peak [1.71027988e-04 5.35111804e-04 9.38818764e-05] local [0.00098285 0.00053511 0.000228  ] ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']
+slab-800Truesolve_monostatic_rcs_2d_survey 0.785 ok
+VV -800 [0.00400533-1.04198102e-05j 0.02291627-6.70495619e-05j
+ 0.00948188-2.89132849e-05j] [-67.18139481 -52.03127538 -59.69626652] peak [0.00082928 0.00034488 0.0021443 ] local [0.00476564 0.00034488 0.00520766] ['Geometry contains 2 dangling endpoint node(s).', 'SURVEY MODE: VV and HH were solved on the base mesh only; no mesh-convergence certificate exists for either channel.']

@@ -1,0 +1,6 @@
+test.grim ['VV' 'HH'] [1.] roundtrip 0.0
+cli convert 0 Wrote 1 file(s)
+cli convert 0 Wrote 1 file(s)
+raw_field physical
+max physical amplitude change 2.7336071744532853e-16
+max phase difference rad 4.657948779117643e-16
