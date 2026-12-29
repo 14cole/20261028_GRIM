@@ -71,7 +71,8 @@ controls or plots. File and View actions remain in the menu bar.
 
 **Compute** in Impedance and Off Angle only plots. **Export IBC CSV…** or
 **Export angle CSV…** above the plot writes the displayed run to a file. IBC Batch
-is itself an export and writes its files at once.
+is itself an export and writes its files at once. Results shows **Setup changed
+since this run** when the layers or settings no longer match the displayed run.
 
 Rarely needed settings are under **Advanced**, which is closed at first: tolerance
 cases and added frequency rows in Impedance, Off Angle and IBC Batch, the number of
@@ -116,7 +117,8 @@ five-column material file for GHOST. In integrated GRIM, **Export and attach to
 current GHOST geometry** accepts only a nominal PEC-backed IBC or nominal
 material export. GHOST must already have an active saved/loaded `.geo`; the
 handoff validates and copies the file beside that geometry, then you press
-**Save Geometry** to persist its reference. Off-angle, thickness, uncertainty,
+**Save Geometry** to persist its reference. When the layers, frequencies or backing
+have changed since the IBC was computed, GRIM asks before attaching it. Off-angle, thickness, uncertainty,
 and other analysis CSVs cannot be attached through this action. GRIM
 deliberately does not load any FREDDY CSV into its RCS dataset table.
 

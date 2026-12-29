@@ -708,8 +708,10 @@ class GridMetadataMixin:
         else:
             history_entry = (
                 f"Coherent operation used available complex samples ({operation_name}, "
-                f"{len(inputs)} inputs): missing convention metadata recorded as "
-                "unspecified; no convention values inferred"
+                f"{len(inputs)} inputs): "
+                + "missing convention metadata recorded as unspecified; " * bool(missing)
+                + "differing or unverified conventions recorded as declared; " * bool(advisories)
+                + "no convention values inferred"
             )
         prior_history = str(self.history or "").strip()
         history = (

@@ -44,6 +44,7 @@ class SweepResultsPanel(QWidget):
         self.result = None
         self.coating = None
         self.coating_context = ''
+        self.coating_setup = {}
         self.checked = set()
         self.selected = 0
         self.figure = self.canvas = None
@@ -52,7 +53,7 @@ class SweepResultsPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(10, 6, 10, 6)
         layout.setSpacing(5)
-        self.notice = QLabel()  # problems only, such as added rows that ran out
+        self.notice = QLabel()  # a changed setup, and problems such as added rows that ran out
         self.notice.setWordWrap(True)
         self.notice.setTextInteractionFlags(Qt.TextSelectableByMouse)
         layout.addWidget(self.notice)
@@ -399,8 +400,8 @@ class SweepResultsPanel(QWidget):
             lambda count: self.host.status_var.set(f'Exported {count:,} comparison rows: ' + ', '.join(str(p) for p in paths.values())),
             'Comparison export')
 
-    def set_coating(self, report, context):
-        self.coating, self.coating_context = report, context
+    def set_coating(self, report, context, setup):
+        self.coating, self.coating_context, self.coating_setup = report, context, setup
         if self.view.findText('Coating error vs angle') < 0:
             self.view.addItems(['Coating error vs angle', 'Coating error map'])
         self.view.setCurrentText('Coating error vs angle')
@@ -449,9 +450,7 @@ class SweepResultsPanel(QWidget):
         self.bound.setEnabled(has_bounds and not coating and view not in (*NOMINAL_VIEWS, 'Tolerance envelope'))
         self.sync_actions()
         context = self.coating_context if coating else self.result.context if self.result else ''
-        notice = '' if coating or self.result is None else self.result.notice
-        self.notice.setText(notice)
-        self.notice.setVisible(bool(notice))
+        self.show_notice()
         self.figure.clear()
         colors = self.host._colors
         self.figure.patch.set_facecolor(colors['plot_bg'])
@@ -484,6 +483,18 @@ class SweepResultsPanel(QWidget):
         self.selection_readout.setText(selection)
         self.toolbar.update()
         self.canvas.draw_idle()
+
+    def show_notice(self):
+        coating = self.view.currentText().startswith('Coating')
+        lines = []
+        if (self.coating if coating else self.result) is not None:
+            setup = self.coating_setup if coating else self.result.setup
+            if setup and self.host._setup_changed(self.mode, setup):
+                lines.append('Setup changed since this run.')
+            if not coating and self.result.notice:
+                lines.append(self.result.notice)
+        self.notice.setText('\n'.join(lines))
+        self.notice.setVisible(bool(lines))
 
     def message(self, ax, text):
         ax.set_xticks([])

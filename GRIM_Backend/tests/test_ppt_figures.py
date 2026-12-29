@@ -1,4 +1,4 @@
-"""Check in the real window that a copied figure carries the name of the plot it shows."""
+"""Check in the real window that a copied figure carries the name of the plot it shows and knows its datasets."""
 import os
 from pathlib import Path
 import tempfile
@@ -8,7 +8,7 @@ import unittest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
-from PySide6.QtCore import QItemSelectionModel, QSettings
+from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
 from PySide6.QtWidgets import QApplication
 
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -23,16 +23,17 @@ LABELS = {"delta_map": "Delta Map", "waterfall": "Waterfall", "frequency": "Freq
           "sector_stats": "Sector Statistics", "compare": "Compare"}
 
 
-def dataset(seed):
-    azimuth, frequency = np.linspace(-30.0, 30.0, 31), np.linspace(8.0, 12.0, 16)
+def dataset(seed, polarizations=("VV",), start=8.0):
+    azimuth, frequency = np.linspace(-30.0, 30.0, 31), np.linspace(start, start + 4.0, 16)
     x, y = np.random.default_rng(seed).uniform(-0.5, 0.5, (2, 4))
     angle, wave = np.deg2rad(azimuth)[:, None, None], 4 * np.pi * frequency[None, :, None] / 0.3
     field = np.exp(-1j * wave * (x * np.cos(angle) + y * np.sin(angle))).sum(axis=2)
-    return RcsGrid(azimuth, [0.0, 5.0], frequency, ["VV"], rcs=np.stack([field, field], axis=1)[..., None],
+    field = np.stack([field, field], axis=1)[..., None] * np.linspace(1.0, 0.5, len(polarizations))
+    return RcsGrid(azimuth, [0.0, 5.0], frequency, list(polarizations), rcs=field,
                    units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
 
 
-class CopiedFigureTests(unittest.TestCase):
+class FigureCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
@@ -94,6 +95,8 @@ class CopiedFigureTests(unittest.TestCase):
         self.assertEqual(len(self.report.deck_sections()), before)
         return self.report.last_error
 
+
+class CopiedFigureTests(FigureCase):
     def test_refused_plot_does_not_rename_the_picture(self):
         refused = {"waterfall": dict(elevations=[]), "compare": dict(elevations=[0], frequencies=[3])}
         for mode, selection in refused.items():
@@ -151,6 +154,189 @@ class CopiedFigureTests(unittest.TestCase):
         self.window._plot_waterfall()
         self.settle()
         self.assertIn("Waterfall, was not drawn", self.copied())
+
+
+class FigureDatasetTests(FigureCase):
+    """A figure in the deck is marked once a dataset it shows changes, and only then."""
+
+    def setUp(self):
+        super().setUp()
+        self.window._add_dataset_row(dataset(2), "D2", "", file_name="D2.grim")
+        self.window._plot_async_threshold = 10 ** 9
+        self.prepared = set()     # What was drawn after it was prepared in the background.
+
+    def hold(self, on):
+        self.window.btn_hold.setChecked(on)
+
+    def replace(self, row, grid):
+        """Put other data under the name of a row, and return the old."""
+        item = self.window.table.item(row, 0)
+        old = item.data(Qt.UserRole)
+        item.setData(Qt.UserRole, grid)
+        return old
+
+    def is_marked(self):
+        deck = self.report.deck_list
+        marked = "(data changed since drawn)" in deck.item(deck.count() - 1).text()
+        section = self.report.deck_sections()[-1]
+        self.assertEqual(marked, any(section.label in warning and "Draw it again" in warning
+                                     for warning in self.report._deck_warnings()))
+        return marked
+
+    def shown(self, canvas="plotting"):
+        """Add the canvas to the deck, and return the rows whose new data or new name mark it."""
+        self.copied(canvas)
+        self.assertFalse(self.is_marked())
+        found = {"data": [], "name": []}
+        for row in range(self.window.table.rowCount()):
+            old = self.replace(row, dataset(9))
+            if self.is_marked():
+                found["data"].append(row)
+            self.replace(row, old)
+            item = self.window.table.item(row, 0)
+            name = item.text()
+            item.setText("Renamed")
+            if self.is_marked():
+                found["name"].append(row)
+            item.setText(name)
+            self.assertFalse(self.is_marked())
+        self.assertEqual(found["data"], found["name"])
+        self.empty_deck()
+        return found["data"]
+
+    def empty_deck(self):
+        self.report.deck_list.selectAll()
+        self.report.remove_selected_sections()
+
+    def marked_when_added(self, canvas="plotting"):
+        self.copied(canvas)
+        marked = self.is_marked()
+        self.empty_deck()
+        return marked
+
+    def draw(self, mode, *rows):
+        self.choose(*rows, elevations=None if mode == "elevation_sweep" else [0],
+                    frequencies=[3] if mode in ("azimuth_rect", "azimuth_polar", "compare", "elevation_sweep")
+                    else None)
+        self.window._render_plot_mode(mode)
+        if self.window._ordinary_plot_pending:
+            self.prepared.add(mode)
+        self.settle()
+
+    def test_every_plot_type_with_two_datasets(self):
+        self.canvas.analysis_controls._sector_boxes = BOXES
+        for threshold in (10 ** 9, 1):
+            for mode in ("azimuth_rect", *LABELS):
+                with self.subTest(mode=mode, threshold=threshold):
+                    self.window._clear_plot()
+                    self.window._plot_async_threshold = threshold
+                    self.draw(mode, 0, 2)
+                    self.assertEqual(self.shown(), [0, 2])
+                    if threshold > 1 and mode in ("azimuth_rect", "azimuth_polar", "waterfall"):
+                        self.draw(mode, 1)
+                        self.assertEqual(self.shown(), [1])
+            background = {"waterfall", "frequency", "cdf", "az_vs_range"}
+            self.assertEqual(self.prepared & background, background if threshold == 1 else set())
+
+    def test_hold_and_curves_taken_off_the_canvas(self):
+        for band in (False, True):
+            with self.subTest(band=band):
+                self.window._clear_plot()
+                self.hold(False)
+                self.window.btn_pbp.setChecked(band)
+                self.draw("frequency", 0)
+                self.hold(True)
+                self.draw("frequency", 2)
+                self.assertEqual(self.shown(), [0, 2])
+                self.window._show_plot_workspace("plotting")
+                key = self.canvas.plot_ax.collections[0]._grim_dataset_key if band else \
+                    self.window._dataset_plot_key(self.window.table.item(0, 0).data(Qt.UserRole))
+                self.assertTrue(self.window._remove_plot_dataset(key))
+                self.assertEqual(self.shown(), [2])
+
+    def test_hold_draws_new_data_in_place_of_the_old(self):
+        self.draw("azimuth_rect", 0)
+        self.hold(True)
+        self.draw("azimuth_rect", 1)
+        self.replace(0, dataset(5))
+        self.assertTrue(self.marked_when_added())
+        self.draw("azimuth_rect", 0)
+        self.assertEqual(self.shown(), [0, 1])
+
+    def test_data_changed_before_the_figure_is_added(self):
+        """The section is marked at once, and no longer after the plot is drawn again."""
+        def replaced(): self.replace(0, dataset(5))
+        def renamed(): self.window.table.item(0, 0).setText("Other")
+        def removed():
+            self.choose(0)
+            self.window._delete_selected_datasets()
+        self.window.btn_auto_plot.setChecked(False)
+        for change in (replaced, renamed, removed):
+            with self.subTest(change=change.__name__):
+                self.draw("azimuth_rect", 0)
+                change()
+                self.assertTrue(self.marked_when_added())
+                self.draw("azimuth_rect", 0)
+                self.assertFalse(self.marked_when_added())
+        self.window.table.item(0, 0).setText(" ")
+        self.draw("azimuth_rect", 0)
+        self.assertFalse(self.marked_when_added())
+
+    def test_datasets_that_were_left_out_do_not_count(self):
+        self.window._add_dataset_row(dataset(3, start=2.0), "Other band", "", file_name="other.grim")
+        for mode in ("azimuth_rect", "waterfall"):
+            with self.subTest(mode=mode):
+                self.choose(0, 3, elevations=[0], frequencies=[3] if mode == "azimuth_rect" else None)
+                self.window._render_plot_mode(mode)
+                self.settle()
+                self.assertEqual(self.shown(), [0])
+
+    def test_isar_images(self):
+        for composite in (False, True):
+            for rows in ((0,), (0, 2)):
+                with self.subTest(composite=composite, rows=rows):
+                    self.choose(*rows, elevations=[0], tab="isar")
+                    if composite:
+                        self.window._plot_isar_composite()
+                    else:
+                        self.window._plot_isar_image(composite=False)
+                    self.settle()
+                    self.assertEqual(self.shown("isar"), list(rows))
+
+    def test_phase_polarization_and_measure_views(self):
+        for row in (0, 2):
+            self.replace(row, dataset(row, ("HH", "HV", "VH", "VV")))
+        self.choose(0, 2, elevations=[0], frequencies=[3])
+        panel = self.window._show_engineering_tool()
+        both = {"residual", "iq_compare", "iq_difference", "iq_repeat"}
+        views = [("phase", panel.phase_view, panel.phase_view.itemData(index)) for index in range(panel.phase_view.count())]
+        views += [("polarization", panel.pol_view, panel.pol_view.itemData(index)) for index in range(panel.pol_view.count())]
+        for tab, combo, view in views:
+            with self.subTest(tab=tab, view=view):
+                self.window._show_plot_workspace("plotting")
+                combo.setCurrentIndex(combo.findData(view))
+                panel.axis_combo.setCurrentIndex(panel.axis_combo.findData("frequency"))
+                panel.render_plot_mode(tab)
+                self.settle()
+                self.assertEqual(self.shown(), [0, 2] if view in both else [0])
+        self.window._show_plot_workspace("plotting")
+        panel.render_plot_mode("measure")
+        self.settle()
+        self.assertEqual(self.shown(), [0])
+
+    def test_phase_views_with_hold(self):
+        for view in ("phase", "iq"):
+            with self.subTest(view=view):
+                self.hold(False)
+                self.choose(0, elevations=[0], frequencies=[3])
+                panel = self.window._show_engineering_tool()
+                panel.phase_view.setCurrentIndex(panel.phase_view.findData(view))
+                panel.render_plot_mode("phase")
+                self.hold(True)
+                self.choose(2, elevations=[0], frequencies=[3])
+                panel.render_plot_mode("phase")
+                self.settle()
+                self.assertEqual(self.shown(), [0, 2])
 
 
 if __name__ == "__main__":

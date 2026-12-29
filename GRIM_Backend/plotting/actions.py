@@ -80,12 +80,23 @@ class _PbpBands:
 
     def __init__(self, owner, datasets):
         self._owner = owner
-        self._names = {owner._dataset_plot_key(dataset): name for name, dataset in datasets}
+        self._datasets = {owner._dataset_plot_key(dataset): (name, dataset) for name, dataset in datasets}
         self._envelopes = {}
+        self._cuts = {}
         self._db_quantities = {}
 
-    def update(self, dataset, values, *, polarization=None) -> None:
-        identity = (self._owner._dataset_plot_key(dataset), str(polarization or ""))
+    def _identity(self, dataset, selection):
+        """The dataset and the polarization of a band; keeps the coordinates that it is made of."""
+        azimuths, elevations, frequencies, polarizations = selection
+        identity = (self._owner._dataset_plot_key(dataset), str(dataset.polarizations[polarizations[0]]))
+        if identity not in self._cuts:
+            self._cuts[identity] = tuple(
+                tuple(np.asarray(axis)[indices].tolist()) for axis, indices in (
+                    (dataset.azimuths, azimuths), (dataset.elevations, elevations), (dataset.frequencies, frequencies)))
+        return identity
+
+    def update(self, dataset, values, selection) -> None:
+        identity = self._identity(dataset, selection)
         envelope = self._envelopes.get(identity)
         if envelope is None:
             envelope = self._envelopes[identity] = self._owner._new_pbp_envelope()
@@ -98,19 +109,38 @@ class _PbpBands:
     def accept_prepared(self, plan, envelope):
         """Adopt already reduced worker data without retaining every trace."""
         dataset = plan.dataset
-        identity = (self._owner._dataset_plot_key(dataset), str(dataset.polarizations[plan.selection[3][0]]))
+        identity = self._identity(dataset, plan.selection)
         self._envelopes[identity] = envelope
         if self._owner._native_db_overlay_enabled():
             self._db_quantities.setdefault(identity, set()).add(self._owner._native_db_quantity(dataset))
 
-    def _band_key(self):
-        """A held render is a new plot item, even for the same dataset/cuts."""
-        if not self._owner._plot_item_artists(PBP_BAND_KEY):
+    def _band_key(self, taken):
+        """A held band of other cuts is a plot item of its own, even for the same dataset."""
+        if PBP_BAND_KEY not in taken and not self._owner._plot_item_artists(PBP_BAND_KEY):
             return PBP_BAND_KEY
         return pbp_band_key(uuid4().hex)
 
+    def _remove_repeated(self, description):
+        """Take out the held bands that are drawn again now, as is done with curves.
+
+        Returns the key and the color of each, and what tells every band of this render from others.
+        """
+        owner, replaced, traces = self._owner, {}, {}
+        signature = getattr(owner.plot_figure, "_grim_line_plot_signature", None)
+        for identity, envelope in self._envelopes.items():
+            if envelope.lower is None:
+                continue
+            trace = traces[identity] = ("pbp", identity, signature, self._cuts[identity], description)
+            for line in owner.plot_ax.lines:
+                if getattr(line, "_grim_pbp_trace", None) == trace:
+                    replaced[identity] = line._grim_dataset_key, line._grim_base_style["color"]
+                    owner._remove_plot_item_artists(line._grim_dataset_key)
+                    break
+        return replaced, traces
+
     def draw(self, x_values, description: str, *, polar: bool, to_plot_x=None, break_before=()) -> None:
         owner = self._owner
+        replaced, traces = self._remove_repeated(description)
         held_keys = {
             artist._grim_dataset_key
             for artist in (*owner.plot_ax.lines, *owner.plot_ax.collections)
@@ -154,11 +184,14 @@ class _PbpBands:
             )
             if to_plot_x is not None:
                 x_display = to_plot_x(x_display)
-            name = self._names[identity[0]]
+            name, dataset = self._datasets[identity[0]]
             band_description = description.removeprefix(f"Pol {identity[1]}, ")
             label = f"PBP {name} | Pol {identity[1]}, {band_description}"
             color = owner._slider_curve_color(owner.plot_ax) or owner.plot_ax._get_lines.get_next_color()
-            key = self._band_key()
+            key, held_color = replaced.get(identity) or (
+                self._band_key({key for key, _color in replaced.values()}), color)
+            if getattr(owner, "_slider_request", None) is not None:
+                color = held_color      # The slider is at the place of a held band, which keeps its color.
             if zero_notice is not None:
                 zero_notice._grim_dataset_key = key
             owner._plot_pbp_band(
@@ -166,8 +199,10 @@ class _PbpBands:
                 key=key, color=color, heatmap=heatmap, native_edges=native_edges,
             )
             for artist in owner._plot_item_artists(key):
+                artist._grim_pbp_trace = traces[identity]
                 artist._grim_pbp_identity = identity
                 artist._grim_pbp_count = np.asarray(density)
+                owner._mark_datasets(artist, dataset)
                 owner._tag_native_db_artist(artist, self._db_quantities.get(identity, set()))
 
 

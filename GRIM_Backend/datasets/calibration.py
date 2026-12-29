@@ -8,6 +8,7 @@ import re
 import numpy as np
 
 from GRIM_Backend.datasets.cross_pol import basis_v_direction, inputs_with_opposite_v
+from GRIM_Backend.datasets.phase_centers import record_phase_centers
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 from GRIM_Backend.datasets.result_storage import allocate_result
 
@@ -327,6 +328,9 @@ class GridCalibrationMixin:
                 ("the DUT", f"'{measured_label or 'measured calibration'}'",
                  f"'{exact_label or 'exact reference'}'"),
             )
+        # The result has the phase center of the exact reference, wherever that is.
+        record_phase_centers((self, measured_calibration),
+                             ("the DUT", f"'{measured_label or 'measured calibration'}'"))
         # Calibrate reference tiles first, then stream the DUT into its final
         # storage. Singleton angular reference axes broadcast as views, never
         # as a full-size correction or DUT field in RAM.

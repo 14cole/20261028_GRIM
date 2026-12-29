@@ -118,7 +118,7 @@ def render(self) -> None:
         for plan, (x_values, display, label, trace_key) in result.items:
             dataset, selection = plan.dataset, plan.selection
             if bands is not None:
-                bands.update(dataset, display, polarization=dataset.polarizations[selection[3][0]])
+                bands.update(dataset, display, selection)
             else:
                 line_breaks = common.selection_breaks(reference, dataset, "frequency", selection[2], freq_values)
                 self._plot_bounded_line(self.plot_ax, x_values, display, label=label,

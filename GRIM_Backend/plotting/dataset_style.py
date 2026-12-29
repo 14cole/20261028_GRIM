@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import weakref
+
 from matplotlib import patheffects
 from matplotlib.backend_bases import MouseEvent
 from matplotlib.colors import to_hex
@@ -57,8 +59,25 @@ class DatasetPlotStyleMixin:
         # GUI row IDs survive renaming, sorting, and edits to dataset values.
         return reference.dataset_id if reference is not None else id(dataset)
 
+    def _dataset_mark(self, dataset) -> tuple[str, str, weakref.ref]:
+        """Which dataset a plot shows: its row ID, its name, and its data as they are now.
+
+        Data that are no longer in the table have an ID that no row has.
+        """
+        reference_for = getattr(self, "_python_reference_for_dataset", None)
+        reference = reference_for(dataset) if callable(reference_for) else None
+        if reference is None:
+            return "", "", weakref.ref(dataset)
+        return reference.dataset_id, reference.name.strip(), weakref.ref(dataset)
+
+    def _mark_datasets(self, artist, *datasets) -> None:
+        """Keep with a curve, an image, or axes the datasets that are drawn there. PPT decks read this."""
+        artist._grim_datasets = tuple(self._dataset_mark(dataset) for dataset in datasets)
+
     def _register_dataset_line(self, line, dataset) -> None:
-        self._register_plot_line(line, self._dataset_plot_key(dataset))
+        mark = self._dataset_mark(dataset)
+        self._register_plot_line(line, mark[0] or id(dataset))
+        line._grim_datasets = (mark,)
 
     def _register_plot_line(self, line, key) -> None:
         line._grim_dataset_key = key

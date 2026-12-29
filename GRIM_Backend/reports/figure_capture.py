@@ -64,6 +64,16 @@ class PlotFigureSource:
             image_png=_render(context, window.application_palette),
         )
 
+    def datasets(self, key):
+        """Return ``(row ID, name, weak reference to the data)`` of what a canvas shows, as it was drawn.
+
+        Each curve and image, or its axes, knows its datasets, also after Hold and removed curves.
+        """
+        return tuple(
+            mark for axes in self._window._plot_contexts[key].plot_figure.axes
+            for artist in (axes, *axes.lines, *axes.collections, *axes.images)
+            for mark in getattr(artist, "_grim_datasets", ()))
+
 
 def _mode_label(mode):
     known = PLOT_MODES.get(str(mode))

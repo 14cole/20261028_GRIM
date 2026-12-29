@@ -39,6 +39,12 @@ def slider_axis_error(mode, axis):
     return None
 
 
+def _trace_key(artist):
+    """What tells the curve or the band of an artist from others, or None."""
+    key = getattr(artist, "_grim_trace_key", None)
+    return getattr(artist, "_grim_pbp_trace", None) if key is None else key
+
+
 class PlotSliderMixin:
     def _slider_list(self, axis: str):
         return {
@@ -302,7 +308,7 @@ class PlotSliderMixin:
 
         It holds the artists themselves, because a new one can get the id of one that was removed.
         """
-        return {artist: getattr(artist, "_grim_trace_key", None)
+        return {artist: _trace_key(artist)
                 for ax in self.plot_figure.axes for artist in (*ax.lines, *ax.collections)}
 
     def _tag_plot_slider_artists(self, before) -> None:
@@ -313,5 +319,5 @@ class PlotSliderMixin:
         for ax in self.plot_figure.axes:
             for artist in (*ax.lines, *ax.collections):
                 key = getattr(artist, "_grim_dataset_key", None)
-                if artist not in before and key is not None and getattr(artist, "_grim_trace_key", None) not in held:
+                if artist not in before and key is not None and _trace_key(artist) not in held:
                     artist._grim_slider_trace = True

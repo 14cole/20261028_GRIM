@@ -388,8 +388,9 @@ bounding that dataset's selected cuts. To plot percentile datasets, first use
 then select those results and enable PBP. PBP does not calculate an additional
 percentile. Bands follow the normal plot color sequence
 (blue first) with transparent fills. With Hold enabled, each Plot adds new
-bands in the next colors and preserves the existing bands, including repeat
-plots of the same dataset. Turn off Hold or Clear to start again. Each band
+bands in the next colors and preserves the existing bands. A band of the same
+dataset, polarization and cuts replaces the one that is there, as with curves.
+Turn off Hold or Clear to start again. Each band
 has its own legend entry and can be removed independently. Heatmap fills
 remain available for a single band in the PBP Fill Mode menu.
 
@@ -1020,6 +1021,15 @@ or Xpatch file, is never changed either: beside a conic file the status line ask
 you to check the sign of its VH/HV. This also applies to SENTRi data saved as
 `.grim` before GRIM recorded the basis; import the SENTRi table again to correct it.
 
+A field that **Phase Center** moved adds up with an unmoved one at another phase.
+**Coherent +**, **−** and **÷**, **Support Ref -**, Join and Merge therefore name in
+the status line which files were moved, by how much, and which were not. So does
+**Range Cal** when the DUT and the measured calibration differ. The samples stay as
+they are, because a move can also bring two files to one origin. Files that were
+moved alike, powers, and a merge that takes the phase from only one of them need no
+such check. The result's history records it, and a script gets the same words as a
+warning.
+
 Files also store their channels in different orders, such as VV, HH, VH, HV and
 VV, HV, VH, HH. **Coherent +**, **−** and **÷**, **Support Ref -**, **Incoherent +**
 and **−** and **Δ dB** match them by name, and the result has the order of the first
@@ -1274,10 +1284,9 @@ HH plots in the same report instead of requiring a second export:
   retains the
   choice, and the plot title identifies the method. Stored coordinates are
   matched without angular or frequency interpolation.
-- **CDF — across azimuth** and **Exceedance — across azimuth**: one panel per
-  checked frequency and polarization, at the selected elevation, in the same
-  3×2 layout. CDF shows the percentage of samples at or below each RCS level;
-  exceedance shows the percentage at or above it. Both use empirical steps
+- **Exceedance — across azimuth**: one panel per checked frequency and
+  polarization, at the selected elevation, in the same 3×2 layout. It shows the
+  percentage of samples at or above each RCS level, with empirical steps
   and a fixed 0–100% probability axis. Overlays use exact common azimuth
   directions with equal sample weights. A direction stored twice follows the
   [azimuth rule](#azimuth-ranges-and-the-seam).
@@ -1350,8 +1359,10 @@ one, so GRIM asks for it to be drawn first instead of copying the wrong plot.
 **Preview deck** shows every section, and both exports write what the preview
 shows. **Build Preview** returns to the current settings without changing the
 deck. Sections are finished slides: each keeps the data, title, and vertical
-scale it was added with, and is marked if its datasets later change. Recipes
-store the current settings, not the deck, and closing GRIM discards it.
+scale it was added with, and is marked if its datasets later change. A figure
+is marked if they changed after it was drawn, so draw it again in the Plotting
+tab before adding it again. Recipes store the current settings, not the deck,
+and closing GRIM discards it.
 
 **Build Preview** renders the real 16:9 slide geometry used by export. Review
 pages with Previous/Next, choose either a fresh blank deck or a widescreen 16:9

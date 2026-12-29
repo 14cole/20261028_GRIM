@@ -5,6 +5,7 @@ import numpy as np
 from PySide6.QtWidgets import QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QPlainTextEdit, QRadioButton, QSpinBox, QVBoxLayout
 from GRIM_Backend.datasets.cross_pol import left_out_channels
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.ui.theme import style_figure
 
 
 _FREQUENCY_TO_HZ = {
@@ -1683,6 +1684,8 @@ class TimeGateDialog(QDialog):
         self._canvas = FigureCanvasQTAgg(self._figure)
         self._canvas.setMinimumHeight(240)
         self._axes = self._figure.add_subplot(111)
+        self._palette = getattr(parent, "application_palette", None)
+        self._style_preview()
         layout.addWidget(self._canvas, 1)
         self.preview_status = QLabel("")
         self.preview_status.setWordWrap(True)
@@ -1818,6 +1821,10 @@ class TimeGateDialog(QDialog):
             except (ValueError, MemoryError, OSError) as exc:
                 publish(None, exc)
 
+    def _style_preview(self):
+        if self._palette is not None:
+            style_figure(self._figure, self._palette)
+
     def _publish_preview(self, ranges, before, after, params, gate_error):
         ax = self._axes
         ax.clear()
@@ -1838,6 +1845,7 @@ class TimeGateDialog(QDialog):
         ax.set_ylabel("Relative level (dB)")
         ax.grid(True, alpha=0.3)
         ax.legend(loc="upper right", fontsize=8)
+        self._style_preview()
         self._figure.tight_layout()
         self.preview_status.setText(
             gate_error[:1].upper() + gate_error[1:] + "." if gate_error
