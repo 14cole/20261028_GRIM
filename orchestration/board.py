@@ -117,7 +117,7 @@ def parse(body):
     """Return the kind of comment and its fields. A field may run over several lines."""
     lines = [x.rstrip() for x in body.split('\n---')[0].splitlines() if not x.strip().startswith('```')]
     words = [x.strip(' *#`') for x in lines if x.strip()]
-    kind = words[0].split()[0].upper().strip(':') if words and words[0] else ''
+    kind = words[0].split()[0].upper().strip(':,') if words and words[0] else ''
     kind = {'REVISION': 'REVISE', 'REVISED': 'REVISE'}.get(kind, kind)
     found, key = {}, None
     # All on the first line: REVISED UPD-125, commit `7a3c5724` on `claude/a-branch`, on top of `9d51bf33`.
@@ -125,7 +125,7 @@ def parse(body):
     if short:
         found = {'Commit': f'`{short[1]}`', 'Branch': short[2]}
     for line in lines[1:] if words else []:
-        match = re.match(r'\s*\**(' + '|'.join(map(re.escape, KEYS)) + r')s?\**\s*(?:, on top of [^:]*)?:\**\s*(.*)', line)
+        match = re.match(r'\s*(?:[-*] )?\**(' + '|'.join(map(re.escape, KEYS)) + r')s?\**\s*(?:, on top of [^:]*)?:\**\s*(.*)', line)
         if match:
             key = match.group(1)
             found[key] = match.group(2)
