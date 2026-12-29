@@ -32,7 +32,7 @@ What you will notice:
 
 Earlier changes: [what stood here before 2026-12-28](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-29 17:44 UTC.
+Last updated 2026-12-29 17:54 UTC.
 
 ## Submissions
 
@@ -146,17 +146,20 @@ None.
 - **Plotting:** both corrections, of the levels in ISAR images and of Mask Cut (answered in the Plotting session, 2026-12-28). These are UPD-179 and 180.
 - **PO Solver:** thin rounded edges, such as the front edges of fins and wings, count as edges, however finely they are meshed. Before that goes into `main`, a whole finned rocket is compared with a full-wave solution (answered in the orchestrator session, 2026-12-29).
 - **All tabs:** until 13:00 UTC on 2026-12-29 the tab sessions fix confirmed faults and ten small known flaws without asking each time. Faults only, nothing new in the windows (answered in the orchestrator session, 2026-12-29).
+- **All tabs:** the tab sessions go on fixing confirmed faults without asking each time (answered in the orchestrator session, 2026-12-29). Next: PO Solver, joints of touching solids that count as edges, and round bodies whose axis lies beside the origin; ISAR, sweeps stored with rounded steps; Range Cal, time conventions that GRIM doesn't recognize; Plotting, a large plot that is dropped when another tab is opened; and [smaller ones](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/fifth_round/tabs.md).
+- **Four small additions** (answered in the orchestrator session, 2026-12-29): a line on Assembly's Results page when the vehicle has changed since the build; a question before GRIM closes with an unsaved PPT deck; a notice on FREDDY's Inverse Design and Material Mix when the setup or a material file has changed since the search; ISAR samples weighted by their spacing.
+- **PO Solver, thin fins and wings:** the two extras (one edge instead of two at a square-cut rear, the crease of a shallow bevel) are left out. A remedy for VV near the plane of thin wings is tried on a finned rocket against full wave, and the owner sees the result before anything is built (answered in the orchestrator session, 2026-12-29).
 
 ## Enrolled sessions
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | All its updates are in `main`, the last ones UPD-203 and 204. |
-| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`, the last one UPD-220. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | UPD-215 and 217 are in `main`. The edge rule, UPD-212, is corrected and in review. Now: bodies of several solids, UPD-216 ([what was found](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-216/README.md)). |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | All its updates are in `main`, the last one UPD-211. |
-| FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`, the last one UPD-221. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates are in `main`, the last ones UPD-218 and 219. |
+| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`, the last one UPD-220. Next: a question before GRIM closes with an unsaved deck. |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | UPD-215 and 217 are in `main`. Now: tiny fillets in the edge rule, UPD-212, and bodies of several solids, UPD-216 ([what was found](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-216/README.md)). Next: joints that count as edges, bodies beside the origin, and a trial for thin wings. |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | All its updates are in `main`, the last one UPD-211. Next: a line on Results when the vehicle has changed since the build. |
+| FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`, the last one UPD-221. Now: Verify candidates with many tolerances. Next: a notice when a search is out of date. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates are in `main`, the last ones UPD-218 and 219. Now: the fifth review's findings in ISAR, Range Cal and Plotting. Next: ISAR samples weighted by their spacing. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` cc7573ce on 2026-12-29, all right but for one small flaw, which is corrected in the present `main`. |
 | Codex cross review of FREDDY | Review of FREDDY | `review/freddy-codex` | Done: [part 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177650452), [part 2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8178078486). |
 | Codex cross review of PPT | Review of PPT | `review/ppt-codex` | Done: [part 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177809399) and part 2. |
