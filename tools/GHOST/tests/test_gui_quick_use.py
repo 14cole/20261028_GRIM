@@ -304,7 +304,8 @@ class Results(WindowTests):
         self.page.open_file(str(self.two))
         with patch.object(QFileDialog, "getSaveFileName", lambda *_, **__: (str(self.one), "")):
             self.assertTrue(self.page.save_geo())
-        self.assertEqual((self.page.loaded_path, self.tab.btn_export.isEnabled()), (str(self.one), False))
+        self.assertTrue(self.one.samefile(self.page.loaded_path))     # Windows may write its folder in another way
+        self.assertFalse(self.tab.btn_export.isEnabled())
         self.solve(self.tab)
         self.assertTrue(self.tab.btn_export.isEnabled())
         self.page.open_file(str(self.two))
