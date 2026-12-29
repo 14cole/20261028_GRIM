@@ -64,7 +64,7 @@ try:
         BODY, WHOLE, ResponseComparison, range_statistics, told_apart, within_angles,
     )
     from GRIM_Backend.assembly.values import FeatureAssemblyValues, in_words
-    from GRIM_Backend.assembly.vehicle_copy import copy_with_files, on_disk
+    from GRIM_Backend.assembly.vehicle_copy import _copy, copy_with_files, on_disk
     from GRIM_Backend.datasets.grid import RcsGrid
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
@@ -600,6 +600,24 @@ class SavedVehicles(BuildFiles):
                 self.assertRaisesRegex(ValueError, "rocket.grim is in late already. Give the new folder another name."):
             copy_with_files(twice, self.dir / "late", "study")
         self.assertEqual((self.dir / "late" / "Body" / "rocket.grim").read_text(), "other")
+        # That also holds for the file of the vehicle, and for one that takes the place of a copy.
+        for vehicle in (True, False):
+            folder = self.dir / f"other {vehicle}"
+            place = folder / ("study.assembly.json" if vehicle else "Body/rocket.grim")
+
+            def and_then(source, target):
+                _copy(source, target)
+                if target.suffix == ".stl":
+                    (folder / "new.txt").write_text("other")
+                    os.replace(folder / "new.txt", place)
+                    if not vehicle:
+                        raise OSError("No space")
+
+            with mock.patch("GRIM_Backend.assembly.vehicle_copy._copy", and_then), self.assertRaisesRegex(
+                    *(ValueError, "study.assembly.json is in other True already") if vehicle else (OSError, "No space")):
+                copy_with_files(twice, folder, "study")
+            self.assertEqual(listed(folder), {place.relative_to(folder).as_posix()})
+            self.assertEqual(place.read_text(), "other")
 
     def test_folders_get_names_that_windows_allows(self):
         for name, now in (("Size 1/4", "Size 1-4"), ("Upper lines", "Upper lines"), ("con", "con_"), ("LPT1.x", "LPT1_.x"),
