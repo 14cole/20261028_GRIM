@@ -14,9 +14,12 @@ Until now FREDDY judged tolerances at the corners of the box and a few points al
 | [Inverse Design](pages_random.py), one scale, 38 searches, against every design searched by brute force | | the listed designs are the best ones, gaps within 0.001 dB |
 | [Inverse Design](pages_random.py), tolerances for each layer, 23 searches | | gaps right, the last listed design at most 0.03 dB worse than the best one left out |
 | [Material Mix](pages_random.py), 2,495 recipes, all five targets | | within 0.002 dB |
-| [Verify candidates](pages_random.py), 87 runs | | right |
+| [Verify candidates](pages_random.py), 87 runs with random stacks | | right |
+| Verify candidates, good absorbers with nine or more tolerances by layer (found later, see below): below the true highest reflection | 1.8 and 1.3 dB in two examples | 0.6 and 0.5 dB in these two, more than 0.1 dB in 5 of 123 random ones |
 | [Bounds of impedance and reflection](bounds.py), old against new, 250 random stacks with sheets, directional and lossless layers | | nominal values the same, the new bounds always hold the old ones, the same 2 stacks refused |
 | [Inverse Design stopped at random places and resumed](stopped.py), 10 searches | | the same list as without a stop; Cancel takes effect at once |
+
+**Found after the merge by the [fifth review](../../cross_review/results/fifth_round/tabs.md), repeated by me: with nine or more tolerances by layer, Verify candidates can pass a design that Inverse Design has shown to fail.** One absorber reads -12.88 dB in Inverse Design (limit -13 dB, fails) and -13.53 dB in Verify (passes by 0.53 dB). Inverse Design is right. Verify reports the last refinement level even if a coarser one found a higher value, and it climbs only from the peaks of the cases, not at every frequency and angle. Climbing everywhere gives the right value on every level and takes 1.4 to 1.8 times as long. Passed on to the FREDDY session.
 
 **What changes for the user:** upper bounds, gaps and worst reflections can come out higher than before, by up to 1 dB in most stacks and more at narrow resonances. That is the correction. Rankings can change with them. Nominal values, average and yield scores are the same. The guide and the page's texts say what is searched and what is not.
 

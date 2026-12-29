@@ -1,6 +1,6 @@
 """PPT statistics (CDF, sectors) against my own numbers: repeated looks, stored 360, uneven steps, radians; warning vs what is counted."""
 import sys, numpy as np
-sys.path.insert(0, '/home/user/20261028_GRIM/orchestration/cross_review/results/third_round/scripts')
+sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),*'../../../../../cross_review/results/third_round/scripts'.split('/')))
 from ppt_kit import make
 from GRIM_Backend.reports import statistics as st
 import inspect

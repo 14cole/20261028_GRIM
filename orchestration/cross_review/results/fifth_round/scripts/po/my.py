@@ -1,6 +1,6 @@
 """my helpers on top of lib"""
 import sys
-sys.path.insert(0,'/home/user/20261028_GRIM/orchestration/cross_review/results/fourth_round/scripts/po')
+sys.path.insert(0,__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),*'../../../../../cross_review/results/fourth_round/scripts/po'.split('/')))
 from lib import *
 def split4(t):
     a,b,c=t[:,0],t[:,1],t[:,2]; ab,bc,ca=(a+b)/2,(b+c)/2,(c+a)/2

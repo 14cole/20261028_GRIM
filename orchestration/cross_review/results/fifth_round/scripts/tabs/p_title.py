@@ -1,7 +1,7 @@
 """Titles: line breaks, very long words, other alphabets; warnings and export with a stand-in for PowerPoint, and failures."""
 import sys, os, inspect, numpy as np
 from pathlib import Path
-sys.path.insert(0, '/home/user/20261028_GRIM/orchestration/cross_review/results/third_round/scripts')
+sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),*'../../../../../cross_review/results/third_round/scripts'.split('/')))
 from ppt_kit import make
 from GRIM_Backend.reports import report as rp, plot_data as pd
 specs = pd.build_azimuth_specs([('A', make(np.arange(0, 360., 10), f=[9.]))], frequencies=[9.], elevation=0., polarization='VV')

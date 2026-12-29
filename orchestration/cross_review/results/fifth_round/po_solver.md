@@ -39,7 +39,7 @@ If the front's rounding alone is a block with a coating, the two creases at its 
 - **VV exactly in the plane of a wing** (elevation 0): two meshes of one wing differ by 11 dB on average and by up to 43 dB at single looks. From 1 degree on they agree within 1.4 dB.
 - **A gap or step near a tenth of a wavelength** changes with the absolute size of the body at the same size in wavelengths, by up to 12 dB at the nose ([script](scripts/po/gapscale.py)): the rule is found at fixed wavelengths a factor of 1.4 apart. PO is 7 to 18 dB off for such a gap either way.
 
-## Right
+## Right (the reviewer's results, not repeated)
 
 - 192 random filleted sections against GHOST's exact 2-D solution, 1 to 6 GHz: convex ones in HH from 4.1 to 0.5 dB off (root mean square), VV 3.8 to 2.1; with steps, ribs and notches HH 2.9 to 1.7, VV 3.0 to 2.7.
 - A box with fillets on all edges and round corners against the reviewer's own [method of moments](scripts/po/mom.py) (not part of GRIM, within 0.3 dB of exact spheres): looks within 3 dB from 53 to 56% up to 76 to 79% in HH, from 64 to 72% up to 73 to 78% in VV.

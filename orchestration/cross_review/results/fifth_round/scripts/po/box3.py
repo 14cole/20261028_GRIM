@@ -3,7 +3,7 @@ import importlib.util
 from flat import *
 from mom import *
 from ghost_backend.assembly.line_expansion import _pol_unit_vectors
-q=importlib.util.spec_from_file_location('rb','/home/user/20261028_GRIM/orchestration/reviews/UPD-212/rounded_block.py'); rb=importlib.util.module_from_spec(q); q.loader.exec_module(rb)
+q=importlib.util.spec_from_file_location('rb',__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),*'../../../../../reviews/UPD-212/rounded_block.py'.split('/'))); rb=importlib.util.module_from_spec(q); q.loader.exec_module(rb)
 g=float(sys.argv[2]); size=(5,4,3); az,el=np.meshgrid(np.radians(np.arange(0,91,6.)),np.radians([0.,3,10,25,45,65]),indexing='ij'); L=np.stack([np.cos(el)*np.cos(az),np.cos(el)*np.sin(az),np.sin(el)],-1).reshape(-1,3); v,h=_pol_unit_vectors(L)
 for r,k,c in ((.1,2,12),(.25,2,12),(.5,4,10)):
     m=Mom(rb.block(size,r,k,c),g); ex=db(m.fields(L,v,h)); some=ex>ex.max(0)-20

@@ -2,7 +2,7 @@
 from flat import *
 from patched import *
 import importlib.util
-q=importlib.util.spec_from_file_location('rb','/home/user/20261028_GRIM/orchestration/reviews/UPD-212/rounded_block.py'); rb=importlib.util.module_from_spec(q); q.loader.exec_module(rb)
+q=importlib.util.spec_from_file_location('rb',__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),*'../../../../../reviews/UPD-212/rounded_block.py'.split('/'))); rb=importlib.util.module_from_spec(q); q.loader.exec_module(rb)
 P=np.array([(0,0),(-6,0),(-7,5),(-4,5)],float); az=np.arange(0,360,7.); L=np.concatenate([around(az,e) for e in (0,5,30.,60)])
 B={'swept wing .25 thick 6 steps':slab(P,.125,6,None,inner=False,corner_deg=30),'swept wing .06 thick 6 steps':slab(P,.03,6,None,inner=False,corner_deg=45),'disk r 6 x .5':turned(disk(6.,.5,.25,6),48),'block 5x4x3 r .1, 6 steps':rb.block((5,4,3),.1,6,3),'L filleted':extruded(orient([(0,0),(4,0),(4,.1),(3.97,.17),(3.9,.2),(.3,.2),(.23,.23),(.2,.3),(.2,2.9),(.17,2.97),(.1,3),(0,3)]),6.)}
 for name,t in B.items():

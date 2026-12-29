@@ -1,8 +1,8 @@
 """scale.py TREE: the same body times s at frequency / s, s from 1 to sqrt 2; largest spread of level within 20 dB of the peak and near the nose"""
 from shapes17 import *
 shapes=load(R/'PO_thin_edges/shapes.py'); box=load(R/'UPD-212/rounded_block.py')['block']
-LS=load('/home/user/20261028_GRIM/orchestration/cross_review/results/fourth_round/scripts/po/low_steps.py') if 0 else None
-src=open('/home/user/20261028_GRIM/orchestration/cross_review/results/fourth_round/scripts/po/low_steps.py').read(); exec(src[src.index('def corner'):src.index("kind=sys.argv")])
+LS=load(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),*'../../../../../cross_review/results/fourth_round/scripts/po/low_steps.py'.split('/'))) if 0 else None
+src=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),*'../../../../../cross_review/results/fourth_round/scripts/po/low_steps.py'.split('/'))).read(); exec(src[src.index('def corner'):src.index("kind=sys.argv")])
 SW=shapes['FINS']['swept and tapered, 0.3 to 0.1 in, sharp rear']
 C={'plate .5 thick, 12 steps':(extruded(plate(12,.5,12),1.),(3,6,9),'x'),'plate .5 thick, 4 steps':(extruded(plate(12,.5,4),1.),(3,6,9),'x'),
  'swept fin 6 steps':(shapes['fin'](steps=6,**SW),(3,6,9),'x'),'block r.125':(box((4,3,1.),.125,6),(3,6,9),'x'),
