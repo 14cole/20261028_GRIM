@@ -18,7 +18,8 @@ except ImportError: SR=None
 INCH=.0254; WAVE=11.80285*INCH   # m at 1 GHz
 def none(self,wavelengths,cancel_check=None):
     n=len(np.atleast_1d(wavelengths)); e=np.zeros((0,3))
-    return SR.JoinedEdges(e,e,np.zeros(0),np.zeros((0,2,3)),np.zeros((0,2)),np.zeros((0,2)),np.zeros(0),np.zeros((0,2),int),np.zeros((0,n)),np.zeros((0,2),bool)),np.ones((len(self.turn),n))
+    out=SR.JoinedEdges(e,e,np.zeros(0),np.zeros((0,2,3)),np.zeros((0,2)),np.zeros((0,2)),np.zeros(0),np.zeros((0,2),int),np.zeros((0,n)),np.zeros((0,2),bool)),np.ones((len(self.turn),n))
+    return out+(SR.LowSteps(np.zeros(0),np.zeros((0,n))),) if hasattr(SR,'LowSteps') else out        # a third value since commit 031fcb98
 def field(tri,looks,ghz,rule=True,impedance=None,**k):
     body=tri if isinstance(tri,MeshBody) else MeshBody(MeshShape(tri,**k),bounces=1)
     if SR: SR.Roundings.joined=JOINED if rule else none

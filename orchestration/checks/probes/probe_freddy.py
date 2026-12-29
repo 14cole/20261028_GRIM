@@ -78,6 +78,37 @@ def grown(stack, thickness=1, eps=1, mu=1):
     return [part if len(part) == 1 else (part[0] * eps, part[1] * mu, part[2] * thickness) for part in stack]
 
 
+def highest_inside(f, angles, stack, spread, backing='pec'):
+    """Highest reflection of a stack anywhere inside its tolerances, shaped [polarization, angle, frequency].
+
+    ``spread`` holds the tolerances of thickness, epsilon and mu, one scale for the whole stack. A grid
+    of them, then ever smaller steps around the highest case of each point.
+    """
+    f = np.asarray(f, float)
+    out = np.empty((2, len(angles), len(f)))
+
+    def levels(k, a, pol, x):
+        scale = 1 + x * np.asarray(spread)
+        one = [tuple(np.full(len(x), np.broadcast_to(v, f.shape)[k]) for v in part) for part in stack]
+        return db(fields(np.full(len(x), f[k]), a, pol, grown(one, *scale.T), backing)[0])
+
+    axes = [np.linspace(-1, 1, 21) if width else [0.] for width in spread]
+    grid = np.array(list(itertools.product(*axes)))
+    for (i, pol), (j, a), k in itertools.product(enumerate(POLS), enumerate(angles), range(len(f))):
+        level = levels(k, a, pol, grid)
+        x, best, step = grid[level.argmax()], level.max(), .1
+        around = np.array(list(itertools.product(*[(-1, 0, 1) if width else (0,) for width in spread])))
+        while step > 1e-4:
+            near = np.clip(x + step * around, -1, 1)
+            level = levels(k, a, pol, near)
+            if level.max() > best + 1e-12:
+                x, best = near[level.argmax()], level.max()
+            else:
+                step /= 2
+        out[i, j, k] = best
+    return out
+
+
 def reflection(z):
     return (np.asarray(z) - ETA0) / (np.asarray(z) + ETA0)
 
@@ -85,6 +116,16 @@ def reflection(z):
 def close(name, got, truth, tolerance=1e-9):
     gap = float(np.max(np.abs(np.asarray(got) - np.asarray(truth))))
     p.check(name, gap <= tolerance, f'off by {gap:.3g}, allowed {tolerance:g}')
+
+
+SEARCHED = (p.tree / 'tools/FREDDY/ibc/worst_case.py').exists()      # from UPD-221 on: the tolerances are searched
+
+
+def searched(name, got, truth, tolerance=.02):
+    """A search may stay a little below the highest reflection and is never above it. Before UPD-221 it is exact."""
+    more = np.asarray(got) - np.asarray(truth)
+    p.check(name, more.max() <= 1e-6 and more.min() >= -(tolerance if SEARCHED else 1e-9),
+            f'{more.min():.3g} to {more.max():.3g} dB off, allowed {-tolerance:g} to 0')
 
 
 # FREDDY's demo files hold these one-term Debye curves, high + strength / (1 + jf / relax), in GHz.
@@ -708,8 +749,27 @@ with p.step('impedance tolerance envelope'):
         z = ETA0 * (1 + gamma) / (1 - gamma)
         truth = np.array([z.real.min(0), z.real.max(0), z.imag.min(0), z.imag.max(0), db(gamma).min(0),
                           db(gamma).max(0)])
-        close(f'tolerance envelope over {backing}', bounds / abs(truth).max(1)[:, None],
-              truth / abs(truth).max(1)[:, None], 2e-3)
+        if SEARCHED:                                   # the stack that reflects most can widen every bound a little
+            size = abs(truth).max(1)[:, None]
+            wider = (bounds - truth) * np.array([-1, 1, -1, 1, -1, 1])[:, None] / size
+            p.check(f'tolerance envelope over {backing}: no narrower', wider.min() >= -2e-3, f'by {-wider.min():.3g}')
+            searched(f'tolerance envelope over {backing}: highest reflection', bounds[5],
+                     highest_inside(f, [0.], resonant, (.05, .04, .03), backing)[0, 0])
+            truth[5] = bounds[5]
+            box = np.array(list(itertools.product(np.linspace(-1, 1, 21), repeat=3)))
+            t, e, m = (1 + box * [.05, .04, .03]).T[:, :, None]
+            every = np.repeat(np.array(f)[None], len(box), 0)
+            gamma = fields(every.ravel(), 0., 'te', [(eps * np.broadcast_to(e, every.shape).ravel(),
+                           mu * np.broadcast_to(m, every.shape).ravel(), d * np.broadcast_to(t, every.shape).ravel())
+                           for eps, mu, d in resonant], backing)[0].reshape(every.shape)
+            z = ETA0 * (1 + gamma) / (1 - gamma)
+            most = np.array([z.real.min(0), z.real.max(0), z.imag.min(0), z.imag.max(0)])
+            over = (bounds[:4] - most) * np.array([-1, 1, -1, 1])[:, None] / size[:4]
+            p.check(f'tolerance envelope over {backing}: not beyond the tolerances', over.max() <= .02,
+                    f'by {over.max():.3g}')
+        else:
+            close(f'tolerance envelope over {backing}', bounds / abs(truth).max(1)[:, None],
+                  truth / abs(truth).max(1)[:, None], 2e-3)
     p.text('tolerance envelope: note', got['note'])
 
 with p.step('coating check'):
@@ -1014,8 +1074,12 @@ with p.step('impedance page'):
     cases = [(1 + .05 * a, 1 + .04 * b) for a, b in [*itertools.product((-1, 1), repeat=2), *((x, 0) for x in ladder),
                                                       *((0, x) for x in ladder)]]
     worst = over_pec(F, [0.], [grown(skin(F), t, e) for t, e in cases])[:, 0, 0].max(0)
-    close('impedance page: worst reflection within tolerances', views['Tolerance envelope']['Worst analyzed reflection'],
-          worst, 2e-2)
+    if SEARCHED:
+        searched('impedance page: worst reflection within tolerances', views['Tolerance envelope'][
+            'Worst analyzed reflection'], highest_inside(F, [0.], skin(F), (.05, .04, 0))[0, 0])
+    else:
+        close('impedance page: worst reflection within tolerances', views['Tolerance envelope'][
+            'Worst analyzed reflection'], worst, 2e-2)
     panel.view.setCurrentText('Frequency curves')
     p.value('impedance page: band, coverage, worst, null, margin', numbers(panel.table, (2, 3, 4, 5, 7)))
     p.text('impedance page: note', (getattr(panel, 'note', None) or panel.notice).text())
@@ -1094,6 +1158,8 @@ with p.step('off-angle page'):
     pec = {pol: np.array([fields(WIDE, a, pol, skin(WIDE))[0] for a in TILTS]).T for pol in POLS}
     # Only thickness is uncertain, so its bounds are the extremes of nine steps between -5 and +5 %.
     spread = over_pec(WIDE, TILTS, [grown(skin(WIDE), t) for t in 1 + np.linspace(-.05, .05, 9)]).transpose(1, 0, 3, 2)
+    # From UPD-221 on the upper bound is searched between them.
+    upper = highest_inside(WIDE, TILTS, skin(WIDE), (.05, 0, 0)).transpose(0, 2, 1) if SEARCHED else spread.max(1)
     for pol in POLS:
         path = p.work / f'tilt_{pol.upper()}.csv'
         _, header, data = read_csv(path)
@@ -1112,17 +1178,18 @@ with p.step('off-angle page'):
                                                                           got['air_absorption_db']]) / 10),
               [1 - abs(pec[pol])**2, 1 - abs(air)**2 - abs(through)**2])
         every = spread[POLS.index(pol)]                # [step, f, angle]
-        close(f'off-angle file, {pol}: tolerance bounds', [column['pec_reflection_db_min'], column['pec_reflection_db_max']],
-              [every.min(0).ravel(), every.max(0).ravel()])
+        most = upper[POLS.index(pol)]
+        close(f'off-angle file, {pol}: lower bound', column['pec_reflection_db_min'], every.min(0).ravel())
+        searched(f'off-angle file, {pol}: upper bound', column['pec_reflection_db_max'], most.ravel())
         if pol == 'tm':
             panel.polarization.setCurrentText('TM')
         panel.view.setCurrentText('Heatmap')
-        for bound, truth in enumerate((db(pec[pol]), every.max(0), every.min(0), every.max(0) - every.min(0))):
+        for bound, truth in enumerate((db(pec[pol]), most, every.min(0), most - every.min(0))):
             panel.bound.setCurrentIndex(bound)
             x, y, image = color_map(panel.figure.axes[0])
             shown = panel.bound.currentText()
             p.text(f'off-angle page, {pol}: map of {shown}', wording(panel.figure))
-            close(f'off-angle page, {pol}: map of {shown}', image, truth)
+            (searched if bound in (1, 3) else close)(f'off-angle page, {pol}: map of {shown}', image, truth)
             close(f'off-angle page, {pol}: map axes of {shown}', [*x, *y], [*TILTS, *WIDE], 1e-9)
         panel.bound.setCurrentIndex(0)
         p.value(f'off-angle page, {pol}: band, coverage, worst, null, margin', numbers(panel.table, (2, 3, 4, 5, 7)))
@@ -1149,10 +1216,11 @@ with p.step('off-angle page'):
         panel.view.setCurrentText(view)
         drawn = curves(panel.figure)
         inside = np.array([7, *WIDE[(WIDE > 7) & (WIDE < 12.25)], 12.25])
-        for label, levels in (('Nominal', db(pec['tm'])), ('Worst analyzed reflection', every.max(0))):
+        for label, levels in (('Nominal', db(pec['tm'])), ('Worst analyzed reflection', most)):
             p.value(f'off-angle page, {view}: {label}', drawn[label][1])
             close(f'off-angle page, {view}: {label}', drawn[label][1],
-                  [passing(inside, np.interp(inside, WIDE, row), -15)[column] for row in levels.T], 5e-3)
+                  [passing(inside, np.interp(inside, WIDE, row), -15)[column] for row in levels.T],
+                  5e-3 + SEARCHED * (label != 'Nominal') * (.02, .5)[column])
         p.text(f'off-angle page, {view}: axes', wording(panel.figure))
     panel.view.setCurrentText('TE/TM comparison')
     maps = [color_map(ax)[2] for ax in panel.figure.axes[:2]]
@@ -1242,39 +1310,46 @@ with p.step('inverse design page'):
     every = over_pec(band, SEARCH_A, [grown(skin(band, a, b, ohms), t, e) for a, ohms, b in options
                                       for t, e in sorted(scales)]).reshape(len(options), len(scales), 2, 2, 4)
     gaps = every.max((1, 2, 3, 4)) + 12.5
-    best = gaps.argsort(kind='stable')[:4]
-    curve = every.max((1, 2, 3))[best]                 # worst case of each kept design against frequency
+    # Worst case of each design by polarization, angle and frequency: of the fixed cases, or anywhere in the tolerances.
+    inside = np.array([highest_inside(band, SEARCH_A, skin(band, a, b, ohms), (.06, .04, 0)) for a, ohms, b in options]
+                      ) if SEARCHED else every.max(1)
+    peak = inside.max((1, 2, 3)) + 12.5
+    best = peak.argsort(kind='stable')[:4]
+    curve = inside.max((1, 2))[best]                   # worst case of each kept design against frequency
     table = gui.inv_results_list
     p.text('inverse page: columns', ' | '.join(table.horizontalHeaderItem(c).text() for c in range(table.columnCount())))
     got = np.array(numbers(table, (2, 3, 4, 5, 6, 7, 8)))
     p.value('inverse page: gap, coverage, band, deepest, worst, thickness, margin', got)
-    truth = np.array([[gaps[i], *(passing(band, row, -12.5)[k] for k in (1, 0)), row.min(), row.max(),
-                       options[i][0] + options[i][2], -gaps[i]] for i, row in zip(best, curve)])
-    close('inverse page: gap, coverage, band, deepest, worst, thickness, margin', got, truth, 6e-3)
+    truth = np.array([[peak[i], *(passing(band, row, -12.5)[k] for k in (1, 0)), row.min(), row.max(),
+                       options[i][0] + options[i][2], -peak[i]] for i, row in zip(best, curve)])
+    allowed = np.array([.02, .5, .03, .02, .02, 0, .02]) * SEARCHED + 6e-3
+    close('inverse page: gap, coverage, band, deepest, worst, thickness, margin', (got - truth) / allowed, 0, 1)
     p.text('inverse page: status', gui.inv_result_status.text())
     if hasattr(gui, 'inv_requirement_status'):         # up to UPD-177
         p.text('inverse page: requirement', gui.inv_requirement_status.text())
     p.text('inverse page: selected design', gui.inv_selected_description.text())
     drawn = curves(gui.inv_figure)
     p.value('inverse page: curves of the kept designs', [drawn[k][1] for k in sorted(drawn) if k.startswith('#')])
-    close('inverse page: curves of the kept designs', [drawn[k][1] for k in sorted(drawn) if k.startswith('#')], curve)
+    searched('inverse page: curves of the kept designs', [drawn[k][1] for k in sorted(drawn) if k.startswith('#')], curve)
     for view in range(1, 5):
         gui.inv_plot_view.setCurrentIndex(view)
         p.text(f'inverse page, {gui.inv_plot_view.currentText()}: axes', wording(gui.inv_figure))
         ax = gui.inv_figure.axes[0]
         if view == 1:
-            close('inverse page: depth against bandwidth', ax.collections[0].get_offsets(), truth[:, [2, 3]], 1e-4)
+            close('inverse page: depth against bandwidth', ax.collections[0].get_offsets(), truth[:, [2, 3]],
+                  .03 if SEARCHED else 1e-4)
         elif view == 2:
             close('inverse page: history', ax.collections[0].get_offsets()[:, 1], gaps)
         elif view == 3:
             x, y, image = color_map(ax)
-            close('inverse page: angle map of the best design', image, every[best[0]].max((0, 1)).T)
+            searched('inverse page: angle map of the best design', image, inside[best[0]].max(0).T)
             close('inverse page: angle map axes', [*x, *y], [*SEARCH_A, *band])
         else:
             gui.inv_inspect_angle.setCurrentIndex(1)
             drawn = curves(gui.inv_figure)
-            close('inverse page: tolerance envelope at 40 deg', [drawn['Nominal'][1], drawn['Worst analyzed reflection'][1]],
-                  [every[best[0]][sorted(scales).index((1, 1)), :, 1].max(0), every[best[0]][:, :, 1].max((0, 1))])
+            searched('inverse page: tolerance envelope at 40 deg',
+                     [drawn['Nominal'][1], drawn['Worst analyzed reflection'][1]],
+                     [every[best[0]][sorted(scales).index((1, 1)), :, 1].max(0), inside[best[0]][:, 1].max(0)])
     gui.inv_plot_view.setCurrentIndex(0)
 
 with p.step('verify and apply a design'):

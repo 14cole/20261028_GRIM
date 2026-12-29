@@ -3083,10 +3083,14 @@
       "title": "PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "d2af2cfddf199c9e3411aa602d893f4def57526d",
-      "state": "Changes requested",
-      "next": "Low steps, ribs and gaps with rounded corners read as full edges, up to 6 dB off; creases counted twice in finer meshes (see the review)",
-      "comment": 8184015775,
-      "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0"
+      "state": "In review",
+      "next": "Corrected on 2026-12-29 (low steps, ribs and gaps are no edges); being reviewed and tested",
+      "comment": "8189702144",
+      "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
+      "plus": [
+        "031fcb989c0b60911967261cbdea7dd774576249"
+      ],
+      "alone": true
     },
     {
       "id": "UPD-213",
@@ -3579,7 +3583,8 @@
     8187440882,
     8187756818,
     8188995170,
-    8189010079
+    8189010079,
+    8189702144
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

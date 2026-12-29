@@ -3,22 +3,8 @@
     "include": [
       {
         "version": "UPD-220,UPD-221",
-        "part": "tests",
-        "only": "1/3"
-      },
-      {
-        "version": "UPD-220,UPD-221",
-        "part": "tests",
-        "only": "2/3"
-      },
-      {
-        "version": "UPD-220,UPD-221",
-        "part": "tests",
-        "only": "3/3"
-      },
-      {
-        "version": "UPD-220,UPD-221",
-        "part": "probes"
+        "part": "probes",
+        "only": "freddy"
       }
     ]
   },
@@ -26,12 +12,7 @@
     "version": []
   },
   "random": {
-    "version": [
-      "UPD-220,UPD-221"
-    ],
-    "seed": [
-      6711
-    ]
+    "version": []
   },
   "scripts": []
 }

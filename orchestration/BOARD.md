@@ -36,8 +36,8 @@ Last updated 2026-12-29 13:36 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`d2af2cfd`](https://github.com/14cole/20261028_GRIM/commit/d2af2cfddf199c9e3411aa602d893f4def57526d) | Changes requested | Low steps, ribs and gaps with rounded corners read as full edges, up to 6 dB off; creases counted twice in finer meshes (see the review) |
-| UPD-216 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes all of a body that is drawn as several solids | [`db234b34`](https://github.com/14cole/20261028_GRIM/commit/db234b34ec256f1929badc563c8cfc480c207679) | In review | The correction is in. Checks, after UPD-217 |
+| UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`d2af2cfd`](https://github.com/14cole/20261028_GRIM/commit/d2af2cfddf199c9e3411aa602d893f4def57526d) | In review | Corrected on 2026-12-29 (low steps, ribs and gaps are no edges); being reviewed and tested |
+| UPD-216 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes all of a body that is drawn as several solids | [`db234b34`](https://github.com/14cole/20261028_GRIM/commit/db234b34ec256f1929badc563c8cfc480c207679) | Changes requested | Layers of 0.1 to 0.2% of the length, many fins, a ring wing, wider noses ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-216/README.md)) |
 | UPD-220 | **PPT** · PPT: six small faults (uneven azimuths, refused figure, renamed dataset, leftover file, long title, Image Imprinter) | [`cc89f4aa`](https://github.com/14cole/20261028_GRIM/commit/cc89f4aafcd7a5e15d58bc5e1b0a72bd067c868d) | In review | Being reviewed and tested |
 | UPD-221 | **FREDDY** · FREDDY: tolerances search for the highest reflection | [`a3d328f5`](https://github.com/14cole/20261028_GRIM/commit/a3d328f58b6272d70a7954e17be0d4b1827e2298) | In review | Being reviewed and tested |
 
