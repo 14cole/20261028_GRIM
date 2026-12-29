@@ -1,0 +1,256 @@
+{
+  "summary": {
+    "same": {
+      "median_seconds": {
+        "open_window": 1.3669420640001135,
+        "open_six_and_select": 0.9480756699999802,
+        "plot_b_to_f": 0.9769779149999067,
+        "repeat_b_to_f": 0.7182066310001574,
+        "plot_a": 1.2721310440001616,
+        "repeat_a": 0.45639277800000855,
+        "assembly": 1.8899651179999637,
+        "repeat_assembly": 0.7188016390000485
+      },
+      "median_total_seconds": 8.661924379000311,
+      "total_range": [
+        6.034723006000149,
+        12.423837837000065
+      ]
+    },
+    "distinct": {
+      "median_seconds": {
+        "open_window": 1.2464246250001452,
+        "open_six_and_select": 1.029938909999828,
+        "plot_b_to_f": 0.7779885910001667,
+        "repeat_b_to_f": 0.5592365429999973,
+        "plot_a": 0.8215444390000357,
+        "repeat_a": 0.2274659980000706,
+        "assembly": 1.2373480409999047,
+        "repeat_assembly": 0.45689387900006295
+      },
+      "median_total_seconds": 6.263368765000223,
+      "total_range": [
+        6.111343124999962,
+        7.535321635999935
+      ]
+    }
+  },
+  "runs": [
+    {
+      "names": "same",
+      "seconds": {
+        "open_window": 1.3327724840000883,
+        "open_six_and_select": 0.8693234099999927,
+        "plot_b_to_f": 0.6155296890000272,
+        "repeat_b_to_f": 0.28326271299999917,
+        "plot_a": 0.5800014250000913,
+        "repeat_a": 0.24742479600001843,
+        "assembly": 1.6427259889999277,
+        "repeat_assembly": 0.46368250000000444
+      },
+      "total_seconds": 6.034723006000149,
+      "rss_bytes": {
+        "before": 171618304,
+        "open_window": 240877568,
+        "open_six_and_select": 253378560,
+        "plot_b_to_f": 274870272,
+        "repeat_b_to_f": 275267584,
+        "plot_a": 280076288,
+        "repeat_a": 280100864,
+        "assembly": 292118528,
+        "repeat_assembly": 292618240
+      },
+      "peak_bytes": 292618240,
+      "archive_bytes": 13871688,
+      "checks": "passed",
+      "environment": [
+        "Linux",
+        "3.12.14",
+        "6.11.1",
+        "2.4.6",
+        "3.11.2",
+        "offscreen"
+      ]
+    },
+    {
+      "names": "distinct",
+      "seconds": {
+        "open_window": 1.1772430760000816,
+        "open_six_and_select": 0.8587633679999271,
+        "plot_b_to_f": 0.7280691509999997,
+        "repeat_b_to_f": 0.647221719000072,
+        "plot_a": 0.8215444390000357,
+        "repeat_a": 0.2301923259999512,
+        "assembly": 1.2039367859999857,
+        "repeat_assembly": 0.44437225999990915
+      },
+      "total_seconds": 6.111343124999962,
+      "rss_bytes": {
+        "before": 170459136,
+        "open_window": 239796224,
+        "open_six_and_select": 251207680,
+        "plot_b_to_f": 272912384,
+        "repeat_b_to_f": 273268736,
+        "plot_a": 278011904,
+        "repeat_a": 278028288,
+        "assembly": 291921920,
+        "repeat_assembly": 292397056
+      },
+      "peak_bytes": 292397056,
+      "archive_bytes": 13871688,
+      "checks": "passed",
+      "environment": [
+        "Linux",
+        "3.12.14",
+        "6.11.1",
+        "2.4.6",
+        "3.11.2",
+        "offscreen"
+      ]
+    },
+    {
+      "names": "distinct",
+      "seconds": {
+        "open_window": 1.2464246250001452,
+        "open_six_and_select": 1.379242283000167,
+        "plot_b_to_f": 0.7779885910001667,
+        "repeat_b_to_f": 0.45532026199998654,
+        "plot_a": 0.515691428999844,
+        "repeat_a": 0.194459654999946,
+        "assembly": 1.2373480409999047,
+        "repeat_assembly": 0.45689387900006295
+      },
+      "total_seconds": 6.263368765000223,
+      "rss_bytes": {
+        "before": 169857024,
+        "open_window": 238710784,
+        "open_six_and_select": 251248640,
+        "plot_b_to_f": 272756736,
+        "repeat_b_to_f": 273256448,
+        "plot_a": 277884928,
+        "repeat_a": 277897216,
+        "assembly": 290390016,
+        "repeat_assembly": 290865152
+      },
+      "peak_bytes": 290865152,
+      "archive_bytes": 13871688,
+      "checks": "passed",
+      "environment": [
+        "Linux",
+        "3.12.14",
+        "6.11.1",
+        "2.4.6",
+        "3.11.2",
+        "offscreen"
+      ]
+    },
+    {
+      "names": "same",
+      "seconds": {
+        "open_window": 1.3669420640001135,
+        "open_six_and_select": 1.2625071899999512,
+        "plot_b_to_f": 0.9769779149999067,
+        "repeat_b_to_f": 0.7182066310001574,
+        "plot_a": 1.2721310440001616,
+        "repeat_a": 0.45639277800000855,
+        "assembly": 1.8899651179999637,
+        "repeat_assembly": 0.7188016390000485
+      },
+      "total_seconds": 8.661924379000311,
+      "rss_bytes": {
+        "before": 169525248,
+        "open_window": 237658112,
+        "open_six_and_select": 250306560,
+        "plot_b_to_f": 271884288,
+        "repeat_b_to_f": 272302080,
+        "plot_a": 277168128,
+        "repeat_a": 277184512,
+        "assembly": 289325056,
+        "repeat_assembly": 289824768
+      },
+      "peak_bytes": 289824768,
+      "archive_bytes": 13871688,
+      "checks": "passed",
+      "environment": [
+        "Linux",
+        "3.12.14",
+        "6.11.1",
+        "2.4.6",
+        "3.11.2",
+        "offscreen"
+      ]
+    },
+    {
+      "names": "same",
+      "seconds": {
+        "open_window": 1.8186387850000756,
+        "open_six_and_select": 0.9480756699999802,
+        "plot_b_to_f": 2.012359239000034,
+        "repeat_b_to_f": 0.8101967850000165,
+        "plot_a": 1.3077734809999129,
+        "repeat_a": 1.087713051000037,
+        "assembly": 3.449448989000075,
+        "repeat_assembly": 0.9896318369999335
+      },
+      "total_seconds": 12.423837837000065,
+      "rss_bytes": {
+        "before": 172154880,
+        "open_window": 240799744,
+        "open_six_and_select": 253255680,
+        "plot_b_to_f": 274731008,
+        "repeat_b_to_f": 275148800,
+        "plot_a": 279920640,
+        "repeat_a": 279945216,
+        "assembly": 291852288,
+        "repeat_assembly": 292352000
+      },
+      "peak_bytes": 292352000,
+      "archive_bytes": 13871688,
+      "checks": "passed",
+      "environment": [
+        "Linux",
+        "3.12.14",
+        "6.11.1",
+        "2.4.6",
+        "3.11.2",
+        "offscreen"
+      ]
+    },
+    {
+      "names": "distinct",
+      "seconds": {
+        "open_window": 1.7403820350000387,
+        "open_six_and_select": 1.029938909999828,
+        "plot_b_to_f": 1.134459070000048,
+        "repeat_b_to_f": 0.5592365429999973,
+        "plot_a": 0.8863870549998865,
+        "repeat_a": 0.2274659980000706,
+        "assembly": 1.3409147800000483,
+        "repeat_assembly": 0.6165372450000177
+      },
+      "total_seconds": 7.535321635999935,
+      "rss_bytes": {
+        "before": 170213376,
+        "open_window": 239902720,
+        "open_six_and_select": 252420096,
+        "plot_b_to_f": 273854464,
+        "repeat_b_to_f": 274321408,
+        "plot_a": 279007232,
+        "repeat_a": 279023616,
+        "assembly": 291680256,
+        "repeat_assembly": 292163584
+      },
+      "peak_bytes": 292163584,
+      "archive_bytes": 13871688,
+      "checks": "passed",
+      "environment": [
+        "Linux",
+        "3.12.14",
+        "6.11.1",
+        "2.4.6",
+        "3.11.2",
+        "offscreen"
+      ]
+    }
+  ]
+}
