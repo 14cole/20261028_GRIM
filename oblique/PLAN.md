@@ -11,3 +11,7 @@ Flag absolute co-polar errors over 3 dB, referenced individually to each co-pola
 
 During standalone reference validation the lossless flux check detected opposite signs in the diagonal sine and cosine overlap integrals. The correction is committed before invoking the GHOST sampler. No cases or limits changed.
 At 65 degrees removing coupling changed cylinder TM by only 0.867 dB. The fault check reports both co-polar channels, using the original 3 dB limit.
+
+## Supplemental ring case
+
+Use independent cylindrical mode matching in ring.py on a circumferential groove around an infinite PEC cylinder at broadside to its axis. Compare with the lit half-circle integral, with both conical and frequency-scaled coefficients. Radii 12, 30, 60 and 120 mm, 6 mm width, 2 mm depth, same two fills. This is a standalone reference and integral, with no use of GHOST's round solver. Sample entire lit circumference including local tilts above 75 degrees. Refine aperture modes 10/20/40, azimuthal cutoff, and quadrature. Keep the same 3 dB and 0.1 dB rules. Reference peak across radii for each material and global polarization. Check large radius against the flat groove saddle limit. Full ring discrepancy includes finite curvature and shadowing.
