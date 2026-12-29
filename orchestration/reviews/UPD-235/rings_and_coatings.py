@@ -1,11 +1,14 @@
-"""rings_and_coatings.py CHECKOUT SEED SECONDS [coated] [bounces]: random rockets of sections, thin rings and plugs, once as ONE solid and once assembled from solids that touch. The outer shape is exactly the same, so PO alone should return the same.
+"""rings_and_coatings.py CHECKOUT SEED SECONDS [coated] [bounces] [edges] [trial]: random rockets of sections, thin rings and plugs, once as ONE solid and once assembled from solids that touch. The outer shape is exactly the same, so PO alone should return the same.
 Sections of equal or different radius (joints flat, with a gap up to 0.04% of the length, or on a shoulder in a bore), rings 0.02 to 1.5% of the length thick (their hole as wide as the tube, wider by a play, or narrower), a plug in a bore at the rear (flush, or it stands out).
 coated: every solid carries metal, 100 + 50j ohm or 377 ohm, and the one solid the same skin at the same place. Looks from nose to tail at two roll angles, 1.5 and 4 GHz.
-Printed: looks within 1 and 3 dB of the one solid, the difference of the averages, and the rockets that are most off."""
+edges: the skin's part is taken from the one solid, so that only the edges differ (pieces of skin that a ring covers in part move the levels too, as before). trial: with the change of ties_trial.py.
+Printed: looks within 1 and 3 dB of the one solid, the difference of the averages, and the rockets that are most off; THIN are those with a wall of a ring below 0.03% of the length."""
 import sys, time, warnings; warnings.simplefilter('ignore')
 import numpy as np
 tree, seed, seconds = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]); sys.path[:0] = [tree, tree + '/tools/GHOST']; bounces = None if 'bounces' in sys.argv else 1; coated = 'coated' in sys.argv
+from GRIM_Backend.po.calculation import mesh_estimate
 from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape
+if 'trial' in sys.argv: import ties_trial; from GRIM_Backend.po.calculation import joints; ties_trial.use(joints)
 GHZ = [1.5, 4.]; Z = np.array([[(100+50j)/376.730313668]*2, [1.]*2])            # of the coatings 1 and 2; 0 is metal
 def revolve(line, turn, step):
     """solid of revolution of a line (radius, height) from axis to axis or closed, with the number of the segment of each triangle"""
@@ -72,23 +75,30 @@ def design(r):
         if x:
             _, t, z0, z1, cr = x[0]; go((rad, z1), c); go((rad+t, z1), cr); go((rad+t, z0), cr)
             if z0 > bottom+1e-9: go((rad, z0), cr); go((rad, bottom), c)
-            else: go((rad, z0), cr)
+            elif k == len(sections)-1 or sections[k+1][0] <= rad+1e-9: go((rad, z0), cr)            # else it stands on the wider section behind it
         else: go((rad, bottom), c)
     c = sections[-1][3]
     if plug: go((plug[2], low), c); go((plug[2], low-plug[3]), plug[1]); go((0., low-plug[3]), plug[1])
     else: go((0., low), c)
     if plug: said.append(f'plug {"flush" if not plug[3] else "stands out"}')
     turn = 2*np.pi*(np.arange(n)+.25)/n; one, no = revolve(line, turn, .08*L); T = [revolve(l, turn, .08*L)[0] for l, _ in solids]
+    design.solids, design.one = solids, line; walls = [max(x for x, _ in l)-min(x for x, _ in l) for l, _ in solids if min(x for x, _ in l) > .01]; thin = min(walls, default=1.) < 3e-4*L
     text = f'L {L:.2f} m, R {"/".join(f"{x*1e3:.0f}" for x in R)} mm, {n} sides, {len(solids)} solids: '+', '.join(said)+(f'; coatings {[c for _, c in solids]}' if coated else '')
-    return (one, np.array(skin)[no]), (np.concatenate(T), np.concatenate([np.full(len(t), c) for t, (_, c) in zip(T, solids)])), text
+    text = ('THIN ' if thin else '')+text; return (one, np.array(skin)[no]), (np.concatenate(T), np.concatenate([np.full(len(t), c) for t, (_, c) in zip(T, solids)])), text
 if __name__ == '__main__':
     end = time.time()+seconds; rows, k = [], 0
     while time.time() < end:
         one, many, text = design(np.random.default_rng([seed, k])); a = np.radians(np.arange(.7, 180., 2.)); looks = np.concatenate([np.stack([np.sin(a)*np.cos(w), np.sin(a)*np.sin(w), np.cos(a)], 1) for w in (.1, 1.)]); asp = np.tile(np.degrees(a), 2)
-        f = [MeshBody(MeshShape(t, skin=c), bounces=bounces).fields(looks, GHZ, workers=1, impedance=Z)[:, :, :2] if coated else MeshBody(MeshShape(t), bounces=bounces).fields(looks, GHZ, workers=1)[:, :, :2] for t, c in (one, many)]
+        bodies = [MeshBody(MeshShape(t, skin=c) if coated else MeshShape(t), bounces=bounces) for t, c in (one, many)]; field = lambda b: b.fields(looks, GHZ, workers=1, **(dict(impedance=Z) if coated else {}))[:, :, :2]; f = [field(b) for b in bodies]
+        if 'edges' in sys.argv:
+            real = mesh_estimate._fringe; mesh_estimate._fringe = lambda *x: tuple(0*o for o in out) if isinstance(out := real(*x), tuple) else 0*out
+            try: skins = [field(b) for b in bodies]
+            finally: mesh_estimate._fringe = real
+            f[1] = f[1]-skins[1]+skins[0]
         p = [np.abs(x)**2 for x in f]; off = np.abs(10*np.log10(np.maximum(p[1], 1e-30)/np.maximum(p[0], 1e-30))); mean = [10*np.log10(p[1][s].mean(0)/p[0][s].mean(0)) for s in (asp < 30, (asp >= 30) & (asp < 150), asp >= 150)]
         rows.append(((off < 1).mean((0, 2)), (off < 3).mean((0, 2)), mean, text, k)); k += 1
     print(f'{tree.rsplit("/", 1)[-1]}: {len(rows)} rockets')
     one, three = np.array([x[0] for x in rows]), np.array([x[1] for x in rows]); mean = np.array([x[2] for x in rows])
     for i, g in enumerate(GHZ): print(f'  {g:g} GHz: within 1 dB {one[:, i].mean():.1%}, within 3 dB {three[:, i].mean():.1%}, worst rocket {three[:, i].min():.0%}, rockets with less than 95% within 3 dB: {(three[:, i] < .95).sum()}; averages off, median and most: ' + ', '.join(f'{n} {np.median(abs(mean[:, j, i])):.2f} {abs(mean[:, j, i]).max():.1f} dB' for j, n in enumerate(('nose', 'side', 'tail'))))
+    fine = np.array(['THIN' not in x[3] for x in rows]); print(f'  without the thin ones: {fine.sum()} rockets, within 3 dB {three[fine].mean(0).round(3)}, worst {three[fine].min(0).round(2) if fine.any() else None}, averages near the nose off by {abs(mean[fine, 0]).max():.1f} dB at most')
     for x in sorted(rows, key=lambda x: x[1].min())[:8]: print(f'    {x[4]}: within 3 dB {x[1].round(2)}, nose {np.round(x[2][0], 1).tolist()}, tail {np.round(x[2][2], 1).tolist()}, {x[3]}')
