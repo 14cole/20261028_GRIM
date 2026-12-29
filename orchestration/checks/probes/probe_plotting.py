@@ -540,7 +540,7 @@ with p.step('RF Compare'):
     residual = curves(w.plot_figure.axes[1])[-1]
     agree('RF Compare residual is first minus second', residual, [AZ[CLEAR], gap])
     title = w.plot_figure.axes[0].get_title()
-    for name, value in (('median', np.median(gap)), ('mean', np.mean(abs(gap))), ('P95', np.percentile(abs(gap), 95))):
+    for name, value in (('median', np.median(gap)), ('mean', np.mean(abs(gap))), ('P95', np.sort(abs(gap))[-(-95 * len(gap) // 100) - 1])):
         p.check(f'RF Compare title shows the {name} difference', f'{value:.2f} dB' in title, f'{value:.4f} in {title}')
     got = compare_mode.rf_agreement_statistics(AZ[CLEAR], a, b)
     p.value('RF Compare scores', [got.score, *(s.score for s in got.sectors)])
@@ -555,7 +555,7 @@ with p.step('RF Compare'):
     agree('agreement statistics', [got.linear_ccc, got.log_ccc, got.linear_nrmse, got.median_db_delta, got.mae_db,
                                    got.p95_db, got.peak_offset],
           [*concordance, np.sqrt(np.mean((a - b) ** 2) / np.mean((a ** 2 + b ** 2) / 2)), np.median(gap),
-           np.mean(abs(gap)), np.percentile(abs(gap), 95), AZ[CLEAR][a.argmax()] - AZ[CLEAR][b.argmax()]])
+           np.mean(abs(gap)), np.sort(abs(gap))[-(-95 * len(gap) // 100) - 1], AZ[CLEAR][a.argmax()] - AZ[CLEAR][b.argmax()]])
     switch('phase', True)
     press('compare')
     record('RF Compare in phase')

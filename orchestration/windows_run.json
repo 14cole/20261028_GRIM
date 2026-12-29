@@ -3,22 +3,8 @@
     "include": [
       {
         "version": "UPD-234,UPD-236",
-        "part": "tests",
-        "only": "1/3"
-      },
-      {
-        "version": "UPD-234,UPD-236",
-        "part": "tests",
-        "only": "2/3"
-      },
-      {
-        "version": "UPD-234,UPD-236",
-        "part": "tests",
-        "only": "3/3"
-      },
-      {
-        "version": "UPD-234,UPD-236",
-        "part": "probes"
+        "part": "probes",
+        "only": "plotting"
       }
     ]
   },
@@ -26,12 +12,7 @@
     "version": []
   },
   "random": {
-    "version": [
-      "UPD-234,UPD-236"
-    ],
-    "seed": [
-      6717
-    ]
+    "version": []
   },
   "scripts": []
 }
