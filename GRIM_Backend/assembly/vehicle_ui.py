@@ -167,6 +167,7 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
         table.setSelectionMode(QAbstractItemView.ExtendedSelection)     # to put several in a folder
         table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         table.setAlternatingRowColors(True)
+        table.setStyleSheet(status_colors.PLAIN_AT_MOUSE)
         table.setShowGrid(False)
         table.setSizeAdjustPolicy(QAbstractItemView.AdjustToContents)
         table.setToolTip("Click a part to see its settings. Uncheck Use to leave it out.")

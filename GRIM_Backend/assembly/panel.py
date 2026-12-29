@@ -22,6 +22,7 @@ import threading
 import uuid
 from typing import Any, Callable, Iterable, Mapping
 
+from GRIM_Backend.assembly import status_colors
 from GRIM_Backend.assembly.model import (
     AssemblyWorkEstimate,
     BaseGrimPreflight,
@@ -227,6 +228,7 @@ if GUI_AVAILABLE:
             self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
             self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
             self.setAlternatingRowColors(True)
+            self.setStyleSheet(status_colors.PLAIN_AT_MOUSE)
             self.setToolTip("Click a row to find it in the view.")
             self.setVisible(False)
             self.cellClicked.connect(
