@@ -51,6 +51,7 @@ Last updated 2026-12-29 22:40 UTC.
 | UPD-232 | **PO Solver** · "Solve the round body with GHOST" finds a body whose axis lies a little beside the origin | [`8ade52a6`](https://github.com/14cole/20261028_GRIM/commit/8ade52a69dbc124212b0df603d2fde0bf154930f) | In review | Being checked. Goes in with UPD-216 |
 | UPD-235 | **PO Solver** · The joint between two touching solids is no edge | [`96ae5cdd`](https://github.com/14cole/20261028_GRIM/commit/96ae5cdd6fc52ebda7bd496aab060e8d4a0081a4) | Changes requested | Better than before in every body tried ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-235/README.md)). Three kinds of rims at rings and thin layers are still counted wrong; passed on to the session. Goes in with UPD-212, 216 and 232 |
 | UPD-239 | **Plotting, ISAR** · Waterfall averages over frequency in one step | [`ac2452b9`](https://github.com/14cole/20261028_GRIM/commit/ac2452b9b450e723a6eb87e07dcbdb1ac2df559f) | In review | Right in all my checks: 440 random sweeps, the same blank cells and numbers to 6e-14 dB, 0.5 s instead of 6.9 s for the large sweep. Complete tests on Linux and Windows are running |
+| UPD-240 | **PO Solver** · Four small faults from Codex's review: units in a result, 0 ohm, Use in Assembly, many frequencies | [`c7edff98`](https://github.com/14cole/20261028_GRIM/commit/c7edff98ee165cc1e925faa015015b7656e497e1) | In review | Read completely; being checked together with UPD-212, 216, 232 and 235, with which it goes into `main` |
 
 ## Skeptical review of `main`
 
