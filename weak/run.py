@@ -48,7 +48,7 @@ def main(indices):
     for i in indices:
         case = CASES[i]
         f = folder/('%03d.npz'%i)
-        if f.exists(): continue
+        if f.exists() and len(sys.argv)==1: continue
         t = time.perf_counter()
         try:
             data = solve(case)

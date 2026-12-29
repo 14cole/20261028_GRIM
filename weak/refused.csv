@@ -1,1 +1,2 @@
 id,family,N,reason
+166,disk,-6,Certified BoR mesh convergence failed: VV: RMS normalized complex-field delta 0.0474427 exceeds limit 0.02; Max normalized complex-field delta 0.0797701 exceeds limit 0.05; HH: RMS normalized complex-field delta 0.0560892 exceeds limit 0.02; Max normalized complex-field delta 0.0764079 exceeds limit 0.05
