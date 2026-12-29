@@ -1,0 +1,20 @@
+{
+ "e": [
+  14.130277015756016,
+  -4.692381780609005
+ ],
+ "d": 0.085,
+ "f": 9.37,
+ "recipe": {
+  "seed_independent": "True if README claim holds, vary seeds 1301..1324 with initial x=.5",
+  "upper": "x=1 should meet -20 dB if whole range and endpoints covered",
+  "db": {
+   "0": -9.643274665532871e-16,
+   "0.5": -2.9621097255456803,
+   "0.75": -8.365426956139768,
+   "1": -242.19008321099497
+  }
+ },
+ "causal": "All finite Lorentz models with positive damping, including a weak narrow one and stronger high-side out-of-band one, are causal.",
+ "files": "Out-of-order lossless records should reorder or reject. Duplicates, short rows, truncation, corrupt scores or nonfinite fields should be rejected. Roundtrip unchanged files."
+}
