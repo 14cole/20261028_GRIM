@@ -84,6 +84,11 @@ class Finding(unittest.TestCase):
                 ("shoulder", [round_mesh(shoulder, 48), round_mesh(bored(0.0), 40)]),
                 ("shoulder with play", [round_mesh(shoulder, 48), round_mesh(bored(2e-4), 40)]),
                 ("pushed in", [moved(round_mesh(nose, 48), -5e-4), round_mesh(tube, 40)]),
+                # The same triangles around the joint, so the solids have corners in common there.
+                ("flat faces with the same triangles", [round_mesh(nose, 48), round_mesh(tube, 48)]),
+                ("shoulder with the same triangles", [round_mesh(shoulder, 48), round_mesh(bored(0.0), 48)]),
+                ("hollow with the same triangles", [
+                    round_mesh(shoulder, 48), round_mesh(hollow, 48), round_mesh(tail, 48)]),
                 ("three, one of them open", [round_mesh(shoulder, 48), round_mesh(hollow, 40), round_mesh(tail, 48)])):
             for more in ([], [fins()]):
                 with self.subTest(name, fins=bool(more)):
@@ -94,7 +99,19 @@ class Finding(unittest.TestCase):
                     self.assertLess(away.max(), 2e-3)
                     # What the estimate says for the body is what it says for these solids.
                     np.testing.assert_array_equal(body.drawn, np.arange(sum(map(len, parts))))
+        # The mesh reader drops the triangles that two solids have in common, here the ends of the shoulder.
+        read = MeshShape(np.concatenate([round_mesh(shoulder, 48), round_mesh(bored(0.0), 48)])).triangles
+        body = find_round_body(read)
+        self.assertGreater(body.shown, 0.98)
+        away, _ = round_body._nearest_piece(OUTLINE / 0.5, round_body._dotted(body.outline / 0.5, 0.01)[0])
+        self.assertLess(away.max(), 2e-3)
+        self.assertLess(np.linalg.norm(np.diff(body.outline, axis=0), axis=1).sum(), 1.01 * np.linalg.norm(
+            np.diff(OUTLINE, axis=0), axis=1).sum())
+        whole = round_mesh(OUTLINE, 48)
         for name, parts, longest, whole in (
+                # The open skin of a nose and tube is no solid, and the plug at the rear not the body.
+                ("open skin", [whole[whole[..., 2].mean(axis=1) > -0.1999], round_mesh(
+                    [[0.0, -0.1], [0.045, -0.1], [0.045, -0.2], [0.0, -0.2]], 40)], 0.1, 0.5),
                 ("apart", [moved(round_mesh(nose, 48), 0.05), round_mesh(tube, 40)], 0.35, 0.55),
                 ("plug in a pipe", [round_mesh([*line[:-1], [0.04, -0.2], [0.04, 0.0], [0.0, 0.0]], 48), round_mesh(
                     [[0.0, -0.05], [0.02, -0.05], [0.02, -0.15], [0.0, -0.15]], 48)], 0.5, 0.5)):
@@ -111,6 +128,7 @@ class Finding(unittest.TestCase):
         rng = np.random.default_rng(3)
         ribbon = round_mesh(OUTLINE, 48) * [1.6, 1.0, 1.0]
         for name, triangles in (("box", box()), ("flat", ribbon), ("one triangle", box()[:1]),
+                                ("disk", round_mesh([[0.0, 0.0], [0.05, 0.0], [0.0, 0.0]], 48)),
                                 ("no shape", rng.uniform(size=(300, 3, 3)))):
             with self.subTest(name):
                 self.assertIsNone(find_round_body(triangles))
