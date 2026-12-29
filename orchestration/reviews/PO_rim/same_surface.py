@@ -1,8 +1,9 @@
 """The same flat facets, once as single triangles and once cut into smaller ones, have to return the same: same_surface.py CHECKOUT [GHZ] [body=NAME;NAME]
 
 CAD programs write a facet with three corners as one triangle. Bodies: a delta wing with a diamond section, a faceted flying wing, a bevelled fin, a
-pointed wedge. The surface of both meshes is the same, so that any difference comes from how the solver reads the triangles. Said are the largest
+cone and tube, and wings as CAD programs write them. The surface of both meshes is the same, so that any difference comes from how the solver reads the triangles. Said are the largest
 difference in dB, where the return is within 40 dB of the strongest one, over all azimuths, and near the nose (azimuth 0) and the tail for each elevation.
+Without bounces, which are not in question here. Under a minute on four cores.
 """
 import math
 import os
@@ -74,7 +75,34 @@ def bodies():
             for a_, b_ in zip(ring, np.roll(ring, -1, 0)):
                 parts.append((middle, a_, b_) if turned else (middle, b_, a_))
         out[name] = np.array(parts)
+    # A swept, tapered wing 50 in long with a round front edge and a sharp rear one, as a CAD program writes it: strips from the root to the tip, and
+    # with a washout of 3 degrees and a thinner tip they are a little twisted. Once from root to tip in one piece and once in five panels.
+    t = np.linspace(0, np.pi / 2, 7)
+    upper = np.concatenate([np.stack([.3 * (1 - np.cos(t)), .5 * np.sin(t)], 1), np.stack([np.linspace(.3, 1, 5)[1:], .5 * np.linspace(1, 0, 5)[1:]], 1)])
+    section = np.concatenate([upper[::-1], (upper * [1, -1])[1:-1]])                         # from the rear edge over the top to the front and back below
+    for name, stations in (('swept wing, round front edge', (0., 1.)), ('swept wing in five panels', np.linspace(0, 1, 6))):
+        rows = []
+        for w in stations:
+            chord, thick, turned, front = 40 - 24 * w, .12 - .04 * w, math.radians(-3 * w), 20 - 50 * w * math.tan(math.radians(35))
+            x, z = -section[:, 0] * chord, section[:, 1] * thick * chord
+            rows.append(np.stack([front + x * math.cos(turned) - z * math.sin(turned), np.full(len(x), 50. * w), x * math.sin(turned) + z * math.cos(turned)], 1))
+        parts = []
+        for one_, two in zip(rows, rows[1:]):
+            for a_, b_, c_, d_ in zip(one_, np.roll(one_, -1, 0), np.roll(two, -1, 0), two):
+                parts += [(a_, c_, b_), (a_, d_, c_)]
+        for row, turned in ((rows[0], False), (rows[-1], True)):                                  # both ends flat, from the rear edge
+            for a_, b_ in zip(row[1:], row[2:]):
+                parts.append((row[0], b_, a_) if turned else (row[0], a_, b_))
+        out[name] = np.array(parts)[:, ::-1].astype(np.float32).astype(float)                     # an STL holds single precision
     return out
+
+
+def closed(mesh):
+    """Every edge twice, once in each direction, and the outside outside."""
+    point = np.unique(mesh.reshape(-1, 3).round(4), axis=0, return_inverse=True)[1].reshape(-1, 3)
+    sides = np.concatenate([point[:, [0, 1]], point[:, [1, 2]], point[:, [2, 0]]])
+    key = lambda pair: pair[:, 0] * (point.max() + 1) + pair[:, 1]
+    return len(np.unique(key(sides))) == len(sides) and set(key(sides)) == set(key(sides[:, ::-1])) and np.einsum('ij,ij->', mesh[:, 0], np.cross(mesh[:, 1], mesh[:, 2])) > 0
 
 
 def one(job):
@@ -84,7 +112,7 @@ def one(job):
     az = np.radians(np.arange(-180, 180.01, .5))
     el = math.radians(elevation)
     looks = np.stack([math.cos(el) * np.cos(az), math.cos(el) * np.sin(az), math.sin(el) * np.ones_like(az)], 1)
-    body = MeshBody(MeshShape(mesh))
+    body = MeshBody(MeshShape(mesh), bounces=1)                                              # faces and edges only
     return job, np.abs(body.fields(looks, [GHZ], workers=1)[:, 0, :2]), float(np.degrees(getattr(body.shape, 'edge_lean', np.zeros(1))).max()), len(mesh)
 
 
@@ -93,17 +121,22 @@ if __name__ == '__main__':
     elevations = (0., 1., 3.)
     only = next((part[5:].split(';') for part in sys.argv[2:] if part.startswith('body=')), None)
     names = [name for name in bodies() if not only or name in only]
-    jobs = [(name, times, el) for name in names for el in elevations for times in (0, 2, 3)]
-    with ProcessPoolExecutor(3) as pool:
-        done = {row[0]: row[1:] for row in pool.map(one, jobs)}
+    print('not closed:', [name for name, mesh in bodies().items() if not closed(mesh)])
+    finest = {name: 3 if 64 * len(mesh) <= 2000 else 2 for name, mesh in bodies().items()}
+    jobs = [(name, times, el) for name in names for el in elevations for times in range(finest[name] + 1) if times != 1]
+    print(f'{GHZ:g} GHz; largest difference in dB between single triangles, or triangles cut in 16, and the smallest ones (cut in 64, or in 16 where the body has many)', flush=True)
     az = np.arange(-180, 180.01, .5)
-    print(f'{GHZ:g} GHz; largest difference in dB between single triangles | cut in 16, and the ones cut in 64')
-    for name in names:
-        for el in elevations:
-            best = done[name, 3, el][0]
+    with ProcessPoolExecutor(3) as pool:
+        done = {}
+        for row in pool.map(one, jobs):
+            done[row[0]] = row[1:]
+            name, times, el = row[0]
+            if times != finest[name]:
+                continue
+            best = done[name, times, el][0]
             strong = best.max() / 100
             line = f'{name:24s} elevation {el:g}: '
-            for times in (0, 2):
+            for times in range(0, finest[name], 2):
                 found, lean, count = done[name, times, el]
                 off = np.abs(level(found) - level(best))
                 off[(found < strong) & (best < strong)] = 0
@@ -111,4 +144,4 @@ if __name__ == '__main__':
                 line += f'{count:4d} triangles, lean up to {lean:4.2f} deg: all around {off.max():5.2f}, nose {off[nose].max():5.2f}, tail {off[tail].max():5.2f}   '
             at = np.flatnonzero(np.abs(az) < .01)[0]
             line += f'| straight at the nose {level(done[name, 0, el][0][at, 0]):.1f}/{level(done[name, 0, el][0][at, 1]):.1f} dBsm, in small ones {level(best[at, 0]):.1f}/{level(best[at, 1]):.1f}'
-            print(line)
+            print(line, flush=True)

@@ -111,6 +111,11 @@ def bodies(root):
     fine = prism(rounded(4, 2, .5, 15), 0, 6, 60) + np.array([100., -80., 60.])
     found['fine bar in single precision, off center'] = fine.astype(np.float32).astype(float) * INCH - np.array([100., -80., 60.]) * INCH, {}, [10.], {}
     found['the same bar in double precision'] = fine * INCH - np.array([100., -80., 60.]) * INCH, {}, [10.], {}
+    # Wings, fins and facets as long triangles, from the script beside this one.
+    text = Path(__file__).with_name('same_surface.py').read_text(encoding='utf-8')
+    kit = dict(np=np, math=math)
+    exec(text[text.index('\ndef faces('):text.index('\ndef closed(')], kit)
+    found |= {name: (mesh * INCH, {}, [3.], {}) for name, mesh in kit['bodies']().items()}
     return found
 
 
@@ -129,7 +134,7 @@ def one(job):
     from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape
     mesh, options, ghz, more = bodies(Path(root))[name]
     began = time.perf_counter()
-    body = MeshBody(MeshShape(mesh, **options))
+    body = MeshBody(MeshShape(mesh, **options), bounces=1 if name.startswith('swept wing') else None)      # many bounces along a skin with a washout: slow
     built = time.perf_counter() - began
     began = time.perf_counter()
     field = np.asarray(body.fields(looks(), ghz, workers=1, **more))
