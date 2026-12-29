@@ -1,0 +1,146 @@
+[
+  {
+    "radius_mm": 3,
+    "triangles": 960,
+    "PO": {
+      "seconds": 0.169,
+      "peak_MiB": 155.74,
+      "warnings": [
+        "The body is only 0.02 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    },
+    "GHOST_option": {
+      "seconds": 11.729,
+      "peak_MiB": 229.03,
+      "warnings": [
+        "The body is only 0.02 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    }
+  },
+  {
+    "radius_mm": 3,
+    "triangles": 3968,
+    "PO": {
+      "seconds": 0.552,
+      "peak_MiB": 187.14,
+      "warnings": [
+        "The body is only 0.02 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    },
+    "GHOST_option": {
+      "seconds": 12.593,
+      "peak_MiB": 238.32,
+      "warnings": [
+        "The body is only 0.02 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    }
+  },
+  {
+    "radius_mm": 8,
+    "triangles": 960,
+    "PO": {
+      "seconds": 0.432,
+      "peak_MiB": 221.2,
+      "warnings": [
+        "The body is only 0.053 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    },
+    "GHOST_option": {
+      "seconds": 20.843,
+      "peak_MiB": 252.93,
+      "warnings": [
+        "The body is only 0.053 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    }
+  },
+  {
+    "radius_mm": 8,
+    "triangles": 3968,
+    "PO": {
+      "seconds": 0.298,
+      "peak_MiB": 236.57,
+      "warnings": [
+        "The body is only 0.053 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    },
+    "GHOST_option": {
+      "seconds": 7.417,
+      "peak_MiB": 272.48,
+      "warnings": [
+        "The body is only 0.053 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    }
+  },
+  {
+    "radius_mm": 25,
+    "triangles": 960,
+    "PO": {
+      "seconds": 0.181,
+      "peak_MiB": 229.68,
+      "warnings": [
+        "The body is only 0.17 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    },
+    "GHOST_option": {
+      "seconds": 11.519,
+      "peak_MiB": 365.22,
+      "warnings": [
+        "The body is only 0.17 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    }
+  },
+  {
+    "radius_mm": 25,
+    "triangles": 3968,
+    "PO": {
+      "seconds": 0.327,
+      "peak_MiB": 309.35,
+      "warnings": [
+        "The body is only 0.17 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    },
+    "GHOST_option": {
+      "seconds": 10.259,
+      "peak_MiB": 366.64,
+      "warnings": [
+        "The body is only 0.17 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    }
+  },
+  {
+    "radius_mm": 100,
+    "triangles": 960,
+    "PO": {
+      "seconds": 0.315,
+      "peak_MiB": 366.58,
+      "warnings": [
+        "The body is only 0.67 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    },
+    "GHOST_option": {
+      "seconds": 31.956,
+      "peak_MiB": 1903.83,
+      "warnings": [
+        "The body is only 0.67 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    }
+  },
+  {
+    "radius_mm": 100,
+    "triangles": 3968,
+    "PO": {
+      "seconds": 0.696,
+      "peak_MiB": 1443.83,
+      "warnings": [
+        "The body is only 0.67 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    },
+    "GHOST_option": {
+      "seconds": 30.207,
+      "peak_MiB": 1881.55,
+      "warnings": [
+        "The body is only 0.67 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+      ]
+    }
+  }
+]
