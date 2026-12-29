@@ -72,6 +72,45 @@ class Backprojection(unittest.TestCase):
                     self.check(azimuth, frequency, samples, scene_half_extent_m=(0.2, 0.13))
 
 
+class RoundedPositions(unittest.TestCase):
+    """Rounding made a target stand again, 8 to 12 dB weaker, at places that the samples support."""
+
+    def check(self, exact, rounded, **options):
+        stored = np.array(rounded.azimuths)
+        bands = [form_isar(grid, **options)[0][0] for grid in (exact, rounded)]
+        expected, formed = (np.nan_to_num(np.asarray(band["magnitude"], float)) for band in bands)
+        self.assertEqual(formed.shape, expected.shape)
+        self.assertLess(np.abs(formed - expected).max(), 0.01 * expected.max())
+        np.testing.assert_array_equal(rounded.azimuths, stored)
+        if len(bands[1]["az_values"]) == len(stored):
+            np.testing.assert_allclose(bands[1]["az_values"], stored, atol=1e-9)
+
+    def test_rounded_azimuths_give_the_exact_image(self):
+        azimuth, frequency, point = 0.15 * np.arange(-40, 41), np.linspace(9.5e9, 10.5e9, 41), ((0.55, 0.0, 1.0),)
+        samples = field(azimuth, frequency, point)
+        exact, rounded = (dataset(axis, frequency, samples=samples) for axis in (azimuth, np.round(azimuth, 1)))
+        for options in (dict(reconstruction="fast"), dict(reconstruction="accurate"),
+                        dict(reconstruction="backprojection"), dict(aperture_mode="composite"),
+                        dict(reconstruction="fast", azimuth_target_degrees=np.linspace(-6.0, 6.0, 81))):
+            with self.subTest(**options):
+                self.check(exact, rounded, **{"aperture_mode": "coherent", **options})
+
+    def test_rounded_frequencies_give_the_exact_image(self):
+        azimuth, frequency = np.linspace(-3.0, 3.0, 41), 8.0e9 + 25.0e6 * np.arange(121)
+        samples = field(azimuth, frequency, ((0.0, 0.6, 1.0),))
+        exact, rounded = (dataset(azimuth, axis, samples=samples)
+                          for axis in (frequency, np.round(frequency / 1.0e9, 2) * 1.0e9))
+        for reconstruction in ("fast", "backprojection"):
+            with self.subTest(reconstruction):
+                self.check(exact, rounded, reconstruction=reconstruction, aperture_mode="coherent")
+
+    def test_a_rounded_circle_is_still_closed(self):
+        azimuth, frequency = np.arange(1081) / 3.0, np.linspace(2.0e9, 3.0e9, 21)
+        samples = field(azimuth, frequency, ((0.3, 0.2, 1.0),))
+        self.check(dataset(azimuth, frequency, samples=samples),
+                   dataset(np.round(azimuth, 1), frequency, samples=samples), aperture_mode="coherent")
+
+
 class FastPolarFormat(unittest.TestCase):
     def test_level_holds_away_from_the_center(self):
         azimuth, frequency = np.linspace(-4.0, 4.0, 81), np.linspace(9.0e9, 11.0e9, 81)
