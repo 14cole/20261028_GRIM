@@ -43,6 +43,8 @@ A 0 to 360 file, 0 to 10 and the stored 360 selected, median, Hold (`held.py`): 
 
 `metadata.canonical_time_convention` and `phase_conventions.declared_time_sign` know only `j`. With `exp(-iwt)`, `exp(-i*omega*t)` or `-iwt` the image is formed unconjugated: the target at (+0.40, +0.70) m stands at (−0.40, −0.70) (`convention.py`). The status line says that the convention was assumed. `i` and `j` mean the same here.
 
+Range Cal has a copy of this search of its own (`datasets/calibration.py`): it refuses a file with `exp(-jwt)`, but calibrates one with `exp(-iwt)` without a word, and a target at 0.50 m comes out at 0.10 m (`convention_range_cal.py`; found while repeating this one).
+
 ## Checked and right
 
 - Steps in azimuth: 0 of 1,094 rounded sweeps wrong (before UPD-206/210: 118); with 1 to 20% jitter 0 of 2,668 (before 106). Frequencies in GHz, MHz and Hz, 32 bits, notches, two joined bands: 0 of 8,402 (before 202).

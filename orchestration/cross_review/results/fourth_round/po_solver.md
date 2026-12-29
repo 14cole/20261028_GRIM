@@ -16,7 +16,7 @@ A bare metal rocket 8 in wide and 48 in long, with a small step or gap all aroun
 
 - With all bounces it is the same (`f1_bounces.py`): +5.9 dB straight at the nose.
 - Long shapes against GHOST's exact 2-D solution, HH, share within 3 dB before and with UPD-212 (`f1_ribs.py`, `fix_step.py`): a rib 0.08 in thick and 1/8 in high 100 → 78% at 1.5 GHz and 100 → 53% at 3 GHz, a doubler 1/8 in thick 100 → 69% at 1.5 GHz.
-- **Drawn with sharp corners, the same step or gap is off in `main` today.** That is how a lap joint is usually drawn. Without its edges it is nearer to the exact solution up to a height of about 0.06 wavelengths (3 GHz, 1/4 in), where both are alike.
+- **Drawn with sharp corners, the same step or gap is off in `main` today.** That is how a lap joint is usually drawn. Without its edges it is nearer to the exact solution up to a height of 0.06 wavelengths (1.5, 3 and 6 GHz, steps, gaps and steps back); at 0.13 wavelengths both are alike. So the 0.1 wavelengths on either side, within which bends are joined, fit here too.
 - Cause: the way along the skin ends at a sharp inward bend (`Roundings.ends`, `_ways`), so the 90 degrees of the foot are never set against the 90 degrees of the corner.
 
 ## 2. In a finer mesh the creases at the ends of a rounding count twice
