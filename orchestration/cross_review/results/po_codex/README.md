@@ -57,6 +57,30 @@ Looks down to 30 dB below the peak; from 30 to 40 dB below it, 3% and 15% are ov
 The level itself is low there: -55.7, -37.2 and -17.5 dB in its plane. In `main` HH is 27, 18 and 9 dB too low from 8 steps on. Exactly in the plane VV also depends on the number of steps, which the guide says already.
 This is the return with the field across a thin part. The owner has approved a [trial of a remedy](../../../reviews/PO_thin_edges/README.md) on a finned rocket.
 
+## The extended investigation ([4/4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8201169078)), also on 91c53fe8
+
+| | Finding | Measured here | What happens |
+|---|---|---|---|
+| P-OPS11 | With the edge rule the tab refuses a mesh with a low step: "The mesh cannot be used. could not broadcast ..." | Confirmed, the most serious one: a 2 m rocket with a band 1 or 5 mm high was refused, a run itself worked. `main` was never concerned. The PO Solver session has corrected it already (`84794b75`): [`low_step_in_tab.py`](../../../reviews/UPD-212/low_step_in_tab.py) finds all four heights accepted | Corrected; goes in with UPD-235 |
+| P-OPS2 | Blocks named "fin", "fin" and "fin (16)" end up with one name twice | Confirmed: read as "fin (16)", "fin (26)", "fin (16)", and a coating for one lands on both without a word | To be fixed: take a number that is free |
+| P-OPS1 | A shell triangle on half of a brick's side takes the whole side away | Confirmed, 6 to 12 dB too low, but GRIM warns of the hole. A shell on a whole side, or two on its halves, is right | Only if it is simple |
+| P-OPS4 | "Assembly" also passes on a mesh that has changed under the same name since the run | Confirmed. Assembly says it with the build: "The body response was estimated from another mesh ..." | Nothing |
+| P-OPS3, 6, 7 | P1, P3 and P6 above | | As above |
+| P-OPS5, 8, 9, 10 | A file of the same size with its old time put back; savings of a few seconds and less in the background | Not repeated | Nothing |
+| A5 | A coated run cut into slices of frequency moves weak VH by up to 24 dB, unless the slices group the band as before | Not repeated | A hint for the correction of P7 |
+
+**Accuracy against full wave.** Codex wrote a full-wave solver of its own and solved small metal bodies, 0.64 m long: plain, with four fins (swept or straight), with two wings, with a recess in the side or a hollow rear. The orchestrator's own solver ([`mom.py`](../fifth_round/scripts/po/mom.py)), written before and independently, gives the same levels: 0.00 dB apart on the same triangles, and with a coarser mesh 0.1 dB in the middle and 1.9 dB at most at 3 GHz, where its levels had settled.
+Neither solver is part of GRIM. [`family.py`](scripts/family.py) with the present candidate, VV and HH, 18 azimuths at 4 elevations, five bodies:
+
+| | 1 GHz (2 wavelengths long) | 3 GHz (6 wavelengths) |
+|---|---|---|
+| PO alone, looks within 3 dB | 37% | 55% |
+| with "Solve the round body with GHOST" | 47% | 64% |
+| four fins -> two wings: looks that change by more than 3 dB, and how many of them PO moves the other way | 74, 31 of them; with the check box 15 | 76, 21; with the check box 16 |
+| only the fins' shape changes: same | too few | 61, 8; with the check box 3 |
+
+So these bodies are as far off as the longer rockets of earlier checks (42 and 46%). **What is new: when two designs are compared, PO can get the direction of a change wrong**, in about one look in five when wings take the place of fins, even with the check box, and seldom when only the fins' shape changes. That is a limit of the method.
+
 ## Start
 
 `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore scripts/po_same.py CHECKOUT GHZ` (some minutes), `scripts/po_tubes.py CHECKOUT GHZ ELEVATION` (five minutes).
