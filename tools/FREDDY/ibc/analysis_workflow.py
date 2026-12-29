@@ -1,7 +1,5 @@
 """Connect run-owned sweep results to FREDDY navigation and validated exports."""
 from dataclasses import asdict
-from functools import lru_cache
-import os
 from pathlib import Path
 from .analysis_data import file_digest
 from .batch import plan_ibc_thickness_batch
@@ -18,16 +16,10 @@ def stack_description(layers, varied=None, thickness=''):
             for i, layer in enumerate(layers, 1)]
 
 
-@lru_cache(maxsize=256)
-def _digest_since(path, _modified, _written, _size):
-    return file_digest(path)
-
-
 def _file_contents(path):
-    """A digest of a material file, which is read again only after it was written."""
+    """A digest of a material file. Its time and size can stay the same when it is written again."""
     try:
-        state = os.stat(path)
-        return _digest_since(str(path), state.st_mtime_ns, state.st_ctime_ns, state.st_size)
+        return file_digest(path)
     except OSError:
         return str(path)
 
@@ -124,7 +116,6 @@ class AnalysisWorkflowMixin:
         setup = self._published_setup
         if setup is None:
             return False
-        _digest_since.cache_clear()  # read the material files themselves before the handoff
         try:
             now = self._stack_setup(varied=setup['varied'])
             now['refined'] = self.ibc_refine_rows_var.get()
