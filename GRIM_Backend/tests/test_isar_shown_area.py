@@ -1,4 +1,5 @@
 """Check that ISAR plots show and state no more of the scene than the samples support."""
+from itertools import combinations
 import re
 from types import SimpleNamespace
 import unittest
@@ -170,6 +171,19 @@ class SupportedArea(unittest.TestCase):
         # Looks that are missing in an exact sweep do not make it a rounded one.
         exact = np.delete(np.round(0.7 * np.arange(60), 1), [20, 41])
         np.testing.assert_array_equal(without_rounding(exact)[0], exact)
+
+    def test_a_short_exact_sweep_that_lacks_two_or_three_looks_stays_as_it_is(self):
+        # Every second look of such a sweep has steps of two and three units, like a rounded sweep.
+        for count in (16, 20, 24, 30):
+            sweep = 0.5 * np.arange(count)
+            whole = sampling_limits(sweep, BAND)[0]
+            for missing in (*combinations(range(1, count - 1), 2), *combinations(range(1, count - 1, 3), 3)):
+                if np.diff(missing).min() < 2:
+                    continue  # two looks in a row are a gap
+                stored = np.delete(sweep, missing)
+                with self.subTest(count=count, missing=missing):
+                    np.testing.assert_array_equal(without_rounding(stored)[0], stored)
+                    self.assertGreater(sampling_limits(stored, BAND)[0], 0.7 * whole)
 
     def test_two_rounded_passes_have_the_area_of_one(self):
         for step, offset, unit in ((0.75, 0.1, 0.1), (0.35, 0.1, 0.1), (0.75, 0.2, 0.1), (1.0 / 3.0, 0.1, 0.1),
