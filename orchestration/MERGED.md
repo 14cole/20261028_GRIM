@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-238 | **Plotting, ISAR** · The status line says when a sweep was treated as rounded | [`3c0c7271`](https://github.com/14cole/20261028_GRIM/commit/3c0c727187793898c099d55c9109f9219156affa) | 2026-12-29 |
+| UPD-237 | **Plotting, ISAR** · The edge of a Composite, turned PFA looks, and the text for too few samples | [`11465f71`](https://github.com/14cole/20261028_GRIM/commit/11465f71c2054307c864ec31497c900fa9594468) | 2026-12-29 |
 | UPD-236 | **Plotting, ISAR** · Azimuth vs. Downrange with frequencies that scatter around even steps | [`0ff38015`](https://github.com/14cole/20261028_GRIM/commit/0ff3801565a31ad6e52b87ac0a94da3fec84ee61) | 2026-12-29 |
 | UPD-234 | **Plotting, ISAR** · Shown area of ISAR look by look, and four smaller faults from the cross review | [`92688b3d`](https://github.com/14cole/20261028_GRIM/commit/92688b3df948ae4438cca37924b5519f204e86ee) | 2026-12-29 |
 | UPD-233 | **Plotting, ISAR** · Five wrong numbers from the cross review: Mask Cut, Az. vs D.R., the closing look, Measure and the Waterfall mean | [`bfa2e89b`](https://github.com/14cole/20261028_GRIM/commit/bfa2e89b6666c120716383d083eca28c77614b36) | 2026-12-29 |
