@@ -39,7 +39,7 @@ What you will notice:
 
 Earlier changes: [what stood here before 2026-12-28](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-29 22:17 UTC.
+Last updated 2026-12-29 22:28 UTC.
 
 ## Submissions
 
@@ -163,6 +163,7 @@ None.
 - **All tabs:** the tab sessions go on fixing confirmed faults without asking each time (answered in the orchestrator session, 2026-12-29). Next: PO Solver, joints of touching solids that count as edges, and round bodies whose axis lies beside the origin; ISAR, sweeps stored with rounded steps; Range Cal, time conventions that GRIM doesn't recognize; Plotting, a large plot that is dropped when another tab is opened; and [smaller ones](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/fifth_round/tabs.md).
 - **Four small additions** (answered in the orchestrator session, 2026-12-29): a line on Assembly's Results page when the vehicle has changed since the build; a question before GRIM closes with an unsaved PPT deck; a notice on FREDDY's Inverse Design and Material Mix when the setup or a material file has changed since the search; ISAR samples weighted by their spacing.
 - **PO Solver, thin fins and wings:** the two extras (one edge instead of two at a square-cut rear, the crease of a shallow bevel) are left out. A remedy for VV near the plane of thin wings is tried on a finned rocket against full wave, and the owner sees the result before anything is built (answered in the orchestrator session, 2026-12-29).
+- Two speedups that change no result: Waterfall averages over frequency in Plotting, and part of the PO Solver's run in compiled code, the latter after its open corrections (2026-12-29).
 
 ## Enrolled sessions
 
@@ -170,10 +171,10 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | All its updates are in `main`, the last ones UPD-203 and 204. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`, the last one UPD-222. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Being checked: the edge rule, UPD-212, bodies whose axis lies beside the origin, UPD-232, and joints between solids, UPD-235. Being corrected: bodies of several solids, UPD-216, and the confirmed findings of [Codex's review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_codex/README.md). |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Being checked: the edge rule, UPD-212, bodies whose axis lies beside the origin, UPD-232, and joints between solids, UPD-235. Being corrected: bodies of several solids, UPD-216, and the confirmed findings of [Codex's review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_codex/README.md). Then faster runs with part of the solver in compiled code, approved by the owner. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | All its updates are in `main`, the last ones UPD-229 and 231. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`, the last one UPD-224. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates up to UPD-236 are in `main`, with the confirmed findings of [Codex's review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/plotting_codex/README.md). Being corrected: three small leftovers in ISAR ([list](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-234/README.md#passed-on-for-a-small-update-of-its-own)). |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates up to UPD-236 are in `main`, with the confirmed findings of [Codex's review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/plotting_codex/README.md). Being checked: UPD-237 and 238. Being built: faster Waterfall averages over frequency, approved by the owner. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` cc7573ce on 2026-12-29, all right but for one small flaw, which is corrected in the present `main`. |
 | Codex cross review of FREDDY | Review of FREDDY | `review/freddy-codex` | Done: [part 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177650452), [part 2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8178078486). |
 | Codex cross review of PPT | Review of PPT | `review/ppt-codex` | Done: [part 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177809399) and part 2. |

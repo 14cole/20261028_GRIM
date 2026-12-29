@@ -15,7 +15,7 @@ The orchestrator session ran the scripts from it on the same version, and measur
 | P9 | A thin strip with round ends reads far too high in VV near its plane | Confirmed against GHOST's exact 2-D solution, see below | A case for the trial with thin wings that the owner has approved |
 | P14 | The largest piece sizes in the guide are targets, not bounds | Right (`PO_SOLVER_METHOD.md`, lines 172 to 175 and 306 to 308) | A sentence in the guide |
 | P8, P10, P12, P13 | Small radii in wavelengths; a look 1.5 micrometers off a plane; Cancel at 99%; a difference of 0.0002 | Known limits, or without effect | Nothing |
-| P11 | The phase integral in C would make a run 1.4 to 2.2 times faster | Not repeated here | For the owner to decide |
+| P11 | The phase integral in C would make a run 1.4 to 2.2 times faster | Not repeated here | Approved by the owner on 2026-12-29; the PO Solver session builds it after the open corrections |
 
 ## P2 and P4: what the bounces add depends a little on the mesh
 

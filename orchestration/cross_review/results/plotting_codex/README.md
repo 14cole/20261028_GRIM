@@ -14,7 +14,7 @@ On `main` 35467077, 2026-12-29: [Codex's report](https://github.com/14cole/20261
 | P2 | A loaded mask is not mirrored by **Flip X** | Meant that way: the flips say how the file runs, not how the picture is drawn | A sentence in the guide, with UPD-234 |
 | P13, P14 | A cut beside a much stronger neighbor; the loss between pixels | Limits | Sentences in the guide, with UPD-234 |
 | P10 | Rounded coordinates are read as the even ones | Right guess 0.00 dB, wrong guess at most -1.30 dB (the session's numbers) | The correction stays. Whether GRIM says so with the result is for the owner to decide |
-| P15 | A Waterfall mean over frequency can be about 40 times faster | Codex: 6.36 to 0.15 s for 7,200 by 2,000 samples; the session: 8.1 to 0.16 s | For the owner to decide |
+| P15 | A Waterfall mean over frequency can be about 40 times faster | Codex: 6.36 to 0.15 s for 7,200 by 2,000 samples; the session: 8.1 to 0.16 s | Approved by the owner on 2026-12-29; the Plotting session builds it |
 
 `range_steps.py` runs only on versions before UPD-233; [`range_profiles.py`](../../../reviews/UPD-233/range_profiles.py) checks the same with random sweeps in every version.
 
