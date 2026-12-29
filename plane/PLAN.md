@@ -8,3 +8,6 @@ At 3 GHz a 1.115 m by 0.15 m PEC panel with a centered 0.5 mm or 0.08 mm slot, d
 
 ## Corrected threshold geometry before the next run
 The first counts were 509 and 511 because of the 0.05 panel tolerance. The original direct Nyström subtraction also failed its 0.1 dB convergence requirement (see initial logs). Increase the panel height from 150 to 152 mm to step across 512 and integrate the constant-density Laplace double layer exactly via its -1/2 identity. Increase quadrature to 10, 13, 16 and retain the 0.1 dB criterion. Leave the first results marked unresolved.
+
+## Additional VV sheet-end study
+Same welded 12 x 6 mm rectangles and 34 mm sheet, all six welded property/resistance combinations, VV every 15 degrees, 3 GHz. A Cartesian spectral element method with split traces, complex coordinate stretching and no radiation integral kernel. Require reference change <0.1 dB for any 3 dB claim and recheck flagged cases. Test very high resistance against the inverse-resistance limit in vacuum and against a separate magnetic-contrast volume calculation (1% tolerance).
