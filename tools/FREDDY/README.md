@@ -365,7 +365,8 @@ The same search raises the highest reflection wherever FREDDY judges tolerances:
   scores are not searched.
 - **Material Mix:** the listed recipes are searched for the worst value of the chosen
   metric.
-- **Verify candidates:** the search starts from the highest cases of each level.
+- **Verify candidates:** each level searches from its cases at every frequency and angle.
+  The result is the highest reflection of all levels.
 
 The search only reports values that a stack inside the tolerances reaches, so it never
 overstates. In 4,800 random stacks (±10% thickness, ±5% ε and μ), compared with a grid of
