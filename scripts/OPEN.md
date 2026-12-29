@@ -82,3 +82,26 @@ The event gap measurement uses a 5 ms polling loop to estimate the time left
 on the UI thread. Do not copy that loop into an application. Cancellation
 is injected at a batch boundary. No COM is used for timing.
 Set GRIM_FAST_SMOKE=1 only to verify the harness with 360 looks and one trial.
+
+## Additional submission 361c02f9
+
+Also tested `361c02f916503f8d12e2eef9a15dc191ebc9bd89` separately when it
+became available. Run `hertz.py`, `matching.py`, `selections.py`, `freq.py`,
+`transfer.py` and the following two in the same environment.
+
+```sh
+REVIEW_OUT=out2/reference venv/bin/python scripts/reference.py
+REVIEW_OUT=out2/companions venv/bin/python scripts/companions.py
+```
+
+In reference.py start with the sparse row above the dense one. Select only
+the dense dataset, choose the second and third cuts, then add the sparse row.
+The first-frequency substitution check uses 500 Hz separation. Moving dense
+above sparse changes only row order. The second experiment reselects every
+listed frequency after reordering three datasets, then restores the order.
+The 11 GHz anchor must stay present throughout.
+
+In companions.py inspect the live Plotting lines first. Compare a polar
+sector alone and paired with a full circle. For rectangular transfer compare
+two unsigned circles with unsigned plus signed. The script counts visible
+coordinates from the plan and fixed x limits and records the warning text.
