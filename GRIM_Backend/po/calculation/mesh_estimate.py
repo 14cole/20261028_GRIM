@@ -1072,13 +1072,15 @@ class MeshBody:
             self._chosen = np.arange(len(middle))
             return self._chosen
         facing = np.argmax(np.concatenate([normals, -normals], axis=1), axis=1)
+        # From cells much smaller than a piece on, until so many points are left as may be traced.
+        size *= 0.125
         while True:
             cell = np.floor((middle - middle.min(axis=0)) / size).astype(np.int64)
-            keys = np.column_stack([cell, facing])
-            _, self._chosen, group = np.unique(keys, axis=0, return_index=True, return_inverse=True)
+            keys = np.ravel_multi_index((*cell.T, facing), (*(cell.max(axis=0) + 1), 6))
+            _, self._chosen, group = np.unique(keys, return_index=True, return_inverse=True)
             if len(self._chosen) <= _MAX_TRACED:
                 return group.ravel()
-            size *= 1.25
+            size *= max(1.02, math.sqrt(len(self._chosen) / _MAX_TRACED))
 
     def fields(self, directions, frequencies_ghz, *, impedance=None, edges=None, cancel_check=None,
                report=None, workers=None, looks_at_once=_LOOKS_PER_TASK):
