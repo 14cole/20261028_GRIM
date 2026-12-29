@@ -14,3 +14,6 @@ Same welded 12 x 6 mm rectangles and 34 mm sheet, all six welded property/resist
 
 ## Threshold ablation after seeing the two slot errors
 Repeat the two cases in a separate process with only the 512 cutoff changed locally to 514. Keep the N=0 drawings, independent controls and original 3 dB criteria. This is an experiment to isolate the cause of subtraction errors and does not propose 514 as a default.
+
+## Owner's raised condition test
+Replicate the adaptive branch of test_twod_corner_grading.py, 3 GHz at 0, 75, 200 degrees. Solve the physical absorber and impedance jumps independently in a Cartesian spectral element box, by total-field/scattered-field coupling to a PML. Use orders 3,4,5 with 1,2,3 levels. Require under 0.1 dB reference change and a bare PEC HH control within 0.1 dB of the independent boundary integral. Keep the 3 dB target.
