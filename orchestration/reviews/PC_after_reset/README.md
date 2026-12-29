@@ -4,7 +4,7 @@
 
 ## What is asked
 
-Version: `77ac60b6b86693a440c808af3d8c483e8443705a`, all 219 updates. The complete tests, the probes and random use of every update have run on GitHub's Windows machines, so none of that is needed. Only what a real PC adds:
+Version: `5815287c41b8aa46a777625b872377d2dedeb4ad`, all 221 updates. The complete tests, the probes and random use of every update have run on GitHub's Windows machines, so none of that is needed. Only what a real PC adds:
 
 1. **The update over the old test folder.** Copy the new version over the test folder of the last check, with its `.venv`, and delete nothing. Then start `Launch_GRIM.bat`, `tools\FREDDY\Launch_FREDDY_GUI.bat` and `tools\GHOST\Launch_GHOST_GUI.bat` as with a double-click. Expected: each window opens, all seven tabs of GRIM open, no error in the console.
 2. **The real PowerPoint.** Decks from the PPT tab with and without a template:
@@ -16,6 +16,7 @@ Version: `77ac60b6b86693a440c808af3d8c483e8443705a`, all 219 updates. The comple
          TEST_FOLDER\.venv\Scripts\python.exe orchestration\reviews\PC_after_reset\imprinter_check.py TEST_FOLDER
 
      Expected last line: `ALL IN: 13 right, 0 wrong`. Its four lines about "a crop of 60 percent" ask what PowerPoint does with crops that together take away more than the picture. If one of them says WRONG, that is a finding for the PPT session, so please post those lines. Then once by hand: select a picture, **Capture**, select two others, **Imprint**;
+   - closing GRIM with two slides in the deck that aren't exported: GRIM asks, and **Export deck** writes the file with PowerPoint and then closes GRIM. Expected: the file holds both slides, and no PowerPoint window stays behind. Once more with **Cancel**: GRIM stays open with the deck.
    - replacing a report: one that is closed (GRIM asks first), one that is open in PowerPoint, and one that PowerPoint saved again after GRIM had asked. Expected: GRIM never writes over the last two, says so, and leaves the open presentation and its window alone.
 3. **[pc_check.py](pc_check.py)**, about five minutes, with the PC otherwise idle. Fetch this branch just before.
 

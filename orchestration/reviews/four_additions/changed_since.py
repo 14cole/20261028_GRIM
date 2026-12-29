@@ -17,6 +17,7 @@ exec(compile(Path(__file__).read_text(encoding='utf-8').split('\nBox_186.questio
 from PySide6.QtWidgets import QLabel as Label_c, QWidget as Widget_c
 from GRIM_Backend.datasets.grid import RcsGrid as Grid_c
 from PySide6.QtCore import QEvent as Event_c
+Box_186.question, Box_186.warning = answer_186('question'), answer_186('warning')          # New asks whether to save
 results_c = window.assembly_workspace.response_comparison; wrong_c = []
 
 
@@ -60,7 +61,7 @@ def changes_c():
     names = [part.name for part in panel.vehicle_parts() if part.name]; print('    parts', names)
     for name in names: there_and_back_c(f'{name} off', lambda: check_part(name, False), lambda: check_part(name, True))
     there_and_back_c('shadowing', panel.shadow.click, panel.shadow.click)
-    for kind, name, values in (('line', 'seam', dict(mirror='x')), ('line', 'seam', dict(flip_drawing=True)), ('line', 'seam', dict(slant_correction='bare_metal')), ('line', 'seam', dict(grazing_taper_deg=7.)), ('line', 'seam', dict(psi_te_deg=30.)),
+    for kind, name, values in (('line', 'seam', dict(mirror='x')), ('line', 'seam', dict(flip_drawing=True)), ('line', 'seam', dict(slant_correction=True)), ('line', 'seam', dict(grazing_taper_deg=7.)), ('line', 'seam', dict(psi_te_deg=30.)),
                                ('point', 'Fastener', dict(one_sided=False)), ('point', 'Fastener', dict(stand_up=True)), ('point', 'Fastener', dict(mirror='z')), ('point', 'Fastener', dict(mirror='x')), ('point', 'Fastener', dict(mirror='y'))):
         dataset = next(each for each in getattr(panel.model.values, f'{kind}_datasets') if each.lower().startswith(name.lower())); before = settings_c(kind, dataset)
         if not set(values) <= set(before): print(f'    (no setting {values} for a {kind}: {sorted(before)})'); continue

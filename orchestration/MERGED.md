@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-223 | **FREDDY** · FREDDY: Verify candidates and Inverse Design agree on the worst case | [`5815287c`](https://github.com/14cole/20261028_GRIM/commit/5815287c41b8aa46a777625b872377d2dedeb4ad) | 2026-12-29 |
+| UPD-222 | **PPT** · PPT: GRIM asks before it closes with a deck that isn't exported | [`5438d398`](https://github.com/14cole/20261028_GRIM/commit/5438d398298f8d11add1bdcf2c45850b53e3bc93) | 2026-12-29 |
 | UPD-221 | **FREDDY** · FREDDY: tolerances search for the highest reflection | [`77ac60b6`](https://github.com/14cole/20261028_GRIM/commit/77ac60b6b86693a440c808af3d8c483e8443705a) | 2026-12-29 |
 | UPD-220 | **PPT** · PPT: six small faults (uneven azimuths, refused figure, renamed dataset, leftover file, long title, Image Imprinter) | [`3d32b2e7`](https://github.com/14cole/20261028_GRIM/commit/3d32b2e71638a6e94d5011de3882833c8f732403) | 2026-12-29 |
 | UPD-219 | **Plotting, ISAR** · Range Cal reads the time convention as the other tools do | [`0f3d4736`](https://github.com/14cole/20261028_GRIM/commit/0f3d4736a2cef9204579b771f975a4b0b385be72) | 2026-12-29 |
