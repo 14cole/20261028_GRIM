@@ -1,5 +1,6 @@
 """Check that Mask Cut separates targets by place in the measured samples."""
 from pathlib import Path as FilePath
+import runpy
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -352,6 +353,39 @@ class InTheWindow(WindowTestCase):
         self.assertGreater(np.abs(np.subtract(panel.vertices, AROUND)).max(), 0.1)
         np.testing.assert_allclose(self.finish(panel), samples, atol=1e-6)
         self.assertEqual(window.last_plot_mode, "isar_image")
+
+    def test_a_cut_in_the_recorded_script(self):
+        window, recorder = self.window, self.window.python_recorder
+        self.composite(np.linspace(100.0, 130.0, 61), LOW_BAND, (INSIDE, OUTSIDE))
+        with patch.object(QFileDialog, "getSaveFileName", return_value=(str(self.folder / "image.png"), "")):
+            # All of the image needs no word about limits. A part of it does.
+            for low, said in ((None, 0), (0.0, 1)):
+                if low is not None:
+                    window.spin_plot_xmin.setValue(low)
+                window._export_plot()
+                self.assertEqual(recorder.script.count("axis limits were not recorded: GRIM's file shows x from 0"), said)
+                self.assertEqual(recorder.script.count("axis limits"), said)
+        recorder.clear()
+        self.draw(self.open_mask_cut(), AROUND)
+        self.finish(window._mask_cut_panel)
+        self.assertIn("# Mask Cut was not recorded: panel_include came from a boundary drawn on the image of panel.",
+                      recorder.script)
+        path = self.folder / "panel_include.grim"
+        with patch.object(QFileDialog, "getSaveFileName", return_value=(str(path), "")):
+            window._save_selected_datasets()
+        self.settle()
+        self.assertTrue(path.is_file(), window.status.currentMessage())
+        self.assertIn("# Save panel_include was not recorded: no step of this script makes that dataset.", recorder.script)
+        # The script neither loads the finished cut to save it over itself, nor needs its file so far.
+        self.assertNotIn("panel_include.grim')", recorder.script)
+        window.btn_flip_phase.click()
+        self.settle()
+        script = self.folder / "script.py"
+        script.write_text(recorder.script, encoding="utf-8")
+        saved = path.read_bytes()
+        flipped = window.table.item(window.table.rowCount() - 1, 0).data(256)
+        np.testing.assert_array_equal(runpy.run_path(str(script))["dataset_2"].rcs, flipped.rcs)
+        self.assertEqual(path.read_bytes(), saved)
 
     def test_a_mask_beyond_what_the_azimuth_steps_support(self):
         window = self.window

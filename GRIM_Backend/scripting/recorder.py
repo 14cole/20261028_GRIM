@@ -2,12 +2,16 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Sequence
 import math
+import os
+import sys
 
 import numpy as np
+
+from GRIM_Backend.io.loaders import file_identity, file_time
 
 
 @dataclass(frozen=True)
@@ -22,6 +26,42 @@ class DatasetReference:
 @dataclass(frozen=True)
 class _Code:
     text: str
+
+
+@dataclass(frozen=True)
+class _Source:
+    """The file that holds a dataset, how it was loaded, and its size and time then."""
+
+    path: str
+    options: dict
+    identity: tuple[int, int] | None
+
+    @classmethod
+    def of(cls, path, load_options=None, identity=None):
+        path = str(Path(path).expanduser().resolve())
+        options = {key: value for key, value in (load_options or {}).items()
+                   if key in {'storage', 'selection', 'max_output_bytes', 'cache_dir', 'declared_units'}
+                   and value is not None
+                   and not (key == 'storage' and value == 'memory')}
+        if (load_options or {}).get('allow_exceed'):
+            options['max_output_bytes'] = sys.maxsize
+        return cls(path, options, identity or file_identity(path))
+
+    @property
+    def key(self) -> str:
+        return os.path.normcase(self.path)
+
+
+@dataclass
+class _FileStep:
+    """A step of the script that loads or saves a file.
+
+    ``guard`` holds the lines of the script right before it. They can still
+    change when GRIM sees later that the file was replaced.
+    """
+
+    source: _Source
+    guard: list[str] = field(default_factory=list)
 
 
 def _safe_comment(value) -> str:
@@ -186,7 +226,7 @@ try:
     import numpy as np
 
     from GRIM_Backend.datasets.api import RcsGrid
-    from GRIM_Backend.scripting.api import load_dataset, operation_result_storage
+    from GRIM_Backend.scripting.api import check_source_file, load_dataset, operation_result_storage
     from GRIM_Backend.scripting.workspace import (
         band_statistics_dataset,
         crop_dataset,
@@ -221,8 +261,13 @@ except ModuleNotFoundError as exc:
     def __init__(self, on_change: Callable[[str], None] | None = None) -> None:
         self._on_change = on_change
         self.action_listener = None
-        self._lines: list[str] = []
+        # A list among the lines is the guard of a step (see _FileStep).
+        self._lines: list[str | list[str]] = []
         self._dataset_vars: dict[str, str] = {}
+        # Kept by Clear: a dataset still comes from its file, loaded in its way.
+        self._sources: dict[str, _Source] = {}
+        self._loads: dict[str, list[_FileStep]] = {}
+        self._saves: dict[str, _FileStep] = {}
         self._result_storage: dict[str, dict] = {}
         self._next_dataset = 1
         self._next_plot = 1
@@ -232,7 +277,9 @@ except ModuleNotFoundError as exc:
 
     @property
     def script(self) -> str:
-        body = "\n".join(self._lines)
+        body = "\n".join(
+            text for line in self._lines for text in ([line] if isinstance(line, str) else line)
+        )
         if body:
             body = "\n" + body.rstrip() + "\n"
         return self._HEADER + body
@@ -244,6 +291,8 @@ except ModuleNotFoundError as exc:
     def clear(self) -> None:
         self._lines.clear()
         self._dataset_vars.clear()
+        self._loads.clear()
+        self._saves.clear()
         self._result_storage.clear()
         self._next_dataset = 1
         self._next_plot = 1
@@ -257,38 +306,116 @@ except ModuleNotFoundError as exc:
         self._dataset_vars[str(dataset_id)] = variable
         return variable
 
-    def bind_loaded(self, reference: DatasetReference, *, load_options=None) -> str | None:
+    def bind_loaded(
+        self, reference: DatasetReference, *, load_options=None, identity=None
+    ) -> str | None:
+        """Load a dataset's file in the script, now and after each Clear.
+
+        ``identity`` is the size and time of the file when GRIM read it.
+        """
+        if reference.path and reference.dataset_id not in self._dataset_vars:
+            self._sources[reference.dataset_id] = _Source.of(reference.path, load_options, identity)
+        return self._ensure(reference)
+
+    def _ensure(self, reference: DatasetReference) -> str | None:
         existing = self._dataset_vars.get(reference.dataset_id)
         if existing is not None:
             return existing
-        if not reference.path:
-            return None
+        source = self._sources.get(reference.dataset_id)
+        if source is None:
+            if not reference.path:
+                return None
+            source = self._sources[reference.dataset_id] = _Source.of(reference.path)
         variable = self._new_dataset_var(reference.dataset_id)
-        resolved = str(Path(reference.path).expanduser().resolve())
-        options = {key: value for key, value in (load_options or {}).items()
-                   if key in {'storage', 'selection', 'max_output_bytes', 'cache_dir', 'declared_units'}
-                   and value is not None
-                   and not (key == 'storage' and value == 'memory')}
-        if (load_options or {}).get('allow_exceed'):
-            import sys
-            options['max_output_bytes'] = sys.maxsize
-        suffix = ''.join(f", {key}={_literal(value)}" for key, value in sorted(options.items()))
+        suffix = ''.join(f", {key}={_literal(value)}" for key, value in sorted(source.options.items()))
         self._lines.extend(
             [
                 f"# Load {_safe_comment(reference.name)}",
-                f"{variable} = load_dataset(Path({_literal(resolved)}){suffix})",
+                self._guard_load(source),
+                f"{variable} = load_dataset(Path({_literal(source.path)}){suffix})",
                 "",
             ]
         )
         self._notify()
         return variable
 
-    def _ensure(self, reference: DatasetReference) -> str | None:
-        return self._dataset_vars.get(reference.dataset_id) or self.bind_loaded(reference)
+    def _guard_load(self, source: _Source) -> list[str]:
+        """Lines that tell, when the script runs, if a file is not the one GRIM loaded."""
+        saved = self._saves.get(source.key)
+        if saved is not None:
+            if saved.source.identity != source.identity:
+                text = (f"{source.path} was replaced after GRIM saved it here, and GRIM went on with the "
+                        "new file. The script cannot repeat that: saving here would overwrite the new file.")
+                saved.guard[:] = [f"raise RuntimeError({_literal(text)})"]
+            # Otherwise the script itself writes this file, with a new time in each run.
+            return []
+        step = _FileStep(source)
+        if source.identity is not None:
+            step.guard[:] = [self._check_text(source)]
+            self._loads.setdefault(source.key, []).append(step)
+            self._review_loads(source.path)
+        return step.guard
+
+    @staticmethod
+    def _check_text(source: _Source, **options) -> str:
+        size, modified_ns = source.identity
+        arguments = ", ".join(f"{key}={value!r}" for key, value in
+                              dict(size=size, modified_ns=modified_ns, **options).items())
+        return f"check_source_file(Path({_literal(source.path)}), {arguments})"
+
+    def _review_loads(self, path: str) -> None:
+        """Let the script stop at each load whose file GRIM no longer has."""
+        found = file_identity(path)
+        for step in self._loads.get(os.path.normcase(path), []):
+            if found is not None and found != step.source.identity:
+                size, modified_ns = step.source.identity
+                step.guard[:] = [
+                    f"# GRIM loaded this file as it was at {file_time(modified_ns)} ({size:,} bytes).",
+                    "# It was replaced since. The script stops here unless that file is back.",
+                    self._check_text(step.source, replaced=True),
+                ]
+
+    def _saved_file(self, reference: DatasetReference, path: str, guard: list[str] | None) -> None:
+        """A dataset now stands in this file. Without a guard the script does not save it."""
+        before = self._sources.get(reference.dataset_id)
+        kept = {key: value for key, value in (before.options if before is not None else {}).items()
+                if key not in {'selection', 'declared_units'}}
+        source = self._sources[reference.dataset_id] = _Source.of(path, kept)
+        if before is not None and before.key == source.key and 'selection' not in before.options:
+            # The same data again: a step that loaded them still gets them.
+            steps = self._loads.get(source.key, [])
+            for step in [step for step in steps if step.source.identity == before.identity]:
+                step.guard.clear()
+                steps.remove(step)
+        self._review_loads(source.path)
+        if guard is not None:
+            self._saves[source.key] = _FileStep(source, guard)
+
+    def _inputs(self, outputs: Sequence[DatasetReference], sources: Sequence[DatasetReference]) -> list[str | None]:
+        """The variables of the inputs. An output is no longer what a file holds."""
+        variables = [self._ensure(reference) for reference in sources]
+        for output in outputs:
+            self._sources.pop(output.dataset_id, None)
+        return variables
+
+    def record_omission(self, *lines: str) -> None:
+        """Say in a comment what the script leaves out."""
+        self._lines.extend([*(f"# {_safe_comment(line)}" for line in lines), ""])
+        self._notify()
+
+    def record_export(self, kind: str, path: str, *, files: int | None = None) -> None:
+        """Name an export to one file, or of so many files to a folder. The script does not repeat it."""
+        where = str(Path(path).expanduser().resolve())
+        for loaded in self._loads:
+            if os.path.normcase(where) in (loaded, os.path.dirname(loaded)):
+                self._review_loads(loaded)
+        self.record_omission(
+            f"Export as {kind} was not recorded: {where if files is None else f'{files} files in {where}'}."
+        )
 
     def _skip_unbound(self, operation: str, references: Sequence[DatasetReference]) -> None:
         names = ", ".join(
-            _safe_comment(ref.name) for ref in references if not ref.path
+            _safe_comment(ref.name) for ref in references if ref.dataset_id not in self._dataset_vars
         )
         self._lines.extend(
             [
@@ -331,7 +458,7 @@ except ModuleNotFoundError as exc:
         self._record_action([output], [source], [dict(
             kind='method', name=method, args=args, kwargs=kwargs or {},
         )], comment or method)
-        source_var = self._ensure(source)
+        source_var, = self._inputs([output], [source])
         if source_var is None:
             self._skip_unbound(comment or method, [source])
             return None
@@ -356,7 +483,7 @@ except ModuleNotFoundError as exc:
         self._record_action([output], sources, [dict(
             kind='function', name=function, args=args, kwargs=kwargs or {},
         )], comment or function)
-        variables = [self._ensure(reference) for reference in sources]
+        variables = self._inputs([output], sources)
         if any(variable is None for variable in variables):
             self._skip_unbound(comment or function, sources)
             return None
@@ -380,7 +507,7 @@ except ModuleNotFoundError as exc:
         comment: str = "",
     ) -> tuple[str, ...]:
         self._record_action(outputs, sources, None, comment or function)
-        variables = [self._ensure(reference) for reference in sources]
+        variables = self._inputs(outputs, sources)
         if any(variable is None for variable in variables):
             self._skip_unbound(comment or function, sources)
             return ()
@@ -403,7 +530,7 @@ except ModuleNotFoundError as exc:
         action_steps=None,
     ) -> str | None:
         self._record_action([output], sources, action_steps, comment)
-        variables = tuple(self._ensure(reference) for reference in sources)
+        variables = tuple(self._inputs([output], sources))
         if any(variable is None for variable in variables):
             self._skip_unbound(comment, sources)
             return None
@@ -419,19 +546,30 @@ except ModuleNotFoundError as exc:
         if self.action_listener is not None:
             self.action_listener(outputs, sources, steps, label)
 
+    def _skip_unbound_save(self, reference: DatasetReference, path: str) -> None:
+        self._saved_file(reference, path, None)
+        self.record_omission(
+            f"Save {reference.name} was not recorded: no step of this script makes that dataset.",
+            f"Later steps load it from {Path(path).name}, which GRIM saved.",
+        )
+
     def record_save(self, reference: DatasetReference, path: str) -> bool:
+        """``reference`` names the file that held the dataset before this save, if any."""
         variable = self._ensure(reference)
         if variable is None:
-            self._skip_unbound("Save dataset", [reference])
+            self._skip_unbound_save(reference, path)
             return False
         resolved = str(Path(path).expanduser().resolve())
+        guard: list[str] = []
         self._lines.extend(
             [
                 f"# Save {_safe_comment(reference.name)}",
+                guard,
                 f"{variable}.save(Path({_literal(resolved)}), compressed=\"auto\")",
                 "",
             ]
         )
+        self._saved_file(reference, path, guard)
         self._notify()
         return True
 
@@ -443,14 +581,17 @@ except ModuleNotFoundError as exc:
 
         if not entries:
             return False
-        variables = [self._ensure(reference) for reference, _path in entries]
-        if any(variable is None for variable in variables):
-            self._skip_unbound(
-                "Save dataset batch", [reference for reference, _path in entries]
-            )
+        made = [entry for entry in entries if self._ensure(entry[0]) is not None]
+        for reference, path in entries:
+            if reference.dataset_id not in self._dataset_vars:
+                self._skip_unbound_save(reference, path)
+        if not made:
             return False
+        entries = made
+        variables = [self._dataset_vars[reference.dataset_id] for reference, _path in entries]
+        guard: list[str] = []
         self._lines.extend(
-            ["# Transactionally save the dataset batch", "save_dataset_batch(["]
+            ["# Transactionally save the dataset batch", guard, "save_dataset_batch(["]
         )
         for variable, (_reference, path) in zip(variables, entries):
             resolved = str(Path(path).expanduser().resolve())
@@ -458,6 +599,8 @@ except ModuleNotFoundError as exc:
                 f"    ({variable}, Path({_literal(resolved)})),"
             )
         self._lines.extend(["])", ""])
+        for reference, path in entries:
+            self._saved_file(reference, path, guard)
         self._notify()
         return True
 
@@ -540,7 +683,8 @@ except ModuleNotFoundError as exc:
         self._current_plot_var = None
         self._current_plot_signature = None
 
-    def record_plot_save(self, path: str, *, dpi: int = 200) -> bool:
+    def record_plot_save(self, path: str, *, dpi: int = 200, limits: str = "") -> bool:
+        """``limits`` names the axis limits of GRIM's file if they are not a fit to the data."""
         if self._current_plot_var is None:
             self._lines.extend(
                 [
@@ -551,6 +695,10 @@ except ModuleNotFoundError as exc:
             self._notify()
             return False
         resolved = str(Path(path).expanduser().resolve())
+        if limits:
+            self._lines.append(
+                f"# The axis limits were not recorded: GRIM's file shows {_safe_comment(limits)}."
+            )
         self._lines.extend(
             [
                 f"{self._current_plot_var}.savefig(",

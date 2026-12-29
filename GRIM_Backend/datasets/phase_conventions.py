@@ -2,7 +2,11 @@
 from __future__ import annotations
 
 import re
+import warnings
+
 import numpy as np
+
+from GRIM_Backend.datasets.metadata import canonical_time_convention
 
 
 RANGE_PHASE_METADATA_KEYS = (
@@ -52,6 +56,38 @@ def declared_time_sign(dataset) -> str | None:
     if len(signs) > 1:
         raise ValueError("dataset declares contradictory time conventions")
     return next(iter(signs), None)
+
+
+def conjugate_for_export(dataset, label) -> bool:
+    """Whether samples are conjugated for a file that can only hold exp(+jwt).
+
+    PTM and PIO have no field for the time convention, and what they hold is
+    read as exp(+jwt). A declared exp(-jwt) is honored, with a warning. An
+    unrecognized declaration is refused rather than guessed.
+    """
+    writer = f"save_{label.lower()}"
+    evidence = dataset.inspect_scalar_metadata("time_convention")
+    if evidence.malformed_sources or evidence.conflicting:
+        raise ValueError(
+            f"{writer}: dataset time_convention metadata is "
+            f"{evidence.status}; {label} requires one exp(+jwt) or exp(-jwt) declaration")
+    declared = evidence.declarations[0] if evidence.declarations else None
+    if metadata_is_unspecified(declared):
+        return False
+    sign = canonical_time_convention(declared)
+    if sign == "+jwt":
+        return False
+    if sign != "-jwt":
+        raise ValueError(
+            f"{writer}: unrecognized time_convention {declared!r}; {label} stores "
+            "exp(+jwt) I/Q and cannot record another convention")
+    warnings.warn(
+        f"{writer}: dataset declares time_convention {declared!r}; {label} has no "
+        "time-convention field, so samples are conjugated to exp(+jwt) on write",
+        UserWarning,
+        stacklevel=3,
+    )
+    return True
 
 
 def declared_range_phase_sign(dataset) -> int | None:

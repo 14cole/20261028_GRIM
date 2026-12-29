@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import warnings
 
 import numpy as np
 
@@ -234,6 +235,46 @@ class RangeLaw(unittest.TestCase):
         self.assertFalse(issues(toward, toward))
         self.assertFalse(issues(away, {**toward, **negative_time}))
         self.assertTrue(issues(toward, {**toward, **negative_time}))
+
+
+class FilesWithoutATimeConvention(unittest.TestCase):
+    """PIO and PTM hold only samples, which every reader takes as exp(+jwt)."""
+
+    def through(self, kind, grid, **options):
+        with tempfile.TemporaryDirectory() as folder, warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            path = Path(folder) / f"file.{kind}"
+            try:
+                getattr(grid, f"save_{kind}")(str(path), **options)
+            except ValueError:
+                self.assertEqual(list(Path(folder).iterdir()), [])
+                raise
+            samples = getattr(RcsGrid, f"load_{kind}")(str(path)).rcs[:, 0, :, 0]
+            return samples, [str(item.message) for item in caught], path.read_bytes()
+
+    def test_samples_are_written_as_the_reader_takes_them(self):
+        def field(sign):
+            look = np.deg2rad(azimuth)[:, None]
+            return np.exp(sign * 4e9j * np.pi / C0 * frequency * (POINT[0] * np.cos(look) + POINT[1] * np.sin(look)))
+        azimuth, frequency = np.arange(-10.0, 11.0), np.linspace(8.0, 12.0, 41)
+
+        def grid(sign, extra):
+            return RcsGrid(azimuth, [0.0], frequency, ["VV"], rcs=field(sign)[:, None, :, None],
+                           units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}, extra=extra)
+        for kind, options in (("pio", {}), ("pio", {"precision": "double"}), ("ptm", {})):
+            with self.subTest(kind=kind, **options):
+                _samples, said, plain = self.through(kind, grid(1, {}), **options)
+                self.assertEqual(said, [])
+                for time in ("exp(+jwt)", "exp(jwt)", "unknown"):
+                    samples, said, data = self.through(kind, grid(1, {"time_convention": time}), **options)
+                    self.assertEqual((said, data), ([], plain))
+                    np.testing.assert_allclose(samples, field(1), atol=2e-6)
+                samples, said, _data = self.through(kind, grid(-1, {"time_convention": "exp(-j*omega*t)"}), **options)
+                np.testing.assert_allclose(samples, field(1), atol=2e-6)
+                self.assertEqual(len(said), 1)
+                self.assertIn(f"{kind.upper()} has no time-convention field, so samples are conjugated", said[0])
+                with self.assertRaisesRegex(ValueError, f"save_{kind}: unrecognized time_convention 'exp\\(iwt\\)'"):
+                    self.through(kind, grid(1, {"time_convention": "exp(iwt)"}), **options)
 
 
 class Ratio(unittest.TestCase):
