@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import ast
 from contextlib import suppress
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 import hashlib
 import io
@@ -628,6 +628,7 @@ class _PreparedPlanCache:
     semantic_signature: tuple[Any, ...]
     source_fingerprints: tuple[tuple[str, _FileFingerprint], ...]
     service_key: tuple[Any, ...]
+    checked_csvs: tuple[_FileFingerprint, ...] = ()     # those it was checked with, if copies are read now
 
 
 @dataclass(frozen=True)
@@ -1361,6 +1362,7 @@ class FeatureAssemblyFormModel:
         # For each kind and axis, the placements whose mirror image the CSV does not hold itself.
         self._without_image: dict[str, dict[str, frozenset[str]]] = {}
         self._prepared_plan_cache: _PreparedPlanCache | None = None
+        self._built_plan_cache: _PreparedPlanCache | None = None
 
     @property
     def point_dataset_ids(self) -> tuple[str, ...]:
@@ -1396,6 +1398,18 @@ class FeatureAssemblyFormModel:
 
         cache = self._prepared_plan_cache
         return None if cache is None else cache.plan
+
+    @property
+    def built_plan(self) -> Any | None:
+        """The plan of the last build, while the vehicle is as it was then."""
+
+        cache = self._built_plan_cache
+        return cache.plan if cache is not None and self._is_as_in(cache) else None
+
+    def _is_as_in(self, cache: _PreparedPlanCache) -> bool:
+        """Whether the vehicle is as it was for that plan. The output stands last; retarget_output takes a new one."""
+
+        return cache.semantic_signature[:-1] == self._semantic_signature()[:-1]
 
     @property
     def enabled_point_placement_ids(self) -> tuple[str, ...] | None:
@@ -1588,6 +1602,26 @@ class FeatureAssemblyFormModel:
             and current.ctime_ns == recorded.ctime_ns
         )
 
+    def read_from(self, kind: str, path: str | Path) -> None:
+        """Read the points or lines from this copy of their file from now on. What was read and checked still counts."""
+
+        label, caches = f"{kind} CSV", {
+            name: cache for name in ("_prepared_plan_cache", "_built_plan_cache")
+            if (cache := getattr(self, name)) is not None and self._is_as_in(cache)}
+        setattr(self.values, f"{kind}_locations_csv", str(path))
+        known, copy = f"_{kind}_requirements_fingerprint", self._selected_csv_fingerprint(kind)
+        if getattr(self, known) is None or getattr(self, known).sha256 != copy.sha256:
+            return                              # it is still to be read, or was changed before it was copied
+        setattr(self, known, copy)
+        now = replace(copy, sha256=None)
+        for name, cache in caches.items():
+            setattr(self, name, replace(
+                cache, semantic_signature=self._semantic_signature(),
+                source_fingerprints=tuple(
+                    (role, now if role == label else file) for role, file in cache.source_fingerprints),
+                checked_csvs=(*cache.checked_csvs, *(
+                    file for role, file in cache.source_fingerprints if role == label))))
+
     def invalidate_prepared_plan(self) -> None:
         """Release cached validated geometry after any semantic input edit."""
 
@@ -1627,6 +1661,13 @@ class FeatureAssemblyFormModel:
                 f"line={unknown_line_datasets}."
             )
         # Commit only after checking every descriptor from the worker.
+        for excluded, before, now in (
+                (self.values.excluded_point_placement_ids, self._point_instances, point_instances),
+                (self.values.excluded_line_ids, self._line_instances, line_instances)):
+            # A part that is left out as a whole stays so, whatever its points are now.
+            left_out = {each[1] for each in before} - {each[1] for each in before if each[0] not in excluded}
+            excluded.difference_update(each[0] for each in before if each[1] in left_out)
+            excluded.update(each[0] for each in now if each[1] in left_out)
         known_points = {value[0] for value in point_instances}
         known_lines = {value[0] for value in line_instances}
         removed = (self.values.excluded_point_placement_ids - known_points,
@@ -2025,7 +2066,7 @@ class FeatureAssemblyFormModel:
             ),
             json.dumps(self.active_rings(), sort_keys=True),
             json.dumps(self.active_pieces(), sort_keys=True),
-            # Last, so that validated_plan_is_current can leave it out.
+            # Last, so that _is_as_in can leave it out.
             path_signature(values.output_grim, output=True),
         )
 
@@ -2163,14 +2204,12 @@ class FeatureAssemblyFormModel:
         cached = self._prepared_plan_cache
         if cached is None:
             return False
-        # The output path stands last; retarget_output takes a new one.
-        if cached.semantic_signature[:-1] != self._semantic_signature()[:-1]:
+        if not self._is_as_in(cached):
             return False
         if cached.service_key != self._service_key(adapter):
             return False
-        if verify_sources and cached.source_fingerprints != self._source_fingerprints():
-            return False
-        return True
+        return not verify_sources or cached.source_fingerprints == self._source_fingerprints() and all(
+            _fingerprint_file(file.resolved_path, include_hash=False) == file for file in cached.checked_csvs)
 
     def prepare_input_preview(self, service: Any) -> Any:
         """Preview selected geometry/locations before response mapping.
@@ -2323,7 +2362,7 @@ class FeatureAssemblyFormModel:
             # only publication guards have been re-sealed by the backend.
             if acknowledged_plan_sha256 == cache.plan.prepared_plan_sha256:
                 acknowledged_plan_sha256 = updated.prepared_plan_sha256
-            cache = _PreparedPlanCache(updated, self._semantic_signature(), cache.source_fingerprints, cache.service_key)
+            cache = replace(cache, plan=updated, semantic_signature=self._semantic_signature())
             self._prepared_plan_cache = cache
         check_reviewed_destinations()
         if cancel_check is not None and cancel_check():
@@ -2338,6 +2377,7 @@ class FeatureAssemblyFormModel:
             progress_callback=progress_callback,
             acknowledged_plan_sha256=acknowledged_plan_sha256,
         )
+        self._built_plan_cache = cache
         return FeatureBuildDispatch(
             plan=cache.plan,
             output_path=str(output),

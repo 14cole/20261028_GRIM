@@ -478,7 +478,7 @@ same limit applies, that steps far too coarse can look smooth in the samples.
   on a point or line part does the same for single placements.
 - To move, add or remove copies or lines, change the CSV and save it. The part then says so, and
   **Read it again** takes the new points. A copy or line that was left out stays left out if it is
-  still at its place.
+  still at its place. A part that was left out as a whole stays left out in any case.
 - **Points CSV** on the page of a part that stays in place gives it a copy at each point.
 - Double-click a part to choose its file.
 - **Remove** takes the part out of the vehicle. Its files are kept.
@@ -556,7 +556,8 @@ shows their average at each azimuth. That takes a few seconds the first time.
   that part.
 - **Show the change from the body alone** draws how much the added parts raise or
   lower the RCS at each angle.
-- **Compare with a saved result** adds another vehicle's file to the plot and table.
+- **Compare with a saved result** adds another vehicle's file to the plot and table. Files of the
+  same name are listed with their folders.
 - **Save table** writes the table to a CSV file, with the frequency, elevation,
   polarization and angles that it is about.
 - Point at the plot to read every curve at one angle. Click it to see under
@@ -593,7 +594,8 @@ try another strength or phase for one of them. It changes nothing in the vehicle
 A vehicle is one file, `NAME.assembly.json`, with its parts, settings and the places of their
 files. Its points and lines are beside it, in `NAME.assembly.points.csv` and
 `NAME.assembly.lines.csv`. [Build vehicle](#building) saves it, and so does **File → Save** at any
-time. The title of the tab is its name.
+time. The title of the tab is its name. No two vehicles share these files. If the points or lines are
+gone when you save, GRIM says so and saves nothing.
 
 - **Save as…** gives the vehicle a new name, such as to try another response and keep the first
   vehicle. The result then gets the same name, unless you chose one for it yourself.
@@ -637,8 +639,9 @@ before.
 When some are missing, **Find files…** appears beside the message. Choose the folder that they
 are in now, or one above it. GRIM takes every missing file from there by its name, all at once,
 first from the folder itself and then from the folders within it. If several of them have the same
-name, GRIM says so, and you choose the right one in its part. It also says when a file is not the
-one that the vehicle was saved with, and when a folder has too many files to look through.
+name, GRIM says so, and you choose the right one in its part. A file that another part already uses is
+taken only if it is the one that the vehicle was saved with. GRIM also says when a file is not the one
+that the vehicle was saved with, and when a folder has too many files to look through.
 
 ### Without the window
 

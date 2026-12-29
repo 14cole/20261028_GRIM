@@ -350,6 +350,19 @@ def _readable(color, background, contrast=3.):
     return to_hex(mixed)
 
 
+def told_apart(paths):
+    """The names of files. Those of one name also tell the nearest folder in which they all differ, or their whole path."""
+
+    paths, names = [Path(path) for path in paths], []
+    for path in paths:
+        alike = [other.parent.parts[::-1] for other in paths if other.stem.casefold() == path.stem.casefold()]
+        own = next((level for level, folders in enumerate(zip(*alike))
+                    if len({folder.casefold() for folder in folders}) == len(alike)), None)
+        folder = path.parent if own is None else path.parent.parts[::-1][own]
+        names.append(path.stem if len(alike) == 1 else f"{path.stem} ({folder})")
+    return names
+
+
 class _CutWorker(QObject):
     """Reads the saved curves, then works out each part's field along the cut."""
 
@@ -686,7 +699,9 @@ class ResponseComparison(QWidget):
             if len(self._paths) >= 3 + len(VARIANT_COLORS):
                 self.status.setText(f"Up to {len(VARIANT_COLORS)} saved results can be compared. Build again to start over.")
                 return
-            self._paths.insert(max(0, len(self._paths)-1), (("variant", path), Path(path).stem, path))
+            self._paths.insert(max(0, len(self._paths)-1), (("variant", path), "", path))
+            names = iter(told_apart([file for key, _label, file in self._paths if key[0] == "variant"]))
+            self._paths = [(key, next(names) if key[0] == "variant" else label, file) for key, label, file in self._paths]
             self.refresh() if self.frequency.count() else self._queue(None)
 
     def can_close(self):

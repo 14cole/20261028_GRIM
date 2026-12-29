@@ -3242,7 +3242,7 @@ if GUI_AVAILABLE:
             if cleared is not None and callable(getattr(cleared, "connect", None)):
                 cleared.connect(self.clear_vehicle_workspace)
                 self._assembly_cleared_signal = cleared
-            self.interference_inspector.plan_provider = lambda: getattr(getattr(widget, "model", None), "prepared_plan", None)
+            self.interference_inspector.plan_provider = lambda: getattr(getattr(widget, "model", None), "built_plan", None)
             self.response_comparison.plan_provider = self.interference_inspector.plan_provider
             self.response_comparison.color_provider = self._part_color
             while self.feature_controls_layout.count():

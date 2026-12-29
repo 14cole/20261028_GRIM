@@ -251,6 +251,8 @@ def prepare_replaced_rows(values, kind, dataset_id, rows, *, directory, service)
     # that place. If none is there now, it has moved, and its name tells which one it is.
     left_out = set(old) & excluded
     excluded -= set(old)
+    if left_out and left_out == set(old):       # the whole part, whatever its points are now
+        excluded |= set(new)
     for name in left_out:
         there = {each for each in new if new[each] == old[name]}
         excluded |= there or ({name} if old.keys() == new.keys() else set())

@@ -20,8 +20,9 @@ from .model import (
     format_study_samples,
 )
 from .recipe import (
-    _recipe_target_path, all_files, built_vehicle, changed_since_saved, find_by_name, missing_files,
-    read_feature_assembly_recipe, save_vehicle, vehicle_name, with_other_paths, write_feature_assembly_recipe,
+    PLACED, _recipe_target_path, all_files, built_vehicle, changed_since_saved, files_as_saved, find_by_name,
+    missing_files, read_feature_assembly_recipe, save_vehicle, saved_files, used_by_others, vehicle_name,
+    with_other_paths, write_feature_assembly_recipe,
 )
 from .values import LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, in_words, is_there
 from .vehicle_copy import copy_with_files, result_files
@@ -334,6 +335,9 @@ class VehicleFileMixin:
 
     def _save_to(self, path):
         saved = save_vehicle(self.model.values, path, built=bool(self._result_files()))
+        for kind in PLACED:                 # not those of the vehicle that it was opened from
+            if getattr(self.model.values, f"{kind}_locations_csv"):
+                self.model.read_from(kind, saved_files(saved)[kind])
         self._recipe_path, self._recipe_dirty = saved, False
         self._recorded_output = self.model.values.output_grim
         self._update_title()
@@ -347,11 +351,14 @@ class VehicleFileMixin:
     def _drop_point_files(self, *, in_use=True):
         """Delete the points and lines that this window wrote in GRIM's own folder and that nothing needs anymore.
 
-        The vehicle needs its own while it is open (``in_use``), and so does one that is kept for **Recent**.
+        The vehicle needs its own while it is open (``in_use``), also those that it was checked and built
+        with, and so does one that is kept for **Recent**.
         """
 
         values = self.model.values
-        needed = [str(values.point_locations_csv), str(values.line_locations_csv)] if in_use else []
+        needed = [str(values.point_locations_csv), str(values.line_locations_csv), *(
+            file for plan in (self.model.prepared_plan, self.model.built_plan)
+            for file in getattr(plan, "prepared_source_sha256", ()))] if in_use else []
         left = {path for path in self._point_files if not any(path.name in each for each in needed)}
         if not left:
             return
@@ -567,12 +574,12 @@ class VehicleFileMixin:
             if not missing:                     # they are back where they were
                 self._read_files_again()
                 return
-            found, unclear, whole = find_by_name(missing, folder)
-            changed = ()
+            path, recorded = self._recipe_path, self._recorded_output
+            saved = files_as_saved(path) if path is not None and is_there(path) else {}
+            found, unclear, whole = find_by_name(
+                missing, folder, is_another=used_by_others(self.model.values, missing, saved))
+            changed = changed_since_saved(saved, found)
             if found:
-                path, recorded = self._recipe_path, self._recorded_output
-                if path is not None and is_there(path):
-                    changed = changed_since_saved(path, found)
                 self._show_vehicle(with_other_paths(
                     self.model.values, lambda path: found.get(path, path)), path=path)
                 self._recorded_output = recorded
