@@ -41,7 +41,10 @@ while time.time() < end:
         counts = true / unit; stored = (np.floor(counts + .5 + 1e-9) if rng.random() < .5 else np.rint(counts)) * unit
         stored = stored.astype(dtype)
         if (np.diff(stored) > 0).all():
-            note(f'even, rounded to {"a power of ten" if np.isclose(np.log10(unit) % 1, 0) or np.isclose(np.log10(unit) % 1, 1) else "another unit"}', stored, axis, step, more=f'rounded to {unit:.4g}')
+            part = 10 ** (np.log10(unit) % 1); usual = np.isclose([part, part], [1., 10.]).any()
+            note(f'even, rounded to {"a power of ten" if usual else "2, 2.5 or 5 times one" if np.isclose(part, [2., 2.5, 5.]).any() else "1/64"}', stored, axis, step, more=f'rounded to {unit:.4g}')
+            shift = rng.uniform(-3, 3) * (1. if axis == 'azimuth' else .01)     # an offset that came after the rounding
+            note('even, rounded, then shifted', (stored.astype(float) + shift).astype(dtype), axis, step, more=f'rounded to {unit:.4g}')
             if looks > 40:
                 kept = np.ones(looks, bool); kept[rng.integers(3, looks - 3, 2)] = False
                 note('even, rounded, two samples missing', stored[kept], axis, step, .35, more=f'rounded to {unit:.4g}')
