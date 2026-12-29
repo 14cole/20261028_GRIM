@@ -27,3 +27,11 @@ as resources allow. Keep all thresholds above. Compare the same drawing
 with more panels if the first result passes certification but misses the
 smooth shape. Also compare a volume-corrected radius from the frustum
 volumes as a diagnostic, not a certified reference.
+
+## Prospective control after observing the 12-chord result
+
+Re-run the same 12-chord cancellation with vertices moved radially outward
+by a factor (true volume / faceted volume)^(1/3). Reference remains the
+smooth sphere of radius 50 mm and the failure threshold stays 3 dB.
+If improved, test 24 chords too. This changes the supplied geometry and
+is only meaningful if the intended target is known to be smooth.

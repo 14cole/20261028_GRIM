@@ -4,7 +4,7 @@ import numpy as np
 from cases import SPHERES, EDGES, PROFILES, C0, A
 from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor_certified as solve
 
-def run(name,n=0,facets=0,units='meters'):
+def run(name,n=0,facets=0,units='meters',preserve_volume=False):
     segments = []
     def line(pts,kind=3):
         points = np.array(pts)*A/(.0254 if units=='inches' else 1)
@@ -17,6 +17,9 @@ def run(name,n=0,facets=0,units='meters'):
         a = np.linspace(0,np.pi,(facets or count)+1)
         p = np.column_stack([np.sin(a),np.cos(a)])
         p[-1,0] = 0
+        if preserve_volume:
+            from dip import volume_ratio
+            p *= volume_ratio(facets or count)**(-1/3)
         line(p)
         if r:
             line(r*p,4)
@@ -28,6 +31,8 @@ def run(name,n=0,facets=0,units='meters'):
                dielectrics=[['1',str(e.real),str(e.imag),str(m.real),str(m.imag)]])
     f = k*C0/(2*np.pi*A)*1e-9
     record = dict(name=name,n=n,facets=facets,units=units)
+    if preserve_volume:
+        record["volume"]=True
     try:
         out = solve(geo,[f],angles,geometry_units=units,workers=1)
     except (ValueError,RuntimeError) as ex:
@@ -47,6 +52,7 @@ if __name__=='__main__':
     ap.add_argument('--n',type=int,default=0)
     ap.add_argument('--facets',type=int,default=0)
     ap.add_argument('--units',default='meters')
+    ap.add_argument("--volume",action="store_true")
     args = ap.parse_args()
     for name in args.cases:
-        print(json.dumps(run(name,args.n,args.facets,args.units)),flush=True)
+        print(json.dumps(run(name,args.n,args.facets,args.units,args.volume)),flush=True)

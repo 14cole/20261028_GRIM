@@ -29,6 +29,8 @@ def report(paths):
             name=rec['name']
             chords=rec['facets'] or (SPHERES[name][-1] if name in SPHERES else 0)
             tag=f"{name},{rec['units']},{rec['n']},{chords}"
+            if rec.get('volume'):
+                tag=tag.replace(name+',',name+'-volume,',1)
             if 'error' in rec or name not in refs:
                 print(tag+',refused' if 'error' in rec else tag+',reference_unresolved')
                 continue
