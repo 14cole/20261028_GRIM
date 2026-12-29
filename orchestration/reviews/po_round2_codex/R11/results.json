@@ -1,0 +1,280 @@
+{
+  "seed": 811100,
+  "trials": [
+    "initial",
+    "mirror",
+    "rotate",
+    "scale",
+    "other_diagonal"
+  ],
+  "python": "3.12.14",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "complete": 1000,
+  "errors": {},
+  "controls": {
+    "good_reference.facet": {
+      "triangles": [
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "ids": [
+        0,
+        1
+      ],
+      "labels": [
+        "Material 7",
+        "Material 8"
+      ],
+      "surface": "accepted"
+    },
+    "fractional_index.facet": {
+      "triangles": [
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "ids": [
+        0,
+        1
+      ],
+      "labels": [
+        "Material 7",
+        "Material 8"
+      ],
+      "surface": "accepted"
+    },
+    "fractional_material.facet": {
+      "triangles": [
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "ids": [
+        0,
+        1
+      ],
+      "labels": [
+        "Material 7",
+        "Material 8"
+      ],
+      "surface": "accepted"
+    },
+    "merged_material.facet": {
+      "triangles": [
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "ids": [
+        0,
+        0
+      ],
+      "labels": [
+        "s"
+      ],
+      "surface": "accepted"
+    },
+    "extra_row.facet": {
+      "triangles": [
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "ids": [
+        0,
+        1
+      ],
+      "labels": [
+        "Material 7",
+        "Material 8"
+      ],
+      "surface": "accepted"
+    },
+    "missing_row.facet": {
+      "reader_rejected": "missing_row.facet: the file ends before the facets."
+    },
+    "unknown_index.facet": {
+      "reader_rejected": "unknown_index.facet: a facet of s uses a point that the file does not hold."
+    },
+    "fractional_index.fac": {
+      "reader_rejected": "fractional_index.fac:5: invalid facet connectivity."
+    },
+    "extra_row.fac": {
+      "reader_rejected": "extra_row.fac:6: data follows the declared facet count."
+    },
+    "nan.fac": {
+      "reader_rejected": "nan.fac:3: vertex contains NaN/infinity."
+    },
+    "degenerate.fac": {
+      "reader_rejected": "degenerate.fac: no triangle of this mesh has an area."
+    },
+    "empty.stl": {
+      "triangles": [],
+      "ids": [],
+      "labels": [
+        ""
+      ],
+      "surface": "triangle surface must be finite and nonempty."
+    },
+    "truncated.stl": {
+      "reader_rejected": "truncated.stl: could not parse as binary or ASCII STL."
+    }
+  }
+}
