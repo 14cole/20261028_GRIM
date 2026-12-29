@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-233 | **Plotting, ISAR** · Five wrong numbers from the cross review: Mask Cut, Az. vs D.R., the closing look, Measure and the Waterfall mean | [`bfa2e89b`](https://github.com/14cole/20261028_GRIM/commit/bfa2e89b6666c120716383d083eca28c77614b36) | 2026-12-29 |
 | UPD-231 | **Assembly** · Assembly: three of the eight fixes cover every variant (shallow grooves with ramps, one look per frequency, files of other programs) | [`ec615341`](https://github.com/14cole/20261028_GRIM/commit/ec615341d2b3698e67bb7260503ca12e8a90f503) | 2026-12-29 |
 | UPD-230 | **Plotting, ISAR** · ISAR and Composite: samples weighted by their spacing | [`bd952868`](https://github.com/14cole/20261028_GRIM/commit/bd952868cd72c648bc51dfdd497dc5e2346917e2) | 2026-12-29 |
 | UPD-229 | **Assembly** · Assembly: the eight faults of Codex's review (lines that overlap, copies, grooves, sweeps with gaps) | [`b8776129`](https://github.com/14cole/20261028_GRIM/commit/b877612986f0ed6a70b14ef52dfcc04796c0775c) | 2026-12-29 |
