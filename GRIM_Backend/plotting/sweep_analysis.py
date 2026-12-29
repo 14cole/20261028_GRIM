@@ -9,6 +9,8 @@ from GRIM_Backend.datasets.reduction_workspace import (
     _vectorized_nan_rank, nan_free_median, nearest_rank, percentile_reducer,
 )
 
+from GRIM_Backend.isar.support import GAP_FACTOR
+
 from .modes import common
 
 
@@ -64,10 +66,12 @@ def sector_text(reference, azimuths):
     if len(values) == 1:
         stop = start
     else:
-        gaps = np.diff(values)
+        gaps, closing = np.diff(values), period - (values[-1] - values[0])
         # A sector through the seam, such as 350 to 10, has its gap inside the axis.
-        if 0. < period - (values[-1] - values[0]) < gaps.max() - tolerance(period):
+        if 0. < closing < gaps.max() - tolerance(period):
             start, stop = values[gaps.argmax() + 1], values[gaps.argmax()]
+        elif closing > max(gaps.max(), GAP_FACTOR * np.median(gaps)):
+            stop = values[-1]  # 0 to 10 and the stored 360 is no full circle.
     ends = f"{start:.6g}" if start == stop else f"{start:.6g} to {stop:.6g}"
     return f"Az {ends} {unit}"
 

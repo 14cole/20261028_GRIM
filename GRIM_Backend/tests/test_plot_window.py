@@ -1407,6 +1407,12 @@ class Legends(WindowTestCase):
             self.assertEqual(names(azimuth, through, azimuth < 1000.0, beside),
                              [f"Az {text} deg" for text in (seam, circle, "80 to 100")])
         self.assertEqual(names(closed, [0, 360]), ["Az 0 deg"])
+        # The other end of the circle beside a sector that starts or ends there.
+        self.assertEqual(names(closed, (closed <= 10.0) | (closed == 360.0), (closed >= 350.0) | (closed == 0.0),
+                               (closed <= 10.0) | (np.abs(closed - 175.0) <= 5.0) | (closed == 360.0)),
+                         ["Az 0 to 10 deg", "Az 350 to 0 deg", "Az 0 to 180 deg"])
+        self.assertEqual(names(signed, (signed <= -170.0) | (signed == 180.0)), ["Az -180 to -170 deg"])
+        self.assertEqual(names(closed, closed != 359.0, closed % 10.0 == 0.0), ["Az 0 to 360 deg"] * 2)
         turned = names(np.deg2rad(closed), (closed <= 10.0) | (closed >= 350.0), closed < 1000.0, unit="rad")
         self.assertEqual(turned, ["Az 6.10865 to 0.174533 rad", "Az 0 to 6.28319 rad"])
 

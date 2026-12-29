@@ -31,13 +31,14 @@ ADVISORY_METADATA_KEYS = frozenset({
 
 
 def canonical_time_convention(value) -> str:
+    """``+jwt`` or ``-jwt`` for a recognized time convention, with i or j, otherwise the compact text."""
     compact = (
         str(value or "").strip().casefold()
         .replace("ω", "omega").replace("*", "").replace(" ", "")
     )
-    if re.search(r"exp\(\+?j(?:omega|w)t\)", compact):
+    if re.search(r"exp\(\+?[ij](?:omega|w)t\)|^\+[ij]wt$", compact):
         return "+jwt"
-    if re.search(r"exp\(-j(?:omega|w)t\)", compact):
+    if re.search(r"exp\(-[ij](?:omega|w)t\)|^-[ij]wt$", compact):
         return "-jwt"
     return compact
 

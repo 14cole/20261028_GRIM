@@ -49,9 +49,9 @@ def declared_time_sign(dataset) -> str | None:
     for value in _declarations(dataset, ("time_convention", "phase_reference", "amplitude_convention")):
         compact = value.casefold().replace("ω", "omega").replace("*", "")
         compact = re.sub(r"\s+", "", compact).replace("−", "-").replace("–", "-")
-        if compact in {"+jwt", "-jwt"}:
-            signs.add(compact)
-        for sign in re.findall(r"exp\(([+-]?)j(?:omega|w)t\)", compact):
+        if compact in {"+jwt", "-jwt", "+iwt", "-iwt"}:
+            signs.add(compact.replace("i", "j"))
+        for sign in re.findall(r"exp\(([+-]?)[ij](?:omega|w)t\)", compact):
             signs.add("-jwt" if sign == "-" else "+jwt")
     if len(signs) > 1:
         raise ValueError("dataset declares contradictory time conventions")
