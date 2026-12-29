@@ -4,7 +4,7 @@ It corrects four faults that the [second review round](../../cross_review/result
 
 [Submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8179597780), `a3629bce`.
 
-**State: in review.** Complete runs on Linux and Windows are going.
+**State: approved.** Complete runs together with UPD-200 and UPD-201: Linux 116 of 116 files, Windows Server 2025 all tests, probes and random use. The 2,308 recorded results are the same as before.
 
 ## What was checked
 

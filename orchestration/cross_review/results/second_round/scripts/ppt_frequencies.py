@@ -20,7 +20,7 @@ def shared(axes, tol):     # all values in Hz
             j = int(np.argmin(np.abs(a - v))); row.append(j); ok &= abs(a[j] - v) <= tol * (1 + 1e-9)
         if not ok: continue
         vals = [a[j] for a, j in zip(axes, row)]
-        ok = all(int(np.argmin(np.abs(axes[0] - w))) == int(np.argmin(np.abs(axes[0] - v))) for w in vals) and max(vals) - min(vals) <= tol * (1 + 1e-9)
+        ok = all(int(np.argmin(np.abs(a - w))) == j for a, j in zip(axes, row) for w in vals) and max(vals) - min(vals) <= tol * (1 + 1e-9)     # every file against every other one
         if ok: out.append((v, tuple(row)))
     return out
 while time.time() < end:
@@ -43,7 +43,8 @@ while time.time() < end:
         counts['refused'] += 1; continue
     counts['sets'] += 1; stored = [np.asarray(x.grid.frequencies, float) * 1e9 / FACTOR[got.frequency_unit] if (x.grid.units or {}).get('frequency', got.frequency_unit) == got.frequency_unit else np.asarray(x.grid.frequencies, float) * 1e9 / FACTOR[x.grid.units['frequency']] for x in named]
     want = shared(stored, 1e3); have = np.asarray(got.frequencies) * 1e9 / FACTOR[got.frequency_unit]; counts['offered'] += have.size
-    sure = [w for w in want if all(abs(abs(a - w[0]) - 1e3).min() > 1 for a in stored)]; lost = [w for w in sure if not np.any(np.abs(have - w[0]) < .5)]; extra = [h for h in have if not any(abs(h - w[0]) < 1. for w in want) and all(abs(np.abs(a - h) - 1e3).min() > 1 for a in stored)]
+    clear = lambda v: all(abs(abs(a - v) - 1e3).min() > 1 and (a.size < 2 or np.diff(np.sort(np.abs(a - v))[:2])[0] > 1) for a in stored)      # no tie
+    sure = [w for w in want if all(clear(a[j]) for a, j in zip(stored, w[1]))]; lost = [w for w in sure if not np.any(np.abs(have - w[0]) < .5)]; extra = [h for h in have if not any(abs(h - w[0]) < 1. for w in want) and all(abs(np.abs(a - h) - 1e3).min() > 1 for a in stored)]
     counts['lost'] += len(lost); counts['extra'] += len(extra)
     if (lost or extra) and counts['lost'] + counts['extra'] < 12: print('CHECK', 'lost', [f'{w[0]:.1f}' for w in lost][:3], 'extra', [f'{h:.1f}' for h in extra][:3], 'near', [[f'{x:.1f}' for x in a[np.abs(a - (lost[0][0] if lost else extra[0])) < 6e3]] for a in stored])
     if have.size and hasattr(got, 'rows_of_frequencies'):
