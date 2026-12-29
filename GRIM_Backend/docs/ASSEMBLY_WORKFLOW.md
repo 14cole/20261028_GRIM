@@ -454,6 +454,11 @@ reads the response at frequency × cos(slant) instead.
 Under **Advanced**, **TM phase** and **TE phase** turn the response of a 2-D solver into
 that of a 3-D one: 180° and 0° for GHOST. Enter 0° for both if the file was converted already.
 
+A line adds to the looks above its own skin. Seen edge-on, such as a seam on a flat top in a cut at
+elevation 0 or a gap around a straight tube seen from its end, it uses its response along the skin, at
+0 or 180 degrees. As for a 3-D part, up to 0.25 degrees below its skin counts as edge-on. So solve the
+whole range from 0 to 180 degrees.
+
 A line response counts in full at every angle above the skin. Under **Advanced**,
 **Fade toward edge-on** weakens it when it is seen less than that angle above the skin:
 by 6 dB halfway and 20 dB at a fifth. It is 0, meaning none, unless you set it: exact
