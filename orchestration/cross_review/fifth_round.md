@@ -1,4 +1,8 @@
-# Fifth skeptical review: the PO Solver's last two updates, UPD-212 and 216
+# Fifth skeptical review: the updates of 2026-12-29 since UPD-213
+
+Two reviewers: one for the PO Solver, one for the other tabs.
+
+## PO Solver: UPD-212 and 216
 
 Apart from their author and the orchestrator nobody has looked at the corrected versions. Before: `main` 77ac60b6. After: the same with every commit of UPD-212 and 216 on the board. The edge rule comes first. The bodies of several solids follow once their next correction is on the board.
 
@@ -16,3 +20,22 @@ The rules and the order of importance of the earlier rounds hold: repeat every f
 - VV of a rounded block moves with refining (4% of the looks within 20 dB of the peak by more than 3 dB at 3 GHz) and by up to 1 dB when the body is moved.
 - PO alone counts the joint of two solids as an edge. With an axis that lies 0.15 to 0.3% of the length beside the origin no round body is found. Pipes with a flare, a step or a round bottom are up to 8 dB off.
 - The owner has no strap-on boosters: leave them out.
+
+## ISAR, Range Cal, PPT and FREDDY: UPD-214 and 218 to 221
+
+Apart from their authors and the orchestrator nobody has looked at them. Before: `main` 400f3d1b. After: `main` 77ac60b6.
+
+- **ISAR, UPD-218:** positions that a file holds rounded are read as the even sweep they came from, in the image, the shown area and Mask Cut. Code: `GRIM_Backend/isar/support.py`, `isar/masking.py`, `plotting/modes/isar_mode.py`.
+- **Time convention, UPD-214 and 219:** `exp(-iwt)`, with i or j, in ISAR, PIO and PTM export and Range Cal. Code: `GRIM_Backend/datasets/phase_conventions.py`, `metadata.py`, `calibration.py`.
+- **FREDDY, UPD-221:** a search for the highest reflection inside the tolerances, on the Impedance and Off Angle pages, in Inverse Design, Material Mix and Verify candidates. Code: `tools/FREDDY/ibc/worst_case.py` and what calls it.
+- **PPT, UPD-220:** a warning for uneven azimuth steps in statistics, no older picture in Add Plotting figure, marks for renamed datasets, texts about failed exports and long titles, the Image Imprinter. Code: `GRIM_Backend/reports/`.
+
+**What counts most:** wrong numbers without a word, then lost data, then wrong or missing messages. An even sweep taken for a rounded one, or a rounded one for an uneven one, moves targets. A worst case that isn't the worst one makes a design look better than it is.
+
+Known, not a fault:
+
+- ISAR: exact sweeps of about 30 or fewer looks with four or more missing can be taken for rounded ones. One direction missing in every pass splits the image. Sweeps with mixed steps show a false return beside a strong target.
+- FREDDY: Off Angle with tolerances takes up to six times as long as before. Upper bounds and gaps come out higher than before.
+- PPT: the azimuths named as crowded can go around through the part that wasn't measured. In files with radians a single missing look can count either way in the warning.
+- Plotting drops a large plot that is still being prepared when another tab is opened.
+- Numbers use a decimal point only.
