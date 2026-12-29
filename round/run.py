@@ -13,7 +13,7 @@ def run(name,n=0,facets=0,units='meters'):
             properties=[str(kind),str(n),'0','1','0'],point_pairs=pp))
     if name in SPHERES:
         k,e,m,r,count = SPHERES[name]
-        angles = [0.,45.,90.]
+        angles = [0.] if name=='dip' else [0.,45.,90.]
         a = np.linspace(0,np.pi,(facets or count)+1)
         p = np.column_stack([np.sin(a),np.cos(a)])
         p[-1,0] = 0
