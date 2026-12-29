@@ -662,10 +662,10 @@ def thin(mesh,k0,pol,eps,mu,d,order=8):
             bu,_=incident_loads(mesh,k0,batch,want_dn=False)
             return -coefficient*bu
     else:
-        C,mass_lu,endpoints,n=oracle.C,oracle.mass_lu,oracle.endpoints,oracle.nn
+        endpoints,n=oracle.endpoints,oracle.nn
         def rhs(batch):
             bu,bq=incident_loads(mesh,k0,batch)
             result=np.empty((2*n,len(batch)),complex)
-            result[:n]=-C@mass_lu.solve(bu);result[n:]=-B*bq;result[n+endpoints]=0
+            result[:n]=-oracle.jumps.flux(bu);result[n:]=-B*bq;result[n+endpoints]=0
             return result
     return operator,rhs

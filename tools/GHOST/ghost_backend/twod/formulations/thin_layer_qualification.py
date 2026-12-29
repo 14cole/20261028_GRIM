@@ -14,6 +14,8 @@ import math
 import numpy as np
 from scipy.optimize import newton
 
+from .thin_layer import jump_bounds
+
 
 PLANAR_RT_ERROR_LIMIT = .01
 GUIDED_INDEX_ERROR_LIMIT = .01
@@ -44,8 +46,9 @@ def planar_scattering(epsilon, permeability, thickness_m, k0, polarization,
     G/k0=[[0,beta],[-(alpha-sin(theta)^2/beta),0]]. Air propagation by -d/2
     on either side moves both reference planes to the sheet midsurface.
     The implemented jump law is (I-J/2)*trace_right=(I+J/2)*trace_left,
-    where J=d*(G-G0). Solve it directly, including when its equivalent
-    transfer matrix has a removable singularity.
+    where J=d*(G-G0), with d bounded as in thin_layer.jump_bounds. Solve it
+    directly, including when its equivalent transfer matrix has a removable
+    singularity.
     """
     alpha, beta = ((epsilon, permeability) if polarization == 'TM'
                    else (permeability, epsilon))
@@ -58,8 +61,9 @@ def planar_scattering(epsilon, permeability, thickness_m, k0, polarization,
     air = _propagator(1., 1., -delta / 2, s2)
     exact = air @ _propagator(alpha, beta, delta, s2) @ air
     jump = np.zeros_like(exact)
-    jump[:, 0, 1] = delta * (beta - 1.)
-    jump[:, 1, 0] = -delta * ((alpha - 1.) + s2 * (1. - 1. / beta))
+    flux_bound, field_bound = jump_bounds(beta)
+    jump[:, 0, 1] = delta * (beta - 1.) / (1. + field_bound * delta**2 * s2 / 12.)
+    jump[:, 1, 0] = -delta * ((alpha - 1.) + s2 * (1. - 1. / beta) / (1. + flux_bound * delta**2 * s2 / 12.))
     identity = np.eye(2, dtype=complex)
     incoming = np.column_stack((np.ones_like(cosine), -1j * cosine))
     backward = incoming.conj()
@@ -78,18 +82,23 @@ def planar_scattering(epsilon, permeability, thickness_m, k0, polarization,
 
 def _sheet_poles(alpha, beta, delta):
     """Dimensionless air decay x=kappa*d of the sheet's two parity laws."""
-    a = 1. - 1. / beta
-    c = delta * delta * (alpha - 1. / beta)
-    # a*x^2-2*x+c=0. Stable quadratic evaluation also retains the small root.
-    if a == 0:
-        roots = [c / 2]
-    else:
-        discriminant = cmath.sqrt(1. - a * c)
-        q = 1. + discriminant if abs(1. + discriminant) >= abs(1. - discriminant) else 1. - discriminant
-        roots = [q / a, c / q]
-    candidates = [('even', complex(value)) for value in roots]
-    if beta != 1:
-        candidates.append(('odd', -2. / (beta - 1.)))
+    a, e = 1. - 1. / beta, delta * delta * (alpha - 1.)
+    flux, field = (bound / 12. for bound in jump_bounds(beta))
+    # With y=x^2+delta^2, the squared spatial frequency along the sheet times d^2:
+    # even 2*x = e + a*y/(1+flux*y), odd (1+field*y) + (beta-1)*x/2 = 0.
+    g = 1. + flux * delta * delta
+    laws = (('even', [2. * flux, -(e * flux + a), 2. * g, -(e * g + a * delta * delta)]),
+            ('odd', [field, (beta - 1.) / 2., 1. + field * delta * delta]))
+    candidates = []
+    for parity, law in laws:
+        law = np.trim_zeros(np.asarray(law, complex), 'f')
+        for x in np.roots(law):
+            for _ in range(2):          # keeps the digits of a root that is much smaller than the others
+                slope = np.polyval(np.polyder(law), x)
+                x -= np.polyval(law, x) / slope if slope else 0.
+            # A root that decays within the layer's own thickness is no mode.
+            if abs(cmath.sqrt(x * x + delta * delta).imag) < 1.:
+                candidates.append((parity, complex(x)))
     return candidates
 
 

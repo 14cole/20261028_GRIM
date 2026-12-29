@@ -209,6 +209,33 @@ are case-specific measurements. Preserve the physical gap, refine both
 facing boundaries and compare complex fields across refinements. The
 welded-contact grading and extrapolation study do not apply to gaps.
 
+### Thin dielectric layers in 2D
+
+A `thin_dielectric` sheet of thickness `d` replaces the layer by two jumps at
+its midsurface. With `u = Ez`, `alpha = eps_r`, `beta = mu_r` in HH (TM) and
+`u = Hz`, `alpha = mu_r`, `beta = eps_r` in VV (TE), for a field that varies
+along the layer with the spatial frequency `s`:
+
+    jump of du/dn = -d [k0^2 (alpha - 1) - (1 - 1/beta) s^2 / (1 + p (d s)^2/12)] * mean of u
+    jump of u     =  d (beta - 1) / (1 + q (d s)^2/12) * mean of du/dn
+    p = Re(1 - 1/beta), q = Re(1 - beta), each kept between 0 and 1
+
+The denominators bound the jumps for changes shorter than the thickness, as in
+a slab, where `2/s tanh(d s/2)` stands for `d`. Without them the first jump
+resonates at `s = 2/(d (1 - 1/beta))` for `beta > 1` and the second at
+`s = 2/(d (1 - beta))` for `beta < 1`. The short elements at an open end reach
+those values. The denominators change terms of the order `d^2`, which the law
+neglects anyway. In the equations `s^2` is the stiffness matrix over the mass
+matrix. A layer with `beta = 1` has only the first term.
+
+The largest error of the field of 410 random strips and arcs with open ends was
+compared with that of a solid slab: 0.2 to 1.3 mm thick, eps_r from 1.05 to 6,
+mu_r from 0.5 to 3, with and without loss, 1.5 to 8 GHz. Its median is 0.3
+percent of the strongest field in VV and 0.2 percent in HH, and it is above 2
+percent in 6 and 4 of them. Most of these have eps_r close to mu_r and scatter
+little. Without the denominators it was up to 14 percent, and above 2 percent in
+15 and 7.
+
 ### Excitation and source geometry
 
 For P2 and P3 elements with absolute electrical length and projected phase
@@ -607,7 +634,7 @@ apply. Submission forecasts retain their conservative workspace allowance.
 oracles is covered: closed PEC/IBC combined potentials, single dielectric
 bodies, coated and multi-region systems (both polarizations, lossy and
 magnetic media, two bodies, thin gaps, acute and reentrant corners), sheets.
-Thin layers with a magnetic contrast keep the tile operator (each coefficient
+Thin layers keep the tile operator in VV, and in HH with a magnetic contrast (each coefficient
 column is a solve with the inverse mass matrix), as do the experimental
 `verified_cur` far method and the polynomial fine-to-coarse projection
 (those systems are assembled on the coarse mesh directly). The fallback is
