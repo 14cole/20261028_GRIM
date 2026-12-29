@@ -54,8 +54,8 @@ Compare a denser mesh before relying on the chosen density.
 | `global` | Replaces every segment's N with `-PANELS_PER_WAVELENGTH`. Uses the global controlling material wavelength, with applicable surface-wave sizing. |
 | `primitive` | Replaces every drawn primitive's N with the positive `PANELS_PER_PRIMITIVE`, before grading. |
 | `geometry` | Keeps the geometry's N settings. Uses global sizing for wavelength-based N. |
-| `certification_base` | Legacy preset: one initial coarsened P2 candidate when eligible, otherwise the P1 base mesh. |
-| `certification_fine` | Legacy preset: one initial coarsened P3 candidate when eligible, otherwise the P1 mesh at the certification policy's fine density (currently 1.5 times). |
+| `certification_base` | Legacy preset: one initial P2 candidate when eligible, coarsened from 512 reference panels on, otherwise the P1 base mesh. |
+| `certification_fine` | Legacy preset: one initial P3 candidate when eligible, on the same panels, otherwise the P1 mesh at the certification policy's fine density (currently 1.5 times). |
 
 `PANELS_PER_WAVELENGTH` is a positive integer, used only in `global`.
 `PANELS_PER_PRIMITIVE` is a positive integer, used only in `primitive`.
@@ -85,9 +85,10 @@ clusters and can add panels to resolve those features. This is a geometric
 sizing rule, not a convergence test. Grading also applies to the legacy
 higher-order presets, with one more element at each graded end and clustering
 toward the protected ends it leaves alone. Presets otherwise retain their
-own coarsening: wavelength counts are divided by four, or eight for sufficiently
-dense inputs; fixed positive N is not coarsened. Their selection is per frequency
-and can fall back to P1 for small/faceted inputs or certain material models.
+own coarsening: from 512 reference panels on, wavelength counts are divided by
+four, or eight for sufficiently dense inputs; fixed positive N is not coarsened.
+Their selection is per frequency and can fall back to P1 for faceted inputs or
+certain material models.
 
 Wavelength sizing rounds
 counts per primitive, with the existing 0.05-panel ceiling tolerance, and never

@@ -48,7 +48,7 @@ def adaptive_failure(exc, coarsening, reason, steps, transition):
                   transition=transition, steps=compact)
     previous = getattr(exc, 'solver_diagnostics', {}).get('adaptive_failures', [])
     attach(exc, 'adaptive_failures', [record] + previous)
-    if transition != 'numerical_failure':
+    if transition != 'numerical_failure' and str(exc) not in reason:
         # Keep full reasons/steps in the structured record, but avoid repeating
         # every earlier dense advisory in the user-facing exception string.
         brief = reason.split(' Dense override', 1)[0]
