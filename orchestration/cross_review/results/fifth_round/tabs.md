@@ -51,6 +51,23 @@ One reader for all would settle both.
 - **Az vs Range** doesn't use the correction of rounded positions: 256 points from 8 to 12 GHz with two decimals show a false return at -11 dB, ISAR of the same file at -44 ([script](scripts/tabs/r_range.py)). As before.
 - **Azimuths stored with 32 bits beyond about 60 degrees:** one missing look in a rounded sweep splits the image in two in 2 to 4% of random sweeps ([script](scripts/tabs/s_split2.py)). `missing_steps` gets only the steps and can't know how large the azimuths are. As before.
 
+## An addition the owner approved: ISAR samples weighted by their spacing
+
+Backprojection counts every sample alike, and its window goes by the number of a sample instead of its place. In a sweep with mixed steps the finer part weighs more, and a false return stands beside a strong target. My trial (in memory, [script](scripts/tabs/weighted_samples.py)) multiplies every sample by half the way between its neighbors and takes the window at its place. Two targets of 0 and -10 dBsm, strongest return anywhere else:
+
+| Sweep | as built | weighted |
+| --- | --- | --- |
+| Even, 0.1 degrees and 10 MHz | -53.5 dB | -53.5 dB, the same image to the last bit |
+| Frequency steps five times finer from 9 to 9.4 of 9 to 11 GHz | **-12.8 dB** | -53.5 dB |
+| Frequency steps five times finer in the middle | -15.5 dB | -53.6 dB |
+| Azimuth 0.1 degrees within 2 degrees, 0.3 outside | -27.4 dB | -36.6 dB |
+| Azimuth 0.05 degrees within 2 degrees, 0.25 outside | -28.3 dB | -39.2 dB |
+| Azimuth 0.1 degrees on one half, 0.2 on the other | -33.8 dB | -43.4 dB |
+| Composite, 0.25 degrees with a sector of 0.05 | -20.0 dB | -33.8 dB |
+| Three looks missing, or steps that vary by 20% | -27.4, -27.8 dB | -27.4, -28.0 dB |
+
+Both targets keep their level within 0.03 dB. A gap counts as the smaller step beside it, so the looks at its ends don't weigh more. Noise rises a little in such sweeps, because the samples no longer count alike.
+
 ## Right (the reviewer's results, not repeated)
 
 - **ISAR:** 229 random rounded sweeps, median difference from the exact image 0.05% of the peak (0.6% before); 58 harder ones, descending, across 360, with NaN or 32 bits, at most 6% (30% before). Gaps, uneven sweeps and repeated looks in exact files give the same image as before. Mask Cut works on rounded files as on exact ones.
