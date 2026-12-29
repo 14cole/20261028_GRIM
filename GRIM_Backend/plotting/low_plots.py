@@ -26,10 +26,13 @@ def colorbar_gap(axes) -> dict:
     return {"pad": 0.08} if len(axes) > 1 and hasattr(axes[0], "_grim_panel_name") else {}
 
 
-def need_height(figure, panels, height) -> None:
-    """Of several panels, in up to three columns, each row gets at least ``height``, and their labels stay apart."""
+def need_height(figure, panels, height, *, beside=False) -> None:
+    """Of several panels, in up to three columns, each row gets at least ``height``, and their labels stay apart.
+
+    So do those of one panel that has a plot ``beside`` it.
+    """
     rows = math.ceil(len(panels) / min(3, math.ceil(math.sqrt(len(panels)))))
-    figure._grim_panels = panels[0] if len(panels) > 1 else None, height * rows
+    figure._grim_panels = panels[0] if len(panels) > 1 or beside else None, height * rows
 
 
 def has_panels(figure) -> bool:
@@ -134,8 +137,8 @@ def _fit_row(texts, plots, width, renderer, grow) -> None:
 def _times_too_long(box, texts, plots, width, gap) -> float:
     middle, half = (box.x0 + box.x1) / 2.0, box.width / 2.0
     needed = half / max(min(middle, width - middle) - gap, 1.0)
-    for other in plots:
-        if other.y0 < box.y1 and box.y0 < other.y1 and not other.x0 <= middle <= other.x1:
+    for other in plots:  # The tail of a y or q touches the plots below, by less than a point.
+        if min(box.y1, other.y1) - max(box.y0, other.y0) > gap / 3.0 and not other.x0 <= middle <= other.x1:
             needed = max(needed, half / max(max(other.x0 - middle, middle - other.x1) - gap, 1.0))
     for other in texts:  # Both get smaller.
         if other.y0 < box.y1 and box.y0 < other.y1:
