@@ -120,3 +120,4 @@ At 3 GHz the trial is still 4 to 6 dB too high near the plane of these plates, w
 - [thin_edges.py](thin_edges.py) `CHECKOUT facets|airfoils|plate|fin`, or `CHECKOUT curves CURVES.npz` for the picture, which [edge_plot.py](edge_plot.py) `CURVES.npz OUT.png` draws. Each part takes less than a minute.
 - [joined_edges.py](joined_edges.py) `CHECKOUT rim GHZ`, `CHECKOUT bar` or `CHECKOUT fin`: fillets, and the trials for a rule.
 - [rocket_fins.py](rocket_fins.py) `CHECKOUT GHZ`: the whole rocket.
+- [strip_ends.py](strip_ends.py) `CHECKOUT`: a strip 300 mm deep and 2 mm thick with round ends, 1 to 10 GHz, results in [Codex's PO review](../../cross_review/results/po_codex/README.md#p9-a-thin-strip-with-round-ends). A case for the trial.

@@ -1,6 +1,6 @@
 # Fifth review, PO Solver: the edge rule (UPD-212)
 
-An independent reviewer looked at d2af2cfd, 031fcb98 and eb3249f0 on `main` 77ac60b6 (tree 9ba62f63a4b7c7420b8e316923cdb193d57aae63). I repeated every finding. The second part, bodies of several solids ([UPD-216](../../../reviews/UPD-216/README.md)), follows once its next commit is there.
+An independent reviewer looked at d2af2cfd, 031fcb98 and eb3249f0 on `main` 77ac60b6 (tree 9ba62f63a4b7c7420b8e316923cdb193d57aae63). I repeated every finding. The second part, bodies of several solids, is on [its own page](po_solids.md).
 
 **In short:** the rule does what it was built for, and nothing crashes. One fault has to be corrected first.
 
