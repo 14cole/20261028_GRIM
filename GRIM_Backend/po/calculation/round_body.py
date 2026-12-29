@@ -34,7 +34,7 @@ _IN_A_TRIANGLE = np.array([[one, two, 18 - one - two] for first in (1, 2) for on
 # body that was found is only a part.
 _MOST_LEFT = 0.05
 # An axis this near to one of the mesh, in radians, and per body size, is that one.
-_NEARLY_STRAIGHT = 2e-3
+_NEARLY_STRAIGHT = 5e-5
 # How far the outline may be off the mesh where points are left out, in wavelengths.
 NEAR = 1e-3
 # Elements of the outline for GHOST. Its own 20 change the average near the nose by up to 0.03 dB.
