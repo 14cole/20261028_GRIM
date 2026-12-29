@@ -307,21 +307,25 @@ class HeldReportTests(unittest.TestCase):
         self.written.append(output)
         output.write_bytes(b"new report")
 
-    def export(self, message=r"report\.pptx can't be replaced.*open in PowerPoint.*read-only"):
+    def export(self, *, overwrite=True):
+        return report.export_powerpoint_report(self.plan, self.output, overwrite=overwrite,
+                                               writer=SimpleNamespace(write=self.write))
+
+    def refused(self, message=r"report\.pptx can't be replaced.*open in PowerPoint.*read-only", **options):
         with self.assertRaises(RuntimeError) as caught:
-            report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
+            self.export(**options)
         self.assertRegex(str(caught.exception), message)
         self.assertEqual(self.output.read_bytes(), b"old report")
         self.assertEqual(list(self.output.parent.iterdir()), [self.output])
 
     def test_it_is_found_out_before_rendering(self):
         with patch.object(report, "open", create=True, side_effect=PermissionError(13, "Permission denied")):
-            self.export()
+            self.refused()
         self.assertEqual(self.written, [])
 
     def test_it_is_explained_if_opened_meanwhile(self):
         with patch.object(report.os, "replace", side_effect=PermissionError(13, "Access is denied")):
-            self.export()
+            self.refused()
         self.assertEqual(len(self.written), 1)
 
     def test_a_new_file_held_by_a_scanner_is_not_blamed_on_the_old_report(self):
@@ -335,7 +339,7 @@ class HeldReportTests(unittest.TestCase):
 
         with patch.object(report.os, "replace", side_effect=PermissionError(13, "Access is denied")), \
                 patch.object(Path, "unlink", unlink):
-            self.export(r"report\.pptx could not be saved.*holding the new file.*old report is unchanged")
+            self.refused(r"report\.pptx could not be saved.*holding the new file.*old report is unchanged")
 
     def test_a_folder_that_forbids_renaming_is_named(self):
         def unlink(path, *args, **options):
@@ -347,7 +351,7 @@ class HeldReportTests(unittest.TestCase):
             refusal.winerror = code
             with self.subTest(code=code), self.assertRaises(RuntimeError) as caught, \
                     patch.object(report.os, "replace", side_effect=refusal), patch.object(Path, "unlink", unlink):
-                report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
+                self.export()
             self.assertIn(message, str(caught.exception))
             self.assertEqual(str(self.output.parent) in str(caught.exception), code == 5)
             self.assertIn("The old report is unchanged.", str(caught.exception))
@@ -362,11 +366,11 @@ class HeldReportTests(unittest.TestCase):
             replace(*paths)
 
         with patch.object(report.os, "replace", busy):
-            report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
+            self.export()
         self.assertEqual(self.output.read_bytes(), b"new report")
 
     def test_a_file_that_comes_during_the_export_is_kept(self):
-        """Nobody was asked about it, because it wasn't there when the export began."""
+        """Nobody was asked about it, because it wasn't there when Export was clicked."""
         write = self.write
 
         def write_and_save(plan, images, output, **options):
@@ -377,17 +381,21 @@ class HeldReportTests(unittest.TestCase):
             self.output.write_bytes(b"old report")
             raise FileExistsError(17, "File exists")
 
+        message = r"report\.pptx was saved by another program during the export.*Export again to replace it"
+        with self.subTest("before the job begins"):
+            self.refused(message, overwrite=False)
+            self.assertEqual(self.written, [])
         for moment, change in (("while the report is written", patch.object(self, "write", write_and_save)),
                                ("at the last moment", patch.object(report.os, "rename", refuse))):
             with self.subTest(moment), change:
                 self.output.unlink()
-                self.export(r"report\.pptx was saved by another program during the export.*Export again to replace it")
+                self.refused(message, overwrite=False)
         self.output.unlink()
-        report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
+        self.export(overwrite=False)
         self.assertEqual(self.output.read_bytes(), b"new report")
 
     def test_a_free_report_is_replaced(self):
-        report.export_powerpoint_report(self.plan, self.output, writer=SimpleNamespace(write=self.write))
+        self.export()
         self.assertEqual(self.output.read_bytes(), b"new report")
 
 

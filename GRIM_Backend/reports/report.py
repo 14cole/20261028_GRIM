@@ -1643,9 +1643,7 @@ class PowerPointComBridge:
         page_height = float(presentation.PageSetup.SlideHeight)
         if page_width <= 0 or page_height <= 0:
             raise RuntimeError("PowerPoint returned an invalid slide size.")
-        expected_ratio = SLIDE_WIDTH_POINTS / SLIDE_HEIGHT_POINTS
-        actual_ratio = page_width / page_height
-        if not math.isclose(actual_ratio, expected_ratio, rel_tol=0.0, abs_tol=1.0e-3):
+        if not is_widescreen(page_width, page_height):
             raise RuntimeError(
                 "The PowerPoint template must use a widescreen 16:9 "
                 "slide size so the exported deck matches the GRIM preview."
@@ -1843,6 +1841,12 @@ class PowerPointComBridge:
             ) from None
 
 
+def is_widescreen(width: float, height: float) -> bool:
+    """Whether a slide has the 16:9 shape of the preview."""
+
+    return math.isclose(width / height, SLIDE_WIDTH_POINTS / SLIDE_HEIGHT_POINTS, rel_tol=0.0, abs_tol=1.0e-3)
+
+
 def _validate_export_paths(
     destination: str | os.PathLike[str],
     template_path: str | os.PathLike[str] | None,
@@ -1882,11 +1886,19 @@ def _output_is_held(output: Path) -> RuntimeError:
     )
 
 
-def _publish_report(staging: Path, output: Path, *, replacing: bool) -> None:
+def _output_is_not_ours(output: Path) -> RuntimeError:
+    # Nobody was asked whether this file may be replaced.
+    return RuntimeError(
+        f"{output.name} was saved by another program during the export, so GRIM left it "
+        "unchanged. Export again to replace it, or choose another file name."
+    )
+
+
+def _publish_report(staging: Path, output: Path, *, overwrite: bool) -> None:
     """Move the finished report into place, or say which of the two files is held."""
 
     def move() -> None:
-        if replacing:
+        if overwrite:
             os.replace(staging, output)
         elif os.path.exists(output):
             raise FileExistsError(output)
@@ -1896,11 +1908,7 @@ def _publish_report(staging: Path, output: Path, *, replacing: bool) -> None:
     try:
         _when_released(move)
     except FileExistsError as exc:
-        # Nobody was asked whether this file may be replaced.
-        raise RuntimeError(
-            f"{output.name} was saved by another program during the export, so GRIM left it "
-            "unchanged. Export again to replace it, or choose another file name."
-        ) from exc
+        raise _output_is_not_ours(output) from exc
     except PermissionError as exc:
         try:
             # GRIM can delete its own new file unless another program holds it
@@ -1930,6 +1938,7 @@ def export_powerpoint_report(
     *,
     template_path: str | os.PathLike[str] | None = None,
     template_layouts: Mapping[str, str] | None = None,
+    overwrite: bool = False,
     writer: PresentationWriter | None = None,
     dpi: int = 160,
     style: PlotRenderStyle = PlotRenderStyle(),
@@ -1942,13 +1951,15 @@ def export_powerpoint_report(
     PowerPoint writes to a unique sibling staging file.  The requested output
     is replaced only after the writer returns and the staging file exists, so
     a failed render or COM operation leaves any previous report untouched.
+    Without ``overwrite``, a file that is already there or comes meanwhile is kept.
     All plot images are kept in a temporary directory and removed on success
     or failure.
     """
 
     output, template = _validate_export_paths(destination, template_path)
-    replacing = output.is_file()
-    if replacing:
+    if output.is_file():
+        if not overwrite:
+            raise _output_is_not_ours(output)
         # Find out before rendering. Opening the file changes nothing in it.
         try:
             _when_released(lambda: open(output, "r+b").close())
@@ -1995,7 +2006,7 @@ def export_powerpoint_report(
             bridge.write(plan, rendered, staging, **write_kwargs)
             if not staging.is_file() or staging.stat().st_size <= 0:
                 raise RuntimeError("PowerPoint did not create a valid staging presentation.")
-            _publish_report(staging, output, replacing=replacing)
+            _publish_report(staging, output, overwrite=overwrite)
     finally:
         try:
             staging.unlink(missing_ok=True)

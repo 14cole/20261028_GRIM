@@ -1312,15 +1312,17 @@ Plotting setup** continues to transfer ordinary angular/frequency cuts because
 Plotting distributions can use different pooled populations and weighting. A
 report draws every azimuth or elevation between the first and the last one, so a
 sweep with some left out in between isn't transferred. A polar report draws every
-azimuth of the file, so there all of them must be selected. **Add Plotting
+azimuth of its files, so Plotting must show all of them, too. **Add Plotting
 figure** keeps such gaps and sectors. The other reports end at the first and last
 selected sample if the file has more beyond them.
 
 Selected datasets are overlaid within each plot. GRIM uses exact common fixed
 axes without coordinate interpolation or extrapolation. Frequencies of different
-files within 1 kHz of each other are the same, as when aligning. Report magnitude
-is taken from stored linear power and converted with each dataset's native
-dBsm, dBke, or dB convention. Report phase uses the dataset's declared
+files within 1 kHz of each other are the same, and so are azimuths within 1e-6 rad,
+as when aligning. Of several close values, only the two that are each other's
+closest match, whichever dataset comes first. Report magnitude is taken from
+stored linear power and converted with each dataset's native dBsm, dBke, or dB
+convention. Report phase uses the dataset's declared
 phase wrap, as the Plotting view does, and leaves zero-power or missing
 samples blank rather than drawing 0°. Mixed report overlays label the axis **Mixed dB**
 and show each source's unit in both plot and slide-header legends. A report
@@ -1400,7 +1402,8 @@ Export writes to a staging file and replaces the requested output only after
 PowerPoint succeeds. A report that is open in PowerPoint or read-only can't be
 replaced; GRIM says so before it starts. A slide title that is too long for its
 line gets a smaller font, in the preview as well as in the report.
-An existing output requires explicit replacement confirmation. The preview
+An existing output requires explicit replacement confirmation, and a file that
+another program saves there during the export is kept. The preview
 shows GRIM content on a white page; a custom template's theme and master
 graphics appear only in the exported PPTX, which should be reviewed before use.
 GRIM will not close while an export is running. Export closes only the temporary

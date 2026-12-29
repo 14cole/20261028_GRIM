@@ -211,6 +211,30 @@ class SetupTests(FigureCase):
                     self.assertRegex(self.transfer("azimuth_polar", left_out, row),
                                      "^Polar reports draw every azimuth, so .*Add Plotting figure")
 
+    def test_a_polar_plot_of_a_sector_beside_a_whole_circle(self):
+        """Plotting shows the circle only where the first file has azimuths, the slide would show all of it."""
+        window = self.window
+        axes = {"Open": np.arange(0.0, 360.0, 10.0), "Closed": np.arange(-180.0, 181.0, 10.0),
+                "Part": np.arange(40.0, 121.0, 10.0)}
+        for name, axis in axes.items():
+            window._add_dataset_row(
+                RcsGrid(axis, [0.0], [10.0], ["VV"], rcs_power=np.full((axis.size, 1, 1, 1), 0.01),
+                        units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
+                name, "", file_name=f"{name}.grim")
+        self.settle()
+        for rows, refusal in (((4, 5), ""), ((5, 4), ""), ((6,), ""), ((4, 6), ""), ((6, 4), "'Open'"), ((6, 5), "'Closed'")):
+            with self.subTest(rows=rows):
+                self.choose(*rows)
+                window.list_az.selectAll()
+                window._render_plot_mode("azimuth_polar")
+                self.settle()
+                window.main_tabs.setCurrentWidget(self.report)
+                self.report._show_error("")
+                self.report._use_current_plot_setup()
+                self.assertEqual(bool(refusal), bool(self.report.last_error), self.report.last_error)
+                if refusal:
+                    self.assertRegex(self.report.last_error, f"^Polar reports .* in {refusal}.*with Add Plotting figure")
+
     def test_whole_sweeps_and_sectors_go_over(self):
         for mode, left_out, row in (("azimuth_rect", [], 2), ("azimuth_rect", [0, 1, 7], 2),
                                     ("azimuth_polar", [], 2), ("azimuth_polar", [], 3),

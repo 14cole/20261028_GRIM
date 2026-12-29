@@ -1,4 +1,5 @@
 """Check what the PPT tab tells the user about its data against the data itself."""
+from itertools import permutations
 import os
 from pathlib import Path
 import tempfile
@@ -280,6 +281,25 @@ class CommonFrequencyTests(unittest.TestCase):
                 datasets, common = self.offered(unit, (10.0, 11.0), (12.0,))
                 self.assertEqual(common, ())
 
+    def test_the_order_of_the_files_does_not_matter(self):
+        """Neither for what is shared, nor for a chosen value beside a shared one."""
+        cases = [((10.0, 11.0), (10.0, 10.0 + 5e-7, 11.0)),
+                 ((10.0, 11.0), (10.0 + 8e-7, 11.0), (10.0, 10.0 + 1.2e-6, 11.0)),
+                 ((10.0, 10.0 + 1.6e-6, 11.0), (10.0 + 8e-7, 11.0))]      # equally close to both
+        for unit, scale in self.UNITS.items():
+            for axes, count in zip(cases, (2, 1, 1)):
+                shared, chosen = set(), set()
+                for order in permutations(range(len(axes))):
+                    grids = self.grids(unit, *axes)
+                    available = get_plot_availability([grids[index] for index in order])
+                    self.assertEqual(len(available.frequencies), count)
+                    shared.add(tuple(tuple(available.frequency_rows[order.index(index)]) for index in range(len(axes))))
+                    wanted = [value * scale for axis in axes for value in axis]
+                    chosen.add(tuple(available.frequency_positions([value])[0] for value in wanted))
+                with self.subTest(unit=unit, axes=axes):
+                    self.assertEqual(len(shared), 1, shared)
+                    self.assertEqual(len(chosen), 1, chosen)
+
 
 class NoteLayoutTests(unittest.TestCase):
     """The longest note must stay inside its 3x2 panel and off the axis label."""
@@ -315,6 +335,32 @@ class NoteLayoutTests(unittest.TestCase):
                 self.assertLessEqual(note.x1, page.width)
                 self.assertFalse(note.overlaps(label), (note, label))
                 self.assertFalse(any(label.overlaps(tick) for tick in ticks), (label, ticks))
+
+
+class RoundedAzimuthTests(unittest.TestCase):
+    """Azimuths match within 1e-6 rad, so that a file stored in 32 bits counts in full."""
+
+    def test_a_file_stored_in_32_bits(self):
+        degrees = np.arange(3600) / 10.0
+        for unit in ("deg", "rad"):
+            axis = degrees if unit == "deg" else np.radians(degrees)
+            grids = dataset(axis, unit=unit), dataset(axis.astype(np.float32), unit=unit)
+            named = [("A", grids[0]), ("B", grids[1])]
+            for order in (named, named[::-1]):
+                with self.subTest(unit=unit, first=order[0][0]):
+                    self.assertEqual(len(get_plot_availability(order).azimuths), 3600)
+                    self.assertEqual(azimuth_coverage_warnings(order), ())
+                    last = float(axis[-1])      # 6e-6 deg from the one in 32 bits
+                    for band in (None, (float(axis[3000]), last)):
+                        cut = {"azimuth": last} if band is None else {
+                            "azimuth": None, "azimuth_band": band, "azimuth_percentile": 50.0}
+                        plot = build_frequency_spec(order, elevation=0.0, polarization="VV", **cut)
+                        self.assertAlmostEqual(plot.series[0].y[0], plot.series[1].y[0], places=5)
+                        self.assertIn("Azimuth 359.9 deg" if band is None else "600 common samples", plot.title)
+
+    def test_steps_finer_than_that_stay_apart(self):
+        fine = np.arange(50) * 2e-5
+        self.assertEqual(get_plot_availability([("A", dataset(fine)), ("B", dataset(fine))]).azimuths, tuple(fine))
 
 
 class WorkspaceTests(unittest.TestCase):
@@ -393,6 +439,13 @@ class WorkspaceTests(unittest.TestCase):
                 tab.select_dataset_ids(["d0", "d1"])
                 self.assertEqual(tab.selected_frequencies(), (11.0 * scale,))
                 self.assertIn("1 of 2 chosen frequencies", tab.selection_notice_label.text())
+                # Also with the other file on top. Its only frequency nearby is a different one.
+                for top in ("d1", "d0"):
+                    tab.dataset_list.move_rows_to_insertion([1], 0)
+                    tab.dataset_list.order_changed.emit()
+                    self.assertEqual(tab.dataset_ids_in_order()[0], top)
+                    self.assertEqual(tab.selected_frequencies(), (11.0 * scale,))
+                    self.assertIn("1 of 2 chosen frequencies", tab.selection_notice_label.text())
                 # The choice stays, also after another one in between.
                 tab.frequency_list.item(0).setCheckState(Qt.CheckState.Checked)
                 tab.select_dataset_ids(["d0"])
@@ -425,6 +478,23 @@ class WorkspaceTests(unittest.TestCase):
         tab.select_dataset_ids(["d0"])
         self.assertEqual(tab.azimuth_combo.currentData(), 270.0)
         self.assertEqual(tab.selection_notice_label.text(), "")
+
+    def test_a_file_stored_in_32_bits_keeps_the_cut_and_the_band(self):
+        axis = np.arange(3600) / 10.0
+        tab = self.workspace(dataset(axis), dataset(axis.astype(np.float32)), kind="frequency")
+        tab.select_dataset_ids(["d0"])
+        tab.azimuth_combo.setCurrentIndex(3599)
+        tab.azimuth_band_min_spin.setValue(300.0)
+        setup = tab.capture_report_setup()
+        for ids in (["d1"], ["d0"], ["d0", "d1"]):
+            tab.select_dataset_ids(ids)
+            self.assertEqual(tab.azimuth_combo.currentIndex(), 3599)
+            self.assertAlmostEqual(tab.azimuth_band_max_spin.value(), 359.9, delta=1e-5)
+            self.assertEqual(tab.selection_notice_label.text(), "")
+        # A recipe finds its cut as well.
+        setup["selected"], setup["order"] = ["d1"], ["d1", "d0"]
+        tab.apply_report_setup(setup)
+        self.assertEqual(tab.azimuth_combo.currentIndex(), 3599)
 
     def test_band_across_the_seam_reports_directions_it_loses(self):
         tab = self.workspace(dataset(FULL), dataset(np.arange(181.0)), dataset(FULL[:-1]), kind="frequency")

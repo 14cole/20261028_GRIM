@@ -339,6 +339,7 @@ if GUI_AVAILABLE:
             output_path: str,
             template_path: str | None,
             template_layouts: Mapping[str, str],
+            overwrite: bool = False,
         ) -> None:
             super().__init__()
             self._exporter = exporter
@@ -346,6 +347,7 @@ if GUI_AVAILABLE:
             self._output_path = output_path
             self._template_path = template_path
             self._template_layouts = dict(template_layouts)
+            self._overwrite = overwrite
 
         @Slot()
         def run(self) -> None:
@@ -355,6 +357,7 @@ if GUI_AVAILABLE:
                 kwargs: dict[str, Any] = {}
                 if self._template_path is not None:
                     kwargs["template_path"] = self._template_path or None
+                    kwargs["overwrite"] = self._overwrite
                 if self._template_layouts:
                     kwargs["template_layouts"] = self._template_layouts
                 from GRIM_Backend.datasets.result_storage import configured_working_folder
@@ -2043,9 +2046,11 @@ if GUI_AVAILABLE:
                 return (False,) * len(values)
             shown = np.asarray(cls._display_axis_values(values, unit, family))
             wanted = np.sort(np.asarray(targets, dtype=float))
-            # Overlays match stored axes within 1e-6 native units, so a cut can
-            # move that far when a different dataset supplies the shared axis.
-            native = abs(cls._display_axis_values((1.0,), unit, family)[0])
+            # Overlays match stored azimuths within 1e-6 rad and elevations within
+            # 1e-6 native units, so a cut can move that far when a different
+            # dataset supplies the shared axis.
+            native = math.degrees(1.0) if family == "azimuth" else abs(
+                cls._display_axis_values((1.0,), unit, family)[0])
             tolerance = np.maximum(
                 1.0e-6 * native, 1.0e-8 * np.maximum(1.0, np.abs(shown))
             )
@@ -3111,7 +3116,8 @@ if GUI_AVAILABLE:
             if output_path.exists() and not output_path.is_file():
                 self._show_error(f"PowerPoint output is not a file: {output}")
                 return False
-            if output_path.is_file():
+            overwrite = output_path.is_file()
+            if overwrite:
                 answer = QMessageBox.question(
                     self,
                     "Replace existing PowerPoint report?",
@@ -3140,6 +3146,7 @@ if GUI_AVAILABLE:
                 output,
                 template,
                 template_layouts,
+                overwrite,
             )
             return self._start_export(
                 worker, "PowerPoint report export",
@@ -3365,7 +3372,7 @@ def _fit_azimuth_band(
     axis: tuple[float, float],
     *,
     step: float = 0.0,
-    tol: float = 1.0e-6,
+    tol: float = math.degrees(1.0e-6),
 ) -> tuple[tuple[float, float], str]:
     """Place a chosen sector (degrees) on another stored azimuth range.
 

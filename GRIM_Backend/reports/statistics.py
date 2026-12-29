@@ -65,7 +65,7 @@ def azimuth_coverage_warnings(datasets, *, tol=1e-6):
     available = cuts.get_plot_availability(selected, tol=tol, evaluate_phase=False)
     if not available.azimuths:
         return ()
-    period = 360. if available.azimuth_unit == "deg" else 2. * math.pi
+    period, tol = azimuth_period(selected[0].grid), available.azimuth_tolerance
     used = _directions(available.azimuths, period, tol)
     stored = [_directions(item.grid.azimuths, period, tol) for item in selected]
     partial = []
@@ -123,11 +123,9 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     cuts._exact_index(available.elevations, elevation, tol=tol,
                       axis_name="common elevation", dataset_name="selected overlays")
     polarizations = cuts._requested_polarizations(polarization, available.polarizations)
-    if len(available.azimuths) < 2:
+    azimuths = available.azimuths
+    if len(azimuths) < 2:
         raise ValueError("Statistical reports require at least two common azimuth samples.")
-    band = (min(available.azimuths), max(available.azimuths))
-    azimuths = cuts._common_azimuths_in_band(available.azimuths, band,
-                                          angle_unit=available.azimuth_unit, tol=tol)
     period = azimuth_period(selected[0].grid)
     directions = len(distinct_directions(azimuths, period))
     if directions < 2:
@@ -136,9 +134,8 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     # A closing 360 is the direction of 0 and belongs to the sector starting there.
     repeats, firsts = repeated_directions(azimuths, period)
     degrees[repeats] = degrees[firsts]
-    low, high = cuts._convert_angles(band, available.azimuth_unit, "deg")
-    covered = _azimuth_range_text(
-        cuts._convert_angles(available.azimuths, available.azimuth_unit, "deg"))
+    low, high = cuts._convert_angles((azimuths[0], azimuths[-1]), available.azimuth_unit, "deg")
+    covered = _azimuth_range_text(cuts._convert_angles(azimuths, available.azimuth_unit, "deg"))
     if kind == "sector_stats":
         width = float(sector_width_deg)
         if not math.isfinite(width) or not 1 <= width <= 360:
@@ -156,10 +153,8 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     else:
         config = distribution.options(dict(exceedance=kind == "exceedance"))
     prepared = []
-    for item, fi in zip(selected, frequency_rows):
+    for item, ai, fi in zip(selected, available.azimuth_rows, frequency_rows):
         grid = item.grid
-        ai = np.asarray(cuts._exact_numeric_indices(grid.azimuths, azimuths, tol=tol,
-                                                   axis_name="azimuth", dataset_name=item.name))
         stored = np.argsort(ai)  # the first stored look of a direction is the one that counts
         ei = cuts._exact_index(grid.elevations, elevation, tol=tol,
                               axis_name="elevation", dataset_name=item.name)

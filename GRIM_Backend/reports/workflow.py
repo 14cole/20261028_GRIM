@@ -11,6 +11,8 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
+from GRIM_Backend.reports.report import is_widescreen
+
 COMBOS = ('plot_type_combo', 'frequency_azimuth_mode_combo', 'sector_statistic_combo', 'elevation_combo', 'azimuth_combo',
           'polarization_combo', 'x_scale_mode_combo', 'scale_mode_combo', 'legend_mode_combo', 'global_line_style_combo')
 SPINS = ('azimuth_band_min_spin', 'azimuth_band_max_spin', 'azimuth_percentile_spin', 'sector_width_spin', 'sector_percentile_spin',
@@ -52,7 +54,7 @@ def inspect_template(path, layouts):
     with zipfile.ZipFile(path) as archive:
         presentation = ET.fromstring(archive.read('ppt/presentation.xml'))
         size = presentation.find('p:sldSz',ns)
-        if size is None or not math.isclose(int(size.attrib['cx'])/int(size.attrib['cy']),16/9,rel_tol=.005):
+        if size is None or not is_widescreen(int(size.attrib['cx']),int(size.attrib['cy'])):
             raise ValueError('Template must use widescreen 16:9 slides.')
         names=[]
         for member in archive.namelist():
@@ -75,6 +77,7 @@ def _plain(value):
 
 def current_plot_report_setup(window):
     """Transfer the last successful Plotting view, using its frozen input units."""
+    from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, distinct_directions
     from GRIM_Backend.reports.plot_data import NamedGrid, get_plot_availability
     from GRIM_Backend.plotting.modes.common import (
         axis_matching_tolerance, axis_unit, convert_axis_values, native_axis_selection, selection_breaks)
@@ -120,6 +123,12 @@ def current_plot_report_setup(window):
         if rows is not None and (polar and len(rows)<len(reference.azimuths) or selection_breaks(reference,reference,swept,rows,values).size):
             drawn='Polar reports draw every azimuth' if polar else f'{swept.capitalize()} reports draw every {swept} between the first and the last one'
             raise ValueError(f'{drawn}, so those left out in Plotting would come back. Select them too and redraw before copying, or keep the gaps with Add Plotting figure.')
+        for entry in [catalog[key] for key in selected] if polar else ():
+            # The selection comes from one file. Another one can have azimuths beyond it.
+            stored=np.asarray(entry.grid.azimuths,dtype=float)
+            rows=native_axis_selection(reference,entry.grid,swept,values)
+            if rows is None or len(distinct_directions(stored[rows],azimuth_period(entry.grid)))<len(distinct_directions(stored,azimuth_period(entry.grid))):
+                raise ValueError(f'Polar reports draw every azimuth, but Plotting shows only some of those in {entry.name!r}. Keep the plot as it is with Add Plotting figure.')
     axes = window.plot_ax if window._active_plot_tab=='plotting' else context.plot_ax
     axis = 'frequency' if mode=='frequency' else 'elevation' if mode=='elevation' else 'azimuth'
     limits=axes.get_xlim()
@@ -328,7 +337,9 @@ class ReportWorkflowMixin:
         for key in COMBOS:
             widget=getattr(self,key)
             target=combos[key]
-            index=_find_combo_value(widget,target)
+            if key=='azimuth_combo' and target is not None and self._availability:
+                index=self._availability.azimuth_position(target)
+            else: index=_find_combo_value(widget,target)
             kind=combos['plot_type_combo']
             inactive = ((key=='azimuth_combo' and (kind in ('azimuth_rect','azimuth_polar','cdf','exceedance','sector_stats') or (kind=='frequency' and combos['frequency_azimuth_mode_combo']=='band')))
                         or (key=='elevation_combo' and kind=='elevation'))
@@ -390,7 +401,7 @@ class ReportWorkflowMixin:
         path=self.template_edit.text().strip()
         if self._preview_is_deck: families={slide.layout for slide in self._preview_plan.slides}
         else: families={'frequency_single' if self.plot_type_combo.currentData()=='frequency' else 'azimuth_3x2'}
-        layouts=[edit.text() for family,edit in (('azimuth_3x2',self.azimuth_layout_edit),('frequency_single',self.frequency_layout_edit)) if family in families]
+        layouts=[name for family,name in self._selected_template_layouts().items() if family in families]
         class Worker(QObject):
             done=Signal(str)
             @Slot()
