@@ -3084,9 +3084,21 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "d2af2cfddf199c9e3411aa602d893f4def57526d",
       "state": "In review",
-      "next": "Orchestrator: own checks against exact solutions; complete tests on Linux and Windows are running",
+      "next": "Own checks right; complete tests on Linux and Windows are running",
       "comment": 8184015775,
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0"
+    },
+    {
+      "id": "UPD-213",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "ISAR: a sweep whose step changes beside 0/360 or 180/-180 degrees stays one aperture",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "4ac55618088b1e4b43b754396e2b5da36ae85dc1",
+      "state": "In review",
+      "next": "Own checks right; complete tests on Windows are running (with UPD-212)",
+      "comment": 8184176002,
+      "base": "2291f6ef1852b095965691a43f45d4053d0ec1ac"
     }
   ],
   "waiting": [],
@@ -3435,7 +3447,8 @@
     8183310173,
     8183482481,
     8183501428,
-    8184015775
+    8184015775,
+    8184176002
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

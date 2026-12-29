@@ -78,7 +78,8 @@ Last updated 2026-12-29 11:32 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`d2af2cfd`](https://github.com/14cole/20261028_GRIM/commit/d2af2cfddf199c9e3411aa602d893f4def57526d) | In review | Orchestrator: own checks against exact solutions; complete tests on Linux and Windows are running |
+| UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`d2af2cfd`](https://github.com/14cole/20261028_GRIM/commit/d2af2cfddf199c9e3411aa602d893f4def57526d) | In review | Own checks right; complete tests on Linux and Windows are running |
+| UPD-213 | **Plotting, ISAR** · ISAR: a sweep whose step changes beside 0/360 or 180/-180 degrees stays one aperture | [`4ac55618`](https://github.com/14cole/20261028_GRIM/commit/4ac55618088b1e4b43b754396e2b5da36ae85dc1) | In review | Own checks right; complete tests on Windows are running (with UPD-212) |
 
 ## Skeptical review of `main`
 
