@@ -3228,6 +3228,32 @@
       "alone": true,
       "merge": "77ac60b6b86693a440c808af3d8c483e8443705a",
       "merged_on": "2026-12-29"
+    },
+    {
+      "id": "UPD-222",
+      "area": "PPT",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "title": "PPT: GRIM asks before it closes with a deck that isn't exported",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "31def6f77f65c9b917b50869ed6969173f544aee",
+      "state": "In review",
+      "next": "Reviewed, 27 of 27 cases right; complete tests on Linux and Windows are running",
+      "comment": 8194840630,
+      "base": "77ac60b6b86693a440c808af3d8c483e8443705a",
+      "alone": true
+    },
+    {
+      "id": "UPD-223",
+      "area": "FREDDY",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "title": "FREDDY: Verify candidates and Inverse Design agree on the worst case",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "c6ed2d2dda71ee43128772822f94c3c47d56f45a",
+      "state": "In review",
+      "next": "Reviewed, both faults gone; complete tests on Linux and Windows are running",
+      "comment": 8194855684,
+      "base": "77ac60b6b86693a440c808af3d8c483e8443705a",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -3589,7 +3615,10 @@
     8188995170,
     8189010079,
     8189702144,
-    8190062854
+    8190062854,
+    8194840630,
+    8194855684,
+    8195090684
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

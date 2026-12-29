@@ -2,9 +2,23 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-220,UPD-221",
-        "part": "probes",
-        "only": "freddy"
+        "version": "UPD-222,UPD-223",
+        "part": "tests",
+        "only": "1/3"
+      },
+      {
+        "version": "UPD-222,UPD-223",
+        "part": "tests",
+        "only": "2/3"
+      },
+      {
+        "version": "UPD-222,UPD-223",
+        "part": "tests",
+        "only": "3/3"
+      },
+      {
+        "version": "UPD-222,UPD-223",
+        "part": "probes"
       }
     ]
   },
@@ -12,7 +26,12 @@
     "version": []
   },
   "random": {
-    "version": []
+    "version": [
+      "UPD-222,UPD-223"
+    ],
+    "seed": [
+      6712
+    ]
   },
   "scripts": []
 }

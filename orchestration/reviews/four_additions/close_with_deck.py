@@ -20,6 +20,7 @@ from win import *
 from PySide6.QtCore import QTimer
 from PySide6.QtTest import QTest
 for k, v in kept.items(): setattr(Box, k, v)
+Box.exec = kept.get('exec', dialog_exec)          # the kit answers questions itself; here they are shown
 W._confirm_python_script_close = lambda *_: True
 ppt = W.ppt_workspace; asked, answers = [], []
 def look():
