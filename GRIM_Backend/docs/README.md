@@ -1313,7 +1313,8 @@ Plotting distributions can use different pooled populations and weighting. A
 report draws every azimuth or elevation between the first and the last one, so a
 sweep with some left out in between isn't transferred. A polar report draws every
 azimuth of the file, so there all of them must be selected. **Add Plotting
-figure** keeps such gaps and sectors.
+figure** keeps such gaps and sectors. The other reports end at the first and last
+selected sample if the file has more beyond them.
 
 Selected datasets are overlaid within each plot. GRIM uses exact common fixed
 axes without coordinate interpolation or extrapolation. Frequencies of different

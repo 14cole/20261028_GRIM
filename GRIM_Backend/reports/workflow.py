@@ -9,6 +9,8 @@ import tempfile
 import zipfile
 from xml.etree import ElementTree as ET
 
+import numpy as np
+
 COMBOS = ('plot_type_combo', 'frequency_azimuth_mode_combo', 'sector_statistic_combo', 'elevation_combo', 'azimuth_combo',
           'polarization_combo', 'x_scale_mode_combo', 'scale_mode_combo', 'legend_mode_combo', 'global_line_style_combo')
 SPINS = ('azimuth_band_min_spin', 'azimuth_band_max_spin', 'azimuth_percentile_spin', 'sector_width_spin', 'sector_percentile_spin',
@@ -75,7 +77,7 @@ def current_plot_report_setup(window):
     """Transfer the last successful Plotting view, using its frozen input units."""
     from GRIM_Backend.reports.plot_data import NamedGrid, get_plot_availability
     from GRIM_Backend.plotting.modes.common import (
-        axis_unit, convert_axis_values, native_axis_selection, selection_breaks)
+        axis_matching_tolerance, axis_unit, convert_axis_values, native_axis_selection, selection_breaks)
     context = window._plot_contexts['plotting']
     # The active context is bound to the host; inactive contexts store the snapshot.
     spec = window.last_python_plot_spec if window._active_plot_tab == 'plotting' else context.last_python_plot_spec
@@ -113,7 +115,7 @@ def current_plot_report_setup(window):
         swept='elevation' if mode=='elevation' else 'azimuth'
         values=params[swept+'s']
         rows=native_axis_selection(reference,reference,swept,values)
-        # A polar report shows the whole circle, the others only the range drawn in Plotting.
+        # A polar report shows the whole circle, the others only a range.
         polar=mode=='azimuth_polar'
         if rows is not None and (polar and len(rows)<len(reference.azimuths) or selection_breaks(reference,reference,swept,rows,values).size):
             drawn='Polar reports draw every azimuth' if polar else f'{swept.capitalize()} reports draw every {swept} between the first and the last one'
@@ -124,6 +126,19 @@ def current_plot_report_setup(window):
     if mode=='azimuth_polar':
         xlimits=[-180.,180.]
     else:
+        # A report draws all samples in its range, also those that weren't selected.
+        # Beyond the selection, the range must therefore not reach into the plot's margin.
+        name='frequencies' if axis=='frequency' else axis+'s'
+        stored=np.concatenate([getattr(catalog[key].grid,name) for key in selected])
+        first,last=min(params[name]),max(params[name])
+        beyond=axis_matching_tolerance(reference,axis)
+        low,high=limits
+        if low<high:
+            if stored.min()<first-beyond: low=max(low,first)
+            if stored.max()>last+beyond: high=min(high,last)
+            if low>=high:
+                raise ValueError(f'A report needs at least two of the selected {name} in view. Select more or zoom out in Plotting and redraw before copying, or use Add Plotting figure.')
+        limits=low,high
         xlimits=convert_axis_values(limits,axis,axis_unit(reference,axis),'GHz' if axis=='frequency' else 'deg')
     ylimits=axes.get_ylim()
     state['combos']['x_scale_mode_combo']='fixed'

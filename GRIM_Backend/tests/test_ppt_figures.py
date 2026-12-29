@@ -219,6 +219,60 @@ class SetupTests(FigureCase):
                 drawn, shown = self.transfer(mode, left_out, row)
                 self.assertEqual(shown, drawn)
 
+    def shown(self, mode, *rows, chosen, zoom=None):
+        """Draw these rows of the swept axis. Return what Plotting and the slide show, and the slide's range."""
+        window = self.window
+        self.choose(*rows, elevations=[1], frequencies=[1])
+        for widget, wanted in ((window.list_az, chosen if mode == "azimuth_rect" else [3]),
+                               (window.list_elev, [3] if mode == "azimuth_rect" else chosen)):
+            for index in range(widget.count()):
+                widget.item(index).setSelected(index in wanted)
+        window._render_plot_mode(mode)
+        window._fit_x()
+        if zoom:
+            self.canvas.plot_ax.set_xlim(*zoom)
+        self.settle()
+        low, high = self.canvas.plot_ax.get_xlim()
+        drawn = [[x for x in line.get_xdata() if low <= x <= high] for line in self.canvas.plot_ax.lines]
+        window.main_tabs.setCurrentWidget(self.report)
+        self.report._show_error("")
+        self.report._use_current_plot_setup()
+        if self.report.last_error:
+            return self.report.last_error
+        self.assertTrue(self.report.build_preview(), self.report.last_error)
+        plot = self.report.preview_plan.slides[0].plots[0].plot
+        self.assertEqual([[x for x in series.x if plot.x_limits[0] <= x <= plot.x_limits[1]]
+                          for series in plot.series], drawn)
+        return plot.x_limits, (low, high)
+
+    def test_a_sector_does_not_reach_into_the_margin(self):
+        """With fine steps the margin of the plot holds samples that weren't selected."""
+        axis = np.arange(0.0, 90.0, 1.0)
+        for name, start, stop in (("Fine", 0, 90), ("Part", 20, 61)):
+            sweep = axis[start:stop]
+            power = 0.01 * (1.0 + np.random.default_rng(4).random((sweep.size, sweep.size, 2, 1)))
+            self.window._add_dataset_row(
+                RcsGrid(sweep, sweep, [9.0, 10.0], ["VV"], rcs_power=power,
+                        units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
+                name, "", file_name=f"{name}.grim")
+        self.settle()
+        for mode in ("azimuth_rect", "elevation_sweep"):
+            with self.subTest(mode=mode):
+                self.assertEqual(self.shown(mode, 4, chosen=range(20, 61))[0], (20.0, 60.0))
+                # Where the file ends, there is nothing to hide, and the margin stays.
+                report, plotting = self.shown(mode, 4, chosen=range(61))
+                self.assertEqual(report, (plotting[0], 60.0))
+                report, plotting = self.shown(mode, 4, chosen=range(90))
+                np.testing.assert_allclose(report, plotting, atol=1e-6)
+                self.assertLess(report[0], 0.0)
+                # A zoom inside the sector stays, one beyond it ends at the sector.
+                self.assertEqual(self.shown(mode, 4, chosen=range(20, 61), zoom=(30.5, 41.0))[0], (30.5, 41.0))
+                self.assertEqual(self.shown(mode, 4, chosen=range(20, 61), zoom=(10.0, 41.0))[0], (20.0, 41.0))
+                # All of the first file is selected, but the second one has more.
+                self.assertEqual(self.shown(mode, 5, 4, chosen=range(41))[0], (20.0, 60.0))
+                for chosen, zoom in (([30], None), (range(20, 61), (70.0, 80.0))):
+                    self.assertIn("at least two of the selected", self.shown(mode, 4, chosen=chosen, zoom=zoom))
+
     def test_a_frequency_sweep_of_files_written_in_two_ways(self):
         """In Hz the two axes differ in the last digit at 17.2 and 17.7 GHz."""
         steps, window = np.arange(101), self.window
