@@ -15,9 +15,24 @@ C0 = 299792458.0
 # body of revolution, solved exactly, keep their response down to a few degrees
 # above the skin, where a 10 deg fade makes them 10 to 18 dB too weak.
 GRAZING_TAPER_DEG = 0.0
-# A face counts as lit when look . normal exceeds this. An exactly edge-on look
-# gives a rounding error of either sign there, which must not light the feature.
-EDGE_ON = 1e-9
+# A feature still counts this far below its own skin, with its response along the skin. The
+# skin direction that a mesh gives for a feature seen edge-on is a little off, to either side.
+EDGE_ON_DEG = 0.25
+# Smaller parts of a look, across the line or off the skin, are rounding.
+_ROUNDING = 1e-9
+
+
+def lit_pieces(off_skin, across, fade_deg):
+    """Which looks light a line piece, and how far each counts as off its skin.
+
+    ``off_skin`` is look . normal, and ``across`` look . binormal. A look edge-on to the skin
+    reads the response along the skin, of which a fade leaves nothing. One that also runs along
+    the line has no direction across it, which the 2-D response needs, and lights nothing.
+    """
+    lit = off_skin > _ROUNDING
+    if fade_deg <= 0.0:
+        lit |= (off_skin >= -math.sin(math.radians(EDGE_ON_DEG))) & (np.abs(across) > _ROUNDING)
+    return lit, np.maximum(off_skin, 0.0)
 
 
 _LINE_BATCH_MIN_DIRECTIONS = 16
@@ -282,7 +297,7 @@ def _transverse_seam_basis(t_hat: 'np.ndarray',
 
     At exactly seam-parallel incidence ``t x d`` vanishes and the TM/TE labels
     have no unique limiting orientation.  Such a surface piece is at grazing
-    and receives zero illumination in ``expand_perimeter``.  A deterministic
+    and gets no light in ``expand_perimeter``.  A deterministic
     orthonormal fallback based on the local +b cut direction is nevertheless
     returned so near-degenerate floating-point input remains finite.
     """
@@ -459,7 +474,8 @@ def line_fade_advisory(dataset_id, taper_deg, normals, directions):
     highest = np.concatenate([
         np.max(directions[start:start + 4096] @ normals.T, axis=1)
         for start in range(0, len(directions), 4096)])
-    above = np.degrees(np.arcsin(np.clip(highest[highest > EDGE_ON], -1.0, 1.0)))
+    lit = highest >= -math.sin(math.radians(EDGE_ON_DEG))
+    above = np.degrees(np.arcsin(np.clip(highest[lit], 0.0, 1.0)))
     faded = int(np.count_nonzero(
         0.5 - 0.5 * np.cos(math.pi * np.minimum(above / taper, 1.0)) < 10.0 ** (-1.0 / 20.0)))
     if not faded:
@@ -568,6 +584,7 @@ def expand_perimeter(segments: 'np.ndarray',
                      segment_normals: 'Optional[np.ndarray]' = None,
                      cancel_check: 'Optional[Callable[[], bool]]' = None,
                      progress_callback: 'Optional[Callable[[int, int], None]]' = None,
+                     edge_on_shadow_rise_m: 'float' = 0.0,
                      _shadow_visibility=None,
                      _look_batch_size: 'Optional[int]' = None,
                      _frame_cache=None,
@@ -587,6 +604,8 @@ def expand_perimeter(segments: 'np.ndarray',
                     Applied before projection so cross-pol is consistent too.
     ``grazing_taper_deg`` optional raised-cosine fade above the surface; zero
                     leaves it out while retaining front illumination.
+    ``edge_on_shadow_rise_m`` how far above the shadow origins the rays of looks
+                    along the skin start, which stay level with it.
 
     Convention conversion does not correct finite-length or local-line model
     error. For separate empirical calibration, first use as_electric_line(),
@@ -677,7 +696,8 @@ def expand_perimeter(segments: 'np.ndarray',
         shadow_starts = r0 + (visibility_origins - r_mid)
         line_shadow = occluder.visible_lines(
             shadow_starts, shadow_starts + path_t_hat * dL[:, None], dirs,
-            facing_normals=n_hat, cancel_check=cancel_check)
+            facing_normals=n_hat, edge_on=(edge_on_shadow_rise_m, EDGE_ON_DEG),
+            cancel_check=cancel_check)
 
     def visible_phase(phase, start, stop):
         """Keep the visible part of every piece's integral, for looks start to stop."""
@@ -749,10 +769,9 @@ def expand_perimeter(segments: 'np.ndarray',
     for i, d in scalar_looks:
         if cancel_check is not None and cancel_check():
             raise InterruptedError("Feature assembly canceled.")
-        d_n = n_hat @ d
         d_b = b_hat @ d
+        lit, d_n = lit_pieces(n_hat @ d, d_b, taper)
         d_path = path_t_hat @ d
-        lit = d_n > EDGE_ON
         if not np.any(lit):
             if progress_callback is not None:
                 progress_callback(i + 1, len(dirs))
@@ -814,10 +833,9 @@ def expand_perimeter(segments: 'np.ndarray',
             raise InterruptedError("Feature assembly canceled.")
 
         batch_dirs = dirs[batch_start:batch_stop]
-        d_n = n_hat @ batch_dirs.T
         d_b = b_hat @ batch_dirs.T
+        lit, d_n = lit_pieces(n_hat @ batch_dirs.T, d_b, taper)
         d_path = path_t_hat @ batch_dirs.T
-        lit = d_n > EDGE_ON
 
         if not np.any(lit):
             for local_index, direction_index in enumerate(

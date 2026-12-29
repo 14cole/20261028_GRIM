@@ -18,7 +18,7 @@ from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 from GRIM_Backend.assembly.model import is_estimate
-from GRIM_Backend.assembly.values import in_words, reading, responses_of
+from GRIM_Backend.assembly.values import in_words, reading, responses_of, writing
 from GRIM_Backend.assembly.vehicle_ui import part_label
 
 
@@ -348,6 +348,19 @@ def _readable(color, background, contrast=3.):
         if (high + .05)/(low + .05) >= contrast:
             break
     return to_hex(mixed)
+
+
+def told_apart(paths):
+    """The names of files. Those of one name also tell the nearest folder in which they all differ, or their whole path."""
+
+    paths, names = [Path(path) for path in paths], []
+    for path in paths:
+        alike = [other.parent.parts[::-1] for other in paths if other.stem.casefold() == path.stem.casefold()]
+        own = next((level for level, folders in enumerate(zip(*alike))
+                    if len({folder.casefold() for folder in folders}) == len(alike)), None)
+        folder = path.parent if own is None else path.parent.parts[::-1][own]
+        names.append(path.stem if len(alike) == 1 else f"{path.stem} ({folder})")
+    return names
 
 
 class _CutWorker(QObject):
@@ -686,7 +699,9 @@ class ResponseComparison(QWidget):
             if len(self._paths) >= 3 + len(VARIANT_COLORS):
                 self.status.setText(f"Up to {len(VARIANT_COLORS)} saved results can be compared. Build again to start over.")
                 return
-            self._paths.insert(max(0, len(self._paths)-1), (("variant", path), Path(path).stem, path))
+            self._paths.insert(max(0, len(self._paths)-1), (("variant", path), "", path))
+            names = iter(told_apart([file for key, _label, file in self._paths if key[0] == "variant"]))
+            self._paths = [(key, next(names) if key[0] == "variant" else label, file) for key, label, file in self._paths]
             self.refresh() if self.frequency.count() else self._queue(None)
 
     def can_close(self):
@@ -864,7 +879,7 @@ class ResponseComparison(QWidget):
             rows.append(["" if text == "–" else text for text in texts] + shown)
         try:
             # With the mark at its start, Excel reads the degree signs.
-            with open(path, "w", encoding="utf-8-sig", newline="") as file:
+            with writing(path), open(path, "w", encoding="utf-8-sig", newline="") as file:
                 csv.writer(file).writerows(rows)
         except OSError as exc:
             self.status.setText(in_words(exc))
@@ -972,9 +987,11 @@ class ResponseComparison(QWidget):
         curves = []
         for row in shown if body is not None else ():
             if row["key"][0] in ("total", "variant"):
-                azimuths, ours, bodys = np.intersect1d(row["azimuths"], body["azimuths"], return_indices=True)
+                looks, bodys = np.unique(_look(body["azimuths"]), return_index=True)
+                ours = np.isin(_look(row["azimuths"]), looks)
+                azimuths = row["azimuths"][ours]
                 with np.errstate(invalid="ignore"):
-                    change = row["db"][ours] - body["db"][bodys]
+                    change = row["db"][ours] - body["db"][bodys[np.searchsorted(looks, _look(azimuths))]]
                 curves.append((row["key"], row["label"], azimuths, np.where(np.isfinite(change), change, np.nan)))
         return curves
 

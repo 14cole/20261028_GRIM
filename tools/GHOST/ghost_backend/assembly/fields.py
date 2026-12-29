@@ -18,6 +18,7 @@ import numpy as np
 from ghost_backend.geometry.io import material_sidecar_paths
 from ghost_backend.assembly.line_expansion import (
     C0,
+    EDGE_ON_DEG,
     GRAZING_TAPER_DEG,
     PSI_HH_DEG,
     PSI_VV_DEG,
@@ -2271,11 +2272,6 @@ def line_response_sampling(coefficients, angle_range_deg):
     return error / peak, step
 
 
-# A 3-D part still counts this far below its own skin, with its response at elevation 0. The
-# skin direction that a mesh gives for a part seen edge-on is a little off, to either side.
-EDGE_ON_DEG = 0.25
-
-
 def response_elevations(rise, one_sided=True):
     """Which looks see a 3-D part, and the elevation of its response that each one reads.
 
@@ -2811,6 +2807,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
             occluder=occluder,
             shadow_points=pl.get("shadow_points"),
             segment_normals=segment_normals,
+            edge_on_shadow_rise_m=float(pl.get("edge_on_shadow_rise_m", 0.0)),
             cancel_check=cancel_check,
             progress_callback=lambda done, total, label=line_label: (
                 _component_progress(f"Expanding line {label}", done, total)
@@ -2965,7 +2962,8 @@ def _reusable_line_shadow_inputs(
         )
         starts = starts + (origins - midpoints)
         prepared.append((origins, sampled_normals, label,
-                         starts, starts + path_tangents * piece_lengths[:, None]))
+                         starts, starts + path_tangents * piece_lengths[:, None],
+                         float(placement.get("edge_on_shadow_rise_m", 0.0))))
     _check_cancel(cancel_check)
     return tuple(prepared)
 
@@ -3001,7 +2999,7 @@ def _precompute_line_shadow_visibility(
             result.append(None)
             continue
         _check_cancel(cancel_check)
-        origins, normals, label, starts, ends = item
+        origins, normals, label, starts, ends, edge_on_rise = item
         origins = np.asarray(origins, dtype=float)
         normals = np.asarray(normals, dtype=float)
         if (
@@ -3031,7 +3029,7 @@ def _precompute_line_shadow_visibility(
                 )
 
         visibility = occluder.visible_lines(
-            starts, ends, dirs, facing_normals=normals,
+            starts, ends, dirs, facing_normals=normals, edge_on=(edge_on_rise, EDGE_ON_DEG),
             cancel_check=cancel_check, progress_callback=line_progress,
         )
         _check_cancel(cancel_check)
@@ -4323,7 +4321,7 @@ def _assert_feature_assembly_disk_capacity(
     required = int(estimate.estimated_scratch_bytes)
     if required <= available:
         return
-    raise OSError(
+    problem = OSError(
         errno.ENOSPC,
         "Feature Assembly requires an estimated "
         f"{required / _BYTES_PER_GIB:.2f} GiB of free scratch space on the "
@@ -4334,6 +4332,8 @@ def _assert_feature_assembly_disk_capacity(
         "larger volume, or reduce the angular/frequency grid.",
         os.path.abspath(destination),
     )
+    problem.needed_bytes = required
+    raise problem
 
 
 def preflight_feature_assembly_capacity(

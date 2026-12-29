@@ -331,15 +331,17 @@ class Occluder:
                 hits.append((query[hit], low[hit], high[hit]))
             yield tuple(np.concatenate(column) for column in zip(*hits))
 
-    def visible_lines(self, starts, ends, directions, *, facing_normals=None,
+    def visible_lines(self, starts, ends, directions, *, facing_normals=None, edge_on=None,
                       cancel_check=None, progress_callback=None):
         """Which parts of straight line pieces are visible from each look.
 
         Pairs with ``direction.normal <= 0`` are left out as not visible when
-        ``facing_normals`` is given. Returns a :class:`LineVisibility`.
+        ``facing_normals`` is given. ``edge_on`` then holds a height and an angle in
+        degrees: a look closer to the skin than that angle is traced level with it from
+        that height, whichever side of it the look is on. Returns a :class:`LineVisibility`.
         """
         from ghost_backend.geometry.line_visibility import trace_lines
-        return trace_lines(self, starts, ends, directions, facing_normals,
+        return trace_lines(self, starts, ends, directions, facing_normals, edge_on,
                            cancel_check, progress_callback)
 
     def visible(self, points: 'np.ndarray', direction: 'np.ndarray',

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 # On a light theme, on a dark one.
-_TODO, _DONE, _ERROR = ("#92400e", "#d97706"), ("#166534", "#22a45a"), ("#991b1b", "#d65a4a")
+_TODO, _DONE, _ERROR = ("#92400e", "#d97706"), ("#166534", "#22a45a"), ("#991b1b", "#e27163")
 _dark = True
 # For a list whose rows have two colors: Windows 11 would fill the cell at the mouse like a selected one.
 PLAIN_AT_MOUSE = "QTableView::item:hover:!selected { background: transparent; }"

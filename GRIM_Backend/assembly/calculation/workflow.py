@@ -67,11 +67,11 @@ from ghost_backend.assembly.fields import (
 )
 from ghost_backend.assembly.line_expansion import (
     C0,
-    EDGE_ON,
     GRAZING_TAPER_DEG,
     PSI_HH_DEG,
     PSI_VV_DEG,
     constant_normal_piece_length,
+    lit_pieces,
     prepare_perimeter_frame,
     surface_of_revolution_normal,
 )
@@ -1474,8 +1474,8 @@ _SHADOW_CLEARANCE_WAVELENGTHS = 1.0e-6
 # A whole straight segment is traced as one piece while its single shadow offset
 # stays this close to the skin everywhere along it.
 _SHADOW_OFFSET_SPREAD_WAVELENGTHS = 0.01
-# The shadow rays of a point start at most this far above the skin, those along the skin exactly this far.
-_POINT_SHADOW_RISE_WAVELENGTHS = 1.0 / 16.0
+# Shadow rays along the skin start this far above it, all others of a point at most this far.
+_EDGE_ON_SHADOW_RISE_WAVELENGTHS = 1.0 / 16.0
 
 
 def _line_shadow_origins(
@@ -1545,7 +1545,7 @@ def _point_shadow_origin(surface, place, normal, wavelength_m):
 
     (face,) = surface.nearest(place[None, :], normal_hints=normal[None, :])[3]
     rise = float(np.max((surface.triangles[face] - place) @ normal))
-    start = place + min(max(rise, 0.0), _POINT_SHADOW_RISE_WAVELENGTHS * wavelength_m) * normal
+    start = place + min(max(rise, 0.0), _EDGE_ON_SHADOW_RISE_WAVELENGTHS * wavelength_m) * normal
     start.setflags(write=False)
     return start
 
@@ -1886,7 +1886,9 @@ def prepare_line_placements(
             "kind": "delta",
             "delta_sign": 1.0,
             "max_piece_length_m": float(maximum_solver_piece_m),
-            **({} if shadow_points is None else {"shadow_points": shadow_points}),
+            **({} if shadow_points is None else {
+                "shadow_points": shadow_points,
+                "edge_on_shadow_rise_m": _EDGE_ON_SHADOW_RISE_WAVELENGTHS * wavelength}),
         })
         records.append({
             "schema": LINE_PLACEMENT_SCHEMA,
@@ -2027,6 +2029,9 @@ def prepare_point_placements(
     records: 'list[dict[str, Any]]' = []
     patterns: 'dict[str, Any]' = {}
     mirrored_patterns: 'dict[str, Any]' = {}
+    if isinstance(surface, TriangleSurface):
+        tips = surface.at_tips(
+            to_axis_frame([[row["x"], row["y"], row["z"]] for row in rows]) * scale, limit=limit)
     for row_index, row in enumerate(rows, 1):
         if cancel_check is not None and cancel_check():
             raise InterruptedError("Feature placement validation canceled.")
@@ -2058,6 +2063,8 @@ def prepare_point_placements(
                 surface_of_revolution_distance(profile, location[None, :])[0]
             )
             derived_value = normal_fn(location[None, :])[0]
+            if np.hypot(*location[:2]) <= 1e-9 * np.ptp(profile[:, 1]) and abs(derived_value[2]) > 1e-6:
+                derived_value = np.array([0.0, 0.0, np.sign(derived_value[2])])     # the tip of a round body
             shadow_location = location
         else:
             (
@@ -2077,6 +2084,8 @@ def prepare_point_placements(
             if surface_normals.shape != (1, 3):
                 raise ValueError("surface normal query returned invalid vectors.")
             derived_value = surface_normals[0]
+            if isinstance(surface, TriangleSurface) and np.isfinite(tips[row_index - 1, 0]):
+                derived_value = tips[row_index - 1]
             shadow_location = np.array(
                 nearest_points[0], dtype=float, copy=True
             )
@@ -2102,7 +2111,7 @@ def prepare_point_placements(
             )
         shadow_starts = {}
         if prepare_shadow_origins:
-            level = shadow_location + _POINT_SHADOW_RISE_WAVELENGTHS * wavelength * normal
+            level = shadow_location + _EDGE_ON_SHADOW_RISE_WAVELENGTHS * wavelength * normal
             level.setflags(write=False)
             if isinstance(surface, TriangleSurface):
                 shadow_location = _point_shadow_origin(surface, shadow_location, normal, wavelength)
@@ -2254,6 +2263,7 @@ def _line_applicability_metrics(
     ):
         raise ValueError("requested line frequencies must be positive and finite.")
     fixed_piece_length = placement.get("max_piece_length_m")
+    fade_deg = float(placement.get("grazing_taper_deg", GRAZING_TAPER_DEG))
     def measure_frame(
         maximum_piece_length: 'float',
     ) -> 'tuple[float, float | None, float | None, int, int]':
@@ -2281,15 +2291,15 @@ def _line_applicability_metrics(
                 if cancel_check is not None and cancel_check():
                     raise InterruptedError("Line applicability validation canceled.")
                 sl = slice(piece_start, piece_start+256)
-                normal_projection = looks @ sampled_normals[sl].T
-                lit = normal_projection > EDGE_ON
+                binormal_projection = looks @ binormals[sl].T
+                lit, normal_projection = lit_pieces(
+                    looks @ sampled_normals[sl].T, binormal_projection, fade_deg)
                 lit_any |= np.any(lit, axis=1)
                 if not np.any(lit):
                     continue
                 conical_projection = np.abs(looks @ frame_tangents[sl].T)
                 lit_maximum_conical = max(lit_maximum_conical, float(np.degrees(
                     np.arcsin(np.clip(np.max(conical_projection[lit]), 0.0, 1.0)))))
-                binormal_projection = looks @ binormals[sl].T
                 installed_phi = np.degrees(np.arctan2(normal_projection[lit], binormal_projection[lit]))
                 low = min(low, float(np.min(installed_phi)))
                 high = max(high, float(np.max(installed_phi)))

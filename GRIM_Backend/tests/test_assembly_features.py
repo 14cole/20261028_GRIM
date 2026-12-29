@@ -1294,6 +1294,34 @@ class PlacedParts(BuildFiles):
         self.assertIn("(10 deg in azimuth)", coarse)
         self.assertNotIn("elevation", coarse)
 
+    def test_a_part_at_the_tip_of_a_nose_faces_straight_ahead(self):
+        """Not like one of the triangles that meet there, 72 degrees off to the side."""
+        write_latch(self.dir / "latch.grim")
+        turn = np.cumsum([30.0, 40.0, 20.0, 35.0, 25.0, 45.0, 30.0, 25.0, 40.0, 20.0, 30.0, 20.0])
+        around = 0.1 * np.stack([np.cos(np.radians(turn)), 0.0 * turn, -np.sin(np.radians(turn))], axis=1)
+        tip, base = np.array([0.0, 0.3, 0.0]), np.zeros(3)
+        nose = np.array([corners for one, two in zip(around, np.roll(around, -1, axis=0))
+                         for corners in ((tip, one, two), (base, two, one))])
+        normal = lambda text: self.built(text, nose)[1].point_placements[0]["aperture_normal"]
+        off = lambda facing: np.degrees(np.arccos(facing[2]))
+        self.assertGreater(off(TriangleSurface(nose).nearest(tip[None])[2][0] @ CAD2AXIS.T), 70.0)
+        self.assertLess(off(normal("x,y,z,angle\n0,0.3,0,0\n")), 2.0)
+        self.assertAlmostEqual(off(normal("x,y,z,nx,ny,nz,angle\n0,0.3,0,0,1,0,0\n")), 0.0)
+        with self.assertRaisesRegex(ValueError, "supplied normal differs from the outward skin normal by"):
+            normal("x,y,z,nx,ny,nz,angle\n0,0.3,0,0.95,0.31,0,90\n")
+        # The corner of a box keeps the side that it was on.
+        corner = 0.5 * np.array([[0.4, 1.0, 0.2]])
+        for lean in (0.0, 0.05):                                    # a block, and a fin that gets thinner toward its tip
+            block = box()
+            block[..., 0] *= 1.0 - lean * (block[..., 1] + 0.5) - lean * (block[..., 2] + 0.1)
+            place = corner * [1.0 - 1.2 * lean, 1.0, 1.0] * [0.1 if lean else 1.0, 1.0, 1.0]
+            block[..., 0] *= 0.1 if lean else 1.0
+            skin = Skin(TriangleSurface(block))
+            self.assertLess(np.linalg.norm(skin.nearest(place)[0] - place), 1e-9)
+            self.assertTrue(np.isnan(skin.at_tips(place, limit=1e-3)).all())
+        beside = Skin(TriangleSurface(nose)).at_tips(tip + [[1e-5, -1e-5, 0.0], [0.02, -0.06, 0.0]], limit=1e-3)
+        self.assertEqual(np.isnan(beside).all(axis=1).tolist(), [False, True])
+
     def test_what_a_placed_part_needs(self):
         level = np.arange(0.0, 91.0, 10.0)
         around = np.arange(0.0, 361.0, 30.0)
@@ -1891,6 +1919,23 @@ class LineFade(BuildFiles):
         self.assertAlmostEqual(20 * np.log10(ratio), -13.7, delta=0.2)
         np.testing.assert_allclose(built["faded"][:, 2], built["plain"][:, 2], atol=1e-14)
 
+    def test_a_cut_at_elevation_0_needs_the_response_along_the_skin(self):
+        """Unless a fade takes all of it."""
+        angles = np.arange(5.0, 176.0, 5.0)
+        write_line_response(self.dir / "short.grim", angles, [GHZ], *[np.full((len(angles), 1), 0.02j)] * 2)
+        body = self.body("body.grim", np.arange(0.0, 360.0, 30.0), (0.0, 10.0))
+        chosen = dict(shadow=False, enabled_line_ids=("top",))
+        level = amplitude(self.features(self.plan(body, **chosen)))[:, 0, 0]
+        seen = np.abs(level).max(axis=-1)
+        self.assertEqual(np.flatnonzero(seen < 1e-9).tolist(), [0, 6])      # along the line
+        chosen["line_datasets"] = {"seam": str(self.dir / "short.grim")}
+        with self.assertRaisesRegex(ValueError, r"covers cut angles \[5, 175\] deg, but .*needs \[0, 180\]"):
+            self.plan(self.body("level.grim", np.arange(0.0, 360.0, 30.0), (0.0,)), **chosen)
+        plan = self.plan(self.body("level.grim", np.arange(0.0, 360.0, 30.0), (0.0,)), **chosen,
+                         line_response_settings={"seam": {"grazing_taper_deg": 10.0}})
+        self.assertEqual(np.abs(amplitude(self.features(plan))).max(), 0.0)
+        self.assertRegex(" ".join(plan.validation_warnings), "lit at none of the vehicle's looks")
+
 
 class LineSampling(BuildFiles):
     """A line response that is too coarse to interpolate must say so."""
@@ -2445,6 +2490,72 @@ class LineShadows(Files):
                 atol=1e-15)
         self.assertGreater(np.abs(together - field("free.grim", frequencies)).max(),
                            0.05 * np.abs(together).max())
+
+
+    def test_a_line_seen_edge_on_reads_its_response_along_the_skin(self):
+        """From 0.25 degrees below its skin up, on a top, a bottom and a side wall, and around a tube."""
+        flat = np.array([[-0.03, 0.2], [0.05, -0.3]])
+        tube, angle = revolved([[0, 0.5], [0.1, 0.5], [0.1, -0.5], [0, -0.5]]), np.linspace(0.0, 2.0 * np.pi, 73)
+        ring = np.column_stack([np.cos(angle), np.sin(angle), 0 * angle])
+        cases = [("ring", tube, 0.1 * ring, ring, [[0.0, 0.0, 1.0], [0.0, 0.0, -1.0]])]
+        for name, axis, side, half in (("top", 2, 1, 0.1), ("bottom", 2, -1, 0.1), ("side", 0, 1, 0.2)):
+            rest = [i for i in range(3) if i != axis]
+            points, normal = np.empty((2, 3)), side * np.eye(3)[axis]
+            points[:, axis], points[:, rest] = side * half, flat[:, ::-1] if axis == 0 else flat
+            along = (points[1] - points[0]) / np.linalg.norm(points[1] - points[0])
+            across = np.cross(along, normal)
+            cases.append((name, box(), points, [normal] * 2,
+                          [np.cos(turn) * across + np.sin(turn) * along
+                           for turn in np.radians([0.0, 40.0, 89.0, 180.0, 250.0])]))
+        for name, triangles, points, normals, level in cases:
+            placement = self.prepare(triangles, points, normals)
+            up = np.array(normals[0]) if name != "ring" else np.array([0.6, 0.0, 0.8])
+            occluder = Occluder(triangles)
+
+            def field(above, looks=level, **options):
+                rise = np.radians(above)
+                return np.stack([part for part in expand_perimeter(
+                    placement["perimeter"], fields.load_seam_from_grim(str(self.dir / "seam10.grim"), self.GHZ),
+                    None, np.cos(rise) * np.asarray(looks) + np.sin(rise) * up, occluder=occluder,
+                    segment_normals=placement["segment_normals"], shadow_points=placement["shadow_points"],
+                    max_piece_length_m=placement["max_piece_length_m"],
+                    edge_on_shadow_rise_m=placement["edge_on_shadow_rise_m"], **options).values()])
+
+            with self.subTest(name):
+                self.assertAlmostEqual(placement["edge_on_shadow_rise_m"], C0 / (self.GHZ * 1e9) / 16.0)
+                along_the_skin = field(0.0)
+                self.assertGreater(np.abs(along_the_skin).max(axis=0).min(), 1e-6)
+                if name == "ring":
+                    # From the end where the cut angle is 0: TM 0.02j and TE 0.015, each over half of the ring.
+                    np.testing.assert_allclose(np.abs(along_the_skin[:2, 1]), 0.2 * np.pi * 0.025 / (8.0 * np.pi), rtol=1e-3)
+                    for above in (1e-12, -1e-12, 1e-6, -1e-6):
+                        np.testing.assert_allclose(field(above), along_the_skin, atol=1e-6)
+                    continue
+                strength = np.abs(along_the_skin)           # its phase follows the height above the origin
+                for above in (0.26, 0.24, 1e-12, -1e-12, -0.24):
+                    np.testing.assert_allclose(np.abs(field(above)), strength, atol=0.04 * strength.max())
+                self.assertEqual(np.abs(field(-0.26)).max(), 0.0)
+                self.assertEqual(np.abs(field(0.0, grazing_taper_deg=10.0)).max(), 0.0)
+                # Along the line itself its response has no direction.
+                along = points[1] - points[0]
+                self.assertEqual(np.abs(field(0.0, [along, -along] / np.linalg.norm(along))).max(), 0.0)
+
+    def test_what_hides_a_line_that_is_seen_edge_on(self):
+        """A wall beside half of it does, but not a step lower than 1/16 of a wavelength, 1.9 mm."""
+        points, up = [[0.0, -0.3, 0.1], [0.0, 0.3, 0.1]], [[0.0, 0.0, 1.0]] * 2
+        for height, left in ((0.05, 0.5), (0.001, 1.0)):
+            wall = box((0.02, 0.4, height)) + [0.1, 0.2, 0.1 + 0.5 * height]
+            triangles = np.concatenate([box(), wall])
+            placement = self.prepare(triangles, points, up)
+            for looks, share in (([1.0, 0.0, 0.0], left), ([-1.0, 0.0, 0.0], 1.0)):
+                shadowed, free = (np.abs(expand_perimeter(
+                    placement["perimeter"], fields.load_seam_from_grim(str(self.dir / "seam10.grim"), self.GHZ),
+                    None, [looks], segment_normals=placement["segment_normals"], **options)["F_vv"][0]) for options in (
+                        dict(occluder=Occluder(triangles), shadow_points=placement["shadow_points"],
+                             max_piece_length_m=placement["max_piece_length_m"],
+                             edge_on_shadow_rise_m=placement["edge_on_shadow_rise_m"]), {}))
+                with self.subTest(height=height, looks=looks):
+                    self.assertAlmostEqual(shadowed / free, share, places=6)
 
 
 def scattered_triangles(count=400, seed=2):

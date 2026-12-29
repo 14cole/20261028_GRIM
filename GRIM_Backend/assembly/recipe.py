@@ -9,11 +9,12 @@ from GRIM_Backend.assembly.gaps import RING_FILES, normalize_rings, ring_files
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files
 from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, is_there, normalize_point_sources, normalize_response_settings,
-    parse_body_turn,
+    parse_body_turn, writing,
 )
 
 from contextlib import contextmanager
 from dataclasses import replace
+import errno
 import json
 import os
 from pathlib import Path
@@ -265,7 +266,7 @@ def write_feature_assembly_recipe(
     ) + "\n"
     temporary_name = ""
     try:
-        with tempfile.NamedTemporaryFile(
+        with writing(target), tempfile.NamedTemporaryFile(
             mode="w",
             encoding="utf-8",
             newline="\n",
@@ -503,6 +504,10 @@ def read_feature_assembly_recipe(
         } for key in ("point_sources", "line_sources")},
         folders=PartFolders.read(raw_values.get("folders", [])),
     )
+    for kind in PLACED:
+        placed, own = getattr(values, f"{kind}_locations_csv"), saved_files(source)[kind]
+        if placed and not is_there(Path(placed)) and is_there(own):     # it named those of the vehicle it came from
+            setattr(values, f"{kind}_locations_csv", str(own))
 
     current_sources = {
         (role, dataset_id): path_value
@@ -622,6 +627,7 @@ def save_vehicle(values: FeatureAssemblyValues, path: str | Path, *, built: bool
 
     ``values`` stay as they are. Responses, meshes and the user's own CSVs are named, not copied; see
     ``vehicle_copy`` for that. ``built`` and ``to_keep`` are told in ``feature_assembly_recipe_payload``.
+    Points or lines that are not there are an error, except in a copy ``to_keep``, which tells it itself.
     """
 
     from GRIM_Backend.assembly.model import _path_key, _resolved_user_path
@@ -633,11 +639,15 @@ def save_vehicle(values: FeatureAssemblyValues, path: str | Path, *, built: bool
     with as_before_on_failure(files.values()):
         for kind in PLACED:
             placed = getattr(values, f"{kind}_locations_csv")
-            source = _resolved_user_path(placed, base_dir=values.base_dir) if placed else None
-            if source is None or not is_there(source):
+            if not placed:
                 continue
-            if _path_key(source) != _path_key(files[kind]):
-                shutil.copyfile(source, files[kind])
+            source = _resolved_user_path(placed, base_dir=values.base_dir)
+            if not is_there(source):
+                if not to_keep:
+                    raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), str(source))
+            elif _path_key(source) != _path_key(files[kind]):
+                with writing(files[kind]):
+                    shutil.copyfile(source, files[kind])
             setattr(saved, f"{kind}_locations_csv", str(files[kind]))
         return write_feature_assembly_recipe(saved, target, built=built, to_keep=to_keep)
 
@@ -662,13 +672,15 @@ def missing_files(values: FeatureAssemblyValues) -> list[str]:
 
 
 def find_by_name(
-    paths: Iterable[str], folder: str | Path, *, seconds: float = 10.0
+    paths: Iterable[str], folder: str | Path, *, seconds: float = 10.0,
+    is_another: Callable[[str, Path], bool] = lambda path, file: False,
 ) -> tuple[dict[str, str], list[str], bool]:
     """({path: where a file of that name is now}, names for which that is not clear, whether all was searched).
 
     One in the folder itself is taken before those in the folders within it. Of several there, the one
-    whose own folders are named as before is taken. One file is not taken for two different ones. A
-    search that takes too long ends with the folder itself.
+    whose own folders are named as before is taken. One file is not taken for two different ones, and
+    none of which ``is_another(path, file)`` says that it is not the one of ``path``. A search that takes
+    too long ends with the folder itself.
     """
 
     folder, wanted, inside = Path(folder), {}, {}
@@ -695,10 +707,10 @@ def find_by_name(
 
     found, unclear = {}, []
     for name, before in wanted.items():
-        files = inside.get(name, [])
-        files = [file for file in files if file.parent == folder] or files
         fitting = {}
         for path in before:
+            files = [file for file in inside.get(name, ()) if not is_another(path, file)]
+            files = [file for file in files if file.parent == folder] or files
             best = max((alike(file, path) for file in files), default=0)
             fitting[path] = [str(file) for file in files if alike(file, path) == best]
         chosen = [each[0] for each in fitting.values() if len(each) == 1]
@@ -710,15 +722,34 @@ def find_by_name(
     return found, list(dict.fromkeys(unclear)), whole
 
 
-def changed_since_saved(vehicle: str | Path, found: Mapping[str, str]) -> list[str]:
-    """The names of those files, ``found`` in another place, that are not as the vehicle was saved with them."""
+def files_as_saved(vehicle: str | Path) -> dict[str, Mapping[str, Any]]:
+    """{path: what is recorded of that file} in a saved vehicle."""
 
     folder = Path(vehicle).parent
-    records = json.loads(Path(vehicle).read_text(encoding="utf-8"))["source_manifest"]
+    return {_recipe_absolute_path(record["path"], recipe_dir=folder): record
+            for record in json.loads(Path(vehicle).read_text(encoding="utf-8"))["source_manifest"]}
+
+
+def used_by_others(values: FeatureAssemblyValues, missing: Iterable[str],
+                   saved: Mapping[str, Mapping[str, Any]]) -> Callable[[str, Path], bool]:
+    """Whether a file is that of another part, and not the ``missing`` one of a path; see ``find_by_name``.
+
+    Parts can share a file. So one that has the checksum with which the vehicle was ``saved`` is the missing one.
+    """
+    from GRIM_Backend.assembly.model import _path_key, _resolved_user_path
+
+    used = {_path_key(_resolved_user_path(path, base_dir=values.base_dir))
+            for path in all_files(values) if path not in missing}
+    return lambda path, file: _path_key(file) in used and not (
+        (record := saved.get(path, {})).get("sha256") and _is_as_recorded(str(file), record))
+
+
+def changed_since_saved(saved: Mapping[str, Mapping[str, Any]], found: Mapping[str, str]) -> list[str]:
+    """The names of those files, ``found`` in another place, that are not as the vehicle was ``saved`` with them."""
+
     return list(dict.fromkeys(
-        Path(now).name for record in records
-        if (now := found.get(_recipe_absolute_path(record["path"], recipe_dir=folder))) and record["exists"]
-        and not _is_as_recorded(now, record, moved=True)))
+        Path(now).name for path, record in saved.items()
+        if (now := found.get(path)) and record["exists"] and not _is_as_recorded(now, record, moved=True)))
 
 
 def with_other_paths(values: FeatureAssemblyValues, convert: Callable[[str], str]) -> FeatureAssemblyValues:
