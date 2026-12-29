@@ -1,0 +1,21 @@
+thin
+CSV range 0.053436525558751356 0.9003156384835891
+reference change 2.840474352342961e-36 baseline local max m 5.389157964038493e-16 patched max m 5.551115123125783e-16 max VH m 1.1443916996305594e-16
+double
+CSV range 0.24173756261847057 2.6277532689883314
+reference change 4.90916449935544e-36 baseline local max m 3.510833468576701e-16 patched max m 3.925231146709438e-16 max VH m 5.594315114139762e-17
+twin_a
+CSV range 0.2167855588626305 3.2944937995772405
+reference change 3.713748417004774e-36 baseline local max m 3.7238012298709097e-16 patched max m 7.301351988545592e-16 max VH m 6.206335383118183e-17
+twin_b
+CSV range 0.2167855588626305 3.2944937995772405
+reference change 3.151382299220573e-36 baseline local max m 3.7238012298709097e-16 patched max m 7.301351988545592e-16 max VH m 6.206335383118183e-17
+twin CSV difference m 0.0
+largest twin difference 12.656443949074827 27.0 15.0 8.0 1
+frequency knots 4 max dB change 8.411773060927416 misses 96
+frequency knots 9 max dB change 10.032361391868747 misses 30
+frequency knots 17 max dB change 1.936013290619698 misses 0
+frequency knots 33 max dB change 0.44299713723870937 misses 0
+frequency knots 65 max dB change 0.1199522259398762 misses 0
+frequency knots 129 max dB change 0.028792843572830407 misses 0
+frequency knots 257 max dB change 0.007350219560755988 misses 0

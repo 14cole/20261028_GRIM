@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GRIM · Independent PO benchmarks</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f3f5f7;color:#172c40;font:16px/1.45 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px 18px 44px}h1{letter-spacing:-1px;margin:0;font-size:32px}small{color:#496177}header{border-bottom:2px solid #23465d;padding-bottom:16px}p{margin:.6rem 0}section{background:white;border:1px solid #d2dce4;border-radius:9px;margin-top:15px;padding:17px}section.row{display:flex;gap:15px;align-items:end;flex-wrap:wrap}label{display:grid;font-size:14px;font-weight:600;gap:6px} select{padding:8px 12px;font:inherit;border:1px solid #b6c6d1;border-radius:4px;color:#163046;background:white}summary{cursor:pointer;color:#235673}#stats{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:9px}strong{font-weight:700}#chart{min-width:590px;width:100%}#chart text{font:13px system-ui} .scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}td,th{border-bottom:1px solid #dbe3ea;padding:7px 9px}th{background:#eff4f7}tr:hover{background:#eff8fa}.bad{color:#a02d09;font-weight:bold}.uncertain{color:#775619;background:#fff6de}.uncertain td:last-child{font-weight:600} #key{font-size:14px}.b{color:#155dc0}.c{color:#a64407}.a{color:#13354b}
+</style>
+<main><header><small>GRIM &nbsp; / &nbsp; 91c53fe8c1774ec8b623cfed70f16566618f332d</small><h1>PO Solver · New full-wave checks</h1>
+<p>The GRIM example rocket and closed metal calibration models. The independent reference solves the electric field integral equation. Each arrow shows the second model minus the first in dB. The same angle and polarization are used on both.</p>
+<details><summary>Models and interpretation</summary><p><b>Example rocket</b> is rocket.exo, 1.524 m, bare metal. Waterline 360° is a separate 1 GHz run at every integer azimuth and zero elevation, with the same reference meshes and a peak taken over just that cut. The other cases are 0.64 m calibration fixtures. <b>Four fins</b> is the baseline. <b>Tail recess</b> has the same fins and a 70 mm blind tail cavity. <b>Forward port</b> and <b>Aft port</b> have a blind side pocket in two different locations. Neither represents flowing exhaust or an engine.</p><p>Gold rows changed by over 0.5 dB at the last reference refinement. For an arrow, residual is the largest change of either reference or their difference. This screen measures stability, without bounding physical error. Depth is dB below each model’s sampled reference peak. Cross-polarized results near nulls may reflect roundoff. Values beyond ±100 dB are clipped on the chart and retained in the table.</p></details></header>
+<section class="row"><label>Comparison<select id="case"></select></label><label>Elevation<select id="el"><option>0</option><option>15</option><option>30</option><option>60</option></select></label><label>Channel<select id="pol"><option>VV</option><option>HH</option><option>VH</option></select></label><label>Rows<select id="show"><option>All samples</option><option>Passed reference check</option><option>Either error over 3 dB</option></select></label></section>
+<section><div id="stats"></div><div id="key"><strong class="a">● &nbsp;Reference</strong> &nbsp; <strong class="b">● &nbsp;PO</strong> &nbsp; <strong class="c">● &nbsp;PO + GHOST</strong> &nbsp; &nbsp; Open dots failed the reference check. Hover over a dot for its value.</div><div class="scroll"><svg id="chart" viewBox="0 0 990 335"></svg></div></section>
+<section><div class="scroll"><table><thead id="labels"></thead><tbody id="tbl"></tbody></table></div></section>
+<script>
+const rows=RECORDS_HERE;
+const byId=id=>document.getElementById(id), fixed=x=>x==null?'—':x.toFixed(2).replace('-','−'), error=(r,i)=>r[i]==null?null:r[i]-r[6], bad=x=>Math.abs(x)>3;
+let choices=[...new Set(rows.map(r=>r[0]))];byId('case').innerHTML=choices.map(s=>'<option>'+s+'</option>').join('');
+byId('case').value=choices[0];byId('el').value='15';byId('pol').value='HH';
+function update(){
+let tag=byId('case').value,idx=byId('show').selectedIndex,pair=tag.includes('→'),unit=pair?'dB':'dBsm';
+let water=tag.startsWith('Waterline');
+byId('el').disabled=water;if(water)byId('el').value='0';
+let sel=rows.filter(r=>r[0]===tag && r[1]===byId('el').value && r[2]===byId('pol').value);
+let v=sel.filter(r=>idx===0||idx===1&&r[4]||idx===2&&(bad(error(r,10))||bad(error(r,11))));
+let n=v.filter(r=>r[4]),count=i=>n.filter(r=>bad(error(r,i))).length;
+byId('stats').innerHTML='<b>'+v.length+' displayed &nbsp; · &nbsp; '+n.length+' passed the reference check</b><span>Errors over 3 dB among these &nbsp; <b class="b">PO '+count(10)+'</b> &nbsp; <b class="c">Hybrid '+count(11)+'</b></span>';
+let vals=v.flatMap(r=>[r[6],r[10],r[11]]).filter(x=>x!=null),lo=Math.max(-100,Math.floor(Math.min(-10,...vals)/10)*10),hi=Math.min(100,Math.ceil(Math.max(10,...vals)/10)*10);
+let X=x=>62+900*x/360,Y=y=>277-237*(Math.max(lo,Math.min(hi,y))-lo)/(hi-lo);
+let svg='<text x="16" y="20" fill="#526277">'+unit+'</text>';
+for(let i=0;i<=5;i++){let level=lo+(hi-lo)*i/5;svg+='<path stroke="#d5dee6" d="M62 '+Y(level)+' h900"/><text x="52" y="'+(Y(level)+4)+'" text-anchor="end">'+level+'</text>'}
+for(let a=0;a<=360;a+=30){svg+='<text y="299" x="'+X(a)+'" text-anchor="middle">'+a+'°</text>'}
+svg+='<text x="511" y="326" text-anchor="middle">Azimuth</text>';
+for(let i of [6,10,11]){let color=i===6?'#13354b':i===10?'#155dc0':'#a64407';let name=i===6?'Reference':i===10?'PO':'Hybrid';
+for(let r of v){if(r[i]==null)continue;svg+='<circle cx="'+X(r[3])+'" cy="'+Y(r[i])+'" r="'+(water?(i===6?2.2:1.5):(i===6?4:3.1))+'" stroke="'+color+'" stroke-width="1.5" fill="'+(r[4]?color:'white')+'"><title>'+r[3]+'° '+name+' '+fixed(r[i])+' '+unit+'</title></circle>'}}
+byId('chart').innerHTML=svg;
+byId('labels').innerHTML='<tr>'+['Az','Reference','PO','PO error','Hybrid','Hybrid error',pair?'Depth A / B':'Depth','Residual','Check'].map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+const cell=x=>'<td>'+x+'</td>',diff=x=>'<td class="'+(bad(x)?'bad':'')+'">'+fixed(x)+'</td>';
+byId('tbl').innerHTML=v.map(r=>'<tr class="'+(r[4]?'':'uncertain')+'">'+cell(r[3]+'°')+cell(fixed(r[6]))+cell(fixed(r[10]))+diff(error(r,10))+cell(fixed(r[11]))+diff(error(r,11))+cell(fixed(r[8])+(pair?' / '+fixed(r[9]):''))+cell(fixed(r[7]))+cell(r[4]?'Pass':'Unsettled')+'</tr>').join('');
+}
+for(let id of ['case','el','pol','show'])byId(id).onchange=update;
+update();
+</script></main></html>

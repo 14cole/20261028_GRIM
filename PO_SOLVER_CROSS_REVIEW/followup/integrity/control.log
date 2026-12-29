@@ -1,0 +1,52 @@
+rocket area 0.9002233349434849 frames 4 weighted centroid [ 0.00000000e+00 -2.12489924e-01 -5.69206141e-19]
+canonical area delta -1.1003797872888299e-10
+one face missing closed conforming mesh required
+cube ambiguous long axis
+0.1 mm perturbation retained
+stencil 0 equal triangles True max D,B,c 0.0 0.0 8.881784197001252e-16
+stencil 1 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 2 equal triangles True max D,B,c 0.0 0.0 1.1102230246251565e-16
+stencil 3 equal triangles True max D,B,c 0.0 0.0 8.881784197001252e-16
+stencil 4 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 5 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 6 equal triangles True max D,B,c 0.0 0.0 4.440892098500626e-16
+stencil 7 equal triangles True max D,B,c 0.0 0.0 0.0
+four area 0.24129347908707777 frames 4 weighted centroid [ 0.         -0.09394599  0.        ]
+canonical area delta -4.316019763805912e-11
+one face missing closed conforming mesh required
+cube ambiguous long axis
+0.1 mm perturbation retained
+stencil 0 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 1 equal triangles True max D,B,c 0.0 0.0 1.1102230246251565e-16
+stencil 2 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 3 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 4 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 5 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 6 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 7 equal triangles True max D,B,c 0.0 0.0 0.0
+fore area 0.24780957136737536 frames 1 weighted centroid [ 0.         -0.09042392  0.00060451]
+canonical area delta 1.1455836279594678e-12
+one face missing closed conforming mesh required
+cube ambiguous long axis
+0.1 mm perturbation retained
+stencil 0 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 1 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 2 equal triangles True max D,B,c 0.0 4.468647674116255e-13 0.0
+stencil 3 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 4 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 5 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 6 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 7 equal triangles True max D,B,c 0.0 0.0 0.0
+wing area 0.25987375111302496 frames 2 weighted centroid [ 0.00000000e+00 -8.26370824e-02  1.73472348e-18]
+canonical area delta -1.489469658721987e-11
+one face missing closed conforming mesh required
+cube ambiguous long axis
+0.1 mm perturbation retained
+stencil 0 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 1 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 2 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 3 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 4 equal triangles True max D,B,c 0.0 0.0 3.122502256758253e-17
+stencil 5 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 6 equal triangles True max D,B,c 0.0 0.0 0.0
+stencil 7 equal triangles True max D,B,c 0.0 0.0 0.0

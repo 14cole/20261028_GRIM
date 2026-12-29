@@ -1,0 +1,8 @@
+A,B,GHz,stable,n_close,close_both_errors_over3,n_both_same_sign_gt3,both_opposite_to_ref_gt3,both_below_1_ref_above_3
+four,cup,1,144,99,0,0,0,0
+four,cup,3,129,69,0,10,0,0
+four,cup,5,126,64,0,4,0,0
+fore,aft,1,126,89,2,6,0,0
+fore,aft,3,119,90,3,9,0,1
+four,fore,1,126,88,2,4,0,0
+four,fore,3,116,91,8,11,0,2

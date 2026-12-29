@@ -1,0 +1,4 @@
+CPU medians local,stack 0.10681875199999968 0.1484207175000003
+time ratio stack/local 1.3894631300317077
+max deviation from tilt.csv, dB local 3.0127011996228248e-12
+max deviation from tilt.csv, dB stack 1.4210854715202004e-14

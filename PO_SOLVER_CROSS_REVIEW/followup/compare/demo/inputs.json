@@ -1,0 +1,76 @@
+{
+  "runs": [
+    {
+      "sha256": "0d0d45d3e4c5b3e18181e7deaa2f59b9d0dfa39bbd92669c4318e9ac37a7d4d8",
+      "mesh_sha256": "8d96b412c7d93d37b47efeb10cac1b5890333c3e8c658613ba256ccaf93e4eec",
+      "mesh_supplied": true,
+      "mesh_units": "meters",
+      "solver": [
+        false,
+        "all",
+        false,
+        30.0,
+        10.0
+      ],
+      "coating_sha256": null,
+      "coated_area_sha256": null,
+      "blocks": [],
+      "size": 216
+    },
+    {
+      "sha256": "5d3c86de67406ece5ad4270ef504871be4f53a361704273e6dd449c6d5235cd4",
+      "mesh_sha256": "0604fa7319b2064b9b7ea60a32781c24aee32e3e74175ef424348e08177ae68a",
+      "mesh_supplied": true,
+      "mesh_units": "meters",
+      "solver": [
+        false,
+        "all",
+        false,
+        30.0,
+        10.0
+      ],
+      "coating_sha256": null,
+      "coated_area_sha256": null,
+      "blocks": [],
+      "size": 216
+    },
+    {
+      "sha256": "699e8ef29dd368a3f6404953b27af167d9396cbc0fca2e0d3b14c1d081e8aae5",
+      "mesh_sha256": "8d96b412c7d93d37b47efeb10cac1b5890333c3e8c658613ba256ccaf93e4eec",
+      "mesh_supplied": true,
+      "mesh_units": "meters",
+      "solver": [
+        true,
+        "all",
+        false,
+        30.0,
+        10.0
+      ],
+      "coating_sha256": null,
+      "coated_area_sha256": null,
+      "blocks": [],
+      "size": 216
+    },
+    {
+      "sha256": "f48a341427cdcf0c92e7020ce57d39aaf5d2b3ab50b22a8a3544b16be606b5ff",
+      "mesh_sha256": "0604fa7319b2064b9b7ea60a32781c24aee32e3e74175ef424348e08177ae68a",
+      "mesh_supplied": true,
+      "mesh_units": "meters",
+      "solver": [
+        true,
+        "all",
+        false,
+        30.0,
+        10.0
+      ],
+      "coating_sha256": null,
+      "coated_area_sha256": null,
+      "blocks": [],
+      "size": 216
+    }
+  ],
+  "peak_dBsm": 4.194970023971,
+  "union_rows": 216,
+  "paired_rows": 216,
+  "two_pairs": 216
+}

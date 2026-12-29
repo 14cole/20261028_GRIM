@@ -1,0 +1,7 @@
+target,mode,kept_co,misses,strong_changes,wrong_sign,max_abs_error
+four,PO,52,0,,,2.69612682316815
+four,hybrid,52,0,,,2.670773727845077
+cup,PO,47,7,,,5.5701607134655475
+cup,hybrid,47,2,,,3.766357756130393
+four_to_cup,PO,40,2,1,0,7.16020618159355
+four_to_cup,hybrid,40,0,1,0,2.7028205584759135

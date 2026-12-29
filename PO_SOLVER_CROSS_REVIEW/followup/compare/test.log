@@ -1,0 +1,6 @@
+FileExistsError [Errno 17] File exists
+ValueError Supplied mesh digest differs from run record
+ValueError PO mode, reflection policy, normal settings or edge criteria differ within a pair
+ValueError The check pair must reproduce the two input models and materials
+ValueError Empty or duplicate grid
+Grid, reorder, missing-sample, mesh, mode and no-overwrite checks passed

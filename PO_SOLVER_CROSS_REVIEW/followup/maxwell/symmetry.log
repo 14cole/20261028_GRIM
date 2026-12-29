@@ -1,0 +1,12 @@
+0 3664 5496 (np.float64(0.9002233349434849), np.float64(0.02499370193225489))
+0 3664 ordered C4 failures 0
+48 7440 11160 (np.float64(0.9002233349434849), np.float64(0.02499370193225491))
+48 7440 ordered C4 failures 0
+30 10000 15000 (np.float64(0.9002233349434849), np.float64(0.024993701932254902))
+30 10000 ordered C4 failures 0
+48+35 14712 22068 (np.float64(0.9002233349434849), np.float64(0.02499370193225489))
+48+35 14712 ordered C4 failures 0
+four3 5472 ordered C4 failures 0
+four4 9728 ordered C4 failures 0
+cup3 6336 ordered C4 failures 0
+cup4 11264 ordered C4 failures 0

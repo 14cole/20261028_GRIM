@@ -1,0 +1,15 @@
+A,B,GHz,mode,stable,N_reference_gt3,wrong_sign_when_ref_gt3,magnitude_error_gt3_when_ref_gt3,misses,predicted_gt3_but_ref_lt1,max_abs_error
+fore,aft,1,PO,126,0,0,0,20,20,15.618903979294206
+fore,aft,1,hybrid,126,0,0,0,6,6,5.668015844107728
+fore,aft,3,PO,119,9,2,3,13,8,16.418319240367687
+fore,aft,3,hybrid,119,9,3,3,12,6,9.93167140560952
+four,cup,1,PO,144,0,0,0,12,12,7.457268820078106
+four,cup,1,hybrid,144,0,0,0,0,0,1.8069147778957166
+four,cup,3,PO,129,18,7,8,18,8,29.731530155455342
+four,cup,3,hybrid,129,18,1,3,3,0,11.124445579982748
+four,cup,5,PO,126,24,6,18,27,3,12.484747363790714
+four,cup,5,hybrid,126,24,0,5,7,1,9.380756603378995
+four,fore,1,PO,126,0,0,0,12,12,7.206222164614104
+four,fore,1,hybrid,126,0,0,0,6,6,4.427932275667061
+four,fore,3,PO,116,6,1,5,21,8,8.341316307671182
+four,fore,3,hybrid,116,6,1,5,17,6,6.5402013286819205

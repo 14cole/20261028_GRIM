@@ -1,0 +1,12 @@
+0 3664 5496 (np.float64(0.9002233349434849), np.float64(0.02499370193225489))
+matrix 5496 4 14.293
+solution 1.0 22.73 [       nan 3.66071719 0.        ]
+individually solved angle control 3.336677362663902e-15
+48 7440 11160 (np.float64(0.9002233349434849), np.float64(0.02499370193225491))
+matrix 11160 4 51.972
+solution 1.0 78.77 [       nan 2.25889636 0.        ]
+individually solved angle control 1.3732700395566711e-15
+30 10000 15000 (np.float64(0.9002233349434849), np.float64(0.024993701932254902))
+matrix 15000 4 43.508
+solution 1.0 89.53 [       nan 2.24499551 0.        ]
+individually solved angle control 7.0575612355629225e-15
