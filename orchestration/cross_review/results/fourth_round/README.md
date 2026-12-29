@@ -5,6 +5,6 @@
 | Area | Page | Confirmed |
 | --- | --- | --- |
 | ISAR, Plotting, PPT, export (UPD-205, 206, 208, 210, 213) | [plotting.md](plotting.md) | 5 |
-| PO Solver, edge rule (UPD-212) | [po_solver.md](po_solver.md) | see there |
+| PO Solver, edge rule (UPD-212) | [po_solver.md](po_solver.md) | 2, and an older fault with the same cause |
 
 Start a script with `scripts/run.sh CHECKOUT SCRIPT [ARGS]`; `PYTHON` names the Python with PySide6, `OLD` an earlier checkout to compare with.
