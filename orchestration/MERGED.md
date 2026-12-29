@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-239 | **Plotting, ISAR** · Waterfall averages over frequency in one step | [`86a88420`](https://github.com/14cole/20261028_GRIM/commit/86a884201a89e25cbbef3b55376a9099884b41f6) | 2026-12-29 |
 | UPD-238 | **Plotting, ISAR** · The status line says when a sweep was treated as rounded | [`3c0c7271`](https://github.com/14cole/20261028_GRIM/commit/3c0c727187793898c099d55c9109f9219156affa) | 2026-12-29 |
 | UPD-237 | **Plotting, ISAR** · The edge of a Composite, turned PFA looks, and the text for too few samples | [`11465f71`](https://github.com/14cole/20261028_GRIM/commit/11465f71c2054307c864ec31497c900fa9594468) | 2026-12-29 |
 | UPD-236 | **Plotting, ISAR** · Azimuth vs. Downrange with frequencies that scatter around even steps | [`0ff38015`](https://github.com/14cole/20261028_GRIM/commit/0ff3801565a31ad6e52b87ac0a94da3fec84ee61) | 2026-12-29 |

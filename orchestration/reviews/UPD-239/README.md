@@ -1,6 +1,6 @@
 # UPD-239: Waterfall averages over frequency in one step
 
-Plotting session, commit `ac2452b9`, on top of `main` with UPD-238. Reviewed on 2026-12-29. The owner approved the speedup on that day.
+Plotting session, commit `ac2452b9`, on top of `main` with UPD-238. Reviewed on 2026-12-29, in `main` since then as 86a88420. The owner approved the speedup on that day.
 
 **Result: the same numbers, about 15 times faster.** The mean over frequency was already there after the first pass, but was added up again one frequency at a time. Only dBke needs that, because its reference depends on the frequency; it keeps its old way and its old time.
 
@@ -21,6 +21,8 @@ It takes no more memory than before (57 MB on top of the sweep, before 55 to 57 
 - Averages over frequency against a plain mean of the samples: none off by more than 6e-14 dB.
 
 Read: the sum is made in double precision, as the old loop did, so single-precision sweeps don't lose accuracy. The window, the slider, a recorded script and the PPT tab all go through the same function.
+
+**Complete runs** on the version that is now `main`: Linux 120 of 120 files, 1,591 tests, all 2,308 recorded results the same as before. Windows: tests 106 of 106 files, probes 14 of 14, 3,460 random actions without an error. 935 more on Linux in the Plotting tab alone, without an error.
 
 ## Start
 
