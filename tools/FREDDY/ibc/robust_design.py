@@ -1,6 +1,6 @@
 """Shared manufacturing scenarios and independent candidate verification.
 
-Bounds are sampled, never certified. Ranking shares scenarios across designs;
+Bounds are sampled and searched, never certified. Ranking shares scenarios across designs;
 verification uses disjoint seeds and refines the operating grid independently.
 """
 from dataclasses import replace, asdict
@@ -19,6 +19,7 @@ from .tolerance_analysis import PreparedStudy, parameters_from_layers, sampled_d
 from .tolerance_config import validate_tolerances
 from .sweep_admission import validate_grid
 from .requirements import requirement_gap, requirement_margin
+from .worst_case import LayerBox, Scattering, SharedBox, highest, peaks
 from .ui_options import INVERSE_SCORE_YIELD, inverse_polarizations
 
 from .robust_config import ROBUST_DEFAULTS, validate_robust_setup
@@ -135,6 +136,26 @@ def verification_plan(setup, params, uncertainty, frequencies, angles, continuou
     return plan
 
 
+def search_worst(freqs, angles, pols, box, cases, peak, stop_requested):
+    """Climb from the highest points of the analyzed cases, all tolerances free.
+
+    ``peak`` is their highest reflection by polarization, angle and frequency.
+    Returns the value and where it stands.
+    """
+    def check_stop():
+        if stop_requested(): raise StopToleranceAnalysis('Verification stopped.')
+    best = -math.inf, None
+    for pol, grid in zip(pols, peak):
+        points = peaks(grid)
+        values, positions = highest(Scattering(freqs, angles, pol, box), points, cases, check_stop)
+        i = int(values.argmax())
+        if values[i] > best[0]:
+            angle, row = divmod(int(points[i]), len(freqs))
+            best = float(values[i]), dict(frequency_ghz=freqs[row], angle_deg=angles[angle], polarization=pol,
+                                          deviations_or_scales=box.scales(positions[i]).tolist())
+    return best
+
+
 def verification_points(plan, setup, params, candidate_count, polarization_count):
     """Count the reflection samples that ``verify_candidates`` will compute."""
     points = sum(len(freqs)*len(angles)*len(cases) for freqs, angles, cases in plan)
@@ -207,16 +228,23 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
                         out.append(plane)
                     return np.asarray(out)
             peak = -math.inf
+            highest_case = np.full((len(pols), len(sampled_angles), len(freqs)), -np.inf)
             for case_index, case in enumerate(cases):
                 values = response(case)
                 if not np.all(np.isfinite(values)):
                     raise ValueError('Verification produced nonfinite reflection.')
+                np.maximum(highest_case, values, out=highest_case)
                 value = float(values.max())
                 if value > peak:
                     peak = value
                     pi, ai, fi = np.unravel_index(int(values.argmax()), values.shape)
                     worst_condition = dict(frequency_ghz=freqs[fi], angle_deg=sampled_angles[ai], polarization=pols[pi],
                                            deviations_or_scales=case.tolist(), case_index=case_index)
+            if len(cases) > 1:
+                box = LayerBox(engine, cases) if params else SharedBox(freqs, layers, uncertainty, engine.properties)
+                value, condition = search_worst(freqs, sampled_angles, pols, box, box.positions(cases), highest_case, stop_requested)
+                if value > peak:
+                    peak, worst_condition = value, dict(condition, case_index=None)  # between the cases
             history.append(dict(level=level, frequencies=len(freqs), angles=len(sampled_angles),
                                 cases=len(cases), worst_reflection_db=peak, margin_db=requirement_margin(target, peak)))
             progress(ci, len(candidates), f'Candidate {ci+1}: refinement {level}/{setup["levels"]}')
@@ -240,7 +268,7 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
     if search_identity(configs, frequencies, angles, polarization, uncertainty, INVERSE_SCORE_WHOLE_BAND, target) != source_identity:
         raise ValueError('Material files changed during verification; rerun with stable inputs.')
     implementation = hashlib.sha256()
-    for name in ('robust_design.py', 'robust_config.py', 'tolerance_analysis.py', 'tolerance_config.py', 'compute.py', 'requirements.py'):
+    for name in ('robust_design.py', 'robust_config.py', 'tolerance_analysis.py', 'tolerance_config.py', 'compute.py', 'requirements.py', 'worst_case.py'):
         implementation.update(Path(__file__).with_name(name).read_bytes())
     import scipy
     return dict(setup=setup, layers=captured_layers, source_identity=source_identity,
@@ -249,4 +277,4 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
                 support_model='Per-layer rectangular bounds; group constraints ignored for conservative support sampling' if params else 'Shared systematic scales',
                 support_seed=support_seed, yield_seeds=seeds if params else [], candidates=rows,
                 versions=dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__, implementation_sha256=implementation.hexdigest()),
-                interpretation='Verification ranks retained candidates only. Nested frequency/angle grids and joint interior tolerance samples are not certified continuous bounds. Modeled yield uses independent scrambled trials on the finest grid; sampling variability excludes material-model and unsampled-grid error.')
+                interpretation='Verification ranks retained candidates only. Nested frequency/angle grids, joint interior tolerance samples and the search from the highest of them are not certified continuous bounds. Modeled yield uses independent scrambled trials on the finest grid; sampling variability excludes material-model and unsampled-grid error.')
