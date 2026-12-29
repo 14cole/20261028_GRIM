@@ -3126,6 +3126,19 @@
       "comment": 8185503343,
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
       "alone": true
+    },
+    {
+      "id": "UPD-216",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "PO Solver: \"Solve the round body with GHOST\" takes all of a body that is drawn as several solids",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "db234b34ec256f1929badc563c8cfc480c207679",
+      "state": "Changes requested",
+      "next": "Solids that share points at their joint are still missed, a hollow body even without a word (see the review)",
+      "comment": 8185959447,
+      "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -3477,7 +3490,8 @@
     8184015775,
     8184176002,
     8185434522,
-    8185503343
+    8185503343,
+    8185959447
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

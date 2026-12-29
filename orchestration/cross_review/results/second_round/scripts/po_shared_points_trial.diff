@@ -1,0 +1,65 @@
+diff --git a/GRIM_Backend/po/calculation/round_body.py b/GRIM_Backend/po/calculation/round_body.py
+index 6e8bef5d..b56b9623 100644
+--- a/GRIM_Backend/po/calculation/round_body.py
++++ b/GRIM_Backend/po/calculation/round_body.py
+@@ -150,6 +150,8 @@ def _cut(corner, radius, height, turn, angle):
+     begin, end = corner[crossed], corner[crossed][:, [1, 2, 0]]
+     row, column = np.nonzero(above[begin] != above[end])
+     one, two = begin[row, column], end[row, column]
++    # The solid lies to the right of the way from where a triangle rises through the plane to where it falls.
++    falls = np.flatnonzero(above[one]) % 2
+     one, two = np.minimum(one, two), np.maximum(one, two)
+     share = beside[one] / (beside[one] - beside[two])
+     outward = out[one] + share * (out[two] - out[one])
+@@ -166,6 +168,25 @@ def _cut(corner, radius, height, turn, angle):
+         for each in pair:
+             at.setdefault(each, []).append(piece)
+     lines, used = [], set()
++
++    def after(piece, far):
++        """The piece that goes on at this end. Where solids share points, the one along the outside of both."""
++        knot = int(number[piece, far])
++        if len(at[knot]) == 2:
++            return at[knot][at[knot][0] == piece]
++        ahead = far == falls[piece]
++        others = [each for each in at[knot] if each not in used
++                  and int(number[each, falls[each] if not ahead else 1 - falls[each]]) == knot]
++        if not others:
++            return None
++        (r0, h0), (r1, h1) = points[piece, 1 - far], points[piece, far]
++        back = math.atan2(h0 - h1, r0 - r1)
++
++        def turned(each):
++            to = points[each, falls[each] if ahead else 1 - falls[each]]
++            return (math.atan2(to[1] - h1, to[0] - r1) - back) % (2.0 * math.pi)
++        return (min if ahead else max)(others, key=lambda each: turned(each) or 2.0 * math.pi * ahead)
++
+     for piece in ends.tolist():
+         if piece in used:
+             continue
+@@ -174,9 +195,9 @@ def _cut(corner, radius, height, turn, angle):
+         (inner, outer), (low, high) = points[piece, [1 - far, far]], outward[piece, [1 - far, far]]
+         line, faces = [(0.0, inner[1] + low / (low - high) * (outer[1] - inner[1])), tuple(outer)], [piece]
+         knot = int(number[piece, far])
+-        while len(at[knot]) == 2:
+-            piece = at[knot][at[knot][0] == piece]
+-            if piece in used:
++        while True:
++            piece = after(piece, far)
++            if piece is None or piece in used:
+                 break
+             used.add(piece)
+             far = int(number[piece, 0] == knot)
+@@ -201,8 +222,10 @@ def _cut(corner, radius, height, turn, angle):
+             line.append(points[piece, 1 - far])
+             faces.append(piece)
+             knot = int(number[piece, far])
+-            if len(at[knot]) == 2:
+-                piece = at[knot][at[knot][0] == piece]
++            onward = first if knot == int(number[first, 0]) else after(piece, far)
++            if onward is None:
++                break
++            piece = onward
+         if piece == first and len(faces) > 2:
+             line, faces = np.array([*line, line[0]]), crossed[faces]
+             turned = np.sum(line[:-1, 0] * line[1:, 1] - line[1:, 0] * line[:-1, 1])

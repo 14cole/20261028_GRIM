@@ -45,3 +45,11 @@ Scripts: `po_pipe.py`, `po_pipe_exact.py`, `po_lost_rays.py`, `po_other_frequenc
 | 6 | +3.9 / +5.8 dB | 0.0 / 0.0 dB |
 
 An edge is none if one of its two faces is covered right beside it by a skin that faces it, within the play of a joint. A rim that stands out over the other solid keeps its edge, because its face is free beside it.
+
+**UPD-216 (commit db234b34), as submitted.** Nine of the 14 bodies of `po_assembled_outline.py` get the whole outline. The other five have solids that share points at the joint, and there it is as in `main`:
+
+- A nose, a pipe of 2 mm and a tail plug, in one or two pipes: the plug alone, 0.2 m of 1.6 m, is solved as the round body, and nothing says so. 62% of looks within 3 dB (`po_assembled_levels.py x 1.5 "tail plug"`). With a bulkhead in an open pipe it is the 4 mm disk alone.
+- A nose with a shoulder without play: "this mesh has none".
+- A nose that touches the tube with the same triangles is found once GRIM has read it from a file, because it leaves out faces that lie on each other.
+
+Cause: `_cut` ends an outline where more than two pieces meet (`while len(at[knot]) == 2`), so both solids lose theirs, and `round_ones` never learns of them. `scripts/po_shared_points_trial.diff`, on top of UPD-216, goes on there along the piece that stays outside of both solids (the solid lies to the right of the way, so it is the one furthest to the left): 14 of 14 outlines, and the pipes 100% within 3 dB. A shoulder without play, read from an STL file, is then refused by GHOST with "Duplicate primitive", since the outline runs into the joint and back; `po_solids_trial.diff` gets that one right too.
