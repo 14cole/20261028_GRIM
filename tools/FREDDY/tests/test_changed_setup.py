@@ -134,6 +134,7 @@ class ChangedSetup(unittest.TestCase):
     def test_batch(self):
         self.solve('IBC Batch', self.gui._export_ibc_batch)
         self.fields('IBC Batch', f_stop='12', ibc_batch_stop='0.025', ibc_batch_layer='2. material.csv')
+        self.fields('IBC Batch', ibc_batch_stop='1e30', ibc_batch_step='1e-40')  # endlessly many files
         self.gui.layers[0].thickness_in = 0.3  # the batch varies it
         self.gui.ibc_batch_output_dir_var.set('')
         self.gui._refresh_layers()

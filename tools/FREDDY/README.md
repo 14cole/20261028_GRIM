@@ -245,11 +245,12 @@ with a larger relative error from saved data. It does not include thickness
 error: 1% in thickness changes ε·μ by about 2%.
 
 A sample thicker than a half wave has several possible phase branches. FREDDY
-picks the one whose phase delay and group delay agree, and says when another
-branch fits almost as well. Enter the branch yourself in that case, or measure a
-thinner sample. With a strong resonance inside the band a wrong branch can win
-without that note: compare two thicknesses. The frequency step must be fine enough that the phase changes by
-less than 180° between rows.
+picks the one whose phase delay and group delay agree best, and prefers branches
+with μ near 1 and without gain. It says when another branch fits almost as well.
+Enter the branch yourself in that case, or measure a thinner sample. With a
+strong magnetic resonance in or near the band a wrong branch can win without
+that note: compare two thicknesses. The frequency step must be fine enough that
+the phase changes by less than 180° between rows.
 
 Results use `e^(+jωt)`, like Touchstone files. FREDDY notes when the phase
 through the sample rises with frequency. That is correct near a strong resonance,
