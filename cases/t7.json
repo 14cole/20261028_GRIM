@@ -1,0 +1,1 @@
+{"target": [4.35, -0.16, 1.16, -0.038], "d": 0.0031, "gap": 0.0004, "checks": "control and deembedded gap within 1e-6. Report worst component error on the other cases. Check for warning above 10% complex relative error."}
