@@ -82,16 +82,23 @@ def _mode_label(mode):
 
 
 def _shows_last_plot(context):
-    """Return whether the canvas shows ``last_plot_mode``.
+    """Return whether the canvas shows the plot of the last click.
 
-    That name changes at the click, so it can belong to a plot that was refused
-    or canceled while an older picture stays. The plot recipe is replaced only
-    once a plot is drawn. Phase, polarization, and measurement plots clear the
-    recipe and mark their axes instead.
+    A click changes ``last_plot_mode`` and counts up the generation, so both can
+    belong to a plot that was refused or canceled while an older picture stays,
+    also one of the same type. The plot recipe and the generation of the figure
+    follow only once a plot is drawn. Phase, polarization, and measurement plots
+    clear the recipe and mark their axes instead. Curves that Hold keeps stay
+    when such an analysis is unavailable, and the line above them says so.
     """
     mode, spec = str(context.last_plot_mode), context.last_python_plot_spec
     if spec:
-        return mode == (spec[3] if spec[0] == "supported" else spec[1])
+        return (mode == (spec[3] if spec[0] == "supported" else spec[1])
+                and getattr(context.plot_figure, "_grim_drawn_generation", None)
+                == context.session.state.get("_plot_render_generation"))
+    if mode in ("engineering_phase", "engineering_polarization") and context.inline_analysis is not None \
+            and context.inline_analysis.summary.property("unavailable"):
+        return False
     return mode.startswith("engineering_") and any(
         getattr(axes, "_grim_engineering_axis", False) for axes in context.plot_figure.axes)
 

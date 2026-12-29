@@ -869,6 +869,10 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         try:
             start = getattr(self.owner, "_start_plot_render", None)
             if callable(start): start()
+            # The click was before the analysis, which can take a while. The curves have the names of then.
+            names = getattr(self.figure, "_grim_chosen_names", {})
+            names.update((id(mark[2]()), mark[1]) for item in (cut, prepared.get('reference'))
+                         if (mark := getattr(item, "mark", ())))
             if not held:
                 release = getattr(self.owner, "_release_native_plot_samples", None)
                 if callable(release): release()
