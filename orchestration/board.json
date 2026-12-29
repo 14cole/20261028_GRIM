@@ -3237,7 +3237,7 @@
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "31def6f77f65c9b917b50869ed6969173f544aee",
       "state": "In review",
-      "next": "Reviewed, 27 of 27 cases right; complete tests on Linux and Windows are running",
+      "next": "Windows passed; the complete Linux run is at work",
       "comment": 8194840630,
       "base": "77ac60b6b86693a440c808af3d8c483e8443705a",
       "alone": true
@@ -3250,9 +3250,51 @@
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "c6ed2d2dda71ee43128772822f94c3c47d56f45a",
       "state": "In review",
-      "next": "Reviewed, both faults gone; complete tests on Linux and Windows are running",
+      "next": "Windows passed; the complete Linux run is at work",
       "comment": 8194855684,
       "base": "77ac60b6b86693a440c808af3d8c483e8443705a",
+      "alone": true
+    },
+    {
+      "id": "UPD-224",
+      "area": "FREDDY",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "title": "FREDDY: Inverse Design and Material Mix say when their results are out of date",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "85f16e2a7c51c203fe7ae9f062e4a102b0d02520",
+      "state": "In review",
+      "next": "Right in 115 checks inside GRIM; complete tests next",
+      "comment": 8195124136,
+      "base": "77ac60b6b86693a440c808af3d8c483e8443705a",
+      "alone": true,
+      "plus": [
+        "0fdc854af3e861d24f416ed130e3d223720e8a45"
+      ]
+    },
+    {
+      "id": "UPD-225",
+      "area": "Assembly",
+      "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
+      "title": "Assembly: Results says when the vehicle has changed since the build",
+      "branch": "claude/youthful-gates-63eksi",
+      "sha": "83b58acc379ca8d9631ae09d334c340ca06daa04",
+      "state": "In review",
+      "next": "Right in all my checks; complete tests next",
+      "comment": 8195306070,
+      "base": "77ac60b6b86693a440c808af3d8c483e8443705a",
+      "alone": true
+    },
+    {
+      "id": "UPD-226",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "ISAR and Az vs Range: every rounded even sweep is recognized",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "3b8a3ed113ba542a032d885ab7d670adc9a85e74",
+      "state": "In review",
+      "next": "Being checked with the scripts of the fifth review and the earlier ones",
+      "comment": 8195365292,
+      "base": "0db751c75b4cd574340ee854f375c67c349ed32e",
       "alone": true
     }
   ],
@@ -3618,7 +3660,12 @@
     8190062854,
     8194840630,
     8194855684,
-    8195090684
+    8195090684,
+    8195124136,
+    8195306070,
+    8195365292,
+    8195448872,
+    8195522492
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
@@ -3674,6 +3721,12 @@
   ],
   "branch": "claude/pensive-thompson-qgtjro",
   "reviews": [
+    {
+      "area": "Assembly tab, whole",
+      "brief": "",
+      "reviewer": "Codex",
+      "state": "On 77ac60b6 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8195090684), [answer](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8195448872), [checked here](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/assembly_codex/README.md)). Eight faults, all confirmed; the Assembly session is fixing them"
+    },
     {
       "area": "Fifth round: UPD-212, 214, 218 to 221",
       "brief": "fifth_round.md",
