@@ -79,7 +79,7 @@ class SupportedArea(unittest.TestCase):
 
     def test_two_passes_with_a_small_offset_are_one_aperture_with_the_area_of_one(self):
         expected = sampling_limits(SWEEP, BAND)
-        for offsets in ((0.02,), (0.05,), (0.1,), (0.2,), (0.4,), (0.45,), (0.02, 0.05)):
+        for offsets in ((0.02,), (0.05,), (0.1,), (0.2,), (0.42,), (0.45,), (0.02, 0.05)):
             shifts = 0.5 * np.array((0.0, *offsets))
             with self.subTest(offsets=offsets):
                 azimuth = np.sort((SWEEP[:, None] + shifts).ravel())
@@ -103,19 +103,20 @@ class SupportedArea(unittest.TestCase):
                         for stored in (1.0e9 * rounded(gigahertz, decimals),
                                        1.0e9 * rounded(gigahertz, decimals).astype(np.float32).astype(float)):
                             self.assertAlmostEqual(sampling_limits(SWEEP, stored)[1] / expected, 1.0, places=5)
-        for step, decimals in ((1.0 / 3.0, 1), (0.25, 1), (0.15, 1), (1.0 / 3.0, 2), (0.125, 2), (1.5, 0), (0.7, 0.5)):
+        for step, unit in ((1.0 / 3.0, 0.1), (0.25, 0.1), (0.15, 0.1), (1.0 / 3.0, 0.05), (1.0 / 3.0, 0.01), (0.125, 0.01),
+                           (1.5, 1.0), (0.7, 0.5), (0.05, 1.0 / 64.0), (0.1, 360.0 / 2**14)):
             azimuth = step * np.arange(-60, 61)
             expected = sampling_limits(azimuth, BAND)
             for rounded in (np.round, half_up):
-                with self.subTest(step=step, decimals=decimals, rounded=rounded.__name__):
-                    stored = rounded(2.0 * azimuth, 0) / 2.0 if decimals == 0.5 else rounded(azimuth, decimals)
-                    for looks in (stored, stored + 200.0, np.degrees(np.radians(stored).astype(np.float32).astype(float)),
-                                  stored[np.r_[0:40, 47:121]]):
+                stored = unit * rounded(azimuth / unit, 0)
+                for name, looks in (("plain", stored), ("shifted", stored + 201.234), ("missing sector", stored[np.r_[0:40, 47:121]]),
+                                    ("32-bit radians", np.degrees(np.radians(stored).astype(np.float32).astype(float)))):
+                    with self.subTest(name, step=step, unit=unit, rounded=rounded.__name__):
                         np.testing.assert_allclose(sampling_limits(looks, BAND), expected, rtol=0.01)
 
     def test_passes_on_a_decimal_grid_and_joined_rounded_sweeps_still_count(self):
-        for offsets in ((0.1,), (0.2,), (0.1, 0.2)):
-            azimuth = np.round(np.sort((SWEEP[:, None] + (0.0, *offsets)).ravel()), 1)
+        for offsets in ((0.05,), (0.1,), (0.15,), (0.1, 0.2)):
+            azimuth = np.round(np.sort((SWEEP[:, None] + (0.0, *offsets)).ravel()), 2)
             for name, looks in (("azimuth", azimuth), ("missing sector", azimuth[np.r_[0:60, 73:len(azimuth)]])):
                 with self.subTest(name, offsets=offsets):
                     np.testing.assert_allclose(sampling_limits(looks, BAND), sampling_limits(SWEEP, BAND), rtol=0.03)
