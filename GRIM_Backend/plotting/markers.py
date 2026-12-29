@@ -15,6 +15,7 @@ import numpy as np
 from matplotlib.backend_bases import MouseButton
 from PySide6.QtWidgets import QMenu
 
+from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.plotting.modes import common as plot_common
 
 MARKER_SNAP_PIXELS = 40.0
@@ -151,7 +152,11 @@ class PlotMarkersMixin:
         if first is not None and first is not marker and first["line"].axes is ax:
             first_x, first_y = self._marker_point(first)
             first_x = self._marker_display_x(ax, first_x)
-            lines.append(f"Δ M{first['number']}: {x - first_x:+.4g}, {y - first_y:+.4g}")
+            change = x - first_x
+            if getattr(ax, "name", "") == "polar":  # The shortest way around, from -180 (not included) to 180.
+                turn = plot_common.convert_axis_values([360.0], "azimuth", "deg", x_unit)[0]
+                change = -float(separation(first_x, x, turn))
+            lines.append(f"Δ M{first['number']}: {change:+.4g}, {y - first_y:+.4g}")
         return "\n".join(lines)
 
     def _detach_marker(self, marker) -> None:

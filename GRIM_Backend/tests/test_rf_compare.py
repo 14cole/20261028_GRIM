@@ -52,6 +52,16 @@ class MagnitudeAgreement(unittest.TestCase):
                 a.var() + b.var() + (a.mean() - b.mean()) ** 2)
             self.assertAlmostEqual(value, expected, places=12)
 
+    def test_95_percent_of_the_points_lie_within_the_stated_bound(self):
+        for count in (2, 10, 20, 37, 60, 100, 361):
+            with self.subTest(count):
+                error = self.rng.permutation(np.arange(1.0, count + 1.0) * 10.0 / count)
+                right = self.rng.exponential(size=count)
+                bound = compare_mode.rf_agreement_statistics(np.arange(count), right * gain(error), right).p95_db
+                within = np.count_nonzero(error <= bound + 1e-9)
+                self.assertGreaterEqual(100 * within, 95 * count)
+                self.assertLess(100 * (within - 1), 95 * count)     # No smaller bound would do.
+
     def test_unrelated_patterns_stay_low(self):
         left, right = self.rng.exponential(size=(2, 361))
         self.assertLess(self.score(left, right), 15.0)
@@ -74,6 +84,16 @@ class PhaseAgreement(unittest.TestCase):
         self.assertAlmostEqual(self.score(np.full(100, 180.0)), 0.0, places=9)
         unrelated = np.random.default_rng(1).uniform(-180.0, 180.0, 20000)
         self.assertLess(self.score(unrelated), 3.0)
+
+    def test_phases_that_cancel_have_no_mean_difference(self):
+        x = np.arange(120.0)
+        for name, difference, expected in (
+                ("opposite", np.tile([0.0, 180.0], 60), np.nan), ("three ways", np.tile([10.0, 130.0, 250.0], 40), np.nan),
+                ("nearly opposite", np.tile([0.0, 179.0], 60), 89.5), ("one way", np.full(120, -170.0), -170.0)):
+            for kind in (np.float64, np.float32):
+                with self.subTest(name, kind=kind.__name__):
+                    statistics = compare_mode.phase_agreement_statistics(x, difference.astype(kind), np.zeros(120, kind))
+                    np.testing.assert_allclose(statistics.mean_error, expected, atol=1e-3)
 
 
 class Sector(unittest.TestCase):
