@@ -20,7 +20,7 @@ from GRIM_Backend.isar.quality import (
     plan_isar, image_contract, psf_metrics, scene_extents, cartesian_support_scale, ENGINE_VERSION,
     COMPOSITE_LOOK_DEGREES, aperture_mode as normalize_aperture_mode,
 )
-from GRIM_Backend.isar.support import sampling_limits, spacing_summary, supported_area, supported_half_extents, without_rounding
+from GRIM_Backend.isar.support import missing_steps, sampling_limits, spacing_summary, supported_area, supported_half_extents, without_rounding
 from GRIM_Backend.isar.memory import (
     BATCH_BYTES, compute_memory_policy, current_memory_policy, resolve_memory_limit,
 )
@@ -132,7 +132,7 @@ def _interpolation_support(
     """Identify target samples supported by a nearby measured interval.
 
     Targets exactly coincident with a source sample are always supported.
-    Intervals wider than ``GAP_FACTOR`` times the robust local cadence
+    Intervals much wider than those around them (see ``missing_steps``)
     are holes, not interpolation support.  The returned mask is therefore a
     measurement-operator mask, not merely an interpolation-domain check.
     """
@@ -154,8 +154,9 @@ def _interpolation_support(
         target_eval = target
 
     diffs = np.diff(source_eval)
-    nominal, spread, gap_limit = spacing_summary(diffs)
+    nominal, spread = spacing_summary(diffs)
     scale = max(float(np.max(np.abs(source_eval))), 1.0)
+    gaps = missing_steps(diffs, scale)
     exact_tolerance = max(nominal * 1.0e-7, np.finfo(float).eps * scale * 32.0)
 
     right = np.searchsorted(source_eval, target_eval, side="left")
@@ -168,18 +169,16 @@ def _interpolation_support(
     )
     between = (right > 0) & (right < source_eval.size)
     bridge = np.zeros(target.size, dtype=bool)
-    if gap_limit > 0.0 and np.any(between):
-        bridge[between] = diffs[right[between] - 1] <= gap_limit
+    bridge[between] = ~gaps[right[between] - 1]
     support = exact | (between & bridge)
 
     positive_diffs = diffs[diffs > exact_tolerance]
-    gap_count = int(np.count_nonzero(positive_diffs > gap_limit)) if gap_limit > 0.0 else 0
     largest_gap = float(np.max(positive_diffs)) if positive_diffs.size else 0.0
     info = {
         "non_uniformity": float(spread),
         "nominal_step": float(nominal),
         "largest_gap": largest_gap,
-        "gap_count": gap_count,
+        "gap_count": int(np.count_nonzero(gaps)),
         "unsupported_fraction": float(np.mean(~support)) if support.size else 0.0,
     }
     return support, info
@@ -200,11 +199,11 @@ def _uniform_resample_plan(
         raise ValueError("axis samples must be finite and strictly increasing")
 
     diffs = np.diff(values)
-    nominal, spread, gap_limit = spacing_summary(diffs)
-    large_gaps = diffs > gap_limit if gap_limit > 0.0 else np.zeros_like(diffs, dtype=bool)
-    if spread < rel_tol and not np.any(large_gaps):
+    nominal, spread = spacing_summary(diffs)
+    gaps = missing_steps(diffs, np.abs(values).max())
+    if spread < rel_tol and not np.any(gaps):
         target = values
-    elif np.any(large_gaps):
+    elif np.any(gaps):
         # Preserve the local acquired cadence so samples on either side of a
         # missing sector are retained.  The sector itself is zero-weighted by
         # the support mask below.

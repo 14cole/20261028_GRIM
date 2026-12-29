@@ -32,13 +32,13 @@ _STEPS_OF_ROUNDING = 10
 _LARGER_STEPS = 4
 
 
-def spacing_summary(differences: np.ndarray) -> tuple[float, float, float]:
-    """Return robust nominal step, relative spread, and large-gap threshold."""
+def spacing_summary(differences: np.ndarray) -> tuple[float, float]:
+    """Return robust nominal step and relative spread."""
 
     positive = np.asarray(differences, dtype=float)
     positive = positive[np.isfinite(positive) & (positive > 0.0)]
     if positive.size == 0:
-        return 0.0, 0.0, 0.0
+        return 0.0, 0.0
     median = float(np.median(positive))
     spread = (
         float(np.max(positive) - np.min(positive)) / median
@@ -51,7 +51,7 @@ def spacing_summary(differences: np.ndarray) -> tuple[float, float, float]:
     ordered = np.sort(positive)
     lower_count = max(1, (ordered.size + 1) // 2)
     nominal = float(np.median(ordered[:lower_count]))
-    return nominal, spread, GAP_FACTOR * nominal
+    return nominal, spread
 
 
 def _median(rows) -> np.ndarray:
@@ -61,18 +61,19 @@ def _median(rows) -> np.ndarray:
     return (ordered[index, np.maximum(known - 1, 0) // 2] + ordered[index, known // 2]) / 2.0
 
 
-def missing_steps(steps) -> np.ndarray:
+def missing_steps(steps, largest=0.0) -> np.ndarray:
     """Which of the successive ``steps`` between samples span missing samples.
 
     Every step is compared with its neighbors on both sides. Three or more
     coarse steps in a row are a coarser part of the sweep and not gaps, and
     neither are the steps between two or three passes whose looks alternate.
-    Rounding, which can make a step look too large, does not count.
+    Rounding, which can make a step look too large, does not count. ``largest``
+    is the size of the positions, on which their error depends.
     """
     steps = np.asarray(steps, dtype=float)
     count = len(steps)
     if np.isfinite(steps).all():
-        steps = np.diff(without_rounding(np.r_[0.0, np.cumsum(steps)])[0])
+        steps = np.diff(without_rounding(np.r_[0.0, np.cumsum(steps)], largest)[0])
     if count < 2:
         return np.zeros(count, bool)
     windows = sliding_window_view(np.r_[np.full(6, np.nan), steps, np.full(6, np.nan)], 6)
@@ -116,8 +117,8 @@ def _rounding_units(steps, error) -> np.ndarray:
     unit = windows.sum(axis=1) / counts.sum(axis=1)
     fewest = counts.min(axis=1)
     explained = (fewest >= 1.0) & (counts.max(axis=1) == fewest + 1.0)
-    # A single larger step is a missing sample.
-    explained &= (counts > fewest[:, None]).sum(axis=1) > 1
+    # A missing sample doubles the step, and a single step of two units among those of one can be that.
+    explained &= (fewest >= 2.0) | ((counts > 1.0).sum(axis=1) > 1)
     allowed = np.minimum(1e-3 * unit + error, 0.05 * unit)
     explained &= (np.abs(windows - counts * unit[:, None]) <= allowed[:, None]).all(axis=1)
     # Any two positions limit the step that such an even sweep can have.
@@ -129,6 +130,30 @@ def _rounding_units(steps, error) -> np.ndarray:
         highest = np.minimum(highest, (distances.min(axis=1) + 1.0) / apart)
     units[rows] = np.where(explained & (lowest <= highest + 1e-9), unit, 0.0)
     return units
+
+
+def _regular_sweep(positions, error) -> tuple[np.ndarray, float]:
+    """``without_rounding`` if a few steps of two units lie among those of one as regularly as rounding places them.
+
+    That is a sweep whose step is hardly larger than the unit. Samples that are
+    missing at random hardly ever lie that regularly over a whole sweep. A step of
+    three units is one of two beside a missing sample.
+    """
+    steps = np.diff(positions)
+    unit = float(np.median(steps[steps < 1.5 * steps.min()]))
+    counts = np.round(steps / unit)
+    if (counts.max() > 3.0 or not _LARGER_STEPS <= np.count_nonzero(counts > 1.0) <= len(steps) / 8.0
+            or np.abs(steps - counts * unit).max() > 0.1 * unit):
+        return positions, 0.0
+    numbers = np.cumsum(np.r_[0.0, np.maximum(counts - 1.0, 1.0)])
+    if not _is_even(numbers, positions, unit, _spread(unit, error)):
+        return positions, 0.0
+    return np.polyval(np.polyfit(numbers, positions, 1), numbers), unit
+
+
+def _spread(unit, error) -> float:
+    """By how much positions rounded to ``unit`` can spread around their even sweep."""
+    return 1.002 * unit + 2.0 * min(error, 0.05 * unit)
 
 
 def _is_even(numbers, positions, unit, allowed) -> bool:
@@ -151,12 +176,16 @@ def _even_sweep(positions, start, unit, error, lowest) -> tuple[int, int, np.nda
     sweep belongs to it, also after one or two missing samples, down to the
     position ``lowest``. Steps of one and two units can also come from missing
     samples. They count as rounding if there are several of two, and if the sweep
-    explains all such steps around it. Otherwise the positions stay as they are.
+    explains all such steps around it. If they strictly take turns and the unit
+    is not that of a decimal, they are those of two passes a third of a step apart.
+    A single step of another size, or a few that explain only a part of the steps
+    like them, can be the joints of exact sweeps. In all these cases the positions
+    stay as they are.
     """
     first, stop = start, min(start + _STEPS_OF_ROUNDING + 1, len(positions))
     numbers, steps = np.arange(stop - first), np.diff(positions)
     usual = steps[first:stop - 1].max() + 0.1 * unit  # one sample further
-    allowed = 1.002 * unit + 2.0 * min(error, 0.05 * unit)
+    allowed = _spread(unit, error)
     more = {True: len(positions), False: len(positions)}
     while any(more.values()):
         for forward in more:
@@ -175,30 +204,38 @@ def _even_sweep(positions, start, unit, error, lowest) -> tuple[int, int, np.nda
                     numbers, (first, stop), more[forward] = grown, ends, 2 * size
                     break
     values, steps = np.polyval(np.polyfit(numbers, positions[first:stop], 1), numbers), steps / unit
-    own, beside = steps[first:stop - 1], np.r_[steps[max(first - 1, 0):first], steps[stop - 1:stop]]
-    if own.min() < 1.5 and (np.count_nonzero(own > 1.5) < _LARGER_STEPS or np.any(beside < 2.5)):
+    own, beside = np.round(steps[first:stop - 1]), np.r_[steps[max(first - 1, 0):first], steps[stop - 1:stop]]
+    fewest = own.min()
+    seldom = min(np.count_nonzero(own == fewest), np.count_nonzero(own == fewest + 1.0))
+    decimal = abs(np.log10(unit) - np.round(np.log10(unit))) < 0.02
+    if (seldom == 1 or (fewest == 1.0 or seldom < _LARGER_STEPS) and np.any(beside < fewest + 1.5)
+            or fewest == 1.0 and np.count_nonzero(own > 1.0) < _LARGER_STEPS
+            or fewest == 1.0 and not decimal and own.max() == 2.0 and np.all(own[1:] + own[:-1] == 3.0)):
         values = positions[first:stop]
     return first, stop, values
 
 
-def without_rounding(positions) -> tuple[np.ndarray, float]:
+def without_rounding(positions, largest=0.0) -> tuple[np.ndarray, float]:
     """``(values, unit)``: increasing ``positions`` before they were rounded, and the unit of the rounding or 0.
 
     Where rounding explains uneven steps, the values are the even sweep that fits
     the positions best, also for each of two or three passes whose looks
-    alternate. All other positions stay as they are.
+    alternate. All other positions stay as they are. ``largest`` is the size that
+    the positions had if they now count from another place.
     """
     positions = np.asarray(positions, dtype=float)
     # The positions can have been stored with 32 bits.
-    error = 5e-7 * np.abs(positions).max(initial=0.0)
+    error = 5e-7 * np.abs(positions).max(initial=largest)
     if len(positions) < 4:
         return positions, 0.0
     units = _rounding_units(np.diff(positions), error)
     if not (units > 0.0).all():
+        values, unit = _regular_sweep(positions, error)
         for passes in (2, 3):
-            values, unit = _passes_without_rounding(positions, passes, error)
-            if unit > 0.0:
-                return values, unit
+            if unit == 0.0:
+                values, unit = _passes_without_rounding(positions, passes, error)
+        if unit > 0.0:
+            return values, unit
     values, rounding, done = positions.copy(), 0.0, 0
     ends = np.flatnonzero(np.diff(np.r_[False, units > 0.0, False]))
     for start, stop in zip(ends[::2], ends[1::2]):
@@ -238,14 +275,15 @@ def _passes_without_rounding(positions, passes, error) -> tuple[np.ndarray, floa
         if np.ptp(steps) <= 4.0 * error:
             continue
         units = _rounding_units(steps, error)
-        if not (units > 0.0).all():
+        first, stop = 0, 0
+        if units.any():
+            first, stop, even = _even_sweep(own, int(np.flatnonzero(units)[0]), units.max(), error, 0)
+        if stop - first < len(own):
             if np.ptp(steps) <= EQUAL_STEPS * steps.mean():
                 continue
             return positions, 0.0
-        _first, stop, even = _even_sweep(own, 0, units.max(), error, 0)
-        if stop < len(own):
-            return positions, 0.0
-        values[number::passes], rounding = even, max(rounding, units.max())
+        if np.any(even != own):
+            values[number::passes], rounding = even, max(rounding, units.max())
     return (values, rounding) if np.all(np.diff(values) > 0.0) else (positions, 0.0)
 
 
@@ -263,7 +301,7 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
         return np.full(count, np.nan), np.full(count, np.nan)
     positions, rounding = without_rounding(positions)
     steps = np.diff(positions)
-    kept = ~missing_steps(steps)
+    kept = ~missing_steps(steps, np.abs(positions).max())
     mean = float(np.mean(steps[kept]))
     finest, coarsest = np.full(count - 1, mean), np.full(count - 1, mean)
     known = np.where(kept, steps, np.nan)
@@ -471,7 +509,8 @@ def supported_area(limits, sector_degrees, unit_scale=1.0) -> dict:
 
 def gap_summary(values) -> tuple[int, float, float]:
     """Number of missing stretches, the largest one, and their part of the whole axis."""
-    steps = np.diff(np.unique(np.asarray(values, dtype=float)))
-    nominal, _spread, _limit = spacing_summary(steps)
-    gaps = steps[missing_steps(steps)]
+    values = np.unique(np.asarray(values, dtype=float))
+    steps = np.diff(values)
+    nominal, _relative_spread = spacing_summary(steps)
+    gaps = steps[missing_steps(steps, np.abs(values).max(initial=0.0))]
     return len(gaps), float(gaps.max(initial=0.0)), float(np.sum(gaps - nominal) / max(np.sum(steps), 1e-300))

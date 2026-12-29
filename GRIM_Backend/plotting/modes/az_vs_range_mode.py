@@ -30,6 +30,7 @@ from .isar_mode import (
 )
 from .isar_render import set_own_limits_aside
 from GRIM_Backend.isar.interpolation import resample_pair
+from GRIM_Backend.isar.support import without_rounding
 from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import angular_bands, pool_image_peaks, attach_block_peak_probe
 
@@ -337,7 +338,7 @@ def render(self) -> None:
     unit_name, unit_scale = _length_unit(units_combo.currentText() if units_combo else "in")
     window_control = getattr(self, "combo_isar_window", None)
     window_options = {"window": window_control.currentText()} if window_control is not None else {
-        "window_arrays": [self._isar_window(len(_frequency_plan(plan)["target"])) for plan in plans]}
+        "window_arrays": [self._isar_window(len(_frequency_plan(plan)[1]["target"])) for plan in plans]}
     request = PlotRequest("az_vs_range", reference, tuple(plans),
         scale=self._plot_scale_mode(), options={**window_options,
             "unit_name": unit_name, "unit_scale": unit_scale,
@@ -352,11 +353,16 @@ def render(self) -> None:
         cells=sum(len(plan.selection[0]) * len(plan.selection[2]) for plan in plans))
 
 
+def _stored_frequencies_hz(plan):
+    return np.asarray(plan.dataset.frequencies[plan.selection[2]], dtype=float) * _unit_to_hz_scale(
+        str(plan.dataset.units.get("frequency", "")))
+
+
 def _frequency_plan(plan):
     azimuth, _, frequency, _ = plan.selection
-    freq_hz = np.asarray(plan.dataset.frequencies[frequency], dtype=float) * _unit_to_hz_scale(
-        str(plan.dataset.units.get("frequency", "")))
-    return _uniform_resample_plan(freq_hz,
+    # An even sweep stored with few decimals was measured at the even frequencies.
+    freq_hz = without_rounding(_stored_frequencies_hz(plan))[0]
+    return freq_hz, _uniform_resample_plan(freq_hz,
         max_output_samples=max(len(frequency), _MAX_INTERP_COMPLEX_CELLS // max(len(azimuth), 1)))
 
 
@@ -370,13 +376,13 @@ def prepare_azimuth_range(request, cancel=None, *, batch_bytes=8 * 1024**2):
         sampling = _frequency_plan(plan)
         frequency_plans.append(sampling)
     panels = []
-    for index, (plan, sampling) in enumerate(zip(request.plans, frequency_plans)):
+    for index, (plan, (freq_hz, sampling)) in enumerate(zip(request.plans, frequency_plans)):
         check_cancel(cancel)
-        panels.append(_prepare_panel(request, plan, sampling, index, cancel, batch_bytes))
+        panels.append(_prepare_panel(request, plan, freq_hz, sampling, index, cancel, batch_bytes))
     return PlotResult(request, panels, skipped=request.options.get("skipped", []))
 
 
-def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
+def _prepare_panel(request, plan, freq_hz, frequency_plan, index, cancel, batch_bytes):
     """Read and FFT one panel without changing the original RF math."""
     from .isar_mode import _window_array
     dataset = plan.dataset
@@ -390,8 +396,6 @@ def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
     azimuth, elevation, frequency, polarization = plan.selection
     az_values = common.selected_axis_values(
         request.reference, dataset, "azimuth", azimuth, request.selectors.get("azimuth"))
-    freq_hz = np.asarray(dataset.frequencies[frequency], dtype=float) * _unit_to_hz_scale(
-        str(dataset.units.get("frequency", "")))
     target = np.asarray(frequency_plan["target"], dtype=float)
     window = request.options.get("window_array")
     if "window_arrays" in request.options:
@@ -434,7 +438,7 @@ def _prepare_panel(request, plan, frequency_plan, index, cancel, batch_bytes):
         check_cancel(cancel)
         return dict(x_edges=xe, y_edges=ye, display_for_plot=drawn,
             display=display, decimated=reduced, peak_indices=peaks,
-            range_axis=ranges, az_values=az_values, freq_hz=freq_hz,
+            range_axis=ranges, az_values=az_values, freq_hz=_stored_frequencies_hz(plan),
             frequency_sampling=dict(frequency_plan["info"]), range_fft_size=n_fft,
             range_padding_factor=n_fft / len(target),
             azimuth_gap_count=len(angular_bands(range(len(az_values)), az_values)) - 1,
