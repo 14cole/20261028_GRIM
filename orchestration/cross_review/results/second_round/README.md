@@ -4,6 +4,7 @@ Seven reviewers go through `main` at `c01fce49`, with the brief in [second_round
 
 | Area | Findings | Results |
 |---|---|---|
+| Assembly, the numbers | 3, all repeated | [assembly.md](assembly.md) |
 | FREDDY | 6, all repeated | [freddy.md](freddy.md) |
 
 The scripts are in [scripts](scripts), started with `scripts/run.sh CHECKOUT SCRIPT`.
