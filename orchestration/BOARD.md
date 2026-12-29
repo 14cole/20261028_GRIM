@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`cc7573ce`](https://github.com/14cole/20261028_GRIM/commit/cc7573cefb7e952dbb867d3ab5400c698371ce6c). All tests pass on it, on Windows and Linux. The checks on the owner's Windows PC, with PowerPoint, were made on 2026-12-28 with `b00f9b82`, six updates before ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8156130047)). They were right, apart from signs that Excel showed wrong in FREDDY's reports, and four small flaws. This version corrects the reports and all four flaws.
+**main** is [`cc7573ce`](https://github.com/14cole/20261028_GRIM/commit/cc7573cefb7e952dbb867d3ab5400c698371ce6c). All tests pass on it, on Windows and Linux. It was also checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)): everything was right but for one small flaw. In Assembly's parts list, the cell under the mouse turns bright blue ([cause and trial](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PC_cc7573ce/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -71,13 +71,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 00:42 UTC.
+Last updated 2026-12-29 01:33 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-187 | **PO Solver** · near the nose, the rear rim returns in meshes of irregular triangles as in regular ones | [`a28c36e8`](https://github.com/14cole/20261028_GRIM/commit/a28c36e82cb1dbba04f1a75263f92e26fed5cb05) | In review | Orchestrator: checks against the exact solver, tests on Linux and Windows |
+| UPD-187 | **PO Solver** · near the nose, the rear rim returns in meshes of irregular triangles as in regular ones | [`a28c36e8`](https://github.com/14cole/20261028_GRIM/commit/a28c36e82cb1dbba04f1a75263f92e26fed5cb05) | Changes requested | PO Solver session: rims cut at a slant and long strips, such as swept wings, change wrongly. A tested trial is in the [review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-187/README.md) |
 
 ## Skeptical review of `main`
 
@@ -189,7 +189,7 @@ None.
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab. All its updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
-| Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` 27f42d0b on 2026-12-27, all right. |
+| Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` cc7573ce on 2026-12-29, all right but for one small flaw. |
 
 ---
 
