@@ -50,6 +50,7 @@ Last updated 2026-12-29 21:56 UTC.
 | UPD-232 | **PO Solver** · "Solve the round body with GHOST" finds a body whose axis lies a little beside the origin | [`8ade52a6`](https://github.com/14cole/20261028_GRIM/commit/8ade52a69dbc124212b0df603d2fde0bf154930f) | In review | Being checked. Goes in with UPD-216 |
 | UPD-235 | **PO Solver** · The joint between two touching solids is no edge | [`96ae5cdd`](https://github.com/14cole/20261028_GRIM/commit/96ae5cdd6fc52ebda7bd496aab060e8d4a0081a4) | In review | Being checked. Builds on UPD-212, 216 and 232, and goes in with them |
 | UPD-237 | **Plotting, ISAR** · The edge of a Composite, turned PFA looks, and the text for too few samples | [`abbc8ae5`](https://github.com/14cole/20261028_GRIM/commit/abbc8ae54afb931b0105af0e6f0e5da57745a837) | In review | Being checked |
+| UPD-238 | **Plotting, ISAR** · The status line says when a sweep was treated as rounded | [`dd2c7acc`](https://github.com/14cole/20261028_GRIM/commit/dd2c7acc567de5c18e58e9faacc4402cce619283) | In review | Being checked |
 
 ## Skeptical review of `main`
 
