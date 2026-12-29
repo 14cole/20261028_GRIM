@@ -290,6 +290,31 @@ class WorkspaceTests(unittest.TestCase):
             self.assertTrue(tab.build_preview(), tab.last_error)
             self.assertNotIn("clip", " ".join(tab._last_plan_warnings))
 
+    def test_titles_tell_close_frequencies_apart(self):
+        near = (10.0, 10.00001, 10.00025)
+        for kind in ("exceedance", "sector_stats"):
+            specs = build_statistical_specs([("D", dataset(FULL, frequencies=near))], frequencies=near,
+                                            elevation=0.0, polarization="VV", kind=kind)
+            self.assertEqual([spec.title.split(" | ")[0] for spec in specs],
+                             ["10 GHz", "10.00001 GHz", "10.00025 GHz"], kind)
+
+    def test_a_missing_cut_beside_a_shared_one_is_named(self):
+        """Datasets share values within 1e-6 of their own unit, so 500 Hz are another cut in MHz and in Hz."""
+        for unit, scale, offset in (("GHz", 1.0, 2e-6), ("MHz", 1e3, 2e-6), ("MHz", 1e3, 5e-7), ("Hz", 1e9, 5e-7)):
+            with self.subTest(unit=unit, offset=offset):
+                grids = [dataset(FULL, frequencies=np.array(values) * scale)
+                         for values in ((10.0, 10.0 + offset, 11.0), (10.0, 11.0))]
+                for grid in grids:
+                    grid.units["frequency"] = unit
+                tab = self.workspace(*grids)
+                tab.select_dataset_ids(["d0"])
+                tab.select_frequencies(grids[0].frequencies[1:])
+                self.assertEqual(len(tab.selected_frequencies()), 2)
+                self.assertEqual(tab.selection_notice_label.text(), "")
+                tab.select_dataset_ids(["d0", "d1"])
+                self.assertEqual(tab.selected_frequencies(), (11.0 * scale,))
+                self.assertIn("1 of 2 chosen frequencies", tab.selection_notice_label.text())
+
     def test_frequency_fallback_notice_ends_with_a_new_choice(self):
         tab = self.workspace(dataset(FULL, frequencies=(8.0, 9.0, 10.0, 11.0)),
                              dataset(FULL, frequencies=(2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 7.5)))

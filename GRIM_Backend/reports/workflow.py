@@ -74,7 +74,8 @@ def _plain(value):
 def current_plot_report_setup(window):
     """Transfer the last successful Plotting view, using its frozen input units."""
     from GRIM_Backend.reports.plot_data import NamedGrid, get_plot_availability
-    from GRIM_Backend.plotting.modes.common import axis_unit, convert_axis_values
+    from GRIM_Backend.plotting.modes.common import (
+        axis_unit, convert_axis_values, native_axis_selection, selection_breaks)
     context = window._plot_contexts['plotting']
     # The active context is bound to the host; inactive contexts store the snapshot.
     spec = window.last_python_plot_spec if window._active_plot_tab == 'plotting' else context.last_python_plot_spec
@@ -108,6 +109,12 @@ def current_plot_report_setup(window):
     state['frequencies']=[float(v) for v in convert_axis_values(params['frequencies'],'frequency',axis_unit(reference,'frequency'),availability.frequency_unit)]
     if mode=='frequency' and set(state['frequencies'])!=set(availability.frequencies):
         raise ValueError('Frequency reports sweep the full dataset axis. Select all frequencies in Plotting and redraw before copying, or configure the report directly.')
+    if mode!='frequency':
+        swept='elevation' if mode=='elevation' else 'azimuth'
+        values=params[swept+'s']
+        rows=native_axis_selection(reference,reference,swept,values)
+        if rows is not None and selection_breaks(reference,reference,swept,rows,values).size:
+            raise ValueError(f'{swept.capitalize()} reports draw every {swept} between the first and the last one, so those left out in Plotting would come back. Select them too and redraw before copying, or keep the gaps with Add Plotting figure.')
     axes = window.plot_ax if window._active_plot_tab=='plotting' else context.plot_ax
     axis = 'frequency' if mode=='frequency' else 'elevation' if mode=='elevation' else 'azimuth'
     limits=axes.get_xlim()

@@ -731,16 +731,6 @@ def _signed_degree_label(value: float) -> str:
     return f"{number}°"
 
 
-def _has_consecutive_finite_pair(x: Sequence[float], y: Sequence[float]) -> bool:
-    previous = False
-    for x_value, y_value in zip(x, y):
-        current = math.isfinite(x_value) and math.isfinite(y_value)
-        if current and previous:
-            return True
-        previous = current
-    return False
-
-
 def _default_polar_limits(series: Sequence["PlotSeries"]) -> tuple[float, float]:
     """Choose a full-circle theta span matching the data's angle convention."""
 
@@ -983,6 +973,7 @@ def render_plot_png(
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
     from matplotlib.ticker import FixedLocator, MultipleLocator
+    from GRIM_Backend.plotting.modes.common import singleton_line_markers
 
     destination = Path(output_path).expanduser().resolve()
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -1020,10 +1011,11 @@ def render_plot_png(
         x_values = series.x
         if plot.kind == "azimuth_polar":
             x_values = tuple(math.radians(value) for value in x_values)
-        # A line needs two consecutive finite samples. Isolated samples (and
-        # single-sample sweeps) would otherwise draw no ink at all, so mark
-        # the points of any series that has no drawable segment.
-        needs_markers = not _has_consecutive_finite_pair(series.x, series.y)
+        # A line needs two consecutive finite samples. A sample without a finite
+        # neighbor would otherwise draw no ink at all, so it gets a marker.
+        markers = singleton_line_markers(series.x, series.y)
+        if markers:
+            markers.update(marker="o", markersize=max(3.0, series.line_width * 2.5))
         axes.plot(
             x_values,
             series.y,
@@ -1033,8 +1025,7 @@ def render_plot_png(
             linestyle=series.line_style,
             linewidth=series.line_width,
             drawstyle=series.draw_style,
-            marker="o" if needs_markers else None,
-            markersize=max(3.0, series.line_width * 2.5) if needs_markers else None,
+            **markers,
         )
 
     if plot.kind == "azimuth_polar":
@@ -1891,11 +1882,25 @@ def _output_is_held(output: Path) -> RuntimeError:
     )
 
 
-def _publish_report(staging: Path, output: Path) -> None:
+def _publish_report(staging: Path, output: Path, *, replacing: bool) -> None:
     """Move the finished report into place, or say which of the two files is held."""
 
+    def move() -> None:
+        if replacing:
+            os.replace(staging, output)
+        elif os.path.exists(output):
+            raise FileExistsError(output)
+        else:
+            os.rename(staging, output)      # Windows refuses if the file comes only now.
+
     try:
-        _when_released(lambda: os.replace(staging, output))
+        _when_released(move)
+    except FileExistsError as exc:
+        # Nobody was asked whether this file may be replaced.
+        raise RuntimeError(
+            f"{output.name} was saved by another program during the export, so GRIM left it "
+            "unchanged. Export again to replace it, or choose another file name."
+        ) from exc
     except PermissionError as exc:
         try:
             # GRIM can delete its own new file unless another program holds it
@@ -1942,7 +1947,8 @@ def export_powerpoint_report(
     """
 
     output, template = _validate_export_paths(destination, template_path)
-    if output.is_file():
+    replacing = output.is_file()
+    if replacing:
         # Find out before rendering. Opening the file changes nothing in it.
         try:
             _when_released(lambda: open(output, "r+b").close())
@@ -1989,7 +1995,7 @@ def export_powerpoint_report(
             bridge.write(plan, rendered, staging, **write_kwargs)
             if not staging.is_file() or staging.stat().st_size <= 0:
                 raise RuntimeError("PowerPoint did not create a valid staging presentation.")
-            _publish_report(staging, output)
+            _publish_report(staging, output, replacing=replacing)
     finally:
         try:
             staging.unlink(missing_ok=True)
