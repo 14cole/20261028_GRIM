@@ -1,9 +1,24 @@
 {
-  "suite": {"include": []},
-  "ghost": {"version": []},
-  "random": {"version": [], "seed": []},
+  "suite": {
+    "include": []
+  },
+  "ghost": {
+    "version": []
+  },
+  "random": {
+    "version": [],
+    "seed": []
+  },
   "scripts": [
-    {"version": "main", "script": "PC_cc7573ce/on_windows.py", "on": "windows-2025"},
-    {"version": "main", "script": "PC_cc7573ce/on_windows.py", "on": "windows-2022"}
+    {
+      "version": "main+PC_cc7573ce/trial.diff",
+      "script": "PC_cc7573ce/on_windows.py",
+      "on": "windows-2025"
+    },
+    {
+      "version": "main+PC_cc7573ce/trial.diff",
+      "script": "PC_cc7573ce/on_windows.py",
+      "on": "windows-2022"
+    }
   ]
 }
