@@ -5,7 +5,7 @@ import sys, time
 from pathlib import Path
 import numpy as np
 C = 299_792_458.0
-KINDS = ('even', 'even, single samples missing', 'even, a block missing in all looks', 'even, a block missing in some looks', 'two steps', 'three steps', 'irregular steps', 'two steps, irregular', 'joined: looks with other steps', 'rounded')
+KINDS = ('even', 'even, single samples missing', 'even, a block missing in all looks', 'even, a block missing in some looks', 'two steps', 'three steps', 'irregular steps', 'two steps, irregular', 'joined: looks with other steps', 'rounded', 'two bands, a gap between', 'two bands, a gap and other steps', 'steps that grow')
 if sys.argv[1] == 'compare':
     old, new = (np.load(p, allow_pickle=True) for p in sys.argv[2:4]); n = min(len(old['kind']), len(new['kind'])); assert (old['kind'][:n] == new['kind'][:n]).all()
     for kind in KINDS:
@@ -28,6 +28,8 @@ def sweep(kind):
     if kind == 'rounded': step *= rng.choice([1.25, 1/1.6, 1.1]); f = np.round((f0+step*np.arange(n))/1e6)*1e6 if step > 5e6 else np.round((f0+step*np.arange(n))/1e5)*1e5
     if kind in ('two steps', 'two steps, irregular'): m = int(rng.integers(15, n-15)); q = rng.choice([1.5, 2., 2.5, 3., 5.]); f = f0+step*np.r_[np.arange(m), m-1+q*np.arange(1, n-m+1)]; f = f if rng.random() < .5 else f0+(f[-1]-f)[::-1]
     if kind == 'three steps': a, b = sorted(rng.integers(15, n-15, 2)); q = rng.choice([1., 2., 3., 4.], 3, replace=False); f = f0+step*np.r_[0, np.cumsum(np.r_[np.full(a, q[0]), np.full(b-a, q[1]), np.full(n-b, q[2])])]
+    if kind.startswith('two bands'): m = int(rng.integers(20, n-20)); q = rng.choice([1.5, 2., 3.]) if 'other' in kind else 1.; wide = rng.uniform(4, .8*min(m, n-m)); wide = round(wide) if rng.random() < .5 else wide; f = f0+step*np.r_[np.arange(m), m-1+wide+q*np.arange(n-m)]
+    if kind == 'steps that grow': f = f0*np.exp(np.linspace(0, np.log(1+step*n/f0), n))
     if kind == 'irregular steps': f = f0+step*(np.arange(n)+rng.uniform(-1, 1, n)*rng.uniform(.02, .3))
     if kind == 'two steps, irregular': f = np.sort(f+rng.uniform(-1, 1, len(f))*rng.uniform(.02, .2)*np.minimum(np.gradient(f), step))
     have = np.ones((5, len(f)), bool)
@@ -40,7 +42,7 @@ while time.time() < end:
     kind = KINDS[len(out['kind'])//5 % len(KINDS)]
     f, have = sweep(kind); steps = []
     for h in have:
-        d = np.diff(f[h]); usual = np.median(d); steps.append(np.percentile(d[d < 2.4*usual] if 'missing' in kind or 'irregular' in kind and 'two' not in kind else d, 98 if 'irregular' in kind else 100))
+        d = np.diff(f[h]); usual = np.median(d); steps.append(np.percentile(d[d < 2.4*usual] if 'missing' in kind or 'irregular' in kind and 'two' not in kind else np.sort(d)[:-1] if 'two bands' in kind else d, 98 if 'irregular' in kind else 100))
     steps = np.array(steps); limit = C/4/steps; x = rng.uniform(-.93, .93)*limit.min()
     s = np.where(have, np.exp(-4j*np.pi*f*x/C), np.nan+0j)[:, None, :, None].astype(np.complex64)
     grid = RcsGrid(np.arange(5.), [0.], f/1e9, ['VV'], s, units=dict(azimuth='deg', elevation='deg', frequency='GHz', rcs_linear_quantity='sigma_3d', rcs_log_unit='dBsm'), extra=dict(time_convention='exp(+jwt)'))
