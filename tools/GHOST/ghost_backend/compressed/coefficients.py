@@ -1,7 +1,5 @@
 """Native Robin, dielectric, sheet and thin-layer coefficient queries."""
 import numpy as np
-from scipy.sparse import coo_matrix
-from scipy.sparse.linalg import splu
 from ghost_backend.twod.assembly.geometry_plan import AssemblyGeometry
 from ghost_backend.twod.assembly.compact import CompactOperator
 from ghost_backend.twod.assembly.mass import sparse_mass
@@ -52,11 +50,9 @@ class NativeOracle:
             alpha,beta=(eps,mu) if pol=='TM' else (mu,eps)
             self.B=d*(beta-1.);self.coefficient=k0**2*d*(alpha-1.)
             if self.B!=0:
-                self.n=2*self.nn;ids=self.geometry.node_ids
-                vals=(d*(1.-1./beta)/self.geometry.lengths[:,None]*np.array([1.,-1.,-1.,1.])).ravel()
-                stiffness=coo_matrix((vals,(np.repeat(ids,2,axis=1).ravel(),np.tile(ids,(1,2)).ravel())),shape=(self.nn,self.nn))
-                self.C=(self.coefficient*self.mass+stiffness).tocsr()
-                self.mass_lu=splu(self.mass.tocsc())
+                from ghost_backend.twod.formulations.thin_layer import LayerJumps
+                self.n=2*self.nn
+                self.jumps=LayerJumps(mesh,self.mass,k0,alpha,beta,d)
                 self.endpoints=rcs._geometric_sheet_endpoint_nodes(mesh)
 
             self.maximum_tile=max(1,min(512,(8*1024**2)//max(16*self.nn,1)))
@@ -102,7 +98,7 @@ class NativeOracle:
             positions=np.flatnonzero(cols//self.nn==block);cc=cols[positions]%self.nn
             if not len(cc):continue
             raw=self.primitive('S' if block==0 else 'K',all_rows,cc)
-            result[:self.nn,positions]=self.C@self.mass_lu.solve(raw)
+            result[:self.nn,positions]=self.jumps.flux(raw)
             raw=None
             if block==0:
 
@@ -110,7 +106,7 @@ class NativeOracle:
                 result[:self.nn,positions]+=self.mass[:,cc].toarray()
             else:
                 result[self.nn:,positions]=-self.B*self.primitive('W',all_rows,cc)
-                result[self.nn:,positions]+=self.mass[:,cc].toarray()
+                result[self.nn:,positions]+=self.jumps.field_mass[:,cc].toarray()
         result[self.nn+self.endpoints]=0
         for i,node in enumerate(cols):
             if node>=self.nn and node-self.nn in self.endpoints:result[node,i]=1

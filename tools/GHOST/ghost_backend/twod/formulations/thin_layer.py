@@ -3,7 +3,7 @@
 import math
 from ghost_backend.execution.runtime import dataclass, replace
 import numpy as np
-from scipy.sparse import csc_matrix
+from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 
 from ghost_backend.execution.metrics import timed_stage
@@ -201,6 +201,43 @@ def _prepare_formulation_mesh(mesh, interface_infos, materials, frequency_ghz):
     return mesh, [interface_infos[i] for i in mesh.source_element_indices], layer
 
 
+def jump_bounds(beta):
+    """Weights of d^2/12 times the stiffness matrix that bound the flux jump and the field jump.
+
+    At the spatial frequency s along a layer the flux jump grows like d (1-1/beta) s^2 and the
+    field jump like d (beta-1). With the fields of the layer itself the first one resonates at
+    s = 2/(d (1-1/beta)) for beta > 1 and the second at s = 2/(d (1-beta)) for beta < 1. A slab
+    has no such resonances: there d stands for 2/s tanh(d s/2), about d/(1+(d s)^2/12). The
+    short elements at an open end reach them, so that jump needs the bound; the other does
+    not. The weight is the strength of the resonance, which keeps the law continuous at beta = 1.
+    """
+    beta = complex(beta)
+    return tuple(min(1., max(0., value.real)) for value in (1.-1./beta, 1.-beta))
+
+
+class LayerJumps:
+    """The jumps of flux and field across a thin layer, for its Galerkin equations.
+
+    With M the mass matrix, K the stiffness matrix and P, Q = M + weight d^2/12 K:
+    flux jump -(k0^2 d (alpha-1) + d (1-1/beta) K P^-1) of the tested mean field, and
+    Q times the field jump = d (beta-1) times the tested mean flux.
+    """
+    def __init__(self, mesh, mass, k0, alpha, beta, d):
+        ids = np.asarray([element.node_ids for element in mesh.elements])
+        slopes = np.array([1., -1., -1., 1.])/np.asarray([element.length for element in mesh.elements])[:, None]
+        entries = np.repeat(ids, 2, axis=1).ravel(), np.tile(ids, (1, 2)).ravel()
+        stiffness = coo_matrix((slopes.ravel(), entries), shape=mass.shape).tocsr()
+        flux_bound, field_bound = jump_bounds(beta)
+        self.coefficient = k0**2*d*(alpha-1.)
+        self.normal = d*(1.-1./beta)*stiffness
+        self.solve = splu((mass+flux_bound*d*d/12.*stiffness).tocsc()).solve
+        self.field_mass = (mass+field_bound*d*d/12.*stiffness).tocsr()
+
+    def flux(self, tested):
+        """The flux jump of a tested mean field, with its sign reversed."""
+        return self.coefficient*tested+self.normal @ self.solve(tested)
+
+
 @timed_stage("thin_layer_operators_and_solve")
 def solve_thin_layer_fields(mesh, k0, incidence_angles_deg, polarization,
                             epsilon, permeability, thickness_m, *,
@@ -295,7 +332,6 @@ def solve_thin_layer_fields(mesh, k0, incidence_angles_deg, polarization,
 
     from ghost_backend.twod.assembly.mass import sparse_mass, add_mass
     from ghost_backend.twod.assembly.kernels import incident_loads
-    from scipy.sparse import coo_matrix
     from ghost_backend.compressed.runtime import enabled, thin
     if enabled():
         matrix,rhs_builder=thin(mesh,k0,pol,eps,mu,d,order)
@@ -320,16 +356,7 @@ def solve_thin_layer_fields(mesh, k0, incidence_angles_deg, polarization,
         S, K = rcs._assemble_linear_operator_matrices(mesh, k0, obs_normal_deriv=False,
             obs_order=order, src_order=order, single_layer_destination=matrix[:n, :n],
             double_layer_destination=matrix[:n, n:])
-        mass = sparse_mass(mesh)
-        C = k0**2 * d * (alpha - 1.0) * mass
-        normal_term = d * (1.0 - 1.0 / beta)
-        ids = np.asarray([element.node_ids for element in mesh.elements])
-        lengths = np.asarray([element.length for element in mesh.elements])
-        rows, columns = np.repeat(ids, 2, axis=1).ravel(), np.tile(ids, (1, 2)).ravel()
-        values = (normal_term/lengths[:, None] * np.array([1., -1., -1., 1.])).ravel()
-        C = (C + coo_matrix((values, (rows, columns)), shape=(n, n))).tocsr()
-        mass_lu = splu(mass.tocsc())
-        mass = None
+        jumps = LayerJumps(mesh, sparse_mass(mesh), k0, alpha, beta, d)
 
         for start in range(0, n, 64):
             stop = min(start+64, n)
@@ -338,22 +365,23 @@ def solve_thin_layer_fields(mesh, k0, incidence_angles_deg, polarization,
 
         for start in range(0, n, 64):
             stop = min(start+64, n)
-            matrix[:n, start:stop] = C @ mass_lu.solve(S[:, start:stop])
-            matrix[:n, n+start:n+stop] = C @ mass_lu.solve(K[:, start:stop])
+            matrix[:n, start:stop] = jumps.flux(S[:, start:stop])
+            matrix[:n, n+start:n+stop] = jumps.flux(K[:, start:stop])
         S = K = None
         add_mass(matrix[:n, :n], mesh)
         W = rcs._assemble_linear_hypersingular_matrix(mesh, k0, obs_order=order,
             src_order=order, destination=matrix[n:, n:])
         W *= -B
         W = None
-        add_mass(matrix[n:, n:], mesh)
+        bounded = jumps.field_mass.tocoo()
+        matrix[n+bounded.row, n+bounded.col] += bounded.data
         endpoints = rcs._geometric_sheet_endpoint_nodes(mesh)
         matrix[n+endpoints, :] = 0
         matrix[n+endpoints, n+endpoints] = 1
         def rhs_builder(batch):
             bu, bq = incident_loads(mesh, k0, batch)
             rhs = np.empty((2*n, len(batch)), complex)
-            rhs[:n] = -C @ mass_lu.solve(bu)
+            rhs[:n] = -jumps.flux(bu)
             rhs[n:] = -B * bq
             rhs[n+endpoints] = 0
             return rhs
