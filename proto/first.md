@@ -9,3 +9,5 @@ In a fresh review root, put the prior branch archive at commit f41f4a9fc4ca7f343
 5. `proto/first_mut.py` runs the archived mutation scripts in a second isolated copy under out/first_mut. Printed fault paths intentionally point inside that copy. The two old scripts have their own timeouts. Inspect each log for actual detection including missing source patterns and outdated harness assumptions. `proto/first_units.py` repeats the archived inch change against the newer absolute-units test omitted from that mutation script.
 
 The previous make.py generated expectations. We used its already committed inputs. No regenerated answer replaces a prior expected value.
+
+Two targeted completions use the scratch copies from the steps above. `proto/first_pages.py` repeats the end of the pages selector with the now-correct rejection of oblique TM caught. `proto/first_window_fault.py` limits mutation H to its stated quantitative check on the first exported window row. The original driver assumed it could continue past an on-disk replacement after the user had declined to attach the changed file.
