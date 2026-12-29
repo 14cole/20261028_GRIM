@@ -30,6 +30,20 @@ _LEAST_WEIGHT = 0.05
 _FFT_WORKERS = -1
 
 
+def fit_half_extents(azimuth_degrees, frequency_hz, elevation_degrees, valid):
+    """``(half, alike)``: half extents (m) of the area that a fit of the samples holds, and how many of its places look alike.
+
+    At each look, the samples repeat after certain distances, so nothing farther
+    out is new. The step across is longest at the lowest frequency.
+    """
+    frequency, theta = np.asarray(frequency_hz, float), np.deg2rad(azimuth_degrees)
+    supported, (across, along) = look_limits(azimuth_degrees, frequency, elevation_degrees, valid)
+    sin, cos = abs(np.sin(theta)), abs(np.cos(theta))
+    lowest = across * frequency.max() / frequency.min()
+    half = np.array([np.max(lowest * cos + along * sin), np.max(lowest * sin + along * cos)])
+    return half, across.max() / supported[0].min() * along.max() / supported[1].min()
+
+
 class PolarFit(LinearOperator):
     """Samples of the image cells: sum c(x, y) exp(-j 4 pi f/c cos(el) (x sin a + y cos a)).
 
@@ -47,12 +61,7 @@ class PolarFit(LinearOperator):
             raise ValueError('Mask reconstruction requires finite native samples.')
         theta = np.deg2rad(azimuth)
         scale = 4 * np.pi / C0 * abs(np.cos(np.deg2rad(float(elevation_degrees))))
-        # At each look, the samples repeat after these distances. The step across is longest at the lowest frequency.
-        supported, (across, along) = look_limits(azimuth, frequency, elevation_degrees, valid)
-        alike = across.max() / supported[0].min() * along.max() / supported[1].min()
-        sin, cos = abs(np.sin(theta)), abs(np.cos(theta))
-        lowest = across * frequency.max() / frequency.min()
-        half = np.array([np.max(lowest * cos + along * sin), np.max(lowest * sin + along * cos)])
+        half, alike = fit_half_extents(azimuth, frequency, elevation_degrees, valid)
         ends = scale * np.array([frequency.min(), frequency.max()])
         spans = np.array([np.ptp(np.outer(ends, part)) for part in (np.sin(theta), np.cos(theta))])
         cell = 2 * np.pi / spans / _CELLS_PER_RESOLUTION

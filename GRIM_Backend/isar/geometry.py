@@ -15,7 +15,9 @@ def aperture_indices(indices, degrees, center=None):
     """
     if center is None:
         return list(indices)
-    return [indices[i] for i in distinct_directions(np.asarray(degrees, dtype=float)[indices], every_turn=True)]
+    stored = np.sort(np.asarray(indices, dtype=int))  # The body frame turns azimuth around.
+    first = set(stored[distinct_directions(np.asarray(degrees, dtype=float)[stored], every_turn=True)].tolist())
+    return [index for index in indices if index in first]
 
 
 def aperture_bands(indices, degrees):

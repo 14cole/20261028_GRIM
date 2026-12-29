@@ -64,6 +64,8 @@ class NativeSamples:
     leaves nothing to clean up.
     """
 
+    breaks = ()
+
     def __init__(self, shape, *, directory=None):
         directory = os.fspath(directory) if directory else snapshot_directory()
         required = math.prod(shape) * np.dtype(np.float64).itemsize
@@ -104,9 +106,11 @@ class NativeSamples:
         return result
 
     @classmethod
-    def curve(cls, x, y):
+    def curve(cls, x, y, breaks=()):
+        """``breaks``: positions of the samples that the drawn curve does not join to the one before."""
         x, y = np.asarray(x), np.asarray(y)
         result = cls((2, x.size))
+        result.breaks = np.array(breaks, dtype=int)
         try:
             result.x_monotonic = True
             for start in range(0, x.size, REDUCTION_BLOCK_CELLS // 2):

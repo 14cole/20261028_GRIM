@@ -197,7 +197,7 @@ class _PbpBands:
                 zero_notice._grim_dataset_key = key
             owner._plot_pbp_band(
                 x_display, lower, upper, label, polar, density=density_display,
-                key=key, color=color, heatmap=heatmap, native_edges=native_edges,
+                key=key, color=color, heatmap=heatmap, native_edges=native_edges, native_breaks=break_before,
             )
             for artist in owner._plot_item_artists(key):
                 artist._grim_pbp_trace = traces[identity]
@@ -925,6 +925,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         color: str | None = None,
         heatmap: bool = False,
         native_edges=None,
+        native_breaks=(),
     ) -> None:
         """Append one PBP fill and its edges as one selectable plot item."""
         if color is None:
@@ -938,6 +939,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 self.plot_ax, x_values, edge, color=color, linewidth=1,
                 label="_nolegend_", zorder=1.9,
                 native_values=(native_edges[0], native_edges[edge_index + 1]) if native_edges is not None else None,
+                native_breaks=native_breaks,
             ):
                 self._register_plot_line(line, key)
 
@@ -1690,7 +1692,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         ))
 
     def _plot_bounded_line(self, ax, x_values, y_values, *args, dataset=None,
-                           trace_key=None, native_values=None, break_before=(), **kwargs):
+                           trace_key=None, native_values=None, native_breaks=(), break_before=(), **kwargs):
         source_values = (x_values, y_values)
         x_values, y_values = plot_common.insert_plot_breaks(break_before, x_values, y_values)
         limit = getattr(self, "_plot_line_point_limit", plot_common.MAX_LINE_POINTS)
@@ -1750,13 +1752,14 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
                 kwargs.setdefault(name, value)
         lines = ax.plot(x_display, y_display, *args, **kwargs)
         native_x, native_y = native_values if native_values is not None else source_values
+        native_breaks = native_breaks if native_values is not None else break_before
         reduced = decimated or len(native_x) != len(x_display)
         for line in lines:
             line._grim_trace_key = trace_key
             line._grim_display_reduced = reduced
             if reduced:
                 try:
-                    line._grim_native_samples = plot_common.NativeSamples.curve(native_x, native_y)
+                    line._grim_native_samples = plot_common.NativeSamples.curve(native_x, native_y, native_breaks)
                 except (OSError, MemoryError, ValueError):
                     line._grim_native_probe_unavailable = True
                     self._note_plot_render("Native snapshot unavailable; markers use displayed samples only.")
