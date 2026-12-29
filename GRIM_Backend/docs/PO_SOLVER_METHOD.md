@@ -92,8 +92,9 @@ where the joined skin ends. A single triangle there can lean from the wall by se
 Pieces of edge that lie within about 1/24 wavelength and have nearly the same faces are taken as one. Those that
 reach a wall are kept apart from those that end within the rounding: the mean of both would lean from the wall
 by a few tenths of a degree, and a look along the wall would miss the edge.
-Whether another part hides the edge, a ray tells as for a drawn one. It starts above what the triangles beside
-the edge bulge, or irregular ones would hide a rim from a look along the body.
+Whether another part hides the edge, a ray tells as for a drawn one. It starts above all of the skin that the
+edge joins, and above what the triangles beside it bulge, or irregular ones would hide a rim from a look along
+the body.
 
 Average level less that of GHOST's 2-D solver, for the half-round front of a long fin 12 in deep, bare metal,
 0 to 60 degrees off its plane, with the field along the edge (HH), and share of looks within 3 dB. The rounding
@@ -108,7 +109,15 @@ has 3 to 48 steps:
 | 0.3 | -0.2 to -0.1 dB, 100% | -0.3 to +0.2 dB, 100% |
 
 With the field across the edge (VV) the wave that runs over the fin to its rear and back matters more, and
-the rule does not help: the average is -3.5 to +4.0 dB off, and -1.6 to +2.5 dB without it.
+the rule does not help: the average is -3.5 to +4.0 dB off, and -1.6 to +2.5 dB without it. A bar or a strip
+that is small in both directions, with all of its sides rounded, reads in VV as if it was drawn sharp, which is
+too high: a bar of 0.15 by 0.10 wavelengths by 6 dB instead of 1 without the rule, a strip of 0.3 by 0.03 by up
+to 14 dB instead of 2. Exactly in the plane of a wing, VV depends on the mesh, by 11 dB on average between two
+meshes of one wing. From 1 degree off the plane on it does not.
+
+If the coated block of a front ends where the rounding does, the creases there are the border of the coating and
+no edges. HH is then 10 to 18 dB too low for 300 ohm on a metal plate at 3 GHz. If the block goes on for a tenth
+of a wavelength past the rounding, HH is within 1.1 dB in any number of steps.
 
 The same for a fillet on the rear rim of a body 96 in long and 8 in wide, against `solve_monostatic_rcs_bor`,
 0 to 3 degrees from the nose, PO alone, HH / VV:
@@ -288,7 +297,8 @@ turned outward by its volume. A build does the same with its surface mesh (`outs
 one. Where a sheet is drawn with both of its sides, each returns, and its rim is the
 edge of a half plane. A strip narrower than 1e-4 of the body size takes the normal of
 the skin along its long side: CAD programs write triangles with next to no height, whose
-own normal is rounding noise, and a rounding that small is a sharp edge. The mesh is
+own normal is rounding noise, and a rounding that small is a sharp edge. In a row of strips
+the two triangles of each are taken together or not at all. The mesh is
 called too coarse where the turn goes on from facet to facet by up to 50 degrees and
 their distance from the circle through them reaches 1/16 wavelength on 5% of the skin;
 facets that the body really has cannot be told apart from that.

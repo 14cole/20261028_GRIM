@@ -619,16 +619,18 @@ class MeshShape:
         # The longest side has the last word.
         across = across[np.argsort(length[across], kind="stable")]
         mine, theirs = mine[across], theirs[across]
-        # How far across the strip each normal has come; two triangles make up its width.
-        self.strayed = np.zeros(len(height))
+        # How far across the strip each normal has come; two triangles make up its width. Where there
+        # is room for one of them only, neither is taken, or their short sides would be creases.
+        self.strayed, half = np.zeros(len(height)), np.zeros(len(height), bool)
         while True:
             reached = self.strayed[theirs] + 0.5 * height[mine]
-            taken = open_[mine] & ~open_[theirs] & (reached <= limit)
+            taken = open_[mine] & ~open_[theirs] & (
+                reached + np.where(half[theirs], 0.0, 0.5 * height[mine]) <= limit)
             if not taken.any():
                 return
             strip = mine[taken]
             self.normals[strip] = self.normals[theirs[taken]]
-            self.strayed[strip] = reached[taken]
+            self.strayed[strip], half[strip] = reached[taken], ~half[theirs[taken]]
             open_[strip] = False
 
     def coarse_above_ghz(self, share=0.05):
