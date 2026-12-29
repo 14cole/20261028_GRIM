@@ -13,6 +13,6 @@ Commit 7d094dc5399d51fa3e50e2f553e81d54327a6d51, reviewed together with UPD-206,
 
 **Left as it is, as agreed:** a whole circle with 0.05° steps near 90° in Composite takes one to two minutes; the fine looks need the large grid.
 
-**Seen by the session, not changed:** a sweep through 0/360 whose step changes by more than 2.5 times within three coarse looks of the seam gives two images. It was the same before.
+**Seen by the session, still to be corrected:** a sweep through 0/360 or 180/-180 whose step changes by more than 2.5 times within three coarse looks of the seam gives two images or more. [Repeated](../../cross_review/results/third_round/scripts/isar_step_change_at_seam.py): 947 of 28,597 random sweeps. It is older than today (cc7573ce: 307 of 8,234).
 
 **Result:** right.
