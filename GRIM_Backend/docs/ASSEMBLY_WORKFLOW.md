@@ -572,6 +572,9 @@ angle of the vehicle counts at just those, and any other file counts wherever th
 vehicle's angles reach. "none" means that the part returns nothing at
 those angles, for example because the body hides it.
 
+**The vehicle has changed since this build** stands above the plot while the vehicle, or one of its
+files, is no longer as it was built, so that a new build could give another result.
+
 ## Interference
 
 Parts add up as waves, so they can strengthen or cancel each other. This page shows it at
