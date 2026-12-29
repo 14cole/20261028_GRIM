@@ -2709,7 +2709,7 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "8ebf4461d626f4450e1c96c162c93bd6bb97151d",
       "state": "In review",
-      "next": "Orchestrator: the rim checks, wings, and the complete tests on Windows and Linux",
+      "next": "All checks of its own pass so far, on Python 3.11 and 3.13 and on Windows; the complete test together with UPD-189 is running",
       "comment": 8172422686,
       "base": "7de6c1b8c36ba455768385cfad16936e772ae861"
     },
@@ -2725,6 +2725,18 @@
       "comment": 8171094024,
       "base": "cc7573cefb7e952dbb867d3ab5400c698371ce6c",
       "alone": true
+    },
+    {
+      "id": "UPD-189",
+      "area": "FREDDY",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "title": "the cell at the mouse no longer looks selected on Windows 11",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "1265805c1b27b4aa13268e90d306c49535461fe1",
+      "state": "In review",
+      "next": "Being tested on Windows 10 and 11, together with UPD-187",
+      "comment": 8172768965,
+      "base": "cc7573cefb7e952dbb867d3ab5400c698371ce6c"
     }
   ],
   "waiting": [],
@@ -3031,7 +3043,8 @@
     8168369691,
     8170247010,
     8171094024,
-    8172422686
+    8172422686,
+    8172768965
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

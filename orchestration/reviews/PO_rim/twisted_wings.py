@@ -33,6 +33,8 @@ def wing(panels, thick=.08, sweep=0., twist=0., bend=0.):
     """Triangles in meters: x ahead, y along the span, z up."""
     section = outline(thick)
     at = np.linspace(-SPAN / 2, SPAN / 2, panels + 1)
+    if sweep:                       # both halves are swept back, so a joint has to be in the middle
+        at = np.unique(np.concatenate([at, [0.]]))
     if bend:                        # bent up a third of the way from either tip, where a joint has to be
         at = np.unique(np.concatenate([at, [-SPAN / 6, SPAN / 6]]))
     rings = []
