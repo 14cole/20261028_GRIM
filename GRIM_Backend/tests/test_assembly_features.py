@@ -1294,6 +1294,34 @@ class PlacedParts(BuildFiles):
         self.assertIn("(10 deg in azimuth)", coarse)
         self.assertNotIn("elevation", coarse)
 
+    def test_a_part_at_the_tip_of_a_nose_faces_straight_ahead(self):
+        """Not like one of the triangles that meet there, 72 degrees off to the side."""
+        write_latch(self.dir / "latch.grim")
+        turn = np.cumsum([30.0, 40.0, 20.0, 35.0, 25.0, 45.0, 30.0, 25.0, 40.0, 20.0, 30.0, 20.0])
+        around = 0.1 * np.stack([np.cos(np.radians(turn)), 0.0 * turn, -np.sin(np.radians(turn))], axis=1)
+        tip, base = np.array([0.0, 0.3, 0.0]), np.zeros(3)
+        nose = np.array([corners for one, two in zip(around, np.roll(around, -1, axis=0))
+                         for corners in ((tip, one, two), (base, two, one))])
+        normal = lambda text: self.built(text, nose)[1].point_placements[0]["aperture_normal"]
+        off = lambda facing: np.degrees(np.arccos(facing[2]))
+        self.assertGreater(off(TriangleSurface(nose).nearest(tip[None])[2][0] @ CAD2AXIS.T), 70.0)
+        self.assertLess(off(normal("x,y,z,angle\n0,0.3,0,0\n")), 2.0)
+        self.assertAlmostEqual(off(normal("x,y,z,nx,ny,nz,angle\n0,0.3,0,0,1,0,0\n")), 0.0)
+        with self.assertRaisesRegex(ValueError, "supplied normal differs from the outward skin normal by"):
+            normal("x,y,z,nx,ny,nz,angle\n0,0.3,0,0.95,0.31,0,90\n")
+        # The corner of a box keeps the side that it was on.
+        corner = 0.5 * np.array([[0.4, 1.0, 0.2]])
+        for lean in (0.0, 0.05):                                    # a block, and a fin that gets thinner toward its tip
+            block = box()
+            block[..., 0] *= 1.0 - lean * (block[..., 1] + 0.5) - lean * (block[..., 2] + 0.1)
+            place = corner * [1.0 - 1.2 * lean, 1.0, 1.0] * [0.1 if lean else 1.0, 1.0, 1.0]
+            block[..., 0] *= 0.1 if lean else 1.0
+            skin = Skin(TriangleSurface(block))
+            self.assertLess(np.linalg.norm(skin.nearest(place)[0] - place), 1e-9)
+            self.assertTrue(np.isnan(skin.at_tips(place, limit=1e-3)).all())
+        beside = Skin(TriangleSurface(nose)).at_tips(tip + [[1e-5, -1e-5, 0.0], [0.02, -0.06, 0.0]], limit=1e-3)
+        self.assertEqual(np.isnan(beside).all(axis=1).tolist(), [False, True])
+
     def test_what_a_placed_part_needs(self):
         level = np.arange(0.0, 91.0, 10.0)
         around = np.arange(0.0, 361.0, 30.0)

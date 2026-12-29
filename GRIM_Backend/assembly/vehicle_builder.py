@@ -27,7 +27,7 @@ from .line_points import (
 )
 from .pieces import normalize_pieces, piece_name, piece_problem, placed_problem
 from .placed_points import check_points, lay_points, point_rows, read_points
-from .values import refuse_damaged
+from .values import refuse_damaged, writing
 from .vehicle_ui import DIFFERENCES, _same_file, part_label
 
 MAX_AUTHORED_ROWS = 10_000
@@ -102,7 +102,7 @@ def _stage_rows(values, kind, rows, *, directory, service, dataset_id, instance_
             directory = Path(directory)
             directory.mkdir(parents=True, exist_ok=True)
             columns = POINT_PLACEMENT_COLUMNS if kind == "point" else LINE_PLACEMENT_COLUMNS
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="",
+            with writing(directory / "points.csv"), tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="",
                     prefix=f"vehicle_{kind}_", suffix=".csv", dir=directory,
                     delete=False) as stream:
                 created = Path(stream.name)
@@ -389,6 +389,9 @@ class VehicleBuilderMixin:
         # Discovery already completed on a separate model. Avoid the regular
         # CSV-setter reset, which intentionally clears exclusions on imports.
         self.model.__dict__.update(edit.model.__dict__)
+        if edit.created_path is not None:
+            self._point_files.add(edit.created_path)
+        self._drop_point_files()
         self.coordinate_units.blockSignals(True)
         try:
             self.coordinate_units.setCurrentIndex(self.coordinate_units.findData(self.model.values.coordinate_units))

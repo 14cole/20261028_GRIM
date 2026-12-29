@@ -4321,7 +4321,7 @@ def _assert_feature_assembly_disk_capacity(
     required = int(estimate.estimated_scratch_bytes)
     if required <= available:
         return
-    raise OSError(
+    problem = OSError(
         errno.ENOSPC,
         "Feature Assembly requires an estimated "
         f"{required / _BYTES_PER_GIB:.2f} GiB of free scratch space on the "
@@ -4332,6 +4332,8 @@ def _assert_feature_assembly_disk_capacity(
         "larger volume, or reduce the angular/frequency grid.",
         os.path.abspath(destination),
     )
+    problem.needed_bytes = required
+    raise problem
 
 
 def preflight_feature_assembly_capacity(

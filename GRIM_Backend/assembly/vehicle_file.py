@@ -212,6 +212,9 @@ class VehicleFileMixin:
             return
         if unsaved:
             self._draft_path, self._recipe_path = Path(path), None
+            self._point_files |= {file for file in map(Path, (
+                self.model.values.point_locations_csv, self.model.values.line_locations_csv)) if _same_path(
+                    file.parent, self._draft_path.parent)}
             self._update_title()
         else:
             self._remember_vehicle(self._recipe_path)
@@ -294,6 +297,7 @@ class VehicleFileMixin:
         finally:
             self._loading_recipe = False
 
+        self._drop_point_files()
         self.vehicle_opened.emit()
         if previous_preview:
             self.preview_stale.emit()
@@ -337,7 +341,35 @@ class VehicleFileMixin:
             self._draft_path.unlink(missing_ok=True)
         except OSError:
             pass
+        self._drop_point_files()
         return saved
+
+    def _drop_point_files(self, *, in_use=True):
+        """Delete the points and lines that this window wrote in GRIM's own folder and that nothing needs anymore.
+
+        The vehicle needs its own while it is open (``in_use``), and so does one that is kept for **Recent**.
+        """
+
+        values = self.model.values
+        needed = [str(values.point_locations_csv), str(values.line_locations_csv)] if in_use else []
+        left = {path for path in self._point_files if not any(path.name in each for each in needed)}
+        if not left:
+            return
+        try:
+            needed = [path.read_text(encoding="utf-8")
+                      for path in self._draft_path.parent.glob("*" + FEATURE_RECIPE_SUFFIX)]
+        except (OSError, ValueError):
+            return                              # it is not known what that one needs
+        for path in left:
+            if not any(path.name in each for each in needed):
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    continue                    # it is tried again later
+                self._point_files.discard(path)
+
+    def _drop_last_point_files(self):
+        self._drop_point_files(in_use=False)
 
     def _save_vehicle(self):
         if self._recipe_path is None:

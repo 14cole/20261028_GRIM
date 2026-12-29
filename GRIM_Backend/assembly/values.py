@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+import errno
 from functools import lru_cache, wraps
 from pathlib import Path
 import math
@@ -37,6 +38,14 @@ def in_words(problem: Any) -> str:
     if isinstance(problem, FileNotFoundError) and problem.filename:
         folder, name = os.path.split(problem.filename)
         return f"The folder {folder} was not found." if folder and not os.path.isdir(folder) else f"{name} was not found."
+    if isinstance(problem, OSError) and problem.errno == errno.ENOSPC:
+        file, needed = problem.filename2 or problem.filename, getattr(problem, "needed_bytes", 0) / 1024 ** 3
+        drive = "the drive"
+        if file:
+            folder = os.path.dirname(os.path.abspath(file))
+            drive = os.path.splitdrive(folder)[0] or f"the drive of {folder}"
+        return (f"There is not enough space on {drive}" + (f": the build needs about {needed:.2g} GB" if needed else "")
+                + ". Free some, or choose another folder.")
     if not (isinstance(problem, PermissionError) and problem.filename):
         return str(problem)
     names = [Path(name) for name in (problem.filename2, problem.filename) if name]
@@ -49,6 +58,17 @@ def in_words(problem: Any) -> str:
             pass
         return f"{name.name} {IN_USE}"
     return f"GRIM can't write to {names[-1].parent}. Choose another folder."
+
+
+@contextmanager
+def writing(path: Any) -> Any:
+    """Let the error say where there was no space left: a write does not tell its file."""
+    try:
+        yield
+    except OSError as problem:
+        if problem.errno == errno.ENOSPC and not problem.filename:
+            problem.filename = str(path)
+        raise
 
 
 class DamagedResponse(ValueError):

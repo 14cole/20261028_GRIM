@@ -18,7 +18,7 @@ from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 from GRIM_Backend.assembly.model import is_estimate
-from GRIM_Backend.assembly.values import in_words, reading, responses_of
+from GRIM_Backend.assembly.values import in_words, reading, responses_of, writing
 from GRIM_Backend.assembly.vehicle_ui import part_label
 
 
@@ -864,7 +864,7 @@ class ResponseComparison(QWidget):
             rows.append(["" if text == "–" else text for text in texts] + shown)
         try:
             # With the mark at its start, Excel reads the degree signs.
-            with open(path, "w", encoding="utf-8-sig", newline="") as file:
+            with writing(path), open(path, "w", encoding="utf-8-sig", newline="") as file:
                 csv.writer(file).writerows(rows)
         except OSError as exc:
             self.status.setText(in_words(exc))
@@ -972,9 +972,11 @@ class ResponseComparison(QWidget):
         curves = []
         for row in shown if body is not None else ():
             if row["key"][0] in ("total", "variant"):
-                azimuths, ours, bodys = np.intersect1d(row["azimuths"], body["azimuths"], return_indices=True)
+                looks, bodys = np.unique(_look(body["azimuths"]), return_index=True)
+                ours = np.isin(_look(row["azimuths"]), looks)
+                azimuths = row["azimuths"][ours]
                 with np.errstate(invalid="ignore"):
-                    change = row["db"][ours] - body["db"][bodys]
+                    change = row["db"][ours] - body["db"][bodys[np.searchsorted(looks, _look(azimuths))]]
                 curves.append((row["key"], row["label"], azimuths, np.where(np.isfinite(change), change, np.nan)))
         return curves
 

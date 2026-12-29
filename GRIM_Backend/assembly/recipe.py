@@ -9,7 +9,7 @@ from GRIM_Backend.assembly.gaps import RING_FILES, normalize_rings, ring_files
 from GRIM_Backend.assembly.pieces import normalize_pieces, piece_files
 from GRIM_Backend.assembly.values import (
     FeatureAssemblyValues, LoadedFeatureAssemblyRecipe, is_there, normalize_point_sources, normalize_response_settings,
-    parse_body_turn,
+    parse_body_turn, writing,
 )
 
 from contextlib import contextmanager
@@ -265,7 +265,7 @@ def write_feature_assembly_recipe(
     ) + "\n"
     temporary_name = ""
     try:
-        with tempfile.NamedTemporaryFile(
+        with writing(target), tempfile.NamedTemporaryFile(
             mode="w",
             encoding="utf-8",
             newline="\n",
@@ -637,7 +637,8 @@ def save_vehicle(values: FeatureAssemblyValues, path: str | Path, *, built: bool
             if source is None or not is_there(source):
                 continue
             if _path_key(source) != _path_key(files[kind]):
-                shutil.copyfile(source, files[kind])
+                with writing(files[kind]):
+                    shutil.copyfile(source, files[kind])
             setattr(saved, f"{kind}_locations_csv", str(files[kind]))
         return write_feature_assembly_recipe(saved, target, built=built, to_keep=to_keep)
 

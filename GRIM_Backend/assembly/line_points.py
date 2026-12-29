@@ -250,6 +250,18 @@ class Skin:
         return outward
 
 
+    def at_tips(self, points, *, limit):
+        """The outward directions of the points at the tip of a pointed nose or tail, else NaN."""
+
+        if self.surface is not None:
+            return self.surface.at_tips(points, limit=limit)
+        outward = _on_outline(np.asarray(points, float), np.asarray(self.profile, float))[1]
+        found = np.full(outward.shape, np.nan)
+        ends = (np.hypot(points[:, 0], points[:, 2]) <= 1e-6 * self.near) & (np.abs(outward[:, 1]) > 1e-6)
+        found[ends] = np.sign(outward[ends, 1])[:, None] * [0.0, 1.0, 0.0]
+        return found
+
+
 def _on_outline(points, profile):
     """The nearest places on a round body, whose axis is y, and the outward directions there."""
 

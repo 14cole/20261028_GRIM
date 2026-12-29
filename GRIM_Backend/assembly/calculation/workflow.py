@@ -2029,6 +2029,9 @@ def prepare_point_placements(
     records: 'list[dict[str, Any]]' = []
     patterns: 'dict[str, Any]' = {}
     mirrored_patterns: 'dict[str, Any]' = {}
+    if isinstance(surface, TriangleSurface):
+        tips = surface.at_tips(
+            to_axis_frame([[row["x"], row["y"], row["z"]] for row in rows]) * scale, limit=limit)
     for row_index, row in enumerate(rows, 1):
         if cancel_check is not None and cancel_check():
             raise InterruptedError("Feature placement validation canceled.")
@@ -2060,6 +2063,8 @@ def prepare_point_placements(
                 surface_of_revolution_distance(profile, location[None, :])[0]
             )
             derived_value = normal_fn(location[None, :])[0]
+            if np.hypot(*location[:2]) <= 1e-9 * np.ptp(profile[:, 1]) and abs(derived_value[2]) > 1e-6:
+                derived_value = np.array([0.0, 0.0, np.sign(derived_value[2])])     # the tip of a round body
             shadow_location = location
         else:
             (
@@ -2079,6 +2084,8 @@ def prepare_point_placements(
             if surface_normals.shape != (1, 3):
                 raise ValueError("surface normal query returned invalid vectors.")
             derived_value = surface_normals[0]
+            if isinstance(surface, TriangleSurface) and np.isfinite(tips[row_index - 1, 0]):
+                derived_value = tips[row_index - 1]
             shadow_location = np.array(
                 nearest_points[0], dtype=float, copy=True
             )
