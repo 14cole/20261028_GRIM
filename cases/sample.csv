@@ -1,0 +1,3 @@
+frequency_GHz,epsilon_real,epsilon_imag,mu_real,mu_imag
+8,3,-0.1,1,-0.02
+12,5,-0.3,1.4,-0.08
