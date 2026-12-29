@@ -615,9 +615,16 @@ def _classify(chains: 'List[_SegChain]') -> 'str':
                          "supported by the BoR solver (supported: TYPE 2 "
                          "PEC/IBC, TYPE 3 dielectric, TYPE 3+4 coated, "
                          "TYPE 2+3+4 partially coated, TYPE 3+5+4 layered).")
-    raise ValueError("Unsupported BoR material combination: TYPE 2 "
-                     "conductors can only mix with dielectric interfaces via "
-                     "the TYPE 2+3+4 partial-coating layout.")
+    if 2 in types:
+        raise ValueError("Unsupported BoR material combination: TYPE 2 "
+                         "conductors can only mix with dielectric interfaces via "
+                         "the TYPE 2+3+4 partial-coating layout.")
+    if 3 in types:
+        raise ValueError("Unsupported BoR material combination: a body of several dielectrics "
+                         "without a conductor. TYPE 5 interfaces are only for coatings on a "
+                         "TYPE 4 core.")
+    raise ValueError("Unsupported BoR material combination: TYPE 4 and TYPE 5 need the TYPE 3 "
+                     "outer surface of the coating.")
 
 
 def _validate_bor_far_controls(kind: 'str', assembly: 'str',
