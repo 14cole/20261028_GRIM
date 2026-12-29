@@ -10,6 +10,6 @@ Seven reviewers go through `main` at `c01fce49`, with the brief in [second_round
 | From tab to tab, PPT, Python | 7, all repeated | [chain.md](chain.md) |
 | Plotting and ISAR | 4, all repeated | [plotting.md](plotting.md) |
 | PO Solver, the numbers | 3, all repeated | [po_solver.md](po_solver.md) |
-| GHOST | The reviewer is still at work | |
+| GHOST | 2, both repeated | [ghost.md](ghost.md) |
 
 The scripts are in [scripts](scripts), started with `scripts/run.sh CHECKOUT SCRIPT`.
