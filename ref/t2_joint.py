@@ -10,7 +10,7 @@ def maxiv(xs):
     return I([max(q.a for q in xs),max(q.b for q in xs)])
 def miniv(xs):
     return I([min(q.a for q in xs),min(q.b for q in xs)])
-def certify_joint(j,eps='0.035',cap=3000):
+def certify_joint(j,eps='0.035',cap=3000,travelling=False):
     t,a,b=map(I,j['tol'])
     assert max(j['tol'])<1 and min(j['tol'])>=0
     tl,th,al,ah,bl,bh=1-t,1+t,1-a,1+a,1-b,1+b
@@ -26,14 +26,32 @@ def certify_joint(j,eps='0.035',cap=3000):
         # [u*h/ah,u*h/al] and [u/(h*bh),u/(h*bl)].
         hlo=maxiv([iv.sqrt(al/bh),u/(th*bh),al*tl/u])
         hhi=miniv([iv.sqrt(ah/bl),u/(tl*bl),ah*th/u])
-        E,H=iv.mpc(0),iv.mpc(1)
-        for z,k,l in const:
-            x=k*u
-            p=iv.exp(x*l)
-            cs,sn=iv.cos(x),iv.sin(x)
-            A=iv.mpc(cs*(p+1/p)/2,sn*(p-1/p)/2)
-            B=iv.mpc(cs*(p-1/p)/2,sn*(p+1/p)/2)
-            E,H=A*E+z*B*H,A*H+B*E/z
+        if travelling:
+            # Independent travelling-wave formulation. The interval denominator
+            # can include zero even when the true one is finite. Fall back to
+            # passivity and bisect such a cell.
+            r=iv.mpc(-1)
+            old=None
+            for z,k,l in const:
+                if old is not None:
+                    g=(old-z)/(old+z)
+                    den=1+r*g
+                    if den.real.a<=0<=den.real.b and den.imag.a<=0<=den.imag.b:
+                        return I([0,1])
+                    r=(r+g)/den
+                x=2*k*u
+                r=r*iv.mpc(iv.cos(x),-iv.sin(x))*iv.exp(-l*x)
+                old=z
+            E,H=(1+r)*old,1-r
+        else:
+            E,H=iv.mpc(0),iv.mpc(1)
+            for z,k,l in const:
+                x=k*u
+                p=iv.exp(x*l)
+                cs,sn=iv.cos(x),iv.sin(x)
+                A=iv.mpc(cs*(p+1/p)/2,sn*(p-1/p)/2)
+                B=iv.mpc(cs*(p-1/p)/2,sn*(p+1/p)/2)
+                E,H=A*E+z*B*H,A*H+B*E/z
         norm=lambda x:x.real**2+x.imag**2
         # For Y=H/E passive, reflection magnitude at fixed u attains
         # its maximum at an h endpoint. The derivative of absorbed power
@@ -75,7 +93,7 @@ if __name__=='__main__':
     for name,layers,R,tol in tasks:
         j=dict(name=name,layers=layers,R=R,tol=tol,GHz=[F])
         tm=time.process_time()
-        res=certify_joint(j)
+        res=certify_joint(j,travelling=name=="near_match")
         print(name,res,round(time.process_time()-tm,3),flush=True)
         if res is not None:
             j.update(lower=res[0],upper=res[1],boxes=res[2])
@@ -83,5 +101,16 @@ if __name__=='__main__':
             # Independent feasible witness using direct two-field propagation.
             j['seed_db']=float(db(response(j,[.97335 if name=='joint' else 1.,1,1],F)))
             assert j['seed_db']<=j['upper']
+            if name=='joint':
+                # Adjust thickness so all layers remain quarter waves while
+                # decreasing h. This is a checkable witness, not the proof.
+                a,b=1-j['tol'][1],1+j['tol'][2]
+                q=[.97335/np.sqrt(a*b),a,b]
+                assert abs(q[0]-1)<tol[0]
+                j.update(scales=q,point_db=float(db(response(j,q,F))))
+            else:
+                j.update(optimize(j))
+                assert j['lower']-.04<=j['db']<=j['upper']
+            print(name,j['scales'],j.get('point_db',j.get('db')),flush=True)
             out.append(j)
     Path('cases/t2_joint.json').write_text(json.dumps(out,indent=1))
