@@ -3439,7 +3439,10 @@
       "next": "Being checked. Builds on UPD-212, 216 and 232, and goes in with them",
       "comment": 8199602860,
       "base": "8ade52a69dbc124212b0df603d2fde0bf154930f",
-      "alone": true
+      "alone": true,
+      "plus": [
+        "84794b75412833bffc000f84243c5c30a8c411a5"
+      ]
     },
     {
       "id": "UPD-236",
@@ -3872,7 +3875,8 @@
     8199642307,
     8200811881,
     8201382249,
-    8201169078
+    8201169078,
+    8201583462
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
