@@ -860,8 +860,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         )
 
     def event(self, event) -> bool:
-        if event.type() == QEvent.WindowActivate:
-            self._refresh_notice()  # a material file may have been edited in another program
+        if event.type() in (QEvent.WindowActivate, QEvent.Show) and self.isVisible():
+            self._refresh_notice()  # a material file may have been edited in the meantime
         return super().event(event)
 
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt callback name

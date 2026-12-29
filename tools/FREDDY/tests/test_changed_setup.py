@@ -12,7 +12,7 @@ from unittest.mock import patch
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 try:
     from PySide6.QtCore import QEvent
-    from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QTabWidget, QWidget
     from ibc import analysis_workflow, thickness_ui, ui
     from ibc.compute import LayerConfig
     from ibc.robust_ui import VerificationDialog
@@ -233,6 +233,7 @@ class ChangedSetup(unittest.TestCase):
                                   inv_t_accuracy_in=0.05, tolerances={'thickness': dict(bound=5)}), self.slab(0.02)]
         gui._refresh_layers()
         gui.inv_angle_step_var.set('30')
+        gui.show()
 
         def shown():
             """What Results says after Setup was open, and that Apply agrees."""
@@ -302,6 +303,7 @@ class ChangedSetup(unittest.TestCase):
         gui, other, target = self.gui, self.folder/'other.csv', self.folder/'target.csv'
         other.write_bytes(self.material.read_bytes())
         target.write_bytes(self.material.read_bytes())
+        gui.show()
         gui._select_mode(gui._mode_labels.index('Material Mix'))
         gui.mix_components = [dict(file=str(path), parts=50.0, density=0.0, units='volume_percent')
                               for path in (self.material, other)]
@@ -334,17 +336,27 @@ class ChangedSetup(unittest.TestCase):
         gui.mix_thickness_var.set('0.2')  # empties the results
         self.assertTrue(gui.mix_notice.isHidden())
 
-    def test_returning_to_the_window_that_holds_freddy(self):
-        """Also as a page of GRIM, where the window is another one."""
-        window = QWidget()
+    def test_returning_to_freddy_as_a_tab_of_another_window(self):
+        """As in GRIM: material files are read again on a return, but only while FREDDY is open."""
+        window, gui = QTabWidget(), self.gui
         self.addCleanup(window.deleteLater)
-        QVBoxLayout(window).addWidget(self.gui)
+        window.addTab(gui, 'FREDDY')
+        window.addTab(QWidget(), 'Plotting')
         window.show()
-        self.solve('Impedance', self.gui._compute_impedance)
-        notice = self.gui.analysis_panels['Impedance'].notice
+        self.solve('Impedance', gui._compute_impedance)
+        notice = gui.analysis_panels['Impedance'].notice
         for eps, expected in ((5, CHANGED), (4, '')):
             self.write_material(eps)
             self.app.sendEvent(window, QEvent(QEvent.WindowActivate))
+            self.assertEqual(notice.text(), expected)
+        for eps, expected in ((5, CHANGED), (4, '')):
+            window.setCurrentIndex(1)
+            self.write_material(eps)
+            with patch.object(analysis_workflow, '_file_contents') as read:
+                for receiver in (window, gui):
+                    self.app.sendEvent(receiver, QEvent(QEvent.WindowActivate))
+            read.assert_not_called()
+            window.setCurrentIndex(0)
             self.assertEqual(notice.text(), expected)
 
     def test_a_run_of_an_earlier_project_stays_out_of_the_next(self):
