@@ -14,6 +14,7 @@ import re
 import tempfile
 import time
 import weakref
+from collections import Counter
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
@@ -2022,7 +2023,7 @@ if GUI_AVAILABLE:
                 tuple(availability.polarizations), preferred="HH"
             )
             self._sync_azimuth_band_axis(
-                tuple(availability.azimuths), angle_unit
+                tuple(availability.swept_azimuths), angle_unit
             )
             self._set_frequency_choices(
                 tuple(availability.frequencies), frequency_unit
@@ -2248,9 +2249,13 @@ if GUI_AVAILABLE:
                     self._note_left_out_frequencies(missing)
             self.frequency_list.blockSignals(True)
             self.frequency_list.clear()
-            for index, value in enumerate(values):
-                raw = _plain_scalar(value)
-                item = QListWidgetItem(_format_frequency_value(raw, unit))
+            raw_values = [_plain_scalar(value) for value in values]
+            texts = [_format_frequency_value(raw, unit) for raw in raw_values]
+            count = Counter(texts)
+            for index, (raw, text) in enumerate(zip(raw_values, texts)):
+                if count[text] > 1:         # Two frequencies would read the same.
+                    text = _format_frequency_value(raw, unit, digits=12)
+                item = QListWidgetItem(text)
                 item.setData(_AXIS_VALUE_ROLE, raw)
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
                 item.setCheckState(
@@ -2302,7 +2307,7 @@ if GUI_AVAILABLE:
                              for series in placement.plot.series for x in series.x)
             if family == "azimuth":
                 return self._display_axis_values(
-                    tuple(availability.azimuths),
+                    tuple(availability.swept_azimuths),
                     str(availability.azimuth_unit),
                     family,
                 )
@@ -3464,7 +3469,7 @@ def _format_axis_value(value: Any, unit: str) -> str:
     return _format_number(value) + (f" {suffix}" if suffix else "")
 
 
-def _format_frequency_value(value: Any, unit: str) -> str:
+def _format_frequency_value(value: Any, unit: str, digits: int = 8) -> str:
     try:
         number = float(value)
     except (TypeError, ValueError):
@@ -3480,12 +3485,12 @@ def _format_frequency_value(value: Any, unit: str) -> str:
         return _format_axis_value(value, unit)
     hz = number * hz_scale
     if abs(hz) >= 1.0e8:
-        return f"{hz / 1.0e9:.8g} GHz"
+        return f"{hz / 1.0e9:.{digits}g} GHz"
     if abs(hz) >= 1.0e5:
-        return f"{hz / 1.0e6:.8g} MHz"
+        return f"{hz / 1.0e6:.{digits}g} MHz"
     if abs(hz) >= 1.0e2:
-        return f"{hz / 1.0e3:.8g} kHz"
-    return f"{hz:.8g} Hz"
+        return f"{hz / 1.0e3:.{digits}g} kHz"
+    return f"{hz:.{digits}g} Hz"
 
 
 __all__ = [

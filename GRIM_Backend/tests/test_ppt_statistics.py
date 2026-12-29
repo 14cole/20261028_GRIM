@@ -259,6 +259,106 @@ class RepeatedDirectionTests(unittest.TestCase):
         self.assertIn("one direction but differ", tab.status_label.text())
 
 
+class RepeatedDirectionBesideOthersTests(unittest.TestCase):
+    """A file that stores a direction twice gives beside others exactly what it gives alone."""
+
+    def setUp(self):
+        random = np.random.default_rng(8)
+        self.files = {}
+        for name, axis, looks in (("0 to 360", np.arange(0.0, 361.0, 10.0), (0.01, 10.0)),
+                                  ("-180 to 180", np.arange(-180.0, 181.0, 10.0), (0.01, 10.0)),
+                                  ("360 to 0", np.arange(360.0, -1.0, -10.0), (0.01, 10.0)),
+                                  ("first missing", np.arange(-180.0, 181.0, 10.0), (np.nan, 10.0)),
+                                  ("0 to 350", np.arange(0.0, 360.0, 10.0), (0.03, 0.05)),
+                                  ("-170 to 180", np.arange(-170.0, 181.0, 10.0), (0.03, 0.05))):
+            power = 0.01 * (1.0 + random.random(axis.size))
+            power[0], power[-1] = looks
+            self.files[name] = dataset(axis, power)
+
+    def test_every_statistic_and_warning(self):
+        options = dict(frequencies=[10.0], elevation=0.0, polarization="VV")
+        kinds = [dict(kind="cdf"), dict(kind="exceedance")] + [
+            dict(kind="sector_stats", statistic=statistic, sector_width_deg=360.0)
+            for statistic in ("mean", "median", "max", "percentile")]
+
+        def curves(names, kind):
+            plot, = build_statistical_specs([(name, self.files[name]) for name in names], **options, **kind)
+            return [(series.sample_count, np.unique([series.x[1:-1], series.y[1:-1]] if "statistic" not in kind
+                                                    else series.y, axis=-1)) for series in plot.series]
+
+        def bands(names):
+            """The two seams, in the numbers of the first file."""
+            return ((170.0, -170.0), (-10.0, 10.0)) if names[0].startswith("-") or names[0] == "first missing" else (
+                (170.0, 190.0), (350.0, 10.0))
+
+        def highest(names, band):
+            plot = build_frequency_spec([(name, self.files[name]) for name in names], azimuth=None, elevation=0.0,
+                                        polarization="VV", azimuth_band=band, azimuth_percentile=100.0)
+            return [series.y[0] for series in plot.series]
+
+        def warned(names, **chosen):
+            return repeated_look_warnings([(name, self.files[name]) for name in names], elevation=0.0,
+                                          polarization="VV", **chosen)
+
+        for names in (*permutations(self.files, 2), *list(permutations(self.files, 3))[::7]):
+            with self.subTest(names=names):
+                for kind in kinds:
+                    for name, (count, got) in zip(names, curves(names, kind)):
+                        (alone, want), = curves([name], kind)
+                        self.assertEqual(count, alone)
+                        np.testing.assert_allclose(got, want, rtol=1e-9, atol=1e-9)
+                self.assertEqual(warned(names, frequencies=[10.0]),
+                                 sum((warned([name], frequencies=[10.0]) for name in names), ()))
+                for seam, band in enumerate(bands(names)):
+                    own = [bands([name])[seam] for name in names]
+                    np.testing.assert_allclose(highest(names, band), [highest([name], angles)[0] for name, angles in
+                                                                      zip(names, own)], rtol=1e-9)
+                    self.assertEqual(warned(names, azimuth_band=band),
+                                     sum((warned([name], azimuth_band=angles) for name, angles in zip(names, own)), ()))
+        self.assertEqual(len(warned(list(self.files), frequencies=[10.0])), 3)      # A missing look has no level to differ.
+
+    def test_the_highest_look_at_180_beside_a_file_from_0(self):
+        """The example of the review: -20 dBsm at -180 and 10 dBsm at 180."""
+        power = np.full(37, 0.001)
+        power[0], power[-1] = 0.01, 10.0
+        files = [("A", dataset(np.arange(0.0, 361.0, 10.0), np.full(37, 0.001))),
+                 ("B", dataset(np.arange(-180.0, 181.0, 10.0), power))]
+        for order in (files, files[::-1], files[1:]):
+            with self.subTest(order=[name for name, _grid in order]):
+                plot, = build_statistical_specs(order, frequencies=[10.0], elevation=0.0, polarization="VV",
+                                                kind="sector_stats", statistic="max")
+                levels = {series.label: max(series.y) for series in plot.series}
+                self.assertAlmostEqual(next(level for label, level in levels.items() if label.startswith("B")), 10.0, places=4)
+                note, = repeated_look_warnings(order, elevation=0.0, polarization="VV", frequencies=[10.0])
+                self.assertIn("-180 and 180 deg are one direction but differ by up to 30 dB", note)
+
+    def test_the_first_file_gives_the_sectors_and_the_range(self):
+        closed = {"0 to 360": 0.0, "-180 to 180": -180.0}
+        for first, start in closed.items():
+            for others in permutations([name for name in self.files if name != first], 2):
+                with self.subTest(first=first, others=others):
+                    named = [(name, self.files[name]) for name in (first, *others)]
+                    plot, = build_statistical_specs(named, frequencies=[10.0], elevation=0.0, polarization="VV",
+                                                    kind="sector_stats", sector_width_deg=30.0)
+                    self.assertEqual(plot.x_limits, (start, start + 360.0))
+                    self.assertTrue(plot.note.startswith(f"36 common azimuths, {start:g} to {start + 360:g} deg"), plot.note)
+                    for series in plot.series:
+                        np.testing.assert_allclose(sorted(set(series.x)), start + np.arange(0.0, 361.0, 30.0))
+                    # A cut can be at either number of the seam. It shows that look, so it can't be a missing one.
+                    for cut in (start, start + 360.0) if "first missing" not in others else (start + 360.0,):
+                        build_frequency_spec(named, azimuth=cut, elevation=0.0, polarization="VV")
+
+    def test_a_sector_that_ends_at_the_seam_does_not_go_around(self):
+        for start, stop in ((90.0, 180.0), (-180.0, -90.0)):
+            with self.subTest(start=start, stop=stop):
+                named = [("Circle", self.files["-180 to 180"]), ("Sector", dataset(np.arange(start, stop + 1.0, 10.0)))]
+                plot, = build_statistical_specs(named, frequencies=[10.0], elevation=0.0, polarization="VV",
+                                                kind="sector_stats", sector_width_deg=30.0)
+                self.assertEqual(plot.x_limits, (start, stop))
+                self.assertTrue(plot.note.startswith(f"10 common azimuths, {start:g} to {stop:g} deg"), plot.note)
+                build_frequency_spec(named, azimuth=-start if start == -180.0 else -stop, elevation=0.0, polarization="VV")
+
+
 class CommonFrequencyTests(unittest.TestCase):
     """Files share a frequency within 1 kHz in every unit, and what is offered can be drawn."""
 
@@ -281,6 +381,15 @@ class CommonFrequencyTests(unittest.TestCase):
         specs = build_azimuth_specs(datasets, frequencies=frequencies, elevation=0.0, polarization="VV")
         return [[round((series.y[0] + 40 - 10 * index) / 0.05) for spec in specs
                  for series in [spec.series[index]]] for index in range(len(datasets))]
+
+    def test_frequencies_that_would_read_alike_get_more_digits(self):
+        close = [34.0, 35.0, 35.0000004]
+        for unit in self.UNITS:
+            datasets = self.grids(unit, close)
+            for build in (build_azimuth_specs, build_statistical_specs):
+                chosen = get_plot_availability(datasets).frequencies
+                specs = build(datasets, frequencies=chosen, elevation=0.0, polarization="VV")
+                self.assertEqual([spec.title.split(" GHz")[0] for spec in specs], ["34", "35", "35.0000004"])
 
     def test_files_written_in_two_ways(self):
         steps = np.arange(101)
@@ -455,8 +564,7 @@ class NumberedAzimuthTests(unittest.TestCase):
                 mixed = self.grids(unit, first, second)
                 with self.subTest(unit=unit, first=first[0]):
                     self.assertEqual(azimuth_coverage_warnings(mixed), ())
-                    # Sectors begin at the lowest shared azimuth, here -170 if the closed file is on top.
-                    for kind in ("cdf", "exceedance", "sector_stats") if first[0] == 0.0 else ("cdf", "exceedance"):
+                    for kind in ("cdf", "exceedance", "sector_stats"):
                         options = dict(frequencies=[10.0], elevation=0.0, polarization="VV", kind=kind)
                         plot, = build_statistical_specs(mixed, **options)
                         alone, = build_statistical_specs(mixed[:1], **options)
@@ -515,6 +623,10 @@ class WorkspaceTests(unittest.TestCase):
         if kind:
             tab.set_plot_kind(kind)
         return tab
+
+    def test_the_frequency_list_tells_close_frequencies_apart(self):
+        tab = self.workspace(dataset([0.0, 90.0], frequencies=(34.0, 35.0, 35.0000004)))
+        self.assertEqual([tab.frequency_list.item(row).text() for row in range(3)], ["34 GHz", "35 GHz", "35.0000004 GHz"])
 
     def test_directions_left_out_are_named_beside_the_preview(self):
         tab = self.workspace(dataset(FULL[1:]), dataset(REAR[1:]), kind="exceedance")

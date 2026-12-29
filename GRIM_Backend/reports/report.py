@@ -1894,14 +1894,27 @@ def _output_is_not_ours(output: Path) -> RuntimeError:
     )
 
 
-def _publish_report(staging: Path, output: Path, *, overwrite: bool) -> None:
-    """Move the finished report into place, or say which of the two files is held."""
+def _saved_state(path: Path) -> tuple[int, int] | None:
+    """Return the size and time of a file, by which a later save shows, or None without one."""
+
+    try:
+        state = os.stat(path)
+    except FileNotFoundError:
+        return None
+    return state.st_size, state.st_mtime_ns
+
+
+def _publish_report(staging: Path, output: Path, *, replaces: tuple[int, int] | None) -> None:
+    """Move the finished report into place, or say which of the two files is held.
+
+    ``replaces`` is the state of the file that the user agreed to replace.
+    """
 
     def move() -> None:
-        if overwrite:
-            os.replace(staging, output)
-        elif os.path.exists(output):
+        if _saved_state(output) not in (None, replaces):
             raise FileExistsError(output)
+        if replaces is not None:
+            os.replace(staging, output)
         else:
             os.rename(staging, output)      # Windows refuses if the file comes only now.
 
@@ -1951,12 +1964,14 @@ def export_powerpoint_report(
     PowerPoint writes to a unique sibling staging file.  The requested output
     is replaced only after the writer returns and the staging file exists, so
     a failed render or COM operation leaves any previous report untouched.
-    Without ``overwrite``, a file that is already there or comes meanwhile is kept.
+    Without ``overwrite``, a file that is already there is kept. One that comes or
+    changes meanwhile is always kept.
     All plot images are kept in a temporary directory and removed on success
     or failure.
     """
 
     output, template = _validate_export_paths(destination, template_path)
+    replaces = None
     if output.is_file():
         if not overwrite:
             raise _output_is_not_ours(output)
@@ -1965,6 +1980,7 @@ def export_powerpoint_report(
             _when_released(lambda: open(output, "r+b").close())
         except PermissionError as exc:
             raise _output_is_held(output) from exc
+        replaces = _saved_state(output)
     layout_names = _normalize_template_layouts(template_layouts)
     if layout_names and template is None:
         raise ValueError(
@@ -2006,7 +2022,7 @@ def export_powerpoint_report(
             bridge.write(plan, rendered, staging, **write_kwargs)
             if not staging.is_file() or staging.stat().st_size <= 0:
                 raise RuntimeError("PowerPoint did not create a valid staging presentation.")
-            _publish_report(staging, output, overwrite=overwrite)
+            _publish_report(staging, output, replaces=replaces)
     finally:
         try:
             staging.unlink(missing_ok=True)

@@ -394,6 +394,32 @@ class HeldReportTests(unittest.TestCase):
         self.export(overwrite=False)
         self.assertEqual(self.output.read_bytes(), b"new report")
 
+    def test_a_file_that_changes_after_it_was_agreed_to_is_kept(self):
+        """The user agreed to replace the report that was there when the export began."""
+        write, replace = self.write, os.replace
+
+        def write_and_save(plan, images, output, **options):
+            write(plan, images, output)
+            self.output.write_bytes(b"old report")
+            os.utime(self.output, ns=(later, later))
+
+        def held_while_saving(*paths):      # Windows, while the other program writes
+            write_and_save(None, None, self.written[-1])
+            raise PermissionError(13, "Access is denied")
+
+        for moment, change in (("while the report is written", patch.object(self, "write", write_and_save)),
+                               ("while GRIM waits for it", patch.object(report.os, "replace", held_while_saving))):
+            for content, seconds in ((b"earlier", 0), (b"old report", 1)):      # another size or another time
+                with self.subTest(moment, content=content), change:
+                    self.output.write_bytes(content)
+                    later = self.output.stat().st_mtime_ns + seconds * 10 ** 9
+                    self.refused(r"report\.pptx was saved by another program during the export.*Export again to replace it")
+        self.assertIs(os.replace, replace)
+        self.output.write_bytes(b"old report")
+        with patch.object(self, "write", lambda *args, **options: (write(*args, **options), self.output.unlink())):
+            self.export()                   # It is gone, so there is nothing to keep.
+        self.assertEqual(self.output.read_bytes(), b"new report")
+
     def test_a_free_report_is_replaced(self):
         self.export()
         self.assertEqual(self.output.read_bytes(), b"new report")
