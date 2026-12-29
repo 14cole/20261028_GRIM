@@ -190,7 +190,7 @@ class _Parts(VehicleBuilderMixin):
     def _ensure_vehicle_editable(self):
         pass
 
-    _pull_values = _parts_changed = _ensure_vehicle_editable
+    _pull_values = _parts_changed = _restore_placements = _ensure_vehicle_editable
 
     def _adopt_vehicle_edit(self, edit):
         self.model.__dict__.update(edit.model.__dict__)

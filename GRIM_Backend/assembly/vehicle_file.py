@@ -11,6 +11,7 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
+import tempfile
 import time
 import uuid
 
@@ -25,6 +26,7 @@ from .recipe import (
     with_other_paths, write_feature_assembly_recipe,
 )
 from .values import LINE_ADVANCED, LINE_RESPONSE_DEFAULTS, in_words, is_there
+from .vehicle_builder import MAX_SOURCE_BYTES
 from .vehicle_copy import copy_with_files, result_files
 from .vehicle_ui import _same_file, _short_list, _short_names
 
@@ -243,7 +245,7 @@ class VehicleFileMixin:
         previous_preview = self._preview_is_current
         self._loading_recipe = True
         try:
-            self.model = FeatureAssemblyFormModel(values)
+            self.model, self._held_placements = FeatureAssemblyFormModel(values), {}
             values = self.model.values
             self.base_picker.set_path(values.base_grim)
             self.surface_picker.set_path(values.surface_mesh)
@@ -322,11 +324,46 @@ class VehicleFileMixin:
 
     # ---- save --------------------------------------------------------------
 
+    def _hold_placements(self):
+        """Keep what the files of the points and lines hold, for the case that one of them is deleted."""
+
+        values = self.model.values
+        for kind in PLACED:
+            placed = getattr(values, f"{kind}_locations_csv")
+            source = _resolved_user_path(placed, base_dir=values.base_dir) if placed else None
+            try:
+                found = source.stat() if source else None
+                stamp = found and (str(source), found.st_size, found.st_mtime_ns)
+                if stamp and stamp != self._held_placements.get(kind, (None,))[0] and found.st_size <= MAX_SOURCE_BYTES:
+                    self._held_placements[kind] = stamp, source.read_bytes()
+            except OSError:
+                pass
+
+    def _restore_placements(self):
+        """Read the points or lines from a file of GRIM's own if theirs was deleted while the vehicle is open."""
+
+        values = self.model.values
+        for kind, (stamp, content) in self._held_placements.items():
+            placed = getattr(values, f"{kind}_locations_csv")
+            if not placed:
+                continue
+            source = _resolved_user_path(placed, base_dir=values.base_dir)
+            if str(source) == stamp[0] and not is_there(source):
+                folder = self._draft_path.parent
+                folder.mkdir(parents=True, exist_ok=True)
+                with tempfile.NamedTemporaryFile(
+                        prefix=f"vehicle_{kind}_", suffix=".csv", dir=folder, delete=False) as stream:
+                    stream.write(content)
+                self._point_files.add(Path(stream.name))
+                self.model.read_from(kind, stream.name)
+                self._set_recipe_dirty(result_too=False)
+
     def save_recipe_path(self, path):
         """Save the vehicle as it is on the form."""
 
         if self.job_is_running():
             raise RuntimeError("Wait for the current operation before saving the vehicle.")
+        self._restore_placements()
         self._read_files_again()
         self._pull_values()
         saved = self._save_to(path)
@@ -338,6 +375,7 @@ class VehicleFileMixin:
         for kind in PLACED:                 # not those of the vehicle that it was opened from
             if getattr(self.model.values, f"{kind}_locations_csv"):
                 self.model.read_from(kind, saved_files(saved)[kind])
+        self._hold_placements()
         self._recipe_path, self._recipe_dirty = saved, False
         self._recorded_output = self.model.values.output_grim
         self._update_title()
@@ -424,6 +462,7 @@ class VehicleFileMixin:
         except ValueError as exc:
             self._show_error(exc)
             return
+        self._restore_placements()
         output = self.output_picker.path()
         near = self._recipe_path or (built_vehicle(Path(output).expanduser()) if output else None)
         name = vehicle_name(near) if near else "vehicle"
@@ -505,6 +544,7 @@ class VehicleFileMixin:
         except ValueError:
             pass                                # what can't be read, such as a number typed by halves, stays as it was
         if all_files(self.model.values):
+            self._restore_placements()
             self._draft_path.parent.mkdir(parents=True, exist_ok=True)
             write_feature_assembly_recipe(self.model.values, self._draft_path, include_source_manifest=False)
         self._recipe_dirty = False

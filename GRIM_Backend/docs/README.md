@@ -1210,8 +1210,9 @@ controls cap phase error at 90 degrees and provide a one-click reset to the
 
 Shadowing is geometric blockage accelerated on the full source mesh; it
 does not add diffraction, creeping waves, or body-feature multiple scattering.
-Line shadow rays start just above the highest skin under each line piece, so a
-faceted curved surface does not hide the line lying on it. A straight segment
+Line shadow rays start just above the highest skin under each line piece, and
+level with the corners of the triangles there (at most 1/16 wavelength higher),
+so a faceted curved surface does not hide the line lying on it. A straight segment
 with a constant normal on flat skin is traced once, with exact visible lengths;
 other segments use pieces of at most 1/20 wavelength.
 Assembly is a coherent first-order reduced model. Production confidence still
