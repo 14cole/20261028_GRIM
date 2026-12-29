@@ -210,11 +210,11 @@ def shown_extent(band):
 
 def blank_unsupported(band, display):
     """Take out of ``display`` what the samples do not support, unless a scene was entered."""
-    area = band.get("supported_area")
-    if area is not None and band.get("accuracy_plan", {}).get("scene_extent_source") != "requested":
+    outline = band.get("supported_area")
+    if outline is not None and band.get("accuracy_plan", {}).get("scene_extent_source") != "requested":
         x, y = (band[key] if edges is None else (edges[:-1] + edges[1:]) / 2 for key, edges in (
             ("x_range", band.get("display_x_edges")), ("y_range", band.get("display_y_edges"))))
-        display[~is_supported(x, y, area["limits"], area["sector_degrees"])] = np.nan
+        display[~is_supported(x, y, outline)] = np.nan
     return display
 
 

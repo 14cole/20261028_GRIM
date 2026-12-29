@@ -62,6 +62,18 @@ class Statistics(unittest.TestCase):
         for key in ("values", "weights"):
             np.testing.assert_array_equal(in_memory[key], on_disk[key])
 
+    def test_a_weighted_median_at_an_exact_half_is_the_lower_level(self):
+        """The lowest level that half the weight does not exceed, whatever its sum is rounded to."""
+        for count in (4, 6, 10, 22, 60, 122, 360):
+            with self.subTest(count):
+                half = count // 2
+                field = np.repeat([1.0, 10.0], half).reshape(count, 1, 1, 1) + 0j
+                grid = RcsGrid(np.linspace(-9.0, 9.0, count), [0.0], [9.0], ["VV"], rcs=field, units=dict(UNITS))
+                selection = np.arange(count), np.array([0]), np.array([0]), np.array([0])
+                curve = distribution_analysis.prepare_curve(
+                    "step", grid, selection, "", distribution_analysis.options({"weighting": "all_axes"}), scale="linear")
+                self.assertAlmostEqual(curve["median"] / np.asarray(grid.power).min(), 1.0, places=6)
+
 
 class LargeSlices(unittest.TestCase):
     shape = (1500, 1, 1400, 1)  # more cells than one displayed image

@@ -14,7 +14,7 @@ from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
 from GRIM_Backend.isar.mask_operator import PolarFit
 from GRIM_Backend.isar.masking import _cut_results, image_from_band, support_note
 from GRIM_Backend.isar.source_frame import VEHICLE_FRAME
-from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_share
+from GRIM_Backend.isar.support import image_outline, is_supported, sampling_limits, supported_share
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.plotting.requests import PlotCancelled
 from GRIM_Backend.tests.test_isar_formation import dataset, direct_sum, field
@@ -81,7 +81,7 @@ class Fit(unittest.TestCase):
                                      for f in np.linspace(frequency[0], frequency[-1], 41)], axis=0) / 181
             with self.subTest(sector=np.ptp(azimuth)):
                 np.testing.assert_allclose(share, expected, atol=0.06)
-                inside = is_supported(0.999 * x, 0.999 * y, limits, np.ptp(azimuth))
+                inside = is_supported(0.999 * x, 0.999 * y, image_outline(azimuth, frequency, 20.0))
                 np.testing.assert_allclose(supported_share(0.999 * x, 0.999 * y, azimuth, frequency, 20.0)[inside], 1.0)
                 fit = PolarFit(azimuth, frequency, 20.0)
                 self.assertEqual((fit.weights.min(), fit.weights.max()), (np.float32(mask_operator._LEAST_WEIGHT), 1.0))

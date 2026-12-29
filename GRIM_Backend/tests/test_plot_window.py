@@ -57,9 +57,9 @@ def dual_band_dataset():
                    units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
 
 
-def flat_dataset(level_db):
-    return RcsGrid(np.arange(-10.0, 11.0), [0.0], [8.0, 9.0], ["HH"],
-                   rcs=np.full((21, 1, 2, 1), 10.0 ** (level_db / 20.0), complex),
+def flat_dataset(level_db, azimuths=np.arange(-10.0, 11.0)):
+    return RcsGrid(azimuths, [0.0], [8.0, 9.0], ["HH"],
+                   rcs=np.full((len(azimuths), 1, 2, 1), 10.0 ** (level_db / 20.0), complex),
                    units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
 
 
@@ -863,6 +863,22 @@ class PlottedDatasets(WindowTestCase):
             self.click("clear")
             clear.assert_called_once()
         self.assertEqual(self.window._plot_marker_list(), [])
+
+    def test_two_markers_on_a_polar_plot_differ_by_the_shortest_way_around(self):
+        self.add(flat_dataset(-40.0, azimuths=np.arange(-179.0, 180.0, 2.0)), "circle")
+        self.select(3)
+        self.window.list_az.selectAll()
+        for control, first, second, expected in (
+                ("azimuth_polar", 179.0, -179.0, "+2"), ("azimuth_polar", -179.0, 179.0, "-2"),
+                ("azimuth_polar", -179.0, 1.0, "+180"), ("azimuth_polar", 1.0, 31.0, "+30"),
+                ("azimuth_rect", 179.0, -179.0, "-358")):
+            with self.subTest(control, first=first, second=second):
+                self.click(control)
+                self.window._clear_plot_markers()
+                for azimuth in (first, second):
+                    self.window._add_plot_marker(self.window._marker_lines()[0], round((azimuth + 179.0) / 2.0))
+                text = self.window._plot_marker_list()[1]["text"].get_text()
+                self.assertIn(f"Δ M1: {expected}, +0", text)
 
     def test_markers_survive_on_plots_that_need_more_than_a_dataset(self):
         for control, rows, sweep in (("compare", (0, 1), "az"), ("phase_analysis", (0,), "freq"),

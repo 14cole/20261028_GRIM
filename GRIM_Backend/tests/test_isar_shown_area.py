@@ -11,7 +11,8 @@ from PySide6.QtCore import Qt
 
 from GRIM_Backend.isar.geometry import angular_bands, aperture_bands, blank_unsupported
 from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
-from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_half_extents, without_rounding
+from GRIM_Backend.isar.support import (image_outline, is_supported, look_limits, sampling_limits,
+                                       supported_half_extents, without_rounding)
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.plotting.spaced_ticks import space_ticks
@@ -23,6 +24,7 @@ POINT = ((0.0, 0.0, 1.0),)
 WIDE_BAND = np.linspace(8.0e9, 12.0e9, 61)
 NARROW_BAND = np.linspace(9.5e9, 10.5e9, 61)
 SWEEP, BAND = np.arange(-20.0, 20.1, 0.5), np.linspace(9.0e9, 10.0e9, 21)
+TWO_STEPS = np.r_[np.arange(-20.0, 0.0, 0.125), np.arange(0.0, 20.1, 0.5)]
 
 
 def with_part(axis, first, last, step):
@@ -42,7 +44,9 @@ class SupportedArea(unittest.TestCase):
                 ("repeated and unsorted", (np.r_[azimuth[::-1], azimuth[3]], frequency), 1.0),
                 ("elevation", (azimuth, frequency, 60.0), 2.0)):
             with self.subTest(name):
-                np.testing.assert_allclose(supported_half_extents(*axes), np.multiply(expected, factor), rtol=1e-6)
+                # The looks beside a missing sector support a little more than those in it would.
+                np.testing.assert_allclose(supported_half_extents(*axes), np.multiply(expected, factor),
+                                           rtol=2e-3 if name == "missing sector" else 1e-6)
 
     def test_the_coarsest_part_of_the_sweep_counts(self):
         expected = sampling_limits(SWEEP, BAND)
@@ -259,32 +263,81 @@ class SupportedArea(unittest.TestCase):
                     self.assertAlmostEqual(20.0 * np.log10(np.nanmax(shown[near])), 0.0, delta=0.5)
                     self.assertLess(20.0 * np.log10(np.nanmax(shown[~near])), -20.0)
 
+    def test_a_coarse_part_with_uneven_steps_counts_with_their_mean(self):
+        """No two of its steps need to be alike. An uneven sweep without such a part keeps its area."""
+        rng = np.random.default_rng(0)
+        for shift in (0.1, 0.2, 0.3):
+            for finer in (1, 2, 4):
+                steps = np.repeat([0.5, 0.5 / finer], (25, 25 * finer))
+                around = np.minimum(np.r_[steps[0], steps], np.r_[steps, steps[-1]])
+                azimuth = np.r_[0.0, np.cumsum(steps)] + rng.uniform(-shift, shift, len(steps) + 1) * around
+                even = np.arange(0.0, 25.1, 0.5)
+                with self.subTest(shift=shift, finer=finer):
+                    # Three large steps that are alike by chance count too, so the area can be a little smaller.
+                    np.testing.assert_allclose(sampling_limits(azimuth, BAND), sampling_limits(even, BAND), rtol=0.15)
+                    # The same steps in frequency.
+                    np.testing.assert_allclose(sampling_limits(SWEEP, 9.0e9 + 1.0e8 * azimuth)[1],
+                                               sampling_limits(SWEEP, 9.0e9 + 1.0e8 * even)[1], rtol=0.15)
+
     def test_a_place_is_supported_if_every_look_keeps_it_within_both_limits(self):
         frequency = WIDE_BAND
-        for half_span in (2.0, 15.0, 30.0, 44.0):
-            azimuth = np.linspace(-half_span, half_span, 81)
-            limits = sampling_limits(azimuth, frequency, 20.0)
-            x, y = (np.linspace(-1.3 * max(limits), 1.3 * max(limits), count) for count in (201, 171))
+        sectors = [(np.linspace(-half, half, 81), None) for half in (2.0, 15.0, 30.0, 44.0)]
+        for azimuth, center in (*sectors, (np.linspace(20.0, 30.0, 41), 0.0), (TWO_STEPS, None)):
+            limits, _repeat = look_limits(azimuth, frequency, 20.0)
+            size = 2.5 * limits.min(axis=1).max()
+            x, y = (np.linspace(-size, size, count) for count in (201, 171))
             across, along = np.meshgrid(x, y, indexing="ij")
             expected = np.ones(across.shape, bool)
-            for look in np.deg2rad(np.linspace(-half_span, half_span, 401)):
-                expected &= np.abs(across * np.cos(look) - along * np.sin(look)) <= limits[0]
-                expected &= np.abs(across * np.sin(look) + along * np.cos(look)) <= limits[1]
-            with self.subTest(half_span=half_span):
-                supported = is_supported(x, y, limits, 2.0 * half_span)
-                self.assertLess(np.mean(supported != expected), 1e-4)
-                largest = supported_half_extents(azimuth, frequency, 20.0)
+            looks = np.deg2rad(azimuth - (azimuth.mean() if center is None else center))
+            for look, *limit in zip(looks, *limits):
+                expected &= np.abs(across * np.cos(look) - along * np.sin(look)) <= limit[0]
+                expected &= np.abs(across * np.sin(look) + along * np.cos(look)) <= limit[1]
+            with self.subTest(first=azimuth[0], last=azimuth[-1], center=center):
+                supported = is_supported(x, y, image_outline(azimuth, frequency, 20.0, center=center))
+                np.testing.assert_array_equal(supported, expected)
+                largest = supported_half_extents(azimuth, frequency, 20.0, center=center)
                 np.testing.assert_allclose([x[expected.any(axis=1)].max(), y[expected.any(axis=0)].max()], largest,
                                            atol=1.01 * max(np.diff(x[:2])[0], np.diff(y[:2])[0]))
+
+    def test_a_target_at_any_shown_place_shows_there_only(self):
+        """Also if the sector does not lie evenly around the range axis, and in each look of a Composite."""
+        for name, azimuth, options in (
+                ("center beside the sector", np.linspace(20.0, 30.0, 41), dict(aperture_center_degrees=0.0)),
+                ("two steps", TWO_STEPS, {}), ("Composite", np.linspace(-5.0, 5.0, 81), dict(aperture_mode="composite")),
+                ("Composite, Accurate", np.linspace(-5.0, 5.0, 81),
+                 dict(aperture_mode="composite", reconstruction="accurate"))):
+            options = {"aperture_mode": "coherent", "length_unit": "m", **options}
+            angle = np.deg2rad(azimuth - options.get("aperture_center_degrees", azimuth.mean()))[:, None]
+            if options["aperture_mode"] == "composite":
+                angle = np.deg2rad(azimuth)[:, None]
+
+            def picture(across, along, **flips):
+                phase = -4.0 * np.pi / C0 * WIDE_BAND * (across * np.sin(angle) + along * np.cos(angle))
+                (band,), _sector = form_isar(dataset(azimuth, WIDE_BAND, samples=np.exp(1j * phase)), **options, **flips)
+                return band["x_range"], band["y_range"], blank_unsupported(band, band["magnitude"].copy())
+            x, y, shown = picture(0.0, 0.0)
+            for side in (-1.0, 1.0):
+                # The shown place farthest out in this corner, and a little closer.
+                corner = np.where(np.isfinite(shown), side * x[:, None] / x.max() + y / y.max(), -np.inf)
+                row, column = np.unravel_index(np.argmax(corner), corner.shape)
+                across, along = 0.95 * x[row], 0.95 * y[column]
+                with self.subTest(name, side=side):
+                    level = picture(across, along)[2]
+                    near = (np.abs(x[:, None] - across) < 0.35) & (np.abs(y - along) < 0.35)
+                    self.assertAlmostEqual(20.0 * np.log10(np.nanmax(level[near])), 0.0, delta=0.6)
+                    self.assertLess(20.0 * np.log10(np.nanmax(level[~near])), -20.0)
+            for flips, order in ((dict(flip_x=True), np.s_[::-1]), (dict(flip_y=True), np.s_[:, ::-1])):
+                with self.subTest(name, **flips):
+                    np.testing.assert_array_equal(np.isnan(picture(0.0, 0.0, **flips)[2]), np.isnan(shown[order]))
 
     def test_points_in_a_wide_sector_read_right_and_only_once(self):
         """The rectangle that a narrow sector supports holds places that a wide one shows low and doubled."""
         rng = np.random.default_rng(2)
         for half_span in (15.0, 40.0):
             azimuth = np.linspace(-half_span, half_span, 121)
-            limits, largest = sampling_limits(azimuth, WIDE_BAND), supported_half_extents(azimuth, WIDE_BAND)
-            places = rng.uniform(-1.0, 1.0, (60, 2)) * largest
-            places = [place for place in places if is_supported(*(place[:, None] / 0.97), limits, 2.0 * half_span)[0, 0]]
+            outline = image_outline(azimuth, WIDE_BAND)
+            places = rng.uniform(-1.0, 1.0, (60, 2)) * supported_half_extents(azimuth, WIDE_BAND)
+            places = [place for place in places if is_supported(*(place[:, None] / 0.97), outline)[0, 0]]
             for point in places[:8]:
                 with self.subTest(half_span=half_span, point=point):
                     band, = form_isar(dataset(azimuth, WIDE_BAND, ((*point, 1.0),)), aperture_mode="coherent",
@@ -351,10 +404,10 @@ class ShownArea(WindowTestCase):
                     self.window.spin_isar_az_min.setValue(azimuth[0])
                     self.window.spin_isar_az_max.setValue(azimuth[-1])
                 supported = supported_half_extents(azimuth, frequency)
-                if button == "isar_composite":  # The outermost looks point about 5 degrees away.
-                    turn = np.deg2rad(5.0)
-                    supported = (supported[0] * np.cos(turn) + supported[1] * np.sin(turn),
-                                 supported[0] * np.sin(turn) + supported[1] * np.cos(turn))
+                if button == "isar_composite":  # What the outermost look, from 0 to 10 degrees, supports.
+                    sin, cos = np.sin(np.deg2rad(5.0)), np.cos(np.deg2rad(5.0))
+                    outline = image_outline(azimuth[azimuth > -0.05], frequency) @ [[cos, -sin], [sin, cos]]
+                    supported = tuple(np.abs(outline).max(axis=0))
                 mesh = self.draw(button, reconstruction, grid_step)
                 axes = mesh.axes
                 limits = [*axes.get_xlim(), *axes.get_ylim()]
@@ -374,7 +427,7 @@ class ShownArea(WindowTestCase):
                     values = np.ma.filled((*drawn.images, *drawn.collections)[0].get_array(), np.nan)
                     np.testing.assert_allclose(np.reshape(values, mesh.native_values.shape), mesh.native_values, atol=1e-3)
                 if button == "isar_image":
-                    self.assert_blank_outside(mesh, sampling_limits(azimuth, frequency), np.ptp(azimuth))
+                    self.assert_blank_outside(mesh, image_outline(azimuth, frequency))
                 # Fit returns to this view from any other one, and the rest of the image is still there.
                 window = self.window
                 for half_width in (0.2, whole[1]):
@@ -391,11 +444,11 @@ class ShownArea(WindowTestCase):
                     self.assertTrue(np.isfinite(mesh.native_values).all())
                     self.assertNotIn("blank corners", self.window.status.currentMessage())
 
-    def assert_blank_outside(self, mesh, limits, sector):
+    def assert_blank_outside(self, mesh, outline):
         """The corners that some look does not support are blank, and only they."""
         blank = np.isnan(mesh.native_values)
         self.assertGreater(blank.mean(), 0.0)
-        np.testing.assert_array_equal(blank, ~is_supported(mesh.native_x, mesh.native_y, limits, sector).T)
+        np.testing.assert_array_equal(blank, ~is_supported(mesh.native_x, mesh.native_y, outline).T)
         self.assertIn(", except in the blank corners", self.window.status.currentMessage())
 
     def test_a_full_circle_has_no_blank_corners(self):
