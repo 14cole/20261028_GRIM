@@ -29,8 +29,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 try:
     from PySide6.QtCore import QEvent, QMimeData, QObject, QPoint, QPointF, QRect, Qt, QUrl
     from PySide6.QtGui import (
-        QDrag, QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontDatabase, QFontMetrics, QMouseEvent, QShowEvent,
-        QWheelEvent,
+        QColor, QDrag, QDragEnterEvent, QDragMoveEvent, QDropEvent, QFontDatabase, QFontMetrics, QHoverEvent,
+        QMouseEvent, QShowEvent, QWheelEvent,
     )
     from PySide6.QtTest import QTest
     from PySide6.QtWidgets import (
@@ -299,6 +299,50 @@ class Panel(unittest.TestCase):
         panel.body_turn.setText("north")
         with self.assertRaisesRegex(ValueError, "The body's turn from the mesh"):
             panel._pull_values()
+
+    def test_only_a_selected_part_is_marked(self):
+        """Not the cell at the mouse, which Windows 11 fills like a selected one where rows have two colors."""
+        from PySide6.QtWidgets import QProxyStyle, QStyle, QTableWidgetItem
+        from GRIM_Backend.assembly.panel import FeatureAssemblyPanel
+        from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+        from GRIM_Backend.ui.theme import build_qss
+
+        class Windows11(QProxyStyle):
+            def drawPrimitive(self, part, option, painter, widget=None):
+                if (part == QStyle.PrimitiveElement.PE_PanelItemViewItem and widget.alternatingRowColors()
+                        and option.state & QStyle.StateFlag.State_MouseOver):
+                    painter.fillRect(option.rect, QColor("#0078d7"))
+                else:
+                    super().drawPrimitive(part, option, painter, widget)
+
+        app = QApplication.instance() or QApplication([])
+        panel, style = FeatureAssemblyPanel(), Windows11("Fusion")
+        self.addCleanup(app.processEvents)
+        self.addCleanup(panel.deleteLater)
+        tables = {"parts": panel.parts_table, "placements": panel.problem_table,
+                  "every placement": panel.validation_qa_table}
+        for name, table in tables.items():
+            own = table.styleSheet()
+            table.setParent(None)
+            self.addCleanup(table.deleteLater)
+            table.setStyle(style)
+            table.setRowCount(2)
+            table.setItem(1, 1, QTableWidgetItem("part"))
+            table.setFixedSize(500, 200)
+            table.show()
+            place = QPointF(table.visualItemRect(table.item(1, 1)).center())
+            for theme, palette in APPLICATION_PALETTES.items():
+                with self.subTest(name, theme=theme):
+                    seen = []
+                    for sheet, at in ((own, None), (own, place), ("", place)):
+                        table.setStyleSheet(build_qss(palette) + sheet)
+                        QApplication.sendEvent(table.viewport(), QHoverEvent(
+                            QEvent.Type.HoverMove if at else QEvent.Type.HoverLeave, at or QPointF(-1, -1),
+                            at or QPointF(-1, -1), QPointF(-1, -1)))
+                        seen.append(table.viewport().grab().toImage())
+                    without, at_mouse, fault = seen
+                    self.assertEqual(at_mouse, without)
+                    self.assertNotEqual(fault, without)
 
 
 def saved_by_another_version(path, version=12):
@@ -2771,6 +2815,26 @@ class PanelGuidance(BuildFiles):
         self.click_eye("seam")
         panel.clear_all()
         self.assertEqual((self.eyes(), panel.part_eyes.hidden()), ({}, frozenset()))
+
+    def test_the_mouse_on_an_eye_selects_nothing(self):
+        """The rule for the cell at the mouse makes Qt follow the mouse in the list, and give the keyboard to an eye there."""
+        from GRIM_Backend.ui.palette import APPLICATION_PALETTES
+        from GRIM_Backend.ui.theme import build_qss
+        panel = self.panel
+        self.with_parts()
+        panel.show_part("body")
+        self.workspace.setStyleSheet(build_qss(APPLICATION_PALETTES["Dark"]))
+        self.workspace.resize(1400, 900)
+        self.workspace.show()
+        self.workspace.activateWindow()
+        self.app.processEvents()
+        self.assertTrue(self.workspace.isActiveWindow())
+        for row in range(panel.parts_table.rowCount()):
+            eye = panel.parts_table.cellWidget(row, 5)
+            QTest.mouseMove(self.workspace.windowHandle(), eye.mapTo(self.workspace, eye.rect().center()))
+            self.app.processEvents()
+            self.assertTrue(eye.underMouse())
+            self.assertEqual((panel.parts_table.marked_rows(), eye.hasFocus()), ([0], False))
 
     def loose_marks(self):
         """Where the 3-D view marks points off the surface."""
