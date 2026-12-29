@@ -299,6 +299,10 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
         if callable(apply_freddy_palette):
             apply_freddy_palette(self.application_palette)
 
+        comparison = getattr(self, "_image_comparison_dialog", None)
+        if comparison is not None:
+            comparison.apply_application_palette(self.application_palette)
+
         # Plot background/grid/text follow the application palette unless the
         # user explicitly chose an override with the three Plot Colors buttons.
         for context in getattr(self, "_plot_contexts", {}).values():

@@ -34,6 +34,8 @@ from GRIM_Backend.reports.figure_capture import PlotFigureSource
 from GRIM_Backend.reports.report import PlotSeries, PlotSpec, render_plot_png
 from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.ui.app import GrimCutWindow
+from GRIM_Backend.ui.dataset_dialogs import TimeGateDialog
+from GRIM_Backend.ui.image_comparison import open_image_comparison
 from GRIM_Backend.ui.iq_analysis import shared_and_own
 from GRIM_Backend.ui.palette import APPLICATION_PALETTES
 from GRIM_Backend.ui.sector_statistics_dialog import SectorStatisticsDialog
@@ -1307,6 +1309,50 @@ class Legends(WindowTestCase):
             render_plot_png(slide, self.folder / "plot.png", width_points=400.0, height_points=300.0)
         self.assertEqual(shown, [self.NAMES])
 
+    def test_a_band_plotted_twice_with_hold_stands_there_once(self):
+        """As a curve does. A band of other cuts is another one, also if it has the same first and last cut."""
+        window = self.window
+        controls = window._plot_controls_by_tab["plotting"]
+        controls["pbp"].setChecked(True)
+
+        def entries():
+            self.settle()
+            legend = window.plot_ax.get_legend()
+            artists = (*window.plot_ax.lines, *window.plot_ax.collections)
+            self.assertEqual(len({artist._grim_dataset_key for artist in artists if hasattr(artist, "_grim_dataset_key")}),
+                             len(legend.get_texts()))
+            self.assertLessEqual(len(window.plot_colorbars), 1)
+            return len(legend.get_texts())
+        for background in (False, True):
+            window._plot_async_threshold = 0 if background else 10**9
+            for mode, fill in (("azimuth_rect", "solid"), ("azimuth_polar", "solid"), ("frequency", "solid"),
+                               ("azimuth_rect", "heatmap_rcs"), ("azimuth_rect", "heatmap_density")):
+                with self.subTest(mode, fill=fill, background=background):
+                    window.btn_hold.setChecked(False)
+                    window.pbp_fill_mode = fill
+                    window.list_az.selectAll()
+                    window.list_freq.selectAll()
+                    self.select(0)
+                    self.click(mode)
+                    self.assertEqual(entries(), 1)
+                    window.btn_hold.setChecked(True)
+                    self.click(mode)
+                    self.assertEqual(entries(), 1)
+                    self.select(0, 1)
+                    self.click(mode)
+                    self.assertEqual(entries(), 2)
+                    self.click(mode)
+                    self.assertEqual(entries(), 2)
+                    for row in (5, 6):
+                        window.list_az.item(row).setSelected(False)
+                    self.click(mode)
+                    self.assertEqual(entries(), 4)
+                    self.click(mode)
+                    self.assertEqual(entries(), 4)
+                    window.list_az.selectAll()
+                    self.click(mode)
+                    self.assertEqual(entries(), 4)
+
     def test_every_run_has_a_dot_that_can_be_seen(self):
         self.click("phase_analysis")
         views = self.window.inline_analysis.phase_view
@@ -2243,6 +2289,34 @@ class PhaseAnalysisOptions(WindowTestCase):
                         now = step(row)
                         self.assertEqual((len(now), now[0]), (count, held[0]))
 
+    def test_the_slider_at_a_held_band_leaves_it_there(self):
+        window, bar = self.window, self.window.plot_slider
+        self.add_rising()
+        self.click("slider")
+        window._plot_controls_by_tab["plotting"]["pbp"].setChecked(True)
+
+        def bands():
+            self.assertTrue(self.wait(lambda: not getattr(window, "_ordinary_plot_pending", False)))
+            self.settle()
+            lines = [line for line in window.plot_figure.axes[0].lines if getattr(line, "_grim_dataset_key", None) is not None]
+            return tuple(dict.fromkeys((line._grim_dataset_key, to_hex(line.get_color())) for line in lines))
+        for background in (False, True):
+            window._plot_async_threshold = 0 if background else 10**9
+            for button in ("azimuth_rect", "azimuth_polar", "frequency"):
+                with self.subTest(button, background=background):
+                    window.btn_hold.setChecked(False)
+                    window.list_az.selectAll()
+                    window.list_freq.selectAll()
+                    self.choose(elevation=0)
+                    self.click(button)
+                    bar.combo_axis.setCurrentIndex(bar.combo_axis.findData("elevation"))
+                    held = bands()
+                    self.assertEqual(len(held), 1)
+                    window.btn_hold.setChecked(True)
+                    for row, count in ((1, 2), (0, 1), (2, 2), (0, 1), (3, 2)):
+                        window._on_plot_slider_moved(row)
+                        self.assertEqual((len(bands()), bands()[0]), (count, held[0]))
+
     def test_the_slider_has_colors_of_its_own(self):
         """With Hold, they are the same at every step, and no held curve has them."""
         window, bar = self.window, self.window.plot_slider
@@ -2647,6 +2721,58 @@ class Messages(WindowTestCase):
         self.window._plot_sector_stats()
         self.settle()
         self.assertIn("-180 and 180 deg are one direction", " ".join(self.window._plot_render_notes))
+
+
+class OtherFigures(WindowTestCase):
+    """The figures outside the main plot have the colors of the theme, whether something is drawn or not."""
+    def assertThemed(self, figure):
+        palette = self.window.application_palette
+        background, text = to_hex(palette["panel_bg"]), to_hex(palette["text"])
+        figure.canvas.draw()
+        self.assertEqual({to_hex(item.get_facecolor()) for item in (figure, *figure.axes)}, {background})
+        for axes in figure.axes:
+            labels = [*axes.texts, axes.title, axes.xaxis.label, axes.yaxis.label, axes.yaxis.get_offset_text(),
+                      *axes.get_xticklabels(), *axes.get_yticklabels()]
+            legend = axes.get_legend()
+            if legend is not None:
+                labels += legend.get_texts()
+                self.assertEqual(to_hex(legend.get_frame().get_facecolor()), background)
+            self.assertEqual({to_hex(label.get_color()) for label in labels if label.get_text()} - {text}, set())
+            self.assertEqual({to_hex(spine.get_edgecolor()) for spine in axes.spines.values()} - {to_hex(palette["border"])}, set())
+
+    def test_time_gate(self):
+        for name in APPLICATION_PALETTES:
+            with self.subTest(name):
+                self.window._apply_application_palette(name, persist=False)
+                dataset = RcsGrid(np.arange(3.0), [0.0], np.linspace(8.0, 12.0, 21), ["VV"], rcs=np.ones((3, 1, 21, 1), complex),
+                                  units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"})
+                dialog = TimeGateDialog(dataset, parent=self.window)
+                self.addCleanup(dialog.deleteLater)
+                self.assertThemed(dialog._figure)     # Before the first preview.
+                self.assertTrue(self.wait(lambda: dialog._axes.lines))
+                self.assertThemed(dialog._figure)
+
+    def test_images_a_and_b(self):
+        window = self.window
+        window._apply_application_palette("Dark", persist=False)
+        dialog = open_image_comparison(window)
+        self.addCleanup(dialog.close)
+        self.add(flat_dataset(10.0), "wing")
+        self.select(0)
+        window.list_az.selectAll()
+        window.list_freq.selectAll()
+        self.click("waterfall")
+        for captured, panels in (((), 1), (("a",), 3), (("a", "b"), 7)):
+            for side in captured[-1:]:
+                dialog.capture(side)
+            self.assertTrue(self.wait(lambda: len(dialog.figure.axes) == panels), len(dialog.figure.axes))
+            self.assertThemed(dialog.figure)
+            for name in (*APPLICATION_PALETTES, "Dark"):     # The window is open while the theme changes.
+                with self.subTest(name, captured=captured):
+                    window._apply_application_palette(name, persist=False)
+                    self.assertThemed(dialog.figure)
+        dialog.combo_view.setCurrentIndex(dialog.combo_view.findData("swipe"))
+        self.assertThemed(dialog.figure)
 
 
 class LargeSelections(WindowTestCase):

@@ -33,6 +33,24 @@ def build_qss(palette: Mapping[str, object]) -> str:
     return qss
 
 
+def style_figure(figure, palette: Mapping[str, object]) -> None:
+    """Give a figure outside the main plot the colors of the theme."""
+    background, text = palette["panel_bg"], palette["text"]
+    figure.set_facecolor(background)
+    for axes in figure.axes:
+        axes.set_facecolor(background)
+        axes.tick_params(colors=text)
+        for label in (axes.title, axes.xaxis.label, axes.yaxis.label, *axes.texts):
+            label.set_color(text)
+        for spine in axes.spines.values():
+            spine.set_color(palette["border"])
+        legend = axes.get_legend()
+        if legend is not None:
+            legend.get_frame().set(facecolor=background, edgecolor=palette["border"])
+            for label in legend.get_texts():
+                label.set_color(text)
+
+
 def _build_bars_qss(palette: Mapping[str, object]) -> str:
     """Rules for the bars that Qt would draw in the light or dark colors that Windows is set to."""
     return f"""

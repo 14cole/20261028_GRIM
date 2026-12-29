@@ -60,7 +60,7 @@ def operation_notes(grid, source=None):
     first = -1 if source is None else len(operation_events(source))
     recorded = (event.get("effective_parameters") for event in operation_events(grid)[first:])
     return [f"{prefix}{effective[key]}" for effective in recorded if isinstance(effective, dict)
-            for key, prefix in (("azimuth_sector", "Azimuth "), ("repeated_azimuth", ""), ("cross_pol_sign", ""),
+            for key, prefix in (("azimuth_sector", "Azimuth "), ("repeated_azimuth", ""), ("cross_pol_sign", ""), ("phase_centers", ""),
                                 ("channels_left_out", "Left out "), ("kept", "Kept "),
                                 ("turned_azimuth", "Azimuths a full turn apart were matched, such as "))
             if effective.get(key)]
@@ -265,13 +265,17 @@ def operation_effective_parameters(operation, **parameters):
         })
 
 
-def operation_remark(**parameters):
-    """Record a computed choice with whichever public operation is running."""
+def operation_remark(**parameters) -> bool:
+    """Record a computed choice with whichever public operation is running; False if it is known already."""
+    parameters = {key: _parameter(value) for key, value in parameters.items()}
     active = _ACTIVE_OPERATION.get()
-    if active:
-        active["effective_parameters"].update({
-            key: _parameter(value) for key, value in parameters.items()
-        })
+    if not active:
+        return True
+    known = active["effective_parameters"]
+    if all(key in known and known[key] == value for key, value in parameters.items()):
+        return False
+    known.update(parameters)
+    return True
 
 
 def _record(result, sources, operation, parameters, source_metadata, resolved_parameters):
