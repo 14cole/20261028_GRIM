@@ -72,7 +72,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 05:40 UTC.
+Last updated 2026-12-29 05:52 UTC.
 
 ## Submissions
 
@@ -84,7 +84,7 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 | Area | Brief | Reviewer | State |
 |---|---|---|---|
-| **Second round: UPD-105 to 189, all tabs** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/second_round.md) | Seven independent reviewers, one for each area | Running since 2026-12-29, 05:42 UTC. The orchestrator repeats every finding before it goes to the session that owns the tab. |
+| **Second round: UPD-105 to 189, all tabs** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/second_round.md) | Seven independent reviewers, one for each area | Running since 2026-12-29, 05:40 UTC. The orchestrator repeats every finding before it goes to the session that owns the tab. |
 | **Plotting, ISAR** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/plotting.md) | Codex session | All 14 findings of the [report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085933612) can be repeated ([results](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/plotting.md)). They are corrected in UPD-106 and 107 ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-106/README.md)). [Ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085987019): see the [overview](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/README.md#ideas-for-speed). |
 | **PO Solver** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/po_solver.md) | Codex session | All 14 findings of the [report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085932675) can be repeated ([results](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_solver.md)). One is no fault. The others are corrected in UPD-103 ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-102_to_104/README.md)). One small gap for unusual file names is left. [Ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8086004422): see the [overview](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/README.md#ideas-for-speed). |
 | **Assembly** | [what to look at](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/assembly.md) | Codex session | All 8 findings of the [report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085932947) can be repeated ([results](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/assembly.md)). They are corrected in UPD-104 ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-102_to_104/README.md)). [Ideas for speed](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8085972727): see the [overview](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/README.md#ideas-for-speed). |
@@ -179,17 +179,18 @@ None.
 - **FREDDY:** seven of ten recommendations: plain pages, figures that can be read, **Compute** only plots, rarely used settings under **Advanced**, no boxes around labels, one solver for Bruggeman mixes, and unused code goes (answered in the FREDDY session, 2026-12-28). This is UPD-178.
 - **Plotting:** both corrections, of the levels in ISAR images and of Mask Cut (answered in the Plotting session, 2026-12-28). These are UPD-179 and 180.
 - **PO Solver:** thin rounded edges, such as the front edges of fins and wings, count as edges, however finely they are meshed. Before that goes into `main`, a whole finned rocket is compared with a full-wave solution (answered in the orchestrator session, 2026-12-29).
+- **All tabs:** until 13:00 UTC on 2026-12-29 the tab sessions fix confirmed faults and ten small known flaws without asking each time. Faults only, nothing new in the windows (answered in the orchestrator session, 2026-12-29).
 
 ## Enrolled sessions
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | Fixing small faults: CEM Tools joins files with different phase centers, and two texts in small windows. All its earlier updates are in `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
 | PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Building: a rounding much thinner than the wavelength counts as an edge, however finely it is meshed ([what was found](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_thin_edges/README.md)). All its earlier updates are in `main`. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab. All its updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | Fixing small faults: operations on files with different phase centers say nothing, a legend with Hold, and white previews on dark themes. All its earlier updates are in `main`. |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` cc7573ce on 2026-12-29, all right but for one small flaw, which is corrected in the present `main`. |
 
 ---
