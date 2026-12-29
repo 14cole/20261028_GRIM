@@ -12,6 +12,7 @@ import numpy as np
 from scipy.signal import find_peaks
 
 from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, numbered_like
+from GRIM_Backend.datasets.phase_centers import phase_center_move, phase_center_words
 from GRIM_Backend.plotting.modes.common import axis_unit, convert_axis_values
 
 
@@ -75,7 +76,8 @@ def dataset_cut(dataset, axis="frequency", *, azimuth_index=0, elevation_index=0
         if evidence.malformed_sources:
             notes.append(f"{key}: malformed declarations in {', '.join(evidence.malformed_sources)}")
         if not values:
-            notes.append(f"{key}: unspecified")
+            moved = phase_center_words(phase_center_move(dataset)) if key == "phase_reference" else ""
+            notes.append(f"{key}: unspecified" + (f"; {moved}" if moved else ""))
         elif evidence.conflicting:
             notes.append(f"{key}: conflicting declarations {values}")
         else:

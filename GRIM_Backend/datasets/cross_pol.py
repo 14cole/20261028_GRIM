@@ -18,6 +18,7 @@ import numpy as np
 
 from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION
 from GRIM_Backend.datasets.operations import operation_remark
+from GRIM_Backend.datasets.phase_centers import record_phase_centers
 
 _CROSS_POL_LABELS = ("HV", "VH")
 _V_DOWN_BASES = frozenset({"earth v/h", "radar earth-frame v/h", "vv/hh/vh"})
@@ -313,10 +314,13 @@ def matched_inputs(grids, *, side_by_side=False) -> list[MatchedInput]:
     """Read all inputs in one V direction: the channels that all have, in the order of the first one.
 
     With ``side_by_side`` the operation places the channels itself, and every
-    input is read in its own order.
+    input is read in its own order. It also has to call ``record_phase_centers``
+    itself if samples of several inputs keep their phase in the result.
     """
 
     grids = list(grids)
+    if not side_by_side:
+        record_phase_centers(grids)
     basis, opposite = inputs_with_opposite_v(grids, side_by_side=side_by_side)
     channels = None if side_by_side else channels_to_combine(grids)
     return [MatchedInput(grid, basis if index in opposite else None, channels)

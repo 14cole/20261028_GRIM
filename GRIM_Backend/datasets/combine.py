@@ -12,6 +12,7 @@ from GRIM_Backend.datasets.result_storage import (
 )
 
 from GRIM_Backend.datasets.cross_pol import canonical_basis, matched_inputs
+from GRIM_Backend.datasets.phase_centers import phase_center_note, record_phase_centers
 from GRIM_Backend.datasets.operations import dataset_operation, operation_remark
 from GRIM_Backend.datasets.periodic_azimuth import (
     FilledLooks, azimuth_period, common_directions, in_one_turn, missing_cells, same_direction, separation, tolerance,
@@ -118,6 +119,17 @@ def _tile_target(*indices):
             return np.ix_(*indices)
         slices.append(slice(int(vector[0]), int(vector[-1]) + 1, step))
     return tuple(slices)
+
+
+_CONFLICTING = " (conflicting annotations; samples unchanged)"
+
+
+def _assumption_history(assumptions, unspecified) -> list[str]:
+    """History lines for the metadata that not all inputs declare, or declare differently."""
+    differing = sorted(key.removesuffix(_CONFLICTING) for key in assumptions if key.endswith(_CONFLICTING))
+    missing = sorted(key for key in assumptions if not key.endswith(_CONFLICTING))
+    return ([f"{unspecified}: {', '.join(missing)}"] if missing else []) + (
+        [f"The inputs declare different values of {', '.join(differing)}; samples unchanged"] if differing else [])
 
 
 def combine_datasets(
@@ -279,7 +291,7 @@ class GridCombineMixin:
                     f"input {index}={value or '<unspecified>'!r}"
                     for index, value in enumerate(values, start=1)
                 )
-                metadata_assumptions[f"{key} (conflicting annotations; samples unchanged)"] = rendered
+                metadata_assumptions[key + _CONFLICTING] = rendered
             if nonblank and len(nonblank) == len(grids) and len(normalized) == 1:
                 preserved_conventions[key] = nonblank[0]
             elif len(nonblank) != len(grids):
@@ -455,8 +467,12 @@ class GridCombineMixin:
             )
         itemsize = np.dtype(output_dtype).itemsize
         output_bytes = cell_count * itemsize * 2
+        # With different phase centers, which input gave the phase of each cell.
+        # The coherent mean takes it from all of them.
+        differing_centers = bool(phase_center_note(sources))
+        track_phase = differing_centers and policy != "coherent-mean"
         state_bytes = cell_count * (
-            np.dtype(np.uint32).itemsize + np.dtype(np.bool_).itemsize
+            np.dtype(np.uint32).itemsize * (2 if track_phase else 1) + np.dtype(np.bool_).itemsize
         )
         merge_block_cells = min(cell_count, _JOIN_MERGE_BLOCK_CELLS)
         merge_scratch_bytes = merge_block_cells * (12 * itemsize + 64)
@@ -474,6 +490,7 @@ class GridCombineMixin:
         stitched_phase = allocate_result(shape, output_dtype, fill=np.nan)
         contributor_counts = allocate_result(shape, np.uint32, fill=0)
         conflict_flags = allocate_result(shape, bool, fill=False)
+        phase_source = allocate_result(shape, np.uint32, fill=0) if track_phase else None
 
         mapped_indices = []
         for grid, own_azimuths in zip(grids, azimuths):
@@ -508,9 +525,9 @@ class GridCombineMixin:
                     )
             mapped_indices.append(indices)
 
-        for item, indices, (field_reader, _dtype, authoritative) in zip(
+        for input_index, (item, indices, (field_reader, _dtype, authoritative)) in enumerate(zip(
             inputs, mapped_indices, field_readers
-        ):
+        ), start=1):
             az_idx, el_idx, f_idx, p_idx = indices
             pol_block = max(1, min(len(p_idx), _JOIN_MERGE_BLOCK_CELLS))
             freq_block = max(
@@ -725,6 +742,15 @@ class GridCombineMixin:
                                     repeated_contribution
                                 ]
 
+                            if phase_source is not None:
+                                source_block = phase_source[target]
+                                source_block[first_contribution] = input_index
+                                if policy == "priority-last":
+                                    source_block[valid] = input_index
+                                elif policy == "power-mean":
+                                    source_block[repeated_contribution] = 0
+                                phase_source[target] = source_block
+
                             count_block[valid] += np.uint32(1)
                             stitched_power[target] = existing_power
                             stitched_phase[target] = existing_phase
@@ -790,6 +816,12 @@ class GridCombineMixin:
                     max_contributors, int(np.max(counts_block))
                 )
         equal_count = int(overlap_count - conflict_count)
+        phase_center_inputs = list(range(1, len(sources) + 1)) if differing_centers else []
+        if phase_source is not None:
+            given = set()
+            for source_block, phase_block in zip(phase_source, stitched_phase):
+                given.update(np.unique(source_block[np.isfinite(phase_block)]).tolist())
+            phase_center_inputs = sorted(given - {0})
         report = {
             "schema": "grim.stitch-report.v1",
             "policy": policy,
@@ -808,6 +840,8 @@ class GridCombineMixin:
                 coherent_missing_phase_count
             ),
             "metadata_assumptions": metadata_assumptions,
+            # The inputs whose phase is in the output, if they have different phase centers.
+            "phase_center_inputs": phase_center_inputs,
             "tolerance": float(tolerance),
             "estimated_peak_bytes": int(estimated_peak_bytes),
             "count_semantics": (
@@ -839,7 +873,8 @@ class GridCombineMixin:
         else:
             base_history = str(ref.history or "").strip()
             output_extra = scalar_convention_extra()
-        translation = ref._shared_phase_center_translation(grids)
+        phase_centers = [sources[number - 1] for number in phase_center_inputs]
+        translation = (phase_centers or [ref])[0]._shared_phase_center_translation(phase_centers or grids)
         if translation is not None:
             output_extra["phase_center_translation_json"] = translation
         output_extra.update(ref._shared_range_law(grids))
@@ -865,12 +900,8 @@ class GridCombineMixin:
         history = (
             f"{base_history}\n{history_entry}" if base_history else history_entry
         )
-        if metadata_assumptions:
-            assumption_entry = (
-                "Overlap merge retained unspecified metadata: "
-                + ", ".join(sorted(metadata_assumptions))
-            )
-            history = f"{history}\n{assumption_entry}"
+        history = "\n".join([history, *_assumption_history(
+            metadata_assumptions, "Overlap merge retained unspecified metadata")])
         provenance = dict(report)
         provenance.update(
             {
@@ -904,6 +935,7 @@ class GridCombineMixin:
         )
         for grid, own_azimuths in zip(sources, azimuths):
             grid._remark_turned_azimuths(grid.azimuths, own_azimuths)
+        record_phase_centers(phase_centers, [f"input {number}" for number in phase_center_inputs])
         if bool(return_report):
             return stitched, report
         return stitched
@@ -925,6 +957,7 @@ class GridCombineMixin:
         grids = cls._ensure_grids(grids)
         if overlap not in {"error", "first", "last"}:
             raise ValueError("overlap must be 'error', 'first', or 'last'")
+        record_phase_centers(grids)
         period, turn_tol, numbered = _one_numbering(grids, tol)
         if numbered is not None:
             try:
@@ -1067,7 +1100,7 @@ class GridCombineMixin:
                     for index, value in enumerate(declared, start=1)
                 )
                 if key in {"phase_reference", "time_convention", "polarization_basis", "amplitude_convention", "complex_field_domain", "feature_provenance_json", "amplitude_version", "assembly_response_role"}:
-                    metadata_assumptions[f"{key} (conflicting annotations; samples unchanged)"] = rendered
+                    metadata_assumptions[key + _CONFLICTING] = rendered
                 else:
                     raise ValueError(
                         f"cannot join grids with different explicit {label}: {rendered}"
@@ -1162,12 +1195,8 @@ class GridCombineMixin:
                 )
             output_extra.update(output_extra_items)
             history = str(ref.history or "").strip()
-            if metadata_assumptions:
-                note = (
-                    "Join allowed one-sided metadata as unspecified: "
-                    + ", ".join(sorted(metadata_assumptions))
-                )
-                history = f"{history}\n{note}" if history else note
+            history = "\n".join(filter(None, [history, *_assumption_history(
+                metadata_assumptions, "Join allowed one-sided metadata as unspecified")]))
             return cls(
                 az_union,
                 el_union,

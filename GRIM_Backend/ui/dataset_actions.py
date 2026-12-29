@@ -52,6 +52,7 @@ from GRIM_Backend.datasets.constants import C0
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.cross_pol import cross_pol_sign_notes, left_out_channels
 from GRIM_Backend.datasets.operations import operation_notes, operation_recorded_here
+from GRIM_Backend.datasets.phase_centers import phase_center_note
 from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, in_interval, numbered_like
 from GRIM_Backend.io.loaders import (
     SUPPORTED_EXTENSIONS,
@@ -343,12 +344,20 @@ def _cross_pol_note(datasets, *, side_by_side=False) -> str:
                    for note in cross_pol_sign_notes(grids, names, side_by_side=side_by_side))
 
 
+def _phase_center_note(datasets) -> str:
+    """A sentence for the status line when Phase Center moved only some of the combined files, or not alike."""
+
+    note = phase_center_note([grid for _name, grid in datasets], [f"'{name}'" for name, _grid in datasets])
+    return f" {note[0].upper()}{note[1:]}." if note else ""
+
+
 def _combination_note(datasets, *, coherent=True) -> str:
     """Sentences for the status line about datasets that were combined channel by channel."""
 
     names, grids = zip(*datasets)
     left_out = left_out_channels(grids, [f"'{name}'" for name in names])
-    return (f" Left out {left_out}." if left_out else "") + (_cross_pol_note(datasets) if coherent else "")
+    return (f" Left out {left_out}." if left_out else "") + (
+        _cross_pol_note(datasets) + _phase_center_note(datasets) if coherent else "")
 
 
 def _turned_azimuth_note(dataset) -> str:
@@ -2521,7 +2530,7 @@ class DatasetOpsMixin:
             if not self._try_start_background_job("Dataset join", worker):
                 return
             self._pending_join_names = names
-            self._pending_join_note = _cross_pol_note(datasets, side_by_side=True)
+            self._pending_join_note = _cross_pol_note(datasets, side_by_side=True) + _phase_center_note(datasets)
             self._pending_join_references = self._python_input_references(datasets)
             self._pending_join_tolerance = tolerance
             self.status.showMessage(f"Join... 0/{len(grids)}")
@@ -2578,6 +2587,7 @@ class DatasetOpsMixin:
                     comment=f"Merge {len(datasets)} overlapping datasets using {policy}",
                 )
             note = _cross_pol_note(datasets, side_by_side=True) + _turned_azimuth_note(stitched)
+            note += _phase_center_note([datasets[number - 1] for number in report["phase_center_inputs"]])
             self.status.showMessage(
                 f"Overlap merge created 1 dataset from {len(datasets)} operands{'.' if note else ';'}{note} "
                 f"{overlap:,} overlap cell(s), {conflicting:,} conflict(s) "

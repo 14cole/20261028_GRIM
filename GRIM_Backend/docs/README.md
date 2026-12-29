@@ -388,8 +388,9 @@ bounding that dataset's selected cuts. To plot percentile datasets, first use
 then select those results and enable PBP. PBP does not calculate an additional
 percentile. Bands follow the normal plot color sequence
 (blue first) with transparent fills. With Hold enabled, each Plot adds new
-bands in the next colors and preserves the existing bands, including repeat
-plots of the same dataset. Turn off Hold or Clear to start again. Each band
+bands in the next colors and preserves the existing bands. A band of the same
+dataset, polarization and cuts replaces the one that is there, as with curves.
+Turn off Hold or Clear to start again. Each band
 has its own legend entry and can be removed independently. Heatmap fills
 remain available for a single band in the PBP Fill Mode menu.
 
@@ -1019,6 +1020,15 @@ and HV are never changed. A file without a declared basis, such as an imported C
 or Xpatch file, is never changed either: beside a conic file the status line asks
 you to check the sign of its VH/HV. This also applies to SENTRi data saved as
 `.grim` before GRIM recorded the basis; import the SENTRi table again to correct it.
+
+A field that **Phase Center** moved adds up with an unmoved one at another phase.
+**Coherent +**, **−** and **÷**, **Support Ref -**, Join and Merge therefore name in
+the status line which files were moved, by how much, and which were not. So does
+**Range Cal** when the DUT and the measured calibration differ. The samples stay as
+they are, because a move can also bring two files to one origin. Files that were
+moved alike, powers, and a merge that takes the phase from only one of them need no
+such check. The result's history records it, and a script gets the same words as a
+warning.
 
 Files also store their channels in different orders, such as VV, HH, VH, HV and
 VV, HV, VH, HH. **Coherent +**, **−** and **÷**, **Support Ref -**, **Incoherent +**

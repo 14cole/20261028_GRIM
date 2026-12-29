@@ -122,9 +122,7 @@ def render(self) -> None:
             if not np.any(np.isfinite(display) | ((bands is not None) & np.isneginf(display))):
                 continue
             if bands is not None:
-                bands.update(dataset, display, polarization=(
-                    dataset.polarizations[selection[3][0]]
-                ))
+                bands.update(dataset, display, selection)
                 rendered += 1
             elif rendered < common.MAX_LINE_SERIES:
                 self._plot_bounded_line(self.plot_ax, x_values, display, label=label,

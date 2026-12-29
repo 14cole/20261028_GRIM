@@ -17,6 +17,7 @@ from GRIM_Backend.plotting.image_analysis import (records_from_figure, compare_r
     summarize_roi, image_display, comparison_display, comparison_advisories)
 from GRIM_Backend.execution.plot_jobs import PlotJobRunner
 from GRIM_Backend.plotting.modes.common import coordinate_edges, decimate_line
+from GRIM_Backend.ui.theme import style_figure
 
 
 class ImageComparisonDialog(QDialog):
@@ -48,10 +49,7 @@ class ImageComparisonDialog(QDialog):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(controls)
-        palette = getattr(owner,"application_palette",{})
-        background = palette.get("panel_bg", "#ffffff")
-        foreground = palette.get("text", "#111111")
-        scroll.setStyleSheet(f"QScrollArea, QScrollArea > QWidget > QWidget {{ background-color: {background}; color: {foreground}; }} QLabel,QCheckBox {{ color: {foreground}; }}")
+        self._scroll = scroll
         scroll.setMaximumHeight(240)
         scroll.setMinimumHeight(140)
         outer.addWidget(scroll)
@@ -120,6 +118,7 @@ class ImageComparisonDialog(QDialog):
         self.combo_view.currentIndexChanged.connect(self._view_changed)
         self.swipe.valueChanged.connect(self._update_primary)
         self.check_roi.toggled.connect(self._roi_toggled)
+        self.apply_application_palette(getattr(owner, "application_palette", {}))
         self.refresh_sources()
         if self.combo_source.count():
             self.capture("a")
@@ -131,6 +130,13 @@ class ImageComparisonDialog(QDialog):
             self.capture("b")
         if self.a is None and self.b is None:
             self.render()
+
+    def apply_application_palette(self, palette):
+        self._palette = {"panel_bg": "#ffffff", "text": "#111111", "border": "#111111", **palette}
+        background, foreground = self._palette["panel_bg"], self._palette["text"]
+        self._scroll.setStyleSheet(f"QScrollArea, QScrollArea > QWidget > QWidget {{ background-color: {background}; color: {foreground}; }} QLabel,QCheckBox {{ color: {foreground}; }}")
+        style_figure(self.figure, self._palette)
+        self.canvas.draw_idle()
 
     def refresh_sources(self):
         index = self.combo_source.currentIndex()
@@ -289,6 +295,7 @@ class ImageComparisonDialog(QDialog):
                 if prepared.get("comparison_error"):
                     self.advisory.setText(f"Quantitative difference unavailable: {prepared['comparison_error']}\n" + " · ".join(comparison_advisories(a, b)))
                     self.summary.setText("Separate native axes/scales are shown until an explicit comparison policy is selected.")
+            style_figure(self.figure, self._palette)
             self.canvas.draw_idle()
 
         cells = sum(np.size(record.values) for record in (a, b) if record is not None)
