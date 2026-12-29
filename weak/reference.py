@@ -64,7 +64,7 @@ def grid(a,b,n):
     t,w = roots_legendre(n)
     return a+(b-a)*(1+t)/2, w*(b-a)/2
 
-def disk(a, n=9, m_extra=10, xmax=550, gauss=12):
+def disk(a, n=9, m_extra=10, xmax=550, gauss=12, theta=THETA):
     """Independent spectral disk EFIE in circular components. See DERIVATION.md."""
     h = K*a
     mmax = int(np.ceil(h))+m_extra
@@ -88,8 +88,8 @@ def disk(a, n=9, m_extra=10, xmax=550, gauss=12):
         return (J*w)@J.T + np.diag(scale*np.pi/(2*(2*ell+1)))
     R = matrix(wr,-.5j/h)
     T = matrix(wtang,.5j*h)
-    far = spherical_jn(ell[:,None],h*np.sin(THETA))
-    answer = np.zeros((2,len(THETA)),complex)
+    far = spherical_jn(ell[:,None],h*np.sin(theta))
+    answer = np.zeros((2,len(theta)),complex)
     for m in range(mmax+1):
         low = abs(m-1)
         l = np.r_[low+2*np.arange(n),m+1+2*np.arange(n)]
@@ -105,7 +105,7 @@ def disk(a, n=9, m_extra=10, xmax=550, gauss=12):
             v = radial[i]-charge[i-1]/(2*i-1) if i>low else radial[i]
             charge[i+1] = v*(2*i+3)
         A = charge.T@R@charge+tang.T@T@tang
-        for pol,proj in enumerate([np.cos(THETA)*(radial.T@far),tang.T@far]):
+        for pol,proj in enumerate([np.cos(theta)*(radial.T@far),tang.T@far]):
             term = np.sum(proj*np.linalg.solve(A,proj),axis=0)
             answer[pol] += (1 if m==0 else 2)*(-1)**(m+1)*term
     return -.5j*h*a*answer

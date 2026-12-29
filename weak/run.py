@@ -27,7 +27,7 @@ def solve(case,units='meters',n=None):
         if isinstance(root,dict):
             if name in root and root[name] is not None: yield float(root[name])
             for k,v in root.items():
-                if k!='estimated_published_error':
+                if k not in ('estimated_published_error','limits','thresholds','policy'):
                     yield from collect(v,name)
         elif isinstance(root,list):
             for row in root: yield from collect(row,name)
