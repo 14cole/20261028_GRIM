@@ -16,7 +16,7 @@ def candidates():
         for fn in ast.walk(tree):
             if not isinstance(fn,ast.FunctionDef):continue
             for node in ast.walk(fn):
-                if node.end_lineno is None or node.lineno!=node.end_lineno:continue
+                if getattr(node,'end_lineno',None) is None or node.lineno!=node.end_lineno:continue
                 s=lines[node.lineno-1].encode()
                 a,b=node.col_offset,node.end_col_offset
                 old=s[a:b].decode()
@@ -68,7 +68,7 @@ def baseline():
             print(json.dumps(dict(name=t.id(),seconds=time.monotonic()-start,ok=r.wasSuccessful() and not r.skipped,
                 reason=str(r.errors+r.failures+r.skipped)[:500],lines=sorted(covered))),flush=True)
 def select():
-    base=[json.loads(s) for s in (here/'base.jsonl').read_text().splitlines()]
+    base=[json.loads(s) for s in (here/'frozen.jsonl').read_text().splitlines()]
     hits={}
     for t in sorted(base,key=lambda r:r['seconds']):
         if t['ok'] and t['seconds']<=2:
