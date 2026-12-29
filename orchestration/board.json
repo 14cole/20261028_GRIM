@@ -3138,11 +3138,14 @@
       "title": "PO Solver: \"Solve the round body with GHOST\" takes all of a body that is drawn as several solids",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "db234b34ec256f1929badc563c8cfc480c207679",
-      "state": "Changes requested",
-      "next": "Solids that share points at their joint are still missed, a hollow body even without a word (see the review)",
-      "comment": 8185959447,
+      "state": "In review",
+      "next": "The correction is in. Checks, after UPD-217",
+      "comment": 8187440882,
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
-      "alone": true
+      "alone": true,
+      "plus": [
+        "0611442e2fda484ac4cb422ed112e49e0267c630"
+      ]
     },
     {
       "id": "UPD-217",
@@ -3151,8 +3154,8 @@
       "title": "PO Solver: long bodies are checked for shadows at as many points as the limit allows",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "716cfdda0a0c98b1b869d9766a851fdf1132bfca",
-      "state": "In review",
-      "next": "Right. Complete tests of both together, on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8186161666,
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
       "alone": true
@@ -3164,8 +3167,8 @@
       "title": "ISAR: positions rounded in the file are read as the even sweep they came from",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "815cf67f15b1bb5036d138e72569254b7173ef27",
-      "state": "Changes requested",
-      "next": "Short exact sweeps with two or three looks missing are read as rounded (see the review)",
+      "state": "In review",
+      "next": "The correction is in. Checks",
       "comment": 8186226205,
       "base": "eedc8b50225f8a888123b07036880681540c3b1b"
     },
@@ -3176,8 +3179,8 @@
       "title": "Range Cal reads the time convention as the other tools do",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "1320cf6f7e11ccc949f08db43aa167562c38bc60",
-      "state": "In review",
-      "next": "Right. Complete tests of both together, on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge",
       "comment": 8186278917,
       "base": "815cf67f15b1bb5036d138e72569254b7173ef27",
       "alone": true
@@ -3536,7 +3539,8 @@
     8185959447,
     8186161666,
     8186226205,
-    8186278917
+    8186278917,
+    8187440882
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
