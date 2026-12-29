@@ -1,0 +1,67 @@
+{
+  "sphere": {
+    "faces": 960,
+    "zero_vs_bare": {
+      "complex_samples": 72072,
+      "not_identical": 39673,
+      "max_absolute": 6.938893903907228e-18,
+      "above_1e_minus_12": 0,
+      "worst_index": [
+        2,
+        331,
+        1
+      ]
+    },
+    "one_vs_three_calls": {
+      "complex_samples": 72072,
+      "not_identical": 0,
+      "max_absolute": 0.0,
+      "above_1e_minus_12": 0,
+      "worst_index": null
+    }
+  },
+  "cube": {
+    "faces": 12,
+    "zero_vs_bare": {
+      "complex_samples": 72072,
+      "not_identical": 35349,
+      "max_absolute": 1.5515838457795457e-17,
+      "above_1e_minus_12": 0,
+      "worst_index": [
+        12,
+        975,
+        0
+      ]
+    },
+    "one_vs_three_calls": {
+      "complex_samples": 72072,
+      "not_identical": 0,
+      "max_absolute": 0.0,
+      "above_1e_minus_12": 0,
+      "worst_index": null
+    }
+  },
+  "reference_check_max_dB": 1.0658141036401503e-14,
+  "3dB": {
+    "VV": {
+      "total": 24024,
+      "miss": 6856,
+      "max_signed_dB": 7.198832526804271,
+      "az": 30.0,
+      "GHz": 3.331,
+      "peak_depth_dB": 11.078873303818348,
+      "reference": -32.51976044044966,
+      "level": -25.320927913645388
+    },
+    "HH": {
+      "total": 24024,
+      "miss": 6856,
+      "max_signed_dB": 7.198832526804271,
+      "az": 30.0,
+      "GHz": 3.331,
+      "peak_depth_dB": 11.078873303818348,
+      "reference": -32.51976044044966,
+      "level": -25.320927913645388
+    }
+  }
+}
