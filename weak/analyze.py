@@ -6,12 +6,13 @@ from matplotlib import pyplot as plt
 CASES = json.load(open("cases.json"))
 def db(x):
     return 20*np.log10(np.maximum(1e-300,x))
-def analyze():
+def analyze(limit=200):
     records = []
     rows = []
     refused = []
     for case in CASES:
         i = case['id']
+        if i>=limit: break
         f = pathlib.Path('out/%03d.npz'%i)
         if not f.exists(): continue
         d = np.load(f)
@@ -84,6 +85,8 @@ def report(records,rows,refused):
 
 def plot(records):
     i,disk,n,pol,t,d,e,p,c,m,q,s = records.T
+    targeted = [json.loads(line) for line in open('nulls.jsonl')]
+    targeted = [x['worst'] for x in targeted if x['n']==0 and x['units']=='meters']
     fig,ax = plt.subplots(2,2,figsize=(10.5,7),sharey=True,sharex=True,layout='constrained')
     for r in range(2):
         for j in range(2):
@@ -93,19 +96,25 @@ def plot(records):
                 keep=(disk==r)&(pol==j)&(n==count)
                 a.scatter(d[keep],np.maximum(abs(e[keep]),1e-6),s=3,color=col,alpha=.5,
                     linewidths=0,label='N = %d'%count,rasterized=True)
+            if r==j==1:
+                a.scatter([x['depth'] for x in targeted],[abs(x['error_db']) for x in targeted],
+                        color='#831548',marker='*',s=75,label='Targeted default worst',zorder=5)
+                a.text(.97,.12, '★  Worst HH error per targeted disk, N = 0',
+                       transform=a.transAxes,color='#831548',ha='right',fontsize=8)
             a.axhline(3,ls='--',color='#a00c36',lw=1.3)
             a.axvline(30,ls=':',color='#53575c',lw=1.1)
             a.set_yscale('log')
             a.set_xlim(0,max(100,np.max(d)+1))
-            a.set_ylim(8e-7,max(10,1.5*np.max(abs(e))))
+            a.set_ylim(8e-7,max(65,1.5*np.max(abs(e))))
             a.grid(True,which='major',alpha=.16)
             if j==0:a.set_ylabel('Absolute error (dB)')
             if r==1:a.set_xlabel('dB below reference peak')
-            if r==0 and j==1:a.legend(loc='upper right',markerscale=3,ncols=2,frameon=False)
-    fig.suptitle('Certified PEC patterns at 1 GHz   ·   %d bodies   ·   %s retained samples\n'%(len(set(i)),format(len(d),','))+
+            if r==0 and j==1:a.legend(loc='center right',markerscale=3,ncols=1,frameon=False)
+    fig.suptitle('Certified PEC patterns at 1 GHz   ·   %d random bodies   ·   %s retained samples\n'%(len(set(i)),format(len(d),','))+
                 'Dashed line marks 3 dB. Dotted line marks 30 dB below peak. Errors below 0.000001 dB are clipped.',fontsize=12)
     fig.savefig('error.png',dpi=175)
 if __name__=='__main__':
-    records,rows,refused=analyze()
+    import sys
+    records,rows,refused=analyze(*map(int,sys.argv[1:]))
     report(records,rows,refused)
     plot(records)
