@@ -1,0 +1,13 @@
+# UPD-213, ISAR: a sweep whose step changes beside 0/360 or 180/-180 degrees stays one aperture
+
+Commit 4ac55618088b1e4b43b754396e2b5da36ae85dc1, on top of UPD-210. Reviewed with UPD-212 on `main` 2291f6ef (tree 63c376d58ede2d757a172c9413df02602bae335e). An older fault, found by the Plotting session and repeated here on 2026-12-29.
+
+GRIM looked for gaps on the stored azimuths and joined the sectors at the seam afterwards, so a step beside the seam was not compared with those on its other side. Now a turn starts at its widest gap, wherever the seam lies.
+
+| Check | before | with UPD-213 |
+| --- | --- | --- |
+| [Random sweeps across the seam against the same ones turned away from it](../../cross_review/results/third_round/scripts/isar_step_change_at_seam.py) | 947 of 28,597 got other sectors (seed 1) | 0 of 50,345 (seed 2) |
+| [Sectors, centers and Composite looks of 3,000 random sweeps](same_sectors.py): sectors, circles, circles with both ends stored, with a finer part, with a second pass, sweeps longer than a turn, single looks at the seam (seed 2) | | the same but for circles: with a second pass the looks of Composite now run on through the seam, and with a finer part beside the seam they have no center any more, as every other circle |
+| [Random sweeps with pictures and Mask Cut](../../cross_review/results/second_round/scripts/isar_steps_random.py), seed 9, 76 sweeps | | the same as before |
+
+**Result:** right.
