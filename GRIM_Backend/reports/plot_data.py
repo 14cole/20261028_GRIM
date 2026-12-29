@@ -22,6 +22,7 @@ import numpy as np
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.periodic_azimuth import (
     azimuth_period, count_once, distinct_directions, repeat_note, repeated_directions)
+from GRIM_Backend.plotting.modes.common import numbered_axis, selection_breaks
 from GRIM_Backend.plotting.sweep_analysis import reduce_power
 from GRIM_Backend.reports.report import PlotSeries, PlotSpec
 
@@ -93,6 +94,8 @@ class PlotAvailability:
     phase_reason: str
     # For each dataset, all its frequencies and the rows of the common values.
     stored_frequencies: tuple[np.ndarray, ...] = field(repr=False, compare=False)
+    # Azimuths have the numbers of the first dataset, as in Plotting: 350 for a stored -10.
+    numbered_azimuths: tuple[np.ndarray, ...] = field(repr=False, compare=False)
     frequency_rows: tuple[np.ndarray, ...] = field(repr=False, compare=False)
     azimuth_rows: tuple[np.ndarray, ...] = field(repr=False, compare=False)
     frequency_tolerance: float
@@ -511,8 +514,9 @@ def get_plot_availability(
     frequencies, frequency_rows = _common_values(stored_frequencies, frequency_tolerance)
     azimuth_unit = _angle_unit(reference, "azimuth")
     azimuth_tolerance = float(_convert_angles([tol], "rad", azimuth_unit)[0])
-    stored_azimuths = [np.asarray(item.grid.azimuths, dtype=float).reshape(-1) for item in selected]
-    azimuths, azimuth_rows = _common_values(stored_azimuths, azimuth_tolerance)
+    numbered_azimuths = [numbered_axis(reference, item.grid, "azimuth") for item in selected]
+    azimuths, azimuth_rows = _common_values(
+        _with_one_seam(numbered_azimuths, azimuth_period(reference), azimuth_tolerance), azimuth_tolerance)
     return PlotAvailability(
         azimuths=azimuths,
         elevations=_numeric_intersection([item.grid.elevations for item in selected], tol),
@@ -526,6 +530,7 @@ def get_plot_availability(
         phase_reference=phase_reference,
         phase_reason=phase_reason,
         stored_frequencies=tuple(stored_frequencies),
+        numbered_azimuths=tuple(numbered_azimuths),
         frequency_rows=frequency_rows,
         azimuth_rows=azimuth_rows,
         frequency_tolerance=frequency_tolerance,
@@ -612,6 +617,24 @@ def _series_y(
     return result
 
 
+def _numbered_sweep(reference: RcsGrid, grid: RcsGrid, numbered: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Return the rows of an azimuth sweep in drawing order, and where its line breaks.
+
+    With the numbers of the first dataset, a sector across the seam can come in two
+    pieces. If a file repeats its first direction at its end, only one of the two
+    looks can have that number. The other one would lie apart and is left out.
+    """
+
+    order = np.argsort(numbered, kind="stable")
+    if np.allclose(numbered, np.asarray(grid.azimuths, dtype=float), rtol=0.0, atol=1.0):   # no whole turns
+        return order, np.empty(0, dtype=int)
+    inside = (numbered >= np.min(reference.azimuths)) & (numbered <= np.max(reference.azimuths))
+    repeats, firsts = repeated_directions(grid.azimuths, azimuth_period(grid))
+    apart = np.r_[repeats[inside[firsts] & ~inside[repeats]], firsts[inside[repeats] & ~inside[firsts]]]
+    order = order[~np.isin(order, apart)]
+    return order, selection_breaks(reference, grid, "azimuth", order, ())
+
+
 def build_azimuth_specs(
     datasets: Sequence[NamedGrid | tuple[str, RcsGrid]],
     *,
@@ -687,12 +710,13 @@ def build_azimuth_specs(
             int,
             dict[str, int],
             np.ndarray,
+            np.ndarray,
             tuple[float, ...],
             np.ndarray,
             np.ndarray,
         ]
     ] = []
-    for dataset, frequency_indices in zip(selected, frequency_rows):
+    for dataset, numbered, frequency_indices in zip(selected, availability.numbered_azimuths, frequency_rows):
         grid = dataset.grid
         elevation_index = _exact_index(
             grid.elevations,
@@ -711,8 +735,11 @@ def build_azimuth_specs(
             )
             for requested in requested_polarizations
         }
-        order = np.argsort(np.asarray(grid.azimuths, dtype=float), kind="stable")
-        native_x = np.asarray(grid.azimuths, dtype=float)[order]
+        if plot_kind == "azimuth_polar":    # A circle needs no common numbers.
+            numbered = np.asarray(grid.azimuths, dtype=float)
+        order, breaks = _numbered_sweep(reference, grid, numbered)
+        native_x = numbered[order]
+        native_x = np.insert(native_x, breaks, native_x[breaks - 1])
         x_values = tuple(
             float(value)
             for value in _convert_angles(native_x, native_angle_unit, target_angle_unit)
@@ -724,6 +751,7 @@ def build_azimuth_specs(
                 elevation_index,
                 polarization_indices,
                 order,
+                breaks,
                 x_values,
                 source,
                 frequency_indices,
@@ -744,6 +772,7 @@ def build_azimuth_specs(
                 elevation_index,
                 polarization_indices,
                 order,
+                breaks,
                 x_values,
                 source,
                 frequency_indices,
@@ -759,12 +788,12 @@ def build_azimuth_specs(
                     ],
                     dtype=float,
                 )[order]
-                y = _series_y(
+                y = np.insert(_series_y(
                     dataset,
                     raw_y,
                     quantity=plot_quantity,
                     frequency_values=float(grid.frequencies[frequency_index]),
-                )
+                ), breaks, np.nan)
                 series.append(
                     PlotSeries(
                         x=x_values,
@@ -1055,6 +1084,23 @@ def _common_azimuths_in_band(
             "selected dataset; band selection does not interpolate angles."
         )
     return tuple(float(value) for value in selected)
+
+
+def _with_one_seam(axes: Sequence[np.ndarray], period: float, tol: float) -> Sequence[np.ndarray]:
+    """Return numbered azimuths in which every file has the same number at the seam.
+
+    A closed first file has two, such as -180 and 180, and a file with a single
+    look there can have either. The files would otherwise not share that direction.
+    """
+
+    if not axes[0].size:
+        return axes
+    end = np.max(axes[0])
+    at_start, at_end = ([np.abs(axis - value) <= tol for axis in axes] for value in (end - period, end))
+    if all(map(np.any, at_start)) or all(map(np.any, at_end)):
+        return axes
+    return [axis if start.any() else np.where(stop, axis - period, axis)
+            for axis, start, stop in zip(axes, at_start, at_end)]
 
 
 def _rows_in_band(

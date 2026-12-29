@@ -57,26 +57,19 @@ class CoverageTests(unittest.TestCase):
         # -180 and 180 are one direction, so the full circle has 360.
         self.assertIn(f"{360 - used} of 360 from 'D0'", text)
         self.assertIn(f"{len(fine) - used} of {len(fine)} from 'D1'", text)
-        self.assertNotIn("Wrap", text)
 
     def test_partial_sweep_is_reported_with_its_gap(self):
         text = self.warning(dataset(FULL), dataset(REAR))
         self.assertIn("179 of 360 from 'D0'", text)
         self.assertNotIn("'D1'", text)
-        self.assertNotIn("Wrap", text)
         self.assertEqual(panel("exceedance", dataset(FULL), dataset(REAR)).note,
                          "181 common azimuths, -180 to -90 and 90 to 180 deg.")
-
-    def test_wrap_is_suggested_only_when_it_recovers_directions(self):
-        text = self.warning(dataset(FULL), dataset(np.arange(361.0)))
-        self.assertIn("only the 181 azimuths", text)
-        self.assertIn("179 of 360 from 'D0', 179 of 360 from 'D1'", text)
-        self.assertIn("Apply Wrap in the Plotting tab first to use 360.", text)
 
     def test_nothing_is_reported_when_nothing_is_left_out(self):
         self.assertEqual(self.warning(dataset(FULL), dataset(FULL)), "")
         self.assertEqual(self.warning(dataset(FULL), dataset(FULL[1:])), "")
         self.assertEqual(self.warning(dataset(REAR)), "")
+        self.assertEqual(self.warning(dataset(FULL), dataset(np.arange(361.0))), "")
 
     def test_radian_axes_count_the_same(self):
         text = self.warning(dataset(np.deg2rad(FULL), unit="rad"), dataset(np.deg2rad(REAR), unit="rad"))
@@ -337,8 +330,95 @@ class NoteLayoutTests(unittest.TestCase):
                 self.assertFalse(any(label.overlaps(tick) for tick in ticks), (label, ticks))
 
 
+class NumberedAzimuthTests(unittest.TestCase):
+    """All files are drawn with the azimuth numbers of the first one, as in Plotting."""
+
+    sweeps = {"0 to 350": np.arange(0.0, 360.0, 10.0), "0 to 360": np.arange(0.0, 361.0, 10.0),
+              "-180 to 170": np.arange(-180.0, 180.0, 10.0), "-180 to 180": np.arange(-180.0, 181.0, 10.0)}
+
+    @staticmethod
+    def level(degrees):
+        """A different level for every direction."""
+        return -40.0 + np.mod(np.round(degrees), 360.0) / 12.0
+
+    def grids(self, unit, *axes):
+        return [(f"D{index}", dataset(np.radians(axis) if unit == "rad" else axis, 10 ** (self.level(axis) / 10), unit=unit))
+                for index, axis in enumerate(axes)]
+
+    def curves(self, unit, *axes, kind="azimuth_rect"):
+        plot, = build_azimuth_specs(self.grids(unit, *axes), frequencies=[10.0], elevation=0.0, polarization="VV", kind=kind)
+        for series in plot.series:
+            x, y = np.asarray(series.x), np.asarray(series.y)
+            np.testing.assert_allclose(y[np.isfinite(y)], self.level(x[np.isfinite(y)]), atol=1e-4)
+        return [[round(x) if np.isfinite(y) else None for x, y in zip(series.x, series.y)] for series in plot.series]
+
+    def test_the_same_circle_gives_the_same_curve(self):
+        for unit in ("deg", "rad"):
+            for first, axis in self.sweeps.items():
+                for second, other in self.sweeps.items():
+                    with self.subTest(unit=unit, first=first, second=second):
+                        one, two = self.curves(unit, axis, other)
+                        self.assertEqual(one, axis.astype(int).tolist())
+                        if axis[0] == other[0]:
+                            self.assertEqual(two, other.astype(int).tolist())
+                        else:       # A look at the seam has one of its two numbers, and no other look has it.
+                            self.assertNotIn(None, two)
+                            self.assertLessEqual(set(two), set(one))
+                        self.assertEqual(sorted(set(np.mod(two, 360))), list(range(0, 360, 10)))
+                        polar = self.curves(unit, axis, other, kind="azimuth_polar")
+                        self.assertEqual(polar, [axis.astype(int).tolist(), other.astype(int).tolist()])
+
+    def test_a_sector_across_the_seam_is_not_joined_the_long_way(self):
+        circles = self.sweeps["0 to 350"], self.sweeps["-180 to 170"]
+        for unit in ("deg", "rad"):
+            for circle, sector, want in ((circles[0], np.arange(-30.0, 31.0, 10.0), [0, 10, 20, 30, None, 330, 340, 350]),
+                                         (circles[1], np.arange(160.0, 201.0, 10.0), [-180, -170, -160, None, 160, 170]),
+                                         (circles[1], np.arange(-30.0, 31.0, 10.0), [-30, -20, -10, 0, 10, 20, 30])):
+                with self.subTest(unit=unit, want=want):
+                    self.assertEqual(self.curves(unit, circle, sector)[1], want)
+
+    def test_a_single_look_at_the_seam_is_shared_whichever_number_it_has(self):
+        """With -180 to 180 first, the 180 of one file and the -180 of another are one direction."""
+        axes = self.sweeps["-180 to 180"], np.arange(0.0, 181.0, 10.0), np.arange(-180.0, 1.0, 10.0)
+        for unit in ("deg", "rad"):
+            for order in ((0, 1, 2), (0, 2, 1), (1, 0, 2), (2, 1, 0)):
+                with self.subTest(unit=unit, order=order):
+                    plot, = build_statistical_specs(self.grids(unit, *(axes[index] for index in order)),
+                                                    frequencies=[10.0], elevation=0.0, polarization="VV", kind="cdf")
+                    self.assertEqual([series.sample_count for series in plot.series], [2, 2, 2])
+                    for series in plot.series:
+                        np.testing.assert_allclose(series.x[1:-1], self.level([0.0, 180.0]), atol=1e-6)   # between the ends
+
+    def test_statistics_and_cuts_count_the_whole_circle(self):
+        axes = self.sweeps["0 to 350"], self.sweeps["-180 to 180"]
+        for unit in ("deg", "rad"):
+            for first, second in (axes, axes[::-1]):
+                mixed = self.grids(unit, first, second)
+                with self.subTest(unit=unit, first=first[0]):
+                    self.assertEqual(azimuth_coverage_warnings(mixed), ())
+                    # Sectors begin at the lowest shared azimuth, here -170 if the closed file is on top.
+                    for kind in ("cdf", "exceedance", "sector_stats") if first[0] == 0.0 else ("cdf", "exceedance"):
+                        options = dict(frequencies=[10.0], elevation=0.0, polarization="VV", kind=kind)
+                        plot, = build_statistical_specs(mixed, **options)
+                        alone, = build_statistical_specs(mixed[:1], **options)
+                        self.assertTrue(plot.note.startswith("36 common azimuths"), plot.note)
+                        for series in plot.series:
+                            np.testing.assert_allclose(series.x, alone.series[0].x, atol=1e-9)
+                            np.testing.assert_allclose(series.y, alone.series[0].y, atol=1e-9)
+                    cut = float(np.radians(first[30]) if unit == "rad" else first[30])
+                    plot = build_frequency_spec(mixed, azimuth=cut, elevation=0.0, polarization="VV")
+                    np.testing.assert_allclose([series.y[0] for series in plot.series], self.level(first[30]), atol=1e-4)
+
+
 class RoundedAzimuthTests(unittest.TestCase):
     """Azimuths match within 1e-6 rad, so that a file stored in 32 bits counts in full."""
+
+    def test_its_closing_look_is_drawn(self):
+        axis = np.arange(3601) / 10.0
+        plot, = build_azimuth_specs([("A", dataset(axis[:-1])), ("B", dataset(axis.astype(np.float32)))],
+                                    frequencies=[10.0], elevation=0.0, polarization="VV")
+        self.assertEqual([len(series.x) for series in plot.series], [3600, 3601])
+        self.assertTrue(np.isfinite(plot.series[1].y).all())
 
     def test_a_file_stored_in_32_bits(self):
         degrees = np.arange(3600) / 10.0

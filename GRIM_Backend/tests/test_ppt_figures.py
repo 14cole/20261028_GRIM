@@ -211,17 +211,55 @@ class SetupTests(FigureCase):
                     self.assertRegex(self.transfer("azimuth_polar", left_out, row),
                                      "^Polar reports draw every azimuth, so .*Add Plotting figure")
 
-    def test_a_polar_plot_of_a_sector_beside_a_whole_circle(self):
-        """Plotting shows the circle only where the first file has azimuths, the slide would show all of it."""
-        window = self.window
-        axes = {"Open": np.arange(0.0, 360.0, 10.0), "Closed": np.arange(-180.0, 181.0, 10.0),
-                "Part": np.arange(40.0, 121.0, 10.0)}
+    def add_sweeps(self, **axes):
+        """Add a dataset for each azimuth axis. It gets the next free row."""
         for name, axis in axes.items():
-            window._add_dataset_row(
-                RcsGrid(axis, [0.0], [10.0], ["VV"], rcs_power=np.full((axis.size, 1, 1, 1), 0.01),
+            self.window._add_dataset_row(
+                RcsGrid(axis, [0.0], [10.0], ["VV"], rcs_power=0.01 * (1.0 + np.mod(axis, 360.0))[:, None, None, None],
                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
                 name, "", file_name=f"{name}.grim")
         self.settle()
+
+    def test_files_whose_azimuths_are_counted_in_different_ways(self):
+        """Plotting numbers them like the active dataset, which isn't always the first one."""
+        window = self.window
+        self.add_sweeps(Open=np.arange(0.0, 360.0, 10.0), Closed=np.arange(-180.0, 181.0, 10.0),
+                        Nose=np.arange(-30.0, 31.0, 10.0), Tail=np.arange(150.0, 211.0, 10.0))
+        self.assertEqual(window.table.rowCount(), 8)
+
+        def drawn(x, y):
+            return [None if np.isnan(level) else (round(float(angle), 6), round(float(level), 4)) for angle, level in zip(x, y)]
+
+        for rows in ((4, 5), (4, 6), (5, 7), (4, 5, 6, 7)):
+            for active in rows[:2]:
+                with self.subTest(rows=rows, active=active):
+                    window.table.setCurrentCell(active, 0)
+                    self.choose(*rows)
+                    window.list_az.selectAll()
+                    window._render_plot_mode("azimuth_rect")
+                    self.settle()
+                    plotting = {line._grim_dataset_key: drawn(line.get_xdata(), line.get_ydata())
+                                for line in self.canvas.plot_ax.lines}
+                    window.main_tabs.setCurrentWidget(self.report)
+                    self.report._show_error("")
+                    self.report._use_current_plot_setup()
+                    self.assertTrue(self.report.build_preview(), self.report.last_error)
+                    self.assertEqual(self.report.selected_dataset_ids()[0], window.last_python_plot_spec[1][rows.index(active)].dataset_id)
+                    plot = self.report.preview_plan.slides[0].plots[0].plot
+                    low, high = plot.x_limits
+                    slide = {key: [sample for sample in drawn(series.x, series.y) if sample is None or low <= sample[0] <= high]
+                             for key, series in zip(self.report.selected_dataset_ids(), plot.series)}
+                    if active in (4, 5):        # A sector on top shows only a part of the others.
+                        self.assertEqual(slide, plotting)
+                        self.assertGreaterEqual(min(len(samples) for samples in slide.values()), 7)
+                    self.assertEqual({key: [s for s in samples if s] for key, samples in slide.items()},
+                                     {key: [s for s in samples if s] for key, samples in plotting.items()})
+
+    def test_a_polar_plot_of_a_sector_beside_a_whole_circle(self):
+        """Plotting shows the circle only where the first file has azimuths, the slide would show all of it."""
+        window = self.window
+        self.add_sweeps(Open=np.arange(0.0, 360.0, 10.0), Closed=np.arange(-180.0, 181.0, 10.0),
+                        Part=np.arange(40.0, 121.0, 10.0))
         for rows, refusal in (((4, 5), ""), ((5, 4), ""), ((6,), ""), ((4, 6), ""), ((6, 4), "'Open'"), ((6, 5), "'Closed'")):
             with self.subTest(rows=rows):
                 self.choose(*rows)

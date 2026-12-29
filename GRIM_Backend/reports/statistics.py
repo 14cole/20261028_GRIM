@@ -57,9 +57,8 @@ def _azimuth_range_text(degrees):
 def azimuth_coverage_warnings(datasets, *, tol=1e-6):
     """Report overlays with directions that the others lack.
 
-    Statistics use only azimuths common to every overlay. Different steps,
-    partial sweeps, or axes stored as -180..180 and 0..360 would otherwise
-    shrink the population without any visible sign.
+    Statistics use only azimuths common to every overlay. Different steps or
+    partial sweeps would otherwise shrink the population without any visible sign.
     """
     selected = cuts._coerce_named_grids(datasets)
     available = cuts.get_plot_availability(selected, tol=tol, evaluate_phase=False)
@@ -67,9 +66,9 @@ def azimuth_coverage_warnings(datasets, *, tol=1e-6):
         return ()
     period, tol = azimuth_period(selected[0].grid), available.azimuth_tolerance
     used = _directions(available.azimuths, period, tol)
-    stored = [_directions(item.grid.azimuths, period, tol) for item in selected]
     partial = []
-    for item, values in zip(selected, stored):
+    for item in selected:
+        values = _directions(item.grid.azimuths, period, tol)
         lost = int(np.count_nonzero(~_shared_directions(values, used, period, tol)))
         if lost:
             partial.append(f"{lost} of {values.size} from {item.name!r}")
@@ -78,15 +77,8 @@ def azimuth_coverage_warnings(datasets, *, tol=1e-6):
     listed = ", ".join(partial[:3]) + (f" and {len(partial) - 3} more" if len(partial) > 3 else "")
     covered = _azimuth_range_text(
         cuts._convert_angles(available.azimuths, available.azimuth_unit, "deg"))
-    text = (f"Statistics use only the {used.size} azimuths every dataset shares, {covered}. "
-            f"Directions left out: {listed}.")
-    matching = stored[0]
-    for values in stored[1:]:
-        matching = matching[_shared_directions(matching, values, period, tol)]
-    if matching.size > used.size:
-        text += (" The datasets store azimuth in different conventions, such as -180 to 180 "
-                 f"and 0 to 360. Apply Wrap in the Plotting tab first to use {matching.size}.")
-    return (text,)
+    return (f"Statistics use only the {used.size} azimuths every dataset shares, {covered}. "
+            f"Directions left out: {listed}.",)
 
 
 def level_samples(plot, series):

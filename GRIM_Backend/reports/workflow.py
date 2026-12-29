@@ -80,7 +80,7 @@ def current_plot_report_setup(window):
     from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, distinct_directions
     from GRIM_Backend.reports.plot_data import NamedGrid, get_plot_availability
     from GRIM_Backend.plotting.modes.common import (
-        axis_matching_tolerance, axis_unit, convert_axis_values, native_axis_selection, selection_breaks)
+        axis_matching_tolerance, axis_unit, convert_axis_values, native_axis_selection, numbered_axis, selection_breaks)
     context = window._plot_contexts['plotting']
     # The active context is bound to the host; inactive contexts store the snapshot.
     spec = window.last_python_plot_spec if window._active_plot_tab == 'plotting' else context.last_python_plot_spec
@@ -96,6 +96,10 @@ def current_plot_report_setup(window):
     if any(key not in catalog for key in selected):
         raise ValueError('A plotted dataset was removed. Redraw the plot with the current datasets.')
     reference=catalog[selected[int(params.get('reference_index',0))]].grid
+    first=catalog[selected[0]].grid
+    if any(not np.allclose(numbered_axis(first,grid,'azimuth'),numbered_axis(reference,grid,'azimuth'),rtol=0,atol=1) for grid in [catalog[key].grid for key in selected]):
+        # They differ by whole turns. PPT numbers azimuths like the first dataset, and Plotting like its active one.
+        selected.sort(key=lambda key: catalog[key].grid is not reference)
     availability=get_plot_availability([NamedGrid(catalog[key].name,catalog[key].grid) for key in selected], evaluate_phase=False)
     state=window.ppt_workspace.capture_report_setup()
     state['selected']=selected
@@ -138,7 +142,7 @@ def current_plot_report_setup(window):
         # A report draws all samples in its range, also those that weren't selected.
         # Beyond the selection, the range must therefore not reach into the plot's margin.
         name='frequencies' if axis=='frequency' else axis+'s'
-        stored=np.concatenate([getattr(catalog[key].grid,name) for key in selected])
+        stored=np.concatenate([numbered_axis(reference,catalog[key].grid,axis) for key in selected])
         first,last=min(params[name]),max(params[name])
         beyond=axis_matching_tolerance(reference,axis)
         low,high=limits

@@ -1294,9 +1294,7 @@ HH plots in the same report instead of requiring a second export:
   samples are excluded and noted on the panel. Frequencies are not pooled.
   Each statistical panel states its number of common azimuths and their range.
   GRIM warns when a dataset has directions the others lack, and counts them.
-  Different steps and partial sweeps cause this. So do different conventions:
-  -180 to 180 and 0 to 360 axes share only 0 to 180, so apply **Wrap** in
-  Plotting first to compare the full circle.
+  Different steps and partial sweeps cause this.
 - **Azimuth sector statistics**: summarize those common directions in
   equal-width sectors starting at the common azimuth minimum. On a full circle
   a look stored again at the end belongs to the first sector. Choose mean
@@ -1320,7 +1318,9 @@ Selected datasets are overlaid within each plot. GRIM uses exact common fixed
 axes without coordinate interpolation or extrapolation. Frequencies of different
 files within 1 kHz of each other are the same, and so are azimuths within 1e-6 rad,
 as when aligning. Of several close values, only the two that are each other's
-closest match, whichever dataset comes first. Report magnitude is taken from
+closest match, whichever dataset comes first. Azimuths have the numbers of the
+first dataset, as in Plotting: beside one from 0 to 360, a stored -10 is 350, so
+both show the full circle and count in full. Report magnitude is taken from
 stored linear power and converted with each dataset's native dBsm, dBke, or dB
 convention. Report phase uses the dataset's declared
 phase wrap, as the Plotting view does, and leaves zero-power or missing
