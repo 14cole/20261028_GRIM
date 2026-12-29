@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 
 import numpy as np
 
 from GRIM_Backend.datasets.cross_pol import basis_v_direction, inputs_with_opposite_v
 from GRIM_Backend.datasets.phase_centers import record_phase_centers
+from GRIM_Backend.datasets.phase_conventions import declared_time_sign
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 from GRIM_Backend.datasets.result_storage import allocate_result
 
@@ -143,43 +143,12 @@ class GridCalibrationMixin:
         self._assert_physical_metadata_compatible(exact_reference)
         measured_calibration._assert_physical_metadata_compatible(exact_reference)
 
-        def _declared_time_sign(grid, label):
-            values = []
-            for container in (grid.units or {}, grid.extra or {}):
-                for key in (
-                    "time_convention",
-                    "phase_reference",
-                    "amplitude_convention",
-                ):
-                    raw = container.get(key)
-                    if raw is not None:
-                        array = np.asarray(raw)
-                        if array.size != 1:
-                            raise ValueError(
-                                f"{label} metadata {key!r} must be scalar"
-                            )
-                        values.append(str(array.reshape(-1)[0].item()))
-            signs = set()
-            for value in values:
-                compact = (
-                    value.lower()
-                    .replace("ω", "omega")
-                    .replace("*", "")
-                    .replace(" ", "")
-                )
-                if re.search(r"exp\(\+?j(?:omega|w)t\)", compact):
-                    signs.add("+jwt")
-                if re.search(r"exp\(-j(?:omega|w)t\)", compact):
-                    signs.add("-jwt")
-            if len(signs) > 1:
-                raise ValueError(
-                    f"{label} contains contradictory declared time conventions"
-                )
-            return next(iter(signs)) if signs else None
-
-        declared_time_signs = {
-            label: _declared_time_sign(grid, label) for label, grid in grids
-        }
+        declared_time_signs = {}
+        for label, grid in grids:
+            try:
+                declared_time_signs[label] = declared_time_sign(grid)
+            except ValueError as exc:
+                raise ValueError(f"{label}: {exc}") from exc
         incompatible_signs = {
             label: sign
             for label, sign in declared_time_signs.items()
