@@ -93,3 +93,24 @@ So neither brings fins within 3 dB. What is off is VV near the plane of the fin,
 - [thin_edges.py](thin_edges.py) `CHECKOUT facets|airfoils|plate|fin`, or `CHECKOUT curves CURVES.npz` for the picture, which [edge_plot.py](edge_plot.py) `CURVES.npz OUT.png` draws. Each part takes less than a minute.
 - [joined_edges.py](joined_edges.py) `CHECKOUT rim GHZ`, `CHECKOUT bar` or `CHECKOUT fin`: fillets, and the trials for a rule.
 - [rocket_fins.py](rocket_fins.py) `CHECKOUT GHZ`: the whole rocket.
+
+## A third idea, measured on 2026-12-29: the rear edge of a thin wing in VV
+
+Nothing of this is in GRIM. PO returns far too much in VV (field across the wing) near the plane of a wing or fin, from its rear edge: the formula for the edge assumes an endless skin in front of it. A wave that runs along a thin plate of finite width with its field across it hardly notices the plate. A factor from the exact solution of the half plane (Sommerfeld) takes that into account; it depends only on the wavelength, the depth of the wing and the angle off its plane, and is 1 for a wing of many wavelengths. HH stays as it is.
+
+[Trial](../../cross_review/results/fourth_round/scripts/po/grazing_wings.py) on long straight wings, bare metal, VV less GHOST's exact 2-D solution, on top of UPD-212; average, share of looks within 3 dB:
+
+| Section | GHz | within 10 degrees of the plane: now, with the factor | 10 to 60 degrees: now, with the factor |
+| --- | --- | --- | --- |
+| Airfoils 4 and 6% thick, 12 to 30 in deep, sharp rear | 1.5 | +10.9 dB (11%), +3.0 dB (38%) | +0.2 dB (51%), -0.8 dB (80%) |
+| | 3 | +12.8 (2%), +5.8 (7%) | -0.3 (65%), -0.5 (79%) |
+| | 6 | +8.4 (18%), +2.5 (33%) | -0.3 (81%), 0.0 (78%) |
+| Airfoils 12% thick | 1.5 to 6 | +3.0 (58%), +2.7 (58%) | +0.4 (77%), +1.3 (76%) |
+| Fins 12 in deep, 1/4 and 1/2 in thick, round front, square rear | 1.5 | +18.4 (0%), +11.2 (0%) | -1.2 (27%), -1.9 (51%) |
+| | 3 | +10.8 (0%), +6.1 (3%) | -0.8 (55%), -1.0 (77%) |
+| | 6 | +5.2 (0%), +2.4 (65%) | +2.0 (69%), +2.0 (68%) |
+| The same fins with a sharp rear | 1.5 to 6 | +9.3 (2%), +8.7 (3%) | +1.6 (53%), +0.8 (49%) |
+
+[Thin plates with both sides rounded](../../cross_review/results/fourth_round/scripts/po/grazing.py), 6 and 10 in wide at 1.5 GHz, come from 5% to 100% of looks within 3 dB near the plane, and from 37 to 63% to 100% beyond.
+
+So the false return near the plane of thin wings shrinks by 5 to 8 dB, but hardly any look there gets within 3 dB: what is left is the return of the front and rear ends for their thickness. Between 10 and 60 degrees more looks are right below 6 GHz. Not tried in 3-D: the solver would have to find how far the skin reaches in front of each rear edge.
