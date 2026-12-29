@@ -60,7 +60,7 @@ def contour(shape, n, targets=False):
     return np.hstack(faces)
 
 
-def mfs(shape,x,eps,mu=1,n=20,quad=52,offset=1.5):
+def mfs(shape,x,eps,mu=1,n=20,quad=52,offset=1.5,particular=False):
     """Method of fundamental solutions. Place electric dipoles on two
     displaced meridians, Fourier order +1. Fit four tangential fields."""
     r,z,a,b,h = contour(shape,2*n,True)
@@ -116,6 +116,11 @@ def mfs(shape,x,eps,mu=1,n=20,quad=52,offset=1.5):
     inside = block(1,x*np.sqrt(eps*mu),np.sqrt(mu/eps))
     M = np.concatenate((out,-inside),axis=2)
     rhs = -np.array([a,np.ones_like(a),a,-np.ones_like(a)])*np.exp(1j*x*z)
+
+    if particular:
+        # Subtract an interior wave before fitting the correction.
+        eta = np.sqrt(mu/eps)
+        rhs += np.array([a,np.ones_like(a),a/eta,-np.ones_like(a)/eta])*np.exp(1j*x*np.sqrt(eps*mu)*z)
     # Area weighted least squares.
     W = np.sqrt(r*h)
     M = (M*W[None,:,None]).reshape(rhs.size,-1)
