@@ -1,8 +1,6 @@
 {"suite": {"include": [
-  {"version": "UPD-200,UPD-201,UPD-202", "part": "tests", "only": "1/3"},
-  {"version": "UPD-200,UPD-201,UPD-202", "part": "tests", "only": "2/3"},
-  {"version": "UPD-200,UPD-201,UPD-202", "part": "tests", "only": "3/3"},
-  {"version": "UPD-200,UPD-201,UPD-202", "part": "probes"}]},
+  {"version": "UPD-199,UPD-200,UPD-201,UPD-202", "part": "tests", "only": "test_ppt_figures,test_ppt_jobs,test_ppt_layout,test_ppt_pywin32,test_ppt_statistics,test_ppt_template,test_plot_window,test_dropped_files,test_recorded_script"},
+  {"version": "UPD-199,UPD-200,UPD-201,UPD-202", "part": "probes"}]},
  "ghost": {"version": []},
- "random": {"version": ["UPD-200,UPD-201,UPD-202"], "seed": [6697]},
+ "random": {"version": ["UPD-199,UPD-200,UPD-201,UPD-202"], "seed": [6698]},
  "scripts": []}
