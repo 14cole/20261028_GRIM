@@ -35,9 +35,24 @@ At the shadow edge of a face both parts are infinite and their difference is fin
 look is moved by 2e-5 rad there. The angle across the edge is the one in the plane square
 to it, which is exact for an infinite wedge. A look that runs along a face to the edge at its
 far end meets half the wave there: the limit of the coefficients from the lit side of the face
-holds the wave and its image in the skin, which are one at grazing. Such an edge, within
-`_ALONG_A_FACE` = 1e-4 rad, counts half, so that a look from the very nose of a cylinder or a box
-is like the looks beside it.
+holds the wave and its image in the skin, which are one at grazing. Such an edge counts half, so
+that a look from the very nose of a cylinder or a box is like the looks beside it. It fades in from
+none to all within `_ALONG_A_FACE` = 1e-4 rad to either side of the face.
+
+A flat triangle leans from the round skin that it stands for. At the rear rim of a tube, in a mesh of
+irregular triangles, they lean away from the nose, by 1 to 2 degrees with 36 sides. A corner off the
+rim lies on the skin, and the middle of a straight edge lies under it, by `c L^2 / 8` for an edge of
+length `L` on a skin that bends by `c` rad per meter along it. How the rim turns from one edge to the
+next gives `c`. This holds for a row of edges that bends by more than `_ROUNDING_DEG` = 18 degrees in all.
+The faces of a fin and the panels of a twisted or a bent wing bend by less, and count as flat. A tube or a
+wing is straight in one direction, and a rim that is cut at a slant crosses it at an angle. How the
+direction of the skin turns along the rim tells that angle. Together they give the lean of each triangle.
+For ends cut at 0 to 45 degrees, the direction is then off by 0.1 degrees (root mean square) with 36 sides
+and by 0.01 degrees with 72. With 24 sides it is 0.9 degrees, because here and there two leaning triangles
+meet at more than 10 degrees, which counts as an edge and breaks the row along the rim. A triangle with
+another one in its plane beside it lies in the skin, as in the strips of a tube or a wing, and does not
+lean. The edge takes the direction of the skin, fades in within a third of the lean, and is not hidden by
+the skin ahead that rises over its middle.
 
 Reflections are followed until the ray leaves the body, or up to a number that the user
 chooses. What is still inside after `MAX_BOUNCES` = 50 is given up. The result holds a
@@ -208,6 +223,20 @@ PEC, over the looks in each range (degrees, 0 is the nose):
 Near the ends of the last three the estimate is always too low. What returns there is the
 wave that runs along the skin to the far end and back, strongest in VV. The estimate leaves
 it out, and says so wherever it is shown.
+
+How the triangles lie matters little. Average level in VV / HH less that of `solve_monostatic_rcs_bor`
+over 0 to 3 degrees from the nose at elevation 0, bare metal, bodies 96 in long and 8 in wide with about 40
+sides, as irregular triangles and as straight strips, and, as described under Round body, with GHOST:
+
+| Body | Irregular | Strips | Irregular, with GHOST |
+| --- | --- | --- | --- |
+| Ogive nose, 1 GHz | -11.0 / -12.7 | -11.8 / -11.7 | +0.1 / -0.1 |
+| Ogive nose, 3 GHz | -2.5 / -0.7 | -2.4 / -1.6 | -0.2 / +0.8 |
+| Cone, 1 GHz | -9.5 / -9.7 | -9.5 / -9.3 | 0.0 / 0.0 |
+| Cone, 3 GHz | -5.3 / -3.2 | -5.4 / -4.2 | -0.2 / +0.1 |
+
+With the direction of each triangle alone, the rear rim was missing there: the ogive nose at 3 GHz
+read -14.5 / -5.2 dB, and -5.2 / -2.6 dB with GHOST.
 
 Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
 `8*pi*(a*b)^2/lambda^2` for two plates and `12*pi*a^4/lambda^2` for three. Largest error of
