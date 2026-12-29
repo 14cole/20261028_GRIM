@@ -1,0 +1,20 @@
+counts Counter({('bor', 'correct_refusal'): 4943, ('2d', 'correct_refusal'): 4942, ('2d', 'solved'): 92, ('bor', 'solved'): 23})
+stages Counter({'parse': 4973, 'audit': 4756, 'solve': 156, 'solved': 115})
+fault VV {'reciprocity': 0.009996463369690203, 'energy': 0.029839544462431436, 'move': 0.0009999999999998888}
+fault HH {'reciprocity': 0.00999943042872587, 'energy': 0.029124635434153313, 'move': 0.000999999999999857}
+2d inches n 8 max 1.313197e-15
+2d move n 8 max 1.192254e-15
+2d mirror n 8 max 1.084871e-15
+2d turn n 8 max 1.198649e-15
+2d split n 8 max 0.0002655576
+2d air n 8 max 0.009133306
+2d reciprocity n 8 max 0.000130671
+2d energy n 8 max 0.001050997
+2d angle_change n 8 max 3.929548e-11
+2d power_error n 92 max 2.678771e-16
+bor inches n 6 max 1.426386e-15
+bor move n 6 max 2.926055e-09
+bor mirror n 6 max 6.666804e-09
+bor split n 6 max 0.0003320687
+bor power_error n 23 max 0
+passed 211 of 211

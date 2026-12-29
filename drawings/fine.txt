@@ -1,0 +1,6 @@
+20 VV max complex percent 0.9133305604803181 largest level change dB 0.07239569447793838 angle 45 below bare peak 1.101072411566886
+20 HH max complex percent 0.12905636617871538 largest level change dB -0.01003847496795645 angle 345 below bare peak 0.4386138709434285
+40 VV max complex percent 0.18333020809925887 largest level change dB 0.013306550880148366 angle 150 below bare peak 1.432820307272578
+40 HH max complex percent 0.03670469925028239 largest level change dB -0.002796966022831317 angle 195 below bare peak 0.1276101683811721
+80 VV max complex percent 0.04973531414262096 largest level change dB 0.003318971081514557 angle 45 below bare peak 1.0996493915312207
+80 HH max complex percent 0.012685534589179589 largest level change dB -0.0007540379426392896 angle 210 below bare peak 0.33210764776240553
