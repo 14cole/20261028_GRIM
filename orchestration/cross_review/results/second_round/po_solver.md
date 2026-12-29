@@ -32,6 +32,7 @@ Scripts: `po_pipe.py`, `po_pipe_exact.py`, `po_lost_rays.py`, `po_other_frequenc
 
 - `scripts/po_assembled_outline.py x`: 14 bodies, such as a nose that touches the tube, a nose with a shoulder and 0 to 0.5 mm of play, a pipe with a nose and a tail plug, separate fins. `main` finds the whole outline in 3 of them. The trial finds it in all 14.
 - `scripts/po_assembled_levels.py x 1.5`: "Solve the round body with GHOST" against GHOST's solution of the whole outline, 1.5 GHz, 0 to 180 degrees. Nose and tube with the same triangles at the joint, and a nose with a shoulder without play: 100% of looks within 3 dB. A pipe with a bulkhead, open at the rear: 95% (PO alone 39%). Other triangles on both sides of the joint: 63 to 68%, see below.
+- `scripts/po_assembled_coated.py x 1.5`: the nose with a coating of its own (100 ohm). `main` solves the bare tube alone where the nose is a solid of its own, up to 24 dB off. With the trial the coating is on the right part in all 12 bodies, at most 0.1 dB off.
 - `scripts/po_assembled_same.py`: 40 random rockets of one solid, with and without separate fins, regular and irregular: outline, axis and skin the same to the last digit.
 - Finding the body takes 0.7 to 1.7 s for these meshes, 0.3 to 0.7 s in `main`.
 

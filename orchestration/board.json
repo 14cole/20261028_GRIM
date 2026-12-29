@@ -15,42 +15,42 @@
       "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
       "area": "GHOST 2-D",
       "branch": "claude/elegant-johnson-glw64q",
-      "doing": "UPD-195 is in main; three small faults from the Codex review follow",
+      "doing": "All its updates are in `main`, the last ones UPD-203 and 204.",
       "comment": 8013187535
     },
     {
       "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
       "area": "PPT",
       "branch": "claude/friendly-knuth-08ztft",
-      "doing": "Submitted UPD-197; two more small corrections follow",
+      "doing": "All its updates are in `main`, the last one UPD-205.",
       "comment": 8013195443
     },
     {
       "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
       "area": "PO Solver",
       "branch": "claude/dazzling-clarke-601v96",
-      "doing": "Building: a rounding much thinner than the wavelength counts as an edge, however finely it is meshed ([what was found](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_thin_edges/README.md)). Then [three faults of the second review round](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/po_solver.md). All its earlier updates are in `main`.",
+      "doing": "Submitted UPD-212 (thin roundings count as edges). Next, each as an update of its own: a round body made of several solids, memory of runs with many frequencies, looks into round pipes, shadows of large meshes ([what was found](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/po_solver.md)).",
       "comment": 8136627906
     },
     {
       "session": "Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY",
       "area": "Assembly",
       "branch": "claude/youthful-gates-63eksi",
-      "doing": "Submitted UPD-198 with all faults of the second review round",
+      "doing": "All its updates are in `main`, the last one UPD-211.",
       "comment": 8013205219
     },
     {
       "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
       "area": "FREDDY",
       "branch": "claude/confident-hypatia-i1019o",
-      "doing": "Submitted UPD-196; the second part of the Codex review follows",
+      "doing": "All its updates are in `main`, the last one UPD-207.",
       "comment": 8013265333
     },
     {
       "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
       "area": "Plotting, ISAR",
       "branch": "claude/great-wozniak-0th2pz",
-      "doing": "Submitted UPD-194 (exports and recorded scripts). Next: Mask Cut and images of sweeps with [uneven steps](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/plotting.md).",
+      "doing": "Submitted UPD-213 (ISAR sweeps across the end of the azimuth scale). All its earlier updates are in `main`.",
       "comment": 8013334578
     },
     {
@@ -71,7 +71,7 @@
       "session": "Codex cross review of PPT",
       "area": "Review of PPT",
       "branch": "review/ppt-codex",
-      "doing": "[Part 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177809399): eleven findings. Part 2 is going.",
+      "doing": "Done: [part 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177809399) and part 2.",
       "comment": 8177447369
     },
     {
@@ -3501,6 +3501,18 @@
   ],
   "branch": "claude/pensive-thompson-qgtjro",
   "reviews": [
+    {
+      "area": "Fourth round: UPD-205 to 213",
+      "brief": "fourth_round.md",
+      "reviewer": "Two independent reviewers",
+      "state": "Going on since 2026-12-29, 11:52 UTC."
+    },
+    {
+      "area": "Third round: UPD-190 to 202",
+      "brief": "third_round.md",
+      "reviewer": "Four independent reviewers",
+      "state": "Done on 2026-12-29. All 16 findings could be repeated ([overview](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/third_round/README.md)). They are corrected in UPD-204 to 211."
+    },
     {
       "area": "Second round: UPD-105 to 189, all tabs",
       "brief": "second_round.md",
