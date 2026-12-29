@@ -72,11 +72,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 09:12 UTC.
+Last updated 2026-12-29 09:34 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-202 | **Plotting, ISAR** · Mask Cut levels and ISAR area for sweeps with finer parts, and for passes with a small offset | [`a3629bce`](https://github.com/14cole/20261028_GRIM/commit/a3629bced0b17cf1145f329c1d3d0d0fde6cb0cc) | In review | Tests on Linux and Windows |
 
 ## Skeptical review of `main`
 
@@ -92,11 +94,10 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 202, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 201, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
-| UPD-202 | **Plotting, ISAR** · Mask Cut levels and ISAR area for sweeps with finer parts, and for passes with a small offset | [`5614af70`](https://github.com/14cole/20261028_GRIM/commit/5614af70174706815e0940edf75b23f7b2f1ea32) | 2026-12-29 |
 | UPD-201 | **GHOST 2-D** · CEM Tools keeps source files when it renames copies, stale results are marked, number of segments in bistatic results | [`9bc2e49d`](https://github.com/14cole/20261028_GRIM/commit/9bc2e49d2d24cb741d513d370b166b6c8060d606) | 2026-12-29 |
 | UPD-200 | **FREDDY** · Best recipe with two ingredients whatever the seed, and faults from an open review, part 2 | [`2ebdd4c1`](https://github.com/14cole/20261028_GRIM/commit/2ebdd4c14074521586998f812e80672b2931bade) | 2026-12-29 |
 | UPD-199 | **PPT** · Polar sectors stay sectors, and shared frequencies and azimuths are found however the files count them | [`1fbbfe8a`](https://github.com/14cole/20261028_GRIM/commit/1fbbfe8a31417438158aed33c1ef6ceed8ac7b02) | 2026-12-29 |
@@ -126,6 +127,7 @@ The latest 30 of 202, newest first. [All of them](https://github.com/14cole/2026
 | UPD-175 | **Assembly** · a missing file that is back is noticed | [`47ee0340`](https://github.com/14cole/20261028_GRIM/commit/47ee03404dbffdda5da19c0dfabf8f8f54d99877) | 2026-12-28 |
 | UPD-174 | **GHOST 2-D** · Stop ends a sweep in several processes sooner, and cannot hang | [`711b75af`](https://github.com/14cole/20261028_GRIM/commit/711b75af5b2dc54e59510a5a839a78ad804e4922) | 2026-12-28 |
 | UPD-173 | **GHOST 2-D** · the FMM's check no longer refuses good operators of thin sheets | [`ca7253fc`](https://github.com/14cole/20261028_GRIM/commit/ca7253fc8094594342653ee766d13dc7f6c54987) | 2026-12-28 |
+| UPD-172 | **Assembly** · the 3-D view stays readable with many points, and tells only problems | [`4ddf8628`](https://github.com/14cole/20261028_GRIM/commit/4ddf8628ba82075b3179cf42ff9767f579bd564f) | 2026-12-28 |
 
 ## Questions for the owner
 

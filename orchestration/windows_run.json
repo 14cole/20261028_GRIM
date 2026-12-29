@@ -1,5 +1,8 @@
 {"suite": {"include": [
-  {"version": "UPD-199", "part": "tests", "only": "test_ppt_statistics,test_ppt_figures,test_isar_shown_area,test_mask_cut"}]},
+  {"version": "UPD-203", "part": "tests", "only": "1/3"},
+  {"version": "UPD-203", "part": "tests", "only": "2/3"},
+  {"version": "UPD-203", "part": "tests", "only": "3/3"},
+  {"version": "UPD-203", "part": "probes"}]},
  "ghost": {"version": []},
- "random": {"version": []},
+ "random": {"version": ["UPD-203"], "seed": [6699]},
  "scripts": []}
