@@ -559,6 +559,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self._published_kind = ''
         self._published_setup = None  # what an IBC offered to GHOST was solved with
         self._published_file = None  # path and content of the file offered to GHOST
+        self.exported_limit = ''  # what GHOST cannot see from that file
+        self.verification_sampling = {}  # samples and seed of the last verification
+        self._project_generation = 0  # results of a task belong to the project it started in
         # Shared by Impedance and IBC Batch, like the frequency grid above.
         self.ibc_refine_rows_var = BooleanVar(True)
         # Nominal IBC batch: one PEC-backed broadside solver CSV per selected-
@@ -752,7 +755,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         """Return whether FREDDY currently owns an active background job."""
         return bool(self._task_running)
 
-    def _publish_nominal_artifact(self, kind: str, path: Path | str, setup: dict | None = None) -> None:
+    def _publish_nominal_artifact(self, kind: str, path: Path | str, setup: dict | None = None,
+                                  limit: str = '') -> None:
         """Publish one validated, solver-facing CSV to an embedding host.
 
         Keeping this whitelist at FREDDY's authoritative export boundary makes
@@ -773,6 +777,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self._published_kind = artifact_kind
         self._published_setup = setup
         self._published_file = artifact_path, file_digest(artifact_path)
+        self.exported_limit = limit
         self.nominal_artifact_exported.emit(
             artifact_kind, str(artifact_path)
         )
@@ -2613,6 +2618,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             messagebox.showwarning(task_name, "Another task is already running.")
             return
 
+        project = self._project_generation
         result_q: queue.Queue[tuple[str, object]] = queue.Queue(maxsize=1)
         self._set_task_state(True, f"{task_name} running...")
 
@@ -2645,7 +2651,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self._inverse_active = False
             self._mix_active = False
             self._set_task_state(False, "Ready")
-            if status == "ok":
+            if project != self._project_generation:
+                self.status_var.set(f"{task_name} ended after its project was closed. Its result is not shown.")
+            elif status == "ok":
                 on_success(payload)  # type: ignore[arg-type]
             elif isinstance(payload, (StopMixSearch, StopToleranceAnalysis)):
                 self.status_var.set(str(payload))
@@ -2655,12 +2663,22 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         timer.timeout.connect(_poll)
         timer.start()
 
+    def _leave_project(self) -> None:
+        """Stop a running task, whose result belongs to the project so far."""
+        self._project_generation += 1
+        for stop in (self._inverse_stop_event, self._mix_stop_event, self.thickness_tab._stop):
+            stop.set()
+        if hasattr(self, "_inverse_verification_dialog"):
+            self._inverse_verification_dialog.stop_event.set()
+
     def _show_guide(self, topic=None) -> None:
         if topic is None:
             mode = self._active_left_tab_label()
             topic = MODE_TOPICS.get(mode, 'overview')
             if mode == 'Inverse Design' and self.inverse_workspace_tabs.currentIndex() == 1:
                 topic = 'plots-inverse'
+            elif mode == 'Thickness' and self.thickness_tab.tabs.currentIndex() == 2:  # Layer details
+                topic = 'plots-analysis'
             elif self._active_analysis_panel() is not None and self.inverse_workspace_tabs.currentIndex() == 1:
                 topic = 'plots-analysis'
         self.guide.open_topic(topic)
@@ -2785,6 +2803,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             if button is not None and not button.isChecked():
                 button.setChecked(True)
         self._sync_mode_chrome()
+        if self._is_thickness_active():
+            self.thickness_tab.refresh_workload()  # a material file may have changed
         if self._is_material_explorer_active() and self.material_explorer is not None:
             # This updates changed/missing source markers but does not reread a
             # file; reload remains an explicit user action.
@@ -3457,12 +3477,15 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
     def _invalidate_mix_results(self) -> None:
         self._mix_input_revision += 1
+        shown = bool(self.mix_candidates) or self.mix_preview is not None
         self.mix_candidates = []
         self.mix_plot_data = []
         self.mix_preview = None
         self._refresh_mix_results_list()
         if self.mix_summary_label is not None:
             self.mix_summary_label.clear()
+        if shown:
+            self._update_plot()
 
     def _add_mix_component(self) -> None:
         dlg = MixComponentDialog(self, presets=BUILTIN_MATERIAL_PRESETS)
@@ -3887,6 +3910,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             )
             if c.objective_kind == "performance":
                 status = "PASS" if c.worst_mean_db <= 0.0 else "MISS"
+                if i <= len(self.mix_plot_data) and self.mix_plot_data[i - 1].get("advisories"):
+                    status += ", model warning"
                 score_text = (
                     f"score={c.score_db:+.2f} {c.score_unit} | "
                     f"nom gap={c.nominal_mean_db:+.2f} | "
@@ -3925,8 +3950,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             [complex(re, im) for re, im in zip(display["mu_re"], display["mu_im"])],
         )
         limit = ("The particles lie in the layer plane, so these properties hold at "
-                 "normal incidence only. The CSV and layer do not record this: results "
-                 "at other angles would be wrong.") if display["normal_incidence_only"] else ""
+                 "normal incidence only. The CSV does not record this: results at other "
+                 "angles would be wrong.") if display["normal_incidence_only"] else ""
         return table, float(display["thickness_in"]), label, limit
 
     def _export_mix_material(self) -> None:
@@ -3944,7 +3969,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             return
         try:
             write_material_table(Path(path_str), table)
-            self._publish_nominal_artifact("material", Path(path_str))
+            self._publish_nominal_artifact("material", Path(path_str), limit=limit)
         except Exception as exc:
             messagebox.showerror("Material Mix", str(exc))
             return
@@ -3967,15 +3992,17 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             return
         try:
             write_material_table(Path(path_str), table)
-            self._publish_nominal_artifact("material", Path(path_str))
+            self._publish_nominal_artifact("material", Path(path_str), limit=limit)
             if thickness_in <= 0:
                 thickness_in = 0.125
             self.layers.append(
                 LayerConfig(
                     thickness_in=thickness_in,
-                    anisotropic=False,
+                    # Alike in the plane, but not across it: a directional layer
+                    # refuses the angles for which data are missing.
+                    anisotropic=bool(limit),
                     file_0deg=path_str,
-                    file_90deg="",
+                    file_90deg=path_str if limit else "",
                     polarization_deg=0.0,
                 )
             )
@@ -3985,7 +4012,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             return
         self.status_var.set(f"Added {label} as a layer: {path_str}")
         if limit:
-            messagebox.showwarning("Material Mix", limit)
+            messagebox.showwarning("Material Mix", limit + " The new layer is directional, "
+                                   "so FREDDY refuses the angles for which data are missing.")
 
     def _draw_mix_placeholder(self, text: str) -> None:
         if self.heatmap_cbar is not None:

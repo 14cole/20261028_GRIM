@@ -105,7 +105,17 @@ def refine_axis(axis):
     return np.sort(np.concatenate((values, (values[:-1]+values[1:])/2))).tolist()
 
 
-def verification_plan(setup, params, uncertainty, frequencies, angles, continuous):
+def verification_seeds(setup, ranking_seed=None):
+    """Seeds of the joint tolerance samples and of the yield repeats.
+
+    None is the seed that ranked the candidates: they would pass its samples
+    more often than others.
+    """
+    fresh = [seed for seed in ((setup['seed']+1+i) % 2**32 for i in range(setup['repeats']+2)) if seed != ranking_seed]
+    return fresh[0], fresh[1:setup['repeats']+1]
+
+
+def verification_plan(setup, params, uncertainty, frequencies, angles, continuous, seed):
     """Return ``(frequencies, angles, cases)`` for each refinement level.
 
     Cases are per-layer deviations, or distinct shared scale factors when no
@@ -118,7 +128,7 @@ def verification_plan(setup, params, uncertainty, frequencies, angles, continuou
         if level:
             frequencies = refine_axis(frequencies) if continuous else frequencies
             angles = refine_axis(angles)
-        cases = bound_scenarios(setup['samples']*2**level, len(params) if params else 3, (setup['seed']+1)%2**32)
+        cases = bound_scenarios(setup['samples']*2**level, len(params) if params else 3, seed)
         if not params:
             cases = np.unique(np.vstack((np.asarray(build_uncertainty_scales(uncertainty)), 1+cases*deltas)), axis=0)
         plan.append((list(frequencies), list(angles), cases))
@@ -135,7 +145,7 @@ def verification_points(plan, setup, params, candidate_count, polarization_count
 
 
 def verify_candidates(configs, candidates, frequencies, angles, polarization, uncertainty,
-                      target, setup=None, *, continuous=True, stop_requested=lambda: False,
+                      target, setup=None, *, continuous=True, ranking_seed=None, stop_requested=lambda: False,
                       progress=lambda *_: None):
     """Verify retained candidates on nested grids and fresh joint scenarios.
 
@@ -165,15 +175,14 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
     max_na = (len(angles)-1)*2**setup['levels']+1
     validate_grid(max_nf, max_na, layer_count=len(configs), metric_count=2, retained_grids=2*len(pols), label='Candidate verification')
     # Bound runtime before starting, in addition to the existing allocation guard.
-    plan = verification_plan(setup, params, uncertainty, frequencies, angles, continuous)
+    support_seed, seeds = verification_seeds(setup, ranking_seed)
+    plan = verification_plan(setup, params, uncertainty, frequencies, angles, continuous, support_seed)
     work = verification_points(plan, setup, params, len(candidates), len(pols))
     if work > MAX_VERIFICATION_POINTS:
         raise ValueError(f'Verification needs {work:,} response points; the limit is {MAX_VERIFICATION_POINTS:,}. '
                          'Verify fewer candidates or reduce samples/refinements.')
     source_identity = search_identity(configs, frequencies, angles, polarization, uncertainty, INVERSE_SCORE_WHOLE_BAND, target)
     captured_layers = [layer_config_to_dict(c) for c in configs]
-    # Separate ranking (seed), support verification (seed+1), and yield repeats.
-    seeds = [(setup['seed']+2+r) % 2**32 for r in range(setup['repeats'])]
     rows = []
     for ci, candidate in enumerate(candidates):
         if stop_requested(): raise StopToleranceAnalysis('Verification stopped; no partial result published.')
@@ -238,6 +247,6 @@ def verify_candidates(configs, candidates, frequencies, angles, polarization, un
                 target_db=target, polarizations=list(pols), frequency_scope='continuous band refinement' if continuous else 'discrete targets only',
                 uncertainty=asdict(uncertainty), parameters=[asdict(p) for p in params],
                 support_model='Per-layer rectangular bounds; group constraints ignored for conservative support sampling' if params else 'Shared systematic scales',
-                yield_seeds=seeds if params else [], candidates=rows,
+                support_seed=support_seed, yield_seeds=seeds if params else [], candidates=rows,
                 versions=dict(python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__, implementation_sha256=implementation.hexdigest()),
                 interpretation='Verification ranks retained candidates only. Nested frequency/angle grids and joint interior tolerance samples are not certified continuous bounds. Modeled yield uses independent scrambled trials on the finest grid; sampling variability excludes material-model and unsampled-grid error.')

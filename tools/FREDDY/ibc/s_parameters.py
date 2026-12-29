@@ -28,8 +28,8 @@ MAX_BRANCH = 200
 NOT_MEASURED = 1e-6  # -120 dB, below any network analyzer
 UNEVEN = 0.05  # largest |difference| expected between the two directions
 RISING = ('The phase through the sample rises with frequency. Near a strong magnetic or dielectric resonance that is '
-          'correct. Otherwise the file uses the other time convention (change the e^(−iωt) option), or the thickness '
-          'or distances are wrong. Compare ε and μ with rough expected values before using them.')
+          'correct. Otherwise the file uses the other time convention (change the e^(−iωt) option), the frequency step is '
+          'too coarse, or the thickness or distances are wrong. Compare ε and μ with rough expected values before using them.')
 CSV_HELP = ('An S-parameter CSV needs a frequency column with its unit (such as frequency_ghz) and '
             'S11 and S21 as s11_real, s11_imag, or s11_db, s11_deg, or s11_mag, s11_deg. '
             'S12 and S22 are optional. File Converter can rename columns.')
@@ -256,8 +256,9 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     if setup.average:
         empty = [name for name in ('s12', 's22') if s[name] is not None and np.max(np.abs(s[name])) <= NOT_MEASURED]
         if empty:
-            notes.append(f'{" and ".join(name.upper() for name in empty)} hold only zeros, as in a one-way '
-                         'measurement, and were left out of the average.')
+            holds, was = ('holds', 'was') if len(empty) == 1 else ('hold', 'were')
+            notes.append(f'{" and ".join(name.upper() for name in empty)} {holds} only zeros (below −120 dB), as in a '
+                         f'one-way measurement, and {was} left out of the average.')
             s.update(dict.fromkeys(empty))
         if s['s12'] is not None:
             uneven = float(np.max(np.abs(s['s12'] - s['s21'])))
@@ -362,13 +363,15 @@ def _choose_branch(f, phase, loss, kc, d, wanted):
         return wanted, ''
     if f.size < 3:
         return least, 'Too few rows to choose the phase branch. Enter it if the sample is over a half wave thick.'
-    slope = np.gradient(-phase, f)
+    apart = max(1, f.size//16)  # from row to row the phase changes mostly by noise
     errors = []
     for m in range(least, MAX_BRANCH + 1):
         beta = (2*math.pi*m - phase)/d
         # With slowly varying ε and μ: dγ/df = (γ - kc²/γ)/f for γ = loss + jβ.
         expected = d*beta*(1 + kc*kc/(beta*beta + loss*loss))/f
-        errors.append(float(np.median(np.abs(slope - expected))))
+        turned = np.concatenate([[0.0], np.cumsum((expected[1:] + expected[:-1])/2*np.diff(f))])
+        rest = d*beta - turned
+        errors.append(float(np.median(np.abs(rest[apart:] - rest[:-apart]))))
         if len(errors) > 2 and errors[-1] > errors[-2] > errors[-3]:
             break
     ranked = np.argsort(errors)

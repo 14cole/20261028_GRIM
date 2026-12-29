@@ -1,7 +1,9 @@
 """A result says when the setup has changed since its run, and what each result is of."""
 import csv
+import json
 import os
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -10,8 +12,9 @@ from unittest.mock import patch
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 try:
     from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
-    from ibc import ui
+    from ibc import analysis_workflow, thickness_ui, ui
     from ibc.compute import LayerConfig
+    from ibc.robust_ui import VerificationDialog
 except ImportError:
     ui = None
 
@@ -154,7 +157,7 @@ class ChangedSetup(unittest.TestCase):
         self.assertFalse(gui.exported_file_has_changed())
         gui.uncertainty_var.set(True)
         self.assertFalse(gui.exported_ibc_is_outdated())  # the file is nominal
-        for name, value in dict(f_stop='12', f_start='', backing='air').items():
+        for name, value in dict(f_stop='12', f_start='', backing='air', ibc_refine_rows=False).items():
             variable = getattr(gui, name + '_var')
             before = variable.get()
             variable.set(value)
@@ -175,6 +178,150 @@ class ChangedSetup(unittest.TestCase):
         self.assertTrue(gui.exported_ibc_is_outdated())
         gui._publish_nominal_artifact('material', self.material)
         self.assertFalse(gui.exported_ibc_is_outdated())
+
+    def test_a_material_file_with_its_old_time_and_size(self):
+        """The handoff reads the file itself: size and times can be those of the earlier one."""
+        gui, state = self.gui, os.stat(self.material)
+        self.solve('Impedance', gui._compute_impedance)
+        with patch.object(ui.filedialog, 'asksaveasfilename', return_value=str(self.folder/'a.csv')):
+            gui._export_run_csv('Impedance')
+            self.finish()
+        with patch.object(analysis_workflow.os, 'stat', return_value=state):
+            self.assertFalse(gui.exported_ibc_is_outdated())
+            self.write_material(5)
+            self.assertTrue(gui.exported_ibc_is_outdated())
+            self.write_material(4)
+            self.assertFalse(gui.exported_ibc_is_outdated())
+
+    def test_thickness_study_of_a_changed_material_file(self):
+        gui, page = self.gui, self.gui.thickness_tab
+        gui.layers[0].inv_t_min_in, gui.layers[0].inv_t_max_in, gui.layers[0].inv_t_accuracy_in = 0.1, 0.12, 0.01
+
+        def shown():
+            for mode in ('Material Mix', 'Thickness'):
+                gui._select_mode(gui._mode_labels.index(mode))
+            return not page.notice.isHidden()
+
+        shown()
+        page.run()
+        self.finish()
+        self.assertIsNotNone(page.result)
+        self.assertFalse(shown())
+        self.write_material(9)
+        self.assertTrue(shown())
+        self.write_material(4)
+        self.assertFalse(shown())
+        solve = thickness_ui.run_thickness_envelopes
+
+        def changed_meanwhile(*args, **kwargs):
+            self.write_material(9)
+            return solve(*args, **kwargs)
+
+        with patch.object(thickness_ui, 'run_thickness_envelopes', changed_meanwhile):
+            page.run()
+            self.finish()
+        self.assertTrue(shown())
+
+    def test_a_run_of_an_earlier_project_stays_out_of_the_next(self):
+        gui, path = self.gui, self.folder/'next.json'
+        state = gui._collect_project_state()
+        state['layers'][0]['thickness_in'] = 0.2
+        release = threading.Event()
+        solve = ui.refine_stack_rows
+
+        def slow(*args, **kwargs):
+            release.wait(30)
+            return solve(*args, **kwargs)
+
+        gui._select_mode(gui._mode_labels.index('Impedance'))
+        with patch.object(ui, 'refine_stack_rows', slow), patch.object(ui.messagebox, 'showerror') as error:
+            gui._compute_impedance()
+            self.assertTrue(gui.job_is_running())
+            gui._apply_project_state(state)
+            release.set()
+            self.finish()
+        error.assert_not_called()
+        self.assertEqual(gui.layers[0].thickness_in, 0.2)
+        self.assertIsNone(gui.analysis_panels['Impedance'].result)
+        self.assertIn('Its result is not shown', gui.status_var.get())
+        self.solve('Impedance', gui._compute_impedance)
+        self.assertIsNotNone(gui.analysis_panels['Impedance'].result)
+
+    def test_loading_a_project_stops_a_search(self):
+        gui, seen = self.gui, []
+        state = gui._collect_project_state()
+
+        def endless():
+            while not gui._mix_stop_event.wait(0.01):
+                pass
+            seen.append('stopped')
+            raise ui.StopMixSearch('Stopped.')
+
+        gui._mix_stop_event.clear()
+        gui._run_background_task('Material Mix', endless, seen.append, 'Error')
+        gui._apply_project_state(state)
+        self.finish()
+        self.assertEqual(seen, ['stopped'])
+
+    def test_a_changed_recipe_removes_its_curves(self):
+        gui = self.gui
+        gui._select_mode(gui._mode_labels.index('Material Mix'))
+        gui.mix_target_start_var.set('2')
+        gui.mix_components = [dict(file=str(self.material), parts=60.0, density=0.0, units='volume_percent'),
+                              dict(file=str(self.material), parts=40.0, density=0.0, units='volume_percent')]
+        gui._preview_mix()
+        self.finish()
+        lines = lambda: sum(len(axis.lines) for axis in gui.fig.axes)
+        self.assertIsNotNone(gui.mix_preview)
+        self.assertGreater(lines(), 0)
+        gui.mix_thickness_var.set('0.2')
+        self.app.processEvents()
+        self.assertIsNone(gui.mix_preview)
+        self.assertEqual(lines(), 0)
+
+    def test_particles_in_the_layer_plane_stay_limited_to_normal_incidence(self):
+        gui, path = self.gui, self.folder/'flakes.csv'
+        gui._select_mode(gui._mode_labels.index('Material Mix'))
+        gui.mix_target_start_var.set('2')
+        gui.mix_rule_var.set('maxwell-garnett')
+        parts = dict(parts=50.0, density=0.0, units='volume_percent', file=str(self.material))
+        for orientation, limited in (('in-plane', True), ('random', False)):
+            with self.subTest(orientation), patch.object(ui.messagebox, 'showwarning') as warning, \
+                    patch.object(ui.filedialog, 'asksaveasfilename', return_value=str(path)):
+                gui.mix_components = [parts, dict(parts, shape='flake', aspect=20.0, orientation=orientation)]
+                gui._preview_mix()
+                for action in (gui._export_mix_material, gui._apply_mix_as_layer):
+                    warning.reset_mock()
+                    action()
+                    self.assertEqual(warning.called, limited)
+                    if limited:
+                        self.assertIn('normal incidence only', warning.call_args[0][1])
+                    self.assertEqual(bool(gui.exported_limit), limited)
+                layer = gui._load_layers()[-1]
+                ui.compute_angle_metrics_many([10.0], 0.0, [layer], 'tm')
+                if limited:
+                    with self.assertRaisesRegex(ValueError, 'TE'):
+                        ui.compute_angle_metrics_many([10.0], 60.0, [layer], 'tm')
+                else:
+                    ui.compute_angle_metrics_many([10.0], 60.0, [layer], 'tm')
+        gui._publish_nominal_artifact('material', path)
+        self.assertEqual(gui.exported_limit, '')
+
+    def test_the_verification_keeps_its_own_samples_and_seed(self):
+        gui = self.gui
+        gui.robust_settings.restore(dict(samples=16, seed=42, repeats=2, levels=1))
+        gui.verification_sampling = dict(samples=32, seed=40)
+        state = json.loads(json.dumps(gui._collect_project_state()))
+        for sampling, expected in ((dict(samples=32, seed=40), ('32', '40')), (None, ('16', '42'))):
+            other = ui.ImpedanceGui()
+            self.addCleanup(other.deleteLater)
+            if sampling is None:
+                state.pop('verification_sampling')
+            other._apply_project_state(state)
+            stored = other.robust_settings.stored_values()
+            self.assertEqual((stored['samples'], stored['seed']), (16, 42))
+            fields = VerificationDialog(other).fields
+            self.assertEqual((fields['samples'].text(), fields['seed'].text()), expected)
 
     def test_a_batch_comparison_names_the_stack_of_each_file(self):
         self.solve('IBC Batch', self.gui._export_ibc_batch)
@@ -208,10 +355,12 @@ class ChangedSetup(unittest.TestCase):
             gui._open_inverse_verification()
             dialog = gui._inverse_verification_dialog
             self.addCleanup(dialog.close)
-            for key, value in dict(samples='16', repeats='2', levels='1').items():
+            for key, value in dict(samples='16', seed='7', repeats='2', levels='1').items():
                 dialog.fields[key].setText(value)
             dialog.run()
             self.finish()
+            self.assertEqual(gui.verification_sampling, dict(samples=16, seed=7))
+            self.assertEqual(dialog.result['yield_seeds'], [9, 10])
             for row, candidate in enumerate(gui.inverse_candidates):
                 gui.inv_results_list.setCurrentRow(row)
                 gui._apply_inverse_candidate()

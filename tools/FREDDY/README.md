@@ -61,13 +61,13 @@ checks support both. Material Explorer continues to inspect measured CSVs.
 
 **About & Guide** is the single home for application help, angle and polarization
 conventions, material definitions, and result interpretation. Search its topic
-list for a plot or task. Mode-specific workflows explain setup, the
-expected response, how to make a decision, and the next step. Plot catalogs
-cover sweep/IBC views, inverse candidates, blend targets, and Material Explorer.
-**F1** opens the workflow of the active mode, or the plot catalog on a Results
-page. Workflow links open Setup while preserving
-inputs and completed results. The guide fills the workspace without layer
-controls or plots. File and View actions remain in the menu bar.
+list for a plot or task. Mode-specific workflows explain setup, the expected
+response, how to make a decision, and the next step. Plot catalogs cover sweep/IBC
+views, inverse candidates, blend targets, and Material Explorer. **F1** opens the
+workflow of the active mode, or the plot catalog on a Results page. Thickness
+describes its plots in its workflow. Workflow links open Setup while preserving
+inputs and completed results. The guide fills the workspace without layer controls
+or plots. File and View actions remain in the menu bar.
 
 **Compute** in Impedance and Off Angle only plots. **Export IBC CSV…** or
 **Export angle CSV…** above the plot writes the displayed run to a file. IBC Batch
@@ -75,10 +75,10 @@ is itself an export and writes its files at once. Results shows **Setup changed
 since this run** when the layers or settings no longer match the displayed run.
 
 Rarely needed settings are under **Advanced**, which is closed at first: tolerance
-cases and added frequency rows in Impedance, Off Angle and IBC Batch, the number of
-kept candidates, tolerance percentages and recovery file in Inverse Design, the
-search settings in Material Mix, and the comparison limit and band in Results.
-Setup pages open it by themselves for a project that uses these settings.
+cases in Impedance and Off Angle, added frequency rows in Impedance and IBC Batch,
+the number of kept candidates, tolerance percentages and recovery file in Inverse
+Design, the search settings in Material Mix, and the comparison limit and band in
+Results. Setup pages open it by themselves for a project that uses these settings.
 
 Analysis Results also offer **Export comparison CSV…** in the plot toolbar.
 The report includes every sampled thickness/angle, reflection basis and bound,
@@ -114,13 +114,13 @@ FREDDY does not require a separate environment under `tools/FREDDY`.
 
 FREDDY output is CSV, not `.grim`: save a three-column IBC impedance file or a
 five-column material file for GHOST. In integrated GRIM, **Export and attach to
-current GHOST geometry** accepts only a nominal PEC-backed IBC or nominal
-material export. GHOST must already have an active saved/loaded `.geo`; the
-handoff validates and copies the file beside that geometry, then you press
-**Save Geometry** to persist its reference. When the layers, frequencies or backing
-have changed since the IBC was computed, or the file itself has changed since the
-export, GRIM asks before attaching it. Off-angle, thickness, uncertainty,
-and other analysis CSVs cannot be attached through this action. GRIM
+current GHOST geometry** accepts only a nominal PEC-backed IBC or nominal material
+export. GHOST must already have an active saved/loaded `.geo`; the handoff
+validates and copies the file beside that geometry, then you press **Save
+Geometry** to persist its reference. When the layers, frequencies, backing or the
+added-rows option have changed since the IBC was computed, or the file itself has
+changed since the export, GRIM asks before attaching it. Off-angle, thickness,
+uncertainty, and other analysis CSVs cannot be attached through this action. GRIM
 deliberately does not load any FREDDY CSV into its RCS dataset table.
 
 ## Demo material presets
@@ -184,20 +184,23 @@ closest one that the measured loss allows.
 
 Measurements cover one band, but the relation needs the loss at every frequency.
 FREDDY therefore treats the loss outside the band as unknown and picks the
-non-negative amount that fits best. A failure means that no passive, causal
-material has these values. A pass is weaker evidence: a wrong thickness that only
+non-negative amount that fits best. Between the rows it takes the loss as straight
+lines. A failure means that no passive, causal material has these values, unless a
+resonance lies between the rows. A pass is weaker evidence: a wrong thickness that only
 scales ε still passes. The levels are:
 
 | Result | Difference relative to \|ε\| or \|μ\| |
 | --- | --- |
-| Consistent | up to 2% rms and 6% at any row |
-| Small mismatch | up to 5% rms and 15% at any row |
+| Consistent | up to 2% rms and 6% at any compared row |
+| Small mismatch | up to 5% rms and 15% at any compared row |
 | Failure | above that |
 | Cannot tell | above 5% rms, but the rows are too far apart to follow the curve |
 
-At least five frequencies are needed. A resonance narrower than the frequency
-step also shows a mismatch, because its loss peak is not resolved. Use a finer
-step when the check cannot tell.
+At least five frequencies are needed. In files of more than 2,000 rows the loss of
+every row counts, and the real part is compared at 2,000 evenly spread rows and at
+the 200 rows that stand out most from their neighbors. A resonance narrower than
+the frequency step also shows a mismatch, because its loss peak is not resolved.
+Use a finer step when the check cannot tell.
 
 ### Debye and Lorentz fits
 
@@ -244,21 +247,24 @@ error: 1% in thickness changes ε·μ by about 2%.
 A sample thicker than a half wave has several possible phase branches. FREDDY
 picks the one whose phase delay and group delay agree, and says when another
 branch fits almost as well. Enter the branch yourself in that case, or measure a
-thinner sample. The frequency step must be fine enough that the phase changes by
+thinner sample. With a strong resonance inside the band a wrong branch can win
+without that note: compare two thicknesses. The frequency step must be fine enough that the phase changes by
 less than 180° between rows.
 
 Results use `e^(+jωt)`, like Touchstone files. FREDDY notes when the phase
 through the sample rises with frequency. That is correct near a strong resonance,
 for example in a magnetic absorber. In any other sample it means that the file
-uses `e^(−iωt)` (select that option) or that the thickness or distances are wrong.
+uses `e^(−iωt)` (select that option), that the phase changes by more than 180°
+between rows, or that the thickness or distances are wrong.
 
 FREDDY also notes rows that show gain, which a passive sample cannot have. Gain
 above the assumed S-parameter error usually means a wrong phase branch,
 thickness or time convention. Smaller gain is normal noise in a low-loss sample;
 saving sets it to zero loss and reports how many values and how large they were.
 
-S12 and S22 columns that hold only zeros, as in a one-way measurement, are left
-out of the average. A note says so, and another appears when S12 and S21 differ.
+S12 and S22 columns that hold only zeros (nothing above −120 dB), as in a one-way
+measurement, are left out of the average. A note says so, and another appears when
+S12 and S21, or S11 and S22, differ by more than 0.05.
 
 ## Portable project files
 
@@ -288,12 +294,13 @@ is accepted. Each required physical quantity must occur exactly once, and the
 frequency header must specify Hz, kHz, MHz or GHz. Space/tab-separated and headerless
 files are rejected. See the [shared file format](../GHOST/MATERIAL_CSV_FORMAT.md).
 
-Exports use Hz; input frequency units are converted explicitly. FREDDY and GHOST use the `e^(+j omega t)` convention, so a
-passive lossy material has negative imaginary permittivity and permeability.
-Positive imaginary values are rejected as active/gain media; use **Flip sign** in
-the File Converter for data that list loss as positive. Frequencies must
-be positive and unique; interpolation is linear in the real and imaginary
-property components and extrapolation is not performed.
+Exports use Hz; input frequency units are converted explicitly. FREDDY and GHOST
+use the `e^(+j omega t)` convention, so a passive lossy material has negative
+imaginary permittivity and permeability. Positive imaginary values beyond rounding
+are rejected as active/gain media; use **Flip sign** in the File Converter for
+data that list loss as positive. Frequencies must be positive and unique;
+interpolation is linear in the real and imaginary property components and
+extrapolation is not performed.
 
 ## Impedance CSV format
 
@@ -308,40 +315,39 @@ frequency_hz,resistance_ohm,reactance_ohm
 
 **Added frequency rows.** GHOST interpolates resistance and reactance linearly
 between rows. Near a coating resonance (roughly a quarter wave thick) the
-impedance swings through thousands of ohms between two rows, and the straight
-line between them represents a different surface: a low-loss 0.25 in coating
-sampled every 0.5 GHz can be off by more than 1 in reflection coefficient. By
-default, PEC-backed Impedance and IBC Batch exports therefore add rows where
-the interpolated normal-incidence reflection coefficient would differ from the
-stack by more than 0.01. The requested rows are always kept, smooth
-absorbers usually gain no rows, and **Run details** states how many rows were
-added and the error before and after. Clear **Advanced → Add frequency rows near
-resonances** to export only the requested rows. The check covers the rows of the
-material files and follows the wave through the stack, so a coarse step does not
-hide what lies inside it. At a lossless resonance the impedance is infinite; the
-row there holds 3.77 MΩ, which reflects within 0.0002 of it. An unresolved
-interval (an extremely sharp resonance or the 20,000-row limit) is reported above the plot. Impedance
-plots, bandwidths and extremes use the exported rows. Averages and tolerance
-bounds use the requested ones.
+impedance swings through thousands of ohms between two rows, and the straight line
+between them represents a different surface: a low-loss 0.25 in coating sampled
+every 0.5 GHz can be off by more than 1 in reflection coefficient. By default,
+PEC-backed Impedance and IBC Batch exports therefore add rows where the
+interpolated normal-incidence reflection coefficient would differ from the stack
+by more than 0.01. The requested rows are always kept, smooth absorbers usually
+gain no rows, and **Run details** states how many rows were added and, in
+Impedance, the largest error found before and after. Clear **Advanced → Add
+frequency rows near resonances** to export only the requested rows. The check
+covers the rows of the material files and follows the wave through the stack, so a
+coarse step does not hide what lies inside it. At a lossless resonance the
+impedance is infinite; the row there holds 3.77 MΩ, which reflects within 0.0002
+of it. An unresolved interval (an extremely sharp resonance or the limit of 20,000
+added rows) is reported above the plot. Impedance plots, bandwidths and extremes
+use the exported rows. Averages and tolerance bounds use the requested ones.
 
-With **Tolerance cases** on, exporting also writes the envelope estimates to a separate `_uncertainty.csv` analysis file
-so the nominal file remains directly readable by GHOST. The seed envelope is the
-min/max over sampled tolerance cases: the corners of the ±δ thickness/ε/μ box
-plus 9 evenly spaced points along each scale axis across `[-δ, +δ]` (the other
-two scales nominal). Impedance exports and plots additionally refine sampled
-axis extrema and susceptance zero crossings at each frequency. This catches
-narrow impedance resonances between seed points; resistance, reactance and
-reflection extrema are searched on both sides. If the tolerance range includes an
-infinite impedance, no bounds exist: the nominal file is still written and a message
-gives the reason. Refinement is capped at 1,024
+With **Tolerance cases** on, exporting also writes the envelope estimates to a
+separate `_uncertainty.csv` analysis file so the nominal file remains directly
+readable by GHOST. The seed envelope is the min/max over sampled tolerance cases:
+the corners of the ±δ thickness/ε/μ box plus 9 evenly spaced points along each
+scale axis across `[-δ, +δ]` (the other two scales nominal). Impedance exports and
+plots additionally refine sampled axis extrema and susceptance zero crossings at
+each frequency. This catches narrow impedance resonances between seed points;
+resistance, reactance and reflection extrema are searched on both sides. If the
+tolerance range includes an infinite impedance, no bounds exist: the nominal file
+is still written and a message gives the reason. Refinement is capped at 1,024
 additional evaluations per frequency; the report identifies incomplete searches.
-One scale per axis applies to all layers together (fully correlated).
-Off-axis interior extrema and unbracketed resonances can still be missed:
-these are sampled estimates, not certified worst-case bounds. Leading `#`
-lines in the sidecar state the seed count, refinement work and limitations.
-The fixed seed case set (without impedance-specific adaptive refinement) drives
-Off Angle/Thickness tolerance envelopes and the Inverse Design and Material
-Mix worst/average tolerance scores.
+One scale per axis applies to all layers together (fully correlated). Off-axis
+interior extrema and unbracketed resonances can still be missed: these are sampled
+estimates, not certified worst-case bounds. Leading `#` lines in the sidecar state
+the seed count, refinement work and limitations. The fixed seed case set (without
+impedance-specific adaptive refinement) drives Off Angle tolerance envelopes and
+the Inverse Design and Material Mix worst/average tolerance scores.
 
 Free-space (air) backed exports are planar analysis results, not one-sided
 IBCs. They are written with a leading `#` note and the distinct header
@@ -470,9 +476,10 @@ tabs, large plots, optional comparison tables, and run-context image exports.
 Each mode retains its own last successful run. Editing setup does not relabel
 the cached results; loading a project clears the session's result caches.
 
-Thickness and Off Angle add reflection threshold contours, multiple frequency
-overlays, nominal/worst-case passing bandwidth and coverage, tolerance envelopes,
-and selected-frequency slices. Thickness also tracks the sampled null location.
+Off Angle and Thickness **Layer details** add reflection threshold contours, multiple
+frequency overlays, passing bandwidth and coverage, and selected-frequency slices.
+Off Angle also shows tolerance envelopes and the worst case. Thickness varies only
+thicknesses, with nominal materials, and tracks the sampled null location.
 Bandwidth interpolates frequency samples without extrapolation, and passing
 samples do not guarantee untested intermediate conditions.
 
@@ -548,8 +555,9 @@ Saved candidates receive separate project and output destinations. See the
 separate recipe-search behavior.
 
 Inverse Design now separates **Setup** and **Results**. Results opens after a
-run and provides a full-width plot with three views: reflection overlays,
-null depth versus passing bandwidth, and analysis history. The
+run and provides a full-width plot with five views: reflection overlays,
+null depth versus passing bandwidth, analysis history, and the angle map and
+tolerance envelope of the selected candidate. The
 candidate table can be shown for sorting and choosing overlays, or hidden for
 more plot height. The selected candidate can be applied or saved from Results;
 sorting does not change its identity. The plot toolbar exports the current view.
@@ -698,7 +706,9 @@ small. Particles are modeled as spheroids.
 - **In the layer plane** describes flakes or fibers that lie flat, with fibers
   at random azimuth. It needs Maxwell-Garnett. The layer is then directional and
   FREDDY computes only its in-plane properties, so performance targets are
-  limited to normal incidence. An exported CSV does not record this limit.
+  limited to normal incidence. **Add selected as layer** adds a directional layer,
+  for which other angles are limited as under Numerical scope. An exported CSV does
+  not record this limit; GRIM asks before attaching it to GHOST.
 - The Maxwell-Garnett host (material 1) is continuous, so its shape is unused.
   Looyenga, Lichtenecker and the Wiener rules have no particles and ignore it.
 
@@ -715,7 +725,11 @@ level, where contacts and clusters make any mixing rule qualitative.
 
 Recipe samples are evaluated as they are generated; at most 100 candidates are
 retained for comparison. Fixed bounds defining one recipe evaluate it once.
-Refinement adds up to 300 evaluations per retained candidate. **Stop search** cancels sampling, refinement,
+With two ingredients the samples cover the whole allowed range in fixed steps, finer
+toward both ends, so the seed makes no difference. With more they are random: a
+quarter of them have small shares, down to 0.01%, and a quarter lie close to the best
+so far. Refinement starts from recipes that differ and adds up to 300
+evaluations per retained candidate. **Stop search** cancels sampling, refinement,
 or result preparation without publishing an incomplete result. Changing inputs
 while a search runs invalidates its eventual result. A blank **Seed** draws a
 random seed for that run; the status line reports the seed actually used,

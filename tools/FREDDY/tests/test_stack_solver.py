@@ -1,4 +1,5 @@
 """Planar solver against an independent global field-matching solution."""
+import cmath
 import math
 import random
 import unittest
@@ -6,7 +7,7 @@ import unittest
 import numpy as np
 
 from ibc.compute import (
-    C0, EPS0, ETA0, MU0, ConstantMaterial, LoadedLayer, MaterialTable, _db_from_power_many,
+    C0, EPS0, ETA0, INCH_TO_M, MU0, ConstantMaterial, LoadedLayer, MaterialTable, _db_from_power_many,
     compute_angle_metrics, compute_angle_metrics_many,
     compute_metal_loss_db_many, compute_stack_impedance_many, prepare_layer_wave_terms_many,
 )
@@ -212,6 +213,16 @@ class CancelledDecay(unittest.TestCase):
                 compute_stack_impedance_many(f, layers, 'pec')
 
 
+class AbsoluteUnits(unittest.TestCase):
+    """The other references here use the solver's own constants."""
+
+    def test_a_coating_in_inches_and_ohms(self):
+        eps, mu, thickness = 4 - 0.4j, 1.5 - 0.3j, 2.54e-3  # 0.1 in
+        for f, z in zip((2.0, 9.0), compute_stack_impedance_many([2.0, 9.0], [slab(eps, mu, 0.1*INCH_TO_M)], 'pec')):
+            phase = 2*cmath.pi*f*1e9/299792458*cmath.sqrt(eps*mu)*thickness
+            self.assertAlmostEqual(z/(1j*376.730313*cmath.sqrt(mu/eps)*cmath.tan(phase)), 1, places=7)
+
+
 class DirectionalLayers(unittest.TestCase):
     def assert_oblique_te_refused(self, layer):
         for call in (compute_angle_metrics_many, compute_metal_loss_db_many, prepare_layer_wave_terms_many):
@@ -223,6 +234,12 @@ class DirectionalLayers(unittest.TestCase):
     def test_oblique_te_needs_nonmagnetic_axes(self):
         self.assert_oblique_te_refused(directional(4 - 0.1j, 1.5 - 0.3j, 3 - 0.1j, 1.2 - 0.1j))
         self.assert_oblique_te_refused(directional(4 - 0.1j, 1, 3 - 0.1j, 1.2 - 0.1j))
+
+    def test_the_limit_of_nonmagnetic_data(self):
+        for mu in (1.019, 0.981, 1 - 0.019j):
+            compute_angle_metrics_many([5.0], 30.0, [directional(4 - 0.1j, mu, 3 - 0.1j, 1)], 'te')
+        for mu in (1.021, 0.979, 1 - 0.021j):
+            self.assert_oblique_te_refused(directional(4 - 0.1j, mu, 3 - 0.1j, 1))
 
     def test_supported_directional_cases_still_run(self):
         magnetic = directional(4 - 0.1j, 1.5 - 0.3j, 3 - 0.1j, 1.2 - 0.1j)

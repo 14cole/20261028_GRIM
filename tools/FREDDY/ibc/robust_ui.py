@@ -92,7 +92,7 @@ class VerificationDialog(QDialog):
         self.field_labels = {}
         for row, (key, label) in enumerate((('samples', 'Joint tolerance samples'), ('seed', 'Sampling seed'),
                 ('repeats', 'Independent yield repeats'), ('levels', 'Frequency/angle refinements'))):
-            field = QLineEdit(str(host.robust_settings.stored_values()[key]))
+            field = QLineEdit(str({**host.robust_settings.stored_values(), **host.verification_sampling}[key]))
             self.fields[key] = field
             self.field_labels[key] = QLabel(label)
             settings.addWidget(self.field_labels[key], row, 0); settings.addWidget(field, row, 1)
@@ -182,11 +182,14 @@ class VerificationDialog(QDialog):
             # Save verification preferences without changing ranking controls.
             for key in ('repeats', 'levels'):
                 self.host.robust_settings.fields[key].setCurrentText(str(setup[key]))
+            if 'seed' in self.applicable_fields:
+                self.host.verification_sampling = {key: setup[key] for key in ('samples', 'seed')}
             target = self.host.inverse_result_metadata.get('requirement_db')
             if target is None: target = self.host.inv_target_db.value()
             pol = self.host.inv_wave_pol_var.get()
             continuous = self.host.inverse_result_metadata.get('band_sweep', False)
             identity = self.host._inverse_result_identity
+            ranking_seed = (self.host.inverse_result_metadata.get('robust_setup') or {}).get('seed')
         except Exception as exc:
             messagebox.showerror('Verification setup', str(exc)); return
         self.stop_event.clear()
@@ -202,7 +205,8 @@ class VerificationDialog(QDialog):
         def worker():
             try:
                 result = verify_candidates(configs, candidates, freqs, angles, pol, cfg, target, setup,
-                                           continuous=continuous, stop_requested=self.stop_event.is_set, progress=progress)
+                                           continuous=continuous, ranking_seed=ranking_seed,
+                                           stop_requested=self.stop_event.is_set, progress=progress)
             except Exception as exc:
                 self.last_error = str(exc)
                 self.progress_value = None

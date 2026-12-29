@@ -83,14 +83,30 @@ class Causality(unittest.TestCase):
         self.assertGreater(check.rms, 0.05)
         self.assertEqual(check.verdict, UNDECIDED)
         self.assertIn('Use a finer step', check.text())
-        self.assertNotIn('no passive', check.text())
+        self.assertNotIn('does not fit', check.text())
         self.assertNotIn('e+', check.text())
+
+    def test_a_large_value_elsewhere_does_not_hide_a_coarse_step(self):
+        f = np.geomspace(0.1, 20, 60)
+        check = check_causality(f, 2 + 400/(100 - f*f + 0.1j*f) - 40/(f*f - 0.05j*f))
+        self.assertEqual(check.verdict, UNDECIDED)
+        self.assertIn('cannot tell', check.text())
 
     def test_long_files_use_every_loss_row(self):
         f = np.linspace(2, 18, 6001)
         check = check_causality(f, 2.5 + lorentz(f, 0.5, 9, 0.02))
-        self.assertLessEqual(check.freq_ghz.size, 2000)
+        self.assertLessEqual(check.freq_ghz.size, 2200)
         self.assertEqual(check.verdict, CONSISTENT)
+
+    def test_one_bad_row_of_a_long_file_is_located(self):
+        f = np.linspace(1, 2, 6001)
+        for row in (1000, 2999, 3001, 5000):
+            z = np.full(f.size, 3 + 0j)
+            z[row] = 12
+            check = check_causality(f, z)
+            self.assertEqual(check.verdict, INCONSISTENT)
+            self.assertEqual(check.worst[1], f[row])
+            self.assertLess(check.rms, 0.02)
 
     def test_too_few_rows(self):
         with self.assertRaisesRegex(ValueError, 'At least 5'):
@@ -260,8 +276,8 @@ class SParameterExtraction(unittest.TestCase):
     def test_one_way_files_ignore_the_empty_columns(self):
         eps, d, zeros = 1.08 - 0.002j, 5e-3, np.zeros(F.size, complex)
         data = self.data(F, eps, 1, d)
-        for s12, s22, named in ((zeros, zeros, 'S12 and S22 hold'), (zeros, data.s22, 'S12 hold'),
-                                (data.s12, zeros, 'S22 hold')):
+        for s12, s22, named in ((zeros, zeros, 'S12 and S22 hold'), (zeros, data.s22, 'S12 holds only'),
+                                (data.s12, zeros, 'S22 holds only')):
             got = extract(SParameters(F, data.s11, data.s21, s12, s22), SampleSetup(d))
             np.testing.assert_allclose(got.eps, eps, rtol=1e-6)
             self.assertEqual(len(got.notes), 1)
@@ -278,6 +294,23 @@ class SParameterExtraction(unittest.TestCase):
             self.assertEqual(np.allclose(got.mu, mu), not gain)
         noisy = extract(self.data(F, 2.2 - 0.0002j, 1, 4e-3, noise=0.002), SampleSetup(4e-3))
         self.assertTrue(any('within the assumed S-parameter error' in note for note in noisy.notes))
+
+    def test_noise_from_row_to_row_does_not_decide_the_branch(self):
+        """A lossy sample of 1.1 turns, which got branch 0 in one of eight measurements."""
+        f, eps, d, rng = np.linspace(8.2, 12.4, 201), 15.2 - 3.62j, 9.16e-3, np.random.default_rng(1)
+        one = np.ones(f.size)
+        exact = sample_response(f, eps*one, one, d, CUTOFF)
+        for _ in range(30):
+            s11, s21 = (s + 0.007*(rng.normal(size=f.size) + 1j*rng.normal(size=f.size)) for s in exact)
+            got = extract(SParameters(f, s11, s21), SampleSetup(d, cutoff_ghz=CUTOFF))
+            self.assertEqual(got.branch, 1)
+            self.assertLess(abs(np.median(got.eps*got.mu) - eps), 0.1*abs(eps))
+
+    def test_a_too_coarse_step_is_named_as_a_cause_of_a_rising_phase(self):
+        for step, rising in ((1.0, True), (0.1, False)):
+            f = np.arange(2, 18 + step/2, step)
+            notes = extract(self.data(f, 2, 2, 0.125), SampleSetup(0.125)).notes
+            self.assertEqual(any('the frequency step is too coarse' in note for note in notes), rising)
 
     def test_wrong_setups_are_pointed_out(self):
         shifted = extract(self.data(F, 4 - 0.4j, 1.5, 3e-3, gap1=2e-3), SampleSetup(3e-3))

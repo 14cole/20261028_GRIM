@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QGridLayout, QHBoxL
                                QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget)
 
 from .analysis_data import SweepResult
+from .analysis_workflow import _file_contents
 from .compute import layer_material_label
 from .io import layer_config_to_dict
 from .plot import style_axis, style_legend
@@ -34,9 +35,10 @@ SETUP, RESULTS, DETAILS = range(3)
 
 
 def _study_layers(layers):
-    """The layer fields that change a thickness study."""
-    return [{k: v for k, v in layer_config_to_dict(layer).items()
-             if k != 'tolerances' and not k.startswith('inv_rs_')} for layer in layers]
+    """The layer fields and material files that change a thickness study."""
+    return [({k: v for k, v in layer_config_to_dict(layer).items()
+              if k != 'tolerances' and not k.startswith('inv_rs_')},
+             [_file_contents(path) for path in (layer.file_0deg, layer.file_90deg) if path]) for layer in layers]
 
 
 class ThicknessWidget(QWidget):
@@ -335,6 +337,7 @@ class ThicknessWidget(QWidget):
             setup = validate_setup(self.capture_setup())
             snapshot = self.host._snapshot_layers()
             envelope_workload(snapshot, setup, retain_layer_metrics=True)
+            run_layers = _study_layers(snapshot)
         except ValueError as exc:
             messagebox.showerror('Thickness setup', str(exc))
             return
@@ -355,7 +358,7 @@ class ThicknessWidget(QWidget):
                 raise StopToleranceAnalysis('Thickness study stopped; previous results retained.') from None
 
         def success(result):
-            self.result, self._run_layers = result, _study_layers(snapshot)
+            self.result, self._run_layers = result, run_layers
             self.publish()
             self.tabs.setCurrentIndex(RESULTS)
         self.host._run_background_task('Thickness', worker, success, 'Thickness error')
