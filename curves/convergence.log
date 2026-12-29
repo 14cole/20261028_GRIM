@@ -1,0 +1,29 @@
+sphere relative Mie cutoff change 0.0
+sphere 12 complex Mie error 1.0106566795897783e-05
+sphere 24 complex Mie error 6.012264289999148e-07
+sphere 36 complex Mie error 1.6742373679081095e-07
+spindle 18 F (-0.00837108045943712+0.0018977342283007792j) step None boundary fit 0.009411644301553964
+spindle 32 F (-0.008355828730110999+0.0018937310930132374j) step 0.0018404318718259751 boundary fit 0.00078297006117864
+spindle 48 F (-0.008355112303299527+0.0018931975975168937j) step 0.00010426665665187144 boundary fit 0.00016475366650946712
+spindle 64 F (-0.008355060909151514+0.0018931539753727468j) step 7.868817624389834e-06 boundary fit 3.93501831270933e-05
+ellipse 0.12 24 HH step None test residual 0.0004455033832909953 circle error 1.4575988997197463e-08
+ellipse 0.12 24 VV step None test residual 0.002395114971165925 circle error 8.81084092143792e-07
+ellipse 0.12 48 HH step 1.4575993099549017e-08 test residual 3.412383010351941e-08 circle error 1.1876862051548609e-14
+ellipse 0.12 48 VV step 8.810840652592556e-07 test residual 4.2909890262395717e-07 circle error 3.3470765627820634e-14
+ellipse 0.12 80 HH step 1.18161404327655e-14 test residual 2.1502277211578649e-13 circle error 6.446018317190577e-15
+ellipse 0.12 80 VV step 3.61364691702387e-14 test residual 4.664805641287821e-12 circle error 8.262440912373438e-15
+ellipse 0.12 120 HH step 1.0774509871729983e-14 test residual 9.674878644465295e-15 circle error 7.798880479187712e-15
+ellipse 0.12 120 VV step 9.151677399168874e-15 test residual 5.720003877718396e-15 circle error 4.979607007462724e-15
+ellipse 0.08 24 HH step None test residual 0.00015292668935519465 circle error None
+ellipse 0.08 24 VV step None test residual 0.0008796811374760945 circle error None
+ellipse 0.08 48 HH step 7.803440776451952e-10 test residual 3.866625373929238e-09 circle error None
+ellipse 0.08 48 VV step 2.1114418220633116e-07 test residual 5.409638047148021e-08 circle error None
+ellipse 0.08 80 HH step 3.920319645207003e-15 test residual 1.1941995667474761e-14 circle error None
+ellipse 0.08 80 VV step 1.2314724713082644e-14 test residual 1.3829278147430567e-13 circle error None
+ellipse 0.08 120 HH step 3.0467731445770954e-15 test residual 5.886538164270671e-15 circle error None
+ellipse 0.08 120 VV step 6.5400317843412116e-15 test residual 5.758185517958622e-15 circle error None
+ogive fault caught VV complex error above 1% of peak
+ogive fault caught VV complex error above 1% of peak
+ellipse fault caught HH complex error above 1% of peak
+ellipse fault caught HH complex error above 1% of peak
+ellipse fault caught HH complex error above 1% of peak
