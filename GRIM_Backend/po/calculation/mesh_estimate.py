@@ -990,8 +990,11 @@ class _Edges(NamedTuple):
 class MeshBody:
     """The estimate of one mesh over a fixed set of looks."""
 
-    def __init__(self, shape, occluder=None, *, bounces=None, cancel_check=None):
-        """``bounces`` is how many are followed; None follows every ray until it leaves."""
+    def __init__(self, shape, occluder=None, *, bounces=None, part_of=None, cancel_check=None):
+        """``bounces`` is how many are followed; None follows every ray until it leaves.
+
+        If the triangles are some of those of another body, ``part_of``, rays start where they do there.
+        """
         from ghost_backend.geometry.occlusion import Occluder
 
         self.shape = shape
@@ -1001,8 +1004,8 @@ class MeshBody:
         self._occluder = Occluder(shape.triangles) if occluder is None else occluder
         free = np.flatnonzero(shape.free)
         rest = np.flatnonzero(~shape.free)
-        longest = max(shape.extent / _PIECES_ACROSS,
-                      math.sqrt(4.0 * shape.area[rest].sum() / _MAX_PIECES))
+        longest = part_of._longest if part_of else max(
+            shape.extent / _PIECES_ACROSS, math.sqrt(4.0 * shape.area[rest].sum() / _MAX_PIECES))
         cut, owner = _split(shape.triangles[rest], rest, longest)
         self._corners = np.concatenate([shape.triangles[free], cut])
         owner = np.concatenate([free, owner])
@@ -1013,8 +1016,10 @@ class MeshBody:
         # Out by a hair, so that a piece is not hidden by its own triangle.
         self._lift = max(10.0 * self._occluder.bias, 1e-7 * shape.extent)
         middle = cut.mean(axis=1)
-        self._group = np.concatenate([
-            np.full(len(free), -1), self._grouped(middle, shape.normals[owner[len(free):]], longest)])
+        self._cells = part_of._cells if part_of else self._cells_for(
+            middle, shape.normals[owner[len(free):]], 0.125 * longest)
+        self._chosen, group = self._grouped(middle, shape.normals[owner[len(free):]], self._cells)
+        self._group = np.concatenate([np.full(len(free), -1), group])
         self._traced = middle[self._chosen] + self._lift * shape.normals[
             owner[len(free):]][self._chosen]
 
@@ -1066,21 +1071,29 @@ class MeshBody:
         return _Edges(*(np.concatenate([one, two])[np.concatenate(
             [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp, small)))
 
-    def _grouped(self, middle, normals, size):
-        """Which traced point speaks for each piece: itself, or a near one like it."""
-        if len(middle) <= _MAX_TRACED:
-            self._chosen = np.arange(len(middle))
-            return self._chosen
+    @staticmethod
+    def _grouped(middle, normals, cells):
+        """The traced points, and which one speaks for each piece: itself, or a near one like it."""
+        if cells is None:
+            return np.arange(len(middle)), np.arange(len(middle))
+        start, size = cells
         facing = np.argmax(np.concatenate([normals, -normals], axis=1), axis=1)
-        # From cells much smaller than a piece on, until so many points are left as may be traced.
-        size *= 0.125
+        cell = np.floor((middle - start) / size).astype(np.int64)
+        keys = np.ravel_multi_index((*cell.T, facing), (*(cell.max(axis=0) + 1), 6))
+        _, chosen, group = np.unique(keys, return_index=True, return_inverse=True)
+        return chosen, group.ravel()
+
+    def _cells_for(self, middle, normals, size):
+        """The smallest cells from this size on, begin and size, that leave no more points than may be
+        traced; None if all of them may."""
+        if len(middle) <= _MAX_TRACED:
+            return None
         while True:
-            cell = np.floor((middle - middle.min(axis=0)) / size).astype(np.int64)
-            keys = np.ravel_multi_index((*cell.T, facing), (*(cell.max(axis=0) + 1), 6))
-            _, self._chosen, group = np.unique(keys, return_index=True, return_inverse=True)
-            if len(self._chosen) <= _MAX_TRACED:
-                return group.ravel()
-            size *= max(1.02, math.sqrt(len(self._chosen) / _MAX_TRACED))
+            cells = middle.min(axis=0), size
+            count = len(self._grouped(middle, normals, cells)[0])
+            if count <= _MAX_TRACED:
+                return cells
+            size *= max(1.02, math.sqrt(count / _MAX_TRACED))
 
     def fields(self, directions, frequencies_ghz, *, impedance=None, edges=None, cancel_check=None,
                report=None, workers=None, looks_at_once=_LOOKS_PER_TASK):
@@ -1462,21 +1475,22 @@ def _round_body_of(shape, units, cancel_check):
     return body
 
 
-def _round_body_change(body, shape, looks, frequencies, impedance, bounces, clock, cancel_check):
-    """GHOST's field of the round body in this shape, less what the estimate says for the same body."""
+def _round_body_change(body, whole, looks, frequencies, impedance, bounces, clock, cancel_check):
+    """GHOST's field of the round body in the whole one, less what the estimate says for the same body."""
     from GRIM_Backend.po.calculation import round_body
 
-    if len(body.drawn):
-        triangles, skin = shape.triangles[body.drawn], shape.skin[body.drawn]
+    several = len(body.drawn) > 0
+    if several:
+        triangles, skin = whole.shape.triangles[body.drawn], whole.shape.skin[body.drawn]
     else:
         triangles, skin = round_body.mesh_of(body, round_body.NEAR * C0 / (frequencies.max() * 1e9))
     clock.begin()
     alone = MeshShape(triangles, skin=skin, cancel_check=cancel_check)
-    if len(body.drawn):
+    if several:
         # The estimate takes the joint between two solids for an edge. For that to cancel, it must
-        # look for what hides the joint here where it does so in the whole mesh.
-        alone.free &= shape.free[body.drawn]
-    estimate = MeshBody(alone, bounces=bounces, cancel_check=cancel_check)
+        # look for what hides the skin here where it does so in the whole mesh.
+        alone.free &= whole.shape.free[body.drawn]
+    estimate = MeshBody(alone, bounces=bounces, part_of=whole if several else None, cancel_check=cancel_check)
     estimate = estimate.fields(looks, frequencies, impedance=impedance,
                                cancel_check=cancel_check, report=clock.tell)
     if impedance is not None:
@@ -1583,7 +1597,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     warnings += _count_bounces(counted, body, bounces)
     if round_body:
         field += _round_body_change(
-            round_, shape, directions, frequencies, impedance, bounces, clock, cancel_check)
+            round_, body, directions, frequencies, impedance, bounces, clock, cancel_check)
     scatter = np.empty(field.shape[:2] + (2, 2), complex)
     scatter[..., 0, 0], scatter[..., 1, 1] = field[..., 0], field[..., 1]
     scatter[..., 0, 1] = scatter[..., 1, 0] = field[..., 2]
