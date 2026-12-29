@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-203 | **GHOST 2-D** · Round bodies of foam-like material, and a saved frequency survives a full disk | [`f52955c4`](https://github.com/14cole/20261028_GRIM/commit/f52955c44254914220ac1f976ba76fe7eeb249b8) | 2026-12-29 |
 | UPD-202 | **Plotting, ISAR** · Mask Cut levels and ISAR area for sweeps with finer parts, and for passes with a small offset | [`5614af70`](https://github.com/14cole/20261028_GRIM/commit/5614af70174706815e0940edf75b23f7b2f1ea32) | 2026-12-29 |
 | UPD-201 | **GHOST 2-D** · CEM Tools keeps source files when it renames copies, stale results are marked, number of segments in bistatic results | [`9bc2e49d`](https://github.com/14cole/20261028_GRIM/commit/9bc2e49d2d24cb741d513d370b166b6c8060d606) | 2026-12-29 |
 | UPD-200 | **FREDDY** · Best recipe with two ingredients whatever the seed, and faults from an open review, part 2 | [`2ebdd4c1`](https://github.com/14cole/20261028_GRIM/commit/2ebdd4c14074521586998f812e80672b2931bade) | 2026-12-29 |

@@ -17,14 +17,13 @@ def grown(shape, d):
     return out
 def body(kind, shape):
     pts = np.asarray(SHAPES[shape], float) * LAM
-    if kind == 'metal': return snapshot([('2 0 0 0 0', pts, False)])
-    if kind.startswith('ohm'): return snapshot([('2 0 1 0 0', pts, False)], f'1 {kind[3:]} 0')
-    if kind.startswith('sheet'): return snapshot([('1 0 1 0 0', pts, False)], f'1 {kind[5:]} 0')
+    if kind.startswith('metal'): return snapshot([(f'2 {-int(kind[5:] or 0)} 0 0 0', pts, False)])      # metal40 = 40 panels per wavelength
+    if kind.startswith('ohm'): z = complex(kind[3:]); return snapshot([('2 0 1 0 0', pts, False)], f'1 constant {z.real} {z.imag} 0 0')
     if kind.startswith('coat'): e, u = kind[4:].split('/'); e, u = complex(e), complex(u); return snapshot([('3 0 0 1 0', np.asarray(grown(shape, .04)) * LAM, False), ('4 0 0 1 0', pts, False)], '', f'1 {e.real} {e.imag} {u.real} {u.imag}')
     e, u = kind[3:].split('/'); e, u = complex(e), complex(u); return snapshot([('3 0 0 1 0', pts, False)], '', f'1 {e.real} {e.imag} {u.real} {u.imag}')
-CASES = [(k, s) for s in ('cone', 'doublecone', 'cylinder', 'ogive', 'needle', 'sphere', 'rocket') for k in ('metal', 'ohm200', 'coat4-0.4j/1', 'coat2-0.1j/1.5-0.5j', 'eps1.2/1', 'eps2.5/1', 'eps4-0.2j/1', 'eps9/1', 'eps2/2')]
+CASES = [(k, s) for s in ('cone', 'doublecone', 'cylinder', 'ogive', 'needle', 'sphere', 'rocket') for k in ('metal', 'ohm200', 'ohm20-60j', 'coat4-0.4j/1', 'coat2-0.1j/1.5-0.5j', 'eps1.2/1', 'eps2.5/1', 'eps4-0.2j/1', 'eps9/1', 'eps2/2')]
 if sys.argv[2] == 'run':
-    out = {}; want = sys.argv[4:]
+    out = {}; want = sys.argv[4:]; CASES += [(w.split()[1], w.split()[0]) for w in want if ' ' in w and (w.split()[1], w.split()[0]) not in CASES]
     for kind, shape in CASES:
         name = f'{shape} {kind}'
         if want and not any(w in name for w in want): continue
