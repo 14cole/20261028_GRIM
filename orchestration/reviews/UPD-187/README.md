@@ -35,6 +35,8 @@ A rocket body without fins, 3 GHz, 72 sides. The exact answer is from GHOST's ow
 
 - **A coarse mesh is better too, but not good yet.** With 24 sides at 1.5 GHz ([coarse_rims.py](../PO_rim/coarse_rims.py), five meshes each), the share of single looks within 3 dB goes from 9 to 32% for the rocket and from 29 to 75% for the cone and tube. Straight strips or at least 36 sides around the body are the remedy.
 - **Fins:** with four fins at 3 GHz, irregular and regular meshes were 2 to 5 dB apart near the nose, and are now within 1 dB. Beyond 3° nothing changes much. What is off there comes from the fins.
+- **A body whose tail narrows** (boat tail, 1.5 and 3 GHz): near the nose its rear rim is hidden, so PO alone stays 23 to 37 dB too low within 3° of the nose, before as well as now. With "Solve the round body with GHOST" it is within 0.6 dB there. At 8 to 10°, where the rim comes into sight, irregular meshes at 1.5 GHz are now within 2.5 dB of the regular one, before up to 7 dB below it.
+- **Farther out:** where the rim can be seen from the nose, the levels move by 1.7 dB at most at 6° and by about 1 dB at 10° and beyond, but for weak looks.
 - **Coated rear end** ([blocks_coated.py](../PO_rim/blocks_coated.py)): irregular meshes were 4 to 7 dB below the regular one near the nose, and are now within 2 dB.
 
 ## What was right stays right
