@@ -30,7 +30,7 @@ What you will notice:
 
 Earlier changes: [what stood here before 2026-12-28](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-29 13:24 UTC.
+Last updated 2026-12-29 13:26 UTC.
 
 ## Submissions
 
@@ -38,9 +38,9 @@ Last updated 2026-12-29 13:24 UTC.
 |---|---|---|---|---|
 | UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`d2af2cfd`](https://github.com/14cole/20261028_GRIM/commit/d2af2cfddf199c9e3411aa602d893f4def57526d) | Changes requested | Low steps, ribs and gaps with rounded corners read as full edges, up to 6 dB off; creases counted twice in finer meshes (see the review) |
 | UPD-216 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes all of a body that is drawn as several solids | [`db234b34`](https://github.com/14cole/20261028_GRIM/commit/db234b34ec256f1929badc563c8cfc480c207679) | Changes requested | Solids that share points at their joint are still missed, a hollow body even without a word (see the review) |
-| UPD-217 | **PO Solver** · PO Solver: long bodies are checked for shadows at as many points as the limit allows | [`716cfdda`](https://github.com/14cole/20261028_GRIM/commit/716cfdda0a0c98b1b869d9766a851fdf1132bfca) | In review | Right. Goes into the complete tests with the corrected UPD-218 |
+| UPD-217 | **PO Solver** · PO Solver: long bodies are checked for shadows at as many points as the limit allows | [`716cfdda`](https://github.com/14cole/20261028_GRIM/commit/716cfdda0a0c98b1b869d9766a851fdf1132bfca) | In review | Right. Complete tests of both together, on Linux and Windows |
 | UPD-218 | **Plotting, ISAR** · ISAR: positions rounded in the file are read as the even sweep they came from | [`815cf67f`](https://github.com/14cole/20261028_GRIM/commit/815cf67f15b1bb5036d138e72569254b7173ef27) | Changes requested | Short exact sweeps with two or three looks missing are read as rounded (see the review) |
-| UPD-219 | **Plotting, ISAR** · Range Cal reads the time convention as the other tools do | [`1320cf6f`](https://github.com/14cole/20261028_GRIM/commit/1320cf6f7e11ccc949f08db43aa167562c38bc60) | In review | Right. Goes into the complete tests with the corrected UPD-218 |
+| UPD-219 | **Plotting, ISAR** · Range Cal reads the time convention as the other tools do | [`1320cf6f`](https://github.com/14cole/20261028_GRIM/commit/1320cf6f7e11ccc949f08db43aa167562c38bc60) | In review | Right. Complete tests of both together, on Linux and Windows |
 
 ## Skeptical review of `main`
 

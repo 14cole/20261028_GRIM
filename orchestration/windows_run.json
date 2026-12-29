@@ -2,22 +2,22 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-215,UPD-217,UPD-219",
+        "version": "UPD-217,UPD-219",
         "part": "tests",
         "only": "1/3"
       },
       {
-        "version": "UPD-215,UPD-217,UPD-219",
+        "version": "UPD-217,UPD-219",
         "part": "tests",
         "only": "2/3"
       },
       {
-        "version": "UPD-215,UPD-217,UPD-219",
+        "version": "UPD-217,UPD-219",
         "part": "tests",
         "only": "3/3"
       },
       {
-        "version": "UPD-215,UPD-217,UPD-219",
+        "version": "UPD-217,UPD-219",
         "part": "probes"
       }
     ]
@@ -27,10 +27,10 @@
   },
   "random": {
     "version": [
-      "UPD-215,UPD-217,UPD-219"
+      "UPD-217,UPD-219"
     ],
     "seed": [
-      6708
+      6709
     ]
   },
   "scripts": []
