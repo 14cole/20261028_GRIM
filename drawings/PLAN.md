@@ -11,3 +11,7 @@ For the four 2D group bases, use bistatic matrices on 24 equally spaced incidenc
 ## Supplemental control before transforming standalone cases
 
 For every valid standalone drawing, IDs 43 to 114, run one additional file reflected in y or axial z, translated by the same shift used above, then expressed in inches. Use the same 0.0001 relative complex error threshold and compare the combined predicted transformation for each polarization. This adds 72 controls and does not change the 10,000-case denominator. All 72 are in extra.zip.
+
+## Dense control for the largest law discrepancy
+
+The vacuum-layer comparison for 0 and 6 in VV had the largest normalized field discrepancy, within the 0.02 limit. Repeat both with a common monostatic path and 20, 40 and 80 elements per wavelength. No change to acceptance or the original count.
