@@ -782,6 +782,7 @@ if GUI_AVAILABLE:
                               str(Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GRIM" / "AssemblyDrafts"))
             self._draft_path = draft_root / (uuid.uuid4().hex + ".assembly.json")
             self._point_files: set[Path] = set()        # see _drop_point_files
+            self._held_placements: dict[str, tuple] = {}        # see _hold_placements
             QApplication.instance().aboutToQuit.connect(self._drop_last_point_files)
             self._build_ui()
             self.membership_notice = QLabel(self)
@@ -1230,6 +1231,7 @@ if GUI_AVAILABLE:
                 self._pull_values()
             except ValueError as exc:
                 input_error = str(exc)
+            self._hold_placements()
             values = self.model.values
 
             point_selected = bool(values.point_locations_csv)
@@ -2217,6 +2219,7 @@ if GUI_AVAILABLE:
                 return
             try:
                 self._ensure_vehicle_editable()
+                self._restore_placements()
                 self._pull_values()
                 current = self.model.validated_plan_is_current(self._service, verify_sources=True)
                 output = _normalized_grim_output_path(

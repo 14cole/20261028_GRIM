@@ -594,8 +594,9 @@ try another strength or phase for one of them. It changes nothing in the vehicle
 A vehicle is one file, `NAME.assembly.json`, with its parts, settings and the places of their
 files. Its points and lines are beside it, in `NAME.assembly.points.csv` and
 `NAME.assembly.lines.csv`. [Build vehicle](#building) saves it, and so does **File → Save** at any
-time. The title of the tab is its name. No two vehicles share these files. If the points or lines are
-gone when you save, GRIM says so and saves nothing.
+time. The title of the tab is its name. No two vehicles share these files. If one of them is deleted
+while the vehicle is open, saving writes it again. If the points or lines were gone when the vehicle
+was opened, GRIM says so and saves nothing.
 
 - **Save as…** gives the vehicle a new name, such as to try another response and keep the first
   vehicle. The result then gets the same name, unless you chose one for it yourself.

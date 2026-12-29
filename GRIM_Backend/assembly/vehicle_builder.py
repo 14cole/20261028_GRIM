@@ -554,6 +554,7 @@ class VehicleBuilderMixin:
         """
 
         self._ensure_vehicle_editable()
+        self._restore_placements()
         self._pull_values()
         found, name = self.look_at_points(path, onto_surface), name or piece_name(response)
         problem = placed_problem(response, base_dir=self.model.values.base_dir, stand_up=stand_up)
@@ -642,6 +643,7 @@ class VehicleBuilderMixin:
         """Add a line part from its CSV and its 2-D response; ``entries`` are those of the dialog."""
 
         self._ensure_vehicle_editable()
+        self._restore_placements()
         self._pull_values()
         path = entries["points_csv"]
         if not path:
@@ -714,6 +716,7 @@ class VehicleBuilderMixin:
         """Give a part the points of another CSV, or read its own once more."""
 
         self._ensure_vehicle_editable()
+        self._restore_placements()
         self._pull_values()
         kept = self._sources(kind).get(dataset_id, {})
         if onto_surface is None:
@@ -798,6 +801,7 @@ class VehicleBuilderMixin:
 
     def remove_vehicle_feature(self, kind, dataset_id):
         self._ensure_vehicle_editable()
+        self._restore_placements()
         self._pull_values()
         edit = prepare_vehicle_feature_removal(self.model.values, kind, dataset_id,
             directory=self._draft_path.parent, service=self._service)

@@ -2557,6 +2557,40 @@ class LineShadows(Files):
                 with self.subTest(height=height, looks=looks):
                     self.assertAlmostEqual(shadowed / free, share, places=6)
 
+    def test_a_line_along_a_tube_is_seen_alike_from_both_sides(self):
+        """Its flat triangle doesn't hide it from the side toward which the round skin is higher; a wall does."""
+        around = np.radians(15.0 * np.arange(25))
+        ring = 0.05 * np.column_stack([np.cos(around), np.sin(around), 0.0 * around])
+        low, high = ring - [0.0, 0.0, 0.5], ring + [0.0, 0.0, 0.5]
+        tube = np.concatenate([np.stack(each, axis=1) for each in (
+            (low[:-1], low[1:], high[1:]), (low[:-1], high[1:], high[:-1]),
+            (np.full((24, 3), [0.0, 0.0, 0.5]), high[:-1], high[1:]),
+            (np.full((24, 3), [0.0, 0.0, -0.5]), low[1:], low[:-1]))])
+        surface = TriangleSurface(tube)
+        wall = box((0.02, 0.6, 0.05))[..., [2, 0, 1]] + [0.06, 0.03, 0.0]
+        for angle in np.radians([0.0, 1.0, 2.5, 4.0, 7.0, 11.0]):
+            up, right = np.array([np.cos(angle), np.sin(angle), 0.0]), np.array([-np.sin(angle), np.cos(angle), 0.0])
+            place = surface.nearest(0.05 * up[None])[1][0]
+            points = [[*place[:2], -0.2], [*place[:2], 0.2]]
+            rise = np.radians([0.26, 0.5, 1.0, 2.0, 4.0, 8.0])[:, None]
+            for walled in (False, True):
+                triangles = np.concatenate([tube, wall]) if walled else tube
+                placement = self.prepare(triangles, points, [up] * 2)
+                self.assertLessEqual(np.max((placement["shadow_points"] - place) @ up), C0 / (self.GHZ * 1e9) / 16.0 * 1.001)
+                self.assertEqual(len(placement["shadow_points"]), 1)        # still one piece
+                start = placement["shadow_points"] - 0.5 * np.diff(placement["perimeter"][0], axis=0)
+                for side in (1.0, -1.0):
+                    seen = Occluder(triangles).visible_lines(
+                        start, start + np.diff(placement["perimeter"][0], axis=0), np.cos(rise) * side * right + np.sin(rise) * up,
+                        facing_normals=up[None]).looks(0, len(rise))
+                    with self.subTest(angle=np.degrees(angle), side=side, walled=walled):
+                        self.assertEqual(len(seen[1]), 0)
+                        self.assertEqual(seen[0].all(), not walled or side < 0.0)
+                        self.assertEqual(seen[0].any(), not walled or side < 0.0)
+        # On a flat skin nothing is lifted, so a low step hides as before.
+        flat = self.prepare(box(), [[0.0, -0.3, 0.1], [0.0, 0.3, 0.1]], [[0.0, 0.0, 1.0]] * 2)
+        np.testing.assert_allclose(flat["shadow_points"][:, 2], 0.1, atol=1e-6)
+
 
 def scattered_triangles(count=400, seed=2):
     """Disconnected triangles from tiny to long and thin, plus a coplanar quad."""
