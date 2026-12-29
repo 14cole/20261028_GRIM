@@ -70,8 +70,8 @@ def operators(q,N,Q):
     R=2*(n*T-m*T[:,None])/d*E
     Y=2*(m*T-n*T[:,None])/d*E
     Z=T[1:]/n[1:]
-    np.fill_diagonal(R,np.r_[2*U[0],U[1:]+Z])
-    np.fill_diagonal(Y,np.r_[0,U[1:]-Z])
+    np.fill_diagonal(R,np.r_[2*U[0],U[1:]-Z])
+    np.fill_diagonal(Y,np.r_[0,U[1:]+Z])
     scale=np.r_[1,np.sqrt(2.)*np.ones(N)]
     R*=scale[:,None]*scale
     D=(m*n*R-2*q*q*Y)[1:,1:]
