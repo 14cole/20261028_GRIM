@@ -1446,11 +1446,14 @@ class _Clock:
             f", {advice.in_words(seconds)} left" if spent > 5.0 else ""))
 
 
-def _round_body_of(shape, cancel_check):
+def _round_body_of(shape, units, cancel_check):
     """The round body of this mesh, one skin all the way around; ValueError without one."""
-    from GRIM_Backend.po.calculation.round_body import find_round_body
+    from GRIM_Backend.po.calculation.round_body import PartsApart, find_round_body
 
-    body = find_round_body(shape.triangles, shape.skin, cancel_check=cancel_check)
+    try:
+        body = find_round_body(shape.triangles, shape.skin, cancel_check=cancel_check)
+    except PartsApart as apart:
+        raise ValueError("GHOST solves one round body. " + apart.told(units, UNIT_SCALE[units])) from None
     if body is None:
         raise ValueError("GHOST solves a round body, and this mesh has none: most of its skin must lie "
                          "around one straight axis.")
@@ -1459,14 +1462,21 @@ def _round_body_of(shape, cancel_check):
     return body
 
 
-def _round_body_change(body, looks, frequencies, impedance, bounces, clock, cancel_check):
-    """GHOST's field of the round body, less what the estimate says for the same body."""
+def _round_body_change(body, shape, looks, frequencies, impedance, bounces, clock, cancel_check):
+    """GHOST's field of the round body in this shape, less what the estimate says for the same body."""
     from GRIM_Backend.po.calculation import round_body
 
-    triangles, skin = round_body.mesh_of(body, round_body.NEAR * C0 / (frequencies.max() * 1e9))
+    if len(body.drawn):
+        triangles, skin = shape.triangles[body.drawn], shape.skin[body.drawn]
+    else:
+        triangles, skin = round_body.mesh_of(body, round_body.NEAR * C0 / (frequencies.max() * 1e9))
     clock.begin()
-    estimate = MeshBody(MeshShape(triangles, skin=skin, cancel_check=cancel_check), bounces=bounces,
-                        cancel_check=cancel_check)
+    alone = MeshShape(triangles, skin=skin, cancel_check=cancel_check)
+    if len(body.drawn):
+        # The estimate takes the joint between two solids for an edge. For that to cancel, it must
+        # look for what hides the joint here where it does so in the whole mesh.
+        alone.free &= shape.free[body.drawn]
+    estimate = MeshBody(alone, bounces=bounces, cancel_check=cancel_check)
     estimate = estimate.fields(looks, frequencies, impedance=impedance,
                                cancel_check=cancel_check, report=clock.tell)
     if impedance is not None:
@@ -1563,7 +1573,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     clock = _Clock(report)
     if round_body:
         from GRIM_Backend.po.calculation.round_body import seconds_of
-        round_ = _round_body_of(shape, cancel_check)
+        round_ = _round_body_of(shape, key, cancel_check)
         clock = _Clock(report, seconds_of(round_, frequencies))
         counted["round_body"] = True
     body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
@@ -1573,7 +1583,7 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     warnings += _count_bounces(counted, body, bounces)
     if round_body:
         field += _round_body_change(
-            round_, directions, frequencies, impedance, bounces, clock, cancel_check)
+            round_, shape, directions, frequencies, impedance, bounces, clock, cancel_check)
     scatter = np.empty(field.shape[:2] + (2, 2), complex)
     scatter[..., 0, 0], scatter[..., 1, 1] = field[..., 0], field[..., 1]
     scatter[..., 0, 1] = scatter[..., 1, 0] = field[..., 2]
