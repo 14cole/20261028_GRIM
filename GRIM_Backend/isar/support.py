@@ -26,6 +26,8 @@ EQUAL_STEPS = 0.1
 # So many successive steps make a part of the sweep: equal ones, and those of two
 # or three passes whose looks alternate. Fewer can come about by chance.
 _STEPS_OF_A_PART = {1: 3, 2: 10, 3: 15}
+# Whether rounding explains uneven steps is seen in so many successive ones.
+_STEPS_OF_ROUNDING = 10
 
 
 def spacing_summary(differences: np.ndarray) -> tuple[float, float, float]:
@@ -88,14 +90,82 @@ def missing_steps(steps) -> np.ndarray:
     return (steps > GAP_FACTOR * np.fmax(np.fmax(*usual), middle)) & ~recurs
 
 
-def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
+def _rounding_unit(positions) -> np.ndarray:
+    """For each window of successive steps, the unit of their rounding if that explains them, otherwise 0.
+
+    An even sweep with steps of 0.0333 reads 0.03, 0.03, 0.04 if two decimals are
+    stored. Rounding explains steps if an even sweep stays within half a unit of
+    every position.
+    """
+    steps = np.diff(positions)
+    length = min(_STEPS_OF_ROUNDING, len(steps))
+    units = np.zeros(len(steps) - length + 1)
+    unknown = np.ones(len(units), bool)
+    powers = np.floor(np.log10((steps.max(), steps.min() / 20.0))).astype(int)  # Finer rounding hardly shows.
+    for unit in (part * 10.0**power for power in range(powers[0], powers[1] - 1, -1) for part in (5.0, 2.5, 2.0, 1.0)):
+        counts = positions / unit
+        whole = np.round(counts)
+        # The positions can have been stored with 32 bits.
+        stored = np.abs(counts - whole) <= np.minimum(1e-6 + 1.2e-7 * np.abs(counts), 0.05)
+        windows = unknown & sliding_window_view(stored, length + 1).all(axis=1)
+        if not windows.any():
+            continue
+        # Any two positions limit the step that such an even sweep can have.
+        lowest, highest = np.full(len(units), -np.inf), np.full(len(units), np.inf)
+        for apart in range(1, length + 1):
+            distances = sliding_window_view(whole[apart:] - whole[:-apart], length + 1 - apart)
+            lowest = np.maximum(lowest, (distances.max(axis=1) - 1.0) / apart)
+            highest = np.minimum(highest, (distances.min(axis=1) + 1.0) / apart)
+        sizes = sliding_window_view(np.diff(whole), length)
+        explained = windows & (highest - lowest > 1e-9)
+        explained &= (sizes > sizes.min(axis=1)[:, None]).sum(axis=1) > 1  # A single larger step is a missing sample.
+        turns = explained & (sizes[:, 2:] == sizes[:, :-2]).all(axis=1)
+        if turns.any() and not (explained & ~turns).any():
+            # Half a unit is rounded up: 0, 0.3, 0.5, 0.8 are steps of 0.25, and 0, 0.2, 0.5, 0.7 are two passes.
+            # The first position is taken as exact, and as one of a pass that goes through 0.
+            both = np.maximum(sizes[:, 0] + sizes[:, 1], 1.0)
+            places = np.sort(sliding_window_view(whole, 2)[:len(units)] % both[:, None], axis=1)
+            begins = whole[np.argmax(turns)] % both
+            explained &= ((begins > 0.0) | (places[:, 0] > 0.0) | (2.0 * places[:, 1] > both)
+                          | (whole[length:] <= 0.0))
+        units[explained] = unit
+        unknown &= ~windows
+        if not unknown.any():
+            break
+    return units
+
+
+def _without_rounding(positions, scales) -> tuple[np.ndarray, float]:
+    """``(steps, unit)``: the steps between the ``positions``, and the unit of their rounding or 0.
+
+    Where rounding explains uneven steps, they get their mean. What was rounded
+    are the positions times one of the ``scales``.
+    """
+    steps = np.diff(positions)
+    even, rounding = steps.copy(), 0.0
+    if len(steps) < 3 or np.ptp(steps) <= steps.min() / 40.0:
+        return even, rounding
+    for scale in scales:
+        units = _rounding_unit(positions * scale) / scale
+        ends = np.flatnonzero(np.diff(np.r_[False, units > 0.0, False]))
+        for start, stop in zip(ends[::2], ends[1::2]):
+            unit = units[start:stop].max()
+            stop += len(steps) - len(units)
+            # One step of another size at either end belongs to the next part of the sweep.
+            if np.ptp(steps[start + 1:stop - 1]) > unit / 2.0:
+                even[start:stop] = np.mean(steps[start:stop])
+                rounding = max(rounding, unit)
+    return even, rounding
+
+
+def _local_steps(positions, scales=(1.0,)) -> tuple[np.ndarray, np.ndarray]:
     """``(finest, coarsest)`` step around each of the increasing ``positions``.
 
     An even or merely uneven sweep has one step, its mean. If one part of it has
     coarser equal steps, every part has its own. Where the looks of two or three
     passes alternate, a target repeats, only weaker, at the distance that the
     step of one pass gives, and the samples can hold something else at each look.
-    Gaps do not count.
+    Gaps do not count, and neither does rounding (see ``_without_rounding``).
     """
     count = len(positions)
     if count < 2:
@@ -104,8 +174,9 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
     kept = ~missing_steps(steps)
     mean = float(np.mean(steps[kept]))
     finest, coarsest = np.full(count - 1, mean), np.full(count - 1, mean)
+    steps, rounding = _without_rounding(positions, scales)
     known = np.where(kept, steps, np.nan)
-    parts, coarser, neighbors_differ = [], False, 0.0
+    parts, repeats, neighbors_differ = [], [], 0.0
     for passes, length in _STEPS_OF_A_PART.items():
         if len(steps) < length:
             continue
@@ -130,10 +201,13 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
             # Two looks close together can only differ, as with noise, by what lies far out.
             closest = float(steps[start:whole].reshape(-1, passes).mean(axis=0).min())
             parts.append((start, stop, max(closest, step / passes), passes * step))
-            # Three steps of twice the size can also be three single missing samples.
-            certain = passes > 1 or stop - start > length or step > GAP_FACTOR * mean
-            coarser |= certain and passes * step > (1.01 + unevenness) * mean
-    if coarser:
+            # Three steps of twice the size can also be three single missing samples, and more if they are rounded.
+            if passes > 1 or stop - start > (length if rounding == 0.0 else 2 * length) or step > GAP_FACTOR * mean:
+                # Rounding moves the first and the last position by up to half a unit.
+                repeats.append((passes * (step - rounding / (stop - start)), (1.01 + unevenness) * mean))
+    # In a rounded sweep, missing samples can look like steps that are a little larger.
+    usual = 1.25 * min((step for _start, _stop, step, _repeat in parts), default=mean) if rounding > 0.0 else 0.0
+    if any(repeat > max(limit, usual) for repeat, limit in repeats):
         finest[:], coarsest[:] = np.inf, 0.0
         for start, stop, step, repeat in parts:
             finest[start:stop] = np.minimum(finest[start:stop], step)
@@ -174,9 +248,10 @@ def look_steps(azimuth_degrees, frequency_hz, measured=None) -> tuple[np.ndarray
     """
     azimuth, which = np.unique(np.asarray(azimuth_degrees, dtype=float), return_inverse=True)
     frequency = np.asarray(frequency_hz, dtype=float)
+    units = 1.0, np.pi / 180.0  # The file has degrees or radians.
     finest, coarsest = np.zeros((2, 2, len(azimuth)))
     if measured is None or np.all(measured):
-        finest[0], coarsest[0] = _local_steps(azimuth)
+        finest[0], coarsest[0] = _local_steps(azimuth, units)
         steps = _local_steps(np.unique(frequency))
         finest[1], coarsest[1] = steps[0].min(), steps[1].max()
         return finest[:, which], coarsest[:, which]
@@ -184,7 +259,7 @@ def look_steps(azimuth_degrees, frequency_hz, measured=None) -> tuple[np.ndarray
     for row, samples in zip(which, measured):
         found[row] |= samples
     looks, columns = found.any(axis=1), found.any(axis=0)
-    finest[0, looks], coarsest[0, looks] = _local_steps(azimuth[looks])
+    finest[0, looks], coarsest[0, looks] = _local_steps(azimuth[looks], units)
     steps = _local_steps(frequency[columns])
     finest[1], coarsest[1] = steps[0].min(), steps[1].max()
     if found[np.ix_(looks, columns)].all():
@@ -195,7 +270,7 @@ def look_steps(azimuth_degrees, frequency_hz, measured=None) -> tuple[np.ndarray
         steps = _local_steps(frequency[present])
         own[0, 1, alike], own[1, 1, alike] = steps[0].min(), steps[1].max()
     for present, _alike in _patterns(found.T):
-        steps = _local_steps(azimuth[present])
+        steps = _local_steps(azimuth[present], units)
         own[0, 0, present] = np.fmin(own[0, 0, present], steps[0])
         own[1, 0, present] = np.fmax(own[1, 0, present], steps[1])
     for steps, others in zip((finest, coarsest), own):
