@@ -1,6 +1,7 @@
 """Public headless operations used by both the CLI and GUI."""
 
 from collections import defaultdict
+from contextlib import suppress
 from dataclasses import dataclass
 import os
 from pathlib import Path
@@ -268,57 +269,58 @@ def rename_files(
     files = sorted(path for path in source.iterdir() if path.is_file())
     mappings = [(path, destination / path.name.replace(keyword, replacement)) for path in files]
     mappings = [(source_path, target) for source_path, target in mappings if source_path.name != target.name]
-    targets = [target for _, target in mappings]
-    if len(set(targets)) != len(targets):
+    targets = dict(mappings)
+    if len(set(targets.values())) != len(targets):
         raise CemToolError("rename replacements would create duplicate filenames")
-    source_set = {path.resolve() for path, _ in mappings}
-    for _, target in mappings:
+    for target in targets.values():
         # In place every source moves away first. A copy leaves the sources where they are.
-        if target.exists() and not overwrite and not (in_place and target.resolve() in source_set):
+        if target.exists() and not overwrite and not (in_place and target in targets):
             raise CemToolError(f"output exists: {target}")
 
-    total = len(mappings)
+    # Where a target is itself a source, that one goes first. So a file is replaced only
+    # after its own copy or new name is in place, and an error in between loses nothing.
+    ordered: 'list[tuple[Path, Path]]' = []
+    waiting = dict(targets)
+    while waiting:
+        chain = [next(iter(waiting))]
+        while waiting[chain[-1]] in waiting and waiting[chain[-1]] not in chain:
+            chain.append(waiting[chain[-1]])
+        ordered.extend((path, waiting.pop(path)) for path in reversed(chain))
+
+    total = len(ordered)
     _report(progress, 0, total, f"{total} matching files")
-    written: 'list[Path]' = []
     if not in_place:
-        # A target can be the source of a later copy, so none is replaced before all are copied.
         copies: 'list[tuple[Path, Path]]' = []
         try:
-            for completed, (source_path, target) in enumerate(mappings):
+            for completed, (source_path, target) in enumerate(ordered):
                 _report(progress, completed, total, f"Copying {source_path.name} to {target.name}")
                 copies.append((destination / f".cemtools-rename-{uuid.uuid4().hex}", target))
                 shutil.copy2(source_path, copies[-1][0])
             for completed, (temporary, target) in enumerate(copies):
                 os.replace(temporary, target)
-                written.append(target)
                 _report(progress, completed + 1, total, f"Saved {target.name}")
         finally:
             for temporary, _ in copies:
                 temporary.unlink(missing_ok=True)
     else:
-        staged: 'list[tuple[Path, Path]]' = []
+        renamed: 'list[tuple[Path, Path]]' = []
         try:
-            for index, (source_path, target) in enumerate(mappings, start=1):
-                _report(progress, 0, total, f"Preparing rename {index}/{total}: {source_path.name}")
-                temporary = source / f".cemtools-rename-{uuid.uuid4().hex}"
-                os.replace(source_path, temporary)
-                staged.append((temporary, target))
-            for completed, (temporary, target) in enumerate(staged):
+            for completed, (source_path, target) in enumerate(ordered):
                 _report(progress, completed, total, f"Renaming to {target.name}")
-                if target.exists() and overwrite:
-                    target.unlink()
-                os.replace(temporary, target)
-                written.append(target)
+                replaces = target.exists() and target != source_path
+                os.replace(source_path, target)
+                if not replaces:
+                    renamed.append((source_path, target))
                 _report(progress, completed + 1, total, f"Renamed {target.name}")
         except Exception:
-            for temporary, target in staged:
-                if temporary.exists():
-                    original = next((old for old, new in mappings if new == target), None)
-                    if original is not None and not original.exists():
-                        os.replace(temporary, original)
+            # The earlier names come back, except where a file was replaced as asked.
+            for source_path, target in reversed(renamed):
+                if source_path == target or not source_path.exists():
+                    with suppress(OSError):
+                        os.replace(target, source_path)
             raise
     skipped = tuple(path for path in files if keyword not in path.name)
-    return BatchResult(tuple(written), skipped)
+    return BatchResult(tuple(targets.values()), skipped)
 
 
 def convert_files(
