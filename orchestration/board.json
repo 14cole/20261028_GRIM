@@ -2831,8 +2831,8 @@
       "title": "PIO export of exp(−jωt) data, and recorded Python scripts that notice replaced files and name what they leave out",
       "branch": "claude/great-wozniak-0th2pz",
       "sha": "3f14c11224750a706cb7cb90c95c50e7de0557b0",
-      "state": "In review",
-      "next": "Tests on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge into main",
       "comment": 8178525785,
       "base": "33880ded92c25e36ac5743842be288a89d167e62"
     },
@@ -2857,8 +2857,8 @@
       "title": "Nine faults from a blind review: missed resonances between frequency rows, stacks that cancel, rounded entries",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "db104dc014eb24c493695ac64a9dabd4325ac133",
-      "state": "In review",
-      "next": "Tests on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge into main",
       "comment": 8178269112,
       "base": "52ae152c6cdaa238a96db8ad232d3f0bf3e3d9e4"
     },
@@ -2869,8 +2869,8 @@
       "title": "Azimuths left out in Plotting stay out, single samples get a dot, eight digits in titles",
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "84de28d3aabb80bf952ceaa43546cb0824f97a60",
-      "state": "In review",
-      "next": "Tests on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge into main",
       "comment": 8178271343,
       "base": "a056a9e868e84e61df5a66d06518177ecf72aff1"
     },
@@ -2881,8 +2881,8 @@
       "title": "Lines seen edge-on count at elevation 0, Save as gives a vehicle its own points, and ten more faults",
       "branch": "claude/youthful-gates-63eksi",
       "sha": "46e6ea7a69981863013ca70b5f188328e4190637",
-      "state": "In review",
-      "next": "Tests on Linux and Windows",
+      "state": "Approved",
+      "next": "Merge into main",
       "comment": 8178414498,
       "base": "c01fce4956cd1e054f7c2d7628c564fad48a9765"
     },
@@ -2893,8 +2893,8 @@
       "title": "Polar sectors stay sectors, and shared frequencies are found in files in Hz",
       "branch": "claude/friendly-knuth-08ztft",
       "sha": "361c02f916503f8d12e2eef9a15dc191ebc9bd89",
-      "state": "Submitted",
-      "next": "Checks",
+      "state": "Changes requested",
+      "next": "One more commit: close frequencies, azimuths of 32-bit files, template check; then tested together",
       "comment": 8178666800,
       "base": "a056a9e868e84e61df5a66d06518177ecf72aff1"
     }
@@ -3225,7 +3225,8 @@
     8178271632,
     8178414498,
     8178525785,
-    8178666800
+    8178666800,
+    8178932992
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

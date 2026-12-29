@@ -2,7 +2,7 @@
 
 [Submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177522169), `509cf57e`, on top of UPD-191. It corrects four faults of the [second review round](../../cross_review/results/second_round/chain.md).
 
-**State: a new commit is asked for.** GRIM passes on Windows, but two of the new tests fail there: one leaves a file of the disk cache open, the other compares a long folder name with its short one.
+**State: approved** with the [second commit](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8178525785), `3f14c112`. It closes the two rare cases below and corrects two tests that failed on Windows.
 
 ## What was checked
 
@@ -19,8 +19,9 @@
 | --- | --- | --- | --- | --- | --- |
 | UPD-194 | 123 | 90 | 25 | 8 | 2, and 1 more in a series that my own script broke off |
 | with the [trial](recorder_trial.diff) | 155 | 103 | 35 | 17 | 0, and 1 at a known limit |
+| second commit | 105 | 70 | 28 | 7 | 0 |
 
-The three belong to two rare cases, passed on to the Plotting session for its next update:
+The three belonged to two rare cases. The second commit stops with a reason in both:
 
 1. GRIM saves two datasets under one name, and no step of the script makes the second one (it was made before **Clear**). The script then writes the first one over it.
 2. A file is loaded, saved over itself unchanged, and later saved over once more with other data. The script changes it again at each run.

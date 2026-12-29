@@ -2,7 +2,7 @@
 
 They correct faults that the [second review round](../../cross_review/results/second_round/README.md) and the Codex reviews found.
 
-**State: STATE**
+**State: approved.**
 
 ## UPD-196, FREDDY: nine faults from the Codex review, part 1
 
@@ -34,10 +34,19 @@ Script: [ppt_transfer.py](../../cross_review/results/second_round/scripts/ppt_tr
 - **Example rocket**, seams with "correct slanted looks", VV and HH: 208 of 360 looks at elevation 0 change, by at most 1.3 dB; the mean by at most 0.03 dB. At 15 and 30 degrees 12 to 14 looks change, by at most 0.3 dB.
 - **A copy at a pointed nose tip** points along the axis, and has the right level.
 - **Files:** Save as, Find files, left-out parts, results of the same name, a full disk, and points left in GRIM's own folder: the scripts of the review find none of the faults anymore. Random work with several vehicles and with left-out parts: no difference to builds of my own.
+- **A 2-D file that does not cover 0 to 180 degrees** is refused only where a cut sees its line edge-on or below the file's first angle, with the angles that are missing. This is new for elevation 0.
 - Random use of the tab on Linux: 7,403 actions, no error.
 
-Scripts: [edge_on.py](../UPD-198/edge_on.py), [same_builds.py](../UPD-198/same_builds.py), and those named `assembly_…` and `files_…` in the [folder of the review round](../../cross_review/results/second_round/scripts).
+Scripts: [edge_on.py](../UPD-198/edge_on.py), [short_file.py](../UPD-198/short_file.py), [same_builds.py](../UPD-198/same_builds.py), and those named `assembly_…` and `files_…` in the [folder of the review round](../../cross_review/results/second_round/scripts).
 
 ## Tests with all three
 
-RUNS
+| Where | What | Result |
+|---|---|---|
+| Linux | complete run: all test files of the three suites and the 14 probes | 114 of 114 files |
+| Windows Server 2025 | all test files in three parts | 100 of 100 |
+| Windows Server 2025 | the 14 probes | 14 of 14 |
+| Windows Server 2025 | random use of the whole window, two seeds | 8,189 actions, no error |
+| Linux | random use of the PPT and the FREDDY tab | 9,282 and 3,169 actions, no error |
+
+The static comparison with `main` finds nothing bad. It lists 14 existing tests that were edited; each follows a change that its submission names.
