@@ -367,10 +367,15 @@ F = F_estimate(whole mesh) - F_estimate(round body) + F_BoR(round body)
 tried as its axis. 29 cuts along the axis, at odd angles so that some pass between the fins, each give
 an outline from one end of the axis to the other. The one whose surface shows the most in the mesh is
 taken: a corner within 0.001 of the body size of it is on the body, and at least 60% of its surface must
-be there. Fins hide only their feet. On the finned rocket below, the outline was within 0.03 in of the
+be there. Fins hide only their feet. If other round solids lie outside that outline on the same axis, the
+body is all of them together. The way along the outline of the topmost one goes over to the next one where
+it meets it from outside, within 0.002 of the body size, and so on to the axis. If one of the solids is
+then not inside, there is no such body, and the user is told so. The estimate counts the joint of two solids
+as an edge, though there is none in the body. So for several solids the round body is estimated with their
+own triangles, and that edge cancels as well. On the finned rocket below, the outline was within 0.03 in of the
 one that the mesh was made from, on a length of 119 in.
 
-The estimate of the round body is that of a mesh of this outline with as many flat sides around as the
+The estimate of a round body of one solid is that of a mesh of this outline with as many flat sides around as the
 whole mesh has, with the same coatings and bounces, so that what both leave out or get wrong on the
 body cancels. `solve_monostatic_rcs_bor` solves the outline, without the points that lie within 0.001
 wavelength of the line past them, with 12 elements per wavelength. Against 20, the average level within

@@ -79,6 +79,7 @@ class MeshSurvey(Survey):
     count = open_parts = 0
     good_to_ghz = math.inf                  # were the units meters
     round_body = None                       # as GHOST can solve it, or False if there is none
+    apart = None                            # or its parts lie apart: round_body.PartsApart
     speeds = {}                             # (coated, one bounce only): estimate_advice.Speed
     _shape = None                           # what the trial looks need, until they are made
 
@@ -97,8 +98,11 @@ class MeshSurvey(Survey):
         self._shape = estimate_advice.shape_of(triangles, cancel_check=self._stop.is_set)
         self.open_parts = self._shape.open_part_count
         self.good_to_ghz = self._shape.coarse_above_ghz()
-        self.round_body = round_body.find_round_body(
-            self._shape.triangles, cancel_check=self._stop.is_set) or False
+        try:
+            self.round_body = round_body.find_round_body(
+                self._shape.triangles, cancel_check=self._stop.is_set) or False
+        except round_body.PartsApart as apart:
+            self.apart, self.round_body = apart, False
         self._try_looks()
 
     def _stopped(self):
@@ -549,11 +553,17 @@ class PoSolverWorkspace(QWidget):
         none = survey is not None and survey.round_body is False
         self.round_body.setEnabled(not none)
         self.round_body.setToolTip(
-            "This mesh has no round body." if none else
+            self._no_round_body() if none else
             "For a rocket or a missile. GHOST solves the body without its fins, and PO adds the fins.\n"
             "This is closer near the nose and the tail, and takes longer.")
         if none:
             self.round_body.setChecked(False)
+
+    def _no_round_body(self):
+        """Why GHOST has nothing to solve in this mesh."""
+        apart = self._survey.apart
+        return apart.told(UNIT_ABBREVIATIONS[self.units.currentData()]) if apart else \
+            "This mesh has no round body."
 
     def _with_ghost(self):
         """Whether GHOST solves the round body has changed."""
@@ -1022,8 +1032,8 @@ class PoSolverWorkspace(QWidget):
                 raise ValueError("The mesh has other blocks than before. Check the materials, then "
                                  "press Solve again.")
             if ghost and not self.round_body.isChecked():
-                raise ValueError("GHOST has nothing to solve, as this mesh has no round body. Press Solve "
-                                 "again to solve it without GHOST.")
+                raise ValueError(f"GHOST has nothing to solve. {self._no_round_body()} Press Solve again "
+                                 "to solve it without GHOST.")
             settings = self.settings()
         except ValueError as exc:
             self._tell_error(str(exc))
