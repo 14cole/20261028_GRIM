@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-213 | **Plotting, ISAR** · ISAR: a sweep whose step changes beside 0/360 or 180/-180 degrees stays one aperture | [`400f3d1b`](https://github.com/14cole/20261028_GRIM/commit/400f3d1bfa650dab7382a7a3c7ed4b5500707e8a) | 2026-12-29 |
 | UPD-211 | **Assembly** · Assembly: edge-on looks read the same whichever other frequencies are in the build | [`2291f6ef`](https://github.com/14cole/20261028_GRIM/commit/2291f6ef1852b095965691a43f45d4053d0ec1ac) | 2026-12-29 |
 | UPD-210 | **Plotting, ISAR** · ISAR: rounded sweeps with an offset or in other units keep their full area | [`94328261`](https://github.com/14cole/20261028_GRIM/commit/94328261f1a7e81b033a82542f500e38fda9b566) | 2026-12-29 |
 | UPD-209 | **Assembly** · Assembly: seams along round bodies and from the tip of a nose, and a deleted points file | [`ae2699b6`](https://github.com/14cole/20261028_GRIM/commit/ae2699b6ca057f1549325da5be10e4361e4a9350) | 2026-12-29 |
