@@ -1,0 +1,10 @@
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+canvas paints drop 5
+axes azimuth frequency
+canvas paints waterfall 1
+canvas paints slider 2
+status point: Wide-aperture composite preflight failed: Coherent backprojection needs an estimated 4.62 GiB peak working set (0 B already retained; limit 2.00 GiB). Narrow the aperture/frequency band, change the ISAR Memory budget, or select Allow computation above t
+canvas paints isar_composite 1
+status point: ISAR planning: Coherent backprojection needs an estimated 14.52 GiB peak working set (0 B already retained; limit 6.00 GiB). Narrow the aperture/frequency band, change the ISAR Memory budget, or select Allow computation above the memory budget. Headless
+canvas paints isar_image 1

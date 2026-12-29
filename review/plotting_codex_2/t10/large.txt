@@ -1,0 +1,8 @@
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+axes azimuth frequency
+status Accuracy notes: This selection produces a qualitative maximum-magnitude composite with no coherent complex image. — Composite image updated in 103.12s (Backprojection) — adaptive preview; full computed grid for inspection and export, missing or ambiguous ISAR 
+isar_composite (1025, 1025) 0.51411444 e76a056d58bac47b60afaeb3ca9320c28f23939ef7bb3ca3d7c25aa6bd2ab181
+status ISAR image updated in 27.53s (Coherent backprojection) — adaptive preview; full computed grid for inspection and export, missing or ambiguous ISAR conventions assumed: GRIM signed elevation coordinates, far-field monostatic acquisition geometry, a stable or mo
+isar_image (231, 333) 0.51399255 3b865f285e3292ce5a9559435a01bec085aa97dc0cfdfcf9603f6676cec42164
+cut 1 Mask Cut failed: Mask reconstruction needs about 33.4 GiB of memory, more than half of what is free. Select fewer azimuths or frequencies.

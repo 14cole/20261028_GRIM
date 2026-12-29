@@ -1,0 +1,4 @@
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+axes azimuth frequency
+status point: Wide-aperture composite preflight failed: Coherent backprojection needs an estimated 4.62 GiB peak working set (0 B already retained; limit 2.00 GiB). Narrow the aperture/frequency band, change the ISAR Memory budget, or select Allow computation above t

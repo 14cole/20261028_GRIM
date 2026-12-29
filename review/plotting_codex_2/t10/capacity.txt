@@ -1,0 +1,8 @@
+full image 721 401 2849 1711 0.3065585494041443 GiB
+fit 1791 907 at least 0.20411043986678123 policy estimate 0.5974579006433487 GiB
+lower bound above 6 GiB False full estimate above False
+Hann peak dB 0.5143832158841191
+full image 7200 2000 28471 8543 14.515036165714264 GiB
+fit 16675 5947 at least 9.403356552124023 policy estimate 33.41584998741746 GiB
+lower bound above 6 GiB True full estimate above True
+Hann peak dB 0.5143832158841191

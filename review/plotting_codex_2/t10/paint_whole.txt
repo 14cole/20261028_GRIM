@@ -1,0 +1,15 @@
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+canvas paints drop 4
+axes azimuth frequency
+canvas paints waterfall 1
+canvas paints slider 2
+status Accuracy notes: This selection produces a qualitative maximum-magnitude composite with no coherent complex image. — Composite image updated in 3.00s (Backprojection) — adaptive preview; full computed grid for inspection and export, missing or ambiguous ISAR co
+canvas paints isar_composite 5
+isar_composite (1913, 2103) 0.5143826 f33dd54855a201852c2c2588e1c3b421160c45f7fede9cda0a688d2aa74aba7a
+status ISAR image updated in 0.94s (Coherent backprojection) — adaptive preview; full computed grid for inspection and export, missing or ambiguous ISAR conventions assumed: GRIM signed elevation coordinates, far-field monostatic acquisition geometry, a stable or mot
+canvas paints isar_image 2
+isar_image (1711, 2849) 0.5143826 e4f849db9fa831acc57533b7a467c8f455b1a2d110de7ccae36676438f146bbc
+canvas paints mask_open 4
+canvas paints mask_finish 6
+cut 2 0.51473206

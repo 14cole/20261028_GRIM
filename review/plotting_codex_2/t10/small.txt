@@ -1,0 +1,8 @@
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+axes azimuth frequency
+status Accuracy notes: This selection produces a qualitative maximum-magnitude composite with no coherent complex image. — Composite image updated in 3.47s (Backprojection) — adaptive preview; full computed grid for inspection and export, missing or ambiguous ISAR co
+isar_composite (1025, 1025) 0.5143798 82d9a8c04b63c3ebedcd6ad81556dc295ad5d3c88657742960e7eb618760fe4d
+status ISAR image updated in 1.01s (Coherent backprojection) — adaptive preview; full computed grid for inspection and export, missing or ambiguous ISAR conventions assumed: GRIM signed elevation coordinates, far-field monostatic acquisition geometry, a stable or mot
+isar_image (231, 333) 0.51437795 c4fedcde3a906b8468bfed4b3e39b1fcf280da8a824b35135967ff5e65b3feb6
+cut 2 0.514727

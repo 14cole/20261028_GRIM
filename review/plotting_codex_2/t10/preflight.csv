@@ -1,0 +1,6 @@
+az,freq,action,seconds,gap_s,start_MiB,peak_MiB,draws,dialog
+7200,2000,drop,0.9937,0.0401,224.52,670.91,1,False
+7200,2000,waterfall,3.2341,1.8222,465.58,775.25,2,False
+7200,2000,slider,0.2629,0.1906,617.55,617.80,3,False
+7200,2000,isar_composite,0.1895,0.1543,617.82,620.30,2,False
+7200,2000,isar_image,0.2811,0.2477,619.31,619.31,2,False
