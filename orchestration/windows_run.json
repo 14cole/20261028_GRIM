@@ -2,22 +2,22 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-187,UPD-188,UPD-189",
+    "version": "UPD-190,UPD-191,UPD-192",
     "part": "tests",
     "only": "1/3"
    },
    {
-    "version": "UPD-187,UPD-188,UPD-189",
+    "version": "UPD-190,UPD-191,UPD-192",
     "part": "tests",
     "only": "2/3"
    },
    {
-    "version": "UPD-187,UPD-188,UPD-189",
+    "version": "UPD-190,UPD-191,UPD-192",
     "part": "tests",
     "only": "3/3"
    },
    {
-    "version": "UPD-187,UPD-188,UPD-189",
+    "version": "UPD-190,UPD-191,UPD-192",
     "part": "probes"
    }
   ]
@@ -27,48 +27,12 @@
  },
  "random": {
   "version": [
-   "UPD-187,UPD-188,UPD-189"
+   "UPD-190,UPD-191,UPD-192"
   ],
   "seed": [
-   6687,
-   6688
+   6689,
+   6690
   ]
  },
- "scripts": [
-  {
-   "version": "UPD-187,UPD-188,UPD-189",
-   "script": "UPD-189/on_windows.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "UPD-187,UPD-188,UPD-189",
-   "script": "UPD-189/on_windows.py",
-   "on": "windows-2022"
-  },
-  {
-   "version": "UPD-187,UPD-188,UPD-189",
-   "script": "UPD-188/on_windows.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "UPD-187,UPD-188,UPD-189",
-   "script": "UPD-188/on_windows.py",
-   "on": "windows-2022"
-  },
-  {
-   "version": "UPD-187,UPD-188,UPD-189",
-   "script": "UPD-186/folders_on_windows.py",
-   "on": "windows-2025"
-  },
-  {
-   "version": "UPD-187,UPD-188,UPD-189",
-   "script": "UPD-186/folders_on_windows.py",
-   "on": "windows-2022"
-  },
-  {
-   "version": "main",
-   "script": "UPD-189/on_windows.py",
-   "on": "windows-2025"
-  }
- ]
+ "scripts": []
 }
