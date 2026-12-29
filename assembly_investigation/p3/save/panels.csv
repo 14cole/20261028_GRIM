@@ -1,0 +1,7 @@
+reload,panel,shadow,saved_body,total_m2,saw_change,saves,warnings
+False,initial,True,a,4.0,,0,0
+False,P,True,b,9.0,,1,0
+False,Q,False,a,4.0,False,2,0
+True,initial,True,a,4.0,,0,0
+True,P,True,b,9.0,,1,0
+True,Q,False,b,9.0,False,2,0

@@ -1,0 +1,19 @@
+seed,cycle,actions,samples_per_output,whole_max_complex_difference,parts_max_complex_difference
+32,0,one mirror use one folder reopen folder reopen save mirror folder one change_drop reopen mirror,6480,0.0,0.0
+32,1,mirror reopen replace use mirror mirror change_drop use save one slant reopen one mirror use,6480,0.0,0.0
+32,2,folder replace reopen mirror replace mirror slant replace use use use folder mirror one one,6480,0.0,0.0
+32,3,one replace save change_drop replace use replace slant mirror folder mirror save use mirror folder,6480,0.0,0.0
+32,4,slant mirror one use mirror slant replace replace use reopen one slant replace use save,6480,0.0,0.0
+32,5,mirror one mirror reopen slant save reopen use save mirror mirror save one mirror replace,6480,0.0,0.0
+33,0,replace slant save slant save slant change_drop save replace mirror one mirror folder slant reopen,6480,0.0,0.0
+33,1,folder reopen change_drop one slant one folder use mirror mirror replace folder use change_drop one,6480,0.0,0.0
+33,2,reopen folder save one mirror mirror change_drop folder folder change_drop slant slant save mirror mirror,6480,0.0,0.0
+33,3,one change_drop one one use replace reopen slant folder mirror use save replace folder save,6480,0.0,0.0
+33,4,mirror mirror one one save save slant use one one mirror replace save replace replace,6480,0.0,0.0
+33,5,mirror mirror use one mirror mirror mirror one one mirror mirror mirror slant folder use,6480,0.0,0.0
+34,0,reopen replace mirror folder change_drop one mirror one use mirror replace mirror mirror replace replace,6480,0.0,0.0
+34,1,reopen mirror one save change_drop mirror folder change_drop one one mirror mirror change_drop mirror one,6480,0.0,0.0
+34,2,use change_drop one save slant replace reopen one reopen one one one slant one folder,6480,0.0,0.0
+34,3,reopen use save slant one change_drop reopen save change_drop slant slant reopen slant use save,6480,0.0,0.0
+34,4,save mirror folder folder change_drop use one one change_drop save one mirror reopen folder save,6480,0.0,0.0
+34,5,one mirror reopen use mirror reopen folder one save replace folder one folder change_drop mirror,6480,0.0,0.0

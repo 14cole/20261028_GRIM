@@ -16,3 +16,15 @@ Write S for each isolated response, P for each adjacent pair, T for a consecutiv
 - **Balanced** starts with Pairs. At each interior point add T minus the two overlapping pairs plus the center single. This adds interactions spanning three consecutive sites, including coupling across the middle. The five files then sum exactly to the three triples minus their two overlapping pairs. The script checks that equality independently. No pair at double pitch is needed for this version.
 
 Even the last approximation omits contributions that span four or five sites. Reuse of translated files depends on uniform pitch and an unchanged environment. A discontinuity at one site breaks that assumption. The mode limits and number of solves describe this experiment only.
+
+## Checks by depth below peak
+
+| Maximum depth | Looks | Isolated within 3 dB | Literal | Pairs | Balanced |
+|---|---:|---:|---:|---:|---:|
+| 10 dB | 2,304 | 2,248 | 2,092 | 2,296 | 2,304 |
+| 20 dB | 5,966 | 5,462 | 5,460 | 5,856 | 5,938 |
+| All | 7,200 | 6,292 | 6,288 | 6,864 | 7,052 |
+
+At pitch 1.125 in, VV 76 degrees, the reference is 9.37 dB below peak. Literal subtraction changes the isolated +3.96 dB error to −9.16 dB. Balancing the same local neighborhoods gives −0.88 dB. It takes one single, one pair and one triple at the chosen pitch. A counterexample occurs at 3 in, VV 58 degrees, 34.60 dB down. There, the isolated result misses by +7.33 dB and balancing misses by −21.77 dB.
+
+Six inches passes at every sampled angle after balancing, yet 8 in misses eight looks. A spacing threshold inferred from the first complete pass would fail. Assembly agrees with direct complex addition to 2.01e-16 m across these builds. The largest reference change under refinement is 0.00910 dB.
