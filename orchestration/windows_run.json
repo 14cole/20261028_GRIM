@@ -1,18 +1,37 @@
 {
-  "suite": {
-    "include": [
-      {
-        "version": "UPD-234,UPD-236",
-        "part": "probes",
-        "only": "plotting"
-      }
-    ]
-  },
-  "ghost": {
-    "version": []
-  },
-  "random": {
-    "version": []
-  },
-  "scripts": []
+ "suite": {
+  "include": [
+   {
+    "version": "UPD-237",
+    "part": "tests",
+    "only": "1/3"
+   },
+   {
+    "version": "UPD-237",
+    "part": "tests",
+    "only": "2/3"
+   },
+   {
+    "version": "UPD-237",
+    "part": "tests",
+    "only": "3/3"
+   },
+   {
+    "version": "UPD-237",
+    "part": "probes"
+   }
+  ]
+ },
+ "ghost": {
+  "version": []
+ },
+ "random": {
+  "version": [
+   "UPD-237"
+  ],
+  "seed": [
+   6718
+  ]
+ },
+ "scripts": []
 }

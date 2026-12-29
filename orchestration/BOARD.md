@@ -49,6 +49,7 @@ Last updated 2026-12-29 21:40 UTC.
 | UPD-216 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes all of a body that is drawn as several solids | [`db234b34`](https://github.com/14cole/20261028_GRIM/commit/db234b34ec256f1929badc563c8cfc480c207679) | Changes requested | Needs one more correction: fins or a conduit that are one solid with the body can be taken for a disc or a sleeve all the way around it, and three smaller cases ([findings, causes and a remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/fifth_round/po_solids.md)). With the PO Solver session |
 | UPD-232 | **PO Solver** · "Solve the round body with GHOST" finds a body whose axis lies a little beside the origin | [`8ade52a6`](https://github.com/14cole/20261028_GRIM/commit/8ade52a69dbc124212b0df603d2fde0bf154930f) | In review | Being checked. Goes in with UPD-216 |
 | UPD-235 | **PO Solver** · The joint between two touching solids is no edge | [`96ae5cdd`](https://github.com/14cole/20261028_GRIM/commit/96ae5cdd6fc52ebda7bd496aab060e8d4a0081a4) | In review | Being checked. Builds on UPD-212, 216 and 232, and goes in with them |
+| UPD-237 | **Plotting, ISAR** · The edge of a Composite, turned PFA looks, and the text for too few samples | [`abbc8ae5`](https://github.com/14cole/20261028_GRIM/commit/abbc8ae54afb931b0105af0e6f0e5da57745a837) | In review | Being checked |
 
 ## Skeptical review of `main`
 

@@ -3455,6 +3455,19 @@
       "alone": true,
       "merge": "0ff3801565a31ad6e52b87ac0a94da3fec84ee61",
       "merged_on": "2026-12-29"
+    },
+    {
+      "id": "UPD-237",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "The edge of a Composite, turned PFA looks, and the text for too few samples",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "abbc8ae54afb931b0105af0e6f0e5da57745a837",
+      "state": "In review",
+      "next": "Being checked",
+      "comment": 8200811881,
+      "base": "3ad079fc62e4b5b1827f657fc70b0b4bfea2dbbb",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -3843,7 +3856,8 @@
     8198629024,
     8199374395,
     8199602860,
-    8199642307
+    8199642307,
+    8200811881
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
