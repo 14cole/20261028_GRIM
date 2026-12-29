@@ -1,6 +1,7 @@
 """Check in the real window that a recorded script gives GRIM's result, or says why it cannot."""
 import os
 import runpy
+import tempfile
 import unittest
 from unittest.mock import patch
 import warnings
@@ -159,6 +160,28 @@ class ReplacedFiles(Recorded):
             self.assertEqual(said, [])
             self.assertAlmostEqual(level(values["dataset_2"]), 10.0 ** (1.0 / 20.0), places=6)
 
+    def test_an_unchanged_dataset_saved_over_its_file_and_then_a_changed_one(self):
+        path = self.write(0.0)
+        self.load(path)
+        self.save(0)
+        self.save(self.offset(0), name="body")
+        saved = path.read_bytes()
+        # Each run would raise the file by another 1 dB.
+        self.assertStops("body.grim is not the file that GRIM loaded at this step")
+        self.assertEqual(path.read_bytes(), saved)
+
+    def test_a_save_that_no_step_makes_after_one_that_a_step_makes(self):
+        self.load(self.write(0.0))
+        changed = self.offset(0)
+        self.clear()
+        self.save(0, name="result")
+        self.run_script()
+        self.save(changed, name="result")
+        path = self.folder / "result.grim"
+        saved = path.read_bytes()
+        self.assertStops("GRIM saved another dataset to", "result.grim after this one", "would overwrite it")
+        self.assertEqual(path.read_bytes(), saved)
+
     def test_a_file_that_the_script_saves_itself(self):
         self.load(self.write(0.0))
         self.save(self.offset(0), name="result")
@@ -198,10 +221,12 @@ class LoadOptions(Recorded):
         self.assertEqual(values["dataset_2"].units["frequency"], "MHz")
 
     def test_every_other_option_after_clear(self):
-        path, cache = self.write(0.0), self.folder / "cache"
-        cache.mkdir()
+        # On Windows, a cached file can't be removed as long as a dataset uses it.
+        cache = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(cache.cleanup)
         selection = {"azimuth": (-5.0, 5.0)}
-        row = self.load(path, storage="disk", cache_dir=str(cache), max_output_bytes=10**8, selection=selection)
+        row = self.load(self.write(0.0), storage="disk", cache_dir=cache.name, max_output_bytes=10**8,
+                        selection=selection)
         loaded = [line for line in self.steps if "load_dataset(" in line]
         self.assertIn("storage='disk'", loaded[0])
         self.clear()
@@ -257,8 +282,9 @@ class LeftOut(Recorded):
                     self.select(0, 1)
                     export()
                     self.settle()
-                    self.assertEqual(self.steps, [f"# Export as {kind} was not recorded: {path}.",
-                                                  f"# Export as {kind} was not recorded: 2 files in {exports}."])
+                    self.assertEqual(self.steps, [
+                        f"# Export as {kind} was not recorded: {path.resolve()}.",
+                        f"# Export as {kind} was not recorded: 2 files in {exports.resolve()}."])
 
     def test_an_export_over_a_loaded_table(self):
         table = self.folder / "body.csv"

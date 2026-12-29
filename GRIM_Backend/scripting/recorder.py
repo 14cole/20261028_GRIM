@@ -367,7 +367,7 @@ except ModuleNotFoundError as exc:
         """Let the script stop at each load whose file GRIM no longer has."""
         found = file_identity(path)
         for step in self._loads.get(os.path.normcase(path), []):
-            if found is not None and found != step.source.identity:
+            if found is not None and step.source.identity not in (None, found):
                 size, modified_ns = step.source.identity
                 step.guard[:] = [
                     f"# GRIM loaded this file as it was at {file_time(modified_ns)} ({size:,} bytes).",
@@ -382,14 +382,18 @@ except ModuleNotFoundError as exc:
                 if key not in {'selection', 'declared_units'}}
         source = self._sources[reference.dataset_id] = _Source.of(path, kept)
         if before is not None and before.key == source.key and 'selection' not in before.options:
-            # The same data again: a step that loaded them still gets them.
-            steps = self._loads.get(source.key, [])
-            for step in [step for step in steps if step.source.identity == before.identity]:
-                step.guard.clear()
-                steps.remove(step)
+            # The same data again: a step that loaded them still gets them, until other data stand here.
+            for step in self._loads.get(source.key, []):
+                if step.source.identity == before.identity:
+                    step.guard.clear()
+                    step.source = source
         self._review_loads(source.path)
         if guard is not None:
             self._saves[source.key] = _FileStep(source, guard)
+        elif source.key in self._saves:
+            text = (f"GRIM saved another dataset to {source.path} after this one, and no step of this script "
+                    "makes that dataset. Saving here would overwrite it.")
+            self._saves.pop(source.key).guard[:] = [f"raise RuntimeError({_literal(text)})"]
 
     def _inputs(self, outputs: Sequence[DatasetReference], sources: Sequence[DatasetReference]) -> list[str | None]:
         """The variables of the inputs. An output is no longer what a file holds."""
