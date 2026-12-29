@@ -30,7 +30,7 @@ What you will notice:
 
 Earlier changes: [what stood here before 2026-12-28](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-29 12:53 UTC.
+Last updated 2026-12-29 12:57 UTC.
 
 ## Submissions
 
@@ -40,6 +40,7 @@ Last updated 2026-12-29 12:53 UTC.
 | UPD-214 | **Plotting, ISAR** · ISAR and Plotting: exp(-iwt) is read like exp(-jwt); a held sector beside a stored 360 keeps its name | [`eedc8b50`](https://github.com/14cole/20261028_GRIM/commit/eedc8b50225f8a888123b07036880681540c3b1b) | In review | Complete tests together with UPD-215, on Linux and Windows |
 | UPD-215 | **PO Solver** · PO Solver: looks into a round pipe no longer lose the rays that a hollow wall splits | [`d341e13c`](https://github.com/14cole/20261028_GRIM/commit/d341e13ca13c520ccedcc6eb56318fcd1dcfd7a8) | In review | Right against exact pipes so far; complete tests together with UPD-214 |
 | UPD-216 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes all of a body that is drawn as several solids | [`db234b34`](https://github.com/14cole/20261028_GRIM/commit/db234b34ec256f1929badc563c8cfc480c207679) | Changes requested | Solids that share points at their joint are still missed, a hollow body even without a word (see the review) |
+| UPD-217 | **PO Solver** · PO Solver: long bodies are checked for shadows at as many points as the limit allows | [`716cfdda`](https://github.com/14cole/20261028_GRIM/commit/716cfdda0a0c98b1b869d9766a851fdf1132bfca) | In review | Being checked against finer pieces |
 
 ## Skeptical review of `main`
 
