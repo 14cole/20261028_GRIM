@@ -36,7 +36,7 @@ for mode in ('light', 'dark'):          # of Windows itself
     out = Path(tempfile.mkdtemp()) / 'out'
     env = dict(os.environ, PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', QT_QPA_PLATFORM='windows', AT_MOST='500',
                PYTHONPATH=os.pathsep.join(map(str, (HERE.parents[1] / 'checks', tree, tree / 'tools/GHOST'))))
-    done = subprocess.run([sys.executable, '-W', 'ignore', str(HERE / 'hover_cells.py'), str(tree), str(out), *sys.argv[2:], 'rules'], cwd=tempfile.mkdtemp(), env=env, timeout=600,
+    done = subprocess.run([sys.executable, '-W', 'ignore', str(HERE / 'hover_cells.py'), str(tree), str(out), *sys.argv[2:]], cwd=tempfile.mkdtemp(), env=env, timeout=600,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
     lines = [line for line in done.stdout.splitlines() if line.strip()]
     right, wrong = sum(line.startswith(('right', 'same')) for line in lines), sum(line.startswith('WRONG') for line in lines)

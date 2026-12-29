@@ -1,0 +1,13 @@
+diff --git a/GRIM_Backend/ui/theme.py b/GRIM_Backend/ui/theme.py
+index 5bc20945..afbcd076 100644
+--- a/GRIM_Backend/ui/theme.py
++++ b/GRIM_Backend/ui/theme.py
+@@ -178,6 +178,8 @@ def _build_base_qss(palette: Mapping[str, object]) -> str:
+     QToolButton#sectorStats {{ padding-right: 18px; }}
+     QComboBox QAbstractItemView {{ background: {palette['panel_bg']}; color: {palette['text']}; border: 1px solid {palette['border']}; }}
+     QTableWidget::item:selected, QTableView::item:selected {{ background: {palette['checked_bg']}; color: white; }}
++    /* Where rows have two colors, Windows 11 fills the cell at the mouse in its own blue. */
++    QTableView[alternatingRowColors="true"]::item:hover:!selected {{ background: transparent; }}
+     QProgressBar {{
+         background: {palette['head_bg']}; color: {palette['text']};
+         border: 1px solid {palette['border']}; border-radius: 5px;

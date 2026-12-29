@@ -1,8 +1,8 @@
 """What a list or table looks like at the mouse pointer: hover_cells.py CHECKOUT OUT [rules]
 
 With the real mouse on a Windows runner, read from the screen. For every list or table that can be seen in the tabs, in each theme: the color
-of a cell in a row that is not selected, without the mouse and with it, and of the cell beside it. "rules" also tries corrections on
-Assembly's parts list. On other systems the mouse is only imitated, and the colors of Windows' own style can't be seen.
+of a cell in a row that is not selected, without the mouse and with it, and of the cell beside it. Then every cell of a row in Assembly's
+parts list: how many points of it the mouse changes. "rules" also tries corrections on that list. On other systems the mouse is only imitated, and the colors of Windows' own style can't be seen.
 """
 import os
 import sys
@@ -95,6 +95,20 @@ def look(view, name, keep=''):
         after.save(str(p.out / f'{pictures:02d}_{keep or "wrong"}.png'))
 
 
+def each_cell(view, name):
+    """Does the mouse change anything in the cells of a row that is not selected: the check mark, the letters, the eye?"""
+    model, found = view.model(), []
+    row = next(row for row in reversed(range(model.rowCount())) if not view.selectionModel().isRowSelected(row))
+    for column in range(model.columnCount()):
+        box = view.visualRect(model.index(row, column))
+        mouse(window.mapToGlobal(QPoint(window.width() // 2, 4)))
+        before = seen(view, box)
+        mouse(view.viewport().mapToGlobal(box.center()))
+        after = seen(view, box)
+        found.append(sum(before.pixel(x, y) != after.pixel(x, y) for x in range(before.width()) for y in range(before.height())))
+    print(f'{"right" if not any(found) else "note "}  {name}: points of each cell that the mouse changes {found}', flush=True)
+
+
 def told(view):
     names, up = [view.objectName() or type(view).__name__], view.parentWidget()
     while up is not None and len(names) < 3:
@@ -130,6 +144,10 @@ for theme in ('Dark', 'Colorful', 'Neutral Dark', 'Windows Classic'):
                 continue
             if view.viewport().width() > 60 and view.viewport().visibleRegion().boundingRect().height() > 20:
                 look(view, f'{theme}, {tab}: {told(view)}', f'{theme.replace(" ", "")}_{tab.split()[0]}' if view is panel.parts_table else '')
+for theme in ('Dark', 'Windows Classic'):
+    window._apply_application_palette(theme, persist=False)
+    window.main_tabs.setCurrentIndex(next(i for i, tab in enumerate(names) if tab.startswith('Assembly'))); rest(.6)
+    each_cell(panel.parts_table, f'{theme}, parts list')
 if 'rules' in sys.argv:
     window.main_tabs.setCurrentWidget(window.assembly_workspace if window.main_tabs.indexOf(window.assembly_workspace) >= 0 else window.main_tabs.currentWidget())
     window.main_tabs.setCurrentIndex(next(i for i, tab in enumerate(names) if tab.startswith('Assembly')))

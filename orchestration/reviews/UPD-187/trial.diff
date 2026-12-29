@@ -1,0 +1,82 @@
+diff --git a/GRIM_Backend/po/calculation/mesh_estimate.py b/GRIM_Backend/po/calculation/mesh_estimate.py
+index 7b4bbca0..51592e77 100644
+--- a/GRIM_Backend/po/calculation/mesh_estimate.py
++++ b/GRIM_Backend/po/calculation/mesh_estimate.py
+@@ -211,15 +211,16 @@ def _corner_normals(corner, triangles, normals, area, smooth):
+     return total[point].reshape(-1, 3, 3), point
+ 
+ 
+-def _beside_edges(sides, triangles, normals, skin, point):
++def _beside_edges(sides, triangles, normals, skin, point, level):
+     """The skin beside each edge: its direction, how the triangle leans from it, how far it rises.
+ 
+     A flat triangle at the rim of a curved skin leans from it, by a degree or two in a mesh of
+     irregular triangles: its corner off the rim lies on the skin, and the middle of a straight
+     edge lies under it. How the rim turns from one edge to the next tells how far. ``sides``
+     holds the two triangle sides (numbered as in ``_neighbors``) at each edge, ``skin`` the number
+-    of each triangle's skin, and ``point`` is from ``_corner_normals``. Directions are square to
+-    the edge. The lean is in radians, and the rise that of the skin over the middle of the edge.
++    of each triangle's skin, and ``point`` is from ``_corner_normals``. ``level`` tells which
++    triangles have another one beside them in their plane. Directions are square to the edge.
++    The lean is in radians, and the rise that of the skin over the middle of the edge.
+     """
+     dot = lambda a, b: np.einsum("ij,ij->i", a, b)
+     face, side = sides.ravel() // 3, sides.ravel() % 3
+@@ -235,19 +236,38 @@ def _beside_edges(sides, triangles, normals, skin, point):
+     leaves = np.full(ends.size, -1)
+     leaves[ends[0]] = np.arange(len(face))
+     before, after = np.arange(len(face)), leaves[ends[1]]
+-    goes_on = (after >= 0) & (dot(along, along[after]) > 0.85)
++    # A side much longer than the next one is a wall beside a rounding, as in ``_sag``.
++    goes_on = ((after >= 0) & (dot(along, along[after]) > 0.85)
++               & (np.maximum(length, length[after]) <= 3.0 * np.minimum(length, length[after])))
+     before, after = before[goes_on], after[goes_on]
+     turn = 2.0 * (along[before] - along[after]) / (length[before] + length[after])[:, None]
+     both = np.concatenate([before, after])
+-    curve = (np.bincount(both, dot(np.concatenate([turn, turn]), normal[both]), len(face))
+-             / np.maximum(np.bincount(both, minlength=len(face)), 1))
++    number = np.bincount(both, minlength=len(face))
++    # Three edges in a row make a curved skin: two may be flat faces, such as those of a fin.
++    curved = number == 2
++    curved[before], curved[after] = curved[before] | curved[after], curved[after] | curved[before]
++    curve = np.where(curved, np.bincount(both, dot(np.concatenate([turn, turn]), normal[both]),
++                                         len(face)) / np.maximum(number, 1), 0.0)
+ 
+     across = dot(inward, along)
+     inward -= across[:, None] * along
+     height = np.maximum(np.linalg.norm(inward, axis=1), 1e-300)
+-    lean = 0.5 * curve * (0.25 * length ** 2 - across ** 2) / height
+-    normal += (lean / height)[:, None] * inward
+-    normal /= np.linalg.norm(normal, axis=1)[:, None]
++    inward /= height[:, None]
++    # A tube or a wing is straight in one direction, and its rim may cut it at a slant. Then the
++    # skin bends away from the edge too, ``slant`` times as much as along it. A triangle with
++    # another one in its plane lies in the skin, as in strips along a tube or a wing.
++    first, last, flat = np.arange(len(face)), np.arange(len(face)), normal
++    last[before], first[after] = after, before
++    for _ in range(4):                  # every round leaves about a third of the error
++        change = normal[last] - normal[first]
++        bent = dot(change, along)
++        slant = np.clip(dot(change, inward) / np.where(np.abs(bent) > 1e-9, bent, np.inf),
++                        -2.0, 2.0)
++        beyond = 2.0 * (across + slant * height) / length
++        lean = np.where(level[face], 0.0, curve * length ** 2 / (8.0 * height)
++                        * np.maximum(1.0 - beyond ** 2, -3.0))
++        normal = flat + lean[:, None] * inward
++        normal /= np.linalg.norm(normal, axis=1)[:, None]
+     return (normal.reshape(-1, 2, 3), np.abs(lean).reshape(-1, 2),
+             np.maximum(curve * length ** 2 / 8.0, 0.0).reshape(-1, 2))
+ 
+@@ -467,8 +487,11 @@ class MeshShape:
+         joined = smooth & alike
+         self.corner_normals, point = _corner_normals(
+             corner, triangles, self.normals, self.area, (first[joined], second[joined]))
++        level = np.zeros(len(triangles), bool)
++        plane = joined & (np.einsum("ij,ij->i", self.normals[face], self.normals[other]) > 1.0 - 1e-9)
++        level[face[plane]] = level[other[plane]] = True
+         self.edge_normals, self.edge_lean, self.edge_rise = _beside_edges(
+-            sides, triangles, self.normals, self.skin, point)
++            sides, triangles, self.normals, self.skin, point, level)
+         # Outside the wedge. Where a coating ends on smooth skin, it is flat there.
+         self.edge_angle = math.pi + np.where(sharp[outer], np.arccos(np.clip(
+             np.einsum("ei,ei->e", *self.edge_normals.swapaxes(0, 1)), -1.0, 1.0)), 0.0)

@@ -2,7 +2,8 @@
 
 Not about the rim. It answers how far the estimate is off for a wing alone, for the comparisons with full-wave solutions of bodies with wings. The
 wing is 2 m wide in span, so that its ends count little, and the level is given for 1 m of span. Bare metal, without bounces, seen from
-0 to 10 degrees above the plane of the wing. VV has its field square to the wing, HH along its front edge. Half a minute.
+0 to 10 degrees above the plane of the wing. VV has its field square to the wing, HH along its front edge. Then the same wings with their front
+edge drawn sharp, that is without the points of its first 2 percent, against the same exact solution of the round edge. Half a minute.
 """
 import math
 import os
@@ -27,6 +28,11 @@ def airfoil(chord, thick, count=60):
     half = 5 * thick * chord * (.2969 * np.sqrt(c) - .126 * c - .3516 * c ** 2 + .2843 * c ** 3 - .1036 * c ** 4)
     top, low = np.stack([chord * (.5 - c), half], 1), np.stack([chord * (.5 - c), -half], 1)
     return np.concatenate([top[::-1], low[1:]])
+
+
+def sharp(section, chord, part=.02):
+    """The same section with a sharp front edge: straight from its foremost point to this part of the chord."""
+    return section[[abs(x - section[:, 0].max()) < 1e-9 or .5 - x / chord >= part for x in section[:, 0]]]
 
 
 def slab(chord, thick):
@@ -70,9 +76,13 @@ if __name__ == '__main__':
     up = np.radians(ANGLES)
     looks = np.stack([np.cos(up), 0 * up, np.sin(up)], 1)
     print(f'{ghz:g} GHz, 1 m of span, at {", ".join(f"{angle:g}" for angle in ANGLES)} degrees above the wing: exact level in dBsm | estimate less exact in dB')
-    for name, section in {'airfoil 16 in, 12% thick': airfoil(16, .12), 'airfoil 16 in, 6% thick': airfoil(16, .06), 'airfoil 12 in, 4% thick': airfoil(12, .04),
-                          'plate 16 in, 2% thick, blunt': slab(16, .02), 'plate 12 in, 4% thick, blunt': slab(12, .04)}.items():
-        field = np.abs(MeshBody(MeshShape(wing(section)), bounces=1).fields(looks, [ghz], workers=1)[:, 0, :2])
-        for k, (pol, right) in enumerate(zip(('VV', 'HH'), exact(section, ghz))):
-            found = 20 * np.log10(field[:, k] / SPAN) + 10 * math.log10(4 * math.pi)
-            print(f'{name:30s} {pol}: ' + ' '.join(f'{v:6.1f}' for v in right) + ' | ' + ' '.join(f'{v:+6.1f}' for v in found - right))
+    for name, section, chord in (('airfoil 16 in, 12% thick', airfoil(16, .12), 16), ('airfoil 16 in, 6% thick', airfoil(16, .06), 16),
+                                 ('airfoil 12 in, 4% thick', airfoil(12, .04), 12), ('plate 16 in, 2% thick, blunt', slab(16, .02), 0), ('plate 12 in, 4% thick, blunt', slab(12, .04), 0)):
+        right = exact(section, ghz)
+        for how, drawn in (('', section), (', drawn sharp', sharp(section, chord) if chord else None)):
+            if drawn is None:
+                continue
+            field = np.abs(MeshBody(MeshShape(wing(drawn)), bounces=1).fields(looks, [ghz], workers=1)[:, 0, :2])
+            for k, pol in enumerate(('VV', 'HH')):
+                found = 20 * np.log10(field[:, k] / SPAN) + 10 * math.log10(4 * math.pi)
+                print(f'{name + how:38s} {pol}: ' + ' '.join(f'{v:6.1f}' for v in right[k]) + ' | ' + ' '.join(f'{v:+6.1f}' for v in found - right[k]))

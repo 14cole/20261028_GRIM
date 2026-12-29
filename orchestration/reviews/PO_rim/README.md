@@ -1,6 +1,6 @@
 # PO Solver: the rear rim near the nose, in meshes of irregular triangles
 
-A check of the [finding](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8166016374) of 2026-12-28 on `main` `7de6c1b8`, with meshes and scripts of the orchestrator's own. The owner has asked the PO Solver session for a correction.
+A check of the [finding](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8166016374) of 2026-12-28 on `main` `7de6c1b8`, with meshes and scripts of the orchestrator's own. The owner has asked the PO Solver session for a correction, which is reviewed as [UPD-187](../UPD-187/README.md).
 
 **The finding is right.** The rear rim of a tube returns most of what a radar sees straight at the nose. In a mesh of irregular triangles, as Cubit or gmsh makes them, the triangles beside the rim lean a little (up to 1.5° with 36 sides), and GRIM then takes the rim's edges for hidden. In a mesh of rings and quads they lie along the axis, and the rim counts. GRIM's own example rocket leans by 0.1° at most and hardly shows it.
 
@@ -28,8 +28,18 @@ How far the estimate is off, average from 0 to 3° from the nose, in dB (field i
 
 ## Scripts
 
-- **[irregular_rims.py](irregular_rims.py)** `CHECKOUT [case=NAME;NAME] [seeds=N] [save=FILE] [before=FILE]`: 19 cases, about four minutes for all of them on four cores, half a minute for a few. It needs no other mesh program. [main_7de6c1b8.json](main_7de6c1b8.json) has the numbers of the present `main` (three seeds): with `before=…/main_7de6c1b8.json` it prints them beside those of the new version.
+- **[irregular_rims.py](irregular_rims.py)** `CHECKOUT [case=NAME;NAME] [seeds=N] [save=FILE] [before=FILE]`: 18 cases, about four minutes for all of them on four cores, half a minute for a few. It needs no other mesh program. [main_7de6c1b8.json](main_7de6c1b8.json) has the numbers of the present `main` (three seeds): with `before=…/main_7de6c1b8.json` it prints them beside those of the new version.
 - **[false_edges.py](false_edges.py)** `CHECKOUT`: GRIM also takes bends of more than 10° on smooth skin for edges, by chance, in coarse irregular meshes (up to 660 in of them on the rocket with 24 sides, whose rim is 25 in long). Between 4 and 30° that moves the averages by up to 1.7 dB in meshes of 18 or 24 sides, to either side, and by 0.3 dB at most with 36. It is not the cause of the finding, and nothing is asked for there.
+- **[skin_direction.py](skin_direction.py)** `CHECKOUT`: the angle between the direction that GRIM uses at each edge of a rim and the true skin. Tubes and round holes in irregular triangles, strips and squares, cut straight and at a slant. 15 seconds.
+- **[slanted_rims.py](slanted_rims.py)** `CHECKOUT`: levels near the nose for tubes with a rear end cut at a slant, irregular against regular triangles.
+- **[irregular_wing.py](irregular_wing.py)** `CHECKOUT [GHZ] [sweep=DEGREES]`: a swept wing in irregular triangles against the same wing in straight strips, from all sides. 15 seconds.
+- **[same_surface.py](same_surface.py)** `CHECKOUT`: wings, fins and flat bodies written as a few long strips or as many small triangles on the same surface.
+- **[same_elsewhere.py](same_elsewhere.py)** `OLD NEW [body=NAME;NAME]`: how much two versions differ on 27 bodies whose estimate should stay as it is.
+- **[row_before_rim.py](row_before_rim.py)** `CHECKOUT`: irregular meshes whose last row is regular, as many mesh programs make it.
+- **[fine_steps.py](fine_steps.py)** `CHECKOUT`: jumps between looks 0.05° apart near the nose, and left against right.
+- **[single_triangles.py](single_triangles.py)** `CHECKOUT`: bodies of a few single triangles, which have no edge next to another one.
+- **[counted_rim.py](counted_rim.py)** `CHECKOUT`: how much of the rim counts at each look.
+- **[unswept_wing.py](unswept_wing.py)** `CHECKOUT [GHZ]`: not about the rim. Long straight wings seen from the front, with a round front edge and with one drawn sharp, against GHOST's exact 2-D solution of their section.
 
 ## What a correction has to show
 
@@ -38,3 +48,6 @@ How far the estimate is off, average from 0 to 3° from the nose, in dB (field i
 3. With GHOST, a body that is round all over gets GHOST's own answer in every mesh.
 4. Nothing jumps from one look to the next near the nose, and looks to the left and right of it are alike.
 5. Coated skin, blocks with different coatings, fins and wings are right as well, and no slower.
+6. A body written as long strips gives the same as before. There a triangle's third corner lies far off, and the triangle lies in the skin although the rim bends.
+7. A rim cut at a slant, such as the tip of a swept wing, is no worse than before.
+8. The rim also counts in meshes with a regular last row, as many mesh programs make it.
