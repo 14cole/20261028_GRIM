@@ -17,3 +17,5 @@ Repeat the two cases in a separate process with only the 512 cutoff changed loca
 
 ## Owner's raised condition test
 Replicate the adaptive branch of test_twod_corner_grading.py, 3 GHz at 0, 75, 200 degrees. Solve the physical absorber and impedance jumps independently in a Cartesian spectral element box, by total-field/scattered-field coupling to a PML. Use orders 3,4,5 with 1,2,3 levels. Require under 0.1 dB reference change and a bare PEC HH control within 0.1 dB of the independent boundary integral. Keep the 3 dB target.
+
+The original FEM far projection failed the bare PEC control. It included the reaction of the constrained conductor nodes in the outer boundary flux and canceled the physical HH radiation. Discard jump_invalid.log. Project with a test function vanishing on Dirichlet nodes, identical to the plane wave on the outer interface. Repeat the same controls and include order 5 for the calibration. Thresholds unchanged.

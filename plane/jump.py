@@ -56,7 +56,7 @@ def fem(pol,p,l,bare=False):
     total=u.copy();total[pec]=0
     load=q-B@total
     total[keep]+=splu(A[keep,:][:,keep],permc_spec='MMD_AT_PLUS_A').solve(load[keep])
-    return np.sum((q-B@u)*total,axis=0)
+    return np.sum(load*total,axis=0)
 def ghost():
     import sys
     from pathlib import Path
@@ -75,7 +75,7 @@ if __name__=='__main__':
     seam.angles=angles
     exact=seam.oracle(.001*np.array([[0.,0],[40,0],[40,-10],[0,-10],[0,0]]),12,9)
     print('Bare PEC HH',abs(exact),flush=True)
-    for p,l in [(3,1),(4,2)]:
+    for p,l in [(3,1),(4,2),(5,3)]:
         v=fem('HH',p,l,True)
         print('bare calibration',p,l,abs(v),db(v/exact),flush=True)
     for pol,a in zip(['HH','VV'],ghost()):
