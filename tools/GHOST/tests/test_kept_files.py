@@ -1,15 +1,19 @@
-"""Datasets that are renamed into copies survive, and bistatic runs report their segments.
+"""Files that must survive: datasets that are renamed into copies, and the frequencies a sweep has saved.
 
     python -m unittest tests.test_kept_files      # from the GHOST folder
 """
+import copy
+import errno
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from ghost_backend.data_tools.cem_tools.errors import CemToolError
 from ghost_backend.data_tools.cem_tools.operations import rename_files
 from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
-from ghost_backend.twod.solver import solve_bistatic_rcs_2d
+from ghost_backend.twod.checkpoints import FrequencyCheckpoints
+from ghost_backend.twod.solver import solve_bistatic_rcs_2d, solve_monostatic_rcs_2d
 
 TWO_BOXES = """Title: boxes
 Segment: one 2
@@ -55,6 +59,25 @@ class KeptFiles(unittest.TestCase):
         self.assertEqual(self.files(self.folder / "out"), {"aa.grim": "a.grim", "aaaa.grim": "aa.grim"})
         rename_files(self.folder, None, "a", "aa", in_place=True)
         self.assertEqual(self.files(), {"aa.grim": "a.grim", "aaaa.grim": "aa.grim", "b.grim": "b.grim"})
+
+    def test_a_saved_frequency_survives_a_full_disk(self):
+        geometry = build_geometry_snapshot(*parse_geometry(TWO_BOXES))
+        result = solve_monostatic_rcs_2d(geometry, [1.], [0., 90.], geometry_units="meters")
+        store = FrequencyCheckpoints(self.folder, "identity", False, create=True)
+        store.save(1., result)
+        again, real = copy.deepcopy(result), tempfile.mkstemp
+        again["metadata"]["retry"] = True
+        for full in ("frequency-", "digest-"):
+            def create(*args, **kwargs):
+                if kwargs.get("prefix") == full:
+                    raise OSError(errno.ENOSPC, "No space left on device")
+                return real(*args, **kwargs)
+            with patch.object(tempfile, "mkstemp", create), self.assertRaises(OSError):
+                store.save(1., again)
+            self.assertIsNotNone(store.load(1.), full)
+            self.assertNotIn("retry", store.load(1.)["metadata"])
+        store.save(1., again)
+        self.assertTrue(store.load(1.)["metadata"]["retry"])
 
     def test_bistatic_runs_report_their_segments(self):
         geometry = build_geometry_snapshot(*parse_geometry(TWO_BOXES))
