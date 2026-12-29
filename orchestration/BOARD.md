@@ -72,7 +72,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 03:56 UTC.
+Last updated 2026-12-29 04:40 UTC.
 
 ## Submissions
 
@@ -177,6 +177,7 @@ None.
 - **GHOST:** the Geometry page loses the plot tools **Subplots** and **Customize** (answered in the GHOST session, 2026-12-28). This is UPD-177.
 - **FREDDY:** seven of ten recommendations: plain pages, figures that can be read, **Compute** only plots, rarely used settings under **Advanced**, no boxes around labels, one solver for Bruggeman mixes, and unused code goes (answered in the FREDDY session, 2026-12-28). This is UPD-178.
 - **Plotting:** both corrections, of the levels in ISAR images and of Mask Cut (answered in the Plotting session, 2026-12-28). These are UPD-179 and 180.
+- **PO Solver:** thin rounded edges, such as the front edges of fins and wings, count as edges, however finely they are meshed. Before that goes into `main`, a whole finned rocket is compared with a full-wave solution (answered in the orchestrator session, 2026-12-29).
 
 ## Enrolled sessions
 
@@ -184,7 +185,7 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | The PO Solver tab. All its updates are in `main`. |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Building: a rounding much thinner than the wavelength counts as an edge, however finely it is meshed ([what was found](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_thin_edges/README.md)). All its earlier updates are in `main`. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab. All its updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
