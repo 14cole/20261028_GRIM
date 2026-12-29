@@ -1,0 +1,6 @@
+import sys, os; sys.path.insert(0, sys.argv[3]); src = open(sys.argv[3] + '/plot_held_names.py').read().split("series('nose, side")[0]; exec(src)
+C2 = np.arange(0, 360.01, 1.); load(save('closed', C2))
+series('0..360: 0 to 10 and the stored 360; side', 2, [float(v) for v in range(11)] + [360.], [float(v) for v in range(80, 101)])
+series('0..360: 0 to 10 without 360; side', 2, [float(v) for v in range(11)], [float(v) for v in range(80, 101)])
+series('-180..180: -180 to -170 and the stored 180; side', 0, [float(v) for v in range(-180, -169)] + [180.], side)
+end()

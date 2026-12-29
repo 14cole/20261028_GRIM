@@ -10,4 +10,4 @@ GRIM looked for gaps on the stored azimuths and joined the sectors at the seam a
 | [Sectors, centers and Composite looks of 3,000 random sweeps](same_sectors.py): sectors, circles, circles with both ends stored, with a finer part, with a second pass, sweeps longer than a turn, single looks at the seam (seed 2) | | the same but for circles: with a second pass the looks of Composite now run on through the seam, and with a finer part beside the seam they have no center any more, as every other circle |
 | [Random sweeps with pictures and Mask Cut](../../cross_review/results/second_round/scripts/isar_steps_random.py), seed 9, 76 sweeps | | the same as before |
 
-**Result:** right.
+**Result:** right. Complete tests on 2026-12-29 together with UPD-212: [Windows run 52513376954](https://github.com/14cole/20261028_GRIM/actions/runs/52513376954): 103 of 103 test files, 14 of 14 probes, 2,561 random actions (seed 6706) without an error. On Linux the 9 test files and 3 probes about ISAR, Mask Cut and recorded scripts, 1,099 recorded numbers the same as in `main`.
