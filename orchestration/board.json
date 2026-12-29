@@ -2707,10 +2707,10 @@
       "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
       "title": "near the nose, the rear rim returns in meshes of irregular triangles as in regular ones",
       "branch": "claude/dazzling-clarke-601v96",
-      "sha": "a28c36e82cb1dbba04f1a75263f92e26fed5cb05",
-      "state": "Changes requested",
-      "next": "PO Solver session: rims cut at a slant and long strips, such as swept wings, change wrongly. A tested trial is in the [review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-187/README.md)",
-      "comment": 8168240751,
+      "sha": "8ebf4461d626f4450e1c96c162c93bd6bb97151d",
+      "state": "In review",
+      "next": "Orchestrator: the rim checks, wings, and the complete tests on Windows and Linux",
+      "comment": 8172422686,
       "base": "7de6c1b8c36ba455768385cfad16936e772ae861"
     },
     {
@@ -3030,7 +3030,8 @@
     8168240751,
     8168369691,
     8170247010,
-    8171094024
+    8171094024,
+    8172422686
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
