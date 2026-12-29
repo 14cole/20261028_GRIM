@@ -294,33 +294,48 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     if steps.size and steps.max() > 2.0:
         notes.append(f'The phase changes by up to {math.degrees(steps.max()):.0f}° between rows. Above 180° the '
                      'result is wrong: use a finer frequency step.')
-    branch, note = _choose_branch(f, phase, -np.log(np.abs(through))/d, kc, d, setup.branch)
-    if note:
-        notes.append(note)
-    phase = phase - 2*math.pi*branch
 
-    def solve(s11, s21):
+    def solve(s11, s21, branch, nonmagnetic):
         g, t = _interface_and_transmission(s11, s21)
         angle = np.angle(t)
-        angle += 2*math.pi*np.round((phase - angle)/(2*math.pi))
+        angle += 2*math.pi*np.round((phase - 2*math.pi*branch - angle)/(2*math.pi))
         propagation = (-np.log(np.abs(t)) - 1j*angle)/d
         product = (kc*kc - propagation**2)/(k0*k0)
-        if setup.nonmagnetic:
+        if nonmagnetic:
             return _fit_nonmagnetic(f, product, s11, s21, d, setup.cutoff_ghz)
         mu = (1 + g)/(1 - g)*propagation/(1j*beta0)
         return product/mu, mu
 
-    with np.errstate(all='ignore'):
-        eps, mu = solve(s11, s21)
-        spread_eps = spread_mu = 0.0
-        for change in (setup.s_error, 1j*setup.s_error):
-            for a, b in ((change, 0), (0, change)):
-                e, m = solve(s11 + a, s21 + b)
-                spread_eps = spread_eps + np.abs(e - eps)**2
-                spread_mu = spread_mu + np.abs(m - mu)**2
+    def solve_with_spread(branch, nonmagnetic):
+        with np.errstate(all='ignore'):
+            eps, mu = solve(s11, s21, branch, nonmagnetic)
+            spread_eps = spread_mu = 0.0
+            for change in (setup.s_error, 1j*setup.s_error):
+                for a, b in ((change, 0), (0, change)):
+                    e, m = solve(s11 + a, s21 + b, branch, nonmagnetic)
+                    spread_eps = spread_eps + np.abs(e - eps)**2
+                    spread_mu = spread_mu + np.abs(m - mu)**2
+        return eps, mu, *(np.nan_to_num(np.sqrt(x), nan=np.inf) for x in (spread_eps, spread_mu))
+
+    def strange(branch):
+        """Large for a branch with rows that show gain, small for one with μ within 0.3 of 1.
+
+        A wrong branch often gives gain. It gives μ = 1 across the sweep only by
+        chance, while most samples have it. Neither may decide alone, because a
+        small error in the thickness or the reference planes changes both.
+        """
+        eps, mu, spread_eps, spread_mu = solve_with_spread(branch, False)
+        with np.errstate(all='ignore'):
+            gain = (eps.imag > 3*spread_eps + 0.01*np.abs(eps)) | (mu.imag > 3*spread_mu + 0.01*np.abs(mu))
+            magnetic = np.nan_to_num(np.minimum(np.abs(mu - 1)/0.3, 1.0), nan=1.0)
+        return float((1 + 10*np.mean(gain))*(0.1 + 0.9*np.mean(magnetic)))
+
+    branch, note = _choose_branch(f, phase, -np.log(np.abs(through))/d, kc, d, setup.branch, strange)
+    if note:
+        notes.append(note)
+    eps, mu, spread_eps, spread_mu = solve_with_spread(branch, setup.nonmagnetic)
     if not (np.all(np.isfinite(eps)) and np.all(np.isfinite(mu))):
         raise ValueError('The extraction is singular at some frequencies. Check the thickness and reference planes.')
-    spread_eps, spread_mu = (np.nan_to_num(np.sqrt(x), nan=np.inf) for x in (spread_eps, spread_mu))
     if setup.nonmagnetic:
         a, b = sample_response(f, eps, mu, d, setup.cutoff_ghz)
         miss = np.sqrt((np.abs(a - s11)**2 + np.abs(b - s21)**2)/2)
@@ -351,11 +366,13 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     return replace(result, notes=tuple(notes))
 
 
-def _choose_branch(f, phase, loss, kc, d, wanted):
+def _choose_branch(f, phase, loss, kc, d, wanted, strange):
     """Pick the whole turns for which phase delay and group delay agree.
 
     ``loss`` is the attenuation per meter, which below the sample's own cutoff
-    is the main part of the propagation constant.
+    is the main part of the propagation constant. The delays tell little near a
+    resonance or in a very lossy sample, so ``strange(branch)``, which judges ε
+    and μ of a branch, multiplies their disagreement.
     """
     # Noise can turn the small phase of a thin or cut-off sample slightly positive.
     least = max(0, math.ceil(np.median(phase)/(2*math.pi) - 0.05))
@@ -374,6 +391,7 @@ def _choose_branch(f, phase, loss, kc, d, wanted):
         errors.append(float(np.median(np.abs(rest[apart:] - rest[:-apart]))))
         if len(errors) > 2 and errors[-1] > errors[-2] > errors[-3]:
             break
+    errors = [error*strange(least + number) for number, error in enumerate(errors)]
     ranked = np.argsort(errors)
     best = least + int(ranked[0])
     note = ''
