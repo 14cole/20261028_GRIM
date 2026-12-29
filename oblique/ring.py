@@ -71,12 +71,12 @@ def one(m,k,r,h,er,mr,N,x,w,Pc,Ps):
     out_v=1j*k/D0*(s[:,0]@sol[N+1:])
     return -1j*(-1.)**m/(np.pi*H)*np.array([out_u,out_v])
 
-def ring(radius,width,er,mr,N=20,T=12,Q=12,extra=12,imag=.35):
+def ring(radius,width,er,mr,N=20,T=12,Q=12,extra=12,imag=.35,depth=DEPTH):
     k=K*width
     r=radius/width
     x,w=contour(k,N,T,Q,imag)
     S,C=project(x,N)
-    f=np.array([one(m,k,r,DEPTH/width,er,mr,N,x,w,C,S)
+    f=np.array([one(m,k,r,depth/width,er,mr,N,x,w,C,S)
                 for m in range(int(np.ceil(k*r))+extra+1)])
     return width*(f[0]+2*f[1:].sum(axis=0))
 
