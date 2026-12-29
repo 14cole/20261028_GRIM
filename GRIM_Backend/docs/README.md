@@ -70,7 +70,8 @@ the panel are cut together, not look by look.
 Each look supports only a limited distance to the side of the center, c/(4 f da) for
 azimuth steps da in radians: 17 in at 10 GHz with steps of 1°, 34 in with steps of
 0.5°. The frequency steps limit the distance ahead of and behind the center in the
-same way. A Composite also shows places that only some looks support, at their right
+same way. If parts of a sweep have different steps, each look counts with the steps
+around it. A Composite also shows places that only some looks support, at their right
 level. In a cut of such a place, Include reads too low at the other azimuths, by a few
 dB just beyond the limit and by tens of dB at twice the distance, and Exclude keeps the
 rest. A message says so as soon as the boundary is drawn or loaded. To cut the place
@@ -350,7 +351,8 @@ polarizations to draw separate labeled curves in azimuth, frequency,
 elevation, CDF, or Sector Stats plots. Frequency and elevation sweep legend
 entries name the polarization, the fixed cut, the azimuth statistic (P50 by
 default), and how many of the selected azimuth samples were finite, for
-example n9/9. All data curves default to solid lines; use the line-type
+example n9/9. If curves kept with **Hold** combine different azimuths, the entries
+name them, too, for example Az 90 to 130 deg. All data curves default to solid lines; use the line-type
 controls to choose another style.
 Sweep mean, median, and percentile reduce finite nonnegative linear powers,
 including zero, before converting to the selected display unit. In Plot
@@ -760,8 +762,16 @@ azimuth step `da` in radians, and up to `c/(4 df)` along it. A place is supporte
 if that holds for all looks of the sector. In a narrow sector the area is nearly a
 rectangle; in a wide one its corners are missing and stay blank. For **ISAR**, the
 status line states the largest cross-range and range of the area. A point outside
-it reads too low and appears again elsewhere. For apertures of 90 degrees or more
-the plot is a square that every look supports. To image another area, enter the
+it reads too low and appears again elsewhere.
+
+If parts of a sweep have different steps, the coarsest part sets the area: three or
+more equal coarse steps in a row are such a part. A missing sector or band is a gap
+instead and leaves the area as it is, and so do single missing looks and uneven steps.
+In a joined file, each look counts with the frequencies that it has. Two or three
+passes with a small azimuth offset form one image together, with the area of one pass.
+
+For apertures of 90 degrees or more the plot is a square that every look supports. To
+image another area, enter the
 cross-range and range half extents in meters in **Plot Settings → Advanced**; that
 scene is shown whole. Each image's plan, made from the acquired samples, is recorded
 with the result. Passing a sampling check is not a guarantee of interpolation
@@ -1294,9 +1304,7 @@ HH plots in the same report instead of requiring a second export:
   samples are excluded and noted on the panel. Frequencies are not pooled.
   Each statistical panel states its number of common azimuths and their range.
   GRIM warns when a dataset has directions the others lack, and counts them.
-  Different steps and partial sweeps cause this. So do different conventions:
-  -180 to 180 and 0 to 360 axes share only 0 to 180, so apply **Wrap** in
-  Plotting first to compare the full circle.
+  Different steps and partial sweeps cause this.
 - **Azimuth sector statistics**: summarize those common directions in
   equal-width sectors starting at the common azimuth minimum. On a full circle
   a look stored again at the end belongs to the first sector. Choose mean
@@ -1311,13 +1319,20 @@ styles, and saved recipes. Configure them directly in PPT; **Use current
 Plotting setup** continues to transfer ordinary angular/frequency cuts because
 Plotting distributions can use different pooled populations and weighting. A
 report draws every azimuth or elevation between the first and the last one, so a
-sweep with some left out in between isn't transferred. **Add Plotting figure**
-keeps such gaps.
+sweep with some left out in between isn't transferred. A polar report draws every
+azimuth of its files, so Plotting must show all of them, too. **Add Plotting
+figure** keeps such gaps and sectors. The other reports end at the first and last
+selected sample if the file has more beyond them.
 
 Selected datasets are overlaid within each plot. GRIM uses exact common fixed
-axes without coordinate interpolation or extrapolation. Report magnitude
-is taken from stored linear power and converted with each dataset's native
-dBsm, dBke, or dB convention. Report phase uses the dataset's declared
+axes without coordinate interpolation or extrapolation. Frequencies of different
+files within 1 kHz of each other are the same, and so are azimuths within 1e-6 rad,
+as when aligning. Of several close values, only the two that are each other's
+closest match, whichever dataset comes first. Azimuths have the numbers of the
+first dataset, as in Plotting: beside one from 0 to 360, a stored -10 is 350, so
+both show the full circle and count in full. Report magnitude is taken from
+stored linear power and converted with each dataset's native dBsm, dBke, or dB
+convention. Report phase uses the dataset's declared
 phase wrap, as the Plotting view does, and leaves zero-power or missing
 samples blank rather than drawing 0°. Mixed report overlays label the axis **Mixed dB**
 and show each source's unit in both plot and slide-header legends. A report
@@ -1397,7 +1412,8 @@ Export writes to a staging file and replaces the requested output only after
 PowerPoint succeeds. A report that is open in PowerPoint or read-only can't be
 replaced; GRIM says so before it starts. A slide title that is too long for its
 line gets a smaller font, in the preview as well as in the report.
-An existing output requires explicit replacement confirmation. The preview
+An existing output requires explicit replacement confirmation, and a file that
+another program saves there during the export is kept. The preview
 shows GRIM content on a white page; a custom template's theme and master
 graphics appear only in the exported PPTX, which should be reviewed before use.
 GRIM will not close while an export is running. Export closes only the temporary

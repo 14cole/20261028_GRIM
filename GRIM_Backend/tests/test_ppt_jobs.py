@@ -16,7 +16,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QFileDialog
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.reports import workflow
@@ -46,6 +46,7 @@ class JobObjectTests(unittest.TestCase):
     def job(self, *args, **options):
         """Stand in for the real work, and wait until the test is watching."""
         self.ran_in.append(threading.get_ident())
+        self.options = options
         self.may_finish.wait(10.0)
         if self.fail_job:
             raise ValueError("The job failed.")
@@ -64,7 +65,7 @@ class JobObjectTests(unittest.TestCase):
             self.app.processEvents()
             time.sleep(0.001)
         self.assertFalse(self.tab.job_is_running(), "the job did not end")
-        self.assertNotEqual(self.ran_in, [threading.get_ident()], "the job must run in the background")
+        self.assertNotIn(threading.get_ident(), self.ran_in, "the job must run in the background")
         self.assertEqual(deleted_in, [threading.get_ident()], "the window's thread must delete the job object")
         self.assertIsNone(worker(), "the job object must not outlive its job")
         self.assertTrue(self.tab.export_button.isEnabled())
@@ -90,6 +91,26 @@ class JobObjectTests(unittest.TestCase):
         self.tab.output_edit.setText(os.path.join(self.folder, "report.pptx"))
         self.check(self.tab.export_report)
         self.assertIn("PowerPoint report saved", self.tab.status_label.text())
+
+    def test_the_job_is_told_whether_a_file_may_be_replaced(self):
+        """A file that comes after the click must not count as one the user agreed to replace."""
+        output = os.path.join(self.folder, "report.pptx")
+        self.tab.output_edit.setText(output)
+        self.check(self.tab.export_report)
+        self.assertIs(self.options["overwrite"], False)
+        with open(output, "wb"):
+            pass
+        for answer in (QMessageBox.StandardButton.No, QMessageBox.StandardButton.Yes):
+            with patch.object(QMessageBox, "question", return_value=answer) as question:
+                self.options = None
+                self.may_finish.clear()
+                if answer == QMessageBox.StandardButton.No:
+                    self.assertFalse(self.tab.export_report())
+                    self.assertIsNone(self.options)
+                else:
+                    self.check(self.tab.export_report)
+                    self.assertIs(self.options["overwrite"], True)
+                question.assert_called_once()
 
     def test_failed_powerpoint_export(self):
         self.tab.output_edit.setText(os.path.join(self.folder, "report.pptx"))

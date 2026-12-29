@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import numpy as np
 import math
 import heapq
+import itertools
 import random
 from collections import deque
 import time
@@ -367,6 +368,9 @@ class MixSearchRequest:
 
 MIX_REFINE_MAX_EVALS = 300
 MAX_MIX_RETAINED = 100
+REFINE_POOL = 10  # recipes to choose from, for each one that is refined
+START_DISTANCE = 0.7  # smallest difference between the logarithms of a share
+SMALL_SHARE_DECADES = 4  # range of the parts in every fourth draw
 
 
 class StopMixSearch(RuntimeError):
@@ -385,6 +389,42 @@ def draw_recipe(rng, lower, upper):
         amounts[i] = rng.uniform(max(lower[i], rest - high), min(upper[i], rest - low))
         rest -= amounts[i]
     return amounts
+
+
+def two_part_recipes(lower, upper, count):
+    """Recipes over the whole range of two ingredients: half evenly, half closer and closer to both ends."""
+    low, high = max(lower[0], 1.0 - upper[1]), min(upper[0], 1.0 - lower[1])
+    near = np.geomspace(1e-5, 0.5, count//4 + 1)[:-1]
+    for place in np.concatenate([np.linspace(0.0, 1.0, count - 2*near.size), near, 1.0 - near]):
+        share = low + (high - low)*float(place)
+        yield [share, 1.0 - share]
+
+
+def spread_starts(candidates, count):
+    """The best recipes, passing over those close to a better one.
+
+    A sharp optimum at small shares is easily missed when all refinements
+    start in the same broad one.
+    """
+    chosen, places, rest = [], [], []
+    for candidate in candidates:
+        place = np.log(np.asarray(candidate["fractions"]) + 1e-5)
+        if all(np.max(np.abs(place - other)) > START_DISTANCE for other in places):
+            chosen.append(candidate)
+            places.append(place)
+        else:
+            rest.append(candidate)
+    return (chosen + rest)[:count]
+
+
+def shifted_recipe(fractions, index, change):
+    """The recipe with the odds of one share changed by the factor exp(change)."""
+    shares = np.asarray(fractions) + 1e-7
+    odds = shares[index]/(shares.sum() - shares[index])*math.exp(change)
+    others = np.arange(shares.size) != index
+    shares[others] *= 1/(1 + odds)/shares[others].sum()
+    shares[index] = odds/(1 + odds)
+    return shares
 
 
 def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_mix_performance,
@@ -514,6 +554,24 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
         # Every recipe would fail for this reason, and the search only counts failures.
         raise ValueError(BRUGGEMAN_ALIGNED)
 
+    kept = []
+
+    def random_recipe(attempt):
+        kind = attempt % 4
+        if kind == 3 and kept:  # close to one of the best so far
+            near = rng.choice(heapq.nlargest(top_n, kept))[2]['fractions']
+            raw = [(share + 1e-5)*math.exp(rng.gauss(0.0, 0.7)) for share in near]
+        elif kind == 2:  # small shares, which long conductive particles need
+            raw = [10.0**(-SMALL_SHARE_DECADES*rng.random()) for _ in comps]
+        else:
+            raw = [-math.log(max(rng.random(), 1e-15)) for _ in comps]
+        drawn = parts_to_fractions(raw)
+        if attempt % 2 and any(not lo <= v <= hi for v, lo, hi in zip(drawn, lower, upper)):
+            # Every other draw outside the limits goes to their edge, where the
+            # best recipe often is. In a small range nearly all are outside.
+            drawn = draw_recipe(rng, lower, upper)
+        return drawn
+
     def proposals():
         # Bound duplicate bookkeeping and score immediately; a large requested
         # budget must not allocate the entire search before its first result.
@@ -521,16 +579,11 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
         seen = set(recent)
         yield recipe_seed
         generated, attempts, duplicates = 1, 0, 0
+        planned = two_part_recipes(lower, upper, sample_budget - 1) if len(comps) == 2 else iter(())
         while generated < sample_budget and attempts < sample_budget * 30:
             check_stop()
             attempts += 1
-            raw = [-math.log(max(rng.random(), 1e-15)) for _ in comps]
-            drawn = parts_to_fractions(raw)
-            if attempts % 2 and any(not lo <= v <= hi for v, lo, hi in zip(drawn, lower, upper)):
-                # Every other draw outside the limits goes to their edge, where the
-                # best recipe often is. In a small range nearly all are outside.
-                drawn = draw_recipe(rng, lower, upper)
-            proposal = project_bounded_fractions(drawn, lower, upper)
+            proposal = project_bounded_fractions(next(planned, None) or random_recipe(attempts), lower, upper)
             key = fraction_key(proposal)
             if key in seen:
                 duplicates += 1
@@ -550,7 +603,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
         return dict(score=score, nominal=nominal, worst=worst, avg=average,
                     best=best, fractions=list(fractions))
 
-    kept = []
+    pool = top_n * REFINE_POOL if refine and not fixed else top_n
     kept_keys = set()
     invalid_count = 0
     evaluated = 0
@@ -566,7 +619,7 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
         key = fraction_key(fractions)
         entry = (-candidate['score'], -evaluated, candidate)
         if key not in kept_keys:
-            if len(kept) < top_n:
+            if len(kept) < pool:
                 heapq.heappush(kept, entry)
                 kept_keys.add(key)
             elif entry[:2] > kept[0][:2]:
@@ -584,6 +637,8 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
 
     refine_evals = 0
     if refine and not fixed:
+        candidates_raw = spread_starts(candidates_raw, top_n)
+
         class RefinementBudgetReached(Exception):
             pass
 
@@ -624,6 +679,17 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
                     options={"ftol": 1e-9, "maxiter": 300, "disp": False},
                 )
             except (RefinementBudgetReached, ValueError):
+                pass
+            # Gradients stop where the worst frequency changes: go on without them.
+            step = 0.3
+            try:
+                while step > 1e-4:
+                    before = best_refined['score']
+                    for i, change in itertools.product(range(len(comps)), (step, -step)):
+                        objective(shifted_recipe(best_refined['fractions'], i, change))
+                    if best_refined['score'] > before - 1e-4:
+                        step /= 3
+            except RefinementBudgetReached:
                 pass
             refined.append(best_refined)
         candidates_raw = sorted(refined, key=lambda candidate: candidate["score"])

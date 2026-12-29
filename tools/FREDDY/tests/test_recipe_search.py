@@ -53,6 +53,19 @@ class RecipeSearch(unittest.TestCase):
                     self.assertAlmostEqual(candidates[0].score_db - 10, -14.42, delta=0.01)
                     self.assertAlmostEqual(100 * candidates[0].fractions[1], 0.0317, delta=0.0002)
 
+    def test_a_sharp_best_recipe_is_found_among_all_shares(self):
+        """Random recipes stopped at 0.37 % and -2.8 dB for some seeds. Two ingredients need no luck."""
+        freqs = [11.75 + 0.05 * i for i in range(11)]
+        materials = dict(epoxy=(2.9 - 0.03j, 1), fiber=(lambda f: 1 - 60000j / (2 * math.pi * f * 1e9 * EPS0), 1))
+        found = []
+        for seed in (2, 5, 14, 19, 23):
+            with self.subTest(seed=seed):
+                candidates, tried = search(freqs, 0.1, materials, [(0, 100), (0, 100)], seed, fiber=FIBER)
+                self.assertEqual(tried, 400)
+                self.assertAlmostEqual(candidates[0].score_db - 10, -14.424, delta=0.001)
+                found.append([c.fractions for c in candidates])
+        self.assertEqual(found, found[:1]*5)
+
     def test_every_recipe_is_listed_once(self):
         materials = dict(epoxy=(2.9 - 0.03j, 1), filler=(12 - 0.6j, 3 - 2.5j), carbon=(40 - 30j, 1))
         freqs = [8 + 0.25 * i for i in range(17)]
@@ -107,6 +120,24 @@ class ReadableAmounts(unittest.TestCase):
                                                 weight_fractions=[0.99945, 0.00055]))
         self.assertIn('Volume recipe: epoxy.csv: 99.9683% | fiber.csv: 0.0317%', summary)
         self.assertIn('Weight recipe: epoxy.csv: 99.945% | fiber.csv: 0.055%', summary)
+
+
+@unittest.skipIf(ui is None, 'PySide6 is not installed')
+class ListedVerdict(unittest.TestCase):
+    def test_pass_miss_and_the_warning_of_the_model(self):
+        app = QApplication.instance() or QApplication([])
+        gui = ui.ImpedanceGui()
+        self.addCleanup(app.processEvents)
+        self.addCleanup(gui.deleteLater)
+        gui.mix_candidates = [MixCandidate(
+            score_db=gap, nominal_mean_db=gap, worst_mean_db=gap, avg_mean_db=gap, best_mean_db=gap,
+            fractions=[0.9, 0.1], thickness_in=0.1, component_files=['epoxy.csv', 'fiber.csv'],
+            rule='maxwell-garnett', objective_kind='performance', score_unit='dB') for gap in (-0.1, 0.0, 0.1, -0.1)]
+        gui.mix_plot_data = [dict(advisories=[])] * 3 + [dict(advisories=['Particles overlap.'])]
+        gui._refresh_mix_results_list()
+        rows = [gui.mix_results_list.item(i).text() for i in range(4)]
+        self.assertEqual([('PASS' in row, 'MISS' in row, 'model warning' in row) for row in rows],
+                         [(True, False, False), (True, False, False), (False, True, False), (True, False, True)])
 
 
 if __name__ == '__main__':

@@ -115,6 +115,8 @@ class ProjectStateMixin:
                   for name, control in self._color_scale_controls().items() if control.limits}
         if scales:  # absent, a loaded project keeps the session's fixed scales
             state["color_scales"] = scales
+        if self.verification_sampling:
+            state["verification_sampling"] = dict(self.verification_sampling)
         return state
 
     def _color_scale_controls(self) -> dict[str, object]:
@@ -154,6 +156,8 @@ class ProjectStateMixin:
         tolerance_setup = validate_setup(state.get('tolerance_setup', {}))
         from .robust_design import validate_robust_setup
         robust_setup = validate_robust_setup(state.get('robust_setup', {}))
+        sampling = state.get('verification_sampling') or {}
+        verification = validate_robust_setup({**robust_setup, **sampling})
 
         loaded_layers: list[LayerConfig] = []
         for idx, raw_layer in enumerate(layers_data, start=1):
@@ -312,6 +316,7 @@ class ProjectStateMixin:
 
         # Finish parsing the complete project before touching controls, layers,
         # results or dirty-state signals. An invalid load leaves the study intact.
+        self._leave_project()
         for key, value in restored_controls.items():
             str_vars[key].set(value)
         for key, value in restored_bools.items():
@@ -320,9 +325,10 @@ class ProjectStateMixin:
         self.layers = loaded_layers
         self.thickness_tab.restore_setup(tolerance_setup)
         self.robust_settings.restore(robust_setup)
+        self.verification_sampling = {key: verification[key] for key in ('samples', 'seed')} if sampling else {}
         if hasattr(self, "_inverse_verification_dialog"):
             for key, field in self._inverse_verification_dialog.fields.items():
-                field.setText(str(robust_setup[key]))
+                field.setText(str(verification[key]))
             self._inverse_verification_dialog.sync_settings()
             self._inverse_verification_dialog.result = None
             self._inverse_verification_dialog.table.setRowCount(0)

@@ -1,4 +1,5 @@
 """Check what the PPT tab tells the user about its data against the data itself."""
+from itertools import permutations
 import os
 from pathlib import Path
 import tempfile
@@ -8,13 +9,17 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
+from matplotlib.cbook import STEP_LOOKUP_MAP
 from matplotlib.figure import Figure
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.io.loaders import load_flat_csv
 from GRIM_Backend.plotting import distribution_analysis, sweep_analysis
-from GRIM_Backend.reports.plot_data import build_frequency_spec, repeated_look_warnings
+from GRIM_Backend.reports.plot_data import (
+    build_azimuth_specs, build_frequency_spec, get_plot_availability, repeated_look_warnings,
+)
 from GRIM_Backend.reports.report import azimuth_3x2_geometry, render_plot_png
 from GRIM_Backend.reports.statistics import (
     azimuth_coverage_warnings, build_statistical_specs, level_samples,
@@ -39,6 +44,64 @@ def panel(kind, *grids):
                                    frequencies=[10.0], elevation=0.0, polarization="VV", kind=kind)[0]
 
 
+class KnownAnswerTests(unittest.TestCase):
+    """Levels worked out by hand, not taken from the functions that Plotting and PPT share."""
+
+    POWERS = [1.0, 10.0, 100.0, 1000.0]     # 0, 10, 20 and 30 dB
+
+    def drawn(self, plot):
+        """The first line of a rendered plot, and where its points lie from the middle of the axes, in pixels."""
+        found = []
+
+        def look(figure, *_args, **_options):
+            figure.canvas.draw()    # A polar plot gets its place now.
+            axes, = figure.axes
+            line = axes.lines[0]
+            middle = axes.transAxes.transform((0.5, 0.5))
+            found.append((line, axes.transData.transform(line.get_xydata()) - middle))
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(Figure, "savefig", look):
+            render_plot_png(plot, Path(folder) / "plot.png", width_points=300, height_points=220)
+        return found[0]
+
+    def test_polar_azimuths_run_clockwise_from_the_top(self):
+        grid = dataset([0.0, 90.0, 180.0, 270.0], np.array(self.POWERS) * 10)
+        plot, = build_azimuth_specs([("D", grid)], frequencies=[10.0], elevation=0.0, polarization="VV", kind="azimuth_polar")
+        _line, places = self.drawn(plot)
+        distances = np.hypot(*places.T)
+        self.assertTrue(np.all(np.diff(distances) > 10), distances)     # the levels rise
+        np.testing.assert_allclose(places / distances[:, None], [(0, 1), (1, 0), (0, -1), (-1, 0)], atol=1e-6)
+
+    def test_nearest_rank_percentile(self):
+        """The third of four samples is the 75th percentile: 20 dB, neither the median nor the maximum."""
+        data = [("D", dataset([0.0, 10.0, 20.0, 30.0], self.POWERS[::-1]))]
+        for percentile, level in ((25, 0.0), (50, 10.0), (75, 20.0), (100, 30.0)):
+            with self.subTest(percentile=percentile):
+                plot, = build_statistical_specs(data, frequencies=[10.0], elevation=0.0, polarization="VV",
+                                                kind="sector_stats", statistic="percentile", percentile=percentile)
+                self.assertAlmostEqual(plot.series[0].y[0], level, places=6)
+                plot = build_frequency_spec(data, azimuth=None, azimuth_band=(0.0, 30.0), azimuth_percentile=percentile,
+                                            elevation=0.0, polarization="VV")
+                self.assertAlmostEqual(plot.series[0].y[0], level, places=6)
+
+    def test_shares_between_the_stored_levels(self):
+        """At 5 dB, three of four samples are higher and one is lower."""
+        for kind, shares in (("exceedance", (75.0, 50.0, 25.0)), ("cdf", (25.0, 50.0, 75.0))):
+            with self.subTest(kind=kind):
+                line, _places = self.drawn(panel(kind, dataset([0.0, 10.0, 20.0, 30.0], self.POWERS)))
+                x, y = STEP_LOOKUP_MAP[line.get_drawstyle()](*line.get_data())
+                np.testing.assert_allclose(np.interp([5.0, 15.0, 25.0], x, y), shares, atol=1e-6)
+
+    def test_curves_keep_the_order_of_the_datasets(self):
+        for kind in ("exceedance", "cdf", "sector_stats"):
+            for levels in ((0.0, 20.0), (20.0, 0.0)):
+                with self.subTest(kind=kind, levels=levels):
+                    plot = panel(kind, *(dataset([0.0, 10.0], [10 ** (level / 10)] * 2) for level in levels))
+                    self.assertEqual([series.label for series in plot.series], ["D0", "D1"])
+                    drawn = [series.y[0] if kind == "sector_stats" else level_samples(plot, series)[0] for series in plot.series]
+                    np.testing.assert_allclose(drawn, levels, atol=1e-6)
+
+
 class CoverageTests(unittest.TestCase):
     """Statistics must account for every direction they leave out."""
 
@@ -53,26 +116,19 @@ class CoverageTests(unittest.TestCase):
         # -180 and 180 are one direction, so the full circle has 360.
         self.assertIn(f"{360 - used} of 360 from 'D0'", text)
         self.assertIn(f"{len(fine) - used} of {len(fine)} from 'D1'", text)
-        self.assertNotIn("Wrap", text)
 
     def test_partial_sweep_is_reported_with_its_gap(self):
         text = self.warning(dataset(FULL), dataset(REAR))
         self.assertIn("179 of 360 from 'D0'", text)
         self.assertNotIn("'D1'", text)
-        self.assertNotIn("Wrap", text)
         self.assertEqual(panel("exceedance", dataset(FULL), dataset(REAR)).note,
                          "181 common azimuths, -180 to -90 and 90 to 180 deg.")
-
-    def test_wrap_is_suggested_only_when_it_recovers_directions(self):
-        text = self.warning(dataset(FULL), dataset(np.arange(361.0)))
-        self.assertIn("only the 181 azimuths", text)
-        self.assertIn("179 of 360 from 'D0', 179 of 360 from 'D1'", text)
-        self.assertIn("Apply Wrap in the Plotting tab first to use 360.", text)
 
     def test_nothing_is_reported_when_nothing_is_left_out(self):
         self.assertEqual(self.warning(dataset(FULL), dataset(FULL)), "")
         self.assertEqual(self.warning(dataset(FULL), dataset(FULL[1:])), "")
         self.assertEqual(self.warning(dataset(REAR)), "")
+        self.assertEqual(self.warning(dataset(FULL), dataset(np.arange(361.0))), "")
 
     def test_radian_axes_count_the_same(self):
         text = self.warning(dataset(np.deg2rad(FULL), unit="rad"), dataset(np.deg2rad(REAR), unit="rad"))
@@ -203,6 +259,100 @@ class RepeatedDirectionTests(unittest.TestCase):
         self.assertIn("one direction but differ", tab.status_label.text())
 
 
+class CommonFrequencyTests(unittest.TestCase):
+    """Files share a frequency within 1 kHz in every unit, and what is offered can be drawn."""
+
+    UNITS = {"Hz": 1e9, "kHz": 1e6, "MHz": 1e3, "GHz": 1.0}
+
+    def grids(self, unit, *axes):
+        """Datasets whose level tells the file, the frequency and the azimuth."""
+        result = []
+        for index, axis in enumerate(axes):
+            axis = np.asarray(axis, dtype=float) * self.UNITS[unit]
+            level = -40.0 + 10 * index + 0.05 * np.arange(axis.size)[:, None] + 0.01 * np.arange(4)
+            grid = RcsGrid([0.0, 90.0, 180.0, 270.0], [0.0], axis, ["VV"],
+                           rcs_power=10 ** (level.T[:, None, :, None] / 10),
+                           units={"azimuth": "deg", "elevation": "deg", "frequency": unit})
+            result.append((f"D{index}", grid))
+        return result
+
+    def rows(self, datasets, frequencies):
+        """The rows that an azimuth report draws from each file, read back from the levels."""
+        specs = build_azimuth_specs(datasets, frequencies=frequencies, elevation=0.0, polarization="VV")
+        return [[round((series.y[0] + 40 - 10 * index) / 0.05) for spec in specs
+                 for series in [spec.series[index]]] for index in range(len(datasets))]
+
+    def test_files_written_in_two_ways(self):
+        steps = np.arange(101)
+        for unit, scale in self.UNITS.items():
+            with self.subTest(unit=unit), tempfile.TemporaryDirectory() as folder:
+                datasets = []
+                for name, axis in (("one", np.linspace(8, 18, 101) * scale), ("two", 8 * scale + steps * (scale / 10))):
+                    lines = ["azimuth,elevation,frequency,frequency_unit,polarization,magnitude_dbsm"]
+                    lines += [f"{azimuth},0,{value!r},{unit},VV,{-40 + 0.05 * row + (name == 'two') * 10}"
+                              for azimuth in (0, 90, 180, 270) for row, value in enumerate(axis.tolist())]
+                    path = Path(folder) / f"{name}.csv"
+                    path.write_text("\n".join(lines))
+                    datasets.append((name, load_flat_csv(str(path))))
+                common = get_plot_availability(datasets).frequencies
+                self.assertEqual(len(common), 101)
+                self.assertEqual(self.rows(datasets, common), [steps.tolist()] * 2)
+                for kind in ("cdf", "sector_stats"):
+                    specs = build_statistical_specs(datasets, frequencies=common, elevation=0.0,
+                                                    polarization="VV", kind=kind)
+                    self.assertEqual(len(specs), 101)
+                self.assertEqual(repeated_look_warnings(datasets, elevation=0.0, polarization="VV",
+                                                        frequencies=common), ())
+
+    def test_two_frequencies_of_one_file_stay_two(self):
+        near = (10.0, 10.0 + 5e-7, 11.0)
+        for unit, scale in self.UNITS.items():
+            with self.subTest(unit=unit):
+                alone = self.grids(unit, near)
+                self.assertEqual(len(get_plot_availability(alone).frequencies), 3)
+                self.assertEqual(self.rows(alone, alone[0][1].frequencies), [[0, 1, 2]])
+                both = self.grids(unit, near, np.array(near)[::-1] + 1e-7)
+                self.assertEqual(self.rows(both, get_plot_availability(both).frequencies), [[0, 1, 2], [2, 1, 0]])
+                # The other file has only the second one, or only a value beside both.
+                self.assertEqual(self.rows(*self.offered(unit, near, near[1:])), [[1, 2], [0, 1]])
+                self.assertEqual(self.rows(*self.offered(unit, near, (10.0 + 4e-7, 11.0))), [[1, 2], [0, 1]])
+                with self.assertRaisesRegex(ValueError, f"^Frequency .* {unit} is not in every selected dataset"):
+                    self.rows(self.grids(unit, near, near[1:]), [10.0 * scale])
+
+    def offered(self, unit, *axes):
+        datasets = self.grids(unit, *axes)
+        return datasets, get_plot_availability(datasets).frequencies
+
+    def test_what_is_not_shared(self):
+        for unit in self.UNITS:
+            with self.subTest(unit=unit):
+                for others in ([(10.0 + 2e-6, 11.0)], [(10.0, 10.0, 11.0)],
+                               [(10.0 + 9e-7, 11.0), (10.0 - 9e-7, 11.0)]):
+                    datasets, common = self.offered(unit, (10.0, 11.0), *others)
+                    self.assertEqual(common, (datasets[0][1].frequencies[1],))
+                datasets, common = self.offered(unit, (10.0, 11.0), (12.0,))
+                self.assertEqual(common, ())
+
+    def test_the_order_of_the_files_does_not_matter(self):
+        """Neither for what is shared, nor for a chosen value beside a shared one."""
+        cases = [((10.0, 11.0), (10.0, 10.0 + 5e-7, 11.0)),
+                 ((10.0, 11.0), (10.0 + 8e-7, 11.0), (10.0, 10.0 + 1.2e-6, 11.0)),
+                 ((10.0, 10.0 + 1.6e-6, 11.0), (10.0 + 8e-7, 11.0))]      # equally close to both
+        for unit, scale in self.UNITS.items():
+            for axes, count in zip(cases, (2, 1, 1)):
+                shared, chosen = set(), set()
+                for order in permutations(range(len(axes))):
+                    grids = self.grids(unit, *axes)
+                    available = get_plot_availability([grids[index] for index in order])
+                    self.assertEqual(len(available.frequencies), count)
+                    shared.add(tuple(tuple(available.frequency_rows[order.index(index)]) for index in range(len(axes))))
+                    wanted = [value * scale for axis in axes for value in axis]
+                    chosen.add(tuple(available.frequency_positions([value])[0] for value in wanted))
+                with self.subTest(unit=unit, axes=axes):
+                    self.assertEqual(len(shared), 1, shared)
+                    self.assertEqual(len(chosen), 1, chosen)
+
+
 class NoteLayoutTests(unittest.TestCase):
     """The longest note must stay inside its 3x2 panel and off the axis label."""
 
@@ -239,6 +389,119 @@ class NoteLayoutTests(unittest.TestCase):
                 self.assertFalse(any(label.overlaps(tick) for tick in ticks), (label, ticks))
 
 
+class NumberedAzimuthTests(unittest.TestCase):
+    """All files are drawn with the azimuth numbers of the first one, as in Plotting."""
+
+    sweeps = {"0 to 350": np.arange(0.0, 360.0, 10.0), "0 to 360": np.arange(0.0, 361.0, 10.0),
+              "-180 to 170": np.arange(-180.0, 180.0, 10.0), "-180 to 180": np.arange(-180.0, 181.0, 10.0)}
+
+    @staticmethod
+    def level(degrees):
+        """A different level for every direction."""
+        return -40.0 + np.mod(np.round(degrees), 360.0) / 12.0
+
+    def grids(self, unit, *axes):
+        return [(f"D{index}", dataset(np.radians(axis) if unit == "rad" else axis, 10 ** (self.level(axis) / 10), unit=unit))
+                for index, axis in enumerate(axes)]
+
+    def curves(self, unit, *axes, kind="azimuth_rect"):
+        plot, = build_azimuth_specs(self.grids(unit, *axes), frequencies=[10.0], elevation=0.0, polarization="VV", kind=kind)
+        for series in plot.series:
+            x, y = np.asarray(series.x), np.asarray(series.y)
+            np.testing.assert_allclose(y[np.isfinite(y)], self.level(x[np.isfinite(y)]), atol=1e-4)
+        return [[round(x) if np.isfinite(y) else None for x, y in zip(series.x, series.y)] for series in plot.series]
+
+    def test_the_same_circle_gives_the_same_curve(self):
+        for unit in ("deg", "rad"):
+            for first, axis in self.sweeps.items():
+                for second, other in self.sweeps.items():
+                    with self.subTest(unit=unit, first=first, second=second):
+                        one, two = self.curves(unit, axis, other)
+                        self.assertEqual(one, axis.astype(int).tolist())
+                        if axis[0] == other[0]:
+                            self.assertEqual(two, other.astype(int).tolist())
+                        else:       # A look at the seam has one of its two numbers, and no other look has it.
+                            self.assertNotIn(None, two)
+                            self.assertLessEqual(set(two), set(one))
+                        self.assertEqual(sorted(set(np.mod(two, 360))), list(range(0, 360, 10)))
+                        polar = self.curves(unit, axis, other, kind="azimuth_polar")
+                        self.assertEqual(polar, [axis.astype(int).tolist(), other.astype(int).tolist()])
+
+    def test_a_sector_across_the_seam_is_not_joined_the_long_way(self):
+        circles = self.sweeps["0 to 350"], self.sweeps["-180 to 170"]
+        for unit in ("deg", "rad"):
+            for circle, sector, want in ((circles[0], np.arange(-30.0, 31.0, 10.0), [0, 10, 20, 30, None, 330, 340, 350]),
+                                         (circles[1], np.arange(160.0, 201.0, 10.0), [-180, -170, -160, None, 160, 170]),
+                                         (circles[1], np.arange(-30.0, 31.0, 10.0), [-30, -20, -10, 0, 10, 20, 30])):
+                with self.subTest(unit=unit, want=want):
+                    self.assertEqual(self.curves(unit, circle, sector)[1], want)
+
+    def test_a_single_look_at_the_seam_is_shared_whichever_number_it_has(self):
+        """With -180 to 180 first, the 180 of one file and the -180 of another are one direction."""
+        axes = self.sweeps["-180 to 180"], np.arange(0.0, 181.0, 10.0), np.arange(-180.0, 1.0, 10.0)
+        for unit in ("deg", "rad"):
+            for order in ((0, 1, 2), (0, 2, 1), (1, 0, 2), (2, 1, 0)):
+                with self.subTest(unit=unit, order=order):
+                    plot, = build_statistical_specs(self.grids(unit, *(axes[index] for index in order)),
+                                                    frequencies=[10.0], elevation=0.0, polarization="VV", kind="cdf")
+                    self.assertEqual([series.sample_count for series in plot.series], [2, 2, 2])
+                    for series in plot.series:
+                        np.testing.assert_allclose(series.x[1:-1], self.level([0.0, 180.0]), atol=1e-6)   # between the ends
+
+    def test_statistics_and_cuts_count_the_whole_circle(self):
+        axes = self.sweeps["0 to 350"], self.sweeps["-180 to 180"]
+        for unit in ("deg", "rad"):
+            for first, second in (axes, axes[::-1]):
+                mixed = self.grids(unit, first, second)
+                with self.subTest(unit=unit, first=first[0]):
+                    self.assertEqual(azimuth_coverage_warnings(mixed), ())
+                    # Sectors begin at the lowest shared azimuth, here -170 if the closed file is on top.
+                    for kind in ("cdf", "exceedance", "sector_stats") if first[0] == 0.0 else ("cdf", "exceedance"):
+                        options = dict(frequencies=[10.0], elevation=0.0, polarization="VV", kind=kind)
+                        plot, = build_statistical_specs(mixed, **options)
+                        alone, = build_statistical_specs(mixed[:1], **options)
+                        self.assertTrue(plot.note.startswith("36 common azimuths"), plot.note)
+                        for series in plot.series:
+                            np.testing.assert_allclose(series.x, alone.series[0].x, atol=1e-9)
+                            np.testing.assert_allclose(series.y, alone.series[0].y, atol=1e-9)
+                    cut = float(np.radians(first[30]) if unit == "rad" else first[30])
+                    plot = build_frequency_spec(mixed, azimuth=cut, elevation=0.0, polarization="VV")
+                    np.testing.assert_allclose([series.y[0] for series in plot.series], self.level(first[30]), atol=1e-4)
+
+
+class RoundedAzimuthTests(unittest.TestCase):
+    """Azimuths match within 1e-6 rad, so that a file stored in 32 bits counts in full."""
+
+    def test_its_closing_look_is_drawn(self):
+        axis = np.arange(3601) / 10.0
+        plot, = build_azimuth_specs([("A", dataset(axis[:-1])), ("B", dataset(axis.astype(np.float32)))],
+                                    frequencies=[10.0], elevation=0.0, polarization="VV")
+        self.assertEqual([len(series.x) for series in plot.series], [3600, 3601])
+        self.assertTrue(np.isfinite(plot.series[1].y).all())
+
+    def test_a_file_stored_in_32_bits(self):
+        degrees = np.arange(3600) / 10.0
+        for unit in ("deg", "rad"):
+            axis = degrees if unit == "deg" else np.radians(degrees)
+            grids = dataset(axis, unit=unit), dataset(axis.astype(np.float32), unit=unit)
+            named = [("A", grids[0]), ("B", grids[1])]
+            for order in (named, named[::-1]):
+                with self.subTest(unit=unit, first=order[0][0]):
+                    self.assertEqual(len(get_plot_availability(order).azimuths), 3600)
+                    self.assertEqual(azimuth_coverage_warnings(order), ())
+                    last = float(axis[-1])      # 6e-6 deg from the one in 32 bits
+                    for band in (None, (float(axis[3000]), last)):
+                        cut = {"azimuth": last} if band is None else {
+                            "azimuth": None, "azimuth_band": band, "azimuth_percentile": 50.0}
+                        plot = build_frequency_spec(order, elevation=0.0, polarization="VV", **cut)
+                        self.assertAlmostEqual(plot.series[0].y[0], plot.series[1].y[0], places=5)
+                        self.assertIn("Azimuth 359.9 deg" if band is None else "600 common samples", plot.title)
+
+    def test_steps_finer_than_that_stay_apart(self):
+        fine = np.arange(50) * 2e-5
+        self.assertEqual(get_plot_availability([("A", dataset(fine)), ("B", dataset(fine))]).azimuths, tuple(fine))
+
+
 class WorkspaceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -252,6 +515,14 @@ class WorkspaceTests(unittest.TestCase):
         if kind:
             tab.set_plot_kind(kind)
         return tab
+
+    def test_directions_left_out_are_named_beside_the_preview(self):
+        tab = self.workspace(dataset(FULL[1:]), dataset(REAR[1:]), kind="exceedance")
+        self.assertTrue(tab.build_preview(), tab.last_error)
+        self.assertIn("179 of 360 from 'D0'", tab.axis_warning_label.text())
+        tab.select_dataset_ids(["d0"])
+        self.assertTrue(tab.build_preview(), tab.last_error)
+        self.assertEqual(tab.axis_warning_label.text(), "")
 
     def test_scale_warning_counts_samples_and_sectors(self):
         """100 of 360 samples share one floor level, which a distribution draws as a single point."""
@@ -299,8 +570,9 @@ class WorkspaceTests(unittest.TestCase):
                              ["10 GHz", "10.00001 GHz", "10.00025 GHz"], kind)
 
     def test_a_missing_cut_beside_a_shared_one_is_named(self):
-        """Datasets share values within 1e-6 of their own unit, so 500 Hz are another cut in MHz and in Hz."""
-        for unit, scale, offset in (("GHz", 1.0, 2e-6), ("MHz", 1e3, 2e-6), ("MHz", 1e3, 5e-7), ("Hz", 1e9, 5e-7)):
+        """Even 500 Hz beside it, where the other file has only the shared one."""
+        for unit, scale, offset in ((unit, scale, offset) for unit, scale in CommonFrequencyTests.UNITS.items()
+                                    for offset in (2e-6, 5e-7)):
             with self.subTest(unit=unit, offset=offset):
                 grids = [dataset(FULL, frequencies=np.array(values) * scale)
                          for values in ((10.0, 10.0 + offset, 11.0), (10.0, 11.0))]
@@ -314,6 +586,17 @@ class WorkspaceTests(unittest.TestCase):
                 tab.select_dataset_ids(["d0", "d1"])
                 self.assertEqual(tab.selected_frequencies(), (11.0 * scale,))
                 self.assertIn("1 of 2 chosen frequencies", tab.selection_notice_label.text())
+                # Also with the other file on top. Its only frequency nearby is a different one.
+                for top in ("d1", "d0"):
+                    tab.dataset_list.move_rows_to_insertion([1], 0)
+                    tab.dataset_list.order_changed.emit()
+                    self.assertEqual(tab.dataset_ids_in_order()[0], top)
+                    self.assertEqual(tab.selected_frequencies(), (11.0 * scale,))
+                    self.assertIn("1 of 2 chosen frequencies", tab.selection_notice_label.text())
+                # The choice stays, also after another one in between.
+                tab.frequency_list.item(0).setCheckState(Qt.CheckState.Checked)
+                tab.select_dataset_ids(["d0"])
+                self.assertEqual(tab.selected_frequencies(), tuple(grids[0].frequencies))
 
     def test_frequency_fallback_notice_ends_with_a_new_choice(self):
         tab = self.workspace(dataset(FULL, frequencies=(8.0, 9.0, 10.0, 11.0)),
@@ -342,6 +625,23 @@ class WorkspaceTests(unittest.TestCase):
         tab.select_dataset_ids(["d0"])
         self.assertEqual(tab.azimuth_combo.currentData(), 270.0)
         self.assertEqual(tab.selection_notice_label.text(), "")
+
+    def test_a_file_stored_in_32_bits_keeps_the_cut_and_the_band(self):
+        axis = np.arange(3600) / 10.0
+        tab = self.workspace(dataset(axis), dataset(axis.astype(np.float32)), kind="frequency")
+        tab.select_dataset_ids(["d0"])
+        tab.azimuth_combo.setCurrentIndex(3599)
+        tab.azimuth_band_min_spin.setValue(300.0)
+        setup = tab.capture_report_setup()
+        for ids in (["d1"], ["d0"], ["d0", "d1"]):
+            tab.select_dataset_ids(ids)
+            self.assertEqual(tab.azimuth_combo.currentIndex(), 3599)
+            self.assertAlmostEqual(tab.azimuth_band_max_spin.value(), 359.9, delta=1e-5)
+            self.assertEqual(tab.selection_notice_label.text(), "")
+        # A recipe finds its cut as well.
+        setup["selected"], setup["order"] = ["d1"], ["d1", "d0"]
+        tab.apply_report_setup(setup)
+        self.assertEqual(tab.azimuth_combo.currentIndex(), 3599)
 
     def test_band_across_the_seam_reports_directions_it_loses(self):
         tab = self.workspace(dataset(FULL), dataset(np.arange(181.0)), dataset(FULL[:-1]), kind="frequency")

@@ -15,7 +15,7 @@ from scipy.sparse.linalg import LinearOperator, lsmr
 from GRIM_Backend.plotting.requests import PlotCancelled
 from .backprojection import _KERNEL_WIDTH, _FourierAxis
 from .memory import resolve_memory_limit
-from .support import C0, sampling_limits, supported_share
+from .support import C0, look_limits, supported_share
 
 # Cells of the fit per resolution cell. Finer ones change no cut noticeably.
 _CELLS_PER_RESOLUTION = 1.5
@@ -24,6 +24,8 @@ _CELLS_PER_RESOLUTION = 1.5
 # large values inside would imitate a target just outside it. With a lower power or
 # a larger least weight, targets share more with places that only few samples tell
 # apart from theirs; a smaller least weight takes longer and imitates more.
+# Where the coarse steps of a sweep can't tell a target from many places of the fit,
+# all of them together may share as much as one, so each has a smaller least weight.
 _LEAST_WEIGHT = 0.05
 _FFT_WORKERS = -1
 
@@ -45,8 +47,9 @@ class PolarFit(LinearOperator):
             raise ValueError('Mask reconstruction requires finite native samples.')
         theta = np.deg2rad(azimuth)
         scale = 4 * np.pi / C0 * abs(np.cos(np.deg2rad(float(elevation_degrees))))
-        across, along = sampling_limits(azimuth, frequency, elevation_degrees)
         # At each look, the samples repeat after these distances. The step across is longest at the lowest frequency.
+        supported, (across, along) = look_limits(azimuth, frequency, elevation_degrees, valid)
+        alike = across.max() / supported[0].min() * along.max() / supported[1].min()
         sin, cos = abs(np.sin(theta)), abs(np.cos(theta))
         lowest = across * frequency.max() / frequency.min()
         half = np.array([np.max(lowest * cos + along * sin), np.max(lowest * sin + along * cos)])
@@ -79,7 +82,8 @@ class PolarFit(LinearOperator):
                                   shape=(len(looks), int(np.prod(self.fft_shape, dtype=np.int64))))
         self.adjoint_stencil = self.stencil.T
         self._check()
-        self.weights = np.maximum(supported_share(self.x, self.y, azimuth, frequency, elevation_degrees)**4, _LEAST_WEIGHT)
+        self.weights = np.maximum(supported_share(self.x, self.y, azimuth, frequency, elevation_degrees, valid)**4,
+                                  _LEAST_WEIGHT / float(np.sqrt(alike)))
         self.scaled = (self.weights / axes[0].response[:, None] / axes[1].response).astype(np.float32)
         self.normalization = np.sqrt(len(looks))
         super().__init__(np.dtype(np.complex128), (len(looks), int(np.prod(self.grid_shape, dtype=np.int64))))

@@ -50,3 +50,8 @@ class FreddyTab(WindowTestCase):
         self.assertEqual(attached, [])
         gui._publish_nominal_artifact("material", path)  # a mixed material has no layers
         self.assertEqual(self.attach(QMessageBox.No), ("", [("material", file[0][1])]))
+        gui._publish_nominal_artifact("material", path, limit="The particles lie in the layer plane.")
+        question, attached = self.attach(QMessageBox.No)
+        self.assertIn("'coating.csv' hold at normal incidence only", question)
+        self.assertEqual(attached, [])
+        self.assertEqual(self.attach(QMessageBox.Yes)[1], [("material", file[0][1])])

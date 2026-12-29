@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, unwrap
-from .support import is_supported
+from .support import is_supported, missing_steps
 
 
 def aperture_indices(indices, degrees, center=None):
@@ -39,11 +39,12 @@ def aperture_bands(indices, degrees):
     return bands[1:-1] + [[joined[i] for i in order]], centers[1:-1] + [float(np.mean(values))]
 
 
-def angular_bands(indices, degrees, *, gap_factor=2.5):
+def angular_bands(indices, degrees):
     """Group selected samples by angular support, preserving regular strides.
 
-    The cadence is local on either side of a candidate gap, so a legitimate
-    change in acquisition density is not mistaken for many isolated samples.
+    A step is a gap if it is much larger than those around it, so neither a
+    legitimate change in acquisition density nor a second pass between the
+    looks of the first one is mistaken for many isolated samples.
     Singleton sectors are retained for callers to explain, never discarded.
     """
     ids = np.asarray(indices, dtype=np.int64)
@@ -57,19 +58,7 @@ def angular_bands(indices, degrees, *, gap_factor=2.5):
     steps = np.diff(angles)
     if np.any(steps <= 0):
         raise ValueError("Selected ISAR azimuths must be distinct")
-    if len(steps) < 2:
-        return [ids.tolist()]
-    # Three-neighbor medians in one array operation. Per-sample Python medians
-    # otherwise dominate warm formation for long azimuth histories.
-    left = np.full((len(steps), 3), np.nan)
-    right = np.full_like(left, np.nan)
-    for offset in range(1, 4):
-        left[offset:, offset-1] = steps[:-offset]
-        right[:-offset, offset-1] = steps[offset:]
-    left[0] = right[0]
-    right[-1] = left[-1]
-    cadence = np.maximum(np.nanmedian(left, axis=1), np.nanmedian(right, axis=1))
-    cuts = np.flatnonzero(steps > gap_factor * cadence) + 1
+    cuts = np.flatnonzero(missing_steps(steps)) + 1
     return [part.tolist() for part in np.split(ids, cuts)]
 
 

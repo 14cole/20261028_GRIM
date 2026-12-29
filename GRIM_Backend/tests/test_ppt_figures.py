@@ -162,21 +162,21 @@ class SetupTests(FigureCase):
     def setUp(self):
         super().setUp()
         self.window._plot_async_threshold = 10 ** 9
-        axis = np.arange(0.0, 36.0, 5.0)
         power = 0.01 * (1.0 + np.random.default_rng(3).random((8, 8, 2, 1)))
-        self.window._add_dataset_row(
-            RcsGrid(axis, axis, [9.0, 10.0], ["VV"], rcs_power=power,
-                    units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
-            "Square", "", file_name="Square.grim")
+        for name, step in (("Sector", 5.0), ("Circle", 45.0)):
+            self.window._add_dataset_row(
+                RcsGrid(step * np.arange(8), 5.0 * np.arange(8), [9.0, 10.0], ["VV"], rcs_power=power,
+                        units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
+                name, "", file_name=f"{name}.grim")
         self.settle()
 
-    def transfer(self, mode, left_out):
+    def transfer(self, mode, left_out, row=2):
         """Draw a sweep without these rows and take it over. Return what both show, or the refusal."""
         window = self.window
         swept, fixed = window.list_az, window.list_elev
         if mode == "elevation_sweep":
             swept, fixed = fixed, swept
-        self.choose(2, frequencies=[1])
+        self.choose(row, frequencies=[1])
         for widget, wanted in ((swept, set(range(8)) - set(left_out)), (fixed, {3})):
             for index in range(widget.count()):
                 widget.item(index).setSelected(index in wanted)
@@ -185,7 +185,7 @@ class SetupTests(FigureCase):
         line = self.canvas.plot_ax.lines[0]
         x = np.asarray(line.get_xdata(), dtype=float)[np.isfinite(line.get_ydata())]
         drawn = np.round(np.rad2deg(x) if mode == "azimuth_polar" else x, 6).tolist()
-        self.assertEqual(drawn, [5.0 * index for index in range(8) if index not in left_out])
+        self.assertEqual(drawn, [{2: 5.0, 3: 45.0}[row] * index for index in range(8) if index not in left_out])
         window.main_tabs.setCurrentWidget(self.report)
         self.report._show_error("")
         self.report._use_current_plot_setup()
@@ -193,21 +193,168 @@ class SetupTests(FigureCase):
             return self.report.last_error
         self.assertTrue(self.report.build_preview(), self.report.last_error)
         plot = self.report.preview_plan.slides[0].plots[0].plot
-        return drawn, [x for x in plot.series[0].x if plot.x_limits[0] <= x <= plot.x_limits[1]]
+        low, high = (0.0, 360.0) if mode == "azimuth_polar" else plot.x_limits
+        return drawn, [x for x in plot.series[0].x if low <= x <= high]
 
     def test_a_sweep_with_a_hole_is_refused(self):
-        for mode, axis in (("azimuth_rect", "Azimuth"), ("azimuth_polar", "Azimuth"), ("elevation_sweep", "Elevation")):
+        for mode, axis in (("azimuth_rect", "Azimuth"), ("elevation_sweep", "Elevation")):
             for left_out in ([4], [1, 2], [1, 3, 5]):
                 with self.subTest(mode=mode, left_out=left_out):
                     self.assertRegex(self.transfer(mode, left_out),
                                      f"^{axis} reports draw every {axis.lower()} between .*Add Plotting figure")
 
+    def test_a_polar_plot_needs_every_azimuth_of_the_file(self):
+        """The slide shows the whole circle, so a plain sector would bring back the rest, too."""
+        for row in (2, 3):
+            for left_out in ([4], [0, 1, 7], [7], list(range(1, 8))):
+                with self.subTest(row=row, left_out=left_out):
+                    self.assertRegex(self.transfer("azimuth_polar", left_out, row),
+                                     "^Polar reports draw every azimuth, so .*Add Plotting figure")
+
+    def add_sweeps(self, **axes):
+        """Add a dataset for each azimuth axis. It gets the next free row."""
+        for name, axis in axes.items():
+            self.window._add_dataset_row(
+                RcsGrid(axis, [0.0], [10.0], ["VV"], rcs_power=0.01 * (1.0 + np.mod(axis, 360.0))[:, None, None, None],
+                        units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
+                name, "", file_name=f"{name}.grim")
+        self.settle()
+
+    def test_files_whose_azimuths_are_counted_in_different_ways(self):
+        """Plotting numbers them like the active dataset, which isn't always the first one."""
+        window = self.window
+        self.add_sweeps(Open=np.arange(0.0, 360.0, 10.0), Closed=np.arange(-180.0, 181.0, 10.0),
+                        Nose=np.arange(-30.0, 31.0, 10.0), Tail=np.arange(150.0, 211.0, 10.0))
+        self.assertEqual(window.table.rowCount(), 8)
+
+        def drawn(x, y):
+            return [None if np.isnan(level) else (round(float(angle), 6), round(float(level), 4)) for angle, level in zip(x, y)]
+
+        for rows in ((4, 5), (4, 6), (5, 7), (4, 5, 6, 7)):
+            for active in rows[:2]:
+                with self.subTest(rows=rows, active=active):
+                    window.table.setCurrentCell(active, 0)
+                    self.choose(*rows)
+                    window.list_az.selectAll()
+                    window._render_plot_mode("azimuth_rect")
+                    self.settle()
+                    plotting = {line._grim_dataset_key: drawn(line.get_xdata(), line.get_ydata())
+                                for line in self.canvas.plot_ax.lines}
+                    window.main_tabs.setCurrentWidget(self.report)
+                    self.report._show_error("")
+                    self.report._use_current_plot_setup()
+                    self.assertTrue(self.report.build_preview(), self.report.last_error)
+                    self.assertEqual(self.report.selected_dataset_ids()[0], window.last_python_plot_spec[1][rows.index(active)].dataset_id)
+                    plot = self.report.preview_plan.slides[0].plots[0].plot
+                    low, high = plot.x_limits
+                    slide = {key: [sample for sample in drawn(series.x, series.y) if sample is None or low <= sample[0] <= high]
+                             for key, series in zip(self.report.selected_dataset_ids(), plot.series)}
+                    if active in (4, 5):        # A sector on top shows only a part of the others.
+                        self.assertEqual(slide, plotting)
+                        self.assertGreaterEqual(min(len(samples) for samples in slide.values()), 7)
+                    self.assertEqual({key: [s for s in samples if s] for key, samples in slide.items()},
+                                     {key: [s for s in samples if s] for key, samples in plotting.items()})
+
+    def test_a_polar_plot_of_a_sector_beside_a_whole_circle(self):
+        """Plotting shows the circle only where the first file has azimuths, the slide would show all of it."""
+        window = self.window
+        self.add_sweeps(Open=np.arange(0.0, 360.0, 10.0), Closed=np.arange(-180.0, 181.0, 10.0),
+                        Part=np.arange(40.0, 121.0, 10.0))
+        for rows, refusal in (((4, 5), ""), ((5, 4), ""), ((6,), ""), ((4, 6), ""), ((6, 4), "'Open'"), ((6, 5), "'Closed'")):
+            with self.subTest(rows=rows):
+                self.choose(*rows)
+                window.list_az.selectAll()
+                window._render_plot_mode("azimuth_polar")
+                self.settle()
+                window.main_tabs.setCurrentWidget(self.report)
+                self.report._show_error("")
+                self.report._use_current_plot_setup()
+                self.assertEqual(bool(refusal), bool(self.report.last_error), self.report.last_error)
+                if refusal:
+                    self.assertRegex(self.report.last_error, f"^Polar reports .* in {refusal}.*with Add Plotting figure")
+
     def test_whole_sweeps_and_sectors_go_over(self):
-        for mode, left_out in (("azimuth_rect", []), ("azimuth_rect", [0, 1, 7]), ("azimuth_polar", []),
-                               ("elevation_sweep", []), ("elevation_sweep", [0, 6, 7])):
-            with self.subTest(mode=mode, left_out=left_out):
-                drawn, shown = self.transfer(mode, left_out)
+        for mode, left_out, row in (("azimuth_rect", [], 2), ("azimuth_rect", [0, 1, 7], 2),
+                                    ("azimuth_polar", [], 2), ("azimuth_polar", [], 3),
+                                    ("elevation_sweep", [], 2), ("elevation_sweep", [0, 6, 7], 2)):
+            with self.subTest(mode=mode, left_out=left_out, row=row):
+                drawn, shown = self.transfer(mode, left_out, row)
                 self.assertEqual(shown, drawn)
+
+    def shown(self, mode, *rows, chosen, zoom=None):
+        """Draw these rows of the swept axis. Return what Plotting and the slide show, and the slide's range."""
+        window = self.window
+        self.choose(*rows, elevations=[1], frequencies=[1])
+        for widget, wanted in ((window.list_az, chosen if mode == "azimuth_rect" else [3]),
+                               (window.list_elev, [3] if mode == "azimuth_rect" else chosen)):
+            for index in range(widget.count()):
+                widget.item(index).setSelected(index in wanted)
+        window._render_plot_mode(mode)
+        window._fit_x()
+        if zoom:
+            self.canvas.plot_ax.set_xlim(*zoom)
+        self.settle()
+        low, high = self.canvas.plot_ax.get_xlim()
+        drawn = [[x for x in line.get_xdata() if low <= x <= high] for line in self.canvas.plot_ax.lines]
+        window.main_tabs.setCurrentWidget(self.report)
+        self.report._show_error("")
+        self.report._use_current_plot_setup()
+        if self.report.last_error:
+            return self.report.last_error
+        self.assertTrue(self.report.build_preview(), self.report.last_error)
+        plot = self.report.preview_plan.slides[0].plots[0].plot
+        self.assertEqual([[x for x in series.x if plot.x_limits[0] <= x <= plot.x_limits[1]]
+                          for series in plot.series], drawn)
+        return plot.x_limits, (low, high)
+
+    def test_a_sector_does_not_reach_into_the_margin(self):
+        """With fine steps the margin of the plot holds samples that weren't selected."""
+        axis = np.arange(0.0, 90.0, 1.0)
+        for name, start, stop in (("Fine", 0, 90), ("Part", 20, 61)):
+            sweep = axis[start:stop]
+            power = 0.01 * (1.0 + np.random.default_rng(4).random((sweep.size, sweep.size, 2, 1)))
+            self.window._add_dataset_row(
+                RcsGrid(sweep, sweep, [9.0, 10.0], ["VV"], rcs_power=power,
+                        units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}),
+                name, "", file_name=f"{name}.grim")
+        self.settle()
+        for mode in ("azimuth_rect", "elevation_sweep"):
+            with self.subTest(mode=mode):
+                self.assertEqual(self.shown(mode, 4, chosen=range(20, 61))[0], (20.0, 60.0))
+                # Where the file ends, there is nothing to hide, and the margin stays.
+                report, plotting = self.shown(mode, 4, chosen=range(61))
+                self.assertEqual(report, (plotting[0], 60.0))
+                report, plotting = self.shown(mode, 4, chosen=range(90))
+                np.testing.assert_allclose(report, plotting, atol=1e-6)
+                self.assertLess(report[0], 0.0)
+                # A zoom inside the sector stays, one beyond it ends at the sector.
+                self.assertEqual(self.shown(mode, 4, chosen=range(20, 61), zoom=(30.5, 41.0))[0], (30.5, 41.0))
+                self.assertEqual(self.shown(mode, 4, chosen=range(20, 61), zoom=(10.0, 41.0))[0], (20.0, 41.0))
+                # All of the first file is selected, but the second one has more.
+                self.assertEqual(self.shown(mode, 5, 4, chosen=range(41))[0], (20.0, 60.0))
+                for chosen, zoom in (([30], None), (range(20, 61), (70.0, 80.0))):
+                    self.assertIn("at least two of the selected", self.shown(mode, 4, chosen=chosen, zoom=zoom))
+
+    def test_a_frequency_sweep_of_files_written_in_two_ways(self):
+        """In Hz the two axes differ in the last digit at 17.2 and 17.7 GHz."""
+        steps, window = np.arange(101), self.window
+        for name, axis in (("One", np.linspace(8, 18, 101) * 1e9), ("Two", 8e9 + steps * 1e8)):
+            window._add_dataset_row(
+                RcsGrid([0.0, 5.0], [0.0], axis, ["VV"], rcs_power=np.full((2, 1, 101, 1), 0.01),
+                        units={"azimuth": "deg", "elevation": "deg", "frequency": "Hz"}),
+                name, "", file_name=f"{name}.grim")
+        self.settle()
+        for left_out, refusal in ((None, ""), (92, "Select all frequencies")):
+            self.choose(4, 5, frequencies=set(steps) - {left_out})
+            window.list_az.item(0).setSelected(False)
+            window._render_plot_mode("frequency")
+            self.settle()
+            window.main_tabs.setCurrentWidget(self.report)
+            self.report._show_error("")
+            self.report._use_current_plot_setup()
+            self.assertIn(refusal, self.report.last_error)
+            self.assertEqual(bool(refusal), bool(self.report.last_error), self.report.last_error)
+            self.assertEqual(len(self.report.selected_dataset_ids()), 2)
 
 
 class FigureDatasetTests(FigureCase):

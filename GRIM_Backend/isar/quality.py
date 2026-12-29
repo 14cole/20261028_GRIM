@@ -71,18 +71,19 @@ def aperture_mode(value):
 
 def plan_isar(azimuth_degrees, frequency_hz, *, elevation_degrees=0.0,
               scene_half_extent_m=None, reconstruction="auto", mode="auto", look_center_degrees=None,
-              window="Hanning", azimuth_grid=False):
+              window="Hanning", azimuth_grid=False, measured=None):
     """Choose the method and estimate phase errors from acquired samples, before interpolation.
 
     ``auto`` is backprojection: only that reads every target in the supported
     area at its level. Fast PFA leaves out range curvature, and both PFAs
     interpolate, which costs up to 2 dB toward the edges. If the user asked for
     an ``azimuth_grid``, ``auto`` is Accurate PFA, which can use one.
+    ``measured`` tells which samples exist, by azimuth and increasing frequency.
 
     Per-step phase checks are local sampling diagnostics, not a proof of
     invertibility or an interpolation-accuracy certificate.
     """
-    az = np.asarray(azimuth_degrees, dtype=float)
+    selected_az = az = np.asarray(azimuth_degrees, dtype=float)
     if az.ndim == 1:
         az = np.unique(az)
     freq = np.sort(np.asarray(frequency_hz, dtype=float))
@@ -111,13 +112,13 @@ def plan_isar(azimuth_degrees, frequency_hz, *, elevation_degrees=0.0,
     theta = np.deg2rad(az if composite else az - np.mean(az))
     half = scene_extents(scene_half_extent_m)
     explicit = half is not None
-    limits = sampling_limits(az, freq, elevation)
+    limits = sampling_limits(selected_az, freq, elevation, measured)
     look_span = min(span, COMPOSITE_LOOK_DEGREES) if composite else span
     if half is None:
         half = tuple(float(value) for value in supported_outline(limits, look_span).max(axis=0))
     if backproject:
         from .backprojection import geometry
-        geom = geometry(az, freq, elevation, scene_extents(scene_half_extent_m), look_center_degrees)
+        geom = geometry(selected_az, freq, elevation, scene_extents(scene_half_extent_m), look_center_degrees, measured)
         theta = geom[0]
         half = tuple(float(abs(axis).max()) for axis in geom[4])
     x, y = half

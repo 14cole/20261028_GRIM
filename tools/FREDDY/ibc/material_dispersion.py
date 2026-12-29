@@ -8,7 +8,8 @@ part. A passive, causal property obeys the Kramers-Kronig relation
 with c >= 1 for permittivity. Measured data cover one band, so the integral
 is never complete. Treating the missing part as zero would reject good data.
 Here the loss outside the band is any non-negative curve, so a mismatch
-means that no passive, causal material has these values.
+means that no passive, causal material has these values, unless a feature lies
+between the rows: the loss is taken as straight lines from row to row.
 
 This module is Qt-free. It needs NumPy and SciPy.
 """
@@ -27,14 +28,15 @@ SYMBOLS = {EPSILON: 'ε', MU: 'μ'}
 FLOORS = {EPSILON: 1.0, MU: 0.0}  # smallest passive high-frequency value
 CONSISTENT, BORDERLINE, INCONSISTENT = 'consistent', 'borderline', 'inconsistent'
 UNDECIDED = 'undecided'  # a mismatch that a too coarse frequency step can explain
-COARSE_BEND = 0.1  # distance of a row from the line between its neighbors, relative to the largest value
+COARSE_BEND = 0.1  # distance of a row from the line between its neighbors, relative to the values nearby
 MIN_ROWS = 5
 
 DEBYE, LORENTZ, MIXED = 'debye', 'lorentz', 'mixed'
 MAX_TERMS = 6
 MAX_AUTOMATIC_TERMS = 4
 FIT_ROWS = 600  # rows used while searching; the final solve uses all of them
-CHECK_ROWS = 2000  # rows compared in the causality check; it uses the loss of every row
+CHECK_ROWS = 2000  # evenly spread rows compared in the causality check; it uses the loss of every row
+BENT_ROWS = 200  # further rows compared in long files: those farthest from the line between their neighbors
 
 
 def _arrays(freq_ghz, values):
@@ -61,11 +63,8 @@ class CausalityCheck:
     mismatch: np.ndarray  # |measured - expected| / |value|
     gain_rows: int
     verdict: str
-    bend: float = 0.0  # largest distance of a row from the line between its neighbors, relative to the largest value
-
-    @property
-    def rms(self) -> float:
-        return float(np.sqrt(np.mean(self.mismatch**2)))
+    rms: float  # of the evenly spread rows
+    bend: float  # largest distance of a row from the line between its neighbors, relative to the values nearby
 
     @property
     def worst(self) -> tuple[float, float]:
@@ -82,14 +81,14 @@ class CausalityCheck:
             lead = (f'{name}: small mismatch ({numbers}). Typical of measurement error, or of a resonance '
                     'narrower than the frequency step.')
         elif self.verdict == UNDECIDED:
-            lead = (f'{name}: cannot tell ({numbers}). One row lies {_percent(self.bend)} of the largest value '
+            lead = (f'{name}: cannot tell ({numbers}). One row lies {_percent(self.bend)} '
                     'away from the line between its neighbors, so the frequency step may be too coarse to show a '
                     'resonance. Use a finer step, or check the rows for errors.')
         elif self.rms <= 0.05:
             lead = (f'{name}: rows near {at:g} GHz do not fit the rest ({numbers}). Check them for errors, '
                     'noise, or a resonance narrower than the frequency step.')
         else:
-            lead = (f'{name}: no passive, causal material has these values ({numbers}). Check the '
+            lead = (f'{name}: does not fit a passive, causal material ({numbers}). Check the '
                     'reference planes, calibration, phase branch, and column order.')
         if self.gain_rows:
             lead += f' {self.gain_rows} row(s) have a positive (gain) imaginary part.'
@@ -136,11 +135,16 @@ def check_causality(freq_ghz, values, quantity=EPSILON) -> CausalityCheck:
     """Compare the real part with the closest one that the loss allows."""
     f, z = _arrays(freq_ghz, values)
     gain_rows = int(np.sum(z.imag > 1e-9*np.abs(z)))
-    bend = float(np.max(np.abs(z[1:-1] - (z[:-2] + z[2:])/2))/max(float(np.max(np.abs(z))), 1e-300))
+    line = z[:-2] + (z[2:] - z[:-2])*((f[1:-1] - f[:-2])/(f[2:] - f[:-2]))
+    nearby = np.lib.stride_tricks.sliding_window_view(np.pad(np.abs(z), 2, mode='edge'), 7).max(axis=1)
+    bends = np.abs(z[1:-1] - line)/np.maximum(nearby, 1e-300)
+    bend = float(bends.max())
     low, high = _outside_nodes(f)
     nodes, loss = np.concatenate((low, f, high)), -z.imag
     inside = slice(low.size, low.size + f.size)
-    pick = np.unique(np.linspace(0, f.size - 1, min(f.size, CHECK_ROWS)).round().astype(int))
+    even = np.unique(np.linspace(0, f.size - 1, min(f.size, CHECK_ROWS)).round().astype(int))
+    pick = np.union1d(even, 1 + np.argsort(-bends, kind='stable')[:BENT_ROWS]) if f.size > even.size else even
+    even = np.isin(pick, even)
     f, z = f[pick], z[pick]
     fixed, outside = [], []
     for start in range(0, f.size, 128):  # keeps memory small for long files
@@ -152,17 +156,17 @@ def check_causality(freq_ghz, values, quantity=EPSILON) -> CausalityCheck:
     # constant, and a free-carrier term from loss near zero frequency.
     unknown = np.column_stack((np.concatenate(outside), np.ones_like(f), -(f[0]/f)**2))
     weight = 1/np.maximum(np.abs(z), 1e-6)
-    scaled = unknown*weight[:, None]
+    scaled = (unknown*weight[:, None])[even]
     size = np.linalg.norm(scaled, axis=0)
-    amounts, _norm = nnls(scaled/size, (z.real - fixed)*weight, maxiter=50*size.size)
+    amounts, _norm = nnls(scaled/size, ((z.real - fixed)*weight)[even], maxiter=50*size.size)
     expected = fixed + unknown @ (amounts/size)
     mismatch = np.abs(z.real - expected)*weight
-    rms, worst = math.sqrt(np.mean(mismatch**2)), mismatch.max()
+    rms, worst = math.sqrt(np.mean(mismatch[even]**2)), mismatch.max()
     verdict = (INCONSISTENT if rms > 0.05 or worst > 0.15 else
                BORDERLINE if rms > 0.02 or worst > 0.06 else CONSISTENT)
     if verdict == INCONSISTENT and rms > 0.05 and bend > COARSE_BEND:
         verdict = UNDECIDED
-    return CausalityCheck(quantity, f, expected, mismatch, gain_rows, verdict, bend)
+    return CausalityCheck(quantity, f, expected, mismatch, gain_rows, verdict, rms, bend)
 
 
 # --- Debye / Lorentz ---------------------------------------------------------

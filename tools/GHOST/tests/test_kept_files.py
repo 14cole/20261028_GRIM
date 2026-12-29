@@ -4,6 +4,7 @@
 """
 import copy
 import errno
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,6 +60,45 @@ class KeptFiles(unittest.TestCase):
         self.assertEqual(self.files(self.folder / "out"), {"aa.grim": "a.grim", "aaaa.grim": "aa.grim"})
         rename_files(self.folder, None, "a", "aa", in_place=True)
         self.assertEqual(self.files(), {"aa.grim": "a.grim", "aaaa.grim": "aa.grim", "b.grim": "b.grim"})
+
+    def test_a_target_that_is_open_elsewhere_costs_no_file(self):
+        names, real = ("a.grim", "aa.grim", "aaaa.grim", "b.grim"), os.replace
+        for in_place in (False, True):
+            for locked in ("aa.grim", "aaaa.grim", "aaaaaaaa.grim"):
+                with self.subTest(in_place=in_place, locked=locked):
+                    folder = self.folder / f"{in_place} {locked}"
+                    folder.mkdir()
+                    for name in names:
+                        (folder / name).write_text(name)
+
+                    def replace(source, target):
+                        if Path(target).name == locked:
+                            raise PermissionError(errno.EACCES, "used by another process", str(source))
+                        real(source, target)
+                    with patch.object(os, "replace", replace), self.assertRaises(PermissionError):
+                        rename_files(folder, folder, "a", "aa", in_place=in_place, overwrite=True)
+                    after = self.files(folder)
+                    self.assertEqual(set(names) - set(after.values()), set())
+                    self.assertFalse([name for name in after if name.startswith(".")])
+                    if locked == "aaaaaaaa.grim":
+                        self.assertEqual(after, {name: name for name in names})
+
+    def test_renaming_in_place_stops_at_an_open_file(self):
+        names, real = ("a1.grim", "a2.grim", "a3.grim", "b1.grim"), os.replace
+
+        def replace(source, target):
+            if Path(source).name == "a3.grim":
+                raise PermissionError(errno.EACCES, "used by another process", str(source))
+            real(source, target)
+        for overwrite in (False, True):
+            for name in names:
+                (self.folder / name).write_text(name)
+            if not overwrite:
+                (self.folder / "b1.grim").unlink()
+            with patch.object(os, "replace", replace), self.assertRaises(PermissionError):
+                rename_files(self.folder, None, "a", "b", in_place=True, overwrite=overwrite)
+            self.assertEqual(self.files(), {"b1.grim" if overwrite else "a1.grim": "a1.grim",
+                                            "a2.grim": "a2.grim", "a3.grim": "a3.grim"})
 
     def test_a_saved_frequency_survives_a_full_disk(self):
         geometry = build_geometry_snapshot(*parse_geometry(TWO_BOXES))
