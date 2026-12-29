@@ -22,3 +22,6 @@ The search pass ran the two test_worst_case.Pages tests and Search methods for z
 
 Only search 9 changed a T2 witness by more than 0.1 dB. Increasing LAST_STEP from 1/64 to 1/8 (worst_case.py:25) moved M0 from −0.00026915 to −0.16410106 dB, against the exact 0 dB. The remaining seven moved any of the 14 shared-scale cases by at most 0.01346 dB.
 Search 9 survived the extra 24-stack dense-grid comparison too. Combined 183 edits, 159 caught, 24 survivors, seven >0.1 dB on these witnesses.
+
+Selector audit. Searched the restored suites for logarithmic, Lichtenecker, Looyenga, log, cube root, MIX_RULES, rule_norm, mix_rule_var, combine_mix, mix_material_tables and run_mix_search. All three loops over MIX_RULES were in the original 11 tests (test_mixing.py:58,67 and test_particle_shape.py:207). The only other explicit Looyenga selector was test_particle_shape.Recipes.test_advisories at line 221, which checks warning text. Fixed numerical selectors elsewhere used different rules. No additional direct logarithmic or Looyenga calculation test was located. This source search cannot rule out indirect GUI paths.
+Both order reversals also survived the warning test, bringing their individual scope to 12 tests. Reproduce with `venv/bin/python proto/t11extra_cross.py advisories`.

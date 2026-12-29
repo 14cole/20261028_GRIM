@@ -13,6 +13,11 @@ def check(group,index,which):
         print(json.dumps(dict(group=group,index=index,test=which,killed=not res.wasSuccessful())),flush=True)
     finally:setattr(owner,attr,before)
 if __name__=='__main__':
+    if sys.argv[1]=='advisories':
+        test='test_particle_shape.Recipes.test_advisories'
+        assert run(tests([test])[0]).wasSuccessful()
+        for idx in (20,21):check('mix',idx,test)
+        sys.exit()
     if sys.argv[1]=='mix':
         name='test_particle_shape.Recipes.test_shape_changes_only_the_particle_rules'
         assert run(tests([name])[0]).wasSuccessful()
