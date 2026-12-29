@@ -119,8 +119,7 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     frequencies = tuple(float(f) for f in frequencies)
     if not frequencies:
         raise ValueError("Select at least one frequency for statistical plots.")
-    cuts._exact_numeric_indices(available.frequencies, frequencies, tol=tol,
-                               axis_name="common frequency", dataset_name="selected overlays")
+    frequency_rows = available.rows_of_frequencies(frequencies)
     cuts._exact_index(available.elevations, elevation, tol=tol,
                       axis_name="common elevation", dataset_name="selected overlays")
     polarizations = cuts._requested_polarizations(polarization, available.polarizations)
@@ -157,15 +156,13 @@ def build_statistical_specs(datasets, *, frequencies, elevation, polarization,
     else:
         config = distribution.options(dict(exceedance=kind == "exceedance"))
     prepared = []
-    for item in selected:
+    for item, fi in zip(selected, frequency_rows):
         grid = item.grid
         ai = np.asarray(cuts._exact_numeric_indices(grid.azimuths, azimuths, tol=tol,
                                                    axis_name="azimuth", dataset_name=item.name))
         stored = np.argsort(ai)  # the first stored look of a direction is the one that counts
         ei = cuts._exact_index(grid.elevations, elevation, tol=tol,
                               axis_name="elevation", dataset_name=item.name)
-        fi = cuts._exact_numeric_indices(grid.frequencies, frequencies, tol=tol,
-                                        axis_name="frequency", dataset_name=item.name)
         prepared.append((item, ai[stored], degrees[stored], ei, fi))
     result = []
     elevation_deg = cuts._convert_angles([elevation], available.elevation_unit, "deg")[0]

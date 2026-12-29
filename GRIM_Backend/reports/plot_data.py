@@ -91,6 +91,40 @@ class PlotAvailability:
     phase_available: bool
     phase_reference: str
     phase_reason: str
+    # Every frequency of the first dataset, and the rows of the common ones in each dataset.
+    stored_frequencies: tuple[float, ...]
+    frequency_rows: tuple[tuple[int, ...], ...]
+    frequency_tolerance: float
+
+    def frequency_positions(self, requested: Sequence[float]) -> tuple[int, ...]:
+        """Return where each requested value stands in ``frequencies``, -1 if it isn't common.
+
+        A value is first looked up among all frequencies of the first dataset. One
+        that this dataset alone has is therefore not replaced by a common one
+        beside it.
+        """
+
+        wanted = np.asarray(requested, dtype=float).reshape(-1)
+        stored = np.asarray(self.stored_frequencies, dtype=float)
+        if not wanted.size or not stored.size:
+            return (-1,) * wanted.size
+        positions = np.full(stored.size, -1)
+        positions[list(self.frequency_rows[0])] = np.arange(len(self.frequencies))
+        rows = _closest_rows(stored, wanted, self.frequency_tolerance)
+        # Of two different values, only the closer one can be this frequency.
+        closest = wanted[_closest_rows(wanted, stored[rows], np.inf)] == wanted
+        return tuple(np.where((rows >= 0) & closest, positions[rows], -1).tolist())
+
+    def rows_of_frequencies(self, requested: Sequence[float]) -> tuple[np.ndarray, ...]:
+        """Return the rows of common frequencies in each dataset, or refuse one that isn't common."""
+
+        positions = self.frequency_positions(requested)
+        if -1 in positions:
+            raise ValueError(
+                f"Frequency {_format_value(requested[positions.index(-1)])} {self.frequency_unit} "
+                "is not in every selected dataset; no interpolation is performed."
+            )
+        return tuple(np.asarray(rows, dtype=int)[list(positions)] for rows in self.frequency_rows)
 
 
 def _coerce_named_grids(
@@ -352,6 +386,46 @@ def _numeric_intersection(axis_values: Sequence[np.ndarray], tol: float) -> tupl
     return tuple(candidates[common].tolist())
 
 
+def _closest_rows(axis: np.ndarray, wanted: np.ndarray, tol: float) -> np.ndarray:
+    """Return the row of the closest value in ``axis`` for each wanted one, -1 beyond ``tol``."""
+
+    order = np.argsort(axis, kind="stable")
+    ordered = axis[order]
+    above = np.searchsorted(ordered, wanted).clip(0, ordered.size - 1)
+    below = (above - 1).clip(0)
+    nearest = np.where(np.abs(ordered[below] - wanted) < np.abs(ordered[above] - wanted), below, above)
+    return np.where(np.abs(ordered[nearest] - wanted) <= tol, order[nearest], -1)
+
+
+def _common_frequencies(
+    axes: Sequence[np.ndarray], tol: float
+) -> tuple[tuple[float, ...], tuple[tuple[int, ...], ...]]:
+    """Return the frequencies that all axes share, and their rows in each axis.
+
+    All stored values of one common frequency lie within ``tol``. They are the
+    closest to each other, so two frequencies of one file never become one,
+    however close they are. A value stored twice is left out.
+    """
+
+    first = np.sort(axes[0])
+    if any(axis.size == 0 for axis in axes):
+        return (), ((),) * len(axes)
+    common = np.ones(first.size, dtype=bool)
+    rows, matched = [], []
+    for axis in axes:
+        found = _closest_rows(axis, first, tol)
+        values, counts = np.unique(axis, return_counts=True)
+        common &= (
+            (found >= 0)
+            & (_closest_rows(first, axis[found], tol) == np.arange(first.size))
+            & ~np.isin(axis[found], values[counts > 1])
+        )
+        rows.append(found)
+        matched.append(axis[found])
+    common &= np.ptp(matched, axis=0) <= tol
+    return tuple(first[common].tolist()), tuple(tuple(found[common].tolist()) for found in rows)
+
+
 def _text_intersection(axis_values: Sequence[np.ndarray]) -> tuple[str, ...]:
     if not axis_values:
         return ()
@@ -411,7 +485,11 @@ def get_plot_availability(
     tol: float = 1.0e-6,
     evaluate_phase: bool = True,
 ) -> PlotAvailability:
-    """Return exact common fixed-axis selectors for the selected overlays."""
+    """Return exact common fixed-axis selectors for the selected overlays.
+
+    ``tol`` is in the unit of the stored angles, and in GHz for frequencies: 1 kHz
+    by default, whatever the unit of the files. Aligning datasets uses the same.
+    """
 
     if not math.isfinite(float(tol)) or tol < 0.0:
         raise ValueError("Axis matching tolerance must be a finite nonnegative value.")
@@ -426,18 +504,25 @@ def get_plot_availability(
             "",
             "Phase capability was not evaluated for this magnitude-only report.",
         )
+    frequency_unit = _frequency_unit(reference)
+    frequency_tolerance = float(_convert_frequencies([tol], "GHz", frequency_unit)[0])
+    axes = [np.asarray(item.grid.frequencies, dtype=float).reshape(-1) for item in selected]
+    frequencies, frequency_rows = _common_frequencies(axes, frequency_tolerance)
     return PlotAvailability(
         azimuths=_numeric_intersection([item.grid.azimuths for item in selected], tol),
         elevations=_numeric_intersection([item.grid.elevations for item in selected], tol),
-        frequencies=_numeric_intersection([item.grid.frequencies for item in selected], tol),
+        frequencies=frequencies,
         polarizations=_text_intersection([item.grid.polarizations for item in selected]),
         azimuth_unit=_angle_unit(reference, "azimuth"),
         elevation_unit=_angle_unit(reference, "elevation"),
-        frequency_unit=_frequency_unit(reference),
+        frequency_unit=frequency_unit,
         rcs_unit=_magnitude_unit(selected),
         phase_available=phase_available,
         phase_reference=phase_reference,
         phase_reason=phase_reason,
+        stored_frequencies=tuple(axes[0].tolist()),
+        frequency_rows=frequency_rows,
+        frequency_tolerance=frequency_tolerance,
     )
 
 
@@ -558,13 +643,7 @@ def build_azimuth_specs(
     requested_frequencies = tuple(float(value) for value in frequencies)
     if not requested_frequencies:
         raise ValueError("Select at least one common frequency for azimuth slides.")
-    _exact_numeric_indices(
-        availability.frequencies,
-        requested_frequencies,
-        tol=tol,
-        axis_name="common frequency",
-        dataset_name="selected overlays",
-    )
+    frequency_rows = availability.rows_of_frequencies(requested_frequencies)
 
     _exact_index(
         availability.elevations,
@@ -606,7 +685,7 @@ def build_azimuth_specs(
             np.ndarray,
         ]
     ] = []
-    for dataset in selected:
+    for dataset, frequency_indices in zip(selected, frequency_rows):
         grid = dataset.grid
         elevation_index = _exact_index(
             grid.elevations,
@@ -632,13 +711,6 @@ def build_azimuth_specs(
             for value in _convert_angles(native_x, native_angle_unit, target_angle_unit)
         )
         source = _PhaseSource(grid) if plot_quantity == "phase" else grid.power
-        frequency_indices = _exact_numeric_indices(
-            grid.frequencies,
-            requested_frequencies,
-            tol=tol,
-            axis_name="frequency",
-            dataset_name=dataset.name,
-        )
         prepared_datasets.append(
             (
                 dataset,
@@ -765,13 +837,7 @@ def build_elevation_specs(
     requested_frequencies = tuple(float(value) for value in frequencies)
     if not requested_frequencies:
         raise ValueError("Select at least one common frequency for elevation slides.")
-    _exact_numeric_indices(
-        availability.frequencies,
-        requested_frequencies,
-        tol=tol,
-        axis_name="common frequency",
-        dataset_name="selected overlays",
-    )
+    frequency_rows = availability.rows_of_frequencies(requested_frequencies)
 
     _exact_index(
         availability.azimuths,
@@ -807,7 +873,7 @@ def build_elevation_specs(
             np.ndarray,
         ]
     ] = []
-    for dataset in selected:
+    for dataset, frequency_indices in zip(selected, frequency_rows):
         grid = dataset.grid
         azimuth_index = _exact_index(
             grid.azimuths,
@@ -837,13 +903,6 @@ def build_elevation_specs(
             )
         )
         source = _PhaseSource(grid) if plot_quantity == "phase" else grid.power
-        frequency_indices = _exact_numeric_indices(
-            grid.frequencies,
-            requested_frequencies,
-            tol=tol,
-            axis_name="frequency",
-            dataset_name=dataset.name,
-        )
         prepared_datasets.append(
             (
                 dataset,
@@ -1028,16 +1087,16 @@ def repeated_look_warnings(
     azimuths = available.azimuths if azimuth_band is None else _common_azimuths_in_band(
         available.azimuths, azimuth_band, angle_unit=available.azimuth_unit, tol=tol)
     polarizations = _requested_polarizations(polarization, available.polarizations)
+    rows = [slice(None)] * len(selected) if frequencies is None else available.rows_of_frequencies(frequencies)
     notes = []
-    for item in selected:
+    for item, frequency_indices in zip(selected, rows):
         grid = item.grid
         find = {"tol": tol, "dataset_name": item.name}
         note = repeat_note(
             grid,
             np.sort(_exact_numeric_indices(grid.azimuths, azimuths, axis_name="azimuth", **find)),
             [_exact_index(grid.elevations, elevation, axis_name="elevation", **find)],
-            slice(None) if frequencies is None else np.asarray(_exact_numeric_indices(
-                grid.frequencies, frequencies, axis_name="frequency", **find)),
+            frequency_indices,
             [_exact_index(grid.polarizations, value, tol=0.0, axis_name="polarization",
                           dataset_name=item.name) for value in polarizations],
         )

@@ -107,14 +107,17 @@ def current_plot_report_setup(window):
             raise ValueError(f'This report requires one {axis} cut. Select one in Plotting and redraw.')
         state['combos'][axis+'_combo'] = (float(convert_axis_values([values[0]],axis,axis_unit(reference,axis),getattr(availability,axis+'_unit'))[0]) if values else None)
     state['frequencies']=[float(v) for v in convert_axis_values(params['frequencies'],'frequency',axis_unit(reference,'frequency'),availability.frequency_unit)]
-    if mode=='frequency' and set(state['frequencies'])!=set(availability.frequencies):
+    if mode=='frequency' and sorted(availability.frequency_positions(state['frequencies']))!=list(range(len(availability.frequencies))):
         raise ValueError('Frequency reports sweep the full dataset axis. Select all frequencies in Plotting and redraw before copying, or configure the report directly.')
     if mode!='frequency':
         swept='elevation' if mode=='elevation' else 'azimuth'
         values=params[swept+'s']
         rows=native_axis_selection(reference,reference,swept,values)
-        if rows is not None and selection_breaks(reference,reference,swept,rows,values).size:
-            raise ValueError(f'{swept.capitalize()} reports draw every {swept} between the first and the last one, so those left out in Plotting would come back. Select them too and redraw before copying, or keep the gaps with Add Plotting figure.')
+        # A polar report shows the whole circle, the others only the range drawn in Plotting.
+        polar=mode=='azimuth_polar'
+        if rows is not None and (polar and len(rows)<len(reference.azimuths) or selection_breaks(reference,reference,swept,rows,values).size):
+            drawn='Polar reports draw every azimuth' if polar else f'{swept.capitalize()} reports draw every {swept} between the first and the last one'
+            raise ValueError(f'{drawn}, so those left out in Plotting would come back. Select them too and redraw before copying, or keep the gaps with Add Plotting figure.')
     axes = window.plot_ax if window._active_plot_tab=='plotting' else context.plot_ax
     axis = 'frequency' if mode=='frequency' else 'elevation' if mode=='elevation' else 'azimuth'
     limits=axes.get_xlim()
@@ -279,7 +282,7 @@ class ReportWorkflowMixin:
         self._set_status('Report setup loaded. Build and review the preview before exporting.')
 
     def _install_report_setup(self,value,*,strict):
-        from GRIM_Backend.reports.workspace import _find_combo_value, _AXIS_VALUE_ROLE, _axis_values_equal, _CATALOG_ID_ROLE
+        from GRIM_Backend.reports.workspace import _find_combo_value, _CATALOG_ID_ROLE
         ordered=[key for key in value['order'] if key in self._catalog]
         ordered.extend(key for key in self.dataset_ids_in_order() if key not in ordered)
         self.dataset_list.blockSignals(True)
@@ -320,8 +323,8 @@ class ReportWorkflowMixin:
                 raise ValueError(f'Unavailable {key.removesuffix("_combo").replace("_"," ")}: {target}. Choose matching datasets or revise the recipe.')
             widget.setCurrentIndex(index)
         if strict and combos['plot_type_combo']!='frequency':
-            available=[self.frequency_list.item(i).data(_AXIS_VALUE_ROLE) for i in range(self.frequency_list.count())]
-            missing=[v for v in frequencies if not any(_axis_values_equal(v,x) for x in available)]
+            positions=self._availability.frequency_positions(frequencies) if self._availability else [-1]*len(frequencies)
+            missing=[v for v,position in zip(frequencies,positions) if position<0]
             if missing: raise ValueError('Unavailable report frequencies: '+', '.join(map(str,missing))+'. No substitute cuts were selected.')
         self.select_frequencies(frequencies)
         # Availability and plot-family signals can reset default axes; apply saved overrides last.

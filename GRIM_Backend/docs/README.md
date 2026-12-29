@@ -1311,11 +1311,13 @@ styles, and saved recipes. Configure them directly in PPT; **Use current
 Plotting setup** continues to transfer ordinary angular/frequency cuts because
 Plotting distributions can use different pooled populations and weighting. A
 report draws every azimuth or elevation between the first and the last one, so a
-sweep with some left out in between isn't transferred. **Add Plotting figure**
-keeps such gaps.
+sweep with some left out in between isn't transferred. A polar report draws every
+azimuth of the file, so there all of them must be selected. **Add Plotting
+figure** keeps such gaps and sectors.
 
 Selected datasets are overlaid within each plot. GRIM uses exact common fixed
-axes without coordinate interpolation or extrapolation. Report magnitude
+axes without coordinate interpolation or extrapolation. Frequencies of different
+files within 1 kHz of each other are the same, as when aligning. Report magnitude
 is taken from stored linear power and converted with each dataset's native
 dBsm, dBke, or dB convention. Report phase uses the dataset's declared
 phase wrap, as the Plotting view does, and leaves zero-power or missing

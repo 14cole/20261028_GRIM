@@ -13,8 +13,11 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.io.loaders import load_flat_csv
 from GRIM_Backend.plotting import distribution_analysis, sweep_analysis
-from GRIM_Backend.reports.plot_data import build_frequency_spec, repeated_look_warnings
+from GRIM_Backend.reports.plot_data import (
+    build_azimuth_specs, build_frequency_spec, get_plot_availability, repeated_look_warnings,
+)
 from GRIM_Backend.reports.report import azimuth_3x2_geometry, render_plot_png
 from GRIM_Backend.reports.statistics import (
     azimuth_coverage_warnings, build_statistical_specs, level_samples,
@@ -203,6 +206,81 @@ class RepeatedDirectionTests(unittest.TestCase):
         self.assertIn("one direction but differ", tab.status_label.text())
 
 
+class CommonFrequencyTests(unittest.TestCase):
+    """Files share a frequency within 1 kHz in every unit, and what is offered can be drawn."""
+
+    UNITS = {"Hz": 1e9, "kHz": 1e6, "MHz": 1e3, "GHz": 1.0}
+
+    def grids(self, unit, *axes):
+        """Datasets whose level tells the file, the frequency and the azimuth."""
+        result = []
+        for index, axis in enumerate(axes):
+            axis = np.asarray(axis, dtype=float) * self.UNITS[unit]
+            level = -40.0 + 10 * index + 0.05 * np.arange(axis.size)[:, None] + 0.01 * np.arange(4)
+            grid = RcsGrid([0.0, 90.0, 180.0, 270.0], [0.0], axis, ["VV"],
+                           rcs_power=10 ** (level.T[:, None, :, None] / 10),
+                           units={"azimuth": "deg", "elevation": "deg", "frequency": unit})
+            result.append((f"D{index}", grid))
+        return result
+
+    def rows(self, datasets, frequencies):
+        """The rows that an azimuth report draws from each file, read back from the levels."""
+        specs = build_azimuth_specs(datasets, frequencies=frequencies, elevation=0.0, polarization="VV")
+        return [[round((series.y[0] + 40 - 10 * index) / 0.05) for spec in specs
+                 for series in [spec.series[index]]] for index in range(len(datasets))]
+
+    def test_files_written_in_two_ways(self):
+        steps = np.arange(101)
+        for unit, scale in self.UNITS.items():
+            with self.subTest(unit=unit), tempfile.TemporaryDirectory() as folder:
+                datasets = []
+                for name, axis in (("one", np.linspace(8, 18, 101) * scale), ("two", 8 * scale + steps * (scale / 10))):
+                    lines = ["azimuth,elevation,frequency,frequency_unit,polarization,magnitude_dbsm"]
+                    lines += [f"{azimuth},0,{value!r},{unit},VV,{-40 + 0.05 * row + (name == 'two') * 10}"
+                              for azimuth in (0, 90, 180, 270) for row, value in enumerate(axis.tolist())]
+                    path = Path(folder) / f"{name}.csv"
+                    path.write_text("\n".join(lines))
+                    datasets.append((name, load_flat_csv(str(path))))
+                common = get_plot_availability(datasets).frequencies
+                self.assertEqual(len(common), 101)
+                self.assertEqual(self.rows(datasets, common), [steps.tolist()] * 2)
+                for kind in ("cdf", "sector_stats"):
+                    specs = build_statistical_specs(datasets, frequencies=common, elevation=0.0,
+                                                    polarization="VV", kind=kind)
+                    self.assertEqual(len(specs), 101)
+                self.assertEqual(repeated_look_warnings(datasets, elevation=0.0, polarization="VV",
+                                                        frequencies=common), ())
+
+    def test_two_frequencies_of_one_file_stay_two(self):
+        near = (10.0, 10.0 + 5e-7, 11.0)
+        for unit, scale in self.UNITS.items():
+            with self.subTest(unit=unit):
+                alone = self.grids(unit, near)
+                self.assertEqual(len(get_plot_availability(alone).frequencies), 3)
+                self.assertEqual(self.rows(alone, alone[0][1].frequencies), [[0, 1, 2]])
+                both = self.grids(unit, near, np.array(near)[::-1] + 1e-7)
+                self.assertEqual(self.rows(both, get_plot_availability(both).frequencies), [[0, 1, 2], [2, 1, 0]])
+                # The other file has only the second one, or only a value beside both.
+                self.assertEqual(self.rows(*self.offered(unit, near, near[1:])), [[1, 2], [0, 1]])
+                self.assertEqual(self.rows(*self.offered(unit, near, (10.0 + 4e-7, 11.0))), [[1, 2], [0, 1]])
+                with self.assertRaisesRegex(ValueError, f"^Frequency .* {unit} is not in every selected dataset"):
+                    self.rows(self.grids(unit, near, near[1:]), [10.0 * scale])
+
+    def offered(self, unit, *axes):
+        datasets = self.grids(unit, *axes)
+        return datasets, get_plot_availability(datasets).frequencies
+
+    def test_what_is_not_shared(self):
+        for unit in self.UNITS:
+            with self.subTest(unit=unit):
+                for others in ([(10.0 + 2e-6, 11.0)], [(10.0, 10.0, 11.0)],
+                               [(10.0 + 9e-7, 11.0), (10.0 - 9e-7, 11.0)]):
+                    datasets, common = self.offered(unit, (10.0, 11.0), *others)
+                    self.assertEqual(common, (datasets[0][1].frequencies[1],))
+                datasets, common = self.offered(unit, (10.0, 11.0), (12.0,))
+                self.assertEqual(common, ())
+
+
 class NoteLayoutTests(unittest.TestCase):
     """The longest note must stay inside its 3x2 panel and off the axis label."""
 
@@ -299,8 +377,9 @@ class WorkspaceTests(unittest.TestCase):
                              ["10 GHz", "10.00001 GHz", "10.00025 GHz"], kind)
 
     def test_a_missing_cut_beside_a_shared_one_is_named(self):
-        """Datasets share values within 1e-6 of their own unit, so 500 Hz are another cut in MHz and in Hz."""
-        for unit, scale, offset in (("GHz", 1.0, 2e-6), ("MHz", 1e3, 2e-6), ("MHz", 1e3, 5e-7), ("Hz", 1e9, 5e-7)):
+        """Even 500 Hz beside it, where the other file has only the shared one."""
+        for unit, scale, offset in ((unit, scale, offset) for unit, scale in CommonFrequencyTests.UNITS.items()
+                                    for offset in (2e-6, 5e-7)):
             with self.subTest(unit=unit, offset=offset):
                 grids = [dataset(FULL, frequencies=np.array(values) * scale)
                          for values in ((10.0, 10.0 + offset, 11.0), (10.0, 11.0))]
@@ -314,6 +393,10 @@ class WorkspaceTests(unittest.TestCase):
                 tab.select_dataset_ids(["d0", "d1"])
                 self.assertEqual(tab.selected_frequencies(), (11.0 * scale,))
                 self.assertIn("1 of 2 chosen frequencies", tab.selection_notice_label.text())
+                # The choice stays, also after another one in between.
+                tab.frequency_list.item(0).setCheckState(Qt.CheckState.Checked)
+                tab.select_dataset_ids(["d0"])
+                self.assertEqual(tab.selected_frequencies(), tuple(grids[0].frequencies))
 
     def test_frequency_fallback_notice_ends_with_a_new_choice(self):
         tab = self.workspace(dataset(FULL, frequencies=(8.0, 9.0, 10.0, 11.0)),
