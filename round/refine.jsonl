@@ -1,0 +1,6 @@
+{"name": "disk", "real": 0.19094112296092924, "imag": -0.02938376161000134, "n": 32, "quad": 68, "offset": 1.7, "resid": 0.010155028943149413, "step_dB": null, "accepted": false}
+{"name": "disk", "real": 0.19098034079667456, "imag": -0.02950970892692602, "n": 56, "quad": 80, "offset": 2.0, "resid": 0.0028657341131054525, "step_dB": 0.002605271221722624, "accepted": false}
+{"name": "disk", "real": 0.19110706922786133, "imag": -0.029555074937649726, "n": 80, "quad": 96, "offset": 2.4, "resid": 0.0014495512751449451, "step_dB": 0.005938697043826805, "accepted": true}
+{"name": "cone-hi", "real": -0.3624303747442866, "imag": 0.10469919434643962, "n": 56, "quad": 80, "offset": 2.6, "resid": 0.04460636281139494, "step_dB": null, "accepted": false}
+{"name": "cone-hi", "real": -0.3580044739295553, "imag": 0.10550807778194149, "n": 72, "quad": 96, "offset": 3.0, "resid": 0.03259509395869984, "step_dB": -0.09310419086838105, "accepted": false}
+{"name": "cone-hi", "real": -0.35647632778091776, "imag": 0.10558479119923092, "n": 88, "quad": 104, "offset": 3.3, "resid": 0.025067125731215854, "step_dB": -0.03366541016282487, "accepted": true}

@@ -18,6 +18,34 @@ Confidence in the cause is high. In `tools/GHOST/ghost_backend/bor/dispatch.py`,
 
 For this case, redrawing with 48 chords brought the error within 3 dB at the cost of 36 more published elements. It would be unsafe to generalize that chord count to other materials or frequencies. Where a circular section is intended, a first step is to compare a second drawing with twice as many chords near weak frequencies. This experiment does not require any format or default change.
 
+### Follow-up experiment on the known sphere
+
+The area under pi times the squared meridian radius gives the volume. For each straight primitive this is the volume of a conical frustum. Scaling every vertex by the cube root of the intended volume divided by the drawn volume preserved the exact sphere volume. Only the drawing changed. The benchmark uses the same frequency, smooth reference and solver options as above.
+
+| Meridian chords | Vertex radius increase | Certified elements | GHOST dBsm | Difference dB | Error as % of peak |
+|---:|---:|---:|---:|---:|---:|
+| 12 | 0.5744% | 108 | -49.54119 | +1.00347 | 12.412 |
+| 24 | 0.1430% | 120 | -50.42730 | +0.11736 | 1.368 |
+
+An optional sphere drawing helper could try this as a first approximation for a known smooth sphere. It costs one pass over the vertices. The vertices move outside the intended surface, which can change clearances. Do not apply this to intentionally faceted bodies or to gaps. This is evidence from one cancellation, with no general accuracy guarantee.
+
+## Straight-edged controls
+
+The cylinder, cone and disk have flat ends where applicable. All inputs are explicit piecewise-linear meridians in `reference.py`, with radius 50 mm. `cases.py` sets the frequency and material of each body. Results are 0-degree incidence from +z, both VV and HH. Here a single sampled direction is the sampled peak, and only the axial answer has been checked.
+
+| Shape | Relative permittivity | Relative permeability | ka | GHOST minus fitted reference, dB | Last reference change, dB |
+|---|---:|---:|---:|---:|---:|
+| Cylinder | 3 - 0.05i | 1 | 1.2 | -0.00127 | -0.00056 |
+| Cone | 3 - 0.05i | 1 | 1.2 | +0.01544 | +0.02105 |
+| Double cone | 3 - 0.05i | 1 | 1.2 | +0.00118 | +0.00876 |
+| Disk | 3 - 0.05i | 1 | 1.2 | +0.00083 | +0.00594 |
+| Cone | 10 | 1 | 1.0 | -0.03537 | -0.03367 |
+| Double cone | 4 - 0.2i | 2 - 0.1i | 1.4 | +0.00796 | +0.02398 |
+| Cone | 1.02 | 1 | 1.2 | -0.03944 | -0.03587 |
+| Cylinder | 1.02 | 1 | 1.2 | -0.00746 | -0.01151 |
+
+All eight cases meet the original reference acceptance gates. The largest discrepancy is the weak cone at -65.36018 versus -65.32074 dBsm, 0.71956% of sampled peak field. The last reference changes are comparable with some of the discrepancies. These checks support the 3 dB target. They cannot establish an error bound of 0.04 dB or isolate how much of the improvement came from tip and edge treatments.
+
 ## Independent calculations
 
 All amplitudes use the exp(+i omega t) convention and the radiated field exp(-ikr) F/r. In the reference files the radius is the unit of length. Multiply complex amplitudes by 0.05 m, then use 4 pi |F|^2 for radar cross section. No independent reference imports GHOST.
