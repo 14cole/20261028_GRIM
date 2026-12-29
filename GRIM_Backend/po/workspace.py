@@ -387,6 +387,7 @@ class PoSolverWorkspace(QWidget):
         self.assembly_button.setToolTip(
             "Assembly takes the marked run as the body's response, and the mesh as its surface.")
         self.assembly_button.clicked.connect(self._use_in_assembly)
+        self.plot.redrawn.connect(self._offer_to_assembly)
         row.addWidget(self.plotting_button)
         row.addWidget(self.assembly_button)
         column.addLayout(row)
@@ -1297,7 +1298,7 @@ class PoSolverWorkspace(QWidget):
     def _offer_to_assembly(self):
         """Assembly gets the marked run, if it is seen in the plot."""
         run = self.runs.current()
-        self.assembly_button.setEnabled(run is not None and run.plotted)
+        self.assembly_button.setEnabled(any(run is seen for seen, *_rest in self.plot.curves()[0]))
         self.result_side.setVisible(any(each.state == DONE for each in self.runs.runs))
 
     def _replace_others(self, run):
@@ -1374,6 +1375,8 @@ class PoSolverWorkspace(QWidget):
                 round_body=record.get("round_body"),
                 bounces=None if record.get("all_bounces") else int(record.get("bounces", 1)))
         self.enter(entries)
+        if self.units.findData(entries["units"]) < 0:
+            odd.append("choose the units of the mesh")
         self.output.follow(run.path, suggested_name(entries["mesh"], run.materials(), entries["round_body"]))
         self._may_replace = None
         self.error.hide()

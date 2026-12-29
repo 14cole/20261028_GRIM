@@ -665,6 +665,8 @@ def _drawing(line, skin, impedance):
     """
     from GRIM_Backend.po.calculation.coated_skin import ETA0
 
+    if impedance is not None:                   # a coating of 0 ohm is metal
+        skin = np.where(np.asarray(impedance)[skin] == 0.0, 0, skin)
     begin = [0, *(np.flatnonzero(np.diff(skin)) + 1).tolist()]
     segments = [dict(
         name=f"body {number}", seg_type=2,

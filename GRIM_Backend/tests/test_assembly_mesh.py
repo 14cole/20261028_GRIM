@@ -14,6 +14,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from GRIM_Backend.assembly.calculation import workflow
+from GRIM_Backend.assembly.model import UNIT_SCALE_M
 from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
 from GRIM_Backend.geometry.surface import read_surface_mesh
 from GRIM_Backend.po.calculation import coated_skin, estimate_advice, look_workers, mesh_estimate
@@ -1454,6 +1455,12 @@ class EstimateFile(shared.BuildFiles):
         write_stl(self.dir / "box_mm.stl", 1000.0 * box())
         other = self.estimate("mm.grim", "box_mm.stl", units="mm")
         np.testing.assert_allclose(amplitude(load(other["output"])), amplitude(payload), atol=1e-6)
+        # The file keeps the names that the tabs know, whatever a script wrote.
+        for given, kept in (("mm", "millimeters"), (" M", "meters"), ("in", "inches"), ("inch", "inches"),
+                            ("ft", "feet"), ("feet", "feet")):
+            made = self.estimate("units.grim", units=given)
+            self.assertEqual(mesh_estimate.mesh_estimate_record(load(made["output"]))["mesh_units"], kept)
+            self.assertIn(kept, UNIT_SCALE_M)
 
     def test_the_number_of_bounces(self):
         """All are followed unless a number is chosen, and the file says which it was."""
@@ -1523,6 +1530,23 @@ class EstimateFile(shared.BuildFiles):
         z = (120.0 + 150.0j) / coated_skin.ETA0
         np.testing.assert_allclose(
             amplitude(payload)[[0, 3], 0, 0, :2] / bare[[0, 3], 0, 0, :2], (1 - z) / (1 + z), atol=0.08)
+        # Exactly 0 ohm is metal, along the skin as well, and at some frequencies alone too.
+        looks = dict(azimuths_deg=[0.0, 30.0, 89.9, 90.0], elevations_deg=[0.0, 0.01, 40.0])
+        (self.dir / "zero.csv").write_text(
+            "Frequency (GHz),Resistance (ohm),Reactance (ohm)\n2,0,0\n3,0,0\n4,140,160\n")
+        found = [amplitude(load(self.estimate("zero.grim", frequencies_ghz=[2.0, 3.0, 4.0], coating=file, **looks)[
+            "output"])) for file in (None, self.dir / "zero.csv")]
+        np.testing.assert_allclose(found[0][:, :, :2], found[1][:, :, :2], atol=1e-12)
+        self.assertGreater(np.abs(found[0] - found[1])[:, :, 2].max(), 0.1)
+        # Many frequencies are computed in parts, which changes nothing and takes less memory.
+        many, seen = dict(coating=table, frequencies_ghz=np.linspace(2.0, 4.0, 7), elevations_deg=[0.0, 40.0]), []
+        whole = amplitude(load(self.estimate("many.grim", **many)["output"]))
+        with mock.patch.object(mesh_estimate, "_FREQUENCIES_AT_ONCE", 3), mock.patch.object(
+                coated_skin, "CoatedEdges", side_effect=coated_skin.CoatedEdges) as tables:
+            parts = self.estimate("many.grim", progress_callback=lambda done, *_: seen.append(done), **many)
+        self.assertEqual([call.args[1].shape for call in tables.call_args_list], [(2, 3), (2, 3), (2, 1)])
+        np.testing.assert_allclose(amplitude(load(parts["output"])), whole, atol=1e-12)
+        self.assertEqual(seen, sorted(seen))
         plan = self.plan(made["output"])
         self.assertIn(words + ". The vehicle is an estimate too.", " ".join(plan.validation_warnings))
         for frequencies, text in (([1.0, 3.0], "covers 2 to 4 GHz. The estimate needs 1 to 3 GHz"),

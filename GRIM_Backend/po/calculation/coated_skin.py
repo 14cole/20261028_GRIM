@@ -55,11 +55,10 @@ def is_material(path):
 
 
 def bounded(impedance):
-    """Impedance kept off zero and infinity, where the formulas divide by it."""
+    """Impedance kept off zero and infinity, where the formulas divide by it. Exactly zero is metal."""
     impedance = np.asarray(impedance, complex)
     size = np.abs(impedance)
-    kept = np.clip(size, _FLOOR, 1.0 / _FLOOR)
-    return np.where(size > 0.0, impedance / np.where(size > 0.0, size, 1.0), 1.0) * kept
+    return impedance / np.where(size > 0.0, size, 1.0) * np.clip(size, _FLOOR, 1.0 / _FLOOR)
 
 
 def reflection(impedance, cosine):
@@ -179,13 +178,14 @@ class CoatedEdges:
     """Edge diffraction of the skin at each frequency, for wedge angles within a range.
 
     ``impedance`` holds that of the first and of the second face, (face, frequency), as from
-    ``bounded``, or zeros for bare metal on the second. At an angle of pi the two meet in one
+    ``bounded``, with zeros for bare metal. At an angle of pi the two meet in one
     plane, and the line where they do is the edge.
     """
 
     def __init__(self, angles, impedance, cancel_check=None):
         self.impedance = np.asarray(impedance, complex)
         metal = self.impedance == 0.0
+        self.metal = metal.all(axis=0)          # an edge of bare metal at these frequencies
         sides = np.where(metal, _METAL, self.impedance)
         angles = np.round(np.asarray(angles, float), 3)
         self.angles = np.unique(angles)
@@ -203,8 +203,9 @@ class CoatedEdges:
             look = (stops[:-1, None] + np.diff(stops)[:, None] * share).ravel()
             for pole in (0.5 * math.pi, angle - 0.5 * math.pi):
                 look = np.where(np.abs(look - pole) < 1e-3, pole + 1e-3, look)
-            if metal[1].any():
-                look = np.minimum(look, angle - _OFF_THE_METAL)
+            for face, from_metal in enumerate((look, angle - look)):
+                if metal[face].any():
+                    look = np.where(from_metal < _OFF_THE_METAL, abs(face * angle - _OFF_THE_METAL), look)
             direct, first, _, second, _ = _edge_parts(angle, look)
             exact = wedge_diffraction(angle, look, *np.concatenate([1.0 / sides, sides], axis=1))
             one, two = (reflection(side, np.maximum(np.abs(np.sin(turn)), 1e-9)[:, None])

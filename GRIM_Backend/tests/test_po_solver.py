@@ -2303,6 +2303,17 @@ class PoSolver(BuildFiles):
         self.assertEqual((shown(), offered()), (([], "a"), False))
         click(1)
         self.assertEqual((shown(), offered()), ((["b"], "b"), True))
+        # Assembly gets no run that was not solved at the frequency that is plotted.
+        click(0, 0)
+        run, frequency = runs.current(), page.plot.at["frequencies"][1]
+        run.samples = dict(run.samples, frequencies=run.samples["frequencies"] + 1.0)
+        page.plot.show_runs(runs.plotted())
+        self.assertEqual((frequency.count(), run.name[-1], drawn(), offered()), (2, "b", {"b"}, True))
+        frequency.setCurrentIndex(0)
+        self.assertEqual((drawn(), offered()), ({"a"}, False))
+        frequency.setCurrentIndex(1)
+        self.assertEqual((drawn(), offered()), ({"b"}, True))
+        click(0, 0)
         # The arrow keys do the same.
         for key, wanted in ((Qt.Key.Key_Down, "c"), (Qt.Key.Key_Up, "b"), (Qt.Key.Key_PageUp, "a")):
             QTest.keyClick(table, key)
@@ -2535,6 +2546,10 @@ class PoSolver(BuildFiles):
         self.reuse(result)
         self.assertIn("box.stl was not found, ram.csv was not found", again.error.text())
         self.assertEqual(again._body_of(again.runs.current())["mesh"], "")
+        # Units that the tab does not know are asked for, and not taken for the ones chosen last.
+        again.runs.current().record["mesh_units"] = "yards"
+        again.runs.use_button.click()
+        self.assertIn("ram.csv was not found, choose the units of the mesh.", again.error.text())
         self.refused("Choose the surface mesh")
         # Any other file is refused, and changes nothing.
         data = Path(result).read_bytes()
