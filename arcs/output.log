@@ -1,0 +1,32 @@
+relative Bessel change 1.1102230246251565e-16
+air shell vs PEC HH 2.2431985656733526e-16
+air shell vs PEC VV 2.7195996852572945e-16
+change relative to bare core (dB) HH -95.64146295252576
+change relative to bare core (dB) VV -36.46042818070997
+arc-8-4-36 done
+chord-8-4-36 done
+arc-16-4-36 done
+chord-16-4-36 done
+arc-32-4-36 done
+chord-32-4-36 done
+arc-64-4-36 done
+chord-64-4-36 done
+arc-128-4-36 done
+chord-128-4-36 done
+arc-8-4-68 done
+chord-8-4-68 done
+arc-16-4-68 done
+chord-16-4-68 done
+arc-32-4-68 done
+chord-32-4-68 done
+arc-8-6-68 done
+chord-8-6-68 done
+arc-16-6-68 done
+chord-16-6-68 done
+arc-32-6-68 done
+chord-32-6-68 done
+arc-64-6-68 done
+chord-64-6-68 done
+isolation fault 1.0 {'dB': -1.5766754078160552e-11, 'peak_pct': 1.272712296563307e-09, 'angle': 0.0, 'actual': 4.414573955133137, 'reference': 4.414573955141151}
+isolation fault 1.02 {'dB': 0.1720034352226177, 'peak_pct': 1.9999999998152385, 'angle': 3.75, 'actual': 4.502865434235817, 'reference': 4.414573955141151}
+isolation fault 2.0 {'dB': 6.02059991326389, 'peak_pct': 99.99999999963771, 'angle': 3.75, 'actual': 8.829147910266308, 'reference': 4.414573955141151}
