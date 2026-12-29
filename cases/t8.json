@@ -1,0 +1,83 @@
+{
+ "f": 9.37,
+ "sheet": 376.730313668,
+ "t": 0.31491069042597,
+ "sheet_pct": 20,
+ "t_pct": 17,
+ "runs": [
+  {
+   "group": 0.0,
+   "law": "uniform",
+   "pearson": -0.00038315843657065987,
+   "predicted_uniform": 0.0,
+   "fractions": {
+    "-20": 0.423207,
+    "-16": 0.008763,
+    "-15": 0.0,
+    "-14.5": 0.0
+   }
+  },
+  {
+   "group": 0.0,
+   "law": "normal",
+   "pearson": 0.0003199315363647119,
+   "predicted_uniform": 0.0,
+   "fractions": {
+    "-20": 0.039735,
+    "-16": 2.1e-05,
+    "-15": 0.0,
+    "-14.5": 0.0
+   }
+  },
+  {
+   "group": 1.0,
+   "law": "uniform",
+   "pearson": 1.0,
+   "predicted_uniform": 1.0,
+   "fractions": {
+    "-20": 0.40208,
+    "-16": 0.055414,
+    "-15": 0.0,
+    "-14.5": 0.0
+   }
+  },
+  {
+   "group": 1.0,
+   "law": "normal",
+   "pearson": 1.0,
+   "predicted_uniform": 1.0,
+   "fractions": {
+    "-20": 0.070428,
+    "-16": 0.002036,
+    "-15": 0.0,
+    "-14.5": 0.0
+   }
+  },
+  {
+   "group": -0.6,
+   "law": "uniform",
+   "pearson": -0.582487841253134,
+   "predicted_uniform": -0.5819201041240697,
+   "fractions": {
+    "-20": 0.400892,
+    "-16": 0.026015,
+    "-15": 0.0,
+    "-14.5": 0.0
+   }
+  },
+  {
+   "group": -0.6,
+   "law": "normal",
+   "pearson": -0.5988465930058076,
+   "predicted_uniform": -0.5819201041240697,
+   "fractions": {
+    "-20": 0.052298,
+    "-16": 0.000438,
+    "-15": 0.0,
+    "-14.5": 0.0
+   }
+  }
+ ],
+ "rare": "sheet only, uniform +/-20%, fail iff R < .8004 eta. true p=.001, expected zero failures in .999^N runs",
+ "rare_db": -19.10416934630178
+}
