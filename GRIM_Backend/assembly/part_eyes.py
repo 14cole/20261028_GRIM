@@ -15,8 +15,9 @@ _PLAIN = "QToolButton { border: none; background: transparent; padding: 0px; min
 class PartEyes(QObject):
     """An eye in each row of the parts list, and one in the header for all features at once.
 
-    A part has the key ``(kind, name)``. One that the view does not draw has no eye. What is
-    hidden stays hidden when the vehicle is drawn again, until the part is gone.
+    A part has the key ``(kind, name)``. One that the view does not draw has no eye. That of a folder
+    is for all parts in it, and shut when none of them shows. What is hidden stays hidden when the
+    vehicle is drawn again, until the part is gone.
     """
 
     changed = Signal()
@@ -24,7 +25,7 @@ class PartEyes(QObject):
     def __init__(self, table, column):
         super().__init__(table)
         self._table, self._column = table, column
-        self._keys, self._labels, self._buttons = [], {}, {}
+        self._rows, self._buttons = [], []
         self._drawn, self._hidden = frozenset(), frozenset()
         self._ink, self._ink_shut = "#dbeafe", "#94a3b8"
         self._head = QTableWidgetItem()
@@ -46,8 +47,11 @@ class PartEyes(QObject):
             self.draw()
             self.changed.emit()
 
-    def toggle(self, key):
-        self.set_hidden(self._hidden ^ {key})
+    def toggle(self, *keys):
+        """Hide these parts, or show them if none of them shows."""
+
+        keys = frozenset(keys)
+        self.set_hidden(self._hidden - keys if keys & self._drawn <= self._hidden else self._hidden | keys)
 
     def toggle_features(self):
         """Show everything, or if nothing is hidden, hide all parts but the body."""
@@ -69,22 +73,23 @@ class PartEyes(QObject):
         self._ink, self._ink_shut = str(palette["text"]), str(palette["muted"])
         self.draw()
 
-    def fill(self, labels):
-        """Put an eye in each row, for parts in the order of ``labels``, a dict of key and label."""
+    def fill(self, rows, parts):
+        """Put an eye in each row; ``rows`` tell their label and the keys of the ``parts`` that they stand for."""
 
-        for button in self._buttons.values():
+        for button in self._buttons:
             button.hide()                       # Qt deletes a replaced one a little later
-        self._labels, self._keys, self._buttons = dict(labels), list(labels), {}
-        for row, key in enumerate(self._keys):
-            button = self._buttons[key] = QToolButton()
+        self._rows, self._buttons = list(rows), []
+        for row, (_label, keys) in enumerate(self._rows):
+            button = QToolButton()
+            self._buttons.append(button)
             button.setStyleSheet(_PLAIN)
             button.setIconSize(QSize(_SIZE, _SIZE))
             button.setFocusPolicy(Qt.FocusPolicy.TabFocus)
-            button.clicked.connect(lambda _on=False, key=key: self.toggle(key))
+            button.clicked.connect(lambda _on=False, keys=keys: self.toggle(*keys))
             self._table.setItem(row, self._column, QTableWidgetItem())
             self._table.setCellWidget(row, self._column, button)
         # Not told: a hidden part that was removed would show until the vehicle is drawn again.
-        self._hidden &= set(self._keys)
+        self._hidden &= set(parts)
         self.draw()
 
     def draw(self):
@@ -93,14 +98,16 @@ class PartEyes(QObject):
         ratio = self._table.devicePixelRatioF()
         picture = lambda color, shut: QIcon(_picture(_SIZE, ratio, lambda painter: _eye(painter, color, shut)))
         looks = {}
-        for row, (key, button) in enumerate(self._buttons.items()):
-            shut, drawn = key in self._hidden, key in self._drawn
-            color = "#ffffff" if row == self._table.currentRow() else self._ink_shut if shut else self._ink
+        marked = {index.row() for index in self._table.selectionModel().selectedRows()}
+        for row, ((label, keys), button) in enumerate(zip(self._rows, self._buttons)):
+            drawn = self._drawn.intersection(keys)
+            shut = bool(drawn) and drawn <= self._hidden
+            color = "#ffffff" if row in marked else self._ink_shut if shut else self._ink
             if (color, shut) not in looks:
                 looks[color, shut] = picture(color, shut)
-            button.setEnabled(drawn)
+            button.setEnabled(bool(drawn))
             button.setIcon(looks[color, shut] if drawn else QIcon())
-            button.setAccessibleName(f"{'Show' if shut else 'Hide'} {self._labels[key]}" if drawn else "")
+            button.setAccessibleName(f"{'Show' if shut else 'Hide'} {label}" if drawn else "")
             button.setToolTip("" if not drawn else "Show it in the 3-D view" if shut
                               else "Hide it in the 3-D view. It still counts in the vehicle.")
         some = bool(self._hidden & self._drawn)
