@@ -26,6 +26,6 @@ if 'rename' in which:
         print('in place' if in_place else 'copies into the same folder', said, {f.name: f.read_text() for f in sorted(folder.iterdir())})
 if 'bistatic' in which:
     from ghost_backend.twod import solver as s
-    lam = C0 / 1e9; box = np.array([(-.1, -.1), (.1, -.1), (.1, .1), (-.1, .1), (-.1, -.1)]) * lam; snap = snapshot([('2 -10 0 0 0', box, False)])
+    lam = C0 / 1e9; box = np.array([(-.1, -.1), (-.1, .1), (.1, .1), (.1, -.1), (-.1, -.1)]) * lam; snap = snapshot([('2 -10 0 0 0', box, False)])
     one = s.solve_monostatic_rcs_2d(snap, [1.], [0., 30.], geometry_units='meters'); two = s.solve_bistatic_rcs_2d(snap, [1.], [0.], [0., 30.], geometry_units='meters')
     print('segments in the notes of a result, monostatic and bistatic:', [r.get('metadata', {}).get('segment_count', r.get('segment_count')) for r in (one, two)])
