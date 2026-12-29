@@ -296,6 +296,13 @@ def join_payloads(
             "cannot concatenate a mixture of raw solver fields and "
             "magnitude/phase-only datasets"
         )
+    from ghost_backend.assembly.fields import shared_phase_center
+
+    try:
+        moved = shared_phase_center(
+            [(Path(label).name, payload) for label, payload in zip(labels, payloads)], "join", "the joined file")
+    except ValueError as exc:
+        raise CemToolError(str(exc)) from exc
     _critical_metadata_equal(payloads, labels)
     # Native complex inputs already own one coherent field. Concatenate that
     # field directly instead of expanding four compatibility components.
@@ -392,6 +399,7 @@ def join_payloads(
         + ", ".join(Path(label).name for label in labels)
     )
     result = _merge_metadata(payloads, shape, history)
+    result.update(moved)
     result.update(axes)
     result.update(merged_arrays)
     if compact:

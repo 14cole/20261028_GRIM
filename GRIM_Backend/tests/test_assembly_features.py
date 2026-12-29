@@ -1745,6 +1745,44 @@ class MovedOrigin(BuildFiles):
                         (ValueError, grim_native.CemToolError), said):
                     subtract(one, other)
 
+    def test_only_responses_with_one_origin_are_joined(self):
+        """In GHOST's CEM Tools: half of the band would be off by up to four times the usual level."""
+        angles, bands = np.arange(0.0, 181.0, 1.0), {"low": np.array([8.0, 9.0]), "high": np.array([10.0, 11.0, 12.0])}
+        for name, frequencies in {**bands, "whole": np.concatenate(list(bands.values()))}.items():
+            tm, te = plate_strip(0.06, angles, frequencies)
+            write_line_response(self.dir / f"{name}.grim", angles, frequencies, tm, 0.4 * te)
+            self.moved(f"{name}.grim", f"{name}_moved.grim", 0.02, 0.01)
+            self.moved(f"{name}.grim", f"{name}_half.grim", 0.02)
+            self.moved(f"{name}_half.grim", f"{name}_in_two.grim", y=0.01)
+            RcsGrid.load(str(self.dir / f"{name}_moved.grim")).shift_azimuth(30.0).save(
+                str(self.dir / f"{name}_turned.grim"))
+            for part in ("", "_moved"):
+                self.rewrite(self.dir / f"{name}{part}.grim", f"{name}{part}_silent.grim",
+                             lambda payload: payload.pop("phase_reference"))
+
+        def join(*names, axis="frequencies"):
+            paths = [self.dir / f"{name}.grim" for name in names]
+            return grim_native.join_payloads([grim_native.load_grim(path) for path in paths], axis=axis,
+                                             labels=[str(path) for path in paths])
+
+        for names, whole, by in ((("low", "high"), "whole", 0.0), (("low_silent", "high_silent"), "whole", 0.0),
+                                 (("low_moved", "high_moved"), "whole_moved", (0.02, 0.01, 0.0)),
+                                 (("low_moved", "high_in_two"), "whole_moved", (0.02, 0.01, 0.0)),
+                                 (("low_moved_silent", "high_moved_silent"), "whole_moved", (0.02, 0.01, 0.0))):
+            with self.subTest(names):
+                made = join(*names)
+                np.testing.assert_allclose(amplitude(made), amplitude(load(self.dir / f"{whole}.grim")), atol=1e-9)
+                np.testing.assert_allclose(fields.phase_center_move(made)[1], by, atol=1e-12)
+        for names, said in ((("low", "high_moved"), r"^high_moved.grim was moved by \(0.787402, 0.393701, 0\) inches with "
+                             "Phase Center and low.grim was not, so they have different origins. Move both alike, or join "
+                             "them first and then move the joined file.$"),
+                            (("low_silent", "high_moved_silent"), "high_moved_silent.grim was moved by .* and low_silent"),
+                            (("low_moved", "high_half"), "low_moved.grim was moved by .* and high_half.grim was moved by"),
+                            (("low_turned", "high_turned"), "its angles were changed after that.* Join them as they were "
+                             "before the move, and then move the joined file.$")):
+            with self.subTest(names), self.assertRaisesRegex(grim_native.CemToolError, said):
+                join(*names)
+
     def test_other_notes_are_still_refused(self):
         self.body("body.grim", np.arange(0.0, 360.0, 30.0))
         for note in ("azimuth and elevation swapped", "moved by (0, 0) m in body axes", "moved by hand",
