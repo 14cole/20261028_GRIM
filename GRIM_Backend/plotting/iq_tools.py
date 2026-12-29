@@ -11,6 +11,7 @@ from dataclasses import replace
 import numpy as np
 
 from GRIM_Backend.datasets.constants import C0
+from GRIM_Backend.datasets.metadata import canonical_time_convention
 from GRIM_Backend.plotting.engineering_tools import aligned_cuts, phase_trace
 from GRIM_Backend.plotting.modes.common import convert_axis_values
 
@@ -214,7 +215,7 @@ def compare_iq(left, right, *, scaling="native", common_peak=None, floor_db=-60.
         result[name] = row
     notes = list(dict.fromkeys(list(left.notes) + list(right.notes)))
     notes.append("A - B is a complex field difference; phase-reference differences contribute to it.")
-    if left.time_convention != right.time_convention:
+    if canonical_time_convention(left.time_convention) != canonical_time_convention(right.time_convention):
         notes.append("Time-convention declarations differ; fields are shown as stored without conjugation.")
     compared = _selected(a.x, region) & _finite(a.field) & _finite(b.field)
     return {**result, "common_count": len(ia), "compared_count": int(np.count_nonzero(compared)),

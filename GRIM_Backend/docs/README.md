@@ -1242,8 +1242,10 @@ of all added parts together is `4π|ΔF|²`; it is not the dB difference between
 and body, which **Show the change from the body alone** draws instead. Saved results
 can be added for comparison. Use the plot toolbar to save a figure.
 
-Opposite declared time conventions (`exp(+jωt)` vs `exp(-jωt)`) stop a coherent sum
-or subtraction.
+Opposite declared time conventions (`exp(+jωt)` vs `exp(-jωt)`) stop a coherent sum,
+subtraction, or division. The convention counts in `time_convention`, `phase_reference`
+and `amplitude_convention`, with `i` or `j`, `ω` or `2πf`, and `exp(...)` or `e^{...}`.
+All tools read it the same way.
 
 GHOST 2-D `amplitude_version` is provenance, not an eligibility requirement.
 Subtraction uses the supplied complex samples even with mixed or absent
@@ -1741,7 +1743,7 @@ calibration, or exact reference with no known nonzero complex sample
 (magnitude-only data) is refused. Incompatible axes, units,
 quantities, or an explicit opposite phase sign (time convention, or a positive
 two-way range phase declared through `range_phase_convention`/`phase_law`)
-still fail. The calculation runs in GRIM's dataset
+still fail, and so does a `time_convention` that GRIM does not recognize. The calculation runs in GRIM's dataset
 worker so large sweeps do not block the GUI, and GRIM will not close while it is
 active. Selecting the measured and exact roles expresses the calibration intent.
 Unavailable acquisition or phase-center metadata is recorded as assumed rather

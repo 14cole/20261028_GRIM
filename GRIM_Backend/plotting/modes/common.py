@@ -508,7 +508,7 @@ def _declared_coherent_metadata(dataset, key: str) -> str:
             return f"<unusable {key} declaration>"
         if evidence.status in {"conflicting", "malformed"}:
             return f"<unusable {key} declaration>"
-    declared_getter = getattr(dataset, "_declared_scalar_metadata", None)
+    declared_getter = getattr(dataset, "_declared_convention", None)
     if callable(declared_getter):
         try:
             raw = declared_getter(key)
