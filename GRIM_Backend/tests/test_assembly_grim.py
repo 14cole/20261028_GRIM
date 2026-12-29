@@ -580,6 +580,26 @@ class SavedVehicles(BuildFiles):
                 self.assertRaisesRegex(OSError, "No space"):
             copy_with_files(twice, self.dir / "third", "study")
         self.assertFalse((self.dir / "third").exists())
+        # What another program puts there in the meantime is not the copy's to remove or to write over.
+        for before in (False, True):
+            folder = self.dir / f"shared {before}"
+            if before:
+                folder.mkdir()
+
+            def meanwhile(*_args, **_options):
+                (folder / "Body" / "other.txt").write_text("other")
+                raise OSError("No space")
+
+            with mock.patch("GRIM_Backend.assembly.vehicle_copy.save_vehicle", side_effect=meanwhile), \
+                    self.assertRaisesRegex(OSError, "No space"):
+                copy_with_files(twice, folder, "study")
+            self.assertEqual(listed(folder), {"Body/other.txt"})
+        with mock.patch("GRIM_Backend.assembly.vehicle_copy.is_there", side_effect=lambda path: (
+                (self.dir / "late" / "Body").mkdir(exist_ok=True),
+                (self.dir / "late" / "Body" / "rocket.grim").write_text("other"))[1] > 0), \
+                self.assertRaisesRegex(ValueError, "rocket.grim is in late already. Give the new folder another name."):
+            copy_with_files(twice, self.dir / "late", "study")
+        self.assertEqual((self.dir / "late" / "Body" / "rocket.grim").read_text(), "other")
 
     def test_folders_get_names_that_windows_allows(self):
         for name, now in (("Size 1/4", "Size 1-4"), ("Upper lines", "Upper lines"), ("con", "con_"), ("LPT1.x", "LPT1_.x"),

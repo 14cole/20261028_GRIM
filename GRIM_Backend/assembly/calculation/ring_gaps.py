@@ -20,7 +20,9 @@ import numpy as np
 
 # Outlines count as different where they lie this share of the body's size apart.
 _SAME_OUTLINE = 2.0e-5
-_SHALLOW = 0.1      # of the deepest gap: a curve drawn with other points is no gap
+# A curve drawn with other points is no gap: it is less deep than this share of the deepest gap,
+# and has no corner as sharp as this.
+_SHALLOW, _CORNER = 0.1, np.cos(np.deg2rad(45.0))
 _SAME_LOOK_DEG = 1.0e-5
 _AROUND = 36        # places around the body at which a gap is compared with its skin
 
@@ -59,6 +61,15 @@ def _places(outline, step):
     return np.concatenate([*pieces, outline[-1:]])
 
 
+def _corners(outline, points):
+    """Which of the ``_places`` of an outline are corners of it."""
+
+    way = np.diff(outline, axis=0)
+    way = way / np.linalg.norm(way, axis=1)[:, None]
+    sharp = outline[1:-1][np.sum(way[:-1] * way[1:], axis=1) < _CORNER]
+    return np.isin(points @ [1.0, 1.0j], sharp @ [1.0, 1.0j])
+
+
 def gap_places(with_gap, without_gap):
     """Where the outline with the gap leaves the other one.
 
@@ -69,15 +80,17 @@ def gap_places(with_gap, without_gap):
     size = float(np.max(np.ptp(np.concatenate([with_gap, without_gap]), axis=0)))
     points = _places(with_gap, size / 4000.0)
     away = _distance(without_gap, points)
+    corner = _corners(with_gap, points)
     apart = np.concatenate([[False], away > _SAME_OUTLINE * size, [False]])
     changes = np.flatnonzero(np.diff(apart.astype(int)))
     found = []
     for first, last in zip(changes[::2], changes[1::2]):
         edges = points[[max(first - 1, 0), min(last, len(points) - 1)]]
         deepest = first + int(np.argmax(away[first:last]))
-        found.append({"edges": edges, "deepest": points[deepest], "depth": float(away[deepest])})
-    most = max((gap["depth"] for gap in found), default=0.0)
-    return [gap for gap in found if gap["depth"] >= _SHALLOW * most]
+        found.append(({"edges": edges, "deepest": points[deepest], "depth": float(away[deepest])},
+                      corner[first:last].any()))
+    most = max((gap["depth"] for gap, _sharp in found), default=0.0)
+    return [gap for gap, sharp in found if sharp or gap["depth"] >= _SHALLOW * most]
 
 
 def _around(places):
@@ -128,7 +141,7 @@ class RingGap:
                 body = _pick_body(bodies, frequency_ghz)
             except ValueError:
                 raise ValueError(
-                    f"Gap {self.name!r}: {label} was not solved at {frequency_ghz:g} GHz. Solve both "
+                    f"Gap {self.name!r}: {label} was not solved at {frequency_ghz:.10g} GHz. Solve both "
                     "round bodies at the frequencies of the vehicle's body.") from None
             angles = np.asarray(body["theta_deg"], float)
             after = np.clip(np.searchsorted(angles, looks), 0, len(angles) - 1)
