@@ -10,7 +10,8 @@ close it comes.
    Compare the size that the tab shows, because mesh files do not say their units.
    For a rocket or a missile, check **Solve the round body with GHOST** (see
    [Round body with GHOST](#round-body-with-ghost)).
-2. **Material**: bare metal, one coating, or a material for each block of the mesh.
+2. **Material**: bare metal, one coating, or a material for each block of the mesh. You can drop a
+   material file on a block.
 3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
    Dots around the shape show from where the radar looks, one for each azimuth at each elevation.
 4. **Result**: a name is proposed from the mesh and its materials, such as `body_po_nose_ram` with the
@@ -48,6 +49,11 @@ arrow keys. Check others to plot them with it, up to five at a time. With severa
 own color, and the plot shows VV. Choose **VV and HH** above it to see both. A run that you check is
 shown at a frequency and elevation that it was solved at. Those that were not solved there are left
 out, and a line above the plot says so.
+
+Turn the wheel over the plot to zoom in on what is under the pointer, and drag to move it. The zoom
+stays when you plot another run or choose another frequency, so that you can compare them. Double-click
+to see the whole plot again. The deepest nulls are below its lower end at first: zoom out, or drag the
+plot up, to see them.
 
 The run that you clicked last is marked, and the buttons are for that one. A click on a run that waits
 or goes on only marks it, and the plot stays. Assembly gets a run only if the plot shows it: when the
@@ -186,8 +192,15 @@ red, flip it.
 Each line reads **name: material**. A mesh without blocks has one, **Whole body**. A mesh with two
 blocks or more has one for each block. Choose the material beside the name: **Metal (PEC)**, or
 **Material file…** for a coating. A file that you chose for one block is offered for the others.
+The first files are looked for beside the mesh, the next ones where the last one was.
 Click a name to outline that block in the view, or click the block to find its line. Rest the
 pointer on a name to see its share of the skin.
+
+**All blocks**, above the lines, gives every block the same material at once. It reads **Mixed** while
+they have different ones.
+
+You can also drop a material file on a line, or on the block itself in the view. While you drag it, the
+block that would take it is outlined. Drop it on **All blocks** to coat the whole body.
 
 The view shows each material in its own color, so blocks of the same material look the same. A
 material keeps its color when you change the others. Click the colored square to pick another one,

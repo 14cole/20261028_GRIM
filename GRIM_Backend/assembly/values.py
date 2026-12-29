@@ -1,4 +1,4 @@
-"""Shared Qt-free form values and loaded Assembly recipe records."""
+"""Shared Qt-free form values, and what is read from the file of a vehicle."""
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -9,6 +9,8 @@ import math
 import os
 from typing import Any, Mapping
 import zipfile
+
+from .folders import PartFolders
 
 
 MIRROR_AXES = ("x", "y", "z")
@@ -236,6 +238,7 @@ class FeatureAssemblyValues:
     # {dataset_id: record} of the CSV that the points of a part came from; see normalize_point_sources.
     point_sources: dict[str, dict[str, Any]] = field(default_factory=dict)
     line_sources: dict[str, dict[str, Any]] = field(default_factory=dict)
+    folders: PartFolders = field(default_factory=PartFolders)       # those of the parts list
     # Spatial feature-definition state. These stable CSV IDs are independent
     # from both preview visibility and whole-response dataset arithmetic.
     excluded_point_placement_ids: set[str] = field(default_factory=set)
@@ -243,10 +246,10 @@ class FeatureAssemblyValues:
 
 @dataclass(frozen=True)
 class LoadedFeatureAssemblyRecipe:
-    """One validated recipe plus non-fatal source-integrity observations."""
+    """One vehicle as it was saved, and what became of its files since."""
 
     path: Path
-    name: str
-    variant: str
     values: FeatureAssemblyValues
-    source_warnings: tuple[str, ...] = ()
+    source_warnings: tuple[str, ...] = ()       # in words: files that are gone or have changed
+    changed_files: tuple[str, ...] = ()         # the names of those that have changed
+    result_is_current: bool = False             # its result is there, and was built from the vehicle as it is

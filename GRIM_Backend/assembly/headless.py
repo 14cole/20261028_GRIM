@@ -1,10 +1,9 @@
-"""Run a saved Assembly recipe, or put a vehicle together in a script, without Qt.
+"""Build a saved vehicle, or put one together in a script, without Qt.
 
-The Assembly tab already separates its state from its widgets: recipes,
-``FeatureAssemblyValues`` and ``FeatureAssemblyFormModel`` are Qt-free, and the
-panel's load path only copies recipe values into controls.  This module is the
-missing entry point, so a combined platform can be built from a recipe by a
-script, a batch sweep or CI with the same validation the tab performs.
+The Assembly tab already separates its state from its widgets:
+``FeatureAssemblyValues`` and ``FeatureAssemblyFormModel`` are Qt-free, and opening
+a vehicle in the tab only copies its values into controls. This module is the entry
+point for a script, a batch sweep or CI, with the same checks as in the tab.
 
 The operator review gate is preserved rather than bypassed.  A plan that the
 tab would make an operator acknowledge is refused here too unless
@@ -20,7 +19,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import sys
 import tempfile
 from dataclasses import dataclass, replace
@@ -42,7 +40,9 @@ from GRIM_Backend.assembly.model import (
 )
 from GRIM_Backend.assembly.gaps import response_traits
 from GRIM_Backend.assembly.pieces import piece_name
-from GRIM_Backend.assembly.recipe import read_feature_assembly_recipe, write_feature_assembly_recipe
+from GRIM_Backend.assembly.recipe import (
+    as_before_on_failure, built_vehicle, read_feature_assembly_recipe, save_vehicle, saved_files, vehicle_name,
+)
 from GRIM_Backend.assembly.values import MIRROR_AXES, FeatureAssemblyValues, normalize_response_settings
 from GRIM_Backend.assembly.vehicle_builder import VehicleBuilderMixin
 from GRIM_Backend.geometry.surface import is_surface_file
@@ -50,11 +50,9 @@ from GRIM_Backend.geometry.surface import is_surface_file
 
 @dataclass(frozen=True)
 class PreparedRecipe:
-    """One validated recipe, ready to publish or report on."""
+    """One checked vehicle, ready to build or report on."""
 
     recipe_path: Path
-    name: str
-    variant: str
     model: FeatureAssemblyFormModel
     service: Any
     plan: Any
@@ -93,7 +91,7 @@ def prepare_recipe(
     cancel_check: Callable[[], bool] | None = None,
     progress_callback: Callable[[int, int, str], None] | None = None,
 ) -> PreparedRecipe:
-    """Load, validate and authoritatively prepare one recipe. Publishes nothing."""
+    """Read a saved vehicle and check it in full. Writes nothing."""
 
     loaded = read_feature_assembly_recipe(recipe_path)
     model = FeatureAssemblyFormModel(loaded.values)
@@ -101,14 +99,14 @@ def prepare_recipe(
         load_service(backend_path) if service is None else service
     )
     if loaded.values.point_locations_csv or loaded.values.line_locations_csv:
-        # The tab reads the placement CSVs when it loads a recipe.
+        # The tab reads the placement CSVs when it opens a vehicle.
         model.discover_dataset_ids(adapter)
     model.validate()
     output = _normalized_grim_output_path(model.values.output_grim, base_dir=model.values.base_dir)
     if (other := _vehicle_that_owns_the_parts(output)) is not None:
         raise ValueError(
             f"{_features_only_grim_output_path(output).name} holds the parts of {other.name}, and this build "
-            f"would replace them. Give {output.name} another name in the recipe."
+            f"would replace them. Give {output.name} another name in the vehicle."
         )
     plan = model.prepare_preview(
         adapter,
@@ -132,8 +130,6 @@ def prepare_recipe(
     )
     return PreparedRecipe(
         recipe_path=Path(loaded.path),
-        name=str(loaded.name),
-        variant=str(loaded.variant),
         model=model,
         service=adapter,
         plan=plan,
@@ -155,7 +151,7 @@ def run_recipe(
     cancel_check: Callable[[], bool] | None = None,
     progress_callback: Callable[[int, int, str], None] | None = None,
 ) -> Any:
-    """Prepare and publish one recipe, returning the build dispatch."""
+    """Check and build a saved vehicle, returning the build dispatch."""
 
     prepared = prepare_recipe(
         recipe_path,
@@ -189,6 +185,7 @@ class _Parts(VehicleBuilderMixin):
     def __init__(self, values, service, folder):
         self.model, self._service = FeatureAssemblyFormModel(values), service
         self._draft_path, self._selected_part, self.said = Path(folder) / "draft", ("body", ""), ""
+        self.folder = ()                # of the parts list, for the part that is added next
 
     def _ensure_vehicle_editable(self):
         pass
@@ -200,6 +197,9 @@ class _Parts(VehicleBuilderMixin):
 
     def show_part(self, kind, name=""):
         self._selected_part = kind, name
+
+    def _folder_for_new(self):
+        return self.folder
 
     def _announce(self, text):
         self.said = text
@@ -217,15 +217,13 @@ class Vehicle:
     from GHOST needs none. Other settings of the tab are in ``values``.
     """
 
-    def __init__(self, response, mesh="", *, units="inches", mesh_units="", flip_normals=False, shadow=True,
-                 name="Vehicle feature assembly", variant="Baseline"):
+    def __init__(self, response, mesh="", *, units="inches", mesh_units="", flip_normals=False, shadow=True):
         for unit in (units, mesh_units or units):
             if unit not in (known := [each for _label, each in UNIT_CHOICES]):
                 raise ValueError(f"Units are {', '.join(known)}, not {unit!r}.")
         if is_surface_file(response):
             raise ValueError(f"{Path(response).name} is a mesh. The response of the body comes first, then its mesh: "
                              f"Vehicle(\"body.grim\", \"{Path(response).name}\").")
-        self.name, self.variant = name, variant
         self._drafts = tempfile.TemporaryDirectory(prefix="grim_vehicle_")
         values = FeatureAssemblyValues(
             base_grim=self._file(response), surface_mesh=self._file(mesh), coordinate_units=units,
@@ -241,17 +239,19 @@ class Vehicle:
         return self._parts.model.values
 
     def add_3d_part(self, response, points_csv="", *, name="", mirror=False, onto_surface=False,
-                    stand_up=False) -> str:
+                    stand_up=False, folder="") -> str:
         """Add a 3-D part: a copy at each point of the CSV. Without a CSV it stays where it was solved.
 
         ``mirror`` is "x", "y" or "z", the axis across which to add the other side. ``stand_up`` turns a
-        round part that GHOST solved lying on its side, see **Stand it up** in the tab. Returns what was
-        added, in words.
+        round part that GHOST solved lying on its side, see **Stand it up** in the tab. ``folder`` is the
+        one of the parts list, such as "Fasteners", or ("Fasteners", "Size one") for one in another.
+        Returns what was added, in words.
         """
 
         if not points_csv and (mirror or onto_surface or stand_up):
             raise ValueError("Without a CSV of points the part stays where it was solved. mirror, onto_surface and "
                              "stand_up are for copies at points.")
+        self._parts.folder = self._folder(folder)
         self._parts.add_part(dict(
             response=self._file(response), points_csv=self._file(points_csv), without_gap="", mirror=self._axis(mirror),
             name=name or piece_name(response), onto_surface=onto_surface, stand_up=stand_up))
@@ -260,26 +260,31 @@ class Vehicle:
             " GHOST solved this part lying on its side. With stand_up=True it is stood up." if lies else "")
 
     def add_line(self, response, points_csv, *, name="", without_gap="", mirror=False, flip_drawing=False,
-                 correct_slant=False, onto_surface=False) -> str:
+                 correct_slant=False, onto_surface=False, folder="") -> str:
         """Add a line expansion: a 2-D response along the lines of a CSV. Returns what was added, in words.
 
         ``response`` is the difference, or with ``without_gap`` the first of the two that GRIM subtracts.
-        ``correct_slant`` is **Bare metal: correct slanted looks**.
+        ``correct_slant`` is **Bare metal: correct slanted looks**, and ``folder`` as for a 3-D part.
         """
 
+        self._parts.folder = self._folder(folder)
         self._parts.add_line(dict(
             response=self._file(response), points_csv=self._file(points_csv), without_gap=self._file(without_gap),
             name=name or Path(points_csv).stem.replace("_", " "), mirror=self._axis(mirror), flip_drawing=flip_drawing,
-            onto_surface=onto_surface))
-        said = self._parts.said
-        self._parts._change_part_settings("line", slant_correction=correct_slant)
-        return said
+            slant_correction=correct_slant, onto_surface=onto_surface))
+        self._parts._change_part_settings("line")       # so that all of them are there to be changed in values
+        return self._parts.said
 
     @staticmethod
     def _axis(mirror):
         if mirror and mirror not in MIRROR_AXES:
             raise ValueError(f'mirror is "x", "y" or "z", the axis to mirror across, not {mirror!r}.')
         return mirror or False
+
+    @staticmethod
+    def _folder(folder) -> tuple[str, ...]:
+        names = (folder,) if isinstance(folder, str) else tuple(folder)
+        return tuple(name.strip() for name in names if name.strip())
 
     @staticmethod
     def _file(path) -> str:
@@ -294,15 +299,11 @@ class Vehicle:
         """Save the vehicle as a file that **File → Open** in the tab, or ``run`` here, reads."""
 
         target = Path(path).expanduser().resolve()
-        stem = target.name.removesuffix(".json").removesuffix(".assembly")
-        values = replace(self.values, output_grim=str(
-            Path(output).expanduser().resolve() if output else target.with_name(stem + ".grim")))
-        for kind in ("point", "line"):
-            if source := getattr(values, f"{kind}_locations_csv"):
-                copy = target.with_name(f"{stem}.assembly.{kind}s.csv")
-                shutil.copyfile(source, copy)
-                setattr(values, f"{kind}_locations_csv", str(copy))
-        return write_feature_assembly_recipe(values, target, name=self.name, variant=self.variant)
+        output = Path(output).expanduser().resolve() if output else target.with_name(vehicle_name(target) + ".grim")
+        return self._save(target, output)
+
+    def _save(self, target, output, *, built=False) -> Path:
+        return save_vehicle(replace(self.values, output_grim=str(output)), target, built=built)
 
     def build(self, output, **options) -> Any:
         """Build the vehicle into ``output`` and save it beside that as ``.assembly.json``.
@@ -313,22 +314,15 @@ class Vehicle:
 
         output = Path(output).expanduser().resolve()
         output = output if output.suffix.lower() == ".grim" else output.with_name(output.name + ".grim")
-        files = [output.with_suffix(f".assembly.{end}") for end in ("json", "points.csv", "lines.csv")]
-        earlier = [file.read_bytes() if file.is_file() else None for file in files]
-        try:
-            return run_recipe(self.save(files[0], output=output), **options)
-        except BaseException:
-            for file, content in zip(files, earlier):
-                if content is not None:
-                    file.write_bytes(content)
-                elif file.is_file():
-                    file.unlink()
-            raise
+        files = saved_files(built_vehicle(output))
+        with as_before_on_failure(files.values()):
+            dispatch = run_recipe(self._save(files["vehicle"], output), **options)
+            self._save(files["vehicle"], output, built=True)        # now the result is that of this vehicle
+            return dispatch
 
 
 def _emit(prepared: PreparedRecipe, *, stream=None) -> None:
-    print(f"recipe   : {prepared.recipe_path}", file=stream)
-    print(f"name     : {prepared.name} / {prepared.variant}", file=stream)
+    print(f"vehicle  : {prepared.recipe_path}", file=stream)
     print(f"output   : {prepared.model.values.output_grim}", file=stream)
     print(f"plan     : {prepared.plan_sha256 or '(unreported)'}", file=stream)
     workload = prepared.workload_text.strip()
@@ -385,12 +379,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     check = sub.add_parser(
         "validate",
-        help="Load, validate and prepare a recipe without publishing anything.",
+        help="Check a saved vehicle without building it.",
     )
-    check.add_argument("recipe", help="Path to a saved .json Assembly recipe.")
+    check.add_argument("vehicle", help="Path to a saved vehicle (.assembly.json).")
 
-    run = sub.add_parser("run", help="Validate, then publish the combined platform.")
-    run.add_argument("recipe", help="Path to a saved .json Assembly recipe.")
+    run = sub.add_parser("run", help="Check a saved vehicle, then build it.")
+    run.add_argument("vehicle", help="Path to a saved vehicle (.assembly.json).")
     run.add_argument(
         "--acknowledge-warnings", action="store_true",
         help="Accept plan warnings the Assembly tab would gate on an operator review.",
@@ -407,15 +401,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     progress = _progress_printer(args.quiet)
     try:
         prepared = prepare_recipe(
-            args.recipe, backend_path=args.backend, progress_callback=progress
+            args.vehicle, backend_path=args.backend, progress_callback=progress
         )
         _finish_progress(args.quiet)
         if args.command == "validate":
             if args.json:
                 print(json.dumps({
-                    "recipe": str(prepared.recipe_path),
-                    "name": prepared.name,
-                    "variant": prepared.variant,
+                    "vehicle": str(prepared.recipe_path),
                     "output_grim": str(prepared.model.values.output_grim),
                     "plan_sha256": prepared.plan_sha256,
                     "source_warnings": list(prepared.source_warnings),
@@ -445,7 +437,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         _finish_progress(args.quiet)
         if args.json:
             print(json.dumps({
-                "recipe": str(prepared.recipe_path),
+                "vehicle": str(prepared.recipe_path),
                 "output_path": str(dispatch.output_path),
                 "features_only_output_path": str(dispatch.features_only_output_path),
                 "features_only_output_published": bool(

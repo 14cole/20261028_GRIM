@@ -23,15 +23,14 @@ class Summaries(unittest.TestCase):
                                    _widest_band=ImpedanceGui._widest_band)
         self.metrics = compute_angle_metrics_many(FREQUENCIES, 0.0, LAYERS, 'te')
         grid = {key: [[value] for value in values] for key, values in self.metrics.items()}
-        self.grid = dict(grid, freq_ghz=FREQUENCIES, angle_deg=[0.0], thickness_in=[0.07])
+        self.grid = dict(grid, freq_ghz=FREQUENCIES, angle_deg=[0.0])
         self.widest = band_metrics(FREQUENCIES, grid['metal_loss_db'], -10.0)[0].widest_ghz
         self.assertGreater(self.widest, 1.0)
         self.assertNotEqual(self.widest, round(self.widest))  # interpolated, not a whole step
 
     def test_bandwidth_matches_the_results_panel(self):
         texts = (ImpedanceGui._summarize_frequency_run(self.gui, FREQUENCIES, LAYERS, 'te', False, 'pec'),
-                 ImpedanceGui._summarize_angle_run(self.gui, self.grid, 'te', False),
-                 ImpedanceGui._summarize_thickness_run(self.gui, self.grid, 'te', 0.0, False))
+                 ImpedanceGui._summarize_angle_run(self.gui, self.grid, 'te', False))
         for text in texts:
             self.assertIn(f'{self.widest:.3f} GHz', text)
 

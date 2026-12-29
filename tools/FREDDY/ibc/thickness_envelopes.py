@@ -15,13 +15,15 @@ import numpy as np
 
 from .compute import (make_frequency_sweep, make_sweep, layer_material_label, INCH_TO_M,
                       compute_angle_metrics_many)
-from .tolerance_config import ENVELOPE_MODE, StopToleranceAnalysis
-from .tolerance_analysis import (PreparedStudy, effective_material_hash,
-                                  requirement_margin, REQUIREMENT_TOL_DB)
+from .tolerance_config import StopToleranceAnalysis
+from .tolerance_analysis import PreparedStudy, effective_material_hash
+from .requirements import REQUIREMENT_TOL_DB, requirement_margin
 from .inverse_grid import DesignGrid, NumericChoices
 from .inverse_kernel import InverseGridKernel
 from .sweep_admission import sweep_count, validate_grid
 
+SETUP_DEFAULTS = dict(f_start='8', f_stop='12', f_step='0.1', a_start='0', a_stop='30',
+                      a_step='10', polarization='Both', target='-10')
 MAX_COMBINATIONS = 250_000
 MAX_EVALUATED_POINTS = 50_000_000
 
@@ -38,8 +40,10 @@ def axis_counts(setup):
     return counts
 
 
-def validate_envelope_setup(state):
-    if state['mode'] != ENVELOPE_MODE: raise ValueError('Choose Thickness tolerance envelopes.')
+def validate_setup(raw):
+    """The eight study fields as text; a missing field takes its default."""
+    if not isinstance(raw, dict): raise ValueError('Thickness setup must be an object.')
+    state={k:str(raw.get(k,v)) for k,v in SETUP_DEFAULTS.items()}
     try:
         target=float(state['target'])
     except (TypeError,ValueError): raise ValueError('Enter a numeric reflection target.') from None
@@ -82,7 +86,7 @@ def nominal_index(axis, nominal):
 
 
 def envelope_workload(configs,setup, *, retain_layer_metrics=False):
-    validate_envelope_setup(setup)
+    setup=validate_setup(setup)
     bulk,axes=thickness_axes(configs)
     nf,na=axis_counts(setup);npoles=2 if setup['polarization']=='Both' else 1
     joint=math.prod(axis.count for axis in axes)
@@ -112,7 +116,6 @@ def envelope_workload(configs,setup, *, retain_layer_metrics=False):
 
 def run_thickness_envelopes(layers,configs,setup,*,stop_requested=lambda:False,progress=lambda *_:None,
                             retain_layer_metrics=False):
-    from .tolerance_config import validate_setup
     from .io import layer_config_to_dict
     setup=validate_setup(setup)
     work=envelope_workload(configs,setup,retain_layer_metrics=retain_layer_metrics)
@@ -271,7 +274,7 @@ def run_thickness_envelopes(layers,configs,setup,*,stop_requested=lambda:False,p
     digest=hashlib.sha256()
     for name in ('thickness_envelopes.py','inverse_grid.py','inverse_kernel.py','tolerance_analysis.py','tolerance_config.py','compute.py','requirements.py'):
         digest.update(Path(__file__).with_name(name).read_bytes())
-    return dict(kind='thickness_envelopes',setup=dict(setup),layers=captured_layers,
+    return dict(kind='thickness_envelopes',setup=setup,layers=captured_layers,
                 frequencies_ghz=freqs,angles_deg=angles,polarizations=pols,target_db=target,
                 nominal_reflection_db=nominal,panels=panels,
                 evaluated=done,workload=work,source_identity=source_identity,
@@ -298,11 +301,11 @@ def case_thicknesses(result,panel,case_index):
 def export_envelope_csv(path,result,polarization=None):
     import csv
     import json
-    from .io import _atomic_text_file
+    from .io import _atomic_text_file, report_row
     if result.get('kind')!='thickness_envelopes': raise ValueError('Run thickness envelopes before exporting curves.')
     if polarization is not None and polarization.upper() not in [p.upper() for p in result['polarizations']]:
         raise ValueError('That polarization was not analyzed in this study.')
-    with _atomic_text_file(path, newline='') as stream:
+    with _atomic_text_file(path, newline='', encoding='utf-8-sig') as stream:  # the mark lets Excel read ε and μ
         writer=csv.writer(stream)
         writer.writerow(['case','layer_index_1based','polarization','incidence_deg','frequency_ghz',
                          'nominal_reflection_db','minimum_reflection_db','maximum_reflection_db','thickness_combinations',
@@ -314,10 +317,10 @@ def export_envelope_csv(path,result,polarization=None):
                 for ai,angle in enumerate(result['angles_deg']):
                     for fi,freq in enumerate(result['frequencies_ghz']):
                         low=int(panel['min_case_index'][pi,ai,fi]); high=int(panel['max_case_index'][pi,ai,fi])
-                        writer.writerow([panel['label'],'' if panel['layer_index'] is None else panel['layer_index']+1,
+                        writer.writerow(report_row([panel['label'],'' if panel['layer_index'] is None else panel['layer_index']+1,
                             pol.upper(),angle,freq,result['nominal_reflection_db'][pi,ai,fi],
                             panel['min_db'][pi,ai,fi],panel['max_db'][pi,ai,fi],panel['cases'],low,high,
-                            json.dumps(case_thicknesses(result,panel,low)),json.dumps(case_thicknesses(result,panel,high))])
+                            json.dumps(case_thicknesses(result,panel,low)),json.dumps(case_thicknesses(result,panel,high))]))
 
 
 def export_envelope_files(path, result):

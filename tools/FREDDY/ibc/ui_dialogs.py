@@ -180,7 +180,7 @@ class LayerDialog(QDialog):
         )
         grid.addWidget(QLabel("Minimum thickness (in)"), 8, 0, Qt.AlignLeft)
         from .range_controls import RangeControls
-        self.range_controls = RangeControls(self, (self.inv_t_min_var.get(), self.inv_t_max_var.get(), self.inv_t_acc_var.get()), 'in')
+        self.range_controls = RangeControls(self, (self.inv_t_min_var.get(), self.inv_t_max_var.get(), self.inv_t_acc_var.get()))
         grid.addWidget(self.range_controls.toggle, 7, 3)
         tmin_edit = self.range_controls.fields[0]
         bind_line_edit(self.inv_t_min_var, tmin_edit)
@@ -391,7 +391,7 @@ class SheetDialog(QDialog):
         )
         grid.addWidget(QLabel("Minimum resistance (\u03a9/sq)"), 3, 0, Qt.AlignLeft)
         from .range_controls import RangeControls
-        self.range_controls = RangeControls(self, (self.inv_rs_min_var.get(), self.inv_rs_max_var.get(), self.inv_rs_acc_var.get()), 'Ω/sq')
+        self.range_controls = RangeControls(self, (self.inv_rs_min_var.get(), self.inv_rs_max_var.get(), self.inv_rs_acc_var.get()))
         grid.addWidget(self.range_controls.toggle, 2, 2)
         rmin_edit = self.range_controls.fields[0]
         bind_line_edit(self.inv_rs_min_var, rmin_edit)
@@ -516,15 +516,7 @@ class MixComponentDialog(QDialog):
         browse.clicked.connect(self._browse)
         grid.addWidget(browse, 1, 2)
 
-        recipe_help = QLabel(
-            "Mixing laws use volume fraction. Enter relative volume amounts "
-            "for the known recipe (for example 30 and 70). FREDDY normalizes "
-            "all component amounts to 100%."
-        )
-        recipe_help.setWordWrap(True)
-        grid.addWidget(recipe_help, 2, 0, 1, 3)
-
-        grid.addWidget(QLabel("Recipe volume amount"), 3, 0, Qt.AlignLeft)
+        grid.addWidget(QLabel("Volume amount (relative)"), 3, 0, Qt.AlignLeft)
         parts_edit = QLineEdit()
         bind_line_edit(self.parts_var, parts_edit)
         grid.addWidget(parts_edit, 3, 1)

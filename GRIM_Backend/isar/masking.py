@@ -4,8 +4,8 @@ Arrays use (cross-range, down-range) order, independent of display resolution.
 Native fitting avoids trying to undo tapered, interpolated display images.
 Include is a spatial forward projection; Exclude retains the fit residual.
 A cut image keeps the pixels of the plotted image, so its levels match the plot.
-The fitted coefficients only build the radar samples: they are not an image,
-because one scatterer is shared among many coefficients.
+The fit (``mask_operator``) has cells of its own and only builds the radar
+samples. It is not an image, because one scatterer is shared among many cells.
 """
 from __future__ import annotations
 
@@ -23,7 +23,8 @@ from GRIM_Backend.plotting.requests import PlotCancelled
 
 RECONSTRUCTION_NOTE = (
     "Native-sample spatial decomposition: a minimum-norm complex least-squares image is fitted "
-    "to the original samples before masking. Include is the exact forward projection of the "
+    "to the original samples before masking. It reaches beyond the plotted area, so noise and targets "
+    "outside the plot do not end up inside the mask. Include is the forward projection of the "
     "selected coefficients; Exclude is original minus Include and retains the fit residual. "
     "A full-scene mask is an exact pass-through. Missing samples stay unknown. "
     "The fit is checked on all finite native samples (relative complex error <=0.1%). "
@@ -43,13 +44,9 @@ class MaskImage:
 
     @property
     def reconstruction_reason(self):
-        if self.inverse is not None and self.complex_image is not None:
+        if self.inverse is not None:
             return RECONSTRUCTION_NOTE
-        if self.metadata.get("reconstruction") == "backprojection":
-            return "Replot ISAR to retain the native backprojection source needed for radar reconstruction."
-        if self.metadata.get("kind") == "composite":
-            return "Image dataset only: Composite combines magnitudes and has no recoverable complex phase."
-        return "Image dataset only: radar reconstruction requires a retained coherent ISAR source."
+        return "Image dataset only: plot the image again to retain the measured samples that a cut needs."
 
 
 @dataclass
@@ -64,8 +61,8 @@ class MaskImageRequest:
 
 def prepare_mask_source(request, cancel=None):
     from GRIM_Backend.plotting.modes.isar_mode import compute_bands
-    options = dict(request.params, retain_complex=request.params.get('aperture_mode') != 'composite',
-                   retain_mask_source=True, decimate_display=False, cancel_check=cancel)
+    options = dict(request.params, retain_complex=True, retain_mask_source=True, form_composite=False,
+                   decimate_display=False, cancel_check=cancel)
     result = compute_bands(options)
     _check(cancel)
     if isinstance(result, str):
@@ -76,6 +73,34 @@ def prepare_mask_source(request, cancel=None):
     image = image_from_band(bands[0], options)
     image.metadata['display'] = dict(request.display)
     return image
+
+
+def native_source(dataset, azimuth_ids, frequency_ids, elevation_index, polarization_index, *,
+                  degrees, center, frequency_hz, elevation_degrees, scale, window, turn=0., samples=None, cancel=None):
+    """The measured samples behind an image, which a cut separates by place.
+
+    ``degrees`` are the azimuths of ``azimuth_ids``. The samples are fitted in the
+    frame of the look at ``center``, ``turn`` degrees from the frame of the image.
+    """
+    from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
+    azimuth_ids, frequency_ids = np.asarray(azimuth_ids), np.asarray(frequency_ids)
+    if samples is None:
+        samples = allocate_result((len(azimuth_ids), len(frequency_ids)), np.complex128)
+        for block in result_blocks(samples.shape):
+            if cancel is not None and cancel():
+                raise InterruptedError('ISAR computation superseded.')
+            samples[block] = dataset.rcs_slice(np.ix_(
+                azimuth_ids[block[0]], [elevation_index], frequency_ids[block[1]], [polarization_index]))[:, 0, :, 0]
+    return dict(
+        native_samples=samples, native_azimuth_degrees=np.array(degrees, float),
+        native_frequency_hz=np.array(frequency_hz, float), look_center_degrees=float(center),
+        image_turn_degrees=float(turn), elevation_degrees=elevation_degrees, distance_scale_per_metre=scale,
+        conjugate_time=plot_phase_conventions(dataset)[0] == '-jwt',
+        azimuths=np.asarray(dataset.azimuths)[azimuth_ids], frequencies=np.asarray(dataset.frequencies)[frequency_ids],
+        elevations=np.asarray(dataset.elevations)[[elevation_index]],
+        polarizations=[str(dataset.polarizations[polarization_index])],
+        units=dict(dataset.units or {}), extra=reconstruction_extra(dataset),
+        history=str(dataset.history or ''), window=window)
 
 
 def reconstruction_extra(dataset):
@@ -168,74 +193,73 @@ def cut_image(source, vertices, *, include, name, cancel=None):
                      complex_image, source.inverse, metadata)
 
 
-def _project_backprojection_image(image, cancel=None):
-    """Exact separable point sum on native looks, with bounded phase matrices."""
-    from .quality import C0
-    context = image.inverse
-    signs = image.metadata.get('contract', {}).get('coordinate_signs', [1, 1])
-    scale = context['distance_scale_per_metre']
-    x, y = signs[0] * image.x / scale, signs[1] * image.y / scale
-    theta = np.deg2rad(context['native_azimuth_degrees'] - context['look_center_degrees'])
-    frequencies = context['native_frequency_hz']
-    factor = 4 * np.pi / C0 * abs(np.cos(np.deg2rad(context['elevation_degrees'])))
-    output = allocate_result((len(theta), len(frequencies)), np.complex128)
-    for row, angle in enumerate(theta):
-        for start in range(0, len(frequencies), 64):
-            _check(cancel)
-            k = factor * frequencies[start:start + 64]
-            summed = np.zeros((len(k), len(y)), np.complex128)
-            for first in range(0, len(x), 128):
-                _check(cancel)
-                phase_x = np.exp(-1j * np.sin(angle) * k[:, None] * x[None, first:first + 128])
-                summed += phase_x @ image.complex_image[first:first + 128]
-            phase_y = np.exp(-1j * np.cos(angle) * k[:, None] * y[None, :])
-            values = np.sum(summed * phase_y, axis=1)
-            output[row, start:start + len(k)] = values.conj() if context['conjugate_time'] else values
-    return output
-
-
-def _prepare_native_cut(source, cancel=None):
-    """Invert the native forward model, then independently verify every sample.
-
-    ``complex_image`` of the result holds least-squares coefficients for
-    ``_project_backprojection_image``, not image levels.
-    """
-    from scipy.sparse.linalg import lsmr
-    from .mask_operator import MaskPolarOperator
+def _fit_places(source, vertices):
+    """Displayed positions in the frame of the fit (m)."""
     context = source.inverse
-    if context is None or 'native_samples' not in context:
-        raise ValueError('Replot ISAR to retain the native samples required for a reproducible cut.')
+    signs = source.metadata.get('contract', {}).get('coordinate_signs', [1, 1])
+    places = np.asarray(vertices, float) * signs / context['distance_scale_per_metre']
+    turn = np.deg2rad(context['image_turn_degrees'])
+    return places @ [[np.cos(turn), np.sin(turn)], [-np.sin(turn), np.cos(turn)]]
+
+
+def support_note(source, vertices):
+    """What to know before a cut if some look does not support the whole mask, or an empty text.
+
+    A Composite shows every place that some look supports. All looks are fitted
+    together, though, and Include loses level at those that do not support it.
+    """
+    from .support import sampling_limits
+    context = source.inverse
+    # What every look supports is convex, so the corners tell for the whole mask.
+    x, y = _fit_places(source, vertices).T
+    azimuth = np.asarray(context['native_azimuth_degrees'])
+    looks = np.deg2rad(azimuth[np.isfinite(context['native_samples']).any(axis=1)] - context['look_center_degrees'])
+    sin, cos = np.sin(looks)[:, None], np.cos(looks)[:, None]
+    limits = sampling_limits(azimuth, context['native_frequency_hz'], context['elevation_degrees'])
+    text, supported = '', np.ones(len(looks), bool)
+    for limit, distance, steps, where in ((limits[0], x * cos - y * sin, 'azimuth', 'to the side of'),
+                                          (limits[1], x * sin + y * cos, 'frequency', 'ahead of and behind')):
+        near = (np.abs(distance) <= limit * (1. + 1e-9)).all(axis=1)
+        if not near.all():
+            shown = float(f"{limit * context['distance_scale_per_metre']:.3g}")
+            text += f"The {steps} steps support only {shown:g} {source.metadata['unit']} {where} the center. "
+        supported &= near
+    ends = [(across, along) for across in source.x[[0, -1]] for along in source.y[[0, -1]]]
+    if not text or Path(vertices).contains_points(ends).all():  # a mask of the whole image passes the samples on
+        return ''
+    if not supported.any():
+        return text + 'Part of the mask lies farther out at every azimuth, so Include reads too low.'
+    return text + ('Part of the mask lies farther out at some azimuths, where Include reads too low. '
+                   'Plot only the other azimuths to cut it right.')
+
+
+def _fit_inside(source, vertices, cancel=None):
+    """Samples of everything inside ``vertices``, and how well the fit reproduces all samples."""
+    from .mask_operator import PolarFit
+    context = source.inverse
     measured = np.asarray(context['native_samples'], complex)
     valid = np.isfinite(measured)
-    signs = source.metadata.get('contract', {}).get('coordinate_signs', [1, 1])
-    scale = context['distance_scale_per_metre']
-    x, y = signs[0]*source.x/scale, signs[1]*source.y/scale
-    if measured.size * len(x) * len(y) > 2_000_000_000:
-        raise ValueError('Mask reconstruction exceeds its verification budget. Select a smaller aperture, band, or scene.')
-    op = MaskPolarOperator(x, y, context['native_azimuth_degrees']-context['look_center_degrees'],
-                          context['native_frequency_hz'], context['elevation_degrees'], valid=valid, cancel=cancel)
-    observed = measured[valid]
-    amplitude = float(np.max(abs(observed), initial=0.))
-    if context['conjugate_time']:
-        observed = observed.conj()
-    rhs = observed / (amplitude or 1.) / op.normalization
-    solved = lsmr(op, rhs, atol=1e-8, btol=1e-4, conlim=1e6, maxiter=300)
-    _check(cancel)
-    coefficients = solved[0].reshape(source.magnitude.shape)*amplitude
-    fitted = replace(source, complex_image=coefficients)
-    predicted = _project_backprojection_image(fitted, cancel)
-    residual = float(np.linalg.norm((predicted[valid]-measured[valid])/(amplitude or 1.)) /
-                     max(np.linalg.norm(measured[valid]/(amplitude or 1.)), np.finfo(float).tiny))
+    observed = measured[valid].conj() if context['conjugate_time'] else measured[valid]
+    amplitude = float(np.max(abs(observed), initial=0.)) or 1.
+    observed = observed / amplitude
+    fit = PolarFit(context['native_azimuth_degrees'] - context['look_center_degrees'],
+                   context['native_frequency_hz'], context['elevation_degrees'], valid=valid, cancel=cancel)
+    solved = fit.solve(observed)
+    residual = float(np.linalg.norm(fit.matvec(solved[0]) * fit.normalization - observed) /
+                     max(np.linalg.norm(observed), np.finfo(float).tiny))
     if not np.isfinite(residual) or residual > .001 or solved[1] in (3, 6):
-        raise ValueError(f'The selected scene cannot reproduce the native data accurately (complex fit error {residual:.3%}). '
-                         'No cut dataset was created. Try a narrower aperture or adjust the scene bounds.')
-    diagnostic = dict(method='native_polar_lsmr_v1', operator='oversampled_kaiser_sinc_16_tap',
-                      verification='exact_native_polar_sum_all_finite_samples',
-                      relative_complex_residual=residual, maximum_relative_residual=.001,
-                      iterations=int(solved[2]), stop_code=int(solved[1]), condition_estimate=float(solved[6]),
-                      atol=1e-8, btol=1e-4, maxiter=300,
-                      residual_policy='original_minus_include_retained_in_exclude')
-    return replace(fitted, inverse=dict(context, native_fit=diagnostic))
+        raise ValueError(f'The samples could not be reproduced accurately enough (complex fit error {residual:.3%}). '
+                         'No cut dataset was created. Try a narrower aperture.')
+    share = fit.share_inside(_fit_places(source, vertices))
+    predicted = fit.matvec(solved[0] * share.ravel()) * fit.normalization * amplitude
+    inside = np.full(measured.shape, complex(np.nan, np.nan))
+    inside[valid] = predicted.conj() if context['conjugate_time'] else predicted
+    return inside, dict(
+        method='native_polar_lsmr_v2', operator='nonuniform_fft_8_point_kernel', verification='all_finite_samples',
+        relative_complex_residual=residual, maximum_relative_residual=.001,
+        iterations=int(solved[2]), stop_code=int(solved[1]), condition_estimate=float(solved[6]),
+        fit_shape=list(fit.grid_shape), fit_half_extent_m=[float(fit.x[-1]), float(fit.y[-1])],
+        residual_policy='original_minus_include_retained_in_exclude')
 
 
 def _radar_dataset(image, output):
@@ -250,11 +274,9 @@ def _radar_dataset(image, output):
     extra['data_origin'] = 'ISAR mask reconstructed phase history'
     extra.pop('source_path', None)
     history = context['history'] + '\nMask Cut: ' + image.name + '. ' + note
-    azimuths, steps = np.asarray(context['azimuths']), np.diff(context['azimuths'])
-    if np.any(steps > 0) and np.any(steps < 0):
-        # An aperture through the azimuth seam is formed as 355..360, 0..5.
-        order = np.argsort(azimuths, kind='stable')
-        azimuths, output = azimuths[order], output[order]
+    # An aperture through the azimuth seam is formed as 355..360, 0..5, and one in body axes backward.
+    order = np.argsort(context['azimuths'], kind='stable')
+    azimuths, output = np.asarray(context['azimuths'])[order], output[order]
     return RcsGrid(azimuths, context['elevations'], context['frequencies'],
                    context['polarizations'], rcs=output[:, None, :, None],
                    units=dict(context['units']), extra=extra, history=history)
@@ -263,9 +285,9 @@ def _radar_dataset(image, output):
 def _cut_results(source, vertices, *, name, cancel=None, mask_definition=None):
     from .mask_geometry import define_mask, with_operation, validate_definition
     if source.inverse is None or 'native_samples' not in source.inverse:
-        raise ValueError('Replot ISAR before cutting: the original native samples are required.')
+        raise ValueError('Plot the image again before cutting: the original native samples are required.')
     if source.metadata.get('cuts'):
-        raise ValueError('Plot the cut dataset in ISAR before applying another mask.')
+        raise ValueError('Plot the cut dataset before applying another mask.')
     # A unity image tests geometry independently of zero or missing image values.
     membership = cut_image(replace(source, magnitude=np.ones(source.magnitude.shape), complex_image=None),
                            vertices, include=True, name=name, cancel=cancel).magnitude != 0
@@ -274,14 +296,11 @@ def _cut_results(source, vertices, *, name, cancel=None, mask_definition=None):
     definition = (validate_definition(source, vertices, mask_definition) if mask_definition is not None
                   else define_mask(source, vertices))
     if membership.all():
-        fitted = replace(source, inverse=dict(source.inverse, native_fit=dict(
-            method='full_scene_identity_v1', relative_complex_residual=0.,
-            residual_policy='original_minus_include_retained_in_exclude')))
+        report = dict(method='full_scene_identity_v1', relative_complex_residual=0.,
+                      residual_policy='original_minus_include_retained_in_exclude')
         inside = np.array(measured, copy=True)
     else:
-        fitted = _prepare_native_cut(source, cancel)
-        selected = replace(fitted, complex_image=np.where(membership, fitted.complex_image, 0.))
-        inside = _project_backprojection_image(selected, cancel)
+        inside, report = _fit_inside(source, vertices, cancel)
     inside[~valid] = complex(np.nan, np.nan)
     outside = measured - inside
     outside[~valid] = complex(np.nan, np.nan)
@@ -290,7 +309,7 @@ def _cut_results(source, vertices, *, name, cancel=None, mask_definition=None):
         _check(cancel)
         result = cut_image(source, vertices, include=include, name=f'{name}_{suffix}', cancel=cancel)
         result.metadata['mask_definition'] = deepcopy(with_operation(definition, include))
-        result.inverse = dict(fitted.inverse, native_cut_samples=samples)
+        result.inverse = dict(source.inverse, native_fit=report, native_cut_samples=samples)
         results.append((result, _radar_dataset(result, samples)))
     return results
 

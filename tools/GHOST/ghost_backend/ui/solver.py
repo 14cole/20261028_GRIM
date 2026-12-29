@@ -2541,10 +2541,10 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         if colors.color_bar and len(self.canvas.fig.axes) == 1:
             scale, title = colors.color_bar
             self.canvas.fig.colorbar(scale, ax=ax, label=title)
-            ax.title.set(x=0, horizontalalignment="left")       # the legend stands at the other end
-        ax.legend(handles=handles, borderaxespad=0, **(
-            dict(loc="lower right", bbox_to_anchor=(1, 1.01), ncols=2) if colors.color_bar else
-            dict(loc="upper left", bbox_to_anchor=(1.01, 1))))
+            ax.set_title(ax.get_title(), pad=28)       # the legend stands between the title and the plot
+        ax.legend(handles=handles, **(
+            dict(loc="lower right", bbox_to_anchor=(1, 1), ncols=2, borderaxespad=0.3) if colors.color_bar else
+            dict(loc="upper left", bbox_to_anchor=(1.01, 1), borderaxespad=0)))
         self._apply_plot_theme_to_axes()
 
     def _reset_rcs_axes(self, kind):

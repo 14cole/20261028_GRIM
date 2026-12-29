@@ -33,6 +33,7 @@ def polygon_vertices(vertices):
 
 
 def _frame(image):
+    """Display units per meter, and the matrix that turns displayed positions (m) into body X/Y."""
     contract = image.metadata.get('contract', {})
     if contract.get('image_plane') != 'horizontal' or contract.get('phase_center') != 'dataset_fixed_origin':
         raise ValueError('This image does not declare a horizontal frame and fixed origin for reusable masks.')
@@ -43,7 +44,10 @@ def _frame(image):
             or not np.allclose(basis @ basis.T, np.eye(2), atol=1e-10)
             or signs.shape != (2,) or not np.isin(signs, [-1, 1]).all()):
         raise ValueError('The image coordinate frame is invalid.')
-    return scale, basis, signs
+    turn = signs[:, None] * basis
+    # Flip X or Flip Y alone corrects an azimuth that runs the other way, and then
+    # the look lies at the opposite angle.
+    return scale, turn if signs.prod() > 0 else turn.T
 
 
 def _hash(definition):
@@ -73,8 +77,8 @@ def validate_definition(image, vertices, definition):
 
 
 def define_mask(image, vertices, include=True):
-    scale, basis, signs = _frame(image)
-    body = (polygon_vertices(vertices)*signs/scale) @ basis
+    scale, turn = _frame(image)
+    body = (polygon_vertices(vertices)/scale) @ turn
     definition = dict(format='GRIM-mask', version=1, units='m', frame='body_xy_fixed_origin',
                       operation='include' if include else 'exclude', vertices=body.tolist(),
                       boundary_rule='pixel_centers_including_boundary',
@@ -138,7 +142,7 @@ def load_mask(path, image, *, legacy_unit=None, include=True):
             raise MissingMaskMetadata('This overlay has no mask frame or units. Choose its units; XY will use the current plot frame.')
         if legacy_unit not in LENGTH_UNITS:
             raise ValueError('Unsupported overlay length unit.')
-        scale, _, _ = _frame(image)
+        scale, _ = _frame(image)
         displayed = points * LENGTH_UNITS[legacy_unit] * scale
         return displayed, define_mask(image, displayed, include)
     if (header.get('format') != 'GRIM-mask' or header.get('version') != 1
@@ -155,6 +159,6 @@ def load_mask(path, image, *, legacy_unit=None, include=True):
     if saved_frame is not None and saved_frame != image_frame:
         raise ValueError('This mask was drawn on an image with a different body X/Y frame, so its position '
                          'would be wrong here. Redraw it on this image.')
-    scale, basis, signs = _frame(image)
-    displayed = (points @ basis.T)*scale*signs
+    scale, turn = _frame(image)
+    displayed = (points @ turn.T)*scale
     return displayed, definition

@@ -5,6 +5,9 @@ import cmath
 import math
 from dataclasses import dataclass, field
 from itertools import product
+
+import numpy as np
+
 from .particle_shape import SPHERES, ParticleShape, bruggeman, maxwell_garnett
 from .sweep_admission import (
     SWEEP_RELATIVE_TOLERANCE,
@@ -12,14 +15,6 @@ from .sweep_admission import (
     validate_axis_count,
     validate_grid,
 )
-
-try:
-    import numpy as np
-
-    NUMPY_AVAILABLE = True
-except Exception:
-    np = None  # type: ignore[assignment]
-    NUMPY_AVAILABLE = False
 
 
 # Vacuum constants
@@ -385,7 +380,7 @@ def shaped_components(
 def mix_model_advisories(
     rule: str, fractions: list[float], shapes: list[ParticleShape] | None = None
 ) -> list[str]:
-    """Return morphology/applicability cautions for a computed recipe."""
+    """Return what limits this recipe's result. The guide describes the models."""
     normalized = parts_to_fractions(fractions)
     model = normalize_mix_rule(rule)
     notes: list[str] = []
@@ -396,17 +391,10 @@ def mix_model_advisories(
             notes.append("Maxwell-Garnett requires non-zero material 1 host fraction.")
         if inclusion_fraction > 0.30:
             notes.append(
-                f"Total inclusion loading is {100 * inclusion_fraction:.1f}%; "
-                "this is outside the usual dilute-particle regime and should "
-                "be validated against measurements or a full-wave cell model."
+                f"{100 * inclusion_fraction:.1f} vol% of inclusions is more than "
+                "Maxwell-Garnett is meant for (30%). Compare with a measurement."
             )
     if model in {MIX_RULE_MG, MIX_RULE_BRUGGEMAN}:
-        notes.append(
-            "Particle models assume inclusions are electrically small, "
-            + ("spheroidal" if shaped else "approximately spherical")
-            + ", evenly distributed, and below strong "
-            "interaction/percolation regimes."
-        )
         for i, shape in shaped:
             limit = shape.overlap_fraction
             if limit is not None and normalized[i] > limit:
@@ -416,29 +404,11 @@ def mix_model_advisories(
                     f"recipe has {100 * normalized[i]:.3g} vol%, so contacts and "
                     "clusters can dominate."
                 )
-        if shaped:
-            notes.append(
-                "Enter the particles' own ε and μ, not values measured on a "
-                "filled composite. Conducting particles must be thinner than "
-                "about a skin depth."
-            )
         if any(shape.in_plane for _i, shape in shaped):
             notes.append(
                 "Particles in the layer plane make the layer directional. These "
                 "are its in-plane properties, valid at normal incidence only."
             )
-    elif model in {MIX_RULE_LINEAR, MIX_RULE_HARMONIC}:
-        notes.append(
-            "This is an exact laminate-orientation result, not a generic random-"
-            "mixture prediction. Classical Wiener upper/lower ordering applies "
-            "to positive-real quasistatic scalar properties; complex lossy "
-            "properties should be compared component-by-component."
-        )
-    else:
-        notes.append(
-            "This empirical law requires calibration or comparison with "
-            "measurements for the actual material system and process."
-        )
     if (model not in {MIX_RULE_MG, MIX_RULE_BRUGGEMAN}
             and shapes is not None and any(not s.spherical for s in shapes)):
         notes.append(
@@ -488,263 +458,15 @@ def interp_components_on_grid(
     return eps_cols, mu_cols
 
 
-_BRUGGEMAN_DEN_TOL = 1e-14
-# Newton stops at this residual, so candidates at or below it are equally
-# converged roots; their residuals differ only by rounding noise.
-BRUGGEMAN_CONVERGED_RESIDUAL = 1e-11
-# Relative separation above which two converged candidates are different roots.
-BRUGGEMAN_DISTINCT_ROOT = 1e-6
-
-
-def _bruggeman_continuity_override(candidates):
-    """Return the converged candidate closest to the continuity reference
-    when it is a different root from the minimum-residual pick, else None.
-
-    With lossless constituents both quadratic-family roots are real and pass
-    the passivity test (for example eps 3.09 and 243 at 59/41% give 40.0 and
-    -9.39). Ranking those by rounding-noise residual could return the
-    unphysical negative root; among equally converged roots continuity with
-    the previous point (or the linear mix) decides instead.
-    """
-    converged = [c for c in candidates if c[0] <= BRUGGEMAN_CONVERGED_RESIDUAL]
-    if not converged:
-        return None
-    best = min(converged, key=lambda item: item[1])
-    picked = candidates[0][2]
-    if abs(best[2] - picked) > BRUGGEMAN_DISTINCT_ROOT * max(abs(picked), 1e-12):
-        return best
-    return None
-
-
-def _bruggeman_residual_many(zs, fractions, eff):
-    """sum_i f_i (z_i - eff) / (z_i + 2 eff), summed in component order."""
-    acc = None
-    for f, z in zip(fractions, zs):
-        term = f * (z - eff) / (z + 2.0 * eff)
-        acc = term if acc is None else acc + term
-    return acc
-
-
-def _bruggeman_newton_many(zs, fractions, seed):
-    """Vector form of the scalar damped Newton loop in ``_combine_columns``.
-
-    Every sample runs the scalar iteration (100 Newton steps, 1e-11 residual
-    stop, up to 20 step halvings accepting the first strict residual
-    decrease); finished samples drop out of the active set. Returns the final
-    iterate, NaN where the seed was not finite.
-    """
-    eff = np.array(seed, dtype=complex)
-    active = np.isfinite(eff.real) & np.isfinite(eff.imag)
-    eff[~active] = complex(math.nan, math.nan)
-    for _ in range(100):
-        idx = np.flatnonzero(active)
-        if idx.size == 0:
-            break
-        e = eff[idx]
-        z_act = [z[idx] for z in zs]
-        dens = [z + 2.0 * e for z in z_act]
-        keep = np.minimum.reduce([np.abs(d) for d in dens]) > _BRUGGEMAN_DEN_TOL
-        residual = None
-        deriv = None
-        with np.errstate(all="ignore"):
-            for f, z, den in zip(fractions, z_act, dens):
-                term = f * (z - e) / den
-                d_term = -3.0 * f * z / (den * den)
-                residual = term if residual is None else residual + term
-                deriv = d_term if deriv is None else deriv + d_term
-        base_res = np.abs(residual)
-        keep &= ~(base_res <= 1e-11)
-        keep &= ~(np.abs(deriv) <= 1e-14)
-        step = np.zeros_like(e)
-        np.divide(residual, deriv, out=step, where=keep)
-        accepted = np.zeros(idx.size, dtype=bool)
-        alpha = 1.0
-        for _ in range(20):
-            pending = keep & ~accepted
-            if not np.any(pending):
-                break
-            trial = e - alpha * step
-            trial_dens = [z + 2.0 * trial for z in z_act]
-            ok = pending & (
-                np.minimum.reduce([np.abs(d) for d in trial_dens]) > _BRUGGEMAN_DEN_TOL
-            )
-            trial_res = None
-            with np.errstate(all="ignore"):
-                for f, z, den in zip(fractions, z_act, trial_dens):
-                    term = f * (z - trial) / den
-                    trial_res = term if trial_res is None else trial_res + term
-            trial_abs = np.abs(trial_res)
-            take = ok & np.isfinite(trial_abs) & (trial_abs < base_res)
-            e = np.where(take, trial, e)
-            accepted |= take
-            alpha *= 0.5
-        eff[idx] = e
-        active[idx] = keep & accepted
-    return eff
-
-
-def _bruggeman_candidates(zs, fractions, eff, ref):
-    """Residual/distance scores for one seed's result; inf marks rejection."""
-    finite = np.isfinite(eff.real) & np.isfinite(eff.imag)
-    safe = np.where(finite, eff, 0.0)
-    dens_ok = np.minimum.reduce([np.abs(z + 2.0 * safe) for z in zs]) > _BRUGGEMAN_DEN_TOL
-    with np.errstate(all="ignore"):
-        residual = np.abs(_bruggeman_residual_many(zs, fractions, safe))
-        distance = np.abs(safe - ref) / np.maximum(np.abs(ref), 1e-12)
-    tol = 64.0 * np.finfo(float).eps * np.maximum(1.0, np.abs(safe))
-    valid = finite & dens_ok & (safe.imag <= tol) & np.isfinite(residual)
-    return (np.where(valid, residual, math.inf),
-            np.where(valid, distance, math.inf), safe)
-
-
-def _select_bruggeman(scored):
-    """Per sample: minimum residual, then minimum distance, then seed order.
-
-    See ``_bruggeman_continuity_override`` for the one exception.
-    """
-    residual = np.stack([item[0] for item in scored])
-    distance = np.stack([item[1] for item in scored])
-    values = np.stack([item[2] for item in scored])
-    best_res = residual.min(axis=0)
-    dist = np.where(residual == best_res, distance, math.inf)
-    choice = np.argmin(dist, axis=0)
-    cols = np.arange(residual.shape[1])
-    picked, picked_res = values[choice, cols], residual[choice, cols]
-    converged = residual <= BRUGGEMAN_CONVERGED_RESIDUAL
-    alt = np.argmin(np.where(converged, distance, math.inf), axis=0)
-    alt_values = values[alt, cols]
-    swap = np.any(converged, axis=0) & (
-        np.abs(alt_values - picked)
-        > BRUGGEMAN_DISTINCT_ROOT * np.maximum(np.abs(picked), 1e-12)
-    )
-    picked = np.where(swap, alt_values, picked)
-    picked_res = np.where(swap, residual[alt, cols], picked_res)
-    return picked, picked_res
-
-
-def _bruggeman_two_component(zs, fractions):
-    """Closed-form 2-phase roots of 2 e^2 - b e - z1 z2 = 0.
-
-    b = (3 f1 - 1) z1 + (3 f2 - 1) z2. The larger-magnitude root is formed
-    without cancellation and the other from the product -z1 z2 / 2; one
-    Newton step polishes each. Both are scored like the scalar candidates.
-    """
-    (f1, f2), (z1, z2) = fractions, zs
-    b = (3.0 * f1 - 1.0) * z1 + (3.0 * f2 - 1.0) * z2
-    prod = z1 * z2
-    r = np.sqrt(b * b + 8.0 * prod)
-    r = np.where((np.conjugate(b) * r).real >= 0.0, r, -r)
-    big = (b + r) / 4.0
-    linear = f1 * z1 + f2 * z2
-    scored = []
-    with np.errstate(all="ignore"):
-        small = np.where(big != 0.0, (-0.5 * prod) / big, 0.0)
-        for root in (big, small):
-            residual = _bruggeman_residual_many(zs, fractions, root)
-            den1 = z1 + 2.0 * root
-            den2 = z2 + 2.0 * root
-            deriv = -3.0 * f1 * z1 / (den1 * den1) + -3.0 * f2 * z2 / (den2 * den2)
-            polished = np.where(np.abs(deriv) > 1e-14, root - residual / deriv, root)
-            scored.append(_bruggeman_candidates(zs, fractions, polished, linear))
-    return scored
-
-
-def _bruggeman_columns_many(cols, fractions):
-    """Vectorized Bruggeman with the scalar path's root-selection rules.
-
-    The scalar loop seeds each frequency with the previous root, the linear
-    mix and every constituent, then keeps the passive candidate of smallest
-    residual (ties: closest to the previous root). The linear and constituent
-    seeds do not depend on other frequencies, so they run once over the whole
-    sweep. The continuity seed is resolved by fixed-point passes: pass k
-    reseeds from pass k-1's roots. Once the selection stops changing it equals
-    the sequential recursion, because the first frequency has no previous seed
-    and each later point depends only on its predecessor. Two components use
-    the closed-form quadratic; samples whose constituents are all identical
-    (e.g. every mu = 1) return that value, which is the exact root.
-    """
-    zs = [np.asarray(col, dtype=complex) for col in cols]
-    n = zs[0].size
-    out = np.empty(n, dtype=complex)
-    same = np.ones(n, dtype=bool)
-    for z in zs[1:]:
-        same &= z == zs[0]
-    out[same] = zs[0][same]
-    work = np.flatnonzero(~same)
-    if work.size == 0:
-        return out.tolist()
-    zw = [z[work] for z in zs]
-    if len(zs) == 2:
-        values, best = _select_bruggeman(_bruggeman_two_component(zw, fractions))
-    else:
-        linear = None
-        for f, z in zip(fractions, zw):
-            term = f * z
-            linear = term if linear is None else linear + term
-        fixed_results = [
-            _bruggeman_newton_many(zw, fractions, seed) for seed in [linear, *zw]
-        ]
-        nan = complex(math.nan, math.nan)
-
-        def select(previous):
-            scored = []
-            ref = linear
-            if previous is not None:
-                no_prev = np.isnan(previous.real)
-                ref = np.where(no_prev, linear, previous)
-                eff = _bruggeman_newton_many(zw, fractions, previous)
-                res, dist, vals = _bruggeman_candidates(zw, fractions, eff, ref)
-                scored.append((np.where(no_prev, math.inf, res), dist, vals))
-            scored.extend(
-                _bruggeman_candidates(zw, fractions, eff_i, ref)
-                for eff_i in fixed_results
-            )
-            values, best = _select_bruggeman(scored)
-            return np.where(np.isfinite(best), values, nan), best
-
-        def shifted(values):
-            # Continuity follows the full sweep order, so a sample after an
-            # identical-constituent point is seeded by that exact value.
-            full = out.copy()
-            full[work] = values
-            prev = np.empty(n, dtype=complex)
-            prev[0] = nan
-            prev[1:] = full[:-1]
-            return prev[work]
-
-        values, best = select(None)
-        for _ in range(n + 1):
-            new_values, new_best = select(shifted(values))
-            converged = np.array_equal(new_values, values, equal_nan=True)
-            values, best = new_values, new_best
-            if converged:
-                break
-    # The scalar loop raises at the first failing frequency; report that
-    # point's reason (no passive candidate vs. an unconverged one).
-    bad = np.flatnonzero(~(best <= 1e-8))
-    if bad.size:
-        if np.isinf(best[bad[0]]):
-            raise ValueError(
-                "Bruggeman solver failed to find a finite passive physical root."
-            )
-        raise ValueError(
-            "Bruggeman solver did not converge to a passive physical root."
-        )
-    out[work] = values
-    return out.tolist()
-
-
 def _combine_columns(
     cols: list[list[complex]], fractions: list[float], rule: str
 ) -> list[complex]:
     n = len(cols[0])
     if rule == MIX_RULE_LINEAR:
-        if NUMPY_AVAILABLE:
-            acc = np.zeros(n, dtype=complex)
-            for f, col in zip(fractions, cols):
-                acc = acc + f * np.asarray(col, dtype=complex)
-            return acc.tolist()
-        return [sum(f * col[i] for f, col in zip(fractions, cols)) for i in range(n)]
+        acc = np.zeros(n, dtype=complex)
+        for f, col in zip(fractions, cols):
+            acc = acc + f * np.asarray(col, dtype=complex)
+        return acc.tolist()
 
     if rule == MIX_RULE_HARMONIC:
         out: list[complex] = []
@@ -816,89 +538,8 @@ def _combine_columns(
             out.append(h * (1.0 + 2.0 * s) / den)
         return out
 
-    # Bruggeman symmetric effective medium: solve
-    # sum_i f_i (z_i - eff) / (z_i + 2 eff) = 0 with damped complex Newton
-    # iterations from multiple seeds. Select a passive root with a small
-    # residual and prefer continuity with the previous frequency point.
     if rule == MIX_RULE_BRUGGEMAN:
-        if NUMPY_AVAILABLE:
-            return _bruggeman_columns_many(cols, fractions)
-        out = []
-        previous: complex | None = None
-        for i in range(n):
-            zs = [col[i] for col in cols]
-            linear_seed = sum(f * z for f, z in zip(fractions, zs))
-            seeds = ([previous] if previous is not None else []) + [linear_seed] + zs
-            candidates: list[tuple[float, float, complex]] = []
-            for seed in seeds:
-                if seed is None or not _finite_complex(seed):
-                    continue
-                eff = seed
-                for _ in range(100):
-                    dens = [z + 2.0 * eff for z in zs]
-                    if min(abs(d) for d in dens) <= 1e-14:
-                        break
-                    residual = sum(
-                        f * (z - eff) / den
-                        for f, z, den in zip(fractions, zs, dens)
-                    )
-                    if abs(residual) <= 1e-11:
-                        break
-                    deriv = sum(
-                        -3.0 * f * z / (den * den)
-                        for f, z, den in zip(fractions, zs, dens)
-                    )
-                    if abs(deriv) <= 1e-14:
-                        break
-                    step = residual / deriv
-                    base_res = abs(residual)
-                    accepted = False
-                    alpha = 1.0
-                    for _ in range(20):
-                        trial = eff - alpha * step
-                        trial_dens = [z + 2.0 * trial for z in zs]
-                        if min(abs(d) for d in trial_dens) > 1e-14:
-                            trial_res = abs(
-                                sum(
-                                    f * (z - trial) / den
-                                    for f, z, den in zip(fractions, zs, trial_dens)
-                                )
-                            )
-                            if math.isfinite(trial_res) and trial_res < base_res:
-                                eff = trial
-                                accepted = True
-                                break
-                        alpha *= 0.5
-                    if not accepted:
-                        break
-                dens = [z + 2.0 * eff for z in zs]
-                if min(abs(d) for d in dens) <= 1e-14 or not _finite_complex(eff):
-                    continue
-                residual = abs(
-                    sum(
-                        f * (z - eff) / den
-                        for f, z, den in zip(fractions, zs, dens)
-                    )
-                )
-                continuity_ref = previous if previous is not None else linear_seed
-                distance = abs(eff - continuity_ref) / max(abs(continuity_ref), 1e-12)
-                if eff.imag <= _complex_tolerance(eff):
-                    candidates.append((residual, distance, eff))
-            if not candidates:
-                raise ValueError(
-                    "Bruggeman solver failed to find a finite passive physical root."
-                )
-            candidates.sort(key=lambda item: (item[0], item[1]))
-            residual_score, _distance, eff_pt = (
-                _bruggeman_continuity_override(candidates) or candidates[0]
-            )
-            if residual_score > 1e-8 or eff_pt.imag > _complex_tolerance(eff_pt):
-                raise ValueError(
-                    "Bruggeman solver did not converge to a passive physical root."
-                )
-            out.append(eff_pt)
-            previous = eff_pt
-        return out
+        return bruggeman(cols, fractions, [SPHERES] * len(cols)).tolist()
 
     raise ValueError(f"Unsupported mixing rule: {rule}")
 
@@ -1125,14 +766,12 @@ def interp_complex(x: float, xp: list[float], fp: list[complex]) -> complex:
 def interp_complex_many(x: list[float], xp: list[float], fp: list[complex]) -> list[complex]:
     if x[0] < xp[0] or x[-1] > xp[-1]:
         raise ValueError("Interpolation query is out of bounds.")
-    if NUMPY_AVAILABLE:
-        x_arr = np.asarray(x, dtype=float)
-        xp_arr = np.asarray(xp, dtype=float)
-        fp_arr = np.asarray(fp, dtype=complex)
-        re = np.interp(x_arr, xp_arr, fp_arr.real)
-        im = np.interp(x_arr, xp_arr, fp_arr.imag)
-        return (re + 1j * im).tolist()
-    return [interp_complex(v, xp, fp) for v in x]
+    x_arr = np.asarray(x, dtype=float)
+    xp_arr = np.asarray(xp, dtype=float)
+    fp_arr = np.asarray(fp, dtype=complex)
+    re = np.interp(x_arr, xp_arr, fp_arr.real)
+    im = np.interp(x_arr, xp_arr, fp_arr.imag)
+    return (re + 1j * im).tolist()
 
 
 def validate_sweep_coverage(sweep: list[float], table: MaterialTable | ConstantMaterial, label: str) -> None:
@@ -1403,8 +1042,6 @@ def prepare_layer_wave_terms_many(
     Bulk entries still unpack as ``(Zc, kz)``. Pass the returned entries
     intact to ``compute_angle_metrics_many`` to retain their finite terms.
     """
-    if not NUMPY_AVAILABLE:
-        raise RuntimeError("Prepared wave arrays require NumPy.")
     if len(f_ghz):
         validate_grid(len(f_ghz), layer_count=len(layers), label="Solver frequency sweep")
     _validate_frequency_vector(f_ghz)
@@ -1514,38 +1151,25 @@ def compute_stack_impedance_many(
         validate_grid(len(f_ghz), layer_count=len(layers), label="Solver frequency sweep")
     _validate_frequency_vector(f_ghz)
 
-    if NUMPY_AVAILABLE:
-        f_arr_ghz = np.asarray(f_ghz, dtype=float)
-        f_hz = f_arr_ghz * GHZ_TO_HZ
-        k0 = (2.0 * math.pi * f_hz) / C0
-        z_next = np.full_like(f_hz, z_load, dtype=complex)
+    f_arr_ghz = np.asarray(f_ghz, dtype=float)
+    f_hz = f_arr_ghz * GHZ_TO_HZ
+    k0 = (2.0 * math.pi * f_hz) / C0
+    z_next = np.full_like(f_hz, z_load, dtype=complex)
 
-        for layer in reversed(layers):
-            if layer.is_sheet:
-                rs = complex(layer.sheet_resistance, 0.0)
-                z_next = (z_next * rs) / (z_next + rs)
-                continue
-            eps_r, mu_r = layer_properties_many(layer, f_ghz)
-            eps_arr = np.asarray(eps_r, dtype=complex) * eps_scale
-            mu_arr = np.asarray(mu_r, dtype=complex) * mu_scale
-            n_arr = _causal_medium_index_many(eps_arr, mu_arr)
-            zc = ETA0 * mu_arr / n_arr
-            gamma = 1j * k0 * n_arr
-            t = np.tanh(gamma * layer.thickness_m * thickness_scale)
-            z_next = zc * (z_next + zc * t) / (zc + z_next * t)
-        return z_next.tolist()
-
-    return [
-        compute_stack_impedance(
-            f,
-            layers,
-            backing,
-            thickness_scale=thickness_scale,
-            eps_scale=eps_scale,
-            mu_scale=mu_scale,
-        )
-        for f in f_ghz
-    ]
+    for layer in reversed(layers):
+        if layer.is_sheet:
+            rs = complex(layer.sheet_resistance, 0.0)
+            z_next = (z_next * rs) / (z_next + rs)
+            continue
+        eps_r, mu_r = layer_properties_many(layer, f_ghz)
+        eps_arr = np.asarray(eps_r, dtype=complex) * eps_scale
+        mu_arr = np.asarray(mu_r, dtype=complex) * mu_scale
+        n_arr = _causal_medium_index_many(eps_arr, mu_arr)
+        zc = ETA0 * mu_arr / n_arr
+        gamma = 1j * k0 * n_arr
+        t = np.tanh(gamma * layer.thickness_m * thickness_scale)
+        z_next = zc * (z_next + zc * t) / (zc + z_next * t)
+    return z_next.tolist()
 
 
 def normalize_wave_polarization(pol: str) -> str:
@@ -1988,7 +1612,7 @@ def _validate_metric_inputs(f_ghz, theta_deg, layers, wave_pol, prepared_wave_te
     lengths are then checked against ``f_ghz`` (in ``_metric_chain_terms``).
     """
     validate_grid(len(f_ghz), layer_count=len(layers), label="Solver frequency sweep")
-    if prepared_wave_terms is None or not NUMPY_AVAILABLE or all(
+    if prepared_wave_terms is None or all(
         term is None for term in prepared_wave_terms
     ):
         _validate_frequency_vector(f_ghz)
@@ -2098,13 +1722,6 @@ def compute_metal_loss_db_many(
     """
     if not f_ghz:
         return []
-    if not NUMPY_AVAILABLE:
-        return compute_angle_metrics_many(
-            f_ghz, theta_deg, layers, wave_pol,
-            thickness_scale=thickness_scale, eps_scale=eps_scale, mu_scale=mu_scale,
-            prepared_properties=prepared_properties,
-            prepared_wave_terms=prepared_wave_terms,
-        )["metal_loss_db"]
     theta_deg = _validate_metric_inputs(
         f_ghz, theta_deg, layers, wave_pol, prepared_wave_terms
     )
@@ -2131,8 +1748,7 @@ def compute_angle_metrics_many(
 ) -> dict[str, list[float] | "np.ndarray"]:
     """Frequency-vector metrics; array output avoids boxing dense GUI sweeps.
 
-    The public default remains lists. Without NumPy the scalar fallback also
-    returns lists, which both consumers can assign into their output grids.
+    The public default remains lists.
     """
     if not f_ghz:
         return {
@@ -2148,30 +1764,6 @@ def compute_angle_metrics_many(
     theta_deg = _validate_metric_inputs(
         f_ghz, theta_deg, layers, wave_pol, prepared_wave_terms
     )
-
-    if not NUMPY_AVAILABLE:
-        rows = [
-            compute_angle_metrics(
-                f,
-                theta_deg,
-                layers,
-                wave_pol,
-                thickness_scale=thickness_scale,
-                eps_scale=eps_scale,
-                mu_scale=mu_scale,
-            )
-            for f in f_ghz
-        ]
-        return {
-            "metal_loss_db": [r["metal_loss_db"] for r in rows],
-            "metal_phase_deg": [r["metal_phase_deg"] for r in rows],
-            "air_loss_db": [r["air_loss_db"] for r in rows],
-            "air_phase_deg": [r["air_phase_deg"] for r in rows],
-            "insertion_loss_db": [r["insertion_loss_db"] for r in rows],
-            "insertion_phase_deg": [r["insertion_phase_deg"] for r in rows],
-            "metal_absorption_db": [r["metal_absorption_db"] for r in rows],
-            "air_absorption_db": [r["air_absorption_db"] for r in rows],
-        }
 
     z0, f_hz, layer_terms, layer_sheet_rs = _metric_chain_terms(
         f_ghz, theta_deg, layers, wave_pol, thickness_scale, eps_scale,

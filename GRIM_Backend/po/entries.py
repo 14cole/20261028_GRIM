@@ -350,22 +350,26 @@ class MaterialList(QWidget):
 
     A material has one color, here and in the 3-D view, and keeps it for as long as it is in the
     list. One that was picked by hand stays for good. The eye hides a block in the view alone.
+    Above several blocks stands a line that gives all of them one material.
     """
 
     changed = Signal()
     chosen = Signal(str)                    # the key of the line whose name was clicked, or ""
     painted = Signal()                      # the view changes, but nothing that is solved
-    _METAL, _BROWSE = "Metal (PEC)", "Material file\u2026"
+    _METAL, _BROWSE, _MIXED = "Metal (PEC)", "Material file\u2026", "Mixed"
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._grid = QGridLayout(self)
         self._grid.setContentsMargins(0, 0, 0, 0)
         self._grid.setColumnStretch(2, 1)
+        self._grid.setVerticalSpacing(2)    # so that a small window shows all entries of three blocks
         self.files = {}                     # {key: file}; a key that is not here is metal
         self._lines, self._names, self._choices, self._squares, self._eyes = (), {}, {}, {}, {}
         self._given, self._picked, self._hidden = {}, {}, set()     # {file: color}, of metal for ""
+        self._of_all = ()                   # the widgets of the line for all blocks
         self._folder, self._ink = "", ("#e2e8f0", "#94a3b8")    # of an open eye and of a shut one
+        self.mesh_folder = lambda: ""       # where to look for a first file
 
     def show_lines(self, lines):
         """List these lines, (key, name, what the name tells on hover, whether it can change).
@@ -376,7 +380,7 @@ class MaterialList(QWidget):
         if lines == self._lines:
             return
         of_a_line = self._squares, self._names, self._choices, self._eyes
-        for widget in [widget for widgets in of_a_line for widget in widgets.values()]:
+        for widget in [*self._of_all, *(widget for widgets in of_a_line for widget in widgets.values())]:
             widget.hide()
             self._grid.removeWidget(widget)
             widget.deleteLater()
@@ -385,7 +389,12 @@ class MaterialList(QWidget):
         self._lines = lines
         # The one line of a whole body has no eye, so nothing stays hidden there.
         self._hidden &= {key for key, *_rest in lines} if len(lines) > 1 else set()
-        for row, (key, name, tip, free) in enumerate(lines):
+        self._of_all = ()
+        if len(self._free()) > 1:
+            self._of_all = QLabel("All blocks:", self), self._new_choice("all blocks", None)
+            self._grid.addWidget(self._of_all[0], 0, 0, 1, 2)
+            self._grid.addWidget(self._of_all[1], 0, 2)
+        for row, (key, name, tip, free) in enumerate(lines, 1 if self._of_all else 0):
             square = QToolButton(self)
             square.setAutoRaise(True)
             square.setAccessibleName(f"Color of {name}")
@@ -399,12 +408,9 @@ class MaterialList(QWidget):
                 name, Qt.TextElideMode.ElideMiddle, 140) + ":")
             label.setToolTip(tip or name)
             label.setAccessibleName(f"Outline {name}")
-            label.clicked.connect(lambda on, key=key: self.select(key if on else None))
-            choice = NoWheelComboBox(self)
-            choice.setSizeAdjustPolicy(choice.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-            choice.setAccessibleName(f"Material of {name}")
+            label.clicked.connect(lambda on, key=key: self.select(*[key] * on))
+            choice = self._new_choice(name, key)
             choice.setEnabled(free)
-            choice.activated.connect(lambda _index, key=key: self._choose(key))
             eye = QToolButton(self)
             eye.setAutoRaise(True)
             eye.clicked.connect(lambda _on, key=key: self.show_line(key, key in self._hidden))
@@ -414,25 +420,56 @@ class MaterialList(QWidget):
                 self._grid.addWidget(widget, row, column)
         self._refresh()
 
+    def _new_choice(self, name, key):
+        choice = NoWheelComboBox(self)
+        choice.setSizeAdjustPolicy(choice.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        choice.setPlaceholderText(self._MIXED)
+        choice.setAccessibleName(f"Material of {name}")
+        choice.activated.connect(lambda _index: self._choose(key))
+        return choice
+
+    def _free(self):
+        """The keys of the lines whose material can change."""
+        return tuple(key for key, _name, _tip, free in self._lines if free)
+
     def use(self, files):
         """Take these materials, {key: file or an empty text for metal}."""
         self.files = dict(files)
         self._refresh()
         self.changed.emit()
 
+    def coat(self, keys, file):
+        """Give the lines of these keys one material: a file, or an empty text for metal."""
+        file = native_path(file)
+        self._folder = str(Path(file).parent) if file else self._folder
+        self.use({**self.files, **dict.fromkeys(keys, file)})
+
     def choice(self, key):
-        """The list of materials in the line of this key."""
-        return self._choices[key]
+        """The list of materials in the line of this key, or in that of all blocks for None."""
+        return self._of_all[1] if key is None else self._choices[key]
+
+    def keys_at(self, point):
+        """The keys whose material the line at this point sets: one, or those of all blocks."""
+        free = self._free()
+        rows = [free] * bool(self._of_all) + [(key,) if key in free else () for key, *_rest in self._lines]
+        for row, keys in enumerate(rows):
+            line = self._grid.cellRect(row, 2)
+            if line.top() <= point.y() <= line.bottom() + self._grid.verticalSpacing():
+                return keys
+        return ()
 
     def lines(self):
         """{key: (name, material)} as they are shown."""
         return {key: (name, self._choices[key].currentText()) for key, name, _tip, _free in self._lines}
 
-    def select(self, key):
-        """Point out one line, or none for None."""
+    def select(self, *keys):
+        """Point out these lines, and one alone in the view as well."""
         for each, label in self._names.items():
-            label.setChecked(each == key)
-        self.chosen.emit("" if key is None else key)
+            label.setChecked(each in keys)
+        self.chosen.emit(keys[0] if len(keys) == 1 else "")
+
+    def selected(self):
+        return tuple(key for key, label in self._names.items() if label.isChecked())
 
     def is_selected(self, key):
         return key in self._names and self._names[key].isChecked()
@@ -442,8 +479,7 @@ class MaterialList(QWidget):
         files = list(dict.fromkeys(file for file in self.files.values() if file))
         self._give_colors(files)
         colors = self.colors()
-        for key, _name, _tip, free in self._lines:
-            choice, file = self._choices[key], self.files.get(key, "") if free else ""
+        for choice in [*self._of_all[1:], *self._choices.values()]:
             choice.clear()
             choice.addItem(self._METAL, "")
             for each in files:
@@ -451,6 +487,12 @@ class MaterialList(QWidget):
                 choice.setItemData(choice.count() - 1, each, Qt.ItemDataRole.ToolTipRole)
             choice.addItem(self._BROWSE, None)
             choice.setItemData(choice.count() - 1, MATERIAL_TIP, Qt.ItemDataRole.ToolTipRole)
+        for choice in self._of_all[1:]:
+            used = {self.files.get(key) or "" for key in self._free()}
+            choice.setCurrentIndex(choice.findData(*used) if len(used) == 1 else -1)
+            choice.setToolTip(f"The material of every block\n\n{MATERIAL_TIP}")
+        for key, _name, _tip, free in self._lines:
+            choice, file = self._choices[key], self.files.get(key, "") if free else ""
             choice.setCurrentIndex(choice.findData(file or ""))
             choice.setToolTip((file or "Bare metal") + (f"\n\n{MATERIAL_TIP}" if free else ""))
             self._squares[key].setIcon(QIcon(_picture(
@@ -471,20 +513,19 @@ class MaterialList(QWidget):
         self._refresh()
 
     def _choose(self, key):
-        file = self._choices[key].currentData()
+        """Take what was chosen in the line of this key, or in that of all blocks for None."""
+        file = self.choice(key).currentData()
         if file is None:
-            name = next(name for each, name, _tip, _free in self._lines if each == key)
+            name = next((name for each, name, *_rest in self._lines if each == key), "all blocks")
+            # Beside the file that the line has, or the last one, or else the mesh.
+            start = next((place for place in (self.files.get(key), self._folder, self.mesh_folder())
+                          if place and os.path.exists(place)), "")
             file, _kind = QFileDialog.getOpenFileName(
-                self, f"Choose the material of {name}", self._folder,
-                "Surface impedance (*.csv);;All files (*)")
+                self, f"Choose the material of {name}", start, "Surface impedance (*.csv);;All files (*)")
             if not file:                    # canceled: the line shows what it had
                 self._refresh()
                 return
-            file = native_path(file)
-            self._folder = str(Path(file).parent)
-        self.files[key] = file
-        self._refresh()
-        self.changed.emit()
+        self.coat(self._free() if key is None else [key], file)
 
     def materials(self):
         """{key: file, or None for metal} of the lines."""

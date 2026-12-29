@@ -1,54 +1,8 @@
 """Small workflow actions layered onto the existing validated assembly form."""
 from __future__ import annotations
-from pathlib import Path
 
 
 class AssemblyWorkflowMixin:
-    def create_variant_path(self, path, name):
-        from GRIM_Backend.assembly.model import _features_only_grim_output_path
-        from GRIM_Backend.assembly.recipe import _recipe_target_path, write_feature_assembly_recipe
-        if self.job_is_running():
-            raise ValueError('Wait for the current assembly operation before creating a variant.')
-        name = str(name).strip()
-        if not name: raise ValueError('Enter a variant name.')
-        target = _recipe_target_path(path)
-        if target.exists():
-            raise ValueError('Choose a new recipe filename to preserve existing variants.')
-        self._pull_values()
-        values = self.recipe_values_with_vehicle_placements(target)
-        stem = target.name.removesuffix('.assembly.json').removesuffix('.json')
-        output = target.with_name(stem + '_vehicle.grim')
-        suffix = 2
-        while output.exists() or _features_only_grim_output_path(output).exists():
-            output = target.with_name(f'{stem}_{suffix}_vehicle.grim')
-            suffix += 1
-        if values.output_grim and output.resolve() == Path(values.output_grim).resolve():
-            output = target.with_name(f'{stem}_variant_vehicle.grim')
-            if output.exists(): raise ValueError('Choose another variant filename; its output already exists.')
-        values.output_grim = str(output)
-        saved = write_feature_assembly_recipe(values, target, name=self.recipe_name_edit.text(), variant=name)
-        self.recipe_variant_edit.setText(name)
-        self.output_picker.set_path(str(output))
-        self._recipe_path = saved
-        self._output_path_changed()
-        self._recipe_dirty = False
-        self._recipe_source_warnings = ()
-        self._update_recipe_status()
-        self.status_changed.emit(f'Created variant {name}: {saved.name}. Output: {output.name}. Adjust enabled features and validate before building.')
-        return saved
-
-    def _create_variant(self):
-        from PySide6.QtWidgets import QInputDialog, QFileDialog
-        if self.job_is_running(): return
-        name,ok = QInputDialog.getText(self,'Create Assembly variant','Variant name (copies current settings and enabled features)')
-        if not ok or not name.strip(): return
-        safe = ''.join(c if c.isalnum() or c in '-_' else '_' for c in name.strip())
-        default = Path(self._recipe_default_path()).with_name(safe+'.assembly.json')
-        path,_ = QFileDialog.getSaveFileName(self,'Save new variant',str(default),'Assembly recipe (*.assembly.json)')
-        if path:
-            try: self.create_variant_path(path,name)
-            except Exception as exc: self._show_error(exc)
-
     def _go_to_requirement(self, label):
         """Open the settings that the message is about."""
 

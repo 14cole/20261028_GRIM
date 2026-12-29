@@ -5,6 +5,7 @@ import copy
 import json
 import math
 import os
+import re
 import tempfile
 import warnings
 from contextlib import contextmanager
@@ -56,7 +57,6 @@ _PROJECT_CONTROL_PATH_KEYS = (
     "output",
     "ibc_batch_output_dir",
     "angle_output",
-    "thk_output",
     "mix_prop_file",
 )
 
@@ -67,7 +67,9 @@ HZ_PER_GHZ = 1e9
 
 
 @contextmanager
-def _atomic_text_file(path: Path, *, newline: str | None = None) -> Iterator[TextIO]:
+def _atomic_text_file(
+    path: Path, *, newline: str | None = None, encoding: str = "utf-8"
+) -> Iterator[TextIO]:
     """Yield a same-directory temporary text file and atomically publish it.
 
     Keeping the temporary file beside the destination makes ``os.replace`` an
@@ -85,7 +87,7 @@ def _atomic_text_file(path: Path, *, newline: str | None = None) -> Iterator[Tex
     temporary_path = Path(temporary_name)
     fd_needs_close = True
     try:
-        stream = os.fdopen(fd, "w", encoding="utf-8", newline=newline)
+        stream = os.fdopen(fd, "w", encoding=encoding, newline=newline)
         fd_needs_close = False
         with stream:
             yield stream
@@ -456,6 +458,11 @@ def uncertainty_report_path(nominal_path: Path) -> Path:
     return nominal_path.with_name(f"{nominal_path.stem}_uncertainty{suffix}")
 
 
+def report_row(values: Iterable[object]) -> list[object]:
+    """Numbers for people: with more than 15 digits, Excel asks what to do with them."""
+    return [f"{value:.12g}" if isinstance(value, float) else value for value in values]
+
+
 def _uncertainty_comment_lines(note: str | None, backing: str) -> list[str]:
     lines = [] if backing == "pec" else [FREE_SPACE_IMPEDANCE_NOTE]
     if note:
@@ -478,7 +485,8 @@ def write_impedance_bundle(
 
     PEC-backed output keeps the exact GHOST IBC header. Free-space-backed
     output gets FREE_SPACE_IMPEDANCE_HEADER so no IBC solver accepts it.
-    ``uncertainty_note`` is written as leading '#' lines of the sidecar.
+    ``uncertainty_note`` is written as leading '#' lines of the sidecar, which
+    is a report for people: GHOST reads only the nominal file.
     """
 
     _impedance_header_lines(backing)
@@ -529,14 +537,14 @@ def write_impedance_bundle(
     ]
     if uncertainty_path is not None and uncertainty_rows is not None:
         def write_uncertainty(stream: TextIO) -> None:
+            stream.write("\ufeff")  # Excel reads ε, μ and ± only with this mark
             for line in _uncertainty_comment_lines(uncertainty_note, backing):
+                # Excel would spread a note with commas over several columns.
+                line = re.sub(r"(?<=\d),(?=\d{3})", "", line).replace(",", ";")
                 stream.write(line + "\n")
             stream.write(IMPEDANCE_UNCERTAINTY_HEADER + "\n")
             for row in uncertainty_rows:
-                values = (row[0] * HZ_PER_GHZ, *row[1:])
-                stream.write(
-                    ",".join(f"{value:.17g}" for value in values) + "\n"
-                )
+                stream.write(",".join(report_row((row[0] * HZ_PER_GHZ, *row[1:]))) + "\n")
 
         entries.append((Path(uncertainty_path), write_uncertainty))
     _atomic_text_batch(entries)
@@ -564,6 +572,37 @@ def write_material_table(path: Path, table: MaterialTable) -> None:
                 f"{freq_ghz * HZ_PER_GHZ:.17g},{eps.real:.17g},{eps.imag:.17g},"
                 f"{mu.real:.17g},{mu.imag:.17g}\n"
             )
+
+
+# Off Angle report: column name, computed quantity
+ANGLE_COLUMNS = (
+    ("pec_reflection_db", "metal_loss_db"),
+    ("pec_reflection_phase_deg", "metal_phase_deg"),
+    ("pec_absorbed_power_db", "metal_absorption_db"),
+    ("air_reflection_db", "air_loss_db"),
+    ("air_reflection_phase_deg", "air_phase_deg"),
+    ("air_absorbed_power_db", "air_absorption_db"),
+    ("transmission_db", "insertion_loss_db"),
+    ("transmission_phase_deg", "insertion_phase_deg"),
+)
+
+
+def write_angle_csv(path: Path, grid: dict, lower: dict | None = None, upper: dict | None = None) -> None:
+    """Write one polarization of an Off Angle run, with bounds if given."""
+    _validate_csv_path(path)
+    names, columns = ["frequency_hz", "angle_deg"], []
+    for name, key in ANGLE_COLUMNS:
+        names.append(name)
+        columns.append(grid[key])
+        if lower is not None:
+            names += [f"{name}_min", f"{name}_max"]
+            columns += [lower[key], upper[key]]
+    with _atomic_text_file(path) as f:
+        f.write(",".join(names) + "\n")
+        for i, f_ghz in enumerate(grid["freq_ghz"]):
+            for angle, *values in zip(grid["angle_deg"], *(column[i] for column in columns)):
+                f.write(f"{f_ghz * HZ_PER_GHZ:.17g},{angle:.12g},"
+                        + ",".join(f"{value:.12g}" for value in values) + "\n")
 
 
 def layer_config_to_dict(layer: LayerConfig) -> dict[str, Any]:

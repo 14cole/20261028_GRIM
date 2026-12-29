@@ -1,4 +1,5 @@
 """Check ISAR image levels against the direct sum over every sample."""
+import re
 import unittest
 
 import numpy as np
@@ -7,6 +8,8 @@ from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.isar.artifact import build_isar_manifest
 from GRIM_Backend.isar.comparison import compare_images, hydrate_band
 from GRIM_Backend.isar.masking import _cut_results, image_from_band
+from GRIM_Backend.isar.quality import physical_coefficients, reconstruction_advisories
+from GRIM_Backend.isar.support import supported_half_extents
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 
 C0 = 299_792_458.0
@@ -52,7 +55,8 @@ class Backprojection(unittest.TestCase):
         weights = across[:, None] * np.hanning(len(frequency)) * np.isfinite(samples)
         look = band["image_contract"]["look_center_degrees"]
         expected = direct_sum(azimuth - look, frequency, samples, weights, band["x_range"], band["y_range"])
-        self.assertLess(np.abs(band["complex_image"] - expected).max(), 1.0e-6 * np.abs(expected).max())
+        formed = physical_coefficients(band["complex_image"], band["x_range"], band["y_range"], band["image_contract"])
+        self.assertLess(np.abs(formed - expected).max(), 1.0e-6 * np.abs(expected).max())
 
     def test_every_sweep_matches_the_direct_sum(self):
         uniform = np.linspace(8.0e9, 12.0e9, 61)
@@ -76,6 +80,49 @@ class FastPolarFormat(unittest.TestCase):
             grid = dataset(azimuth, frequency, ((fraction * half_width, 0.4, 1.0),))
             with self.subTest(fraction=fraction):
                 self.assertAlmostEqual(peak_db(image(grid, "fast")), 0.0, delta=tolerance)
+
+
+class Methods(unittest.TestCase):
+    """What the default method and the note for Fast PFA promise."""
+    frequency = np.linspace(8.0e9, 12.0e9, 161)
+
+    def level(self, half_span, point, **options):
+        azimuth = np.linspace(-half_span, half_span, 81)
+        band, = form_isar(dataset(azimuth, self.frequency, ((*point, 1.0),)), length_unit="m", **options)[0]
+        near = np.ix_(np.abs(band["x_range"] - point[0]) < 0.3, np.abs(band["y_range"] - point[1]) < 0.3)
+        return 20.0 * np.log10(band["magnitude"][near].max()), band
+
+    def test_the_default_keeps_the_level_everywhere(self):
+        for mode, half_span in (("coherent", 5.0), ("coherent", 20.0), ("composite", 20.0)):
+            across, along = supported_half_extents(np.linspace(-half_span, half_span, 81), self.frequency)
+            if mode == "composite":  # Every look has to support the point.
+                across = along = 0.6 * min(across, along)
+            for point in ((0.0, 0.0), (0.9 * across, 0.0), (0.0, 0.9 * along), (0.6 * across, -0.6 * along)):
+                with self.subTest(mode, half_span=half_span, point=point):
+                    level, band = self.level(half_span, point, aperture_mode=mode)
+                    self.assertEqual(band["resolved_reconstruction"], "backprojection")
+                    self.assertAlmostEqual(level, 0.0, delta=0.25)
+                    self.assertEqual([note for note in reconstruction_advisories([band]) if "PFA" in note], [])
+
+    def test_the_note_for_fast_states_where_it_costs_one_db(self):
+        for mode, half_span in (("coherent", 5.0), ("coherent", 12.0), ("composite", 15.0)):
+            for unit, scale in (("m", 1.0), ("in", 1.0 / 0.0254)):
+                with self.subTest(mode, half_span=half_span, unit=unit):
+                    options = dict(aperture_mode=mode, reconstruction="fast")
+                    _level, band = self.level(half_span, (0.0, 0.0), **options)
+                    note = reconstruction_advisories([band], unit, scale)[0]
+                    stated = re.fullmatch(rf"Fast PFA reads targets more than 1 dB low beyond ([\d.]+) {unit} in range from "
+                                          r"the center\. Choose Recommended to avoid this", note)
+                    distance = float(stated[1]) / scale
+                    self.assertAlmostEqual(self.level(half_span, (0.0, distance), **options)[0], -1.0, delta=0.35)
+        # Nothing to say if the image ends before that distance.
+        _level, band = self.level(5.0, (0.0, 0.0), aperture_mode="coherent", reconstruction="fast",
+                                  scene_half_extent_m=(1.0, 0.5))
+        self.assertEqual([note for note in reconstruction_advisories([band]) if "PFA" in note], [])
+
+    def test_an_azimuth_grid_uses_accurate_pfa(self):
+        band = self.level(5.0, (0.3, 0.3), aperture_mode="coherent", azimuth_target_degrees=np.arange(-5.0, 5.01, 0.1))[1]
+        self.assertEqual(band["resolved_reconstruction"], "accurate")
 
 
 class MaskCut(unittest.TestCase):

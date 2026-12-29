@@ -121,12 +121,16 @@ class ResultPlotTests(unittest.TestCase):
                     self.assertGreaterEqual(contrast(weakest[1], background), 3, weakest[0])
 
     def test_the_legend_beside_a_color_bar_leaves_the_title_free(self):
-        self.tab.canvas.fig.set_size_inches(7.4, 4.2)       # as in a window of 1280 x 650
-        for made_up in (result(range(1, 15)), result(range(1, 15), [-157.5]), result([1], range(0, 361, 10))):
-            self.show_result(made_up)
-            title, legend = self.ax.title.get_window_extent(), self.ax.get_legend().get_window_extent()
-            with self.subTest(self.ax.get_title()):
-                self.assertFalse(title.overlaps(legend))
+        for size in ((4.8, 4.5), (4.8, 5.7), (7.4, 4.2), (20, 12)):       # in windows 1024, 1280 and 2560 wide
+            self.tab.canvas.fig.set_size_inches(*size)
+            for made_up in (result(range(1, 15)), result(range(1, 15), [-157.5]), result([1], range(0, 361, 10))):
+                self.show_result(made_up)
+                title, legend = self.ax.title.get_window_extent(), self.ax.get_legend().get_window_extent()
+                with self.subTest(self.ax.get_title(), size=size):
+                    self.assertFalse(title.overlaps(legend))
+                    self.assertFalse(legend.overlaps(self.ax.get_window_extent()))
+                    self.assertGreaterEqual(min(title.x0, legend.x0), 0)
+                    self.assertLessEqual(max(title.x1, legend.x1), self.tab.canvas.fig.bbox.x1)
 
     def test_the_live_plot_has_the_colors_of_the_finished_one(self):
         whole = result([1, 2, 3])

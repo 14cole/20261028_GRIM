@@ -190,6 +190,28 @@ class GeometryPage(unittest.TestCase):
             for text in map(box.itemText, range(count)):
                 self.assertGreaterEqual(room.width(), box.fontMetrics().horizontalAdvance(text), text)
 
+    def test_the_label_of_the_y_axis_is_whole_in_a_narrow_window(self):
+        self.page.resize(1000, 620)
+        axes, picture = self.page.canvas.ax, self.page.canvas.fig.bbox
+        for scale in (1, 0.02, 0.0002, 500, 1e6):
+            self.path.write_text("".join(
+                " ".join(f"{float(value) * scale:g}" for value in line.split()) + "\n"
+                if len(line.split()) == 4 and not line[0].isalpha() and "constant" not in line and "thin" not in line
+                else line for line in SHELLS.splitlines(keepends=True)))
+            self.page.open_file(str(self.path))
+            self.settle()
+            self.page.canvas.draw()
+            with self.subTest(scale=scale):
+                self.assertGreaterEqual(axes.yaxis.label.get_window_extent().x0, 0)
+                self.assertGreater(axes.get_window_extent().width, 0.6 * picture.width)
+                view = axes.get_xlim(), axes.get_ylim()
+                self.page.canvas.draw()
+                self.assertEqual((axes.get_xlim(), axes.get_ylim()), view)
+        self.page.segments[0].name = "a long name " * 9
+        self.page.table.selectRow(0)
+        self.page.canvas.draw()
+        self.assertGreater(axes.get_window_extent().width, 0.6 * picture.width)
+
     def combo_style(self, combo):
         option = QStyleOptionComboBox()
         combo.initStyleOption(option)

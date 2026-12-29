@@ -6,8 +6,9 @@ from unittest.mock import patch
 import numpy as np
 
 from ibc import inverse_kernel, robust_design, tolerance_analysis
-from ibc.compute import InverseCandidate, LayerConfig, UncertaintyConfig
-from ibc.design_search import InverseSearchRequest, run_inverse_search, score_inverse_candidate
+from ibc.compute import (INCH_TO_M, ConstantMaterial, InverseCandidate, LayerConfig, LoadedLayer,
+                         UncertaintyConfig, build_uncertainty_scales, compute_metal_loss_db_many)
+from ibc.design_search import InverseSearchRequest, run_inverse_search
 from ibc.inverse_grid import DesignGrid
 from ibc.mix_analysis import mix_performance_gap
 from ibc.requirements import requirement_gap
@@ -37,21 +38,37 @@ STACK = [sheet(3), bulk(2.2 - 0.02j, count=4), bulk(6 - 2j), sheet(), bulk(4 - 0
 
 
 def request(layers, pol='both', uncertainty=OFF, mode=INVERSE_SCORE_WHOLE_BAND, target=-10.0,
-            checkpoint=None, vectorized=True, setup=None):
+            checkpoint=None, setup=None):
     return InverseSearchRequest(layers, FREQUENCIES, [0.0, 50.0], pol, uncertainty, mode, checkpoint,
-                                DesignGrid(layers), 5, 'test', 0.0, 50.0, vectorized, target, setup)
-
-
-def score_one(*args, **kwargs):
-    return score_inverse_candidate(
-        *args, stop_requested=lambda: False,
-        statistics=lambda values: (float(np.mean(values)), min(values), max(values)), **kwargs)
+                                DesignGrid(layers), 5, 'test', 0.0, 50.0, target, setup)
 
 
 def search(req, stop_requested=lambda: False, progress=lambda *_: None):
-    result, completed = run_inverse_search(req, stop_requested=stop_requested, progress=progress,
-                                           score_candidate=score_one)
+    result, completed = run_inverse_search(req, stop_requested=stop_requested, progress=progress)
     return result, completed, np.array(completed['score_rows']).reshape(-1, 5)
+
+
+def design_by_design(req):
+    """Score rows of the whole grid from the ordinary solver, one stack at a time."""
+    def loaded(layer, thickness, resistance):
+        if layer.is_sheet:
+            return LoadedLayer(0.0, False, 0.0, None, None, is_sheet=True, sheet_resistance=resistance)
+        return LoadedLayer(thickness*INCH_TO_M, False, 0.0, ConstantMaterial(
+            complex(layer.constant_eps_real, layer.constant_eps_imag),
+            complex(layer.constant_mu_real, layer.constant_mu_imag)), None)
+    scales = build_uncertainty_scales(req.uncertainty_cfg)
+    pols = ('te', 'tm') if req.wave_pol == 'both' else (req.wave_pol,)
+    rows = []
+    for index in range(req.grid.total):
+        layers = [loaded(*values) for values in zip(req.layer_snapshot, *req.grid.design(index))]
+        loss = np.array([[compute_metal_loss_db_many(req.target_freqs, angle, layers, pol, thickness_scale=t,
+                                                     eps_scale=e, mu_scale=m) for pol in pols
+                          for angle in req.target_angles] for t, e, m in scales])
+        means = loss.mean(axis=(1, 2))
+        score = (loss.max() - req.requirement_db if req.score_mode == INVERSE_SCORE_WHOLE_BAND else
+                 means.max() if 'worst' in req.score_mode.lower() else means.mean())
+        rows.append([score, means[scales.index((1.0, 1.0, 1.0))], means.max(), means.mean(), means.min()])
+    return np.array(rows)
 
 
 class BlockKernel(unittest.TestCase):
@@ -60,12 +77,14 @@ class BlockKernel(unittest.TestCase):
             for pol in ('te', 'both'):
                 for uncertainty in (OFF, UncertaintyConfig(True, 5, 3, 4)):
                     with self.subTest(mode=mode, pol=pol, uncertainty=uncertainty.enabled):
-                        fast, _, rows = search(request(STACK, pol, uncertainty, mode))
-                        slow, _, expected = search(request(STACK, pol, uncertainty, mode, vectorized=False))
+                        req = request(STACK, pol, uncertainty, mode)
+                        result, _, rows = search(req)
+                        expected = design_by_design(req)
                         self.assertEqual(len(rows), 3*4*5)
                         np.testing.assert_allclose(rows, expected, rtol=0, atol=1e-10)
-                        self.assertEqual([(c.thickness_in, c.sheet_resistance_ohm) for c in fast[0]],
-                                         [(c.thickness_in, c.sheet_resistance_ohm) for c in slow[0]])
+                        best = np.argsort(expected[:, 0], kind='stable')[:5]
+                        self.assertEqual([(c.thickness_in, c.sheet_resistance_ohm) for c in result[0]],
+                                         [req.grid.design(int(i)) for i in best])
 
     def test_block_size_and_starting_design_do_not_change_scores(self):
         _, _, expected = search(request(STACK))
@@ -106,7 +125,7 @@ class LongStacks(unittest.TestCase):
                 with self.subTest(name, pairs=pairs):
                     layers = [bulk(4 - 0.1j, count=3), *[repeated, bulk(3 - 0.05j)]*pairs]
                     _, _, rows = search(request(layers))
-                    _, _, expected = search(request(layers, vectorized=False))
+                    expected = design_by_design(request(layers))
                     np.testing.assert_allclose(rows, expected, rtol=0, atol=1e-9)
 
 

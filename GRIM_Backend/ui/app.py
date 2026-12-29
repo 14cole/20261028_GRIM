@@ -959,6 +959,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             if "cdf" in controls:
                 controls["cdf"].clicked.connect(self._plot_cdf)
             if "sector_stats" in controls:
+                controls["sector_stats"].setObjectName("sectorStats")
                 controls["sector_stats"].clicked.connect(self._plot_sector_stats)
                 sector_menu = QMenu(controls['sector_stats'])
                 sector_menu.addAction('Box settings…', self._show_sector_statistics_settings)
@@ -1556,21 +1557,20 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
 
         combo_isar_recon = QComboBox()
         combo_isar_recon.addItems([
+            "Recommended",
             "Fast PFA (FFT)",
             "Accurate PFA (Cartesian)",
+            "Coherent backprojection (full azimuth or sector)",
         ])
         combo_isar_recon.setToolTip(
-            "Fast PFA: keystone-corrected matched-filter imaging — quickest, "
-            "but residual range curvature can defocus off-center scatterers.\n"
-            "Accurate PFA: regrids both Cartesian wavenumber axes before the FFT; "
-            "better focus for wider apertures and targets away from the phase center.\n"
-            "Recommended: chooses Fast or Accurate for sectors. Coherent apertures of 90° "
-            "or more automatically use backprojection, including full 360° sweeps.\n"
-            "Coherent backprojection: uses native measured angles and preserves complex phase."
+            "Recommended: coherent backprojection, or Accurate PFA if Interp Az is on.\n"
+            "Fast PFA: the quickest, but it reads targets away from the center too low. "
+            "The status line says from which range on.\n"
+            "Accurate PFA: nearly as quick. It can read targets near the edge of the image "
+            "several dB low, mostly if a sweep has fewer than 80 angles or frequencies.\n"
+            "Coherent backprojection: sums the measured samples at their own angles. "
+            "Every target in the image has its right level. Sectors of 90° or more always use it."
         )
-        combo_isar_recon.addItem("Recommended (scene-aware)")
-        combo_isar_recon.setCurrentText("Fast PFA (FFT)")
-        combo_isar_recon.addItem("Coherent backprojection (full azimuth or sector)")
         chk_isar_flip_x = QCheckBox("Flip X")
         chk_isar_flip_x.setToolTip(
             "ISAR images only: mirror cross-range about x=0 (swap left/right). "
@@ -1778,7 +1778,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
                 "polarization": "Plot channel strengths, co-/cross-channel ratios, reciprocity, and channel phase differences on this canvas.",
                 "isar_image": "Form a coherent ISAR image of the selected aperture.",
                 "isar_composite": "Combine sublook magnitudes into a composite image.",
-                "mask_cut": "Draw a polygon on the current coherent ISAR image and add Include or Exclude cuts to the dataset table.",
+                "mask_cut": "Draw a polygon on the current ISAR or Composite image and add Include or Exclude cuts to the dataset table.",
                 "image_compare": "Compare captured images with locked coordinates and scales, linked cursors, blink/swipe, signed differences, and region statistics.",
                 "sector_stats": (
                     "Mean, median, max, min, or a percentile of linear power inside "

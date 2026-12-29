@@ -33,55 +33,60 @@ ISAR, Composite, or Azimuth–Downrange processing changes.
 **ISAR (BETA)** always forms a coherent image of the selected aperture.
 **Composite (BETA)** explicitly combines sublook magnitudes into a composite.
 Changing settings, stepping the slider, and replay/export preserve this choice;
-ISAR no longer switches to Composite automatically. Coherent selections of
-90 degrees or more automatically use backprojection, including full 360-degree
-sweeps. Narrower selections retain Fast/Accurate PFA, or can explicitly use
-**Coherent backprojection (full azimuth or sector)** in Plot settings.
+ISAR no longer switches to Composite automatically. **Reconstruction** in Plot
+settings starts at **Recommended**, which is backprojection for both. Coherent
+selections of 90 degrees or more, including full 360-degree sweeps, always use it.
+Narrower selections can also use **Fast PFA** or **Accurate PFA**; see
+[ISAR formation](#isar-formation-and-numerical-results) for what they cost in accuracy.
 
-To cut an image, open **Plot Manipulation → Mask Cut**, select the displayed
-image/panel, and draw a rectangle or polygon. **Cut Include** retains the selected
-area; **Cut Exclude** removes it. **Finish Cut** creates an independent dataset.
-Cuts use native pixel centers and preserve image coordinates: discarded pixels
-become zero, and existing unknown pixels remain unknown. A reduced preview does
-not reduce the cut's numerical resolution. The source dataset is unchanged.
-The preview preserves the strongest pixel in each display block and uses the
-source plot's color limits and palette. Preview preparation runs in the background.
-Pixels keep the levels of the plotted image, so a cut reads the same dB as its
-source. Include and Exclude add up to the source image exactly.
-**Load Mask…** widens the view if the mask lies outside it. A message says if the
-mask reaches beyond the area that the samples support, or beyond the image.
-The source and drawn boundary stay selected after finishing a cut; choose the
-new result in the image list to inspect or save it. Boundaries are remembered per
-image and shape while the dialog remains open.
+To cut by place, plot an **ISAR** or **Composite** image, click **Mask Cut**, and draw
+a polygon or rectangle on the plot; with several panels, first click the one to cut.
+**Cut Include** keeps what lies inside the boundary, **Cut Exclude** removes it.
+**Finish Cut** adds the result to the dataset table as a radar dataset with the
+azimuths, frequencies, elevation, and polarization of the plot; save, export, and
+plot it like any other. **Create comparison set** adds Include and Exclude for the
+same boundary. The source dataset is unchanged, and closing Mask Cut without
+finishing a cut creates no dataset. The boundary stays selected after a cut, and
+each shape remembers its own while Mask Cut is open. **Save Mask…** and
+**Load Mask…** store and reuse a boundary in physical coordinates. Loading widens
+the view if the mask lies outside it, and a message says if the mask reaches
+beyond the image.
 
-**Create comparison set** creates **Baseline**, **Include**, and **Exclude** from
-the same source and exact boundary. For Fourier ISAR these also appear as three
-radar datasets in the main table. Baseline goes through the same reconstruction
-without a new cut; it retains any cuts already present on the chosen source.
-Compare it with Exclude to assess the mask's effect, or plot Include to inspect
-the retained region. Their complex fields add; powers and dB values do not.
+A cut works on the measured samples, not on the plotted pixels, so the method,
+taper window, and pixel size of the plot do not matter. A complex image is fitted
+to the samples, and the part of it inside the boundary is turned back into samples.
+That is Include; Exclude is the source minus Include. The two add up to the source
+as complex fields; powers and dB values do not add. The fit reaches beyond the
+plotted area, so noise and targets outside the plot are not forced into the mask.
+It has to reproduce the samples to 0.1%, or no dataset is created. Missing samples
+stay missing. A sweep of 81 angles by 201 frequencies takes about a second, and one
+of 401 by 401 about 5 to 10 seconds; noise, a wide sector, and a very wide band take
+longest. A full circle of 1,440 angles by 201 frequencies takes about 15 to 30 seconds.
 
-For Fourier ISAR (Fast/Accurate, including the Recommended choice), Mask Cut adds
-reconstructed complex radar data to the main dataset table, using the selected
-native azimuth, frequency, elevation, and polarization axes. Save/export and
-plot this row like other radar datasets. Reconstruction inverts the normalized
-Fourier transform, then interpolates back from the imaging grid. It is approximate:
-aperture taper and coverage remain applied, cropped-out image regions are zero,
-and samples outside supported imaging coordinates or originally missing remain
-unknown. It does not restore the original untapered measurement. Cut geometry,
-window, phase convention, and reconstruction notes are retained in provenance.
+A Composite shows magnitudes only, but the samples behind it have their phase. The
+same boundary therefore gives the same cut on Composite and on ISAR. All azimuths of
+the panel are cut together, not look by look.
 
-Composite has no coherent phase to invert. Composite cuts create
-image datasets in the Mask Cut list; Fourier ISAR cuts also retain an image there.
-Use **Save Image…** / **Open Image…** for `.grim-image.npz` files containing the
-numerical pixels, coordinates, and cut history. Fourier images also retain the
-complex pixels and inverse context, so reopened cuts can reconstruct radar data
-again. Image datasets remain in the dialog's list for the current GRIM session;
-save them before closing GRIM. They are not frequency/azimuth rows or screenshots.
-Closing Mask Cut without finishing a cut creates no dataset.
-Opening a saved image preflights its array headers and streams numerical data
-into managed RAM or temporary disk storage. Scene cropping also uses managed
-storage, so both operations respect the automatic result-storage allowance.
+Each look supports only a limited distance to the side of the center, c/(4 f da) for
+azimuth steps da in radians: 17 in at 10 GHz with steps of 1°, 34 in with steps of
+0.5°. The frequency steps limit the distance ahead of and behind the center in the
+same way. A Composite also shows places that only some looks support, at their right
+level. In a cut of such a place, Include reads too low at the other azimuths, by a few
+dB just beyond the limit and by tens of dB at twice the distance, and Exclude keeps the
+rest. A message says so as soon as the boundary is drawn or loaded. To cut the place
+right, plot only the azimuths from which it lies within the limits. A target outside
+the mask can also fold into it if it lies about twice the supported distance away.
+
+A sharp boundary cannot separate better than the image resolves. Inside the band
+and sector, an isolated target several resolution cells from the boundary keeps
+its level; a cut through a target splits it. At the first and last few
+percent of the angles and frequencies the cut's levels are uncertain by several
+dB, because a target there shares its energy with its surroundings. The taper
+window hides that when the cut is plotted in ISAR again, but not in Azimuth or
+Frequency plots. The boundary, the fit error, and the settings are kept with the
+new dataset.
+
+A dataset that Mask Cut made can be plotted and cut again.
 
 Buttons wrap to fit the available width. Legend, Auto Plot, Auto Scale, Hold,
 and Clear share the **Plot Tools** row with Dataset Operations, Export Plot,
@@ -109,7 +114,7 @@ unsaved datasets. **Load → Storage** contains result-storage options and
 storage usage/cleanup; automatic RAM/disk handling remains the default.
 
 The [vehicle assembly guide](ASSEMBLY_WORKFLOW.md) describes building a vehicle
-from a body, 3-D parts, points and lines, and saving it as a reusable recipe. The
+from a body, 3-D parts, points and lines, and saving it for later. The
 [PO solver guide](PO_SOLVER.md) describes computing the response of a body from its
 surface mesh.
 
@@ -592,9 +597,9 @@ plot's playback.
 
 ISAR and Composite slider/export frames retain lightweight display results and
 their formation recipes. Opening Mask Cut stops playback and rebuilds the selected
-frame's native cut source in the background, including complex pixels for Fourier
-ISAR. This preserves cut accuracy without retaining those extra arrays for every
-playback frame. If the underlying source changed, replot before cutting.
+frame's cut source in the background: its measured samples and, for ISAR, its
+complex pixels. This preserves cut accuracy without retaining those extra arrays for
+every playback frame. If the underlying source changed, replot before cutting.
 
 **Seconds / frame** sets GUI playback pacing. Playback waits for each completed
 plot, then waits the chosen interval before advancing; expensive reconstruction
@@ -725,35 +730,45 @@ scatterer nearer to the radar than the phase-reference origin has a negative
 range. This includes GHOST 2-D files, which earlier versions drew the other way
 around. If you turned on Flip Y to correct them, turn it off.
 
-Fast PFA is the interactive narrow-look path; Accurate Cartesian PFA removes
-the remaining range-curvature approximation for supported apertures. Both are
-coherent Fourier methods; Recommended selects between them using the scene
-plan for sectors below 90 degrees. Fast PFA remains the default preference.
-Coherent apertures of 90 degrees or more automatically use native polar
-backprojection, which supports a full 360-degree sweep. The 90-degree boundary
+**Reconstruction** offers these methods, for ISAR and for each look of Composite:
+
+- **Recommended**, the default, is backprojection. If **Interp Az** places an ISAR
+  sector below 90 degrees on an azimuth grid, it is Accurate PFA instead.
+- **Coherent backprojection** sums the measured samples at their own angles and
+  frequencies. A target anywhere in the shown area has its level to about 0.2 dB. A
+  401 by 401 sweep takes about half a second.
+- **Accurate PFA** resamples to a Cartesian grid first. Near the edge of the image
+  it can read several dB low, mostly if a sweep has fewer than 80 angles or
+  frequencies. It keeps only the cross-range detail that the lowest frequency
+  has, so in a very wide band its image is blurrier in cross-range.
+- **Fast PFA** aligns only the cross-range axis and leaves out range curvature. It
+  is the quickest, but it smears targets away from the center in range and reads
+  them low, sooner in a wider sector. The status line states the range beyond
+  which that costs more than 1 dB, if it lies inside the image.
+
+Coherent apertures of 90 degrees or more always use backprojection, which
+supports a full 360-degree sweep. The 90-degree boundary
 is a restriction of the current sector PFA implementation, not a physical
 coherence limit or a loss of sine monotonicity at a 90-degree total aperture.
 Composite remains a separate nonlinear maximum-magnitude combination of narrow
 looks; it is not a coherent full-aperture reconstruction.
 
-In **Plot Settings → Advanced**, enter the occupied cross-range and range half extents in
-meters, then choose **Recommended (scene-aware)** on the **Plot** page for a scene-dependent
-method choice. Formation plans each image from the acquired samples before
-interpolation, distinguishing native phase increments from Fast PFA
-range-curvature error, and records that plan with the result. Passing a
-sampling check is not a guarantee of interpolation accuracy; upsampling cannot
-recover missing measurements. Without entered bounds, the plan uses nominal
-periodic scene limits and labels that assumption. The plot then shows only the
-area that the samples support: up to `c/(4 f da)` in cross-range at the highest
-frequency `f`, with the azimuth step `da` in radians, and up to `c/(4 df)` in range.
-For **ISAR**, the status line states these limits. The computed image can reach farther, with
-wide bands, **Accurate PFA** or a finer azimuth grid, but a point out there reads
-too low and appears again on the other side. Enter scene bounds or axis limits to
-see it; **Fit Both** returns to the supported area. Panels whose samples have
+The plot shows only the area that the samples support. Every look supports up to
+`c/(4 f da)` across its line of sight at the highest frequency `f`, with the
+azimuth step `da` in radians, and up to `c/(4 df)` along it. A place is supported
+if that holds for all looks of the sector. In a narrow sector the area is nearly a
+rectangle; in a wide one its corners are missing and stay blank. For **ISAR**, the
+status line states the largest cross-range and range of the area. A point outside
+it reads too low and appears again elsewhere. For apertures of 90 degrees or more
+the plot is a square that every look supports. To image another area, enter the
+cross-range and range half extents in meters in **Plot Settings → Advanced**; that
+scene is shown whole. Each image's plan, made from the acquired samples, is recorded
+with the result. Passing a sampling check is not a guarantee of interpolation
+accuracy; upsampling cannot recover missing measurements.
+**Fit Both** returns to the supported area. Panels whose samples have
 different steps each open at their own limits, and the status line states them in
 panel order. The axis limit boxes then hold the widest range; any other value
-entered there, and zooming in one panel, applies to all of them. Backprojection has
-its own bounds, described below. Coherent bounds use the mean-look frame; composite bounds use the
+entered there, and zooming in one panel, applies to all of them. Coherent bounds use the mean-look frame; composite bounds use the
 fixed body frame. Elevation projects the horizontal image plane and cannot
 independently resolve height from one angular cut.
 
@@ -793,24 +808,22 @@ complex phase and normalizes by the actual weighted coherent gain. The sum over
 all samples is calculated with a nonuniform FFT, which agrees with the direct sum
 to about three parts in ten million of the peak. Uneven frequency or angle spacing
 takes no longer than even spacing.
-The optional azimuth interpolation grid is not used by backprojection. At a
+The optional azimuth interpolation grid (**Interp Az**) is not used by backprojection. At a
 full circle the angular weights are uniform, avoiding an arbitrary seam taper;
 the chosen frequency window still applies. Sectors use both selected windows.
 These are weights per acquired sample, not angular-density compensation.
 
 Full-circle images use the fixed 0-degree body frame unless an aperture center
 is explicitly supplied. Other sectors use their mean-look frame. Advanced scene
-half extents define the backprojection output grid; without them GRIM uses a
-conservative square derived from native angular/frequency sampling. The grid
-resolves the complex carrier and is limited to 4095 pixels per axis; reduce the
-scene bounds if this limit is reached. A memory preflight and cancellation apply.
+half extents define the backprojection output grid; without them it covers the
+supported area described above. Pixels are a quarter of the resolution. A memory
+preflight and cancellation apply.
 Reported resolution is based on projected spatial-frequency spans; native-support
 origin PSF cuts report sampled FWHM when resolved, without a claim to 2D sidelobe
 metrics or alias-free imagery. Real scattering can change with aspect and can
 interfere under full-aperture coherent summation.
 
-Backprojection retains complex images for scientific export, recipe replay, and
-spatial Mask Cut datasets.
+Backprojection retains complex images for scientific export and recipe replay.
 
 Headless formation (`form_isar` in the scripting API) reports physical ranges,
 sampling/curvature warnings, coverage/gaps, nominal resolution, and windowed
@@ -1089,14 +1102,16 @@ When the CSV of a part is read again, a copy or line that was left out stays lef
 still at its place.
 Use **Find** there to filter by instance ID, dataset ID, or mapped response;
 filtering never changes membership.
-Use **File → Save** to save the body, 3-D parts, CSVs, response
-mappings, tolerances, and exact membership as one portable
-`.assembly.json` trade-study variant. Paths are stored relative to the recipe
-when possible. Loading a recipe warns when an input is missing or has changed;
-it never silently treats changed bytes as the saved configuration. Loading a
-different recipe or closing GRIM with recipe edits presents **Save / Discard /
-Cancel**, so a trade-study configuration is not silently lost. Only recipes of the
-current version (13) load. Recipes retain the exact study samples.
+A build, or **File → Save**, saves the body, 3-D parts, CSVs, response
+mappings, tolerances, study samples and exact membership in one `.assembly.json` file,
+with the points and lines beside it. Paths are stored relative to that file
+when possible. Opening a vehicle warns when an input is missing or has changed;
+it never silently treats changed bytes as the saved configuration. Opening
+another vehicle or closing GRIM with changes that are not saved presents **Save / Discard /
+Cancel**; a vehicle that never had a file is kept under **File → Recent**. Only files of the
+current version (13) open. The folders of the parts list are saved with the vehicle and never change
+its plan or result. **File → Save copy with files…** writes the vehicle and a copy of every file that it
+uses into a new folder, sorted as in the parts list.
 If every part is left out, the view deliberately shows the
 clean body alone. Validation and build also accept this body-only baseline,
 including a body with no placement CSVs. A body-only build needs no mounting
@@ -1169,7 +1184,7 @@ consistency, polarization channels, and radar axes. A 2-D `sigma_2d`
 response cannot be used directly as a 3-D `sigma_3d` body; a suitable 2-D feature
 delta belongs in a line part for expansion along its placement CSV.
 Placement skin
-distance is displayed in inches (stored as meters in recipes); the safe
+distance is displayed in inches (saved in meters); the safe
 controls cap phase error at 90 degrees and provide a one-click reset to the
 1 mm / 15 degree / 15 degree defaults.
 
@@ -1187,7 +1202,7 @@ New embedded-BoR selections enable shadowing and can generate a revolved
 shadow surface without an external mesh. Its radial sag is bounded by one
 quarter of the active skin tolerance; its azimuthal normal rotation is bounded
 by half the normal tolerance. The validation report records the actual mesh
-and topology. Explicit recipe shadow choices are retained.
+and topology. The shadow choice of a saved vehicle is retained.
 
 **Checks and options → Frequencies and angles** accepts frequency, azimuth, and
 elevation values as a list or as `start:stop:step`; blank retains an entire axis. No interpolation
@@ -1422,8 +1437,8 @@ GRIM blocks application close while a job runs so the shared process cannot be
 torn down partway through a calculation.
 
 FREDDY's searchable **About & Guide** describes every plot family and gives
-mode-specific workflows with expected results. **F1** opens workflow help;
-**Explain view** in Results opens the plot catalog. Analysis Results include
+mode-specific workflows with expected results. **F1** opens the workflow of the
+active mode, or the plot catalog on a Results page. Analysis Results include
 a sortable reflection margin and **Export comparison CSV…**, preserving the
 completed run's context, target, band, bound, and sample identity.
 

@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import numpy as np
 
-C0 = 299_792_458.0
-ENGINE_VERSION = "2.6.1"
+from .support import C0, sampling_limits, supported_outline
+
+ENGINE_VERSION = "2.7.0"
+COMPOSITE_LOOK_DEGREES = 10.0
 
 
 def cartesian_support_scale(theta, frequency_hz):
@@ -27,14 +29,27 @@ def cartesian_support_scale(theta, frequency_hz):
     return float(min(1.0, limit_u / max(maximum_u, np.finfo(float).tiny)))
 
 
-def reconstruction_advisories(bands):
+def reconstruction_advisories(bands, unit_name="m", unit_scale=1.0):
     """Collect visible, nonblocking quality notes, including composite looks."""
-    notes = []
+    notes, limits = [], []
     for band in bands:
+        limits.append(band.get('accuracy_plan', {}).get('fast_one_db_range_m'))
         for item in [band, *band.get('composite_look_diagnostics', [])]:
             notes.extend(item.get('isar_metadata_notes', []))
             notes.extend(item.get('accuracy_plan', {}).get('warnings', []))
+    limits = [limit for limit in limits if limit is not None]
+    if limits:
+        notes.insert(0, f"Fast PFA reads targets more than 1 dB low beyond {min(limits) * unit_scale:.3g} {unit_name} "
+                        "in range from the center. Choose Recommended to avoid this")
     return list(dict.fromkeys(notes))
+
+
+def one_db_curvature_phase(window):
+    """Range-curvature phase at the ends of a sector that costs a target 1 dB."""
+    from GRIM_Backend.plotting.modes.isar_mode import _window_array
+    taper, phase = np.asarray(_window_array(window, 129), float), np.linspace(0., 40., 801)
+    left = abs(np.exp(1j * np.outer(phase, np.linspace(-1., 1., 129)**2)) @ taper) / taper.sum()
+    return float(phase[np.argmax(left < 10**(-1 / 20))])
 
 
 
@@ -55,8 +70,14 @@ def aperture_mode(value):
 
 
 def plan_isar(azimuth_degrees, frequency_hz, *, elevation_degrees=0.0,
-              scene_half_extent_m=None, reconstruction="fast", mode="auto", look_center_degrees=None):
-    """Estimate scene-dependent phase errors from acquired samples, before interpolation.
+              scene_half_extent_m=None, reconstruction="auto", mode="auto", look_center_degrees=None,
+              window="Hanning", azimuth_grid=False):
+    """Choose the method and estimate phase errors from acquired samples, before interpolation.
+
+    ``auto`` is backprojection: only that reads every target in the supported
+    area at its level. Fast PFA leaves out range curvature, and both PFAs
+    interpolate, which costs up to 2 dB toward the edges. If the user asked for
+    an ``azimuth_grid``, ``auto`` is Accurate PFA, which can use one.
 
     Per-step phase checks are local sampling diagnostics, not a proof of
     invertibility or an interpolation-accuracy certificate.
@@ -80,18 +101,20 @@ def plan_isar(azimuth_degrees, frequency_hz, *, elevation_degrees=0.0,
         raise ValueError('Unknown ISAR reconstruction')
     span = float(np.ptp(az))
     composite = mode == "composite" or (mode == "auto" and span > 20 and reconstruction != "backprojection")
-    backproject = not composite and (span >= 90 or reconstruction == "backprojection")
-    if composite and reconstruction == "backprojection":
-        reconstruction = "accurate"
+    wide = not composite and span >= 90
+    recommended = "accurate" if azimuth_grid and not composite and not wide else "backprojection"
+    selected = ("backprojection" if wide else recommended if reconstruction == "auto"
+                else "fft" if reconstruction == "fast" else reconstruction)
+    backproject = not composite and selected == "backprojection"
     # Composite crop bounds use the fixed body frame. Coherent bounds use
     # the mean-look frame; native phase steps must use the matching basis.
     theta = np.deg2rad(az if composite else az - np.mean(az))
     half = scene_extents(scene_half_extent_m)
     explicit = half is not None
+    limits = sampling_limits(az, freq, elevation)
+    look_span = min(span, COMPOSITE_LOOK_DEGREES) if composite else span
     if half is None:
-        # Conservative advisory scene, derived from nominal periodic intervals.
-        half = (C0 / (4 * projection * np.mean(freq) * np.median(np.diff(theta))),
-                C0 / (4 * projection * np.median(np.diff(freq))))
+        half = tuple(float(value) for value in supported_outline(limits, look_span).max(axis=0))
     if backproject:
         from .backprojection import geometry
         geom = geometry(az, freq, elevation, scene_extents(scene_half_extent_m), look_center_degrees)
@@ -101,16 +124,15 @@ def plan_isar(azimuth_degrees, frequency_hz, *, elevation_degrees=0.0,
     factor = 4 * np.pi * projection / C0
     az_step = factor * freq[-1] * float(np.max(x * abs(np.diff(np.sin(theta))) + y * abs(np.diff(np.cos(theta)))))
     freq_step = factor * float(np.max(np.diff(freq))) * float(np.max(x * abs(np.sin(theta)) + y * abs(np.cos(theta))))
-    center = np.deg2rad(np.mean(az))
-    range_half = abs(np.sin(center))*x + abs(np.cos(center))*y if composite else y
-    curvature = factor * freq[-1] * range_half * (1 - np.cos(np.deg2rad(span / 2)))
+    range_half = y
+    if composite and explicit:  # the scene as the looks see it
+        range_half = float(np.max(abs(np.sin(theta)) * x + abs(np.cos(theta)) * y))
+    range_half = min(range_half, limits[1])
+    # Fast PFA leaves out this phase at both ends of a sector or look.
+    curvature = factor * freq[-1] * range_half * (1 - np.cos(np.deg2rad(look_span / 2)))
+    one_db_range = (range_half * one_db_curvature_phase(window) / curvature
+                    if selected == "fft" and curvature > 0 else np.inf)
     step = max(az_step, freq_step)
-    # Fast and Accurate share the same azimuth interpolation, so only range
-    # curvature separates them.
-    recommended = "accurate" if curvature > np.pi / 4 else "fft"
-    selected = recommended if reconstruction == "auto" else ("fft" if reconstruction == "fast" else reconstruction)
-    if backproject:
-        selected = recommended = "backprojection"
     # Fast PFA resamples frequency only when the acquired axis is not uniform;
     # this mirrors the 1e-3 relative-spread rule of the formation resampler.
     # Otherwise only the >= pi aliasing check below applies to frequency.
@@ -119,20 +141,15 @@ def plan_isar(azimuth_degrees, frequency_hz, *, elevation_degrees=0.0,
         or bool(np.ptp(freq_steps) >= 1e-3 * float(np.median(freq_steps))))
     interpolated_step = step if frequency_interpolated else az_step
     warnings = []
-    if not explicit:
-        warnings.append("Scene bounds use nominal periodic limits. Enter the occupied scene extent for a useful focus estimate.")
     if explicit and step >= np.pi:
-        # Nominal bounds sit at the periodic limit by construction, so this
-        # would fire on every default run; it is meaningful only for a real extent.
+        # Without an entered scene the bounds are the sampling limit itself.
         warnings.append("The requested scene exceeds the native per-step sampling limit. Interpolation does not recover missing information.")
     elif explicit and selected in {"fft", "accurate"} and interpolated_step > np.pi / 2:
         warnings.append("Phase changes exceed π/2 per sample near the scene edge; interpolation amplitude loss can be significant.")
-    if selected == "fft" and curvature > np.pi / 4:
-        warnings.append("Fast-grid range-curvature error exceeds π/4 at the scene edge. Accurate PFA is recommended for coherent imaging.")
     if composite:
         warnings.append("This selection produces a qualitative maximum-magnitude composite with no coherent complex image.")
-    if backproject and reconstruction != "backprojection":
-        warnings.append("Using coherent backprojection for this wide aperture; 90° is the current sector-PFA implementation boundary, not a physical coherence limit.")
+    if wide and reconstruction not in {"auto", "backprojection"}:
+        warnings.append("Sectors of 90° or more use backprojection instead of the chosen method.")
     support_scale = 1.0
     if not composite and selected == 'accurate':
         support_scale = cartesian_support_scale(theta, freq)
@@ -144,9 +161,10 @@ def plan_isar(azimuth_degrees, frequency_hz, *, elevation_degrees=0.0,
         "aperture_degrees": span, "center_degrees": geom[1] if backproject else float(np.mean(az)),
         "frequency_min_hz": float(freq[0]), "frequency_max_hz": float(freq[-1]),
         "elevation_degrees": elevation, "image_plane": "horizontal",
-        "scene_half_extent_m": list(half), "scene_extent_source": "requested" if explicit else "nominal_periodic_limits",
+        "scene_half_extent_m": list(half), "scene_extent_source": "requested" if explicit else "supported_by_samples",
         "scene_frame": ("body_at_zero_azimuth" if geom[1] == 0 else "look_frame") if backproject else ("body_at_zero_azimuth" if composite else "mean_look"),
         "fast_range_curvature_edge_rad": float(curvature),
+        "fast_one_db_range_m": float(one_db_range) if one_db_range < range_half else None,
         "max_native_azimuth_phase_step_rad": float(az_step),
         "max_native_frequency_phase_step_rad": float(freq_step),
         "native_step_check_passed": bool(max(az_step, freq_step) < np.pi),

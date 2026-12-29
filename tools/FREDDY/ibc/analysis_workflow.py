@@ -63,8 +63,8 @@ class AnalysisWorkflowMixin:
 
     def _open_analysis_results(self, mode):
         if mode == 'Thickness':
-            self.tolerance_workspace.tabs.setTabEnabled(2, True)
-            self.tolerance_workspace.tabs.setCurrentIndex(2)
+            self.thickness_tab.tabs.setTabEnabled(2, True)
+            self.thickness_tab.tabs.setCurrentIndex(2)
             return
         self._analysis_page_indices[mode] = 1
         if self._active_left_tab_label() == mode:

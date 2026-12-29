@@ -16,21 +16,8 @@ import threading
 from pathlib import Path
 from typing import Callable, TypeVar
 
-try:
-    import numpy as np
-
-    NUMPY_AVAILABLE = True
-except Exception:
-    np = None  # type: ignore[assignment]
-    NUMPY_AVAILABLE = False
-
-try:
-    import scipy.optimize as _scipy_optimize
-
-    SCIPY_AVAILABLE = True
-except Exception:
-    _scipy_optimize = None  # type: ignore[assignment]
-    SCIPY_AVAILABLE = False
+import numpy as np
+import scipy.optimize as _scipy_optimize
 
 try:
     from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, Signal
@@ -74,19 +61,14 @@ except Exception:  # pragma: no cover - lets the module import without a GUI too
         return None
 
 if QT_AVAILABLE:
-    try:
-        from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
-        from matplotlib.figure import Figure
-
-        MPL_AVAILABLE = True
-    except Exception:
-        MPL_AVAILABLE = False
-else:
-    MPL_AVAILABLE = False
+    from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
+    from matplotlib.figure import Figure
 
 
 from .ui_controls import (
     BooleanVar,
+    CollapsibleFrame,
+    ElidedLabel,
     StringVar,
     _FileDialog,
     _MessageBox,
@@ -105,8 +87,7 @@ from .mix_analysis import (
 
 from .design_search import (
     InverseSearchRequest, MixSearchRequest, run_inverse_search, run_mix_search,
-    StopMixSearch, MIX_REFINE_MAX_EVALS, MAX_MIX_RETAINED,
-    score_inverse_candidate,
+    StopMixSearch, MAX_MIX_RETAINED,
 )
 
 from .batch import (
@@ -119,8 +100,6 @@ from .batch import (
 )
 from .compute import (
     INCH_TO_M,
-    MIX_RULE_LABELS,
-    MIX_RULE_DESCRIPTIONS,
     MIX_RULES,
     InverseCandidate,
     LayerConfig,
@@ -128,14 +107,11 @@ from .compute import (
     MaterialTable,
     MixCandidate,
     MixComponent,
-    UNCERTAINTY_AXIS_SAMPLES,
     UncertaintyConfig,
-    align_phase_degrees,
     blend_density_gcc,
     build_uncertainty_scales,
     describe_uncertainty_sampling,
     combine_mix,
-    compute_angle_metrics,
     compute_angle_metrics_many,
     compute_stack_impedance_many,
     interp_complex_many,
@@ -159,15 +135,13 @@ from .compute import (
     weight_fractions_from_volume,
 )
 from .io import (
-    HZ_PER_GHZ,
-    _atomic_text_file,
-    _validate_csv_path,
     layer_config_from_dict,
     layer_config_to_dict,
     load_project_file,
     read_material_table,
     save_project_file,
     uncertainty_report_path,
+    write_angle_csv,
     write_impedance_bundle,
     write_material_table,
 )
@@ -176,7 +150,7 @@ from .guide import GuideWidget, MODE_TOPICS
 from .compute import layer_material_label
 from .io import constant_material_from_layer
 from .analysis_data import accumulate_grid_bounds
-from .plot import style_axis, style_colorbar
+from .plot import style_axis, style_colorbar, style_legend
 
 APP_ACRONYM = "FREDDY"
 APP_NAME = "Frequency-Dependent Reflection and EM Dielectric Dimensional Yield"
@@ -459,68 +433,6 @@ BUILTIN_MATERIAL_PRESETS = {
 _T = TypeVar("_T")
 
 
-class CollapsibleFrame(QWidget):
-    """A section with a clickable header that shows/hides its body."""
-
-    def __init__(
-        self,
-        text: str,
-        *,
-        expanded: bool = True,
-        parent: QWidget | None = None,
-    ) -> None:
-        super().__init__(parent)
-        self._text = text
-        self._expanded = expanded
-
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.setSpacing(0)
-
-        self._header = QToolButton()
-        self._header.setObjectName("CollapsibleHeader")
-        self._header.setCursor(Qt.PointingHandCursor)
-        self._header.setToolButtonStyle(Qt.ToolButtonTextOnly)
-        self._header.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        self._header.clicked.connect(self.toggle)
-        outer.addWidget(self._header)
-
-        separator = QFrame()
-        separator.setFrameShape(QFrame.HLine)
-        separator.setFrameShadow(QFrame.Sunken)
-        outer.addWidget(separator)
-
-        self.body = QWidget()
-        outer.addWidget(self.body)
-
-        self._refresh_label()
-        self.body.setVisible(expanded)
-
-    def _refresh_label(self) -> None:
-        arrow = "▾" if self._expanded else "▸"
-        self._header.setText(f"{arrow}  {self._text}")
-
-    def toggle(self) -> None:
-        if self._expanded:
-            self.collapse()
-        else:
-            self.expand()
-
-    def expand(self) -> None:
-        if self._expanded:
-            return
-        self._expanded = True
-        self._refresh_label()
-        self.body.setVisible(True)
-
-    def collapse(self) -> None:
-        if not self._expanded:
-            return
-        self._expanded = False
-        self._refresh_label()
-        self.body.setVisible(False)
-
-
 class LayerPreview(QWidget):
     """Canvas-like widget that delegates painting to a callback."""
 
@@ -559,7 +471,7 @@ from .inverse_workflow import InverseWorkflowMixin, StopInverseSearch, search_id
 from .inverse_grid import DesignGrid
 from .inverse_results import InverseResultsMixin
 from .analysis_workflow import AnalysisWorkflowMixin, stack_description, tolerance_description
-from .analysis_data import (SweepResult, grid_metrics, impedance_result, reflection_from_impedance,
+from .analysis_data import (CsvExport, SweepResult, grid_metrics, impedance_result, reflection_from_impedance,
                             file_digest, expected_ibc_digest)
 from .impedance_rows import MAX_ADDED_ROWS, ROW_TOLERANCE, refine_impedance_rows
 from .particle_shape import component_shape, shape_fields
@@ -577,65 +489,42 @@ def _entry(var: StringVar, chars: int | None = None) -> QLineEdit:
     return edit
 
 
-def _output_row(
-    var: StringVar,
-    browse_cb: Callable[[], None],
-    label: str = "Output file",
-) -> QWidget:
-    row = QWidget()
-    row_layout = QHBoxLayout(row)
-    row_layout.setContentsMargins(0, 0, 0, 0)
-    row_layout.addWidget(QLabel(label))
-    row_layout.addWidget(_entry(var), 1)
-    browse = QPushButton("Browse")
-    browse.clicked.connect(browse_cb)
-    row_layout.addWidget(browse)
-    return row
+def _advanced_settings(
+    cases: tuple[BooleanVar, StringVar, StringVar, StringVar] | None = None,
+    added_rows: BooleanVar | None = None,
+) -> CollapsibleFrame:
+    """The closed Advanced of a setup page. It opens when a project uses it.
 
+    ``cases`` are the tolerance switch and its percentages for thickness, ε, μ.
+    """
+    frame = CollapsibleFrame("Advanced", expanded=False)
+    grid = QGridLayout(frame.body)
+    if added_rows is not None:
+        check = QCheckBox("Add frequency rows near resonances (PEC backing)")
+        bind_check_box(added_rows, check)
+        added_rows.valueChanged.connect(lambda on: on or frame.expand())
+        grid.addWidget(check, 0, 0, 1, 7, Qt.AlignLeft)
+    if cases is not None:
+        enabled, *percentages = cases
+        check = QCheckBox("Tolerance cases")
+        bind_check_box(enabled, check)
+        grid.addWidget(check, 1, 0, 1, 7, Qt.AlignLeft)
+        fields = []
+        for column, (label, var) in enumerate(zip(("Thickness ±%", "εr ±%", "μr ±%"), percentages)):
+            fields += [QLabel(label), _entry(var, 8)]
+            grid.addWidget(fields[-2], 2, 2*column, Qt.AlignLeft)
+            grid.addWidget(fields[-1], 2, 2*column + 1, Qt.AlignLeft)
 
-def _refine_rows_check(var: BooleanVar) -> QCheckBox:
-    check = QCheckBox("Add frequency rows where interpolation would change the reflection")
-    check.setToolTip(
-        "GHOST interpolates impedance linearly between CSV rows, which fails "
-        "near a coating resonance. Your requested rows are always kept; rows "
-        "are added only where the interpolated normal-incidence reflection "
-        f"coefficient would be off by more than {ROW_TOLERANCE:g}. "
-        "Applies to PEC-backed exports."
-    )
-    bind_check_box(var, check)
-    return check
+        def show(on: bool) -> None:
+            for field in fields:
+                field.setVisible(on)
+            if on:
+                frame.expand()
 
-
-def _uncertainty_group(enabled_var, t_var, eps_var, mu_var, sync_cb):
-    group = QGroupBox("Uncertainty cases")
-    grid = QGridLayout(group)
-    check = QCheckBox(
-        "Enable analyzed tolerance cases"
-    )
-    check.setToolTip(
-        "Min/max over sampled cases: the ±δ box corners plus "
-        f"{UNCERTAINTY_AXIS_SAMPLES} evenly spaced points along each of the "
-        "thickness, ε and μ scale axes (others nominal). One scale per axis "
-        "applies to every layer. A sampled envelope, not a certified bound."
-    )
-    bind_check_box(enabled_var, check)
-    check.clicked.connect(sync_cb)
-    grid.addWidget(check, 0, 0, 1, 6, Qt.AlignLeft)
-    details = QWidget()
-    dgrid = QGridLayout(details)
-    dgrid.setContentsMargins(0, 0, 0, 0)
-    dgrid.addWidget(QLabel("Thickness ±%"), 0, 0, Qt.AlignLeft)
-    t_entry = _entry(t_var, 8)
-    dgrid.addWidget(t_entry, 0, 1, Qt.AlignLeft)
-    dgrid.addWidget(QLabel("εr ±%"), 0, 2, Qt.AlignLeft)
-    eps_entry = _entry(eps_var, 8)
-    dgrid.addWidget(eps_entry, 0, 3, Qt.AlignLeft)
-    dgrid.addWidget(QLabel("μr ±%"), 0, 4, Qt.AlignLeft)
-    mu_entry = _entry(mu_var, 8)
-    dgrid.addWidget(mu_entry, 0, 5, Qt.AlignLeft)
-    dgrid.setColumnStretch(6, 1)
-    grid.addWidget(details, 1, 0, 1, 6)
-    return group, details, t_entry, eps_entry, mu_entry
+        enabled.valueChanged.connect(show)
+        show(enabled.get())
+    grid.setColumnStretch(6, 1)
+    return frame
 
 
 class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin, InverseWorkflowMixin, QMainWindow):
@@ -664,7 +553,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         # A PEC-backed front-face input impedance is the safe default for
         # collapsing a coating onto a Type 2 RCS body.
         self.backing_var = StringVar("pec")
+        # Suggested names for the CSV exports of Impedance and Off Angle.
         self.output_var = StringVar("impedance_out.csv")
+        self._published_kind = ''
         # Shared by Impedance and IBC Batch, like the frequency grid above.
         self.ibc_refine_rows_var = BooleanVar(True)
         # Nominal IBC batch: one PEC-backed broadside solver CSV per selected-
@@ -696,20 +587,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.angle_unc_mu_pct_var = StringVar("5.0")
         # Thickness tab: sweep one layer's thickness against frequency at a
         # fixed incidence angle. Every other layer stays as configured.
-        self.thk_f_start_var = StringVar("1.0")
-        self.thk_f_stop_var = StringVar("18.0")
-        self.thk_f_step_var = StringVar("0.1")
-        self.thk_start_var = StringVar("0.01")
-        self.thk_stop_var = StringVar("0.25")
-        self.thk_step_var = StringVar("0.005")
-        self.thk_layer_var = StringVar("")
-        self.thk_angle_var = StringVar("0.0")
-        self.thk_wave_pol_var = StringVar("TE")
-        self.thk_output_var = StringVar("thickness_out.csv")
-        self.thk_uncertainty_var = BooleanVar(False)
-        self.thk_unc_t_pct_var = StringVar("5.0")
-        self.thk_unc_eps_pct_var = StringVar("5.0")
-        self.thk_unc_mu_pct_var = StringVar("5.0")
         # Color limits of the Material Mix performance map.
         self.cbar_auto_var = BooleanVar(True)
         self.cbar_min_var = StringVar("")
@@ -787,7 +664,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.plot_frame = None
         self.heatmap_cbar = None
         self.inv_results_list = None
-        self.left_tabs = None
         self.mode_stack = None
         self.nav_group = None
         self.dark_mode_action = None
@@ -799,19 +675,10 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.work_split = None
         self._solver_split_sizes = [320, 380]
         self.angle_tab = None
-        self.thickness_tab = None
-        self.thk_layer_combo = None
         self.ibc_batch_layer_combo = None
         self.ibc_batch_preview_label = None
         self.ibc_batch_export_btn = None
-        self.thk_unc_details_frame = None
-        self.thk_unc_t_entry = None
-        self.thk_unc_eps_entry = None
-        self.thk_unc_mu_entry = None
         self.inv_tab = None
-        self.inv_unc_t_entry = None
-        self.inv_unc_eps_entry = None
-        self.inv_unc_mu_entry = None
         self.inv_percentile_entry = None
         self.inv_target_start_entry = None
         self.inv_target_stop_entry = None
@@ -826,7 +693,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.compute_btn = None
         self.coating_check_btn = None
         self.angle_compute_btn = None
-        self.thk_compute_btn = None
         self.inv_run_btn = None
         self.inv_apply_btn = None
         self.status_var = StringVar("Ready")
@@ -842,8 +708,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.mix_results_list: QListWidget | None = None
         self.mix_results_frame = None
         self.mix_search_frame = None
-        self.mix_model_help_label: QLabel | None = None
-        self.mix_workflow_help_label: QLabel | None = None
         self.mix_summary_label: QLabel | None = None
         self.mix_candidates: list[MixCandidate] = []
         self.mix_preview: dict | None = None
@@ -856,7 +720,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.mix_apply_btn = None
         self.mix_export_btn = None
         self.mix_stop_btn = None
-        self.mix_budget_note = None
         self._mix_stop_event = threading.Event()
         self._mix_active = False
         self._mix_progress = None
@@ -904,21 +767,25 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             raise ValueError(
                 f"Attachable FREDDY artifact is not a readable CSV: {artifact_path}"
             )
+        self._published_kind = artifact_kind
         self.nominal_artifact_exported.emit(
             artifact_kind, str(artifact_path)
         )
 
-    def can_close(self) -> bool:
-        """Return whether a host may safely remove or close this workspace."""
-        return not self.job_is_running()
-
     def _mark_project_clean(self) -> None:
-        self._clean_project_state = copy.deepcopy(self._collect_project_state())
+        self._clean_project_state = copy.deepcopy(self._entered_project_state())
+
+    def _entered_project_state(self) -> dict[str, object]:
+        """The project without the names of the last exports, which nobody enters."""
+        state = self._collect_project_state()
+        for name in ("output", "angle_output"):
+            del state["controls"][name]
+        return state
 
     def is_dirty(self) -> bool:
         clean = self._clean_project_state
         try:
-            return clean is not None and self._collect_project_state() != clean
+            return clean is not None and self._entered_project_state() != clean
         except ValueError:
             return True  # Unfinished range edits may still be discarded on close.
 
@@ -1002,11 +869,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         dialog.deleteLater()
 
     def _open_material_tools(self) -> None:
-        try:
-            from .material_tools import MaterialToolsDialog
-        except ImportError as exc:
-            messagebox.showerror("Material Data Tools", f"SciPy and Matplotlib are required: {exc}")
-            return
+        from .material_tools import MaterialToolsDialog
         explorer = self.material_explorer
         dialog = MaterialToolsDialog(
             self, sources=explorer.tables(), colors=self._colors,
@@ -1115,9 +978,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.guide_action.setShortcutContext(Qt.WidgetWithChildrenShortcut)
         self.guide_action.triggered.connect(lambda: self._show_guide())
         self.addAction(self.guide_action)
-        guide_hint = QLabel("F1 · workflow help")
-        guide_hint.setWordWrap(True)
-        nav_layout.addWidget(guide_hint)
+        self.nav_group.button(self._mode_labels.index("About & Guide")).setToolTip("F1")
 
         layers_group = QGroupBox("Layers (top to bottom)")
         self.layers_group = layers_group
@@ -1189,10 +1050,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         plot_opts = QGroupBox("Plot Controls")
         opts_row = QHBoxLayout(plot_opts)
         cbar_auto_check = QCheckBox("Auto color scale")
-        cbar_auto_check.setToolTip(
-            "Clear to fix the performance map's color limits, so blends "
-            "compare on one scale."
-        )
+        cbar_auto_check.setToolTip("Clear to fix the limits for later runs too")
         bind_check_box(self.cbar_auto_var, cbar_auto_check)
         cbar_auto_check.clicked.connect(self._sync_cbar_state)
         opts_row.addWidget(cbar_auto_check)
@@ -1218,30 +1076,18 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.plot_frame = QGroupBox("Material Mix")
         plot_frame_layout = QVBoxLayout(self.plot_frame)
         plot_frame_layout.setContentsMargins(4, 4, 4, 4)
-        if MPL_AVAILABLE:
-            self.fig = Figure(figsize=(8.0, 4.6), dpi=100)
-            # The main Mix view (ε/μ curves or the performance map) fills the
-            # left column; two supporting plots stack in the right column.
-            gs = self.fig.add_gridspec(
-                2, 2, width_ratios=[2.3, 1.0], wspace=0.5, hspace=0.85
-            )
-            self.ax_heatmap = self.fig.add_subplot(gs[:, 0])
-            self.ax_freq_slice = self.fig.add_subplot(gs[0, 1])
-            self.ax_angle_slice = self.fig.add_subplot(gs[1, 1])
-            self.canvas = FigureCanvas(self.fig)
-            self.heatmap_cbar = None
-            plot_frame_layout.addWidget(self.canvas)
-            self._update_mix_plot()
-        else:
-            self.fig = None
-            self.ax_heatmap = None
-            self.ax_freq_slice = None
-            self.ax_angle_slice = None
-            self.canvas = None
-            self.heatmap_cbar = None
-            plot_frame_layout.addWidget(
-                QLabel("Matplotlib not available. Install matplotlib to enable plotting.")
-            )
+        self.fig = Figure(figsize=(8.0, 4.6), dpi=100, layout="constrained")
+        # The main Mix view (ε/μ curves or the performance map) fills the
+        # left column; two supporting plots stack in the right column.
+        gs = self.fig.add_gridspec(2, 2, width_ratios=[1.8, 1.0])
+        self.ax_heatmap = self.fig.add_subplot(gs[:, 0])
+        self.ax_freq_slice = self.fig.add_subplot(gs[0, 1])
+        self.ax_angle_slice = self.fig.add_subplot(gs[1, 1])
+        self.canvas = FigureCanvas(self.fig)
+        self.canvas.setMinimumHeight(300)
+        self.heatmap_cbar = None
+        plot_frame_layout.addWidget(self.canvas)
+        self._update_mix_plot()
         right_layout.addWidget(self.plot_frame, 1)
 
         work_split.setStretchFactor(0, 0)
@@ -1249,21 +1095,18 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         work_split.setSizes([320, 380])
         self._build_inverse_results_workspace(work_split, root_layout)
         self._build_analysis_workspaces()
-        self.tolerance_workspace.attach_layer_details(self.analysis_panels['Thickness'])
+        self.thickness_tab.attach_layer_details(self.analysis_panels['Thickness'])
 
         # Status text and the busy indicator live in the window status bar.
-        self.status_label = QLabel(self.status_var.get())
+        self.status_label = ElidedLabel(self.status_var.get())
         self.status_var.valueChanged.connect(self.status_label.setText)
-        self.statusBar().addWidget(self.status_label)
+        self.statusBar().addWidget(self.status_label, 1)
         self.status_progress = QProgressBar()
         self.status_progress.setRange(0, 0)
         self.status_progress.setMaximumWidth(120)
         self.status_progress.setVisible(False)
         self.statusBar().addPermanentWidget(self.status_progress)
 
-        self._sync_uncertainty_state()
-        self._sync_angle_uncertainty_state()
-        self._sync_thickness_uncertainty_state()
         self._sync_inverse_freq_mode_state()
         self._sync_inverse_uncertainty_state()
         self._sync_mix_freq_mode_state()
@@ -1290,49 +1133,19 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.backing_label = QLabel("Backing")
         imp_freq_grid.addWidget(self.backing_label, 1, 0, Qt.AlignLeft)
         self.backing_combo = make_combo(("pec", "air"), self.backing_var, width=110)
-        self.backing_combo.setToolTip(
-            "PEC: front-face impedance of a coating on a conductor; suitable "
-            "for a scalar Type 2 IBC on the OUTER coating envelope in 2D/BoR. "
-            "Check the angle approximation before replacing bulk layers.\n"
-            "air: planar air-terminated input impedance for analysis; it is "
-            "not a general one-sided IBC for a closed transmitting body."
-        )
         imp_freq_grid.addWidget(self.backing_combo, 1, 1, 1, 3, Qt.AlignLeft)
-        refine_check = _refine_rows_check(self.ibc_refine_rows_var)
-        self.backing_var.valueChanged.connect(
-            lambda value: refine_check.setEnabled(str(value).strip().lower() == "pec"))
-        imp_freq_grid.addWidget(refine_check, 2, 0, 1, 6, Qt.AlignLeft)
         imp_freq_grid.setColumnStretch(5, 1)
         imp_layout.addWidget(imp_freq_group)
 
-        (
-            imp_unc_group,
-            self.unc_details_frame,
-            self.unc_t_entry,
-            self.unc_eps_entry,
-            self.unc_mu_entry,
-        ) = _uncertainty_group(
-            self.uncertainty_var,
-            self.unc_t_pct_var,
-            self.unc_eps_pct_var,
-            self.unc_mu_pct_var,
-            self._sync_uncertainty_state,
-        )
-        imp_layout.addWidget(imp_unc_group)
-        imp_layout.addWidget(
-            _output_row(
-                self.output_var,
-                self._browse_output,
-                "Nominal 2D/BoR IBC CSV",
-            )
-        )
+        imp_layout.addWidget(_advanced_settings(
+            (self.uncertainty_var, self.unc_t_pct_var, self.unc_eps_pct_var, self.unc_mu_pct_var),
+            self.ibc_refine_rows_var))
 
         imp_btn_row = QHBoxLayout()
         self.compute_btn = QPushButton("Compute")
         self.compute_btn.clicked.connect(self._compute_impedance)
         imp_btn_row.addWidget(self.compute_btn)
-        self.coating_check_btn = QPushButton("Check GHOST coating approximation...")
-        self.coating_check_btn.setToolTip("Compare the PEC-backed stack with its normal-incidence scalar IBC for TE/TM at 0-85 degrees. Uses the frequency sweep above; does not write a CSV or certify finite-body RCS.")
+        self.coating_check_btn = QPushButton("Check GHOST coating approximation")
         self.coating_check_btn.clicked.connect(self._check_ghost_coating)
         imp_btn_row.addWidget(self.coating_check_btn)
         imp_btn_row.addStretch(1)
@@ -1346,15 +1159,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         ibc_batch_layout = QVBoxLayout(ibc_batch_tab)
         _add_mode("IBC Batch", ibc_batch_tab)
 
-        ibc_batch_intro = QLabel(
-            "Create one solver-compatible three-column IBC CSV per thickness. "
-            "Only the selected material layer changes; the stack order, other "
-            "layers, and material data stay fixed. Every file is broadside and "
-            "PEC-backed."
-        )
-        ibc_batch_intro.setWordWrap(True)
-        ibc_batch_layout.addWidget(ibc_batch_intro)
-
         ibc_batch_freq_group = QGroupBox("Frequency sweep (shared with Impedance)")
         ibc_batch_freq_grid = QGridLayout(ibc_batch_freq_group)
         ibc_batch_freq_grid.addWidget(QLabel("Start (GHz)"), 0, 0, Qt.AlignLeft)
@@ -1363,8 +1167,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         ibc_batch_freq_grid.addWidget(_entry(self.f_stop_var, 10), 0, 3, Qt.AlignLeft)
         ibc_batch_freq_grid.addWidget(QLabel("Step"), 0, 4, Qt.AlignLeft)
         ibc_batch_freq_grid.addWidget(_entry(self.f_step_var, 10), 0, 5, Qt.AlignLeft)
-        ibc_batch_freq_grid.addWidget(
-            _refine_rows_check(self.ibc_refine_rows_var), 1, 0, 1, 6, Qt.AlignLeft)
         ibc_batch_freq_grid.setColumnStretch(5, 1)
         ibc_batch_layout.addWidget(ibc_batch_freq_group)
 
@@ -1401,12 +1203,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         )
         ibc_batch_sweep_grid.setColumnStretch(5, 1)
         use_range = QPushButton('Use current layer range')
-        use_range.setToolTip('Copy the selected layer’s shared minimum, maximum and step, converted to the selected export units.')
         use_range.clicked.connect(self._copy_ibc_layer_range)
         ibc_batch_sweep_grid.addWidget(use_range, 2, 2, 1, 4)
         ibc_batch_layout.addWidget(ibc_batch_sweep_group)
 
-        ibc_batch_output_group = QGroupBox("Output naming")
+        ibc_batch_output_group = QGroupBox("Output")
         ibc_batch_output_grid = QGridLayout(ibc_batch_output_group)
         ibc_batch_output_grid.addWidget(QLabel("Folder"), 0, 0, Qt.AlignLeft)
         ibc_batch_output_grid.addWidget(
@@ -1419,15 +1220,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         ibc_batch_output_grid.addWidget(
             _entry(self.ibc_batch_prefix_var), 1, 1, 1, 2
         )
-        ibc_batch_output_grid.addWidget(
-            QLabel("Pattern: <prefix>_<thickness><unit>.csv"),
-            1,
-            3,
-            1,
-            3,
-            Qt.AlignLeft,
-        )
         ibc_batch_layout.addWidget(ibc_batch_output_group)
+        ibc_batch_layout.addWidget(_advanced_settings(added_rows=self.ibc_refine_rows_var))
 
         self.ibc_batch_preview_label = QLabel("")
         self.ibc_batch_preview_label.setWordWrap(True)
@@ -1492,21 +1286,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.angle_compare_both.toggled.connect(lambda both: self.wave_pol_var.set('Both' if both else 'TE' if self.wave_pol_var.get() == 'Both' else self.wave_pol_var.get()))
         self.wave_pol_var.valueChanged.connect(lambda *_: self.angle_compare_both.setChecked(self.wave_pol_var.get() == 'Both'))
 
-        (
-            ang_unc_group,
-            self.angle_unc_details_frame,
-            self.angle_unc_t_entry,
-            self.angle_unc_eps_entry,
-            self.angle_unc_mu_entry,
-        ) = _uncertainty_group(
-            self.angle_uncertainty_var,
-            self.angle_unc_t_pct_var,
-            self.angle_unc_eps_pct_var,
-            self.angle_unc_mu_pct_var,
-            self._sync_angle_uncertainty_state,
-        )
-        angle_layout.addWidget(ang_unc_group)
-        angle_layout.addWidget(_output_row(self.angle_output_var, self._browse_angle_output))
+        angle_layout.addWidget(_advanced_settings(
+            (self.angle_uncertainty_var, self.angle_unc_t_pct_var,
+             self.angle_unc_eps_pct_var, self.angle_unc_mu_pct_var)))
 
         self.angle_compute_btn = QPushButton("Compute")
         self.angle_compute_btn.clicked.connect(self._compute_off_angle)
@@ -1516,7 +1298,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
     def _build_thickness_tab(self, _add_mode) -> None:
         from .thickness_ui import ThicknessWidget
-        self.thickness_tab = self.tolerance_workspace = ThicknessWidget(self)
+        self.thickness_tab = ThicknessWidget(self)
         _add_mode('Thickness', self.thickness_tab)
 
     def _build_inverse_tab(self, _add_mode) -> None:
@@ -1529,7 +1311,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         inv_layout = QVBoxLayout(inv_content)
         _add_mode("Inverse Design", inv_tab)
 
-        self._build_inverse_workflow(inv_layout)
+        self._build_inverse_layer_actions(inv_layout)
 
         self.inv_freq_target_frame = QGroupBox("Frequency target")
         inv_layout.addWidget(self.inv_freq_target_frame)
@@ -1569,73 +1351,50 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         angle_body.addWidget(make_combo(("TE", "TM", "Both"), self.inv_wave_pol_var, width=80), 0, 7, Qt.AlignLeft)
         angle_body.setColumnStretch(8, 1)
 
-        self.inv_search_frame = QWidget()
-        inv_layout.addWidget(self.inv_search_frame)
-        search_body = QGridLayout(self.inv_search_frame)
-        search_body.addWidget(QLabel("Keep best for comparison"), 0, 0, Qt.AlignLeft)
-        keep_best = _entry(self.inv_top_n_var, 8)
-        keep_best.setToolTip('Number of results retained for comparison. Every defined design combination is still evaluated.')
-        search_body.addWidget(keep_best, 0, 1, Qt.AlignLeft)
-        search_body.setColumnStretch(2, 1)
-
-        self.inv_score_frame = QGroupBox("Objective and tolerances")
+        self.inv_score_frame = QGroupBox("Objective")
         inv_layout.addWidget(self.inv_score_frame)
         score_body = QGridLayout(self.inv_score_frame)
-        inv_unc_check = QCheckBox("Shared stack variation (sampled corners and axis probes)")
-        self.inv_unc_check = inv_unc_check
-        bind_check_box(self.inv_uncertainty_var, inv_unc_check)
-        inv_unc_check.clicked.connect(self._sync_inverse_uncertainty_state)
-        score_body.addWidget(inv_unc_check, 0, 0, 1, 6, Qt.AlignLeft)
-        score_body.addWidget(QLabel("Thickness ±%"), 1, 0, Qt.AlignLeft)
-        self.inv_unc_t_entry = _entry(self.inv_unc_t_pct_var, 7)
-        score_body.addWidget(self.inv_unc_t_entry, 1, 1, Qt.AlignLeft)
-        score_body.addWidget(QLabel("εr ±%"), 1, 2, Qt.AlignLeft)
-        self.inv_unc_eps_entry = _entry(self.inv_unc_eps_pct_var, 7)
-        score_body.addWidget(self.inv_unc_eps_entry, 1, 3, Qt.AlignLeft)
-        score_body.addWidget(QLabel("μr ±%"), 1, 4, Qt.AlignLeft)
-        self.inv_unc_mu_entry = _entry(self.inv_unc_mu_pct_var, 7)
-        score_body.addWidget(self.inv_unc_mu_entry, 1, 5, Qt.AlignLeft)
-        score_body.addWidget(QLabel("Score"), 2, 0, Qt.AlignLeft)
+        score_body.addWidget(QLabel("Score"), 0, 0, Qt.AlignLeft)
         score_body.addWidget(
             make_combo(INVERSE_SCORE_MODE_OPTIONS, self.inv_score_mode_var, width=355),
-            2,
-            1,
-            1,
-            5,
-            Qt.AlignLeft,
-        )
+            0, 1, 1, 5, Qt.AlignLeft)
         self.inv_requirement_label = QLabel('Reflection Target (dB)')
-        score_body.addWidget(self.inv_requirement_label, 3, 0, 1, 2)
+        score_body.addWidget(self.inv_requirement_label, 1, 0)
         self.inv_requirement_entry = _entry(self.inv_requirement_db_var, 8)
-        self.inv_requirement_entry.setToolTip('Rank by worst PEC reflection minus this target over all analyzed frequencies, angles, and tolerance cases. Gap ≤ 0 passes. Saved with the search; separate from the Results comparison target.')
-        score_body.addWidget(self.inv_requirement_entry, 3, 2)
-        self.inv_objective_note = QLabel()
-        self.inv_objective_note.setWordWrap(True)
-        score_body.addWidget(self.inv_objective_note, 4, 0, 1, 6)
-        self.inv_score_mode_var.valueChanged.connect(self._sync_inverse_objective)
-        self._sync_inverse_objective()
+        score_body.addWidget(self.inv_requirement_entry, 1, 1, Qt.AlignLeft)
         score_body.setColumnStretch(5, 1)
-
         from .robust_ui import RobustSettings
         self.robust_settings = RobustSettings(self)
-        score_body.addWidget(self.robust_settings, 5, 0, 1, 6)
+        score_body.addWidget(self.robust_settings, 2, 0, 1, 6)
+        # On by default and part of the score, so it stays in view with its size.
+        self.inv_unc_check = QCheckBox()
+        bind_check_box(self.inv_uncertainty_var, self.inv_unc_check)
+        score_body.addWidget(self.inv_unc_check, 3, 0, 1, 6, Qt.AlignLeft)
+
+        self.inv_advanced = CollapsibleFrame("Advanced", expanded=False)
+        advanced = QGridLayout(self.inv_advanced.body)
+        advanced.addWidget(QLabel("Keep best"), 0, 0, Qt.AlignLeft)
+        advanced.addWidget(_entry(self.inv_top_n_var, 8), 0, 1, Qt.AlignLeft)
+        for column, (label, var) in enumerate((("Thickness ±%", self.inv_unc_t_pct_var),
+                                               ("εr ±%", self.inv_unc_eps_pct_var),
+                                               ("μr ±%", self.inv_unc_mu_pct_var))):
+            advanced.addWidget(QLabel(label), 1, 2*column, Qt.AlignLeft)
+            advanced.addWidget(_entry(var, 7), 1, 2*column + 1, Qt.AlignLeft)
+            var.valueChanged.connect(self._sync_inverse_uncertainty_state)
+        self.inv_uncertainty_var.valueChanged.connect(self._sync_inverse_uncertainty_state)
+        self._build_inverse_recovery(advanced, 2)
+        advanced.setColumnStretch(5, 1)
+        inv_layout.addWidget(self.inv_advanced)
+
+        self.inv_score_mode_var.valueChanged.connect(self._sync_inverse_objective)
         self._sync_inverse_objective()
         self.inv_wave_pol_var.valueChanged.connect(self._schedule_inverse_work_count)
         self.inv_results_list = self._create_inverse_candidate_table()
-
-        inv_actions = QWidget()
-        inv_actions_layout = QHBoxLayout(inv_actions)
-        inv_actions_layout.setContentsMargins(0, 0, 0, 0)
-        self.inv_run_btn = QPushButton("Analyze all combinations")
-        self.inv_run_btn.clicked.connect(self._run_inverse_design)
-        inv_actions_layout.addWidget(self.inv_run_btn)
         self.inv_apply_btn = QPushButton("Apply Selected")
         self.inv_apply_btn.clicked.connect(self._apply_inverse_candidate)
         self.inv_percentile_entry = _entry(self.inv_percentile_var, 6)
         self.inv_percentile_entry.editingFinished.connect(self._on_inverse_percentile_changed)
-        inv_actions_layout.addStretch(1)
-        inv_layout.addWidget(inv_actions)
-        self._build_inverse_continue_actions(inv_layout)
+        self._build_inverse_run_actions(inv_layout)
         inv_layout.addStretch(1)
 
 
@@ -1646,18 +1405,10 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         if manufacturing:
             self.inv_uncertainty_var.set(False)
         self.inv_unc_check.setVisible(not manufacturing)
-        if hasattr(self, 'robust_settings'):
-            self.robust_settings.setVisible(manufacturing)
+        self.robust_settings.setVisible(manufacturing)
         self._sync_inverse_uncertainty_state()
         self.inv_requirement_entry.setVisible(whole_band)
         self.inv_requirement_label.setVisible(whole_band)
-        self.inv_requirement_entry.setEnabled(whole_band)
-        self.inv_requirement_label.setEnabled(whole_band)
-        self.inv_objective_note.setText(
-            'Minimize the worst reflection gap across every analyzed frequency, angle, and tolerance case. Gap ≤ 0 meets the target. Verify between samples with a finer sweep.'
-            if whole_band else 'Minimize mean reflection dB across frequency and angle, then take the worst or average tolerance corner. A good mean score can still miss a peak requirement.')
-        if mode in MANUFACTURING_OBJECTIVES:
-            self.inv_objective_note.setText('Per-layer bounds replace shared uncertainty. ' + ('Minimize modeled failure percentage under the entered distributions/groups. Zero sampled failures is not guaranteed acceptance.' if mode == INVERSE_SCORE_YIELD else 'Minimize worst reflection gap across joint rectangular support samples; distribution/group constraints are ignored for these conservative probes.'))
         self._schedule_inverse_work_count()
 
     def _build_mix_tab(self, _add_mode) -> None:
@@ -1670,16 +1421,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         mix_layout = QVBoxLayout(mix_content)
         _add_mode("Material Mix", mix_tab, display_label="Material Mix (BETA)")
 
-        intro = QLabel(
-            "Build a volume-based recipe from measured material CSV files. "
-            "Predict effective ε/μ for a known recipe or search for recipes "
-            "matching target properties or planar-stack performance. Results "
-            "remain morphology-model-dependent estimates."
-        )
-        intro.setWordWrap(True)
-        mix_layout.addWidget(intro)
-
-        workflow_frame = QGroupBox("1. Choose task and morphology model")
+        workflow_frame = QGroupBox("Task and model")
         workflow_grid = QGridLayout(workflow_frame)
         workflow_grid.addWidget(QLabel("Task"), 0, 0, Qt.AlignLeft)
         workflow_grid.addWidget(
@@ -1705,17 +1447,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             1,
             Qt.AlignLeft,
         )
-        self.mix_workflow_help_label = QLabel()
-        self.mix_workflow_help_label.setWordWrap(True)
-        workflow_grid.addWidget(self.mix_workflow_help_label, 2, 0, 1, 2)
-        self.mix_model_help_label = QLabel()
-        self.mix_model_help_label.setWordWrap(True)
-        workflow_grid.addWidget(self.mix_model_help_label, 3, 0, 1, 2)
         workflow_grid.setColumnStretch(1, 1)
         mix_layout.addWidget(workflow_frame)
 
         mix_comp_frame = CollapsibleFrame(
-            "2. Add measured materials and volume recipe", expanded=True
+            "Materials and volume recipe", expanded=True
         )
         mix_layout.addWidget(mix_comp_frame)
         comp_body = QVBoxLayout(mix_comp_frame.body)
@@ -1740,7 +1476,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         comp_btns_layout.addStretch(1)
         comp_body.addWidget(comp_btns)
 
-        mix_freq_frame = CollapsibleFrame("3. Choose prediction band", expanded=True)
+        mix_freq_frame = CollapsibleFrame("Frequencies", expanded=True)
         self.mix_freq_frame = mix_freq_frame
         mix_layout.addWidget(mix_freq_frame)
         mix_freq_body = QGridLayout(mix_freq_frame.body)
@@ -1773,7 +1509,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         mix_freq_body.setColumnStretch(5, 1)
 
         self.mix_prop_frame = CollapsibleFrame(
-            "4. Set target effective properties", expanded=True
+            "Target properties", expanded=True
         )
         mix_layout.addWidget(self.mix_prop_frame)
         mix_prop_body = QGridLayout(self.mix_prop_frame.body)
@@ -1791,16 +1527,16 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             2,
             Qt.AlignLeft,
         )
-        mix_prop_body.addWidget(QLabel("ε'"), 1, 0, Qt.AlignLeft)
+        mix_prop_body.addWidget(QLabel("ε′"), 1, 0, Qt.AlignLeft)
         eps_re_entry = _entry(self.mix_prop_eps_re_var, 8)
         mix_prop_body.addWidget(eps_re_entry, 1, 1, Qt.AlignLeft)
-        mix_prop_body.addWidget(QLabel("ε'' (passive loss < 0)"), 1, 2, Qt.AlignLeft)
+        mix_prop_body.addWidget(QLabel("ε″ (loss < 0)"), 1, 2, Qt.AlignLeft)
         eps_im_entry = _entry(self.mix_prop_eps_im_var, 8)
         mix_prop_body.addWidget(eps_im_entry, 1, 3, Qt.AlignLeft)
-        mix_prop_body.addWidget(QLabel("μ'"), 2, 0, Qt.AlignLeft)
+        mix_prop_body.addWidget(QLabel("μ′"), 2, 0, Qt.AlignLeft)
         mu_re_entry = _entry(self.mix_prop_mu_re_var, 8)
         mix_prop_body.addWidget(mu_re_entry, 2, 1, Qt.AlignLeft)
-        mix_prop_body.addWidget(QLabel("μ'' (passive loss < 0)"), 2, 2, Qt.AlignLeft)
+        mix_prop_body.addWidget(QLabel("μ″ (loss < 0)"), 2, 2, Qt.AlignLeft)
         mu_im_entry = _entry(self.mix_prop_mu_im_var, 8)
         mix_prop_body.addWidget(mu_im_entry, 2, 3, Qt.AlignLeft)
         self.mix_prop_const_entries = [eps_re_entry, eps_im_entry, mu_re_entry, mu_im_entry]
@@ -1817,7 +1553,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         mix_prop_body.setColumnStretch(3, 1)
 
         self.mix_perf_frame = CollapsibleFrame(
-            "4. Set target planar-stack performance", expanded=True
+            "Target performance", expanded=True
         )
         mix_layout.addWidget(self.mix_perf_frame)
         mix_perf_body = QGridLayout(self.mix_perf_frame.body)
@@ -1852,17 +1588,10 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             1,
             Qt.AlignLeft,
         )
-        perf_help = QLabel(
-            "The requirement is enforced at the worst frequency/angle point, "
-            "not only on an average. PEC-backed metrics model the mixed layer "
-            "on a conductor; air-backed metrics model a free-standing slab."
-        )
-        perf_help.setWordWrap(True)
-        mix_perf_body.addWidget(perf_help, 4, 0, 1, 6)
         mix_perf_body.setColumnStretch(5, 1)
 
         self.mix_search_frame = CollapsibleFrame(
-            "Sampled recipe search settings", expanded=False
+            "Advanced", expanded=False
         )
         mix_layout.addWidget(self.mix_search_frame)
         mix_search_body = QGridLayout(self.mix_search_frame.body)
@@ -1873,15 +1602,15 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         mix_search_body.addWidget(QLabel("Seed"), 0, 4, Qt.AlignLeft)
         mix_search_body.addWidget(_entry(self.mix_seed_var, 10), 0, 5, Qt.AlignLeft)
         mix_refine_check = QCheckBox(
-            "Refine best recipes on the bounded volume-fraction simplex"
+            "Refine the best recipes"
         )
         bind_check_box(self.mix_refine_var, mix_refine_check)
         mix_search_body.addWidget(mix_refine_check, 1, 0, 1, 6, Qt.AlignLeft)
         mix_unc_check = QCheckBox(
-            "Include systematic constituent-property tolerance corners"
+            "Tolerance cases"
         )
         bind_check_box(self.mix_uncertainty_var, mix_unc_check)
-        mix_unc_check.clicked.connect(self._sync_mix_uncertainty_state)
+        self.mix_uncertainty_var.valueChanged.connect(self._sync_mix_uncertainty_state)
         mix_search_body.addWidget(mix_unc_check, 2, 0, 1, 6, Qt.AlignLeft)
         mix_search_body.addWidget(QLabel("Layer thickness ±%"), 3, 0, Qt.AlignLeft)
         self.mix_unc_t_entry = _entry(self.mix_unc_t_pct_var, 7)
@@ -1892,31 +1621,19 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         mix_search_body.addWidget(QLabel("μ constituents ±%"), 3, 4, Qt.AlignLeft)
         self.mix_unc_mu_entry = _entry(self.mix_unc_mu_pct_var, 7)
         mix_search_body.addWidget(self.mix_unc_mu_entry, 3, 5, Qt.AlignLeft)
-        tolerance_help = QLabel(
-            "Property tolerance scales all constituent ε values together and "
-            "all μ values together (correlated calibration bias). Thickness "
-            "tolerance affects performance searches and is ignored for a pure "
-            "effective-property target."
-        )
-        tolerance_help.setWordWrap(True)
-        mix_search_body.addWidget(tolerance_help, 4, 0, 1, 6)
-        mix_search_body.addWidget(QLabel("Tolerance score"), 5, 0, Qt.AlignLeft)
+        mix_search_body.addWidget(QLabel("Tolerance score"), 4, 0, Qt.AlignLeft)
         mix_search_body.addWidget(
             make_combo(MIX_SCORE_MODE_OPTIONS, self.mix_score_mode_var, width=300),
-            5,
+            4,
             1,
             1,
             5,
             Qt.AlignLeft,
         )
         mix_search_body.setColumnStretch(5, 1)
-        self.mix_budget_note = QLabel()
-        self.mix_budget_note.setWordWrap(True)
-        mix_search_body.addWidget(self.mix_budget_note, 6, 0, 1, 6)
-        self._refresh_mix_budget()
 
         self.mix_results_frame = CollapsibleFrame(
-            "Results and candidate recipes", expanded=True
+            "Results", expanded=True
         )
         mix_layout.addWidget(self.mix_results_frame)
         mix_results_body = QVBoxLayout(self.mix_results_frame.body)
@@ -1925,10 +1642,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.mix_results_list.setMinimumHeight(110)
         self.mix_results_list.itemSelectionChanged.connect(self._update_plot)
         mix_results_body.addWidget(self.mix_results_list)
-        self.mix_summary_label = QLabel(
-            "Add at least two measured materials, then calculate a known "
-            "recipe or find recipes for a target."
-        )
+        self.mix_summary_label = QLabel()
         self.mix_summary_label.setWordWrap(True)
         mix_results_body.addWidget(self.mix_summary_label)
 
@@ -2005,7 +1719,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             padding: 0 3px;
             color: {colors['text']};
         }}
-        QLabel {{ background: transparent; color: {colors['text']}; }}
+        QLabel {{ background: transparent; color: {colors['text']}; border: none; }}
+        QSplitter, QStackedWidget, QScrollArea {{ border: none; }}
         QLabel:disabled {{ color: {colors['field_disabled_fg']}; }}
         QToolButton#CollapsibleHeader {{
             border: none;
@@ -2110,6 +1825,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             color: {colors['selection_fg']};
         }}
         QStatusBar {{ background-color: {colors['panel_bg']}; color: {colors['muted_text']}; }}
+        QStatusBar::item {{ border: none; }}
         QStatusBar QLabel {{ color: {colors['muted_text']}; }}
         QFrame#NavRail {{
             background-color: {colors['field_bg']};
@@ -2137,7 +1853,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         """
         self.setStyleSheet(qss)
         self.guide.apply_theme(colors)
-        self.tolerance_workspace.apply_theme(colors)
+        self.thickness_tab.apply_theme(colors)
         self.layer_preview.update()
         if self.material_explorer is not None:
             self.material_explorer.apply_theme(colors)
@@ -2145,15 +1861,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         if self.canvas is not None and self.fig is not None:
             self.fig.patch.set_facecolor(colors["plot_bg"])
             self._update_plot()
-
-    def _browse_output(self) -> None:
-        p = filedialog.asksaveasfilename(
-            title="Select output file",
-            defaultextension=".csv",
-            filetypes=[("CSV Files", "*.csv"), ("All Files", "*.*")],
-        )
-        if p:
-            self.output_var.set(p)
 
     def _browse_ibc_batch_output_dir(self) -> None:
         current = self.ibc_batch_output_dir_var.get().strip()
@@ -2164,15 +1871,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         )
         if p:
             self.ibc_batch_output_dir_var.set(p)
-
-    def _browse_angle_output(self) -> None:
-        p = filedialog.asksaveasfilename(
-            title="Select output file",
-            defaultextension=".csv",
-            filetypes=[("CSV Files", "*.csv"), ("All Files", "*.*")],
-        )
-        if p:
-            self.angle_output_var.set(p)
 
     def _coerce_bool(self, value: object) -> bool:
         if isinstance(value, bool):
@@ -2202,7 +1900,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             return False
         self.project_path = target
         self._mark_project_clean()
-        messagebox.showinfo("Project", f"Saved project to:\n{self.project_path}")
+        self.status_var.set(f"Saved project: {self.project_path}")
         return True
 
     def _load_project(self) -> bool:
@@ -2242,7 +1940,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     "\n\n".join(portability_warnings),
                     parent=self,
                 )
-            messagebox.showinfo("Project", f"Loaded project from:\n{path}")
+            self.status_var.set(f"Loaded project: {path}")
             return True
         except Exception as exc:
             messagebox.showerror("Project Load Error", str(exc))
@@ -2264,39 +1962,13 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         if self.canvas is not None:
             self._update_plot()
 
-    def _sync_uncertainty_state(self) -> None:
-        enabled = self.uncertainty_var.get()
-        self.unc_details_frame.setVisible(enabled)
-        self.unc_t_entry.setEnabled(enabled)
-        self.unc_eps_entry.setEnabled(enabled)
-        self.unc_mu_entry.setEnabled(enabled)
-
-    def _sync_angle_uncertainty_state(self) -> None:
-        enabled = self.angle_uncertainty_var.get()
-        self.angle_unc_details_frame.setVisible(enabled)
-        self.angle_unc_t_entry.setEnabled(enabled)
-        self.angle_unc_eps_entry.setEnabled(enabled)
-        self.angle_unc_mu_entry.setEnabled(enabled)
-
-    def _sync_thickness_uncertainty_state(self) -> None:
-        enabled = self.thk_uncertainty_var.get()
-        if self.thk_unc_details_frame is None:
-            return
-        self.thk_unc_details_frame.setVisible(enabled)
-        self.thk_unc_t_entry.setEnabled(enabled)
-        self.thk_unc_eps_entry.setEnabled(enabled)
-        self.thk_unc_mu_entry.setEnabled(enabled)
-
-    def _sync_inverse_uncertainty_state(self) -> None:
+    def _sync_inverse_uncertainty_state(self, *_args) -> None:
         enabled = self.inv_uncertainty_var.get() and self.inv_score_mode_var.get() not in MANUFACTURING_OBJECTIVES
-        if hasattr(self, 'inv_score_frame'):
-            self._show_grid_row(self.inv_score_frame.layout(), 1, enabled)
-        if self.inv_unc_t_entry is not None:
-            self.inv_unc_t_entry.setEnabled(enabled)
-        if self.inv_unc_eps_entry is not None:
-            self.inv_unc_eps_entry.setEnabled(enabled)
-        if self.inv_unc_mu_entry is not None:
-            self.inv_unc_mu_entry.setEnabled(enabled)
+        self._show_grid_row(self.inv_advanced.body.layout(), 1, enabled)
+        sizes = [var.get().strip() for var in (
+            self.inv_unc_t_pct_var, self.inv_unc_eps_pct_var, self.inv_unc_mu_pct_var)]
+        self.inv_unc_check.setText('Shared stack variation' + (
+            ': thickness ±{}%, εr ±{}%, μr ±{}%'.format(*sizes) if enabled else ''))
 
     @staticmethod
     def _show_grid_row(layout, row, visible):
@@ -2384,12 +2056,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
     def _save_plot(self) -> None:
         panel = self._active_analysis_panel()
         figure = panel.figure if panel is not None else self.inv_figure if self._is_inverse_tab_active() else self.fig
-        if self._is_tolerance_active():
-            workspace = self.tolerance_workspace
+        if self._is_thickness_active():
+            workspace = self.thickness_tab
             figure = workspace.detail_panel.figure if workspace.tabs.currentIndex() == 2 else workspace.figure
-        if not MPL_AVAILABLE or figure is None:
-            messagebox.showerror("Plot", "Matplotlib is not available.")
-            return
         p = filedialog.asksaveasfilename(
             title="Save plot image",
             defaultextension=".png",
@@ -2399,7 +2068,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             return
         try:
             figure.savefig(p, dpi=300, bbox_inches="tight")
-            messagebox.showinfo("Plot", f"Saved plot to:\n{p}")
+            self.status_var.set(f"Saved plot: {p}")
         except Exception as exc:
             messagebox.showerror("Plot", str(exc))
 
@@ -2419,11 +2088,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
     def _stats(self, values: list[float]) -> tuple[float, float, float]:
         if not values:
             return float("nan"), float("nan"), float("nan")
-        if NUMPY_AVAILABLE:
-            arr = np.asarray(values, dtype=float)
-            return float(arr.mean()), float(arr.min()), float(arr.max())
-        mean = sum(values) / len(values)
-        return mean, min(values), max(values)
+        arr = np.asarray(values, dtype=float)
+        return float(arr.mean()), float(arr.min()), float(arr.max())
 
     @staticmethod
     def _widest_band(freqs: list[float], values: list[float], threshold: float) -> float:
@@ -2482,58 +2148,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             f"Best average PEC reflection angle: {best_angle:.2f} deg ({best_angle_score:.3f} dB)\n"
             f"Max contiguous bandwidth with PEC reflection <= {band_threshold:.0f} dB: "
             f"{best_bw:.3f} GHz @ {best_bw_angle:.2f} deg"
-        )
-
-    def _summarize_thickness_run(
-        self,
-        out: dict[str, list[list[float]] | list[float]],
-        wave_pol: str,
-        angle_deg: float,
-        uncertainty_enabled: bool,
-    ) -> str:
-        freqs = out["freq_ghz"]
-        thicknesses = out["thickness_in"]
-        metal = out["metal_loss_db"]
-        air = out["air_loss_db"]
-        ins = out["insertion_loss_db"]
-        metal_abs = out["metal_absorption_db"]
-
-        metal_mean, metal_min, metal_max = self._stats([v for row in metal for v in row])
-        air_mean, air_min, air_max = self._stats([v for row in air for v in row])
-        ins_mean, ins_min, ins_max = self._stats([v for row in ins for v in row])
-        abs_mean, abs_min, abs_max = self._stats([v for row in metal_abs for v in row])
-
-        # Per-thickness figures of merit: average metal loss across the band and
-        # the widest contiguous band under -10 dB.
-        band_threshold = -10.0
-        best_t = thicknesses[0]
-        best_t_score = float("inf")
-        best_bw = 0.0
-        best_bw_t = thicknesses[0]
-        for j, t_in in enumerate(thicknesses):
-            column = [metal[i][j] for i in range(len(freqs))]
-            score, _mn, _mx = self._stats(column)
-            if score < best_t_score:
-                best_t_score = score
-                best_t = t_in
-            bw = self._widest_band(freqs, column, band_threshold)
-            if bw > best_bw:
-                best_bw = bw
-                best_bw_t = t_in
-
-        unc_state = "ON" if uncertainty_enabled else "OFF"
-        return (
-            f"Mode: thickness-frequency heatmap ({wave_pol.upper()} @ {angle_deg:g} deg) | "
-            f"Uncertainty: {unc_state}\n"
-            f"Grid: {len(freqs)} freq x {len(thicknesses)} thickness points "
-            f"({thicknesses[0]:g} to {thicknesses[-1]:g} in)\n"
-            f"PEC reflection |Γ| dB mean/min/max: {metal_mean:.3f} / {metal_min:.3f} / {metal_max:.3f}\n"
-            f"PEC absorbed power dB mean/min/max: {abs_mean:.3f} / {abs_min:.3f} / {abs_max:.3f}\n"
-            f"Air reflection |Γ| dB mean/min/max: {air_mean:.3f} / {air_min:.3f} / {air_max:.3f}\n"
-            f"Transmission |S21| dB mean/min/max: {ins_mean:.3f} / {ins_min:.3f} / {ins_max:.3f}\n"
-            f"Best average PEC reflection thickness: {best_t:g} in ({best_t_score:.3f} dB)\n"
-            f"Max contiguous bandwidth with PEC reflection <= {band_threshold:.0f} dB: "
-            f"{best_bw:.3f} GHz @ {best_bw_t:g} in"
         )
 
     def _summarize_frequency_run(
@@ -2596,7 +2210,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             return
 
         base_font = painter.font()
-        line_h = painter.fontMetrics().height()
+        small_font = QFont(base_font)
+        small_font.setPointSize(8)
+        painter.setFont(small_font)
+        small_h = painter.fontMetrics().height()
+        painter.setFont(base_font)
 
         if not self.layers:
             painter.setPen(QColor(colors["preview_empty"]))
@@ -2628,7 +2246,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         n = len(self.layers)
         n_bulk = sum(1 for layer in self.layers if not layer.is_sheet)
         n_sheet = n - n_bulk
-        sheet_h = 6.0
+        sheet_h = (y1 - y0) / n  # sheets alone share the whole height
+        if n_bulk > 0:
+            sheet_h = min(small_h + 2.0, sheet_h)
         stack_h = y1 - y0 - n_sheet * sheet_h
         if n_bulk > 0:
             min_h = min(22.0, stack_h / max(float(n_bulk), 1.0))
@@ -2649,33 +2269,35 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
         layer_colors = colors["layer_colors"]
 
+        def draw_label(text: str, font: QFont, color: str, top: float, row_h: float) -> float:
+            """Write the label of one row and return its width, 0 if the row is too low for it."""
+            painter.setFont(font)
+            metrics = painter.fontMetrics()
+            if row_h < 0.8 * metrics.height():
+                return 0.0
+            text = metrics.elidedText(text, Qt.ElideMiddle, int(x1 - x0 - 24))
+            painter.setPen(QColor(color))
+            painter.drawText(QRectF(x0, top, x1 - x0, row_h), Qt.AlignCenter | Qt.TextDontClip, text)
+            return metrics.horizontalAdvance(text)
+
         y = y0
         for i, (layer, layer_h) in enumerate(zip(self.layers, heights), start=1):
             yn = y1 if i == n else y + layer_h
-            mid = (y + yn) * 0.5
 
             if layer.is_sheet:
+                # A sheet has no layer behind it: its label stands on the page's
+                # ground, and the dashed line stops on both sides of it.
+                gap = draw_label(f"{i}. SHEET {layer.sheet_resistance:g} \u03a9/sq",
+                                 small_font, colors["preview_text"], y, yn - y)
+                half = gap / 2.0 + 6.0 if gap else 0.0
                 pen = QPen(QColor(colors.get("accent", "#3b82f6")))
                 pen.setWidth(2)
                 pen.setStyle(Qt.CustomDashLine)
                 pen.setDashPattern([6, 3])
                 painter.setPen(pen)
-                painter.drawLine(QPointF(x0, mid), QPointF(x1, mid))
-                label = f"{i}. SHEET {layer.sheet_resistance:g} \u03a9/sq"
-                max_chars = max(16, int((x1 - x0) / 6.7))
-                if len(label) > max_chars:
-                    label = label[: max_chars - 3] + "..."
-                small_font = QFont(base_font)
-                small_font.setPointSize(8)
-                painter.setFont(small_font)
-                small_h = painter.fontMetrics().height()
-                painter.setPen(QColor(colors["preview_layer_text"]))
-                painter.drawText(
-                    QRectF(x0, mid - 7 - small_h / 2.0, x1 - x0, small_h),
-                    Qt.AlignHCenter | Qt.AlignVCenter,
-                    label,
-                )
-                painter.setFont(base_font)
+                mid, center = (y + yn) / 2.0, (x0 + x1) / 2.0
+                painter.drawLine(QPointF(x0, mid), QPointF(center - half, mid))
+                painter.drawLine(QPointF(x1, mid), QPointF(center + half, mid))
                 y = yn
                 continue
 
@@ -2689,16 +2311,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
             material_name = 'Constant εr / μr' if layer.is_constant else Path(layer.file_0deg).stem or Path(layer.file_0deg).name or "material"
             layer_type = "aniso" if layer.anisotropic else "iso"
-            label = f"{i}. {material_name} | {layer.thickness_in:g} in | {layer_type}"
-            max_chars = max(16, int((x1 - x0) / 6.7))
-            if len(label) > max_chars:
-                label = label[: max_chars - 3] + "..."
-            painter.setPen(QColor(colors["preview_layer_text"]))
-            painter.drawText(
-                QRectF(x0, mid - line_h / 2.0, x1 - x0, line_h),
-                Qt.AlignHCenter | Qt.AlignVCenter,
-                label,
-            )
+            draw_label(f"{i}. {material_name} | {layer.thickness_in:g} in | {layer_type}",
+                       base_font, colors["preview_layer_text"], y, yn - y)
             y = yn
 
         pen = QPen(QColor(colors["preview_outline"]))
@@ -2707,8 +2321,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         painter.drawRect(QRectF(x0, y0, x1 - x0, y1 - y0))
 
     def _refresh_layers(self) -> None:
-        if hasattr(self, 'tolerance_workspace'):
-            self.tolerance_workspace.refresh_layers()
+        if hasattr(self, 'thickness_tab'):
+            self.thickness_tab.refresh_layers()
         self._schedule_inverse_work_count()
         self.layer_list.clear()
         for i, layer in enumerate(self.layers, start=1):
@@ -2763,21 +2377,16 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
     def _refresh_thickness_layers(self) -> None:
         labels = [label for _idx, label in self._thickness_layer_choices()]
-        for combo, var in (
-            (self.thk_layer_combo, self.thk_layer_var),
-            (self.ibc_batch_layer_combo, self.ibc_batch_layer_var),
-        ):
-            if combo is None:
-                continue
-            previous = var.get()
-            combo.blockSignals(True)
-            combo.clear()
-            combo.addItems(labels)
-            selected = previous if previous in labels else (labels[0] if labels else "")
-            if selected:
-                combo.setCurrentIndex(labels.index(selected))
-            combo.blockSignals(False)
-            var.set(selected)
+        combo, var = self.ibc_batch_layer_combo, self.ibc_batch_layer_var
+        previous = var.get()
+        combo.blockSignals(True)
+        combo.clear()
+        combo.addItems(labels)
+        selected = previous if previous in labels else (labels[0] if labels else "")
+        if selected:
+            combo.setCurrentIndex(labels.index(selected))
+        combo.blockSignals(False)
+        var.set(selected)
         self._refresh_ibc_batch_preview()
 
     def _selected_ibc_batch_layer_index(self) -> int:
@@ -2813,26 +2422,17 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 float(self.f_stop_var.get().strip()),
                 float(self.f_step_var.get().strip()),
             )
-            total_points = validate_ibc_batch_workload(
-                len(plan), frequency_count
-            )
+            validate_ibc_batch_workload(len(plan), frequency_count)
             first = plan[0].path.name
             last = plan[-1].path.name
-            filenames = first if len(plan) == 1 else f"{first} … {last}"
-            self.ibc_batch_preview_label.setText(
-                f"Preflight: {len(plan)} nominal PEC-backed IBC file(s), "
-                f"{frequency_count:,} frequency points each "
-                f"({total_points:,} total rows"
-                + (", plus any rows added near resonances" if self.ibc_refine_rows_var.get() else "")
-                + f") — {filenames}"
-            )
+            self.ibc_batch_preview_label.setText(first if len(plan) == 1 else f"{first} … {last}")
             if self.ibc_batch_export_btn is not None:
                 self.ibc_batch_export_btn.setText(
                     f"Export {len(plan)} IBC file(s)"
                 )
                 self.ibc_batch_export_btn.setEnabled(not self._task_running)
         except Exception as exc:
-            self.ibc_batch_preview_label.setText(f"Preflight: {exc}")
+            self.ibc_batch_preview_label.setText(str(exc))
             if self.ibc_batch_export_btn is not None:
                 self.ibc_batch_export_btn.setText("Export IBC batch")
                 self.ibc_batch_export_btn.setEnabled(False)
@@ -2953,13 +2553,12 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
     def _set_task_state(self, running: bool, text: str) -> None:
         self._task_running = running
-        self.tolerance_workspace.set_busy(running)
+        self.thickness_tab.set_busy(running)
         for btn in (
             self.compute_btn,
             self.coating_check_btn,
             self.ibc_batch_export_btn,
             self.angle_compute_btn,
-            self.thk_compute_btn,
             self.inv_run_btn,
             self.inv_apply_btn,
             self.inv_setup_btn, self.inv_check_btn,
@@ -2988,9 +2587,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self.mix_stop_btn.setEnabled(running and self._mix_active)
         self.inv_extend_btn.setEnabled(not running and self._inverse_can_resume())
         for panel in self.analysis_panels.values():
-            if hasattr(panel, 'export_action'):
-                panel.export_action.setEnabled(not running and panel.result is not None
-                                               and not panel.view.currentText().startswith('Coating'))
+            panel.sync_actions()
         self._refresh_ibc_batch_preview()
         self.status_var.set(text)
         if self.status_progress is not None:
@@ -3023,7 +2620,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         timer.setInterval(100)
 
         def _poll() -> None:
-            from .tolerance_analysis import StopToleranceAnalysis
+            from .tolerance_config import StopToleranceAnalysis
             try:
                 status, payload = result_q.get_nowait()
             except queue.Empty:
@@ -3044,8 +2641,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 on_success(payload)  # type: ignore[arg-type]
             elif isinstance(payload, (StopMixSearch, StopToleranceAnalysis)):
                 self.status_var.set(str(payload))
-                if isinstance(payload, StopToleranceAnalysis):
-                    self.tolerance_workspace.progress_label.setText(str(payload))
             else:
                 messagebox.showerror(error_title, str(payload))
 
@@ -3053,12 +2648,17 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         timer.start()
 
     def _show_guide(self, topic=None) -> None:
-        topic = topic or MODE_TOPICS.get(self._active_left_tab_label(), 'overview')
+        if topic is None:
+            mode = self._active_left_tab_label()
+            topic = MODE_TOPICS.get(mode, 'overview')
+            if mode == 'Inverse Design' and self.inverse_workspace_tabs.currentIndex() == 1:
+                topic = 'plots-inverse'
+            elif self._active_analysis_panel() is not None and self.inverse_workspace_tabs.currentIndex() == 1:
+                topic = 'plots-analysis'
         self.guide.open_topic(topic)
         self._select_mode(self._mode_labels.index('About & Guide'))
 
     def _open_guide_workflow(self, mode) -> None:
-        if mode == 'Sensitivity & Yield': mode = 'Thickness'
         if mode not in MODE_TOPICS:
             return
         if mode in self._analysis_page_indices:
@@ -3066,7 +2666,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         if mode == 'Inverse Design':
             self._inverse_page_index = 0
         if mode == 'Thickness':
-            self.tolerance_workspace.tabs.setCurrentIndex(0)
+            self.thickness_tab.tabs.setCurrentIndex(0)
         self._select_mode(self._mode_labels.index(mode))
 
     def _select_mode(self, index: int) -> None:
@@ -3138,7 +2738,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
     def _is_about_active(self) -> bool:
         return self._active_left_tab_label() == "About & Guide"
 
-    def _is_tolerance_active(self) -> bool:
+    def _is_thickness_active(self) -> bool:
         return self._active_left_tab_label() == 'Thickness'
 
     def _sync_mode_chrome(self) -> None:
@@ -3154,7 +2754,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self.inverse_workspace_tabs.setTabVisible(1, inverse)
             self.inverse_workspace_tabs.tabBar().setVisible(inverse)
             del blocker
-        read_only_page = self._is_material_explorer_active() or self._is_about_active() or self._is_tolerance_active()
+        read_only_page = self._is_material_explorer_active() or self._is_about_active() or self._is_thickness_active()
         show_solver_workspace = not (read_only_page or inverse)
         if self.layers_group is not None:
             self.layers_group.setVisible(not read_only_page)
@@ -3187,8 +2787,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         panel = self._active_analysis_panel()
         if panel is not None:
             panel.draw()
-            return
-        if not MPL_AVAILABLE or self.ax_heatmap is None or self.canvas is None:
             return
         if self._is_inverse_tab_active():
             self._update_inverse_plot()
@@ -3225,69 +2823,39 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     raise ValueError(f"Layer {i}: anisotropic layer is missing a 90 deg table.")
                 validate_sweep_coverage(freqs, layer.table_90deg, f"layer {i} 90 deg")
 
-        if NUMPY_AVAILABLE:
-            prepared_properties = prepare_layer_properties_many(freqs, loaded_layers)
-            grids = {k: np.zeros((len(freqs), len(angles)), dtype=float) for k in HEATMAP_METRIC_KEYS}
-            for j, a in enumerate(angles):
-                col = compute_angle_metrics_many(
-                    freqs,
-                    a,
-                    loaded_layers,
-                    wave_pol,
-                    thickness_scale=thickness_scale,
-                    eps_scale=eps_scale,
-                    mu_scale=mu_scale,
-                    prepared_properties=prepared_properties,
-                    return_arrays=True,
-                )
-                for key in HEATMAP_METRIC_KEYS:
-                    grids[key][:, j] = np.asarray(col[key], dtype=float)
-            metric_grids = grids
-        else:
-            metric_grids = {k: [] for k in HEATMAP_METRIC_KEYS}
-            for f_ghz in freqs:
-                row = compute_angle_metrics(
-                    f_ghz,
-                    angles[0],
-                    loaded_layers,
-                    wave_pol,
-                    thickness_scale=thickness_scale,
-                    eps_scale=eps_scale,
-                    mu_scale=mu_scale,
-                )
-                for key in HEATMAP_METRIC_KEYS:
-                    metric_grids[key].append([row[key]])
-            for j in range(1, len(angles)):
-                for i, f_ghz in enumerate(freqs):
-                    m = compute_angle_metrics(
-                        f_ghz,
-                        angles[j],
-                        loaded_layers,
-                        wave_pol,
-                        thickness_scale=thickness_scale,
-                        eps_scale=eps_scale,
-                        mu_scale=mu_scale,
-                    )
-                    for key in HEATMAP_METRIC_KEYS:
-                        metric_grids[key][i].append(m[key])
+        prepared_properties = prepare_layer_properties_many(freqs, loaded_layers)
+        grids = {k: np.zeros((len(freqs), len(angles)), dtype=float) for k in HEATMAP_METRIC_KEYS}
+        for j, a in enumerate(angles):
+            col = compute_angle_metrics_many(
+                freqs,
+                a,
+                loaded_layers,
+                wave_pol,
+                thickness_scale=thickness_scale,
+                eps_scale=eps_scale,
+                mu_scale=mu_scale,
+                prepared_properties=prepared_properties,
+                return_arrays=True,
+            )
+            for key in HEATMAP_METRIC_KEYS:
+                grids[key][:, j] = np.asarray(col[key], dtype=float)
 
         return {
             "angle_deg": angles,
             "freq_ghz": freqs,
-            **metric_grids,
+            **grids,
         }
 
     def _compute_frequency_mode(
         self,
-        output_path: Path,
         loaded_layers: list[LoadedLayer],
         backing: str,
         uncertainty: UncertaintyConfig,
         sweep: list[float],
         wave_pol: str,
-        capture: dict | None = None,
         refine_rows: bool = False,
-    ) -> tuple[int, str]:
+    ) -> dict:
+        """Solve a sweep. The result holds its CSV files, not yet written."""
         validate_analysis_grid(len(sweep), layer_count=len(loaded_layers),
                                uncertainty=uncertainty.enabled, label="Impedance")
         for i, layer in enumerate(loaded_layers, start=1):
@@ -3320,7 +2888,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 max_added=spare)
             sweep, z_nom, rows_note = refined.frequencies, refined.impedance, refined.note()
             requested_rows = refined.requested
-            if refined.added or refined.unresolved:
+            if refined.unresolved:
                 notices.append(rows_note)
         else:
             z_nom = compute_stack_impedance_many(sweep, loaded_layers, backing)
@@ -3333,7 +2901,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         nominal_rows = [
             (f_ghz, z.real, z.imag) for f_ghz, z in zip(sweep, z_nom)
         ]
-        uncertainty_path: Path | None = None
         uncertainty_rows = None
         uncertainty_note = None
         envelope = None
@@ -3343,30 +2910,24 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             # impedance, and each costs hundreds of solves.
             from .uncertainty import impedance_envelope
             z_requested = [z_nom[i] for i in requested_rows]
-            report_path = uncertainty_report_path(output_path)
             try:
                 envelope = impedance_envelope(
                     requested, loaded_layers, backing, uncertainty, nominal=z_requested)
             except ValueError as exc:
                 # The nominal export does not depend on the tolerance range.
                 uncertainty_note = f"No tolerance bounds or uncertainty report: {exc}"
-                if report_path.exists():
-                    uncertainty_note += f" {report_path.name} is from an earlier export."
                 notices.append(uncertainty_note)
         if envelope is not None:
             uncertainty_note = envelope['note']
             if len(sweep) > len(requested):
-                text = (f"Tolerance bounds cover the {len(requested):,} requested frequencies, "
-                        "not the added rows.")
-                uncertainty_note += "\n" + text
-                notices.append(text)
+                uncertainty_note += (f"\nTolerance bounds cover the {len(requested):,} requested "
+                                     "frequencies, not the added rows.")
             zr_nom = [z.real for z in z_requested]
             zi_nom = [z.imag for z in z_requested]
             bounds = envelope['impedance_bounds']
             zr_min, zr_max = bounds['real_min'], bounds['real_max']
             zi_min, zi_max = bounds['imag_min'], bounds['imag_max']
 
-            uncertainty_path = report_path
             uncertainty_rows = [
                 (
                     f_ghz,
@@ -3379,18 +2940,15 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 )
                 for i, f_ghz in enumerate(requested)
             ]
-        write_impedance_bundle(
-            output_path,
-            nominal_rows,
-            uncertainty_path,
-            uncertainty_rows,
-            backing=backing,
-            uncertainty_note=uncertainty_note,
-        )
-        if capture is not None:
-            capture.update(envelope or {}, frequencies=list(sweep), nominal=list(z_nom),
-                           rows=requested_rows, notice="\n".join(notices),
-                           report=uncertainty_path)
+
+        def paths(path: Path) -> list[Path]:
+            return [path] if uncertainty_rows is None else [path, uncertainty_report_path(path)]
+
+        def write(planned: list[Path]) -> int:
+            report = planned[1] if len(planned) > 1 else None
+            write_impedance_bundle(planned[0], nominal_rows, report, uncertainty_rows,
+                                   backing=backing, uncertainty_note=uncertainty_note)
+            return len(nominal_rows)
 
         summary = self._summarize_frequency_run(
             sweep,
@@ -3402,22 +2960,20 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         )
         if rows_note:
             summary += f"\n{rows_note}"
-        if uncertainty_path is not None:
-            summary += f"\nUncertainty report: {uncertainty_path}"
         if uncertainty_note:
             summary += f"\n{uncertainty_note}"
-        return len(sweep), summary
+        return {**(envelope or {}), "frequencies": list(sweep), "nominal": list(z_nom),
+                "rows": requested_rows, "notice": "\n".join(notices), "summary": summary,
+                "export": CsvExport(paths, write)}
 
     def _compute_angle_mode(
         self,
-        output_path: Path,
         loaded_layers: list[LoadedLayer],
         uncertainty: UncertaintyConfig,
         angles: list[float],
         freqs: list[float],
         wave_pol: str,
     ) -> tuple[
-        int,
         dict[str, list[list[float]] | list[float]],
         dict[str, list[list[float]]] | None,
         dict[str, list[list[float]]] | None,
@@ -3432,126 +2988,31 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         envelope_min: dict[str, list[list[float]]] | None = None
         envelope_max: dict[str, list[list[float]]] | None = None
         if envelope_enabled:
-            if NUMPY_AVAILABLE:
-                envelope_min = {
-                    key: np.asarray(out[key], dtype=float).copy()
-                    for key in HEATMAP_METRIC_KEYS
-                }
-                envelope_max = {
-                    key: np.asarray(out[key], dtype=float).copy()
-                    for key in HEATMAP_METRIC_KEYS
-                }
-                for t_scale, e_scale, m_scale in scales:
-                    if is_nominal_scale(t_scale, e_scale, m_scale):
-                        continue
-                    s_out = self._compute_heatmap_data(
-                        loaded_layers,
-                        wave_pol,
-                        angles,
-                        freqs=freqs,
-                        thickness_scale=t_scale,
-                        eps_scale=e_scale,
-                        mu_scale=m_scale,
-                    )
-                    accumulate_grid_bounds(out, envelope_min, envelope_max, s_out)
-                    del s_out
-            else:
-                envelope_min = {
-                    key: [[v for v in row] for row in out[key]]
-                    for key in HEATMAP_METRIC_KEYS
-                }
-                envelope_max = {
-                    key: [[v for v in row] for row in out[key]]
-                    for key in HEATMAP_METRIC_KEYS
-                }
-                for t_scale, e_scale, m_scale in scales:
-                    if is_nominal_scale(t_scale, e_scale, m_scale):
-                        continue
-                    s_out = self._compute_heatmap_data(
-                        loaded_layers,
-                        wave_pol,
-                        angles,
-                        freqs=freqs,
-                        thickness_scale=t_scale,
-                        eps_scale=e_scale,
-                        mu_scale=m_scale,
-                    )
-                    for key in HEATMAP_METRIC_KEYS:
-                        for i in range(len(out["freq_ghz"])):
-                            for j in range(len(out["angle_deg"])):
-                                val = s_out[key][i][j]
-                                if key in PHASE_METRIC_KEYS:
-                                    val = align_phase_degrees(
-                                        val, out[key][i][j]
-                                    )
-                                envelope_min[key][i][j] = min(envelope_min[key][i][j], val)
-                                envelope_max[key][i][j] = max(envelope_max[key][i][j], val)
-
-        freq = out["freq_ghz"]
-        ang = out["angle_deg"]
-        metal_loss = out["metal_loss_db"]
-        metal_phase = out["metal_phase_deg"]
-        metal_abs = out["metal_absorption_db"]
-        air_loss = out["air_loss_db"]
-        air_phase = out["air_phase_deg"]
-        air_abs = out["air_absorption_db"]
-        insertion_loss = out["insertion_loss_db"]
-        insertion_phase = out["insertion_phase_deg"]
-
-        _validate_csv_path(output_path)
-        with _atomic_text_file(output_path) as f:
-            if envelope_enabled:
-                f.write(
-                    "frequency_hz,angle_deg,"
-                    "pec_reflection_db,pec_reflection_db_min,pec_reflection_db_max,"
-                    "pec_reflection_phase_deg,pec_reflection_phase_deg_min,pec_reflection_phase_deg_max,"
-                    "pec_absorbed_power_db,pec_absorbed_power_db_min,pec_absorbed_power_db_max,"
-                    "air_reflection_db,air_reflection_db_min,air_reflection_db_max,"
-                    "air_reflection_phase_deg,air_reflection_phase_deg_min,air_reflection_phase_deg_max,"
-                    "air_absorbed_power_db,air_absorbed_power_db_min,air_absorbed_power_db_max,"
-                    "transmission_db,transmission_db_min,transmission_db_max,"
-                    "transmission_phase_deg,transmission_phase_deg_min,transmission_phase_deg_max\n"
+            envelope_min = {
+                key: np.asarray(out[key], dtype=float).copy()
+                for key in HEATMAP_METRIC_KEYS
+            }
+            envelope_max = {
+                key: np.asarray(out[key], dtype=float).copy()
+                for key in HEATMAP_METRIC_KEYS
+            }
+            for t_scale, e_scale, m_scale in scales:
+                if is_nominal_scale(t_scale, e_scale, m_scale):
+                    continue
+                s_out = self._compute_heatmap_data(
+                    loaded_layers,
+                    wave_pol,
+                    angles,
+                    freqs=freqs,
+                    thickness_scale=t_scale,
+                    eps_scale=e_scale,
+                    mu_scale=m_scale,
                 )
-            else:
-                f.write(
-                    "frequency_hz,angle_deg,pec_reflection_db,pec_reflection_phase_deg,pec_absorbed_power_db,"
-                    "air_reflection_db,air_reflection_phase_deg,air_absorbed_power_db,"
-                    "transmission_db,transmission_phase_deg\n"
-                )
-            for i, f_ghz in enumerate(freq):
-                for j, a in enumerate(ang):
-                    if envelope_enabled:
-                        if envelope_min is None or envelope_max is None:
-                            raise ValueError("Internal error: uncertainty envelopes are unavailable.")
-                        f.write(
-                            f"{f_ghz * HZ_PER_GHZ:.17g},{a:.12g},"
-                            f"{metal_loss[i][j]:.12g},"
-                            f"{envelope_min['metal_loss_db'][i][j]:.12g},{envelope_max['metal_loss_db'][i][j]:.12g},"
-                            f"{metal_phase[i][j]:.12g},"
-                            f"{envelope_min['metal_phase_deg'][i][j]:.12g},{envelope_max['metal_phase_deg'][i][j]:.12g},"
-                            f"{metal_abs[i][j]:.12g},"
-                            f"{envelope_min['metal_absorption_db'][i][j]:.12g},{envelope_max['metal_absorption_db'][i][j]:.12g},"
-                            f"{air_loss[i][j]:.12g},"
-                            f"{envelope_min['air_loss_db'][i][j]:.12g},{envelope_max['air_loss_db'][i][j]:.12g},"
-                            f"{air_phase[i][j]:.12g},"
-                            f"{envelope_min['air_phase_deg'][i][j]:.12g},{envelope_max['air_phase_deg'][i][j]:.12g},"
-                            f"{air_abs[i][j]:.12g},"
-                            f"{envelope_min['air_absorption_db'][i][j]:.12g},{envelope_max['air_absorption_db'][i][j]:.12g},"
-                            f"{insertion_loss[i][j]:.12g},"
-                            f"{envelope_min['insertion_loss_db'][i][j]:.12g},{envelope_max['insertion_loss_db'][i][j]:.12g},"
-                            f"{insertion_phase[i][j]:.12g},"
-                            f"{envelope_min['insertion_phase_deg'][i][j]:.12g},{envelope_max['insertion_phase_deg'][i][j]:.12g}\n"
-                        )
-                    else:
-                        f.write(
-                            f"{f_ghz * HZ_PER_GHZ:.17g},{a:.12g},"
-                            f"{metal_loss[i][j]:.12g},{metal_phase[i][j]:.12g},{metal_abs[i][j]:.12g},"
-                            f"{air_loss[i][j]:.12g},{air_phase[i][j]:.12g},{air_abs[i][j]:.12g},"
-                            f"{insertion_loss[i][j]:.12g},{insertion_phase[i][j]:.12g}\n"
-                        )
+                accumulate_grid_bounds(out, envelope_min, envelope_max, s_out)
+                del s_out
 
         summary = self._summarize_angle_run(out, wave_pol, envelope_enabled)
-        return len(freq) * len(ang), out, envelope_min, envelope_max, summary
+        return out, envelope_min, envelope_max, summary
 
     def _read_inverse_uncertainty_config(self) -> UncertaintyConfig:
         if not self.inv_uncertainty_var.get():
@@ -3593,28 +3054,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             raise ValueError("No valid discrete frequencies were provided.")
         return unique_sorted
 
-    def _score_inverse_candidate(
-        self,
-        target_freqs: list[float],
-        target_angles: list[float],
-        candidate_layers: list[LoadedLayer],
-        wave_pol: str,
-        scales: list[tuple[float, float, float]],
-        score_mode: str,
-        prepared_wave_terms: dict[
-            tuple[float, float, float],
-            list[tuple["np.ndarray", "np.ndarray"] | None],
-        ] | None = None,
-        *, requirement_db=-10.,
-    ) -> tuple[float, float, float, float, float]:
-        return score_inverse_candidate(
-            target_freqs, target_angles, candidate_layers, wave_pol, scales,
-            score_mode, prepared_wave_terms,
-            stop_requested=lambda: self._inverse_active and self._inverse_stop_event.is_set(),
-            statistics=self._stats, compute_metrics=compute_angle_metrics_many,
-            requirement_db=requirement_db,
-        )
-
     def _apply_inverse_candidate(self) -> None:
         try:
             if not self.inverse_candidates or self.inv_results_list is None:
@@ -3648,17 +3087,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     layer.file_0deg = cand.material_files[i]
             self._refresh_layers()
 
-            requirement = self.inverse_result_metadata.get('requirement_db')
-            score_description = (f'Gap: {cand.score_db:+.3f} dB ({"PASS" if cand.score_db <= 0 else "MISS"} at {requirement:g} dB)'
-                                 if requirement is not None else f'Score: {cand.score_db:.3f} dB')
-            if self.inverse_result_metadata.get('score_mode') == INVERSE_SCORE_YIELD:
-                score_description = f'Modeled failure fraction: {cand.score_db:.3f}% (sampled estimate)'
-            msg = (
-                f"Applied inverse candidate #{idx + 1}.\n"
-                f"{score_description} | Nominal mean: {cand.nominal_mean_db:.3f} dB | "
-                f"Worst-corner mean: {cand.worst_mean_db:.3f} dB"
-            )
-            messagebox.showinfo("Inverse Design", msg)
+            self.status_var.set(f"Applied candidate #{idx + 1} to the layers")
         except Exception as exc:
             messagebox.showerror("Inverse Design Error", str(exc))
 
@@ -3760,7 +3189,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             target_freq_desc=target_freq_desc,
             a_start=a_start,
             a_stop=a_stop,
-            numpy_available=NUMPY_AVAILABLE,
             requirement_db=requirement_db,
             robust_setup=robust_setup,
         )
@@ -3776,9 +3204,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
             result, checkpoint_result = run_inverse_search(
                 request, stop_requested=self._inverse_stop_event.is_set,
-                progress=report_progress, score_candidate=self._score_inverse_candidate,
-                read_table=read_material_table, compute_metrics=compute_angle_metrics_many,
-                checkpoint_callback=publish_checkpoint
+                progress=report_progress, checkpoint_callback=publish_checkpoint
                 if recovery_path is not None else None,
             )
             completed.update(checkpoint_result)
@@ -3812,13 +3238,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             if requirement_db is not None:
                 self.inv_target_db.setValue(requirement_db)
                 self.inv_curve_mode.setCurrentIndex(0)
-            self.inv_setup_status.setText(msg.splitlines()[0])
-            self.inv_result_status.setText(
-                f"{'Complete' if completed['next_index'] == grid.total else 'Incomplete'} · "
-                f"{completed['next_index']:,} / {grid.total:,} combinations analyzed · "
-                f"{len(self.inverse_candidates)} retained · {target_freq_desc} · "
-                f"{a_start:g}–{a_stop:g}° {wave_pol.upper()}"
-            )
+            stopped = '' if completed['next_index'] == grid.total else (
+                f"Stopped after {completed['next_index']:,} of {grid.total:,} combinations.")
+            self._set_inverse_status(stopped)
+            self.inv_result_status.setText(stopped)
+            self.inv_result_status.setVisible(bool(stopped))
             # A new result set gets a fresh selection and default overlays.
             from PySide6.QtCore import QSignalBlocker
             blocker = QSignalBlocker(self.inv_results_list)
@@ -3887,13 +3311,14 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         if self.mix_freq_list_entry is not None:
             self.mix_freq_list_entry.setEnabled(not band_enabled)
 
-    def _sync_mix_uncertainty_state(self) -> None:
+    def _sync_mix_uncertainty_state(self, *_args) -> None:
         enabled = self.mix_uncertainty_var.get()
+        if enabled:
+            self.mix_search_frame.expand()
         if self.mix_search_frame is not None:
             layout = self.mix_search_frame.body.layout()
             self._show_grid_row(layout, 3, enabled)
             self._show_grid_row(layout, 4, enabled)
-            self._show_grid_row(layout, 5, enabled)
             for column in (0, 1):
                 item = layout.itemAtPosition(3, column)
                 if item is not None: item.widget().setVisible(enabled and self._mix_objective_is_performance())
@@ -3925,26 +3350,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self.mix_preview_btn.setText(
                 "Preview current recipe" if inverse else "Calculate recipe"
             )
-        if self.mix_workflow_help_label is not None:
-            if property_mode:
-                help_text = (
-                    "Inverse workflow: set a target ε/μ and allowable volume-% "
-                    "range for each material. FREDDY searches the bounded "
-                    "volume-fraction simplex and reports the best recipes."
-                )
-            elif performance_mode:
-                help_text = (
-                    "Performance workflow: choose a reflection, absorption, or "
-                    "transmission requirement over frequency and incidence angle. "
-                    "FREDDY searches recipes whose worst grid point meets it."
-                )
-            else:
-                help_text = (
-                    "Forward workflow: enter relative volume amounts for the "
-                    "known recipe. FREDDY normalizes them to volume percent and "
-                    "predicts the effective ε/μ over the selected band."
-                )
-            self.mix_workflow_help_label.setText(help_text)
         self._sync_mix_prop_source_state()
         self._sync_mix_uncertainty_state()
         self._on_mix_performance_metric_changed()
@@ -3975,22 +3380,13 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self.mix_perf_target_var.set(str(spec["default_target"]))
         self._mix_last_perf_metric = metric_label
         if spec is None:
-            text = "Select a supported performance metric."
-        elif spec["direction"] == "at_most":
-            text = f"Requirement: every point must be ≤ target {spec['unit']}"
+            text = ""
         else:
-            text = f"Requirement: every point must be ≥ target {spec['unit']}"
+            text = f"{spec['unit']} or {'less' if spec['direction'] == 'at_most' else 'more'} at every point"
         if self.mix_perf_requirement_label is not None:
             self.mix_perf_requirement_label.setText(text)
 
     def _on_mix_model_changed(self) -> None:
-        try:
-            rule = normalize_mix_rule(self.mix_rule_var.get())
-            description = MIX_RULE_DESCRIPTIONS[rule]
-        except Exception as exc:
-            description = str(exc)
-        if self.mix_model_help_label is not None:
-            self.mix_model_help_label.setText("Model assumptions: " + description)
         self._refresh_mix_components_list()
         self._update_plot()
 
@@ -4037,11 +3433,10 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             role = "HOST | " if host else ""
             shape = component_shape(c)
             shape_text = "" if shape.spherical or host else f" | {shape.label()}"
+            bounds = (f" | search {float(c.get('min', 0.0)):g}–{float(c.get('max', 100.0)):g} vol%"
+                      if self._mix_objective_is_property() or self._mix_objective_is_performance() else "")
             self.mix_list.addItem(
-                f"{i}. {role}{name} | recipe {frac:.1f} vol% "
-                f"(amount {parts:g}) | inverse bounds "
-                f"{float(c.get('min', 0.0)):g}–{float(c.get('max', 100.0)):g} vol%"
-                f"{shape_text}{density_text}"
+                f"{i}. {role}{name} | {frac:.1f} vol%{bounds}{shape_text}{density_text}"
             )
         if 0 <= row < len(self.mix_components):
             self.mix_list.setCurrentRow(row)
@@ -4056,15 +3451,12 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
     def _invalidate_mix_results(self) -> None:
         self._mix_input_revision += 1
-        self._refresh_mix_budget()
         self.mix_candidates = []
         self.mix_plot_data = []
         self.mix_preview = None
         self._refresh_mix_results_list()
         if self.mix_summary_label is not None:
-            self.mix_summary_label.setText(
-                "A material-mix input changed. Recalculate before using these results."
-            )
+            self.mix_summary_label.clear()
 
     def _add_mix_component(self) -> None:
         dlg = MixComponentDialog(self, presets=BUILTIN_MATERIAL_PRESETS)
@@ -4317,16 +3709,14 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 for name, value in zip(names, weight)
             )
             if weight
-            else "\nWeight recipe unavailable (enter every density)"
+            else ""
         )
         density = display.get("density_gcc")
         density_text = f" | blend density ≈ {density:.4g} g/cc" if density else ""
-        model = MIX_RULE_LABELS.get(display.get("model"), str(display.get("model", "")))
-        notes = " ".join(display.get("advisories", []))
+        notes = "".join("\n" + text for text in display.get("advisories", []))
         shapes = "".join(f"\nParticles: {text}" for text in display.get("shapes", []))
         summary = (
-            f"Selected model: {model}\nVolume recipe: {recipe}{weight_text}{density_text}{shapes}\n"
-            f"Applicability: {notes}"
+            f"Volume recipe: {recipe}{weight_text}{density_text}{shapes}{notes}"
         )
         performance = display.get("performance")
         if performance is not None:
@@ -4335,24 +3725,10 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             summary += (
                 f"\nPerformance: {performance['label']} {relation} "
                 f"{performance['target']:g} {performance['unit']} | "
-                f"worst requirement gap {performance['gap']:+.3f} "
+                f"worst gap {performance['gap']:+.3f} "
                 f"{performance['unit']} ({status})"
             )
         return summary
-
-    def _refresh_mix_budget(self) -> None:
-        if self.mix_budget_note is None:
-            return
-        try:
-            samples = int(self.mix_max_evals_var.get())
-            kept = min(int(self.mix_top_n_var.get()), samples)
-            extra = kept * MIX_REFINE_MAX_EVALS if self.mix_refine_var.get() else 0
-            self.mix_budget_note.setText(
-                f'Up to {samples:,} recipe samples + {extra:,} refinement evaluations. '
-                f'Each evaluates the selected band, angles and tolerance corners. '
-                f'Keep at most {MAX_MIX_RETAINED} recipes. Stop search cancels without publishing a new result.')
-        except ValueError:
-            self.mix_budget_note.setText('Enter whole numbers for recipe samples and recipes kept.')
 
     def _stop_mix_search(self) -> None:
         self._mix_stop_event.set()
@@ -4376,11 +3752,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             if len(comp_snapshot) < 2:
                 raise ValueError("Add at least two measured materials.")
             rule_norm = normalize_mix_rule(self.mix_rule_var.get())
-            target_freqs, target_desc = self._parse_mix_freqs()
+            target_freqs, _desc = self._parse_mix_freqs()
             target: dict | None = None
             performance_config: dict | None = None
             if property_mode:
-                target_eps, target_mu, w_eps, w_mu, prop_desc = (
+                target_eps, target_mu, w_eps, w_mu, _tdesc = (
                     self._parse_mix_property_target(target_freqs)
                 )
                 target = {
@@ -4392,7 +3768,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 }
             else:
                 performance_config = self._parse_mix_performance_target()
-                prop_desc = ""
             thickness_in = float(self.mix_thickness_var.get().strip())
             if not math.isfinite(thickness_in) or thickness_in <= 0:
                 raise ValueError("Stack-layer thickness must be finite and > 0.")
@@ -4427,10 +3802,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             seed_text = self.mix_seed_var.get().strip()
             search_seed: int | None = int(seed_text) if seed_text else None
             refine = bool(self.mix_refine_var.get())
-            if refine and (not NUMPY_AVAILABLE or not SCIPY_AVAILABLE):
-                raise ValueError(
-                    "Local material-recipe refinement requires NumPy and SciPy."
-                )
         except Exception as exc:
             messagebox.showerror("Material Mix Error", str(exc))
             return
@@ -4452,9 +3823,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             max_evals=max_evals,
             top_n=top_n,
             refine=refine,
-            prop_desc=prop_desc,
-            target_desc=target_desc,
-            numpy_available=NUMPY_AVAILABLE,
         )
 
         self._mix_stop_event.clear()
@@ -4485,22 +3853,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 self.mix_results_list.setCurrentRow(0)
             if self.mix_results_frame is not None:
                 self.mix_results_frame.expand()
-            if self.mix_summary_label is not None and self.mix_plot_data:
-                candidate = self.mix_candidates[0]
-                if candidate.objective_kind == "performance":
-                    status = "PASS" if candidate.worst_mean_db <= 0.0 else "MISS"
-                    score_text = (
-                        f"\nWorst uncertainty-corner gap: "
-                        f"{candidate.worst_mean_db:+.3f} {candidate.score_unit} "
-                        f"({status}; gap <= 0 passes)"
-                    )
-                else:
-                    score_text = f"\nBest target mismatch: {candidate.score_db:.3f}%"
-                self.mix_summary_label.setText(
-                    self._mix_display_summary(self.mix_plot_data[0]) + score_text
-                )
             self._update_plot()
-            messagebox.showinfo("Material Mix", message)
+            self.status_var.set(message)
 
         self._run_background_task(
             "Material Mix", worker, on_success, "Material Mix Error"
@@ -4564,7 +3918,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             [complex(re, im) for re, im in zip(display["eps_re"], display["eps_im"])],
             [complex(re, im) for re, im in zip(display["mu_re"], display["mu_im"])],
         )
-        limit = ("\n\nIts particles lie in the layer plane, so these properties hold at "
+        limit = ("The particles lie in the layer plane, so these properties hold at "
                  "normal incidence only. The CSV and layer do not record this: results "
                  "at other angles would be wrong.") if display["normal_incidence_only"] else ""
         return table, float(display["thickness_in"]), label, limit
@@ -4588,7 +3942,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         except Exception as exc:
             messagebox.showerror("Material Mix", str(exc))
             return
-        messagebox.showinfo("Material Mix", f"Exported {label} to:\n{path_str}{limit}")
+        self.status_var.set(f"Exported {label}: {path_str}")
+        if limit:
+            messagebox.showwarning("Material Mix", limit)
 
     def _apply_mix_as_layer(self) -> None:
         try:
@@ -4621,20 +3977,17 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         except Exception as exc:
             messagebox.showerror("Material Mix", str(exc))
             return
-        messagebox.showinfo(
-            "Material Mix",
-            f"Saved {label} and added it as a new layer:\n{path_str}{limit}",
-        )
+        self.status_var.set(f"Added {label} as a layer: {path_str}")
+        if limit:
+            messagebox.showwarning("Material Mix", limit)
 
     def _draw_mix_placeholder(self, text: str) -> None:
-        if not MPL_AVAILABLE or self.ax_heatmap is None or self.canvas is None:
-            return
         if self.heatmap_cbar is not None:
             self.heatmap_cbar.remove()
             self.heatmap_cbar = None
         colors = self._colors
         self.ax_heatmap.clear()
-        self.ax_heatmap.set_title("Synthesized Material")
+        self.ax_heatmap.set_title("ε and μ of the mix")
         self.ax_heatmap.text(
             0.5,
             0.5,
@@ -4710,7 +4063,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             )
             if contour.allsegs and any(len(segment) > 0 for segment in contour.allsegs[0]):
                 self.ax_heatmap.clabel(contour, fmt={target: f"target {target:g}"}, fontsize=7)
-        self.ax_heatmap.set_title(f"{performance['label']} ({subtitle})")
+        self.ax_heatmap.set_title(f"{performance['label']} · {subtitle}")
         self.ax_heatmap.set_xlabel("Incidence angle (deg)")
         self.ax_heatmap.set_ylabel("Frequency (GHz)")
         self._style_plot_axis(self.ax_heatmap)
@@ -4718,7 +4071,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.heatmap_cbar = self.fig.colorbar(
             image, ax=self.ax_heatmap, extend="neither" if cmin is None else "both"
         )
-        self.heatmap_cbar.set_label(f"{performance['label']} [{unit}]")
+        self.heatmap_cbar.set_label(unit)
         style_colorbar(self.heatmap_cbar, colors)
 
         reducer = max if direction == "at_most" else min
@@ -4748,7 +4101,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.ax_freq_slice.set_ylabel(unit, fontsize=8)
         self._style_plot_axis(self.ax_freq_slice)
         self.ax_freq_slice.grid(True, color=colors["plot_grid"], alpha=0.3)
-        self.ax_freq_slice.legend(loc="best", fontsize=7)
+        style_legend(self.ax_freq_slice.legend(loc="best", fontsize=7), colors)
 
         self.ax_angle_slice.clear()
         self.ax_angle_slice.plot(
@@ -4770,31 +4123,20 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.ax_angle_slice.set_ylabel(unit, fontsize=8)
         self._style_plot_axis(self.ax_angle_slice)
         self.ax_angle_slice.grid(True, color=colors["plot_grid"], alpha=0.3)
-        self.ax_angle_slice.legend(loc="best", fontsize=7)
+        style_legend(self.ax_angle_slice.legend(loc="best", fontsize=7), colors)
 
         if self.mix_summary_label is not None:
             summary = self._mix_display_summary(data)
             if self.mix_candidates and 0 <= selected_idx < len(self.mix_candidates):
                 candidate = self.mix_candidates[selected_idx]
-                status = "PASS" if candidate.worst_mean_db <= 0.0 else "MISS"
-                summary += (
-                    f"\nSearch score: {candidate.score_db:+.3f} "
-                    f"{candidate.score_unit}; worst gap "
-                    f"{candidate.worst_mean_db:+.3f} {candidate.score_unit} "
-                    f"({status}; gap ≤ 0 passes)"
-                )
+                if candidate.worst_mean_db > performance["gap"] + 1e-9:
+                    status = "PASS" if candidate.worst_mean_db <= 0.0 else "MISS"
+                    summary += (f"\nWith tolerances: worst gap {candidate.worst_mean_db:+.3f} "
+                                f"{candidate.score_unit} ({status})")
             self.mix_summary_label.setText(summary)
         self.canvas.draw_idle()
 
     def _update_mix_plot(self) -> None:
-        if (
-            not MPL_AVAILABLE
-            or self.ax_heatmap is None
-            or self.ax_freq_slice is None
-            or self.ax_angle_slice is None
-            or self.canvas is None
-        ):
-            return
         if self.heatmap_cbar is not None:
             self.heatmap_cbar.remove()
             self.heatmap_cbar = None
@@ -4816,7 +4158,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             widget.setVisible(data is not None and data.get('performance') is not None)
         if data is None:
             self._draw_mix_placeholder(
-                "Preview a blend or run a search to view synthesized ε/μ."
+                "No results yet"
             )
             return
 
@@ -4833,17 +4175,17 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         has_target = "target_freqs" in data
 
         self.ax_heatmap.clear()
-        self.ax_heatmap.plot(freqs, data["eps_re"], color=colors["plot_line_freq"], linewidth=1.8, label="eps'")
-        self.ax_heatmap.plot(freqs, data["eps_im"], color=colors["plot_worst"], linewidth=1.4, linestyle="--", label="eps''")
-        self.ax_heatmap.plot(freqs, data["mu_re"], color=colors["plot_line_angle"], linewidth=1.8, label="mu'")
-        self.ax_heatmap.plot(freqs, data["mu_im"], color=colors["plot_crosshair"], linewidth=1.4, linestyle="--", label="mu''")
+        self.ax_heatmap.plot(freqs, data["eps_re"], color=colors["plot_line_freq"], linewidth=1.8, label="ε′")
+        self.ax_heatmap.plot(freqs, data["eps_im"], color=colors["plot_worst"], linewidth=1.4, linestyle="--", label="ε″")
+        self.ax_heatmap.plot(freqs, data["mu_re"], color=colors["plot_line_angle"], linewidth=1.8, label="μ′")
+        self.ax_heatmap.plot(freqs, data["mu_im"], color=colors["plot_crosshair"], linewidth=1.4, linestyle="--", label="μ″")
         if has_target:
             tf = data["target_freqs"]
             for key, color, label in (
-                ("target_eps_re", "plot_line_freq", "target eps'"),
-                ("target_eps_im", "plot_worst", "target eps''"),
-                ("target_mu_re", "plot_line_angle", "target mu'"),
-                ("target_mu_im", "plot_crosshair", "target mu''"),
+                ("target_eps_re", "plot_line_freq", "target ε′"),
+                ("target_eps_im", "plot_worst", "target ε″"),
+                ("target_mu_re", "plot_line_angle", "target μ′"),
+                ("target_mu_im", "plot_crosshair", "target μ″"),
             ):
                 self.ax_heatmap.plot(
                     tf,
@@ -4855,14 +4197,14 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     label=label,
                 )
         self.ax_heatmap.set_title(
-            f"Synthesized ε/μ vs target ({subtitle})" if has_target
-            else f"Synthesized ε/μ ({subtitle})"
+            f"ε and μ of the mix and target ({subtitle})" if has_target
+            else f"ε and μ of the mix ({subtitle})"
         )
         self.ax_heatmap.set_xlabel("Frequency (GHz)")
         self.ax_heatmap.set_ylabel("Relative ε, μ")
         self._style_plot_axis(self.ax_heatmap)
         self.ax_heatmap.grid(True, color=colors["plot_grid"], alpha=0.3)
-        self.ax_heatmap.legend(loc="best", fontsize=7, ncol=2 if has_target else 1)
+        style_legend(self.ax_heatmap.legend(loc="best", fontsize=8, ncol=2 if has_target else 1), colors)
 
         self.ax_freq_slice.clear()
         if has_target and data.get("err_pct"):
@@ -4891,7 +4233,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             )
             self.ax_freq_slice.set_title("Effective loss tangent", fontsize=9, pad=2)
             self.ax_freq_slice.set_ylabel("Loss tangent", fontsize=8)
-            self.ax_freq_slice.legend(loc="best", fontsize=7)
+            style_legend(self.ax_freq_slice.legend(loc="best", fontsize=7), colors)
         self.ax_freq_slice.set_xlabel("Frequency (GHz)", fontsize=8)
         self._style_plot_axis(self.ax_freq_slice)
         self.ax_freq_slice.grid(True, color=colors["plot_grid"], alpha=0.3)
@@ -4945,8 +4287,8 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     fontsize=9,
                     pad=2,
                 )
-                self.ax_angle_slice.set_ylabel("Real effective property", fontsize=8)
-                self.ax_angle_slice.legend(loc="best", fontsize=7)
+                self.ax_angle_slice.set_ylabel("ε′, μ′", fontsize=8)
+                style_legend(self.ax_angle_slice.legend(loc="best", fontsize=7), colors)
             else:
                 self.ax_angle_slice.set_title(
                     "No alternate models applicable", fontsize=9, pad=2
@@ -4965,7 +4307,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
     def _copy_ibc_layer_range(self):
         try:
-            self.tolerance_workspace.commit_ranges()
+            self.thickness_tab.commit_ranges()
             layer = self.layers[self._selected_ibc_batch_layer_index()]
             values = (layer.inv_t_min_in, layer.inv_t_max_in, layer.inv_t_accuracy_in)
             if values[0] is None or values[1] is None:
@@ -5072,12 +4414,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 f"Wrote {int(result['count'])} nominal PEC-backed IBC CSV(s), "
                 f"each with {int(result['frequency_count'])} requested frequency points, to:\n"
                 f"{folder}\n\n{detail}"
-                "\n\nOnly the selected layer thickness was varied."
             )
             notices = []
             if any(result['added']):
-                notices.append(
-                    f"Added up to {max(result['added']):,} rows per file "
+                message += (
+                    f"\n\nAdded up to {max(result['added']):,} rows per file "
                     f"({sum(result['added']):,} in total) where linear interpolation of "
                     "the impedance would have changed the reflection. The plots use "
                     "the requested frequencies."
@@ -5087,11 +4428,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                     f"{sum(1 for n in result['unresolved'] if n)} file(s) keep an interval "
                     f"with a reflection-coefficient error above {ROW_TOLERANCE:g}: a very sharp "
                     "resonance or the row limit. Solve at frequencies listed in the file there."
-                )
-            if len(plan) > 1:
-                message += (
-                    "\n\nNo one batch file was auto-selected for GHOST; choose "
-                    "the thickness-specific CSV you want to attach."
                 )
             result['analysis'].notice = "\n".join(notices)
             result['analysis'].summary = "\n".join([message, *notices])
@@ -5135,21 +4471,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 raise ValueError("Add at least one layer.")
 
             layer_snapshot = self._snapshot_layers()
-            output_path = Path(self.output_var.get().strip())
-            _validate_csv_path(output_path)
             uncertainty = self._read_uncertainty_config(
                 self.uncertainty_var,
                 self.unc_t_pct_var,
                 self.unc_eps_pct_var,
                 self.unc_mu_pct_var,
-            )
-            uncertainty_has_bounds = uncertainty.enabled and any(
-                value > 0
-                for value in (
-                    uncertainty.thickness_pct,
-                    uncertainty.eps_pct,
-                    uncertainty.mu_pct,
-                )
             )
             f_start = float(self.f_start_var.get().strip())
             f_stop = float(self.f_stop_var.get().strip())
@@ -5164,87 +4490,73 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             messagebox.showerror("Error", str(exc))
             return
 
-        planned_outputs = [output_path]
-        if uncertainty_has_bounds:
-            planned_outputs.append(uncertainty_report_path(output_path))
-        if not self._confirm_output_replacements(
-            planned_outputs, operation="Impedance"
-        ):
-            return
-
         # Impedance is a broadside (normal-incidence) solve; polarization is unused.
         wave_pol = normalize_wave_polarization("TE")
 
-        def worker() -> dict[str, object]:
+        def worker() -> SweepResult:
             loaded_layers = self._load_layers(layer_snapshot)
-            capture = {}
-            n, summary = self._compute_frequency_mode(
-                output_path,
-                loaded_layers,
-                backing,
-                uncertainty,
-                freqs,
-                wave_pol,
-                capture=capture,
-                refine_rows=refine_rows,
-            )
+            capture = self._compute_frequency_mode(
+                loaded_layers, backing, uncertainty, freqs, wave_pol, refine_rows)
             exported = capture['frequencies']
             metrics = compute_angle_metrics_many(exported, 0., loaded_layers, wave_pol)
             analysis = impedance_result(exported, capture, metrics, backing,
                 f'Impedance · {backing.upper()} backing · normal incidence · {freqs[0]:g}–{freqs[-1]:g} GHz · {tolerance_description(uncertainty)}')
-            analysis.summary = summary + f'\nExport: {output_path.resolve()}'
+            analysis.summary = capture['summary']
+            analysis.export = capture['export']
             analysis.layers = stack_description(layer_snapshot)
             analysis.notice = capture['notice']
             if analysis.bounded is not None:
                 analysis.bounded.layers = analysis.layers
-            return {"count": n, "summary": summary, "analysis": analysis,
-                    "report": capture['report']}
+            return analysis
 
-        def on_success(result: dict[str, object]) -> None:
-            self._show_analysis_result('Impedance', result['analysis'])
-            # Only the PEC-backed broadside result is a physically suitable
-            # one-sided IBC for a closed Type 2 GHOST body. Air-backed and all
-            # other analysis products intentionally never enter the handoff.
-            if backing == "pec":
-                try:
-                    self._publish_nominal_artifact("ibc", output_path)
-                except Exception as exc:
-                    messagebox.showerror(
-                        "Attachable IBC Export",
-                        "The nominal CSV was written but could not be made "
-                        f"available to GHOST:\n{exc}",
-                    )
-            if backing == "pec":
-                message = (
-                    f"Wrote {int(result['count'])} nominal solver-compatible "
-                    f"frequency points to:\n{output_path}"
-                )
-            else:
-                message = (
-                    f"Wrote {int(result['count'])} nominal free-space-backed "
-                    f"frequency points to:\n{output_path}\n\nThe file uses a "
-                    "free_space_backed_* header, so GHOST and other IBC "
-                    "loaders refuse it."
-                )
-            if result["report"] is not None:
-                message += (
-                    "\n\nUncertainty bounds were written separately to:\n"
-                    f"{result['report']}"
-                )
-            if backing == "air":
-                messagebox.showwarning(
-                    "Complete — air-backed analysis caution",
-                    message
-                    + "\n\nThis air-terminated input impedance is a planar "
-                    "analysis result. It is not generally a physically "
-                    "equivalent one-sided IBC for a closed transmitting RCS "
-                    "body. Use PEC backing for a coating collapsed onto a "
-                    "Type 2 conductor, or export/model dielectric layers "
-                    "explicitly.",
-                )
-            self.status_var.set(f'Impedance complete: {output_path}')
+        def on_success(result: SweepResult) -> None:
+            if self._published_kind == 'ibc':
+                # GRIM must not attach the CSV of an earlier stack.
+                self._published_kind = ''
+                self.nominal_artifact_cleared.emit()
+            self._show_analysis_result('Impedance', result)
 
         self._run_background_task("Impedance", worker, on_success, "Error")
+
+    def _export_run_csv(self, mode: str) -> None:
+        """Write the CSV of the completed Impedance or Off Angle run."""
+        result = self.analysis_panels[mode].result
+        if result is None or self.job_is_running():
+            return
+        name = self.output_var if mode == 'Impedance' else self.angle_output_var
+        suggested = Path(name.get().strip())
+        if self.project_path is not None:
+            suggested = self.project_path.parent / suggested  # an absolute name stays as it is
+        chosen = filedialog.asksaveasfilename(
+            parent=self, title=f'Export {mode} CSV', initialfile=str(suggested),
+            defaultextension='.csv', filetypes=[('CSV files', '*.csv')])
+        if not chosen:
+            return
+        path = Path(chosen)
+        planned = result.export.paths(path)
+        # The save window has already asked about the chosen file itself.
+        if not self._confirm_output_replacements([p for p in planned if p != path], operation=mode):
+            return
+
+        def on_success(count: int) -> None:
+            name.set(str(path))
+            message = f'Exported {count:,} rows: ' + ', '.join(str(p) for p in planned)
+            if mode == 'Impedance':
+                report = uncertainty_report_path(path)
+                if report not in planned and report.exists():
+                    message += f'. {report.name} is from an earlier export'
+                if result.backing == 'pec':
+                    # Only a PEC-backed broadside result is a one-sided IBC for
+                    # a closed Type 2 GHOST body.
+                    self._publish_nominal_artifact('ibc', path)
+                else:
+                    messagebox.showwarning(
+                        'Air-backed impedance', 'This is not an IBC for a closed body. '
+                        'GHOST refuses the file. Use PEC backing for a coating on a conductor.')
+            self.status_var.set(message)
+
+        self._run_background_task(f'{mode} export', lambda: result.export.write(planned),
+                                  on_success, f'{mode} export')
 
     def _compute_off_angle(self) -> None:
         try:
@@ -5252,8 +4564,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 raise ValueError("Add at least one layer.")
 
             layer_snapshot = self._snapshot_layers()
-            output_path = Path(self.angle_output_var.get().strip())
-            _validate_csv_path(output_path)
             uncertainty = self._read_uncertainty_config(
                 self.angle_uncertainty_var,
                 self.angle_unc_t_pct_var,
@@ -5291,36 +4601,38 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             return
 
         from .export_paths import polarization_paths
-        paths = polarization_paths(output_path, pols)
-        if not self._confirm_output_replacements(
-            list(paths.values()), operation="Off-Angle"
-        ):
-            return
 
-        def worker() -> dict[str, object]:
+        def paths(path: Path) -> list[Path]:
+            return list(polarization_paths(path, pols).values())
+
+        def worker() -> SweepResult:
             loaded_layers = self._load_layers(layer_snapshot)
             metrics, lower, upper = {}, {}, {}
-            summaries = []
-            n = 0
+            summaries, grids = [], []
             for current_pol in pols:
                 pol = current_pol.upper()
-                count, out, env_min, env_max, summary = self._compute_angle_mode(
-                    paths[pol], loaded_layers, uncertainty, angles, freqs, current_pol)
-                n += count
+                out, env_min, env_max, summary = self._compute_angle_mode(
+                    loaded_layers, uncertainty, angles, freqs, current_pol)
+                grids.append((out, env_min, env_max))
                 metrics[pol] = grid_metrics(out)
                 if env_min:
                     lower[pol], upper[pol] = grid_metrics(env_min), grid_metrics(env_max)
-                summaries.append(summary + f'\nExport: {paths[pol].resolve()} ({pol}).')
-            summary = '\n'.join(summaries)
-            analysis = SweepResult(list(freqs), list(angles), 'Incidence angle from normal (deg)',
+                summaries.append(summary)
+
+            def write(planned: list[Path]) -> int:
+                for path, grid in zip(planned, grids):
+                    write_angle_csv(path, *grid)
+                return len(planned) * len(freqs) * len(angles)
+
+            return SweepResult(list(freqs), list(angles), 'Incidence angle from normal (deg)',
                 f'Off Angle · {freqs[0]:g}–{freqs[-1]:g} GHz · {angles[0]:g}–{angles[-1]:g}° · ' +
                 '/'.join(metrics) + ' · ' + tolerance_description(uncertainty),
                 metrics, polarization=wave_pol.upper(), lower=lower, upper=upper,
-                summary=summary, layers=stack_description(layer_snapshot))
-            return {"analysis": analysis, "count": n, "summary": summary}
+                summary='\n'.join(summaries), layers=stack_description(layer_snapshot),
+                export=CsvExport(paths, write))
 
-        def on_success(result: dict[str, object]) -> None:
-            self._show_analysis_result('Off Angle', result['analysis'])
+        def on_success(result: SweepResult) -> None:
+            self._show_analysis_result('Off Angle', result)
 
         self._run_background_task("Off Angle", worker, on_success, "Error")
 

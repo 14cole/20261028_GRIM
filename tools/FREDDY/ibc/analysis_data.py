@@ -4,10 +4,18 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 import hashlib
 from pathlib import Path
+from typing import Callable
 
 from .compute import ETA0
 from .inverse_performance import band_performance
 from .requirements import requirement_margin
+
+
+@dataclass
+class CsvExport:
+    """The CSV files of one completed run, ready to write under a chosen name."""
+    paths: Callable  # chosen path -> every path that would be written
+    write: Callable  # those paths -> number of rows
 
 
 @dataclass
@@ -30,6 +38,7 @@ class SweepResult:
     notice: str = ''  # shown with the plots, not only in Run details
     bounded: SweepResult | None = None  # the rows with tolerance bounds, when only some have them
     layers: list = field(default_factory=list)
+    export: CsvExport | None = None  # the run's own CSV, written on request
 
 
 def grid_metrics(out):
@@ -102,22 +111,6 @@ def band_metrics(frequencies, grid, target, low=None, high=None):
     return [band_performance(selected, curve, target, continuous=True) for curve in curves]
 
 
-def passing_sample_ranges(values, performance, threshold):
-    """Group consecutive passing samples; do not infer between-sample validity."""
-    ranges = []
-    start = None
-    for index, metric in enumerate(performance):
-        if requirement_margin(threshold, metric.worst_db) >= 0:
-            if start is None:
-                start = index
-        elif start is not None:
-            ranges.append((values[start], values[index - 1]))
-            start = None
-    if start is not None:
-        ranges.append((values[start], values[len(performance) - 1]))
-    return ranges
-
-
 def write_comparison_report(path, result, grid, performance, *, polarization,
                             reflection_key, bound, target, low, high):
     """Export a captured reflection comparison, independent of live GUI setup.
@@ -127,11 +120,12 @@ def write_comparison_report(path, result, grid, performance, *, polarization,
     """
     import csv
     import numpy as np
-    from .io import _atomic_text_file, _validate_csv_path
+    from .io import _atomic_text_file, _validate_csv_path, report_row
     path = Path(path)
     _validate_csv_path(path)
     nulls = np.asarray(result.frequencies)[np.argmin(grid, axis=0)]
-    with _atomic_text_file(path, newline='') as stream:
+    # Excel reads ε, μ, Ω and the dashes only with the mark of utf-8-sig.
+    with _atomic_text_file(path, newline='', encoding='utf-8-sig') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(['selection_index', 'selection_axis', 'selection_value',
                          'polarization', 'reflection_basis', 'bound', 'target_db',
@@ -140,13 +134,13 @@ def write_comparison_report(path, result, grid, performance, *, polarization,
                          'passes_entire_band', 'sampled_null_full_sweep_ghz',
                          'output_file', 'run_context', 'stack_at_run'])
         for index, metric in enumerate(performance):
-            writer.writerow([index + 1, result.axis_label, result.values[index],
+            writer.writerow(report_row([index + 1, result.axis_label, result.values[index],
                              polarization, 'air' if reflection_key == 'air_loss_db' else 'pec',
                              bound, target, low, high, metric.widest_ghz,
                              metric.coverage_pct, metric.worst_db, requirement_margin(target, metric.worst_db),
                              requirement_margin(target, metric.worst_db) >= 0, nulls[index],
                              str(result.files[index]) if index < len(result.files) else '',
-                             result.context, '\n'.join(result.layers)])
+                             result.context, '\n'.join(result.layers)]))
     return len(performance)
 
 

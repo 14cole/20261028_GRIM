@@ -12,14 +12,15 @@ import numpy as np
 from scipy.ndimage import affine_transform
 
 from . import common
-from GRIM_Backend.datasets.periodic_azimuth import repeated_directions, unwrap as _unwrap_degrees
+from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, repeated_directions, unwrap as _unwrap_degrees
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
 from GRIM_Backend.isar.geometry import angular_bands, aperture_bands, aperture_indices, angular_sublooks
 from GRIM_Backend.isar.interpolation import cartesian_pair, keystone_pair, plan_cache_bytes, resample_pair
 from GRIM_Backend.isar.quality import (
     plan_isar, image_contract, psf_metrics, scene_extents, cartesian_support_scale, ENGINE_VERSION,
-    aperture_mode as normalize_aperture_mode,
+    COMPOSITE_LOOK_DEGREES, aperture_mode as normalize_aperture_mode,
 )
+from GRIM_Backend.isar.support import sampling_limits, spacing_summary, supported_area, supported_half_extents
 from GRIM_Backend.isar.memory import (
     BATCH_BYTES, compute_memory_policy, current_memory_policy, resolve_memory_limit,
 )
@@ -90,12 +91,6 @@ _ISAR_WINDOW_NAMES = (
 _ISAR_WINDOW_LOOKUP = {name.casefold(): name for name in _ISAR_WINDOW_NAMES}
 _ISAR_WINDOW_LOOKUP["kaiser beta=15"] = "Kaiser β=15"
 
-# A Fourier image needs a rectangular, uniformly sampled k-space grid.  A
-# missing block may be represented by zero measurement weights, but it must
-# never be interpolated into apparently observed samples.  A separation over
-# 2.5 times the robust local cadence identifies at least two omitted nominal
-# samples while still allowing meaningful nonuniform sampling jitter.
-_ISAR_GAP_FACTOR = 2.5
 _MAX_INTERP_AZIMUTH_SAMPLES = 1_000_000
 _MAX_INTERP_COMPLEX_CELLS = 16_000_000
 
@@ -128,47 +123,6 @@ def _window_name(name: str) -> str:
 
 
 
-def _spacing_summary(differences: np.ndarray) -> tuple[float, float, float]:
-    """Return robust nominal step, relative spread, and large-gap threshold."""
-
-    positive = np.asarray(differences, dtype=float)
-    positive = positive[np.isfinite(positive) & (positive > 0.0)]
-    if positive.size == 0:
-        return 0.0, 0.0, 0.0
-    median = float(np.median(positive))
-    spread = (
-        float(np.max(positive) - np.min(positive)) / median
-        if positive.size > 1 and median > 0.0
-        else 0.0
-    )
-    # A single missing sector pushes the ordinary median toward the gap when
-    # only three or four samples are selected.  Estimate the acquired cadence
-    # from the lower half of the spacings instead.
-    ordered = np.sort(positive)
-    lower_count = max(1, (ordered.size + 1) // 2)
-    nominal = float(np.median(ordered[:lower_count]))
-    return nominal, spread, _ISAR_GAP_FACTOR * nominal
-
-
-def supported_half_extents(azimuth_degrees, frequency_hz, elevation_deg=0.0) -> tuple[float, float]:
-    """Cross-range and range (m) that the acquired samples support at every frequency.
-
-    A point farther out aliases at least at the highest frequencies: it reads
-    too low at its own place and appears again on the other side. Resampling
-    onto a finer grid does not change that, so the acquired steps count here.
-    Missing sectors and bands do not.
-    """
-
-    def step(values):
-        gaps = np.diff(np.unique(np.asarray(values, dtype=float)))
-        _nominal, _spread, gap_limit = _spacing_summary(gaps)
-        return float(np.mean(gaps[gaps <= gap_limit]))
-
-    scale = 299_792_458.0 / (4.0 * abs(float(np.cos(np.deg2rad(elevation_deg)))))
-    return (scale / (float(np.max(frequency_hz)) * np.deg2rad(step(azimuth_degrees))),
-            scale / step(frequency_hz))
-
-
 def _interpolation_support(
     source: np.ndarray,
     target: np.ndarray,
@@ -178,7 +132,7 @@ def _interpolation_support(
     """Identify target samples supported by a nearby measured interval.
 
     Targets exactly coincident with a source sample are always supported.
-    Intervals wider than ``_ISAR_GAP_FACTOR`` times the robust local cadence
+    Intervals wider than ``GAP_FACTOR`` times the robust local cadence
     are holes, not interpolation support.  The returned mask is therefore a
     measurement-operator mask, not merely an interpolation-domain check.
     """
@@ -200,7 +154,7 @@ def _interpolation_support(
         target_eval = target
 
     diffs = np.diff(source_eval)
-    nominal, spread, gap_limit = _spacing_summary(diffs)
+    nominal, spread, gap_limit = spacing_summary(diffs)
     scale = max(float(np.max(np.abs(source_eval))), 1.0)
     exact_tolerance = max(nominal * 1.0e-7, np.finfo(float).eps * scale * 32.0)
 
@@ -246,7 +200,7 @@ def _uniform_resample_plan(
         raise ValueError("axis samples must be finite and strictly increasing")
 
     diffs = np.diff(values)
-    nominal, spread, gap_limit = _spacing_summary(diffs)
+    nominal, spread, gap_limit = spacing_summary(diffs)
     large_gaps = diffs > gap_limit if gap_limit > 0.0 else np.zeros_like(diffs, dtype=bool)
     if spread < rel_tol and not np.any(large_gaps):
         target = values
@@ -585,7 +539,7 @@ def _estimate_band_working_set_bytes(
     preprocess_peak = 64 * source_cells
     retained_output = (12 if retain_complex else 4) * image_cells
     if retain_complex:
-        retained_output += 17 * source_cells  # Native complex128 samples and validity.
+        retained_output += 16 * source_cells  # Native complex128 samples.
     if reconstruction in {"fft", "fast", "accurate"}:
         formation_peak = 32 * source_cells + 40 * image_cells
     else:
@@ -1604,12 +1558,15 @@ def _compute_band(
     bandwidth = float(freq_uniform[-1] - freq_uniform[0])
     fc_eff = float(np.mean(freq_uniform))
     # The image grid can reach farther than the samples support.
-    cross_support, range_support = supported_half_extents(band_az_values, freq_hz, elevation_deg)
+    grid_limits = (299_792_458.0 / (4.0 * projection * fc_eff * dtheta_eff),
+                   299_792_458.0 / (4.0 * projection * df_eff))
+    limits = np.minimum(grid_limits, sampling_limits(band_az_values, freq_hz, elevation_deg))
+    support = supported_area(limits, np.ptp(az_values), unit_scale)
     sampling = {
         "range_resolution": 299_792_458.0 / (2.0 * projection * bandwidth) * unit_scale,
         "cross_resolution": 299_792_458.0 / (2.0 * projection * fc_eff * theta_span) * unit_scale,
-        "range_half_extent": min(299_792_458.0 / (4.0 * projection * df_eff), range_support) * unit_scale,
-        "cross_half_extent": min(299_792_458.0 / (4.0 * projection * fc_eff * dtheta_eff), cross_support) * unit_scale,
+        "range_half_extent": support["supported_half_extent"][1],
+        "cross_half_extent": support["supported_half_extent"][0],
     }
 
     if progress is not None:
@@ -1677,41 +1634,14 @@ def _compute_band(
     psf = {key: dict(value) if isinstance(value, dict) else value for key, value in psf.items()}
     inverse_context = None
     if retain_complex:
-        # Capture the actual Fourier grid before display flips/cropping. The
-        # inverse recovers windowed, gridded phase history, never an untapered
-        # claim to the original measurements.
-        wa = _window_array(window_name, len(theta)).astype(np.float32)
-        wf = _window_array(window_name, len(freq_uniform)).astype(np.float32)
-        gain = float(sum(np.sum(weights[row] * wa[row] * wf, dtype=np.float64)
-                         for row in range(len(theta))))
-        native_valid = allocate_result((len(sorted_band_indices), len(freq_indices_sorted)), bool)
-        native_samples = allocate_result(native_valid.shape, np.complex128)
-        ids, fids = np.asarray(sorted_band_indices), np.asarray(freq_indices_sorted)
-        for block in result_blocks(native_valid.shape):
-            if _cancel_requested(cancel_check):
-                return "ISAR computation superseded."
-            native_samples[block] = dataset.rcs_slice(
-                np.ix_(ids[block[0]], [elev_idx], fids[block[1]], [pol_idx]))[:, 0, :, 0]
-            native_valid[block] = np.isfinite(native_samples[block])
-        from GRIM_Backend.isar.masking import reconstruction_extra
-        inverse_context = {
-            "full_x": np.asarray(x_range).copy(), "full_y": np.asarray(y_range).copy(),
-            "u": np.mean(freq_uniform) * (theta - np.mean(theta)),
-            "v": np.asarray(freq_uniform).copy(), "gain": gain,
-            "accurate": preprocess_mode == "accurate", "conjugate_time": conjugate_time,
-            "native_azimuth_degrees": band_az_values[order].copy(),
-            "native_frequency_hz": np.asarray(freq_hz).copy(),
-            "look_center_degrees": float(np.mean(az_values)),
-            "azimuths": np.asarray(dataset.azimuths)[ids].copy(),
-            "frequencies": np.asarray(dataset.frequencies)[fids].copy(),
-            "elevations": np.asarray(dataset.elevations)[[elev_idx]].copy(),
-            "polarizations": [str(dataset.polarizations[pol_idx])],
-            "native_valid": native_valid, "native_samples": native_samples,
-            "distance_scale_per_metre": unit_scale, "elevation_degrees": elevation_deg,
-            "units": dict(dataset.units or {}),
-            "extra": reconstruction_extra(dataset),
-            "history": str(dataset.history or ""), "window": window_name,
-        }
+        from GRIM_Backend.isar.masking import native_source
+        try:
+            inverse_context = native_source(
+                dataset, sorted_band_indices, freq_indices_sorted, elev_idx, pol_idx,
+                degrees=band_az_values[order], center=np.mean(az_values), frequency_hz=freq_hz,
+                elevation_degrees=elevation_deg, scale=unit_scale, window=window_name, cancel=cancel_check)
+        except InterruptedError as exc:
+            return str(exc)
     return {
         "az_values": az_values,
         "magnitude": magnitude,
@@ -1730,7 +1660,7 @@ def _compute_band(
         "source_selection_digest": source_token.hex(),
         "accurate_pfa": preprocess_mode == "accurate",
         "sampling": sampling,
-        "supported_half_extent": [sampling["cross_half_extent"], sampling["range_half_extent"]],
+        **support,
         "image_contract": contract,
         "psf": psf,
         "spatial_frequency_support": {
@@ -1747,7 +1677,7 @@ def _compute_band(
 # Legacy automatic display policy; physical validity also depends on scene
 # size, sampling, and reconstruction. Wide coherent images use backprojection.
 _COMPOSITE_SPAN_DEG = 20.0
-_COMPOSITE_SUB_DEG = 10.0
+_COMPOSITE_SUB_DEG = COMPOSITE_LOOK_DEGREES
 _NO_PHASE_HISTORY = ("ISAR imaging requires phase-aware samples; selected data has no finite "
                      "complex phase history.")
 
@@ -1893,6 +1823,10 @@ def _predict_sublook_scene_axes(
     if az_center_deg is not None:
         az_values = _unwrap_degrees(az_values, az_center_deg)
     az_values = np.sort(np.asarray(az_values, dtype=float))
+    if reconstruction == "backprojection":
+        from GRIM_Backend.isar.backprojection import geometry
+        return tuple(axis * unit_scale for axis in geometry(
+            az_values, freq_hz, elevation_deg, center=az_center_deg)[4])
     max_az_samples = max(
         az_values.size,
         _MAX_INTERP_COMPLEX_CELLS // max(freq_hz.size, 1),
@@ -2097,12 +2031,17 @@ def _compute_band_composite(
     scene_half_extent_m=None,
     progress=None,
     cancel_check=None,
+    form: bool = True,
 ):
     """Stream a qualitative max-look composite of coherent narrow looks.
 
     Azimuths stored without phase in this band are left out before the looks
     are formed. As empty rows they would cut the taper of every look that
     spans them, which smears each point across the image.
+
+    With ``retain_complex`` the result holds the measured samples of all looks,
+    from which Mask Cut separates targets. It needs the image's axes only, so
+    ``form=False`` leaves every pixel unknown.
     """
     az_values = _angle_values_to_degrees(dataset, "azimuth", np.asarray(dataset.azimuths)[band_az_indices])
     if az_center_deg is not None:
@@ -2136,7 +2075,9 @@ def _compute_band_composite(
     )
     if full_source_token is None:
         return "ISAR computation superseded."
-    composite_bytes = 4 * counts[0] * counts[1] + BATCH_BYTES
+    composite_bytes = BATCH_BYTES + (4 * counts[0] * counts[1] if form else 0)
+    if retain_complex:
+        composite_bytes += 16 * len(band_az_indices) * len(freq_indices_sorted)
     try:
         _validate_isar_working_set(composite_bytes, operation="wide-aperture composite",
                                   resident_bytes=resident_bytes)
@@ -2144,7 +2085,8 @@ def _compute_band_composite(
         return f"ISAR working-set preflight blocked: {exc}"
     axis, y_axis = [np.linspace(-h, h, n) for h, n in zip(body_half, counts)]
     axis[len(axis)//2] = y_axis[len(y_axis)//2] = 0.0
-    comp = allocate_result(tuple(counts), np.float32, fill=np.nan)
+    comp = (allocate_result(tuple(counts), np.float32, fill=np.nan) if form
+            else np.broadcast_to(np.float32(np.nan), counts))
     az_nonuni = 0.0
     fr_nonuni = 0.0
     az_gap_fraction = 0.0
@@ -2159,32 +2101,40 @@ def _compute_band_composite(
 
     # Form, rotate, and discard one sublook at a time. Only the final
     # float32 composite and bounded interpolation scratch remain resident.
-    for number, (chunk, chunk_az) in enumerate(chunk_specs, 1):
+    for number, (chunk, chunk_az) in enumerate(chunk_specs if form else (), 1):
         center_deg = float(np.mean(chunk_az))
         theta_c = np.deg2rad(center_deg)
         if progress is not None:
             progress(f"Forming composite look {number}/{len(chunk_specs)}")
         if _cancel_requested(cancel_check):
             return "ISAR computation superseded."
-        r = _compute_band(
-            dataset, window_name, chunk, freq_indices_sorted, elev_idx, pol_idx,
-            freq_hz, df, unit_scale,
-            az_target_deg=None, recon=recon,
-            az_center_deg=center_deg, elevation_deg=elevation_deg,
-            retain_complex=False,
-            resident_bytes=resident_bytes + composite_bytes,
-            cancel_check=cancel_check,
-        )
+        ct, st = abs(np.cos(theta_c)), abs(np.sin(theta_c))
+        look_half = None if half is None else (ct*half[0] + st*half[1], st*half[0] + ct*half[1])
+        look_plan = plan_isar(chunk_az, freq_hz, elevation_degrees=elevation_deg,
+            scene_half_extent_m=look_half, reconstruction=recon, mode='coherent', window=window_name)
+        if recon == "backprojection":
+            from GRIM_Backend.isar.backprojection import form_band
+            seen = supported_half_extents(chunk_az, freq_hz, elevation_deg)
+            r = form_band(dict(
+                dataset=dataset, window_name=window_name, freq_indices_sorted=freq_indices_sorted,
+                elev_idx=elev_idx, pol_idx=pol_idx, freq_hz=freq_hz, unit_scale=unit_scale,
+                az_center_deg=center_deg, elevation_deg=elevation_deg, cancel_check=cancel_check,
+                scene_half_extent_m=seen if look_half is None else np.minimum(seen, look_half),
+            ), chunk, look_plan, resident_bytes + composite_bytes)
+        else:
+            r = _compute_band(
+                dataset, window_name, chunk, freq_indices_sorted, elev_idx, pol_idx,
+                freq_hz, df, unit_scale,
+                az_target_deg=None, recon=recon,
+                az_center_deg=center_deg, elevation_deg=elevation_deg,
+                retain_complex=False,
+                resident_bytes=resident_bytes + composite_bytes,
+                cancel_check=cancel_check,
+            )
         if isinstance(r, str):
             return r
         cross, down = r["supported_half_extent"]
-        ct, st = abs(np.cos(theta_c)), abs(np.sin(theta_c))
         supported = np.maximum(supported, [ct * cross + st * down, st * cross + ct * down])
-        look_half = None if half is None else (
-            abs(np.cos(theta_c))*half[0] + abs(np.sin(theta_c))*half[1],
-            abs(np.sin(theta_c))*half[0] + abs(np.cos(theta_c))*half[1])
-        look_plan = plan_isar(chunk_az, freq_hz, elevation_degrees=elevation_deg,
-            scene_half_extent_m=look_half, reconstruction=recon, mode='coherent')
         look_diagnostics.append({"sampling": r.get("sampling", {}), "psf": r.get("psf", {}),
             "phase_coverage": r.get("phase_coverage", 0.),
             "accuracy_plan": look_plan})
@@ -2250,6 +2200,15 @@ def _compute_band_composite(
             "wide-aperture max-look composite is incoherent and has no "
             "physically defined complex image"
         )
+        from GRIM_Backend.isar.masking import native_source
+        # One look per direction, the one with samples if a turn's seam is stored twice.
+        filled_first = np.argsort(held == 0, kind="stable")
+        looks = np.sort(filled_first[distinct_directions(az_values[filled_first])])
+        middle = float(np.mean(az_values[looks]))
+        result["mask_inverse"] = native_source(
+            dataset, np.asarray(band_az_indices)[looks], freq_indices_sorted, elev_idx, pol_idx,
+            degrees=az_values[looks], center=middle, turn=middle, frequency_hz=freq_hz,
+            elevation_degrees=elevation_deg, scale=unit_scale, window=window_name, cancel=cancel_check)
     return result
 
 
@@ -2324,30 +2283,36 @@ def _compute_bands(params: dict):
         span = float(az_band.max() - az_band.min())
         try:
             plan = plan_isar(az_band, params["freq_hz"], elevation_degrees=params.get("elevation_deg", 0.),
-                scene_half_extent_m=half, reconstruction=params.get("recon", "fft"), mode=mode, look_center_degrees=params.get("az_center_deg"))
+                scene_half_extent_m=half, reconstruction=params.get("recon", "auto"), mode=mode,
+                look_center_degrees=params.get("az_center_deg"), window=params["window_name"],
+                azimuth_grid=params.get("az_target_deg") is not None)
         except ValueError as exc:
             return f"ISAR planning: {exc}"
         recon = plan["selected_reconstruction"]
         if plan["image_kind"] == "maximum_magnitude_composite":
-            result = _compute_band_composite(
-                params["dataset"],
-                params["window_name"],
-                band_az_indices,
-                params["freq_indices_sorted"],
-                params["elev_idx"],
-                params["pol_idx"],
-                params["freq_hz"],
-                params["df"],
-                params["unit_scale"],
-                recon=recon,
-                elevation_deg=params.get("elevation_deg", 0.0),
-                retain_complex=bool(params.get("retain_complex", False)),
-                resident_bytes=resident_bytes,
-                az_center_deg=params.get("az_center_deg"),
-                composite_side=int(composite_side), scene_half_extent_m=half,
-                progress=progress,
-                cancel_check=cancel_check,
-            )
+            try:
+                result = _compute_band_composite(
+                    params["dataset"],
+                    params["window_name"],
+                    band_az_indices,
+                    params["freq_indices_sorted"],
+                    params["elev_idx"],
+                    params["pol_idx"],
+                    params["freq_hz"],
+                    params["df"],
+                    params["unit_scale"],
+                    recon=recon,
+                    elevation_deg=params.get("elevation_deg", 0.0),
+                    retain_complex=bool(params.get("retain_complex", False)),
+                    resident_bytes=resident_bytes,
+                    az_center_deg=params.get("az_center_deg"),
+                    composite_side=int(composite_side), scene_half_extent_m=half,
+                    progress=progress,
+                    cancel_check=cancel_check,
+                    form=params.get("form_composite", True),
+                )
+            except (ValueError, InterruptedError) as exc:
+                return str(exc)
         elif recon == "backprojection":
             from GRIM_Backend.isar.backprojection import form_band
             try:
@@ -2509,12 +2474,14 @@ def form_isar(
     Returns ``(band_results, elapsed_seconds)`` using the same physical path as
     the GUI. ``reconstruction`` accepts ``auto``, ``fast``, ``accurate``, or
     ``backprojection`` (native polar coherent imaging, including 360°).
-    ``auto`` uses scene-dependent sampling/curvature advice to choose a PFA.
+    ``auto`` is backprojection, for composite looks as well. Only with an
+    azimuth grid (``azimuth_target_degrees``) is it ``accurate``.
     ``aperture_mode`` is ``auto`` (legacy >20° max-look policy), ``coherent``
     (any aperture through 360°), or ``composite``. Each composite look is bounded to 10°; grid side
     specifies a minimum of 32 pixels on the shorter axis, growing to preserve
     sublook pixel spacing without a fixed upper pixel limit. Coherent apertures >=90° automatically use
-    backprojection regardless of PFA preference. Full circles use the body
+    backprojection regardless of PFA preference. Without an entered scene, a backprojection
+    image covers the area that the samples support. Full circles use the body
     frame at 0° unless a center is supplied, count a closing endpoint once, and
     use uniform angular weighting (the frequency window still applies).
     Backprojection uses native selected angles, ignoring azimuth resampling.
@@ -2529,7 +2496,8 @@ def form_isar(
     ``memory_allow_exceed=True`` to continue above the conservative estimate.
     Fourier staging spills to disk; each complete padded 1-D FFT still requires RAM.
     ``retain_complex=True`` keeps each coherent band's complex image for
-    scientific export; the default returns magnitude only to limit memory.
+    scientific export, and the measured samples for a cut by place; the
+    default returns magnitude only to limit memory.
     ``decimate_display=True`` explicitly requests a legacy pooled overview.
     Application plots, script replays and scientific exports use the full grid.
     ``legacy_metadata_attested`` is retained only for backward compatibility

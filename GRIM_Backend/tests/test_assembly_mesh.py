@@ -19,6 +19,7 @@ from GRIM_Backend.geometry.surface import read_surface_mesh
 from GRIM_Backend.po.calculation import coated_skin, estimate_advice, look_workers, mesh_estimate
 from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
 from GRIM_Backend.po.calculation.ray_view import RayView
+from GRIM_Backend.po.calculation.round_body import RoundBody, solved_fields
 from GRIM_Backend.tests import test_assembly_features as shared
 from GRIM_Backend.tests.test_assembly_features import amplitude, box, load, write_stl
 from GRIM_Backend.tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
@@ -61,6 +62,48 @@ def round_mesh(profile, sides=64):
                            np.stack([a, c, d], 2).reshape(-1, 3, 3)])
     area = np.linalg.norm(np.cross(mesh[:, 1] - mesh[:, 0], mesh[:, 2] - mesh[:, 0]), axis=1)
     return mesh[area > 1e-12]
+
+
+def offset_mesh(profile, sides=40, regular_row=False):
+    """The same body with every other ring of corners turned by half a side, as a mesher draws it.
+
+    Its triangles lean from the round skin, those at the rear rim away from the nose. With a
+    ``regular_row`` those there are flat strips again, as where a mesher joins two pieces.
+    """
+    line = [np.array(profile[0], float)]
+    for point in np.asarray(profile[1:], float):
+        steps = max(1, round(np.linalg.norm(point - line[-1]) / (2.0 * np.pi * max(profile)[0] / sides)))
+        line += [line[-1] + (point - line[-1]) * step / steps for step in range(1, steps + 1)]
+        line[-1] = point
+    radius, axis = np.array(line).T[..., None]
+    turned = np.arange(len(line)) + (regular_row and np.cumsum(axis[:, 0] == axis[-1, 0]) > 0)
+    turn = 2.0 * np.pi * (np.arange(sides + 1) + 0.5 * (turned % 2)[:, None]) / sides
+    ring = np.stack([radius * np.cos(turn), radius * np.sin(turn), axis + 0.0 * turn], axis=-1)
+    ring[:, -1] = ring[:, 0]
+    parts = []
+    for number, one, two in zip(turned, ring, ring[1:]):
+        a, b, c, d = one[:-1], one[1:], two[:-1], two[1:]
+        parts += ([np.stack([a, c, d], 1), np.stack([a, d, b], 1)] if number % 2 else
+                  [np.stack([a, c, b], 1), np.stack([b, c, d], 1)])
+    mesh = np.concatenate(parts)
+    area = np.linalg.norm(np.cross(mesh[:, 1] - mesh[:, 0], mesh[:, 2] - mesh[:, 0]), axis=1)
+    return mesh[area > 1e-12]
+
+
+def at_a_slant(mesh, degrees, over):
+    """A tube along z whose end at z = 0 is cut at a slant. Its corners move along the tube only."""
+    share = np.clip(1.0 - mesh[..., 2] / over, 0.0, 1.0) * np.tan(np.radians(degrees))
+    return np.stack([mesh[..., 0], mesh[..., 1], mesh[..., 2] + share * mesh[..., 0]], axis=-1)
+
+
+def swept(outline, span, sweep, rows):
+    """A panel with this convex (chord, thickness) outline, swept back in degrees, in so many rows."""
+    places = np.linspace(-0.5 * span, 0.5 * span, rows + 1)
+    solid = np.concatenate([prism(np.asarray(outline, float), *ends) for ends in zip(places, places[1:])])
+    inside = (np.ptp(solid[..., 0], axis=1) < 1e-12) & (np.abs(solid[:, 0, 0]) < 0.5 * span - 1e-9)
+    solid = solid[~inside]
+    solid[..., 1] -= np.tan(np.radians(sweep)) * solid[..., 0]
+    return solid
 
 
 def toward(theta, phi=0.0):
@@ -149,6 +192,106 @@ class EstimateFields(unittest.TestCase):
         looks = toward(90.0, [1e-3, 0.0, -1e-3])
         above, along, below = MeshBody(MeshShape(box((1.0, 0.3, 1.0)))).fields(looks, [3.0])[:, 0, :2]
         np.testing.assert_allclose(along, 0.5 * (above + below), atol=1e-3 * np.abs(along).max())
+
+    def test_the_rear_rim_in_a_mesh_of_leaning_triangles(self):
+        """Near the nose it returns as much as in a mesh of straight strips, and as GHOST has it."""
+        profile = [(0.0, 0.5), (0.05, 0.35), (0.05, 0.0), (0.0, 0.0)]
+        body, straight = offset_mesh(profile), round_mesh(profile, 40)
+        shape = MeshShape(body)
+        rim = (np.hypot(*shape.edges.mean(axis=1)[:, :2].T) > 0.049) & (shape.edges[..., 2].max(axis=1) < 1e-9)
+        self.assertEqual(np.count_nonzero(rim), 40)
+        lean = lambda normals: np.degrees(np.arcsin(np.abs(np.where(
+            np.abs(normals[..., 2]) < 0.5, normals[..., 2], 0.0)))).max()
+        self.assertGreater(lean(shape.normals[shape.edge_faces[rim]]), 1.0)
+        self.assertLess(lean(shape.edge_normals[rim]), 0.02)
+        np.testing.assert_allclose(np.degrees(shape.edge_angle[rim]), 270.0, atol=0.02)
+        # So does the skin on both sides of the place where a coating ends on the tube.
+        ends = MeshShape(body, skin=(body[..., 2].mean(axis=1) > 0.2).astype(int))
+        ring = np.abs(ends.edge_angle - np.pi) < 1e-9
+        self.assertGreater(lean(ends.normals[ends.edge_faces[ring]]), 1.0)
+        self.assertLess(lean(ends.edge_normals[ring]), 0.05)
+        looks, lossy = toward(np.arange(0.0, 3.05, 0.1), 20.0), (120 + 150j) / 376.73
+        for name, coated in (("metal", 0), ("coated nose", 1)):
+            with self.subTest(name):
+                exact = solved_fields(
+                    RoundBody(np.array([0.0, 0.0, 1.0]), np.zeros(3), np.array(profile),
+                              np.array([coated, 0, 0]), 1.0, 0.0, 40),
+                    looks, [6.0], impedance=np.array([[0.0], [lossy]]))[:, 0, :2]
+                found, joined, wanted = (
+                    MeshBody(MeshShape(mesh, skin=coated * (mesh[..., 2].min(axis=1) > 0.349))).fields(
+                        looks, [6.0], impedance=lossy)[:, 0, :2]
+                    for mesh in (body, offset_mesh(profile, regular_row=True), straight))
+                np.testing.assert_allclose(found, wanted, atol=0.1 * np.abs(exact).max())
+                np.testing.assert_allclose(joined, wanted, atol=0.1 * np.abs(exact).max())
+                np.testing.assert_allclose(level(found), level(exact), atol=3.0)
+        # A wall with a rounding beside it does not lean, however its rim is drawn.
+        turn = np.radians(np.arange(0.0, 91.0, 9.0))[:, None]
+        wall = MeshShape(prism(np.vstack([[[-0.3, -0.3], [0.1, -0.3]], np.hstack(
+            [np.cos(turn), np.sin(turn)]) * 0.1, [[-0.3, 0.1]]]), -0.5, 0.5))
+        flat = np.abs(wall.normals[wall.edge_faces]).max(axis=2) > 1.0 - 1e-9
+        np.testing.assert_allclose(wall.edge_normals[flat], wall.normals[wall.edge_faces][flat], atol=1e-12)
+
+    def test_the_direction_at_a_rim_that_is_cut_at_a_slant(self):
+        """The skin turns away from such an edge too, and a corner off it is not over its middle."""
+        profile = [(0.0, 0.5), (0.05, 0.35), (0.05, 0.0), (0.0, 0.0)]
+        for degrees in (15.0, 45.0):
+            for name, mesh, leaning in (("leaning", offset_mesh(profile), True),
+                                        ("strips", round_mesh(profile, 40), False)):
+                with self.subTest(name, degrees=degrees):
+                    shape = MeshShape(at_a_slant(mesh, degrees, 0.3))
+                    middle = shape.edges.mean(axis=1)
+                    rim = np.hypot(*middle[:, :2].T) > 0.049
+                    rim &= np.abs(middle[:, 2] - np.tan(np.radians(degrees)) * middle[:, 0]) < 1e-9
+                    self.assertEqual(np.count_nonzero(rim), 40)
+                    along = shape.edges[rim, 1] - shape.edges[rim, 0]
+                    along /= np.linalg.norm(along, axis=1)[:, None]
+                    skin = middle[rim] * [1.0, 1.0, 0.0]
+                    skin -= np.einsum("ij,ij->i", skin, along)[:, None] * along
+                    skin /= np.linalg.norm(skin, axis=1)[:, None]
+                    off = lambda normals: np.degrees(np.arccos(np.clip(np.einsum(
+                        "efi,ei->ef", normals, skin).max(axis=1), -1.0, 1.0))).max()
+                    flat = off(shape.normals[shape.edge_faces[rim]])
+                    self.assertGreater(flat, 1.0) if leaning else self.assertLess(flat, 1e-3)
+                    self.assertLess(off(shape.edge_normals[rim]), 0.2 if leaning else 1e-3)
+
+    def test_long_strips_return_what_short_ones_do(self):
+        """Both lie in the skin, however far the third corner of a triangle is from its edge."""
+        turn = np.radians(np.linspace(-90.0, 90.0, 13))
+        rounded = np.vstack([np.stack([0.1 + 0.01 * np.cos(turn), 0.01 * np.sin(turn)], 1),
+                             [[-0.1, 0.002], [-0.1, -0.002]]])
+        four_faces = [[0.1, 0.0], [0.03, 0.006], [-0.1, 0.0], [0.03, -0.006]]
+        angles = np.arange(-30.0, 31.0, 2.0)
+        ahead = np.stack([np.sin(np.radians(angles)), np.cos(np.radians(angles)), 0.05 + 0.0 * angles], 1)
+        ahead /= np.linalg.norm(ahead, axis=1)[:, None]
+        tube = [(0.0, 0.5), (0.05, 0.35), (0.05, 0.3), (0.05, 0.0), (0.0, 0.0)]
+        rows = tube[:3] + [(0.05, z) for z in np.linspace(0.3, 0.0, 11)[1:]] + tube[-1:]
+        for name, looks, long, short in (
+                ("swept wing", ahead, swept(rounded, 0.6, 35.0, 1), swept(rounded, 0.6, 35.0, 10)),
+                ("fin of four faces", ahead, swept(four_faces, 0.3, 35.0, 1), swept(four_faces, 0.3, 35.0, 10)),
+                ("slanted tube", toward(np.arange(0.0, 31.0), 20.0), *(
+                    at_a_slant(round_mesh(profile, 40), 45.0, 0.3) for profile in (tube, rows)))):
+            with self.subTest(name):
+                one, many = (MeshBody(MeshShape(mesh)).fields(looks, [6.0])[:, 0, :2] for mesh in (long, short))
+                np.testing.assert_allclose(one, many, atol=0.02 * np.abs(many).max())
+
+    def test_the_rear_edge_of_a_twisted_or_a_bent_wing_is_no_rounding(self):
+        """It bends a little from panel to panel. Each panel keeps the direction of its triangles."""
+        flat = swept([[0.1, 0.0], [0.03, 0.006], [-0.1, 0.0], [0.03, -0.006]], 0.6, 35.0, 5)
+        turn = np.radians(6.0) * (flat[..., 0] / 0.6 + 0.5)
+        chord = flat[..., 1] + np.tan(np.radians(35.0)) * flat[..., 0]
+        twisted = flat + np.stack([
+            0.0 * turn, chord * (np.cos(turn) - 1.0) - flat[..., 2] * np.sin(turn),
+            chord * np.sin(turn) + flat[..., 2] * (np.cos(turn) - 1.0)], axis=-1)
+        bent = flat + np.stack([
+            0.0 * turn, 0.0 * turn, 0.07 * np.maximum(np.abs(flat[..., 0]) - 0.06, 0.0)], axis=-1)
+        for name, wing in (("twisted", twisted), ("bent", bent)):
+            with self.subTest(name):
+                shape = MeshShape(wing)
+                along = np.ptp(shape.edges[..., 0], axis=1) > 1e-6
+                self.assertGreaterEqual(np.count_nonzero(along), 10)
+                np.testing.assert_allclose(
+                    shape.edge_normals[along], shape.normals[shape.edge_faces[along]], atol=1e-9)
+                self.assertEqual(shape.edge_rise[along].max(), 0.0)
 
     def test_hidden_faces_and_inner_parts_return_nothing(self):
         looks = toward(np.arange(0.0, 26.0, 5.0), 30.0)
