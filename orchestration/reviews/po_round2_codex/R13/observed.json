@@ -1,0 +1,250 @@
+{
+  "same": {
+    "environment": [
+      "Linux",
+      "3.12.14",
+      "6.11.1",
+      "2.4.6",
+      "3.11.2",
+      "offscreen"
+    ],
+    "opened": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "checked": [
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "marked": "F",
+    "input_mesh_folder": "A",
+    "run_names": [
+      "sample",
+      "sample",
+      "sample",
+      "sample",
+      "sample",
+      "sample"
+    ],
+    "drawn_count": 10,
+    "po_legend": [
+      "sample",
+      "sample",
+      "sample",
+      "sample",
+      "sample",
+      "VV",
+      "HH"
+    ],
+    "plot_legend": [
+      "sample | Pol VV, Freq 3 GHz, Elevation 1 deg",
+      "sample | Pol HH, Freq 3 GHz, Elevation 1 deg",
+      "sample | Pol VV, Freq 3 GHz, Elevation 1 deg",
+      "sample | Pol HH, Freq 3 GHz, Elevation 1 deg",
+      "sample | Pol VV, Freq 3 GHz, Elevation 1 deg",
+      "sample | Pol HH, Freq 3 GHz, Elevation 1 deg",
+      "sample | Pol VV, Freq 3 GHz, Elevation 1 deg",
+      "sample | Pol HH, Freq 3 GHz, Elevation 1 deg",
+      "sample | Pol VV, Freq 3 GHz, Elevation 1 deg",
+      "sample | Pol HH, Freq 3 GHz, Elevation 1 deg"
+    ],
+    "matches": [
+      "B-VV",
+      "B-HH",
+      "C-VV",
+      "C-HH",
+      "D-VV",
+      "D-HH",
+      "E-VV",
+      "E-HH",
+      "F-VV",
+      "F-HH"
+    ],
+    "rows": 5,
+    "rows_on_repeat": 5,
+    "body_and_mesh": [
+      "F",
+      "F"
+    ],
+    "prior_output": "F/sample_vehicle.grim",
+    "entered": [
+      "12",
+      "1",
+      "1",
+      "1"
+    ],
+    "same_again": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "questions_same": [],
+    "questions_replace": [
+      "The body of this vehicle is sample.grim. Use sample.grim instead? The other parts stay."
+    ],
+    "declined_kept": "F",
+    "responses_unchanged": true,
+    "changed_mesh": {
+      "output": "F/sample_vehicle.grim",
+      "picked_response": "E",
+      "matches_original": false,
+      "accepted_path": true,
+      "questions": [
+        "The body of this vehicle is sample.grim. Use sample.grim instead? The other parts stay."
+      ],
+      "status": [
+        "sample.grim from the PO solver is the body of this vehicle now."
+      ]
+    },
+    "ordinary_replacement": {
+      "rows": 6,
+      "name": "sample"
+    },
+    "ordinary_plot": {
+      "po_changed_since_tag7": false,
+      "tag7_still_visible": true,
+      "rows": 6,
+      "new_data_visible": true,
+      "tag": 7
+    },
+    "preserved_plot": {
+      "po_changed_since_tag7": true,
+      "tag7_still_visible": true,
+      "rows": 6,
+      "new_data_visible": false,
+      "tag": 8
+    }
+  },
+  "distinct": {
+    "environment": [
+      "Linux",
+      "3.12.14",
+      "6.11.1",
+      "2.4.6",
+      "3.11.2",
+      "offscreen"
+    ],
+    "opened": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "checked": [
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "marked": "F",
+    "input_mesh_folder": "A",
+    "run_names": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "drawn_count": 10,
+    "po_legend": [
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "VV",
+      "HH"
+    ],
+    "plot_legend": [
+      "B | Pol VV, Freq 3 GHz, Elevation 1 deg",
+      "B | Pol HH, Freq 3 GHz, Elevation 1 deg",
+      "C | Pol VV, Freq 3 GHz, Elevation 1 deg",
+      "C | Pol HH, Freq 3 GHz, Elevation 1 deg",
+      "D | Pol VV, Freq 3 GHz, Elevation 1 deg",
+      "D | Pol HH, Freq 3 GHz, Elevation 1 deg",
+      "E | Pol VV, Freq 3 GHz, Elevation 1 deg",
+      "E | Pol HH, Freq 3 GHz, Elevation 1 deg",
+      "F | Pol VV, Freq 3 GHz, Elevation 1 deg",
+      "F | Pol HH, Freq 3 GHz, Elevation 1 deg"
+    ],
+    "matches": [
+      "B-VV",
+      "B-HH",
+      "C-VV",
+      "C-HH",
+      "D-VV",
+      "D-HH",
+      "E-VV",
+      "E-HH",
+      "F-VV",
+      "F-HH"
+    ],
+    "rows": 5,
+    "rows_on_repeat": 5,
+    "body_and_mesh": [
+      "F",
+      "F"
+    ],
+    "prior_output": "F/F_vehicle.grim",
+    "entered": [
+      "12",
+      "1",
+      "1",
+      "1"
+    ],
+    "same_again": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "questions_same": [],
+    "questions_replace": [
+      "The body of this vehicle is F.grim. Use E.grim instead? The other parts stay."
+    ],
+    "declined_kept": "F",
+    "responses_unchanged": true,
+    "changed_mesh": {
+      "output": "F/F_vehicle.grim",
+      "picked_response": "E",
+      "matches_original": false,
+      "accepted_path": true,
+      "questions": [
+        "The body of this vehicle is F.grim. Use E.grim instead? The other parts stay."
+      ],
+      "status": [
+        "E.grim from the PO solver is the body of this vehicle now."
+      ]
+    },
+    "ordinary_replacement": {
+      "rows": 6,
+      "name": "F"
+    },
+    "ordinary_plot": {
+      "po_changed_since_tag7": false,
+      "tag7_still_visible": true,
+      "rows": 6,
+      "new_data_visible": true,
+      "tag": 7
+    },
+    "preserved_plot": {
+      "po_changed_since_tag7": true,
+      "tag7_still_visible": true,
+      "rows": 6,
+      "new_data_visible": false,
+      "tag": 8
+    }
+  }
+}
