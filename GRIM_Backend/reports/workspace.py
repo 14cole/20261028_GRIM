@@ -50,11 +50,12 @@ from GRIM_Backend.reports.report import (
     plan_frequency_slides,
     render_master_legend_png,
     render_plot_png,
+    slide_title_warnings,
     wrap_text,
 )
 from GRIM_Backend.reports.statistics import (
-    DISTRIBUTION_KINDS, STATISTICAL_KINDS, azimuth_coverage_warnings, level_samples,
-    build_statistical_specs,
+    DISTRIBUTION_KINDS, STATISTICAL_KINDS, azimuth_coverage_warnings,
+    build_statistical_specs, level_samples, uneven_azimuth_warnings,
 )
 
 
@@ -349,6 +350,7 @@ if GUI_AVAILABLE:
             self._template_path = template_path
             self._template_layouts = dict(template_layouts)
             self._overwrite = overwrite
+            self.notes: list[str] = []      # What the user should know about a saved report.
 
         @Slot()
         def run(self) -> None:
@@ -359,6 +361,7 @@ if GUI_AVAILABLE:
                 if self._template_path is not None:
                     kwargs["template_path"] = self._template_path or None
                     kwargs["overwrite"] = self._overwrite
+                    kwargs["notes"] = self.notes
                 if self._template_layouts:
                     kwargs["template_layouts"] = self._template_layouts
                 from GRIM_Backend.datasets.result_storage import configured_working_folder
@@ -2887,6 +2890,11 @@ if GUI_AVAILABLE:
                 )
                 if kind in STATISTICAL_KINDS:
                     self._last_plan_warnings += azimuth_coverage_warnings(datasets)
+                    sectors = kind == "sector_stats"
+                    # A maximum has no weights.
+                    if not sectors or self.sector_statistic_combo.currentData() != "max":
+                        self._last_plan_warnings += uneven_azimuth_warnings(
+                            datasets, sector_width_deg=self.sector_width_spin.value() if sectors else None)
                     self._last_plan_warnings += repeated_look_warnings(
                         datasets, elevation=elevation, polarization=polarization,
                         frequencies=frequencies)
@@ -2954,6 +2962,7 @@ if GUI_AVAILABLE:
                     y_tick_step=y_tick_step,
                 )
                 if azimuth_band is not None:
+                    self._last_plan_warnings += uneven_azimuth_warnings(datasets, azimuth_band=azimuth_band)
                     self._last_plan_warnings += repeated_look_warnings(
                         datasets, elevation=elevation, polarization=polarization,
                         azimuth_band=azimuth_band)
@@ -3041,6 +3050,7 @@ if GUI_AVAILABLE:
                         " This preview is not part of the deck. Add it to the deck, "
                         "or choose Preview deck to export the deck."
                     )
+            warnings += slide_title_warnings(plan)
             if warnings:
                 warning_text = "\n".join(f"• {warning}" for warning in warnings)
                 self.axis_warning_label.setText(warning_text)
@@ -3236,7 +3246,7 @@ if GUI_AVAILABLE:
             self._last_error = ""
             self._last_exported_presentation = path
             self.open_presentation_button.setEnabled(True)
-            self._set_status(f"PowerPoint report saved: {path}")
+            self._set_status(" ".join((f"PowerPoint report saved: {path}", *getattr(self._worker, "notes", ()))))
             self.report_exported.emit(path)
 
         @Slot(str)

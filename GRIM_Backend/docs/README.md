@@ -1306,7 +1306,10 @@ HH plots in the same report instead of requiring a second export:
   samples are excluded and noted on the panel. Frequencies are not pooled.
   Each statistical panel states its number of common azimuths and their range.
   GRIM warns when a dataset has directions the others lack, and counts them.
-  Different steps and partial sweeps cause this.
+  Different steps and partial sweeps cause this. Because every sample counts the
+  same, a part with finer steps, such as the nose, weighs more than its angle.
+  GRIM warns of such uneven steps, here and for sectors and azimuth bands, and
+  names the part. The statistics themselves stay those of the samples.
 - **Azimuth sector statistics**: summarize those common directions in
   equal-width sectors starting at the common azimuth minimum. On a full circle
   a look stored again at the end belongs to the first sector. Choose mean
@@ -1375,13 +1378,14 @@ adds the figure last drawn in the Plotting tab, such as a waterfall, delta map,
 range plot, or ISAR image, as one full-size slide. It is redrawn at slide size
 on a white page; a plot background chosen under **Plot Colors** is kept. If the
 last plot chosen was refused or interrupted, the canvas still shows an older
-one, so GRIM asks for it to be drawn first instead of copying the wrong plot.
+one, even if both are of the same type, so GRIM asks for it to be drawn first
+instead of copying the wrong plot.
 **Preview deck** shows every section, and both exports write what the preview
 shows. **Build Preview** returns to the current settings without changing the
 deck. Sections are finished slides: each keeps the data, title, and vertical
 scale it was added with, and is marked if its datasets later change. A figure
-is marked if they changed after it was drawn, so draw it again in the Plotting
-tab before adding it again. Recipes store the current settings, not the deck,
+is marked if they changed or were renamed after its plot was chosen, so draw it
+again in the Plotting tab before adding it again. Recipes store the current settings, not the deck,
 and closing GRIM discards it.
 
 **Build Preview** renders the real 16:9 slide geometry used by export. Review
@@ -1406,14 +1410,18 @@ only reduces the font size of a title that would overflow it;
 layouts without one use the documented GRIM title rectangle. Keep the title
 placeholder above 1.05 in from the top of the slide, where GRIM's legend and
 plots begin. The title boxes of PowerPoint's own designs often reach lower, and
-**Check PowerPoint and template** tells you if yours does. Legend and plot
+**Check PowerPoint and template** tells you if yours does, or if its text
+doesn't wrap. After an export GRIM names the slides whose title still runs past
+the title box of the template. Legend and plot
 rectangles retain their fixed coordinates. Report any desired coordinate
 changes after tuning the examples.
 
 Export writes to a staging file and replaces the requested output only after
 PowerPoint succeeds. A report that is open in PowerPoint or read-only can't be
-replaced; GRIM says so before it starts. A slide title that is too long for its
-line gets a smaller font, in the preview as well as in the report.
+replaced; GRIM says so before it starts. If an export fails and its staging file
+can't be deleted, the message names that file. A slide title that is too long for
+its line gets a smaller font, in the preview as well as in the report. A warning
+beside the preview names a title that doesn't fit even then.
 An existing output requires explicit replacement confirmation. If another program
 saves a file there during the export, GRIM keeps that file, even if you agreed to
 replace the earlier one. The preview

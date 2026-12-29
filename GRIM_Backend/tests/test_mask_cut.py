@@ -245,6 +245,24 @@ class Cuts(unittest.TestCase):
             cut(grid, cancel=lambda: True)
 
 
+class RoundedPositions(unittest.TestCase):
+    def test_a_cut_is_as_good_as_in_the_exact_file_and_keeps_the_stored_axes(self):
+        azimuth, frequency = 0.15 * np.arange(-40, 41), 9.5e9 + 25.0e6 * np.arange(41)
+        point = (0.55, 0.0, 1.0)
+        samples = field(azimuth, frequency, (point,))
+        around, inner = [(0.3, -0.3), (0.8, -0.3), (0.8, 0.3), (0.3, 0.3)], np.s_[8:-8, 8:-8]
+        left = {}
+        for name, axes in (("exact", (azimuth, frequency)),
+                           ("rounded", (np.round(azimuth, 1), np.round(frequency / 1.0e9, 2) * 1.0e9))):
+            results = _cut_results(image(dataset(*axes, samples=samples)), around, name="cut")
+            for _image, radar in results:
+                np.testing.assert_array_equal(radar.azimuths, axes[0])
+                np.testing.assert_array_equal(radar.frequencies, axes[1])
+            left[name] = db(results[1][1].rcs[:, 0, :, 0][inner])
+        self.assertLess(left["exact"], -20.0)
+        self.assertAlmostEqual(left["rounded"], left["exact"], delta=1.0)
+
+
 class OnComposite(unittest.TestCase):
     """A Composite has no phase, but the samples behind it have."""
 
