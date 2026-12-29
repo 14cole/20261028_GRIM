@@ -74,6 +74,16 @@ class MplCanvas(FigureCanvas):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.updateGeometry()
 
+    def draw(self):
+        """The y axis gets more room where its numbers would push its label out of the picture."""
+        for _ in range(3):      # other numbers can stand on the axis then
+            self.ax.apply_aspect()
+            label = self.ax.yaxis.get_tightbbox(self.get_renderer())
+            left = .16 if label is None else max(.16, min(.5, (self.ax.bbox.x0 - label.x0 + 4) / self.fig.bbox.width))
+            if abs(left - self.ax.get_position(original=True).x0) * self.fig.bbox.width < .5:
+                break
+            self.fig.subplots_adjust(left=left)
+        super().draw()
 
     def inaxes(self, xy):
         # Matplotlib's default canvas hit test omits child axes. Route events

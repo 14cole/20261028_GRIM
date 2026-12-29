@@ -560,8 +560,8 @@ def phase_center_words(moved, digits=4):
     return f"moved by ({', '.join(f'{value:.{digits}g}' for value in inches)}) inches with Phase Center"
 
 
-def shared_phase_center(files):
-    """What a result of these files has to say about Phase Center; refuses files with different origins.
+def shared_phase_center(files, action="subtract", result="the difference"):
+    """What the ``result`` of these files has to say about Phase Center; refuses files with different origins.
 
     ``files`` holds the name and the metadata of each, as stored: once a convention is filled in,
     the move can't be seen anymore.
@@ -574,13 +574,13 @@ def shared_phase_center(files):
             raise ValueError(
                 f"{first if moved is None else name} was moved with Phase Center and its angles were changed "
                 f"after that, so it can't be checked that {first} and {name} have the same origin. "
-                "Subtract them as they were before the move, and then move the difference.")
+                f"{action.capitalize()} them as they were before the move, and then move {result}.")
         if np.any(np.abs(moved - theirs) > _SAME_ORIGIN_M):
             one, two = sorted([(first, phase_center_words(moved, 6)), (name, phase_center_words(theirs, 6))],
                               key=lambda each: not each[1])
             raise ValueError(
                 f"{one[0]} was {one[1]} and {two[0]} was {two[1] or 'not'}, so they have different origins. "
-                "Move both alike, or subtract them first and then move the difference.")
+                f"Move both alike, or {action} them first and then move {result}.")
     return {key: np.asarray(metadata[key]) for key in ("phase_reference", "phase_center_translation_json")
             if key in metadata and phase_center_words(moved)}
 
