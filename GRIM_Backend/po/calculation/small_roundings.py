@@ -659,6 +659,10 @@ class Roundings:
         middle += (tip - np.einsum("ij,ij->i", middle, out))[:, None] * out
         # How far the skin on each side stands out over that place.
         clear = np.stack([-np.einsum("ij,ij->i", middle, normals[:, k]) for k in (0, 1)], axis=1)
+        # All of the skin that is joined, as strips too narrow to have a direction do not bend.
+        passing = np.flatnonzero((way.stop <= reach) & (spot[way.bend] >= 0))
+        row = spot[way.bend[passing]]
+        points = way.point[passing] - start[row]
         for k in (0, 1):
             np.maximum.at(clear[:, k], row, np.einsum("ij,ij->i", points - middle[row], normals[row, k]))
         # The skin bulges along the edge as well, most over the wide triangles of a wall. Twice that is safe.

@@ -534,6 +534,15 @@ class SmallRoundings(unittest.TestCase):
             toward([0.0, 1.0], 20.0), C0 / waves / 1e9)[..., :2] for steps in (10, 11, 12, 13, 16, 20, 48)])
         self.assertLess((np.abs(found - found[-1]) / np.abs(found[-1]).mean(axis=1)[:, None]).max(), 0.12)
 
+    def test_a_tiny_fillet_on_a_long_body_does_not_hide_its_own_edge(self):
+        """Its strips are too narrow to have a direction. Some have that of the wall and do not bend."""
+        looks, length = toward(np.array([0.0, 0.5, 3.0, 9.0]), 20.0), 8.0
+        sharp = [(0.0, length + 0.15), (0.05, length), (0.05, 0.0), (0.0, 0.0)]
+        found = 20.0 * np.log10(np.abs(np.stack([self.fields(round_mesh(outline, 80), looks, bounces=1)
+                                                 for outline in (sharp, *(with_a_fillet(radius, steps, length)
+                                                 for radius in (0.0011, 0.002) for steps in (3, 6, 12)))])))
+        np.testing.assert_allclose(found[1:], np.tile(found[0], (6, 1, 1)), atol=0.6)
+
     def test_the_edge_of_a_swept_wing_goes_up_to_its_ends(self):
         """The way across the front edge runs off the wing there, which strips do not show."""
         found = []
