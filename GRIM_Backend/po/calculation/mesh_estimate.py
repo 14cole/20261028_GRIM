@@ -64,6 +64,8 @@ _BORDER_POINTS = 200_000
 # radians of the face, and within this share of the angle by which a flat triangle leans from the
 # curved skin that it stands for: so far the direction of that skin is in doubt.
 _ALONG_A_FACE, _IN_DOUBT = 1e-4, 1.0 / 3.0
+# A row of edges is the rim of a curved skin if it bends by more than this in all.
+_ROUNDING_DEG = 18.0
 # Pieces the skin is cut into where another part of the body may hide it, per
 # body size, and how many of them are traced.
 _PIECES_ACROSS = 80
@@ -211,16 +213,20 @@ def _corner_normals(corner, triangles, normals, area, smooth):
     return total[point].reshape(-1, 3, 3), point
 
 
-def _beside_edges(sides, triangles, normals, skin, point):
+def _beside_edges(sides, triangles, normals, skin, point, level):
     """The skin beside each edge: its direction, how the triangle leans from it, how far it rises.
 
     A flat triangle at the rim of a curved skin leans from it, by a degree or two in a mesh of
     irregular triangles: its corner off the rim lies on the skin, and the middle of a straight
     edge lies under it. How the rim turns from one edge to the next tells how far. ``sides``
     holds the two triangle sides (numbered as in ``_neighbors``) at each edge, ``skin`` the number
-    of each triangle's skin, and ``point`` is from ``_corner_normals``. Directions are square to
-    the edge. The lean is in radians, and the rise that of the skin over the middle of the edge.
+    of each triangle's skin, and ``point`` is from ``_corner_normals``. ``level`` tells which
+    triangles have another one in their plane beside them. Directions are square to the edge.
+    The lean is in radians, and the rise that of the skin over the middle of the edge.
     """
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
     dot = lambda a, b: np.einsum("ij,ij->i", a, b)
     face, side = sides.ravel() // 3, sides.ravel() % 3
     start, end, top = (triangles[face, (side + step) % 3] for step in range(3))
@@ -235,8 +241,16 @@ def _beside_edges(sides, triangles, normals, skin, point):
     leaves = np.full(ends.size, -1)
     leaves[ends[0]] = np.arange(len(face))
     before, after = np.arange(len(face)), leaves[ends[1]]
-    goes_on = (after >= 0) & (dot(along, along[after]) > 0.85)
+    # A side much longer than the next one is a wall beside a rounding, as in ``_sag``.
+    goes_on = ((after >= 0) & (dot(along, along[after]) > 0.85)
+               & (np.maximum(length, length[after]) <= 3.0 * np.minimum(length, length[after])))
     before, after = before[goes_on], after[goes_on]
+    # Only a rounding goes on bending. The faces of a fin and the panels of a wing bend a little.
+    row = connected_components(coo_matrix(
+        (np.ones(len(before)), (before, after)), shape=2 * (len(face),)), directed=False)[1]
+    bend = np.abs(dot(along[before] - along[after], 0.5 * (normal[before] + normal[after])))
+    rounded = np.bincount(row[before], bend, len(face))[row[before]] > math.radians(_ROUNDING_DEG)
+    before, after = before[rounded], after[rounded]
     turn = 2.0 * (along[before] - along[after]) / (length[before] + length[after])[:, None]
     both = np.concatenate([before, after])
     curve = (np.bincount(both, dot(np.concatenate([turn, turn]), normal[both]), len(face))
@@ -245,9 +259,23 @@ def _beside_edges(sides, triangles, normals, skin, point):
     across = dot(inward, along)
     inward -= across[:, None] * along
     height = np.maximum(np.linalg.norm(inward, axis=1), 1e-300)
-    lean = 0.5 * curve * (0.25 * length ** 2 - across ** 2) / height
-    normal += (lean / height)[:, None] * inward
-    normal /= np.linalg.norm(normal, axis=1)[:, None]
+    inward /= height[:, None]
+    # A tube or a wing is straight in one direction, and its rim may cut it at a slant: the skin
+    # then turns away from the edge too, ``slant`` times as much as along it. How the directions
+    # turn along the rim tells it. They depend on the lean and the lean on the slant, and every
+    # round leaves about a third of the error. A triangle with another one in its plane lies in
+    # the skin, as in the strips of a tube or a wing.
+    first, last, flat = np.arange(len(face)), np.arange(len(face)), normal
+    last[before], first[after] = after, before
+    for _ in range(4):
+        change = normal[last] - normal[first]
+        bent = dot(change, along)
+        slant = np.clip(dot(change, inward) / np.where(np.abs(bent) > 1e-9, bent, np.inf), -2.0, 2.0)
+        beyond = (across + slant * height) / (0.5 * length)         # the ends of the edge are at 1
+        lean = np.where(level[face], 0.0, curve * length ** 2 / (8.0 * height)
+                        * np.maximum(1.0 - beyond ** 2, -3.0))
+        normal = flat + lean[:, None] * inward
+        normal /= np.linalg.norm(normal, axis=1)[:, None]
     return (normal.reshape(-1, 2, 3), np.abs(lean).reshape(-1, 2),
             np.maximum(curve * length ** 2 / 8.0, 0.0).reshape(-1, 2))
 
@@ -467,8 +495,12 @@ class MeshShape:
         joined = smooth & alike
         self.corner_normals, point = _corner_normals(
             corner, triangles, self.normals, self.area, (first[joined], second[joined]))
+        level = np.zeros(len(triangles), bool)
+        in_plane = joined & (np.einsum(
+            "ij,ij->i", self.normals[face], self.normals[other]) > 1.0 - 1e-9)
+        level[face[in_plane]] = level[other[in_plane]] = True
         self.edge_normals, self.edge_lean, self.edge_rise = _beside_edges(
-            sides, triangles, self.normals, self.skin, point)
+            sides, triangles, self.normals, self.skin, point, level)
         # Outside the wedge. Where a coating ends on smooth skin, it is flat there.
         self.edge_angle = math.pi + np.where(sharp[outer], np.arccos(np.clip(
             np.einsum("ei,ei->e", *self.edge_normals.swapaxes(0, 1)), -1.0, 1.0)), 0.0)

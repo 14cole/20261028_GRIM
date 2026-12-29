@@ -43,8 +43,15 @@ A flat triangle leans from the round skin that it stands for. At the rear rim of
 irregular triangles, they lean away from the nose, by 1 to 2 degrees with 36 sides. A corner off the
 rim lies on the skin, and the middle of a straight edge lies under it, by `c L^2 / 8` for an edge of
 length `L` on a skin that bends by `c` rad per meter along it. How the rim turns from one edge to the
-next gives `c`, and with it the lean of each triangle, to 0.01 degrees with 36 sides and 0.1 degrees with
-18. The edge takes the direction of the skin, fades in within a third of the lean, and is not hidden by
+next gives `c`. This holds for a row of edges that bends by more than `_ROUNDING_DEG` = 18 degrees in all.
+The faces of a fin and the panels of a twisted or a bent wing bend by less, and count as flat. A tube or a
+wing is straight in one direction, and a rim that is cut at a slant crosses it at an angle. How the
+direction of the skin turns along the rim tells that angle. Together they give the lean of each triangle.
+For ends cut at 0 to 45 degrees, the direction is then off by 0.1 degrees (root mean square) with 36 sides
+and by 0.01 degrees with 72. With 24 sides it is 0.9 degrees, because here and there two leaning triangles
+meet at more than 10 degrees, which counts as an edge and breaks the row along the rim. A triangle with
+another one in its plane beside it lies in the skin, as in the strips of a tube or a wing, and does not
+lean. The edge takes the direction of the skin, fades in within a third of the lean, and is not hidden by
 the skin ahead that rises over its middle.
 
 Reflections are followed until the ray leaves the body, or up to a number that the user
