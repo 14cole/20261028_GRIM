@@ -1,0 +1,28 @@
+nominal HH air 48→96,96→192,tail,test (peak %,absolute dB) (0.0649191, 0.0056406) (0.0252961, 0.0021975) (5.35e-05, 4.6e-06) (0.0205281, 0.0017829)
+nominal HH fill 48→96,96→192,tail,test (peak %,absolute dB) (0.0649157, 0.0056403) (0.0252956, 0.0021974) (5.35e-05, 4.6e-06) (0.0205288, 0.0017829)
+nominal HH fill-air 48→96,96→192,tail,test (peak %,absolute dB) (0.0613023, 0.0053263) (0.0247366, 0.0021489) (5.79e-05, 5e-06) (0.0212781, 0.001848)
+nominal VV air 48→96,96→192,tail,test (peak %,absolute dB) (0.0008307, 7.59e-05) (0.0003404, 2.96e-05) (8e-07, 1e-07) (0.0002928, 2.54e-05)
+nominal VV fill 48→96,96→192,tail,test (peak %,absolute dB) (0.0003827, 3.32e-05) (0.000139, 1.21e-05) (3e-07, 0.0) (0.0002581, 2.26e-05)
+nominal VV fill-air 48→96,96→192,tail,test (peak %,absolute dB) (0.0013512, 0.0002136) (0.0005016, 8.07e-05) (1.1e-06, 2e-07) (0.0012739, 0.0001106)
+HH 1.0 first warning at line 67 divide by zero encountered in divide
+HH (3.1-0.09j) first warning at line 67 divide by zero encountered in divide
+integer HH air 48→96,96→192,tail,test (peak %,absolute dB) (0.0654742, 0.0056876) (0.0255041, 0.0022151) (3.6e-06, 3e-07) (nan, nan)
+integer HH fill 48→96,96→192,tail,test (peak %,absolute dB) (0.0654411, 0.0056847) (0.0255032, 0.002215) (3.6e-06, 3e-07) (nan, nan)
+integer HH fill-air 48→96,96→192,tail,test (peak %,absolute dB) (0.0631683, 0.0054857) (0.0254571, 0.0022104) (4e-06, 3e-07) (nan, nan)
+VV 1.0 first warning at line 67 divide by zero encountered in divide
+VV (3.1-0.09j) first warning at line 67 divide by zero encountered in divide
+integer VV air 48→96,96→192,tail,test (peak %,absolute dB) (0.0037754, 0.000326) (0.0015448, 0.0001333) (2e-07, 0.0) (nan, nan)
+integer VV fill 48→96,96→192,tail,test (peak %,absolute dB) (0.0018435, 0.0001538) (0.0006684, 5.58e-05) (1e-07, 0.0) (nan, nan)
+integer VV fill-air 48→96,96→192,tail,test (peak %,absolute dB) (0.0026315, 0.0004777) (0.0009224, 0.0001652) (1e-07, 0.0) (nan, nan)
+left HH air 48→96,96→192,tail,test (peak %,absolute dB) (0.0654742, 0.0056876) (0.0255041, 0.0022151) (3.6e-06, 3e-07) (0.0173487, 0.0015064)
+left HH fill 48→96,96→192,tail,test (peak %,absolute dB) (0.0654411, 0.0056847) (0.0255032, 0.002215) (3.6e-06, 3e-07) (0.0173595, 0.0015074)
+left HH fill-air 48→96,96→192,tail,test (peak %,absolute dB) (0.0631683, 0.0054857) (0.0254571, 0.0022104) (4e-06, 3e-07) (0.0181251, 0.0015735)
+left VV air 48→96,96→192,tail,test (peak %,absolute dB) (0.0037754, 0.000326) (0.0015448, 0.0001333) (2e-07, 0.0) (0.0010973, 9.47e-05)
+left VV fill 48→96,96→192,tail,test (peak %,absolute dB) (0.0018435, 0.0001538) (0.0006684, 5.58e-05) (1e-07, 0.0) (0.0013585, 0.000109)
+left VV fill-air 48→96,96→192,tail,test (peak %,absolute dB) (0.0026315, 0.0004777) (0.0009224, 0.0001652) (1e-07, 0.0) (0.0048892, 0.0004245)
+right HH air 48→96,96→192,tail,test (peak %,absolute dB) (0.0654742, 0.0056876) (0.0255041, 0.0022151) (3.6e-06, 3e-07) (0.0173487, 0.0015064)
+right HH fill 48→96,96→192,tail,test (peak %,absolute dB) (0.0654411, 0.0056847) (0.0255032, 0.002215) (3.6e-06, 3e-07) (0.0173595, 0.0015074)
+right HH fill-air 48→96,96→192,tail,test (peak %,absolute dB) (0.0631683, 0.0054857) (0.0254571, 0.0022104) (4e-06, 3e-07) (0.0181251, 0.0015735)
+right VV air 48→96,96→192,tail,test (peak %,absolute dB) (0.0037754, 0.000326) (0.0015448, 0.0001333) (2e-07, 0.0) (0.0010973, 9.47e-05)
+right VV fill 48→96,96→192,tail,test (peak %,absolute dB) (0.0018435, 0.0001538) (0.0006684, 5.58e-05) (1e-07, 0.0) (0.0013585, 0.000109)
+right VV fill-air 48→96,96→192,tail,test (peak %,absolute dB) (0.0026315, 0.0004777) (0.0009224, 0.0001652) (1e-07, 0.0) (0.0048892, 0.0004245)

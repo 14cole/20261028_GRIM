@@ -1,0 +1,11 @@
+outer derivative relative 1.3655743225583406e-13
+max projected exterior operator relative error 3.960416405645298e-15
+max radial slope relative error 1.2678802703922067e-13
+HH 1% admittance fault, peak % 0.5864393248395627
+HH depth 1e-05 N 24 relative to first variation, peak % 3.4378989118959846
+HH depth 1e-06 N 48 relative to first variation, peak % 1.0437662214853853
+HH depth 1e-07 N 96 relative to first variation, peak % 0.4442660378714358
+VV 1% admittance fault, peak % 1.1435096232948134
+VV depth 1e-05 N 24 relative to first variation, peak % 1.5594977049245862
+VV depth 1e-06 N 48 relative to first variation, peak % 0.47243766289431016
+VV depth 1e-07 N 96 relative to first variation, peak % 0.2009083307827559
