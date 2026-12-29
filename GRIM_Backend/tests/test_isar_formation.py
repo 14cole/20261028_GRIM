@@ -217,6 +217,23 @@ class MixedSteps(unittest.TestCase):
                     self.assertLess(level[~near & (np.abs(axis) < 0.9 * limit)].max(), -14.0)
                     self.assertAlmostEqual(axis[-1], limit, delta=0.02 * limit)
 
+    def test_azimuth_against_range_reads_scattered_frequencies_like_even_ones(self):
+        """Summed as they are, they showed the target weakly at all ranges, up to -12 dB."""
+        rng = np.random.default_rng(5)
+        limit = C0 / (4.0 * 1.0e7)
+        for size in (0.03, 0.1, 0.25, 0.4):
+            frequency = 9.0e9 + 1.0e7 * (np.arange(201) + rng.uniform(-size, size, 201))
+            for share in (0.1, 0.5, 0.8):
+                with self.subTest(off_by=size, share=share):
+                    samples = field(np.zeros(3), frequency, ((0.0, share * limit, 1.0),))
+                    samples[1, [50, 120]] = np.nan  # This look can't be moved to even frequencies.
+                    axis, levels = self.range_panel(frequency, samples)
+                    near = np.abs(axis - share * limit) < 0.3
+                    for level in levels:
+                        self.assertAlmostEqual(level[near].max(), 0.0, delta=0.15)
+                    for level in levels[::2]:
+                        self.assertLess(level[~near & (np.abs(axis) < 0.9 * limit)].max(), -42.0)
+
     def test_azimuth_against_range_shows_what_the_steps_of_each_look_support(self):
         """A look with every other frequency has a false return beyond its own limit."""
         frequency = 9.0e9 + 1.0e7 * np.arange(101)
