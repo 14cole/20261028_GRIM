@@ -46,8 +46,14 @@ from .ui_options import inverse_requirement_target, inverse_polarizations, MANUF
 from .robust_config import validate_robust_setup
 from .tolerance_config import StopToleranceAnalysis
 from .inverse_workflow import StopInverseSearch, search_identity
+from .requirements import requirement_gap
+from .worst_case import LayerBox, Scattering, SharedBox, highest, highest_of_grid
 from .inverse_grid import DesignGrid
 from .sweep_admission import validate_inverse_grid, validate_mix_grid
+
+
+# Best designs of the grid whose tolerances are searched before the final ranking.
+SEARCHED_DESIGNS = 200
 
 
 @dataclass(frozen=True)
@@ -267,20 +273,66 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
             publish_checkpoint()
     except (StopInverseSearch, StopToleranceAnalysis):
         pass
-    top_candidates = []
-    for index in heapq.nsmallest(min(top_n, next_index), range(next_index),
-                                key=lambda i: (score_rows[5*i], i)):
-        thicknesses, resistances = grid.design(index)
-        top_candidates.append(InverseCandidate(*score_rows[5*index:5*index+5],
-                                               thicknesses, chosen_files[:], resistances))
     completed.update(identity=identity, score_rows=score_rows, next_index=next_index,
                      total=grid.total, plots_complete=False)
     publish_checkpoint(force=True)
+
+    # The grid is ranked by the fixed tolerance cases. The most promising designs
+    # are then searched for the highest reflection anywhere in the tolerances.
+    has_tolerances = score_mode != INVERSE_SCORE_YIELD if manufacturing else len(scales) > 1
+    worst_point = requirement_db is not None and score_mode != INVERSE_SCORE_YIELD
+
+    def tolerance_box(layers):
+        if manufacturing:
+            return LayerBox(manufacturing_response(
+                layers, target_freqs, target_angles, wave_pol, params, stop_requested), scenarios)
+        return SharedBox(target_freqs, layers, uncertainty_cfg, prepared_properties)
+
+    def searched_gap(index):
+        box = tolerance_box(build_loaded_layers(*grid.design(index)))
+        return requirement_gap(requirement_db, max(
+            highest_of_grid(Scattering(target_freqs, target_angles, pol, box), box.starts, check_stop)[0]
+            for pol in pols))
+
+    def ranked(count):
+        return heapq.nsmallest(count, range(next_index), key=lambda i: (score_rows[5*i], i))
+
+    top, gaps, limited = ranked(top_n), {}, False
+    if has_tolerances and worst_point:
+        promising = ranked(max(SEARCHED_DESIGNS, top_n))
+        try:
+            for index in promising:
+                kept = sorted((gap, i) for i, gap in gaps.items())[:top_n]
+                if len(kept) == top_n and score_rows[5*index] >= kept[-1][0]:
+                    break  # a search never lowers a gap
+                progress(len(gaps), len(promising), 'Searching the tolerances')
+                gaps[index] = searched_gap(index)
+            else:
+                limited = len(gaps) < next_index
+            top = [i for _gap, i in sorted((gap, i) for i, gap in gaps.items())[:top_n]]
+        except (StopInverseSearch, StopToleranceAnalysis):
+            gaps, limited = {}, False
+    top_candidates = []
+    for index in top:
+        thicknesses, resistances = grid.design(index)
+        candidate = InverseCandidate(*score_rows[5*index:5*index+5], thicknesses, chosen_files[:], resistances)
+        candidate.score_db = max(candidate.score_db, gaps.get(index, -math.inf))
+        top_candidates.append(candidate)
+
     progress(next_index, grid.total, 'Preparing comparison plots')
     inverse_samples: list[list[list[float]]] = []
+    worst_reflection = []  # the searched highest value of each candidate by frequency and angle
     try:
         for cand in top_candidates:
             cand_layers = build_loaded_layers(cand.thickness_in, cand.sheet_resistance_ohm)
+            if has_tolerances:
+                box = tolerance_box(cand_layers)
+                worst_reflection.append(np.max([highest(
+                    Scattering(target_freqs, target_angles, pol, box),
+                    range(len(target_angles) * len(target_freqs)), box.starts, check_stop)[0]
+                    for pol in pols], axis=0).reshape(len(target_angles), -1).T)
+                if worst_point:
+                    cand.score_db = max(cand.score_db, requirement_gap(requirement_db, worst_reflection[-1].max()))
             freq_samples = [[] for _ in target_freqs]
             if manufacturing:
                 engine = manufacturing_response(cand_layers, target_freqs, target_angles, wave_pol, params, stop_requested)
@@ -306,8 +358,13 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
             inverse_samples.append(freq_samples)
 
     except (StopInverseSearch, StopToleranceAnalysis):
-        inverse_samples = []
+        inverse_samples, worst_reflection = [], []
+    if worst_point:  # the search of every point can find more than that of the promising ones
+        order = sorted(range(len(top_candidates)), key=lambda i: top_candidates[i].score_db)
+        top_candidates, inverse_samples, worst_reflection = (
+            [values[i] for i in order] if values else [] for values in (top_candidates, inverse_samples, worst_reflection))
     completed['plots_complete'] = len(inverse_samples) == len(top_candidates)
+    completed['worst_reflection'] = worst_reflection
     if search_identity(layer_snapshot, target_freqs, target_angles, wave_pol,
                        uncertainty_cfg, score_mode, requirement_db, robust_setup) != identity:
         raise ValueError("Material files changed during the analysis. Run again with stable inputs.")
@@ -316,7 +373,8 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
     status = ('All combinations analyzed' if complete else
               'Stopped; analysis is incomplete. Resume to analyze the remaining combinations')
     if not completed['plots_complete']:
-        status += '. Comparison plots unfinished; Resume completes them'
+        status += ('. Tolerance search and comparison plots unfinished; Resume completes them' if has_tolerances
+                   else '. Comparison plots unfinished; Resume completes them')
     score_label = 'Best modeled failure fraction' if score_mode == INVERSE_SCORE_YIELD else 'Best gap' if requirement_db is not None else 'Best score'
     score_unit = '%' if score_mode == INVERSE_SCORE_YIELD else 'dB'
     best_text = (f'{score_label}: {top_candidates[0].score_db:.3f} {score_unit}' if top_candidates
@@ -324,7 +382,12 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
     if requirement_db is not None and score_mode != INVERSE_SCORE_YIELD:
         passing = sum(score_rows[5*i] <= 0 for i in range(next_index))
         best_text += (f'\nRequirement: PEC reflection ≤ {requirement_db:g} dB at every analyzed frequency/angle/tolerance case.'
-                      f'\nPassing designs: {passing:,} / {next_index:,} completed. Gap = worst reflection − target; ≤ 0 passes.')
+                      f'\nPassing designs{" at the fixed tolerance cases" * has_tolerances}: {passing:,} / {next_index:,} completed. '
+                      'Gap = worst reflection − target; ≤ 0 passes.')
+        if gaps:
+            best_text += (f'\nTolerance search: {len(gaps):,} most promising designs searched for their highest reflection '
+                          'inside the tolerances. The gaps of the listed candidates include it.'
+                          + ' The limit was reached: a design that was not searched may rank higher.' * limited)
     msg = (f'{status}.\n'
            f'Evaluated: {next_index:,} of {grid.total:,} combinations\n'
            f'Objective: {score_mode}\n'
@@ -699,6 +762,24 @@ def run_mix_search(request: MixSearchRequest, *, evaluate_performance=evaluate_m
     for candidate in candidates_raw:
         distinct.setdefault(tuple(recipe_percents(candidate["fractions"])), candidate)
     candidates_raw = list(distinct.values())
+
+    # The recipes are ranked by the fixed tolerance cases. Those listed are then
+    # searched for their worst performance anywhere in the tolerances.
+    if performance_mode and len(scales) > 1:
+        metric, angles, pol = (performance_config[key] for key in ("metric_key", "angles", "wave_pol"))
+        for candidate in candidates_raw:
+            check_stop()
+            table = combine_mix(target_freqs, eps_cols, mu_cols, candidate["fractions"], rule_norm, shapes)
+            box = SharedBox(target_freqs, [LoadedLayer(thickness_in * INCH_TO_M, False, 0.0, table, None)], uncertainty_cfg)
+            _value, _point, position = highest_of_grid(
+                Scattering(target_freqs, angles, pol, box, metric), box.starts, check_stop)
+            t_scale, eps_scale, mu_scale = box.scales(position)
+            gap = evaluate_performance(table, thickness_in, performance_config, thickness_scale=t_scale,
+                                       eps_scale=eps_scale, mu_scale=mu_scale, check_stop=check_stop)["gap"]
+            candidate["worst"] = max(candidate["worst"], gap)
+            if "worst" in score_mode.lower():
+                candidate["score"] = candidate["worst"]
+        candidates_raw.sort(key=lambda candidate: candidate["score"])
 
     candidates: list[MixCandidate] = []
     plot_data: list[dict] = []
