@@ -174,6 +174,19 @@ class Cuts(unittest.TestCase):
                             # The band of the circle is narrow for so small a mask, with even steps, too.
                             self.assertLess(db(result - wanted), -18.0 if name == "full circle" else -20.0)
 
+    def test_two_looks_close_together_do_not_make_the_fit_larger(self):
+        """Sweeps that meet at 20 and 20.001 degrees once needed gigabytes: the fit followed that step."""
+        half = np.arange(0.0, 20.1, 0.5)
+        even = PolarFit(np.arange(-20.0, 20.6, 0.5), FREQUENCY).grid_shape
+        for gap in (0.001, 0.01, 0.1):
+            with self.subTest(gap=gap):
+                joined = np.r_[half - 20.0, half + gap]
+                np.testing.assert_allclose(PolarFit(joined, FREQUENCY).grid_shape, even, rtol=0.03)
+                self.check(joined)
+        frequency = np.r_[np.linspace(8.0e9, 10.0e9, 31), np.linspace(10.0001e9, 12.0e9, 31)]
+        np.testing.assert_allclose(PolarFit(half, frequency).grid_shape,
+                                   PolarFit(half, np.linspace(8.0e9, 12.0e9, 62)).grid_shape, rtol=0.05)
+
     @staticmethod
     def by_step(azimuth, looks):
         """The ``looks`` with small steps to the next one, and those with large ones."""

@@ -4,7 +4,7 @@ from __future__ import annotations
 import warnings
 import numpy as np
 
-from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, count_once, distinct_directions
+from GRIM_Backend.datasets.periodic_azimuth import azimuth_period, count_once, distinct_directions, tolerance
 from GRIM_Backend.datasets.reduction_workspace import (
     _vectorized_nan_rank, nan_free_median, nearest_rank, percentile_reducer,
 )
@@ -57,12 +57,16 @@ def axis_tag(config, *, phase=False):
 def sector_text(reference, azimuths):
     """The selected ``azimuths``, in the reference's unit, from one end to the other."""
     unit = common.axis_unit(reference, "azimuth")
-    values = np.sort(np.asarray(azimuths, dtype=float))
+    values, period = np.sort(np.asarray(azimuths, dtype=float)), azimuth_period(reference)
     start, stop = values[0], values[-1]
-    if len(values) > 1:
+    # A file from 0 to 360 stores one direction twice.
+    values = values[distinct_directions(values, period)]
+    if len(values) == 1:
+        stop = start
+    else:
         gaps = np.diff(values)
         # A sector through the seam, such as 350 to 10, has its gap inside the axis.
-        if 0. < azimuth_period(reference) - (stop - start) < gaps.max():
+        if 0. < period - (values[-1] - values[0]) < gaps.max() - tolerance(period):
             start, stop = values[gaps.argmax() + 1], values[gaps.argmax()]
     ends = f"{start:.6g}" if start == stop else f"{start:.6g} to {stop:.6g}"
     return f"Az {ends} {unit}"

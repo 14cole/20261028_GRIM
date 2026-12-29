@@ -30,6 +30,7 @@ from GRIM_Backend.plotting.analysis_preparation import nearest_sample
 from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
 from GRIM_Backend.plotting.low_plots import panel_title
 from GRIM_Backend.plotting.modes import isar_mode
+from GRIM_Backend.plotting.sweep_analysis import sector_text
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
 from GRIM_Backend.reports.report import PlotSeries, PlotSpec, render_plot_png
 from GRIM_Backend.scripting.plotting import plot_datasets
@@ -1391,6 +1392,23 @@ class Legends(WindowTestCase):
                 self.assertEqual({line.get_label().split(" | ")[0] for line in lines}, {"full turn"})
                 window.btn_hold.setChecked(False)
                 self.assertEqual(plot(mode, 9, 10, 11), [alone])
+
+    def test_a_direction_stored_at_both_ends_of_the_circle_counts_once_in_a_sector_name(self):
+        def names(azimuth, *sectors, unit="deg"):
+            grid = RcsGrid(azimuth, [0.0], [10.0], ["HH"], rcs=np.ones((len(azimuth), 1, 1, 1), complex),
+                           units={"azimuth": unit, "elevation": "deg", "frequency": "GHz"})
+            return [sector_text(grid, np.asarray(azimuth)[rows]) for rows in sectors]
+        closed, signed, tenths = np.arange(0.0, 361.0), np.arange(-180.0, 181.0), np.arange(3600) * 0.1
+        for azimuth, through, seam in ((closed, (closed <= 10.0) | (closed >= 350.0), "350 to 10"),
+                                       (signed, np.abs(signed) >= 170.0, "170 to -170"),
+                                       (tenths, (tenths < 10.05) | (tenths > 349.95), "350 to 10")):
+            beside = np.abs(azimuth - 90.0) < 10.01
+            circle = f"{azimuth[0]:.6g} to {azimuth[-1]:.6g}"
+            self.assertEqual(names(azimuth, through, azimuth < 1000.0, beside),
+                             [f"Az {text} deg" for text in (seam, circle, "80 to 100")])
+        self.assertEqual(names(closed, [0, 360]), ["Az 0 deg"])
+        turned = names(np.deg2rad(closed), (closed <= 10.0) | (closed >= 350.0), closed < 1000.0, unit="rad")
+        self.assertEqual(turned, ["Az 6.10865 to 0.174533 rad", "Az 0 to 6.28319 rad"])
 
     def test_every_run_has_a_dot_that_can_be_seen(self):
         self.click("phase_analysis")
