@@ -7,7 +7,7 @@ from __future__ import annotations
 import cmath
 import math
 from itertools import islice
-from .impedance_rows import refine_impedance_rows
+from .impedance_rows import refine_stack_rows
 from .compute import (C0, compute_stack_impedance_many, compute_angle_metrics_many,
                       ambient_wave_impedance, validate_incidence_angle)
 
@@ -69,8 +69,7 @@ def assess_scalar_coating(frequencies, layers, angles=(0., 15., 30., 45., 60., 7
         if not all(math.isfinite(v) for v in errors):
             raise ValueError("Nonfinite midpoint reflection; refine the frequency grid.")
         midpoint_error = max(errors)
-    exported = refine_impedance_rows(
-        frequencies, lambda f: compute_stack_impedance_many(f, layers, "pec"))
+    exported = refine_stack_rows(frequencies, layers)
     thickness = sum(layer.thickness_m for layer in layers if not layer.is_sheet)
     report = dict(schema="freddy.ghost.scalar-coating-check.v1", backing="pec",
                 frequency_range_ghz=[frequencies[0],frequencies[-1]], frequency_count=len(frequencies),

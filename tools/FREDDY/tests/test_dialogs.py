@@ -97,6 +97,28 @@ class Dialogs(unittest.TestCase):
             self.open(self.gui._edit_mix_component, MixComponentDialog, lambda dialog: None)
         self.assertEqual(len(self.gui.mix_components), 1)
 
+    def test_ok_without_a_change_keeps_every_digit(self):
+        layer = ui.LayerConfig(0.1234567891, False, '', '', 0.0, material_source='constant',
+                               constant_eps_real=3.123456789, constant_eps_imag=-1.23456789e-7,
+                               constant_mu_real=1.000000123, constant_mu_imag=-0.012345678,
+                               inv_t_min_in=0.1000001234, inv_t_max_in=0.1000009876, inv_t_accuracy_in=1.234567891e-7)
+        sheet = ui.LayerConfig(0.0, False, '', '', 0.0, is_sheet=True, sheet_resistance=376.730313668,
+                               inv_rs_min=376.7301234, inv_rs_max=376.7309876, inv_rs_accuracy=1.23456789e-4)
+        self.gui.layers = [layer, sheet]
+        self.gui._refresh_layers()
+        for row, kind in enumerate((LayerDialog, SheetDialog)):
+            self.gui.layer_list.setCurrentRow(row)
+            self.open(self.gui.layer_edit_btn.click, kind, lambda dialog: None)
+        self.assertEqual(self.gui.layers, [layer, sheet])
+        component = dict(file='', parts=33.33333333, min=1.23456789, max=98.7654321, density=7.87401234,
+                         units='volume_percent', shape='flake', aspect=12.3456789, orientation='random')
+        dialog = MixComponentDialog(None, component)
+        self.addCleanup(dialog.deleteLater)
+        for name in ('parts', 'min', 'max', 'density', 'aspect'):
+            self.assertEqual(float(getattr(dialog, name + '_var').get()), component[name], name)
+        self.assertEqual(SheetDialog(None, ui.LayerConfig(0.0, False, '', '', 0.0, is_sheet=True,
+                                                          sheet_resistance=377.0)).rs_var.get(), '377')
+
     def test_the_others(self):
         self.gui.layers = [ui.LayerConfig(0.1, False, '', '', 0.0, material_source='constant', constant_eps_real=4.0)]
         for action, kind in ((self.gui._edit_inverse_layers, QDialog), (self.gui.robust_settings.edit_bounds, BoundsDialog),

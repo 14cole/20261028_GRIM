@@ -112,6 +112,16 @@ class AnalysisWorkflowMixin:
             return True
         return any(setup[key] != value for key, value in now.items())
 
+    def exported_file_has_changed(self):
+        """Whether the file offered to GHOST holds something else than FREDDY exported."""
+        if self._published_file is None:
+            return False
+        path, digest = self._published_file
+        try:
+            return file_digest(path) != digest
+        except OSError:
+            return True
+
     def _active_analysis_panel(self):
         if self._active_left_tab_label() == 'Thickness':
             return None  # Thickness owns its setup, envelopes and layer details.

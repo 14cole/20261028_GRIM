@@ -13,7 +13,7 @@ from .compute import (
     compute_stack_impedance_many,
     validate_sweep_coverage,
 )
-from .impedance_rows import MAX_ADDED_ROWS, RefinedRows, refine_impedance_rows
+from .impedance_rows import MAX_ADDED_ROWS, RefinedRows, refine_stack_rows
 from .io import write_impedance_batch
 from .sweep_admission import frequency_sweep_count
 
@@ -256,15 +256,14 @@ def export_pec_ibc_thickness_batch(
             stack[layer_index] = replace(
                 selected, thickness_m=item.thickness_in * INCH_TO_M
             )
-            def solve(frequencies):
-                return compute_stack_impedance_many(frequencies, stack, "pec")
             if refine_rows:
-                result = refine_impedance_rows(
-                    frequencies_ghz, solve,
+                result = refine_stack_rows(
+                    frequencies_ghz, stack,
                     max_added=min(MAX_ADDED_ROWS, spare // (len(items) - done)))
                 spare -= result.added
             else:
-                result = RefinedRows(list(frequencies_ghz), list(solve(frequencies_ghz)),
+                result = RefinedRows(list(frequencies_ghz),
+                                     compute_stack_impedance_many(frequencies_ghz, stack, "pec"),
                                      list(range(len(frequencies_ghz))), 0., 0., 0)
             if on_result is not None:
                 on_result(item, result)
