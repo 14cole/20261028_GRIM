@@ -40,6 +40,7 @@ How far the estimate is off, average from 0 to 3° from the nose, in dB (field i
 - **[twisted_wings.py](twisted_wings.py)** `OLD CHECKOUT [CHECKOUT …]`: wings with a twist or a bend in 3, 5 and 8 panels, straight and swept, against the same wing in 96 panels. About two minutes for two versions on two cores.
 - **[coarse_rims.py](coarse_rims.py)** `OLD NEW [sides=N] [ghz=N]`: single looks near the nose for coarse irregular meshes, against the exact solution.
 - **[blocks_coated.py](blocks_coated.py)** `OLD NEW`: a rocket with fins whose rear 40% is coated, in regular and irregular triangles.
+- **[finned_rocket.py](finned_rocket.py)** `OLD NEW`: a rocket with fins and "Solve the round body with GHOST", irregular meshes against the regular one, and the regular one against finer ones.
 - **[turned_bodies.py](turned_bodies.py)** `CHECKOUT`: the same irregular body turned, mirrored, moved, scaled, listed in another order and in single precision must give the same levels.
 - **[large_meshes.py](large_meshes.py)** `CHECKOUT [CHECKOUT …]`: time and memory, up to 330,000 triangles.
 - **[single_triangles.py](single_triangles.py)** `CHECKOUT`: bodies of a few single triangles, which have no edge next to another one.

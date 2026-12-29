@@ -36,14 +36,14 @@ A rocket body without fins, 3 GHz, 72 sides. The exact answer is from GHOST's ow
 - **By angle:** on the pointed rocket at 1.5 and 3 GHz, irregular meshes lost 14 to 34 dB against the regular one up to 0.5° from the nose, 7 to 16 dB at 1°, 5 to 9 dB at 2° and 3 to 5 dB at 3°. With GHOST it was 5 to 7 dB up to 0.5° and 2 dB at 3°.
 - **36 sides around the body are enough at 3 and 6 GHz too** ([coarse_rims.py](../PO_rim/coarse_rims.py) with `sides=36`, five meshes each): on average, irregular meshes are within about 2 dB of regular ones.
 - **A coarse mesh is better too, but not good yet.** With 24 sides at 1.5 GHz ([coarse_rims.py](../PO_rim/coarse_rims.py), five meshes each), the share of single looks within 3 dB goes from 9 to 32% for the rocket and from 29 to 75% for the cone and tube. Straight strips or at least 36 sides around the body are the remedy.
-- **Fins:** with four fins at 3 GHz, irregular and regular meshes were 2 to 5 dB apart near the nose, and are now within 1 dB. Beyond 3° nothing changes much. What is off there comes from the fins.
+- **Fins:** with four fins at 3 GHz, irregular and regular meshes were 2 to 5 dB apart near the nose with PO alone, and are now within 1 dB. With GHOST at 1.5 GHz and elevation 0 ([finned_rocket.py](../PO_rim/finned_rocket.py)), 94% of the looks from 1.5 to 3° in VV agree with the regular mesh within 3 dB, before 12%. From 3° on, and at elevation 10, nothing changes much. There is no exact answer with fins in GRIM. What is still off near the nose comes mostly from the fins, before as well as now.
 - **A body whose tail narrows** (boat tail, 1.5 and 3 GHz): near the nose its rear rim is hidden, so PO alone stays 23 to 37 dB too low within 3° of the nose, before as well as now. With "Solve the round body with GHOST" it is within 0.6 dB there. At 8 to 10°, where the rim comes into sight, irregular meshes at 1.5 GHz are now within 2.5 dB of the regular one, before up to 7 dB below it.
 - **Farther out:** where the rim can be seen from the nose, the levels move by 1.7 dB at most at 6° and by about 1 dB at 10° and beyond, but for weak looks.
 - **Coated rear end** ([blocks_coated.py](../PO_rim/blocks_coated.py)): irregular meshes were 4 to 7 dB below the regular one near the nose, and are now within 2 dB.
 
 ## What was right stays right
 
-- **Regular meshes** change by 0.01 dB at most.
+- **Regular meshes** without fins change by 0.01 dB at most. With fins, other short pieces of the rim count as hidden behind them. That changes single weak looks off elevation 0 by up to 0.7 dB. The change is 38 dB below the pattern, and less than what a finer mesh changes.
 - **Rims cut at a slant** at 15, 30 and 45° ([slanted_rims.py](../PO_rim/slanted_rims.py)): 85% of the looks near the nose agree with the regular mesh within 3 dB, before 48%.
 - **The direction at the rim** ([skin_direction.py](../PO_rim/skin_direction.py)): strips are exact at every slant. Irregular triangles are off by less than 0.1° with 36 sides and 0.01° with 72. The numbers in the guide fit.
 - **A swept wing** in irregular triangles ([irregular_wing.py](../PO_rim/irregular_wing.py)): every look within 3 dB of the same wing in strips, near the nose and all around.
