@@ -200,6 +200,32 @@ class DatasetsTab(WindowTestCase):
                 else:
                     self.assertNotIn("phase center", status.lower())
 
+    def test_range_cal(self):
+        self.set_auto_plot(False)
+        for item, name in ((grid(), "wing"), (moved(grid()), "wing moved"), (moved(grid()), "disk"), (grid(), "theory")):
+            self.add(item, name)
+
+        class Answers:
+            def __init__(self, entries=(), parent=None):
+                self.roles = {name: (name, item) for name, item in entries}
+
+            def exec(self):
+                return dataset_actions.QDialog.Accepted
+
+            def get_params(self):
+                return {"mode": "regrid", "range_offset_m": 0.0, "measured": self.roles["disk"], "exact": self.roles["theory"]}
+
+            def deleteLater(self):
+                pass
+        note = f". Check the phase centers: 'disk' was {MOVED}; the DUT was not moved."
+        for row, expected in ((0, note), (1, "1 dataset(s).")):
+            with self.subTest(row), patch.object(dataset_actions, "RangeCalibrationDialog", Answers):
+                self.select(row)
+                self.window.btn_range_cal.click()
+                self.settle()
+                self.assertEqual(self.window.table.rowCount(), 5 + row, self.window.status.currentMessage())
+                self.assertTrue(self.window.status.currentMessage().endswith(expected), self.window.status.currentMessage())
+
 
 if __name__ == "__main__":
     unittest.main()
