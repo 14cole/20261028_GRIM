@@ -20,7 +20,7 @@ A rocket body without fins, 3 GHz, 72 sides. The exact answer is from GHOST's ow
 
 ## Against the exact answer
 
-[irregular_rims.py](../PO_rim/irregular_rims.py), average from 0 to 3° from the nose in dB, field in the plane of the look / across it, two irregular meshes each:
+[irregular_rims.py](../PO_rim/irregular_rims.py), average of the differences at 0, 0.1, 0.25, 0.5, 1, 1.5, 2 and 3° from the nose in dB, so mostly within 1° of it. Field in the plane of the look / across it, two irregular meshes each:
 
 | Body, bare metal | Regular mesh | Irregular, before | Irregular, now |
 | --- | --- | --- | --- |
@@ -33,6 +33,8 @@ A rocket body without fins, 3 GHz, 72 sides. The exact answer is from GHOST's ow
 | 18 in wide, 3 GHz | -2.6 / -4.0 | -11.5 to -11.0 / -16.6 to -16.3 | -2.6 / -4.1 |
 | pointed rocket, 1.5 GHz, **with GHOST** | 0.0 / 0.0 | -4.5 to -3.1 / -4.0 to -2.3 | -0.7 to +0.1 / -0.1 to +0.8 |
 
+- **By angle:** on the pointed rocket at 1.5 and 3 GHz, irregular meshes lost 14 to 34 dB against the regular one up to 0.5° from the nose, 7 to 16 dB at 1°, 5 to 9 dB at 2° and 3 to 5 dB at 3°. With GHOST it was 5 to 7 dB up to 0.5° and 2 dB at 3°.
+- **36 sides around the body are enough at 3 and 6 GHz too** ([coarse_rims.py](../PO_rim/coarse_rims.py) with `sides=36`, five meshes each): on average, irregular meshes are within about 2 dB of regular ones.
 - **A coarse mesh is better too, but not good yet.** With 24 sides at 1.5 GHz ([coarse_rims.py](../PO_rim/coarse_rims.py), five meshes each), the share of single looks within 3 dB goes from 9 to 32% for the rocket and from 29 to 75% for the cone and tube. Straight strips or at least 36 sides around the body are the remedy.
 - **Fins:** with four fins at 3 GHz, irregular and regular meshes were 2 to 5 dB apart near the nose, and are now within 1 dB. Beyond 3° nothing changes much. What is off there comes from the fins.
 - **A body whose tail narrows** (boat tail, 1.5 and 3 GHz): near the nose its rear rim is hidden, so PO alone stays 23 to 37 dB too low within 3° of the nose, before as well as now. With "Solve the round body with GHOST" it is within 0.6 dB there. At 8 to 10°, where the rim comes into sight, irregular meshes at 1.5 GHz are now within 2.5 dB of the regular one, before up to 7 dB below it.
@@ -61,6 +63,7 @@ Wings alone, before as well as now. [unswept_wing.py](../PO_rim/unswept_wing.py)
 
 - **HH, the field along the front edge: a thin round front edge reads too low, and drawing it sharp corrects that.** The thinner the edge, the lower it reads: about -7 dB at a radius of 0.005 wavelength, -4 to -6 at 0.02, -3 at 0.07 and -1 at 0.2. If the first 0.1 to 0.15 wavelength of the wing is drawn as a sharp edge instead, the estimate is within 0.5 dB of the exact answer of the round one. At 3 GHz, 0.1 wavelength is 0.4 in. This is from airfoils 16 and 30 in deep and 6 to 18% thick, from 1 to 10 GHz.
 - **VV, the field across the wing: too high.** 2 to 4 dB in the plane of the wing for airfoils with a sharp rear edge, and 17 to 20 dB for thin plates with a blunt one. From 3 to 5° above the plane, it is up to 22 dB for thin airfoils.
+- **Bodies coated all over** with a good absorber: near the nose they return about 30 dB less than bare ones. At such weak levels (below -45 dBsm on the 8 in rocket), irregular meshes read up to 7 dB above the exact answer on average, and strips 1 to 6 dB below it.
 - The bounces are slow on a wing with a washout that is written as long strips.
 
 ## Checked
