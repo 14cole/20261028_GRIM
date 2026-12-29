@@ -8,6 +8,7 @@ from matplotlib import patheffects
 from matplotlib.backend_bases import MouseEvent
 from matplotlib.colors import to_hex
 from matplotlib.lines import Line2D
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QColorDialog, QInputDialog, QMenu
 
@@ -70,12 +71,28 @@ class DatasetPlotStyleMixin:
             return "", "", weakref.ref(dataset)
         return reference.dataset_id, reference.name.strip(), weakref.ref(dataset)
 
+    def _keep_chosen_names(self) -> None:
+        """Remember at the click how the datasets are called then."""
+        table = getattr(self, "table", None)
+        items = [table.item(row, 0) for row in range(table.rowCount())] if table is not None else ()
+        self.plot_figure._grim_chosen_names = {
+            id(item.data(Qt.UserRole)): item.text().strip() for item in items if item is not None}
+
+    def _drawn_mark(self, dataset) -> tuple[str, str, weakref.ref]:
+        """The mark of a dataset in the plot being drawn, with the name that it had at the click.
+
+        The plot shows that name, even if the row was renamed while it was prepared.
+        """
+        row, name, data = self._dataset_mark(dataset)
+        chosen = getattr(self.plot_figure, "_grim_chosen_names", {}) if row else {}
+        return row, chosen.get(id(dataset), name), data
+
     def _mark_datasets(self, artist, *datasets) -> None:
         """Keep with a curve, an image, or axes the datasets that are drawn there. PPT decks read this."""
-        artist._grim_datasets = tuple(self._dataset_mark(dataset) for dataset in datasets)
+        artist._grim_datasets = tuple(self._drawn_mark(dataset) for dataset in datasets)
 
     def _register_dataset_line(self, line, dataset) -> None:
-        mark = self._dataset_mark(dataset)
+        mark = self._drawn_mark(dataset)
         self._register_plot_line(line, mark[0] or id(dataset))
         line._grim_datasets = (mark,)
 

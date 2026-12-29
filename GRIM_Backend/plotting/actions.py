@@ -1378,6 +1378,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         self._pending_parameter_selection_notice = None
         self._plot_line_point_limit = plot_common.MAX_LINE_POINTS
         self._plot_selection_failed = False
+        self._keep_chosen_names()
         self._plot_render_generation = (
             int(getattr(self, "_plot_render_generation", 0)) + 1
         )
@@ -1409,6 +1410,8 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         """Show the message of a plot that has been drawn, and remember which one it is."""
         self.status.showMessage(message)
         self._drawn_plot_status = message
+        # PPT copies this figure only if it is the plot of the last click.
+        self.plot_figure._grim_drawn_generation = getattr(self, "_plot_render_generation", 0)
 
     def _plot_is_drawn(self) -> bool:
         """Whether the status bar has the message of a drawn plot. Its words don't tell: they can name a dataset."""
