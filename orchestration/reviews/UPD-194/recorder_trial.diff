@@ -1,0 +1,28 @@
+diff --git a/GRIM_Backend/scripting/recorder.py b/GRIM_Backend/scripting/recorder.py
+index 225991c0..b829aa10 100644
+--- a/GRIM_Backend/scripting/recorder.py
++++ b/GRIM_Backend/scripting/recorder.py
+@@ -382,14 +382,18 @@ except ModuleNotFoundError as exc:
+                 if key not in {'selection', 'declared_units'}}
+         source = self._sources[reference.dataset_id] = _Source.of(path, kept)
+         if before is not None and before.key == source.key and 'selection' not in before.options:
+-            # The same data again: a step that loaded them still gets them.
+-            steps = self._loads.get(source.key, [])
+-            for step in [step for step in steps if step.source.identity == before.identity]:
+-                step.guard.clear()
+-                steps.remove(step)
++            # The same data again: a step that loaded them still gets them, until other data are saved here.
++            for step in self._loads.get(source.key, []):
++                if step.source.identity == before.identity:
++                    step.guard.clear()
++                    step.source = source
+         self._review_loads(source.path)
+         if guard is not None:
+             self._saves[source.key] = _FileStep(source, guard)
++        elif source.key in self._saves:
++            text = (f"GRIM saved another dataset to {source.path} after this one, which no step of this script makes. "
++                    "Saving here would overwrite it.")
++            self._saves.pop(source.key).guard[:] = [f"raise RuntimeError({_literal(text)})"]
+ 
+     def _inputs(self, outputs: Sequence[DatasetReference], sources: Sequence[DatasetReference]) -> list[str | None]:
+         """The variables of the inputs. An output is no longer what a file holds."""
