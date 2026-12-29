@@ -1,6 +1,6 @@
 """Azimuth vs Down-Range image — partial ISAR.
 
-For each selected azimuth, IFFT over frequency to build a range profile;
+For each selected azimuth, sum over frequency to build a range profile;
 stack the profiles side by side. Unlike the ISAR mode this does NOT FFT
 across azimuth, so the X axis stays in degrees rather than collapsing to
 a spatial cross-range coordinate.
@@ -11,7 +11,10 @@ extent without committing to a small azimuth window.
 """
 from __future__ import annotations
 
+from functools import partial
+
 import numpy as np
+from scipy.sparse import csr_matrix
 
 from GRIM_Backend.datasets.result_storage import allocate_result, operation_result_storage
 from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest, PlotResult, check_cancel
@@ -23,14 +26,17 @@ from . import common
 from .isar_mode import (
     _MAX_INTERP_COMPLEX_CELLS,
     _length_unit,
+    _measured_samples,
+    _next_fast_len,
     _uniform_resample_plan,
     _unit_to_hz_scale,
     _angle_values_to_degrees,
     _ifft,
+    _window_array,
 )
 from .isar_render import set_own_limits_aside
-from GRIM_Backend.isar.interpolation import resample_pair
-from GRIM_Backend.isar.support import without_rounding
+from GRIM_Backend.isar.backprojection import _FourierAxis, _window_at
+from GRIM_Backend.isar.support import C0, _spacing_table, look_steps, without_rounding
 from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import angular_bands, pool_image_peaks, attach_block_peak_probe
 
@@ -56,88 +62,92 @@ def _spin_band_bounds(lo_spin, hi_spin, lo: float, hi: float) -> tuple[float, fl
     return low, high
 
 
-def _prepare_uniform_frequency_history(
-    frequency_hz: np.ndarray,
-    complex_history: np.ndarray,
-    *, plan=None,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
-    """Gap-aware range-processing grid and per-row measurement weights.
-
-    Interpolation is allowed only between nearby acquired frequencies. A large
-    missing band and any interpolation touching an unknown complex sample stay
-    zero-weighted rather than becoming apparently measured phase history.
-    """
-
-    frequency_hz = np.asarray(frequency_hz, dtype=float)
-    history = np.asarray(complex_history)
-    if history.ndim != 2 or history.shape[1] != frequency_hz.size:
-        raise ValueError(
-            "azimuth/range phase history must have shape (azimuth, frequency)"
-        )
-    maximum_frequency_samples = max(
-        frequency_hz.size,
-        _MAX_INTERP_COMPLEX_CELLS // max(history.shape[0], 1),
-    )
-    if plan is None:
-        plan = _uniform_resample_plan(
-            frequency_hz, max_output_samples=maximum_frequency_samples)
-    finite = np.isfinite(history)
-    clean = np.nan_to_num(
-        history,
-        copy=True,
-        nan=0.0,
-        posinf=0.0,
-        neginf=0.0,
-    ).astype(np.complex64, copy=False)
-    uniform_history, interpolated_validity = resample_pair(
-        frequency_hz, clean, finite.astype(np.float32), plan["target"],
-        axis=1, support=plan["support"],
-    )
-    weights = (interpolated_validity >= 1.0 - 1.0e-6).astype(np.float32)
-    uniform_history = np.asarray(uniform_history, dtype=np.complex64) * weights
-    return (
-        np.asarray(plan["target"], dtype=float),
-        uniform_history,
-        weights,
-        dict(plan["info"]),
-    )
-
-
 # Padding never falls with dataset size: destinations can be disk-backed.
 _RANGE_PAD_FACTOR = 4
 
 
-def _range_fft_size(n_frequency: int, n_azimuth: int) -> int:
-    from .isar_mode import _next_fast_len
+def _range_fft_size(n_frequency: int) -> int:
     return _next_fast_len(_RANGE_PAD_FACTOR * max(int(n_frequency), 1))
 
 
-def _range_scalloping_loss_db(window, n_fft: int) -> float:
-    """Worst off-bin peak loss of the windowed profile on an n_fft grid."""
-    taper = np.asarray(window, dtype=float)
-    phase = np.exp(1j * np.pi * np.arange(taper.shape[-1]) / max(int(n_fft), 1))
+def _range_scalloping_loss_db(taper, half_cell) -> float:
+    """Worst loss of a peak between two range cells, where ``half_cell`` is the phase of each frequency over half a cell."""
+    taper = np.asarray(taper, dtype=float)
     total = np.sum(taper, axis=-1)
-    gain = abs(np.sum(taper * phase, axis=-1)) / np.maximum(total, np.finfo(float).tiny)
+    gain = abs(np.sum(taper * np.exp(1j * np.asarray(half_cell)), axis=-1)) / np.maximum(total, np.finfo(float).tiny)
     loss = np.where(total > 0, -20 * np.log10(np.maximum(gain, 1.e-12)), 0.)
     return float(np.max(loss))
 
 
-def _form_range_image(history, sample_weights, window, n_fft=None):
-    """Single-precision FFT with double-precision coherent-gain accumulation.
+class _EvenProfiles:
+    """Range profiles of an even sweep by one zero-padded FFT, on ``delay`` (s, two ways)."""
 
-    ``n_fft`` zero-pads each profile (default: the sweep length). The coherent
-    gain uses the padded length, so an on-bin unit point reads 1 at any size.
+    def __init__(self, frequency_hz):
+        count = len(frequency_hz)
+        self.size = _range_fft_size(count)
+        self.delay = np.fft.fftshift(np.fft.fftfreq(self.size, d=float(np.mean(np.diff(frequency_hz)))))
+        self.padding = self.size / count
+        self.half_cell = np.pi * np.arange(count) / self.size
+
+    def sum(self, samples):
+        """``(sums, scale)``: the sum of each row at every delay, divided by ``scale``."""
+        return np.fft.fftshift(_ifft(samples, n=self.size, axis=1), axes=1), self.size
+
+
+class _UnevenProfiles:
+    """Range profiles of any other sweep: the sum of the samples at their own frequencies, up to the delay ``limit`` (s).
+
+    Samples interpolated onto even frequencies read too low far from the origin,
+    where the phase turns fast from one sample to the next.
     """
-    taper = np.asarray(window, dtype=np.float32)
-    weighted = np.asarray(history, dtype=np.complex64) * taper[None, :]
-    weighted *= sample_weights
-    size = weighted.shape[1] if n_fft is None else max(int(n_fft), weighted.shape[1])
-    image = np.fft.fftshift(_ifft(weighted, n=size, axis=1), axes=1)
-    gain = np.sum(sample_weights * taper[None, :], axis=1, dtype=np.float64) / size
+
+    def __init__(self, frequency_hz, limit):
+        turns = 2.0 * np.pi * (frequency_hz - (frequency_hz[0] + frequency_hz[-1]) / 2.0)
+        resolution = 1.0 / float(np.ptp(frequency_hz))
+        cells = max(1, int(np.ceil(_RANGE_PAD_FACTOR * limit / resolution)))
+        self.delay = np.linspace(-limit, limit, 2 * cells + 1)
+        self.padding = resolution * cells / limit
+        self.half_cell = turns * limit / cells / 2.0
+        self.axis = _FourierAxis(self.delay)
+        self.size = self.axis.size
+        points, weights = self.axis.stencil(turns)
+        rows = np.arange(len(points) + 1) * points.shape[1]
+        self.stencil = csr_matrix((weights.astype(np.float32).ravel(), points.ravel(), rows),
+                                  shape=(len(points), self.size))
+
+    def sum(self, samples):
+        """``(sums, scale)`` as from ``_EvenProfiles``."""
+        return self.axis.transform(np.asarray(samples @ self.stencil, dtype=np.complex64), 1), 1
+
+
+def _form_range_image(history, weights, profiles):
+    """Windowed range profiles in single precision, with double-precision coherent-gain accumulation.
+
+    ``history`` holds 0 where a sample is missing, and so does ``weights``. A unit
+    point on a range cell reads 1, whatever the number of cells.
+    """
+    weights = np.asarray(weights, dtype=np.float32)
+    weighted = np.asarray(history, dtype=np.complex64) * weights
+    image, scale = profiles.sum(weighted)
+    gain = np.sum(weights, axis=1, dtype=np.float64) / scale
     usable = gain > 0
     np.divide(image, gain[:, None], out=image, where=usable[:, None])
     image[~usable] = np.nan + 1j * np.nan
     return image, usable
+
+
+_NO_PROFILE = "No azimuth row has finite, supported phase history for range processing."
+
+
+def _resized(window, count):
+    """The taper ``window`` with ``count`` values."""
+    return np.interp(np.linspace(0.0, 1.0, count), np.linspace(0.0, 1.0, len(window)), window)
+
+
+def _supported_delays(frequency_hz, measured):
+    """The two-way delay (s) up to which the frequency steps of every look tell places apart. 0 without samples."""
+    looks = np.arange(len(measured), dtype=float)
+    return measured.any(axis=1) / (2.0 * look_steps(looks, frequency_hz, measured)[1][1])
 
 
 def _range_display_values(dataset, magnitude: np.ndarray, *, linear: bool) -> np.ndarray:
@@ -383,8 +393,7 @@ def prepare_azimuth_range(request, cancel=None, *, batch_bytes=8 * 1024**2):
 
 
 def _prepare_panel(request, plan, freq_hz, frequency_plan, index, cancel, batch_bytes):
-    """Read and FFT one panel without changing the original RF math."""
-    from .isar_mode import _window_array
+    """Form the range profiles of one panel."""
     dataset = plan.dataset
     flip_y = bool(request.options.get("flip_y", False))
     metadata_notes = []
@@ -396,39 +405,58 @@ def _prepare_panel(request, plan, freq_hz, frequency_plan, index, cancel, batch_
     azimuth, elevation, frequency, polarization = plan.selection
     az_values = common.selected_axis_values(
         request.reference, dataset, "azimuth", azimuth, request.selectors.get("azimuth"))
-    target = np.asarray(frequency_plan["target"], dtype=float)
+    measured = _measured_samples(dataset, azimuth, frequency, elevation[0], polarization[0],
+                                 cancel_check=lambda: bool(check_cancel(cancel)))
+    if not measured.any():
+        raise ValueError(_NO_PROFILE)
+    limits = _supported_delays(freq_hz, measured)
+    even = not frequency_plan["info"]["resampled"]
+    profiles = _EvenProfiles(freq_hz) if even else _UnevenProfiles(freq_hz, float(limits.max()))
     window = request.options.get("window_array")
     if "window_arrays" in request.options:
         window = request.options["window_arrays"][index]
-    if window is None:
-        window = _window_array(request.options["window"], len(target))
-    n_fft = _range_fft_size(len(target), len(azimuth))
+    if even:
+        window = _window_array(request.options["window"], len(freq_hz)) if window is None else np.asarray(window)
+    else:
+        window = _window_at(partial(_window_array, request.options["window"]) if window is None
+                            else partial(_resized, window), freq_hz)
+    # Each part of the band has its share, whatever its steps are. In an even sweep, all weights are 1.
+    spacing, which = _spacing_table(freq_hz, measured)
     # One full frequency vector is unavoidable; all additional azimuth rows
     # stay within this scratch target regardless of the total image size.
-    rows = max(1, int(batch_bytes) // max(1, 64 * (len(frequency) + len(target)) + 24 * n_fft))
+    rows = max(1, int(batch_bytes) // max(1, 128 * len(frequency) + 24 * profiles.size))
     any_usable, missing_profiles, scalloping_loss = False, 0, 0.0
     check_cancel(cancel)
     with operation_result_storage("auto", ram_budget_bytes=16 * 1024**2):
-        display = allocate_result((len(azimuth), n_fft), np.float32)
+        display = allocate_result((len(azimuth), len(profiles.delay)), np.float32)
         for first in range(0, len(azimuth), rows):
             check_cancel(cancel)
             history = dataset.rcs_slice(np.ix_(azimuth[first:first + rows], elevation,
                                                frequency, polarization))[:, 0, :, 0]
             if time_sign == "-jwt":
                 np.conjugate(history, out=history)
-            _, uniform, weights, _ = _prepare_uniform_frequency_history(freq_hz, history, plan=frequency_plan)
-            image, usable = _form_range_image(uniform, weights, window, n_fft=n_fft)
-            scalloping_loss = max(scalloping_loss,
-                _range_scalloping_loss_db(weights * np.asarray(window)[None, :], n_fft))
+            valid = np.isfinite(history)
+            history = np.where(valid, history, 0.0).astype(np.complex64)
+            weights = valid * window
+            if len(spacing) > 1:
+                weights = weights * spacing[which[first:first + rows]]
+            image, usable = _form_range_image(history, weights, profiles)
+            scalloping_loss = max(scalloping_loss, _range_scalloping_loss_db(weights, profiles.half_cell))
             any_usable = any_usable or bool(np.any(usable))
             missing_profiles += int(np.count_nonzero(~usable))
             magnitude = np.abs(image)
             display[first:first + rows] = _range_display_values(dataset, magnitude, linear=request.scale == "linear")
-            del history, uniform, weights, image, magnitude
+            del history, valid, weights, image, magnitude
         if not any_usable:
-            raise ValueError("No azimuth row has finite, supported phase history for range processing.")
-        ranges = np.fft.fftshift(np.fft.fftfreq(n_fft, d=float(np.mean(np.diff(target)))))
-        ranges *= 299_792_458.0 / 2.0 * request.options["unit_scale"]
+            raise ValueError(_NO_PROFILE)
+        delay = profiles.delay
+        # Farther out than its steps support, a look would show a target again.
+        distance, limits = np.abs(delay), limits + (delay[1] - delay[0]) / 2.0
+        shown = np.flatnonzero(distance <= limits.max())
+        for look in np.flatnonzero(limits < distance.max()):
+            display[look, distance > limits[look]] = np.nan
+        delay, display = delay[shown[0]:shown[-1] + 1], display[:, shown[0]:shown[-1] + 1]
+        ranges = delay * (C0 / 2.0 * request.options["unit_scale"])
         if flip_y:
             display = display[:, ::-1]
             ranges = -ranges[::-1]
@@ -439,8 +467,8 @@ def _prepare_panel(request, plan, freq_hz, frequency_plan, index, cancel, batch_
         return dict(x_edges=xe, y_edges=ye, display_for_plot=drawn,
             display=display, decimated=reduced, peak_indices=peaks,
             range_axis=ranges, az_values=az_values, freq_hz=_stored_frequencies_hz(plan),
-            frequency_sampling=dict(frequency_plan["info"]), range_fft_size=n_fft,
-            range_padding_factor=n_fft / len(target),
+            frequency_sampling=dict(frequency_plan["info"]), range_fft_size=profiles.size,
+            range_padding_factor=profiles.padding,
             azimuth_gap_count=len(angular_bands(range(len(az_values)), az_values)) - 1,
             missing_profile_count=missing_profiles,
             metadata_notes=metadata_notes,
@@ -504,11 +532,12 @@ def _display(self, result):
         details = list(panel.get("metadata_notes", ()))
         details.append(f"full grid; FFT padding {panel['range_padding_factor']:.2f}×; "
                        f"sampled-peak loss ≤{panel['range_scalloping_loss_db']:.3f} dB for the weighted support")
-        if float(sampling["non_uniformity"]) >= 1e-3:
-            details.append(f"resampled frequency (Δ-spread {sampling['non_uniformity']*100:.1f}%)")
-        if sampling.get("gap_count", 0):
-            details.append(f"{sampling['gap_count']} missing frequency band(s) kept zero-weighted "
-                           f"({100 * sampling.get('unsupported_fraction', 0):.1f}% unsupported grid)")
+        if sampling["resampled"]:
+            details.append(f"uneven frequency steps (spread {sampling['non_uniformity']*100:.1f}%): "
+                           "samples summed at their own frequencies")
+        if sampling["gap_count"]:
+            details.append(f"{sampling['gap_count']} missing frequency band(s) left out "
+                           f"({100 * sampling['unsupported_fraction']:.1f}% of the band)")
         if panel["azimuth_gap_count"]:
             details.append(f"{panel['azimuth_gap_count']} detected azimuth gap(s) shown blank")
         if panel["missing_profile_count"]:

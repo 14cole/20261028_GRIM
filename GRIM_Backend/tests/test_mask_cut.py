@@ -226,6 +226,22 @@ class Cuts(unittest.TestCase):
                     self.assertLess(db((include - field(azimuth, frequency, (near,)))[middle]), -20.0)
                     self.assertLess(db((exclude - field(azimuth, frequency, (far,)))[middle]), -20.0)
 
+    def test_a_mask_over_the_whole_image_leaves_out_what_lies_beyond_it(self):
+        """Every sample once passed on unchanged, so that Include held a target that the image doesn't show."""
+        azimuth, frequency = np.linspace(-5.0, 5.0, 81), np.linspace(9.0e9, 11.0e9, 101)
+        near, far, half = (0.1, 0.1, 1.0), (1.0, 0.6, 1.0), 0.61
+        square = half * np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]])
+        grid, middle = dataset(azimuth, frequency, (near, far)), np.s_[16:-16, 20:-20]
+        source = image(grid, scene_half_extent_m=(0.6, 0.6))
+        self.assertLess(max(source.x[-1], source.y[-1]), half)
+        self.assertEqual(support_note(source, square), "")
+        for (_image, radar), target in zip(_cut_results(source, square, name="cut"), (near, far)):
+            self.assertLess(db((radar.rcs[:, 0, :, 0] - field(azimuth, frequency, (target,)))[middle]), -18.0)
+        # One that covers all that the samples can tell apart has nothing to leave out.
+        (_image, include), (_image, exclude) = _cut_results(source, 100.0 * square, name="cut")
+        np.testing.assert_array_equal(include.rcs, grid.rcs)
+        self.assertFalse(np.any(exclude.rcs))
+
     def test_missing_samples_stay_missing(self):
         azimuth = np.linspace(-5.0, 5.0, 51)
         samples = field(azimuth, FREQUENCY, (INSIDE, OUTSIDE))

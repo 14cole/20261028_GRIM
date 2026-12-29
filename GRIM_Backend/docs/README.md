@@ -57,7 +57,9 @@ taper window, and pixel size of the plot do not matter. A complex image is fitte
 to the samples, and the part of it inside the boundary is turned back into samples.
 That is Include; Exclude is the source minus Include. The two add up to the source
 as complex fields; powers and dB values do not add. The fit reaches beyond the
-plotted area, so noise and targets outside the plot are not forced into the mask.
+plotted area, so noise and targets outside the plot are not forced into the mask,
+not even by a boundary around the whole plot. Only a boundary around all that the
+samples can tell apart returns them unchanged.
 It has to reproduce the samples to 0.1%, or no dataset is created. Missing samples
 stay missing. A sweep of 81 angles by 201 frequencies takes about a second, and one
 of 401 by 401 about 5 to 10 seconds; noise, a wide sector, and a very wide band take
@@ -375,9 +377,11 @@ produce different scores even when the reduction domain is the same.
 Native-cut measurements report mean and median in physical linear units
 (m² for 3-D RCS, m for 2-D width), including valid zero returns. Displayed
 standard deviation, peak-to-peak spread, crossings, and peak-drop widths retain
-their displayed-unit meaning. When a plotted trace is in dB, **Mean** is the
-average linear power converted back to that dB unit, and includes zero returns.
-A dBke frequency sweep averages the frequency-normalized powers it plots.
+their displayed-unit meaning. Crossings and widths follow the curve as it is drawn,
+so none lies between sectors selected apart or across missing samples. When a
+plotted trace is in dB, **Mean** is the average linear power converted back to that
+dB unit, and includes zero returns. A dBke frequency sweep averages the
+frequency-normalized powers it plots.
 **Mean of dB** is the plain average of the plotted levels; nulls pull it below
 the average power. Other statistics of a trace, and the mean of a linear or
 phase trace, describe its ordinate. Polarization-ratio medians average
@@ -770,6 +774,9 @@ instead and leaves the area as it is, and so do single missing looks, uneven ste
 and an even sweep whose azimuths or frequencies were rounded.
 In a joined file, each look counts with the frequencies that it has. Two or three
 passes with a small azimuth offset form one image together, with the area of one pass.
+Az. vs D.R. shows each azimuth up to `c/(4 df)` in the same way. If its frequency steps
+differ, it also sums the samples at their own frequencies, each with the share of the
+band that its steps cover.
 
 For apertures of 90 degrees or more the plot is a square that every look supports. To
 image another area, enter the
@@ -948,9 +955,10 @@ cap; the application, raw source arrays and plotting also consume memory.
 
 <a id="azimuth-ranges-and-the-seam"></a>
 **Azimuth ranges and the seam.** Crop, statistics, Sector Stats, RF Compare, CDF
-sectors, Measure means, PPT statistics and ISAR share one rule. A range runs from start up to stop, so 350 to 10,
-or -10 to 10 on a 0–359 axis, passes through the seam. A difference between two
-angles is the shortest way around. A direction stored twice, such as 0 and 360
+sectors, means in Measure and Waterfall, PPT statistics, ISAR and Composite share one
+rule. A range runs from start up to stop, so 350 to 10, or -10 to 10 on a 0–359
+axis, passes through the seam. A difference between two angles is the shortest way
+around. A direction stored twice, such as 0 and 360
 degrees, counts once: its first sample is used, and the repeat only fills cells
 that the first one is missing. Maximum and minimum use both samples, and GRIM
 says when the two differ by more than 0.1 dB. This holds for a sector as well:

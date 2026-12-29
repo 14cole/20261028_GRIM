@@ -201,6 +201,47 @@ class MixedSteps(unittest.TestCase):
         weights = spacing_weights(looks, self.FREQUENCY, None, True)(slice(None))[:, 0]
         np.testing.assert_allclose(weights[[0, 1, 89, 90, 91, -1]] / weights[1], [3.0, 1.0, 1.0, 3.0, 5.0, 5.0])
 
+    def test_azimuth_against_range_sums_each_sample_at_its_own_frequency(self):
+        """Uneven steps were interpolated to even ones first, which cost up to 5 dB at long range."""
+        jitter = np.random.default_rng(1).uniform(-0.2, 0.2, 101)
+        for name, frequency, step in (
+                ("two steps", 9.0e9 + 1.0e7 * np.r_[0:40, 40:102:2], 2.0e7),
+                ("a fine part", 9.0e9 + 1.0e7 * np.r_[0:10:0.5, 10:102:2], 2.0e7),
+                ("jitter", 9.0e9 + 1.0e7 * (np.arange(101) + jitter), 1.0e7)):
+            limit = C0 / (4.0 * step)
+            for share in (0.25, 0.65, 0.95):
+                with self.subTest(name, share=share):
+                    axis, level = self.range_profile(frequency, share * limit)
+                    near = np.abs(axis - share * limit) < 0.3
+                    self.assertAlmostEqual(level[near].max(), 0.0, delta=0.15)
+                    self.assertLess(level[~near & (np.abs(axis) < 0.9 * limit)].max(), -14.0)
+                    self.assertAlmostEqual(axis[-1], limit, delta=0.02 * limit)
+
+    def test_azimuth_against_range_shows_what_the_steps_of_each_look_support(self):
+        """A look with every other frequency has a false return beyond its own limit."""
+        frequency = 9.0e9 + 1.0e7 * np.arange(101)
+        samples = field(np.zeros(6), frequency, ((0.0, 2.0, 1.0),))
+        samples[3:, 1::2] = np.nan
+        axis, levels = self.range_panel(frequency, samples)
+        limit = C0 / (4.0 * 2.0e7)
+        self.assertAlmostEqual(axis[np.isfinite(levels[0])].max(), 2.0 * limit, delta=0.1)
+        self.assertAlmostEqual(axis[np.isfinite(levels[3])].max(), limit, delta=0.1)
+        for level in levels:
+            self.assertAlmostEqual(np.nanmax(level), 0.0, delta=0.1)
+            self.assertAlmostEqual(axis[np.nanargmax(level)], 2.0, delta=0.05)
+
+    def range_panel(self, frequency, samples):
+        """Range axis (m) and level (dB) of each look."""
+        grid = dataset(np.arange(float(len(samples))), frequency, samples=samples)
+        plan = PlotPlan("a", grid, (range(len(samples)), [0], range(len(frequency)), [0]))
+        panel = prepare_azimuth_range(PlotRequest("az_vs_range", grid, (plan,), options=dict(
+            window="Hanning", unit_name="m", unit_scale=1.0))).items[0]
+        return np.asarray(panel["range_axis"]), np.asarray(panel["display"])
+
+    def range_profile(self, frequency, distance):
+        axis, levels = self.range_panel(frequency, field(np.zeros(2), frequency, ((0.0, distance, 1.0),)))
+        return axis, levels[0]
+
     def test_an_even_sweep_has_equal_weights(self):
         """Also with gaps, so its image is the same to the last bit as without weights."""
         azimuth, frequency = self.AZIMUTH, self.FREQUENCY
