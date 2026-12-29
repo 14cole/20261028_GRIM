@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-215 | **PO Solver** · PO Solver: looks into a round pipe no longer lose the rays that a hollow wall splits | [`c750f51d`](https://github.com/14cole/20261028_GRIM/commit/c750f51d0b5fd901c4d17079cfccb51abdbc21c0) | 2026-12-29 |
+| UPD-214 | **Plotting, ISAR** · ISAR and Plotting: exp(-iwt) is read like exp(-jwt); a held sector beside a stored 360 keeps its name | [`27f82030`](https://github.com/14cole/20261028_GRIM/commit/27f820306fa1ba7d870d09b47862723e2845151d) | 2026-12-29 |
 | UPD-213 | **Plotting, ISAR** · ISAR: a sweep whose step changes beside 0/360 or 180/-180 degrees stays one aperture | [`400f3d1b`](https://github.com/14cole/20261028_GRIM/commit/400f3d1bfa650dab7382a7a3c7ed4b5500707e8a) | 2026-12-29 |
 | UPD-211 | **Assembly** · Assembly: edge-on looks read the same whichever other frequencies are in the build | [`2291f6ef`](https://github.com/14cole/20261028_GRIM/commit/2291f6ef1852b095965691a43f45d4053d0ec1ac) | 2026-12-29 |
 | UPD-210 | **Plotting, ISAR** · ISAR: rounded sweeps with an offset or in other units keep their full area | [`94328261`](https://github.com/14cole/20261028_GRIM/commit/94328261f1a7e81b033a82542f500e38fda9b566) | 2026-12-29 |
