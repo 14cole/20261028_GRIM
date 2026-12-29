@@ -766,7 +766,8 @@ it reads too low and appears again elsewhere.
 
 If parts of a sweep have different steps, the coarsest part sets the area: three or
 more equal coarse steps in a row are such a part. A missing sector or band is a gap
-instead and leaves the area as it is, and so do single missing looks and uneven steps.
+instead and leaves the area as it is, and so do single missing looks, uneven steps,
+and an even sweep whose azimuths or frequencies were rounded.
 In a joined file, each look counts with the frequencies that it has. Two or three
 passes with a small azimuth offset form one image together, with the area of one pass.
 

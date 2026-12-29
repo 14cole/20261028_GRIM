@@ -89,6 +89,49 @@ class SupportedArea(unittest.TestCase):
                 along = sampling_limits(SWEEP, frequency)[1]
                 self.assertAlmostEqual(along / expected[1], 1.0, delta=0.03)
 
+    def test_an_even_sweep_keeps_its_area_when_its_positions_are_rounded(self):
+        """Steps of 0.03, 0.03, 0.04 once counted as three passes, with a third of the area."""
+        def half_up(values, decimals):  # as in a spreadsheet
+            return np.sign(values) * np.floor(np.abs(values) * 10.0**decimals + 0.5 + 1e-9) / 10.0**decimals
+
+        for points in (121, 151, 161, 201, 241, 301, 351):
+            gigahertz = np.linspace(8.0, 12.0, points)
+            expected = C0 / (4.0e9 * np.diff(gigahertz).mean())
+            for rounded in (np.round, half_up):
+                for decimals in (2, 3):
+                    with self.subTest(points=points, decimals=decimals, rounded=rounded.__name__):
+                        for stored in (1.0e9 * rounded(gigahertz, decimals),
+                                       1.0e9 * rounded(gigahertz, decimals).astype(np.float32).astype(float)):
+                            self.assertAlmostEqual(sampling_limits(SWEEP, stored)[1] / expected, 1.0, places=5)
+        for step, decimals in ((1.0 / 3.0, 1), (0.25, 1), (0.15, 1), (1.0 / 3.0, 2), (0.125, 2), (1.5, 0), (0.7, 0.5)):
+            azimuth = step * np.arange(-60, 61)
+            expected = sampling_limits(azimuth, BAND)
+            for rounded in (np.round, half_up):
+                with self.subTest(step=step, decimals=decimals, rounded=rounded.__name__):
+                    stored = rounded(2.0 * azimuth, 0) / 2.0 if decimals == 0.5 else rounded(azimuth, decimals)
+                    for looks in (stored, stored + 200.0, np.degrees(np.radians(stored).astype(np.float32).astype(float)),
+                                  stored[np.r_[0:40, 47:121]]):
+                        np.testing.assert_allclose(sampling_limits(looks, BAND), expected, rtol=0.01)
+
+    def test_passes_on_a_decimal_grid_and_joined_rounded_sweeps_still_count(self):
+        for offsets in ((0.1,), (0.2,), (0.1, 0.2)):
+            azimuth = np.round(np.sort((SWEEP[:, None] + (0.0, *offsets)).ravel()), 1)
+            for name, looks in (("azimuth", azimuth), ("missing sector", azimuth[np.r_[0:60, 73:len(azimuth)]])):
+                with self.subTest(name, offsets=offsets):
+                    np.testing.assert_allclose(sampling_limits(looks, BAND), sampling_limits(SWEEP, BAND), rtol=0.03)
+        fine, coarse = np.arange(-20.0, 0.0, 1.0 / 3.0), np.arange(0.0, 20.1, 2.0 / 3.0)
+        expected = sampling_limits(coarse, BAND)
+        np.testing.assert_allclose(sampling_limits(np.round(np.r_[fine, coarse], 1), BAND), expected, rtol=0.03)
+
+    def test_a_target_far_out_is_shown_although_the_frequencies_are_rounded(self):
+        frequency = 1.0e9 * np.round(np.linspace(8.0, 12.0, 121), 2)
+        samples = field(SWEEP, frequency, ((0.1, 1.2, 1.0), (0.0, 0.0, 0.3)))
+        (band,), _sector = form_isar(dataset(SWEEP, frequency, samples=samples), length_unit="m")
+        shown = blank_unsupported(band, band["magnitude"].copy())
+        x, y = np.argwhere(shown == np.nanmax(shown))[0]
+        np.testing.assert_allclose((band["x_range"][x], band["y_range"][y]), (0.1, 1.2), atol=0.02)
+        self.assertAlmostEqual(20.0 * np.log10(np.nanmax(shown)), 0.0, delta=0.5)
+
     def test_the_looks_of_a_joined_file_count_with_the_samples_that_they_have(self):
         everywhere, sector = sampling_limits(SWEEP, BAND), (SWEEP >= -5.0) & (SWEEP <= 5.0)
         # Every second frequency was measured only in the middle of the sweep.
