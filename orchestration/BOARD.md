@@ -1,11 +1,12 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`cc7573ce`](https://github.com/14cole/20261028_GRIM/commit/cc7573cefb7e952dbb867d3ab5400c698371ce6c). All tests pass on it, on Windows and Linux. It was also checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)): everything was right but for one small flaw. In Assembly's parts list, the cell under the mouse turns bright blue ([cause and trial](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PC_cc7573ce/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
+**main** is [`c01fce49`](https://github.com/14cole/20261028_GRIM/commit/c01fce4956cd1e054f7c2d7628c564fad48a9765). All tests pass on it, on Windows and Linux. The version before it was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
 
+- **PO Solver: right levels near the nose in meshes of irregular triangles too.** Within a few degrees of the nose, GRIM left out what the rear rim of the body returns, when the triangles beside the rim were irregular, as Cubit and gmsh make them. On a rocket body, PO alone read 10 to 20 dB too low there, and up to 7 dB too low with **Solve the round body with GHOST**. **Run such bodies again if the nose matters to you.** Further out, and in meshes of straight strips, nothing changes. Mesh round bodies with at least 36 sides around ([pictures and review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-187/README.md)).
 - **Assembly: a build saves the vehicle, and parts go into folders.** **Build vehicle** also saves the vehicle (`NAME.assembly.json`) beside the result. Put parts into folders with **+ Add part → Folder**, by dragging them, or with **Move to** on a right click. **File** is short now: **New**, **Open…**, **Recent**, **Save**, **Save as…** and **Save copy with files…**. The last one makes a folder with the vehicle and a copy of every file it uses, sorted as in your parts list. If files were moved, **Find files…** takes all missing ones from one folder ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-186/README.md)).
 - **Plotting: ISAR and Composite show every target with its right level by default.** Before, targets away from the center were too low: the nose of a test rocket, 1.1 m away in a 30° sweep, by 7 dB. The new default method is **Recommended**. An image takes longer, 0.7 s instead of 0.2 s for 401 by 401 samples ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-179/README.md)).
 - **Plotting: Mask Cut takes ordinary sweeps and noisy data, and works on Composite too.** Before, it refused everything above about 11,000 samples. 401 by 401 samples take about 5 to 10 s, a full circle of 1,440 by 401 samples 50 to 90 s. If part of a mask lies farther out than the azimuth or frequency steps support, the panel says so, and at which azimuths the cut is right. Draw a mask again if you saved it from an image with only one of **Flip X** and **Flip Y** checked ([Composite](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-182/README.md), [sweeps](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-180/README.md)).
@@ -71,15 +72,11 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 03:11 UTC.
+Last updated 2026-12-29 03:50 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-187 | **PO Solver** · near the nose, the rear rim returns in meshes of irregular triangles as in regular ones | [`8ebf4461`](https://github.com/14cole/20261028_GRIM/commit/8ebf4461d626f4450e1c96c162c93bd6bb97151d) | In review | All checks of its own pass. Being tested on Windows 10 and 11, and completely on Linux, together with UPD-188 and UPD-189 |
-| UPD-188 | **Assembly** · the cell at the mouse no longer looks like a selected part on Windows 11 | [`c60d15ec`](https://github.com/14cole/20261028_GRIM/commit/c60d15eca45546c375e2a48b4a28af85ced42094) | In review | Being tested on Windows 10 and 11, and completely on Linux, together with UPD-187 and UPD-189 |
-| UPD-189 | **FREDDY** · the cell at the mouse no longer looks selected on Windows 11 | [`1265805c`](https://github.com/14cole/20261028_GRIM/commit/1265805c1b27b4aa13268e90d306c49535461fe1) | In review | Being tested on Windows 10 and 11, and completely on Linux, together with UPD-187 and UPD-188 |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -94,10 +91,13 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 186, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 189, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-189 | **FREDDY** · the cell at the mouse no longer looks selected on Windows 11 | [`c01fce49`](https://github.com/14cole/20261028_GRIM/commit/c01fce4956cd1e054f7c2d7628c564fad48a9765) | 2026-12-29 |
+| UPD-188 | **Assembly** · the cell at the mouse no longer looks like a selected part on Windows 11 | [`fe6b6485`](https://github.com/14cole/20261028_GRIM/commit/fe6b648520e5254ae9836d876c77baa2bd2bc108) | 2026-12-29 |
+| UPD-187 | **PO Solver** · near the nose, the rear rim returns in meshes of irregular triangles as in regular ones | [`fa26515c`](https://github.com/14cole/20261028_GRIM/commit/fa26515c458c6c3c274f1b98d012b288551fe959) | 2026-12-29 |
 | UPD-186 | **Assembly** · a build saves the vehicle, a short File menu, moved files are found in one step, folders for parts, and a copy with all files | [`cc7573ce`](https://github.com/14cole/20261028_GRIM/commit/cc7573cefb7e952dbb867d3ab5400c698371ce6c) | 2026-12-29 |
 | UPD-185 | **Plotting, ISAR** · the arrow of Sector Stats stands apart from its text | [`7de6c1b8`](https://github.com/14cole/20261028_GRIM/commit/7de6c1b8c36ba455768385cfad16936e772ae861) | 2026-12-28 |
 | UPD-184 | **PO Solver** · PO Solver: the plot can be zoomed | [`2a531f06`](https://github.com/14cole/20261028_GRIM/commit/2a531f0655fe3b9aeebbc56449835c87a085cf28) | 2026-12-28 |
@@ -125,9 +125,6 @@ The latest 30 of 186, newest first. [All of them](https://github.com/14cole/2026
 | UPD-162 | **PO Solver** · the list tells the runs apart | [`b6f89a44`](https://github.com/14cole/20261028_GRIM/commit/b6f89a447ed64365763d51dbacfd82063bf430d5) | 2026-12-28 |
 | UPD-161 | **PO Solver** · the list of runs stands beside the shape | [`87e3ffc5`](https://github.com/14cole/20261028_GRIM/commit/87e3ffc59b8fcfd18d4f27663ad714d01806476e) | 2026-12-28 |
 | UPD-160 | **Assembly** · less text in the tab, with the rest of Checks and options under Advanced | [`3c37588e`](https://github.com/14cole/20261028_GRIM/commit/3c37588e71dc4000772852c122ec6457f1923bb3) | 2026-12-28 |
-| UPD-159 | **Assembly** · Assembly, PO Solver: code for older files and older ways of working removed | [`02019cb3`](https://github.com/14cole/20261028_GRIM/commit/02019cb3b8c0e42160a3b445a039d8ce9b0da4b0) | 2026-12-28 |
-| UPD-158 | **Plotting, ISAR** · I/Q views: nearly equal runs are drawn at once | [`bd45c324`](https://github.com/14cole/20261028_GRIM/commit/bd45c3241824649a4526034e403203cccacbf09c) | 2026-12-28 |
-| UPD-157 | **PPT** · PPT: GRIM starts although a small file of pywin32 is damaged | [`0ac24b12`](https://github.com/14cole/20261028_GRIM/commit/0ac24b1264d7ce55521cdbafe4844158e0028177) | 2026-12-28 |
 
 ## Questions for the owner
 
@@ -187,11 +184,11 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | The GHOST tab and its 2-D solver. All its updates are in `main`. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | The PPT tab. All its updates are in `main`. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | The PO Solver tab. All its updates are in `main`. It now looks at a [finding](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8166016374), with the owner's go-ahead: straight at the nose, the return of the rear rim is missing in meshes of irregular triangles. |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | The PO Solver tab. All its updates are in `main`. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | The Assembly tab. All its updates are in `main`. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | The FREDDY tab. All its updates are in `main`. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | The Plotting tab with ISAR. All its updates are in `main`. |
-| Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` cc7573ce on 2026-12-29, all right but for one small flaw. |
+| Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` cc7573ce on 2026-12-29, all right but for one small flaw, which is corrected in the present `main`. |
 
 ---
 

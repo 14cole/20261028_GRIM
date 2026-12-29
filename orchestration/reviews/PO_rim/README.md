@@ -1,6 +1,6 @@
 # PO Solver: the rear rim near the nose, in meshes of irregular triangles
 
-A check of the [finding](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8166016374) of 2026-12-28 on `main` `7de6c1b8`, with meshes and scripts of the orchestrator's own. The owner has asked the PO Solver session for a correction, which is reviewed as [UPD-187](../UPD-187/README.md).
+A check of the [finding](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8166016374) of 2026-12-28 on `main` `7de6c1b8`, with meshes and scripts of the orchestrator's own. The table shows how it was before the correction, [UPD-187](../UPD-187/README.md), whose page has the numbers of today.
 
 **The finding is right.** The rear rim of a tube returns most of what a radar sees straight at the nose. In a mesh of irregular triangles, as Cubit or gmsh makes them, the triangles beside the rim lean a little (up to 1.5° with 36 sides), and GRIM then takes the rim's edges for hidden. In a mesh of rings and quads they lie along the axis, and the rim counts. GRIM's own example rocket leans by 0.1° at most and hardly shows it.
 
@@ -37,6 +37,11 @@ How far the estimate is off, average from 0 to 3° from the nose, in dB (field i
 - **[same_elsewhere.py](same_elsewhere.py)** `OLD NEW [body=NAME;NAME]`: how much two versions differ on 27 bodies whose estimate should stay as it is.
 - **[row_before_rim.py](row_before_rim.py)** `CHECKOUT`: irregular meshes whose last row is regular, as many mesh programs make it.
 - **[fine_steps.py](fine_steps.py)** `CHECKOUT`: jumps between looks 0.05° apart near the nose, and left against right.
+- **[twisted_wings.py](twisted_wings.py)** `OLD CHECKOUT [CHECKOUT …]`: wings with a twist or a bend in 3, 5 and 8 panels, straight and swept, against the same wing in 96 panels. About two minutes for two versions on two cores.
+- **[coarse_rims.py](coarse_rims.py)** `OLD NEW [sides=N] [ghz=N]`: single looks near the nose for coarse irregular meshes, against the exact solution.
+- **[blocks_coated.py](blocks_coated.py)** `OLD NEW`: a rocket with fins whose rear 40% is coated, in regular and irregular triangles.
+- **[turned_bodies.py](turned_bodies.py)** `CHECKOUT`: the same irregular body turned, mirrored, moved, scaled, listed in another order and in single precision must give the same levels.
+- **[large_meshes.py](large_meshes.py)** `CHECKOUT [CHECKOUT …]`: time and memory, up to 330,000 triangles.
 - **[single_triangles.py](single_triangles.py)** `CHECKOUT`: bodies of a few single triangles, which have no edge next to another one.
 - **[counted_rim.py](counted_rim.py)** `CHECKOUT`: how much of the rim counts at each look.
 - **[unswept_wing.py](unswept_wing.py)** `CHECKOUT [GHZ]`: not about the rim. Long straight wings seen from the front, with a round front edge and with one drawn sharp, against GHOST's exact 2-D solution of their section.
