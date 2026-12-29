@@ -2947,5 +2947,108 @@ class MeasuredMean(WindowTestCase):
                     self.assertEqual("Mean of dB" in measured, scale == "dbsm")
 
 
+class MeasuredGaps(WindowTestCase):
+    """Measure finds no crossing and no width where the curve is not drawn."""
+
+    AZIMUTH = np.arange(-60.0, 61.0)
+    LEVEL = -20.0 + 15.0 * np.exp(-((AZIMUTH - 25.0) / 2.0) ** 2)
+    SECTORS = (AZIMUTH <= -50.0) | (AZIMUTH >= 25.0)      # The second one starts at the peak of the lobe.
+
+    def setUp(self):
+        super().setUp()
+        self.set_auto_plot(False)
+
+    def show_sweep(self, name, axis="azimuth", missing=None):
+        """One sweep with a lobe at 25 whose lower half can be missing."""
+        field = 10.0 ** (self.LEVEL / 20.0) + 0j
+        if missing is not None:
+            field[missing] = np.nan
+        axes = {"azimuth": [0.0, 1.0], "elevation": [0.0, 1.0], "frequency": [9.0, 10.0]}
+        axes[axis] = self.AZIMUTH + (100.0 if axis == "frequency" else 0.0)
+        number = ("azimuth", "elevation", "frequency").index(axis)
+        shape = [2, 2, 2, 1]
+        shape[number] = len(self.AZIMUTH)
+        samples = np.broadcast_to(np.moveaxis(field[:, None, None, None], 0, number), shape).copy()
+        self.add(RcsGrid(*axes.values(), ["HH"], rcs=samples,
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.select(self.window.table.rowCount() - 1)
+        self.lists = {"azimuth": self.window.list_az, "elevation": self.window.list_elev,
+                      "frequency": self.window.list_freq}
+        for each, widget in self.lists.items():
+            widget.clearSelection()
+            for row in range(widget.count() if each == axis else 1):
+                widget.item(row).setSelected(True)
+        self.settle()
+
+    def measure(self, native_cut, gap=None):
+        self.click("measure")
+        panel = self.window.inline_analysis
+        panel.trace_combo.setCurrentIndex(0 if native_cut else 1)
+        self.assertEqual(panel.trace_combo.currentData() is None, native_cut)
+        panel.crossing_level.setValue(-10.0)
+        panel.gap.setValue(gap or 1.0)
+        panel.gap_enabled.setChecked(gap is not None)
+        panel._mark_measurement("peak")
+        self.settle()
+        result = panel._measurement[2]
+        marker = self.window._plot_marker_list()[-1]
+        return result, self.window._marker_point(marker), marker["line"]
+
+    def check(self, control, shift=0.0, gap=None):
+        for native_cut in (False, True):
+            with self.subTest(control, native_cut=native_cut, gap=gap):
+                self.click(control)
+                result, (x, y), line = self.measure(native_cut, gap)
+                self.assertEqual(np.round(np.subtract(result["crossings"], shift), 2).tolist(), [26.27])
+                self.assertIsNone(result["bandwidth"])
+                self.assertIn("not bracketed", result["bandwidth_note"])
+                self.assertAlmostEqual(result["peak"]["x"], 25.0 + shift)
+                if line.axes.name == "polar":
+                    x = np.rad2deg(x)
+                self.assertAlmostEqual(x, 25.0 + shift, places=5)     # The marker is on the peak.
+                self.assertAlmostEqual(y, -5.0, places=4)
+                self.assertTrue(np.isnan(np.asarray(line.get_ydata(), float)).any())
+                self.window._clear_plot_markers()
+                self.window.inline_analysis.gap_enabled.setChecked(False)
+                self.window.inline_analysis.deactivate()
+
+    def test_sectors_selected_apart(self):
+        for axis, controls in (("azimuth", ("azimuth_rect", "azimuth_polar")), ("elevation", ("elevation_sweep",)),
+                               ("frequency", ("frequency",))):
+            self.show_sweep(axis, axis)
+            for row in np.flatnonzero(~self.SECTORS):
+                self.lists[axis].item(int(row)).setSelected(False)
+            for control in controls:
+                self.check(control, 100.0 if axis == "frequency" else 0.0)
+        self.show_sweep("again")
+        for row in np.flatnonzero(~self.SECTORS):
+            self.lists["azimuth"].item(int(row)).setSelected(False)
+        self.check("azimuth_rect", gap=2.0)
+
+    def test_samples_that_are_missing(self):
+        self.show_sweep("missing", missing=~self.SECTORS)
+        self.check("azimuth_rect")
+
+    def test_an_edge_of_a_percentile_band(self):
+        self.show_sweep("band")
+        self.window.list_freq.selectAll()
+        for row in np.flatnonzero(~self.SECTORS):
+            self.window.list_az.item(int(row)).setSelected(False)
+        self.window.btn_pbp.setChecked(True)
+        self.settle()
+        self.click("azimuth_rect")
+        result, _point, _line = self.measure(native_cut=False)
+        self.assertEqual(np.round(result["crossings"], 2).tolist(), [26.27])
+        self.assertIsNone(result["bandwidth"])
+
+    def test_a_whole_lobe_keeps_its_width(self):
+        self.show_sweep("whole")
+        for native_cut in (False, True):
+            self.click("azimuth_rect")
+            result, _point, _line = self.measure(native_cut)
+            self.assertAlmostEqual(result["bandwidth"]["width"], 1.81, places=2)
+            self.window.inline_analysis.deactivate()
+
+
 if __name__ == "__main__":
     unittest.main()

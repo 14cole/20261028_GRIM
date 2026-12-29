@@ -12,7 +12,7 @@ import numpy as np
 from scipy.ndimage import affine_transform
 
 from . import common
-from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, repeated_directions, unwrap as _unwrap_degrees
+from GRIM_Backend.datasets.periodic_azimuth import repeated_directions, unwrap as _unwrap_degrees
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
 from GRIM_Backend.isar.geometry import angular_bands, aperture_bands, aperture_indices, angular_sublooks
 from GRIM_Backend.isar.interpolation import cartesian_pair, keystone_pair, plan_cache_bytes, resample_pair
@@ -1078,7 +1078,9 @@ def _selected_data_token(
     digest = hashlib.blake2b(digest_size=20)
     if _cancel_requested(cancel_check):
         return None
-    azimuth_indices = np.asarray(azimuth_indices, dtype=np.intp)
+    fillers = getattr(dataset, "fillers", {})
+    azimuth_indices = np.asarray([*azimuth_indices, *(fillers[index] for index in azimuth_indices if index in fillers)],
+                                 dtype=np.intp)
     frequency_indices = np.asarray(frequency_indices, dtype=np.intp)
     digest.update(b"grim-isar-selected-source-v2\0")
 
@@ -1962,7 +1964,55 @@ def _measured_samples(dataset, azimuth_indices, frequency_indices, elevation_ind
     return measured
 
 
-def _composite_azimuths(held, degrees):
+class _LooksWithFillers:
+    """``source``, in which each look of ``fillers`` gets the samples that it lacks from the look given there."""
+
+    def __init__(self, source, fillers):
+        self.source, self.fillers = source, fillers
+
+    def __getattr__(self, name):
+        return getattr(self.source, name)
+
+    def rcs_slice(self, selection):
+        samples = self.source.rcs_slice(selection)
+        looks, *others = (np.ravel(axis) for axis in selection)
+        for row, look in enumerate(looks.tolist()):
+            if look in self.fillers:
+                missing = ~np.isfinite(samples[row])
+                samples[row][missing] = self.source.rcs_slice(np.ix_([self.fillers[look]], *others))[0][missing]
+        return samples
+
+
+def _each_direction_once(dataset, azimuth_indices, frequency_indices, elevation_index, polarization_index):
+    """``(dataset, repeats)``: one sector in which each direction counts once, also if 0 and 360 are both stored.
+
+    The look stored first stands for a direction, and the repeat only fills the
+    samples that it lacks, also a repeat that is not selected. If the first look
+    has none, a selected repeat takes its place. ``repeats`` holds the looks to
+    leave out, each with the one that stands for it.
+    """
+    selected, repeats, fillers = set(map(int, azimuth_indices)), {}, {}
+
+    def present(look):
+        return np.isfinite(dataset.rcs_slice(np.ix_(
+            [look], [elevation_index], frequency_indices, [polarization_index]))[0, 0, :, 0])
+
+    degrees = _angle_values_to_degrees(dataset, "azimuth", dataset.azimuths)
+    for repeat, first in zip(*(looks.tolist() for looks in repeated_directions(degrees))):
+        if first not in selected:
+            continue
+        own, other = present(first), present(repeat)
+        if repeat in selected and other.any() and not own.any():
+            repeats[first] = repeat
+            continue
+        if repeat in selected:
+            repeats[repeat] = first
+        if np.any(other & ~own):
+            fillers[first] = repeat
+    return (_LooksWithFillers(dataset, fillers) if fillers else dataset), repeats
+
+
+def _composite_azimuths(held, degrees, once):
     """``(positions, center, empty, stranded)``: the azimuths that form a composite.
 
     A look with little data gives a coarse image. At full level, it would
@@ -1974,23 +2024,21 @@ def _composite_azimuths(held, degrees):
     * Within a selected sector, a stretch between empty azimuths must span half
       a look, or half the longest stretch if that is shorter.
 
-    ``held`` counts the samples of each azimuth and ``degrees`` increase. When
-    azimuths are left out of a whole turn, ``center`` puts its cut into a gap.
-    ``empty`` and ``stranded`` count the azimuths left out by each rule.
+    ``held`` counts the samples of each azimuth, ``degrees`` increase, and the
+    positions ``once`` hold each direction once. When azimuths are left out of a
+    whole turn, ``center`` puts its cut into a gap. ``empty`` and ``stranded``
+    count the azimuths left out by each rule.
     """
-    usable = held >= max(1, held.max(initial=0) / 2)
-    everything = np.arange(len(held))
-    if usable.all() or not usable.any():
-        return everything[usable], None, int(np.count_nonzero(~usable)), 0
-    center, order, empty = None, everything, int(np.count_nonzero(~usable))
+    usable = np.zeros(len(held), bool)
+    usable[once] = held[once] >= max(1, held.max(initial=0) / 2)
+    center, order, empty = None, once, int(np.count_nonzero(~usable[once]))
+    if not empty or not usable.any():
+        return np.flatnonzero(usable), None, empty, 0
     if degrees[-1] - degrees[0] <= 360. + 1e-6:
         center = _center_opposite_gap(degrees[usable])
         if center is not None:
-            # Of 0 and 360, keep the one with data, or the first.
-            repeats, firsts = repeated_directions(degrees, every_turn=True)
-            order = np.setdiff1d(everything, np.where(usable[firsts], repeats, firsts))
             degrees = _unwrap_degrees(degrees, center)
-            order = order[np.argsort(degrees[order])]
+            order = once[np.argsort(degrees[once])]
     stranded = np.count_nonzero(usable[order])
     try:
         for sector in angular_bands(order, degrees):
@@ -2037,12 +2085,14 @@ def _compute_band_composite(
     progress=None,
     cancel_check=None,
     form: bool = True,
+    repeats=(),
 ):
     """Stream a qualitative max-look composite of coherent narrow looks.
 
     Azimuths stored without phase in this band are left out before the looks
     are formed. As empty rows they would cut the taper of every look that
-    spans them, which smears each point across the image.
+    spans them, which smears each point across the image. So are ``repeats``,
+    the azimuth indices whose direction another one stands for.
 
     With ``retain_complex`` the result holds the measured samples of all looks,
     from which Mask Cut separates targets. It needs the image's axes only, so
@@ -2060,7 +2110,8 @@ def _compute_band_composite(
     held = np.count_nonzero(present, axis=1)
     if not held.any():
         return _NO_PHASE_HISTORY
-    positions, center, empty, stranded = _composite_azimuths(held, az_values)
+    once = np.array([row for row, index in enumerate(band_az_indices) if index not in repeats])
+    positions, center, empty, stranded = _composite_azimuths(held, az_values, once)
     measured = [band_az_indices[i] for i in positions]
     if center is not None:
         az_center_deg = center
@@ -2211,13 +2262,10 @@ def _compute_band_composite(
             "physically defined complex image"
         )
         from GRIM_Backend.isar.masking import native_source
-        # One look per direction, the one with samples if a turn's seam is stored twice.
-        filled_first = np.argsort(held == 0, kind="stable")
-        looks = np.sort(filled_first[distinct_directions(az_values[filled_first])])
-        middle = float(np.mean(az_values[looks]))
+        middle = float(np.mean(az_values[once]))
         result["mask_inverse"] = native_source(
-            dataset, np.asarray(band_az_indices)[looks], freq_indices_sorted, elev_idx, pol_idx,
-            degrees=az_values[looks], center=middle, turn=middle, frequency_hz=freq_hz,
+            dataset, np.asarray(band_az_indices)[once], freq_indices_sorted, elev_idx, pol_idx,
+            degrees=az_values[once], center=middle, turn=middle, frequency_hz=freq_hz,
             elevation_degrees=elevation_deg, scale=unit_scale, window=window_name, cancel=cancel_check)
     return result
 
@@ -2321,8 +2369,9 @@ def _compute_bands(params: dict):
         if params.get("az_center_deg") is not None:
             az_band = _unwrap_degrees(az_band, params["az_center_deg"])
         stored_looks, (az_band, rounding) = az_band, _looks_without_rounding(az_band)
-        if rounding > 0.0:
-            params = dict(params, dataset=_EvenLooks(source, band_az_indices, az_band))
+        once, repeats = _each_direction_once(
+            source, band_az_indices, params["freq_indices_sorted"], params["elev_idx"], params["pol_idx"])
+        params = dict(params, dataset=once if rounding == 0.0 else _EvenLooks(once, band_az_indices, az_band))
         span = float(az_band.max() - az_band.min())
         measured = _measured_samples(params["dataset"], band_az_indices, params["freq_indices_sorted"],
                                      params["elev_idx"], params["pol_idx"], cancel_check=cancel_check)
@@ -2330,6 +2379,9 @@ def _compute_bands(params: dict):
             return "ISAR computation superseded."
         if not measured.any():
             return _NO_PHASE_HISTORY
+        row_of = {index: row for row, index in enumerate(band_az_indices)}
+        for repeat, other in repeats.items():
+            measured[row_of[repeat]] = measured[row_of[other]]
         try:
             plan = plan_isar(az_band, params["freq_hz"], elevation_degrees=params.get("elevation_deg", 0.),
                 scene_half_extent_m=half, reconstruction=params.get("recon", "auto"), mode=mode,
@@ -2338,6 +2390,9 @@ def _compute_bands(params: dict):
         except ValueError as exc:
             return f"ISAR planning: {exc}"
         recon = plan["selected_reconstruction"]
+        if repeats and plan["image_kind"] == "coherent":
+            measured = measured[[row_of[index] for index in band_az_indices if index not in repeats]]
+            band_az_indices = [index for index in band_az_indices if index not in repeats]
         if plan["image_kind"] == "maximum_magnitude_composite":
             try:
                 result = _compute_band_composite(
@@ -2359,6 +2414,7 @@ def _compute_bands(params: dict):
                     progress=progress,
                     cancel_check=cancel_check,
                     form=params.get("form_composite", True),
+                    repeats=repeats,
                 )
             except (ValueError, InterruptedError) as exc:
                 return str(exc)
