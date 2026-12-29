@@ -2107,7 +2107,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             self._stop_mask_cut()
             active = self._plot_contexts.get(self._active_plot_tab)
             if active is not None:
-                active.session.cancel()
+                # A plot that is still being prepared is finished in the meantime.
                 if active.plot_slider is not None:
                     active.plot_slider.stop_interaction()
                 for name in ("_autoplot_timer", "_hover_timer", "_plot_slider_refresh_timer"):
@@ -2469,6 +2469,13 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             self.freddy_integration.focus_workspace()
             event.ignore()
             return
+
+        if self.ppt_workspace.has_unexported_deck():
+            # The tab shows the deck behind the question, and then how its export goes.
+            self.main_tabs.setCurrentWidget(self.ppt_workspace)
+            if not self.ppt_workspace.request_close(self):
+                event.ignore()
+                return
 
         if not self._confirm_python_script_close():
             self.main_tabs.setCurrentWidget(self.tab_python)

@@ -70,6 +70,33 @@ def _trace_sort_order(x):
     return None if np.array_equal(order, np.arange(len(x))) else order
 
 
+def _trace_to_measure(line, x, y):
+    """The samples of a drawn curve in increasing order, with NaN where it is not joined.
+
+    The last array holds the place of each sample in the curve's own arrays, and -1 for a NaN.
+    """
+    native = getattr(line, "_grim_native_samples", None)
+    breaks = () if native is None or native.values is None else native.breaks
+    x, y = insert_plot_breaks(breaks, x, y)
+    places = np.arange(len(x) - len(breaks))
+    if len(breaks):
+        places = np.insert(places, breaks, -1)
+    order = _trace_sort_order(x)
+    return (x, y, places) if order is None else (x[order], y[order], places[order])
+
+
+def _cut_to_measure(dataset, cut, maximum_gap=None):
+    """The samples of a native cut in increasing order, with NaN where the dataset has samples that the cut leaves out."""
+    order = np.argsort(cut.x, kind="stable")
+    ranks = np.argsort(np.argsort(dataset.get_axis(cut.axis), kind="stable"), kind="stable")
+    x = cut.x[order]
+    apart = np.diff(ranks[cut.native_indices][order]) != 1
+    if maximum_gap is not None:
+        apart |= np.diff(x) > maximum_gap
+    x, y = insert_plot_breaks(np.flatnonzero(apart) + 1, x, cut.db[order])
+    return x, y, np.arange(len(x))
+
+
 _MEAN_NOTE = (" Mean averages linear power, counts zero returns, and is shown in dB. "
               "Mean of dB averages the plotted levels, so nulls pull it below the average power.")
 
@@ -503,7 +530,8 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
         power_summary = None
         if line is None:
             cut = self._cut()
-            x, y, label, x_label, y_label = cut.x, cut.db, cut.label, f"{cut.axis} ({cut.x_unit})", cut.level_unit
+            label, x_label, y_label = cut.label, f"{cut.axis} ({cut.x_unit})", cut.level_unit
+            x, y, places = _cut_to_measure(self._datasets[self.dataset_combo.currentIndex()][1], cut, self._maximum_gap())
             power_summary = linear_power_summary(cut, region=self._region())
             note_text = ("Native dataset cut. Mean and median use finite nonnegative linear power, including zero, in physical units. "
                          "Standard deviation, peak-to-peak, crossings, and peak drop describe the displayed dB trace.")
@@ -525,9 +553,7 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
             if getattr(line, "_grim_native_probe_unavailable", False):
                 note_text += " Native samples unavailable: these results describe only the displayed samples."
             else: note_text += " Measurements use native trace samples, including those omitted from the overview."
-        order = _trace_sort_order(x)
-        if order is not None:
-            x, y = x[order], y[order]
+            x, y, places = _trace_to_measure(line, x, y)
         result = measure_trace(x, y, region=self._region(), level=self.crossing_level.value(),
                                drop=self.peak_drop.value(), maximum_gap=self._maximum_gap(),
                                x_label=x_label, y_label=y_label)
@@ -535,7 +561,7 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
             note_text += _MEAN_NOTE
         if power_summary is not None:
             result["power_summary"] = power_summary
-        self._measurement = (x, y, result, line, order)
+        self._measurement = (x, y, result, line, places)
         figure, canvas, table, note = self._panels["measure"]
         if self._span is not None: self._span.disconnect_events()
         figure.clear(); ax = figure.add_subplot(111)
@@ -567,7 +593,8 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
                          ("Left / right crossing", f"{width['left']:.9g} / {width['right']:.9g}", x_label)))
         else: rows.append(("Peak-lobe width", "not defined", result.get("bandwidth_note", result.get("note", ""))))
         table.populate(rows); note.setText(note_text + " Crossings never bridge missing samples; interpolation is linear between adjacent samples.")
-        self._samples["measure"] = [(label, x, y, y_label)]
+        measured = np.isfinite(x)
+        self._samples["measure"] = [(label, x[measured], y[measured], y_label)]
         canvas.draw_idle()
 
     def _select_region(self, left, right):
@@ -579,7 +606,7 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
         self.analysis_errors["measure"].clear(); self.analysis_errors["measure"].hide()
         try:
             self._analyze_measure()
-            x, y, result, line, order = self._measurement
+            x, y, result, line, places = self._measurement
             if mode == "next":
                 peaks = sorted(result["peaks"], key=lambda entry: entry["x"])
                 if not peaks: raise ValueError("No interior local peaks in the selected finite region.")
@@ -591,7 +618,7 @@ class EngineeringAnalysisDialog(EngineeringAnalysisPresenter, QDialog):
             ax.annotate(f"{mode}: ({point['x']:.9g}, {point['y']:.9g})", (point["x"], point["y"]), xytext=(8, 8), textcoords="offset points")
             adder = getattr(self.owner, "_add_plot_marker", None)
             if line is not None and line.axes is not None and callable(adder):
-                adder(line, int(order[point["index"]]) if order is not None else point["index"])
+                adder(line, int(places[point["index"]]))
             note.setText(note.text() + f" Selected {mode}: x={point['x']:.9g}, value={point['y']:.9g}.")
             canvas.draw_idle()
         except (ValueError, KeyError) as exc:

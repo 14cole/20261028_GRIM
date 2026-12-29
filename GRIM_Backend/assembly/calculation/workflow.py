@@ -21,6 +21,7 @@ from GRIM_Backend.assembly.calculation.mirrored_placements import (
     ids_without_image,
     image_questions,
     mirrored_point_pattern,
+    shared_stretch,
     with_images,
 )
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
@@ -1269,8 +1270,8 @@ def _surface_distances_points_and_normals(
     points: 'np.ndarray',
     *,
     normal_hints: 'Optional[np.ndarray]' = None,
-) -> 'tuple[np.ndarray, np.ndarray, np.ndarray]':
-    """Query surface distance, registration, and normal.
+) -> 'tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]':
+    """Query surface distance, registration, normal and, of a mesh, the facet.
 
     TriangleSurface performs one nearest-facet query. Objects exposing distance and
     normal methods are queried through those methods.
@@ -1278,10 +1279,11 @@ def _surface_distances_points_and_normals(
 
     query = np.atleast_2d(np.asarray(points, dtype=float))
     if isinstance(surface, TriangleSurface):
-        distances, nearest_points, normals, _facet_indices = surface.nearest(
+        distances, nearest_points, normals, facets = surface.nearest(
             query, normal_hints=normal_hints
         )
     else:
+        facets = None
         distances = surface.distance(query)
         normals = surface.normal(query)
 
@@ -1291,6 +1293,7 @@ def _surface_distances_points_and_normals(
         np.asarray(distances, dtype=float),
         np.asarray(nearest_points, dtype=float),
         np.asarray(normals, dtype=float),
+        facets,
     )
 
 
@@ -1484,6 +1487,7 @@ def _line_shadow_origins(
     sample_counts,
     skin_points,
     skin_normals,
+    skin_triangles=None,
     *,
     fine_length_m,
     analytic_length_m,
@@ -1495,12 +1499,30 @@ def _line_shadow_origins(
     samples: first ``count + 1`` evenly spaced points per segment, then the
     ``count`` points midway between them. The physical phase keeps the authored
     coordinates; only the shadow rays start from the returned points.
+
+    The normals are those of the round skin. A look just above that skin can be just below the
+    flat triangle under the line, which would then hide its own line. So a piece also starts level
+    with the corners of the triangles under it, ``skin_triangles``, as a point does.
     """
 
     counts = np.asarray(sample_counts, dtype=int)
     closed_start = np.concatenate([[0], np.cumsum(counts + 1)])
     open_start = closed_start[-1] + np.concatenate([[0], np.cumsum(counts)])
     clearance = _SHADOW_CLEARANCE_WAVELENGTHS * wavelength_m
+
+    def above_corners(start, end, normals, parameters, triangles, breaks, highest, lowest):
+        """The heights of the pieces' starts, and how low they could be, with the corners cleared."""
+        most = highest + _EDGE_ON_SHADOW_RISE_WAVELENGTHS * wavelength_m
+        top, bottom = np.full(len(normals), -np.inf), np.full(len(normals), np.inf)
+        places = start + (end - start) * parameters[:, None]
+        for piece in (np.searchsorted(breaks, parameters + 1e-12, side="right") - 1,
+                      np.searchsorted(breaks, parameters - 1e-12, side="left") - 1):    # at a break: both
+            piece = np.clip(piece, 0, len(normals) - 1)
+            rise = np.einsum("ijk,ik->ij", triangles - places[:, None], normals[piece]).max(axis=1)
+            rise = np.minimum(rise, most[piece])
+            np.maximum.at(top, piece, rise)
+            np.minimum.at(bottom, piece, rise)
+        return np.maximum(highest, top), np.where(np.isfinite(bottom), np.maximum(lowest, bottom), lowest)
 
     def origins(maximum_length):
         _starts, _tangents, lengths, midpoints, normals, _frame = prepare_perimeter_frame(
@@ -1522,6 +1544,10 @@ def _line_shadow_origins(
                 skin_points[order], skin_normals[order],
                 np.linspace(0.0, 1.0, pieces + 1),
             )
+            if skin_triangles is not None:
+                highest[rows], lowest[rows] = above_corners(
+                    start, end, normals[rows], np.linspace(0.0, 1.0, 2 * count + 1), skin_triangles[order],
+                    np.linspace(0.0, 1.0, pieces + 1), highest[rows], lowest[rows])
             first += pieces
         if first != len(midpoints):
             raise RuntimeError("line shadow pieces do not match the solver pieces.")
@@ -1555,6 +1581,31 @@ def _row_place(coordinates, row):
 
     image = " (mirror image)" if "_mirror_of" in row else ""
     return f"{coordinates}:line {row['_csv_line']}{image}"
+
+
+def _refuse_shared_stretch(rows, responses, scale, limit_m):
+    """A response counts once along each stretch of the skin, whichever line it belongs to."""
+
+    found = shared_stretch(rows, responses, limit_m / scale)
+    if found:
+        line, other, length, place = found
+        row_of = {row["line_id"]: row for row in rows}
+        parts = [str(row_of[name]["dataset_id"]) for name in (line, other)]
+
+        def words(name, part):
+            if parts[0] == parts[1]:
+                return name
+            own = row_of[name].get("_mirror_of", name)          # a part with one line has it under its own name
+            return name.replace(own, _part_words(part), 1) if own.casefold() == part.casefold() else (
+                f"{name} of {_part_words(part)}")
+
+        at = ", ".join(f"{axis} {value:.4g}" for axis, value in zip("xyz", np.round(place * scale / 0.0254, 3) + 0.0))
+        mirrored = any("_mirror_of" in row_of[name] for name in (line, other))
+        lines = " and ".join(map(words, (line, other), parts))
+        raise ValueError(
+            f"{f'Line {line} overlaps itself' if line == other else f'Lines {lines} overlap'} for "
+            f"{length * scale / 0.0254:.3g} in near {at} in, so this stretch would count twice. Draw it "
+            f"{'once' if line == other else 'in one of them only'}{', or uncheck Mirror' if mirrored else ''}.")
 
 
 def prepare_line_placements(
@@ -1815,6 +1866,7 @@ def prepare_line_placements(
                 surface_distances,
                 nearest_points,
                 query_normals,
+                query_facets,
             ) = _surface_distances_points_and_normals(
                 surface, query_points, normal_hints=query_hints
             )
@@ -1872,6 +1924,7 @@ def prepare_line_placements(
                 validation_piece_counts,
                 nearest_points,
                 query_normals,
+                None if query_facets is None else surface.triangles[query_facets],
                 fine_length_m=maximum_solver_piece_m,
                 analytic_length_m=analytic_length,
                 wavelength_m=wavelength,
@@ -1888,7 +1941,7 @@ def prepare_line_placements(
             "max_piece_length_m": float(maximum_solver_piece_m),
             **({} if shadow_points is None else {
                 "shadow_points": shadow_points,
-                "edge_on_shadow_rise_m": _EDGE_ON_SHADOW_RISE_WAVELENGTHS * wavelength}),
+                "edge_on_shadow_rise_wavelengths": _EDGE_ON_SHADOW_RISE_WAVELENGTHS}),
         })
         records.append({
             "schema": LINE_PLACEMENT_SCHEMA,
@@ -1927,6 +1980,7 @@ def prepare_line_placements(
                 line_id
             ] = np.array(normal_cad, dtype=float, copy=True)
         start = end
+    _refuse_shared_stretch(rows, dataset_hashes, scale, limit)
     return placements, records
 
 
@@ -2043,6 +2097,7 @@ def prepare_point_placements(
                 str(dataset),
                 delta_sign=1.0,
                 assume_missing_cross_pol_zero=False,
+                notes=questions,
                 **({"stand_up": True} if dataset_id in standing_datasets else {}),
             )
         pattern = patterns[dataset_id]
@@ -2071,6 +2126,7 @@ def prepare_point_placements(
                 surface_distances,
                 nearest_points,
                 surface_normals,
+                _facets,
             ) = _surface_distances_points_and_normals(
                 surface, location[None, :], normal_hints=normal[None, :]
             )
@@ -2111,11 +2167,11 @@ def prepare_point_placements(
             )
         shadow_starts = {}
         if prepare_shadow_origins:
-            level = shadow_location + _EDGE_ON_SHADOW_RISE_WAVELENGTHS * wavelength * normal
-            level.setflags(write=False)
+            start = shadow_location
             if isinstance(surface, TriangleSurface):
-                shadow_location = _point_shadow_origin(surface, shadow_location, normal, wavelength)
-            shadow_starts = dict(shadow_location=shadow_location, edge_on_shadow_location=level)
+                start = _point_shadow_origin(surface, start, normal, wavelength)
+            shadow_starts = dict(shadow_location=start, edge_on_shadow_location=shadow_location,
+                                 edge_on_shadow_rise_wavelengths=_EDGE_ON_SHADOW_RISE_WAVELENGTHS)
         roll = unit_vector(to_axis_frame([
             row["roll_x"], row["roll_y"], row["roll_z"]
         ]), "roll reference")
@@ -2488,7 +2544,7 @@ def _validate_point_requested_support(
             frequencies, float(requested), rtol=0.0, atol=1.0e-6
         )):
             raise ValueError(
-                f"The response of {_part_words(dataset_id)} has no {requested:g} GHz, only "
+                f"The response of {_part_words(dataset_id)} has no {requested:.10g} GHz, only "
                 f"{', '.join(f'{value:g}' for value in frequencies[:8])}{', ...' if len(frequencies) > 8 else ''} "
                 "GHz. Solve it at the body's frequencies."
             )

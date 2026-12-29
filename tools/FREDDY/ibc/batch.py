@@ -166,7 +166,12 @@ def plan_ibc_thickness_batch(
     if max_files <= 0:
         raise ValueError("Maximum batch file count must be > 0.")
 
-    count = int((stop_value - start_value) // step_value) + 1
+    try:
+        count = int((stop_value - start_value) // step_value) + 1
+    except InvalidOperation:  # a whole number longer than decimal keeps
+        raise ValueError(
+            f"Thickness step is far too small for this range; the limit is {max_files} files."
+        ) from None
     if count > max_files:
         raise ValueError(
             f"Thickness sweep would create {count} files; the limit is {max_files}."

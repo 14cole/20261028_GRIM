@@ -6,7 +6,7 @@ import warnings
 
 import numpy as np
 
-from GRIM_Backend.datasets.metadata import canonical_time_convention
+from GRIM_Backend.datasets.metadata import TIME_CONVENTION_KEYS, named_time_signs
 
 
 RANGE_PHASE_METADATA_KEYS = (
@@ -45,44 +45,38 @@ def _declarations(dataset, keys):
 
 def declared_time_sign(dataset) -> str | None:
     """Resolve all supported time declarations, including conflicts in one value."""
-    signs = set()
-    for value in _declarations(dataset, ("time_convention", "phase_reference", "amplitude_convention")):
-        compact = value.casefold().replace("ω", "omega").replace("*", "")
-        compact = re.sub(r"\s+", "", compact).replace("−", "-").replace("–", "-")
-        if compact in {"+jwt", "-jwt"}:
-            signs.add(compact)
-        for sign in re.findall(r"exp\(([+-]?)j(?:omega|w)t\)", compact):
-            signs.add("-jwt" if sign == "-" else "+jwt")
+    signs = set().union(*map(named_time_signs, _declarations(dataset, TIME_CONVENTION_KEYS)))
     if len(signs) > 1:
         raise ValueError("dataset declares contradictory time conventions")
     return next(iter(signs), None)
+
+
+def recognized_time_sign(dataset) -> str | None:
+    """``declared_time_sign``, but a ``time_convention`` that names none is refused rather than guessed."""
+    sign = declared_time_sign(dataset)
+    for value in _declarations(dataset, ("time_convention",)):
+        if not metadata_is_unspecified(value) and not named_time_signs(value):
+            raise ValueError(f"unrecognized time_convention {value!r}")
+    return sign
 
 
 def conjugate_for_export(dataset, label) -> bool:
     """Whether samples are conjugated for a file that can only hold exp(+jwt).
 
     PTM and PIO have no field for the time convention, and what they hold is
-    read as exp(+jwt). A declared exp(-jwt) is honored, with a warning. An
-    unrecognized declaration is refused rather than guessed.
+    read as exp(+jwt). A declared exp(-jwt) is honored, with a warning, in every
+    field where ISAR reads it. An unrecognized or contradictory declaration is
+    refused rather than guessed.
     """
     writer = f"save_{label.lower()}"
-    evidence = dataset.inspect_scalar_metadata("time_convention")
-    if evidence.malformed_sources or evidence.conflicting:
-        raise ValueError(
-            f"{writer}: dataset time_convention metadata is "
-            f"{evidence.status}; {label} requires one exp(+jwt) or exp(-jwt) declaration")
-    declared = evidence.declarations[0] if evidence.declarations else None
-    if metadata_is_unspecified(declared):
-        return False
-    sign = canonical_time_convention(declared)
-    if sign == "+jwt":
-        return False
+    try:
+        sign = recognized_time_sign(dataset)
+    except ValueError as exc:
+        raise ValueError(f"{writer}: {exc}; {label} requires one exp(+jwt) or exp(-jwt) declaration") from exc
     if sign != "-jwt":
-        raise ValueError(
-            f"{writer}: unrecognized time_convention {declared!r}; {label} stores "
-            "exp(+jwt) I/Q and cannot record another convention")
+        return False
     warnings.warn(
-        f"{writer}: dataset declares time_convention {declared!r}; {label} has no "
+        f"{writer}: dataset declares exp(-jwt); {label} has no "
         "time-convention field, so samples are conjugated to exp(+jwt) on write",
         UserWarning,
         stacklevel=3,

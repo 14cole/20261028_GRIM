@@ -16,8 +16,8 @@ from matplotlib.widgets import SpanSelector
 from GRIM_Backend.plotting.engineering_tools import finite_runs, measure_trace, linear_power_summary
 from GRIM_Backend.plotting.modes.common import NativeSamples, axis_unit, decimate_line, singleton_line_markers
 from GRIM_Backend.ui.engineering_analysis import (
-    _MEAN_NOTE, EngineeringAnalysisDialog, ResultTable, _number, _statistic_rows, _trace_sort_order,
-    _with_run_breaks, _x_axis_label,
+    _MEAN_NOTE, EngineeringAnalysisDialog, ResultTable, _cut_to_measure, _number, _statistic_rows,
+    _trace_to_measure, _with_run_breaks, _x_axis_label,
 )
 from GRIM_Backend.ui.iq_analysis import IQControls, render_iq, prepare_iq
 from GRIM_Backend.execution.plot_jobs import PlotJobRunner
@@ -869,6 +869,10 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         try:
             start = getattr(self.owner, "_start_plot_render", None)
             if callable(start): start()
+            # The click was before the analysis, which can take a while. The curves have the names of then.
+            names = getattr(self.figure, "_grim_chosen_names", {})
+            names.update((id(mark[2]()), mark[1]) for item in (cut, prepared.get('reference'))
+                         if (mark := getattr(item, "mark", ())))
             if not held:
                 release = getattr(self.owner, "_release_native_plot_samples", None)
                 if callable(release): release()
@@ -1017,12 +1021,13 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         power_summary = None
         if source is None:
             cut = self._cut()
-            x, y, label = cut.x.copy(), cut.db.copy(), cut.label
-            x_label, y_label = f"{cut.axis} ({cut.x_unit})", cut.level_unit
+            dataset = self._datasets[self.dataset_combo.currentIndex()][1]
+            x, y, places = _cut_to_measure(dataset, cut, self._maximum_gap())
+            label, x_label, y_label = cut.label, f"{cut.axis} ({cut.x_unit})", cut.level_unit
             power_summary = linear_power_summary(cut, region=self._region())
             note_text = ("Native dataset cut. Mean and median use finite nonnegative linear power, including zero, in physical units. "
                          "Standard deviation, peak-to-peak, crossings, and peak drop describe the displayed dB trace.")
-            cut_key = (id(self._datasets[self.dataset_combo.currentIndex()][1]), cut.axis,
+            cut_key = (id(dataset), cut.axis,
                        tuple(combo.currentData() for combo in self.fixed.values()),
                        self._selected_sweep_indices(), self._maximum_gap())
             note_text += " " + cut.notes[-1]
@@ -1047,9 +1052,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             note_text += ("Native samples unavailable; results use displayed samples." if
                           getattr(line, "_grim_native_probe_unavailable", False) else
                           "Measurements use native samples, including samples omitted from the overview.")
-        order = _trace_sort_order(x)
-        if order is not None:
-            x, y = x[order], y[order]
+            x, y, places = _trace_to_measure(line, x, y)
         result = measure_trace(x, y, region=self._region(), level=self.crossing_level.value(),
                                drop=self.peak_drop.value(), maximum_gap=self._maximum_gap(),
                                x_label=x_label, y_label=y_label)
@@ -1080,7 +1083,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 self.figure._grim_independent_x = False
                 self.figure._grim_engineering_signature = None
                 self._display_serial = 0
-                line = self._display_line(ax, x, y, label=label)
+                line = self._display_line(ax, x, y, label=label, split_gaps=False)     # It has its gaps.
                 self._native_cut_line = line
                 if line is not None: line._grim_native_cut_key = cut_key
                 ax.set(xlabel=x_label, ylabel=y_label, title=label)
@@ -1096,7 +1099,6 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
                 self._rendering = False
         else:
             ax = line.axes
-        if source is None: order = None  # The native-cut line was created in sorted order.
         limits = (ax.get_xlim(), ax.get_ylim())
         coord = np.deg2rad if ax.name == "polar" else lambda value: value
         self._overlays.append(ax.axhline(self.crossing_level.value(), color="0.5", linestyle=":", label="_measurement_level"))
@@ -1109,7 +1111,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             self._span = _RegionSelector(self, ax, lambda left, right: self._select_region(
                 *np.rad2deg([left, right]) if ax.name == "polar" else (left, right)),
                 "horizontal", useblit=False, props={"alpha": .18, "facecolor": "#2a9d8f"}, interactive=True)
-        self._measurement = (x, y, result, line, order)
+        self._measurement = (x, y, result, line, places)
         rows = [("Source", label, f"{x_label}; {y_label}"),
                 ("Region", str(self._region()) if self._region() else "Full trace", x_label),
                 ("Finite displayed / selected samples" if power_summary is not None else "Finite / selected samples",
@@ -1134,7 +1136,8 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             rows.append(("Peak-lobe width", "not defined", result.get("bandwidth_note", result.get("note", ""))))
         self._panels["measure"][2].populate(rows)
         self._panels["measure"][3].setText(note_text + " Crossings use linear interpolation between adjacent finite samples.")
-        self._samples["measure"] = [(label, x, y, y_label)]
+        measured = np.isfinite(x)
+        self._samples["measure"] = [(label, x[measured], y[measured], y_label)]
         peak = result.get("peak")
         summary = (f"{power_summary['valid_count']} power samples" if power_summary is not None
                    else f"{result['finite_count']} samples")
@@ -1162,7 +1165,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
         if self.owner.plot_figure is not self.figure or self.active_key != "measure": return
         try:
             self._analyze_measure()
-            x, y, result, line, order = self._measurement
+            x, y, result, line, places = self._measurement
             if mode == "next":
                 peaks = sorted(result["peaks"], key=lambda point: point["x"])
                 if not peaks: raise ValueError("No interior local peaks in the selected region.")
@@ -1173,7 +1176,7 @@ class InlineEngineeringAnalysis(EngineeringAnalysisPresenter, QWidget):
             if point is None: raise ValueError("No finite samples in the selected region.")
             adder = getattr(self.owner, "_add_plot_marker", None)
             if callable(adder):
-                adder(line, int(order[point["index"]]) if order is not None else point["index"])
+                adder(line, int(places[point["index"]]))
             else:
                 ax = line.axes; value = np.deg2rad(point["x"]) if ax.name == "polar" else point["x"]
                 self._overlays += ax.plot([value], [point["y"]], "D", color="#e76f51")

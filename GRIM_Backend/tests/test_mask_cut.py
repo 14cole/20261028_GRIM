@@ -14,7 +14,7 @@ from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
 from GRIM_Backend.isar.mask_operator import PolarFit
 from GRIM_Backend.isar.masking import _cut_results, image_from_band, support_note
 from GRIM_Backend.isar.source_frame import VEHICLE_FRAME
-from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_share
+from GRIM_Backend.isar.support import image_outline, is_supported, sampling_limits, supported_share
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.plotting.requests import PlotCancelled
 from GRIM_Backend.tests.test_isar_formation import dataset, direct_sum, field
@@ -81,7 +81,7 @@ class Fit(unittest.TestCase):
                                      for f in np.linspace(frequency[0], frequency[-1], 41)], axis=0) / 181
             with self.subTest(sector=np.ptp(azimuth)):
                 np.testing.assert_allclose(share, expected, atol=0.06)
-                inside = is_supported(0.999 * x, 0.999 * y, limits, np.ptp(azimuth))
+                inside = is_supported(0.999 * x, 0.999 * y, image_outline(azimuth, frequency, 20.0))
                 np.testing.assert_allclose(supported_share(0.999 * x, 0.999 * y, azimuth, frequency, 20.0)[inside], 1.0)
                 fit = PolarFit(azimuth, frequency, 20.0)
                 self.assertEqual((fit.weights.min(), fit.weights.max()), (np.float32(mask_operator._LEAST_WEIGHT), 1.0))
@@ -174,6 +174,19 @@ class Cuts(unittest.TestCase):
                             # The band of the circle is narrow for so small a mask, with even steps, too.
                             self.assertLess(db(result - wanted), -18.0 if name == "full circle" else -20.0)
 
+    def test_two_looks_close_together_do_not_make_the_fit_larger(self):
+        """Sweeps that meet at 20 and 20.001 degrees once needed gigabytes: the fit followed that step."""
+        half = np.arange(0.0, 20.1, 0.5)
+        even = PolarFit(np.arange(-20.0, 20.6, 0.5), FREQUENCY).grid_shape
+        for gap in (0.001, 0.01, 0.1):
+            with self.subTest(gap=gap):
+                joined = np.r_[half - 20.0, half + gap]
+                np.testing.assert_allclose(PolarFit(joined, FREQUENCY).grid_shape, even, rtol=0.03)
+                self.check(joined)
+        frequency = np.r_[np.linspace(8.0e9, 10.0e9, 31), np.linspace(10.0001e9, 12.0e9, 31)]
+        np.testing.assert_allclose(PolarFit(half, frequency).grid_shape,
+                                   PolarFit(half, np.linspace(8.0e9, 12.0e9, 62)).grid_shape, rtol=0.05)
+
     @staticmethod
     def by_step(azimuth, looks):
         """The ``looks`` with small steps to the next one, and those with large ones."""
@@ -213,6 +226,22 @@ class Cuts(unittest.TestCase):
                     self.assertLess(db((include - field(azimuth, frequency, (near,)))[middle]), -20.0)
                     self.assertLess(db((exclude - field(azimuth, frequency, (far,)))[middle]), -20.0)
 
+    def test_a_mask_over_the_whole_image_leaves_out_what_lies_beyond_it(self):
+        """Every sample once passed on unchanged, so that Include held a target that the image doesn't show."""
+        azimuth, frequency = np.linspace(-5.0, 5.0, 81), np.linspace(9.0e9, 11.0e9, 101)
+        near, far, half = (0.1, 0.1, 1.0), (1.0, 0.6, 1.0), 0.61
+        square = half * np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]])
+        grid, middle = dataset(azimuth, frequency, (near, far)), np.s_[16:-16, 20:-20]
+        source = image(grid, scene_half_extent_m=(0.6, 0.6))
+        self.assertLess(max(source.x[-1], source.y[-1]), half)
+        self.assertEqual(support_note(source, square), "")
+        for (_image, radar), target in zip(_cut_results(source, square, name="cut"), (near, far)):
+            self.assertLess(db((radar.rcs[:, 0, :, 0] - field(azimuth, frequency, (target,)))[middle]), -18.0)
+        # One that covers all that the samples can tell apart has nothing to leave out.
+        (_image, include), (_image, exclude) = _cut_results(source, 100.0 * square, name="cut")
+        np.testing.assert_array_equal(include.rcs, grid.rcs)
+        self.assertFalse(np.any(exclude.rcs))
+
     def test_missing_samples_stay_missing(self):
         azimuth = np.linspace(-5.0, 5.0, 51)
         samples = field(azimuth, FREQUENCY, (INSIDE, OUTSIDE))
@@ -230,6 +259,24 @@ class Cuts(unittest.TestCase):
                 cut(grid)
         with self.assertRaises(PlotCancelled):
             cut(grid, cancel=lambda: True)
+
+
+class RoundedPositions(unittest.TestCase):
+    def test_a_cut_is_as_good_as_in_the_exact_file_and_keeps_the_stored_axes(self):
+        azimuth, frequency = 0.15 * np.arange(-40, 41), 9.5e9 + 25.0e6 * np.arange(41)
+        point = (0.55, 0.0, 1.0)
+        samples = field(azimuth, frequency, (point,))
+        around, inner = [(0.3, -0.3), (0.8, -0.3), (0.8, 0.3), (0.3, 0.3)], np.s_[8:-8, 8:-8]
+        left = {}
+        for name, axes in (("exact", (azimuth, frequency)),
+                           ("rounded", (np.round(azimuth, 1), np.round(frequency / 1.0e9, 2) * 1.0e9))):
+            results = _cut_results(image(dataset(*axes, samples=samples)), around, name="cut")
+            for _image, radar in results:
+                np.testing.assert_array_equal(radar.azimuths, axes[0])
+                np.testing.assert_array_equal(radar.frequencies, axes[1])
+            left[name] = db(results[1][1].rcs[:, 0, :, 0][inner])
+        self.assertLess(left["exact"], -20.0)
+        self.assertAlmostEqual(left["rounded"], left["exact"], delta=1.0)
 
 
 class OnComposite(unittest.TestCase):

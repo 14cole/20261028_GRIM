@@ -3,9 +3,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
+
 from .inverse_performance import band_performance, response_curve, search_progress
 from .plot import style_legend
-from .ui_options import INVERSE_SCORE_YIELD
+from .ui_options import INVERSE_SCORE_YIELD, SETUP_CHANGED
 
 
 class InverseResultsMixin:
@@ -60,6 +62,9 @@ class InverseResultsMixin:
         layout.setContentsMargins(10, 6, 10, 6)
         layout.setSpacing(5)
 
+        self.inv_notice = QLabel(SETUP_CHANGED)
+        self.inv_notice.hide()
+        layout.addWidget(self.inv_notice)
         self.inv_result_status = QLabel()  # shown for a stopped run only
         self.inv_result_status.hide()
         layout.addWidget(self.inv_result_status)
@@ -193,7 +198,7 @@ class InverseResultsMixin:
         yield_mode = self.inverse_result_metadata.get('score_mode') == INVERSE_SCORE_YIELD
         table.horizontalHeaderItem(2).setText('Failure (%)' if yield_mode else 'Gap (dB)' if requirement is not None else 'Score (dB)')
         table.setColumnHidden(8, requirement is None or yield_mode)
-        percentile = self._current_inverse_percentile() if self.inv_curve_mode.currentIndex() else 100.
+        percentile = self._current_inverse_percentile() if self.inv_curve_mode.currentIndex() else None
         self._inverse_curves, self._inverse_metrics = [], []
         continuous = self.inverse_result_metadata.get('band_sweep', False)
         available = len(self.inverse_plot_samples) == len(self.inverse_candidates) and bool(self.inverse_plot_freqs)
@@ -201,7 +206,8 @@ class InverseResultsMixin:
             curve = metric = None
             if available:
                 try:
-                    curve = response_curve(self.inverse_plot_samples[index], percentile)
+                    curve = (response_curve(self.inverse_plot_samples[index], percentile) if percentile is not None
+                             else self._worst_inverse_curve(index))
                     metric = band_performance(self.inverse_plot_freqs, curve, self.inv_target_db.value(), continuous=continuous)
                 except ValueError:
                     curve = None
@@ -247,6 +253,17 @@ class InverseResultsMixin:
         del blocker
         self._update_inverse_plot()
 
+    def _worst_inverse_reflection(self, index, cases):
+        """Highest reflection by frequency and angle: the search of the tolerances, where there is one."""
+        searched = self.inverse_result_metadata.get('worst_reflection')
+        sampled = cases.max(axis=1)
+        return np.maximum(sampled, searched[index]) if searched else sampled
+
+    def _worst_inverse_curve(self, index):
+        curve = np.array(response_curve(self.inverse_plot_samples[index]))
+        searched = self.inverse_result_metadata.get('worst_reflection')
+        return (np.maximum(curve, searched[index].max(axis=1)) if searched else curve).tolist()
+
     def _select_inverse_from_picker(self, index):
         if index >= 0:
             self.inv_results_list.setCurrentRow(index)
@@ -279,6 +296,7 @@ class InverseResultsMixin:
         from PySide6.QtCore import QSignalBlocker
         if not hasattr(self, 'inv_plot_view'):
             return
+        self._refresh_notice()
         view = self.inv_plot_view.currentIndex()
         is_history = view == 2
         self.inv_inspect_angle.setVisible(view == 4)
@@ -311,7 +329,8 @@ class InverseResultsMixin:
                 x = list(range(1, len(scores) + 1))
                 axis.scatter(x, scores, s=12, alpha=.3, color=colors['plot_line_freq'], label='Completed designs')
                 axis.plot(x, best, color=colors['plot_line_angle'], linewidth=2, label='Best so far')
-                axis.set_title(f'{len(scores):,} analyzed combinations')
+                axis.set_title(f'{len(scores):,} analyzed combinations'
+                               + ' · fixed tolerance cases' * bool(self.inverse_result_metadata.get('worst_reflection')))
                 axis.set_xlabel('Combination')
                 axis.set_ylabel('Modeled failure (%)' if yield_mode else 'Gap to the requirement (dB)' if requirement is not None else 'Score (dB)')
                 if requirement is not None and not yield_mode:
@@ -337,7 +356,6 @@ class InverseResultsMixin:
         self.inv_canvas.draw_idle()
 
     def _plot_inverse_cases(self, selected, view):
-        import numpy as np
         from .analysis_data import inverse_case_grid
         from .plot import data_range, show_grid_value_on_hover, style_colorbar
         angles = self.inverse_result_metadata.get('angles', [])
@@ -351,7 +369,7 @@ class InverseResultsMixin:
             if view == 3:
                 if len(angles) < 2 or len(frequencies) < 2:
                     raise ValueError('An angle map needs at least two frequencies and angles.\nUse Selected candidate tolerance for this run.')
-                grid = cases.max(axis=1)
+                grid = self._worst_inverse_reflection(selected, cases)
                 vmin, vmax = self.inv_color_scale.limits_for('pec_reflection_worst_db', 'PEC reflection (dB)', data_range(grid))
                 mesh = axis.pcolormesh(angles, frequencies, grid, shading='nearest', cmap='viridis', vmin=vmin, vmax=vmax)
                 show_grid_value_on_hover(axis, angles, frequencies, grid)
@@ -369,9 +387,10 @@ class InverseResultsMixin:
                 if nominal_index is None:
                     nominal_index = next(i for i, scale in enumerate(scales) if all(abs(v - 1) < 1e-12 for v in scale))
                 selected_cases = cases[:, :, angle_index]
-                axis.fill_between(frequencies, selected_cases.min(axis=1), selected_cases.max(axis=1), color=self._colors['plot_line_freq'], alpha=.2, label='Analyzed tolerance range')
+                worst = self._worst_inverse_reflection(selected, cases)[:, angle_index]
+                axis.fill_between(frequencies, selected_cases.min(axis=1), worst, color=self._colors['plot_line_freq'], alpha=.2, label='Analyzed tolerance range')
                 axis.plot(frequencies, selected_cases[:, nominal_index], color=self._colors['plot_line_freq'], lw=2, label='Nominal')
-                axis.plot(frequencies, selected_cases.max(axis=1), color=self._colors['plot_line_angle'], lw=1.5, label='Worst analyzed reflection')
+                axis.plot(frequencies, worst, color=self._colors['plot_line_angle'], lw=1.5, label='Worst analyzed reflection')
                 axis.axhline(self.inv_target_db.value(), color=self._colors['plot_text'], ls='--', linewidth=1)
                 axis.set(xlabel='Frequency (GHz)', ylabel='PEC reflection (dB)', title=f'Candidate #{selected + 1} · {angles[angle_index]:g}° · tolerance envelope')
                 axis.legend(fontsize=8)

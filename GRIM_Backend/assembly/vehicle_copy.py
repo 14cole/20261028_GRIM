@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+from contextlib import suppress
 from dataclasses import replace
 import os
 from pathlib import Path
@@ -57,6 +58,13 @@ def _copy(source, target):
         os.chmod(target, mode | stat.S_IWRITE)
 
 
+def _state(path):
+    """What tells a file from another one that takes its place under the same name."""
+
+    found = os.stat(path, follow_symlinks=False)
+    return found.st_dev, found.st_ino, found.st_size, found.st_mtime_ns
+
+
 def result_files(output):
     """The files of a result: itself, and that of its parts alone if that is from the same build."""
 
@@ -83,8 +91,31 @@ def copy_with_files(values, folder, name, *, result=()):
     folder = Path(folder)
     if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
         raise ValueError(f"{folder.name} exists already. Give the new folder another name.")
-    there_before = folder.exists()
-    folder.mkdir(exist_ok=True)
+    folders, copies = [], {}            # what is taken away again if the copy fails
+
+    def make(place):
+        folders.extend(reversed([each for each in (place, *place.parents) if not each.exists()]))
+        place.mkdir(parents=True, exist_ok=True)
+
+    def new(target):
+        """Refuse a name that another program has used in the meantime."""
+        if os.path.lexists(target):
+            raise ValueError(f"{target.name} is in {folder.name} already. Give the new folder another name.")
+
+    def copy(source, target):
+        new(target)
+        with writing(target), open(target, "xb"):       # it is made here or not at all
+            copies[target] = _state(target)[:2]
+        try:
+            _copy(source, target)
+        finally:
+            with suppress(OSError):
+                if (state := _state(target))[:2] == copies[target]:
+                    copies[target] = state
+
+    if not folder.exists():
+        folder.mkdir()
+        folders.append(folder)
     vehicle = folder / (name + FEATURE_RECIPE_SUFFIX)
     places, used = {(): folder / LOOSE}, {folder: {
         Path(path).name.casefold() for path in (*result, *saved_files(vehicle).values())}}
@@ -103,9 +134,9 @@ def copy_with_files(values, folder, name, *, result=()):
             if not is_there(source):
                 missing.append(source.name)
                 continue
-            place.mkdir(parents=True, exist_ok=True)
+            make(place)
             target = place / _free(source.name, used.setdefault(place, set()), source.suffix)
-            _copy(source, target)
+            copy(source, target)
             copied[_path_key(source)] = str(target)
 
     try:
@@ -114,14 +145,20 @@ def copy_with_files(values, folder, name, *, result=()):
             take(files, places[values.folders.of(part)])
         output = values.output_grim and _normalized_grim_output_path(values.output_grim, base_dir=values.base_dir)
         for path in result:
-            _copy(path, folder / Path(path).name)
+            copy(path, folder / Path(path).name)
+        for path in saved_files(vehicle).values():
+            new(path)
         placed = with_other_paths(values, lambda path: copied.get(
             _path_key(_resolved_user_path(path, base_dir=values.base_dir)), path) if path else path)
         saved = save_vehicle(replace(placed, output_grim=str(folder / output.name) if output else ""),
                              vehicle, built=bool(result), to_keep=True)
     except BaseException:
-        shutil.rmtree(folder, ignore_errors=True)
-        if there_before:
-            folder.mkdir(exist_ok=True)
+        for path, state in copies.items():
+            with suppress(OSError):
+                if _state(path) == state:               # else another program has put its own there
+                    path.unlink()
+        for path in reversed(folders):                  # one stays if something else is in it by now
+            with suppress(OSError):
+                path.rmdir()
         raise
     return saved, list(dict.fromkeys(missing))

@@ -7,6 +7,7 @@ from scipy.optimize import brentq, minimize_scalar
 
 from .compute import (ETA0, build_uncertainty_scales, compute_stack_impedance_many,
                       describe_uncertainty_sampling)
+from .worst_case import Scattering, SharedBox, highest
 
 # Per frequency, across all axes. Only scalar-frequency responses are retained
 # during refinement, so storage does not grow as cases * sweep length.
@@ -19,8 +20,9 @@ def impedance_envelope(frequencies, layers, backing, config, nominal=None):
     Susceptance zero crossings locate narrow impedance poles even when none
     of the seed samples hits their peak. Real/imaginary impedance and
     reflection extrema are then searched on each side. Ordinary sampled
-    extrema are refined too. Other axes stay nominal: coupled interior
-    extrema and unbracketed oscillations remain outside this estimate.
+    extrema are refined too, with the other axes nominal. The highest
+    reflection is then searched with all axes free. Other coupled extrema
+    and unbracketed oscillations remain outside this estimate.
     """
     frequencies = list(frequencies)
     seeds = build_uncertainty_scales(config)
@@ -131,10 +133,19 @@ def impedance_envelope(frequencies, layers, backing, config, nominal=None):
             exhausted += 1
         extra += calls
 
+    box = SharedBox(frequencies, layers, config)
+    metric = 'metal_loss_db' if backing == 'pec' else 'air_loss_db'
+    _worst, positions = highest(Scattering(frequencies, [0.0], 'te', box, metric),
+                                range(len(frequencies)), box.starts)
+    worst = metrics(compute_stack_impedance_many(frequencies, layers, backing, *box.scales(positions).T))
+    np.minimum(low, worst, out=low)
+    np.maximum(high, worst, out=high)
+
     note = (describe_uncertainty_sampling(config) +
             f' Impedance refinement added {extra} scalar-frequency evaluations around '
-            'axis extrema and susceptance zero crossings; other scales remain nominal. '
-            'Narrow unbracketed resonances and coupled interior extrema may still be missed.')
+            'axis extrema and susceptance zero crossings; other scales remain nominal there. '
+            'Narrow unbracketed resonances and coupled extrema of resistance, reactance and '
+            'low reflection may still be missed.')
     if exhausted or unfinished:
         note += (f' Refinement incomplete: {exhausted} frequency points reached the '
                  f'{MAX_REFINEMENT_EVALUATIONS}-evaluation limit; {unfinished} extrema searches did not converge.')

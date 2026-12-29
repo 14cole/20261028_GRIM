@@ -14,6 +14,7 @@ import numpy as np
 
 from GRIM_Backend.plotting.modes import common
 from GRIM_Backend.isar.comparison import comparison_issues, comparison_notes
+from GRIM_Backend.datasets import periodic_azimuth
 from GRIM_Backend.datasets.result_storage import allocate_result, operation_result_storage, result_blocks
 from GRIM_Backend.datasets.constants import C0
 
@@ -112,12 +113,21 @@ class _ImageLease:
         self.close()
 
 
+def samples_in_mean(dataset, axis, indices) -> int:
+    """How many of the selected samples ``heatmap_plane`` averages: a direction stored twice counts once."""
+    if axis != "azimuth":
+        return len(indices)
+    azimuths = np.asarray(dataset.azimuths, float)[np.asarray(indices, int)]
+    return len(periodic_azimuth.distinct_directions(azimuths, periodic_azimuth.azimuth_period(dataset)))
+
+
 def heatmap_plane(dataset, indices, x_axis, y_axis, *, remaining_index=None, phase=False):
     """Selected X-by-Y plane, or mean-power/circular-mean over the third axis.
 
     ``indices`` is in azimuth/elevation/frequency/polarization order. The
     polarization must be a singleton. Phase averaging uses unit phasors and
-    returns a complex unit value; magnitude averaging is in linear power.
+    returns a complex unit value; magnitude averaging is in linear power. A
+    direction stored twice, such as 0 and 360 degrees, counts once.
     """
     if x_axis not in AXES or y_axis not in AXES or x_axis == y_axis:
         raise ValueError("Choose two different waterfall axes")
@@ -129,10 +139,13 @@ def heatmap_plane(dataset, indices, x_axis, y_axis, *, remaining_index=None, pha
     selection = np.ix_(*selected)
     data = dataset.rcs_slice(selection)[..., 0] if phase else dataset.power[selection][..., 0]
     if phase:
-        finite = np.isfinite(data) & (np.abs(data)>0)
-        data = np.where(finite, np.exp(1j * np.angle(data)), np.nan + 1j * np.nan)
+        data = np.where(np.isfinite(data) & (np.abs(data)>0), np.exp(1j * np.angle(data)), np.nan + 1j * np.nan)
     else:
-        finite = np.isfinite(data) & (data >= 0)
+        data = np.where(np.isfinite(data) & (data >= 0), data, np.nan)
+    if remaining == "azimuth" and len(selected[0]) > 1:
+        data = periodic_azimuth.count_once(data, np.asarray(dataset.azimuths, float)[selected[0]],
+                                           periodic_azimuth.azimuth_period(dataset))
+    finite = np.isfinite(data)
     count = finite.sum(axis=axis_index)
     total = np.where(finite, data, 0).sum(axis=axis_index)
     with np.errstate(invalid="ignore", divide="ignore"):

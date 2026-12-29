@@ -71,8 +71,13 @@ or plots. File and View actions remain in the menu bar.
 
 **Compute** in Impedance and Off Angle only plots. **Export IBC CSV…** or
 **Export angle CSV…** above the plot writes the displayed run to a file. IBC Batch
-is itself an export and writes its files at once. Results shows **Setup changed
-since this run** when the layers or settings no longer match the displayed run.
+is itself an export and writes its files at once.
+
+Results show **Setup changed since this run** when the layers, the settings or the
+contents of a material file are no longer those they were computed with. The line
+goes away with a new run or when the change is undone. It is checked when a page,
+FREDDY's tab in GRIM or the window is opened again. Material Mix empties its results after a change on its
+page, so there the line stands for a changed material file.
 
 Rarely needed settings are under **Advanced**, which is closed at first: tolerance
 cases in Impedance and Off Angle, added frequency rows in Impedance and IBC Batch,
@@ -245,11 +250,12 @@ with a larger relative error from saved data. It does not include thickness
 error: 1% in thickness changes ε·μ by about 2%.
 
 A sample thicker than a half wave has several possible phase branches. FREDDY
-picks the one whose phase delay and group delay agree, and says when another
-branch fits almost as well. Enter the branch yourself in that case, or measure a
-thinner sample. With a strong resonance inside the band a wrong branch can win
-without that note: compare two thicknesses. The frequency step must be fine enough that the phase changes by
-less than 180° between rows.
+picks the one whose phase delay and group delay agree best, and prefers branches
+with μ near 1 and without gain. It says when another branch fits almost as well.
+Enter the branch yourself in that case, or measure a thinner sample. With a
+strong magnetic resonance in or near the band a wrong branch can win without
+that note: compare two thicknesses. The frequency step must be fine enough that
+the phase changes by less than 180° between rows.
 
 Results use `e^(+jωt)`, like Touchstone files. FREDDY notes when the phase
 through the sample rises with frequency. That is correct near a strong resonance,
@@ -335,19 +341,45 @@ With **Tolerance cases** on, exporting also writes the envelope estimates to a
 separate `_uncertainty.csv` analysis file so the nominal file remains directly
 readable by GHOST. The seed envelope is the min/max over sampled tolerance cases:
 the corners of the ±δ thickness/ε/μ box plus 9 evenly spaced points along each
-scale axis across `[-δ, +δ]` (the other two scales nominal). Impedance exports and
+scale axis across `[-δ, +δ]` (the other two scales nominal). From the most promising
+of these and of points along the box diagonals, a search then moves all three scales
+together toward the highest reflection at each frequency. Impedance exports and
 plots additionally refine sampled axis extrema and susceptance zero crossings at
 each frequency. This catches narrow impedance resonances between seed points;
 resistance, reactance and reflection extrema are searched on both sides. If the
 tolerance range includes an infinite impedance, no bounds exist: the nominal file
 is still written and a message gives the reason. Refinement is capped at 1,024
 additional evaluations per frequency; the report identifies incomplete searches.
-One scale per axis applies to all layers together (fully correlated). Off-axis
-interior extrema and unbracketed resonances can still be missed: these are sampled
+One scale per axis applies to all layers together (fully correlated). The lowest
+reflection and the resistance and reactance bounds are searched along the axes only,
+and the search for the highest reflection can stop at a lower peak: these are
 estimates, not certified worst-case bounds. Leading `#` lines in the sidecar state
-the seed count, refinement work and limitations. The fixed seed case set (without
-impedance-specific adaptive refinement) drives Off Angle tolerance envelopes and
-the Inverse Design and Material Mix worst/average tolerance scores.
+the seed count, refinement work and limitations.
+
+The same search raises the highest reflection wherever FREDDY judges tolerances:
+
+- **Off Angle:** the bounds of every metric include the stack with the highest PEC
+  reflection and the one with the highest air-backed reflection at each angle and
+  frequency. A run with tolerances takes three to four times as long as the fixed
+  cases alone.
+- **Inverse Design:** the whole grid is ranked by the fixed cases. For the peak
+  objectives (whole band and per-layer worst gap) the best designs are then searched in
+  that order until no other can enter the list, at most 200 of them (**Run details** says
+  when that limit was reached). The gaps of the listed candidates include the search.
+  So do their worst curves and maps for every objective except yield. Mean and yield
+  scores are not searched.
+- **Material Mix:** the listed recipes are searched for the worst value of the chosen
+  metric.
+- **Verify candidates:** each level searches from its cases at every frequency and angle.
+  The result is the highest reflection of all levels.
+
+The search only reports values that a stack inside the tolerances reaches, so it never
+overstates. In 4,800 random stacks (±10% thickness, ±5% ε and μ), compared with a grid of
+2,025 cases and climbs from its highest, the fixed cases missed up to 1.6 dB, and more
+than 0.3 dB in 2.6% of the stacks; the search missed at most 0.15 dB there, and 0.4 dB in
+larger tests. Narrow resonances can hide far more: a stack that the fixed cases show at
+−11 dB reaches −0.5 dB inside its tolerances. With more than eight per-layer tolerances
+the fixed cases missed up to 4.6 dB in thick stacks and the search up to 1.6 dB.
 
 Free-space (air) backed exports are planar analysis results, not one-sided
 IBCs. They are written with a leading `#` note and the distinct header
@@ -572,10 +604,10 @@ These are display metrics for retained candidates; the search continues to
 rank its captured objective. Increase **Keep best** to review more
 alternatives and use a finer frequency sweep to verify narrow features.
 
-Analysis history shows every completed combination and the running best score,
-including work preserved by Resume. A complete run finds the best selected
-objective on the specified finite grid, not between grid values or under
-untested conditions. A partial run is explicitly incomplete.
+Analysis history shows every completed combination and the running best score at the
+fixed tolerance cases, including work preserved by Resume. A complete run finds the
+best selected objective on the specified finite grid, not between grid values or
+under untested conditions. A partial run is explicitly incomplete.
 
 New workspaces default to **Whole-band PEC reflection requirement (worst point)**.
 For a requirement over the full requested region, select this Score and enter **Reflection Target
@@ -596,8 +628,9 @@ Two **Per-layer tolerances** objectives use the bounds entered through **Inverse
 - **Worst sampled reflection gap** checks nominal, individual parameter ends,
   all box corners for up to eight parameters (the two all-low/all-high corners
   otherwise), and joint Sobol interior samples. It minimizes the worst sampled
-  reflection minus the limit. These rectangular support probes ignore group and
-  distribution restrictions; they are conservative scenarios, not certified bounds.
+  reflection minus the limit, then searches the best designs from the highest of these.
+  These rectangular support probes ignore group and distribution restrictions; they are
+  conservative scenarios, not certified bounds.
 - **Modeled failure fraction (%)** minimizes the percentage of statistical
   trials missing the limit at any sampled frequency, angle or polarization.
   It uses the entered bounded distributions and groups. All designs share the
@@ -628,7 +661,7 @@ The comparison table sorts by verified worst margin or modeled yield. It shows
 the final refinement change, repeat range and sampling standard error. A
 "sampled stable" result requires two successive changes of at most 0.05 dB;
 this is evidence of numerical stability, never a continuous guarantee. The
-details identify the worst sampled frequency, angle and polarization.
+details identify the worst frequency, angle and polarization, and the tolerances there.
 **Export verification JSON** saves the designs, bounds, seeds, refinement history,
 worst condition and provenance. Stop discards incomplete verification and keeps
 the previous captured report. Settings persist in projects; verification results
@@ -746,8 +779,8 @@ candidate's requirement gap is evaluated at every requested frequency/angle
 point: for an upper limit the gap is `max(value) - target`, and for a lower
 limit it is `target - min(value)`. A gap at or below zero passes. When material
 or thickness uncertainty is enabled, the results separately report the worst
-uncertainty-case gap (box corners plus per-axis samples, as described under
-the impedance uncertainty report); this is the pass/fail value even if
+gap inside the tolerances (box corners, per-axis samples and the search described
+under the impedance uncertainty report); this is the pass/fail value even if
 average-case scoring was selected for ranking.
 
 The predicted or optimized effective properties still depend on the selected

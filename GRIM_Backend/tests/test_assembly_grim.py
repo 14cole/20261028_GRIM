@@ -64,7 +64,7 @@ try:
         BODY, WHOLE, ResponseComparison, range_statistics, told_apart, within_angles,
     )
     from GRIM_Backend.assembly.values import FeatureAssemblyValues, in_words
-    from GRIM_Backend.assembly.vehicle_copy import copy_with_files, on_disk
+    from GRIM_Backend.assembly.vehicle_copy import _copy, copy_with_files, on_disk
     from GRIM_Backend.datasets.grid import RcsGrid
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
@@ -580,6 +580,44 @@ class SavedVehicles(BuildFiles):
                 self.assertRaisesRegex(OSError, "No space"):
             copy_with_files(twice, self.dir / "third", "study")
         self.assertFalse((self.dir / "third").exists())
+        # What another program puts there in the meantime is not the copy's to remove or to write over.
+        for before in (False, True):
+            folder = self.dir / f"shared {before}"
+            if before:
+                folder.mkdir()
+
+            def meanwhile(*_args, **_options):
+                (folder / "Body" / "other.txt").write_text("other")
+                raise OSError("No space")
+
+            with mock.patch("GRIM_Backend.assembly.vehicle_copy.save_vehicle", side_effect=meanwhile), \
+                    self.assertRaisesRegex(OSError, "No space"):
+                copy_with_files(twice, folder, "study")
+            self.assertEqual(listed(folder), {"Body/other.txt"})
+        with mock.patch("GRIM_Backend.assembly.vehicle_copy.is_there", side_effect=lambda path: (
+                (self.dir / "late" / "Body").mkdir(exist_ok=True),
+                (self.dir / "late" / "Body" / "rocket.grim").write_text("other"))[1] > 0), \
+                self.assertRaisesRegex(ValueError, "rocket.grim is in late already. Give the new folder another name."):
+            copy_with_files(twice, self.dir / "late", "study")
+        self.assertEqual((self.dir / "late" / "Body" / "rocket.grim").read_text(), "other")
+        # That also holds for the file of the vehicle, and for one that takes the place of a copy.
+        for vehicle in (True, False):
+            folder = self.dir / f"other {vehicle}"
+            place = folder / ("study.assembly.json" if vehicle else "Body/rocket.grim")
+
+            def and_then(source, target):
+                _copy(source, target)
+                if target.suffix == ".stl":
+                    (folder / "new.txt").write_text("other")
+                    os.replace(folder / "new.txt", place)
+                    if not vehicle:
+                        raise OSError("No space")
+
+            with mock.patch("GRIM_Backend.assembly.vehicle_copy._copy", and_then), self.assertRaisesRegex(
+                    *(ValueError, "study.assembly.json is in other True already") if vehicle else (OSError, "No space")):
+                copy_with_files(twice, folder, "study")
+            self.assertEqual(listed(folder), {place.relative_to(folder).as_posix()})
+            self.assertEqual(place.read_text(), "other")
 
     def test_folders_get_names_that_windows_allows(self):
         for name, now in (("Size 1/4", "Size 1-4"), ("Upper lines", "Upper lines"), ("con", "con_"), ("LPT1.x", "LPT1_.x"),
@@ -2019,7 +2057,7 @@ class PanelGuidance(BuildFiles):
 
     def test_the_list_of_lines_names_directions(self):
         for vector, words in (((1, 0, 0), "+x"), ((0.87, 0, -0.5), "+x and −z"), ((-0.26, 0, 0.97), "+z"),
-                              ((0, -1, 0), "−y"), ((-0.5, 0.71, 0.5), "+y, −x and +z")):
+                              ((0, -1, 0), "−y"), ((-0.5, 0.71, 0.5), "+y, −x and +z"), ((0, 0, 0), "")):
             self.assertEqual(direction_words(vector), words)
         # Along +y with the skin facing up, the right side is toward +x.
         path, up = [[0, 0, 0], [0, 1, 0], [0, 3, 0]], [[0, 0, 1]] * 3
@@ -2222,6 +2260,18 @@ class PanelGuidance(BuildFiles):
         self.assertLess(off(panel.outward(level, limit=1e-3), np.tile([0.0, 0.0, 1.0], (400, 1))), 0.2)
         points = [0.4, 0.0, 0.0] + 0.05 * out + along
         self.assertLess(off(panel.outward(points, limit=1e-3), out), 0.6 * off(panel.nearest(points)[1], out))
+        # The triangles of a pointed nose taper to its tip. The direction there is as good as farther back.
+        rim = arc((0.0, 0.0), 0.1, 0.0, 360.0, 36)
+        back = np.column_stack((rim[:, 0], np.full(37, 0.4), rim[:, 1]))
+        nose = Skin(TriangleSurface(np.stack((np.zeros((36, 3)), back[:-1], back[1:]), axis=1)))
+        straight = (0.4 * out - [0.0, 0.1, 0.0]) / np.hypot(0.4, 0.1)
+        for share in (1e-4, 0.01, 0.1, 0.5):
+            points = share * (0.1 * out + [0.0, 0.4, 0.0])
+            self.assertGreater(off(nose.nearest(points)[1], straight), 4.5)
+            self.assertLess(off(nose.outward(points, limit=1e-3), straight), 0.6)
+        (self.dir / "seam.csv").write_text("x,y,z\n0,0,0\n0.1,0.4,0\n", encoding="utf-8")
+        (laid,) = self.lay("seam.csv", nose)
+        self.assertLess(off(laid.outward.reshape(-1, 3), np.array([[0.4, -0.1, 0.0]] * 2) / np.hypot(0.4, 0.1)), 0.6)
         skin = Skin(TriangleSurface(box()))
         points = np.array([[0.05, 0.1, 0.1], [0.2, 0.1, 0.0], [0.19999, 0.1, 0.1], [0.2, 0.5, 0.1]])
         hints = np.array([[0, 0, 1], [1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
@@ -3480,26 +3530,70 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertEqual((placed(panel.model.values), self.next_step), (own("third"), "Ready to build."))
 
-    def test_a_vehicle_is_not_saved_without_its_points(self):
-        panel = self.panel
+    def test_a_points_file_that_is_deleted_while_the_vehicle_is_open(self):
+        """GRIM still has the points: Save and Build write the file again, and every change of the parts works."""
+        panel, name = self.panel, "study.assembly.lines.csv"
         self.body_and_mesh()
         self.add_seam()
+        self.add_button()
         self.saves_as("study")
-        before = {path: path.read_bytes() for path in self.dir.glob("study.assembly.*")}
+        file = self.dir / name
+        before = {path: path.read_bytes() for path in self.dir.glob("study.assembly.*.csv")}
+        write_points(self.dir / "more.csv", [["button1", "button", 0.05, 0.2, 0.1, 0, 0, 1, 1, 0, 0]])
+        changes = (("remove a part", lambda: panel.remove_vehicle_feature("point", "button")),
+                   ("remove this part", lambda: panel.remove_vehicle_feature("line", "seam")),
+                   ("read its CSV again", lambda: panel.use_points("line", "seam", panel.points_source("line", "seam"))),
+                   ("another part", lambda: panel.add_copies(str(self.dir / "button.grim"), str(self.dir / "more.csv"), "more")))
+        for number, (word, change) in enumerate(changes):
+            with self.subTest(word):
+                panel.load_recipe_path(self.dir / "study.assembly.json")
+                self.wait()
+                file.unlink()
+                change()
+                self.wait()
+                self.assertEqual((self.next_step, file.exists()), ("Ready to build.", False))
+                self.assertEqual(self.saves_as(f"copy{number}"), "study.assembly.json")
+                self.assertEqual((self.dir / f"copy{number}.assembly.lines.csv").exists(), word != "remove this part")
+                file.write_bytes(before[file])
+        panel.load_recipe_path(self.dir / "study.assembly.json")
+        self.wait()
+        for path in before:
+            path.unlink()
+        panel.save_vehicle_action.trigger()
+        self.assertEqual(panel.status_label.text(), "Saved study.assembly.json.")
+        self.assertEqual({path: path.read_bytes() for path in self.dir.glob("study.assembly.*.csv")}, before)
+        for path in before:
+            path.unlink()
+        self.assertEqual(self.builds(), [])
+        self.assertEqual({path: path.read_bytes() for path in self.dir.glob("study.assembly.*.csv")}, before)
+        # The points that are only in GRIM's own folder, too.
         self.points_csv("seam.csv", ("top", [[0.05, -0.2, 0.1, 0, 0, 1], [0.05, 0.1, 0.1, 0, 0, 1]]), columns="x,y,z,nx,ny,nz")
-        panel.use_points("line", "seam", str(self.dir / "seam.csv"))        # they are written in GRIM's own folder
+        panel.use_points("line", "seam", str(self.dir / "seam.csv"))
         changed = Path(panel.model.values.line_locations_csv)
         self.assertEqual(changed.parent, panel._draft_path.parent)
         kept = changed.read_bytes()
         changed.unlink()
         panel.save_vehicle_action.trigger()
-        self.assertEqual((panel.status_label.text(), panel.vehicle_title.text()),
-                         (f"{changed.name} was not found.", "Vehicle: study (not saved)"))
-        self.assertEqual({path: path.read_bytes() for path in self.dir.glob("study.assembly.*")}, before)
-        changed.write_bytes(kept)
-        panel.save_vehicle_action.trigger()
         self.assertEqual(panel.status_label.text(), "Saved study.assembly.json.")
-        self.assertEqual((self.dir / "study.assembly.lines.csv").read_bytes(), kept)
+        self.assertEqual(file.read_bytes(), kept)
+        self.assertEqual(list(panel._draft_path.parent.glob("vehicle_*")), [])
+
+    def test_a_vehicle_is_not_saved_without_its_points(self):
+        """When it was opened, they were gone already."""
+        panel = self.panel
+        self.body_and_mesh()
+        self.add_seam()
+        self.saves_as("study")
+        moved = self.dir / "moved"
+        moved.mkdir()
+        shutil.copy(self.dir / "study.assembly.json", moved)
+        before = (moved / "study.assembly.json").read_bytes()
+        panel.load_recipe_path(moved / "study.assembly.json")
+        self.wait()
+        panel.save_vehicle_action.trigger()
+        self.assertEqual(panel.status_label.text(), "study.assembly.lines.csv was not found.")
+        self.assertEqual([path.name for path in moved.iterdir()], ["study.assembly.json"])
+        self.assertEqual((moved / "study.assembly.json").read_bytes(), before)
 
     def test_recent_vehicles(self):
         """Also those that were never saved, by the name of their body."""
@@ -5574,6 +5668,103 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertIn("has changed since it was built", results.status.text())
         self.assertEqual({row[0] for row in self.table()}, {"Whole vehicle", "Body", "All added parts", "half_turn"})
+
+    def test_results_say_when_the_vehicle_has_changed_since_the_build(self):
+        """While a build would give another result, and not for what changes none."""
+        panel, results, tabs = self.panel, self.results, self.workspace.viewer_tabs
+        file, inlet = lambda name: self.dir / name, lambda: panel.model.values.pieces[0]
+
+        def told():
+            self.wait()
+            tabs.setCurrentWidget(results)
+            return results.changed_note.isVisible()
+
+        def saved_again(name, seconds):
+            before = file(name).stat()
+            os.utime(file(name), ns=(before.st_atime_ns, before.st_mtime_ns + seconds * 10**9))
+            QApplication.sendEvent(panel, QShowEvent())
+
+        def moved(name, to):
+            os.rename(file(name), file(to))
+            QApplication.sendEvent(panel, QShowEvent())
+
+        def seam_from(y):
+            self.points_csv("seam.csv", ("top", [[0.05, y, 0.1, 0, 0, 1], [0.05, 0.3, 0.1, 0, 0, 1]]),
+                            columns="x,y,z,nx,ny,nz")
+            QApplication.sendEvent(panel, QShowEvent())
+
+        def entered(box, text):
+            box.setText(text)
+            box.editingFinished.emit()
+
+        def settings(kind, name, **changes):
+            panel.show_part(kind, name)
+            panel._change_part_settings(kind, **changes)
+
+        self.with_parts()
+        self.assertFalse(told())                            # there is no result yet
+        self.builds()
+        self.assertFalse(told())
+        self.assertEqual(results.changed_note.text(), "The vehicle has changed since this build.")
+        azimuths, read = panel.study_fields["study_azimuths_deg"], lambda: panel.use_points("line", "seam", file("seam.csv"))
+        for what, change, take_back in (
+                ("a part left out", lambda: self.set_checked("button", Qt.Unchecked),
+                 lambda: self.set_checked("button", Qt.Checked)),
+                ("a part removed", lambda: panel.remove_vehicle_feature("line", "seam"), self.add_seam),
+                ("shadows", panel.shadow.click, panel.shadow.click),
+                ("the turn of the body", lambda: entered(panel.body_turn, "30"), lambda: entered(panel.body_turn, "")),
+                ("azimuths", lambda: entered(azimuths, "0, 30"), lambda: entered(azimuths, "")),
+                ("units", lambda: self.units(panel.coordinate_units, "inches"), lambda: self.units(panel.coordinate_units)),
+                ("mirror", lambda: settings("point", "button", mirror="x"), lambda: settings("point", "button", mirror=False)),
+                ("sides", lambda: settings("line", "seam", flip_drawing=True),
+                 lambda: settings("line", "seam", flip_drawing=False)),
+                ("the mesh", lambda: self.pick(panel.surface_picker, ""), lambda: (
+                    self.pick(panel.surface_picker, file("box.stl")), self.units(panel.surface_units))),
+                *((name, lambda name=name: saved_again(name, 1), lambda name=name: saved_again(name, -1))
+                  for name in ("body.grim", "box.stl", "button.grim", "seam.grim", "inlet.grim"))):
+            with self.subTest(what):
+                change()
+                self.assertTrue(told())
+                take_back()
+                self.assertFalse(told())
+        with self.subTest("the points of a line"):
+            whole = file("seam.csv").read_bytes()
+            seam_from(-0.1)                                 # in another program; the build asks to read it again
+            self.assertTrue(told())
+            read()
+            self.assertTrue(told())
+            file("seam.csv").write_bytes(whole)
+            read()
+            self.assertFalse(told())
+        for what, change in (
+                ("the name of a part", lambda: panel._piece_edited("inlet", dict(inlet(), name="duct"))),
+                ("a folder", lambda: (self.click_row("seam"), self.new_folder(
+                    "Lines", lambda: self.list_menu("Move to", "New folder")))),
+                ("an eye", lambda: panel.part_eyes.set_hidden([("point", "button")])),
+                ("the units of the view", lambda: self.workspace._choose_display_units("Feet")),
+                ("a tolerance", lambda: panel.normal_tol.setValue(panel.normal_tol.value() + 5.0)),
+                ("the place of the result", lambda: self.pick(panel.output_picker, file("other.grim"))),
+                ("the place of the vehicle", lambda: panel.save_recipe_path(file("other.assembly.json"))),
+                ("a file that is gone", lambda: moved("button.grim", "kept.grim")),
+                ("a file that is back", lambda: moved("kept.grim", "button.grim")),
+                ("the same part, added again", lambda: (
+                    panel.show_part("piece", "duct"), panel.remove_part_button.click(),
+                    panel.add_piece(str(file("inlet.grim")))))):
+            with self.subTest(what):
+                change()
+                self.assertFalse(told())
+        # A new build ends it, and another vehicle has no result here yet.
+        panel.shadow.click()
+        self.assertTrue(told())
+        self.builds()
+        self.assertFalse(told())
+        panel.shadow.click()
+        self.assertTrue(told())
+        panel._recipe_dirty = False
+        panel.load_recipe_path(file("other.assembly.json"))
+        self.assertFalse(told())
+        panel.shadow.click()
+        self.assertFalse(told())
 
     def test_interference_shows_the_parts_at_the_clicked_angle(self):
         panel, results, page = self.panel, self.results, self.workspace.interference_page

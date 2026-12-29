@@ -23,6 +23,7 @@ import uuid
 from typing import Any, Callable, Iterable, Mapping
 
 from GRIM_Backend.assembly import status_colors
+from GRIM_Backend.assembly.built_from import BuiltFrom, built_from
 from GRIM_Backend.assembly.model import (
     AssemblyWorkEstimate,
     BaseGrimPreflight,
@@ -731,6 +732,8 @@ if GUI_AVAILABLE:
         preview_hint = Signal(str)
         # The drawn geometry still holds, but its placement checks do not.
         checks_stale = Signal()
+        # What is left to do was looked up again, as after every change.
+        readiness_updated = Signal()
         # Whether the 3-D view shows the normals of the mesh, and whether they are flipped.
         normals_changed = Signal(bool, bool)
 
@@ -760,6 +763,8 @@ if GUI_AVAILABLE:
             self._calculate_pending = False
             self._saved_output = ""             # what the bar says after a build
             self._built_output = ""             # what the checked plan has been built to
+            self._building_from: BuiltFrom | None = None    # the vehicle of the build that runs
+            self._built_from: BuiltFrom | None = None       # that of the last one
             self._next_requirement = ""
             self._selected_part = ("body", "")
             self._waiting_files: list[Callable[[], None]] = []
@@ -782,6 +787,7 @@ if GUI_AVAILABLE:
                               str(Path(os.environ.get("LOCALAPPDATA", Path.home())) / "GRIM" / "AssemblyDrafts"))
             self._draft_path = draft_root / (uuid.uuid4().hex + ".assembly.json")
             self._point_files: set[Path] = set()        # see _drop_point_files
+            self._held_placements: dict[str, tuple] = {}        # see _hold_placements
             QApplication.instance().aboutToQuit.connect(self._drop_last_point_files)
             self._build_ui()
             self.membership_notice = QLabel(self)
@@ -1230,6 +1236,7 @@ if GUI_AVAILABLE:
                 self._pull_values()
             except ValueError as exc:
                 input_error = str(exc)
+            self._hold_placements()
             values = self.model.values
 
             point_selected = bool(values.point_locations_csv)
@@ -1551,6 +1558,17 @@ if GUI_AVAILABLE:
                 self.build_button.setEnabled(False)
             self._style_build_button()
             self._refresh_vehicle_ui()
+            self.readiness_updated.emit()
+
+        def changed_since_build(self) -> bool:
+            """Whether the vehicle that is open was built, and would give another result now."""
+
+            if self._built_from is None:
+                return False
+            try:
+                return bool(self.changed_sources()) or built_from(self.model, self._built_from) != self._built_from
+            except (OSError, ValueError, KeyError):     # its points can't be read as they were
+                return True
 
         def _style_build_button(self) -> None:
             """Only a build button that can be pressed stands out."""
@@ -2217,6 +2235,7 @@ if GUI_AVAILABLE:
                 return
             try:
                 self._ensure_vehicle_editable()
+                self._restore_placements()
                 self._pull_values()
                 current = self.model.validated_plan_is_current(self._service, verify_sources=True)
                 output = _normalized_grim_output_path(
@@ -2264,6 +2283,7 @@ if GUI_AVAILABLE:
                         "Read what can change the result under Checks and options, and "
                         "accept it before building."
                     )
+                self._building_from = built_from(self.model)
             except Exception as exc:
                 self._show_error(exc)
                 return
@@ -2536,6 +2556,7 @@ if GUI_AVAILABLE:
                 self._copy_saved(result)
             elif kind == "build":
                 dispatch = result
+                self._built_from = self._building_from
                 self._preview_is_current = True
                 self._show_validation_qa(dispatch.plan)
                 self._validated_plan_current = True

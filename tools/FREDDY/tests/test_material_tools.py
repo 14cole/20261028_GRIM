@@ -286,9 +286,9 @@ class SParameterExtraction(unittest.TestCase):
         self.assertTrue(any('S12 and S21 differ' in note for note in uneven.notes))
 
     def test_gain_is_reported_with_the_result(self):
-        d, mu = 1.2e-2, 1 + lorentz(F, 2, 6, 2.5)  # thick and resonant: the automatic branch is wrong
+        d, mu = 1.2e-2, 1 + lorentz(F, 2, 6, 2.5)
         data = self.data(F, 8 - 0.4j, mu, d)
-        for branch, gain in ((None, True), (0, False)):
+        for branch, gain in ((1, True), (None, False)):
             got = extract(data, SampleSetup(d, branch=branch))
             self.assertEqual(any('passive sample cannot have' in note for note in got.notes), gain)
             self.assertEqual(np.allclose(got.mu, mu), not gain)
@@ -305,6 +305,36 @@ class SParameterExtraction(unittest.TestCase):
             got = extract(SParameters(f, s11, s21), SampleSetup(d, cutoff_ghz=CUTOFF))
             self.assertEqual(got.branch, 1)
             self.assertLess(abs(np.median(got.eps*got.mu) - eps), 0.1*abs(eps))
+
+    def test_the_branch_of_lossy_and_resonant_samples(self):
+        """The delays alone chose a wrong branch for each of them."""
+        f = np.linspace(12.4, 18, 201)
+        guide = np.linspace(8.2, 12.4, 101)
+        cases = (('dielectric relaxation', f, 2 + debye(f, 4, 10), 1, 2.8e-2, 0.0),
+                 ('thinner', f, 4 + debye(f, 8, 10), 1, 2e-2, 0.0),
+                 ('magnetic resonance', guide, 4 - 0.008j, 1 + lorentz(guide, 3, 14, 2), 3e-3, CUTOFF))
+        for name, f, eps, mu, d, cutoff in cases:
+            with self.subTest(name):
+                got = extract(self.data(f, eps, mu, d, cutoff), SampleSetup(d, cutoff_ghz=cutoff))
+                np.testing.assert_allclose(got.eps, eps*np.ones(f.size), rtol=1e-6)
+                np.testing.assert_allclose(got.mu, mu*np.ones(f.size), rtol=1e-6)
+                self.assertFalse(any('uncertain' in note for note in got.notes))
+
+    def test_a_magnetic_sample_is_not_taken_for_a_nonmagnetic_one(self):
+        """One branch less gives μ from 0.5 to 1.4, nearer to 1 but not equal to it."""
+        falling, d = np.linspace(1, 0.85, F.size), 2e-2
+        eps, mu = 18*falling - 3.6j, (2 - 0.04j)*falling
+        got = extract(self.data(F, eps, mu, d), SampleSetup(d))
+        np.testing.assert_allclose(got.eps, eps, rtol=1e-6)
+        np.testing.assert_allclose(got.mu, mu, rtol=1e-6)
+
+    def test_a_misplaced_sample_keeps_its_branch(self):
+        """0.3 mm turn part of the loss into gain and take μ away from 1, but the delays still tell."""
+        for eps, d in ((9 - 0.045j, 1e-2), (20 - 0.4j, 1.5e-2), (6 - 0.03j, 1.5e-2)):
+            for gap1, gap2 in ((3e-4, -3e-4), (2e-4, -3e-4), (3e-4, 3e-4)):
+                with self.subTest(eps=eps, gap1=gap1, gap2=gap2):
+                    got = extract(self.data(F_GUIDE, eps, 1, d, CUTOFF, gap1, gap2), SampleSetup(d, cutoff_ghz=CUTOFF))
+                    self.assertLess(abs(np.median(np.abs(got.eps*got.mu))/abs(eps) - 1), 0.1)
 
     def test_a_too_coarse_step_is_named_as_a_cause_of_a_rising_phase(self):
         for step, rising in ((1.0, True), (0.1, False)):

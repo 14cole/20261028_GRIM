@@ -111,6 +111,32 @@ class LineVisibility:
                 self._low[part], self._high[part])
 
 
+class LinesFromRises:
+    """Visibility of line pieces whose edge-on looks were traced from several heights.
+
+    Only those looks differ between the heights, so the others are kept once.
+    """
+
+    def __init__(self, others, looks, pieces, seen, partial):
+        self._others = others               # LineVisibility without the edge-on pairs
+        self._looks, self._pieces = looks, pieces       # of the edge-on pairs
+        self._seen, self._partial = seen, partial       # per height: packed bits, and visible intervals
+
+    def at(self, index):
+        """The :class:`LineVisibility` for one of the heights."""
+        if not len(self._looks):
+            return self._others
+        one = self._others
+        seen = np.unpackbits(self._seen[index], count=len(self._looks), bitorder="little").astype(bool)
+        look, piece = self._looks[seen], self._pieces[seen]
+        whole = one._whole.copy()
+        np.bitwise_or.at(whole, (look, piece >> 3), np.uint8(1) << (piece & 7).astype(np.uint8))
+        columns = [np.concatenate(pair) for pair in zip(
+            (one._looks, one._pieces, one._low, one._high), self._partial[index])]
+        order = np.lexsort((columns[1], columns[0]))
+        return LineVisibility(one.shape, whole, *(column[order] for column in columns))
+
+
 def _uncovered(queries, low, high):
     """Gaps in 0 to 1 that each query's blocked intervals leave open."""
     order = np.lexsort((low, queries))
@@ -135,9 +161,14 @@ def _uncovered(queries, low, high):
     return owners[order], begin[order], end[order]
 
 
+_NO_INTERVALS = (np.empty(0, np.int32), np.empty(0, np.int32), np.empty(0), np.empty(0))
+
+
 def trace_lines(occluder, starts, ends, directions, facing_normals=None, edge_on=None,
                 cancel_check=None, progress_callback=None):
     """Trace every piece from every look; see ``Occluder.visible_lines``."""
+    if edge_on is not None and facing_normals is None:
+        raise ValueError("Edge-on looks need the skin normals of the pieces.")
     starts, ends = np.asarray(starts, float), np.asarray(ends, float)
     directions = np.atleast_2d(np.asarray(directions, float))
     if (starts.ndim != 2 or starts.shape[1] != 3 or ends.shape != starts.shape
@@ -150,39 +181,54 @@ def trace_lines(occluder, starts, ends, directions, facing_normals=None, edge_on
     deltas = ends - starts
     shape = (len(starts), len(directions))
     block = max(1, occluder._RAY_BLOCK // max(1, len(starts)))
-    bits, partial = [], []
+    joined = lambda rows: tuple(np.concatenate(column) for column in zip(*rows))
+    bits, partial, pairs = [], [_NO_INTERVALS], [_NO_INTERVALS[:2]]
+
+    def trace(look, piece, origins, rays, found):
+        """Which pairs are wholly visible; the visible intervals of the partly visible ones go to ``found``."""
+        whole = np.ones(len(look), dtype=bool)
+        for query, low, high in occluder.crossings(
+                origins, deltas[piece], rays, occluder.bias, 1e-12, cancel_check):
+            whole[query] = False
+            if len(query):
+                query, low, high = _uncovered(query, low, high)
+                found.append((look[query], piece[query], low, high))
+        return whole
+
+    def pairs_of(chosen):
+        return tuple(index.astype(np.int32) for index in np.nonzero(chosen))
+
     for start in range(0, len(directions), block):
         looks = directions[start:start + block]
-        if facing_normals is None:
-            whole = np.ones((len(looks), len(starts)), dtype=bool)
-        else:
+        whole = np.ones((len(looks), len(starts)), dtype=bool)
+        if facing_normals is not None:
             normals = np.asarray(facing_normals, float)
             rise = looks @ normals.T
             whole = rise > 0.0
-            if edge_on is not None:
-                height, angle = edge_on
-                level = np.abs(rise) <= np.sin(np.radians(angle))
-                whole |= level
-        look, piece = np.nonzero(whole)
-        origins, rays = starts[piece], looks[look]
-        if facing_normals is not None and edge_on is not None:
-            at = np.flatnonzero(level[look, piece])
-            skin = normals[piece[at]]
-            origins[at] += height * skin
-            rays[at] -= rise[look[at], piece[at], None] * skin
-            rays[at] /= np.linalg.norm(rays[at], axis=1)[:, None]
-        for query, low, high in occluder.crossings(
-                origins, deltas[piece], rays, occluder.bias, 1e-12, cancel_check):
-            whole[look[query], piece[query]] = False
-            if not len(query):
-                continue
-            query, low, high = _uncovered(query, low, high)
-            partial.append(((start + look[query]).astype(np.int32),
-                            piece[query].astype(np.int32), low, high))
+        if edge_on is not None:
+            level = np.abs(rise) <= np.sin(np.radians(edge_on[1]))
+            whole &= ~level
+            look, piece = pairs_of(level)
+            pairs.append((start + look, piece))
+        look, piece = pairs_of(whole)
+        whole[look, piece] = trace(start + look, piece, starts[piece], looks[look], partial)
         bits.append(np.packbits(whole, axis=1, bitorder="little"))
         if progress_callback is not None:
             progress_callback(min(start + block, len(directions)), len(directions))
-    if not partial:
-        partial = [(np.empty(0, np.int32), np.empty(0, np.int32), np.empty(0), np.empty(0))]
-    return LineVisibility(shape, np.concatenate(bits),
-                          *(np.concatenate(column) for column in zip(*partial)))
+    others = LineVisibility(shape, np.concatenate(bits), *joined(partial))
+    if edge_on is None:
+        return others
+    look, piece = joined(pairs)
+    skin, rays = normals[piece], directions[look]
+    rays -= np.einsum("ij,ij->i", rays, skin)[:, None] * skin
+    rays /= np.linalg.norm(rays, axis=1)[:, None]
+    seen, found = [], []
+    for height in np.atleast_1d(edge_on[0]):
+        origins, intervals, whole = starts[piece] + height * skin, [_NO_INTERVALS], [np.empty(0, bool)]
+        for start in range(0, len(look), occluder._RAY_BLOCK):
+            some = slice(start, start + occluder._RAY_BLOCK)
+            whole.append(trace(look[some], piece[some], origins[some], rays[some], intervals))
+        seen.append(np.packbits(np.concatenate(whole), bitorder="little"))
+        found.append(joined(intervals))
+    traced = LinesFromRises(others, look, piece, seen, found)
+    return traced if np.ndim(edge_on[0]) else traced.at(0)

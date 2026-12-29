@@ -64,6 +64,8 @@ class NativeSamples:
     leaves nothing to clean up.
     """
 
+    breaks = ()
+
     def __init__(self, shape, *, directory=None):
         directory = os.fspath(directory) if directory else snapshot_directory()
         required = math.prod(shape) * np.dtype(np.float64).itemsize
@@ -104,9 +106,11 @@ class NativeSamples:
         return result
 
     @classmethod
-    def curve(cls, x, y):
+    def curve(cls, x, y, breaks=()):
+        """``breaks``: positions of the samples that the drawn curve does not join to the one before."""
         x, y = np.asarray(x), np.asarray(y)
         result = cls((2, x.size))
+        result.breaks = np.array(breaks, dtype=int)
         try:
             result.x_monotonic = True
             for start in range(0, x.size, REDUCTION_BLOCK_CELLS // 2):
@@ -508,7 +512,7 @@ def _declared_coherent_metadata(dataset, key: str) -> str:
             return f"<unusable {key} declaration>"
         if evidence.status in {"conflicting", "malformed"}:
             return f"<unusable {key} declaration>"
-    declared_getter = getattr(dataset, "_declared_scalar_metadata", None)
+    declared_getter = getattr(dataset, "_declared_convention", None)
     if callable(declared_getter):
         try:
             raw = declared_getter(key)

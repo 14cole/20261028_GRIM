@@ -293,6 +293,17 @@ class EstimateFields(unittest.TestCase):
                     shape.edge_normals[along], shape.normals[shape.edge_faces[along]], atol=1e-9)
                 self.assertEqual(shape.edge_rise[along].max(), 0.0)
 
+    def test_as_many_points_are_traced_as_may_be(self):
+        """Where there are more pieces of skin than that, near ones that face alike share a point."""
+        line = [(0.0, 0.5), *((0.05, height) for height in np.linspace(0.3, -0.5, 80)), (0.0, -0.5)]
+        shape = MeshShape(np.concatenate([round_mesh(line, 48), box((0.3, 0.004, 0.1))]))
+        for most in (1000, 2500, 6000):
+            with self.subTest(most), mock.patch.object(mesh_estimate, "_MAX_TRACED", most):
+                body = MeshBody(shape, bounces=1)
+                self.assertGreater(len(body._group), most)
+                self.assertLessEqual(len(body._traced), most)
+                self.assertGreater(len(body._traced), 0.75 * most)
+
     def test_hidden_faces_and_inner_parts_return_nothing(self):
         looks = toward(np.arange(0.0, 26.0, 5.0), 30.0)
         big = box((1.0, 1.0, 0.2))
@@ -522,6 +533,18 @@ class EstimateBounces(unittest.TestCase):
                 self.assertLess(level(found - exact) - level(exact), apart)
                 once = MeshBody(shape, bounces=1).fields(toward(aspects), [frequency])[:, 0, :2]
                 self.assertLess(level(once) - level(exact), -10.0)
+
+    def test_a_round_pipe_in_a_long_body(self):
+        """No ray is lost at the hollow wall, however finely it is meshed."""
+        pipe = [(0.12, height) for height in np.linspace(-0.6, 0.0, 13)]
+        # solve_monostatic_rcs_bor gives -7.1 and -7.8 dBsm for this pipe in a short body.
+        aspects, exact = np.arange(117.0, 136.0, 3.0), (-7.1, -7.8)
+        for sides in (36, 72):
+            with self.subTest(sides=sides):
+                mesh = round_mesh([(0, 3.4), (0.15, 2.8), (0.15, -0.6), *pipe, (0, 0)], sides)
+                found = MeshBody(MeshShape(mesh)).fields(toward(aspects), [4.0])[:, 0]
+                for channel, wanted in enumerate(exact):
+                    self.assertAlmostEqual(level(found[:, channel]), wanted, delta=2.5)
 
     def test_rays_are_followed_until_they_leave(self):
         rays = RayView(channel()).paths(45.0, 0.0)
