@@ -1,0 +1,41 @@
+drawinggap 0.028 Geometry material-region check failed:
+  - Open material boundary: the dielectric 1 boundary is open: 'line0' (TYPE 3) ends at (-0.062, -0.037) and (0.062, -0.037) without meeting another primitive. Close the contour or stitch it to the neighboring segment.
+drawingbow 0.002 Geometry contains an unsupported segment intersection between 'line0' primitive 1 and 'line0' primitive 3.
+drawingmismatch 0.002 Geometry orientation check failed:
+  - Segment 'line1' (TYPE 5, pos_mat=2, neg_mat=1) is a closed contour drawn CW that puts dielectric 2 outside it (and dielectric 1 inside), but its enclosing contour 'line0' puts dielectric 1 around it. Solved as drawn the regions disagree across the contour. Reverse the segment's endpoint order (draw it CCW) or swap its pos_mat and neg_mat. The region check agrees: the region next to (-0.027, 0) is declared as dielectric 1 by 'line0'; dielectric 2 by 'line1'.
+drawingreversed 0.002 Geometry orientation check failed:
+  - Segment 'line0' (TYPE 3) is a closed contour drawn CCW, but the air side is the unbounded exterior, so the drawing convention (normal into air) requires CW winding. Reverse the segment's endpoint order. The region check agrees: the unbounded exterior (which must be air) is declared as dielectric 1 by 'line0'.
+drawingouter 0.002 Geometry orientation check failed:
+  - Segment 'line0' (TYPE 5, pos_mat=1, neg_mat=2) is a closed contour drawn CW that puts dielectric 1 outside it, but no closed contour encloses it, so it lies in the unbounded air. Solved as drawn the regions disagree across the contour. A TYPE 5 contour has a dielectric on its outside, so it cannot border air; use the TYPE that matches the media on its two sides. The region check agrees: the unbounded exterior (which must be air) is declared as dielectric 1 by 'line0'.
+drawingflip 0.002 Geometry material-region check failed:
+  - Material regions disagree: one region is declared as dielectric 1 by 'line0'; dielectric 2 by 'line1'. Its boundaries are about equally long, so one of two readings applies. If it is dielectric 1, check 'line1' (TYPE 3, pos_mat=2) near (0.062, 0): set pos_mat=1. If it is dielectric 2, check 'line0' (TYPE 3, pos_mat=1) near (-0.062, 0): set pos_mat=2.
+drawingsplit 0.479 ok
+drawingvoid 0.387 ok
+drawingreverse5 0.304 ok
+csvdupe 0.001 ./dupe.csv: duplicate frequency 1.2e+09 Hz.
+csvextra 0.001 ./extra.csv: line 1: Material CSV header must identify exactly frequency_hz,eps_real,eps_imag,mu_real,mu_imag. Column order, case, spaces, parentheses and brackets may vary; frequency must declare Hz, kHz, MHz or GHz, and impedance must declare ohms. unrecognized columns: extra
+csvunit 0.002 ./unit.csv: line 1: Material CSV header must identify exactly frequency_hz,eps_real,eps_imag,mu_real,mu_imag. Column order, case, spaces, parentheses and brackets may vary; frequency must declare Hz, kHz, MHz or GHz, and impedance must declare ohms. unrecognized columns: Frequency; missing: frequency_hz
+csvgain 0.001 Dielectric CSV './gain.csv' data row 2 epsilon has gain-sign Im(epsilon)=0.1. For e^(+j*omega*t), passive media require Im(epsilon) <= 0; active/gain media are not supported.
+csvinvalid 0.001 ./invalid.csv: line 3 contains a non-finite value.
+csvoutside 0.002 Material-table sample frequency 1 GHz is outside the characterized range [1.1000000000000001, 1.2] GHz.
+csvheader 0.503 ok
+csvbom 0.493 ok
+segmentsboxsolve_bistatic_rcs_2d 0.103 ok
+box 1 0
+segmentsboxsolve_bistatic_rcs_2d_certified 0.149 ok
+box 1 0
+segmentsboxsolve_bistatic_rcs_2d_survey 0.073 ok
+box 1 0
+segmentsbulksolve_bistatic_rcs_2d 0.16 ok
+bulk 1 0
+segmentsbulksolve_bistatic_rcs_2d_certified 0.359 ok
+bulk 1 0
+segmentsbulksolve_bistatic_rcs_2d_survey 0.155 ok
+bulk 1 0
+segmentsnestedsolve_bistatic_rcs_2d 0.229 ok
+nested 2 0
+segmentsnestedsolve_bistatic_rcs_2d_certified 0.487 ok
+nested 2 0
+segmentsnestedsolve_bistatic_rcs_2d_survey 0.236 ok
+nested 2 0
+touchHH 0.172 ok

@@ -1,0 +1,6 @@
+faultbase 0.58 ok
+faultshift 0.171 ok
+shift HH peak relative 1.8772183100314587e-15
+shift VV peak relative 2.4587206566278166e-15
+FEM HH 0.01953304211490205
+FEM VV 0.019197644723632255

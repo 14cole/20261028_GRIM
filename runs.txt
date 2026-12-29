@@ -1,0 +1,30 @@
+mbox 0.513 ok
+bbox 0.207 ok
+mibc 0.28 ok
+bibc 0.163 ok
+mrandom7 0.166 ok
+brandom7 0.147 ok
+mrandom9 0.635 ok
+brandom9 0.403 ok
+mbulk 0.524 ok
+bbulk 0.404 ok
+mback 0.627 ok
+bback 0.606 ok
+mbackZ 0.782 ok
+bbackZ 0.628 ok
+mnested 0.624 ok
+bnested 0.633 ok
+mjoin 0.72 ok
+bjoin 0.583 ok
+mtouch 0.027 TE sheet attached to a PEC body requires a coupled junction condition; this geometry is not supported. Model the fin as a closed finite-thickness PEC contour.
+btouch 0.01 TE sheet attached to a PEC body requires a coupled junction condition; this geometry is not supported. Model the fin as a closed finite-thickness PEC contour.
+mthin 0.152 ok
+bthin 0.139 ok
+msheet1 0.128 ok
+bsheet1 0.084 ok
+msheet2 0.149 ok
+bsheet2 0.124 ok
+msheet3 0.158 ok
+bsheet3 0.129 ok
+msheet4 0.179 ok
+bsheet4 0.131 ok

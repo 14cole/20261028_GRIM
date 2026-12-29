@@ -1,0 +1,10 @@
+check0_0 2.258 ok
+checkshift0 1.537 ok
+translate 0 VV 1.0159228663073432e-06
+translate 0 HH 2.2521668727875186e-06
+check-80_0 3.157 ok
+checkshift-80 2.629 ok
+translate -80 VV 1.3144004862555205e-06
+translate -80 HH 1.339077042170552e-06
+check0_0.01 1.353 ok
+check-80_0.01 3.126 ok

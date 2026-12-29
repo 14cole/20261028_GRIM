@@ -1,0 +1,21 @@
+far100 0.709 ok
+cert True
+HH 0.001322951012236288
+VV 0.0007333118253137873
+far10000.0 0.261 ok
+cert True
+HH 0.0013229510133778157
+VV 0.000733311844888508
+far1000000.0 0.243 ok
+cert True
+HH 0.0013229528872702636
+VV 0.0007333104953767491
+far100000000.0 0.246 ok
+cert True
+HH 0.0013234511387078575
+VV 0.0007328125064800326
+low0 0.189 Certified 2-D mesh convergence failed: RMS dB delta 9.23303 exceeds limit 1; Max |dB| delta 12.6492 exceeds limit 3; RMS normalized complex-field delta 0.651679 exceeds limit 0.02; Max normalized complex-field delta 0.77784 exceeds limit 0.05; RMS phase delta 12.9576 deg exceeds limit 5 deg; Max phase delta 20.2688 deg exceeds limit 15 deg
+low1e-05 0.215 Certified 2-D mesh convergence failed: RMS dB delta 9.0337 exceeds limit 1; Max |dB| delta 12.2095 exceeds limit 3; RMS normalized complex-field delta 0.642981 exceeds limit 0.02; Max normalized complex-field delta 0.767461 exceeds limit 0.05; RMS phase delta 12.892 deg exceeds limit 5 deg; Max phase delta 20.6939 deg exceeds limit 15 deg
+low0.0001 0.218 Certified 2-D mesh convergence failed: RMS dB delta 7.73165 exceeds limit 1; Max |dB| delta 8.8891 exceeds limit 3; RMS normalized complex-field delta 0.563065 exceeds limit 0.02; Max normalized complex-field delta 0.672099 exceeds limit 0.05; RMS phase delta 16.6503 deg exceeds limit 5 deg; Max phase delta 25.494 deg exceeds limit 15 deg
+low0.001 0.208 Certified 2-D mesh convergence failed: RMS dB delta 5.7102 exceeds limit 1; Max |dB| delta 9.43408 exceeds limit 3; RMS normalized complex-field delta 0.216664 exceeds limit 0.02; Max normalized complex-field delta 0.258716 exceeds limit 0.05; RMS phase delta 102.42 deg exceeds limit 5 deg; Max phase delta 177.165 deg exceeds limit 15 deg
+low0.01 0.2 Certified 2-D mesh convergence failed: RMS normalized complex-field delta 0.029132 exceeds limit 0.02

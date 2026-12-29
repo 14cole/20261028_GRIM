@@ -1,0 +1,60 @@
+lawbase 0.645 ok
+lawshift 0.331 ok
+shift HH peak relative 1.8772183100314587e-15
+shift VV peak relative 2.4874381615923433e-15
+lawrotate 0.239 ok
+rotate HH peak relative 8.085333206127252e-16
+rotate VV peak relative 7.379707986536615e-16
+lawreflect 0.24 ok
+reflect HH peak relative 1.249266153881432e-15
+reflect VV peak relative 1.0185729706792648e-15
+lawinch 0.166 ok
+inches HH peak relative 1.3672205357754884e-15
+inches VV peak relative 8.504693232964213e-16
+lawdual 0.639 ok
+duality HH peak relative 3.74469470174934e-15
+duality VV peak relative 2.91666359828094e-15
+lawsplit 0.202 ok
+split HH peak relative 4.5703460807406555e-05
+split VV peak relative 4.535791534741836e-06
+lawstrip 0.142 ok
+inches_strip HH peak relative 3.0030774650172335e-16
+inches_strip VV peak relative 9.090648257974702e-12
+lawair 0.017 ok
+air [np.float64(0.0), np.float64(0.0)]
+lawvacuum 0.213 ok
+vacuum [np.float64(8.64430092115653e-05), np.float64(8.64430092115653e-05)]
+reciprocity box HH 1.453774826214188e-07
+reciprocity box VV 4.872823879294265e-06
+reciprocity ibc HH 1.3887869358055566e-06
+reciprocity ibc VV 4.895523924723421e-06
+reciprocity random7 HH 2.2274590418425092e-07
+reciprocity random7 VV 3.4677601482233854e-06
+reciprocity random9 HH 1.932378390902842e-06
+reciprocity random9 VV 3.95494488152108e-06
+reciprocity bulk HH 2.2232732033347507e-07
+reciprocity bulk VV 1.0390548821316335e-06
+reciprocity back HH 9.249924873056061e-06
+reciprocity back VV 9.909138303013882e-06
+reciprocity backZ HH 2.8480876644786452e-06
+reciprocity backZ VV 2.1360306551603326e-06
+reciprocity nested HH 1.1370420667123466e-05
+reciprocity nested VV 2.3317126445312436e-05
+reciprocity join HH 8.692253997740856e-07
+reciprocity join VV 3.3134706744298635e-06
+reciprocity thin HH 2.669578340044049e-16
+reciprocity thin VV 1.2330998159725142e-11
+reciprocity sheet1 HH 3.8984849433205317e-16
+reciprocity sheet1 VV 1.2286442512643937e-16
+reciprocity sheet2 HH 1.8056577429018122e-16
+reciprocity sheet2 VV 1.6576134054103117e-16
+reciprocity sheet3 HH 2.887893059027827e-16
+reciprocity sheet3 VV 8.349935216717804e-17
+reciprocity sheet4 HH 1.5365117777456664e-16
+reciprocity sheet4 VV 8.340688187708283e-17
+energy-64 0.139 ok
+power -64 HH 0.3050465114863148 0.30504672854239145 7.115507586377536e-07
+power -64 VV 0.13366494578862775 0.13366265525487303 1.7136383374180583e-05
+energy-128 0.213 ok
+power -128 HH 0.30504784343812336 0.3050478826209398 1.2844810176092187e-07
+power -128 VV 0.13367114339214137 0.1336703722833904 5.7687001950829045e-06

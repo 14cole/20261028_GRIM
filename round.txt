@@ -1,0 +1,36 @@
+flat_0.01_0 1.617 ok
+flat_0.01_-80 2.747 ok
+flat_0.01_-200 7.749 ok
+flat_0.001_0 1.66 ok
+flat_0.001_-80 2.863 ok
+flat_0.001_-200 6.842 ok
+flat_0.0001_0 1.441 ok
+flat_0.0001_-80 2.73 ok
+flat_0.0001_-200 7.422 ok
+cone_0.01_0 3.415 ok
+cone_0.01_-80 7.18 ok
+cone_0.01_-200 15.031 ok
+cone_0.001_0 3.154 ok
+cone_0.001_-80 6.947 ok
+cone_0.001_-200 14.812 ok
+cone_0.0001_0 3.048 ok
+cone_0.0001_-80 6.508 ok
+cone_0.0001_-200 15.526 ok
+ogive_0.01_0 2.746 ok
+ogive_0.01_-80 6.096 ok
+ogive_0.01_-200 13.461 ok
+ogive_0.001_0 2.511 ok
+ogive_0.001_-80 6.826 ok
+ogive_0.001_-200 15.076 ok
+ogive_0.0001_0 2.541 ok
+ogive_0.0001_-80 5.473 ok
+ogive_0.0001_-200 12.763 ok
+shell_0.01_0 0.003 The TYPE 3 segments do not chain head-to-tail into one generatrix. Check that consecutive segments share endpoints and that each segment is drawn in the same traversal direction (a start-to-start or end-to-end meeting means one segment's endpoint order must be reversed).
+shell_0.01_-80 0.003 The TYPE 3 segments do not chain head-to-tail into one generatrix. Check that consecutive segments share endpoints and that each segment is drawn in the same traversal direction (a start-to-start or end-to-end meeting means one segment's endpoint order must be reversed).
+shell_0.01_-200 0.002 The TYPE 3 segments do not chain head-to-tail into one generatrix. Check that consecutive segments share endpoints and that each segment is drawn in the same traversal direction (a start-to-start or end-to-end meeting means one segment's endpoint order must be reversed).
+shell_0.001_0 0.003 The TYPE 3 segments do not chain head-to-tail into one generatrix. Check that consecutive segments share endpoints and that each segment is drawn in the same traversal direction (a start-to-start or end-to-end meeting means one segment's endpoint order must be reversed).
+shell_0.001_-80 0.002 The TYPE 3 segments do not chain head-to-tail into one generatrix. Check that consecutive segments share endpoints and that each segment is drawn in the same traversal direction (a start-to-start or end-to-end meeting means one segment's endpoint order must be reversed).
+shell_0.001_-200 0.002 The TYPE 3 segments do not chain head-to-tail into one generatrix. Check that consecutive segments share endpoints and that each segment is drawn in the same traversal direction (a start-to-start or end-to-end meeting means one segment's endpoint order must be reversed).
+shell_0.0001_0 0.002 The TYPE 3 segments do not chain head-to-tail into one generatrix. Check that consecutive segments share endpoints and that each segment is drawn in the same traversal direction (a start-to-start or end-to-end meeting means one segment's endpoint order must be reversed).
+shell_0.0001_-80 0.002 The TYPE 3 segments do not chain head-to-tail into one generatrix. Check that consecutive segments share endpoints and that each segment is drawn in the same traversal direction (a start-to-start or end-to-end meeting means one segment's endpoint order must be reversed).
+shell_0.0001_-200 0.002 The TYPE 3 segments do not chain head-to-tail into one generatrix. Check that consecutive segments share endpoints and that each segment is drawn in the same traversal direction (a start-to-start or end-to-end meeting means one segment's endpoint order must be reversed).

@@ -1,0 +1,2 @@
+shellcore0 0.049 Unsupported BoR material combination: TYPE 2 conductors can only mix with dielectric interfaces via the TYPE 2+3+4 partial-coating layout.
+shellcore-80 0.002 Unsupported BoR material combination: TYPE 2 conductors can only mix with dielectric interfaces via the TYPE 2+3+4 partial-coating layout.
