@@ -72,16 +72,18 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 11:05 UTC.
+Last updated 2026-12-29 11:13 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-206 | **Plotting, ISAR** · ISAR: an even sweep stored with rounded positions has its full area again | [`b6c715a8`](https://github.com/14cole/20261028_GRIM/commit/b6c715a86db8e8daa3b8d2b097e0989ba027a37e) | In review | Orchestrator: own checks right; complete tests on Windows are nearly done |
-| UPD-207 | **FREDDY** · FREDDY: phase branch of lossy and resonant samples, added rows behind a sheet, and an IBC Batch stop of 1e30 | [`fbd8105b`](https://github.com/14cole/20261028_GRIM/commit/fbd8105bc3f4e1471fe1f6919f4b1e5111892e84) | In review | Orchestrator: own checks right; complete tests on Windows are nearly done |
+| UPD-206 | **Plotting, ISAR** · ISAR: an even sweep stored with rounded positions has its full area again | [`b6c715a8`](https://github.com/14cole/20261028_GRIM/commit/b6c715a86db8e8daa3b8d2b097e0989ba027a37e) | In review | Orchestrator: own checks right; complete tests on Linux and Windows are running |
+| UPD-207 | **FREDDY** · FREDDY: phase branch of lossy and resonant samples, added rows behind a sheet, and an IBC Batch stop of 1e30 | [`fbd8105b`](https://github.com/14cole/20261028_GRIM/commit/fbd8105bc3f4e1471fe1f6919f4b1e5111892e84) | In review | Orchestrator: own checks right; complete tests on Linux and Windows are running |
 | UPD-208 | **Plotting, ISAR** · Mask Cut with two looks close together, PIO and PTM exports, and names of held sectors | [`7d094dc5`](https://github.com/14cole/20261028_GRIM/commit/7d094dc5399d51fa3e50e2f553e81d54327a6d51) | In review | Orchestrator: own checks right; complete tests on Linux and Windows are running |
 | UPD-209 | **Assembly** · Assembly: seams along round bodies and from the tip of a nose, and a deleted points file | [`d3fcb69f`](https://github.com/14cole/20261028_GRIM/commit/d3fcb69f0dc2e7ca2e336019a61871abc98acacd) | In review | Orchestrator: own checks right; complete tests on Linux and Windows are running |
+| UPD-210 | **Plotting, ISAR** · ISAR: rounded sweeps with an offset or in other units keep their full area | [`4c3d57d5`](https://github.com/14cole/20261028_GRIM/commit/4c3d57d537b1091ad6da47c4187e3ccc52db7438) | In review | Orchestrator: own checks right; complete tests on Linux and Windows are running |
+| UPD-211 | **Assembly** · Assembly: edge-on looks read the same whichever other frequencies are in the build | [`9e06fba8`](https://github.com/14cole/20261028_GRIM/commit/9e06fba86928befe19919e457f37cc2ebbabf4cb) | In review | Orchestrator: own checks right; complete tests on Linux and Windows are running |
 
 ## Skeptical review of `main`
 
