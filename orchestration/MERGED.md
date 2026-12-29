@@ -2,12 +2,14 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-231 | **Assembly** · Assembly: three of the eight fixes cover every variant (shallow grooves with ramps, one look per frequency, files of other programs) | [`ec615341`](https://github.com/14cole/20261028_GRIM/commit/ec615341d2b3698e67bb7260503ca12e8a90f503) | 2026-12-29 |
 | UPD-230 | **Plotting, ISAR** · ISAR and Composite: samples weighted by their spacing | [`bd952868`](https://github.com/14cole/20261028_GRIM/commit/bd952868cd72c648bc51dfdd497dc5e2346917e2) | 2026-12-29 |
 | UPD-229 | **Assembly** · Assembly: the eight faults of Codex's review (lines that overlap, copies, grooves, sweeps with gaps) | [`b8776129`](https://github.com/14cole/20261028_GRIM/commit/b877612986f0ed6a70b14ef52dfcc04796c0775c) | 2026-12-29 |
 | UPD-228 | **Plotting, ISAR** · Plotting: a large plot is finished when another tab is opened | [`11360c7f`](https://github.com/14cole/20261028_GRIM/commit/11360c7fd52313b35075539328d1ee6503e06be9) | 2026-12-29 |
 | UPD-227 | **Plotting, ISAR** · Range Cal refuses a time convention that it does not recognize; one reader for all tools | [`c836662e`](https://github.com/14cole/20261028_GRIM/commit/c836662ea0b270bc5df85ae4593293fd5e201eb6) | 2026-12-29 |
 | UPD-226 | **Plotting, ISAR** · ISAR and Az vs Range: every rounded even sweep is recognized | [`5c7fe9b1`](https://github.com/14cole/20261028_GRIM/commit/5c7fe9b1e420674ac61fcb15414f3d6f07a83116) | 2026-12-29 |
 | UPD-225 | **Assembly** · Assembly: Results says when the vehicle has changed since the build | [`ccd7f7ef`](https://github.com/14cole/20261028_GRIM/commit/ccd7f7efccdb961bf7faf21ced028812bc273e20) | 2026-12-29 |
+| UPD-224 | **FREDDY** · FREDDY: Inverse Design and Material Mix say when their results are out of date | [`7b4dc930`](https://github.com/14cole/20261028_GRIM/commit/7b4dc9303dd1395ed9351afe6081b1f430452351) | 2026-12-29 |
 | UPD-223 | **FREDDY** · FREDDY: Verify candidates and Inverse Design agree on the worst case | [`5815287c`](https://github.com/14cole/20261028_GRIM/commit/5815287c41b8aa46a777625b872377d2dedeb4ad) | 2026-12-29 |
 | UPD-222 | **PPT** · PPT: GRIM asks before it closes with a deck that isn't exported | [`5438d398`](https://github.com/14cole/20261028_GRIM/commit/5438d398298f8d11add1bdcf2c45850b53e3bc93) | 2026-12-29 |
 | UPD-221 | **FREDDY** · FREDDY: tolerances search for the highest reflection | [`77ac60b6`](https://github.com/14cole/20261028_GRIM/commit/77ac60b6b86693a440c808af3d8c483e8443705a) | 2026-12-29 |
