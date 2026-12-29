@@ -18,6 +18,7 @@ from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_s
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.plotting.requests import PlotCancelled
 from GRIM_Backend.tests.test_isar_formation import dataset, direct_sum, field
+from GRIM_Backend.tests.test_isar_shown_area import with_part
 from GRIM_Backend.ui.mask_cut import QFileDialog
 from test_plot_window import WindowTestCase
 
@@ -134,6 +135,52 @@ class Cuts(unittest.TestCase):
         for half_span, noise, error in ((5.0, 0.03, -25.0), (20.0, 0.03, -30.0), (20.0, 1.0, -10.0)):
             with self.subTest(half_span=half_span, noise=noise):
                 self.check(np.linspace(-half_span, half_span, 101), noise=noise, error=error)
+
+    def test_a_part_with_finer_steps_and_joined_passes(self):
+        """The fit once followed the fine steps, so the coarse looks lost most of a target."""
+        sweep, band = np.arange(-20.0, 20.1, 0.5), np.linspace(9.0e9, 10.0e9, 21)
+        targets = (0.3, 0.2, 1.0), (-0.35, -0.3, 1.0)
+        vertices = np.array([[0.05, -0.05], [0.55, -0.05], [0.55, 0.45], [0.05, 0.45]])
+        circle, low = np.arange(0.0, 360.0), np.linspace(2.5e9, 3.0e9, 11)
+        cases = {f"0.1 degrees in {first} to {last}": (with_part(sweep, first, last, 0.1), band)
+                 for first, last in ((-20.0, -10.0), (10.0, 20.0))}
+        cases |= {f"10 MHz in {first} to {last} GHz": (sweep, with_part(band, 1.0e9 * first, 1.0e9 * last, 1.0e7))
+                  for first, last in ((9.0, 9.3), (9.4, 9.7))}
+        cases |= {f"two passes {offset} degrees apart": (np.sort(np.r_[sweep, sweep + offset]), band)
+                  for offset in (0.025, 0.2)}
+        cases |= {"0.2 degrees in 10 to 20": (np.unique(np.r_[sweep, np.linspace(10.0, 20.0, 51).round(6)]), band),
+                  "through the seam": (np.sort(np.mod(with_part(sweep, -5.0, 5.0, 0.1), 360.0)), band),
+                  "full circle": (with_part(circle, 80.0, 100.0, 0.2), low),
+                  "joined file": (sweep, band)}
+        for name, (azimuth, frequency) in cases.items():
+            held = np.ones((len(azimuth), len(frequency)), bool)
+            if name == "joined file":  # Every second frequency was measured only in the middle of the sweep.
+                held = (np.arange(len(band)) % 2 == 0) | (np.abs(sweep) <= 5.0)[:, None]
+            only = [np.where(held, field(azimuth, frequency, (target,)), np.nan) for target in targets]
+            # The outermost looks and frequencies are uncertain.
+            turned = np.where(azimuth > 180.0, azimuth - 360.0, azimuth) if name == "through the seam" else azimuth
+            inner = np.ones(len(azimuth), bool) if name == "full circle" else np.abs(turned) < 0.9 * np.abs(turned).max()
+            middle = (frequency[0] + frequency[-1]) / 2.0
+            narrow = np.abs(frequency - middle) < 0.79 * np.abs(frequency - middle).max()
+            for mode in ("coherent", "composite")[:2 if "0.1 degrees" in name else 1]:
+                (include, exclude), _report = cut(dataset(azimuth, frequency, samples=sum(only)), vertices,
+                                                  aperture_mode=mode)
+                for steps, looks in self.by_step(azimuth, inner).items():
+                    kept = held[looks][:, narrow]
+                    for part, result, wanted in zip(("Include", "Exclude"), (include, exclude), only):
+                        result, wanted = (value[looks][:, narrow][kept] for value in (result, wanted))
+                        with self.subTest(name, mode=mode, steps=steps, part=part):
+                            self.assertAlmostEqual(db(result) - db(wanted), 0.0, delta=0.5)
+                            # The band of the circle is narrow for so small a mask, with even steps, too.
+                            self.assertLess(db(result - wanted), -18.0 if name == "full circle" else -20.0)
+
+    @staticmethod
+    def by_step(azimuth, looks):
+        """The ``looks`` with small steps to the next one, and those with large ones."""
+        steps = np.diff(azimuth, append=2.0 * azimuth[-1] - azimuth[-2])
+        coarse = steps > 0.6 * np.median(np.sort(steps)[-20:])
+        parts = {"coarse": looks & coarse, "fine": looks & ~coarse}
+        return {name: part for name, part in parts.items() if part.any()}
 
     def test_what_is_plotted_does_not_matter(self):
         azimuth = np.linspace(-5.0, 5.0, 51)

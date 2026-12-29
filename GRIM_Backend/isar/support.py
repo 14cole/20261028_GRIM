@@ -6,8 +6,13 @@ sight and ``x sin psi + y cos psi`` along it. The azimuth step limits the first
 distance, the frequency step the second one. A point is supported if every look
 keeps it within both limits. In a narrow sector that is a rectangle. In a wide
 one its corners are missing, and its sides may lie closer.
+
+One part of a sweep can have coarser steps than another, and a joined file can
+lack samples at some azimuths or frequencies. The steps of each look therefore
+come from the samples around it. The coarsest ones limit an image.
 """
 import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
 
 C0 = 299_792_458.0
 # A missing block of samples may have zero weight, but it must never be
@@ -15,6 +20,12 @@ C0 = 299_792_458.0
 # local one means that at least two samples are missing, and still allows for
 # steps that are merely uneven.
 GAP_FACTOR = 2.5
+# Successive steps are equal if they differ by less than this part of their mean.
+# Two passes whose looks alternate that evenly repeat a target more than 20 dB down.
+EQUAL_STEPS = 0.1
+# So many successive steps make a part of the sweep: equal ones, and those of two
+# or three passes whose looks alternate. Fewer can come about by chance.
+_STEPS_OF_A_PART = {1: 3, 2: 10, 3: 15}
 
 
 def spacing_summary(differences: np.ndarray) -> tuple[float, float, float]:
@@ -39,23 +50,190 @@ def spacing_summary(differences: np.ndarray) -> tuple[float, float, float]:
     return nominal, spread, GAP_FACTOR * nominal
 
 
-def sampling_limits(azimuth_degrees, frequency_hz, elevation_deg=0.0) -> tuple[float, float]:
-    """Distances (m) across and along the line of sight that one look supports.
+def _median(rows) -> np.ndarray:
+    """Median of the known values in each row, NaN if there are none."""
+    known, index = np.isfinite(rows).sum(axis=1), np.arange(len(rows))
+    ordered = np.sort(rows, axis=1)  # NaN last
+    return (ordered[index, np.maximum(known - 1, 0) // 2] + ordered[index, known // 2]) / 2.0
+
+
+def missing_steps(steps) -> np.ndarray:
+    """Which of the successive ``steps`` between samples span missing samples.
+
+    Every step is compared with its neighbors on both sides. Three or more
+    coarse steps in a row are a coarser part of the sweep and not gaps, and
+    neither are the steps between two or three passes whose looks alternate.
+    """
+    steps = np.asarray(steps, dtype=float)
+    count = len(steps)
+    if count < 2:
+        return np.zeros(count, bool)
+    windows = sliding_window_view(np.r_[np.full(6, np.nan), steps, np.full(6, np.nan)], 6)
+    before, after = windows[:count, ::-1], windows[7:7 + count]
+    usual, known = [], []
+    for near in (before, after):
+        # Another gap among the neighbors does not matter. In a jittered sweep, and
+        # with two passes that alternate, pairs of steps are more alike than steps.
+        pairs = near[:, ::2] + near[:, 1::2]
+        pairs = np.where(np.isfinite(near[:, 3]), np.fmin.reduce(pairs, axis=1), np.nan)
+        usual.append(np.fmax(_median(near[:, :3]), pairs / 2.0))
+        known.append(np.isfinite(near).sum(axis=1))
+    # One neighbor at an end of the sweep says little if there are more on the other side.
+    for side, other in ((0, 1), (1, 0)):
+        usual[side] = np.where((known[side] < 2) & (known[other] >= 2), np.nan, usual[side])
+    middle = np.minimum(before[:, 0], after[:, 0])  # the middle one of three coarse steps
+    # With three passes, every third step is alike.
+    third = np.column_stack((before[:, 2::3], after[:, 2::3]))
+    recurs = (np.abs(third - steps[:, None]) <= EQUAL_STEPS * steps[:, None]).sum(axis=1) >= 2
+    return (steps > GAP_FACTOR * np.fmax(np.fmax(*usual), middle)) & ~recurs
+
+
+def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
+    """``(finest, coarsest)`` step around each of the increasing ``positions``.
+
+    An even or merely uneven sweep has one step, its mean. If one part of it has
+    coarser equal steps, every part has its own. Where the looks of two or three
+    passes alternate, a target repeats, only weaker, at the distance that the
+    step of one pass gives, and the samples can hold something else at each look.
+    Gaps do not count.
+    """
+    count = len(positions)
+    if count < 2:
+        return np.full(count, np.nan), np.full(count, np.nan)
+    steps = np.diff(positions)
+    kept = ~missing_steps(steps)
+    mean = float(np.mean(steps[kept]))
+    finest, coarsest = np.full(count - 1, mean), np.full(count - 1, mean)
+    known = np.where(kept, steps, np.nan)
+    parts, coarser, neighbors_differ = [], False, 0.0
+    for passes, length in _STEPS_OF_A_PART.items():
+        if len(steps) < length:
+            continue
+        change = np.abs(known[passes:] - known[:-passes])
+        unevenness = float(np.median(change[np.isfinite(change)])) / mean if np.isfinite(change).any() else np.inf
+        if passes == 1:
+            neighbors_differ = unevenness
+        elif unevenness > neighbors_differ / 4.0:
+            continue  # in a jittered sweep, steps farther apart are no more alike than neighbors
+        largest = sliding_window_view(change, length - passes).max(axis=1)
+        window = sliding_window_view(known, length)
+        average = window.mean(axis=1)
+        alike = largest <= EQUAL_STEPS * average
+        if passes > 1:
+            contrast = np.ptp(window, axis=1)
+            alike &= (contrast > EQUAL_STEPS * average) & (largest <= contrast / 4.0)
+        ends = np.flatnonzero(np.diff(np.r_[False, alike, False]))
+        for start, stop in zip(ends[::2], ends[1::2]):
+            stop += length - 1
+            whole = start + (stop - start) // passes * passes
+            step = float(np.mean(steps[start:whole]))
+            # Two looks close together can only differ, as with noise, by what lies far out.
+            closest = float(steps[start:whole].reshape(-1, passes).mean(axis=0).min())
+            parts.append((start, stop, max(closest, step / passes), passes * step))
+            # Three steps of twice the size can also be three single missing samples.
+            certain = passes > 1 or stop - start > length or step > GAP_FACTOR * mean
+            coarser |= certain and passes * step > (1.01 + unevenness) * mean
+    if coarser:
+        finest[:], coarsest[:] = np.inf, 0.0
+        for start, stop, step, repeat in parts:
+            finest[start:stop] = np.minimum(finest[start:stop], step)
+            coarsest[start:stop] = np.maximum(coarsest[start:stop], repeat)
+        limit = coarsest.max()
+        # What lies between two parts, such as the step from one to the next.
+        ends = np.flatnonzero(np.diff(np.r_[False, kept & (coarsest == 0.0), False]))
+        for start, stop in zip(ends[::2], ends[1::2]):
+            finest[start:stop] = np.mean(steps[start:stop])
+            coarsest[start:stop] = np.minimum(finest[start:stop], limit)
+    finest[~kept], coarsest[~kept] = np.inf, 0.0
+    finest = np.minimum(np.r_[np.inf, finest], np.r_[finest, np.inf])
+    coarsest = np.maximum(np.r_[0.0, coarsest], np.r_[coarsest, 0.0])
+    alone = coarsest == 0.0  # a single sample between two gaps
+    finest[alone] = coarsest[alone] = mean
+    return finest, coarsest
+
+
+def _patterns(measured):
+    """The different rows of ``measured``, each with the rows like it.
+
+    Three rows alike that hold 1% of the samples come from a sweep of their own.
+    Samples that are missing here and there leave rows unlike each other.
+    """
+    _rows, first, which = np.unique(np.packbits(measured, axis=1), axis=0, return_index=True, return_inverse=True)
+    which, held = which.ravel(), measured.sum(axis=1)
+    for number in np.flatnonzero((np.bincount(which) >= 3) & (np.bincount(which, held) >= 0.01 * held.sum())):
+        if held[first[number]] > 1:
+            yield measured[first[number]], which == number
+
+
+def look_steps(azimuth_degrees, frequency_hz, measured=None) -> tuple[np.ndarray, np.ndarray]:
+    """``(finest, coarsest)`` azimuth and frequency step of every look, as arrays of shape (2, looks).
+
+    ``measured`` tells which samples exist, by azimuth and increasing frequency.
+    Without it, all do. A step then counts only between samples that one look
+    has, or that the looks have at one frequency.
+    """
+    azimuth, which = np.unique(np.asarray(azimuth_degrees, dtype=float), return_inverse=True)
+    frequency = np.asarray(frequency_hz, dtype=float)
+    finest, coarsest = np.zeros((2, 2, len(azimuth)))
+    if measured is None or np.all(measured):
+        finest[0], coarsest[0] = _local_steps(azimuth)
+        steps = _local_steps(np.unique(frequency))
+        finest[1], coarsest[1] = steps[0].min(), steps[1].max()
+        return finest[:, which], coarsest[:, which]
+    found = np.zeros((len(azimuth), len(frequency)), bool)
+    for row, samples in zip(which, measured):
+        found[row] |= samples
+    looks, columns = found.any(axis=1), found.any(axis=0)
+    finest[0, looks], coarsest[0, looks] = _local_steps(azimuth[looks])
+    steps = _local_steps(frequency[columns])
+    finest[1], coarsest[1] = steps[0].min(), steps[1].max()
+    if found[np.ix_(looks, columns)].all():
+        finest[0, ~looks], coarsest[0, ~looks] = finest[0, looks].min(), coarsest[0, looks].max()
+        return finest[:, which], coarsest[:, which]
+    own = np.full((2, 2, len(azimuth)), np.nan)
+    for present, alike in _patterns(found):
+        steps = _local_steps(frequency[present])
+        own[0, 1, alike], own[1, 1, alike] = steps[0].min(), steps[1].max()
+    for present, _alike in _patterns(found.T):
+        steps = _local_steps(azimuth[present])
+        own[0, 0, present] = np.fmin(own[0, 0, present], steps[0])
+        own[1, 0, present] = np.fmax(own[1, 0, present], steps[1])
+    for steps, others in zip((finest, coarsest), own):
+        # A few missing samples do not make a sweep coarser.
+        differ = np.abs(others - steps) > 2.0 * EQUAL_STEPS * steps
+        steps[differ] = others[differ]
+    finest[0, ~looks], coarsest[0, ~looks] = finest[0, looks].min(), coarsest[0, looks].max()
+    return finest[:, which], coarsest[:, which]
+
+
+def _distances(steps, frequency_hz, elevation_deg):
+    """Distances (m) across and along the line of sight that these azimuth and frequency steps support."""
+    scale = C0 / (4.0 * abs(float(np.cos(np.deg2rad(elevation_deg)))))
+    return scale / (float(np.max(frequency_hz)) * np.deg2rad(steps[0])), scale / steps[1]
+
+
+def sampling_limits(azimuth_degrees, frequency_hz, elevation_deg=0.0, measured=None) -> tuple[float, float]:
+    """Distances (m) across and along the line of sight that every look supports.
 
     A point farther out aliases at least at the highest frequencies: it reads
     too low at its own place and appears again on the other side. Resampling
-    onto a finer grid does not change that, so the acquired steps count here.
-    Missing sectors and bands do not.
+    onto a finer grid does not change that, so the acquired steps count here,
+    and the coarsest ones if they differ. Missing sectors and bands do not.
     """
+    _finest, coarsest = look_steps(azimuth_degrees, frequency_hz, measured)
+    across, along = _distances(coarsest.max(axis=1), frequency_hz, elevation_deg)
+    return float(across), float(along)
 
-    def step(values):
-        gaps = np.diff(np.unique(np.asarray(values, dtype=float)))
-        _nominal, _spread, gap_limit = spacing_summary(gaps)
-        return float(np.mean(gaps[gaps <= gap_limit]))
 
-    scale = C0 / (4.0 * abs(float(np.cos(np.deg2rad(elevation_deg)))))
-    return (scale / (float(np.max(frequency_hz)) * np.deg2rad(step(azimuth_degrees))),
-            scale / step(frequency_hz))
+def look_limits(azimuth_degrees, frequency_hz, elevation_deg=0.0, measured=None):
+    """``(supported, repeat)``: distances (m) across and along the line of sight, for every look.
+
+    Within the first ones a look tells all places apart. Twice the second ones
+    is the distance after which its samples repeat and can hold nothing new.
+    """
+    finest, coarsest = look_steps(azimuth_degrees, frequency_hz, measured)
+    return (np.array(_distances(coarsest, frequency_hz, elevation_deg)),
+            np.array(_distances(finest, frequency_hz, elevation_deg)))
 
 
 def supported_outline(limits, sector_degrees) -> np.ndarray:
@@ -70,9 +248,9 @@ def supported_outline(limits, sector_degrees) -> np.ndarray:
     return distance[:, None] * np.column_stack((np.cos(angle), np.sin(angle)))
 
 
-def supported_half_extents(azimuth_degrees, frequency_hz, elevation_deg=0.0) -> tuple[float, float]:
+def supported_half_extents(azimuth_degrees, frequency_hz, elevation_deg=0.0, measured=None) -> tuple[float, float]:
     """Largest cross-range and range (m) of the area that the samples support."""
-    outline = supported_outline(sampling_limits(azimuth_degrees, frequency_hz, elevation_deg),
+    outline = supported_outline(sampling_limits(azimuth_degrees, frequency_hz, elevation_deg, measured),
                                 np.ptp(np.asarray(azimuth_degrees, dtype=float)))
     return tuple(float(value) for value in outline.max(axis=0))
 
@@ -84,14 +262,29 @@ def is_supported(x, y, limits, sector_degrees) -> np.ndarray:
     return np.abs(np.asarray(y))[None, :] <= highest[:, None]
 
 
-def supported_share(x, y, azimuth_degrees, frequency_hz, elevation_deg=0.0) -> np.ndarray:
+def supported_share(x, y, azimuth_degrees, frequency_hz, elevation_deg=0.0, measured=None) -> np.ndarray:
     """Part of the samples whose steps support each place of the grid ``x`` by ``y``.
 
     It is 1 inside the outline. Farther out, the lower frequencies still support
     a place that the highest one doubles, and some looks one that others don't.
+    If parts of the sweep have different steps, the part with the least share counts.
     """
-    limits = sampling_limits(azimuth_degrees, frequency_hz, elevation_deg)
-    looks = np.deg2rad(np.asarray(azimuth_degrees, dtype=float))
+    azimuth = np.asarray(azimuth_degrees, dtype=float)
+    _finest, coarsest = look_steps(azimuth, frequency_hz, measured)
+    # Steps within about a fifth of each other are one kind.
+    kinds, which = np.unique(np.round(4.0 * np.log2(coarsest / coarsest.max(axis=1)[:, None])), axis=1,
+                             return_inverse=True)
+    share = None
+    for kind in range(kinds.shape[1]):
+        looks = which.ravel() == kind
+        limits = _distances(coarsest[:, looks].max(axis=1), frequency_hz, elevation_deg)
+        part = _share_of_looks(x, y, azimuth[looks], frequency_hz, limits)
+        share = part if share is None else np.minimum(share, part)
+    return share
+
+
+def _share_of_looks(x, y, azimuth_degrees, frequency_hz, limits):
+    looks = np.deg2rad(azimuth_degrees)
     looks = looks[np.linspace(0, len(looks) - 1, min(len(looks), 41)).astype(int)]
     low, high = float(np.min(frequency_hz)), float(np.max(frequency_hz))
     x, y = np.asarray(x, np.float32)[:, None], np.asarray(y, np.float32)[None, :]
@@ -113,6 +306,6 @@ def supported_area(limits, sector_degrees, unit_scale=1.0) -> dict:
 def gap_summary(values) -> tuple[int, float, float]:
     """Number of missing stretches, the largest one, and their part of the whole axis."""
     steps = np.diff(np.unique(np.asarray(values, dtype=float)))
-    nominal, _spread, limit = spacing_summary(steps)
-    gaps = steps[steps > limit]
+    nominal, _spread, _limit = spacing_summary(steps)
+    gaps = steps[missing_steps(steps)]
     return len(gaps), float(gaps.max(initial=0.0)), float(np.sum(gaps - nominal) / max(np.sum(steps), 1e-300))

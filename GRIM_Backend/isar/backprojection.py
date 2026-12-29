@@ -16,31 +16,35 @@ from .quality import C0
 from .support import gap_summary, sampling_limits, supported_area, supported_half_extents
 
 
-def geometry(azimuth_degrees, frequency_hz, elevation_degrees, half=None, center=None):
+def geometry(azimuth_degrees, frequency_hz, elevation_degrees, half=None, center=None, measured=None):
     """Angles, image axes (m) and resolution of one coherent image.
 
     Without the scene's ``half`` extents, a sector covers the area that its
     samples support, and an aperture of 90 degrees or more the square inside
-    the circle that every look supports.
+    the circle that every look supports. ``measured`` tells which samples
+    exist, by azimuth and frequency; without it, all do.
     """
-    az, freq = np.asarray(azimuth_degrees, float), np.asarray(frequency_hz, float)
-    az = np.unique(az)
+    selected, freq = np.asarray(azimuth_degrees, float), np.asarray(frequency_hz, float)
+    az = np.unique(selected)
     if len(az) > 1 and abs(np.ptp(az) - 360.) <= tolerance(360.):
-        az = az[:-1]
+        measured = None if measured is None else measured[selected < az[-1]]
+        selected, az = selected[selected < az[-1]], az[:-1]
     if len(az) < 2:
         raise ValueError('Backprojection requires at least two distinct look directions; 0° and 360° are the same look.')
     if np.ptp(az) > 360.:
         raise ValueError('Select at most one azimuth revolution for coherent imaging.')
     steps = np.diff(az)
-    full_circle = len(az) >= 3 and 360 - np.ptp(az) <= 1.5 * np.median(steps) + 1e-8
+    # The step that closes the circle is as large as those around it. One other gap there does not matter.
+    usual = max(np.median(steps), *(np.sort(ends)[-2:][0] for ends in (steps[:6], steps[-6:]))) if len(steps) > 1 else 0.
+    full_circle = len(az) >= 3 and 360 - np.ptp(az) <= 1.5 * usual + 1e-8
     center = float(center if center is not None else (0. if full_circle else np.mean(az)))
     theta = np.deg2rad(az - center)
     projection = abs(float(np.cos(np.deg2rad(elevation_degrees))))
     factor = 4 * np.pi * projection / C0
     if np.ptp(az) < 90.:
-        support = supported_half_extents(az, freq, elevation_degrees)
+        support = supported_half_extents(selected, freq, elevation_degrees, measured)
     else:
-        support = [min(sampling_limits(az, freq, elevation_degrees)) / np.sqrt(2)] * 2
+        support = [min(sampling_limits(selected, freq, elevation_degrees, measured)) / np.sqrt(2)] * 2
     half = np.asarray(half if half is not None else support, float)
     u = np.outer(np.sin(theta), freq[[0, -1]])
     v = np.outer(np.cos(theta), freq[[0, -1]])
@@ -171,22 +175,25 @@ def _cut_metrics(response, axis):
 
 
 def form_band(params, indices, plan, resident_bytes=0):
+    """One coherent image. ``params['measured']`` tells which samples of ``indices`` exist, or is None if all do."""
     # Import lazily to share established source, units, storage and budget rules.
     from GRIM_Backend.plotting.modes import isar_mode as core
     dataset, freq = params['dataset'], np.asarray(params['freq_hz'])
     cancel, progress = params.get('cancel_check'), params.get('progress')
     # A closing endpoint is the look stored first, counted once. The body frame
     # turns azimuth around, so go by the stored positions.
-    ids = np.sort(np.asarray(indices))
-    az = core._angle_values_to_degrees(dataset, 'azimuth', np.asarray(dataset.azimuths)[ids])
+    rows = np.argsort(np.asarray(indices))
+    az = core._angle_values_to_degrees(dataset, 'azimuth', np.asarray(dataset.azimuths)[np.asarray(indices)[rows]])
     first = distinct_directions(az, every_turn=params.get('az_center_deg') is not None)
-    az, ids = az[first], ids[first]
+    az, rows = az[first], rows[first]
     if params.get('az_center_deg') is not None:
         az = core._unwrap_degrees(az, params['az_center_deg'])
     order = np.argsort(az, kind='stable')
-    az, ids = az[order], ids[order]
+    az, rows = az[order], rows[order]
+    ids = np.asarray(indices)[rows]
+    measured = None if params.get('measured') is None else params['measured'][rows]
     theta, center, circular, factor, axes, resolution, origin, support = geometry(
-        az, freq, params.get('elevation_deg', 0.), params.get('scene_half_extent_m'), params.get('az_center_deg'))
+        az, freq, params.get('elevation_deg', 0.), params.get('scene_half_extent_m'), params.get('az_center_deg'), measured)
     x, y = axes
     native_bytes = 16 * len(ids) * len(freq) if params.get('retain_complex') else 0
     core._validate_isar_working_set(working_set_bytes(axes, len(freq)) + native_bytes,
@@ -253,7 +260,7 @@ def form_band(params, indices, plan, resident_bytes=0):
             scale=scale, window=params['window_name'], samples=native_samples)
     area = dict(supported_half_extent=[float(value) * scale for value in support])
     if np.ptp(az) < 90.:
-        area = supported_area(sampling_limits(az, freq, params.get('elevation_deg', 0.)), np.ptp(az), scale)
+        area = supported_area(sampling_limits(az, freq, params.get('elevation_deg', 0.), measured), np.ptp(az), scale)
     gaps = {f'{axis}_{key}': value for axis, values in (('az', az), ('freq', freq))
             for key, value in zip(('gap_count', 'largest_gap', 'gap_fraction'), gap_summary(values))}
     return dict(az_values=az, x_range=x*scale, y_range=y*scale, magnitude=magnitude, **area, **gaps,

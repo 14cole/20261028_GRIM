@@ -1353,6 +1353,45 @@ class Legends(WindowTestCase):
                     self.click(mode)
                     self.assertEqual(entries(), 4)
 
+    def test_held_statistics_of_other_azimuths_name_their_sector(self):
+        """Percentiles over other azimuths once had the same entry. Alone, a curve needs no sector."""
+        window = self.window
+        azimuth, elevation = np.arange(0.0, 360.0, 10.0), np.array([0.0, 5.0, 10.0])
+        level = 10.0 ** (np.cos(np.deg2rad(azimuth)) / 2.0)[:, None, None, None] * np.ones((36, 3, 3, 1))
+        self.add(RcsGrid(azimuth, elevation, [8.0, 9.0, 10.0], ["HH"], rcs=level.astype(complex),
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "full turn")
+        self.select(3)
+
+        def plot(mode, *azimuths):
+            window.list_az.clearSelection()
+            for row in azimuths:
+                window.list_az.item(row).setSelected(True)
+            (window.list_freq if mode == "frequency" else window.list_elev).selectAll()
+            self.click(mode)
+            return [text.get_text() for text in window.plot_ax.get_legend().get_texts()]
+        for mode, start in (("frequency", "full turn | Pol HH, El 0 deg, "), ("elevation_sweep", "full turn | Pol HH, Freq 8 GHz, ")):
+            with self.subTest(mode):
+                window.btn_hold.setChecked(False)
+                window.list_elev.clearSelection()
+                window.list_freq.clearSelection()
+                (window.list_elev if mode == "frequency" else window.list_freq).item(0).setSelected(True)
+                alone = start + "P50; n3/3"
+                self.assertEqual(plot(mode, 0, 1, 2), [alone])
+                window.btn_hold.setChecked(True)
+                self.assertEqual(plot(mode, 0, 1, 2), [alone])
+                self.assertEqual(plot(mode, 9, 10, 11), [start + f"Az {sector} deg, P50; n3/3" for sector in (
+                    "0 to 20", "90 to 110")])
+                # A sector through the seam, and one azimuth, whose level is no statistic.
+                self.assertEqual(plot(mode, 34, 35, 0, 1)[2:], [start + "Az 340 to 10 deg, P50; n4/4"])
+                everything = plot(mode, 18)
+                self.assertEqual(len(everything), 4)
+                self.assertEqual(len(set(everything)), 4)
+                self.assertIn("180", everything[3])
+                lines = window.plot_ax.lines
+                self.assertEqual({line.get_label().split(" | ")[0] for line in lines}, {"full turn"})
+                window.btn_hold.setChecked(False)
+                self.assertEqual(plot(mode, 9, 10, 11), [alone])
+
     def test_every_run_has_a_dot_that_can_be_seen(self):
         self.click("phase_analysis")
         views = self.window.inline_analysis.phase_view

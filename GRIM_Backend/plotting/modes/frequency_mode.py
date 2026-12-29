@@ -121,8 +121,11 @@ def render(self) -> None:
                 bands.update(dataset, display, selection)
             else:
                 line_breaks = common.selection_breaks(reference, dataset, "frequency", selection[2], freq_values)
-                self._plot_bounded_line(self.plot_ax, x_values, display, label=label,
+                lines = self._plot_bounded_line(self.plot_ax, x_values, display, label=label,
                     dataset=dataset, trace_key=trace_key, break_before=line_breaks)
+                if not individual:
+                    for line in lines:
+                        line._grim_sector = sweep_analysis.sector_text(reference, az_values)
 
         if bands is not None:
             elev_name = self._plot_axis_name(reference, "elevation")

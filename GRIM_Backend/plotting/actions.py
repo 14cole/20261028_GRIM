@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.periodic_azimuth import repeat_note
+from GRIM_Backend.plotting import sweep_analysis
 from GRIM_Backend.plotting.dataset_style import (
     PBP_BAND_KEY,
     DatasetPlotStyleMixin,
@@ -3128,6 +3129,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
             legend = ax.get_legend()
             handles, labels = ax.get_legend_handles_labels()
             labels = [getattr(handle, "_grim_legend_text", label) for handle, label in zip(handles, labels)]
+            labels = sweep_analysis.name_sectors(handles, labels)
             # A panel of an analysis can have none, or one from the second curve on.
             if not show or len(handles) < getattr(ax, "_grim_legend_from", 1):
                 if legend is not None:

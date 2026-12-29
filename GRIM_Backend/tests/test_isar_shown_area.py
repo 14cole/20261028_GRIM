@@ -8,19 +8,26 @@ from matplotlib.ticker import AutoLocator
 import numpy as np
 from PySide6.QtCore import Qt
 
-from GRIM_Backend.isar.geometry import blank_unsupported
+from GRIM_Backend.isar.geometry import angular_bands, blank_unsupported
 from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
 from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_half_extents
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.plotting.spaced_ticks import space_ticks
-from GRIM_Backend.tests.test_isar_formation import C0, dataset
+from GRIM_Backend.tests.test_isar_formation import C0, dataset, field
 from GRIM_Backend.ui.mask_cut import QFileDialog, open_mask_cut
 from test_plot_window import WindowTestCase
 
 POINT = ((0.0, 0.0, 1.0),)
 WIDE_BAND = np.linspace(8.0e9, 12.0e9, 61)
 NARROW_BAND = np.linspace(9.5e9, 10.5e9, 61)
+SWEEP, BAND = np.arange(-20.0, 20.1, 0.5), np.linspace(9.0e9, 10.0e9, 21)
+
+
+def with_part(axis, first, last, step):
+    """``axis`` with the steps ``step`` between two of its values."""
+    part = np.linspace(first, last, round((last - first) / step) + 1)
+    return np.sort(np.r_[axis[(axis < first) | (axis > last)], part])
 
 
 class SupportedArea(unittest.TestCase):
@@ -35,6 +42,90 @@ class SupportedArea(unittest.TestCase):
                 ("elevation", (azimuth, frequency, 60.0), 2.0)):
             with self.subTest(name):
                 np.testing.assert_allclose(supported_half_extents(*axes), np.multiply(expected, factor), rtol=1e-6)
+
+    def test_the_coarsest_part_of_the_sweep_counts(self):
+        expected = sampling_limits(SWEEP, BAND)
+        cases = {f"0.1 degrees in {first} to {last}": (with_part(SWEEP, first, last, 0.1), BAND)
+                 for first, last in ((-20.0, -10.0), (-5.0, 5.0), (10.0, 20.0), (-20.0, 18.0), (4.0, 5.0))}
+        cases |= {f"10 MHz in {first} to {last} GHz": (SWEEP, with_part(BAND, 1.0e9 * first, 1.0e9 * last, 1.0e7))
+                  for first, last in ((9.0, 9.3), (9.4, 9.7), (9.7, 10.0))}
+        fine = with_part(SWEEP, 10.0, 20.0, 0.1)
+        rng = np.random.default_rng(4)
+        cases |= {"three steps": (with_part(with_part(SWEEP, -20.0, -8.0, 0.25), 8.0, 20.0, 0.1), BAND),
+                  "through the seam": (np.sort(np.mod(with_part(SWEEP, -5.0, 5.0, 0.1), 360.0)), BAND),
+                  "and a missing sector": (fine[(fine < -8.0) | (fine > -3.0)], BAND),
+                  "and uneven looks": (fine + rng.uniform(-0.05, 0.05, len(fine)) * np.where(fine > 10.0, 0.1, 0.5), BAND)}
+        for name, (azimuth, frequency) in cases.items():
+            with self.subTest(name):
+                # The highest frequency is the same in all of them.
+                np.testing.assert_allclose(sampling_limits(azimuth, frequency), expected, rtol=0.03)
+                self.assertEqual(len(angular_bands(range(len(azimuth)), np.unwrap(azimuth, period=360.0))),
+                                 1 + ("missing" in name))
+
+    def test_uneven_looks_and_missing_samples_do_not_make_a_sweep_coarser(self):
+        rng = np.random.default_rng(5)
+        steps = np.arange(len(SWEEP))
+        for part in (0.05, 0.1, 0.25):
+            with self.subTest(part=part):
+                azimuth = SWEEP + 0.5 * rng.uniform(-part, part, len(SWEEP))
+                np.testing.assert_allclose(sampling_limits(azimuth, BAND), sampling_limits(SWEEP, BAND), rtol=0.02)
+                self.assertEqual(len(angular_bands(range(len(azimuth)), azimuth)), 1)
+        for name, gone, count in (("one look", [40], 1), ("three looks", [15, 40, 62], 1), ("one sector", range(30, 37), 2),
+                                  ("three sectors", [*range(14, 20), *range(38, 43), *range(60, 64)], 4)):
+            with self.subTest(name):
+                azimuth = np.delete(SWEEP, gone)
+                np.testing.assert_allclose(sampling_limits(azimuth, BAND), sampling_limits(SWEEP, BAND), rtol=0.06)
+                self.assertEqual(len(angular_bands(steps[:len(azimuth)], azimuth)), count)
+
+    def test_two_passes_with_a_small_offset_are_one_aperture_with_the_area_of_one(self):
+        expected = sampling_limits(SWEEP, BAND)
+        for offsets in ((0.02,), (0.05,), (0.1,), (0.2,), (0.4,), (0.45,), (0.02, 0.05)):
+            shifts = 0.5 * np.array((0.0, *offsets))
+            with self.subTest(offsets=offsets):
+                azimuth = np.sort((SWEEP[:, None] + shifts).ravel())
+                self.assertEqual(len(angular_bands(range(len(azimuth)), azimuth)), 1)
+                np.testing.assert_allclose(sampling_limits(azimuth, BAND), expected, rtol=0.03)
+                frequency = np.sort((BAND[:, None] + 1.0e8 * shifts).ravel())
+                along = sampling_limits(SWEEP, frequency)[1]
+                self.assertAlmostEqual(along / expected[1], 1.0, delta=0.03)
+
+    def test_the_looks_of_a_joined_file_count_with_the_samples_that_they_have(self):
+        everywhere, sector = sampling_limits(SWEEP, BAND), (SWEEP >= -5.0) & (SWEEP <= 5.0)
+        # Every second frequency was measured only in the middle of the sweep.
+        measured = sector[:, None] | (np.arange(len(BAND)) % 2 == 0)
+        across, along = sampling_limits(SWEEP, BAND, measured=measured)
+        np.testing.assert_allclose((across, 2.0 * along), everywhere, rtol=1e-6)
+        # Fine looks that have only the lower half of the band leave the upper half coarse.
+        azimuth = with_part(SWEEP, 10.0, 20.0, 0.1)
+        coarse = np.isclose(azimuth * 2.0, np.round(azimuth * 2.0))
+        measured = coarse[:, None] | (BAND <= 9.5e9)
+        np.testing.assert_allclose(sampling_limits(azimuth, BAND, measured=measured), everywhere, rtol=0.03)
+        # What is missing here and there changes nothing.
+        measured = np.random.default_rng(6).random((len(SWEEP), len(BAND))) > 0.05
+        np.testing.assert_allclose(sampling_limits(SWEEP, BAND, measured=measured), everywhere, rtol=1e-6)
+
+    def test_nothing_false_is_shown_where_a_part_of_the_sweep_is_coarse(self):
+        """A coarse part repeats a target. Within the stated limits, no picture shows that."""
+        point = (0.55, 0.2, 1.0)
+        joined = with_part(SWEEP, 10.0, 20.0, 0.1)
+        few = np.where((np.abs(SWEEP) <= 5.0)[:, None] | (np.arange(len(BAND)) % 2 == 0), 1.0, np.nan)
+        for name, azimuth, frequency, held in (
+                ("fine part", joined, BAND, 1.0), ("fine frequencies", SWEEP, with_part(BAND, 9.0e9, 9.3e9, 1.0e7), 1.0),
+                ("two passes", np.sort(np.r_[SWEEP, SWEEP + 0.05]), BAND, 1.0), ("joined file", SWEEP, BAND, few)):
+            for mode in ("coherent", "composite"):
+                with self.subTest(name, mode=mode):
+                    grid = dataset(azimuth, frequency, samples=field(azimuth, frequency, (point,)) * held)
+                    bands = form_isar(grid, aperture_mode=mode, length_unit="m")[0]
+                    self.assertEqual(len(bands), 1)
+                    band, = bands
+                    if mode == "coherent":  # A Composite also shows what only some looks support.
+                        expected = np.divide(sampling_limits(SWEEP, BAND), (1.0, 2.0 if held is few else 1.0))
+                        np.testing.assert_allclose(band["supported_half_extent"], expected, rtol=0.03)
+                    shown = blank_unsupported(band, band["magnitude"].copy())
+                    x, y = band["x_range"], band["y_range"]
+                    near = np.hypot(x[:, None] - point[0], y - point[1]) < 0.7
+                    self.assertAlmostEqual(20.0 * np.log10(np.nanmax(shown[near])), 0.0, delta=0.5)
+                    self.assertLess(20.0 * np.log10(np.nanmax(shown[~near])), -20.0)
 
     def test_a_place_is_supported_if_every_look_keeps_it_within_both_limits(self):
         frequency = WIDE_BAND
