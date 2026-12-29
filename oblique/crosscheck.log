@@ -1,0 +1,18 @@
+direct cylinder resin 6 max abs 5.20267141095764e-15
+direct cylinder resin 10 max abs 5.2884387375116375e-15
+direct cylinder resin 14 max abs 5.2884387375116375e-15
+direct cylinder absorber 6 max abs 2.3143889822866383e-15
+direct cylinder absorber 10 max abs 2.3972849129904254e-15
+direct cylinder absorber 14 max abs 2.3972849129904254e-15
+groove 75.0 6.0 absorber 8 max abs 1.738695397068001e-05
+groove 75.0 6.0 absorber 16 max abs 4.221107033580121e-06
+groove 75.0 6.0 absorber 32 max abs 9.354494184562292e-07
+groove 60.0 12.0 absorber 8 max abs 2.9316962275209726e-05
+groove 60.0 12.0 absorber 16 max abs 7.335244762174142e-06
+groove 60.0 12.0 absorber 32 max abs 1.8356027610358564e-06
+groove 75.0 12.0 resin 8 max abs 2.4319548993837483e-05
+groove 75.0 12.0 resin 16 max abs 6.078393351875308e-06
+groove 75.0 12.0 resin 32 max abs 1.5187763117522605e-06
+ring 40 [2.97821767+2.35720445j 1.32621276-1.18362122j]
+ring 80 [2.97836198+2.35716554j 1.3283186 -1.18438211j]
+1 percent coupling fault, max abs 0.18629715802414082

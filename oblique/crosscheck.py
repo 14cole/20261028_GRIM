@@ -59,3 +59,16 @@ def compare():
 
 if __name__=='__main__':
     compare()
+
+if __name__=='__main__':
+    # A one-percent coefficient fault, in memory only. Detection uses the direct representation.
+    import inspect
+    damaged=inspect.getsource(ref.cylinder).replace('(A-1)*p*1j','1.01*(A-1)*p*1j')
+    code=vars(ref).copy()
+    exec(damaged,code)
+    er,mr=ref.LAYERS['resin']
+    target=direct_cylinder(75.,er,mr,2.,14)
+    trial=code['cylinder'](ref.K,75.,er,mr,h=2.)
+    print('1 percent coupling fault, max abs',np.max(abs(trial-target)))
+    assert np.max(abs(trial-target))>1.e-3
+    assert np.max(abs(ref.cylinder(ref.K,75.,er,mr,h=2.)-target))<1.e-10
