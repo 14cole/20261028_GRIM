@@ -25,6 +25,7 @@ from PySide6.QtGui import QColor, QFontDatabase, QFontMetrics
 from PySide6.QtWidgets import QApplication, QDialog, QMessageBox, QStyle, QStyleOptionToolButton, QWidget
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.execution.plot_jobs import PlotJobRunner
 from GRIM_Backend.isar.source_frame import GHOST_FRAME
 from GRIM_Backend.plotting.analysis_preparation import nearest_sample
 from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
@@ -2875,6 +2876,39 @@ class LargeSelections(WindowTestCase):
         rows = self.window.plot_figure._grim_sector_table["rows"]
         self.assertEqual([(row[0], row[5]) for row in rows], [("A", 21 * 41), ("B", 21 * 41)])
         self.assertAlmostEqual(rows[1][6], 10.0 * np.log10((100.0 + 20.0) / 21.0), places=6)
+
+    def test_a_plot_is_finished_while_another_main_tab_is_open(self):
+        """It was dropped without a word, and the status bar went on saying "Preparing ..."."""
+        window, go, submit = self.window, threading.Event(), PlotJobRunner.submit
+        plotting = window.main_tabs.currentIndex()
+
+        def shown():
+            self.settle()
+            return window.last_plot_mode, [
+                (ax.get_title(), ax.get_xlabel(), ax.get_ylabel(), ax.get_xlim(), ax.get_ylim(),
+                 [np.nan_to_num(line.get_ydata()).tolist() for line in ax.lines],
+                 [np.ma.filled(mesh.get_array(), -999.0).tolist() for mesh in ax.collections if mesh.get_array() is not None])
+                for ax in window.plot_figure.axes]
+        others = [window.main_tabs.indexOf(tab) for tab in (window.tab_python, window.ppt_workspace)]
+        self.addCleanup(go.set)
+        for button, other in zip(("waterfall", "frequency", "delta_map"), 2 * others):
+            with self.subTest(button):
+                self.click(button)
+                expected = shown()
+                window._clear_plot()
+                go.clear()
+                with patch.object(PlotJobRunner, "submit", lambda runner, compute, publish: submit(
+                        runner, lambda cancel: (go.wait(20.0), compute(cancel))[1], publish)):
+                    window._plot_controls_by_tab["plotting"][button].click()
+                self.assertTrue(window._ordinary_plot_pending)
+                window.main_tabs.setCurrentIndex(other)
+                self.app.processEvents()
+                go.set()
+                self.settle()
+                self.assertTrue(window._plot_is_drawn())
+                self.assertNotIn("Preparing", window.status.currentMessage())
+                window.main_tabs.setCurrentIndex(plotting)
+                self.assertEqual(shown(), expected)
 
 
 class MeasuredMean(WindowTestCase):
