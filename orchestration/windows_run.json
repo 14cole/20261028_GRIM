@@ -2,22 +2,22 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-190,UPD-191,UPD-192",
+    "version": "UPD-190,UPD-191,UPD-192,UPD-193,UPD-194",
     "part": "tests",
     "only": "1/3"
    },
    {
-    "version": "UPD-190,UPD-191,UPD-192",
+    "version": "UPD-190,UPD-191,UPD-192,UPD-193,UPD-194",
     "part": "tests",
     "only": "2/3"
    },
    {
-    "version": "UPD-190,UPD-191,UPD-192",
+    "version": "UPD-190,UPD-191,UPD-192,UPD-193,UPD-194",
     "part": "tests",
     "only": "3/3"
    },
    {
-    "version": "UPD-190,UPD-191,UPD-192",
+    "version": "UPD-190,UPD-191,UPD-192,UPD-193,UPD-194",
     "part": "probes"
    }
   ]
@@ -27,11 +27,11 @@
  },
  "random": {
   "version": [
-   "UPD-190,UPD-191,UPD-192"
+   "UPD-190,UPD-191,UPD-192,UPD-193,UPD-194"
   ],
   "seed": [
-   6689,
-   6690
+   6691,
+   6692
   ]
  },
  "scripts": []

@@ -72,7 +72,7 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 07:01 UTC.
+Last updated 2026-12-29 07:06 UTC.
 
 ## Submissions
 
@@ -82,6 +82,7 @@ Last updated 2026-12-29 07:01 UTC.
 | UPD-191 | **Plotting, ISAR** · files with different phase centers are named, a repeated percentile band stands once, dark Time Gate preview and Images A and B | [`33880ded`](https://github.com/14cole/20261028_GRIM/commit/33880ded92c25e36ac5743842be288a89d167e62) | In review | Checks |
 | UPD-192 | **PPT** · a Plotting figure in the deck is marked when its data change, no false warning of clipped samples | [`a3a89518`](https://github.com/14cole/20261028_GRIM/commit/a3a89518d3c79275488bc00805383ca669cab78a) | In review | Checks |
 | UPD-193 | **GHOST 2-D** · CEM Tools refuses to join files with different origins, two plot texts in small windows | [`728acf76`](https://github.com/14cole/20261028_GRIM/commit/728acf76a83e6b6f95390cb0be6450113a8c3398) | In review | Checks |
+| UPD-194 | **Plotting, ISAR** · PIO export of exp(−jωt) data, and recorded Python scripts that notice replaced files and name what they leave out | [`509cf57e`](https://github.com/14cole/20261028_GRIM/commit/509cf57e86ba125a3344d75dd287ff4437b97611) | In review | Checks |
 
 ## Skeptical review of `main`
 
