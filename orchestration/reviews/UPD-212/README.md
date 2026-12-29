@@ -1,26 +1,58 @@
 # UPD-212, PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed
 
-Commit d2af2cfddf199c9e3411aa602d893f4def57526d, one commit on `main` 7f17623d, reviewed on top of UPD-206 to 211 (tree 79fbb6563e78cd67e8dec9dc0c446072b3678da0). [The finding](../PO_thin_edges/README.md); the user approved the build.
+Commits d2af2cfddf199c9e3411aa602d893f4def57526d, 031fcb989c0b60911967261cbdea7dd774576249 (low steps, creases) and eb3249f0dc9aa67e6cae35c5605a14781d695b95 (memory). The last two stand on top of [UPD-216](../UPD-216/README.md), so both updates go into `main` together. Measured with all their commits on `main` 9afda8b1 (tree 95413fdbc98e5830a1625efeb3c0935fd1d5093c). [The finding](../PO_thin_edges/README.md); the user approved the build.
 
-GRIM found an edge only where two triangles bend by more than 30 degrees. A round fin front or a small fillet in 6 or more steps was missed. Now every bend of a rounding with a radius of up to 0.3 wavelengths gets its share of one edge that joins the skin on both sides, and that fades out up to 0.5 wavelengths.
+GRIM found an edge only where two triangles bend by more than 30 degrees. A round fin front or a small fillet in 6 or more steps was missed. Now every bend of a rounding with a radius of up to 0.3 wavelengths gets its share of one edge that joins the skin on both sides, and that fades out up to 0.5 wavelengths. A step, rib or gap much lower than the wavelength is no edge, whether it is drawn sharp or rounded.
+
+**What it was built for**
 
 | Check | before | with UPD-212 |
 | --- | --- | --- |
-| [Long fins](../PO_thin_edges/thin_edges.py) 0.25, 0.5 and 1 in thick, round front in 3 to 24 facets, 1.5 to 10 GHz, HH, less GHOST's 2-D solver | 3 to 15 dB too low from 6 facets on where the radius is below 0.11 wavelengths | within 0.7 dB, 100% of looks within 3 dB |
-| The same, VV | fine meshes (6 to 24 facets): 3.2 dB too high on average, 63% of looks within 3 dB; coarse ones (3 to 5): 4.2 dB, 55% | fine meshes 3.5 dB, 57%; coarse ones 2.9 dB, 61% |
-| [Would a smaller limit be better?](limits.py) Rounding counted up to 0.05 to 0.5 wavelengths of radius | | no: above 0.15 wavelengths the fins would win a few looks in VV, but a rear rim with a radius of 0.2 wavelengths would read 9 to 16 dB too low near the nose instead of 0.5 dB |
-| [Whole fins and swept wings](../PO_thin_edges/shapes.py), 3, 6 and 12 steps against 24, at 1.5, 3 and 6 GHz | up to 11.5 dB apart | within 0.3 dB, uneven triangles too |
-| [Blocks with rounded edges](rounded_block.py) (4 x 1.5 x 0.6 in with 1/16 in, 12 x 8 x 2 in with 1/8 in) in 2 to 12 steps, against sharp blocks, 1.5 to 10 GHz (new) | HH 17 to 100% of looks within 3 dB, VV 35 to 100% | HH 93 to 100%, VV 93 to 100%; only the small block at 1.5 GHz has 71 to 79% in VV |
+| [Long fins](../PO_thin_edges/thin_edges.py) 0.25, 0.5 and 1 in thick, round front in 3 to 24 facets, 1.5 to 10 GHz, HH, less GHOST's 2-D solver | 3 to 15 dB too low from 6 facets on where the radius is below 0.11 wavelengths | within 0.8 dB, 100% of looks within 3 dB |
+| The same, VV | 63% of looks within 3 dB with fine meshes, 55% with coarse ones | no better: 57% and 61% |
+| [Airfoils](../PO_thin_edges/thin_edges.py), HH | | within 1.0 dB, 100%, but for 8 points a side at 10 GHz (4 dB too low) |
+| [Whole fins and swept wings](../PO_thin_edges/shapes.py), 3, 6 and 12 steps against 24, at 1.5, 3 and 6 GHz | up to 11.5 dB apart | within 0.4 dB, uneven triangles too |
+| [Blocks with rounded edges](rounded_block.py) in 2 to 12 steps, against sharp blocks, 1.5 to 10 GHz | HH 17 to 100% of looks within 3 dB, VV 35 to 100% | HH 93 to 100%, VV 93 to 100%; the small block at 1.5 GHz 71 to 79% in VV |
 | [Fillet on the rear rim](../PO_thin_edges/joined_edges.py), 1/16 to 1/4 in, 0 to 3 degrees off the nose, PO alone, less GHOST | about 30 dB too low | 0 to 3 dB too low |
-| [Coated fins](coated_fin.py), 100 ohm, 50+100j ohm and 377 ohm, HH, less GHOST's 2-D solver (new) | 100 ohm 4 to 19 dB too low, depending on the mesh | 100 ohm 4 to 5.5 dB too low in every mesh; 50+100j ohm 2 to 4 dB; 377 ohm 11 to 18 dB. A fin cut square reads the same in `main` |
-| [Level over frequency](jump.py), 0.4 to 20 GHz in steps of 0.5% | | no jump |
-| [Each frequency alone against a run, five positions in space](../PO_thin_edges/rule_checks.py) | | the same; within 0.04 dB for these bodies; the independent review found up to 1.0 dB in VV and 0.6 dB in HH for a rounded block |
-| Box, cylinders, ogive, ball, thick fin | | the same, at most 0.03% of the strongest return |
+
+**The two faults of the first version** (found by the [independent review](../../cross_review/results/fourth_round/po_solver.md), repeated by me) are gone:
+
+1. *A low step, rib or gap read as a full edge.* [Rocket 48 in long with one step, gap or step back](../../cross_review/results/fourth_round/scripts/po/low_steps.py), PO without bounces less GHOST, average from 0 to 10 degrees off the nose and share of looks within 3 dB. Sharp and rounded corners now give the same level:
+
+   | 1/16 in high | `main`, sharp corners: HH, VV | `main`, rounded: HH, VV | with UPD-212, both: HH, VV |
+   | --- | --- | --- | --- |
+   | Step, 1.5 GHz | +4.6 (17%), +4.0 (33%) | +0.8 (83%), -0.6 (83%) | +0.8 (83%), -0.6 (83%) |
+   | Gap, 1.5 GHz | -5.1 (33%), -4.2 (50%) | -1.1 (100%), -1.1 (83%) | -1.1 (100%), -1.1 (83%) |
+   | Step back, 1.5 GHz | -12.4 (17%), -10.8 (17%) | -6.4 (33%), -5.3 (50%) | -3.2 (33%), -2.1 (50%) |
+   | Step, 6 GHz | +7.1 (33%), -2.7 (50%) | +3.6 (67%), -1.9 (50%) | +3.6 (67%), -1.9 (50%) |
+   | Gap, 6 GHz | +5.3 (17%), +1.1 (50%) | +1.7 (67%), -0.7 (67%) | +1.4 to 1.7 (67%), -0.7 (67%) |
+
+2. *Creases at the ends of a rounding counted twice in a finer mesh.* [In 24 meshes of fins](../../cross_review/results/fourth_round/scripts/po/s4.py) none counts by itself any more, and three meshes of the finned rocket agree within 0.0 dB ([script](../../cross_review/results/fourth_round/scripts/po/f2_fans.py)). Ribs and doublers read as in `main`.
+
+[116 random rockets](../../cross_review/results/fourth_round/scripts/po/random_steps.py) with one to four steps, gaps and rings of 0.01 to 0.25 wavelengths, sharp or rounded, 1 to 4 GHz (seeds 2 to 6), average distance from GHOST and share of looks within 3 dB:
+
+| Off the nose | `main`: HH, VV | with UPD-212: HH, VV |
+| --- | --- | --- |
+| 0 to 10 | 9.0 dB (22%), 8.7 dB (26%) | 8.2 dB (21%), 8.1 dB (24%) |
+| 10 to 30 | 6.7 (32%), 8.0 (18%) | 5.7 (36%), 6.7 (26%) |
+| 30 to 150 | 3.1 (66%), 3.3 (62%) | 2.7 (70%), 3.1 (68%) |
+| 150 to 180 | 1.9 (81%), 3.4 (60%) | 1.4 (86%), 3.2 (60%) |
+
+So it helps a little everywhere, and most with a single step near the nose (HH 11.3 to 6.9 dB). PO alone stays far off near the nose of such bodies. "Solve the round body with GHOST" takes the steps of a round body exactly.
+
+**Does anything else change?** [Same bodies in both versions](../PO_rim/same_elsewhere.py): box, plates, sheets, tubes, wedges, inner corners, coated bodies, faceted wings and the example rocket are the same to rounding; only bodies with roundings change. Level over frequency from 0.4 to 20 GHz has [no jump](jump.py). Each frequency alone gives what a run gives, and a body turned in space stays [within 0.04 dB](../PO_thin_edges/rule_checks.py).
+
+**Rear rims of irregular meshes:** [36 irregular meshes of 18 cases](../PO_rim/irregular_rims.py), with fins, coatings, boat tails and "Solve the round body with GHOST", stay as near to GHOST as in `main`: 5.9 instead of 6.0 dB on average from 0 to 3 degrees off the nose, 4.9 as before from 4 to 30. Single looks of a coated rocket at 3 GHz change by up to 6 dB, toward GHOST (16 to 41% of its looks within 3 dB near the nose).
+
+**Memory:** 47,880 triangles with 501 frequencies take 0.47 GB instead of 0.24 in `main` and 0.86 in the first version ([script](many_frequencies.py)). 191,520 triangles with 1,001 frequencies take 0.89 GB, `main` 0.31 and the first version 3.7. Finding the edges of that mesh takes half a minute once per run; its looks take as long as before.
 
 **Limits that stay**
-- VV of thin fins is not better: a little worse with fine meshes, at front radii of 0.1 to 0.25 wavelengths by up to 1.3 dB, a little better with coarse ones. Coated edges are still 4 to 5 dB (100 ohm) too low in HH, more for an absorber. Both are limits of the edges in PO, not of this rule.
-- A run with very many frequencies needs more memory at its start: 47,880 triangles with 501 frequencies 0.86 GB instead of 0.24, 191,520 triangles with 1,001 frequencies 3.7 GB instead of 0.3 ([script](many_frequencies.py)). The session gets this as a small fix of its own.
+- VV of thin fins is no better. Coated thin edges read too low in HH: 100 ohm by 4 to 5.5 dB, 50+100j ohm by 2 to 4, 377 ohm by 11 to 18. Both are limits of the edges in PO, not of this rule.
+- A step down of 1/8 and 1/4 in at 1.5 GHz stays 5 and 8 dB too low near the nose (`main`: 14 and 16).
+- VV of a rounded block with 8 steps moves with refining, 4% of the looks within 20 dB of the peak by more than 3 dB at 3 GHz ([script](../../cross_review/results/fourth_round/scripts/po/s1.py)).
 
-**Result: changes requested on 2026-12-29.** The rule does what it was built for, but the [independent review](../../cross_review/results/fourth_round/po_solver.md) found two cases that it makes worse, and I could repeat both: a low step, rib or gap with rounded corners reads as a full edge (up to 6 dB too high near the nose), and the creases at the ends of a rounding count twice in a finer mesh (up to 9.5 dB in VV). It also turned up an older fault with the same cause: drawn with sharp corners, such a step or gap is off by as much in `main` today. A trial that mends all three is there.
+*An idea, not part of this update:* PO leaves out a wall that looks away from the radar, although a step much lower than the wavelength casts no shadow. [Counting such walls too](../../cross_review/results/fourth_round/scripts/po/back_faces.py) brings a step down of 1/32 to 1/4 in at 1.5 GHz to 1.4 to 1.8 dB (HH, 100% of looks within 3 dB), and in 75 random rockets the average near the nose from 7.9 to 6.0 dB. It matters only for bodies that aren't round, since GHOST takes round ones.
 
-Tests of commit d2af2cfd, before that: 117 of 117 files on Linux, and all 2,308 recorded numbers the same as in `main`. [Windows run 52511603858](https://github.com/14cole/20261028_GRIM/actions/runs/52511603858): 103 of 103 test files, 14 of 14 probes, 3,182 random actions (seed 6705) without an error. 75 tests of the PO Solver on Python 3.13, and 2,683 random actions on its tab on Linux (seed 6738) without an error.
+**Result: no objection to the corrected version.** It goes into `main` together with UPD-216, whose next correction is awaited; one more independent reviewer looks at both, and all tests run on Linux and Windows with them. So far: the PO Solver's tests on Python 3.11 and 3.13, and 663 random actions on its tab on Linux (seed 6745) without an error.
+
+The first version alone, commit d2af2cfd: 117 of 117 files on Linux, and all 2,308 recorded numbers the same as in `main`. [Windows run 52511603858](https://github.com/14cole/20261028_GRIM/actions/runs/52511603858): 103 of 103 test files, 14 of 14 probes, 3,182 random actions (seed 6705) without an error.

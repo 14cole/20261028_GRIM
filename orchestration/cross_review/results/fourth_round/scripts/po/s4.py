@@ -4,7 +4,7 @@ src=open('i1.py').read(); exec(src[src.index('def split4'):src.index('def rz')])
 src=open('s3.py').read(); exec(src[src.index('def fin_section'):src.index('ang=')])
 shapes=load(R/'PO_thin_edges/shapes.py')
 def tell(lab,x,ghz=3.):
-    sh=MeshShape(x); r=sh.roundings; j,alone=JOINED(r,np.array([WAVE/ghz])); al=alone[sh.edge_bends][:,0]
+    sh=MeshShape(x); r=sh.roundings; j,alone,*_=JOINED(r,np.array([WAVE/ghz])); al=alone[sh.edge_bends][:,0]
     ln=np.linalg.norm(sh.edges[:,1]-sh.edges[:,0],axis=1)/INCH; a=np.degrees(sh.edge_angle)-180; one=r.single[sh.edge_bends]
     w=j.share[:,0]*j.length/INCH
     print(f'{lab:58s} creases of 10-30 deg: {ln[one].sum():6.1f} in long, {np.sum((al*ln)[one]):6.1f} in still count alone; steps of 30-70 deg {ln[(a>30)&(a<70)].sum():6.1f} in, {np.sum((al*ln)[(a>30)&(a<70)]):6.1f} alone; joined {w.sum():.1f} in, mean bend {np.degrees(np.sum(w*(j.angle-np.pi))/max(w.sum(),1e-9)):.0f} deg',flush=True)

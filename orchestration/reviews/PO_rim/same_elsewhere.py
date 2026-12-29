@@ -138,7 +138,7 @@ def one(job):
     built = time.perf_counter() - began
     began = time.perf_counter()
     field = np.asarray(body.fields(looks(), ghz, workers=1, **more))
-    return name, field, built, time.perf_counter() - began, len(mesh), len(body._edge_length)
+    return name, field, built, time.perf_counter() - began, len(mesh), len(getattr(body, '_edge_length', body.shape.edges))
 
 
 if __name__ == '__main__':
