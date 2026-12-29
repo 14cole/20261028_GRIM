@@ -256,6 +256,12 @@ def without_rounding(positions, largest=0.0) -> tuple[np.ndarray, float]:
     return (values, rounding) if np.all(np.diff(values) > 0.0) else (positions, 0.0)
 
 
+def rounding_note(positions, unit, unit_name) -> str:
+    """What the plot says when it used ``without_rounding``. ``positions`` names what was rounded."""
+    unit = np.format_float_positional(unit, 3, fractional=False, trim="-")
+    return f"{positions} treated as even steps rounded to {unit}{unit_name}"
+
+
 def _passes_without_rounding(positions, passes, error) -> tuple[np.ndarray, float]:
     """``without_rounding`` if the looks of so many rounded even sweeps alternate, otherwise the unit is 0."""
     if len(positions) < 6 * passes:
