@@ -151,6 +151,33 @@ steps, 25 for 14 degrees. For a swept fin 0.25 in thick with a bevel of 14 degre
 then differs by up to 14 dB at 3 GHz from that of a finer mesh. With a bevel of 32 degrees, 3 to 48 steps agree
 within 0.6 dB in both polarizations, wherever the fin returns more than -40 dBsm.
 
+In a CAD assembly the end faces of the solids are drawn as well, and the rim of each is a sharp edge of
+its solid, though the skin outside goes on from one solid to the next. `joints.py` treats the edges there as one
+solid has them:
+
+- An edge does not count where another solid covers one of its two faces right beside it, which means that it
+  lies against that face within 0.001 of the body size, or holds it inside. If the skin of the other solid
+  turns away there by enough for an edge, or has another coating, that is the edge. Each solid has half of it
+  if the two are level within 0.00025 of the body size.
+- Where the other solid covers the face only from farther in on, the edge is that of a step. It does not count
+  if the step is lower than 0.1 wavelengths, as in one solid.
+- Solids whose rims have the same corners are told apart by the angles of their triangles: going around a side
+  where more than two meet, one leads into a solid, and the next one out of it.
+
+Average level of a rocket body of two solids (length 1.6 m, width 0.2 m) less that of the same body in one, with
+the edge at the joint and without it, for a nose with a shoulder in a bored tube, 0 to 30 degrees from the nose,
+VV / HH:
+
+| Frequency | With it | Without it | Looks within 3 dB with it, 0 to 180 degrees | Without it |
+| --- | --- | --- | --- | --- |
+| 1.5 GHz | +3.0 / +3.4 dB | 0.0 / 0.0 dB | 76% | 100% |
+| 3 GHz | +3.2 / +4.2 dB | 0.0 / 0.0 dB | 73% | 100% |
+| 6 GHz | +3.4 / +4.6 dB | 0.0 / 0.0 dB | 74% | 100% |
+
+At a step up where one solid is wider than the next, the ring that shows is a part of a larger face, and the
+rest of it is hidden. A piece of that face is seen or hidden as one. For a ring 3 mm high at 6 GHz the average
+near the nose is then up to 2.5 dB too low.
+
 Reflections are followed until the ray leaves the body, or up to a number that the user
 chooses. What is still inside after `MAX_BOUNCES` = 50 is given up. The result holds a
 warning when more than 1% of the lit cross-section would go on to another reflection at some
@@ -392,10 +419,10 @@ goes over to the next one where it meets it from outside, within 0.002 of the bo
 axis. A layer that sticks out by 0.00025 of the body size or more is in the outline, a thinner one stays
 with the estimate. So does a ring that touches none of the others, such as a ring wing on struts, unless it
 goes along more than half of the body or past its ends. Then, or if one of the solids is not inside the
-outline, there is no such body, and the user is told so. The estimate counts the joint of two solids as an
-edge, though there is none in the body. So for several solids the round body is estimated with their own
-triangles and the same points for the rays, and that edge cancels as well. On the finned rocket below, the
-outline was within 0.03 in of the one that the mesh was made from, on a length of 119 in.
+outline, there is no such body, and the user is told so. For several solids the round body is estimated with
+their own triangles and the same points for the rays, so that what the estimate gets wrong where they touch
+cancels as well. On the finned rocket below, the outline was within 0.03 in of the one that the mesh was
+made from, on a length of 119 in.
 
 The estimate of a round body of one solid is that of a mesh of this outline with as many flat sides around as the
 whole mesh has, with the same coatings and bounces, so that what both leave out or get wrong on the

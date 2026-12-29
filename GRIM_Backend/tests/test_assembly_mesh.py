@@ -488,6 +488,94 @@ def in_four(mesh):
         [mesh[:, corner], middle[:, corner], middle[:, corner - 1]], axis=1) for corner in range(3)])
 
 
+def turned(mesh, degrees):
+    """The same mesh, turned about the axis of a round body."""
+    turn = np.radians(degrees)
+    return mesh @ np.array([[np.cos(turn), np.sin(turn), 0.0], [-np.sin(turn), np.cos(turn), 0.0], [0.0, 0.0, 1.0]])
+
+
+class Joints(unittest.TestCase):
+    """Bodies put together from solids, as in a CAD assembly, return what one solid does."""
+
+    NOSE = [(0.1 * (1.0 - at ** 2), 1.2 + 0.4 * at) for at in np.linspace(1.0, 0.0, 9)]
+    TUBE = [(0.0, 1.2), (0.1, 1.2), (0.1, 0.0), (0.0, 0.0)]
+    GHZ = [1.5, 6.0]
+
+    def setUp(self):
+        self.looks = toward(np.arange(0.13, 180.0, 2.0))
+
+    def fields(self, *parts, skins=None):
+        skin = None if skins is None else np.concatenate(
+            [np.broadcast_to(one, len(part)) for one, part in zip(skins, parts)])
+        impedance = None if skins is None else np.tile([[0.35 + 0.25j], [0.8 - 0.3j]], len(self.GHZ))
+        body = MeshBody(MeshShape(np.concatenate(parts), skin=skin), bounces=1)
+        return body.fields(self.looks, self.GHZ, impedance=impedance)[:, :, :2]
+
+    def assert_alike(self, found, wanted, average=0.3, single=3.0, share=0.9):
+        """In the average near the nose and the tail, and in most single looks, in dB."""
+        for ends in (slice(0, 15), slice(75, 90)):
+            mean = [10.0 * np.log10(np.mean(np.abs(each[ends]) ** 2, axis=0)) for each in (found, wanted)]
+            np.testing.assert_allclose(*mean, atol=average)
+        apart = np.abs(20.0 * np.log10(np.abs(found) / np.abs(wanted)))
+        self.assertGreaterEqual(np.mean(apart < single), share)
+
+    def test_a_smooth_joint_is_no_edge(self):
+        """However the hidden faces lie: flat on each other, a shoulder with some play, or a pipe."""
+        whole = self.fields(round_mesh(self.NOSE + self.TUBE[2:], 36))
+        nose, tube = round_mesh(self.NOSE + [(0.0, 1.2)], 36), turned(round_mesh(self.TUBE, 36), 3.0)
+        shoulder = round_mesh(self.NOSE + [(0.0959, 1.2), (0.0959, 1.1), (0.0, 1.1)], 36)
+        cup = turned(round_mesh([(0.0, 1.1), (0.096, 1.1), (0.096, 1.2)] + self.TUBE[1:], 36), 3.0)
+        inner = turned(round_mesh([(0.0, 1.21), (0.098, 1.21), (0.098, 0.0), (0.0, 0.0)], 36), 3.0)
+        thin = round_mesh([(0.098, 1.2), (0.1, 1.2), (0.1, 0.0), (0.098, 0.0), (0.098, 1.2)], 36)
+        for name, parts in (("flat", (nose, tube)), ("shoulder", (shoulder, cup)), ("pipe", (nose, thin, inner))):
+            with self.subTest(name):
+                self.assert_alike(self.fields(*parts), whole)
+
+    def test_nearer_to_the_exact_solution(self):
+        """The body of two solids, against GHOST's solution for round bodies."""
+        line = np.array(self.NOSE + self.TUBE[2:])
+        exact = solved_fields(RoundBody(np.array([0.0, 0.0, 1.0]), np.zeros(3), line, np.zeros(len(line) - 1, int),
+                                        1.0, 0.0, 36), self.looks, self.GHZ)[:, :, :2]
+        found = self.fields(round_mesh(self.NOSE + [(0.0, 1.2)], 36), turned(round_mesh(self.TUBE, 36), 3.0))
+        apart = np.abs(20.0 * np.log10(np.abs(found) / np.abs(exact)))
+        self.assertLess(np.median(apart), 1.5)              # with an edge at the joint about 2 dB
+        self.assertGreater(np.mean(apart < 3.0), 0.7)       # and 62%
+
+    def test_an_edge_at_a_joint_stays_one(self):
+        """Where the skin turns there, or its coating ends."""
+        for name, tip, skins in (("cone", [(0.0, 1.32), (0.1, 1.2)], (0, 0)), ("coated tube", self.NOSE, (0, 1)),
+                                 ("two coatings", self.NOSE, (2, 1))):
+            whole = round_mesh(tip + self.TUBE[2:], 36)
+            wanted = self.fields(whole, skins=[np.where(whole[..., 2].min(axis=1) > 1.2 - 1e-9, *skins)])
+            nose = round_mesh(tip + [(0.0, 1.2)], 36)
+            for degrees in (0.0, 3.0):
+                with self.subTest(name, degrees=degrees):
+                    tube = turned(round_mesh(self.TUBE, 36), degrees)
+                    # Flat triangles that are turned to each other hide some of the skin beside the joint.
+                    self.assert_alike(self.fields(nose, tube, skins=skins), wanted, average=1.0 if degrees else 0.3)
+
+    def test_rims_with_the_same_corners(self):
+        """Only the hidden faces have other triangles. Each solid is closed, and they are two."""
+        for name, tip, skins in (("smooth", self.NOSE, (0, 1)), ("cone", [(0.0, 1.32), (0.1, 1.2)], (0, 0))):
+            whole = round_mesh(tip + self.TUBE[2:], 36)
+            wanted = self.fields(whole, skins=[np.where(whole[..., 2].min(axis=1) > 1.2 - 1e-9, *skins)])
+            for hidden in ([(0.05, 1.2), (0.0, 1.2)], [(0.096, 1.2), (0.096, 1.1), (0.0, 1.1)]):
+                nose = round_mesh(tip + hidden, 36)
+                tube = round_mesh((self.TUBE[:1] if len(hidden) == 2 else hidden[::-1]) + self.TUBE[1:], 36)
+                with self.subTest(name, hidden=len(hidden)):
+                    shape = MeshShape(np.concatenate([nose, tube]))
+                    self.assertEqual((shape.part_count, shape.open_part_count), (2, 0))
+                    self.assert_alike(self.fields(nose, tube, skins=skins), wanted, 0.01, 0.1, 1.0)
+
+    def test_a_sleeve_keeps_its_edges(self):
+        """As in one solid: at 6 GHz a step of 8 mm is one, and at 1.5 GHz it is not."""
+        ring = [(0.108, 0.8), (0.108, 0.5)]
+        one = round_mesh(self.NOSE + [(0.1, 0.8), *ring, (0.1, 0.5)] + self.TUBE[2:], 36)
+        body = round_mesh(self.NOSE + self.TUBE[2:], 36)
+        sleeve = turned(round_mesh([(0.1, 0.8), *ring, (0.1, 0.5), (0.1, 0.8)], 36), 3.0)
+        self.assert_alike(self.fields(body, sleeve), self.fields(one), average=1.0)
+
+
 class SmallRoundings(unittest.TestCase):
     """A rounding much smaller than the wavelength is an edge, however finely it is drawn."""
 

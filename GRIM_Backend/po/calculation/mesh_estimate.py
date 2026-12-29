@@ -27,7 +27,8 @@ from GRIM_Backend.geometry.orientation import (
 )
 from GRIM_Backend.po.calculation import coated_skin, estimate_advice as advice
 from GRIM_Backend.po.calculation.look_workers import share, stop_if as _stop_if
-from GRIM_Backend.po.calculation.small_roundings import Roundings
+from GRIM_Backend.po.calculation.joints import Joints, in_part_alone, met, with_own_corners
+from GRIM_Backend.po.calculation.small_roundings import Roundings, rungs_of
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
@@ -294,34 +295,6 @@ def _spread(triangles):
             np.repeat(np.arange(len(triangles)), cuts * cuts), cuts * cuts)
 
 
-def _met(points, normals, limit, others, faces, more, cancel_check):
-    """Where lines through ``points`` along their ``normals`` meet the mesh ``others``.
-
-    Returns the way to the nearest triangle and its number, each first for those that face
-    like the point, with these unit normals ``faces``, and then for those that face the other
-    way. Only up to ``limit`` of the point and ``more`` of the triangle; else inf and -1.
-    """
-    dot = lambda a, b: np.einsum("ij,ij->i", a, b)
-    ways, found = np.full((2, len(points)), np.inf), np.full((2, len(points)), -1)
-    for point, face in others.triangles_near(points, limit + more.max(), cancel_check):
-        corner, second, third = np.moveaxis(others.tris[face], 1, 0)
-        one, two, line, offset = second - corner, third - corner, normals[point], points[point] - corner
-        plane = np.cross(one, two)
-        slope = -dot(line, plane)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            way = dot(offset, plane) / slope
-            u, v = dot(offset, np.cross(line, two)) / slope, dot(np.cross(offset, one), line) / slope
-            hit = ((u >= -1e-9) & (v >= -1e-9) & (u + v <= 1.0 + 1e-9)
-                   & (np.abs(way) <= limit[point] + more[face]))
-        alike = dot(line, faces[face])
-        for side, facing in enumerate((alike >= 0.5, alike <= -0.5)):
-            some = np.flatnonzero(hit & facing)
-            some = some[np.lexsort((np.abs(way[some]), point[some]))]
-            some = some[np.diff(point[some], prepend=-1) > 0]
-            ways[side, point[some]], found[side, point[some]] = way[some], face[some]
-    return ways, found
-
-
 class _CoatedArea:
     """The mesh of a coated part of the skin, in patches that end at its sharp edges."""
 
@@ -432,7 +405,11 @@ class MeshShape:
         corner = welded(triangles, self.extent)
         keep = ((corner[:, 0] != corner[:, 1]) & (corner[:, 1] != corner[:, 2])
                 & (corner[:, 2] != corner[:, 0]))
-        keep[keep] = ~shared_faces(triangles[keep], corner[keep])
+        shared = shared_faces(triangles[keep], corner[keep])
+        if shared.any():
+            shared &= ~in_part_alone(triangles[keep], corner[keep], shared)
+        keep[keep] = ~shared
+        corner[keep] = with_own_corners(triangles[keep], corner[keep])
         if blocks is not None:
             block, names = blocks
             _refuse_two_skins(corner[keep], np.asarray(skin)[keep], (block[keep], names))
@@ -456,6 +433,7 @@ class MeshShape:
         keep = drawn_once(corner)
         triangles, corner = triangles[keep], corner[keep]
         self.triangles, self.skin = triangles, skin[keep]
+        self.part, self.closed = found.part[keep], ~found.open[found.part[keep]]
         self.area_normals = 0.5 * np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
         self.area = np.linalg.norm(self.area_normals, axis=1)
@@ -533,11 +511,11 @@ class MeshShape:
         off = _ON_THE_SKIN * self.extent + own
 
         def on_body(points, face):
-            return _met(points, area.normals[face], off[face], body, self.normals,
+            return met(points, area.normals[face], off[face], body, self.normals,
                         2.0 * self.sag, cancel_check)
 
         def on_area(points, normals, limit):
-            return _met(points, normals, limit, skin, area.normals, own, cancel_check)
+            return met(points, normals, limit, skin, area.normals, own, cancel_check)
 
         points, face = area.near_corners()
         away, _ = on_body(points, face)
@@ -547,7 +525,7 @@ class MeshShape:
         self.skin = coated.astype(int)
 
         points, face, each = _spread(area.triangles)
-        away, met = (found[0] for found in on_body(points, face))
+        away, under = (found[0] for found in on_body(points, face))
         drawn = np.isfinite(away)
         if not drawn.any():
             raise ValueError(
@@ -560,7 +538,7 @@ class MeshShape:
                            area.normals[face[some]], off[face[some]])
         drawn[some] = area.patch[first[0]] == area.patch[face[some]]
         self.coated_area_drawn = area.square_meters(face, drawn) / each
-        self.left_bare = area.square_meters(face, drawn & ~coated[met]) / each
+        self.left_bare = area.square_meters(face, drawn & ~coated[under]) / each
         coated = np.flatnonzero(coated)
         if not len(coated):
             raise ValueError(
@@ -987,6 +965,8 @@ class _Edges(NamedTuple):
     seen_from: np.ndarray
     clear: np.ndarray           # so far the skin on each side rises over it, (edge, 2)
     share: np.ndarray           # of its strength that counts, (edge, rung)
+    face: np.ndarray            # a triangle of the skin on each side, (edge, 2)
+    part: np.ndarray            # the solid that it belongs to
     # Of all edges together: the LowSteps, which hide none, and how much each rung counts,
     # (rung, frequency).
     low: object = None
@@ -1033,6 +1013,8 @@ class MeshBody:
         self._bounces = _Bounces(
             shape, self._occluder, self._lift, bounces - 1, cancel_check) if bounces > 1 else None
         self._occluder.prepare_acceleration(cancel_check)
+        self._joints = Joints(shape, self._occluder, self._lift, (CREASE_DEG, SHARP_EDGE_DEG))
+        shape.roundings.end_at(self._joints.hidden_bends())
 
     def _pieces(self, middle, length, along, normals, angle, lean, clear, faces, out, share, free):
         """Edges cut into pieces that are seen or hidden as one. ``out`` points away from the body."""
@@ -1046,12 +1028,13 @@ class MeshBody:
         lift = self._lift + 2.0 * shape.strayed[faces[edge]].max(axis=1)
         return _Edges(middle, length, along[edge], normals[edge], angle[edge],
                       _ALONG_A_FACE + _IN_DOUBT * lean[edge], shape.skin[faces[edge]], free[edge],
-                      middle + lift[:, None] * out[edge], clear[edge], share[edge])
+                      middle + lift[:, None] * out[edge], clear[edge], share[edge], faces[edge],
+                      shape.part[faces[edge, 0]])
 
     def edges_at(self, frequencies_ghz, cancel_check=None):
         """The edges at these frequencies: sharp ones, and those that small roundings are there."""
-        shape = self.shape
-        joined, alone, low, rungs = shape.roundings.joined(C0 / (np.asarray(frequencies_ghz, float) * 1e9), cancel_check)
+        shape, wavelengths = self.shape, C0 / (np.asarray(frequencies_ghz, float) * 1e9)
+        joined, alone, low, rungs = shape.roundings.joined(wavelengths, cancel_check)
         side = shape.edges[:, 1] - shape.edges[:, 0]
         length = np.linalg.norm(side, axis=1)
         out = shape.edge_normals.sum(axis=1)
@@ -1073,8 +1056,10 @@ class MeshBody:
             joined.clear, joined.faces,
             np.cos(half) * first + np.sin(half) * np.cross(joined.along, first), joined.share,
             np.zeros(len(joined.length), bool))
-        return _Edges(*(np.concatenate([one, two])[np.concatenate(
-            [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp[:-2], small[:-2])), low, rungs)
+        edges = _Edges(*(np.concatenate([one, two])[np.concatenate(
+            [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp[:-2], small[:-2])))
+        edges, steps = self._joints.as_one(edges, rungs_of(wavelengths)[0], _ALONG_A_FACE)
+        return edges._replace(low=low.with_others(steps), rungs=rungs)
 
     @staticmethod
     def _grouped(middle, normals, cells):

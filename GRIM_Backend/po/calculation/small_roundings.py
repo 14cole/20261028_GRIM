@@ -97,6 +97,17 @@ class LowSteps(NamedTuple):
     height: np.ndarray
     share: np.ndarray
 
+    @classmethod
+    def of(cls, heights):
+        """These steps, one height for each rung."""
+        height, which = np.unique(heights, return_inverse=True)
+        share = (np.arange(len(height))[:, None] == which).astype(float)
+        return cls(height[height > 0.0], share[height > 0.0])
+
+    def with_others(self, heights):
+        """Together with steps of these heights, one for each rung."""
+        return self.of(np.maximum(self.height @ self.share, heights))
+
 
 class _Way(NamedTuple):
     """The triangles along the skin on both sides of some bends, one row for each.
@@ -132,6 +143,17 @@ def _wrapped(angle):
     return np.mod(angle + math.pi, 2.0 * math.pi) - math.pi
 
 
+def rungs_of(wavelengths):
+    """The rungs, which are the wavelengths that the edges are found for, and how much each counts
+    for those asked for, (rung, wavelength)."""
+    step = np.log(np.asarray(wavelengths, float)) / math.log(_APART)
+    low = np.floor(step + 1e-9)
+    part = np.clip(step - low, 0.0, 1.0)
+    rungs = np.unique(np.concatenate([low, low[part > 0.0] + 1.0]))
+    shares = (rungs[:, None] == low) * (1.0 - part) + (rungs[:, None] == low + 1.0) * part
+    return _APART ** rungs, shares
+
+
 class Roundings:
     """The bends of a skin of triangles, and how they join.
 
@@ -161,6 +183,10 @@ class Roundings:
         self.middle, side = 0.5 * (start + end), end - start
         self.length = np.linalg.norm(side, axis=1)
         self.side = side / np.maximum(self.length, 1e-300)[:, None]
+
+    def end_at(self, bends):
+        """The skin ends at these bends, as where its material changes."""
+        self.border, self.ends = self.border | bends, self.ends | bends
 
     def _bent(self, largest):
         """Find about which axis the skin bends at each side, its radius, and how much of a ball it is.
@@ -489,13 +515,8 @@ class Roundings:
         The rungs are the wavelengths that all of this is found for. There are few of them, however
         many wavelengths are asked for.
         """
-        wavelengths = np.asarray(wavelengths, float)
-        step = np.log(wavelengths) / math.log(_APART)
-        low = np.floor(step + 1e-9)
-        part = np.clip(step - low, 0.0, 1.0)
-        rungs = np.unique(np.concatenate([low, low[part > 0.0] + 1.0]))
-        shares = (rungs[:, None] == low) * (1.0 - part) + (rungs[:, None] == low + 1.0) * part
-        lengths, single_rung = _APART ** rungs, np.eye(len(rungs))
+        lengths, shares = rungs_of(wavelengths)
+        single_rung = np.eye(len(lengths))
         # Whole octaves of radius, so that one wavelength does not change what another one gets.
         largest = 2.0 ** math.ceil(math.log2(LARGE_RADIUS * lengths.max()))
         self._bent(2.0 * largest)
@@ -511,11 +532,11 @@ class Roundings:
         kept[bends] = _within(self.ball[bends], *_BALL) * self._ends_flat(bends, cancel_check)
         sharp = np.flatnonzero(self.sharp & ~self.single & ~self.ends)
         between = self._between_walls(sharp, lengths, cancel_check)
-        alone = np.ones((len(self.turn), len(rungs)))
+        alone = np.ones((len(self.turn), len(lengths)))
         drawn = np.flatnonzero(self.drawn & ~self.border)
         left, height = self._left_of(drawn, lengths, cancel_check)
         alone[drawn] = left
-        steps = [[(height[:, rung], self.length[drawn] * (1.0 - left[:, rung]))] for rung in range(len(rungs))]
+        steps = [[(height[:, rung], self.length[drawn] * (1.0 - left[:, rung]))] for rung in range(len(lengths))]
         found = []
         for rung, length in enumerate(lengths):
             counts = kept * _within(self.radius / length, SMALL_RADIUS, LARGE_RADIUS)
@@ -557,16 +578,13 @@ class Roundings:
             if edges:
                 found.append(_merged(JoinedEdges(
                     *(np.concatenate(column) for column in zip(*edges))), _CELL * length))
-        heights, which = np.unique([
-            _height(*(np.concatenate(column) for column in zip(*some)), length)
-            for some, length in zip(steps, lengths)], return_inverse=True)
-        low = LowSteps(heights, (np.arange(len(heights))[:, None] == which).astype(float))
-        low = LowSteps(*(part[heights > 0.0] for part in low))
+        low = LowSteps.of([step_height(*(np.concatenate(column) for column in zip(*some)), length)
+                           for some, length in zip(steps, lengths)])
         if not found:
             empty = np.zeros((0, 3))
             return JoinedEdges(empty, empty, np.zeros(0), np.zeros((0, 2, 3)), np.zeros((0, 2)),
                                np.zeros((0, 2)), np.zeros(0), np.zeros((0, 2), int),
-                               np.zeros((0, len(rungs))), np.zeros((0, 2), bool)), alone, low, shares
+                               np.zeros((0, len(lengths))), np.zeros((0, 2), bool)), alone, low, shares
         return JoinedEdges(*(np.concatenate(column) for column in zip(*found))), alone, low, shares
 
     def _join(self, bends, strength, counts, rounds, inside, reach, share, alone, found, cancel_check):
@@ -680,7 +698,7 @@ class Roundings:
         return steps
 
 
-def _height(height, length, wavelength):
+def step_height(height, length, wavelength):
     """The height of the steps that are a wavelength long together, with all higher ones; else 0."""
     order = np.argsort(-height, kind="stable")
     enough = np.cumsum(length[order]) >= wavelength
