@@ -4,10 +4,11 @@ from pathlib import Path
 import csv,gzip,sys,json
 from collections import defaultdict,Counter
 d=defaultdict(list)
+tag='_full' if '--all' in sys.argv else ''
 with open('out/angles.csv') as f:
  for r in csv.DictReader(f):
   d[r['body'],r['coat'],r['axis']].append(r)
-Path('cases/t1_angles.csv.gz').write_bytes(gzip.compress(Path('out/angles.csv').read_bytes(),mtime=0))
+Path(f'cases/t1_angles{tag}.csv.gz').write_bytes(gzip.compress(Path('out/angles.csv').read_bytes(),mtime=0))
 def runs(a):
  seq=[]
  for v in a:
@@ -25,4 +26,4 @@ for key,rows in d.items():
  if key in exact:
   for r in rows:errors.append(max(abs(float(r['ibc_dB'])-exact[key]['local']),abs(float(r['layer_dB'])-exact[key]['layer'])))
 print(counts,'worst cylinder residual vs series',max(errors),'n',len(errors))
-Path('cases/t1_map.md').write_text('\n'.join(text)+'\n')
+Path(f'cases/t1_map{tag}.md').write_text('\n'.join(text)+'\n')
