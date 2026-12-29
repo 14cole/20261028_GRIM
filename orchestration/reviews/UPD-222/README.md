@@ -4,7 +4,7 @@ Commit 31def6f77f65c9b917b50869ed6969173f544aee. One of the [four additions](../
 
 **What changes for the user:** if slides in the deck were added, removed or moved since the last export, closing GRIM shows the PPT tab and asks: **Export deck**, **Close without exporting** or **Cancel**. An export of the deck as PNG images counts, too. If the export fails or is canceled, GRIM stays open.
 
-**Checked in GRIM's window, with its real questions answered by clicks** ([close_with_deck.py](../four_additions/close_with_deck.py)): 27 cases, all right. Among them: no deck, a deck that is exported, slides moved, removed or added after an export, an export that fails, an export canceled in the file dialog, notes from the export, PNG images, Cancel, and the questions for the recorded script and for unsaved datasets that follow. A stand-in writes the file, because only Windows has PowerPoint.
+**Checked in GRIM's window, with its real questions answered by clicks** ([close_with_deck.py](../four_additions/close_with_deck.py)): 27 cases, all right. Among them: no deck, a deck that is exported already, slides added, removed, moved or put back after an export, a file that exists already (replaced or not), a folder or a template that can't be used, PNG images, closing during an export, Escape, figures from Plotting, a dataset that changed, and the question for unsaved datasets that follows. A stand-in writes the file, because only Windows has PowerPoint.
 
 **Tests:** complete run on Linux together with UPD-223, 120 of 120 files, and on Windows, 106 of 106 files, the 14 probes, and 5,395 random actions without an error. 2,815 random actions on the PPT tab on Linux without an error.
 

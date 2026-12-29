@@ -15,11 +15,14 @@ def spacing(v,around=None):
     return w/w.mean()
 def taper(core,name,v):
     place=(v-v[0])/(v[-1]-v[0])*(len(v)-1); return np.interp(place,np.arange(len(v)),core._window_array(name,len(v)))
-src=inspect.getsource(B.form_band)
-for a,b in (("    wa = np.ones(len(az)) if circular else core._window_array(params['window_name'], len(az))\n","    wa = spacing(az, 360.) if circular else spacing(az) * taper(core, params['window_name'], az)\n"),
-            ("    wf = core._window_array(params['window_name'], len(freq))\n","    wf = spacing(freq) * taper(core, params['window_name'], freq)\n")):
-    assert src.count(a)==1; src=src.replace(a,b)
-B.spacing,B.taper=spacing,taper; built=B.form_band; space=B.__dict__.copy(); exec(src,space); trial=space['form_band']
+built=B.form_band
+if hasattr(B,'spacing_weights'): trial=built          # GRIM weighs the samples itself since UPD-230: both columns are then GRIM's
+else:
+    src=inspect.getsource(B.form_band)
+    for a,b in (("    wa = np.ones(len(az)) if circular else core._window_array(params['window_name'], len(az))\n","    wa = spacing(az, 360.) if circular else spacing(az) * taper(core, params['window_name'], az)\n"),
+                ("    wf = core._window_array(params['window_name'], len(freq))\n","    wf = spacing(freq) * taper(core, params['window_name'], freq)\n")):
+        assert src.count(a)==1; src=src.replace(a,b)
+    B.spacing,B.taper=spacing,taper; space=B.__dict__.copy(); exec(src,space); trial=space['form_band']
 even=np.round(np.arange(-8,8.001,.1),6); f=np.round(9+.01*np.arange(201),6)
 mixed=lambda fine,coarse,inner,outer: np.r_[-np.arange(inner+coarse,outer+1e-9,coarse)[::-1],np.arange(-inner,inner+1e-9,fine),np.arange(inner+coarse,outer+1e-9,coarse)]
 rng=np.random.default_rng(1); jitter=np.sort(even+rng.uniform(-.02,.02,len(even)))
