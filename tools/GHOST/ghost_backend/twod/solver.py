@@ -3943,6 +3943,7 @@ def solve_bistatic_rcs_2d_single_polarization(
     )
     metadata: 'Dict[str, Any]' = {
         "formulation": "bistatic 2D BIE/MoM",
+        "segment_count": int(len(geometry_snapshot.get("segments", []) or [])),
         "polynomial_degree": resources["basis_width"] - 1,
         "linear_node_count": max_nodes,
         "panel_count": max(panel_counts) if panel_counts else 0,

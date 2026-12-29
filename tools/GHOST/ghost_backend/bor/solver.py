@@ -2213,10 +2213,8 @@ class BorPecSolver:
     def basis_transform(self, m: 'int') -> 'np.ndarray':
         """Map regular reduced modal coefficients to full nodal components.
 
-        At a smooth axis pole, a finite Cartesian tangential vector in the
-        ``exp(j*m*phi)`` harmonic has ``J_phi = j*m*J_rho``.  The generatrix
-        coefficient is ``J_t`` and its radial direction reverses at the two
-        ends, hence the adjacent-element ``sign(t_rho)`` factor.
+        For ``|m| = 1`` the current may be nonzero at an end on the axis, and
+        ``J_phi`` follows from ``J_t`` there (``_pole_phi_per_t``).
         """
 
         key = int(m) if abs(int(m)) == 1 else (0 if int(m) == 0 else 2)
@@ -2240,10 +2238,9 @@ class BorPecSolver:
                 column = int(reduced_column[end])
                 if column < 0:
                     continue
-                radial_sign = 1.0 if self.gen.trho[element] >= 0.0 else -1.0
                 rows.append(np.array([self.Nn + end]))
                 cols.append(np.array([column]))
-                data.append(np.array([1j * int(m) * radial_sign], dtype=complex))
+                data.append(np.array([_pole_phi_per_t(self.gen, element, m)], dtype=complex))
         Q = csr_matrix((np.concatenate(data), (np.concatenate(rows), np.concatenate(cols))),
                        shape=(2 * self.Nn, active_rows.size))
         self._basis_transform_cache[key] = Q
@@ -2253,8 +2250,8 @@ class BorPecSolver:
         """``Q^H Z Q`` for this surface's own ``basis_transform(m)`` in O(n).
 
         The transform selects the active nodal components and, for
-        ``|m| = 1``, ties each pole ``phi`` component to its ``t`` component
-        with a unit-modulus weight.  Applying it as row/column updates of the
+        ``|m| = 1``, ties each pole ``phi`` component to its ``t`` component.
+        Applying it as row/column updates of the
         masked copy reproduces the sparse product to rounding without the two
         dense intermediates that ``_reduce_constrained_operator`` forms.
         """
@@ -2272,8 +2269,7 @@ class BorPecSolver:
             column = int(reduced_column[end])
             if column < 0:
                 continue
-            radial_sign = 1.0 if self.gen.trho[element] >= 0.0 else -1.0
-            poles.append((self.Nn + end, 1j * int(m) * radial_sign, column))
+            poles.append((self.Nn + end, _pole_phi_per_t(self.gen, element, m), column))
         for row, weight, column in poles:
             A[:, column] += weight * Z[active, row]
             A[column, :] += np.conj(weight) * Z[row, active]
@@ -3553,6 +3549,17 @@ def _assemble_pmchwt_interface_into(target, exterior, interior, m, m_max,
     return target
 
 
+def _pole_phi_per_t(gen: 'Generatrix', element: 'int', m: 'int') -> 'complex':
+    """``J_phi / J_t`` of the ``|m| = 1`` current at an end of the generatrix on the axis.
+
+    The surface divergence ``((rho J_t)' + j m J_phi) / rho`` stays finite only
+    if ``rho' J_t + j m J_phi = 0``, so ``J_phi = j m t_rho J_t``. ``t_rho`` is
+    +1 or -1 on a flat end and smaller on a pointed one: with 1 there too, the
+    charge grows as ``1/rho`` toward the tip, and a body of air scatters.
+    """
+    return 1j * int(m) * float(gen.trho[element])
+
+
 def _apply_regular_axis_rows(Q: 'np.ndarray', columns: 'np.ndarray',
                              offset: 'int', solver: 'BorPecSolver',
                              m: 'int') -> 'None':
@@ -3566,10 +3573,7 @@ def _apply_regular_axis_rows(Q: 'np.ndarray', columns: 'np.ndarray',
         column = int(columns[offset + end])
         if column < 0:
             continue
-        radial_sign = 1.0 if solver.gen.trho[element] >= 0.0 else -1.0
-        Q[offset + solver.Nn + end, column] = (
-            1j * int(m) * radial_sign
-        )
+        Q[offset + solver.Nn + end, column] = _pole_phi_per_t(solver.gen, element, m)
 
 
 @profiled_solve

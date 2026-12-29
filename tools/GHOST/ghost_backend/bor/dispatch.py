@@ -47,6 +47,8 @@ DEFAULT_ELEMENTS_PER_WAVELENGTH = 20
 MAX_ELEMENTS_DEFAULT = 50_000
 BOR_POWER_CONSISTENCY_RTOL = 2.0e-8
 BOR_STREAM_BUDGET_GB_DEFAULT = 8.0
+# Below this |eps_r - 1| and |mu_r - 1| the certificate compares the whole pattern.
+BOR_WEAK_CONTRAST = 0.5
 
 
 # PMCHWT condition estimate above which low-frequency breakdown is reported.
@@ -356,11 +358,12 @@ def _primitive_breaks(chain: '_SegChain', index: 'int', count: 'int', sharp=(0, 
     """Parametric boundaries; callers admit the element count before allocating."""
     count, first, last = _primitive_mesh_plan(chain, index, count, sharp)
     breaks = [i / count for i in range(count + 1)]
+    ratio = BOR_INTERFACE_EDGE_RATIO if chain.seg_type in _BOR_INTERFACE_TYPES else BOR_JUNCTION_GRADING_RATIO
     if first:
-        cuts = [BOR_JUNCTION_GRADING_RATIO ** level for level in range(first, 0, -1)]
+        cuts = [ratio ** level for level in range(first, 0, -1)]
         breaks = [0.0] + [breaks[1] * cut for cut in cuts] + breaks[1:]
     if last:
-        cuts = [BOR_JUNCTION_GRADING_RATIO ** level for level in range(last, 0, -1)]
+        cuts = [ratio ** level for level in range(last, 0, -1)]
         breaks = breaks[:-1] + [1.0 - (1.0 - breaks[-2]) * cut for cut in reversed(cuts)] + [1.0]
     return breaks
 
@@ -370,8 +373,17 @@ def _primitive_breaks(chain: '_SegChain', index: 'int', count: 'int', sharp=(0, 
 # field fills the angle alpha on the exterior (left-of-travel) side, both
 # sides of a TYPE 1 sheet, and nu = pi / alpha. Lens rims (5-15 degrees), N =
 # 10..160 per primitive: 0.01 dB needed about 1800 elements uniform and 55
-# graded; a 3 mm thick disk 212 against 29. Only conductor walls (TYPE 1, 2
-# and 4) are graded; dielectric interfaces keep their meshes.
+# graded; a 3 mm thick disk 212 against 29. This rule is for conductor walls
+# (TYPE 1, 2 and 4).
+#
+# At an edge of a dielectric interface (TYPE 3 and 5) the field stays almost
+# finite, but the azimuthal current is the field along the generatrix, whose
+# direction turns there: it jumps, and the basis is continuous. One element of
+# BOR_INTERFACE_EDGE_RATIO of its neighbor on each side takes the jump. With
+# 20 panels per wavelength the largest error of the field falls from 66 to 0.1
+# percent for a cone of 0.8 wavelengths with eps 1.05, and from 0.15 to 0.02
+# for a cylinder of 0.5 with eps 3. Four levels of one half were no better,
+# and 0.1 or 0.02 in place of 0.05 neither.
 #
 # On the axis the tip of a body of half-angle theta (between the generatrix
 # and the axis, inside the body) is a conical point. Its charge behaves like
@@ -387,6 +399,8 @@ def _primitive_breaks(chain: '_SegChain', index: 'int', count: 'int', sharp=(0, 
 # _mesh_generatrix); 0.5- and 2-degree needles and 10/30-degree cones then solve
 # at 4-10 levels, agree with 4 levels to 0.002 dB and settle by about 8.
 _BOR_WALL_TYPES = (1, 2, 4)
+_BOR_INTERFACE_TYPES = (3, 5)
+BOR_INTERFACE_EDGE_RATIO = 0.05
 BOR_AXIS_TIP_MAX_LEVELS = 8
 BOR_AXIS_TIP_MIN_RADIUS = 1.0e-8
 _AXIS_TIP_EXPONENTS: 'Dict[float, float]' = {}
@@ -462,10 +476,13 @@ def _sharp_run_levels(run: 'List[_SegChain]', wavelength: 'float') -> 'Dict[Tupl
     min_turn = math.radians(FACET_ADVISORY_MAX_TURN_DEG)
     for k in range(len(prims) - 1):
         a, b = prims[k], prims[k + 1]
-        if not (a[6] and b[6]):
+        if a[6] != b[6]:
             continue
         drawn = left_angle(b[3] - b[2], a[2] - a[3])
         if abs(math.pi - drawn) <= min_turn + 1.0e-12:
+            continue
+        if not a[6]:
+            levels.setdefault(a[:2], [0, 0])[1] = levels.setdefault(b[:2], [0, 0])[0] = 1
             continue
         vertex, scale = a[3], max(a[5], b[5])
         seen = left_angle(far_point(k + 1, True, scale) - vertex, far_point(k, False, scale) - vertex)
@@ -2175,6 +2192,7 @@ def solve_monostatic_rcs_bor(
     from ghost_backend.bor.samples import channel_buffers, finish_channels, nonfinite_sample_count
     samples_by_pol = channel_buffers(len(frequencies), aspects, expand_to_360)
     per_freq_meta: 'List[Dict[str, Any]]' = []
+    pattern_fields: 'Dict[float, np.ndarray]' = {}
     formulation_label = ""
     total_steps = len(frequencies)
     negative_rcs_count = 0
@@ -2261,7 +2279,9 @@ def solve_monostatic_rcs_bor(
             pts, _, _ = _mesh_generatrix(
                 groups[0], lam0, max_elements, axis_tol
             )
-            out = solve_bor_dielectric(pts, freq_hz, aspects, eps, mu,
+            pattern = (_certification_pattern(aspects, eps, mu)
+                       if geometry_snapshot.get('_bor_certification_pattern') else [])
+            out = solve_bor_dielectric(pts, freq_hz, aspects + pattern, eps, mu,
                                        n_modes=n_modes, mode_tol=mode_tol,
                                        workers=workers, progress=report,
                                        check_abort=check_abort,
@@ -2290,6 +2310,8 @@ def solve_monostatic_rcs_bor(
                     f"table_precision={table_precision_key!r}; reported "
                     f"{actual_precision or 'missing'!r}."
                 )
+            if pattern:
+                pattern_fields[float(freq_ghz)] = np.array([out["amp_vv"], out["amp_hh"]])
             formulation_label = "BoR-MoM PMCHWT (homogeneous dielectric)"
         elif kind == "coated":
             eps, mu = materials.get_medium(groups[0][0].pos_mat, freq_ghz)
@@ -2873,7 +2895,38 @@ def solve_monostatic_rcs_bor(
             "warnings": solver_warnings,
             "preflight": preflight,
         },
+        **({"_certification_pattern": pattern_fields} if pattern_fields else {}),
     }
+
+
+def _certification_pattern(aspects, eps, mu):
+    """More aspects for the certificate of a body of weak contrast, every 5 degrees over the pattern.
+
+    Its scattered field is a small difference of large currents. The mesh error
+    of that difference changes sign over the pattern, so a few aspects can agree
+    between two meshes by chance. It vanishes on the axis, which needs no more.
+    """
+    if (max(abs(complex(eps) - 1.0), abs(complex(mu) - 1.0)) >= BOR_WEAK_CONTRAST
+            or all(aspect in (0.0, 180.0) for aspect in aspects)):
+        return []
+    return [float(aspect) for aspect in range(0, 181, 5)]
+
+
+def _compare_patterns(base, fine, policy):
+    """The complex limits of the certificate over the whole pattern, by frequency and channel."""
+    records = []
+    for frequency in sorted(fine):
+        for channel, before, after in zip(("VV", "HH"), base[frequency], fine[frequency]):
+            change = np.abs(after - before) / max(np.abs(before).max(), np.abs(after).max(), 1e-300)
+            largest, rms = float(change.max()), float(np.sqrt(np.mean(change ** 2)))
+            passed = largest <= policy["complex_max_limit"] and rms <= policy["complex_rms_limit"]
+            records.append({
+                "frequency_ghz": frequency, "polarization": channel,
+                "complex_max_normalized": largest, "complex_rms_normalized": rms,
+                "reason": "" if passed else (
+                    f"{channel}: weak material, the field changes by {100.0 * largest:.3g} % of its peak "
+                    f"over 0 to 180 degrees at {frequency:g} GHz")})
+    return records
 
 
 def _bor_channel_result(
@@ -2978,7 +3031,8 @@ def solve_monostatic_rcs_bor_certified(
 
         return report
 
-    base_snapshot = dict(geometry_snapshot, _bor_require_surface_wave_sampling=True)
+    base_snapshot = dict(geometry_snapshot, _bor_require_surface_wave_sampling=True,
+                         _bor_certification_pattern=True)
     base_result = solve_monostatic_rcs_bor(
         geometry_snapshot=base_snapshot,
         progress_callback=phase_progress(0),
@@ -3105,6 +3159,10 @@ def solve_monostatic_rcs_bor_certified(
                 + str(gate.get("reason", "mesh convergence failed"))
             )
 
+    whole_pattern = _compare_patterns(base_result.pop("_certification_pattern", {}),
+                                      fine_result.pop("_certification_pattern", {}), policy)
+    violations.extend(row["reason"] for row in whole_pattern if row["reason"])
+
     mesh_gate = {
         "schema": "ghost.solver.mesh-convergence.v1",
         "passed": not violations,
@@ -3117,6 +3175,7 @@ def solve_monostatic_rcs_bor_certified(
         "co_solved_polarizations": ["VV", "HH"],
         "policy": policy,
         "polarizations": per_polarization,
+        "whole_pattern": whole_pattern,
         "realized_mesh_refinement": mesh_refinement_records,
         "published_error_refinement_ratio": published_ratio,
         "violations": violations,
