@@ -3084,13 +3084,10 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "d2af2cfddf199c9e3411aa602d893f4def57526d",
       "state": "In review",
-      "next": "Corrected on 2026-12-29 (low steps, ribs and gaps are no edges; memory with many frequencies); being reviewed and tested",
+      "next": "Corrected on 2026-12-29: low steps, ribs and gaps are no edges, and many frequencies need little memory. The two corrections, 031fcb98 and eb3249f0, are built on UPD-216 and go in with it. Measured, no objection ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-212/README.md)); an independent reviewer is looking at it",
       "comment": "8190062854",
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
-      "plus": [
-        "031fcb989c0b60911967261cbdea7dd774576249",
-        "eb3249f0dc9aa67e6cae35c5605a14781d695b95"
-      ],
+      "plus": [],
       "alone": true
     },
     {
@@ -3149,7 +3146,9 @@
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
       "alone": true,
       "plus": [
-        "0611442e2fda484ac4cb422ed112e49e0267c630"
+        "0611442e2fda484ac4cb422ed112e49e0267c630",
+        "031fcb989c0b60911967261cbdea7dd774576249",
+        "eb3249f0dc9aa67e6cae35c5605a14781d695b95"
       ]
     },
     {

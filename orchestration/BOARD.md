@@ -38,7 +38,7 @@ Last updated 2026-12-29 15:46 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`d2af2cfd`](https://github.com/14cole/20261028_GRIM/commit/d2af2cfddf199c9e3411aa602d893f4def57526d) | In review | Corrected on 2026-12-29 (low steps, ribs and gaps are no edges; memory with many frequencies); being reviewed and tested |
+| UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`d2af2cfd`](https://github.com/14cole/20261028_GRIM/commit/d2af2cfddf199c9e3411aa602d893f4def57526d) | In review | Corrected on 2026-12-29: low steps, ribs and gaps are no edges, and many frequencies need little memory. The two corrections, 031fcb98 and eb3249f0, are built on UPD-216 and go in with it. Measured, no objection ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-212/README.md)); an independent reviewer is looking at it |
 | UPD-216 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes all of a body that is drawn as several solids | [`db234b34`](https://github.com/14cole/20261028_GRIM/commit/db234b34ec256f1929badc563c8cfc480c207679) | Changes requested | Layers of 0.1 to 0.2% of the length, many fins, a ring wing, wider noses ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-216/README.md)) |
 
 ## Skeptical review of `main`

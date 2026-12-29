@@ -105,7 +105,7 @@ Nothing of this is in GRIM. PO takes the lit skin as if the wing were thick, and
 | 1.5 GHz, 4 plates, 0.03 to 0.06 wavelengths thick | 30%, 3%, 100% | 25%, 46%, 92% |
 | 3 GHz, 3 plates, 0.06 to 0.13 wavelengths | 13%, 7%, 10% | 35%, 68%, 70% |
 
-At 3 GHz the trial is still 4 to 6 dB too high near the plane of these plates, where the exact level is below -37 dBsm.
+At 3 GHz the trial is still 4 to 6 dB too high near the plane of these plates, where the exact level is mostly below -37 dBsm.
 
 **Open:** swept wings, fins on a body, how to find the thin parts and the front edge for each look in a mesh, and the time it takes. A simpler form, a [factor on the rear edge alone](../../cross_review/results/fourth_round/scripts/po/grazing.py), takes only 5 to 8 dB off the false return of thin wings and brings hardly any look within 3 dB.
 
