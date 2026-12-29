@@ -72,13 +72,14 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 10:39 UTC.
+Last updated 2026-12-29 10:47 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-204 | **GHOST 2-D** · CEM Tools, Rename: a target that is open in another program costs no file | [`7f5ce4c9`](https://github.com/14cole/20261028_GRIM/commit/7f5ce4c9b8fb930bc68697d6e44bbe5150b72ca4) | In review | Orchestrator: reviewed, right on Linux; complete tests on Windows together with the next corrections |
+| UPD-204 | **GHOST 2-D** · CEM Tools, Rename: a target that is open in another program costs no file | [`7f5ce4c9`](https://github.com/14cole/20261028_GRIM/commit/7f5ce4c9b8fb930bc68697d6e44bbe5150b72ca4) | In review | Orchestrator: right on Linux; complete tests on Windows are running |
+| UPD-205 | **PPT** · Statistics and sectors of files that store a direction twice, left-out frequencies, and a report saved by another program | [`98ea01c0`](https://github.com/14cole/20261028_GRIM/commit/98ea01c0ad607f6f3916d050995e1bc3ad2a24f3) | In review | Orchestrator: own random checks right on Linux; complete tests on Windows are running |
 
 ## Skeptical review of `main`
 
