@@ -523,6 +523,18 @@ class EstimateBounces(unittest.TestCase):
                 once = MeshBody(shape, bounces=1).fields(toward(aspects), [frequency])[:, 0, :2]
                 self.assertLess(level(once) - level(exact), -10.0)
 
+    def test_a_round_pipe_in_a_long_body(self):
+        """No ray is lost at the hollow wall, however finely it is meshed."""
+        pipe = [(0.12, height) for height in np.linspace(-0.6, 0.0, 13)]
+        # solve_monostatic_rcs_bor gives -7.1 and -7.8 dBsm for this pipe in a short body.
+        aspects, exact = np.arange(117.0, 136.0, 3.0), (-7.1, -7.8)
+        for sides in (36, 72):
+            with self.subTest(sides=sides):
+                mesh = round_mesh([(0, 3.4), (0.15, 2.8), (0.15, -0.6), *pipe, (0, 0)], sides)
+                found = MeshBody(MeshShape(mesh)).fields(toward(aspects), [4.0])[:, 0]
+                for channel, wanted in enumerate(exact):
+                    self.assertAlmostEqual(level(found[:, channel]), wanted, delta=2.5)
+
     def test_rays_are_followed_until_they_leave(self):
         rays = RayView(channel()).paths(45.0, 0.0)
         self.assertGreater(len(rays.bounces), 500)

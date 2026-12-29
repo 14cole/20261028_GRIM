@@ -694,6 +694,7 @@ class _Tubes(NamedTuple):
     turns: np.ndarray       # change of that direction along both sides
     carried: np.ndarray     # field sent as V and as H; on a coated skin, per frequency
     path: np.ndarray        # distance traveled
+    leg: np.ndarray         # and since the last reflection
     start: np.ndarray       # cross-section at the start
     focus: np.ndarray       # foci passed
     halvings: np.ndarray    # how often it may still be split
@@ -802,7 +803,7 @@ class _Bounces:
             self.owner[pieces], point, steps, np.broadcast_to(-look, point.shape),
             np.zeros_like(steps),
             np.broadcast_to(sent, (count, 2, 3) if impedance is None else (count, len(k), 2, 3)),
-            -(point @ look), np.abs(self.spread[pieces] @ look), np.zeros(count),
+            -(point @ look), np.zeros(count), np.abs(self.spread[pieces] @ look), np.zeros(count),
             np.full(count, _HALVINGS))
         for bounce in range(self.limit):
             landed, waiting = [], tubes
@@ -822,11 +823,32 @@ class _Bounces:
                                   tubes.take(seen), size[seen], cancel_check)
                 landed.append(tubes.take(~split))
                 waiting = waiting.take(source[split]).split()
+                if bounce > 0 and len(waiting.face):
+                    waiting = self._put_back(waiting, cancel_check)
             tubes = _joined(landed) if landed else tubes
             if not len(tubes.face):
                 return bounce + 1, 0.0
         source = self._next(tubes, look, impedance, cancel_check)[0]
         return self.limit + 1, float(tubes.start[source].sum())
+
+    def _put_back(self, parts, cancel_check):
+        """Parts of split tubes, each at the place where it lands itself.
+
+        They come from a flat footprint. On a curved skin that leaves them off the skin, on a hollow
+        one behind it. So each is followed again from halfway along its last leg.
+        """
+        dot = lambda a, b: np.einsum("ij,ij->i", a, b)
+        back = 0.5 * parts.leg
+        face, reach = self.occluder.nearest(
+            parts.point - back[:, None] * parts.ray, parts.ray, self.occluder.bias, cancel_check)
+        kept = np.flatnonzero((face >= 0) & (dot(parts.ray, self.shape.normals[face]) < -1e-6))
+        parts, face, on = parts.take(kept), face[kept], (reach - back)[kept]
+        ray, plane = parts.ray, self.shape.normals[face]
+        steps = parts.steps + on[:, None, None] * parts.turns
+        off = np.einsum("nsj,nj->ns", steps, plane) / dot(ray, plane)[:, None]
+        return parts._replace(
+            face=face, point=parts.point + on[:, None] * ray, steps=steps - off[:, :, None] * ray[:, None],
+            path=parts.path + on, leg=parts.leg + on)
 
     def _clear(self, point, face, look, cancel_check):
         """Whether the radar sees these points of the skin."""
@@ -880,7 +902,7 @@ class _Bounces:
                 tubes.carried, came, normal, impedance[self._skin_of[tubes.face]])
         return on, tubes._replace(
             face=face, point=point, steps=steps, ray=ray, turns=turns, carried=carried,
-            path=tubes.path + reach, focus=tubes.focus + _roots_within(c0, c1, c2, reach),
+            path=tubes.path + reach, leg=reach, focus=tubes.focus + _roots_within(c0, c1, c2, reach),
         ), np.abs(c0 + reach * (c1 + reach * c2)), bend.max(axis=1), np.abs(
             np.einsum("nsj,nj->ns", turns, plane) / facing).max(axis=1)
 

@@ -317,7 +317,8 @@ numbers. Against exact solutions of bare metal bodies the average level differs 
 | The same, body pointed at both ends | Up to 30 dB too low |
 | Into a corner, such as wing and fuselage | Up to about 4 dB |
 | Into a hollow tail, 2 to 4 wavelengths wide and about as deep | Up to about 5 dB |
-| Into a round duct at least 1.8 wavelengths wide, 2.5 to 5 times as deep | Up to about 2 dB over all looks into it, up to about 11 dB over 15 degrees |
+| Into a round duct, 1.8 to 4 wavelengths wide, 2.5 to 5 times as deep | Up to about 3 dB over all looks into it, up to about 11 dB over 15 degrees |
+| Into a round duct, 6 to 10 wavelengths wide, 2.5 to 5 times as deep | Up to about 3 dB over all looks into it, up to about 8 dB over 15 degrees |
 | Into a narrower rectangular duct, 1.2 to 1.5 wavelengths wide, 2.5 to 3.5 times as deep | Up to about 5 dB over all looks into it, up to about 10 dB over 20 to 30 degrees |
 
 Single looks differ more, above all in the dips between peaks. The cross-polarized
