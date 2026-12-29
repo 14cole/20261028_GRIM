@@ -4,10 +4,8 @@ The [check on the owner's PC](https://github.com/14cole/20261028_GRIM/issues/81#
 
 **Repeated on a Windows runner with the real mouse** ([hover_cells.py](hover_cells.py), [on_windows.py](on_windows.py)): on Windows 11 (Server 2025) the cell of the name goes from `#172554` to `#0272cc` on Dark and from white to `#1171c4` with black letters on Windows Classic. On Windows 10 (Server 2022) nothing changes at the mouse.
 
-**Cause:** in a table whose rows have two colors, the Windows 11 style of Qt fills the cell under the mouse with the color for selections, which GRIM's themes don't set for tables. In a table of one color, such as the Datasets, it only makes the cell a little lighter. Three tables have rows of two colors: the parts list (`assembly/vehicle_ui.py`), the list of placements (`assembly/panel.py`), and the raw values in FREDDY's material window.
+**Cause:** in a table whose rows have two colors, the Windows 11 style of Qt fills the cell under the mouse with the color for selections, which GRIM's themes don't set for tables. In a table of one color, such as the Datasets, it only makes the cell a little lighter. Five tables have rows of two colors: the parts list (`assembly/vehicle_ui.py`), the two lists of placements (`assembly/panel.py`), and File summary and Raw values in FREDDY's Material Explorer.
 
-**A trial:** [trial.diff](trial.diff), one rule in `ui/theme.py`. It takes the mark at the mouse away for tables whose rows have two colors.
+**My first trial has a side effect, so don't use it:** [trial.diff](trial.diff), one rule with `:hover` in `ui/theme.py`. It takes the blue away, but then the mouse over an eye in the parts list selects that part, without a click. This page said that only the eye itself changes, "which is a button". That was wrong.
 
-With it, on Windows 11 and Windows 10, light and dark, no cell of the parts list changes at the mouse in any of the four themes, apart from the eye, which is a button. The letters keep a contrast of 10.9 or more. The Datasets keep their lighter cell.
-
-**Also needed:** a test that the sheet of each theme has the rule, and that a table with rows of two colors gets it.
+**The better way**, tested on Windows 10 and 11, is on the page of [UPD-188](../UPD-188/README.md).
