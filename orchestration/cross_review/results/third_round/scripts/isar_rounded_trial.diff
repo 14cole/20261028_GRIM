@@ -1,43 +1,17 @@
 diff --git a/GRIM_Backend/isar/support.py b/GRIM_Backend/isar/support.py
-index 31f87c71..c344fb9a 100644
+index 31f87c71..85c2c10e 100644
 --- a/GRIM_Backend/isar/support.py
 +++ b/GRIM_Backend/isar/support.py
-@@ -88,6 +88,19 @@ def missing_steps(steps) -> np.ndarray:
-     return (steps > GAP_FACTOR * np.fmax(np.fmax(*usual), middle)) & ~recurs
- 
- 
-+def _decimal_unit(positions) -> float:
-+    """The largest power of ten that all ``positions`` are whole multiples of, or 0."""
-+    largest = float(np.max(np.abs(positions)))
-+    if not largest > 0.0:
-+        return 0.0
-+    for power in range(int(np.floor(np.log10(largest))), -7, -1):
-+        unit = 10.0 ** power
-+        counts = positions / unit
-+        if np.all(np.abs(counts - np.round(counts)) <= 1e-6 + 4e-16 * np.abs(counts)):
-+            return unit
-+    return 0.0
-+
-+
- def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
-     """``(finest, coarsest)`` step around each of the increasing ``positions``.
- 
-@@ -106,6 +119,7 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
-     finest, coarsest = np.full(count - 1, mean), np.full(count - 1, mean)
-     known = np.where(kept, steps, np.nan)
-     parts, coarser, neighbors_differ = [], False, 0.0
-+    unit = _decimal_unit(positions)
-     for passes, length in _STEPS_OF_A_PART.items():
-         if len(steps) < length:
-             continue
-@@ -122,6 +136,10 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
+@@ -122,6 +122,12 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
          if passes > 1:
              contrast = np.ptp(window, axis=1)
              alike &= (contrast > EQUAL_STEPS * average) & (largest <= contrast / 4.0)
-+            # Steps such as 0.03, 0.04, 0.03 are those of an even sweep whose positions were rounded.
-+            places = sliding_window_view(np.asarray(positions, dtype=float), length + 1)
-+            even = places[:, :1] + (places[:, -1:] - places[:, :1]) * np.arange(length + 1) / length
-+            alike &= np.ptp(places - even, axis=1) > unit * (1.0 + 1e-6)
++            # An even sweep whose positions were rounded has steps such as 0.03, 0.04, 0.03: they are
++            # whole multiples of their difference, the unit of the rounding.
++            cycle = window.reshape(len(window), -1, passes).mean(axis=1)
++            unit = np.ptp(cycle, axis=1)
++            counts = cycle / np.where(unit > 0.0, unit, np.inf)[:, None]
++            alike &= (np.abs(counts - np.round(counts)).max(axis=1) > 0.1) | (counts.min(axis=1) < 0.5)
          ends = np.flatnonzero(np.diff(np.r_[False, alike, False]))
          for start, stop in zip(ends[::2], ends[1::2]):
              stop += length - 1

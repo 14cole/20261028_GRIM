@@ -16,7 +16,14 @@ The same with steps of 1/3 degree and one decimal (±1.07 m becomes ±0.36 m, In
 
 **Cause:** `_local_steps` (`isar/support.py`) takes steps of 0.03, 0.04, 0.03 for three passes that alternate.
 
-**Tried** in [isar_rounded_trial.diff](scripts/isar_rounded_trial.diff): steps that differ only by the rounding are no passes. In a window of looks, the unit is the largest power of ten that all positions are whole multiples of, and an even sweep that stays within half a unit of all of them counts as even. All eight cases then give the area and the levels of this morning, and 61 random mixed sweeps and the two-pass sweeps of [isar_pairs.py](../second_round/scripts/isar_pairs.py) give the same as now.
+**Tried** in [isar_rounded_trial.diff](scripts/isar_rounded_trial.diff): steps that are whole multiples of their difference are no passes, because rounding an even sweep gives exactly such steps (0.03 and 0.04 with 0.01, 0.35 and 0.30 with 0.05). [isar_rounded_random.py](scripts/isar_rounded_random.py) tries even sweeps rounded to ten different units, in 64 and 32 bits, with and without missing samples, and sweeps of two and three passes:
+
+| | taken as another step, now | with the trial |
+| --- | --- | --- |
+| Even sweeps, rounded | 72% of 10,296 | none of 13,453 |
+| Two and three passes | none of 4,178 | none of 6,029 |
+
+Passes whose steps are such multiples too, such as 0.1 and 0.2, can't be told from a rounded sweep; the trial takes them as rounded, as this morning. The eight cases above give the area and the levels of this morning, and random mixed sweeps ([isar_steps_random.py](../second_round/scripts/isar_steps_random.py)) the same as now.
 
 ## 2. PIO and PTM mirror data whose exp(-jwt) stands only in `phase_reference` or `amplitude_convention` (as this morning)
 
