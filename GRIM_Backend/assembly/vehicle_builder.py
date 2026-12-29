@@ -367,7 +367,7 @@ class VehicleBuilderMixin:
                 section._sync(False)
             self._selected_part = ("body", "")
             self._forget_folder_view()
-            self._result_stamp = None
+            self._result_stamp = self._built_from = None
             self.part_eyes.set_hidden(())
             self.operation_progress.setValue(0)
             self.operation_progress.hide()
