@@ -1,0 +1,134 @@
+{
+  "system": "Linux",
+  "python": "3.12.14",
+  "qt": "6.11.1",
+  "numpy": "2.4.6",
+  "platform": "offscreen",
+  "P1": {
+    "supported": [
+      {
+        "input": "in",
+        "stored": "inches",
+        "form": "inches",
+        "warning": "",
+        "validated": "inches",
+        "assembly": "inches",
+        "passed": true
+      },
+      {
+        "input": "inch",
+        "stored": "inches",
+        "form": "inches",
+        "warning": "",
+        "validated": "inches",
+        "assembly": "inches",
+        "passed": true
+      },
+      {
+        "input": "inches",
+        "stored": "inches",
+        "form": "inches",
+        "warning": "",
+        "validated": "inches",
+        "assembly": "inches",
+        "passed": true
+      },
+      {
+        "input": "mm",
+        "stored": "millimeters",
+        "form": "millimeters",
+        "warning": "",
+        "validated": "millimeters",
+        "assembly": "millimeters",
+        "passed": true
+      },
+      {
+        "input": "millimeters",
+        "stored": "millimeters",
+        "form": "millimeters",
+        "warning": "",
+        "validated": "millimeters",
+        "assembly": "millimeters",
+        "passed": true
+      },
+      {
+        "input": "m",
+        "stored": "meters",
+        "form": "meters",
+        "warning": "",
+        "validated": "meters",
+        "assembly": "meters",
+        "passed": true
+      },
+      {
+        "input": "meters",
+        "stored": "meters",
+        "form": "meters",
+        "warning": "",
+        "validated": "meters",
+        "assembly": "meters",
+        "passed": true
+      },
+      {
+        "input": " M ",
+        "stored": "meters",
+        "form": "meters",
+        "warning": "",
+        "validated": "meters",
+        "assembly": "meters",
+        "passed": true
+      },
+      {
+        "input": "ft",
+        "stored": "feet",
+        "form": "feet",
+        "warning": "",
+        "validated": "feet",
+        "assembly": "feet",
+        "passed": true
+      },
+      {
+        "input": "feet",
+        "stored": "feet",
+        "form": "feet",
+        "warning": "",
+        "validated": "feet",
+        "assembly": "feet",
+        "passed": true
+      }
+    ],
+    "unsupported_writer": "Choose the units of the mesh.",
+    "altered": {
+      "input": "manually changed to yards",
+      "stored": "yards",
+      "form": "feet",
+      "warning": "Before you solve again: choose the units of the mesh.",
+      "validated": "feet",
+      "assembly": null,
+      "would_start_with": "feet"
+    },
+    "questions": [
+      "Replace the body?"
+    ]
+  },
+  "P6": {
+    "states": 54,
+    "passed": 54,
+    "disabled": 18,
+    "handed_off": [
+      "B"
+    ],
+    "selected": "B",
+    "columns": [
+      "sweep",
+      "change",
+      "index",
+      "channel",
+      "marked",
+      "drawn",
+      "enabled",
+      "correct"
+    ],
+    "failures": []
+  }
+}
