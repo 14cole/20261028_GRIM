@@ -11,3 +11,6 @@ The first counts were 509 and 511 because of the 0.05 panel tolerance. The origi
 
 ## Additional VV sheet-end study
 Same welded 12 x 6 mm rectangles and 34 mm sheet, all six welded property/resistance combinations, VV every 15 degrees, 3 GHz. A Cartesian spectral element method with split traces, complex coordinate stretching and no radiation integral kernel. Require reference change <0.1 dB for any 3 dB claim and recheck flagged cases. Test very high resistance against the inverse-resistance limit in vacuum and against a separate magnetic-contrast volume calculation (1% tolerance).
+
+## Threshold ablation after seeing the two slot errors
+Repeat the two cases in a separate process with only the 512 cutoff changed locally to 514. Keep the N=0 drawings, independent controls and original 3 dB criteria. This is an experiment to isolate the cause of subtraction errors and does not propose 514 as a default.
