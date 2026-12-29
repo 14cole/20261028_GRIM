@@ -99,6 +99,26 @@ class AnalysisWorkflowMixin:
             return True
         return any(now[key] != value for key, value in setup.items())
 
+    def _mix_file_contents(self):
+        """What the recipe's material files, and that of its target, hold now."""
+        return {path: _file_contents(path) for path, _label in self._material_explorer_mix_sources()}
+
+    def _refresh_notice(self):
+        """Say on the open page when its results are of another setup than now entered."""
+        mode = self._active_left_tab_label()
+        if mode == 'Inverse Design':
+            self.inv_notice.setVisible(bool(self.inverse_candidates) and self._inverse_setup_changed())
+        elif mode == 'Material Mix':
+            # Any change on the page itself has emptied its results.
+            results = bool(self.mix_candidates) or self.mix_preview is not None
+            self.mix_notice.setVisible(results and self._mix_file_contents() != self._mix_files)
+        elif mode == 'Thickness':
+            self.thickness_tab.refresh_workload()
+        else:
+            panel = self._active_analysis_panel()
+            if panel is not None:
+                panel.show_notice()
+
     def exported_ibc_is_outdated(self):
         """Whether the IBC offered to GHOST is of other layers or frequencies than now entered."""
         setup = self._published_setup
