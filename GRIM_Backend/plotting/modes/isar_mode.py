@@ -14,13 +14,15 @@ from scipy.ndimage import affine_transform
 from . import common
 from GRIM_Backend.datasets.periodic_azimuth import repeated_directions, unwrap as _unwrap_degrees
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
-from GRIM_Backend.isar.geometry import angular_bands, aperture_bands, aperture_indices, angular_sublooks
+from GRIM_Backend.isar.geometry import (angular_bands, angular_sublooks, aperture_bands, aperture_indices,
+                                        blank_unsupported)
 from GRIM_Backend.isar.interpolation import cartesian_pair, keystone_pair, plan_cache_bytes, resample_pair
 from GRIM_Backend.isar.quality import (
     plan_isar, image_contract, psf_metrics, scene_extents, cartesian_support_scale, ENGINE_VERSION,
     COMPOSITE_LOOK_DEGREES, aperture_mode as normalize_aperture_mode,
 )
-from GRIM_Backend.isar.support import missing_steps, sampling_limits, spacing_summary, supported_area, supported_half_extents, without_rounding
+from GRIM_Backend.isar.support import (look_limits, missing_steps, spacing_summary, supported_area,
+                                       supported_half_extents, supported_outline, without_rounding)
 from GRIM_Backend.isar.memory import (
     BATCH_BYTES, compute_memory_policy, current_memory_policy, resolve_memory_limit,
 )
@@ -1560,10 +1562,11 @@ def _compute_band(
     bandwidth = float(freq_uniform[-1] - freq_uniform[0])
     fc_eff = float(np.mean(freq_uniform))
     # The image grid can reach farther than the samples support.
-    grid_limits = (299_792_458.0 / (4.0 * projection * fc_eff * dtheta_eff),
-                   299_792_458.0 / (4.0 * projection * df_eff))
-    limits = np.minimum(grid_limits, sampling_limits(band_az_values, freq_hz, elevation_deg, measured))
-    support = supported_area(limits, np.ptp(az_values), unit_scale)
+    grid_limits = [[299_792_458.0 / (4.0 * projection * fc_eff * dtheta_eff)],
+                   [299_792_458.0 / (4.0 * projection * df_eff)]]
+    limits, _repeat = look_limits(band_az_values, freq_hz, elevation_deg, measured)
+    support = supported_area(supported_outline(np.minimum(grid_limits, limits), band_az_values - np.mean(az_values)),
+                             unit_scale)
     sampling = {
         "range_resolution": 299_792_458.0 / (2.0 * projection * bandwidth) * unit_scale,
         "cross_resolution": 299_792_458.0 / (2.0 * projection * fc_eff * theta_span) * unit_scale,
@@ -2173,7 +2176,7 @@ def _compute_band_composite(
             reconstruction=recon, mode='coherent', window=window_name, measured=look_measured)
         if recon == "backprojection":
             from GRIM_Backend.isar.backprojection import form_band
-            seen = supported_half_extents(chunk_az, freq_hz, elevation_deg, look_measured)
+            seen = supported_half_extents(chunk_az, freq_hz, elevation_deg, look_measured, center_deg)
             r = form_band(dict(
                 dataset=dataset, window_name=window_name, freq_indices_sorted=freq_indices_sorted,
                 elev_idx=elev_idx, pol_idx=pol_idx, freq_hz=freq_hz, unit_scale=unit_scale,
@@ -2194,8 +2197,10 @@ def _compute_band_composite(
             )
         if isinstance(r, str):
             return r
-        cross, down = r["supported_half_extent"]
-        supported = np.maximum(supported, [ct * cross + st * down, st * cross + ct * down])
+        # What a look does not support, it would show at another place.
+        blank_unsupported(r, r["magnitude"])
+        cos, sin = np.cos(theta_c), np.sin(theta_c)
+        supported = np.maximum(supported, np.abs(r["supported_area"] @ [[cos, -sin], [sin, cos]]).max(axis=0))
         look_diagnostics.append({"sampling": r.get("sampling", {}), "psf": r.get("psf", {}),
             "phase_coverage": r.get("phase_coverage", 0.),
             "accuracy_plan": look_plan})
@@ -2474,6 +2479,8 @@ def _compute_bands(params: dict):
             if "complex_image" in result:
                 result["complex_image"] = result["complex_image"][::-1, :]
             result["x_range"] = -np.asarray(result["x_range"])[::-1]
+            if "supported_area" in result:
+                result["supported_area"] = result["supported_area"] * [-1, 1]
             contract = result.get("image_contract", {})
             contract["cross_range_basis"] = [-v for v in contract.get("cross_range_basis", [1., 0., 0.])]
             contract["coordinate_signs"][0] = -1
@@ -2484,6 +2491,8 @@ def _compute_bands(params: dict):
             if "complex_image" in result:
                 result["complex_image"] = result["complex_image"][:, ::-1]
             result["y_range"] = -np.asarray(result["y_range"])[::-1]
+            if "supported_area" in result:
+                result["supported_area"] = result["supported_area"] * [1, -1]
             contract = result.get("image_contract", {})
             contract["range_basis"] = [-v for v in contract.get("range_basis", [0., 1., 0.])]
             contract["coordinate_signs"][1] = -1

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .support import C0, sampling_limits, supported_outline
+from .support import C0, sampling_limits, supported_half_extents, supported_outline
 
 ENGINE_VERSION = "2.7.0"
 COMPOSITE_LOOK_DEGREES = 10.0
@@ -115,7 +115,8 @@ def plan_isar(azimuth_degrees, frequency_hz, *, elevation_degrees=0.0,
     limits = sampling_limits(selected_az, freq, elevation, measured)
     look_span = min(span, COMPOSITE_LOOK_DEGREES) if composite else span
     if half is None:
-        half = tuple(float(value) for value in supported_outline(limits, look_span).max(axis=0))
+        half = (tuple(supported_outline(limits, np.linspace(-look_span / 2, look_span / 2, 41)).max(axis=0).tolist())
+                if composite else supported_half_extents(selected_az, freq, elevation, measured))
     if backproject:
         from .backprojection import geometry
         geom = geometry(selected_az, freq, elevation, scene_extents(scene_half_extent_m), look_center_degrees, measured)

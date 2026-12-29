@@ -846,7 +846,7 @@ def display_results(self, params: dict, band_results: list, elapsed: float) -> N
             f"|r|≤{values['range_half_extent']} {unit_name}"
             + (" (in panel order)" if any("/" in value for value in values.values()) else "")
             + (", except in the blank corners" if not params.get("scene_half_extent_m")
-               and any(br.get("supported_area") for br in band_results) else "")
+               and any("supported_area" in br for br in band_results) else "")
         )
     # Keep these at the front of the status so they are visible on small windows.
     advisories = reconstruction_advisories(band_results, unit_name, params["unit_scale"])

@@ -227,7 +227,8 @@ def prepare_curve(name, dataset, selection, group, config, *, scale, cancel=None
     unit = ({"sigma_3d": "m²", "sigma_2d": "m", "power_ratio": "dimensionless", "ratio": "dimensionless"}.get(str(dataset.linear_quantity()).lower(), "linear") if scale == "linear" else dataset.default_log_unit())
     weighted = config["weighting"] != "samples"
     if weighted:
-        median = levels[min(int(np.searchsorted(cdf, 50.)), len(levels)-1)]
+        # The sum of the weights up to an exact half can come out a little below it.
+        median = levels[min(int(np.searchsorted(cdf, 50. * (1. - 1e-9))), len(levels)-1)]
     else:
         middle = len(values) // 2
         median = float(values[middle])

@@ -15,8 +15,8 @@ from scipy.fft import ifft, next_fast_len
 from GRIM_Backend.datasets.periodic_azimuth import distinct_directions, tolerance
 
 from .quality import C0
-from .support import (gap_summary, sampling_limits, spacing_weights, steps_without_gaps, supported_area,
-                      supported_half_extents)
+from .support import (gap_summary, image_outline, sampling_limits, spacing_weights, steps_without_gaps,
+                      supported_area)
 
 
 def geometry(azimuth_degrees, frequency_hz, elevation_degrees, half=None, center=None, measured=None):
@@ -45,10 +45,11 @@ def geometry(azimuth_degrees, frequency_hz, elevation_degrees, half=None, center
     projection = abs(float(np.cos(np.deg2rad(elevation_degrees))))
     factor = 4 * np.pi * projection / C0
     if np.ptp(az) < 90.:
-        support = supported_half_extents(selected, freq, elevation_degrees, measured)
+        support = image_outline(selected, freq, elevation_degrees, measured, center)
     else:
-        support = [min(sampling_limits(selected, freq, elevation_degrees, measured)) / np.sqrt(2)] * 2
-    half = np.asarray(half if half is not None else support, float)
+        support = min(sampling_limits(selected, freq, elevation_degrees, measured)) / np.sqrt(2) * np.array(
+            [[1., 1.], [-1., 1.], [-1., -1.], [1., -1.]])
+    half = np.asarray(half if half is not None else abs(support).max(axis=0), float)
     u = np.outer(np.sin(theta), freq[[0, -1]])
     v = np.outer(np.cos(theta), freq[[0, -1]])
     resolution = 2 * np.pi / (factor * np.array([np.ptp(u), np.ptp(v)]))
@@ -274,9 +275,9 @@ def form_band(params, indices, plan, resident_bytes=0):
             dataset, ids, params['freq_indices_sorted'], params['elev_idx'], params['pol_idx'],
             degrees=az, center=center, frequency_hz=freq, elevation_degrees=params.get('elevation_deg', 0.),
             scale=scale, window=params['window_name'], samples=native_samples)
-    area = dict(supported_half_extent=[float(value) * scale for value in support])
-    if np.ptp(az) < 90.:
-        area = supported_area(sampling_limits(az, freq, params.get('elevation_deg', 0.), measured), np.ptp(az), scale)
+    area = supported_area(support, scale)
+    if np.ptp(az) >= 90.:
+        del area['supported_area']  # The image is no larger.
     gaps = {f'{axis}_{key}': value for axis, values in (('az', az), ('freq', freq))
             for key, value in zip(('gap_count', 'largest_gap', 'gap_fraction'), gap_summary(values))}
     return dict(az_values=az, x_range=x*scale, y_range=y*scale, magnitude=magnitude, **area, **gaps,

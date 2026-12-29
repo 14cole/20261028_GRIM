@@ -9,10 +9,11 @@ one its corners are missing, and its sides may lie closer.
 
 One part of a sweep can have coarser steps than another, and a joined file can
 lack samples at some azimuths or frequencies. The steps of each look therefore
-come from the samples around it. The coarsest ones limit an image.
+come from the samples around it. An image shows what all its looks support.
 """
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
+from scipy.spatial import ConvexHull
 
 C0 = 299_792_458.0
 # A missing block of samples may have zero weight, but it must never be
@@ -26,6 +27,8 @@ EQUAL_STEPS = 0.1
 # So many successive steps make a part of the sweep: equal ones, and those of two
 # or three passes whose looks alternate. Fewer can come about by chance.
 _STEPS_OF_A_PART = {1: 3, 2: 10, 3: 15}
+# Uneven steps are not alike one by one. The mean of so many still tells a coarser part.
+_STEPS_OF_AN_UNEVEN_PART = 8
 # Whether rounding explains uneven steps is seen in so many successive ones.
 _STEPS_OF_ROUNDING = 10
 # So many steps of two units among those of one are rounding and not missing samples.
@@ -336,6 +339,7 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
                 repeats.append((passes * (step - rounding / (stop - start)), (1.01 + unevenness) * mean))
     # In a rounded sweep, missing samples can look like steps that are a little larger.
     usual = 1.25 * min((step for _start, _stop, step, _repeat in parts), default=mean) if rounding > 0.0 else 0.0
+    uneven = kept
     if any(repeat > max(limit, usual) for repeat, limit in repeats):
         finest[:], coarsest[:] = np.inf, 0.0
         for start, stop, step, repeat in parts:
@@ -343,11 +347,20 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
             coarsest[start:stop] = np.maximum(coarsest[start:stop], repeat)
         limit = coarsest.max()
         # What lies between two parts. A single step, which can be tiny, leaves its looks with the parts.
-        ends = np.flatnonzero(np.diff(np.r_[False, kept & (coarsest == 0.0), False]))
+        uneven = kept & (coarsest == 0.0)
+        ends = np.flatnonzero(np.diff(np.r_[False, uneven, False]))
         for start, stop in zip(ends[::2], ends[1::2]):
             if stop - start > 1:
                 finest[start:stop] = np.mean(steps[start:stop])
                 coarsest[start:stop] = np.minimum(finest[start:stop], limit)
+    if len(steps) > 2 * _STEPS_OF_AN_UNEVEN_PART:
+        window = sliding_window_view(np.where(uneven, known, np.nan), _STEPS_OF_AN_UNEVEN_PART)
+        average = window.mean(axis=1)
+        # With more spread, the part repeats a target only weakly.
+        coarser = (average > (1.0 + 2.0 * EQUAL_STEPS) * mean) & (window.std(axis=1) <= average / 4.0)
+        for start in np.flatnonzero(coarser):
+            part = np.s_[start:start + _STEPS_OF_AN_UNEVEN_PART]
+            coarsest[part] = np.maximum(coarsest[part], average[start])
     finest[~kept], coarsest[~kept] = np.inf, 0.0
     finest = np.minimum(np.r_[np.inf, finest], np.r_[finest, np.inf])
     coarsest = np.maximum(np.r_[0.0, coarsest], np.r_[coarsest, 0.0])
@@ -506,30 +519,48 @@ def look_limits(azimuth_degrees, frequency_hz, elevation_deg=0.0, measured=None)
             np.array(_distances(finest, frequency_hz, elevation_deg)))
 
 
-def supported_outline(limits, sector_degrees) -> np.ndarray:
-    """Outline of the supported area from (x, 0) to (0, y); the other quarters mirror it."""
-    half = np.deg2rad(min(float(sector_degrees) / 2.0, 90.0))
-    angle = np.linspace(0.0, np.pi / 2.0, 361)
-    # Largest part of the distance that any look of the sector sees across and along.
-    across = np.cos(np.maximum(angle - half, 0.0))
-    along = np.sin(np.minimum(angle + half, np.pi / 2.0))
-    with np.errstate(divide="ignore"):
-        distance = np.minimum(limits[0] / across, limits[1] / along)
-    return distance[:, None] * np.column_stack((np.cos(angle), np.sin(angle)))
+def supported_outline(limits, looks_degrees) -> np.ndarray:
+    """Corners (x, y), in any order, of the area around the origin that every look supports.
+
+    ``limits`` are the distances across and along the line of sight that hold for
+    each look, or for all, and ``looks_degrees`` their angles from the range axis.
+    """
+    looks = np.deg2rad(looks_degrees)
+    across, along = np.broadcast_to(np.reshape(limits, (2, -1)), (2, len(looks)))
+    sin, cos = np.sin(looks), np.cos(looks)
+    # Each limit is a line where side . (x, y) = 1. The lines that bound the area
+    # are the corners of the hull around all sides, and the other way around.
+    sides = np.concatenate((np.column_stack((cos, -sin)) / across[:, None], np.column_stack((sin, cos)) / along[:, None]))
+    edges = ConvexHull(np.concatenate((sides, -sides))).equations
+    return -edges[:, :2] / edges[:, 2:]
 
 
-def supported_half_extents(azimuth_degrees, frequency_hz, elevation_deg=0.0, measured=None) -> tuple[float, float]:
+def image_outline(azimuth_degrees, frequency_hz, elevation_deg=0.0, measured=None, center=None) -> np.ndarray:
+    """Corners (m) of the area that the samples support in an image whose range axis lies at the azimuth ``center``."""
+    azimuth = np.asarray(azimuth_degrees, dtype=float)
+    limits, _repeat = look_limits(azimuth, frequency_hz, elevation_deg, measured)
+    return supported_outline(limits, azimuth - (np.unique(azimuth).mean() if center is None else center))
+
+
+def supported_half_extents(azimuth_degrees, frequency_hz, elevation_deg=0.0, measured=None,
+                           center=None) -> tuple[float, float]:
     """Largest cross-range and range (m) of the area that the samples support."""
-    outline = supported_outline(sampling_limits(azimuth_degrees, frequency_hz, elevation_deg, measured),
-                                np.ptp(np.asarray(azimuth_degrees, dtype=float)))
-    return tuple(float(value) for value in outline.max(axis=0))
+    outline = image_outline(azimuth_degrees, frequency_hz, elevation_deg, measured, center)
+    return tuple(float(value) for value in np.abs(outline).max(axis=0))
 
 
-def is_supported(x, y, limits, sector_degrees) -> np.ndarray:
+def is_supported(x, y, outline) -> np.ndarray:
     """Which places of the grid ``x`` by ``y`` lie inside the outline."""
-    outline = supported_outline(limits, sector_degrees) * (1.0 + 1e-9)
-    highest = np.interp(np.abs(x), outline[::-1, 0], outline[::-1, 1], right=-np.inf)
-    return np.abs(np.asarray(y))[None, :] <= highest[:, None]
+    corners = np.asarray(outline, dtype=float) * (1.0 + 1e-9)
+    corners = corners[np.argsort(np.arctan2(corners[:, 1], corners[:, 0]))]  # counterclockwise
+    corners = np.roll(corners, -np.argmax(corners[:, 0]), axis=0)
+    upper = corners[np.argmin(corners[:, 0])::-1]
+
+    def highest(x):
+        return np.interp(x, upper[:, 0], upper[:, 1], left=-np.inf, right=-np.inf)[:, None]
+    # The lower edge is the upper one turned by half a turn.
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    return (y <= highest(x)) & (-y <= highest(-x))
 
 
 def supported_share(x, y, azimuth_degrees, frequency_hz, elevation_deg=0.0, measured=None) -> np.ndarray:
@@ -566,11 +597,10 @@ def _share_of_looks(x, y, azimuth_degrees, frequency_hz, limits):
     return share / len(looks)
 
 
-def supported_area(limits, sector_degrees, unit_scale=1.0) -> dict:
+def supported_area(outline, unit_scale=1.0) -> dict:
     """What an image has to know about its supported area, in its own unit of length."""
-    limits = [float(limit) * unit_scale for limit in limits]
-    return {"supported_half_extent": supported_outline(limits, sector_degrees).max(axis=0).tolist(),
-            "supported_area": {"limits": limits, "sector_degrees": float(sector_degrees)}}
+    outline = np.asarray(outline) * unit_scale
+    return {"supported_half_extent": np.abs(outline).max(axis=0).tolist(), "supported_area": outline}
 
 
 def gap_summary(values) -> tuple[int, float, float]:
