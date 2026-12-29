@@ -71,13 +71,14 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 01:33 UTC.
+Last updated 2026-12-29 01:58 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-187 | **PO Solver** · near the nose, the rear rim returns in meshes of irregular triangles as in regular ones | [`a28c36e8`](https://github.com/14cole/20261028_GRIM/commit/a28c36e82cb1dbba04f1a75263f92e26fed5cb05) | Changes requested | PO Solver session: rims cut at a slant and long strips, such as swept wings, change wrongly. A tested trial is in the [review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-187/README.md) |
+| UPD-188 | **Assembly** · the cell at the mouse no longer looks like a selected part on Windows 11 | [`c60d15ec`](https://github.com/14cole/20261028_GRIM/commit/c60d15eca45546c375e2a48b4a28af85ced42094) | In review | Orchestrator: checks on Windows 11 with the real mouse, and the complete tests |
 
 ## Skeptical review of `main`
 
