@@ -7,6 +7,7 @@ D=json.load(open('cases/t1.json'))
 g={}
 for path in Path('out').glob('t1_*_*_*_*_*.txt'):
  _,shape,name,p,mode,N=path.stem.split('_')
+ if shape=="fins" and name in ("matched","invisible") and "--all" not in __import__("sys").argv: continue
  g.setdefault((shape,name,p),{}).setdefault(int(N),{})[mode]=np.loadtxt(path)
 html=['''<!doctype html><meta charset="utf-8"><title>FREDDY • 9.37 GHz</title>
 <style>body{font:15px system-ui;max-width:1240px;margin:32px;color:#142738}table{border-collapse:collapse}td,th{padding:4px 10px;text-align:left}div{height:23px;width:900px}small{font-size:13px}</style><h2>Monostatic width · 9.37 GHz</h2>
