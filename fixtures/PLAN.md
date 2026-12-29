@@ -1,0 +1,1 @@
+Supplementary items 8 and 1. Store the independent weak/polygon triangle and plane/jump corner fields at the specified angles only if the last level and field changes in store.py are below 0.1 dB and 1% of the peak. Test 0.25 dB magnitude comparator and a 4% gain error. No new GHOST solve.
