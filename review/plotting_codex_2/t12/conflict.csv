@@ -1,0 +1,8 @@
+case,n,conflict,cut_miss,cut_miss_no_conflict,good_cut_conflict
+isolated,2239,0,0,0,0
+ring40,619,131,393,262,0
+point10,2239,284,919,635,0
+point30,2239,1851,2020,169,0
+shadow0.01,2239,422,2239,1817,0
+drift0.1,2239,1873,2020,147,0
+miss0.05,2239,1864,2019,155,0
