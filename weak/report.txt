@@ -1,0 +1,88 @@
+certified 32 refused 0 represented 32
+retained 22133 of 23104 excluded 971 including exact nulls 14
+max retained reference change dB 0.04316486931874941 new faults caught 876
+suggested depth p0/50/100 [33.59317432 67.83323067 97.2910874 ]
+covered points 21753 failures inside 0
+worst row columns: id disk N HH angle depth_dB signed_dB percent_peak covered fault reference_change estimated_depth
+all cases 32 points 22133 failures 0
+worst [ 1.50000000e+01  1.00000000e+00 -6.00000000e+00  1.00000000e+00
+  9.00000000e+01  2.95085504e+01  2.25193128e-01  8.78932038e-02
+  1.00000000e+00  0.00000000e+00  2.03851127e-05  3.93962224e+01]
+peak percentage worst [ 2.50000000e+01  1.00000000e+00 -6.00000000e+00  1.00000000e+00
+  4.00000000e+01  1.78255645e+01  1.31102869e-01  1.95344575e-01
+  1.00000000e+00  0.00000000e+00  1.54666200e-06  3.41334918e+01]
+0 dB 5717 points 32 bodies max |dB| 0.0410913 failures 0
+10 dB 6906 points 32 bodies max |dB| 0.153125 failures 0
+20 dB 5929 points 30 bodies max |dB| 0.225193 failures 0
+30 dB 2907 points 30 bodies max |dB| 0.174713 failures 0
+40 dB 361 points 22 bodies max |dB| 0.176951 failures 0
+50 dB 149 points 16 bodies max |dB| 0.0793285 failures 0
+60 dB 78 points 13 bodies max |dB| 0.0805613 failures 0
+70 dB 42 points 13 bodies max |dB| 0.0807421 failures 0
+80 dB 22 points 11 bodies max |dB| 0.0808714 failures 0
+90 dB 22 points 11 bodies max |dB| 0.080949 failures 0
+disk cases 14 points 10040 failures 0
+worst [ 1.50000000e+01  1.00000000e+00 -6.00000000e+00  1.00000000e+00
+  9.00000000e+01  2.95085504e+01  2.25193128e-01  8.78932038e-02
+  1.00000000e+00  0.00000000e+00  2.03851127e-05  3.93962224e+01]
+peak percentage worst [ 2.50000000e+01  1.00000000e+00 -6.00000000e+00  1.00000000e+00
+  4.00000000e+01  1.78255645e+01  1.31102869e-01  1.95344575e-01
+  1.00000000e+00  0.00000000e+00  1.54666200e-06  3.41334918e+01]
+0 dB 1915 points 14 bodies max |dB| 0.0410913 failures 0
+10 dB 1360 points 14 bodies max |dB| 0.153125 failures 0
+20 dB 3342 points 14 bodies max |dB| 0.225193 failures 0
+30 dB 2765 points 14 bodies max |dB| 0.174713 failures 0
+40 dB 348 points 14 bodies max |dB| 0.176951 failures 0
+50 dB 146 points 13 bodies max |dB| 0.0793285 failures 0
+60 dB 78 points 13 bodies max |dB| 0.0805613 failures 0
+70 dB 42 points 13 bodies max |dB| 0.0807421 failures 0
+80 dB 22 points 11 bodies max |dB| 0.0808714 failures 0
+90 dB 22 points 11 bodies max |dB| 0.080949 failures 0
+polygon cases 18 points 12093 failures 0
+worst [2.20000000e+01 0.00000000e+00 0.00000000e+00 1.00000000e+00
+ 1.00000000e+02 1.86180240e+01 4.74349808e-03 6.40474457e-03
+ 1.00000000e+00 0.00000000e+00 4.02067920e-02 7.92350997e+01]
+peak percentage worst [ 7.00000000e+00  0.00000000e+00 -6.00000000e+00  1.00000000e+00
+  1.35000000e+02  6.81511577e-01 -2.63332697e-03  2.80252226e-02
+  1.00000000e+00  0.00000000e+00  3.30862505e-02  7.46532265e+01]
+0 dB 3802 points 18 bodies max |dB| 0.00279618 failures 0
+10 dB 5546 points 18 bodies max |dB| 0.0047435 failures 0
+20 dB 2587 points 16 bodies max |dB| 0.00398045 failures 0
+30 dB 142 points 16 bodies max |dB| 0.00216585 failures 0
+40 dB 13 points 8 bodies max |dB| 0.00205999 failures 0
+50 dB 3 points 3 bodies max |dB| 0.00125075 failures 0
+N=0 cases 17 points 11756 failures 0
+worst [ 1.00000000e+00  1.00000000e+00  0.00000000e+00  1.00000000e+00
+  1.08000000e+02  4.06542548e+01 -7.25576525e-02  7.71513441e-03
+  1.00000000e+00  1.00000000e+00  1.27075500e-04  5.77346429e+01]
+peak percentage worst [ 1.10000000e+01  1.00000000e+00  0.00000000e+00  1.00000000e+00
+  0.00000000e+00  0.00000000e+00 -8.27546118e-03  9.52293958e-02
+  1.00000000e+00  0.00000000e+00  6.10280431e-08  3.35931743e+01]
+0 dB 3140 points 17 bodies max |dB| 0.00827546 failures 0
+10 dB 3526 points 17 bodies max |dB| 0.0182197 failures 0
+20 dB 2945 points 16 bodies max |dB| 0.0537626 failures 0
+30 dB 1747 points 16 bodies max |dB| 0.068714 failures 0
+40 dB 197 points 13 bodies max |dB| 0.0725577 failures 0
+50 dB 95 points 9 bodies max |dB| 0.00971499 failures 0
+60 dB 50 points 8 bodies max |dB| 0.0105661 failures 0
+70 dB 28 points 8 bodies max |dB| 0.0108196 failures 0
+80 dB 14 points 7 bodies max |dB| 0.0108998 failures 0
+90 dB 14 points 7 bodies max |dB| 0.0109482 failures 0
+N=-6 cases 15 points 10377 failures 0
+worst [ 1.50000000e+01  1.00000000e+00 -6.00000000e+00  1.00000000e+00
+  9.00000000e+01  2.95085504e+01  2.25193128e-01  8.78932038e-02
+  1.00000000e+00  0.00000000e+00  2.03851127e-05  3.93962224e+01]
+peak percentage worst [ 2.50000000e+01  1.00000000e+00 -6.00000000e+00  1.00000000e+00
+  4.00000000e+01  1.78255645e+01  1.31102869e-01  1.95344575e-01
+  1.00000000e+00  0.00000000e+00  1.54666200e-06  3.41334918e+01]
+0 dB 2577 points 15 bodies max |dB| 0.0410913 failures 0
+10 dB 3380 points 15 bodies max |dB| 0.153125 failures 0
+20 dB 2984 points 14 bodies max |dB| 0.225193 failures 0
+30 dB 1160 points 14 bodies max |dB| 0.174713 failures 0
+40 dB 164 points 9 bodies max |dB| 0.176951 failures 0
+50 dB 54 points 7 bodies max |dB| 0.0793285 failures 0
+60 dB 28 points 5 bodies max |dB| 0.0805613 failures 0
+70 dB 14 points 5 bodies max |dB| 0.0807421 failures 0
+80 dB 8 points 4 bodies max |dB| 0.0808714 failures 0
+90 dB 8 points 4 bodies max |dB| 0.080949 failures 0
+recheck cases []

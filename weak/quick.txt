@@ -1,0 +1,8 @@
+Disk, radius 175.3 mm, 1 GHz. Certified HH, 0 to 180 degrees by 0.5 degrees.
+Reference dBsm at 56 degrees (three orders) [-57.49936624 -57.49926939 -57.49925037]
+Certified dBsm -60.74331932467401
+Depth dB 58.77479926969166
+Signed error dB -3.2440689502824545
+Absolute magnitude error, percent peak 0.0358885043227218
+Maximum complex change percent 0.02172038261555005
+Predicted reporting depth dB 54.052545516203864
