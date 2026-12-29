@@ -3235,8 +3235,10 @@ class PanelGuidance(BuildFiles):
         panel.use_points("point", "button", self.dir / "buttons.csv")
         self.assertEqual(len(held()), 3)                    # what was left without being saved can still be opened
         panel.save_recipe_path(self.dir / "study.assembly.json")
-        self.assertEqual(held(), used())
+        self.assertEqual((held(), used()), ([], ["study.assembly.lines.csv", "study.assembly.points.csv"]))
         self.assertEqual(self.recent(), {})
+        panel.use_points("point", "button", self.dir / "buttons.csv")
+        self.assertEqual(len(held()), 1)                    # an edit is not saved yet
         panel._drop_last_point_files()                      # as GRIM ends
         self.assertEqual(held(), [])
         panel.load_recipe_path(self.dir / "study.assembly.json")
@@ -3666,7 +3668,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual((panel.status_label.text(), panel._recipe_dirty), ("None of the missing files is in empty.", False))
         # A folder with too many files, a whole drive, and one that the user may not enter.
         find_by_name = vehicle_file.find_by_name
-        with mock.patch.object(vehicle_file, "find_by_name", lambda *found: find_by_name(*found, seconds=-1.0)):
+        with mock.patch.object(vehicle_file, "find_by_name", lambda *found, **more: find_by_name(*found, **more, seconds=-1.0)):
             find("")
             self.assertEqual(panel.status_label.text(),
                              f"{self.dir.name} has too many files to look through. Choose a folder in it.")
@@ -3941,7 +3943,7 @@ class PanelGuidance(BuildFiles):
         self.assertEqual(self.next_step, "Ready to build.")
         controls = panel.vehicle_feature_controls["line"]
         ends = lambda: [row[:2] for row in self.line_rows()["top"]]
-        saved = write_feature_assembly_recipe(panel.model.values, self.dir / "lined.assembly.json")
+        saved = save_vehicle(panel.model.values, self.dir / "lined.assembly.json")
         self.assertEqual(json.loads(saved.read_text())["values"]["line_sources"]["top"]["path"], "top.csv")
         self.points_csv("top.csv", [[0.05, -0.2, 0.1], [0.05, 0.2, 0.1]])
         QApplication.sendEvent(panel, QEvent(QEvent.Type.WindowActivate))
@@ -4862,8 +4864,7 @@ class PanelGuidance(BuildFiles):
         self.assertIn("Wait for the current operation", panel.status_label.text())
         self.assertEqual(files(), kept)
         # A vehicle file is opened, and used alone. Until a body is chosen, a 3-D response is the body.
-        saved = write_feature_assembly_recipe(
-            panel.model.values, self.dir / "whole.assembly.json")
+        saved = save_vehicle(panel.model.values, self.dir / "whole.assembly.json")
         with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
             panel.clear_all()
             self.units(panel.coordinate_units)
