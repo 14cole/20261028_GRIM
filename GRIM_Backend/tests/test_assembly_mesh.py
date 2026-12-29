@@ -543,7 +543,7 @@ class SmallRoundings(unittest.TestCase):
                                         | (np.abs(part[:, :, 0]).min(axis=1) == 0.1)] for part in (
                 prism(rounded_fin(0.006, 8), *ends) for ends in zip(place, place[1:]))])
             mesh[:, :, 0] -= 0.7 * mesh[:, :, 1]
-            edges, _, _ = MeshShape(mesh).roundings.joined([self.WAVE])
+            edges, _, _, _ = MeshShape(mesh).roundings.joined([self.WAVE])
             found.append(edges.share[:, 0] @ (edges.length * (edges.angle - np.pi)))
         self.assertAlmostEqual(found[1] / found[0], 1.0, delta=0.01)
 
@@ -554,8 +554,8 @@ class SmallRoundings(unittest.TestCase):
             np.testing.assert_allclose(body.fields(looks, [frequency])[:, 0], together[:, column], atol=1e-9)
         # The radius goes from 0.25 to 0.75 wavelengths, and the edges along it from all to none.
         frequency = C0 / 0.01 / 1e9 * np.arange(0.25, 0.75, 0.005)
-        share = [edges.share[:, column] @ edges.length for edges in [
-            body.shape.roundings.joined(C0 / frequency / 1e9)[0]] for column in range(len(frequency))]
+        edges, _, _, rungs = body.shape.roundings.joined(C0 / frequency / 1e9)
+        share = edges.length @ edges.share @ rungs
         self.assertGreater(share[0], 3.0)
         self.assertEqual(share[-1], 0.0)
         self.assertLess(np.abs(np.diff(share)).max(), 0.1 * np.max(share))
@@ -577,7 +577,7 @@ class SmallRoundings(unittest.TestCase):
                 (0.0, -0.1)], 64)}
         for name, mesh in bodies.items():
             with self.subTest(name):
-                edges, alone, low = MeshShape(mesh).roundings.joined([0.2, 0.1, 0.05])
+                edges, alone, low, _ = MeshShape(mesh).roundings.joined([0.2, 0.1, 0.05])
                 self.assertEqual(np.abs(edges.share).sum(), 0.0)
                 np.testing.assert_array_equal(alone, 1.0)
                 self.assertEqual(len(low.height), 0)
@@ -610,6 +610,20 @@ class SmallRoundings(unittest.TestCase):
         found = [self.fields(some, looks) for some in (mesh, in_four(mesh), in_four(in_four(mesh)))]
         for finer in found[1:]:
             np.testing.assert_allclose(finer, found[0], atol=0.01 * np.abs(found[0]).max())
+
+    def test_many_frequencies_take_no_more_memory(self):
+        """What is kept for each edge is found for a few wavelengths a factor of sqrt(2) apart."""
+        roundings = MeshShape(round_mesh(with_a_fillet(0.003, 6), 40)).roundings
+        wavelengths = C0 / np.linspace(2e9, 18e9, 1001)
+        edges, alone, low, rungs = roundings.joined(wavelengths)
+        self.assertEqual(rungs.shape, (8, 1001))
+        self.assertEqual({part.shape[1] for part in (edges.share, alone, low.share)}, {8})
+        np.testing.assert_allclose(rungs.sum(axis=0), 1.0, rtol=1e-12)
+        for column in (0, 400, 1000):
+            one, one_alone, _, one_rungs = roundings.joined(wavelengths[[column]])
+            np.testing.assert_allclose(alone @ rungs[:, column], one_alone @ one_rungs[:, 0], atol=1e-12)
+            self.assertAlmostEqual(edges.length @ edges.share @ rungs[:, column],
+                                   one.length @ one.share @ one_rungs[:, 0], places=12)
 
     def test_an_edge_behind_a_wall(self):
         fin = prism(rounded_fin(0.002, 12), -0.2, 0.2)
