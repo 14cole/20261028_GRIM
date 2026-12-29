@@ -9,6 +9,7 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
+from matplotlib.cbook import STEP_LOOKUP_MAP
 from matplotlib.figure import Figure
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
@@ -41,6 +42,64 @@ def dataset(azimuths, power=None, frequencies=(10.0,), unit="deg"):
 def panel(kind, *grids):
     return build_statistical_specs([(f"D{i}", grid) for i, grid in enumerate(grids)],
                                    frequencies=[10.0], elevation=0.0, polarization="VV", kind=kind)[0]
+
+
+class KnownAnswerTests(unittest.TestCase):
+    """Levels worked out by hand, not taken from the functions that Plotting and PPT share."""
+
+    POWERS = [1.0, 10.0, 100.0, 1000.0]     # 0, 10, 20 and 30 dB
+
+    def drawn(self, plot):
+        """The first line of a rendered plot, and where its points lie from the middle of the axes, in pixels."""
+        found = []
+
+        def look(figure, *_args, **_options):
+            figure.canvas.draw()    # A polar plot gets its place now.
+            axes, = figure.axes
+            line = axes.lines[0]
+            middle = axes.transAxes.transform((0.5, 0.5))
+            found.append((line, axes.transData.transform(line.get_xydata()) - middle))
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(Figure, "savefig", look):
+            render_plot_png(plot, Path(folder) / "plot.png", width_points=300, height_points=220)
+        return found[0]
+
+    def test_polar_azimuths_run_clockwise_from_the_top(self):
+        grid = dataset([0.0, 90.0, 180.0, 270.0], np.array(self.POWERS) * 10)
+        plot, = build_azimuth_specs([("D", grid)], frequencies=[10.0], elevation=0.0, polarization="VV", kind="azimuth_polar")
+        _line, places = self.drawn(plot)
+        distances = np.hypot(*places.T)
+        self.assertTrue(np.all(np.diff(distances) > 10), distances)     # the levels rise
+        np.testing.assert_allclose(places / distances[:, None], [(0, 1), (1, 0), (0, -1), (-1, 0)], atol=1e-6)
+
+    def test_nearest_rank_percentile(self):
+        """The third of four samples is the 75th percentile: 20 dB, neither the median nor the maximum."""
+        data = [("D", dataset([0.0, 10.0, 20.0, 30.0], self.POWERS[::-1]))]
+        for percentile, level in ((25, 0.0), (50, 10.0), (75, 20.0), (100, 30.0)):
+            with self.subTest(percentile=percentile):
+                plot, = build_statistical_specs(data, frequencies=[10.0], elevation=0.0, polarization="VV",
+                                                kind="sector_stats", statistic="percentile", percentile=percentile)
+                self.assertAlmostEqual(plot.series[0].y[0], level, places=6)
+                plot = build_frequency_spec(data, azimuth=None, azimuth_band=(0.0, 30.0), azimuth_percentile=percentile,
+                                            elevation=0.0, polarization="VV")
+                self.assertAlmostEqual(plot.series[0].y[0], level, places=6)
+
+    def test_shares_between_the_stored_levels(self):
+        """At 5 dB, three of four samples are higher and one is lower."""
+        for kind, shares in (("exceedance", (75.0, 50.0, 25.0)), ("cdf", (25.0, 50.0, 75.0))):
+            with self.subTest(kind=kind):
+                line, _places = self.drawn(panel(kind, dataset([0.0, 10.0, 20.0, 30.0], self.POWERS)))
+                x, y = STEP_LOOKUP_MAP[line.get_drawstyle()](*line.get_data())
+                np.testing.assert_allclose(np.interp([5.0, 15.0, 25.0], x, y), shares, atol=1e-6)
+
+    def test_curves_keep_the_order_of_the_datasets(self):
+        for kind in ("exceedance", "cdf", "sector_stats"):
+            for levels in ((0.0, 20.0), (20.0, 0.0)):
+                with self.subTest(kind=kind, levels=levels):
+                    plot = panel(kind, *(dataset([0.0, 10.0], [10 ** (level / 10)] * 2) for level in levels))
+                    self.assertEqual([series.label for series in plot.series], ["D0", "D1"])
+                    drawn = [series.y[0] if kind == "sector_stats" else level_samples(plot, series)[0] for series in plot.series]
+                    np.testing.assert_allclose(drawn, levels, atol=1e-6)
 
 
 class CoverageTests(unittest.TestCase):
@@ -456,6 +515,14 @@ class WorkspaceTests(unittest.TestCase):
         if kind:
             tab.set_plot_kind(kind)
         return tab
+
+    def test_directions_left_out_are_named_beside_the_preview(self):
+        tab = self.workspace(dataset(FULL[1:]), dataset(REAR[1:]), kind="exceedance")
+        self.assertTrue(tab.build_preview(), tab.last_error)
+        self.assertIn("179 of 360 from 'D0'", tab.axis_warning_label.text())
+        tab.select_dataset_ids(["d0"])
+        self.assertTrue(tab.build_preview(), tab.last_error)
+        self.assertEqual(tab.axis_warning_label.text(), "")
 
     def test_scale_warning_counts_samples_and_sectors(self):
         """100 of 360 samples share one floor level, which a distribution draws as a single point."""
