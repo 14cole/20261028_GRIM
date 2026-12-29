@@ -8,4 +8,6 @@ The [check on the owner's PC](https://github.com/14cole/20261028_GRIM/issues/81#
 
 **A trial:** [trial.diff](trial.diff), one rule in `ui/theme.py`. It takes the mark at the mouse away for tables whose rows have two colors.
 
-RESULT
+With it, on Windows 11 and Windows 10, light and dark, no cell of the parts list changes at the mouse in any of the four themes, apart from the eye, which is a button. The letters keep a contrast of 10.9 or more. The Datasets keep their lighter cell.
+
+**Also needed:** a test that the sheet of each theme has the rule, and that a table with rows of two colors gets it.
