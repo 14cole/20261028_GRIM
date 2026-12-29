@@ -80,7 +80,7 @@ class _PbpBands:
 
     def __init__(self, owner, datasets):
         self._owner = owner
-        self._names = {owner._dataset_plot_key(dataset): name for name, dataset in datasets}
+        self._datasets = {owner._dataset_plot_key(dataset): (name, dataset) for name, dataset in datasets}
         self._envelopes = {}
         self._db_quantities = {}
 
@@ -154,7 +154,7 @@ class _PbpBands:
             )
             if to_plot_x is not None:
                 x_display = to_plot_x(x_display)
-            name = self._names[identity[0]]
+            name, dataset = self._datasets[identity[0]]
             band_description = description.removeprefix(f"Pol {identity[1]}, ")
             label = f"PBP {name} | Pol {identity[1]}, {band_description}"
             color = owner._slider_curve_color(owner.plot_ax) or owner.plot_ax._get_lines.get_next_color()
@@ -168,6 +168,7 @@ class _PbpBands:
             for artist in owner._plot_item_artists(key):
                 artist._grim_pbp_identity = identity
                 artist._grim_pbp_count = np.asarray(density)
+                owner._mark_datasets(artist, dataset)
                 owner._tag_native_db_artist(artist, self._db_quantities.get(identity, set()))
 
 

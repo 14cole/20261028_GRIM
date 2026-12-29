@@ -197,6 +197,7 @@ def render(self) -> None:
             else:
                 rx, ry, rv = panel["native_x"], panel["native_y"], panel["native_display"].T
             ds = panel["dataset"]
+            self._mark_datasets(mesh, ds)
             record = ImageRecord(panel["name"], rx, ry, rv, x_axis, y_axis,
                 self._plot_axis_unit(reference, x_axis), self._plot_axis_unit(reference, y_axis),
                 "phase" if phase else ds.linear_quantity() + ("_normalized_frequency_mean" if aggregate and remaining == "frequency" and ds.default_log_unit()=="dBke" and not self._plot_scale_is_linear() else ""), self._display_unit([(panel['name'], ds)]),

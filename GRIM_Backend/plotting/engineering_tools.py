@@ -32,6 +32,7 @@ class EngineeringCut:
     fixed_coordinates: dict = dataclass_field(default_factory=dict)
     native_indices: np.ndarray | None = None
     whole: bool = True     # All samples of its axis, and not a selection.
+    mark: tuple = ()       # The dataset in the window's table, for a deck that shows the plot.
 
 
 def dataset_cut(dataset, axis="frequency", *, azimuth_index=0, elevation_index=0,

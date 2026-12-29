@@ -16,6 +16,7 @@ class CutRequest:
     source: object = None
     selected: tuple | None = None
     contextual: bool = False
+    mark: tuple = ()
 
     @property
     def cache_key(self):
@@ -36,6 +37,7 @@ class CutRequest:
                 fixed[key + '_index'] = nearest
         cut = dataset_cut(self.dataset, self.axis, polarization=self.polarization,
                           label=self.label, sweep_indices=self.selected, **fixed)
+        cut.mark = self.mark
         if not self.contextual:
             return cut
         context = (f'Main selection: {len(cut.x)} of {len(self.dataset.get_axis(self.axis))} native {self.axis} samples, captured at Update.'
@@ -69,8 +71,10 @@ def capture_cut(panel, *, reference=False, polarization=None, dataset_index=None
     source_index = panel.dataset_combo.currentIndex()
     source = panel._datasets[source_index][1] if 0 <= source_index < len(panel._datasets) and index != source_index else None
     fixed = tuple((key + '_index', int(panel.fixed[key].currentData() or 0)) for key in ('azimuth', 'elevation', 'frequency'))
+    mark = getattr(panel.owner, '_dataset_mark', None)
     return CutRequest(dataset, name, str(panel.axis_combo.currentData()), fixed,
-                      polarization or panel.fixed['polarization'].currentText(), source, selected, contextual)
+                      polarization or panel.fixed['polarization'].currentText(), source, selected, contextual,
+                      mark(dataset) if callable(mark) else ())
 
 
 def cached_cut(request, cache, maximum_bytes=64 * 1024**2):

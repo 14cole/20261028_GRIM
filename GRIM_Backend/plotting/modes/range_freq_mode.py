@@ -207,7 +207,7 @@ def prepare_range_frequency(request, cancel=None):
                 x_display, y_display, image, reduced = common.decimate_image(
                     x, y, power, **reduction_options)
                 selected_band = common.values_for_display(request.reference, dataset, "frequency", native[[0, -1]])
-                panel = dict(name=plan.name, pol=str(dataset.polarizations[plan.selection[3][0]]),
+                panel = dict(name=plan.name, dataset=dataset, pol=str(dataset.polarizations[plan.selection[3][0]]),
                     sweeps=sweeps.complete_count, x=x_display, y=y_display, image=image,
                     resolution=range_resolution_m(frequencies_hz, width, window) * scale,
                     width=width, count=native.size, selected_band=selected_band, snapshot=None,
@@ -340,6 +340,7 @@ def _display_panels(self, panels, skipped, datasets, reference, unit):
             mesh.get_array().reshape(panel["image"].T.shape),
         )
         self._attach_native_image_snapshot(mesh, panel["snapshot"])
+        self._mark_datasets(mesh, panel["dataset"])
         meshes.append(mesh)
         band_label = ("full selected band" if panel['width'] == panel['count']
                       else f"sub-band {panel['width']}/{panel['count']} samples")

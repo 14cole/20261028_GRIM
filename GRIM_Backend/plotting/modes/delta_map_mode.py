@@ -306,6 +306,7 @@ def render(self):
             blocked(str(result))
             return
         _display(self, result, options)
+        self._mark_datasets(self.plot_ax, *(dataset for _, dataset in datasets))
         record()
 
     cells = len(selections[options["x_axis"]]) * len(selections[options["y_axis"]])

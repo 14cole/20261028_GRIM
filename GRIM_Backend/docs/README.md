@@ -1274,10 +1274,9 @@ HH plots in the same report instead of requiring a second export:
   retains the
   choice, and the plot title identifies the method. Stored coordinates are
   matched without angular or frequency interpolation.
-- **CDF — across azimuth** and **Exceedance — across azimuth**: one panel per
-  checked frequency and polarization, at the selected elevation, in the same
-  3×2 layout. CDF shows the percentage of samples at or below each RCS level;
-  exceedance shows the percentage at or above it. Both use empirical steps
+- **Exceedance — across azimuth**: one panel per checked frequency and
+  polarization, at the selected elevation, in the same 3×2 layout. It shows the
+  percentage of samples at or above each RCS level, with empirical steps
   and a fixed 0–100% probability axis. Overlays use exact common azimuth
   directions with equal sample weights. A direction stored twice follows the
   [azimuth rule](#azimuth-ranges-and-the-seam).
@@ -1350,8 +1349,10 @@ one, so GRIM asks for it to be drawn first instead of copying the wrong plot.
 **Preview deck** shows every section, and both exports write what the preview
 shows. **Build Preview** returns to the current settings without changing the
 deck. Sections are finished slides: each keeps the data, title, and vertical
-scale it was added with, and is marked if its datasets later change. Recipes
-store the current settings, not the deck, and closing GRIM discards it.
+scale it was added with, and is marked if its datasets later change. A figure
+is marked if they changed after it was drawn, so draw it again in the Plotting
+tab before adding it again. Recipes store the current settings, not the deck,
+and closing GRIM discards it.
 
 **Build Preview** renders the real 16:9 slide geometry used by export. Review
 pages with Previous/Next, choose either a fresh blank deck or a widescreen 16:9

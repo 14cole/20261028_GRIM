@@ -546,6 +546,7 @@ def _draw_panel(self, request, plan, panel, ax, vmin, vmax):
         )
 
     mesh._grim_rectilinear_data = (x_edges, y_edges, display_for_plot)
+    self._mark_datasets(mesh, dataset)
     from GRIM_Backend.plotting.image_analysis import ImageRecord, compact_metadata
     mesh._grim_image_record = ImageRecord(
         f"{source_name} | Azimuth–Down-Range | {dataset.polarizations[pol_idx]} | El {dataset.elevations[elev_idx]:g}",
