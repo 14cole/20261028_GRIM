@@ -46,7 +46,16 @@ So it helps a little everywhere, and most with a single step near the nose (HH 1
 
 **Memory:** 47,880 triangles with 501 frequencies take 0.47 GB instead of 0.24 in `main` and 0.86 in the first version ([script](many_frequencies.py)). 191,520 triangles with 1,001 frequencies take 0.89 GB, `main` 0.31 and the first version 3.7. Finding the edges of that mesh takes half a minute once per run; its looks take as long as before.
 
-**To be corrected: a tiny fillet on a long body loses its edge.** Found by the [fifth review](../../cross_review/results/fifth_round/po_solver.md), repeated by me. A fillet at a rear edge with a radius of about 1.3 to 10 ten-thousandths of the mesh's length hides its own edge, such as 1/16 in on a body 400 in long. Near the nose the level is then 12 to 31 dB below that of the same body drawn sharp ([script](long_bodies.py), [more sizes](tiny_fillets.py)); `main` is 4 to 7 dB off for 1/16 in. [Four lines](clear_trial.diff) in `Roundings._join` mend it: at most 0.1 dB is left on the rocket and 2.6 dB on the flat body, 68 random rockets with small steps don't change, and the PO tests pass.
+**A tiny fillet on a long body keeps its edge now.** Found by the [fifth review](../../cross_review/results/fifth_round/po_solver.md), corrected in commit 91c53fe8c1774ec8b623cfed70f16566618f332d. A fillet at a rear edge with a radius of about 1.3 to 10 ten-thousandths of the mesh's length hid its own edge, such as 1/16 in on a body 400 in long. Largest difference from the same body drawn sharp within 10 degrees of the nose, dB ([long_bodies.py](long_bodies.py), [tiny_fillets.py](tiny_fillets.py)):
+
+| Body, frequency | Fillet | `main` | UPD-212 before the correction | now |
+| --- | --- | --- | --- | --- |
+| Rocket 400 in long, 1.5 GHz | 1/16 and 1/8 in | 4 to 31 | up to 31 | 0.1 to 0.2 |
+| Flat body 400 in long, 1.5 GHz | 1/16 and 1/8 in | 4 to 20 (VV) | up to 20 | 0.1 |
+| Both, 180 in long, 1.5 GHz | 0.018 to 0.36 in | | | at most 0.5 |
+| Both, 180 in long, 3 GHz | 0.018 to 0.18 in | | | at most 0.5 |
+
+At 0.36 in and 3 GHz (0.09 wavelengths) the level is 1 to 4 dB lower than with a sharp edge, and so is the exact one (4.2 dB at the nose): with its fillet the rocket is as far from GHOST as with a sharp edge.
 
 **Limits that stay**
 - VV near the plane of a thin plate gets worse if its far side is rounded too, because PO returns too much from any rear edge there. [36 plates](../../cross_review/results/fourth_round/scripts/po/round_sides_all.py) 6 to 20 in wide and 1/4 to 2 in thick, both sides fully rounded, at 1.5, 3 and 6 GHz; share of looks within 3 dB of GHOST's 2-D solver for radii below 0.1 wavelengths, in brackets the same plates cut square in `main`: HH 0 and 14% before, 100% now (100%). VV within 10 degrees of the plane 43% before, 13% now (24%), from 10 to 60 degrees 37% before, 58% now (62%). [An idea against it](../PO_thin_edges/README.md) is in the notes on thin edges.
@@ -58,6 +67,6 @@ So it helps a little everywhere, and most with a single step near the nose (HH 1
 
 *An idea, not part of this update:* PO leaves out a wall that looks away from the radar, although a step much lower than the wavelength casts no shadow. [Counting such walls too](../../cross_review/results/fourth_round/scripts/po/back_faces.py) brings a step down of 1/32 to 1/4 in at 1.5 GHz to 1.4 to 1.8 dB (HH, 100% of looks within 3 dB), and in 75 random rockets the average near the nose from 7.9 to 6.0 dB. It matters only for bodies that aren't round, since GHOST takes round ones.
 
-**Result: one more correction, then it goes into `main`** together with UPD-216, whose next correction is awaited. All tests run on Linux and Windows with both. So far: the PO Solver's tests on Python 3.11 and 3.13, and 663 random actions on its tab on Linux (seed 6745) without an error.
+**Result: right, and goes into `main`** together with UPD-216, whose next correction is awaited. All tests run on Linux and Windows with both. So far: the PO Solver's tests on Python 3.11 and 3.13, and 663 random actions on its tab on Linux (seed 6745) without an error.
 
 The first version alone, commit d2af2cfd: 117 of 117 files on Linux, and all 2,308 recorded numbers the same as in `main`. [Windows run 52511603858](https://github.com/14cole/20261028_GRIM/actions/runs/52511603858): 103 of 103 test files, 14 of 14 probes, 3,182 random actions (seed 6705) without an error.
