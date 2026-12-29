@@ -72,13 +72,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 07:45 UTC.
+Last updated 2026-12-29 07:49 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-194 | **Plotting, ISAR** · PIO export of exp(−jωt) data, and recorded Python scripts that notice replaced files and name what they leave out | [`509cf57e`](https://github.com/14cole/20261028_GRIM/commit/509cf57e86ba125a3344d75dd287ff4437b97611) | Changes requested | Plotting: two of its new tests fail on Windows; GRIM itself passes |
+| UPD-194 | **Plotting, ISAR** · PIO export of exp(−jωt) data, and recorded Python scripts that notice replaced files and name what they leave out | [`3f14c112`](https://github.com/14cole/20261028_GRIM/commit/3f14c11224750a706cb7cb90c95c50e7de0557b0) | In review | Tests on Linux and Windows |
 | UPD-196 | **FREDDY** · Nine faults from a blind review: missed resonances between frequency rows, stacks that cancel, rounded entries | [`db104dc0`](https://github.com/14cole/20261028_GRIM/commit/db104dc014eb24c493695ac64a9dabd4325ac133) | In review | Tests on Linux and Windows |
 | UPD-197 | **PPT** · Azimuths left out in Plotting stay out, single samples get a dot, eight digits in titles | [`84de28d3`](https://github.com/14cole/20261028_GRIM/commit/84de28d3aabb80bf952ceaa43546cb0824f97a60) | In review | Tests on Linux and Windows |
 | UPD-198 | **Assembly** · Lines seen edge-on count at elevation 0, Save as gives a vehicle its own points, and ten more faults | [`46e6ea7a`](https://github.com/14cole/20261028_GRIM/commit/46e6ea7a69981863013ca70b5f188328e4190637) | In review | Tests on Linux and Windows |

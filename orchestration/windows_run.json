@@ -2,23 +2,9 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-196,UPD-197,UPD-198",
+    "version": "UPD-194,UPD-196,UPD-197,UPD-198",
     "part": "tests",
-    "only": "1/3"
-   },
-   {
-    "version": "UPD-196,UPD-197,UPD-198",
-    "part": "tests",
-    "only": "2/3"
-   },
-   {
-    "version": "UPD-196,UPD-197,UPD-198",
-    "part": "tests",
-    "only": "3/3"
-   },
-   {
-    "version": "UPD-196,UPD-197,UPD-198",
-    "part": "probes"
+    "only": "test_recorded_script,test_plot_window,test_dropped_files"
    }
   ]
  },
@@ -26,13 +12,7 @@
   "version": []
  },
  "random": {
-  "version": [
-   "UPD-196,UPD-197,UPD-198"
-  ],
-  "seed": [
-   6693,
-   6694
-  ]
+  "version": []
  },
  "scripts": []
 }
