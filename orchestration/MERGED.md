@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-221 | **FREDDY** · FREDDY: tolerances search for the highest reflection | [`77ac60b6`](https://github.com/14cole/20261028_GRIM/commit/77ac60b6b86693a440c808af3d8c483e8443705a) | 2026-12-29 |
+| UPD-220 | **PPT** · PPT: six small faults (uneven azimuths, refused figure, renamed dataset, leftover file, long title, Image Imprinter) | [`3d32b2e7`](https://github.com/14cole/20261028_GRIM/commit/3d32b2e71638a6e94d5011de3882833c8f732403) | 2026-12-29 |
 | UPD-219 | **Plotting, ISAR** · Range Cal reads the time convention as the other tools do | [`0f3d4736`](https://github.com/14cole/20261028_GRIM/commit/0f3d4736a2cef9204579b771f975a4b0b385be72) | 2026-12-29 |
 | UPD-218 | **Plotting, ISAR** · ISAR: positions rounded in the file are read as the even sweep they came from | [`9afda8b1`](https://github.com/14cole/20261028_GRIM/commit/9afda8b1bb3a09215d04406dd8304bc168cc9504) | 2026-12-29 |
 | UPD-217 | **PO Solver** · PO Solver: long bodies are checked for shadows at as many points as the limit allows | [`8545095b`](https://github.com/14cole/20261028_GRIM/commit/8545095b7e1808f35f59a814150f4504e523296e) | 2026-12-29 |
