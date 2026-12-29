@@ -8,7 +8,7 @@ from matplotlib.ticker import AutoLocator
 import numpy as np
 from PySide6.QtCore import Qt
 
-from GRIM_Backend.isar.geometry import angular_bands, blank_unsupported
+from GRIM_Backend.isar.geometry import angular_bands, aperture_bands, blank_unsupported
 from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
 from GRIM_Backend.isar.support import is_supported, sampling_limits, supported_half_extents
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
@@ -61,6 +61,40 @@ class SupportedArea(unittest.TestCase):
                 np.testing.assert_allclose(sampling_limits(azimuth, frequency), expected, rtol=0.03)
                 self.assertEqual(len(angular_bands(range(len(azimuth)), np.unwrap(azimuth, period=360.0))),
                                  1 + ("missing" in name))
+
+    def test_a_sweep_has_the_same_sectors_wherever_the_seam_lies(self):
+        """A step that changes beside 0/360 once split the sweep there: 41, 1 and 191 looks instead of 233."""
+        def sweep(*parts):
+            return np.cumsum(np.concatenate([np.full(count, step) for count, step in parts]))
+
+        for name, looks, count in (
+                ("finer", sweep((20, 0.25), (30, 0.05)), 1), ("much finer", sweep((12, 1.0), (30, 0.1)), 1),
+                ("two changes", sweep((9, 0.1), (12, 0.5), (15, 0.125)), 1),
+                ("missing sector", sweep((15, 1.0), (1, 7.0), (8, 1.0), (15, 0.1)), 2)):
+            expected = angular_bands(range(len(looks)), looks)
+            self.assertEqual(len(expected), count)
+            for low in (0.0, -180.0):
+                for first in range(len(looks)):  # the first look past the seam
+                    with self.subTest(name, low=low, first=first):
+                        stored = np.round(np.mod(looks - looks[first], 360.0), 9) + low
+                        order = np.argsort(stored)
+                        bands, centers = aperture_bands(range(len(looks)), stored[order])
+                        self.assertEqual(sorted(order[band].tolist() for band in bands), expected)
+                        for band, center in zip(bands, centers):
+                            through = 0 < first and {first - 1, first} <= set(order[band])
+                            self.assertEqual(center is not None, through)
+                            if through:
+                                self.assertAlmostEqual(center, np.mean(looks[order[band]]) - looks[first] + low + 360.0, places=6)
+
+    def test_a_full_circle_is_one_aperture_wherever_its_finer_part_lies(self):
+        circle = np.arange(0.0, 360.1, 1.0)
+        for first, last in ((80.0, 100.0), (0.0, 10.0), (1.0, 10.0), (2.0, 10.0), (350.0, 358.0), (350.0, 360.0)):
+            for ends in ("0", "0 and 360", "-180", "-180 and 180"):
+                with self.subTest(first=first, last=last, ends=ends):
+                    looks = with_part(circle, first, last, 0.1)
+                    looks = looks if "and" in ends else looks[:-1]
+                    looks = looks - 180.0 if "180" in ends else looks
+                    self.assertEqual(aperture_bands(range(len(looks)), looks), ([list(range(len(looks)))], [None]))
 
     def test_uneven_looks_and_missing_samples_do_not_make_a_sweep_coarser(self):
         rng = np.random.default_rng(5)

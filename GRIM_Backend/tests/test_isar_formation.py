@@ -191,6 +191,17 @@ class AzimuthSeam(unittest.TestCase):
                     self.assertEqual(len(band["az_values"]), 21)
                     self.assertLess(np.abs(band["complex_image"] - expected).max(), 1e-5 * np.abs(expected).max())
 
+    def test_a_change_of_step_beside_the_seam_matches_the_plain_sector(self):
+        """The coarse look at 0.5 degrees once counted as a sector of its own, and nothing was drawn."""
+        plain = np.r_[np.arange(-6.0, 0.51, 0.25), np.linspace(0.55, 4.0, 70)]
+        stored = np.sort(np.round(np.mod(plain, 360.0), 9))
+        for mode in ("coherent", "composite"):
+            with self.subTest(mode):
+                formed = [form_isar(dataset(azimuth, self.frequency, self.points), aperture_mode=mode, length_unit="m")[0]
+                          for azimuth in (stored, plain)]
+                (band,), (expected,) = formed
+                np.testing.assert_allclose(band["magnitude"], expected["magnitude"], atol=1e-5)
+
     def test_cut_dataset_is_stored_in_increasing_azimuth(self):
         band = image(self.grid, "fast", azimuth_indices=self.sector)
         source = image_from_band(band, dict(dataset=self.grid, pol_idx=0, elevation_deg=0.0,
