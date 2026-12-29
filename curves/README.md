@@ -16,8 +16,8 @@ error. Refine the drawing separately.
 From this directory, run `python fixtures.py` to check the stored fields
 and five injected faults with NumPy alone. A sign change and 2% gain error
 were both detected on each target. Exchanging the ellipse polarizations
-also failed. To regenerate with SciPy, use `OPENBLAS_NUM_THREADS=1 python
-generate.py`. `convergence.log` contains the refinement and fault checks.
+also failed. To regenerate with SciPy, run
+`OPENBLAS_NUM_THREADS=1 python generate.py`. `convergence.log` contains the refinement and fault checks.
 
 ## Dielectric circular-arc spindle
 
@@ -35,7 +35,7 @@ cosine-spaced to cluster samples near both tips. Increasing from 48 to
 quadrature order changed F by 7.87e-6 relative. The weighted boundary
 fit residual was 3.94e-5. A smooth-sphere check with the same radius,
 frequency and material matched the Mie amplitude within 1.68e-7 relative.
-These are convergence observations, not rigorous error bounds.
+The refinement study gives empirical evidence of convergence. No rigorous bound was derived.
 
 ## Perfectly conducting ellipse
 
