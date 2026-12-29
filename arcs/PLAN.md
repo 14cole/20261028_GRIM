@@ -19,3 +19,13 @@ relative, and verify that an air annulus recovers the bare PEC cylinder to
 1e-8. Inject a 2% scale fault to check the field gate and a factor of two
 to check the level gate. Cost is expressed in panels, unknowns and matrix
 entries, avoiding a speed claim on a shared host. No GHOST runs needed.
+
+## Supplemental replays before the first GHOST run
+
+After running the independent prototype, compare the most sensitive dip
+and two control drawings in the production API. Use 16, 32, 64 and 128
+sides for dip, repeat 16 in inches with N = 10, then 16 for magnetic, film
+and air. Apply the same original gates against the ideal smooth model.
+The high-order chord solver is a separate check of the drawn shape.
+Its polygon corners converge more slowly. Treat unsteady polygon fields
+as unresolved. Production refusals are separate from accuracy failures.
