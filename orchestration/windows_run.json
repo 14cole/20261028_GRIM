@@ -10,28 +10,13 @@
   },
   "scripts": [
     {
-      "version": "UPD-188",
-      "script": "UPD-188/on_windows.py",
+      "version": "main",
+      "script": "UPD-188/ways_on_windows.py",
       "on": "windows-2025"
     },
     {
-      "version": "UPD-188+UPD-188/trial_border.diff",
-      "script": "UPD-188/on_windows.py",
-      "on": "windows-2025"
-    },
-    {
-      "version": "UPD-188+UPD-188/trial_border.diff",
-      "script": "UPD-188/on_windows.py",
-      "on": "windows-2022"
-    },
-    {
-      "version": "UPD-188+UPD-188/trial_color.diff",
-      "script": "UPD-188/on_windows.py",
-      "on": "windows-2025"
-    },
-    {
-      "version": "UPD-188+UPD-188/trial_color.diff",
-      "script": "UPD-188/on_windows.py",
+      "version": "main",
+      "script": "UPD-188/ways_on_windows.py",
       "on": "windows-2022"
     }
   ]

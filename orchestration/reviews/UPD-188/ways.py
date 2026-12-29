@@ -1,7 +1,7 @@
 """Ways to keep Windows 11 from filling the cell at the mouse, and what else they change: ways.py CHECKOUT OUT
 
-Sets each style sheet on Assembly's three lists and FREDDY's two, and compares the lists with those of the checkout as it is: without the
-mouse, with a row selected, and with folders, in each theme. Then moves the mouse over every cell of the parts list while a field has the
+Sets each style sheet on Assembly's three lists and FREDDY's two, and compares the lists with those of the checkout as it is, in each theme and
+without the mouse: as they are, with a row selected, with the keyboard in that row, and with a part left out. Then moves the mouse over every cell of the parts list while a field has the
 keyboard: no row may be selected by that, and the field has to keep the keyboard. Works on any system; Windows' own colors need hover_tables.py.
 """
 import sys
@@ -9,9 +9,9 @@ import time
 import zlib
 from pathlib import Path
 
-from probe_kit import Probe, leave
+from probe_kit import Probe, in_front, leave
 
-p = Probe('ways', limit=240)
+p = Probe('ways', limit=400)
 window = p.window()
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
@@ -81,7 +81,8 @@ views = {'parts': panel.parts_table, 'to look at': panel.problem_table, 'every p
 own = {name: view.styleSheet() for name, view in views.items()}
 wrong = 0
 print('style', app.style().objectName(), '| the lists have a sheet of their own:', {name: bool(sheet) for name, sheet in own.items()}, flush=True)
-other = {way: [] for way in WAYS}
+other, count, had = {way: [] for way in WAYS}, dict.fromkeys(WAYS, 0), dict.fromkeys(WAYS, 0)
+in_front(window) if sys.platform == 'win32' else window.activateWindow()
 for theme in ('Dark', 'Colorful', 'Neutral Dark', 'Windows Classic'):
     window._apply_application_palette(theme, persist=False); rest()
     mouse(window.mapToGlobal(QPoint(window.width() // 2, 4)))
@@ -98,9 +99,19 @@ for theme in ('Dark', 'Colorful', 'Neutral Dark', 'Windows Classic'):
             looks = [look(view)]
             view.selectRow(1); rest(.05)
             looks.append(look(view))
+            view.setFocus(); view.setCurrentIndex(view.model().index(1, 2)); rest(.05)
+            had[way] += app.focusWidget() is view
+            looks.append(look(view))
+            if name == 'parts':
+                box = view.item(1, 0)
+                quiet = view.blockSignals(True); box.setCheckState(Qt.CheckState.Unchecked); view.blockSignals(quiet); rest(.05)
+                looks.append(look(view))
+                quiet = view.blockSignals(True); box.setCheckState(Qt.CheckState.Checked); view.blockSignals(quiet)
             if sheet is None:
                 first = looks
-            other[way] += [(theme, name, what) for what, one, two in zip(('plain', 'selected'), first, looks) if one != two]
+            count[way] += len(looks)
+            other[way] += [(theme, name, what) for what, one, two in zip(('plain', 'selected', 'keyboard', 'left out'), first, looks) if one != two]
+            window.setFocus()
         view.setStyleSheet(own[name]); view.clearSelection()
 window._apply_application_palette('Dark', persist=False)
 tab('Assembly'); panel.show_part('body'); rest()
@@ -123,7 +134,7 @@ for way, sheet in WAYS.items():
                 taken.append((row, column)); field.setFocus(); rest(.03)
     good = not other[way] and not moved and not taken
     wrong += not good
-    print(f'{"right" if good else "WRONG"}  {way:16s} looks other than before: {len(other[way])} of 40 {other[way][:3]}; rows selected by the mouse alone at {moved}; '
+    print(f'{"right" if good else "WRONG"}  {way:16s} looks other than before: {len(other[way])} of {count[way]} {other[way][:3]} (keyboard in the list {had[way]} of 20 times); rows selected by the mouse alone at {moved}; '
           f'keyboard taken from the field at {taken}; tracking {parts.viewport().hasMouseTracking()}', flush=True)
 window._confirm_python_script_close = lambda *_: True
 print('problems', p.problems, '|', wrong, 'wrong')
