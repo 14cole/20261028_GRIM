@@ -1,7 +1,7 @@
 """While GRIM checks and builds: files dropped, boxes and settings clicked, Save, Save as, New, Open, another result name, a CSV or a response saved again. Afterwards: does the saved
 result hold what the saved vehicle (.assembly.json beside it) says, and does the list show what is in the model?"""
 from files_kit import *
-import kit, random
+import files_kit as kit, random
 from GRIM_Backend.assembly.headless import run_recipe
 panel, space = assembly(); kit.panel, kit.space = panel, space
 seed, count = int(sys.argv[3]), int(sys.argv[4]); rnd = random.Random(seed); bad = 0

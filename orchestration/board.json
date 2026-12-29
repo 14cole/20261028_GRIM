@@ -2885,6 +2885,18 @@
       "next": "Tests on Linux and Windows",
       "comment": 8178414498,
       "base": "c01fce4956cd1e054f7c2d7628c564fad48a9765"
+    },
+    {
+      "id": "UPD-199",
+      "area": "PPT",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "title": "Polar sectors stay sectors, and shared frequencies are found in files in Hz",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "361c02f916503f8d12e2eef9a15dc191ebc9bd89",
+      "state": "Submitted",
+      "next": "Checks",
+      "comment": 8178666800,
+      "base": "a056a9e868e84e61df5a66d06518177ecf72aff1"
     }
   ],
   "waiting": [],
@@ -3212,7 +3224,8 @@
     8178271343,
     8178271632,
     8178414498,
-    8178525785
+    8178525785,
+    8178666800
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

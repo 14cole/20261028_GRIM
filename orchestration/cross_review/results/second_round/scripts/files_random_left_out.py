@@ -1,7 +1,7 @@
 """Single copies and lines are left out (Choose which…). Then random steps: rows of the CSV in another order, other names, no names, units changed, saved and opened, copied,
 other parts added and removed, mirror. The places that are left out must stay the ones I left out; what is built must be a build of the rest."""
 from files_kit import *
-import kit, random, csv as csv_
+import files_kit as kit, random, csv as csv_
 from GRIM_Backend.assembly.headless import Vehicle
 from GRIM_Backend.assembly.model import _resolved_user_path
 panel, space = assembly(); kit.panel, kit.space = panel, space

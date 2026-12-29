@@ -2,7 +2,7 @@
 After each step the parts list has to be that of the model; each build has to give the numbers of a headless build of the model; every saved vehicle,
 opened in a second window at the end, has to be what was saved."""
 from files_kit import *
-import kit, random, copy
+import files_kit as kit, random, copy
 from GRIM_Backend.assembly.headless import Vehicle
 from GRIM_Backend.assembly.panel import FeatureAssemblyPanel
 from GRIM_Backend.assembly.workspace import AssemblyWorkspace

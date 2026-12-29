@@ -1,7 +1,7 @@
 """A good build, then a change and a second build that is canceled at random moments, fails while the files are written, or is ended by closing the window.
 The good files and the vehicle must stay together, byte for byte, or all be new."""
 from files_kit import *
-import kit, random, builtins
+import files_kit as kit, random, builtins
 panel, space = assembly(); kit.panel, kit.space = panel, space
 rnd = random.Random(int(sys.argv[3]) if len(sys.argv) > 3 else 1)
 place = vehicle('ex'); build(); out = panel.output_picker.path()
