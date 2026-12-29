@@ -2107,7 +2107,7 @@ class GrimCutWindow(PlotWorkspaceMixin, DatasetOpsMixin, PlotOpsMixin, QMainWind
             self._stop_mask_cut()
             active = self._plot_contexts.get(self._active_plot_tab)
             if active is not None:
-                active.session.cancel()
+                # A plot that is still being prepared is finished in the meantime.
                 if active.plot_slider is not None:
                     active.plot_slider.stop_interaction()
                 for name in ("_autoplot_timer", "_hover_timer", "_plot_slider_refresh_timer"):
