@@ -72,13 +72,14 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 08:12 UTC.
+Last updated 2026-12-29 08:16 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-199 | **PPT** · Polar sectors stay sectors, and shared frequencies are found in files in Hz | [`fc4970a3`](https://github.com/14cole/20261028_GRIM/commit/fc4970a3808a9d09a69950661a549cec6c89b5e3) | Changes requested | One more commit: close frequencies, azimuths of 32-bit files, template check; then tested together |
+| UPD-200 | **FREDDY** · Best recipe with two ingredients whatever the seed, and faults from an open review, part 2 | [`0ca1506d`](https://github.com/14cole/20261028_GRIM/commit/0ca1506de1a0bca86a2b96a757eb7c71487f2e6a) | In review | Tests on Linux and Windows |
 
 ## Skeptical review of `main`
 

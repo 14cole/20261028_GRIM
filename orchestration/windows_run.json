@@ -1,18 +1,8 @@
-{
- "suite": {
-  "include": [
-   {
-    "version": "UPD-194,UPD-196,UPD-197,UPD-198",
-    "part": "tests",
-    "only": "test_recorded_script,test_plot_window,test_dropped_files"
-   }
-  ]
- },
- "ghost": {
-  "version": []
- },
- "random": {
-  "version": []
- },
- "scripts": []
-}
+{"suite": {"include": [
+  {"version": "UPD-200", "part": "tests", "only": "1/3"},
+  {"version": "UPD-200", "part": "tests", "only": "2/3"},
+  {"version": "UPD-200", "part": "tests", "only": "3/3"},
+  {"version": "UPD-200", "part": "probes"}]},
+ "ghost": {"version": []},
+ "random": {"version": ["UPD-200"], "seed": [6695, 6696]},
+ "scripts": []}
