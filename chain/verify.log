@@ -1,0 +1,67 @@
+small 4 max abs B vs 16 harmonics 8.572356336648008e-12
+small 8 max abs B vs 16 harmonics 0.0
+small 12 max abs B vs 16 harmonics 0.0
+large 4 max abs B vs 16 harmonics 7.896745577031603e-08
+large 8 max abs B vs 16 harmonics 0.0
+large 12 max abs B vs 16 harmonics 0.0
+TE small-radius limit 1e-05 2.981453793221517e-06
+TE small-radius limit 1e-06 5.178241201427292e-08
+TE small-radius limit 1e-07 7.518371552409339e-10
+solver large48 HH dB, deg, peak % 6.0448155e-05 0.0018307457 0.0032701756
+viewer large48 HH dB, deg, peak % 6.0448155e-05 0.0018307457 0.0032701756
+archive round trip large48 HH dB, deg, peak % 3.8573099e-15 7.5509258e-15 1.9193786e-14
+plot large48 HH dB, deg, peak % 6.0448155e-05 0.0018307457 0.0032701756
+plot round trip large48 HH dB, deg, peak % 1.4464912e-14 6.2891094e-14 1.6787706e-13
+ISAR HH dB, deg, peak % 4.7376758e-05 0.0015343255 0.0027328952
+ISAR HH grid, location mm, physical phase at peak (67, 67) 24.242424242424246 -13.63636363636364 87.32712403121032
+solver large48 VV dB, deg, peak % 0.00026648447 0.00074696178 0.0030198405
+viewer large48 VV dB, deg, peak % 0.00026648447 0.00074696178 0.0030198405
+archive round trip large48 VV dB, deg, peak % 3.8573099e-15 1.0023656e-14 1.791337e-14
+plot large48 VV dB, deg, peak % 0.00026648447 0.00074696178 0.0030198405
+plot round trip large48 VV dB, deg, peak % 1.4464912e-14 6.5149083e-14 1.1610918e-13
+ISAR VV dB, deg, peak % 0.00025558156 0.00056311654 0.0031023348
+ISAR VV grid, location mm, physical phase at peak (67, 67) 24.242424242424246 -13.63636363636364 -4.593389464543162
+caught ('phase+3deg', np.float64(3.857309866213148e-15), np.float64(3.0000000000000107), np.float64(5.2353896615746285))
+caught ('channels reversed', np.float64(5.891183322389155), np.float64(107.06663103963612), np.float64(148.8202942125244))
+caught ('negative azimuth', np.float64(3.4908654289228293e-13), np.float64(179.22603700575172), np.float64(199.21565981494803))
+caught ('phase sign', np.float64(3.857309866213148e-15), np.float64(179.99233095237156), np.float64(199.96153529885163))
+solver small48 HH dB, deg, peak % 4.6006956e-05 0.00066946024 0.0012608865
+viewer small48 HH dB, deg, peak % 4.6006956e-05 0.00066946024 0.0012608865
+archive round trip small48 HH dB, deg, peak % 3.8573099e-15 8.9643521e-15 2.3619195e-14
+plot small48 HH dB, deg, peak % 4.6006956e-05 0.00066946024 0.0012608865
+plot round trip small48 HH dB, deg, peak % 1.4464912e-14 5.5415796e-14 1.4501361e-13
+solver small48 VV dB, deg, peak % 0.00026297947 0.00012782162 0.0030359169
+viewer small48 VV dB, deg, peak % 0.00026297947 0.00012782162 0.0030359169
+archive round trip small48 VV dB, deg, peak % 3.8573099e-15 9.7175829e-15 2.1360074e-14
+plot small48 VV dB, deg, peak % 0.00026297947 0.00012782162 0.0030359169
+plot round trip small48 VV dB, deg, peak % 1.3500585e-14 6.5998992e-14 1.1863978e-13
+solver large96 HH dB, deg, peak % 5.9848468e-06 0.00019152426 0.00034130059
+viewer large96 HH dB, deg, peak % 5.9848468e-06 0.00019152426 0.00034130059
+archive round trip large96 HH dB, deg, peak % 3.8573099e-15 7.3155413e-15 2.0211214e-14
+solver large96 VV dB, deg, peak % 3.2004696e-05 6.9890003e-05 0.00038813447
+viewer large96 VV dB, deg, peak % 3.2004696e-05 6.9890003e-05 0.00038813447
+archive round trip large96 VV dB, deg, peak % 1.9286549e-15 1.0281419e-14 2.0597655e-14
+solver small96 HH dB, deg, peak % 5.4215974e-06 6.8383302e-05 0.00013468788
+viewer small96 HH dB, deg, peak % 5.4215974e-06 6.8383302e-05 0.00013468788
+archive round trip small96 HH dB, deg, peak % 3.8573099e-15 8.8671826e-15 1.9446222e-14
+solver small96 VV dB, deg, peak % 3.2320582e-05 1.076652e-05 0.00037257931
+viewer small96 VV dB, deg, peak % 3.2320582e-05 1.076652e-05 0.00037257931
+archive round trip small96 VV dB, deg, peak % 2.8929824e-15 6.082263e-15 1.523093e-14
+saved difference HH dB, deg, peak % 0.00023807028 0.0014484746 0.0037204455
+saved difference VV dB, deg, peak % 0.00026913406 0.0009147936 0.0031128059
+line 0 VV dB, deg, peak % 0.00023807028 0.0014484746 0.0037204455
+line exported 0 VV dB, deg, peak % 0.00023807028 0.0014484746 0.0037204455
+line round trip 0 VV dB, deg, peak % 1.7357894e-14 3.3768058e-13 5.9977561e-13
+line 0 HH dB, deg, peak % 0.00026913406 0.0009147936 0.0031128059
+line exported 0 HH dB, deg, peak % 0.00026913406 0.0009147936 0.0031128059
+line round trip 0 HH dB, deg, peak % 1.4464912e-14 3.3387194e-13 5.9981801e-13
+vertical line VH relative to peak 2.8016790368708116e-17
+line 30 VV dB, deg, peak % 0.00027099564 0.0014484746 0.0037204455
+line exported 30 VV dB, deg, peak % 0.00027099564 0.0014484746 0.0037204455
+line round trip 30 VV dB, deg, peak % 9.5082688e-13 6.4531067e-11 1.114533e-10
+line 30 HH dB, deg, peak % 0.00030412577 0.0009147936 0.0030348545
+line exported 30 HH dB, deg, peak % 0.00030412577 0.0009147936 0.0030348545
+line round trip 30 HH dB, deg, peak % 9.7975671e-13 6.4564548e-11 1.1147917e-10
+line 30 VH dB, deg, peak % 0.00065577365 0.0029668068 0.0067305623
+line exported 30 VH dB, deg, peak % 0.00065577365 0.0029668068 0.0067305623
+line round trip 30 VH dB, deg, peak % 1.257483e-12 6.4542183e-11 7.2135647e-11

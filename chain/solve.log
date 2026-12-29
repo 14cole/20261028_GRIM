@@ -1,0 +1,12 @@
+Solving large 48 [ 8.   8.5  9.   9.5 10.  10.5 11.  11.5 12. ]
+Certified True 3
+Saved ['/workspace/ghost-next/bench/chain/large48.grim']
+Solving small 48 [ 8.   8.5  9.   9.5 10.  10.5 11.  11.5 12. ]
+Certified True 3
+Saved ['/workspace/ghost-next/bench/chain/small48.grim']
+Solving large 96 [10.0]
+Certified True 3
+Saved ['/workspace/ghost-next/bench/chain/large96.grim']
+Solving small 96 [10.0]
+Certified True 3
+Saved ['/workspace/ghost-next/bench/chain/small96.grim']

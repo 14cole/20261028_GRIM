@@ -1,0 +1,11 @@
+HH target-center sum error 9.72064493212764e-17
+VV target-center sum error 1.1102569054260746e-16
+0.0 trace error 1.0408340855860843e-17
+30.0 trace error 8.673617379884035e-18
+TM small-radius limit 1e-05 3.963116694378143e-05
+TM small-radius limit 1e-06 5.390587281061879e-07
+TM small-radius limit 1e-07 6.830728373783221e-09
+inches HH dB, deg, peak % 3.2787134e-14 1.8985871e-13 4.5916391e-13
+inches VV dB, deg, peak % 5.1109356e-14 1.5653829e-13 6.0940862e-13
+damaged plot dB, deg, peak % 6.0448155e-05 3.0018307 5.2386021
+caught 3 degree archive phase shift
