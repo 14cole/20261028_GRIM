@@ -4,7 +4,8 @@ Four independent reviewers looked at the corrections of 2026-12-29 between `c01f
 
 - [PPT](ppt.md): four findings, two of them new today
 - [Plotting, ISAR](plotting.md): four findings, three of them new today
-- Assembly and GHOST: six findings, being repeated
+- [Assembly](assembly.md): four findings, two of them new today
+- [GHOST](ghost.md): one finding
 - FREDDY: the review is still running
 
 The scripts are in [scripts](scripts); `scripts/run.sh CHECKOUT SCRIPT CHECKOUT out` starts one, with the Python that `PYTHON` names.
