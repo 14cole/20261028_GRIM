@@ -253,6 +253,18 @@ def _stable_sha256(path: 'str') -> 'str':
     return digest.hexdigest()
 
 
+def _file_sha256(path: 'str') -> 'str':
+    """The digest of a file, or nothing if there is none."""
+    try:
+        return _stable_sha256(path) if path else ""
+    except (OSError, RuntimeError):
+        return ""
+
+
+def _same_file(one: 'str', other: 'str') -> 'bool':
+    return os.path.normcase(os.path.realpath(one)) == os.path.normcase(os.path.realpath(other))
+
+
 def _snapshot_sha256(snapshot: 'Dict[str, Any]') -> 'str':
     """Return a deterministic identity for the immutable geometry payload."""
 
@@ -786,6 +798,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         for signal in (self.geometry_tab.dirty_changed, self.geometry_tab.file_changed):
             signal.connect(self._sync_geometry_source)
         self.geometry_tab.file_changed.connect(self._update_run_output_note)
+        self.geometry_tab.file_changed.connect(self._check_results_of_this_file)
         self._sync_geometry_source()
 
     @Slot()
@@ -795,33 +808,50 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         self._update_run_output_note()
         self._update_run_dimensions()
 
+    def _result_contexts(self):
+        return [context for context in (self._pending_solve_context, self.last_solve_context, self._preview_context,
+                                        self._pending_density_context, self.last_density_context) if context]
+
     def _keep_results_of_other_files(self):
         """The result of a saved file stays good when the Geometry page goes on to another file."""
-        for context in (self._pending_solve_context, self.last_solve_context, self._preview_context,
-                        self._pending_density_context, self.last_density_context):
-            if context and context.get("geometry_file") not in (None, "", self.geometry_tab.loaded_path):
+        for context in self._result_contexts():
+            if context.get("geometry_file") not in (None, "", self.geometry_tab.loaded_path):
                 context["uses_geometry_tab"] = False
 
-    def _mark_geometry_dependent_results_stale(self) -> 'None':
+    @Slot()
+    def _check_results_of_this_file(self):
+        """Back at the file of a kept result: it belongs to the page again, and is stale if the file holds another geometry."""
+        path = self.geometry_tab.saved_file()
+        back = [context for context in self._result_contexts() if path and not context.get("uses_geometry_tab")
+                and context.get("geometry_file_sha256") and _same_file(context["geometry_file"], path)]
+        if not back:
+            return
+        for context in back:
+            context["uses_geometry_tab"] = True
+        digest = _file_sha256(path)
+        self._mark_geometry_dependent_results_stale([c for c in back if c["geometry_file_sha256"] != digest])
+
+    def _mark_geometry_dependent_results_stale(self, contexts=None) -> 'None':
+        """Mark the results of the page's geometry as stale, or only those of ``contexts``."""
+        def stale(context):
+            return bool(context and context.get("uses_geometry_tab")
+                        and (contexts is None or any(context is c for c in contexts)))
+
         pending = self._pending_solve_context
-        if pending is not None and bool(pending.get("uses_geometry_tab", False)):
+        if stale(pending):
             pending["geometry_stale"] = True
-        if self._preview_context.get("uses_geometry_tab"):
+        if stale(self._preview_context):
             self._preview_geometry_stale = True
             if self.cmb_result_view.currentData() == "preview":
                 self._set_preview_details()
         density = self._pending_density_context
-        if density is not None and bool(density.get("uses_geometry_tab", False)):
+        if stale(density):
             density["geometry_stale"] = True
-        if self.last_density_result is not None and (self.last_density_context or {}).get("uses_geometry_tab"):
+        if self.last_density_result is not None and stale(self.last_density_context):
             self._last_density_stale = True
             if self.cmb_result_view.currentData() in ("density_abs", "density_phase"):
                 self.lbl_result_details.setText(self._density_result_text())
-        if (
-            self.last_result is not None
-            and self.last_solve_context is not None
-            and bool(self.last_solve_context.get("uses_geometry_tab", False))
-        ):
+        if self.last_result is not None and stale(self.last_solve_context):
             self._last_result_stale = True
             self._sync_export_state()
             self.lbl_status.setText(
@@ -1695,6 +1725,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         self._pending_density_context = {
             "uses_geometry_tab": True,
             "geometry_file": self.geometry_tab.saved_file(),
+            "geometry_file_sha256": _file_sha256(self.geometry_tab.saved_file()),
             "geometry_stale": False,
             "input_sha256": dict(input_sha256),
         }
@@ -2108,6 +2139,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
             "radar_grid": copy.deepcopy(preflight_setup.get("radar_grid")),
             "uses_geometry_tab": True,
             "geometry_file": self.geometry_tab.saved_file(),
+            "geometry_file_sha256": _file_sha256(self.geometry_tab.saved_file()),
             "geometry_stale": False,
         }
         self._remember()

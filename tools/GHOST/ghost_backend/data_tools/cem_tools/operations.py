@@ -273,18 +273,28 @@ def rename_files(
         raise CemToolError("rename replacements would create duplicate filenames")
     source_set = {path.resolve() for path, _ in mappings}
     for _, target in mappings:
-        if target.exists() and target.resolve() not in source_set and not overwrite:
+        # In place every source moves away first. A copy leaves the sources where they are.
+        if target.exists() and not overwrite and not (in_place and target.resolve() in source_set):
             raise CemToolError(f"output exists: {target}")
 
     total = len(mappings)
     _report(progress, 0, total, f"{total} matching files")
     written: 'list[Path]' = []
     if not in_place:
-        for completed, (source_path, target) in enumerate(mappings):
-            _report(progress, completed, total, f"Copying {source_path.name} to {target.name}")
-            shutil.copy2(source_path, target)
-            written.append(target)
-            _report(progress, completed + 1, total, f"Saved {target.name}")
+        # A target can be the source of a later copy, so none is replaced before all are copied.
+        copies: 'list[tuple[Path, Path]]' = []
+        try:
+            for completed, (source_path, target) in enumerate(mappings):
+                _report(progress, completed, total, f"Copying {source_path.name} to {target.name}")
+                copies.append((destination / f".cemtools-rename-{uuid.uuid4().hex}", target))
+                shutil.copy2(source_path, copies[-1][0])
+            for completed, (temporary, target) in enumerate(copies):
+                os.replace(temporary, target)
+                written.append(target)
+                _report(progress, completed + 1, total, f"Saved {target.name}")
+        finally:
+            for temporary, _ in copies:
+                temporary.unlink(missing_ok=True)
     else:
         staged: 'list[tuple[Path, Path]]' = []
         try:

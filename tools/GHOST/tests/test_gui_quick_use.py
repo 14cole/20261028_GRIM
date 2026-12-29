@@ -17,7 +17,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[n]) for n in (1, 3)]       
 try:
     from PySide6.QtCore import QMimeData, QPoint, QPointF, QSettings, Qt, QUrl
     from PySide6.QtGui import QDragEnterEvent, QDropEvent
-    from PySide6.QtWidgets import QApplication, QLineEdit, QMessageBox
+    from PySide6.QtWidgets import QApplication, QFileDialog, QLineEdit, QMessageBox
     from ghost_backend.ui import geometry, solver
     from ghost_backend.ui.app import GhostMainWindow, GhostWorkspace
 except ImportError as error:
@@ -295,6 +295,40 @@ class Results(WindowTests):
         self.solve(self.tab)
         self.page.open_file(str(self.one))
         self.assertFalse(self.tab.btn_export.isEnabled(), "no file holds the geometry that was solved")
+
+    def test_a_result_is_stale_when_its_file_holds_another_drawing(self):
+        self.solve(self.tab)
+        self.page.open_file(str(self.two))
+        self.page.open_file(str(self.one))
+        self.assertTrue(self.tab.btn_export.isEnabled(), "the file still holds the geometry that was solved")
+        self.page.open_file(str(self.two))
+        with patch.object(QFileDialog, "getSaveFileName", lambda *_, **__: (str(self.one), "")):
+            self.assertTrue(self.page.save_geo())
+        self.assertTrue(self.one.samefile(self.page.loaded_path))     # Windows may write its folder in another way
+        self.assertFalse(self.tab.btn_export.isEnabled())
+        self.solve(self.tab)
+        self.assertTrue(self.tab.btn_export.isEnabled())
+        self.page.open_file(str(self.two))
+        self.one.write_text(rod(0.04))              # by another program
+        self.page.open_file(str(self.one))
+        self.assertFalse(self.tab.btn_export.isEnabled())
+
+    def test_an_edit_after_coming_back_to_the_file(self):
+        self.solve(self.tab)
+        self.page.open_file(str(self.two))
+        self.page.open_file(str(self.one))
+        self.page.table.item(0, 2).setText("4")
+        self.assertFalse(self.tab.btn_export.isEnabled())
+
+    def test_a_run_goes_on_when_its_drawing_is_saved_over_the_last_one(self):
+        self.solve(self.tab)
+        self.page.open_file(str(self.two))
+        self.enter_small_run(self.tab, "0.5 0.6 0.7")
+        self.tab.btn_run.click()
+        with patch.object(QFileDialog, "getSaveFileName", lambda *_, **__: (str(self.one), "")):
+            self.page.save_geo()
+        self.until(lambda: not self.tab.job_is_running() and self.tab.progress_box.isHidden())
+        self.assertIn("Saved two_rcs_", self.tab.lbl_status.text())
 
     def test_another_file_during_a_run(self):
         self.enter_small_run(self.tab, "0.5 0.6 0.7")
