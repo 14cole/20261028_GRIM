@@ -1,4 +1,4 @@
-"""sparse_looks.py CHECKOUT SEED COUNT: sweeps in which some looks or frequencies have no, one or two samples left. Every method of ISAR and Composite, Mask Cut's source and Azimuth vs. Downrange: which end in an error, and is a target at the center still 0 dB?"""
+"""sparse_looks.py CHECKOUT SEED COUNT [range]: sweeps in which some looks or frequencies have no, one or two samples left. Every method of ISAR and Composite, Mask Cut's source and Azimuth vs. Downrange: which end in an error, and is a target at the center still 0 dB?"""
 import sys, warnings, collections; warnings.simplefilter('ignore')
 import numpy as np
 tree, seed, count = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); sys.path[:0] = [tree, tree + '/tools/GHOST']
@@ -23,7 +23,7 @@ for k in range(count):
         else: m = r.random(z.shape) < r.choice([.02, .2, .6])
         z[m] = np.nan
     order = np.argsort(az % 360); g = RcsGrid((az % 360)[order], np.zeros(1), f, ['HH'], z[order][:, None, :, None], units=dict(azimuth='deg', elevation='deg', frequency='GHz'), extra=dict(time_convention='exp(+jwt)'))
-    for mode in ('coherent', 'composite'):
+    for mode in ('coherent', 'composite')*(len(sys.argv) < 5):
         for way in ('auto', 'accurate', 'fast'):
             name = f'{mode} {way}'; seen[name] += 1
             try:
@@ -32,7 +32,7 @@ for k in range(count):
             except Exception as e: key = (name, type(e).__name__, str(e)[:110]); errors[key] += 1; example.setdefault(key, (k, kinds))
     seen['azimuth against range'] += 1
     try:
-        a = np.asarray(g.azimuths); p = prepare_azimuth_range(PlotRequest('az_vs_range', g, (PlotPlan('a', g, (range(len(a)), [0], range(len(f)), [0])),), options=dict(window='Hanning', unit_name='m', unit_scale=1.))).items[0]; levels['azimuth against range'].append(np.nanmin(np.nanmax(p.display, axis=1)))
+        a = np.asarray(g.azimuths); p = prepare_azimuth_range(PlotRequest('az_vs_range', g, (PlotPlan('a', g, (range(len(a)), [0], range(len(f)), [0])),), options=dict(window='Hanning', unit_name='m', unit_scale=1.))).items[0]; levels['azimuth against range'].append(np.nanmin(np.nanmax(p['display'], axis=1)[np.isfinite(p['display']).any(axis=1)]))
     except Exception as e: key = ('azimuth against range', type(e).__name__, str(e)[:110]); errors[key] += 1; example.setdefault(key, (k, kinds))
 print('==', tree.rsplit('/', 1)[-1], count, 'sweeps')
 for name in seen: v = np.array(levels[name], float); print(f'  {name:22s} {len(v):4d} images, center not shown in {np.isnan(v).sum()}, level there {np.nanmin(v) if np.isfinite(v).any() else 0:.2f} to {np.nanmax(v) if np.isfinite(v).any() else 0:.2f} dB')

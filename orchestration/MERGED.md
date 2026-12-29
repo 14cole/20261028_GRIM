@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-236 | **Plotting, ISAR** · Azimuth vs. Downrange with frequencies that scatter around even steps | [`0ff38015`](https://github.com/14cole/20261028_GRIM/commit/0ff3801565a31ad6e52b87ac0a94da3fec84ee61) | 2026-12-29 |
+| UPD-234 | **Plotting, ISAR** · Shown area of ISAR look by look, and four smaller faults from the cross review | [`92688b3d`](https://github.com/14cole/20261028_GRIM/commit/92688b3df948ae4438cca37924b5519f204e86ee) | 2026-12-29 |
 | UPD-233 | **Plotting, ISAR** · Five wrong numbers from the cross review: Mask Cut, Az. vs D.R., the closing look, Measure and the Waterfall mean | [`bfa2e89b`](https://github.com/14cole/20261028_GRIM/commit/bfa2e89b6666c120716383d083eca28c77614b36) | 2026-12-29 |
 | UPD-231 | **Assembly** · Assembly: three of the eight fixes cover every variant (shallow grooves with ramps, one look per frequency, files of other programs) | [`ec615341`](https://github.com/14cole/20261028_GRIM/commit/ec615341d2b3698e67bb7260503ca12e8a90f503) | 2026-12-29 |
 | UPD-230 | **Plotting, ISAR** · ISAR and Composite: samples weighted by their spacing | [`bd952868`](https://github.com/14cole/20261028_GRIM/commit/bd952868cd72c648bc51dfdd497dc5e2346917e2) | 2026-12-29 |

@@ -14,3 +14,5 @@ Sweeps with even steps keep their Az. vs D.R. image to the last bit: 13,460 look
 
 **What stays:** Az. vs D.R. of sweeps whose steps are irregular around even ones shows stronger false returns than before, because the samples are now summed as they are: with frequencies off by up to 10% of a step, -25 to -32 dB instead of -31 to -54 dB.
 Such sweeps are rare: files with rounded frequencies are evened out since UPD-226. A remedy that is better than both ways ([`even_steps_trial.py`](even_steps_trial.py)) is with the Plotting session.
+
+**Complete runs:** Linux 120 of 120 files with 1,579 tests, 9 of them new, and all 2,308 recorded results as before; Windows 106 of 106 test files and 14 of 14 probes; random use of the window without an error (2,419 actions on Linux, 3,452 on Windows). Merged as bfa2e89b. The remedy for irregular steps came with UPD-236 ([review](../UPD-234/README.md)).
