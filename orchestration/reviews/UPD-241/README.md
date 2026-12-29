@@ -18,6 +18,8 @@ Plotting session, commit `6ee78f96`, on top of `main` with UPD-239. Reviewed on 
 - Titles below 7 points only appear in windows narrower than 1,050 pixels; the smallest have 5 points.
 - A new plot in a window 1,163 pixels wide takes 0.65 instead of 0.41 s (measured by the session).
 
+Complete tests on `main` with this update: Linux 120 of 120 files, 1,593 tests, 2,308 recorded results unchanged; Windows (Python 3.11.9) 106 of 106 test files, 14 of 14 probes, 5,774 random actions without an error; 781 random actions on the Plotting tab on Linux without an error.
+
 Read completely: three product files, 10 changed lines. A plot counts as "beside" a title only if they share more than a point of height, so a letter's tail no longer makes the titles of two images needlessly small.
 
 ## Start

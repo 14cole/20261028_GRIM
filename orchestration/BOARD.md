@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`86a88420`](https://github.com/14cole/20261028_GRIM/commit/86a884201a89e25cbbef3b55376a9099884b41f6). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
+**main** is [`fa3bf05b`](https://github.com/14cole/20261028_GRIM/commit/fa3bf05bf0dc9bffe7052b2e4c04532dc821399c). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -41,7 +41,7 @@ What you will notice:
 
 Earlier changes: [what stood here before 2026-12-28](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-29 23:14 UTC.
+Last updated 2026-12-29 23:42 UTC.
 
 ## Submissions
 
@@ -52,8 +52,7 @@ Last updated 2026-12-29 23:14 UTC.
 | UPD-232 | **PO Solver** · "Solve the round body with GHOST" finds a body whose axis lies a little beside the origin | [`8ade52a6`](https://github.com/14cole/20261028_GRIM/commit/8ade52a69dbc124212b0df603d2fde0bf154930f) | In review | Being checked. Goes in with UPD-216 |
 | UPD-235 | **PO Solver** · The joint between two touching solids is no edge | [`96ae5cdd`](https://github.com/14cole/20261028_GRIM/commit/96ae5cdd6fc52ebda7bd496aab060e8d4a0081a4) | Changes requested | Better than before in every body tried ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-235/README.md)). Three kinds of rims at rings and thin layers are still counted wrong; passed on to the session. Goes in with UPD-212, 216 and 232 |
 | UPD-240 | **PO Solver** · Four small faults from Codex's review: units in a result, 0 ohm, Use in Assembly, many frequencies | [`c7edff98`](https://github.com/14cole/20261028_GRIM/commit/c7edff98ee165cc1e925faa015015b7656e497e1) | In review | Right ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-240/README.md)); goes into `main` together with UPD-212, 216, 232 and 235 |
-| UPD-241 | **Plotting, ISAR** · The title of Waterfall's vertical cut is no longer cut off | [`6ee78f96`](https://github.com/14cole/20261028_GRIM/commit/6ee78f96bbf3803b48e318b94c0ac6e14ac9fd81) | In review | Right in all checks ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-241/README.md)); the complete tests are running on Windows and Linux |
-| UPD-242 | **GHOST 2-D** · GHOST 2-D: Automatic uses cubic elements for small bodies too | [`fa05ec33`](https://github.com/14cole/20261028_GRIM/commit/fa05ec33a64eaa92e19c48f14e9de294d378a9a5) | In review | Read completely; its claims are being repeated |
+| UPD-242 | **GHOST 2-D** · GHOST 2-D: Automatic uses cubic elements for small bodies too | [`fa05ec33`](https://github.com/14cole/20261028_GRIM/commit/fa05ec33a64eaa92e19c48f14e9de294d378a9a5) | In review | Right in all checks so far; the complete tests are running on Windows and Linux |
 
 ## Skeptical review of `main`
 
@@ -75,10 +74,11 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 235, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 236, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-241 | **Plotting, ISAR** · The title of Waterfall's vertical cut is no longer cut off | [`fa3bf05b`](https://github.com/14cole/20261028_GRIM/commit/fa3bf05bf0dc9bffe7052b2e4c04532dc821399c) | 2026-12-29 |
 | UPD-239 | **Plotting, ISAR** · Waterfall averages over frequency in one step | [`86a88420`](https://github.com/14cole/20261028_GRIM/commit/86a884201a89e25cbbef3b55376a9099884b41f6) | 2026-12-29 |
 | UPD-238 | **Plotting, ISAR** · The status line says when a sweep was treated as rounded | [`3c0c7271`](https://github.com/14cole/20261028_GRIM/commit/3c0c727187793898c099d55c9109f9219156affa) | 2026-12-29 |
 | UPD-237 | **Plotting, ISAR** · The edge of a Composite, turned PFA looks, and the text for too few samples | [`11465f71`](https://github.com/14cole/20261028_GRIM/commit/11465f71c2054307c864ec31497c900fa9594468) | 2026-12-29 |
@@ -108,7 +108,6 @@ The latest 30 of 235, newest first. [All of them](https://github.com/14cole/2026
 | UPD-209 | **Assembly** · Assembly: seams along round bodies and from the tip of a nose, and a deleted points file | [`ae2699b6`](https://github.com/14cole/20261028_GRIM/commit/ae2699b6ca057f1549325da5be10e4361e4a9350) | 2026-12-29 |
 | UPD-208 | **Plotting, ISAR** · Mask Cut with two looks close together, PIO and PTM exports, and names of held sectors | [`3bc9abb7`](https://github.com/14cole/20261028_GRIM/commit/3bc9abb7fe9d945aa6d55b8d9381362ca627c59e) | 2026-12-29 |
 | UPD-207 | **FREDDY** · FREDDY: phase branch of lossy and resonant samples, added rows behind a sheet, and an IBC Batch stop of 1e30 | [`eee1dcf7`](https://github.com/14cole/20261028_GRIM/commit/eee1dcf7afd4fa2dfe7e1a96043c74d503c838a3) | 2026-12-29 |
-| UPD-206 | **Plotting, ISAR** · ISAR: an even sweep stored with rounded positions has its full area again | [`4a1c5b36`](https://github.com/14cole/20261028_GRIM/commit/4a1c5b3640e5be24d78b2f671d35b90f92cdf7f5) | 2026-12-29 |
 
 ## Questions for the owner
 
@@ -177,7 +176,7 @@ None.
 | PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Being checked: the edge rule, UPD-212, bodies whose axis lies beside the origin, UPD-232, and joints between solids, UPD-235. Being corrected: bodies of several solids, UPD-216, and the confirmed findings of [Codex's review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_codex/README.md). Then faster runs with part of the solver in compiled code, approved by the owner. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | All its updates are in `main`, the last ones UPD-229 and 231. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`, the last one UPD-224. |
-| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates up to UPD-239 are in `main`, with the confirmed findings of [Codex's review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/plotting_codex/README.md). Being tested: the title of Waterfall's vertical cut, UPD-241. |
+| Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates up to UPD-241 are in `main`, with the confirmed findings of [Codex's review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/plotting_codex/README.md). |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` cc7573ce on 2026-12-29, all right but for one small flaw, which is corrected in the present `main`. |
 | Codex cross review of FREDDY | Review of FREDDY | `review/freddy-codex` | Done: [part 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177650452), [part 2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8178078486). |
 | Codex cross review of PPT | Review of PPT | `review/ppt-codex` | Done: [part 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177809399) and part 2. |
