@@ -1,0 +1,46 @@
+{
+  "catalogs": [
+    "https://api.datacite.org/dois/10.21227/tbn0-sv67",
+    "https://api.crossref.org/works/10.47037/2020.ACES.J.351173",
+    "https://api.crossref.org/works/10.1109/74.210840",
+    "https://api.openalex.org/works/https://doi.org/10.1109/74.210840"
+  ],
+  "Austin": {
+    "creator": "Kelley, Jonathan",
+    "year": 2025,
+    "rights": [
+      "cc-by-4.0"
+    ],
+    "reference_sources": [
+      "computed",
+      "analytical or measured"
+    ]
+  },
+  "EXPEDITE": {
+    "paper": "Adding a Reproducible Airplane Model to the Austin RCS Benchmark Suite",
+    "authors": [
+      "Kelley",
+      "Maicke",
+      "Chamulak",
+      "Courtney",
+      "Yilmaz"
+    ],
+    "data_kinds": [
+      "measured",
+      "predicted"
+    ]
+  },
+  "EMCC": {
+    "paper": "EM programmer's notebook-benchmark radar targets for the validation of computational electromagnetics programs",
+    "authors": [
+      "Woo",
+      "Wang",
+      "Schuh",
+      "Sanders"
+    ],
+    "article_terms": [
+      "https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/IEEE.html"
+    ],
+    "underlying_data_license": "unverified"
+  }
+}
