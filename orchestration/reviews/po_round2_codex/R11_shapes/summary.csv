@@ -1,0 +1,6 @@
+kind,cases,expected,found,none,exceptions,correct_class,center_offset_over_radius_median,center_offset_over_radius_max,center_offset_over_radius_above_1pct,radius_error_fraction_median,radius_error_fraction_max,radius_error_fraction_above_1pct,axis_error_deg_median,axis_error_deg_max
+box,200,False,0,200,0,200,,,,,,,,
+cylinder,200,True,195,5,0,195,1.8660387150092492e-08,0.05977801257824179,26,4.8416617270952145e-08,0.0573446181390298,26,8.537736462515939e-07,0.09647871034412037
+ellipsoid,200,False,0,200,0,200,,,,,,,,
+paired_cylinders,200,True,200,0,0,200,1.3219237030608876e-08,0.0027759811170149115,0,4.833766487077895e-08,0.0013071868136957931,0,8.537736462515939e-07,0.1234709967770506
+sphere,200,True,81,119,0,81,0.0019291841200750814,0.003106375233416836,0,0.0007093997964022769,0.0025108309961607844,0,,
