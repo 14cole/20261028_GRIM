@@ -1,0 +1,28 @@
+# The present `main` on the owner's Windows PC
+
+**Not run yet.** The owner agreed on 2026-12-29 to one check on their PC once the corrections of that day are in `main`, so that a single run covers all of them. The PC's last check was [cc7573ce](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010) (186 updates), without PowerPoint.
+
+## What is asked
+
+Version: `VERSION`, all NUMBER updates. The complete tests, the probes and random use of every update have run on GitHub's Windows machines, so none of that is needed. Only what a real PC adds:
+
+1. **The update over the old test folder.** Copy the new version over the test folder of the last check, with its `.venv`, and delete nothing. Then start `Launch_GRIM.bat`, `tools\FREDDY\Launch_FREDDY_GUI.bat` and `tools\GHOST\Launch_GHOST_GUI.bat` as with a double-click. Expected: each window opens, all seven tabs of GRIM open, no error in the console.
+2. **The real PowerPoint.** Decks from the PPT tab with and without a template:
+   - two files side by side, one with azimuths from -180 to 180 and one from 0 to 360: azimuth sweeps over the whole turn, a sector across the seam (350 to 10 degrees), a frequency sweep and Statistics. Expected: the slides show what the preview shows, both files in every plot;
+   - figures taken over from Plotting: an ISAR image of a sector of 60 degrees or more (its blank corners stay blank), Phase Analysis with several datasets, and a held plot with a percentile band;
+   - replacing a report: one that is closed (GRIM asks first), one that is open in PowerPoint, and one that PowerPoint saved again after GRIM had asked. Expected: GRIM never writes over the last two, says so, and leaves the open presentation and its window alone.
+3. **[pc_check.py](pc_check.py)**, about five minutes, with the PC otherwise idle. Fetch this branch just before.
+
+       TEST_FOLDER\.venv\Scripts\python.exe orchestration\reviews\PC_after_reset\pc_check.py TEST_FOLDER
+
+   It opens GRIM's windows by itself with files and settings of its own, doesn't use the mouse pointer or PowerPoint, and removes its temporary folder. Expected last line: `ALL IN … s: … right, 0 wrong`. Then look at the sheets `results\sheet *.jpg`: is anything cut off, overlapping, unreadable or in an odd color?
+4. **The real mouse**, a few minutes:
+   - Assembly, with the example vehicle: drag a part into a folder and out again, click the eyes, rest the mouse on a cell. Expected: the part goes where it is dropped, and no cell turns bright blue. The same for the tables of FREDDY's Material Explorer;
+   - Plotting: Mask Cut on an ISAR image, drawn corner by corner. Expected: the cut appears as a new dataset, in a few seconds;
+   - PO Solver, with the example rocket: change a material, solve, zoom into the plot during the run and double-click to zoom out. Expected: a dot for each look, the zoom stays while new looks come in;
+   - Plotting, Time Gate on the Dark theme: the preview is dark from the start.
+5. **Excel, if it is installed:** open the CSV files in `results\tables` that the script leaves. Expected: every value in its own column, numbers as numbers, and °, ε, ± and the minus sign shown right. FREDDY's tolerance report was wrong in the check before the last one.
+
+Not needed: files dragged out of an Explorer window, the light mode of Windows, and any other scale of the display.
+
+Please leave the owner's own installation, GRIM's saved settings, open PowerPoint and Excel windows, and the settings of the display as they are, and don't change GRIM's files. If something is wrong, don't fix it: the report goes to the session that owns that part. Post the result on issue 81 in one comment.
