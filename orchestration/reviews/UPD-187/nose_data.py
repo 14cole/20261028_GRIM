@@ -1,7 +1,7 @@
 """Levels over the azimuth near the nose of a rocket body: exact, PO alone and with GHOST. nose_data.py CHECKOUT OUT.npz GHZ"""
 import sys
 from pathlib import Path
-base = Path('/home/user/20261028_GRIM/orchestration/reviews/PO_rim/irregular_rims.py')
+base = Path(__file__).resolve().parent.parent / 'PO_rim/irregular_rims.py'
 text = base.read_text(encoding='utf-8')
 __file__ = str(base)
 exec(compile(text[:text.index("\nif __name__ == '__main__':")], str(base), 'exec'))

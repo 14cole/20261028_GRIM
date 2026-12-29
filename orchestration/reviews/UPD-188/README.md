@@ -3,7 +3,7 @@
 - **Version:** `c60d15ec` and `dbdb9191` from the Assembly session, two commits on `main` `cc7573ce`.
 - **What it corrects:** the [blue cell on Windows 11](../PC_cc7573ce/README.md) that the check on the owner's PC found. In the parts list and in the two lists of placements, the cell at the mouse looked as if it were selected.
 
-**State: approved.****
+**State: approved, in `main` since `fe6b6485`.**
 
 ## What was checked
 

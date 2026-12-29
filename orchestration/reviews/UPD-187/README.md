@@ -3,7 +3,7 @@
 - **Version:** `8ebf4461` from the PO Solver session, three commits on `main` `7de6c1b8`. The owner asked for a correction of the [finding](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8166016374) of 2026-12-28.
 - **Changed:** `GRIM_Backend/po/calculation/mesh_estimate.py`, its tests and the guide `PO_SOLVER_METHOD.md`.
 
-**State: approved.** Near the nose, meshes of irregular triangles now give the level of regular ones, if they have at least 36 sides around the body.**
+**State: approved, in `main` since `fa26515c`.** Near the nose, meshes of irregular triangles now give the level of regular ones, if they have at least 36 sides around the body.
 
 ## What it changes
 

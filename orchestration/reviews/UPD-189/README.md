@@ -3,7 +3,7 @@
 - **Version:** `1265805c` from the FREDDY session, one commit on `main` `cc7573ce`: two lines in `tools/FREDDY/ibc/material_explorer.py` and a test.
 - **What it corrects:** on Windows 11, the cell at the mouse in the Material Explorer's three tables (Compare at frequency, File summary, Raw values) looked as if it were selected, as in [Assembly's lists](../UPD-188/README.md).
 
-**State: approved.****
+**State: approved, in `main` since `c01fce49`.**
 
 ## What was checked
 
