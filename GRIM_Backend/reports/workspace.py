@@ -351,6 +351,7 @@ if GUI_AVAILABLE:
             self._template_layouts = dict(template_layouts)
             self._overwrite = overwrite
             self.notes: list[str] = []      # What the user should know about a saved report.
+            self.deck: tuple[int, ...] | None = None    # The sections it exports, if it exports the deck.
 
         @Slot()
         def run(self) -> None:
@@ -3222,6 +3223,7 @@ if GUI_AVAILABLE:
 
         def _start_export(self, worker: _ExportWorker, operation: str,
                           message: str, succeeded: Callable[[str], None]) -> bool:
+            worker.deck = self._deck_keys() if self._preview_is_deck else None
             thread = QThread(self)
             worker.moveToThread(thread)
             thread.started.connect(worker.run)
@@ -3245,6 +3247,7 @@ if GUI_AVAILABLE:
         def _export_succeeded(self, path: str) -> None:
             self._last_error = ""
             self._last_exported_presentation = path
+            self._remember_exported_deck()
             self.open_presentation_button.setEnabled(True)
             self._set_status(" ".join((f"PowerPoint report saved: {path}", *getattr(self._worker, "notes", ()))))
             self.report_exported.emit(path)
@@ -3257,6 +3260,7 @@ if GUI_AVAILABLE:
         def _images_export_succeeded(self, path: str) -> None:
             self._last_error = ""
             self._last_exported_images = path
+            self._remember_exported_deck()
             self._set_status(f"PNG images saved: {path}")
             self.images_exported.emit(path)
 
