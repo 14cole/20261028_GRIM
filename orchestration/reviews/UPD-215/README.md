@@ -21,7 +21,17 @@ Before it was up to 11.8/13.1 dB too low at 10 GHz and 6.6/8.3 dB at 4 GHz, and 
 - [Rocket with four fins](finned_rocket_tubes.py), 4 GHz, 182 looks: the same to the last digit, also with 16 times as many tubes. No tube is split there after its first leg.
 - Round duct of 1.2 wavelengths in radius: up to 2.6 dB in 6% of the looks, bare; 0.02 dB coated.
 
-**Limits:** a pipe under about 2 wavelengths across is too narrow for rays. In [five other openings](pipe_shapes.py) at 2 GHz (1.6 wavelengths) averages stay up to 9 dB off, as before. Looks into a pipe take up to 1.23 times as long.
+**Limits:** the good averages are those of a straight pipe. [Three other round openings](pipe_shapes.py), also 0.24 m wide and 0.6 m deep, at 4 GHz (3.2 wavelengths wide), 36 sides, average less exact, VV/HH in dB, and looks within 3 dB:
 
-SHAPES4GHZ
+| Opening | | 3 to 15 | 18 to 30 | 33 to 45 | 48 to 63 |
+| --- | --- | --- | --- | --- | --- |
+| Round bottom | before | +2.2/+0.4, 30% | -3.1/-2.5, 50% | -6.1/-7.0, 10% | +0.4/-4.7, 46% |
+| | now | +2.0/+0.2, 20% | -1.8/-0.7, 65% | -3.0/-4.9, 30% | +1.7/-4.5, 42% |
+| Step inside | before | +0.6/+1.3, 40% | -0.8/-6.7, 30% | -4.2/-1.7, 60% | -3.9/-1.6, 42% |
+| | now | +0.6/+1.3, 40% | -0.7/-6.8, 30% | -4.2/-1.6, 60% | -3.1/-1.1, 42% |
+| Flare, 0.14 m wide at the bottom | before | -1.5/-1.7, 30% | -3.3/+5.1, 0% | +5.2/+6.7, 25% | -1.8/+0.4, 42% |
+| | now | -1.6/-1.7, 30% | -2.9/+5.2, 0% | +6.9/+7.6, 20% | -1.1/+1.3, 38% |
+
+So the round bottom gets better, the step stays as it was, and the flare gets up to 1.7 dB worse at 33 to 45 degrees. At 2 GHz (1.6 wavelengths) the openings are too narrow for rays: averages stay up to 9 dB off, as before. Looks into a pipe take up to 1.23 times as long.
+
 **Result:** right. Merged into `main` as `c750f51d0b5fd901c4d17079cfccb51abdbc21c0` on 2026-12-29. Complete tests with UPD-214 on 2026-12-29: [Windows run 52523509075](https://github.com/14cole/20261028_GRIM/actions/runs/52523509075): 103 of 103 test files, 14 of 14 probes, 3,069 random actions (seed 6707) without an error. Linux: 117 of 117 test files and probes, 2,308 recorded results the same as in `main`, none changed; 735 random actions on the PO Solver tab (seed 6739) without an error. The new test passes on Python 3.11 and 3.13.

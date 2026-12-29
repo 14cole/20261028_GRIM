@@ -16,6 +16,11 @@ Image and Mask Cut now use the even sweep that fits the rounded positions, as th
 | Random sweeps with pictures and Mask Cut ([isar_steps_random.py](../../cross_review/results/second_round/scripts/isar_steps_random.py), seed 10) | 77 sweeps: 3 Include, 1 Exclude, 1 image off, 9 with a false target above -12 dB | 73 sweeps: 3, 1, 1, 8 |
 | [Random sweeps with known positions](positions_random.py) (seed 1): 6,638 exact ones, 6,638 truly uneven ones stored finely | | all left as they are |
 
+Two targets, azimuths in steps of 0.15 degrees with one decimal, frequencies in steps of 25 MHz with two decimals of GHz:
+
+- [Every way of forming the image](rounded_ways.py): Recommended, Fast PFA, Accurate PFA, Backprojection, Interp Az, Composite and another window, for a sector, a sector across 360 degrees and a full circle in steps of 1/3 degree. Levels within 0.05 dB of those from exact positions, and no false target: -48 dB or less with the Hanning window, as from exact positions. `main` shows false targets of -13 to -23 dB.
+- [In the window](cut_in_window.py): Include and Exclude from ISAR and Composite are as clean as from exact positions, the new datasets hold the stored azimuths and frequencies to the last bit, and the recorded script forms the same image.
+
 **What has to change first: short exact sweeps with two or three looks missing.** GRIM takes some of them for two or three rounded runs whose looks alternate. The shown area then shrinks to a third, and the looks move by up to half a step. `main` gets all of them right.
 
 [Exact sweeps with single looks missing](exact_with_missing.py), 300 random ones each (seed 1), positions changed / shown area less than 0.7 of the right one:
