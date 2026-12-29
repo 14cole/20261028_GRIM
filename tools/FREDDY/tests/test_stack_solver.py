@@ -6,8 +6,8 @@ import unittest
 import numpy as np
 
 from ibc.compute import (
-    C0, EPS0, ETA0, MU0, ConstantMaterial, LoadedLayer, MaterialTable, _db_from_power,
-    _db_from_power_many, compute_angle_metrics, compute_angle_metrics_many,
+    C0, EPS0, ETA0, MU0, ConstantMaterial, LoadedLayer, MaterialTable, _db_from_power_many,
+    compute_angle_metrics, compute_angle_metrics_many,
     compute_metal_loss_db_many, compute_stack_impedance_many, prepare_layer_wave_terms_many,
 )
 
@@ -151,9 +151,65 @@ class PowerBalance(unittest.TestCase):
     def test_real_power_imbalance_is_still_refused(self):
         for value in (-1e-6, 1 + 1e-6, math.nan):
             with self.assertRaises(ValueError):
-                _db_from_power(value)
-            with self.assertRaises(ValueError):
                 _db_from_power_many(np.array([0.5, value]))
+
+
+class HardLimits(unittest.TestCase):
+    def test_air_reflects_nothing_near_grazing(self):
+        for theta in (45.0, 80.0, 89.9999, 89.999999):
+            for pol in ('te', 'tm'):
+                result = compute_angle_metrics_many([1.0, 100.0], theta, [slab(1, 1, 1.0)], pol)
+                self.assertLess(max(result['air_loss_db']), -260)
+
+    def test_near_grazing_matches_the_closed_form(self):
+        """A half-space reflects by Fresnel's formula; heavy loss hides the back of the slab."""
+        eps, theta = 1.0002 - 0.0001j, 89.999
+        cosine, root = math.cos(math.radians(theta)), np.sqrt(eps - 1 + math.cos(math.radians(theta))**2)
+        for pol, ratio in (('te', cosine/root), ('tm', root/(eps*cosine))):
+            result = compute_angle_metrics(10.0, theta, [slab(eps, 1, 40.0)], pol)
+            actual = 10**(result['air_loss_db']/20)*np.exp(1j*np.radians(result['air_phase_deg']))
+            self.assertLess(abs(actual - (ratio - 1)/(ratio + 1)), 1e-9)
+
+    def test_transmission_has_no_floor(self):
+        """A layer with eps = mu reflects nothing and only attenuates."""
+        for thickness in (0.05, 0.25, 0.5):
+            loss = -20*math.log10(math.e)*2*math.pi*1e10/C0*thickness
+            for value in (compute_angle_metrics(10.0, 0.0, [slab(1 - 1j, 1 - 1j, thickness)], 'te'),
+                          compute_angle_metrics(10.0, 0.0, [slab(1 - 1j, 1 - 1j, thickness/9)]*9, 'tm')):
+                self.assertAlmostEqual(value['insertion_loss_db'], loss, delta=1e-9*abs(loss))
+
+
+class CancelledDecay(unittest.TestCase):
+    """Lossless layers of negative epsilon and negative mu that undo each other pass everything."""
+
+    @staticmethod
+    def pair(thickness, loss=0.0):
+        return [slab(-1 - 1j*loss, 1, thickness), slab(1, -1 - 1j*loss, thickness)]
+
+    def test_thin_pairs_pass_everything(self):
+        result = compute_angle_metrics_many([10.0], 0.0, self.pair(0.01), 'te')
+        self.assertAlmostEqual(result['insertion_loss_db'][0], 0, delta=1e-9)
+        self.assertLess(result['air_absorption_db'][0], -90)
+
+    def test_rounding_is_never_shown_as_a_result(self):
+        f = [9.0, 10.0]
+        for thickness in (0.05, 0.07, 0.1, 0.3):
+            pair = self.pair(thickness)
+            for call in (lambda: compute_angle_metrics_many(f, 0.0, pair, 'te'),
+                         lambda: compute_angle_metrics(10.0, 0.0, pair, 'te'),
+                         lambda: compute_metal_loss_db_many(f, 0.0, pair, 'tm'),
+                         lambda: compute_stack_impedance_many(f, pair, 'pec')):
+                with self.assertRaisesRegex(ValueError, "cancel each other's decay"):
+                    call()
+
+    def test_loss_and_thick_layers_are_no_reason_to_refuse(self):
+        f = np.linspace(2, 40, 30).tolist()
+        for layers in (self.pair(0.1, 0.01), [slab(-5, 1, 0.1)], [slab(-5, 1, 0.1), sheet(377), slab(-2, 1, 0.1)],
+                       [slab(20 - 10j, 2 - 2j, 0.1)]*3):
+            for pol, theta in (('te', 0.0), ('te', 70.0), ('tm', 70.0)):
+                result = compute_angle_metrics_many(f, theta, layers, pol)
+                self.assertTrue(np.all(np.isfinite(result['insertion_loss_db'])))
+                compute_stack_impedance_many(f, layers, 'pec')
 
 
 class DirectionalLayers(unittest.TestCase):
@@ -177,6 +233,14 @@ class DirectionalLayers(unittest.TestCase):
         self.assertEqual(compute_angle_metrics_many([5.0, 10.0], 60.0, [measured], 'te'),
                          compute_angle_metrics_many([5.0, 10.0], 60.0, [equivalent], 'te'))
         compute_angle_metrics_many([5.0, 10.0], 60.0, [slab(4, 2 - 1j, 0.003)], 'te')
+
+    def test_a_tolerance_on_mu_scales_every_direction(self):
+        """Nonmagnetic data have mu_z = 1, so mu_z is known under the scale too."""
+        layer, scaled = directional(4 - 0.1j, 1, 3 - 0.1j, 1), slab(4 - 0.1j, 1.05, 0.003)
+        for actual, expected in ((compute_angle_metrics(5.0, 60.0, [layer], 'te', mu_scale=1.05),
+                                  compute_angle_metrics(5.0, 60.0, [scaled], 'te')),):
+            for name in actual:
+                self.assertAlmostEqual(actual[name], expected[name], places=9)
 
     def test_only_requested_frequencies_are_checked(self):
         table = MaterialTable([1.0, 10.0, 11.0, 20.0], [4 + 0j]*4, [1 + 0j, 1 + 0j, 3 - 1j, 3 - 1j])

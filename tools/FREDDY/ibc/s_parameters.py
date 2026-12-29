@@ -293,7 +293,7 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     if steps.size and steps.max() > 2.0:
         notes.append(f'The phase changes by up to {math.degrees(steps.max()):.0f}° between rows. Above 180° the '
                      'result is wrong: use a finer frequency step.')
-    branch, note = _choose_branch(f, phase, kc, k0, d, setup.branch)
+    branch, note = _choose_branch(f, phase, -np.log(np.abs(through))/d, kc, d, setup.branch)
     if note:
         notes.append(note)
     phase = phase - 2*math.pi*branch
@@ -332,9 +332,11 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     if gain.any():
         clear = (eps.imag > spread_eps) | (mu.imag > spread_mu)
         rows = f'{int(gain.sum())} of {f.size} rows show gain (a positive imaginary ε or μ)'
-        if np.any(gain & clear):
-            notes.append(f'{rows}, which a passive sample cannot have, by more than the assumed S-parameter error '
-                         'explains. The phase branch, thickness, distances or time convention is probably wrong.')
+        # Noise scatters around zero; gain across the sweep is no noise, however uncertain each row is.
+        steady = max(float(np.median(x.imag/np.abs(x))) for x in (eps, mu)) > 0.5
+        if steady or np.any(gain & clear):
+            notes.append(f'{rows}, which a passive sample cannot have. '
+                         'The phase branch, thickness, distances or time convention is probably wrong.')
         else:
             notes.append(f'{rows}, within the assumed S-parameter error. Noise in a low-loss sample does this, and '
                          'saving sets that loss to 0. In a thick or resonant sample, also try another phase branch.')
@@ -348,9 +350,14 @@ def extract(data: SParameters, setup: SampleSetup) -> Extraction:
     return replace(result, notes=tuple(notes))
 
 
-def _choose_branch(f, phase, kc, k0, d, wanted):
-    """Pick the whole turns for which phase delay and group delay agree."""
-    least = max(0, math.ceil(np.median(phase)/(2*math.pi)))
+def _choose_branch(f, phase, loss, kc, d, wanted):
+    """Pick the whole turns for which phase delay and group delay agree.
+
+    ``loss`` is the attenuation per meter, which below the sample's own cutoff
+    is the main part of the propagation constant.
+    """
+    # Noise can turn the small phase of a thin or cut-off sample slightly positive.
+    least = max(0, math.ceil(np.median(phase)/(2*math.pi) - 0.05))
     if wanted is not None:
         return wanted, ''
     if f.size < 3:
@@ -359,11 +366,8 @@ def _choose_branch(f, phase, kc, k0, d, wanted):
     errors = []
     for m in range(least, MAX_BRANCH + 1):
         beta = (2*math.pi*m - phase)/d
-        if np.median(beta) <= 0:
-            errors.append(math.inf)
-            continue
-        # With slowly varying ε and μ: dβ/df = (β² + kc²)/(β f).
-        expected = d*(beta*beta + kc*kc)/(beta*f)
+        # With slowly varying ε and μ: dγ/df = (γ - kc²/γ)/f for γ = loss + jβ.
+        expected = d*beta*(1 + kc*kc/(beta*beta + loss*loss))/f
         errors.append(float(np.median(np.abs(slope - expected))))
         if len(errors) > 2 and errors[-1] > errors[-2] > errors[-3]:
             break

@@ -118,7 +118,8 @@ current GHOST geometry** accepts only a nominal PEC-backed IBC or nominal
 material export. GHOST must already have an active saved/loaded `.geo`; the
 handoff validates and copies the file beside that geometry, then you press
 **Save Geometry** to persist its reference. When the layers, frequencies or backing
-have changed since the IBC was computed, GRIM asks before attaching it. Off-angle, thickness, uncertainty,
+have changed since the IBC was computed, or the file itself has changed since the
+export, GRIM asks before attaching it. Off-angle, thickness, uncertainty,
 and other analysis CSVs cannot be attached through this action. GRIM
 deliberately does not load any FREDDY CSV into its RCS dataset table.
 
@@ -312,12 +313,14 @@ line between them represents a different surface: a low-loss 0.25 in coating
 sampled every 0.5 GHz can be off by more than 1 in reflection coefficient. By
 default, PEC-backed Impedance and IBC Batch exports therefore add rows where
 the interpolated normal-incidence reflection coefficient would differ from the
-stack by more than 0.01. The requested rows are always kept unchanged, smooth
+stack by more than 0.01. The requested rows are always kept, smooth
 absorbers usually gain no rows, and **Run details** states how many rows were
 added and the error before and after. Clear **Advanced → Add frequency rows near
-resonances** to export only the requested rows. Each interval is tested at seven points, so an extremely narrow resonance far
-inside a coarse step can still be missed. An unresolved interval (a nearly
-lossless resonance or the 20,000-row limit) is reported above the plot. Impedance
+resonances** to export only the requested rows. The check covers the rows of the
+material files and follows the wave through the stack, so a coarse step does not
+hide what lies inside it. At a lossless resonance the impedance is infinite; the
+row there holds 3.77 MΩ, which reflects within 0.0002 of it. An unresolved
+interval (an extremely sharp resonance or the 20,000-row limit) is reported above the plot. Impedance
 plots, bandwidths and extremes use the exported rows. Averages and tolerance
 bounds use the requested ones.
 
@@ -659,6 +662,9 @@ grid order, making identical runs reproducible without a random seed.
   permeability within 0.02 of 1 at the requested frequencies. Normal incidence
   is unrestricted. A permeability tolerance scales every direction of such a
   layer alike, including the out-of-plane one that was not measured.
+- Lossless layers of negative ε and negative μ can cancel each other's decay.
+  FREDDY refuses the rare stacks in which so little is left that rounding would
+  decide the result. A realistic loss avoids this.
 - Air-backed impedance is a planar analysis result, not generally a valid
   one-sided boundary condition for a closed transmitting body.
 - Effective-medium rules are morphology-dependent approximations. The guide

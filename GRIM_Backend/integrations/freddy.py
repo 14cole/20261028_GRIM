@@ -368,19 +368,24 @@ class FreddyIntegrationWidget(QWidget):
             )
             return
         outdated = getattr(self.workspace, "exported_ibc_is_outdated", None)
-        if (
-            self._attachable_kind == "ibc"
-            and callable(outdated)
-            and outdated()
-            and QMessageBox.question(
-                self,
-                "Earlier FREDDY Setup",
-                f"The layers, frequencies or backing have changed since "
-                f"'{path.name}' was computed. Attach it anyway?",
-                QMessageBox.Yes | QMessageBox.No,
-                QMessageBox.No,
-            ) != QMessageBox.Yes
-        ):
+        changed = getattr(self.workspace, "exported_file_has_changed", None)
+        reasons = []
+        if self._attachable_kind == "ibc" and callable(outdated) and outdated():
+            reasons.append(
+                "The layers, frequencies or backing have changed since "
+                f"'{path.name}' was computed."
+            )
+        if callable(changed) and changed():
+            reasons.append(
+                f"The file '{path.name}' has changed since FREDDY exported it."
+            )
+        if reasons and QMessageBox.question(
+            self,
+            "Changed Since the Export",
+            " ".join(reasons) + " Attach it anyway?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        ) != QMessageBox.Yes:
             return
         self.attach_to_ghost_requested.emit(
             self._attachable_kind, str(path)

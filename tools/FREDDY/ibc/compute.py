@@ -222,7 +222,9 @@ def _complex_tolerance(value: complex) -> float:
     return 64.0 * math.ulp(1.0) * max(1.0, abs(value))
 
 
-def causal_medium_index(eps_r: complex, mu_r: complex) -> complex:
+def _causal_medium_index_many(
+    eps_r: "np.ndarray", mu_r: "np.ndarray"
+) -> "np.ndarray":
     """Return the passive refractive-index branch for ``e^(+j omega t)``.
 
     Passive attenuation requires ``Im(n) <= 0``.  On an exactly lossless
@@ -230,20 +232,6 @@ def causal_medium_index(eps_r: complex, mu_r: complex) -> complex:
     ``mu/n``.  The latter is important for double-negative media, where the
     principal complex square root selects the wrong physical index sign.
     """
-    n = cmath.sqrt(eps_r * mu_r)
-    if abs(n) <= 1e-15:
-        raise ValueError("Material refractive index is singular/near-zero.")
-    tol = _complex_tolerance(n)
-    if n.imag > tol:
-        n = -n
-    elif abs(n.imag) <= tol and (mu_r / n).real < 0.0:
-        n = -n
-    return n
-
-
-def _causal_medium_index_many(
-    eps_r: "np.ndarray", mu_r: "np.ndarray"
-) -> "np.ndarray":
     n = np.sqrt(eps_r * mu_r)
     if np.any(np.abs(n) <= 1e-15):
         raise ValueError("Material refractive index is singular/near-zero.")
@@ -580,6 +568,11 @@ def combine_mix(
         for col in cols:
             for value in col:
                 _validate_effective_value(value, f"Constituent {label}")
+    # A material with no share has no say in what a rule can mix.
+    used = [i for i, fraction in enumerate(fractions) if i == 0 or fraction > 0]
+    fractions = [fractions[i] for i in used]
+    eps_cols, mu_cols = [eps_cols[i] for i in used], [mu_cols[i] for i in used]
+    shapes = shapes and [shapes[i] for i in used]
     rule_norm = normalize_mix_rule(rule)
     if rule_norm == MIX_RULE_MG and fractions[0] <= 1e-12:
         raise ValueError(
@@ -869,8 +862,9 @@ def validate_directional_permeability(
     """Refuse oblique TE when a magnetic directional layer omits mu_z.
 
     TE has ``kz^2 = k0^2 eps_y mu_x - kx^2 mu_x/mu_z``: the dual of the missing
-    ``eps_z`` for TM. Nonmagnetic layers have mu_z = 1 and remain exact. Both
-    measured axes are checked, only at the requested frequencies.
+    ``eps_z`` for TM. Nonmagnetic layers have mu_z = 1 and remain exact, also
+    under a tolerance scale on mu, which multiplies mu_z too. Both measured
+    axes are checked, only at the requested frequencies.
     """
     if str(wave_pol).strip().lower() != "te" or abs(float(theta_deg)) <= 1e-12:
         return
@@ -1068,7 +1062,6 @@ def prepare_layer_wave_terms_many(
     f_hz = f_arr_ghz * GHZ_TO_HZ
     omega = 2.0 * math.pi * f_hz
     k0 = omega / C0
-    kx = k0 * math.sin(math.radians(theta_deg))
     out: list[tuple[np.ndarray, np.ndarray] | None] = []
     for index, layer in enumerate(layers):
         if layer.is_sheet:
@@ -1081,9 +1074,8 @@ def prepare_layer_wave_terms_many(
             eps_r, mu_r = cached
         eps_arr = np.asarray(eps_r, dtype=complex) * eps_scale
         mu_arr = np.asarray(mu_r, dtype=complex) * mu_scale
-        k_layer = k0 * np.sqrt(eps_arr * mu_arr)
         kz = _causal_kz_many(
-            np.sqrt(k_layer * k_layer - kx * kx),
+            k0 * np.sqrt(_relative_kz_squared(eps_arr * mu_arr, theta_deg)),
             eps_arr,
             mu_arr,
             wave_pol,
@@ -1110,35 +1102,8 @@ def compute_stack_impedance(
     eps_scale: float = 1.0,
     mu_scale: float = 1.0,
 ) -> complex:
-    f_ghz = _validate_frequency_ghz(f_ghz)
-    if backing == "pec":
-        z_load = 0.0 + 0.0j
-    elif backing == "air":
-        z_load = ETA0 + 0.0j
-    else:
-        raise ValueError(f"Unsupported backing: {backing}")
-
-    f_hz = f_ghz * GHZ_TO_HZ
-    omega = 2.0 * math.pi * f_hz
-    k0 = omega / C0
-
-    # Cascade from bottom layer to top layer.
-    z_next = z_load
-    for layer in reversed(layers):
-        if layer.is_sheet:
-            rs = complex(layer.sheet_resistance, 0.0)
-            z_next = (z_next * rs) / (z_next + rs)
-            continue
-        eps_r, mu_r = layer_properties(layer, f_ghz)
-        eps_r *= eps_scale
-        mu_r *= mu_scale
-        n = causal_medium_index(eps_r, mu_r)
-        zc = ETA0 * mu_r / n
-        gamma = 1j * k0 * n
-        t = cmath.tanh(gamma * layer.thickness_m * thickness_scale)
-        z_next = zc * (z_next + zc * t) / (zc + z_next * t)
-
-    return z_next
+    return compute_stack_impedance_many(
+        [f_ghz], layers, backing, thickness_scale, eps_scale, mu_scale)[0]
 
 
 def compute_stack_impedance_many(
@@ -1167,19 +1132,25 @@ def compute_stack_impedance_many(
     k0 = (2.0 * math.pi * f_hz) / C0
     z_next = np.full_like(f_hz, z_load, dtype=complex)
 
+    waves = []
     for layer in reversed(layers):
         if layer.is_sheet:
             rs = complex(layer.sheet_resistance, 0.0)
             z_next = (z_next * rs) / (z_next + rs)
+            waves.insert(0, None)
             continue
         eps_r, mu_r = layer_properties_many(layer, f_ghz)
         eps_arr = np.asarray(eps_r, dtype=complex) * eps_scale
         mu_arr = np.asarray(mu_r, dtype=complex) * mu_scale
         n_arr = _causal_medium_index_many(eps_arr, mu_arr)
         zc = ETA0 * mu_arr / n_arr
-        gamma = 1j * k0 * n_arr
-        t = np.tanh(gamma * layer.thickness_m * thickness_scale)
+        kz, thickness = k0 * n_arr, layer.thickness_m * thickness_scale
+        t = np.tanh(1j * kz * thickness)
         z_next = zc * (z_next + zc * t) / (zc + z_next * t)
+        waves.insert(0, (kz * zc, kz / zc, kz, thickness))
+    if sum(lossless_decay(kz) * thickness for _b, _c, kz, thickness in filter(None, waves)) > CANCEL_DECAY:
+        refuse_cancelled_decay(f_ghz, [wave and _scaled_layer_matrix_many(*wave) for wave in waves],
+                               [layer.sheet_resistance for layer in layers], (z_load,))
     return z_next.tolist()
 
 
@@ -1196,6 +1167,14 @@ def normalize_wave_polarization(pol: str) -> str:
     if p in {"vv", "tm", "vv (tm)"}:
         return "tm"
     raise ValueError(f"Unsupported wave polarization: {pol}")
+
+
+def _relative_kz_squared(eps_mu, theta_deg: float):
+    """``(kz/k0)^2 = eps*mu - sin^2(theta)`` without losing digits near grazing."""
+    theta = math.radians(theta_deg)
+    if theta_deg <= 45.0:
+        return eps_mu - math.sin(theta) ** 2
+    return (eps_mu - 1.0) + math.cos(theta) ** 2
 
 
 def _causal_kz(
@@ -1240,13 +1219,9 @@ def _layer_wave_couplings(
     if not math.isfinite(f_hz) or f_hz <= 0:
         raise ValueError("Frequency must be finite and > 0 Hz.")
     theta_deg = validate_incidence_angle(theta_deg)
-    theta = math.radians(theta_deg)
-    k0 = 2.0 * math.pi * f_hz / C0
-    kx = k0 * math.sin(theta)
-    k_layer = k0 * cmath.sqrt(eps_r * mu_r)
     omega = 2.0 * math.pi * f_hz
     kz = _causal_kz(
-        cmath.sqrt(k_layer * k_layer - kx * kx),
+        omega / C0 * cmath.sqrt(_relative_kz_squared(eps_r * mu_r, theta_deg)),
         eps_r,
         mu_r,
         wave_pol,
@@ -1425,75 +1400,13 @@ def _scaled_layer_matrix_many(upper, lower, kz, thickness):
     return ai, upper * thickness * jsinc, lower * thickness * jsinc, attenuation
 
 
-def _transmission_from_scaled_chain(
-    f_ghz: float,
-    theta_deg: float,
-    layers: list[LoadedLayer],
-    wave_pol: str,
-    z0: complex,
-    thickness_scale: float,
-    eps_scale: float,
-    mu_scale: float,
-) -> tuple[float, float, float]:
-    """Return transmitted power, amplitude dB, and phase using a scaled chain."""
-    f_hz = f_ghz * GHZ_TO_HZ
-    a = 1.0 + 0.0j
-    b = 0.0 + 0.0j  # B / z0
-    c = 0.0 + 0.0j  # C * z0
-    d = 1.0 + 0.0j
-    log_scale = 0.0
-
-    for layer in layers:
-        layer_log_scale = 0.0
-        if layer.is_sheet:
-            ai = di = 1.0 + 0.0j
-            bi = 0.0 + 0.0j
-            ci = z0 / layer.sheet_resistance
-        else:
-            eps_r, mu_r = layer_properties(layer, f_ghz)
-            eps_r *= eps_scale
-            mu_r *= mu_scale
-            upper, lower, kz = _layer_wave_couplings(
-                f_hz, theta_deg, eps_r, mu_r, wave_pol
-            )
-            ai, bi, ci, layer_log_scale = _scaled_layer_matrix(
-                upper, lower, kz, layer.thickness_m * thickness_scale
-            )
-            di = ai
-            bi /= z0
-            ci *= z0
-
-        a, b, c, d = (
-            a * ai + b * ci,
-            a * bi + b * di,
-            c * ai + d * ci,
-            c * bi + d * di,
-        )
-        norm = max(abs(a), abs(b), abs(c), abs(d))
-        if not math.isfinite(norm) or norm <= 0.0:
-            raise ValueError("Transmission chain became singular/non-finite.")
-        a, b, c, d = a / norm, b / norm, c / norm, d / norm
-        log_scale += layer_log_scale + math.log(norm)
-
-    den = a + b + c + d
-    den_mag = abs(den)
-    if not math.isfinite(den_mag) or den_mag <= 0.0:
-        raise ValueError("Transmission denominator is singular/non-finite.")
-    log_mag = math.log(2.0) - log_scale - math.log(den_mag)
-    floor_log = math.log(1e-15)
-    loss_db = 20.0 * max(log_mag, floor_log) / math.log(10.0)
-    power = math.exp(2.0 * log_mag) if log_mag > -400.0 else 0.0
-    phase_deg = -math.degrees(cmath.phase(den))
-    return power, loss_db, phase_deg
-
-
 def _transmission_from_scaled_chain_many(
     z0: complex,
     layer_terms: list[tuple["np.ndarray", "np.ndarray", "np.ndarray", "np.ndarray"] | None],
     layer_sheet_rs: list[float],
     sample: "np.ndarray",
 ) -> tuple["np.ndarray", "np.ndarray", "np.ndarray"]:
-    """Vectorized scaled-chain counterpart of `_transmission_from_scaled_chain`."""
+    """Return transmitted power, amplitude dB, and phase using a scaled chain."""
     a = np.ones_like(sample, dtype=complex)
     b = np.zeros_like(sample, dtype=complex)
     c = np.zeros_like(sample, dtype=complex)
@@ -1529,17 +1442,10 @@ def _transmission_from_scaled_chain_many(
     if np.any(~np.isfinite(den_mag)) or np.any(den_mag <= 0.0):
         raise ValueError("Transmission denominator is singular/non-finite.")
     log_mag = math.log(2.0) - log_scale - np.log(den_mag)
-    loss_db = 20.0 * np.maximum(log_mag, math.log(1e-15)) / math.log(10.0)
+    loss_db = 20.0 * log_mag / math.log(10.0)
     power = np.exp(np.maximum(-800.0, 2.0 * log_mag))
     phase_deg = -np.degrees(np.angle(den))
     return power, loss_db, phase_deg
-
-
-def _db_from_mag(x: complex) -> float:
-    if not (math.isfinite(x.real) and math.isfinite(x.imag)):
-        raise ValueError("Scattering coefficient is non-finite.")
-    mag = max(abs(x), 1e-15)
-    return 20.0 * math.log10(mag)
 
 
 def align_phase_degrees(value_deg: float, reference_deg: float) -> float:
@@ -1564,15 +1470,6 @@ def _power_balance_error(x: float) -> ValueError:
         f"rounding ({POWER_BALANCE_TOL:g}). Reflected, transmitted and absorbed "
         "power do not balance for this stack."
     )
-
-
-def _db_from_power(x: float) -> float:
-    if not math.isfinite(x):
-        raise ValueError("Power fraction is non-finite.")
-    if x < -POWER_BALANCE_TOL or x > 1.0 + POWER_BALANCE_TOL:
-        raise _power_balance_error(x)
-    x = min(1.0, max(0.0, x))
-    return 10.0 * math.log10(max(x, 1e-15))
 
 
 def _db_from_power_many(x: "np.ndarray") -> "np.ndarray":
@@ -1605,6 +1502,60 @@ def _causal_kz_many(
         raise ValueError(f"Unsupported wave polarization: {wave_pol}")
     flip |= lossless & (z_try.real < 0.0)
     return np.where(flip, -out, out)
+
+
+# Layers whose lossless decay adds up to this many nepers can cancel past double
+# precision. Other stacks need no check: loss keeps the field from growing back.
+CANCEL_DECAY = 14.0
+CANCEL_ERROR = 1e-9
+
+
+def lossless_decay(kz) -> float:
+    """Largest decay per meter without loss, as with negative epsilon or mu."""
+    decay = np.abs(kz.imag)
+    return float(np.max(np.where(np.abs(kz.real) <= 0.01 * decay, decay, 0.0)))
+
+
+def refuse_cancelled_decay(f_ghz, layer_terms, layer_sheet_rs, loads, ambient=ETA0) -> None:
+    """Refuse a stack whose layers undo each other's decay past double precision.
+
+    Fields that decay in a lossless layer of negative epsilon can grow back in
+    one of negative mu. The rest that is left over then consists of rounding,
+    which would show up as reflection or absorption. The rounding error is
+    followed through the stack in the direction and size of (E, eta0 H).
+    Frequency is the last axis of the layer terms.
+    """
+    rounding = np.finfo(float).eps
+    for load in loads:
+        size = math.hypot(abs(load) / ETA0, 1.0)
+        p, q = load / ETA0 / size, 1.0 / size
+        direction = magnitude = 0.0
+        with np.errstate(all='ignore'):  # nothing at all may be left
+            for term, resistance in zip(reversed(layer_terms), reversed(layer_sheet_rs)):
+                if term is None:
+                    a, b, c, decay = 1.0, 0.0, ETA0 / resistance, 0.0
+                else:
+                    a, b, c, decay = term[0], term[1] / ETA0, term[2] * ETA0, term[3]
+                p, q = a * p + b * q, c * p + a * q
+                size = np.hypot(np.abs(p), np.abs(q))
+                determinant = np.exp(-2.0 * decay)
+                squares = 2.0 * np.abs(a) ** 2 + np.abs(b) ** 2 + np.abs(c) ** 2
+                norm = np.sqrt((squares + np.sqrt(np.maximum(0.0, squares ** 2 - 4.0 * determinant ** 2))) / 2.0)
+                gain = norm / size
+                magnitude = magnitude + gain * (direction + rounding)
+                direction = direction * determinant / size ** 2 + gain * rounding
+                p, q = p / size, q / size
+            ratio = abs(ambient) / ETA0
+            total = np.abs(p + ratio * q)
+            error = np.maximum(2.0 * ratio * direction / total ** 2,
+                               magnitude + direction * math.hypot(1.0, ratio) / total)
+        if not np.all(error <= CANCEL_ERROR):
+            worst = int(np.argmax(np.nan_to_num(error, nan=np.inf))) % len(f_ghz)
+            raise ValueError(
+                f"At {f_ghz[worst]:g} GHz the layers cancel each other's decay so closely that "
+                "the result cannot be computed. This takes negative ε or μ without "
+                "loss: enter the loss of these materials."
+            )
 
 
 def _db_from_mag_many(x: "np.ndarray") -> "np.ndarray":
@@ -1665,6 +1616,7 @@ def _metric_chain_terms(
     # and the scaled transmission chain. For sheet layers, the entry is None.
     layer_terms: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None] = []
     layer_sheet_rs: list[float] = []
+    decay = 0.0
     for layer, wave_term in zip(layers, wave_terms):
         if layer.is_sheet:
             if wave_term is not None:
@@ -1697,7 +1649,10 @@ def _metric_chain_terms(
         layer_terms.append(_scaled_layer_matrix_many(
             upper, lower, kz, layer.thickness_m * thickness_scale
         ))
+        decay += lossless_decay(kz) * layer.thickness_m * thickness_scale
 
+    if decay > CANCEL_DECAY:
+        refuse_cancelled_decay(f_ghz, layer_terms, layer_sheet_rs, (0.0, z0), z0)
     return z0, f_hz, layer_terms, layer_sheet_rs
 
 
@@ -1821,62 +1776,6 @@ def compute_angle_metrics(
     eps_scale: float = 1.0,
     mu_scale: float = 1.0,
 ) -> dict[str, float]:
-    f_ghz = _validate_frequency_ghz(f_ghz)
-    theta_deg = validate_incidence_angle(theta_deg)
-    validate_anisotropic_oblique_model(layers, theta_deg, wave_pol)
-    validate_directional_permeability(layers, theta_deg, wave_pol, [f_ghz])
-    z0 = ambient_wave_impedance(theta_deg, wave_pol)
-
-    # Metal-backed reflection.
-    zin_metal = cascade_input_impedance(
-        f_ghz,
-        theta_deg,
-        layers,
-        wave_pol,
-        0.0 + 0.0j,
-        thickness_scale=thickness_scale,
-        eps_scale=eps_scale,
-        mu_scale=mu_scale,
-    )
-    gamma_metal = (zin_metal - z0) / (zin_metal + z0)
-
-    # Air-backed reflection.
-    zin_air = cascade_input_impedance(
-        f_ghz,
-        theta_deg,
-        layers,
-        wave_pol,
-        z0,
-        thickness_scale=thickness_scale,
-        eps_scale=eps_scale,
-        mu_scale=mu_scale,
-    )
-    gamma_air = (zin_air - z0) / (zin_air + z0)
-
-    # Through transmission in air (insertion). A scaled dimensionless chain
-    # stays finite for electrically thick or highly attenuating stacks.
-    transmission_power, insertion_loss_db, insertion_phase_deg = (
-        _transmission_from_scaled_chain(
-            f_ghz,
-            theta_deg,
-            layers,
-            wave_pol,
-            z0,
-            thickness_scale=thickness_scale,
-            eps_scale=eps_scale,
-            mu_scale=mu_scale,
-        )
-    )
-
-    return {
-        "metal_loss_db": _db_from_mag(gamma_metal),
-        "metal_phase_deg": math.degrees(cmath.phase(gamma_metal)),
-        "air_loss_db": _db_from_mag(gamma_air),
-        "air_phase_deg": math.degrees(cmath.phase(gamma_air)),
-        "insertion_loss_db": insertion_loss_db,
-        "insertion_phase_deg": insertion_phase_deg,
-        "metal_absorption_db": _db_from_power(1.0 - abs(gamma_metal) ** 2),
-        "air_absorption_db": _db_from_power(
-            1.0 - abs(gamma_air) ** 2 - transmission_power
-        ),
-    }
+    metrics = compute_angle_metrics_many(
+        [f_ghz], theta_deg, layers, wave_pol, thickness_scale, eps_scale, mu_scale)
+    return {name: values[0] for name, values in metrics.items()}

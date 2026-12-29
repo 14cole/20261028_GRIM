@@ -203,6 +203,22 @@ class SParameterExtraction(unittest.TestCase):
                 np.testing.assert_allclose(got.eps, e*np.ones(f.size), rtol=1e-6)
                 np.testing.assert_allclose(got.mu, m*np.ones(f.size), rtol=1e-6)
 
+    def test_samples_below_their_own_cutoff(self):
+        """The field decays instead of traveling, so there is hardly any phase to count turns from."""
+        f, cutoff = np.linspace(8, 12, 81), 6.5
+        for eps, mu, d in ((0.1 - 0.01j, 1, 2e-3), (0.1 - 0.0001j, 1, 5e-3), (-2 - 0.1j, 1, 3e-3),
+                           (0.05 - 0.02j, 1.5 - 0.1j, 4e-3)):
+            with self.subTest(eps=eps):
+                got = extract(self.data(f, eps, mu, d, cutoff), SampleSetup(d, cutoff_ghz=cutoff))
+                np.testing.assert_allclose(got.eps, eps*np.ones(f.size), atol=1e-6)
+                np.testing.assert_allclose(got.mu, mu*np.ones(f.size), atol=1e-6)
+                self.assertFalse(any('gain' in note for note in got.notes))
+        for _ in range(20):  # noise may turn a phase of almost zero positive
+            noisy = self.data(f, 0.1 - 1e-5j, 1, 5e-3, cutoff, noise=0.003)
+            self.assertEqual(extract(noisy, SampleSetup(5e-3, cutoff_ghz=cutoff)).branch, 0)
+        wrong = extract(self.data(f, 0.1 - 0.01j, 1, 2e-3, cutoff), SampleSetup(2e-3, cutoff_ghz=cutoff, branch=1))
+        self.assertTrue(any('passive sample cannot have' in note for note in wrong.notes))
+
     def test_unit_permeability_is_stable_at_a_half_wave(self):
         d, eps = 2e-2, 2.6 - 0.01j  # half waves near 4.6, 9.3 and 13.9 GHz
         data = self.data(F, eps, 1, d, noise=0.003)

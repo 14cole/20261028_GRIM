@@ -151,6 +151,20 @@ class Bruggeman(unittest.TestCase):
                 worst = max(worst, abs(got - inside[0])/abs(inside[0]))
         self.assertLess(worst, 1e-3)
 
+    def test_two_lossless_roots_that_meet(self):
+        """Spheres of -8 in 1: both roots of e^2 - 4e + 4 at 2/27, two conjugate ones just above."""
+        def closed(a, b, f):
+            linear = (2 - 3*f)*a + (3*f - 1)*b
+            return (linear + np.sqrt(complex(linear**2 + 8*a*b)).conjugate())/4
+        got = one(bruggeman, (1, -8), [25/27, 2/27], [SPHERES]*2)
+        self.assertLess(abs(got - 2), 1e-7)
+        self.assertLessEqual(got.imag, 0)
+        for a, b, f in ((1, -8, 2/27 + 1e-7), (9.781889399429945, -1.9080446447920358, 0.263828286113737),
+                        (6.98200109553507, -0.8337188891777817, 0.34006818120791676)):
+            expected = closed(a, b, f)
+            self.assertLess(expected.imag, 0)
+            self.assertLess(abs(one(bruggeman, (a, b), [1 - f, f], [SPHERES]*2) - expected), 1e-7*abs(expected))
+
     def test_conducting_flakes_connect_at_the_analytic_threshold(self):
         flakes = ParticleShape(FLAKE, 50)
         mean = sum(w/n for w, n in flakes.factors())

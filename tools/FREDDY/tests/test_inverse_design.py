@@ -117,6 +117,14 @@ class BlockKernel(unittest.TestCase):
         self.assertAlmostEqual(rows[0, 0], 10.0, places=9)
 
 
+    def test_layers_that_cancel_are_refused_and_decaying_ones_are_not(self):
+        with self.assertRaisesRegex(ValueError, "cancel each other's decay"):
+            search(request([sheet(2), bulk(-1, count=3, step=2.0), bulk(1, -1, count=3, step=2.0)]))
+        for layers in ([sheet(2), bulk(-1, count=3, step=0.1), bulk(1, -1, count=3, step=0.1)],
+                       [bulk(-3, count=3, step=2.0), sheet(2), bulk(-2 - 0.001j, count=2, step=2.0)]):
+            np.testing.assert_allclose(search(request(layers))[2], design_by_design(request(layers)), rtol=0, atol=1e-9)
+
+
 class LongStacks(unittest.TestCase):
     def test_many_conductive_layers_match_the_cascade_solver(self):
         for name, repeated in (('sheet', LayerConfig(0.0, False, '', '', 0.0, is_sheet=True, sheet_resistance=1.0)),

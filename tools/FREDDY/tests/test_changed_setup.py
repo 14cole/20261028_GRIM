@@ -144,6 +144,14 @@ class ChangedSetup(unittest.TestCase):
             gui._export_run_csv('Impedance')
             self.finish()
         self.assertFalse(gui.exported_ibc_is_outdated())
+        path, written = self.folder/'a.csv', (self.folder/'a.csv').read_bytes()
+        self.assertFalse(gui.exported_file_has_changed())
+        path.write_bytes(written.replace(b'8', b'9', 1))
+        self.assertTrue(gui.exported_file_has_changed())
+        path.unlink()
+        self.assertTrue(gui.exported_file_has_changed())
+        path.write_bytes(written)
+        self.assertFalse(gui.exported_file_has_changed())
         gui.uncertainty_var.set(True)
         self.assertFalse(gui.exported_ibc_is_outdated())  # the file is nominal
         for name, value in dict(f_stop='12', f_start='', backing='air').items():

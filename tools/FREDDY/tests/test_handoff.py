@@ -8,10 +8,11 @@ from pathlib import Path
 import numpy as np
 
 from ibc.batch import export_pec_ibc_thickness_batch, plan_ibc_thickness_batch
-from ibc.compute import (C0, ETA0, INCH_TO_M, ConstantMaterial, LoadedLayer,
+from ibc.compute import (C0, ETA0, INCH_TO_M, ConstantMaterial, LoadedLayer, MaterialTable,
                          compute_stack_impedance_many, make_frequency_sweep)
 from ibc.ghost_coating import assess_scalar_coating, coating_report_text
-from ibc.impedance_rows import MIN_RELATIVE_INTERVAL, ROW_TOLERANCE, refine_impedance_rows
+from ibc.impedance_rows import (MIN_RELATIVE_INTERVAL, OPEN_CIRCUIT, ROW_TOLERANCE, refine_impedance_rows,
+                                refine_stack_rows)
 
 GHOST = Path(__file__).resolve().parents[2] / 'GHOST'
 SWEEP = make_frequency_sweep(2, 18, 0.5)
@@ -103,6 +104,53 @@ class RefinedRows(unittest.TestCase):
         layers = [slab(4, inches=C0 / (4 * 2 * 5e9) / INCH_TO_M)]
         rows = refine_impedance_rows([4.0, 5.0, 6.0], solver(layers))
         self.assertLessEqual(rows.after, ROW_TOLERANCE)
+        self.assertEqual(rows.impedance[rows.requested[1]], OPEN_CIRCUIT)
+
+
+class StackRows(unittest.TestCase):
+    """The reported error against closed forms, wherever between the rows it is largest."""
+
+    def largest_error(self, rows, exact):
+        f, z = np.array(rows.frequencies), np.array(rows.impedance)
+        parts = np.linspace(0, 1, 101)
+        points = np.concatenate([(f[:-1, None] + np.diff(f)[:, None] * parts).ravel(),
+                                 np.linspace(f[0], f[-1], 100_001)])
+        # Where the straight line has no reactance, a jump from +X to -X is a short.
+        sign = np.flatnonzero(z.imag[:-1] * z.imag[1:] < 0)
+        points = np.union1d(points, f[sign] + np.diff(f)[sign] * z.imag[sign] / (z.imag[sign] - z.imag[sign + 1]))
+        line = np.interp(points, f, z.real) + 1j * np.interp(points, f, z.imag)
+        return np.abs(reflection(line) - exact(points)).max()
+
+    def check(self, layer, requested, eps, thickness):
+        def exact(f):
+            n = np.sqrt(np.asarray(eps(f), dtype=complex))
+            n = np.where(n.imag > 0, -n, n)
+            # Written so that an infinite impedance needs no division.
+            angle = 2e9 * np.pi * f / C0 * n * thickness
+            short, opened = 1j * np.sin(angle) / n, np.cos(angle)
+            return (short - opened) / (short + opened)
+        rows = refine_stack_rows(requested, [layer])
+        self.assertEqual(rows.unresolved, 0)
+        self.assertLessEqual(rows.after, ROW_TOLERANCE)
+        self.assertLess(self.largest_error(rows, exact), 1.002 * ROW_TOLERANCE)
+        return rows
+
+    def test_rows_of_the_material_file_are_tested(self):
+        f, eps = [8.0, 8.05, 8.1, 10.0], np.array([1, 4 - 2j, 1, 1])
+        layer = LoadedLayer(5e-3, False, 0.0, MaterialTable(f, eps.tolist(), [1 + 0j] * 4), None)
+        self.check(layer, [8.0, 10.0], lambda x: np.interp(x, f, eps.real) + 1j * np.interp(x, f, eps.imag), 5e-3)
+
+    def test_the_line_across_a_lossless_resonance_is_no_short(self):
+        rows = self.check(slab(4, inches=5e-3 / INCH_TO_M), [2.0, 13.0], lambda f: 4 + 0 * f, 5e-3)
+        self.assertIn(OPEN_CIRCUIT, rows.impedance)
+
+    def test_resonances_between_two_rows_are_found(self):
+        thickness = 8 * C0 / 1e9  # whole waves at both rows: they reflect alike
+        rows = self.check(slab(4, inches=thickness / INCH_TO_M), [1.0, 2.0], lambda f: 4 + 0 * f, thickness)
+        self.assertGreater(rows.added, 100)
+
+    def test_the_largest_error_beside_the_probes_is_found(self):
+        self.check(slab(9 - 0.0002j, inches=15e-3 / INCH_TO_M), [1.0, 20.0], lambda f: 9 - 0.0002j + 0 * f, 15e-3)
 
 
 class Exports(unittest.TestCase):
@@ -138,6 +186,12 @@ class Exports(unittest.TestCase):
             worst[refine] = max(errors)
         self.assertGreater(worst[False], 0.5)
         self.assertLess(worst[True], 1.1 * ROW_TOLERANCE)
+
+    def test_batch_files_follow_the_material_file(self):
+        self.layers = [LoadedLayer(5e-3, False, 0.0, MaterialTable(
+            [2.0, 9.0, 9.1, 9.2, 18.0], [2 - 0.1j, 2 - 0.1j, 9 - 4j, 2 - 0.1j, 2 - 0.1j], [1 + 0j] * 5), None)]
+        for result in self.export()[1].values():
+            self.assertIn(True, [9.0 < f < 9.2 for f in result.frequencies])
 
     def test_added_rows_stay_inside_the_batch_limit(self):
         limit = 4 * len(SWEEP) + 10

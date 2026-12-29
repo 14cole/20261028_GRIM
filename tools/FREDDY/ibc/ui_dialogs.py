@@ -60,6 +60,12 @@ except Exception:  # pragma: no cover - lets the module import without a GUI too
         return None
 
 
+def number_text(value: float) -> str:
+    """The shortest usual text that reads back as the same number."""
+    text = f"{value:g}"
+    return text if float(text) == value else repr(float(value))
+
+
 def _parse_optional_thickness(text: str, label: str) -> float | None:
     stripped = text.strip()
     if not stripped:
@@ -98,20 +104,20 @@ class LayerDialog(QDialog):
         self.pol_var = StringVar(str(init.polarization_deg))
         self.preset_var = StringVar("")
         self.source_var = StringVar('Constant εr / μr (all frequencies)' if init.is_constant else 'Measured material CSV')
-        self.constant_vars = {key: StringVar(f'{getattr(init, key):g}') for key in CONSTANT_VALUE_FIELDS}
+        self.constant_vars = {key: StringVar(number_text(getattr(init, key))) for key in CONSTANT_VALUE_FIELDS}
         default_min = 0.5 * init.thickness_in if initial is None else None
         default_max = 1.5 * init.thickness_in if initial is None else None
         default_step = init.thickness_in / 25.0 if initial is None else None
         self.inv_t_min_var = StringVar(
-            f"{(init.inv_t_min_in if init.inv_t_min_in is not None else default_min):g}"
+            number_text(init.inv_t_min_in if init.inv_t_min_in is not None else default_min)
             if init.inv_t_min_in is not None or default_min is not None else ""
         )
         self.inv_t_max_var = StringVar(
-            f"{(init.inv_t_max_in if init.inv_t_max_in is not None else default_max):g}"
+            number_text(init.inv_t_max_in if init.inv_t_max_in is not None else default_max)
             if init.inv_t_max_in is not None or default_max is not None else ""
         )
         self.inv_t_acc_var = StringVar(
-            f"{(init.inv_t_accuracy_in if init.inv_t_accuracy_in is not None else default_step):g}"
+            number_text(init.inv_t_accuracy_in if init.inv_t_accuracy_in is not None else default_step)
             if init.inv_t_accuracy_in is not None or default_step is not None else ""
         )
 
@@ -350,20 +356,20 @@ class SheetDialog(QDialog):
             sheet_resistance=377.0,
         )
 
-        self.rs_var = StringVar(f"{init.sheet_resistance:g}")
+        self.rs_var = StringVar(number_text(init.sheet_resistance))
         default_min = 0.5 * init.sheet_resistance if initial is None else None
         default_max = 1.5 * init.sheet_resistance if initial is None else None
         default_step = max(1.0, init.sheet_resistance / 50.0) if initial is None else None
         self.inv_rs_min_var = StringVar(
-            f"{(init.inv_rs_min if init.inv_rs_min is not None else default_min):g}"
+            number_text(init.inv_rs_min if init.inv_rs_min is not None else default_min)
             if init.inv_rs_min is not None or default_min is not None else ""
         )
         self.inv_rs_max_var = StringVar(
-            f"{(init.inv_rs_max if init.inv_rs_max is not None else default_max):g}"
+            number_text(init.inv_rs_max if init.inv_rs_max is not None else default_max)
             if init.inv_rs_max is not None or default_max is not None else ""
         )
         self.inv_rs_acc_var = StringVar(
-            f"{(init.inv_rs_accuracy if init.inv_rs_accuracy is not None else default_step):g}"
+            number_text(init.inv_rs_accuracy if init.inv_rs_accuracy is not None else default_step)
             if init.inv_rs_accuracy is not None or default_step is not None else ""
         )
 
@@ -483,14 +489,14 @@ class MixComponentDialog(QDialog):
             "units": "volume_percent",
         }
         self.file_var = StringVar(str(init.get("file", "")))
-        self.parts_var = StringVar(f"{float(init.get('parts', 1.0)):g}")
-        self.min_var = StringVar(f"{float(init.get('min', 0.0)):g}")
-        self.max_var = StringVar(f"{float(init.get('max', 3.0)):g}")
+        self.parts_var = StringVar(number_text(float(init.get('parts', 1.0))))
+        self.min_var = StringVar(number_text(float(init.get('min', 0.0))))
+        self.max_var = StringVar(number_text(float(init.get('max', 3.0))))
         init_density = float(init.get("density", 0.0))
-        self.density_var = StringVar(f"{init_density:g}" if init_density > 0 else "")
+        self.density_var = StringVar(number_text(init_density) if init_density > 0 else "")
         shape = component_shape(init)
         self.shape_var = StringVar(PARTICLE_SHAPE_LABELS[shape.kind])
-        self.aspect_var = StringVar(f"{shape.aspect:g}" if shape.kind != SPHERE else "10")
+        self.aspect_var = StringVar(number_text(shape.aspect) if shape.kind != SPHERE else "10")
         self.orientation_var = StringVar(PARTICLE_ORIENTATION_LABELS[shape.orientation])
         self.preset_var = StringVar("")
 

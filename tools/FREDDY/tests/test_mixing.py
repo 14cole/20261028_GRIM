@@ -62,6 +62,14 @@ class Rules(unittest.TestCase):
                 only = mix(rule, fractions=(1.0, 0.0))
                 self.assertLess(abs(only[0] - EPS[0]) + abs(only[1] - MU[0]), 1e-9)
 
+    def test_a_material_without_a_share_does_not_matter(self):
+        """-2 is the sphere resonance in a host of 1, and logarithms refuse negative values."""
+        for rule in MIX_RULES:
+            for absent in (-2, -3 - 0.1j, 1e-9):
+                with self.subTest(rule=rule, absent=absent):
+                    eps, mu = mix(rule, eps=(1, absent, 4 - 1j), mu=(1, absent, 2 - 1j), fractions=(0.8, 0.0, 0.2))
+                    self.assertEqual((eps, mu), mix(rule, eps=(1, 4 - 1j), mu=(1, 2 - 1j), fractions=(0.8, 0.2)))
+
     def test_bruggeman_solves_its_equation_on_the_passive_branch(self):
         for eps in (EPS, (2.2 - 0.01j, 1 - 5e4j), (3 - 0.1j, -6 - 0.8j)):
             for fraction in (0.1, 0.3, 0.6, 0.9):
