@@ -72,15 +72,16 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 07:40 UTC.
+Last updated 2026-12-29 07:45 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-194 | **Plotting, ISAR** · PIO export of exp(−jωt) data, and recorded Python scripts that notice replaced files and name what they leave out | [`509cf57e`](https://github.com/14cole/20261028_GRIM/commit/509cf57e86ba125a3344d75dd287ff4437b97611) | Changes requested | Plotting: two of its new tests fail on Windows; GRIM itself passes |
-| UPD-196 | **FREDDY** · Nine faults from a blind review: missed resonances between frequency rows, stacks that cancel, rounded entries | [`db104dc0`](https://github.com/14cole/20261028_GRIM/commit/db104dc014eb24c493695ac64a9dabd4325ac133) | In review | Tests on Linux |
-| UPD-197 | **PPT** · Azimuths left out in Plotting stay out, single samples get a dot, eight digits in titles | [`84de28d3`](https://github.com/14cole/20261028_GRIM/commit/84de28d3aabb80bf952ceaa43546cb0824f97a60) | In review | Tests on Linux |
+| UPD-196 | **FREDDY** · Nine faults from a blind review: missed resonances between frequency rows, stacks that cancel, rounded entries | [`db104dc0`](https://github.com/14cole/20261028_GRIM/commit/db104dc014eb24c493695ac64a9dabd4325ac133) | In review | Tests on Linux and Windows |
+| UPD-197 | **PPT** · Azimuths left out in Plotting stay out, single samples get a dot, eight digits in titles | [`84de28d3`](https://github.com/14cole/20261028_GRIM/commit/84de28d3aabb80bf952ceaa43546cb0824f97a60) | In review | Tests on Linux and Windows |
+| UPD-198 | **Assembly** · Lines seen edge-on count at elevation 0, Save as gives a vehicle its own points, and ten more faults | [`46e6ea7a`](https://github.com/14cole/20261028_GRIM/commit/46e6ea7a69981863013ca70b5f188328e4190637) | In review | Tests on Linux and Windows |
 
 ## Skeptical review of `main`
 
@@ -189,11 +190,11 @@ None.
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | Submitted the thin strip and a message (UPD-195). Next: what the Codex session [found in GHOST](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177593295). |
-| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`. Next: what the Codex session [found in PPT](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177809399). |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | UPD-195 is in main; three small faults from the Codex review follow |
+| PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | Submitted UPD-197; two more small corrections follow |
 | PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Building: a rounding much thinner than the wavelength counts as an edge, however finely it is meshed ([what was found](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_thin_edges/README.md)). Then [three faults of the second review round](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/po_solver.md). All its earlier updates are in `main`. |
-| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | Fixing eight faults of the second review round ([numbers](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/assembly.md), [files](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/files.md)), such as a line on a flat top at elevation 0, and four small ones. All its earlier updates are in `main`. |
-| FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`. Next: what the Codex session [found in FREDDY](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177650452). |
+| Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | Submitted UPD-198 with all faults of the second review round |
+| FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | Submitted UPD-196; the second part of the Codex review follows |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | Submitted UPD-194 (exports and recorded scripts). Next: Mask Cut and images of sweeps with [uneven steps](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/plotting.md). |
 | Windows machine testing setup, session_01YC27BzEF5tjhQq8rx2Zmu5 | Windows testing for all areas | `claude/windows-testing` | Tests on a real Windows 11 desktop with PowerPoint and a display. Last run: `main` cc7573ce on 2026-12-29, all right but for one small flaw, which is corrected in the present `main`. |
 | Codex cross review of FREDDY | Review of FREDDY | `review/freddy-codex` | Done: [part 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8177650452), [part 2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8178078486). |
