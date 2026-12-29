@@ -1,0 +1,5 @@
+{"i": 20, "status": "survive", "tests": 5}
+{"i": 17, "status": "survive", "tests": 1}
+{"i": 50, "status": "survive", "tests": 3}
+{"i": 6, "status": "survive", "tests": 3}
+{"i": 2, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}

@@ -1,0 +1,150 @@
+{"i": 0, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "         1.94767 -1.625462j,  1.175931-2.648344j]])"}
+{"i": 2, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 4, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 6, "status": "survive", "tests": 3}
+{"i": 8, "status": "error", "tests": 1, "stop": "test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions", "why": "ghost_backend.twod.assembly.kernels.Rejected: Polynomial validation failed: error=0.0219074, tail=8.85913e-14"}
+{"i": 10, "status": "survive", "tests": 1}
+{"i": 12, "status": "survive", "tests": 5}
+{"i": 14, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 16, "status": "survive", "tests": 1}
+{"i": 18, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "TypeError: slice indices must be integers or None or have an __index__ method"}
+{"i": 20, "status": "survive", "tests": 5}
+{"i": 22, "status": "survive", "tests": 1}
+{"i": 24, "status": "survive", "tests": 3}
+{"i": 26, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 28, "status": "survive", "tests": 1}
+{"i": 30, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.float64(0.002236733310860185) not less than 0.0022"}
+{"i": 32, "status": "survive", "tests": 1}
+{"i": 34, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 36, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-3.951306e-07+2.159400e-07j, -4.271749e-07+2.159395e-07j,..."}
+{"i": 38, "status": "survive", "tests": 6}
+{"i": 40, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 42, "status": "survive", "tests": 3}
+{"i": 44, "status": "survive", "tests": 3}
+{"i": 46, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 48, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [ 1.123612e-05-2.317206e-11j, -1.280151e-05+3.299000e-08j,..."}
+{"i": 50, "status": "survive", "tests": 3}
+{"i": 52, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 54, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 56, "status": "survive", "tests": 5}
+{"i": 58, "status": "survive", "tests": 3}
+{"i": 60, "status": "survive", "tests": 3}
+{"i": 62, "status": "survive", "tests": 3}
+{"i": 64, "status": "survive", "tests": 3}
+{"i": 66, "status": "assert", "tests": 2, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_fused_permuted_tiles_match_independent_operators", "why": "         0.000000e+00+0.000000e+00j,  4.703858e-06-5.674690e-06j],..."}
+{"i": 68, "status": "survive", "tests": 3}
+{"i": 70, "status": "survive", "tests": 1}
+{"i": 72, "status": "survive", "tests": 1}
+{"i": 74, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 76, "status": "survive", "tests": 6}
+{"i": 78, "status": "error", "tests": 1, "stop": "test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions", "why": "ghost_backend.twod.assembly.kernels.Rejected: Polynomial validation failed: error=0.0034169, tail=7.36763e-14"}
+{"i": 80, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 82, "status": "survive", "tests": 3}
+{"i": 84, "status": "survive", "tests": 1}
+{"i": 86, "status": "survive", "tests": 2}
+{"i": 88, "status": "survive", "tests": 3}
+{"i": 90, "status": "survive", "tests": 6}
+{"i": 92, "status": "survive", "tests": 3}
+{"i": 94, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_intersection_check_survives_vectorization", "why": "AssertionError: ValueError not raised"}
+{"i": 96, "status": "assert", "tests": 3, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.940993e-07+3.414486e-07j, -1.489553e-06+3.417592e-07j,..."}
+{"i": 98, "status": "error", "tests": 1, "stop": "test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions", "why": "ghost_backend.twod.assembly.kernels.Rejected: Polynomial validation failed: error=0.000220646, tail=2.67117e-06"}
+{"i": 100, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 102, "status": "survive", "tests": 1}
+{"i": 104, "status": "survive", "tests": 1}
+{"i": 106, "status": "survive", "tests": 2}
+{"i": 108, "status": "survive", "tests": 5}
+{"i": 110, "status": "survive", "tests": 1}
+{"i": 112, "status": "survive", "tests": 2}
+{"i": 114, "status": "survive", "tests": 3}
+{"i": 116, "status": "survive", "tests": 1}
+{"i": 118, "status": "error", "tests": 1, "stop": "test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions", "why": "ValueError: operands could not be broadcast together with shapes (11,2) (0,2)"}
+{"i": 120, "status": "survive", "tests": 2}
+{"i": 122, "status": "survive", "tests": 2}
+{"i": 124, "status": "survive", "tests": 1}
+{"i": 126, "status": "survive", "tests": 3}
+{"i": 128, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.918894e-07+3.414437e-07j, -1.487356e-06+3.417604e-07j,..."}
+{"i": 130, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_intersection_check_survives_vectorization", "why": "AssertionError: ValueError not raised"}
+{"i": 132, "status": "survive", "tests": 5}
+{"i": 134, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 136, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 138, "status": "survive", "tests": 2}
+{"i": 140, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 142, "status": "survive", "tests": 3}
+{"i": 144, "status": "survive", "tests": 3}
+{"i": 146, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.940993e-07+3.414486e-07j, -1.489553e-06+3.417592e-07j,..."}
+{"i": 148, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "ValueError: Polynomial near quadrature did not converge; refine the mesh. Panels 0 / 1, k=20.958450219516816, intervals=((0.99951171875, 1.0), (0.0, 0.0001220703125)), relative change=1.25e-09."}
+{"i": 150, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.940993e-07+3.414486e-07j, -1.489553e-06+3.417592e-07j,..."}
+{"i": 152, "status": "survive", "tests": 3}
+{"i": 154, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.940993e-07+3.414486e-07j, -1.489553e-06+3.417592e-07j,..."}
+{"i": 156, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.924414e-07+3.414486e-07j, -1.497842e-06+3.417592e-07j,..."}
+{"i": 158, "status": "survive", "tests": 1}
+{"i": 160, "status": "survive", "tests": 2}
+{"i": 162, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 164, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 166, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.957532e-07+3.414486e-07j, -1.481292e-06+3.417592e-07j,..."}
+{"i": 168, "status": "survive", "tests": 1}
+{"i": 170, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 172, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "TypeError: slice indices must be integers or None or have an __index__ method"}
+{"i": 174, "status": "survive", "tests": 3}
+{"i": 176, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.938902e-07+3.418556e-07j, -1.489587e-06+3.417191e-07j,..."}
+{"i": 178, "status": "survive", "tests": 2}
+{"i": 180, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "TypeError: slice indices must be integers or None or have an __index__ method"}
+{"i": 182, "status": "survive", "tests": 2}
+{"i": 184, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.float64(0.002236733310859829) not less than 0.0022"}
+{"i": 186, "status": "survive", "tests": 5}
+{"i": 188, "status": "error", "tests": 1, "stop": "test_twod_type3_material.Type3MaterialTests.test_editor_and_solver_identify_ignored_flag", "why": "ValueError: Segment 'dielectric_square' has a disconnected primitive chain between elements 1 and 2. Primitives within one segment must chain head-to-tail; put disconnected geometry in separate segments."}
+{"i": 190, "status": "assert", "tests": 1, "stop": "test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions", "why": "        [ 0.11519 -0.006983j,  0.239322-0.064536j, -0.035443-0.038996j,..."}
+{"i": 192, "status": "survive", "tests": 6}
+{"i": 194, "status": "assert", "tests": 1, "stop": "test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions", "why": "        [ 0.116301-0.006604j,  0.2414  -0.063956j, -0.03593 -0.039091j,..."}
+{"i": 196, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 198, "status": "assert", "tests": 3, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.940993e-07+3.414486e-07j, -1.489553e-06+3.417592e-07j,..."}
+{"i": 200, "status": "survive", "tests": 5}
+{"i": 202, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 204, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 206, "status": "survive", "tests": 1}
+{"i": 208, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 210, "status": "assert", "tests": 1, "stop": "test_twod_direct_flux.DirectFlux.test_boundary_requires_complete_hats", "why": "        [ True, False, False, False, False, False, False],..."}
+{"i": 212, "status": "assert", "tests": 1, "stop": "test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions", "why": "        [ 0.116383-0.006635j,  0.243764-0.064595j, -0.033604-0.039499j,..."}
+{"i": 214, "status": "survive", "tests": 1}
+{"i": 216, "status": "survive", "tests": 2}
+{"i": 218, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 220, "status": "survive", "tests": 2}
+{"i": 222, "status": "survive", "tests": 4}
+{"i": 224, "status": "survive", "tests": 6}
+{"i": 226, "status": "survive", "tests": 2}
+{"i": 228, "status": "survive", "tests": 3}
+{"i": 230, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "TypeError: slice indices must be integers or None or have an __index__ method"}
+{"i": 232, "status": "survive", "tests": 2}
+{"i": 234, "status": "survive", "tests": 1}
+{"i": 236, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.940993e-07+3.414486e-07j, -1.489553e-06+3.417592e-07j,..."}
+{"i": 238, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "TypeError: slice indices must be integers or None or have an __index__ method"}
+{"i": 240, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-7.005383e-07+3.093679e-07j, -5.108497e-07+3.088382e-07j,..."}
+{"i": 242, "status": "survive", "tests": 3}
+{"i": 244, "status": "survive", "tests": 2}
+{"i": 246, "status": "survive", "tests": 1}
+{"i": 248, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-3.951306e-07+2.159400e-07j, -4.271749e-07+2.159395e-07j,..."}
+{"i": 250, "status": "survive", "tests": 1}
+{"i": 252, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-3.935387e-07+2.159363e-07j, -4.260068e-07+2.159374e-07j,..."}
+{"i": 254, "status": "survive", "tests": 1}
+{"i": 256, "status": "assert", "tests": 1, "stop": "test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions", "why": "        [ 0.117503-0.007059j,  0.243818-0.06461j , -0.03651 -0.038989j,..."}
+{"i": 258, "status": "survive", "tests": 3}
+{"i": 260, "status": "survive", "tests": 1}
+{"i": 262, "status": "survive", "tests": 6}
+{"i": 264, "status": "survive", "tests": 1}
+{"i": 266, "status": "survive", "tests": 1}
+{"i": 268, "status": "survive", "tests": 1}
+{"i": 270, "status": "survive", "tests": 2}
+{"i": 272, "status": "survive", "tests": 2}
+{"i": 274, "status": "survive", "tests": 2}
+{"i": 276, "status": "survive", "tests": 3}
+{"i": 278, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.float64(0.002363988790330099) not less than 0.0022"}
+{"i": 280, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.918894e-07+3.414437e-07j, -1.487356e-06+3.417604e-07j,..."}
+{"i": 282, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.940993e-07+3.414486e-07j, -1.489553e-06+3.417592e-07j,..."}
+{"i": 284, "status": "survive", "tests": 5}
+{"i": 286, "status": "assert", "tests": 1, "stop": "test_twod_direct_flux.DirectFlux.test_boundary_requires_complete_hats", "why": "        [False, False, False, False, False, False, False],..."}
+{"i": 288, "status": "survive", "tests": 3}
+{"i": 290, "status": "survive", "tests": 1}
+{"i": 292, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-4.940993e-07+3.414486e-07j, -1.489553e-06+3.417592e-07j,..."}
+{"i": 294, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 296, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 298, "status": "assert", "tests": 2, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "         1.949231-1.620131j,  1.1793  -2.64493j ]])"}

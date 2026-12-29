@@ -1,0 +1,47 @@
+{"i": 299, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 297, "status": "survive", "tests": 2}
+{"i": 295, "status": "survive", "tests": 3}
+{"i": 293, "status": "survive", "tests": 3}
+{"i": 291, "status": "survive", "tests": 1}
+{"i": 289, "status": "survive", "tests": 1}
+{"i": 287, "status": "error", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "ZeroDivisionError: float division by zero"}
+{"i": 285, "status": "survive", "tests": 6}
+{"i": 283, "status": "harness"}
+{"i": 281, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 279, "status": "survive", "tests": 1}
+{"i": 277, "status": "survive", "tests": 1}
+{"i": 275, "status": "survive", "tests": 1}
+{"i": 273, "status": "assert", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "       [-1.238296e-06+3.414486e-07j, -2.101121e-06+3.417592e-07j,..."}
+{"i": 271, "status": "survive", "tests": 4}
+{"i": 269, "status": "survive", "tests": 1}
+{"i": 267, "status": "survive", "tests": 4}
+{"i": 265, "status": "survive", "tests": 1}
+{"i": 263, "status": "survive", "tests": 3}
+{"i": 261, "status": "survive", "tests": 6}
+{"i": 259, "status": "harness"}
+{"i": 257, "status": "survive", "tests": 1}
+{"i": 255, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "ValueError: operands could not be broadcast together with shapes (54,5) (56,5) (54,5)"}
+{"i": 253, "status": "error", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "ZeroDivisionError: float division by zero"}
+{"i": 251, "status": "error", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "IndexError: list index out of range"}
+{"i": 249, "status": "survive", "tests": 2}
+{"i": 247, "status": "error", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "ValueError: Polynomial near quadrature did not converge; refine the mesh. Panels 0 / 1, k=20.958450219516816, intervals=((0.99951171875, 1.0), (0.0, 0.0001220703125)), relative change=7.75e-06."}
+{"i": 245, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "FloatingPointError: Thin-gap Galerkin quadrature requires |k|L <= 3 in the evaluated medium. Got 3.1406001245964665 for panels [-0.131      -0.02493333]-[-0.175      -0.03666667] / [-0.23       -0.05133333]-[-0.082      -0.02786667]. Refine the bound"}
+{"i": 243, "status": "survive", "tests": 1}
+{"i": 241, "status": "survive", "tests": 4}
+{"i": 239, "status": "survive", "tests": 3}
+{"i": 237, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "ValueError: Invalid native scatter layout."}
+{"i": 235, "status": "survive", "tests": 3}
+{"i": 233, "status": "survive", "tests": 1}
+{"i": 231, "status": "error", "tests": 1, "stop": "test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature", "why": "ValueError: shape mismatch: value array of shape (1,2,4,4) could not be broadcast to indexing result of shape (1,2,2,4)"}
+{"i": 229, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "ValueError: Boundary polynomial degree must be 1, 2 or 3."}
+{"i": 227, "status": "survive", "tests": 5}
+{"i": 225, "status": "survive", "tests": 2}
+{"i": 223, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 221, "status": "survive", "tests": 1}
+{"i": 219, "status": "survive", "tests": 6}
+{"i": 217, "status": "survive", "tests": 1}
+{"i": 215, "status": "assert", "tests": 2, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_fused_permuted_tiles_match_independent_operators", "why": "         0.000000e+00+0.000000e+00j, -1.529328e-05-1.054380e-05j],..."}
+{"i": 213, "status": "survive", "tests": 3}
+{"i": 211, "status": "assert", "tests": 2, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_fused_permuted_tiles_match_independent_operators", "why": "         0.000000e+00+0.000000e+00j,  4.703858e-06-5.674690e-06j],..."}
+{"i": 209, "status": "survive", "tests": 2}
+{"i": 207, "status": "survive", "tests": 3}

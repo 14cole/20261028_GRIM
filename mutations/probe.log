@@ -1,0 +1,80 @@
+clean points
+clean material
+clean segment
+clean wedge
+clean moments
+clean kernels
+clean nodes
+clean poles
+clean selfblock
+6 segment AssertionError
+17 wedge AssertionError
+20 nodes AssertionError
+32 moments AssertionError
+50 material AssertionError
+64 material AssertionError
+65 selfblock AssertionError
+67 wedge AssertionError
+85 selfblock AssertionError
+86 wedge AssertionError
+96 kernels AssertionError
+100 selfblock AssertionError
+103 selfblock AssertionError
+107 nodes AssertionError
+110 moments AssertionError
+117 kernels AssertionError
+122 moments AssertionError
+127 poles AssertionError
+137 segment AssertionError
+141 selfblock AssertionError
+146 nodes AssertionError
+150 nodes AssertionError
+151 moments AssertionError
+154 nodes AssertionError
+159 kernels AssertionError
+160 moments AssertionError
+161 material AssertionError
+163 segment AssertionError
+165 nodes IndexError
+177 nodes ZeroDivisionError
+182 material AssertionError
+186 nodes AssertionError
+195 selfblock AssertionError
+198 kernels AssertionError
+199 segment AssertionError
+200 nodes AssertionError
+202 kernels AssertionError
+206 nodes AssertionError
+214 material AssertionError
+218 selfblock AssertionError
+222 poles AssertionError
+223 selfblock AssertionError
+224 points AssertionError
+225 segment AssertionError
+233 moments AssertionError
+234 moments AssertionError
+236 nodes AssertionError
+241 poles AssertionError
+245 points AssertionError
+246 selfblock AssertionError
+247 nodes AssertionError
+249 wedge AssertionError
+250 selfblock AssertionError
+253 nodes ZeroDivisionError
+254 moments AssertionError
+255 kernels AssertionError
+258 material AssertionError
+276 kernels AssertionError
+277 kernels AssertionError
+282 nodes AssertionError
+287 nodes ZeroDivisionError
+289 selfblock AssertionError
+292 nodes AssertionError
+300 material AssertionError
+301 material AssertionError
+302 material AssertionError
+303 material AssertionError
+306 segment AssertionError
+307 segment AssertionError
+308 segment AssertionError
+309 segment AssertionError

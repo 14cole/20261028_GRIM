@@ -1,0 +1,9 @@
+Repeated [(39, 3), (68, 33), (101, 92), (180, 172), (184, 55), (238, 18), (288, 114)] same compiled code [181, 259, 283]
+scored 302 test executions 650 Counter({'survive': 177, 'assert': 87, 'error': 38})
+factor Counter({'survive': 60, 'assert': 47, 'error': 6})
+half Counter({'survive': 19, 'assert': 6, 'error': 3})
+medium Counter({'survive': 6, 'assert': 5, 'error': 1})
+polarization Counter({'survive': 6, 'assert': 5, 'error': 1})
+quadrature Counter({'survive': 16})
+sign Counter({'survive': 70, 'error': 27, 'assert': 24})
+Survivors caught by probes Counter({'AssertionError': 46})

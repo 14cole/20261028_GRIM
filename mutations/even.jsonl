@@ -1,0 +1,4 @@
+{"i": 0, "status": "assert", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "         1.94767 -1.625462j,  1.175931-2.648344j]])"}
+{"i": 2, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 4, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 6, "status": "survive", "tests": 3}

@@ -87,6 +87,7 @@ if __name__=='__main__':
             if name.startswith(str(root)+'/') and f in fast.funcs:fast.funcs[f].append(obj)
         elif type(obj).__name__=='_lru_cache_wrapper' and getattr(obj,'__module__','').startswith('ghost_backend'):clear.append(obj)
     for m in cases:
+        if len(sys.argv)>2 and m['i']!=int(sys.argv[2]):continue
         tests=[t for t,v in groups.items() if m['file'] in v]
         if not tests:continue
         pid=os.fork()

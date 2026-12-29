@@ -1,0 +1,9 @@
+clean points
+clean material
+clean segment
+clean wedge
+clean moments
+clean kernels
+clean nodes
+clean poles
+clean selfblock

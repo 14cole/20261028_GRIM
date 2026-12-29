@@ -1,0 +1,303 @@
+id,file,line,old,new,kind,status,tests_run,first_stop,followup,test_or_review
+0,operators.py,355,"q[None, :, None] * obs_seg[:, None, :]","(1.01*(q[None, :, None] * obs_seg[:, None, :]))",factor,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+1,assembly/direct_flux.py,66,reach - 1.01*h,reach + 1.01*h,sign,assert,1,test_twod_direct_flux.DirectFlux.test_boundary_requires_complete_hats,,
+2,formulations/sheet_dielectric.py,300,.5,0.49,half,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+3,operators.py,3197,src_order,"max(2, src_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+4,formulations/sheet_dielectric.py,199,first.eps_plus,first.eps_minus,medium,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+5,formulations/sheet_dielectric.py,410,oracle.pol == 'TE',oracle.pol == 'TM',polarization,survive,2,,,"Solve TE then TM on a 513-row bridge. Count dense assembly and recovery calls, verify the last partial tile against an isolated TM. Rebuilding may preserve fields."
+6,assembly/separation.py,31,delta*delta,(1.01*(delta*delta)),factor,survive,3,,segment AssertionError,python mutations/probe.py run 6 tests segment()
+7,operators.py,3070,int(want_s) + (2 if want_k else 0),int(want_s) - (2 if want_k else 0),sign,survive,3,,,Enable S and K together and observe the tile budget at exactly one tile. Count complex work arrays. A size-only change can preserve numerical results.
+8,assembly/kernels.py,396,.5,0.49,half,error,1,test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions,,
+9,operators.py,2717,src_order,"max(2, src_order-2)",quadrature,survive,1,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+10,formulations/sheet_dielectric.py,143,info.eps_plus,info.mu_plus,medium,survive,1,,,"One TE card perpendicular to a flat epsilon 9, mu 1 face. Test a weld and a 1 micrometer gap. Require a junction limit, repeat with epsilon 4 for acceptance."
+11,formulations/sheet_dielectric.py,251,pol == 'TM',pol == 'TE',polarization,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+12,assembly/kernels.py,423,"abs(native-ref)/np.maximum(abs(ref),1e-280)","(1.01*(abs(native-ref)/np.maximum(abs(ref),1e-280)))",factor,survive,5,,,"Supply a one-interval mock Hankel table with relative error 0.995 times its tolerance, then 1.005. Check endpoints and worst sample against direct Hankel evaluation."
+13,assembly/kernels.py,280,"a[:,0,None]*dirs[None,:,0]+a[:,1,None]*dirs[None,:,1]","a[:,0,None]*dirs[None,:,0]-a[:,1,None]*dirs[None,:,1]",sign,survive,3,,,"One vertical P1 segment centered at (2,3), look 45 degrees, k=2.7. Integrate both endpoint hats times exp(ik d·r) analytically or by 32 Gauss nodes."
+14,formulations/sheet_dielectric.py,272,.5,0.49,half,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+15,operators.py,3322,src_order,"max(2, src_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+16,formulations/sheet_dielectric.py,143,info.eps_plus,info.eps_minus,medium,survive,1,,,"One TE card perpendicular to a flat epsilon 9, mu 1 face. Test a weld and a 1 micrometer gap. Require a junction limit, repeat with epsilon 4 for acceptance."
+17,geometry.py,1085,"polarization == ""TM""","polarization == ""TE""",polarization,survive,1,,wedge AssertionError,python mutations/probe.py run 17 tests wedge()
+18,operators.py,3263,width * a,(1.01*(width * a)),factor,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+19,operators.py,2720,start+per_batch,start-per_batch,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+20,operators.py,3941,0.5,0.49,half,survive,5,,nodes AssertionError,python mutations/probe.py run 20 tests nodes()
+21,operators.py,3640,src_order,"max(2, src_order-2)",quadrature,survive,1,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+22,formulations/sheet_dielectric.py,112,info.eps_plus,info.eps_minus,medium,survive,1,,,"One TE card perpendicular to a flat epsilon 9, mu 1 face. Test a weld and a 1 micrometer gap. Require a junction limit, repeat with epsilon 4 for acceptance."
+23,formulations/sheet_dielectric.py,252,pol == 'TM',pol == 'TE',polarization,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+24,operators.py,3139,"0.5 * (obs_len[:, None] + src_len[None, :])","(1.01*(0.5 * (obs_len[:, None] + src_len[None, :])))",factor,survive,3,,,"Use lossy k and two different lengths. Set attenuation at the closest possible distance to 0.999 of the cutoff, then 1.001. Assert far kernel invocation."
+25,geometry.py,1938,ux * vy - uy * vx,ux * vy + uy * vx,sign,survive,6,,,"Segments (1,1)→(2,3) and (1,1)→(3,5) overlap. Require rejection and keep it after translation."
+26,formulations/sheet_dielectric.py,272,.5,0.49,half,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+27,operators.py,3322,obs_order,"max(2, obs_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+28,formulations/sheet_dielectric.py,112,info.eps_plus,info.mu_plus,medium,survive,1,,,"One TE card perpendicular to a flat epsilon 9, mu 1 face. Test a weld and a 1 micrometer gap. Require a junction limit, repeat with epsilon 4 for acceptance."
+29,formulations/sheet_dielectric.py,236,pol == 'TE',pol == 'TM',polarization,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+30,operators.py,1058,"weights[None, :] * deriv","(1.01*(weights[None, :] * deriv))",factor,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+31,operators.py,2717,"max(int(obs_order), int(src_order)) + 1","max(int(obs_order), int(src_order)) - 1",sign,survive,1,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+32,basis.py,105,.5,0.49,half,survive,1,,moments AssertionError,python mutations/probe.py run 32 tests moments()
+33,operators.py,3197,obs_order,"max(2, obs_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+34,formulations/sheet_dielectric.py,199,first.eps_plus,first.mu_plus,medium,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+35,formulations/sheet_dielectric.py,254,pol == 'TM',pol == 'TE',polarization,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+36,polynomial_quadrature.py,90,"y[:, None]*ds","(1.01*(y[:, None]*ds))",factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+37,operators.py,599,amr * moment - ami * 0.0,amr * moment + ami * 0.0,sign,survive,1,,,Check algebraic equivalence first. Terms multiplied by zero may be unobservable. For the others integrate a lossy P1 self panel as in probe.py.
+38,geometry.py,1860,0.5,0.49,half,survive,6,,,"Two adjacent edges of length just above the weld scale, next vertex at 0.495 of that length. Check the local proximity decision."
+40,formulations/sheet_dielectric.py,217,first.k_plus,first.k_minus,medium,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+41,geometry.py,1257,pol == 'TE',pol == 'TM',polarization,survive,2,,,"Check both ends of an oblique open card, one welded to epsilon 4. Compare the first two distances on each arm and the TE exponent after rotation and reversal."
+42,geometry.py,3025,complex(mu) / n,(1.01*(complex(mu) / n)),factor,survive,3,,,No finite sign change expected for positive scaling of mu/n. Equivalent in ordinary range. Do not test the multiplier.
+43,operators.py,3076,int(want_s) + (2 if want_k else 0),int(want_s) - (2 if want_k else 0),sign,survive,3,,,Enable S and K together and observe the tile budget at exactly one tile. Count complex work arrays. A size-only change can preserve numerical results.
+44,geometry.py,2081,0.5,0.49,half,survive,3,,,"Spy on the constant impedance sampling position. If constant, any position gives the same physics."
+45,operators.py,3022,obs_order,"max(2, obs_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+46,formulations/sheet_dielectric.py,199,first.mu_plus,first.eps_plus,medium,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+47,geometry.py,2840,str(polarization).upper() == 'TE',str(polarization).upper() == 'TM',polarization,survive,3,,,Two joined card segments. Check TE jump continuity at the common node and distinguish a true free endpoint.
+48,polynomial_quadrature.py,120,diff @ normal,(1.01*(diff @ normal)),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+49,operators.py,3139,"center_dist - 0.5 * (obs_len[:, None] + src_len[None, :])","center_dist + 0.5 * (obs_len[:, None] + src_len[None, :])",sign,survive,3,,,"Use lossy k and two different lengths. Set attenuation at the closest possible distance to 0.999 of the cutoff, then 1.001. Assert far kernel invocation."
+50,geometry.py,398,0.5,0.49,half,survive,3,,material AssertionError,python mutations/probe.py run 50 tests material()
+51,operators.py,2576,obs_order,"max(2, obs_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+52,formulations/sheet_dielectric.py,199,first.mu_plus,first.mu_minus,medium,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+53,operators.py,2420,src_order,"max(2, src_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+54,formulations/sheet_dielectric.py,248,pol == 'TE',pol == 'TM',polarization,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+55,operators.py,1058,"(weights[None, :] * deriv)[:, :, None] * ps","(1.01*((weights[None, :] * deriv)[:, :, None] * ps))",factor,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+56,assembly/kernels.py,393,TABLE_INTERVALS+1,TABLE_INTERVALS-1,sign,survive,5,,,Mock exactly TABLE_INTERVALS+1 boundaries. Verify the interval budget accepts the final legal table.
+57,geometry.py,2664,0.5,0.49,half,survive,3,,,"Linear resistance on two unequal panels of lengths 1 and 3. Normalized centers 0.125 and 0.625, reverse endpoints too. A value always overwritten is equivalent."
+58,operators.py,2577,src_order,"max(2, src_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+59,formulations/sheet_dielectric.py,218,pol == 'TE',pol == 'TM',polarization,survive,3,,,"One card ending on epsilon 4, mu 2. Check TE free-end pins, flux scale 1/4 versus TM 1/2, and pure source type before assembly."
+60,polynomial_quadrature.py,580,64 * np.finfo(float).eps,(1.01*(64 * np.finfo(float).eps)),factor,survive,3,,,Shared endpoint mismatch at 64.25 ulps of the larger scale. Check whether the gap is zeroed in the displacement calculation.
+61,assembly/separation.py,89,half+ADAPTIVE_PROJECTION*scale,half-ADAPTIVE_PROJECTION*scale,sign,survive,3,,,Use an oblique endpoint projecting onto the middle of a segment. Compare exact point-to-line distance and branch selection just below and above 0.25 and 0.5 lengths.
+62,assembly/separation.py,87,.5,0.49,half,survive,3,,,Use an oblique endpoint projecting onto the middle of a segment. Compare exact point-to-line distance and branch selection just below and above 0.25 and 0.5 lengths.
+63,operators.py,2672,obs_order,"max(2, obs_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+64,geometry.py,3185,"pol == ""TE""","pol == ""TM""",polarization,survive,3,,material AssertionError,python mutations/probe.py run 64 tests material()
+65,operators.py,569,z / 2.0,(1.01*(z / 2.0)),factor,survive,1,,selfblock AssertionError,python mutations/probe.py run 65 tests selfblock()
+66,operators.py,3116,"obs_ctr[:, 1][:, None] - src_centers[src_slice, 1][None, :]","obs_ctr[:, 1][:, None] + src_centers[src_slice, 1][None, :]",sign,assert,2,test_twod_sheet_dielectric.SheetDielectricTests.test_fused_permuted_tiles_match_independent_operators,,
+67,geometry.py,1064,0.5,0.49,half,survive,2,,wedge AssertionError,python mutations/probe.py run 67 tests wedge()
+69,formulations/sheet_dielectric.py,199,pol == 'TM',pol == 'TE',polarization,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+70,assembly/kernels.py,292,.5,0.49,half,survive,1,,,"One vertical P1 segment centered at (2,3), look 45 degrees, k=2.7. Integrate both endpoint hats times exp(ik d·r) analytically or by 32 Gauss nodes."
+71,operators.py,2672,src_order,"max(2, src_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+72,operators.py,276,"q[None, :, None] * obs_seg[:, None, :]","(1.01*(q[None, :, None] * obs_seg[:, None, :]))",factor,survive,1,,,"Two translated unequal sloped segments, reverse shared endpoint order. Compare individual S and K entries to direct high-order Duffy quadrature, native off."
+73,polynomial_quadrature.py,80,src.p0 + (sa if shared[1] else sb)*(src.p1-src.p0),src.p0 - (sa if shared[1] else sb)*(src.p1-src.p0),sign,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+74,assembly/kernels.py,294,.5,0.49,half,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+75,operators.py,2717,obs_order,"max(2, obs_order-2)",quadrature,survive,1,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+76,geometry.py,1938,lu * lv,(1.01*(lu * lv)),factor,survive,6,,,"Segments (1,1)→(2,3) and (1,1)→(3,5) overlap. Require rejection and keep it after translation."
+77,geometry.py,1335,pts[-2] - pts[-1],pts[-2] + pts[-1],sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+78,assembly/kernels.py,396,.5,0.49,half,error,1,test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions,,
+79,operators.py,2420,obs_order,"max(2, obs_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+80,formulations/sheet_dielectric.py,515,layout.s * layout.col_scale[:layout.nn],(1.01*(layout.s * layout.col_scale[:layout.nn])),factor,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+81,polynomial_quadrature.py,85,src.p1-src.p0,src.p1+src.p0,sign,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+82,geometry.py,2049,0.5,0.49,half,survive,3,,,"Set transmitting TM sheet Z=−i eta0/2. Its decay index is 1, bound phase index sqrt(2)."
+83,operators.py,3640,obs_order,"max(2, obs_order-2)",quadrature,survive,1,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+84,operators.py,1040,"x0[None, :, None] * d_o[pick, None, :]","(1.01*(x0[None, :, None] * d_o[pick, None, :]))",factor,survive,1,,,"Two translated unequal sloped segments, reverse shared endpoint order. Compare individual S and K entries to direct high-order Duffy quadrature, native off."
+85,operators.py,602,t1i - t2i,t1i + t2i,sign,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,selfblock AssertionError,
+86,geometry.py,1058,0.5,0.49,half,survive,2,,wedge AssertionError,python mutations/probe.py run 86 tests wedge()
+87,operators.py,3023,src_order,"max(2, src_order-2)",quadrature,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+88,geometry.py,2054,eps * mu + kappa * kappa,eps * mu - kappa * kappa,sign,survive,3,,,"Set transmitting TM sheet Z=−i eta0/2. Its decay index is 1, bound phase index sqrt(2)."
+89,assembly/kernels.py,294,.5,0.49,half,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+90,geometry.py,1862,proximity_fraction * min(features),(1.01*(proximity_fraction * min(features))),factor,survive,6,,,"Two adjacent edges of length just above the weld scale, next vertex at 0.495 of that length. Check the local proximity decision."
+91,geometry.py,2650,q0 + q1,q0 - q1,sign,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+92,operators.py,3139,0.5,0.49,half,survive,3,,,"Use lossy k and two different lengths. Set attenuation at the closest possible distance to 0.999 of the cutoff, then 1.001. Assert far kernel invocation."
+93,geometry.py,1218,2.0 * math.pi,(1.01*(2.0 * math.pi)),factor,survive,1,,,"Check both ends of an oblique open card, one welded to epsilon 4. Compare the first two distances on each arm and the TE exponent after rotation and reversal."
+94,polynomial_quadrature.py,597,"origin[:, 1:2] + x * seg_o[:, 1:2] - y * seg_s[:, 1:2]","origin[:, 1:2] + x * seg_o[:, 1:2] + y * seg_s[:, 1:2]",sign,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_intersection_check_survives_vectorization,,
+95,assembly/kernels.py,404,.5,0.49,half,survive,5,,,"Supply a one-interval mock Hankel table with relative error 0.995 times its tolerance, then 1.005. Check endpoints and worst sample against direct Hankel evaluation."
+96,polynomial_quadrature.py,489,k * distance,(1.01*(k * distance)),factor,assert,3,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,kernels AssertionError,
+97,geometry.py,2278,stop + 1,stop - 1,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+98,assembly/kernels.py,395,.5,0.49,half,error,1,test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions,,
+99,assembly/kernels.py,293,"lengths[part,None]*np.exp(1j*float(k)*dot2(centers[part]))","(1.01*(lengths[part,None]*np.exp(1j*float(k)*dot2(centers[part]))))",factor,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+100,operators.py,592,c1r * ii + c1i * ir,c1r * ii - c1i * ir,sign,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,selfblock AssertionError,
+102,assembly/direct_flux.py,66,1.01*h,(1.01*(1.01*h)),factor,survive,1,,,Full hats on either side of the reach−1.01h shortcut. Check selection with a brute-force distance mask and count fast exits.
+103,operators.py,591,lr[pending] - harmonic,lr[pending] + harmonic,sign,survive,1,,selfblock AssertionError,python mutations/probe.py run 103 tests selfblock()
+104,geometry.py,2283,0.5,0.49,half,survive,1,,,"Minimum advisory run of equal turns, last chord longest. Check largest L²/(8R) with R from mean adjacent length over angle."
+105,polynomial_quadrature.py,121,weight * derivative,(1.01*(weight * derivative)),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+106,geometry.py,1174,start + (stop - start) * ((distance - traveled) / length),start - (stop - start) * ((distance - traveled) / length),sign,survive,2,,,Two short collinear pieces before a turn. End one panel halfway through the turn and compare its chord direction to direct interpolation.
+107,operators.py,3940,0.5,0.49,half,survive,5,,nodes AssertionError,python mutations/probe.py run 107 tests nodes()
+108,assembly/kernels.py,414,CONDITIONING_FACTOR*eps*abs(k),(1.01*(CONDITIONING_FACTOR*eps*abs(k))),factor,survive,5,,,"Supply a one-interval mock Hankel table with relative error 0.995 times its tolerance, then 1.005. Check endpoints and worst sample against direct Hankel evaluation."
+109,operators.py,3267,a+1,a-1,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+110,basis.py,105,.5,0.49,half,survive,1,,moments AssertionError,python mutations/probe.py run 110 tests moments()
+111,assembly/kernels.py,405,test*width,(1.01*(test*width)),factor,error,1,test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions,,
+112,assembly/thin_gap.py,54,"d[:, 1] * tangent[:, 0] - d[:, 0] * tangent[:, 1]","d[:, 1] * tangent[:, 0] + d[:, 0] * tangent[:, 1]",sign,survive,2,,,Rotate a nearly parallel thin pair by 45 degrees and offset one end almost a length. Compare qualification to its unrotated version.
+113,geometry.py,2650,0.5,0.49,half,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+114,operators.py,3119,center_dist / scale,(1.01*(center_dist / scale)),factor,survive,3,,,Translate and rotate equal short panels at 0.999 and 1.001 times the far ratio. Assert routing against exact center distance.
+115,geometry.py,1933,oa[0] - shared[0][0],oa[0] + shared[0][0],sign,survive,6,,,"Segments (1,1)→(2,3) and (1,1)→(3,5) overlap. Require rejection and keep it after translation."
+116,operators.py,743,0.5,0.49,half,survive,1,,,"Acute touching pair at nonzero displacement and a pole 0.63+0.01i. Check dyadic edge sizes, split count and moment of t³. For endpoint search use distance just below two snap units."
+117,polynomial_quadrature.py,469,.25 * j0(kr),(1.01*(.25 * j0(kr))),factor,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,kernels AssertionError,
+118,assembly/direct_flux.py,90,start+4096,start-4096,sign,error,1,test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions,,
+119,geometry.py,2676,0.5,0.49,half,survive,3,,,"Linear resistance on two unequal panels of lengths 1 and 3. Normalized centers 0.125 and 0.625, reverse endpoints too. A value always overwritten is equivalent."
+120,polynomial_quadrature.py,896,g.obs_length[batch.pair_ids] * g.src_length[batch.pair_ids],(1.01*(g.obs_length[batch.pair_ids] * g.src_length[batch.pair_ids])),factor,survive,2,,,Near-zero projected component at the absolute length-product floor. Compare pass/fail just on either side.
+121,assembly/kernels.py,404,2*n+3,2*n-3,sign,survive,5,,,"Supply a one-interval mock Hankel table with relative error 0.995 times its tolerance, then 1.005. Check endpoints and worst sample against direct Hankel evaluation."
+122,basis.py,146,.5,0.49,half,survive,2,,moments AssertionError,python mutations/probe.py run 122 tests moments()
+123,polynomial_quadrature.py,772,2 + b,2 - b,sign,survive,2,,,"Use one translated slanted pair on subintervals [0.2,0.6] and [0.4,0.9]. Compare separated, self and reversed shared-corner moments to split-triangle Gauss quadrature."
+124,operators.py,597,c1r * par,(1.01*(c1r * par)),factor,survive,1,,,Integrate a single P1 self panel with kL=1.8−0.4i using the split-triangle rule in probe.py. For the stopping bound count series terms near the cutoff.
+125,operators.py,3033,width - 1,width + 1,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+126,operators.py,949,2.0 * NODE_SNAP_TOLERANCE,(1.01*(2.0 * NODE_SNAP_TOLERANCE)),factor,survive,3,,,"Acute touching pair at nonzero displacement and a pole 0.63+0.01i. Check dyadic edge sizes, split count and moment of t³. For endpoint search use distance just below two snap units."
+127,operators.py,717,z - 1.0,z + 1.0,sign,survive,4,,poles AssertionError,python mutations/probe.py run 127 tests poles()
+128,polynomial_quadrature.py,77,(ob-oa)*(x-y),(1.01*((ob-oa)*(x-y))),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+129,operators.py,2639,"s_blocks[:, 1, 0] + s_blocks[:, 1, 1]","s_blocks[:, 1, 0] - s_blocks[:, 1, 1]",sign,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+130,polynomial_quadrature.py,597,"x * seg_o[:, 1:2]","(1.01*(x * seg_o[:, 1:2]))",factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_intersection_check_survives_vectorization,,
+131,polynomial_quadrature.py,323,degree + 1,degree - 1,sign,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+132,assembly/kernels.py,416,relative/point_tolerance,(1.01*(relative/point_tolerance)),factor,survive,5,,,"Supply a one-interval mock Hankel table with relative error 0.995 times its tolerance, then 1.005. Check endpoints and worst sample against direct Hankel evaluation."
+133,operators.py,2720,start+per_batch,start-per_batch,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+134,formulations/sheet_dielectric.py,250,1j * k0,(1.01*(1j * k0)),factor,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+135,formulations/sheet_dielectric.py,127,start - card,start + card,sign,survive,1,,,"One TE card perpendicular to a flat epsilon 9, mu 1 face. Test a weld and a 1 micrometer gap. Require a junction limit, repeat with epsilon 4 for acceptance."
+136,operators.py,3242,"obs_norm[:, 0, None]*src_norm[None, :, 0]","(1.01*(obs_norm[:, 0, None]*src_norm[None, :, 0]))",factor,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+137,assembly/separation.py,56,x-a,x+a,sign,survive,2,,segment AssertionError,python mutations/probe.py run 137 tests segment()
+138,geometry.py,1100,float(wavelength) / (2.0 * scale),(1.01*(float(wavelength) / (2.0 * scale))),factor,survive,2,,,"Unequal 180 and 90 degree sectors with weights 1 and 4. Use the separated sine root for TM, then test grading just at an integer log-depth boundary."
+139,formulations/sheet_dielectric.py,389,i+512,i-512,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+140,assembly/kernels.py,280,"a[:,1,None]*dirs[None,:,1]","(1.01*(a[:,1,None]*dirs[None,:,1]))",factor,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+141,operators.py,592,c1r * ir - c1i * ii,c1r * ir + c1i * ii,sign,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,selfblock AssertionError,
+142,geometry.py,3021,64.0 * np.finfo(float).eps,(1.01*(64.0 * np.finfo(float).eps)),factor,survive,3,,,Use a nearly real passive double-negative index at 64 machine eps from the branch cutoff. Check selected root against the limiting absorption branch.
+143,polynomial_quadrature.py,548,ob - oa,ob + oa,sign,survive,3,,,"Use one translated slanted pair on subintervals [0.2,0.6] and [0.4,0.9]. Compare separated, self and reversed shared-corner moments to split-triangle Gauss quadrature."
+144,operators.py,3117,mdy * mdy,(1.01*(mdy * mdy)),factor,survive,3,,,Translate and rotate equal short panels at 0.999 and 1.001 times the far ratio. Assert routing against exact center distance.
+145,polynomial_quadrature.py,773,"po - (p0s + ts[:, None] * segs)","po + (p0s + ts[:, None] * segs)",sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+146,polynomial_quadrature.py,341,u*v,(1.01*(u*v)),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,nodes AssertionError,
+147,polynomial_quadrature.py,660,degree + 1,degree - 1,sign,error,1,test_twod_polynomial_near.PolynomialNearTests.test_self_matches_full_duffy_rule,,
+148,polynomial_quadrature.py,769,"to[:, None] * sego","(1.01*(to[:, None] * sego))",factor,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+149,geometry.py,1594,a2[1] - a1[1],a2[1] + a1[1],sign,survive,1,,,Two translated sloping segments crossing just above and just below snap tolerance. Check rotated and sign-reversed integer determinant results.
+150,polynomial_quadrature.py,326,(m + 1) * total**2,(1.01*((m + 1) * total**2)),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,nodes AssertionError,
+151,basis.py,132,j+1,j-1,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,moments AssertionError,
+152,geometry.py,2676,0.5 * p.length,(1.01*(0.5 * p.length)),factor,survive,3,,,"Linear resistance on two unequal panels of lengths 1 and 3. Normalized centers 0.125 and 0.625, reverse endpoints too. A value always overwritten is equivalent."
+153,operators.py,1981,"min(max(int(degree), 1), 3) - 1","min(max(int(degree), 1), 3) + 1",sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+154,polynomial_quadrature.py,340,u*v,(1.01*(u*v)),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,nodes AssertionError,
+155,geometry.py,1219,i + 1,i - 1,sign,survive,2,,,"Check both ends of an oblique open card, one welded to epsilon 4. Compare the first two distances on each arm and the TE exponent after rotation and reversal."
+156,polynomial_quadrature.py,114,log_moments(qo) / (2 * np.pi),(1.01*(log_moments(qo) / (2 * np.pi))),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+157,polynomial_quadrature.py,632,ob - oa,ob + oa,sign,survive,4,,,"Use one translated slanted pair on subintervals [0.2,0.6] and [0.4,0.9]. Compare separated, self and reversed shared-corner moments to split-triangle Gauss quadrature."
+158,geometry.py,2283,0.5 * (la + lb) / np.abs(theta[run]),(1.01*(0.5 * (la + lb) / np.abs(theta[run]))),factor,survive,1,,,"Minimum advisory run of equal turns, last chord longest. Check largest L²/(8R) with R from mean adjacent length over angle."
+159,assembly/kernels.py,31,1+v2*(-1/6+v2*(1/120+v2*(-1/5040+v2/362880))),1-v2*(-1/6+v2*(1/120+v2*(-1/5040+v2/362880))),sign,survive,1,,kernels AssertionError,python mutations/probe.py run 159 tests kernels()
+160,basis.py,143,centers @ dirs.T,(1.01*(centers @ dirs.T)),factor,survive,2,,moments AssertionError,python mutations/probe.py run 160 tests moments()
+161,formulations/thin_layer.py,215,1.-beta,1.+beta,sign,survive,1,,material AssertionError,python mutations/probe.py run 161 tests material()
+162,formulations/sheet_dielectric.py,272,.5*self.eta,(1.01*(.5*self.eta)),factor,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+163,assembly/separation.py,26,b-a,b+a,sign,survive,3,,segment AssertionError,python mutations/probe.py run 163 tests segment()
+164,assembly/kernels.py,294,.5*f,(1.01*(.5*f)),factor,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+165,polynomial_quadrature.py,321,degree + 1,degree - 1,sign,error,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,nodes IndexError,
+166,polynomial_quadrature.py,112,np.log(abs(x - y)) / (2 * np.pi),(1.01*(np.log(abs(x - y)) / (2 * np.pi))),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+167,polynomial_quadrature.py,14,degree + 1,degree - 1,sign,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+168,operators.py,600,xi * 0.0,(1.01*(xi * 0.0)),factor,survive,1,,,Check algebraic equivalence first. Terms multiplied by zero may be unobservable. For the others integrate a lossy P1 self panel as in probe.py.
+169,assembly/thin_gap.py,44,p1 - p0,p1 + p0,sign,survive,2,,,Rotate a nearly parallel thin pair by 45 degrees and offset one end almost a length. Compare qualification to its unrotated version.
+170,formulations/sheet_dielectric.py,518,"layout.d[:, None]*x[:layout.nn]","(1.01*(layout.d[:, None]*x[:layout.nn]))",factor,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+171,assembly/kernels.py,64,e.p1-e.p0,e.p1+e.p0,sign,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+172,operators.py,3261,width * (a + 1),(1.01*(width * (a + 1))),factor,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+173,operators.py,1043,"1.0 - y0[None, :]","1.0 + y0[None, :]",sign,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+174,operators.py,3140,attenuation_rate * lower,(1.01*(attenuation_rate * lower)),factor,survive,3,,,"Use lossy k and two different lengths. Set attenuation at the closest possible distance to 0.999 of the cutoff, then 1.001. Assert far kernel invocation."
+175,operators.py,3367,start + _NEAR_SCATTER_MAX_PAIRS,start - _NEAR_SCATTER_MAX_PAIRS,sign,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+176,polynomial_quadrature.py,106,-1j*argument,(1.01*(-1j*argument)),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+177,polynomial_quadrature.py,325,n + m,n - m,sign,error,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,nodes ZeroDivisionError,
+178,geometry.py,1174,(stop - start) * ((distance - traveled) / length),(1.01*((stop - start) * ((distance - traveled) / length))),factor,survive,2,,,Two short collinear pieces before a turn. End one panel halfway through the turn and compare its chord direction to direct interpolation.
+179,polynomial_quadrature.py,678,degree + 1,degree - 1,sign,error,1,test_twod_polynomial_near.PolynomialNearTests.test_moment_rows_are_independent_of_chunk_boundaries,,
+182,geometry.py,992,2.0 / math.pi,(1.01*(2.0 / math.pi)),factor,survive,2,,material AssertionError,python mutations/probe.py run 182 tests material()
+183,assembly/kernels.py,404,2*n+3,2*n-3,sign,survive,5,,,"Supply a one-interval mock Hankel table with relative error 0.995 times its tolerance, then 1.005. Check endpoints and worst sample against direct Hankel evaluation."
+185,operators.py,3066,width-1,width+1,sign,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+186,operators.py,3941,0.5 * qw,(1.01*(0.5 * qw)),factor,survive,5,,nodes AssertionError,python mutations/probe.py run 186 tests nodes()
+187,geometry.py,1084,"np.trace(_sector_transfer(x, sectors), axis1=1, axis2=2) - 2.0","np.trace(_sector_transfer(x, sectors), axis1=1, axis2=2) + 2.0",sign,survive,2,,,"Unequal 180 and 90 degree sectors with weights 1 and 4. Use the separated sine root for TM, then test grading just at an integer log-depth boundary."
+188,geometry.py,1776,x1 * meters_scale,(1.01*(x1 * meters_scale)),factor,error,1,test_twod_type3_material.Type3MaterialTests.test_editor_and_solver_identify_ignored_flag,,
+189,operators.py,3188,width + 2,width - 2,sign,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+190,assembly/direct_flux.py,100,k*dist,(1.01*(k*dist)),factor,assert,1,test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions,,
+191,polynomial_quadrature.py,608,x0 - y0,x0 + y0,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+192,geometry.py,1438,"math.hypot(max(xs) - min(xs), max(ys) - min(ys)) * meters_scale","(1.01*(math.hypot(max(xs) - min(xs), max(ys) - min(ys)) * meters_scale))",factor,survive,6,,,Translate an almost degenerate closed triangle away from zero. Require unchanged orientation rejection at the area tolerance.
+193,polynomial_quadrature.py,774,"difference[:, 0] * difference[:, 0] + difference[:, 1] * difference[:, 1]","difference[:, 0] * difference[:, 0] - difference[:, 1] * difference[:, 1]",sign,survive,2,,,"Use one translated slanted pair on subintervals [0.2,0.6] and [0.4,0.9]. Compare separated, self and reversed shared-corner moments to split-triangle Gauss quadrature."
+194,assembly/kernels.py,346,.25j*k,(1.01*(.25j*k)),factor,assert,1,test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions,,
+195,operators.py,601,sr[pending] + (t1r - t2r),sr[pending] - (t1r - t2r),sign,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,selfblock AssertionError,
+196,operators.py,2642,raw.real / denom,(1.01*(raw.real / denom)),factor,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+197,polynomial_quadrature.py,579,eo - es,eo + es,sign,assert,2,test_twod_sheet_dielectric.SheetDielectricTests.test_fused_permuted_tiles_match_independent_operators,,
+198,polynomial_quadrature.py,491,".25j * hankel2e(0, argument) * phase","(1.01*(.25j * hankel2e(0, argument) * phase))",factor,assert,3,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,kernels AssertionError,
+199,assembly/separation.py,28,x-a,x+a,sign,survive,3,,segment AssertionError,python mutations/probe.py run 199 tests segment()
+200,operators.py,3940,0.5 * (qx + 1.0),(1.01*(0.5 * (qx + 1.0))),factor,survive,5,,nodes AssertionError,python mutations/probe.py run 200 tests nodes()
+201,geometry.py,1576,float(q[1]) - float(p[1]),float(q[1]) + float(p[1]),sign,survive,1,,,Two translated sloping segments crossing just above and just below snap tolerance. Check rotated and sign-reversed integer determinant results.
+202,assembly/kernels.py,27,sine/safe,(1.01*(sine/safe)),factor,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,kernels AssertionError,
+203,operators.py,3117,mdx * mdx + mdy * mdy,mdx * mdx - mdy * mdy,sign,survive,3,,,Translate and rotate equal short panels at 0.999 and 1.001 times the far ratio. Assert routing against exact center distance.
+204,assembly/kernels.py,280,"a[:,0,None]*dirs[None,:,0]","(1.01*(a[:,0,None]*dirs[None,:,0]))",factor,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+205,assembly/kernels.py,411,got-ref,got+ref,sign,error,1,test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions,,
+206,operators.py,748,"width[:, None] * t[None, :]","(1.01*(width[:, None] * t[None, :]))",factor,survive,1,,nodes AssertionError,python mutations/probe.py run 206 tests nodes()
+207,operators.py,3068,int(want_s) + (2 if want_k else 0),int(want_s) - (2 if want_k else 0),sign,survive,3,,,Enable S and K together and observe the tile budget at exactly one tile. Count complex work arrays. A size-only change can preserve numerical results.
+208,assembly/mass.py,14,c * _linear_mass_block(e),(1.01*(c * _linear_mass_block(e))),factor,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+209,geometry.py,1174,distance - traveled,distance + traveled,sign,survive,2,,,Two short collinear pieces before a turn. End one panel halfway through the turn and compare its chord direction to direct interpolation.
+210,assembly/direct_flux.py,76,dx*dx,(1.01*(dx*dx)),factor,assert,1,test_twod_direct_flux.DirectFlux.test_boundary_requires_complete_hats,,
+211,polynomial_quadrature.py,577,p0o + (oa if shared[0] else ob) * seg_o,p0o - (oa if shared[0] else ob) * seg_o,sign,assert,2,test_twod_sheet_dielectric.SheetDielectricTests.test_fused_permuted_tiles_match_independent_operators,,
+212,assembly/direct_flux.py,92,obs*src,(1.01*(obs*src)),factor,assert,1,test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions,,
+213,geometry.py,2685,1.0 - p.arc_s_center,1.0 + p.arc_s_center,sign,survive,3,,,"Linear resistance on two unequal panels of lengths 1 and 3. Normalized centers 0.125 and 0.625, reverse endpoints too. A value always overwritten is equivalent."
+214,formulations/thin_layer.py,215,1./beta,(1.01*(1./beta)),factor,survive,1,,material AssertionError,python mutations/probe.py run 214 tests material()
+215,operators.py,3208,"src_p0[:, None, :] + t_src_f[None, :, None] * src_seg[:, None, :]","src_p0[:, None, :] - t_src_f[None, :, None] * src_seg[:, None, :]",sign,assert,2,test_twod_sheet_dielectric.SheetDielectricTests.test_fused_permuted_tiles_match_independent_operators,,
+216,geometry.py,1101,(1.0 / nu - 1.0) * depth,(1.01*((1.0 / nu - 1.0) * depth)),factor,survive,2,,,"Unequal 180 and 90 degree sectors with weights 1 and 4. Use the separated sine root for TM, then test grading just at an integer log-depth boundary."
+217,basis.py,108,m + j,m - j,sign,survive,1,,,"P2 and P3 oblique single-panel moments versus 32 Gauss points, phase spans 0.003 and 2.7. Check requested rule at phase span 251 near the order cap."
+218,operators.py,629,0.25j * ell * ell,(1.01*(0.25j * ell * ell)),factor,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,selfblock AssertionError,
+219,geometry.py,1762,prim_idx + 1,prim_idx - 1,sign,survive,6,,,Assert both primitive numbers in a refusal for crossing second primitives. Diagnostic only.
+220,basis.py,113,coefficients[-1] * x,(1.01*(coefficients[-1] * x)),factor,survive,2,,,"P2 and P3 oblique single-panel moments versus 32 Gauss points, phase spans 0.003 and 2.7. Check requested rule at phase span 251 near the order cap."
+221,assembly/kernels.py,32,1/60+v2*(-1/1680+v2*(1/90720-v2/7983360)),1/60-v2*(-1/1680+v2*(1/90720-v2/7983360)),sign,survive,1,,,Evaluate sinc and half-derivative at 0.00999 against 60-digit elementary functions. Tiny high-order terms may round away in double precision.
+222,operators.py,724,"d_o[..., 0] * d_s[..., 1]","(1.01*(d_o[..., 0] * d_s[..., 1]))",factor,survive,4,,poles AssertionError,python mutations/probe.py run 222 tests poles()
+223,operators.py,593,0.0 - c2i,0.0 + c2i,sign,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,selfblock AssertionError,
+224,geometry.py,2698,"1.0 / max(float(tol), EPS)","(1.01*(1.0 / max(float(tol), EPS)))",factor,survive,6,,points AssertionError,python mutations/probe.py run 224 tests points()
+225,assembly/separation.py,54,b-a,b+a,sign,survive,2,,segment AssertionError,python mutations/probe.py run 225 tests segment()
+226,geometry.py,820,end_panel / minimum,(1.01*(end_panel / minimum)),factor,survive,2,,,Use probe.py points and material on a sloped non-origin primitive with unequal epsilon and mu. Verify unit and endpoint conversion separately.
+227,assembly/kernels.py,427,sum(p.c.nbytes for p in self.polys)+self.joint.c.nbytes,sum(p.c.nbytes for p in self.polys)-self.joint.c.nbytes,sign,survive,5,,,Sum nbytes of the owned arrays for one table. This is accounting only.
+228,operators.py,3187,"abs_k * float(max(obs_len.max(), src_len.max()))","(1.01*(abs_k * float(max(obs_len.max(), src_len.max()))))",factor,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+229,operators.py,401,width - 1,width + 1,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+230,operators.py,3267,width*a,(1.01*(width*a)),factor,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+231,polynomial_quadrature.py,555,_MOMENT_DEGREE + 1,_MOMENT_DEGREE - 1,sign,error,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+232,operators.py,375,"monomials.T @ (w_outer[None, :, :] * green)","(1.01*(monomials.T @ (w_outer[None, :, :] * green)))",factor,survive,2,,,"Two translated unequal sloped segments, reverse shared endpoint order. Compare individual S and K entries to direct high-order Duffy quadrature, native off."
+233,basis.py,74,q + 1,q - 1,sign,survive,1,,moments AssertionError,python mutations/probe.py run 233 tests moments()
+234,basis.py,75,w / 2,(1.01*(w / 2)),factor,survive,1,,moments AssertionError,python mutations/probe.py run 234 tests moments()
+235,operators.py,3190,width - 1,width + 1,sign,survive,3,,,"One panel pair, request unequal observer/source orders 19 and 23, then reverse. Spy on the forwarded orders, including W and the touching +1 rule. Exercise the branch with no higher floor."
+236,polynomial_quadrature.py,326,(m + 1) * total,(1.01*((m + 1) * total)),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,nodes AssertionError,
+237,operators.py,3263,a + 1,a - 1,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+239,operators.py,2474,row_base + local_rows,row_base - local_rows,sign,survive,3,,,One partial last tile with nonconsecutive row IDs. Compare each destination entry to dense direct element quadrature and check exact tile length.
+240,polynomial_quadrature.py,99,"y[:, None]*(src.p1-src.p0)","(1.01*(y[:, None]*(src.p1-src.p0)))",factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+241,operators.py,717,z + 1.0,z - 1.0,sign,survive,4,,poles AssertionError,python mutations/probe.py run 241 tests poles()
+242,operators.py,3208,"t_src_f[None, :, None] * src_seg[:, None, :]","(1.01*(t_src_f[None, :, None] * src_seg[:, None, :]))",factor,survive,3,,,One asymmetric oblique segment away from zero. Check the coordinates at the first and last quadrature nodes directly.
+243,polynomial_quadrature.py,662,a + 1,a - 1,sign,survive,1,,,"Apply a translated and scaled linear polynomial to 1,t,t². Verify the transformed coefficients by direct evaluation at three points."
+244,geometry.py,1335,(pts[-2] - pts[-1]) * f,(1.01*((pts[-2] - pts[-1]) * f)),factor,survive,2,,,"Check both ends of an oblique open card, one welded to epsilon 4. Compare the first two distances on each arm and the TE exponent after rotation and reversal."
+245,geometry.py,753,p1 - p0,p1 + p0,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,points AssertionError,
+246,operators.py,595,pai * c3r,(1.01*(pai * c3r)),factor,survive,1,,selfblock AssertionError,python mutations/probe.py run 246 tests selfblock()
+247,operators.py,3940,qx + 1.0,qx - 1.0,sign,error,3,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,nodes AssertionError,
+248,polynomial_quadrature.py,85,(sb-sa)*(src.p1-src.p0),(1.01*((sb-sa)*(src.p1-src.p0))),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+249,geometry.py,1064,lo + hi,lo - hi,sign,survive,2,,wedge AssertionError,python mutations/probe.py run 249 tests wedge()
+250,operators.py,595,pai * c3i,(1.01*(pai * c3i)),factor,survive,1,,selfblock AssertionError,python mutations/probe.py run 250 tests selfblock()
+251,polynomial_quadrature.py,13,degree + 2,degree - 2,sign,error,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+252,polynomial_quadrature.py,84,(ob-oa)*(obs.p1-obs.p0),(1.01*((ob-oa)*(obs.p1-obs.p0))),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+253,polynomial_quadrature.py,325,n + m + 2,n + m - 2,sign,error,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,nodes ZeroDivisionError,
+254,basis.py,106,9/16,(1.01*(9/16)),factor,survive,1,,moments AssertionError,python mutations/probe.py run 254 tests moments()
+255,assembly/kernels.py,226,ids[-1]+1,ids[-1]-1,sign,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,kernels AssertionError,
+256,assembly/direct_flux.py,101,(dot-2*ab)*grad,(1.01*((dot-2*ab)*grad)),factor,assert,1,test_twod_direct_flux.DirectFlux.test_native_and_numpy_mixed_normal_contractions,,
+257,geometry.py,1576,float(q[0]) - float(p[0]),float(q[0]) + float(p[0]),sign,survive,1,,,Two translated sloping segments crossing just above and just below snap tolerance. Check rotated and sign-reversed integer determinant results.
+258,geometry.py,3122,1.0 / z_eval,(1.01*(1.0 / z_eval)),factor,survive,3,,material AssertionError,python mutations/probe.py run 258 tests material()
+260,formulations/sheet_dielectric.py,128,"1.0 / max(eps_abs, EPS)","(1.01*(1.0 / max(eps_abs, EPS)))",factor,survive,1,,,"One TE card perpendicular to a flat epsilon 9, mu 1 face. Test a weld and a 1 micrometer gap. Require a junction limit, repeat with epsilon 4 for acceptance."
+261,geometry.py,1438,max(xs) - min(xs),max(xs) + min(xs),sign,survive,6,,,Translate an almost degenerate closed triangle away from zero. Require unchanged orientation rejection at the area tolerance.
+262,geometry.py,1563,tol * tol,(1.01*(tol * tol)),factor,survive,6,,,Use probe.py points and material on a sloped non-origin primitive with unequal epsilon and mu. Verify unit and endpoint conversion separately.
+263,assembly/separation.py,87,"np.asarray(lengths_p, float)+np.asarray(lengths_q, float)","np.asarray(lengths_p, float)-np.asarray(lengths_q, float)",sign,survive,3,,,Use an oblique endpoint projecting onto the middle of a segment. Compare exact point-to-line distance and branch selection just below and above 0.25 and 0.5 lengths.
+264,assembly/kernels.py,32,1/90720,(1.01*(1/90720)),factor,survive,1,,,Evaluate sinc and half-derivative at 0.00999 against 60-digit elementary functions. Tiny high-order terms may round away in double precision.
+265,operators.py,591,li[pending] - 0.0,li[pending] + 0.0,sign,survive,1,,,Check algebraic equivalence first. Terms multiplied by zero may be unobservable. For the others integrate a lossy P1 self panel as in probe.py.
+266,geometry.py,1576,(float(q[0]) - float(p[0])) * (float(r[1]) - float(p[1])),(1.01*((float(q[0]) - float(p[0])) * (float(r[1]) - float(p[1])))),factor,survive,1,,,Two translated sloping segments crossing just above and just below snap tolerance. Check rotated and sign-reversed integer determinant results.
+267,polynomial_quadrature.py,571,ob - oa,ob + oa,sign,survive,4,,,"Use one translated slanted pair on subintervals [0.2,0.6] and [0.4,0.9]. Compare separated, self and reversed shared-corner moments to split-triangle Gauss quadrature."
+268,operators.py,616,"1e-18 * np.maximum(1.0, np.hypot(dr[pending], di[pending]))","(1.01*(1e-18 * np.maximum(1.0, np.hypot(dr[pending], di[pending]))))",factor,survive,1,,,Integrate a single P1 self panel with kL=1.8−0.4i using the split-triangle rule in probe.py. For the stopping bound count series terms near the cutoff.
+269,geometry.py,2281,stop + 1,stop - 1,sign,survive,1,,,"Minimum advisory run of equal turns, last chord longest. Check largest L²/(8R) with R from mean adjacent length over angle."
+270,assembly/thin_gap.py,54,"d[:, 0] * tangent[:, 1]","(1.01*(d[:, 0] * tangent[:, 1]))",factor,survive,2,,,Rotate a nearly parallel thin pair by 45 degrees and offset one end almost a length. Compare qualification to its unrotated version.
+271,polynomial_quadrature.py,593,ob - oa,ob + oa,sign,survive,4,,,"Use one translated slanted pair on subintervals [0.2,0.6] and [0.4,0.9]. Compare separated, self and reversed shared-corner moments to split-triangle Gauss quadrature."
+272,geometry.py,1100,2.0 * scale,(1.01*(2.0 * scale)),factor,survive,2,,,"Unequal 180 and 90 degree sectors with weights 1 and 4. Use the separated sine root for TM, then test grading just at an integer log-depth boundary."
+273,polynomial_quadrature.py,13,i + 1,i - 1,sign,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+274,geometry.py,1333,(pts[1] - pts[0]) * f,(1.01*((pts[1] - pts[0]) * f)),factor,survive,2,,,"Check both ends of an oblique open card, one welded to epsilon 4. Compare the first two distances on each arm and the TE exponent after rotation and reversal."
+275,geometry.py,1576,float(r[1]) - float(p[1]),float(r[1]) + float(p[1]),sign,survive,1,,,Two translated sloping segments crossing just above and just below snap tolerance. Check rotated and sign-reversed integer determinant results.
+276,polynomial_quadrature.py,473,.25 * k.real,(1.01*(.25 * k.real)),factor,survive,3,,kernels AssertionError,python mutations/probe.py run 276 tests kernels()
+277,assembly/kernels.py,31,-1/6+v2*(1/120+v2*(-1/5040+v2/362880)),-1/6-v2*(1/120+v2*(-1/5040+v2/362880)),sign,survive,1,,kernels AssertionError,python mutations/probe.py run 277 tests kernels()
+278,operators.py,312,-derivative * proj,(1.01*(-derivative * proj)),factor,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+279,geometry.py,1953,prim_j + 1,prim_j - 1,sign,survive,1,,,Assert both primitive numbers in a refusal for crossing second primitives. Diagnostic only.
+280,polynomial_quadrature.py,105,complex(k)*distance,(1.01*(complex(k)*distance)),factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,,
+281,operators.py,3098,i0 + tile,i0 - tile,sign,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+282,polynomial_quadrature.py,339,"4 * t[:, None]**7","(1.01*(4 * t[:, None]**7))",factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,nodes AssertionError,
+284,assembly/kernels.py,414,CONDITIONING_FACTOR*eps*abs(k)*self.bounds[1:],(1.01*(CONDITIONING_FACTOR*eps*abs(k)*self.bounds[1:])),factor,survive,5,,,"Supply a one-interval mock Hankel table with relative error 0.995 times its tolerance, then 1.005. Check endpoints and worst sample against direct Hankel evaluation."
+285,geometry.py,1438,max(ys) - min(ys),max(ys) + min(ys),sign,survive,6,,,Translate an almost degenerate closed triangle away from zero. Require unchanged orientation rejection at the area tolerance.
+286,assembly/direct_flux.py,76,reach*reach,(1.01*(reach*reach)),factor,assert,1,test_twod_direct_flux.DirectFlux.test_boundary_requires_complete_hats,,
+287,polynomial_quadrature.py,326,m + 1,m - 1,sign,error,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,nodes ZeroDivisionError,
+289,operators.py,610,par * qr - pai * qi,par * qr + pai * qi,sign,survive,1,,selfblock AssertionError,python mutations/probe.py run 289 tests selfblock()
+290,operators.py,1033,"np.where(src_start, 1.0, -1.0) * (src_p1 - src_p0)","(1.01*(np.where(src_start, 1.0, -1.0) * (src_p1 - src_p0)))",factor,survive,1,,,"Two translated unequal sloped segments, reverse shared endpoint order. Compare individual S and K entries to direct high-order Duffy quadrature, native off."
+291,polynomial_quadrature.py,51,src.p0 + ts * (src.p1 - src.p0),src.p0 - ts * (src.p1 - src.p0),sign,survive,1,,,"Use one translated slanted pair on subintervals [0.2,0.6] and [0.4,0.9]. Compare separated, self and reversed shared-corner moments to split-triangle Gauss quadrature."
+292,polynomial_quadrature.py,339,"4 * t[:, None]**7 * w[:, None] * w[None, :]","(1.01*(4 * t[:, None]**7 * w[:, None] * w[None, :]))",factor,assert,1,test_twod_polynomial_near.PolynomialNearTests.test_nodal_values_match_direct_quadrature,nodes AssertionError,
+293,assembly/kernels.py,224,ids[1] - ids[0],ids[1] + ids[0],sign,survive,3,,,"Slice IDs [1,3,5] and [5,3,1], compare the selected entries with fancy indexing. A fallback may be equivalent."
+294,assembly/kernels.py,293,1j*float(k),(1.01*(1j*float(k))),factor,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+295,operators.py,2671,p0_arr + seg_arr,p0_arr - seg_arr,sign,survive,3,,,One asymmetric oblique segment away from zero. Check the coordinates at the first and last quadrature nodes directly.
+296,operators.py,3244,complex(k0)**2 * normal_dot,(1.01*(complex(k0)**2 * normal_dot)),factor,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+297,basis.py,140,degree + 3 + int(np.ceil(phase_span)),degree + 3 - int(np.ceil(phase_span)),sign,survive,2,,,"P2 and P3 oblique single-panel moments versus 32 Gauss points, phase spans 0.003 and 2.7. Check requested rule at phase span 251 near the order cap."
+298,polynomial_quadrature.py,599,dx*dx,(1.01*(dx*dx)),factor,assert,2,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,,
+299,operators.py,1044,1-y,1+y,sign,assert,1,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+300,geometry.py,2994,eps * mu,eps * eps,medium,error,1,test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap,material AssertionError,
+301,geometry.py,2999,num / den,1.01 * num / den,factor,survive,3,,material AssertionError,python mutations/probe.py run 301 tests material()
+302,geometry.py,3186,eps_plus,eps_minus,medium,survive,3,,material AssertionError,python mutations/probe.py run 302 tests material()
+303,geometry.py,3187,mu_plus,mu_minus,medium,survive,3,,material AssertionError,python mutations/probe.py run 303 tests material()
+304,geometry.py,2646,vec / length,-vec / length,sign,assert,3,test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series,,
+305,geometry.py,2642,q1 - q0,q1 + q0,sign,error,2,test_twod_sheet_dielectric.SheetDielectricTests.test_fused_permuted_tiles_match_independent_operators,,
+306,assembly/separation.py,30,x-a-,x-a+,sign,survive,3,,segment AssertionError,python mutations/probe.py run 306 tests segment()
+307,assembly/separation.py,36,"-a[...,1]","+a[...,1]",sign,survive,3,,segment AssertionError,python mutations/probe.py run 307 tests segment()
+308,assembly/separation.py,58,x-a-t,x-a+t,sign,survive,2,,segment AssertionError,python mutations/probe.py run 308 tests segment()
+309,assembly/separation.py,59,delta*delta,1.01*delta*delta,factor,survive,2,,segment AssertionError,python mutations/probe.py run 309 tests segment()
+310,geometry.py,1576,float(r[0]) - float(p[0]),float(r[0]) + float(p[0]),sign,survive,1,,,Two translated sloping segments crossing just above and just below snap tolerance. Check rotated and sign-reversed integer determinant results.
+311,geometry.py,1174,stop - start,stop + start,sign,survive,2,,,Two short collinear pieces before a turn. End one panel halfway through the turn and compare its chord direction to direct interpolation.

@@ -1,0 +1,12 @@
+{"i": 300, "status": "error", "tests": 1, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_disconnected_equal_materials_and_gap", "why": "ValueError: Segment 'body0' explicit N=3 under-resolves a 0.075 m primitive at the segment's material wavelength 0.0881499 m: at least N=4 is required for the gross 4-panels-per-wavelength safety floor. Increase N or use N=0 for automatic material-wa"}
+{"i": 301, "status": "survive", "tests": 3}
+{"i": 302, "status": "survive", "tests": 3}
+{"i": 303, "status": "survive", "tests": 3}
+{"i": 304, "status": "assert", "tests": 3, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_cylindrical_series", "why": "AssertionError: np.False_ is not true"}
+{"i": 305, "status": "error", "tests": 2, "stop": "test_twod_sheet_dielectric.SheetDielectricTests.test_fused_permuted_tiles_match_independent_operators", "why": "ghost_backend.execution.errors.ConditionLimitError: Quality gate failed: condition_est_max=1.35973e+06 exceeds limit 1e+06"}
+{"i": 306, "status": "survive", "tests": 3}
+{"i": 307, "status": "survive", "tests": 3}
+{"i": 308, "status": "survive", "tests": 2}
+{"i": 309, "status": "survive", "tests": 2}
+{"i": 310, "status": "survive", "tests": 1}
+{"i": 311, "status": "survive", "tests": 2}
