@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`fa0381ab`](https://github.com/14cole/20261028_GRIM/commit/fa0381ab3ef60261c5ab79804154dd75ebbfcc8c). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
+**main** is [`c2019287`](https://github.com/14cole/20261028_GRIM/commit/c20192874e28b5575e32a866116e4b4471d25a56). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -72,16 +72,13 @@ What you will notice:
 - **GRIM no longer ends without a message** when a dialog closes while a file loads. That happened rarely, and the fault was older than the updates ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/crash_in_background/README.md)).
 - **FREDDY** no longer gives hidden errors when the window goes to a monitor with another scaling ([cause and tests](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/two_monitors/README.md)).
 
-Last updated 2026-12-29 07:49 UTC.
+Last updated 2026-12-29 08:11 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-194 | **Plotting, ISAR** · PIO export of exp(−jωt) data, and recorded Python scripts that notice replaced files and name what they leave out | [`3f14c112`](https://github.com/14cole/20261028_GRIM/commit/3f14c11224750a706cb7cb90c95c50e7de0557b0) | In review | Tests on Linux and Windows |
-| UPD-196 | **FREDDY** · Nine faults from a blind review: missed resonances between frequency rows, stacks that cancel, rounded entries | [`db104dc0`](https://github.com/14cole/20261028_GRIM/commit/db104dc014eb24c493695ac64a9dabd4325ac133) | In review | Tests on Linux and Windows |
-| UPD-197 | **PPT** · Azimuths left out in Plotting stay out, single samples get a dot, eight digits in titles | [`84de28d3`](https://github.com/14cole/20261028_GRIM/commit/84de28d3aabb80bf952ceaa43546cb0824f97a60) | In review | Tests on Linux and Windows |
-| UPD-198 | **Assembly** · Lines seen edge-on count at elevation 0, Save as gives a vehicle its own points, and ten more faults | [`46e6ea7a`](https://github.com/14cole/20261028_GRIM/commit/46e6ea7a69981863013ca70b5f188328e4190637) | In review | Tests on Linux and Windows |
+| UPD-199 | **PPT** · Polar sectors stay sectors, and shared frequencies are found in files in Hz | [`fc4970a3`](https://github.com/14cole/20261028_GRIM/commit/fc4970a3808a9d09a69950661a549cec6c89b5e3) | Changes requested | One more commit: close frequencies, azimuths of 32-bit files, template check; then tested together |
 
 ## Skeptical review of `main`
 
@@ -97,11 +94,15 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 194, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 198, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-198 | **Assembly** · Lines seen edge-on count at elevation 0, Save as gives a vehicle its own points, and ten more faults | [`1a9bae84`](https://github.com/14cole/20261028_GRIM/commit/1a9bae84179bc6ade8200ec4ea50249c722f647b) | 2026-12-29 |
+| UPD-197 | **PPT** · Azimuths left out in Plotting stay out, single samples get a dot, eight digits in titles | [`40927be4`](https://github.com/14cole/20261028_GRIM/commit/40927be4485f27e532919eaf2fb2f61c9787918f) | 2026-12-29 |
+| UPD-196 | **FREDDY** · Nine faults from a blind review: missed resonances between frequency rows, stacks that cancel, rounded entries | [`2ac3fa7b`](https://github.com/14cole/20261028_GRIM/commit/2ac3fa7bffb1205810027ee379febd4b11e8e0fd) | 2026-12-29 |
 | UPD-195 | **GHOST 2-D** · Thin dielectric strips no longer resonate; the refusal of a round body of two dielectrics names the reason | [`fa0381ab`](https://github.com/14cole/20261028_GRIM/commit/fa0381ab3ef60261c5ab79804154dd75ebbfcc8c) | 2026-12-29 |
+| UPD-194 | **Plotting, ISAR** · PIO export of exp(−jωt) data, and recorded Python scripts that notice replaced files and name what they leave out | [`c2019287`](https://github.com/14cole/20261028_GRIM/commit/c20192874e28b5575e32a866116e4b4471d25a56) | 2026-12-29 |
 | UPD-193 | **GHOST 2-D** · CEM Tools refuses to join files with different origins, two plot texts in small windows | [`52ae152c`](https://github.com/14cole/20261028_GRIM/commit/52ae152c6cdaa238a96db8ad232d3f0bf3e3d9e4) | 2026-12-29 |
 | UPD-192 | **PPT** · a Plotting figure in the deck is marked when its data change, no false warning of clipped samples | [`a056a9e8`](https://github.com/14cole/20261028_GRIM/commit/a056a9e868e84e61df5a66d06518177ecf72aff1) | 2026-12-29 |
 | UPD-191 | **Plotting, ISAR** · files with different phase centers are named, a repeated percentile band stands once, dark Time Gate preview and Images A and B | [`d27a4b22`](https://github.com/14cole/20261028_GRIM/commit/d27a4b220e14095b8151190a3b417b637a618b23) | 2026-12-29 |
@@ -127,10 +128,6 @@ The latest 30 of 194, newest first. [All of them](https://github.com/14cole/2026
 | UPD-171 | **Assembly** · Results over all frequencies and elevations, and Save table | [`d60b4a5f`](https://github.com/14cole/20261028_GRIM/commit/d60b4a5f18d7f001f93c7a923a03c02266048563) | 2026-12-28 |
 | UPD-170 | **Assembly** · a file in use is read later, and a body solved again leaves the vehicle saved | [`1044cc92`](https://github.com/14cole/20261028_GRIM/commit/1044cc92d0bb3548c7fdceab2221e0b7a200cd84) | 2026-12-28 |
 | UPD-169 | **Assembly** · "Bare metal: correct slanted looks" is a check box on the line page | [`fff73375`](https://github.com/14cole/20261028_GRIM/commit/fff733750ac9b2b9d846331c087c0cc70a435dd0) | 2026-12-28 |
-| UPD-168 | **Assembly** · Display is a small menu, and fewer texts | [`414c69e9`](https://github.com/14cole/20261028_GRIM/commit/414c69e9387be96dced1004313877bfe0c971563) | 2026-12-28 |
-| UPD-167 | **Assembly** · strict checks, library records and mesh registration removed | [`63e52116`](https://github.com/14cole/20261028_GRIM/commit/63e5211626c4ac92bbe19d549a0a9b76185c7964) | 2026-12-28 |
-| UPD-166 | **GHOST 2-D** · Show in Plotting, remembered entries, one geometry | [`cda1a54a`](https://github.com/14cole/20261028_GRIM/commit/cda1a54ae7d05d292d132f9d36a1184cb1efd855) | 2026-12-28 |
-| UPD-165 | **GHOST 2-D** · less clutter on the Geometry and Solver pages | [`4ac2a352`](https://github.com/14cole/20261028_GRIM/commit/4ac2a352dcd77d72fd4fc1a18fe99bbb47c92261) | 2026-12-28 |
 
 ## Questions for the owner
 

@@ -2,7 +2,11 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-198 | **Assembly** · Lines seen edge-on count at elevation 0, Save as gives a vehicle its own points, and ten more faults | [`1a9bae84`](https://github.com/14cole/20261028_GRIM/commit/1a9bae84179bc6ade8200ec4ea50249c722f647b) | 2026-12-29 |
+| UPD-197 | **PPT** · Azimuths left out in Plotting stay out, single samples get a dot, eight digits in titles | [`40927be4`](https://github.com/14cole/20261028_GRIM/commit/40927be4485f27e532919eaf2fb2f61c9787918f) | 2026-12-29 |
+| UPD-196 | **FREDDY** · Nine faults from a blind review: missed resonances between frequency rows, stacks that cancel, rounded entries | [`2ac3fa7b`](https://github.com/14cole/20261028_GRIM/commit/2ac3fa7bffb1205810027ee379febd4b11e8e0fd) | 2026-12-29 |
 | UPD-195 | **GHOST 2-D** · Thin dielectric strips no longer resonate; the refusal of a round body of two dielectrics names the reason | [`fa0381ab`](https://github.com/14cole/20261028_GRIM/commit/fa0381ab3ef60261c5ab79804154dd75ebbfcc8c) | 2026-12-29 |
+| UPD-194 | **Plotting, ISAR** · PIO export of exp(−jωt) data, and recorded Python scripts that notice replaced files and name what they leave out | [`c2019287`](https://github.com/14cole/20261028_GRIM/commit/c20192874e28b5575e32a866116e4b4471d25a56) | 2026-12-29 |
 | UPD-193 | **GHOST 2-D** · CEM Tools refuses to join files with different origins, two plot texts in small windows | [`52ae152c`](https://github.com/14cole/20261028_GRIM/commit/52ae152c6cdaa238a96db8ad232d3f0bf3e3d9e4) | 2026-12-29 |
 | UPD-192 | **PPT** · a Plotting figure in the deck is marked when its data change, no false warning of clipped samples | [`a056a9e8`](https://github.com/14cole/20261028_GRIM/commit/a056a9e868e84e61df5a66d06518177ecf72aff1) | 2026-12-29 |
 | UPD-191 | **Plotting, ISAR** · files with different phase centers are named, a repeated percentile band stands once, dark Time Gate preview and Images A and B | [`d27a4b22`](https://github.com/14cole/20261028_GRIM/commit/d27a4b220e14095b8151190a3b417b637a618b23) | 2026-12-29 |
