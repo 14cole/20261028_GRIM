@@ -35,3 +35,45 @@ H drives real Qt widgets offscreen. It replaces only the unavailable help
 widget, dialog file choices and message responses. It connects the integration
 button to a standalone GHOST geometry tab with an empty saved-path fixture.
 No user project or full application is required.
+
+Open follow-up (part 2)
+
+Use the same isolated environment and exports as above. In a new src/open
+extract the complete snapshot of cd3b67e969dae53e9406991e3aa6b44104c82991,
+including the tests and guide. Keep all changes outside that snapshot.
+
+python -m zipfile -e grim.zip src/open
+mkdir -p out/tmp
+export BUILD=src/open TMPDIR="$PWD/out/tmp"
+for part in radii exceedances confirm_radii fibers boxes witness dielectric acceptance diagonals pages switch drift additional verification docs corners wording timing
+do
+    python compare.py "$part" || break
+done
+python suite_mutations.py
+
+radii writes tables for exceedances and confirm_radii. The committed
+cases/radius_exceedances.csv is a copy of the resulting list of |error| > 3 dB
+for the open cylinder sweep. Radius is in free-space wavelengths at 10 GHz.
+The fixed sample index counts from 0.5 in steps of 0.025, random indices
+follow seed 81236. Electric properties are relative. All μ = 1. Hz is axial.
+The analytical surface impedance is checked against computed impedance
+and 16 extra terms. No GHOST field solution is used as a reference.
+
+fibers checks the binary recipe against an independent optical calculation
+and records all seeds. timing compares the production search with display
+construction disabled against just the best recipe from the prototype.
+Run on an otherwise idle computer. The prototype uses the same production
+metric and mixing functions and handles just this two-ingredient task.
+It makes no claim of a certified optimum. boxes uses seed 217403 and
+diagonals reuses the initial samples for its comparison. acceptance, pages,
+verification and switch use offscreen Qt, synthetic files and scripted dialog
+responses. switch delays a worker to reproduce a particular order of events.
+Warnings for the singular stress cases in drift are expected.
+
+suite_mutations.py accepts individual names, for example
+python suite_mutations.py baseline pass
+With no arguments it runs the baseline, each targeted group, and the full
+suite for the list-status mutation. Inspect out/suite-* logs. Return codes
+are those of the test child, so 0 means a green test group even with a fault.
+A nonzero code can mean an assertion caught the fault. Original sources and
+tests stay unchanged. The script edits only temporary copies in src/.
