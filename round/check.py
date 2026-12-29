@@ -25,6 +25,8 @@ def controls():
     assert abs(mie(1.7,1,1,.78)-.78*pec(1.7*.78))<1e-12
     print(json.dumps(dict(name='Rayleigh relative errors',ka=pts,errors=ratios)))
     for name,params in SPHERES.items():
+        if name=="dip":
+            continue  # additional case checked separately in dip.py
         a,b = [mie(*params[:-1],order=i) for i in [16,24]]
         assert abs(a-b)<abs(b)*1e-8
         print(json.dumps(packet(name,b,rel_change=abs(a-b)/abs(b),accepted=True)),flush=True)

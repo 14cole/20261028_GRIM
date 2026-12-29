@@ -22,6 +22,10 @@ def errors(record,ref,factor=1.):
 def report(paths):
     refs={v['name']:A*complex(v['real'],v['imag']) for v in records('refs.jsonl')
           if v.get('accepted',False)}
+    from pathlib import Path
+    if Path("refine.jsonl").exists():
+        refs.update({v['name']:A*complex(v['real'],v['imag']) for v in records('refine.jsonl')
+                     if v.get('accepted',False)})
     refs.update({name:A*mie(*p[:-1]) for name,p in SPHERES.items()})
     print('Case,units,N,chords,status,pol,angle,got_dBsm,ref_dBsm,error_dB,complex_error_pct_at_angle,max_complex_error_pct')
     for path in paths:
