@@ -1915,7 +1915,7 @@ def prepare_line_placements(
             "max_piece_length_m": float(maximum_solver_piece_m),
             **({} if shadow_points is None else {
                 "shadow_points": shadow_points,
-                "edge_on_shadow_rise_m": _EDGE_ON_SHADOW_RISE_WAVELENGTHS * wavelength}),
+                "edge_on_shadow_rise_wavelengths": _EDGE_ON_SHADOW_RISE_WAVELENGTHS}),
         })
         records.append({
             "schema": LINE_PLACEMENT_SCHEMA,
@@ -2139,11 +2139,11 @@ def prepare_point_placements(
             )
         shadow_starts = {}
         if prepare_shadow_origins:
-            level = shadow_location + _EDGE_ON_SHADOW_RISE_WAVELENGTHS * wavelength * normal
-            level.setflags(write=False)
+            start = shadow_location
             if isinstance(surface, TriangleSurface):
-                shadow_location = _point_shadow_origin(surface, shadow_location, normal, wavelength)
-            shadow_starts = dict(shadow_location=shadow_location, edge_on_shadow_location=level)
+                start = _point_shadow_origin(surface, start, normal, wavelength)
+            shadow_starts = dict(shadow_location=start, edge_on_shadow_location=shadow_location,
+                                 edge_on_shadow_rise_wavelengths=_EDGE_ON_SHADOW_RISE_WAVELENGTHS)
         roll = unit_vector(to_axis_frame([
             row["roll_x"], row["roll_y"], row["roll_z"]
         ]), "roll reference")

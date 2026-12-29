@@ -2519,10 +2519,10 @@ class LineShadows(Files):
                     None, np.cos(rise) * np.asarray(looks) + np.sin(rise) * up, occluder=occluder,
                     segment_normals=placement["segment_normals"], shadow_points=placement["shadow_points"],
                     max_piece_length_m=placement["max_piece_length_m"],
-                    edge_on_shadow_rise_m=placement["edge_on_shadow_rise_m"], **options).values()])
+                    edge_on_shadow_rise_m=placement["edge_on_shadow_rise_wavelengths"] * C0 / (self.GHZ * 1e9), **options).values()])
 
             with self.subTest(name):
-                self.assertAlmostEqual(placement["edge_on_shadow_rise_m"], C0 / (self.GHZ * 1e9) / 16.0)
+                self.assertEqual(placement["edge_on_shadow_rise_wavelengths"], 1.0 / 16.0)
                 along_the_skin = field(0.0)
                 self.assertGreater(np.abs(along_the_skin).max(axis=0).min(), 1e-6)
                 if name == "ring":
@@ -2553,9 +2553,39 @@ class LineShadows(Files):
                     None, [looks], segment_normals=placement["segment_normals"], **options)["F_vv"][0]) for options in (
                         dict(occluder=Occluder(triangles), shadow_points=placement["shadow_points"],
                              max_piece_length_m=placement["max_piece_length_m"],
-                             edge_on_shadow_rise_m=placement["edge_on_shadow_rise_m"]), {}))
+                             edge_on_shadow_rise_m=placement["edge_on_shadow_rise_wavelengths"] * C0 / (self.GHZ * 1e9)), {}))
                 with self.subTest(height=height, looks=looks):
                     self.assertAlmostEqual(shadowed / free, share, places=6)
+
+    def test_a_frequency_is_the_same_whatever_others_are_built_with_it(self):
+        """Beside a wall of 2.8 mm: 1/16 of a wavelength is higher at 5 GHz, 3.7 mm, and lower at 10 GHz, 1.9 mm."""
+        wall = box((0.4, 0.02, 0.0028)) + [0.0, 0.3, 0.1014]
+        triangles = np.concatenate([box(), wall])
+        place, up, along = np.array([0.0, 0.0, 0.1]), np.array([0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0])
+        placement = self.prepare(triangles, [place - 0.1 * along, place + 0.1 * along], [up] * 2)
+        write_line_response(self.dir / "two.grim", *(np.arange(0.0, 181.0, 45.0), [5.0, 10.0]), *[np.full((5, 2), 0.02)] * 2)
+        placement["delta"] = str(self.dir / "two.grim")
+        fastener = dict(location=place, aperture_normal=up, shadow_location=place, edge_on_shadow_location=place,
+                        edge_on_shadow_rise_wavelengths=placement["edge_on_shadow_rise_wavelengths"])
+        looks, occluder = np.array([[0.0, 1.0, 0.0], [0.0, -1.0, 0.0]]), Occluder(triangles)
+
+        def line(name, chosen):
+            path = fields.export_radar_grim(
+                str(self.dir / name), bor_result=None, placements=[placement],
+                azimuths_deg=[90.0, 270.0], elevations_deg=[0.0, 20.0], frequencies_ghz=chosen, occluder=occluder)
+            return np.abs(amplitude(load(path)))
+
+        def point(chosen):
+            seen = fields._point_visibility([fastener], looks, chosen, occluder)
+            return [seen.at(i).to_dense()[0].tolist() for i in range(len(chosen))]
+
+        self.assertEqual(point([5.0, 10.0]), [[True, True], [False, True]])
+        self.assertEqual(point([5.0]) + point([10.0]), point([5.0, 10.0]))
+        together, low, high = line("both.grim", [5.0, 10.0]), line("low.grim", [5.0]), line("high.grim", [10.0])
+        np.testing.assert_allclose(together, np.concatenate([low, high], axis=2), atol=1e-15)
+        behind = together.max(axis=-1).min(axis=(0, 1))         # of the two sides, the one with the wall
+        self.assertGreater(behind[0], 1e-6)
+        self.assertEqual(behind[1], 0.0)
 
     def test_a_line_along_a_tube_is_seen_alike_from_both_sides(self):
         """Its flat triangle doesn't hide it from the side toward which the round skin is higher; a wall does."""
@@ -2749,6 +2779,30 @@ class SurfaceSearch(unittest.TestCase):
             np.testing.assert_array_equal(np.concatenate([part[column] for part in parts]), values)
         with self.assertRaises(InterruptedError):
             occluder.visible_lines(starts, ends, looks, cancel_check=lambda: True)
+        # Edge-on looks, from three heights at once and from each one: along the skin, from that height.
+        up = rng.normal(size=starts.shape)
+        up /= np.linalg.norm(up, axis=1)[:, None]
+        heights, angle = np.array([0.0, 0.1, 0.4]), 8.0
+        rise = up @ looks.T
+        level = np.abs(rise) <= np.sin(np.radians(angle))
+        self.assertGreater(level.sum(), 50)
+        middle = 0.5 * (starts + ends)
+        with patches[0], patches[1], patches[2], patches[3]:
+            lines = occluder.visible_lines(starts, ends, looks, facing_normals=up, edge_on=(heights, angle))
+            points = occluder.visible_many_packed(
+                middle, looks, facing_normals=up, edge_on=(middle, up, np.outer(heights, np.ones(len(up))), angle))
+        for i, height in enumerate(heights):
+            expected = np.array([[not blocked(middle[row] + height * up[row], look - (look @ up[row]) * up[row])
+                                  if level[row, column] else rise[row, column] > 0 and not blocked(middle[row], look)
+                                  for column, look in enumerate(looks)] for row in range(len(up))])
+            whole, piece, look, low, high = lines.at(i).looks(0, len(looks))
+            traced, inside = whole.copy(), (low < 0.5) & (0.5 < high)
+            traced[piece[inside], look[inside]] = True
+            np.testing.assert_array_equal(traced, expected)
+            np.testing.assert_array_equal(points.at(i).to_dense(), expected)
+            alone = occluder.visible_lines(starts, ends, looks, facing_normals=up, edge_on=(height, angle))
+            for column, values in zip(alone.looks(0, len(looks)), (whole, piece, look, low, high)):
+                np.testing.assert_allclose(column, values, atol=1e-12)
 
 
 if __name__ == "__main__":

@@ -2642,21 +2642,28 @@ def _point_shadow_facing_normals(points):
     ).reshape(len(points), 3)
 
 
-def _point_visibility(points, directions, occluder, cancel_check=None, progress_callback=None):
-    """Which looks see each point past the body, as (points, directions).
+def _wavelengths_m(frequencies_ghz):
+    return C0 / (1e9 * np.asarray(frequencies_ghz, dtype=float))
 
-    An edge-on look runs along the skin of the point. Its ray starts at
-    ``edge_on_shadow_location``, clear of that skin, and stays level with it.
+
+def _point_visibility(points, directions, frequencies_ghz, occluder, cancel_check=None, progress_callback=None):
+    """Which looks see each point past the body, ``at`` each of the frequencies.
+
+    An edge-on look runs along the skin of the point. Its ray starts
+    ``edge_on_shadow_rise_wavelengths`` above ``edge_on_shadow_location`` on that skin,
+    and stays level with it.
     """
     locations = np.asarray([point.get("shadow_location", point["location"])
                             for point in points], dtype=float).reshape(len(points), 3)
     level = np.asarray([point.get("edge_on_shadow_location", start)
                         for point, start in zip(points, locations)], dtype=float).reshape(len(points), 3)
+    heights = np.outer(_wavelengths_m(frequencies_ghz), [
+        float(point.get("edge_on_shadow_rise_wavelengths", 0.0)) for point in points])
     normals = np.asarray([point["aperture_normal"] for point in points], dtype=float).reshape(len(points), 3)
     normals /= np.linalg.norm(normals, axis=1)[:, None]
     return occluder.visible_many_packed(
         locations, directions, facing_normals=_point_shadow_facing_normals(points),
-        edge_on=(level, normals, EDGE_ON_DEG),
+        edge_on=(level, normals, heights, EDGE_ON_DEG),
         cancel_check=cancel_check, progress_callback=progress_callback)
 
 
@@ -2807,7 +2814,8 @@ def sum_features(bor_result: 'Dict[str, Any]',
             occluder=occluder,
             shadow_points=pl.get("shadow_points"),
             segment_normals=segment_normals,
-            edge_on_shadow_rise_m=float(pl.get("edge_on_shadow_rise_m", 0.0)),
+            edge_on_shadow_rise_m=float(
+                pl.get("edge_on_shadow_rise_wavelengths", 0.0) * _wavelengths_m(frequency_ghz)),
             cancel_check=cancel_check,
             progress_callback=lambda done, total, label=line_label: (
                 _component_progress(f"Expanding line {label}", done, total)
@@ -2835,7 +2843,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
                     "(n_points, n_directions)."
                 )
         elif occluder is not None:
-            point_visibility = _point_visibility(points, dirs, occluder, cancel_check)
+            point_visibility = _point_visibility(points, dirs, [frequency_ghz], occluder, cancel_check).at(0)
     for point_index, pt in enumerate(points, 1):
         _check_cancel(cancel_check)
         point_label = str(pt.get("placement_id", "")).strip() or str(point_index)
@@ -2963,7 +2971,7 @@ def _reusable_line_shadow_inputs(
         starts = starts + (origins - midpoints)
         prepared.append((origins, sampled_normals, label,
                          starts, starts + path_tangents * piece_lengths[:, None],
-                         float(placement.get("edge_on_shadow_rise_m", 0.0))))
+                         float(placement.get("edge_on_shadow_rise_wavelengths", 0.0))))
     _check_cancel(cancel_check)
     return tuple(prepared)
 
@@ -2971,12 +2979,13 @@ def _reusable_line_shadow_inputs(
 def _precompute_line_shadow_visibility(
     prepared_inputs,
     directions,
+    frequencies_ghz,
     occluder,
     *,
     cancel_check=None,
     progress_callback=None,
 ):
-    """Return each cacheable line's visibility from every look, for all frequencies.
+    """Return each cacheable line's visibility from every look, ``at`` each of the frequencies.
 
     Whole pieces are traced, so partly shadowed ones keep their visible parts.
     """
@@ -3029,7 +3038,8 @@ def _precompute_line_shadow_visibility(
                 )
 
         visibility = occluder.visible_lines(
-            starts, ends, dirs, facing_normals=normals, edge_on=(edge_on_rise, EDGE_ON_DEG),
+            starts, ends, dirs, facing_normals=normals, edge_on=(
+                edge_on_rise * _wavelengths_m(frequencies_ghz), EDGE_ON_DEG),
             cancel_check=cancel_check, progress_callback=line_progress,
         )
         _check_cancel(cancel_check)
@@ -3419,7 +3429,7 @@ def export_radar_grim(out_path: 'str', *,
                 "Preparing reusable point body-shadow visibility",
             )
 
-        point_visibility = _point_visibility(points, d_v_flat, occluder, cancel_check, shadow_progress)
+        point_visibility = _point_visibility(points, d_v_flat, freqs, occluder, cancel_check, shadow_progress)
     line_visibility = (None,) * len(placements)
     if has_line_shadow:
         _report_progress(
@@ -3448,6 +3458,7 @@ def export_radar_grim(out_path: 'str', *,
         line_visibility = _precompute_line_shadow_visibility(
             line_shadow_inputs,
             d_v_flat,
+            freqs,
             occluder,
             cancel_check=cancel_check,
             progress_callback=line_shadow_progress,
@@ -3478,8 +3489,8 @@ def export_radar_grim(out_path: 'str', *,
                            retain_feature_amplitudes=False,
                            cancel_check=cancel_check,
                            progress_callback=frequency_progress,
-                           _point_visibility_matrix=point_visibility,
-                           _line_visibility_matrices=line_visibility,
+                           _point_visibility_matrix=point_visibility and point_visibility.at(fi),
+                           _line_visibility_matrices=[each and each.at(fi) for each in line_visibility],
                            _line_frame_cache=line_frame_cache)
         S = np.zeros((len(d_v_flat), 2, 2), dtype=complex)
         S[:, 0, 0] = res["amp_vv"]
