@@ -108,7 +108,6 @@ class FrequencyCheckpoints:
                 stream.flush()
                 os.fsync(stream.fileno())
             digest = _sha(temporary)
-            os.replace(temporary, str(path))
             marker = dict(identity=self.identity, frequency=float(frequency), sha256=digest)
             handle, manifest = tempfile.mkstemp(prefix='digest-', suffix='.json', dir=str(self.directory))
             try:
@@ -116,6 +115,8 @@ class FrequencyCheckpoints:
                     stream.write(_json(marker))
                     stream.flush()
                     os.fsync(stream.fileno())
+                # Both files are complete before either replaces a frequency saved earlier.
+                os.replace(temporary, str(path))
                 os.replace(manifest, str(path.with_suffix('.json')))
             finally:
                 if os.path.exists(manifest):
