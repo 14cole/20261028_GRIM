@@ -1077,6 +1077,8 @@ than the full complex-material eigenproblem. BoR conical tips use the root
 `min(1, 2*nu_D)`, capped at eight levels. Independent mesh-convergence checks
 remain necessary for both choices.
 
+For a homogeneous dielectric body with `|eps_r - 1|` and `|mu_r - 1|` below 0.5, the certified solve also compares the fields every 5 degrees from 0 to 180 degrees, against the complex limits. The mesh error of such a body changes its sign over the pattern, so that two meshes can agree by chance at a few requested angles. Aspects on the axis alone need no more, because the error vanishes there.
+
 The published mesh certificate reports the change between the compared solutions. It establishes agreement at the configured tolerances for those meshes and fields. It does not bound the error against an exact field, particularly at narrow gaps, corners or deep nulls. When a refinement ratio r is available, `estimated_published_error` uses the first-order estimate `delta/(r - 1)`. The comparison gates use the measured change.
 
 The condition gate for combined-coupling formulations accounts for the low-frequency growth of the estimate. It compares the condition estimate multiplied by `max(1e-6, min(1, k_max*L))`, where L is the half-diagonal of the mesh bounding box and k_max is the largest included region wavenumber. The raw estimate is reported as `condition_est_max`. The compared value is reported as `condition_est_gate_value`.
@@ -1097,9 +1099,16 @@ Close pairs that do not touch are integrated with twice the points until their b
 
 Each material interface combines the electric and magnetic boundary equations of its two neighboring regions. With equal weights the discrete equations on a coarse lossless interface can nearly cancel at isolated frequencies. GHOST uses unit-modulus regional weights to stabilize the discrete system. It sets `c_R = exp(-j*15 deg * rank_R)`, ranks regions by `Re(eps_r*mu_r)`, and normalizes the exterior weight to one. Both equations of each region share its weight. Equal-ranked material properties retain equal weights.
 
-For very small contrast the scattered field is a small difference between much larger equivalent-current contributions. Relative errors can grow as `1/|eps_r*mu_r - 1|` even with a small residual.
+For very small contrast the scattered field is a small difference between much larger equivalent-current contributions. Relative errors can grow as `1/|eps_r*mu_r - 1|` even with a small residual. A body of air shows them directly, because it must not scatter at all.
 
-Such materials need more panels than the automatic 20 per wavelength. For cones, double cones and cylinders of 0.8 to 2 wavelengths, the largest error of the field was 3 percent of the body's strongest field at a contrast `|eps_r*mu_r - 1|` of 0.1, 15 percent at 0.05 and 53 percent at 0.02. With 30 panels it was 2, 3 and 20 percent. With 40, tried on the bodies of 0.8 wavelengths, it was at most 5 percent. Loss hardly changes this, and a magnetic contrast acts like an electric one. A Survey doesn't warn. Certified refused the three bodies of 0.8 wavelengths with a contrast of 0.05 at 20 panels.
+Two properties of the currents matter there:
+
+- **Tips on the axis:** for the azimuthal order `|m| = 1` the current may be nonzero at the end of the generatrix. The charge stays finite only if `rho' J_t + j m J_phi = 0`, so `J_phi = j m rho' J_t`, where `rho'` is the slope of the radius along the generatrix. It is 1 or -1 on a flat end and smaller on a pointed one.
+- **Sharp edges:** `J_phi` is the magnetic field along the generatrix, and `M_phi` the electric field along it. Where the generatrix turns, both jump, while the basis is continuous. At each edge of a dielectric interface that turns by more than 15 degrees, the element on each side is split at 5 percent of its length from the edge. The short elements take the jump.
+
+For cones, double cones and cylinders of 0.8 to 2 wavelengths with the automatic 20 panels per wavelength, the largest error of the field is 0.2, 0.4 and 1.0 percent of the body's strongest field at a contrast `|eps_r*mu_r - 1|` of 0.1, 0.05 and 0.02. With 30 panels it is 0.1, 0.1 and 0.3 percent. For a contrast of 0.001 use at least 40 panels or a certified solve.
+
+At `eps_r = 3 - 0.05j` a cylinder and a cone of 0.5 and 0.7 wavelengths have an error of 0.02 percent with 20 panels per wavelength. Without the short elements that takes 80.
 
 ## Surface waves and geometry prerequisites
 
