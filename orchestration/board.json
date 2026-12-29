@@ -3410,6 +3410,19 @@
       "comment": 8198629024,
       "base": "015fb8501098ead4507d330f91f82db3e0f5810b",
       "alone": true
+    },
+    {
+      "id": "UPD-234",
+      "area": "Plotting, ISAR",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "Shown area of ISAR look by look, and four smaller faults from the cross review",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "48fbd5c8b2fa957a39719d053f2de6af7e555428",
+      "state": "In review",
+      "next": "Being checked, goes in after UPD-233",
+      "comment": 8199374395,
+      "base": "8a5f0da55e87e43a07c51be68d66e6180c036b38",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -3795,7 +3808,8 @@
     8197472775,
     8197475200,
     8197477644,
-    8198629024
+    8198629024,
+    8199374395
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
