@@ -2,7 +2,7 @@
 
 [Submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8178051457), `3e3519a1`, two commits. They correct the two faults that the [second review round](../../cross_review/results/second_round/ghost.md) found in GHOST. The Codex session found both by itself too.
 
-**State: STATE**
+**State: approved.**
 
 ## Thin strips
 
@@ -34,4 +34,7 @@ Still refused, but the message now says why: "a body of several dielectrics with
 
 ## Tests
 
-LINUX
+- Linux: all 41 GHOST test files pass, and the checks of GHOST's results, of the hand-over between the tabs and of FREDDY.
+- Results without a thin dielectric layer are the same to the last digit. The four standard cases with one move by at most 0.06% of the peak.
+- Windows: the session's own run passed with this code. The message about round bodies ran on Linux only; the run that starts with `main` covers it.
+- Static checks, names and spelling: nothing found.
