@@ -2,7 +2,8 @@
 
 Assembly's parts list and its two lists of placements, and FREDDY's two tables of materials, in each theme: the color of a cell in a row that
 isn't selected, without the mouse and with it; how many points of each cell the mouse changes, in such a row and in the selected one; and a
-number for the look of the list without the mouse, to compare two versions. On other systems the mouse is only imitated.
+number for the look of the list without the mouse, to compare two versions. Then the mouse goes over every cell of the parts list while a field
+has the keyboard: no row may be selected by that, and the field has to keep the keyboard. On other systems the mouse is only imitated.
 """
 import sys
 import zlib
@@ -12,7 +13,12 @@ base = Path(__file__).resolve().parent.parent / 'PC_cc7573ce/hover_cells.py'
 exec(compile(base.read_text(encoding='utf-8').split('\nfrom GRIM_Backend.assembly.headless import Vehicle')[0], str(base), 'exec'))
 from GRIM_Backend.assembly.headless import Vehicle
 from GRIM_Backend.assembly.vehicle_ui import REVIEW
-from PySide6.QtWidgets import QScrollArea
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QLineEdit, QScrollArea
+
+if not WINDOWS:
+    def mouse(place):
+        QTest.mouseMove(window.windowHandle(), window.mapFromGlobal(place)); rest(.05)
 
 
 def shown(view):
@@ -105,6 +111,24 @@ for theme in ('Dark', 'Colorful', 'Neutral Dark', 'Windows Classic'):
     for view, name in ((explorer.summary_table, 'file summary'), (explorer.raw_table, 'raw values')):
         explorer.detail_tabs.setCurrentWidget(view); rest(.4)
         all_of(view, f'{theme}: FREDDY, {name}', f'{short}_{name.replace(" ", "")}')
+for theme in ('Dark', 'Windows Classic'):
+    window._apply_application_palette(theme, persist=False); rest(.6)
+    tab('Assembly'); panel.show_part('body'); shown(panel.parts_table)
+    parts = panel.parts_table
+    field = next(box for box in panel.findChildren(QLineEdit) if box.isVisible() and box.isEnabled() and not box.isReadOnly())
+    in_front(window) if WINDOWS else window.activateWindow()
+    rest(.3); field.setFocus(); rest(.3)
+    print('front', window.isActiveWindow(), 'at the keyboard', type(app.focusWidget()).__name__, 'other window', type(app.activeWindow()).__name__, flush=True)
+    before, taken, moved, had = parts.marked_rows(), [], [], app.focusWidget() is field
+    for row in range(parts.rowCount()):
+        for column in range(parts.columnCount()):
+            mouse(parts.viewport().mapToGlobal(parts.visualRect(parts.model().index(row, column)).center()))
+            if parts.marked_rows() != before:
+                moved.append((row, column)); before = parts.marked_rows()
+            if app.focusWidget() is not field:
+                taken.append((row, column)); field.setFocus(); rest(.1)
+    print(f'{"right" if had and not moved and not taken else "WRONG"}  {theme}: the mouse over the parts list; the field had the keyboard: {had}; rows selected by the mouse alone at '
+          f'{moved}; keyboard taken at {taken}; tracking {parts.viewport().hasMouseTracking()}', flush=True)
 window._confirm_python_script_close = lambda *_: True
 print('problems', p.problems)
 leave(1 if p.problems else 0)
