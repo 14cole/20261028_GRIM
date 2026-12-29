@@ -11,7 +11,8 @@ from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 try:
-    from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
+    from PySide6.QtCore import QEvent
+    from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox, QVBoxLayout, QWidget
     from ibc import analysis_workflow, thickness_ui, ui
     from ibc.compute import LayerConfig
     from ibc.robust_ui import VerificationDialog
@@ -222,6 +223,129 @@ class ChangedSetup(unittest.TestCase):
             page.run()
             self.finish()
         self.assertTrue(shown())
+
+    def return_to_window(self):
+        self.app.sendEvent(self.gui, QEvent(QEvent.WindowActivate))
+
+    def test_inverse_design_candidates(self):
+        gui = self.gui
+        gui.layers = [LayerConfig(0.1, False, str(self.material), '', 0.0, inv_t_min_in=0.1, inv_t_max_in=0.2,
+                                  inv_t_accuracy_in=0.05, tolerances={'thickness': dict(bound=5)}), self.slab(0.02)]
+        gui._refresh_layers()
+        gui.inv_angle_step_var.set('30')
+
+        def shown():
+            """What Results says after Setup was open, and that Apply agrees."""
+            for page in (0, 1):
+                gui.inverse_workspace_tabs.setCurrentIndex(page)
+            with patch.object(ui.messagebox, 'showerror') as refused:
+                gui._apply_inverse_candidate()
+            self.assertEqual(refused.called, not gui.inv_notice.isHidden())
+            self.assertEqual(gui.inv_notice.text(), CHANGED)
+            return not gui.inv_notice.isHidden()
+
+        def check(changes, expected):
+            for name, value in changes.items():
+                variable = getattr(gui, name + '_var')
+                before = variable.get()
+                with self.subTest(gui.inv_score_mode_var.get(), **{name: value}):
+                    variable.set(value)
+                    self.assertEqual(shown(), expected)
+                    variable.set(before)
+                    self.assertFalse(shown())
+
+        def run():
+            gui._select_mode(gui._mode_labels.index('Inverse Design'))
+            with patch.object(ui.messagebox, 'showerror') as error:
+                gui._run_inverse_design()
+                self.finish()
+            error.assert_not_called()
+            self.assertFalse(shown())
+
+        self.assertTrue(gui.inv_notice.isHidden())
+        run()
+        check(dict(inv_target_stop='11', inv_target_step='', inv_angle_stop='40', inv_wave_pol='TM',
+                   inv_requirement_db='-12', inv_unc_eps_pct='7', inv_uncertainty=False,
+                   inv_score_mode=ui.INVERSE_SCORE_MODE_OPTIONS[0]), True)
+        # Neither how many are kept nor what the plots show changes the candidates.
+        check(dict(inv_top_n='', inv_percentile='20', inv_freq_list='9', f_stop='12'), False)
+        gui.inv_target_db.setValue(-20)
+        gui.inv_results_list.setCurrentRow(1)
+        self.assertFalse(shown())
+        first, second = gui.layers
+        for layer, name, value, expected in ((first, 'inv_t_max_in', 0.3, True), (first, 'inv_t_accuracy_in', 0.025, True),
+                                             (second, 'thickness_in', 0.03, True), (second, 'constant_eps_real', 5.0, True),
+                                             (first, 'thickness_in', 0.15, False), (first, 'tolerances', {}, False)):
+            before = getattr(layer, name)
+            with self.subTest(name=name):
+                setattr(layer, name, value)
+                self.assertEqual(shown(), expected)
+                setattr(layer, name, before)
+                self.assertFalse(shown())
+        gui.inv_score_mode_var.set(ui.INVERSE_SCORE_YIELD)
+        self.assertTrue(shown())
+        run()
+        first.tolerances['thickness']['bound'] = 6
+        self.assertTrue(shown())
+        first.tolerances['thickness']['bound'] = 5
+        self.assertFalse(shown())
+        self.write_material(5)
+        self.return_to_window()  # Results stays open
+        self.assertFalse(gui.inv_notice.isHidden())
+        run()
+        self.material.unlink()
+        self.assertTrue(shown())
+        gui._apply_project_state(gui._collect_project_state())
+        self.assertTrue(gui.inv_notice.isHidden())
+
+    def test_material_mix_of_a_changed_file(self):
+        gui, other, target = self.gui, self.folder/'other.csv', self.folder/'target.csv'
+        other.write_bytes(self.material.read_bytes())
+        target.write_bytes(self.material.read_bytes())
+        gui._select_mode(gui._mode_labels.index('Material Mix'))
+        gui.mix_components = [dict(file=str(path), parts=50.0, density=0.0, units='volume_percent')
+                              for path in (self.material, other)]
+        for name, value in dict(target_start='2', max_evals='4', prop_source=ui.MIX_PROP_SOURCE_OPTIONS[1],
+                                prop_file=str(target)).items():
+            getattr(gui, f'mix_{name}_var').set(value)
+        for objective, run, uses_target in ((ui.MIX_OBJECTIVE_FORWARD, gui._preview_mix, False),
+                                            (ui.MIX_OBJECTIVE_PROPERTY, gui._run_mix_design, True),
+                                            (ui.MIX_OBJECTIVE_PERFORMANCE, gui._run_mix_design, False)):
+            gui.mix_objective_var.set(objective)
+            with patch.object(ui.messagebox, 'showerror') as error:
+                run()
+                self.finish()
+            error.assert_not_called()
+            self.assertTrue(gui.mix_notice.isHidden())
+            for path, used in ((self.material, True), (other, True), (target, uses_target)):
+                with self.subTest(objective, path=path.name):
+                    written = path.read_bytes()
+                    for change in (lambda: path.write_bytes(written.replace(b'4', b'5')), path.unlink):
+                        change()
+                        self.return_to_window()
+                        self.assertEqual(gui.mix_notice.isHidden(), not used)
+                        path.write_bytes(written)
+                        self.return_to_window()
+                        self.assertTrue(gui.mix_notice.isHidden())
+        self.assertEqual(gui.mix_notice.text(), CHANGED)
+        self.write_material(5)
+        self.return_to_window()
+        self.assertFalse(gui.mix_notice.isHidden())
+        gui.mix_thickness_var.set('0.2')  # empties the results
+        self.assertTrue(gui.mix_notice.isHidden())
+
+    def test_returning_to_the_window_that_holds_freddy(self):
+        """Also as a page of GRIM, where the window is another one."""
+        window = QWidget()
+        self.addCleanup(window.deleteLater)
+        QVBoxLayout(window).addWidget(self.gui)
+        window.show()
+        self.solve('Impedance', self.gui._compute_impedance)
+        notice = self.gui.analysis_panels['Impedance'].notice
+        for eps, expected in ((5, CHANGED), (4, '')):
+            self.write_material(eps)
+            self.app.sendEvent(window, QEvent(QEvent.WindowActivate))
+            self.assertEqual(notice.text(), expected)
 
     def test_a_run_of_an_earlier_project_stays_out_of_the_next(self):
         gui, path = self.gui, self.folder/'next.json'

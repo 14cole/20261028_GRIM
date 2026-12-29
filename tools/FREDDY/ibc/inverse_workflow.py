@@ -312,7 +312,7 @@ class InverseWorkflowMixin:
             return manufacturing_case_count(layers, self.robust_settings.capture(), self.inv_score_mode_var.get())
         return len(build_uncertainty_scales(cfg))
 
-    def _inverse_setup_values(self):
+    def _inverse_setup_values(self, top_n=None):
         discrete = self.inv_freq_mode_var.get().lower().startswith('discrete')
         if discrete:
             freqs = self._parse_inverse_discrete_freqs(self.inv_freq_list_var.get())
@@ -331,7 +331,7 @@ class InverseWorkflowMixin:
         validate_inverse_grid(nf, na, layer_count=len(layers),
                               case_count=self._inverse_case_count(layers, cfg)*len(inverse_polarizations(self.inv_wave_pol_var.get())),
                               design_count=DesignGrid(layers).total,
-                              top_n=int(self.inv_top_n_var.get()))
+                              top_n=int(self.inv_top_n_var.get()) if top_n is None else top_n)
         if not discrete:
             freqs = make_frequency_sweep(*frequency_args)
         angles = [start] if start == stop else make_sweep(start, stop, float(self.inv_angle_step_var.get()))
@@ -452,8 +452,16 @@ class InverseWorkflowMixin:
     def _ensure_inverse_result_current(self):
         if self._inverse_result_identity is None:
             raise ValueError('Run the search before applying or saving a candidate.')
-        layers, freqs, angles, cfg = self._inverse_setup_values()
+        layers, freqs, angles, cfg = self._inverse_setup_values(top_n=1)  # any number may be kept
         identity = search_identity(layers, freqs, angles, self.inv_wave_pol_var.get(), cfg,
                                    self.inv_score_mode_var.get(), self.inv_requirement_db_var.get(), self.robust_settings.capture())
         if identity != self._inverse_result_identity:
             raise ValueError('Stack, targets, tolerances, or material files changed. Analyze the updated setup before using these candidates.')
+
+    def _inverse_setup_changed(self):
+        """Whether the listed candidates are of another setup than now entered."""
+        try:
+            self._ensure_inverse_result_current()
+        except ValueError:
+            return True
+        return False

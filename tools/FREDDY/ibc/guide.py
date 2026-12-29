@@ -94,7 +94,9 @@ approaches 100%; more-negative absorption dB is less absorption.</p>
 <p>Results retain the last successful run and its original context. Setup edits require another run to affect them.
 Opening a project clears results. Compute only plots; the buttons above a plot save what you want to keep:
 <b>Save plot</b> the displayed figure, <b>Export IBC CSV</b> or <b>Export angle CSV</b> the full computed samples.
-<b>Run details</b> shows the stack, settings and summary of the displayed run.</p>'''),
+<b>Run details</b> shows the stack, settings and summary of the displayed run.</p>
+<p><b>Setup changed since this run</b> above results means that the layers, the settings or a material file
+are no longer those the results were computed with. Run again, or undo the change.</p>'''),
         ('impedance', 'Workflow · Impedance and GHOST', workflow('Impedance', [
             'Choose Add Layer and select Measured material CSV or Constant εr / μr (all frequencies). For a constant layer enter relative εr real/imaginary and μr real/imaginary, plus thickness; no CSV is needed. Add Sheet creates a zero-thickness resistive sheet. Arrange layers from the illuminated face toward the backing.',
             'Choose a frequency sweep inside every material’s coverage, and PEC or air backing. Compute the broadside response. Tolerance cases and added frequency rows are under Advanced.',

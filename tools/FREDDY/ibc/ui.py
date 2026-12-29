@@ -20,7 +20,7 @@ import numpy as np
 import scipy.optimize as _scipy_optimize
 
 try:
-    from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, Signal
+    from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, Qt, QTimer, Signal
     from PySide6.QtGui import QAction, QColor, QFont, QPainter, QPen
     from PySide6.QtWidgets import (
         QApplication,
@@ -417,6 +417,7 @@ from .ui_options import (
     MIX_PROP_SOURCE_OPTIONS,
     MIX_RULE_LABEL_OPTIONS,
     MIX_SCORE_MODE_OPTIONS,
+    SETUP_CHANGED,
 )
 # Material Mix predicts a single homogeneous effective layer. Its performance
 # target is therefore deliberately narrower than the separate multilayer-stack
@@ -731,6 +732,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self._mix_active = False
         self._mix_progress = None
         self._mix_input_revision = 0
+        self._mix_files: dict[str, str] = {}  # contents that the shown results were computed with
         self.mix_target_start_entry = None
         self.mix_target_stop_entry = None
         self.mix_target_step_entry = None
@@ -856,6 +858,11 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             "Replace all listed files?",
             parent=self,
         )
+
+    def event(self, event) -> bool:
+        if event.type() == QEvent.WindowActivate:
+            self._refresh_notice()  # a material file may have been edited in another program
+        return super().event(event)
 
     def closeEvent(self, event) -> None:  # noqa: N802 - Qt callback name
         """Keep standalone FREDDY alive until its background write finishes."""
@@ -1649,6 +1656,9 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         mix_layout.addWidget(self.mix_results_frame)
         mix_results_body = QVBoxLayout(self.mix_results_frame.body)
         mix_results_body.setContentsMargins(0, 0, 0, 0)
+        self.mix_notice = QLabel(SETUP_CHANGED)
+        self.mix_notice.hide()
+        mix_results_body.addWidget(self.mix_notice)
         self.mix_results_list = QListWidget()
         self.mix_results_list.setMinimumHeight(110)
         self.mix_results_list.itemSelectionChanged.connect(self._update_plot)
@@ -2376,9 +2386,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self.layer_list.addItem(desc)
         self.layer_preview.update()
         self._refresh_thickness_layers()
-        panel = self._active_analysis_panel()
-        if panel is not None:
-            panel.show_notice()
+        self._refresh_notice()
 
     def _thickness_layer_choices(self) -> list[tuple[int, str]]:
         """Layers whose thickness can be swept, as (index, label) pairs. Sheet
@@ -3683,6 +3691,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
 
     def _preview_mix(self) -> None:
         try:
+            files = self._mix_file_contents()
             loaded = self._load_mix_components()
             rule = self.mix_rule_var.get()
             normalize_mix_rule(rule)
@@ -3729,6 +3738,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.mix_candidates = []
         self.mix_plot_data = []
         self.mix_preview = display
+        self._mix_files = files
         self._refresh_mix_results_list()
         if self.mix_summary_label is not None:
             self.mix_summary_label.setText(self._mix_display_summary(display))
@@ -3785,6 +3795,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
             self._preview_mix()
             return
         try:
+            files = self._mix_file_contents()
             comp_snapshot = [
                 self._coerce_mix_component(component)
                 for component in self.mix_components
@@ -3888,6 +3899,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
                 return
             self.mix_candidates, self.mix_plot_data, message = result
             self.mix_preview = None
+            self._mix_files = files
             self._refresh_mix_results_list()
             if self.mix_results_list is not None:
                 self.mix_results_list.setCurrentRow(0)
@@ -4182,6 +4194,7 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         self.canvas.draw_idle()
 
     def _update_mix_plot(self) -> None:
+        self._refresh_notice()
         if self.heatmap_cbar is not None:
             self.heatmap_cbar.remove()
             self.heatmap_cbar = None
