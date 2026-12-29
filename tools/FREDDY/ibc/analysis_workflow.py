@@ -19,7 +19,7 @@ def stack_description(layers, varied=None, thickness=''):
 
 
 @lru_cache(maxsize=256)
-def _digest_since(path, _modified, _size):
+def _digest_since(path, _modified, _written, _size):
     return file_digest(path)
 
 
@@ -27,7 +27,7 @@ def _file_contents(path):
     """A digest of a material file, which is read again only after it was written."""
     try:
         state = os.stat(path)
-        return _digest_since(str(path), state.st_mtime_ns, state.st_size)
+        return _digest_since(str(path), state.st_mtime_ns, state.st_ctime_ns, state.st_size)
     except OSError:
         return str(path)
 
@@ -104,8 +104,10 @@ class AnalysisWorkflowMixin:
         setup = self._published_setup
         if setup is None:
             return False
+        _digest_since.cache_clear()  # read the material files themselves before the handoff
         try:
             now = self._stack_setup(varied=setup['varied'])
+            now['refined'] = self.ibc_refine_rows_var.get()
             if 'backing' in setup:
                 now['backing'] = normalize_backing(self.backing_var.get())
         except ValueError:

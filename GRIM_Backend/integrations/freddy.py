@@ -372,16 +372,23 @@ class FreddyIntegrationWidget(QWidget):
         reasons = []
         if self._attachable_kind == "ibc" and callable(outdated) and outdated():
             reasons.append(
-                "The layers, frequencies or backing have changed since "
-                f"'{path.name}' was computed."
+                "The layers, frequencies, backing or added rows have changed "
+                f"since '{path.name}' was computed."
             )
         if callable(changed) and changed():
             reasons.append(
                 f"The file '{path.name}' has changed since FREDDY exported it."
             )
+        title = "Changed Since the Export"
+        if getattr(self.workspace, "exported_limit", ""):
+            title = title if reasons else "Normal Incidence Only"
+            reasons.append(
+                f"The properties in '{path.name}' hold at normal incidence only, "
+                "but GHOST uses them in every direction."
+            )
         if reasons and QMessageBox.question(
             self,
-            "Changed Since the Export",
+            title,
             " ".join(reasons) + " Attach it anyway?",
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No,

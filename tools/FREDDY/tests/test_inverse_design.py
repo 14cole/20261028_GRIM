@@ -200,10 +200,22 @@ class VerificationWorkload(unittest.TestCase):
                     params = robust_design.parameters_from_layers(layers) if name == 'per layer' else []
                     setup = validate_robust_setup(self.SETUP)
                     plan = robust_design.verification_plan(setup, params, uncertainty, FREQUENCIES,
-                                                           [0.0, 50.0], continuous)
+                                                           [0.0, 50.0], continuous, 2)
                     self.assertEqual(sum(computed), robust_design.verification_points(plan, setup, params, 2, 2))
                     if name in ('disabled', 'zero'):
                         self.assertEqual([len(cases) for _f, _a, cases in plan], [1, 1, 1])
+
+    def test_no_seed_repeats_the_samples_that_ranked_the_candidates(self):
+        for seed in (0, 38, 39, 40, 41, 42, 43, 2**32 - 3, 2**32 - 1):
+            for ranking in (None, 0, 42):
+                setup = validate_robust_setup(dict(self.SETUP, seed=seed))
+                support, repeats = robust_design.verification_seeds(setup, ranking)
+                self.assertEqual(len(repeats), 3)
+                self.assertEqual(len({support, *repeats}), 4)
+                self.assertNotIn(ranking, {support, *repeats})
+        layers = [bulk(3 - 0.2j, tolerances={'thickness': {'bound': 5.0}})]
+        report = self.verify(layers, OFF, candidates=1, ranking_seed=3)
+        self.assertEqual((report['support_seed'], report['yield_seeds']), (2, [4, 5, 6]))
 
     def test_limit_applies_before_any_response(self):
         with patch.object(robust_design, 'MAX_VERIFICATION_POINTS', 100), \
