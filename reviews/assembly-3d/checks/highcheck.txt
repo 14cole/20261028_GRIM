@@ -1,0 +1,7 @@
+T 1452 union 2178 shared 2178 extra 0 seconds Z B LU rest [4.616 0.109 1.119 0.   ] reciprocity 8.862469320047317e-15
+T 1452 union 2178 shared 2178 extra 0 seconds Z B LU rest [9.96  0.046 0.826 0.   ] reciprocity 6.859637113420997e-15
+Fourier interpolation max abs field vs direct 3.591386693910246e-11
+quadrature max absolute 0.0036254888413696125 relative L2 0.004530333804705475
+pol 0 inside 20 dB max change 0.12691298965165837
+pol 1 inside 20 dB max change 0.06357769360414814
+pol 2 inside 20 dB max change 0.18916624639301827

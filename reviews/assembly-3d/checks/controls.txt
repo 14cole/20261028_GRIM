@@ -1,0 +1,14 @@
+direct error 1.1247859265068955e-15 linear rel 3.2928625857385647e-15
+direct error 2.4425300793907003e-15 linear rel 3.670596612362657e-15
+T 594 union 893 shared 871 extra 17 seconds Z B LU rest [3.761 0.06  0.336 1.779] reciprocity 9.08035509525313e-16
+T 592 union 888 shared 888 extra 0 seconds Z B LU rest [3.328e+00 6.700e-02 3.200e-01 2.000e-03] reciprocity 5.920105276283884e-16
+translation max complex residual 1.2947314098277873e-15
+T 592 union 888 shared 888 extra 0 seconds Z B LU rest [3.792 0.786 0.599 0.   ] reciprocity 1.7507145171702469e-15
+Fourier evaluation vs direct 4.733200554074387e-15
+T 594 union 893 shared 871 extra 17 seconds Z B LU rest [1.1583e+01 3.0000e-02 3.1500e-01 7.0000e-03] reciprocity 9.600421127619114e-16
+tightened quadrature max complex change 2.966618350829143e-05 relative 5.2818835109996504e-05
+quadrature check 0 max dB (within 20 dB) 0.0014703458529937746
+quadrature check 1 max dB (within 20 dB) 0.0018202392064259284
+quadrature check 2 max dB (within 20 dB) 0.0008426063199894098
+Linear residual 3.1895453378305197e-15
+Extinction min max 0.5263971681188447 1.5958582735165932 optical theorem largest rel 3.70951152572907e-06

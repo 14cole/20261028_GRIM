@@ -1,0 +1,451 @@
+group,values,window_below_peak_dB,n,supported_pass,supported_miss,uncertain,raw_misses,max_abs_db,worst_supported_miss,az,signed_db,reference_dbsm,reference_rel_db,pred_dbsm,delta_ref,delta_pred,largest_supported_pass_or_miss
+family method panels inlet exhaust MHz,high aft wing forward straight 1500,999,2880,499,0,2381,86,13.09102,,,,,,,,,1.17062
+family method panels inlet exhaust MHz,high aft wing forward taper 1500,999,2880,453,0,2427,36,24.28253,,,,,,,,,0.97787
+family method panels inlet exhaust MHz,high aft wing near straight 1500,999,2880,416,0,2464,214,22.41538,,,,,,,,,1.83942
+family method panels inlet exhaust MHz,high aft wing near taper 1500,999,2880,398,0,2482,91,17.67928,,,,,,,,,2.30282
+family method panels inlet exhaust MHz,high matched wing forward straight 1500,999,2880,523,0,2357,44,27.23586,,,,,,,,,0.67733
+family method panels inlet exhaust MHz,high matched wing forward taper 1500,999,2880,504,0,2376,13,16.53736,,,,,,,,,0.46169
+family method panels inlet exhaust MHz,high matched wing near straight 1500,999,2880,417,0,2463,123,20.4535,,,,,,,,,0.47134
+family method panels inlet exhaust MHz,high matched wing near taper 1500,999,2880,435,0,2445,3,4.40295,,,,,,,,,0.09627
+family method panels inlet exhaust MHz,high side wing forward straight 1500,999,2880,426,0,2454,50,12.97826,,,,,,,,,1.58552
+family method panels inlet exhaust MHz,high side wing forward taper 1500,999,2880,463,0,2417,81,24.75723,,,,,,,,,1.61117
+family method panels inlet exhaust MHz,high side wing near straight 1500,999,2880,416,0,2464,140,16.76218,,,,,,,,,1.06431
+family method panels inlet exhaust MHz,high side wing near taper 1500,999,2880,435,0,2445,74,11.17606,,,,,,,,,1.98193
+family method panels inlet exhaust MHz,high transfer none forward straight 1500,999,2880,554,0,2326,104,15.54373,,,,,,,,,0.27666
+family method panels inlet exhaust MHz,high transfer none forward taper 1500,999,2880,707,0,2173,59,19.28948,,,,,,,,,0.42037
+family method panels inlet exhaust MHz,high transfer none near straight 1500,999,2880,511,0,2369,142,15.61425,,,,,,,,,0.28631
+family method panels inlet exhaust MHz,high transfer none near taper 1500,999,2880,652,0,2228,88,30.25083,,,,,,,,,0.76092
+family method panels inlet exhaust MHz,high transfer wing forward flat 1500,999,2880,492,0,2388,41,15.52949,,,,,,,,,0.66388
+family method panels inlet exhaust MHz,high transfer wing forward straight 1500,999,2880,417,0,2463,125,16.27927,,,,,,,,,0.90665
+family method panels inlet exhaust MHz,high transfer wing forward taper 1500,999,2880,436,0,2444,144,29.39384,,,,,,,,,1.37787
+family method panels inlet exhaust MHz,high transfer wing near flat 1500,999,2880,439,0,2441,113,16.46004,,,,,,,,,2.27647
+family method panels inlet exhaust MHz,high transfer wing near straight 1500,999,2880,408,0,2472,254,23.00036,,,,,,,,,2.03328
+family method panels inlet exhaust MHz,high transfer wing near taper 1500,999,2880,417,1,2462,202,22.31965,high transfer wing near taper 1500 30 VV,112,-3.70463,-10.91804,-20.50487,-14.62268,0.16249,0.0924,3.70463
+family method panels inlet exhaust MHz,high transfer wing none straight 1500,999,2876,408,0,2468,61,21.39023,,,,,,,,,0.74187
+family method panels inlet exhaust MHz,high transfer wing none taper 1500,999,2876,427,0,2449,79,16.42918,,,,,,,,,2.17891
+family method panels inlet exhaust MHz,main aft delta forward straight 150,999,2880,2876,0,4,0,1.65328,,,,,,,,,0.06258
+family method panels inlet exhaust MHz,main aft delta forward straight 300,999,2880,2827,0,53,0,2.70226,,,,,,,,,0.53038
+family method panels inlet exhaust MHz,main aft delta forward straight 450,999,2880,2574,0,306,2,4.93224,,,,,,,,,0.70051
+family method panels inlet exhaust MHz,main aft delta forward taper 150,999,2880,2876,0,4,0,1.65196,,,,,,,,,0.06256
+family method panels inlet exhaust MHz,main aft delta forward taper 300,999,2880,2826,0,54,0,2.70639,,,,,,,,,0.55404
+family method panels inlet exhaust MHz,main aft delta forward taper 450,999,2880,2575,0,305,2,4.92999,,,,,,,,,0.70067
+family method panels inlet exhaust MHz,main aft delta near straight 150,999,2880,2876,0,4,0,1.98903,,,,,,,,,0.19932
+family method panels inlet exhaust MHz,main aft delta near straight 300,999,2880,2825,0,55,1,3.66833,,,,,,,,,0.33341
+family method panels inlet exhaust MHz,main aft delta near straight 450,999,2880,2576,0,304,1,7.47993,,,,,,,,,0.62576
+family method panels inlet exhaust MHz,main aft delta near taper 150,999,2880,2876,0,4,0,1.98823,,,,,,,,,0.19924
+family method panels inlet exhaust MHz,main aft delta near taper 300,999,2880,2825,0,55,1,3.66407,,,,,,,,,0.33336
+family method panels inlet exhaust MHz,main aft delta near taper 450,999,2880,2576,0,304,1,7.47521,,,,,,,,,0.6256
+family method panels inlet exhaust MHz,main aft straight forward straight 150,999,2880,2876,0,4,0,1.16562,,,,,,,,,0.30153
+family method panels inlet exhaust MHz,main aft straight forward straight 300,999,2880,2748,0,132,1,3.26195,,,,,,,,,0.43894
+family method panels inlet exhaust MHz,main aft straight forward straight 450,999,2880,2669,0,211,2,7.94277,,,,,,,,,1.21904
+family method panels inlet exhaust MHz,main aft straight forward taper 150,999,2880,2876,0,4,0,1.16546,,,,,,,,,0.30155
+family method panels inlet exhaust MHz,main aft straight forward taper 300,999,2880,2748,0,132,1,3.26106,,,,,,,,,0.43892
+family method panels inlet exhaust MHz,main aft straight forward taper 450,999,2880,2669,0,211,2,7.94064,,,,,,,,,1.21924
+family method panels inlet exhaust MHz,main aft straight near straight 150,999,2880,2875,0,5,2,3.73719,,,,,,,,,0.96477
+family method panels inlet exhaust MHz,main aft straight near straight 300,999,2880,2747,0,133,4,6.44263,,,,,,,,,1.29434
+family method panels inlet exhaust MHz,main aft straight near straight 450,999,2880,2675,0,205,5,8.37195,,,,,,,,,1.79116
+family method panels inlet exhaust MHz,main aft straight near taper 150,999,2880,2875,0,5,2,3.73574,,,,,,,,,0.966
+family method panels inlet exhaust MHz,main aft straight near taper 300,999,2880,2747,0,133,4,6.44102,,,,,,,,,1.28738
+family method panels inlet exhaust MHz,main aft straight near taper 450,999,2880,2674,0,206,5,8.40711,,,,,,,,,1.79168
+family method panels inlet exhaust MHz,main aft swept forward straight 150,999,2880,2876,0,4,0,2.21862,,,,,,,,,0.12686
+family method panels inlet exhaust MHz,main aft swept forward straight 300,999,2880,2794,0,86,2,5.71234,,,,,,,,,0.33303
+family method panels inlet exhaust MHz,main aft swept forward straight 450,999,2880,2503,0,377,3,3.27341,,,,,,,,,0.76782
+family method panels inlet exhaust MHz,main aft swept forward taper 150,999,2880,2876,0,4,0,2.2173,,,,,,,,,0.12683
+family method panels inlet exhaust MHz,main aft swept forward taper 300,999,2880,2794,0,86,2,5.71692,,,,,,,,,0.33288
+family method panels inlet exhaust MHz,main aft swept forward taper 450,999,2880,2502,0,378,3,3.5272,,,,,,,,,0.76815
+family method panels inlet exhaust MHz,main aft swept near straight 150,999,2880,2876,0,4,0,2.70073,,,,,,,,,0.35294
+family method panels inlet exhaust MHz,main aft swept near straight 300,999,2880,2798,0,82,2,5.73149,,,,,,,,,0.47631
+family method panels inlet exhaust MHz,main aft swept near straight 450,999,2880,2501,0,379,1,8.06253,,,,,,,,,1.93486
+family method panels inlet exhaust MHz,main aft swept near taper 150,999,2880,2876,0,4,0,2.70022,,,,,,,,,0.35296
+family method panels inlet exhaust MHz,main aft swept near taper 300,999,2880,2798,0,82,2,5.72803,,,,,,,,,0.47647
+family method panels inlet exhaust MHz,main aft swept near taper 450,999,2880,2501,0,379,1,8.05703,,,,,,,,,1.93529
+family method panels inlet exhaust MHz,main aft wing forward straight 150,999,2880,2858,0,22,3,4.47965,,,,,,,,,1.3845
+family method panels inlet exhaust MHz,main aft wing forward straight 300,999,2880,2717,1,162,7,22.01528,main aft wing forward straight 300 30 VH,181,3.32712,-39.78609,-35.26158,-36.45897,0.01174,0.24486,3.32712
+family method panels inlet exhaust MHz,main aft wing forward straight 450,999,2880,2601,0,279,2,12.90051,,,,,,,,,0.63965
+family method panels inlet exhaust MHz,main aft wing forward taper 150,999,2880,2858,0,22,3,4.48032,,,,,,,,,1.39565
+family method panels inlet exhaust MHz,main aft wing forward taper 300,999,2880,2717,1,162,7,21.91776,main aft wing forward taper 300 30 VH,181,3.32784,-39.79049,-35.26518,-36.46265,0.01379,0.24612,3.32784
+family method panels inlet exhaust MHz,main aft wing forward taper 450,999,2880,2601,0,279,2,12.90665,,,,,,,,,0.63907
+family method panels inlet exhaust MHz,main aft wing near straight 150,999,2880,2852,0,28,5,11.63815,,,,,,,,,0.97965
+family method panels inlet exhaust MHz,main aft wing near straight 300,999,2880,2717,0,163,5,17.49857,,,,,,,,,1.15738
+family method panels inlet exhaust MHz,main aft wing near straight 450,999,2880,2587,0,293,4,20.07078,,,,,,,,,1.5212
+family method panels inlet exhaust MHz,main aft wing near taper 150,999,2880,2852,0,28,5,11.63786,,,,,,,,,0.9794
+family method panels inlet exhaust MHz,main aft wing near taper 300,999,2880,2717,0,163,5,17.48528,,,,,,,,,1.15827
+family method panels inlet exhaust MHz,main aft wing near taper 450,999,2880,2587,0,293,4,20.06968,,,,,,,,,1.52081
+family method panels inlet exhaust MHz,main matched delta forward straight 150,999,2880,2876,0,4,0,0.03151,,,,,,,,,0.00171
+family method panels inlet exhaust MHz,main matched delta forward straight 300,999,2880,2828,0,52,0,0.10206,,,,,,,,,0.01683
+family method panels inlet exhaust MHz,main matched delta forward straight 450,999,2880,2581,0,299,0,0.04437,,,,,,,,,0.00467
+family method panels inlet exhaust MHz,main matched delta forward taper 150,999,2880,2876,0,4,0,0.0302,,,,,,,,,0.00165
+family method panels inlet exhaust MHz,main matched delta forward taper 300,999,2880,2828,0,52,0,0.0984,,,,,,,,,0.01576
+family method panels inlet exhaust MHz,main matched delta forward taper 450,999,2880,2583,0,297,0,0.04309,,,,,,,,,0.00611
+family method panels inlet exhaust MHz,main matched delta near straight 150,999,2880,2876,0,4,0,0.02704,,,,,,,,,0.00148
+family method panels inlet exhaust MHz,main matched delta near straight 300,999,2880,2827,0,53,0,0.06592,,,,,,,,,0.06592
+family method panels inlet exhaust MHz,main matched delta near straight 450,999,2880,2582,0,298,0,0.01961,,,,,,,,,0.0085
+family method panels inlet exhaust MHz,main matched delta near taper 150,999,2880,2876,0,4,0,0.02589,,,,,,,,,0.00141
+family method panels inlet exhaust MHz,main matched delta near taper 300,999,2880,2827,0,53,0,0.06637,,,,,,,,,0.01286
+family method panels inlet exhaust MHz,main matched delta near taper 450,999,2880,2583,0,297,0,0.01929,,,,,,,,,0.00797
+family method panels inlet exhaust MHz,main matched straight forward straight 150,999,2880,2876,0,4,0,0.04143,,,,,,,,,0.00281
+family method panels inlet exhaust MHz,main matched straight forward straight 300,999,2880,2750,0,130,0,0.0165,,,,,,,,,0.00541
+family method panels inlet exhaust MHz,main matched straight forward straight 450,999,2880,2677,0,203,0,0.09153,,,,,,,,,0.00702
+family method panels inlet exhaust MHz,main matched straight forward taper 150,999,2880,2876,0,4,0,0.03978,,,,,,,,,0.0027
+family method panels inlet exhaust MHz,main matched straight forward taper 300,999,2880,2750,0,130,0,0.01676,,,,,,,,,0.00516
+family method panels inlet exhaust MHz,main matched straight forward taper 450,999,2880,2677,0,203,0,0.08747,,,,,,,,,0.00663
+family method panels inlet exhaust MHz,main matched straight near straight 150,999,2880,2875,0,5,0,0.03468,,,,,,,,,0.00251
+family method panels inlet exhaust MHz,main matched straight near straight 300,999,2880,2751,0,129,0,0.0215,,,,,,,,,0.00948
+family method panels inlet exhaust MHz,main matched straight near straight 450,999,2880,2678,0,202,0,0.05539,,,,,,,,,0.00748
+family method panels inlet exhaust MHz,main matched straight near taper 150,999,2880,2875,0,5,0,0.03318,,,,,,,,,0.00241
+family method panels inlet exhaust MHz,main matched straight near taper 300,999,2880,2751,0,129,0,0.02067,,,,,,,,,0.00911
+family method panels inlet exhaust MHz,main matched straight near taper 450,999,2880,2678,0,202,0,0.05156,,,,,,,,,0.00688
+family method panels inlet exhaust MHz,main matched swept forward straight 150,999,2880,2876,0,4,0,0.03045,,,,,,,,,0.00156
+family method panels inlet exhaust MHz,main matched swept forward straight 300,999,2880,2797,0,83,0,0.13093,,,,,,,,,0.00875
+family method panels inlet exhaust MHz,main matched swept forward straight 450,999,2880,2509,0,371,0,0.05237,,,,,,,,,0.01192
+family method panels inlet exhaust MHz,main matched swept forward taper 150,999,2880,2876,0,4,0,0.02916,,,,,,,,,0.0015
+family method panels inlet exhaust MHz,main matched swept forward taper 300,999,2880,2797,0,83,0,0.12612,,,,,,,,,0.00829
+family method panels inlet exhaust MHz,main matched swept forward taper 450,999,2880,2507,0,373,0,0.05025,,,,,,,,,0.01141
+family method panels inlet exhaust MHz,main matched swept near straight 150,999,2880,2876,0,4,0,0.02559,,,,,,,,,0.00186
+family method panels inlet exhaust MHz,main matched swept near straight 300,999,2880,2798,0,82,0,0.05311,,,,,,,,,0.01357
+family method panels inlet exhaust MHz,main matched swept near straight 450,999,2880,2510,0,370,0,0.0535,,,,,,,,,0.00505
+family method panels inlet exhaust MHz,main matched swept near taper 150,999,2880,2876,0,4,0,0.02448,,,,,,,,,0.00173
+family method panels inlet exhaust MHz,main matched swept near taper 300,999,2880,2798,0,82,0,0.04966,,,,,,,,,0.01277
+family method panels inlet exhaust MHz,main matched swept near taper 450,999,2880,2512,0,368,0,0.04907,,,,,,,,,0.00485
+family method panels inlet exhaust MHz,main matched wing forward straight 150,999,2880,2862,0,18,0,0.01714,,,,,,,,,0.00106
+family method panels inlet exhaust MHz,main matched wing forward straight 300,999,2880,2725,0,155,0,0.0809,,,,,,,,,0.00693
+family method panels inlet exhaust MHz,main matched wing forward straight 450,999,2880,2603,0,277,0,0.02889,,,,,,,,,0.00183
+family method panels inlet exhaust MHz,main matched wing forward taper 150,999,2880,2861,0,19,0,0.01606,,,,,,,,,0.00101
+family method panels inlet exhaust MHz,main matched wing forward taper 300,999,2880,2725,0,155,0,0.07788,,,,,,,,,0.00648
+family method panels inlet exhaust MHz,main matched wing forward taper 450,999,2880,2603,0,277,0,0.02764,,,,,,,,,0.00176
+family method panels inlet exhaust MHz,main matched wing near straight 150,999,2880,2855,0,25,0,0.0398,,,,,,,,,0.00495
+family method panels inlet exhaust MHz,main matched wing near straight 300,999,2880,2726,0,154,0,0.26843,,,,,,,,,0.01614
+family method panels inlet exhaust MHz,main matched wing near straight 450,999,2880,2606,0,274,0,0.06818,,,,,,,,,0.00897
+family method panels inlet exhaust MHz,main matched wing near taper 150,999,2880,2854,0,26,0,0.03771,,,,,,,,,0.00462
+family method panels inlet exhaust MHz,main matched wing near taper 300,999,2880,2726,0,154,0,0.25737,,,,,,,,,0.01531
+family method panels inlet exhaust MHz,main matched wing near taper 450,999,2880,2604,0,276,0,0.06676,,,,,,,,,0.00836
+family method panels inlet exhaust MHz,main pair wing forward flat 150,999,2880,2177,636,67,674,21.73084,main pair wing forward flat 150 30 HH,218,-15.33535,-6.45202,-15.738,-21.78738,0.02662,0.47709,15.33535
+family method panels inlet exhaust MHz,main pair wing forward flat 300,999,2880,1807,822,251,994,22.92739,main pair wing forward flat 300 0 HH,20,16.7923,-17.95224,-22.3252,-1.15994,0.30599,0.01207,16.7923
+family method panels inlet exhaust MHz,main pair wing forward flat 450,999,2880,1815,536,529,805,22.71462,main pair wing forward flat 450 15 VH,28,-20.39877,-19.68671,-11.32306,-40.08548,0.38175,0.30918,20.39877
+family method panels inlet exhaust MHz,main pair wing forward straight 150,999,2880,2171,645,64,679,21.8778,main pair wing forward straight 150 30 HH,218,-15.45929,-6.44797,-15.74431,-21.90726,0.02769,0.47837,15.45929
+family method panels inlet exhaust MHz,main pair wing forward straight 300,999,2880,1804,811,265,990,20.57372,main pair wing forward straight 300 0 HH,20,16.79732,-18.07597,-22.35758,-1.27865,0.31055,0.00847,16.79732
+family method panels inlet exhaust MHz,main pair wing forward straight 450,999,2880,1787,546,547,827,27.38512,main pair wing forward straight 450 30 VH,79,12.73781,-26.91963,-22.90045,-14.18182,0.01131,0.26879,12.73781
+family method panels inlet exhaust MHz,main pair wing forward taper 150,999,2880,2171,645,64,678,21.89183,main pair wing forward taper 150 30 HH,218,-15.45149,-6.44791,-15.7435,-21.8994,0.02759,0.47834,15.45149
+family method panels inlet exhaust MHz,main pair wing forward taper 300,999,2880,1805,814,261,991,20.7437,main pair wing forward taper 300 0 HH,20,16.79959,-18.07344,-22.3595,-1.27385,0.30994,0.00863,16.79959
+family method panels inlet exhaust MHz,main pair wing forward taper 450,999,2880,1791,546,543,830,27.06386,main pair wing forward taper 450 30 VH,79,12.79256,-26.97005,-22.94807,-14.17749,0.02094,0.26855,12.79256
+family method panels inlet exhaust MHz,main pair wing near flat 150,999,2880,2167,641,72,683,21.88644,main pair wing near flat 150 30 HH,218,-15.30474,-6.46423,-15.75454,-21.76897,0.02736,0.4712,15.30474
+family method panels inlet exhaust MHz,main pair wing near flat 300,999,2880,1800,833,247,999,21.35484,main pair wing near flat 300 15 HH,10,-18.38397,-10.70843,-14.09514,-29.0924,0.07475,0.37458,18.38397
+family method panels inlet exhaust MHz,main pair wing near flat 450,999,2880,1814,539,527,806,45.67224,main pair wing near flat 450 15 VV,50,-13.78927,-18.47368,-24.71526,-32.26295,0.00675,0.27076,13.78927
+family method panels inlet exhaust MHz,main pair wing near straight 150,999,2880,2162,650,68,690,21.95799,main pair wing near straight 150 30 HH,218,-15.42531,-6.4598,-15.76051,-21.88511,0.02838,0.47243,15.42531
+family method panels inlet exhaust MHz,main pair wing near straight 300,999,2880,1801,813,266,995,21.23171,main pair wing near straight 300 15 HH,11,-17.14892,-11.44679,-14.73011,-28.59571,0.06998,0.43394,17.14892
+family method panels inlet exhaust MHz,main pair wing near straight 450,999,2880,1794,557,529,839,29.06887,main pair wing near straight 450 15 VV,50,-15.0238,-18.59512,-24.87289,-33.61892,0.00715,0.25571,15.0238
+family method panels inlet exhaust MHz,main pair wing near taper 150,999,2880,2161,648,71,689,21.97861,main pair wing near taper 150 30 HH,218,-15.41753,-6.45977,-15.75972,-21.8773,0.02829,0.47242,15.41753
+family method panels inlet exhaust MHz,main pair wing near taper 300,999,2880,1801,813,266,994,21.21926,main pair wing near taper 300 15 HH,11,-17.13782,-11.44991,-14.73829,-28.58772,0.07013,0.41423,17.13782
+family method panels inlet exhaust MHz,main pair wing near taper 450,999,2880,1799,554,527,840,29.94717,main pair wing near taper 450 15 VV,50,-14.90148,-18.58546,-24.86042,-33.48694,0.00637,0.25534,14.90148
+family method panels inlet exhaust MHz,main pair wing none flat 150,999,2876,2182,636,58,672,21.34608,main pair wing none flat 150 30 HH,218,-15.28156,-6.42783,-15.71064,-21.70939,0.02312,0.47485,15.28156
+family method panels inlet exhaust MHz,main pair wing none flat 300,999,2876,1806,825,245,989,20.68731,main pair wing none flat 300 15 HH,349,-16.58823,-11.53276,-14.91806,-28.12098,0.06984,0.43024,16.58823
+family method panels inlet exhaust MHz,main pair wing none flat 450,999,2876,1812,537,527,801,21.91538,main pair wing none flat 450 15 VV,47,-17.72191,-21.13928,-27.33425,-38.86119,0.07844,0.48395,17.72191
+family method panels inlet exhaust MHz,main pair wing none straight 150,999,2876,2173,645,58,673,21.42757,main pair wing none straight 150 30 HH,218,-15.40093,-6.42368,-15.71686,-21.8246,0.02416,0.4762,15.40093
+family method panels inlet exhaust MHz,main pair wing none straight 300,999,2876,1806,810,260,989,19.46469,main pair wing none straight 300 0 HH,20,16.35809,-17.67493,-21.95057,-1.31685,0.33685,0.00426,16.35809
+family method panels inlet exhaust MHz,main pair wing none straight 450,999,2876,1800,548,528,824,25.55944,main pair wing none straight 450 15 VV,48,-17.57873,-21.02694,-27.25828,-38.60567,0.0416,0.29047,17.57873
+family method panels inlet exhaust MHz,main pair wing none taper 150,999,2876,2173,645,58,672,21.44302,main pair wing none taper 150 30 HH,218,-15.39323,-6.42363,-15.71606,-21.81686,0.02406,0.47619,15.39323
+family method panels inlet exhaust MHz,main pair wing none taper 300,999,2876,1806,814,256,988,19.5732,main pair wing none taper 300 0 HH,20,16.36164,-17.67356,-21.95364,-1.31192,0.33626,0.00443,16.36164
+family method panels inlet exhaust MHz,main pair wing none taper 450,999,2876,1803,548,525,825,25.24056,main pair wing none taper 450 15 VV,48,-17.83732,-21.00978,-27.2383,-38.8471,0.04299,0.31461,17.83732
+family method panels inlet exhaust MHz,main side delta forward straight 150,999,2880,2876,0,4,0,0.07775,,,,,,,,,0.07775
+family method panels inlet exhaust MHz,main side delta forward straight 300,999,2880,2820,0,60,4,9.40152,,,,,,,,,1.18471
+family method panels inlet exhaust MHz,main side delta forward straight 450,999,2880,2567,0,313,8,4.56159,,,,,,,,,2.30574
+family method panels inlet exhaust MHz,main side delta forward taper 150,999,2880,2876,0,4,0,0.07448,,,,,,,,,0.07448
+family method panels inlet exhaust MHz,main side delta forward taper 300,999,2880,2820,0,60,4,8.82008,,,,,,,,,1.10783
+family method panels inlet exhaust MHz,main side delta forward taper 450,999,2880,2568,0,312,7,4.41186,,,,,,,,,2.17562
+family method panels inlet exhaust MHz,main side delta near straight 150,999,2880,2876,0,4,0,0.07757,,,,,,,,,0.07757
+family method panels inlet exhaust MHz,main side delta near straight 300,999,2880,2824,0,56,3,8.69289,,,,,,,,,1.19325
+family method panels inlet exhaust MHz,main side delta near straight 450,999,2880,2564,0,316,8,5.49302,,,,,,,,,2.29639
+family method panels inlet exhaust MHz,main side delta near taper 150,999,2880,2876,0,4,0,0.07431,,,,,,,,,0.07431
+family method panels inlet exhaust MHz,main side delta near taper 300,999,2880,2825,0,55,3,9.54325,,,,,,,,,1.11522
+family method panels inlet exhaust MHz,main side delta near taper 450,999,2880,2566,0,314,7,5.26594,,,,,,,,,2.1673
+family method panels inlet exhaust MHz,main side straight forward straight 150,999,2880,2876,0,4,0,0.13275,,,,,,,,,0.13275
+family method panels inlet exhaust MHz,main side straight forward straight 300,999,2880,2748,0,132,0,1.3352,,,,,,,,,0.92606
+family method panels inlet exhaust MHz,main side straight forward straight 450,999,2880,2666,0,214,7,4.72974,,,,,,,,,2.19063
+family method panels inlet exhaust MHz,main side straight forward taper 150,999,2880,2876,0,4,0,0.12304,,,,,,,,,0.12304
+family method panels inlet exhaust MHz,main side straight forward taper 300,999,2880,2748,0,132,0,1.28153,,,,,,,,,0.87601
+family method panels inlet exhaust MHz,main side straight forward taper 450,999,2880,2669,0,211,4,3.95982,,,,,,,,,2.05111
+family method panels inlet exhaust MHz,main side straight near straight 150,999,2880,2875,0,5,0,0.14131,,,,,,,,,0.14131
+family method panels inlet exhaust MHz,main side straight near straight 300,999,2880,2750,0,130,0,1.32522,,,,,,,,,0.89701
+family method panels inlet exhaust MHz,main side straight near straight 450,999,2880,2670,0,210,7,5.29067,,,,,,,,,1.99732
+family method panels inlet exhaust MHz,main side straight near taper 150,999,2880,2875,0,5,0,0.1311,,,,,,,,,0.1311
+family method panels inlet exhaust MHz,main side straight near taper 300,999,2880,2750,0,130,0,1.27205,,,,,,,,,0.85058
+family method panels inlet exhaust MHz,main side straight near taper 450,999,2880,2669,0,211,3,3.81458,,,,,,,,,1.86992
+family method panels inlet exhaust MHz,main side swept forward straight 150,999,2880,2876,0,4,0,0.08972,,,,,,,,,0.08972
+family method panels inlet exhaust MHz,main side swept forward straight 300,999,2880,2797,0,83,0,1.45541,,,,,,,,,1.38514
+family method panels inlet exhaust MHz,main side swept forward straight 450,999,2880,2491,0,389,13,5.47048,,,,,,,,,1.43528
+family method panels inlet exhaust MHz,main side swept forward taper 150,999,2880,2876,0,4,0,0.08465,,,,,,,,,0.08465
+family method panels inlet exhaust MHz,main side swept forward taper 300,999,2880,2797,0,83,0,1.3705,,,,,,,,,1.30162
+family method panels inlet exhaust MHz,main side swept forward taper 450,999,2880,2490,0,390,11,5.15752,,,,,,,,,1.36052
+family method panels inlet exhaust MHz,main side swept near straight 150,999,2880,2876,0,4,0,0.08909,,,,,,,,,0.08909
+family method panels inlet exhaust MHz,main side swept near straight 300,999,2880,2798,0,82,0,1.4789,,,,,,,,,1.31559
+family method panels inlet exhaust MHz,main side swept near straight 450,999,2880,2494,0,386,13,5.82505,,,,,,,,,1.13361
+family method panels inlet exhaust MHz,main side swept near taper 150,999,2880,2876,0,4,0,0.08405,,,,,,,,,0.08405
+family method panels inlet exhaust MHz,main side swept near taper 300,999,2880,2798,0,82,0,1.40051,,,,,,,,,1.2376
+family method panels inlet exhaust MHz,main side swept near taper 450,999,2880,2494,0,386,10,5.52972,,,,,,,,,1.05288
+family method panels inlet exhaust MHz,main side wing forward straight 150,999,2880,2855,0,25,2,3.93925,,,,,,,,,1.18504
+family method panels inlet exhaust MHz,main side wing forward straight 300,999,2880,2718,0,162,0,2.75116,,,,,,,,,1.78267
+family method panels inlet exhaust MHz,main side wing forward straight 450,999,2880,2588,0,292,6,10.41643,,,,,,,,,1.44566
+family method panels inlet exhaust MHz,main side wing forward taper 150,999,2880,2855,0,25,2,3.76611,,,,,,,,,1.1288
+family method panels inlet exhaust MHz,main side wing forward taper 300,999,2880,2719,0,161,0,2.60402,,,,,,,,,1.68273
+family method panels inlet exhaust MHz,main side wing forward taper 450,999,2880,2590,0,290,6,9.18779,,,,,,,,,1.3635
+family method panels inlet exhaust MHz,main side wing near straight 150,999,2880,2852,0,28,3,4.37448,,,,,,,,,1.18984
+family method panels inlet exhaust MHz,main side wing near straight 300,999,2880,2724,0,156,0,2.7739,,,,,,,,,1.67259
+family method panels inlet exhaust MHz,main side wing near straight 450,999,2880,2588,0,292,5,5.70944,,,,,,,,,1.42561
+family method panels inlet exhaust MHz,main side wing near taper 150,999,2880,2852,0,28,3,4.17711,,,,,,,,,1.13343
+family method panels inlet exhaust MHz,main side wing near taper 300,999,2880,2724,0,156,0,2.6258,,,,,,,,,1.57977
+family method panels inlet exhaust MHz,main side wing near taper 450,999,2880,2587,0,293,4,5.40876,,,,,,,,,1.34423
+family method panels inlet exhaust MHz,main single delta forward flat 150,999,2880,2852,14,14,21,6.13297,main single delta forward flat 150 15 VH,89,-6.13297,-47.8946,-39.86585,-54.02757,0.01152,0.14985,6.13297
+family method panels inlet exhaust MHz,main single delta forward flat 300,999,2880,962,1720,198,1840,30.8659,main single delta forward flat 300 30 VH,117,-24.04709,-8.96001,-0.33848,-33.0071,0.00219,0.14919,24.04709
+family method panels inlet exhaust MHz,main single delta forward flat 450,999,2880,1711,690,479,1047,29.47158,main single delta forward flat 450 30 VH,225,21.38064,-30.27307,-20.84672,-8.89243,0.2618,0.0027,21.38064
+family method panels inlet exhaust MHz,main single delta forward straight 150,999,2880,2854,8,18,14,6.13629,main single delta forward straight 150 15 VH,89,-6.13629,-47.85575,-39.83046,-53.99204,0.02505,0.14866,6.13629
+family method panels inlet exhaust MHz,main single delta forward straight 300,999,2880,935,1758,187,1868,30.27662,main single delta forward straight 300 30 VH,117,-23.77445,-8.89284,-0.26025,-32.66729,0.00506,0.19951,23.77445
+family method panels inlet exhaust MHz,main single delta forward straight 450,999,2880,1721,680,479,1040,30.11322,main single delta forward straight 450 30 VH,225,21.97331,-30.77669,-21.48319,-8.80339,0.18142,0.00931,21.97331
+family method panels inlet exhaust MHz,main single delta forward taper 150,999,2880,2854,8,18,14,6.1364,main single delta forward taper 150 15 VH,89,-6.1364,-47.85821,-39.83265,-53.99461,0.02404,0.14873,6.1364
+family method panels inlet exhaust MHz,main single delta forward taper 300,999,2880,939,1756,185,1864,30.29571,main single delta forward taper 300 30 VH,117,-23.8012,-8.89625,-0.26471,-32.69745,0.00483,0.19488,23.8012
+family method panels inlet exhaust MHz,main single delta forward taper 450,999,2880,1721,683,476,1041,30.27987,main single delta forward taper 450 30 VH,225,21.93536,-30.74586,-21.44605,-8.8105,0.1821,0.00853,21.93536
+family method panels inlet exhaust MHz,main single delta near flat 150,999,2880,2852,14,14,20,6.37841,main single delta near flat 150 15 VH,271,-6.37841,-47.95169,-39.91338,-54.3301,0.19592,0.32452,6.37841
+family method panels inlet exhaust MHz,main single delta near flat 300,999,2880,973,1710,197,1832,32.66479,main single delta near flat 300 30 VH,117,-22.98284,-8.97022,-0.19462,-31.95306,0.01105,0.02862,22.98284
+family method panels inlet exhaust MHz,main single delta near flat 450,999,2880,1698,684,498,1052,29.01672,main single delta near flat 450 15 VV,71,21.223,-28.37175,-33.58798,-7.14875,0.34493,0.00075,21.223
+family method panels inlet exhaust MHz,main single delta near straight 150,999,2880,2854,7,19,14,6.38148,main single delta near straight 150 15 VH,271,-6.38148,-47.91188,-39.877,-54.29336,0.2094,0.33664,6.38148
+family method panels inlet exhaust MHz,main single delta near straight 300,999,2880,946,1742,192,1863,31.83852,main single delta near straight 300 30 HH,136,25.83807,-37.17008,-41.87985,-11.33201,0.19545,0.1259,25.83807
+family method panels inlet exhaust MHz,main single delta near straight 450,999,2880,1717,674,489,1043,29.55666,main single delta near straight 450 30 VH,225,21.69163,-30.43837,-21.17391,-8.74674,0.37455,0.01594,21.69163
+family method panels inlet exhaust MHz,main single delta near taper 150,999,2880,2854,7,19,14,6.38166,main single delta near taper 150 15 VH,271,-6.38166,-47.9144,-39.87923,-54.29606,0.20837,0.3356,6.38166
+family method panels inlet exhaust MHz,main single delta near taper 300,999,2880,947,1738,195,1860,31.88504,main single delta near taper 300 30 VH,243,-23.10053,-8.85615,-0.08321,-31.95668,0.00211,0.44866,23.10053
+family method panels inlet exhaust MHz,main single delta near taper 450,999,2880,1717,673,490,1044,29.71248,main single delta near taper 450 30 VH,225,21.65797,-30.41179,-21.14105,-8.75382,0.37277,0.01518,21.65797
+family method panels inlet exhaust MHz,main single delta none flat 150,999,2876,2852,14,10,22,5.99988,main single delta none flat 150 15 VH,271,-5.99988,-47.96965,-39.92974,-53.96953,0.17025,0.44391,5.99988
+family method panels inlet exhaust MHz,main single delta none flat 300,999,2876,965,1721,190,1833,30.83166,main single delta none flat 300 30 VH,117,-23.32246,-8.9299,-0.19218,-32.25236,0.0015,0.13434,23.32246
+family method panels inlet exhaust MHz,main single delta none flat 450,999,2876,1707,691,478,1052,28.18944,main single delta none flat 450 30 VH,225,20.8484,-29.67835,-20.2762,-8.82995,0.35085,0.00682,20.8484
+family method panels inlet exhaust MHz,main single delta none straight 150,999,2876,2854,8,14,14,6.00326,main single delta none straight 150 15 VH,271,-6.00326,-47.93106,-39.89458,-53.93433,0.18427,0.45541,6.00326
+family method panels inlet exhaust MHz,main single delta none straight 300,999,2876,941,1753,182,1863,30.38512,main single delta none straight 300 30 VH,243,-23.22298,-8.8573,-0.11528,-32.08028,0.00315,0.44342,23.22298
+family method panels inlet exhaust MHz,main single delta none straight 450,999,2876,1721,678,477,1042,28.73691,main single delta none straight 450 30 VH,225,21.41744,-30.15893,-20.89005,-8.74149,0.2944,0.01331,21.41744
+family method panels inlet exhaust MHz,main single delta none taper 150,999,2876,2854,8,14,14,6.00343,main single delta none taper 150 15 VH,271,-6.00343,-47.93348,-39.89672,-53.93691,0.1832,0.45442,6.00343
+family method panels inlet exhaust MHz,main single delta none taper 300,999,2876,943,1752,181,1861,30.41859,main single delta none taper 300 30 VH,243,-23.2477,-8.86071,-0.11976,-32.10841,0.00301,0.44935,23.2477
+family method panels inlet exhaust MHz,main single delta none taper 450,999,2876,1721,679,476,1043,28.86978,main single delta none taper 450 30 VH,225,21.38375,-30.13231,-20.85717,-8.74857,0.29393,0.01254,21.38375
+family method panels inlet exhaust MHz,main single straight forward flat 150,999,2880,2869,6,5,7,5.91864,main single straight forward flat 150 30 VH,270,5.91864,-48.4135,-42.85994,-42.49486,0.30513,0.22107,5.91864
+family method panels inlet exhaust MHz,main single straight forward flat 300,999,2880,1545,1031,304,1215,32.78976,main single straight forward flat 300 15 VH,137,26.41553,-36.06598,-30.11375,-9.65045,0.4349,0.01869,26.41553
+family method panels inlet exhaust MHz,main single straight forward flat 450,999,2880,1593,792,495,1086,20.05164,main single straight forward flat 450 30 VH,118,17.51038,-27.0905,-21.72363,-9.58012,0.47339,0.06535,17.51038
+family method panels inlet exhaust MHz,main single straight forward straight 150,999,2880,2869,7,4,7,5.85537,main single straight forward straight 150 30 VH,270,5.85537,-48.35017,-42.78033,-42.4948,0.3013,0.21325,5.85537
+family method panels inlet exhaust MHz,main single straight forward straight 300,999,2880,1536,1026,318,1250,28.81644,main single straight forward straight 300 15 VH,223,26.22154,-35.81053,-29.74146,-9.58899,0.43526,0.03216,26.22154
+family method panels inlet exhaust MHz,main single straight forward straight 450,999,2880,1606,809,465,1080,27.68839,main single straight forward straight 450 30 VH,117,19.37784,-28.95843,-23.68285,-9.58059,0.49931,0.05571,19.37784
+family method panels inlet exhaust MHz,main single straight forward taper 150,999,2880,2869,7,4,7,5.86056,main single straight forward taper 150 30 VH,270,5.86056,-48.35536,-42.78625,-42.4948,0.30159,0.21389,5.86056
+family method panels inlet exhaust MHz,main single straight forward taper 300,999,2880,1535,1027,318,1249,29.01824,main single straight forward taper 300 15 VH,223,26.19638,-35.78691,-29.7225,-9.59052,0.43472,0.03236,26.19638
+family method panels inlet exhaust MHz,main single straight forward taper 450,999,2880,1605,806,469,1080,26.35855,main single straight forward taper 450 30 VH,116,18.51002,-28.50091,-23.21731,-9.99089,0.4497,0.05609,18.51002
+family method panels inlet exhaust MHz,main single straight near flat 150,999,2880,2868,5,7,9,6.41668,main single straight near flat 150 30 VH,270,6.41668,-48.66585,-43.10793,-42.24917,0.37262,0.23772,6.41668
+family method panels inlet exhaust MHz,main single straight near flat 300,999,2880,1560,1034,286,1204,32.81301,main single straight near flat 300 15 VH,223,25.75853,-35.32403,-29.37785,-9.5655,0.44223,0.03298,25.75853
+family method panels inlet exhaust MHz,main single straight near flat 450,999,2880,1589,799,492,1097,19.49887,main single straight near flat 450 30 VH,117,19.49887,-29.15244,-23.7594,-9.65356,0.39329,0.05343,19.49887
+family method panels inlet exhaust MHz,main single straight near straight 150,999,2880,2868,6,6,10,6.32962,main single straight near straight 150 30 VH,270,6.32962,-48.57874,-43.00449,-42.24912,0.36884,0.23077,6.32962
+family method panels inlet exhaust MHz,main single straight near straight 300,999,2880,1540,1033,307,1241,28.65621,main single straight near straight 300 15 VH,223,26.32213,-35.86977,-29.80714,-9.54764,0.48742,0.0311,26.32213
+family method panels inlet exhaust MHz,main single straight near straight 450,999,2880,1600,807,473,1068,22.24205,main single straight near straight 450 30 VH,117,19.56385,-29.12079,-23.81957,-9.55694,0.30556,0.04445,19.56385
+family method panels inlet exhaust MHz,main single straight near taper 150,999,2880,2868,6,6,10,6.33635,main single straight near taper 150 30 VH,270,6.33635,-48.58546,-43.01194,-42.24912,0.36903,0.23133,6.33635
+family method panels inlet exhaust MHz,main single straight near taper 300,999,2880,1540,1034,306,1240,28.86091,main single straight near taper 300 15 VH,223,26.30401,-35.85318,-29.7952,-9.54916,0.48796,0.0313,26.30401
+family method panels inlet exhaust MHz,main single straight near taper 450,999,2880,1600,808,472,1068,21.37418,main single straight near taper 450 30 VH,117,19.54597,-29.10936,-23.8001,-9.56339,0.31509,0.04533,19.54597
+family method panels inlet exhaust MHz,main single straight none flat 150,999,2876,2870,6,0,6,5.76764,main single straight none flat 150 15 VH,90,5.76764,-48.54521,-37.82648,-42.77758,0.16115,0.14951,5.76764
+family method panels inlet exhaust MHz,main single straight none flat 300,999,2876,1551,1032,293,1198,31.8394,main single straight none flat 300 15 VH,137,25.63081,-35.23103,-29.2651,-9.60022,0.33139,0.01715,25.63081
+family method panels inlet exhaust MHz,main single straight none flat 450,999,2876,1590,805,481,1085,19.45281,main single straight none flat 450 30 VH,117,18.54447,-28.3221,-22.92389,-9.77763,0.49959,0.06073,18.54447
+family method panels inlet exhaust MHz,main single straight none straight 150,999,2876,2869,6,1,6,5.89191,main single straight none straight 150 15 VH,271,5.89191,-47.55903,-36.8297,-41.66712,0.33665,0.05797,5.89191
+family method panels inlet exhaust MHz,main single straight none straight 300,999,2876,1538,1029,309,1238,28.09231,main single straight none straight 300 15 VH,137,26.17508,-35.75719,-29.67415,-9.58211,0.40799,0.01489,26.17508
+family method panels inlet exhaust MHz,main single straight none straight 450,999,2876,1600,825,451,1071,23.03412,main single straight none straight 450 30 VH,117,18.61615,-28.29569,-22.98924,-9.67954,0.4158,0.0515,18.61615
+family method panels inlet exhaust MHz,main single straight none taper 150,999,2876,2869,6,1,6,5.88263,main single straight none taper 150 15 VH,271,5.88263,-47.54962,-36.82066,-41.66699,0.33356,0.05886,5.88263
+family method panels inlet exhaust MHz,main single straight none taper 300,999,2876,1541,1038,297,1236,28.27822,main single straight none taper 300 15 VH,137,26.15793,-35.74158,-29.66321,-9.58365,0.40785,0.01511,26.15793
+family method panels inlet exhaust MHz,main single straight none taper 450,999,2876,1602,821,453,1069,22.10162,main single straight none taper 450 30 VH,117,18.59902,-28.28511,-22.97063,-9.68609,0.42433,0.0524,18.59902
+family method panels inlet exhaust MHz,main single swept forward flat 150,999,2880,2741,98,41,121,7.66153,main single swept forward flat 150 15 VH,271,-7.66153,-42.25219,-33.23782,-49.91372,0.1674,0.33498,7.66153
+family method panels inlet exhaust MHz,main single swept forward flat 300,999,2880,1157,1544,179,1663,23.87012,main single swept forward flat 300 30 VH,105,-19.33104,-11.88741,-5.87858,-31.21845,0.05238,0.02795,19.33104
+family method panels inlet exhaust MHz,main single swept forward flat 450,999,2880,1146,1040,694,1541,30.52232,main single swept forward flat 450 30 VH,8,19.79261,-32.23964,-25.82329,-12.44703,0.08919,0.09628,19.79261
+family method panels inlet exhaust MHz,main single swept forward straight 150,999,2880,2737,100,43,121,7.76888,main single swept forward straight 150 15 VH,271,-7.76888,-42.16342,-33.14992,-49.9323,0.18833,0.3529,7.76888
+family method panels inlet exhaust MHz,main single swept forward straight 300,999,2880,1124,1564,192,1693,24.52709,main single swept forward straight 300 30 VH,105,-19.51173,-11.75612,-5.61324,-31.26786,0.05031,0.02552,19.51173
+family method panels inlet exhaust MHz,main single swept forward straight 450,999,2880,1150,1020,710,1510,29.72693,main single swept forward straight 450 30 VH,8,19.66647,-32.03399,-25.71294,-12.36752,0.1475,0.09639,19.66647
+family method panels inlet exhaust MHz,main single swept forward taper 150,999,2880,2737,100,43,122,7.76115,main single swept forward taper 150 15 VH,271,-7.76115,-42.16974,-33.15615,-49.93089,0.18657,0.35142,7.76115
+family method panels inlet exhaust MHz,main single swept forward taper 300,999,2880,1127,1562,191,1693,24.48251,main single swept forward taper 300 30 VH,105,-19.49593,-11.76292,-5.6248,-31.25885,0.05023,0.02083,19.49593
+family method panels inlet exhaust MHz,main single swept forward taper 450,999,2880,1151,1023,706,1509,29.69028,main single swept forward taper 450 30 VH,8,19.65225,-32.02408,-25.69814,-12.37183,0.14673,0.09668,19.65225
+family method panels inlet exhaust MHz,main single swept near flat 150,999,2880,2742,98,40,122,7.71638,main single swept near flat 150 15 VH,89,-7.71638,-42.06311,-33.03243,-49.77949,0.09627,0.05444,7.71638
+family method panels inlet exhaust MHz,main single swept near flat 300,999,2880,1154,1546,180,1656,23.1343,main single swept near flat 300 30 VH,255,-18.82359,-11.8489,-5.85556,-30.67249,0.04636,0.10955,18.82359
+family method panels inlet exhaust MHz,main single swept near flat 450,999,2880,1152,1036,692,1541,32.14365,main single swept near flat 450 30 VH,9,19.23133,-30.64767,-24.21789,-11.41634,0.09554,0.07776,19.23133
+family method panels inlet exhaust MHz,main single swept near straight 150,999,2880,2737,101,42,122,7.81929,main single swept near straight 150 15 VH,89,-7.81929,-41.97751,-32.94764,-49.79679,0.0714,0.03994,7.81929
+family method panels inlet exhaust MHz,main single swept near straight 300,999,2880,1131,1561,188,1685,23.81051,main single swept near straight 300 30 VH,255,-19.00226,-11.7184,-5.59039,-30.72066,0.04046,0.11996,19.00226
+family method panels inlet exhaust MHz,main single swept near straight 450,999,2880,1146,1025,709,1512,32.14641,main single swept near straight 450 30 VH,9,19.15999,-30.49919,-24.16493,-11.33921,0.03976,0.07758,19.15999
+family method panels inlet exhaust MHz,main single swept near taper 150,999,2880,2737,102,41,121,7.81188,main single swept near taper 150 15 VH,89,-7.81188,-41.98359,-32.95363,-49.79547,0.07344,0.04111,7.81188
+family method panels inlet exhaust MHz,main single swept near taper 300,999,2880,1130,1561,189,1685,23.76277,main single swept near taper 300 30 VH,255,-18.987,-11.72515,-5.60194,-30.71215,0.04074,0.11893,18.987
+family method panels inlet exhaust MHz,main single swept near taper 450,999,2880,1151,1026,703,1517,32.11344,main single swept near taper 450 30 VH,9,19.14773,-30.49089,-24.15173,-11.34317,0.03974,0.07784,19.14773
+family method panels inlet exhaust MHz,main single swept none flat 150,999,2876,2743,97,36,121,7.49921,main single swept none flat 150 15 VH,89,-7.49921,-42.06404,-33.03297,-49.56326,0.17719,0.35199,7.49921
+family method panels inlet exhaust MHz,main single swept none flat 300,999,2876,1153,1549,174,1660,22.89367,main single swept none flat 300 30 VH,105,-18.82414,-11.86227,-5.82357,-30.68641,0.04307,0.02076,18.82414
+family method panels inlet exhaust MHz,main single swept none flat 450,999,2876,1154,1039,683,1544,28.79685,main single swept none flat 450 30 VH,9,22.66877,-34.47948,-28.05785,-11.81071,0.17884,0.11234,22.66877
+family method panels inlet exhaust MHz,main single swept none straight 150,999,2876,2737,101,38,121,7.60123,main single swept none straight 150 15 VH,89,-7.60123,-41.97884,-32.94859,-49.58007,0.15227,0.33782,7.60123
+family method panels inlet exhaust MHz,main single swept none straight 300,999,2876,1123,1563,190,1683,23.55856,main single swept none straight 300 30 VH,105,-19.00165,-11.7315,-5.55795,-30.73315,0.04117,0.06644,19.00165
+family method panels inlet exhaust MHz,main single swept none straight 450,999,2876,1151,1015,710,1519,29.048,main single swept none straight 450 30 VH,9,22.47075,-34.2015,-27.87581,-11.73075,0.26883,0.1121,22.47075
+family method panels inlet exhaust MHz,main single swept none taper 150,999,2876,2737,101,38,121,7.59391,main single swept none taper 150 15 VH,89,-7.59391,-41.98488,-32.95454,-49.57879,0.15431,0.33898,7.59391
+family method panels inlet exhaust MHz,main single swept none taper 300,999,2876,1125,1562,189,1684,23.51135,main single swept none taper 300 30 VH,105,-18.98636,-11.73828,-5.56951,-30.72464,0.04107,0.06227,18.98636
+family method panels inlet exhaust MHz,main single swept none taper 450,999,2876,1146,1016,714,1522,29.01369,main single swept none taper 450 30 VH,9,22.45283,-34.18775,-27.85714,-11.73492,0.26783,0.11241,22.45283
+family method panels inlet exhaust MHz,main single wing forward flat 150,999,2880,1662,1089,129,1189,36.66831,main single wing forward flat 150 0 HH,119,28.04642,-29.51495,-39.3642,-1.46853,0.39309,0.01635,28.04642
+family method panels inlet exhaust MHz,main single wing forward flat 300,999,2880,859,1669,352,1920,27.32097,main single wing forward flat 300 30 VV,302,-26.05146,-0.11458,-5.16928,-26.16604,0.01784,0.47784,26.05146
+family method panels inlet exhaust MHz,main single wing forward flat 450,999,2880,1254,1098,528,1432,37.53385,main single wing forward flat 450 30 VH,79,20.72419,-27.64275,-23.56734,-6.91856,0.17538,0.04521,20.72419
+family method panels inlet exhaust MHz,main single wing forward straight 150,999,2880,1647,1139,94,1207,36.96509,main single wing forward straight 150 0 HH,119,28.33519,-29.80374,-39.67454,-1.46855,0.33814,0.01701,28.33519
+family method panels inlet exhaust MHz,main single wing forward straight 300,999,2880,851,1687,342,1927,27.63319,main single wing forward straight 300 30 VV,302,-26.3199,-0.11668,-5.16763,-26.43658,0.01681,0.49255,26.3199
+family method panels inlet exhaust MHz,main single wing forward straight 450,999,2880,1238,1097,545,1438,29.73848,main single wing forward straight 450 0 VV,312,22.241,-30.68522,-38.68929,-8.44422,0.31962,0.30164,22.241
+family method panels inlet exhaust MHz,main single wing forward taper 150,999,2880,1648,1135,97,1207,36.97673,main single wing forward taper 150 0 HH,119,28.32175,-29.79079,-39.66002,-1.46904,0.34244,0.01692,28.32175
+family method panels inlet exhaust MHz,main single wing forward taper 300,999,2880,850,1682,348,1927,27.61141,main single wing forward taper 300 30 VV,302,-26.30094,-0.11673,-5.16767,-26.41767,0.01693,0.49194,26.30094
+family method panels inlet exhaust MHz,main single wing forward taper 450,999,2880,1241,1096,543,1434,29.67047,main single wing forward taper 450 0 VV,312,22.27296,-30.70833,-38.7091,-8.43537,0.19501,0.30116,22.27296
+family method panels inlet exhaust MHz,main single wing near flat 150,999,2880,1664,1078,138,1195,36.86943,main single wing near flat 150 15 HH,122,23.96876,-25.39713,-35.1774,-1.42837,0.43184,0.03134,23.96876
+family method panels inlet exhaust MHz,main single wing near flat 300,999,2880,866,1677,337,1926,26.75346,main single wing near flat 300 30 VV,302,-26.08702,-0.07572,-5.11852,-26.16274,0.0119,0.44038,26.08702
+family method panels inlet exhaust MHz,main single wing near flat 450,999,2880,1245,1093,542,1433,27.09473,main single wing near flat 450 0 VV,48,20.65664,-29.07835,-37.04399,-8.42171,0.05239,0.32349,20.65664
+family method panels inlet exhaust MHz,main single wing near straight 150,999,2880,1650,1126,104,1208,37.0889,main single wing near straight 150 0 HH,241,27.8624,-29.31045,-39.18291,-1.44806,0.39482,0.02045,27.8624
+family method panels inlet exhaust MHz,main single wing near straight 300,999,2880,857,1692,331,1924,27.04052,main single wing near straight 300 30 VV,302,-26.35682,-0.07784,-5.11679,-26.43465,0.01087,0.45363,26.35682
+family method panels inlet exhaust MHz,main single wing near straight 450,999,2880,1231,1108,541,1442,24.1825,main single wing near straight 450 0 VV,312,21.12268,-29.51676,-37.52385,-8.39408,0.23368,0.29239,21.12268
+family method panels inlet exhaust MHz,main single wing near taper 150,999,2880,1650,1122,108,1208,37.10721,main single wing near taper 150 0 HH,241,27.84634,-29.29491,-39.16578,-1.44856,0.39882,0.02036,27.84634
+family method panels inlet exhaust MHz,main single wing near taper 300,999,2880,858,1691,331,1922,27.01991,main single wing near taper 300 30 VV,302,-26.33795,-0.07788,-5.11683,-26.41582,0.01099,0.45313,26.33795
+family method panels inlet exhaust MHz,main single wing near taper 450,999,2880,1234,1105,541,1439,24.17505,main single wing near taper 450 0 VV,312,21.12952,-29.51476,-37.51856,-8.38525,0.14206,0.2919,21.12952
+family method panels inlet exhaust MHz,main single wing none flat 150,999,2876,1661,1091,124,1193,36.30719,main single wing none flat 150 15 HH,122,23.23507,-24.6862,-34.45957,-1.45113,0.41182,0.02784,23.23507
+family method panels inlet exhaust MHz,main single wing none flat 300,999,2876,864,1672,340,1919,26.49718,main single wing none flat 300 30 VV,58,-26.49514,-0.0929,-5.13461,-26.58804,0.02874,0.45512,26.49514
+family method panels inlet exhaust MHz,main single wing none flat 450,999,2876,1243,1097,536,1426,27.36735,main single wing none flat 450 0 VV,311,24.96619,-33.64624,-41.57125,-8.68004,0.35271,0.27758,24.96619
+family method panels inlet exhaust MHz,main single wing none straight 150,999,2876,1651,1139,86,1209,36.53692,main single wing none straight 150 0 HH,241,28.047,-29.49345,-39.35924,-1.44646,0.39118,0.02092,28.047
+family method panels inlet exhaust MHz,main single wing none straight 300,999,2876,851,1689,336,1922,26.77984,main single wing none straight 300 30 VV,58,-26.77817,-0.09503,-5.13293,-26.8732,0.02749,0.4857,26.77817
+family method panels inlet exhaust MHz,main single wing none straight 450,999,2876,1235,1099,542,1441,25.26438,main single wing none straight 450 0 VV,312,22.08059,-30.47873,-38.44547,-8.39815,0.10457,0.2889,22.08059
+family method panels inlet exhaust MHz,main single wing none taper 150,999,2876,1651,1135,90,1209,36.55003,main single wing none taper 150 0 HH,241,28.02993,-29.47689,-39.3411,-1.44696,0.39541,0.02083,28.02993
+family method panels inlet exhaust MHz,main single wing none taper 300,999,2876,851,1687,338,1922,26.75992,main single wing none taper 300 30 VV,58,-26.75823,-0.09506,-5.13296,-26.8533,0.02765,0.4836,26.75823
+family method panels inlet exhaust MHz,main single wing none taper 450,999,2876,1243,1098,535,1439,25.48148,main single wing none taper 450 0 VV,312,22.08845,-30.47779,-38.44121,-8.38934,0.01312,0.28843,22.08845
+family method panels inlet exhaust MHz,main transfer delta forward flat 150,999,2880,2876,0,4,0,1.62165,,,,,,,,,0.06237
+family method panels inlet exhaust MHz,main transfer delta forward flat 300,999,2880,2821,0,59,0,2.80433,,,,,,,,,0.25326
+family method panels inlet exhaust MHz,main transfer delta forward flat 450,999,2880,2577,0,303,2,4.88626,,,,,,,,,0.70422
+family method panels inlet exhaust MHz,main transfer delta forward straight 150,999,2880,2876,0,4,0,1.6539,,,,,,,,,0.07984
+family method panels inlet exhaust MHz,main transfer delta forward straight 300,999,2880,2818,0,62,3,7.64101,,,,,,,,,1.05735
+family method panels inlet exhaust MHz,main transfer delta forward straight 450,999,2880,2562,0,318,10,4.93993,,,,,,,,,2.24958
+family method panels inlet exhaust MHz,main transfer delta forward taper 150,999,2880,2876,0,4,0,1.65254,,,,,,,,,0.07657
+family method panels inlet exhaust MHz,main transfer delta forward taper 300,999,2880,2818,0,62,3,7.15635,,,,,,,,,0.98423
+family method panels inlet exhaust MHz,main transfer delta forward taper 450,999,2880,2566,0,314,10,4.93582,,,,,,,,,2.11528
+family method panels inlet exhaust MHz,main transfer delta near flat 150,999,2880,2876,0,4,0,1.97545,,,,,,,,,0.19831
+family method panels inlet exhaust MHz,main transfer delta near flat 300,999,2880,2825,0,55,1,3.59967,,,,,,,,,0.33252
+family method panels inlet exhaust MHz,main transfer delta near flat 450,999,2880,2579,0,301,1,7.43602,,,,,,,,,0.62375
+family method panels inlet exhaust MHz,main transfer delta near straight 150,999,2880,2876,0,4,0,1.98879,,,,,,,,,0.21866
+family method panels inlet exhaust MHz,main transfer delta near straight 300,999,2880,2823,0,57,5,7.78716,,,,,,,,,1.27461
+family method panels inlet exhaust MHz,main transfer delta near straight 450,999,2880,2560,0,320,8,7.50271,,,,,,,,,2.23585
+family method panels inlet exhaust MHz,main transfer delta near taper 150,999,2880,2876,0,4,0,1.98801,,,,,,,,,0.21694
+family method panels inlet exhaust MHz,main transfer delta near taper 300,999,2880,2824,0,56,5,7.47979,,,,,,,,,1.20391
+family method panels inlet exhaust MHz,main transfer delta near taper 450,999,2880,2561,0,319,7,7.49507,,,,,,,,,2.10851
+family method panels inlet exhaust MHz,main transfer delta none straight 150,999,2876,2876,0,0,0,0.07717,,,,,,,,,0.07717
+family method panels inlet exhaust MHz,main transfer delta none straight 300,999,2876,2823,0,53,2,7.72925,,,,,,,,,1.19783
+family method panels inlet exhaust MHz,main transfer delta none straight 450,999,2876,2569,0,307,8,4.43121,,,,,,,,,2.28863
+family method panels inlet exhaust MHz,main transfer delta none taper 150,999,2876,2876,0,0,0,0.07393,,,,,,,,,0.07393
+family method panels inlet exhaust MHz,main transfer delta none taper 300,999,2876,2823,1,52,2,7.43494,main transfer delta none taper 300 30 HH,136,-7.13823,-33.29734,-38.012,-40.43557,0.09482,0.19686,7.13823
+family method panels inlet exhaust MHz,main transfer delta none taper 450,999,2876,2570,0,306,6,4.18213,,,,,,,,,2.16037
+family method panels inlet exhaust MHz,main transfer none forward straight 150,999,2880,2873,0,7,0,0.03521,,,,,,,,,0.01325
+family method panels inlet exhaust MHz,main transfer none forward straight 300,999,2880,2846,0,34,0,0.10377,,,,,,,,,0.00603
+family method panels inlet exhaust MHz,main transfer none forward straight 450,999,2880,2724,0,156,1,8.94421,,,,,,,,,0.05418
+family method panels inlet exhaust MHz,main transfer none forward taper 150,999,2880,2873,0,7,0,0.0339,,,,,,,,,0.0127
+family method panels inlet exhaust MHz,main transfer none forward taper 300,999,2880,2845,0,35,0,0.09668,,,,,,,,,0.00573
+family method panels inlet exhaust MHz,main transfer none forward taper 450,999,2880,2721,0,159,1,7.99454,,,,,,,,,0.0519
+family method panels inlet exhaust MHz,main transfer none near straight 150,999,2880,2872,0,8,0,0.044,,,,,,,,,0.00163
+family method panels inlet exhaust MHz,main transfer none near straight 300,999,2880,2844,0,36,0,0.17463,,,,,,,,,0.01233
+family method panels inlet exhaust MHz,main transfer none near straight 450,999,2880,2726,0,154,0,1.11115,,,,,,,,,0.03712
+family method panels inlet exhaust MHz,main transfer none near taper 150,999,2880,2872,0,8,0,0.04197,,,,,,,,,0.00156
+family method panels inlet exhaust MHz,main transfer none near taper 300,999,2880,2844,0,36,0,0.16433,,,,,,,,,0.01161
+family method panels inlet exhaust MHz,main transfer none near taper 450,999,2880,2727,0,153,0,1.0323,,,,,,,,,0.03737
+family method panels inlet exhaust MHz,main transfer straight forward flat 150,999,2880,2876,0,4,0,1.16439,,,,,,,,,0.30219
+family method panels inlet exhaust MHz,main transfer straight forward flat 300,999,2880,2754,0,126,1,3.25455,,,,,,,,,0.43875
+family method panels inlet exhaust MHz,main transfer straight forward flat 450,999,2880,2668,0,212,2,7.92048,,,,,,,,,1.22284
+family method panels inlet exhaust MHz,main transfer straight forward straight 150,999,2880,2876,0,4,0,1.16476,,,,,,,,,0.35425
+family method panels inlet exhaust MHz,main transfer straight forward straight 300,999,2880,2748,0,132,1,3.26361,,,,,,,,,0.88636
+family method panels inlet exhaust MHz,main transfer straight forward straight 450,999,2880,2663,0,217,9,7.94753,,,,,,,,,2.19585
+family method panels inlet exhaust MHz,main transfer straight forward taper 150,999,2880,2876,0,4,0,1.16467,,,,,,,,,0.3514
+family method panels inlet exhaust MHz,main transfer straight forward taper 300,999,2880,2748,0,132,1,3.26236,,,,,,,,,0.82694
+family method panels inlet exhaust MHz,main transfer straight forward taper 450,999,2880,2662,0,218,7,7.94423,,,,,,,,,2.00603
+family method panels inlet exhaust MHz,main transfer straight near flat 150,999,2880,2875,0,5,2,3.70484,,,,,,,,,0.98292
+family method panels inlet exhaust MHz,main transfer straight near flat 300,999,2880,2751,0,129,4,6.42893,,,,,,,,,1.37208
+family method panels inlet exhaust MHz,main transfer straight near flat 450,999,2880,2680,0,200,4,8.53401,,,,,,,,,1.79949
+family method panels inlet exhaust MHz,main transfer straight near straight 150,999,2880,2875,0,5,2,3.73938,,,,,,,,,0.8958
+family method panels inlet exhaust MHz,main transfer straight near straight 300,999,2880,2748,0,132,4,6.44062,,,,,,,,,1.38317
+family method panels inlet exhaust MHz,main transfer straight near straight 450,999,2880,2667,0,213,7,8.39811,,,,,,,,,2.77759
+family method panels inlet exhaust MHz,main transfer straight near taper 150,999,2880,2875,0,5,2,3.7378,,,,,,,,,0.90253
+family method panels inlet exhaust MHz,main transfer straight near taper 300,999,2880,2748,0,132,4,6.43954,,,,,,,,,1.34043
+family method panels inlet exhaust MHz,main transfer straight near taper 450,999,2880,2668,0,212,7,8.42521,,,,,,,,,2.64967
+family method panels inlet exhaust MHz,main transfer straight none straight 150,999,2876,2876,0,0,0,0.13404,,,,,,,,,0.13404
+family method panels inlet exhaust MHz,main transfer straight none straight 300,999,2876,2752,0,124,0,1.32873,,,,,,,,,0.89588
+family method panels inlet exhaust MHz,main transfer straight none straight 450,999,2876,2675,0,201,4,4.4039,,,,,,,,,2.10084
+family method panels inlet exhaust MHz,main transfer straight none taper 150,999,2876,2876,0,0,0,0.12437,,,,,,,,,0.12437
+family method panels inlet exhaust MHz,main transfer straight none taper 300,999,2876,2752,0,124,0,1.27535,,,,,,,,,0.84883
+family method panels inlet exhaust MHz,main transfer straight none taper 450,999,2876,2674,0,202,1,3.23907,,,,,,,,,1.96721
+family method panels inlet exhaust MHz,main transfer swept forward flat 150,999,2880,2876,0,4,0,2.188,,,,,,,,,0.12623
+family method panels inlet exhaust MHz,main transfer swept forward flat 300,999,2880,2797,0,83,2,5.83318,,,,,,,,,0.33002
+family method panels inlet exhaust MHz,main transfer swept forward flat 450,999,2880,2506,0,374,3,7.94541,,,,,,,,,0.77262
+family method panels inlet exhaust MHz,main transfer swept forward straight 150,999,2880,2876,0,4,0,2.22,,,,,,,,,0.16144
+family method panels inlet exhaust MHz,main transfer swept forward straight 300,999,2880,2796,0,84,2,5.72863,,,,,,,,,1.16747
+family method panels inlet exhaust MHz,main transfer swept forward straight 450,999,2880,2487,0,393,16,6.7929,,,,,,,,,1.29056
+family method panels inlet exhaust MHz,main transfer swept forward taper 150,999,2880,2876,0,4,0,2.21858,,,,,,,,,0.15938
+family method panels inlet exhaust MHz,main transfer swept forward taper 300,999,2880,2796,0,84,2,5.73243,,,,,,,,,1.10731
+family method panels inlet exhaust MHz,main transfer swept forward taper 450,999,2880,2488,0,392,14,7.19415,,,,,,,,,1.21512
+family method panels inlet exhaust MHz,main transfer swept near flat 150,999,2880,2876,0,4,0,2.69315,,,,,,,,,0.35367
+family method panels inlet exhaust MHz,main transfer swept near flat 300,999,2880,2803,0,77,2,5.67821,,,,,,,,,0.47922
+family method panels inlet exhaust MHz,main transfer swept near flat 450,999,2880,2504,0,376,1,8.0012,,,,,,,,,1.94196
+family method panels inlet exhaust MHz,main transfer swept near straight 150,999,2880,2876,0,4,0,2.70041,,,,,,,,,0.36746
+family method panels inlet exhaust MHz,main transfer swept near straight 300,999,2880,2798,0,82,2,5.72417,,,,,,,,,1.49562
+family method panels inlet exhaust MHz,main transfer swept near straight 450,999,2880,2487,0,393,13,8.07889,,,,,,,,,1.8689
+family method panels inlet exhaust MHz,main transfer swept near taper 150,999,2880,2876,0,4,0,2.69995,,,,,,,,,0.3668
+family method panels inlet exhaust MHz,main transfer swept near taper 300,999,2880,2798,0,82,2,5.7217,,,,,,,,,1.41873
+family method panels inlet exhaust MHz,main transfer swept near taper 450,999,2880,2489,0,391,11,8.07058,,,,,,,,,1.87278
+family method panels inlet exhaust MHz,main transfer swept none straight 150,999,2876,2876,0,0,0,0.0895,,,,,,,,,0.0895
+family method panels inlet exhaust MHz,main transfer swept none straight 300,999,2876,2799,0,77,0,1.42789,,,,,,,,,1.28749
+family method panels inlet exhaust MHz,main transfer swept none straight 450,999,2876,2493,0,383,14,5.11867,,,,,,,,,1.1138
+family method panels inlet exhaust MHz,main transfer swept none taper 150,999,2876,2876,0,0,0,0.08445,,,,,,,,,0.08445
+family method panels inlet exhaust MHz,main transfer swept none taper 300,999,2876,2799,0,77,0,1.3525,,,,,,,,,1.21158
+family method panels inlet exhaust MHz,main transfer swept none taper 450,999,2876,2497,0,379,14,4.83679,,,,,,,,,1.03436
+family method panels inlet exhaust MHz,main transfer wing forward flat 150,999,2880,2857,0,23,2,4.48378,,,,,,,,,1.50902
+family method panels inlet exhaust MHz,main transfer wing forward flat 300,999,2880,2717,1,162,7,18.47686,main transfer wing forward flat 300 30 VH,181,3.34646,-39.90264,-35.36427,-36.55617,0.02231,0.25165,3.34646
+family method panels inlet exhaust MHz,main transfer wing forward flat 450,999,2880,2601,0,279,2,12.92684,,,,,,,,,0.63072
+family method panels inlet exhaust MHz,main transfer wing forward straight 150,999,2880,2856,0,24,3,4.48263,,,,,,,,,0.9216
+family method panels inlet exhaust MHz,main transfer wing forward straight 300,999,2880,2717,0,163,7,19.11578,,,,,,,,,1.88435
+family method panels inlet exhaust MHz,main transfer wing forward straight 450,999,2880,2585,0,295,9,12.90174,,,,,,,,,1.64114
+family method panels inlet exhaust MHz,main transfer wing forward taper 150,999,2880,2856,0,24,2,4.48305,,,,,,,,,0.86598
+family method panels inlet exhaust MHz,main transfer wing forward taper 300,999,2880,2718,0,162,7,19.063,,,,,,,,,1.78297
+family method panels inlet exhaust MHz,main transfer wing forward taper 450,999,2880,2587,0,293,8,12.908,,,,,,,,,1.55846
+family method panels inlet exhaust MHz,main transfer wing near flat 150,999,2880,2849,0,31,5,11.63895,,,,,,,,,0.9755
+family method panels inlet exhaust MHz,main transfer wing near flat 300,999,2880,2721,0,159,5,17.2552,,,,,,,,,1.1714
+family method panels inlet exhaust MHz,main transfer wing near flat 450,999,2880,2586,0,294,4,20.13102,,,,,,,,,1.51504
+family method panels inlet exhaust MHz,main transfer wing near straight 150,999,2880,2851,0,29,5,11.64137,,,,,,,,,1.20289
+family method panels inlet exhaust MHz,main transfer wing near straight 300,999,2880,2716,0,164,5,17.50471,,,,,,,,,1.68476
+family method panels inlet exhaust MHz,main transfer wing near straight 450,999,2880,2576,0,304,12,20.07218,,,,,,,,,1.49158
+family method panels inlet exhaust MHz,main transfer wing near taper 150,999,2880,2851,0,29,5,11.64087,,,,,,,,,1.16584
+family method panels inlet exhaust MHz,main transfer wing near taper 300,999,2880,2715,0,165,5,17.49053,,,,,,,,,1.59136
+family method panels inlet exhaust MHz,main transfer wing near taper 450,999,2880,2577,0,303,9,20.0712,,,,,,,,,1.48662
+family method panels inlet exhaust MHz,main transfer wing none straight 150,999,2876,2854,0,22,2,3.76626,,,,,,,,,1.16985
+family method panels inlet exhaust MHz,main transfer wing none straight 300,999,2876,2721,0,155,0,2.75864,,,,,,,,,1.66809
+family method panels inlet exhaust MHz,main transfer wing none straight 450,999,2876,2580,0,296,6,5.6892,,,,,,,,,1.44807
+family method panels inlet exhaust MHz,main transfer wing none taper 150,999,2876,2854,0,22,2,3.60225,,,,,,,,,1.11428
+family method panels inlet exhaust MHz,main transfer wing none taper 300,999,2876,2721,0,155,0,2.61118,,,,,,,,,1.57553
+family method panels inlet exhaust MHz,main transfer wing none taper 450,999,2876,2581,0,295,4,5.38445,,,,,,,,,1.36563
+family method panels inlet exhaust MHz,thin pair wing none flat 150,999,2876,2711,98,67,145,24.45095,thin pair wing none flat 150 30 HH,245,-8.84919,-13.59551,-16.95325,-22.4447,0.14687,0.06322,8.84919
+family method panels inlet exhaust MHz,thin pair wing none flat 300,999,2876,1765,796,315,976,31.03679,thin pair wing none flat 300 0 HH,343,23.00812,-28.57428,-31.76256,-5.56616,0.44108,0.03371,23.00812
+family method panels inlet exhaust MHz,thin pair wing none flat 450,999,2876,1825,466,585,733,42.4017,thin pair wing none flat 450 30 VH,17,31.02803,-40.87358,-30.80147,-9.84555,0.11513,0.09598,31.02803
+family method panels inlet exhaust MHz,thin single delta none flat 150,999,2876,2870,0,6,0,2.69594,,,,,,,,,1.48029
+family method panels inlet exhaust MHz,thin single delta none flat 300,999,2876,2816,8,52,30,9.03078,thin single delta none flat 300 15 HH,120,5.02808,-27.73141,-32.049,-22.70333,0.49839,0.36511,5.02808
+family method panels inlet exhaust MHz,thin single delta none flat 450,999,2876,1784,806,286,1004,20.69532,thin single delta none flat 450 30 VV,122,15.57443,-25.33888,-27.86306,-9.76445,0.11437,0.02013,15.57443
+family method panels inlet exhaust MHz,thin single straight none flat 150,999,2876,2872,0,4,4,10.24947,,,,,,,,,1.69053
+family method panels inlet exhaust MHz,thin single straight none flat 300,999,2876,2170,526,180,683,19.36076,thin single straight none flat 300 30 VH,23,18.55347,-31.96305,-27.54357,-13.40958,0.34771,0.03734,18.55347
+family method panels inlet exhaust MHz,thin single straight none flat 450,999,2876,1573,634,669,974,37.72907,thin single straight none flat 450 30 VH,113,21.45292,-34.80659,-26.89248,-13.35367,0.20701,0.0278,21.45292
+family method panels inlet exhaust MHz,thin single swept none flat 150,999,2876,2864,4,8,8,3.96058,thin single swept none flat 150 30 VV,301,-3.96058,-21.35606,-22.34136,-25.31664,0.18378,0.26799,3.96058
+family method panels inlet exhaust MHz,thin single swept none flat 300,999,2876,2378,329,169,460,20.02633,thin single swept none flat 300 15 HH,121,10.54821,-23.91648,-27.85037,-13.36827,0.43011,0.1613,10.54821
+family method panels inlet exhaust MHz,thin single swept none flat 450,999,2876,1121,1089,666,1529,53.45029,thin single swept none flat 450 30 VH,315,28.84498,-40.48745,-30.21144,-11.64248,0.4849,0.05262,28.84498
+family method panels inlet exhaust MHz,thin single wing none flat 150,999,2876,1402,1341,133,1430,21.24234,thin single wing none flat 150 15 VH,297,16.04279,-34.58082,-25.31378,-18.53803,0.05185,0.14516,16.04279
+family method panels inlet exhaust MHz,thin single wing none flat 300,999,2876,1595,888,393,1188,42.49919,thin single wing none flat 300 0 HH,343,27.30923,-28.57428,-31.76256,-1.26505,0.44108,0.01337,27.30923
+family method panels inlet exhaust MHz,thin single wing none flat 450,999,2876,1050,1209,617,1603,47.30898,thin single wing none flat 450 30 VH,17,35.91417,-40.87358,-30.80147,-4.9594,0.11513,0.05252,35.91417
+family method panels inlet exhaust MHz,upper aft wing forward straight 750,999,2880,2544,0,336,10,12.53243,,,,,,,,,1.92448
+family method panels inlet exhaust MHz,upper aft wing forward taper 750,999,2880,2542,0,338,10,12.54529,,,,,,,,,1.92187
+family method panels inlet exhaust MHz,upper aft wing near straight 750,999,2880,2523,1,356,20,10.09589,upper aft wing near straight 750 0 HH,15,5.13495,-25.15138,-32.29352,-20.01644,0.2372,0.49262,5.13495
+family method panels inlet exhaust MHz,upper aft wing near taper 750,999,2880,2510,1,369,18,10.11111,upper aft wing near taper 750 0 HH,15,5.13828,-25.15683,-32.29874,-20.01855,0.23562,0.49333,5.13828
+family method panels inlet exhaust MHz,upper matched wing forward straight 750,999,2880,2440,0,440,0,0.08018,,,,,,,,,0.00572
+family method panels inlet exhaust MHz,upper matched wing forward taper 750,999,2880,2443,0,437,0,0.07094,,,,,,,,,0.00569
+family method panels inlet exhaust MHz,upper matched wing near straight 750,999,2880,2497,0,383,0,0.3146,,,,,,,,,0.0298
+family method panels inlet exhaust MHz,upper matched wing near taper 750,999,2880,2502,0,378,0,0.34111,,,,,,,,,0.02604
+family method panels inlet exhaust MHz,upper side wing forward straight 750,999,2880,2332,1,547,61,19.46464,upper side wing forward straight 750 0 VV,235,3.76968,-20.75807,-27.9306,-16.98839,0.05498,0.03059,3.76968
+family method panels inlet exhaust MHz,upper side wing forward taper 750,999,2880,2339,1,540,45,11.49922,upper side wing forward taper 750 0 VV,235,3.31422,-20.29493,-27.46482,-16.98071,0.08205,0.04544,3.31422
+family method panels inlet exhaust MHz,upper side wing near straight 750,999,2880,2524,3,353,63,17.16612,upper side wing near straight 750 0 VV,126,5.59502,-25.16258,-32.42496,-19.56756,0.07229,0.00573,5.59502
+family method panels inlet exhaust MHz,upper side wing near taper 750,999,2880,2517,2,361,45,12.47109,upper side wing near taper 750 0 VV,126,4.96006,-24.5358,-31.79596,-19.57574,0.05697,0.04058,4.96006
+family method panels inlet exhaust MHz,upper transfer none forward straight 750,999,2880,2559,0,321,0,0.47499,,,,,,,,,0.15964
+family method panels inlet exhaust MHz,upper transfer none forward taper 750,999,2880,2562,0,318,0,1.07871,,,,,,,,,0.14681
+family method panels inlet exhaust MHz,upper transfer none near straight 750,999,2880,2535,0,345,0,1.2233,,,,,,,,,0.22791
+family method panels inlet exhaust MHz,upper transfer none near taper 750,999,2880,2537,0,343,0,1.10418,,,,,,,,,0.20761
+family method panels inlet exhaust MHz,upper transfer wing forward flat 750,999,2880,2382,0,498,10,13.01623,,,,,,,,,1.91921
+family method panels inlet exhaust MHz,upper transfer wing forward straight 750,999,2880,2474,1,405,64,18.90004,upper transfer wing forward straight 750 0 VV,235,3.74932,-20.75807,-27.9306,-17.00875,0.05498,0.02912,3.74932
+family method panels inlet exhaust MHz,upper transfer wing forward taper 750,999,2880,2485,1,394,49,12.37014,upper transfer wing forward taper 750 0 VV,235,3.29563,-20.29493,-27.46482,-16.9993,0.08205,0.04408,3.29563
+family method panels inlet exhaust MHz,upper transfer wing near flat 750,999,2880,2498,0,382,18,10.11117,,,,,,,,,2.68991
+family method panels inlet exhaust MHz,upper transfer wing near straight 750,999,2880,2466,4,410,73,17.21246,upper transfer wing near straight 750 0 HH,15,7.23123,-25.15138,-32.29352,-17.92016,0.2372,0.31957,7.23123
+family method panels inlet exhaust MHz,upper transfer wing near taper 750,999,2880,2458,4,418,62,14.50775,upper transfer wing near taper 750 0 HH,15,7.00787,-25.15683,-32.29874,-18.14896,0.23562,0.3306,7.00787
+family method panels inlet exhaust MHz,upper transfer wing none straight 750,999,2876,2494,2,380,63,17.75318,upper transfer wing none straight 750 0 VV,235,4.05243,-21.52443,-28.55603,-17.472,0.02585,0.00986,4.05243
+family method panels inlet exhaust MHz,upper transfer wing none taper 750,999,2876,2502,2,372,44,11.34064,upper transfer wing none taper 750 0 VV,235,3.54797,-21.00658,-28.03553,-17.45861,0.06126,0.02677,3.54797

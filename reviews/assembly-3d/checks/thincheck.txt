@@ -1,0 +1,6 @@
+T 688 union 1032 shared 1032 extra 0 seconds Z B LU rest [4.042 0.107 0.458 0.   ] reciprocity 5.880584652709972e-16
+T 688 union 1032 shared 1032 extra 0 seconds Z B LU rest [12.594  0.06   0.473  0.   ] reciprocity 9.335326988569947e-16
+max absolute 3.015803764449764e-05 relative L2 3.995624983398979e-05
+pol 0 inside 20 dB max change 0.001378717431442552
+pol 1 inside 20 dB max change 0.0012749087060011071
+pol 2 inside 20 dB max change 0.0014914957794204245
