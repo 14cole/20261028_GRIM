@@ -1,0 +1,6 @@
+[
+  "Build 0.100 in PEC absorber 8\u201312 GHz. Test plausible magnetic constant \u03b5 6\u22121.5j \u03bc 1.8\u22120.8j; read back thickness, endpoints, performance.",
+  "Check same nominal absorber with shared \u00b15% thickness tolerance. Verify 0.095, 0.100 and 0.105 in are inside worst curve.",
+  "Mix two ingredients, including magnetic filler. Try equal shares by volume. Verify magnetic property output is nonunity and passive.",
+  "Export nominal coating CSV and check GHOST handoff instructions. Check frequency units Hz, impedance in ohms and outer-face convention. Do not launch GRIM."
+]
