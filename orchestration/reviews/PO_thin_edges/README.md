@@ -66,6 +66,22 @@ In a trial with the edge's return for the field along it only (not in GRIM), HH 
 
 **A whole vehicle was not compared with an exact answer.** On a 96 in rocket with four such fins, finding the edges moves single looks by up to 17 dB in HH and 25 dB in VV, most of all from 30 to 60° from the nose. That shows how much is at stake, not that the whole rocket gets closer.
 
+## Two more ideas, measured on 2026-12-29: little to gain
+
+The PO Solver session asked the owner about two additions to the rule of UPD-212. Both were tried on long fins, 12 in deep, bare metal, against GHOST's exact 2-D solution, seen from the front.
+
+**One edge instead of two at a thin rear that is cut square** ([square_rear.py](square_rear.py), 0.125 to 0.5 in thick, 1.5 to 10 GHz, 0 to 30° from the plane of the fin):
+
+- HH is right already: within 1.1 dB at every look.
+- VV: up to 0.064 wavelengths of thickness, looks within 3 dB go from 16 to 29% up to 26 to 58%, and the average rises by about 2 dB. In the plane of the fin VV stays 12 to 35 dB too high. From 0.1 wavelength on, nothing changes.
+
+**The crease of a shallow bevel, 10 to 27°, as an edge in every mesh** ([crease.py](crease.py), 0.25 to 1 in thick, 1.5 to 10 GHz, 0 to 90°):
+
+- HH with and without the crease: every look within 3 dB. The average from 0 to 30° moves by up to 1.4 dB.
+- VV: as many looks within 3 dB without the crease as with it. The average moves by up to 1.7 dB.
+
+So neither brings fins within 3 dB. What is off is VV near the plane of the fin, and physical optics doesn't have the wave that causes it.
+
 ## What to do until then
 
 - **Fins and wings:** mesh the rounding of a thin fin or wing in 3 to 5 steps from one side to the other, or cut it square. Tested up to 1 in of thickness and 10 GHz.
