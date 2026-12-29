@@ -1,0 +1,26 @@
+from probe import *
+# A selection with no dataset cannot draw. Refuse even when previous mode matches.
+load(make('one',[0,10,20],[1,10,100]))
+tab('Plotting')
+window.table.selectRow(0)
+pump()
+button('Azimuth (Rect)').click()
+pump()
+print(window.status.currentMessage())
+tab('PPT')
+check('valid',p.add_figure_to_deck('plotting'),True)
+for kind in ('Azimuth (Rect)','Frequency'):
+    tab('Plotting')
+    window.table.clearSelection()
+    pump()
+    button(kind).click()
+    pump()
+    print(kind,window.status.currentMessage())
+    tab('PPT')
+    print(p._figure_source.choices())
+    check('refused '+kind,p.add_figure_to_deck('plotting'),False)
+    print(p.last_error)
+print('deck size',len(p.deck_sections()))
+if len(p.deck_sections())>1:
+    data=export('refused')
+    print([s['title'] for s in data['slides']])

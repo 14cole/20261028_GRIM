@@ -1,0 +1,21 @@
+from probe import *
+# GHz tolerance is 1kHz. These CSVs store MHz; 500 Hz is a real, selectable separation.
+def close(name):
+    return make(name,[0,20],[1,10],fs=[10,10.0000005,10.000002,11],turned=True,phase=False)
+load(close('all'),make('pair',[0,20],[1,10],fs=[10,11],turned=True,phase=False))
+select(0)
+print([p.frequency_list.item(i).text() for i in range(4)])
+checks(p.frequency_list,[1,3])
+print('before',p.selected_frequencies())
+select(0,1)
+print('after',p.selected_frequencies(),p.selection_notice_label.text())
+q=panel()
+check('correct survivors',list(p.selected_frequencies())==[11000],True)
+check('discloses loss','left out' in p.axis_warning_label.text(),True)
+select(0)
+check('restored',list(p.selected_frequencies())==[10000.0005,11000],True)
+checks(p.frequency_list,[2,3])
+select(0,1)
+panel()
+print('control',p.axis_warning_label.text())
+check('2kHz loss disclosed','left out' in p.axis_warning_label.text(),True)
