@@ -27,13 +27,13 @@ def modes(kind,f,r,d,e,m,pol,z=None,extra=22,wrong=False):
         inner=x-h*(.5 if free else 1)
         u0,v0=trace(inner) if free else ((0,1) if pol=='HH' else (1,0))
         j0,d0=trace(inner,g,b)
-        c=u0*sp.yvp(n,inner*g)*g/b-v0*sp.yv(n,inner*g)
+        c=u0*sp.h2vp(n,inner*g)*g/b-v0*sp.hankel2(n,inner*g)
         s=v0*j0-u0*d0
         if free:
             x+=h/2
             j,jp=trace(x)
-        u=c*sp.jv(n,x*g)+s*sp.yv(n,x*g)
-        v=(c*sp.jvp(n,x*g)+s*sp.yvp(n,x*g))*g/b
+        u=c*sp.jv(n,x*g)+s*sp.hankel2(n,x*g)
+        v=(c*sp.jvp(n,x*g)+s*sp.h2vp(n,x*g))*g/b
     C=(v*j-u*jp)/(sp.h2vp(n,x)*u-sp.hankel2(n,x)*v)
     return 4j*np.dot(np.where(n==0,1,2)*(-1.)**n,C)
 db=lambda z:20*np.log10(abs(z))
@@ -93,7 +93,7 @@ def check():
             F=sign*h*(1-1/e)*a/(1+(1-1/e)*h*h*a/12)
             B=h*(e-1)
             D=1-F*B/4
-            return (F-c*c*B)/(-2j*c*D-F-c*c*B)
+            return (F-c*c*B)/(2j*c*D-F-c*c*B)
         print('k0d',h,'exact',abs(r),'doc dB',db(jump(-1)/r),'impl dB',db(sheet[:,0]/r),
               'peak level',db(r/max(abs(r))),'doc pct',100*abs(jump(-1)-r)/max(abs(r)))
         assert max(abs(jump(1)-sheet[:,0]))<1.e-12
