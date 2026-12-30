@@ -141,9 +141,9 @@ The number of steps matters little: from 0.03 to 0.17 wavelengths and up to 3 de
 steps agree within 1.5 dB at every frequency tried, and within 0.5 dB on average.
 
 Between about 0.13 and 0.4 wavelengths a fillet there is neither an edge nor smooth, and physical optics is
-several dB off with the rule or without. At 0.38 wavelengths the rule makes HH worse from 10 to 30 degrees from
-the nose, -15 to -10 dB instead of -9 to -7 dB. With the round body solved by GHOST, the rim is right at every
-radius.
+several dB off with the rule or without. At 0.38 wavelengths the rule makes VV worse from 10 to 30 degrees from
+the nose at elevation 0, -15 to -10 dB instead of -9 to -7 dB. With the round body solved by GHOST, the rim is
+right at every radius.
 
 A mesh can be too rough for the rule. Where the flat faces of irregular triangles cut more than about a quarter
 of one step of the fillet into the curve of the body, the bends of the fillet drown in those of the mesh, and the
@@ -175,8 +175,8 @@ solid has them:
   where more than two meet, one leads into a solid, and the next one out of it.
 
 Average level of a rocket body of two solids (length 1.6 m, width 0.2 m) less that of the same body in one, with
-the edge at the joint and without it, for a nose with a shoulder in a bored tube, 0 to 30 degrees from the nose,
-VV / HH:
+the edge at the joint and without it, for a nose with a shoulder in a bored tube, 0 to 30 degrees from the nose
+at elevation 0, HH / VV:
 
 | Frequency | With it | Without it | Looks within 3 dB with it, 0 to 180 degrees | Without it |
 | --- | --- | --- | --- | --- |
@@ -384,8 +384,8 @@ PEC, over the looks in each range (degrees, 0 is the nose):
 | Ogive pointed at both ends, 10 wavelengths | 29 dB | 1.4 dB | 0.2 dB | 1.4 dB | 29 dB |
 
 Near the ends of the last three the estimate is always too low. What returns there is the
-wave that runs along the skin to the far end and back, strongest in VV. The estimate leaves
-it out, and says so wherever it is shown.
+wave that runs along the skin to the far end and back, strongest with the field in the plane of
+the axis, which is HH at elevation 0. The estimate leaves it out, and says so wherever it is shown.
 
 How the triangles lie matters little. Average level in VV / HH less that of `solve_monostatic_rcs_bor`
 over 0 to 3 degrees from the nose at elevation 0, bare metal, bodies 96 in long and 8 in wide with about 40
