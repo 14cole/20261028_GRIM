@@ -202,7 +202,7 @@ The window asks for the **3-D response** and a **Points CSV**. The CSV decides w
 | Points CSV | The part | Solve it |
 | --- | --- | --- |
 | Empty | Stays where it was solved, such as an inlet | On the vehicle, or on a piece of it |
-| Chosen | Has a copy at each point, such as latches | Once, on a small flat piece of skin |
+| Chosen | Has a copy at each point, such as latches | Once, on a flat piece of skin |
 
 ### A part that stays where it was solved
 
@@ -225,8 +225,30 @@ long as it stays where it is on the vehicle and is the same in both.
 Solve the part once, on a small flat piece of skin: the outer face of the skin at z = 0, the outside
 toward +z, and the part centered at x = 0, y = 0. Give a part that is not round its length along +x.
 Solve all azimuths and the elevations from 0 to 90 degrees, with VV, HH and VH. Solve the same piece of
-skin without the part, about the same origin. The part's file is the first less the second. The edges of
-the skin must be the same in both, so that they cancel.
+skin without the part, about the same origin and with the same mesh around it. The part's file is the
+first less the second.
+
+For a round part, such as a fastener, GHOST does all of this and removes the effect of the skin's edges:
+
+1. Draw half of its outline on GHOST's Geometry page, from the axis outward, with the outer end up and
+   the outer face of the skin at Y = 0. End it on the skin. A coating of the skin belongs to the drawing.
+2. On the Solver page choose **BoR**, and **Fastener in a flat skin** under **Outline**.
+3. Use the saved file with the CSV of points as it is. It stands out of the skin already.
+
+For any other part the edges of the piece matter, though they are the same in both solves. They
+weaken the waves that run along the skin and return those that the part sends to them. A small metal
+dome on a metal plate that reaches 2 to 2.75 wavelengths past it shows how much:
+
+| Seen from | One plate | Average of four plates |
+| --- | --- | --- |
+| Straight above | up to 6 dB off | within 0.1 dB |
+| 20 to 80 degrees above the skin | up to 9 dB off, usually 3 | within 2.7 dB |
+| 5 to 15 degrees above the skin, VV | 3 to 9 dB too low | 2 to 8 dB too low |
+| 5 to 15 degrees above the skin, HH | up to 11 dB too high | up to 10 dB too high |
+
+So solve four pieces of skin. Each reaches a quarter of a wavelength farther than the one before on every
+side. Take the four differences, add them with **Coherent +** in Plotting, and lower the sum with
+**Offset** by -12.04 dB. For a band of frequencies, use the wavelength in its middle.
 
 The origin of the solve goes on each point of the CSV, so it sets the phase of every copy. With the
 skin at z = 0.1 in, the phase at 10 GHz is off by up to 61 degrees, and the build cannot tell. If the
@@ -234,13 +256,13 @@ part was solved elsewhere, select the subtracted file in Plotting, choose **Phas
 where the middle of the part meets the outer skin in that solve, such as 0, 0, 0.1 in. Save the new
 dataset and use that file. The build says how far it was moved.
 
-For a round part, GHOST's round-body page is enough. Draw it with the skin at z = 0 and its outer end up,
-and solve azimuths 0 to 90 degrees at elevation 0, with and without the part. GHOST lays the axis of
-the part flat, while on the vehicle it has to point out of the skin. GRIM says "GHOST solved this part
+If you solved the round plates yourself, as whole bodies in GHOST at elevation 0, the axis of the part
+lies flat, while on the vehicle it has to point out of the skin. GRIM says "GHOST solved this part
 lying on its side." and never turns it by itself: check **Stand it up** next to the message. The top of the
-drawing, azimuth 0 in GHOST, then points outward, and the one sweep gives all looks. The box is
-on the part's page too. Leave it unchecked if you turned the part already. If the skin is not at z = 0 in
-the drawing, move the subtracted file with **Phase Center…** along x, as the axis of the part lies there.
+drawing, azimuth 0 in GHOST, then points outward, and one sweep over azimuths 0 to 90 degrees gives all
+looks. The box is on the part's page too. Leave it unchecked if you turned the part already. If the skin is
+not at z = 0 in the drawing, move the subtracted file with **Phase Center…** along x, as the axis of the
+part lies there.
 
 The CSV has one row per copy, in the vehicle's units and the axes of the mesh:
 
@@ -287,6 +309,10 @@ new one against a finer solve.
 A copy does not know what is around it. The response of the flat piece stands in for the curved skin,
 and nothing bounces between the part and the vehicle. For a large part, or one beside a wing, solve it
 where it is.
+
+The skin of a fastener from GHOST has no end. Seen along it, HH is therefore zero, and VV too if the
+skin is coated: the wave has faded out on its way. A coated skin that begins only a few wavelengths ahead
+of the fastener leaves more of it.
 
 ## Line expansions
 
