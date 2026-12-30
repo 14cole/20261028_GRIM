@@ -143,7 +143,10 @@ def _goes_in_and_out(path, off, along, start, end, depth, rounding):
 
 
 def _leaves_a_straight_piece(with_gap, without_gap, start, end, same):
-    """Whether an outline runs along one straight piece of the other both before ``start`` and after ``end``."""
+    """Whether an outline leaves one straight piece of the other at ``start`` and comes back to it at ``end``.
+
+    It has to run along that piece before or after that too. On the other side the piece can end at a corner there.
+    """
 
     off, along = _nearest(without_gap, with_gap)
     middle = _nearest(without_gap, 0.5 * (with_gap[1:] + with_gap[:-1]))[0]
@@ -152,9 +155,12 @@ def _leaves_a_straight_piece(with_gap, without_gap, start, end, same):
     if not (len(before) and len(after)):
         return False
     first, last, places = before[-1], after[0] + 1, _lengths(without_gap)
-    clean = without_gap[(places > along[first]) & (places < along[last])]
-    return bool((_nearest(with_gap[[first, last]], np.concatenate(
-        [clean, with_gap[[first + 1, last - 1]]]))[0] <= same).all())
+    for one, two in ((first, last), (first, last - 1), (first + 1, last)):
+        clean = without_gap[(places > along[one]) & (places < along[two])]
+        between = np.concatenate([clean, with_gap[[first + 1, last - 1]]])
+        if (_nearest(with_gap[[one, two]], between)[0] <= same).all():
+            return True
+    return False
 
 
 def gap_places(with_gap, without_gap):
