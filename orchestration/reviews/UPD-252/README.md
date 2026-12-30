@@ -19,7 +19,7 @@ GHOST session, commits `aeba7ea2` and `4eca4df9`. Reviewed on 2026-12-30.
 | [`examples_fine.py`](examples_fine.py): the examples at 1 and 3 GHz against finer cubic meshes | largest error 0.45% of the peak (Automatic 0.31%, the linear fixed mesh before 0.57%) |
 | [`default_bodies.py`](default_bodies.py): 100 random bodies of four seeds, up to 2.5 times as large in the last | largest error 0.22% of the peak (Automatic 0.09%), within 30 dB of the peak at most 0.02 dB. Refused by both: 2 |
 | [`same_mesh.py`](same_mesh.py): 223 random bodies with and without a feature on one side, is the mesh of the other sides the same? | another mesh in 10, with the rule before in 79. What is left is the short piece right beside the feature. No drawn point is lost |
-| A batch run with the scripts' new defaults | four drawings solved, the same numbers as in the window |
+| A batch run with the scripts' new defaults | four drawings solved, the same numbers as solving them directly with these settings, and within 0.002% of the peak of a mesh twice as fine |
 
 **The difference of two runs**, a panel with a gap, groove or step less the panel without it ([`differences.py`](differences.py)), against finer cubic meshes, within 20 dB of the difference's peak:
 

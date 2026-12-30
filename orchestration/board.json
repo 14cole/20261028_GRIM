@@ -3781,7 +3781,7 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "b06e2aa8676a27a336e9499051c8298bbcd0735f",
       "state": "In review",
-      "next": "The fault from Codex's P2, which I had confirmed. Being checked",
+      "next": "The orchestrator tests it: complete runs on Linux and Windows, random finned bodies against fine meshes, curved bodies",
       "comment": 8210605279,
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
       "alone": true
