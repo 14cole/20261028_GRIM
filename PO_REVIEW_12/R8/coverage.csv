@@ -1,0 +1,7 @@
+region,el_deg,pol,forward,aft,order,six,joint,amplitude,both,historical
+broadside,0.0,HH,72,72,72,72,72,72,72,72
+broadside,0.0,VV,72,72,72,72,72,72,72,72
+oblique,-60.0,HH,68,68,40,36,24,16,12,0
+oblique,-60.0,VV,72,72,64,56,0,0,0,0
+oblique,60.0,HH,68,60,44,36,0,0,0,0
+oblique,60.0,VV,52,40,40,24,0,0,0,0
