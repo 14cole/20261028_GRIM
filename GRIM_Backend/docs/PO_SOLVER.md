@@ -236,7 +236,8 @@ A material file holds the surface impedance of a coating on metal, the nominal I
 FREDDY exports for a material stack. GHOST reads the same file. The mesh is the outer side of the
 coating, not the metal under it. The file must cover the frequencies that you solve. The same
 impedance counts at every angle, as in GHOST; FREDDY's **Check GHOST coating approximation** says
-how much that changes your stack.
+how much that changes your stack. GRIM draws straight lines between the rows of the file, so export them
+0.25 GHz apart or closer: most coatings are then within 0.5 dB. Rows 1 GHz apart can be off by 5 dB and more.
 
 ### Coat only a part of a mesh without blocks
 
