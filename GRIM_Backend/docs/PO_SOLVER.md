@@ -186,9 +186,10 @@ It must be the whole outer skin, closed, and fine enough that flat triangles
 follow the curved skin. The tab says up to about which frequency it is when you enter a higher
 one, and whether it has holes. A fin without thickness needs both of its sides drawn.
 Solids that stand on each other or are mirrored halves may share a face: what lies inside
-the body is left out. Both must have the same triangles there, as in a mesh of joined
-solids. Join parts that overlap in a flat outer face into one solid before the export: skin
-that lies in one plane twice counts twice, up to 6 dB for that face.
+the body is left out, and the joint between them is no edge. Their meshes need not match there,
+but they must lie within 0.1% of the body's length of each other, about 0.12 in on 10 ft. Join parts
+that overlap in a flat outer face into one solid before the export: skin that lies in one plane
+twice counts twice, up to 6 dB for that face.
 
 Draw thin front edges and fillets with their rounding, in three steps or more: they need no coarse
 mesh, and no sharp edge in place of the rounding. The solver takes a rounding for an edge, in any
