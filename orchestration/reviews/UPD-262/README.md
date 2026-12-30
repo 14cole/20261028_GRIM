@@ -19,7 +19,7 @@ CPU seconds of one run on one core, 72 looks, all bounces, `main` with UPD-256 t
 | Rocket with a round pipe five diameters deep in its rear | 1 | 29.8 | 30.2 |
 | | 12 | 50.0 | 39.6 |
 
-Before UPD-257, on another day, the pipe took 41 s with 12 frequencies and 43 s with 41, and the rocket with the pipe 34 s with 12. So most of the price is gone, and a frequency still doesn't depend on the others.
+Part of the price stays. Side by side with the version before UPD-257, where frequencies still depended on each other, the pipe takes 51.2 instead of 35.1 s with 12 frequencies and 50.3 instead of 39.0 s with 41, and the rocket with the pipe 40.0 instead of 32.9 s with 12.
 
 ## Checked
 

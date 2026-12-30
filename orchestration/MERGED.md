@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-262 | **PO Solver** · PO Solver: bodies with long hollow pipes run faster again with many frequencies | [`b0a1b1e3`](https://github.com/14cole/20261028_GRIM/commit/b0a1b1e3879ac065f69544ba359e4edc46daa102) | 2026-12-30 |
+| UPD-261 | **PO Solver** · PO Solver: thin parts at a joint between solids, and slots in a wall before an edge | [`5cdb30cf`](https://github.com/14cole/20261028_GRIM/commit/5cdb30cf0297d7182edaee79e64060daaddafb4d) | 2026-12-30 |
 | UPD-260 | **PPT** · PPT names what it clips, tells datasets of one color apart, and goes on after a page that can't be drawn | [`34592c87`](https://github.com/14cole/20261028_GRIM/commit/34592c871468882c88f78e4797872f4d268ef170) | 2026-12-30 |
 | UPD-259 | **Plotting, ISAR** · Curves on polar plots stay at their levels when the scale changes | [`c75901cb`](https://github.com/14cole/20261028_GRIM/commit/c75901cb6df048f23acae630fecaac0413d631d6) | 2026-12-30 |
 | UPD-258 | **PO Solver** · Runs with many frequencies take less than half the time | [`d5ca9dbe`](https://github.com/14cole/20261028_GRIM/commit/d5ca9dbea774f32a6c104a141e83c8c2bb5455bf) | 2026-12-30 |
