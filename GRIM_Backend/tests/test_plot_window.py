@@ -19,6 +19,8 @@ from matplotlib.colors import to_hex
 from matplotlib.figure import Figure
 from matplotlib.image import imread
 from matplotlib.lines import Line2D
+from matplotlib.mathtext import MathTextParser
+from matplotlib.text import Text
 from matplotlib.transforms import Bbox
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
@@ -2966,6 +2968,70 @@ class LargeSelections(WindowTestCase):
                 self.assertNotIn("Preparing", window.status.currentMessage())
                 window.main_tabs.setCurrentIndex(plotting)
                 self.assertEqual(shown(), expected)
+
+
+class DollarSigns(WindowTestCase):
+    """Matplotlib takes text between two dollar signs for a formula. In GRIM it is part of a name."""
+
+    def setUp(self):
+        super().setUp()
+        azimuth, frequency = np.arange(-30.0, 31.0), np.linspace(8.0, 12.0, 21)
+        for number, name in enumerate(("cost $A__B$", "run $5 to $6")):       # The first is no valid formula.
+            self.add(RcsGrid(azimuth, [-1.0, 0.0, 1.0], frequency, ["VV"],
+                             rcs=np.full((61, 3, 21, 1), 1.0 + number, complex),
+                             units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), name)
+        self.set_auto_plot(False)
+
+    def test_names_stand_in_every_plot_as_they_are(self):
+        window = self.window
+        self.select(0, 1)
+        for tab, plots in (
+                ("plotting", ("azimuth_rect", "azimuth_polar", "frequency", "elevation_sweep", "waterfall", "compare",
+                              "delta_map")),
+                ("isar", ("isar_image", "isar_composite", "az_vs_range"))):
+            window._show_plot_workspace(tab)
+            for listing in (window.list_az, window.list_freq, window.list_elev, window.list_pol):
+                listing.selectAll()
+            for plot in plots:
+                with self.subTest(plot), patch.object(MathTextParser, "parse", autospec=True) as formula:
+                    formula.side_effect = RuntimeError("read as a formula")
+                    window._plot_controls_by_tab[tab][plot].click()
+                    self.settle()
+                    window.plot_canvas.draw()
+                    formula.assert_not_called()
+                    self.assertEqual(window.last_plot_mode, plot)
+                    self.assertTrue(any("$" in text.get_text() for text in window.plot_figure.findobj(Text)))
+                    if plot == plots[-1]:
+                        self.assertTrue(PlotFigureSource(window).capture(tab)[1].image_png)
+                        formula.assert_not_called()
+
+    def test_the_name_of_an_image_to_compare(self):
+        dialog = open_image_comparison(self.window)
+        self.addCleanup(dialog.close)
+        self.window._show_plot_workspace("isar")
+        self.select(0)
+        self.window.list_az.selectAll()
+        self.window.list_freq.selectAll()
+        with patch.object(MathTextParser, "parse", autospec=True) as formula:
+            formula.side_effect = RuntimeError("read as a formula")
+            self.window._plot_controls_by_tab["isar"]["isar_image"].click()
+            self.settle()
+            dialog.capture("a")
+            self.assertTrue(self.wait(lambda: len(dialog.figure.axes) == 3), len(dialog.figure.axes))
+            dialog.canvas.draw()
+            formula.assert_not_called()
+        self.assertTrue(any("$" in text.get_text() for text in dialog.figure.findobj(Text)))
+
+    def test_powers_of_ten_on_an_axis(self):
+        """The toolbars of the analysis windows, GHOST and FREDDY offer logarithmic axes."""
+        axes = Figure().add_subplot()
+        axes.set_title("cost $A__B$")
+        axes.plot((1.0, 1000.0), (1.0, 2.0))
+        axes.set_xscale("log")
+        axes.figure.canvas.draw()
+        labels = [label for label in axes.get_xticklabels() if label.get_text()]
+        self.assertTrue(labels and all("$" in label.get_text() and label.get_parse_math() for label in labels))
+        self.assertFalse(axes.title.get_parse_math())
 
 
 class MeasuredMean(WindowTestCase):
