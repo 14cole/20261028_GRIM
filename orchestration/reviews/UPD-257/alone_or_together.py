@@ -1,5 +1,5 @@
-"""alone_or_together.py CHECKOUT SEED SECONDS [show]: random bodies with bounces (finned rockets, hollow pipes, corners of curved plates, several solids), bare or with several coatings, all bounces.
-Each at two to five frequencies in any order, some twice, with one or two workers: is every frequency the same as when it runs alone? Also what is told of rays that go on after the last bounce.
+"""alone_or_together.py CHECKOUT SEED SECONDS [show] [edges]: random bodies with bounces (finned rockets, hollow pipes, corners of curved plates, several solids), bare or with several coatings, all bounces.
+Each at two to five frequencies in any order, some twice, with one or two workers: is every frequency the same as when it runs alone? Also what is told of rays that go on after the last bounce. With `edges` without bounces, so only the surface and the edges count.
 alone_or_together.py same OLD NEW SEED SECONDS: one frequency at a time in two checkouts: the same numbers?"""
 import subprocess
 import sys
@@ -123,6 +123,7 @@ while time.time() - begun < seconds and done < most:
     v = rng.normal(size=(3, 3))
     looks = v / np.linalg.norm(v, axis=1)[:, None]
     limit = [None, None, 2, 3, 6][rng.integers(5)]
+    limit = 1 if 'edges' in sys.argv else limit
     b = MeshBody(MeshShape(t, skin=skin) if coated else MeshShape(t), bounces=limit)
     if values:
         one = b.fields(looks, f[:1], impedance=None if Z is None else Z[:, :1], workers=1)

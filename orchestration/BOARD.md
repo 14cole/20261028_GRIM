@@ -50,7 +50,7 @@ What you will notice:
 
 Earlier changes: [what stood here before 2026-12-28](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-30 05:10 UTC.
+Last updated 2026-12-30 05:47 UTC.
 
 ## Submissions
 
@@ -58,6 +58,9 @@ Last updated 2026-12-30 05:10 UTC.
 |---|---|---|---|---|
 | UPD-256 | **PO Solver** · Rays bounce off flat faces beside shallow creases as off flat ones | [`b06e2aa8`](https://github.com/14cole/20261028_GRIM/commit/b06e2aa8676a27a336e9499051c8298bbcd0735f) | In review | The orchestrator tests it: complete runs on Linux and Windows, random finned bodies against fine meshes, curved bodies |
 | UPD-257 | **PO Solver** · A frequency gives the same alone as in a run with others | [`1c7f5215`](https://github.com/14cole/20261028_GRIM/commit/1c7f521534e6c12855319d259b890310b74055d9) | In review | Stands on UPD-256. The orchestrator checks it: each frequency alone against the run, bodies with pipes and coatings, run time |
+| UPD-258 | **PO Solver** · Runs with many frequencies take less than half the time | [`596312f7`](https://github.com/14cole/20261028_GRIM/commit/596312f7cd24237c1eed5d1fa55338bdf1d68f03) | In review | Stands on UPD-257. The orchestrator checks it: the same numbers with and without the library, both libraries built again, run times, Windows |
+| UPD-259 | **Plotting, ISAR** · Curves on polar plots stay at their levels when the scale changes | [`6e67c907`](https://github.com/14cole/20261028_GRIM/commit/6e67c907ffad01ecf4ed08b0577cafa4a728f010) | In review | The orchestrator tests it: the five scripts of the review, a complete run on Linux, Windows |
+| UPD-260 | **PPT** · PPT names what it clips, tells datasets of one color apart, and goes on after a page that can't be drawn | [`aa2c72a1`](https://github.com/14cole/20261028_GRIM/commit/aa2c72a1e1da6b14dfdab2cdef0ba83c2bf15eff) | In review | Being read and tested on top of UPD-256 to 259. |
 
 ## Skeptical review of `main`
 
