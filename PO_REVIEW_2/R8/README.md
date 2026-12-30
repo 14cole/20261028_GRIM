@@ -4,6 +4,10 @@
 
 See also the [separate joint and low-step defect](JOINT.md). That effect occurs with the bounce calculation switched off.
 
+The [original F6 rocket and four-fin replay](F6.md) covers the full grids, automatic bounces, both diagonal changes and all four combinations of the patch and F5.
+
+See the [zero-ohm and 501-frequency tests](BATCH.md) for a separate small dependence on how the coated-edge tables are grouped.
+
 ## Reproduction
 
 From the repository root on Linux with the project's Python dependencies, g++ with C++17, GNU patch and Git, run
@@ -76,4 +80,4 @@ With stock normals, the largest discrepancy between a frequency in the sweep and
 ![Stock transformation check](moves_stock.png)
 ![Trial and F5 transformation check](moves_patch_F5.png)
 
-**Decision.** The patch is useful for treating truly planar faces as flat in the reflected field. It slightly lowered median total error on this geometry and reduced some mesh dependence. The loss of settled looks within 3 dB and the larger worst shift argue against adopting it on the strength of these checks alone. This is one generic corner at two scales. No finned-vehicle F6 count or universal benefit follows.
+**Decision.** The patch is useful for treating truly planar faces as flat in the reflected field. It slightly lowered median total error on this geometry and reduced some mesh dependence. The loss of settled looks within 3 dB and the larger worst shift argue against adopting it on the strength of these checks alone. This is one generic corner at two scales. The separate [F6 replay](F6.md) tests whether these results transfer.
