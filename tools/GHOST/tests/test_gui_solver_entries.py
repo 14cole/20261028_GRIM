@@ -155,7 +155,10 @@ class EntryTests(unittest.TestCase):
         combo = self.tab.cmb_mesh_workflow
         self.assertEqual([combo.itemText(i) for i in range(combo.count())],
                          ["Automatic", "Fixed, compared with a finer mesh", "Fixed, not checked"])
-        self.assertEqual(combo.currentData(), "automatic")
+        self.assertEqual(combo.currentData(), "single")
+        self.assertEqual(self.tab.twod_options_widget.value(), dict(
+            factorization="automatic", mesh_strategy="local", basis_order=3, mesh_grading=True))
+        self.assertEqual(self.tab.bistatic_options_widget.value()["basis_order"], 1)
         self.choose(self.tab.cmb_solver_kind, "bor")
         self.assertEqual(combo.currentData(), "check")
 

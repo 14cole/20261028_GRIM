@@ -109,7 +109,7 @@ class EntriesStay(WindowTests):
         self.assertFalse(tab.btn_tools.isChecked(), "nothing under Advanced differs")
         self.choose(tab.cmb_scatter_mode, "monostatic")
         self.assertEqual(tab.edit_elev_stop.text(), "180")
-        self.assertEqual(tab.cmb_mesh_workflow.currentData(), "automatic")
+        self.assertEqual(tab.cmb_mesh_workflow.currentData(), "single")
 
     def test_a_round_body_and_an_unusual_setting(self):
         tab = self.start().solver_tab
@@ -131,7 +131,7 @@ class EntriesStay(WindowTests):
         for kept in (None, "", "[]", "{", '{"solver": 3}', '{"solver": "gone", "scattering": "gone", "azimuths": {}, '
                      '"mesh": {"bor": "gone"}, "entries": {"cmb_units": "miles"}}'):
             with self.subTest(kept):
-                self.settings.setValue("ghost/solver-entries-v1", kept)
+                self.settings.setValue("ghost/solver-entries-v2", kept)
                 self.assertEqual(self.everything(self.start().solver_tab), usual)
         plain = GhostWorkspace()
         self.addCleanup(plain.deleteLater)

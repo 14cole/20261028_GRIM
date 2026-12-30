@@ -20,7 +20,9 @@ the selected backend, manual polynomial order, or corner grading.
 
 **Mesh** is directly above **Run Solver**.
 
-- **Fixed, not checked** uses the geometry's N values by default. Set the
+- **Fixed, not checked** is the usual choice for 2D monostatic runs. It keeps every
+  drawn point and divides the pieces between them by the geometry's N values, or 20
+  panels per wavelength where N is 0. Set the
   polynomial order beside the mesh density for a 2D monostatic or bistatic run. It solves
   one mesh per frequency with `mesh_convergence_certified=false`. Condition
   estimation, residual checks, and quadrature checks apply to every solve.
@@ -68,10 +70,12 @@ under **Mesh density**.
 The override applies at every frequency in the run. The source file and
 Geometry tab retain their original values.
 
-The difference of two runs, such as a panel with a narrow gap less the same
-panel without it, can be several dB off in Automatic where it lies about 80 dB
-or more below the panel's own return. Solve both with **Fixed, not checked**, P3 and the
-same settings in that case. `NUMERICAL_METHODS.md` has the measured errors.
+For the difference of two runs, such as a panel with a gap less the same panel
+without it, solve both with **Fixed, not checked** and the same settings. With P3 and
+**Local material sizing**, the usual choices, all sides away from the gap then get the
+same panels in both runs. Automatic can give them different ones, and a difference
+about 80 dB or more below the panel's own return can then be several dB off.
+`NUMERICAL_METHODS.md` has the measured errors.
 
 In **Advanced**, **Enforce minimum panels per wavelength** is checked by default. Clear it to
 try explicit counts below the usual floor. A warning about `|k|L > 3` means
@@ -81,7 +85,7 @@ panel density. To judge convergence yourself, keep order and grading fixed,
 increase the chosen density, and compare both polarizations over the angles of interest.
 Each run is exported as uncertified.
 
-The original checked/adaptive startup behavior remains the default. Batch
+The two 2-D monostatic batch scripts start with the same fixed mesh as the window. Batch
 configuration field names and solver entry points are unchanged. New profiles use
 `factorization="automatic"`; older versions cannot read that new value. Saved explicit
 Dense/Compressed choices are preserved.
@@ -288,8 +292,8 @@ exported as uncertified; its algebraic and quadrature checks still apply.
 
 For a checked fixed mesh, use `MESH_CERTIFICATION = True` with `"global"`
 or `"local"`, the selected order, both density overrides at `None` and the
-density floor enabled. The comparison starts from the file's density. The
-default `True` with `"adaptive"` lets GHOST choose the mesh and order.
+density floor enabled. The comparison starts from the file's density.
+`True` with `"adaptive"` lets GHOST choose the mesh and order.
 
 | Batch setting | Meaning |
 | --- | --- |

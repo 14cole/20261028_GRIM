@@ -1,8 +1,8 @@
-"""Optional local material sizing with conservative feature protection.
+"""Local material sizing: the media on both sides of a segment set its panels.
 
-The global policy remains the default. The local policy is a candidate mesh,
-not an error estimator; production acceptance still uses complex-field mesh
-convergence, with a global-mesh retry if the candidate fails certification.
+On a fixed mesh nothing else does, so that a side keeps its panels when a small feature is
+added elsewhere, and the errors cancel in the difference of the two runs. The candidates of
+the automatic mode keep the global wavelength near corners, junctions and close boundaries.
 """
 import math
 from ghost_backend.execution.options import option
@@ -16,12 +16,17 @@ def segment_wavelengths(snapshot, materials, frequencies, scale, global_waveleng
     from ghost_backend.twod.constants import C0
     segments = snapshot.get('segments', [])
     frequencies = [float(f) for f in frequencies]
-    wavelengths, boxes = [], []
+    wavelengths = []
     for segment in segments:
         local = dict(snapshot, segments=[segment])
         wavelength = min(_mesh_wavelength_for_snapshot(local, materials, f)[0] for f in frequencies)
-        # Bound the departure from the existing mesh even on distant surfaces.
-        wavelengths.append(min(wavelength, 4 * global_wavelength))
+        wavelengths.append(wavelength)
+    if '_2d_hp_coarsening' not in snapshot:
+        return wavelengths
+    # Bound the departure from the global mesh even on distant surfaces.
+    wavelengths = [min(value, 4 * global_wavelength) for value in wavelengths]
+    boxes = []
+    for segment in segments:
         points = [(float(p[x]) * scale, float(p[y]) * scale)
                   for p in segment.get('point_pairs', []) for x, y in (('x1', 'y1'), ('x2', 'y2'))]
         boxes.append((min(p[0] for p in points), max(p[0] for p in points),
