@@ -452,8 +452,9 @@ it into a disk. Fins hide only their feet. As their tips and edges pull a bit at
 fitted once more to the skin in this cut alone. If other round solids lie outside that outline on the same
 axis, the body is all of them together, as most of the cuts show them. The way along the outline of the
 topmost one goes over to the next one where it goes into it, or meets it from outside within 0.002 of the
-body size, and so on to the axis. A layer that sticks out by 0.00025 of the body size or more is in the
-outline, a thinner one stays with the estimate. So does a ring that touches none of the others, such as a
+body size, and so on to the axis. It passes one that only goes on inside of the solid it is on, such as the
+end of a nose cone that goes into the tube. A layer that sticks out by 0.00025 of the body size or more is
+in the outline, a thinner one stays with the estimate. So does a ring that touches none of the others, such as a
 ring wing on struts, unless it goes along more than half of the body or past its ends. Then, or if one of
 the solids is not inside the outline, there is no such body, and the user is told so. For several solids
 the round body is estimated with their own triangles and the same points for the rays, so that what the
