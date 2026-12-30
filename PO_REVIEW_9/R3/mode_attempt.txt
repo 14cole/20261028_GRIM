@@ -1,0 +1,1 @@
+ModalConvergenceError: Azimuthal mode truncation did not reach two consecutive increments below mode_tol=1e-06 at or above the physical tail start m=11 before the cap m=16 (last relative increment 0.000332). Increase n_modes or verify mode convergence before trusting this result. No RCS/amplitude result is returned for an unconverged modal truncation.
