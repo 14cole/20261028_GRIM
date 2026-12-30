@@ -926,6 +926,23 @@ class EstimateBounces(unittest.TestCase):
                 once = MeshBody(shape, bounces=1).fields(toward(aspects), [frequency])[:, 0, :2]
                 self.assertLess(level(once) - level(exact), -10.0)
 
+    def test_each_frequency_is_the_same_alone_and_in_a_run(self):
+        hollow = round_mesh([(0, 0.35), (0.1, 0.1), (0.1, -0.4), (0.09, -0.4), (0.09, -0.3), (0, -0.3)], 24)
+        frequencies = np.array([5.0, 2.0, 12.0])
+        looks = toward([125.0, 155.0])
+        impedance = np.array([0.3 + 0.2j, 0.8 - 0.4j, 0.5j])
+        for name, shape, coating in (("metal", MeshShape(hollow), None),
+                                     ("coated", MeshShape(hollow, skin=np.ones(len(hollow), int)), impedance)):
+            with self.subTest(name):
+                body = MeshBody(shape)
+                run = body.fields(looks, frequencies, impedance=coating, workers=1)
+                left = body.left_over.copy()
+                for number, frequency in enumerate(frequencies):
+                    alone = body.fields(looks, [frequency], workers=1,
+                                        impedance=None if coating is None else coating[number:number + 1])
+                    np.testing.assert_allclose(run[:, number], alone[:, 0], rtol=0, atol=1e-12 * np.abs(run).max())
+                    self.assertTrue((body.left_over <= left + 1e-12).all())
+
     def test_a_round_pipe_in_a_long_body(self):
         """No ray is lost at the hollow wall, however finely it is meshed."""
         pipe = [(0.12, height) for height in np.linspace(-0.6, 0.0, 13)]

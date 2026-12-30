@@ -201,11 +201,11 @@ that spreads carries a weaker field, and `m` the number of foci passed. The mean
 footprint is the closed form above. VH and HV, which physical optics gives unequal values,
 are averaged. Pieces are to be at most 1/40 of the body size, and 1/160 where another surface
 rises from the piece or cuts through it. On a body with much skin they are larger, because at most
-about 40,000 are aimed at. A tube is split into four, up to three times, while
-its phase bends by more than 2 rad across the footprint at the highest frequency of the run, or the
-slope at which it lands varies by more than half. The footprint is flat, so on a curved wall its parts lie off the skin,
-on a hollow one behind it. Each part of a tube that has bounced is therefore followed again from halfway
-along its last leg to where it lands itself. Doubling the number of pieces changed strong looks of a winged
+about 40,000 are aimed at. A tube is split into four, up to three times, while its phase bends by more
+than 2 rad across the footprint, or the slope at which it lands varies by more than half. The parts count
+only for the frequencies that need them, so each one gives the same alone as in a run with others. The
+footprint is flat, so on a curved wall its parts lie off the skin, on a hollow one behind it. Each part of a
+tube that has bounced is therefore followed again from halfway along its last leg to where it lands itself. Doubling the number of pieces changed strong looks of a winged
 body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
 
 A curved skin reflects a tube in the direction that the skin has there, which the triangles around that
@@ -392,8 +392,7 @@ read -14.5 / -5.2 dB, and -5.2 / -2.6 dB with GHOST.
 
 Single looks at bounces depend on the mesh more. Of the looks at the example rocket within 40 dB of the
 peak, 1.9 / 2.7 / 5.6% moved by more than 3 dB at 3 / 5 / 10 GHz when every triangle was cut into four,
-and up to 0.6% when it was turned by 33 degrees, but at most 0.3% with one bounce. Solved together with
-10 GHz, 0.15% of them moved that far at 3 GHz, because the highest frequency sets how finely rays split.
+and up to 0.6% when it was turned by 33 degrees, but at most 0.3% with one bounce.
 
 Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
 `8*pi*(a*b)^2/lambda^2` for two plates and `12*pi*a^4/lambda^2` for three. Largest error of
