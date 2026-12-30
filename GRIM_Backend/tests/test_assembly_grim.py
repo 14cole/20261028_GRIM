@@ -65,6 +65,7 @@ try:
     )
     from GRIM_Backend.assembly.values import FeatureAssemblyValues, in_words
     from GRIM_Backend.assembly.vehicle_copy import _copy, copy_with_files, on_disk
+    from GRIM_Backend.assembly.vehicle_builder import placed_lines
     from GRIM_Backend.datasets.grid import RcsGrid
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
@@ -1437,6 +1438,34 @@ class PanelGuidance(BuildFiles):
         self.assertIn("The vehicle is an estimate too", panel.record_notes_label.text())
         self.assertEqual(self.results._paths[0][1], "Body (estimate)")
 
+    def test_the_same_solved_body_again_keeps_what_was_entered(self):
+        panel, solved = self.panel, self.solved("pod")
+        controls = panel.body_turn, panel.study_fields["study_azimuths_deg"]
+        entered = lambda: [control.text() for control in controls]
+
+        def enter():
+            for control, text in zip(controls, ("90", "0, 60")):
+                control.setText(text)
+                control.editingFinished.emit()
+
+        for again, kept in ((solved, True), (dict(solved, mesh=""), True), (self.solved("other"), False)):
+            with self.subTest(Path(again["response"]).name, mesh=again["mesh"]), mock.patch.object(
+                    QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes) as asked:
+                self.assertTrue(panel.use_solved_body(solved))
+                enter()
+                asked.reset_mock()
+                self.assertTrue(panel.use_solved_body(again))
+                self.wait()
+                self.assertEqual(entered(), ["90", "0, 60"] if kept else ["", ""])
+                self.assertEqual(asked.called, not kept)
+        # Solved from another mesh, the turn does not hold for it.
+        self.assertTrue(panel.use_solved_body(solved := again))
+        enter()
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.assertTrue(panel.use_solved_body(solved))
+        self.wait()
+        self.assertEqual(entered(), ["", ""])
+
     def test_a_solved_body_brings_its_mesh(self):
         panel, solved = self.panel, self.solved("pod")
         entered = lambda: (panel.surface_picker.path(), panel.surface_units.currentData())
@@ -2449,6 +2478,34 @@ class PanelGuidance(BuildFiles):
         self.panel.add_part(dict(response=str(self.dir / "inlet.grim"), points_csv="", without_gap="", mirror=False,
                                  name="inlet", onto_surface=False, stand_up=False))
         self.wait()
+
+    def test_a_placement_file_edited_by_hand_builds(self):
+        """With a blank after each comma, empty lines, or a last line with only a blank."""
+        panel = self.panel
+        self.with_parts()
+        self.pick(panel.output_picker, self.dir / "result.grim")
+        panel.save_recipe_path(self.dir / "study.assembly.json")
+        self.wait()
+        files = [Path(getattr(panel.model.values, f"{kind}_locations_csv")) for kind in ("point", "line")]
+        written, parts = [file.read_text() for file in files], self.parts()
+        for edit in (lambda text: text.replace(",", ", "), lambda text: text + " \n", lambda text: text.replace("\n", "\n\n")):
+            for file, text in zip(files, written):
+                file.write_text(edit(text))
+            for result in self.dir.glob("result*"):
+                result.unlink()
+            with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
+                panel.load_recipe_path(self.dir / "study.assembly.json")
+            self.wait()
+            self.assertEqual(self.parts(), parts)
+            panel.build_button.click()
+            self.wait()
+            self.assertTrue((self.dir / "result.grim").is_file(), panel.status_label.text())
+            self.assertIn("Done.", self.next_step)
+            # The parts can still be changed.
+            self.assertEqual(len(placed_lines(panel.model.values, "seam")), 2)
+            panel.remove_vehicle_feature("point", "button")
+            self.wait()
+            self.assertNotIn(("point", "button"), self.parts())
 
     def test_folders_sort_the_parts_list(self):
         """They are made, named, filled, closed and removed there, and the 3-D view and the checks stay as they are."""
@@ -4979,6 +5036,14 @@ class PanelGuidance(BuildFiles):
             self.assertFalse(panel.use_solved_body(solved))
         self.assertIn("The body of this vehicle is body.grim. Use pod_po.grim instead?", asked.call_args.args[2])
         self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), before)
+        # One of the same name is told by its folder.
+        other = self.dir / "other" / "body.grim"
+        other.parent.mkdir()
+        shutil.copy(before[0], other)
+        with ask(QMessageBox.StandardButton.No) as asked:
+            self.assertFalse(panel.use_solved_body(dict(solved, response=str(other))))
+        self.assertIn(f"The body of this vehicle is body.grim in {self.dir}. Use body.grim in {other.parent} instead?",
+                      asked.call_args.args[2])
         # The mesh of an earlier result may be gone. That of the other body goes with it then.
         gone = Path(solved["mesh"]).rename(self.dir / "renamed.stl")
         with ask(QMessageBox.StandardButton.Yes):

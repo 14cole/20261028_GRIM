@@ -960,19 +960,20 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
         before, name = self.base_picker.path(), Path(solved["response"]).name
         if not self._may_replace_body(solved["response"]):
             return False
-        if not (solved["mesh"] or _same_file(before, solved["response"])) and self.surface_picker.path():
+        same = _same_file(before, solved["response"])
+        if not (solved["mesh"] or same) and self.surface_picker.path():
             self.surface_picker.set_path("")
             self._surface_path_changed()
         if solved["mesh"]:
             self.surface_units.setCurrentIndex(self.surface_units.findData(solved["units"]))
             self.flip_normals.setChecked(bool(solved["flip_normals"]))
             if self.surface_picker.path() != solved["mesh"]:
+                same = same and _same_file(self.surface_picker.path(), solved["mesh"])
                 self.surface_picker.set_path(solved["mesh"])
                 self._surface_path_changed()
-        # The file records its axes, and earlier choices of looks may not fit.
-        self.body_turn.clear()
-        for control in self.study_fields.values():
-            control.clear()
+        if not same:        # the file records its axes, and earlier choices of looks may not fit
+            for control in (self.body_turn, *self.study_fields.values()):
+                control.clear()
         self.base_picker.set_path(solved["response"])
         self._base_path_changed()
         self.show_part("body")
@@ -985,9 +986,13 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
 
         from PySide6.QtWidgets import QMessageBox
         before = self.base_picker.path()
-        return before == "" or _same_file(before, response) or QMessageBox.question(
-            self, "Replace the body?",
-            f"The body of this vehicle is {Path(before).name}. Use {Path(response).name} instead? "
+        if before == "" or _same_file(before, response):
+            return True
+        old, new = Path(before), Path(response)
+        old, new = (f"{each.name} in {each.parent}" if old.name.casefold() == new.name.casefold() else each.name
+                    for each in (old, new))
+        return QMessageBox.question(
+            self, "Replace the body?", f"The body of this vehicle is {old}. Use {new} instead? "
             "The other parts stay.") == QMessageBox.StandardButton.Yes
 
     def _body_or_part(self, response, *, on_body):
