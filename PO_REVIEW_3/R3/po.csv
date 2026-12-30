@@ -1,0 +1,4 @@
+shape,n,triangles,seconds,process_peak_MiB,warnings
+single,2,688,7.137835563999943,124.421875,"The body is only 0.2 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+offset,2,848,15.425403791000008,128.4765625,"The body is only 0.17 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
+pair,2,560,12.25591538000026,135.453125,"The body is only 0.23 wavelengths long at 1 GHz. The estimate suits bodies of many wavelengths, and can be far off here."
