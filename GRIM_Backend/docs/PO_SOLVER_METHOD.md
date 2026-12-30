@@ -80,6 +80,12 @@ What counts as such a rounding:
 - It does not cross the border of a coating. Under one, it gets the edge of the coated skin.
 - A bend of more than 70 degrees, as at a square-cut end, stays an edge of its own, but for low steps.
 
+A triangle side longer than 1/80 of the body is judged in pieces of at most that length. So a post, a pylon or a
+pocket beside a long edge takes strength only from the pieces that it stands beside, and an edge drawn as one side
+gives the same as one with many corners along it. All other pieces count as the middle of the side does, or the
+nearest piece to the middle that nothing stands beside and that no other solid covers, as a fuselage does with
+a wing drawn in one piece from tip to tip.
+
 A step, a rib or a gap much lower than the wavelength is no edge, whether its corners are drawn sharp or
 round: behind it the skin goes on as before. So an inward bend takes its angle from the outward ones within
 0.1 wavelengths of it along the skin, from each in proportion to its own. This counts where the skin bends

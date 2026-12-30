@@ -540,7 +540,8 @@ class MeshShape:
         _stop_if(cancel_check)
         self.free = self._never_hidden(np.unique(corner, return_index=True)[1])
         self.roundings = Roundings(self.triangles, point, self.normals, self.area, self.corner_normals,
-                                   _NARROW_STRIP * self.extent, *bends, self.skin[face] != self.skin[other])
+                                   _NARROW_STRIP * self.extent, *bends, self.skin[face] != self.skin[other],
+                                   self.extent / _PIECES_ACROSS)
         self.edge_bends = np.flatnonzero(outer)
 
     def __getstate__(self):
@@ -1092,10 +1093,10 @@ class MeshBody:
         self._joints = Joints(shape, self._occluder, self._lift, (CREASE_DEG, SHARP_EDGE_DEG))
         shape.roundings.end_at(self._joints.hidden_bends())
 
-    def _pieces(self, middle, length, along, normals, angle, lean, clear, faces, out, share, free):
-        """Edges cut into pieces that are seen or hidden as one. ``out`` points away from the body."""
+    def _pieces(self, middle, length, along, normals, angle, lean, clear, faces, out, free, pieces, share):
+        """Edges cut into ``pieces`` that are seen or hidden as one. ``out`` points away from the body, and
+        ``share`` has a row for each piece."""
         shape = self.shape
-        pieces = np.where(free, 1, np.maximum(1, np.ceil(length / self._longest))).astype(int)
         edge = np.repeat(np.arange(len(length)), pieces)
         step = np.arange(len(edge)) - np.repeat(np.cumsum(pieces) - pieces, pieces)
         length = length[edge] / pieces[edge]
@@ -1104,7 +1105,7 @@ class MeshBody:
         lift = self._lift + 2.0 * shape.strayed[faces[edge]].max(axis=1)
         return _Edges(middle, length, along[edge], normals[edge], angle[edge],
                       _ALONG_A_FACE + _IN_DOUBT * lean[edge], shape.skin[faces[edge]], free[edge],
-                      middle + lift[:, None] * out[edge], clear[edge], share[edge], faces[edge],
+                      middle + lift[:, None] * out[edge], clear[edge], share, faces[edge],
                       shape.part[faces[edge, 0]])
 
     def edges_at(self, frequencies_ghz, cancel_check=None):
@@ -1114,24 +1115,35 @@ class MeshBody:
         side = shape.edges[:, 1] - shape.edges[:, 0]
         length = np.linalg.norm(side, axis=1)
         out = shape.edge_normals.sum(axis=1)
+        # An edge that nothing can hide is one piece if all of it counts alike.
+        bends = shape.roundings
+        first = bends.begins[shape.edge_bends]
+        differ = np.bincount(bends.of, (alone != alone[bends.begins[bends.of]]).any(axis=1))
+        free = shape.free[shape.edge_faces].all(axis=1) & (differ[shape.edge_bends] == 0)
+        pieces = np.where(free, 1, bends.pieces[shape.edge_bends])
+        # Where bare metal comes last, an edge can run the other way than its pieces.
+        turned = np.einsum("ij,ij->i", side, bends.side[first]) < 0.0
+        place = np.arange(pieces.sum()) - np.repeat(np.cumsum(pieces) - pieces, pieces)
+        place = np.where(np.repeat(turned, pieces), np.repeat(pieces, pieces) - 1 - place, place)
         # A straight edge cuts through the curve that it stands for. The skin ahead rises over it,
         # and would hide it. Twice that is safe.
         sharp = self._pieces(
             shape.edges.mean(axis=1), length, side / np.maximum(length, 1e-300)[:, None],
             shape.edge_normals, shape.edge_angle, shape.edge_lean, 2.0 * shape.edge_rise,
             shape.edge_faces, out / np.maximum(np.linalg.norm(out, axis=1), 1e-9)[:, None],
-            alone[shape.edge_bends], shape.free[shape.edge_faces].all(axis=1))
+            free, pieces, alone[np.repeat(first, pieces) + place])
         # Bare metal comes last, as at the sharp edges.
         swap = shape.skin[joined.faces[:, 0]] < shape.skin[joined.faces[:, 1]]
         joined.along[swap] *= -1.0
         for both in (joined.normals, joined.lean, joined.clear, joined.faces):
             both[swap] = both[swap, ::-1]
         half, first = 0.5 * (joined.angle - math.pi)[:, None], joined.normals[:, 0]
+        pieces = np.maximum(1, np.ceil(joined.length / self._longest)).astype(int)
         small = self._pieces(
             joined.middle, joined.length, joined.along, joined.normals, joined.angle, joined.lean,
             joined.clear, joined.faces,
-            np.cos(half) * first + np.sin(half) * np.cross(joined.along, first), joined.share,
-            np.zeros(len(joined.length), bool))
+            np.cos(half) * first + np.sin(half) * np.cross(joined.along, first),
+            np.zeros(len(joined.length), bool), pieces, np.repeat(joined.share, pieces, axis=0))
         edges = _Edges(*(np.concatenate([one, two])[np.concatenate(
             [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp[:-2], small[:-2])))
         edges, steps = self._joints.as_one(edges, rungs_of(wavelengths)[0], _ALONG_A_FACE)
