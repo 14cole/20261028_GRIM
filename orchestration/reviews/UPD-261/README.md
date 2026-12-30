@@ -32,7 +32,7 @@ The nozzle against GHOST's exact solution, PO alone. The two solids now follow t
 
 The one random rocket that changed for the worse has a ring 0.28 mm thick on a body 1.41 m long. The ring ends 0.47 mm before the rear rim, and the rim then counts half. **`main` has the same weakness, only at slightly other distances** ([`thin_ring_at_rim.py`](thin_ring_at_rim.py), the same table before and now). It is the known limit of layers thinner than about 0.025% of the body's length ([UPD-235](../UPD-235/README.md)). Rings of 0.5 mm are right at every distance.
 
-**A remedy exists now**, found while I checked Codex's seventh review on 2026-12-30: [`joints_trial.diff`](../../cross_review/results/po_codex/joints_trial.diff), described on [that page](../../cross_review/results/po_codex/README.md#one-trial-for-all-three) with two more faults of the joints that this review had missed. It is passed on to the PO Solver session.
+**[UPD-263](../UPD-263/README.md) corrects this**, with two more faults of the joints that this review had missed. I found them while I checked Codex's seventh review on 2026-12-30 ([page](../../cross_review/results/po_codex/README.md#one-trial-for-all-three)).
 
 ## How much of an edge is a low step?
 

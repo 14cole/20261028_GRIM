@@ -32,11 +32,11 @@ Found on 2026-12-30, while I checked Codex's seventh review ([page](../../cross_
 - **A nose cone or boat tail, drawn as a solid of its own, whose end goes into the tube loses its edge completely** ([page](../../cross_review/results/po_codex/README.md#solids-that-go-into-each-other-no-edge-at-a-corner)). About a 4,000th of the body's length is enough. Single looks are then up to 32 dB off, those within 20 dB of the peak by at most 4 dB. Before this update such bodies were much further off: 65.5% of the levels compared were within 3 dB of GHOST's exact solution, now 74.1% (one solid: 74.8%).
 - Where flat skin turns outward by as much right at a joint, only half of that edge counts, also without a gap. That is at most 3.6 dB in the two bodies measured.
 
-My checks had used round bodies that touch, seams, and steps whose skin runs on straight. A remedy for all four is passed on to the PO Solver session.
+My checks had used round bodies that touch, seams, and steps whose skin runs on straight. **[UPD-263 and UPD-265](../UPD-263/README.md) correct all four.**
 
 ## What stays
 
-- A layer thinner than about 0.02% of the length (0.2 mm on 2 m) that ends flush with the rear face loses half of the rim: 4.4 dB too low near the nose. The same for a 0.5 mm layer whose hole is 0.3 mm wider than the tube. (The remedy named above brings both within 0.1 dB.)
+- A layer thinner than about 0.02% of the length (0.2 mm on 2 m) that ends flush with the rear face loses half of the rim: 4.4 dB too low near the nose. The same for a 0.5 mm layer whose hole is 0.3 mm wider than the tube. ([UPD-263](../UPD-263/README.md) corrects both, to within 0.1 dB.)
 - Several thin rings close together: 74 to 84% of looks within 3 dB in the worst rockets.
 - With coatings on some of the solids, single rockets are still 10 to 17 dB below the one solid near the nose, as before the update. Most of that is the next point.
 - In **one** solid a low step between two coatings counts as a whole edge. For a 2 mm metal ring on a 377-ohm tube that is 9 to 13 dB too much, and the touching solids are the ones that are nearer to GHOST's exact solution ([`one_ring.py`](one_ring.py)).

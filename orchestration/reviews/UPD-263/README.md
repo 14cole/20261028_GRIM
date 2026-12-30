@@ -34,10 +34,15 @@ What is left in the third row is no fault of the several solids. There the one s
 | [`slanted_joints.py`](../UPD-261/slanted_joints.py) and [`slanted_rings.py`](../UPD-261/slanted_rings.py), seeds 1 to 3: joints cut on a slant | 2 of 1,034 sides wrong (26 before) and 3 of 273 rings (33 of 185 before in the first two seeds) |
 | [`thin_rings_random.py`](../UPD-261/thin_rings_random.py): 600 thin rings and sleeves near a rear rim | 6 off by more than a twentieth of the edge, 2 by more than a fifth |
 | [`thin_ring_levels.py`](../UPD-261/thin_ring_levels.py): a 0.6 mm sleeve that ends 0 to 1.8 mm before the rim, 3 GHz | at most 4 of 362 levels more than 3 dB apart, most 5.4 dB; as near to the exact solution as one solid |
-| [`rockets_in_solids.py`](../UPD-261/rockets_in_solids.py): 60 random rockets of two to four solids that touch, have a gap, go into each other or sit sideways, 43,121 levels at 1 and 3 GHz | within 3 dB of the exact solution: 74.0% as several solids, 74.2% as one. Before, 73.6% |
+| [`rockets_in_solids.py`](../UPD-261/rockets_in_solids.py): 120 random rockets of two to four solids that touch, have a gap, go into each other or sit sideways, 86,280 levels at 1 and 3 GHz | within 3 dB of the exact solution, seed 1: 74.0% as several solids, 74.2% as one; before, 73.6%. Seed 2: 69.9% and 69.6%; before, 69.2%. In seed 2, 363 of the 36,506 levels within 30 dB of the peak are more than 3 dB from those of one solid; before, 953 |
 | The wide checks of the PO Solver from the earlier reviews with joints, on random rockets with fins, rings and coatings, body by body | nothing newly wrong; 9 of the 20 listed edge cases with bare metal are gone |
+| The 23 wide checks of round bodies and of bodies of several solids with the check box | the same as before |
+| The 13 wide checks of single edges, low steps and roundings | 11 word for word as before; one got a body less into its fixed time; in the last, one look of a finned rocket at its deepest minimum (−42.7 dBsm) changes by 0.16 dB when the body is drawn 40 times as large and solved at the same size in wavelengths. That comes from rounding at creases of 10 degrees, right at the limit for an edge |
 | 40 of these stacks with coordinates in single precision and with 5 or 6 digits, as files hold them ([`rounded.py`](rounded.py)) | 0 of 80 sides wrong each |
 | Time to find the edges of a 3 m rocket of four solids with 112,320 triangles ([`search_time.py`](../UPD-261/search_time.py)) | 11.5 CPU seconds at 0.1 GHz, 472 MiB, as before |
+| All tests on Windows, both updates together: 110 files, 14 checks of the running window, and 3,841 random actions in all tabs | passed, no error |
+| Tests on Linux: all 124 files with UPD-263 alone; with both, the six files that use this code | passed |
+| `test_assembly_mesh` (94 tests) and `test_assembly_round_body` (20) on Python 3.13 | passed |
 
 ## One layout that gets worse
 

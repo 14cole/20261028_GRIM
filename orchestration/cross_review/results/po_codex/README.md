@@ -174,7 +174,9 @@ The second ray runs as far off the face as the play reaches. Then the gap has to
 
 Within 30 dB of the peak 0.6% of all levels are more than 3 dB off. Rays twice as fine double the run time and move weak levels only, so GRIM should stay as it is.
 
-## The seventh review, R1 to R6 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8218331683), on 41aabfea, the PO Solver now in `main`)
+## The seventh review, R1 to R6 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8218331683), on 41aabfea)
+
+**Corrected since then:** [UPD-263 and UPD-265](../../../reviews/UPD-263/README.md) correct everything below that concerns joints of solids. "`main`" in this section is the version before them.
 
 **[UPD-261](../../../reviews/UPD-261/README.md) and [262](../../../reviews/UPD-262/README.md) hold. R2 and R3 are right, but matter little.** While checking R2 I found **two faults of `main` that matter more**: a flare drawn as a solid of its own that begins a little inside the tube's rear edge gets an edge that isn't one, and a steep nose cone drawn as a solid of its own loses its edge if there is a small gap at the joint. Both are gaps in UPD-235's rule for joints, and older versions are no better there. Codex hadn't seen them, and my review of UPD-235 missed them.
 
@@ -218,7 +220,7 @@ Two thirds of them lie within 60 degrees of the nose.
 
 So the one solid is the one that is right, and in 13 of 16 sectors it is nearer to the exact solution. For the two solids the version before UPD-235 gives the same percentages as `main`: that update left such a flare as it was.
 
-**Until this is corrected:** start the flare flush with the tube's edge, or draw both as one solid, or check "Solve the round body with GHOST", which is then right within 0.1 dB for this body ([`box_on_ledge.py`](../../../reviews/UPD-261/box_on_ledge.py)). Nose cones of 20 and 40 degrees with such a ledge at their base are right in `main` too.
+**In older versions:** start the flare flush with the tube's edge, or draw both as one solid, or check "Solve the round body with GHOST", which is then right within 0.1 dB for this body ([`box_on_ledge.py`](../../../reviews/UPD-261/box_on_ledge.py)). Nose cones of 20 and 40 degrees with such a ledge at their base are right in `main` too.
 
 ### Steep corners at a joint: half an edge, or none
 
@@ -250,7 +252,7 @@ So UPD-235 has helped such cones: before it both rims counted at any gap. What i
 
 **Flat skin**, as at the foot of a pyramid nose on a square body: half the edge, also where the solids touch ([`angle_at_joint.py`](../../../reviews/UPD-261/angle_at_joint.py), [`play_at_corner.py`](../../../reviews/UPD-261/play_at_corner.py)). In dB that is small: of 5,716 levels of two such bodies one is 3.6 dB off and all others at most 1.8 dB.
 
-**Until this is corrected:** let the solids touch, or draw them as one, or check "Solve the round body with GHOST". For the cone of 45 degrees with a gap of 1.8 mm the result is then within 2.1 dB of the exact solution without the gap, at every look within 40 dB of the peak ([`box_on_ledge.py`](../../../reviews/UPD-261/box_on_ledge.py)).
+**In older versions:** let the solids touch, or draw them as one, or check "Solve the round body with GHOST". For the cone of 45 degrees with a gap of 1.8 mm the result is then within 2.1 dB of the exact solution without the gap, at every look within 40 dB of the peak ([`box_on_ledge.py`](../../../reviews/UPD-261/box_on_ledge.py)).
 
 ### Solids that go into each other: no edge at a corner
 
@@ -286,7 +288,7 @@ It costs most with steep cones: 60 degrees, 1 or 5 mm inside, 77% of the levels 
 
 **A nose cone or boat tail with a shoulder that plugs into a hollow tube**, the usual form in CAD, is right in `main`: 108 joints with walls of 1 to 10 mm, cones of 8 to 60 degrees, a loose or a tight fit and a gap of 0 or 1 mm all count the edge of the one solid ([`plugged_nose.py`](../../../reviews/UPD-261/plugged_nose.py)). Only with a gap of 1.7 mm do cones and tails of 45 degrees and more lose it, which is the fault above.
 
-**Until this is corrected,** the same three ways help: let the rims of the solids meet, draw them as one solid, or check "Solve the round body with GHOST". GRIM refuses that check box for some boat tails and steep cones that go more than about 3 mm into the tube ([details](../../../reviews/UPD-216/README.md#found-on-2026-12-30-some-solids-drawn-through-each-other-are-refused)).
+**In older versions** the same three ways help: let the rims of the solids meet, draw them as one solid, or check "Solve the round body with GHOST". GRIM refuses that check box for some boat tails and steep cones that go more than about 3 mm into the tube ([details](../../../reviews/UPD-216/README.md#found-on-2026-12-30-some-solids-drawn-through-each-other-are-refused)).
 
 ### Very thin parts (R2)
 
@@ -350,6 +352,19 @@ A body and its mirror image differ by more than 3 dB in 32 → 19 of 1,801 level
 ### Also looked at
 
 A joint counts as closed up to a gap of a thousandth of the body's length, at every frequency. I wondered whether that limit should grow with the wavelength. It shouldn't: for a groove around a round body, 0.3 or 0.6 wavelengths deep and 0.02 to 0.4 wide, counting its edges is nearer to the exact solution than leaving them out ([`feature_alone.py`](../../../reviews/UPD-261/feature_alone.py)).
+
+## The eighth review, R1 to R8 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230699944), on 1790bfb6 and 153e3a44, which are UPD-263 and 265)
+
+**It confirms both updates, and nothing in it asks for another change in GRIM.** The other parts measure limits of PO, most of them against a coupled solver that Codex built outside GRIM.
+
+| | Finding | Judgment |
+|---|---|---|
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230219396) | All 111 thin contacts are right with UPD-263, and all 72 slanted joints with UPD-265. A cone that goes 3 mm into a small tube is 11 levels of 288 worse with UPD-265 than before it | Keep both. That one cone is [the one solid's own rule for low steps](../../../reviews/UPD-263/README.md#codexs-check-of-the-same-two-commits) |
+| [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230290961) | GHOST's round bodies with real layers agree with the exact series for spheres within 0.089 dB, in 12 cases. The same coating as one impedance, worked out for a flat stack, is more than 3 dB off in 4 of the 12, up to 7.3 dB, on a sphere of 18 mm radius | It supports [UPD-264](../../../reviews/UPD-264/README.md). An impedance for a flat stack is known to fail on small radii: draw the layers there |
+| R5, second part | Solids with coated disks 0.3 to 0.9 mm thick between them against the same outside as one mesh: 167 of 1,296 levels more than 3 dB apart | The limit for thin disks with a coating of their own that UPD-263 names. Codex's trial gains four levels against the exact solution and loses ten, so it isn't worth building |
+| [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230241963) | Trials that make a body and its turned or mirrored self give the same clear 51 and 15 of 66 differences, all at least 30 dB below the peak, and bring others | Not worth it |
+| [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230657868) | Which of two similar designs returns more? Four spans of the same fins on a body of 240 mm at 3 GHz: of 1,525 single looks that its reference can decide, PO has 78% right and "Solve the round body with GHOST" 84%. A large predicted change is no surer: of 64 changes of 3 dB or more PO has 36 right | A limit of PO, and worth knowing before a design is chosen by single looks. Averages over 30 degrees are little better: 84 and 91% |
+| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230483549), [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230408795), [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230545760), [R8](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230492702) | A solver that joins GHOST's round body to a mesh of the fins and the skin around them, so that currents flow from one to the other. On a second rocket of 96 × 8 in at 5 GHz it is within 3 dB of its own finest mesh in all 348 looks that settle; PO misses 138, with the check box 104. It takes 23 CPU seconds and 603 MiB instead of 5.9 seconds and 199 MiB. At 10 GHz its oblique looks don't settle, even with 3.7 GB | An experiment outside GRIM, for metal and, at full size, for four equal fins. Its finest mesh shares its assumptions, so the absolute error isn't known. Building it into GRIM would be something new, so that is the owner's decision |
 
 ## Start
 
