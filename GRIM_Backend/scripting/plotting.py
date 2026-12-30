@@ -11,6 +11,7 @@ from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.plotting.requests import (
     PlotPlan, PlotRequest, prepare_sweep, prepare_cdf, prepare_waterfall_image,
 )
+from GRIM_Backend.plotting.plain_names import escaped, plain_names
 from GRIM_Backend.plotting.registry import HEADLESS_PLOT_MODES, canonical_plot_mode
 
 
@@ -117,6 +118,7 @@ def _plot_response_label(
     return f"{quantity_name}{suffix} ({reference.default_log_unit()})"
 
 
+@plain_names
 def plot_datasets(
     datasets: Sequence[tuple[str, RcsGrid]],
     *,
@@ -232,7 +234,8 @@ def plot_datasets(
         delta_map_mode.draw(figure, axes, result, limit=options.get("limit"),
                             show_values=bool(options.get("show_values", False)),
                             show_colorbar=bool(show_colorbar), colormap=colormap)
-        figure.text(0.01, 0.01, f"A: {result.names[0]}   |   B: {result.names[1]}   |   A - B (dB)", fontsize=8, wrap=True)
+        figure.text(0.01, 0.01, escaped(f"A: {result.names[0]}   |   B: {result.names[1]}   |   A - B (dB)"),
+                    fontsize=8, wrap=True, parse_math=True)
         figure.set_layout_engine("tight", rect=(0, 0.07, 1, 1))
         return figure
 

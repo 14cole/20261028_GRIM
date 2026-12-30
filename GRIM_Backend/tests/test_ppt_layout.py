@@ -11,8 +11,9 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import numpy as np
-from matplotlib import image as plt_image
+from matplotlib import image as plt_image, rc_context
 from matplotlib.figure import Figure
+from matplotlib.mathtext import MathTextParser
 from PySide6.QtWidgets import QApplication
 
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -54,6 +55,20 @@ class PlotTitleTests(unittest.TestCase):
         self.assertTrue(text.endswith("| HH"), text)
         self.assertGreaterEqual(title.x0, 0)
         self.assertLessEqual(title.x1, width)
+
+
+class DollarSigns(unittest.TestCase):
+    def test_a_name_is_no_formula(self):
+        for name in ("cost $A__B$", "run $5 to $6"):       # The first is no valid formula.
+            plot = report.PlotSpec("p", "frequency", name, "x", "y",
+                                   (report.PlotSeries((1.0, 2.0), (1.0, 2.0), label=name),), show_legend=True)
+            with (self.subTest(name), tempfile.TemporaryDirectory() as folder, rc_context({"text.parse_math": True}),
+                  patch.object(MathTextParser, "parse", autospec=True) as formula):
+                report.render_plot_png(plot, Path(folder) / "plot.png", width_points=400, height_points=300)
+                formula.assert_not_called()
+                report.render_master_legend_png([report.LegendEntry(name, 0)], Path(folder) / "legend.png",
+                                                width_points=400, height_points=30)
+                formula.assert_not_called()
 
 
 class LoneSampleTests(unittest.TestCase):
