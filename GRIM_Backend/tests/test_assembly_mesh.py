@@ -990,6 +990,20 @@ class SmallRoundings(unittest.TestCase):
                     found = edges.length[here] @ edges.share[here] @ edges.rungs
                     np.testing.assert_allclose(found, wanted, atol=0.025)
 
+    def test_another_solid_over_the_middle_of_a_long_rounded_edge(self):
+        """A wing in one piece from tip to tip through a tube, and a box over the front of it."""
+        wing = prism(rounded_fin(0.006, 12, 0.25), -0.6, 0.6)
+        tube = round_mesh([(0.0, 0.9), (0.075, 0.6), (0.075, -0.6), (0.0, -0.6)], 48)[..., [1, 2, 0]]
+        block = box((0.02, 0.03, 0.06)) + [0.0, 0.12, 0.0]
+        for name, other, wide in (("tube", tube, 0.15), ("tube beside the middle", tube + [0.1, 0.0, 0.0], 0.15),
+                                  ("box", block, 0.02), ("box beside the middle", block + [0.1, 0.0, 0.0], 0.02)):
+            with self.subTest(name):
+                edges = MeshBody(MeshShape(np.concatenate([wing, other])), bounces=1).edges_at(np.array([1.0, 2.0]))
+                here = (np.abs(edges.along[:, 0]) > 0.9) & (edges.middle[:, 1] > 0.11) & (
+                    np.abs(edges.middle[:, 2]) < 0.0065)
+                found = edges.length[here] @ edges.share[here] @ edges.rungs
+                np.testing.assert_allclose(found, np.array([1.0, 1.09]) * (1.2 - wide), rtol=0.012)
+
     def test_a_long_edge_with_nothing_beside_it_counts_alike_all_along(self):
         """A sharp corner, then a small rounding that begins with a crease, all of it in long strips."""
         lean = np.radians(np.append(120.0, 140.0 + 40.0 * (np.arange(12) + 0.5) / 12.0))
