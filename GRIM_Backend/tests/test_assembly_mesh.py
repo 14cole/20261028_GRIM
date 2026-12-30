@@ -1055,6 +1055,25 @@ class EstimateBounces(unittest.TestCase):
                     np.testing.assert_allclose(run[:, number], alone[:, 0], rtol=0, atol=1e-12 * np.abs(run).max())
                     self.assertTrue((body.left_over <= left + 1e-12).all())
 
+    def test_frequencies_share_the_tubes_of_their_rays(self):
+        """All with wavenumbers between two powers of 2, so that they take no more tubes than one of them."""
+        pipe = [(0.1, height) for height in np.linspace(-0.6, 0.0, 13)]
+        body = MeshBody(MeshShape(round_mesh([(0, 0.7), (0.12, 0.4), (0.12, -0.6), *pipe, (0, 0)], 36)))
+        looks, followed, step = toward([125.0, 155.0]), [], mesh_estimate._Bounces._next
+
+        def counted(bounces, tubes, *rest):
+            followed.append(len(tubes.face))
+            return step(bounces, tubes, *rest)
+
+        counts = []
+        with mock.patch.object(mesh_estimate._Bounces, "_next", counted):
+            for frequencies in ([3.2], [6.0], [3.2, 3.9, 4.8, 6.0]):
+                followed.clear()
+                body.fields(looks, frequencies, workers=1)
+                counts.append(sum(followed))
+        self.assertGreater(counts[0], 1000)
+        self.assertEqual(counts, counts[:1] * 3)
+
     def test_a_round_pipe_in_a_long_body(self):
         """No ray is lost at the hollow wall, however finely it is meshed."""
         pipe = [(0.12, height) for height in np.linspace(-0.6, 0.0, 13)]

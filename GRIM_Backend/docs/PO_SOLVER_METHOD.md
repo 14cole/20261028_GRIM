@@ -204,6 +204,8 @@ rises from the piece or cuts through it. On a body with much skin they are large
 about 40,000 are aimed at. A tube is split into four, up to three times, while its phase bends by more
 than 2 rad across the footprint, or the slope at which it lands varies by more than half. The parts count
 only for the frequencies that need them, so each one gives the same alone as in a run with others. The
+frequencies between two powers of 2 of the wavenumber, such as from 3.05 to 6.1 GHz, are split together, some of
+them at down to 1 rad. They share their tubes, and a run with many of them takes little longer. The
 footprint is flat, so on a curved wall its parts lie off the skin, on a hollow one behind it. Each part of a
 tube that has bounced is therefore followed again from halfway along its last leg to where it lands itself. Doubling the number of pieces changed strong looks of a winged
 body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
@@ -224,7 +226,9 @@ Against the double reflection between two beveled fins at a right angle, in clos
 
 Bevels below 1 degree still count as a curve. The bounces are right this way, but the level of a finned body
 does not come closer to a full-wave solution on the whole, because what physical optics leaves out on
-such fins is larger.
+such fins is larger. Corners whose plates bend outward come out less close: of 36 with 1 to 9.5 degrees
+of bend, 88% of looks are within 3 dB of GHOST's exact 2-D solution, and 97% if the faces are taken for a curve.
+Each flat part now has a beam of its own, and diffraction, which fills the gap between them, is left out.
 
 ## Coated skin
 
