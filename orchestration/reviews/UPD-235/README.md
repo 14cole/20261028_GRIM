@@ -8,7 +8,7 @@ Commits 96ae5cdd and 84794b75, corrected by 5adcd264 and 47475c63 (they stand on
 
 | Body | GHz | Without | First version | Now |
 |---|---|---|---|---|
-| Two touching solids, average within 30 degrees of the nose, VV / HH ([`po_joint_rims.py`](../../cross_review/results/second_round/scripts/po_joint_rims.py)) | 1.5, 3, 6 | +2.8 / +4.0, +3.4 / +5.2, +3.9 / +5.8 dB | 0.0 dB | 0.0 dB |
+| Two touching solids, average within 30 degrees of the nose, field in the plane of the axis / across it (for a body that lies flat: HH / VV at elevation 0) ([`po_joint_rims.py`](../../cross_review/results/second_round/scripts/po_joint_rims.py)) | 1.5, 3, 6 | +2.8 / +4.0, +3.4 / +5.2, +3.9 / +5.8 dB | 0.0 dB | 0.0 dB |
 | Random rockets with fins on the tube or into it ([`finned_solids.py`](finned_solids.py)), looks within 3 dB | 1.5, 4 | 90 to 94% | 97 to 100% | 99 to 100%, 96 to 98% |
 | Random rockets with rings, metal ([`rings_and_coatings.py`](rings_and_coatings.py), seed 5), looks within 3 dB | 1.5, 4 | | 93.2, 90.6%, worst rocket 60, 61% | 97.3, 91.5%, worst 74, 61% |
 | the same, average near the nose, most off | 1.5, 4 | | 6.4, 3.6 dB | 1.6, 2.1 dB |

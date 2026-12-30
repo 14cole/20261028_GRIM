@@ -21,6 +21,8 @@ PO Solver session, commit `ca779e92`, on top of [UPD-258](../UPD-258/README.md).
 
 The nozzle against GHOST's exact solution, PO alone. The two solids now follow the one solid; on average that is a little nearer to the exact answer, but not in every case:
 
+VV and HH are named about the body's axis here: VV is the field in the plane of the axis and the look. For a body that lies flat in the tab, seen at elevation 0, that is HH, and the two change places.
+
 | Wall, step from the rim, frequency | Average 0 to 30 degrees off the nose, VV / HH: before | now | Looks within 3 dB, VV / HH: before | now |
 | --- | --- | --- | --- | --- |
 | 0.65 mm, 8.7 mm, 4 GHz | -5.0 / -4.2 dB | -7.5 / -6.2 dB | 51 / 55% | 54 / 53% |
