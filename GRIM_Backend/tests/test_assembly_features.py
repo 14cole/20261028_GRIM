@@ -724,6 +724,17 @@ class RingGaps(RoundBodies):
                     gaps = gap_places(np.array([*front, *deep, *shallow, *tail]), np.array([*front, *between, *tail]))
                     self.assertEqual([round(gap["depth"], 6) for gap in gaps], [0.01, 0.0005])
 
+    def test_a_wide_shallow_gap_with_one_end_in_the_corner_of_a_flare(self):
+        """Beside a deep one. The skin can get wider or narrower there, behind the gap or in front of it."""
+        deep, shallow = [(0.1, 0.2), (0.09, 0.19), (0.1, 0.18)], [(0.1, 0.02), (0.0995, 0.0), (0.1, -0.02)]
+        for far in (0.12, 0.08):
+            with_gap = np.array([(0.0, 0.5), (0.1, 0.5), *deep, *shallow, (far, -0.05), (far, -0.5), (0.0, -0.5)])
+            clean = np.array([(0.0, 0.5), (0.1, 0.5), (0.1, -0.02), (far, -0.05), (far, -0.5), (0.0, -0.5)])
+            for name, turn in (("behind", 1), ("in front", -1)):
+                with self.subTest(far=far, corner=name):
+                    gaps = gap_places(with_gap[::turn] * [1, turn], clean[::turn] * [1, turn])
+                    self.assertEqual(sorted(round(gap["depth"], 6) for gap in gaps), [0.0005, 0.01])
+
     def test_a_joint_drawn_with_few_decimals_keeps_its_two_files_apart(self):
         """An ogive on a tube, each file with points of its own to 0.1 mm or 0.001 in."""
         def drawn(count, *joint, unit):
@@ -2375,7 +2386,7 @@ class FullBuild(BuildFiles):
         checks = [text for text in plan.validation_warnings if text not in plan.record_notes]
         self.assertEqual(len(checks), 2, checks)
         self.assertIn("does not say how it counts azimuth", checks[0])
-        self.assertIn("Solving the feature down to 1.5 GHz", checks[1])
+        self.assertIn("Solving the gap down to 1.5 GHz", checks[1])
         # Everything stays in the saved record, whichever group it is in.
         workflow.execute_feature_assembly(plan)
         record = json.loads(str(load(plan.output_path)["feature_provenance_json"]))
@@ -2412,29 +2423,29 @@ class FullBuild(BuildFiles):
             self.assertEqual(plan.radar_grid["axis_az_deg"], azimuth or 30.0)       # blank: as the first ones
 
     def test_slant_correction_reaches_the_saved_vehicle(self):
-        # A small gap scales as frequency squared, so a look slanted by tau
-        # returns cos(tau)^2 of the uncorrected field.
+        # A small gap scales as frequency squared. A look slanted by tau returns cos(tau)^2
+        # of the uncorrected field with the electric field across the gap, and all of it along the gap.
         angles, stored = np.arange(0.0, 181.0, 5.0), np.arange(1.0, 3.01, 0.05)
         small = 0.01 * np.ones((len(angles), 1)) * (stored[None, :] / GHZ) ** 2
-        write_line_response(self.dir / "small.grim", angles, stored, small, 2.0 * small)
         write_lines(self.dir / "one.csv", [
             ["top", "small", 1, 0.0, -0.05, 0.1, 0.0, 0.05, 0.1, 0, 0, 1, 0, 0, 1]])
         body = self.body("body.grim", [20.0, 45.0, 90.0], elevations=(30.0,))
-        built, plans = {}, {}
-        for corrected in (False, True):
-            plans[corrected] = self.plan(
-                body, f"slant_{corrected}.grim", nose_azimuth_deg=0.0,
-                line_locations_csv=str(self.dir / "one.csv"),
-                line_datasets={"small": str(self.dir / "small.grim")},
-                line_response_settings={"small": {"slant_correction": corrected}})
-            built[corrected] = amplitude(self.features(plans[corrected]))[:, 0, 0]
-        along = np.cos(np.radians(30.0)) * np.cos(np.radians([20.0, 45.0, 90.0]))
-        self.assertGreater(np.abs(built[False]).min(axis=0)[0], 0.0)
-        np.testing.assert_allclose(
-            built[True], built[False] * (1.0 - along ** 2)[:, None],
-            atol=2e-3 * np.abs(built[False]).max())
+        slant = 1.0 - (np.cos(np.radians(30.0)) * np.cos(np.radians([20.0, 45.0, 90.0]))) ** 2
+        for name, along, across, expected in ("along", 1.0, 0.0, np.ones(3)), ("across", 0.0, 1.0, slant):
+            write_line_response(self.dir / "small.grim", angles, stored, along * small, across * small)
+            built, plans = {}, {}
+            for corrected in (False, True):
+                plans[corrected] = self.plan(
+                    body, f"slant_{name}_{corrected}.grim", nose_azimuth_deg=0.0,
+                    line_locations_csv=str(self.dir / "one.csv"),
+                    line_datasets={"small": str(self.dir / "small.grim")},
+                    line_response_settings={"small": {"slant_correction": corrected}})
+                built[corrected] = amplitude(self.features(plans[corrected]))[:, 0, 0]
+            self.assertGreater(np.abs(built[False]).max(axis=1).min(), 0.0)
+            np.testing.assert_allclose(
+                built[True], built[False] * expected[:, None], atol=2e-3 * np.abs(built[False]).max())
         advice = [" ".join(plans[key].validation_warnings) for key in (False, True)]
-        self.assertIn("correct slanted looks", advice[0])
+        self.assertIn('"Gap: correct slanted looks" should be checked', advice[0])
         self.assertNotIn("correct slanted looks", advice[1])
         record = json.loads(str(load(plans[True].output_path)["feature_provenance_json"]))
         self.assertIn('"slant_correction": true', json.dumps(record))
@@ -2454,7 +2465,7 @@ class FullBuild(BuildFiles):
 
 
 class SlantedLooks(Files):
-    """A strip along a line must match the same plate's 3-D physical optics."""
+    """Across a line, the field of a strip must match the same plate's 3-D physical optics."""
 
     WIDTH, LENGTH = 0.03, 0.01
 
@@ -2468,7 +2479,7 @@ class SlantedLooks(Files):
     def test_slanted_strip_equals_the_flat_plate(self):
         angles, stored = np.arange(0.0, 181.0, 1.0), np.arange(1.0, 10.01, 0.25)
         path = self.dir / "strip.grim"
-        write_line_response(path, angles, stored, *plate_strip(self.WIDTH, angles, stored))
+        both = plate_strip(self.WIDTH, angles, stored)
         ends = np.array([[[-self.LENGTH / 2, 0, 0], [self.LENGTH / 2, 0, 0]]])
         up = np.broadcast_to([0.0, 0.0, 1.0], (1, 2, 3))
         slant, turn = (part.ravel() for part in np.radians(np.meshgrid(
@@ -2476,23 +2487,26 @@ class SlantedLooks(Files):
         looks = np.column_stack([np.sin(slant), np.cos(slant) * np.cos(turn),
                                  np.cos(slant) * np.sin(turn)])
         truth = self.plate(10.0, looks)
-        errors = {}
-        for corrected in (False, True):
-            seam = fields.load_seam_from_grim(str(path), 10.0, slant_correction=corrected)
-            one, many = (expand_perimeter(
-                ends, seam, None, looks, segment_normals=up, grazing_taper_deg=0.0,
-                _look_batch_size=size) for size in (1, 8))
-            for key in one:
-                np.testing.assert_allclose(one[key], many[key], atol=1e-15)
-            # A flat PEC plate returns the same VV and HH, and no cross-pol.
-            np.testing.assert_allclose(np.abs(one["F_vh"]), 0.0, atol=1e-9)
-            np.testing.assert_allclose(one["F_vv"], one["F_hh"], atol=1e-9)
-            errors[corrected] = np.abs(one["F_vv"] - truth) / np.abs(truth).max()
-            flat = np.sin(slant) == 0.0
-            np.testing.assert_allclose(one["F_vv"][flat], truth[flat],
-                                       atol=1e-3 * np.abs(truth).max())
-        self.assertLess(errors[True].max(), 5e-3)
-        self.assertGreater(errors[False].max(), 0.1)
+        flat = np.sin(slant) == 0.0
+        # VV and HH together are the field along the line and the one across it. A flat plate returns the same of both.
+        for name, along, across in ("along", 1.0, 0.0), ("across", 0.0, 1.0):
+            write_line_response(path, angles, stored, along * both[0], across * both[1])
+            errors, found = {}, {}
+            for corrected in (False, True):
+                seam = fields.load_seam_from_grim(str(path), 10.0, slant_correction=corrected)
+                one, many = (expand_perimeter(
+                    ends, seam, None, looks, segment_normals=up, grazing_taper_deg=0.0,
+                    _look_batch_size=size) for size in (1, 8))
+                for key in one:
+                    np.testing.assert_allclose(one[key], many[key], atol=1e-15)
+                found[corrected] = one["F_vv"] + one["F_hh"]
+                errors[corrected] = np.abs(found[corrected] - truth) / np.abs(truth).max()
+                self.assertLess(errors[corrected][flat].max(), 1e-3)
+            self.assertGreater(errors[False].max(), 0.1)
+            if name == "across":
+                self.assertLess(errors[True].max(), 5e-3)
+            else:
+                np.testing.assert_array_equal(found[True], found[False])
 
     def test_slant_tables_at_and_beyond_the_stored_band(self):
         angles, stored = np.arange(0.0, 181.0, 30.0), np.array([4.0, 6.0, 10.0])
@@ -2500,9 +2514,10 @@ class SlantedLooks(Files):
         path = self.dir / "gap.grim"
         write_line_response(path, angles, stored[::1], tm, 2.0 * tm)
         seam = fields.load_seam_from_grim(str(path), 10.0, slant_correction=True, delta_sign=-1.0)
-        got, _ = seam.sample(np.full(5, 90.0), np.array([1.0, 0.8, 0.6, 0.4, 0.1]))
-        np.testing.assert_allclose(got / -(1.0 + 1j), [100.0, 68.0, 36.0, 16.0, 16.0], rtol=1e-12)
-        np.testing.assert_allclose(seam.as_electric_line().sample(90.0, 0.6)[0], (1 + 1j) * 36.0)
+        along, across = seam.sample(np.full(5, 90.0), np.array([1.0, 0.8, 0.6, 0.4, 0.1]))
+        np.testing.assert_allclose(along / -(1.0 + 1j), np.full(5, 100.0), rtol=1e-12)
+        np.testing.assert_allclose(across / -(2.0 + 2j), [100.0, 68.0, 36.0, 16.0, 16.0], rtol=1e-12)
+        np.testing.assert_allclose(seam.as_electric_line().sample(90.0, 0.6), [(1 + 1j) * 100.0, -(2 + 2j) * 36.0])
         plain = fields.load_seam_from_grim(str(path), 10.0)
         np.testing.assert_array_equal(plain.sample(45.0, 0.5), plain.sample(45.0))
 
@@ -2517,11 +2532,11 @@ class SlantedLooks(Files):
                 fields._load_grim(str(path)), "gap", requested, slant, enabled))
 
         self.assertIn("about 12.0 dB too strong at 60 deg", advice(80.0, False))
-        self.assertIn("60 deg in TE, where the error is largest", advice(
-            80.0, False, across=small * stored[None, :]))
+        self.assertIn("about 18.1 dB too strong at 60 deg in TE", advice(80.0, False, across=small * stored[None, :]))
+        self.assertEqual(advice(80.0, False, across=np.ones_like(small)), "")       # along the gap nothing is corrected
         self.assertEqual(advice(10.0, False), "")
         self.assertEqual(advice(80.0, False, table=np.ones_like(small)), "")
-        self.assertIn("Solving the feature down to 6.43 GHz",
+        self.assertIn("Solving the gap down to 6.43 GHz",
                       advice(50.0, False, table=small[:, :1], axis=[10.0]))
         self.assertEqual(advice(80.0, True), "")
         self.assertIn("at 5 GHz the slant correction stops at 37 deg",
@@ -2532,9 +2547,9 @@ class SlantedLooks(Files):
     def test_one_warning_for_several_lines(self):
         say = lambda name, slant, much: [
             f"Line response {name!r}: looks reach {slant} deg from broadside to the line and are not corrected for "
-            f"that. If the feature is bare metal, it reads about {much} dB too strong at 60 deg in TE, where the "
-            "error is largest, and \"Bare metal: correct slanted looks\" should be checked."]
-        one, two = say("lower", 90, 13.0), [say("rear", 86, 13.8)[0].replace("in TE", "in TM")]
+            f"that. If the feature is a gap, it reads about {much} dB too strong at 60 deg in TE, and "
+            "\"Gap: correct slanted looks\" should be checked."]
+        one, two = say("lower", 90, 13.0), say("rear", 86, 13.8)
         self.assertEqual(fields.one_for_all({"lower": one, "rear": [], "front": []}), one)
         together, = fields.one_for_all({"lower": one, "rear": two})
         self.assertTrue(together.startswith("Line responses 'lower', 'rear': looks reach 86 deg"), together)

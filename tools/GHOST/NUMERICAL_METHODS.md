@@ -38,17 +38,18 @@ The difference of two runs shows the error of small features. A metal panel of 1
 
 In VV the linear pair was off by at most 0.34 dB and the new one by 0.01 dB. Grooves of 1 to 5 mm in a round metal cylinder agree with their exact series, the plain cylinder subtracted, within 0.06 dB down to 80 dB below the cylinder (`tests/test_twod_small_bodies.py`). An effect still further below the body, such as that of the filling alone in HH, needs more than two separate runs can give.
 
-A panel of 512 or more panels of the usual density starts from a coarser mesh. With the gap and without it, its other sides then get different meshes, and the errors of the two runs no longer cancel. A difference about 80 dB or more below the body can then be several dB off. Fixed cubic meshes for both runs help (**Fixed, not checked**, P3, the geometry's own panels), up to about 100 dB below the body. Measured as above:
+A panel of 512 or more panels of the usual density starts from a coarser mesh. With the gap and without it, its other sides then get different meshes, and the errors of the two runs no longer cancel. A difference about 80 dB or more below the body can then be several dB off. A fixed mesh, the usual choice of the window, avoids that: it keeps every drawn point and divides the pieces between them by the panels per wavelength. With local material sizing only the materials on its own two sides set the panels of a segment, so a filling does not change the mesh elsewhere. With global sizing the shorter waves in the filling change it everywhere. Measured as above, at every 10 degrees:
 
-| Panel | Gap | Frequency | Polarization | Peak of the difference below the panel's | Automatic | Fixed cubic meshes |
-|---|---|---|---|---|---|---|
-| 1115 x 152 mm | 1.5 x 3 mm | 3 GHz | HH | 88 dB | 0.3 dB | 0.03 dB |
-| 620 x 95 mm | 0.5 x 10 mm | 2.97 GHz | HH | 102 dB | 3.9 dB | 0.3 dB |
-| 1115 x 152 mm | 0.5 x 1 mm | 3.02 GHz | HH | 107 dB | 7.4 dB | 0.7 dB |
-| 1115 x 152 mm | 0.5 x 1 mm | 3.02 GHz | VV | 82 dB | 4.0 dB | 0.01 dB |
-| 620 x 95 mm | 0.1 x 4 mm | 3 GHz | HH | 130 dB | 14 dB | 6 dB |
+| Panel | Gap | Frequency | Polarization | Peak of the difference below the panel's | Automatic | Fixed, P3, local sizing | Fixed, P3, global sizing |
+|---|---|---|---|---|---|---|---|
+| 400 x 60 mm | 1 x 8 mm | 3 GHz | HH | 86 dB | 0.03 dB | 0.08 dB | 0.14 dB |
+| 180 x 64 mm | 1 x 22 mm | 1 GHz | HH | 90 dB | 0.5 dB | 0.3 dB | 2.9 dB |
+| 620 x 95 mm | 0.5 x 10 mm | 2.97 GHz | HH | 102 dB | 3.9 dB | 0.4 dB | 0.6 dB |
+| 1115 x 152 mm | 0.5 x 1 mm | 3.02 GHz | HH | 107 dB | 7.5 dB | 0.5 dB | 1.5 dB |
+| 1115 x 152 mm | 0.5 x 1 mm | 3.02 GHz | VV | 82 dB | 4.0 dB | 0.01 dB | 0.03 dB |
+| 620 x 95 mm | 0.1 x 4 mm | 3 GHz | HH | 130 dB | 14 dB | 2.8 dB | 11 dB |
 
-The comparison is at every 10 degrees. Between them the error can be larger: 8.1 dB at 175 degrees in the VV case. On the 1115 mm panels the two runs took 17 to 18 s with fixed meshes, and 1 to 3 s in Automatic.
+Between these angles the error can be larger: in Automatic it is 8.1 dB at 175 degrees in the VV case. With local sizing, linear elements were off by up to 3.1 dB in the first five cases and quadratic ones by up to 1.0 dB. The groove series above agrees with the fixed cubic mesh within 0.12 % in HH and 0.03 % in VV. In 49 runs of the example drawings from 0.3 to 10 GHz its field was within 0.42 % of the peak of a mesh twice as fine. A panel of 1115 mm took 25 s and 1.7 GB for one frequency at 10 GHz, and 4 s and 0.3 GB in Automatic. With 10 panels per wavelength it took 7 s and 0.6 GB, and the differences of the table were within 1.3 dB, apart from the last one.
 
 Regional assembly evaluates the boundary operators S, K', D and W for each wavenumber and scatters them into a dense matrix or a compressed tile. Kernel-table and far-field quadrature handle well-separated panels. Self, touching and close pairs use separate integration. An unresolved integral can refuse the solve even when the mesh was supplied explicitly.
 
@@ -1067,18 +1068,38 @@ These rotations convert the stored coefficient convention. Finite-end diffractio
 
 For a look tilted by `tau` out of the plane across a straight line, the transverse
 wavenumber is `k*cos(tau)`. For an infinitely long bare PEC feature the 3-D field
-separates into the two 2-D problems at that wavenumber, so the line coefficient is
-the 2-D coefficient at `f*cos(tau)`:
+separates into the two 2-D problems at that wavenumber, but only on the cone of its scattered
+waves, which does not point back to the radar. A slanted radar sees a straight line only
+through its ends, and there the two polarizations differ. A small gap acts as magnetic dipoles along
+and across the line and electric dipoles normal to the skin. With `m`, `n` and `e` for their strength across
+the line, along it and normal to the skin, straight back to the radar:
 
 ```text
-F(f, tau, phi) = B(f*cos(tau), phi) * line_integral / (4*pi)
+TM: sin^2(phi) * (m + e*sin^2(tau))
+TE: n*cos^2(tau) + cos^2(phi) * (e + m*sin^2(tau))
 ```
 
-`slant_correction` applies this to each line piece, interpolating the complex
-coefficient linearly over the response file's own frequencies. Slants that need a
-frequency below the first stored one keep the first stored one. Inside a dielectric
-the transverse wavenumber is not `k*cos(tau)*sqrt(eps*mu)`, and TM and TE couple, so
-the relation is not exact with materials.
+For a narrow gap `n` is by far the largest. TE then falls with `cos^2(tau)`, as the 2-D coefficient
+of a small gap at `f*cos(tau)` does, and TM hardly changes. `slant_correction` therefore reads TE at `f*cos(tau)`
+and leaves TM:
+
+```text
+F_TE(f, tau, phi) = B_TE(f*cos(tau), phi) * line_integral / (4*pi)
+F_TM(f, tau, phi) = B_TM(f, phi) * line_integral / (4*pi)
+```
+
+It interpolates the complex coefficient linearly over the response file's own frequencies. Slants that need a
+frequency below the first stored one keep the first stored one.
+
+Against exact 3-D solutions of gaps 0.5 to 3 mm wide and 60 to 120 mm long at 10 GHz, no deeper
+than a sixth of a wavelength in the filling, TE is typically within 1 dB up to 45 degrees and 2 dB at 60,
+and in 90 % of the cases within 3.5 and 4.5 dB. Without the correction it is typically off by 2 to 4 dB and
+by 8 to 14 dB. TM of an empty gap is too weak by the factor `1 + sin^2(tau)`, 3.5 dB at 45 degrees
+and 5 dB at 60; most filled gaps come closer. At `f*cos(tau)` TM would be 14 dB too weak at 60 degrees. A gap 6 mm
+wide is off by 4 to 8 dB in TE at 60 degrees. Deeper gaps guide waves along their length in TE, which no line coefficient
+contains. For coatings `e` is large, so neither rule is right. A flat metal strip wider than about a wavelength
+returns `B_TM(f*cos(tau))` instead, so its TM reads `1/cos(tau)` too strong. The
+[study of slanted looks](studies/slanted_looks/README.md) has the solutions and all numbers.
 
 ### Fade toward edge-on
 

@@ -7,7 +7,7 @@ try:
 except ImportError:
     from PySide2.QtWidgets import QCheckBox, QComboBox, QLineEdit  # type: ignore
 
-_REMEMBERED = "ghost/solver-entries-v1"
+_REMEMBERED = "ghost/solver-entries-v2"        # v1 has the mesh choices from before the fixed mesh became the usual one
 _OPTIONS = ("twod_options_widget", "bistatic_options_widget")
 _ADVANCED = ("cmb_accuracy_target", "edit_cfie_alpha", "bor_options_widget.quadrature", *(
     f"{options}.{name}" for options in _OPTIONS

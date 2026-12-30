@@ -283,6 +283,10 @@ produce a warning when loaded because the external file must be copied or
 reselected separately. Project and nominal solver-facing CSV writes are
 same-directory atomic, so a failed write does not truncate an existing file.
 
+A damaged project is refused with the entry at fault, and the open study stays as
+it is: an unknown name, a missing layer or recipe entry, `"false"` in place of
+`false`, or another word than the choices. A missing setting gets its default.
+
 ## Material CSV format
 
 Material inputs and mixed-material exports use exactly five comma-separated
@@ -771,8 +775,7 @@ so entering it reproduces the search.
 **Export selected CSV** and **Add selected as layer** use the properties,
 frequency grid, and thickness captured in the displayed result. They do not
 recalculate from material files that may have changed on disk. Recalculate
-explicitly to analyze updated material data. Project loading rejects malformed
-recipe entries before changing the open study.
+explicitly to analyze updated material data.
 
 Performance targets can use PEC or air backing and TE or TM polarization. A
 candidate's requirement gap is evaluated at every requested frequency/angle

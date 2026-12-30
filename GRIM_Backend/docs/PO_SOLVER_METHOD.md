@@ -54,6 +54,133 @@ another one in its plane beside it lies in the skin, as in the strips of a tube 
 lean. The edge takes the direction of the skin, fades in within a third of the lean, and is not hidden by
 the skin ahead that rises over its middle.
 
+A rounding much smaller than the wavelength is an edge to the radar as well: the front of a thin fin, the lip
+of a duct, a fillet. Physical optics misses it when it is meshed finely, because no two triangles of it
+meet at an angle. `small_roundings.py` finds it in any number of steps. Each bend of such a rounding gets
+its share of one edge: the one that joins the skin 0.1 wavelengths before the bend with the skin as far
+behind it, measured along the skin and square to the rounding (`JOINED` = 0.2 for both sides). The
+faces of that edge have the directions of the skin at these two places. It lies in the middle of the bends
+between them, out at the tip of the rounding. Its strength is the angle of the bend over that of all bends
+between the two places. So a rounding shorter than that is one edge in all. Along a larger one, edges with
+less bend each follow each other. They count in full up to a radius of 0.3 wavelengths, and not at all from
+0.5 on, where physical optics is enough. The radius comes from the turns of all triangle sides around a bend.
+In a rounding of few steps, bends of up to 70 degrees that are edges by themselves are joined the same way.
+Edges are found for wavelengths that lie a factor of `sqrt(2)` apart, and those between share them. A
+frequency gives the same edges alone as in a run, and nothing jumps where the rule begins or ends.
+
+What counts as such a rounding:
+
+- It ends in flat skin on both sides. Within 8 radii there is a stretch, one radius long, that bends by
+  less than a tenth of what the rounding does over that length, and it counts in part up to a quarter. The
+  skin of a tube and the tip of a nose go on bending, and have no such edge. Neither has a ball.
+  Near the end of a swept wing, the way across its front runs off the wing before that. The rounding is
+  then taken for what it is a little further along.
+- It bends outward, by more than 12 degrees in all, and counts in full from 24 degrees on. A fillet at the root
+  of a fin has no edge. Less is what the uneven triangles of a mesh do.
+- It does not cross the border of a coating. Under one, it gets the edge of the coated skin.
+- A bend of more than 70 degrees, as at a square-cut end, stays an edge of its own, but for low steps.
+
+A step, a rib or a gap much lower than the wavelength is no edge, whether its corners are drawn sharp or
+round: behind it the skin goes on as before. So an inward bend takes its angle from the outward ones within
+0.1 wavelengths of it along the skin, from each in proportion to its own. This counts where the skin bends
+back by more than 12 degrees in all, in full from 24 degrees on, and runs along the edge there, as the body
+at the root of a swept fin does not. Such a step hides no edge either: the ray to the radar starts as much
+higher as the steps are that make up a length of a wavelength or more.
+
+Beside a rounding, the direction of a wall is that of the way along it, from the last bend of the rounding to
+where the joined skin ends. A single triangle there can lean from the wall by several degrees.
+Pieces of edge that lie within about 1/24 wavelength and have nearly the same faces are taken as one. Those that
+reach a wall are kept apart from those that end within the rounding: the mean of both would lean from the wall
+by a few tenths of a degree, and a look along the wall would miss the edge.
+Whether another part hides the edge, a ray tells as for a drawn one. It starts above all of the skin that the
+edge joins, and above what the triangles beside it bulge, or irregular ones would hide a rim from a look along
+the body.
+
+Average level less that of GHOST's 2-D solver, for the half-round front of a long fin 12 in deep, bare metal,
+0 to 60 degrees off its plane, with the field along the edge (HH), and share of looks within 3 dB. The rounding
+has 3 to 48 steps:
+
+| Radius, wavelengths | Without the rule, 6 to 48 steps | With it, 3 to 48 steps |
+| --- | --- | --- |
+| 0.02 | -9.9 dB, 0% | -0.6 to -0.4 dB, 100% |
+| 0.06 | -5.8 dB, 0% | -0.7 to -0.3 dB, 100% |
+| 0.12 | -2.6 dB, 68 to 77% | -0.7 to -0.5 dB, 100% |
+| 0.2 | -0.8 dB, 100% | -0.6 to +0.5 dB, 100% |
+| 0.3 | -0.2 to -0.1 dB, 100% | -0.3 to +0.2 dB, 100% |
+
+With the field across the edge (VV) the wave that runs over the fin to its rear and back matters more, and
+the rule does not help: the average is -3.5 to +4.0 dB off, and -1.6 to +2.5 dB without it. A bar or a strip
+that is small in both directions, with all of its sides rounded, reads in VV as if it was drawn sharp, which is
+too high: a bar of 0.15 by 0.10 wavelengths by 6 dB instead of 1 without the rule, a strip of 0.3 by 0.03 by up
+to 14 dB instead of 2. Exactly in the plane of a wing, VV depends on the mesh, by 11 dB on average between two
+meshes of one wing. From 1 degree off the plane on it does not.
+
+If the coated block of a front ends where the rounding does, the creases there are the border of the coating and
+no edges. HH is then 10 to 18 dB too low for 300 ohm on a metal plate at 3 GHz. If the block goes on for a tenth
+of a wavelength past the rounding, HH is within 1.1 dB in any number of steps.
+
+The same for a fillet on the rear rim of a body 96 in long and 8 in wide, against `solve_monostatic_rcs_bor`,
+0 to 3 degrees from the nose, PO alone, HH / VV:
+
+| Radius, wavelengths | Without the rule | With it |
+| --- | --- | --- |
+| 0.01 to 0.03 | -31 to -28 dB | -2.7 to -1.1 dB |
+| 0.06 | -28 to -27 dB | -1.5 to +0.2 dB |
+| 0.13 | -26 to -16 dB | -0.6 to +4.3 dB |
+| 0.19 | -24 to -11 dB | +3.1 to +9.4 dB |
+| 0.25 | -29 to -26 dB | -7.8 to +0.5 dB |
+| 0.38 | -27 to -26 dB | -27 to -17 dB |
+
+The number of steps matters little: from 0.03 to 0.17 wavelengths and up to 3 degrees from the nose, 5 to 48
+steps agree within 1.5 dB at every frequency tried, and within 0.5 dB on average.
+
+Between about 0.13 and 0.4 wavelengths a fillet there is neither an edge nor smooth, and physical optics is
+several dB off with the rule or without. At 0.38 wavelengths the rule makes HH worse from 10 to 30 degrees from
+the nose, -15 to -10 dB instead of -9 to -7 dB. With the round body solved by GHOST, the rim is right at every
+radius.
+
+A mesh can be too rough for the rule. Where the flat faces of irregular triangles cut more than about a quarter
+of one step of the fillet into the curve of the body, the bends of the fillet drown in those of the mesh, and the
+rim stays up to 8 dB too low, as without the rule. For a fillet of 1 mm on a tube 10 cm wide this is so with fewer
+than 40 triangles around in 3 steps, 60 in 6 and 100 in 12. With more of them, regular and irregular meshes agree
+within about 1 dB straight from the front at 1 to 6 GHz.
+
+A crease of 10 to 30 degrees at the other end of a flat side that touches a rounding in few steps is taken for a
+part of that rounding, and is then no edge. This is so when the half-round front of a fin has up to 360 / angle
+steps, 25 for 14 degrees. For a swept fin 0.25 in thick with a bevel of 14 degrees at its rear, VV near the nose
+then differs by up to 14 dB at 3 GHz from that of a finer mesh. With a bevel of 32 degrees, 3 to 48 steps agree
+within 0.6 dB in both polarizations, wherever the fin returns more than -40 dBsm.
+
+In a CAD assembly the end faces of the solids are drawn as well, and the rim of each is a sharp edge of
+its solid, though the skin outside goes on from one solid to the next. `joints.py` treats the edges there as one
+solid has them:
+
+- An edge does not count where another solid covers one of its two faces right beside it, which means that it
+  lies against that face within 0.001 of the body size, or holds it inside. If the skin of the other solid
+  turns away there by enough for an edge, or has another coating, that is the edge. Each solid has half of it
+  if the two are level within 0.00025 of the body size.
+- Where the other solid covers the face only from farther in on, the edge is that of a step. It does not count
+  if the step is lower than 0.1 wavelengths, as in one solid.
+- Two solids can make a small step at a corner together, such as a motor case that stands a little out of the
+  tube. If the step is lower than 0.1 wavelengths and narrower too, its two edges are one between the two outer
+  faces, as in one solid, and each solid has half of it.
+- Solids whose rims have the same corners are told apart by the angles of their triangles: going around a side
+  where more than two meet, one leads into a solid, and the next one out of it.
+
+Average level of a rocket body of two solids (length 1.6 m, width 0.2 m) less that of the same body in one, with
+the edge at the joint and without it, for a nose with a shoulder in a bored tube, 0 to 30 degrees from the nose,
+VV / HH:
+
+| Frequency | With it | Without it | Looks within 3 dB with it, 0 to 180 degrees | Without it |
+| --- | --- | --- | --- | --- |
+| 1.5 GHz | +3.0 / +3.4 dB | 0.0 / 0.0 dB | 76% | 100% |
+| 3 GHz | +3.2 / +4.2 dB | 0.0 / 0.0 dB | 73% | 100% |
+| 6 GHz | +3.4 / +4.6 dB | 0.0 / 0.0 dB | 74% | 100% |
+
+At a step up where one solid is wider than the next, the ring that shows is a part of a larger face, and the
+rest of it is hidden. A piece of that face is seen or hidden as one. For a ring 3 mm high at 6 GHz the average
+near the nose is then up to 2.5 dB too low.
+
 Reflections are followed until the ray leaves the body, or up to a number that the user
 chooses. What is still inside after `MAX_BOUNCES` = 50 is given up. The result holds a
 warning when more than 1% of the lit cross-section would go on to another reflection at some
@@ -72,10 +199,11 @@ a    = sqrt(A0*A) / |u.N|
 with `u` the direction of travel and `A0` the cross-section at the start, so that a tube
 that spreads carries a weaker field, and `m` the number of foci passed. The mean over the
 footprint is the closed form above. VH and HV, which physical optics gives unequal values,
-are averaged. Pieces are at most 1/40 of the body size, and 1/160 where another surface
-rises from the piece or cuts through it. A tube is split into four, up to three times, while
-its phase bends by more than 2 rad across the footprint or the slope at which it lands
-varies by more than half. The footprint is flat, so on a curved wall its parts lie off the skin,
+are averaged. Pieces are to be at most 1/40 of the body size, and 1/160 where another surface
+rises from the piece or cuts through it. On a body with much skin they are larger, because at most
+about 40,000 are aimed at. A tube is split into four, up to three times, while
+its phase bends by more than 2 rad across the footprint at the highest frequency of the run, or the
+slope at which it lands varies by more than half. The footprint is flat, so on a curved wall its parts lie off the skin,
 on a hollow one behind it. Each part of a tube that has bounced is therefore followed again from halfway
 along its last leg to where it lands itself. Doubling the number of pieces changed strong looks of a winged
 body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
@@ -105,10 +233,10 @@ angle of incidence, less physical optics, and what the exact solution adds to th
 tabulated over wedge angle and look at each frequency. The table is within 0.003 of the exact
 solution for skins that absorb, where a square metal edge returns about 1.
 
-`z` is kept between 1e-4 and 1e4. Only the edge table takes bare metal beside a coating as 1e-6
-and stays 1e-3 rad off the metal's own plane, where even 1e-4 would keep the wave off it. A layer
-has another impedance at other angles, which one number per frequency leaves out, here as in
-GHOST's solvers. Largest error of the average level in VV and HH against GHOST's
+`z` is kept between 1e-4 and 1e4, but exactly 0 ohm is bare metal. Only the edge table takes bare
+metal beside a coating as 1e-6 and stays 1e-3 rad off the metal's own plane, where even 1e-4 would
+keep the wave off it. A layer has another impedance at other angles, which one number per
+frequency leaves out, here as in GHOST's solvers. Largest error of the average level in VV and HH against GHOST's
 `solve_monostatic_rcs_bor` with the same impedance on TYPE 2, at 6 GHz:
 
 | Body | Impedance (ohm) | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
@@ -200,13 +328,15 @@ turned outward by its volume. A build does the same with its surface mesh (`outs
 one. Where a sheet is drawn with both of its sides, each returns, and its rim is the
 edge of a half plane. A strip narrower than 1e-4 of the body size takes the normal of
 the skin along its long side: CAD programs write triangles with next to no height, whose
-own normal is rounding noise, and a rounding that small is a sharp edge. The mesh is
+own normal is rounding noise, and a rounding that small is a sharp edge. In a row of strips
+the two triangles of each are taken together or not at all. The mesh is
 called too coarse where the turn goes on from facet to facet by up to 50 degrees and
 their distance from the circle through them reaches 1/16 wavelength on 5% of the skin;
 facets that the body really has cannot be told apart from that.
 
 Triangles with the whole body behind their plane are never hidden. The others are cut to at
-most 1/80 of the body size, and each piece is lit when the ray from its middle is clear.
+most 1/80 of the body size, or larger where that would be more than 120,000 pieces, and each piece
+is lit when the ray from its middle is clear.
 Beyond 20,000 pieces, near pieces that face alike share a ray, with as many rays as that allows.
 Tracing 15 times more points changed the average level of a winged body by at most 0.13 dB. A rocket with
 four fins, 3.2 m long at 10 GHz, was compared with pieces a quarter as large, all traced, after one bounce:
@@ -241,6 +371,11 @@ sides, as irregular triangles and as straight strips, and, as described under Ro
 
 With the direction of each triangle alone, the rear rim was missing there: the ogive nose at 3 GHz
 read -14.5 / -5.2 dB, and -5.2 / -2.6 dB with GHOST.
+
+Single looks at bounces depend on the mesh more. Of the looks at the example rocket within 40 dB of the
+peak, 3.6 / 8.6 / 8.1% moved by more than 3 dB at 3 / 5 / 10 GHz when every triangle was cut into four,
+and up to 2% when it was turned by 33 degrees, but at most 0.3% with one bounce. Solved together with
+10 GHz, 0.15% of them moved that far at 3 GHz, because the highest frequency sets how finely rays split.
 
 Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
 `8*pi*(a*b)^2/lambda^2` for two plates and `12*pi*a^4/lambda^2` for three. Largest error of
@@ -284,14 +419,29 @@ With `round_body=True` the result is
 F = F_estimate(whole mesh) - F_estimate(round body) + F_BoR(round body)
 ```
 
-`round_body.py` finds that body in the mesh. Lines that the normals of most of the skin meet are
-tried as its axis. 29 cuts along the axis, at odd angles so that some pass between the fins, each give
-an outline from one end of the axis to the other. The one whose surface shows the most in the mesh is
-taken: a corner within 0.001 of the body size of it is on the body, and at least 60% of its surface must
-be there. Fins hide only their feet. On the finned rocket below, the outline was within 0.03 in of the
-one that the mesh was made from, on a length of 119 in.
+`round_body.py` finds that body in the mesh. Lines that the normals of most of the skin meet are tried as
+its axis. Each triangle counts there with its whole face, so it does not matter how a flat side is cut into
+triangles. One within 0.00005 of the body size of an axis of the mesh is that axis. 29 cuts along the axis,
+at odd angles so that some pass between the fins, each give an outline from one end of the axis to the
+other. The one whose surface shows the most in the mesh is taken, and at least 60% of its surface must be
+there. Each triangle counts with the part of it that lies within 0.001 of the body size of the outline.
+Those that face around the axis, as the sides of fins do, do not count, so a cut along a fin does not turn
+it into a disk. Fins hide only their feet. As their tips and edges pull a bit at the axis, it is then
+fitted once more to the skin in this cut alone. If other round solids lie outside that outline on the same
+axis, the body is all of them together, as most of the cuts show them. The way along the outline of the
+topmost one goes over to the next one where it goes into it, or meets it from outside within 0.002 of the
+body size, and so on to the axis. A layer that sticks out by 0.00025 of the body size or more is in the
+outline, a thinner one stays with the estimate. So does a ring that touches none of the others, such as a
+ring wing on struts, unless it goes along more than half of the body or past its ends. Then, or if one of
+the solids is not inside the outline, there is no such body, and the user is told so. For several solids
+the round body is estimated with their own triangles and the same points for the rays, so that what the
+estimate gets wrong where they touch cancels as well. That holds only if these triangles make up the whole
+outline. If fins are one solid with a part of the body, a mesh of the outline is used, as for a body of one
+solid. A flat strip on the skin goes around only a part of the axis, so it stays with the estimate, however
+low it is. On the finned rocket below, the outline was within 0.03 in of the one that the mesh was made
+from, on a length of 119 in.
 
-The estimate of the round body is that of a mesh of this outline with as many flat sides around as the
+The estimate of a round body of one solid is that of a mesh of this outline with as many flat sides around as the
 whole mesh has, with the same coatings and bounces, so that what both leave out or get wrong on the
 body cancels. `solve_monostatic_rcs_bor` solves the outline, without the points that lie within 0.001
 wavelength of the line past them, with 12 elements per wavelength. Against 20, the average level within
