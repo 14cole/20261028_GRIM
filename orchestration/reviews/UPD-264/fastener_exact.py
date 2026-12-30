@@ -10,7 +10,7 @@ weak    a round plug in a coated skin whose material differs from the coating by
 guided  the same plug in a coating that is thick enough to guide a wave along the skin, with the index named. The plates' radii
         differ by a third of a wavelength, so a wave of index 1.5 comes back from every edge with the same phase. ``accept`` is
         always on here: the first line says whether GHOST would have refused the case.
-air     a metal half sphere on metal under a flat layer of air, eps = mu = 1. The layer changes nothing.
+air     a metal half sphere on metal under a flat layer of air, eps = mu = 1 (DOME=.025 DEEP=.03 wavelengths). The layer changes nothing.
 
 ``check`` solves with the finer comparison mesh as well, as the page does. ``accept`` lifts GHOST's own limit for what the plates
 may leave over, to see how good the refused ones are. Levels in dBsm, VV and HH.
@@ -103,12 +103,12 @@ if kind == 'coated':
             tell(f'{number}: half sphere, metal to {r} wavelengths, coated {told}', f,
                  exact.half_sphere(a, [(WAVE * out, e, m) for out, e, m in layers], GHZ, LOOKS), misfit, seconds)
 if kind == 'air':
-    a, deep = .1 * WAVE, .15 * WAVE
+    a, deep = float(opt.get('DOME', .025)) * WAVE, float(opt.get('DEEP', .03)) * WAVE
     under = np.vstack([arc(a), [[2. * a, 0.]]]) - [0., deep]
     f, misfit, seconds = solved([('4 0 0 1 0', under, False), ('3 0 0 1 0', [[0., 0.], [2. * a, 0.]], False)], [(1 + 0j, 1 + 0j)])
     moved = np.exp(2j * 2. * np.pi / WAVE * deep * np.cos(np.radians(LOOKS)))
     with np.errstate(divide='ignore'):
-        tell('metal half sphere, radius 0.1 wavelengths, under a layer of air 0.15 wavelengths deep', f, exact.half_sphere(a, [], GHZ, LOOKS) * moved, misfit, seconds)
+        tell(f'metal half sphere, radius {a / WAVE:g} wavelengths, under a layer of air {deep / WAVE:g} wavelengths deep', f, exact.half_sphere(a, [], GHZ, LOOKS) * moved, misfit, seconds)
 
 
 def thickness(eps, index):
