@@ -1,37 +1,22 @@
 {
   "suite": {
-    "include": [
-      {
-        "version": "UPD-263,UPD-265",
-        "part": "tests",
-        "only": "1/3"
-      },
-      {
-        "version": "UPD-263,UPD-265",
-        "part": "tests",
-        "only": "2/3"
-      },
-      {
-        "version": "UPD-263,UPD-265",
-        "part": "tests",
-        "only": "3/3"
-      },
-      {
-        "version": "UPD-263,UPD-265",
-        "part": "probes"
-      }
-    ]
+    "include": []
   },
   "ghost": {
     "version": []
   },
   "random": {
-    "version": [
-      "UPD-263,UPD-265"
-    ],
-    "seed": [
-      6733
-    ]
+    "version": [],
+    "seed": []
   },
-  "scripts": []
+  "scripts": [
+    {
+      "version": "UPD-263,UPD-264",
+      "script": "UPD-264/on_windows/small_fasteners.py"
+    },
+    {
+      "version": "UPD-263,UPD-264",
+      "script": "UPD-264/on_windows/small_fasteners_3.py"
+    }
+  ]
 }
