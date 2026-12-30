@@ -118,7 +118,9 @@ materials.
 It counts what the metal skin reflects, what bounces between its surfaces, such as wing
 and fuselage, which parts of the body hide others, and sharp edges. An edge is where the
 skin turns by more than 30 degrees, or by more than 10 where it does not go on turning
-beside it. Every bounce is followed until the ray leaves the body (see [Bounces](#bounces)).
+beside it. A rounding much smaller than the wavelength is an edge too, such as the front of a
+thin fin or a small fillet, however finely it is meshed.
+Every bounce is followed until the ray leaves the body (see [Bounces](#bounces)).
 
 These are left out, so the real return is higher where they matter:
 
@@ -180,6 +182,16 @@ Solids that stand on each other or are mirrored halves may share a face: what li
 the body is left out. Both must have the same triangles there, as in a mesh of joined
 solids. Join parts that overlap in a flat outer face into one solid before the export: skin
 that lies in one plane twice counts twice, up to 6 dB for that face.
+
+Draw thin front edges and fillets with their rounding, in three steps or more: they need no coarse
+mesh, and no sharp edge in place of the rounding. The solver takes a rounding for an edge, in any
+number of steps, up to a radius of about a third of the wavelength: 3.5 in at 1 GHz, 1.2 in at 3 GHz
+and 0.35 in at 10 GHz. If a fin also has a bevel of 10 to 30 degrees, use more steps than 360
+divided by that angle, such as 26 for 14 degrees: with fewer, the solver can miss the edge where the
+bevel starts. Triangles beside a small fillet should not be so wide around a body that their flat
+faces cut deeper into it than a quarter of one step of the fillet. On the rear rim of a body, a fillet
+with a radius of 0.13 to 0.4 wavelengths, 0.5 to 1.6 in at 3 GHz, is several dB off near the nose.
+There, let [GHOST](#round-body-with-ghost) solve the round body.
 
 Pieces that are drawn inside out, such as a mirrored wing in a CAD export, are turned the right
 way. Only a mesh with holes cannot tell which side is out. For such a mesh **Show normals** and **Flip
