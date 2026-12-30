@@ -27,7 +27,7 @@ from .line_points import (
 )
 from .pieces import normalize_pieces, piece_name, piece_problem, placed_problem
 from .placed_points import check_points, lay_points, point_rows, read_points
-from .values import refuse_damaged, writing
+from .values import placement_rows, refuse_damaged, writing
 from .vehicle_ui import DIFFERENCES, _same_file, part_label
 
 MAX_AUTHORED_ROWS = 10_000
@@ -71,11 +71,9 @@ def _read_rows(values, kind):
     if source.stat().st_size > MAX_SOURCE_BYTES:
         raise ValueError("The placement CSV is larger than 16 MiB.")
     columns = POINT_PLACEMENT_COLUMNS if kind == "point" else LINE_PLACEMENT_COLUMNS
-    with source.open(encoding="utf-8-sig", newline="") as stream:
-        reader = csv.reader(stream)
-        if tuple(next(reader, ())) != columns:
-            raise ValueError(f"The {kind} placement CSV has an unsupported header.")
-        rows = list(reader)
+    header, *rows = placement_rows(source) or [()]
+    if tuple(header) != columns:
+        raise ValueError(f"The {kind} placement CSV has an unsupported header.")
     if any(len(row) != len(columns) for row in rows):
         raise ValueError(f"The {kind} placement CSV contains an incomplete row.")
     if len(rows) > MAX_AUTHORED_ROWS:
@@ -196,10 +194,9 @@ def prepare_vehicle_feature_removal(values, kind, dataset_id, *, directory, serv
 @lru_cache(maxsize=16)
 def _lines_cached(source, _size, _modified, dataset_id):
     lines = {}
-    with open(source, encoding="utf-8-sig", newline="") as stream:
-        for row in csv.reader(stream):
-            if len(row) == len(LINE_PLACEMENT_COLUMNS) and row[1] == dataset_id:
-                lines.setdefault(row[0], []).append((int(row[2]), [float(value) for value in row[3:15]]))
+    for row in placement_rows(source):
+        if len(row) == len(LINE_PLACEMENT_COLUMNS) and row[1] == dataset_id:
+            lines.setdefault(row[0], []).append((int(row[2]), [float(value) for value in row[3:15]]))
     result = []
     for line_id, segments in lines.items():
         places = [place for _index, place in sorted(segments)]
