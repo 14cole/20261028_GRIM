@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-242 | **GHOST 2-D** · GHOST 2-D: Automatic uses cubic elements for small bodies too | [`030e6faf`](https://github.com/14cole/20261028_GRIM/commit/030e6fafc63c1202700c7709beb0792a4d5927d0) | 2026-12-30 |
 | UPD-241 | **Plotting, ISAR** · The title of Waterfall's vertical cut is no longer cut off | [`fa3bf05b`](https://github.com/14cole/20261028_GRIM/commit/fa3bf05bf0dc9bffe7052b2e4c04532dc821399c) | 2026-12-29 |
 | UPD-239 | **Plotting, ISAR** · Waterfall averages over frequency in one step | [`86a88420`](https://github.com/14cole/20261028_GRIM/commit/86a884201a89e25cbbef3b55376a9099884b41f6) | 2026-12-29 |
 | UPD-238 | **Plotting, ISAR** · The status line says when a sweep was treated as rounded | [`3c0c7271`](https://github.com/14cole/20261028_GRIM/commit/3c0c727187793898c099d55c9109f9219156affa) | 2026-12-29 |

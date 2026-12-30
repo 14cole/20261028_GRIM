@@ -4,7 +4,7 @@
 
 ## What is asked
 
-Version: `fa3bf05bf0dc9bffe7052b2e4c04532dc821399c`, all 236 updates. The complete tests, the probes and random use of every update have run on GitHub's Windows machines, so none of that is needed. Only what a real PC adds:
+Version: `030e6fafc63c1202700c7709beb0792a4d5927d0`, all 237 updates. The complete tests, the probes and random use of every update have run on GitHub's Windows machines, so none of that is needed. Only what a real PC adds:
 
 1. **The update over the old test folder.** Copy the new version over the test folder of the last check, with its `.venv`, and delete nothing. Then start `Launch_GRIM.bat`, `tools\FREDDY\Launch_FREDDY_GUI.bat` and `tools\GHOST\Launch_GHOST_GUI.bat` as with a double-click. Expected: each window opens, all seven tabs of GRIM open, no error in the console.
 2. **The real PowerPoint.** Decks from the PPT tab with and without a template:
