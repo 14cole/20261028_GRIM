@@ -125,15 +125,54 @@ Two faults, both confirmed on `main` with [`slot_and_lip.py`](scripts/slot_and_l
 | | Finding | Judgment |
 |---|---|---|
 | [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209877609) | A ray that gets through a slot at one height counts as free at every greater height, so another frequency in the run changes the result | **A fault.** With a 2 mm slot 30 of 144 levels differ at 3.4 GHz, one by 7.2 dB, 60 dB below the peak. With each height looked at by itself, none. That is the remedy |
-| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209750764) | A layer thinner than the gaps between the places where GRIM looks for the other solid isn't found, and neither is a step just below the limit | **A fault.** A rim 7.4 mm above a layer 1 mm thick, at 2.8 GHz: it counts as an edge over all of its 130 mm, and not at all if the same body is one solid. 5 of 144 levels are more than 3 dB apart, half of them more than 0.8 dB. Remedy: a ray along the face, which finds the first skin exactly |
+| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209750764) | A layer thinner than the gaps between the places where GRIM looks for the other solid isn't found, and neither is a step just below the limit | **A fault.** A rim 7.4 mm above a layer 1 mm thick, at 2.8 GHz: it counts as an edge over all of its 130 mm, and not at all if the same body is one solid. 5 of 144 levels are more than 3 dB apart, half of them more than 0.8 dB. Remedy: rays along the face; one isn't enough, see R2 of the sixth review |
 | [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209775714) | A step 1 micrometer higher moves the return by 15 dB, and full wave by nothing | The price of a rule with a limit, as in R3 of the fourth review |
 | [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209826400) | On small bodies with fins, "Solve the round body with GHOST" brings 333 levels within 3 dB and takes 366 out | A limit of PO. About half of the looks miss 3 dB on such bodies |
 | [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209804463), [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209940423), [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209835058), [R8](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209994989) | Its own solver for thin fins on GHOST's round body | An experiment outside GRIM, nothing to take over now |
 
 **A third, tiny one, found while I checked UPD-257:** the partner of an edge across a step is the nearest one that the search has found. With a lower frequency in the run the search goes farther and can find a nearer one. At most 0.01 dB. It goes with the two faults.
 
+## The sixth review, R1 to R10 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213881194), on 596312f7, the PO Solver now in `main`)
+
+No new fault. **But R2 corrects a remedy of mine:** one ray along the face, my answer to R3 of the fifth review, isn't enough.
+
+| | Finding | Judgment |
+|---|---|---|
+| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213518448) | A ray right outside the face passes under a solid that stands off by less than the play GRIM allows. Of 212 contacts the search in `main` misses 187, such a ray 95, and a ray with a check of the gap along its way none | **Right.** I checked it on 480 random blocks with shelves of another solid beside a rim, see below. Passed on to the PO Solver session, which is building the search |
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213464959) | With another frequency in the run, a body with a slot gives another level, by up to 5.3 dB at 33 dB below the peak | The fault of R5 above on new bodies, with the same remedy: each height by itself. Between two heights it corrects a run with one frequency too, by less than 3 dB in its cases. Not repeated on these bodies |
+| [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213653329) | Turning body and radar together moves 41 of 840 levels by more than 3 dB, mirroring the body 12 | Sampling, not a fault, see below. All 31 wrong radii of its second review are right now |
+| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213504035), [R10](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213643193) | The updates that are now UPD-256 to 258 | As in my reviews of [UPD-256](../../../reviews/UPD-256/README.md), [257](../../../reviews/UPD-257/README.md) and [258](../../../reviews/UPD-258/README.md): the second reflection is right, the sum is no closer to full wave, a frequency no longer depends on the others, and the compiled part changes no level. Coated bodies gain less time from it |
+| [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213689767), [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213561715), [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213846449) | Its own solver, which couples thin fins with GHOST's round body | An experiment outside GRIM. It is within 0.5 dB of whole-body full wave on two bodies 240 mm long. On a rocket of 96 × 8 in it doesn't settle yet at 5 and 10 GHz |
+| [R8](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213776700) | Which of two fins, their tips 1 to 3 mm apart, returns more? PO alone is right in 66% of the looks, with the check box in 60% | A limit of PO. The levels differ by less than 0.5 dB there |
+| [R9](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213592720) | PO misses 3 dB in 2,887 of 5,768 looks at a measured metal almond | A limit of PO, half of the looks as on other bodies |
+
+**R2: how many of 480 random blocks get a wrong rim** ([`joint_search.py`](scripts/joint_search.py), three seeds, 120 blocks of each kind):
+
+| Beside the rim, another solid | `main` | One ray | Two rays | Codex's ray and strip |
+| --- | --- | --- | --- | --- |
+| touches the face | 28 | 0 | 0 | 0 |
+| stands off by less than the play | 31 | 86 | 0 | 0 |
+| the same, and a deeper one touches | 6 | 48 | 0 | 0 |
+| stands off by more than the play | 0 | 0 | 0 | 0 |
+
+The second ray runs as far off the face as the play reaches. Then the gap has to be measured right behind the place it hits. The play is a thousandth of the body's length, so this is about solids that almost touch.
+
+**R4: how far are GRIM's rays from much finer ones?** Case 1057 at 5 GHz (161° around, 13° up, VV) runs to the same level in all poses once the rays are finer: mirrored it is 5.50 dB lower as sampled now, and 0.05, 0.41 and 0.03 dB lower with 2, 4 and 8 times finer rays ([`turned_and_mirrored.py`](scripts/turned_and_mirrored.py)). To see how common this is, I compared fifteen of its finned bodies at 5 GHz (4,320 levels) and nine at 10 GHz (2,592) with six times finer rays ([`sampling.py`](scripts/sampling.py), all bounces, azimuth every 5°, elevation 0 and 20°). Share of the levels that are more than 3 dB off, by depth below the peak, and in brackets the median error:
+
+| | CPU time | 0 to 10 dB | 10 to 20 dB | 20 to 30 dB | 30 to 40 dB | 40 to 60 dB |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5 GHz, as in GRIM | 75 s | 0 (0.09 dB) | 0.5% (0.11) | 0.6% (0.29) | 4.6% (0.60) | 27.7% (1.65) |
+| bounced rays twice as fine | 144 s | 0 (0.06) | 0 (0.07) | 0.4% (0.21) | 2.0% (0.44) | 19.4% (1.42) |
+| all rays twice as fine | 175 s | 0 (0.05) | 0 (0.06) | 0.4% (0.15) | 1.8% (0.35) | 12.6% (0.99) |
+| 10 GHz, as in GRIM | 43 s | 0 (0.06) | 0 (0.12) | 1.2% (0.28) | 9.0% (0.76) | 33.3% (1.85) |
+| bounced rays twice as fine | 82 s | 0 (0.05) | 0 (0.11) | 0.4% (0.24) | 5.2% (0.63) | 26.6% (1.63) |
+| all rays twice as fine | 103 s | 0 (0.05) | 0 (0.07) | 0 (0.20) | 3.8% (0.48) | 20.0% (1.23) |
+
+Within 30 dB of the peak 0.6% of all levels are more than 3 dB off. Rays twice as fine double the run time and move weak levels only, so GRIM should stay as it is.
+
 ## Start
 
 `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore scripts/po_same.py CHECKOUT GHZ` (some minutes), `scripts/po_tubes.py CHECKOUT GHZ ELEVATION` (five minutes).
 `scripts/two_fins.py CHECKOUT GHZ ELEVATION [BEVEL_DEG]`, `scripts/smooth_same.py CHECKOUT SEED`, `scripts/two_wings.py CHECKOUT GHZ ELEVATION TWIST`, `scripts/one_or_many.py CHECKOUT [coated]`, `scripts/knots.py CHECKOUT`.
 `strip_ends.py CHECKOUT` needs the folder of [`lib.py`](../fourth_round/scripts/po/lib.py), the checkout and its `tools/GHOST` on `PYTHONPATH`.
+`scripts/joint_search.py CHECKOUT SEED COUNT [strip=FOLDER_OF_R2]`, `scripts/turned_and_mirrored.py CHECKOUT CODEX_R11 CASE GHZ [finer=K] [bounces=N,…]`, `scripts/sampling.py CHECKOUT CODEX_R11 OUT.npz GHZ CASE…` (background), `scripts/sampling.py show OUT.npz…`.
