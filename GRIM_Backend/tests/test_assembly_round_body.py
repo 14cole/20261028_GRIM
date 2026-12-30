@@ -244,6 +244,37 @@ class Finding(unittest.TestCase):
                     self.assertAlmostEqual(long(found), long(right), delta=2e-3)
                     np.testing.assert_array_equal(body.drawn, np.arange(len(mesh)))
 
+    def test_parts_that_are_drawn_too_long(self):
+        """The end of one lies inside of the other one, or the rear faces of both lie in one plane."""
+        tube, turn = [[0.0, 1.7], [0.1, 1.7], [0.1, 0.0], [0.0, 0.0]], lambda lean: np.tan(np.radians(lean))
+        cases = []
+        for lean, inside in ((60.0, 0.005), (60.0, 0.04), (45.0, 0.04)):
+            end = 1.7 - inside
+            cone = [[0.0, end + 0.1 / turn(lean)], [0.1, end], [0.0, end]]
+            cut = 0.1 - inside * turn(lean)
+            cases.append((f"nose cone of {lean:g} degrees, {1e3 * inside:g} mm", cone, [
+                cone[0], [cut, 1.7], *tube[1:]]))
+        for lean, inside in ((10.0, 0.012), (20.0, 0.012), (45.0, 0.005)):
+            long = 0.04 / turn(lean)
+            tail = [[0.0, inside], [0.1, inside], [0.06, inside - long], [0.0, inside - long]]
+            cases.append((f"boat tail of {lean:g} degrees, {1e3 * inside:g} mm", tail, [
+                *tube[:2], [0.1, 0.0], [0.1 - inside * turn(lean), 0.0], *tail[2:]]))
+        for lean in (20.0, 45.0):
+            for below in (0.0, 0.001):
+                flare = [[0.0, 0.2], [0.1, 0.2], [0.1 + (0.2 + below) * turn(lean), -below], [0.0, -below]]
+                cases.append((f"flare of {lean:g} degrees, {1e3 * below:g} mm longer", flare, [*tube[:2], *flare[1:]]))
+        for name, part, outline in cases:
+            for precision in (np.float64, np.float32):
+                with self.subTest(name, precision=precision.__name__):
+                    mesh = np.concatenate([round_mesh(tube, 72), round_mesh(part, 72)])
+                    body = find_round_body(mesh.astype(precision).astype(float))
+                    size = np.ptp(np.array(outline)[:, 1])
+                    found, right = body.outline / size, np.array(outline) / size
+                    for one, other in ((found, right), (right, found)):
+                        away, _ = round_body._nearest_piece(one, round_body._dotted(other, 0.01)[0])
+                        self.assertLess(away.max(), 3e-4)
+                    np.testing.assert_array_equal(body.drawn, np.arange(len(mesh)))
+
     def test_what_the_estimate_takes_out_is_what_ghost_adds(self):
         """A flat strip on the skin stays, and a skirt of one solid with its fins is not counted twice."""
         parts = [round_mesh([*OUTLINE[:13], [0.0, 0.15]], 48), round_mesh([[0.0, 0.15], *OUTLINE[12:]], 40)]
