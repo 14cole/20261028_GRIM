@@ -1,0 +1,26 @@
+{
+ "study": "tm",
+ "n": 64,
+ "seed": 81107,
+ "before": [
+  [
+   300.0,
+   0.36
+  ],
+  [
+   300.0,
+   0.38
+  ],
+  [
+   313.0,
+   0.38
+  ]
+ ],
+ "after": [
+  [
+   300.0,
+   0.36
+  ]
+ ],
+ "expected": "Verify results should clear, selection should be refused, or the requested design should be selected exactly. A different selection must not be indicated as successful."
+}
