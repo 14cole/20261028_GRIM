@@ -736,6 +736,8 @@ class _Tubes(NamedTuple):
     start: np.ndarray       # cross-section at the start
     focus: np.ndarray       # foci passed
     halvings: np.ndarray    # how often it may still be split
+    first: np.ndarray       # the frequencies that it counts for, from the lowest one: from this number
+    last: np.ndarray        # up to the one before this number
 
     def take(self, which):
         return _Tubes(*(part[which] for part in self))
@@ -771,7 +773,6 @@ class _Bounces:
     def __init__(self, shape, occluder, lift, limit, cancel_check=None):
         self.shape, self.occluder, self.lift, self.limit = shape, occluder, lift, limit
         self._skin_of = shape.skin
-        self.finest = 0.0                       # largest wavenumber of the run: how finely tubes are split
         rest = np.flatnonzero(~shape.free & (shape.area > 0.0))
         longest = max(shape.extent / _TUBES_ACROSS,
                       math.sqrt(4.0 * shape.area[rest].sum() / _MAX_TUBES))
@@ -821,20 +822,22 @@ class _Bounces:
     def field(self, look, k, vertical, horizontal, cancel_check, impedance=None):
         """(received V, H; sent V, H) field of one look for every wavenumber, how many bounces
         were followed, and twice the cross-section of what goes on after the last of them."""
-        field, most, left = np.zeros((len(k), 2, 2), complex), 1, 0.0
+        field, most, left = np.zeros((len(k), 2, 2), complex), 1, np.zeros(len(k))
         pieces = np.flatnonzero(self.shape.normals[self.owner] @ look > 1e-6)
         at_once = max(1, len(pieces) if impedance is None else _MAX_CARRIED // len(k))
         for at in range(0, len(pieces), at_once):
             count, rest = self._follow(field, pieces[at:at + at_once], look, k, vertical,
                                        horizontal, cancel_check, impedance)
             most, left = max(most, count), left + rest
-        return field, most, left
+        return field, most, left.max(initial=0.0)
 
     def _follow(self, field, pieces, look, k, vertical, horizontal, cancel_check, impedance):
         """Add what the tubes from these pieces return to ``field``.
 
-        Returns the most bounces of a tube, and twice the cross-section of those that go on.
+        Returns the most bounces of a tube, and twice the cross-section of those that go on, for every
+        wavenumber from the smallest one. Each is followed as if it were the only one.
         """
+        order, rising = np.argsort(k, kind="stable"), np.sort(k)
         corners, point, count = self.corners[pieces], self.middle[pieces], len(pieces)
         steps = corners[:, 1:] - corners[:, :1]
         sent = np.stack([vertical, horizontal])
@@ -843,7 +846,7 @@ class _Bounces:
             np.zeros_like(steps),
             np.broadcast_to(sent, (count, 2, 3) if impedance is None else (count, len(k), 2, 3)),
             -(point @ look), np.zeros(count), np.abs(self.spread[pieces] @ look), np.zeros(count),
-            np.full(count, _HALVINGS))
+            np.full(count, _HALVINGS), np.zeros(count, int), np.full(count, len(k)))
         for bounce in range(self.limit):
             landed, waiting = [], tubes
             while len(waiting.face):
@@ -853,22 +856,26 @@ class _Bounces:
                     lit = self._clear(waiting.point[source], waiting.face[source], look, cancel_check)
                     source, tubes, size, bend, fan = (
                         source[lit], tubes.take(lit), size[lit], bend[lit], fan[lit])
-                # A tube that lands on too much of a curve goes on as smaller ones.
-                split = ((bend * self.finest > _MAX_BEND) | (fan > _MAX_FAN)) & (tubes.halvings > 0)
-                seen = np.flatnonzero(~split & (self.shape.normals[tubes.face] @ look > 1e-6))
+                # Where a tube lands on too much of a curve for a frequency, smaller ones go on for that one.
+                small = np.searchsorted(rising, _MAX_BEND / np.maximum(bend, 1e-300), side="right")
+                small = np.where(tubes.halvings > 0, np.where(fan > _MAX_FAN, 0, small), len(k))
+                small = np.clip(small, tubes.first, tubes.last)
+                split, tubes = np.flatnonzero(small < tubes.last), tubes._replace(last=small)
+                seen = np.flatnonzero((small > tubes.first) & (self.shape.normals[tubes.face] @ look > 1e-6))
                 seen = seen[self._clear(tubes.point[seen], tubes.face[seen], look, cancel_check)]
                 if len(seen):
-                    self._radiate(field, look, k, sent, impedance,
+                    self._radiate(field, look, k, order, sent, impedance,
                                   tubes.take(seen), size[seen], cancel_check)
-                landed.append(tubes.take(~split))
-                waiting = waiting.take(source[split]).split()
+                landed.append(tubes.take(small > tubes.first))
+                waiting = waiting.take(source[split])._replace(first=small[split]).split()
                 if bounce > 0 and len(waiting.face):
                     waiting = self._put_back(waiting, cancel_check)
             tubes = _joined(landed) if landed else tubes
             if not len(tubes.face):
                 return bounce + 1, 0.0
         source = self._next(tubes, look, impedance, cancel_check)[0]
-        return self.limit + 1, float(tubes.start[source].sum())
+        on, off = (np.bincount(at[source], tubes.start[source], len(k) + 1) for at in (tubes.first, tubes.last))
+        return self.limit + 1, np.cumsum(on - off)[:-1]
 
     def _put_back(self, parts, cancel_check):
         """Parts of split tubes, each at the place where it lands itself.
@@ -945,7 +952,7 @@ class _Bounces:
         ), np.abs(c0 + reach * (c1 + reach * c2)), bend.max(axis=1), np.abs(
             np.einsum("nsj,nj->ns", turns, plane) / facing).max(axis=1)
 
-    def _radiate(self, field, look, k, receive, impedance, tubes, size, cancel_check):
+    def _radiate(self, field, look, k, order, receive, impedance, tubes, size, cancel_check):
         """Physical-optics field of the currents that the tubes excite where they land."""
         plane, ray, carried = self.shape.normals[tubes.face], tubes.ray, tubes.carried
         facing = np.einsum("ij,ij->i", ray, plane)
@@ -963,11 +970,12 @@ class _Bounces:
         slope = np.einsum("nsj,nj->ns", tubes.steps, look - ray)
         first = tubes.point @ look - tubes.path - slope.sum(axis=1) / 3.0
         ends = (first, first + slope[:, 0], first + slope[:, 1])
-        for column, wavenumber in enumerate(k):
+        for number, column in enumerate(order):
             _stop_if(cancel_check)
-            phase = _phase_integral(*(wavenumber * end for end in ends))
-            field[column] += -1j * wavenumber / (2.0 * math.pi) * np.einsum(
-                "nij,n->ij", weight[:, column if impedance is not None else 0], phase)
+            on = np.flatnonzero((tubes.first <= number) & (number < tubes.last))
+            phase = _phase_integral(*(k[column] * end[on] for end in ends))
+            field[column] += -1j * k[column] / (2.0 * math.pi) * np.einsum(
+                "nij,n->ij", weight[on, column if impedance is not None else 0], phase)
 
 
 def _roots_within(c0, c1, c2, limit):
@@ -1134,19 +1142,17 @@ class MeshBody:
             size *= max(1.02, math.sqrt(count / _MAX_TRACED))
 
     def fields(self, directions, frequencies_ghz, *, impedance=None, edges=None, cancel_check=None,
-               report=None, workers=None, looks_at_once=_LOOKS_PER_TASK, highest_ghz=None):
+               report=None, workers=None, looks_at_once=_LOOKS_PER_TASK):
         """Axis-frame (F_vv, F_hh, F_vh) as an array (look, frequency, 3).
 
         ``impedance`` is that of the coated skin at each frequency, over that of free space,
         or that of each coating, (coating, frequency). None is bare metal all over.
-        ``edges`` are those of ``edges_at`` for these frequencies, if they are known, and
-        ``highest_ghz`` is for some of the frequencies of a run: the highest of them all.
+        ``edges`` are those of ``edges_at`` for these frequencies, if they are known.
         """
         from ghost_backend.execution.options import fresh_cpu_budget
 
         looks, frequencies = np.asarray(directions, float), np.asarray(frequencies_ghz, float)
         k = 2.0 * math.pi * frequencies * 1e9 / C0
-        highest = frequencies.max() if highest_ghz is None else highest_ghz
         result = np.zeros((len(looks), len(k), 3), complex)
         self.most_bounces, self.left_over = np.ones(len(looks), int), np.zeros(len(looks))
         vertical, horizontal = _pol_unit_vectors(looks)
@@ -1161,7 +1167,7 @@ class MeshBody:
                     result[:, part] = self.fields(
                         looks, frequencies[part], impedance=coatings[:, part], cancel_check=cancel_check,
                         edges=edges._replace(rungs=edges.rungs[:, part]), workers=workers,
-                        looks_at_once=looks_at_once, highest_ghz=highest,
+                        looks_at_once=looks_at_once,
                         report=None if report is None else (
                             lambda done, total, before=number: report(before * total + done, len(parts) * total)))
                 return result
@@ -1172,8 +1178,6 @@ class MeshBody:
                 edges.angle[(edges.skins == (one, two)).all(axis=1)],
                 impedance[[one, two]], cancel_check)
                 for one, two in np.unique(edges.skins, axis=0).tolist() if one}
-        if self._bounces is not None:
-            self._bounces.finest = 2.0 * math.pi * highest * 1e9 / C0
         starts = range(0, len(looks), looks_at_once)
         kept = []
 
