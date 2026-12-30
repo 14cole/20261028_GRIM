@@ -15,12 +15,31 @@ def plane(name,f,n=80):
     other=-2j*np.array([coeff[:,0,0],-coeff[:,1,1]]).conj()
     print('plane peaks',np.max(abs(other),axis=1),'relative agreement',np.max(abs(ours-other),axis=1)/np.max(abs(other),axis=1),flush=True)
 def checkopen(name,f,q,l):
-    hh,vv=direct(name,f,q,l)
+    path=here/f'air_{name}_{f:g}_{q}.npy'
+    if '--stored' in sys.argv:
+        hh,vv=np.load(path)
+    else:
+        hh,vv=direct(name,f,q,l)
+        np.save(path,np.array([hh,vv]))
     # direct returns two rows of both channels in the order plain then open
-    np.save(here/f'air_{name}_{f:g}_{q}.npy',np.array([hh,vv]))
     method=load(name,f,160)
     print('air',name,f,q,score(method[1],vv-hh),'plain',score(method[2],hh),flush=True)
+def shallow():
+    geo=list(cases['C'])
+    kw=2*np.pi*3*geo[3]/299.792458
+    for n,r in [(80,.001),(160,.0001),(320,.00001)]:
+        geo[4]=geo[3]*r
+        q=levels[n][0]
+        hh=np.zeros((q,len(theta)+q),complex)
+        vv=np.zeros_like(hh)
+        hh[:,18]=2j*kw
+        vv[:,18]=2
+        x=match(geo,3,n,q,(hh,vv),1.)[:,18]
+        truth=np.array([1,-1])*4*kw**2*r
+        print('shallow rel',n,r,abs(x/truth-1),flush=True)
+    assert np.max(abs(x/truth-1))<.005
 def controls():
+    shallow()
     a=load('D',3,160)
     base=np.load(here.parents[1]/'plane/seam0.0005.npy')[-1]
     print('D prior air HH direct',score(a[1,:1,:19],base[:1]-base[1:]),flush=True)

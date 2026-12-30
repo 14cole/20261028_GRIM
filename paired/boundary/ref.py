@@ -44,13 +44,13 @@ def kernel(x,n,w,k):
     A[np.diag_indices_from(A)]-=lap+.5
     return A
 def P(x,k):return np.exp(1j*k*(x@look))
-def rectangles(W,H,mid,w,f,q,M,l):
+def rectangles(W,H,mid,w,f,q,M,l,edge_fraction=.30):
     # Double and single layer densities for plane waves + point aperture sources.
     a=W/2;b=H/2
     wave=299.792458/f
     k=2*np.pi/wave
     origin=np.array([mid,b])
-    radius=min(.23*wave,.36*H,.30*(a-abs(mid)))
+    radius=min(.23*wave,.36*H,edge_fraction*(a-abs(mid)))
     assert radius>2*w
     p=np.array([[a,b],[a,-b],[-a,-b],[-a,b],[a,b]])
     x,wt,n=grid(p,q,l,wave,origin,radius,M)
@@ -125,10 +125,10 @@ def match(geom,f,N,q,uv,eps=None):
     Wn=solve(np.eye(N+1)-(R+Av)*M,u0)*M[:,None]
     return np.array([-np.sum(q0*U,axis=0),np.sum(u0*Wn,axis=0)])
 levels={80:(8,16,7),160:(11,20,9),320:(13,26,11),640:(16,32,12)}
-def calc(name,f,N,geom=None):
+def calc(name,f,N,geom=None,edge_fraction=.30):
     geom=cases[name] if geom is None else geom
     q,M,l=levels[N]
-    u,v,plain=rectangles(*geom[:4],f,q,M,l)
+    u,v,plain=rectangles(*geom[:4],f,q,M,l,edge_fraction)
     return np.array([match(geom,f,N,q,(u,v),eps) for eps in [None,1.]]+[plain])
 def direct(name,f,q=11,l=9):
     W,H,mid,w,depth,*_=cases[name]
