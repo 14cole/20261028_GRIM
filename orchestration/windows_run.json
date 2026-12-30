@@ -12,7 +12,11 @@
   "scripts": [
     {
       "version": "UPD-264",
-      "script": "UPD-264/on_windows/air.py"
+      "script": "UPD-264/on_windows/air_2.py"
+    },
+    {
+      "version": "UPD-264",
+      "script": "UPD-264/on_windows/air_3.py"
     }
   ]
 }
