@@ -14,7 +14,7 @@ from . import status_colors
 from .folder_ui import PartFolderMixin
 from .model import (
     FEATURE_RECIPE_SUFFIX, SURFACE_MESH_SUFFIXES,
-    _path_key, _resolved_user_path, is_estimate, response_summary,
+    _path_key, _resolved_user_path, holds_samples, is_estimate, response_summary,
 )
 from .gaps import (
     as_sentence, frequencies_ghz, frequency_problem, is_ring_pair, made_from, response_traits, ring_problem,
@@ -971,8 +971,10 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
                 same = same and _same_file(self.surface_picker.path(), solved["mesh"])
                 self.surface_picker.set_path(solved["mesh"])
                 self._surface_path_changed()
-        if not same:        # the file records its axes, and earlier choices of looks may not fit
-            for control in (self.body_turn, *self.study_fields.values()):
+        if not same:                    # the file records its axes
+            self.body_turn.clear()
+        for key, control in self.study_fields.items():
+            if not (same and holds_samples(solved["response"], key.split("_")[1], control.text())):
                 control.clear()
         self.base_picker.set_path(solved["response"])
         self._base_path_changed()
