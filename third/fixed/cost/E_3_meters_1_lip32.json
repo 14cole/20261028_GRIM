@@ -1,0 +1,19 @@
+{
+ "tag": "E",
+ "f": 3.0,
+ "units": "meters",
+ "factor": 1,
+ "mode": "lip32",
+ "filled32": {
+  "n": 347,
+  "n_outer": 328,
+  "checked": false
+ },
+ "intact32": {
+  "n": 326,
+  "n_outer": 326,
+  "checked": false
+ },
+ "lip32_equal": false,
+ "status": "ok"
+}

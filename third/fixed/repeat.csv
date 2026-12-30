@@ -1,0 +1,13 @@
+case,GHz,unit,factor,method,pol,max_change_db,change_angle,max_error_db,misses
+A,3,meters,1,fixed,HH,0,0,0.208956081114,0
+A,3,meters,1,fixed,VV,0,0,0.000470220252647,0
+A,3,meters,1,lip32,HH,0,0,0.00466317969634,0
+A,3,meters,1,lip32,VV,0,0,0.000484383283403,0
+D,3.02,meters,1,fixed,HH,0,0,0.518858664718,0
+D,3.02,meters,1,fixed,VV,0,0,0.00626316480309,0
+D,3.02,meters,1,lip32,HH,0,0,0.00325128548368,0
+D,3.02,meters,1,lip32,VV,0,0,0.000344940443134,0
+E,3,meters,1,fixed,HH,0,0,2.58963559281,0
+E,3,meters,1,fixed,VV,0,0,0.00986774322582,0
+E,3,meters,1,lip32,HH,0,0,0.0212989780293,0
+E,3,meters,1,lip32,VV,0,0,0.00646503994666,0

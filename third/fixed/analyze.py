@@ -33,7 +33,7 @@ def record(path):
                     print('Unresolved',path,theta,p);continue
                 yield dict(case=t,GHz=f,pol=p,method=label,unit=m['units'],density=m['factor'],
                            panels_filled=m[a]['n'],panels_intact=m[c]['n'],equal=same,
-                           angle=theta,depth=-db(r[i,j]/pk),reference=abs(r[i,j]),observed=abs(z[i,j]),
+                           angle=theta,depth=max(0.,-db(r[i,j]/pk)),reference=abs(r[i,j]),observed=abs(z[i,j]),
                            db=delta[j],boundary_db=other[j],magnitude_pct=100*abs(abs(z[i,j])-abs(r[i,j]))/pk,
                            complex_pct=100*abs(z[i,j]-r[i,j])/pk,miss=abs(delta[j])>3,
                            disputed=(abs(delta[j])>3)!=(abs(other[j])>3))

@@ -14,7 +14,7 @@ def stats():
             a=get(i);b=get(j)
             diff=lines(i)^lines(j)
             def lip(e):
-                return min(abs(e[0]-corners[0]),abs(e[0]-corners[1]))
+                return max(min(abs(x-c) for c in corners) for x in (e[0],e[2]))
             max_sep=max((lip(p) for p in diff),default=0)
             unequal_away=sum(1 for p in diff if abs(p[1]-h/2)>1e-8 or abs(p[3]-h/2)>1e-8)
             rows.append(dict(case=t,GHz=f,method=mode,exact=np.array_equal(a,b),same_rounded=not diff,

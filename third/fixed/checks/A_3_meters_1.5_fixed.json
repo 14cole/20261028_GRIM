@@ -1,0 +1,19 @@
+{
+ "tag": "A",
+ "f": 3,
+ "units": "meters",
+ "factor": 1.5,
+ "mode": "fixed",
+ "filled": {
+  "n": 470,
+  "n_outer": 453,
+  "checked": false
+ },
+ "intact": {
+  "n": 449,
+  "n_outer": 449,
+  "checked": false
+ },
+ "fixed_equal": false,
+ "status": "ok"
+}

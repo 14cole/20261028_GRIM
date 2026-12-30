@@ -1,0 +1,19 @@
+{
+ "tag": "D",
+ "f": 3.02,
+ "units": "meters",
+ "factor": 1.5,
+ "mode": "fixed",
+ "filled": {
+  "n": 787,
+  "n_outer": 784,
+  "checked": false
+ },
+ "intact": {
+  "n": 784,
+  "n_outer": 784,
+  "checked": false
+ },
+ "fixed_equal": true,
+ "status": "ok"
+}
