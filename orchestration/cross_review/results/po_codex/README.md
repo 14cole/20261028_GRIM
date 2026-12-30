@@ -280,6 +280,8 @@ It costs most with steep cones: 60 degrees, 1 or 5 mm inside, 77% of the levels 
 
 **60 random rockets** of two to four solids that touch, have a gap, go into each other or sit a little sideways, 43,121 levels within 40 dB of the peak at 1 and 3 GHz: within 3 dB of the exact solution are 74.2% as one solid, and as several 73.6% with `main`, 73.7% with the trial below, 74.0% with this remedy added.
 
+**A steep cone that is cut off, with a blunter tip of its own on top**, has the same fault if the tip's base is a little wider or narrower than the cut. Cones of 35 to 60 degrees per side with tips of 60 to 80 degrees, the base 0.1 to 1 mm wider or narrower ([`blunt_tip.py`](../../../reviews/UPD-261/blunt_tip.py)), 45 joints: `main` loses the edge or half of it in 35, the session's commit `1790bfb6` in 25, and with the remedy below 4 are left. If both are equally wide, all are right. Blunt caps on a tube are right in every version.
+
 **The remedy tried** ([`into_trial.diff`](into_trial.diff), on top of `joints_trial.diff`): such a skin counts as going on only if no solid holds it there. The joint is then one whole edge at every depth from 0 to 40 mm, and flares keep none. It changes corners only. For the seam between two coatings see [UPD-235's page](../../../reviews/UPD-235/README.md#what-stays).
 
 **A nose cone or boat tail with a shoulder that plugs into a hollow tube**, the usual form in CAD, is right in `main`: 108 joints with walls of 1 to 10 mm, cones of 8 to 60 degrees, a loose or a tight fit and a gap of 0 or 1 mm all count the edge of the one solid ([`plugged_nose.py`](../../../reviews/UPD-261/plugged_nose.py)). Only with a gap of 1.7 mm do cones and tails of 45 degrees and more lose it, which is the fault above.
