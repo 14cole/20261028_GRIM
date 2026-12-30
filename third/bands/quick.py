@@ -28,3 +28,18 @@ if __name__=='__main__':
         i=row['index']
         print(f"{i:3}   {row['family']:7} {row['x']:.6f}   {str(row['delta']):8} {row['status']:12} "
               f"{row['error_dB']:+9.5f} {row['complex_pct']:9.5f}     {records[i-1]['rows']}  {records[i-1]['weights']}")
+    print('Changes above 0.10 dB or 1% of the reference peak')
+    for row in jumps:
+        if row['pol']=='VV' and (abs(row['jump_dB'])>.10 or row.get('jump_pct',0.)>1.):
+            print(row)
+    from pathlib import Path
+    import json
+    if Path('frozen.jsonl').exists():
+        for line in Path('frozen.jsonl').read_text().splitlines():
+            rec=json.loads(line)
+            for pol in ('HH','VV'):
+                level_error=rec[pol+'_level_residual_dB']
+                complex_error=rec[pol+'_complex_residual_pct']
+                print('Exact tie with weights',rec['weights'],pol,'vs live side, residual',
+                      level_error,'dB,',complex_error,'%')
+                assert abs(level_error)<.01 and complex_error<.1
