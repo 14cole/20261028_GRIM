@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from types import SimpleNamespace
+import contextlib
 import copy
 import json
 import re
@@ -138,7 +140,7 @@ class GridMetadataMixin:
     def _time_convention(self) -> str:
         """The ``time_convention``, or the one that another field names if it names none itself."""
         own = self._declared_scalar_metadata("time_convention")
-        if named_time_signs(own):
+        if named_time_signs(own) and not self._metadata_placeholder(own):
             return own
         signs = set().union(*(
             named_time_signs(value) for key in TIME_CONVENTION_KEYS
@@ -205,15 +207,19 @@ class GridMetadataMixin:
             )
         )
 
-    def _coherent_source_convention_values(self, key):
-        """Return explicit source declarations without promoting one-sided data."""
+    def _coherent_source_convention_values(self, key, *, placeholders=False):
+        """Return explicit source declarations without promoting one-sided data.
+
+        ``placeholders`` keeps texts with a word such as "unspecified". It can
+        stand for the phase center only, beside a time convention.
+        """
 
         values = []
         # Keep both declarations when units and extra contradict each other;
         # treating that case as missing would let confirmation hide a conflict.
         values.extend(
             value for value in self.inspect_scalar_metadata(key).declarations
-            if not self._metadata_placeholder(value)
+            if placeholders or not self._metadata_placeholder(value)
         )
         raw = (self.extra or {}).get("coherent_source_conventions_json")
         if raw is not None:
@@ -227,7 +233,7 @@ class GridMetadataMixin:
                         str(value).strip()
                         for value in stored
                         if str(value).strip()
-                        and not self._metadata_placeholder(value)
+                        and (placeholders or not self._metadata_placeholder(value))
                     )
             except (TypeError, ValueError, json.JSONDecodeError, AttributeError):
 
@@ -296,7 +302,7 @@ class GridMetadataMixin:
         for label, grid in zip(labels, inputs):
             values = set().union(*(
                 named_time_signs(value) for key in TIME_CONVENTION_KEYS
-                for value in grid._coherent_source_convention_values(key)
+                for value in grid._coherent_source_convention_values(key, placeholders=True)
             )) or {
                 self._canonical_time_convention(value)
                 for value in grid._coherent_source_convention_values("time_convention")
@@ -977,16 +983,20 @@ class GridMetadataMixin:
 
     @classmethod
     def _shared_range_law(cls, grids):
-        """The first input's range-phase declarations in ``extra`` if all inputs declare that law."""
+        """The first input's range-phase declarations in ``extra`` if all inputs declare that law.
+
+        A law that stands only in a text on something else, which the result may
+        not keep, gets the field of its own.
+        """
         from GRIM_Backend.datasets.phase_conventions import declared_range_phase_sign
-        if len(grids) > 1:
-            try:
-                signs = {declared_range_phase_sign(grid) for grid in grids}
-            except ValueError:
-                return {}
-            if len(signs) > 1 or None in signs:
-                return {}
-        return {key: copy.deepcopy(grids[0].extra[key]) for key in cls._RANGE_LAW_KEYS if key in grids[0].extra}
+        own = {key: copy.deepcopy(grids[0].extra[key]) for key in cls._RANGE_LAW_KEYS if key in grids[0].extra}
+        try:
+            signs = {declared_range_phase_sign(grid) for grid in grids}
+        except ValueError:
+            signs = {None}
+        if len(signs) > 1 or None in signs:
+            return own if len(grids) == 1 else {}
+        return own or {"range_phase_convention": f"S~exp({'-' if signs.pop() < 0 else '+'}j*2*k*R)"}
 
     def _response_independent_extra(self):
         """Preserve ancillary models for transforms; drop response-bound claims.
@@ -994,6 +1004,7 @@ class GridMetadataMixin:
         This is distinct from arithmetic's scalar-only policy. Both policies
         live here so new metadata types have one owner.
         """
+        from GRIM_Backend.datasets.phase_conventions import declared_range_phase_sign, declared_time_sign
         stale = {
             "amplitude_convention",
             "power_domain",
@@ -1020,6 +1031,14 @@ class GridMetadataMixin:
                 extra[key] = shared
             else:
                 extra[key] = copy.deepcopy(value)
+        # The dropped text can be the only one that names the time convention or the range law.
+        kept = SimpleNamespace(units=self.units, extra=extra)
+        with contextlib.suppress(ValueError):
+            if declared_time_sign(self) and not declared_time_sign(kept):
+                extra["time_convention"] = self._time_convention()
+        with contextlib.suppress(ValueError):
+            if declared_range_phase_sign(self) and not declared_range_phase_sign(kept):
+                extra.update(self._shared_range_law([self]))
         return extra
 
     def _safe_derived_scalar_extra(self, *, include_field_conventions=True):

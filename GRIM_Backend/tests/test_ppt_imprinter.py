@@ -8,20 +8,30 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from GRIM_Backend.reports.image_imprinter import ApplyOptions, PowerPointBridge, capture_profile_from_shape
 
+LOCK = "LockAspectRatio"
 FIELDS = ("Left", "Top", "Width", "Height", "CropLeft", "CropTop", "CropRight", "CropBottom")
 
 
 class Picture:
-    """A picture whose edges follow its crop. ``refuses`` holds what PowerPoint refuses to write or read."""
+    """A picture whose edges follow its crop.
+
+    ``refuses`` holds what PowerPoint refuses to write or read, ``once`` what it refuses the first time only,
+    and ``ignores`` what it doesn't write the first time, without an error.
+    """
 
     Type = 13
 
     def __init__(self, name, *place, refuses=()):
-        self.__dict__.update(zip(FIELDS, map(float, place)), Name=name, LockAspectRatio=-1, refuses=refuses, writes=[],
-                             PictureFormat=self, Parent=SimpleNamespace(SlideIndex=2, Parent=None))
+        self.__dict__.update(zip(FIELDS, map(float, place)), Name=name, LockAspectRatio=-1, refuses=refuses, once=[],
+                             ignores=[], writes=[], PictureFormat=self, Parent=SimpleNamespace(SlideIndex=2, Parent=None))
 
     def __setattr__(self, field, value):
         self.writes.append(field)
+        if (field, value) in self.ignores:
+            return self.ignores.remove((field, value))
+        if (field, value) in self.once:
+            self.once.remove((field, value))
+            raise RuntimeError(f"{field} refused.")
         if field in self.refuses or (field, value) in self.refuses:
             raise RuntimeError(f"{field} refused.")
         if field in ("Width", "Height") and self.LockAspectRatio:
@@ -36,12 +46,20 @@ class Picture:
         self.__dict__[field] = value
 
     def __getattribute__(self, field):
-        if field in FIELDS and "read " + field in self.__dict__["refuses"]:
-            raise RuntimeError(f"{field} can't be read.")
+        if field in (*FIELDS, "Type", "GroupItems"):
+            if "read " + field in self.refuses:
+                raise RuntimeError(f"{field} can't be read.")
+            if "read " + field in self.once:
+                self.once.remove("read " + field)
+                raise RuntimeError(f"{field} can't be read now.")
         return super().__getattribute__(field)
 
     def place(self):
         return [self.__dict__[field] for field in FIELDS] + [self.LockAspectRatio]
+
+
+def selection(*shapes):
+    return SimpleNamespace(Count=len(shapes), Item=lambda number: shapes[number - 1])
 
 
 SOURCE = (10, 20, 300, 200, 5, 6, 7, 8)
@@ -130,6 +148,62 @@ class ImprinterTests(unittest.TestCase):
                 self.assertEqual([picture.writes for picture in pictures], [[], [], []])
                 self.assertEqual(self.imprint(ApplyOptions(crop=False), *pictures), (3, 0))
                 self.assertEqual([picture.Left for picture in pictures], [10, 10, 10])
+
+    def test_a_refused_change_of_the_lock_is_not_called_imprinted(self):
+        """A locked aspect ratio gives the picture another width, and one left off changes the next resize."""
+        for options, value, silent in product((ApplyOptions(), ApplyOptions(crop=False)), (0, -1), (False, True)):
+            with self.subTest(options=options, value=value, silent=silent):
+                pictures = self.targets()
+                before = [picture.place() for picture in pictures]
+                (pictures[1].ignores if silent else pictures[1].once).append((LOCK, value))
+                with self.assertRaises(RuntimeError) as caught:
+                    self.imprint(options, *pictures)
+                reason = "'B' did not take its new size" if silent else f"{LOCK} refused"
+                self.assertEqual(str(caught.exception), f"PowerPoint rejected a formatting change: {reason}. "
+                                                        "All pictures are as they were.")
+                self.assertEqual([picture.place() for picture in pictures], before)
+
+    def test_a_lock_that_stays_off_is_named(self):
+        """PowerPoint takes it away from the first picture and never gives it back."""
+        pictures = self.targets()
+        pictures[0].__dict__["refuses"] = ((LOCK, -1),)
+        before = [picture.place() for picture in pictures]
+        with self.assertRaisesRegex(RuntimeError, r"could not be put back as they were: 'A' on slide 2\. Check them"):
+            self.imprint(ApplyOptions(), *pictures)
+        self.assertEqual([picture.place() for picture in pictures], [before[0][:-1] + [0], *before[1:]])
+
+    def test_an_open_lock_stays_open(self):
+        picture = self.targets()[0]
+        picture.__dict__[LOCK] = 0
+        self.assertEqual(self.imprint(ApplyOptions(), picture), (1, 0))
+        self.assertEqual(picture.place(), [*SOURCE, 0])
+        self.assertNotIn(LOCK, picture.writes)
+
+    def test_a_picture_whose_type_cannot_be_read_does_not_shift_the_others(self):
+        """The two captured pictures belong to the two selected ones, in their order."""
+        note = SimpleNamespace(Type=17, Name="Note")
+        for grouped, refused in product((False, True), ("Type", "GroupItems")):
+            if refused == "GroupItems" and not grouped:
+                continue
+            with self.subTest(grouped=grouped, refused=refused):
+                first, second = self.targets()[:2]
+                group = Picture("Group", *SOURCE)
+                group.__dict__.update(Type=6, GroupItems=selection(note, first))
+                self.bridge.get_selected_shapes = lambda: selection(*((group,) if grouped else (note, first)), second)
+                self.profiles = [capture_profile_from_shape(Picture(name, left, *SOURCE[1:]))
+                                 for name, left in (("P", 10), ("Q", 70))]
+                before = [first.place(), second.place()]
+                asked = group if refused == "GroupItems" else first
+                for action in (self.bridge.capture_selected,
+                               lambda: self.bridge.apply_to_selected(self.profiles, ApplyOptions())):
+                    asked.once.append("read " + refused)
+                    with self.assertRaises(RuntimeError) as caught:
+                        action()
+                    self.assertEqual(str(caught.exception), f"PowerPoint did not say whether {asked.Name!r} is or holds "
+                                     "a picture, so nothing was done. Try again, or select the pictures without it.")
+                    self.assertEqual([first.place(), second.place()], before)
+                self.assertEqual(self.bridge.apply_to_selected(self.profiles, ApplyOptions()), (2, 1))
+                self.assertEqual([first.Left, second.Left], [10, 70])
 
 
 if __name__ == "__main__":

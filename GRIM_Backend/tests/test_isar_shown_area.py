@@ -11,8 +11,9 @@ from PySide6.QtCore import Qt
 
 from GRIM_Backend.isar.geometry import angular_bands, aperture_bands, blank_unsupported
 from GRIM_Backend.isar.mask_geometry import load_mask, save_mask
-from GRIM_Backend.isar.support import (image_outline, is_supported, look_limits, sampling_limits,
+from GRIM_Backend.isar.support import (image_outline, is_supported, look_limits, sampling_limits, spacing_weights,
                                        supported_half_extents, without_rounding)
+from GRIM_Backend.plotting.modes import isar_mode
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.scripting.plotting import plot_datasets
 from GRIM_Backend.plotting.spaced_ticks import space_ticks
@@ -239,6 +240,30 @@ class SupportedArea(unittest.TestCase):
         # What is missing here and there changes nothing.
         measured = np.random.default_rng(6).random((len(SWEEP), len(BAND))) > 0.05
         np.testing.assert_allclose(sampling_limits(SWEEP, BAND, measured=measured), everywhere, rtol=1e-6)
+
+    def test_missing_samples_do_not_hide_the_coarse_looks_of_a_joined_file(self):
+        """With every look unlike the others, all counted with the frequency step that they have together."""
+        rng = np.random.default_rng(8)
+        band, looks = 9.0e9 + 5.0e6 * np.arange(300), np.linspace(-20.0, 20.0, 80)
+        every_third, half = np.arange(300) % 3 == 0, np.arange(300) < 150
+        for name, coarse in (("whole band", every_third), ("upper half", half | every_third)):
+            for share in (0.0, 0.002, 0.03, 0.1):
+                measured = np.where(looks[:, None] > 5.0, coarse, True) & (rng.random((80, 300)) >= share)
+                with self.subTest(name, missing=share):
+                    supported = look_limits(looks, band, measured=measured)[0][1]
+                    expected = np.where(looks > 5.0, 1.0, 3.0) * C0 / (4.0 * 1.5e7)
+                    np.testing.assert_allclose(supported, expected, rtol=0.03)
+
+    def test_missing_samples_do_not_change_the_weights_of_a_joined_file(self):
+        """Seen by frequency, the parts differ in only 20 of 121 looks."""
+        looks, band = np.r_[np.linspace(-12.0, 0.0, 101), np.linspace(0.6, 12.0, 20)], np.linspace(8.0e9, 12.0e9, 121)
+        whole = (looks <= 0.0)[:, None] | (np.arange(121) % 4 == 0)
+        expected = spacing_weights(looks, band, whole)(slice(None))
+        for seed in range(10):
+            with self.subTest(seed=seed):
+                measured = whole & (np.random.default_rng(seed).random(whole.shape) >= 0.03)
+                ratio = (spacing_weights(looks, band, measured)(slice(None)) / expected)[measured]
+                np.testing.assert_allclose(ratio, np.median(ratio), rtol=0.01)
 
     def test_nothing_false_is_shown_where_a_part_of_the_sweep_is_coarse(self):
         """A coarse part repeats a target. Within the stated limits, no picture shows that."""
@@ -481,6 +506,19 @@ class ShownArea(WindowTestCase):
                     self.assertEqual(said, expected)
                     if expected and button != "az_vs_range":
                         self.assertTrue(message.startswith(f"Accuracy notes: {expected[0]}"), message)
+
+    def test_the_chosen_memory_limit_holds_for_every_step_of_a_composite(self):
+        """The size of the image was planned with another limit, 2 GiB."""
+        self.set_auto_plot(False)
+        self.add(dataset(np.linspace(-10.0, 10.0, 101), WIDE_BAND, POINT), "data")
+        self.select(0)
+        for listing in (self.window.list_az, self.window.list_freq, self.window.list_pol, self.window.list_elev):
+            listing.selectAll()
+        self.window.isar_advanced.memory_auto.setChecked(False)
+        self.window.isar_advanced.memory_limit.setValue(1024)
+        with patch.object(isar_mode, "_ISAR_WORKING_SET_LIMIT", 1):
+            self.draw("isar_composite", "auto")
+        self.assertIn("(Backprojection)", self.window.status.currentMessage())
 
     def test_a_full_circle_has_no_blank_corners(self):
         mesh = self.plot(np.arange(0.0, 360.0, 1.0), reconstruction="auto")

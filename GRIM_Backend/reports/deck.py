@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import weakref
 from dataclasses import dataclass, replace
+from pathlib import Path
 
 from GRIM_Backend.reports.report import (
     PresentationPlan, combine_plans, plan_figure_slide, prefix_plot_ids,
@@ -36,7 +37,7 @@ class ReportDeckMixin:
         from PySide6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QMenu, QPushButton, QVBoxLayout
         self._deck = {}
         self._next_deck_key = 1
-        self._exported_deck = ()        # The keys of the sections in the last exported deck, in its order.
+        self._exported_decks = {}       # The keys of the sections in each exported file or folder, in its order.
         self._preview_is_deck = False
         group = QGroupBox('4  Deck with several plot types')
         body = QVBoxLayout(group)
@@ -102,19 +103,18 @@ class ReportDeckMixin:
         return tuple(section.key for section in self.deck_sections())
 
     def has_unexported_deck(self):
-        """Whether the deck holds slides, but not as they were exported last.
+        """Whether the deck holds slides, but no export holds them as they are now.
 
-        Changed datasets don't count: the slides stay as they are, so another
-        export would write the same.
+        A later export can have replaced the file with the deck. Changed
+        datasets don't count: the slides stay as they are, so another export
+        would write the same.
         """
         keys = self._deck_keys()
-        return bool(keys) and keys != self._exported_deck
+        return bool(keys) and keys not in self._exported_decks.values()
 
-    def _remember_exported_deck(self):
+    def _remember_export(self, path):
         """Called while the worker of a successful export is still there."""
-        deck = getattr(self._worker, 'deck', None)
-        if deck is not None:
-            self._exported_deck = deck
+        self._exported_decks[Path(path).expanduser().resolve()] = getattr(self._worker, 'deck', None) or ()
 
     def request_close(self, parent=None):
         """Ask what to do with a deck that isn't exported. Return whether GRIM may close."""
@@ -131,22 +131,25 @@ class ReportDeckMixin:
         question.setDefaultButton(export)
         question.exec()
         answer = question.clickedButton()
-        return answer == close or answer == export and self._export_deck_and_wait()
+        return answer == close or answer == export and self._export_deck_and_wait(parent)
 
     def _describe_unexported_deck(self):
         slides = {section.key: len(section.plan.slides) for section in self.deck_sections()}
-        count, new = sum(slides.values()), sum(slides[key] for key in slides.keys() - set(self._exported_deck))
-        have = 'has' if new == 1 else 'have'
+        exported = set().union(*self._exported_decks.values())
+        count, new = sum(slides.values()), sum(slides[key] for key in slides.keys() - exported)
+        missing = f'{"is" if new == 1 else "are"} not in any exported file.'
         if new == count:
-            return f'The PPT deck holds {count} slide{"s" if count > 1 else ""} that {have} not been exported.'
+            return f'The PPT deck holds {count} slide{"s" if count > 1 else ""} that {missing}'
         if new:
-            return f'{new} of the {count} slides in the PPT deck {have} not been exported.'
+            return f'{new} of the {count} slides in the PPT deck {missing}'
         return f'The PPT deck with {count} slide{"s" if count > 1 else ""} has changed since it was exported.'
 
-    def _export_deck_and_wait(self):
-        """Export the deck to PowerPoint. Return whether it was saved and nothing in it needs another look."""
-        from PySide6.QtCore import QCoreApplication, QEventLoop, Qt
-        from PySide6.QtGui import QGuiApplication
+    def _export_deck_and_wait(self, parent=None):
+        """Export the deck to PowerPoint. Return whether it was saved and nothing in it needs another look.
+
+        PowerPoint may never answer. GRIM can then be used again while the export goes on.
+        """
+        from PySide6.QtWidgets import QMessageBox
         if not (self._preview_is_deck or self.preview_deck()):
             return False
         if not self.output_edit.text().strip():
@@ -154,16 +157,17 @@ class ReportDeckMixin:
         if not self.export_report():
             return False
         worker = self._worker
-        QGuiApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
-        try:
-            while self.job_is_running():
-                QCoreApplication.processEvents(
-                    QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents
-                    | QEventLoop.ProcessEventsFlag.WaitForMoreEvents)
-        finally:
-            QGuiApplication.restoreOverrideCursor()
+        waiting = QMessageBox(parent or self)
+        waiting.setWindowTitle('Exporting PPT Deck')
+        waiting.setText('The PPT deck is being exported. GRIM closes after that.')
+        waiting.addButton('Keep GRIM open', QMessageBox.ButtonRole.RejectRole)
+        # The tab has cleared the job when this arrives: it was connected first.
+        self._thread.finished.connect(waiting.accept)
+        waiting.exec()
+        stay = waiting.clickedButton() is not None
+        waiting.deleteLater()
         # A warning about the report, such as a title past its box, can only be acted on with the deck.
-        return not self.has_unexported_deck() and not worker.notes
+        return not stay and not self.has_unexported_deck() and not worker.notes
 
     def add_plots_to_deck(self):
         """Keep the reviewed plots, building them first when needed."""
