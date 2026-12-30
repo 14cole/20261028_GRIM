@@ -3942,7 +3942,7 @@
       "title": "PO Solver: \"Solve the round body with GHOST\" takes solids that go into each other",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "c326435c3d41c6e1ce6e2dced089a66912875768",
-      "state": "In review",
+      "state": "Approved",
       "next": "Right in every check so far: all 185 bodies drawn through each other are found, and 198 of 200 random rockets. Next: the wide checks and the complete runs.",
       "comment": 8230537153,
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
