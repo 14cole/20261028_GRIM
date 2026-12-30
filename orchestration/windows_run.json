@@ -2,7 +2,12 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-264+UPD-264/light_skins.diff",
+        "version": "main+UPD-264/same_faces.diff",
+        "part": "tests",
+        "only": "test_bor_fastener,test_gui_fastener"
+      },
+      {
+        "version": "main+UPD-264/light_skins.diff",
         "part": "tests",
         "only": "test_bor_fastener,test_gui_fastener"
       }
@@ -17,12 +22,32 @@
   },
   "scripts": [
     {
-      "version": "UPD-264+UPD-264/light_skins.diff",
+      "version": "main+UPD-264/same_faces.diff",
+      "script": "UPD-264/on_windows/trial_2.py"
+    },
+    {
+      "version": "main+UPD-264/same_faces.diff",
       "script": "UPD-264/on_windows/trial_4.py"
     },
     {
-      "version": "UPD-264+UPD-264/light_skins.diff",
+      "version": "main+UPD-264/same_faces.diff",
       "script": "UPD-264/on_windows/trial_5.py"
+    },
+    {
+      "version": "main+UPD-264/same_faces.diff",
+      "script": "UPD-264/on_windows/foam_over_ram.py"
+    },
+    {
+      "version": "main+UPD-264/same_faces_10.diff",
+      "script": "UPD-264/on_windows/trial_4.py"
+    },
+    {
+      "version": "main+UPD-264/same_faces_10.diff",
+      "script": "UPD-264/on_windows/trial_5.py"
+    },
+    {
+      "version": "main+UPD-264/light_skins.diff",
+      "script": "UPD-264/on_windows/foam_over_ram.py"
     }
   ]
 }
