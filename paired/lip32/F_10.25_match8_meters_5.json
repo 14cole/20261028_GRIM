@@ -1,0 +1,57 @@
+{
+  "tag": "F",
+  "f": 10.25,
+  "mode": "match",
+  "cap": 8,
+  "unit": "meters",
+  "step": 5.0,
+  "fill": {
+    "ref": 694,
+    "panels": 136,
+    "factor": 8.0,
+    "degrees": [
+      2,
+      3
+    ],
+    "cond": 34110.88829223622,
+    "cert": true,
+    "change": 0.05075212333268686,
+    "used": true,
+    "backend": "dense",
+    "outside": 126,
+    "candidate": true,
+    "seconds": 11.315663640999446
+  },
+  "match": {
+    "ref": 329,
+    "panels": 126,
+    "factor": 8.0,
+    "degrees": [
+      2,
+      3
+    ],
+    "cond": 458.0193379709652,
+    "cert": true,
+    "change": 0.005169429950826476,
+    "used": true,
+    "backend": "dense",
+    "outside": 126,
+    "candidate": true,
+    "seconds": 6.411656399000094,
+    "equal": true,
+    "signal_check": true,
+    "delta_checks": [
+      [
+        0.003985300243557316,
+        0.0004157126123416654
+      ],
+      [
+        0.010497182844303548,
+        0.007465719518800839
+      ]
+    ]
+  },
+  "status": "complete",
+  "elapsed": 17.76940918499986,
+  "peak_mib": 184.90234375
+}

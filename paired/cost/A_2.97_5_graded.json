@@ -1,0 +1,17 @@
+{
+  "tag": "A",
+  "f": 2.97,
+  "step": 5.0,
+  "mode": "graded",
+  "caps": [
+    8
+  ],
+  "seconds": 1.8147182009997778,
+  "process_s": 1.7873612719999998,
+  "peak_mib": 131.375,
+  "status": "complete",
+  "ok": true,
+  "fill": 134,
+  "intact": 119,
+  "wall_s": 2.613810151000507
+}

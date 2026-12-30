@@ -1,0 +1,17 @@
+{
+  "tag": "B",
+  "f": 2.0,
+  "step": 5.0,
+  "mode": "base",
+  "caps": [
+    8
+  ],
+  "seconds": 1.6937633719999212,
+  "process_s": 1.690516332,
+  "peak_mib": 143.24609375,
+  "status": "complete",
+  "ok": false,
+  "fill": 162,
+  "intact": 91,
+  "wall_s": 2.6761095749998276
+}

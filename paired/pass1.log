@@ -1,0 +1,31 @@
+A_2.95_study8_meters_5 complete 94.13 [('fill', 506, 538, None), ('base', 284, 308, False), ('match', 284, 525, True)]
+A_2.975_study8_meters_5 complete 35.89 [('fill', 512, 105, None), ('base', 287, 311, False), ('match', 287, 102, False)]
+A_2.975_match4_meters_5 complete 24.74 [('fill', 512, 164, None), ('match', 287, 157, False)]
+A_2.975_match2_meters_5 complete 24.06 [('fill', 512, 290, None), ('match', 287, 281, False)]
+A_2.975_match1_meters_5 complete 9.83 [('fill', 512, 544, None), ('match', 287, 531, True)]
+A_3.05_study8_meters_5 complete 2.87 [('fill', 524, 105, None), ('base', 295, 319, False), ('match', 295, 102, False)]
+A_3.05_match4_meters_5 complete 2.1 [('fill', 524, 167, None), ('match', 295, 160, False)]
+A_3.05_match2_meters_5 complete 4.11 [('fill', 524, 296, None), ('match', 295, 287, False)]
+A_3.05_match1_meters_5 complete 17.62 [('fill', 524, 556, None), ('match', 295, 543, True)]
+B_1_study8_meters_5 complete 10.66 [('fill', 68, 100, None), ('base', 36, 60, False), ('match', 36, 89, True)]
+B_1.93_study8_meters_5 complete 11.87 [('fill', 124, 156, None), ('base', 67, 91, False), ('match', 67, 141, True)]
+B_3_study8_meters_5 complete 15.87 [('fill', 192, 224, None), ('base', 100, 124, False), ('match', 100, 203, True)]
+Traceback (most recent call last):
+  File "/workspace/ghost-next/bench/paired/pair.py", line 157, in execute
+    if matched and fill.master is None:raise Unmatched('filled h retry or fallback')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pair.Unmatched: filled h retry or fallback
+C_2.5_study8_meters_5 refusal 20.13 [('fill', 521, 136, None), ('base', 240, 264, False)] filled h retry or fallback
+C_2.5_match4_meters_5 complete 26.24 [('fill', 521, 166, None), ('match', 240, 157, True)]
+D_2.98_study8_meters_5 complete 23.15 [('fill', 895, 159, None), ('base', 507, 531, False), ('match', 507, 156, False)]
+D_2.98_match4_meters_5 complete 3.2 [('fill', 895, 254, None), ('match', 507, 251, False)]
+D_2.98_match2_meters_5 complete 8.16 [('fill', 895, 476, None), ('match', 507, 473, False)]
+D_2.98_match1_meters_5 complete 52.88 [('fill', 895, 921, None), ('match', 507, 918, False)]
+D_3.02_study8_meters_5 complete 2.26 [('fill', 904, 162, None), ('base', 514, 92, False), ('match', 514, 159, False)]
+D_3.02_match4_meters_5 complete 2.84 [('fill', 904, 257, None), ('match', 514, 254, False)]
+D_3.02_match2_meters_5 complete 6.35 [('fill', 904, 480, None), ('match', 514, 477, False)]
+D_3.02_match1_meters_5 complete 38.06 [('fill', 904, 930, None), ('match', 514, 927, False)]
+E_3_study8_meters_5 complete 26.45 [('fill', 512, 105, None), ('base', 289, 313, False), ('match', 289, 102, False)]
+E_3_match4_meters_5 complete 1.85 [('fill', 512, 158, None), ('match', 289, 155, False)]
+E_3_match2_meters_5 complete 3.13 [('fill', 512, 290, None), ('match', 289, 283, False)]
+E_3_match1_meters_5 complete 48.58 [('fill', 512, 544, None), ('match', 289, 535, False)]

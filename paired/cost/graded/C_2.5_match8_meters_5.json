@@ -1,0 +1,30 @@
+{
+  "tag": "C",
+  "f": 2.5,
+  "mode": "match",
+  "cap": 8,
+  "unit": "meters",
+  "step": 5.0,
+  "fill": {
+    "ref": 521,
+    "panels": 162,
+    "factor": 8.0,
+    "degrees": [
+      2,
+      3,
+      3
+    ],
+    "cond": 57654.9163357592,
+    "cert": true,
+    "change": 0.017636244144301205,
+    "used": true,
+    "backend": "dense",
+    "outside": 149,
+    "candidate": false,
+    "seconds": 1.724745031000566
+  },
+  "status": "refusal",
+  "reason": "filled h retry or fallback",
+  "elapsed": 1.7274461010001687,
+  "peak_mib": 144.96484375
+}

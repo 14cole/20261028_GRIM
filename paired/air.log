@@ -1,0 +1,25 @@
+A_3_match8_meters_5 complete 14.8 [('fill', 516, 134, None), ('match', 294, 134, True)]
+diagnostic A 3 [('HH', True, 37, np.float64(0.0054)), ('VV', True, 37, np.float64(-0.0061))]
+B_1_match8_meters_5 complete 1.66 [('fill', 68, 119, None), ('match', 41, 119, False)]
+diagnostic B 1 [('HH', False, 37, np.float64(0.0054)), ('VV', False, 37, np.float64(0.0022))]
+B_1.85_match8_meters_5 complete 2.07 [('fill', 119, 166, None), ('match', 70, 166, True)]
+diagnostic B 1.85 [('HH', True, 37, np.float64(0.0046)), ('VV', True, 37, np.float64(-0.0001))]
+B_1.93_match8_meters_5 complete 2.44 [('fill', 124, 171, None), ('match', 74, 171, True)]
+diagnostic B 1.93 [('HH', True, 37, np.float64(0.0045)), ('VV', True, 37, np.float64(0.0001))]
+B_2_match8_meters_5 complete 2.18 [('fill', 130, 177, None), ('match', 74, 177, True)]
+diagnostic B 2 [('HH', True, 37, np.float64(0.005)), ('VV', True, 37, np.float64(0.0))]
+C_2.5_match4_meters_5 complete 2.77 [('fill', 521, 181, None), ('match', 247, 181, True)]
+diagnostic C 2.5 [('HH', True, 37, np.float64(0.003)), ('VV', True, 37, np.float64(0.0001))]
+D_3_match8_meters_5 complete 2.46 [('fill', 899, 187, None), ('match', 514, 187, False)]
+diagnostic D 3 [('HH', False, 37, np.float64(-0.0172)), ('VV', False, 37, np.float64(-0.0183))]
+E_3_match8_meters_5 complete 1.84 [('fill', 512, 140, None), ('match', 292, 140, True)]
+diagnostic E 3 [('HH', True, 37, np.float64(-4.2014))]
+E_3_match8_inches_5 complete 2.52 [('fill', 512, 140, None), ('match', 292, 140, True)]
+Traceback (most recent call last):
+  File "/workspace/ghost-next/bench/paired/pair.py", line 157, in execute
+    if matched and fill.master is None:raise Unmatched('filled h retry or fallback')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pair.Unmatched: filled h retry or fallback
+E_3_match8_meters_5 refusal 17.23 [('fill', 512, 826, None)] filled h retry or fallback
+F_10_match8_meters_5 complete 7.37 [('fill', 678, 134, None), ('match', 327, 134, True)]
+diagnostic F 10 [('HH', True, 37, np.float64(0.0003)), ('VV', True, 37, np.float64(-0.0031))]

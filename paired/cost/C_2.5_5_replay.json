@@ -1,0 +1,17 @@
+{
+  "tag": "C",
+  "f": 2.5,
+  "step": 5.0,
+  "mode": "replay",
+  "caps": [
+    8
+  ],
+  "seconds": 1.7370253560002311,
+  "process_s": 1.719942613,
+  "peak_mib": 133.6484375,
+  "status": "refusal",
+  "ok": null,
+  "fill": 136,
+  "intact": null,
+  "wall_s": 2.6699420219993044
+}

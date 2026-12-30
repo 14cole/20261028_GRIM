@@ -1,0 +1,28 @@
+D_3_match8_meters_5 complete 2.51 [('fill', 899, 187, None), ('match', 511, 176, True)]
+E_3_match8_meters_5 complete 1.48 [('fill', 512, 140, None), ('match', 289, 123, True)]
+Traceback (most recent call last):
+  File "/workspace/ghost-next/bench/paired/pair.py", line 157, in execute
+    if matched and fill.master is None:raise Unmatched('filled h retry or fallback')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pair.Unmatched: filled h retry or fallback
+C_2.5_match8_meters_5 refusal 1.39 [('fill', 521, 162, None)] filled h retry or fallback
+C_2.5_match4_meters_5 complete 1.65 [('fill', 521, 181, None), ('match', 240, 168, True)]
+A_2.97_match8_meters_5 complete 1.72 [('fill', 512, 134, None), ('match', 285, 119, True)]
+A_2.975_match8_meters_5 complete 1.46 [('fill', 512, 134, None), ('match', 287, 119, True)]
+A_3.05_match8_meters_5 complete 1.49 [('fill', 524, 134, None), ('match', 295, 119, True)]
+A_3.5_match8_meters_5 complete 1.79 [('fill', 603, 134, None), ('match', 337, 119, False)]
+A_3.5_match4_meters_5 complete 2.01 [('fill', 603, 206, None), ('match', 337, 191, True)]
+C_3_match8_meters_5 complete 1.18 [('fill', 625, 129, None), ('match', 289, 118, False)]
+C_3_match4_meters_5 complete 2.34 [('fill', 625, 207, None), ('match', 289, 194, True)]
+E_3.05_match8_meters_5 complete 1.94 [('fill', 520, 141, None), ('match', 295, 124, True)]
+D_2.98_match8_meters_5 complete 2.79 [('fill', 895, 184, None), ('match', 507, 173, True)]
+D_3.02_match8_meters_5 complete 3.38 [('fill', 904, 187, None), ('match', 514, 176, True)]
+A_2.9_match8_meters_5 complete 10.41 [('fill', 500, 549, None), ('match', 280, 530, True)]
+A_2.95_match8_meters_5 complete 10.82 [('fill', 506, 555, None), ('match', 284, 536, True)]
+B_1_match8_meters_5 complete 1.51 [('fill', 68, 119, None), ('match', 36, 102, True)]
+B_1.85_match8_meters_5 complete 2.0 [('fill', 119, 166, None), ('match', 63, 147, True)]
+B_1.93_match8_meters_5 complete 1.89 [('fill', 124, 171, None), ('match', 67, 152, True)]
+B_2_match8_meters_5 complete 2.19 [('fill', 130, 177, None), ('match', 67, 156, True)]
+B_3_match8_meters_5 complete 2.9 [('fill', 192, 239, None), ('match', 100, 214, True)]
+C_2.4_match8_meters_5 complete 10.97 [('fill', 499, 542, None), ('match', 233, 525, True)]
+E_2.95_match8_meters_5 complete 51.4 [('fill', 503, 558, None), ('match', 284, 541, True)]

@@ -1,6 +1,6 @@
 # Independent finite-panel spectral element calculation
 
-The largest disagreement with the independent [boundary calculation](../boundary/README.md) on **filled recess minus intact panel** was 0.02023 dB HH and 0.00676 dB VV over 21 case-frequency pairs at 37 looks each. Both maxima came from the deliberately narrow 0.1 mm slot E. At the half-degree spacing for A at 3 GHz the largest differences were 0.00340 and 0.000472 dB. All differential samples passed the declared reference screens. These numbers describe agreement between independent references. They do not bound absolute error or measure GHOST.
+The initial comparison used 160 or 320 aperture modes as they became available. The [final comparison](../references.csv) uses 320 for every case and reaches 0.02042 dB in HH. The largest initial disagreement with the independent [boundary calculation](../boundary/README.md) on **filled recess minus intact panel** was 0.02023 dB HH and 0.00676 dB VV over 21 case-frequency pairs at 37 looks each. Both maxima came from the deliberately narrow 0.1 mm slot E. At the half-degree spacing for A at 3 GHz the largest differences were 0.00340 and 0.000472 dB. All differential samples passed the declared reference screens. These numbers describe agreement between independent references. They do not bound absolute error or measure GHOST.
 
 ## Reading and rerunning the calculation
 

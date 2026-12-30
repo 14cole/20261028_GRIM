@@ -2,6 +2,8 @@
 
 These experiments use only GRIM commit `fa05ec33a64eaa92e19c48f14e9de294d378a9a5` and its requirements. The branch starts from an empty Git repository. It contains independent calculations, checks and experimental drivers only. The production checkout was left untouched. The [per-item reviews](https://github.com/14cole/20261028_GRIM/issues/81) record measured results and exclusions. The estimates below are empirical.
 
+**Follow-up on the 512-panel switch.** [Common meshes for filled seams](paired/README.md) includes an executable prototype, two independent field calculations, a separate X-band sweep, both polarizations and complete pair timings. Matching alone still missed HH by 5.73 dB. With finer panels at both lips and checks on the difference, all 34 sampled pairs met 3 dB for the filled seam minus intact skin.
+
 ## What to try first
 
 1. Compare related drawings on a common exterior mesh. A 0.5 mm notch took a case from 511 to 513 reference panels. Both whole results were within 0.00062 dB of the independent answers, yet subtracting the certified results missed by 17.12 dB at 15°. Keeping both reference meshes reduced the worst error within 30 dB of the difference peak to 0.76 dB. The slotted mesh grew from 91 to 537 panels.

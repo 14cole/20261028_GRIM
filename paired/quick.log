@@ -1,0 +1,40 @@
+A 2.95 GHz HH 90 deg, reference 0.00060895594, depth 0.0000 dB
+  Automatic    0.00060863469, -0.00458 dB, 0.052755% of peak
+  Replay       0.00061018134, +0.01746 dB, 0.201230% of peak
+  Graded       0.00060916314, +0.00295 dB, 0.034025% of peak
+A 2.97 GHz HH 90 deg, reference 0.00061724685, depth 0.0000 dB
+  Automatic    0.00094112716, +3.66379 dB, 52.471764% of peak
+  Replay       0.00092697141, +3.53215 dB, 50.178395% of peak
+  Graded       0.00061750149, +0.00358 dB, 0.041254% of peak
+A 3 GHz HH 90 deg, reference 0.00062977415, depth 0.0000 dB
+  Automatic    0.00096009197, +3.66256 dB, 52.450203% of peak
+  Replay       0.00094578941, +3.53219 dB, 50.179142% of peak
+  Graded       0.00063003147, +0.00355 dB, 0.040860% of peak
+E 3 GHz HH 180 deg, reference 1.8861693e-07, depth 42.4932 dB
+  Automatic    3.1937275e-05, +44.57434 dB, 126.323996% of peak
+  Replay       3.6459793e-07, +5.72467 dB, 0.700207% of peak
+  Graded       1.8906569e-07, +0.02064 dB, 0.001786% of peak
+E 3 GHz HH 90 deg, reference 2.5132721e-05, depth 0.0000 dB
+  Automatic    6.774646e-05, +8.61294 dB, 169.554810% of peak
+  Replay       4.8594004e-05, +5.72686 dB, 93.349548% of peak
+  Graded       2.5194152e-05, +0.02120 dB, 0.244425% of peak
+E 3 GHz HH 10 deg, reference 8.0872881e-07, depth 29.8487 dB
+  Automatic    1.4569053e-05, +25.11257 dB, 54.750634% of peak
+  Replay       1.5636319e-06, +5.72663 dB, 3.003666% of peak
+  Graded       8.1072996e-07, +0.02147 dB, 0.007962% of peak
+E 3 GHz HH 20 deg, reference 2.5330403e-06, depth 19.9319 dB
+  Automatic    1.3825465e-05, +14.74075 dB, 44.931167% of peak
+  Replay       4.897836e-06, +5.72724 dB, 9.409231% of peak
+  Graded       2.5392699e-06, +0.02134 dB, 0.024787% of peak
+D 3.02 GHz VV 175 deg, reference 0.0038221868, depth 9.0032 dB
+  Automatic    0.0015057686, -8.09107 dB, 21.495488% of peak
+  Replay       0.0038247882, +0.00591 dB, 0.024141% of peak
+  Graded       0.0038222321, +0.00010 dB, 0.000421% of peak
+A 3 GHz HH 172.5 deg, reference 1.3585568e-05, depth 33.3433 dB
+  Automatic    1.6001373e-06, -18.57841 dB, 1.898505% of peak
+  Replay       2.0404735e-05, +3.53306 dB, 1.080164% of peak
+  Graded       1.3592898e-05, +0.00469 dB, 0.001161% of peak
+E 3 GHz same trench meters HH 0.0 deg -4.20137 dB 0.342483 % of peak
+E 3 GHz same trench inches HH 0.0 deg 1.04547 dB 0.114226 % of peak
+Detected one micrometer displacement.
+Detected +1% of peak at 180 deg, 7.3580 dB.

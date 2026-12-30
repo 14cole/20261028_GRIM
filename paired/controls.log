@@ -1,0 +1,16 @@
+A_3_study8_inches_5 complete 4.81 [('fill', 516, 105, None), ('base', 289, 313, False), ('match', 289, 102, False)]
+A_3_match8_inches_5 complete 1.95 [('fill', 516, 134, None), ('match', 289, 119, True)]
+E_3_study8_inches_5 complete 3.49 [('fill', 512, 105, None), ('base', 289, 313, False), ('match', 289, 102, False)]
+E_3_match8_inches_5 complete 2.16 [('fill', 512, 140, None), ('match', 289, 123, True)]
+A_3_match8_meters_5 complete 2.34 [('fill', 516, 144, None), ('match', 289, 125, True)]
+D_3_match8_meters_5 complete 3.22 [('fill', 899, 195, None), ('match', 511, 180, True)]
+Traceback (most recent call last):
+  File "/workspace/ghost-next/bench/paired/pair.py", line 157, in execute
+    if matched and fill.master is None:raise Unmatched('filled h retry or fallback')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pair.Unmatched: filled h retry or fallback
+E_3_match8_meters_5 refusal 9.12 [('fill', 512, 826, None)] filled h retry or fallback
+D_3.02_study8_inches_5 complete 15.0 [('fill', 904, 162, None), ('base', 514, 92, False), ('match', 514, 159, False)]
+D_3.02_match8_inches_5 complete 12.4 [('fill', 904, 187, None), ('match', 514, 176, True)]
+D_3.02_match8_meters_5 complete 7.7 [('fill', 904, 195, None), ('match', 514, 180, True)]
+E_3_match4_meters_5 complete 7.52 [('fill', 512, 191, None), ('match', 289, 174, True)]

@@ -1,0 +1,128 @@
+no control pair E_3_match8_meters_5.json filled h retry or fallback
+control controls/A_3_match8_inches_5.json match HH change 5.611358e-08, actual +0.005213002 dB
+control controls/A_3_match8_inches_5.json match VV change 1.242825e-11, actual -0.003070095 dB
+control controls/A_3_study8_inches_5.json base HH change 4.745152e-08, actual +17.52844 dB
+control controls/A_3_study8_inches_5.json base VV change 1.212352e-10, actual -0.01452529 dB
+control controls/A_3_study8_inches_5.json match HH change 3.879438e-08, actual +3.533451 dB
+control controls/A_3_study8_inches_5.json match VV change 1.277734e-11, actual -0.01357096 dB
+control controls/D_3.02_match8_inches_5.json match HH change 9.643275e-16, actual +0.003315298 dB
+control controls/D_3.02_match8_inches_5.json match VV change 9.643275e-16, actual +0.0003438439 dB
+control controls/D_3.02_study8_inches_5.json base HH change 9.643275e-16, actual +32.64074 dB
+control controls/D_3.02_study8_inches_5.json base VV change 9.643275e-16, actual -8.091074 dB
+control controls/D_3.02_study8_inches_5.json match HH change 9.643275e-16, actual +0.3999111 dB
+control controls/D_3.02_study8_inches_5.json match VV change 9.643275e-16, actual +0.006325727 dB
+control controls/E_3_match4_meters_5.json match HH change 1.334492e-05, actual +0.02147855 dB
+control controls/E_3_match4_meters_5.json match VV change 3.967161e-05, actual +0.006323419 dB
+control controls/E_3_match8_inches_5.json match HH change 3.467863e-06, actual +0.02147058 dB
+control controls/E_3_match8_inches_5.json match VV change 2.939945e-10, actual +0.006347865 dB
+control controls/E_3_study8_inches_5.json base HH change 2.580078e-07, actual +44.57434 dB
+control controls/E_3_study8_inches_5.json base VV change 1.250442e-09, actual -0.06409559 dB
+control controls/E_3_study8_inches_5.json match HH change 1.594481e-06, actual +5.727243 dB
+control controls/E_3_study8_inches_5.json match VV change 1.383e-10, actual +0.008546337 dB
+control lip128/A_3_match8_meters_5.json match HH change 0.001078923, actual +0.004135751 dB
+control lip128/A_3_match8_meters_5.json match VV change 2.29365e-07, actual -0.003069986 dB
+control lip128/D_3.02_match8_meters_5.json match HH change 0.0008348751, actual +0.002481559 dB
+control lip128/D_3.02_match8_meters_5.json match VV change 8.006918e-07, actual +0.0003436954 dB
+control lip128/D_3_match8_meters_5.json match HH change 0.0008348268, actual -0.006076061 dB
+control lip128/D_3_match8_meters_5.json match VV change 8.026601e-07, actual +0.002157453 dB
+original automatic 21 pairs, no pair 0 pass check 0 missed points 234 of which accepted 0
+original shared 21 pairs, no pair 1 pass check 8 missed points 222 of which accepted 0
+original graded_first 21 pairs, no pair 1 pass check 18 missed points 0 of which accepted 0
+original graded 21 pairs, no pair 0 pass check 21 missed points 0 of which accepted 0
+original shared_checked 21 pairs, no pair 6 pass check 15 missed points 0 of which accepted 0
+holdout automatic 13 pairs, no pair 0 pass check 3 missed points 0 of which accepted 0
+holdout shared 13 pairs, no pair 1 pass check 10 missed points 0 of which accepted 0
+holdout graded_first 13 pairs, no pair 1 pass check 12 missed points 0 of which accepted 0
+holdout graded 13 pairs, no pair 0 pass check 13 missed points 0 of which accepted 0
+dense automatic 1 pairs, no pair 0 pass check 0 missed points 313 of which accepted 0
+dense shared 1 pairs, no pair 0 pass check 0 missed points 361 of which accepted 0
+dense graded 1 pairs, no pair 0 pass check 1 missed points 0 of which accepted 0
+graded HH max condition 473694.430463 deepest 49.3834802095 max error w.r.t. second reference 0.00205964509724
+graded VV max condition 473694.430463 deepest 16.312273623 max error w.r.t. second reference 0.00485889237183
+all whole fields, peak-normalized complex error against both reference methods
+A 3 base percent [0.00344566 0.00228391] [7.88898036e-06 1.75180955e-05]
+A 3 fill percent [0.00341625 0.00189343] [0.00043045 0.00047821]
+D 3.02 base percent [0.00107762 0.00267865] [0.0001137  0.00225937]
+D 3.02 fill percent [0.0011218  0.00108833] [4.25831664e-05 9.55825393e-05]
+E 3 base percent [0.00021725 0.00014822] [7.89226567e-06 1.75220213e-05]
+E 3 fill percent [0.0001949  0.00019037] [6.82443979e-05 1.18076860e-04]
+max repeat change dB 9.643274665532871e-16
+ABCDE 21 s / wall / max MiB
+73.168 90.458 280.367
+78.944 96.015 294.543
+ratios 1.0789 1.0614
+F 13 s / wall / max MiB
+40.991 51.909 227.238
+26.717 37.674 153.523
+ratios 0.6518 0.7258
+A 7 s / wall / max MiB
+26.151 31.599 275.367
+28.849 34.350 291.086
+ratios 1.1032 1.0871
+B 5 s / wall / max MiB
+9.195 13.690 152.273
+11.299 15.485 155.969
+ratios 1.2288 1.1311
+C 3 s / wall / max MiB
+12.023 14.637 278.461
+17.995 20.478 281.355
+ratios 1.4968 1.3991
+D 3 s / wall / max MiB
+12.637 14.977 276.176
+7.061 9.438 162.887
+ratios 0.5588 0.6302
+E 3 s / wall / max MiB
+13.163 15.555 280.367
+13.740 16.264 294.543
+ratios 1.0439 1.0455
+dense 1 s / wall / max MiB
+4.230 5.109 191.781
+2.706 3.654 133.773
+ratios 0.6398 0.7152
+below 9 s / wall / max MiB
+35.366 42.997 280.367
+49.239 56.729 294.543
+ratios 1.3923 1.3194
+above 25 s / wall / max MiB
+78.793 99.370 276.176
+56.422 76.960 168.336
+ratios 0.7161 0.7745
+all 34 s / wall / max MiB
+114.159 142.367 280.367
+105.661 133.689 294.543
+ratios 0.9256 0.939
+('A', 2.9, 5.0) old 6.114 new 8.609 ratio 1.41 RSS 275/288 attempts 1
+('A', 2.95, 5.0) old 6.411 new 8.687 ratio 1.36 RSS 267/291 attempts 1
+('A', 2.97, 5.0) old 2.521 new 1.815 ratio 0.72 RSS 181/131 attempts 1
+('A', 2.975, 5.0) old 2.561 new 1.915 ratio 0.75 RSS 180/132 attempts 1
+('A', 3.0, 5.0) old 2.766 new 1.902 ratio 0.69 RSS 177/131 attempts 1
+('A', 3.0, 0.5) old 4.230 new 2.706 ratio 0.64 RSS 192/134 attempts 1
+('A', 3.05, 5.0) old 2.678 new 1.910 ratio 0.71 RSS 176/135 attempts 1
+('A', 3.5, 5.0) old 3.100 new 4.011 ratio 1.29 RSS 195/168 attempts 2
+('B', 1.0, 5.0) old 1.602 new 1.787 ratio 1.12 RSS 119/127 attempts 1
+('B', 1.85, 5.0) old 1.574 new 2.016 ratio 1.28 RSS 139/145 attempts 1
+('B', 1.93, 5.0) old 2.101 new 2.618 ratio 1.25 RSS 141/150 attempts 1
+('B', 2.0, 5.0) old 1.694 new 2.155 ratio 1.27 RSS 143/151 attempts 1
+('B', 3.0, 5.0) old 2.224 new 2.722 ratio 1.22 RSS 152/156 attempts 1
+('C', 2.4, 5.0) old 6.480 new 10.911 ratio 1.68 RSS 278/281 attempts 1
+('C', 2.5, 5.0) old 2.969 new 3.554 ratio 1.20 RSS 168/162 attempts 2
+('C', 3.0, 5.0) old 2.573 new 3.531 ratio 1.37 RSS 176/149 attempts 2
+('D', 2.98, 5.0) old 4.653 new 2.308 ratio 0.50 RSS 258/162 attempts 1
+('D', 3.0, 5.0) old 6.106 new 2.461 ratio 0.40 RSS 276/163 attempts 1
+('D', 3.02, 5.0) old 1.878 new 2.292 ratio 1.22 RSS 148/161 attempts 1
+('E', 2.95, 5.0) old 7.165 new 9.734 ratio 1.36 RSS 280/295 attempts 1
+('E', 3.0, 5.0) old 3.132 new 1.901 ratio 0.61 RSS 175/135 attempts 1
+('E', 3.05, 5.0) old 2.865 new 2.106 ratio 0.73 RSS 178/136 attempts 1
+('F', 8.0, 5.0) old 2.329 new 1.628 ratio 0.70 RSS 167/126 attempts 1
+('F', 8.5, 5.0) old 2.733 new 1.922 ratio 0.70 RSS 173/127 attempts 1
+('F', 9.0, 5.0) old 3.148 new 2.381 ratio 0.76 RSS 175/129 attempts 1
+('F', 9.25, 5.0) old 3.266 new 2.174 ratio 0.67 RSS 178/132 attempts 1
+('F', 9.5, 5.0) old 3.543 new 3.785 ratio 1.07 RSS 180/154 attempts 2
+('F', 9.75, 5.0) old 2.821 new 1.698 ratio 0.60 RSS 181/132 attempts 1
+('F', 10.0, 5.0) old 2.974 new 1.751 ratio 0.59 RSS 184/132 attempts 1
+('F', 10.25, 5.0) old 3.187 new 1.770 ratio 0.56 RSS 191/133 attempts 1
+('F', 10.5, 5.0) old 3.134 new 2.192 ratio 0.70 RSS 191/137 attempts 1
+('F', 10.75, 5.0) old 3.818 new 1.787 ratio 0.47 RSS 215/139 attempts 1
+('F', 11.0, 5.0) old 3.086 new 1.832 ratio 0.59 RSS 215/137 attempts 1
+('F', 11.5, 5.0) old 3.201 new 1.926 ratio 0.60 RSS 227/137 attempts 1
+('F', 12.0, 5.0) old 3.752 new 1.871 ratio 0.50 RSS 211/139 attempts 1

@@ -1,0 +1,61 @@
+original automatic       HH  30  21 cases 181/693 misses   +25.11257 dB E 3 GHz  10.0 deg 29.85 down 54.75% peak
+original automatic       HH all  21 cases 230/777 misses   +44.57434 dB E 3 GHz 180.0 deg 42.49 down 126.3% peak
+original automatic       VV  30  21 cases   4/777 misses    -8.09107 dB D 3.02 GHz 175.0 deg 9.00 down 21.5% peak
+original automatic       VV all  21 cases   4/777 misses    -8.09107 dB D 3.02 GHz 175.0 deg 9.00 down 21.5% peak
+original shared          HH  30  20 cases 192/660 misses    +5.72724 dB E 3 GHz  20.0 deg 19.93 down 9.409% peak
+original shared          HH all  20 cases 222/740 misses    +5.72724 dB E 3 GHz  20.0 deg 19.93 down 9.409% peak
+original shared          VV  30  20 cases   0/740 misses    -0.01665 dB A 3.5 GHz 105.0 deg 3.71 down 0.1248% peak
+original shared          VV all  20 cases   0/740 misses    -0.01665 dB A 3.5 GHz 105.0 deg 3.71 down 0.1248% peak
+original graded_first    HH  30  20 cases   0/660 misses    +0.02162 dB E 2.95 GHz 145.0 deg 9.42 down 0.08426% peak
+original graded_first    HH all  20 cases   0/740 misses    +0.02162 dB E 2.95 GHz 145.0 deg 9.42 down 0.08426% peak
+original graded_first    VV  30  20 cases   0/740 misses    -0.01470 dB A 3.5 GHz 105.0 deg 3.71 down 0.1102% peak
+original graded_first    VV all  20 cases   0/740 misses    -0.01470 dB A 3.5 GHz 105.0 deg 3.71 down 0.1102% peak
+original graded          HH  30  21 cases   0/693 misses    +0.02162 dB E 2.95 GHz 145.0 deg 9.42 down 0.08426% peak
+original graded          HH all  21 cases   0/777 misses    +0.02162 dB E 2.95 GHz 145.0 deg 9.42 down 0.08426% peak
+original graded          VV  30  21 cases   0/777 misses    +0.00675 dB E 2.95 GHz  85.0 deg 2.11 down 0.06097% peak
+original graded          VV all  21 cases   0/777 misses    +0.00675 dB E 2.95 GHz  85.0 deg 2.11 down 0.06097% peak
+original shared_checked  HH  30  15 cases   0/504 misses    +0.03537 dB B 1 GHz   0.0 deg 19.79 down 0.04178% peak
+original shared_checked  HH all  15 cases   0/555 misses    +0.03537 dB B 1 GHz   0.0 deg 19.79 down 0.04178% peak
+original shared_checked  VV  30  15 cases   0/555 misses    -0.01231 dB B 1.93 GHz  90.0 deg 0.08 down 0.1403% peak
+original shared_checked  VV all  15 cases   0/555 misses    -0.01231 dB B 1.93 GHz  90.0 deg 0.08 down 0.1403% peak
+holdout  automatic       HH  30  13 cases   0/442 misses    +0.18171 dB F 8 GHz 165.0 deg 23.93 down 0.1345% peak
+holdout  automatic       HH all  13 cases   0/481 misses    +1.30977 dB F 8 GHz 180.0 deg 45.85 down 0.08299% peak
+holdout  automatic       VV  30  13 cases   0/481 misses    -0.01915 dB F 10 GHz  80.0 deg 4.19 down 0.136% peak
+holdout  automatic       VV all  13 cases   0/481 misses    -0.01915 dB F 10 GHz  80.0 deg 4.19 down 0.136% peak
+holdout  shared          HH  30  12 cases   0/408 misses    +0.16954 dB F 8 GHz 110.0 deg 0.78 down 1.802% peak
+holdout  shared          HH all  12 cases   0/444 misses    +0.16954 dB F 8 GHz 110.0 deg 0.78 down 1.802% peak
+holdout  shared          VV  30  12 cases   0/444 misses    -0.01916 dB F 10 GHz  90.0 deg 3.62 down 0.1452% peak
+holdout  shared          VV all  12 cases   0/444 misses    -0.01916 dB F 10 GHz  90.0 deg 3.62 down 0.1452% peak
+holdout  graded_first    HH  30  12 cases   0/408 misses    +0.00150 dB F 12 GHz   0.0 deg 20.18 down 0.001686% peak
+holdout  graded_first    HH all  12 cases   0/444 misses    +0.00150 dB F 12 GHz   0.0 deg 20.18 down 0.001686% peak
+holdout  graded_first    VV  30  12 cases   0/444 misses    -0.00484 dB F 9.25 GHz  90.0 deg 3.19 down 0.03857% peak
+holdout  graded_first    VV all  12 cases   0/444 misses    -0.00484 dB F 9.25 GHz  90.0 deg 3.19 down 0.03857% peak
+holdout  graded          HH  30  13 cases   0/442 misses    +0.00150 dB F 12 GHz   0.0 deg 20.18 down 0.001686% peak
+holdout  graded          HH all  13 cases   0/481 misses    +0.00150 dB F 12 GHz   0.0 deg 20.18 down 0.001686% peak
+holdout  graded          VV  30  13 cases   0/481 misses    -0.00484 dB F 9.25 GHz  90.0 deg 3.19 down 0.03857% peak
+holdout  graded          VV all  13 cases   0/481 misses    -0.00484 dB F 9.25 GHz  90.0 deg 3.19 down 0.03857% peak
+dense    automatic       HH  30   1 cases 282/320 misses    +4.79004 dB A 3 GHz  25.5 deg 15.40 down 12.49% peak
+dense    automatic       HH all   1 cases 313/361 misses   -18.57841 dB A 3 GHz 172.5 deg 33.34 down 1.899% peak
+dense    automatic       VV  30   1 cases   0/361 misses    -0.01633 dB A 3 GHz 137.5 deg 5.61 down 0.09849% peak
+dense    automatic       VV all   1 cases   0/361 misses    -0.01633 dB A 3 GHz 137.5 deg 5.61 down 0.09849% peak
+dense    shared          HH  30   1 cases 320/320 misses    +3.53291 dB A 3 GHz 169.5 deg 29.82 down 1.62% peak
+dense    shared          HH all   1 cases 361/361 misses    +3.53345 dB A 3 GHz 180.0 deg 42.52 down 0.3757% peak
+dense    shared          VV  30   1 cases   0/361 misses    -0.01368 dB A 3 GHz  87.5 deg 2.87 down 0.1132% peak
+dense    shared          VV all   1 cases   0/361 misses    -0.01368 dB A 3 GHz  87.5 deg 2.87 down 0.1132% peak
+dense    graded          HH  30   1 cases   0/320 misses    +0.00448 dB A 3 GHz 169.5 deg 29.82 down 0.001664% peak
+dense    graded          HH all   1 cases   0/361 misses    +0.00521 dB A 3 GHz 180.0 deg 42.52 down 0.0004493% peak
+dense    graded          VV  30   1 cases   0/361 misses    -0.00307 dB A 3 GHz 164.0 deg 3.37 down 0.024% peak
+dense    graded          VV all   1 cases   0/361 misses    -0.00307 dB A 3 GHz 164.0 deg 3.37 down 0.024% peak
+unscored shared C 2.5 filled h retry or fallback
+unscored graded_first C 2.5 filled h retry or fallback
+unscored shared_checked D 2.98 missing or no acceptable pair
+unscored shared_checked D 3 missing or no acceptable pair
+unscored shared_checked D 3.02 missing or no acceptable pair
+unscored shared_checked E 2.95 missing or no acceptable pair
+unscored shared_checked E 3 missing or no acceptable pair
+unscored shared_checked E 3.05 missing or no acceptable pair
+unscored shared F 9.5 filled h retry or fallback
+unscored graded_first F 9.5 filled h retry or fallback
+unresolved angles 0
+ABCDE reference maxima [('sem_db', np.float64(0.012228)), ('bem_db', np.float64(0.001102)), ('cross_db', np.float64(0.020419)), ('cross_peak_pct', np.float64(0.235304))]
+F reference maxima [('sem_db', np.float64(0.001552)), ('bem_db', np.float64(0.001109)), ('cross_db', np.float64(0.00179)), ('cross_peak_pct', np.float64(0.006916))]

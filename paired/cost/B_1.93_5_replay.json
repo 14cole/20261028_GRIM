@@ -1,0 +1,17 @@
+{
+  "tag": "B",
+  "f": 1.93,
+  "step": 5.0,
+  "mode": "replay",
+  "caps": [
+    8
+  ],
+  "seconds": 2.2195894020005653,
+  "process_s": 2.206537754,
+  "peak_mib": 139.0078125,
+  "status": "complete",
+  "ok": true,
+  "fill": 156,
+  "intact": 141,
+  "wall_s": 3.056540928000686
+}

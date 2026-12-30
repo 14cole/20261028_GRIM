@@ -1,0 +1,86 @@
+Wed Dec 30 00:45:14 UTC 2026
+    PID STAT CMD
+   4372 Z    [python] <defunct>
+A_2.95_base8_meters_5 complete 6.41 [('fill', 506, 538, None), ('base', 284, 308, False)]
+WALL A_2.95_5_base 7.263 6.362 complete False
+A_2.95_match8_meters_5 complete 8.69 [('fill', 506, 555, None), ('match', 284, 536, True)]
+WALL A_2.95_5_graded 9.455 8.603 complete True
+A_2.95_match8_meters_5 complete 8.13 [('fill', 506, 538, None), ('match', 284, 525, True)]
+WALL A_2.95_5_replay 8.969 8.086 complete True
+A_2.97_base8_meters_5 complete 2.52 [('fill', 512, 105, None), ('base', 285, 309, False)]
+WALL A_2.97_5_base 3.294 2.505 complete False
+A_2.97_match8_meters_5 complete 1.81 [('fill', 512, 134, None), ('match', 285, 119, True)]
+WALL A_2.97_5_graded 2.614 1.787 complete True
+A_2.97_match8_meters_5 complete 1.75 [('fill', 512, 105, None), ('match', 285, 102, False)]
+WALL A_2.97_5_replay 2.478 1.734 complete False
+A_2.975_base8_meters_5 complete 2.56 [('fill', 512, 105, None), ('base', 287, 311, False)]
+WALL A_2.975_5_base 3.316 2.55 complete False
+A_2.975_match8_meters_5 complete 1.91 [('fill', 512, 134, None), ('match', 287, 119, True)]
+WALL A_2.975_5_graded 2.697 1.905 complete True
+A_2.975_match8_meters_5 complete 1.59 [('fill', 512, 105, None), ('match', 287, 102, False)]
+WALL A_2.975_5_replay 2.339 1.581 complete False
+A_3_base8_meters_5 complete 2.77 [('fill', 516, 105, None), ('base', 289, 313, False)]
+WALL A_3_5_base 3.498 2.752 complete False
+A_3_match8_meters_5 complete 1.9 [('fill', 516, 134, None), ('match', 289, 119, True)]
+WALL A_3_5_graded 2.656 1.892 complete True
+A_3_match8_meters_5 complete 1.55 [('fill', 516, 105, None), ('match', 289, 102, False)]
+WALL A_3_5_replay 2.28 1.538 complete False
+A_3_match8_meters_5 complete 1.66 [('fill', 516, 105, None), ('match', 289, 102, False)]
+A_3_match4_meters_5 complete 1.54 [('fill', 516, 164, None), ('match', 289, 157, False)]
+A_3_match2_meters_5 complete 3.12 [('fill', 516, 292, None), ('match', 289, 283, False)]
+A_3_match1_meters_5 complete 7.8 [('fill', 516, 548, None), ('match', 289, 535, True)]
+WALL A_3_5_refined 14.93 14.029 complete True
+B_1_base8_meters_5 complete 1.6 [('fill', 68, 100, None), ('base', 36, 60, False)]
+WALL B_1_5_base 2.563 1.6 complete False
+B_1_match8_meters_5 complete 1.79 [('fill', 68, 119, None), ('match', 36, 102, True)]
+WALL B_1_5_graded 2.643 1.773 complete True
+B_1_match8_meters_5 complete 1.77 [('fill', 68, 100, None), ('match', 36, 89, True)]
+WALL B_1_5_replay 2.69 1.743 complete True
+B_1.93_base8_meters_5 complete 2.1 [('fill', 124, 156, None), ('base', 67, 91, False)]
+WALL B_1.93_5_base 3.063 2.084 complete False
+B_1.93_match8_meters_5 complete 2.62 [('fill', 124, 171, None), ('match', 67, 152, True)]
+WALL B_1.93_5_graded 3.507 2.608 complete True
+B_1.93_match8_meters_5 complete 2.22 [('fill', 124, 156, None), ('match', 67, 141, True)]
+WALL B_1.93_5_replay 3.057 2.207 complete True
+C_2.5_base8_meters_5 complete 2.97 [('fill', 521, 136, None), ('base', 240, 264, False)]
+WALL C_2.5_5_base 3.978 2.95 complete False
+Traceback (most recent call last):
+  File "/workspace/ghost-next/bench/paired/pair.py", line 157, in execute
+    if matched and fill.master is None:raise Unmatched('filled h retry or fallback')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pair.Unmatched: filled h retry or fallback
+C_2.5_match8_meters_5 refusal 1.73 [('fill', 521, 162, None)] filled h retry or fallback
+C_2.5_match4_meters_5 complete 1.82 [('fill', 521, 181, None), ('match', 240, 168, True)]
+WALL C_2.5_5_graded 4.394 3.538 complete True
+Traceback (most recent call last):
+  File "/workspace/ghost-next/bench/paired/pair.py", line 157, in execute
+    if matched and fill.master is None:raise Unmatched('filled h retry or fallback')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pair.Unmatched: filled h retry or fallback
+C_2.5_match8_meters_5 refusal 1.74 [('fill', 521, 136, None)] filled h retry or fallback
+WALL C_2.5_5_replay 2.67 1.72 refusal None
+D_3_base8_meters_5 complete 6.11 [('fill', 899, 162, None), ('base', 511, 535, False)]
+WALL D_3_5_base 6.987 6.075 complete False
+D_3_match8_meters_5 complete 2.46 [('fill', 899, 187, None), ('match', 511, 176, True)]
+WALL D_3_5_graded 3.339 2.445 complete True
+D_3_match8_meters_5 complete 2.84 [('fill', 899, 162, None), ('match', 511, 159, False)]
+WALL D_3_5_replay 3.709 2.806 complete False
+E_3_base8_meters_5 complete 3.13 [('fill', 512, 105, None), ('base', 289, 313, False)]
+WALL E_3_5_base 4.007 3.116 complete False
+E_3_match8_meters_5 complete 1.9 [('fill', 512, 140, None), ('match', 289, 123, True)]
+WALL E_3_5_graded 2.667 1.892 complete True
+E_3_match8_meters_5 complete 1.8 [('fill', 512, 105, None), ('match', 289, 102, False)]
+WALL E_3_5_replay 2.628 1.792 complete False
+F_10_base8_meters_5 complete 2.97 [('fill', 678, 120, None), ('base', 320, 344, False)]
+WALL F_10_5_base 3.706 2.958 complete False
+F_10_match8_meters_5 complete 1.75 [('fill', 678, 134, None), ('match', 320, 124, True)]
+WALL F_10_5_graded 2.495 1.742 complete True
+F_10_match8_meters_5 complete 1.82 [('fill', 678, 120, None), ('match', 320, 114, True)]
+WALL F_10_5_replay 2.578 1.805 complete True
+A_3_base8_meters_0.5 complete 4.23 [('fill', 516, 105, None), ('base', 289, 313, False)]
+WALL A_3_0.5_base 5.109 4.212 complete False
+A_3_match8_meters_0.5 complete 2.71 [('fill', 516, 134, None), ('match', 289, 119, True)]
+WALL A_3_0.5_graded 3.654 2.692 complete True
+A_3_match8_meters_0.5 complete 2.37 [('fill', 516, 105, None), ('match', 289, 102, False)]
+WALL A_3_0.5_replay 3.34 2.353 complete False
+Wed Dec 30 00:47:33 UTC 2026
