@@ -3605,9 +3605,9 @@
       "sha": "d930e9d76057fe0bbfe925f69321410deaf6c59d",
       "base": "2ddf730b0405ec193dccf94d9fdc470e02ba4a99",
       "alone": true,
-      "state": "In review",
+      "state": "Approved",
       "comment": 8207051863,
-      "next": "Right in everything measured so far. Open: the window tests and the complete Windows run, together with UPD-247 and 248."
+      "next": "Right ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-246/README.md)). Goes into `main` together with UPD-247 and 248."
     },
     {
       "id": "UPD-247",
@@ -3621,9 +3621,9 @@
       ],
       "base": "87baac044637f2fb78e36d20fa49ecc79e345f0b",
       "alone": true,
-      "state": "In review",
+      "state": "Approved",
       "comment": 8207374712,
-      "next": "The change is read, and I see no fault in it. Open: my scripts for joints, door corners and hand-edited files, the tests, and the complete Windows run together with UPD-246 and 248."
+      "next": "Right ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-247/README.md)). Goes into `main` together with UPD-246 and 248."
     },
     {
       "id": "UPD-248",
@@ -3634,9 +3634,9 @@
       "sha": "da445c89bef33da75251dc0de01025b0afd5ff23",
       "base": "d930e9d76057fe0bbfe925f69321410deaf6c59d",
       "alone": true,
-      "state": "In review",
+      "state": "Approved",
       "comment": 8207472148,
-      "next": "The change is read, and I see no fault in it. Open: the check in the window and the complete Windows run together with UPD-246 and 247."
+      "next": "Right ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-248/README.md)). Goes into `main` together with UPD-246 and 247."
     }
   ],
   "waiting": [],

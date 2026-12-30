@@ -1,0 +1,21 @@
+diff --git a/GRIM_Backend/assembly/calculation/ring_gaps.py b/GRIM_Backend/assembly/calculation/ring_gaps.py
+index 1fc2c8af..9b7bd594 100644
+--- a/GRIM_Backend/assembly/calculation/ring_gaps.py
++++ b/GRIM_Backend/assembly/calculation/ring_gaps.py
+@@ -152,9 +152,13 @@ def _leaves_a_straight_piece(with_gap, without_gap, start, end, same):
+     if not (len(before) and len(after)):
+         return False
+     first, last, places = before[-1], after[0] + 1, _lengths(without_gap)
+-    clean = without_gap[(places > along[first]) & (places < along[last])]
+-    return bool((_nearest(with_gap[[first, last]], np.concatenate(
+-        [clean, with_gap[[first + 1, last - 1]]]))[0] <= same).all())
++    # The straight piece may also end at a corner, where the gap begins or ends.
++    for one, other in ((first, last), (first, last - 1), (first + 1, last)):
++        clean = without_gap[(places > along[one]) & (places < along[other])]
++        own = with_gap[[each for each in (first + 1, last - 1) if one < each < other]]
++        if (_nearest(with_gap[[one, other]], np.concatenate([clean, own]))[0] <= same).all():
++            return True
++    return False
+ 
+ 
+ def gap_places(with_gap, without_gap):
