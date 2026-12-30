@@ -12,11 +12,11 @@
   "scripts": [
     {
       "version": "UPD-264",
-      "script": "UPD-264/on_windows/finer_paint.py"
+      "script": "UPD-264/on_windows/light_checked.py"
     },
     {
       "version": "UPD-264",
-      "script": "UPD-264/on_windows/finer_air.py"
+      "script": "UPD-264/on_windows/light_checked_2.py"
     }
   ]
 }
