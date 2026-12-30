@@ -4,6 +4,8 @@ from weak import MU,X
 
 
 def finish():
+    for d in (0.,-1e-8,1e-8):
+        yield dict(family='rank',x=X+.004,delta=d,outer_mu=MU)
     for n in (7,10,11):
         yield dict(family='band',x=CTM*1.001,nodes=n)
     yield dict(family='band',x=CTM*1.001,nodes=8,cert=True)
@@ -16,4 +18,10 @@ def finish():
 
 
 if __name__=='__main__':
+    from freeze import crossover
+    from contextlib import redirect_stdout
+    from pathlib import Path
+    if not Path('frozen.jsonl').exists():
+        with open('frozen.jsonl','w') as fh, redirect_stdout(fh):
+            crossover(X)
     workflow('screen.jsonl',finish())
