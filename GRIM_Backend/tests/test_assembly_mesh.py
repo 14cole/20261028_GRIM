@@ -684,6 +684,44 @@ class Joints(unittest.TestCase):
                     np.testing.assert_allclose(body.fields(self.looks, at)[:, at.index(1.5)], alone,
                                                rtol=0.0, atol=1e-9 * np.abs(alone).max())
 
+    def test_other_frequencies_do_not_change_which_edges_meet_at_a_step(self):
+        """A tube stands on a plate and over its border. A longer wave finds edges farther in as well."""
+        tube = round_mesh([(0.0, 0.2), (0.15, 0.2), (0.15, 0.0), (0.0, 0.0)], 12) + [0.06, 0.02, 0.005]
+        body = MeshBody(MeshShape(np.concatenate([box((0.3, 0.3, 0.01)), tube])), bounces=1)
+        looks = toward(np.arange(5.0, 180.0, 25.0), 40.0)
+        for frequency in (1.8, 2.5):
+            with self.subTest(frequency):
+                alone = body.fields(looks, [frequency])[:, 0]
+                np.testing.assert_allclose(body.fields(looks, [1.0, frequency])[:, 1], alone,
+                                           rtol=0.0, atol=1e-9 * np.abs(alone).max())
+
+    def test_a_thin_pipe_on_the_end_of_a_tube(self):
+        """However thin its wall is, the rim beside it is an edge or not as in one solid."""
+        wide, end, sides = 0.1, 0.2, 12
+
+        def rim(*outlines):
+            """How much of the rim of the tube counts, at each frequency."""
+            mesh = np.concatenate([round_mesh(outline, sides) for outline in outlines])
+            edges = MeshBody(MeshShape(mesh), bounces=1).edges_at(np.array([2.8, 3.4, 4.0]))
+            here = (np.abs(edges.middle[:, 2] - end) < 1e-6) & (
+                np.linalg.norm(edges.middle[:, :2], axis=1) > (wide - 0.001) * np.cos(np.pi / sides))
+            around = 2.0 * sides * wide * np.sin(np.pi / sides)
+            return edges.length[here] @ edges.share[here] @ edges.rungs / around
+
+        tube = [(0.0, end), (wide, end), (wide, 0.0), (0.0, 0.0)]
+        lid = [(0.0, end), (wide, end), (wide, 0.19), (0.0, 0.19)]
+        below = [(0.0, 0.19), (wide, 0.19), *tube[2:]]
+        for step, wall, lean, gap in (
+                (0.0087, 0.0004, 0.0, 0.0), (0.0087, 0.003, 0.0, 0.0), (0.0087, 0.001, 0.0, 0.0002),
+                (0.0074, 0.001, 0.02, 0.0), (0.0074, 0.001, -0.02, 0.0), (0.011, 0.001, 0.0, 0.0)):
+            outer = wide - step / np.cos(np.pi / sides)     # from the middle of an edge to the pipe
+            top = [(outer - wall + lean, 0.24), (outer + lean, 0.24)]
+            wanted = rim([*top, (outer, end), (outer - wall, end), *tube])
+            pipe = [*top, (outer, end + gap), (outer - wall, end + gap), top[0]]
+            for name, solids in (("on the tube", (tube, pipe)), ("on a lid", (below, lid, pipe))):
+                with self.subTest(name, step=step, wall=wall, lean=lean, gap=gap):
+                    np.testing.assert_allclose(rim(*solids), wanted, atol=0.01)
+
 
 class SmallRoundings(unittest.TestCase):
     """A rounding much smaller than the wavelength is an edge, however finely it is drawn."""
@@ -816,6 +854,30 @@ class SmallRoundings(unittest.TestCase):
         found = [self.fields(some, looks) for some in (mesh, in_four(mesh), in_four(in_four(mesh)))]
         for finer in found[1:]:
             np.testing.assert_allclose(finer, found[0], atol=0.01 * np.abs(found[0]).max())
+
+    def test_a_low_step_elsewhere_does_not_hide_an_edge(self):
+        """Of two low steps, only the higher one lifts the ray to the radar over the wall beside the edge.
+
+        From the height of the lower one, the ray passes through a slot in that wall. A frequency at which
+        only the higher step counts is the same alone as in a run with others.
+        """
+        between = lambda low, high: box(np.subtract(high, low)) + np.add(low, high) / 2.0
+        middle = 0.003 + 0.016 * np.tan(np.radians(10.0))
+        parts = [between((-0.1, 0.0, -0.05), (0.0, 0.15, 0.0)),
+                 between((0.015, 0.0, -0.035), (0.017, 0.15, middle - 0.001)),
+                 between((0.015, 0.0, middle + 0.001), (0.017, 0.15, 0.03))]
+        for low, high, step in ((0.2, 0.35, 0.005), (-0.2, -0.05, 0.003)):
+            parts += [between((-0.15, low, -0.05), (-0.1, high, 0.0)), between((-0.1, low, -0.05), (-0.05, high, step))]
+        body = MeshBody(MeshShape(np.concatenate(parts)), bounces=1)
+        self.assertEqual([len(body.edges_at(np.array(at)).low.height) for at in ([3.387], [3.387, 7.0])], [1, 2])
+        azimuth, elevation = np.radians(np.arange(0.0, 360.0, 15.0)), np.radians(10.0)
+        looks = np.stack([np.cos(azimuth) * np.cos(elevation), np.sin(azimuth) * np.cos(elevation),
+                          np.full(len(azimuth), np.sin(elevation))], axis=1)
+        alone = body.fields(looks, [3.387])[:, 0]
+        for others in ([1.1], [7.0]):
+            with self.subTest(others=others):
+                np.testing.assert_allclose(body.fields(looks, [3.387, *others])[:, 0], alone,
+                                           rtol=0.0, atol=1e-9 * np.abs(alone).max())
 
     def test_many_frequencies_take_no_more_memory(self):
         """What is kept for each edge is found for a few wavelengths a factor of sqrt(2) apart."""

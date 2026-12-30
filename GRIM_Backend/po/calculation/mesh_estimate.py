@@ -1238,14 +1238,18 @@ class MeshBody:
         start = edges.seen_from[columns] + edges.clear[columns, side, None] * face
         toward = looks[rows] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face
         clear = self._occluder._rays_clear(start, toward, self._occluder.bias, cancel_check)
-        # What hides an edge at each frequency: nothing, or a step that is too low there. Number 0 is none.
-        behind, passed = np.zeros(counted.shape, np.int8), np.ones((len(edges.low.height) + 1, len(k)))
-        for number, height in enumerate(edges.low.height, 1):
-            passed[number] = edges.low.share[number - 1:].sum(axis=0) @ edges.rungs
-            hidden = np.flatnonzero(~clear)
-            over = hidden[self._occluder._rays_clear(
-                start[hidden] + 1.01 * height * face[hidden], toward[hidden], self._occluder.bias, cancel_check)]
-            clear[over], behind[rows[over], columns[over]] = True, number
+        # A step that is too low at a frequency hides no edge there. So a hidden one is looked at from the height
+        # of each such step as well. ``passed`` is how much counts for each set of heights that sees the radar;
+        # number 0 needs none.
+        behind, passed = np.zeros(counted.shape, int), np.ones((1, len(k)))
+        hidden = np.flatnonzero(~clear)
+        if len(hidden) and len(edges.low.height):
+            over = np.stack([self._occluder._rays_clear(
+                start[hidden] + 1.01 * height * face[hidden], toward[hidden], self._occluder.bias, cancel_check)
+                for height in edges.low.height], axis=1)
+            sets, which = np.unique(over, axis=0, return_inverse=True)
+            clear[hidden], behind[rows[hidden], columns[hidden]] = over.any(axis=1), which.ravel() + 1
+            passed = np.concatenate([passed, sets @ edges.low.share @ edges.rungs])
         counted[rows, columns] *= clear
         reach = counted > 0.0
         counted *= edges.length
