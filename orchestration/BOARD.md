@@ -41,13 +41,14 @@ What you will notice:
 
 Earlier changes, all in the version that was checked on the owner's PC on 2026-12-29: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-30 16:24 UTC.
+Last updated 2026-12-30 16:59 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-263 | **PO Solver** · PO Solver: flares, flat corners, thin parts and close joints between touching solids count the edges of one solid | [`1790bfb6`](https://github.com/14cole/20261028_GRIM/commit/1790bfb6232d10ba067d3589481c34472f7ba47c) | In review | Review on the commit itself since 15:37 UTC, so far right in every check but one small one; complete runs on Linux and Windows are going. |
+| UPD-264 | **GHOST 2-D** · GHOST round bodies: a fastener in a flat skin, any arrangement of coatings, and two solver corrections | [`9d512856`](https://github.com/14cole/20261028_GRIM/commit/9d512856a09a610032e35b91fb137cc56f1f2354) | In review | Checks |
 
 ## Skeptical review of `main`
 
