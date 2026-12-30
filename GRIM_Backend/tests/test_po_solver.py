@@ -550,6 +550,7 @@ class PoSolver(BuildFiles):
         canvas.draw()
 
         def line(key):
+            self.app.processEvents()                    # the list is laid out
             return listed.choice(key).mapTo(page, listed.choice(key).rect().center())
 
         def surface(group):
