@@ -1,0 +1,43 @@
+{
+ "tag": "F",
+ "f": 8,
+ "units": "meters",
+ "factor": 1,
+ "mode": "screen",
+ "filled": {
+  "n": 293,
+  "n_outer": 280,
+  "checked": false
+ },
+ "intact": {
+  "n": 273,
+  "n_outer": 273,
+  "checked": false
+ },
+ "fixed_equal": false,
+ "status": "ok",
+ "simple": {
+  "n": 272,
+  "n_outer": 272,
+  "checked": false
+ },
+ "one_equal": false,
+ "filled32": {
+  "n": 307,
+  "n_outer": 289,
+  "checked": false
+ },
+ "intact32": {
+  "n": 288,
+  "n_outer": 288,
+  "checked": false
+ },
+ "lip32_equal": false,
+ "copy": {
+  "n": 289,
+  "n_outer": 289,
+  "checked": false
+ },
+ "shared_equal": true,
+ "reused": "fixed"
+}

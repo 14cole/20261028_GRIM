@@ -1,0 +1,8 @@
+Fixed pairs 34, remaining additional variants []
+fixed to one HH max absolute change E 2.95 GHz 175 degrees +1.574565 dB
+fixed to one VV max absolute change B 1 GHz 180 degrees +0.0005619964 dB
+fixed to lip32 HH max absolute change E 2.95 GHz 85 degrees -2.575149 dB
+fixed to lip32 VV max absolute change D 2.98 GHz 15 degrees -0.006407306 dB
+lip32 to shared HH max absolute change E 2.95 GHz 0 degrees +6.852404e-07 dB
+lip32 to shared VV max absolute change E 3 GHz 35 degrees -2.745988e-09 dB
+Six cold repeat runs identical to screening in saved fields and edges.

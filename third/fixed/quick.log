@@ -1,0 +1,26 @@
+fixed   HH  E 2.95 GHz  95 deg  |B| 3.2328422e-05 expected 2.3974671e-05  +2.596637 dB (+2.576220 vs modes) and 34.3761% of peak at 0.1174 dB down
+Misses 0 of 1258
+fixed   VV  E 2.95 GHz   0 deg  |B| 0.001703727 expected 0.0017017688  +0.009989 dB (+0.003259 vs modes) and 0.0215675% of peak at 14.5430 dB down
+Misses 0 of 1258
+one     HH  E 2.95 GHz 175 deg  |B| 6.0556709e-07 expected 3.7463079e-07  +4.171176 dB (+4.150782 vs modes) and 0.950315% of peak at 36.2404 dB down
+Misses 6 of 1258
+one     VV  E 2.95 GHz 180 deg  |B| 0.0017231223 expected 0.0017211008  +0.010196 dB (+0.003465 vs modes) and 0.0222655% of peak at 14.4449 dB down
+Misses 0 of 1258
+lip32   HH  E 2.95 GHz 145 deg  |B| 8.237459e-06 expected 8.2171037e-06  +0.021490 dB (+0.001071 vs modes) and 0.0837633% of peak at 9.4181 dB down
+Misses 0 of 1258
+lip32   VV  E 2.95 GHz  65 deg  |B| 0.0065123936 expected 0.0065073638  +0.006711 dB (-0.000040 vs modes) and 0.0553988% of peak at 2.8929 dB down
+Misses 0 of 1258
+shared  HH  E 2.95 GHz 145 deg  |B| 8.237459e-06 expected 8.2171037e-06  +0.021490 dB (+0.001071 vs modes) and 0.0837634% of peak at 9.4181 dB down
+Misses 0 of 1258
+shared  VV  E 2.95 GHz  65 deg  |B| 0.0065123936 expected 0.0065073638  +0.006711 dB (-0.000040 vs modes) and 0.0553988% of peak at 2.8929 dB down
+Misses 0 of 1258
+A 2.9 GHz at broadside HH, +0.427131 dB, 5.04045% of peak at 0.0000 dB down
+A 2.95 GHz at broadside HH, +0.425380 dB, 5.01927% of peak at 0.0000 dB down
+A 2.97 GHz at broadside HH, +0.425331 dB, 5.01868% of peak at 0.0000 dB down
+A 2.975 GHz at broadside HH, +0.315443 dB, 3.69843% of peak at 0.0000 dB down
+A 3 GHz at broadside HH, +0.207325 dB, 2.41563% of peak at 0.0000 dB down
+A 3.05 GHz at broadside HH, +0.205987 dB, 2.39986% of peak at 0.0000 dB down
+A 3.5 GHz at broadside HH, +0.315943 dB, 3.7044% of peak at 0.0000 dB down
+Caught 1 micrometer mismatched edge.
+Caught +1% of peak fault on A 3 GHz HH 180 deg (+7.35804 dB).
+Caught the same offset in the saved filled field at +7.448226 dB.
