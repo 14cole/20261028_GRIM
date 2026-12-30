@@ -1,8 +1,9 @@
-"""fine_skin_large_fins.py CHECKOUT SEED COUNT [SIDES=180] [ROWS=20] [show] [nofins]
+"""fine_skin_large_fins.py CHECKOUT SEED COUNT [SIDES=180] [ROWS=20] [show] [nofins] [coarsetube]
 
 Is the round body of a rocket found when its skin is meshed finely and its fins are plates of 12 large triangles each?
 Nose, tube and three to six fins, 1 to 4 m long, each a solid of its own that touches or goes into the skin, in any
 direction and beside the mesh's origin. SIDES around the axis; ROWS: the longest row, in 1,000ths of the length.
+nofins: the same without fins. coarsetube: the tube in 48 sides and one row, so that its triangles are the large ones.
 Found: the outline has the length and the radius of the body, both within 0.1% of the length.
 """
 import os, sys, time
@@ -42,7 +43,8 @@ for number in range(count):
     rng = np.random.default_rng([seed, number])
     L = rng.uniform(1., 4.); R = L * rng.uniform(.02, .06); nose = R * rng.uniform(3., 7.); rho = (R * R + nose * nose) / (2 * R)
     arc = [(0. if i == 0 else np.sqrt(rho ** 2 - (nose - v) ** 2) - (rho - R), L - v) for i, v in enumerate(np.linspace(0, nose, 12))]
-    body = [turned([*arc, (0., L - nose)], SIDES, ROWS * L), turned([(0., L - nose), (R, L - nose), (R, 0.), (0., 0.)], SIDES, ROWS * L)]
+    around = (48, 10. * L) if 'coarsetube' in sys.argv else (SIDES, ROWS * L)
+    body = [turned([*arc, (0., L - nose)], SIDES, ROWS * L), turned([(0., L - nose), (R, L - nose), (R, 0.), (0., 0.)], *around)]
     n, span, root, thick = int(rng.integers(3, 7)), R * rng.uniform(1., 3.5), L * rng.uniform(.06, .2), R * rng.uniform(.03, .1)
     tip = root * rng.uniform(.3, 1.); start = rng.choice([0., L * rng.uniform(0., .1)]); one = plate(R * rng.uniform(.9, .995), R + span, start, start + root, (root - tip) * rng.uniform(-.2, 1.), tip, thick)
     turn = 2 * np.pi * (np.arange(n) + rng.uniform()) / n
