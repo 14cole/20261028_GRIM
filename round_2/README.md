@@ -47,3 +47,18 @@ JOBS=4 ../venv/bin/python -B ../review/round_2/mutate.py
 ```
 
 This takes hours. Four workers used a 16 GiB machine. Reduce JOBS for smaller systems. Use Linux with prlimit installed. Mutant 115 requests an extremely tall bitmap and the runner now caps that child's address space. The ledger records test counts separately from the exit code. An exception or incomplete suite is distinct from a complete pass. The witness script prints both successful and failing controls.
+
+## Part C
+
+The color perception screen uses colorspacious 1.1.2 in addition to the original requirements. Keep extra packages outside the source checkouts. From the original parent with the offscreen settings above, run the following.
+
+```sh
+venv/bin/pip install --target support colorspacious==1.1.2 --no-deps
+export PYTHONPATH="$PWD/grim:$PWD/support"
+venv/bin/python review/round_2/identity.py
+venv/bin/python review/round_2/practice.py
+venv/bin/python review/round_2/readability.py
+venv/bin/python review/round_2/office/offset.py grim
+```
+
+The [Microsoft member matrix](office/contracts.md) separates documented behavior from the effects that still need Windows testing. The statistics and viewing references are in [C.md](C.md).
