@@ -3435,8 +3435,8 @@
       "title": "The joint between two touching solids is no edge",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "96ae5cdd6fc52ebda7bd496aab060e8d4a0081a4",
-      "state": "Changes requested",
-      "next": "Better than before in every body tried ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-235/README.md)). Four kinds of rims are still counted wrong, one of them worse than in `main`: the rear edge of a small step at the rear corner. Passed on to the session. Goes in with UPD-212, 216 and 232",
+      "state": "In review",
+      "next": "Its [correction](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8208618256) came on December 30 (5adcd264, 47475c63): the lost rear edge, rings and thin layers at the end of a solid, and a run's frequencies no longer change each other. Being checked",
       "comment": 8199602860,
       "base": "8ade52a69dbc124212b0df603d2fde0bf154930f",
       "alone": true,
@@ -3512,13 +3512,15 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "c7edff98ee165cc1e925faa015015b7656e497e1",
       "state": "In review",
-      "next": "Right ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-240/README.md)). Goes into `main` together with UPD-212, 216, 232 and 235. The correction of UPD-216 (2ef97cb7, 4392375c) builds on it",
+      "next": "Right ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-240/README.md)). Goes into `main` together with UPD-212, 216, 232 and 235. The corrections of UPD-216 (2ef97cb7, 4392375c) and UPD-235 (5adcd264, 47475c63) build on it",
       "comment": 8202407231,
       "base": "84794b75412833bffc000f84243c5c30a8c411a5",
       "alone": true,
       "plus": [
         "2ef97cb7315ed6c1fca696488169f8b3e466e7e8",
-        "4392375c0745c3a454fab92bd2f0dd13fdcf45be"
+        "4392375c0745c3a454fab92bd2f0dd13fdcf45be",
+        "5adcd2644b322468294dc53cb2074676900856ad",
+        "47475c6356cc33a910cb4a419c90cafe2df011e0"
       ]
     },
     {
@@ -3643,6 +3645,19 @@
       "next": "",
       "merge": "38225363e83373b4cc3afeeaa04f4cad925324b3",
       "merged_on": "2026-12-30"
+    },
+    {
+      "id": "UPD-249",
+      "area": "Plotting",
+      "session": "Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H",
+      "title": "The coherent mean of a merge refuses files with opposite time signs",
+      "branch": "claude/great-wozniak-0th2pz",
+      "sha": "628d066fe4448066b25b1350b4d2fab1b3ab19d0",
+      "base": "d13c50f4c5b45dc928488c10d5938bb300158812",
+      "alone": true,
+      "state": "In review",
+      "comment": 8208578655,
+      "next": "The last open point of the review of UPD-246. Being checked"
     }
   ],
   "waiting": [],
@@ -4131,17 +4146,19 @@
     8206719882,
     8206909135,
     8207051863,
-    8207374712,
     8207160368,
     8207187059,
     8207235178,
     8207264407,
     8207317272,
+    8207374712,
     8207379812,
-    8207472148,
     8207396534,
     8207462039,
-    8207474637
+    8207472148,
+    8207474637,
+    8208578655,
+    8208618256
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

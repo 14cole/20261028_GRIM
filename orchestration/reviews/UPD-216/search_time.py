@@ -5,9 +5,10 @@ here = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [tree, tree+'/
 from bod import *
 L, R, H = 3., .1, 2.6; nose = ogive(L, R, .4); print(TREE)
 for wanted in sizes:
-    sides = int(round((wanted/12)**.5))*2; step = L*2*sides/wanted; feet = [(sides//8+k*sides//4, 0, .15, 0.) for k in range(4)]
+    sides = int(round((wanted/12)**.5))*2; step = L*2*sides/wanted; feet = [(sides//8+k*sides//4, row, .15, 0.) for k in range(4) for row in range(len(nose), len(nose)+max(1, int(.3/step)))]
     kinds = {'one solid': [rev([*nose, (R, 0), (0, 0)], sides, 3, step)],
-             'nose, tube, four fins': [rev([*nose, (0, H)], sides, 3, step), rev([(0, H), (R, H), (R, 0), (0, 0)], sides, 9, step), *[fin(R+1e-5, R+.15, .05, .35, .004, 45+90*k) for k in range(4)]]}
+             'nose, tube, four fins': [rev([*nose, (0, H)], sides, 3, step), rev([(0, H), (R, H), (R, 0), (0, 0)], sides, 9, step), *[fin(R, 45+90*k, z0=.05, root=.3, span=.15, thick=.004, tip=.15, sweep=.1, inside=-1e-5) for k in range(4)]],
+             'fins one solid with it': [rev([*nose, (R, 0), (0, 0)], sides, 3, step, feet)]}
     for name, parts in kinds.items():
         t = np.concatenate(parts); shape = MeshShape(np.asarray(t, np.float32).astype(float)); begun = time.time(); body = rb.find_round_body(shape.triangles); took = time.time()-begun
         print(f'{len(shape.triangles):8,d} triangles, {sides:4d} sides, {name:24s} {took:6.1f} s, radius {1e3*body.outline[:, 0].max() if body else 0:.2f} mm, most memory of this run {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024:.0f} MB', flush=True)
