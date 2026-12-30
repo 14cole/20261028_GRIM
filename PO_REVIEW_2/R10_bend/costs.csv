@@ -1,0 +1,5 @@
+n,method,seconds,peak_MiB,actual_bounces,all_bounces,recognized_round
+1,one,0.5871975160000602,80.07421875,1,False,False
+1,auto,4.1206199460000335,93.25390625,50,True,False
+2,one,0.5656817949998185,93.25390625,1,False,False
+2,auto,6.488005802000089,93.94140625,50,True,False
