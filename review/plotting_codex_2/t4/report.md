@@ -1,6 +1,6 @@
 PLOTTING INVESTIGATION (Codex): T4, Sampling and confidence in sector statistics
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts and [results with figure](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t4) on `review/plotting-codex-2`, `review/plotting_codex_2/t4`, commit `HASH`. Linux x86-64, Python 3.12.14, NumPy 2.4.6, repository requirements, Qt offscreen, one BLAS thread.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts and [results with figure](https://github.com/14cole/20261028_GRIM/tree/297607f4450a8585ea7a4823df0d01fd662b546b/review/plotting_codex_2/t4) on `review/plotting-codex-2`, `review/plotting_codex_2/t4`, commit `297607f4450a8585ea7a4823df0d01fd662b546b`. Linux x86-64, Python 3.12.14, NumPy 2.4.6, repository requirements, Qt offscreen, one BLAS thread.
 
 **Answer**
 

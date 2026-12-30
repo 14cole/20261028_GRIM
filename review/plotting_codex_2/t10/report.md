@@ -1,6 +1,6 @@
 PLOTTING INVESTIGATION (Codex): T10, Whole-window timing and memory
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. [Scripts, timing logs and figure](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t10) on `review/plotting-codex-2`, folder `review/plotting_codex_2/t10`, commit `HASH`. Linux x86-64, 4 CPU quota, 16 GiB memory limit, Python 3.12.14, pinned requirements, Qt offscreen, 1200 × 850, single BLAS thread. From repository root after setup run this command for T10.1–3.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. [Scripts, timing logs and figure](https://github.com/14cole/20261028_GRIM/tree/0596f9dcc329765876fa770aa5f4231ee5aec660/review/plotting_codex_2/t10) on `review/plotting-codex-2`, folder `review/plotting_codex_2/t10`, commit `0596f9dcc329765876fa770aa5f4231ee5aec660`. Linux x86-64, 4 CPU quota, 16 GiB memory limit, Python 3.12.14, pinned requirements, Qt offscreen, 1200 × 850, single BLAS thread. From repository root after setup run this command for T10.1–3.
 
 ```sh
 D=review/plotting_codex_2/t10 && bash "$D/run.sh" && bash "$D/paint.sh" && QT_QPA_PLATFORM=offscreen .venv/bin/python "$D/figure.py"

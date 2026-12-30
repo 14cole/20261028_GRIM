@@ -1,6 +1,6 @@
 PLOTTING INVESTIGATION (Codex): T6, Independent checks against analysis, published measurements and a second image former
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. [Scripts, tables and residual maps](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t6) on `review/plotting-codex-2`, folder `review/plotting_codex_2/t6`, commit `HASH`. Linux x86-64, Python 3.12.14, NumPy 2.4.6, SciPy 1.17.1, Pillow 13.0.0, Matplotlib 3.11.2. Inputs stay outside the checkout.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. [Scripts, tables and residual maps](https://github.com/14cole/20261028_GRIM/tree/eb5f5302ed3ca3e88f445bdebca571de6f4d84d9/review/plotting_codex_2/t6) on `review/plotting-codex-2`, folder `review/plotting_codex_2/t6`, commit `eb5f5302ed3ca3e88f445bdebca571de6f4d84d9`. Linux x86-64, Python 3.12.14, NumPy 2.4.6, SciPy 1.17.1, Pillow 13.0.0, Matplotlib 3.11.2. Inputs stay outside the checkout.
 
 **Answer**
 
@@ -39,4 +39,4 @@ Keep the plotting math here. For validation, retain the input geometry and use t
 
 `reference.md` gives the derivations. `images.csv` reports thresholds and tails, `direct.csv` the propagation checks, `point.csv` the sampling control, `frequency.csv` the frequency-by-frequency canonical checks and `curves.csv` the measured comparisons. RITSAR used a Python 2 integer-division adapter for two subscripts, compensation for its |k| filter and normalization by sample count. Both formers used endpoint-linearized axes from the single-precision inputs. No autofocus, absolute GOTCHA target calibration, coordinate-survey check, finite-cylinder solver, edge diffraction, phase comparison, full-aperture or multi-polarization benchmark. Digitized curves do not establish the cause of a discrepancy. Raw chamber samples and surveyed, calibrated targets in a fixed-elevation collection would make a stronger absolute validation.
 
-![GOTCHA residuals by reference configuration](https://raw.githubusercontent.com/14cole/20261028_GRIM/HASH/review/plotting_codex_2/t6/residuals.png)
+![GOTCHA residuals by reference configuration](https://raw.githubusercontent.com/14cole/20261028_GRIM/eb5f5302ed3ca3e88f445bdebca571de6f4d84d9/review/plotting_codex_2/t6/residuals.png)

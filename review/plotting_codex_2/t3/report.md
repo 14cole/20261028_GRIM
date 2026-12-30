@@ -1,6 +1,6 @@
 PLOTTING INVESTIGATION (Codex): T3, When do two signatures agree?
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts, [figure and results](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t3) on `review/plotting-codex-2`, `review/plotting_codex_2/t3`, commit `HASH`. Linux x86-64, Python 3.12.14, NumPy 2.4.6, Matplotlib 3.11.2, PySide6 6.11.1 offscreen. From repository root after the stated setup, run the following once for all findings.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts, [figure and results](https://github.com/14cole/20261028_GRIM/tree/b23df9fa77be4fb29cfb3ef1df8794b322733ce2/review/plotting_codex_2/t3) on `review/plotting-codex-2`, `review/plotting_codex_2/t3`, commit `b23df9fa77be4fb29cfb3ef1df8794b322733ce2`. Linux x86-64, Python 3.12.14, NumPy 2.4.6, Matplotlib 3.11.2, PySide6 6.11.1 offscreen. From repository root after the stated setup, run the following once for all findings.
 
 ```sh
 export PYTHONPATH="$PWD:$PWD/tools/GHOST" OPENBLAS_NUM_THREADS=1 QT_QPA_PLATFORM=offscreen
@@ -28,4 +28,4 @@ Add angle coverage alongside the native dB trace and retain signed exceptions by
 
 `expected.md` gives the independent derivation. `looks.csv.gz` holds per-azimuth raw and registered differences for the examples, `summary.csv` the metrics, `limits.csv` the censoring sweep, `trials.csv` the 32-seed results. A 90° phase rotation passed every magnitude look. This does not test coherent agreement. No inference between sampled looks, no measured frequency of these problems and no claim of independent neighboring samples. Blind repeat measurements with known angles, gain errors and instrument limits would test whether this diagnostic transfers. Reject it for a target class if it routinely hides known changes on held-out sectors.
 
-![RF scores, angular coverage and signed residuals](https://raw.githubusercontent.com/14cole/20261028_GRIM/HASH/review/plotting_codex_2/t3/comparison.png)
+![RF scores, angular coverage and signed residuals](https://raw.githubusercontent.com/14cole/20261028_GRIM/b23df9fa77be4fb29cfb3ef1df8794b322733ce2/review/plotting_codex_2/t3/comparison.png)

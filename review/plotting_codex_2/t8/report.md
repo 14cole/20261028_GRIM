@@ -1,6 +1,6 @@
 PLOTTING INVESTIGATION (Codex): T8, One truth through every route
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. [Scripts, per-look results and figure](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t8) on `review/plotting-codex-2`, `review/plotting_codex_2/t8`, commit `HASH`. Linux x86-64, Python 3.12.14, NumPy 2.4.6, Matplotlib 3.11.2, PySide6 6.11.1 offscreen, one BLAS thread.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. [Scripts, per-look results and figure](https://github.com/14cole/20261028_GRIM/tree/a4b7c5612b10bc4eaa5795f40acce6b038e7c81c/review/plotting_codex_2/t8) on `review/plotting-codex-2`, `review/plotting_codex_2/t8`, commit `a4b7c5612b10bc4eaa5795f40acce6b038e7c81c`. Linux x86-64, Python 3.12.14, NumPy 2.4.6, Matplotlib 3.11.2, PySide6 6.11.1 offscreen, one BLAS thread.
 
 **Answer**
 

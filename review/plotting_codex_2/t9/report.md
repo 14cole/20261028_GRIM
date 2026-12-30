@@ -1,6 +1,6 @@
 PLOTTING INVESTIGATION (Codex): T9, Better images from difficult sweeps
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts and results on `review/plotting-codex-2` in [review/plotting_codex_2/t9](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t9) at `HASH`. Linux x86-64, Python 3.12.14, pinned requirements, Qt offscreen. One command from root after setup repeats T9.1–T9.4.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts and results on `review/plotting-codex-2` in [review/plotting_codex_2/t9](https://github.com/14cole/20261028_GRIM/tree/5ac82b60cc551fffbcfe182d4a0e92c16be9f485/review/plotting_codex_2/t9) at `5ac82b60cc551fffbcfe182d4a0e92c16be9f485`. Linux x86-64, Python 3.12.14, pinned requirements, Qt offscreen. One command from root after setup repeats T9.1–T9.4.
 
 ```sh
 QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH="$PWD:$PWD/tools/GHOST" .venv/bin/python review/plotting_codex_2/t9/study.py
@@ -10,7 +10,7 @@ QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH="$
 
 Restrict the image to the area every acquisition supports before judging weak returns. For joined ISAR sweeps covering the same band, try normalizing the total frequency weight separately at each look. A regularized Fourier fit worked better on scattered missing samples when the delay span was known independently. Always inspect the original image alongside it because a clean-looking fit can erase a real target.
 
-[Prototype images](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t9/points.png) · [Per-azimuth results](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t9/scores.csv) · [Summary](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t9/summary.csv)
+[Prototype images](https://github.com/14cole/20261028_GRIM/blob/5ac82b60cc551fffbcfe182d4a0e92c16be9f485/review/plotting_codex_2/t9/points.png) · [Per-azimuth results](https://github.com/14cole/20261028_GRIM/blob/5ac82b60cc551fffbcfe182d4a0e92c16be9f485/review/plotting_codex_2/t9/scores.csv) · [Summary](https://github.com/14cole/20261028_GRIM/blob/5ac82b60cc551fffbcfe182d4a0e92c16be9f485/review/plotting_codex_2/t9/summary.csv)
 
 **T9.1 — Fault, effect of the support problem in T7.** `GRIM_Backend/isar/support.py:378–429,457–495`. After my independent benchmark I took the join at `GRIM_Backend/tests/test_isar_formation.py:188`, 10/20 MHz parts, and dropped 3% independently (seed 0). The clean point at (0.35, 0.50) m had nothing outside the test box above −53.48 dB. Now the largest false return is **−13.18 dB** at (0.098, −6.993) m, one coarse repeat away in range. The false peak survived display blanking (visible = 1 in replication.csv). The displayed range doubled from ±3.75 m to ±7.49 m. Within common support the worst is −31.57 dB. Reweighting each look improves that to −39.77 dB but makes the alias −9.71 dB. With a second seed the original worst is −27.69 dB. With 10/7 MHz steps, both seeds give about −14 dB beyond common support.
 

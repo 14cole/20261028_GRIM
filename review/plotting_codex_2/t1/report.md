@@ -1,6 +1,6 @@
 PLOTTING INVESTIGATION (Codex): T1, Can Mask Cut recover a feature within 3 dB?
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts and results on `review/plotting-codex-2` in [review/plotting_codex_2/t1](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t1) at `HASH`. Linux x86-64, Python 3.12.14, pinned requirements, offscreen Qt, single BLAS thread. From root after setup, run this one command for all findings.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts and results on `review/plotting-codex-2` in [review/plotting_codex_2/t1](https://github.com/14cole/20261028_GRIM/tree/291e12f36d98236a28aa77a4c423ad49f664d382/review/plotting_codex_2/t1) at `291e12f36d98236a28aa77a4c423ad49f664d382`. Linux x86-64, Python 3.12.14, pinned requirements, offscreen Qt, single BLAS thread. From root after setup, run this one command for all findings.
 
 ```sh
 export QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH="$PWD:$PWD/tools/GHOST" D=review/plotting_codex_2/t1 && .venv/bin/python "$D/study.py" && .venv/bin/python "$D/controls.py"
@@ -10,7 +10,7 @@ export QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHON
 
 Use a matched complex with/without difference when you can hold the background fixed. With just one run, check the proposed cut against a line and point fit if the geometry and illumination justify it. For this isolated, nonresonant line, start with 2–4 in of clear margin at 4 GHz bandwidth. Give a resonator room for its delayed return, and reject a cut as evidence of a 3 dB match if another unresolved contributor is plausible. Check each look and frequency, including broadside.
 
-[Signed errors](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t1/errors.png) · [Distance and margin map](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t1/map.png) · [Per-sample CSV](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t1/per_sample.csv)
+[Signed errors](https://github.com/14cole/20261028_GRIM/blob/291e12f36d98236a28aa77a4c423ad49f664d382/review/plotting_codex_2/t1/errors.png) · [Distance and margin map](https://github.com/14cole/20261028_GRIM/blob/291e12f36d98236a28aa77a4c423ad49f664d382/review/plotting_codex_2/t1/map.png) · [Per-sample CSV](https://github.com/14cole/20261028_GRIM/blob/291e12f36d98236a28aa77a4c423ad49f664d382/review/plotting_codex_2/t1/per_sample.csv)
 
 **Reference.** Integrating a unit broadside field uniformly over length L gives sinc(2 f L sin a / c), normalized with π. Multiply by 1/(1 + 2j Q (f/10 GHz − 1)) for ringing. Add a point of amplitude 10^(level/20) with round-trip phase −4π f d cos a / c. Default 24 in, ±15° by 0.5°, 8–12 GHz by 50 MHz, 20 in behind, zero extra phase, rectangle extending 4 in each way. Expected Include is the line alone. Score 20 log10 |Include/line| on the inner 80% of each axis including endpoints and down to −30 dB of line peak. No independent-sample inference. All repeat commands above run both scripts.
 

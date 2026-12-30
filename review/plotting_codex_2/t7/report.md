@@ -1,6 +1,6 @@
 PLOTTING INVESTIGATION (Codex): T7, Replaying P1–P15 and breaking the joined-sweep fixes
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts and [logs](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t7) on `review/plotting-codex-2`, `review/plotting_codex_2/t7`, commit `HASH`. Linux x86-64, Python 3.12.14, pinned requirements, Qt offscreen, single BLAS thread.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts and [logs](https://github.com/14cole/20261028_GRIM/tree/ce79e6c055bf4c8ffdb94ae53efc12fea33d4bfa/review/plotting_codex_2/t7) on `review/plotting-codex-2`, `review/plotting_codex_2/t7`, commit `ce79e6c055bf4c8ffdb94ae53efc12fea33d4bfa`. Linux x86-64, Python 3.12.14, pinned requirements, Qt offscreen, single BLAS thread.
 
 **Answer**
 

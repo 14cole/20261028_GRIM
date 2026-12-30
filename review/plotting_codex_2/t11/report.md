@@ -1,12 +1,12 @@
 PLOTTING INVESTIGATION (Codex): T11, Two-hour sessions at 150% and 200% scaling
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. [Scripts and action logs](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t11) on `review/plotting-codex-2`, `review/plotting_codex_2/t11`, commit `HASH`. Linux x86-64, 4 CPU quota, 16 GiB, Python 3.12.14, NumPy 2.4.6, PySide6 6.11.1 offscreen, Matplotlib 3.11.2. From the repository root after setup run `bash review/plotting_codex_2/t11/run.sh` for all findings. Append `short` to repeat only the active-job and pixel checks. Each long run lasts two hours, with the two scales in parallel.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. [Scripts and action logs](https://github.com/14cole/20261028_GRIM/tree/6f79af37997493d658762ff28c4b0545dd8d93c3/review/plotting_codex_2/t11) on `review/plotting-codex-2`, `review/plotting_codex_2/t11`, commit `6f79af37997493d658762ff28c4b0545dd8d93c3`. Linux x86-64, 4 CPU quota, 16 GiB, Python 3.12.14, NumPy 2.4.6, PySide6 6.11.1 offscreen, Matplotlib 3.11.2. From the repository root after setup run `bash review/plotting_codex_2/t11/run.sh` for all findings. Append `short` to repeat only the active-job and pixel checks. Each long run lasts two hours, with the two scales in parallel.
 
 **Answer**
 
 Check the dataset label and selected frequency after changing jobs, especially when using Hold. I found no numerical reason to restart GRIM periodically in these sessions. The measured 200% process retained more memory in its second hour, but the run did not establish an ongoing leak. The window checks here do not override the convention and file-route failures in T8.
 
-[Memory and duration plot](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t11/sessions.png) · [Counts and largest errors](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t11/summary.csv)
+[Memory and duration plot](https://github.com/14cole/20261028_GRIM/blob/6f79af37997493d658762ff28c4b0545dd8d93c3/review/plotting_codex_2/t11/sessions.png) · [Counts and largest errors](https://github.com/14cole/20261028_GRIM/blob/6f79af37997493d658762ff28c4b0545dd8d93c3/review/plotting_codex_2/t11/summary.csv)
 
 **T11.1 · limit, negative result · GRIM_Backend/plotting/slider.py:194–287, ui/dataset_actions.py:3242–3330, ui/sweep_export.py:188–319, ui/mask_cut.py:396–421.** Actual GrimCutWindow, three synthetic HH grids, 21 angles × 9 tones, temporary preferences. The expected selected trace is 0 dBsm for scene 0 or 8i + 0.4a + 2(f−10) dBsm for scene i = 1 or 2, angle in degrees, f in GHz. One step is a complete action ending in a figure readback. A fixed opening sequence exercises all actions. Random actions follow with two seconds of event processing between them.
 

@@ -1,6 +1,6 @@
 PLOTTING INVESTIGATION (Codex): T2, Does the line model agree with the panel cut?
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts, reference derivation and results on `review/plotting-codex-2` in [review/plotting_codex_2/t2](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t2) at `HASH`. Linux x86-64, Python 3.12.14, pinned requirements, offscreen Qt. One command from root after setup repeats T2.1–T2.4.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts, reference derivation and results on `review/plotting-codex-2` in [review/plotting_codex_2/t2](https://github.com/14cole/20261028_GRIM/tree/ed0bdc32ae4a0dbbd2ef7237337f014f1876d301/review/plotting_codex_2/t2) at `ed0bdc32ae4a0dbbd2ef7237337f014f1876d301`. Linux x86-64, Python 3.12.14, pinned requirements, offscreen Qt. One command from root after setup repeats T2.1–T2.4.
 
 ```sh
 QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH="$PWD:$PWD/tools/GHOST" .venv/bin/python review/plotting_codex_2/t2/study.py
@@ -10,7 +10,7 @@ QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH="$
 
 Compare the line with **Coherent −** of matched 3-D solves at the original angles and frequencies, before any cut. Verify registration against the strength of the clean panel. On this small sheet the line met 3 dB for 78% HH and 82% VV, the whole-panel cut for 0% and 47%, and the two agreed with each other for 0% and 53%. Use the line for a broadside estimate here and check finite ends separately near nulls.
 
-[Azimuth plot](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t2/panel.png) · [Signed errors at every sample](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t2/samples.csv)
+[Azimuth plot](https://github.com/14cole/20261028_GRIM/blob/ed0bdc32ae4a0dbbd2ef7237337f014f1876d301/review/plotting_codex_2/t2/panel.png) · [Signed errors at every sample](https://github.com/14cole/20261028_GRIM/blob/ed0bdc32ae4a0dbbd2ef7237337f014f1876d301/review/plotting_codex_2/t2/samples.csv)
 
 **Reference** — Independent 3-D Galerkin electric-field integral equation, 24 × 6 in zero-thickness 50 Ω/square sheet, 24 × 1 in through opening along the horizontal axis. Delta is the complex field change including redistribution over the panel. Sweep ±30° in 1° steps and 0.8–1.6 GHz in 40 MHz steps. Count the inner 80% of each axis within 30 dB of each polarization's delta peak. All 727 HH and 833 VV qualifying samples changed by <0.4 dB from 1/4 to 1/6 in mesh, and <0.12 dB from 1/6 to 1/8 in at 1.2 GHz. These are synthetic sample fractions. Field prevalence is unknown.
 

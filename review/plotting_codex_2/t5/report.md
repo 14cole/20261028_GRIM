@@ -1,6 +1,6 @@
 PLOTTING INVESTIGATION (Codex): T5, Measurement errors that survive a good-looking image
 
-Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts and [results](https://github.com/14cole/20261028_GRIM/tree/HASH/review/plotting_codex_2/t5) on `review/plotting-codex-2`, `review/plotting_codex_2/t5`, commit `HASH`. Linux x86-64, Python 3.12.14, pinned requirements, Qt offscreen. One command from repository root after setup repeats T5.1–T5.4.
+Investigated `86a884201a89e25cbbef3b55376a9099884b41f6`. Scripts and [results](https://github.com/14cole/20261028_GRIM/tree/74d8b01e08a72e5e5446b412363648e33b2b9086/review/plotting_codex_2/t5) on `review/plotting-codex-2`, `review/plotting_codex_2/t5`, commit `74d8b01e08a72e5e5446b412363648e33b2b9086`. Linux x86-64, Python 3.12.14, pinned requirements, Qt offscreen. One command from repository root after setup repeats T5.1–T5.4.
 
 ```sh
 export PYTHONPATH="$PWD:$PWD/tools/GHOST" OPENBLAS_NUM_THREADS=1 QT_QPA_PLATFORM=offscreen D=review/plotting_codex_2/t5 && .venv/bin/python "$D/measure.py" && .venv/bin/python "$D/threshold.py" && .venv/bin/python "$D/check.py"
@@ -12,7 +12,7 @@ Register the complex runs and compare per-look differences before trusting an im
 
 **Common experiment.** Two isotropic points at (0.20,0.02) and (−0.15,0) m, amplitudes 1 and 0.65j. Sum exp(−4πj f range/c) times amplitude, with plane-wave range x sin a + y cos a. 41 × 81, ±10°, 8–12 GHz. Hann coherent backprojection, fixed mask x [−0.27,0.32], y [−0.13,0.15] m. Expected change zero. Compare nominal primary pixel and global image peak to clean image, full-grid linear statistics in dB to clean statistics. Cut column is P90 absolute dB change vs **clean cut** at surviving inner 80% coordinates. The clean cut itself had 0.88 dB P90 error vs true field. Total errors are separate in `sweep.csv`. Noise rows use medians of five seeds.
 
-**First tested input reaching 1 / 3 dB**, in the units of each row. A dash means neither crossed within the tested range. See [curves](https://github.com/14cole/20261028_GRIM/blob/HASH/review/plotting_codex_2/t5/levels.png), `first.csv` for total and incremental crossings and `sweep.csv` for signed changes. Nonmonotone responses are common. These are grid crossings, not safe limits.
+**First tested input reaching 1 / 3 dB**, in the units of each row. A dash means neither crossed within the tested range. See [curves](https://github.com/14cole/20261028_GRIM/blob/74d8b01e08a72e5e5446b412363648e33b2b9086/review/plotting_codex_2/t5/levels.png), `first.csv` for total and incremental crossings and `sweep.csv` for signed changes. Nonmonotone responses are common. These are grid crossings, not safe limits.
 
 | Perturbation | Pixel | Peak | Cut | Mean | Median | P90 | Max |
 |---|---|---|---|---|---|---|---|
