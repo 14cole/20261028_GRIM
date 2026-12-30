@@ -36,7 +36,7 @@ from .isar_mode import (
 )
 from .isar_render import set_own_limits_aside
 from GRIM_Backend.isar.backprojection import _FourierAxis, _window_at
-from GRIM_Backend.isar.support import C0, _spacing_table, look_steps, without_rounding
+from GRIM_Backend.isar.support import C0, _spacing_table, look_steps, rounding_note, without_rounding
 from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import angular_bands, pool_image_peaks, attach_block_peak_probe
 
@@ -375,7 +375,7 @@ def render(self) -> None:
     unit_name, unit_scale = _length_unit(units_combo.currentText() if units_combo else "in")
     window_control = getattr(self, "combo_isar_window", None)
     window_options = {"window": window_control.currentText()} if window_control is not None else {
-        "window_arrays": [self._isar_window(len(_frequency_plan(plan)[1]["target"])) for plan in plans]}
+        "window_arrays": [self._isar_window(len(_frequency_plan(plan)[-1]["target"])) for plan in plans]}
     request = PlotRequest("az_vs_range", reference, tuple(plans),
         scale=self._plot_scale_mode(), options={**window_options,
             "unit_name": unit_name, "unit_scale": unit_scale,
@@ -398,8 +398,10 @@ def _stored_frequencies_hz(plan):
 def _frequency_plan(plan):
     azimuth, _, frequency, _ = plan.selection
     # An even sweep stored with few decimals was measured at the even frequencies.
-    freq_hz = without_rounding(_stored_frequencies_hz(plan))[0]
-    return freq_hz, _uniform_resample_plan(freq_hz,
+    freq_hz, rounding = without_rounding(_stored_frequencies_hz(plan))
+    unit = common.axis_unit(plan.dataset, "frequency")
+    notes = [rounding_note("frequencies", rounding / _unit_to_hz_scale(unit), f" {unit}")] if rounding > 0.0 else []
+    return freq_hz, notes, _uniform_resample_plan(freq_hz,
         max_output_samples=max(len(frequency), _MAX_INTERP_COMPLEX_CELLS // max(len(azimuth), 1)))
 
 
@@ -413,17 +415,16 @@ def prepare_azimuth_range(request, cancel=None, *, batch_bytes=8 * 1024**2):
         sampling = _frequency_plan(plan)
         frequency_plans.append(sampling)
     panels = []
-    for index, (plan, (freq_hz, sampling)) in enumerate(zip(request.plans, frequency_plans)):
+    for index, (plan, (freq_hz, notes, sampling)) in enumerate(zip(request.plans, frequency_plans)):
         check_cancel(cancel)
-        panels.append(_prepare_panel(request, plan, freq_hz, sampling, index, cancel, batch_bytes))
+        panels.append(_prepare_panel(request, plan, freq_hz, notes, sampling, index, cancel, batch_bytes))
     return PlotResult(request, panels, skipped=request.options.get("skipped", []))
 
 
-def _prepare_panel(request, plan, freq_hz, frequency_plan, index, cancel, batch_bytes):
+def _prepare_panel(request, plan, freq_hz, metadata_notes, frequency_plan, index, cancel, batch_bytes):
     """Form the range profiles of one panel."""
     dataset = plan.dataset
     flip_y = bool(request.options.get("flip_y", False))
-    metadata_notes = []
     time_sign = _range_convention(dataset, flip_y=flip_y, notes=metadata_notes)
     if dataset.phase_coverage() == "none":
         # Zero-power cells of power-only data read as 0+0j and would pass the

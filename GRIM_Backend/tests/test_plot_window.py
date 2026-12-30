@@ -19,6 +19,7 @@ from matplotlib.colors import to_hex
 from matplotlib.figure import Figure
 from matplotlib.image import imread
 from matplotlib.lines import Line2D
+from matplotlib.transforms import Bbox
 import numpy as np
 from PySide6.QtCore import QItemSelectionModel, QSettings, Qt
 from PySide6.QtGui import QColor, QFontDatabase, QFontMetrics
@@ -29,7 +30,7 @@ from GRIM_Backend.execution.plot_jobs import PlotJobRunner
 from GRIM_Backend.isar.source_frame import GHOST_FRAME
 from GRIM_Backend.plotting.analysis_preparation import nearest_sample
 from GRIM_Backend.plotting.image_analysis import compare_records, records_from_figure
-from GRIM_Backend.plotting.low_plots import panel_title
+from GRIM_Backend.plotting.low_plots import _times_too_long, panel_title
 from GRIM_Backend.plotting.modes import isar_mode
 from GRIM_Backend.plotting.sweep_analysis import sector_text
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
@@ -468,6 +469,46 @@ class SeveralPanels(WindowTestCase):
                         self.plot(tab, name, rows, size)
                         self.assertEqual(len(self.window.plot_axes), rows)
                         self.assertApart()
+
+    def test_the_title_beside_one_image(self):
+        """The color bar of a narrow window hid the end of the frequency above the vertical cut."""
+        window, controls = self.window, self.window.image_analysis_controls
+        azimuth, frequency = np.arange(-20.0, 21.0), np.linspace(8.0, 12.0, 22)
+        self.add(RcsGrid(azimuth, [0.0], frequency, ["HH"], rcs=np.ones((41, 1, 22, 1), complex),
+                         units={"azimuth": "deg", "elevation": "deg", "frequency": "GHz"}), "one")
+        for combo, axis in ((controls.combo_x, "frequency"), (controls.combo_y, "azimuth")):
+            combo.setCurrentIndex(combo.findData(axis))
+        for size in ((1000, 673), (1163, 673), (1550, 900)):
+            window.resize(*size)
+            self.use_normal_letters()
+            self.select(len(self.NAMES))
+            for listing in (window.list_az, window.list_freq, window.list_pol, window.list_elev):
+                listing.selectAll()
+            self.click("waterfall")
+            shared, vertical = window.chk_colorbar_shared, controls.check_vertical
+
+            def cut(frequency):
+                window.plot_figure._grim_linked_cuts.update(frequency, 0.0)
+            for name, change in (("new", lambda: cut(10.1)),
+                                 ("a color bar of its own", lambda: shared.setChecked(False)),
+                                 ("the shared one", lambda: shared.setChecked(True)),
+                                 ("without the cut", lambda: vertical.setChecked(False)),
+                                 ("with it", lambda: vertical.setChecked(True)),
+                                 ("another place", lambda: cut(8.2))):
+                with self.subTest(name, size=size):
+                    change()
+                    self.settle()
+                    self.assertApart()
+                    titles = [axes.get_title() for axes in window.plot_figure.axes]
+                    place = "8.19048" if name == "another place" else "10.0952"
+                    self.assertEqual(f"Vertical cuts\nfrequency = {place} GHz" in titles, name != "without the cut")
+
+    def test_only_a_plot_beside_a_title_makes_it_smaller(self):
+        """The tail of a y reaches a little into the height of the plots below."""
+        title = Bbox.from_extents(100.0, 99.3, 300.0, 130.0)
+        for top, smaller in ((100.0, False), (130.0, True)):
+            plots = Bbox.from_extents(120.0, 0.0, 240.0, 100.0), Bbox.from_extents(260.0, 0.0, 400.0, top)
+            self.assertEqual(_times_too_long(title, [], plots, 1000.0, 4.0) > 1.0, smaller)
 
     def test_letters_are_still_when_nothing_changes(self):
         """The room for titles depends on their size, so they could grow and shrink in turn."""

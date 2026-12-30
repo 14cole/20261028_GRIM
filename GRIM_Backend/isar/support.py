@@ -256,6 +256,12 @@ def without_rounding(positions, largest=0.0) -> tuple[np.ndarray, float]:
     return (values, rounding) if np.all(np.diff(values) > 0.0) else (positions, 0.0)
 
 
+def rounding_note(positions, unit, unit_name) -> str:
+    """What the plot says when it used ``without_rounding``. ``positions`` names what was rounded."""
+    unit = np.format_float_positional(unit, 3, fractional=False, trim="-")
+    return f"{positions} treated as even steps rounded to {unit}{unit_name}"
+
+
 def _passes_without_rounding(positions, passes, error) -> tuple[np.ndarray, float]:
     """``without_rounding`` if the looks of so many rounded even sweeps alternate, otherwise the unit is 0."""
     if len(positions) < 6 * passes:
@@ -491,6 +497,8 @@ def spacing_weights(azimuth_degrees, frequency_hz, measured=None, full_circle=Fa
 
 def _distances(steps, frequency_hz, elevation_deg):
     """Distances (m) across and along the line of sight that these azimuth and frequency steps support."""
+    if np.isnan(steps).any():  # one position has no step
+        raise ValueError("Samples with phase are needed at two or more azimuths and two or more frequencies")
     scale = C0 / (4.0 * abs(float(np.cos(np.deg2rad(elevation_deg)))))
     return scale / (float(np.max(frequency_hz)) * np.deg2rad(steps[0])), scale / steps[1]
 

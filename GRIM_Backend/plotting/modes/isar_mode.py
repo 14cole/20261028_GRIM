@@ -14,15 +14,14 @@ from scipy.ndimage import affine_transform
 from . import common
 from GRIM_Backend.datasets.periodic_azimuth import repeated_directions, unwrap as _unwrap_degrees
 from GRIM_Backend.datasets.parallel_blocks import run_tiles, scaled_cells
-from GRIM_Backend.isar.geometry import (angular_bands, angular_sublooks, aperture_bands, aperture_indices,
-                                        blank_unsupported)
+from GRIM_Backend.isar.geometry import angular_bands, angular_sublooks, aperture_bands, aperture_indices
 from GRIM_Backend.isar.interpolation import cartesian_pair, keystone_pair, plan_cache_bytes, resample_pair
 from GRIM_Backend.isar.quality import (
     plan_isar, image_contract, psf_metrics, scene_extents, cartesian_support_scale, ENGINE_VERSION,
     COMPOSITE_LOOK_DEGREES, aperture_mode as normalize_aperture_mode,
 )
-from GRIM_Backend.isar.support import (look_limits, missing_steps, spacing_summary, supported_area,
-                                       supported_half_extents, supported_outline, without_rounding)
+from GRIM_Backend.isar.support import (is_supported, look_limits, missing_steps, rounding_note, spacing_summary,
+                                       supported_area, supported_half_extents, supported_outline, without_rounding)
 from GRIM_Backend.isar.memory import (
     BATCH_BYTES, compute_memory_policy, current_memory_policy, resolve_memory_limit,
 )
@@ -1929,8 +1928,8 @@ def _composite_geometry(dataset, band_az_indices, freq_hz, unit_scale, *, recon,
     return chunk_specs, half, body_half, pitch, counts
 
 
-def _max_rotated_look(comp, x_axis, y_axis, look, theta_c):
-    """Raise ``comp`` to one look, sampled bilinearly on the body-frame grid.
+def _max_rotated_look(comp, x_axis, y_axis, look, theta_c, outline):
+    """Raise ``comp`` to one look, sampled bilinearly on the body-frame grid, inside ``outline`` (corners on that grid).
 
     Unknown body-grid cells are not measured zero returns. fmax keeps a
     previous contributing look when this look is unavailable, while an
@@ -1947,9 +1946,12 @@ def _max_rotated_look(comp, x_axis, y_axis, look, theta_c):
     def update(start):
         rows = comp[start:start + count]
         corner = rotation @ [x_axis[start], y_axis[0]]
-        np.fmax(rows, affine_transform(
+        turned = affine_transform(
             look["magnitude"], rotation * pitch / per_pixel[:, None], (corner - first) / per_pixel,
-            output_shape=rows.shape, output=np.float32, order=1, cval=np.nan, prefilter=False), out=rows)
+            output_shape=rows.shape, output=np.float32, order=1, cval=np.nan, prefilter=False)
+        # Blank on this grid: a blank pixel of the look itself would take its neighbors with it.
+        turned[~is_supported(x_axis[start:start + count], y_axis, outline)] = np.nan
+        np.fmax(rows, turned, out=rows)
 
     run_tiles(update, range(0, comp.shape[0], count))
 
@@ -2197,10 +2199,12 @@ def _compute_band_composite(
             )
         if isinstance(r, str):
             return r
-        # What a look does not support, it would show at another place.
-        blank_unsupported(r, r["magnitude"])
+        # If the steps change inside the look, PFA does not center it at the mean of its samples.
+        theta_c = np.deg2rad(r["image_contract"]["look_center_degrees"])
         cos, sin = np.cos(theta_c), np.sin(theta_c)
-        supported = np.maximum(supported, np.abs(r["supported_area"] @ [[cos, -sin], [sin, cos]]).max(axis=0))
+        # What a look does not support, it would show at another place.
+        outline = r["supported_area"] @ [[cos, -sin], [sin, cos]]
+        supported = np.maximum(supported, np.abs(outline).max(axis=0))
         look_diagnostics.append({"sampling": r.get("sampling", {}), "psf": r.get("psf", {}),
             "phase_coverage": r.get("phase_coverage", 0.),
             "accuracy_plan": look_plan})
@@ -2216,7 +2220,7 @@ def _compute_band_composite(
 
         if _cancel_requested(cancel_check):
             return "ISAR computation superseded."
-        _max_rotated_look(comp, axis, y_axis, r, theta_c)
+        _max_rotated_look(comp, axis, y_axis, r, theta_c, outline)
         del r
         if _cancel_requested(cancel_check):
             return "ISAR computation superseded."
@@ -2354,9 +2358,11 @@ def _compute_bands(params: dict):
     centers = params.get("band_centers") or [None] * len(params["bands"])
     # Rounded frequencies and azimuths would show a target again at places that the samples support.
     frequencies, rounding = without_rounding(params["freq_hz"])
+    source, frequency_notes = params["dataset"], []
     if rounding > 0.0:
         params = dict(params, freq_hz=frequencies, df=float(np.mean(np.diff(frequencies))))
-    source = params["dataset"]
+        unit = common.axis_unit(source, "frequency")
+        frequency_notes = [rounding_note("frequencies", rounding / _unit_to_hz_scale(unit), f" {unit}")]
     for band_az_indices, band_center in zip(params["bands"], centers):
         params = dict(params, dataset=source)
         if band_center is not None:  # this sector crosses the azimuth seam
@@ -2374,6 +2380,7 @@ def _compute_bands(params: dict):
         if params.get("az_center_deg") is not None:
             az_band = _unwrap_degrees(az_band, params["az_center_deg"])
         stored_looks, (az_band, rounding) = az_band, _looks_without_rounding(az_band)
+        rounding_notes = ([rounding_note("azimuths", rounding, "°")] if rounding > 0.0 else []) + frequency_notes
         once, repeats = _each_direction_once(
             source, band_az_indices, params["freq_indices_sorted"], params["elev_idx"], params["pol_idx"])
         params = dict(params, dataset=once if rounding == 0.0 else _EvenLooks(once, band_az_indices, az_band))
@@ -2546,10 +2553,10 @@ def _compute_bands(params: dict):
         contract_assumptions = tuple(
             str(value) for value in params.get("isar_contract_assumptions", ())
         )
-        result["isar_metadata_notes"] = list(dict.fromkeys(
+        metadata_notes = list(dict.fromkeys(
             [*params.get("isar_metadata_notes", ()), *result.get("isar_metadata_notes", ())]))
-        result["isar_contract_user_assumed"] = bool(
-            contract_assumptions or result["isar_metadata_notes"])
+        result["isar_contract_user_assumed"] = bool(contract_assumptions or metadata_notes)
+        result["isar_metadata_notes"] = metadata_notes + rounding_notes
         result["isar_contract_undeclared_fields"] = list(contract_assumptions)
         source_time = plot_phase_conventions(params["dataset"])[0]
         result["time_convention_conjugated"] = source_time == "-jwt"
