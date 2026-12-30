@@ -62,7 +62,7 @@ All three points, with the sentence on narrow seams below, are corrected in [UPD
 
 ### PO Solver
 
-- **R11. The round body is found 4 to 105% too thick in 31 of 500 one-piece bodies with fins** ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8204914975), [script](scripts/round_survey.py)). It is [the first point of my page on UPD-216](../fifth_round/po_solids.md). With the change proposed there, all 500 are right.
+- **R11. The round body is found 4 to 105% too thick in 31 of 500 one-piece bodies with fins** ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8204914975), [script](scripts/round_survey.py)). It is [the first point of my page on UPD-216](../fifth_round/po_solids.md). With the change proposed there, all 500 are right. The session's correction (2ef97cb7, in [UPD-216](../../../reviews/UPD-216/README.md)) finds all 1,720 right.
 - **R8. Bounces on flat fins with shallow bevels.** The PO Solver session found the cause, and I confirmed it with a calculation of my own: see [the page on Codex's first PO review](../po_codex/README.md).
 
 ## Narrow seams in wide panels (GHOST, item 1)
@@ -119,7 +119,7 @@ All three points, with the sentence on narrow seams below, are corrected in [UPD
 **PO Solver**
 
 - Comparisons with full wave and with measured models of the University of Texas at Austin (R1 to R7, R10, and most of the third round). PO alone misses 3 dB on a little more than half of the looks of small aircraft models. Changes between designs come out in the right direction in 59 to 64% of the looks at 1 GHz. None of the extra quantities that Codex tried tells which looks are wrong. These are limits of PO.
-- [R5, third round](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8205621866): a step just below a tenth of a wavelength. If another frequency is added to the run, single looks move by up to 13.5 dB, for steps up to 0.06 mm below the limit on a 2.2 m long body ([script](scripts/one_step.py)). Passed on as a small point: ask at the limit itself, as Codex's trial does.
+- [R5, third round](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8205621866): a step just below a tenth of a wavelength. If another frequency is added to the run, single looks move by up to 13.5 dB, for steps up to 0.06 mm below the limit on a 2.2 m long body ([script](scripts/one_step.py)). Passed on as a small point: ask at the limit itself, as Codex's trial does. Corrected in [UPD-235](../../../reviews/UPD-235/README.md) (5adcd264).
 - [R7, third round](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8205813103): splinter triangles beside the tip of a fin. The edge isn't lost, it runs on the inner side of the splinter, 0.07 to 0.14 mm away. The field moved by at most 1.4 dB, 43 dB below the peak (Codex).
 - [R8](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8205014310), [R9](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8206042415): turned and mirrored bodies give other weak bounce returns. With the change for flat fins (above) there are fewer. The further trials make the results repeatable but not more accurate.
 - R9: coated spheres of 8 to 50 mm radius: 5 of 30 more than 3 dB off because one impedance stands for the coating. R12: the compiled phase integral saves a quarter of the time for three small fins (Codex). R13: "Use in Assembly" and "Show in Plotting" take the runs that the plot shows, by design.

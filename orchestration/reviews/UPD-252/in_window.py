@@ -30,7 +30,7 @@ if 'entries' in sys.argv:
 if 'examples' in sys.argv:
     values = [float(a) for a in sys.argv[3:]] or [3.]; root = Path(tree)/'tools/GHOST/ghost_backend/geometry/geometries'; g = start('c.ini'); p = g.solver_tab; editor = g.geometry_tab
     for path in [root/'body.geo', root/'coating_examples/2d_outer_envelope.geo', *sorted((root/'material_examples').glob('*.geo'))]:
-        editor.open_file(str(path)); pause(.1); g.setCurrentWidget(p); p.cmb_units.setCurrentIndex(max(0, p.cmb_units.findText('inches'))); choose(p.cmb_freq_mode, p.cmb_freq_mode.itemData(p.cmb_freq_mode.findText('List')) if p.cmb_freq_mode.findText('List') >= 0 else p.cmb_freq_mode.currentData())
+        editor.open_file(str(path)); pause(.1); g.setCurrentWidget(p); p.cmb_units.setCurrentText('inches' if 'units: inches' in path.read_text().lower() else 'meters'); choose(p.cmb_freq_mode, p.cmb_freq_mode.itemData(p.cmb_freq_mode.findText('List')) if p.cmb_freq_mode.findText('List') >= 0 else p.cmb_freq_mode.currentData())
         p.edit_freq_list.setText(' '.join(f'{v:g}' for v in values)); p.edit_output.setText(str(folder/'out.grim')); out = {}
         for way in ('single', 'automatic'):
             choose(p.cmb_mesh_workflow, way); told.clear(); p.last_result = None; t = time.perf_counter(); p.btn_run.click(); done = pause(100, lambda: not p._job_is_active()); t = time.perf_counter()-t; r = p.last_result

@@ -6,9 +6,9 @@ The orchestrator session ran the scripts from it on the same version, and measur
 | | Finding | Measured here | What happens |
 |---|---|---|---|
 | P1 | A result written by a script with `units='m'` opens as inches | "Use these settings" leaves the box on inches: -46.79 instead of +17.02 dBsm, and Assembly gets no units. GRIM's own window writes the full names, so only results of scripts are concerned. As old as `main` | To be fixed: the full name in the record, and no old choice kept silently for an unknown name |
-| P5 | A coating of exactly 0 ohm is not metal | It is raised to 0.038 ohm. Over a flat plate VV then reads 9.8, 13.0, 13.4 and 3.4 dB lower than bare metal at 0, 0.001, 0.01 and 0.1 degrees, 42 to 54 dB below the peak | To be fixed: exactly 0 is metal |
-| P6 | The marked run goes to Assembly although the plot leaves it out at the chosen frequency | Confirmed, against the guide (`PO_SOLVER.md`, line 59). As old as `main` | To be fixed: the button follows what is drawn |
-| P7 | One look with 100,000 frequencies on a coated body asks for 18.8 GB | Confirmed; 1.9 GB for 10,001 frequencies | To be fixed: in parts, or refused |
+| P5 | A coating of exactly 0 ohm is not metal | It is raised to 0.038 ohm. Over a flat plate VV then reads 9.8, 13.0, 13.4 and 3.4 dB lower than bare metal at 0, 0.001, 0.01 and 0.1 degrees, 42 to 54 dB below the peak | Corrected in [UPD-240](../../../reviews/UPD-240/README.md): exactly 0 is metal |
+| P6 | The marked run goes to Assembly although the plot leaves it out at the chosen frequency | Confirmed, against the guide (`PO_SOLVER.md`, line 59). As old as `main` | Corrected in UPD-240: the button follows what is drawn |
+| P7 | One look with 100,000 frequencies on a coated body asks for 18.8 GB | Confirmed; 1.9 GB for 10,001 frequencies | Corrected in UPD-240: at most 500 frequencies at once |
 | P3 | Two copies of GRIM that finish the same new file in the same moment: one result is lost, both say saved | Confirmed, very rare | Only if it is simple |
 | P2 | Two meshes of the same body give different levels | It comes from the bounces, see below | A sentence in the guide |
 | P4 | A frequency solved alone and in a sweep gives different levels | It comes from the bounces, see below | A sentence in the guide |
@@ -62,7 +62,7 @@ This is the return with the field across a thin part. The owner has approved a [
 | | Finding | Measured here | What happens |
 |---|---|---|---|
 | P-OPS11 | With the edge rule the tab refuses a mesh with a low step: "The mesh cannot be used. could not broadcast ..." | Confirmed, the most serious one: a 2 m rocket with a band 1 or 5 mm high was refused, a run itself worked. `main` was never concerned. The PO Solver session has corrected it already (`84794b75`): [`low_step_in_tab.py`](../../../reviews/UPD-212/low_step_in_tab.py) finds all four heights accepted | Corrected; goes in with UPD-235 |
-| P-OPS2 | Blocks named "fin", "fin" and "fin (16)" end up with one name twice | Confirmed: read as "fin (16)", "fin (26)", "fin (16)", and a coating for one lands on both without a word | To be fixed: take a number that is free |
+| P-OPS2 | Blocks named "fin", "fin" and "fin (16)" end up with one name twice | Confirmed: read as "fin (16)", "fin (26)", "fin (16)", and a coating for one lands on both without a word | Corrected in [UPD-250](../../../reviews/UPD-250/README.md) |
 | P-OPS1 | A shell triangle on half of a brick's side takes the whole side away | Confirmed, 6 to 12 dB too low, but GRIM warns of the hole. A shell on a whole side, or two on its halves, is right | Only if it is simple |
 | P-OPS4 | "Assembly" also passes on a mesh that has changed under the same name since the run | Confirmed. Assembly says it with the build: "The body response was estimated from another mesh ..." | Nothing |
 | P-OPS3, 6, 7 | P1, P3 and P6 above | | As above |
@@ -108,7 +108,15 @@ I checked it with a calculation of my own, not part of GRIM: the double reflecti
 | F7 | Exactly 0 ohm; one impedance for all angles; coarse impedance tables | The first is corrected in UPD-240, the second a limit of the input. GRIM reads a coating's file in straight lines between its rows: up to 0.05 dB off for rows 0.1 GHz apart, 0.3 dB for 0.25 GHz, 1.3 dB for 0.5 GHz, 4.9 dB for 1 GHz ([`knots.py`](scripts/knots.py)). A sentence for the guide |
 | F2, F4, F8 | Its reference solver, faster full-wave runs, a script to compare | Nothing for GRIM |
 
-What Codex found later stands on [the page of its second round](../codex_second_round/README.md).
+What Codex found later stands on [the page of its second round](../codex_second_round/README.md). Its fourth PO review came after that:
+
+## The fourth review, R1 to R7 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207474637), on c7edff98)
+
+| | Finding | Judgment |
+|---|---|---|
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207235178), [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207317272) | Touching solids: a further frequency in the run changes which joints count as edges, and how finely an edge is cut. Single looks of its test bodies move by up to 6.3 dB | Confirmed with its two remedies and with my own bodies ([`several_in_one.py`](../../../reviews/UPD-235/several_in_one.py)): 21 of 153 changed. The session corrected both in its own way (5adcd264): now 0 of 74 |
+| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207160368) | A step just below or just above a tenth of a wavelength: 1 micrometer more moves the return by up to 12 dB, and full wave by nothing | A limit of the rule, in one solid too. A soft limit takes the jump away but brings no more looks within 3 dB. Not repeated |
+| R2, R4, R6, R7 | Its own solver that couples GHOST's round body with thin fins agrees with full wave within 0.5 dB on bodies 40 to 60 mm long at 3 and 5 GHz | An experiment outside GRIM, nothing to take over now |
 
 ## Start
 

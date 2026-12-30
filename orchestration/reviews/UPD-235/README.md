@@ -1,37 +1,40 @@
-# UPD-235: the joint between two touching solids is no edge
+# UPD-235, PO Solver: the joint between two touching solids is no edge
 
-PO Solver session, commits `96ae5cdd` and `84794b75`, on top of UPD-212, 216 and 232. Reviewed on 2026-12-29. It goes into `main` together with them.
+Commits 96ae5cdd and 84794b75, corrected by 5adcd264 and 47475c63 (they stand on [UPD-240](../UPD-240/README.md)). Reviewed on 2026-12-29 and 2026-12-30. It goes into `main` together with UPD-212, 216, 232 and 240.
 
-**Result: better than before in every kind of body tried, and right for most.** A nose on a tube, a nose with a shoulder in a bored tube, and fins as solids of their own now read like the same body drawn as one solid. A few rims of rings and thin layers are still counted twice, half or not at all; they were passed on to the session (below). One case is worse than before: a small step at the rear corner loses its whole edge (point 1).
+**Result: right.** A body of touching solids now reads like the same body drawn as one solid, but for a few rims of very thin or crowded rings. The first version could lose the rear edge of a rocket with a small step there; that is corrected.
 
-Here "within 3 dB" always compares the body of touching solids with the same outline drawn as one solid, PO alone. That says whether the joints do harm, not how far PO is from the exact answer.
+"Within 3 dB" always compares the touching solids with the same outline drawn as one solid, PO alone. It says whether the joints do harm, not how far PO is from the exact answer. "Without" is `main` with UPD-212, 216 and 232.
 
-| Body | | Before | With UPD-235 |
-|---|---|---|---|
-| Two touching solids, average within 30 degrees of the nose, VV / HH ([`po_joint_rims.py`](../../cross_review/results/second_round/scripts/po_joint_rims.py)) | 1.5, 3, 6 GHz | +2.8 / +4.0, +3.4 / +5.2, +3.9 / +5.8 dB | 0.0 dB |
-| Nose with a shoulder in a bored tube, same | 1.5, 3, 6 GHz | +2.3 / +2.1, +2.9 / +3.3, +3.5 / +5.0 dB | 0.0 dB |
-| Random rockets with fins on the tube ([`finned_solids.py`](finned_solids.py)) | 1.5, 4 GHz | 90, 91% of looks within 3 dB, nose average up to 3.7 dB off | 99.9, 99.7%, at most 0.2 dB off |
-| Same, fins that go into the tube | 1.5, 4 GHz | 94, 92% | 99.7, 98.8% |
-| Random rockets with rings, metal ([`rings_and_coatings.py`](rings_and_coatings.py), seed 3, 71 rockets) | 1.5, 4 GHz | 72, 76%, worst rocket 41, 50%, nose average up to 10.6, 9.4 dB off | 96, 93%, worst 61, 65%, up to 8.1, 5.8 dB off |
-| Same, with coatings on some of the solids (seed 4, 60 rockets) | 1.5, 4 GHz | 75, 77%, worst 19, 11%, up to 19.1, 14.8 dB off | 84, 86%, worst 40, 42%, up to 12.2, 13.4 dB off |
-| Two boxes with a gap, one beside the other, 310 cases ([`apart.py`](apart.py)) | | | 0 wrong |
+| Body | GHz | Without | First version | Now |
+|---|---|---|---|---|
+| Two touching solids, average within 30 degrees of the nose, VV / HH ([`po_joint_rims.py`](../../cross_review/results/second_round/scripts/po_joint_rims.py)) | 1.5, 3, 6 | +2.8 / +4.0, +3.4 / +5.2, +3.9 / +5.8 dB | 0.0 dB | 0.0 dB |
+| Random rockets with fins on the tube or into it ([`finned_solids.py`](finned_solids.py)), looks within 3 dB | 1.5, 4 | 90 to 94% | 97 to 100% | 99 to 100%, 96 to 98% |
+| Random rockets with rings, metal ([`rings_and_coatings.py`](rings_and_coatings.py), seed 5), looks within 3 dB | 1.5, 4 | | 93.2, 90.6%, worst rocket 60, 61% | 97.3, 91.5%, worst 74, 61% |
+| the same, average near the nose, most off | 1.5, 4 | | 6.4, 3.6 dB | 1.6, 2.1 dB |
+| the same with coatings (seed 6), looks within 3 dB | 1.5, 4 | | 79.0, 80.4% | 80.2, 80.5% |
+| A small step at the rear corner made of two solids ([`rear_notch.py`](rear_notch.py)), another rear edge than in one solid | 1.5, 4 | | 24 and 8 of 42 | 0 of 42 |
+| Only the edges ([`edges_random.py`](edges_random.py), seed 21): rockets with another rim than the one solid | 1.5, 4 | | 41 of 209, 38 of 269 | 10 of 158, 6 of 214 |
+| Layers 0.5 mm thick, flush with the rear face ([`thin_layers.py`](thin_layers.py)) | 1.5 | -11 to +6 dB | +3 dB | 0.0 dB |
+| Two to six boxes that touch at random, one solid against several ([`stacked_boxes.py`](stacked_boxes.py), 59 bodies) | 1.5, 4 | 4 GHz: 92%, worst 71% | | 100.0, 99.8%, worst 99, 98% |
+| Two boxes with a gap, one beside the other ([`apart.py`](apart.py)) | 1.5 | | 0 wrong | 0 wrong |
 
-Against GHOST's exact solution of a tube with a thin ring ([`one_ring.py`](one_ring.py)): where the assembly and the one solid differ, on a coated tube with a metal ring, the assembly is the nearer one. At 1.5 GHz, ring 2 mm high, average within 30 degrees of the nose: exact -32.8 / -39.3 dBsm, one solid -23.9 / -26.2, assembly -39.4 / -39.9.
+**One frequency no longer changes another.** In the first version the edges of all frequencies of a run hung together, so adding a frequency changed the rims of 21 of 153 bodies. Now 0 of 74 ([`several_in_one.py`](several_in_one.py)).
 
-## Passed on
+The tab's example rocket does not change at all, with 1,440 looks at 1.5, 3 and 5 GHz, and takes 25.2 instead of 24.3 s ([`example_rocket.py`](example_rocket.py)).
 
-[`edges_random.py`](edges_random.py) compares only the edges that count, on random rockets with rings. At 1.5 GHz 14 of 103 rockets have a rim more or less than the one solid, and 11 of 18 with a ring wall below 0.03% of the length. [`rockets_in_db.py`](rockets_in_db.py) says what that means in levels (seed 21, rockets by number).
+## What stays
 
-1. **A small step at the rear corner made of two solids loses its rear edge.** A motor case that stands 2 to 15 mm out of the tube, or a ring that ends 2 to 15 mm in front of the rear face, step up to 15 mm high, 1.5 GHz ([`rear_notch.py`](rear_notch.py)): one solid counts one rear edge, the assembly none. Motor case: nose average 10.4 to 12.0 dB too low in VV and 9.0 to 11.0 in HH, 65 to 68% of looks within 3 dB. Ring: up to 13 dB too low. At 4 GHz the same up to 5 mm, by up to 9.7 dB. Before the update these bodies were at most 4.3 dB off, so here it is worse than before. At 0.5 mm and less, and from 30 mm on, it is right.
-   Cause: both corners lie closer together than what counts as one edge. Each of the two solids finds the other one's skin going on parallel to its own (`turn` = 0 in `Joints._beyond`) and takes its own corner for a step that is none. [`notch_trial.py`](notch_trial.py) looks whether the skin that goes on ends within the same distance at an edge of its own, and then counts the pair as one edge, half from each side. With it all 42 cases are right at 1.5 GHz, and at 4 GHz four are left with a quarter too much. Together with the change for coincident faces below, the first 26 rockets of seed 3 have 97 and 96% of looks within 3 dB, the worst 82 and 79%. It is a hint too: in `edges_random.py` it gives a few rims half an edge that one solid doesn't have (seed 21, rockets 11, 24, 26, 27, 28). Following the bends over the joint, as the rule for one solid does along its own skin, would cover both.
-2. **Coincident faces.** A low ring that touches a tube exactly, whose own ends touch the next solids exactly too, which is how CAD draws them: in some of these rockets both rims of the ring count as whole edges, in one (104) the rear rim of the rocket is lost. Rocket 105 at 1.5 GHz: 65% of looks within 3 dB, nose average +3.3 / +4.4 dB. Before the update it was 51% and +5.4 / +5.5 dB.
-   Cause: all four rays of `Joints._covered` end where two faces lie in the same place, and `occluder.nearest` may report the one that is seen from the front. [`ties_trial.py`](ties_trial.py) asks at such a place whether a closed solid ends there, seen from behind. With it rocket 105 has 98% and -0.2 / -0.2 dB, rocket 15 goes from 89 to 99%, 97 from 91 to 98%. It is a hint and no finished change: it loses a rim in rockets 47 and 54.
-3. **Layers about as thin as `_LEVEL`** (0.025% of the body, 0.5 mm on 2 m) that end flush with the rear face or with a wider section: half of the tube's rim is left, or half a rim too much. [`thin_layers.py`](thin_layers.py), 1.5 GHz, nose average: 0.1 to 0.2 mm: 4.2 to 4.6 dB too low, 0.4 to 0.5 mm: 2.8 to 3.1 dB too high, from 0.7 mm on right. Before the update those were wrong too, by -11 to +6 dB.
-4. **A ring that ends flush with a step down** to a narrower section, ring and step together lower than a tenth of a wavelength (86, 104, 110): its rear rim counts fully, because only one neighboring solid is looked at. Rocket 86: 72% within 3 dB, nose average +4.2 / +3.6 dB. Before: 38%, +8.4 / +6.2 dB.
-5. Smaller, and not of this update: in **one** solid a low step between two coatings counts as a whole edge. For the 2 mm metal ring on a 377-ohm tube above that is 9 to 13 dB too much. The assembly is right there, so its way of looking at the step could serve for one solid too.
+- A layer thinner than about 0.02% of the length (0.2 mm on 2 m) that ends flush with the rear face loses half of the rim: 4.4 dB too low near the nose. The same for a 0.5 mm layer whose hole is 0.3 mm wider than the tube.
+- Several thin rings close together: 74 to 84% of looks within 3 dB in the worst rockets.
+- With coatings on some of the solids, single rockets are still 10 to 17 dB below the one solid near the nose, as before the update. Most of that is the next point.
+- In **one** solid a low step between two coatings counts as a whole edge. For a 2 mm metal ring on a 377-ohm tube that is 9 to 13 dB too much, and the touching solids are the ones that are nearer to GHOST's exact solution ([`one_ring.py`](one_ring.py)).
+- **PO alone gets no closer to the exact answer near the nose.** The session set 22 rockets against GHOST's exact solution: 9 dB off on average there, with one solid as well as with several. "Solve the round body with GHOST" brings the nose right.
 
-What is left in other rockets with rings comes from the skin, not from the edges: triangles that a ring covers in part, as before the update.
+## The way there
+
+The first version was passed back with four points: the lost rear edge, coincident faces, layers about as thin as the limit, and a ring flush with a step down. [`notch_trial.py`](notch_trial.py) and [`ties_trial.py`](ties_trial.py) were my hints for the first two. The session solved all four in its own way. Codex found the order of the rims and the dependence on the other frequencies again ([R1 and R5](../../cross_review/results/po_codex/README.md)).
 
 ## Start
 
-Every script takes a checkout first and needs no `PYTHONPATH`: `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore SCRIPT CHECKOUT ...`; the first lines of each say the rest.
+Every script takes a checkout first and needs no `PYTHONPATH`: `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore SCRIPT CHECKOUT ...`; the first lines of each say the rest. [`po_solver_all.py`](../../checks/po_solver_all.py) runs all checks of the PO Solver.

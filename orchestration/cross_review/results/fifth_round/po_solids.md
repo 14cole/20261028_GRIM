@@ -1,5 +1,7 @@
 # Fifth review, PO Solver: bodies of several solids (UPD-216)
 
+**State on 2026-12-30: corrected** by 2ef97cb7 and 4392375c. None of 701 rockets like those of point 1 is wrong any more ([the review of UPD-216](../../../reviews/UPD-216/README.md)).
+
 An independent reviewer looked at 88f17571 on `main` 5815287c. I repeated all four findings and both smaller ones, with 91c53fe8 and partly with UPD-232 on top.
 
 **In short:** the search for the round body is not ready. If the fins are one solid with the tube, a third of random rockets come out with a disc or a sleeve around the whole body in place of the fins, without a word. A small change mends that, and also the 5 of 60 that are wrong in `main`.

@@ -3141,7 +3141,7 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "db234b34ec256f1929badc563c8cfc480c207679",
       "state": "In review",
-      "next": "Its correction (comment 8206909135) is right in every check so far: 0 of 701 finned rockets wrong, before 129 of 651. Goes in with 212, 232, 235 and 240",
+      "next": "[Reviewed](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-216/README.md): right with its correction, 0 of 701 finned rockets wrong, before 129 of 651. Goes in with UPD-212, 232, 235 and 240",
       "comment": "8195765201",
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
       "alone": true,
@@ -3393,7 +3393,7 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "8ade52a69dbc124212b0df603d2fde0bf154930f",
       "state": "In review",
-      "next": "Right in every check so far. Goes in with UPD-216",
+      "next": "Right. Goes in with UPD-216",
       "comment": 8197048605,
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
       "alone": true
@@ -3436,7 +3436,7 @@
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "96ae5cdd6fc52ebda7bd496aab060e8d4a0081a4",
       "state": "In review",
-      "next": "Its [correction](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8208618256) came on December 30 (5adcd264, 47475c63): the lost rear edge, rings and thin layers at the end of a solid, and a run's frequencies no longer change each other. Being checked",
+      "next": "[Reviewed](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-235/README.md): right with its [correction](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8208618256) of December 30. Goes into main together with UPD-212, 216, 232 and 240",
       "comment": 8199602860,
       "base": "8ade52a69dbc124212b0df603d2fde0bf154930f",
       "alone": true,
@@ -3715,7 +3715,36 @@
       "alone": true,
       "state": "In review",
       "comment": 8209148293,
-      "next": "Being checked"
+      "next": "[Reviewed](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-253/README.md): right. Goes into main together with the PO Solver updates"
+    },
+    {
+      "id": "UPD-254",
+      "area": "Assembly",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "\"Gap: correct slanted looks\" corrects VV only, and works for filled gaps too",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "d516bafc87e39e536d76aae6fdfcd441ea81d7fb",
+      "plus": [
+        "5913c5d3028eabd8f091a53019bd4312cfa20aae"
+      ],
+      "alone": true,
+      "state": "In review",
+      "next": "The owner approved this change in the GHOST session. Being checked; goes in after UPD-252",
+      "comment": 8209479846,
+      "base": "aeb0888b52a864bda60422112c511f1ae840156a"
+    },
+    {
+      "id": "UPD-255",
+      "area": "FREDDY",
+      "session": "FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc",
+      "title": "Damaged project files are refused, and every mixing rule is tested with unequal shares",
+      "branch": "claude/confident-hypatia-i1019o",
+      "sha": "a1bfc937a817444095d4fcebc82cbbe70c7c0af9",
+      "state": "In review",
+      "next": "Being checked: faults F34 and F36 and the tests of T11 from Codex's second FREDDY review",
+      "comment": 8209593529,
+      "base": "38225363e83373b4cc3afeeaa04f4cad925324b3",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -4220,7 +4249,9 @@
     8208899585,
     8208986083,
     8209009544,
-    8209148293
+    8209148293,
+    8209479846,
+    8209593529
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
