@@ -122,6 +122,27 @@ def check(presentation, folder):
         answer = imprint(source, [Refusing(shapes[3], 'Height', [])], everything)
         off = farthest([values(shapes[3])], [before])
         told(off <= 0.05, f'   the same, and the height is refused: {answer} (off by {off:.3f} points)')
+    # Pictures in a group that was made smaller. PowerPoint then rounds in the group's own units, and GRIM reads each size back.
+    put(source, (20.0, 10.0, 30.0, 5.0, 210.0, 144.0, 60.0, 80.0))
+    note = slide.Shapes.AddTextbox(1, 500.0, 300.0, 80.0, 30.0)
+    for target, start in zip(targets, starts):
+        put(target, start)
+    group = slide.Shapes.Range([shape.Name for shape in (*targets, note)]).Group()
+    group.LockAspectRatio = -1
+    group.Width = 0.37 * float(group.Width)
+    bridge = imprinter.PowerPointBridge()
+    bridge.get_selected_shapes = lambda: slide.Shapes.Range([group.Name])
+    held = bridge.selected_picture_shapes()[0]
+    for label, crop in (('size', False), ('crop and size', True)):
+        try:
+            bridge.apply_to_selected([imprinter.capture_profile_from_shape(source)], imprinter.ApplyOptions(location=False, size=True, crop=crop))
+            answer = 'done'
+        except RuntimeError as problem:
+            answer = str(problem)
+        off = max(abs(float(getattr(shape, name)) - float(getattr(source, name))) for shape in held for name in ('Width', 'Height'))
+        locked = all(int(shape.LockAspectRatio) for shape in held)
+        told(len(held) == 3 and answer == 'done' and off <= 0.05 and locked,
+             f'{label} in a group: {answer}, {len(held)} pictures off by at most {off:.4f} points, aspect ratio {"still locked" if locked else "no longer locked"}')
 
 
 def main():

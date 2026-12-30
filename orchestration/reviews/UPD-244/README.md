@@ -25,3 +25,5 @@ The 15 whole files that both refuse have noise data and frequencies that go down
 ## Tests
 
 - FREDDY's 195 tests pass on Python 3.11 and 3.13 (there 53 need the window and are skipped).
+- All 107 test files and 14 probes pass on Windows, together with UPD-245 (run 52660874085, tree b7a376dd).
+- Random use: FREDDY tab 7,495 actions on Linux and whole GRIM 4,520 on Windows without an error. An earlier Windows run (4,259 actions) met one, in Matplotlib's own "Customize" window with the axis scale "logit". It has nothing to do with this update.

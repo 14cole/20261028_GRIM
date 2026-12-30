@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-245 | **PPT** · PPT: five faults of the second review (P23 to P27), in closing, the Imprinter and a notice | [`e1ce672e`](https://github.com/14cole/20261028_GRIM/commit/e1ce672e8099777a7e8be64bf2d7e2d119d722f9) | 2026-12-30 |
+| UPD-244 | **FREDDY** · FREDDY: two faults and two guide sentences from Codex's second review (F30, F38, F39, F32) | [`724cf765`](https://github.com/14cole/20261028_GRIM/commit/724cf765ab3622f5fca39bb607caa34ce8920b8e) | 2026-12-30 |
 | UPD-243 | **GHOST 2-D** · GHOST: three small points of Codex's second round (guide and test only) | [`f9dc389f`](https://github.com/14cole/20261028_GRIM/commit/f9dc389fbc49026fbf70e79b6b0081c4dd0182ff) | 2026-12-30 |
 | UPD-242 | **GHOST 2-D** · GHOST 2-D: Automatic uses cubic elements for small bodies too | [`030e6faf`](https://github.com/14cole/20261028_GRIM/commit/030e6fafc63c1202700c7709beb0792a4d5927d0) | 2026-12-30 |
 | UPD-241 | **Plotting, ISAR** · The title of Waterfall's vertical cut is no longer cut off | [`fa3bf05b`](https://github.com/14cole/20261028_GRIM/commit/fa3bf05bf0dc9bffe7052b2e4c04532dc821399c) | 2026-12-29 |

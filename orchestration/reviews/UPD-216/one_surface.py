@@ -12,6 +12,10 @@ def surface(radius, z):
     a, b, c, d = p[:-1], np.roll(p, -1, 1)[:-1], p[1:], np.roll(p, -1, 1)[1:]; low, high = np.array([0, 0, z[0]]), np.array([0, 0, z[-1]])
     t = np.concatenate([np.stack([a, b, d], 2).reshape(-1, 3, 3), np.stack([a, d, c], 2).reshape(-1, 3, 3), np.stack([np.roll(p[0], -1, 0), p[0], np.broadcast_to(low, p[0].shape)], 1), np.stack([p[-1], np.roll(p[-1], -1, 0), np.broadcast_to(high, p[0].shape)], 1)])
     return t[np.linalg.norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]), axis=1) > 1e-13]
+def radius_at(r, level, heights):
+    """largest radius of the outline at these heights"""
+    low, high = np.minimum(level[:-1], level[1:]), np.maximum(level[:-1], level[1:]); part = np.clip((heights[:, None]-level[:-1])/np.where(level[1:] == level[:-1], 1, level[1:]-level[:-1]), 0, 1)
+    return np.where((heights[:, None] >= low) & (heights[:, None] <= high), r[:-1]+part*(r[1:]-r[:-1]), 0).max(1)
 rng = np.random.default_rng(seed); told = {}; longest = 0.
 for number in range(count):
     length, radius = rng.uniform(1., 3.), rng.uniform(.05, .15); nose = rng.uniform(.15, .4)*length; tail = rng.uniform(0, .15)*length*(rng.random() < .4)
@@ -30,8 +34,8 @@ for number in range(count):
     t = surface(r, z); begun = time.time(); body = rb.find_round_body(MeshShape(np.asarray(t, np.float32).astype(float)).triangles); longest = max(longest, time.time()-begun); share = covered.mean(1).max(); group = min(int(share*4), 3)
     if body is None: result = 'none'
     else:
-        o = body.outline; at = np.linspace(.01, .99, 400)*length; rows = np.interp(at, z, plain); level = o[:, 1]-o[:, 1].min(); order = np.argsort(level, kind='stable')
-        mine = np.interp(at, level[order], o[order, 0]); mirrored = np.interp(length-at, level[order], o[order, 0]); worst = min(abs(mine-rows)[abs(np.gradient(rows, at)) < 1].max(), abs(mirrored-rows)[abs(np.gradient(rows, at)) < 1].max()); result = 'right' if worst < .01*radius+1e-4 and abs(np.ptp(o[:, 1])/length-1) < 5e-3 else 'OFF'
+        o = body.outline; at = np.linspace(.01, .99, 400)*length; rows = np.interp(at, z, plain); level = o[:, 1]-o[:, 1].min()
+        mine, mirrored = radius_at(o[:, 0], level, at), radius_at(o[:, 0], level, length-at); worst = min(abs(mine-rows)[abs(np.gradient(rows, at)) < 1].max(), abs(mirrored-rows)[abs(np.gradient(rows, at)) < 1].max()); result = 'right' if worst < .01*radius+1e-4 and abs(np.ptp(o[:, 1])/length-1) < 5e-3 else 'OFF'
     told.setdefault(group, {}).setdefault(result, 0); told[group][result] += 1
     if show and result != 'right': print(f'   {number}: {result}, covered {share:.0%}, {len(t)} triangles, radius {1e3*radius:.0f} mm, parts {[(k, n, round(w), round(1e3*h)) for _, _, n, w, h, _, k in parts]}' + (f', off by up to {1e3*worst:.1f} mm' if body else ''), flush=True)
 print(f'{tree.rsplit("/", 1)[-1]} seed {seed}, {count} rockets, longest search {longest:.1f} s:', '; '.join(f'{("under 25", "25 to 50", "50 to 75", "over 75")[g]}% covered: {told[g]}' for g in sorted(told)))
