@@ -21,6 +21,7 @@ validation)
     ;;
 3|5|10)
     for pitch in 21 15; do python -B packed.py "$work" "$pitch" "$1"; done
+    if [[ $1 == 5 ]]; then PACK_ON_DISK=1 python -B packed.py "$work" 11 5; fi
     if [[ $1 == 3 ]]; then
         python -B packed.py "$work" 11 3
         for pitch in 15 11; do python -B packed.py "$work" "$pitch" 3 cf; done

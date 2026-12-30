@@ -1,7 +1,7 @@
 """Reciprocal sector storage in complex64 with moment accumulation, Fourier sums and solve in complex128."""
 from pathlib import Path
 import ctypes as ct
-import os,resource,sys,time
+import os,resource,sys,time,tempfile
 import numpy as np
 from scipy.linalg import lu_factor, lu_solve
 from scipy.linalg.lapack import zgecon
@@ -30,10 +30,17 @@ def solve(t,f,g,az,el,workers,libdir,cf=False):
     lib.unpack.argtypes=[P,P,I,I,I,I];lib.unpack.restype=None
     k=2*np.pi*f/.299792458
     q,r,s=cy.q3,cy.q7,cy.quad(8)
-    z=np.empty((n*n if cf else n*(n+1)//2,g),dtype=np.complex64)
+    shape=(n*n if cf else n*(n+1)//2,g)
+    filebacked=os.environ.get("PACK_ON_DISK","0")=="1"
+    if filebacked:
+        # Allow a simultaneous second process to reclaim these pages during LU.
+        scratch=tempfile.TemporaryFile()
+        z=np.memmap(scratch,dtype=np.complex64,mode='w+',shape=shape)
+    else:z=np.empty(shape,dtype=np.complex64)
     start=time.perf_counter()
     lib.pack(t.ctypes.data,nt,n,edges.ctypes.data,q.ctypes.data,len(q),r.ctypes.data,len(r),
              s.ctypes.data,len(s),k,z.ctypes.data,perm.ctypes.data,g,workers)
+    if filebacked:z.flush()
     form=time.perf_counter()-start
     print('form',nt,n,form,z.nbytes,flush=True)
     d,v,h=cy.grid(az,el)
@@ -83,7 +90,7 @@ def solve(t,f,g,az,el,workers,libdir,cf=False):
     amp=field.reshape(len(az),len(el),4)[...,[0,3,1,2]]
     assert np.isfinite(amp).all()
     return dict(amp=amp,az=az,el=el,f=f,rcond=rcond,triangles=nt,unknowns=total,sectors=g,
-                packed_bytes=z.nbytes,formation_s=form,solve_s=time.perf_counter()-start,
+                disk_backed=filebacked,packed_bytes=z.nbytes,formation_s=form,solve_s=time.perf_counter()-start,
                 peak_MiB=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,workers=workers)
 
 if __name__=='__main__':
