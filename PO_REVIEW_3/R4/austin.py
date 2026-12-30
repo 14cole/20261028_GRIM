@@ -27,7 +27,6 @@ FREQ = {'IVC': [2.56, 2.58, 5.12, 7., 10.24], 'IVB': [2.58, 5.12, 7., 10.25]}
 MESH = {
     'AA': (6118, 12236, 'f7d62207692857a737a2f57e5e09eca019707370d13d01e2f1934a3f70955f75'),
     'AB': (11813, 23626, '580f9224ce45a4c3e9548161ca5aa81dc0b3e8c397de3461d460c4f906467ea0'),
-    'BB': (24142, 48284, 'da3a6372ee915ab41569d491103eb40dcb5772c8ab18793dc16b85028883ca21'),
 }
 
 
@@ -39,7 +38,7 @@ def fetch(path, name, digest):
     Path(name).write_bytes(data)
 
 
-def load_sources(cases):
+def load_sources(cases, mesh='AA'):
     fetch('LICENSE.txt', 'LICENSE.txt',
           'cbb390802ec61bf070d1bbfbdcd9051fbd842d9635739cd87b07a1d7b03036af')
     if Path('LICENSE.txt').read_text().split() != (HERE/'AUSTIN_LICENSE.txt').read_text().split():
@@ -50,9 +49,8 @@ def load_sources(cases):
         fetch(folder + '/' + case + '-Reference Data.zip', case+'.zip', digest)
     if 'IVC' not in cases:
         return
-    for tag, (_, _, digest) in MESH.items():
-        path = 'Problem IV-PRIME Aircrafts/INP_Meshes/Open-Duct_PRIME_model_mesh'
-        fetch(path + tag + '.zip', tag + '.zip', digest)
+    path = 'Problem IV-PRIME Aircrafts/INP_Meshes/Open-Duct_PRIME_model_mesh'
+    fetch(path + mesh + '.zip', mesh + '.zip', MESH[mesh][2])
 
 
 def orient(t, v):
@@ -142,15 +140,30 @@ def run(tag):
     else:
         raise RuntimeError('Unexpected round-body detection')
     start = time.perf_counter()
-    info = m.estimate_body_from_mesh(path, **kwargs)
+    def progress(done, total, message):
+        print(f'{done}/{total} {message}', flush=True)
+
+    info = m.estimate_body_from_mesh(path, progress_callback=progress, **kwargs)
     assert info['triangle_count'] == len(t)
     print(time.perf_counter()-start, info['sharp_edge_count'], info['warnings'], flush=True)
     with np.load(info['output']) as z:
+        np.testing.assert_allclose(z['frequencies'], FREQ['IVC'], atol=1e-7)
+        np.testing.assert_array_equal(z['azimuths'], AZ)
+        np.testing.assert_array_equal(z['elevations'], [0.])
+        np.testing.assert_array_equal(z['polarizations'][:2], POLS)
+        print(z['history'], flush=True)
         x = z['rcs_complex'][:, 0, :, :2]
     assert x.shape == (len(AZ), len(FREQ['IVC']), 2)
     y = 10*np.log10(4*np.pi*abs(x)**2)
     assert np.isfinite(y).all()
     np.save(tag+'.npy', y)
+    # Recompute five looks separately to check indexing and the effect of regrouping angles.
+    kwargs.update(output_grim=Path('probe.grim'), azimuths_deg=AZ[::90])
+    probe = m.estimate_body_from_mesh(path, **kwargs)
+    with np.load(probe['output']) as z:
+        repeated = z['rcs_complex'][:, 0, :, :2]
+    print('Maximum repeated field change', np.max(abs(repeated-x[::90])), flush=True)
+    np.testing.assert_allclose(repeated, x[::90], rtol=1e-9, atol=1e-12)
 
 
 def read_cut(case):
@@ -183,7 +196,7 @@ def save(file, rows):
         writer.writerows(rows)
 
 
-def plots(case, f, source, data):
+def plots(case, f, source, data, mesh):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -191,7 +204,7 @@ def plots(case, f, source, data):
     style = {
         'measurement': ('#172c44', '-', 'Measured ' + source),
         'm2': ('#798494', ':', 'Scaled measurement m2'),
-        'po_BB': ('#c2470b', '-', 'GRIM PO, mesh BB'),
+        'po_'+mesh: ('#c2470b', '-', 'GRIM PO, mesh '+mesh),
         'archie': ('#048467', '--', 'UT ARCHIE-AIM'),
         'IVA_m1': ('#8c639d', ':', 'Measured closed PEC control (IVA)'),
     }
@@ -224,7 +237,8 @@ def plots(case, f, source, data):
     fig.legend(handles, labels, ncol=len(labels), loc='upper center',
                bbox_to_anchor=(.50, .936), frameon=False)
     fig.tight_layout(rect=[0, 0, 1, .894])
-    fig.savefig(HERE/f'{case}_{f:g}.png', dpi=128)
+    prefix = mesh if case == 'IVC' else case
+    fig.savefig(HERE/f'{prefix}_{f:g}.png', dpi=128)
     plt.close(fig)
 
 
@@ -242,10 +256,10 @@ def summarize(f, pol, d):
                            p95_abs_dB=f'{np.quantile(x, .95):.6f}')
 
 
-def process(case):
+def process(case, mesh='AA'):
     archive = read_cut(case)
     if case == 'IVC':
-        po = {tag: np.load(tag+'.npy') for tag in MESH}
+        po = np.load(mesh+'.npy')
     else:
         control = read_cut('IVA')
     rows, totals = [], []
@@ -258,7 +272,7 @@ def process(case):
             y = archive[f, pol, 'meas.'+source]
             d = dict(measurement=y, archie=archive[f, pol, 'ref'])
             if case == 'IVC':
-                d.update({'po_'+tag: po[tag][:, j, k] for tag in MESH})
+                d['po_'+mesh] = po[:, j, k]
                 if f in (5.12, 7.):
                     d['m2'] = archive[f, pol, 'meas.m2']
             else:
@@ -271,9 +285,7 @@ def process(case):
             if case == 'IVC':
                 if 'm2' not in d:
                     d.update(m2=np.full_like(y, np.nan), diff_m2=np.full_like(y, np.nan))
-                d['BB_minus_AB'] = d['po_BB'] - d['po_AB']
-                d['AB_minus_AA'] = d['po_AB'] - d['po_AA']
-                d['BB_minus_m2'] = d['po_BB'] - d['m2']
+                d[mesh+'_minus_m2'] = d['po_'+mesh] - d['m2']
                 d['archie_minus_m2'] = d['archie'] - d['m2']
             if f <= 10:
                 pooled[pol].append(d)
@@ -282,24 +294,25 @@ def process(case):
                 row.update({key: '' if np.isnan(v[i]) else f'{v[i]:.9f}' for key, v in d.items()})
                 rows.append(row)
             totals.extend(summarize(f, pol, d))
-        plots(case, f, source, data)
+        plots(case, f, source, data, mesh)
     for pol, cuts in pooled.items():
         d = {key: np.concatenate([cut[key] for cut in cuts]) for key in cuts[0]}
         totals.extend(summarize('in_band', pol, d))
-    save(case+'_levels.csv', rows)
-    save(case+'_depth.csv', totals)
+    prefix = mesh if case == 'IVC' else case
+    save(prefix+'_levels.csv', rows)
+    save(prefix+'_depth.csv', totals)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('case', choices=['IVB', 'IVC', 'both'], default='both', nargs='?')
+    parser.add_argument('--mesh', choices=list(MESH), default='AA', help='IVC discretization')
     args = parser.parse_args()
     cases = ['IVB', 'IVC'] if args.case == 'both' else [args.case]
     with tempfile.TemporaryDirectory() as work:
         os.chdir(work)
-        load_sources(cases)
+        load_sources(cases, args.mesh)
         for case in cases:
             if case == 'IVC':
-                for mesh in MESH:
-                    run(mesh)
-            process(case)
+                run(args.mesh)
+            process(case, args.mesh)
