@@ -23,6 +23,7 @@ A ray that hits a triangle beside a crease of 1 to 10 degrees left it in a direc
 | The same at 5 GHz | 6%, 33% | 2%, 19% |
 | Directions of the reflected rays against the exact ones, random flat bodies ([`bounce_normals.py`](bounce_normals.py)) | 0.53 degrees off on average | 0.19, better on 833 bodies, worse on none |
 | The same on 4,877 random curved bodies of three seeds | 1.44 to 1.49 degrees | 1.52 to 1.55. 360 get worse by more than 0.1 degrees, nearly all of them drawn with two or three steps to a curve |
+| Five random dishes in the end of a cylinder, drawn with rings at uneven distances, against a fine mesh ([`uneven_rings.py`](uneven_rings.py)), looks within 3 dB | 68% | 63%. Three get farther from the fine mesh, one nearer |
 
 Regular tubes, cones, flares and spheres give exactly the same as before.
 
