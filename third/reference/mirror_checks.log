@@ -1,0 +1,8 @@
+Rayleigh errors relative to channel peaks 0.001 [1.00887313e-05 3.02661940e-05]
+Rayleigh errors relative to channel peaks 0.0 [1.26932872e-05 3.95800291e-05]
+Max relative peak change with air shell 4.069378445752188e-15 and shell of 1e-8 radius thickness 2.1663601223276825e-07
+130 cases, 23530 nonzero samples
+N vs N+14 max max_db=9.6433e-16 max_local=1.3811e-16 max_peak=0
+Max lossless unitarity error 3.901479833645638e-14 minimum absorption 3.504810389078305e-58 normal symmetry 2.2568984897900425e-16
+1% peak fault, HH at 83 deg. Change 6.439457016142364 dB
+ODE control over 32 coatings. Max absolute partial-wave error 1.530912895352515e-11
