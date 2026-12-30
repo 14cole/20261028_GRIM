@@ -1,0 +1,7 @@
+TM 3.0 height 0.2422384926073533 index (1.5+0j) phase increment, degrees 1.4033418597069752e-14 magnitude 1.0 ODE residual 3.8929159827828784e-13
+TM (3-0.03j) height 0.2422384926073533 index (1.5000065118334978-0.00843880606362056j) phase increment, degrees -0.0015628400394050365 magnitude 0.965269069337639 ODE residual 3.7196964605199283e-13
+TM 8.0 height 0.08687196869495442 index (1.5+0j) phase increment, degrees 1.4033418597069752e-14 magnitude 1.0 ODE residual 3.5740412860179115e-13
+TM (8-0.05j) height 0.08687196869495442 index (1.4999663755529131-0.0073780505533516715j) phase increment, degrees 0.008069867300913098 magnitude 0.9695675749644992 ODE residual 3.619540792114417e-13
+Specular bilinear form vs independent Fresnel derivative, max relative to peak 9.848127349806407e-11
+32 vs 64 nodes. Max dB 6.364561279251717e-14 max relative complex 7.353134285988493e-15 disk integral check 1.4668806803276908e-13
+Hemisphere slices vs Mie derivative, max relative to joint peak 4.457530646803364e-12

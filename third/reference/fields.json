@@ -1,0 +1,50 @@
+{
+  "metal": {
+    "order": 16,
+    "refined_order": 30,
+    "max_db": 9.643274665532871e-16,
+    "max_complex_local": 1.3599754392913544e-16,
+    "max_complex_peak": 0.0,
+    "scored": 85
+  },
+  "large": {
+    "order": 19,
+    "refined_order": 33,
+    "max_db": 9.643274665532871e-16,
+    "max_complex_local": 1.2560672752785343e-16,
+    "max_complex_peak": 0.0,
+    "scored": 85
+  },
+  "resin": {
+    "order": 16,
+    "refined_order": 30,
+    "max_db": 9.643274665532871e-16,
+    "max_complex_local": 1.1304585259520367e-16,
+    "max_complex_peak": 0.0,
+    "scored": 85
+  },
+  "magnet": {
+    "order": 16,
+    "refined_order": 30,
+    "max_db": 9.643274665532871e-16,
+    "max_complex_local": 1.1607168072781286e-16,
+    "max_complex_peak": 0.0,
+    "scored": 85
+  },
+  "weak": {
+    "order": 32,
+    "refined_order": 64,
+    "max_db": 4.821637332766436e-15,
+    "max_complex_local": 9.238146732244797e-16,
+    "max_complex_peak": 4.402217243214321e-16,
+    "scored": 84
+  },
+  "half": {
+    "order": 32,
+    "refined_order": 64,
+    "max_db": 4.821637332766436e-15,
+    "max_complex_local": 9.238146732244797e-16,
+    "max_complex_peak": 4.402217243214321e-16,
+    "scored": 84
+  }
+}
