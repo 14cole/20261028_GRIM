@@ -3140,8 +3140,8 @@
       "title": "PO Solver: \"Solve the round body with GHOST\" takes all of a body that is drawn as several solids",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "db234b34ec256f1929badc563c8cfc480c207679",
-      "state": "Changes requested",
-      "next": "Needs one more correction: fins or a conduit that are one solid with the body can be taken for a disc or a sleeve all the way around it, and three smaller cases ([findings, causes and a remedy](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/fifth_round/po_solids.md)). With the PO Solver session",
+      "state": "In review",
+      "next": "Its correction (comment 8206909135) is being checked; goes in with 212, 232, 235 and 240",
       "comment": "8195765201",
       "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
       "alone": true,
@@ -3517,7 +3517,8 @@
       "base": "84794b75412833bffc000f84243c5c30a8c411a5",
       "alone": true,
       "plus": [
-        "2ef97cb7315ed6c1fca696488169f8b3e466e7e8"
+        "2ef97cb7315ed6c1fca696488169f8b3e466e7e8",
+        "4392375c0745c3a454fab92bd2f0dd13fdcf45be"
       ]
     },
     {
@@ -3575,6 +3576,19 @@
       "state": "In review",
       "next": "Being checked",
       "comment": 8206692341,
+      "base": "030e6fafc63c1202700c7709beb0792a4d5927d0",
+      "alone": true
+    },
+    {
+      "id": "UPD-245",
+      "area": "PPT",
+      "session": "PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS",
+      "title": "PPT: five faults of the second review (P23 to P27), in closing, the Imprinter and a notice",
+      "branch": "claude/friendly-knuth-08ztft",
+      "sha": "26515f59777265c5f302694e6b92cd9251d0cc5a",
+      "state": "In review",
+      "next": "Being checked",
+      "comment": 8206719882,
       "base": "030e6fafc63c1202700c7709beb0792a4d5927d0",
       "alone": true
     }
@@ -4061,7 +4075,9 @@
     8206465735,
     8206480116,
     8206483112,
-    8206692341
+    8206692341,
+    8206719882,
+    8206909135
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
