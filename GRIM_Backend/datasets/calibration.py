@@ -8,7 +8,7 @@ import numpy as np
 
 from GRIM_Backend.datasets.cross_pol import basis_v_direction, inputs_with_opposite_v
 from GRIM_Backend.datasets.phase_centers import record_phase_centers
-from GRIM_Backend.datasets.phase_conventions import declared_time_sign
+from GRIM_Backend.datasets.phase_conventions import recognized_time_sign
 from GRIM_Backend.datasets.memory import _bounded_grid_selections
 from GRIM_Backend.datasets.result_storage import allocate_result
 
@@ -146,9 +146,9 @@ class GridCalibrationMixin:
         declared_time_signs = {}
         for label, grid in grids:
             try:
-                declared_time_signs[label] = declared_time_sign(grid)
+                declared_time_signs[label] = recognized_time_sign(grid)
             except ValueError as exc:
-                raise ValueError(f"{label}: {exc}") from exc
+                raise ValueError(f"{label}: {exc}; Range Cal requires exp(+jwt)") from exc
         incompatible_signs = {
             label: sign
             for label, sign in declared_time_signs.items()

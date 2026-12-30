@@ -14,6 +14,7 @@ import numpy as np
 
 from GRIM_Backend.plotting.modes import common
 from GRIM_Backend.isar.comparison import comparison_issues, comparison_notes
+from GRIM_Backend.datasets import periodic_azimuth
 from GRIM_Backend.datasets.result_storage import allocate_result, operation_result_storage, result_blocks
 from GRIM_Backend.datasets.constants import C0
 
@@ -112,12 +113,22 @@ class _ImageLease:
         self.close()
 
 
-def heatmap_plane(dataset, indices, x_axis, y_axis, *, remaining_index=None, phase=False):
+def samples_in_mean(dataset, axis, indices) -> int:
+    """How many of the selected samples ``heatmap_plane`` averages: a direction stored twice counts once."""
+    if axis != "azimuth":
+        return len(indices)
+    azimuths = np.asarray(dataset.azimuths, float)[np.asarray(indices, int)]
+    return len(periodic_azimuth.distinct_directions(azimuths, periodic_azimuth.azimuth_period(dataset)))
+
+
+def heatmap_plane(dataset, indices, x_axis, y_axis, *, remaining_index=None, phase=False, sum_dtype=None):
     """Selected X-by-Y plane, or mean-power/circular-mean over the third axis.
 
     ``indices`` is in azimuth/elevation/frequency/polarization order. The
     polarization must be a singleton. Phase averaging uses unit phasors and
-    returns a complex unit value; magnitude averaging is in linear power.
+    returns a complex unit value; magnitude averaging is in linear power. A
+    direction stored twice, such as 0 and 360 degrees, counts once. ``sum_dtype``
+    is the precision of the sum, by default that of the samples.
     """
     if x_axis not in AXES or y_axis not in AXES or x_axis == y_axis:
         raise ValueError("Choose two different waterfall axes")
@@ -129,12 +140,15 @@ def heatmap_plane(dataset, indices, x_axis, y_axis, *, remaining_index=None, pha
     selection = np.ix_(*selected)
     data = dataset.rcs_slice(selection)[..., 0] if phase else dataset.power[selection][..., 0]
     if phase:
-        finite = np.isfinite(data) & (np.abs(data)>0)
-        data = np.where(finite, np.exp(1j * np.angle(data)), np.nan + 1j * np.nan)
+        data = np.where(np.isfinite(data) & (np.abs(data)>0), np.exp(1j * np.angle(data)), np.nan + 1j * np.nan)
     else:
-        finite = np.isfinite(data) & (data >= 0)
+        data = np.where(np.isfinite(data) & (data >= 0), data, np.nan)
+    if remaining == "azimuth" and len(selected[0]) > 1:
+        data = periodic_azimuth.count_once(data, np.asarray(dataset.azimuths, float)[selected[0]],
+                                           periodic_azimuth.azimuth_period(dataset))
+    finite = np.isfinite(data)
     count = finite.sum(axis=axis_index)
-    total = np.where(finite, data, 0).sum(axis=axis_index)
+    total = np.where(finite, data, 0).sum(axis=axis_index, dtype=sum_dtype)
     with np.errstate(invalid="ignore", divide="ignore"):
         plane = np.where(count > 0, total / np.maximum(count, 1), np.nan)
     if phase:
@@ -156,13 +170,15 @@ def heatmap_plane(dataset, indices, x_axis, y_axis, *, remaining_index=None, pha
 
 def heatmap_display_plane(dataset, indices, x_axis, y_axis, *, remaining_index=None, phase=False, linear=False):
     """Shared GUI/headless X-by-Y display plane with physical aggregation."""
-    raw, frequency = heatmap_plane(dataset,indices,x_axis,y_axis,remaining_index=remaining_index,phase=phase)
+    frequency_mean = remaining_index is None and "frequency" not in (x_axis,y_axis) and not (phase or linear)
+    raw, frequency = heatmap_plane(dataset,indices,x_axis,y_axis,remaining_index=remaining_index,phase=phase,
+                                   sum_dtype=float if frequency_mean else None)
     if phase:
         degrees = np.rad2deg(np.angle(raw))
         return np.mod(degrees,360.) if (dataset.units or {}).get("phase_wrap") == "0_360" else (degrees+180.)%360.-180.
     if linear:
         return raw
-    if remaining_index is None and "frequency" not in (x_axis,y_axis):
+    if frequency_mean and dataset.default_log_unit() == "dBke":  # the only reference that depends on frequency
         total, count = np.zeros(raw.shape), np.zeros(raw.shape,dtype=np.int64)
         for fi in indices[2]:
             plane, f = heatmap_plane(dataset,indices,x_axis,y_axis,remaining_index=fi)

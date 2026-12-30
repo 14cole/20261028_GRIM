@@ -6,11 +6,14 @@ import numpy as np
 
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.isar.artifact import build_isar_manifest
+from GRIM_Backend.isar.backprojection import _window_at
 from GRIM_Backend.isar.comparison import compare_images, hydrate_band
 from GRIM_Backend.isar.masking import _cut_results, image_from_band
 from GRIM_Backend.isar.quality import physical_coefficients, reconstruction_advisories
-from GRIM_Backend.isar.support import supported_half_extents
+from GRIM_Backend.isar.support import spacing_weights, supported_half_extents
+from GRIM_Backend.plotting.modes.az_vs_range_mode import prepare_azimuth_range
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
+from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest
 
 C0 = 299_792_458.0
 POINTS = ((0.10, 0.05, 1.0), (-0.12, 0.10, 0.5j), (0.05, -0.15, 0.25))
@@ -51,8 +54,10 @@ def peak_db(band):
 class Backprojection(unittest.TestCase):
     def check(self, azimuth, frequency, samples, **options):
         band = image(dataset(azimuth, frequency, samples=samples), "backprojection", **options)
-        across = np.ones(len(azimuth)) if np.ptp(azimuth) > 300.0 else np.hanning(len(azimuth))
-        weights = across[:, None] * np.hanning(len(frequency)) * np.isfinite(samples)
+        circle = np.ptp(azimuth) > 300.0
+        across = np.ones(len(azimuth)) if circle else _window_at(np.hanning, azimuth)
+        weights = (across[:, None] * _window_at(np.hanning, frequency) * np.isfinite(samples)
+                   * spacing_weights(azimuth, frequency, np.isfinite(samples), circle)(slice(None)))
         look = band["image_contract"]["look_center_degrees"]
         expected = direct_sum(azimuth - look, frequency, samples, weights, band["x_range"], band["y_range"])
         formed = physical_coefficients(band["complex_image"], band["x_range"], band["y_range"], band["image_contract"])
@@ -104,11 +109,172 @@ class RoundedPositions(unittest.TestCase):
             with self.subTest(reconstruction):
                 self.check(exact, rounded, reconstruction=reconstruction, aperture_mode="coherent")
 
+    def test_steps_just_above_a_whole_unit_give_the_exact_image(self):
+        frequency = np.linspace(9.5e9, 10.5e9, 21)
+        for step, count, place in ((0.105, 121, 1.0), (0.205, 81, 0.5), (0.305, 61, 0.4), (0.505, 61, 0.2)):
+            azimuth = step * (np.arange(count) - count // 2)
+            samples = field(azimuth, frequency, ((place, 0.0, 1.0),))
+            with self.subTest(azimuth_step=step):
+                self.check(dataset(azimuth, frequency, samples=samples),
+                           dataset(np.round(azimuth, 1), frequency, samples=samples), aperture_mode="coherent")
+        # 8.2 to 12.4 GHz in 1,024 points and whole MHz
+        azimuth, frequency = np.linspace(-1.5, 1.5, 13), np.linspace(8.2e9, 12.4e9, 1024)
+        samples = field(azimuth, frequency, ((0.0, 7.0, 1.0),))
+        self.check(dataset(azimuth, frequency, samples=samples),
+                   dataset(azimuth, np.round(frequency / 1.0e6) * 1.0e6, samples=samples), aperture_mode="coherent")
+
+    def test_fast_and_accurate_use_the_coarser_parts_of_a_sweep(self):
+        # They counted as gaps, so that two targets ran together and read up to 4 dB too high.
+        fine, coarse = 0.35 * np.arange(-6, 7), 2.1 + 1.05 * np.arange(1, 7)
+        azimuth, frequency = np.r_[-coarse[::-1], fine, coarse], np.linspace(9.0e9, 11.0e9, 41)
+        samples = field(azimuth, frequency, ((0.0, 0.0, 1.0), (0.12, 0.0, 1.0)))
+        for reconstruction in ("fast", "accurate"):
+            exact, rounded = (image(dataset(axis, frequency, samples=samples), reconstruction)
+                              for axis in (azimuth, np.round(azimuth, 1)))
+            with self.subTest(reconstruction):
+                self.assertEqual((exact["az_gap_count"], rounded["az_gap_count"]), (0, 0))
+                self.assertAlmostEqual(peak_db(exact), 0.0, delta=0.5)
+                difference = np.nan_to_num(np.abs(exact["complex_image"] - rounded["complex_image"]))
+                self.assertLess(difference.max(), 0.05 * np.nanmax(np.abs(exact["complex_image"])))
+
+    def test_azimuth_against_range_uses_the_even_frequencies(self):
+        azimuth, frequency = np.linspace(-1.0, 1.0, 3), np.linspace(8.0e9, 12.0e9, 256)
+        samples, panels = field(azimuth, frequency, ((0.0, 2.0, 1.0),)), []
+        for axis in (frequency, np.round(frequency / 1.0e9, 2) * 1.0e9):
+            grid = dataset(azimuth, axis, samples=samples)
+            plan = PlotPlan("a", grid, (range(3), [0], range(256), [0]))
+            panels.append(prepare_azimuth_range(PlotRequest("az_vs_range", grid, (plan,), options=dict(
+                window="Hanning", unit_name="m", unit_scale=1.0))).items[0])
+            np.testing.assert_array_equal(panels[-1]["freq_hz"], grid.frequencies)
+        exact, rounded = (10.0 ** (np.asarray(panel["display"]) / 20.0) for panel in panels)
+        self.assertLess(np.abs(rounded - exact).max(), 0.01 * exact.max())
+        np.testing.assert_allclose(panels[1]["range_axis"], panels[0]["range_axis"], rtol=1e-3)
+
     def test_a_rounded_circle_is_still_closed(self):
         azimuth, frequency = np.arange(1081) / 3.0, np.linspace(2.0e9, 3.0e9, 21)
         samples = field(azimuth, frequency, ((0.3, 0.2, 1.0),))
         self.check(dataset(azimuth, frequency, samples=samples),
                    dataset(np.round(azimuth, 1), frequency, samples=samples), aperture_mode="coherent")
+
+
+class MixedSteps(unittest.TestCase):
+    """A part with finer steps once counted more, which left a false return beside a strong target."""
+
+    FREQUENCY = 9.0e9 + 1.0e7 * np.arange(201)
+    AZIMUTH = np.linspace(-8.0, 8.0, 161)
+    POINT = (0.35, 0.5, 1.0)
+
+    def check(self, azimuth, frequency, limit, measured=None, **options):
+        """The target reads 0 dB, and nothing away from it is stronger than ``limit`` (dB)."""
+        samples = field(azimuth, frequency, (self.POINT,))
+        if measured is not None:
+            samples[~measured] = np.nan
+        band = form_isar(dataset(azimuth, frequency, samples=samples), reconstruction="backprojection",
+                         **{"aperture_mode": "coherent", **options})[0][0]
+        level = 20.0 * np.log10(np.fmax(np.asarray(band["magnitude"], float), 1e-6))
+        near = ((np.abs(np.asarray(band["x_range"]) - self.POINT[0]) < 0.45)[:, None]
+                & (np.abs(np.asarray(band["y_range"]) - self.POINT[1]) < 0.35))
+        self.assertAlmostEqual(level[near].max(), 0.0, delta=0.2)
+        self.assertLess(level[~near].max(), limit)
+
+    def test_a_part_with_finer_steps_does_not_count_more(self):
+        fine = np.r_[9.0e9 + 2.0e6 * np.arange(200), 9.4e9 + 1.0e7 * np.arange(161)]
+        self.check(self.AZIMUTH, fine, -50.0)
+        coarse = np.arange(2.3, 8.0, 0.3)
+        self.check(np.r_[-coarse[::-1], np.linspace(-2.0, 2.0, 41), coarse], self.FREQUENCY, -34.0)
+        self.check(np.r_[np.arange(-30.0, -10.0, 0.25), np.arange(-10.0, 10.0, 0.05), np.arange(10.0, 30.1, 0.25)],
+                   self.FREQUENCY[::4], -30.0, aperture_mode="composite")
+
+    def test_in_a_joined_file_each_look_goes_by_its_own_frequencies(self):
+        left = self.AZIMUTH < 0.0
+        for other in (2.0e7, 7.0e6):
+            own = 9.0e9 + other * np.arange(int(2.0e9 / other) + 1)
+            frequency = np.union1d(self.FREQUENCY, own)
+            with self.subTest(frequency_step=other):
+                self.check(self.AZIMUTH, frequency, -50.0,
+                           np.where(left[:, None], np.isin(frequency, self.FREQUENCY), np.isin(frequency, own)))
+        upper = self.FREQUENCY >= 1.0e10
+        self.check(self.AZIMUTH, self.FREQUENCY, -50.0, ~(upper & (np.arange(161) % 2 == 1)[:, None]))
+
+    def test_a_full_circle_goes_around(self):
+        looks = np.r_[np.arange(0.0, 90.0), np.arange(90.0, 360.0, 5.0)]
+        weights = spacing_weights(looks, self.FREQUENCY, None, True)(slice(None))[:, 0]
+        np.testing.assert_allclose(weights[[0, 1, 89, 90, 91, -1]] / weights[1], [3.0, 1.0, 1.0, 3.0, 5.0, 5.0])
+
+    def test_azimuth_against_range_sums_each_sample_at_its_own_frequency(self):
+        """Uneven steps were interpolated to even ones first, which cost up to 5 dB at long range."""
+        jitter = np.random.default_rng(1).uniform(-0.2, 0.2, 101)
+        for name, frequency, step in (
+                ("two steps", 9.0e9 + 1.0e7 * np.r_[0:40, 40:102:2], 2.0e7),
+                ("a fine part", 9.0e9 + 1.0e7 * np.r_[0:10:0.5, 10:102:2], 2.0e7),
+                ("jitter", 9.0e9 + 1.0e7 * (np.arange(101) + jitter), 1.0e7)):
+            limit = C0 / (4.0 * step)
+            for share in (0.25, 0.65, 0.95):
+                with self.subTest(name, share=share):
+                    axis, level = self.range_profile(frequency, share * limit)
+                    near = np.abs(axis - share * limit) < 0.3
+                    self.assertAlmostEqual(level[near].max(), 0.0, delta=0.15)
+                    self.assertLess(level[~near & (np.abs(axis) < 0.9 * limit)].max(), -14.0)
+                    self.assertAlmostEqual(axis[-1], limit, delta=0.02 * limit)
+
+    def test_azimuth_against_range_reads_scattered_frequencies_like_even_ones(self):
+        """Summed as they are, they showed the target weakly at all ranges, up to -12 dB."""
+        rng = np.random.default_rng(5)
+        limit = C0 / (4.0 * 1.0e7)
+        for size in (0.03, 0.1, 0.25, 0.4):
+            frequency = 9.0e9 + 1.0e7 * (np.arange(201) + rng.uniform(-size, size, 201))
+            for share in (0.1, 0.5, 0.8):
+                with self.subTest(off_by=size, share=share):
+                    samples = field(np.zeros(3), frequency, ((0.0, share * limit, 1.0),))
+                    samples[1, [50, 120]] = np.nan  # This look can't be moved to even frequencies.
+                    axis, levels = self.range_panel(frequency, samples)
+                    near = np.abs(axis - share * limit) < 0.3
+                    for level in levels:
+                        self.assertAlmostEqual(level[near].max(), 0.0, delta=0.15)
+                    for level in levels[::2]:
+                        self.assertLess(level[~near & (np.abs(axis) < 0.9 * limit)].max(), -42.0)
+
+    def test_azimuth_against_range_shows_what_the_steps_of_each_look_support(self):
+        """A look with every other frequency has a false return beyond its own limit."""
+        frequency = 9.0e9 + 1.0e7 * np.arange(101)
+        samples = field(np.zeros(6), frequency, ((0.0, 2.0, 1.0),))
+        samples[3:, 1::2] = np.nan
+        axis, levels = self.range_panel(frequency, samples)
+        limit = C0 / (4.0 * 2.0e7)
+        self.assertAlmostEqual(axis[np.isfinite(levels[0])].max(), 2.0 * limit, delta=0.1)
+        self.assertAlmostEqual(axis[np.isfinite(levels[3])].max(), limit, delta=0.1)
+        for level in levels:
+            self.assertAlmostEqual(np.nanmax(level), 0.0, delta=0.1)
+            self.assertAlmostEqual(axis[np.nanargmax(level)], 2.0, delta=0.05)
+
+    def range_panel(self, frequency, samples):
+        """Range axis (m) and level (dB) of each look."""
+        grid = dataset(np.arange(float(len(samples))), frequency, samples=samples)
+        plan = PlotPlan("a", grid, (range(len(samples)), [0], range(len(frequency)), [0]))
+        panel = prepare_azimuth_range(PlotRequest("az_vs_range", grid, (plan,), options=dict(
+            window="Hanning", unit_name="m", unit_scale=1.0))).items[0]
+        return np.asarray(panel["range_axis"]), np.asarray(panel["display"])
+
+    def range_profile(self, frequency, distance):
+        axis, levels = self.range_panel(frequency, field(np.zeros(2), frequency, ((0.0, distance, 1.0),)))
+        return axis, levels[0]
+
+    def test_an_even_sweep_has_equal_weights(self):
+        """Also with gaps, so its image is the same to the last bit as without weights."""
+        azimuth, frequency = self.AZIMUTH, self.FREQUENCY
+        holes = np.random.default_rng(3).random((len(azimuth), len(frequency))) > 0.1
+        for name, looks, band, measured in (
+                ("even", azimuth, frequency, None), ("32 bits", (azimuth + 340.0).astype(np.float32), frequency, None),
+                ("missing samples", azimuth, frequency, holes),
+                ("missing looks", np.delete(azimuth, [20, 60, 61, 62]), frequency, None),
+                ("missing band", azimuth, np.delete(frequency, np.arange(40, 90)), None),
+                ("full circle", np.arange(0.0, 360.0, 2.0), frequency, None)):
+            with self.subTest(name):
+                weights = spacing_weights(looks, band, measured, name == "full circle")(slice(None))
+                np.testing.assert_array_equal(weights, np.ones((len(looks), len(band))))
+                for positions in (looks, band):
+                    np.testing.assert_array_equal(_window_at(np.hanning, np.asarray(positions, float)),
+                                                  np.hanning(len(positions)))
 
 
 class FastPolarFormat(unittest.TestCase):

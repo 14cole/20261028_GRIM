@@ -252,7 +252,7 @@ def plot_datasets(
     if not az_values or not el_values or not freq_values:
         raise ValueError("azimuths, elevations, and frequencies cannot be empty")
     if mode_key == "waterfall":
-        from GRIM_Backend.plotting.image_analysis import AXES
+        from GRIM_Backend.plotting.image_analysis import AXES, samples_in_mean
         from GRIM_Backend.plotting.image_grid import line_with_gaps, native_sample_width
         from GRIM_Backend.plotting.image_figure import WaterfallFigure
         from matplotlib.colors import Normalize
@@ -303,7 +303,7 @@ def plot_datasets(
                         continue
                     snapshot = prepared["snapshot"]
                     plane = snapshot[2].values if isinstance(snapshot, tuple) else prepared["native_display"]
-                    suffix = (f"{'Circular phase mean' if phase else 'Mean linear display quantity'} over {len(indices[AXES.index(remaining)])} {remaining} samples" if cut is None else
+                    suffix = (f"{'Circular phase mean' if phase else 'Mean linear display quantity'} over {samples_in_mean(dataset, remaining, indices[AXES.index(remaining)])} {remaining} samples" if cut is None else
                               f"{remaining.capitalize()} {plot_common.selected_axis_values(reference, dataset, remaining, [cut], requested[remaining])[0]:g} {plot_common.axis_unit(reference, remaining)}")
                     response = _plot_response_label(dataset, phase=phase, scale=scale)
                     panels.append((f"{name} | Pol {pol} | {suffix} | {response}", x[xo], y[yo], plane, response, prepared))

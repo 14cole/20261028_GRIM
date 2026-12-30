@@ -147,11 +147,13 @@ class CornerGradingTests(unittest.TestCase):
                 meta = solve_monostatic_rcs_2d_certified(
                     body, [3.], [0., 75., 200.], geometry_units='meters', material_base_dir='.')['metadata']
                 self.assertTrue(meta['mesh_convergence_certified'])
-                self.assertLess(meta['condition_est_max'], 2e5)
+                # The fifths of the automatic elements have the higher condition number, below the quality gate.
+                self.assertLess(meta['condition_est_max'], 2e5 if strategy == 'global' else 1e6)
 
     def test_absorber_wedges_on_metal_keep_their_result(self):
         # With fifths down to 0.1 micrometers at the ends of the wedges, 2.5 GHz gave no
-        # result (condition number 1.03e6) and 4 GHz fell back to linear panels.
+        # result (condition number 1.03e6) and 4 GHz fell back to linear panels. At 2.5 GHz the
+        # quadratic elements still exceed the limit.
         w, height, base = .09, .0375, .0075
         teeth = [(0, 0), (0, base)]
         for x in (0, .03, .06):

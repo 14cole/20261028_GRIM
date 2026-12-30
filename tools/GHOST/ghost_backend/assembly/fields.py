@@ -2616,9 +2616,9 @@ def _pick_body(bor_result, freq_ghz):
         return None
     if isinstance(bor_result, dict) and "theta_deg" not in bor_result \
             and "amp_vv" not in bor_result:
-        for k, v in bor_result.items():
-            if abs(float(k) - float(freq_ghz)) < 1e-6:
-                return v
+        nearest = min(bor_result, key=lambda k: abs(float(k) - float(freq_ghz)), default=None)
+        if nearest is not None and abs(float(nearest) - float(freq_ghz)) < 1e-6:
+            return bor_result[nearest]
         raise ValueError(f"no BoR body for {freq_ghz} GHz (have {list(bor_result)}).")
     return bor_result
 
