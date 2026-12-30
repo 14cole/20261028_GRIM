@@ -20,8 +20,9 @@ from GRIM_Backend.isar.quality import (
     plan_isar, image_contract, psf_metrics, scene_extents, cartesian_support_scale, ENGINE_VERSION,
     COMPOSITE_LOOK_DEGREES, aperture_mode as normalize_aperture_mode,
 )
-from GRIM_Backend.isar.support import (is_supported, look_limits, missing_steps, rounding_note, spacing_summary,
-                                       supported_area, supported_half_extents, supported_outline, without_rounding)
+from GRIM_Backend.isar.support import (is_supported, look_limits, missing_steps, rounding_note,
+                                       selection_without_rounding, spacing_summary, supported_area,
+                                       supported_half_extents, supported_outline)
 from GRIM_Backend.isar.memory import (
     BATCH_BYTES, compute_memory_policy, current_memory_policy, resolve_memory_limit,
 )
@@ -2328,15 +2329,19 @@ class _EvenLooks:
         return getattr(self.stored, name)
 
 
-def _looks_without_rounding(degrees):
-    """The azimuths of one sector before they were rounded. 0 and 360 stay one turn apart."""
-    order = np.argsort(degrees)
-    looks = np.asarray(degrees, dtype=float)[order]
-    even, unit = without_rounding(looks)
-    if unit > 0.0 and abs(looks[-1] - looks[0] - 360.0) <= 1e-6:
-        even = even[0] + (even - even[0]) * 360.0 / (even[-1] - even[0])
-    even[order] = even.copy()
-    return even, unit
+def _looks_without_rounding(dataset, indices, degrees):
+    """The ``degrees`` of the looks ``indices`` before they were rounded. 0 and 360 stay one turn apart."""
+    azimuths = np.array(_angle_values_to_degrees(dataset, "azimuth", dataset.azimuths), dtype=float)
+    order = np.argsort(azimuths)
+    steps = np.r_[np.diff(azimuths[order]), max(360.0 - np.ptp(azimuths), 0.0)]
+    if steps.max() > 2.0 * steps[-1] > 0.0:  # The sweep crosses the seam and starts after its largest gap.
+        azimuths[order[:steps.argmax() + 1]] += 360.0
+    looks = azimuths[indices]
+    even, unit = selection_without_rounding(azimuths, indices)
+    if unit > 0.0 and abs(np.ptp(looks) - 360.0) <= 1e-6:
+        start = even[looks.argmin()]
+        even = start + (even - start) * 360.0 / (even[looks.argmax()] - start)
+    return np.asarray(degrees, dtype=float) + (even - looks), unit
 
 
 def _compute_bands(params: dict):
@@ -2357,11 +2362,12 @@ def _compute_bands(params: dict):
     progress = params.get("progress")
     centers = params.get("band_centers") or [None] * len(params["bands"])
     # Rounded frequencies and azimuths would show a target again at places that the samples support.
-    frequencies, rounding = without_rounding(params["freq_hz"])
     source, frequency_notes = params["dataset"], []
+    unit = common.axis_unit(source, "frequency")
+    frequencies, rounding = selection_without_rounding(
+        np.asarray(source.frequencies, dtype=float) * _unit_to_hz_scale(unit), params["freq_indices_sorted"])
     if rounding > 0.0:
         params = dict(params, freq_hz=frequencies, df=float(np.mean(np.diff(frequencies))))
-        unit = common.axis_unit(source, "frequency")
         frequency_notes = [rounding_note("frequencies", rounding / _unit_to_hz_scale(unit), f" {unit}")]
     for band_az_indices, band_center in zip(params["bands"], centers):
         params = dict(params, dataset=source)
@@ -2379,7 +2385,8 @@ def _compute_bands(params: dict):
         )
         if params.get("az_center_deg") is not None:
             az_band = _unwrap_degrees(az_band, params["az_center_deg"])
-        stored_looks, (az_band, rounding) = az_band, _looks_without_rounding(az_band)
+        stored_looks, (az_band, rounding) = az_band, _looks_without_rounding(
+            params["dataset"], band_az_indices, az_band)
         rounding_notes = ([rounding_note("azimuths", rounding, "°")] if rounding > 0.0 else []) + frequency_notes
         once, repeats = _each_direction_once(
             source, band_az_indices, params["freq_indices_sorted"], params["elev_idx"], params["pol_idx"])
