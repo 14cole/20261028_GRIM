@@ -88,6 +88,25 @@
       "vector_dispatch": "SSE2 baseline"
     },
     {
+      "path": "ghost_backend/twod/assembly/native/libghost_phase.so",
+      "bytes": 10632,
+      "sha256": "a89377a492a7b0f283fe117a1f8f624182518f1a22d810bfd24d81dba4c8653d",
+      "source": "ghost_backend/twod/assembly/native/phase.c",
+      "source_sha256": "12fea84976cebefc7e1cbcf85f53c1c4be797bcda7a66f907be24b2c4c1bf047",
+      "required_exports": [
+        "ghost_phase_sums"
+      ],
+      "needed_libraries": [
+        "libm.so.6",
+        "libc.so.6"
+      ],
+      "required_symbol_versions": [
+        "GLIBC_2.2.5"
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-linux-gnu.2.28 -march=x86_64",
+      "vector_dispatch": "SSE2 baseline"
+    },
+    {
       "path": "ghost_backend/twod/assembly/native/libghost_fmm_passes.so",
       "bytes": 29368,
       "sha256": "370ce5004ec2dbc0f195f06677b4311a8e7235c6fdcd28045b7effe4be995b82",

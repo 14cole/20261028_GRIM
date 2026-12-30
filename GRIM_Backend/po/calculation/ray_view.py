@@ -49,7 +49,7 @@ class RayView:
         share = np.einsum("nij,nj->ni", np.cross(
             np.roll(corners, -1, axis=1), np.roll(corners, 1, axis=1)), self.shape.normals[face])
         share = np.clip(share / (2.0 * self.shape.area[face])[:, None], 0.0, 1.0)
-        normal = np.einsum("ni,nij->nj", share, self.shape.corner_normals[face])
+        normal = np.einsum("ni,nij->nj", share, self.shape.bounce_normals[face])
         return normal / np.maximum(np.linalg.norm(normal, axis=1), 1e-300)[:, None]
 
     def _land(self, start, ray, cancel_check):

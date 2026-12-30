@@ -7,6 +7,7 @@ The Windows libraries are:
 - ghost_backend/twod/assembly/native/ghost_far.dll
 - ghost_backend/twod/assembly/native/ghost_near.dll
 - ghost_backend/twod/assembly/native/ghost_rays.dll
+- ghost_backend/twod/assembly/native/ghost_phase.dll
 - ghost_backend/twod/assembly/native/ghost_fmm_passes.dll
 - ghost_backend/twod/assembly/native/ghost_fmm_nearfield.dll
 - ghost_backend/twod/assembly/native/ghost_fmm_inverse.dll
@@ -34,6 +35,7 @@ The distribution also includes these compiled libraries:
 - ghost_backend/twod/assembly/native/libghost_far.so
 - ghost_backend/twod/assembly/native/libghost_near.so
 - ghost_backend/twod/assembly/native/libghost_rays.so
+- ghost_backend/twod/assembly/native/libghost_phase.so
 - ghost_backend/twod/assembly/native/libghost_fmm_passes.so
 - ghost_backend/twod/assembly/native/libghost_fmm_nearfield.so
 - ghost_backend/twod/assembly/native/libghost_fmm_inverse.so
@@ -42,8 +44,8 @@ The distribution also includes these compiled libraries:
 They require glibc 2.35 or newer and libgomp.so.1 (the GNU OpenMP runtime,
 usually supplied by the libgomp1 package). They were built with GCC 14.2.0
 on Linux x86-64 and load-checked with every required export. They use the
-x86-64/SSE2 instruction baseline. The three `ghost_fmm` libraries and
-`ghost_rays` come from Zig 0.13.0 instead. They need neither the GNU runtime nor more than glibc 2.28.
+x86-64/SSE2 instruction baseline. The three `ghost_fmm` libraries,
+`ghost_rays` and `ghost_phase` come from Zig 0.13.0 instead. They need neither the GNU runtime nor more than glibc 2.28.
 
 Python and the Python dependencies must still be installed. The loaders select
 the matching platform library automatically. Keep the files beside their wrappers. Run the speed-path check above in the destination environment.
@@ -65,7 +67,7 @@ when supported. Pass `--no-openmp` to build a serial sampler. Restart Python
 workers after rebuilding a loaded library. `build.py --reproduce-fmm
 --output-dir DIRECTORY` rebuilds the published FMM libraries of both systems
 with Zig 0.13.0 on either of them and compares their checksums;
-`--reproduce-rays` does the same for the ray library.
+`--reproduce-rays` does the same for the ray and phase libraries.
 
 ## Packaged studies
 

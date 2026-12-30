@@ -3,9 +3,11 @@ from itertools import product
 import os
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from GRIM_Backend.reports import image_imprinter
 from GRIM_Backend.reports.image_imprinter import ApplyOptions, PowerPointBridge, capture_profile_from_shape
 
 LOCK = "LockAspectRatio"
@@ -46,7 +48,7 @@ class Picture:
         self.__dict__[field] = value
 
     def __getattribute__(self, field):
-        if field in (*FIELDS, "Type", "GroupItems"):
+        if field in (*FIELDS, LOCK, "Type", "GroupItems", "PictureFormat", "PlaceholderFormat"):
             if "read " + field in self.refuses:
                 raise RuntimeError(f"{field} can't be read.")
             if "read " + field in self.once:
@@ -171,6 +173,70 @@ class ImprinterTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, r"could not be put back as they were: 'A' on slide 2\. Check them"):
             self.imprint(ApplyOptions(), *pictures)
         self.assertEqual([picture.place() for picture in pictures], [before[0][:-1] + [0], *before[1:]])
+
+    def test_pictures_are_put_back_if_a_look_at_them_fails(self):
+        """PowerPoint is busy after the change, so it is not known at first whether anything has changed."""
+        apply = image_imprinter.apply_profile_to_shape
+
+        def busy(profile, shape, options):
+            apply(profile, shape, options)
+            shape.once.append("read CropLeft")
+            raise RuntimeError("PowerPoint is busy.")
+
+        pictures = self.targets()
+        before = [picture.place() for picture in pictures]
+        with patch.object(image_imprinter, "apply_profile_to_shape", busy), \
+                self.assertRaisesRegex(RuntimeError, r"PowerPoint is busy\. All pictures are as they were\."):
+            self.imprint(ApplyOptions(), *pictures)
+        self.assertEqual([picture.place() for picture in pictures], before)
+
+    def test_a_lock_that_could_not_be_read_at_first_is_kept_too(self):
+        for options, silent in product((ApplyOptions(), ApplyOptions(crop=False)), (None, False, True)):
+            with self.subTest(options=options, silent=silent):
+                pictures = self.targets()
+                before = [picture.place() for picture in pictures]
+                pictures[1].once.append("read " + LOCK)
+                if silent is None:
+                    self.assertEqual(self.imprint(options, *pictures), (3, 0))
+                    self.assertEqual(pictures[1].place()[-1], -1)
+                    continue
+                if silent:
+                    pictures[1].ignores.append((LOCK, -1))
+                else:
+                    pictures[1].once.append(("Width", 300))
+                with self.assertRaisesRegex(RuntimeError, "All pictures are as they were"):
+                    self.imprint(options, *pictures)
+                self.assertEqual([picture.place() for picture in pictures], before)
+        pictures = self.targets("read " + LOCK)         # Never.
+        with self.assertRaisesRegex(RuntimeError, "All pictures are as they were"):
+            self.imprint(ApplyOptions(crop=False), *pictures)
+        self.assertEqual([picture.__dict__["Left"] for picture in pictures], [60, 80, 100])
+        self.assertEqual(self.imprint(ApplyOptions(size=False, crop=False), *pictures), (3, 0))
+
+    def test_a_placeholder_that_cannot_be_read_does_not_shift_the_others(self):
+        """What it holds shows in two ways. One is enough."""
+        def placeholder(name, *place, holds=13):
+            made = Picture(name, *place)
+            made.__dict__.update(Type=14, PlaceholderFormat=SimpleNamespace(ContainedType=holds))
+            return made
+
+        ways = ("read PlaceholderFormat", "read PictureFormat")
+        for unread in ((), ways[:1], ways[1:], ways):
+            with self.subTest(unread=unread):
+                text = placeholder("Title", *SOURCE, holds=1)
+                first, second = placeholder("A", 60, 70, 100, 50, 1, 2, 3, 4), self.targets()[1]
+                self.bridge.get_selected_shapes = lambda: selection(text, first, second)
+                self.profiles = [capture_profile_from_shape(Picture(name, left, *SOURCE[1:]))
+                                 for name, left in (("P", 10), ("Q", 70))]
+                before = [first.place(), second.place()]
+                first.once.extend(unread)
+                options = ApplyOptions(crop=False)
+                if unread == ways:
+                    with self.assertRaisesRegex(RuntimeError, "did not say whether 'A' is or holds a picture, so nothing"):
+                        self.bridge.apply_to_selected(self.profiles, options)
+                    self.assertEqual([first.place(), second.place()], before)
+                self.assertEqual(self.bridge.apply_to_selected(self.profiles, options), (2, 1))
+                self.assertEqual([first.Left, second.Left], [10, 70])
 
     def test_an_open_lock_stays_open(self):
         picture = self.targets()[0]

@@ -41,6 +41,7 @@ from GRIM_Backend.plotting.modes import (
     waterfall_mode,
 )
 from GRIM_Backend.plotting.modes import common as plot_common
+from GRIM_Backend.plotting.polar_axes import GrimPolarAxes
 from GRIM_Backend.plotting.slider import PlotSliderMixin
 
 
@@ -1083,7 +1084,7 @@ class PlotOpsMixin(PlotMarkersMixin, PlotSliderMixin, DatasetPlotStyleMixin):
         self._remove_colorbar()
         self.plot_figure.clear()
         if desired == "polar":
-            self.plot_ax = self.plot_figure.add_subplot(111, projection="polar")
+            self.plot_ax = self.plot_figure.add_subplot(111, axes_class=GrimPolarAxes)
         else:
             self.plot_ax = self.plot_figure.add_subplot(111)
         self.plot_axes = None

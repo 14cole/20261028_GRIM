@@ -201,12 +201,30 @@ that spreads carries a weaker field, and `m` the number of foci passed. The mean
 footprint is the closed form above. VH and HV, which physical optics gives unequal values,
 are averaged. Pieces are to be at most 1/40 of the body size, and 1/160 where another surface
 rises from the piece or cuts through it. On a body with much skin they are larger, because at most
-about 40,000 are aimed at. A tube is split into four, up to three times, while
-its phase bends by more than 2 rad across the footprint at the highest frequency of the run, or the
-slope at which it lands varies by more than half. The footprint is flat, so on a curved wall its parts lie off the skin,
-on a hollow one behind it. Each part of a tube that has bounced is therefore followed again from halfway
-along its last leg to where it lands itself. Doubling the number of pieces changed strong looks of a winged
+about 40,000 are aimed at. A tube is split into four, up to three times, while its phase bends by more
+than 2 rad across the footprint, or the slope at which it lands varies by more than half. The parts count
+only for the frequencies that need them, so each one gives the same alone as in a run with others. The
+footprint is flat, so on a curved wall its parts lie off the skin, on a hollow one behind it. Each part of a
+tube that has bounced is therefore followed again from halfway along its last leg to where it lands itself. Doubling the number of pieces changed strong looks of a winged
 body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
+
+A curved skin reflects a tube in the direction that the skin has there, which the triangles around that
+place give together. A flat face keeps its own direction, also beside a crease of 1 to 10 degrees, which is
+no edge. The triangles tell the two apart: a curve goes on bending at three lines of sides or more, by at
+least a third as much from one to the next, and no strip of it is ten times as wide as the one beside it.
+Against the double reflection between two beveled fins at a right angle, in closed form, 300 mm deep and
+300 mm wide, elevation 15 degrees, VV, looks within 40 dB of the peak, the middle of the differences:
+
+| Bevel | Flat faces kept flat | Taken for a curve |
+| --- | --- | --- |
+| 6.8 degrees, 3 GHz | 0.04 dB | 2.1 dB |
+| 6.8 degrees, 5 GHz | 0.04 dB | 6.5 dB |
+| 4 degrees, 5 GHz | 0.06 dB | 9.8 dB |
+| 2.5 degrees, 5 GHz | 0.17 dB | 9.6 dB |
+
+Bevels below 1 degree still count as a curve. The bounces are right this way, but the level of a finned body
+does not come closer to a full-wave solution on the whole, because what physical optics leaves out on
+such fins is larger.
 
 ## Coated skin
 
@@ -373,9 +391,8 @@ With the direction of each triangle alone, the rear rim was missing there: the o
 read -14.5 / -5.2 dB, and -5.2 / -2.6 dB with GHOST.
 
 Single looks at bounces depend on the mesh more. Of the looks at the example rocket within 40 dB of the
-peak, 3.6 / 8.6 / 8.1% moved by more than 3 dB at 3 / 5 / 10 GHz when every triangle was cut into four,
-and up to 2% when it was turned by 33 degrees, but at most 0.3% with one bounce. Solved together with
-10 GHz, 0.15% of them moved that far at 3 GHz, because the highest frequency sets how finely rays split.
+peak, 1.9 / 2.7 / 5.6% moved by more than 3 dB at 3 / 5 / 10 GHz when every triangle was cut into four,
+and up to 0.6% when it was turned by 33 degrees, but at most 0.3% with one bounce.
 
 Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
 `8*pi*(a*b)^2/lambda^2` for two plates and `12*pi*a^4/lambda^2` for three. Largest error of
@@ -490,10 +507,11 @@ With steps of one lobe the average is right, but the highest level of a cut can 
 two looks: it read up to 4 dB low, and up to 1 dB with half the step. The steps are the user's
 choice: nothing checks them.
 
-The rays are followed in a small compiled library (`ghost_rays`), or in NumPy with the same
-result where that is missing. Looks that would take more than about 5 seconds are shared out to
-one process per processor core, shorter ones to threads. On 4 cores, 360 looks at the example rocket at
-10 GHz take about 5 seconds, against 25 without either.
+The rays are followed in a small compiled library (`ghost_rays`), and the returns of the triangles are
+added up in another one (`ghost_phase`), or both in NumPy with the same result where they are missing.
+Looks that would take more than about 5 seconds are shared out to one process per processor core, shorter
+ones to threads. On 4 cores, 360 looks at the example rocket take about 5 seconds with 1 frequency or 41, and
+10 seconds with 201. Without `ghost_phase` they take 5, 14 and 52 seconds.
 
 The run time that `estimate_advice.py` tells is reckoned from 8 looks around the mesh, tried
 with 1 and 17 frequencies, half of them at elevation 0 and half at 20, in bare metal and coated

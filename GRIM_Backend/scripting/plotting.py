@@ -495,7 +495,9 @@ def plot_datasets(
     figure = Figure(figsize=(10.0, 6.0), dpi=100, facecolor="white")
     FigureCanvasAgg(figure)
     if mode_key == "azimuth_polar":
-        axes = figure.add_subplot(111, projection="polar")
+        from GRIM_Backend.plotting.polar_axes import GrimPolarAxes
+
+        axes = figure.add_subplot(111, axes_class=GrimPolarAxes)
         axes.set_theta_zero_location(str(polar_zero))
         axes.set_theta_direction(-1)
         # Matplotlib places the y label without regard to the angle labels, so
