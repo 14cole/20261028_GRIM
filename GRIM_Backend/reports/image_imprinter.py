@@ -67,6 +67,7 @@ class ShapeProfile:
     width: float
     height: float
     crop: CropProfile | None
+    lock: int | None = None     # Whether PowerPoint keeps its aspect ratio.
 
 
 @dataclass(frozen=True)
@@ -111,6 +112,13 @@ def _shape_slide_index(shape: Any) -> int:
     return -1
 
 
+def _shape_name(shape: Any) -> str:
+    try:
+        return repr(str(shape.Name))
+    except Exception:
+        return "a selected shape"
+
+
 def _picture_names(profiles: Sequence[ShapeProfile]) -> str:
     """Name up to three pictures with their slides."""
 
@@ -137,6 +145,10 @@ def capture_profile_from_shape(shape: Any) -> ShapeProfile:
         # PowerPoint finishes materializing their image.  Location/size capture
         # remains useful, and the GUI clearly reports unavailable crop data.
         crop = None
+    try:
+        lock = int(shape.LockAspectRatio)
+    except Exception:
+        lock = None
 
     return ShapeProfile(
         slide_index=_shape_slide_index(shape),
@@ -146,13 +158,17 @@ def capture_profile_from_shape(shape: Any) -> ShapeProfile:
         width=float(shape.Width),
         height=float(shape.Height),
         crop=crop,
+        lock=lock,
     )
 
 
 def apply_profile_to_shape(
     profile: ShapeProfile, shape: Any, options: ApplyOptions
 ) -> None:
-    """Apply enabled parts of a profile to one destination shape."""
+    """Apply enabled parts of a profile to one destination shape.
+
+    After an error the shape can have some of the new values.
+    """
 
     if not options.any_enabled():
         raise ValueError("Enable Location, Size, and/or Crop before applying.")
@@ -170,21 +186,19 @@ def apply_profile_to_shape(
         picture_format.CropBottom = profile.crop.bottom
 
     if options.size:
-        original_lock = None
-        try:
-            original_lock = int(shape.LockAspectRatio)
+        lock = int(shape.LockAspectRatio)
+        if lock:            # Else a new height would also change the width.
             shape.LockAspectRatio = MSO_FALSE
-        except Exception:
-            original_lock = None
-        try:
-            shape.Width = profile.width
-            shape.Height = profile.height
-        finally:
-            if original_lock is not None:
-                try:
-                    shape.LockAspectRatio = original_lock
-                except Exception:
-                    pass
+        shape.Width = profile.width
+        shape.Height = profile.height
+        if lock:
+            shape.LockAspectRatio = lock
+        if (
+            abs(float(shape.Width) - profile.width) > SAME_POSITION_POINTS
+            or abs(float(shape.Height) - profile.height) > SAME_POSITION_POINTS
+            or int(shape.LockAspectRatio) != lock
+        ):
+            raise RuntimeError(f"{_shape_name(shape)} did not take its new size")
 
     if options.location:
         shape.Left = profile.left
@@ -195,7 +209,8 @@ def restore_shape(before: ShapeProfile, shape: Any, options: ApplyOptions) -> bo
     """Put back what applying these options can have changed. Return whether all of it is as before.
 
     Each value is written for itself, so that one PowerPoint refuses doesn't
-    keep the others. A new crop also moves the edges of a picture.
+    keep the others. A new crop also moves the edges of a picture, and a locked
+    aspect ratio changes the width with the height.
     """
 
     values: dict[str, float] = {}
@@ -203,6 +218,8 @@ def restore_shape(before: ShapeProfile, shape: Any, options: ApplyOptions) -> bo
         values |= {f"Crop{side}": getattr(before.crop, side.lower()) for side in ("Left", "Top", "Right", "Bottom")}
     if options.size or options.crop:
         values |= {"Width": before.width, "Height": before.height}
+        if before.lock is not None:
+            values["LockAspectRatio"] = before.lock
     if options.location or options.crop:
         values |= {"Left": before.left, "Top": before.top}
 
@@ -218,20 +235,10 @@ def restore_shape(before: ShapeProfile, shape: Any, options: ApplyOptions) -> bo
 
     if is_as_before():
         return True
-    lock = None
-    try:
-        lock = int(shape.LockAspectRatio)
-        shape.LockAspectRatio = MSO_FALSE
-    except Exception:
-        pass
-    for name, value in values.items():
+    unlocked = [("LockAspectRatio", MSO_FALSE)] if "LockAspectRatio" in values else []
+    for name, value in (*unlocked, *values.items()):
         try:
             setattr(owner(name), name, value)
-        except Exception:
-            pass
-    if lock is not None:
-        try:
-            shape.LockAspectRatio = lock
         except Exception:
             pass
     return is_as_before()
@@ -280,11 +287,7 @@ class PowerPointBridge:
             raise RuntimeError("PowerPoint did not return a selected shape range.") from exc
 
     @staticmethod
-    def shape_is_picture_like(shape: Any) -> bool:
-        try:
-            shape_type = int(shape.Type)
-        except Exception:
-            return False
+    def _is_picture_like(shape: Any, shape_type: int) -> bool:
         if shape_type in (MSO_PICTURE, MSO_LINKED_PICTURE):
             return True
         if shape_type != MSO_PLACEHOLDER:
@@ -301,27 +304,28 @@ class PowerPointBridge:
 
     @classmethod
     def _collect_picture_shapes(cls, shape: Any) -> tuple[list[Any], int]:
+        """Return the pictures in a shape and how many other shapes it holds.
+
+        Pictures pair in their order. One that was only left out would give its
+        settings to the next one.
+        """
         try:
             shape_type = int(shape.Type)
-        except Exception:
-            return [], 1
+            children = []
+            if shape_type == MSO_GROUP:
+                group = shape.GroupItems
+                children = [group.Item(index) for index in range(1, int(group.Count) + 1)]
+        except Exception as exc:
+            raise RuntimeError(
+                f"PowerPoint did not say whether {_shape_name(shape)} is or holds a picture, "
+                "so nothing was done. Try again, or select the pictures without it."
+            ) from exc
 
         if shape_type == MSO_GROUP:
-            pictures: list[Any] = []
-            skipped = 0
-            try:
-                group_items = shape.GroupItems
-                for index in range(1, int(group_items.Count) + 1):
-                    child_pictures, child_skipped = cls._collect_picture_shapes(
-                        group_items.Item(index)
-                    )
-                    pictures.extend(child_pictures)
-                    skipped += child_skipped
-            except Exception:
-                return [], 1
-            return pictures, skipped
+            found = [cls._collect_picture_shapes(child) for child in children]
+            return [picture for pictures, _ in found for picture in pictures], sum(skipped for _, skipped in found)
 
-        if cls.shape_is_picture_like(shape):
+        if cls._is_picture_like(shape, shape_type):
             return [shape], 0
         return [], 1
 
