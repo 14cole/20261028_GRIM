@@ -1,0 +1,21 @@
+--- a/GRIM_Backend/po/calculation/joints.py
++++ b/GRIM_Backend/po/calculation/joints.py
+@@ -423,9 +423,15 @@
+         some = np.flatnonzero(level & (turn > self.crease) & ~bent)
+         bent[some] = self._single(face[some], edges.face[some, 1 - side], along[some], turn[some])
+         edge = bent | level & (np.abs(turn) <= self.edge) & (shape.skin[face] != edges.skins[:, 1 - side])
+-        # A skin that goes on over the joint as well, such as that of a pipe, only covers it.
+-        edge[through(begins + self.level * (np.sin(turn)[:, None] * own - np.cos(turn)[:, None] * away),
+-                     over, np.flatnonzero(edge))[0] >= 0] = False
++        # A skin that goes on over the joint as well, such as that of a pipe, only covers it. But one that goes
++        # into a solid there, as that of a nose that begins a little inside its tube, ends there for the outside.
++        before, _, there = through(begins + self.level * (np.sin(turn)[:, None] * own - np.cos(turn)[:, None] * away),
++                                   over, np.flatnonzero(edge))
++        some = np.flatnonzero(before >= 0)
++        flat = _contact_normals(shape)[before[some]]
++        held = self._covered(there[some], np.cross(flat, along[some]), flat, 2.0 * shape.sag[before[some]],
++                             shape.part[before[some]])[0]
++        edge[some[~held]] = False
+         # Nor is it an edge if the other face goes on flush over a thin layer: that one has the edge.
+         some = np.flatnonzero(edge)
+         (_, _), (flush, _) = met(
