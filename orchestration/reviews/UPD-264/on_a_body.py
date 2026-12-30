@@ -1,4 +1,4 @@
-"""on_a_body.py CHECKOUT flat|sphere RADIUS [GHZ=10] [part=rivet|dome|coated] [N=0]
+"""on_a_body.py CHECKOUT flat|sphere RADIUS [GHZ=10] [part=rivet|dome|coated] [N=0] [BODY=N]
 
 A copy of a fastener that Assembly puts on a body, against GHOST's full solution of the body with the fastener on its axis.
 The fastener comes from "Fastener in a flat skin", its file and the body's go through GRIM as in the tabs: GHOST's export,
@@ -16,6 +16,7 @@ import numpy as np
 from ghost_kit import snapshot
 opt = dict(a.split('=') for a in sys.argv[4:] if '=' in a)
 GHZ, PART, N = float(opt.get('GHZ', 10)), opt.get('part', 'rivet'), opt.get('N', '0')
+BODY = opt.get('BODY', N)            # how the two full solutions are meshed, if not as the fastener's plates
 WAVE, INCH = 299792458. / GHZ / 1e9, .0254
 COAT = .04 * INCH if PART == 'coated' else 0.
 LINES = '1 8 -0.5 1.5 -0.8' if PART == 'coated' else ''
@@ -55,7 +56,7 @@ def outline(radius, top, first, whole):
 def body(present):
     parts, r = head()
     radius = size * WAVE
-    p = lambda k, one=0, two=0: f'{k} {N} 0 {one} {two}'
+    p = lambda k, one=0, two=0: f'{k} {BODY} 0 {one} {two}'
     skin = outline(radius, COAT, r, not present)
     # The skin's height at the fastener is that of the drawing, Y = 0, less the little that a sphere falls off to there.
     lift = 0. if kind == 'flat' else outline(radius, COAT, r, False)[0, 1] - COAT
