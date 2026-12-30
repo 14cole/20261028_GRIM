@@ -1,0 +1,5 @@
+shape,method,triangles,cpu_s,wall_s,peak_MiB,warnings
+quad,po,5248,10.953533917,17.608929529000307,140.46484375,"['The body is only 2.4 wavelengths long at 3 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']"
+quad,option,5248,21.494927402,34.43411193300199,289.9375,"['The body is only 2.4 wavelengths long at 3 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']"
+offset,po,4408,6.764596178000001,9.991607652998937,144.484375,"['The body is only 2.4 wavelengths long at 3 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']"
+offset,option,4408,17.019127111,28.96763855500103,286.921875,"['The body is only 2.4 wavelengths long at 3 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']"
