@@ -17,6 +17,7 @@ from GRIM_Backend.plotting.image_analysis import (records_from_figure, compare_r
     summarize_roi, image_display, comparison_display, comparison_advisories)
 from GRIM_Backend.execution.plot_jobs import PlotJobRunner
 from GRIM_Backend.plotting.modes.common import coordinate_edges, decimate_line
+from GRIM_Backend.plotting.plain_names import escaped
 from GRIM_Backend.ui.theme import style_figure
 
 
@@ -226,7 +227,7 @@ class ImageComparisonDialog(QDialog):
                         f"Refresh panels, then Capture as {side}.",
                         transform=ax.transAxes, ha="center", va="center")
                 continue
-            ax.set_title(f"{side}: {record.name}", wrap=True)
+            ax.set_title(escaped(f"{side}: {record.name}"), wrap=True, parse_math=True)
             try:
                 display = (previews or {}).get(side) or image_display(record)
                 mesh = self._mesh(ax, display["x"], display["y"], display["a"],
