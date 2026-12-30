@@ -1051,7 +1051,7 @@ Both effects follow known laws in the plate's radius `a` and the wavenumber `k`:
 - **Front edge.** The factor `(1 + F)^2`, where `F` is Sommerfeld's Fresnel integral for the edge of a half
   plane, times `1/sqrt(sin(t) + 2/(pi k a))` for the round edge that gathers the wave at its axis. `t`
   is the angle from the axis. On a coating or an impedance the ground wave of that skin takes the place of the wave
-  along metal. Its impedance follows from the layers at that angle.
+  along metal. Its impedance follows from the layers for a wave along the skin, whatever the look.
 - **Waves by way of an edge.** Four terms with the phases `exp(-j k a (1 - sin t))`, `exp(-j k a (1 + sin t))`,
   `exp(-2j k a (1 - sin t))` and `exp(-2j k a)`. Their sizes depend on the fastener and are not known.
 
@@ -1082,10 +1082,15 @@ Large parts on bare metal leave more, although they are right: a half sphere of 
 small panels at its corners. The first is a tenth of the shortest line there, or of the distance to the next corner if
 that is shorter, and each next one is 1.5 times as long. They are for narrow gaps. Six coated fasteners with gaps
 0.012 inches wide change by up to 0.12 dB on the finer mesh at 2 GHz, where the gap is 0.002 wavelengths wide.
-Without the small panels the check refuses two of them there. The added skin has 10 panels per
-wavelength in what it touches, or the drawn skin's N if that is negative. It is the same with and without the
-fastener, except in the fastener's place. Small panels also stand next to the fastener and at the
-plate's corners, the first 0.005 wavelengths long. A coated fastener can return
+Without the small panels the check refuses two of them there. They also stand on the skin's side of the outermost
+corner. With larger panels there, a gap 0.01 wavelengths wide that was full of `eps_r = 1.0001` was 1.5 dB off the
+empty gap straight on, and up to 7 dB in the weakest looks, on a plate 0.8 wavelengths wide.
+
+The added skin has 10 panels per wavelength in the denser medium beside it, at least 20 per wavelength in air, or the
+drawn skin's N if that is negative. It is the same with and without the fastener. In the fastener's place the bare
+skin keeps the panels of every face that is level with it, such as the top of a flush head or a coating that goes on
+over the fastener. Small panels also stand next to the fastener and at the plate's corners, the first 0.005
+wavelengths long. A coated fastener can return
 less than a hundredth of what its plate returns. Without the small panels at the corners the plate's own error
 was a third of such a response. Most of that error cancels, as it is the same on both plates. For this the solver
 also weighs the equations of both plates by all materials of the drawing, although only one of them holds the fastener's.

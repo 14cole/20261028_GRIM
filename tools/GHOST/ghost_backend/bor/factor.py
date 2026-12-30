@@ -34,6 +34,10 @@ def _residual_spool_selected(matrix, owned, policy):
     return eligible and (policy == 'disk' or policy == 'auto' and auto_spooled(matrix.nbytes))
 
 
+class IllConditioned(RuntimeError):
+    """The equations of a mode would lose too many digits."""
+
+
 class MirrorSplit:
     """LU of the even and odd halves of a mirror-symmetric modal system.
 
@@ -225,7 +229,7 @@ class ModalFactor:
                 raise RuntimeError('BoR mode m={} condition estimation failed.'.format(self.mode))
             self.condition = 1. / float(reciprocal)
         if not math.isfinite(self.condition) or self.condition > BOR_CONDITION_EST_MAX:
-            raise RuntimeError('BoR mode m={} estimated 1-norm condition {} exceeds the release limit {}.'.format(
+            raise IllConditioned('BoR mode m={} estimated 1-norm condition {} exceeds the release limit {}.'.format(
                 self.mode, self.condition, BOR_CONDITION_EST_MAX))
 
     def _factor_lu(self, owned, residual_storage):
@@ -395,6 +399,6 @@ def compressed_factor(oracle, mode, monitor_cond, options, workers, checkpoint=N
         # Preserve BOR's unscaled 1-norm condition criterion.
         factor.condition = float(np.max(operator.column_norm + operator.column_error)) * float(onenormest(inverse))
         if not math.isfinite(factor.condition) or factor.condition > BOR_CONDITION_EST_MAX:
-            raise RuntimeError('BoR mode m={} estimated 1-norm condition {} exceeds the release limit {}.'.format(
+            raise IllConditioned('BoR mode m={} estimated 1-norm condition {} exceeds the release limit {}.'.format(
                 mode, factor.condition, BOR_CONDITION_EST_MAX))
     return factor

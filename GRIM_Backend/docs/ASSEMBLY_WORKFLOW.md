@@ -361,6 +361,9 @@ in Plotting with **Coherent -**. Or choose the one with the gap: GRIM then asks 
 other, subtracts them, and saves the difference beside the first one as
 `<with>_minus_<without>.grim`.
 
+In the drawing without the gap, keep the two points where the gap's walls meet the skin. Both runs then
+have the same panels on each side of it, and their errors cancel.
+
 With **Mesh** on **Automatic**, what a narrow gap adds can be several dB off if it lies about 80 dB or
 more below the return of the panel itself. Then solve both with **Fixed, not checked** and P3, as in
 [GHOST's guide](../../tools/GHOST/RUN_PROFILES.md#the-mesh-in-the-gui).

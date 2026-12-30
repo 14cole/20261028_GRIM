@@ -3133,7 +3133,7 @@ def validate_radar_grid(azimuths_deg, elevations_deg):
     closed = abs(turn - 360.0) <= 1e-9
     if turn > 360.0 + 1e-9 or len(looks) + closed != len(azimuths):
         raise ValueError(
-            "AZIMUTHS_DEG must be finite and different, within one turn, such "
+            "Azimuths must be finite and different, within one turn, such "
             "as 0 to 360 or -180 to 180. Only the two ends of a full turn may "
             "be the same look."
         )
@@ -3145,9 +3145,7 @@ def validate_radar_grid(azimuths_deg, elevations_deg):
         )
         or len(set(elevations)) != len(elevations)
     ):
-        raise ValueError(
-            "ELEVATIONS_DEG must be unique finite values in [-90, 90]."
-        )
+        raise ValueError("Elevations must be different numbers from -90 to 90 degrees.")
     return azimuths, elevations
 
 

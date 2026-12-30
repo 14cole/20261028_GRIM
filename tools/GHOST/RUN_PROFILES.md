@@ -73,7 +73,8 @@ Geometry tab retain their original values.
 For the difference of two runs, such as a panel with a gap less the same panel
 without it, solve both with **Fixed, not checked** and the same settings. With P3 and
 **Local material sizing**, the usual choices, all sides away from the gap then get the
-same panels in both runs. Automatic can give them different ones, and a difference
+same panels in both runs, if the drawing without the gap keeps the two points where the gap's
+walls meet the skin. Automatic can give them different ones, and a difference
 about 80 dB or more below the panel's own return can then be several dB off.
 `NUMERICAL_METHODS.md` has the measured errors.
 

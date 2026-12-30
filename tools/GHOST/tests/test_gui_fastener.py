@@ -55,6 +55,9 @@ class FastenerPage(WindowTests):
     def test_what_the_page_asks_for(self):
         tab = self.tab
         self.assertEqual(self.shown(tab), [True, True, True])
+        tab.edit_bor_elev_list.setText("0, 100")
+        with self.assertRaisesRegex(ValueError, "^Elevations must be different numbers from -90 to 90 degrees"):
+            tab._collect_bor_radar_grid()
         tab.edit_bor_elev_list.setText("-30, 0")
         self.choose(tab.cmb_outline, "fastener")
         self.assertEqual(self.shown(tab), [True, False, True])
@@ -63,9 +66,12 @@ class FastenerPage(WindowTests):
         grid = tab._collect_bor_radar_grid()
         self.assertEqual((grid["azimuths_deg"], grid["elevations_deg"], grid["axis_el_deg"]),
                          ([0.0], [float(n) for n in range(91)], 90.0))
-        tab.edit_bor_elev_start.setText("-5")
-        with self.assertRaisesRegex(ValueError, "use 0 .along the skin. to 90"):
-            tab._collect_bor_radar_grid()
+        for start, stop in (("-5", "90"), ("0", "100")):
+            tab.edit_bor_elev_start.setText(start)
+            tab.edit_bor_elev_stop.setText(stop)
+            with self.assertRaisesRegex(ValueError, "use 0 .along the skin. to 90"):
+                tab._collect_bor_radar_grid()
+        tab.edit_bor_elev_stop.setText("90")
         tab.edit_bor_elev_start.setText("10")
         # Each outline keeps its own elevations, also over a look at the other solver and at the next start.
         self.choose(tab.cmb_solver_kind, "2d")
