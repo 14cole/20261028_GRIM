@@ -1,0 +1,5 @@
+group,pol,n,full,all_fields,complex_check,bare_within_half
+broadside,HH,72,72,72,72,72
+broadside,VV,72,72,72,72,72
+oblique,HH,144,136,48,40,72
+oblique,VV,144,124,120,64,72
