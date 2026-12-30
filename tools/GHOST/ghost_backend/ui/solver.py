@@ -731,7 +731,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         self.geometry_tab = geometry_tab
         self._mesh_workflow_kind = '2d_monostatic'
         self._mesh_workflow_by_kind = {
-            '2d_monostatic': 'automatic', '2d_bistatic': 'check', 'bor': 'check',
+            '2d_monostatic': 'single', '2d_bistatic': 'check', 'bor': 'check',
         }
         self.last_result: 'Optional[Dict[str, Any]]' = None
         self._plot_source = None
@@ -1025,6 +1025,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         mesh_form.addRow('Mesh', self.cmb_mesh_workflow)
         for workflow, label in MESH_WORKFLOWS.items():
             self.cmb_mesh_workflow.addItem(label, workflow)
+        self.cmb_mesh_workflow.setCurrentIndex(self.cmb_mesh_workflow.findData(self._mesh_workflow_by_kind['2d_monostatic']))
         self.cmb_mesh_workflow.setToolTip(
             'Automatic refines the mesh until the result settles. Fixed takes the panels of the geometry.')
 

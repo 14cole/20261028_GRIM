@@ -14,7 +14,7 @@ from . import status_colors
 from .folder_ui import PartFolderMixin
 from .model import (
     FEATURE_RECIPE_SUFFIX, SURFACE_MESH_SUFFIXES,
-    _path_key, _resolved_user_path, is_estimate, response_summary,
+    _path_key, _resolved_user_path, holds_samples, is_estimate, response_summary,
 )
 from .gaps import (
     as_sentence, frequencies_ghz, frequency_problem, is_ring_pair, made_from, response_traits, ring_problem,
@@ -270,7 +270,7 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
         from .part_dialogs import (
-            BARE_METAL_HINT, BARE_METAL_TEXT, COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT,
+            COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT, SLANT_HINT, SLANT_TEXT,
         )
         from .line_table import LineTable
         from .mirror_choice import MirrorChoice
@@ -289,15 +289,15 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
             file_filter="GRIM response (*.grim);;All files (*)", allow_loaded_dataset=True, parent=host)
         response.setToolTip("What this part adds: the solution with it less the one without it.")
         response.editing_finished.connect(lambda: self._part_response_chosen(kind))
-        stand_up = bare_metal = model = None
+        stand_up = slant = model = None
         advanced = {}
         if kind == "line":
             form.addRow("Points CSV:", points)
             form.addRow("2-D response:", response)
-            bare_metal = QCheckBox(BARE_METAL_TEXT, host)
-            bare_metal.setToolTip(BARE_METAL_HINT)
-            bare_metal.toggled.connect(lambda on: self._change_part_settings(kind, slant_correction=on))
-            form.addRow("", bare_metal)
+            slant = QCheckBox(SLANT_TEXT, host)
+            slant.setToolTip(SLANT_HINT)
+            slant.toggled.connect(lambda on: self._change_part_settings(kind, slant_correction=on))
+            form.addRow("", slant)
         else:
             form.addRow("3-D response:", response)
             stand_up = StandUpChoice(host)
@@ -358,7 +358,7 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
             "form": host, "csv": points, "response": response, "placement": placement,
             "single": single, "notice": notice, "fix": fix, "mirror": mirror, "flip": flip, "lines": lines,
             "model": model, "info": info, "unread": unread, "stand_up": stand_up,
-            "bare_metal": bare_metal, "advanced": advanced,
+            "slant": slant, "advanced": advanced,
         }
 
     def _build_line_advanced(self, form, host):
@@ -697,14 +697,14 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
             controls["stand_up"].setEnabled(unlocked)
         else:
             shown = {**LINE_RESPONSE_DEFAULTS, **settings}
-            for control in (controls["bare_metal"], *controls["advanced"].values()):
+            for control in (controls["slant"], *controls["advanced"].values()):
                 control.blockSignals(True)
                 control.setEnabled(unlocked)
-            controls["bare_metal"].setChecked(shown["slant_correction"])
+            controls["slant"].setChecked(shown["slant_correction"])
             for key, box in controls["advanced"].items():
                 if box.value() != round(shown[key], box.decimals()):
                     box.setValue(shown[key])
-            for control in (controls["bare_metal"], *controls["advanced"].values()):
+            for control in (controls["slant"], *controls["advanced"].values()):
                 control.blockSignals(False)
 
     def _list_lines(self, table, name, settings, offsets):
@@ -960,19 +960,22 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
         before, name = self.base_picker.path(), Path(solved["response"]).name
         if not self._may_replace_body(solved["response"]):
             return False
-        if not (solved["mesh"] or _same_file(before, solved["response"])) and self.surface_picker.path():
+        same = _same_file(before, solved["response"])
+        if not (solved["mesh"] or same) and self.surface_picker.path():
             self.surface_picker.set_path("")
             self._surface_path_changed()
         if solved["mesh"]:
             self.surface_units.setCurrentIndex(self.surface_units.findData(solved["units"]))
             self.flip_normals.setChecked(bool(solved["flip_normals"]))
             if self.surface_picker.path() != solved["mesh"]:
+                same = same and _same_file(self.surface_picker.path(), solved["mesh"])
                 self.surface_picker.set_path(solved["mesh"])
                 self._surface_path_changed()
-        # The file records its axes, and earlier choices of looks may not fit.
-        self.body_turn.clear()
-        for control in self.study_fields.values():
-            control.clear()
+        if not same:                    # the file records its axes
+            self.body_turn.clear()
+        for key, control in self.study_fields.items():
+            if not (same and holds_samples(solved["response"], key.split("_")[1], control.text())):
+                control.clear()
         self.base_picker.set_path(solved["response"])
         self._base_path_changed()
         self.show_part("body")
@@ -985,9 +988,13 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
 
         from PySide6.QtWidgets import QMessageBox
         before = self.base_picker.path()
-        return before == "" or _same_file(before, response) or QMessageBox.question(
-            self, "Replace the body?",
-            f"The body of this vehicle is {Path(before).name}. Use {Path(response).name} instead? "
+        if before == "" or _same_file(before, response):
+            return True
+        old, new = Path(before), Path(response)
+        old, new = (f"{each.name} in {each.parent}" if old.name.casefold() == new.name.casefold() else each.name
+                    for each in (old, new))
+        return QMessageBox.question(
+            self, "Replace the body?", f"The body of this vehicle is {old}. Use {new} instead? "
             "The other parts stay.") == QMessageBox.StandardButton.Yes
 
     def _body_or_part(self, response, *, on_body):

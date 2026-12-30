@@ -65,6 +65,7 @@ try:
     )
     from GRIM_Backend.assembly.values import FeatureAssemblyValues, in_words
     from GRIM_Backend.assembly.vehicle_copy import _copy, copy_with_files, on_disk
+    from GRIM_Backend.assembly.vehicle_builder import placed_lines
     from GRIM_Backend.datasets.grid import RcsGrid
 except ImportError as error:
     raise unittest.SkipTest(f"GRIM with Qt is not available: {error}")
@@ -1390,7 +1391,7 @@ class PanelGuidance(BuildFiles):
         found = [(part.label, part.placed, part.problem) for part in self.panel.vehicle_parts()]
         self.assertEqual(found, [("Body (estimate)", "1", ""), ("Fastener", "12 points", ""), ("seam", "2 lines", "")])
         self.panel.show_part("line", "seam")
-        self.panel.vehicle_feature_controls["line"]["bare_metal"].click()
+        self.panel.vehicle_feature_controls["line"]["slant"].click()
         self.assertEqual(self.next_step, "Ready to build.")
         self.panel._pull_values()
         self.panel.save_recipe_path(self.dir / "tab.assembly.json")
@@ -1436,6 +1437,45 @@ class PanelGuidance(BuildFiles):
         self.assertIn("Done", self.next_step)
         self.assertIn("The vehicle is an estimate too", panel.record_notes_label.text())
         self.assertEqual(self.results._paths[0][1], "Body (estimate)")
+
+    def test_the_same_solved_body_again_keeps_what_was_entered(self):
+        panel, solved = self.panel, self.solved("pod")
+        controls = panel.body_turn, panel.study_fields["study_azimuths_deg"]
+        entered = lambda: [control.text() for control in controls]
+
+        def enter():
+            for control, text in zip(controls, ("90", "0, 60")):
+                control.setText(text)
+                control.editingFinished.emit()
+
+        for again, kept in ((solved, True), (dict(solved, mesh=""), True), (self.solved("other"), False)):
+            with self.subTest(Path(again["response"]).name, mesh=again["mesh"]), mock.patch.object(
+                    QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes) as asked:
+                self.assertTrue(panel.use_solved_body(solved))
+                enter()
+                asked.reset_mock()
+                self.assertTrue(panel.use_solved_body(again))
+                self.wait()
+                self.assertEqual(entered(), ["90", "0, 60"] if kept else ["", ""])
+                self.assertEqual(asked.called, not kept)
+        # Solved again for other looks, it keeps the ones that it still has.
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
+            self.assertTrue(panel.use_solved_body(solved))
+        enter()
+        panel.study_fields["study_frequencies_ghz"].setText("3")
+        Path(solved["response"]).unlink()
+        self.assertTrue(panel.use_solved_body(self.solved("pod", frequencies_ghz=(4.0,))))
+        self.wait()
+        self.assertEqual([*entered(), panel.study_fields["study_frequencies_ghz"].text()], ["90", "0, 60", ""])
+        from GRIM_Backend.assembly.model import holds_samples
+        for text, held in (("0, 60", True), ("-60, 0, 390", True), ("0:330:30", True), ("45", False), ("", True), ("x", False)):
+            self.assertEqual(holds_samples(solved["response"], "azimuths", text), held, text)
+        self.assertFalse(holds_samples(self.dir / "gone.grim", "azimuths", "0"))
+        # Solved from another mesh, the turn does not hold for it.
+        self.pick(panel.surface_picker, self.dir / "box.stl")
+        self.assertTrue(panel.use_solved_body(solved))
+        self.wait()
+        self.assertEqual(entered(), ["", ""])
 
     def test_a_solved_body_brings_its_mesh(self):
         panel, solved = self.panel, self.solved("pod")
@@ -1573,7 +1613,7 @@ class PanelGuidance(BuildFiles):
                     field.axes[entry].click()
                 elif name == "stand_up":
                     field.box.setChecked(entry)
-                elif name in ("flip", "bare_metal", "onto_surface"):
+                elif name in ("flip", "slant", "onto_surface"):
                     field.setChecked(entry)
                 elif name == "name_edit":
                     field.setText(entry)
@@ -1915,7 +1955,7 @@ class PanelGuidance(BuildFiles):
         # The setting stays with the other ones, another CSV and a saved vehicle.
         controls["flip"].click()
         self.wait()
-        controls["bare_metal"].click()
+        controls["slant"].click()
         moved = [[0.02 if point[0] < 0.0 else point[0], *point[1:]] for point in self.DOOR]
         self.points_csv("moved.csv", ("door", moved), ("seam", [[0.2, -0.2, 0], [0.2, 0.25, 0]]))
         self.pick(controls["csv"], self.dir / "moved.csv")
@@ -2449,6 +2489,34 @@ class PanelGuidance(BuildFiles):
         self.panel.add_part(dict(response=str(self.dir / "inlet.grim"), points_csv="", without_gap="", mirror=False,
                                  name="inlet", onto_surface=False, stand_up=False))
         self.wait()
+
+    def test_a_placement_file_edited_by_hand_builds(self):
+        """With a blank after each comma, empty lines, or a last line with only a blank."""
+        panel = self.panel
+        self.with_parts()
+        self.pick(panel.output_picker, self.dir / "result.grim")
+        panel.save_recipe_path(self.dir / "study.assembly.json")
+        self.wait()
+        files = [Path(getattr(panel.model.values, f"{kind}_locations_csv")) for kind in ("point", "line")]
+        written, parts = [file.read_text() for file in files], self.parts()
+        for edit in (lambda text: text.replace(",", ", "), lambda text: text + " \n", lambda text: text.replace("\n", "\n\n")):
+            for file, text in zip(files, written):
+                file.write_text(edit(text))
+            for result in self.dir.glob("result*"):
+                result.unlink()
+            with mock.patch.object(panel, "_confirm_dirty_recipe", return_value=True):
+                panel.load_recipe_path(self.dir / "study.assembly.json")
+            self.wait()
+            self.assertEqual(self.parts(), parts)
+            panel.build_button.click()
+            self.wait()
+            self.assertTrue((self.dir / "result.grim").is_file(), panel.status_label.text())
+            self.assertIn("Done.", self.next_step)
+            # The parts can still be changed.
+            self.assertEqual(len(placed_lines(panel.model.values, "seam")), 2)
+            panel.remove_vehicle_feature("point", "button")
+            self.wait()
+            self.assertNotIn(("point", "button"), self.parts())
 
     def test_folders_sort_the_parts_list(self):
         """They are made, named, filled, closed and removed there, and the 3-D view and the checks stay as they are."""
@@ -4979,6 +5047,14 @@ class PanelGuidance(BuildFiles):
             self.assertFalse(panel.use_solved_body(solved))
         self.assertIn("The body of this vehicle is body.grim. Use pod_po.grim instead?", asked.call_args.args[2])
         self.assertEqual((panel.base_picker.path(), panel.surface_picker.path()), before)
+        # One of the same name is told by its folder.
+        other = self.dir / "other" / "body.grim"
+        other.parent.mkdir()
+        shutil.copy(before[0], other)
+        with ask(QMessageBox.StandardButton.No) as asked:
+            self.assertFalse(panel.use_solved_body(dict(solved, response=str(other))))
+        self.assertIn(f"The body of this vehicle is body.grim in {self.dir}. Use body.grim in {other.parent} instead?",
+                      asked.call_args.args[2])
         # The mesh of an earlier result may be gone. That of the other body goes with it then.
         gone = Path(solved["mesh"]).rename(self.dir / "renamed.stl")
         with ask(QMessageBox.StandardButton.Yes):
@@ -4995,17 +5071,17 @@ class PanelGuidance(BuildFiles):
             self.assertTrue(panel.use_solved_body(solved))
         asked.assert_not_called()
 
-    def test_a_line_says_whether_it_is_bare_metal(self):
+    def test_a_line_says_whether_it_is_a_gap(self):
         panel = self.panel
         self.body_and_mesh()
         self.add_seam()
         panel.show_part("line", "seam")
         controls, section = panel.vehicle_feature_controls["line"], panel.line_advanced_section
-        shown = lambda: [controls["bare_metal"].isChecked(), *(box.text() for box in controls["advanced"].values())]
+        shown = lambda: [controls["slant"].isChecked(), *(box.text() for box in controls["advanced"].values())]
         stored = lambda: panel.model.values.line_response_settings.get("seam", {})
         self.assertEqual(shown(), [False, "180°", "0°", "0°"])
         self.assertFalse(section.header.isChecked())
-        controls["bare_metal"].click()
+        controls["slant"].click()
         self.assertEqual((stored()["slant_correction"], stored()["psi_tm_deg"]), (True, 180.0))
         phase = controls["advanced"]["psi_tm_deg"]
         phase.lineEdit().selectAll()
@@ -5019,7 +5095,7 @@ class PanelGuidance(BuildFiles):
         # The window that adds a line has the box too, and starts without it.
         self.points_csv("side.csv", [[0.2, 0.1, 0.0], [0.2, 0.3, 0.0]])
         self.points_csv("coated.csv", [[0.2, 0.1, 0.05], [0.2, 0.3, 0.05]])
-        for name, answer in ("side", {"bare_metal": True}), ("coated", {}):
+        for name, answer in ("side", {"slant": True}), ("coated", {}):
             with self.part_dialogs(answer):
                 self.drop(f"{name}.csv", "seam.grim")
             self.assertEqual(panel.model.values.line_response_settings.get(name, {}).get("slant_correction", False),
@@ -6113,7 +6189,7 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertEqual(self.parts()["line", "seam"][0], "4 lines")
         self.assertEqual(len(drawn("lines", "seam")), 4)
-        controls["bare_metal"].click()
+        controls["slant"].click()
         self.assertEqual(panel.model.values.line_response_settings["seam"]["mirror"], "x")
         self.wait()
         # A click on a mirror image selects its part.

@@ -21,6 +21,8 @@ def validate_tolerances(raw, is_sheet):
         if key not in layer_parameters(is_sheet) or not isinstance(value, dict):
             raise ValueError(f'Unsupported layer tolerance: {key}.')
         spec = {**DEFAULT_SPEC, **value}
+        if isinstance(spec['bound'], bool) or isinstance(spec['loading'], bool) or not isinstance(spec['group'], str):
+            raise ValueError(f'{PARAMETERS[key]}: bound and loading must be numeric, and group must be text.')
         try:
             spec['bound'], spec['loading'] = float(spec['bound']), float(spec['loading'])
         except (TypeError, ValueError):
@@ -31,7 +33,7 @@ def validate_tolerances(raw, is_sheet):
             raise ValueError('Group loading must be between −1 and 1.')
         if spec['units'] not in ('%', 'Absolute') or spec['distribution'] not in DISTRIBUTIONS:
             raise ValueError(f'{PARAMETERS[key]}: invalid units or distribution.')
-        spec['group'] = str(spec['group']).strip()
+        spec['group'] = spec['group'].strip()
         if len(spec['group']) > 80:
             raise ValueError('Group names must have at most 80 characters.')
         result[key] = {k: spec[k] for k in DEFAULT_SPEC}

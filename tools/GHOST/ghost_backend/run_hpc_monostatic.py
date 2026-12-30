@@ -31,9 +31,10 @@ GEOMETRY_UNITS = "inches"        # "inches" | "meters"
 #   Automatic: MESH_CERTIFICATION=True, MESH_STRATEGY="adaptive".
 #   Fixed, compared with a finer mesh: True and "global" or "local"; compares two meshes at BASIS_ORDER.
 #   Fixed, not checked: False and "global" or "local"; one mesh per frequency at BASIS_ORDER.
-MESH_CERTIFICATION = True
-MESH_STRATEGY = "adaptive"       # "global": one controlling wavelength; "local": adjacent materials
-BASIS_ORDER = 1                  # 1 (linear), 2 (quadratic), 3 (cubic) on fixed meshes
+# The difference of two runs, such as a gap less the skin without it, needs a fixed mesh.
+MESH_CERTIFICATION = False
+MESH_STRATEGY = "local"          # "global": one controlling wavelength; "local": adjacent materials
+BASIS_ORDER = 3                  # 1 (linear), 2 (quadratic), 3 (cubic) on fixed meshes; 1 with thin layers
 MESH_GRADING = True              # grade corners, open ends and material junctions
 ACCURACY_TARGET = "standard"     # "standard" | "tight"; used for mesh comparisons
 

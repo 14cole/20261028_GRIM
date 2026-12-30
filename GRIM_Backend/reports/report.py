@@ -27,6 +27,7 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Iterable, Iterator, Literal, Mapping, Protocol, Sequence
 
+from GRIM_Backend.plotting.plain_names import plain_names
 # pywin32 is intentionally optional outside live Windows export.
 from GRIM_Backend.reports.powerpoint import pythoncom, pywin32_problem, win32com
 
@@ -770,6 +771,7 @@ def polar_degree_ticks(
     return tuple((value, _signed_degree_label(value)) for value in ticks)
 
 
+@plain_names
 def render_master_legend_png(
     entries: Sequence[LegendEntry],
     output_path: str | os.PathLike[str],
@@ -969,6 +971,7 @@ def _write_figure_png(
     return destination
 
 
+@plain_names
 def render_plot_png(
     plot: PlotSpec,
     output_path: str | os.PathLike[str],

@@ -9,11 +9,12 @@ from unittest.mock import patch
 import numpy as np
 from scipy import special as sp
 
-from ghost_backend.execution.options import automatic_options
+from ghost_backend.execution.options import automatic_options, execution_scope
 from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
 from ghost_backend.runs.quality import scale_snapshot_panel_density
 from ghost_backend.twod import solver
 from ghost_backend.twod.adaptive_geometry import SMALL_REFERENCE_PANELS, starting_coarsening
+from ghost_backend.twod.geometry import _build_panels, _mesh_wavelength_for_snapshot
 from ghost_backend.twod.preparation import prepare_geometry
 
 FILL = 3.1-.09j
@@ -34,8 +35,12 @@ def fields(body, frequency, angles, **options):
     options = dict(automatic_options(), assembly_threads=2, blas_threads=1, **options)
     result = solver.solve_monostatic_rcs_2d_certified(body, [frequency], list(map(float, angles)),
                                                       geometry_units='meters', execution_options=options)
+    return amplitudes(result), result['metadata']
+
+
+def amplitudes(result):
     return np.array([[complex(row['rcs_amp_real'], row['rcs_amp_imag']) for row in result['co_solved_samples'][pol]]
-                     for pol in ('HH', 'VV')]), result['metadata']
+                     for pol in ('HH', 'VV')])
 
 
 def off(value, exact):
@@ -43,10 +48,10 @@ def off(value, exact):
     return abs(value-exact).max(axis=1)/abs(exact).max(axis=1)
 
 
-def skin_with_gap(width, depth, kind):
-    """A metal panel of 180 x 64 mm, with a gap in its upper side or without it."""
-    a, b, y = .007-width/2, .007+width/2, .032
-    skin = [(b, y), (.09, y), (.09, -y), (-.09, -y), (-.09, y), (a, y)]
+def skin_with_gap(width, depth, kind, length=.18, height=.064, middle=.007):
+    """A metal panel, with a gap in its upper side or without it."""
+    a, b, x, y = middle-width/2, middle+width/2, length/2, height/2
+    skin = [(b, y), (x, y), (x, -y), (-x, -y), (-x, y), (a, y)]
     walls = [(a, y), (a, y-depth), (b, y-depth), (b, y)]
     if kind == 'filled':
         return snapshot(('2 0 0 0 0', skin), ('3 0 0 1 0', [walls[0], walls[3]]), ('4 0 0 1 0', walls))
@@ -99,6 +104,7 @@ def groove(outer, inner, half, frequency, pol, looks, eps, basis=10, modes=3000,
     m = np.arange(0 if hard else 1, modes+1)
     order = m*np.pi/(2*half)
     v = np.where(m == 0, .5, order)
+    v = np.where(abs(v-np.round(v)) < 1e-6, np.round(v)+1e-6, v)      # a whole order divides by zero below
     shrink = (inner/outer)**(2*v)
     (p, dp), (q, dq) = power_series(v+1, inside*outer), power_series(1-v, inside*outer)
     (p0, dp0), (q0, dq0) = power_series(v+1, inside*inner), power_series(1-v, inside*inner)
@@ -146,20 +152,22 @@ class SmallBodies(unittest.TestCase):
                     self.assertLess(errors[1], limit)
 
     def test_groove_in_a_cylinder_against_its_series(self):
-        outer, depth, half, frequency, sides = .05, .01, .0203, 3., 240
+        outer, depth, frequency, sides = .05, .01, 3., 240
         looks, up = np.arange(-90, 91, 30), np.pi/2
-        skin = arc(outer, up-half, up+half-2*np.pi, sides)
-        mouth, floor = arc(outer, up+half, up-half, 4), arc(outer-depth, up+half, up-half, 4)
-        mouth[[0, -1]] = skin[[-1, 0]]
-        walls = [skin[-1], *floor, skin[0]]
-        plain, _ = fields(snapshot(('2 0 0 0 0', [*skin, *mouth[1:]])), frequency, looks+90)
-        for eps, body in ((1., snapshot(('2 0 0 0 0', [*skin, *walls[1:]]))),
-                          (FILL, snapshot(('2 0 0 0 0', skin), ('3 0 0 1 0', mouth), ('4 0 0 1 0', walls)))):
-            with self.subTest(eps):
-                exact = np.array([groove(outer, outer-depth, half, frequency, pol, looks, eps) for pol in ('HH', 'VV')])
-                errors = off(fields(body, frequency, looks+90)[0]-plain, exact)
-                self.assertLess(errors[0], 5e-3)        # HH is 55 dB below the cylinder
-                self.assertLess(errors[1], 2e-3)
+        # 2 mm and, at 9 degrees, 8 mm wide. There the orders of the fields in the groove are whole numbers.
+        for half, pieces in ((.0203, 4), (np.pi/40, 8)):
+            skin = arc(outer, up-half, up+half-2*np.pi, sides)
+            mouth, floor = arc(outer, up+half, up-half, pieces), arc(outer-depth, up+half, up-half, pieces)
+            mouth[[0, -1]] = skin[[-1, 0]]
+            walls = [skin[-1], *floor, skin[0]]
+            plain, _ = fields(snapshot(('2 0 0 0 0', [*skin, *mouth[1:]])), frequency, looks+90)
+            for eps, body in ((1., snapshot(('2 0 0 0 0', [*skin, *walls[1:]]))),
+                              (FILL, snapshot(('2 0 0 0 0', skin), ('3 0 0 1 0', mouth), ('4 0 0 1 0', walls)))):
+                with self.subTest(half=half, eps=eps):
+                    exact = np.array([groove(outer, outer-depth, half, frequency, pol, looks, eps) for pol in ('HH', 'VV')])
+                    errors = off(fields(body, frequency, looks+90)[0]-plain, exact)
+                    self.assertLess(errors[0], 5e-3)        # HH of the narrow one is 55 dB below the cylinder
+                    self.assertLess(errors[1], 2e-3)
 
     def test_sheet_that_ends_on_a_dielectric(self):
         # GHOST's example of a card between two blocks. Linear elements were off by 0.04 % in VV, and
@@ -171,6 +179,32 @@ class SmallBodies(unittest.TestCase):
         fine = fields(scale_snapshot_panel_density(body, 1.5), 1., [0., 45., 90., 135.],
                       basis_order=3, mesh_strategy='global', factorization='dense')[0]
         self.assertLess(off(value, fine).max(), 1e-4)
+
+    def test_a_fixed_mesh_is_the_same_with_and_without_the_gap(self):
+        # The usual choices of the window. The filling has shorter waves than air, but only its own sides
+        # get shorter panels. The panel is long enough for Automatic to start with a coarser mesh.
+        frequency, size = 2.97, (.0005, .01)
+        bodies = [skin_with_gap(*size, kind, .62, .095, .027) for kind in ('filled', 'none')]
+        meshes = []
+        for body in bodies:
+            with execution_scope(dict(mesh_strategy='local')):
+                _, _, materials, scale = prepare_geometry(body, None, 'meters')
+                wavelength = _mesh_wavelength_for_snapshot(body, materials, frequency)[0]
+                meshes.append(_build_panels(body, scale, wavelength, materials=materials, frequencies_ghz=[frequency],
+                                            segment_wavelengths=solver.segment_wavelengths(body, materials, [frequency], scale, wavelength)))
+        sides = [{(*p.p0, *p.p1) for p in mesh if p.center[1] < .0474} for mesh in meshes]
+        in_gap = {(*p.p0, *p.p1) for p in meshes[0] if abs(p.center[0]-.027) < .0003 and p.center[1] < .0474}
+        self.assertGreater(len(sides[1]), 100)
+        self.assertEqual(sides[0]-in_gap, sides[1])
+        self.assertLess(max(p.length for p in meshes[0]), .299792458/frequency/20*1.02)
+        fixed = dict(basis_order=3, mesh_strategy='local')
+        fine = [fields(scale_snapshot_panel_density(body, 1.5), frequency, range(0, 181, 12), **fixed)[0] for body in bodies]
+        value = [amplitudes(solver.solve_monostatic_rcs_2d(
+            body, [frequency], list(map(float, range(0, 181, 12))), geometry_units='meters',
+            execution_options=dict(automatic_options(), assembly_threads=2, blas_threads=1, **fixed))) for body in bodies]
+        errors = off(value[0]-value[1], fine[0]-fine[1])
+        self.assertLess(errors[0], .05)             # HH is 102 dB below the panel
+        self.assertLess(errors[1], 1e-3)
 
     def test_first_candidate(self):
         def first(body, frequency):

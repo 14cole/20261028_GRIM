@@ -11,6 +11,7 @@ from matplotlib.colors import Normalize
 from . import common
 from GRIM_Backend.datasets.reduction_workspace import workspace_array
 from GRIM_Backend.plotting.image_grid import axis_support, image_grid, native_sample_width
+from GRIM_Backend.plotting.plain_names import escaped
 from GRIM_Backend.plotting.requests import PlotRequest, check_cancel
 
 
@@ -332,8 +333,8 @@ def _display(self, result, options):
                          show_colorbar=self.chk_colorbar.isChecked(),
                          colormap=self._effective_colormap())
     self.plot_ax.title.set_color(self._current_plot_text())
-    self.plot_figure.text(0.01, 0.01, controls.source_label.text(), fontsize=8,
-                          color=self._current_plot_text(), wrap=True)
+    self.plot_figure.text(0.01, 0.01, escaped(controls.source_label.text()), fontsize=8,
+                          color=self._current_plot_text(), wrap=True, parse_math=True)
     self.plot_colorbars = [colorbar] if colorbar is not None else []
     if colorbar is not None:
         colorbar.set_label("A - B (dB)", color=self._current_plot_text())

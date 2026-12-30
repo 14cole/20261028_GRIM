@@ -53,25 +53,40 @@ def shape_of(mesh_cad, *, cancel_check=None):
     return MeshShape(to_axis_frame(np.array(mesh_cad, float)), cancel_check=cancel_check)
 
 
-def measured_speed(shape, *, coated=False, bounces=None, cancel_check=None):
+def _band(shape):
+    """The frequencies, in GHz, that are timed."""
+    return np.linspace(40.0, 50.0, _TRIED[-1]) * C0 / shape.extent / 1e9
+
+
+def tried_edges(shape, cancel_check=None):
+    """The edges of a shape for the trial looks, and how many seconds it takes to find them."""
+    from GRIM_Backend.po.calculation.mesh_estimate import MeshBody
+
+    body = MeshBody(shape, bounces=1, cancel_check=cancel_check)
+    begun = time.perf_counter()
+    return body.edges_at(_band(shape), cancel_check), time.perf_counter() - begun
+
+
+def measured_speed(shape, *, coated=False, bounces=None, edges=None, cancel_check=None):
     """Try some looks around a shape, in bare metal or ``coated`` all over, with this many
-    ``bounces`` (None: all). Neither its units nor the frequencies matter for this."""
+    ``bounces`` (None: all). Neither its units nor the frequencies matter for this. ``edges`` is what
+    ``tried_edges`` returns, if that is known."""
     from GRIM_Backend.po.calculation.mesh_estimate import MeshBody
     from ghost_backend.execution.options import fresh_cpu_budget, physical_core_count
 
+    edges, search = edges or tried_edges(shape, cancel_check)
     begun = time.perf_counter()
     body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
-    start = time.perf_counter() - begun
+    start = time.perf_counter() - begun + search
     turn = 2.0 * math.pi * (np.arange(_LOOKS) + 0.3) / _LOOKS
     # Every other one from above, where the radar sees more of the skin.
     up = np.radians(20.0) * (np.arange(_LOOKS) % 2)
     around = np.stack([np.sin(up), np.cos(up) * np.sin(turn), np.cos(up) * np.cos(turn)], axis=1)
 
     def spent(directions, count):
-        band = np.linspace(40.0, 50.0, count) * C0 / shape.extent / 1e9
-        begun = time.perf_counter()
-        body.fields(directions, band, impedance=np.full(count, 0.5 + 0.5j) if coated else None,
-                    workers=1, cancel_check=cancel_check)
+        begun, some = time.perf_counter(), edges._replace(rungs=edges.rungs[:, :count])
+        body.fields(directions, _band(shape)[:count], edges=some, workers=1, cancel_check=cancel_check,
+                    impedance=np.full(count, 0.5 + 0.5j) if coated else None)
         return time.perf_counter() - begun
 
     few, many = _TRIED

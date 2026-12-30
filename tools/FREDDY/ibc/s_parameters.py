@@ -81,6 +81,8 @@ def _pair(form, a, b):
 
 def _touchstone(path):
     scale, form, order, seen = 1.0, 'MA', ('s11', 's21', 's12', 's22'), False
+    version_2 = False  # only version 2 files have [keywords]
+    declared = noise = None  # (line, number of frequencies); line where version 1 noise data begin
     rows = {name: [] for name in ('f', *order)}
     with open(path, encoding='utf-8-sig', errors='replace') as stream:
         for line_no, line in enumerate(stream, 1):
@@ -89,12 +91,17 @@ def _touchstone(path):
                 continue
             where = f'{path.name}: line {line_no}'
             if text.startswith('['):
+                version_2 = True
                 key, _, value = text[1:].partition(']')
                 key, value = key.strip().lower(), value.strip().lower()
                 if key == 'number of ports' and value != '2':
                     raise ValueError(f'{where}: only two-port data are supported.')
                 if key == 'matrix format' and value != 'full':
                     raise ValueError(f'{where}: only full matrices are supported.')
+                if key == 'number of frequencies':
+                    if not value.isdecimal():
+                        raise ValueError(f'{where}: the number of frequencies must be a whole number.')
+                    declared = line_no, int(value)
                 if key == 'two-port data order' and value == '12_21':
                     order = ('s11', 's12', 's21', 's22')
                 if key in ('noise data', 'end'):
@@ -115,17 +122,26 @@ def _touchstone(path):
                     elif word != 's':
                         raise ValueError(f'{where}: {word.upper()} data are not S-parameters.')
                 continue
+            words = text.split()
+            if noise:
+                if len(words) == 9:  # S-parameters go on, so that row was a damaged one
+                    raise ValueError(f'{path.name}: line {noise}: expected 9 numbers for two ports, found 5.')
+                continue
             try:
-                numbers = [float(word) for word in text.split()]
+                numbers = [float(word) for word in words]
             except ValueError:
                 raise ValueError(f'{where} contains a non-numeric value.') from None
-            if len(numbers) == 5 and rows['f'] and numbers[0]*scale <= rows['f'][-1]:
-                break  # noise parameters follow the S-parameters
+            if len(numbers) == 5 and not version_2 and rows['f'] and numbers[0]*scale <= rows['f'][-1]:
+                noise = line_no  # noise parameters follow the S-parameters
+                continue
             if len(numbers) != 9:
                 raise ValueError(f'{where}: expected 9 numbers for two ports, found {len(numbers)}.')
             rows['f'].append(numbers[0]*scale)
             for i, name in enumerate(order):
                 rows[name].append(_pair(form, numbers[1 + 2*i], numbers[2 + 2*i]))
+    if declared and declared[1] != len(rows['f']):
+        raise ValueError(f'{path.name}: line {declared[0]} names {declared[1]} frequencies, '
+                         f"but the file holds {len(rows['f'])}.")
     return rows
 
 

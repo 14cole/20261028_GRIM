@@ -13,7 +13,7 @@ class TwoDOptionsWidget(QWidget):
     def __init__(self, parent=None, *, mesh_form=None, bistatic=False):
         super().__init__(parent)
         self._bistatic = bistatic
-        self._workflow = None if bistatic else 'automatic'
+        self._workflow = None if bistatic else 'single'
         self.form = QFormLayout(self)
         self.form.setContentsMargins(0, 0, 0, 0)
         self.mesh_form = self.form if mesh_form is None else mesh_form
@@ -29,6 +29,8 @@ class TwoDOptionsWidget(QWidget):
         self.mesh = QComboBox()
         self.mesh.addItem('Global wavelength sizing', 'global')
         self.mesh.addItem('Local material sizing', 'local')
+        if not bistatic:                        # the same panels on every side, whatever is drawn elsewhere
+            self.mesh.setCurrentIndex(self.mesh.findData('local'))
         self.mesh.setToolTip(
             'Global: the shortest wavelength of all materials sets the panels everywhere.\n'
             'Local: the materials on both sides of a segment set its panels.')
@@ -36,6 +38,8 @@ class TwoDOptionsWidget(QWidget):
         self.order = QComboBox()
         for degree in (1, 2, 3):
             self.order.addItem('P{} ({})'.format(degree, ('linear', 'quadratic', 'cubic')[degree - 1]), degree)
+        if not bistatic:
+            self.order.setCurrentIndex(self.order.findData(3))
         self.order.setToolTip('Higher orders have more unknowns on each panel.')
         self.order.setAccessibleName('Polynomial order')
         self.mesh_form.addRow('Polynomial order', self.order)
