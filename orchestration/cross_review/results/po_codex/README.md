@@ -380,7 +380,7 @@ A joint counts as closed up to a gap of a thousandth of the body's length, at ev
 
 The time it takes, per frequency and beside PO's 3 to 6 CPU seconds: 17 to 35 seconds and 300 to 400 MiB more for the coarser of its two meshes. For metal, four equal fins and up to 5 GHz it is the first way seen so far that keeps finned rockets within 3 dB. Whether GRIM gets something like it is the owner's decision.
 
-## The tenth review, R1 to R4 (December 30)
+## The tenth review, R1 to R7 (December 30)
 
 **Again about Codex's own solver outside GRIM, the one of the eighth and ninth reviews. It asks for no change in GRIM.**
 
@@ -389,7 +389,9 @@ The time it takes, per frequency and beside PO's 3 to 6 CPU seconds: 17 to 35 se
 | [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233724149) | A faster way to join the round body and the fins: 281 to 180 CPU seconds for four runs at 3 and 5 GHz, every level the same to 1e-8 dB | Should the owner want such a solver in GRIM, about a third less time |
 | [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233699336) | At 5 GHz the finer of its two meshes is within 2.9 dB of each of six solutions of the whole skin, also in the looks left out before. The coarser one is 3.5 to 4.1 dB low in one weak VV look, 21 dB below the peak | The coarser mesh is not quite within 3 dB everywhere |
 | [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233607447) | What is left between the two solvers comes from the change that the fins make, not from the bare body. Taking the bare body from GHOST instead brings no look within 3 dB, and turns the order of the two designs around in one close look | Two designs that differ by a few tenths of a dB in one look can't be put in order, by any of these solvers |
-| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233739826) | At 10 GHz twice as many triangles across the fins don't settle the looks from 60 degrees above or below: 136 of 288 still move by more than 3 dB if only the triangles' diagonals are turned | No reference there yet, as in the ninth review |
+| [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233889675) | A third design of the four fins on the same rocket, 3 and 5 GHz. Of 860 looks that the solutions of the whole skin settle, PO misses 3 dB in 304, "Solve the round body with GHOST" in 264, the joined solver in none | The third design with the same outcome |
+| [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233926944) | Which of two designs returns more, on two new pairs? Of 1,664 single looks PO has 1,152 right, the check box 1,224, the joined solver 1,656. PO is more than 3 dB off in the size of the change in 808 of them, the check box in 668, the joined solver in none. If it answers only where its two meshes agree and the change is at least 0.5 dB, all its answers are right, 1,292 of the 1,664 looks | The strongest point for such a solver: it can compare designs look by look |
+| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233739826), [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233860747) | At 10 GHz neither solver settles for looks from 60 degrees above or below. With twice as many triangles across the fins, 136 of 288 looks still move by more than 3 dB if only the triangles' diagonals are turned, and the solutions of the whole skin differ by 4 to 27 dB | No reference there yet, as in the ninth review |
 
 ## Start
 
