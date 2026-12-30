@@ -1169,9 +1169,7 @@ def _coeffs_from_tables(tab, frequency_ghz, tol_ghz, label, slant_correction=Fal
     if slant_correction:
         # Lower stored frequencies, then this one, for looks slanted along the line.
         rows = [i for i in np.argsort(fr) if fr[i] < fr[j]] + [j]
-        slant = dict(slant_frequencies_ghz=fr[rows],
-                     slant_tm=tab["tables"]["TM"][:, rows].T,
-                     slant_te=tab["tables"]["TE"][:, rows].T)
+        slant = dict(slant_frequencies_ghz=fr[rows], slant_te=tab["tables"]["TE"][:, rows].T)
     return SeamCoefficients(float(fr[j]), phi, a_tm, a_te, label=label, **slant)
 
 
@@ -1191,7 +1189,6 @@ def _signed_seam(coefficients: 'SeamCoefficients', delta_sign: 'float'
         label=coefficients.label,
         convention=coefficients.convention,
         slant_frequencies_ghz=coefficients.slant_frequencies_ghz,
-        slant_tm=None if coefficients.slant_tm is None else -coefficients.slant_tm,
         slant_te=None if coefficients.slant_te is None else -coefficients.slant_te,
     )
 
@@ -1206,7 +1203,7 @@ def load_seam_from_grim(path: 'str', frequency_ghz: 'float',
     Any featured-minus-clean 2-D response in the physical 2-D convention is
     accepted. Both physical channels are required.  HH is the accepted alias
     for TM and VV is the accepted alias for TE.
-    ``slant_correction`` also keeps the file's lower frequencies, which
+    ``slant_correction`` also keeps TE at the file's lower frequencies, which
     ``expand_perimeter`` then uses for looks slanted along the line.
     """
     g = _load_grim(path) if _grim_payload is None else _grim_payload
@@ -1251,7 +1248,7 @@ def one_for_all(advisories):
     for dataset_id, messages in advisories.items():
         for message in messages:
             _name, text = message.split(": ", 1)
-            alike.setdefault(re.sub(r"[\d.]+|\bT[EM]\b", "#", text), []).append((dataset_id, text))
+            alike.setdefault(re.sub(r"[\d.]+", "#", text), []).append((dataset_id, text))
     result = []
     for same in alike.values():
         names = ", ".join(repr(dataset_id) for dataset_id, _text in same)
@@ -1263,7 +1260,7 @@ def one_for_all(advisories):
 
 def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
                           enabled):
-    """Say what slanted looks do to one line response in this build.
+    """Say what slanted looks do to TE of one line response in this build.
 
     ``payload`` is the loaded 2-D response and ``maximum_slant_deg`` the largest
     lit slant out of the plane across any line that uses it.
@@ -1274,7 +1271,7 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
     tab = _amp_tables([dict(payload)])
     order = np.argsort(tab["frequencies"])
     stored = np.asarray(tab["frequencies"], dtype=float)[order]
-    tables = [np.asarray(table)[:, order] for table in tab["tables"].values()]
+    table = np.asarray(tab["tables"]["TE"])[:, order]
     requested = np.unique(np.asarray(requested_ghz, dtype=float))
     # How far each requested frequency can be corrected with the stored ones.
     limits = np.degrees(np.arccos(np.clip(stored[0] / requested, 0.0, 1.0)))
@@ -1291,9 +1288,8 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
                 f"{slant:.0f} deg.")
         low = np.searchsorted(stored, requested[0] * math.cos(math.radians(slant)), "right") - 1
         for i in range(max(low, 0), int(np.searchsorted(stored, requested[-1], "right")) - 1):
-            if any(np.linalg.norm(table[:, i + 1] - table[:, i])
-                   > max(np.linalg.norm(table[:, i + 1]), np.linalg.norm(table[:, i]))
-                   for table in tables):
+            if (np.linalg.norm(table[:, i + 1] - table[:, i])
+                    > max(np.linalg.norm(table[:, i + 1]), np.linalg.norm(table[:, i]))):
                 messages.append(
                     f"{name}: the slant correction interpolates between {stored[i]:g} and "
                     f"{stored[i + 1]:g} GHz, where the response turns by more than about "
@@ -1304,26 +1300,20 @@ def line_slant_advisories(payload, dataset_id, requested_ghz, maximum_slant_deg,
     angle = min(slant, float(limits[index]))
     if angle < 1.0:
         return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the "
-                "line, where a small bare-metal feature reads too strong. The file holds no "
-                "lower frequency to tell by how much, or to correct it. Solving the feature down "
+                "line, where a gap reads too strong in TE. The file holds no "
+                "lower frequency to tell by how much, or to correct it. Solving the gap down "
                 f"to {requested[0] * math.cos(math.radians(slant)):.3g} GHz would allow both."]
     lower = requested[index] * math.cos(math.radians(angle))
-    change, channel = 0.0, ""
-    for key, table in zip(tab["tables"], tables):
-        full, reduced = (
-            np.sqrt(np.mean([np.interp(frequency, stored, np.abs(row)) ** 2 for row in table]))
-            for frequency in (requested[index], lower))
-        if full > 0.0 and reduced > 0.0:
-            ratio = 20.0 * math.log10(full / reduced)
-            if abs(ratio) > abs(change):
-                change, channel = ratio, key
+    full, reduced = (
+        np.sqrt(np.mean([np.interp(frequency, stored, np.abs(row)) ** 2 for row in table]))
+        for frequency in (requested[index], lower))
+    change = 20.0 * math.log10(full / reduced) if full > 0.0 and reduced > 0.0 else 0.0
     if abs(change) < 1.0:
         return []
     return [f"{name}: looks reach {maximum_slant_deg:.0f} deg from broadside to the line and "
-            f"are not corrected for that. If the feature is bare metal, it reads about "
+            f"are not corrected for that. If the feature is a gap, it reads about "
             f"{abs(change):.1f} dB too {'strong' if change > 0 else 'weak'} at {angle:.0f} "
-            f"deg in {channel}, where the error is largest, and \"Bare metal: correct "
-            "slanted looks\" should be checked."]
+            "deg in TE, and \"Gap: correct slanted looks\" should be checked."]
 
 
 def _stitch_chains(chains):

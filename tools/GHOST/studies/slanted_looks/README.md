@@ -39,7 +39,8 @@ ends, TM is within 0.4 dB in 90 % of the cases and TE within 1.9 dB.
 Differences of two GHOST runs of a 150 mm panel gave the same picture for three such gaps with `B(f)` in TM
 and `B(f*cos)` in TE: within 3.2 dB in TM and 5.7 dB in TE up to 60 degrees.
 
-Deep gaps of 5 and 10 mm guide waves along their length in TE. There no line rule holds: errors of 10 to 29 dB occur
+`B(f*cos)` in TE holds up to a depth of about a sixth of a wavelength in the filling: typically within 1 dB up to 45
+degrees and 2 dB at 60. An air-filled gap 6 mm wide and 2 or 5 mm deep is off by 4 to 8 dB at 60. Deeper gaps guide waves along their length in TE. There no line rule holds: errors of 10 to 29 dB occur
 in all of them, at levels 20 to 40 dB below the broadside return.
 
 ## Coatings on flat metal, 4 x 1 mm at 10 GHz

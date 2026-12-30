@@ -24,8 +24,8 @@ from .vehicle_ui import DIFFERENCES
 CSV_FILTER = "Points (*.csv);;All files (*)"
 FLIP_TEXT = "Flip the 2-D drawing"
 FLIP_HINT = "Check it when the drawing has left and right the other way around."
-BARE_METAL_TEXT = "Bare metal: correct slanted looks"
-BARE_METAL_HINT = "Not for coated or filled features."
+SLANT_TEXT = "Gap: correct slanted looks"
+SLANT_HINT = "For gaps, empty or filled. Not for coatings or raised parts."
 IN_PLACE_TEXT = "Empty: stays where it was solved"
 NO_POINTS_TEXT = "Choose the CSV with the points"
 SAVED_POINTS_TEXT = "A CSV replaces the saved points"
@@ -197,12 +197,12 @@ class LineDialog(_PartDialog):
         self.flip = QCheckBox(FLIP_TEXT, self)
         self.flip.setToolTip(FLIP_HINT)
         self.flip.toggled.connect(self._list_lines)
-        self.bare_metal = QCheckBox(BARE_METAL_TEXT, self)
-        self.bare_metal.setToolTip(BARE_METAL_HINT)
+        self.slant = QCheckBox(SLANT_TEXT, self)
+        self.slant.setToolTip(SLANT_HINT)
         for label, field in (
                 ("Points CSV:", self.csv), ("2-D response:", self.pickers["response"]),
                 ("Without the gap:", self.pickers["without_gap"]), ("Name:", self.name_edit),
-                ("", self.mirror), ("", self.flip), ("", self.bare_metal), ("", self.onto_surface)):
+                ("", self.mirror), ("", self.flip), ("", self.slant), ("", self.onto_surface)):
             form.addRow(label, field)
         self.lines = LineTable(self)
         self.layout().addWidget(self.lines)
@@ -221,7 +221,7 @@ class LineDialog(_PartDialog):
 
     def entries(self) -> dict:
         return {**super().entries(), "flip_drawing": self.flip.isChecked(),
-                "slant_correction": self.bare_metal.isChecked()}
+                "slant_correction": self.slant.isChecked()}
 
 
 class SolidDialog(_PartDialog):
