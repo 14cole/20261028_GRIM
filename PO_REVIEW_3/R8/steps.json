@@ -1,0 +1,523 @@
+{
+  "guard": {
+    "po_checked": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5"
+    ],
+    "sent": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5"
+    ],
+    "loaded": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5"
+    ],
+    "plot_selected": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5"
+    ],
+    "curves": [
+      [
+        "box_1",
+        "VV"
+      ],
+      [
+        "box_1",
+        "HH"
+      ],
+      [
+        "box_2",
+        "VV"
+      ],
+      [
+        "box_2",
+        "HH"
+      ],
+      [
+        "box_3",
+        "VV"
+      ],
+      [
+        "box_3",
+        "HH"
+      ],
+      [
+        "box_4",
+        "VV"
+      ],
+      [
+        "box_4",
+        "HH"
+      ],
+      [
+        "box_5",
+        "VV"
+      ],
+      [
+        "box_5",
+        "HH"
+      ]
+    ],
+    "source_bytes_unchanged": true,
+    "modals": [],
+    "caller_notifications": [
+      {
+        "accepted": false,
+        "file": "box_6",
+        "limit": 5,
+        "retained": [
+          "box_1",
+          "box_2",
+          "box_3",
+          "box_4",
+          "box_5"
+        ]
+      }
+    ]
+  },
+  "explicit_swap": {
+    "po_checked": [
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "sent": [
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "loaded": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "plot_selected": [
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "curves": [
+      [
+        "box_2",
+        "VV"
+      ],
+      [
+        "box_2",
+        "HH"
+      ],
+      [
+        "box_3",
+        "VV"
+      ],
+      [
+        "box_3",
+        "HH"
+      ],
+      [
+        "box_4",
+        "VV"
+      ],
+      [
+        "box_4",
+        "HH"
+      ],
+      [
+        "box_5",
+        "VV"
+      ],
+      [
+        "box_5",
+        "HH"
+      ],
+      [
+        "box_6",
+        "VV"
+      ],
+      [
+        "box_6",
+        "HH"
+      ]
+    ],
+    "source_bytes_unchanged": true,
+    "modals": []
+  },
+  "5plus1_first": {
+    "po_checked": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5"
+    ],
+    "sent": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5"
+    ],
+    "loaded": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5"
+    ],
+    "plot_selected": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5"
+    ],
+    "curves": [
+      [
+        "box_1",
+        "VV"
+      ],
+      [
+        "box_1",
+        "HH"
+      ],
+      [
+        "box_2",
+        "VV"
+      ],
+      [
+        "box_2",
+        "HH"
+      ],
+      [
+        "box_3",
+        "VV"
+      ],
+      [
+        "box_3",
+        "HH"
+      ],
+      [
+        "box_4",
+        "VV"
+      ],
+      [
+        "box_4",
+        "HH"
+      ],
+      [
+        "box_5",
+        "VV"
+      ],
+      [
+        "box_5",
+        "HH"
+      ]
+    ],
+    "source_bytes_unchanged": true,
+    "modals": []
+  },
+  "5plus1_second": {
+    "po_checked": [
+      "box_6"
+    ],
+    "sent": [
+      "box_6"
+    ],
+    "loaded": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "plot_selected": [
+      "box_6"
+    ],
+    "curves": [
+      [
+        "box_6",
+        "VV"
+      ],
+      [
+        "box_6",
+        "HH"
+      ]
+    ],
+    "source_bytes_unchanged": true,
+    "modals": []
+  },
+  "5plus1_all": {
+    "po_checked": [
+      "box_6"
+    ],
+    "sent": [],
+    "loaded": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "plot_selected": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "curves": [
+      [
+        "box_1",
+        "VV"
+      ],
+      [
+        "box_1",
+        "HH"
+      ],
+      [
+        "box_2",
+        "VV"
+      ],
+      [
+        "box_2",
+        "HH"
+      ],
+      [
+        "box_3",
+        "VV"
+      ],
+      [
+        "box_3",
+        "HH"
+      ],
+      [
+        "box_4",
+        "VV"
+      ],
+      [
+        "box_4",
+        "HH"
+      ],
+      [
+        "box_5",
+        "VV"
+      ],
+      [
+        "box_5",
+        "HH"
+      ],
+      [
+        "box_6",
+        "VV"
+      ],
+      [
+        "box_6",
+        "HH"
+      ]
+    ],
+    "source_bytes_unchanged": true,
+    "modals": []
+  },
+  "3plus3_first": {
+    "po_checked": [
+      "box_1",
+      "box_2",
+      "box_3"
+    ],
+    "sent": [
+      "box_1",
+      "box_2",
+      "box_3"
+    ],
+    "loaded": [
+      "box_1",
+      "box_2",
+      "box_3"
+    ],
+    "plot_selected": [
+      "box_1",
+      "box_2",
+      "box_3"
+    ],
+    "curves": [
+      [
+        "box_1",
+        "VV"
+      ],
+      [
+        "box_1",
+        "HH"
+      ],
+      [
+        "box_2",
+        "VV"
+      ],
+      [
+        "box_2",
+        "HH"
+      ],
+      [
+        "box_3",
+        "VV"
+      ],
+      [
+        "box_3",
+        "HH"
+      ]
+    ],
+    "source_bytes_unchanged": true,
+    "modals": []
+  },
+  "3plus3_second": {
+    "po_checked": [
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "sent": [
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "loaded": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "plot_selected": [
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "curves": [
+      [
+        "box_4",
+        "VV"
+      ],
+      [
+        "box_4",
+        "HH"
+      ],
+      [
+        "box_5",
+        "VV"
+      ],
+      [
+        "box_5",
+        "HH"
+      ],
+      [
+        "box_6",
+        "VV"
+      ],
+      [
+        "box_6",
+        "HH"
+      ]
+    ],
+    "source_bytes_unchanged": true,
+    "modals": []
+  },
+  "3plus3_all": {
+    "po_checked": [
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "sent": [],
+    "loaded": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "plot_selected": [
+      "box_1",
+      "box_2",
+      "box_3",
+      "box_4",
+      "box_5",
+      "box_6"
+    ],
+    "curves": [
+      [
+        "box_1",
+        "VV"
+      ],
+      [
+        "box_1",
+        "HH"
+      ],
+      [
+        "box_2",
+        "VV"
+      ],
+      [
+        "box_2",
+        "HH"
+      ],
+      [
+        "box_3",
+        "VV"
+      ],
+      [
+        "box_3",
+        "HH"
+      ],
+      [
+        "box_4",
+        "VV"
+      ],
+      [
+        "box_4",
+        "HH"
+      ],
+      [
+        "box_5",
+        "VV"
+      ],
+      [
+        "box_5",
+        "HH"
+      ],
+      [
+        "box_6",
+        "VV"
+      ],
+      [
+        "box_6",
+        "HH"
+      ]
+    ],
+    "source_bytes_unchanged": true,
+    "modals": []
+  }
+}
