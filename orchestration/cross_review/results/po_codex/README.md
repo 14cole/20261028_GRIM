@@ -132,7 +132,7 @@ Two faults, both confirmed on `main` with [`slot_and_lip.py`](scripts/slot_and_l
 
 **A third, tiny one, found while I checked UPD-257:** the partner of an edge across a step is the nearest one that the search has found. With a lower frequency in the run the search goes farther and can find a nearer one. At most 0.01 dB. Corrected with the two faults.
 
-## The sixth review, R1 to R10 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213881194), on 596312f7, the PO Solver now in `main`)
+## The sixth review, R1 to R10 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213881194), on 596312f7)
 
 No new fault. **But R2 corrects a remedy of mine:** one ray along the face, my answer to R3 of the fifth review, isn't enough.
 
@@ -170,9 +170,110 @@ The second ray runs as far off the face as the play reaches. Then the gap has to
 
 Within 30 dB of the peak 0.6% of all levels are more than 3 dB off. Rays twice as fine double the run time and move weak levels only, so GRIM should stay as it is.
 
+## The seventh review, R1 to R6 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8218331683), on 41aabfea, the PO Solver now in `main`)
+
+**[UPD-261](../../../reviews/UPD-261/README.md) and [262](../../../reviews/UPD-262/README.md) hold. R2 and R3 are right, but matter little.** While checking R2 I found **a fault of `main` that matters more**: a flare drawn as a solid of its own that begins a little inside the tube's rear edge. It is a gap in UPD-235's rule for joints. Codex hadn't seen it, and my review of UPD-235 missed it.
+
+| | Finding | Judgment |
+|---|---|---|
+| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8218016678) | Very thin parts at a joint are still missed, or taken for the wrong part, in 111 of 198 new cases | **Right.** It takes a part thinner than about a 16,000th of the body's length (0.15 mm on 2.5 m), or a thin one that begins within a 4,000th of it (0.6 mm) of the edge. Its remedy works, with additions, see below |
+| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8218117544) | GRIM splits a ray tube by the bend of two of its three sides, so a body and its mirror image can differ | **Right in principle.** The remedy costs no time and helps weak levels only, see below |
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8217915310) | With other frequencies in the run nothing shifts anymore: all 354 old cases are gone, none of 12,960 new ones appeared. Only a coating of exactly 0 ohm at one frequency still moves the others, by up to 0.044 dB | Nothing to do. Those 0.044 dB lie 51 dB below the peak |
+| [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8218297346) | Its three changes together pass 11 of its 15 tests. Five of GRIM's own tests fail in its run | The changes don't disturb each other. The five fail only when an earlier test has left GHOST's processes open, which the program that starts the tests must allow. With `python -m unittest`, as in the runs here, they pass |
+| [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8217808300), [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8218284096) | Its own solver for thin fins on GHOST's round body, now for a rocket of 96 × 8 in. PO misses 3 dB in 152 of 224 looks at 3 GHz and in 172 at 5 GHz, with "Solve the round body with GHOST" in 140 and 108 | A limit of PO. The solver is an experiment outside GRIM |
+
+### The flare: an edge where there is none
+
+A ledge lower than about 0.07 to 0.1 wavelengths is no edge for GRIM. Between two touching solids that needs the skin behind the ledge. `main` looks for it only within 60 degrees of the direction halfway between the ledge and the wall before it. Skin that leans outward over the ledge by more than 15 degrees isn't found, and the ledge counts as a whole edge.
+
+On a tube of 2 m at 3 GHz ([`flare_range.py`](../../../reviews/UPD-261/flare_range.py)) that concerns these half angles of the flare:
+
+| The flare begins | Wrong for half angles of |
+|---|---|
+| 1, 2 or 4 mm inside the tube's edge | 16 to 30, 16 to 35 or 16 to 50 degrees |
+| 1 to 6 mm outside of it | 35 degrees and more |
+| flush, or off by less than a 4,000th of the body's length | none |
+
+**In dB, two solids against one** ([`corner_levels.py`](../../../reviews/UPD-261/corner_levels.py), flare of 20 degrees that begins 2 mm inside, PO alone, 1 and 3 GHz, elevation 0, 10 and 20 degrees). Levels more than 3 dB apart, and the largest difference, by depth below the peak:
+
+| | 0 to 10 dB | 10 to 20 dB | 20 to 30 dB | 30 to 40 dB |
+|---|---|---|---|---|
+| `main` | 0 of 234, 0.5 dB | 0 of 846, 1.8 dB | 44 of 1,813, 4.3 dB | 233 of 1,266, **20.9 dB** |
+| Trial | 0, 0.0 dB | 0, 0.2 dB | 0, 1.0 dB | 0, 1.2 dB |
+
+Two thirds of them lie within 60 degrees of the nose.
+
+**Against GHOST's exact solution** ([`flare_levels.py`](../../../reviews/UPD-261/flare_levels.py), the same body, elevation 0), looks within 3 dB for one solid / two solids in `main` / two solids in the trial:
+
+| | 0 to 30 degrees off the nose | 30 to 60 | 60 to 120 | 120 to 180 |
+|---|---|---|---|---|
+| 1 GHz, VV | 34 / 15 / 36% | 92 / 85 / 92% | 75 / 69 / 76% | 80 / 80 / 82% |
+| 1 GHz, HH | 48 / 54 / 48% | 59 / 50 / 59% | 70 / 77 / 70% | 85 / 79 / 85% |
+| 3 GHz, VV | 36 / 29 / 33% | 88 / 70 / 88% | 92 / 86 / 91% | 91 / 90 / 92% |
+| 3 GHz, HH | 33 / 28 / 30% | 93 / 87 / 93% | 92 / 86 / 92% | 98 / 82 / 98% |
+
+So the one solid is the one that is right, and in 13 of 16 sectors it is nearer to the exact solution.
+
+**Until this is corrected:** start the flare flush with the tube's edge, or draw both as one solid, or check "Solve the round body with GHOST", which is then right within 0.1 dB for this body ([`box_on_ledge.py`](../../../reviews/UPD-261/box_on_ledge.py)). Nose cones of 20 and 40 degrees with such a ledge at their base are right in `main` too.
+
+### Half an edge at a flat corner
+
+Where flat skin turns outward by 32 to 60 degrees right at the joint of two solids, as at the foot of a pyramid nose on a square body, `main` counts only half of that edge ([`angle_at_joint.py`](../../../reviews/UPD-261/angle_at_joint.py), [`play_at_corner.py`](../../../reviews/UPD-261/play_at_corner.py)). The check whether the other face goes on flush takes skin that turns away by up to 60 degrees for flush. That is UPD-235's rule too. In dB it is small: of 5,716 levels of two such bodies one is 3.6 dB off and all others at most 1.8 dB. Round bodies keep their whole edge, because the two halves are put together again.
+
+### Very thin parts (R2)
+
+A sleeve 0.6 mm thick on a rocket of 3 m, 2 GHz ([`thin_ring_levels.py`](../../../reviews/UPD-261/thin_ring_levels.py)). Levels of 362 that are more than 3 dB from the one solid, and the largest difference:
+
+| The sleeve ends before the tube's rear edge by | 0 | 0.3 mm | 0.6 mm | 0.8 mm | 1.2 mm | 1.8 mm |
+|---|---|---|---|---|---|---|
+| `main` | 0, 0.3 dB | 15, 10.0 dB | 98, 18.1 dB | 98, 16.4 dB | 1, 3.1 dB | 1, 4.7 dB |
+| Trial | 0, 0.3 dB | 0, 1.8 dB | 0, 0.4 dB | 0, 2.2 dB | 1, 3.1 dB | 1, 4.7 dB |
+
+This is the weakness that [UPD-261's page](../../../reviews/UPD-261/README.md#what-stays-a-very-thin-ring-just-before-the-rim) names as one that stays. It doesn't have to.
+
+### One trial for all three
+
+[`joints_trial.diff`](joints_trial.diff) changes `joints.py` only. It holds Codex's four changes for thin parts, and:
+
+1. If no skin is found behind a ledge in the usual direction, a second look along the ledge finds skin that leans over it.
+2. Flush is only what faces the same way within 30 degrees.
+3. Across a step an edge pairs only with one that turns the skin, not with the inner edge of a thin ring.
+4. An edge counts half only if another solid has the other half. If none has any, it counts whole, and if one has it all, not at all.
+5. No edge is made with skin that a solid covers as well.
+
+| Check | `main` | Trial |
+|---|---|---|
+| Random stacks of flat-sided solids, sides of joints that differ from the one solid ([`stacked_prisms.py`](../../../reviews/UPD-261/stacked_prisms.py), seeds 1 to 3) | 28 of 553 | 0 |
+| Random ledges under skin that leans over them by 15 to 51 degrees ([`ledges_random.py`](../../../reviews/UPD-261/ledges_random.py), seeds 1 and 2) | 43 of 78 | 6 |
+| Random rockets with steps and rings, other edges than the one solid ([`edges_random.py`](../../../reviews/UPD-235/edges_random.py), seeds 21 and 22) | 26 of 599 | 17 |
+| Thin shelves beside a rim ([`joint_search.py`](scripts/joint_search.py) with `thin`, seeds 5 and 7) | 69 of 400 | 0 |
+| Thin rings near the rear edge, edge off by more than a fifth ([`thin_rings_random.py`](../../../reviews/UPD-261/thin_rings_random.py), seeds 1 and 2) | 31 of 400 | 4 |
+| A layer of 0.2 mm on 2 m, flush with the rear face ([`thin_layers.py`](../../../reviews/UPD-235/thin_layers.py)) | -4.4 dB | 0.0 dB |
+| All 35 checks of joints and of bodies of several solids in [`po_solver_all.py`](../../../checks/po_solver_all.py) | | none worse |
+| Time to find the edges of a rocket of four solids with 112,320 triangles, 0.3 and 0.1 GHz ([`search_time.py`](../../../reviews/UPD-261/search_time.py)) | 4.2 and 11.4 s | 4.2 and 11.2 s |
+| `test_assembly_mesh` and `test_assembly_round_body` | | 107 pass |
+
+The six ledges that are left are corners that turn by 11 to 26 degrees. There the one solid shares the edge between ledge and corner by a rule of its own. Compared on 54 random rockets with GHOST's exact solution, both ways are equally good ([`corner_ledges_random.py`](../../../reviews/UPD-261/corner_ledges_random.py)): looks within 3 dB for one / two solids 42 / 43, 82 / 83, 86 / 86 and 60 / 60% in VV by the four sectors above, and 35 / 32, 62 / 60, 91 / 91 and 91 / 89% in HH.
+
+### The third side of a ray tube (R3)
+
+[`third_side.diff`](third_side.diff), measured with [`third_side.py`](scripts/third_side.py) on Codex's finned bodies with all bounces: fifteen at 5 GHz, seven at 10 GHz. Levels more than 3 dB off:
+
+| | Within 30 dB of the peak | 30 to 40 dB below | 40 to 60 dB below | CPU time |
+|---|---|---|---|---|
+| 5 GHz, against four times finer rays, two sides → three | 16 → 15 of 2,530 | 59 → 52 of 1,426 | 102 → 100 of 356 | 67.7 → 69.6 s |
+| 10 GHz | 2 → 1 of 685 | 64 → 63 of 735 | 155 → 153 of 568 | 35.4 → 35.7 s |
+
+A body and its mirror image differ by more than 3 dB in 32 → 19 of 1,801 levels that lie 30 to 60 dB below the peak at 5 GHz, and in 80 → 45 of 1,313 at 10 GHz. Nearer to the peak none does, before or after. Turning body and radar together changes as much as before. So it is a small gain at no cost.
+
+### Also looked at
+
+A joint counts as closed up to a gap of a thousandth of the body's length, at every frequency. I wondered whether that limit should grow with the wavelength. It shouldn't: for a groove around a round body, 0.3 or 0.6 wavelengths deep and 0.02 to 0.4 wide, counting its edges is nearer to the exact solution than leaving them out ([`feature_alone.py`](../../../reviews/UPD-261/feature_alone.py)).
+
 ## Start
 
 `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore scripts/po_same.py CHECKOUT GHZ` (some minutes), `scripts/po_tubes.py CHECKOUT GHZ ELEVATION` (five minutes).
 `scripts/two_fins.py CHECKOUT GHZ ELEVATION [BEVEL_DEG]`, `scripts/smooth_same.py CHECKOUT SEED`, `scripts/two_wings.py CHECKOUT GHZ ELEVATION TWIST`, `scripts/one_or_many.py CHECKOUT [coated]`, `scripts/knots.py CHECKOUT`.
 `strip_ends.py CHECKOUT` needs the folder of [`lib.py`](../fourth_round/scripts/po/lib.py), the checkout and its `tools/GHOST` on `PYTHONPATH`.
-`scripts/joint_search.py CHECKOUT SEED COUNT [strip=FOLDER_OF_R2]`, `scripts/turned_and_mirrored.py CHECKOUT CODEX_R11 CASE GHZ [finer=K] [bounces=N,…]`, `scripts/sampling.py CHECKOUT CODEX_R11 OUT.npz GHZ CASE…` (background), `scripts/sampling.py show OUT.npz…`.
+`scripts/joint_search.py CHECKOUT SEED COUNT [strip=FOLDER_OF_R2] [thin]`, `scripts/turned_and_mirrored.py CHECKOUT CODEX_R11 CASE GHZ [finer=K] [bounces=N,…]`, `scripts/sampling.py CHECKOUT CODEX_R11 OUT.npz GHZ CASE…` (background), `scripts/sampling.py show OUT.npz…`.
+`scripts/third_side.py CHECKOUT CODEX_R11 OUT.npz GHZ CASE… [moved]` (background; the checkout needs [`third_side.diff`](third_side.diff)) and `scripts/third_side.py show OUT.npz…`. The scripts of the seventh review in [`UPD-261`](../../../reviews/UPD-261/) take a checkout first; the first lines of each say the rest.

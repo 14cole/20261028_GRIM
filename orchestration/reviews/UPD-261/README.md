@@ -32,6 +32,8 @@ The nozzle against GHOST's exact solution, PO alone. The two solids now follow t
 
 The one random rocket that changed for the worse has a ring 0.28 mm thick on a body 1.41 m long. The ring ends 0.47 mm before the rear rim, and the rim then counts half. **`main` has the same weakness, only at slightly other distances** ([`thin_ring_at_rim.py`](thin_ring_at_rim.py), the same table before and now). It is the known limit of layers thinner than about 0.025% of the body's length ([UPD-235](../UPD-235/README.md)). Rings of 0.5 mm are right at every distance.
 
+**A remedy exists now**, found while I checked Codex's seventh review on 2026-12-30: [`joints_trial.diff`](../../cross_review/results/po_codex/joints_trial.diff), described on [that page](../../cross_review/results/po_codex/README.md#one-trial-for-all-three) with two more faults of the joints that this review had missed. It is passed on to the PO Solver session.
+
 ## How much of an edge is a low step?
 
 A step in the skin lower than about a tenth of a wavelength is no edge for GRIM. The PO Solver session found on one slim rocket that steps of 0.06 to 0.1 wavelengths then read too low near the nose, and asked whether the edge should fade in between 0.03 and 0.07 wavelengths instead. **My answer: leave the rule as it is.** The edge would help near the nose of a slim round body and do as much harm elsewhere, and near the nose of a round body the check box already solves the step exactly.
@@ -68,4 +70,4 @@ The jump at the limit (one micrometer more can move the return by 15 dB, Codex's
 
 ## Start
 
-From any folder, with the environment of the tests: `python -W ignore SCRIPT CHECKOUT …`; each script tells its arguments in its first lines. `low_steps_many.py` and `low_steps_laws.py` need a checkout with [`step_in_proportion.diff`](step_in_proportion.diff). `step_trial.py`, `best_fade.py` and `sectors.py` look at formulas in place of the edge, `feature_alone.py` at narrow gaps and ribs: for those no share of the edge fits, and they stay without edges as today.
+From any folder, with the environment of the tests: `python -W ignore SCRIPT CHECKOUT …`; each script tells its arguments in its first lines. `flare_range.py`, `flare_levels.py`, `corner_levels.py`, `box_on_ledge.py`, `angle_at_joint.py`, `play_at_corner.py`, `step_at_seam.py`, `stacked_prisms.py`, `ledges_random.py`, `corner_ledges_random.py`, `thin_ring_levels.py` and `thin_rings_random.py` belong to Codex's seventh review. `low_steps_many.py` and `low_steps_laws.py` need a checkout with [`step_in_proportion.diff`](step_in_proportion.diff). `step_trial.py`, `best_fade.py` and `sectors.py` look at formulas in place of the edge, `feature_alone.py` at narrow gaps and ribs: for those no share of the edge fits, and they stay without edges as today.

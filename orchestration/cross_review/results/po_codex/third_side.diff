@@ -1,0 +1,41 @@
+diff --git a/GRIM_Backend/po/calculation/mesh_estimate.py b/GRIM_Backend/po/calculation/mesh_estimate.py
+index faa24bbf..991f5900 100644
+--- a/GRIM_Backend/po/calculation/mesh_estimate.py
++++ b/GRIM_Backend/po/calculation/mesh_estimate.py
+@@ -779,6 +779,14 @@ class _Tubes(NamedTuple):
+         return _joined(parts)
+ 
+ 
++_ALL_SIDES = False
++
++
++def _all_sides(x):
++    """The third side is the difference of the two stored ones."""
++    return np.concatenate([x, x[:, 1:] - x[:, :1]], axis=1) if _ALL_SIDES else x
++
++
+ def _joined(parts):
+     return _Tubes(*(np.concatenate(column) for column in zip(*parts)))
+ 
+@@ -959,9 +967,10 @@ class _Bounces:
+         facing = dot(ray, plane)[:, None]
+         steps = steps - (np.einsum("nsj,nj->ns", steps, plane) / facing)[:, :, None] * ray[:, None]
+         change = self._skin(face, point, steps)[1]
++        sides, side_turns, side_change = map(_all_sides, (steps, turns, change))
+         bend = 0.5 * np.abs(
+-            np.einsum("nsj,nsj->ns", steps, turns)
+-            + np.einsum("nsj,nsj->ns", steps, change) * dot(plane, look - ray)[:, None])
++            np.einsum("nsj,nsj->ns", sides, side_turns)
++            + np.einsum("nsj,nsj->ns", sides, side_change) * dot(plane, look - ray)[:, None])
+         if impedance is None:
+             carried = -tubes.carried + 2.0 * np.einsum(
+                 "npj,nj->np", tubes.carried, normal)[:, :, None] * normal[:, None]
+@@ -972,7 +981,7 @@ class _Bounces:
+             face=face, point=point, steps=steps, ray=ray, turns=turns, carried=carried,
+             path=tubes.path + reach, leg=reach, focus=tubes.focus + _roots_within(c0, c1, c2, reach),
+         ), np.abs(c0 + reach * (c1 + reach * c2)), bend.max(axis=1), np.abs(
+-            np.einsum("nsj,nj->ns", turns, plane) / facing).max(axis=1)
++            np.einsum("nsj,nj->ns", side_turns, plane) / facing).max(axis=1)
+ 
+     def _radiate(self, field, look, k, order, receive, impedance, tubes, size, cancel_check):
+         """Physical-optics field of the currents that the tubes excite where they land."""

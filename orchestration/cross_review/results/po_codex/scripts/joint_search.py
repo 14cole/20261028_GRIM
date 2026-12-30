@@ -1,8 +1,9 @@
 """Point R2 of Codex's sixth PO Solver review, measured again: which search finds a solid that covers the face beside an edge?
 
-joint_search.py CHECKOUT SEED COUNT [strip=FOLDER]   random blocks with one or two shelves of another solid against their side, turned and moved at random.
+joint_search.py CHECKOUT SEED COUNT [strip=FOLDER] [thin]   random blocks with one or two shelves of another solid against their side, turned and moved at random.
 How much of the block's rim counts as an edge? None if the first shelf within the solver's play begins less than a tenth of a wavelength below it, all of it if that shelf begins farther down.
 Four ways: as the checkout does it; a ray that goes along the face right outside of it; that ray and a second one as far off the face as the play reaches; with strip= Codex's ray and strip (its file first.py lies in FOLDER).
+With "thin" (its seventh review): shelves of 0.02 to 1 times the height by which solids may be apart and still count as level (0.00025 of the body), half of them beginning 0.1 to 3 times that height below the rim.
 """
 import sys
 import warnings
@@ -12,6 +13,7 @@ import numpy as np
 warnings.simplefilter('ignore')
 tree, seed, count = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 strip = [a[6:] for a in sys.argv if a.startswith('strip=')]
+thin = 'thin' in sys.argv
 sys.path[:0] = [tree, tree + '/tools/GHOST'] + strip
 from GRIM_Backend.po.calculation import joints, mesh_estimate as m              # noqa: E402
 
@@ -67,6 +69,10 @@ for number in range(count):
     gap = (0., rng.uniform(.15, .7) * play, rng.uniform(3., 6.) * play, rng.uniform(.15, .7) * play)[which]
     down = wave * (rng.uniform(.01, .075) if rng.random() < .7 else rng.uniform(.14, .2))
     thick = wave * (rng.uniform(.004, .03) if rng.random() < .7 else rng.uniform(.1, .4))
+    if thin:
+        level = joints._LEVEL * max(wide, deep + long, height)
+        thick = level * rng.uniform(.02, 1.)
+        down = down if number // 4 % 2 else level * rng.uniform(.1, 3.)
     parts = [box([0, 0, 0], [deep, wide, height]), box([-long - gap, 0, height - down - thick], [-gap, wide, height - down])]
     if which == 3:
         lower = down + thick + wave * rng.uniform(.01, .02)

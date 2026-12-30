@@ -1,0 +1,191 @@
+diff --git a/GRIM_Backend/po/calculation/joints.py b/GRIM_Backend/po/calculation/joints.py
+index b4b7061f..05a62c57 100644
+--- a/GRIM_Backend/po/calculation/joints.py
++++ b/GRIM_Backend/po/calculation/joints.py
+@@ -181,6 +181,12 @@ def _taken(edges, rows):
+                              if getattr(edges, name) is not None})
+ 
+ 
++def _contact_normals(shape):
++    if not hasattr(shape,'_review_contact'):
++        shape._review_contact=shape.area_normals/shape.area[:,None].clip(min=1.e-300)
++    return shape._review_contact
++
++
+ class Joints:
+     """What the solids of a mesh do where they touch.
+ 
+@@ -244,7 +250,7 @@ class Joints:
+         for side, skin in enumerate(skins):
+             # Such a skin at an angle, as that of a body at the front edge of a swept fin, ends no step.
+             foot[(foot[:, side] > 0.0) & ~skin.level, side] = np.inf
+-        skins = self._over_steps(short, foot, skins)
++        skins = self._halves(short, foot, self._over_steps(short, foot, skins))
+         over = foot[:, :, None] <= reach
+         # Where no piece of an edge is near enough for a wavelength, it stays in one piece there, as if this
+         # were the only one.
+@@ -284,7 +290,14 @@ class Joints:
+             some, start = left[row[first]], way[first]
+             on, off = self._covered(points[some] + (start + 0.25 * self.level)[:, None] * into[some], into[some],
+                                     normals[some], rise[some], part[some])
+-            foot[some[on]], gap[some[on]] = start[on], off[on]
++            failed = np.flatnonzero(~on)
++            if len(failed):
++                retry = some[failed]
++                inside = start[failed] + 5e-7 * self.shape.extent
++                ok, sep = self._covered(points[retry] + inside[:, None] * into[retry], into[retry],
++                                        normals[retry], rise[retry], part[retry])
++                on[failed], off[failed] = ok, sep
++            foot[some[on]], gap[some[on]] = np.where(start[on] <= self.level, 0., start[on]), off[on]
+             next_ = ~first & np.isinf(foot[left[row]])
+             row, way = row[next_], way[next_]
+         return foot.reshape(many), gap.reshape(many)
+@@ -319,15 +332,16 @@ class Joints:
+                 ahead, above = np.roll(along, -1, axis=1), np.roll(high, -1, axis=1)
+                 with np.errstate(divide="ignore", invalid="ignore"):
+                     part = (height[:, None] - high) / (above - high)
+-                return np.where((part >= 0.0) & (part <= 1.0), along + part * (ahead - along), np.nan)
++                portion = np.where((part >= 0.0) & (part <= 1.0), part, np.nan)
++                return along + portion * (ahead - along)
+ 
+             over, under = (self.play + rise)[point] + shape.sag[face], -rise[point] - shape.sag[face] - self.lift
+             near = np.concatenate([np.where((high <= over[:, None]) & (high >= under[:, None]), along, np.nan),
+                                    crossed(over), crossed(under)], axis=1)
+             enters = crossed(np.full(len(point), self.lift))
+-            for place, some in ((near, _dot(normals[point], shape.normals[face]) <= -0.5),
+-                                (enters, _dot(into[point], shape.normals[face]) < 0.0)):
+-                way = np.fmin.reduce(np.where(place >= self.level, place, np.nan), axis=1)
++            for place, some in ((near, _dot(normals[point], _contact_normals(shape)[face]) <= -0.5),
++                                (enters, _dot(into[point], _contact_normals(shape)[face]) < 0.0)):
++                way = np.fmin.reduce(np.where(place >= -1e-11 * shape.extent, np.maximum(place, 0.0), np.nan), axis=1)
+                 some = np.flatnonzero(some & (way <= farthest))
+                 rows.append(point[some])
+                 ways.append(way[some])
+@@ -338,7 +352,7 @@ class Joints:
+     def _covered(self, points, into, normals, rise, part):
+         """Whether another solid lies against the skin at these points or holds it, and how far off it is."""
+         shape = self.shape
+-        (_, way), (_, face) = met(points, normals, self.play + rise, self.occluder, shape.normals, shape.sag,
++        (_, way), (_, face) = met(points, normals, self.play + rise, self.occluder, _contact_normals(shape), shape.sag,
+                                   self.cancel_check, (part, shape.part))
+         # Flat triangles that stand for curved skins may cut into each other.
+         on = (face >= 0) & (way >= -rise - shape.sag[face] - self.lift)
+@@ -383,18 +397,23 @@ class Joints:
+         begins = edges.middle + gap[:, None] * up + np.where(touched, foot, 0.0)[:, None] * into
+ 
+         def through(points, lines, tried):
+-            """The skin on these lines that passes through the place where it begins, and how high over it."""
+-            face, height = np.full(len(points), -1), np.zeros(len(points))
++            """The skin on these lines that passes through the place where it begins, how high over it, and where."""
++            face, height, place = np.full(len(points), -1), np.zeros(len(points)), points.copy()
+             points, lines = points[tried], lines[tried]
+             (way, _), (some, _) = met(points, lines, np.full(len(points), 3.0 * self.level), self.occluder,
+                                       shape.normals, shape.sag, self.cancel_check, (part[tried], shape.part))
+-            height[tried] = _dot(points + np.where(some < 0, 0.0, way)[:, None] * lines - begins[tried],
+-                                 shape.normals[some])
++            place[tried] = points + np.where(some < 0, 0.0, way)[:, None] * lines
++            height[tried] = _dot(place[tried] - begins[tried], shape.normals[some])
+             face[tried] = np.where(np.abs(height[tried]) <= self.level + shape.sag[some], some, -1)
+-            return face, height
++            return face, height, place
+ 
+         between = (own + up) / np.maximum(np.linalg.norm(own + up, axis=1), 1e-9)[:, None]
+-        face, height = through(begins + self.level * up, between, np.flatnonzero(touched))
++        face, height, place = through(begins + self.level * up, between, np.flatnonzero(touched))
++        # Behind a step, skin can lean over the face that it stands on, as a flare behind the end of a tube does.
++        some = np.flatnonzero(touched & (face < 0) & (foot > 0.0))
++        other = through(begins + self.level * up, -into, some)
++        for value, found in zip((face, height, place), other):
++            value[some] = found[some]
+         away = np.cross(own, along) * (1.0 if side == 0 else -1.0)
+         normal = shape.normals[face]
+         turn = np.arctan2(_dot(normal, away), _dot(normal, own))
+@@ -412,7 +431,13 @@ class Joints:
+         (_, _), (flush, _) = met(
+             (edges.middle + (gap[:, None] + 4.0 * self.lift) * up)[some], own[some], np.full(len(some), self.lift),
+             self.occluder, shape.normals, shape.sag, self.cancel_check, (part[some], shape.part))
+-        edge[some[(flush >= 0) & (np.abs(turn[some]) > self.edge)]] = False
++        flush = (flush >= 0) & (_dot(own[some], shape.normals[flush]) > math.cos(self.edge))
++        edge[some[flush & (np.abs(turn[some]) > self.edge)]] = False
++        # The outside does not go on over a skin that a solid covers as well.
++        some = np.flatnonzero(edge)
++        flat = _contact_normals(shape)[face[some]]
++        edge[some[self._covered(place[some], np.cross(flat, along[some]), flat,
++                                2.0 * shape.sag[face[some]], shape.part[face[some]])[0]]] = False
+         share = np.where(foot <= self.level + shape.sag[face], 0.5, 1.0)
+         return _Beyond(level, edge, face, over, np.where(bent, turn, 0.0), share,
+                        np.maximum(height + _dot(begins - edges.middle, over), 0.0),
+@@ -443,6 +468,15 @@ class Joints:
+                 # Not one whose outer face is covered as well, such as that of a tube inside a thin ring.
+                 & (foot[row[two], 1 - side[two]] > foot[row[two], side[two]]))
+         one, two, off = one[fits], two[fits], (off + beside)[fits]
++        # The outer face of the other edge, and by how much the skin turns away to it.
++        mine, away = edges.faces[row[one], 1 - side[one]], edges.faces[row[one], side[one]]
++        normal = edges.faces[row[two], 1 - side[two]]
++        away = away - _dot(away, mine)[:, None] * mine
++        away /= np.maximum(np.linalg.norm(away, axis=1), 1e-9)[:, None]
++        turn = np.arctan2(_dot(normal, away), _dot(normal, mine))
++        # Only those that make an edge with this one.
++        some = turn > self.crease
++        one, two, off, turn = one[some], two[some], off[some], turn[some]
+         # The lowest step first, as a run with lower frequencies finds higher ones as well; then the nearest edge.
+         step = foot[row[two], side[two]]
+         order = np.lexsort((step, one))
+@@ -451,17 +485,12 @@ class Joints:
+         order = order[step[order] <= lowest + self.level]
+         order = order[np.lexsort((off[order], one[order]))]
+         order = order[np.diff(one[order], prepend=-1) > 0]
+-        one, two = one[order], two[order]
++        one, two, turn = one[order], two[order], turn[order]
+         other, face = row[two], 1 - side[two]
+-        # The outer face of the other edge, and by how much the skin turns away to it.
+-        mine, away = edges.faces[row[one], 1 - side[one]], edges.faces[row[one], side[one]]
+         normal = edges.faces[other, face]
+-        away = away - _dot(away, mine)[:, None] * mine
+-        away /= np.maximum(np.linalg.norm(away, axis=1), 1e-9)[:, None]
+-        turn = np.arctan2(_dot(normal, away), _dot(normal, mine))
+         new = []
+         for number, skin in enumerate(skins):
+-            some = np.flatnonzero((side[one] == number) & (turn > self.crease))
++            some = np.flatnonzero(side[one] == number)
+             at, with_ = row[one[some]], other[some]
+             height = np.maximum(_dot(edges.middle[with_] - edges.middle[at], normal[some]), 0.0)
+             values = dict(edge=True, face=edges.face[with_, face[some]], normal=normal[some], turn=turn[some],
+@@ -473,6 +502,37 @@ class Joints:
+             new.append(skin._replace(**fields))
+         return new
+ 
++    def _halves(self, edges, foot, skins):
++        """These skins, with half of an edge only where another solid has the other half: all of it where
++        none has any, and nothing where one has it all."""
++        from scipy.spatial import cKDTree
++
++        # An edge whose other face is covered right there as well does not count.
++        edge = np.stack([skin.edge for skin in skins], axis=1) & (foot[:, ::-1] > self.play)
++        part = np.stack([skin.share < 1.0 for skin in skins], axis=1)
++        half = edge & part & np.stack([skin.reach[:, 0] == 0.0 for skin in skins], axis=1)
++        some, there = np.flatnonzero(half.any(axis=1)), np.flatnonzero(edge.any(axis=1))
++        if not len(some):
++            return skins
++        near = self.level + 2.0 * self.shape.sag[np.where(edge[:, 0], skins[0].face, skins[1].face)]
++        length = 0.5 * edges.length
++        pairs = cKDTree(edges.middle[some]).query_ball_tree(
++            cKDTree(edges.middle[there]), length[some].max() + length[there].max() + self.play + 2.0 * near.max())
++        one = np.repeat(np.arange(len(some)), [len(each) for each in pairs])
++        first, second = some[one], there[np.concatenate(pairs).astype(int)]
++        apart, along = edges.middle[first] - edges.middle[second], edges.along[second]
++        beside = _dot(apart, along)
++        off = np.linalg.norm(apart - beside[:, None] * along, axis=1)
++        fits = ((edges.part[first] != edges.part[second]) & (np.abs(_dot(edges.along[first], along)) > 0.95)
++                & (off <= self.play + near[first] + near[second])
++                & (np.abs(beside) - length[second] <= near[first] + near[second]))
++        whole = ~(edge & part).any(axis=1)[second]
++        shared, taken = (np.bincount(one[fits & which], minlength=len(some)) > 0 for which in (~whole, whole))
++        left = np.full(len(edges.length), np.nan)
++        left[some[~shared]] = np.where(taken, 0.0, 1.0)[~shared]
++        return [skin._replace(share=np.where(half[:, side] & np.isfinite(left), left, skin.share))
++                for side, skin in enumerate(skins)]
++
+     def _turned(self, edges, side, skin, in_doubt):
+         """These edges between their other face and that skin."""
+         shape, own = self.shape, edges.faces[:, 1 - side]

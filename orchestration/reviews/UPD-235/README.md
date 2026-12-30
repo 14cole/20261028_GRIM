@@ -23,9 +23,18 @@ Commits 96ae5cdd and 84794b75, corrected by 5adcd264 and 47475c63 (they stand on
 
 The tab's example rocket does not change at all, with 1,440 looks at 1.5, 3 and 5 GHz, and takes 25.2 instead of 24.3 s ([`example_rocket.py`](example_rocket.py)).
 
+## What this review missed
+
+Found on 2026-12-30, while I checked Codex's seventh review ([page](../../cross_review/results/po_codex/README.md#the-flare-an-edge-where-there-is-none)):
+
+- **A flare drawn as a solid of its own that begins a little inside the tube's rear edge gets a whole edge there, and the one solid none.** It takes a half angle of 16 degrees or more. PO alone is then up to 21 dB off in single weak looks, most of them within 60 degrees of the nose.
+- Where flat skin turns outward by 32 to 60 degrees right at a joint, only half of that edge counts. That is at most 3.6 dB in the two bodies measured.
+
+My checks had used round bodies, seams and steps whose skin runs on straight. A remedy for both is passed on to the PO Solver session.
+
 ## What stays
 
-- A layer thinner than about 0.02% of the length (0.2 mm on 2 m) that ends flush with the rear face loses half of the rim: 4.4 dB too low near the nose. The same for a 0.5 mm layer whose hole is 0.3 mm wider than the tube.
+- A layer thinner than about 0.02% of the length (0.2 mm on 2 m) that ends flush with the rear face loses half of the rim: 4.4 dB too low near the nose. The same for a 0.5 mm layer whose hole is 0.3 mm wider than the tube. (The remedy named above brings both within 0.1 dB.)
 - Several thin rings close together: 74 to 84% of looks within 3 dB in the worst rockets.
 - With coatings on some of the solids, single rockets are still 10 to 17 dB below the one solid near the nose, as before the update. Most of that is the next point.
 - In **one** solid a low step between two coatings counts as a whole edge. For a 2 mm metal ring on a 377-ohm tube that is 9 to 13 dB too much, and the touching solids are the ones that are nearer to GHOST's exact solution ([`one_ring.py`](one_ring.py)).
