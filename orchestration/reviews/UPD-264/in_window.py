@@ -77,13 +77,13 @@ Dielectrics:
                     elevations=(tab.cmb_bor_elev_mode.currentIndex(), tab.edit_bor_elev_list.text(), tab.edit_bor_elev_start.text(),
                                 tab.edit_bor_elev_stop.text(), tab.edit_bor_elev_step.text()))
 
-    def solve(ghost, drawing, outline, elevations, ghz, mesh='single', wait=600, cancel_at=None):
+    def solve(ghost, drawing, outline, elevations, ghz, mesh='single', wait=600, cancel_at=None, name='result.grim'):
         tab = ghost.solver_tab
         ghost.geometry_tab.open_file(str(files.get(drawing, drawing))); pause(.2); ghost.setCurrentWidget(tab)
         choose(tab.cmb_solver_kind, 'bor'); choose(tab.cmb_outline, outline); choose(tab.cmb_mesh_workflow, mesh)
         tab.cmb_units.setCurrentText('inches'); tab.cmb_freq_mode.setCurrentIndex(0); tab.edit_freq_list.setText(ghz)
         tab.cmb_bor_elev_mode.setCurrentIndex(0); tab.edit_bor_elev_list.setText(elevations)
-        tab.edit_output.setText(str(folder / 'result.grim'))
+        tab.edit_output.setText(str(folder / name))
         told.clear(); tab.last_result = None; begin, seen = time.monotonic(), []
         tab.btn_run.click()
 
@@ -122,12 +122,12 @@ Dielectrics:
             wanted = solve_fastener_rcs_bor(snapshot, [6., 9.], [0., 20, 45, 70, 90], geometry_units='inches', mesh_certification=False)
             pols = [str(p) for p in grid.polarizations]
             for pol in ('VV', 'HH'):
-                right = np.array([[next(complex(s['rcs_amp_real'], s['rcs_amp_imag']) / np.sqrt(4 * np.pi) for s in wanted['co_solved_samples'][pol]
+                right = np.array([[next(complex(s['rcs_amp_real'], s['rcs_amp_imag']) * np.sqrt(4 * np.pi) for s in wanted['co_solved_samples'][pol]
                                         if abs(s['frequency_ghz'] - f) < 1e-9 and abs(90. - s['theta_deg' if 'theta_deg' in s else 'theta_scat_deg'] - e) < 1e-6)
                                    for f in grid.frequencies] for e in grid.elevations])
                 off = np.abs(got[:, :, :, pols.index(pol)] - right).max() / np.abs(right).max()
                 check(f'{pol} in the file is that of the solver, straight at the skin at elevation 90', off < 1e-6, f'{off:.1e}')
-            print('    file: azimuths', list(map(float, grid.azimuths)), 'elevations', list(map(float, grid.elevations)), 'channels', pols, '; levels in dBsm, VV', np.round(20 * np.log10(np.abs(got[0, :, :, pols.index('VV')])) + 10.99, 1).T.tolist())
+            print('    file: azimuths', list(map(float, grid.azimuths)), 'elevations', list(map(float, grid.elevations)), 'channels', pols, '; levels in dBsm, VV', np.round(20 * np.log10(np.abs(got[0, :, :, pols.index('VV')])), 1).T.tolist())
         g.close()
     if 'wrong' in asked:
         g = start('c.ini'); tab = g.solver_tab
@@ -147,15 +147,15 @@ Dielectrics:
         from GRIM_Backend.datasets.grid import RcsGrid
         from PySide6.QtWidgets import QFileDialog
         g = start('d.ini'); tab = g.solver_tab
-        r = solve(g, 'rivet', 'fastener', '0 30 90', '4 6 8', cancel_at=lambda tab: tab._completed_frequency_count)
+        r = solve(g, 'rivet', 'fastener', '0 30 90', '4 6 8', cancel_at=lambda tab: tab._completed_frequency_count, name='stopped.grim')
         print('   ', {k: v for k, v in r.items() if k != 'result'})
         kept = tab._interrupted_run; check('a canceled run says how far it got', bool(kept) and 'Canceled after 1 of 3 frequencies' in r['status'], (r['status'], kept and os.path.relpath(kept, folder)))
-        check('and leaves no result file', not list(folder.glob('result*.grim')))
+        check('and leaves no result file', not list(folder.glob('stopped*.grim')))
         if kept:
             QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (kept, '')); told.clear(); tab.action_recover.trigger(); pause(.3)
             check('its frequency is opened', tab.last_result is not None and '1 of 3 frequencies opened' in tab.lbl_status.text(), (tab.lbl_status.text(), told))
             shown = []; tab.show_in_plotting.connect(shown.append); tab.btn_plotting.click(); pause(.5)
-            saved = [str(p) for p in folder.rglob('*.grim')]; print('    Show in Plotting:', shown, saved, told)
+            saved = [str(p) for p in folder.glob('stopped*.grim')]; print('    Show in Plotting:', shown, saved, told)
             check('and saved on the way to Plotting', len(saved) == 1 and shown and shown[0]['files'] == saved)
             if saved:
                 grid = RcsGrid.load(saved[0]); print('    file: frequencies', list(map(float, grid.frequencies)), 'azimuths', list(map(float, grid.azimuths)), 'elevations', list(map(float, grid.elevations)))

@@ -33,17 +33,21 @@ def head():
     return [r], r[-1, 0]
 
 
-def outline(radius, top, first):
-    """The body's skin from ``first`` on, a fastener's radius, or from the axis: at ``top`` above the metal's own."""
+def outline(radius, top, first, whole):
+    """The body's skin at ``top`` above the metal's own, from ``first``, the fastener's radius, on: the same points with and without
+    the fastener, so that the mesh there is the same. ``whole``: without the fastener, so its place is closed with skin."""
     if kind == 'flat':
         long = WAVE
-        return np.array([[first, top], [radius + top, top], [radius + top, -long - top], [0., -long - top]])
+        points = np.array([[first, top], [radius + top, top], [radius + top, -long - top], [0., -long - top]])
+        return np.vstack([[[0., top]], points]) if whole else points
     a = radius + top
     start = math.asin(first / a)
     t = np.linspace(start, np.pi, max(int(np.ceil((np.pi - start) * a / (.1 * WAVE))), 60) + 1)
+    if whole:
+        t = np.r_[np.linspace(0., start, 4)[:-1], t]
     points = np.c_[a * np.sin(t), a * np.cos(t) - radius]
     points[-1, 0] = 0.
-    if first == 0.:
+    if whole:
         points[0, 0] = 0.
     return points
 
@@ -51,16 +55,15 @@ def outline(radius, top, first):
 def body(present):
     parts, r = head()
     radius = size * WAVE
-    first = r if present else 0.
     p = lambda k, one=0, two=0: f'{k} {N} 0 {one} {two}'
-    skin = outline(radius, 0. if not COAT else COAT, first)
+    skin = outline(radius, COAT, r, not present)
     # The skin's height at the fastener is that of the drawing, Y = 0, less the little that a sphere falls off to there.
-    lift = 0. if kind == 'flat' else outline(radius, COAT, r)[0, 1] - COAT
+    lift = 0. if kind == 'flat' else outline(radius, COAT, r, False)[0, 1] - COAT
     if not COAT:
         points = skin if not present else np.vstack([parts[0][:-1] + [0., lift], skin])
         return [(p(2), points, False)]
     down = [0., COAT + lift]
-    metal = outline(radius, 0., first)
+    metal = outline(radius, 0., r, not present)
     if not present:
         return [(p(4, 1), metal, False), (p(3, 1), skin, False)]
     own = parts[0] + down
