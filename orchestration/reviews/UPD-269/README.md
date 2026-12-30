@@ -1,0 +1,24 @@
+# UPD-269, PO Solver: a boat tail or nose cone a little wider than the tube it goes into is found
+
+PO Solver session, commit `26fb41d7`, [submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8238556510). Reviewed on 2026-12-30 and 31.
+
+**Result: right.** It takes over [four lines of mine](../UPD-216/wider_end.diff) unchanged, adds a test, and corrects three sentences of the method guide.
+
+If the wide end of a boat tail or nose cone is 0.1 to 2 mm wider than the tube and goes a few millimeters into it, "Solve the round body with GHOST" sometimes said that the round parts lie apart. The search follows the outline of the end to the place where it meets the tube, and stopped where the end goes down into the tube. It now passes over that place. Only bodies that were refused before change.
+
+## Checked
+
+| What | Result |
+| --- | --- |
+| The change, read completely, with its test and the guide | right |
+| Ends 1 mm narrower to 2 mm wider than the tube, 0 to 12 mm inside, slopes of 10, 23, 40 and 60 degrees, front and rear ([`wider_end.py`](../UPD-216/wider_end.py)) | all 728 right. Before UPD-266 18 of 91 at one slope were refused, with it 16 of 546 |
+
+## The guide
+
+Three sentences on round bodies named VV and HH after the axis of the body: the fillet of 0.38 wavelengths, the table for a nose with a shoulder, and the wave that runs along the skin. In the tab VV is vertical, along z. For a body that lies along x or y, the field in the plane of its axis is HH at elevation 0. The guide now says so in all three places.
+
+## Start
+
+```
+python ../UPD-216/wider_end.py CHECKOUT [LENGTH=1.35] [RADIUS=88] [LEAN=23] [SIDES=48] [front]
+```

@@ -1,8 +1,8 @@
-"""turned_joints.py CHECKOUT SEED COUNT [GHZ=3,5,10] [show]: random rockets with two to six fins that stand on or in the tube, bare metal, all bounces.
+"""turned_joints.py CHECKOUT SEED COUNT [GHZ=3,5,10] [own] [show]: random rockets with two to six fins that stand on or in the tube, bare metal, all bounces.
 Each is computed as it is and turned about its axis by a random angle together with the radar. The right answer is no difference at all. Levels within 30 dB of the peak of all looks,
 at 0, 30 and 60 degrees from broadside toward the nose. Codex's thirteenth review, R6: where a fin touches a triangle of the tube at its farthest corner only, rounding decided whether that triangle
-gets more rays. Rounding also chose which of two equally long sides of a triangle is halved. Slender rockets, so that every piece has a shadow ray of its own; bodies of more than 20,000 pieces share
-them by a grid that does not turn with the body."""
+gets more rays. Rounding also chose which of two equally long sides of a triangle is halved. Pieces of a body with more than 20,000 of them share
+their shadow rays by a grid that does not turn with the body; with `own` each has one of its own, and only rounding is left."""
 import os, sys, time
 sys.dont_write_bytecode = True
 tree, seed, count = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); opt = dict(a.split('=') for a in sys.argv[4:] if '=' in a); ghz = np_ghz = [float(v) for v in opt.get('GHZ', '3,5,10').split(',')]
@@ -10,6 +10,9 @@ sys.path[:0] = [tree, tree + '/tools/GHOST']
 import numpy as np
 from GRIM_Backend.po.calculation import mesh_estimate as m
 from ghost_backend.assembly.line_expansion import _pol_unit_vectors
+
+
+if 'own' in sys.argv: m._MAX_TRACED = 10 ** 9
 
 
 def turned(line, n):

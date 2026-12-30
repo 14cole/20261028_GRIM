@@ -1,0 +1,27 @@
+diff --git a/GRIM_Backend/po/calculation/mesh_estimate.py b/GRIM_Backend/po/calculation/mesh_estimate.py
+index d256f3ead..dd1c20292 100644
+--- a/GRIM_Backend/po/calculation/mesh_estimate.py
++++ b/GRIM_Backend/po/calculation/mesh_estimate.py
+@@ -675,8 +675,10 @@ def _split(triangles, owner, longest):
+     done, owners = [triangles[:0]], [owner[:0]]
+     while len(triangles):
+         sides = np.linalg.norm(triangles - triangles[:, [1, 2, 0]], axis=2)
+-        side = sides.argmax(axis=1)
+-        big = sides.max(axis=1) > longest
++        most = sides.max(axis=1)
++        # The first of the longest sides: rounding must not choose between equal ones.
++        side = (sides >= (1.0 - 1e-9) * most[:, None]).argmax(axis=1)
++        big = most > (1.0 + 1e-9) * longest
+         done.append(triangles[~big])
+         owners.append(owner[~big])
+         triangles, side, owner = triangles[big], side[big], owner[big]
+@@ -826,7 +828,8 @@ class _Bounces:
+             rises = height.max(axis=1) > 0.25 * radius[piece]
+             piece, face = piece[rises], face[rises]
+             away, _ = TriangleSurface._closest_on_triangles(middle[piece], triangles[face])
+-            found[piece[away <= radius[piece] ** 2]] = True
++            # Often a face touches the piece at its farthest corner only. Rounding must not decide then.
++            found[piece[away <= (1.0 + 1e-9) * radius[piece] ** 2]] = True
+         return found
+ 
+     def _skin(self, face, point, steps):
