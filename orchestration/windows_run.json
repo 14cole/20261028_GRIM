@@ -12,19 +12,11 @@
   "scripts": [
     {
       "version": "main",
-      "script": "UPD-263/on_windows/ring_2_14.py"
+      "script": "UPD-264/on_windows/same.py"
     },
     {
-      "version": "main",
-      "script": "UPD-263/on_windows/ring_0_8.py"
-    },
-    {
-      "version": "UPD-263,UPD-265",
-      "script": "UPD-263/on_windows/ring_2_14.py"
-    },
-    {
-      "version": "UPD-263,UPD-265",
-      "script": "UPD-263/on_windows/ring_0_8.py"
+      "version": "UPD-263,UPD-264",
+      "script": "UPD-264/on_windows/same.py"
     }
   ]
 }
