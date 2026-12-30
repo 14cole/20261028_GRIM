@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from ghost_backend.assembly.fields import point_scatterer_amplitude, prepare_point_pattern
 from ghost_backend.bor import fastener
+from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
 from ghost_backend.bor.kernels import C0
 from ghost_backend.execution.frequency_sweep import _plan_bor, _solver_name
 from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
@@ -188,6 +189,19 @@ class EdgeTests(unittest.TestCase):
                 steep = self.ASPECTS <= 40.0            # the wave off the front edge is weak there
                 self.assertLess(np.abs(found - true)[steep].max(), 0.12)
                 self.assertGreater(np.abs(np.mean(plates, axis=0) - true)[steep].max(), 0.0)
+
+    def test_the_plates_own_errors_cancel(self):
+        """A ring of almost the skin's own material returns almost nothing, although it changes the plate's equations."""
+        coat, ring = 0.006 * WAVE, 0.03 * WAVE
+        snapshot = drawing((3, 2, 0, [(0, coat), (ring, coat)]), (4, 2, 0, [(0, 0), (ring, 0)]), (5, 1, 2, [(ring, coat), (ring, 0)]),
+                           (3, 1, 0, [(ring, coat), (2 * ring, coat)]), (4, 1, 0, [(ring, 0), (2 * ring, 0)]),
+                           materials=((8.0, -0.5, 1.5, -0.8), (7.999, -0.5, 1.5, -0.8)))
+        skin = fastener.read_drawing(snapshot)
+        self.assertEqual(skin.materials, [1, 2])
+        plates = [fastener._amplitudes(solve_monostatic_rcs_bor(fastener.plate(snapshot, skin, 0.2 * WAVE, WAVE, present), [10.0],
+                                                                [0.0, 40.0, 80.0], geometry_units="meters"))
+                  for present in (True, False)]
+        self.assertLess(np.abs(plates[0] - plates[1]).max() / np.abs(plates[1]).max(), 2e-5)      # 2e-4 with weights of their own
 
     def test_a_half_sphere_on_metal_is_exact(self):
         radius, aspects = 0.15 * WAVE, [0.0, 30.0, 60.0, 80.0, 90.0]
