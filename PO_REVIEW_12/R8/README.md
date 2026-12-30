@@ -22,7 +22,7 @@ First require a maximum total level range of 0.5 dB across [F641, F756 and F871]
 |0° HH|72|72|72|72|72|72|72|
 |+60° VV|52|40|40|24|0|0|0|
 |+60° HH|68|60|44|36|0|0|0|
-|Oblique only|260|240|184|152|24|16|12|
+|Oblique only|260|240|188|152|24|16|12|
 
 The three fields are the complete return, the bare body, and the complex complete field minus the complex bare field on the same grid. Each must have range ≤0.5 dB for the joint level test. The separate complex test requires each amplitude to be within 1 − 10⁻⁰·⁰²⁵ or 5.59% of its own F871 magnitude in the complex plane. This checks phase as well. The two tests need not be nested because the first uses the entire range and the second uses distance from one point. Adding the seven earlier controls from R4 to the six leaves only broadside within the total range limit.
 
