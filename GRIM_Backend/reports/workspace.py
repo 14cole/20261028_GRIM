@@ -1890,7 +1890,15 @@ if GUI_AVAILABLE:
             if not missing:
                 self._selection_notices.pop("frequencies", None)
                 return
-            listed = ", ".join(_format_number(value) for value in missing[:4])
+            shown = self._display_axis_values(
+                self._availability.frequencies, str(self._availability.frequency_unit), "frequency"
+            )
+            count = Counter(map(_format_number, (*missing, *shown)))
+            # More digits, as in the list, where two frequencies would read the same.
+            listed = ", ".join(
+                f"{value:.12g}" if count[_format_number(value)] > 1 else _format_number(value)
+                for value in missing[:4]
+            )
             more = ", …" if len(missing) > 4 else ""
             self._selection_notices["frequencies"] = (
                 f"{len(missing)} of {len(self._wanted_frequencies or ())} chosen "
@@ -3247,7 +3255,7 @@ if GUI_AVAILABLE:
         def _export_succeeded(self, path: str) -> None:
             self._last_error = ""
             self._last_exported_presentation = path
-            self._remember_exported_deck()
+            self._remember_export(path)
             self.open_presentation_button.setEnabled(True)
             self._set_status(" ".join((f"PowerPoint report saved: {path}", *getattr(self._worker, "notes", ()))))
             self.report_exported.emit(path)
@@ -3260,7 +3268,7 @@ if GUI_AVAILABLE:
         def _images_export_succeeded(self, path: str) -> None:
             self._last_error = ""
             self._last_exported_images = path
-            self._remember_exported_deck()
+            self._remember_export(path)
             self._set_status(f"PNG images saved: {path}")
             self.images_exported.emit(path)
 
