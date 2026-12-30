@@ -1,0 +1,80 @@
+diff --git a/tools/GHOST/ghost_backend/bor/fastener.py b/tools/GHOST/ghost_backend/bor/fastener.py
+index dfdf6681..456a8fd1 100644
+--- a/tools/GHOST/ghost_backend/bor/fastener.py
++++ b/tools/GHOST/ghost_backend/bor/fastener.py
+@@ -23,7 +23,7 @@ MARGIN, STEP, THICKNESS, FLOOR = 2.0, 1.0 / 3.0, 0.2, 0.05
+ # A coated fastener can return less than a hundredth of what its plate returns: without the small
+ # ones at the plate's corners (in wavelengths) the plate's own error showed in the difference. Those
+ # at the fastener's corners (in shares of the line, in wavelengths at most) are for narrow gaps.
+-SKIN_PANELS, GROWTH, CORNER = 10, 2.0, 0.005
++SKIN_PANELS, PANELS_IN_AIR, GROWTH, CORNER = 10, 20, 2.0, 0.005
+ OWN_CORNER, OWN_CORNER_LIMIT, OWN_GROWTH, TURN = 0.1, 0.02, 1.5, 15.0
+ # The four plates must fit together at these looks, which are solved in addition: the limit of their
+ # misfit over the fastener's response, for a small one and more for each wavelength of its size.
+@@ -172,7 +172,7 @@ def _fine_at_corners(segment, corners, wavelength):
+     return _with(segment, points)
+ 
+ 
+-def plate(snapshot, skin: Skin, radius, wavelength, with_fastener=True):
++def plate(snapshot, skin: Skin, radius, wavelength, with_fastener=True, panels=SKIN_PANELS):
+     """The closed drawing of one round plate, with the fastener or with the bare skin in its place.
+ 
+     Lengths are in the drawing's units. Both plates have the same panels outside the fastener, and
+@@ -185,7 +185,7 @@ def plate(snapshot, skin: Skin, radius, wavelength, with_fastener=True):
+         # The added skin is the same with and without the fastener, so that it can do with fewer
+         # panels per wavelength than usual. More of them in the drawing's own skin count for it too.
+         count = str(segment["properties"][1]).strip()
+-        density = count if count.startswith("-") else str(-SKIN_PANELS)
++        density = count if count.startswith("-") else str(-panels)
+         middle, start = (0.0, height), (skin.radius, height)
+         outer = _pieces(start, (radius, height), wavelength, near, corner)
+         for points in ([outer] if with_fastener else [_pieces(middle, start, wavelength, 0.0, near), outer]):
+@@ -240,11 +240,11 @@ def skin_admittances(skin: Skin, materials, frequency_ghz, scale, aspects_deg):
+             heights = [height for _, height, _ in skin.lines]
+             for medium, upper, lower in list(zip(skin.media, heights[:-1], heights[1:]))[::-1]:
+                 eps, mu = materials.get_medium(medium, frequency_ghz)
+-                normal = np.sqrt(complex(eps * mu) - along)
+-                normal = np.where(normal.imag > 0.0, -normal, normal)
+-                wave = normal / eps if channel == "VV" else mu / normal
+-                turn = 1j * np.tan(k0 * normal * (upper - lower) * scale)
+-                surface = wave * (surface + wave * turn) / (wave + surface * turn)
++                across = complex(eps * mu) - along              # squared, 0 for air and a wave along the skin
++                normal = np.where(across == 0.0, 1e-9, np.sqrt(across))
++                turn = 1j * np.tan(k0 * normal * (upper - lower) * scale) / normal
++                surface = ((surface + across / eps * turn) / (1.0 + eps * surface * turn) if channel == "VV" else
++                           (surface + mu * turn) / (1.0 + across / mu * surface * turn))
+         else:
+             flag = int(float(str(skin.lines[0][0]["properties"][2]).strip() or 0))
+             if materials.is_tapered_impedance(flag):
+@@ -305,14 +305,14 @@ def _finer(snapshot, factor):
+                 _bor_certification_base_segment_n=[segment["properties"][1] for segment in snapshot["segments"]])
+ 
+ 
+-def _runs(snapshot, geometry_units, frequency_ghz, mesh_certification, fine_factor):
++def _runs(snapshot, geometry_units, frequency_ghz, mesh_certification, fine_factor, panels=SKIN_PANELS):
+     """The drawing's skin, the plates' radii and the solves ``(plate, with fastener, finer mesh, body)``, largest first."""
+     from ghost_backend.bor.dispatch import _unit_scale_to_meters
+     scale = _unit_scale_to_meters(geometry_units)
+     skin = read_drawing(snapshot, scale)
+     wavelength = C0 / (frequency_ghz * 1e9) / scale
+     radii = plate_radii(skin, wavelength)
+-    runs = [(index, present, False, plate(snapshot, skin, radii[index], wavelength, present))
++    runs = [(index, present, False, plate(snapshot, skin, radii[index], wavelength, present, panels))
+             for index in reversed(range(PLATES)) for present in (True, False)]
+     if mesh_certification:
+         runs = [(index, present, False, dict(body, _bor_require_surface_wave_sampling=True))
+@@ -359,8 +359,13 @@ def _solve_one(snapshot, frequency_ghz, aspects_deg, geometry_units, mesh_certif
+     skin, radii, runs = _runs(snapshot, geometry_units, frequency_ghz, mesh_certification, policy["fine_factor"])
+     base_dir = dispatch._material_base_dir_for_snapshot(snapshot, controls.get("material_base_dir"))
+     _, _, materials, scale = prepare_geometry(runs[-1][3], base_dir, geometry_units, mode="bor")
++    # The panels are counted per wavelength in the layers. A light one needs more, for the wave outside.
++    index = max((abs(eps * mu) ** 0.5 for eps, mu in (materials.get_medium(medium, frequency_ghz) for medium in skin.media)), default=2.0)
++    if index * SKIN_PANELS < PANELS_IN_AIR:
++        runs = _runs(snapshot, geometry_units, frequency_ghz, mesh_certification, policy["fine_factor"], math.ceil(PANELS_IN_AIR / index))[2]
+     looks = [*aspects_deg, *CHECK_LOOKS]
+-    admittances = skin_admittances(skin, materials, frequency_ghz, scale, looks)
++    # The edges' waves reach the fastener along the skin, whatever the look.
++    admittances = skin_admittances(skin, materials, frequency_ghz, scale, [90.0] * len(looks))
+     fields, records = {}, []
+     for number, (index, present, finer, body) in enumerate(runs):
+         result = dispatch.solve_monostatic_rcs_bor(

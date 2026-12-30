@@ -1,6 +1,12 @@
 {
   "suite": {
-    "include": []
+    "include": [
+      {
+        "version": "UPD-264+UPD-264/light_skins.diff",
+        "part": "tests",
+        "only": "test_bor_fastener,test_gui_fastener,test_bor_regions"
+      }
+    ]
   },
   "ghost": {
     "version": []
@@ -11,12 +17,16 @@
   },
   "scripts": [
     {
-      "version": "UPD-264",
-      "script": "UPD-264/on_windows/light_checked.py"
+      "version": "UPD-264+UPD-264/light_skins.diff",
+      "script": "UPD-264/on_windows/trial_1.py"
     },
     {
-      "version": "UPD-264",
-      "script": "UPD-264/on_windows/light_checked_2.py"
+      "version": "UPD-264+UPD-264/light_skins.diff",
+      "script": "UPD-264/on_windows/trial_2.py"
+    },
+    {
+      "version": "UPD-264+UPD-264/light_skins.diff",
+      "script": "UPD-264/on_windows/trial_3.py"
     }
   ]
 }
