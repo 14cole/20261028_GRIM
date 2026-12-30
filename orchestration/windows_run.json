@@ -2,37 +2,25 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-242",
+    "version": "UPD-244",
     "part": "tests",
-    "only": "1/3"
+    "only": "test_changed_setup,test_dialogs,test_explorer_tables,test_handoff,test_impedance_export,test_inverse_design,test_layer_picture,test_material_tools,test_messages,test_mixing,test_particle_shape,test_recipe_search,test_run_exports,test_stack_solver,test_starter,test_studies,test_summaries,test_worst_case,test_dropped_files,test_freddy_tab,test_ghost_tab"
    },
    {
-    "version": "UPD-242",
-    "part": "tests",
-    "only": "2/3"
-   },
-   {
-    "version": "UPD-242",
-    "part": "tests",
-    "only": "3/3"
-   },
-   {
-    "version": "UPD-242",
+    "version": "UPD-244",
     "part": "probes"
    }
   ]
  },
  "ghost": {
-  "version": [
-   "UPD-242"
-  ]
+  "version": []
  },
  "random": {
   "version": [
-   "UPD-242"
+   "UPD-244"
   ],
   "seed": [
-   6722
+   6723
   ]
  },
  "scripts": []
