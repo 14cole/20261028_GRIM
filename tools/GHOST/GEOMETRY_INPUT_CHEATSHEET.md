@@ -145,11 +145,11 @@ keeps the per-segment values defined above.
 base/fine complex-field mesh-convergence check.
 It uses the same nominal density as `N = -20`, rather than searching for an
 optimal value of `N`. The actual panel count depends on primitive length,
-frequency, materials, and geometry refinement rules. In the GUI, the **Automatic**
-mesh is the default for 2D monostatic runs and can
-adapt the mesh and polynomial order. **Fixed, compared with a finer mesh**
-compares the mesh of the geometry with a finer copy; it is the default for BoR and bistatic
-runs. **Fixed, not checked** skips that comparison. These checks preserve
+frequency, materials, and geometry refinement rules. In the GUI, **Fixed, not checked**
+is the default for 2D monostatic runs. It solves the mesh of the geometry as it is.
+**Fixed, compared with a finer mesh**
+compares that mesh with a finer copy; it is the default for BoR and bistatic
+runs. **Automatic** can adapt the mesh and polynomial order of 2D monostatic runs. These checks preserve
 the drawn geometry, so they do not repair an overly coarse polygon used to
 represent a curved surface.
 There is no longer an implicit 2,000-element-per-primitive cap; explicit
