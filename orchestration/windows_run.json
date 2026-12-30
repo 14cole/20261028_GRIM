@@ -1,11 +1,19 @@
 {
-  "suite": {"include": [
-    {"version": "UPD-256,UPD-257,UPD-258,UPD-259,UPD-260", "part": "tests", "only": "1/3"},
-    {"version": "UPD-256,UPD-257,UPD-258,UPD-259,UPD-260", "part": "tests", "only": "2/3"},
-    {"version": "UPD-256,UPD-257,UPD-258,UPD-259,UPD-260", "part": "tests", "only": "3/3"},
-    {"version": "UPD-256,UPD-257,UPD-258,UPD-259,UPD-260", "part": "probes"}
-  ]},
-  "ghost": {"version": []},
-  "random": {"version": ["UPD-256,UPD-257,UPD-258,UPD-259,UPD-260"], "seed": [6730]},
-  "scripts": [{"version": "UPD-256,UPD-257,UPD-258,UPD-259,UPD-260", "script": "UPD-258/on_windows.py", "on": "windows-2025"}]
+  "suite": {
+    "include": [
+      {
+        "version": "UPD-256,UPD-257,UPD-258,UPD-259,UPD-260",
+        "part": "tests",
+        "only": "test_polar_axes,test_ppt_layout"
+      }
+    ]
+  },
+  "ghost": {
+    "version": []
+  },
+  "random": {
+    "version": [],
+    "seed": []
+  },
+  "scripts": []
 }

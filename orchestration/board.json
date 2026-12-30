@@ -3823,7 +3823,10 @@
       "next": "The orchestrator tests it: the five scripts of the review, a complete run on Linux, Windows",
       "comment": 8211952976,
       "base": "f4198acd615e2ece58b6047931346ab125a567dc",
-      "alone": true
+      "alone": true,
+      "plus": [
+        "19e5361e6a8bdb73b75cfa18a1e822dec0812283"
+      ]
     },
     {
       "id": "UPD-260",
@@ -3836,7 +3839,10 @@
       "next": "Being read and tested on top of UPD-256 to 259.",
       "comment": 8212127556,
       "base": "f4198acd615e2ece58b6047931346ab125a567dc",
-      "alone": true
+      "alone": true,
+      "plus": [
+        "82f1aace20dad9e0143bebc8e089597511464b28"
+      ]
     }
   ],
   "waiting": [],
@@ -4344,6 +4350,15 @@
     8209148293,
     8209479846,
     8209593529,
+    8209750764,
+    8209775714,
+    8209804463,
+    8209826400,
+    8209835058,
+    8209877609,
+    8209940423,
+    8209994989,
+    8210048264,
     8210443728,
     8210605279,
     8210690756,
@@ -4351,8 +4366,14 @@
     8210739154,
     8210796325,
     8210961767,
+    8211179756,
     8211661672,
-    8212127556
+    8211952976,
+    8212127556,
+    8212513841,
+    8212935676,
+    8213173648,
+    8213242813
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
