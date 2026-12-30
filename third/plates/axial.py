@@ -4,7 +4,8 @@ from ghost_backend.twod.preparation import prepare_geometry
 sys.path.insert(0,str(root.parent/'reference'))
 from plug import plug
 plugs['null']=(.12,.02,3-.03j,0.)
-def run(name,unit='meters',fine=False):
+plugs['quarter']=(.12,.02,3-.03j,.00075)
+def run(name,unit="meters",fine=False,largest_only=False):
     r,h,e,de=plugs[name]
     source=geo(name,16,unit)
     p=root/'axial'/(name+'_'+unit+('_fine' if fine else ''));p.mkdir(exist_ok=True,parents=True)
@@ -16,6 +17,7 @@ def run(name,unit='meters',fine=False):
     z=np.zeros((4,2,2,1),complex)
     for i,has,refined,body in jobs:
         if refined:continue
+        if largest_only and i!=3:return
         out=p/f'{i}_{int(has)}.npz'
         if not out.exists():
             print(out,flush=True)

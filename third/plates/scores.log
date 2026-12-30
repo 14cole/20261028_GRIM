@@ -27,3 +27,14 @@ metal_16_meters accepted True
    planted plate 0 HH 45 full mesh passed False, 3.751696 dB, truth error 3.9335 dB
    planted plate 0 HH 85 shortcut mesh passed True, 1.070151 dB, truth error 5.3801 dB
    planted plate 0 HH 85 full mesh passed True, 0.636239 dB, truth error 5.3801 dB
+resin_16_meters accepted True
+   shortcut  VV pass True max 0.038438 dB, complex 0.11714%
+   shortcut  HH pass True max 0.053165 dB, complex 0.72995%
+     20 dB 0/39 misses published   VV at    10 -0.55011 dB 19.588 down 0.64352% of peak
+     30 dB 0/43 misses published   VV at    10 -0.55011 dB 19.588 down 0.64352% of peak
+     40 dB 0/43 misses published   VV at    10 -0.55011 dB 19.588 down 0.64352% of peak
+    600 dB 0/43 misses published   VV at    10 -0.55011 dB 19.588 down 0.64352% of peak
+     20 dB 0/28 misses published   HH at  67.5 +0.30271 dB 18.604 down 0.4165% of peak
+     30 dB 0/32 misses published   HH at  77.5 +0.54984 dB 28.745 down 0.23878% of peak
+     40 dB 0/34 misses published   HH at  82.5 +0.87504 dB 37.603 down 0.13967% of peak
+    600 dB 0/42 misses published   HH at    87 +1.07302 dB 53.514 down 0.027744% of peak

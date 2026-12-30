@@ -2,10 +2,12 @@
 
 The four investigations in this folder use the submitted tip [0d8c82042370d2dd04815b8040811fb09d57171b](https://github.com/14cole/20261028_GRIM/commit/0d8c82042370d2dd04815b8040811fb09d57171b), including all seven commits in the [submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8228176139). The earlier studies in other folders retain their original target, fa05ec33. The production checkout is read only.
 
-1. [Infinite-plane return and the edge detector](plates/README.md), [independent hemisphere and weak-inclusion calculations](reference/README.md)
-2. [One fine pair compared with four fine pairs](plates/CERTIFICATE.md)
-3. [Partial coatings and equation weights](bands/README.md)
-4. [Fixed cubic seam differences and the cost of extra lip grading](fixed/README.md)
+| Investigation | Main result | Recommendation |
+|---|---|---|
+| [1. Fastener extraction](plates/README.md) · [Independent fields](reference/README.md) | The metal and resin-coated domes passed all 170 nonzero checks. An explicit air layer can erase the VV peak at 90° in the extraction. | Test the analytic air limit first. Treat periodic guided returns as a detection risk. |
+| [2. Fine plate pairs](plates/CERTIFICATE.md) | The same decision on clean data. Four actual fine pairs caught every planted 45° error and missed every planted 85° error. | Keep the current cost for now. Evaluate weak levels separately. |
+| [3. Partial coatings](bands/README.md) | The unchecked response jumped by 19.89 dB across a rank tie. Certification correctly refused both weak examples. | Preserve these refusals as regression tests. |
+| [4. Fixed cubic seam differences](fixed/README.md) | The intact drawing matters. Local lip refinement reduced the worst HH error from 4.17 to 0.0215 dB. | Preserve both lip points. Test local refinement before building general mesh pairing. |
 
 [![HH seam errors and depth at 2.95 GHz](seams.png)](fixed/README.md)
 

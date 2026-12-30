@@ -1,0 +1,18 @@
+axial/metal_32_inches/3_1.npz
+axial/metal_32_inches/3_0.npz
+axial/metal_32_inches/2_1.npz
+axial/metal_32_inches/2_0.npz
+axial/metal_32_inches/1_1.npz
+axial/metal_32_inches/1_0.npz
+axial/metal_32_inches/0_1.npz
+axial/metal_32_inches/0_0.npz
+metal 32 chords (0.0020807849191259373+0.0005165117646472654j) 16 chords (0.0020788632941240157+0.0005155775634957665j) exact (0.0020788848769090445+0.0005054819219478234j) errors 0.01815627535808654 0.009684580874937251 change 0.008471694483148643 phase 0.27442677033767116
+axial/resin_32_inches/3_1.npz
+axial/resin_32_inches/3_0.npz
+axial/resin_32_inches/2_1.npz
+axial/resin_32_inches/2_0.npz
+axial/resin_32_inches/1_1.npz
+axial/resin_32_inches/1_0.npz
+axial/resin_32_inches/0_1.npz
+axial/resin_32_inches/0_0.npz
+resin 32 chords (0.0005252004366035047+7.153799742781454e-05j) 16 chords (0.0005237832722664647+7.094187283107216e-05j) exact (0.0005234955020218594+6.773961013551853e-05j) errors 0.035964262603630615 0.011603707091942582 change 0.02436055551168599 phase 0.3835443883377172
