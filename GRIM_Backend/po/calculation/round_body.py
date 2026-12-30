@@ -150,6 +150,8 @@ def _likely_axes(triangles, normals, area):
     spread = (np.einsum("t,tci,tcj->ij", area, corners, corners)
               + np.einsum("t,ti,tj->ij", area, summed, summed))
     tried = [(axis, center) for axis in np.linalg.eigh(spread)[1].T]
+    # Most of the skin faces square to the axis, that of fins as well, also where they stand on one side only.
+    tried.append((np.linalg.eigh(np.einsum("t,ti,tj->ij", area, normals, normals))[1][:, 0], center))
     tried += [(axis, foot) for axis in np.eye(3) for foot in (center, np.zeros(3))]
     found = [_fitted_axis(axis, foot, triangles, normals, area) for axis, foot in tried]
     lines = {}
@@ -562,8 +564,13 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
     double = np.linalg.norm(spread, axis=1)
     normals, area = spread / np.maximum(double, 1e-300)[:, None], 0.5 * double / size ** 2
     middle = points[corner].mean(axis=1)
-    some = np.arange(0, len(triangles), math.ceil(len(triangles) / _MOST_TRIED))
-    part = area[some] * area.sum() / area[some].sum()
+    # The large ones, such as those of fins in two triangles a side, all count, or the few that are taken would
+    # pull the axis toward them.
+    some = np.arange(len(triangles)) % math.ceil(len(triangles) / _MOST_TRIED) == 0
+    large = area > 2.0 / _MOST_TRIED * area.sum()
+    part = np.where(large, area, area * (area[~large].sum() / max(area[some & ~large].sum(), 1e-300)))
+    some = np.flatnonzero(some | large)
+    part = part[some]
 
     def shown_by(line, flat, looked, weight, covers=None):
         """The share of the surface of this outline that lies in the mesh, and which triangles do.
@@ -622,7 +629,7 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
 
     # Only skin that a round body can have counts, or a cut along a fin could show the sides of the fin.
     best = None
-    for axis, foot in _likely_axes(triangles[some] / size, normals[some], area[some])[:3]:
+    for axis, foot in _likely_axes(triangles[some] / size, normals[some], part)[:3]:
         round_ = np.where(_faces_around(axis, foot, middle[some], normals[some]), 0.0, part)
         for lines, flat, way in cuts(axis, foot):
             shown, _ = shown_by(lines[0][0], flat, some, round_)
@@ -705,13 +712,13 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
     most, looked = 0.0, np.ones(len(some), bool)
     for _ in range(3):
         nearer = _straight(*_fitted_axis(
-            axis, foot, points[corner[some]], normals[some], np.where(looked, area[some], 0.0))[:2])
+            axis, foot, points[corner[some]], normals[some], np.where(looked, part, 0.0))[:2])
         cut = next(cuts(*nearer, way), None)
         if cut is None:
             break
         looked = bare[some] & np.any(
             [shown_by(each, cut[1], some, round_)[1] for each, _ in round_ones(*cut[:2], _SAME)], axis=0)
-        seen = area[some][looked].sum()
+        seen = part[looked].sum()
         if not seen or seen < 0.9999 * most:
             break
         (axis, foot), (lines, flat, _), most = nearer, cut, seen
