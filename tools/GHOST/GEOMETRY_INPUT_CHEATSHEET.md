@@ -705,7 +705,9 @@ Dielectrics:
 
 On a coated skin, end every line of the skin at the same X: TYPE 3 on top, TYPE 5 between layers, TYPE 4 at the
 metal. The Y = 0 line can be any of them. It is where the points of Assembly lie, so take the
-one that the body's mesh follows. The same rivet in a coated skin, its gap still open:
+one that the body's mesh follows. A coating with little loss must be thinner than about 0.08 wavelengths in it.
+Otherwise it guides a wave that comes back from the plates' edges, and GHOST stops with a message.
+The same rivet in a coated skin, its gap still open:
 
 ```
 Title: rivet in a coated skin

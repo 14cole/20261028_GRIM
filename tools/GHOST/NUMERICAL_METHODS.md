@@ -1062,10 +1062,27 @@ size of a ray from the edge), and the differences are taken to be right to 3 per
 Along the skin itself, HH is zero, and VV too if the skin is coated or has an impedance: the wave has faded
 out on its way. Straight on, V and H are the same look, and both get their mean.
 
+**Guided waves.** A thick coating with little loss guides a wave along the skin. It comes back from the plates' edges
+with a phase of its own, and none of the terms above stands for it. GHOST therefore also looks at what the fit leaves
+over, at seven angles from 15 to 75 degrees, in units of the assumed 3 percent of the response. It stops with a message if
+that is more than 0.7 plus 0.3 per wavelength that the fastener reaches from the middle of the skin. For a metal rivet at 10 GHz, solved on these plates and on four others from 3.17 wavelengths on:
+
+| Coating | Left over | Largest change from one set of plates to the other |
+|---|---|---|
+| `eps_r = 3 - 0.03j`, 0.02 in | 0.18 | 0.3 dB |
+| the same, 0.04 in | 0.39 | 0.8 dB |
+| `eps_r = 8 - 0.5j`, 0.04 in | 0.60 | 1.5 dB |
+| `eps_r = 3 - 0.03j`, 0.06 in | 0.93 | 3.9 dB, refused |
+| `eps_r = 3 - 0.3j`, 0.1 in | 3.2 | 14 dB, refused |
+
+Large parts on bare metal leave more, although they are right: a half sphere of 0.2, 1.5 and 4 wavelengths radius
+0.14, 0.62 and 1.2, all within 2 dB of the exact answer except for one deep null, and a post 2 wavelengths high 0.9.
+
 **Mesh.** The drawn lines keep their points and their N. Where N is not a positive count, a line gets
-small panels at its corners, the first a tenth of the line long. They are for narrow gaps: without them, the phase of a
-coated fastener with a gap of 0.01 wavelengths changed by up to 23 degrees on the finer mesh, with them by up to 6 degrees
-and 0.5 dB. The added skin has 10 panels per
+small panels at its corners. The first is a tenth of the shortest line there, or of the distance to the next corner if
+that is shorter, and each next one is 1.5 times as long. They are for narrow gaps. Six coated fasteners with gaps
+0.012 inches wide change by up to 0.12 dB on the finer mesh at 2 GHz, where the gap is 0.002 wavelengths wide.
+Without the small panels the check refuses two of them there. The added skin has 10 panels per
 wavelength in what it touches, or the drawn skin's N if that is negative. It is the same with and without the
 fastener, except in the fastener's place. Small panels also stand next to the fastener and at the
 plate's corners, the first 0.005 wavelengths long. A coated fastener can return
