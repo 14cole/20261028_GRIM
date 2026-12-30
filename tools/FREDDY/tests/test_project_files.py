@@ -7,20 +7,23 @@ from pathlib import Path
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
-from PySide6.QtWidgets import QApplication
-
-from ibc import ui
-from ibc.compute import LayerConfig
-from ibc.io import load_project_file, save_project_file
+try:
+    from PySide6.QtWidgets import QApplication
+    from ibc import ui
+    from ibc.compute import LayerConfig
+    from ibc.io import load_project_file, save_project_file
+except ImportError:
+    ui = None
 
 MISSING = object()
 
 
+@unittest.skipIf(ui is None, 'PySide6 is not installed')
 class ProjectFiles(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.path = Path(folder.name)/'coating.json'
+        self.path = Path(folder.name).resolve()/'coating.json'  # as FREDDY names it after loading
         self.app = QApplication.instance() or QApplication([])
         self.gui = gui = ui.ImpedanceGui()
         self.addCleanup(gui.deleteLater)
