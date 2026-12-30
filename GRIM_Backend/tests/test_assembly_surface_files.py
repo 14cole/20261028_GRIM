@@ -186,6 +186,17 @@ class Exodus(SurfaceFile):
                          (("Block 1", "Block 2", "Block 5"), [10, 8, 2]))
         self.assertAlmostEqual(volume(triangles), 2.0)
 
+    def test_each_block_has_a_name_of_its_own(self):
+        """Whatever the numbers of the blocks are, and whatever their names look like already."""
+        for numbers, given, wanted in (
+                ((16, 26, 36), ("fin", "fin", "body"), ("fin (16)", "fin (26)", "body")),
+                ((16, 26, 36), ("fin", "fin", "fin (16)"), ("fin (16) (16)", "fin (26)", "fin (16)")),
+                ((36, 16, 26), ("fin (16)", "fin", "fin"), ("fin (16)", "fin (16) (16)", "fin (26)")),
+                ((5, 7, 5), ("", "Block 5", "fin"), ("Block 5 (5)", "Block 5 (7)", "fin"))):
+            with self.subTest(given=given):
+                blocks = [(number, "SHELL4", QUADS[2 * k:2 * k + 2]) for k, number in enumerate(numbers)]
+                self.assertEqual(self.mesh(CORNERS, blocks, given)[2], wanted)
+
     def test_triangles_on_the_quads_of_solids(self):
         """A lid of triangles, or tets on a hex: also where the nodes are numbered in another order."""
         halves = np.array([[4, 5, 6], [4, 6, 7]]), np.array([[4, 5, 7], [5, 6, 7]])
