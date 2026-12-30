@@ -417,24 +417,26 @@ F = F_estimate(whole mesh) - F_estimate(round body) + F_BoR(round body)
 ```
 
 `round_body.py` finds that body in the mesh. Lines that the normals of most of the skin meet are tried as
-its axis. One within 0.00005 of the body size of an axis of the mesh is that axis. 29 cuts along the axis,
+its axis. Each triangle counts there with its whole face, so it does not matter how a flat side is cut into
+triangles. One within 0.00005 of the body size of an axis of the mesh is that axis. 29 cuts along the axis,
 at odd angles so that some pass between the fins, each give an outline from one end of the axis to the
 other. The one whose surface shows the most in the mesh is taken, and at least 60% of its surface must be
 there. Each triangle counts with the part of it that lies within 0.001 of the body size of the outline.
 Those that face around the axis, as the sides of fins do, do not count, so a cut along a fin does not turn
-it into a disk. Fins hide only their feet. If other round solids lie outside that outline on the same axis,
-the body is all of them together, as most of the cuts show them. The way along the outline of the topmost
-one goes over to the next one where it goes into it, or meets it from outside within 0.002 of the body
-size, and so on to the axis. A layer that sticks out by 0.00025 of the body size or more is in the outline,
-a thinner one stays with the estimate. So does a ring that touches none of the others, such as a ring wing
-on struts, unless it goes along more than half of the body or past its ends. Then, or if one of the solids
-is not inside the outline, there is no such body, and the user is told so. For several solids the round
-body is estimated with their own triangles and the same points for the rays, so that what the estimate gets
-wrong where they touch cancels as well. That holds only if these triangles make up the whole outline. If
-fins are one solid with a part of the body, a mesh of the outline is used, as for a body of one solid. A
-flat strip on the skin goes around only a part of the axis, so it stays with the estimate, however low it
-is. On the finned rocket below, the outline was within 0.03 in of the one that the mesh was made from, on a
-length of 119 in.
+it into a disk. Fins hide only their feet. As their tips and edges pull a bit at the axis, it is then
+fitted once more to the skin in this cut alone. If other round solids lie outside that outline on the same
+axis, the body is all of them together, as most of the cuts show them. The way along the outline of the
+topmost one goes over to the next one where it goes into it, or meets it from outside within 0.002 of the
+body size, and so on to the axis. A layer that sticks out by 0.00025 of the body size or more is in the
+outline, a thinner one stays with the estimate. So does a ring that touches none of the others, such as a
+ring wing on struts, unless it goes along more than half of the body or past its ends. Then, or if one of
+the solids is not inside the outline, there is no such body, and the user is told so. For several solids
+the round body is estimated with their own triangles and the same points for the rays, so that what the
+estimate gets wrong where they touch cancels as well. That holds only if these triangles make up the whole
+outline. If fins are one solid with a part of the body, a mesh of the outline is used, as for a body of one
+solid. A flat strip on the skin goes around only a part of the axis, so it stays with the estimate, however
+low it is. On the finned rocket below, the outline was within 0.03 in of the one that the mesh was made
+from, on a length of 119 in.
 
 The estimate of a round body of one solid is that of a mesh of this outline with as many flat sides around as the
 whole mesh has, with the same coatings and bounces, so that what both leave out or get wrong on the
