@@ -380,6 +380,17 @@ A joint counts as closed up to a gap of a thousandth of the body's length, at ev
 
 The time it takes, per frequency and beside PO's 3 to 6 CPU seconds: 17 to 35 seconds and 300 to 400 MiB more for the coarser of its two meshes. For metal, four equal fins and up to 5 GHz it is the first way seen so far that keeps finned rockets within 3 dB. Whether GRIM gets something like it is the owner's decision.
 
+## The tenth review, R1 to R4 (December 30)
+
+**Again about Codex's own solver outside GRIM, the one of the eighth and ninth reviews. It asks for no change in GRIM.**
+
+| | Finding | What it means |
+|---|---|---|
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233724149) | A faster way to join the round body and the fins: 281 to 180 CPU seconds for four runs at 3 and 5 GHz, every level the same to 1e-8 dB | Should the owner want such a solver in GRIM, about a third less time |
+| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233699336) | At 5 GHz the finer of its two meshes is within 2.9 dB of each of six solutions of the whole skin, also in the looks left out before. The coarser one is 3.5 to 4.1 dB low in one weak VV look, 21 dB below the peak | The coarser mesh is not quite within 3 dB everywhere |
+| [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233607447) | What is left between the two solvers comes from the change that the fins make, not from the bare body. Taking the bare body from GHOST instead brings no look within 3 dB, and turns the order of the two designs around in one close look | Two designs that differ by a few tenths of a dB in one look can't be put in order, by any of these solvers |
+| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8233739826) | At 10 GHz twice as many triangles across the fins don't settle the looks from 60 degrees above or below: 136 of 288 still move by more than 3 dB if only the triangles' diagonals are turned | No reference there yet, as in the ninth review |
+
 ## Start
 
 `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore scripts/po_same.py CHECKOUT GHZ` (some minutes), `scripts/po_tubes.py CHECKOUT GHZ ELEVATION` (five minutes).

@@ -30,6 +30,15 @@ Version: `53fb39ba4566192dd185e9859fe755f36b3412ce`, 266 updates. The complete t
    - Plotting, Time Gate on the Dark theme: the preview is dark from the start;
    - Plotting, **Azimuth (Polar)** with the example rocket: note the level of a peak, turn the mouse wheel over the plot, and type another smallest level. Expected: the peak stays at its level on the rings.
 5. **Excel, if it is installed:** open the CSV files in `results\tables` that the script leaves. Expected: every value in its own column, numbers as numbers, and °, ε, ± and the minus sign shown right. FREDDY's tolerance report was wrong in the check before the last one.
+6. **GHOST, the new outline for fasteners**, two minutes: open [rivet.geo](rivet.geo) on the Geometry page, choose **BoR (axisymmetric, dBsm)**, **Fastener in a flat skin**, inches, 10 GHz and elevations 0, 30, 60, 90 on the Solver page, and run it. Expected: no text on the page is cut off, "Quality checks passed, mesh converged", and
+
+   | Elevation | VV | HH |
+   | --- | --- | --- |
+   | 90 | -59.0 dBsm | -59.0 dBsm |
+   | 60 | -59.2 dBsm | -61.9 dBsm |
+   | 30 | -59.6 dBsm | -72.4 dBsm |
+
+   Please note how long it took.
 
 Not needed: files dragged out of an Explorer window, the light mode of Windows, and any other scale of the display.
 
