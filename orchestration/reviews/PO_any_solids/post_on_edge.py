@@ -1,6 +1,7 @@
 """post_on_edge.py CHECKOUT [CHECKOUT ...] [GHZ=1] [BACK=5] [AT=0,.25] [ROUND=0] [SIZE=20,20,60] [PLATE=300,1000,15] [RWG=rwg.so] [EXACT=FILE.npz]: a flat plate (chord x, span y, thickness z in mm) with a small post on its upper side, BACK mm behind the front edge, drawn as ONE solid the way CAD writes it: its long front edge is one side of a triangle.
 AT: where the post stands along the span, from the middle, over the span. The same shape is also drawn with one more corner on that edge, a tenth of the span beside the post: nothing may change by it.
 How much of the upper front edge counts as an edge, and the levels: at azimuth 0 over elevation and at elevation 15 over azimuth. table: prints some.
+SIZE: of the post in mm; with a height below 0 it is a pocket of that depth.
 ROUND: the front edge is half round, in so many strips over the whole span.
 RWG: compares with a full-wave solution (a solver of the reviewer, not part of GRIM), at 1 GHz about half a minute for each place. EXACT keeps it."""
 import sys, os, subprocess, pathlib, warnings; warnings.simplefilter('ignore')
@@ -31,7 +32,7 @@ def fine(back, at, h):
     def lines(*p):
         p = np.unique(np.round(p, 9)); return np.unique(np.round(np.concatenate([np.linspace(u, v, max(1, int(np.ceil((v - u) / h))) + 1) for u, v in zip(p[:-1], p[1:])]), 9))
     X, Y, Z = lines(-cx / 2, x0, x1, cx / 2), lines(-cy / 2, y0, y0 + sy, cy / 2), lines(0., cz, cz + sz); mid = [.5 * (g[1:] + g[:-1]) for g in (X, Y, Z)]; x, y, w = np.meshgrid(*mid, indexing='ij')
-    full = (w < cz) | ((x > x0) & (x < x1) & (y > y0) & (y < y0 + sy)); full = np.pad(full, 1); t = []; G = (X, Y, Z)
+    here = (x > x0) & (x < x1) & (y > y0) & (y < y0 + sy); full = (w < cz) | here if sz > 0 else (w < cz) & ~(here & (w > cz + sz)); full = np.pad(full, 1); t = []; G = (X, Y, Z)
     for ax in range(3):
         for s in (0, 1):
             n = np.roll(full, 1 - 2 * s, axis=ax); i = np.argwhere(full & ~n) - 1; u, v = (ax + 1) % 3, (ax + 2) % 3; c = np.zeros((len(i), 4, 3)); c[:, :, ax] = G[ax][i[:, ax] + s][:, None]
@@ -56,7 +57,7 @@ for ghz in GHZ:
     for back in BACK:
         for at in AT:
             t = [coarse(back, at), coarse(back, at, at + .1)]; po = [levels(x, ghz) for x in t]; far = max(x.max() for x in po) - 30; near = np.maximum(*po) > far; d = np.abs(po[0] - po[1])
-            print(f'{tree.rstrip("/").split("/")[-1]}, {ghz:g} GHz ({299.792458 / ghz:.0f} mm), post {1e3 * back:g} mm behind the {"round " if ROUND else ""}front edge, {at:+.2f} of the span from the middle: that edge counts {counts(t[0], ghz):.2f} drawn in one piece, {counts(t[1], ghz):.2f} in two; levels within 30 dB of the peak, one against the other: ' + ', '.join(f'{n} over 3 dB {np.mean(d[:, k][near[:, k]] > 3):.0%}, most {d[:, k][near[:, k]].max():.1f} dB' for k, n in enumerate(('VV', 'HH'))), flush=True)
+            print(f'{tree.rstrip("/").split("/")[-1]}, {ghz:g} GHz ({299.792458 / ghz:.0f} mm), {"post" if sz > 0 else "pocket"} {1e3 * back:g} mm behind the {"round " if ROUND else ""}front edge, {at:+.2f} of the span from the middle: that edge counts {counts(t[0], ghz):.2f} drawn in one piece, {counts(t[1], ghz):.2f} in two; levels within 30 dB of the peak, one against the other: ' + ', '.join(f'{n} over 3 dB {np.mean(d[:, k][near[:, k]] > 3):.0%}, most {d[:, k][near[:, k]].max():.1f} dB' for k, n in enumerate(('VV', 'HH'))), flush=True)
             if 'RWG' in opt:
                 x = full_wave(back, at, ghz); near = x > x.max() - 30
                 for n, y in zip(('one piece', 'two pieces'), po): print(f'     {n:10s} within 3 dB of full wave: ' + ', '.join(f'{q} {np.mean(np.abs(y - x)[:, k][near[:, k]] < 3):.0%} (typically {np.median(np.abs(y - x)[:, k][near[:, k]]):.1f} dB off)' for k, q in enumerate(('VV', 'HH'))))
