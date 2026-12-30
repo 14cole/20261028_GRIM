@@ -122,7 +122,6 @@ def with_a_post(outline, post, height, corners=()):
     upper = (mesh[..., 1] == top).all(axis=1)
     inside = (np.ptp(mesh[..., 0], axis=1) == 0.0) & (np.abs(mesh[:, 0, 0]) < 0.5)
     back, front = np.unique(mesh[upper][..., 2])
-    (x0, x1, z0, z1), foot = post, [(0, 1), (2, 1), (2, 3), (0, 3)]
     foot = np.array([[post[one], top, post[two]] for one, two in ((0, 2), (0, 3), (1, 3), (1, 2))])
     sides = [[(-0.5, back), (-0.5, front)], [(place, front) for place in places],
              [(0.5, front), (0.5, back)], [(place, back) for place in places[::-1]]]
