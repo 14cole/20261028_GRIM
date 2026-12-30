@@ -104,7 +104,7 @@ def main():
         export_solver_result(result, at('with.grim' if present else 'body.grim'),
                              context=dict(solver_kind='bor', radar_grid=grid, snapshot=name, units='meters'))
     with open(at('points.csv'), 'w') as file:
-        file.write(f'x,y,z,roll_x,roll_y,roll_z\n{COAT!r},0,0,0,0,1\n')       # the skin faces +y here: which way the part turns is the user's
+        file.write(f'x,y,z,roll_x,roll_y,roll_z\n0,{COAT!r},0,0,0,1\n')       # the axis is +y here, so the skin faces +y: which way the part turns is the user's
     vehicle = Vehicle(at('body.grim'), units='meters')
     said = vehicle.add_3d_part(at('part.grim'), at('points.csv'))
     built = vehicle.build(at('total.grim'))

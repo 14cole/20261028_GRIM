@@ -168,7 +168,8 @@ def thickness(eps, index):
 if kind in ('weak', 'guided'):
     guided = [(6 - .06j, 1.5), (6 - .06j, 1.25), (3.1 - .09j, 1.5), (6 - .3j, 1.5)]
     cases = [(eps, 1 + 0j, thickness(eps, index), .1 * WAVE, .05, 0.) for eps, index in guided] if kind == 'guided' else [(8 - .5j, 1.5 - .8j, .001, .004, .05, 0.), (8 - .5j, 1.5 - .8j, .001, .004, 0., .05), (3 - .03j, 1 + 0j, .001, .008, .05, 0.),
-             (4 - 1j, 1 + 0j, .0005, .010, .05, 0.), (12 - 3j, 3 - 2j, .0015, .006, .05, .05)]
+             (4 - 1j, 1 + 0j, .0005, .010, .05, 0.), (12 - 3j, 3 - 2j, .0015, .006, .05, .05),
+             (1.05 + 0j, 1 + 0j, .0018, .004, .05, 0.), (1.3 - .01j, 1 + 0j, .0018, .004, .05, 0.), (2 - .02j, 1 + 0j, .0018, .004, .05, 0.), (3 - .03j, 1 + 0j, .0018, .004, .05, 0.)]
     for number, (eps, mu, thick, radius, more_eps, more_mu) in enumerate(cases):
         if wanted is None or number in wanted:
             parts = [('4 0 0 2 0', [[0., -thick], [radius, -thick]], False), ('3 0 0 2 0', [[0., 0.], [radius, 0.]], False),
