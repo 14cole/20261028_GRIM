@@ -26,6 +26,7 @@ def grid(p,q,l,wave,center=None,radius=None,M=20):
             extra=np.r_[b,1+np.array([.15,.5,1.5]),-1-np.array([.15,.5,1.5])]
             c=np.r_[c,s+radius*extra]
         c=np.unique(c[(c>=0)&(c<=L)])
+        c=c[np.r_[True,np.diff(c)>1.e-13*L]]
         x=((u+1)*np.diff(c)[:,None]/2+c[:-1,None]).ravel()
         wt=(v*np.diff(c)[:,None]/2).ravel()
         groups.append((z+x[:,None]*(d/L),wt,np.tile(np.array([-d[1],d[0]])/L,(len(x),1))))
