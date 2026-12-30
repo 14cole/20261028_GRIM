@@ -38,3 +38,7 @@ Before any new GHOST solve for filling alone, freeze an additional stress check.
 The separate D case at 3.02 GHz showed a VV miss despite both sides coarsening by eight. Repeat unmodified, matched and graded in inches, and repeat the graded solve at width/128 in meters. On E 3 GHz the width/128 test fell back. Add a width/32 coarsening cap 4 control to refine the outer skin independently of the lip target. No changed scores or limits.
 
 A short scalar preflight on the available virtual CPUs showed large speed variations across CPU IDs. Pin all timing workers to the same logical CPU 4 using taskset, run each family in order with no concurrent experiments and record process CPU time and parent elapsed time. Repeat selected timings if the host varies sharply, keeping all original data. This protocol sets no speed gate.
+
+## Completing the cost sample
+
+To price each full frequency list, use the same serial worker protocol on all remaining 5 degree cases for Automatic and the checked graded pair. Keep the three-way comparison and denser angular comparison as prespecified. Report separately the original 21 frequencies and the 13 held out. Count all retries and retain failures. The supplemental runs are in balance.py.
