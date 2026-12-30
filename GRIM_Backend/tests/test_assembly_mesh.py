@@ -47,7 +47,7 @@ def prism(outline, start, stop):
     caps = [np.stack([np.broadcast_to(end[0], (len(outline) - 2, 3)), end[1:-1], end[2:]], 1)
             for end in ends]
     return np.concatenate([np.stack([ends[0], ends[0][after], ends[1][after]], 1),
-                           np.stack([ends[0], ends[1][after], ends[1]], 1), *caps])
+                           np.stack([ends[0], ends[1][after], ends[1]], 1), caps[0][:, ::-1], caps[1]])
 
 
 def level(field):
@@ -564,6 +564,12 @@ class Joints(unittest.TestCase):
         body = MeshBody(MeshShape(np.concatenate(parts), skin=skin), bounces=1)
         return body.fields(self.looks, self.GHZ, impedance=impedance)[:, :, :2]
 
+    def around(self, height, *parts, skin=None):
+        """How long the edges across the axis are that count near this height, at each frequency."""
+        edges = MeshBody(MeshShape(np.concatenate(parts), skin=skin), bounces=1).edges_at(np.array(self.GHZ))
+        here = (np.abs(edges.middle[:, 2] - height) < 0.01) & (np.abs(edges.along[:, 2]) < 0.1)
+        return edges.length[here] @ edges.share[here] @ edges.rungs
+
     def assert_alike(self, found, wanted, average=0.3, single=3.0, share=0.9):
         """In the average near the nose and the tail, and in most single looks, in dB."""
         for ends in (slice(0, 15), slice(75, 90)):
@@ -593,6 +599,69 @@ class Joints(unittest.TestCase):
         apart = np.abs(20.0 * np.log10(np.abs(found) / np.abs(exact)))
         self.assertLess(np.median(apart), 1.5)              # with an edge at the joint about 2 dB
         self.assertGreater(np.mean(apart < 3.0), 0.7)       # and 62%
+
+    def test_a_flare_behind_the_end_of_a_tube(self):
+        """It begins a little inside or outside of the tube's edge. Such a low step is no edge, also where the
+        flare leans over it."""
+        nose = [(across, along - 0.4) for across, along in self.NOSE] + [(0.1, 0.0)]
+        solids = lambda start, lean: ([*nose, (0.0, 0.0)], [
+            (0.0, 0.0), (start, 0.0), (start + 0.2 * np.tan(np.radians(lean)), -0.2), (0.0, -0.2)])
+        for start, lean in ((0.099, 16.0), (0.099, 30.0), (0.096, 50.0), (0.101, 35.0), (0.102, 60.0)):
+            with self.subTest(start=start, lean=lean):
+                self.assertLess(self.around(0.0, *(round_mesh(each, 36) for each in solids(start, lean)))[0], 0.01)
+
+        front, rear = solids(0.098, 20.0)
+        line = np.array(nose + rear[1:])
+        exact = solved_fields(RoundBody(np.array([0.0, 0.0, 1.0]), np.zeros(3), line, np.zeros(len(line) - 1, int),
+                                        1.0, 0.0, 36), self.looks, [2.0])[:, 0, :2]
+        body = MeshBody(MeshShape(np.concatenate([round_mesh(front, 36), round_mesh(rear, 36)])), bounces=1)
+        apart = np.abs(20.0 * np.log10(np.abs(body.fields(self.looks, [2.0])[:, 0, :2]) / np.abs(exact)))
+        self.assertLess(np.median(apart), 1.5)              # with an edge at the joint 2.1 dB
+        self.assertGreater(np.mean(apart < 3.0), 0.65)      # and 62%
+
+    def test_a_flat_corner_at_a_joint(self):
+        """The flat skin turns right where one solid ends and the next one begins."""
+        low = [(-0.15, -1.0), (0.15, -1.0), (0.15, 0.0), (-0.15, 0.0)]
+        for lean in (32.0, 45.0, 59.0):
+            high = 0.05 / np.tan(np.radians(lean))
+            top = [(0.15, 0.0), (0.1, high), (-0.1, high), (-0.15, 0.0)]
+            wanted = self.around(0.0, prism(np.array(low[:2] + top), 0.0, 0.2))
+            np.testing.assert_allclose(wanted, 0.4, atol=1e-6)
+            for gap in (0.0, 0.0005):
+                with self.subTest(lean=lean, gap=gap):
+                    found = self.around(0.0, prism(np.array(low), 0.0, 0.2),
+                                        prism(np.array(top[-1:] + top[:-1]) + [0.0, gap], 0.0, 0.2))
+                    np.testing.assert_allclose(found, wanted, atol=0.004)
+
+    def test_two_coatings_where_one_solid_is_a_little_wider(self):
+        """By just as much as still counts as level: the seam is one edge, and none of it is lost."""
+        level = 2.5e-4 * 2.0
+        square = lambda wide, low, high: np.array([(-wide, low), (wide, low), (wide, high), (-wide, high)])
+        for more in (0.0, 0.5, 1.0 - 1e-6, 1.0, 1.0 + 1e-6, 1.5):
+            for gap in (0.0, 0.001):
+                with self.subTest(more=more, gap=gap):
+                    parts = [prism(square(0.15 + more * level, -1.0, 0.0), 0.0, 0.2),
+                             prism(square(0.15, gap, 1.0), 0.0, 0.2)]
+                    skin = np.repeat([0, 1], [len(part) for part in parts])
+                    np.testing.assert_allclose(self.around(0.0, *parts, skin=skin), 1.0, atol=0.01)
+
+    def test_joints_close_to_another_edge(self):
+        """The inner edge of a thin pipe is not that of the next one, nor are the two sides of a thin disk one."""
+        rim, wall, tip = 72 * 0.1 * np.sin(np.pi / 36), 0.098, [*self.NOSE, (0.0, 1.2)]
+        pipes = [[(wall, high), (0.1, high), (0.1, low), (wall, low), (wall, high)]
+                 for high, low in ((1.2, 0.6), (0.6, 0.0))]
+        for lean in (0.0, 0.001):
+            pipes[0][3], pipes[1][0], pipes[1][4] = (wall - lean, 0.6), (wall - lean, 0.6), (wall - lean, 0.6)
+            with self.subTest("pipes", lean=lean):
+                found = self.around(0.6, *(round_mesh(each, 36) for each in [tip, *pipes]))
+                np.testing.assert_allclose(found, 0.0, atol=0.01)
+        for thick in (0.0006, 0.001, 0.002):
+            solid = lambda high, low: round_mesh([(0.0, high), (0.1, high), (0.1, low), (0.0, low)], 36)
+            parts = [round_mesh(tip, 36), solid(1.2, 0.6 + thick), turned(solid(0.6 + thick, 0.6), 3.0),
+                     solid(0.6, 0.0)]
+            with self.subTest("disk", thick=thick):
+                skin = np.repeat([0, 0, 1, 2], [len(part) for part in parts])
+                np.testing.assert_allclose(self.around(0.6, *parts, skin=skin) / rim, 2.0, atol=0.01)
 
     def test_an_edge_at_a_joint_stays_one(self):
         """Where the skin turns there, or its coating ends."""
@@ -639,6 +708,16 @@ class Joints(unittest.TestCase):
                 with self.subTest(name, deep=deep, high=high):
                     self.assert_alike(self.fields(body, round_mesh(part, 36)),
                                       self.fields(round_mesh(nose + one, 36)), average=0.7)
+
+    def test_a_thin_sleeve_that_ends_a_little_before_the_rear(self):
+        """However thin it is and wherever it ends there, the rear edge is a whole one."""
+        rim = 72 * 0.1 * np.sin(np.pi / 36)
+        body = round_mesh(self.NOSE + self.TUBE[2:], 36)
+        for thick, ends in ((0.00001, 0.0), (0.0001, 0.0), (0.0003, 0.0002), (0.0003, 0.0004), (0.0004, 0.0003),
+                            (0.0002, 0.0008), (0.0006, 0.0002)):
+            with self.subTest(thick=thick, ends=ends):
+                ring = [(0.1, 0.3), (0.1 + thick, 0.3), (0.1 + thick, ends), (0.1, ends), (0.1, 0.3)]
+                np.testing.assert_allclose(self.around(0.0, body, round_mesh(ring, 36)) / rim, 1.0, atol=0.02)
 
     def test_a_low_step_beside_a_thin_ring(self):
         """The ring has the outer face at the rear there, and not the tube under it."""
@@ -713,7 +792,8 @@ class Joints(unittest.TestCase):
         below = [(0.0, 0.19), (wide, 0.19), *tube[2:]]
         for step, wall, lean, gap in (
                 (0.0087, 0.0004, 0.0, 0.0), (0.0087, 0.003, 0.0, 0.0), (0.0087, 0.001, 0.0, 0.0002),
-                (0.0074, 0.001, 0.02, 0.0), (0.0074, 0.001, -0.02, 0.0), (0.011, 0.001, 0.0, 0.0)):
+                (0.0074, 0.001, 0.02, 0.0), (0.0074, 0.001, -0.02, 0.0), (0.011, 0.001, 0.0, 0.0),
+                (0.00001, 0.00004, 0.0, 0.0)):
             outer = wide - step / np.cos(np.pi / sides)     # from the middle of an edge to the pipe
             top = [(outer - wall + lean, 0.24), (outer + lean, 0.24)]
             wanted = rim([*top, (outer, end), (outer - wall, end), *tube])

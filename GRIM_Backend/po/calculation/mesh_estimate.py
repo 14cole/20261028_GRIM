@@ -480,7 +480,9 @@ class MeshShape:
         self.area_normals = 0.5 * np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
         self.area = np.linalg.norm(self.area_normals, axis=1)
-        self.normals = self.area_normals / np.maximum(self.area, 1e-300)[:, None]
+        # Of the flat triangles themselves; narrow strips get other ones in ``normals``.
+        self.plane_normals = self.area_normals / np.maximum(self.area, 1e-300)[:, None]
+        self.normals = self.plane_normals.copy()
         # Square meters of that area on the skin; coated outside it, left bare within it, and
         # drawn where there is no skin.
         self.coated_area_drawn = float(self.area.sum())
