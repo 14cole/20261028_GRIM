@@ -552,7 +552,9 @@ class HeldReportTests(unittest.TestCase):
 
         for refusals in ([], [1] * 3, [1] * 100):
             notes, told = [], len(refusals) > 3
-            with self.subTest(refusals=len(refusals)), patch.object(shutil, "rmtree", held):
+            # The tempfile of some Pythons keeps shutil.rmtree under a name of its own.
+            with (self.subTest(refusals=len(refusals)), patch.object(shutil, "rmtree", held),
+                  patch.object(tempfile, "_rmtree", held, create=True)):
                 report.export_powerpoint_report(
                     self.plan, self.output, overwrite=True, temporary_parent=scratch, notes=notes,
                     writer=SimpleNamespace(write=lambda *args, **options: self.write(*args, **options) or ("A remark.",)))
@@ -600,7 +602,8 @@ class ImageExportTests(unittest.TestCase):
                 raise OSError(5, "Input/output error")
             remove(path, *args, **options)
 
-        with patch.object(shutil, "rmtree", fails):
+        # The tempfile of some Pythons keeps shutil.rmtree under a name of its own.
+        with patch.object(shutil, "rmtree", fails), patch.object(tempfile, "_rmtree", fails, create=True):
             self.assertEqual(report.export_report_images(self.plan, self.output), self.output)
         self.assertEqual(len(refused), 1)
         self.check_images()
