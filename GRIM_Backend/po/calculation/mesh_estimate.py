@@ -30,6 +30,7 @@ from GRIM_Backend.po.calculation.look_workers import share, stop_if as _stop_if
 from GRIM_Backend.po.calculation.joints import Joints, in_part_alone, met, with_own_corners
 from GRIM_Backend.po.calculation.small_roundings import Roundings, rungs_of
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
+from ghost_backend.twod.assembly.native import phase as native_phase
 
 SCHEMA = "ghost.assembly.mesh-estimate.v1"
 # One of the keys every GRIM writer keeps, so the assembled vehicle carries it too.
@@ -704,6 +705,25 @@ def _phase_integral(p0, p1, p2):
     return 2.0 * np.exp(1j * base) * np.where(small, series, exact)
 
 
+def _phase_sums(corners, k, weight, cancel_check, order=None, first=None, last=None):
+    """For each wave number, the sum over triangles of ``weight`` times the mean of exp(j*k*path).
+
+    ``corners`` (3, triangle) is the path at their corners, and ``weight`` is (triangle, 1 or
+    frequency, ...). Triangle i counts for the frequencies ``order[first[i]:last[i]]``, or for all.
+    """
+    if order is None:
+        order = np.arange(len(k))
+    if native_phase.available():
+        return native_phase.sums(corners, k, weight, order, first, last, cancel_check)
+    found = np.zeros((len(k), *weight.shape[2:]), complex)
+    for number, column in enumerate(order):
+        _stop_if(cancel_check)
+        on = slice(None) if first is None else np.flatnonzero((first <= number) & (number < last))
+        found[column] = np.tensordot(_phase_integral(*(k[column] * corners[:, on])),
+                                     weight[on, column if weight.shape[1] > 1 else 0], axes=1)
+    return found
+
+
 def _fringe(angle, look):
     """Fringe coefficients (field along, field across the edge) of a metal wedge.
 
@@ -969,13 +989,9 @@ class _Bounces:
         # Phase at the footprint's corners: on the way there, and back to the radar.
         slope = np.einsum("nsj,nj->ns", tubes.steps, look - ray)
         first = tubes.point @ look - tubes.path - slope.sum(axis=1) / 3.0
-        ends = (first, first + slope[:, 0], first + slope[:, 1])
-        for number, column in enumerate(order):
-            _stop_if(cancel_check)
-            on = np.flatnonzero((tubes.first <= number) & (number < tubes.last))
-            phase = _phase_integral(*(k[column] * end[on] for end in ends))
-            field[column] += -1j * k[column] / (2.0 * math.pi) * np.einsum(
-                "nij,n->ij", weight[on, column if impedance is not None else 0], phase)
+        ends = np.stack([first, first + slope[:, 0], first + slope[:, 1]])
+        field += (-0.5j / math.pi * k)[:, None, None] * _phase_sums(
+            ends, k, weight, cancel_check, order, tubes.first, tubes.last)
 
 
 def _roots_within(c0, c1, c2, limit):
@@ -1267,16 +1283,17 @@ class MeshBody:
                         edges.along[at], look, vertical[row], horizontal[row]
                     ) * counted[row, at, None, None])
             edge_path, parts = 2.0 * (edges.middle[seen] @ look), edges.share[seen]
+            scale = -0.5j / math.pi * k
+            if coated is None:
+                field[row, :, :2] = (scale * _phase_sums(path.T, k, weight[:, None], cancel_check))[:, None]
             for column, wavenumber in enumerate(k):
                 _stop_if(cancel_check)
-                returned = weight * _phase_integral(*(wavenumber * path.T))
-                scale = -1j * wavenumber / (2.0 * math.pi)
-                if coated is None:
-                    field[row, column, :2] = scale * np.sum(returned)
-                else:
+                if coated is not None:
                     strength = every[:, column].T
-                    field[row, column] = [scale * np.sum(returned * share) for share in (
-                        coated_skin.facet_return(impedance[skin, column], cosine, *sides))]
+                    returned = weight[:, None] * np.stack(
+                        coated_skin.facet_return(impedance[skin, column], cosine, *sides), axis=1)
+                    field[row, column] = scale[column] * _phase_sums(
+                        path.T, k[column:column + 1], returned[:, None], cancel_check)[0]
                 part = parts @ edges.rungs[:, column] * passed[behind[row, seen], column]
                 some = part != 0.0
                 phase = (np.exp(1j * wavenumber * edge_path[some]) * part[some]
