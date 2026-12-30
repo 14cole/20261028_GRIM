@@ -1,0 +1,17 @@
+model,test,pol,replaced,paired,before_over3,recovered,lost,after_over3
+four,PO,VV,bare,1280,651,178,63,536
+four,PO,VV,increment,1280,651,547,27,131
+four,PO,HH,bare,850,462,167,49,344
+four,PO,HH,increment,850,462,352,29,139
+four,Hybrid,VV,bare,1280,541,14,9,536
+four,Hybrid,VV,increment,1280,541,541,0,0
+four,Hybrid,HH,bare,850,345,6,5,344
+four,Hybrid,HH,increment,850,345,345,0,0
+wing,PO,VV,bare,1108,387,209,148,326
+wing,PO,VV,increment,1108,387,155,157,389
+wing,PO,HH,bare,737,432,144,60,348
+wing,PO,HH,increment,737,432,295,64,201
+wing,Hybrid,VV,bare,1108,328,10,8,326
+wing,Hybrid,VV,increment,1108,328,328,0,0
+wing,Hybrid,HH,bare,737,343,2,7,348
+wing,Hybrid,HH,increment,737,343,343,0,0
