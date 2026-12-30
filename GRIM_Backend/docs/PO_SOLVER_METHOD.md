@@ -66,7 +66,7 @@ less bend each follow each other. They count in full up to a radius of 0.3 wavel
 0.5 on, where physical optics is enough. The radius comes from the turns of all triangle sides around a bend.
 In a rounding of few steps, bends of up to 70 degrees that are edges by themselves are joined the same way.
 Edges are found for wavelengths that lie a factor of `sqrt(2)` apart, and those between share them. A
-frequency gives the same alone as in a run, and nothing jumps where the rule begins or ends.
+frequency gives the same edges alone as in a run, and nothing jumps where the rule begins or ends.
 
 What counts as such a rounding:
 
@@ -161,6 +161,9 @@ solid has them:
   if the two are level within 0.00025 of the body size.
 - Where the other solid covers the face only from farther in on, the edge is that of a step. It does not count
   if the step is lower than 0.1 wavelengths, as in one solid.
+- Two solids can make a small step at a corner together, such as a motor case that stands a little out of the
+  tube. If the step is lower than 0.1 wavelengths and narrower too, its two edges are one between the two outer
+  faces, as in one solid, and each solid has half of it.
 - Solids whose rims have the same corners are told apart by the angles of their triangles: going around a side
   where more than two meet, one leads into a solid, and the next one out of it.
 
@@ -196,10 +199,11 @@ a    = sqrt(A0*A) / |u.N|
 with `u` the direction of travel and `A0` the cross-section at the start, so that a tube
 that spreads carries a weaker field, and `m` the number of foci passed. The mean over the
 footprint is the closed form above. VH and HV, which physical optics gives unequal values,
-are averaged. Pieces are at most 1/40 of the body size, and 1/160 where another surface
-rises from the piece or cuts through it. A tube is split into four, up to three times, while
-its phase bends by more than 2 rad across the footprint or the slope at which it lands
-varies by more than half. The footprint is flat, so on a curved wall its parts lie off the skin,
+are averaged. Pieces are to be at most 1/40 of the body size, and 1/160 where another surface
+rises from the piece or cuts through it. On a body with much skin they are larger, because at most
+about 40,000 are aimed at. A tube is split into four, up to three times, while
+its phase bends by more than 2 rad across the footprint at the highest frequency of the run, or the
+slope at which it lands varies by more than half. The footprint is flat, so on a curved wall its parts lie off the skin,
 on a hollow one behind it. Each part of a tube that has bounced is therefore followed again from halfway
 along its last leg to where it lands itself. Doubling the number of pieces changed strong looks of a winged
 body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
@@ -229,10 +233,10 @@ angle of incidence, less physical optics, and what the exact solution adds to th
 tabulated over wedge angle and look at each frequency. The table is within 0.003 of the exact
 solution for skins that absorb, where a square metal edge returns about 1.
 
-`z` is kept between 1e-4 and 1e4. Only the edge table takes bare metal beside a coating as 1e-6
-and stays 1e-3 rad off the metal's own plane, where even 1e-4 would keep the wave off it. A layer
-has another impedance at other angles, which one number per frequency leaves out, here as in
-GHOST's solvers. Largest error of the average level in VV and HH against GHOST's
+`z` is kept between 1e-4 and 1e4, but exactly 0 ohm is bare metal. Only the edge table takes bare
+metal beside a coating as 1e-6 and stays 1e-3 rad off the metal's own plane, where even 1e-4 would
+keep the wave off it. A layer has another impedance at other angles, which one number per
+frequency leaves out, here as in GHOST's solvers. Largest error of the average level in VV and HH against GHOST's
 `solve_monostatic_rcs_bor` with the same impedance on TYPE 2, at 6 GHz:
 
 | Body | Impedance (ohm) | 0-30 | 30-75 | 75-105 | 105-150 | 150-180 |
@@ -331,7 +335,8 @@ their distance from the circle through them reaches 1/16 wavelength on 5% of the
 facets that the body really has cannot be told apart from that.
 
 Triangles with the whole body behind their plane are never hidden. The others are cut to at
-most 1/80 of the body size, and each piece is lit when the ray from its middle is clear.
+most 1/80 of the body size, or larger where that would be more than 120,000 pieces, and each piece
+is lit when the ray from its middle is clear.
 Beyond 20,000 pieces, near pieces that face alike share a ray, with as many rays as that allows.
 Tracing 15 times more points changed the average level of a winged body by at most 0.13 dB. A rocket with
 four fins, 3.2 m long at 10 GHz, was compared with pieces a quarter as large, all traced, after one bounce:
@@ -366,6 +371,11 @@ sides, as irregular triangles and as straight strips, and, as described under Ro
 
 With the direction of each triangle alone, the rear rim was missing there: the ogive nose at 3 GHz
 read -14.5 / -5.2 dB, and -5.2 / -2.6 dB with GHOST.
+
+Single looks at bounces depend on the mesh more. Of the looks at the example rocket within 40 dB of the
+peak, 3.6 / 8.6 / 8.1% moved by more than 3 dB at 3 / 5 / 10 GHz when every triangle was cut into four,
+and up to 2% when it was turned by 33 degrees, but at most 0.3% with one bounce. Solved together with
+10 GHz, 0.15% of them moved that far at 3 GHz, because the highest frequency sets how finely rays split.
 
 Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
 `8*pi*(a*b)^2/lambda^2` for two plates and `12*pi*a^4/lambda^2` for three. Largest error of
@@ -409,20 +419,27 @@ With `round_body=True` the result is
 F = F_estimate(whole mesh) - F_estimate(round body) + F_BoR(round body)
 ```
 
-`round_body.py` finds that body in the mesh. Lines that the normals of most of the skin meet are
-tried as its axis. One within 0.00005 of the body size of an axis of the mesh is that axis. 29 cuts along the axis, at odd angles so that some pass between the fins, each give
-an outline from one end of the axis to the other. The one whose surface shows the most in the mesh is
-taken: a corner within 0.001 of the body size of it is on the body, and at least 60% of its surface must
-be there. Fins hide only their feet. If other round solids lie outside that outline on the same axis, the
-body is all of them together, as most of the cuts show them. The way along the outline of the topmost one
-goes over to the next one where it meets it from outside, within 0.002 of the body size, and so on to the
-axis. A layer that sticks out by 0.00025 of the body size or more is in the outline, a thinner one stays
-with the estimate. So does a ring that touches none of the others, such as a ring wing on struts, unless it
-goes along more than half of the body or past its ends. Then, or if one of the solids is not inside the
-outline, there is no such body, and the user is told so. For several solids the round body is estimated with
-their own triangles and the same points for the rays, so that what the estimate gets wrong where they touch
-cancels as well. On the finned rocket below, the outline was within 0.03 in of the one that the mesh was
-made from, on a length of 119 in.
+`round_body.py` finds that body in the mesh. Lines that the normals of most of the skin meet are tried as
+its axis. Each triangle counts there with its whole face, so it does not matter how a flat side is cut into
+triangles. One within 0.00005 of the body size of an axis of the mesh is that axis. 29 cuts along the axis,
+at odd angles so that some pass between the fins, each give an outline from one end of the axis to the
+other. The one whose surface shows the most in the mesh is taken, and at least 60% of its surface must be
+there. Each triangle counts with the part of it that lies within 0.001 of the body size of the outline.
+Those that face around the axis, as the sides of fins do, do not count, so a cut along a fin does not turn
+it into a disk. Fins hide only their feet. As their tips and edges pull a bit at the axis, it is then
+fitted once more to the skin in this cut alone. If other round solids lie outside that outline on the same
+axis, the body is all of them together, as most of the cuts show them. The way along the outline of the
+topmost one goes over to the next one where it goes into it, or meets it from outside within 0.002 of the
+body size, and so on to the axis. A layer that sticks out by 0.00025 of the body size or more is in the
+outline, a thinner one stays with the estimate. So does a ring that touches none of the others, such as a
+ring wing on struts, unless it goes along more than half of the body or past its ends. Then, or if one of
+the solids is not inside the outline, there is no such body, and the user is told so. For several solids
+the round body is estimated with their own triangles and the same points for the rays, so that what the
+estimate gets wrong where they touch cancels as well. That holds only if these triangles make up the whole
+outline. If fins are one solid with a part of the body, a mesh of the outline is used, as for a body of one
+solid. A flat strip on the skin goes around only a part of the axis, so it stays with the estimate, however
+low it is. On the finned rocket below, the outline was within 0.03 in of the one that the mesh was made
+from, on a length of 119 in.
 
 The estimate of a round body of one solid is that of a mesh of this outline with as many flat sides around as the
 whole mesh has, with the same coatings and bounces, so that what both leave out or get wrong on the

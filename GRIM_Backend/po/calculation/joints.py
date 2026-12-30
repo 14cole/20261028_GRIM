@@ -33,11 +33,23 @@ def met(points, normals, limit, others, faces, more, cancel_check, apart=None):
     ``apart`` holds the solid of each point and of each triangle, if they must differ.
     """
     ways, found = np.full((2, len(points)), np.inf), np.full((2, len(points)), -1)
+    for point, face, way in _crossings(points, normals, limit, others, more, cancel_check, apart):
+        alike = _dot(normals[point], faces[face])
+        for side, facing in enumerate((alike >= 0.5, alike <= -0.5)):
+            some = np.flatnonzero(facing)
+            some = some[np.lexsort((np.abs(way[some]), point[some]))]
+            some = some[np.diff(point[some], prepend=-1) > 0]
+            ways[side, point[some]], found[side, point[some]] = way[some], face[some]
+    return ways, found
+
+
+def _crossings(points, lines, limit, others, more, cancel_check, apart=None):
+    """The points and the triangles that the line through each meets, and the way there; see ``met``."""
     if not len(points):
-        return ways, found
+        return
     for point, face in others.triangles_near(points, limit + more.max(), cancel_check):
         corner, second, third = np.moveaxis(others.tris[face], 1, 0)
-        one, two, line, offset = second - corner, third - corner, normals[point], points[point] - corner
+        one, two, line, offset = second - corner, third - corner, lines[point], points[point] - corner
         plane = np.cross(one, two)
         slope = -_dot(line, plane)
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -47,13 +59,7 @@ def met(points, normals, limit, others, faces, more, cancel_check, apart=None):
                    & (np.abs(way) <= limit[point] + more[face]))
         if apart is not None:
             hit &= apart[0][point] != apart[1][face]
-        alike = _dot(line, faces[face])
-        for side, facing in enumerate((alike >= 0.5, alike <= -0.5)):
-            some = np.flatnonzero(hit & facing)
-            some = some[np.lexsort((np.abs(way[some]), point[some]))]
-            some = some[np.diff(point[some], prepend=-1) > 0]
-            ways[side, point[some]], found[side, point[some]] = way[some], face[some]
-    return ways, found
+        yield point[hit], face[hit], way[hit]
 
 
 def _sides(corner):
@@ -165,6 +171,9 @@ class _Beyond(NamedTuple):
     turn: np.ndarray            # by how much it turns away there
     share: np.ndarray           # of that edge that belongs to this solid
     height: np.ndarray          # how far it rises over the middle of the edge
+    begins: np.ndarray          # where
+    reach: np.ndarray           # the edge is one where this much, from the first on and before the second,
+                                # is joined; it lies on the far side of a step then
 
 
 def _taken(edges, rows):
@@ -225,8 +234,6 @@ class Joints:
         if not touched.any():
             return edges, none
         # Each of them in short pieces.
-        rest = np.ones(len(edges.length), bool)
-        rest[some[touched]] = False
         rows = np.repeat(some[touched], _CUTS)
         foot, gap, moved = foot[touched].reshape(-1, 2), gap[touched].reshape(-1, 2), moved[touched].reshape(-1, 3)
         into = np.repeat(into[touched], _CUTS, axis=0)
@@ -237,10 +244,20 @@ class Joints:
         for side, skin in enumerate(skins):
             # Such a skin at an angle, as that of a body at the front edge of a swept fin, ends no step.
             foot[(foot[:, side] > 0.0) & ~skin.level, side] = np.inf
+        skins = self._over_steps(short, foot, skins)
         over = foot[:, :, None] <= reach
-        found = [_taken(edges, rest), short._replace(share=short.share * ~over.any(axis=1))]
+        # Where no piece of an edge is near enough for a wavelength, it stays in one piece there, as if this
+        # were the only one.
+        cut = over.any(axis=1).reshape(-1, _CUTS, len(reach)).any(axis=1)
+        whole = edges.share.copy()
+        whole[some[touched]] *= ~cut
+        rest = np.ones(len(whole), bool)
+        rest[some[touched]] = ~cut.all(axis=1)
+        found = [_taken(edges._replace(share=whole), rest),
+                 short._replace(share=short.share * (np.repeat(cut, _CUTS, axis=0) & ~over.any(axis=1)))]
         for side, skin in enumerate(skins):
-            share = short.share * (over[:, side] & ~over[:, 1 - side])
+            share = short.share * (over[:, side] & ~over[:, 1 - side]
+                                   & (skin.reach[:, :1] <= reach) & (skin.reach[:, 1:] > reach))
             kept = np.flatnonzero(skin.edge & share.any(axis=1))
             found.append(self._turned(_taken(short, kept)._replace(share=share[kept]), side,
                                       _Beyond(*(one[kept] for one in skin)), in_doubt))
@@ -260,7 +277,8 @@ class Joints:
         foot, gap = np.full(len(points), np.inf), np.zeros(len(points))
         left, before = np.arange(len(points)), 0.0
         while len(left):
-            far = min(max(2.0 * before, self.level), farthest)
+            # Always the same places, so that a run with other frequencies finds the same.
+            far = max(2.0 * before, self.level)
             on, way = self._covered(points[left] + far * into[left], into[left], normals[left], rise[left], part[left])
             some, gap[left[on]] = left[on], way[on]
             foot[some] = 0.0 if before == 0.0 else self._narrowed(
@@ -268,6 +286,7 @@ class Joints:
             left, before = left[~on], far
             if far >= farthest:
                 break
+        foot[foot > farthest] = np.inf
         return foot.reshape(many), gap.reshape(many)
 
     def _narrowed(self, low, high, gap, some, points, into, normals, rise, part):
@@ -289,13 +308,36 @@ class Joints:
         on = (face >= 0) & (way >= -rise - shape.sag[face] - self.lift)
         way[~on] = 0.0
         # In a closed solid a ray meets skin from behind first. Another solid that lies against that skin
-        # would hide it, but not on every side.
+        # would hide it, but not on every side. The start is right outside of the face: a solid that is flush
+        # with it does not cover it.
+        points = points + self.lift * normals
         for line in (normals, -normals, into, -into):
             left = np.flatnonzero(~on)
-            face, _ = self.occluder.nearest(points[left], line[left], self.occluder.bias, self.cancel_check)
+            face, far = self.occluder.nearest(points[left], line[left], self.occluder.bias, self.cancel_check)
             on[left] = ((face >= 0) & shape.closed[face] & (shape.part[face] != part[left])
                         & (_dot(line[left], shape.normals[face]) > 0.0))
+            some = np.flatnonzero((face >= 0) & ~on[left])
+            left = left[some]
+            on[left] = self._ends_there(points[left] + far[some, None] * line[left], line[left], part[left])
         return on, way
+
+    def _ends_there(self, points, lines, part):
+        """Whether another closed solid ends where these lines meet the first skin, seen from inside.
+
+        Where two solids lie on each other, that skin can be the one of the next solid.
+        """
+        shape, found = self.shape, np.zeros(len(points), bool)
+        crossed = list(_crossings(points, lines, np.full(len(points), self.lift), self.occluder, shape.sag,
+                                  self.cancel_check, (part, shape.part)))
+        if crossed:
+            point, face, way = (np.concatenate(each) for each in zip(*crossed))
+            order = np.lexsort((way, shape.part[face], point))
+            point, face = point[order], face[order]
+            # The first skin of each solid.
+            first = (np.diff(point, prepend=-1) > 0) | (np.diff(shape.part[face], prepend=-1) != 0)
+            inside = first & shape.closed[face] & (_dot(lines[point], shape.normals[face]) > 0.0)
+            found[point[inside]] = True
+        return found
 
     def _beyond(self, edges, side, foot, gap, into):
         """The skin of the other solid that goes on where it covers the face ``side`` of these edges."""
@@ -329,9 +371,65 @@ class Joints:
         # A skin that goes on over the joint as well, such as that of a pipe, only covers it.
         edge[through(begins + self.level * (np.sin(turn)[:, None] * own - np.cos(turn)[:, None] * away),
                      over, np.flatnonzero(edge))[0] >= 0] = False
+        # Nor is it an edge if the other face goes on flush over a thin layer: that one has the edge.
+        some = np.flatnonzero(edge)
+        (_, _), (flush, _) = met(
+            (edges.middle + (gap[:, None] + 4.0 * self.lift) * up)[some], own[some], np.full(len(some), self.lift),
+            self.occluder, shape.normals, shape.sag, self.cancel_check, (part[some], shape.part))
+        edge[some[(flush >= 0) & (np.abs(turn[some]) > self.edge)]] = False
         share = np.where(foot <= self.level + shape.sag[face], 0.5, 1.0)
         return _Beyond(level, edge, face, over, np.where(bent, turn, 0.0), share,
-                       np.maximum(height + _dot(begins - edges.middle, over), 0.0))
+                       np.maximum(height + _dot(begins - edges.middle, over), 0.0),
+                       begins, np.tile([0.0, np.inf], (len(foot), 1)))
+
+    def _over_steps(self, edges, foot, skins):
+        """These skins, with the edges that two solids make together at a step from one to the other.
+
+        Each of the two edges of the step takes the skin that the other one stands on for its own going on.
+        Where both are near, they are one edge between the two outer faces, and each solid has half of it.
+        """
+        from scipy.spatial import cKDTree
+
+        shape = self.shape
+        row, side = np.nonzero(np.stack([skin.level & ~skin.edge for skin in skins], axis=1) & np.isfinite(foot))
+        if not len(row):
+            return skins
+        begins = np.stack([skin.begins for skin in skins], axis=1)[row, side]
+        near = self.level + 2.0 * shape.sag[np.stack([skin.face for skin in skins], axis=1)[row, side]]
+        pairs = cKDTree(begins).query_pairs(0.5 * edges.length[row].max() + 2.0 * near.max(), output_type="ndarray")
+        one, two = np.concatenate([pairs, pairs[:, ::-1]]).T
+        apart, along = begins[one] - begins[two], edges.along[row]
+        beside = _dot(apart, along[two])
+        off = np.linalg.norm(apart - beside[:, None] * along[two], axis=1)
+        beside = np.maximum(np.abs(beside) - 0.5 * edges.length[row[two]], 0.0)
+        fits = ((edges.part[row[one]] != edges.part[row[two]]) & (np.abs(_dot(along[one], along[two])) > 0.95)
+                & (off <= near[one] + near[two]) & (beside <= near[one] + near[two])
+                # Not one whose outer face is covered as well, such as that of a tube inside a thin ring.
+                & (foot[row[two], 1 - side[two]] > foot[row[two], side[two]]))
+        one, two, off = one[fits], two[fits], (off + beside)[fits]
+        order = np.lexsort((off, one))
+        order = order[np.diff(one[order], prepend=-1) > 0]
+        one, two = one[order], two[order]
+        other, face = row[two], 1 - side[two]
+        # The outer face of the other edge, and by how much the skin turns away to it.
+        mine, away = edges.faces[row[one], 1 - side[one]], edges.faces[row[one], side[one]]
+        normal = edges.faces[other, face]
+        away = away - _dot(away, mine)[:, None] * mine
+        away /= np.maximum(np.linalg.norm(away, axis=1), 1e-9)[:, None]
+        turn = np.arctan2(_dot(normal, away), _dot(normal, mine))
+        new = []
+        for number, skin in enumerate(skins):
+            some = np.flatnonzero((side[one] == number) & (turn > self.crease))
+            at, with_ = row[one[some]], other[some]
+            height = np.maximum(_dot(edges.middle[with_] - edges.middle[at], normal[some]), 0.0)
+            values = dict(edge=True, face=edges.face[with_, face[some]], normal=normal[some], turn=turn[some],
+                          share=0.5, height=height,
+                          reach=np.stack([foot[with_, side[two[some]]], foot[with_, face[some]]], axis=1))
+            fields = {name: getattr(skin, name).copy() for name in values}
+            for name, value in values.items():
+                fields[name][at] = value
+            new.append(skin._replace(**fields))
+        return new
 
     def _turned(self, edges, side, skin, in_doubt):
         """These edges between their other face and that skin."""

@@ -14,12 +14,14 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from GRIM_Backend.assembly.calculation import workflow
+from GRIM_Backend.assembly.model import UNIT_SCALE_M
 from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
 from GRIM_Backend.geometry.surface import read_surface_mesh
 from GRIM_Backend.po.calculation import coated_skin, estimate_advice, look_workers, mesh_estimate
 from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
 from GRIM_Backend.po.calculation.ray_view import RayView
 from GRIM_Backend.po.calculation.round_body import RoundBody, solved_fields
+from GRIM_Backend.po.calculation.small_roundings import rungs_of
 from GRIM_Backend.tests import test_assembly_features as shared
 from GRIM_Backend.tests.test_assembly_features import amplitude, box, load, write_stl
 from GRIM_Backend.tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
@@ -574,6 +576,62 @@ class Joints(unittest.TestCase):
         body = round_mesh(self.NOSE + self.TUBE[2:], 36)
         sleeve = turned(round_mesh([(0.1, 0.8), *ring, (0.1, 0.5), (0.1, 0.8)], 36), 3.0)
         self.assert_alike(self.fields(body, sleeve), self.fields(one), average=1.0)
+
+    def test_a_low_step_at_the_rear_corner(self):
+        """It has one edge, as in one solid, and each of the two solids half of it."""
+        nose, body = self.NOSE, round_mesh(self.NOSE + self.TUBE[2:], 36)
+        for deep, high in ((0.0003, 0.008), (0.002, 0.008), (0.004, 0.003), (0.012, 0.004)):
+            low, motor = 0.1 - high, [(0.0, 0.0), (0.1 - high, 0.0), (0.1 - high, -deep), (0.0, -deep)]
+            ring = [(0.1, 0.2), (0.1 + high, 0.2), (0.1 + high, deep), (0.1, deep), (0.1, 0.2)]
+            for name, part, one in (("motor", motor, [(0.1, 0.0), (low, 0.0), *motor[2:]]),
+                                    ("ring", ring, ring[:4] + self.TUBE[2:])):
+                with self.subTest(name, deep=deep, high=high):
+                    self.assert_alike(self.fields(body, round_mesh(part, 36)),
+                                      self.fields(round_mesh(nose + one, 36)), average=0.7)
+
+    def test_a_low_step_beside_a_thin_ring(self):
+        """The ring has the outer face at the rear there, and not the tube under it."""
+        ring = [(0.1, 0.3), (0.101, 0.3), (0.101, 0.0), (0.1, 0.0)]
+        motor = [(0.0, 0.0), (0.09, 0.0), (0.09, -0.008), (0.0, -0.008)]
+        parts = [round_mesh(each, 36) for each in (self.NOSE + self.TUBE[2:], [*ring, ring[0]], motor)]
+        self.assert_alike(self.fields(*parts), self.fields(round_mesh(self.NOSE + ring[:3] + motor[1:], 36)),
+                          average=0.5)
+
+    def test_solids_that_touch_all_around(self):
+        """A ray through two faces in the same place may meet the one of the next solid first."""
+        for name, high, low, flush in (("low ring", 0.002, 0.1, False), ("at a step down", 0.004, 0.094, False),
+                                       ("thin layer at the rear", 0.0003, 0.1, True),
+                                       ("layer at the rear", 0.0006, 0.1, True)):
+            ends = (0.6, 0.0) if flush else (0.8, 0.6)
+            ring = [(0.1, ends[0]), (0.1 + high, ends[0]), (0.1 + high, ends[1]), (0.1, ends[1])]
+            parts = [[*self.NOSE, (0.0, 1.2)], [(0.0, 1.2), (0.1, 1.2), (0.1, 0.8), (0.0, 0.8)],
+                     [(0.0, 0.8), (0.1, 0.8), (0.1, 0.6), (0.0, 0.6)], [(0.0, 0.6), (low, 0.6), (low, 0.0), (0.0, 0.0)],
+                     [*ring, ring[0]]]
+            one = [*self.NOSE, *ring, *([(0.0, 0.0)] if flush else [(low, 0.6), (low, 0.0), (0.0, 0.0)])]
+            if flush:
+                one.remove(ring[3])
+            with self.subTest(name):
+                lengths = []
+                for mesh in (np.concatenate([round_mesh(each, 36) for each in parts]), round_mesh(one, 36)):
+                    edges = MeshBody(MeshShape(mesh), bounces=1).edges_at(self.GHZ)
+                    height = np.round(edges.middle[:, 2] / 0.01)
+                    lengths.append([np.where(height == each, edges.length, 0.0) @ edges.share for each in range(121)])
+                np.testing.assert_allclose(*lengths, atol=0.01)
+
+    def test_other_frequencies_of_the_run_change_nothing(self):
+        """Also where a step is just as high as what counts as one edge."""
+        high = 0.1 * rungs_of(np.array([C0 / 1.5e9]))[0].max()
+        for off in np.linspace(-1e-4, 1e-4, 9):
+            low = 0.1 - (high + off) / np.cos(np.pi / 36)       # from the middle of an edge to the next solid
+            solids = [round_mesh(self.NOSE + [(0.0, 1.2)], 36),
+                      round_mesh([(0.0, 1.2), (low, 1.2), (low, 0.0), (0.0, 0.0)], 36)]
+            body = MeshBody(MeshShape(np.concatenate(solids)), bounces=1)
+            alone = body.fields(self.looks, [1.5])[:, 0]
+            for others in ([0.4], [0.7, 1.1, 6.0]):
+                with self.subTest(off=off, others=others):
+                    at = sorted([1.5, *others])
+                    np.testing.assert_allclose(body.fields(self.looks, at)[:, at.index(1.5)], alone,
+                                               rtol=0.0, atol=1e-9 * np.abs(alone).max())
 
 
 class SmallRoundings(unittest.TestCase):
@@ -1454,6 +1512,12 @@ class EstimateFile(shared.BuildFiles):
         write_stl(self.dir / "box_mm.stl", 1000.0 * box())
         other = self.estimate("mm.grim", "box_mm.stl", units="mm")
         np.testing.assert_allclose(amplitude(load(other["output"])), amplitude(payload), atol=1e-6)
+        # The file keeps the names that the tabs know, whatever a script wrote.
+        for given, kept in (("mm", "millimeters"), (" M", "meters"), ("in", "inches"), ("inch", "inches"),
+                            ("ft", "feet"), ("feet", "feet")):
+            made = self.estimate("units.grim", units=given)
+            self.assertEqual(mesh_estimate.mesh_estimate_record(load(made["output"]))["mesh_units"], kept)
+            self.assertIn(kept, UNIT_SCALE_M)
 
     def test_the_number_of_bounces(self):
         """All are followed unless a number is chosen, and the file says which it was."""
@@ -1523,6 +1587,23 @@ class EstimateFile(shared.BuildFiles):
         z = (120.0 + 150.0j) / coated_skin.ETA0
         np.testing.assert_allclose(
             amplitude(payload)[[0, 3], 0, 0, :2] / bare[[0, 3], 0, 0, :2], (1 - z) / (1 + z), atol=0.08)
+        # Exactly 0 ohm is metal, along the skin as well, and at some frequencies alone too.
+        looks = dict(azimuths_deg=[0.0, 30.0, 89.9, 90.0], elevations_deg=[0.0, 0.01, 40.0])
+        (self.dir / "zero.csv").write_text(
+            "Frequency (GHz),Resistance (ohm),Reactance (ohm)\n2,0,0\n3,0,0\n4,140,160\n")
+        found = [amplitude(load(self.estimate("zero.grim", frequencies_ghz=[2.0, 3.0, 4.0], coating=file, **looks)[
+            "output"])) for file in (None, self.dir / "zero.csv")]
+        np.testing.assert_allclose(found[0][:, :, :2], found[1][:, :, :2], atol=1e-12)
+        self.assertGreater(np.abs(found[0] - found[1])[:, :, 2].max(), 0.1)
+        # Many frequencies are computed in parts, which changes nothing and takes less memory.
+        many, seen = dict(coating=table, frequencies_ghz=np.linspace(2.0, 4.0, 7), elevations_deg=[0.0, 40.0]), []
+        whole = amplitude(load(self.estimate("many.grim", **many)["output"]))
+        with mock.patch.object(mesh_estimate, "_FREQUENCIES_AT_ONCE", 3), mock.patch.object(
+                coated_skin, "CoatedEdges", side_effect=coated_skin.CoatedEdges) as tables:
+            parts = self.estimate("many.grim", progress_callback=lambda done, *_: seen.append(done), **many)
+        self.assertEqual([call.args[1].shape for call in tables.call_args_list], [(2, 3), (2, 3), (2, 1)])
+        np.testing.assert_allclose(amplitude(load(parts["output"])), whole, atol=1e-12)
+        self.assertEqual(seen, sorted(seen))
         plan = self.plan(made["output"])
         self.assertIn(words + ". The vehicle is an estimate too.", " ".join(plan.validation_warnings))
         for frequencies, text in (([1.0, 3.0], "covers 2 to 4 GHz. The estimate needs 1 to 3 GHz"),
