@@ -1,9 +1,10 @@
-"""strips_random.py CHECKOUT SEED COUNT [GHZ=1,3] [coated] [show]
+"""strips_random.py CHECKOUT SEED COUNT [GHZ=1,3] [coated] [show] [ONLY=NUMBER,...]
 
 Random vehicles whose parts are solids of their own: a tube with a nose, one straight wing from tip to tip through it, at any height and not always in
 the middle, and up to three pods on, under or around the wing's edges. The wing's front edge is round, its rear edge round or square, and all its
 strips go from tip to tip. The answer is the same vehicle with 90 corners along each strip, so that every short piece of an edge is judged by itself.
 Printed: levels within 30 dB of the peak that are more than 3 dB apart, how much of the edges counts, and the worst vehicles. PO without bounces.
+ONLY: just these vehicles, with their sizes and each level that is more than 3 dB apart.
 """
 import os, sys, time
 tree = os.path.abspath(sys.argv[1]); sys.path[:0] = [tree, tree + '/tools/GHOST']
@@ -51,6 +52,7 @@ for number in range(int(sys.argv[3])):
     for _ in range(rng.integers(0, 4)):
         y, w, x, l = rng.uniform(low + .05, high - .05), rng.uniform(.01, .06), rng.uniform(-.5, 1.) * chord, rng.uniform(.05, .3); h = rng.uniform(.01, .06)
         z = {0: 0., 1: -(r + h), 2: r + h}[int(rng.integers(0, 3))]; others.append(extruded(np.array([(x, z - h), (x + l, z - h), (x + l, z + h), (x, z + h)]), [y - w / 2, y + w / 2]))
+    if 'ONLY' in given and str(number) not in given['ONLY'].split(','): continue
     line = line + [0., height]; others[1:] = [t + [0, 0, height] for t in others[1:]]
     fields, strength = [], []
     for rows in ([low, high], np.linspace(low, high, 91)):
@@ -60,6 +62,10 @@ for number in range(int(sys.argv[3])):
         looks = np.concatenate([np.stack([-np.cos(az) * np.cos(q), np.sin(az) * np.cos(q), np.full(len(az), np.sin(q))], 1) for q in np.radians([0., 15.])]) @ frame
         found = b.fields(looks, GHZ, workers=1, **coat); fields.append(np.stack([tab_levels(found[:, k], looks) for k in range(len(GHZ))], 1))
     one, two = fields; seen = np.maximum(one, two) > np.maximum(one, two).max(0) - 30; apart = np.where(seen, np.abs(one - two), 0)
+    if 'ONLY' in given:
+        print(f'number {number}: span {1e3 * span:.0f}, chord {1e3 * chord:.0f}, {1e3 * thick:.1f} thick, front {1e3 * deep:.1f} deep in {steps} steps, rear {"square" if square else "round"}, {1e3 * height:.0f} above the axis, {1e3 * shift:.0f} to the side, tube {2e3 * radius:.0f} across (mm)')
+        for o in others[1:]: print('   pod from', *(f'{1e3 * x:.1f}' for x in o.min((0, 1)) - [0, 0, height]), 'to', *(f'{1e3 * x:.1f}' for x in o.max((0, 1)) - [0, 0, height]))
+        for i, k, p in zip(*np.nonzero(apart > 3)): print(f'   {("VV", "HH")[p]} {GHZ[k]:g} GHz, elevation {15 * (i // len(az))}, {np.degrees(az[i % len(az)]):.0f} off the nose: {one[i, k, p]:.1f} and {two[i, k, p]:.1f} dBsm, the peak {np.maximum(one, two)[:, k, p].max():.1f}')
     total[0] += (apart > 3).sum(0); total[1] += seen.sum(0); worst.append((apart.max(), number, (apart > 3).sum(), strength[0], strength[1], len(others) - 1, shift / span))
 worst.sort(key=lambda x: -x[0])
 print(f'{os.path.basename(tree)}, seed {sys.argv[2]}, {len(worst)} vehicles{", coated" if "coated" in sys.argv else ""}: levels over 3 dB apart ' + ', '.join(f'{p} {g:g} GHz {total[0][i][k]} of {total[1][i][k]}' for i, g in enumerate(GHZ) for k, p in enumerate(('VV', 'HH'))) + f'; {time.time() - begun:.0f} s')
