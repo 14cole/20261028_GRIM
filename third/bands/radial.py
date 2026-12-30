@@ -37,9 +37,9 @@ def sphere(x,layers=(),order=32):
             r=s
         return (b*u-a*v)/((b-1j*d)*u-(a-1j*c)*v)
     return A*.5j/x*np.sum((-1.)**ell*(2*ell+1)*(scatter(True)-scatter(False)))
-def shell(delta=0.,loss=False,split=False):
+def shell(delta=0.,loss=False,split=False,outer_mu=2.):
     e=4-(.04j if loss else 0)
-    return ([(.7,e,1.)] if split else [])+[(.8,e,1.),(1.,.5*e+delta,2.)]
+    return ([(.7,e,1.)] if split else [])+[(.8,e,1.),(1.,e/outer_mu+delta,outer_mu)]
 def weakest():
     return min([round(1.+.02*i,2) for i in range(201)],key=lambda x:abs(sphere(x,shell())))
 def check():

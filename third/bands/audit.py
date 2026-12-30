@@ -24,7 +24,7 @@ def read():
 def truth(j):
     if j['family'] == 'part':
         return None, None, None
-    layers = () if j['family']=='band' else shell(j['delta'],j.get('loss',False),j.get('split',False))
+    layers = () if j['family']=='band' else shell(j['delta'],j.get('loss',False),j.get('split',False),j.get('outer_mu',2.))
     x = j['x']
     ref = sphere(x,layers,32)
     low = sphere(x,layers,20)

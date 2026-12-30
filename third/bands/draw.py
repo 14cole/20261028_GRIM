@@ -5,12 +5,12 @@ def arc(start,stop,n,r=1.):
     z=np.c_[np.sin(theta),np.cos(theta)]*r
     z[abs(z)<1e-15]=0.
     return z
-def drawing(family='band',nodes=8,delta=0.,n=1,facets=1,unit='meters',swap=False,same=False,loss=False,split=False,**unused):
+def drawing(family='band',nodes=8,delta=0.,n=1,facets=1,unit='meters',swap=False,same=False,loss=False,split=False,outer_mu=2.,**unused):
     segments=[]
     def add(t,p,a=0,b=0):
         segments.append((t,a,b,np.array(p)*A/(.0254 if unit=='inches' else 1.)))
     if family=='rank':
-        layers=shell(delta,loss,split);mats=[item[1:] for item in layers]
+        layers=shell(delta,loss,split,outer_mu);mats=[item[1:] for item in layers]
         count=28*facets
         for index,(r,*_) in enumerate(layers,1):
             if r==1.:add(3,arc(0,180,count,r),index)
