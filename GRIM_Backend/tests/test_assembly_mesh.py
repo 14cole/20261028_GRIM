@@ -1,4 +1,5 @@
 """The estimate of a body from its mesh, and Assembly with that mesh."""
+import itertools
 import multiprocessing
 from multiprocessing.context import SpawnProcess
 import os
@@ -839,6 +840,61 @@ class EstimateBounces(unittest.TestCase):
         self.assertAlmostEqual(abs(vv) / peak, 1.0, delta=0.01)
         self.assertLess(abs(vh), 0.01 * peak)
         self.assertLess(np.abs(MeshBody(shape, bounces=2).fields(look, [6.0])).max(), 0.01 * peak)
+
+    def test_two_fins_with_shallow_bevels(self):
+        """Flat faces reflect as flat ones, also where they meet at 6.8 degrees."""
+        fin = prism(np.array([(0, 0), (0.003, 0.025), (0.003, 0.275), (0, 0.3),
+                              (-0.003, 0.275), (-0.003, 0.025)]), 0.1, 0.4)
+        shape = MeshShape(np.concatenate([fin, fin[:, :, [1, 0, 2]]]))
+        self.assertEqual((shape.part_count, shape.open_part_count, shape.inward_open_parts), (2, 0, 0))
+        np.testing.assert_allclose(shape.bounce_normals, np.repeat(shape.normals[:, None], 3, 1), atol=1e-12)
+        # The double reflection in closed form: each face mirrors the wave, and physical optics gives
+        # what the part of the other fin that it lights returns.
+        exact = np.array([[-0.0063 + 0.0036j, -0.1092 - 0.0573j, -0.1882 - 0.0504j],
+                          [0.0064 - 0.0036j, 0.1097 + 0.0577j, 0.1884 + 0.0508j]]).T
+        azimuth, elevation = np.radians([15.0, 30.0, 45.0]), np.radians(15.0)
+        looks = np.stack([np.cos(elevation) * np.cos(azimuth), np.cos(elevation) * np.sin(azimuth),
+                          np.full(3, np.sin(elevation))], axis=1)
+        twice, once = (MeshBody(shape, bounces=count).fields(looks, [5.0])[:, 0, :2] for count in (2, 1))
+        np.testing.assert_allclose(twice - once, exact, atol=0.003)
+
+    def test_flat_faces_beside_shallow_creases_stay_flat_for_rays(self):
+        """Hexagonal fins with narrow and wide bevels, sharp in front or with a small rounding."""
+        turn = np.linspace(-np.pi / 2, np.pi / 2, 9)
+        for bevel, wide, radius in itertools.product((1.5, 3.0, 7.0), (0.03, 0.1), (0.0, 0.001)):
+            half = radius + wide * np.tan(np.radians(bevel))
+            front = np.stack([radius * np.sin(turn), -radius * np.cos(turn)], 1) if radius else [(0.0, 0.0)]
+            rear = [(radius, 0.3), (-radius, 0.3)] if radius else [(0.0, 0.3)]
+            fin = prism(np.array([*front, (half, wide), (half, 0.3 - wide), *rear,
+                                  (-half, 0.3 - wide), (-half, wide)]), 0.1, 0.4)
+            for mesh in (fin, in_four(in_four(fin))):
+                with self.subTest(bevel=bevel, wide=wide, radius=radius, triangles=len(mesh)):
+                    shape = MeshShape(mesh)
+                    faces = np.abs(shape.normals[:, 1]) > 0.99
+                    if radius:
+                        faces &= shape.triangles[:, :, 2].min(axis=1) > 1e-6
+                    self.assertGreaterEqual(faces.sum(), 6)
+                    lean = np.einsum("nci,ni->nc", shape.bounce_normals[faces], shape.normals[faces])
+                    self.assertLess(np.degrees(np.arccos(np.minimum(lean, 1.0))).max(), 0.1)
+
+    def test_a_curved_skin_stays_smooth_for_rays(self):
+        bend = np.linspace(0.0, 1.0, 14)
+        nose = [(0.1 * (1.0 - (1.0 - along) ** 2), 1.0 - 0.4 * along) for along in bend]
+        ball = [(0.2 * np.sin(angle), 0.2 * np.cos(angle)) for angle in np.linspace(0.0, np.pi, 20)]
+        for name, line in (("rocket", [*nose, (0.1, 0), (0, 0)]), ("ball", ball)):
+            with self.subTest(name):
+                shape = MeshShape(round_mesh(line, 36))
+                np.testing.assert_array_equal(shape.bounce_normals, shape.corner_normals)
+        # A cone on a tube is round, but the two do not run into each other.
+        shape = MeshShape(round_mesh([(0, 1), (0.05, 0.52), (0.05, 0), (0, 0)], 48))
+        cone = shape.triangles[:, :, 2].min(axis=1) > 0.5
+        foot = np.isclose(shape.triangles[cone][:, :, 2], 0.52)
+        self.assertEqual(foot.sum(), 96)
+        x, y, up = np.moveaxis(shape.bounce_normals[cone], 2, 0)
+        np.testing.assert_allclose(up[foot], 0.05 / np.hypot(0.05, 0.48), atol=0.002)
+        place = np.arctan2(shape.triangles[cone][:, :, 1], shape.triangles[cone][:, :, 0])
+        apart = np.angle(np.exp(1j * (np.arctan2(y, x) - place)))[foot]
+        self.assertLess(np.degrees(np.abs(apart)).max(), 1.5)
 
     def test_round_corners_against_exact_solutions(self):
         """VV and HH that solve_monostatic_rcs_bor gives for these bare metal bodies."""
