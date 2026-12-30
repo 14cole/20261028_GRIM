@@ -1,4 +1,5 @@
-"""box_on_ledge.py CHECKOUT [GHZ=3] [FLARE=20] [LEDGE=2]: the two solids of flare_levels.py through the whole run of the tab, with and without "Solve the round body with GHOST", against GHOST's exact solution of the outline."""
+"""box_on_ledge.py CHECKOUT [GHZ=3] [FLARE=20] [LEDGE=2] | CONE=45 [GAP=1.8]: two solids through the whole run of the tab, with and without "Solve the round body with GHOST", against GHOST's exact solution of the outline.
+Either the tube and the flare of flare_levels.py, or the tube and the nose cone of cone_with_gap.py with GAP mm between them; there the exact solution is that of the body without the gap."""
 import os, sys, tempfile, pathlib, struct, warnings; warnings.simplefilter('ignore')
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
@@ -16,6 +17,10 @@ def turned(line, n=72):
 start = .1 - mm * 1e-3; k = np.tan(np.radians(lean)); nose = [(.1 * np.cos(s) if s < 1.57 else 0., .4 * np.sin(s)) for s in np.linspace(0, np.pi / 2, 13)]
 rear, tube = [(0., -1.6), (start + .2 * k, -1.6), (start, -1.4)], [(.1, -1.4), *nose]
 line = np.array([*rear, *(tube if mm else tube[1:])]); two = np.concatenate([turned([*rear, (0., -1.4)]), turned([(0., -1.4), *tube])])
+what = f'flare {lean:g}, ledge {mm:g} mm'
+if 'CONE' in opt:
+    cone, gap = float(opt['CONE']), float(opt.get('GAP', 1.8)); top = 2. - .1 / np.tan(np.radians(cone)); line = np.array([(0., 0.), (.1, 0.), (.1, top), (0., 2.)]); what = f'nose cone {cone:g}, gap {gap:g} mm'
+    two = np.concatenate([turned([(0., 0.), (.1, 0.), (.1, top), (0., top)]), turned([(0., top), (.1, top), (0., 2.)]) + [0., 0., gap * 1e-3]])
 # In the tab's frame the axis lies along x, the nose at +x: azimuth 0 looks at the nose.
 two = two[:, :, [2, 0, 1]]
 AZ = np.arange(0., 180.1, 1.); a = np.radians(AZ); looks = np.stack([np.sin(a), np.zeros(len(a)), np.cos(a)], axis=1)
@@ -34,4 +39,4 @@ with tempfile.TemporaryDirectory() as folder:
         say = []
         for c, name in enumerate(('VV', 'HH')):
             e = exact[:, c]; strong = e > e.max() - 40; d = np.abs(got[:, c] - e)[strong]; say.append(f'{name} within 3 dB {100 * (d <= 3).mean():.0f}%, most {d.max():.1f} dB')
-        print(f"{tree.split('/')[-1]}, {ghz:g} GHz, flare {lean:g}, ledge {mm:g} mm, check box {'on ' if box else 'off'}: {'; '.join(say)}; warnings {r['warnings']}", flush=True)
+        print(f"{tree.split('/')[-1]}, {ghz:g} GHz, {what}, check box {'on ' if box else 'off'}: {'; '.join(say)}; warnings {r['warnings']}", flush=True)

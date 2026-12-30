@@ -172,7 +172,7 @@ Within 30 dB of the peak 0.6% of all levels are more than 3 dB off. Rays twice a
 
 ## The seventh review, R1 to R6 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8218331683), on 41aabfea, the PO Solver now in `main`)
 
-**[UPD-261](../../../reviews/UPD-261/README.md) and [262](../../../reviews/UPD-262/README.md) hold. R2 and R3 are right, but matter little.** While checking R2 I found **a fault of `main` that matters more**: a flare drawn as a solid of its own that begins a little inside the tube's rear edge. It is a gap in UPD-235's rule for joints. Codex hadn't seen it, and my review of UPD-235 missed it.
+**[UPD-261](../../../reviews/UPD-261/README.md) and [262](../../../reviews/UPD-262/README.md) hold. R2 and R3 are right, but matter little.** While checking R2 I found **two faults of `main` that matter more**: a flare drawn as a solid of its own that begins a little inside the tube's rear edge gets an edge that isn't one, and a steep nose cone drawn as a solid of its own loses its edge if there is a small gap at the joint. Both are gaps in UPD-235's rule for joints. Codex hadn't seen them, and my review of UPD-235 missed them.
 
 | | Finding | Judgment |
 |---|---|---|
@@ -216,9 +216,34 @@ So the one solid is the one that is right, and in 13 of 16 sectors it is nearer 
 
 **Until this is corrected:** start the flare flush with the tube's edge, or draw both as one solid, or check "Solve the round body with GHOST", which is then right within 0.1 dB for this body ([`box_on_ledge.py`](../../../reviews/UPD-261/box_on_ledge.py)). Nose cones of 20 and 40 degrees with such a ledge at their base are right in `main` too.
 
-### Half an edge at a flat corner
+### Steep corners at a joint: half an edge, or none
 
-Where flat skin turns outward by 32 to 60 degrees right at the joint of two solids, as at the foot of a pyramid nose on a square body, `main` counts only half of that edge ([`angle_at_joint.py`](../../../reviews/UPD-261/angle_at_joint.py), [`play_at_corner.py`](../../../reviews/UPD-261/play_at_corner.py)). The check whether the other face goes on flush takes skin that turns away by up to 60 degrees for flush. That is UPD-235's rule too. In dB it is small: of 5,716 levels of two such bodies one is 3.6 dB off and all others at most 1.8 dB. Round bodies keep their whole edge, because the two halves are put together again.
+Where the outside turns by 32 to 59 degrees right at the joint of two solids, `main` can lose part of the edge or all of it. The check whether the other face goes on flush takes skin that turns away by up to 60 degrees for flush. That is UPD-235's rule too.
+
+**A nose cone of 32 to 59 degrees per side, drawn as a solid of its own with a gap in front of the tube.** On a rocket 2 m long and 0.2 m across ([`cone_gaps.py`](../../../reviews/UPD-261/cone_gaps.py)):
+
+| Mesh | Touching | Gap up to 1.1 mm | 1.3 mm | 1.5 mm | 1.7 to 2 mm |
+|---|---|---|---|---|---|
+| 24 or 36 sides | right | right | right | right | right |
+| 48 sides | right | right | right | right | no edge |
+| 72 or 120 sides | right | right | no edge | no edge | no edge |
+| 180 sides | right | right up to 0.9 mm | no edge | no edge | no edge |
+| A cone with a flat front, drawn in one row of triangles | right | half the edge | half | half | half |
+
+2 mm, a 1,000th of the length, is the largest gap that counts as closed. Beyond it both rims count, as they should.
+
+In dB with a gap of 1.8 mm (cones of 34, 45 and 58 degrees, 72 sides, PO alone, 1 and 3 GHz, VV and HH, elevation 0), against one solid with the same outside ([`cone_with_gap.py`](../../../reviews/UPD-261/cone_with_gap.py)). Levels more than 3 dB apart, and the largest difference, by depth below the peak:
+
+| | 0 to 10 dB | 10 to 20 dB | 20 to 30 dB | 30 to 40 dB |
+|---|---|---|---|---|
+| `main` | 0 of 109, 0.2 dB | 0 of 815, 2.5 dB | 66 of 1,905, 15.6 dB | 108 of 1,268, **26.7 dB** |
+| Trial | 0, 0.0 dB | 0, 0.1 dB | 0, 2.3 dB | 2, 7.4 dB |
+
+**Random round bodies** of two or three solids, cut straight or at a slant ([`slanted_rings.py`](../../../reviews/UPD-261/slanted_rings.py), seeds 1 and 2): where the outside turns by more than 31 degrees, `main` loses more than a tenth of the edge at 33 of 52 joints with a gap or a small sideways offset, and at none of the 31 that touch. In the trial 2 of the 52 differ, both because the one solid itself leaves out a part.
+
+**Flat skin**, as at the foot of a pyramid nose on a square body: half the edge, also where the solids touch ([`angle_at_joint.py`](../../../reviews/UPD-261/angle_at_joint.py), [`play_at_corner.py`](../../../reviews/UPD-261/play_at_corner.py)). In dB that is small: of 5,716 levels of two such bodies one is 3.6 dB off and all others at most 1.8 dB.
+
+**Until this is corrected:** let the solids touch, or draw them as one, or check "Solve the round body with GHOST". For the cone of 45 degrees with a gap of 1.8 mm the result is then within 2.1 dB of the exact solution without the gap, at every look within 40 dB of the peak ([`box_on_ledge.py`](../../../reviews/UPD-261/box_on_ledge.py)).
 
 ### Very thin parts (R2)
 
@@ -236,7 +261,7 @@ This is the weakness that [UPD-261's page](../../../reviews/UPD-261/README.md#wh
 [`joints_trial.diff`](joints_trial.diff) changes `joints.py` only. It holds Codex's four changes for thin parts, and:
 
 1. If no skin is found behind a ledge in the usual direction, a second look along the ledge finds skin that leans over it.
-2. Flush is only what faces the same way within 30 degrees.
+2. Flush is only what faces the same way within 30 degrees. This one line alone corrects the steep corners.
 3. Across a step an edge pairs only with one that turns the skin, not with the inner edge of a thin ring.
 4. An edge counts half only if another solid has the other half. If none has any, it counts whole, and if one has it all, not at all.
 5. No edge is made with skin that a solid covers as well.
@@ -244,6 +269,8 @@ This is the weakness that [UPD-261's page](../../../reviews/UPD-261/README.md#wh
 | Check | `main` | Trial |
 |---|---|---|
 | Random stacks of flat-sided solids, sides of joints that differ from the one solid ([`stacked_prisms.py`](../../../reviews/UPD-261/stacked_prisms.py), seeds 1 to 3) | 28 of 553 | 0 |
+| The same with joints cut at a slant of up to 60 degrees ([`slanted_joints.py`](../../../reviews/UPD-261/slanted_joints.py), seeds 1 and 2) | 15 of 692 | 0 |
+| Random round bodies, stretches of rings at joints ([`slanted_rings.py`](../../../reviews/UPD-261/slanted_rings.py), seeds 1 and 2) | 33 of 185 | 2 |
 | Random ledges under skin that leans over them by 15 to 51 degrees ([`ledges_random.py`](../../../reviews/UPD-261/ledges_random.py), seeds 1 and 2) | 43 of 78 | 6 |
 | Random rockets with steps and rings, other edges than the one solid ([`edges_random.py`](../../../reviews/UPD-235/edges_random.py), seeds 21 and 22) | 26 of 599 | 17 |
 | Thin shelves beside a rim ([`joint_search.py`](scripts/joint_search.py) with `thin`, seeds 5 and 7) | 69 of 400 | 0 |
