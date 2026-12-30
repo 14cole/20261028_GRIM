@@ -1458,9 +1458,20 @@ class PanelGuidance(BuildFiles):
                 self.wait()
                 self.assertEqual(entered(), ["90", "0, 60"] if kept else ["", ""])
                 self.assertEqual(asked.called, not kept)
-        # Solved from another mesh, the turn does not hold for it.
-        self.assertTrue(panel.use_solved_body(solved := again))
+        # Solved again for other looks, it keeps the ones that it still has.
+        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
+            self.assertTrue(panel.use_solved_body(solved))
         enter()
+        panel.study_fields["study_frequencies_ghz"].setText("3")
+        Path(solved["response"]).unlink()
+        self.assertTrue(panel.use_solved_body(self.solved("pod", frequencies_ghz=(4.0,))))
+        self.wait()
+        self.assertEqual([*entered(), panel.study_fields["study_frequencies_ghz"].text()], ["90", "0, 60", ""])
+        from GRIM_Backend.assembly.model import holds_samples
+        for text, held in (("0, 60", True), ("-60, 0, 390", True), ("0:330:30", True), ("45", False), ("", True), ("x", False)):
+            self.assertEqual(holds_samples(solved["response"], "azimuths", text), held, text)
+        self.assertFalse(holds_samples(self.dir / "gone.grim", "azimuths", "0"))
+        # Solved from another mesh, the turn does not hold for it.
         self.pick(panel.surface_picker, self.dir / "box.stl")
         self.assertTrue(panel.use_solved_body(solved))
         self.wait()
