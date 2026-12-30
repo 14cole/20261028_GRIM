@@ -61,6 +61,19 @@
       "vector_dispatch": "SSE2 baseline"
     },
     {
+      "path": "ghost_backend/twod/assembly/native/ghost_phase.dll",
+      "bytes": 35840,
+      "coff_timestamp": 0,
+      "sha256": "51da60389d6b4d1216fba01a91d1174d6b2dbeb80ef813a158eb8e991fd2c563",
+      "source": "ghost_backend/twod/assembly/native/phase.c",
+      "source_sha256": "12fea84976cebefc7e1cbcf85f53c1c4be797bcda7a66f907be24b2c4c1bf047",
+      "required_exports": [
+        "ghost_phase_sums"
+      ],
+      "compiler": "Zig 0.13.0 cc -target x86_64-windows-gnu -march=x86_64",
+      "vector_dispatch": "SSE2 baseline"
+    },
+    {
       "path": "ghost_backend/twod/assembly/native/ghost_fmm_passes.dll",
       "bytes": 55808,
       "coff_timestamp": 0,

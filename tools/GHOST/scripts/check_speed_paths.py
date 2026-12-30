@@ -31,9 +31,10 @@ def checks():
     rows.append(('BoR near kernels', not missing,
                  'native' if not missing else 'NumPy fallback for ' + ', '.join(missing)))
 
-    from ghost_backend.twod.assembly.native import far, near, rays, table
+    from ghost_backend.twod.assembly.native import far, near, phase, rays, table
     for label, library in (('2D table library', table.library()), ('2D far library', far.library()),
-                           ('2D near library', near._dll()), ('Ray library', rays._dll())):
+                           ('2D near library', near._dll()), ('Ray library', rays._dll()),
+                           ('Phase library', phase._dll())):
         rows.append((label, library is not None,
                      'loaded' if library is not None else 'not loadable here (NumPy fallback)'))
     from ghost_backend.fmm.assembly import unavailable
