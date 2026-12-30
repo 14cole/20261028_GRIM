@@ -29,6 +29,7 @@ VIEWS = {
     'Off Angle': ['Heatmap', 'Frequency curves', 'TE/TM comparison', 'Bandwidth', 'Band coverage', 'Tolerance envelope', 'At selected frequency', 'Power balance'],
 }
 MAP_VIEWS = ('Heatmap', 'TE/TM comparison', 'Coating error map')  # views with a color scale
+WORST_HEADERS = ('Worst nominal (dB)', 'Worst analyzed (dB)', 'Worst lower (dB)')  # by bound
 NOMINAL_VIEWS = ('Power balance', 'Resistance', 'Reactance')  # views that ignore the bound choice
 PALETTE = ['#479de0', '#eaa33e', '#49b88a', '#c278c9', '#e07070', '#a5a84d', '#9994ed']
 
@@ -252,7 +253,7 @@ class SweepResultsPanel(QWidget):
         blocker = QSignalBlocker(self.bound)
         for index in range(1, 4): self.bound.model().item(index).setEnabled(choices[index])
         if self.bound.currentIndex() and not choices[self.bound.currentIndex()]: self.bound.setCurrentIndex(0)
-        self.bound.setVisible(available)
+        self.bound.setVisible(available and view != 'Tolerance envelope')  # that view shows them all
         del blocker
         index = self.view.findText('Tolerance envelope')
         if index >= 0:
@@ -264,7 +265,8 @@ class SweepResultsPanel(QWidget):
         return upper - lower if index == 3 else (nominal, upper, lower)[index]
 
     def comparison_index(self):
-        index = self.bound.currentIndex()
+        """The curves behind the comparison table and its CSV: beside the envelope, the worst analyzed ones."""
+        index = 1 if self.view.currentText() == 'Tolerance envelope' else self.bound.currentIndex()
         return index if index in (1, 2) and self.has_bounds(self.reflection_key(), bound=index) else 0
 
     def performance(self):
@@ -303,6 +305,8 @@ class SweepResultsPanel(QWidget):
         blocker = QSignalBlocker(self.table)
         self.table.setSortingEnabled(False)
         self.table.setRowCount(len(metrics))
+        bounded = any(self.has_bounds(self.reflection_key(), bound=index) for index in (1, 2))
+        self.table.horizontalHeaderItem(4).setText(WORST_HEADERS[self.comparison_index()] if bounded else 'Worst (dB)')
         chosen = self.bounded() if self.comparison_index() else self.result
         nominal, lower, upper = self.grids(self.reflection_key(), result=chosen)
         grid = (nominal, upper, lower)[self.comparison_index()]
@@ -448,7 +452,7 @@ class SweepResultsPanel(QWidget):
         for control in (self.frequency_label, self.frequency):
             control.setVisible(view in ('Heatmap', 'At selected frequency', 'TE/TM comparison'))
         self.polarization.setEnabled(not coating and view != 'TE/TM comparison')
-        self.bound.setEnabled(has_bounds and not coating and view not in (*NOMINAL_VIEWS, 'Tolerance envelope'))
+        self.bound.setEnabled(has_bounds and not coating and view not in NOMINAL_VIEWS)
         self.sync_actions()
         context = self.coating_context if coating else self.result.context if self.result else ''
         self.show_notice()

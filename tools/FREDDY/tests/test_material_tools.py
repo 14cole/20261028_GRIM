@@ -402,6 +402,29 @@ class SParameterFiles(unittest.TestCase):
         self.check(self.write('v2.s2p', '[Version] 2.0\n# GHz S RI R 50\n[Number of Ports] 2\n'
                               f'[Two-Port Data Order] 12_21\n[Network Data]\n{rows}\n[End]\n'))
 
+    def test_a_damaged_touchstone_file_is_refused(self):
+        rows = self.rows(('s11', 's21', 's12', 's22'), 'RI')
+        half = ' '.join(rows[1].split()[:5])  # as long as a row of noise data
+        noise = f'{F[0]} 2 0.3 40 0.5'
+        version_1 = '# GHz S RI R 50\n'
+        header = f'[Version] 2.0\n{version_1}[Number of Ports] 2\n[Number of Frequencies] {{}}\n[Network Data]\n'
+        version_2 = header.format(len(F))
+        for name, lines in (('v1', [version_1, *rows, noise, noise]),
+                            ('v2', [version_2, *rows, '[Noise Data]', noise, '[End]'])):
+            self.check(self.write(f'{name}.s2p', '\n'.join(lines)))
+        names = f'line 4 names {len(F)} frequencies, but the file holds {{}}\\.'
+        for name, lines, message in (
+                ('v1 row cut', [version_1, *rows[:2], half, *rows[2:]], 'line 5: expected 9 numbers .* found 5'),
+                ('v2 row cut', [version_2, *rows[:2], half, *rows[2:], '[End]'], 'line 9: expected 9 numbers .* found 5'),
+                ('v2 noise without its heading', [version_2, *rows, noise, '[End]'], 'expected 9 numbers .* found 5'),
+                ('v2 end missing', [version_2, *rows[:-2]], names.format(len(F) - 2)),
+                ('v2 rows missing', [version_2, *rows[:3], *rows[5:], '[Noise Data]', noise], names.format(len(F) - 2)),
+                ('v2 no rows', [version_2], names.format(0)),
+                ('v2 too many rows', [header.format(3), *rows], f'names 3 frequencies, but the file holds {len(F)}'),
+                ('v2 no number', [header.format('many'), *rows], 'line 4: the number of frequencies')):
+            with self.subTest(name), self.assertRaisesRegex(ValueError, message):
+                read_s_parameters(self.write('bad.s2p', '\n'.join(lines)))
+
     def test_csv_columns(self):
         header = 'S11_dB,S11_deg,freq_MHz,S21 (dB),S21 (deg)'
         lines = []
