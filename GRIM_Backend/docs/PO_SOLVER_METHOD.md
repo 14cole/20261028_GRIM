@@ -157,13 +157,14 @@ solid has them:
 
 - An edge does not count where another solid covers one of its two faces right beside it, which means that it
   lies against that face within 0.001 of the body size, or holds it inside. If the skin of the other solid
-  turns away there by enough for an edge, or has another coating, that is the edge. Each solid has half of it
-  if the two are level within 0.00025 of the body size.
-- Where the other solid covers the face only from farther in on, however thin it is there, the edge is that of a
-  step. It does not count if the step is lower than 0.1 wavelengths, as in one solid.
+  turns away there by enough for an edge, or has another coating, that is the edge. Where both solids have that
+  edge, each has half of it.
+- Where the other solid covers the face only from more than 0.00025 of the body size farther in on, however thin
+  it is there, the edge is that of a step. It does not count if the step is lower than 0.1 wavelengths, as in one
+  solid, even if the skin behind it leans out over it like a flare behind the end of a tube.
 - Two solids can make a small step at a corner together, such as a motor case that stands a little out of the
   tube. If the step is lower than 0.1 wavelengths and narrower too, its two edges are one between the two outer
-  faces, as in one solid, and each solid has half of it.
+  faces, as in one solid.
 - Solids whose rims have the same corners are told apart by the angles of their triangles: going around a side
   where more than two meet, one leads into a solid, and the next one out of it.
 
