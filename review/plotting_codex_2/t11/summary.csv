@@ -1,0 +1,25 @@
+scale,test,action,count,max_db,bad
+1.5,soak,cut,167,0.010759882,0
+1.5,soak,export,48,1.7763568e-15,0
+1.5,soak,hold,326,1.7763568e-15,0
+1.5,soak,image,345,1.0354389e-06,0
+1.5,soak,play,357,1.7763568e-15,0
+1.5,soak,race,726,1.7763568e-15,0
+1.5,soak,tabs,524,1.7763568e-15,0
+1.5,soak,undo,252,1.7763568e-15,0
+1.5,busy,switch row,150,1.7763568e-15,0
+1.5,busy,switch tab,150,1.7763568e-15,0
+1.5,pixels,cut pixels,12,9.006797615285222e-06,0
+1.5,pixels,original pixels,60,7.439159322331079e-06,0
+2,soak,cut,153,0.010759882,0
+2,soak,export,49,1.7763568e-15,0
+2,soak,hold,331,1.7763568e-15,0
+2,soak,image,375,1.0354389e-06,0
+2,soak,play,343,1.7763568e-15,0
+2,soak,race,690,1.7763568e-15,0
+2,soak,tabs,506,1.7763568e-15,0
+2,soak,undo,278,1.7763568e-15,0
+2,busy,switch row,150,1.7763568e-15,0
+2,busy,switch tab,150,1.7763568e-15,0
+2,pixels,cut pixels,12,9.006797615285222e-06,0
+2,pixels,original pixels,60,7.439159322331079e-06,0
