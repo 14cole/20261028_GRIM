@@ -1,0 +1,50 @@
+diff --git a/GRIM_Backend/plotting/modes/common.py b/GRIM_Backend/plotting/modes/common.py
+index bfad5ceb..5fbd222e 100644
+--- a/GRIM_Backend/plotting/modes/common.py
++++ b/GRIM_Backend/plotting/modes/common.py
+@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
+ 
+ import numpy as np
+ 
++import GRIM_Backend.plotting.polar_axes  # noqa: F401  polar plots that stay right when their scale changes
++
+ from GRIM_Backend.datasets import periodic_azimuth
+ from GRIM_Backend.datasets.result_storage import configure_working_folder, working_folder
+ 
+diff --git a/GRIM_Backend/plotting/polar_axes.py b/GRIM_Backend/plotting/polar_axes.py
+new file mode 100644
+index 00000000..c690de9e
+--- /dev/null
++++ b/GRIM_Backend/plotting/polar_axes.py
+@@ -0,0 +1,31 @@
++"""Polar axes that stay right when the scale changes. Importing this module makes Matplotlib use them for every polar plot."""
++
++import numpy as np
++from matplotlib.projections import register_projection
++from matplotlib.projections.polar import PolarAxes
++
++
++class _Projection(PolarAxes.PolarTransform):
++    # A change of the smallest level must reach the curves. Matplotlib only tells them of the largest one.
++    pass_through = True
++
++    def _invalidate_internal(self, level, invalidating_node):
++        super()._invalidate_internal(self._INVALID_FULL, invalidating_node)
++
++    def transform_non_affine(self, values):
++        """As in Matplotlib, but a level below the smallest one of the scale stands at the center instead of nowhere.
++
++        A curve then runs to the center and back, so that a peak between two low neighbors is still drawn.
++        """
++        theta, radius = np.transpose(values)
++        if self._use_rmin and self._axis is not None:
++            radius = (radius - self._get_rorigin()) * self._axis.get_rsign()
++        radius = np.maximum(radius, 0.0)  # NaN stays NaN: a gap in the data stays a gap.
++        return np.column_stack([radius * np.cos(theta), radius * np.sin(theta)])
++
++
++class GrimPolarAxes(PolarAxes):
++    PolarTransform = _Projection
++
++
++register_projection(GrimPolarAxes)
