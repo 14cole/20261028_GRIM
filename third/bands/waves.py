@@ -12,7 +12,7 @@ from math import pi
 import sys
 
 
-def fit(x,mu,cut,facets=28,q=None,project=False):
+def fit(x,mu,cut,facets=28,q=None,project=False,scaled=False):
     n = np.arange(1,cut+1,dtype=float)
     smooth = not facets
     count = facets or 28
@@ -45,8 +45,32 @@ def fit(x,mu,cut,facets=28,q=None,project=False):
     def waves(kr,eta,kind):
         u = kr*distance[:,None]
         def wave(f):
-            q = f(n,u)
-            return q,f(n,u,True)+q/u
+            # Above degree 96, remove the large factorial from each mode.
+            # The regular and irregular power series share the same radial ODE.
+            # A mode's normalization is fixed across all shell faces.
+            low = n[:96] if scaled else n
+            b = f(low,u)
+            d = f(low,u,True)+b/u
+            if len(low)==len(n):
+                return b,d
+            high = n[96:]
+            y = f is spherical_yn
+            exponent = -high-1 if y else high
+            norm = x if kind=='h' else 2*x
+            term = (u/norm)**exponent
+            if y:
+                term = -term
+            elif kind=='h':
+                # At x < 5, the regular term in h(2) divided by its irregular
+                # normalization is far below double precision for n > 96.
+                term = 0.*term
+            p = term.copy()
+            dp = term*(exponent+1)
+            for l in range(1,14):
+                term = term*(-u*u)/(2*l*(2*exponent+2*l+1))
+                p += term
+                dp += term*(exponent+2*l+1)
+            return np.hstack((b,p)),np.hstack((d,dp/u))
         if kind=='h':
             j,dj = wave(spherical_jn)
             y,dy = wave(spherical_yn)
@@ -93,6 +117,10 @@ def fit(x,mu,cut,facets=28,q=None,project=False):
         c = lstsq(M/norm,B,cond=1e-12,lapack_driver='gelsy')[0]/norm
     resid = np.linalg.norm(M@c-B)/np.linalg.norm(B)
     far = (1j)**(n+1)*n*(n+1)*.5
+    if scaled:
+        from scipy.special import gammaln
+        high = n[96:]
+        far[96:] *= np.exp(high*np.log(2)+gammaln(high+1)+(high+1)*np.log(x)-gammaln(2*high+1))
     value = A/x*far.dot(c[:cut]-1j*c[cut:2*cut])
     return value,resid
 
