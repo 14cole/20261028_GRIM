@@ -298,7 +298,13 @@ def damaged(seed, seconds):
             fill(gui, rng, folder/'materials')
             if save(gui, folder/'good.json'):
                 continue
-            good = state_of(gui)
+            again = window()                                           # what the undamaged file gives
+            if open_(again, folder/'good.json'):
+                counts['an undamaged project refused'] += 1
+                print('REFUSED', TOLD[-1])
+                continue
+            good = state_of(again)
+            again.deleteLater()
             text = (folder/'good.json').read_text(encoding='utf-8')
             other = window()
             fill(other, rng, folder/'materials')
@@ -323,11 +329,13 @@ def damaged(seed, seconds):
                 now = at(held, path)
                 if not changes:
                     kind = 'opens as it was saved'
+                elif way in ('missing', 'renamed') and path[0] == 'color_scales' and len(path) == 1:
+                    kind = 'no fixed color scales: those of the session stay, as with a project without any'
                 elif elsewhere and set(elsewhere) - {('controls', 'ibc_batch_layer')}:
                     kind = 'opens, another entry changed'
                 elif way in ('missing', 'renamed') and now == at(default, path):
                     kind = f'{way}: the default'
-                elif json.dumps(now) == json.dumps(new):
+                elif json.dumps(now) == json.dumps(new) or isinstance(new, str) and isinstance(now, str) and now == str(Path(new).absolute()) != str(new):
                     kind = 'opens with what the file says'
                 else:
                     kind = 'opens as something else'

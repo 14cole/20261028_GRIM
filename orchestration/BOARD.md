@@ -54,7 +54,7 @@ Last updated 2026-12-30 04:33 UTC.
 |---|---|---|---|---|
 | UPD-252 | **GHOST 2-D** · The drawn mesh is the default, and it is the same with and without a gap | [`aeba7ea2`](https://github.com/14cole/20261028_GRIM/commit/aeba7ea2542401f22fc5dc4176441b1627277813) | In review | The owner asked for this default. Being checked |
 | UPD-254 | **Assembly** · "Gap: correct slanted looks" corrects VV only, and works for filled gaps too | [`d516bafc`](https://github.com/14cole/20261028_GRIM/commit/d516bafc87e39e536d76aae6fdfcd441ea81d7fb) | In review | The owner approved this change in the GHOST session. Being checked; goes in after UPD-252 |
-| UPD-255 | **FREDDY** · Damaged project files are refused, and every mixing rule is tested with unequal shares | [`a1bfc937`](https://github.com/14cole/20261028_GRIM/commit/a1bfc937a817444095d4fcebc82cbbe70c7c0af9) | In review | Being checked: faults F34 and F36 and the tests of T11 from Codex's second FREDDY review |
+| UPD-255 | **FREDDY** · Damaged project files are refused, and every mixing rule is tested with unequal shares | [`a1bfc937`](https://github.com/14cole/20261028_GRIM/commit/a1bfc937a817444095d4fcebc82cbbe70c7c0af9) | In review | Checks passed but for one new test that failed on Windows; the test is corrected and runs there again |
 
 ## Skeptical review of `main`
 

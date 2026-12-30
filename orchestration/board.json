@@ -3759,10 +3759,13 @@
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "a1bfc937a817444095d4fcebc82cbbe70c7c0af9",
       "state": "In review",
-      "next": "Being checked: faults F34 and F36 and the tests of T11 from Codex's second FREDDY review",
-      "comment": 8209593529,
+      "next": "Checks passed but for one new test that failed on Windows; the test is corrected and runs there again",
+      "comment": 8210443728,
       "base": "38225363e83373b4cc3afeeaa04f4cad925324b3",
-      "alone": true
+      "alone": true,
+      "plus": [
+        "1f5cd7d60d62b105379c82c1d53b45e0928cc0b0"
+      ]
     }
   ],
   "waiting": [],
@@ -4269,7 +4272,8 @@
     8209009544,
     8209148293,
     8209479846,
-    8209593529
+    8209593529,
+    8210443728
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
