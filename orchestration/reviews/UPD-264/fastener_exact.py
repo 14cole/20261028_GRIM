@@ -1,4 +1,4 @@
-"""fastener_exact.py CHECKOUT half|coated|weak [GHZ=10] [check] [accept] [only=NUMBER,...] [step=5]
+"""fastener_exact.py CHECKOUT half|coated|weak|guided|air [GHZ=10] [check] [accept] [only=NUMBER,...] [step=5]
 
 "Fastener in a flat skin" against answers that don't come from GHOST.
 
@@ -7,6 +7,10 @@ coated  half spheres with one or two coatings on bare metal, the same way with l
 weak    a round plug in a coated skin whose material differs from the coating by a few percent. To first order its
         response is k^2/(4 pi) times the integral of (d eps E.E - d mu H.H) over the plug, with the field that the skin
         has without it. What is left out is of the order of the difference itself: 5 percent, 0.4 dB.
+guided  the same plug in a coating that is thick enough to guide a wave along the skin, with the index named. The plates' radii
+        differ by a third of a wavelength, so a wave of index 1.5 comes back from every edge with the same phase. ``accept`` is
+        always on here: the first line says whether GHOST would have refused the case.
+air     a metal half sphere on metal under a flat layer of air, eps = mu = 1. The layer changes nothing.
 
 ``check`` solves with the finer comparison mesh as well, as the page does. ``accept`` lifts GHOST's own limit for what the plates
 may leave over, to see how good the refused ones are. Levels in dBsm, VV and HH.
@@ -25,7 +29,8 @@ opt = dict(a.split('=') for a in sys.argv[3:] if '=' in a)
 GHZ, CHECK, STEP = float(opt.get('GHZ', 10)), 'check' in sys.argv, float(opt.get('step', 5))
 WAVE = exact.C0 / GHZ / 1e9
 LOOKS = np.arange(0., 90. + 1e-9, STEP)
-if 'accept' in sys.argv: fastener.MISFIT = 1e9
+LIMIT = fastener.MISFIT, fastener.MISFIT_PER_WAVELENGTH
+if 'accept' in sys.argv or kind == 'guided': fastener.MISFIT = 1e9
 
 
 def arc(r, pieces=36):
@@ -97,8 +102,24 @@ if kind == 'coated':
             told = ', '.join(f'to {out} wavelengths eps {e:.3g} mu {m:.3g}' for out, e, m in layers)
             tell(f'{number}: half sphere, metal to {r} wavelengths, coated {told}', f,
                  exact.half_sphere(a, [(WAVE * out, e, m) for out, e, m in layers], GHZ, LOOKS), misfit, seconds)
-if kind == 'weak':
-    cases = [(8 - .5j, 1.5 - .8j, .001, .004, .05, 0.), (8 - .5j, 1.5 - .8j, .001, .004, 0., .05), (3 - .03j, 1 + 0j, .001, .008, .05, 0.),
+if kind == 'air':
+    a, deep = .1 * WAVE, .15 * WAVE
+    under = np.vstack([arc(a), [[2. * a, 0.]]]) - [0., deep]
+    f, misfit, seconds = solved([('4 0 0 1 0', under, False), ('3 0 0 1 0', [[0., 0.], [2. * a, 0.]], False)], [(1 + 0j, 1 + 0j)])
+    moved = np.exp(2j * 2. * np.pi / WAVE * deep * np.cos(np.radians(LOOKS)))
+    with np.errstate(divide='ignore'):
+        tell('metal half sphere, radius 0.1 wavelengths, under a layer of air 0.15 wavelengths deep', f, exact.half_sphere(a, [], GHZ, LOOKS) * moved, misfit, seconds)
+
+
+def thickness(eps, index):
+    """How thick a coating is that guides its first wave with this index."""
+    across, beyond = np.sqrt(eps.real - index ** 2), np.sqrt(index ** 2 - 1.)
+    return np.arctan(eps.real * beyond / across) / across * WAVE / (2. * np.pi)
+
+
+if kind in ('weak', 'guided'):
+    guided = [(6 - .06j, 1.5), (6 - .06j, 1.25), (3.1 - .09j, 1.5), (6 - .3j, 1.5)]
+    cases = [(eps, 1 + 0j, thickness(eps, index), .1 * WAVE, .05, 0.) for eps, index in guided] if kind == 'guided' else [(8 - .5j, 1.5 - .8j, .001, .004, .05, 0.), (8 - .5j, 1.5 - .8j, .001, .004, 0., .05), (3 - .03j, 1 + 0j, .001, .008, .05, 0.),
              (4 - 1j, 1 + 0j, .0005, .010, .05, 0.), (12 - 3j, 3 - 2j, .0015, .006, .05, .05)]
     for number, (eps, mu, thick, radius, more_eps, more_mu) in enumerate(cases):
         if wanted is None or number in wanted:
@@ -118,5 +139,8 @@ if kind == 'weak':
                     e, h = field(at)
                     total = total + weight * (de * sum(x * x for x in e) - dm * sum(x * x for x in h))
                 right.append((2. * np.pi / WAVE) ** 2 / (4. * np.pi) * disk * total)
+            if kind == 'guided':
+                limit = LIMIT[0] + LIMIT[1] * radius / WAVE
+                print(f'guided wave of index {guided[number][1]}: GHOST would have', 'REFUSED it' if max(misfit['VV'], misfit['HH']) > limit else 'TAKEN it', f'(limit about {limit:.2f})')
             tell(f'{number}: plug of {1e3 * radius:g} mm radius in {1e3 * thick:g} mm of eps {eps:.3g} mu {mu:.3g}, {100 * more_eps:g}% more eps, {100 * more_mu:g}% more mu',
                  f, np.array(right), misfit, seconds)
