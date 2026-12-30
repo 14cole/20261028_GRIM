@@ -684,7 +684,7 @@ class GeometryAudit:
                 # solver-side validation (geometry.io) does.
                 neg_mat=self._parse_int_token(props[4], 0),
             ))
-        orientation = check_orientation_consistency(chain_specs)
+        orientation = check_orientation_consistency(chain_specs, stitched_winding=self.mode != "bor")
         if regions_ready:
             orientation, region_rows = self._region_findings(
                 tol, axis_tol, orientation, self._junction_points)

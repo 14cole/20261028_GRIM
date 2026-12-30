@@ -53,7 +53,7 @@ from ghost_backend.bor.kernels import (
     ETA0,
     FFT_BUILD_BUDGET,
     NEAR_KERNEL_WORK_BYTES,
-    N_XI_SAFETY_CAP,
+    DIRECT_PAIR_GAP,
     Generatrix,
     FAR_GAUSS_ORDER,
     cached_leggauss,
@@ -1411,10 +1411,7 @@ class BorPecSolver:
         # features (axial grooves, tips) no longer fall to the converged
         # meridian rule merely because the body is wide elsewhere.
         self._elem_rho = np.maximum(gen.nodes[gen.elem_n0, 0], gen.nodes[gen.elem_n1, 0])
-        direct_scale = 1.001 * 8.0 * 2.0 * math.pi / N_XI_SAFETY_CAP
-
-
-        direct_gap = direct_scale * rho_max
+        direct_gap = DIRECT_PAIR_GAP * rho_max
         scale = max(
             float(np.ptp(gen.nodes[:, 0])),
             float(np.ptp(gen.nodes[:, 1])),
@@ -1431,7 +1428,7 @@ class BorPecSolver:
             # (e, f), half[f] <= reach[e] and pair_gap <= 4*reach[e], hence
             # midpoint distance <= half[e] + 5*reach[e]. A single long panel
             # must not expand every short panel's query to the whole body.
-            reach = np.maximum(half, 0.25 * direct_scale * self._elem_rho)
+            reach = np.maximum(half, 0.25 * DIRECT_PAIR_GAP * self._elem_rho)
             local_owner = float(np.max(reach)) > 2.0 * float(np.min(reach))
             max_half = float(np.max(half))
             for e in range(ne):
@@ -1456,7 +1453,7 @@ class BorPecSolver:
                         float(np.linalg.norm(mids[e] - mids[f]))
                         - float(half[e]) - float(half[f])
                     )
-                    pair_direct = direct_scale * float(max(self._elem_rho[e], self._elem_rho[f]))
+                    pair_direct = DIRECT_PAIR_GAP * float(max(self._elem_rho[e], self._elem_rho[f]))
                     pair_gap = max(pair_direct, 2.0*max(gen.lengths[e], gen.lengths[f]))
                     if lower > pair_gap + search_roundoff:
                         continue
@@ -4739,7 +4736,8 @@ class BorCrossOperators:
     generatrices in one homogeneous medium: test bases on solver sp, source
     bases on solver sq (both BorPecSolver instances with the same medium).
 
-    Pairs closer than near_factor * max(element lengths) are re-integrated
+    Pairs closer than near_factor * max(element lengths), or than
+    DIRECT_PAIR_GAP of their radius, are re-integrated
     with gap-graded meridian quadrature and independent block refinement.
     Only compact mode blocks are retained. The surfaces may TOUCH at shared
     endpoints (coating-termination junctions): element pairs sharing such a
@@ -4777,7 +4775,13 @@ class BorCrossOperators:
         touch_tol = max(1e-9 * diag, 8 * np.finfo(float).eps * coordinate_size)
         self.near_pairs = []
         self.pair_kind: 'Dict[Tuple[int, int], Optional[str]]' = {}
+        # Effective minimum gap of the far pairs, scaled to the largest radius of
+        # both surfaces as in BorPecSolver._far_gap: a pair's azimuthal grid grows
+        # with its own radius over its gap, so a gap near the axis is no closer
+        # because the body is wide elsewhere.
         self._far_gap = math.inf
+        rho_p, rho_q = (np.maximum(g.nodes[g.elem_n0, 0], g.nodes[g.elem_n1, 0]) for g in (gp, gq))
+        rho_max = max(float(np.max(rho_p)), float(np.max(rho_q)))
         from scipy.spatial import cKDTree
         q_centers = .5 * (gq.nodes[gq.elem_n0] + gq.nodes[gq.elem_n1])
         q_radius_max = .5 * float(np.max(gq.lengths))
@@ -4786,12 +4790,14 @@ class BorCrossOperators:
             p_ends = (gp.nodes[gp.elem_n0[e]], gp.nodes[gp.elem_n1[e]])
             # A center-distance bound encloses every close/touching segment.
             # Omitted pairs have a certified lower distance bound for FFT sizing.
-            gap_bound = max(touch_tol, near_factor * max(gp.lengths[e], 2*q_radius_max))
+            gap_bound = max(touch_tol, near_factor * max(gp.lengths[e], 2*q_radius_max),
+                            DIRECT_PAIR_GAP * rho_max)
             radius = .5*gp.lengths[e] + q_radius_max + gap_bound
             candidates = sorted(tree.query_ball_point(.5*(p_ends[0]+p_ends[1]),
                                                      radius + touch_tol))
             if len(candidates) < gq.n_elems:
-                self._far_gap = min(self._far_gap, gap_bound)
+                rho_pair = min(rho_max, float(rho_p[e]) + gap_bound + 2*q_radius_max)
+                self._far_gap = min(self._far_gap, gap_bound * rho_max / rho_pair)
             for f in candidates:
                 q_ends = (gq.nodes[gq.elem_n0[f]], gq.nodes[gq.elem_n1[f]])
                 shared = [(a, b) for a in (0, 1) for b in (0, 1)
@@ -4807,11 +4813,12 @@ class BorCrossOperators:
                 elif d <= touch_tol:
                     raise ValueError("Cross-operator surfaces cross or touch "
                                      "away from a shared junction endpoint.")
-                elif d < near_factor * max(gp.lengths[e], gq.lengths[f]):
+                elif d < max(near_factor * max(gp.lengths[e], gq.lengths[f]),
+                             DIRECT_PAIR_GAP * max(rho_p[e], rho_q[f])):
                     self.near_pairs.append((e, f))
                     self.pair_kind[(e, f)] = None
                 else:
-                    self._far_gap = min(self._far_gap, d)
+                    self._far_gap = min(self._far_gap, d * rho_max / max(rho_p[e], rho_q[f]))
         if not math.isfinite(self._far_gap):
             self._far_gap = 0.0
         self.near_set = set(self.near_pairs)
@@ -6354,11 +6361,7 @@ class _MultiRegionBor:
             mi = next((idx for idx, (si, _) in enumerate(jn)
                        if not self.is_cond[si]), 0)
             jn[0], jn[mi] = jn[mi], jn[0]
-            mstr = jn[0]
-            for (si, node) in jn[1:]:
-                if not set(self.adj[si]) & set(self.adj[mstr[0]]):
-                    raise ValueError("Junction surface shares no region with "
-                                     "the junction master.")
+        self.junction_ties = [self._tie_junction(jn) for jn in self.junctions]
         self._Q_cache: 'Dict[int, np.ndarray]' = {}
 
 
@@ -6399,6 +6402,30 @@ class _MultiRegionBor:
         # Signed-mode symmetry assembles only m >= 0 (see the partial coating).
         for representative in range(min(int(m_max), 2) + 1):
             self.build_Q(representative)
+
+    def _tie_junction(self, junction):
+        """``{(surface, node): (meridional factor, azimuthal factor)}`` to the first member.
+
+        Around the circle the current flows on from each surface to the next one of the
+        same region, so a surface that shares no region with the first member (a metal
+        wall under a coating, seen from the air) is tied through those between them.
+        """
+        ties, reached = {junction[0]: (1.0, 1.0)}, [junction[0]]
+        for known in reached:
+            sk, nk = known
+            for member in junction:
+                shared = set(self.adj[member[0]]) & set(self.adj[sk])
+                if member in ties or not shared:
+                    continue
+                region = next(iter(shared))
+                sg_k, sg_s = self.sigma[(region, sk)], self.sigma[(region, member[0])]
+                ties[member] = (-ties[known][0] * (sg_k * self._dir(sk, nk))
+                                / (sg_s * self._dir(*member)), ties[known][1] * sg_k / sg_s)
+                reached.append(member)
+        if len(ties) < len(junction):
+            raise ValueError("Two metal parts touch in a single point where coatings or air gaps "
+                             "meet them. Separate the parts or let them overlap.")
+        return ties
 
     def _dir(self, si: 'int', node: 'int') -> 'int':
         """+1 if the drawn tangent points INTO the junction node (chain end)."""
@@ -6474,14 +6501,10 @@ class _MultiRegionBor:
                 )
 
 
-        for jn in self.junctions:
+        for jn, ties in zip(self.junctions, self.junction_ties):
             sm, nm = jn[0]
-            dir_m = self._dir(sm, nm)
             for (ss, ns) in jn[1:]:
-                r = next(iter(set(self.adj[ss]) & set(self.adj[sm])))
-                sg_m, sg_s = self.sigma[(r, sm)], self.sigma[(r, ss)]
-                ct = -(sg_m * dir_m) / (sg_s * self._dir(ss, ns))
-                cf = sg_m / sg_s
+                ct, cf = ties[(ss, ns)]
                 mt = col[self.off_J[sm] + nm]
                 mf = col[self.off_J[sm] + self.Nn[sm] + nm]
                 if mt >= 0:
