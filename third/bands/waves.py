@@ -12,7 +12,7 @@ from math import pi
 import sys
 
 
-def fit(x,mu,cut,facets=28,q=None):
+def fit(x,mu,cut,facets=28,q=None,project=False):
     n = np.arange(1,cut+1,dtype=float)
     smooth = not facets
     count = facets or 28
@@ -74,7 +74,23 @@ def fit(x,mu,cut,facets=28,q=None):
     M = (M*scale[:,:,None]).reshape(-1,10*cut)
     B = (B*scale).ravel()
     norm = np.max(abs(M),axis=0)
-    c = lstsq(M/norm,B,cond=1e-12,lapack_driver='gelsy')[0]/norm
+    if project:
+        # Test against both vector angular harmonics, allowing the sign change
+        # of the second component between the E and H combinations.
+        T = np.empty((10*cut,10*cut),complex)
+        R = np.empty((10*cut,),complex)
+        for k in range(0,10,2):
+            sign = -1. if k%4 else 1.
+            basis1 = np.hstack([s.T,(sign*tau).T])
+            basis2 = np.hstack([tau.T,(sign*s).T])
+            basis = np.vstack([basis1,basis2])*np.tile(scale[k],2)
+            block = slice(k*N,(k+2)*N)
+            dst = slice(k*cut,(k+2)*cut)
+            T[dst] = basis @ M[block]
+            R[dst] = basis @ B[block]
+        c = np.linalg.solve(T/norm,R)/norm
+    else:
+        c = lstsq(M/norm,B,cond=1e-12,lapack_driver='gelsy')[0]/norm
     resid = np.linalg.norm(M@c-B)/np.linalg.norm(B)
     far = (1j)**(n+1)*n*(n+1)*.5
     value = A/x*far.dot(c[:cut]-1j*c[cut:2*cut])
