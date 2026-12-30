@@ -1,0 +1,611 @@
+[
+  {
+    "name": "narrow-te",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      9.18,
+      9.73,
+      10.81
+    ],
+    "degrees": [
+      0,
+      24
+    ],
+    "polarizations": [
+      "te"
+    ],
+    "shared_percent": [
+      0,
+      0,
+      0
+    ],
+    "target_db": -12,
+    "objective": "peak",
+    "keep": 3
+  },
+  {
+    "name": "wide-te",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "te"
+    ],
+    "shared_percent": [
+      7.5,
+      0,
+      0
+    ],
+    "target_db": -6,
+    "objective": "peak",
+    "keep": 3
+  },
+  {
+    "name": "wide-tm",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "tm"
+    ],
+    "shared_percent": [
+      7.5,
+      0,
+      0
+    ],
+    "target_db": -6,
+    "objective": "peak",
+    "keep": 3
+  },
+  {
+    "name": "wide-both",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "te",
+      "tm"
+    ],
+    "shared_percent": [
+      7.5,
+      0,
+      0
+    ],
+    "target_db": -6,
+    "objective": "peak",
+    "keep": 3
+  },
+  {
+    "name": "mean",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "te",
+      "tm"
+    ],
+    "shared_percent": [
+      0,
+      0,
+      0
+    ],
+    "target_db": -10,
+    "objective": "mean_db",
+    "keep": 3
+  },
+  {
+    "name": "peak",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "te",
+      "tm"
+    ],
+    "shared_percent": [
+      0,
+      0,
+      0
+    ],
+    "target_db": -10,
+    "objective": "peak",
+    "keep": 3
+  },
+  {
+    "name": "all-fail",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      8.83,
+      9.64,
+      10.47
+    ],
+    "degrees": [
+      0,
+      44
+    ],
+    "polarizations": [
+      "te",
+      "tm"
+    ],
+    "shared_percent": [
+      8,
+      0,
+      0
+    ],
+    "target_db": -25,
+    "objective": "peak",
+    "keep": 3
+  },
+  {
+    "name": "mirror3",
+    "ohm_sq": [
+      335,
+      415,
+      40
+    ],
+    "layers": [
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": [
+          0.02831913900227,
+          0.05663827800554,
+          0.01415956950114
+        ],
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      9.371
+    ],
+    "degrees": [
+      0
+    ],
+    "polarizations": [
+      "te"
+    ],
+    "shared_percent": [
+      5.5,
+      0,
+      0
+    ],
+    "target_db": -10,
+    "objective": "peak",
+    "keep": 3
+  },
+  {
+    "name": "mirror5",
+    "ohm_sq": [
+      335,
+      415,
+      40
+    ],
+    "layers": [
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": [
+          0.02831913900227,
+          0.05663827800554,
+          0.01415956950114
+        ],
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      9.371
+    ],
+    "degrees": [
+      0
+    ],
+    "polarizations": [
+      "te"
+    ],
+    "shared_percent": [
+      5.5,
+      0,
+      0
+    ],
+    "target_db": -10,
+    "objective": "peak",
+    "keep": 3
+  },
+  {
+    "name": "mirror7",
+    "ohm_sq": [
+      335,
+      415,
+      40
+    ],
+    "layers": [
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.056638278004544115,
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": 0.22655311201817646,
+        "eps": 1.69,
+        "mu": 1.21,
+        "loss_tangent": 0
+      },
+      {
+        "inches": [
+          0.02831913900227,
+          0.05663827800554,
+          0.01415956950114
+        ],
+        "eps": 27.04,
+        "mu": 1.21,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      9.371
+    ],
+    "degrees": [
+      0
+    ],
+    "polarizations": [
+      "te"
+    ],
+    "shared_percent": [
+      5.5,
+      0,
+      0
+    ],
+    "target_db": -10,
+    "objective": "peak",
+    "keep": 3
+  },
+  {
+    "name": "cap",
+    "ohm_sq": [
+      210,
+      410,
+      1
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.1904570619443444,
+          3.2377700530638545,
+          3.0473129911095103
+        ],
+        "eps": 2.5600000000000005,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      9.683
+    ],
+    "degrees": [
+      0.0
+    ],
+    "polarizations": [
+      "te"
+    ],
+    "shared_percent": [
+      47.05882352941176,
+      0,
+      0
+    ],
+    "target_db": -4.5,
+    "objective": "peak",
+    "keep": 3
+  }
+]
