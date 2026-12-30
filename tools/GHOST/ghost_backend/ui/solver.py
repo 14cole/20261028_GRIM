@@ -1572,7 +1572,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
                 "Elevations",
             )
         if self.solves_fastener():
-            if min(elevations) < 0:
+            if not 0 <= min(elevations) <= max(elevations) <= 90:
                 raise ValueError("Elevations of a fastener: use 0 (along the skin) to 90 (straight at it).")
             return dict(azimuths_deg=[0.0], elevations_deg=validate_radar_grid([0.0], elevations)[1],
                         axis_az_deg=0.0, axis_el_deg=90.0, roll_deg=0.0)
@@ -1582,11 +1582,7 @@ class SolverTab(RunSetupMixin, RememberedEntries, QWidget):
         if (self.cmb_elev_mode.currentIndex() == 1 and len(azimuths) > 1
                 and math.isclose(azimuths[-1] - azimuths[0], 360.0, abs_tol=1e-9)):
             azimuths = azimuths[:-1]
-        try:
-            azimuths, elevations = validate_radar_grid(azimuths, elevations)
-        except ValueError as exc:
-            message = str(exc).replace("AZIMUTHS_DEG", "Azimuths").replace("ELEVATIONS_DEG", "Elevations")
-            raise ValueError(message) from exc
+        azimuths, elevations = validate_radar_grid(azimuths, elevations)
         if len(azimuths) * len(elevations) > 100000:
             raise ValueError("BoR radar grids support at most 100,000 azimuth/elevation looks.")
         return dict(azimuths_deg=azimuths, elevations_deg=elevations,

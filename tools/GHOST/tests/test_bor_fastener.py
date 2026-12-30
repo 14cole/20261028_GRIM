@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ghost_backend.assembly.fields import point_scatterer_amplitude, prepare_point_pattern
 from ghost_backend.bor import fastener
 from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
+from ghost_backend.bor.factor import IllConditioned
 from ghost_backend.bor.kernels import C0
 from ghost_backend.execution.frequency_sweep import _plan_bor, _solver_name
 from ghost_backend.geometry.io import build_geometry_snapshot, parse_geometry
@@ -106,6 +107,41 @@ class DrawingTests(unittest.TestCase):
         self.assertEqual(outside[0], outside[1])
         self.assertGreater(len(outside[0]), 3)
 
+    def test_the_bare_skin_keeps_the_panels_of_level_faces(self):
+        """Wherever the fastener lies in the skin, such as a flush head, or a coating that goes on over it."""
+        flush = drawing((2, 0, 0, [(0, 0), (2, 0), (2, -1), (2.1, -1), (2.1, 0), (3, 0)]))
+        covered = drawing((3, 1, 0, [(0, 0.3), (1, 0.3)]), (3, 1, 0, [(1, 0.3), (4, 0.3)]), (4, 1, 0, [(0, -0.1), (2, -0.1)]),
+                          (4, 1, 0, [(2, -0.1), (2.2, 0)]), (4, 1, 0, [(2.2, 0), (4, 0)]), materials=(COAT,), n=-15)
+        for snapshot, height, mouths in ((flush, 0.0, [(2.0, 2.1)]), (covered, 0.3, []), (covered, 0.0, [(0.0, 2.2)])):
+            skin = fastener.read_drawing(snapshot)
+            level = []
+            for present in (True, False):
+                pairs = [(pair, segment["properties"][1]) for segment in fastener.plate(snapshot, skin, 40.0, 10.0, present)["segments"]
+                         for pair in segment["point_pairs"]]
+                level.append({(*sorted((pair["x1"], pair["x2"])), n) for pair, n in pairs if pair["y1"] == pair["y2"] == height})
+            self.assertGreater(len(level[0]), 7)
+            self.assertLessEqual(level[0], level[1])                        # all that the fastener's plate has, and the mouths
+            added = sorted(pair[:2] for pair in level[1] - level[0])
+            self.assertEqual([pair for pair in added if not any(a <= pair[0] and pair[1] <= b for a, b in mouths)], [])
+            self.assertAlmostEqual(sum(b - a for a, b in added), sum(b - a for a, b in mouths))
+
+    def test_panels_of_the_skin(self):
+        """Ten per wavelength in a dense coating, but for a light one as many as weak looks need in air."""
+        light, dense = (1.05, 0.0, 1.0, 0.0), (8.0, -0.5, 1.5, -0.8)
+        for materials, panels in (((), [20]), ((dense,), [10, 10]), ((light,), [20, 20]), ((dense, light), [20, 10, 10])):
+            lines = [(3 if height == len(materials) else 5 if height else 4, *flags, [(0, 0.1 * height), (3, 0.1 * height)])
+                     for height, flags in ((2, (2, 0)), (1, (1, 2) if len(materials) > 1 else (1, 0)), (0, (1, 0)))
+                     if height <= len(materials)] if materials else [(2, 0, 0, [(0, 1), (2, 0), (3, 0)])]
+            if materials:
+                lines[0][3].insert(1, (1, 0.1 * len(materials) + 0.1))
+            snapshot = drawing(*lines, materials=materials)
+            skin = fastener.read_drawing(snapshot)
+            *_, library, _ = prepare_geometry(fastener.plate(snapshot, skin, 5.0, 1.0), ".", "meters", mode="bor")
+            self.assertEqual(fastener.skin_panels(skin, library, 10.0), panels)
+            body = fastener.plate(snapshot, skin, 5.0, 1.0, panels=panels)["segments"]
+            self.assertEqual({segment["properties"][1] for segment in body if segment["point_pairs"][-1]["x2"] == 5.0
+                              or segment["point_pairs"][0]["x1"] == 5.0}, {str(-n) for n in {*panels, 10}})
+
     def test_small_panels_at_the_corners(self):
         """Where the outline turns, but not on a round head, and not where the drawing counts the panels itself."""
         gap = [(0, 1), (2, 1), (2, 0), (3, 0)]
@@ -173,6 +209,21 @@ class EdgeTests(unittest.TestCase):
         np.testing.assert_allclose(impedance, normal / eps, rtol=1e-6)
         np.testing.assert_allclose(admittance, normal / mu, rtol=1e-6)
 
+    def test_a_wave_along_a_layer_of_air(self):
+        """The metal lies that much deeper: nothing for VV, whose field is square to it, and an inductor for HH."""
+        for materials in (((1.0, 0.0, 1.0, 0.0),), ((1.0, 0.0, 1.0, 0.0), COAT)):
+            lines = [(4, 1, 0, [(0, 0), (2, 0)]), (3, len(materials), 0, [(0, 0.012), (1, 0.011), (2, 0.011)])]
+            if len(materials) > 1:
+                lines.append((5, 1, 2, [(0, 0.01), (2, 0.01)]))
+            snapshot = drawing(*lines, materials=materials)
+            skin = fastener.read_drawing(snapshot)
+            *_, library, scale = prepare_geometry(fastener.plate(snapshot, skin, 5.0, 1.0), ".", "meters", mode="bor")
+            (nearly, impedance), (almost, admittance) = fastener.skin_admittances(skin, library, 10.0, scale, [89.99, 90.0])
+            np.testing.assert_allclose([nearly, almost], [impedance, admittance], rtol=1e-5, atol=1e-7)
+            if len(materials) == 1:
+                self.assertEqual(impedance, 0.0)
+                np.testing.assert_allclose(1.0 / admittance, 2j * math.pi * 0.011 / WAVE, rtol=1e-9)
+
     def test_the_edges_are_told_from_the_fastener(self):
         """Four plates whose edges add the waves that the fit expects, with sizes and phases that it doesn't know."""
         radii, k = 2.3 + np.arange(4) / 3.0, 2.0 * math.pi
@@ -211,6 +262,22 @@ class EdgeTests(unittest.TestCase):
                                                                 [0.0, 40.0, 80.0], geometry_units="meters"))
                   for present in (True, False)]
         self.assertLess(np.abs(plates[0] - plates[1]).max() / np.abs(plates[1]).max(), 2e-5)      # 2e-4 with weights of their own
+
+    def test_a_gap_full_of_almost_air(self):
+        """It returns the same as the empty gap, whose drawing has only metal."""
+        inside, outside, deep, end = 0.05 * WAVE, 0.06 * WAVE, -0.02 * WAVE, 0.065 * WAVE
+        gap = [(0.0, 0.0), (inside, 0.0), (inside, deep), (outside, deep), (outside, 0.0), (end, 0.0)]
+        found = []
+        for snapshot in (drawing((2, 0, 0, gap)),
+                         drawing((2, 0, 0, gap[:2]), (4, 1, 0, gap[1:5]), (3, 1, 0, [gap[1], gap[4]]), (2, 0, 0, gap[4:]),
+                                 materials=((1.0001, 0.0, 1.0, 0.0),))):
+            skin = fastener.read_drawing(snapshot)
+            plates = [fastener._amplitudes(solve_monostatic_rcs_bor(fastener.plate(snapshot, skin, 0.25 * WAVE, WAVE, present, [20]),
+                                                                    [10.0], [0.0, 40.0, 80.0], geometry_units="meters"))
+                      for present in (True, False)]
+            found.append(plates[0] - plates[1])
+        error = np.abs(found[1] - found[0]) / np.abs(found[0]).max()
+        self.assertLess(error.max(), 0.04, error)           # 0.37 with larger panels on the skin's side of the gap
 
     def test_a_half_sphere_on_metal_is_exact(self):
         radius, aspects = 0.15 * WAVE, [0.0, 30.0, 60.0, 80.0, 90.0]
@@ -284,6 +351,15 @@ class RunTests(unittest.TestCase):
         for certified in (True, False):
             with self.assertRaisesRegex(RuntimeError, "At 10 GHz GHOST cannot tell this fastener from the edges"):
                 self.solve(mesh_certification=certified)
+
+    def test_a_material_too_thin_to_solve(self):
+        full = drawing((2, 0, 0, [(0, 0), (0.1, 0)]), (4, 1, 0, [(0.1, 0), (0.1, -0.03), (0.103, -0.03), (0.103, 0)]),
+                       (3, 1, 0, [(0.1, 0), (0.103, 0)]), (2, 0, 0, [(0.103, 0), (0.2, 0)]), materials=((3.0, -0.06, 1.0, 0.0),))
+        with patch("ghost_backend.bor.dispatch.solve_monostatic_rcs_bor", side_effect=IllConditioned("mode m=1")):
+            with self.assertRaisesRegex(RuntimeError, "one of its materials is too thin .* draw the gap empty"):
+                fastener.solve_fastener_rcs_bor(full, [2.0], self.ASPECTS)
+            with self.assertRaisesRegex(RuntimeError, "mode m=1"):
+                self.solve()
 
     def test_a_file_for_the_points_of_a_vehicle(self):
         result = self.solve((8.0, 10.0), mesh_certification=False)
