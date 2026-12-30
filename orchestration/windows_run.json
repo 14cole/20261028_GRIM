@@ -12,19 +12,15 @@
   "scripts": [
     {
       "version": "UPD-264",
-      "script": "UPD-264/on_windows/both_air.py"
+      "script": "UPD-264/on_windows/filled_1.py"
     },
     {
       "version": "UPD-264",
-      "script": "UPD-264/on_windows/both_weak.py"
+      "script": "UPD-264/on_windows/filled_3.py"
     },
     {
       "version": "UPD-264",
-      "script": "UPD-264/on_windows/both_coated.py"
-    },
-    {
-      "version": "UPD-264",
-      "script": "UPD-264/on_windows/both_guided.py"
+      "script": "UPD-264/on_windows/filled_10.py"
     }
   ]
 }

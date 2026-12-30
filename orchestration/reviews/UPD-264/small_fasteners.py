@@ -1,10 +1,11 @@
-"""small_fasteners.py CHECKOUT [GHZ=3,10] [only=NAME;NAME] [single] [N=-40] [fine]
+"""small_fasteners.py CHECKOUT [GHZ=3,10] [only=NAME;NAME] [single] [N=-40] [fine] [EPS=3-0.05j]
 
 Fasteners as one treats them so that they return little: narrow gaps, shallow dimples, bond lines, a coating that goes on over them.
 Which ones does "Fastener in a flat skin" solve, at which level, and which ones does it refuse and with which words? Dimensions in inches.
 N=-40 draws every line with 40 panels per wavelength (0, the usual one, means 20, and 10 on the added skin). fine: much smaller panels at the fastener's own corners.
 A shallow dimple and a head that stands out a little have an answer of their own to first order in the depth (Rice's solution for a metal
 surface that is nearly flat): F = k^2 h R^2 2 J1(q)/q times 1 + sin^2 in VV and cos^2 in HH, q = 2 k R sin, angles from the axis.
+EPS=1 fills the gaps with air drawn as a material: the answer must be that of the dry gap, whose drawing has metal only.
 """
 import os, sys, time
 tree = os.path.abspath(sys.argv[1])
@@ -13,7 +14,8 @@ import numpy as np
 from scipy.special import j1
 from ghost_kit import snapshot
 opt = dict(a.split('=') for a in sys.argv[2:] if '=' in a)
-COAT, RESIN = '1 8 -0.5 1.5 -0.8', '2 3 -0.05 1 0'
+FILL = complex(opt.get('EPS', '3-0.05j'))
+COAT, RESIN = '1 8 -0.5 1.5 -0.8', f'2 {FILL.real:g} {FILL.imag:g} 1 0'
 R, FAR, T = .2, .4, .04                                        # radius of the head, end of the drawing, thickness of the coating
 metal = lambda *points: ('2 0 0 0 0', list(points), False)
 under = lambda flag, *points: (f'4 0 0 {flag} 0', list(points), False)
@@ -33,6 +35,8 @@ CASES = {
     'head 0.001 proud': ([metal((0., .001), (R, .001), (R, 0.), (FAR, 0.))], ''),
     'gap 0.003 wide, 0.03 deep, full of resin': ([metal((0., 0.), (R, 0.)), under(2, (R, 0.), (R, -.03), (R + .003, -.03), (R + .003, 0.)),
                                                  over(2, (R, 0.), (R + .003, 0.)), metal((R + .003, 0.), (FAR, 0.))], RESIN),
+    'gap 0.012 wide, 0.06 deep, full of resin': ([metal((0., 0.), (R, 0.)), under(2, (R, 0.), (R, -.06), (R + .012, -.06), (R + .012, 0.)),
+                                                  over(2, (R, 0.), (R + .012, 0.)), metal((R + .012, 0.), (FAR, 0.))], RESIN),
     'coated head, bond line 0.005 wide': ([under(1, (0., -T), (R, -T)), under(2, (R, -T), (R + .005, -T)), under(1, (R + .005, -T), (FAR, -T)),
                                            over(1, (0., 0.), (R, 0.)), over(2, (R, 0.), (R + .005, 0.)), over(1, (R + .005, 0.), (FAR, 0.)),
                                            between(2, 1, (R, 0.), (R, -T)), between(1, 2, (R + .005, 0.), (R + .005, -T))], COAT + '\n' + RESIN),
