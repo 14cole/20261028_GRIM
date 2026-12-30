@@ -14,6 +14,7 @@ issue that somebody changed since the last publish.
 """
 import datetime
 import hashlib
+import itertools
 import json
 import pathlib
 import re
@@ -235,9 +236,15 @@ def main(argv):
         if state['published'] and digest(live) != state['published']:
             raise SystemExit('The issue was edited outside this tool. Read it and fold the edit in first.')
         gh('-X', 'PATCH', url, '--input', '-', body=json.dumps({'body': page}))
-        state['published'] = digest(json.loads(gh(url))['body'])
+        shown = json.loads(gh(url))['body']
+        state['published'] = digest(shown)
         save(state)
         print('published', url, len(page), 'characters')
+        # What sends the text can change it, such as links with a long part after the "#".
+        for mine, theirs in itertools.zip_longest(*([x.rstrip() for x in text.splitlines() if x.strip()] for text in (page, shown)), fillvalue=''):
+            if mine != theirs:
+                at = next((i for i, (x, y) in enumerate(zip(mine, theirs)) if x != y), min(len(mine), len(theirs)))
+                print('THE ISSUE SHOWS ANOTHER TEXT:', theirs[max(0, at - 60):at + 100])
 
 
 if __name__ == '__main__':
