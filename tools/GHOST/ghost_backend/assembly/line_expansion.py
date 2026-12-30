@@ -70,12 +70,13 @@ class SeamCoefficients:
     ``phi_deg`` is the 2D coming-from angle in the cut frame (90 deg = normal
     incidence on the outward face).  ``dA_tm``/``dA_te`` are complex.
 
-    The optional ``slant_*`` arrays hold the same response at ascending
-    frequencies that end at ``frequency_ghz`` (rows) over ``phi_deg``
-    (columns). A look slanted by tau out of the plane across the line is then
-    read at frequency*cos(tau), the exact transverse problem for a long bare
-    PEC feature. Slants past the lowest stored frequency keep that frequency.
-    The relation is not exact where the feature or its host has materials.
+    The optional ``slant_te`` holds the TE response at the ascending
+    ``slant_frequencies_ghz`` that end at ``frequency_ghz`` (rows) over
+    ``phi_deg`` (columns). For a look slanted by tau out of the plane across
+    the line, TE is then read at frequency*cos(tau), as fits a shallow gap,
+    filled or not. TM stays: straight back to the radar, a gap of finite length
+    returns about as much of it as at broadside. Slants past the lowest stored
+    frequency keep that frequency.
     """
 
     frequency_ghz: 'float'
@@ -85,7 +86,6 @@ class SeamCoefficients:
     label: 'str' = ""
     convention: 'str' = NATIVE_2D_B
     slant_frequencies_ghz: 'Optional[np.ndarray]' = None
-    slant_tm: 'Optional[np.ndarray]' = None
     slant_te: 'Optional[np.ndarray]' = None
 
     def __post_init__(self) -> 'None':
@@ -121,21 +121,20 @@ class SeamCoefficients:
                 "SeamCoefficients: phi angles must be unique after sorting."
             )
         if self.slant_frequencies_ghz is None:
-            if self.slant_tm is not None or self.slant_te is not None:
-                raise ValueError("SeamCoefficients: slant tables need slant_frequencies_ghz.")
+            if self.slant_te is not None:
+                raise ValueError("SeamCoefficients: slant_te needs slant_frequencies_ghz.")
             return
         slant = np.asarray(self.slant_frequencies_ghz, dtype=float)
-        shape = (slant.size, self.phi_deg.size)
-        tables = [np.asarray(value, dtype=complex) for value in (self.slant_tm, self.slant_te)]
-        if (slant.ndim != 1 or not slant.size or any(table.shape != shape for table in tables)
+        table = np.asarray(self.slant_te, dtype=complex)
+        if (slant.ndim != 1 or not slant.size or table.shape != (slant.size, self.phi_deg.size)
                 or not np.all(np.isfinite(slant)) or slant[0] <= 0.0
                 or np.any(np.diff(slant) <= 0.0) or abs(slant[-1] - self.frequency_ghz) > 1e-6
-                or not all(np.all(np.isfinite(table)) for table in tables)):
+                or not np.all(np.isfinite(table))):
             raise ValueError(
-                "SeamCoefficients: slant tables must be finite, one row per "
+                "SeamCoefficients: slant_te must be finite, one row per "
                 "ascending frequency ending at frequency_ghz.")
         self.slant_frequencies_ghz = slant
-        self.slant_tm, self.slant_te = (table[:, order] for table in tables)
+        self.slant_te = table[:, order]
 
     def as_electric_line(self):
         """Convert native B once; normalization remains integral/(4*pi).
@@ -147,16 +146,14 @@ class SeamCoefficients:
             return self
         return SeamCoefficients(self.frequency_ghz, self.phi_deg,
                                 -self.dA_tm, self.dA_te, self.label, ELECTRIC_LINE,
-                                self.slant_frequencies_ghz,
-                                None if self.slant_tm is None else -self.slant_tm,
-                                self.slant_te)
+                                self.slant_frequencies_ghz, self.slant_te)
 
     def sample(self, phi_deg: 'np.ndarray', cos_slant: 'Optional[np.ndarray]' = None
                ) -> 'Tuple[np.ndarray, np.ndarray]':
         """Interpolate on the COMPLEX coefficient (never on |A| and phase).
 
         ``cos_slant`` is the cosine of each look's slant out of the plane across
-        the line; it matters only with slant tables. Queries outside the tabulated support raise.  A missing characterized
+        the line; it matters only with ``slant_te``. Queries outside the tabulated support raise.  A missing characterized
         incidence direction is not a physical zero.
         """
         q = np.asarray(phi_deg, dtype=float)
@@ -187,6 +184,7 @@ class SeamCoefficients:
             base, top = src[(*row, lower)], src[(*row, upper)]
             return np.where(on_node, top, base + weight * (top - base))
 
+        a_tm = _blend(self.dA_tm.real) + 1j * _blend(self.dA_tm.imag)
         if cos_slant is not None and self.slant_frequencies_ghz is not None:
             stored = self.slant_frequencies_ghz
             wanted = np.clip(self.frequency_ghz * np.asarray(cos_slant, dtype=float),
@@ -195,17 +193,11 @@ class SeamCoefficients:
             below = np.maximum(above - 1, 0)
             gap = np.where(above > below, stored[above] - stored[below], 1.0)
             share = np.where(above > below, (stored[above] - wanted) / gap, 0.0)
-            result = []
-            for table in (self.slant_tm, self.slant_te):
-                near = _blend(table, above)
-                result.append(np.where(
-                    share == 0.0, near, near + share * (_blend(table, below) - near)))
-            return tuple(result)
+            near = _blend(self.slant_te, above)
+            return a_tm, np.where(
+                share == 0.0, near, near + share * (_blend(self.slant_te, below) - near))
 
-        return (
-            _blend(self.dA_tm.real) + 1j * _blend(self.dA_tm.imag),
-            _blend(self.dA_te.real) + 1j * _blend(self.dA_te.imag),
-        )
+        return a_tm, _blend(self.dA_te.real) + 1j * _blend(self.dA_te.imag)
 
 
 def surface_of_revolution_normal(generatrix: 'np.ndarray') -> 'Callable[[np.ndarray], np.ndarray]':

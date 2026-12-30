@@ -25,7 +25,7 @@ def main():
     for response, points in PARTS_3D:
         print(vehicle.add_3d_part(response, points))
     for response, points in LINES:
-        print(vehicle.add_line(response, points, correct_slant=True))       # these seams are bare metal
+        print(vehicle.add_line(response, points, correct_slant=True))       # these seams are gaps
     OUTPUT.parent.mkdir(exist_ok=True)
     built = vehicle.build(OUTPUT)
     print("The vehicle:    ", built.output_path)

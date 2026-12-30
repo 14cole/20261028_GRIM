@@ -446,18 +446,28 @@ The line response supplies coherent feature-minus-skin TE/TM coefficients. Its
 expansion follows the points of the CSV; choosing a full-body or point response does
 not make it a valid line response. Backend validation still checks compatibility.
 A line response is solved for looks square to the line. For a look slanted along
-the line, a small feature returns less than that: a gap much narrower than a
-wavelength reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
-**Bare metal: correct slanted looks**, in the window that adds a line and on its page,
-reads the response at frequency × cos(slant) instead.
+the line, a gap returns less than that in TE, which is VV of the 2-D run, with the electric field
+across the gap: it reads about 2.5 dB too strong at 30 degrees of slant and 12 dB at 60.
+**Gap: correct slanted looks**, in the window that adds a line and on its page, reads TE
+at frequency × cos(slant) instead. TM, which is HH of the 2-D run, stays as it is. For an empty
+gap it is too weak by 2 dB at 30 degrees, 3.5 dB at 45 and 5 dB at 60. Most filled gaps come closer.
 
-- Check it for bare-metal features, where it is exact for a long line. Leave it off
-  for coated, filled, or dielectric features.
+- Check it for gaps, empty or filled, up to a tenth of a wavelength wide (3 mm at 10 GHz) and a sixth of a
+  wavelength deep, measured in the filling: 5 mm for air at 10 GHz, 2.7 mm for a resin of permittivity 3.4. TE is
+  then typically within 1 dB up to 45 degrees of slant and 2 dB at 60, and in nine of ten cases within 3.5 and
+  4.5 dB, compared with exact solutions of gaps 60 to 120 mm long.
+- A gap twice as wide is off by 4 to 8 dB in TE at 60 degrees. No setting is right for TE of deeper gaps, which
+  carry waves along their length. Expect 10 dB or more there, at levels 20 to 40 dB below those square to the line.
+- Leave it off for coatings and raised parts. A line response of a coating that isn't magnetic is far too weak in
+  TM at a slant, by 17 dB at 30 degrees for 1 mm of that resin at 10 GHz. This return is about 30 dB below the
+  strongest one of the coating.
+- A flat metal strip wider than about a wavelength reads too strong in TM at a slant, by 3 dB at 45 degrees and
+  6 dB at 60, with or without the check box.
 - The response file needs lower frequencies: half the look frequency covers slants
   to 60 degrees. The build warns when the file runs out. It says nothing of looks more than
   60 degrees off, which only matter for lines shorter than about a wavelength.
-- It is off by default, because response files do not say whether a feature is bare
-  metal. The build warns when it would matter and estimates the error.
+- It is off by default, because response files do not say whether a feature is a gap.
+  The build warns when it would matter and estimates the error.
 
 Under **Advanced**, **TM phase** and **TE phase** turn the response of a 2-D solver into
 that of a 3-D one: 180° and 0° for GHOST. Enter 0° for both if the file was converted already.

@@ -1391,7 +1391,7 @@ class PanelGuidance(BuildFiles):
         found = [(part.label, part.placed, part.problem) for part in self.panel.vehicle_parts()]
         self.assertEqual(found, [("Body (estimate)", "1", ""), ("Fastener", "12 points", ""), ("seam", "2 lines", "")])
         self.panel.show_part("line", "seam")
-        self.panel.vehicle_feature_controls["line"]["bare_metal"].click()
+        self.panel.vehicle_feature_controls["line"]["slant"].click()
         self.assertEqual(self.next_step, "Ready to build.")
         self.panel._pull_values()
         self.panel.save_recipe_path(self.dir / "tab.assembly.json")
@@ -1613,7 +1613,7 @@ class PanelGuidance(BuildFiles):
                     field.axes[entry].click()
                 elif name == "stand_up":
                     field.box.setChecked(entry)
-                elif name in ("flip", "bare_metal", "onto_surface"):
+                elif name in ("flip", "slant", "onto_surface"):
                     field.setChecked(entry)
                 elif name == "name_edit":
                     field.setText(entry)
@@ -1955,7 +1955,7 @@ class PanelGuidance(BuildFiles):
         # The setting stays with the other ones, another CSV and a saved vehicle.
         controls["flip"].click()
         self.wait()
-        controls["bare_metal"].click()
+        controls["slant"].click()
         moved = [[0.02 if point[0] < 0.0 else point[0], *point[1:]] for point in self.DOOR]
         self.points_csv("moved.csv", ("door", moved), ("seam", [[0.2, -0.2, 0], [0.2, 0.25, 0]]))
         self.pick(controls["csv"], self.dir / "moved.csv")
@@ -5071,17 +5071,17 @@ class PanelGuidance(BuildFiles):
             self.assertTrue(panel.use_solved_body(solved))
         asked.assert_not_called()
 
-    def test_a_line_says_whether_it_is_bare_metal(self):
+    def test_a_line_says_whether_it_is_a_gap(self):
         panel = self.panel
         self.body_and_mesh()
         self.add_seam()
         panel.show_part("line", "seam")
         controls, section = panel.vehicle_feature_controls["line"], panel.line_advanced_section
-        shown = lambda: [controls["bare_metal"].isChecked(), *(box.text() for box in controls["advanced"].values())]
+        shown = lambda: [controls["slant"].isChecked(), *(box.text() for box in controls["advanced"].values())]
         stored = lambda: panel.model.values.line_response_settings.get("seam", {})
         self.assertEqual(shown(), [False, "180°", "0°", "0°"])
         self.assertFalse(section.header.isChecked())
-        controls["bare_metal"].click()
+        controls["slant"].click()
         self.assertEqual((stored()["slant_correction"], stored()["psi_tm_deg"]), (True, 180.0))
         phase = controls["advanced"]["psi_tm_deg"]
         phase.lineEdit().selectAll()
@@ -5095,7 +5095,7 @@ class PanelGuidance(BuildFiles):
         # The window that adds a line has the box too, and starts without it.
         self.points_csv("side.csv", [[0.2, 0.1, 0.0], [0.2, 0.3, 0.0]])
         self.points_csv("coated.csv", [[0.2, 0.1, 0.05], [0.2, 0.3, 0.05]])
-        for name, answer in ("side", {"bare_metal": True}), ("coated", {}):
+        for name, answer in ("side", {"slant": True}), ("coated", {}):
             with self.part_dialogs(answer):
                 self.drop(f"{name}.csv", "seam.grim")
             self.assertEqual(panel.model.values.line_response_settings.get(name, {}).get("slant_correction", False),
@@ -6189,7 +6189,7 @@ class PanelGuidance(BuildFiles):
         self.wait()
         self.assertEqual(self.parts()["line", "seam"][0], "4 lines")
         self.assertEqual(len(drawn("lines", "seam")), 4)
-        controls["bare_metal"].click()
+        controls["slant"].click()
         self.assertEqual(panel.model.values.line_response_settings["seam"]["mirror"], "x")
         self.wait()
         # A click on a mirror image selects its part.

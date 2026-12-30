@@ -1068,18 +1068,38 @@ These rotations convert the stored coefficient convention. Finite-end diffractio
 
 For a look tilted by `tau` out of the plane across a straight line, the transverse
 wavenumber is `k*cos(tau)`. For an infinitely long bare PEC feature the 3-D field
-separates into the two 2-D problems at that wavenumber, so the line coefficient is
-the 2-D coefficient at `f*cos(tau)`:
+separates into the two 2-D problems at that wavenumber, but only on the cone of its scattered
+waves, which does not point back to the radar. A slanted radar sees a straight line only
+through its ends, and there the two polarizations differ. A small gap acts as magnetic dipoles along
+and across the line and electric dipoles normal to the skin. With `m`, `n` and `e` for their strength across
+the line, along it and normal to the skin, straight back to the radar:
 
 ```text
-F(f, tau, phi) = B(f*cos(tau), phi) * line_integral / (4*pi)
+TM: sin^2(phi) * (m + e*sin^2(tau))
+TE: n*cos^2(tau) + cos^2(phi) * (e + m*sin^2(tau))
 ```
 
-`slant_correction` applies this to each line piece, interpolating the complex
-coefficient linearly over the response file's own frequencies. Slants that need a
-frequency below the first stored one keep the first stored one. Inside a dielectric
-the transverse wavenumber is not `k*cos(tau)*sqrt(eps*mu)`, and TM and TE couple, so
-the relation is not exact with materials.
+For a narrow gap `n` is by far the largest. TE then falls with `cos^2(tau)`, as the 2-D coefficient
+of a small gap at `f*cos(tau)` does, and TM hardly changes. `slant_correction` therefore reads TE at `f*cos(tau)`
+and leaves TM:
+
+```text
+F_TE(f, tau, phi) = B_TE(f*cos(tau), phi) * line_integral / (4*pi)
+F_TM(f, tau, phi) = B_TM(f, phi) * line_integral / (4*pi)
+```
+
+It interpolates the complex coefficient linearly over the response file's own frequencies. Slants that need a
+frequency below the first stored one keep the first stored one.
+
+Against exact 3-D solutions of gaps 0.5 to 3 mm wide and 60 to 120 mm long at 10 GHz, no deeper
+than a sixth of a wavelength in the filling, TE is typically within 1 dB up to 45 degrees and 2 dB at 60,
+and in 90 % of the cases within 3.5 and 4.5 dB. Without the correction it is typically off by 2 to 4 dB and
+by 8 to 14 dB. TM of an empty gap is too weak by the factor `1 + sin^2(tau)`, 3.5 dB at 45 degrees
+and 5 dB at 60; most filled gaps come closer. At `f*cos(tau)` TM would be 14 dB too weak at 60 degrees. A gap 6 mm
+wide is off by 4 to 8 dB in TE at 60 degrees. Deeper gaps guide waves along their length in TE, which no line coefficient
+contains. For coatings `e` is large, so neither rule is right. A flat metal strip wider than about a wavelength
+returns `B_TM(f*cos(tau))` instead, so its TM reads `1/cos(tau)` too strong. The
+[study of slanted looks](studies/slanted_looks/README.md) has the solutions and all numbers.
 
 ### Fade toward edge-on
 
