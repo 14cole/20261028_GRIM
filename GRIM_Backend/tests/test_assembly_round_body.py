@@ -275,6 +275,24 @@ class Finding(unittest.TestCase):
                         self.assertLess(away.max(), 3e-4)
                     np.testing.assert_array_equal(body.drawn, np.arange(len(mesh)))
 
+    def test_an_end_a_little_wider_than_the_tube_it_goes_into(self):
+        """A boat tail and a nose cone whose wide end shows by less than a millimeter around the tube."""
+        lean, radius, tube = np.tan(np.radians(23.0)), 0.088, (0.045, 1.35)
+        for wider, inside in ((1e-4, 5e-3), (1e-4, 0.012), (2e-4, 7e-4), (3e-4, 1e-3), (2e-3, 5e-3)):
+            tail = [[radius + wider, tube[0] + inside], [radius + wider - (tube[0] + inside) * lean, 0.0]]
+            rim = tail[1][0] + tube[0] * lean
+            right = [[0.0, tube[1]], [radius, tube[1]], [radius, tail[0][1]], tail[0],
+                     [radius, tail[0][1] - wider / lean], [radius, tube[0]], [rim, tube[0]], tail[1], [0.0, 0.0]]
+            solids = [[[0.0, tube[1]], [radius, tube[1]], [radius, tube[0]], [0.0, tube[0]]],
+                      [[0.0, tail[0][1]], *tail, [0.0, 0.0]]]
+            for up in (1.0, -1.0):
+                with self.subTest(wider=wider, inside=inside, up=up):
+                    mesh = np.concatenate([round_mesh(part, 48) for part in solids]) * [1.0, up, up]
+                    found = find_round_body(mesh).outline * [1.0, up]
+                    for one, other in ((found, np.array(right)), (np.array(right), found)):
+                        away, _ = round_body._nearest_piece(one, round_body._dotted(other, 1e-3)[0])
+                        self.assertLess(away.max(), 1e-3 * tube[1])
+
     def test_what_the_estimate_takes_out_is_what_ghost_adds(self):
         """A flat strip on the skin stays, and a skirt of one solid with its fins is not counted twice."""
         parts = [round_mesh([*OUTLINE[:13], [0.0, 0.15]], 48), round_mesh([[0.0, 0.15], *OUTLINE[12:]], 40)]

@@ -438,6 +438,10 @@ def _meeting(line, others, last, own):
                 first += 1
             found = [(gone[first] + away[first], (piece[first], points[first], number, on[first], spots[first]))]
         crossed = _crossing(points, away, other, on, allowed)
+        while crossed is not None and _goes_in(own, other, crossed[2], crossed[1]):
+            # The other one stands out by less than the play there, and goes on inside.
+            allowed[:crossed[0] + 1] = False
+            crossed = _crossing(points, away, other, on, allowed)
         if crossed is not None:
             before, spot, into = crossed
             reached = gone[before] + np.linalg.norm(spot - points[before])
