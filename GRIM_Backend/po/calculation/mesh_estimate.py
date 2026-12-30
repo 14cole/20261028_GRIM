@@ -107,13 +107,17 @@ def _above(turn, limit_deg):
     return turn > math.radians(limit_deg) + 1e-5
 
 
-def _single_bends(turn, along, corners, face, other, least_deg, most_deg):
+def _single_bends(turn, along, corners, face, other, least_deg, most_deg, drawn=None):
     """Sides that turn by ``least_deg`` to ``most_deg`` with skin beside them that does not.
 
     A crease is one; the sides of a curve drawn with flat triangles are not: there the turn
     goes on, by a quarter as much or more about the same direction, at the next line of
     sides. ``turn``, unit direction ``along`` and vertex numbers ``corners`` belong to the
     sides between ``face`` and ``other``. Turns above ``most_deg`` end the skin.
+    ``drawn``, the triangles and the point where each side begins, tells flat faces of the body
+    from steps of a curve as well. A curve then has three such lines or more, each turning by a
+    third as much as the next one at least, and no stretch of it is ten times as wide as the
+    next. A single triangle can lie unevenly on a curve, so one of the two at a crease has several.
     """
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
@@ -133,6 +137,8 @@ def _single_bends(turn, along, corners, face, other, least_deg, most_deg):
     owner = np.concatenate([patch[face[bent]], patch[other[bent]]])
     order = np.argsort(owner, kind="stable")
     side, owner = side[order], owner[order]
+    # Where the same side stands for the patch on its other side.
+    partner = np.argsort(order)[(order + len(bent)) % len(order)]
     # Sides that follow each other around the patch without a corner are one line.
     entry = np.tile(np.arange(len(side)), 2)
     vertex = corners[side].T.ravel()
@@ -143,8 +149,23 @@ def _single_bends(turn, along, corners, face, other, least_deg, most_deg):
                & (np.einsum("ij,ij->i", leaving[one], leaving[two]) < -0.85))
     one, two = entry[one], entry[two]
     line = groups(one[follows], two[follows], len(side))
+    fits, much = np.ones(len(side), bool), 0.25
+    if drawn is not None:
+        triangles, start = drawn
+        holds = np.bincount(patch)
+        found &= (holds[patch[face]] > 1) | (holds[patch[other]] > 1)
+        # How wide the patch is across each of its lines.
+        one = np.unique(line, return_index=True)[1]
+        size = holds[owner[one]]
+        begin = np.cumsum(size) - size
+        inside = np.argsort(patch, kind="stable")[
+            np.arange(size.sum()) + np.repeat((np.cumsum(holds) - holds)[owner[one]] - begin, size)]
+        way = triangles[inside] - np.repeat(start[side[one]], size, axis=0)[:, None]
+        off = np.linalg.norm(np.cross(way, np.repeat(along[side[one]], size, axis=0)[:, None]), axis=2)
+        wide = np.maximum.reduceat(off.max(axis=1), begin)[line]
+        fits, much = wide <= 10.0 * wide[partner], 1.0 / 3.0
     order = np.lexsort((line, owner))
-    side, owner, line = side[order], owner[order], line[order]
+    side, owner, line, fits = side[order], owner[order], line[order], fits[order]
     begin = np.flatnonzero(np.diff(line, prepend=-1))
     count = np.diff(begin, append=len(line))
     # Of a long line, a hundred sides or so speak for all.
@@ -155,17 +176,33 @@ def _single_bends(turn, along, corners, face, other, least_deg, most_deg):
     spot = np.zeros(len(patch), int)
     spot[owner[speaks[begin]]] = np.arange(len(begin))
     # Compare each side with those of the other lines around the same patch.
-    own = np.flatnonzero(found[side])
+    own = np.flatnonzero(found[side]) if drawn is None else np.arange(len(side))
     many = count[spot[owner[own]]]
-    for some in np.split(np.arange(len(own)), np.flatnonzero(
-            np.diff(np.cumsum(many) // 1_000_000)) + 1):
-        size = many[some]
-        mine = np.repeat(own[some], size)
-        near = speaks[np.arange(size.sum()) - np.repeat(np.cumsum(size) - size, size)
-                      + np.repeat(begin[spot[owner[own[some]]]], size)]
-        alike = np.abs(np.einsum("ij,ij->i", along[side[mine]], along[side[near]]))
-        goes_on = (line[mine] != line[near]) & (turn[side[near]] * alike > 0.25 * turn[side[mine]])
-        found[side[mine[goes_on]]] = False
+    parts = np.split(np.arange(len(own)), np.flatnonzero(np.diff(np.cumsum(many) // 1_000_000)) + 1)
+
+    def going_on():
+        """Sides, each with one of another line around the same patch at which the turn goes on."""
+        for some in parts:
+            size = many[some]
+            mine = np.repeat(own[some], size)
+            near = speaks[np.arange(size.sum()) - np.repeat(np.cumsum(size) - size, size)
+                          + np.repeat(begin[spot[owner[own[some]]]], size)]
+            alike = np.abs(np.einsum("ij,ij->i", along[side[mine]], along[side[near]]))
+            on = ((line[mine] != line[near]) & fits[mine] & fits[near]
+                  & (turn[side[near]] * alike > much * turn[side[mine]]))
+            yield mine[on], near[on]
+
+    if drawn is None:
+        for mine, _near in going_on():
+            found[side[mine]] = False
+        return found
+    ends = np.ones(len(side), bool)
+    for mine, _near in going_on():
+        ends[mine] = False
+    # The turn goes on both ways from these, so a line at which it goes on with one of them is of a curve.
+    inner = np.bincount(side, ends, len(turn)) == 0
+    for mine, near in going_on():
+        found[side[mine[inner[side[mine]] | inner[side[near]]]]] = False
     return found
 
 
@@ -465,6 +502,7 @@ class MeshShape:
                  np.stack([corner[face, first % 3], corner[face, (first % 3 + 1) % 3]], axis=1),
                  face, other)
         sharp = _above(turn, SHARP_EDGE_DEG)
+        shallow = _single_bends(*sides, 1.0, SHARP_EDGE_DEG, (triangles, head))
         single = _single_bends(*sides, CREASE_DEG, SHARP_EDGE_DEG) & ~sharp
         sharp |= single
         smooth = ~sharp
@@ -482,6 +520,10 @@ class MeshShape:
         joined = smooth & alike
         self.corner_normals, point = _corner_normals(
             corner, triangles, self.normals, self.area, (first[joined], second[joined]))
+        # To a ray that bounces, a flat face beside a shallow crease is flat, and no part of a curve.
+        joined &= ~shallow
+        self.bounce_normals = _corner_normals(
+            corner, triangles, self.normals, self.area, (first[joined], second[joined]))[0]
         level = np.zeros(len(triangles), bool)
         in_plane = joined & (np.einsum(
             "ij,ij->i", self.normals[face], self.normals[other]) > 1.0 - 1e-9)
@@ -765,7 +807,7 @@ class _Bounces:
 
     def _skin(self, face, point, steps):
         """Unit normal of the smooth skin, and its change along both ``steps``."""
-        gradient, normals = self.gradient[face], self.shape.corner_normals[face]
+        gradient, normals = self.gradient[face], self.shape.bounce_normals[face]
         share = np.clip(1.0 / 3.0 + np.einsum(
             "nij,nj->ni", gradient, point - self.shape.triangles[face].mean(axis=1)), 0.0, 1.0)
         normal = np.einsum("ni,nij->nj", share, normals)

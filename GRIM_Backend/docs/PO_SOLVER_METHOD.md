@@ -208,6 +208,24 @@ on a hollow one behind it. Each part of a tube that has bounced is therefore fol
 along its last leg to where it lands itself. Doubling the number of pieces changed strong looks of a winged
 body by about 0.3 dB, and its cross-pol, 20 dB and more below them, by a few dB.
 
+A curved skin reflects a tube in the direction that the skin has there, which the triangles around that
+place give together. A flat face keeps its own direction, also beside a crease of 1 to 10 degrees, which is
+no edge. The triangles tell the two apart: a curve goes on bending at three lines of sides or more, by at
+least a third as much from one to the next, and no strip of it is ten times as wide as the one beside it.
+Against the double reflection between two beveled fins at a right angle, in closed form, 300 mm deep and
+300 mm wide, elevation 15 degrees, VV, looks within 40 dB of the peak, the middle of the differences:
+
+| Bevel | Flat faces kept flat | Taken for a curve |
+| --- | --- | --- |
+| 6.8 degrees, 3 GHz | 0.04 dB | 2.1 dB |
+| 6.8 degrees, 5 GHz | 0.04 dB | 6.5 dB |
+| 4 degrees, 5 GHz | 0.06 dB | 9.8 dB |
+| 2.5 degrees, 5 GHz | 0.17 dB | 9.6 dB |
+
+Bevels below 1 degree still count as a curve. The bounces are right this way, but the level of a finned body
+does not come closer to a full-wave solution on the whole, because what physical optics leaves out on
+such fins is larger.
+
 ## Coated skin
 
 A coating is its surface impedance over frequency, for its outer side, from the same CSV that
@@ -373,8 +391,8 @@ With the direction of each triangle alone, the rear rim was missing there: the o
 read -14.5 / -5.2 dB, and -5.2 / -2.6 dB with GHOST.
 
 Single looks at bounces depend on the mesh more. Of the looks at the example rocket within 40 dB of the
-peak, 3.6 / 8.6 / 8.1% moved by more than 3 dB at 3 / 5 / 10 GHz when every triangle was cut into four,
-and up to 2% when it was turned by 33 degrees, but at most 0.3% with one bounce. Solved together with
+peak, 1.9 / 2.7 / 5.6% moved by more than 3 dB at 3 / 5 / 10 GHz when every triangle was cut into four,
+and up to 0.6% when it was turned by 33 degrees, but at most 0.3% with one bounce. Solved together with
 10 GHz, 0.15% of them moved that far at 3 GHz, because the highest frequency sets how finely rays split.
 
 Closed forms for square corners at broadside, 16 wavelengths wide, are met within 0.05 dB:
