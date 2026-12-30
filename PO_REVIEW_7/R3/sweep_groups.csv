@@ -1,0 +1,5 @@
+method,test,group,n,over3,above_micro,max_dB,median_dB,stock_gain,stock_loss,stock_worse,stock_base_over3,quartered_gain,quartered_loss,quartered_worse,quartered_base_over3
+combined,mirror,development,312,0,0,2.5035991058075524e-09,9.914291609902648e-14,8,0,0,15,9,0,0,6
+local,mirror,development,312,0,312,2.150019353397667,0.07208301537640249,8,0,83,2,9,0,161,17
+quartered,mirror,development,312,9,268,15.007873870300813,0.05826402894847149,3,4,104,14,0,0,0,0
+stock,mirror,development,312,8,312,7.381546051842154,0.13102560778800765,0,0,0,0,4,3,208,14

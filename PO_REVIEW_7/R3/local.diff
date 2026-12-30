@@ -1,0 +1,53 @@
+--- a/GRIM_Backend/po/calculation/mesh_estimate.py
++++ b/GRIM_Backend/po/calculation/mesh_estimate.py
+@@ -783,6 +783,11 @@
+     return _Tubes(*(np.concatenate(column) for column in zip(*parts)))
+
+
++def all_sides(x):
++    """The third side is the difference of the two stored sides."""
++    return np.concatenate((x, x[:,1:2]-x[:,0:1]),axis=1)
++
++
+ class _Bounces:
+     """What reaches the radar after two or more reflections.
+
+@@ -817,13 +822,14 @@
+
+         triangles, middle = self.shape.triangles, corners.mean(axis=1)
+         radius = np.linalg.norm(corners - middle[:, None], axis=2).max(axis=1)
++        margin = 64 * np.finfo(float).eps * self.shape.extent
+         found = np.zeros(len(corners), bool)
+-        for piece, face in self.occluder.triangles_near(middle, radius, cancel_check):
++        for piece, face in self.occluder.triangles_near(middle, radius + margin, cancel_check):
+             height = np.einsum("nij,nj->ni", triangles[face] - middle[piece, None], normals[piece])
+             rises = height.max(axis=1) > 0.25 * radius[piece]
+             piece, face = piece[rises], face[rises]
+             away, _ = TriangleSurface._closest_on_triangles(middle[piece], triangles[face])
+-            found[piece[away <= radius[piece] ** 2]] = True
++            found[piece[away <= (radius[piece] + margin) ** 2]] = True
+         return found
+
+     def _skin(self, face, point, steps):
+@@ -959,9 +965,10 @@
+         facing = dot(ray, plane)[:, None]
+         steps = steps - (np.einsum("nsj,nj->ns", steps, plane) / facing)[:, :, None] * ray[:, None]
+         change = self._skin(face, point, steps)[1]
++        s3, t3, n3 = map(all_sides, (steps, turns, change))
+         bend = 0.5 * np.abs(
+-            np.einsum("nsj,nsj->ns", steps, turns)
+-            + np.einsum("nsj,nsj->ns", steps, change) * dot(plane, look - ray)[:, None])
++            np.einsum("nsj,nsj->ns", s3, t3)
++            + np.einsum("nsj,nsj->ns", s3, n3) * dot(plane, look - ray)[:, None])
+         if impedance is None:
+             carried = -tubes.carried + 2.0 * np.einsum(
+                 "npj,nj->np", tubes.carried, normal)[:, :, None] * normal[:, None]
+@@ -972,7 +979,7 @@
+             face=face, point=point, steps=steps, ray=ray, turns=turns, carried=carried,
+             path=tubes.path + reach, leg=reach, focus=tubes.focus + _roots_within(c0, c1, c2, reach),
+         ), np.abs(c0 + reach * (c1 + reach * c2)), bend.max(axis=1), np.abs(
+-            np.einsum("nsj,nj->ns", turns, plane) / facing).max(axis=1)
++            np.einsum("nsj,nj->ns", t3, plane) / facing).max(axis=1)
+
+     def _radiate(self, field, look, k, order, receive, impedance, tubes, size, cancel_check):
+         """Physical-optics field of the currents that the tubes excite where they land."""
