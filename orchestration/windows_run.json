@@ -11,12 +11,8 @@
   },
   "scripts": [
     {
-      "version": "main",
-      "script": "UPD-264/on_windows/same.py"
-    },
-    {
       "version": "UPD-263,UPD-264",
-      "script": "UPD-264/on_windows/same.py"
+      "script": "UPD-264/on_windows/small_checked.py"
     }
   ]
 }
