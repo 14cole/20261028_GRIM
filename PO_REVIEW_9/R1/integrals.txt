@@ -1,0 +1,16 @@
+Maximum relative asymmetry 2.1312201079000696e-15
+Unit square self static integral 2.9732095982473794 maximum absolute error 1.2043699371133698e-12
+Unit square edge static integral 1.1121286898490066 maximum absolute error 8.453238109495942e-13
+Unit square corner static integral 0.7489522185493662 maximum absolute error 9.170442183403793e-13
+Local symmetry, signs, accumulation and square integral checks passed.
+Maximum relative asymmetry 2.7059425926365734e-15
+Unit square self static integral 2.9732095982473794 maximum absolute error 1.2043699371133698e-12
+Unit square edge static integral 1.1121286898490066 maximum absolute error 8.453238109495942e-13
+Unit square corner static integral 0.7489522185493662 maximum absolute error 9.170442183403793e-13
+Local symmetry, signs, accumulation and square integral checks passed.
+5 GHz, sectors, row from nose, angular offset 96 1 0 relative differences (original, graded, finer) 0.13632488906185145 1.2312978524893392e-08 1.2460196196036124e-12
+5 GHz, sectors, row from nose, angular offset 96 1 1 relative differences (original, graded, finer) 0.12234121595887792 3.191588556862359e-06 6.578874141768952e-10
+5 GHz, sectors, row from nose, angular offset 96 2 2 relative differences (original, graded, finer) 0.29043921188210325 4.947907549642138e-05 1.987145581718333e-07
+5 GHz, sectors, row from nose, angular offset 192 1 0 relative differences (original, graded, finer) 0.21046319640181124 4.935053269192565e-08 7.572217725119475e-12
+5 GHz, sectors, row from nose, angular offset 192 1 1 relative differences (original, graded, finer) 0.2014373373783854 1.2039014142056124e-05 2.390815108189611e-09
+5 GHz, sectors, row from nose, angular offset 192 2 2 relative differences (original, graded, finer) 0.7638092271628568 0.00021622558160159792 6.257946217286368e-07
