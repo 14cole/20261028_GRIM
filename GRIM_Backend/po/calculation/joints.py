@@ -274,30 +274,66 @@ class Joints:
         flat = lambda value: np.broadcast_to(value, (*many, *value.shape[3:])).reshape(-1, *value.shape[3:])
         points, into, normals = (flat(value) for value in (points[:, :, None], into[:, None], normals[:, None]))
         rise, part = flat(rise[:, None]), flat(part[:, None, None])
-        foot, gap = np.full(len(points), np.inf), np.zeros(len(points))
-        left, before = np.arange(len(points)), 0.0
-        while len(left):
-            # Always the same places, so that a run with other frequencies finds the same.
-            far = max(2.0 * before, self.level)
-            on, way = self._covered(points[left] + far * into[left], into[left], normals[left], rise[left], part[left])
-            some, gap[left[on]] = left[on], way[on]
-            foot[some] = 0.0 if before == 0.0 else self._narrowed(
-                np.full(len(some), before), np.full(len(some), far), gap, some, points, into, normals, rise, part)
-            left, before = left[~on], far
-            if far >= farthest:
-                break
-        foot[foot > farthest] = np.inf
+        foot = np.full(len(points), np.inf)
+        on, gap = self._covered(points + self.level * into, into, normals, rise, part)
+        foot[on] = 0.0
+        left = np.flatnonzero(~on)
+        row, way = self._beginnings(points[left], into[left], normals[left], rise[left], part[left], farthest)
+        while len(row):
+            first = np.diff(row, prepend=-1) > 0
+            some, start = left[row[first]], way[first]
+            on, off = self._covered(points[some] + (start + 0.25 * self.level)[:, None] * into[some], into[some],
+                                    normals[some], rise[some], part[some])
+            foot[some[on]], gap[some[on]] = start[on], off[on]
+            next_ = ~first & np.isinf(foot[left[row]])
+            row, way = row[next_], way[next_]
         return foot.reshape(many), gap.reshape(many)
 
-    def _narrowed(self, low, high, gap, some, points, into, normals, rise, part):
-        """Between which two distances from the edge the other solid begins; the farther one."""
-        while len(some) and (high - low).max() > 0.25 * self.level:
-            middle = 0.5 * (low + high)
-            on, way = self._covered(points[some] + middle[:, None] * into[some], into[some], normals[some], rise[some],
-                                    part[some])
-            low, high = np.where(on, low, middle), np.where(on, middle, high)
-            gap[some[on]] = way[on]
-        return high
+    def _beginnings(self, points, into, normals, rise, part, farthest):
+        """Where another solid may begin to cover the face that goes on ``into`` from each point: rows of the
+        point and the way from it, both in order.
+
+        That is where skin that looks at the face comes near enough, or where the line right above the face
+        goes into a solid.
+        """
+        shape, rows, ways = self.shape, [np.zeros(0, int)], [np.zeros(0)]
+        half, beside = 0.5 * farthest, np.cross(into, normals)
+        for point, face in self.occluder.triangles_near(
+                points + half * into, half + self.play + rise + shape.sag.max(), self.cancel_check):
+            some = shape.part[face] != part[point]
+            point, face = point[some], face[some]
+            corner = self.occluder.tris[face] - points[point][:, None]
+            off = _dot(corner, beside[point][:, None])
+            some = (off.min(axis=1) <= 0.0) & (off.max(axis=1) >= 0.0)
+            point, face, corner, off = point[some], face[some], corner[some], off[some]
+            # Where the sides of the triangle cross the plane of the line and the normal: how far along, how high.
+            next_ = np.roll(off, -1, axis=1)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                share = np.where(off == next_, 0.0, off / (off - next_))[:, :, None]
+            place = np.where((off * next_ <= 0.0)[:, :, None],
+                             corner + share * (np.roll(corner, -1, axis=1) - corner), np.nan)
+            along, high = _dot(place, into[point][:, None]), _dot(place, normals[point][:, None])
+
+            def crossed(height):
+                """How far along each of the three lines between those places is this high."""
+                ahead, above = np.roll(along, -1, axis=1), np.roll(high, -1, axis=1)
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    part = (height[:, None] - high) / (above - high)
+                return np.where((part >= 0.0) & (part <= 1.0), along + part * (ahead - along), np.nan)
+
+            over, under = (self.play + rise)[point] + shape.sag[face], -rise[point] - shape.sag[face] - self.lift
+            near = np.concatenate([np.where((high <= over[:, None]) & (high >= under[:, None]), along, np.nan),
+                                   crossed(over), crossed(under)], axis=1)
+            enters = crossed(np.full(len(point), self.lift))
+            for place, some in ((near, _dot(normals[point], shape.normals[face]) <= -0.5),
+                                (enters, _dot(into[point], shape.normals[face]) < 0.0)):
+                way = np.fmin.reduce(np.where(place >= self.level, place, np.nan), axis=1)
+                some = np.flatnonzero(some & (way <= farthest))
+                rows.append(point[some])
+                ways.append(way[some])
+        row, way = np.concatenate(rows), np.concatenate(ways)
+        order = np.lexsort((way, row))
+        return row[order], way[order]
 
     def _covered(self, points, into, normals, rise, part):
         """Whether another solid lies against the skin at these points or holds it, and how far off it is."""
@@ -407,7 +443,13 @@ class Joints:
                 # Not one whose outer face is covered as well, such as that of a tube inside a thin ring.
                 & (foot[row[two], 1 - side[two]] > foot[row[two], side[two]]))
         one, two, off = one[fits], two[fits], (off + beside)[fits]
-        order = np.lexsort((off, one))
+        # The lowest step first, as a run with lower frequencies finds higher ones as well; then the nearest edge.
+        step = foot[row[two], side[two]]
+        order = np.lexsort((step, one))
+        lowest = step[order][np.maximum.accumulate(np.where(
+            np.diff(one[order], prepend=-1) > 0, np.arange(len(order)), 0))]
+        order = order[step[order] <= lowest + self.level]
+        order = order[np.lexsort((off[order], one[order]))]
         order = order[np.diff(one[order], prepend=-1) > 0]
         one, two = one[order], two[order]
         other, face = row[two], 1 - side[two]
