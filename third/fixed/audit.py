@@ -1,6 +1,5 @@
 """Verify expected coverage and summarize effects of changing a single feature."""
 from analyze import datafile, score, methods, save, root, record
-from pathlib import Path
 import argparse, json
 import numpy as np
 

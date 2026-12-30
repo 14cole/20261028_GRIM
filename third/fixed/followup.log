@@ -1,0 +1,15 @@
+meters 1 fill panels 311
+meters 1 plain panels 300
+meters 1 one panels 298
+meters 1 fixed HH max +2.596637 dB at 95 deg, misses [], max shift 9.643275e-16 dB
+meters 1 one HH max +4.171176 dB at 175 deg, misses [  0.   5.  10. 170. 175. 180.], max shift 9.643275e-16 dB
+inches 1 fill panels 311
+inches 1 plain panels 300
+inches 1 one panels 298
+inches 1 fixed HH max +2.596637 dB at 95 deg, misses [], max shift 6.1746e-07 dB
+inches 1 one HH max +4.171176 dB at 175 deg, misses [  0.   5.  10. 170. 175. 180.], max shift 2.325572e-07 dB
+meters 1.5 fill panels 453
+meters 1.5 plain panels 440
+meters 1.5 one panels 438
+meters 1.5 fixed HH max +1.704206 dB at 95 deg, misses [], max shift 0.892436 dB
+meters 1.5 one HH max +2.376740 dB at 0 deg, misses [], max shift 1.971355 dB

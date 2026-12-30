@@ -1,0 +1,15 @@
+E 2.95 GHz HH, magnitude of filled minus intact metal
+  0 deg  3.3694906e-07 vs 2.2075139e-07, +3.673216 dB (+3.652814 against modes) at 40.8344 dB down, 0.478159% peak. Fine +2.376740, both lips +2.596623, lip32 +0.021475, shared +0.021476 dB
+  5 deg  6.2958707e-07 vs 4.2077755e-07, +3.500065 dB (+3.479659 against modes) at 35.2314 dB down, 0.859262% peak. Fine +2.283474, both lips +2.596624, lip32 +0.021478, shared +0.021478 dB
+ 10 deg  1.1184532e-06 vs 7.8690027e-07, +3.053963 dB (+3.033553 against modes) at 29.7941 dB down, 1.364358% peak. Fine +1.992057, both lips +2.596626, lip32 +0.021481, shared +0.021482 dB
+170 deg  1.1113863e-06 vs 7.3943368e-07, +3.539316 dB (+3.518918 against modes) at 30.3345 dB down, 1.530604% peak. Fine +2.029029, both lips +2.596614, lip32 +0.021470, shared +0.021470 dB
+175 deg  6.0556709e-07 vs 3.7463079e-07, +4.171176 dB (+4.150782 against modes) at 36.2404 dB down, 0.950315% peak. Fine +2.248660, both lips +2.596611, lip32 +0.021465, shared +0.021465 dB
+180 deg  2.9553485e-07 vs 1.854633e-07, +4.047014 dB (+4.026624 against modes) at 42.3473 dB down, 0.452950% peak. Fine +2.075659, both lips +2.596611, lip32 +0.021465, shared +0.021465 dB
+one worst +4.171176 dB at 175 degrees, HH. Misses 6.
+bare worst +4.171176 dB at 175 degrees, HH. Misses 6.
+inches worst +4.171176 dB at 175 degrees, HH. Misses 6.
+fine worst +2.376740 dB at 0 degrees, HH. Misses 0.
+fixed worst +2.596637 dB at 95 degrees, HH. Misses 0.
+rotated worst +2.596637 dB at 95 degrees, HH. Misses 0.
+lip32 worst +0.021490 dB at 145 degrees, HH. Misses 0.
+shared worst +0.021490 dB at 145 degrees, HH. Misses 0.

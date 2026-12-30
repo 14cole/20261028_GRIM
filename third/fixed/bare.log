@@ -1,0 +1,6 @@
+one HH 298 panels, max shift 9.643275e-16 dB, error +4.171176 dB, misses 6
+one VV 298 panels, max shift 9.643275e-16 dB, error +0.010196 dB, misses 0
+plain HH 300 panels, max shift 9.643275e-16 dB, error +2.596637 dB, misses 0
+plain VV 300 panels, max shift 9.643275e-16 dB, error +0.009989 dB, misses 0
+cycle HH 300 panels, max shift 7.44463e-07 dB, error +2.596637 dB, misses 0
+cycle VV 300 panels, max shift 7.47836e-11 dB, error +0.009989 dB, misses 0

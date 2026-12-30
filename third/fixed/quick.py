@@ -32,4 +32,20 @@ def faults():
     err=score.db(damaged/row[j])
     assert err>3 and score.db(damaged/b[0,j])>3
     print(f'Caught +1% of peak fault on A 3 GHz HH {theta[j]:g} deg ({err:+.5f} dB).')
+    # Exercise the real analysis path on a damaged copy of a saved GHOST field.
+    # The source archive stays untouched.
+    from tempfile import TemporaryDirectory
+    from pathlib import Path
+    values=dict(d)
+    values['filled'][0,j]+=.01*pk*row[j]/abs(row[j])
+    values['fixed_diff']=values['filled']-values['intact']
+    values['one_diff']=values['filled']-values['simple']
+    with TemporaryDirectory(dir=root) as tmp:
+        path=Path(tmp)/p.name
+        path.write_bytes(p.read_bytes())
+        np.savez(path.with_suffix('.npz'),**values)
+        damaged=next(x for x in report.record(path)
+                     if x['method']=='fixed' and x['angle']==theta[j] and x['pol']=='HH')
+    assert damaged['miss'] and not damaged['disputed']
+    print('Caught the same offset in the saved filled field at {db:+.6f} dB.'.format(**damaged))
 if __name__=='__main__':evidence();faults()
