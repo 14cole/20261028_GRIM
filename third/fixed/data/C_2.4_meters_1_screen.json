@@ -1,0 +1,43 @@
+{
+ "tag": "C",
+ "f": 2.4,
+ "units": "meters",
+ "factor": 1,
+ "mode": "screen",
+ "filled": {
+  "n": 266,
+  "n_outer": 253,
+  "checked": false
+ },
+ "intact": {
+  "n": 249,
+  "n_outer": 249,
+  "checked": false
+ },
+ "fixed_equal": false,
+ "status": "ok",
+ "simple": {
+  "n": 248,
+  "n_outer": 248,
+  "checked": false
+ },
+ "one_equal": false,
+ "filled32": {
+  "n": 285,
+  "n_outer": 266,
+  "checked": false
+ },
+ "intact32": {
+  "n": 264,
+  "n_outer": 264,
+  "checked": false
+ },
+ "lip32_equal": false,
+ "copy": {
+  "n": 266,
+  "n_outer": 266,
+  "checked": false
+ },
+ "shared_equal": true,
+ "reused": "fixed"
+}
