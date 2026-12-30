@@ -1011,12 +1011,62 @@ where `R` rotates tangential test rows and `Kcc` includes the MFIE jump.
 The full multilayer path uses the same core equation. Partial core surfaces
 meeting material junctions retain their existing junction formulation.
 
+A partly coated body may have any arrangement of coatings: one on another, separate areas of one
+material, a filled ring, or an air pocket under a coating. The map of the drawing's regions
+(`geometry/regions.py`) tells which sides bound which region. Every region that a drawing closes off
+has its own unknowns, also where two regions hold the same material.
+
+Each side is meshed for the materials next to it, as in 2D. A coating elsewhere on the body leaves the
+panels of a bare side alone. Panels on the two walls of a gap may be longer than the gap is wide, and
+also much shorter: pairs of short ones are integrated directly.
+
 Preview, certified dispatch and direct full-coating APIs require every inner
 interface/core to lie strictly inside its enclosing surface, without crossing
 or touching it. Same-surface separated pairs route to checked near integration
 when the gap is below twice the larger panel length, as well as the existing
 angular-resolution threshold. Preview memory includes these geometric pair
 counts; a fixed index stencil alone cannot price tight grooves accurately.
+
+### Fastener in a flat skin
+
+`bor/fastener.py` finds what a round fastener adds to a flat skin that has no edge, which is what
+Assembly needs for a copy at a point. The drawing ends on the skin at Y = 0. GHOST carries the skin on
+to four round plates, 0.2 wavelengths thick, whose skin reaches 2, 2 1/3, 2 2/3 and 3 wavelengths past the
+fastener. It solves each with the fastener and with bare skin in its place, and subtracts.
+
+The plates' edges do not cancel in that difference. A wave along the skin is weaker at the fastener
+than on an endless skin, because its front edge is only a few wavelengths away, and it counts twice,
+on the way in and out. The edge also returns the waves that the fastener sends along the skin. For a small
+metal dome one plate is up to 6 dB off straight on, and 8 to 11 dB at 5 degrees above the skin.
+
+Both effects follow known laws in the plate's radius `a` and the wavenumber `k`:
+
+- **Front edge.** The factor `(1 + F)^2`, where `F` is Sommerfeld's Fresnel integral for the edge of a half
+  plane, times `1/sqrt(sin(t) + 2/(pi k a))` for the round edge that gathers the wave at its axis. `t`
+  is the angle from the axis. On a coating or an impedance the ground wave of that skin takes the place of the wave
+  along metal. Its impedance follows from the layers at that angle.
+- **Waves by way of an edge.** Four terms with the phases `exp(-j k a (1 - sin t))`, `exp(-j k a (1 + sin t))`,
+  `exp(-2j k a (1 - sin t))` and `exp(-2j k a)`. Their sizes depend on the fastener and are not known.
+
+At each angle a least-squares fit takes the four differences apart into the response on the endless skin
+and these terms. The unknown terms are held to their usual size (8, 8, 8 and 2 times the
+size of a ray from the edge), and the differences are taken to be right to 3 percent.
+
+Along the skin itself, HH is zero, and VV too if the skin is coated or has an impedance: the wave has faded
+out on its way. Straight on, V and H are the same look, and both get their mean.
+
+**Mesh.** The drawn lines keep their points and their N. Where N is not a positive count, a line gets
+small panels at its corners, the first a tenth of the line long. They are for narrow gaps: without them, the phase of a
+coated fastener with a gap of 0.01 wavelengths changed by up to 23 degrees on the finer mesh, with them by up to 6 degrees
+and 0.5 dB. The added skin has 10 panels per
+wavelength in what it touches, or the drawn skin's N if that is negative. It is the same with and without the
+fastener, except in the fastener's place. Small panels also stand next to the fastener and at the
+plate's corners, the first 0.005 wavelengths long. A coated fastener can return
+less than a hundredth of what its plate returns. Without the small panels at the corners the plate's own error
+was a third of such a response.
+
+With the finer mesh of the usual check, only the smallest plate is solved again. Its change is added to
+all four differences, and the usual limits apply to the fastener's own response.
 
 ## TE sheets
 

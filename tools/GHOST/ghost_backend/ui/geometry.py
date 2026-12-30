@@ -48,7 +48,7 @@ from ghost_backend.geometry.io import (
     material_filename_from_row,
     parse_geometry,
 )
-from ghost_backend.runs.setup import HALF_OUTLINE, looks_like_half_outline
+from ghost_backend.runs.setup import FASTENER, HALF_OUTLINE, looks_like_fastener, looks_like_half_outline
 
 
 SEGMENT_TYPE_OPTIONS: 'List[Tuple[str, str]]' = segment_type_options()
@@ -520,6 +520,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         self.region_artists: 'List[Any]' = []
         self._region_key = None
         self._region_report = None
+        self._fastener = False
         self._region_hover: 'List[Tuple[Any, str]]' = []
         self._region_timer = QTimer(self)
         self._region_timer.setSingleShot(True)
@@ -584,6 +585,15 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         if index < 0:
             raise ValueError("Geometry mode must be '2d' or 'bor'.")
         self.cmb_geometry_mode.setCurrentIndex(index)
+
+    def set_fastener(self, fastener):
+        """Whether the outline of a round body is a fastener's, which ends on the skin around it."""
+        if fastener != self._fastener:
+            self._fastener = fastener
+            self._on_geometry_mode_changed()
+
+    def _meters_per_unit(self):
+        return 0.0254 if self.geometry_units() == "inches" else 1.0
 
     def _on_geometry_mode_changed(self, *_):
         self._cancel_validation()
@@ -1884,7 +1894,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
             self._region_timer.start()
 
     def _region_signature(self):
-        return (self.geometry_mode(), self.geometry_units(), tuple(
+        return (self.geometry_mode(), self._fastener, self.geometry_units(), tuple(
             (seg.name, tuple(self._ensure_prop_len(seg.properties, 5)), tuple(seg.x), tuple(seg.y))
             for seg in self.segments))
 
@@ -1894,9 +1904,15 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         key = self._region_signature()
         if key != self._region_key:
             mode = self.geometry_mode()
-            meters_scale = .0254 if self.geometry_units() == "inches" else 1.0
+            meters_scale, segments = self._meters_per_unit(), self.segments
+            if self._fastener:
+                from ghost_backend.bor.fastener import closing_segments
+                try:
+                    segments = [*segments, *closing_segments(segments, meters_scale)]
+                except (IndexError, KeyError, TypeError, ValueError):
+                    pass                        # still being drawn
             self._region_report = analyze_regions(
-                primitives_from_editor_segments(self.segments, mode=mode), mode=mode,
+                primitives_from_editor_segments(segments, mode=mode), mode=mode,
                 tol=1e-9 / meters_scale if mode == "bor" else None,
                 meters_scale=meters_scale)
             self._region_key = key
@@ -2338,7 +2354,7 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         worker.audit = GeometryAudit(copy.deepcopy(self.segments),
             self._read_small_table(self.table_ibc), self._read_small_table(self.table_diel),
             material_dir, worker.checkpoint, mode=self.geometry_mode(),
-            meters_scale=.0254 if self.geometry_units() == "inches" else 1.0)
+            meters_scale=self._meters_per_unit(), fastener=self._fastener)
         worker.version = self._validation_version
         self._validation_worker = worker
         worker.ready.connect(self._validation_ready)
@@ -2364,6 +2380,9 @@ class GeometryTab(GeometryInspectionMixin, QWidget):
         findings, issue_rows = result
         if self.geometry_mode() == "2d" and looks_like_half_outline(self.get_geometry_snapshot()):
             findings = [("WARN", -1, HALF_OUTLINE), *findings]
+        elif self.geometry_mode() == "bor" and not self._fastener and looks_like_fastener(
+                self.get_geometry_snapshot(), self._meters_per_unit()):
+            findings = [("ERROR", -1, FASTENER), *findings]
         grouped = {"ERROR": [], "WARN": [], "INFO": []}
         for finding in findings:
             grouped[finding[0]].append(finding)

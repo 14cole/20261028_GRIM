@@ -1259,6 +1259,21 @@ class PlacedParts(BuildFiles):
             self.rewrite(self.dir / "sweep.grim", f"{name}.grim", change)
             self.assertNotIn("on its side", response_traits(self.dir / f"{name}.grim"))
 
+    def test_a_fastener_from_ghost_stands_already(self):
+        """GHOST's own run for a fastener in a flat skin gives a file that needs nothing but its points."""
+        level = np.arange(0.0, 91.0, 5.0)
+        vv, hh = bolt(level)
+        fields.save_fastener_grim({GHZ: dict(theta_deg=level, amp_vv=vv, amp_hh=hh)}, str(self.dir / "latch.grim"))
+        self.assertEqual(response_traits(self.dir / "latch.grim"), {"3-D", "own axes"})
+        placed = load_placed_response(self.dir / "latch.grim")
+        stood = load_placed_response(write_round_part(self.dir / "sweep.grim", level, [0.0]), stand_up=True)
+        np.testing.assert_allclose(placed.elevations, level)
+        np.testing.assert_allclose(placed.amplitude[0], stood.amplitude[0][stood.elevations >= 0.0], atol=1e-12)
+        _, plan = self.built("x,y,z\n0.05,0.2,0.1\n", box())
+        self.assertNotIn("lying on its side", " ".join([str(plan.validation_warnings), *plan.record_notes]))
+        with self.assertRaisesRegex(ValueError, "Uncheck Stand it up"):
+            load_placed_response(self.dir / "latch.grim", stand_up=True)
+
     def test_what_a_part_needs_to_be_stood_up(self):
         write_latch(self.dir / "latch.grim")
         write_round_part(self.dir / "short.grim", np.arange(0.0, 61.0, 5.0), [0.0])

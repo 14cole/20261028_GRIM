@@ -44,8 +44,9 @@ def type3_air_warnings(metadata):
 
 class GeometryAudit:
     def __init__(self, segments, ibcs, dielectrics, material_dir, checkpoint=None, mode="2d",
-                 meters_scale=1.0):
+                 meters_scale=1.0, fastener=False):
         self.segments = segments
+        self.fastener = fastener            # in a flat skin, on which the outline ends
         self.ibcs = ibcs
         self.dielectrics = dielectrics
         self.material_dir = material_dir
@@ -348,6 +349,18 @@ class GeometryAudit:
 
 
     def run(self):
+        self._drawn = len(self.segments)
+        if self.fastener and self.segments:
+            from ghost_backend.bor.fastener import closing_segments
+            try:
+                self.segments = [*self.segments, *closing_segments(self.segments, self.meters_scale)]
+            except ValueError as exc:
+                return [("ERROR", -1, str(exc))], set()
+        findings, rows = self._run()
+        return ([(level, row if row < self._drawn else -1, message) for level, row, message in findings],
+                {row for row in rows if row < self._drawn})
+
+    def _run(self):
         ibcs_rows = self.ibcs
         dielectric_rows = self.dielectrics
         diel_flags = {
@@ -513,7 +526,9 @@ class GeometryAudit:
                 end_connected = len(endpoint_hits[endpoint_keys[(row, len(primitives)-1, 1)]]) > 1
                 start_axis = self.mode == "bor" and abs(sx) <= axis_tol
                 end_axis = self.mode == "bor" and abs(ex) <= axis_tol
-                if (start_connected or start_axis) and (end_connected or end_axis):
+                if row >= self._drawn:
+                    pass
+                elif (start_connected or start_axis) and (end_connected or end_axis):
                     joined_count += 1
                     last_joined_row = row
                 elif self._bor_sheet_layout:

@@ -267,8 +267,8 @@ def _preflight_generatrix(ordered: 'List[_SegChain]', what: 'str', tol: 'float')
         raise ValueError(
             f"The {what} generatrix endpoints must lie ON the rotation axis "
             f"(x = 0) to close the body of revolution; got start rho = "
-            f"{rho[0]:.6g}, end rho = {rho[-1]:.6g}. Open BoR shells are not "
-            "supported in phase 4.")
+            f"{rho[0]:.6g}, end rho = {rho[-1]:.6g}. Open bodies are not "
+            "supported.")
     if z[0] <= z[-1]:
         raise ValueError(
             f"The {what} generatrix must be traversed from the +z (top) axis "

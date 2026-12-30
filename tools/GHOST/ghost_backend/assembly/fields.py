@@ -3743,6 +3743,42 @@ def save_monostatic_grim(
     return destination
 
 
+def save_fastener_grim(bodies, out_path, *, source_path="", history="", solver_diagnostics=None) -> 'str':
+    """Publish a round part's response in its own axes, +z out of the skin, for a copy at each point.
+
+    ``bodies`` holds what the part adds to its skin, at aspects from the axis: elevation 90 looks
+    straight at the skin. A round part looks the same from every azimuth and has no cross-pol.
+    """
+    from ghost_backend.io.grim import _save_grim_npz
+    frequencies = sorted(float(value) for value in bodies)
+    aspects = np.asarray(bodies[frequencies[0]]["theta_deg"], dtype=float)
+    around = np.arange(0.0, 361.0, 90.0)
+    amplitude = np.zeros((len(around), len(aspects), len(frequencies), 3), dtype=complex)
+    for index, frequency in enumerate(frequencies):
+        body = bodies[frequency]
+        if not np.array_equal(body["theta_deg"], aspects):
+            raise ValueError("The frequencies of a fastener must share one set of elevations.")
+        amplitude[:, :, index, 0], amplitude[:, :, index, 1] = body["amp_vv"][::-1], body["amp_hh"][::-1]
+    payload = {
+        "azimuths": around, "elevations": np.round(90.0 - aspects[::-1], 9), "frequencies": np.asarray(frequencies),
+        "polarizations": np.asarray(["VV", "HH", "VH"], dtype=str),
+        "polarization_alias_primary": "VV", "polarization_aliases_json": json.dumps(["VV", "HH", "VH"]),
+        "combine_role": np.asarray("coherent"),
+        "rcs_power": (4.0 * math.pi * np.abs(amplitude) ** 2).astype(np.float32),
+        "rcs_phase": np.angle(amplitude).astype(np.float32),
+        "rcs_amp_real": amplitude.real, "rcs_amp_imag": amplitude.imag, "raw_complex_amplitude_preserved": True,
+        "rcs_domain": "power_phase", "power_domain": "linear_rcs", "source_path": source_path,
+        "history": f"{history} | round fastener in a flat skin, less the skin".strip(" |"),
+        "units": json.dumps({"azimuth": "deg", "elevation": "deg", "frequency": "GHz", "rcs_log_unit": "dBsm",
+                             "rcs_linear_quantity": "sigma_3d", "angular_coordinate_system": "conic"}),
+        "time_convention": "exp(+jwt)", "polarization_basis": "cavity theta/phi",
+        **point_pattern_convention_metadata(),
+    }
+    if solver_diagnostics is not None:
+        payload["solver_metadata_json"] = np.asarray(_body_solver_metadata_json(solver_diagnostics, frequencies))
+    return os.path.abspath(_save_grim_npz(payload, out_path))
+
+
 def _validate_declared_coherent_base(base_payload, label):
     """Validate a GUI-derived platform field under an explicit declaration.
 
