@@ -1,9 +1,10 @@
-"""blunt_tip.py CHECKOUT [CHECKOUT ...] [GHZ=1,3] [OVER=-1,-.4,-.2,-.1,0,.1,.2,.4,1] [PAIRS=20:45,35:75] [levels] [EXACT=FOLDER]: a nose of two solids, a cone that is cut off and a blunter tip on top, whose base is wider than the cut by OVER mm (narrower if negative).
+"""blunt_tip.py CHECKOUT [CHECKOUT ...] [GHZ=1,3] [OVER=-1,-.4,-.2,-.1,0,.1,.2,.4,1] [PAIRS=20:45,35:75] [levels] [EXACT=FOLDER] [step]: a nose of two solids, a cone that is cut off and a blunter tip on top, whose base is wider than the cut by OVER mm (narrower if negative).
 A tube 1.6 m long and 0.2 m across with a cone of LEAN degrees per side up to half the radius, and a tip of TIP degrees as a solid of its own; LEAN 0 puts the tip on the tube itself. Printed: the share of the ring at the joint that counts as an edge, one solid with no step/assembled, for each frequency.
-With "levels" also how far the two are apart at 0 to 180 degrees, by depth below the peak, and how many levels are within 3 dB of GHOST's exact solution for the body without the step. FOLDER keeps the exact solutions."""
+With "levels" also how far the two are apart at 0 to 180 degrees, by depth below the peak, and how many levels are within 3 dB of GHOST's exact solution for the body without the step. FOLDER keeps the exact solutions.
+With "step" the one solid has the same step as the two, instead of none, and so has the body of the exact solution."""
 import sys, pathlib
 if __name__ == '__main__':
-    trees = [a for a in sys.argv[1:] if '=' not in a and a != 'levels']; flags = [a for a in sys.argv[1:] if a not in trees]
+    trees = [a for a in sys.argv[1:] if '=' not in a and a not in ('levels', 'step')]; flags = [a for a in sys.argv[1:] if a not in trees]
     if len(trees) > 1:
         import subprocess
         for t in trees: subprocess.run([sys.executable, '-W', 'ignore', __file__, t, *flags])
@@ -17,13 +18,13 @@ if __name__ == '__main__':
         row, far = [], []
         for over in OVER:
             r = .5 * R if lean else R; z = LONG + (.5 * R / np.tan(np.radians(lean)) if lean else 0.); b = r + over * 1e-3; ahead = 1 / np.tan(np.radians(tip)); cone = [(r, z)] if lean else []
-            low = [(0., 0.), (R, 0.), (R, LONG), *cone, (0., z)]; top = [(0., z), (b, z), (0., z + b * ahead)]; whole = [(0., 0.), (R, 0.), (R, LONG), *cone, (0., z + r * ahead)]
+            low = [(0., 0.), (R, 0.), (R, LONG), *cone, (0., z)]; top = [(0., z), (b, z), (0., z + b * ahead)]; whole = [(0., 0.), (R, 0.), (R, LONG), *cone, (0., z + r * ahead)] if 'step' not in flags or not over else [(0., 0.), (R, 0.), (R, LONG), *cone, (b, z), (0., z + b * ahead)]
             def at(parts):
                 body = MeshBody(MeshShape(np.concatenate([turned(p, SIDES) for p in parts])), bounces=1); e = body.edges_at(np.array(bands)); w = (e.share @ e.rungs) * e.length[:, None]; near = (np.abs(e.middle[:, 2] - z) < 2e-3) & (np.hypot(e.middle[:, 0], e.middle[:, 1]) > .9 * r)
                 return w[near].sum(axis=0) / (2 * SIDES * r * np.sin(np.pi / SIDES)), body
             (A, one), (B, many) = at([whole]), at([low, top]); cases += 1; wrong += np.abs(A - B).max() > .1; row.append(' '.join(f'{x:4.2f}/{y:4.2f}' for x, y in zip(A, B)))
             if 'levels' in flags:
-                kept = pathlib.Path(opt['EXACT']) / f'tip_{lean:g}_{tip:g}_{"_".join(f"{x:g}" for x in bands)}.npy' if 'EXACT' in opt else None
+                kept = pathlib.Path(opt['EXACT']) / f'tip_{lean:g}_{tip:g}_{"_".join(f"{x:g}" for x in bands)}{f"_step_{over:g}" if "step" in flags and over else ""}.npy' if 'EXACT' in opt else None
                 if kept and kept.exists(): E = np.load(kept)
                 else:
                     line = np.array(whole)[::-1]; f = np.asarray(rb.solved_fields(rb.RoundBody(np.array([0., 0, 1]), np.zeros(3), line, np.zeros(len(line) - 1, int), 1., 0., SIDES), looks, bands))[:, :, :2]; E = 20 * np.log10(np.abs(f) + 1e-12) + 10 * np.log10(4 * np.pi)

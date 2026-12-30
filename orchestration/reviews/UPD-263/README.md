@@ -58,10 +58,20 @@ Near the nose 25 of the 144 cases get better, by up to 29 points, 83 worse, by u
 
 - **"Solve the round body with GHOST" still refuses some solids that are drawn through each other** ([page](../UPD-216/README.md)): no wrong number, only a refusal. The session has the remedy and says it is its next update.
 - **A long straight edge with something small right beside its middle**, on a body drawn as one solid ([page](../PO_any_solids/README.md)). Another fault, passed on.
-- A steep cone that is cut off, with a tip of its own whose base is 0.2 to 1 mm wider or narrower: 4 of 45 joints. In dB it costs almost nothing.
-- A nose whose base is about a millimeter **wider** than the tube, and which goes in so far that its skin crosses the tube's rim.
+- **A cone that is cut off, with a blunter tip of its own that is wider than the cut by more than 1 to 2 mm** on a body of 1.7 m: no edge counts there, before as now. In dB it costs almost nothing. With tips up to 8 mm too wide on cones of 30 to 45 degrees, 6 of 11,292 levels lie more than 3 dB from those of one solid with the same lip, and both are within 3 dB of the exact solution equally often ([`blunt_tip.py`](../UPD-261/blunt_tip.py) with `step levels`).
+- **An end that goes into the tube and is wider than it**, by more than 0.025% of the body's length and so little that its skin crosses the tube's rim: no edge counts there, before as now. Codex measured two such bodies: as two solids 123 and 92 of 288 levels are more than 3 dB from GHOST's exact solution, as one solid 130 and 86.
 - A low ledge right beside a joint: the one solid counts only a part of its edge, by the rule for low steps, and the several solids all of it. In 540 random ledges of 0.6 to 40 mm on bodies of 2 m, 140 differ by more than a tenth of the edge for this reason ([`ledges_random.py`](../UPD-261/ledges_random.py)). In 7 more the one solid joins the step into a bend of 3 to 8 degrees, which returns next to nothing, and the several solids count no edge: the same in effect. Of the first 360 ledges 150 differed before, now 95.
 - Several thin rings close together, as on [UPD-235's page](../UPD-235/README.md#what-stays).
+
+## Codex's check of the same two commits
+
+Codex reviewed them as well ([report](https://github.com/14cole/20261028_GRIM/tree/c68a6d448298deee677fb09fdf3b391ed16d3431/PO_REVIEW_8/R1), comment 8230219396), with bodies of its own, and would keep the correction:
+
+- Thin contacts: all 111 wrong ones are right. Levels more than 3 dB from those of one solid: 284 of 1,728 before, 179 now.
+- 72 slanted joints: 22 lacked a part of the edge before UPD-263, 15 with it, none with UPD-265.
+- Eight round bodies of 0.3 to 0.4 m at 2.4 and 3.6 GHz, 2,304 levels against GHOST's exact solution: 634 more than 3 dB off before, 609 with UPD-263, 620 with UPD-265, and 624 as one solid.
+
+The 11 levels between the last two updates come from one body, a cone of 53 degrees that goes 3.2 mm into a tube of 74 mm: 51 of 288 levels off before, 62 now, 57 as one solid. That is the difference explained above. The one solid counts 59% of that edge, by its rule for low steps, and the two solids all of it. My 32 bodies with ends that go into the tube turn out the other way (74.1% within 3 dB before, 74.6% now), so I see no reason to give a restored edge less weight.
 
 ## Results to repeat
 
