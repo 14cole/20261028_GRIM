@@ -345,9 +345,11 @@ def _prepare(self, dataset, selection, reference, options, *, composite=False) -
             sublook_count = max(map(len, looks))
             from GRIM_Backend.isar.source_frame import processing_params
             processing = processing_params(dict(dataset=dataset, az_center_deg=band_center))
-            grid_plan = computation._composite_geometry(processing['dataset'], band, freq_hz, unit_scale,
-                recon=method, elevation_deg=elevation_deg, az_center_deg=processing.get('az_center_deg'),
-                composite_side=composite_side, scene_half_extent_m=options.get("scene_half_extent_m"))
+            with computation.compute_memory_policy(options["memory_limit_bytes"],
+                    allow_exceed=options.get("memory_allow_exceed", False)):
+                grid_plan = computation._composite_geometry(processing['dataset'], band, freq_hz, unit_scale,
+                    recon=method, elevation_deg=elevation_deg, az_center_deg=processing.get('az_center_deg'),
+                    composite_side=composite_side, scene_half_extent_m=options.get("scene_half_extent_m"))
             if isinstance(grid_plan, str):
                 self.status.showMessage(grid_plan)
                 return

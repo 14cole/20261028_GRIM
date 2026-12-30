@@ -36,7 +36,7 @@ from .isar_mode import (
 )
 from .isar_render import set_own_limits_aside
 from GRIM_Backend.isar.backprojection import _FourierAxis, _window_at
-from GRIM_Backend.isar.support import C0, _spacing_table, look_steps, rounding_note, without_rounding
+from GRIM_Backend.isar.support import C0, _spacing_table, look_steps, rounding_note, selection_without_rounding
 from GRIM_Backend.datasets.periodic_azimuth import separation
 from GRIM_Backend.isar.geometry import angular_bands, pool_image_peaks, attach_block_peak_probe
 
@@ -390,15 +390,14 @@ def render(self) -> None:
         cells=sum(len(plan.selection[0]) * len(plan.selection[2]) for plan in plans))
 
 
-def _stored_frequencies_hz(plan):
-    return np.asarray(plan.dataset.frequencies[plan.selection[2]], dtype=float) * _unit_to_hz_scale(
-        str(plan.dataset.units.get("frequency", "")))
+def _stored_frequencies_hz(dataset):
+    return np.asarray(dataset.frequencies, dtype=float) * _unit_to_hz_scale(str(dataset.units.get("frequency", "")))
 
 
 def _frequency_plan(plan):
     azimuth, _, frequency, _ = plan.selection
     # An even sweep stored with few decimals was measured at the even frequencies.
-    freq_hz, rounding = without_rounding(_stored_frequencies_hz(plan))
+    freq_hz, rounding = selection_without_rounding(_stored_frequencies_hz(plan.dataset), frequency)
     unit = common.axis_unit(plan.dataset, "frequency")
     notes = [rounding_note("frequencies", rounding / _unit_to_hz_scale(unit), f" {unit}")] if rounding > 0.0 else []
     return freq_hz, notes, _uniform_resample_plan(freq_hz,
@@ -435,7 +434,7 @@ def _prepare_panel(request, plan, freq_hz, metadata_notes, frequency_plan, index
         request.reference, dataset, "azimuth", azimuth, request.selectors.get("azimuth"))
     measured = _measured_samples(dataset, azimuth, frequency, elevation[0], polarization[0],
                                  cancel_check=lambda: bool(check_cancel(cancel)))
-    if not measured.any():
+    if np.count_nonzero(measured.any(axis=0)) < 2:
         raise ValueError(_NO_PROFILE)
     limits = _supported_delays(freq_hz, measured)
     even = not frequency_plan["info"]["resampled"]
@@ -504,7 +503,7 @@ def _prepare_panel(request, plan, freq_hz, metadata_notes, frequency_plan, index
         check_cancel(cancel)
         return dict(x_edges=xe, y_edges=ye, display_for_plot=drawn,
             display=display, decimated=reduced, peak_indices=peaks,
-            range_axis=ranges, az_values=az_values, freq_hz=_stored_frequencies_hz(plan),
+            range_axis=ranges, az_values=az_values, freq_hz=_stored_frequencies_hz(dataset)[frequency],
             frequency_sampling=dict(frequency_plan["info"]), range_fft_size=profiles.size,
             range_padding_factor=profiles.padding,
             azimuth_gap_count=len(angular_bands(range(len(az_values)), az_values)) - 1,

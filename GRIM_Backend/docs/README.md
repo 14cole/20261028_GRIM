@@ -790,8 +790,11 @@ look adds the area that it supports itself. A missing sector or band is a gap
 instead and leaves the area as it is, and so do single missing looks, uneven steps,
 and an even sweep whose azimuths or frequencies were rounded. If rounding explains
 the uneven steps of a sweep, ISAR, Composite, and Az. vs D.R. use the even steps, and the
-status line says so with the unit of the rounding.
-In a joined file, each look counts with the frequencies that it has. Two or three
+status line says so with the unit of the rounding. The whole sweep in the file decides
+that, not only the selected part. An exact sweep that lacks every tenth sample, for
+example, stays as it is.
+In a joined file, each look counts with the frequencies that it has, also if some of
+its samples are missing. Two or three
 passes with a small azimuth offset form one image together, with the area of one pass.
 Az. vs D.R. shows each azimuth up to `c/(4 df)` in the same way. If its frequency steps
 differ, it also sums the samples at their own frequencies, each with the share of the

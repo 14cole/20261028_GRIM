@@ -10,7 +10,7 @@ from GRIM_Backend.isar.backprojection import _window_at
 from GRIM_Backend.isar.comparison import compare_images, hydrate_band
 from GRIM_Backend.isar.masking import _cut_results, image_from_band
 from GRIM_Backend.isar.quality import physical_coefficients, reconstruction_advisories
-from GRIM_Backend.isar.support import spacing_weights, supported_half_extents
+from GRIM_Backend.isar.support import selection_without_rounding, spacing_weights, supported_half_extents
 from GRIM_Backend.plotting.modes.az_vs_range_mode import prepare_azimuth_range
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.plotting.requests import PlotPlan, PlotRequest
@@ -45,6 +45,13 @@ def direct_sum(azimuth, frequency, samples, weights, x, y):
     for angle, row in zip(np.deg2rad(azimuth), np.nan_to_num(samples) * weights):
         total += (np.exp(1j * np.outer(x, k * np.sin(angle))) * row) @ np.exp(1j * np.outer(k * np.cos(angle), y))
     return total / weights.sum()
+
+
+def range_panel(grid):
+    """Azimuth vs. Downrange of the whole dataset."""
+    plan = PlotPlan("a", grid, (range(len(grid.azimuths)), [0], range(len(grid.frequencies)), [0]))
+    return prepare_azimuth_range(PlotRequest("az_vs_range", grid, (plan,), options=dict(
+        window="Hanning", unit_name="m", unit_scale=1.0))).items[0]
 
 
 def peak_db(band):
@@ -142,13 +149,61 @@ class RoundedPositions(unittest.TestCase):
         samples, panels = field(azimuth, frequency, ((0.0, 2.0, 1.0),)), []
         for axis in (frequency, np.round(frequency / 1.0e9, 2) * 1.0e9):
             grid = dataset(azimuth, axis, samples=samples)
-            plan = PlotPlan("a", grid, (range(3), [0], range(256), [0]))
-            panels.append(prepare_azimuth_range(PlotRequest("az_vs_range", grid, (plan,), options=dict(
-                window="Hanning", unit_name="m", unit_scale=1.0))).items[0])
+            panels.append(range_panel(grid))
             np.testing.assert_array_equal(panels[-1]["freq_hz"], grid.frequencies)
         exact, rounded = (10.0 ** (np.asarray(panel["display"]) / 20.0) for panel in panels)
         self.assertLess(np.abs(rounded - exact).max(), 0.01 * exact.max())
         np.testing.assert_allclose(panels[1]["range_axis"], panels[0]["range_axis"], rtol=1e-3)
+
+    def test_an_exact_sweep_without_the_multiples_of_a_number_is_not_rounded(self):
+        """Its samples were moved: a target 6 m out read 2.5 dB too low, and appeared again at -6.5 dB."""
+        frequency, azimuth = 1.0e7 * np.arange(800, 1201), 0.5 * np.arange(-60, 61)
+        frequency, azimuth = frequency[np.arange(800, 1201) % 10 != 0], azimuth[np.arange(-60, 61) % 10 != 0]
+        circle, band = np.arange(360.0), np.linspace(9.0e9, 11.0e9, 41)
+        for name, looks, sweep, point, false in (
+                ("frequencies", np.linspace(-5.0, 5.0, 21), frequency, (0.0, 6.0, 1.0), -15.0),
+                ("azimuths", azimuth, band, (0.6, 0.0, 1.0), -15.0),
+                ("azimuths of a circle", circle[circle % 45.0 != 0.0], band, (0.2, 0.0, 1.0), -10.0)):
+            with self.subTest(name):
+                band = image(dataset(looks, sweep, (point,)), "auto", length_unit="m")
+                self.assertFalse(any("rounded" in note for note in band["isar_metadata_notes"]))
+                level = 20.0 * np.log10(np.abs(band["complex_image"]))
+                row, column = np.unravel_index(np.nanargmax(level), level.shape)
+                x, y = band["x_range"], band["y_range"]
+                self.assertAlmostEqual(np.hypot(x[row], y[column]), max(point[:2]), delta=0.03)
+                self.assertAlmostEqual(np.nanmax(level), 0.0, delta=0.4)
+                near = np.hypot(x[:, None] - x[row], y - y[column]) < 0.25
+                self.assertLess(np.nanmax(level[~near]), false)
+        panel = range_panel(dataset(
+            np.arange(3.0), frequency, samples=field(np.zeros(3), frequency, ((0.0, 6.0, 1.0),))))
+        near = np.abs(panel["range_axis"] - 6.0) < 0.15
+        self.assertFalse(any("rounded" in note for note in panel["metadata_notes"]))
+        self.assertAlmostEqual(np.max(panel["display"][:, near]), 0.0, delta=0.2)
+        self.assertLess(np.max(panel["display"][:, ~near]), -40.0)
+
+    def test_the_whole_sweep_tells_whether_a_selected_part_was_rounded(self):
+        # Steps of 1.1 units, and an exact sweep without every 11th sample. A part of either looks like the other.
+        numbers = np.arange(3000, 3604)
+        rounded, holes = np.round(0.11 * np.arange(300), 1), 0.1 * numbers[(numbers + 4) % 11 != 0]
+        for first in range(0, 240, 7):
+            part = np.arange(first, first + 60)
+            with self.subTest(first=first):
+                values, unit = selection_without_rounding(rounded, part)
+                self.assertAlmostEqual(unit, 0.1)
+                self.assertLess(np.ptp(values - 0.11 * part), 0.02)
+                self.assertEqual(selection_without_rounding(holes, part)[1], 0.0)
+        # Also in a part that passes the seam, in a file that stores its azimuths in any order.
+        true = np.arange(0.0, 360.0, 0.11)
+        order = np.random.default_rng(2).permutation(len(true))
+        stored, chosen = np.round(true, 1)[order], np.flatnonzero((true[order] <= 3.0) | (true[order] >= 357.05))
+        frequency = np.linspace(9.5e9, 10.5e9, 21)
+        samples = field(true[order], frequency, ((0.9, 0.0, 1.0),))
+        exact, formed = (form_isar(dataset(axis, frequency, samples=samples), azimuth_indices=chosen,
+                                   frequency_indices=range(21), aperture_center_degrees=0.0,
+                                   aperture_mode="coherent", scene_half_extent_m=(1.5, 1.0))[0][0]
+                         for axis in (true[order], stored))
+        self.assertIn("rounded", formed["isar_metadata_notes"][0])
+        self.assertLess(np.abs(formed["magnitude"] - exact["magnitude"]).max(), 0.01 * exact["magnitude"].max())
 
     def test_a_rounded_circle_is_still_closed(self):
         azimuth, frequency = np.arange(1081) / 3.0, np.linspace(2.0e9, 3.0e9, 21)
@@ -234,6 +289,12 @@ class MixedSteps(unittest.TestCase):
                     for level in levels[::2]:
                         self.assertLess(level[~near & (np.abs(axis) < 0.9 * limit)].max(), -42.0)
 
+    def test_azimuth_against_range_says_that_one_frequency_is_not_enough(self):
+        samples = field(np.zeros(3), self.FREQUENCY, POINTS)
+        samples[:, 1:] = np.nan
+        with self.assertRaisesRegex(ValueError, "No azimuth row has finite, supported phase history"):
+            self.range_panel(self.FREQUENCY, samples)
+
     def test_azimuth_against_range_shows_what_the_steps_of_each_look_support(self):
         """A look with every other frequency has a false return beyond its own limit."""
         frequency = 9.0e9 + 1.0e7 * np.arange(101)
@@ -249,10 +310,7 @@ class MixedSteps(unittest.TestCase):
 
     def range_panel(self, frequency, samples):
         """Range axis (m) and level (dB) of each look."""
-        grid = dataset(np.arange(float(len(samples))), frequency, samples=samples)
-        plan = PlotPlan("a", grid, (range(len(samples)), [0], range(len(frequency)), [0]))
-        panel = prepare_azimuth_range(PlotRequest("az_vs_range", grid, (plan,), options=dict(
-            window="Hanning", unit_name="m", unit_scale=1.0))).items[0]
+        panel = range_panel(dataset(np.arange(float(len(samples))), frequency, samples=samples))
         return np.asarray(panel["range_axis"]), np.asarray(panel["display"])
 
     def range_profile(self, frequency, distance):
