@@ -2,6 +2,11 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-260 | **PPT** · PPT names what it clips, tells datasets of one color apart, and goes on after a page that can't be drawn | [`34592c87`](https://github.com/14cole/20261028_GRIM/commit/34592c871468882c88f78e4797872f4d268ef170) | 2026-12-30 |
+| UPD-259 | **Plotting, ISAR** · Curves on polar plots stay at their levels when the scale changes | [`c75901cb`](https://github.com/14cole/20261028_GRIM/commit/c75901cb6df048f23acae630fecaac0413d631d6) | 2026-12-30 |
+| UPD-258 | **PO Solver** · Runs with many frequencies take less than half the time | [`d5ca9dbe`](https://github.com/14cole/20261028_GRIM/commit/d5ca9dbea774f32a6c104a141e83c8c2bb5455bf) | 2026-12-30 |
+| UPD-257 | **PO Solver** · A frequency gives the same alone as in a run with others | [`2a0587e1`](https://github.com/14cole/20261028_GRIM/commit/2a0587e1ed10d938c62e09fa8082a2d1c5cbfe35) | 2026-12-30 |
+| UPD-256 | **PO Solver** · Rays bounce off flat faces beside shallow creases as off flat ones | [`42080a62`](https://github.com/14cole/20261028_GRIM/commit/42080a620c827bd81abd226200e04d641373894e) | 2026-12-30 |
 | UPD-255 | **FREDDY** · Damaged project files are refused, and every mixing rule is tested with unequal shares | [`f4198acd`](https://github.com/14cole/20261028_GRIM/commit/f4198acd615e2ece58b6047931346ab125a567dc) | 2026-12-30 |
 | UPD-254 | **Assembly** · "Gap: correct slanted looks" corrects VV only, and works for filled gaps too | [`99ba192c`](https://github.com/14cole/20261028_GRIM/commit/99ba192ce85569d453137c6b6ba61de0a9da2ec2) | 2026-12-30 |
 | UPD-253 | **Assembly** · A shallow gap that ends in the corner of a flare is found, and a sentence for the guide | [`3a609968`](https://github.com/14cole/20261028_GRIM/commit/3a609968b920ec4de6be9f4780ebbc1c17f09fa5) | 2026-12-30 |
