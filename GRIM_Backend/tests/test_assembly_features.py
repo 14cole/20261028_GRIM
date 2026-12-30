@@ -15,6 +15,7 @@ from GRIM_Backend.assembly.calculation import placed_response, workflow
 from GRIM_Backend.assembly.calculation.body_axes import recorded_azimuth
 from GRIM_Backend.assembly.pieces import piece_problem
 from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, part_cut
+from GRIM_Backend.assembly.calculation.pieces import Piece, cross_pol_note
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
 from GRIM_Backend.assembly.calculation.ring_gaps import gap_places
 from GRIM_Backend.assembly.gaps import made_from, response_traits, subtract_gap
@@ -675,6 +676,43 @@ class RingGaps(RoundBodies):
         gaps = gap_places(np.array([*nose(40), *self.notched[2:]]), np.array([*nose(33), *self.TUBE[2:]]))
         self.assertEqual([round(gap["depth"], 6) for gap in gaps], [0.01])
 
+    def test_a_shallow_gap_without_a_sharp_corner(self):
+        """It goes in and out again, however slowly. A curve that is drawn with other points does not."""
+        ramps = [(0.1, -0.26), (0.0995, -0.27), (0.0995, -0.3), (0.1, -0.31)]
+        self.round("both.grim", [*self.notched[:-2], *ramps, *self.notched[-2:]], 0.05)
+        self.round("shallow.grim", [*self.TUBE[:2], *ramps, *self.TUBE[2:]], 0.03)
+        with self.assertRaisesRegex(ValueError, "already in the shape of the body.* count twice"):
+            self.ringed("shallow.grim", self.pair("both.grim", "tube.grim"))
+
+        def skin(height):       # a rounded nose, a tube, a flare and a tail that narrows
+            return np.where(height > 1.6, 0.1 * np.sqrt(np.maximum(1.0 - ((height - 1.6) / 0.4)**2, 0.0)), np.where(
+                height > 0.8, 0.1, np.where(height > 0.4, 0.1 + 0.15 * (0.8 - height),
+                                            0.13 + 0.03 * np.cos(np.pi * (0.4 - height) / 0.4))))
+
+        def drawn(count, *changes):
+            heights = np.unique(np.concatenate([1.6 + 0.4 * np.sin(np.linspace(0.0, np.pi / 2, count)), np.linspace(
+                0.0, 0.4, count), [0.8]]))
+            for change in changes:
+                heights = np.concatenate([heights[(heights < change[0, 0]) | (heights > change[-1, 0])], change[:, 0]])
+            heights = np.sort(heights)[::-1]
+            off = sum((np.interp(heights, *change.T, left=0.0, right=0.0) for change in changes), np.zeros(len(heights)))
+            return np.concatenate([[[0.0, 2.0]], np.stack([skin(heights) + off, heights], axis=1)[1:], [[0.0, 0.0]]])
+
+        deep = np.array([(1.2, 0.0), (1.2 + 1e-9, -0.01), (1.22, -0.01), (1.22 + 1e-9, 0.0)])
+        for count, other in ((60, 60), (60, 47), (60, 200)):
+            clean = drawn(other)
+            self.assertEqual(len(gap_places(drawn(count, deep), clean)), 1, (count, other))
+            for middle in (1.8, 1.58, 0.83, 0.6, 0.3):
+                for depth in (-0.0009, 0.0004):
+                    for wide, shape in ((0.02, [(-1, 0), (0, 1), (1, 0)]), (0.04, [(-1, 0), (-0.5, 1), (0.5, 1), (1, 0)]), (
+                            0.03, [(turn / np.pi, (1.0 + np.cos(turn)) / 2.0) for turn in np.linspace(-np.pi, np.pi, 17)])):
+                        change = np.array([(middle + wide / 2.0 * along, depth * share) for along, share in shape])
+                        with self.subTest(count=count, other=other, middle=middle, depth=depth, points=len(shape)):
+                            found = gap_places(drawn(count, deep, change), clean)
+                            self.assertEqual(len(found), 2)
+                            shallow = min(found, key=lambda gap: gap["depth"])
+                            self.assertAlmostEqual(shallow["deepest"][1], middle, delta=wide / 2.0)
+
     def test_frequencies_close_to_each_other_are_told_apart(self):
         bodies = {2.0: "first", 2.0000005: "second", 3.0: "third"}
         for wanted in (*bodies, 2.0000004):
@@ -808,6 +846,17 @@ class SolvedPieces(RoundBodies):
         np.testing.assert_allclose(amplitude(self.features(self.with_piece("closed.grim"))), self.added, atol=1e-12)
         with self.assertRaisesRegex(ValueError, "torn.grim holds different fields at azimuths 0 and 360 deg, which are the same"):
             self.with_piece("torn.grim")
+
+        def weak(payload):      # at another frequency, where the field is a thousandth of this one's
+            torn = dict(payload)
+            closed(1.0)(payload), closed(1.5)(torn)
+            for key, scale in (("rcs_amp_real", 1e-3), ("rcs_amp_imag", 1e-3), ("rcs_power", 1e-6), ("rcs_phase", 1.0)):
+                payload[key] = np.concatenate([payload[key], scale * torn[key]], axis=2)
+            payload["frequencies"] = np.append(payload["frequencies"], 2.0 * GHZ)
+
+        self.rewrite(self.inlet, "weak.grim", weak)
+        with self.assertRaisesRegex(ValueError, "weak.grim holds different fields at azimuths 0 and 360 deg"):
+            Piece("Inlet", self.dir / "weak.grim")
 
     def test_a_piece_that_phase_center_moved(self):
         """Solved about another origin than the body, and moved to that of the body."""
@@ -1182,10 +1231,18 @@ class PlacedParts(BuildFiles):
             payload["rcs_power"] = (4.0 * np.pi * (payload["rcs_amp_real"] ** 2 + payload["rcs_amp_imag"] ** 2)).astype(np.float32)
             payload["rcs_phase"] = np.angle(payload["rcs_amp_real"] + 1j * payload["rcs_amp_imag"]).astype(np.float32)
 
+        def weak(payload):      # at another frequency, where the field is a thousandth of this one's
+            torn = {key: np.array(value) for key, value in payload.items()}
+            one_side(torn)
+            for key, scale in (("rcs_amp_real", 1e-3), ("rcs_amp_imag", 1e-3), ("rcs_power", 1e-6), ("rcs_phase", 1.0)):
+                payload[key] = np.concatenate([payload[key], (scale * torn[key]).astype(payload[key].dtype)], axis=2)
+            payload["frequencies"] = np.append(payload["frequencies"], 2.0 * GHZ)
+
         self.rewrite(full, "lopsided.grim", one_side)
+        self.rewrite(full, "weak.grim", weak)
         for name, wrong in (("latch", "latch.grim doesn't say that GHOST solved it lying on its side. Uncheck Stand it up"),
                             ("short", "can't be stood up. That takes azimuths 0 to 90 deg at elevation 0"),
-                            ("lopsided", "isn't of a round part")):
+                            ("lopsided", "isn't of a round part"), ("weak", "isn't of a round part")):
             with self.subTest(name), self.assertRaisesRegex(ValueError, wrong):
                 load_placed_response(self.dir / f"{name}.grim", stand_up=True)
         with self.assertRaisesRegex(ValueError, "azimuths 0 to 90 deg. For a part that lies on its side that isn't enough: "
@@ -1398,6 +1455,12 @@ class PlacedParts(BuildFiles):
         self.rewrite(self.dir / "latch.grim", "both.grim", with_hv(-1.0))
         with self.assertRaisesRegex(ValueError, "all azimuths are the same look, .* VH and HV have opposite signs in both.grim"):
             load_placed_response(self.dir / "both.grim")
+        # At one frequency only, whatever the field is at another one. Rounding is no difference.
+        one, noise = np.exp(1j * np.arange(5.0)), 1e-5 * np.exp(1j * np.arange(5.0)**2)
+        note = lambda *compared: cross_pol_note("a.grim", compared, str.upper)
+        self.assertIsNone(note((one, one, 1.0), (noise, -noise, 1.0)))
+        self.assertIn("opposite signs", note((one, one, 1.0), (1e-3 * one, -1e-3 * one, 1e-3)))
+        self.assertIn("AVERAGE", note((one, one, 1.0), (1e-3 * one, 9e-4 * one, 1e-3)))
 
     def test_the_look_straight_down_is_read_at_each_frequency_by_itself(self):
         """One that is a thousand times weaker than another, and turns with the azimuth as that one does not."""
@@ -1409,12 +1472,14 @@ class PlacedParts(BuildFiles):
         fixed = np.tile(wanted.astype(complex), (len(around), 1))
         for strong, weak in ((level, turned), (level, fixed), (fixed, turned), (turned, fixed), (turned, turned)):
             rows = np.stack([strong, 1e-4 * weak], axis=1)
-            seen = placed_response._straight_down(rows, around, 90.0, "part.grim")
+            most = np.abs(rows).max(axis=(0, 2))
+            seen = placed_response._straight_down(rows, around, 90.0, "part.grim", most)
             for index, (held, scale) in enumerate(((strong, 1.0), (weak, 1e-4))):
                 np.testing.assert_allclose(seen[:, index], np.tile(
                     scale * (level[0] if held is level else wanted), (len(around), 1)), atol=1e-12)
-        with self.assertRaisesRegex(ValueError, "all azimuths are the same look"):
-            placed_response._straight_down(rows * (1.0 + 0.1 * cos)[:, None, None], around, 90.0, "part.grim")
+        for torn in ((0.1, 0.1), (0.0, 0.1), (0.1, 0.0)):
+            with self.subTest(torn=torn), self.assertRaisesRegex(ValueError, "all azimuths are the same look"):
+                placed_response._straight_down(rows * (1.0 + cos[:, None] * torn)[..., None], around, 90.0, "part.grim", most)
 
     def test_what_a_placed_part_needs(self):
         level = np.arange(0.0, 91.0, 10.0)

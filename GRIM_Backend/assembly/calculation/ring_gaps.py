@@ -20,8 +20,9 @@ import numpy as np
 
 # Outlines count as different where they lie this share of the body's size apart.
 _SAME_OUTLINE = 2.0e-5
-# A curve drawn with other points is no gap: it is less deep than this share of the deepest gap,
-# and has no corner as sharp as this.
+# A curve drawn with other points is no gap. All points of both drawings lie on one curve there: they
+# turn one way, or once the other way in between. So what is less deep than this share of the deepest
+# gap has to go in and out again, or have a corner as sharp as this.
 _SHALLOW, _CORNER = 0.1, np.cos(np.deg2rad(45.0))
 _SAME_LOOK_DEG = 1.0e-5
 _AROUND = 36        # places around the body at which a gap is compared with its skin
@@ -31,16 +32,26 @@ def active_rings(request):
     return [ring for ring in request.rings if ring.get("enabled", True)]
 
 
-def _distance(outline, points):
-    """Shortest distance of (rho, z) points to an outline."""
+def _lengths(outline):
+    """How far along an outline each of its points is."""
 
-    start, along = outline[:-1], np.diff(outline, axis=0)
+    return np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(outline, axis=0), axis=1))])
+
+
+def _nearest(outline, points):
+    """(shortest distance of (rho, z) points to an outline, how far along it that is)"""
+
+    start, along, before = outline[:-1], np.diff(outline, axis=0), _lengths(outline)
+    square = np.maximum(np.sum(along**2, axis=1), 1.0e-300)
     found = []
     for few in np.array_split(points, 1 + len(points) // 512):
         away = few[:, None] - start
-        share = np.clip(np.sum(away * along, axis=-1) / np.sum(along**2, axis=1), 0.0, 1.0)
-        found.append(np.sqrt(np.min(np.sum((away - share[..., None] * along)**2, axis=-1), axis=1)))
-    return np.concatenate(found)
+        share = np.clip(np.sum(away * along, axis=-1) / square, 0.0, 1.0)
+        off = np.sum((away - share[..., None] * along)**2, axis=-1)
+        each, least = np.arange(len(few)), np.argmin(off, axis=1)
+        found.append(np.stack([np.sqrt(off[each, least]),
+                               before[least] + share[each, least] * np.diff(before)[least]]))
+    return np.concatenate(found, axis=1)
 
 
 def _within(outline, point):
@@ -61,13 +72,52 @@ def _places(outline, step):
     return np.concatenate([*pieces, outline[-1:]])
 
 
-def _corners(outline, points):
-    """Which of the ``_places`` of an outline are corners of it."""
+def _corners(outline):
+    """The corners of an outline."""
 
     way = np.diff(outline, axis=0)
-    way = way / np.linalg.norm(way, axis=1)[:, None]
-    sharp = outline[1:-1][np.sum(way[:-1] * way[1:], axis=1) < _CORNER]
-    return np.isin(points @ [1.0, 1.0j], sharp @ [1.0, 1.0j])
+    way = way / np.maximum(np.linalg.norm(way, axis=1), 1.0e-300)[:, None]
+    return outline[1:-1][np.sum(way[:-1] * way[1:], axis=1) < _CORNER]
+
+
+def _bends(path, tolerance):
+    """The points of a path that it takes to stay within the tolerance of it, without the two ends."""
+
+    kept, parts = [], [(0, len(path) - 1)]
+    while parts:
+        first, last = parts.pop()
+        if last - first > 1:
+            away, _along = _nearest(path[[first, last]], path[first + 1:last])
+            if away.max() > tolerance:
+                middle = first + 1 + int(np.argmax(away))
+                kept.append(middle)
+                parts += [(first, middle), (middle, last)]
+    return np.sort(np.array(kept, int))
+
+
+def _together(one, other):
+    """The points of two outlines in their order along the second: the points, how far they are off it and along it."""
+
+    off, along = np.concatenate([_nearest(other, one), [np.zeros(len(other)), _lengths(other)]], axis=1)
+    order = np.argsort(along, kind="stable")
+    path = np.concatenate([one, other])[order]
+    own = np.concatenate([[True], np.linalg.norm(np.diff(path, axis=0), axis=1) > 1.0e-9 * along.max()])
+    return path[own], off[order][own], along[order][own]
+
+
+def _goes_in_and_out(path, off, along, start, end, depth):
+    """Whether a path turns one way from ``start`` to ``end``, and the other way both before and after that."""
+
+    first = max(int(np.searchsorted(along, 2.0 * start - end, "right")) - 1, 0)
+    last = int(np.searchsorted(along, 2.0 * end - start)) + 1
+    path, off, along = path[first:last], off[first:last], along[first:last]
+    bends = _bends(path, 0.2 * depth)
+    way = np.diff(path[np.concatenate([[0], bends, [len(path) - 1]])], axis=0)
+    turns = np.sign(way[:-1, 0] * way[1:, 1] - way[:-1, 1] * way[1:, 0])
+    own = off[bends] < 1.01 * depth                 # and not in a deeper gap beside it
+    turns, bends = turns[own], along[bends][own]
+    return any(np.any(turns[:each] == -turns[each]) and np.any(turns[each + 1:] == -turns[each])
+               for each in np.flatnonzero((bends >= start) & (bends <= end) & (turns != 0.0)))
 
 
 def gap_places(with_gap, without_gap):
@@ -78,19 +128,34 @@ def gap_places(with_gap, without_gap):
     """
 
     size = float(np.max(np.ptp(np.concatenate([with_gap, without_gap]), axis=0)))
+    limit = _SAME_OUTLINE * size
     points = _places(with_gap, size / 4000.0)
-    away = _distance(without_gap, points)
-    corner = _corners(with_gap, points)
-    apart = np.concatenate([[False], away > _SAME_OUTLINE * size, [False]])
+    away, along = _nearest(without_gap, points)
+    apart = np.concatenate([[False], away > limit, [False]])
     changes = np.flatnonzero(np.diff(apart.astype(int)))
+    stretches = list(zip(changes[::2], changes[1::2]))
+    most = max((away[first:last].max() for first, last in stretches), default=0.0)
+    # Corners of one outline that the other does not pass through.
+    corners = _corners(without_gap)
+    corners = _nearest(without_gap, corners[_nearest(with_gap, corners)[0] > limit])[1]
+    sharp = np.isin(points @ [1.0, 1.0j], _corners(with_gap) @ [1.0, 1.0j])
+    drawn = _together(with_gap, without_gap)
     found = []
-    for first, last in zip(changes[::2], changes[1::2]):
-        edges = points[[max(first - 1, 0), min(last, len(points) - 1)]]
+    for number, (first, last) in enumerate(stretches):
         deepest = first + int(np.argmax(away[first:last]))
-        found.append(({"edges": edges, "deepest": points[deepest], "depth": float(away[deepest])},
-                      corner[first:last].any()))
-    most = max((gap["depth"] for gap, _sharp in found), default=0.0)
-    return [gap for gap, sharp in found if sharp or gap["depth"] >= _SHALLOW * most]
+        depth, before, after = float(away[deepest]), max(first - 1, 0), min(last, len(points) - 1)
+        if not (depth >= _SHALLOW * most or sharp[first:last].any()
+                or np.any((corners > along[before]) & (corners < along[after]))):
+            # It begins and ends where it is a tenth as deep, but not beyond the next one.
+            left = stretches[number - 1][1] if number else 0
+            right = stretches[number + 1][0] - 1 if number + 1 < len(stretches) else len(points) - 1
+            quiet = np.flatnonzero(away <= 0.1 * depth)
+            start = along[max([left, *quiet[quiet < deepest][-1:]])]
+            end = along[min([right, *quiet[quiet > deepest][:1]])]
+            if not _goes_in_and_out(*drawn, start, end, depth):
+                continue
+        found.append({"edges": points[[before, after]], "deepest": points[deepest], "depth": depth})
+    return found
 
 
 def _around(places):
