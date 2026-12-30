@@ -1,0 +1,9 @@
+method,test,ran,failure_count,errors,cpu_s
+base,test_a_low_step_at_the_rear_corner,1,0,0,14.954436495000001
+base,test_a_low_step_beside_a_thin_ring,1,0,0,3.423506663999998
+base,test_a_sleeve_keeps_its_edges,1,0,0,2.6823013000000024
+base,test_a_smooth_joint_is_no_edge,1,0,0,4.6046818789999975
+base,test_an_edge_at_a_joint_stays_one,1,0,0,10.178851135000002
+base,test_other_frequencies_of_the_run_change_nothing,1,0,0,41.30512523
+base,test_rims_with_the_same_corners,1,0,0,3.158703762000002
+base,test_solids_that_touch_all_around,1,0,0,3.787061879999996
