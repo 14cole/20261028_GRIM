@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import csv
 from dataclasses import dataclass, field
 import errno
 from functools import lru_cache, wraps
@@ -129,6 +130,13 @@ def is_there(path: Path) -> bool:
         return path.is_file()
     except OSError:
         return False
+
+
+def placement_rows(source: Any) -> list[list[str]]:
+    """The rows of a placement CSV, its header first. Someone may have edited it: blanks around a cell don't count."""
+    with open(source, encoding="utf-8-sig", newline="") as stream:
+        rows = [[cell.strip() for cell in row] for row in csv.reader(stream)]
+    return [row for row in rows if any(row)]
 
 
 def remembered(function: Any) -> Any:
