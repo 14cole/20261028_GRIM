@@ -1,0 +1,20 @@
+diff --git a/GRIM_Backend/po/calculation/small_roundings.py b/GRIM_Backend/po/calculation/small_roundings.py
+index 55597a50..8ab18194 100644
+--- a/GRIM_Backend/po/calculation/small_roundings.py
++++ b/GRIM_Backend/po/calculation/small_roundings.py
+@@ -408,12 +408,13 @@ class Roundings:
+         """``_ends_flat`` of the pieces of long sides as well.
+ 
+         The middle of a side speaks for all of it, as such a side of a cone has only one radius. A piece with
+-        something beside it counts no more than that. If something stands beside the middle itself, the nearest
+-        piece without speaks instead, and no piece counts more than it would alone.
++        something beside it counts no more than that. If something stands beside the middle itself, or another
++        solid covers it, the nearest piece without speaks instead, and no piece counts more than it would alone.
+         """
+         middle = (self.begins + self.pieces // 2)[self.of]
+         kept, beside = np.zeros(len(self.turn)), np.zeros(len(self.turn), bool)
+         some = bends[middle[bends] == bends]
++        beside[np.setdiff1d(middle[bends], some)] = True
+         # None of an even number of pieces lies at the middle of the side.
+         centers, self.middle = self.middle, self.halfway
+         try:
