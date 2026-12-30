@@ -1,0 +1,6 @@
+test,outcome,cpu_s
+GRIM_Backend.tests.test_assembly_mesh.SharedLooks.test_a_process_that_ends_as_another_one_starts,pass,0.2428748650000001
+GRIM_Backend.tests.test_assembly_mesh.SharedLooks.test_a_process_that_ends_while_it_asks_to_stop,pass,0.161880488
+GRIM_Backend.tests.test_assembly_mesh.SharedLooks.test_a_run_without_its_processes_goes_on,pass,0.42681605199999995
+GRIM_Backend.tests.test_assembly_mesh.SharedLooks.test_cancel_ends_the_processes,pass,0.04637250999999987
+GRIM_Backend.tests.test_assembly_mesh.SharedLooks.test_processes_find_the_same,pass,0.16720373200000038

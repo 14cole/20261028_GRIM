@@ -1,0 +1,67 @@
+{
+  "initial": {
+    "children": [],
+    "ghost": []
+  },
+  "joints": {
+    "count": 1,
+    "failed": [],
+    "wall_s": 22.294421300997783
+  },
+  "after_joints": {
+    "children": [
+      49028,
+      49031,
+      49032,
+      49033,
+      49034
+    ],
+    "ghost": [
+      49028,
+      49031,
+      49032,
+      49033,
+      49034
+    ]
+  },
+  "first": {
+    "count": 5,
+    "failed": [
+      "GRIM_Backend.tests.test_assembly_mesh.SharedLooks.test_a_process_that_ends_as_another_one_starts",
+      "GRIM_Backend.tests.test_assembly_mesh.SharedLooks.test_a_process_that_ends_while_it_asks_to_stop",
+      "GRIM_Backend.tests.test_assembly_mesh.SharedLooks.test_a_run_without_its_processes_goes_on",
+      "GRIM_Backend.tests.test_assembly_mesh.SharedLooks.test_cancel_ends_the_processes",
+      "GRIM_Backend.tests.test_assembly_mesh.SharedLooks.test_processes_find_the_same"
+    ],
+    "wall_s": 13.53908398799831
+  },
+  "after_first": {
+    "children": [
+      49028,
+      49031,
+      49032,
+      49033,
+      49034
+    ],
+    "ghost": [
+      49028,
+      49031,
+      49032,
+      49033,
+      49034
+    ]
+  },
+  "after_close": {
+    "children": [],
+    "ghost": []
+  },
+  "second": {
+    "count": 5,
+    "failed": [],
+    "wall_s": 17.059239001995593
+  },
+  "final": {
+    "children": [],
+    "ghost": []
+  }
+}
