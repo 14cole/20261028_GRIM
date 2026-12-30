@@ -12,23 +12,11 @@
   "scripts": [
     {
       "version": "UPD-264",
-      "script": "UPD-264/on_windows/light_plates.py"
+      "script": "UPD-264/on_windows/finer_paint.py"
     },
     {
       "version": "UPD-264",
-      "script": "UPD-264/on_windows/light_plates_2.py"
-    },
-    {
-      "version": "UPD-264",
-      "script": "UPD-264/on_windows/light_weak.py"
-    },
-    {
-      "version": "UPD-264",
-      "script": "UPD-264/on_windows/on_coated.py"
-    },
-    {
-      "version": "UPD-264",
-      "script": "UPD-264/on_windows/on_coated_flat.py"
+      "script": "UPD-264/on_windows/finer_air.py"
     }
   ]
 }

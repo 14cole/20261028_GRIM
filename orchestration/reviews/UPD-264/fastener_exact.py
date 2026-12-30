@@ -1,4 +1,4 @@
-"""fastener_exact.py CHECKOUT half|coated|weak|guided|air [GHZ=10] [check] [accept] [only=NUMBER,...] [step=5]
+"""fastener_exact.py CHECKOUT half|coated|weak|guided|air [GHZ=10] [check] [accept] [only=NUMBER,...] [step=5] [N=0]
 
 "Fastener in a flat skin" against answers that don't come from GHOST.
 
@@ -82,6 +82,7 @@ def arc(r, pieces=36):
 
 
 def solved(parts, media):
+    if 'N' in opt: parts = [(' '.join([line.split()[0], opt['N'], *line.split()[2:]]), *rest) for line, *rest in parts]     # N=-20: panels per wavelength
     lines = '\n'.join('%d %.12g %.12g %.12g %.12g' % (i + 1, e.real, e.imag, m.real, m.imag) for i, (e, m) in enumerate(media))
     start = time.time()
     out = solve_fastener_rcs_bor(snapshot(parts, dielectrics=lines), [GHZ], LOOKS.tolist(), geometry_units='meters', mesh_certification=CHECK)

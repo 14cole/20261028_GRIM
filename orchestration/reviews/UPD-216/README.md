@@ -37,7 +37,7 @@ As before, all right: steps, layers, ring wings, coated noses, bodies beside the
 
 ## Found on 2026-12-30: some solids drawn through each other are refused
 
-My review had bodies whose solids touch, stand apart or lie inside each other, but none whose solids go into each other by a few millimeters at a joint. GRIM (`main` b0a1b1e3) then refuses some of them: "The round parts of this mesh lie apart: the longest is 1.7 of 1.753 meters long. Draw them so that they touch." No number is wrong. The board had named the check box as a way around the faults at joints, without this restriction.
+**Corrected in [UPD-266](../UPD-266/README.md).** My review had bodies whose solids touch, stand apart or lie inside each other, but none whose solids go into each other by a few millimeters at a joint. GRIM (`main` b0a1b1e3 and fa0b7e5e) then refuses some of them: "The round parts of this mesh lie apart: the longest is 1.7 of 1.753 meters long. Draw them so that they touch." No number is wrong. The board had named the check box as a way around the faults at joints, without this restriction.
 
 A tube 1.7 m long and 0.2 m across, the other solid 0 to 100 mm inside ([`into_each_other.py`](into_each_other.py)):
 
@@ -71,6 +71,20 @@ If such a flare is 1 mm longer than the tube, `main` follows the end of the tube
 | The flare 1 mm longer than the tube | up to 2.9 dB off | 0.0 dB |
 | Every check of round bodies and of bodies of several solids in [`po_solver_all.py`](../../checks/po_solver_all.py), 24 of them | | none worse; in the six random ones no body is wrong |
 
+### Left after UPD-266: an end a little wider than the tube
+
+Of 400 random rockets UPD-266 still refuses one: a boat tail whose base stands 0.2 mm out around the tube and goes 0.7 mm into it. The way along the boat tail meets the tube first where it goes down into it, which is no joint, and finds nothing behind it.
+[`wider_end.py`](wider_end.py): a boat tail of 23 degrees on a tube of 1.35 m, its base 1 mm narrower to 2 mm wider than the tube, 0 to 12 mm inside, 91 cases. [`wider_end.diff`](wider_end.diff), four lines behind the first crossing in `_meeting`: a crossing where the other solid goes on inside of the present one is passed over, up to the next one.
+
+| | `main` | UPD-266 | With the four lines |
+| --- | --- | --- | --- |
+| The 91 cases | 18 refused | 5 refused | all found |
+| Five other settings: boat tails of 8, 12 and 45 degrees, nose cones of 30 and 60 degrees, 455 cases | | | all found |
+| [`into_each_other.py`](into_each_other.py), [`flush_at_rear.py`](flush_at_rear.py) | 25 and 16 refused | all found | all found |
+| The 400 rockets of [`rockets_found.py`](rockets_found.py), seeds 1 and 2 | 28 refused, 2 off | 1 refused, 2 off | the same 2 off, none refused |
+
+Nowhere is an outline wrong because of it. It can wait for the next change of this search.
+
 ## What stays
 
 - **Parts that go around more than half of the body count as a full ring.** [`one_surface.py`](one_surface.py) draws 180 rockets as one closed surface with fairings, strakes, conduits and fins. Where the parts cover less than half of the directions, 157 of 158 outlines are right. The other one is 0.8 mm too wide along a conduit 2.6 mm high. Above half, 14 of 22 follow the fairing instead of the body.
@@ -90,3 +104,4 @@ If such a flare is 1 mm longer than the tube, `main` follows the end of the tube
     python -W ignore flush_at_rear.py CHECKOUT
     python -W ignore rockets_found.py CHECKOUT SEED COUNT
     python -W ignore refused_in_tab.py CHECKOUT [GHZ=3]
+    python -W ignore wider_end.py CHECKOUT [LENGTH=1.35] [RADIUS=88] [LEAN=23] [SIDES=48] [front]
