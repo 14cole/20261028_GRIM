@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from .ui_controls import BooleanVar, StringVar
-from .compute import LayerConfig, normalize_backing, normalize_wave_polarization
-from .io import layer_config_from_dict, layer_config_to_dict
+from .compute import MIX_RULE_LABELS, LayerConfig, normalize_backing, normalize_mix_rule, normalize_wave_polarization
+from .io import check_entries, layer_config_from_dict, layer_config_to_dict, project_flag, project_number
 from .plot import fixed_color_limits
 from .ui_options import (
     inverse_requirement_target, inverse_polarizations,
@@ -12,6 +12,10 @@ from .ui_options import (
     MIX_OBJECTIVE_PERFORMANCE,
     MIX_OBJECTIVE_PROPERTY,
 )
+
+PROJECT_PARTS = ("layers", "controls", "mixes", "tolerance_setup", "robust_setup", "color_scales", "verification_sampling")
+RECIPE_ENTRIES = ("file", "parts", "min", "max", "density")
+SHAPE_ENTRIES = ("shape", "aspect", "orientation")  # only of particles other than spheres
 
 
 class ProjectStateMixin:
@@ -127,15 +131,13 @@ class ProjectStateMixin:
         return controls
 
     @staticmethod
-    def _parse_color_scales(raw: object) -> dict[str, dict[str, tuple[float, float]]]:
-        if not isinstance(raw, dict):
-            raise ValueError("Project color scales must be an object.")
+    def _parse_color_scales(raw: dict[str, object]) -> dict[str, dict[str, tuple[float, float]]]:
         parsed: dict[str, dict[str, tuple[float, float]]] = {}
         for name, scales in raw.items():
             if not isinstance(scales, dict):
                 raise ValueError(f"Project color scales for {name}: expected an object.")
             for key, limits in scales.items():
-                if not isinstance(limits, list) or len(limits) != 2:
+                if not isinstance(limits, list) or len(limits) != 2 or any(isinstance(limit, bool) for limit in limits):
                     raise ValueError(f"Project color scale {name} / {key}: expected [min, max].")
                 try:
                     parsed.setdefault(str(name), {})[str(key)] = fixed_color_limits(*limits)
@@ -144,19 +146,21 @@ class ProjectStateMixin:
         return parsed
 
     def _apply_project_state(self, state: dict[str, object]) -> None:
-        if not isinstance(state, dict):
-            raise ValueError("Project state must be an object.")
-        layers_data = state.get("layers", [])
-        controls = state.get("controls", {})
+        check_entries("Project", state, PROJECT_PARTS, PROJECT_PARTS[:3])
+        layers_data = state["layers"]
+        controls = state["controls"]
         if not isinstance(layers_data, list):
             raise ValueError("Project layers must be a list.")
-        if not isinstance(controls, dict):
-            raise ValueError("Project controls must be an object.")
-        from .thickness_envelopes import validate_setup
+        from .thickness_envelopes import SETUP_DEFAULTS, validate_setup
+        if 'tolerance_setup' in state:
+            check_entries("Thickness setup", state['tolerance_setup'], (*SETUP_DEFAULTS, 'mode'), SETUP_DEFAULTS)
         tolerance_setup = validate_setup(state.get('tolerance_setup', {}))
-        from .robust_design import validate_robust_setup
+        from .robust_config import ROBUST_DEFAULTS, validate_robust_setup
+        for part, entries in (('robust_setup', ROBUST_DEFAULTS), ('verification_sampling', ('samples', 'seed'))):
+            if part in state:
+                check_entries(part, state[part], entries, entries)
         robust_setup = validate_robust_setup(state.get('robust_setup', {}))
-        sampling = state.get('verification_sampling') or {}
+        sampling = state.get('verification_sampling', {})
         verification = validate_robust_setup({**robust_setup, **sampling})
 
         loaded_layers: list[LayerConfig] = []
@@ -165,9 +169,6 @@ class ProjectStateMixin:
                 raise ValueError(f"Layer {idx}: expected an object.")
             loaded_layers.append(layer_config_from_dict(raw_layer, idx))
 
-        # Only listed keys are restored. Older projects also carry
-        # heatmap_metric, uncertainty_view, slice_angle and slice_freq from the
-        # retired Off Angle/Thickness heatmap strip; they are ignored.
         str_vars: dict[str, StringVar] = {
             "f_start": self.f_start_var,
             "f_stop": self.f_stop_var,
@@ -256,10 +257,19 @@ class ProjectStateMixin:
             "dark_mode": self.dark_mode_var,
         }
 
-        restored_controls = {}
+        # Older projects also carry settings of retired controls; they are ignored.
+        check_entries("Project settings", controls, {
+            *str_vars, *bool_vars, "ibc_batch_layer", "angle_compare_both",
+            "heatmap_metric", "uncertainty_view", "slice_angle", "slice_freq",
+            *(key for key in controls if key.startswith("thk_"))})
+        # One that is missing gets its default, not what the previous project left there.
+        restored_controls = {key: var.default for key, var in str_vars.items()}
         for key, var in str_vars.items():
             if key in controls:
-                value = str(controls[key])
+                value = controls[key]
+                if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+                    raise ValueError(f"Project setting {key} must be text.")
+                value = str(value)
                 if key in {
                     "wave_pol",
                     "inv_wave_pol",
@@ -279,39 +289,49 @@ class ProjectStateMixin:
                     lowered = value.strip().lower()
                     if "performance" in lowered:
                         value = MIX_OBJECTIVE_PERFORMANCE
-                    elif lowered.startswith("match") or lowered.startswith("find"):
+                    elif lowered.startswith("match") or lowered.startswith("find") and "stack" not in lowered:
                         value = MIX_OBJECTIVE_PROPERTY
                     elif lowered.startswith("predict"):
                         value = MIX_OBJECTIVE_FORWARD
+                elif key == "mix_rule":
+                    value = MIX_RULE_LABELS[normalize_mix_rule(value)]
+                if var.combo is not None and var.combo.findText(value) < 0:
+                    raise ValueError(f'Project setting {key}: "{value}" is not one of the choices.')
                 restored_controls[key] = value
-        restored_controls.setdefault('inv_requirement_db', '-10')
-        inverse_requirement_target(restored_controls.get('inv_score_mode', INVERSE_SCORE_MODE_OPTIONS[0]),
-                                   restored_controls['inv_requirement_db'])
-        restored_bools = {key: self._coerce_bool(controls[key])
-                          for key in bool_vars if key in controls}
-        # Projects saved before this option existed get its default, not
-        # whatever the previous project left in the box.
-        restored_bools.setdefault('ibc_refine_rows', True)
+        inverse_requirement_target(restored_controls['inv_score_mode'], restored_controls['inv_requirement_db'])
+        restored_bools = {key: project_flag(controls.get(key, var.default), "Project settings", key)
+                          for key, var in bool_vars.items()}
+        compare_both = project_flag(controls.get("angle_compare_both", False), "Project settings", "angle_compare_both")
+        batch_layer = controls.get("ibc_batch_layer", "")  # its number and material, as in the list of layers
+        batch_number = str(batch_layer).split(".")[0]
+        if batch_layer != "" and batch_number not in [
+                str(i) for i, layer in enumerate(loaded_layers, start=1) if not layer.is_sheet]:
+            raise ValueError(f"Project setting ibc_batch_layer: {batch_layer} is not a material layer of the stack.")
 
-        mixes = state.get("mixes", {})
+        mixes = state["mixes"]
         mix_components: list[dict] = []
-        if not isinstance(mixes, dict):
-            raise ValueError("Project mixes must be an object.")
-        raw_components = mixes.get("components", [])
+        check_entries("Project mixes", mixes, ("components",), ("components",))
+        raw_components = mixes["components"]
         if not isinstance(raw_components, list):
             raise ValueError("Project mix components must be a list.")
         for index, raw in enumerate(raw_components, start=1):
-            if not isinstance(raw, dict):
-                raise ValueError(f"Mix component {index}: expected an object.")
+            label = f"Mix component {index}"
+            shaped = isinstance(raw, dict) and any(key in raw for key in SHAPE_ENTRIES)
+            check_entries(label, raw, (*RECIPE_ENTRIES, "units", *SHAPE_ENTRIES), RECIPE_ENTRIES + SHAPE_ENTRIES * shaped)
+            for key in (*RECIPE_ENTRIES[1:], *("aspect",) * shaped):
+                project_number(raw[key], label, key)
+            if raw.get("units", "volume_percent") != "volume_percent":
+                raise ValueError(f'{label}: units must be "volume_percent".')
             try:
                 migrated = dict(raw)
-                if migrated.get("units") != "volume_percent":
+                if "units" not in raw:  # a recipe from before the bounds were volume shares
                     migrated.update(min=0.0, max=100.0, units="volume_percent")
                 mix_components.append(self._coerce_mix_component(migrated))
             except (TypeError, ValueError) as exc:
-                raise ValueError(f"Mix component {index}: {exc}") from exc
+                raise ValueError(f"{label}: {exc}") from exc
         color_scales = state.get("color_scales")
         if color_scales is not None:
+            check_entries("Color scales", color_scales, self._color_scale_controls())
             color_scales = self._parse_color_scales(color_scales)
 
         # Finish parsing the complete project before touching controls, layers,
@@ -341,15 +361,14 @@ class ProjectStateMixin:
             for name, control in self._color_scale_controls().items():
                 control.limits = dict(color_scales.get(name, {}))
         self._refresh_layers()
-        if self._coerce_bool(controls.get('angle_compare_both', False)):
+        if compare_both:
             self.wave_pol_var.set('Both')
         self._sync_inverse_objective()
         # The layer choices are rebuilt from the restored stack, so the saved
         # selection is re-applied after the combo is repopulated.
-        if "ibc_batch_layer" in controls:
-            saved_layer = str(controls["ibc_batch_layer"])
-            if saved_layer in [label for _idx, label in self._thickness_layer_choices()]:
-                self.ibc_batch_layer_var.set(saved_layer)
+        labels = [label for _idx, label in self._thickness_layer_choices()]
+        self.ibc_batch_layer_var.set(next(
+            (label for label in labels if label.startswith(f"{batch_number}.")), labels[0] if labels else ""))
         self._refresh_ibc_batch_preview()
         self._sync_inverse_freq_mode_state()
         self._sync_inverse_uncertainty_state()

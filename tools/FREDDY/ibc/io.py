@@ -9,6 +9,7 @@ import re
 import tempfile
 import warnings
 from contextlib import contextmanager
+from dataclasses import fields
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Callable, Iterable, Iterator, TextIO
 
@@ -660,23 +661,60 @@ def _validate_search_bounds(
         raise ValueError(f"{label}: {prefix}_accuracy must be > 0.")
 
 
+def check_entries(label: str, data: object, known: Iterable[str], required: Iterable[str] = ()) -> None:
+    """Refuse project entries of another name, and missing ones that every version has written.
+
+    Ignoring them would put a default in place of what was saved.
+    """
+    if not isinstance(data, dict):
+        raise ValueError(f"{label}: expected an object.")
+    unknown = sorted(data.keys() - set(known))
+    if unknown:
+        raise ValueError(f'{label}: "{unknown[0]}" is not an entry of a FREDDY project.')
+    missing = [name for name in required if name not in data]
+    if missing:
+        raise ValueError(f"{label}: {missing[0]} is missing.")
+
+
+def project_flag(value: object, label: str, field: str) -> bool:
+    if not isinstance(value, bool):
+        raise ValueError(f"{label}: {field} must be true or false, not {json.dumps(value)}.")
+    return value
+
+
+def project_number(value: object, label: str, field: str) -> float:
+    try:
+        if isinstance(value, bool):
+            raise ValueError
+        parsed = float(value)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError(f"{label}: invalid {field}.") from None
+    if not math.isfinite(parsed):
+        raise ValueError(f"{label}: {field} must be finite.")
+    return parsed
+
+
 def layer_config_from_dict(data: dict[str, Any], index: int = 0) -> LayerConfig:
-    from .tolerance_config import validate_tolerances
+    from .tolerance_config import DEFAULT_SPEC, validate_tolerances
     label = f"Layer {index}" if index > 0 else "Layer"
 
-    is_sheet = bool(data.get("is_sheet", False))
+    check_entries(label, data, (field.name for field in fields(LayerConfig)),
+                  ("thickness_in", "anisotropic", "file_0deg", "file_90deg", "polarization_deg"))
+    is_sheet = project_flag(data.get("is_sheet", False), label, "is_sheet")
+    anisotropic = project_flag(data["anisotropic"], label, "anisotropic")
+    thickness_in = project_number(data["thickness_in"], label, "thickness_in")
+    polarization_deg = project_number(data["polarization_deg"], label, "polarization_deg")
     tolerances = validate_tolerances(data.get('tolerances', {}), is_sheet)
+    for name, spec in data.get('tolerances', {}).items():
+        check_entries(f"{label}, tolerance {name}", spec, DEFAULT_SPEC, DEFAULT_SPEC)
     source = str(data.get('material_source', 'file'))
     if source not in ('file', 'constant'):
         raise ValueError(f'{label}: material_source must be file or constant.')
-    if source == 'constant' and (is_sheet or bool(data.get('anisotropic', False))):
+    if source == 'constant' and (is_sheet or anisotropic):
         raise ValueError(f'{label}: constant ε/μ requires an isotropic bulk layer.')
     if is_sheet:
-        try:
-            sheet_resistance = float(data.get("sheet_resistance", 0.0))
-        except Exception as exc:
-            raise ValueError(f"{label}: invalid sheet_resistance.") from exc
-        if not math.isfinite(sheet_resistance) or sheet_resistance <= 0:
+        sheet_resistance = project_number(data.get("sheet_resistance", 0.0), label, "sheet_resistance")
+        if sheet_resistance <= 0:
             raise ValueError(f"{label}: sheet_resistance must be > 0.")
         inv_rs_min = _parse_optional_float(data.get("inv_rs_min"), label, "inv_rs_min")
         inv_rs_max = _parse_optional_float(data.get("inv_rs_max"), label, "inv_rs_max")
@@ -698,22 +736,11 @@ def layer_config_from_dict(data: dict[str, Any], index: int = 0) -> LayerConfig:
             tolerances=tolerances,
         )
 
-    try:
-        thickness_in = float(data.get("thickness_in", 0.0))
-    except Exception as exc:
-        raise ValueError(f"{label}: invalid thickness_in.") from exc
-    if not math.isfinite(thickness_in) or thickness_in <= 0:
+    if thickness_in <= 0:
         raise ValueError(f"{label}: thickness_in must be > 0.")
 
-    anisotropic = bool(data.get("anisotropic", False))
-    file_0deg = str(data.get("file_0deg", "")).strip()
-    file_90deg = str(data.get("file_90deg", "")).strip()
-    try:
-        polarization_deg = float(data.get("polarization_deg", 0.0))
-    except Exception as exc:
-        raise ValueError(f"{label}: invalid polarization_deg.") from exc
-    if not math.isfinite(polarization_deg):
-        raise ValueError(f"{label}: polarization_deg must be finite.")
+    file_0deg = str(data["file_0deg"]).strip()
+    file_90deg = str(data["file_90deg"]).strip()
     if anisotropic:
         axis = polarization_deg % 180.0
         if not (
@@ -765,15 +792,7 @@ def layer_config_from_dict(data: dict[str, Any], index: int = 0) -> LayerConfig:
 
 
 def _parse_optional_float(value: Any, label: str, field: str) -> float | None:
-    if value is None:
-        return None
-    try:
-        parsed = float(value)
-    except Exception as exc:
-        raise ValueError(f"{label}: invalid {field}.") from exc
-    if not math.isfinite(parsed):
-        raise ValueError(f"{label}: {field} must be finite.")
-    return parsed
+    return None if value is None else project_number(value, label, field)
 
 
 def _project_path_slots(
@@ -989,6 +1008,9 @@ def load_project_file(
     state = payload.get("state")
     if not isinstance(state, dict):
         raise ValueError("Project file is missing a valid 'state' object.")
+    for field, container, key in _project_path_slots(state):
+        if not isinstance(container[key], str):
+            raise ValueError(f"{field} must be text, not {json.dumps(container[key])}.")
 
     portability = payload.get("path_portability")
     if schema_version == LEGACY_PROJECT_SCHEMA_VERSION and portability is None:

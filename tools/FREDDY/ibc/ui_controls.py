@@ -81,7 +81,8 @@ class StringVar(QObject):
 
     def __init__(self, value: object = "") -> None:
         super().__init__()
-        self._value = str(value)
+        self._value = self.default = str(value)
+        self.combo = None  # its list of choices, if it has one
 
     def get(self) -> str:
         return self._value
@@ -101,7 +102,7 @@ class BooleanVar(QObject):
 
     def __init__(self, value: object = False) -> None:
         super().__init__()
-        self._value = bool(value)
+        self._value = self.default = bool(value)
 
     def get(self) -> bool:
         return self._value
@@ -162,6 +163,7 @@ def bind_check_box(var: BooleanVar, box: QCheckBox) -> None:
 
 def bind_combo_box(var: StringVar, combo: QComboBox) -> None:
     """Two-way bind a StringVar to a (populated) QComboBox."""
+    var.combo = combo
     idx = combo.findText(var.get())
     if idx >= 0:
         combo.setCurrentIndex(idx)

@@ -70,6 +70,34 @@ class Rules(unittest.TestCase):
                     eps, mu = mix(rule, eps=(1, absent, 4 - 1j), mu=(1, absent, 2 - 1j), fractions=(0.8, 0.0, 0.2))
                     self.assertEqual((eps, mu), mix(rule, eps=(1, 4 - 1j), mu=(1, 2 - 1j), fractions=(0.8, 0.2)))
 
+    def test_every_rule_gives_each_material_its_own_share(self):
+        """Against the closed formulas, so that swapped shares or materials show."""
+        def bruggeman(p, q, a, b):  # passive root of 2x^2 - cx - ab = 0
+            c = (3*p - 1)*a + (3*q - 1)*b
+            return max(((c + sign*np.sqrt(c*c + 8*a*b))/4 for sign in (1, -1)), key=lambda x: x.real)
+
+        def maxwell_garnett(p, q, host, b):
+            s = q*(b - host)/(b + 2*host)
+            return host*(1 + 2*s)/(1 - s)
+
+        formulas = {
+            'linear': lambda p, q, a, b: p*a + q*b,
+            'harmonic': lambda p, q, a, b: a*b/(p*b + q*a),
+            'log': lambda p, q, a, b: a**p*b**q,
+            'looyenga': lambda p, q, a, b: (p*a**(1/3) + q*b**(1/3))**3,
+            'maxwell-garnett': maxwell_garnett,
+            'bruggeman': bruggeman,
+        }
+        self.assertEqual(set(formulas), set(MIX_RULES))
+        for rule, formula in formulas.items():
+            for shares in (FRACTIONS, (0.8, 0.2)):
+                with self.subTest(rule=rule, shares=shares):
+                    eps, mu = mix(rule, fractions=shares)
+                    self.assertAlmostEqual(eps, formula(*shares, *EPS), places=9)
+                    # Laminae in series: E crosses them, H runs along them.
+                    along = formulas['linear'] if rule == 'harmonic' else formula
+                    self.assertAlmostEqual(mu, along(*shares, *MU), places=9)
+
     def test_bruggeman_solves_its_equation_on_the_passive_branch(self):
         for eps in (EPS, (2.2 - 0.01j, 1 - 5e4j), (3 - 0.1j, -6 - 0.8j)):
             for fraction in (0.1, 0.3, 0.6, 0.9):
