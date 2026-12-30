@@ -2,10 +2,11 @@
 import math
 import numpy as np
 
-# Below this many P1 reference panels the linear basis is kept. Certified dense
-# solves at 3 GHz with hp forced: a 64-gon (640 reference panels, 192 elements)
-# took 1.1 s against 3.1 s, a 16-gon of 624 panels 2.0 s against 5.6 s.
-MIN_AUTOMATIC_REFERENCE_PANELS = 512
+# Below this many P1 reference panels the P2/P3 candidate keeps all of them. A
+# coarser one saves no time there, and its error can hide a small feature: the
+# HH field of a filled 0.5 mm gap less the same skin without it was off by 11 dB
+# at 3 GHz with a quarter of the panels, 9 dB with P1 and 0.1 dB with all.
+SMALL_REFERENCE_PANELS = 512
 
 
 def point_key(point):
@@ -65,7 +66,7 @@ def panel_parameters(snapshot, segment, a, b, base_count, fixed_count, refinemen
     key = primitive_key(segment, a, b)
     coarsening = float(snapshot.get('_2d_hp_coarsening', 1.))
     multiplier = float(snapshot.get('_2d_hp_refinements', {}).get(key, 1.))
-    if not math.isfinite(coarsening) or not 1 <= coarsening <= 8:
+    if not math.isfinite(coarsening) or not .25 <= coarsening <= 8:
         raise ValueError('Invalid adaptive mesh coarsening factor.')
     if not math.isfinite(multiplier) or not 1 <= multiplier <= 64:
         raise ValueError('Invalid adaptive primitive refinement factor.')
@@ -101,42 +102,42 @@ def panel_parameters(snapshot, segment, a, b, base_count, fixed_count, refinemen
     return key, points
 
 
-def eligible_snapshot(snapshot, materials, frequencies=None, scale=1., mesh_reference=None,
-                      coarsening=None):
+def starting_coarsening(snapshot, materials, frequencies, scale=1., mesh_reference=None,
+                        coarsening=None):
+    """(coarsening, '') of the first P2/P3 candidate, or (None, why P1 is used)."""
     from ghost_backend.twod.formulations.thin_layer import ThinLayerDefinition
     from ghost_backend.twod.geometry import ImpedanceTaper
     if any(isinstance(value, ThinLayerDefinition) for value in materials.impedance_models.values()):
-        return False, 'Thin-layer asymptotic formulation retains its qualified linear discretization.'
+        return None, 'Thin-layer asymptotic formulation retains its qualified linear discretization.'
     if any(isinstance(value, ImpedanceTaper) and value.kind != 'constant'
            for value in materials.impedance_models.values()):
-        return False, 'Spatially varying impedance retains h refinement to verify material sampling.'
+        return None, 'Spatially varying impedance retains h refinement to verify material sampling.'
+    # Count reference panels without allocating them, with the counts the P1 mesh
+    # would use. A densely drawn (faceted) input cannot coarsen below one element
+    # per primitive, so its P2/P3 systems can exceed the P1 pair. The same rule
+    # is used in initial planning and execution.
+    from ghost_backend.twod.geometry import (_reference_panel_counts,
+        _mesh_wavelength_for_snapshot, _conservative_mesh_wavelength_for_frequencies)
+    if coarsening is None:
+        coarsening = density_coarsening(snapshot)
+    sizes = []
+    for frequency in ([mesh_reference] if mesh_reference else frequencies):
+        served = set(frequencies) | {mesh_reference} if mesh_reference else [frequency]
+        wavelength = (_conservative_mesh_wavelength_for_frequencies(snapshot, materials, served)[0]
+                      if mesh_reference else _mesh_wavelength_for_snapshot(snapshot, materials, frequency)[0])
+        sizes.append(predicted_hp_size(
+            _reference_panel_counts(snapshot, scale, wavelength, materials, served), coarsening))
+    reference, elements = max(sizes, default=(0, 0))
+    if reference < SMALL_REFERENCE_PANELS:
+        return 1., ''
     properties = [list(segment.get('properties', [])) for segment in snapshot.get('segments', [])]
     if all(len(row) > 1 and float(row[1] or 0) > 0 for row in properties):
-        return False, 'Explicit fixed panel counts retain their requested discretization.'
-    if frequencies is not None:
-        # Count reference panels without allocating them, with the counts the
-        # P1 mesh would use. Small cases cannot repay polynomial near-quadrature
-        # overhead through smaller LU, and a densely drawn (faceted) input cannot
-        # coarsen below one element per primitive, so its P2/P3 systems exceed
-        # the P1 pair. The same rule is used in initial planning and execution.
-        from ghost_backend.twod.geometry import (_reference_panel_counts,
-            _mesh_wavelength_for_snapshot, _conservative_mesh_wavelength_for_frequencies)
-        sizes = []
-        for frequency in ([mesh_reference] if mesh_reference else frequencies):
-            served = set(frequencies) | {mesh_reference} if mesh_reference else [frequency]
-            wavelength = (_conservative_mesh_wavelength_for_frequencies(snapshot, materials, served)[0]
-                          if mesh_reference else _mesh_wavelength_for_snapshot(snapshot, materials, frequency)[0])
-            sizes.append(predicted_hp_size(
-                _reference_panel_counts(snapshot, scale, wavelength, materials, served),
-                initial_coarsening(snapshot) if coarsening is None else coarsening))
-        reference, elements = max(sizes, default=(0, 0))
-        if reference < MIN_AUTOMATIC_REFERENCE_PANELS:
-            return False, 'Small reference mesh retains linear basis to avoid polynomial quadrature overhead.'
-        if HP_CHECK_DEGREE * elements > HP_MAX_DOF_FRACTION * reference:
-            return False, ('Drawn primitives limit coarsening: the degree-{} candidate would have {} '
-                           'unknowns against {} linear reference panels.'.format(
-                               HP_CHECK_DEGREE, HP_CHECK_DEGREE * elements, reference))
-    return True, ''
+        return None, 'Explicit fixed panel counts retain their requested discretization.'
+    if HP_CHECK_DEGREE * elements > HP_MAX_DOF_FRACTION * reference:
+        return None, ('Drawn primitives limit coarsening: the degree-{} candidate would have {} '
+                      'unknowns against {} linear reference panels.'.format(
+                          HP_CHECK_DEGREE, HP_CHECK_DEGREE * elements, reference))
+    return coarsening, ''
 
 
 # The hp candidate coarsens wavelength-sized counts by this factor, but never
@@ -153,7 +154,7 @@ HP_CHECK_DEGREE = 3
 HP_MAX_DOF_FRACTION = 1.5
 
 
-def initial_coarsening(snapshot):
+def density_coarsening(snapshot):
     """Spend less on the first candidate only for adequately sampled inputs.
 
     Total panel count alone does not establish wavelength resolution: a large
@@ -182,7 +183,7 @@ def predicted_hp_size(counts, coarsening=None):
     return reference, elements
 
 
-def candidate_meshes(snapshot, materials, factor, adaptive, frequencies=None, scale=1., mesh_reference=None):
+def candidate_meshes(snapshot, materials, factor, adaptive, frequencies, scale=1., mesh_reference=None):
     """The initial solve/check meshes shared by desktop and HPC forecasting.
 
     Later error-driven candidates are admitted again on the executing node;
@@ -190,9 +191,11 @@ def candidate_meshes(snapshot, materials, factor, adaptive, frequencies=None, sc
     """
     import copy
     from ghost_backend.runs.quality import scale_snapshot_panel_density
-    if factor > 1 and adaptive and eligible_snapshot(snapshot, materials, frequencies, scale, mesh_reference)[0]:
+    coarsening = (starting_coarsening(snapshot, materials, frequencies, scale, mesh_reference)[0]
+                  if factor > 1 and adaptive else None)
+    if coarsening:
         candidate = copy.deepcopy(snapshot)
-        candidate['_2d_hp_coarsening'] = initial_coarsening(snapshot)
+        candidate['_2d_hp_coarsening'] = coarsening
         candidate['_2d_hp_refinements'] = {}
         return [('base', candidate, 2), ('fine', candidate, 3)]
     records = [('base', snapshot, 1)]

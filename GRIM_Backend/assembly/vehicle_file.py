@@ -287,7 +287,7 @@ class VehicleFileMixin:
             self.spatial_feature_filter.clear()
             self.part_eyes.set_hidden(())
             self._forget_folder_view()
-            self._recipe_path, self._recipe_dirty, self._result_stamp = path, False, None
+            self._recipe_path, self._recipe_dirty, self._result_stamp, self._built_from = path, False, None, None
             self._recorded_output, self._opened_notes = values.output_grim, ()
             self._saved_output = ""
             self._preview_is_current = False

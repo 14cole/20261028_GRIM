@@ -17,6 +17,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolb
 from matplotlib.colors import to_hex, to_rgb
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
+from GRIM_Backend.assembly import status_colors
 from GRIM_Backend.assembly.model import is_estimate
 from GRIM_Backend.assembly.values import in_words, reading, responses_of, writing
 from GRIM_Backend.assembly.vehicle_ui import part_label
@@ -510,6 +511,7 @@ class ResponseComparison(QWidget):
         super().__init__(parent)
         self.plan_provider = lambda: None
         self.color_provider = lambda kind, name: "#94a3b8"
+        self.changed_provider = lambda: False
         self._paths, self._thread, self._pending = [], None, None
         self._cancel = threading.Event()
         self._generation = 0
@@ -556,6 +558,9 @@ class ResponseComparison(QWidget):
         self.show_difference.toggled.connect(lambda: self._draw(new_scale=True))
         angles.addWidget(self.show_difference)
         layout.addLayout(angles)
+        self.changed_note = QLabel("The vehicle has changed since this build.")
+        self.changed_note.hide()
+        layout.addWidget(self.changed_note)
         self._fill_sectors()
         self.sector.currentIndexChanged.connect(self._sector_chosen)
         self.figure = Figure(figsize=(8, 4), dpi=100, layout="constrained")
@@ -619,6 +624,7 @@ class ResponseComparison(QWidget):
             (BODY, "Body (estimate)" if is_estimate(body) else "Body", body), (ADDED, "All added parts", features), (WHOLE, "Whole vehicle", total)) if path]
         self._fill_sectors()
         self._queue(None)
+        self.tell_if_changed()
 
     def clear_outputs(self):
         """Reset this vehicle's plots and safely discard in-flight archive reads."""
@@ -635,6 +641,15 @@ class ResponseComparison(QWidget):
         self._fill_sectors()
         self._update()
         self.status.setText(START_TEXT)
+
+    def tell_if_changed(self):
+        """Say so while the open vehicle is not the one of this result. Only looked up while the page is shown."""
+        if self.isVisible():
+            self.changed_note.setVisible(self.changed_provider())
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.tell_if_changed()
 
     def refresh(self, *_):
         if self._paths and all(combo.count() for combo in (self.frequency, self.elevation, self.polarization)):
@@ -966,6 +981,7 @@ class ResponseComparison(QWidget):
         self.toolbar.tint(text)
         self.setStyleSheet("QLabel { border: none; background: transparent; }"
                            f"QToolBar::separator {{ background: {border}; width: 1px; margin: 5px 4px; }}")
+        self.changed_note.setStyleSheet(f"color: {status_colors.todo()};")
         self._crosshair.setStyleSheet(f"background: {self._palette['muted']}; border: none; border-radius: 0;")
         self._readout.setStyleSheet(
             f"background: {self._palette['panel_bg']}; color: {text}; border: 1px solid {border}; border-radius: 4px; padding: 4px;")

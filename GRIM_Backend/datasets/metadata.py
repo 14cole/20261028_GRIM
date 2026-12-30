@@ -30,17 +30,26 @@ ADVISORY_METADATA_KEYS = frozenset({
 })
 
 
+# A producer can name the time convention in any of these fields.
+TIME_CONVENTION_KEYS = ("time_convention", "phase_reference", "amplitude_convention")
+
+
+def named_time_signs(value) -> set[str]:
+    """Every time convention, ``+jwt`` or ``-jwt``, that the text ``value`` names.
+
+    i counts as j, 2 pi f as omega, and e^{...} as exp(...).
+    """
+    text = re.sub(r"[\s*·⋅×]+", "", str(value or "").casefold()).replace("−", "-").replace("–", "-")
+    text = re.sub(r"omega|ω|2(?:pi|π)f", "w", text.translate(str.maketrans("{}[]", "()()")))
+    signs = re.findall(r"(?:exp\(|(?<![a-z])e\^\(?)([+-]?)1?[ij]wt(?![\w+-])", text)
+    signs += re.findall(r"^([+-])[ij]wt$", text)
+    return {"-jwt" if sign == "-" else "+jwt" for sign in signs}
+
+
 def canonical_time_convention(value) -> str:
-    """``+jwt`` or ``-jwt`` for a recognized time convention, with i or j, otherwise the compact text."""
-    compact = (
-        str(value or "").strip().casefold()
-        .replace("ω", "omega").replace("*", "").replace(" ", "")
-    )
-    if re.search(r"exp\(\+?[ij](?:omega|w)t\)|^\+[ij]wt$", compact):
-        return "+jwt"
-    if re.search(r"exp\(-[ij](?:omega|w)t\)|^-[ij]wt$", compact):
-        return "-jwt"
-    return compact
+    """``+jwt`` or ``-jwt`` if the text names one time convention, otherwise the compact text."""
+    signs = named_time_signs(value)
+    return signs.pop() if len(signs) == 1 else re.sub(r"\s+", "", str(value or "")).casefold()
 
 
 @dataclass(frozen=True)
@@ -125,6 +134,20 @@ class GridMetadataMixin:
         )
 
     _canonical_time_convention = staticmethod(canonical_time_convention)
+
+    def _time_convention(self) -> str:
+        """The ``time_convention``, or the one that another field names if it names none itself."""
+        own = self._declared_scalar_metadata("time_convention")
+        if named_time_signs(own):
+            return own
+        signs = set().union(*(
+            named_time_signs(value) for key in TIME_CONVENTION_KEYS
+            for value in self.inspect_scalar_metadata(key).declarations
+        ))
+        return f"exp({signs.pop()})" if len(signs) == 1 else own
+
+    def _declared_convention(self, key):
+        return self._time_convention() if key == "time_convention" else self._declared_scalar_metadata(key)
 
     def linear_quantity(self):
         """Physical meaning of ``rcs_power`` (sigma_2d, sigma_3d, or ratio)."""
@@ -261,8 +284,9 @@ class GridMetadataMixin:
 
         exp(+jwt) and exp(-jwt) phasors of one field are complex conjugates, so
         adding or differencing them as supplied is wrong rather than merely
-        unlabeled.  Inputs without a declaration, or whose own declarations
-        contradict each other, cannot be compared and stay advisory.
+        unlabeled.  Every field that can name the convention counts.  Inputs
+        without a declaration, or whose own declarations contradict each other,
+        cannot be compared and stay advisory.
         """
 
         inputs = (self, *others)
@@ -270,11 +294,12 @@ class GridMetadataMixin:
             labels = [f"input {index}" for index in range(1, len(inputs) + 1)]
         declared = []
         for label, grid in zip(labels, inputs):
-            values = {
+            values = set().union(*(
+                named_time_signs(value) for key in TIME_CONVENTION_KEYS
+                for value in grid._coherent_source_convention_values(key)
+            )) or {
                 self._canonical_time_convention(value)
-                for value in grid._coherent_source_convention_values(
-                    "time_convention"
-                )
+                for value in grid._coherent_source_convention_values("time_convention")
             }
             if len(values) == 1:
                 declared.append((label, next(iter(values))))
@@ -1323,7 +1348,7 @@ class GridMetadataMixin:
                 "complex_field_domain",
             ):
                 values = [
-                    grid._declared_scalar_metadata(key) for grid in sources
+                    grid._declared_convention(key) for grid in sources
                 ]
                 if any(not value for value in values):
                     extra.pop(key, None)

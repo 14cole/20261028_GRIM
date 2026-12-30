@@ -279,7 +279,7 @@ class GridCombineMixin:
         metadata_assumptions = {}
         preserved_conventions = {}
         for key, label, canonicalize in convention_fields:
-            values = [grid._declared_scalar_metadata(key) for grid in grids]
+            values = [grid._declared_convention(key) for grid in grids]
             values = [
                 "" if grid._metadata_placeholder(value) else value
                 for grid, value in zip(grids, values)
@@ -1087,7 +1087,7 @@ class GridCombineMixin:
 
         metadata_assumptions = {}
         for key, label, canonicalize in scalar_metadata_fields:
-            declared = [grid._declared_scalar_metadata(key) for grid in grids]
+            declared = [grid._declared_convention(key) for grid in grids]
             declared = [
                 "" if grid._metadata_placeholder(value) else value
                 for grid, value in zip(grids, declared)
@@ -1121,7 +1121,7 @@ class GridCombineMixin:
 
         preserved_scalar_extra = {}
         for key, _label, canonicalize in scalar_metadata_fields:
-            declared = [grid._declared_scalar_metadata(key) for grid in grids]
+            declared = [grid._declared_convention(key) for grid in grids]
             declared = [
                 "" if grid._metadata_placeholder(value) else value
                 for grid, value in zip(grids, declared)

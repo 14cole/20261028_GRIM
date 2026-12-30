@@ -21,6 +21,7 @@ SAME_PLACE = 1.0e-4
 NEAR_ITSELF_M = 0.01
 # Of a line's length: below it lines cross, above it they run on top of each other.
 _CROSSING = 0.05
+_SAME_WAY = np.cos(np.deg2rad(15.0))
 _SMOOTH_TURN = np.deg2rad(45.0)
 # The cosine between the outward directions of two sides. Those at the same place count as the two
 # sides of a sheet if they are clearly more than a right angle apart. A feature on the mirror plane
@@ -106,6 +107,14 @@ def other_side(outward, other, limit=_TWO_SIDES):
     return np.sum(np.multiply(outward, other), axis=-1) < limit
 
 
+def _pairs(points, segments, distances):
+    """(point, segment) index pairs that hold every pair within the distance of the point."""
+    if len(points) * len(segments) <= 200_000:
+        return [np.divmod(np.arange(len(points) * len(segments)), len(segments))]
+    # A segment is a triangle without a width.
+    return TriangleTree(segments[:, [0, 1, 1]]).within(points, distances * (1.0 + 1e-9))
+
+
 def _near(points, segments, distance, outward=None, limit=_OPPOSITE):
     """Which points lie within a distance of any of the segments.
 
@@ -115,13 +124,7 @@ def _near(points, segments, distance, outward=None, limit=_OPPOSITE):
     start, along = segments[:, 0], segments[:, 1] - segments[:, 0]
     square = np.maximum(np.sum(along * along, axis=1), 1e-300)
     found = np.zeros(len(points), bool)
-    if len(points) * len(segments) <= 200_000:
-        pairs = [np.divmod(np.arange(len(points) * len(segments)), len(segments))]
-    else:
-        # A segment is a triangle without a width.
-        pairs = TriangleTree(segments[:, [0, 1, 1]]).within(
-            points, np.full(len(points), distance * (1.0 + 1e-9)))
-    for point, segment in pairs:
+    for point, segment in _pairs(points, segments, np.full(len(points), distance)):
         offset, way = points[point] - start[segment], along[segment]
         part = np.clip(np.sum(offset * way, axis=1) / square[segment], 0.0, 1.0)
         near = np.linalg.norm(offset - part[:, None] * way, axis=1) <= distance
@@ -169,6 +172,71 @@ def line_there_already(paths, others, outward=None):
                     or around[other] and runs_along(others[other], path, sides and sides[::-1])):
                 return index, int(other)
     return None
+
+
+def _side_by_side(first, second, facing, same, above):
+    """Which part of each second segment runs along the first one: its (from, to), as shares of it.
+
+    ``facing`` is the direction out of the skin there. Two lines on a round skin can lie ``above``
+    each other, as each follows it in straight pieces of its own, but not beside each other.
+    """
+    along = first[:, 1] - first[:, 0]
+    length = np.linalg.norm(along, axis=1)
+    along = along / length[:, None]
+    facing = facing - np.sum(facing * along, axis=1)[:, None] * along
+    facing = facing / np.linalg.norm(facing, axis=1)[:, None]
+    ends = second - first.mean(axis=1, keepdims=True)
+    low, high = np.zeros(len(first)), np.ones(len(first))
+    for way, bound in ((along, 0.5 * length), (np.cross(facing, along), same), (facing, above)):
+        start, end = np.einsum("nej,nj->en", ends, way)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            crossed = (np.array([[-1.0], [1.0]]) * bound - start) / (end - start)
+        low, high = np.maximum(low, np.fmin(*crossed)), np.minimum(high, np.fmax(*crossed))
+    return low, high
+
+
+def shared_stretch(rows, responses, limit):
+    """(line, other line, length, place) of the longest stretch that two lines share, or None.
+
+    ``rows`` are those that are added up, mirror images too. ``responses`` tells which dataset IDs
+    have the same response: {dataset ID: anything that is equal then}. A line can also run over
+    itself. ``limit`` is how far a line may be off the skin, in the units of the rows. Up to that,
+    or 1% of the shorter line, two lines share a stretch because of how they were drawn.
+    """
+    lines = _lines(rows)
+    if not lines:
+        return None
+    names, same = list(lines), _same_place(rows)
+    datasets, paths, sides = zip(*lines.values())
+    segments, outward = np.concatenate(paths), np.concatenate(sides)
+    line = np.repeat(np.arange(len(names)), [len(path) for path in paths])
+    answers = [responses[dataset] for dataset in datasets]
+    response = np.array([answers.index(answer) for answer in answers])[line]
+    step = segments[:, 1] - segments[:, 0]
+    length = np.linalg.norm(step, axis=1)
+    way = step / length[:, None]
+    found = []
+    for one, two in _pairs(segments.mean(axis=1), segments, 0.5 * length + same + 2.0 * limit):
+        kept = (one < two) & (response[one] == response[two])
+        one, two = one[kept], two[kept]
+        kept = (np.abs(np.sum(way[one] * way[two], axis=1)) >= _SAME_WAY) & ~other_side(outward[one], outward[two])
+        one, two = one[kept], two[kept]
+        low, high = _side_by_side(segments[one], segments[two], outward[one] + outward[two], same, 2.0 * limit)
+        kept = high > low
+        found.append(np.stack(
+            [line[one], line[two], two, (low + high) / 2.0, (high - low) * length[two]], axis=1)[kept])
+    found = np.concatenate(found)
+    if not len(found):
+        return None
+    pairs, pair = np.unique(found[:, :2].astype(int), axis=0, return_inverse=True)
+    shared, whole = np.bincount(pair.ravel(), found[:, 4]), np.bincount(line, length)
+    over = shared - np.maximum(10.0 * same, np.minimum(limit, 0.01 * whole[pairs].min(axis=1)))
+    worst = int(np.argmax(over))
+    if over[worst] <= 0.0:
+        return None
+    _one, _two, segment, share, _length = max(found[pair.ravel() == worst], key=lambda each: each[4])
+    place = segments[int(segment), 0] + share * step[int(segment)]
+    return names[pairs[worst, 0]], names[pairs[worst, 1]], float(shared[worst]), place
 
 
 def _line_images(rows, same, axis):

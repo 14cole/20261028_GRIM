@@ -12,6 +12,7 @@ import hashlib
 import threading
 import numpy as np
 from GRIM_Backend.datasets.result_storage import allocate_result, result_blocks
+from .support import missing_steps
 
 # Tabulate fractional delays at 1/4096-sample spacing. The half-MiB table
 # avoids millions of repeated special functions with sub-microlevel error.
@@ -152,10 +153,8 @@ def resample_pair(source, field, coverage, target, *, axis, support, cancel_chec
         lo, hi = left[rows], right[rows]
         out[rows, columns] = values[lo, columns] + (values[hi, columns] - values[lo, columns]) * fraction[rows, None]
         weight[rows, columns] = weights[lo, columns] + (weights[hi, columns] - weights[lo, columns]) * fraction[rows, None]
-    steps = np.diff(source)
-    cadence = np.median(np.sort(steps)[:max(1, (len(steps) + 1)//2)])
     # A stencil stays inside one contiguous acquisition sector.
-    sectors = np.r_[0, np.cumsum(steps > 2.5 * cadence)]
+    sectors = np.r_[0, np.cumsum(missing_steps(np.diff(source), np.abs(source).max()))]
     tap_count = np.minimum(16, 2 * np.minimum(right, n - right))
     for taps in (4, 6, 8, 10, 12, 14, 16):
         selected = np.flatnonzero((tap_count == taps) & np.asarray(support))

@@ -9,7 +9,8 @@ from GRIM_Backend.plotting.low_plots import need_height
 
 
 def render(self) -> None:
-    from GRIM_Backend.plotting.image_analysis import AXES, AXIS_ATTRIBUTES, ImageRecord, compact_metadata
+    from GRIM_Backend.plotting.image_analysis import (AXES, AXIS_ATTRIBUTES, ImageRecord, compact_metadata,
+                                                      samples_in_mean)
     self.last_plot_mode = "waterfall"
     self._start_plot_render()
     datasets = self._selected_datasets()
@@ -100,12 +101,12 @@ def render(self) -> None:
                         notes.append("Image shows block maxima; native cell probes use original samples. Numerical exports use full data; figure exports use this display.")
                     if snapshot is False:
                         notes.append("Native image snapshot unavailable; hover shows displayed block maxima only.")
-                    remaining_values = getattr(dataset, AXIS_ATTRIBUTES[remaining])[indices[remaining]]
+                    averaged = samples_in_mean(dataset, remaining, indices[remaining])
                     unit = common.axis_unit(reference, remaining)
-                    label = (f"{'Circular phase mean' if phase else 'Mean linear display quantity'} over {len(remaining_values)} {remaining} samples"
+                    label = (f"{'Circular phase mean' if phase else 'Mean linear display quantity'} over {averaged} {remaining} samples"
                              if aggregate else f"{remaining.capitalize()} {common.selected_axis_values(reference, dataset, remaining, [cut_index], selected[remaining])[0]:g} {unit}")
                     title = f"{name} | Pol {dataset.polarizations[pol_ids[0]]} | {label} | {display_units[id(dataset)]}"
-                    short_label = f"Mean {remaining} (n={len(remaining_values)})" if aggregate else label
+                    short_label = f"Mean {remaining} (n={averaged})" if aggregate else label
                     panels.append(dict(name=title, short_title=f"{name[:20]} | {dataset.polarizations[pol_ids[0]]}\n{short_label} | {display_units[id(dataset)]}",dataset=dataset, **prepared,
                         metadata={"kind": "heatmap", "source_name":name, "polarization": str(dataset.polarizations[pol_ids[0]]),
                             "frequency_aggregation":bool(aggregate and remaining == "frequency"),
@@ -175,7 +176,7 @@ def render(self) -> None:
             axes = list(slots[:len(panels)])
             for extra in slots[len(panels):]:
                 self.plot_figure.delaxes(extra)
-        need_height(self.plot_figure, axes, 200 if show_horizontal else 130)
+        need_height(self.plot_figure, axes, 200 if show_horizontal else 130, beside=show_vertical)
         self.plot_axes, self.plot_ax = axes, axes[0]
         zmin, zmax = self.spin_plot_zmin.value(), self.spin_plot_zmax.value()
         limits = common.finite_data_limits(p["display"] for p in panels) if shared else None
