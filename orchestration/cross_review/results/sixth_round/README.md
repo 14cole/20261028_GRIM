@@ -11,6 +11,8 @@
 | 5 | A placement CSV edited by hand stops the build with an obscure message | UPD-225 | Assembly |
 | 6 | Azimuth vs. Downrange: wrong message when only one frequency holds data | UPD-233 | Plotting |
 
+**All six are corrected in `main` since December 30:** 1, 4 and 5 with [UPD-247](../../../reviews/UPD-247/README.md), 2, 3 and 6 with [UPD-246](../../../reviews/UPD-246/README.md).
+
 The remedies are trials, not finished code: [`trial_assembly.diff`](scripts/trial_assembly.diff) for 1, 4 and 5, [`trial_plotting.diff`](scripts/trial_plotting.diff) for 2, 3 and 6.
 
 ## 1. The two files of a joint around a round body can get swapped

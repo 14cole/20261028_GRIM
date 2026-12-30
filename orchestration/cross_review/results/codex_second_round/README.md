@@ -6,6 +6,8 @@ Codex reviewed `main` 86a88420 (Plotting, PPT, Assembly, FREDDY), GHOST's update
 
 ### Plotting
 
+All four are corrected in `main`: 1, 3 and 4 with [UPD-246](../../../reviews/UPD-246/README.md), 2 with [UPD-248](../../../reviews/UPD-248/README.md).
+
 **1. A sweep joined from parts with different frequency steps shows false copies of targets once a few samples are missing** ([T7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203352320), [T9](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203494632)). Take looks with 5 MHz steps and looks with 10 MHz steps in one file. GRIM limits the shown range by the coarser steps, so that no false copy is drawn, and weights the samples of each part. Both rest on `support._patterns`, which only groups looks that hold exactly the same samples. A few random holes make every look different, and the coarse looks are taken for fine ones with holes.
 
 | | `main` | Trial |
@@ -26,6 +28,8 @@ Trial: rows that hold nearly the same samples (three quarters of them) belong to
 
 ### PPT ([part A](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203243299))
 
+P23 to P27 are corrected in `main` with [UPD-245](../../../reviews/UPD-245/README.md), P28 with [UPD-248](../../../reviews/UPD-248/README.md).
+
 - **P24. A deck can be lost without a question.** Export a deck, export other plots over the same file, close GRIM: no question, although the deck stands in no file anymore. `has_unexported_deck()` compares only the list of slides.
 - **P23. Close can hang.** "Export deck" in the question before closing waits for PowerPoint with a wait cursor and has no way out if PowerPoint never returns.
 - **P25. Imprint: a picture whose type can't be read is skipped**, and the next one gets its settings. The message is "Skipped 1 non-picture shape(s)".
@@ -36,11 +40,15 @@ Trial: rows that hold nearly the same samples (three quarters of them) belong to
 
 ### FREDDY
 
+All of this is corrected in `main` with [UPD-244](../../../reviews/UPD-244/README.md).
+
 - **F30. A damaged Touchstone 2 file is read only in part, without a word** ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203553212), [script](scripts/touchstone_cut.py)). A row of five numbers in the middle ends the reading: 2 of 7 rows are used. A file that ends too early gives 5 of the 7 frequencies that it names. `[Number of Frequencies]` is ignored, and a short row is taken for the start of the noise data.
 - **F38. The comparison table beside "Tolerance envelope" depends on a grayed-out box** ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8204069159), [script](scripts/freddy_table.py)). The same design reads -10.193 dB with a margin of +0.193 dB, or -9.402 dB with -0.598 dB, depending on what was chosen in another view before. The table doesn't say which.
 - **Two sentences of the guide.** Export IBC CSV is not available on the "Coating …" views that the steps name just before it (F39). The message on added rows gives the number of unresolved intervals, not which ones (F32).
 
 ### Assembly
+
+Both are corrected in `main` with [UPD-247](../../../reviews/UPD-247/README.md).
 
 - **R13. "Use in Assembly" for the same, unchanged PO result clears the body's turn and the entered looks**, without a question ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203301943), [script](scripts/same_body_again.py)).
 - **3.5, low priority. A shallow, wide ring (0.5 mm deep, 40 mm wide) just before a flare, beside a deep gap, isn't found**, so it can count twice ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203560893)). With one more point on the outline it is found.

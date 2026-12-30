@@ -2,6 +2,9 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-248 | **Plotting** · Names with dollar signs stand in every plot as they are written | [`38225363`](https://github.com/14cole/20261028_GRIM/commit/38225363e83373b4cc3afeeaa04f4cad925324b3) | 2026-12-30 |
+| UPD-247 | **Assembly** · Five faults: joint files that change places, seams at rounded door corners, a CSV edited by hand, Use in Assembly, a gap before a flare | [`c730a542`](https://github.com/14cole/20261028_GRIM/commit/c730a5420354244a32a498d2ecde0d6b3fe8ad78) | 2026-12-30 |
+| UPD-246 | **Plotting, ISAR** · Exact sweeps with regular holes, joined sweeps with missing samples, time signs | [`31c1a927`](https://github.com/14cole/20261028_GRIM/commit/31c1a92753d6b7bb0477969d2145e8cd74a99fb8) | 2026-12-30 |
 | UPD-245 | **PPT** · PPT: five faults of the second review (P23 to P27), in closing, the Imprinter and a notice | [`e1ce672e`](https://github.com/14cole/20261028_GRIM/commit/e1ce672e8099777a7e8be64bf2d7e2d119d722f9) | 2026-12-30 |
 | UPD-244 | **FREDDY** · FREDDY: two faults and two guide sentences from Codex's second review (F30, F38, F39, F32) | [`724cf765`](https://github.com/14cole/20261028_GRIM/commit/724cf765ab3622f5fca39bb607caa34ce8920b8e) | 2026-12-30 |
 | UPD-243 | **GHOST 2-D** · GHOST: three small points of Codex's second round (guide and test only) | [`f9dc389f`](https://github.com/14cole/20261028_GRIM/commit/f9dc389fbc49026fbf70e79b6b0081c4dd0182ff) | 2026-12-30 |
