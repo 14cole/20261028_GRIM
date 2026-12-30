@@ -45,4 +45,4 @@ The exterior Dirichlet double-layer representation uses Gauss–Legendre Nyströ
 
 ## Not checked
 
-No application visibility threshold, independent full VV near-gap sweep, exhaustive search near resonances, strong magnetic multilayer survey, verification of the eight previously refused examples as a group, or separation of polygon and discretization error in the original circular groove fixture. The seam ablation is a mechanism check, not a speed comparison. See round/README.md for the separate dielectric tip, edge, magnetic and coating results.
+No application visibility threshold, independent full VV near-gap sweep, exhaustive search near resonances, strong magnetic multilayer survey, verification of the eight previously refused examples as a group, or the filled-groove polygon error. Later checks cover [two supplied examples](../examples/README.md) and [the open HH groove](../split/README.md). The seam ablation is a mechanism check, not a speed comparison. See round/README.md for the separate dielectric tip, edge, magnetic and coating results.

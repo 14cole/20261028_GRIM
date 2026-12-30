@@ -23,7 +23,7 @@ The original system used Python 3.12, a four-CPU quota and a 16 GiB cgroup. Perf
 
 | Item | Evidence | Scope |
 |---|---|---|
-| [1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203430516) | [Automatic and subtraction](plane/README.md), [round bodies](round/README.md), [groove error split](split/README.md) | Threshold crossing, test condition, sharp edges, magnetic and dielectric checks. Selected cases only. |
+| [1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203430516) | [Automatic and subtraction](plane/README.md), [round bodies](round/README.md), [groove error split](split/README.md), [coated examples](examples/README.md) | Threshold crossing, test condition, sharp edges, magnetic and dielectric checks. Selected cases only. |
 | [2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203637408) | [Weak fields](weak/README.md), [plot](weak/error.png) | 200 random PEC drawings and separately targeted disk cancellations. |
 | [3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203170531) | [Slanted looks](oblique/README.md) | Local coupled solver, cylinders, slots and circumferential groove. |
 | 4 | [Woo et al., 1993](https://doi.org/10.1109/74.210840) | No verified paper figures available. No measured validation claimed. |
@@ -33,7 +33,7 @@ The original system used Python 3.12, a four-CPU quota and a 16 GiB cgroup. Perf
 | [8](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203494770) | [Fixtures](fixtures/README.md), [sector derivation](groove/README.md) | Includes a test-helper singularity and [independent polygon check](split/README.md). |
 | [9](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203061209) | [FMM sampling](sampling/README.md) | Conditional probability of missing specific damage, with a synthetic operator. |
 | [10](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203723606) | [Large bodies](large/README.md) | Grazing HH, isolated metal strips to 500 wavelengths long. |
-| 11 | [Frequency interpolation](sweep/README.md) | Complex cubic interpolation with midpoint checks. |
+| [11](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8204128481) | [Frequency interpolation](sweep/README.md) | Complex cubic interpolation with midpoint checks. |
 | [12](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203895232) | [Capacity](capacity/README.md) | Cylinder forecasts and measured sphere RSS. |
 | [13](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203773551) | [Circular arcs](arcs/README.md) | Independent curved collocation versus straight-sided coated cylinders. |
 | 14 | Windows | Unavailable on this Linux host. |
