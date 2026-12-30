@@ -3657,7 +3657,49 @@
       "alone": true,
       "state": "In review",
       "comment": 8208578655,
-      "next": "The last open point of the review of UPD-246. Being checked"
+      "next": "[Reviewed](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-249/README.md): right. Goes into main together with the PO Solver updates"
+    },
+    {
+      "id": "UPD-250",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "Every block of an Exodus mesh gets a name of its own",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "b096bff888ffb8f80d6b66fdb896c6b4704b0e86",
+      "base": "47475c6356cc33a910cb4a419c90cafe2df011e0",
+      "alone": true,
+      "state": "In review",
+      "comment": 8208899585,
+      "next": "[Reviewed](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-250/README.md): right. Goes into main together with the other PO Solver updates"
+    },
+    {
+      "id": "UPD-251",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "The guide says how close the rows of a material file must be, and a test waits for the window",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "c44a60f4289a477926721adc829b2c372f83be0b",
+      "base": "b096bff888ffb8f80d6b66fdb896c6b4704b0e86",
+      "alone": true,
+      "state": "In review",
+      "comment": 8208986083,
+      "next": "Right: the numbers agree with mine, and the test waits for the window. Goes into main together with the other PO Solver updates"
+    },
+    {
+      "id": "UPD-252",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "The drawn mesh is the default, and it is the same with and without a gap",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "aeba7ea2542401f22fc5dc4176441b1627277813",
+      "plus": [
+        "4eca4df9eac511c4a3244c3deae76b9dfd444443"
+      ],
+      "base": "aeb0888b52a864bda60422112c511f1ae840156a",
+      "alone": true,
+      "state": "In review",
+      "comment": 8209009544,
+      "next": "The owner asked for this default. Being checked"
     }
   ],
   "waiting": [],
@@ -4158,7 +4200,10 @@
     8207472148,
     8207474637,
     8208578655,
-    8208618256
+    8208618256,
+    8208899585,
+    8208986083,
+    8209009544
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
