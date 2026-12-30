@@ -1,0 +1,5 @@
+method,case,GHz,error,where
+new,foil,2.8,invalid value encountered in multiply,joints.py line 322
+retry,foil,2.8,,
+local,foil,2.8,,
+raw,foil,2.8,,

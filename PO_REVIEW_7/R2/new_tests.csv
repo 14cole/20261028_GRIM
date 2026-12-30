@@ -1,0 +1,12 @@
+method,test,ran,errors,failures,cpu_s
+new,test_a_low_step_at_the_rear_corner,1,0,0,12.580226946000002
+new,test_a_low_step_beside_a_thin_ring,1,0,0,2.9633255340000026
+new,test_a_sleeve_keeps_its_edges,1,0,0,2.3775075580000014
+new,test_a_smooth_joint_is_no_edge,1,0,0,4.150528427999998
+new,test_a_thin_pipe_on_the_end_of_a_tube,1,0,0,4.714472713999996
+new,test_an_edge_at_a_joint_stays_one,1,0,0,9.711230460000003
+new,test_nearer_to_the_exact_solution,1,0,0,34.306137451
+new,test_other_frequencies_do_not_change_which_edges_meet_at_a_step,1,0,0,1.1988123299999955
+new,test_other_frequencies_of_the_run_change_nothing,1,0,0,34.788111985
+new,test_rims_with_the_same_corners,1,0,0,2.4667079249999944
+new,test_solids_that_touch_all_around,1,0,0,2.828722983000006

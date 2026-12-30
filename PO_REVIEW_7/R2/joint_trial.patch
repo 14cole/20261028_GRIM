@@ -1,0 +1,53 @@
+--- a/GRIM_Backend/po/calculation/joints.py
++++ b/GRIM_Backend/po/calculation/joints.py
+@@ -180,4 +180,10 @@
+     return edges._replace(**{name: getattr(edges, name)[rows] for name in edges._fields
+                              if getattr(edges, name) is not None})
++
++
++def _contact_normals(shape):
++    if not hasattr(shape,'_review_contact'):
++        shape._review_contact=shape.area_normals/shape.area[:,None].clip(min=1.e-300)
++    return shape._review_contact
+
+
+@@ -285,5 +291,12 @@
+             on, off = self._covered(points[some] + (start + 0.25 * self.level)[:, None] * into[some], into[some],
+                                     normals[some], rise[some], part[some])
+-            foot[some[on]], gap[some[on]] = start[on], off[on]
++            failed = np.flatnonzero(~on)
++            if len(failed):
++                retry = some[failed]
++                inside = start[failed] + 5e-7 * self.shape.extent
++                ok, sep = self._covered(points[retry] + inside[:, None] * into[retry], into[retry],
++                                        normals[retry], rise[retry], part[retry])
++                on[failed], off[failed] = ok, sep
++            foot[some[on]], gap[some[on]] = np.where(start[on] <= self.level, 0., start[on]), off[on]
+             next_ = ~first & np.isinf(foot[left[row]])
+             row, way = row[next_], way[next_]
+@@ -320,5 +333,6 @@
+                 with np.errstate(divide="ignore", invalid="ignore"):
+                     part = (height[:, None] - high) / (above - high)
+-                return np.where((part >= 0.0) & (part <= 1.0), along + part * (ahead - along), np.nan)
++                portion = np.where((part >= 0.0) & (part <= 1.0), part, np.nan)
++                return along + portion * (ahead - along)
+
+             over, under = (self.play + rise)[point] + shape.sag[face], -rise[point] - shape.sag[face] - self.lift
+@@ -326,7 +340,7 @@
+                                    crossed(over), crossed(under)], axis=1)
+             enters = crossed(np.full(len(point), self.lift))
+-            for place, some in ((near, _dot(normals[point], shape.normals[face]) <= -0.5),
+-                                (enters, _dot(into[point], shape.normals[face]) < 0.0)):
+-                way = np.fmin.reduce(np.where(place >= self.level, place, np.nan), axis=1)
++            for place, some in ((near, _dot(normals[point], _contact_normals(shape)[face]) <= -0.5),
++                                (enters, _dot(into[point], _contact_normals(shape)[face]) < 0.0)):
++                way = np.fmin.reduce(np.where(place >= -1e-11 * shape.extent, np.maximum(place, 0.0), np.nan), axis=1)
+                 some = np.flatnonzero(some & (way <= farthest))
+                 rows.append(point[some])
+@@ -339,5 +353,5 @@
+         """Whether another solid lies against the skin at these points or holds it, and how far off it is."""
+         shape = self.shape
+-        (_, way), (_, face) = met(points, normals, self.play + rise, self.occluder, shape.normals, shape.sag,
++        (_, way), (_, face) = met(points, normals, self.play + rise, self.occluder, _contact_normals(shape), shape.sag,
+                                   self.cancel_check, (part, shape.part))
+         # Flat triangles that stand for curved skins may cut into each other.
