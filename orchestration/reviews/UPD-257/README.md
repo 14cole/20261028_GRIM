@@ -33,7 +33,7 @@ CPU time of one run on one core ([`run_time.py`](run_time.py)), 72 looks, all bo
 
 Before, all frequencies shared the finest rays. Now the lower ones follow coarser rays of their own through up to 50 bounces. [UPD-258](../UPD-258/README.md) takes only a little of this back: 84 s instead of 87 s with 12 frequencies, 97 s instead of 105 s with 41.
 
-**A remedy, tried here and passed on to the PO Solver session:** rays are split for whole octaves of the wavenumber only, three lines in `_follow` ([`octaves.diff`](octaves.diff)). Then most frequencies of a run share their rays again. CPU seconds with UPD-256 to 260, measured side by side:
+**A remedy, tried here and built in [UPD-262](../UPD-262/README.md):** rays are split for whole octaves of the wavenumber only, three lines in `_follow` ([`octaves.diff`](octaves.diff)). Then most frequencies of a run share their rays again. CPU seconds with UPD-256 to 260, measured side by side:
 
 | Body | Frequencies | As in `main` | Whole octaves |
 | --- | --- | --- | --- |

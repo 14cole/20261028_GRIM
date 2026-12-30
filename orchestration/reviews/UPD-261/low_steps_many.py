@@ -1,11 +1,11 @@
 """low_steps_many.py CHECKOUT_WITH_THE_TRIAL SEED SECONDS [step|back] [pointed] [OUT.npz]: random slim rockets with one low sharp step, bare metal, the whole return against GHOST's exact solution for round bodies.
-The trial (small_roundings.WHOLE_STEP = 0.08, see step_in_proportion.diff): the edge of a step counts in proportion to its height, and in full from 0.08 wavelengths on. Beside it: today's rule, and no rule for steps at all.
+The trial (small_roundings.WHOLE_STEP = 0.08, see step_in_proportion.diff): the edge of a step counts in proportion to its height, and in full from 0.08 wavelengths on. Beside it: today's rule, and whole edges at every step (no rule for low steps at all).
 Lengths 30 to 60 in, 3 to 8 in wide, 1.5 to 6 GHz, all bounces. pointed: the tail narrows to a point over 3.5 radii, so that no rear rim outshines the step. low_steps_many.py show OUT.npz ...: by height and by angle off the nose."""
 import sys, os, math, time
 from pathlib import Path
 for n in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS'): os.environ.setdefault(n, '1')
 import numpy as np
-here = Path(__file__).resolve(); INCH = .0254; names = 'today', 'none', 'trial'; dB = lambda a: 20 * np.log10(np.maximum(np.abs(a), 1e-12)) + 10 * np.log10(4 * np.pi)
+here = Path(__file__).resolve(); INCH = .0254; names = 'today', 'whole', 'trial'; dB = lambda a: 20 * np.log10(np.maximum(np.abs(a), 1e-12)) + 10 * np.log10(4 * np.pi)
 angle = np.concatenate([np.arange(0, 31, 2.), np.arange(35, 151, 5.), np.arange(152, 181, 2.)]); groups = (0, 30), (30, 80), (100, 150), (150, 180)
 def show(paths):
     rows = [np.load(p) for p in paths]; h = np.concatenate([r['h'] for r in rows]); kind = np.concatenate([r['kind'] for r in rows]); X = np.concatenate([r['X'] for r in rows]); P = np.concatenate([r['P'] for r in rows], axis=0)
@@ -21,7 +21,7 @@ def show(paths):
                     for i in range(3):
                         y = P[use][:, i][:, q, p]; mean = lambda v: 10 * np.log10((10 ** (v / 10)).mean(axis=1)); one.append(f'{np.mean(np.abs(y - x) <= 3):4.0%} ({np.abs(mean(y) - mean(x)).mean():3.1f})')
                     cells.append(f'{a}-{b}: ' + ' '.join(one))
-                print(f'  {word}, {lo}-{hi} wavelengths, {use.sum():3d} rockets, {pol}, today / none / trial | ' + ' | '.join(cells))
+                print(f'  {word}, {lo}-{hi} wavelengths, {use.sum():3d} rockets, {pol}, today / whole / trial | ' + ' | '.join(cells))
     for word, use in (('steps of .03 to .1 wavelengths, narrower behind', (kind == 0) & (h >= .03)), ('the same, wider behind', (kind == 1) & (h >= .03)), ('all', h > 0)):
         cells = []
         for a, b in (*groups, (0, 180)):
@@ -29,7 +29,7 @@ def show(paths):
             for i in range(3):
                 off = np.abs(P[use][:, i][:, q] - X[use][:, q]); mean = lambda v: 10 * np.log10((10 ** (v / 10)).mean(axis=1)); one.append(f'{np.mean(off <= 3):5.1%} ({np.abs(mean(P[use][:, i][:, q]) - mean(X[use][:, q])).mean():3.1f})')
             cells.append(f'{a}-{b}: ' + ' '.join(one))
-        print(f'  VV and HH together, {word}, {use.sum()} rockets, today / none / trial | ' + ' | '.join(cells))
+        print(f'  VV and HH together, {word}, {use.sum()} rockets, today / whole / trial | ' + ' | '.join(cells))
 if sys.argv[1] == 'show': show(sys.argv[2:]); sys.exit()
 T = Path(sys.argv[1]).resolve(); sys.path[:0] = [str(T / 'tools/GHOST'), str(T)]; seed, seconds = int(sys.argv[2]), float(sys.argv[3]); out = next((a for a in sys.argv[4:] if a.endswith('.npz')), None)
 from GRIM_Backend.po.calculation import round_body as rb, small_roundings as SR, mesh_estimate as ME

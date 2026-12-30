@@ -115,12 +115,12 @@ What Codex found later stands on [the page of its second round](../codex_second_
 | | Finding | Judgment |
 |---|---|---|
 | [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207235178), [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207317272) | Touching solids: a further frequency in the run changes which joints count as edges, and how finely an edge is cut. Single looks of its test bodies move by up to 6.3 dB | Confirmed with its two remedies and with my own bodies ([`several_in_one.py`](../../../reviews/UPD-235/several_in_one.py)): 21 of 153 changed. The session corrected both in its own way (5adcd264): now 0 of 74 |
-| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207160368) | A step just below or just above a tenth of a wavelength: 1 micrometer more moves the return by up to 12 dB, and full wave by nothing | A limit of the rule, in one solid too. A soft limit takes the jump away but brings no more looks within 3 dB. Not repeated |
+| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207160368) | A step just below or just above a tenth of a wavelength: 1 micrometer more moves the return by up to 12 dB, and full wave by nothing | A limit of the rule, in one solid too. A soft limit takes the jump away but brings no more looks within 3 dB: measured on 107 random rockets, see [How much of an edge is a low step?](../../../reviews/UPD-261/README.md#how-much-of-an-edge-is-a-low-step) |
 | R2, R4, R6, R7 | Its own solver that couples GHOST's round body with thin fins agrees with full wave within 0.5 dB on bodies 40 to 60 mm long at 3 and 5 GHz | An experiment outside GRIM, nothing to take over now |
 
 ## The fifth review, R1 to R8 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8210048264), on c7edff98)
 
-Two faults, both confirmed on `main` with [`slot_and_lip.py`](scripts/slot_and_lip.py). They are passed on to the PO Solver session, which has [judged the other findings](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8211179756) in the same way as I do.
+Two faults, both confirmed on `main` with [`slot_and_lip.py`](scripts/slot_and_lip.py). Both are corrected in [UPD-261](../../../reviews/UPD-261/README.md), in `main` since 2026-12-30. The PO Solver session has [judged the other findings](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8211179756) in the same way as I do.
 
 | | Finding | Judgment |
 |---|---|---|
@@ -130,7 +130,7 @@ Two faults, both confirmed on `main` with [`slot_and_lip.py`](scripts/slot_and_l
 | [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209826400) | On small bodies with fins, "Solve the round body with GHOST" brings 333 levels within 3 dB and takes 366 out | A limit of PO. About half of the looks miss 3 dB on such bodies |
 | [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209804463), [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209940423), [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209835058), [R8](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209994989) | Its own solver for thin fins on GHOST's round body | An experiment outside GRIM, nothing to take over now |
 
-**A third, tiny one, found while I checked UPD-257:** the partner of an edge across a step is the nearest one that the search has found. With a lower frequency in the run the search goes farther and can find a nearer one. At most 0.01 dB. It goes with the two faults.
+**A third, tiny one, found while I checked UPD-257:** the partner of an edge across a step is the nearest one that the search has found. With a lower frequency in the run the search goes farther and can find a nearer one. At most 0.01 dB. Corrected with the two faults.
 
 ## The sixth review, R1 to R10 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213881194), on 596312f7, the PO Solver now in `main`)
 
@@ -138,7 +138,7 @@ No new fault. **But R2 corrects a remedy of mine:** one ray along the face, my a
 
 | | Finding | Judgment |
 |---|---|---|
-| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213518448) | A ray right outside the face passes under a solid that stands off by less than the play GRIM allows. Of 212 contacts the search in `main` misses 187, such a ray 95, and a ray with a check of the gap along its way none | **Right.** I checked it on 480 random blocks with shelves of another solid beside a rim, see below. Passed on to the PO Solver session, which is building the search |
+| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213518448) | A ray right outside the face passes under a solid that stands off by less than the play GRIM allows. Of 212 contacts the search in `main` misses 187, such a ray 95, and a ray with a check of the gap along its way none | **Right.** I checked it on 480 random blocks with shelves of another solid beside a rim, see below. The search in [UPD-261](../../../reviews/UPD-261/README.md) finds them all |
 | [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213464959) | With another frequency in the run, a body with a slot gives another level, by up to 5.3 dB at 33 dB below the peak | The fault of R5 above on new bodies, with the same remedy: each height by itself. Between two heights it corrects a run with one frequency too, by less than 3 dB in its cases. Not repeated on these bodies |
 | [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213653329) | Turning body and radar together moves 41 of 840 levels by more than 3 dB, mirroring the body 12 | Sampling, not a fault, see below. All 31 wrong radii of its second review are right now |
 | [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213504035), [R10](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8213643193) | The updates that are now UPD-256 to 258 | As in my reviews of [UPD-256](../../../reviews/UPD-256/README.md), [257](../../../reviews/UPD-257/README.md) and [258](../../../reviews/UPD-258/README.md): the second reflection is right, the sum is no closer to full wave, a frequency no longer depends on the others, and the compiled part changes no level. Coated bodies gain less time from it |
@@ -148,7 +148,7 @@ No new fault. **But R2 corrects a remedy of mine:** one ray along the face, my a
 
 **R2: how many of 480 random blocks get a wrong rim** ([`joint_search.py`](scripts/joint_search.py), three seeds, 120 blocks of each kind):
 
-| Beside the rim, another solid | `main` | One ray | Two rays | Codex's ray and strip |
+| Beside the rim, another solid | Before UPD-261 | One ray | Two rays | Codex's ray and strip |
 | --- | --- | --- | --- | --- |
 | touches the face | 28 | 0 | 0 | 0 |
 | stands off by less than the play | 31 | 86 | 0 | 0 |

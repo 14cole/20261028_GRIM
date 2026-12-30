@@ -1,0 +1,22 @@
+diff --git a/GRIM_Backend/po/calculation/small_roundings.py b/GRIM_Backend/po/calculation/small_roundings.py
+index ca751f95..f1ee9e7c 100644
+--- a/GRIM_Backend/po/calculation/small_roundings.py
++++ b/GRIM_Backend/po/calculation/small_roundings.py
+@@ -16,6 +16,8 @@ from GRIM_Backend.po.calculation.look_workers import stop_if as _stop_if
+ 
+ # So much of the skin, in wavelengths along it, is joined in one edge.
+ JOINED = 0.2
++# Trial: from this height on, in wavelengths, a step is a whole edge, and below it one in proportion to its height. None: as before.
++WHOLE_STEP = None
+ # Up to the first radius, in wavelengths, a rounding is one of edges, and from the second on none.
+ SMALL_RADIUS, LARGE_RADIUS = 0.3, 0.5
+ # A rounding ends in flat skin on both sides: within so many of its radii there is a stretch, one
+@@ -441,6 +443,8 @@ class Roundings:
+                 outward = np.bincount(there.bend, np.where(
+                     there.stop <= far, np.maximum(there.turn, 0.0), 0.0), len(inward))
+                 edge = part[way.bend[back]]
++                if WHOLE_STEP is not None:
++                    counts = counts * np.clip(1.0 - rise / (WHOLE_STEP * lengths[column]), 0.0, 1.0)
+                 left[:, column] += np.bincount(edge, counts * way.turn[back] / np.maximum(
+                     outward[which], self.turn[drawn[edge]]), len(drawn))
+                 np.maximum.at(height[:, column], edge, rise)
