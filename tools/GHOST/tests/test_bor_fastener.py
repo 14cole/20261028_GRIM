@@ -250,11 +250,14 @@ def fake_solve(snapshot, frequencies, aspects, *, geometry_units, progress_callb
                 samples=[], co_solved_samples=dict(VV=rows(), HH=rows()), metadata=metadata)
 
 
+fake_solve.finer = fake_solve.guided = 0.0
+
+
 class RunTests(unittest.TestCase):
     ASPECTS = [0.0, 45.0, 85.0]
 
     def setUp(self):
-        fake_solve.finer = fake_solve.guided = 0.0
+        self.addCleanup(vars(fake_solve).update, vars(fake_solve).copy())
         for name, stand_in in (("solve_monostatic_rcs_bor", fake_solve), ("_require_touching_quadrature", lambda *_: None)):
             replaced = patch(f"ghost_backend.bor.dispatch.{name}", stand_in)
             replaced.start()
