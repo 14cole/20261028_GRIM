@@ -1,0 +1,272 @@
+diff --git a/tools/GHOST/ghost_backend/bor/factor.py b/tools/GHOST/ghost_backend/bor/factor.py
+index 51b835150..6bc103c2c 100644
+--- a/tools/GHOST/ghost_backend/bor/factor.py
++++ b/tools/GHOST/ghost_backend/bor/factor.py
+@@ -34,6 +34,10 @@ def _residual_spool_selected(matrix, owned, policy):
+     return eligible and (policy == 'disk' or policy == 'auto' and auto_spooled(matrix.nbytes))
+ 
+ 
++class IllConditioned(RuntimeError):
++    """The equations of a mode would lose too many digits."""
++
++
+ class MirrorSplit:
+     """LU of the even and odd halves of a mirror-symmetric modal system.
+ 
+@@ -225,7 +229,7 @@ class ModalFactor:
+                 raise RuntimeError('BoR mode m={} condition estimation failed.'.format(self.mode))
+             self.condition = 1. / float(reciprocal)
+         if not math.isfinite(self.condition) or self.condition > BOR_CONDITION_EST_MAX:
+-            raise RuntimeError('BoR mode m={} estimated 1-norm condition {} exceeds the release limit {}.'.format(
++            raise IllConditioned('BoR mode m={} estimated 1-norm condition {} exceeds the release limit {}.'.format(
+                 self.mode, self.condition, BOR_CONDITION_EST_MAX))
+ 
+     def _factor_lu(self, owned, residual_storage):
+@@ -395,6 +399,6 @@ def compressed_factor(oracle, mode, monitor_cond, options, workers, checkpoint=N
+         # Preserve BOR's unscaled 1-norm condition criterion.
+         factor.condition = float(np.max(operator.column_norm + operator.column_error)) * float(onenormest(inverse))
+         if not math.isfinite(factor.condition) or factor.condition > BOR_CONDITION_EST_MAX:
+-            raise RuntimeError('BoR mode m={} estimated 1-norm condition {} exceeds the release limit {}.'.format(
++            raise IllConditioned('BoR mode m={} estimated 1-norm condition {} exceeds the release limit {}.'.format(
+                 mode, factor.condition, BOR_CONDITION_EST_MAX))
+     return factor
+diff --git a/tools/GHOST/ghost_backend/bor/fastener.py b/tools/GHOST/ghost_backend/bor/fastener.py
+index dfdf66814..b8320a834 100644
+--- a/tools/GHOST/ghost_backend/bor/fastener.py
++++ b/tools/GHOST/ghost_backend/bor/fastener.py
+@@ -18,12 +18,14 @@ PLATES = 4
+ # In wavelengths: the first plate's margin around the fastener, the step between the radii, the
+ # plates' thickness and the metal left below the fastener's deepest point.
+ MARGIN, STEP, THICKNESS, FLOOR = 2.0, 1.0 / 3.0, 0.2, 0.05
+-# The added skin's panels per wavelength in what they touch. Next to the fastener, whose field varies
+-# over its own size, and at all corners they are smaller and grow by a factor from one to the next.
++# The added skin's panels per wavelength in the denser medium beside them, and at least those per
++# wavelength in air, for the weak looks on bare metal and light coatings. Next to the fastener, whose field
++# varies over its own size, and at all corners they are smaller and grow by a factor from one to the next.
+ # A coated fastener can return less than a hundredth of what its plate returns: without the small
+ # ones at the plate's corners (in wavelengths) the plate's own error showed in the difference. Those
+-# at the fastener's corners (in shares of the line, in wavelengths at most) are for narrow gaps.
+-SKIN_PANELS, GROWTH, CORNER = 10, 2.0, 0.005
++# at the fastener's corners (in shares of the line, in wavelengths at most) are for narrow gaps, and also
++# stand on the skin's side of them: with larger ones there a small filled gap was up to 7 dB off.
++SKIN_PANELS, PANELS_IN_AIR, GROWTH, CORNER = 10, 20, 2.0, 0.005
+ OWN_CORNER, OWN_CORNER_LIMIT, OWN_GROWTH, TURN = 0.1, 0.02, 1.5, 15.0
+ # The four plates must fit together at these looks, which are solved in addition: the limit of their
+ # misfit over the fastener's response, for a small one and more for each wavelength of its size.
+@@ -161,37 +163,67 @@ def _pieces(a, b, wavelength, start=0.0, end=0.0, growth=GROWTH):
+     return [a, *((a[0] + (b[0] - a[0]) * s, a[1] + (b[1] - a[1]) * s) for s in shares[1:-1]), b]
+ 
+ 
++def _first(point, corners, wavelength):
++    """The length of the panel at a corner of the fastener, or 0 where it has none."""
++    return min(OWN_CORNER * corners.get(point, 0.0), OWN_CORNER_LIMIT * wavelength)
++
++
++def _fine(a, b, corners, wavelength):
++    """Points from ``a`` to ``b`` with small panels at the fastener's corners."""
++    return _pieces(a, b, wavelength, _first(a, corners, wavelength), _first(b, corners, wavelength), OWN_GROWTH)
++
++
+ def _fine_at_corners(segment, corners, wavelength):
+     """A segment of the fastener with small panels at its corners, unless the drawing counts them itself."""
+     if int(float(str(segment["properties"][1]).strip() or 0)) > 0:
+         return segment
+-    points, first = [], lambda point: min(OWN_CORNER * corners.get(point, 0.0), OWN_CORNER_LIMIT * wavelength)
++    points = []
+     for pair in segment["point_pairs"]:
+-        a, b = (pair["x1"], pair["y1"]), (pair["x2"], pair["y2"])
+-        points += _pieces(a, b, wavelength, first(a), first(b), OWN_GROWTH)[bool(points):]
++        points += _fine((pair["x1"], pair["y1"]), (pair["x2"], pair["y2"]), corners, wavelength)[bool(points):]
+     return _with(segment, points)
+ 
+ 
+-def plate(snapshot, skin: Skin, radius, wavelength, with_fastener=True):
++def _bare_skin(fastener, skin: Skin, height, wavelength):
++    """One line of the skin in the fastener's place, as ``(points, N)`` from the axis outward.
++
++    Where the fastener itself is level with this line, such as the top of a flush head or a coating
++    that goes on over it, the bare skin keeps the fastener's panels.
++    """
++    close, lines, end = 1e-3 * skin.detail, [], (0.0, height)
++    level = [(*sorted([(pair["x1"], height), (pair["x2"], height)]), segment["properties"][1])
++             for segment in fastener for pair in segment["point_pairs"]
++             if max(abs(pair["y1"] - height), abs(pair["y2"] - height)) <= close]
++    for left, right, count in [*sorted(level), ((skin.radius, height), None, None)]:
++        if left[0] - end[0] > close:                    # the mouth of a gap, or a head that is not level
++            lines.append((_fine(end, left, skin.corners, wavelength), 0))
++        if right:
++            lines.append(([left, right], count))
++            end = right
++    return lines
++
++
++def plate(snapshot, skin: Skin, radius, wavelength, with_fastener=True, panels=None):
+     """The closed drawing of one round plate, with the fastener or with the bare skin in its place.
+ 
+-    Lengths are in the drawing's units. Both plates have the same panels outside the fastener, and
+-    the solver weighs their equations by the same materials. Otherwise the small errors at the
+-    plate's edge would not cancel.
++    Lengths are in the drawing's units, ``panels`` those of ``skin_panels``. What a fastener adds can
++    be a thousandth of what its plate returns. So both plates have the same panels wherever they are
++    alike, and the solver weighs their equations by the same materials: then their errors cancel.
+     """
+     near, corner = min(skin.detail, skin.radius / 8.0), CORNER * wavelength
+-    segments = [_fine_at_corners(segment, skin.corners, wavelength) for segment in skin.fastener if with_fastener]
+-    for segment, height, outward in skin.lines:
+-        # The added skin is the same with and without the fastener, so that it can do with fewer
+-        # panels per wavelength than usual. More of them in the drawing's own skin count for it too.
+-        count = str(segment["properties"][1]).strip()
+-        density = count if count.startswith("-") else str(-SKIN_PANELS)
+-        middle, start = (0.0, height), (skin.radius, height)
+-        outer = _pieces(start, (radius, height), wavelength, near, corner)
+-        for points in ([outer] if with_fastener else [_pieces(middle, start, wavelength, 0.0, near), outer]):
+-            segments.append(_with(segment, points if outward else points[::-1], properties={1: density}))
++    fastener = [_fine_at_corners(segment, skin.corners, wavelength) for segment in skin.fastener]
++    segments = fastener[:] if with_fastener else []
++    for (segment, height, outward), least in zip(skin.lines, panels or [SKIN_PANELS] * len(skin.lines)):
++        # The added skin can do with fewer panels per wavelength than usual. More of them in the
++        # drawing's own skin count for it too.
++        drawn = str(segment["properties"][1]).strip()
++        density = lambda usual: drawn if drawn.startswith("-") else str(-usual)
++        start = (skin.radius, height)
++        beside = min(near, _first(start, skin.corners, wavelength) or near)
++        outer = _pieces(start, (radius, height), wavelength, beside, corner), density(least)
++        for points, count in [outer] if with_fastener else [*_bare_skin(fastener, skin, height, wavelength), outer]:
++            segments.append(_with(segment, points if outward else points[::-1], properties={1: count}))
+     back = min(skin.lines[-1][1] - THICKNESS * wavelength, skin.lowest - FLOOR * wavelength)
+-    segments += _edge_and_back(skin, radius, back, density, wavelength)
++    segments += _edge_and_back(skin, radius, back, density(SKIN_PANELS), wavelength)
+     return dict(snapshot, segments=segments, segment_count=len(segments), _bor_other_materials=skin.materials)
+ 
+ 
+@@ -229,6 +261,13 @@ def plate_radii(skin: Skin, wavelength):
+     return [skin.radius + (MARGIN + STEP * index) * wavelength for index in range(PLATES)]
+ 
+ 
++def skin_panels(skin: Skin, materials, frequency_ghz):
++    """Panels per wavelength for each line of the added skin, counted as the solver does: in the denser medium beside it."""
++    media = [materials.get_medium(medium, frequency_ghz) for medium in skin.media]
++    index = [1.0, *(abs(eps * mu) ** 0.5 for eps, mu in media), 1.0]
++    return [max(SKIN_PANELS, math.ceil(PANELS_IN_AIR / max(sides))) for sides in zip(index, index[1:])]
++
++
+ def skin_admittances(skin: Skin, materials, frequency_ghz, scale, aspects_deg):
+     """Per channel and aspect, what weakens a wave that runs along the skin: impedance (VV), admittance (HH)."""
+     k0 = 2.0 * math.pi * frequency_ghz * 1e9 / C0
+@@ -240,11 +279,11 @@ def skin_admittances(skin: Skin, materials, frequency_ghz, scale, aspects_deg):
+             heights = [height for _, height, _ in skin.lines]
+             for medium, upper, lower in list(zip(skin.media, heights[:-1], heights[1:]))[::-1]:
+                 eps, mu = materials.get_medium(medium, frequency_ghz)
+-                normal = np.sqrt(complex(eps * mu) - along)
+-                normal = np.where(normal.imag > 0.0, -normal, normal)
+-                wave = normal / eps if channel == "VV" else mu / normal
+-                turn = 1j * np.tan(k0 * normal * (upper - lower) * scale)
+-                surface = wave * (surface + wave * turn) / (wave + surface * turn)
++                across = complex(eps * mu) - along              # squared; 0 for air and a wave along the skin
++                normal = np.where(across == 0.0, 1e-9, np.sqrt(across))
++                turn = 1j * np.tan(k0 * normal * (upper - lower) * scale) / normal
++                electric, magnetic = (across / eps, eps) if channel == "VV" else (mu, across / mu)
++                surface = (surface + electric * turn) / (1.0 + magnetic * surface * turn)
+         else:
+             flag = int(float(str(skin.lines[0][0]["properties"][2]).strip() or 0))
+             if materials.is_tapered_impedance(flag):
+@@ -261,9 +300,10 @@ def endless_skin(differences, radii, wavenumber, aspects_deg, admittance):
+     ``differences`` has one row per plate and one column per aspect; radii and wavenumber share
+     a length unit. On a plate, the wave at the fastener is that of the endless skin plus the one
+     from the front edge, a Fresnel integral for the skin's own ``admittance`` (Sommerfeld's half
+-    plane; for a coating, the ground wave). It enters twice, on the way in and out. A fastener
+-    that is not a point answers the edges' waves differently than the direct wave. These terms
+-    have known phases and unknown sizes, so they are fitted: least squares with a prior size.
++    plane; for a coating, the ground wave), that of a wave along the skin. It enters twice, on the
++    way in and out. A fastener that is not a point answers the edges' waves differently than the
++    direct wave. These terms have known phases and unknown sizes, so they are fitted: least squares
++    with a prior size.
+ 
+     Also returns how far the plates are from any such sum, in the differences' unit: about their
+     noise, or much more if the edges send something else, such as a wave that the coating guides.
+@@ -305,27 +345,32 @@ def _finer(snapshot, factor):
+                 _bor_certification_base_segment_n=[segment["properties"][1] for segment in snapshot["segments"]])
+ 
+ 
+-def _runs(snapshot, geometry_units, frequency_ghz, mesh_certification, fine_factor):
+-    """The drawing's skin, the plates' radii and the solves ``(plate, with fastener, finer mesh, body)``, largest first."""
+-    from ghost_backend.bor.dispatch import _unit_scale_to_meters
++def _runs(snapshot, geometry_units, frequency_ghz, mesh_certification, fine_factor, material_base_dir=None):
++    """The skin, its materials, the plates' radii and the solves ``(plate, with fastener, finer mesh, body)``, largest first."""
++    from ghost_backend.bor.dispatch import _material_base_dir_for_snapshot, _unit_scale_to_meters
++    from ghost_backend.twod.preparation import prepare_geometry
+     scale = _unit_scale_to_meters(geometry_units)
+     skin = read_drawing(snapshot, scale)
+     wavelength = C0 / (frequency_ghz * 1e9) / scale
+     radii = plate_radii(skin, wavelength)
+-    runs = [(index, present, False, plate(snapshot, skin, radii[index], wavelength, present))
++    base_dir = _material_base_dir_for_snapshot(snapshot, material_base_dir)
++    *_, materials, _ = prepare_geometry(plate(snapshot, skin, radii[0], wavelength), base_dir, geometry_units, mode="bor")
++    panels = skin_panels(skin, materials, frequency_ghz)
++    runs = [(index, present, False, plate(snapshot, skin, radii[index], wavelength, present, panels))
+             for index in reversed(range(PLATES)) for present in (True, False)]
+     if mesh_certification:
+         runs = [(index, present, False, dict(body, _bor_require_surface_wave_sampling=True))
+                 for index, present, _, body in runs]
+         runs = [(0, present, True, _finer(body, fine_factor)) for index, present, _, body in runs if index == 0] + runs
+-    return skin, radii, runs
++    return skin, materials, radii, runs
+ 
+ 
+ def estimate_fastener_resources(geometry_snapshot, frequency_ghz, aspects_deg, *, geometry_units="inches",
+                                 mesh_certification=True, fine_factor=1.5, **controls):
+     """The most demanding of the solves behind one frequency, as ``estimate_bor_resources`` tells it."""
+     from ghost_backend.bor.dispatch import estimate_bor_resources
+-    runs = _runs(geometry_snapshot, geometry_units, float(frequency_ghz), mesh_certification, fine_factor)[2]
++    *_, runs = _runs(geometry_snapshot, geometry_units, float(frequency_ghz), mesh_certification, fine_factor,
++                     controls.get("material_base_dir"))
+     first = {finer: body for _, present, finer, body in reversed(runs) if present}
+     return max((estimate_bor_resources(body, frequency_ghz, aspects_deg, geometry_units=geometry_units,
+                                        mesh_certification=False, **controls) for body in first.values()),
+@@ -353,19 +398,26 @@ def _rows(frequency_ghz, aspects_deg, amplitudes, metadata):
+ def _solve_one(snapshot, frequency_ghz, aspects_deg, geometry_units, mesh_certification, policy, report, controls):
+     from ghost_backend.bor import dispatch
+     from ghost_backend.bor.checkpoints import _combine
++    from ghost_backend.bor.factor import IllConditioned
+     from ghost_backend.bor.samples import channel_buffers, finish_channels
+     from ghost_backend.runs.quality import evaluate_mesh_convergence
+-    from ghost_backend.twod.preparation import prepare_geometry
+-    skin, radii, runs = _runs(snapshot, geometry_units, frequency_ghz, mesh_certification, policy["fine_factor"])
+-    base_dir = dispatch._material_base_dir_for_snapshot(snapshot, controls.get("material_base_dir"))
+-    _, _, materials, scale = prepare_geometry(runs[-1][3], base_dir, geometry_units, mode="bor")
++    skin, materials, radii, runs = _runs(snapshot, geometry_units, frequency_ghz, mesh_certification, policy["fine_factor"],
++                                         controls.get("material_base_dir"))
++    scale = dispatch._unit_scale_to_meters(geometry_units)
+     looks = [*aspects_deg, *CHECK_LOOKS]
+-    admittances = skin_admittances(skin, materials, frequency_ghz, scale, looks)
++    # Whatever the look, the edges' waves reach the fastener along the skin.
++    admittances = skin_admittances(skin, materials, frequency_ghz, scale, [90.0] * len(looks))
+     fields, records = {}, []
+     for number, (index, present, finer, body) in enumerate(runs):
+-        result = dispatch.solve_monostatic_rcs_bor(
+-            body, [frequency_ghz], looks, geometry_units=geometry_units, **controls,
+-            progress_callback=lambda done, total, message, start=number: report(start + done / max(total, 1), len(runs), message))
++        try:
++            result = dispatch.solve_monostatic_rcs_bor(
++                body, [frequency_ghz], looks, geometry_units=geometry_units, **controls,
++                progress_callback=lambda done, total, message, start=number: report(start + done / max(total, 1), len(runs), message))
++        except IllConditioned as error:
++            if not skin.materials:
++                raise
++            raise RuntimeError(f"At {frequency_ghz:g} GHz GHOST cannot solve this fastener: one of its materials is too thin "
++                               "for this wavelength. If it fills a narrow gap, draw the gap empty.") from error
+         if mesh_certification:
+             dispatch._require_touching_quadrature(result, "fine" if finer else "base")
+         fields[index, present, finer] = _amplitudes(result)
+@@ -385,8 +437,9 @@ def _solve_one(snapshot, frequency_ghz, aspects_deg, geometry_units, mesh_certif
+     strength, rest = (np.linalg.norm(part[:, len(aspects_deg):], axis=1) for part in (amplitudes, misfits))
+     misfit = [float(value) for value in rest / np.maximum(strength, 1e-300)]
+     if max(misfit) > MISFIT + MISFIT_PER_WAVELENGTH * skin.size * k0 / (2.0 * math.pi):
+-        raise RuntimeError(f"At {frequency_ghz:g} GHz GHOST cannot tell this fastener from the edges of its plates. A thick "
+-                           "coating with little loss guides a wave along the skin, which comes back from there.")
++        raise RuntimeError(f"At {frequency_ghz:g} GHz GHOST cannot tell this fastener from the edges of its plates. Either it "
++                           "returns too little, or a thick coating with little loss guides a wave along the skin, which "
++                           "comes back from the edges.")
+     metadata = _combine(records)
+     metadata["per_frequency"] = [_combine([row for record in records for row in record["per_frequency"]])]
+     metadata.update(geometry_kind="fastener", frequency_count=1, aspect_count=len(aspects_deg),
