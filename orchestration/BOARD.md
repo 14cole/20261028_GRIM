@@ -2,7 +2,7 @@ The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solv
 
 **main** is [`b0a1b1e3`](https://github.com/14cole/20261028_GRIM/commit/b0a1b1e3879ac065f69544ba359e4edc46daa102). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
 
-**A known fault of the PO Solver, until the next update: a flare that begins a little inside the tube's rear edge.** If the flare is a solid of its own and widens by 16 degrees or more on each side, PO alone counts an edge there that isn't one. Single weak looks are then up to 21 dB off, most of them within 60 degrees of the nose. Start the flare flush with the tube's edge, or draw both as one solid, or check **Solve the round body with GHOST** ([measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_codex/README.md#the-flare-an-edge-where-there-is-none)).
+**A known fault of the PO Solver, until the next update: a flare that doesn't begin flush with the tube's rear edge.** If the flare is a solid of its own, begins a little inside that edge and widens by 16 degrees or more on each side, PO alone counts an edge there that isn't one. From 35 degrees on that also happens if it begins a little outside. Single weak looks are then up to 21 dB off, most of them within 60 degrees of the nose. Start the flare flush with the tube's edge, or draw both as one solid, or check **Solve the round body with GHOST** ([measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_codex/README.md#the-flare-an-edge-where-there-is-none)).
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -35,7 +35,7 @@ What you will notice:
 
 Earlier changes, all in the version that was checked on the owner's PC on 2026-12-29: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-30 10:05 UTC.
+Last updated 2026-12-30 12:43 UTC.
 
 ## Submissions
 
