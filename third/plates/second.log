@@ -1,0 +1,16 @@
+VV current pass True, gate 0.0099429 dB, vs actual fine 0.12147%
+HH current pass True, gate 0.0095710 dB, vs actual fine 0.13265%
+VV ends    pass True, gate 0.0122485 dB, vs actual fine 0.19486%
+HH ends    pass True, gate 0.0109014 dB, vs actual fine 0.07700%
+VV linear  pass True, gate 0.0105975 dB, vs actual fine 0.04016%
+HH linear  pass True, gate 0.0115745 dB, vs actual fine 0.15776%
+VV all     pass True, gate 0.0077012 dB, vs actual fine 0.00000%
+HH all     pass True, gate 0.0057401 dB, vs actual fine 0.00000%
+45 current detected on 0 largest residual 0.36395
+45 ends detected on 0,3 largest residual 0.36395
+45 linear detected on 0,3 largest residual 0.36395
+45 all detected on 0,1,2,3 largest residual 0.36395
+85 current detected on none largest residual 0.065999
+85 ends detected on none largest residual 0.065999
+85 linear detected on none largest residual 0.065999
+85 all detected on none largest residual 0.065999
