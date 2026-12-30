@@ -26,16 +26,19 @@ The levels are those of the same shape with one more corner on that edge.
 
 | | Counts | VV over 3 dB off | HH over 3 dB off |
 | --- | --- | --- | --- |
-| Post 5 mm behind the middle of the edge, 1 GHz | 0.50 | 38%, up to 5 dB | 12%, up to 9 dB |
-| the same, 3 GHz | 0.00 | 17%, up to 5 dB | 11%, up to 14 dB |
-| Post 12 mm behind it, 1 GHz | 0.26 | 41%, up to 5 dB | 15%, up to 16 dB |
-| Pocket 10 mm deep, 5 mm behind it, 1 GHz | 0.46 | 14%, up to 3 dB | 7%, up to 5 dB |
-| Half-round front edge, plate 6 mm thick, post 2 mm behind it, 1.5 GHz | 0.00 | 54%, up to 12 dB | 12%, up to 12 dB |
-| the same, 3 GHz | 0.00 | 45%, up to 10 dB | 6%, up to 11 dB |
+| Post 5 mm behind the middle of the edge, 1 GHz | 0.50 | 10%, up to 9 dB | 37%, up to 5 dB |
+| the same, 3 GHz | 0.00 | 10%, up to 14 dB | 18%, up to 5 dB |
+| Post 12 mm behind it, 1 GHz | 0.26 | 14%, up to 15 dB | 40%, up to 5 dB |
+| Pocket 10 mm deep, 5 mm behind it, 1 GHz | 0.46 | 6%, up to 6 dB | 14%, up to 3 dB |
+| Half-round front edge, plate 6 mm thick, post 2 mm behind it, 1.5 GHz | 0.00 | 12%, up to 14 dB | 55%, up to 12 dB |
+| the same, 3 GHz | 0.00 | 6%, up to 10 dB | 46%, up to 10 dB |
 | Any of the posts a quarter of the span farther along | 1.00 | none, at most 0.9 dB | none, at most 0.6 dB |
 
-Against a full-wave solution (a solver of the reviewer, not part of GRIM), sharp plate at 1 GHz, looks within 3 dB: as one piece 8% in VV and 34% in HH, with
-the additional corner 21% and 39%.
+Against a full-wave solution (a solver of the reviewer, not part of GRIM), sharp plate at 1 GHz, post 5 mm behind the edge: in HH 41% of the looks are within 3 dB as one piece, and
+66% with the additional corner; the typical error falls from 3.5 to 1.4 dB. VV is typically 8 to 9 dB off either way, 7 and 12% within 3 dB: PO alone can't do VV at so thin a plate.
+
+(Corrected on 2026-12-30: VV and HH had changed places in this table, because the script named them about the plate's span and not about the vertical, and the first comparison with
+full wave had set PO's VV beside the other solver's HH. The fault and its remedy stay as they were.)
 
 It is in every version since the rule for small roundings (UPD-212). Older versions count sharp edges in full, but not the rounded ones.
 

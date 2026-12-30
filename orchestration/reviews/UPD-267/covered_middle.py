@@ -8,6 +8,7 @@ import os, sys
 tree = os.path.abspath(sys.argv[1]); sys.path[:0] = [tree, tree + '/tools/GHOST']
 import numpy as np
 from GRIM_Backend.po.calculation import mesh_estimate as m
+from ghost_backend.assembly.line_expansion import _pol_unit_vectors
 given = dict(a.split('=') for a in sys.argv[2:] if '=' in a); GHZ, ROUND = float(given.get('GHZ', 1.5)), float(given.get('ROUND', 3)) / 1e3
 SPAN, CHORD, THICK = 1., .3, .006
 
@@ -38,6 +39,14 @@ def body(at, rows=(-SPAN / 2, SPAN / 2), apart=True):
     return np.concatenate(parts)
 
 
+frame = m.to_axis_frame(np.eye(3))
+
+def tab_levels(field, looks):
+    """VV and HH in dBsm as the PO Solver tab writes them, vertical along z. The solver's own two are those about the tab's y axis."""
+    own, tab = [p @ frame.T for p in _pol_unit_vectors(looks)], _pol_unit_vectors(looks @ frame.T); turn = np.array([[(a * b).sum(1) for b in tab] for a in own])
+    both = np.einsum('ain,nab,bin->ni', turn, field[:, [0, 2, 2, 1]].reshape(-1, 2, 2), turn); return 20 * np.log10(np.abs(both) + 1e-12) + 10 * np.log10(4 * np.pi)
+
+
 def told(triangles):
     """Strength of the front edge: over its whole length, and at the places along it."""
     b = m.MeshBody(m.MeshShape(m.to_axis_frame(triangles)), bounces=1); e = b.edges_at(np.array([GHZ])); turn = m.to_axis_frame(np.eye(3)).T
@@ -58,7 +67,7 @@ if 'levels' in sys.argv:
     for name, at in (('pod at the middle', 0.), ('pod 60 mm beside it', .06), ('pod at a quarter', .25)):
         for el in (0., 15.):
             c, s = np.cos(np.radians(el)), np.sin(np.radians(el)); looks = np.stack([np.cos(np.pi - az) * c, np.sin(np.pi - az) * c, np.full(len(az), s)], 1) @ m.to_axis_frame(np.eye(3))
-            one, two = (20 * np.log10(np.abs(MeshBody(MeshShape(m.to_axis_frame(body(at, rows))), bounces=1).fields(looks, [GHZ], workers=1)[:, 0, :2]) + 1e-12)
+            one, two = (tab_levels(MeshBody(MeshShape(m.to_axis_frame(body(at, rows))), bounces=1).fields(looks, [GHZ], workers=1)[:, 0], looks)
                         for rows in ((-SPAN / 2, SPAN / 2), (-SPAN / 2, -.21, .17, SPAN / 2)))
             seen = two > two.max(0) - 40
             print(f'  {name:22s} elevation {el:2g}: levels over 3 dB apart ' + ', '.join(f'{p} {(np.abs(one - two)[:, k] > 3)[seen[:, k]].sum()} of {seen[:, k].sum()}, at most {np.abs(one - two)[:, k][seen[:, k]].max():.1f} dB' for k, p in enumerate(('VV', 'HH'))))

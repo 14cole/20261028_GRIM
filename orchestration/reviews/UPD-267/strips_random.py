@@ -9,6 +9,7 @@ import os, sys, time
 tree = os.path.abspath(sys.argv[1]); sys.path[:0] = [tree, tree + '/tools/GHOST']
 import numpy as np
 from GRIM_Backend.po.calculation import mesh_estimate as m
+from ghost_backend.assembly.line_expansion import _pol_unit_vectors
 given = dict(a.split('=') for a in sys.argv[2:] if '=' in a); rng = np.random.default_rng(int(sys.argv[2])); GHZ = np.array([float(x) for x in given.get('GHZ', '1,3').split(',')])
 
 
@@ -33,6 +34,12 @@ def tube(radius, front, back, nose, sides):
     return out(tri)
 
 
+def tab_levels(field, looks):
+    """VV and HH in dBsm as the PO Solver tab writes them, vertical along z. The solver's own two are those about the tab's y axis."""
+    own, tab = [p @ frame.T for p in _pol_unit_vectors(looks)], _pol_unit_vectors(looks @ frame.T); turn = np.array([[(a * b).sum(1) for b in tab] for a in own])
+    both = np.einsum('ain,nab,bin->ni', turn, field[:, [0, 2, 2, 1]].reshape(-1, 2, 2), turn); return 20 * np.log10(np.abs(both) + 1e-12) + 10 * np.log10(4 * np.pi)
+
+
 frame = m.to_axis_frame(np.eye(3)); az = np.radians(np.arange(0, 181, 3.)); total = np.zeros((2, 2, 2), int); worst = []; begun = time.time()
 for number in range(int(sys.argv[3])):
     span, chord, thick, radius = rng.uniform(.5, 1.6), rng.uniform(.1, .4), 10 ** rng.uniform(np.log10(.004), np.log10(.03)), rng.uniform(.03, .12)
@@ -51,7 +58,7 @@ for number in range(int(sys.argv[3])):
         b = m.MeshBody(m.MeshShape(m.to_axis_frame(t), **skin), bounces=1); e = b.edges_at(GHZ); at, along = e.middle @ frame.T, e.along @ frame.T
         edge = (np.abs(at[:, 2] - height) < 1.2 * r) & (np.abs(along[:, 1]) > .99) & ((at[:, 0] < 2.2 * deep) & (at[:, 0] > -1e-3) | (at[:, 0] > chord - 2.2 * deep) & (at[:, 0] < chord + 1e-3)); strength.append((e.length[edge, None] * (e.share @ e.rungs)[edge]).sum(0) / span)
         looks = np.concatenate([np.stack([-np.cos(az) * np.cos(q), np.sin(az) * np.cos(q), np.full(len(az), np.sin(q))], 1) for q in np.radians([0., 15.])]) @ frame
-        fields.append(20 * np.log10(np.abs(b.fields(looks, GHZ, workers=1, **coat)[:, :, :2]) + 1e-12))
+        found = b.fields(looks, GHZ, workers=1, **coat); fields.append(np.stack([tab_levels(found[:, k], looks) for k in range(len(GHZ))], 1))
     one, two = fields; seen = np.maximum(one, two) > np.maximum(one, two).max(0) - 30; apart = np.where(seen, np.abs(one - two), 0)
     total[0] += (apart > 3).sum(0); total[1] += seen.sum(0); worst.append((apart.max(), number, (apart > 3).sum(), strength[0], strength[1], len(others) - 1, shift / span))
 worst.sort(key=lambda x: -x[0])

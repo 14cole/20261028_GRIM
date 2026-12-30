@@ -41,7 +41,11 @@ def fine(back, at, h):
             t += [c[:, [0, 1, 2]], c[:, [0, 2, 3]]]
     return np.concatenate(t)
 el, az = np.arange(-60., 60.1, 2.5), np.arange(0., 180.1, 3.); E = np.radians(np.r_[el, np.full(len(az), 15.)]); A = np.radians(np.r_[np.zeros(len(el)), az]); looks = np.stack([np.cos(E) * np.cos(A), np.cos(E) * np.sin(A), np.sin(E)], 1); frame = m.to_axis_frame(np.eye(3))
-def levels(t, ghz): return 20 * np.log10(np.abs(MeshBody(MeshShape(m.to_axis_frame(t))).fields(looks @ frame, [ghz], workers=1)[:, 0, :2]) + 1e-12) + 10 * np.log10(4 * np.pi)
+def tab_levels(field, looks):
+    """VV and HH in dBsm as the PO Solver tab writes them, vertical along z. The solver's own two are those about the tab's y axis."""
+    own, tab = [p @ frame.T for p in _pol_unit_vectors(looks)], _pol_unit_vectors(looks @ frame.T); turn = np.array([[(a * b).sum(1) for b in tab] for a in own])
+    both = np.einsum('ain,nab,bin->ni', turn, field[:, [0, 2, 2, 1]].reshape(-1, 2, 2), turn); return 20 * np.log10(np.abs(both) + 1e-12) + 10 * np.log10(4 * np.pi)
+def levels(t, ghz): return tab_levels(MeshBody(MeshShape(m.to_axis_frame(t))).fields(looks @ frame, [ghz], workers=1)[:, 0], looks @ frame)
 kept = opt.get('EXACT'); store = dict(np.load(kept)) if kept and os.path.exists(kept) else {}
 def counts(t, ghz):
     """How much of the upper front edge counts, over its length; with ROUND of all edges at the rounded front."""
