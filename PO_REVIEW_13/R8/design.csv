@@ -1,0 +1,15 @@
+selection,region,n,po_right,po_off3,option_right,option_off3,T_right,T_off3,F_right,F_off3,same,T_same_off3,F_same_off3,same_wrong,close,close_wrong
+all,broadside,144,108,0,104,0,144,0,144,0,144,0,0,0,144,0
+all,oblique,288,188,176,200,176,228,124,228,184,176,64,108,4,16,0
+prediction_over_half,broadside,72,72,0,68,0,72,0,72,0,72,0,0,0,72,0
+prediction_over_half,oblique,264,168,164,184,164,216,112,208,176,168,56,104,4,16,0
+eligible,broadside,72,68,0,64,0,72,0,72,0,72,0,0,0,72,0
+eligible,oblique,188,124,116,128,116,160,84,148,128,120,44,72,0,12,0
+both_joint,broadside,72,68,0,64,0,72,0,72,0,72,0,0,0,72,0
+both_joint,oblique,116,88,72,92,68,100,48,96,76,80,24,44,0,4,0
+historical_joint,broadside,68,68,0,64,0,68,0,68,0,68,0,0,0,68,0
+historical_joint,oblique,12,12,4,12,4,12,0,8,8,8,0,4,0,4,0
+historical_complex,broadside,68,68,0,64,0,68,0,68,0,68,0,0,0,68,0
+historical_complex,oblique,12,12,4,12,4,12,0,8,8,8,0,4,0,4,0
+eight_joint,broadside,68,68,0,64,0,68,0,68,0,68,0,0,0,68,0
+eight_joint,oblique,12,12,4,12,4,12,0,8,8,8,0,4,0,4,0
