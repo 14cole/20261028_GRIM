@@ -13,6 +13,7 @@ from .material_explorer import extrema_preserving_indices
 from .plot import data_range, format_readout, show_grid_value_on_hover, style_axis, style_colorbar, style_legend
 from .plot_widgets import PlotToolbar
 from .ui_controls import AdvancedButton, ColorScaleControls, ElidedLabel
+from .ui_options import SETUP_CHANGED
 from .requirements import requirement_margin
 
 METRICS = {
@@ -490,7 +491,7 @@ class SweepResultsPanel(QWidget):
         if (self.coating if coating else self.result) is not None:
             setup = self.coating_setup if coating else self.result.setup
             if setup and self.host._setup_changed(self.mode, setup):
-                lines.append('Setup changed since this run.')
+                lines.append(SETUP_CHANGED)
             if not coating and self.result.notice:
                 lines.append(self.result.notice)
         self.notice.setText('\n'.join(lines))

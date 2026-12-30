@@ -234,7 +234,8 @@ def rf_agreement_statistics(x, left_power, right_power, *, period=None) -> RFAgr
         linear_nrmse=nrmse,
         median_db_delta=float(np.median(db_delta)),
         mae_db=float(np.mean(np.abs(db_delta))),
-        p95_db=float(np.percentile(np.abs(db_delta), 95.0)),
+        # The smallest bound that holds for at least 95% of the points.
+        p95_db=float(np.sort(np.abs(db_delta))[(95 * x.size + 99) // 100 - 1]),
         peak_offset=peak_offset,
         sectors=tuple(sectors),
     )
@@ -285,7 +286,8 @@ def phase_agreement_statistics(
                 100.0,
             )
         ),
-        mean_error=float(np.degrees(np.angle(mean_phasor))),
+        # Phasors that cancel have no mean direction. The phase can be stored with 32 bits.
+        mean_error=float(np.degrees(np.angle(mean_phasor))) if abs(mean_phasor) > 1e-6 else float("nan"),
         circular_rms=float(np.sqrt(np.mean(residual ** 2))),
         phasor_agreement=phasor_agreement,
         residual_coherence=float(np.abs(mean_phasor)),
@@ -772,13 +774,14 @@ def render(self) -> None:
             statistic_x, left_values[statistic_indices], right_values[statistic_indices]
         )
         phase_alignment = _phase_alignment_score(statistics.phasor_agreement)
+        mean_error = "not defined" if np.isnan(statistics.mean_error) else f"{statistics.mean_error:+.2f} deg"
         top_ax.set_title(
             f"Overall phase match: {statistics.score:.1f}/100   "
             f"Average phase alignment: {phase_alignment:.1f}%   "
             f"Difference consistency: "
             f"{100.0 * statistics.residual_coherence:.1f}%\n"
             f"Average phase difference (first minus second): "
-            f"{statistics.mean_error:+.2f} deg   "
+            f"{mean_error}   "
             f"Typical phase error: {statistics.circular_rms:.2f} deg\n"
             + sector_title,
             fontsize=8,

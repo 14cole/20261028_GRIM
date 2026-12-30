@@ -28,7 +28,8 @@ the selected backend, manual polynomial order, or corner grading.
   polynomial order, using the selected linear solver. Publish the finer result
   only when both polarizations pass the existing comparison criteria. Failed
   Local sizing can retry Global material sizing, with the same backend.
-- **Automatic:** eligible cases start with coarsened P2/P3 candidates;
+- **Automatic:** eligible cases start with P2/P3 candidates, coarsened from
+  512 reference panels on;
   comparison failures can trigger refinement and a P1 reference fallback.
   This option applies to 2D monostatic runs only. BoR and bistatic have the
   two fixed choices. Bistatic mesh checks use Dense P1.

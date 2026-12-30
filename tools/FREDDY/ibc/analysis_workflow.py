@@ -1,7 +1,5 @@
 """Connect run-owned sweep results to FREDDY navigation and validated exports."""
 from dataclasses import asdict
-from functools import lru_cache
-import os
 from pathlib import Path
 from .analysis_data import file_digest
 from .batch import plan_ibc_thickness_batch
@@ -18,16 +16,10 @@ def stack_description(layers, varied=None, thickness=''):
             for i, layer in enumerate(layers, 1)]
 
 
-@lru_cache(maxsize=256)
-def _digest_since(path, _modified, _written, _size):
-    return file_digest(path)
-
-
 def _file_contents(path):
-    """A digest of a material file, which is read again only after it was written."""
+    """A digest of a material file. Its time and size can stay the same when it is written again."""
     try:
-        state = os.stat(path)
-        return _digest_since(str(path), state.st_mtime_ns, state.st_ctime_ns, state.st_size)
+        return file_digest(path)
     except OSError:
         return str(path)
 
@@ -99,12 +91,31 @@ class AnalysisWorkflowMixin:
             return True
         return any(now[key] != value for key, value in setup.items())
 
+    def _mix_file_contents(self):
+        """What the recipe's material files, and that of its target, hold now."""
+        return {path: _file_contents(path) for path, _label in self._material_explorer_mix_sources()}
+
+    def _refresh_notice(self):
+        """Say on the open page when its results are of another setup than now entered."""
+        mode = self._active_left_tab_label()
+        if mode == 'Inverse Design':
+            self.inv_notice.setVisible(bool(self.inverse_candidates) and self._inverse_setup_changed())
+        elif mode == 'Material Mix':
+            # Any change on the page itself has emptied its results.
+            results = bool(self.mix_candidates) or self.mix_preview is not None
+            self.mix_notice.setVisible(results and self._mix_file_contents() != self._mix_files)
+        elif mode == 'Thickness':
+            self.thickness_tab.refresh_workload()
+        else:
+            panel = self._active_analysis_panel()
+            if panel is not None:
+                panel.show_notice()
+
     def exported_ibc_is_outdated(self):
         """Whether the IBC offered to GHOST is of other layers or frequencies than now entered."""
         setup = self._published_setup
         if setup is None:
             return False
-        _digest_since.cache_clear()  # read the material files themselves before the handoff
         try:
             now = self._stack_setup(varied=setup['varied'])
             now['refined'] = self.ibc_refine_rows_var.get()

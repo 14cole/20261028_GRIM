@@ -12,6 +12,7 @@ from GRIM_Backend.datasets.periodic_azimuth import numbered_like
 from GRIM_Backend.plotting import distribution_analysis
 from GRIM_Backend.plotting.analysis_preparation import CutRequest
 from GRIM_Backend.plotting.engineering_tools import aligned_cuts, dataset_cut
+from GRIM_Backend.plotting.image_analysis import heatmap_display_plane
 from GRIM_Backend.plotting.modes import common, compare_mode, delta_map_mode
 from GRIM_Backend.plotting.modes.isar_mode import form_isar
 from GRIM_Backend.scripting.plotting import plot_datasets
@@ -187,6 +188,27 @@ class ClosingLook(unittest.TestCase):
                         self.assertEqual(len(bands[0]["az_values"]), 72)
                         self.assertAlmostEqual(float(np.max(bands[0]["magnitude"])), 1.0, places=3)
 
+    def test_images_count_a_direction_once_and_fill_its_gaps(self):
+        """Composite counted the closing look beside the first one, and neither image filled a gap at 0 from 360."""
+        azimuths, frequencies = np.arange(361.0), np.linspace(9.0, 10.0, 21)
+        amplitude = np.ones(361)
+        amplitude[-1] = 10.0 ** (10.0 / 20.0)     # The closing look reads 10 dB more.
+        gap = np.ones(361)
+        gap[0] = np.nan
+        body = {"imaging_coordinate_convention": "vehicle_coming_from_cos_sin_v1"}
+        for mode in ("coherent", "composite"):
+            for name, values, size, extra in (
+                    ("another level", amplitude, 361, body), ("a gap", gap, 361, None),
+                    ("a sector with a gap", gap, 11, None)):
+                with self.subTest(name, mode=mode), warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    bands, _seconds = form_isar(grid(azimuths, 20.0 * np.log10(values), frequencies=frequencies,
+                                                     extra=extra), reconstruction="backprojection",
+                                                aperture_mode=mode, azimuth_indices=range(size),
+                                                scene_half_extent_m=(0.05, 0.05), composite_side=33)
+                    self.assertAlmostEqual(float(np.nanmax(bands[0]["magnitude"])), 1.0, places=3)
+                    self.assertAlmostEqual(bands[0]["phase_coverage"], 1.0, places=6)
+
 
 class Scripts(unittest.TestCase):
     def lines(self, mode, azimuths, **options):
@@ -208,6 +230,30 @@ class Scripts(unittest.TestCase):
             self.assertIn("350", line.get_label())
         figure = self.lines("waterfall", HALF_OPEN, frequencies=FREQUENCIES)
         self.assertEqual(len(figure._grim_waterfall_panels), 2)
+
+    def test_a_waterfall_mean_counts_each_direction_once(self):
+        field = np.sqrt([100.0, 1.0, 1.0, 1.0, 50.0])
+        for name, first, unit in (("both ends", 10.0, "deg"), ("a gap at 0", np.nan, "deg"), ("radians", 10.0, "rad")):
+            azimuths = np.array([0.0, 90.0, 180.0, 270.0, 360.0])
+            azimuths = np.round(np.deg2rad(azimuths), 6) if unit == "rad" else azimuths
+            field[0] = first
+            closed = grid(azimuths, 20.0 * np.log10(field), unit=unit)
+            for axes in (("elevation", "frequency"), ("frequency", "elevation")):
+                with self.subTest(name, axes=axes):
+                    figure = plot_datasets([("A", closed)], mode="waterfall", azimuths=azimuths, elevations=[0.0, 5.0],
+                                           frequencies=FREQUENCIES, polarization="VV",
+                                           heatmap_options={"axes": axes, "aggregation": "mean_power"})
+                    panel, = figure._grim_waterfall_panels
+                    power = (3.0 + np.nan_to_num(first**2, nan=50.0)) / 4.0
+                    np.testing.assert_allclose(panel["native_display"], 10.0 * np.log10(power), atol=1e-4)
+                    self.assertIn("over 4 azimuth samples", figure.axes[0].get_title())
+        phases = np.exp(1j * np.deg2rad([0.0, 90.0, 90.0, 90.0, 0.0]))
+        plane = heatmap_display_plane(one_cut([0.0, 90.0, 180.0, 270.0, 360.0], phases),
+                                      (np.arange(5), [0], [0], [0]), "elevation", "frequency", phase=True)
+        self.assertAlmostEqual(plane.item(), np.rad2deg(np.arctan2(3.0, 1.0)), places=4)
+        longer = one_cut([0.0, 90.0, 180.0, 270.0, 360.0, 450.0], np.sqrt([10.0, 1.0, 1.0, 1.0, 10.0, 1.0]))
+        plane = heatmap_display_plane(longer, (np.arange(6), [0], [0], [0]), "elevation", "frequency")
+        self.assertAlmostEqual(plane.item(), 10.0 * np.log10(24.0 / 6.0), places=4)
 
 
 class PlotsOfTwoNumberings(WindowTestCase):

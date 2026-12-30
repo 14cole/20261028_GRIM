@@ -5,6 +5,7 @@ import math
 from .compute import MIX_RULE_LABELS, MIX_RULES
 
 
+SETUP_CHANGED = 'Setup changed since this run.'  # results of another setup than now entered
 INVERSE_SCORE_WHOLE_BAND = "Whole-band PEC reflection requirement (worst point)"
 INVERSE_SCORE_ROBUST = "Per-layer tolerances: worst sampled reflection gap"
 INVERSE_SCORE_YIELD = "Per-layer tolerances: modeled failure fraction (%)"

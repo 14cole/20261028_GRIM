@@ -288,30 +288,49 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
                 layers, target_freqs, target_angles, wave_pol, params, stop_requested), scenarios)
         return SharedBox(target_freqs, layers, uncertainty_cfg, prepared_properties)
 
-    def searched_gap(index):
+    def scattering(index):
         box = tolerance_box(build_loaded_layers(*grid.design(index)))
-        return requirement_gap(requirement_db, max(
-            highest_of_grid(Scattering(target_freqs, target_angles, pol, box), box.starts, check_stop)[0]
-            for pol in pols))
+        return box.starts, [Scattering(target_freqs, target_angles, pol, box) for pol in pols]
+
+    def highest_peak(index):
+        starts, responses = scattering(index)
+        return max(highest_of_grid(response, starts, check_stop)[0] for response in responses)
+
+    def highest_map(index):
+        """The highest reflection by frequency and angle, every point searched."""
+        starts, responses = scattering(index)
+        points = range(len(target_angles) * len(target_freqs))
+        return np.max([highest(response, points, starts, check_stop)[0] for response in responses],
+                      axis=0).reshape(len(target_angles), -1).T
 
     def ranked(count):
         return heapq.nsmallest(count, range(next_index), key=lambda i: (score_rows[5*i], i))
 
-    top, gaps, limited = ranked(top_n), {}, False
+    top, gaps, maps, limited = ranked(top_n), {}, {}, False
     if has_tolerances and worst_point:
+        # A search never lowers a gap. The design in front is therefore the best
+        # of all once it stays there: first its peaks are searched, then every point.
         promising = ranked(max(SEARCHED_DESIGNS, top_n))
+        queue = [(score_rows[5*i], i) for i in promising]  # sorted, so already a heap
+        settled = []
         try:
-            for index in promising:
-                kept = sorted((gap, i) for i, gap in gaps.items())[:top_n]
-                if len(kept) == top_n and score_rows[5*index] >= kept[-1][0]:
-                    break  # a search never lowers a gap
+            while queue and len(settled) < top_n:
+                gap, index = heapq.heappop(queue)
+                if index in maps:
+                    settled.append(index)
+                    continue
                 progress(len(gaps), len(promising), 'Searching the tolerances')
-                gaps[index] = searched_gap(index)
-            else:
-                limited = len(gaps) < next_index
-            top = [i for _gap, i in sorted((gap, i) for i, gap in gaps.items())[:top_n]]
+                if index in gaps:
+                    maps[index] = highest_map(index)
+                    value = maps[index].max()
+                else:
+                    value = highest_peak(index)
+                gaps[index] = max(gap, requirement_gap(requirement_db, value))
+                heapq.heappush(queue, (gaps[index], index))
+            top = settled
+            limited = len(promising) < next_index and gaps[top[-1]] > score_rows[5*promising[-1]]
         except (StopInverseSearch, StopToleranceAnalysis):
-            gaps, limited = {}, False
+            gaps, maps = {}, {}
     top_candidates = []
     for index in top:
         thicknesses, resistances = grid.design(index)
@@ -323,16 +342,10 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
     inverse_samples: list[list[list[float]]] = []
     worst_reflection = []  # the searched highest value of each candidate by frequency and angle
     try:
-        for cand in top_candidates:
+        for index, cand in zip(top, top_candidates):
             cand_layers = build_loaded_layers(cand.thickness_in, cand.sheet_resistance_ohm)
             if has_tolerances:
-                box = tolerance_box(cand_layers)
-                worst_reflection.append(np.max([highest(
-                    Scattering(target_freqs, target_angles, pol, box),
-                    range(len(target_angles) * len(target_freqs)), box.starts, check_stop)[0]
-                    for pol in pols], axis=0).reshape(len(target_angles), -1).T)
-                if worst_point:
-                    cand.score_db = max(cand.score_db, requirement_gap(requirement_db, worst_reflection[-1].max()))
+                worst_reflection.append(maps[index] if index in maps else highest_map(index))
             freq_samples = [[] for _ in target_freqs]
             if manufacturing:
                 engine = manufacturing_response(cand_layers, target_freqs, target_angles, wave_pol, params, stop_requested)
@@ -359,10 +372,6 @@ def run_inverse_search(request: InverseSearchRequest, *, stop_requested, progres
 
     except (StopInverseSearch, StopToleranceAnalysis):
         inverse_samples, worst_reflection = [], []
-    if worst_point:  # the search of every point can find more than that of the promising ones
-        order = sorted(range(len(top_candidates)), key=lambda i: top_candidates[i].score_db)
-        top_candidates, inverse_samples, worst_reflection = (
-            [values[i] for i in order] if values else [] for values in (top_candidates, inverse_samples, worst_reflection))
     completed['plots_complete'] = len(inverse_samples) == len(top_candidates)
     completed['worst_reflection'] = worst_reflection
     if search_identity(layer_snapshot, target_freqs, target_angles, wave_pol,

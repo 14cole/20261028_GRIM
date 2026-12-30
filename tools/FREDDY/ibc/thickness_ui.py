@@ -26,6 +26,7 @@ from .thickness_envelopes import (SETUP_DEFAULTS, case_thicknesses, envelope_wor
 from .tolerance_analysis import export_tolerance_report
 from .tolerance_config import StopToleranceAnalysis
 from .ui_controls import filedialog, messagebox
+from .ui_options import SETUP_CHANGED
 
 FIELDS = [[('f_start', 'Frequency start (GHz)'), ('f_stop', 'Stop'), ('f_step', 'Step')],
           [('a_start', 'Incidence from normal (°)'), ('a_stop', 'Stop'), ('a_step', 'Step')],
@@ -129,7 +130,7 @@ class ThicknessWidget(QWidget):
         page = QWidget()
         layout = QVBoxLayout(page)
         self.tabs.addTab(page, 'Results')
-        self.notice = QLabel('Setup changed since this run.')
+        self.notice = QLabel(SETUP_CHANGED)
         layout.addWidget(self.notice)
         bar = QHBoxLayout()
         self.view, self.panel_choice, self.pol_choice, self.angle_choice = (QComboBox() for _ in range(4))
