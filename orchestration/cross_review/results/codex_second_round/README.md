@@ -88,7 +88,7 @@ All three points, with the sentence on narrow seams below, are corrected in [UPD
 **GHOST**
 
 - [Item 2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203637408): deep nulls in HH can be far off although the mesh is accepted, 3.2 dB at 59 dB below the peak and 28 dB at 85 dB below. None of 200 random drawings missed 3 dB within 56 dB of the peak. The check looks at the whole pattern.
-- [Item 3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203170531): line parts with a coating or a filled groove miss 3 dB from 25 to 30 degrees of slant on, at 10 GHz. The guide names the size for bare metal (2.5 dB at 30 degrees), and "Correct slanted looks" is for bare metal only.
+- [Item 3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203170531): line parts with a coating or a filled groove miss 3 dB from 25 to 30 degrees of slant on, at 10 GHz. The guide names the size for bare metal (2.5 dB at 30 degrees), and "Correct slanted looks" is for bare metal only. Since [UPD-254](../../../reviews/UPD-254/README.md) the box works for filled gaps too, and for VV only.
 - [Item 5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203367269), [item 13](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203773551): one impedance for a coating on a thin cylinder (5 mm radius, 2 mm coating) is 17 dB off, and a coated cylinder drawn with 16 straight sides 21 dB in a deep VV minimum. With 128 sides it is within 3 dB.
 - [Item 6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203696337): a selection of GHOST's tests noticed 125 of 302 faults put in on purpose, nine further checks 46 more. An idea for more tests, no fault in GHOST.
 - [Item 11](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8204128481): interpolating a sweep between solved frequencies is three times faster but misses resonances. Codex advises against it. [Item 12](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203895232): smaller memory blocks for round bodies, 550 to 202 MiB in a trial, time not measured.
@@ -107,7 +107,7 @@ All three points, with the sentence on narrow seams below, are corrected in [UPD
 
 - F22, F29: one impedance for a layer on a tight cylinder (0.23 wavelengths) is up to 6.9 dB off. The guide says that it is no promise for a body.
 - F23 to F25, F27: in stacks of nearly lossless quarter-wave layers the tolerance search, Verify, Inverse Design and the exported rows can miss a very sharp resonance, up to total reflection. Such stacks reflect by design, and the results aren't called certified.
-- F28, F34, F36: material or project files replaced during a run or damaged by hand. F35: a two-ingredient search with 2 to 6 samples can miss an end. With the default of 400 all runs agree. F37: a message is missing if an impedance gets infinite only for two tolerances at once.
+- F28, F34, F36: material or project files replaced during a run or damaged by hand. Damaged project files are refused since [UPD-255](../../../reviews/UPD-255/README.md), which also adds the test that T11 of the GRIM part asked for. F35: a two-ingredient search with 2 to 6 samples can miss an end. With the default of 400 all runs agree. F37: a message is missing if an impedance gets infinite only for two tolerances at once.
 - F26, F31, F33: suggestions.
 
 **Assembly**

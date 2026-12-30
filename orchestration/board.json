@@ -3713,9 +3713,9 @@
       ],
       "base": "aeb0888b52a864bda60422112c511f1ae840156a",
       "alone": true,
-      "state": "In review",
+      "state": "Approved",
       "comment": 8209009544,
-      "next": "The owner asked for this default. Being checked"
+      "next": "Right, and as the owner asked for it ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-252/README.md))"
     },
     {
       "id": "UPD-253",
@@ -3746,8 +3746,8 @@
         "5913c5d3028eabd8f091a53019bd4312cfa20aae"
       ],
       "alone": true,
-      "state": "In review",
-      "next": "The owner approved this change in the GHOST session. Being checked; goes in after UPD-252",
+      "state": "Approved",
+      "next": "Right: confirmed with a second full-wave solution ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-254/README.md))",
       "comment": 8209479846,
       "base": "aeb0888b52a864bda60422112c511f1ae840156a"
     },
@@ -3758,14 +3758,27 @@
       "title": "Damaged project files are refused, and every mixing rule is tested with unequal shares",
       "branch": "claude/confident-hypatia-i1019o",
       "sha": "a1bfc937a817444095d4fcebc82cbbe70c7c0af9",
-      "state": "In review",
-      "next": "Checks passed but for one new test that failed on Windows; the test is corrected and runs there again",
+      "state": "Approved",
+      "next": "Right: all projects of earlier versions still open ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-255/README.md))",
       "comment": 8210443728,
       "base": "38225363e83373b4cc3afeeaa04f4cad925324b3",
       "alone": true,
       "plus": [
         "1f5cd7d60d62b105379c82c1d53b45e0928cc0b0"
       ]
+    },
+    {
+      "id": "UPD-256",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "Rays bounce off flat faces beside shallow creases as off flat ones",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "b06e2aa8676a27a336e9499051c8298bbcd0735f",
+      "state": "In review",
+      "next": "The fault from Codex's P2, which I had confirmed. Being checked",
+      "comment": 8210605279,
+      "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -4273,7 +4286,8 @@
     8209148293,
     8209479846,
     8209593529,
-    8210443728
+    8210443728,
+    8210605279
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

@@ -2,7 +2,7 @@
 
 - **Version:** `15c30254`, from the Assembly session. The owner approved it, the session says.
 
-**State: right, and merged into `main` as `fff73375`.**
+**State: merged into `main` as `fff73375`.** The page and the box work as described here. But what the box does to HH turned out to be wrong for looks straight back to the radar, for bare metal too. [UPD-254](../UPD-254/README.md) corrects that: the box is now "Gap: correct slanted looks" and changes VV only.
 
 ## What is new
 

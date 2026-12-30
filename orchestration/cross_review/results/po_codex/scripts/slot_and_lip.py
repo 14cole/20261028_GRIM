@@ -95,11 +95,10 @@ else:
         # the same as one solid: the outline of the two together, pulled along y
         line = np.array([[0, 0], [150, 0], [150, high], [0, high], [0, low], [-180, low], [-180, low - thick], [0, low - thick]] if thick < low
                         else [[0, 0], [150, 0], [150, high], [0, high], [0, low], [-180, low], [-180, 0]], float)
-        ears = [(0, 1, 2), (0, 2, 3), (7, 4, 5), (7, 5, 6)] if thick < low else [(0, 1, 2), (0, 2, 3), (6, 0, 4), (6, 4, 5)]
-        sides = [np.array([[*line[a], y][0:1] + [y] + [line[a][1]] for a in ear]) for y in (0., wide) for ear in ears]
+        ears = [(1, 2, 3), (1, 3, 4), (1, 4, 7), (1, 7, 0), (4, 5, 6), (4, 6, 7)] if thick < low else [(1, 2, 3), (1, 3, 4), (1, 4, 0), (4, 5, 6), (4, 6, 0)]
         skin = []
-        for number, ear in enumerate(sides):
-            skin.append(ear if number < len(ears) else ear[::-1])
+        for ear in ears:
+            skin += [np.array([[line[a][0], 0, line[a][1]] for a in ear]), np.array([[line[a][0], wide, line[a][1]] for a in ear[::-1]])]
         count = len(line)
         for a in range(count):
             p, q = line[a], line[(a + 1) % count]

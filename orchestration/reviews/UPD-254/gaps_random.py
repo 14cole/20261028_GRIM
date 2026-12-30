@@ -1,6 +1,6 @@
 """Random gaps with ends, seen at a slant: GRIM's line expansion with and without the check box against the exact solution.
 
-gaps_random.py CHECKOUT SEED SECONDS [shallow|deep|wide]
+gaps_random.py CHECKOUT SEED SECONDS [shallow|deep|wide] [study=CHECKOUT]     study=: a version with the study, for one from before it
 
 The exact gap is the study's (slot.py, confirmed by slot_rwg.py). GRIM gets the 2-D response of the same gap over angle and
 frequency, as GHOST would store it, and expands it along a straight line. 10 GHz (30 mm wavelength; everything scales).
@@ -14,8 +14,9 @@ import time
 import numpy as np
 
 T, SEED, SECONDS = sys.argv[1], int(sys.argv[2]), float(sys.argv[3])
-KIND = sys.argv[4] if len(sys.argv) > 4 else 'shallow'
-sys.path[:0] = [T+'/tools/GHOST', T+'/tools/GHOST/studies/slanted_looks']
+KIND = next((each for each in sys.argv[4:] if '=' not in each), 'shallow')
+STUDY = next((each[6:] for each in sys.argv[4:] if each.startswith('study=')), T)
+sys.path[:0] = [T+'/tools/GHOST', STUDY+'/tools/GHOST/studies/slanted_looks']
 import gaps  # noqa: E402
 from ghost_backend.assembly.line_expansion import SeamCoefficients, expand_perimeter  # noqa: E402
 
