@@ -1,0 +1,7 @@
+region,el_deg,pol,six_amp,six_amp_complex,seven_amp,seven_amp_complex,six_bare,six_bare_complex,seven_bare,seven_bare_complex,six_increment,six_increment_complex,seven_increment,seven_increment_complex,six_joint,six_amplitude,six_both,seven_joint,seven_amplitude,seven_both
+broadside,0,HH,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72
+broadside,0,VV,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72,72
+oblique,-60,HH,36,36,36,36,72,72,72,72,28,20,28,20,24,16,12,24,16,12
+oblique,-60,VV,56,60,56,60,0,0,0,0,20,0,20,0,0,0,0,0,0,0
+oblique,60,HH,36,32,36,32,0,0,0,0,16,0,16,0,0,0,0,0,0,0
+oblique,60,VV,24,16,24,16,0,0,0,0,4,0,4,0,0,0,0,0,0,0
