@@ -1,0 +1,5 @@
+shape,GHz,pol,samples,passing_screen,max_abs_dB,pass_half,all_four_half,bare_over3,blocked_over3,joined_over3,fine_body_over3,m64_over3,gained,lost,larger
+three,3,HH,216,190,3.1192808103743204,211,186,99,69,1,0,1,68,0,5
+three,3,VV,216,204,0.5706018026254682,211,203,74,74,0,0,0,74,0,3
+three,5,HH,216,213,1.0536222959178332,212,204,54,5,0,0,0,5,0,19
+three,5,VV,216,214,0.2503385876917861,216,214,73,51,0,0,0,51,0,1
