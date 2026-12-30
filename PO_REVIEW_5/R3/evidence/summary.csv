@@ -1,0 +1,7 @@
+suite,pol,samples,submitted_max,submitted_over3,submitted_above_tolerance,trial_max,trial_over3,trial_above_tolerance,standalone_max,standalone_over3,standalone_above_tolerance
+contact,HH,1728,0.0,0,0,0.0,0,0,12.017007787070739,51,1152
+contact,VV,1728,0.0,0,0,0.0,0,0,5.935087842006137,48,1152
+fresh,HH,1080,0.0,0,0,0.0,0,0,2.5808578848842316,0,504
+fresh,VV,1080,0.0,0,0,0.0,0,0,2.0855696192105384,0,504
+shadow,HH,1080,0.0,0,0,0.0,0,0,0.0,0,0
+shadow,VV,1080,0.0,0,0,0.0,0,0,0.0,0,0

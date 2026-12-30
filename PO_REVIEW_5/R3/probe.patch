@@ -1,0 +1,45 @@
+--- a/GRIM_Backend/po/calculation/small_roundings.py
++++ b/GRIM_Backend/po/calculation/small_roundings.py
+@@ -141,6 +141,13 @@
+
+ def _wrapped(angle):
+     return np.mod(angle + math.pi, 2.0 * math.pi) - math.pi
++
++
++def rungs_between(shortest, longest):
++    """Every interpolation rung in the closed interval, including unrequested ones."""
++    low, high = np.log([shortest, longest]) / math.log(_APART)
++    wavelengths = _APART ** np.arange(math.floor(low), math.ceil(high) + 1, dtype=float)
++    return wavelengths[(wavelengths >= shortest) & (wavelengths <= longest)]
+
+
+ def rungs_of(wavelengths):
+--- a/GRIM_Backend/po/calculation/joints.py
++++ b/GRIM_Backend/po/calculation/joints.py
+@@ -10,7 +10,7 @@
+ import numpy as np
+
+ from GRIM_Backend.geometry.orientation import same_corners
+-from GRIM_Backend.po.calculation.small_roundings import JOINED, step_height
++from GRIM_Backend.po.calculation.small_roundings import JOINED, rungs_between, step_height
+
+ # Per body size: the play of a joint at most, and how far one solid may stand out over the other and
+ # still be level with it.
+@@ -276,9 +276,14 @@
+         rise, part = flat(rise[:, None]), flat(part[:, None, None])
+         foot, gap = np.full(len(points), np.inf), np.zeros(len(points))
+         left, before = np.arange(len(points)), 0.0
+-        while len(left):
+-            # Always the same places, so that a run with other frequencies finds the same.
+-            far = max(2.0 * before, self.level)
++        # A doubling step can jump over a short contact. Also probe every
++        # possible cutoff so a longer sweep only appends probes.
++        scale = 0.5 * JOINED
++        cuts = scale * rungs_between(self.level / scale, farthest / scale)
++        powers = np.arange(1 + math.floor(math.log2(farthest / self.level)))
++        for far in np.unique(np.r_[np.ldexp(self.level, powers), cuts, farthest]):
++            if not len(left):
++                break
+             on, way = self._covered(points[left] + far * into[left], into[left], normals[left], rise[left], part[left])
+             some, gap[left[on]] = left[on], way[on]
+             foot[some] = 0.0 if before == 0.0 else self._narrowed(
