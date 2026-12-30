@@ -1,0 +1,8 @@
+scan.log
+end.log
+middle.log
+assist.log
+stats.log
+variants*.log
+controls.log
+trial/
