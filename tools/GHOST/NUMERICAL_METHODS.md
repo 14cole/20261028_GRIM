@@ -24,6 +24,20 @@ Toward a graded corner, open end or impedance transition, each panel is a fifth 
 
 The automatic mode compares quadratic with cubic elements on the same panels. Where they differ too much, it makes all panels smaller and refines some sides further: those whose cubic part is largest, together 60 % of the sum, and every side within 0.1 % of the last of them. Mirror images on a symmetric body therefore get the same panels. Before, rounding decided which of them was refined, so the result depended on the solver by up to 3e-5 of the peak.
 
+From 512 panels of the usual density on, this first mesh has a quarter or an eighth of them. A smaller body keeps them all, also with panel counts of its own: a coarser mesh saves no time there, and its error can hide a small feature. If the quadratic or cubic solve of a small body fails, for example at the limit of the condition number, the pair of linear meshes is solved instead. Bodies with a tapered impedance and thin layers keep linear elements.
+
+The difference of two runs shows the error of small features. A metal panel of 180 x 64 mm has a gap filled with a dielectric (relative permittivity 3.1-0.09j) in its upper side, and the same panel without the gap is subtracted. The largest error of this difference at angles within 20 dB of its peak, against a fine cubic mesh, was in HH:
+
+| Gap | Frequency | Peak of the difference below the panel's | Linear pair | Quadratic and cubic |
+|---|---|---|---|---|
+| 1 x 22 mm | 1 GHz | 90 dB | 20.4 dB | 0.6 dB |
+| 0.5 x 10 mm | 3 GHz | 91 dB | 9.2 dB | 0.1 dB |
+| 3 x 22 mm | 1 GHz | 71 dB | 5.2 dB | 0.1 dB |
+| 0.5 x 5 mm | 10 GHz | 81 dB | 4.0 dB | 0.3 dB |
+| 1 x 22 mm | 3 GHz | 79 dB | 3.2 dB | 0.02 dB |
+
+In VV the linear pair was off by at most 0.34 dB and the new one by 0.01 dB. Grooves of 1 to 5 mm in a round metal cylinder agree with their exact series, the plain cylinder subtracted, within 0.06 dB down to 80 dB below the cylinder (`tests/test_twod_small_bodies.py`). An effect still further below the body, such as that of the filling alone in HH, needs more than two separate runs can give.
+
 Regional assembly evaluates the boundary operators S, K', D and W for each wavenumber and scatters them into a dense matrix or a compressed tile. Kernel-table and far-field quadrature handle well-separated panels. Self, touching and close pairs use separate integration. An unresolved integral can refuse the solve even when the mesh was supplied explicitly.
 
 ### Separated panel integration

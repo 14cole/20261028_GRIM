@@ -115,8 +115,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
                    initial_coarsening=None):
     from ghost_backend.twod import solver as s
     from ghost_backend.twod.preparation import prepare_geometry, mesh_frequencies
-    from ghost_backend.twod.adaptive_geometry import (eligible_snapshot, HP_COARSENING,
-        initial_coarsening as choose_initial_coarsening)
+    from ghost_backend.twod.adaptive_geometry import starting_coarsening, HP_COARSENING
     from ghost_backend.execution.errors import BackendNumericalError
     from ghost_backend.linalg.hierarchical import HierarchicalProbeStall
     from ghost_backend.execution.options import automatic_policy_requested, has_memory_booking
@@ -129,10 +128,12 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
     frequencies = (mesh_frequencies(solver_kwargs['frequencies_ghz']) if solver_kwargs.get('mesh_reference_ghz') is not None
                    else solver_kwargs['frequencies_ghz'])
     forced_initial_coarsening = initial_coarsening is not None
-    initial_coarsening = (choose_initial_coarsening(geometry_snapshot) if initial_coarsening is None
-                          else float(initial_coarsening))
-    eligible, reason = eligible_snapshot(geometry_snapshot, materials, frequencies,
+    first_coarsening, reason = starting_coarsening(geometry_snapshot, materials, frequencies,
         scale, solver_kwargs.get('mesh_reference_ghz'), coarsening=initial_coarsening)
+    initial_coarsening = first_coarsening or initial_coarsening
+    # A small body starts with all reference panels. Whatever stops its P2/P3
+    # candidate, the P1 pair is still tried.
+    small = initial_coarsening == 1.
     policy = validate_mesh_convergence_policy(mesh_convergence_policy)
 
     def reference_solve(reselect):
@@ -154,7 +155,7 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             fallback_options['angle_batch_size'] = configured_batch_size()
         return result, fallback_options
 
-    if not eligible:
+    if first_coarsening is None:
         # The initial request was planned on this reference path already. A
         # conservative retry can instead arrive from an admitted HP8 mesh;
         # admit the larger P1 pair again if HP4 cannot repay its own cost.
@@ -390,20 +391,21 @@ def _run_certified(low_level_solver, geometry_snapshot, solver_kwargs,
             snapshot = copy.deepcopy(snapshot)
             # Global h enrichment supplies an independent comparison; marked
             # primitives receive an additional local refinement.
-            snapshot['_2d_hp_coarsening'] = max(1., snapshot['_2d_hp_coarsening'] / policy['fine_factor'])
+            finer = snapshot['_2d_hp_coarsening'] / policy['fine_factor']
+            snapshot['_2d_hp_coarsening'] = max(.25 if small else 1., finer)
             refinements = snapshot['_2d_hp_refinements']
             for key in indicators.marked(): refinements[key] = min(4., 1.5*refinements.get(key, 1.))
             fine, indicators, _ = solve(snapshot, 3, 'Adaptive mesh: local refinement and global accuracy check')
     except MemoryError as exc:
         reason = 'Adaptive refinement exceeded the execution reservation: ' + str(exc)
     except (BackendNumericalError, np.linalg.LinAlgError) as exc:
-        if initial_coarsening <= HP_COARSENING:
+        if initial_coarsening <= HP_COARSENING and not small:
             adaptive_failure(exc, initial_coarsening, str(exc), steps, 'numerical_failure')
             raise
         reason = 'Adaptive candidate numerical failure: ' + str(exc)
     except ValueError as exc:
-        if not str(exc).startswith(('Polynomial near quadrature did not converge',
-                                    'Certified 2-D mesh refinement failed:', 'Quality gate failed:')):
+        if not small and not str(exc).startswith(('Polynomial near quadrature did not converge',
+                                                  'Certified 2-D mesh refinement failed:', 'Quality gate failed:')):
             raise
         reason = str(exc)
     if initial_coarsening > HP_COARSENING:
