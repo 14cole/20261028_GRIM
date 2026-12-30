@@ -1,0 +1,9 @@
+grid,selection,n,before,after,gains,losses
+D,all,432,204,204,2,2
+D,screened,420,192,192,2,2
+C,all,432,200,200,0,0
+C,screened,420,188,188,0,0
+order,all,432,196,196,0,0
+order,screened,420,188,188,0,0
+angle,all,432,196,196,0,0
+angle,screened,420,188,188,0,0
