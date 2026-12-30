@@ -395,6 +395,31 @@ The time it takes, per frequency and beside PO's 3 to 6 CPU seconds: 17 to 35 se
 
 Over the three designs, at 3 and 5 GHz: of 2,552 looks that the solutions of the whole skin settle, PO is more than 3 dB off in 1,100, "Solve the round body with GHOST" in 896, the finer mesh of the joined solver in none. All of it is one rocket of bare metal, 96 x 8 in, with four equal fins, and no measurement is among the references.
 
+## The eleventh review, R1 to R6 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236237117))
+
+**About the references at 10 GHz, which the eighth to tenth reviews had left open. It asks for no change in GRIM, and it confirms GHOST's solver for round bodies.** All of it is the bare metal rocket hull, 96 x 8 in, without fins.
+
+| | Finding | What it means |
+|---|---|---|
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236014769) | Codex wrote another solver for smooth round bodies, with another equation (that of the magnetic field) and none of GHOST's code. At 10 GHz it agrees with GHOST within 0.023 dB and 0.36 degrees once its corners are refined, at 3 and 5 GHz within 0.033 dB, and with the exact answer for two spheres within 0.000002 dB | An independent confirmation of GHOST's round-body solver, and so of what "Solve the round body with GHOST" puts in the place of PO |
+| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236133772) | GHOST's own two equations differ by at most 0.12 dB in the weakest look, 65 dB below the peak. The 50.7 degrees of phase between GHOST and the solver of the whole skin stay the same with either | That difference comes from the flat panels of the other solver, not from GHOST |
+| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8235995583), [follow-up](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236145736), [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236125074), [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236116042) | The solver of the whole skin, with flat panels, needs 789 rings along the hull before all of its 1,296 levels are within 3 dB of GHOST's, and one weak level still moves by 1.3 dB from 789 to 922 rings (177,000 unknowns). Most of the error sits in a single order of the current around the hull. More accurate integration alone doesn't help | A reference of this kind has to be refined much further along the body than the eighth to tenth reviews did |
+| [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236204127) | Jumps of several dB within 1 MHz, which the coarse meshes show near 10 GHz, are absent in both smooth solutions | They are numerical, not a resonance of the rocket |
+
+At 10 GHz the three smooth calculations now agree within 0.15 dB and 0.44 degrees in all six different looks, so the bare hull is settled there. With fins the slanted looks at 10 GHz stay open.
+
+## The twelfth review, R1 to R9 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236941828))
+
+**The rocket with four fins at 10 GHz, which the eighth to tenth reviews had left open. It asks for no change in GRIM.** Codex's solver of the whole skin now runs with up to 182,000 unknowns, and six variations of its mesh and its integration test how firm its answers are.
+
+| | Finding | What it means |
+|---|---|---|
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236567256) | The same solver with its matrices on disk: 1.1 instead of 6.8 GB of memory, the same levels to 3e-8 dB | Larger meshes fit |
+| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236643345), [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236728593), [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236677557), [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236800391), [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236755576), [R9](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236879925) | Of 288 levels from 60 degrees above and below, 260 stay within 0.5 dB when the front of the body is refined, 240 with the rear, 188 with the integration, 152 with the fins. What the fins alone add can move by up to 14 dB while the whole moves by 1 dB. The weakest look of the bare body moves by 4 to 6 dB with one integration order | The reference itself is firm in about half of the slanted looks at 10 GHz, and straight from the side in all |
+| [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236670538), [R8](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236869259) | Against the 296 levels that are firm, PO alone misses 3 dB in 76 and "Solve the round body with GHOST" in 56. In the six directions where the bare body and the part of the fins are firm as well, the check box brings no look within 3 dB of all six variations | At 10 GHz the check box helps a little on average, 81 instead of 74% of these levels within 3 dB. How well it does near the nose and the tail isn't settled there |
+
+At 3 and 5 GHz the picture of the tenth review stands: there several solvers of different kinds agree.
+
 ## Start
 
 `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore scripts/po_same.py CHECKOUT GHZ` (some minutes), `scripts/po_tubes.py CHECKOUT GHZ ELEVATION` (five minutes).

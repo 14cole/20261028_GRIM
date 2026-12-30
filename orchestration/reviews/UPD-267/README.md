@@ -37,6 +37,25 @@ Fuselage 150 mm in diameter and 1.7 m long, wing 1200 x 250 x 12 mm with a half-
 | with the line below, VV | 1.01 | none, at most 1.4 dB | none, 1.9 dB | 3 of 236, 4.2 dB |
 | with the line below, HH | | none, 1.1 dB | none, 2.1 dB | 2 of 244, 3.4 dB |
 
+The same wing with a coating (113 + 38j ohm):
+
+| | The front edge counts | 1 GHz | 2 GHz | 3 GHz |
+| --- | --- | --- | --- | --- |
+| `main` and UPD-267, VV | 0.00 instead of 1.01 | 34 of 267, 12 dB | 4 of 232, 5 dB | 9 of 218, 11 dB |
+| `main` and UPD-267, HH | | 56 of 271, 21 dB | 45 of 260, 12 dB | 23 of 229, 12 dB |
+| with the line, VV | 1.01 | none, 1.7 dB | none, 2.9 dB | 2 of 215, 4.5 dB |
+| with the line, HH | | none, 1.0 dB | none, 2.8 dB | none, 2.0 dB |
+
+A pod over the middle of a half-round front edge does the same (plate 6 mm thick, 1.5 GHz, [`covered_middle.py`](covered_middle.py)): the edge counts 0.00 instead of 0.98, and up to 15 of 61 looks are over 3 dB off, by up to 15 dB. With the line the edge counts in full, one look of 244 is over 3 dB off (3.5 dB).
+
+**Forty random vehicles** ([`strips_random.py`](strips_random.py), seed 1): a tube with a nose, one straight wing through it at any height, up to three pods on, under or around the wing's edges, every part a solid of its own. Levels within 30 dB of the peak that are more than 3 dB from the same vehicle with 90 corners along the span:
+
+| | VV, 1 GHz | HH, 1 GHz | VV, 3 GHz | HH, 3 GHz | Vehicles whose edges are more than 0.1 off |
+| --- | --- | --- | --- | --- | --- |
+| `main` | 326 of 4,511 | 445 of 4,505 | 68 of 3,264 | 132 of 3,190 | 35 of 40 |
+| UPD-267 | 227 | 434 | 59 | 131 | 24 |
+| UPD-267 with the line | 8 | 17 | 3 | 8 | 1 |
+
 A complete run in the tab at 1 GHz shows the same. "Solve the round body with GHOST" doesn't help, because the wings stay with PO: with it 31 of 539 looks in VV and 56 of 543 in HH are over 3 dB off, by up to 16 and 15 dB. With the line none is, at most 2.4 dB.
 
 **The line,** in `_pieces_flat` of `small_roundings.py`, behind `some = bends[middle[bends] == bends]` ([patch](covered_middle.diff)):
@@ -55,12 +74,22 @@ A covered middle says nothing about the edge. So the nearest piece that isn't co
 | --- | --- |
 | The change, read completely, with the guide and the four new tests | no fault besides the one above |
 | All tests on Windows: 113 test files, 14 checks of the running window; 3,463 random actions | passed, no error |
-| `test_assembly_mesh` (98 tests) with the line above | passed |
+| With the line: `test_assembly_mesh` (98 tests) on Python 3.11 and 3.13 | passed |
+| With the line: all 54 checks of the PO Solver from earlier reviews ([`po_solver_all.py`](../../checks/po_solver_all.py)) | all ended by themselves, with the numbers of `main` but for two small changes: a coated fin by at most 0.2 dB, and a small rounded block (4 x 1.5 x 0.6 in), where the share of levels within 3 dB of the sharp block moves by up to 5 percentage points, down at 1.5 and 6 GHz and up at 10 GHz, and the mean by at most 0.1 dB. Checks that end after a fixed time listed other numbers of bodies; the same bodies read the same |
+| With the line: 140 more random vehicles, drawn as one solid and as several ([`any_solids.py`](../PO_any_solids/any_solids.py), seeds 5 and 6) | 25 of about 98,800 levels more than 3 dB apart, `main` 81. In the worst vehicle, with a pod, 50 of 792 levels became none |
+| With the line: bodies without such edges, tubes, noses and balls ([`no_edge.py`](../PO_any_solids/no_edge.py)) | the same as `main` |
+| With the line: a post on the long strips of a tube with a cone and a tail ([`post_on_strips.py`](../PO_any_solids/post_on_strips.py)) | no level over 3 dB off, `main` none either |
+| Time to find the edges ([`long_time.py`](../PO_any_solids/long_time.py)) | tube of 360 strips 0.54 -> 0.65 s, with four fins 0.95 -> 1.61 s, others hundredths; memory the same |
+
+## What stays
+
+- **Three vehicles in forty keep single levels that are 3 to 7 dB off,** 20 dB or more below the peak. `main` has them too: number 39 above keeps 16 such levels, up to 6.5 dB, `main` 17, up to 8.6 dB. Its wing has a front 19 mm deep, drawn in only 6 steps. GRIM then finds a further weak edge behind the front, from the way in which it averages the bend of the skin over neighboring triangles. More steps in the rounding help.
+- **Looks exactly in the plane of the wing, at elevation 0:** where a fuselage or a pod hides the edge from one side of the wing only, rounding decides piece by piece which side counts. This makes weak levels jump, by up to 20 dB in number 28 above. `main` does the same. It is a fault of its own, on [this page](../PO_level_looks/README.md).
 
 ## Start
 
 ```
 python wing_through_body.py CHECKOUT [GHZ=1,2,3] [SPAN=1200] [THICK=12] [SHARP] [COATED] [HALVES=MM] [ROWS=N]
 python covered_middle.py CHECKOUT [GHZ=1.5] [ROUND=3] [levels]
-python strips_random.py CHECKOUT SEED COUNT [GHZ=1,3] [coated] [show]
+python strips_random.py CHECKOUT SEED COUNT [GHZ=1,3] [coated] [show] [ONLY=NUMBER,...]
 ```

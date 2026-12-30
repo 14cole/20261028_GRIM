@@ -1,0 +1,56 @@
+diff --git a/GRIM_Backend/po/calculation/mesh_estimate.py b/GRIM_Backend/po/calculation/mesh_estimate.py
+index 2ce405cfc..e7a9fee50 100644
+--- a/GRIM_Backend/po/calculation/mesh_estimate.py
++++ b/GRIM_Backend/po/calculation/mesh_estimate.py
+@@ -1236,25 +1236,35 @@ class MeshBody:
+         counted = np.clip(0.5 + 0.5 * above / edges.doubt.T[:, None], 0.0, 1.0).prod(axis=0)
+         across = np.clip(across, 0.0, edges.angle)
+         rows, columns = np.nonzero((counted > 0.0) & ~edges.free)
+-        side = np.argmin(above[:, rows, columns], axis=0)
+-        near, face = above[side, rows, columns], edges.faces[columns, side]
++        nearer = above[:, rows, columns]
++        side = np.argmin(nearer, axis=0)
++        # In the plane of a wing both faces beside its front edge are equally near, from the front and, as 0 and 360
++        # degrees, from behind. Each of them counts half there, the mean of a look from just above the plane and one
++        # from below. Else rounding would choose, piece by piece.
++        even = np.abs(nearer[0] - nearer[1])
++        even = np.flatnonzero((even < _ALONG_A_FACE) | (even > 2.0 * math.pi - _ALONG_A_FACE))
++        way, side = np.append(np.arange(len(rows)), even), np.append(side, 1 - side[even])
++        edge, near, face = columns[way], nearer[side, way], edges.faces[columns[way], side]
++        near = np.minimum(near, 2.0 * math.pi - near)
+         # The ray to the radar goes out over the nearer face, or along it at least.
+-        start = edges.seen_from[columns] + edges.clear[columns, side, None] * face
+-        toward = looks[rows] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face
+-        clear = self._occluder._rays_clear(start, toward, self._occluder.bias, cancel_check)
++        start = edges.seen_from[edge] + edges.clear[edge, side, None] * face
++        toward = looks[rows[way]] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face
+         # A step that is too low at a frequency hides no edge there. So a hidden one is looked at from the height
+-        # of each such step as well. ``passed`` is how much counts for each set of heights that sees the radar;
+-        # number 0 needs none.
+-        behind, passed = np.zeros(counted.shape, int), np.ones((1, len(k)))
+-        hidden = np.flatnonzero(~clear)
+-        if len(hidden) and len(edges.low.height):
+-            over = np.stack([self._occluder._rays_clear(
++        # of each such step as well. ``sees`` tells which ways see the radar, from the skin and from these heights.
++        sees = np.zeros((len(way), 1 + len(edges.low.height)))
++        sees[:, 0] = self._occluder._rays_clear(start, toward, self._occluder.bias, cancel_check)
++        hidden = np.flatnonzero(sees[:, 0] == 0.0)
++        for number, height in enumerate(edges.low.height if len(hidden) else (), 1):
++            sees[hidden, number] = self._occluder._rays_clear(
+                 start[hidden] + 1.01 * height * face[hidden], toward[hidden], self._occluder.bias, cancel_check)
+-                for height in edges.low.height], axis=1)
+-            sets, which = np.unique(over, axis=0, return_inverse=True)
+-            clear[hidden], behind[rows[hidden], columns[hidden]] = over.any(axis=1), which.ravel() + 1
+-            passed = np.concatenate([passed, sets @ edges.low.share @ edges.rungs])
+-        counted[rows, columns] *= clear
++        sees[even] = 0.5 * (sees[even] + sees[len(rows):])
++        # ``passed`` is how much counts for each set of ways that see the radar; number 0 sees it from the skin.
++        some = np.flatnonzero(sees[:len(rows), 0] < 1.0)
++        sets, which = np.unique(sees[some], axis=0, return_inverse=True)
++        behind = np.zeros(counted.shape, int)
++        behind[rows[some], columns[some]] = which.ravel() + 1
++        passed = np.concatenate([np.ones((1, len(k))), sets[:, :1] + sets[:, 1:] @ edges.low.share @ edges.rungs])
++        counted[rows, columns] *= sees[:len(rows)].any(axis=1)
+         reach = counted > 0.0
+         counted *= edges.length
+ 

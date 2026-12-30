@@ -1,0 +1,79 @@
+diff --git a/GRIM_Backend/po/calculation/round_body.py b/GRIM_Backend/po/calculation/round_body.py
+index 65b97db24..e32eda426 100644
+--- a/GRIM_Backend/po/calculation/round_body.py
++++ b/GRIM_Backend/po/calculation/round_body.py
+@@ -21,6 +21,8 @@ _ON_THE_BODY = 1e-3
+ _LEAST_SHOWN = 0.6
+ # Triangles that the search looks at; a finer mesh is thinned out for it.
+ _MOST_TRIED = 20_000
++# How many times three triangles are tried for the axis, and how a line is fitted that is nearly right already.
++_THREES, _NEAR = 200, (0.01, 0.003, 0.003)
+ # How far apart, per body size, two solids may lie and still count as joined: the play of a shoulder
+ # in its bore, or between two flat faces.
+ _PLAY = 2e-3
+@@ -116,13 +118,16 @@ def _faces_around(axis, foot, middle, normals):
+     return np.abs(np.einsum("ij,ij->i", normals, around)) >= 0.2
+ 
+ 
+-def _fitted_axis(axis, foot, triangles, normals, area):
+-    """The line near this one that the most normals of the skin meet, as those of a round body do."""
++def _fitted_axis(axis, foot, triangles, normals, area, limits=(0.1, 0.03, 0.01, 0.003, 0.003)):
++    """The line near this one that the most normals of the skin meet, as those of a round body do.
++
++    ``limits`` are how far beside the line a normal may pass and still count, from step to step.
++    """
+     # The middles of the sides stand for a whole triangle: so it doesn't matter how a face is cut into them.
+     lever = np.cross(0.5 * (triangles + triangles[:, [1, 2, 0]]), normals[:, None])
+     summed, squared = lever.sum(axis=1), np.einsum("tci,tcj->tij", lever, lever).reshape(-1, 9)
+     corner = np.cross(triangles, normals[:, None])
+-    for limit in (0.1, 0.03, 0.01, 0.003, 0.003):
++    for limit in limits:
+         moment = np.cross(foot, axis)
+         # The distance of the axis from the nearest of the lines through each triangle, along its normal.
+         apart = (normals @ moment)[:, None] + corner @ axis
+@@ -141,6 +146,27 @@ def _fitted_axis(axis, foot, triangles, normals, area):
+     return axis, foot, float(area[met].sum() / area.sum())
+ 
+ 
++def _axes_of_three(middle, normals, area):
++    """The best lines that three triangles tell, if these belong to the same tube or cone.
++
++    The normals of a tube or a cone make one angle with its axis, and meet it. Large fins, which pull at a line
++    that is fitted to all of the skin, make no difference here.
++    """
++    some = np.random.default_rng(0).choice(len(area), (_THREES, 3), p=area / area.sum())
++    one, two, three = np.moveaxis(normals[some], 1, 0)
++    axis = np.cross(one - two, one - three)
++    length = np.linalg.norm(axis, axis=1)
++    some, axis = some[length > 0.01], axis[length > 0.01] / length[length > 0.01, None]
++    # Each normal and the axis span a plane through both. The foot lies in all three planes, and square to the axis.
++    beside = np.cross(normals[some], axis[:, None])
++    planes = np.concatenate([beside, axis[:, None]], axis=1)
++    apart = np.concatenate([np.einsum("tij,tij->ti", beside, middle[some]), np.zeros((len(some), 1))], axis=1)
++    foot = np.einsum("tij,tj->ti", np.linalg.pinv(planes, rcond=1e-6), apart)
++    met = np.array([area @ (np.abs(np.einsum("ti,ti->t", np.cross(middle - each, way), normals)) < 0.01 * np.maximum(
++        np.linalg.norm(np.cross(normals, way), axis=1), 0.05)) for way, each in zip(axis, foot)])
++    return [(axis[best], foot[best]) for best in np.argsort(-met)[:3]]
++
++
+ def _likely_axes(triangles, normals, area):
+     """The lines that may be the axis, the likeliest first."""
+     middle = triangles.mean(axis=1)
+@@ -154,6 +180,8 @@ def _likely_axes(triangles, normals, area):
+     tried.append((np.linalg.eigh(np.einsum("t,ti,tj->ij", area, normals, normals))[1][:, 0], center))
+     tried += [(axis, foot) for axis in np.eye(3) for foot in (center, np.zeros(3))]
+     found = [_fitted_axis(axis, foot, triangles, normals, area) for axis, foot in tried]
++    found += [_fitted_axis(axis, foot, triangles, normals, area, _NEAR)
++              for axis, foot in _axes_of_three(middle, normals, area)]
+     lines = {}
+     for axis, foot, met in found:
+         axis, foot = _straight(axis, foot)
+@@ -712,7 +740,7 @@ def find_round_body(triangles, skin=None, *, cancel_check=None):
+     most, looked = 0.0, np.ones(len(some), bool)
+     for _ in range(3):
+         nearer = _straight(*_fitted_axis(
+-            axis, foot, points[corner[some]], normals[some], np.where(looked, part, 0.0))[:2])
++            axis, foot, points[corner[some]], normals[some], np.where(looked, part, 0.0), _NEAR)[:2])
+         cut = next(cuts(*nearer, way), None)
+         if cut is None:
+             break

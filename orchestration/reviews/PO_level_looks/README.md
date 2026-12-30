@@ -1,0 +1,24 @@
+# PO Solver: looks that lie exactly in the plane of a wing
+
+Found on 2026-12-30 while [UPD-267](../UPD-267/README.md) was reviewed. In `main` too, and not a fault of that update. With [a patch](half_each.diff); not in GRIM yet.
+
+**At elevation 0 rounding decides which side of a level wing counts, piece by piece.** An edge counts if nothing stands between it and the radar. GRIM asks this over the nearer of the two faces beside the edge. In the plane of a wing both are equally near, and they differ by some 1e-15 radians. Where a fuselage or a pod hides the edge on one side only, some pieces of the edge then count and others don't.
+
+[`level_looks.py`](level_looks.py) compares the field at elevation 0 with the mean of the fields a thousandth of a degree above and below, for random vehicles: a tube with a nose, a wing at any height, up to three pods. Levels within 30 dB of the peak, VV and HH at 1 and 3 GHz:
+
+| | Levels | More than 1 dB off | More than 3 dB off | Most |
+| --- | --- | --- | --- | --- |
+| `main`, seed 1, 24 vehicles | 4,802 | 52 | 10 | 4.9 dB |
+| with the patch | 4,793 | 11 | 2 | 4.5 dB |
+| `main`, seed 2, 40 vehicles | 8,034 | 65 | 10 | 6.5 dB |
+| with the patch | 8,027 | 20 | 1 | 3.1 dB |
+
+So it is rare, about one level in 500 at elevation 0 that is more than 3 dB off. But it jumps with the smallest change of the drawing, and most cuts are taken at elevation 0. Compared with the same vehicle whose wing has many corners along the span, single weak levels were up to 20 dB off (number 28 of [`strips_random.py`](../UPD-267/strips_random.py)).
+
+**The patch:** where both faces are equally near, each counts half. That is the mean of a look from just above the plane and one from just below, as the solver already does for a look along a face. It covers both ways to look: from the front the two angles are the same, from behind they are 0 and 360 degrees. `test_assembly_mesh` passes with it (94 tests of `main`, 98 with UPD-267).
+
+**What stays with it:** a pod whose top lies exactly in the plane of the wing's lower face, and which sticks out behind the wing. There the ray itself runs in a face. The two levels of seed 1 are such a case.
+
+```
+python level_looks.py CHECKOUT SEED COUNT [GHZ=1,3] [show] [ONLY=NUMBER,...]
+```
