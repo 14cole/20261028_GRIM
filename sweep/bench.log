@@ -1,0 +1,32 @@
+Tue Dec 29 23:52:22 UTC 2026
+done 25 of 200
+done 50 of 200
+done 75 of 200
+done 100 of 200
+done 125 of 200
+done 150 of 200
+done 175 of 200
+done 200 of 200
+{"name": "small", "kind": "full", "solved": 35.661705064000216, "total": 53.15044869300027, "mib": 11.625290870666504, "checks": null, "fallback": false}
+grid (721, 1, 200, 2)
+Tue Dec 29 23:53:16 UTC 2026
+done 25 of 51
+done 50 of 51
+{"name": "small", "kind": "trial", "solved": 13.284018948000266, "total": 17.736214604999986, "mib": 3.883251190185547, "checks": [1.2303381626166155e-09, 1.4630225680064048e-10], "fallback": false}
+grid (721, 1, 200, 2)
+Tue Dec 29 23:53:36 UTC 2026
+done 25 of 200
+done 50 of 200
+done 75 of 200
+done 100 of 200
+done 125 of 200
+done 150 of 200
+done 175 of 200
+done 200 of 200
+{"name": "large", "kind": "full", "solved": 298.6999349509997, "total": 316.533654416, "mib": 12.264281272888184, "checks": null, "fallback": false}
+grid (721, 1, 200, 2)
+Tue Dec 29 23:58:55 UTC 2026
+done 25 of 51
+done 50 of 51
+{"name": "large", "kind": "trial", "solved": 85.1332059919996, "total": 88.50176441199983, "mib": 4.3983049392700195, "checks": [0.00016872067836125483, 1.942497724723794e-05], "fallback": false}
+grid (721, 1, 200, 2)

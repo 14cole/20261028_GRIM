@@ -1,0 +1,6 @@
+{"name": "small", "kind": "pilot", "solved": 6.350615810000363, "total": 7.069283959000131, "mib": 0.170257568359375, "checks": null, "fallback": false}
+grid (721, 1, 3, 2)
+relative to smooth cylinder, all angles [2.44333623e-04 9.42431564e-05]
+{"name": "large", "kind": "pilot", "solved": 11.399021394000101, "total": 11.596367425000153, "mib": 0.1786365509033203, "checks": null, "fallback": false}
+grid (721, 1, 3, 2)
+relative to smooth cylinder, all angles [7.52654580e-06 6.01627858e-05]
