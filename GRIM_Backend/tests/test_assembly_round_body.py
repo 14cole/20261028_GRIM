@@ -273,6 +273,26 @@ class Finding(unittest.TestCase):
                 away, _ = round_body._nearest_piece(body.outline, OUTLINE)
                 self.assertLess(away.max(), 3e-4)
 
+    def test_the_axis_of_a_turned_mesh(self):
+        """It is exact, however the flat faces are cut into triangles, and also with fins of one solid with it."""
+        def cylinder(radius, height, sides):
+            return round_mesh([[0.0, height], [radius, height], [radius, 0.0], [0.0, 0.0]], sides)
+
+        rows = [*OUTLINE[:13].tolist(), [0.05, -0.05], [0.05, -0.19], [0.05, -0.2], [0.0, -0.2]]
+        shapes = [("short", cylinder(0.05, 0.12, 16)), ("shorter", cylinder(0.05, 0.09, 16)),
+                  ("longer", cylinder(0.05, 0.15, 24)), ("three fins", grown(rows, 48, 13, 16, 0.06)),
+                  ("one fin", grown(rows, 24, 13, 24, 0.06))]
+        for number, (name, mesh) in enumerate(4 * shapes):
+            turned = Rotation.random(random_state=number).as_matrix()
+            moved = np.array([0.1, -0.2, 0.05]) * (number % 3)
+            with self.subTest(name, number=number):
+                # As in an STL file, in single precision.
+                body = find_round_body((mesh @ turned.T + moved).astype(np.float32).astype(float))
+                self.assertIsNotNone(body)
+                self.assertLess(np.linalg.norm(np.cross(body.axis, turned[:, 2])), 2e-5)
+                self.assertLess(np.linalg.norm(np.cross(moved - body.foot, body.axis)), 2e-6)
+                self.assertAlmostEqual(body.outline[:, 0].max(), 0.05, delta=2e-6)
+
     def test_other_shapes_have_none(self):
         rng = np.random.default_rng(3)
         ribbon = round_mesh(OUTLINE, 48) * [1.6, 1.0, 1.0]
