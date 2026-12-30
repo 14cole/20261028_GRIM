@@ -1,6 +1,6 @@
 # PO Solver: any bodies, drawn as one solid or as several
 
-Not a submission, but a check of `main` (`b0a1b1e3`, and UPD-263 on top of it) for a whole class of faults: PO alone should
+Not a submission, but a check of `main` (`b0a1b1e3`, later with UPD-263 and UPD-265 on top of it) for a whole class of faults: PO alone should
 return the same for a vehicle drawn as several solids that touch or go into each other as for their exact union drawn as one.
 The union comes from a library that isn't part of GRIM.
 
@@ -43,7 +43,7 @@ give long edges more corners, such as one every tenth of the span. A body whose 
 
 ## A remedy, tried
 
-[long_edges.diff](long_edges.diff), against UPD-263's commit `1790bfb6`: a side longer than 1/80 of the body is cut into pieces for this rule, and each piece is judged by what
+[long_edges.diff](long_edges.diff), against UPD-263's commit `1790bfb6` (it fits UPD-265's `153e3a44` too): a side longer than 1/80 of the body is cut into pieces for this rule, and each piece is judged by what
 stands beside *it*. The mesh, the number of edges that GRIM shows and the edges of fine meshes stay as they are.
 
 - A long side of a cone has one radius, that of its middle. Pieces nearer the tip must not be taken for small roundings. So a piece counts no
@@ -59,7 +59,8 @@ stands beside *it*. The mesh, the number of edges that GRIM shows and the edges 
 | The three vehicles | 27 of 850, 73 of 807 and 26 of 841 levels over 3 dB | 0 of 845, 0 of 802 and 1 of 833 |
 | Nose cone, tube and boat tail in strips over their whole length, a post on one strip ([post_on_strips.py](post_on_strips.py)) | no side of a strip counts | the same; at most 1.7 dB from the two solids |
 | Bodies without such edges, in long strips and in rows ([no_edge.py](no_edge.py)) | | the same shares on all 12 meshes |
-| The 12 tests of the class `SmallRoundings` | pass | pass |
+| 160 random vehicles (`any_solids.py`, seed 2), levels over 3 dB apart, one solid and several | 57 of 113,400 | 24 of 113,400, with the correction of UPD-265 as well |
+| The 92 tests in `test_assembly_mesh.py`, the 12 of the class `SmallRoundings` among them | pass | pass |
 | Time to find the edges, tube of 3 m with 360 sides in one row, 0.1 / 0.3 / 1 / 3 GHz ([long_time.py](long_time.py)) | 0.60 / 0.52 / 0.52 / 0.4 s | 1.15 / 0.77 / 0.74 / 0.4 s, once per run |
 
 ## Start
