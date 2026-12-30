@@ -1008,8 +1008,15 @@ coating medium, including corresponding cross-surface terms. In the direct
 single-coating notation, the core row is
 `[Tco + etaL*R*Pco, -eta0*Pco + eta0/etaL*R*Tco, -Tcc - etaL*Kcc]`,
 where `R` rotates tangential test rows and `Kcc` includes the MFIE jump.
-The full multilayer path uses the same core equation. Partial core surfaces
-meeting material junctions retain their existing junction formulation.
+The full multilayer path uses the same core equation. On a core that is coated
+in part, the bare metal has the combined equation too, in air and with the
+currents of the coatings next to it. The rows of the four nodes next to a
+coating stay electric: at the coating's end the rotated test function would need
+the edge term of a half basis, and close to it the magnetic field is the less
+accurate one. Without the combined equation, a plate 0.2 wavelengths thick and
+coated on top was off by half a percent of its field at one radius and right at
+another 0.01 wavelengths away, because the hollow inside resonates. The covered
+part of the metal and bare metal with an impedance keep the electric equation.
 
 A partly coated body may have any arrangement of coatings: one on another, separate areas of one
 material, a filled ring, or an air pocket under a coating. The map of the drawing's regions
