@@ -27,7 +27,7 @@ The nominal level is band 6, end mesh 16, ±40. The seven levels in the screen a
 |End mesh 12 to 16|68|96|1.401 / 12.611|0.025|
 |Mode cap 32 to 40|288|0|0.020 / 0.255|<0.001|
 
-The broadside range peaks at 0.1783 dB. Oblique ranges run from 0.854 to 20.257 dB with median 7.251. Keeping both caps on all six runs or omitting band 5 produces the same pass count. Changes in fin panel diagonals can also change the interpolated surface on warped panels. The strong reversal effect warrants separate wall and fin tests. Holding the seams fixed leaves a 12.7 mm axial interval on either side of the roots, about 0.42 wavelengths, even when increasing the band number.
+The broadside range peaks at 0.1783 dB. Oblique ranges run from 0.854 to 20.257 dB with median 7.251. Keeping both caps on all six runs or omitting band 5 produces the same pass count. Changes in fin panel diagonals can also change the interpolated surface on warped panels. [Reversing the wall and fins separately](diagonals) produced 76 and 160 shifts above 3 dB, respectively. Holding the seams fixed leaves a 12.7 mm axial interval on either side of the roots, about 0.42 wavelengths, even when increasing the band number.
 
 Residuals below 2 × 10⁻¹⁴ coexist with a nominal end condition estimate of 8.52 × 10⁷ and a reduced matrix estimate of 8.30 × 10⁵. Accurate solution of the discrete system gives no guarantee of mesh convergence. The nominal and band 7 solves took 274.11 and 399.23 CPU seconds with process peaks of 2,788 and 3,483 MiB. The finer integration cost 89.06 additional CPU seconds and about 0.36 MiB over nominal. All six ran for 1,695.94 CPU seconds in total on single-threaded Linux workers. Elapsed times in the table overlap under shared load.
 
