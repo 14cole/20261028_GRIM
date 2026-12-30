@@ -1,0 +1,10 @@
+method,test,n,over3,gained,lost,max_abs_dB
+planar,flip,144,0,15,0,0.0
+planar,shuffle,144,0,0,0,0.0
+planar,turn,144,12,8,5,11.376149800671996
+pose,flip,144,14,8,7,9.60535147696514
+pose,shuffle,144,5,0,5,4.127249763800407
+pose,turn,144,0,15,0,7.815970093361102e-14
+stock,flip,144,15,0,0,20.41322827764389
+stock,shuffle,144,0,0,0,3.3155528633699305e-07
+stock,turn,144,15,0,0,25.255844242882816
