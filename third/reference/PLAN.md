@@ -11,3 +11,9 @@ Cases: outer radius 0.02, 0.05, 0.10, 0.15, 0.25, 0.5, 1, 1.5, 2, 4 wavelengths,
 ## Weak plug in a uniform coating
 
 For a circular cylinder of infinitesimal contrast embedded in a uniform grounded slab, evaluate the derivative of the scattered amplitude by reciprocity with the two background fields. Evaluate the lateral aperture analytically and integrate in depth. Compare with numerical quadrature and with the laterally uniform slab's reflection derivative at normal incidence and at least an oblique check. Use a lossless thin layer, a low-loss layer, and a lossy magnetic layer. Check doubling quadrature within 0.01 dB and 0.1% local complex. The reference holds for the derivative at zero contrast only. The parent must vary contrast and show convergence before a comparison against nonzero contrast can support a claim. Widths, heights and look lists in the parent plan take precedence.
+
+## Additional check on the guided-wave hypothesis
+
+Before testing the plug implementation, add a TM dispersion check on (ε, μ) = (8−0.05i, 1) and (3−0.03i, 1). Pick a lossless thickness such that the lowest TM wave has effective index 1.5. Repeat with loss included and solve the complex dispersion equation. Cross-check the boundary determinant with direct numerical integration of the vertical fields. Require agreement to 1e−7 relative or lower. This identifies candidate thicknesses and phases for the plate stress test. It cannot quantify extraction error on its own.
+
+Plug controls use radius 0.12 wavelength, slab thickness 0.02 wavelength with (ε, μ) = (3−0.03i, 1) and Δε = 0.003 or half. Add low-loss, high-index and magnetic variants. Rerun the z integral with twice as many nodes, and check a small cap against the static mirror limit. The slot tests require the outer surface at zero as phase origin.
