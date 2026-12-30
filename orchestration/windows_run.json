@@ -1,37 +1,42 @@
 {
   "suite": {
-    "include": [
-      {
-        "version": "UPD-263,UPD-264",
-        "part": "tests",
-        "only": "1/3"
-      },
-      {
-        "version": "UPD-263,UPD-264",
-        "part": "tests",
-        "only": "2/3"
-      },
-      {
-        "version": "UPD-263,UPD-264",
-        "part": "tests",
-        "only": "3/3"
-      },
-      {
-        "version": "UPD-263,UPD-264",
-        "part": "probes"
-      }
-    ]
+    "include": []
   },
   "ghost": {
     "version": []
   },
   "random": {
-    "version": [
-      "UPD-263,UPD-264"
-    ],
-    "seed": [
-      6732
-    ]
+    "version": [],
+    "seed": []
   },
-  "scripts": []
+  "scripts": [
+    {
+      "version": "UPD-263,UPD-264",
+      "script": "UPD-264/on_windows/half.py"
+    },
+    {
+      "version": "UPD-263,UPD-264",
+      "script": "UPD-264/on_windows/coated.py"
+    },
+    {
+      "version": "UPD-263,UPD-264",
+      "script": "UPD-264/on_windows/weak.py"
+    },
+    {
+      "version": "UPD-263,UPD-264",
+      "script": "UPD-264/on_windows/regions.py"
+    },
+    {
+      "version": "UPD-263,UPD-264",
+      "script": "UPD-264/on_windows/other_frequencies.py"
+    },
+    {
+      "version": "UPD-263,UPD-264",
+      "script": "UPD-264/on_windows/on_a_body.py"
+    },
+    {
+      "version": "main",
+      "script": "UPD-264/on_windows/regions.py"
+    }
+  ]
 }
