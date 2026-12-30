@@ -83,6 +83,19 @@ All three points, with the sentence on narrow seams below, are corrected in [UPD
 
 **When it matters.** In [80 random panels](scripts/seams_random.py) up to 13 wavelengths wide, with filled seams 0.1 to 1.5 mm wide and 0.5 to 6 mm deep at 2 to 10 GHz, VV was never more than 1.6 dB off. HH was more than 3 dB off only where the seam's return lies 100 dB or more below the panel's. So usual seams are right. It is a limit, and GHOST's guide names it since UPD-243. Codex's remedy, the same outer mesh for both solutions, was right in all of its 34 cases and saved 7% of the time (Codex). That would be something new, for the owner to decide.
 
+## GHOST, third round, on UPD-264 and on narrow gaps (December 30)
+
+Four comments. Items 1 to 3 are about [UPD-264](../../../reviews/UPD-264/README.md), item 4 about gaps in 2-D.
+
+| | Finding | Repeated here | What happens |
+|---|---|---|---|
+| [Item 1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230827475) | "Fastener in a flat skin" agrees with Codex's own infinite-plane solutions: a dome of 0.15 wavelengths within 0.53 dB in VV and 1.52 dB in HH, a metal core in resin within 0.55 and 1.07 dB | It fits my own 13 checks at 10 GHz with other references: within 1.3 dB in VV and 2.1 dB in HH up to 80 degrees off the normal, most of them within 0.6 dB | Nothing |
+| Item 1, second part | In a skin whose only layer has eps x mu = 1, VV exactly along the skin comes out as nothing instead of a number | Confirmed: the formula divides 0 by 0 there. While I checked it I found that light coatings are off at other looks too | Both go back to the GHOST session with a remedy |
+| Item 1, third part | The four plates can't see a wave that the coating guides with an index of 1.5, because their radii differ by a third of a wavelength | Only in signals made up for it. In four real coatings that guide a wave of index 1.25 or 1.5 the plates don't fit each other and GHOST refuses. With that limit lifted, VV is up to 33 dB off, so the refusal is right | Nothing |
+| [Item 2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230455751) | The mesh check solves only the smallest plate a second time. An error planted on a larger plate can pass, up to 5.4 dB | No real run failed, neither Codex's nor mine | Nothing: four finer plates would take about twice as long |
+| [Item 3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230642858) | The angle by which each material's equations are turned jumps where two materials have the same eps x mu. In a very weak example of two coats, on a coarse mesh, one look moves by 19.9 dB | The mesh check refuses both of Codex's cases | Nothing |
+| [Item 4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8230557582) | The mesh without the gap has no corners where the gap's corners are, so that the difference of the two runs holds a little of the panel's own error | [`two_points.py`](../../../reviews/UPD-252/two_points.py), a gap 0.1 mm wide and 4 mm deep in a panel of 620 mm, 2.95 GHz: HH up to 4.2 dB off, with the gap's two corner points in the drawing without it 2.6 dB. Five other gaps: at most 0.5 dB either way, and VV never more than 0.01 dB | A sentence for the guides: keep the gap's two corner points in the drawing without the gap |
+
 ## Looked at, no fault or a known limit
 
 **GHOST**
