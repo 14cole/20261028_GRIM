@@ -12,12 +12,14 @@ Found on 2026-12-30 while [UPD-267](../UPD-267/README.md) was reviewed. In `main
 | with the patch | 4,793 | 11 | 2 | 4.5 dB |
 | `main`, seed 2, 40 vehicles | 8,034 | 65 | 10 | 6.5 dB |
 | with the patch | 8,027 | 20 | 1 | 3.1 dB |
+| `main`, seed 3, 40 vehicles | 7,801 | 40 | 2 | 11.3 dB |
+| with the patch | 7,795 | 15 | 2 | 11.3 dB |
 
-So it is rare, about one level in 500 at elevation 0 that is more than 3 dB off. But it jumps with the smallest change of the drawing, and most cuts are taken at elevation 0. Compared with the same vehicle whose wing has many corners along the span, single weak levels were up to 20 dB off (number 28 of [`strips_random.py`](../UPD-267/strips_random.py)).
+So it is rare: 22 of 20,637 levels at elevation 0 are more than 3 dB off, with the patch 5. But it jumps with the smallest change of the drawing, and most cuts are taken at elevation 0. Compared with the same vehicle whose wing has many corners along the span, single weak levels were up to 20 dB off (number 28 of [`strips_random.py`](../UPD-267/strips_random.py)).
 
 **The patch:** where both faces are equally near, each counts half. That is the mean of a look from just above the plane and one from just below, as the solver already does for a look along a face. It covers both ways to look: from the front the two angles are the same, from behind they are 0 and 360 degrees. `test_assembly_mesh` passes with it (94 tests of `main`, 98 with UPD-267).
 
-**What stays with it:** a pod whose top lies exactly in the plane of the wing's lower face, and which sticks out behind the wing. There the ray itself runs in a face. The two levels of seed 1 are such a case.
+**What stays with it:** a pod whose top lies exactly in the plane of the wing's lower face, and which sticks out behind the wing. There the ray itself runs in a face. The two levels of seed 1 are such a case, and so are the two of seed 3.
 
 ```
 python level_looks.py CHECKOUT SEED COUNT [GHZ=1,3] [show] [ONLY=NUMBER,...]
