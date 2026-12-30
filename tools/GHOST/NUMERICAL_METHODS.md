@@ -1065,15 +1065,16 @@ out on its way. Straight on, V and H are the same look, and both get their mean.
 **Guided waves.** A thick coating with little loss guides a wave along the skin. It comes back from the plates' edges
 with a phase of its own, and none of the terms above stands for it. GHOST therefore also looks at what the fit leaves
 over, at seven angles from 15 to 75 degrees, in units of the assumed 3 percent of the response. It stops with a message if
-that is more than 0.7 plus 0.3 per wavelength that the fastener reaches from the middle of the skin. For a metal rivet at 10 GHz, solved on these plates and on four others from 3.17 wavelengths on:
+that is more than 0.7 plus 0.3 per wavelength that the fastener reaches from the middle of the skin. For a metal rivet
+head 0.3 in wide and 0.08 in high at 10 GHz, solved on these plates and on four others from 3.17 wavelengths on:
 
 | Coating | Left over | Largest change from one set of plates to the other |
 |---|---|---|
-| `eps_r = 3 - 0.03j`, 0.02 in | 0.18 | 0.3 dB |
-| the same, 0.04 in | 0.39 | 0.8 dB |
-| `eps_r = 8 - 0.5j`, 0.04 in | 0.60 | 1.5 dB |
-| `eps_r = 3 - 0.03j`, 0.06 in | 0.93 | 3.9 dB, refused |
-| `eps_r = 3 - 0.3j`, 0.1 in | 3.2 | 14 dB, refused |
+| `eps_r = 3 - 0.03j`, 0.02 in | 0.13 | 0.2 dB |
+| the same, 0.04 in | 0.29 | 0.6 dB |
+| the same, 0.06 in | 0.63 | 1.6 dB |
+| `eps_r = 8 - 0.5j`, 0.04 in | 0.53 | 1.0 dB |
+| `eps_r = 3 - 0.3j`, 0.1 in | 1.3 | 8.5 dB, refused |
 
 Large parts on bare metal leave more, although they are right: a half sphere of 0.2, 1.5 and 4 wavelengths radius
 0.14, 0.62 and 1.2, all within 2 dB of the exact answer except for one deep null, and a post 2 wavelengths high 0.9.
@@ -1094,6 +1095,18 @@ wavelengths long. A coated fastener can return
 less than a hundredth of what its plate returns. Without the small panels at the corners the plate's own error
 was a third of such a response. Most of that error cancels, as it is the same on both plates. For this the solver
 also weighs the equations of both plates by all materials of the drawing, although only one of them holds the fastener's.
+
+Light coatings and narrow gaps are the hardest cases. At 10 GHz, up to 80 degrees from straight on, the gaps up to 85:
+
+| Fastener | Largest difference, VV | HH |
+|---|---|---|
+| Metal half sphere, 0.05 wavelengths, under 1.8 mm of foam (`eps_r = 1.05`), against the exact bare one | 0.5 dB | 0.2 dB |
+| Plug with 5 percent more `eps_r` in 1 mm of absorber under the same foam, against the exact one without foam | 1.3 dB | 0.7 dB |
+| Ring gap 0.012 in wide and 0.06 in deep, full of `eps_r = 1`, against the empty gap | 0.3 dB | 0.1 dB |
+| The same, 0.003 in wide and 0.03 in deep | 0.6 dB, 3 dB in a null 42 dB deep | 0.1 dB |
+
+A gap that is full of a real material is refused at low frequencies: 0.012 in wide at 3 GHz, 0.003 in wide at 5 GHz. Draw
+it empty then. At 10 GHz a resin with `eps_r = 3` changes the levels of these two gaps by up to 1 dB, but for the null.
 
 With the finer mesh of the usual check, only the smallest plate is solved again. Its change is added to
 all four differences, and the usual limits apply to the fastener's own response.
