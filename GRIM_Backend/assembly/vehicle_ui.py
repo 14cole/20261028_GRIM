@@ -270,7 +270,7 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
         from GRIM_Backend.ui.no_wheel import NoWheelComboBox
 
         from .part_dialogs import (
-            BARE_METAL_HINT, BARE_METAL_TEXT, COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT,
+            COPIES_HINT, CSV_FILTER, FLIP_HINT, FLIP_TEXT, SLANT_HINT, SLANT_TEXT,
         )
         from .line_table import LineTable
         from .mirror_choice import MirrorChoice
@@ -289,15 +289,15 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
             file_filter="GRIM response (*.grim);;All files (*)", allow_loaded_dataset=True, parent=host)
         response.setToolTip("What this part adds: the solution with it less the one without it.")
         response.editing_finished.connect(lambda: self._part_response_chosen(kind))
-        stand_up = bare_metal = model = None
+        stand_up = slant = model = None
         advanced = {}
         if kind == "line":
             form.addRow("Points CSV:", points)
             form.addRow("2-D response:", response)
-            bare_metal = QCheckBox(BARE_METAL_TEXT, host)
-            bare_metal.setToolTip(BARE_METAL_HINT)
-            bare_metal.toggled.connect(lambda on: self._change_part_settings(kind, slant_correction=on))
-            form.addRow("", bare_metal)
+            slant = QCheckBox(SLANT_TEXT, host)
+            slant.setToolTip(SLANT_HINT)
+            slant.toggled.connect(lambda on: self._change_part_settings(kind, slant_correction=on))
+            form.addRow("", slant)
         else:
             form.addRow("3-D response:", response)
             stand_up = StandUpChoice(host)
@@ -358,7 +358,7 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
             "form": host, "csv": points, "response": response, "placement": placement,
             "single": single, "notice": notice, "fix": fix, "mirror": mirror, "flip": flip, "lines": lines,
             "model": model, "info": info, "unread": unread, "stand_up": stand_up,
-            "bare_metal": bare_metal, "advanced": advanced,
+            "slant": slant, "advanced": advanced,
         }
 
     def _build_line_advanced(self, form, host):
@@ -697,14 +697,14 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
             controls["stand_up"].setEnabled(unlocked)
         else:
             shown = {**LINE_RESPONSE_DEFAULTS, **settings}
-            for control in (controls["bare_metal"], *controls["advanced"].values()):
+            for control in (controls["slant"], *controls["advanced"].values()):
                 control.blockSignals(True)
                 control.setEnabled(unlocked)
-            controls["bare_metal"].setChecked(shown["slant_correction"])
+            controls["slant"].setChecked(shown["slant_correction"])
             for key, box in controls["advanced"].items():
                 if box.value() != round(shown[key], box.decimals()):
                     box.setValue(shown[key])
-            for control in (controls["bare_metal"], *controls["advanced"].values()):
+            for control in (controls["slant"], *controls["advanced"].values()):
                 control.blockSignals(False)
 
     def _list_lines(self, table, name, settings, offsets):
