@@ -1,0 +1,31 @@
+# UPD-257: a frequency gives the same alone as in a run with others
+
+PO Solver session, commit `1c7f5215`, on top of [UPD-256](../UPD-256/README.md). Reviewed on 2026-12-30. The fault is F5 of [Codex's extended PO Solver review](../../cross_review/results/po_codex/README.md).
+
+**Result: right.** Until now the highest frequency of a run decided how finely the bounced rays were split, for all of its frequencies. So a level could change when a higher frequency was added. Now each ray and each of its parts count only for the frequencies that need them.
+
+## Checked
+
+| What | Result |
+| --- | --- |
+| The change, read completely, twice | no fault found |
+| The example rocket at 1, 3 and 5 GHz, alone and together with 10 GHz ([`one_or_many.py`](../../cross_review/results/po_codex/scripts/one_or_many.py)), bare and with a coated nose | 0 of 160 levels differ at each frequency |
+| [`alone_or_together.py`](alone_or_together.py): 61 random bodies with up to 2, 3, 6 or all bounces, two to five frequencies in any order, some twice, bare or coated, one or two workers | 1 differs, by at most 0.01 dB. With the version before, both bodies tried differ, by up to 0.6 dB |
+| The same without bounces, 91 bodies | 2 differ, by at most 0.01 dB |
+| `alone_or_together.py same`: one frequency alone, before and now, 89 bodies | the same numbers to the last digit |
+| What a run tells about rays that go on after the last bounce | right on all of them |
+
+**The 0.01 dB that are left** come from the edges at joints between solids, not from the bounces. With a lower frequency in the run the search for the other solid goes farther and can find a nearer partner. The cause is passed on to the PO Solver session.
+
+## The price: bodies with long hollow pipes take longer
+
+CPU time of one run on one core ([`run_time.py`](run_time.py)), 72 looks, all bounces, before and now:
+
+| Body | 1 frequency | 4 | 12 or 21 |
+| --- | --- | --- | --- |
+| Example rocket | the same | 2% longer | 3% |
+| Rocket with four airfoil fins | the same | 2% | 3% |
+| Rocket with a round pipe five diameters deep in its rear | 31 s, the same | 33 to 43 s | 34 to 55 s |
+| Hollow pipe ten diameters long | 32 s, the same | 35 to 56 s, coated 45 to 73 s | |
+
+Before, all frequencies shared the finest rays. Now the lower ones follow coarser rays of their own through up to 50 bounces. [UPD-258](../UPD-258/README.md) takes part of this back.

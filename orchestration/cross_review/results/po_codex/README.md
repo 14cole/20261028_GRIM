@@ -108,7 +108,7 @@ I checked it with a calculation of my own, not part of GRIM: the double reflecti
 | F7 | Exactly 0 ohm; one impedance for all angles; coarse impedance tables | The first is corrected in UPD-240, the second a limit of the input. GRIM reads a coating's file in straight lines between its rows: up to 0.05 dB off for rows 0.1 GHz apart, 0.3 dB for 0.25 GHz, 1.3 dB for 0.5 GHz, 4.9 dB for 1 GHz ([`knots.py`](scripts/knots.py)). A sentence for the guide |
 | F2, F4, F8 | Its reference solver, faster full-wave runs, a script to compare | Nothing for GRIM |
 
-What Codex found later stands on [the page of its second round](../codex_second_round/README.md). Its fourth PO review came after that:
+What Codex found later stands on [the page of its second round](../codex_second_round/README.md). Its fourth and fifth PO reviews came after that:
 
 ## The fourth review, R1 to R7 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207474637), on c7edff98)
 
@@ -117,6 +117,20 @@ What Codex found later stands on [the page of its second round](../codex_second_
 | [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207235178), [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207317272) | Touching solids: a further frequency in the run changes which joints count as edges, and how finely an edge is cut. Single looks of its test bodies move by up to 6.3 dB | Confirmed with its two remedies and with my own bodies ([`several_in_one.py`](../../../reviews/UPD-235/several_in_one.py)): 21 of 153 changed. The session corrected both in its own way (5adcd264): now 0 of 74 |
 | [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8207160368) | A step just below or just above a tenth of a wavelength: 1 micrometer more moves the return by up to 12 dB, and full wave by nothing | A limit of the rule, in one solid too. A soft limit takes the jump away but brings no more looks within 3 dB. Not repeated |
 | R2, R4, R6, R7 | Its own solver that couples GHOST's round body with thin fins agrees with full wave within 0.5 dB on bodies 40 to 60 mm long at 3 and 5 GHz | An experiment outside GRIM, nothing to take over now |
+
+## The fifth review, R1 to R8 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8210048264), on c7edff98)
+
+Two faults, both confirmed on `main` with [`slot_and_lip.py`](scripts/slot_and_lip.py). They are passed on to the PO Solver session, which has [judged the other findings](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8211179756) in the same way as I do.
+
+| | Finding | Judgment |
+|---|---|---|
+| [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209877609) | A ray that gets through a slot at one height counts as free at every greater height, so another frequency in the run changes the result | **A fault.** With a 2 mm slot 30 of 144 levels differ at 3.4 GHz, one by 7.2 dB, 60 dB below the peak. With each height looked at by itself, none. That is the remedy |
+| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209750764) | A layer thinner than the gaps between the places where GRIM looks for the other solid isn't found, and neither is a step just below the limit | **A fault.** A rim 7.4 mm above a layer 1 mm thick, at 2.8 GHz: it counts as an edge over all of its 130 mm, and not at all if the same body is one solid. 5 of 144 levels are more than 3 dB apart, half of them more than 0.8 dB. Remedy: a ray along the face, which finds the first skin exactly |
+| [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209775714) | A step 1 micrometer higher moves the return by 15 dB, and full wave by nothing | The price of a rule with a limit, as in R3 of the fourth review |
+| [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209826400) | On small bodies with fins, "Solve the round body with GHOST" brings 333 levels within 3 dB and takes 366 out | A limit of PO. About half of the looks miss 3 dB on such bodies |
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209804463), [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209940423), [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209835058), [R8](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8209994989) | Its own solver for thin fins on GHOST's round body | An experiment outside GRIM, nothing to take over now |
+
+**A third, tiny one, found while I checked UPD-257:** the partner of an edge across a step is the nearest one that the search has found. With a lower frequency in the run the search goes farther and can find a nearer one. At most 0.01 dB. It goes with the two faults.
 
 ## Start
 

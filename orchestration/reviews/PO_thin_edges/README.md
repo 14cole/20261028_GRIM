@@ -107,7 +107,9 @@ Nothing of this is in GRIM. PO takes the lit skin as if the wing were thick, and
 
 At 3 GHz the trial is still 4 to 6 dB too high near the plane of these plates, where the exact level is mostly below -37 dBsm.
 
-**Open:** swept wings, fins on a body, how to find the thin parts and the front edge for each look in a mesh, and the time it takes. A simpler form, a [factor on the rear edge alone](../../cross_review/results/fourth_round/scripts/po/grazing.py), takes only 5 to 8 dB off the false return of thin wings and brings hardly any look within 3 dB.
+**Tried on whole rockets on 2026-12-30, and not to be built.** The PO Solver session put it on the fins of [nine finned rockets](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8212513841), 16 cases at 1.5 and 3 GHz and elevations of 0 to 30 degrees, with the fins given by hand, which is the best case. The reference is a full-wave solver of its own that is not part of GRIM. Looks within 3 dB go from 47 to 48% in VV and from 42 to 44% in HH, and with "Solve the round body with GHOST" from 49 to 50% and from 46 to 48%. On three fins alone it helps in their plane (12 to 67% in VV), but no longer from 10 degrees above it (22 to 29%, at 20 degrees 23 to 21%). Short fins are off with the field in their plane as well, and the trial leaves that as it is. I agree with the session: it isn't worth building.
+
+**What stayed open here before that:** swept wings, fins on a body, how to find the thin parts and the front edge for each look in a mesh, and the time it takes. A simpler form, a [factor on the rear edge alone](../../cross_review/results/fourth_round/scripts/po/grazing.py), takes only 5 to 8 dB off the false return of thin wings and brings hardly any look within 3 dB.
 
 ## What to do until then
 
