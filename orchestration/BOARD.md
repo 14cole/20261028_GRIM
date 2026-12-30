@@ -41,7 +41,7 @@ What you will notice:
 
 Earlier changes, all in the version that was checked on the owner's PC on 2026-12-29: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-30 16:05 UTC.
+Last updated 2026-12-30 16:16 UTC.
 
 ## Submissions
 
@@ -169,7 +169,7 @@ None.
 |---|---|---|---|
 | FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | All its updates are in `main`, the last ones UPD-252 and 254. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`, the last one UPD-260. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | All its updates are in `main`, the last ones UPD-261 and 262. |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Its updates up to UPD-262 are in `main`. In work: the edges at joints between solids (the known faults above). After that: round bodies that the check box refuses ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-216/README.md)). |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | All its updates are in `main`, the last ones UPD-253 and 254. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`, the last one UPD-255. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates are in `main`, the last one UPD-259. |
