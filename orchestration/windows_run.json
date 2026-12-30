@@ -11,16 +11,16 @@
   },
   "scripts": [
     {
-      "version": "UPD-264",
-      "script": "UPD-264/on_windows/guided.py"
+      "version": "UPD-264,UPD-266",
+      "script": "UPD-266/on_windows/round_bodies.py"
     },
     {
-      "version": "UPD-264",
-      "script": "UPD-264/on_windows/guided_2.py"
+      "version": "UPD-264,UPD-266",
+      "script": "UPD-266/on_windows/round_levels.py"
     },
     {
-      "version": "UPD-264",
-      "script": "UPD-264/on_windows/air.py"
+      "version": "UPD-264,UPD-266",
+      "script": "UPD-266/on_windows/several_solids.py"
     }
   ]
 }
