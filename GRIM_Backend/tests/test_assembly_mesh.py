@@ -599,7 +599,6 @@ class Joints(unittest.TestCase):
 
     def test_solids_that_touch_all_around(self):
         """A ray through two faces in the same place may meet the one of the next solid first."""
-        line = [*self.NOSE, (0.1, 0.8), (0.1, 0.6), (0.1, 0.0)]
         for name, high, low, flush in (("low ring", 0.002, 0.1, False), ("at a step down", 0.004, 0.094, False),
                                        ("thin layer at the rear", 0.0003, 0.1, True),
                                        ("layer at the rear", 0.0006, 0.1, True)):
