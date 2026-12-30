@@ -30,6 +30,7 @@ from ghost_backend.assembly import fields
 from ghost_backend.assembly.line_expansion import C0
 from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
 from ghost_backend.runs.inputs import load_geometry_snapshot
+from ghost_backend.twod.assembly.native import phase as native_phase
 
 
 def slab(x0, x1, chord, thick, sweep=0.0):
@@ -150,6 +151,55 @@ class EstimateFields(unittest.TestCase):
                 corner[:, 2:] - corner[:, :1]) * v
             np.testing.assert_allclose(mesh_estimate._phase_integral(*corner.T),
                                        np.exp(1j * phase).mean(axis=1), atol=3e-4)
+
+    @unittest.skipUnless(native_phase.available(), "the phase library is for 64-bit Windows and Linux")
+    def test_phase_sums_in_the_library_equal_those_in_numpy(self):
+        rng, count = np.random.default_rng(5), 1000
+        corners = rng.uniform(-2.0, 2.0, (3, count))
+        corners[1:] = corners[0] + rng.normal(size=(2, count)) * 10.0 ** rng.uniform(-8.0, 0.0, count)
+        # Around the limit below which a series takes over, equal phases, and very large ones.
+        corners[1:, :100] = corners[0, :100] + 1e-5 * rng.uniform(-1.02, 1.02, (2, 100))
+        corners[1, 100:120], corners[2, 120:140] = corners[0, 100:120], corners[0, 120:140]
+        corners[1, 140:160], corners[:, 160:180] = corners[2, 140:160], corners[0, 160:180]
+        corners[:, 180:190] *= 1e6
+        k = np.array([100.0, 0.0, 700.0, 30.0])
+        order = np.argsort(k)
+        first = rng.integers(0, 4, count)
+        last = np.minimum(first + rng.integers(0, 4, count), 4)
+        weight = rng.normal(size=(count, 4, 2, 2)) + 1j * rng.normal(size=(count, 4, 2, 2))
+        for used in (slice(None), slice(180), slice(100, 101), slice(0)):
+            for own in (weight, weight[:, :1], weight[:, :1, 0, 0].real):
+                for some in ((), (order, first[used], last[used])):
+                    given = (corners[:, used], k, own[used], None, *some)
+                    found = mesh_estimate._phase_sums(*given)
+                    with mock.patch.object(native_phase, "ENABLED", False):
+                        wanted = mesh_estimate._phase_sums(*given)
+                    self.assertEqual(found.shape, (4, *own.shape[2:]))
+                    np.testing.assert_allclose(found, wanted, rtol=0.0, atol=1e-12 * count)
+        # A few triangles at a time between two looks for a cancellation.
+        with mock.patch.object(native_phase, "_AT_ONCE", 1500):
+            np.testing.assert_array_equal(native_phase.sums(corners, k, weight), native_phase.sums(
+                corners, k, weight, cancel_check=lambda: False))
+            asked = []
+            with self.assertRaises(InterruptedError):
+                native_phase.sums(corners, k, weight, cancel_check=lambda: asked.append(1) or len(asked) > 2)
+            self.assertEqual(len(asked), 3)
+        with self.assertRaisesRegex(ValueError, "do not fit"):
+            native_phase.sums(corners, k, weight[:-1])
+
+    @unittest.skipUnless(native_phase.available(), "the phase library is for 64-bit Windows and Linux")
+    def test_a_body_is_the_same_without_the_phase_library(self):
+        hollow = round_mesh([(0, 0.35), (0.1, 0.1), (0.1, -0.4), (0.09, -0.4), (0.09, -0.3), (0, -0.3)], 24)
+        looks, frequencies = toward([0.0, 60.0, 125.0, 155.0]), [5.0, 2.0, 12.0]
+        for name, shape, impedance in (
+                ("metal", MeshShape(hollow), None),
+                ("coated", MeshShape(hollow, skin=np.ones(len(hollow), int)), np.array([0.3 + 0.2j, 0.8, 0.5j]))):
+            with self.subTest(name):
+                body = MeshBody(shape)
+                found = body.fields(looks, frequencies, impedance=impedance, workers=1)
+                with mock.patch.object(native_phase, "ENABLED", False):
+                    wanted = body.fields(looks, frequencies, impedance=impedance, workers=1)
+                np.testing.assert_allclose(found, wanted, rtol=0.0, atol=1e-12 * np.abs(wanted).max())
 
     def test_round_body_against_the_exact_solution(self):
         """A cone on a cylinder: the skin from the side, the edges from the front."""
