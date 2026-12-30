@@ -12,11 +12,7 @@
   "scripts": [
     {
       "version": "UPD-263,UPD-264",
-      "script": "UPD-264/on_windows/small_fasteners.py"
-    },
-    {
-      "version": "UPD-263,UPD-264",
-      "script": "UPD-264/on_windows/small_fasteners_3.py"
+      "script": "UPD-264/on_windows/weak_accept.py"
     }
   ]
 }

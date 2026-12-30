@@ -1,4 +1,4 @@
-"""fastener_exact.py CHECKOUT half|coated|weak [GHZ=10] [check] [only=NUMBER,...] [step=5]
+"""fastener_exact.py CHECKOUT half|coated|weak [GHZ=10] [check] [accept] [only=NUMBER,...] [step=5]
 
 "Fastener in a flat skin" against answers that don't come from GHOST.
 
@@ -8,7 +8,8 @@ weak    a round plug in a coated skin whose material differs from the coating by
         response is k^2/(4 pi) times the integral of (d eps E.E - d mu H.H) over the plug, with the field that the skin
         has without it. What is left out is of the order of the difference itself: 5 percent, 0.4 dB.
 
-``check`` solves with the finer comparison mesh as well, as the page does. Levels in dBsm, VV and HH.
+``check`` solves with the finer comparison mesh as well, as the page does. ``accept`` lifts GHOST's own limit for what the plates
+may leave over, to see how good the refused ones are. Levels in dBsm, VV and HH.
 """
 import os, sys, time
 tree, kind = sys.argv[1:3]
@@ -18,11 +19,13 @@ import numpy as np
 from scipy.special import j1
 import exact
 from ghost_kit import snapshot
+from ghost_backend.bor import fastener
 from ghost_backend.bor.fastener import solve_fastener_rcs_bor
 opt = dict(a.split('=') for a in sys.argv[3:] if '=' in a)
 GHZ, CHECK, STEP = float(opt.get('GHZ', 10)), 'check' in sys.argv, float(opt.get('step', 5))
 WAVE = exact.C0 / GHZ / 1e9
 LOOKS = np.arange(0., 90. + 1e-9, STEP)
+if 'accept' in sys.argv: fastener.MISFIT = 1e9
 
 
 def arc(r, pieces=36):

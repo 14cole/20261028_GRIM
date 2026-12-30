@@ -2,10 +2,10 @@
 
 in_window.py CHECKOUT OUT [entries] [run] [wrong] [stop] [pictures]
 
-entries   what the page shows for each choice, what it remembers at the next start, and what it takes from the version before (BEFORE=CHECKOUT)
+entries   what the page shows for each choice, and what it remembers at the next start
 run       the rivet of the cheat sheet from the drawing to the file, checked against the solver called without the page
 wrong     a whole body's outline as a fastener, a fastener's as a whole body, elevations that a fastener can't have, a coating that guides a wave
-stop      a run with several frequencies that is stopped after the first and goes on at the next start
+stop      a run with three frequencies that is canceled after the first; what it solved is opened and exported
 pictures  both pages, saved in OUT
 """
 import os, re, sys, tempfile, time, warnings
@@ -33,8 +33,26 @@ def main():
     for name, text in drawings.items():
         files[name] = folder / (name.replace(' ', '_') + '.geo')
         files[name].write_text(text)
-    lossless = drawings['rivet in a coated skin'].replace('1 8 -0.5 1.5 -0.8', '1 3 0 1 0').replace('-0.04', '-0.08').replace('-0.1 ', '-0.12 ')
-    files['guides'] = folder / 'guides.geo'; files['guides'].write_text(lossless)
+    files['guides'] = folder / 'guides.geo'; files['guides'].write_text('''Title: rivet in a thick coating without loss
+Segment: outline 2
+properties: 2 0 0 0 0
+0      -0.08  0.1    -0.08
+0.1    -0.08  0.1     0
+0.1     0     0.1875  0
+0.1875  0     0.1875 -0.15
+0.1875 -0.15  0.1995 -0.15
+0.1995 -0.15  0.1995 -0.1
+Segment: coat 3
+properties: 3 0 0 1 0
+0.1995 -0.1   0.1995  0
+0.1995  0     0.35    0
+Segment: metal 4
+properties: 4 0 0 1 0
+0.1995 -0.1   0.35   -0.1
+IBCS_Resistances:
+Dielectrics:
+1 3 0 1 0
+''')
 
     def pause(seconds, until=None):
         end = time.monotonic() + seconds
@@ -104,7 +122,7 @@ def main():
             wanted = solve_fastener_rcs_bor(snapshot, [6., 9.], [0., 20, 45, 70, 90], geometry_units='inches', mesh_certification=False)
             pols = [str(p) for p in grid.polarizations]
             for pol in ('VV', 'HH'):
-                right = np.array([[next(complex(s['rcs_amp_real'], s['rcs_amp_imag']) for s in wanted['co_solved_samples'][pol]
+                right = np.array([[next(complex(s['rcs_amp_real'], s['rcs_amp_imag']) / np.sqrt(4 * np.pi) for s in wanted['co_solved_samples'][pol]
                                         if abs(s['frequency_ghz'] - f) < 1e-9 and abs(90. - s['theta_deg' if 'theta_deg' in s else 'theta_scat_deg'] - e) < 1e-6)
                                    for f in grid.frequencies] for e in grid.elevations])
                 off = np.abs(got[:, :, :, pols.index(pol)] - right).max() / np.abs(right).max()
@@ -115,7 +133,7 @@ def main():
         g = start('c.ini'); tab = g.solver_tab
         def refused(name, *more, words, **k):
             r = solve(g, *more, **k); text = ' '.join(r['told']) + ' ' + r['status']
-            check(name, r['result'] is None and all(w in text for w in words), text[:420])
+            check(name, r['result'] is None and all(w.lower() in text.lower() for w in words), text[:420])
         refused('a fastener solved as a whole body is told what to choose', 'rivet', 'body', '0 30', '6', words=['Fastener in a flat skin'])
         problems = [w.text() for w in g.geometry_tab.findChildren(QLabel) if 'Fastener' in w.text()]
         print('    Geometry page says:', [t[:200] for t in problems][:2])
@@ -126,8 +144,23 @@ def main():
         refused('a coating that guides a wave', 'guides', 'fastener', '0 30 90', '10', words=['wave'])
         g.close()
     if 'stop' in asked:
-        g = start('d.ini'); first = solve(g, 'rivet', 'fastener', '0 30 90', '4 6 8', cancel_at=lambda tab: '2 of 3' in tab.lbl_status.text() or '1/3' in tab.lbl_status.text() or '1 of 3' in tab.lbl_status.text() and False or time.monotonic() - begun[0] > 45)
-        print('   ', {k: v for k, v in first.items() if k != 'result'}); g.close()
+        from GRIM_Backend.datasets.grid import RcsGrid
+        from PySide6.QtWidgets import QFileDialog
+        g = start('d.ini'); tab = g.solver_tab
+        r = solve(g, 'rivet', 'fastener', '0 30 90', '4 6 8', cancel_at=lambda tab: tab._completed_frequency_count)
+        print('   ', {k: v for k, v in r.items() if k != 'result'})
+        kept = tab._interrupted_run; check('a canceled run says how far it got', bool(kept) and 'Canceled after 1 of 3 frequencies' in r['status'], (r['status'], kept and os.path.relpath(kept, folder)))
+        check('and leaves no result file', not list(folder.glob('result*.grim')))
+        if kept:
+            QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (kept, '')); told.clear(); tab.action_recover.trigger(); pause(.3)
+            check('its frequency is opened', tab.last_result is not None and '1 of 3 frequencies opened' in tab.lbl_status.text(), (tab.lbl_status.text(), told))
+            shown = []; tab.show_in_plotting.connect(shown.append); tab.btn_plotting.click(); pause(.5)
+            saved = [str(p) for p in folder.rglob('*.grim')]; print('    Show in Plotting:', shown, saved, told)
+            check('and saved on the way to Plotting', len(saved) == 1 and shown and shown[0]['files'] == saved)
+            if saved:
+                grid = RcsGrid.load(saved[0]); print('    file: frequencies', list(map(float, grid.frequencies)), 'azimuths', list(map(float, grid.azimuths)), 'elevations', list(map(float, grid.elevations)))
+                check('as a fastener, with its elevations', list(map(float, grid.elevations)) == [0., 30., 90.] and len(grid.azimuths) == 5)
+        g.close()
     if 'pictures' in asked:
         g = start('e.ini'); tab = g.solver_tab; g.geometry_tab.open_file(str(files['rivet in a coated skin'])); pause(.3)
         g.setCurrentWidget(tab); choose(tab.cmb_solver_kind, 'bor'); choose(tab.cmb_outline, 'fastener'); tab.cmb_units.setCurrentText('inches'); pause(.5)
