@@ -1,0 +1,5 @@
+shape,sides,recognized,axis_alignment,center_offset_mm,max_profile_error_mm,detected_sides
+straight,40,1,1.0,0.0,0.0,40
+straight,80,1,1.0,0.0,0.0,80
+flare,40,1,1.0,0.0,1.7763568394002505e-15,40
+flare,80,1,1.0,0.0,1.7763568394002505e-15,80
