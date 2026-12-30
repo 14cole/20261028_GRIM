@@ -21,9 +21,12 @@ import numpy as np
 # Outlines count as different where they lie this share of the body's size apart.
 _SAME_OUTLINE = 2.0e-5
 # A curve drawn with other points is no gap. All points of both drawings lie on one curve there: they
-# turn one way, or once the other way in between. So what is less deep than this share of the deepest
-# gap has to go in and out again, or have a corner as sharp as this.
-_SHALLOW, _CORNER = 0.1, np.cos(np.deg2rad(45.0))
+# turn one way, or once the other way in between. So a gap has to go in and out again, leave a straight
+# piece of the other drawing, or have a corner as sharp as this.
+_CORNER = np.cos(np.deg2rad(45.0))
+# Outlines that differ at more places than this were drawn with other points. The last decimal moves
+# a point by up to 0.7 of it then, and one drawing against the other by up to 1.4.
+_FEW_PLACES, _ROUNDED = 3, 1.5
 _SAME_LOOK_DEG = 1.0e-5
 _AROUND = 36        # places around the body at which a gap is compared with its skin
 
@@ -72,9 +75,28 @@ def _places(outline, step):
     return np.concatenate([*pieces, outline[-1:]])
 
 
-def _corners(outline):
-    """The corners of an outline."""
+def _stretches(apart):
+    """(first, last) of each run of points that are apart."""
 
+    changes = np.flatnonzero(np.diff(np.concatenate([[False], apart, [False]]).astype(int)))
+    return list(zip(changes[::2], changes[1::2]))
+
+
+def _last_decimal(outline):
+    """One unit of the last decimal that an outline was written with, in meters, or 0 if there is none."""
+
+    for step in sorted((unit * 10.0**-digits for unit in (1.0, 0.0254, 0.3048) for digits in range(2, 7)), reverse=True):
+        counts = outline / step
+        if np.mean(np.abs(counts - np.round(counts)) < 1.0e-4) > 0.9:
+            return step
+    return 0.0
+
+
+def _corners(outline, tolerance):
+    """The corners of an outline that are more than the tolerance can make of it."""
+
+    if tolerance > 0.0:
+        outline = outline[[0, *_bends(outline, tolerance), len(outline) - 1]]
     way = np.diff(outline, axis=0)
     way = way / np.maximum(np.linalg.norm(way, axis=1), 1.0e-300)[:, None]
     return outline[1:-1][np.sum(way[:-1] * way[1:], axis=1) < _CORNER]
@@ -105,19 +127,34 @@ def _together(one, other):
     return path[own], off[order][own], along[order][own]
 
 
-def _goes_in_and_out(path, off, along, start, end, depth):
+def _goes_in_and_out(path, off, along, start, end, depth, rounding):
     """Whether a path turns one way from ``start`` to ``end``, and the other way both before and after that."""
 
     first = max(int(np.searchsorted(along, 2.0 * start - end, "right")) - 1, 0)
     last = int(np.searchsorted(along, 2.0 * end - start)) + 1
     path, off, along = path[first:last], off[first:last], along[first:last]
-    bends = _bends(path, 0.2 * depth)
+    bends = _bends(path, max(0.2 * depth, rounding))
     way = np.diff(path[np.concatenate([[0], bends, [len(path) - 1]])], axis=0)
     turns = np.sign(way[:-1, 0] * way[1:, 1] - way[:-1, 1] * way[1:, 0])
     own = off[bends] < 1.01 * depth                 # and not in a deeper gap beside it
     turns, bends = turns[own], along[bends][own]
     return any(np.any(turns[:each] == -turns[each]) and np.any(turns[each + 1:] == -turns[each])
                for each in np.flatnonzero((bends >= start) & (bends <= end) & (turns != 0.0)))
+
+
+def _leaves_a_straight_piece(with_gap, without_gap, start, end, same):
+    """Whether an outline runs along one straight piece of the other both before ``start`` and after ``end``."""
+
+    off, along = _nearest(without_gap, with_gap)
+    middle = _nearest(without_gap, 0.5 * (with_gap[1:] + with_gap[:-1]))[0]
+    beside = np.flatnonzero((off[1:] <= same) & (off[:-1] <= same) & (middle <= same) & (np.diff(along) > same))
+    before, after = beside[along[beside + 1] <= start], beside[along[beside] >= end]
+    if not (len(before) and len(after)):
+        return False
+    first, last, places = before[-1], after[0] + 1, _lengths(without_gap)
+    clean = without_gap[(places > along[first]) & (places < along[last])]
+    return bool((_nearest(with_gap[[first, last]], np.concatenate(
+        [clean, with_gap[[first + 1, last - 1]]]))[0] <= same).all())
 
 
 def gap_places(with_gap, without_gap):
@@ -131,20 +168,21 @@ def gap_places(with_gap, without_gap):
     limit = _SAME_OUTLINE * size
     points = _places(with_gap, size / 4000.0)
     away, along = _nearest(without_gap, points)
-    apart = np.concatenate([[False], away > limit, [False]])
-    changes = np.flatnonzero(np.diff(apart.astype(int)))
-    stretches = list(zip(changes[::2], changes[1::2]))
-    most = max((away[first:last].max() for first, last in stretches), default=0.0)
+    stretches = _stretches(away > limit)
+    rounded = np.zeros(2)
+    if max(len(stretches), len(_stretches(away > 0.01 * limit))) > _FEW_PLACES:
+        rounded = _ROUNDED * np.array([_last_decimal(with_gap), _last_decimal(without_gap)])
     # Corners of one outline that the other does not pass through.
-    corners = _corners(without_gap)
+    corners = _corners(without_gap, rounded[1])
     corners = _nearest(without_gap, corners[_nearest(with_gap, corners)[0] > limit])[1]
-    sharp = np.isin(points @ [1.0, 1.0j], _corners(with_gap) @ [1.0, 1.0j])
+    sharp = np.isin(points @ [1.0, 1.0j], _corners(with_gap, rounded[0]) @ [1.0, 1.0j])
     drawn = _together(with_gap, without_gap)
-    found = []
+    found, plain = [], []
     for number, (first, last) in enumerate(stretches):
         deepest = first + int(np.argmax(away[first:last]))
         depth, before, after = float(away[deepest]), max(first - 1, 0), min(last, len(points) - 1)
-        if not (depth >= _SHALLOW * most or sharp[first:last].any()
+        gap = {"edges": points[[before, after]], "deepest": points[deepest], "depth": depth}
+        if not (sharp[first:last].any()
                 or np.any((corners > along[before]) & (corners < along[after]))):
             # It begins and ends where it is a tenth as deep, but not beyond the next one.
             left = stretches[number - 1][1] if number else 0
@@ -152,10 +190,13 @@ def gap_places(with_gap, without_gap):
             quiet = np.flatnonzero(away <= 0.1 * depth)
             start = along[max([left, *quiet[quiet < deepest][-1:]])]
             end = along[min([right, *quiet[quiet > deepest][:1]])]
-            if not _goes_in_and_out(*drawn, start, end, depth):
+            if not (_goes_in_and_out(*drawn, start, end, depth, min(rounded[rounded > 0.0], default=0.0))
+                    or depth > rounded.min() and _leaves_a_straight_piece(
+                        with_gap, without_gap, along[before], along[after], 1.0e-4 * limit)):
+                plain.append(gap)
                 continue
-        found.append({"edges": points[[before, after]], "deepest": points[deepest], "depth": depth})
-    return found
+        found.append(gap)
+    return found or sorted(plain, key=lambda gap: gap["depth"])[-1:]
 
 
 def _around(places):
@@ -243,9 +284,12 @@ class RingGap:
                 "F_vh": np.zeros(len(self.directions), complex)}
 
     def is_cut_in(self):
-        """Whether the gap is in the first file, cut into the outline of the second."""
+        """Whether the first file is the one with the gap: it is cut deeper into the second outline than that into it."""
 
-        return any(_within(self.outlines[1], gap["deepest"]) for gap in self.gaps)
+        first, second = self.outlines
+        deep, other = (max([gap["depth"] for gap in gaps if _within(outline, gap["deepest"])], default=0.0)
+                       for gaps, outline in ((self.gaps, second), (gap_places(second, first), first)))
+        return deep > other
 
     def rings_cad_m(self, samples=72):
         """One closed path around the body per gap, in the CAD frame, to be drawn."""

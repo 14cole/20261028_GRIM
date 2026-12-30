@@ -503,6 +503,21 @@ def response_summary(path, *, base_dir=None):
         return "Response summary unavailable: "+in_words(exc)
 
 
+def holds_samples(path, axis, text):
+    """Whether a response has all these "frequencies", "azimuths" or "elevations", as entered under Checks and options."""
+
+    import numpy as np
+    try:
+        samples = parse_study_samples(text) or ()
+        with np.load(path, allow_pickle=False) as response:
+            held = np.asarray(response[axis], float)
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+        return False
+    if axis == "azimuths":              # 350 is -10
+        held = np.concatenate([held, held - 360.0, held + 360.0])
+    return bool(np.isin(np.round(samples, 9), np.round(held, 9)).all())
+
+
 def is_estimate(path, *, base_dir=None):
     """Whether a body response was estimated from a mesh, here or in the vehicle it comes from."""
 

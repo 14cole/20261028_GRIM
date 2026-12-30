@@ -15,6 +15,7 @@ from ibc.uncertainty import impedance_envelope
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 try:
+    from PySide6.QtCore import Qt
     from PySide6.QtGui import QPaintDevice
     from PySide6.QtWidgets import QApplication, QWidget
     from ibc.sweep_results import SweepResultsPanel
@@ -135,6 +136,48 @@ class ImpedanceExport(unittest.TestCase):
                     panel.bound.setCurrentIndex(0)
         app.processEvents()
         panel.close()
+
+    def test_the_table_beside_the_tolerance_envelope_shows_the_worst_case(self):
+        """Whatever was chosen in another view before: the bound can't be chosen in this one."""
+        app = QApplication.instance() or QApplication([])
+        gui = ImpedanceGui()
+        panel = gui.analysis_panels['Impedance']
+        result = self.export(ABSORBER, ON)[2]
+        panel.set_result(result)
+        nominal, worst, best = (group[0] for group in panel.performance())
+        self.assertEqual(len({nominal.worst_db, worst.worst_db, best.worst_db}), 3)
+        saved = []
+
+        def table():
+            return panel.table.horizontalHeaderItem(4).text(), panel.table.item(0, 4).data(Qt.UserRole + 1)
+
+        def save(path, *args, **options):
+            saved.append((options['bound'], args[2][0].worst_db))
+            return 1
+
+        envelope = ('Worst analyzed (dB)', worst.worst_db)
+        for index, expected in enumerate((('Worst nominal (dB)', nominal.worst_db), envelope,
+                                          ('Worst lower (dB)', best.worst_db),
+                                          ('Worst nominal (dB)', nominal.worst_db))):  # the span has no reflection
+            with self.subTest(panel.bound.itemText(index)):
+                panel.view.setCurrentText('Frequency curves')
+                panel.bound.setCurrentIndex(index)
+                self.assertEqual(table(), expected)
+                self.assertFalse(panel.bound.isHidden())
+                panel.view.setCurrentText('Tolerance envelope')
+                self.assertEqual(table(), envelope)
+                self.assertTrue(panel.bound.isHidden())
+                with (patch('ibc.sweep_results.write_comparison_report', save),
+                      patch('ibc.sweep_results.QFileDialog.getSaveFileName', return_value=(str(self.path.with_name('table.csv')), '')),
+                      patch.object(gui, '_run_background_task', lambda _title, worker, *_: worker())):
+                    panel.export_comparison()
+                self.assertEqual(saved.pop(), ('upper analyzed', worst.worst_db))
+        panel.view.setCurrentText('Frequency curves')
+        self.assertFalse(panel.bound.isHidden())
+        panel.set_result(self.export(ABSORBER, OFF)[2])
+        self.assertEqual(table(), ('Worst (dB)', nominal.worst_db))
+        gui.deleteLater()
+        app.processEvents()
 
     def test_every_widget_answers_when_the_monitor_scaling_changes(self):
         """Qt then calls QWidget.metric(), so an attribute of that name ends GRIM."""

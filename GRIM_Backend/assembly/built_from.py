@@ -5,13 +5,12 @@ Names, folders, the tolerances of the checks and the place of the result change 
 from __future__ import annotations
 
 from collections import Counter
-import csv
 from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Any, Mapping
 
 from .model import _path_key, _resolved_user_path
-from .values import normalize_response_settings
+from .values import normalize_response_settings, placement_rows
 
 
 @dataclass(frozen=True)
@@ -28,9 +27,8 @@ def _placements(source, _stamp):
     """((dataset_id, ID, its rows) of each point or line) in a placement CSV."""
 
     found = {}
-    with open(source, encoding="utf-8-sig", newline="") as stream:
-        for own, dataset_id, *rest in filter(None, list(csv.reader(stream))[1:]):
-            found.setdefault((dataset_id, own), []).append(tuple(rest))
+    for own, dataset_id, *rest in placement_rows(source)[1:]:
+        found.setdefault((dataset_id, own), []).append(tuple(rest))
     return tuple((*key, tuple(sorted(rows))) for key, rows in found.items())
 
 
