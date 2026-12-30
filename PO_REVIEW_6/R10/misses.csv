@@ -1,0 +1,2 @@
+suite,shape,coating,triangles,pol,GHz,az_deg,el_deg,original_dBsm,compiled_dBsm,delta_dB,depth_dB,co_depth_dB,complex_delta_m,original_zero,compiled_zero
+fins,tapered,magnetic,12,VH,3.938775510204082,0,20.0,-375.9557222610786,-380.82160137499795,-4.865879113919334,323.7950854331036,351.51417394254634,1.9274059299434428e-20,False,False
