@@ -20,6 +20,8 @@ from ghost_backend.bor.constraints import (
     _reduce_constrained_operator,
     _constraint_coordinates,
     _rotate_test_rows,
+    _magnetic_rows,
+    _add_magnetic_rows,
     _mix_dual_ibc_in_place,
     _scaled_add_into,
 )
@@ -53,7 +55,7 @@ from ghost_backend.bor.kernels import (
     ETA0,
     FFT_BUILD_BUDGET,
     NEAR_KERNEL_WORK_BYTES,
-    N_XI_SAFETY_CAP,
+    DIRECT_PAIR_GAP,
     Generatrix,
     FAR_GAUSS_ORDER,
     cached_leggauss,
@@ -134,7 +136,7 @@ _COMPLEX128_BYTES = np.dtype(np.complex128).itemsize
 BOR_INTERFACE_WEIGHT_PHASE_DEGREES = 15.0
 
 
-def _region_equation_weights(media, exterior=0):
+def _region_equation_weights(media, exterior=0, others=()):
     """Unit-modulus weight of each region's equations, exterior normalized to 1.
 
     ``media`` holds ``None`` (air) or ``(eps_r, mu_r)`` per region.  Regions are
@@ -142,13 +144,16 @@ def _region_equation_weights(media, exterior=0):
     every interface the denser side is the one rotated negatively.  Equal
     products share a rank and keep plain PMCHWT between them: their reactive
     parts have the same sign and cannot cancel.
+
+    ``others`` are media that take part in the ranking without a region here. Two
+    bodies whose fields are subtracted need the same weights in what they share.
     """
     density = [1.0 if medium is None else float(np.real(complex(medium[0]) * complex(medium[1])))
-               for medium in media]
+               for medium in (*media, *others)]
     levels = sorted({round(value, 12) for value in density})
     rank = [levels.index(round(value, 12)) for value in density]
     theta = math.radians(BOR_INTERFACE_WEIGHT_PHASE_DEGREES)
-    return [complex(np.exp(-1j * theta * (r - rank[exterior]))) for r in rank]
+    return [complex(np.exp(-1j * theta * (r - rank[exterior]))) for r in rank[:len(media)]]
 
 
 def _rotation_mass(solver):
@@ -1411,10 +1416,7 @@ class BorPecSolver:
         # features (axial grooves, tips) no longer fall to the converged
         # meridian rule merely because the body is wide elsewhere.
         self._elem_rho = np.maximum(gen.nodes[gen.elem_n0, 0], gen.nodes[gen.elem_n1, 0])
-        direct_scale = 1.001 * 8.0 * 2.0 * math.pi / N_XI_SAFETY_CAP
-
-
-        direct_gap = direct_scale * rho_max
+        direct_gap = DIRECT_PAIR_GAP * rho_max
         scale = max(
             float(np.ptp(gen.nodes[:, 0])),
             float(np.ptp(gen.nodes[:, 1])),
@@ -1431,7 +1433,7 @@ class BorPecSolver:
             # (e, f), half[f] <= reach[e] and pair_gap <= 4*reach[e], hence
             # midpoint distance <= half[e] + 5*reach[e]. A single long panel
             # must not expand every short panel's query to the whole body.
-            reach = np.maximum(half, 0.25 * direct_scale * self._elem_rho)
+            reach = np.maximum(half, 0.25 * DIRECT_PAIR_GAP * self._elem_rho)
             local_owner = float(np.max(reach)) > 2.0 * float(np.min(reach))
             max_half = float(np.max(half))
             for e in range(ne):
@@ -1456,7 +1458,7 @@ class BorPecSolver:
                         float(np.linalg.norm(mids[e] - mids[f]))
                         - float(half[e]) - float(half[f])
                     )
-                    pair_direct = direct_scale * float(max(self._elem_rho[e], self._elem_rho[f]))
+                    pair_direct = DIRECT_PAIR_GAP * float(max(self._elem_rho[e], self._elem_rho[f]))
                     pair_gap = max(pair_direct, 2.0*max(gen.lengths[e], gen.lengths[f]))
                     if lower > pair_gap + search_roundoff:
                         continue
@@ -4739,7 +4741,8 @@ class BorCrossOperators:
     generatrices in one homogeneous medium: test bases on solver sp, source
     bases on solver sq (both BorPecSolver instances with the same medium).
 
-    Pairs closer than near_factor * max(element lengths) are re-integrated
+    Pairs closer than near_factor * max(element lengths), or than
+    DIRECT_PAIR_GAP of their radius, are re-integrated
     with gap-graded meridian quadrature and independent block refinement.
     Only compact mode blocks are retained. The surfaces may TOUCH at shared
     endpoints (coating-termination junctions): element pairs sharing such a
@@ -4777,7 +4780,13 @@ class BorCrossOperators:
         touch_tol = max(1e-9 * diag, 8 * np.finfo(float).eps * coordinate_size)
         self.near_pairs = []
         self.pair_kind: 'Dict[Tuple[int, int], Optional[str]]' = {}
+        # Effective minimum gap of the far pairs, scaled to the largest radius of
+        # both surfaces as in BorPecSolver._far_gap: a pair's azimuthal grid grows
+        # with its own radius over its gap, so a gap near the axis is no closer
+        # because the body is wide elsewhere.
         self._far_gap = math.inf
+        rho_p, rho_q = (np.maximum(g.nodes[g.elem_n0, 0], g.nodes[g.elem_n1, 0]) for g in (gp, gq))
+        rho_max = max(float(np.max(rho_p)), float(np.max(rho_q)))
         from scipy.spatial import cKDTree
         q_centers = .5 * (gq.nodes[gq.elem_n0] + gq.nodes[gq.elem_n1])
         q_radius_max = .5 * float(np.max(gq.lengths))
@@ -4786,12 +4795,14 @@ class BorCrossOperators:
             p_ends = (gp.nodes[gp.elem_n0[e]], gp.nodes[gp.elem_n1[e]])
             # A center-distance bound encloses every close/touching segment.
             # Omitted pairs have a certified lower distance bound for FFT sizing.
-            gap_bound = max(touch_tol, near_factor * max(gp.lengths[e], 2*q_radius_max))
+            gap_bound = max(touch_tol, near_factor * max(gp.lengths[e], 2*q_radius_max),
+                            DIRECT_PAIR_GAP * rho_max)
             radius = .5*gp.lengths[e] + q_radius_max + gap_bound
             candidates = sorted(tree.query_ball_point(.5*(p_ends[0]+p_ends[1]),
                                                      radius + touch_tol))
             if len(candidates) < gq.n_elems:
-                self._far_gap = min(self._far_gap, gap_bound)
+                rho_pair = min(rho_max, float(rho_p[e]) + gap_bound + 2*q_radius_max)
+                self._far_gap = min(self._far_gap, gap_bound * rho_max / rho_pair)
             for f in candidates:
                 q_ends = (gq.nodes[gq.elem_n0[f]], gq.nodes[gq.elem_n1[f]])
                 shared = [(a, b) for a in (0, 1) for b in (0, 1)
@@ -4807,11 +4818,12 @@ class BorCrossOperators:
                 elif d <= touch_tol:
                     raise ValueError("Cross-operator surfaces cross or touch "
                                      "away from a shared junction endpoint.")
-                elif d < near_factor * max(gp.lengths[e], gq.lengths[f]):
+                elif d < max(near_factor * max(gp.lengths[e], gq.lengths[f]),
+                             DIRECT_PAIR_GAP * max(rho_p[e], rho_q[f])):
                     self.near_pairs.append((e, f))
                     self.pair_kind[(e, f)] = None
                 else:
-                    self._far_gap = min(self._far_gap, d)
+                    self._far_gap = min(self._far_gap, d * rho_max / max(rho_p[e], rho_q[f]))
         if not math.isfinite(self._far_gap):
             self._far_gap = 0.0
         self.near_set = set(self.near_pairs)
@@ -5578,7 +5590,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
                               table_precision: 'str' = "auto",
                               assembly: 'str' = "auto",
                               stream_budget_gb: 'float' = 8.0,
-                              surface_wave_mode_bandwidth: 'float' = 0.0) -> 'Dict':
+                              surface_wave_mode_bandwidth: 'float' = 0.0, other_media=()) -> 'Dict':
     """Monostatic RCS of a PEC body PARTIALLY covered by a homogeneous coating:
     the dielectric interface S_d (points_interface) terminates on the PEC
     surface at junction circles where air, coating, and conductor meet.
@@ -5766,11 +5778,14 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
     X_2d = _reverse_cross(X_d2, **xkw)
     X_d1 = [_prepared_cross(sd_e, b, **xkw) for b in bares]
     X_1d = [_reverse_cross(X, **xkw) for X in X_d1]
+    # Bare metal gets the combined equation, as a closed conductor does: the hollow inside of the
+    # core has resonances, close to which the electric equation alone amplifies the mesh's error.
+    magnetic_rows = [_magnetic_rows(b) if zs is None else [] for b, zs in zip(bares, zs_elems)]
     X_11 = {}
     for i in range(len(bares)):
         for j in range(i + 1, len(bares)):
             # Either direction can consume P through its source impedance.
-            need_p = S_maps[i] is not None or S_maps[j] is not None
+            need_p = any(magnetic_rows[index] or S_maps[index] is not None for index in (i, j))
             X_11[(i, j)] = _prepared_cross(bares[i], bares[j], need_p=need_p, **xkw)
             X_11[(j, i)] = _reverse_cross(X_11[(i, j)], **xkw)
 
@@ -5792,7 +5807,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         k, rho_max, thetas, n_modes, surface_wave_bandwidth=surface_wave_mode_bandwidth
     )
     eta_ratio2 = (ETA0 / sd_L.eta) ** 2
-    weight = _region_equation_weights([None, (eps_r, mu_r)])[1]
+    weight = _region_equation_weights([None, (eps_r, mu_r)], others=other_media)[1]
 
     Nd, N2 = sd_e.Nn, s2_L.Nn
     N1 = [b.Nn for b in bares]
@@ -5821,6 +5836,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
                 bare.enable_streaming(
                     mm,
                     efie=True,
+                    mfie=bool(magnetic_rows[bi]),
                     ibc_zs_pt=zs_ptss[bi],
                     **common,
                 )
@@ -5830,7 +5846,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         sd_L.prepare_operators(mm, efie=True, ibc=True, workers=workers)
         s2_L.prepare_operators(mm, efie=True, workers=workers)
         for bi, b in enumerate(bares):
-            b.prepare_operators(mm, efie=True, ibc=zs_elems[bi] is not None,
+            b.prepare_operators(mm, efie=True, mfie=bool(magnetic_rows[bi]), ibc=zs_elems[bi] is not None,
                                 workers=workers)
         for X in all_crosses:
             X.prepare(mm, workers=workers)
@@ -5983,6 +5999,18 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
                             _cross_block(X_11[(bi, bj)], 'P', m, m_max, memo),
                             zs_nodes[bj], S_maps[bj],
                         )
+            if magnetic_rows[bi]:
+                add = lambda columns, block: _add_magnetic_rows(A, off_J1[bi], columns, magnetic_rows[bi], block)
+                add(sl_b, ETA0 * b.assemble_mfie_mode(m, m_max))
+                add(sl_Jd, ETA0 * _rotate_test_rows(_cross_block(X_1d[bi], 'P', m, m_max, memo), N1[bi]))
+                add(sl_M, _rotate_test_rows(_cross_block(X_1d[bi], 'T', m, m_max, memo), N1[bi]))
+                for bj in range(len(bares)):
+                    if bj != bi:
+                        sl_bj = slice(off_J1[bj], off_J1[bj] + 2 * N1[bj])
+                        add(sl_bj, ETA0 * _rotate_test_rows(_cross_block(X_11[(bi, bj)], 'P', m, m_max, memo), N1[bi]))
+                        if S_maps[bj] is not None:
+                            add(sl_bj, (1.0 / ETA0) * _rotate_test_rows(_impedance_rotated(
+                                _cross_block(X_11[(bi, bj)], 'T', m, m_max, memo), zs_nodes[bj], S_maps[bj]), N1[bi]))
         memo.clear()
         Q = build_Q(m)
         # The sweep projects excitations (Q^H b) and expands solutions (Q x)
@@ -5995,6 +6023,8 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         V[off_M:off_M + 2 * Nd] = ETA0 * sd_e.rhs_h_mode(m, th, pol)
         for bi, b in enumerate(bares):
             V[off_J1[bi]:off_J1[bi] + 2 * N1[bi]] = b.rhs_mode(m, th, pol)
+            for part in magnetic_rows[bi]:
+                V[off_J1[bi] + part.start:off_J1[bi] + part.stop] += ETA0 * b.rhs_mfie_mode(m, th, pol)[part]
         return V
 
     def farfield(m, x, th, pol):
@@ -6016,7 +6046,11 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         out[off_M:off_M + 2 * Nd, 0::2] = -electric[:, 1::2]
         out[off_M:off_M + 2 * Nd, 1::2] = electric[:, 0::2]
         for bi, b in enumerate(bares):
-            out[off_J1[bi]:off_J1[bi] + 2 * N1[bi]] = b.rhs_vv_hh_batch(
+            if magnetic_rows[bi]:
+                magnetic = b.rhs_vv_hh_batch(m, batch_thetas, efie_scale=0.0, mfie_scale=ETA0)
+                for part in magnetic_rows[bi]:
+                    out[off_J1[bi] + part.start:off_J1[bi] + part.stop] = magnetic[part]
+            out[off_J1[bi]:off_J1[bi] + 2 * N1[bi]] += b.rhs_vv_hh_batch(
                 m, batch_thetas
             )
         return out
@@ -6044,7 +6078,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         (sd_L, True, False, True),
         (s2_L, True, False, False),
         *(
-            (bare, True, False, zs_elems[index] is not None)
+            (bare, True, bool(magnetic_rows[index]), zs_elems[index] is not None)
             for index, bare in enumerate(bares)
         ),
     )
@@ -6250,7 +6284,7 @@ class _MultiRegionBor:
     sigma = +1 there (the far field then sums their (J, M) directly)."""
 
     def __init__(self, surfaces, regions, freq_hz: 'float', gauss_order: 'int' = FAR_GAUSS_ORDER,
-                 near_factor: 'float' = 2.0, near_order: 'int' = 12):
+                 near_factor: 'float' = 2.0, near_order: 'int' = 12, other_media=()):
         surfaces, regions = _validate_bor_region_incidence(surfaces, regions)
         surfaces = [
             (_validate_solve_bor_generatrix(points, "efie"), is_conductor)
@@ -6271,7 +6305,7 @@ class _MultiRegionBor:
         self.is_cond = [bool(c) for (_, c) in surfaces]
         self.weight = _region_equation_weights(
             [region.get("medium") for region in regions],
-            next(ri for ri, region in enumerate(regions) if region.get("exterior")))
+            next(ri for ri, region in enumerate(regions) if region.get("exterior")), other_media)
         self.weighted = any(value != 1.0 for value in self.weight)
         self.adj: 'List[List[int]]' = [[] for _ in surfaces]
         self.sigma: 'Dict[Tuple[int, int], int]' = {}
@@ -6280,8 +6314,10 @@ class _MultiRegionBor:
                 self.adj[si].append(ri)
                 self.sigma[(ri, si)] = int(sg)
         self.ext_region = next(ri for ri, r in enumerate(regions) if r.get("exterior"))
-        self.core_cfie = [bool(conductor and self.ext_region not in self.adj[si]
-            and points[0, 0] == points[-1, 0] == 0
+        # The hollow inside of a metal core has resonances. The combined equation is free of them: on a
+        # core that a coating covers all around, and on the bare metal of one that it covers in part.
+        self.core_cfie = [bool(conductor and (self.adj[si] == [self.ext_region]
+                                              or points[0, 0] == points[-1, 0] == 0)
             and len(self.adj[si]) == 1 and self.sigma[self.adj[si][0], si] == 1)
             for si, (points, conductor) in enumerate(surfaces)]
         for (si, sg) in regions[self.ext_region]["bounds"]:
@@ -6314,6 +6350,8 @@ class _MultiRegionBor:
                         forward, near_factor=near_factor, near_order=near_order)
 
         self.Nn = [self.solv[(si, self.adj[si][0])].Nn for si in range(self.n_surf)]
+        self.magnetic_rows = [_magnetic_rows(self.solv[(si, self.adj[si][0])]) if combined else []
+                              for si, combined in enumerate(self.core_cfie)]
         self.off_J: 'List[int]' = []
         self.off_M: 'List[Optional[int]]' = []
         acc = 0
@@ -6354,11 +6392,7 @@ class _MultiRegionBor:
             mi = next((idx for idx, (si, _) in enumerate(jn)
                        if not self.is_cond[si]), 0)
             jn[0], jn[mi] = jn[mi], jn[0]
-            mstr = jn[0]
-            for (si, node) in jn[1:]:
-                if not set(self.adj[si]) & set(self.adj[mstr[0]]):
-                    raise ValueError("Junction surface shares no region with "
-                                     "the junction master.")
+        self.junction_ties = [self._tie_junction(jn) for jn in self.junctions]
         self._Q_cache: 'Dict[int, np.ndarray]' = {}
 
 
@@ -6399,6 +6433,30 @@ class _MultiRegionBor:
         # Signed-mode symmetry assembles only m >= 0 (see the partial coating).
         for representative in range(min(int(m_max), 2) + 1):
             self.build_Q(representative)
+
+    def _tie_junction(self, junction):
+        """``{(surface, node): (meridional factor, azimuthal factor)}`` to the first member.
+
+        Around the circle the current flows on from each surface to the next one of the
+        same region, so a surface that shares no region with the first member (a metal
+        wall under a coating, seen from the air) is tied through those between them.
+        """
+        ties, reached = {junction[0]: (1.0, 1.0)}, [junction[0]]
+        for known in reached:
+            sk, nk = known
+            for member in junction:
+                shared = set(self.adj[member[0]]) & set(self.adj[sk])
+                if member in ties or not shared:
+                    continue
+                region = next(iter(shared))
+                sg_k, sg_s = self.sigma[(region, sk)], self.sigma[(region, member[0])]
+                ties[member] = (-ties[known][0] * (sg_k * self._dir(sk, nk))
+                                / (sg_s * self._dir(*member)), ties[known][1] * sg_k / sg_s)
+                reached.append(member)
+        if len(ties) < len(junction):
+            raise ValueError("Two metal parts touch in a single point where coatings or air gaps "
+                             "meet them. Separate the parts or let them overlap.")
+        return ties
 
     def _dir(self, si: 'int', node: 'int') -> 'int':
         """+1 if the drawn tangent points INTO the junction node (chain end)."""
@@ -6474,14 +6532,10 @@ class _MultiRegionBor:
                 )
 
 
-        for jn in self.junctions:
+        for jn, ties in zip(self.junctions, self.junction_ties):
             sm, nm = jn[0]
-            dir_m = self._dir(sm, nm)
             for (ss, ns) in jn[1:]:
-                r = next(iter(set(self.adj[ss]) & set(self.adj[sm])))
-                sg_m, sg_s = self.sigma[(r, sm)], self.sigma[(r, ss)]
-                ct = -(sg_m * dir_m) / (sg_s * self._dir(ss, ns))
-                cf = sg_m / sg_s
+                ct, cf = ties[(ss, ns)]
                 mt = col[self.off_J[sm] + nm]
                 mf = col[self.off_J[sm] + self.Nn[sm] + nm]
                 if mt >= 0:
@@ -6541,12 +6595,13 @@ class _MultiRegionBor:
                     if self.core_cfie[si]:
                         magnetic = (row_weight * self.solv[(si, ri)].assemble_mfie_mode(m, m_max)
                             if si == sj else ss * _rotate_test_rows(P, self.Nn[si]))
-                        A[slJ_i, slJ_j] += eta_r * magnetic
+                        _add_magnetic_rows(A, self.off_J[si], slJ_j, self.magnetic_rows[si], eta_r * magnetic)
                     if self.off_M[sj] is not None:
                         slM_j = slice(self.off_M[sj], self.off_M[sj] + 2 * self.Nn[sj])
                         A[slJ_i, slM_j] += -ETA0 * ss * P
                         if self.core_cfie[si]:
-                            A[slJ_i, slM_j] += (ETA0/eta_r)*ss*_rotate_test_rows(T, self.Nn[si])
+                            _add_magnetic_rows(A, self.off_J[si], slM_j, self.magnetic_rows[si],
+                                               (ETA0/eta_r)*ss*_rotate_test_rows(T, self.Nn[si]))
                     if self.off_M[si] is not None:
                         slM_i = slice(self.off_M[si], self.off_M[si] + 2 * self.Nn[si])
                         A[slM_i, slJ_j] += ETA0 * ss * P
@@ -6563,6 +6618,8 @@ class _MultiRegionBor:
         for (si, _) in self.regions[self.ext_region]["bounds"]:
             s = self.solv[(si, self.ext_region)]
             V[self.off_J[si]:self.off_J[si] + 2 * self.Nn[si]] = s.rhs_mode(m, th, pol)
+            for part in self.magnetic_rows[si]:
+                V[self.off_J[si] + part.start:self.off_J[si] + part.stop] += ETA0 * s.rhs_mfie_mode(m, th, pol)[part]
             if self.off_M[si] is not None:
                 V[self.off_M[si]:self.off_M[si] + 2 * self.Nn[si]] = \
                     ETA0 * s.rhs_h_mode(m, th, pol)
@@ -6585,10 +6642,14 @@ class _MultiRegionBor:
         out = None
         for (si, _) in self.regions[self.ext_region]["bounds"]:
             s = self.solv[(si, self.ext_region)]
+            magnetic = (s.rhs_vv_hh_batch(m, thetas, efie_scale=0.0, mfie_scale=ETA0)
+                        if self.magnetic_rows[si] else None)
             electric = s.rhs_vv_hh_batch(m, thetas)
             if out is None:
                 out = np.zeros((self.n_full, electric.shape[1]), dtype=np.complex128)
             out[self.off_J[si]:self.off_J[si] + 2 * self.Nn[si]] = electric
+            for part in self.magnetic_rows[si]:
+                out[self.off_J[si] + part.start:self.off_J[si] + part.stop] += magnetic[part]
             if self.off_M[si] is not None:
                 # eta0 * H-field testing: VV column is -E(HH), HH is E(VV).
                 magnetic = out[self.off_M[si]:self.off_M[si] + 2 * self.Nn[si]]
@@ -6778,7 +6839,7 @@ def solve_bor_banded_multiregion(surfaces, regions, freq_hz: 'float', thetas_deg
                                  assembly: 'str' = "auto",
                                  stream_budget_gb: 'float' = 8.0,
                                  formulation: 'str' = "pmchwt-banded",
-                                 extra: 'Optional[Dict]' = None) -> 'Dict':
+                                 extra: 'Optional[Dict]' = None, other_media=()) -> 'Dict':
     """Configured entry for a general multi-region layout (banded coatings).
 
     ``surfaces``/``regions`` are the ``_MultiRegionBor`` description.  Going
@@ -6786,10 +6847,11 @@ def solve_bor_banded_multiregion(surfaces, regions, freq_hz: 'float', thetas_deg
     extension, admission fallbacks and option scope as every other BoR entry
     (the dispatcher used to call ``_solve_multiregion`` directly, so a
     starting cap that was too small raised instead of extending).
+    ``other_media`` are described at ``_region_equation_weights``.
     """
     sys_ = _MultiRegionBor(surfaces=surfaces, regions=regions, freq_hz=freq_hz,
                            gauss_order=gauss_order, near_factor=near_factor,
-                           near_order=near_order)
+                           near_order=near_order, other_media=other_media)
     return _solve_multiregion(sys_, freq_hz, thetas_deg, n_modes, mode_tol,
                               workers, progress, check_abort, formulation,
                               dict(extra or {}), table_precision, assembly,

@@ -64,6 +64,7 @@ class GhostWorkspace(QTabWidget):
         self.geometry_tab.cmb_geometry_mode.currentIndexChanged.connect(
             self._sync_solver_kind_from_geometry
         )
+        self.solver_tab.cmb_outline.currentIndexChanged.connect(self._sync_geometry_mode_from_solver)
         self._sync_geometry_mode_from_solver()
         self.solver_tab.cmb_units.currentTextChanged.connect(self._sync_geometry_units_from_solver)
         self.geometry_tab.cmb_geometry_units.currentTextChanged.connect(self._sync_solver_units_from_geometry)
@@ -104,6 +105,7 @@ class GhostWorkspace(QTabWidget):
         self.geometry_tab.set_geometry_mode(
             str(self.solver_tab.cmb_solver_kind.currentData() or "2d")
         )
+        self.geometry_tab.set_fastener(self.solver_tab.solves_fastener())
 
     def _sync_solver_kind_from_geometry(self, _index: int = 0) -> None:
         mode = self.geometry_tab.geometry_mode()
