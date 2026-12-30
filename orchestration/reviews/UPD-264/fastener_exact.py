@@ -14,7 +14,8 @@ air     a metal half sphere on metal under a flat layer of air, eps = mu = 1 (DO
         EPS=1.05 makes it a light foam; the bare half sphere is then the answer to within a few tenths of a dB.
 
 ``check`` solves with the finer comparison mesh as well, as the page does. ``accept`` lifts GHOST's own limit for what the plates
-may leave over, to see how good the refused ones are. Levels in dBsm, VV and HH.
+may leave over, to see how good the refused ones are. ``both`` works out every case a second time from the same solves, with the
+skin's impedance for a wave that runs along it instead of the one at the look's angle (a trial of mine). Levels in dBsm, VV and HH.
 """
 import os, sys, time
 tree, kind = sys.argv[1:3]
@@ -34,6 +35,45 @@ LIMIT = fastener.MISFIT, fastener.MISFIT_PER_WAVELENGTH
 if 'accept' in sys.argv or kind == 'guided': fastener.MISFIT = 1e9
 
 
+# --- the trial: the wave from a plate's edge runs along the skin, so the impedance for 90 degrees counts at every look
+SEEN = {}
+
+
+def along_the_skin(skin, materials, ghz, scale, looks):
+    if not skin.media: return fastener.skin_admittances.__wrapped__(skin, materials, ghz, scale, np.full(len(looks), 90.))
+    k0, heights, out = 2 * np.pi * ghz * 1e9 / exact.C0, [h for _, h, _ in skin.lines], []
+    for channel in ('VV', 'HH'):
+        s = 0j
+        for medium, upper, lower in list(zip(skin.media, heights[:-1], heights[1:]))[::-1]:
+            eps, mu = materials.get_medium(medium, ghz); square = complex(eps * mu) - 1.; q = np.sqrt(square); high = k0 * (upper - lower) * scale
+            t = 1j * np.tan(high * q) / q if q else 1j * high          # no division by zero in a layer of air
+            s = (s + square / eps * t) / (1 + eps * s * t) if channel == 'VV' else (s + mu * t) / (1 + s * square * t / mu)
+        out.append(np.full(len(looks), s if channel == 'VV' else (1 / s if s else np.inf)))
+    return out
+
+
+def listen():
+    told, sums = fastener.skin_admittances, fastener.endless_skin
+    def admittances(skin, materials, ghz, scale, looks):
+        SEEN.update(rows=[], other=along_the_skin(skin, materials, ghz, scale, looks), size=skin.size * scale / WAVE, looks=np.asarray(looks))
+        return told(skin, materials, ghz, scale, looks)
+    def endless(*a):
+        SEEN['rows'].append(a); return sums(*a)
+    admittances.__wrapped__, SEEN['sums'] = told, sums
+    fastener.skin_admittances, fastener.endless_skin = admittances, endless
+
+
+if 'both' in sys.argv: listen()
+
+
+def again():
+    """The same plates with the other impedance: amplitudes and what is left over, as GHOST counts it."""
+    n, parts = len(LOOKS), [SEEN['sums'](*row[:4], other) for row, other in zip(SEEN['rows'][:2], SEEN['other'])]
+    values, rest = np.array([v for v, _ in parts]), np.array([m for _, m in parts])
+    straight = SEEN['looks'] == 0.; values[:, straight] = values[:, straight].mean(axis=0)
+    return values[:, :n], dict(zip(('VV', 'HH'), np.linalg.norm(rest[:, n:], axis=1) / np.linalg.norm(values[:, n:], axis=1)))
+
+
 def arc(r, pieces=36):
     t = np.radians(np.linspace(0., 90., pieces + 1))
     points = np.c_[r * np.sin(t), r * np.cos(t)] * np.sqrt(t[1] / np.sin(t[1]))
@@ -50,6 +90,13 @@ def solved(parts, media):
 
 
 def tell(name, f, right, misfit, seconds):
+    table(name, f, right, misfit, seconds)
+    if 'both' in sys.argv:
+        f, misfit = again(); limit = LIMIT[0] + LIMIT[1] * SEEN['size']
+        table(f'   THE SAME with the impedance along the skin (GHOST would {"take" if max(misfit.values()) <= limit else "REFUSE"} it, limit {limit:.2f})', f, right, misfit, 0.)
+
+
+def table(name, f, right, misfit, seconds):
     a, b = exact.db(f), exact.db(right)
     shown = b > b.max() - 40.
     off = np.where(shown, a - b, 0.)
