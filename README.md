@@ -1,6 +1,10 @@
-# Independent GHOST checks at fa05ec33
+# Independent GHOST investigations
 
-These experiments use only GRIM commit `fa05ec33a64eaa92e19c48f14e9de294d378a9a5` and its requirements. The branch starts from an empty Git repository. It contains independent calculations, checks and experimental drivers only. The production checkout was left untouched. The [per-item reviews](https://github.com/14cole/20261028_GRIM/issues/81) record measured results and exclusions. The estimates below are empirical.
+**[Third review of UPD-264 and Fixed P3](third/README.md)** uses the submitted GHOST commit `0d8c82042370d2dd04815b8040811fb09d57171b`. The four studies cover fastener extraction, mesh certification, partial coatings and seam subtraction. For the measured exception on a 0.1 mm seam, see the [angle and depth plot](third/seams.png) and [the comparison of two drawings of the intact panel](third/fixed/README.md).
+
+## Earlier checks at fa05ec33
+
+The earlier experiments below use only GRIM commit `fa05ec33a64eaa92e19c48f14e9de294d378a9a5` and its requirements. The branch starts from an empty Git repository. It contains independent calculations, checks and experimental drivers only. The production checkout was left untouched. The [per-item reviews](https://github.com/14cole/20261028_GRIM/issues/81) record measured results and exclusions. The estimates below are empirical.
 
 **Follow-up on the 512-panel switch.** [Common meshes for filled seams](paired/README.md) includes an executable prototype, two independent field calculations, a separate X-band sweep, both polarizations and complete pair timings. Matching alone still missed HH by 5.73 dB. With finer panels at both lips and checks on the difference, all 34 sampled pairs met 3 dB for the filled seam minus intact skin.
 
