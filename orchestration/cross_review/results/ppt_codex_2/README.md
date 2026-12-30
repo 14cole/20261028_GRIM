@@ -2,6 +2,8 @@
 
 Codex sent parts [B](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8210690756), [C](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8210724354) and [D](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8210739154) of its second PPT review, and a [retest of part A](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8210796325). I repeated its findings on `main` f4198acd. While I did that, I found a fault of the same kind in Plotting, and it is the worse one.
 
+**All of it is corrected since** [UPD-259](../../../reviews/UPD-259/README.md) (Plotting, with P30) and [UPD-260](../../../reviews/UPD-260/README.md) (PPT). This page describes GRIM before them.
+
 ## Plotting: a polar plot shows wrong levels after its smallest level changes
 
 **The curve stays at its old radius, while the rings and their numbers move.** So it reads wrong by exactly as much as the smallest level changed. A change of the largest level alone is right.

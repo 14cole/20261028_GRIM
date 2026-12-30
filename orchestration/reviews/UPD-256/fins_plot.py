@@ -19,7 +19,7 @@ for column, pol in enumerate(('VV', 'HH')):
     top.plot(off, exact, color=INK, lw=3.4, alpha=.3, solid_capstyle='round', label='Full wave')
     below.axhspan(-3, 3, color='#ebebeb', zorder=0, lw=0, label='Within 3 dB of full wave')
     below.axhline(0, color='#b5b5b5', lw=1)
-    for key, color, label in (('before', BEFORE, 'PO in main'), ('now', NOW, 'PO with UPD-256')):
+    for key, color, label in (('before', BEFORE, 'PO before'), ('now', NOW, 'PO now')):
         x = data[key][:, number, column]
         top.plot(off, x, color=color, lw=2, label=label)
         below.plot(off, x - exact, color=color, lw=2)

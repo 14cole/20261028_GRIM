@@ -13,6 +13,9 @@ PO Solver session, commit `1c7f5215`, on top of [UPD-256](../UPD-256/README.md).
 | [`alone_or_together.py`](alone_or_together.py): 61 random bodies with up to 2, 3, 6 or all bounces, two to five frequencies in any order, some twice, bare or coated, one or two workers | 1 differs, by at most 0.01 dB. With the version before, both bodies tried differ, by up to 0.6 dB |
 | The same without bounces, 91 bodies | 2 differ, by at most 0.01 dB |
 | `alone_or_together.py same`: one frequency alone, before and now, 89 bodies | the same numbers to the last digit |
+| [`long_lists.py`](long_lists.py): 2 bodies with 520 to 700 frequencies, more than the 500 that GRIM takes at once | the same as each frequency alone |
+| [`several_in_one.py`](../UPD-235/several_in_one.py): 84 bodies with other solids drawn inside them | no level changes, as before |
+| The tests with Python 3.13, the complete Linux and Windows runs together with UPD-256 and 258 to 260 | all passed |
 | What a run tells about rays that go on after the last bounce | right on all of them |
 
 **The 0.01 dB that are left** come from the edges at joints between solids, not from the bounces. With a lower frequency in the run the search for the other solid goes farther and can find a nearer partner. The cause is passed on to the PO Solver session.
@@ -21,11 +24,15 @@ PO Solver session, commit `1c7f5215`, on top of [UPD-256](../UPD-256/README.md).
 
 CPU time of one run on one core ([`run_time.py`](run_time.py)), 72 looks, all bounces, before and now:
 
-| Body | 1 frequency | 4 | 12 or 21 |
-| --- | --- | --- | --- |
-| Example rocket | the same | 2% longer | 3% |
-| Rocket with four airfoil fins | the same | 2% | 3% |
-| Rocket with a round pipe five diameters deep in its rear | 31 s, the same | 33 to 43 s | 34 to 55 s |
-| Hollow pipe ten diameters long | 32 s, the same | 35 to 56 s, coated 45 to 73 s | |
+| Body | 1 frequency | 4 | 12 | 21 | 41 |
+| --- | --- | --- | --- | --- | --- |
+| Example rocket | the same | 2% longer | | 3% | |
+| Rocket with four airfoil fins | the same | 2% | | 3% | |
+| Rocket with a round pipe five diameters deep in its rear | the same | 33 to 43 s | 34 to 55 s | | |
+| Hollow pipe ten diameters long, open at one end | the same | 35 to 56 s | 41 to 87 s | | 43 to 105 s |
 
-Before, all frequencies shared the finest rays. Now the lower ones follow coarser rays of their own through up to 50 bounces. [UPD-258](../UPD-258/README.md) takes part of this back.
+Before, all frequencies shared the finest rays. Now the lower ones follow coarser rays of their own through up to 50 bounces. [UPD-258](../UPD-258/README.md) takes only a little of this back: 84 s instead of 87 s with 12 frequencies, 97 s instead of 105 s with 41.
+
+## Start
+
+`python -W ignore alone_or_together.py CHECKOUT SEED SECONDS [show] [edges]`, `python -W ignore run_time.py CHECKOUT BODY FREQUENCIES [coated]`, `python -W ignore long_lists.py CHECKOUT SEED SECONDS`.

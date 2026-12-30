@@ -30,3 +30,15 @@ Example rocket, 360 looks, all bounces, from the start of the run to the finishe
 | The whole runs of the table above | at most 4e-12 dB apart |
 | Stop during a long run with 401 frequencies | ends after 0.13 to 0.23 s; no file is left |
 | The library left out | the same levels, no message, and `check_speed_paths.py` says so |
+| The tab's own estimate of the run time | with the library within 15% of the run here, for 1, 41 and 201 frequencies |
+| The tests with Python 3.13, the complete Linux and Windows runs together with UPD-256, 257, 259 and 260 | all passed |
+
+**With one frequency a short run can take half a second longer.** 360 looks at the example rocket take 5.4 s instead of 4.9 s here (the middle of five runs). GRIM starts further processes when at least 5 seconds of work are left. The library saves just enough that this run stays below that limit and goes on in one process. With 1,440 looks both start processes, and the run takes 13.2 s instead of 13.9 s. Nothing needs to change.
+
+## What stays
+
+It is one more compiled file for GRIM to look after, like the eight it has. Both files, for Windows and Linux, are listed with their checksums, and `build.py --reproduce-rays` builds them again.
+
+## Start
+
+`python -W ignore on_windows.py CHECKOUT [library] [whole] [stop] [tab]` (Windows and Linux), `python -W ignore library_same.py CHECKOUT digits SEED COUNT | sums SEED SECONDS | bodies SEED SECONDS`.

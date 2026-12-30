@@ -83,11 +83,11 @@ So these bodies are as far off as the longer rockets of earlier checks (42 and 4
 
 ## The cause of P2: bounces on flat fins with shallow bevels
 
-[Found by the PO Solver session](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8202919313). The bounces treat a flat face beside a shallow crease, below 10 degrees, as part of a curved skin. The example rocket's fins are flat plates whose front and rear are beveled by 7 to 11 degrees, so their bounces go the wrong way. With the session's change (not in GRIM yet), flat faces stay flat.
+[Found by the PO Solver session](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8202919313). The bounces treated a flat face beside a shallow crease, below 10 degrees, as part of a curved skin. The example rocket's fins are flat plates whose front and rear are beveled by 7 to 11 degrees, so their bounces went the wrong way. Since [UPD-256](../../../reviews/UPD-256/README.md) flat faces stay flat.
 
 I checked it with a calculation of my own, not part of GRIM: the double reflection between two beveled metal fins at a right angle, in closed form ([`two_fins.py`](scripts/two_fins.py)). 300 mm chord and span, looks within 40 dB of the peak, VV; HH is nearly the same.
 
-| Elevation 15 degrees | Now, middle of the errors | Now, over 3 dB | With the change |
+| Elevation 15 degrees | Before, middle of the errors | Before, over 3 dB | Since UPD-256 |
 |---|---|---|---|
 | 3 GHz, bevel 6.8 degrees | 2.1 dB | 9% | 0.04 dB, 0% |
 | 5 GHz, bevel 6.8 degrees | **6.5 dB** | **97%** | 0.04 dB, 0% |
@@ -95,7 +95,7 @@ I checked it with a calculation of my own, not part of GRIM: the double reflecti
 | 5 GHz, bevel 9.5 degrees | 2.9 dB | 43% | 0.04 dB, 0% |
 | 5 GHz, bevel 0.8 degrees | 17.5 dB | 100% | the same: the change counts creases from 1 degree on |
 
-- **Curved skin stays right** ([`smooth_same.py`](scripts/smooth_same.py), [`two_wings.py`](scripts/two_wings.py)). Tubes, cones, flares, regular ogives and spheres keep their normals exactly. Thin airfoils with evenly spaced points don't, but the error of the return between two airfoil fins stays the same within 0.06 dB in the middle.
+- **Curved skin stays right** ([`smooth_same.py`](scripts/smooth_same.py), [`two_wings.py`](scripts/two_wings.py)). Tubes, cones, flares and spheres keep their normals exactly. 4 of 12 regular ogives change by up to 6 degrees, on at most 6% of their triangles. Thin airfoils with evenly spaced points don't, but the error of the return between two airfoil fins stays the same within 0.06 dB in the middle.
 - **It makes the result steadier, not closer to full wave.** The session: with another mesh of the same rocket 2, 5 and 10% of the looks move by more than 3 dB at 3, 5 and 10 GHz, before 12, 17 and 30%. Against full wave about as many looks as before are within 3 dB. Codex found the same: 156 instead of 152 of 280 looks off.
 
 ## The follow-up, F1 to F8 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8202425751))
@@ -103,7 +103,7 @@ I checked it with a calculation of my own, not part of GRIM: the double reflecti
 | | Finding | Judgment |
 |---|---|---|
 | F1, F3 | Example rocket at 1 GHz, elevation 0, against Codex's own full wave: PO misses 3 dB on 489 of 718 samples, with "Solve the round body with GHOST" on 418 | A limit of PO |
-| F5 | A run with several frequencies gives other bounces at the lower ones, because the highest decides how finely the ray tubes split | Confirmed with [`one_or_many.py`](scripts/one_or_many.py): the example rocket at 1, 3 and 5 GHz, alone or together with 10 GHz: 0, 1 and 3 of 160 levels move by more than 3 dB, at most 5.9 dB. The PO Solver session has a remedy |
+| F5 | A run with several frequencies gives other bounces at the lower ones, because the highest decides how finely the ray tubes split | Confirmed with [`one_or_many.py`](scripts/one_or_many.py): the example rocket at 1, 3 and 5 GHz, alone or together with 10 GHz: 0, 1 and 3 of 160 levels move by more than 3 dB, at most 5.9 dB. Corrected in [UPD-257](../../../reviews/UPD-257/README.md) |
 | F6 | The same rocket turned, moved or cut into other triangles: 21 to 89 of 378 samples move by more than 3 dB, mostly weak ones and nulls of VH | The bounces, see above |
 | F7 | Exactly 0 ohm; one impedance for all angles; coarse impedance tables | The first is corrected in UPD-240, the second a limit of the input. GRIM reads a coating's file in straight lines between its rows: up to 0.05 dB off for rows 0.1 GHz apart, 0.3 dB for 0.25 GHz, 1.3 dB for 0.5 GHz, 4.9 dB for 1 GHz ([`knots.py`](scripts/knots.py)). A sentence for the guide |
 | F2, F4, F8 | Its reference solver, faster full-wave runs, a script to compare | Nothing for GRIM |
