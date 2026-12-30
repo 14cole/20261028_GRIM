@@ -1,0 +1,272 @@
+[
+  {
+    "name": "constrained-0",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "te",
+      "tm"
+    ],
+    "shared_percent": [
+      0,
+      0,
+      0
+    ],
+    "target_db": -10,
+    "objective": "mean_db",
+    "keep": 3,
+    "peak_limit_db": -5
+  },
+  {
+    "name": "constrained-1",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "te",
+      "tm"
+    ],
+    "shared_percent": [
+      0,
+      0,
+      0
+    ],
+    "target_db": -10,
+    "objective": "mean_db",
+    "keep": 3,
+    "peak_limit_db": -6
+  },
+  {
+    "name": "constrained-2",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "te",
+      "tm"
+    ],
+    "shared_percent": [
+      0,
+      0,
+      0
+    ],
+    "target_db": -10,
+    "objective": "mean_db",
+    "keep": 3,
+    "peak_limit_db": -6.5
+  },
+  {
+    "name": "constrained-3",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "te",
+      "tm"
+    ],
+    "shared_percent": [
+      0,
+      0,
+      0
+    ],
+    "target_db": -10,
+    "objective": "mean_db",
+    "keep": 3,
+    "peak_limit_db": -7
+  },
+  {
+    "name": "constrained-4",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "te",
+      "tm"
+    ],
+    "shared_percent": [
+      0,
+      0,
+      0
+    ],
+    "target_db": -10,
+    "objective": "mean_db",
+    "keep": 3,
+    "peak_limit_db": -10
+  },
+  {
+    "name": "constrained-5",
+    "ohm_sq": [
+      249,
+      641,
+      47
+    ],
+    "layers": [
+      {
+        "inches": [
+          0.153,
+          0.462,
+          0.029
+        ],
+        "eps": 1,
+        "mu": 1,
+        "loss_tangent": 0
+      }
+    ],
+    "GHz": [
+      7.46,
+      9.18,
+      9.73,
+      10.81,
+      12.39
+    ],
+    "degrees": [
+      0,
+      26,
+      52
+    ],
+    "polarizations": [
+      "te",
+      "tm"
+    ],
+    "shared_percent": [
+      0,
+      0,
+      0
+    ],
+    "target_db": -16,
+    "objective": "mean_db",
+    "keep": 3,
+    "peak_limit_db": -6
+  }
+]
