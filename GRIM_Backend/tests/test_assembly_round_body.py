@@ -272,7 +272,7 @@ class Finding(unittest.TestCase):
                     found, right = body.outline / size, np.array(outline) / size
                     for one, other in ((found, right), (right, found)):
                         away, _ = round_body._nearest_piece(one, round_body._dotted(other, 0.01)[0])
-                        self.assertLess(away.max(), 1e-3)
+                        self.assertLess(away.max(), 3e-4)
                     np.testing.assert_array_equal(body.drawn, np.arange(len(mesh)))
 
     def test_what_the_estimate_takes_out_is_what_ghost_adds(self):
