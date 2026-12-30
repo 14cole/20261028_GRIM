@@ -1,4 +1,5 @@
 """A thousand deterministic closed mock-ups for CAD and PO robustness checks."""
+from concurrent.futures import ProcessPoolExecutor
 import csv
 import os
 from pathlib import Path
@@ -120,8 +121,6 @@ def inspect(i):
         # Only smooth cylinder facets and their subdivisions have centers in this band.
         info["unexpected_smooth"] = int(((edge.mean(axis=1)[:,1] > .22501*length) &
                                          (edge.mean(axis=1)[:,1] < .35999*length)).sum())
-        if i >= 80 and not (i < 960 and (i-80) % 11 == 0):
-            return info
         found = rb.find_round_body(shape.triangles)
         info["found"] = int(found is not None)
         if found is not None:
@@ -138,9 +137,8 @@ def inspect(i):
 
 if __name__ == "__main__":
     t0 = time.perf_counter()
-    with (HERE/"shapes.csv").open("w",newline="") as fp:
-        for i in range(1000):
-            row = inspect(i)
+    with ProcessPoolExecutor(max_workers=4) as pool, (HERE/"shapes.csv").open("w",newline="") as fp:
+        for i, row in enumerate(pool.map(inspect, range(1000))):
             if i == 0:
                 out = csv.DictWriter(fp, fieldnames=list(row),lineterminator="\n")
                 out.writeheader()

@@ -55,7 +55,8 @@ def run(folder):
         page.solve_button.click()
         wait(lambda:len(runs.runs)>i or page.error.isVisible())
         states=[r.state for r in runs.runs]
-        print('queue',stamp(),states,page.error.text(),flush=True)
+        report.setdefault('accepted',[]).append(stamp())
+        print('queue',report['accepted'][-1],states,page.error.text(),flush=True)
         report['states'].append(states)
         assert len(runs.runs)==i+1
     wait(lambda:not page.job_is_running())

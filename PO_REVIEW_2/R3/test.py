@@ -12,7 +12,7 @@ AZ=np.arange(0,360,12)
 EL=np.array([0,2,5,8,10])
 FREQ=[1.,3.]
 
-def generate(core):
+def generate(core, shapes=("plain", "wing"), output=HERE, transform=None):
     with tempfile.TemporaryDirectory() as folder:
         work=Path(folder)
         for name in ['models.py','independent.py','cyclic.py','start.py','runpo.py']:
@@ -24,18 +24,24 @@ def generate(core):
         import cyclic
         from runpo import stl,m,model
         cyclic.A,cyclic.E=AZ,EL
-        for shape in ['plain','wing']:
+        if transform is not None:
+            def geometry(name, n):
+                return transform(name, model(name, n))
+            cyclic.model = geometry
+        else:
+            geometry = model
+        for shape in shapes:
             t=time.perf_counter()
             mesh=work/(shape+'.stl')
-            stl(mesh,model(shape,1))
+            stl(mesh,geometry(shape,1))
             meta=m.estimate_body_from_mesh(mesh,units='meters',output_grim=work/(shape+'.grim'),
                   frequencies_ghz=FREQ,azimuths_deg=AZ,elevations_deg=EL)
             with np.load(meta['output']) as z:
-                np.save(HERE/(shape+'_PO.npy'),z['rcs_complex'][:,:,:,:2].transpose(2,0,1,3))
+                np.save(output/(shape+'_PO.npy'),z['rcs_complex'][:,:,:,:2].transpose(2,0,1,3))
             print(shape,'PO seconds',time.perf_counter()-t,'max KiB',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,flush=True)
-            for n in ([2,3] if shape=='wing' else [2]):
+            for n in ([2,3] if shape!='plain' else [2]):
                 out=[cyclic.cyclic(shape,n,f,2 if shape=='wing' else 4)[...,:2] for f in FREQ]
-                np.save(HERE/f'{shape}_{n}.npy',np.array(out))
+                np.save(output/f'{shape}_{n}.npy',np.array(out))
 
 def db(z):return 10*np.log10(4*np.pi*abs(z)**2+1e-100)
 def extrapolate(increment):

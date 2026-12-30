@@ -208,5 +208,13 @@
     "swept_po_dielectric_100mil_vehicle.grim"
   ],
   "end": 75.2393,
-  "peak_MiB": 330.5703125
+  "peak_MiB": 330.5703125,
+  "accepted": [
+    1.3224,
+    1.3425,
+    2.4815,
+    2.5879,
+    5.8392,
+    5.9264
+  ]
 }

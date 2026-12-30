@@ -6,6 +6,8 @@ At `c7edff98`, Codex drove GRIM's Linux Qt window offscreen using a fresh settin
 
 Run `python PO_REVIEW_2/R13/window.py` with GRIM's dependencies. See [the observations and six array hashes](observations.json) and [the study inputs](../R12/study.py). The optional directory argument keeps the files. Use an empty directory. The script sets the one-worker CPU budget, without changing calculation code.
 
+Run `python PO_REVIEW_2/R13/verify.py` to repeat the headless calculation and compare every filename, array shape and SHA-256 digest against the window results. [Headless results](headless.json) come from a separate stock rerun. The comparison uses the bytes of each complex array in C order. For a comparison on another machine run both scripts on that machine. The `accepted` times in the original observations were transcribed from the six queue log entries. The script now saves those timestamps directly.
+
 ## Steps and observations
 
 1. **PO Solver.** Set meters and enter 50 frequencies from 1 to 10 GHz, 360 azimuths from 0° to 359°, and four elevations at 0°, 10°, 20° and 30°. Load each isolated 12-triangle fin in turn. For each choose the magnetic and dielectric example files, pressing Solve after each choice. These are full-size result arrays on a small geometry workload. The proposed output names kept the mesh and material distinct.

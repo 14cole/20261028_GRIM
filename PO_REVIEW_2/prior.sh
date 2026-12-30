@@ -21,5 +21,7 @@ case "$1" in
         python PO_REVIEW_2/R6/evaluate.py;;
     R7) python PO_REVIEW_2/R7/components.py "$root/core"
         python PO_REVIEW_2/R7/evaluate.py;;
+    R7-plane) python PO_REVIEW_2/R7/distance.py "$root/core" four straight
+        python PO_REVIEW_2/R7/distance.py;;
     *) echo "Unknown experiment" >&2; exit 2;;
 esac
