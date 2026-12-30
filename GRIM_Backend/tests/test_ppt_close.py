@@ -15,6 +15,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
 from GRIM_Backend.datasets.grid import RcsGrid
+from GRIM_Backend.reports import workspace
 from GRIM_Backend.ui.app import GrimCutWindow
 
 EXPORT, CLOSE, STAY = "Export deck", "Close without exporting", "Cancel"
@@ -271,6 +272,15 @@ class ClosingTests(unittest.TestCase):
         self.error = ""
         self.assertEqual(len(self.close(EXPORT)), 1)
         self.assertTrue(self.closed)
+
+    def test_a_deck_that_cannot_be_shown_keeps_grim_open(self):
+        self.open_tab()
+        self.add("One")
+        self.assertTrue(self.tab.build_preview())       # The preview shows the current settings, not the deck.
+        with patch.object(workspace, "render_plot_png", side_effect=OSError(28, "No space left on device")):
+            self.close(EXPORT)
+        self.assertEqual((self.closed, self.exported, self.titles()), (False, [], ["One"]))
+        self.assertIn("No space left on device", self.tab.last_error)
 
     def test_a_canceled_export_keeps_grim_open(self):
         self.open_tab(output=False)
