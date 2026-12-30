@@ -100,9 +100,18 @@ class CoherentSums(unittest.TestCase):
                       {"phase_reference": "arbitrary origin, exp(-jwt)"}, {"time_convention": "exp(-jwt), unverified"}):
             minus = dataset(extra, field=np.conj(plus.rcs[:, 0, :, 0]))
             for combine in (plus.coherent_subtract, plus.coherent_add, plus.coherent_add_many,
-                            lambda other: coherent_divide(plus, other)):
+                            lambda other: coherent_divide(plus, other),
+                            lambda other: RcsGrid.stitch_many(plus, other, policy="coherent-mean")):
                 with self.subTest(**extra), self.assertRaisesRegex(ValueError, "different time conventions"):
                     combine(minus)
+
+    def test_only_the_coherent_mean_of_an_overlap_needs_the_same_time_convention(self):
+        plus, none = dataset({"time_convention": "exp(+jwt)"}, TURN[:4]), dataset({}, TURN[:4])
+        minus = dataset({"time_convention": "exp(-jwt)"}, TURN[:4], field=np.conj(plus.rcs[:, 0, :, 0]))
+        for policy, files in (("priority-first", (plus, minus)), ("priority-last", (plus, minus)),
+                              ("power-mean", (plus, minus)), ("coherent-mean", (plus, none))):
+            with self.subTest(policy):
+                np.testing.assert_allclose(RcsGrid.stitch_many(*files, policy=policy).rcs_power, 1.0, rtol=1e-5)
 
     def test_range_cal_data_declares_its_convention_without_a_known_phase_center(self):
         """The phase reference then says "unspecified phase center", and once counted as no declaration at all."""

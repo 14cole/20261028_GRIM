@@ -335,6 +335,10 @@ in Plotting with **Coherent -**. Or choose the one with the gap: GRIM then asks 
 other, subtracts them, and saves the difference beside the first one as
 `<with>_minus_<without>.grim`.
 
+With **Mesh** on **Automatic**, what a narrow gap adds can be several dB off if it lies about 80 dB or
+more below the return of the panel itself. Then solve both with **Fixed, not checked** and P3, as in
+[GHOST's guide](../../tools/GHOST/RUN_PROFILES.md#the-mesh-in-the-gui).
+
 The origin of the drawing runs along the line and sets the phase. Draw the outer face of the skin at
 y = 0, the outside toward +y, and the middle of the gap at x = 0, or move the difference there with
 **Phase Center…**, as for [a part with a copy at each point](#a-part-with-a-copy-at-each-point). Two

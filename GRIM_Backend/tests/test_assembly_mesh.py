@@ -14,12 +14,14 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from GRIM_Backend.assembly.calculation import workflow
+from GRIM_Backend.assembly.model import UNIT_SCALE_M
 from GRIM_Backend.geometry.frames import CAD2AXIS, to_axis_frame
 from GRIM_Backend.geometry.surface import read_surface_mesh
 from GRIM_Backend.po.calculation import coated_skin, estimate_advice, look_workers, mesh_estimate
 from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
 from GRIM_Backend.po.calculation.ray_view import RayView
 from GRIM_Backend.po.calculation.round_body import RoundBody, solved_fields
+from GRIM_Backend.po.calculation.small_roundings import rungs_of
 from GRIM_Backend.tests import test_assembly_features as shared
 from GRIM_Backend.tests.test_assembly_features import amplitude, box, load, write_stl
 from GRIM_Backend.tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
@@ -451,6 +453,340 @@ class EstimateFields(unittest.TestCase):
         self.assertEqual(said([(0.0, 0.5), (0.06, 0.25), (0.06, -0.5), (0.0, -0.5)], 96), "")
         wing = prism([(-0.5, 0.0), (0.0, 0.03), (0.5, 0.0), (0.0, -0.03)], 0.0, 2.0)
         self.assertEqual(MeshShape(wing).coarse_above_ghz(), np.inf)
+
+
+def rounded_fin(radius, steps, chord=0.2):
+    """The (chord, thickness) outline of a flat fin with a round front in so many steps."""
+    turn = np.radians(np.linspace(-90.0, 90.0, steps + 1))
+    front = 0.5 * chord - radius + radius * np.cos(turn)
+    return np.vstack([[[-0.5 * chord, radius], [-0.5 * chord, -radius]],
+                      np.stack([front, radius * np.sin(turn)], axis=1)])
+
+
+def with_a_fillet(radius, steps, length=0.2):
+    """The (radius, axis) outline of a cone on a tube whose rear rim is rounded in so many steps."""
+    turn = np.radians(np.linspace(0.0, -90.0, steps + 1))
+    rim = np.stack([0.05 - radius + radius * np.cos(turn), radius + radius * np.sin(turn)], axis=1)
+    return [(0.0, length + 0.15), (0.05, length), *map(tuple, rim), (0.0, 0.0)]
+
+
+def with_a_step(corners, rounded=0.0, steps=4):
+    """The (radius, axis) outline of a cone on a tube that ends in these square corners, each cut round
+    by this radius but the last one."""
+    line = [np.array(point) for point in [(0.0, 0.35), (0.05, 0.2), *corners, (0.0, 0.0)]]
+    outline = line[:2]
+    for before, corner, after in zip(line[1:], line[2:-2], line[3:]):
+        back, on = ((point - corner) / np.linalg.norm(point - corner) for point in (before, after))
+        turn = np.radians(np.linspace(0.0, 90.0, steps + 1)[:, None])
+        outline += [*(corner + rounded * ((1.0 - np.sin(turn)) * back + (1.0 - np.cos(turn)) * on))
+                    ] if rounded else [corner]
+    return [tuple(point) for point in outline + line[-2:]]
+
+
+def in_four(mesh):
+    """The same skin with each triangle cut into four."""
+    middle = 0.5 * (mesh + np.roll(mesh, -1, axis=1))
+    return np.concatenate([middle] + [np.stack(
+        [mesh[:, corner], middle[:, corner], middle[:, corner - 1]], axis=1) for corner in range(3)])
+
+
+def turned(mesh, degrees):
+    """The same mesh, turned about the axis of a round body."""
+    turn = np.radians(degrees)
+    return mesh @ np.array([[np.cos(turn), np.sin(turn), 0.0], [-np.sin(turn), np.cos(turn), 0.0], [0.0, 0.0, 1.0]])
+
+
+class Joints(unittest.TestCase):
+    """Bodies put together from solids, as in a CAD assembly, return what one solid does."""
+
+    NOSE = [(0.1 * (1.0 - at ** 2), 1.2 + 0.4 * at) for at in np.linspace(1.0, 0.0, 9)]
+    TUBE = [(0.0, 1.2), (0.1, 1.2), (0.1, 0.0), (0.0, 0.0)]
+    GHZ = [1.5, 6.0]
+
+    def setUp(self):
+        self.looks = toward(np.arange(0.13, 180.0, 2.0))
+
+    def fields(self, *parts, skins=None):
+        skin = None if skins is None else np.concatenate(
+            [np.broadcast_to(one, len(part)) for one, part in zip(skins, parts)])
+        impedance = None if skins is None else np.tile([[0.35 + 0.25j], [0.8 - 0.3j]], len(self.GHZ))
+        body = MeshBody(MeshShape(np.concatenate(parts), skin=skin), bounces=1)
+        return body.fields(self.looks, self.GHZ, impedance=impedance)[:, :, :2]
+
+    def assert_alike(self, found, wanted, average=0.3, single=3.0, share=0.9):
+        """In the average near the nose and the tail, and in most single looks, in dB."""
+        for ends in (slice(0, 15), slice(75, 90)):
+            mean = [10.0 * np.log10(np.mean(np.abs(each[ends]) ** 2, axis=0)) for each in (found, wanted)]
+            np.testing.assert_allclose(*mean, atol=average)
+        apart = np.abs(20.0 * np.log10(np.abs(found) / np.abs(wanted)))
+        self.assertGreaterEqual(np.mean(apart < single), share)
+
+    def test_a_smooth_joint_is_no_edge(self):
+        """However the hidden faces lie: flat on each other, a shoulder with some play, or a pipe."""
+        whole = self.fields(round_mesh(self.NOSE + self.TUBE[2:], 36))
+        nose, tube = round_mesh(self.NOSE + [(0.0, 1.2)], 36), turned(round_mesh(self.TUBE, 36), 3.0)
+        shoulder = round_mesh(self.NOSE + [(0.0959, 1.2), (0.0959, 1.1), (0.0, 1.1)], 36)
+        cup = turned(round_mesh([(0.0, 1.1), (0.096, 1.1), (0.096, 1.2)] + self.TUBE[1:], 36), 3.0)
+        inner = turned(round_mesh([(0.0, 1.21), (0.098, 1.21), (0.098, 0.0), (0.0, 0.0)], 36), 3.0)
+        thin = round_mesh([(0.098, 1.2), (0.1, 1.2), (0.1, 0.0), (0.098, 0.0), (0.098, 1.2)], 36)
+        for name, parts in (("flat", (nose, tube)), ("shoulder", (shoulder, cup)), ("pipe", (nose, thin, inner))):
+            with self.subTest(name):
+                self.assert_alike(self.fields(*parts), whole)
+
+    def test_nearer_to_the_exact_solution(self):
+        """The body of two solids, against GHOST's solution for round bodies."""
+        line = np.array(self.NOSE + self.TUBE[2:])
+        exact = solved_fields(RoundBody(np.array([0.0, 0.0, 1.0]), np.zeros(3), line, np.zeros(len(line) - 1, int),
+                                        1.0, 0.0, 36), self.looks, self.GHZ)[:, :, :2]
+        found = self.fields(round_mesh(self.NOSE + [(0.0, 1.2)], 36), turned(round_mesh(self.TUBE, 36), 3.0))
+        apart = np.abs(20.0 * np.log10(np.abs(found) / np.abs(exact)))
+        self.assertLess(np.median(apart), 1.5)              # with an edge at the joint about 2 dB
+        self.assertGreater(np.mean(apart < 3.0), 0.7)       # and 62%
+
+    def test_an_edge_at_a_joint_stays_one(self):
+        """Where the skin turns there, or its coating ends."""
+        for name, tip, skins in (("cone", [(0.0, 1.32), (0.1, 1.2)], (0, 0)), ("coated tube", self.NOSE, (0, 1)),
+                                 ("two coatings", self.NOSE, (2, 1))):
+            whole = round_mesh(tip + self.TUBE[2:], 36)
+            wanted = self.fields(whole, skins=[np.where(whole[..., 2].min(axis=1) > 1.2 - 1e-9, *skins)])
+            nose = round_mesh(tip + [(0.0, 1.2)], 36)
+            for degrees in (0.0, 3.0):
+                with self.subTest(name, degrees=degrees):
+                    tube = turned(round_mesh(self.TUBE, 36), degrees)
+                    # Flat triangles that are turned to each other hide some of the skin beside the joint.
+                    self.assert_alike(self.fields(nose, tube, skins=skins), wanted, average=1.0 if degrees else 0.3)
+
+    def test_rims_with_the_same_corners(self):
+        """Only the hidden faces have other triangles. Each solid is closed, and they are two."""
+        for name, tip, skins in (("smooth", self.NOSE, (0, 1)), ("cone", [(0.0, 1.32), (0.1, 1.2)], (0, 0))):
+            whole = round_mesh(tip + self.TUBE[2:], 36)
+            wanted = self.fields(whole, skins=[np.where(whole[..., 2].min(axis=1) > 1.2 - 1e-9, *skins)])
+            for hidden in ([(0.05, 1.2), (0.0, 1.2)], [(0.096, 1.2), (0.096, 1.1), (0.0, 1.1)]):
+                nose = round_mesh(tip + hidden, 36)
+                tube = round_mesh((self.TUBE[:1] if len(hidden) == 2 else hidden[::-1]) + self.TUBE[1:], 36)
+                with self.subTest(name, hidden=len(hidden)):
+                    shape = MeshShape(np.concatenate([nose, tube]))
+                    self.assertEqual((shape.part_count, shape.open_part_count), (2, 0))
+                    self.assert_alike(self.fields(nose, tube, skins=skins), wanted, 0.01, 0.1, 1.0)
+
+    def test_a_sleeve_keeps_its_edges(self):
+        """As in one solid: at 6 GHz a step of 8 mm is one, and at 1.5 GHz it is not."""
+        ring = [(0.108, 0.8), (0.108, 0.5)]
+        one = round_mesh(self.NOSE + [(0.1, 0.8), *ring, (0.1, 0.5)] + self.TUBE[2:], 36)
+        body = round_mesh(self.NOSE + self.TUBE[2:], 36)
+        sleeve = turned(round_mesh([(0.1, 0.8), *ring, (0.1, 0.5), (0.1, 0.8)], 36), 3.0)
+        self.assert_alike(self.fields(body, sleeve), self.fields(one), average=1.0)
+
+    def test_a_low_step_at_the_rear_corner(self):
+        """It has one edge, as in one solid, and each of the two solids half of it."""
+        nose, body = self.NOSE, round_mesh(self.NOSE + self.TUBE[2:], 36)
+        for deep, high in ((0.0003, 0.008), (0.002, 0.008), (0.004, 0.003), (0.012, 0.004)):
+            low, motor = 0.1 - high, [(0.0, 0.0), (0.1 - high, 0.0), (0.1 - high, -deep), (0.0, -deep)]
+            ring = [(0.1, 0.2), (0.1 + high, 0.2), (0.1 + high, deep), (0.1, deep), (0.1, 0.2)]
+            for name, part, one in (("motor", motor, [(0.1, 0.0), (low, 0.0), *motor[2:]]),
+                                    ("ring", ring, ring[:4] + self.TUBE[2:])):
+                with self.subTest(name, deep=deep, high=high):
+                    self.assert_alike(self.fields(body, round_mesh(part, 36)),
+                                      self.fields(round_mesh(nose + one, 36)), average=0.7)
+
+    def test_a_low_step_beside_a_thin_ring(self):
+        """The ring has the outer face at the rear there, and not the tube under it."""
+        ring = [(0.1, 0.3), (0.101, 0.3), (0.101, 0.0), (0.1, 0.0)]
+        motor = [(0.0, 0.0), (0.09, 0.0), (0.09, -0.008), (0.0, -0.008)]
+        parts = [round_mesh(each, 36) for each in (self.NOSE + self.TUBE[2:], [*ring, ring[0]], motor)]
+        self.assert_alike(self.fields(*parts), self.fields(round_mesh(self.NOSE + ring[:3] + motor[1:], 36)),
+                          average=0.5)
+
+    def test_solids_that_touch_all_around(self):
+        """A ray through two faces in the same place may meet the one of the next solid first."""
+        for name, high, low, flush in (("low ring", 0.002, 0.1, False), ("at a step down", 0.004, 0.094, False),
+                                       ("thin layer at the rear", 0.0003, 0.1, True),
+                                       ("layer at the rear", 0.0006, 0.1, True)):
+            ends = (0.6, 0.0) if flush else (0.8, 0.6)
+            ring = [(0.1, ends[0]), (0.1 + high, ends[0]), (0.1 + high, ends[1]), (0.1, ends[1])]
+            parts = [[*self.NOSE, (0.0, 1.2)], [(0.0, 1.2), (0.1, 1.2), (0.1, 0.8), (0.0, 0.8)],
+                     [(0.0, 0.8), (0.1, 0.8), (0.1, 0.6), (0.0, 0.6)], [(0.0, 0.6), (low, 0.6), (low, 0.0), (0.0, 0.0)],
+                     [*ring, ring[0]]]
+            one = [*self.NOSE, *ring, *([(0.0, 0.0)] if flush else [(low, 0.6), (low, 0.0), (0.0, 0.0)])]
+            if flush:
+                one.remove(ring[3])
+            with self.subTest(name):
+                lengths = []
+                for mesh in (np.concatenate([round_mesh(each, 36) for each in parts]), round_mesh(one, 36)):
+                    edges = MeshBody(MeshShape(mesh), bounces=1).edges_at(self.GHZ)
+                    height = np.round(edges.middle[:, 2] / 0.01)
+                    lengths.append([np.where(height == each, edges.length, 0.0) @ edges.share for each in range(121)])
+                np.testing.assert_allclose(*lengths, atol=0.01)
+
+    def test_other_frequencies_of_the_run_change_nothing(self):
+        """Also where a step is just as high as what counts as one edge."""
+        high = 0.1 * rungs_of(np.array([C0 / 1.5e9]))[0].max()
+        for off in np.linspace(-1e-4, 1e-4, 9):
+            low = 0.1 - (high + off) / np.cos(np.pi / 36)       # from the middle of an edge to the next solid
+            solids = [round_mesh(self.NOSE + [(0.0, 1.2)], 36),
+                      round_mesh([(0.0, 1.2), (low, 1.2), (low, 0.0), (0.0, 0.0)], 36)]
+            body = MeshBody(MeshShape(np.concatenate(solids)), bounces=1)
+            alone = body.fields(self.looks, [1.5])[:, 0]
+            for others in ([0.4], [0.7, 1.1, 6.0]):
+                with self.subTest(off=off, others=others):
+                    at = sorted([1.5, *others])
+                    np.testing.assert_allclose(body.fields(self.looks, at)[:, at.index(1.5)], alone,
+                                               rtol=0.0, atol=1e-9 * np.abs(alone).max())
+
+
+class SmallRoundings(unittest.TestCase):
+    """A rounding much smaller than the wavelength is an edge, however finely it is drawn."""
+
+    WAVE = 0.1      # m
+
+    def fields(self, mesh, looks, wave=WAVE, **chosen):
+        return MeshBody(MeshShape(mesh), **chosen).fields(looks, [C0 / wave / 1e9])[:, 0, :2]
+
+    def test_the_front_of_a_fin_in_any_number_of_steps(self):
+        """HH that GHOST's 2-D solver gives for 1 m of the fin, in dBsm, 0 to 60 degrees off its plane."""
+        exact = {0.02: [-3.91, -3.93, -3.81, -3.00, -3.90, -0.81, -3.98],
+                 0.05: [-2.56, -2.59, -2.52, -1.89, -2.77, -0.11, -3.01],
+                 0.10: [-0.78, -0.83, -0.83, -0.40, -1.33, 0.95, -1.86]}
+        looks = toward(np.arange(90.0, 29.0, -10.0), 90.0)
+        for radius, right in exact.items():
+            found = np.stack([self.fields(prism(rounded_fin(radius * self.WAVE, steps), -0.5, 0.5), looks)
+                              for steps in (3, 4, 6, 12, 48)])
+            with self.subTest(radius):
+                np.testing.assert_allclose(10.0 * np.log10(4.0 * np.pi * np.abs(found[..., 1]) ** 2),
+                                           np.tile(right, (5, 1)), atol=1.6)
+                self.assertLess(np.ptp(np.abs(found), axis=0).max(), 0.12 * np.abs(found).max())
+
+    def test_a_fillet_on_the_rear_rim_against_the_exact_solution(self):
+        looks, waves = toward(np.arange(0.0, 9.0, 2.0), 20.0), np.array([0.05, self.WAVE, 0.3])
+        for radius, irregular in ((0.001, ((3, 60), (3, 120), (6, 80), (6, 120))),
+                                  (0.004, ((3, 60), (6, 80), (6, 120), (12, 80)))):
+            exact = np.array(with_a_fillet(radius, 16))
+            exact = np.abs(solved_fields(RoundBody(
+                np.array([0.0, 0.0, 1.0]), np.zeros(3), exact, np.zeros(len(exact) - 1, int), 1.0, 0.0, 40),
+                looks, [C0 / self.WAVE / 1e9])[:, 0, :2])
+            found = 20.0 * np.log10(np.stack([np.abs(
+                MeshBody(MeshShape(mesh)).fields(looks, C0 / waves / 1e9)[..., :2]) for mesh in (
+                *(round_mesh(with_a_fillet(radius, steps), 40) for steps in (2, 3, 6, 12)),
+                *(offset_mesh(with_a_fillet(radius, steps), sides) for steps, sides in irregular))]))
+            with self.subTest(radius):
+                self.assertLess(np.abs(found[:, :-1, 1] - 20.0 * np.log10(exact[:-1])).max(), 2.0)
+                # In all these meshes alike, also along the axis, where each ray runs along the skin.
+                np.testing.assert_array_less(np.ptp(found, axis=0).max(axis=(0, 2)), [2.2, 1.0, 1.0])
+
+    def test_no_number_of_steps_loses_the_rear_rim_along_the_axis(self):
+        """Some bends of the fillet may see the wall beside it and others not, which depends on the wave."""
+        waves = 0.004 / np.geomspace(0.05, 0.2, 13)
+        found = np.stack([MeshBody(MeshShape(round_mesh(with_a_fillet(0.004, steps), 40)), bounces=1).fields(
+            toward([0.0, 1.0], 20.0), C0 / waves / 1e9)[..., :2] for steps in (10, 11, 12, 13, 16, 20, 48)])
+        self.assertLess((np.abs(found - found[-1]) / np.abs(found[-1]).mean(axis=1)[:, None]).max(), 0.12)
+
+    def test_a_tiny_fillet_on_a_long_body_does_not_hide_its_own_edge(self):
+        """Its strips are too narrow to have a direction. Some have that of the wall and do not bend."""
+        looks, length = toward(np.array([0.0, 0.5, 3.0, 9.0]), 20.0), 8.0
+        sharp = [(0.0, length + 0.15), (0.05, length), (0.05, 0.0), (0.0, 0.0)]
+        found = 20.0 * np.log10(np.abs(np.stack([self.fields(round_mesh(outline, 80), looks, bounces=1)
+                                                 for outline in (sharp, *(with_a_fillet(radius, steps, length)
+                                                 for radius in (0.0011, 0.002) for steps in (3, 6, 12)))])))
+        np.testing.assert_allclose(found[1:], np.tile(found[0], (6, 1, 1)), atol=0.6)
+
+    def test_the_edge_of_a_swept_wing_goes_up_to_its_ends(self):
+        """The way across the front edge runs off the wing there, which strips do not show."""
+        found = []
+        for pieces in (1, 80):
+            place = np.linspace(-0.1, 0.1, pieces + 1)
+            mesh = np.concatenate([part[(np.ptp(part[:, :, 0], axis=1) > 0.0)
+                                        | (np.abs(part[:, :, 0]).min(axis=1) == 0.1)] for part in (
+                prism(rounded_fin(0.006, 8), *ends) for ends in zip(place, place[1:]))])
+            mesh[:, :, 0] -= 0.7 * mesh[:, :, 1]
+            edges, _, _, _ = MeshShape(mesh).roundings.joined([self.WAVE])
+            found.append(edges.share[:, 0] @ (edges.length * (edges.angle - np.pi)))
+        self.assertAlmostEqual(found[1] / found[0], 1.0, delta=0.01)
+
+    def test_every_frequency_alone_and_no_jump_where_the_rule_ends(self):
+        body, looks = MeshBody(MeshShape(prism(rounded_fin(0.01, 12), -0.5, 0.5))), toward([90.0, 70.0], 90.0)
+        together = body.fields(looks, [2.0, 7.3, 12.0])
+        for column, frequency in enumerate((2.0, 7.3, 12.0)):
+            np.testing.assert_allclose(body.fields(looks, [frequency])[:, 0], together[:, column], atol=1e-9)
+        # The radius goes from 0.25 to 0.75 wavelengths, and the edges along it from all to none.
+        frequency = C0 / 0.01 / 1e9 * np.arange(0.25, 0.75, 0.005)
+        edges, _, _, rungs = body.shape.roundings.joined(C0 / frequency / 1e9)
+        share = edges.length @ edges.share @ rungs
+        self.assertGreater(share[0], 3.0)
+        self.assertEqual(share[-1], 0.0)
+        self.assertLess(np.abs(np.diff(share)).max(), 0.1 * np.max(share))
+
+    def test_where_there_is_no_such_edge(self):
+        turn, along = np.linspace(0.0, np.pi, 25), np.linspace(-1.0, 1.0, 41)
+        hollow = np.radians(np.linspace(0.0, 90.0, 7))
+        bodies = {
+            "tube": round_mesh([(0.0, 0.35), (0.05, 0.2), (0.05, 0.0), (0.0, 0.0)], 96),
+            "leaning": offset_mesh([(0.0, 0.5), (0.05, 0.35), (0.05, 0.0), (0.0, 0.0)]),
+            # Its flat sides are as long as the skin is round.
+            "nose in few sides": round_mesh([
+                (0.0, 0.6), (0.004, 0.588), (0.0135, 0.559), (0.05, 0.4), (0.05, 0.0), (0.0, 0.0)], 18),
+            "ball": round_mesh(0.03 * np.stack([np.sin(turn), np.cos(turn)], axis=1), 48),
+            "ogive": round_mesh(np.stack([0.05 * (1.0 - along ** 2), -0.4 * along], axis=1), 48),
+            "box": box((0.3, 0.2, 0.1)), "square-cut plate": box((0.5, 0.2, 0.004)),
+            "bends inward": round_mesh([(0.0, 0.3), (0.03, 0.3), *zip(
+                0.035 - 0.005 * np.cos(hollow), 0.005 - 0.005 * np.sin(hollow)), (0.1, 0.0), (0.1, -0.1),
+                (0.0, -0.1)], 64)}
+        for name, mesh in bodies.items():
+            with self.subTest(name):
+                edges, alone, low, _ = MeshShape(mesh).roundings.joined([0.2, 0.1, 0.05])
+                self.assertEqual(np.abs(edges.share).sum(), 0.0)
+                np.testing.assert_array_equal(alone, 1.0)
+                self.assertEqual(len(low.height), 0)
+
+    def test_low_steps_and_gaps_with_sharp_and_round_corners(self):
+        """Near the nose, against the level in dB that solve_monostatic_rcs_bor gives, VV and HH.
+
+        A step of 0.02 wavelengths is no edge, however it is drawn, and hides no rim behind it.
+        """
+        thin, end = 0.048, 0.12
+        cases = {
+            "wider": ([(0.05, end), (0.052, end), (0.052, 0.0)],
+                      [-33.6, -33.8, -34.6], [-33.6, -33.6, -33.9]),
+            "narrower": ([(0.05, end), (thin, end), (thin, 0.0)],
+                         [-34.9, -35.2, -36.2], [-34.9, -34.9, -35.1]),
+            "gap": ([(0.05, end), (thin, end), (thin, end - 0.004), (0.05, end - 0.004), (0.05, 0.0)],
+                    [-33.8, -34.2, -35.1], [-33.8, -33.9, -34.1]),
+            "at the rear": ([(0.05, 0.005), (thin, 0.005), (thin, 0.0)],
+                            [-36.0, -36.4, -37.4], [-36.0, -36.1, -36.3])}
+        for name, (corners, *exact) in cases.items():
+            with self.subTest(name):
+                found = 20.0 * np.log10(np.abs([self.fields(round_mesh(with_a_step(corners, rounded), 40), toward(
+                    [0.0, 2.0, 4.0], 20.0)) for rounded in (0.0, 0.0005)]))
+                self.assertLess(np.abs(found - np.transpose(exact)).max(), 2.0)
+                self.assertLess(np.ptp(found, axis=0).max(), 1.2)
+
+    def test_steps_of_a_rounding_with_several_triangles_across(self):
+        """The bends at both ends of it are no edges by themselves, also where no triangle reaches both."""
+        mesh, looks = prism(rounded_fin(0.003, 5), -0.2, 0.2), toward([90.0, 80.0, 60.0, 20.0], 90.0)
+        found = [self.fields(some, looks) for some in (mesh, in_four(mesh), in_four(in_four(mesh)))]
+        for finer in found[1:]:
+            np.testing.assert_allclose(finer, found[0], atol=0.01 * np.abs(found[0]).max())
+
+    def test_many_frequencies_take_no_more_memory(self):
+        """What is kept for each edge is found for a few wavelengths a factor of sqrt(2) apart."""
+        roundings = MeshShape(round_mesh(with_a_fillet(0.003, 6), 40)).roundings
+        wavelengths = C0 / np.linspace(2e9, 18e9, 1001)
+        edges, alone, low, rungs = roundings.joined(wavelengths)
+        self.assertEqual(rungs.shape, (8, 1001))
+        self.assertEqual({part.shape[1] for part in (edges.share, alone, low.share)}, {8})
+        np.testing.assert_allclose(rungs.sum(axis=0), 1.0, rtol=1e-12)
+        for column in (0, 400, 1000):
+            one, one_alone, _, one_rungs = roundings.joined(wavelengths[[column]])
+            np.testing.assert_allclose(alone @ rungs[:, column], one_alone @ one_rungs[:, 0], atol=1e-12)
+            self.assertAlmostEqual(edges.length @ edges.share @ rungs[:, column],
+                                   one.length @ one.share @ one_rungs[:, 0], places=12)
+
+    def test_an_edge_behind_a_wall(self):
+        fin = prism(rounded_fin(0.002, 12), -0.2, 0.2)
+        wall = box((0.6, 0.01, 0.3)) + [0.0, 0.3, 0.0]
+        for looks, hidden in ((toward([90.0, 88.0], 90.0), True), (toward([90.0, 80.0], 60.0), False)):
+            apart = np.abs(self.fields(np.concatenate([fin, wall]), looks, bounces=1)
+                           - self.fields(wall, looks, bounces=1))
+            (self.assertLess if hidden else self.assertGreater)(apart[:, 1].max(), 1e-6)
 
 
 def plate(corner, along, up):
@@ -1091,23 +1427,35 @@ class EstimateAdvice(unittest.TestCase):
                           "1.7 hours", "10 hours", "1,111 hours"])
         shape = estimate_advice.shape_of(box())
         self.assertGreater(estimate_advice.measured_speed(shape).seconds(400, 9), 0.0)
-        # By a clock that only the looks move. A coated one takes three times as long here.
+        # A step that is an edge at some frequencies only. The trial looks take fewer of them.
+        shape = estimate_advice.shape_of(round_mesh(
+            [(0.0, 1.0), (0.1, 1.0), (0.1, 0.5), (0.101, 0.5), (0.101, 0.4), (0.1, 0.4), (0.1, 0.0), (0.0, 0.0)], 12))
+        edges = estimate_advice.tried_edges(shape)
+        self.assertTrue(len(edges[0].low.height))
+        self.assertGreater(estimate_advice.measured_speed(shape, edges=edges).seconds(400, 9), 0.0)
+        # By a clock that only the search for edges and the looks move. A coated one takes three times
+        # as long here.
         now = [0.0]
+
+        def edges_at(*_):
+            now[0] += 7.0
+            return mock.MagicMock()
 
         def fields(directions, frequencies, impedance, **_):
             once = 2.0 + 0.1 * len(frequencies)
             now[0] += 0.5 * len(frequencies) + len(directions) * once * (1 if impedance is None else 3)
 
-        with mock.patch.object(mesh_estimate, "MeshBody", return_value=mock.Mock(fields=fields)), \
+        with mock.patch.object(mesh_estimate, "MeshBody", return_value=mock.Mock(
+                    fields=fields, edges_at=edges_at)), \
                 mock.patch.object(estimate_advice.time, "perf_counter", lambda: now[0]):
             for coated, look in ((False, 2.9), (True, 8.7)):
                 speed = estimate_advice.measured_speed(shape, coated=coated)
                 for cores, spent in ((1, 400 * look), (8, 1.0 + 400 * look / 8)):
                     self.assertAlmostEqual(
-                        speed._replace(cores=cores).seconds(400, 9), 9 * 0.5 + spent, places=6)
+                        speed._replace(cores=cores).seconds(400, 9), 7.0 + 9 * 0.5 + spent, places=6)
                 # Too short for processes.
                 self.assertAlmostEqual(
-                    speed._replace(cores=8).seconds(0.1, 9), 4.5 + 0.1 * look / 1.5, places=6)
+                    speed._replace(cores=8).seconds(0.1, 9), 11.5 + 0.1 * look / 1.5, places=6)
         with self.assertRaises(InterruptedError):
             estimate_advice.measured_speed(shape, cancel_check=lambda: True)
         # The progress tells the time left, once it is known.
@@ -1164,6 +1512,12 @@ class EstimateFile(shared.BuildFiles):
         write_stl(self.dir / "box_mm.stl", 1000.0 * box())
         other = self.estimate("mm.grim", "box_mm.stl", units="mm")
         np.testing.assert_allclose(amplitude(load(other["output"])), amplitude(payload), atol=1e-6)
+        # The file keeps the names that the tabs know, whatever a script wrote.
+        for given, kept in (("mm", "millimeters"), (" M", "meters"), ("in", "inches"), ("inch", "inches"),
+                            ("ft", "feet"), ("feet", "feet")):
+            made = self.estimate("units.grim", units=given)
+            self.assertEqual(mesh_estimate.mesh_estimate_record(load(made["output"]))["mesh_units"], kept)
+            self.assertIn(kept, UNIT_SCALE_M)
 
     def test_the_number_of_bounces(self):
         """All are followed unless a number is chosen, and the file says which it was."""
@@ -1233,6 +1587,23 @@ class EstimateFile(shared.BuildFiles):
         z = (120.0 + 150.0j) / coated_skin.ETA0
         np.testing.assert_allclose(
             amplitude(payload)[[0, 3], 0, 0, :2] / bare[[0, 3], 0, 0, :2], (1 - z) / (1 + z), atol=0.08)
+        # Exactly 0 ohm is metal, along the skin as well, and at some frequencies alone too.
+        looks = dict(azimuths_deg=[0.0, 30.0, 89.9, 90.0], elevations_deg=[0.0, 0.01, 40.0])
+        (self.dir / "zero.csv").write_text(
+            "Frequency (GHz),Resistance (ohm),Reactance (ohm)\n2,0,0\n3,0,0\n4,140,160\n")
+        found = [amplitude(load(self.estimate("zero.grim", frequencies_ghz=[2.0, 3.0, 4.0], coating=file, **looks)[
+            "output"])) for file in (None, self.dir / "zero.csv")]
+        np.testing.assert_allclose(found[0][:, :, :2], found[1][:, :, :2], atol=1e-12)
+        self.assertGreater(np.abs(found[0] - found[1])[:, :, 2].max(), 0.1)
+        # Many frequencies are computed in parts, which changes nothing and takes less memory.
+        many, seen = dict(coating=table, frequencies_ghz=np.linspace(2.0, 4.0, 7), elevations_deg=[0.0, 40.0]), []
+        whole = amplitude(load(self.estimate("many.grim", **many)["output"]))
+        with mock.patch.object(mesh_estimate, "_FREQUENCIES_AT_ONCE", 3), mock.patch.object(
+                coated_skin, "CoatedEdges", side_effect=coated_skin.CoatedEdges) as tables:
+            parts = self.estimate("many.grim", progress_callback=lambda done, *_: seen.append(done), **many)
+        self.assertEqual([call.args[1].shape for call in tables.call_args_list], [(2, 3), (2, 3), (2, 1)])
+        np.testing.assert_allclose(amplitude(load(parts["output"])), whole, atol=1e-12)
+        self.assertEqual(seen, sorted(seen))
         plan = self.plan(made["output"])
         self.assertIn(words + ". The vehicle is an estimate too.", " ".join(plan.validation_warnings))
         for frequencies, text in (([1.0, 3.0], "covers 2 to 4 GHz. The estimate needs 1 to 3 GHz"),

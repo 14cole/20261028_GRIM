@@ -1893,15 +1893,6 @@ class ImpedanceGui(ProjectStateMixin, AnalysisWorkflowMixin, InverseResultsMixin
         if p:
             self.ibc_batch_output_dir_var.set(p)
 
-    def _coerce_bool(self, value: object) -> bool:
-        if isinstance(value, bool):
-            return value
-        if isinstance(value, (int, float)):
-            return bool(value)
-        if isinstance(value, str):
-            return value.strip().lower() in {"1", "true", "yes", "on"}
-        return False
-
 
     def _save_project(self) -> bool:
         try:

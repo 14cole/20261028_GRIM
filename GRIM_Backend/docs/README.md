@@ -1048,7 +1048,8 @@ Input order is significant for the priority policies:
   available in single-source cells and becomes unknown in cells with multiple
   contributors.
 - `coherent-mean` averages usable complex fields. Samples with finite power but
-  missing phase are masked individually and counted. Missing or conflicting
+  missing phase are masked individually and counted. Files that declare opposite
+  time conventions are refused, as by **Coherent +**. Other missing or conflicting
   phase-reference and time-convention annotations are recorded as advisories
   without changing the supplied samples.
 
@@ -1287,9 +1288,9 @@ and body, which **Show the change from the body alone** draws instead. Saved res
 can be added for comparison. Use the plot toolbar to save a figure.
 
 Opposite declared time conventions (`exp(+jωt)` vs `exp(-jωt)`) stop a coherent sum,
-subtraction, or division. The convention counts in `time_convention`, `phase_reference`
-and `amplitude_convention`, with `i` or `j`, `ω` or `2πf`, and `exp(...)` or `e^{...}`.
-All tools read it the same way.
+subtraction, division, or mean (`coherent-mean` of **Join / Merge**). The convention
+counts in `time_convention`, `phase_reference` and `amplitude_convention`, with `i` or
+`j`, `ω` or `2πf`, and `exp(...)` or `e^{...}`. All tools read it the same way.
 
 GHOST 2-D `amplitude_version` is provenance, not an eligibility requirement.
 Subtraction uses the supplied complex samples even with mixed or absent
@@ -1872,8 +1873,9 @@ the line-expansion placement workflow. When inputs do not declare a phase
 center, time convention, or polarization basis, coherent work uses the
 available complex samples, masks unusable cells, and records missing facts
 without fabricating values. The channels are matched by name, so their order may
-differ. Conflicting convention annotations are also
-advisory; the arithmetic applies no inferred field conversion. Only a declared
+differ. Opposite declared time conventions are refused. Other conflicting
+convention annotations are also advisory; the arithmetic applies no inferred
+field conversion. Only a declared
 V direction opposite to the first input's changes samples: the sign of VH and HV
 (see **Join / Merge**).
 `--attest-coherent-metadata` can record a stronger user statement but is not

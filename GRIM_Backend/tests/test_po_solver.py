@@ -550,6 +550,7 @@ class PoSolver(BuildFiles):
         canvas.draw()
 
         def line(key):
+            self.app.processEvents()                    # the list is laid out
             return listed.choice(key).mapTo(page, listed.choice(key).rect().center())
 
         def surface(group):
@@ -613,6 +614,7 @@ class PoSolver(BuildFiles):
         write_stl(self.dir / "part.stl", box()[:2])
         page.set_area(str(self.dir / "part.stl"))
         self.look()
+        self.app.processEvents()                        # the list is laid out
         canvas.draw()
         self.assertEqual(drag(line("rest"), foam)[0], False)
         self.assertEqual(drag(line(""), foam)[0], True)
@@ -1980,8 +1982,17 @@ class PoSolver(BuildFiles):
         self.assertNotIn("round body", names())
         # When Solve was pressed before that was known, nothing else is solved in its place.
         page._solve(tuple(page.materials.lines()), True)
-        self.assertIn("this mesh has no round body", page.error.text())
+        self.assertIn("This mesh has no round body.", page.error.text())
         self.assertFalse(page.job_is_running())
+        # A nose that floats in front of its tube is not left out without a word.
+        parts = [round_mesh([*OUTLINE[:13], (0.0, 0.15)], 48) + [0.0, 0.0, 0.05],
+                 round_mesh([(0.0, 0.15), *OUTLINE[12:]], 40)]
+        write_stl(self.dir / "apart.stl", np.concatenate(parts) @ CAD2AXIS)
+        self.choose(page.mesh, self.dir / "apart.stl")
+        self.until(lambda: page._survey.round_body is not None)
+        self.look()
+        self.assertFalse(box_.isEnabled())
+        self.assertIn("lie apart", box_.toolTip())
 
     def test_counts_azimuth_in_the_axes_of_the_mesh(self):
         page = self.page
@@ -2292,6 +2303,17 @@ class PoSolver(BuildFiles):
         self.assertEqual((shown(), offered()), (([], "a"), False))
         click(1)
         self.assertEqual((shown(), offered()), ((["b"], "b"), True))
+        # Assembly gets no run that was not solved at the frequency that is plotted.
+        click(0, 0)
+        run, frequency = runs.current(), page.plot.at["frequencies"][1]
+        run.samples = dict(run.samples, frequencies=run.samples["frequencies"] + 1.0)
+        page.plot.show_runs(runs.plotted())
+        self.assertEqual((frequency.count(), run.name[-1], drawn(), offered()), (2, "b", {"b"}, True))
+        frequency.setCurrentIndex(0)
+        self.assertEqual((drawn(), offered()), ({"a"}, False))
+        frequency.setCurrentIndex(1)
+        self.assertEqual((drawn(), offered()), ({"b"}, True))
+        click(0, 0)
         # The arrow keys do the same.
         for key, wanted in ((Qt.Key.Key_Down, "c"), (Qt.Key.Key_Up, "b"), (Qt.Key.Key_PageUp, "a")):
             QTest.keyClick(table, key)
@@ -2524,6 +2546,10 @@ class PoSolver(BuildFiles):
         self.reuse(result)
         self.assertIn("box.stl was not found, ram.csv was not found", again.error.text())
         self.assertEqual(again._body_of(again.runs.current())["mesh"], "")
+        # Units that the tab does not know are asked for, and not taken for the ones chosen last.
+        again.runs.current().record["mesh_units"] = "yards"
+        again.runs.use_button.click()
+        self.assertIn("ram.csv was not found, choose the units of the mesh.", again.error.text())
         self.refused("Choose the surface mesh")
         # Any other file is refused, and changes nothing.
         data = Path(result).read_bytes()

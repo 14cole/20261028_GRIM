@@ -724,6 +724,17 @@ class RingGaps(RoundBodies):
                     gaps = gap_places(np.array([*front, *deep, *shallow, *tail]), np.array([*front, *between, *tail]))
                     self.assertEqual([round(gap["depth"], 6) for gap in gaps], [0.01, 0.0005])
 
+    def test_a_wide_shallow_gap_with_one_end_in_the_corner_of_a_flare(self):
+        """Beside a deep one. The skin can get wider or narrower there, behind the gap or in front of it."""
+        deep, shallow = [(0.1, 0.2), (0.09, 0.19), (0.1, 0.18)], [(0.1, 0.02), (0.0995, 0.0), (0.1, -0.02)]
+        for far in (0.12, 0.08):
+            with_gap = np.array([(0.0, 0.5), (0.1, 0.5), *deep, *shallow, (far, -0.05), (far, -0.5), (0.0, -0.5)])
+            clean = np.array([(0.0, 0.5), (0.1, 0.5), (0.1, -0.02), (far, -0.05), (far, -0.5), (0.0, -0.5)])
+            for name, turn in (("behind", 1), ("in front", -1)):
+                with self.subTest(far=far, corner=name):
+                    gaps = gap_places(with_gap[::turn] * [1, turn], clean[::turn] * [1, turn])
+                    self.assertEqual(sorted(round(gap["depth"], 6) for gap in gaps), [0.0005, 0.01])
+
     def test_a_joint_drawn_with_few_decimals_keeps_its_two_files_apart(self):
         """An ogive on a tube, each file with points of its own to 0.1 mm or 0.001 in."""
         def drawn(count, *joint, unit):
