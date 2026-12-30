@@ -35,3 +35,22 @@ The complex return F is in meters and RCS is 4π|F|². Both polarizations coinci
 **Metal still covered by air.** `mirror.py` places displaced dipole rings inside a convex PEC and fits the two tangential E components. It uses an independent axial integral for backscatter. The smooth TM and TE controls in `mirror.log` are within 0.00040 dB of Mie over all three resolutions. On the inscribed metal meridian, the last changes at the exact roots with eight bare nodes are 0.00198 and 0.00254 dB. `facet.py` repeats that test on the actual sampled shapes at the actual frequencies. It accepts the finest fit only when the final level change is below 0.1 dB and the area-weighted boundary residual is below 3%. The small changes in drawing caused by changing the number of chords are physically present in this fit.
 
 **Dielectric facets.** `waves.py` expands axial fields in magnetic and electric vector spherical waves. It fits both tangential fields on the two dielectric boundaries and the tangential E field on the metal. This has a higher burden near corners than the smooth-shell calculation. `project.py` also projects the residual onto angular vector harmonics. Both use the equal-index material pair, so they apply only at exact tie. Multipole cutoffs below twice the number of facets can report a false plateau. Oscillations or a residual above the preregistered threshold disqualify an apparent agreement. A comparison to a smooth target alone cannot attribute a discrepancy to the equations for a supplied polygon.
+
+## Supplemental controls
+
+```sh
+python extend.py > extend.csv
+python offset.py > offset.csv
+python compare.py --save
+python freeze.py > frozen.jsonl
+```
+
+Run the first three after generating `project.csv`. These produce the data used by `compare.py` and the final `projections.csv` and `partitions.csv`. The fourth command repeats two full public solves with a controlled substitution for the equation weights, using a local patch that disappears on return. The original production measurements remain in `screen.jsonl`. Running `quick.py` after that checks the residual of the intervention against the original measurements. A replay with the archived data needs no new public solve.
+
+The unweighted least-squares fit of the four dielectric boundary equations proved unreliable near the weak minimum. For example, with 28 chords at the weak rank tie it still had 3.83% residual at 96 spherical orders. Its first plateau missed the change when the cutoff passed twice the chord count. This failed control is retained in `waves.csv`. The second method projects those same equations onto the angular vector harmonics and solves the resulting square system. The projected series in `project.csv` and `extend.csv` crosses several harmonics of the 28 chords. Beyond order 96, `extend.py` removes the growing factorial scales and evaluates the regular and irregular radial series directly. The original and scaled forms at order 124 agree within 0.000000001 dB. The projection on smooth shells at both tested size parameters agrees with Mie within 0.000000001 dB at orders 16 and 20. An area-weighted tangential residual is a diagnostic, not a rigorous far-field error bound. No solver comparison uses an unresolved fit.
+
+The fixed cases and thresholds were committed before the initial solves in `f4641d6` and `475364b`. The weak frequency and gates were added in `46427ff` before those specific solves, after the original test showed little sensitivity. The projected check in `f673319` follows an observed false plateau. The causal experiment was registered separately in `239fd58` after the initial rank triplet. None of the limits changed.
+
+`python offset_freeze.py > offset-frozen.jsonl` repeats the intervention at the higher frequency. `python units.py` specifies the two imperial cases with reversed material IDs. `confirm.py` includes the second certified check and both imperial cases. The rejection diagnostics are summarized in cases 26 and 27. `runs/quality.py` lines 589–592 measure level differences with a small per-frequency floor. These are separate from the unfloored direct errors in the tables.
+
+The same geometries and frequency grids can be used with `python quick.py --live 23 25` for the direct jump, `python quick.py --live 17 22` for the invisible layer, and `python quick.py --live 26 27` for the production refusals. Archive-only replay uses `python quick.py`, covering all three in one pass.
