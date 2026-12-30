@@ -1,0 +1,7 @@
+trial,mesh,coating,cumulative_wall_s,cumulative_cpu_s,max_MiB,cumulative_hits,entries,max_abs_m,max_abs_dB,changed_over3,unequal
+stock,rectangular,magnetic_100mil,8.879519112000025,8.879376794,157.265625,0,0,0.0,0.0,0,0
+stock,rectangular,dielectric_100mil,18.39523882200001,18.404582092,166.4140625,0,0,0.0,0.0,0,0
+stock,tapered,magnetic_100mil,27.039210138000044,27.049896713,166.421875,0,0,0.0,0.0,0,0
+stock,tapered,dielectric_100mil,35.693373342000086,35.692101783,166.453125,0,0,0.0,0.0,0,0
+stock,swept,magnetic_100mil,45.060414289999926,45.053038645,166.453125,0,0,0.0,0.0,0,0
+stock,swept,dielectric_100mil,55.05462492099991,55.04286536,166.453125,0,0,0.0,0.0,0,0

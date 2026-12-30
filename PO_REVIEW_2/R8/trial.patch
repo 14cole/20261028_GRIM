@@ -86,4 +86,3 @@ index dc327dd..d355b48 100644
          share = np.clip(1.0 / 3.0 + np.einsum(
              "nij,nj->ni", gradient, point - self.shape.triangles[face].mean(axis=1)), 0.0, 1.0)
          normal = np.einsum("ni,nij->nj", share, normals)
-
