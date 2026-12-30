@@ -33,13 +33,14 @@ What you will notice:
 
 Earlier changes, all in the version that was checked on the owner's PC on 2026-12-29: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-30 08:52 UTC.
+Last updated 2026-12-30 09:10 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
 | UPD-261 | **PO Solver** · PO Solver: thin parts at a joint between solids, and slots in a wall before an edge | [`ca779e92`](https://github.com/14cole/20261028_GRIM/commit/ca779e923abd5bd064c0163e2d32c6aa815bff30) | In review | Both complete runs passed; comparisons with one-piece bodies |
+| UPD-262 | **PO Solver** · PO Solver: bodies with long hollow pipes run faster again with many frequencies | [`41aabfea`](https://github.com/14cole/20261028_GRIM/commit/41aabfea436872bfef0e7a5c8cd0489cd7363c6a) | In review | Read it, complete runs on Linux and Windows together with UPD-261 |
 
 ## Skeptical review of `main`
 
