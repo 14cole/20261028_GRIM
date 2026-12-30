@@ -1,0 +1,142 @@
+diff --git a/GRIM_Backend/datasets/metadata.py b/GRIM_Backend/datasets/metadata.py
+index a2e94206..7dccbc2a 100644
+--- a/GRIM_Backend/datasets/metadata.py
++++ b/GRIM_Backend/datasets/metadata.py
+@@ -205,15 +205,20 @@ class GridMetadataMixin:
+             )
+         )
+ 
+-    def _coherent_source_convention_values(self, key):
+-        """Return explicit source declarations without promoting one-sided data."""
++    def _coherent_source_convention_values(self, key, *, placeholders=False):
++        """Return explicit source declarations without promoting one-sided data.
++
++        A declaration that calls something unknown counts only with ``placeholders``:
++        it can still name what is known, such as the time convention beside an
++        unspecified phase center.
++        """
+ 
+         values = []
+         # Keep both declarations when units and extra contradict each other;
+         # treating that case as missing would let confirmation hide a conflict.
+         values.extend(
+             value for value in self.inspect_scalar_metadata(key).declarations
+-            if not self._metadata_placeholder(value)
++            if placeholders or not self._metadata_placeholder(value)
+         )
+         raw = (self.extra or {}).get("coherent_source_conventions_json")
+         if raw is not None:
+@@ -227,7 +232,7 @@ class GridMetadataMixin:
+                         str(value).strip()
+                         for value in stored
+                         if str(value).strip()
+-                        and not self._metadata_placeholder(value)
++                        and (placeholders or not self._metadata_placeholder(value))
+                     )
+             except (TypeError, ValueError, json.JSONDecodeError, AttributeError):
+ 
+@@ -296,7 +301,7 @@ class GridMetadataMixin:
+         for label, grid in zip(labels, inputs):
+             values = set().union(*(
+                 named_time_signs(value) for key in TIME_CONVENTION_KEYS
+-                for value in grid._coherent_source_convention_values(key)
++                for value in grid._coherent_source_convention_values(key, placeholders=True)
+             )) or {
+                 self._canonical_time_convention(value)
+                 for value in grid._coherent_source_convention_values("time_convention")
+diff --git a/GRIM_Backend/isar/support.py b/GRIM_Backend/isar/support.py
+index d332a338..f1bd1b51 100644
+--- a/GRIM_Backend/isar/support.py
++++ b/GRIM_Backend/isar/support.py
+@@ -149,7 +149,7 @@ def _regular_sweep(positions, error) -> tuple[np.ndarray, float]:
+             or np.abs(steps - counts * unit).max() > 0.1 * unit):
+         return positions, 0.0
+     numbers = np.cumsum(np.r_[0.0, np.maximum(counts - 1.0, 1.0)])
+-    if not _is_even(numbers, positions, unit, _spread(unit, error)):
++    if not _is_even(numbers, positions, unit, _spread(unit, error)) or _lacks_every_nth(counts, numbers, positions, unit, error):
+         return positions, 0.0
+     return np.polyval(np.polyfit(numbers, positions, 1), numbers), unit
+ 
+@@ -172,6 +172,24 @@ def _is_even(numbers, positions, unit, allowed) -> bool:
+     return bool(spreads.min() <= allowed)
+ 
+ 
++def _lacks_every_nth(counts, numbers, positions, unit, error) -> bool:
++    """Whether steps of one and two units are those of an exact sweep that lacks every tenth sample, for example.
++
++    Rounding places the larger steps at such equal distances only for a step of 1.1 units, 1.05
++    and the like. Such a sweep begins or ends at a number that rounding does not change, so
++    there are half as many samples before its first or after its last larger step.
++    """
++    if np.ptp(np.diff(np.flatnonzero(counts > 1.0))):
++        return False
++    allowed = _spread(unit, error) / 2.0
++    for number, position in ((numbers - numbers[0], positions - positions[0]),
++                             (numbers[-1] - numbers[::-1], positions[-1] - positions[::-1])):
++        number, position = number[1:], position[1:]
++        if ((position - allowed) / number).max() <= ((position + allowed) / number).min():
++            return False
++    return True
++
++
+ def _even_sweep(positions, start, unit, error, lowest) -> tuple[int, int, np.ndarray]:
+     """``(first, stop, values)``: the even sweep behind the rounded ``positions[first:stop]``.
+ 
+@@ -213,7 +231,8 @@ def _even_sweep(positions, start, unit, error, lowest) -> tuple[int, int, np.nda
+     decimal = abs(np.log10(unit) - np.round(np.log10(unit))) < 0.02
+     if (seldom == 1 or (fewest == 1.0 or seldom < _LARGER_STEPS) and np.any(beside < fewest + 1.5)
+             or fewest == 1.0 and np.count_nonzero(own > 1.0) < _LARGER_STEPS
+-            or fewest == 1.0 and not decimal and own.max() == 2.0 and np.all(own[1:] + own[:-1] == 3.0)):
++            or fewest == 1.0 and not decimal and own.max() == 2.0 and np.all(own[1:] + own[:-1] == 3.0)
++            or fewest == 1.0 and _lacks_every_nth(own, numbers, positions[first:stop], unit, error)):
+         values = positions[first:stop]
+     return first, stop, values
+ 
+@@ -376,16 +395,26 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
+ 
+ 
+ def _patterns(measured):
+-    """The different rows of ``measured``, each with the rows like it.
++    """The parts of a joined sweep: the samples that each holds, and which rows of ``measured`` are its own.
+ 
+-    Three rows alike that hold 1% of the samples come from a sweep of their own.
+-    Samples that are missing here and there leave rows unlike each other.
++    Rows that hold nearly the same samples belong together, as some can be missing here and there.
++    Three of them that hold 1% of the samples come from a sweep of their own.
+     """
+-    _rows, first, which = np.unique(np.packbits(measured, axis=1), axis=0, return_index=True, return_inverse=True)
+-    which, held = which.ravel(), measured.sum(axis=1)
+-    for number in np.flatnonzero((np.bincount(which) >= 3) & (np.bincount(which, held) >= 0.01 * held.sum())):
+-        if held[first[number]] > 1:
+-            yield measured[first[number]], which == number
++    _rows, first, which, count = np.unique(np.packbits(measured, axis=1), axis=0,
++                                           return_index=True, return_inverse=True, return_counts=True)
++    which, rows = which.ravel(), measured[first]
++    held, total = rows.sum(axis=1), measured.sum()
++    left = held > 1
++    for _part in range(20):
++        if not left.any():
++            break
++        leader = max(np.flatnonzero(left), key=lambda row: (count[row], held[row]))
++        both = (rows & rows[leader]).sum(axis=1)
++        alike = left & (both >= 0.75 * (held + held[leader] - both))
++        left &= ~alike
++        looks = alike[which]
++        if looks.sum() >= 3 and measured[looks].sum() >= 0.01 * total:
++            yield measured[looks].any(axis=0), looks
+ 
+ 
+ def look_steps(azimuth_degrees, frequency_hz, measured=None) -> tuple[np.ndarray, np.ndarray]:
+diff --git a/GRIM_Backend/plotting/modes/az_vs_range_mode.py b/GRIM_Backend/plotting/modes/az_vs_range_mode.py
+index 4d0d1724..7c912f0d 100644
+--- a/GRIM_Backend/plotting/modes/az_vs_range_mode.py
++++ b/GRIM_Backend/plotting/modes/az_vs_range_mode.py
+@@ -435,7 +435,7 @@ def _prepare_panel(request, plan, freq_hz, metadata_notes, frequency_plan, index
+         request.reference, dataset, "azimuth", azimuth, request.selectors.get("azimuth"))
+     measured = _measured_samples(dataset, azimuth, frequency, elevation[0], polarization[0],
+                                  cancel_check=lambda: bool(check_cancel(cancel)))
+-    if not measured.any():
++    if np.count_nonzero(measured.any(axis=0)) < 2:
+         raise ValueError(_NO_PROFILE)
+     limits = _supported_delays(freq_hz, measured)
+     even = not frequency_plan["info"]["resampled"]

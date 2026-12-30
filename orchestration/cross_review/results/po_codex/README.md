@@ -15,7 +15,7 @@ The orchestrator session ran the scripts from it on the same version, and measur
 | P9 | A thin strip with round ends reads far too high in VV near its plane | Confirmed against GHOST's exact 2-D solution, see below | A case for the trial with thin wings that the owner has approved |
 | P14 | The largest piece sizes in the guide are targets, not bounds | Right (`PO_SOLVER_METHOD.md`, lines 172 to 175 and 306 to 308) | A sentence in the guide |
 | P8, P10, P12, P13 | Small radii in wavelengths; a look 1.5 micrometers off a plane; Cancel at 99%; a difference of 0.0002 | Known limits, or without effect | Nothing |
-| P11 | The phase integral in C would make a run 1.4 to 2.2 times faster | Not repeated here | Approved by the owner on 2026-12-29; the PO Solver session builds it after the open corrections |
+| P11 | The phase integral in C would make a run 1.4 to 2.2 times faster | Measured by the PO Solver session on whole runs: 1.7 times for spheres, 1.24 times for the example rocket | Approved by the owner on 2026-12-29; the PO Solver session builds it after the open corrections |
 
 ## P2 and P4: what the bounces add depends a little on the mesh
 
@@ -81,7 +81,37 @@ Neither solver is part of GRIM. [`family.py`](scripts/family.py) with the presen
 
 So these bodies are as far off as the longer rockets of earlier checks (42 and 46%). **What is new: when two designs are compared, PO can get the direction of a change wrong**, in about one look in five when wings take the place of fins, even with the check box, and seldom when only the fins' shape changes. That is a limit of the method.
 
+## The cause of P2: bounces on flat fins with shallow bevels
+
+[Found by the PO Solver session](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8202919313). The bounces treat a flat face beside a shallow crease, below 10 degrees, as part of a curved skin. The example rocket's fins are flat plates whose front and rear are beveled by 7 to 11 degrees, so their bounces go the wrong way. With the session's change (not in GRIM yet), flat faces stay flat.
+
+I checked it with a calculation of my own, not part of GRIM: the double reflection between two beveled metal fins at a right angle, in closed form ([`two_fins.py`](scripts/two_fins.py)). 300 mm chord and span, looks within 40 dB of the peak, VV; HH is nearly the same.
+
+| Elevation 15 degrees | Now, middle of the errors | Now, over 3 dB | With the change |
+|---|---|---|---|
+| 3 GHz, bevel 6.8 degrees | 2.1 dB | 9% | 0.04 dB, 0% |
+| 5 GHz, bevel 6.8 degrees | **6.5 dB** | **97%** | 0.04 dB, 0% |
+| 5 GHz, bevel 4 degrees | 9.8 dB | 100% | 0.06 dB, 0% |
+| 5 GHz, bevel 9.5 degrees | 2.9 dB | 43% | 0.04 dB, 0% |
+| 5 GHz, bevel 0.8 degrees | 17.5 dB | 100% | the same: the change counts creases from 1 degree on |
+
+- **Curved skin stays right** ([`smooth_same.py`](scripts/smooth_same.py), [`two_wings.py`](scripts/two_wings.py)). Tubes, cones, flares, regular ogives and spheres keep their normals exactly. Thin airfoils with evenly spaced points don't, but the error of the return between two airfoil fins stays the same within 0.06 dB in the middle.
+- **It makes the result steadier, not closer to full wave.** The session: with another mesh of the same rocket 2, 5 and 10% of the looks move by more than 3 dB at 3, 5 and 10 GHz, before 12, 17 and 30%. Against full wave about as many looks as before are within 3 dB. Codex found the same: 156 instead of 152 of 280 looks off.
+
+## The follow-up, F1 to F8 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8202425751))
+
+| | Finding | Judgment |
+|---|---|---|
+| F1, F3 | Example rocket at 1 GHz, elevation 0, against Codex's own full wave: PO misses 3 dB on 489 of 718 samples, with "Solve the round body with GHOST" on 418 | A limit of PO |
+| F5 | A run with several frequencies gives other bounces at the lower ones, because the highest decides how finely the ray tubes split | Confirmed with [`one_or_many.py`](scripts/one_or_many.py): the example rocket at 1, 3 and 5 GHz, alone or together with 10 GHz: 0, 1 and 3 of 160 levels move by more than 3 dB, at most 5.9 dB. The PO Solver session has a remedy |
+| F6 | The same rocket turned, moved or cut into other triangles: 21 to 89 of 378 samples move by more than 3 dB, mostly weak ones and nulls of VH | The bounces, see above |
+| F7 | Exactly 0 ohm; one impedance for all angles; coarse impedance tables | The first is corrected in UPD-240, the second a limit of the input. GRIM reads a coating's file in straight lines between its rows: up to 0.05 dB off for rows 0.1 GHz apart, 0.3 dB for 0.25 GHz, 1.3 dB for 0.5 GHz, 4.9 dB for 1 GHz ([`knots.py`](scripts/knots.py)). A sentence for the guide |
+| F2, F4, F8 | Its reference solver, faster full-wave runs, a script to compare | Nothing for GRIM |
+
+What Codex found later stands on [the page of its second round](../codex_second_round/README.md).
+
 ## Start
 
 `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore scripts/po_same.py CHECKOUT GHZ` (some minutes), `scripts/po_tubes.py CHECKOUT GHZ ELEVATION` (five minutes).
+`scripts/two_fins.py CHECKOUT GHZ ELEVATION [BEVEL_DEG]`, `scripts/smooth_same.py CHECKOUT SEED`, `scripts/two_wings.py CHECKOUT GHZ ELEVATION TWIST`, `scripts/one_or_many.py CHECKOUT [coated]`, `scripts/knots.py CHECKOUT`.
 `strip_ends.py CHECKOUT` needs the folder of [`lib.py`](../fourth_round/scripts/po/lib.py), the checkout and its `tools/GHOST` on `PYTHONPATH`.

@@ -44,7 +44,8 @@ Complete tests on `main` with this update: Linux 121 of 121 files, 1,598 tests (
 ## What stays
 
 - Runs of small bodies take about as long as before, some up to twice as long.
-- A gap less its skin across the limit of 512 elements can be up to 0.7 dB off.
+- A gap less its skin across the limit of 512 elements was up to 0.7 dB off in these panels (0.3 to 0.45 m wide, 6 to 14 GHz).
+- Very narrow or shallow filled seams in wide panels can be several dB off where their return lies about 80 dB or more below the panel's: [cases from Codex, repeated](../../cross_review/results/codex_second_round/README.md#narrow-seams-in-wide-panels-ghost-item-1).
 - A round body drawn with few straight sides is solved as drawn: with 16 sides a coated cylinder is up to 21 dB off the smooth circle in a deep minimum, with 128 sides 1.5 dB (Codex, not repeated).
 
 ## Start
