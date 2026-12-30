@@ -1,6 +1,6 @@
 # Codex's second round of reviews, December 29 and 30
 
-Codex reviewed `main` 86a88420 (Plotting, PPT, Assembly, FREDDY), GHOST's update fa05ec33 and the open PO Solver updates (c7edff98) once more, in 78 comments on [issue 81](https://github.com/14cole/20261028_GRIM/issues/81) up to 01:25 UTC on December 30. I read them all, repeated what they call a fault, and passed the confirmed ones on to the sessions, one message each. This page holds the results. Numbers marked "Codex" are not repeated. Nothing in GRIM was changed by it.
+Codex reviewed `main` 86a88420 (Plotting, PPT, Assembly, FREDDY), GHOST's update fa05ec33 and the open PO Solver updates (c7edff98) once more, in 83 comments on [issue 81](https://github.com/14cole/20261028_GRIM/issues/81) up to 01:46 UTC on December 30. I read them all, repeated what they call a fault, and passed the confirmed ones on to the sessions, one message each. This page holds the results. Numbers marked "Codex" are not repeated. Nothing in GRIM was changed by it.
 
 ## Confirmed and passed on
 
@@ -12,7 +12,7 @@ Codex reviewed `main` 86a88420 (Plotting, PPT, Assembly, FREDDY), GHOST's update
 | --- | --- | --- |
 | 8 coarse looks with one more hole each: range shown, false copy | ±7.48 m, copy at -0.07 dB | ±3.74 m, no copy |
 | Random joined sweeps with 0.2% missing: a coarse look taken for a fine one | 497 of 677 | 0 |
-| The same with 1 to 5% missing | 1,870 of 1,900 | 0 |
+| The same with 1 to 5% missing | 2,473 of 2,500 | 0 |
 | 8 to 12 GHz in parts of 0.12° and 0.6°, 3% missing: strongest false return beyond three cells, 10 cases | -18.6 dB (median) | -36.1 dB |
 | The same without missing samples | -34.4 dB | -39.1 dB |
 
@@ -22,7 +22,7 @@ Trial: rows that hold nearly the same samples (three quarters of them) belong to
 
 **3. The time sign is lost if it stands only in `amplitude_convention`** ([T8](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203517283)). Offset, a phase shift and a move drop that field (`datasets/metadata.py`, `_response_independent_extra`). An ISAR target at (+0.195, +0.294) m then stands at (-0.195, -0.294) m, and coherent sums are up to 6 dB off. GRIM's own files carry the sign in other fields, so only foreign files are hit.
 
-**4. The memory limit chosen in the ISAR window isn't used for one step of a Composite** ([T10](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203656282)). In `plotting/modes/isar_render.py`, about line 345, `_composite_geometry` is called outside of `compute_memory_policy`. With 6 GiB chosen the image is still refused at 2 GiB.
+**4. The memory limit chosen in the ISAR window isn't used for one step of a Composite** ([T10](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203656282)). In `plotting/modes/isar_render.py`, about line 345, `_composite_geometry` is called outside of `compute_memory_policy`. With 6 GiB chosen the image is still refused at 2 GiB. I confirmed this one in the code, not with a run.
 
 ### PPT ([part A](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203243299))
 
@@ -46,6 +46,8 @@ Trial: rows that hold nearly the same samples (three quarters of them) belong to
 - **3.5, low priority. A shallow, wide ring (0.5 mm deep, 40 mm wide) just before a flare, beside a deep gap, isn't found**, so it can count twice ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203560893)). With one more point on the outline it is found.
 
 ### GHOST
+
+All three points, with the sentence on narrow seams below, are corrected in [UPD-243](../../../reviews/UPD-243/README.md), which is in `main`.
 
 - **5.1. A wrong sign in the guide** ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203367269)). `NUMERICAL_METHODS.md`, about line 233, must read `k0^2 (alpha - 1) + (1 - 1/beta) s^2`. The code has it right.
 - **8. A test's helper divides by zero** for a groove with an opening of 9 degrees ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8203494770)). None of the tests uses that angle.
@@ -71,7 +73,7 @@ Trial: rows that hold nearly the same samples (three quarters of them) belong to
 
 **Cause.** From 512 elements on, the first mesh is eight times coarser. The panel with the seam and the panel without it then get different meshes on the outside, and their small errors decide a difference that lies far below both.
 
-**When it matters.** In [80 random panels](scripts/seams_random.py) up to 13 wavelengths wide, with filled seams 0.1 to 1.5 mm wide and 0.5 to 6 mm deep at 2 to 10 GHz, VV was never more than 1.6 dB off. HH was more than 3 dB off only where the seam's return lies 100 dB or more below the panel's. So usual seams are right, and I treat it as a limit for a sentence in GHOST's guide. Codex's remedy, the same outer mesh for both solutions, was right in all of its 34 cases and saved 7% of the time (Codex). That would be something new, for the owner to decide.
+**When it matters.** In [80 random panels](scripts/seams_random.py) up to 13 wavelengths wide, with filled seams 0.1 to 1.5 mm wide and 0.5 to 6 mm deep at 2 to 10 GHz, VV was never more than 1.6 dB off. HH was more than 3 dB off only where the seam's return lies 100 dB or more below the panel's. So usual seams are right. It is a limit, and GHOST's guide names it since UPD-243. Codex's remedy, the same outer mesh for both solutions, was right in all of its 34 cases and saved 7% of the time (Codex). That would be something new, for the owner to decide.
 
 ## Looked at, no fault or a known limit
 
