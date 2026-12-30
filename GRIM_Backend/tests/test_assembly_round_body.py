@@ -324,6 +324,25 @@ class Finding(unittest.TestCase):
                 self.assertLess(np.linalg.norm(np.cross(moved - body.foot, body.axis)), 2e-6)
                 self.assertAlmostEqual(body.outline[:, 0].max(), 0.05, delta=2e-6)
 
+    def test_large_fins_on_a_fine_mesh(self):
+        """The search looks at a part of a fine mesh only. Fins of a few large triangles count no more by that,
+        also where they stand on one side only."""
+        rows = [*NOSE, *((0.05, height) for height in np.linspace(0.15, -0.2, 30)[1:]), (0.0, -0.2)]
+        tube = round_mesh(rows, 96)
+        for number, (count, height) in enumerate(
+                ((1, 0.1), (1, 0.1), (2, 0.08), (3, 0.1), (4, 0.05), (4, 0.1), (4, 0.15))):
+            turned = Rotation.random(random_state=number).as_matrix()
+            mesh = (np.concatenate([tube, fins(count, height)]) @ turned.T).astype(np.float32).astype(float)
+            with self.subTest(count=count, height=height), mock.patch.object(round_body, "_MOST_TRIED", 500):
+                body = find_round_body(mesh)
+                self.assertIsNotNone(body)
+                self.assertGreater(body.shown, 0.98)
+                self.assertLess(np.linalg.norm(np.cross(body.axis, turned[:, 2])), 1e-4)
+                # The axis can point to either end.
+                along = np.sign(body.axis @ turned[:, 2])
+                away, _ = round_body._nearest_piece(body.outline * [1.0, along], OUTLINE)
+                self.assertLess(away.max(), 3e-4)
+
     def test_other_shapes_have_none(self):
         rng = np.random.default_rng(3)
         ribbon = round_mesh(OUTLINE, 48) * [1.6, 1.0, 1.0]
