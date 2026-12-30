@@ -33,6 +33,19 @@ CPU time of one run on one core ([`run_time.py`](run_time.py)), 72 looks, all bo
 
 Before, all frequencies shared the finest rays. Now the lower ones follow coarser rays of their own through up to 50 bounces. [UPD-258](../UPD-258/README.md) takes only a little of this back: 84 s instead of 87 s with 12 frequencies, 97 s instead of 105 s with 41.
 
+**A remedy, tried here and passed on to the PO Solver session:** rays are split for whole octaves of the wavenumber only, three lines in `_follow` ([`octaves.diff`](octaves.diff)). Then most frequencies of a run share their rays again. CPU seconds with UPD-256 to 260, measured side by side:
+
+| Body | Frequencies | As in `main` | Whole octaves |
+| --- | --- | --- | --- |
+| Hollow pipe ten diameters long | 1 | 31.8 | 32.4 |
+| | 12 | 76.5 | 53.6 |
+| | 41 | 90.7 | 52.8 |
+| Rocket with a round pipe five diameters deep in its rear | 12 | 51.9 | 42.0 |
+| Example rocket, rocket with four airfoil fins | 1, 21 | | the same within 2% |
+
+A frequency still gives the same alone as with others: 0 of 24 random bodies differ. Levels are as close to much finer rays as before ([`octaves.py`](octaves.py), 8 random bodies from three seeds, half of them pipes): 2.6, 4.5 and 0% of the levels are more than 1 dB off as in `main`, and 1.8, 3.1 and 0% with whole octaves. The price: with one frequency these bodies took 0, 20 and 8% longer.
+
 ## Start
 
 `python -W ignore alone_or_together.py CHECKOUT SEED SECONDS [show] [edges]`, `python -W ignore run_time.py CHECKOUT BODY FREQUENCIES [coated]`, `python -W ignore long_lists.py CHECKOUT SEED SECONDS`.
+`python -W ignore octaves.py CHECKOUT_WITH_THE_TRIAL SEED SECONDS` (15 minutes with 300 seconds).

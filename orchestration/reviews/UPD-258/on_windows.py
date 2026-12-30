@@ -1,7 +1,8 @@
-"""on_windows.py CHECKOUT [library|whole|stop|tab ...]: the PO Solver's compiled phase sums (UPD-258) on this computer.
+"""on_windows.py CHECKOUT [library|whole|coated|stop|tab ...]: the PO Solver's compiled phase sums (UPD-258) on this computer.
 
 library: which compiled libraries load; the sums against NumPy; whole random bodies with and without the library.
 whole:   the example rocket with 360 looks and 1, 41 and 201 frequencies, as a run writes it to a file, with the library and with a Python that can't load it: seconds, how far the levels lie apart, and what the run says.
+coated:  the same with the example's magnetic coating on the whole rocket.
 stop:    a long run is stopped after a few seconds. How long does it take until it ends?
 tab:     the PO Solver tab with the same rocket: the time it tells before the run, and the time the run takes.
 Without a part: all of them. Works on Linux too."""
@@ -53,11 +54,12 @@ def frequencies(count):
     return [10.] if count == 1 else np.linspace(2., 10., count).tolist()
 
 
-def one_run(count, out):
+def one_run(count, out, coated=False):
     from GRIM_Backend.po.calculation.mesh_estimate import estimate_body_from_mesh
+    layer = str(tree / 'GRIM_Backend/po/example/magnetic_100mil.csv')
     begun = time.perf_counter()
     estimate_body_from_mesh(tree / 'GRIM_Backend/po/example/rocket.exo', units='inches', output_grim=out, frequencies_ghz=frequencies(count),
-                            azimuths_deg=range(360), elevations_deg=[0.])
+                            azimuths_deg=range(360), elevations_deg=[0.], **(dict(block_coatings=dict(nose=layer, body=layer, fins=layer)) if coated else {}))
     print(f'{time.perf_counter() - begun:.2f}')
 
 
@@ -71,7 +73,11 @@ def library(folder):
         print(f'  library_same.py {what}: ' + ' | '.join(said.splitlines()[-3:]), f'(exit code {code})', flush=True)
 
 
-def whole(folder):
+def coated(folder):
+    whole(folder, 'coated')
+
+
+def whole(folder, *more):
     import numpy as np
     from GRIM_Backend.datasets.grid import RcsGrid
     for count in (1, 41, 201):
@@ -79,7 +85,7 @@ def whole(folder):
         for with_it in (True, False, True, False) if count < 200 else (True, False):
             out = Path(folder) / f'rocket_{count}_{with_it}.grim'
             out.unlink(missing_ok=True)
-            seconds, said, code = python('-W', 'ignore', __file__, tree, 'one', count, out, library=with_it, folder=folder)
+            seconds, said, code = python('-W', 'ignore', __file__, tree, 'one', count, out, *more, library=with_it, folder=folder)
             lines = said.splitlines()
             if code or len(lines) != 1:
                 print(f'  WRONG: {count} frequencies, library {with_it}: exit code {code}, it says: {said[-1500:]}')
@@ -91,7 +97,7 @@ def whole(folder):
             a, b = levels[True], levels[False]
             db = lambda f: 20 * np.log10(np.maximum(abs(f), 1e-30))
             some = db(b) > db(b).max() - 100
-            print(f'  example rocket, 360 looks, {count:3d} frequencies: {min(took[False]):6.1f} s without the library, {min(took[True]):6.1f} s with it '
+            print(f'  example rocket{", coated" if more else ""}, 360 looks, {count:3d} frequencies: {min(took[False]):6.1f} s without the library, {min(took[True]):6.1f} s with it '
                   f'({min(took[False]) / min(took[True]):.2f} times faster); levels at most {abs(db(a) - db(b))[some].max():.1e} dB apart, down to 100 dB below the peak; no message', flush=True)
 
 
@@ -169,7 +175,7 @@ def tab(folder):
 
 asked = sys.argv[2:]
 if asked[:1] == ['one']:
-    one_run(int(asked[1]), asked[2])
+    one_run(int(asked[1]), asked[2], 'coated' in asked)
 elif asked[:1] == ['one_stop']:
     one_stop(float(asked[1]))
 elif asked[:1] == ['one_tab']:

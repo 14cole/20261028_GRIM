@@ -1,4 +1,4 @@
-# UPD-258: PO Solver runs with many frequencies take less than half the time
+# UPD-258: PO Solver runs with many frequencies take about half the time or less
 
 PO Solver session, commit `596312f7`, on top of [UPD-257](../UPD-257/README.md). Reviewed on 2026-12-30. It is the second of the two speedups that the owner approved on 2026-12-29.
 
@@ -17,6 +17,8 @@ Example rocket, 360 looks, all bounces, from the start of the run to the finishe
 | 1 | 4.6 and 5.0 s | 6.8 and 6.3 s |
 | 41 | 16.1 and 5.7 s | 25.7 and 8.8 s |
 | 201 | 60.8 and 11.8 s | 100 and 17.2 s |
+
+**A coated body gains less,** because its reflection is still worked out by NumPy for each triangle, ray and frequency. The same rocket with the example's magnetic coating all over (`on_windows.py CHECKOUT coated`), here on Linux: 4.7 and 4.6 s with 1 frequency, 28.4 and 18.4 s with 41, 136 and 67 s with 201.
 
 ## Checked
 
@@ -42,4 +44,4 @@ It is one more compiled file for GRIM to look after, like the eight it has. Both
 
 ## Start
 
-`python -W ignore on_windows.py CHECKOUT [library] [whole] [stop] [tab]` (Windows and Linux), `python -W ignore library_same.py CHECKOUT digits SEED COUNT | sums SEED SECONDS | bodies SEED SECONDS`.
+`python -W ignore on_windows.py CHECKOUT [library] [whole] [coated] [stop] [tab]` (Windows and Linux), `python -W ignore library_same.py CHECKOUT digits SEED COUNT | sums SEED SECONDS | bodies SEED SECONDS`.
