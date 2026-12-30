@@ -504,7 +504,8 @@ exports read the full-resolution samples. Large images instead show the
 maximum of each block (peaks remain visible, narrow nulls may not); hover
 reports the native cell value. On polar plots hover and marker azimuths use
 the plotted angular unit and the tick-label convention (−180, 180], and two markers
-differ by the shortest way around.
+differ by the shortest way around. Curves stand at the center where they are below
+the smallest level of a polar plot, and markers there are hidden.
 
 RF Compare uses one explicit selected azimuth, elevation, or
 frequency sector per dataset and matches coordinates one-to-one. Its 0–100 RF

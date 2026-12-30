@@ -1007,7 +1007,9 @@ def render_plot_png(
     )
     FigureCanvasAgg(figure)
     if plot.kind == "azimuth_polar":
-        axes = figure.add_subplot(111, projection="polar")
+        from GRIM_Backend.plotting.polar_axes import GrimPolarAxes
+
+        axes = figure.add_subplot(111, axes_class=GrimPolarAxes)
         figure.subplots_adjust(
             left=0.13, right=0.87, bottom=0.15,
             top=_multi_plot_axes_top(plot, height_points),
