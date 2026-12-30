@@ -36,6 +36,7 @@ class Skin(NamedTuple):
     right: float                  # where the drawing ends
     lines: List[Tuple[Dict[str, Any], float, bool]]     # segment, height, drawn away from the axis; top first
     media: List[int]              # the skin's layers, top first
+    materials: List[int]          # all of the drawing
     lowest: float
     detail: float                 # the shortest line of the fastener
     corners: set                  # the fastener's points where its outline turns or branches
@@ -107,7 +108,9 @@ def read_drawing(snapshot, meters_per_unit=0.0254) -> Skin:
     lines = [(segments[chain.row], float(point[1]), last) for chain, last, point in free]
     lowest = min(float(chain.pts[:, 1].min()) for chain in chains)
     corners = _corners(fastener, [(radius, height) for _, height, _ in lines], tolerance)
-    return Skin(fastener, radius, right, lines, media, lowest, detail, corners)
+    sides = {3: 1, 4: 1, 5: 2}                # how many of a segment's sides are a material, by TYPE
+    materials = {flag for chain in chains for flag in (chain.pos_mat, chain.neg_mat)[:sides.get(chain.seg_type, 0)]}
+    return Skin(fastener, radius, right, lines, media, sorted(materials), lowest, detail, corners)
 
 
 def _corners(segments, starts, tolerance):
@@ -160,7 +163,9 @@ def _fine_at_corners(segment, corners, wavelength):
 def plate(snapshot, skin: Skin, radius, wavelength, with_fastener=True):
     """The closed drawing of one round plate, with the fastener or with the bare skin in its place.
 
-    Lengths are in the drawing's units. Both plates have the same panels outside the fastener.
+    Lengths are in the drawing's units. Both plates have the same panels outside the fastener, and
+    the solver weighs their equations by the same materials. Otherwise the small errors at the
+    plate's edge would not cancel.
     """
     near, corner = min(skin.detail, skin.radius / 8.0), CORNER * wavelength
     segments = [_fine_at_corners(segment, skin.corners, wavelength) for segment in skin.fastener if with_fastener]
@@ -175,7 +180,7 @@ def plate(snapshot, skin: Skin, radius, wavelength, with_fastener=True):
             segments.append(_with(segment, points if outward else points[::-1], properties={1: density}))
     back = min(skin.lines[-1][1] - THICKNESS * wavelength, skin.lowest - FLOOR * wavelength)
     segments += _edge_and_back(skin, radius, back, density, wavelength)
-    return dict(snapshot, segments=segments, segment_count=len(segments))
+    return dict(snapshot, segments=segments, segment_count=len(segments), _bor_other_materials=skin.materials)
 
 
 def _edge_and_back(skin: Skin, radius, back, density, wavelength=0.0):

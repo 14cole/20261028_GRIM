@@ -2189,6 +2189,7 @@ def solve_monostatic_rcs_bor(
         lam0 = float(current_mesh[0])
         control_frequencies = [freq_ghz] + ([mesh_ref_ghz] if mesh_ref_ghz is not None else [])
         _configure_segment_mesh(chains, geometry_snapshot, materials, control_frequencies)
+        other_media = [materials.get_medium(flag, freq_ghz) for flag in geometry_snapshot.get("_bor_other_materials", ())]
         graded_junctions = (_mark_impedance_junctions(groups[0], materials, freq_ghz)
                             if kind == "conductor" else 0)
         surface_layout = _bor_surface_layout(groups, kind, lam0)
@@ -2359,7 +2360,7 @@ def solve_monostatic_rcs_bor(
                                             check_abort=check_abort,
                                             table_precision=table_precision_key,
                                             assembly=assembly_key,
-                                            stream_budget_gb=stream_budget)
+                                            stream_budget_gb=stream_budget, other_media=other_media)
             for w in out.get("warnings", []):
                 materials.warn_once(w)
             formulation_label = ("BoR-MoM PMCHWT partial coating "
@@ -2431,7 +2432,7 @@ def solve_monostatic_rcs_bor(
                 mode_tol=mode_tol, workers=workers, progress=report,
                 check_abort=check_abort, table_precision=table_precision_key,
                 assembly=assembly_key, stream_budget_gb=stream_budget,
-                formulation="pmchwt-banded", extra={},
+                formulation="pmchwt-banded", extra={}, other_media=other_media,
             )
             formulation_label = (f"BoR-MoM PMCHWT banded coatings "
                                  f"({len(regions) - 1} band(s), "

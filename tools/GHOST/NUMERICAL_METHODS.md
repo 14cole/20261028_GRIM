@@ -1070,7 +1070,8 @@ wavelength in what it touches, or the drawn skin's N if that is negative. It is 
 fastener, except in the fastener's place. Small panels also stand next to the fastener and at the
 plate's corners, the first 0.005 wavelengths long. A coated fastener can return
 less than a hundredth of what its plate returns. Without the small panels at the corners the plate's own error
-was a third of such a response.
+was a third of such a response. Most of that error cancels, as it is the same on both plates. For this the solver
+also weighs the equations of both plates by all materials of the drawing, although only one of them holds the fastener's.
 
 With the finer mesh of the usual check, only the smallest plate is solved again. Its change is added to
 all four differences, and the usual limits apply to the fastener's own response.

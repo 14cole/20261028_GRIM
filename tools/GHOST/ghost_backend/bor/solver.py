@@ -136,7 +136,7 @@ _COMPLEX128_BYTES = np.dtype(np.complex128).itemsize
 BOR_INTERFACE_WEIGHT_PHASE_DEGREES = 15.0
 
 
-def _region_equation_weights(media, exterior=0):
+def _region_equation_weights(media, exterior=0, others=()):
     """Unit-modulus weight of each region's equations, exterior normalized to 1.
 
     ``media`` holds ``None`` (air) or ``(eps_r, mu_r)`` per region.  Regions are
@@ -144,13 +144,16 @@ def _region_equation_weights(media, exterior=0):
     every interface the denser side is the one rotated negatively.  Equal
     products share a rank and keep plain PMCHWT between them: their reactive
     parts have the same sign and cannot cancel.
+
+    ``others`` are media that take part in the ranking without a region here. Two
+    bodies whose fields are subtracted need the same weights in what they share.
     """
     density = [1.0 if medium is None else float(np.real(complex(medium[0]) * complex(medium[1])))
-               for medium in media]
+               for medium in (*media, *others)]
     levels = sorted({round(value, 12) for value in density})
     rank = [levels.index(round(value, 12)) for value in density]
     theta = math.radians(BOR_INTERFACE_WEIGHT_PHASE_DEGREES)
-    return [complex(np.exp(-1j * theta * (r - rank[exterior]))) for r in rank]
+    return [complex(np.exp(-1j * theta * (r - rank[exterior]))) for r in rank[:len(media)]]
 
 
 def _rotation_mass(solver):
@@ -5587,7 +5590,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
                               table_precision: 'str' = "auto",
                               assembly: 'str' = "auto",
                               stream_budget_gb: 'float' = 8.0,
-                              surface_wave_mode_bandwidth: 'float' = 0.0) -> 'Dict':
+                              surface_wave_mode_bandwidth: 'float' = 0.0, other_media=()) -> 'Dict':
     """Monostatic RCS of a PEC body PARTIALLY covered by a homogeneous coating:
     the dielectric interface S_d (points_interface) terminates on the PEC
     surface at junction circles where air, coating, and conductor meet.
@@ -5804,7 +5807,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         k, rho_max, thetas, n_modes, surface_wave_bandwidth=surface_wave_mode_bandwidth
     )
     eta_ratio2 = (ETA0 / sd_L.eta) ** 2
-    weight = _region_equation_weights([None, (eps_r, mu_r)])[1]
+    weight = _region_equation_weights([None, (eps_r, mu_r)], others=other_media)[1]
 
     Nd, N2 = sd_e.Nn, s2_L.Nn
     N1 = [b.Nn for b in bares]
@@ -6281,7 +6284,7 @@ class _MultiRegionBor:
     sigma = +1 there (the far field then sums their (J, M) directly)."""
 
     def __init__(self, surfaces, regions, freq_hz: 'float', gauss_order: 'int' = FAR_GAUSS_ORDER,
-                 near_factor: 'float' = 2.0, near_order: 'int' = 12):
+                 near_factor: 'float' = 2.0, near_order: 'int' = 12, other_media=()):
         surfaces, regions = _validate_bor_region_incidence(surfaces, regions)
         surfaces = [
             (_validate_solve_bor_generatrix(points, "efie"), is_conductor)
@@ -6302,7 +6305,7 @@ class _MultiRegionBor:
         self.is_cond = [bool(c) for (_, c) in surfaces]
         self.weight = _region_equation_weights(
             [region.get("medium") for region in regions],
-            next(ri for ri, region in enumerate(regions) if region.get("exterior")))
+            next(ri for ri, region in enumerate(regions) if region.get("exterior")), other_media)
         self.weighted = any(value != 1.0 for value in self.weight)
         self.adj: 'List[List[int]]' = [[] for _ in surfaces]
         self.sigma: 'Dict[Tuple[int, int], int]' = {}
@@ -6836,7 +6839,7 @@ def solve_bor_banded_multiregion(surfaces, regions, freq_hz: 'float', thetas_deg
                                  assembly: 'str' = "auto",
                                  stream_budget_gb: 'float' = 8.0,
                                  formulation: 'str' = "pmchwt-banded",
-                                 extra: 'Optional[Dict]' = None) -> 'Dict':
+                                 extra: 'Optional[Dict]' = None, other_media=()) -> 'Dict':
     """Configured entry for a general multi-region layout (banded coatings).
 
     ``surfaces``/``regions`` are the ``_MultiRegionBor`` description.  Going
@@ -6844,10 +6847,11 @@ def solve_bor_banded_multiregion(surfaces, regions, freq_hz: 'float', thetas_deg
     extension, admission fallbacks and option scope as every other BoR entry
     (the dispatcher used to call ``_solve_multiregion`` directly, so a
     starting cap that was too small raised instead of extending).
+    ``other_media`` are described at ``_region_equation_weights``.
     """
     sys_ = _MultiRegionBor(surfaces=surfaces, regions=regions, freq_hz=freq_hz,
                            gauss_order=gauss_order, near_factor=near_factor,
-                           near_order=near_order)
+                           near_order=near_order, other_media=other_media)
     return _solve_multiregion(sys_, freq_hz, thetas_deg, n_modes, mode_tol,
                               workers, progress, check_abort, formulation,
                               dict(extra or {}), table_precision, assembly,
