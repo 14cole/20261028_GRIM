@@ -1,0 +1,9 @@
+GHz,scope,n,direct_only,both_only,overlap,direct_robust,both_robust
+3,all,432,2,76,3,0,69
+3,screened,341,1,66,2,0,60
+3,mutual_pair,172,1,5,0,0,4
+3,common,126,0,3,0,0,2
+5,all,432,13,67,15,7,40
+5,screened,234,0,12,0,0,12
+5,mutual_pair,171,0,10,0,0,10
+5,common,116,0,0,0,0,0
