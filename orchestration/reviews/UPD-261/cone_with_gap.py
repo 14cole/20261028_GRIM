@@ -25,6 +25,7 @@ def turned(line, n=72):
 AZ = np.arange(0., 180.1, .5); a = np.radians(AZ); looks = np.stack([np.sin(a), np.zeros(len(a)), np.cos(a)], axis=1); pol = np.stack(_pol_unit_vectors(looks))
 level = lambda f: 20 * np.log10(np.abs(f[:, :, :2]) + 1e-12) + 10 * np.log10(4 * np.pi)
 def ring(body, z):
+    if not hasattr(body, 'edges_at'): return np.full(len(bands), np.nan)      # versions before UPD-235
     e = body.edges_at(np.array(bands)); w = e.share @ e.rungs; q = (np.abs(e.middle[:, 2] - z) < .003) & (np.abs(e.along[:, 2]) < .1)
     return (w[q] * e.length[q][:, None]).sum(axis=0) / (2 * 72 * .1 * np.sin(np.pi / 72))
 front = float(opt.get('FRONT', 0)) * 1e-3; high = (.1 - front) / np.tan(np.radians(cone)); top = 2. - high; nose = [(.1, top), (front, 2.), (0., 2.)] if front else [(.1, top), (0., 2.)]; line = np.array([(0., 0.), (.1, 0.), *nose])

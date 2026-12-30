@@ -27,8 +27,8 @@ The tab's example rocket does not change at all, with 1,440 looks at 1.5, 3 and 
 
 Found on 2026-12-30, while I checked Codex's seventh review ([page](../../cross_review/results/po_codex/README.md#the-flare-an-edge-where-there-is-none)):
 
-- **A flare drawn as a solid of its own that begins a little inside the tube's rear edge gets a whole edge there, and the one solid none.** It takes a half angle of 16 degrees or more. PO alone is then up to 21 dB off in single weak looks, most of them within 60 degrees of the nose.
-- **A nose cone of 32 to 59 degrees per side, drawn as a solid of its own with a small gap in front of the tube, loses its edge** ([page](../../cross_review/results/po_codex/README.md#steep-corners-at-a-joint-half-an-edge-or-none)). On a body of 2 m that takes a gap of 1.1 to 2 mm, depending on the mesh. Single looks are then up to 27 dB off, all of them more than 20 dB below the peak. Before this update the edge was right.
+- **A flare drawn as a solid of its own that begins a little inside the tube's rear edge gets a whole edge there, and the one solid none.** It takes a half angle of 16 degrees or more. PO alone is then up to 21 dB off in single weak looks, most of them within 60 degrees of the nose. The update left such a flare as it was; only the one solid has become right.
+- **A nose cone of 32 to 59 degrees per side, drawn as a solid of its own with a small gap in front of the tube, loses its edge** ([page](../../cross_review/results/po_codex/README.md#steep-corners-at-a-joint-half-an-edge-or-none)). On a body of 2 m that takes a gap of 1.1 to 2 mm, depending on the mesh. Single looks are then up to 27 dB off, all of them more than 20 dB below the peak. Before this update such cones were off more often: 749 of the 4,097 levels compared by more than 3 dB, now 174.
 - Where flat skin turns outward by as much right at a joint, only half of that edge counts, also without a gap. That is at most 3.6 dB in the two bodies measured.
 
 My checks had used round bodies that touch, seams, and steps whose skin runs on straight. A remedy for all three is passed on to the PO Solver session.

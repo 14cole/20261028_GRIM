@@ -172,7 +172,7 @@ Within 30 dB of the peak 0.6% of all levels are more than 3 dB off. Rays twice a
 
 ## The seventh review, R1 to R6 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8218331683), on 41aabfea, the PO Solver now in `main`)
 
-**[UPD-261](../../../reviews/UPD-261/README.md) and [262](../../../reviews/UPD-262/README.md) hold. R2 and R3 are right, but matter little.** While checking R2 I found **two faults of `main` that matter more**: a flare drawn as a solid of its own that begins a little inside the tube's rear edge gets an edge that isn't one, and a steep nose cone drawn as a solid of its own loses its edge if there is a small gap at the joint. Both are gaps in UPD-235's rule for joints. Codex hadn't seen them, and my review of UPD-235 missed them.
+**[UPD-261](../../../reviews/UPD-261/README.md) and [262](../../../reviews/UPD-262/README.md) hold. R2 and R3 are right, but matter little.** While checking R2 I found **two faults of `main` that matter more**: a flare drawn as a solid of its own that begins a little inside the tube's rear edge gets an edge that isn't one, and a steep nose cone drawn as a solid of its own loses its edge if there is a small gap at the joint. Both are gaps in UPD-235's rule for joints, and older versions are no better there. Codex hadn't seen them, and my review of UPD-235 missed them.
 
 | | Finding | Judgment |
 |---|---|---|
@@ -212,7 +212,7 @@ Two thirds of them lie within 60 degrees of the nose.
 | 3 GHz, VV | 36 / 29 / 33% | 88 / 70 / 88% | 92 / 86 / 91% | 91 / 90 / 92% |
 | 3 GHz, HH | 33 / 28 / 30% | 93 / 87 / 93% | 92 / 86 / 92% | 98 / 82 / 98% |
 
-So the one solid is the one that is right, and in 13 of 16 sectors it is nearer to the exact solution.
+So the one solid is the one that is right, and in 13 of 16 sectors it is nearer to the exact solution. For the two solids the version before UPD-235 gives the same percentages as `main`: that update left such a flare as it was.
 
 **Until this is corrected:** start the flare flush with the tube's edge, or draw both as one solid, or check "Solve the round body with GHOST", which is then right within 0.1 dB for this body ([`box_on_ledge.py`](../../../reviews/UPD-261/box_on_ledge.py)). Nose cones of 20 and 40 degrees with such a ledge at their base are right in `main` too.
 
@@ -236,8 +236,11 @@ In dB with a gap of 1.8 mm (cones of 34, 45 and 58 degrees, 72 sides, PO alone, 
 
 | | 0 to 10 dB | 10 to 20 dB | 20 to 30 dB | 30 to 40 dB |
 |---|---|---|---|---|
-| `main` | 0 of 109, 0.2 dB | 0 of 815, 2.5 dB | 66 of 1,905, 15.6 dB | 108 of 1,268, **26.7 dB** |
+| Before UPD-235 | 0 of 109, 0.6 dB | 0 of 815, 3.0 dB | 318 of 1,905, 20.5 dB | 431 of 1,268, 26.4 dB |
+| `main` | 0, 0.2 dB | 0, 2.5 dB | 66, 15.6 dB | 108, **26.7 dB** |
 | Trial | 0, 0.0 dB | 0, 0.1 dB | 0, 2.3 dB | 2, 7.4 dB |
+
+So UPD-235 has helped such cones: before it both rims counted at any gap. What it lacks is the last step.
 
 **Random round bodies** of two or three solids, cut straight or at a slant ([`slanted_rings.py`](../../../reviews/UPD-261/slanted_rings.py), seeds 1 and 2): where the outside turns by more than 31 degrees, `main` loses more than a tenth of the edge at 33 of 52 joints with a gap or a small sideways offset, and at none of the 31 that touch. In the trial 2 of the 52 differ, both because the one solid itself leaves out a part.
 
