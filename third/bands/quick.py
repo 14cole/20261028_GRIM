@@ -34,12 +34,20 @@ if __name__=='__main__':
             print(row)
     from pathlib import Path
     import json
-    if Path('frozen.jsonl').exists():
-        for line in Path('frozen.jsonl').read_text().splitlines():
+    for file in (Path('frozen.jsonl'),Path('offset-frozen.jsonl')):
+        if not file.exists():
+            continue
+        for line in file.read_text().splitlines():
             rec=json.loads(line)
             for pol in ('HH','VV'):
                 level_error=rec[pol+'_level_residual_dB']
                 complex_error=rec[pol+'_complex_residual_pct']
-                print('Exact tie with weights',rec['weights'],pol,'vs live side, residual',
+                print('Exact tie',rec['job']['x'],'with weights',rec['weights'],pol,'vs live side, residual',
                       level_error,'dB,',complex_error,'%')
                 assert abs(level_error)<.01 and complex_error<.1
+    from compare import summarize
+    facets, splits=summarize(records)
+    print('Equal-material partitions and comparisons to the supplied facets')
+    for row in splits+facets:
+        if row['pol']=='VV':
+            print(row)
