@@ -38,6 +38,18 @@ The difference of two runs shows the error of small features. A metal panel of 1
 
 In VV the linear pair was off by at most 0.34 dB and the new one by 0.01 dB. Grooves of 1 to 5 mm in a round metal cylinder agree with their exact series, the plain cylinder subtracted, within 0.06 dB down to 80 dB below the cylinder (`tests/test_twod_small_bodies.py`). An effect still further below the body, such as that of the filling alone in HH, needs more than two separate runs can give.
 
+A panel of 512 or more panels of the usual density starts from a coarser mesh. With the gap and without it, its other sides then get different meshes, and the errors of the two runs no longer cancel. A difference about 80 dB or more below the body can then be several dB off. Fixed cubic meshes for both runs help (**Fixed, not checked**, P3, the geometry's own panels), up to about 100 dB below the body. Measured as above:
+
+| Panel | Gap | Frequency | Polarization | Peak of the difference below the panel's | Automatic | Fixed cubic meshes |
+|---|---|---|---|---|---|---|
+| 1115 x 152 mm | 1.5 x 3 mm | 3 GHz | HH | 88 dB | 0.3 dB | 0.03 dB |
+| 620 x 95 mm | 0.5 x 10 mm | 2.97 GHz | HH | 102 dB | 3.9 dB | 0.3 dB |
+| 1115 x 152 mm | 0.5 x 1 mm | 3.02 GHz | HH | 107 dB | 7.4 dB | 0.7 dB |
+| 1115 x 152 mm | 0.5 x 1 mm | 3.02 GHz | VV | 82 dB | 4.0 dB | 0.01 dB |
+| 620 x 95 mm | 0.1 x 4 mm | 3 GHz | HH | 130 dB | 14 dB | 6 dB |
+
+The comparison is at every 10 degrees. Between them the error can be larger: 8.1 dB at 175 degrees in the VV case. On the 1115 mm panels the two runs took 17 to 18 s with fixed meshes, and 1 to 3 s in Automatic.
+
 Regional assembly evaluates the boundary operators S, K', D and W for each wavenumber and scatters them into a dense matrix or a compressed tile. Kernel-table and far-field quadrature handle well-separated panels. Self, touching and close pairs use separate integration. An unresolved integral can refuse the solve even when the mesh was supplied explicitly.
 
 ### Separated panel integration
@@ -230,7 +242,7 @@ its midsurface. With `u = Ez`, `alpha = eps_r`, `beta = mu_r` in HH (TM) and
 `u = Hz`, `alpha = mu_r`, `beta = eps_r` in VV (TE), for a field that varies
 along the layer with the spatial frequency `s`:
 
-    jump of du/dn = -d [k0^2 (alpha - 1) - (1 - 1/beta) s^2 / (1 + p (d s)^2/12)] * mean of u
+    jump of du/dn = -d [k0^2 (alpha - 1) + (1 - 1/beta) s^2 / (1 + p (d s)^2/12)] * mean of u
     jump of u     =  d (beta - 1) / (1 + q (d s)^2/12) * mean of du/dn
     p = Re(1 - 1/beta), q = Re(1 - beta), each kept between 0 and 1
 

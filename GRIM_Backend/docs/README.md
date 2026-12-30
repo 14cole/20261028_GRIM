@@ -790,8 +790,11 @@ look adds the area that it supports itself. A missing sector or band is a gap
 instead and leaves the area as it is, and so do single missing looks, uneven steps,
 and an even sweep whose azimuths or frequencies were rounded. If rounding explains
 the uneven steps of a sweep, ISAR, Composite, and Az. vs D.R. use the even steps, and the
-status line says so with the unit of the rounding.
-In a joined file, each look counts with the frequencies that it has. Two or three
+status line says so with the unit of the rounding. The whole sweep in the file decides
+that, not only the selected part. An exact sweep that lacks every tenth sample, for
+example, stays as it is.
+In a joined file, each look counts with the frequencies that it has, also if some of
+its samples are missing. Two or three
 passes with a small azimuth offset form one image together, with the area of one pass.
 Az. vs D.R. shows each azimuth up to `c/(4 df)` in the same way. If its frequency steps
 differ, it also sums the samples at their own frequencies, each with the share of the
@@ -1428,11 +1431,13 @@ deck. Sections are finished slides: each keeps the data, title, and vertical
 scale it was added with, and is marked if its datasets later change. A figure
 is marked if they changed or were renamed after its plot was chosen, so draw it
 again in the Plotting tab before adding it again. Recipes store the current settings, not the deck,
-and it is lost when GRIM closes. If slides were added, removed or moved since the
-deck was last exported, to PowerPoint or as PNG images, GRIM asks before it
-closes. **Export deck** writes the PowerPoint report and then closes GRIM. GRIM
-stays open with the deck if that export fails or is canceled, or if it has a
-warning about the report.
+and it is lost when GRIM closes. If no PowerPoint file or PNG folder that GRIM
+wrote holds the deck as it is now, GRIM asks before it closes: slides were added,
+removed or moved, or a later export has replaced the file. **Export deck** writes
+the PowerPoint report and then closes GRIM. **Keep GRIM open** ends the wait, for
+instance if PowerPoint doesn't answer, and the export goes on. GRIM also stays
+open with the deck if that export fails or is canceled, or if it has a warning
+about the report.
 
 **Build Preview** renders the real 16:9 slide geometry used by export. Review
 pages with Previous/Next, choose either a fresh blank deck or a widescreen 16:9

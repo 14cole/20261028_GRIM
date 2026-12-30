@@ -72,6 +72,7 @@ from GRIM_Backend.plotting.actions import PlotOpsMixin
 from GRIM_Backend.reports.figure_capture import PlotFigureSource
 from GRIM_Backend.reports.workspace import DatasetCatalogEntry, PptWorkspace
 from GRIM_Backend.plotting.models import PlotContext
+from GRIM_Backend.plotting.plain_names import turn_formulas_off
 from GRIM_Backend.plotting.session import plot_context_facade
 from GRIM_Backend.ui.delta_map_controls import DeltaMapControls
 from GRIM_Backend.ui.spatial_overlays import SpatialOverlayPanel
@@ -85,6 +86,8 @@ from GRIM_Backend.ui.palette import (
     LEGACY_APPLICATION_PALETTE_NAMES,
     normalize_application_palette_name,
 )
+
+turn_formulas_off()
 
 SPLASH_DURATION_MS = 4000
 APPLICATION_ICON_PATH = Path(__file__).resolve().parent / "assets" / "GRIM.png"

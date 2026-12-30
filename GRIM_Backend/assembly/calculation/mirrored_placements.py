@@ -195,6 +195,63 @@ def _side_by_side(first, second, facing, same, above):
     return low, high
 
 
+def _ends(path, same):
+    """Where a line ends, jumps or turns back. An outline that comes back to its start has no ends."""
+    before, way = np.roll(path, 1, axis=0), path[:, 1] - path[:, 0]
+    stops = np.linalg.norm(path[:, 0] - before[:, 1], axis=1) > same
+    stops |= np.sum(way * np.roll(way, 1, axis=0), axis=1) < 0.0
+    return np.concatenate([path[stops, 0], before[stops, 1]])
+
+
+def _parting(first, second, sides, same, limit):
+    """How much of what two lines share is only that one of them leaves the other smoothly.
+
+    The rounded corner of a door stays beside a seam that ends where it begins, and 1.4 times as long
+    up to twice the distance. Two drawings of one curve can be up to ``limit`` off it each, so lines
+    part only where they get further from each other than both together.
+    """
+    apart = max(2.0 * limit, 2.0 * same)
+    if not len(_ends(second, same)):        # an outline can start anywhere, also where they part
+        first, second, sides = second, first, sides[::-1]
+    way = [path[:, 1] - path[:, 0] for path in (first, second)]
+    length = [np.linalg.norm(each, axis=1) for each in way]
+    one, two = (np.concatenate(each) for each in zip(
+        *_pairs(first.mean(axis=1), second, 0.5 * length[0] + 2.0 * apart)))
+    kept = ~other_side(sides[0][one], sides[1][two]) & ((first is not second) | (one < two))
+    one, two = one[kept], two[kept]
+    along = np.abs(np.sum(way[0][one] * way[1][two], axis=1)) / (length[0][one] * length[1][two])
+    start = np.cumsum(length[1]) - length[1]
+
+    def beside(distance, same_way=_SAME_WAY):
+        """The (from, to) of each run along the second line that has the first one within the distance."""
+        low, high = _side_by_side(first[one], second[two], sides[0][one] + sides[1][two], distance, 2.0 * limit)
+        kept = (high > low) & (along >= same_way)
+        if not kept.any():
+            return np.zeros((0, 2))
+        low, high = (start[two[kept]] + share[kept] * length[1][two[kept]] for share in (low, high))
+        order = np.argsort(low)
+        low, high = low[order], np.maximum.accumulate(high[order])
+        new = np.r_[True, low[1:] > high[:-1] + same]
+        return np.stack([low[new], high[np.r_[new[1:], True]]], axis=1)
+
+    near, twice = beside(same), beside(2.0 * same)
+    ends = np.concatenate([_ends(first, same), _ends(second, same)])
+    parting = 0.0
+    for places in beside(apart, 0.5):
+        inner, outer = (runs[(runs[:, 0] < places[1]) & (runs[:, 1] > places[0])] for runs in (near, twice))
+        if not len(inner):
+            continue
+        reach = np.array([inner[0, 0], inner[-1, 1]])
+        for end, place in enumerate(places):
+            piece = np.searchsorted(start, place, side="right") - 1
+            point = second[piece, 0] + (place - start[piece]) / length[1][piece] * way[1][piece]
+            if np.linalg.norm(ends - point, axis=1).min(initial=np.inf) > 1.5 * apart:
+                reach[end] += (reach[end] - outer[-end, end]) / (np.sqrt(2.0) - 1.0)
+        kept = np.clip(inner, reach[0], max(reach))
+        parting += np.sum(inner[:, 1] - inner[:, 0]) - np.sum(kept[:, 1] - kept[:, 0])
+    return parting
+
+
 def shared_stretch(rows, responses, limit):
     """(line, other line, length, place) of the longest stretch that two lines share, or None.
 
@@ -230,9 +287,15 @@ def shared_stretch(rows, responses, limit):
         return None
     pairs, pair = np.unique(found[:, :2].astype(int), axis=0, return_inverse=True)
     shared, whole = np.bincount(pair.ravel(), found[:, 4]), np.bincount(line, length)
-    over = shared - np.maximum(10.0 * same, np.minimum(limit, 0.01 * whole[pairs].min(axis=1)))
-    worst = int(np.argmax(over))
-    if over[worst] <= 0.0:
+    allowed = np.maximum(10.0 * same, np.minimum(limit, 0.01 * whole[pairs].min(axis=1)))
+    for worst in np.argsort(allowed - shared, kind="stable"):
+        if shared[worst] <= allowed[worst]:
+            return None
+        both = pairs[worst]
+        shared[worst] -= _parting(*(paths[each] for each in both), [sides[each] for each in both], same, limit)
+        if shared[worst] > allowed[worst]:
+            break
+    else:
         return None
     _one, _two, segment, share, _length = max(found[pair.ravel() == worst], key=lambda each: each[4])
     place = segments[int(segment), 0] + share * step[int(segment)]

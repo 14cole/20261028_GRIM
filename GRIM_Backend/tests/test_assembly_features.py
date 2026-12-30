@@ -17,8 +17,8 @@ from GRIM_Backend.assembly.pieces import piece_problem
 from GRIM_Backend.assembly.calculation.inspector import ContributionInspector, part_cut
 from GRIM_Backend.assembly.calculation.pieces import Piece, cross_pol_note
 from GRIM_Backend.assembly.calculation.placed_response import load_placed_response
-from GRIM_Backend.assembly.calculation.ring_gaps import gap_places
-from GRIM_Backend.assembly.gaps import made_from, response_traits, subtract_gap
+from GRIM_Backend.assembly.calculation.ring_gaps import RingGap, gap_places
+from GRIM_Backend.assembly.gaps import made_from, response_traits, sort_pair, subtract_gap
 from GRIM_Backend.assembly.line_points import Skin
 from GRIM_Backend.assembly.placed_points import check_points, lay_points, point_rows, read_points
 from GRIM_Backend.datasets.grid import RcsGrid
@@ -712,6 +712,34 @@ class RingGaps(RoundBodies):
                             self.assertEqual(len(found), 2)
                             shallow = min(found, key=lambda gap: gap["depth"])
                             self.assertAlmostEqual(shallow["deepest"][1], middle, delta=wide / 2.0)
+
+    def test_a_wide_shallow_gap_that_ends_where_a_flare_begins(self):
+        """Beside a deep one, and whether or not the other outline has a point in it."""
+        front, deep = [(0.0, 0.5), (0.1, 0.5)], [(0.1, 0.2), (0.09, 0.19), (0.1, 0.18)]
+        shallow = [(0.1, 0.02), (0.0995, 0.0), (0.1, -0.02)]
+        for before in (0.0001, 0.001, 0.005, 0.015):
+            tail = [(0.1, -0.02 - before), (0.12, -0.05), (0.12, -0.5), (0.0, -0.5)]
+            for between in ([], [(0.1, -0.01)], [(0.1, 0.0)], [(0.1, 0.01)]):
+                with self.subTest(before=before, between=between):
+                    gaps = gap_places(np.array([*front, *deep, *shallow, *tail]), np.array([*front, *between, *tail]))
+                    self.assertEqual([round(gap["depth"], 6) for gap in gaps], [0.01, 0.0005])
+
+    def test_a_joint_drawn_with_few_decimals_keeps_its_two_files_apart(self):
+        """An ogive on a tube, each file with points of its own to 0.1 mm or 0.001 in."""
+        def drawn(count, *joint, unit):
+            nose = [(0.15 * (1.0 - share**2), 0.2 + 0.7 * share) for share in np.linspace(1.0, 0.0, count)]
+            path = np.array([*nose, *joint, (0.15, -0.37), (0.11, -0.4), (0.0, -0.4)])
+            return np.round(path / unit) * unit
+
+        groove = [(0.15, 0.1), (0.145, 0.1), (0.145, 0.0873), (0.15, 0.0873)]
+        for unit in (1e-4, 0.0254e-3):
+            for count, other in ((41, 38), (60, 47), (80, 113), (25, 90)):
+                with self.subTest(unit=unit, count=count, other=other):
+                    self.round("joint.grim", drawn(count, *groove, unit=unit), 0.02)
+                    self.round("clean.grim", drawn(other, unit=unit))
+                    names = str(self.dir / "joint.grim"), str(self.dir / "clean.grim")
+                    self.assertEqual((sort_pair(names), sort_pair(names[::-1])), (names, names))
+                    self.assertEqual(len(RingGap("", *names).gaps), 1)
 
     def test_frequencies_close_to_each_other_are_told_apart(self):
         bodies = {2.0: "first", 2.0000005: "second", 3.0: "third"}
@@ -1846,6 +1874,17 @@ class MirrorImages(BuildFiles):
                 ([["a", *around], ["b", (0.05, 0.102), (0.3, 0.102)]], "")):
             with self.subTest(lines=lines):
                 self.assertRegex(told(lines), said or "^$")
+        # The rounded corner of a door leaves its straight edge slowly. A seam that ends where it begins shares nothing.
+        for radius, count in ((0.012, 18), (0.05, 18), (0.05, 45), (0.09, 30)):
+            turn = np.linspace(0.0, np.pi / 2, count + 1)
+            corner = [(0.1 - radius * (1.0 - np.cos(each)), 0.1 + radius * np.sin(each)) for each in turn]
+            for door in (["b", (0.1, 0.0), *corner], ["b", *corner[::-1], (0.1, 0.0)]):
+                for past in (0.0, 0.5 * inch):
+                    with self.subTest(radius=radius, count=count, past=past, start=door[1]):
+                        answer = told([["a", (0.1, 0.4), (0.1, 0.1 - past)], door])
+                        self.assertEqual(bool(answer), past > 0.0, answer)
+                        if past:
+                            self.assertAlmostEqual(float(answer.split(" for ")[1].split()[0]), 0.5, delta=0.1)
         # Parts with the same response, and with another one.
         write_line_response(self.dir / "other.grim", [0.0, 90.0, 180.0], [GHZ], np.ones((3, 1)), np.ones((3, 1)))
         shutil.copy(self.dir / "seam.grim", self.dir / "again.grim")

@@ -796,6 +796,27 @@ class WorkspaceTests(unittest.TestCase):
                 tab.select_dataset_ids(["d0"])
                 self.assertEqual(tab.selected_frequencies(), tuple(grids[0].frequencies))
 
+    def test_frequencies_left_out_are_told_from_the_ones_shown(self):
+        """3 or 4 Hz beside 10 GHz take more digits than usual, as in the list."""
+        for scale, unit in ((1e9, "Hz"), (1e3, "MHz"), (1.0, "GHz")):
+            with self.subTest(unit=unit):
+                chosen = [value * scale for value in (10.0, 10.000000003, 10.000000004, 11.0)]
+                grids = [dataset(FULL, frequencies=chosen), dataset(FULL, frequencies=chosen[:1])]
+                for grid in grids:
+                    grid.units["frequency"] = unit
+                tab = self.workspace(*grids)
+                tab.select_dataset_ids(["d0"])
+                listed = [tab.frequency_list.item(row).text() for row in range(4)]
+                self.assertEqual(listed, ["10 GHz", "10.000000003 GHz", "10.000000004 GHz", "11 GHz"])
+                for wanted, left_out in ((chosen, "10.000000003, 10.000000004, 11"), (chosen[::2], "10.000000004"),
+                                         (chosen[::3], "11")):
+                    tab.select_dataset_ids(["d0"])
+                    tab.select_frequencies(wanted)
+                    tab.select_dataset_ids(["d0", "d1"])
+                    self.assertEqual(tab.selected_frequencies(), (10.0 * scale,))
+                    self.assertIn(f"{len(wanted) - 1} of {len(wanted)} chosen frequencies are not in every selected "
+                                  f"dataset and are left out: {left_out} GHz.", tab.selection_notice_label.text())
+
     def test_frequency_fallback_notice_ends_with_a_new_choice(self):
         tab = self.workspace(dataset(FULL, frequencies=(8.0, 9.0, 10.0, 11.0)),
                              dataset(FULL, frequencies=(2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 7.5)))
