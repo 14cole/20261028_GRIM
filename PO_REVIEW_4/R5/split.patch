@@ -1,0 +1,27 @@
+--- a/GRIM_Backend/po/calculation/joints.py
++++ b/GRIM_Backend/po/calculation/joints.py
+@@ -225,8 +225,11 @@
+         if not touched.any():
+             return edges, none
+         # Each of them in short pieces.
+-        rest = np.ones(len(edges.length), bool)
+-        rest[some[touched]] = False
++        # Keep the unsplit edge on rungs that cannot reach this contact. Otherwise
++        # adding a longer wavelength can change visibility samples on shorter ones.
++        split = foot[touched].min(axis=(1, 2))[:, None] <= reach
++        whole = edges.share.copy()
++        whole[some[touched]] *= ~split
+         rows = np.repeat(some[touched], _CUTS)
+         foot, gap, moved = foot[touched].reshape(-1, 2), gap[touched].reshape(-1, 2), moved[touched].reshape(-1, 3)
+         into = np.repeat(into[touched], _CUTS, axis=0)
+@@ -238,7 +241,9 @@
+             # Such a skin at an angle, as that of a body at the front edge of a swept fin, ends no step.
+             foot[(foot[:, side] > 0.0) & ~skin.level, side] = np.inf
+         over = foot[:, :, None] <= reach
+-        found = [_taken(edges, rest), short._replace(share=short.share * ~over.any(axis=1))]
++        short = short._replace(share=short.share * np.repeat(split, _CUTS, axis=0))
++        found = [_taken(edges._replace(share=whole), whole.any(axis=1)),
++                 short._replace(share=short.share * ~over.any(axis=1))]
+         for side, skin in enumerate(skins):
+             share = short.share * (over[:, side] & ~over[:, 1 - side])
+             kept = np.flatnonzero(skin.edge & share.any(axis=1))
