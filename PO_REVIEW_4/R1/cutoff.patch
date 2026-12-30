@@ -1,0 +1,45 @@
+--- a/GRIM_Backend/po/calculation/small_roundings.py
++++ b/GRIM_Backend/po/calculation/small_roundings.py
+@@ -141,6 +141,13 @@
+
+ def _wrapped(angle):
+     return np.mod(angle + math.pi, 2.0 * math.pi) - math.pi
++
++
++def rungs_between(shortest, longest):
++    """Every wavelength rung strictly between the two, even if the endpoints lie on rungs."""
++    low, high = np.log([shortest, longest]) / math.log(_APART)
++    lengths = _APART ** np.arange(math.floor(low), math.ceil(high) + 1, dtype=float)
++    return lengths[(lengths > shortest) & (lengths < longest)]
+
+
+ def rungs_of(wavelengths):
+--- a/GRIM_Backend/po/calculation/joints.py
++++ b/GRIM_Backend/po/calculation/joints.py
+@@ -10,7 +10,7 @@
+ import numpy as np
+
+ from GRIM_Backend.geometry.orientation import same_corners
+-from GRIM_Backend.po.calculation.small_roundings import JOINED, step_height
++from GRIM_Backend.po.calculation.small_roundings import JOINED, rungs_between, step_height
+
+ # Per body size: the play of a joint at most, and how far one solid may stand out over the other and
+ # still be level with it.
+@@ -259,8 +259,15 @@
+         rise, part = flat(rise[:, None]), flat(part[:, None, None])
+         foot, gap = np.full(len(points), np.inf), np.zeros(len(points))
+         left, before = np.arange(len(points)), 0.0
+-        while len(left):
+-            far = min(max(2.0 * before, self.level), farthest)
++        # Keep the doubling probes, but visit every possible rung cutoff on the way.
++        # Extending the sweep then only appends probes. A cutoff never falls inside
++        # a bisection bracket, even when a very short patch covers the cutoff alone.
++        scale = 0.5 * JOINED
++        cuts = scale * rungs_between(self.level / scale, farthest / scale)
++        doubling = np.ldexp(self.level, np.arange(1 + math.floor(math.log2(farthest / self.level))))
++        for far in np.unique(np.r_[doubling, cuts, farthest]):
++            if not len(left):
++                break
+             on, way = self._covered(points[left] + far * into[left], into[left], normals[left], rise[left], part[left])
+             some, gap[left[on]] = left[on], way[on]
+             foot[some] = 0.0 if before == 0.0 else self._narrowed(

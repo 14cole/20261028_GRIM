@@ -1,0 +1,236 @@
+{
+  "status": {
+    "Frequency.test_joint": "PASS",
+    "Frequency.test_joint_control": "PASS",
+    "Geometry.test_edge": "FAIL",
+    "Geometry.test_edge_control": "PASS",
+    "Geometry.test_outline": "FAIL",
+    "Geometry.test_outline_control": "PASS",
+    "Metal.test_metal_control": "PASS",
+    "Metal.test_mixed": "FAIL",
+    "Transfer.test_transfer": "FAIL",
+    "Transfer.test_transfer_control": "PASS",
+    "Transform.test_diagonal_control": "PASS",
+    "Transform.test_diagonals": "FAIL",
+    "Transform.test_mirror": "FAIL",
+    "Transform.test_turn": "FAIL",
+    "Transform.test_turn_control": "PASS"
+  },
+  "details": {
+    "joint_8.835": {
+      "max_abs_dB": 0.0,
+      "samples": 24,
+      "over3": 0
+    },
+    "joint_8.830": {
+      "max_abs_dB": 0.0,
+      "samples": 24,
+      "over3": 0
+    },
+    "joint_8.840": {
+      "max_abs_dB": 2.1316282072803006e-14,
+      "samples": 24,
+      "over3": 0
+    },
+    "corners_39": {
+      "faces": 840,
+      "expected": 6,
+      "absent": [
+        5
+      ]
+    },
+    "corners_787": {
+      "faces": 1274,
+      "expected": 10,
+      "absent": [
+        0
+      ]
+    },
+    "corners_851": {
+      "faces": 1120,
+      "expected": 16,
+      "absent": [
+        6
+      ]
+    },
+    "corners_0": {
+      "faces": 560,
+      "expected": 8,
+      "absent": []
+    },
+    "outline_52": {
+      "faces": 768,
+      "expected_mm": 54.3464135993197,
+      "actual_mm": 110.83973547616706
+    },
+    "outline_372": {
+      "faces": 768,
+      "expected_mm": 48.96738982069612,
+      "actual_mm": 100.24959274063642
+    },
+    "outline_0": {
+      "faces": 560,
+      "expected_mm": 58.33484018131633,
+      "actual_mm": 58.33484018131632
+    },
+    "zero_bare": {
+      "max_abs_dB": 7.105427357601002e-15,
+      "samples": 48,
+      "over3": 0
+    },
+    "mixed_first": {
+      "max_abs_dB": 1.7763568394002505e-15,
+      "samples": 16,
+      "over3": 0
+    },
+    "mixed": {
+      "max_abs_dB": 0.009591248426499277,
+      "samples": 32,
+      "over3": 0
+    },
+    "transfer_6": {
+      "requested": [
+        "box_1",
+        "box_2",
+        "box_3",
+        "box_4",
+        "box_5",
+        "box_6"
+      ],
+      "selected": [
+        "box_2",
+        "box_3",
+        "box_4",
+        "box_5",
+        "box_6"
+      ],
+      "plotted": [
+        [
+          "box_2",
+          "VV"
+        ],
+        [
+          "box_2",
+          "HH"
+        ],
+        [
+          "box_3",
+          "VV"
+        ],
+        [
+          "box_3",
+          "HH"
+        ],
+        [
+          "box_4",
+          "VV"
+        ],
+        [
+          "box_4",
+          "HH"
+        ],
+        [
+          "box_5",
+          "VV"
+        ],
+        [
+          "box_5",
+          "HH"
+        ],
+        [
+          "box_6",
+          "VV"
+        ],
+        [
+          "box_6",
+          "HH"
+        ]
+      ],
+      "modal_messages": []
+    },
+    "transfer_5": {
+      "requested": [
+        "box_1",
+        "box_2",
+        "box_3",
+        "box_4",
+        "box_5"
+      ],
+      "selected": [
+        "box_1",
+        "box_2",
+        "box_3",
+        "box_4",
+        "box_5"
+      ],
+      "plotted": [
+        [
+          "box_1",
+          "VV"
+        ],
+        [
+          "box_1",
+          "HH"
+        ],
+        [
+          "box_2",
+          "VV"
+        ],
+        [
+          "box_2",
+          "HH"
+        ],
+        [
+          "box_3",
+          "VV"
+        ],
+        [
+          "box_3",
+          "HH"
+        ],
+        [
+          "box_4",
+          "VV"
+        ],
+        [
+          "box_4",
+          "HH"
+        ],
+        [
+          "box_5",
+          "VV"
+        ],
+        [
+          "box_5",
+          "HH"
+        ]
+      ],
+      "modal_messages": []
+    },
+    "box_diagonals": {
+      "max_abs_dB": 1.0658141036401503e-13,
+      "samples": 12,
+      "over3": 0
+    },
+    "diagonal": {
+      "max_abs_dB": 6.6323138840826985,
+      "samples": 22,
+      "over3": 4
+    },
+    "mirror": {
+      "max_abs_dB": 6.825051331144245,
+      "samples": 12,
+      "over3": 1
+    },
+    "turn": {
+      "max_abs_dB": 9.615067689658424,
+      "samples": 12,
+      "over3": 2
+    },
+    "full_turn": {
+      "max_abs_dB": 0.0,
+      "samples": 12,
+      "over3": 0
+    }
+  }
+}
