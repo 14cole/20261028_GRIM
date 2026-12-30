@@ -120,8 +120,10 @@ class _SegChain:
     def __init__(self, name: 'str', seg_type: 'int', n_prop: 'int', ibc_flag: 'int',
                  pos_mat: 'int', neg_mat: 'int', pts: 'np.ndarray',
                  certification_base_n: 'Optional[int]' = None,
-                 certification_refinement_factor: 'float' = 1.0):
+                 certification_refinement_factor: 'float' = 1.0,
+                 row: 'int' = 0):
         self.name = name
+        self.row = row
         self.seg_type = seg_type
         self.n_prop = n_prop
         self.ibc_flag = ibc_flag
@@ -139,7 +141,9 @@ class _SegChain:
         # chain whose evaluated surface impedance jumps.
         self.grade_start = False
         self.grade_end = False
-        self.surface_wave_wavelength = math.inf
+        # Set per frequency by _configure_segment_mesh: the shortest wavelength of the
+        # media on the two sides, and the one the panels follow (also a bound wave's).
+        self.material_wavelength = self.mesh_wavelength = None
 
 
 def _chains_from_snapshot(snapshot: 'Dict[str, Any]', scale: 'float') -> 'List[_SegChain]':
@@ -200,6 +204,7 @@ def _chains_from_snapshot(snapshot: 'Dict[str, Any]', scale: 'float') -> 'List[_
             np.asarray(pts, dtype=float),
             certification_base_n=certification_base_n,
             certification_refinement_factor=refinement_factor,
+            row=seg_idx,
         ))
     if not chains:
         raise ValueError("Geometry contains no usable segments.")
@@ -289,7 +294,7 @@ def _chain_element_count(
 ) -> 'int':
     """Return a primitive count, refining the realized base discretization."""
 
-    lam_target = min(float(lam_target), chain.surface_wave_wavelength)
+    lam_target = chain.mesh_wavelength or float(lam_target)
     factor = float(chain.certification_refinement_factor)
     if factor > 1.0:
         base_count = _element_count(
@@ -448,11 +453,12 @@ def _sharp_run_levels(run: 'List[_SegChain]', wavelength: 'float') -> 'Dict[Tupl
     levels: 'Dict[Tuple[int, int], List[int]]' = {}
 
     def grade(k, slot, nu, scale, tip_angle=None):
-        value = _sharp_grading_levels(nu, prims[k][5], scale, wavelength)
+        beside = run[prims[k][0]].material_wavelength or wavelength
+        value = _sharp_grading_levels(nu, prims[k][5], scale, beside)
         if tip_angle is not None:
             # An axis tip: at most BOR_AXIS_TIP_MAX_LEVELS, innermost radius above the floor.
             value = min(value, int(BOR_AXIS_TIP_MAX_LEVELS))
-            while value and prims[k][5] * 0.5 ** value * math.sin(tip_angle) < BOR_AXIS_TIP_MIN_RADIUS * wavelength:
+            while value and prims[k][5] * 0.5 ** value * math.sin(tip_angle) < BOR_AXIS_TIP_MIN_RADIUS * beside:
                 value -= 1
         if value:
             entry = levels.setdefault(prims[k][:2], [0, 0])
@@ -580,6 +586,42 @@ def _conductor_formulation(zs_elements):
     return "cfie"
 
 
+def _one_run(chains) -> 'bool':
+    """Whether the segments chain head-to-tail into one open line."""
+    chains = list(chains)
+    key = PointWelder(BOR_ENDPOINT_WELD_TOLERANCE_M).key
+    starts, ends = ([key(c.pts[at]) for c in chains] for at in (0, -1))
+    return len(set(starts) - set(ends)) == 1 and len(set(starts)) == len(set(ends)) == len(chains)
+
+
+def _layer_stack(chains: 'List[_SegChain]') -> 'Optional[str]':
+    """The layout of coatings that lie on each other over the whole core, else None.
+
+    "layered" (two coatings, the outer one possibly on a part) and
+    "layered_n" (more, each complete) have solvers of their own.
+    """
+    outer = {c.pos_mat for c in chains if c.seg_type == 3}
+    core = {c.pos_mat for c in chains if c.seg_type == 4}
+    pairs = {(c.pos_mat, c.neg_mat) for c in chains if c.seg_type == 5}
+    if len(core) != 1 or not _one_run(c for c in chains if c.seg_type == 4):
+        return None
+    if not all(_one_run(c for c in chains if c.seg_type == 5 and (c.pos_mat, c.neg_mat) == pair)
+               for pair in pairs):
+        return None
+    if len(pairs) == 1:
+        top, inner = next(iter(pairs))
+        stacked = core == {inner} and top in outer and outer <= {top, inner}
+        return "layered" if stacked and _one_run(
+            c for c in chains if c.seg_type == 3 and c.pos_mat == top) else None
+    below = dict(pairs)
+    if len(outer) != 1 or len(below) != len(pairs) or not _one_run(c for c in chains if c.seg_type == 3):
+        return None
+    flag = next(iter(outer))
+    while flag in below:
+        flag = below.pop(flag)
+    return "layered_n" if not below and core == {flag} else None
+
+
 def _classify(chains: 'List[_SegChain]') -> 'str':
     types = {c.seg_type for c in chains}
     if types in ({1}, {1, 2}):
@@ -596,36 +638,21 @@ def _classify(chains: 'List[_SegChain]') -> 'str':
     if types in ({3, 4}, {2, 3, 4}):
         pm3 = {c.pos_mat for c in chains if c.seg_type == 3}
         pm4 = {c.pos_mat for c in chains if c.seg_type == 4}
-        if len(pm3) != 1 or len(pm4) != 1 or pm3 != pm4:
+        if pm3 != pm4 or types == {3, 4} and len(pm3) != 1:
             raise ValueError("Coated BoR: the TYPE 3 interface and the TYPE 4 "
                              "covered core must reference the same pos_mat "
                              "coating material.")
-        if 2 in types:
-            return "partial"
-        return "coated"
-    if types == {2, 3, 4, 5}:
-
-
-        return "banded"
-    if types == {3, 4, 5}:
-        if len({c.pos_mat for c in chains if c.seg_type == 4}) > 1:
-            return "banded"
-        pm5 = {(c.pos_mat, c.neg_mat) for c in chains if c.seg_type == 5}
-        if len(pm5) > 1:
-            return "layered_n"
-        outer_flag, inner_flag = next(iter(pm5))
-        if outer_flag <= 0 or inner_flag <= 0 or outer_flag == inner_flag:
+        if types == {3, 4}:
+            return "coated"
+        one_coating = (len(pm3) == 1 and _one_run(c for c in chains if c.seg_type == 3)
+                       and _one_run(c for c in chains if c.seg_type == 4))
+        return "partial" if one_coating else "banded"
+    if types in ({3, 4, 5}, {2, 3, 4, 5}):
+        if any(c.pos_mat <= 0 or c.neg_mat <= 0 or c.pos_mat == c.neg_mat
+               for c in chains if c.seg_type == 5):
             raise ValueError("TYPE 5 needs distinct positive pos_mat (outer "
                              "layer) and neg_mat (inner layer) flags.")
-        pm4 = {c.pos_mat for c in chains if c.seg_type == 4}
-        if pm4 != {inner_flag}:
-            raise ValueError("Layered BoR: the TYPE 4 core's pos_mat must be "
-                             "the TYPE 5 interface's neg_mat (inner layer).")
-        for c in chains:
-            if c.seg_type == 3 and c.pos_mat not in (outer_flag, inner_flag):
-                raise ValueError("Layered BoR: every TYPE 3 pos_mat must be "
-                                 "the outer-layer or inner-layer flag.")
-        return "layered"
+        return "banded" if 2 in types else _layer_stack(chains) or "banded"
     unsupported = types - {2, 3, 4, 5}
     if unsupported:
         raise ValueError(f"Segment TYPE(s) {sorted(unsupported)} are not "
@@ -1037,7 +1064,7 @@ def estimate_bor_resources(
     )
     groups, _tol, _axis_tol = _prepare_bor_groups(chains, kind)
     check_bor_regions_or_raise(preview_snapshot.get("segments", []) or [], scale)
-    _configure_surface_wave_mesh(chains, materials, [frequency], wavelength)
+    _configure_segment_mesh(chains, preview_snapshot, materials, [frequency])
     # Operator families of a conductor solve, as solve_bor states them: every
     # family keeps its own near contractions (three for an impedance CFIE).
     surface_kinds = None
@@ -1493,6 +1520,48 @@ def _stitch_pieces(chains: 'List[_SegChain]', what: 'str',
     return runs
 
 
+def _material_regions(chains: 'List[_SegChain]', tol: 'float'):
+    """``[surfaces, regions]`` of a body with any arrangement of coatings, from its region map.
+
+    ``surfaces`` are ``(run, is_conductor)``: segments of one TYPE and material that follow
+    each other between the same two regions. ``regions`` are ``(medium, bounds)``, the
+    exterior first; ``bounds`` lists the surfaces around the region and the side it lies on
+    (+1 on the normal side). A coating on another coating, or an air pocket, need not touch
+    metal, so the regions cannot be found from the covered metal alone.
+    """
+    from ghost_backend.geometry.regions import RegionPrimitive, analyze_regions, side_media
+
+    primitives = []
+    for row, chain in enumerate(chains):
+        media = side_media(chain.seg_type, chain.pos_mat, chain.neg_mat)
+        primitives += [RegionPrimitive(row, chain.name, chain.seg_type, chain.pos_mat, chain.neg_mat,
+                                       tuple(a), tuple(b), *media)
+                       for a, b in zip(chain.pts[:-1].tolist(), chain.pts[1:].tolist())]
+    report = analyze_regions(primitives, mode="bor", tol=tol, near_miss_types=())
+    pieces: 'Dict[Tuple[Any, ...], List[_SegChain]]' = {}
+    for row, chain in enumerate(chains):
+        conductor = chain.seg_type in (2, 4)
+        left, right = report.sides.get(row, ((), ()))
+        # A drawing with conflicting labels gets its message from the region check that follows.
+        if (len(left) > 1 or not conductor and len(right) > 1) and not report.errors():
+            raise ValueError(f"Segment '{chain.name}' continues past a point where other boundaries "
+                             "meet it. Split the segment at that point.")
+        order = {3: 0, 5: 1, 4: 2, 2: 3}[chain.seg_type]
+        between = min(left, default=-1), -1 if conductor else min(right, default=-1)
+        pieces.setdefault((order, chain.pos_mat, chain.neg_mat) + between, []).append(chain)
+    surfaces, around = [], {}
+    for key in sorted(pieces):
+        chain = pieces[key][0]
+        what = f"TYPE {chain.seg_type}" + (f" (material {chain.pos_mat})" if chain.pos_mat else "")
+        for run in _stitch_pieces(pieces[key], what, tol):
+            for region, side in zip(key[3:], (1, -1)):
+                around.setdefault(region, []).append((len(surfaces), side))
+            surfaces.append((run, chain.seg_type in (2, 4)))
+    faces = sorted((face for face in report.regions if face.index in around),
+                   key=lambda face: not face.unbounded)
+    return [surfaces, [(face.medium, around[face.index]) for face in faces]]
+
+
 def _prepare_bor_groups(chains: 'List[_SegChain]', kind: 'str'):
     """Build and preflight the material-specific generatrix layout.
 
@@ -1582,48 +1651,10 @@ def _prepare_bor_groups(chains: 'List[_SegChain]', kind: 'str'):
         ]
     elif kind == "layered_n":
         type3 = [chain for chain in chains if chain.seg_type == 3]
-        top_flags = {chain.pos_mat for chain in type3}
-        if len(top_flags) != 1:
-            raise ValueError(
-                "N-layer stacks (multiple TYPE 5 flag pairs) support full "
-                "coverage only: all TYPE 3 chains must reference the "
-                "outermost layer flag (patch layouts are limited to two "
-                "layers)."
-            )
-        top_flag = next(iter(top_flags))
-        core_flags = {
-            chain.pos_mat for chain in chains if chain.seg_type == 4
-        }
-        if len(core_flags) != 1:
-            raise ValueError(
-                "The TYPE 4 core segments must share one pos_mat."
-            )
-        bottom_flag = next(iter(core_flags))
-        pair_map = {}
-        for outer, inner in {
-            (chain.pos_mat, chain.neg_mat)
-            for chain in chains if chain.seg_type == 5
-        }:
-            if outer in pair_map:
-                raise ValueError(
-                    f"Two TYPE 5 interfaces claim outer flag {outer}."
-                )
-            pair_map[outer] = inner
-        flag_order = [top_flag]
-        while flag_order[-1] != bottom_flag:
-            next_flag = pair_map.pop(flag_order[-1], None)
-            if next_flag is None:
-                raise ValueError(
-                    "Layer-flag chain broken: no TYPE 5 interface has "
-                    f"pos_mat {flag_order[-1]} (walking outer flag "
-                    f"{top_flag} toward core flag {bottom_flag})."
-                )
-            flag_order.append(next_flag)
-        if pair_map:
-            raise ValueError(
-                f"TYPE 5 interfaces with flags {sorted(pair_map)} are not "
-                "part of the outer-to-core layer chain."
-            )
+        below = {chain.pos_mat: chain.neg_mat for chain in chains if chain.seg_type == 5}
+        flag_order = [type3[0].pos_mat]
+        while flag_order[-1] in below:
+            flag_order.append(below[flag_order[-1]])
         interface_groups = [
             _stitch_generatrix(
                 type3, "outer-interface (TYPE 3)", tol
@@ -1649,59 +1680,10 @@ def _prepare_bor_groups(chains: 'List[_SegChain]', kind: 'str'):
         _preflight_generatrix(core_chains, "core", axis_tol)
         groups = [interface_groups, core_chains, flag_order]
     elif kind == "banded":
-        def runs_of(predicate, what):
-            subset = [chain for chain in chains if predicate(chain)]
-            return _stitch_pieces(subset, what, tol) if subset else []
-
-        covered_runs = []
-        for flag in sorted({
-            chain.pos_mat for chain in chains if chain.seg_type == 4
-        }):
-            covered_runs += [(flag, run) for run in runs_of(
-                lambda chain, material=flag: (
-                    chain.seg_type == 4 and chain.pos_mat == material
-                ),
-                f"TYPE 4 band (mat {flag})",
-            )]
-        outer_runs = []
-        for flag in sorted({
-            chain.pos_mat for chain in chains if chain.seg_type == 3
-        }):
-            outer_runs += [(flag, run) for run in runs_of(
-                lambda chain, material=flag: (
-                    chain.seg_type == 3 and chain.pos_mat == material
-                ),
-                f"TYPE 3 band surface (mat {flag})",
-            )]
-        wall_runs = []
-        for outer, inner in sorted({
-            (chain.pos_mat, chain.neg_mat)
-            for chain in chains if chain.seg_type == 5
-        }):
-            if outer == inner:
-                raise ValueError(
-                    "A TYPE 5 band wall needs two DIFFERENT material flags "
-                    "(adjacent bands of the same material are one band)."
-                )
-            wall_runs += [((outer, inner), run) for run in runs_of(
-                lambda chain, positive=outer, negative=inner: (
-                    chain.seg_type == 5
-                    and (chain.pos_mat, chain.neg_mat)
-                    == (positive, negative)
-                ),
-                f"TYPE 5 band wall ({outer}|{inner})",
-            )]
-        bare_runs = runs_of(
-            lambda chain: chain.seg_type == 2, "bare (TYPE 2)"
-        )
-        for run in bare_runs:
-            for chain in run:
-                if chain.ibc_flag > 0:
-                    raise ValueError(
-                        "Banded layouts: IBC on bare TYPE 2 pieces is not "
-                        "supported yet (PEC only)."
-                    )
-        groups = [covered_runs, outer_runs, wall_runs, bare_runs]
+        if any(chain.seg_type == 2 and chain.ibc_flag > 0 for chain in chains):
+            raise ValueError("Banded layouts: IBC on bare TYPE 2 pieces is not "
+                             "supported yet (PEC only).")
+        groups = _material_regions(chains, tol)
     else:
         ordered = _stitch_generatrix(
             chains, "sheet / PEC" if kind == "sheet" else "TYPE 2" if kind == "conductor" else "TYPE 3", tol
@@ -1781,13 +1763,7 @@ def _bor_surface_runs(groups, kind):
             record(groups[1], True)
         ]
     if kind == "banded":
-        covered, outer, walls, bare = groups
-        return (
-            [record(run, True) for _flag, run in covered]
-            + [record(run, False) for _flag, run in outer]
-            + [record(run, False) for _flags, run in walls]
-            + [record(run, True) for run in bare]
-        )
+        return [record(run, conductor) for run, conductor in groups[0]]
     raise ValueError(f"Unsupported BoR resource layout kind {kind!r}.")
 
 
@@ -1797,13 +1773,20 @@ def _bor_surface_layout(groups, kind: 'str', wavelength: 'float'):
             for run,conductor in _bor_surface_runs(groups,kind)]
 
 
-def _configure_surface_wave_mesh(chains, materials, frequencies, wavelength):
-    """Use each segment's bound wavelength in both admission and meshing."""
+def _configure_segment_mesh(chains, snapshot, materials, frequencies):
+    """Set each segment's mesh wavelength: that of the media on its two sides or of its bound wave.
+
+    As in 2-D, a small feature leaves the mesh of the other segments as it is, so that the
+    errors cancel in a difference with and without the feature.
+    """
     from ghost_backend.twod.geometry import _surface_wave_mesh_wavelength
+    segments = snapshot["segments"]
     for chain in chains:
-        chain.surface_wave_wavelength = _surface_wave_mesh_wavelength(
-            wavelength, materials, chain.seg_type, chain.ibc_flag,
-            chain.pos_mat, frequencies)
+        beside = _conservative_mesh_wavelength_for_frequencies(
+            dict(snapshot, segments=[segments[chain.row]]), materials, frequencies)[0]
+        chain.material_wavelength = beside
+        chain.mesh_wavelength = _surface_wave_mesh_wavelength(
+            beside, materials, chain.seg_type, chain.ibc_flag, chain.pos_mat, frequencies)
 
 
 def _surface_wave_sampling(groups, kind, materials, frequency, wavelength,
@@ -2205,7 +2188,7 @@ def solve_monostatic_rcs_bor(
         current_mesh = mesh_controls[float(freq_ghz)]
         lam0 = float(current_mesh[0])
         control_frequencies = [freq_ghz] + ([mesh_ref_ghz] if mesh_ref_ghz is not None else [])
-        _configure_surface_wave_mesh(chains, materials, control_frequencies, lam0)
+        _configure_segment_mesh(chains, geometry_snapshot, materials, control_frequencies)
         graded_junctions = (_mark_impedance_junctions(groups[0], materials, freq_ghz)
                             if kind == "conductor" else 0)
         surface_layout = _bor_surface_layout(groups, kind, lam0)
@@ -2434,85 +2417,12 @@ def solve_monostatic_rcs_bor(
             formulation_label = (f"BoR-MoM PMCHWT {len(iface_pts)}-layer "
                                  "coated PEC")
         elif kind == "banded":
-            cov_runs, out_runs, wall_runs, bare_band_runs = groups
-
-            def run_ends(run):
-                return (run[0].pts[0], run[-1].pts[-1])
-
-            key = PointWelder(tol).key
-
-            def lam_for(flags):
-
-
-                del flags
-                return lam0
-
-
-            surfaces = []
-            piece_ends = []
-            piece_tag = []
-            for flag, run in out_runs:
-                pts, _, _ = _mesh_generatrix(run, lam_for([flag]),
-                                             max_elements, axis_tol)
-                surfaces.append((pts, False))
-                piece_ends.append(run_ends(run))
-                piece_tag.append(("out", flag))
-            for pair, run in wall_runs:
-                pts, _, _ = _mesh_generatrix(run, lam_for(list(pair)),
-                                             max_elements, axis_tol)
-                surfaces.append((pts, False))
-                piece_ends.append(run_ends(run))
-                piece_tag.append(("wall", pair))
-            for flag, run in cov_runs:
-                pts, _, _ = _mesh_generatrix(run, lam_for([flag]),
-                                             max_elements, axis_tol)
-                surfaces.append((pts, True))
-                piece_ends.append(run_ends(run))
-                piece_tag.append(("cov", flag))
-            for run in bare_band_runs:
-                pts, _, _ = _mesh_generatrix(run, lam0, max_elements, axis_tol)
-                surfaces.append((pts, True))
-                piece_ends.append(run_ends(run))
-                piece_tag.append(("bare", None))
-
-
-            regions = [{"medium": None, "exterior": True,
-                        "bounds": [(i, +1) for i, tg in enumerate(piece_tag)
-                                   if tg[0] in ("out", "bare")]}]
-
-            for ci, tg in enumerate(piece_tag):
-                if tg[0] != "cov":
-                    continue
-                flag = tg[1]
-                cand = [i for i, t2 in enumerate(piece_tag)
-                        if (t2[0] == "out" and t2[1] == flag)
-                        or (t2[0] == "wall" and flag in t2[1])]
-                comp = {ci}
-                grew = True
-                while grew:
-                    grew = False
-                    kset = {key(p) for i in comp for p in piece_ends[i]}
-                    for i in cand:
-                        if i not in comp and any(key(p) in kset
-                                                 for p in piece_ends[i]):
-                            comp.add(i)
-                            grew = True
-                bounds = []
-                for i in sorted(comp):
-                    t2 = piece_tag[i]
-                    if t2[0] == "cov":
-                        bounds.append((i, +1))
-                    elif t2[0] == "out":
-                        bounds.append((i, -1))
-                    else:
-                        bounds.append((i, +1 if t2[1][0] == flag else -1))
-                if len(bounds) < 2:
-                    raise ValueError(
-                        f"Band (mat {flag}) covered piece has no attached "
-                        "TYPE 3/5 boundary -- check junction coordinates "
-                        "coincide exactly.")
-                eps_b, mu_b = materials.get_medium(flag, freq_ghz)
-                regions.append({"medium": (eps_b, mu_b), "bounds": bounds})
+            surfaces = [(_mesh_generatrix(run, lam0, max_elements, axis_tol)[0], conductor)
+                        for run, conductor in groups[0]]
+            regions = [{"medium": None, "exterior": True, "bounds": groups[1][0][1]}]
+            for (name, flag), bounds in groups[1][1:]:
+                medium = materials.get_medium(flag, freq_ghz) if name == "dielectric" else (1.0, 1.0)
+                regions.append({"medium": medium, "bounds": bounds})
 
             # The configured entry, so a banded body gets the same automatic
             # mode-cap extension and admission handling as every other kind.

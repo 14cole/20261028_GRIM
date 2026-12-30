@@ -158,6 +158,9 @@ def gauss_on_generatrix(gen: 'Generatrix', order: 'int' = FAR_GAUSS_ORDER) -> 'G
 
 FFT_BUILD_BUDGET = 256e6
 N_XI_SAFETY_CAP = 8192
+# Panels closer to each other than this fraction of their radius would need more
+# azimuthal samples than that and are integrated directly.
+DIRECT_PAIR_GAP = 1.001 * 8.0 * 2.0 * np.pi / N_XI_SAFETY_CAP
 BANDED_FFT = True
 
 

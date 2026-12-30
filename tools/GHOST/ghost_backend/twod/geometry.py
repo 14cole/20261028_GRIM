@@ -1442,7 +1442,7 @@ def _check_segment_orientation_or_raise(
 
     tolerance_m = max(1.0e-12, 1.0e-9 * max(diagonal_m, 1.0))
     findings = check_orientation_consistency(
-        chains, tol=tolerance_m / meters_scale
+        chains, tol=tolerance_m / meters_scale, stitched_winding=mode != "bor"
     )
     report = analyze_regions(
         primitives_from_snapshot_segments(segments, mode=mode),
