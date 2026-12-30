@@ -633,6 +633,31 @@ class Joints(unittest.TestCase):
                                         prism(np.array(top[-1:] + top[:-1]) + [0.0, gap], 0.0, 0.2))
                     np.testing.assert_allclose(found, wanted, atol=0.004)
 
+    def test_a_slanted_corner_where_one_solid_is_shifted(self):
+        """The joint is cut at 60 degrees, and the upper solid stands half a level off along the cut."""
+        rise, high = 0.15 * np.tan(np.radians(60.0)), 0.4
+        for below, above in ((20.0, 15.0), (25.0, 10.0), (25.0, 20.0)):
+            foot = -0.15 + np.tan(np.radians(below)) * (0.6 - rise)
+            low = [(foot, -0.6), (0.15, -0.6), (0.15, rise), (-0.15, -rise)]
+            top = [low[3], low[2], (0.15, high), (-0.15 + np.tan(np.radians(above)) * (high + rise), high)]
+            for level in (-0.5, 0.0, 0.5):
+                with self.subTest(below=below, above=above, level=level):
+                    shifted = np.array(top) + level * 2.5e-4 * np.array([0.5, 0.75 ** 0.5])
+                    found = self.around(-rise, prism(np.array(low), 0.0, 0.2), prism(shifted, 0.0, 0.2))
+                    np.testing.assert_allclose(found, 0.2, atol=0.002)
+
+    def test_solids_that_go_into_each_other(self):
+        """The parts are drawn a little too long or short. A corner outside is one whole edge, a flare has none."""
+        rim = 2.0 * 72 * 0.1 * np.sin(np.pi / 72)
+        for lean in (15.0, 45.0, 60.0, -30.0):
+            for inside in (-0.0011, 0.0, 0.0002, 0.0008, 0.003, 0.02):
+                end = 1.2 - inside
+                cone = [(0.0, end + 0.1 / np.tan(np.radians(lean))), (0.1, end), (0.0, end)] if lean > 0.0 else [
+                    (0.0, end + 0.1), (0.1 + 0.1 * np.tan(np.radians(-lean)), end + 0.1), (0.1, end), (0.0, end)]
+                with self.subTest(lean=lean, inside=inside):
+                    found = self.around(1.2, round_mesh(cone, 72), round_mesh(self.TUBE, 72))
+                    np.testing.assert_allclose(found / rim, float(lean > 0.0), atol=0.02)
+
     def test_two_coatings_where_one_solid_is_a_little_wider(self):
         """By just as much as still counts as level: the seam is one edge, and none of it is lost."""
         level = 2.5e-4 * 2.0
