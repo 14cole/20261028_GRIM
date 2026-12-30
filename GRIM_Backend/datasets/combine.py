@@ -865,11 +865,7 @@ class GridCombineMixin:
                 if attested_history is not None
                 else str(ref.history or "").strip()
             )
-            output_extra = (
-                dict(attested_extra)
-                if attested_extra is not None
-                else scalar_convention_extra()
-            )
+            output_extra = {**scalar_convention_extra(), **(attested_extra or {})}
         else:
             base_history = str(ref.history or "").strip()
             output_extra = scalar_convention_extra()

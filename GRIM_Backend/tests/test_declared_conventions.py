@@ -13,7 +13,8 @@ from GRIM_Backend.datasets.constants import CONIC_VH_BASIS_CONVENTION, SENTRI_FA
 from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.datasets.metadata import canonical_time_convention
 from GRIM_Backend.datasets.phase_conventions import plot_phase_conventions
-from GRIM_Backend.datasets.transforms import coherent_divide, crop_dataset, translate_phase_center
+from GRIM_Backend.datasets.transforms import (coherent_divide, crop_dataset, offset_db, shift_dataset,
+                                              translate_phase_center)
 from GRIM_Backend.io.csv import load_flat_csv, write_flat_csv
 from GRIM_Backend.isar.comparison import comparison_issues
 from GRIM_Backend.isar.source_frame import GHOST_FRAME, VEHICLE_FRAME, source_frame
@@ -95,12 +96,22 @@ class CoherentSums(unittest.TestCase):
         plus = dataset({"time_convention": "exp(+jwt)", "phase_reference": "origin"})
         for extra in ({"phase_reference": "origin, exp(-jwt)"}, {"amplitude_convention": "sqrt(sigma), exp(-iωt)"},
                       {"time_convention": "exp(−jwt)"}, {"time_convention": "e^{-jwt}"},
-                      {"time_convention": "unknown", "phase_reference": "origin, exp(-jwt)"}):
+                      {"time_convention": "unknown", "phase_reference": "origin, exp(-jwt)"},
+                      {"phase_reference": "arbitrary origin, exp(-jwt)"}, {"time_convention": "exp(-jwt), unverified"}):
             minus = dataset(extra, field=np.conj(plus.rcs[:, 0, :, 0]))
             for combine in (plus.coherent_subtract, plus.coherent_add, plus.coherent_add_many,
                             lambda other: coherent_divide(plus, other)):
                 with self.subTest(**extra), self.assertRaisesRegex(ValueError, "different time conventions"):
                     combine(minus)
+
+    def test_range_cal_data_declares_its_convention_without_a_known_phase_center(self):
+        """The phase reference then says "unspecified phase center", and once counted as no declaration at all."""
+        one = dataset(field=np.ones((1, 1), dtype=complex))
+        calibrated = one.range_calibrate(one, one, 0.0)
+        self.assertIn("unspecified", calibrated.extra["phase_reference"])
+        with self.assertRaisesRegex(ValueError, "different time conventions"):
+            calibrated.coherent_subtract(dataset({"time_convention": "exp(-jwt)"}))
+        self.assertEqual(plot_phase_conventions(calibrated.coherent_add(calibrated))[0], "+jwt")
 
     def test_the_result_keeps_a_time_convention_that_its_inputs_share(self):
         first = dataset({"time_convention": "exp(-jwt)", "phase_reference": "origin"})
@@ -257,6 +268,22 @@ class RangeLaw(unittest.TestCase):
         table, _header = through_csv(grid)
         self.assertEqual(plot_phase_conventions(grid.coherent_add(table)), ("+jwt", 1))
         self.assertEqual(plot_phase_conventions(grid.coherent_add(dataset({}, TURN[:4]))), (None, None))
+
+    def test_operations_keep_what_only_a_dropped_text_declares(self):
+        """The image of such data once turned by 180 degrees after an offset."""
+        text = "sqrt(sigma_3d) exp(-jwt), S~exp(+j2kR)"
+        grid = dataset({"amplitude_convention": text}, TURN[:4])
+        other = dataset({"amplitude_convention": text + " from another file"}, TURN[:4])
+        for name, result in (
+                ("offset", offset_db(grid, 3.0)), ("phase shift", shift_dataset(grid, phase_degrees=30.0)),
+                ("move", translate_phase_center(grid, x_m=0.1, y_m=0.0, z_m=0.0)),
+                ("sum", grid.coherent_add(other)), ("mean", RcsGrid.stitch_many(grid, other, policy="coherent-mean")),
+                ("join", RcsGrid.join_many(grid.axis_crop(azimuths=TURN[:2]), other.axis_crop(azimuths=TURN[2:4])))):
+            with self.subTest(name):
+                self.assertEqual(plot_phase_conventions(result), ("-jwt", 1))
+                self.assertEqual(canonical_time_convention(result.extra["time_convention"]), "-jwt")
+        plain = offset_db(dataset({"amplitude_convention": "sqrt(sigma_3d)"}, TURN[:4]), 3.0)
+        self.assertEqual(plot_phase_conventions(plain), (None, None))
 
     def test_phase_center_follows_the_declared_law(self):
         azimuth, offset = TURN[::9], (0.1, -0.05)

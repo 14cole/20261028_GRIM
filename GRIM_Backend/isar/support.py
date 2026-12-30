@@ -149,7 +149,8 @@ def _regular_sweep(positions, error) -> tuple[np.ndarray, float]:
             or np.abs(steps - counts * unit).max() > 0.1 * unit):
         return positions, 0.0
     numbers = np.cumsum(np.r_[0.0, np.maximum(counts - 1.0, 1.0)])
-    if not _is_even(numbers, positions, unit, _spread(unit, error)):
+    if (not _is_even(numbers, positions, unit, _spread(unit, error))
+            or _lacks_every_nth(counts, numbers, positions, unit, error)):
         return positions, 0.0
     return np.polyval(np.polyfit(numbers, positions, 1), numbers), unit
 
@@ -170,6 +171,40 @@ def _is_even(numbers, positions, unit, allowed) -> bool:
             break
         step, reach = steps[spreads.argmin()], reach / 4.0
     return bool(spreads.min() <= allowed)
+
+
+def _lacks_multiples(positions) -> bool:
+    """Whether all that misses in an exact sweep are the multiples of some number, such as those of 100 MHz."""
+    steps = np.diff(positions)
+    unit = steps.min(initial=np.inf)
+    larger = np.flatnonzero(steps > 1.5 * unit)
+    if (len(larger) < _LARGER_STEPS or np.ptp(np.diff(larger))
+            or np.abs(steps - unit * np.where(steps > 1.5 * unit, 2.0, 1.0)).max() > 0.1 * unit):
+        return False
+    missing = (positions[larger] + positions[larger + 1]) / 2.0
+    apart = np.ptp(missing) / (len(missing) - 1)
+    return bool(np.abs(missing - apart * np.round(missing / apart)).max() <= 0.1 * unit)
+
+
+def _lacks_every_nth(counts, numbers, positions, unit, error) -> bool:
+    """Whether the steps of ``counts`` units are rather those of an exact sweep that lacks every tenth sample, say.
+
+    Rounding places the steps of two units at equal distances only if the step is
+    1.1 units, 1.05 or the like. Such a sweep starts or ends at a position that
+    rounding does not change, so only half as many samples lie before its first
+    or after its last larger step.
+    """
+    if np.ptp(np.diff(np.flatnonzero(counts > 1.0))):
+        return False
+    if _lacks_multiples(positions):
+        return True
+    allowed = _spread(unit, error) / 2.0
+    for number, position in ((numbers - numbers[0], positions - positions[0]),
+                             (numbers[-1] - numbers[::-1], positions[-1] - positions[::-1])):
+        lowest, highest = (position[1:] - allowed) / number[1:], (position[1:] + allowed) / number[1:]
+        if lowest.max() <= highest.min():
+            return False
+    return True
 
 
 def _even_sweep(positions, start, unit, error, lowest) -> tuple[int, int, np.ndarray]:
@@ -213,7 +248,8 @@ def _even_sweep(positions, start, unit, error, lowest) -> tuple[int, int, np.nda
     decimal = abs(np.log10(unit) - np.round(np.log10(unit))) < 0.02
     if (seldom == 1 or (fewest == 1.0 or seldom < _LARGER_STEPS) and np.any(beside < fewest + 1.5)
             or fewest == 1.0 and np.count_nonzero(own > 1.0) < _LARGER_STEPS
-            or fewest == 1.0 and not decimal and own.max() == 2.0 and np.all(own[1:] + own[:-1] == 3.0)):
+            or fewest == 1.0 and not decimal and own.max() == 2.0 and np.all(own[1:] + own[:-1] == 3.0)
+            or fewest == 1.0 and _lacks_every_nth(own, numbers, positions[first:stop], unit, error)):
         values = positions[first:stop]
     return first, stop, values
 
@@ -229,7 +265,7 @@ def without_rounding(positions, largest=0.0) -> tuple[np.ndarray, float]:
     positions = np.asarray(positions, dtype=float)
     # The positions can have been stored with 32 bits.
     error = 5e-7 * np.abs(positions).max(initial=largest)
-    if len(positions) < 4:
+    if len(positions) < 4 or _lacks_multiples(positions):
         return positions, 0.0
     units = _rounding_units(np.diff(positions), error)
     if not (units > 0.0).all():
@@ -254,6 +290,39 @@ def without_rounding(positions, largest=0.0) -> tuple[np.ndarray, float]:
                 values[first:done], rounding = even, max(rounding, unit)
             start = done
     return (values, rounding) if np.all(np.diff(values) > 0.0) else (positions, 0.0)
+
+
+def selection_without_rounding(axis, chosen) -> tuple[np.ndarray, float]:
+    """``without_rounding`` for the positions ``axis[chosen]``, on which all of the sweep around them decides.
+
+    A few of its samples alone can look like those of another sweep. The ``axis``
+    can be in any order.
+    """
+    axis, chosen = np.asarray(axis, dtype=float), np.asarray(chosen)
+    order = np.argsort(axis, kind="stable")
+    ordered, places = axis[order], np.empty(len(axis), dtype=int)
+    places[order] = np.arange(len(axis))
+    places = places[chosen]
+    steps, first, last = np.diff(ordered), places.min(), places.max()
+    if first == last or not steps.min() > 0.0 or _lacks_multiples(ordered[first:last + 1]):
+        return axis[chosen], 0.0
+    # Where the axis was joined from several sweeps, its part with these steps. Larger ones stand alone in it.
+    unit = steps[first:last].min()
+    larger = np.r_[False, steps > 1.5 * unit, False]
+    ends = (steps < 0.9 * unit) | (steps > 3.1 * unit) | larger[1:-1] & (larger[:-2] | larger[2:])
+    start = first - np.argmax(np.r_[ends[:first][::-1], True])
+    stop = last + np.argmax(np.r_[ends[last:], True]) + 1
+    parts = [slice(start, stop), slice(None)]
+    # Another sweep with the same steps, joined without a gap, shows only by a longer run without a larger one.
+    longest = np.diff(np.flatnonzero(np.r_[True, larger[1 + start:stop], True])).max()
+    if longest > np.diff(np.flatnonzero(larger[1 + first:1 + last])).max(initial=0):
+        parts.append(slice(first, last + 1))
+    for part in parts:
+        values, rounding = without_rounding(ordered[part], np.abs(ordered).max())
+        own = values[places - (part.start or 0)]
+        if rounding > 0.0 and np.any(own != axis[chosen]):
+            return own, rounding
+    return axis[chosen], 0.0
 
 
 def rounding_note(positions, unit, unit_name) -> str:
@@ -375,17 +444,63 @@ def _local_steps(positions) -> tuple[np.ndarray, np.ndarray]:
     return finest, coarsest
 
 
+# So many parts whose looks all lack different samples are told apart.
+_MOST_UNEVEN_PARTS = 20
+
+
 def _patterns(measured):
-    """The different rows of ``measured``, each with the rows like it.
+    """The parts of a joined sweep: the samples that each holds, and which rows of ``measured`` belong to it.
 
     Three rows alike that hold 1% of the samples come from a sweep of their own.
-    Samples that are missing here and there leave rows unlike each other.
+    Where samples are missing here and there, so do rows that lack hardly more
+    of what they hold together than the fullest of them. Every row belongs to
+    the part that it resembles most.
     """
-    _rows, first, which = np.unique(np.packbits(measured, axis=1), axis=0, return_index=True, return_inverse=True)
-    which, held = which.ravel(), measured.sum(axis=1)
-    for number in np.flatnonzero((np.bincount(which) >= 3) & (np.bincount(which, held) >= 0.01 * held.sum())):
-        if held[first[number]] > 1:
-            yield measured[first[number]], which == number
+    _rows, first, which, count = np.unique(np.packbits(measured, axis=1), axis=0,
+                                           return_index=True, return_inverse=True, return_counts=True)
+    rows = measured[first].astype(np.float32)
+    held = rows.sum(axis=1)
+    known, total = held > 1, (count * held).sum()
+
+    def alike(part):
+        """The share of all the samples of a row and ``part`` that both hold."""
+        both = rows @ part
+        return both / np.maximum(held + part.sum() - both, 1.0)
+
+    def enough(chosen):
+        return count[chosen].sum() >= 3 and (count * held)[chosen].sum() >= 0.01 * total
+
+    def least(shares, near, samples):
+        """The least share among the rows ``near`` if their samples are missing at random."""
+        usual = min(np.sort(np.repeat(shares[near], count[near]))[-3], 1.0 - 1.0 / samples)
+        return usual - 6.0 * np.sqrt(usual * (1.0 - usual) / samples)
+
+    def common(chosen):
+        return (count[chosen] @ rows[chosen] >= 0.25 * count[chosen].sum()).astype(np.float32)
+
+    shares = [alike(rows[number]) for number in np.flatnonzero(known) if enough([number])]
+    left = known & (np.max(shares, axis=0, initial=0.0) < 1.0)
+    for _part in range(_MOST_UNEVEN_PARTS):
+        if not left.any():
+            break
+        fullest = max(np.flatnonzero(left), key=lambda row: (count[row], held[row]))
+        near = left & (alike(rows[fullest]) >= 0.6)
+        if enough(near):
+            near &= alike(rows[fullest]) >= least(alike(rows[fullest]), near, held[fullest])
+        if not enough(near):
+            left &= ~near
+            continue
+        part = common(near)
+        shares.append(alike(part))
+        left &= shares[-1] < least(shares[-1], near, part.sum())
+    few = [None]
+    while shares and few:
+        nearest = np.where(known & (np.max(shares, axis=0) >= 0.6), np.argmax(shares, axis=0), -1)
+        few = [number for number in range(len(shares)) if not enough(nearest == number)]
+        if few:  # Its rows resemble another part, too.
+            del shares[min(few, key=lambda number: count[nearest == number].sum())]
+    for number in range(len(shares)):
+        yield common(nearest == number) > 0.0, (nearest == number)[which.ravel()]
 
 
 def look_steps(azimuth_degrees, frequency_hz, measured=None) -> tuple[np.ndarray, np.ndarray]:
