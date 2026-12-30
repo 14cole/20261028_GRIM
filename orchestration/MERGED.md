@@ -4,6 +4,7 @@
 |---|---|---|---|
 | UPD-266 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes solids that go into each other | [`31d744ff`](https://github.com/14cole/20261028_GRIM/commit/31d744ff4790adf5d1597a6da430438ea31ed626) | 2026-12-30 |
 | UPD-265 | **PO Solver** · PO Solver: the corner between solids that go into each other, or meet on a slant, counts whole | [`fa0b7e5e`](https://github.com/14cole/20261028_GRIM/commit/fa0b7e5eb95c8ead39e294437cb10d47e0c49ca3) | 2026-12-30 |
+| UPD-264 | **GHOST 2-D** · GHOST round bodies: a fastener in a flat skin, any arrangement of coatings, and two solver corrections | [`53fb39ba`](https://github.com/14cole/20261028_GRIM/commit/53fb39ba4566192dd185e9859fe755f36b3412ce) | 2026-12-30 |
 | UPD-263 | **PO Solver** · PO Solver: flares, flat corners, thin parts and close joints between touching solids count the edges of one solid | [`23df273b`](https://github.com/14cole/20261028_GRIM/commit/23df273b4640bf500b7b3d656c9aca078ac242b3) | 2026-12-30 |
 | UPD-262 | **PO Solver** · PO Solver: bodies with long hollow pipes run faster again with many frequencies | [`b0a1b1e3`](https://github.com/14cole/20261028_GRIM/commit/b0a1b1e3879ac065f69544ba359e4edc46daa102) | 2026-12-30 |
 | UPD-261 | **PO Solver** · PO Solver: thin parts at a joint between solids, and slots in a wall before an edge | [`5cdb30cf`](https://github.com/14cole/20261028_GRIM/commit/5cdb30cf0297d7182edaee79e64060daaddafb4d) | 2026-12-30 |

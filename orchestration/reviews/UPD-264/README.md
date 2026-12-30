@@ -2,7 +2,7 @@
 
 GHOST session, seven commits from `9d512856` to `0d8c8204`, asked for by the owner. Reviewed on 2026-12-30.
 
-**Result: right, with one weak spot under very light coatings such as foam.** With the page's own mesh check, the usual setting, every wrong result there was refused. With "Fixed, not checked" a fastener under foam can come out up to 8.5 dB off. Both causes are found and a small correction is tried, see [below](#light-coatings). It comes as the next update.
+**Result: right, with two weak spots: very light coatings such as foam, and very narrow gaps.** With the page's own mesh check, the usual setting, GHOST refused every wrong result there, and some right ones. With "Fixed, not checked" weak looks can come out 6 to 8.5 dB off. The causes are found, and one small correction cures both, see [below](#light-coatings). It comes as the next update.
 
 ## What is new
 
@@ -79,7 +79,7 @@ A metal half sphere of 0.05 wavelengths radius on metal, under a flat layer 0.06
 
 **Cause 1, VV.** To take the plates' edges out, GHOST needs the impedance that the skin shows to the wave from an edge. It takes the one for the look's angle. But that wave runs along the skin at every look, so the value for 90 degrees belongs there. For metal, RAM and paint the two hardly differ: the metal and coated half spheres and the plugs above move by at most 0.1 dB.
 
-**Cause 2, HH.** The skin that GHOST adds has 10 panels per wavelength in the coating. In a light one that is about 10 per wavelength in air, too few for the weak looks. The trial takes at least 20 per wavelength in air. Coatings with an index of 2 or more keep their 10.
+**Cause 2, HH.** The skin that GHOST adds has 10 panels per wavelength in the coating. In a light one that is about 10 per wavelength in air, too few for the weak looks. The trial takes at least 20 per wavelength in air. Coatings with an index of 2 or more keep their 10, bare metal gets 20.
 
 **With the page's mesh check, the usual setting, GHOST refused every wrong result here:** the case above, and four plugs under light coatings (eps 1.05 to 3, 1.8 mm) that return at most -77 dBsm. "Fixed, not checked" lets the case above through.
 
@@ -87,7 +87,21 @@ The same formula divides by zero for a layer of air exactly along the skin, whic
 
 ## Narrow gaps
 
-GAPS
+Fasteners as one draws them, on bare metal at 10 GHz, with the page's mesh check ([`small_fasteners.py`](small_fasteners.py)):
+
+| Ring gap, width x depth | UPD-264 | with [`light_skins.diff`](light_skins.diff) |
+| --- | --- | --- |
+| 0.012 x 0.06 in, empty | solved | solved |
+| 0.003 x 0.03 in, empty | refused | solved |
+| 0.012 x 0.06 in, full of resin, eps 3 | refused | solved |
+| 0.003 x 0.03 in, full of resin | refused | solved |
+
+**Is the refusal right?** Partly. "Fixed, not checked" gives a number for each of them:
+
+- The resin in the wide gap is within 0.7 dB of what finer meshes give. The page refuses a right result there.
+- The narrow gaps are too weak a signal for that mesh. A gap full of a material with eps 1 must return the same as an empty one. In the gap 0.003 in wide the two differ by up to 5.8 dB in VV at 75 and 85 degrees, at -95 to -104 dBsm. With the trial they differ by at most 1.0 dB, in the wide gap by at most 0.4 dB.
+
+**The cause is again the mesh of the skin that GHOST adds,** here of bare metal: 10 panels per wavelength are too few beside a gap. The finer comparison mesh moves VV of one plate by up to about 4.5% of the gap's peak at 55 to 75 degrees off the normal, and GHOST allows 2% on average over the looks. Finer corners or a finer rim of the plate don't help.
 
 ## Also checked
 
@@ -105,7 +119,7 @@ GAPS
 ## What stays
 
 - **Round fasteners in a flat skin only.** On a curved skin the copy is right until the radar comes near the fastener's own horizon, see the table above.
-- **A layer of air drawn as a material** (exactly eps 1, mu 1) under or over a fastener is refused, or noisy in weak looks. Use eps 1.02, or leave the layer out of the drawing where it touches only metal.
+- **A whole layer of air drawn as a material** (exactly eps 1, mu 1) over the skin is refused, with the trial too. It changes nothing, so leave it out of the drawing. In a gap it works.
 - A metal body in a radome with air between is refused in `main` too. Draw the air as a material with eps 1.
 
 ## Start

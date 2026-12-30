@@ -1,6 +1,6 @@
 The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solver, Assembly, PPT, Python, FREDDY and GHOST. Sessions enroll and submit by commenting on this issue. The orchestrator reviews every update, cross-reviews it against the others, merges it, and is the only one who edits this page.
 
-**main** is [`31d744ff`](https://github.com/14cole/20261028_GRIM/commit/31d744ff4790adf5d1597a6da430438ea31ed626). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
+**main** is [`53fb39ba`](https://github.com/14cole/20261028_GRIM/commit/53fb39ba4566192dd185e9859fe755f36b3412ce). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
 
 **One known fault of the PO Solver, until the next update. It concerns bodies drawn as ONE solid: something small right beside the middle of a long straight edge.** GRIM judges an edge at the middle of each triangle's side, and CAD writes the straight front edge of a wing or plate as one long side. If a pylon, post, antenna or strut stands there within about a tenth of a wavelength of the edge (30 mm at 1 GHz, 10 mm at 3 GHz), or a small pocket is cut in, GRIM counts only part of that edge or nothing, over its whole length, with and without the check box. On a plate 1 m wide single looks are then up to 14 dB off ([measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_any_solids/README.md)). Draw such a part as a solid of its own that touches the skin, or give the long edge more corners, such as one every tenth of the span.
 
@@ -11,6 +11,8 @@ The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solv
 What you will notice:
 
 - **Corrections in every tab, from a [second](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/second_round/README.md), a [third](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/third_round/README.md) and a [fourth](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/fourth_round/README.md) review of `main`.** These can change your numbers: ISAR images and Mask Cut of sweeps with rounded, uneven or joined azimuths; FREDDY's materials from S-parameters and its mixtures; seams and 3-D parts in Assembly that the radar sees edge-on; slides that mix files on 0 to 360 and -180 to 180 degrees; GHOST's round bodies of foam-like material; ISAR images, PIO and PTM exports and Range Cal of files that declare `exp(-iwt)`; shadows of long, finely meshed bodies above 20,000 pieces of skin, and looks into round tailpipes and intakes, in the PO Solver. For a straight pipe the average levels from 33° off the axis on were up to 13 dB too low and are now within 3 dB of exact. Pipes with a flare, a step or a round bottom stay up to 8 dB off ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-215/README.md)). Run such bodies again.
+- **GHOST: fasteners.** For round bodies the Solver page has a new outline, **Fastener in a flat skin**. Draw half the outline of a round fastener, with its gaps and coatings, and end it on the skin. GHOST works out what it adds to an endless skin, and the file goes to Assembly with a CSV of points as it is. Against exact answers at 10 GHz it is within 1.3 dB, up to 80 degrees off the normal; one large half sphere is 2.1 dB off in weak HH. A run takes one to nine minutes per frequency. **Leave the mesh check on:** without it, weak looks of gaps 0.003 in wide and of fasteners under foam can be 6 to 8.5 dB off. The check still refuses some narrow gaps that are right. The correction of both is tested and comes next ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-264/README.md)).
+- **GHOST: round bodies with more coatings.** A second coating on a coating, separate coated areas and an air pocket under a coating are solved now. Earlier results of bodies with two coatings or a partial one move by at most 0.2 dB within 40 dB of the peak; all others stay the same.
 - **PO Solver: Solve the round body with GHOST takes solids that are drawn into each other.** A nose cone, boat tail or flare may go into the tube as far as it likes; GRIM refused some of them. One result changes: if a flare is a millimeter longer than the tube inside it, GRIM now follows the end of the flare, by up to 2.9 dB in single looks ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-266/README.md)).
 - **PO Solver: a body drawn as several solids now counts the edges at their joints that the same body has as one solid.** Four faults are gone, in single weak looks of PO alone: a flare that begins a little inside or outside the tube's edge (up to 21 dB off), a nose cone of 32 to 59 degrees per side with a small gap (27 dB), an end that goes into the next solid (32 dB), and layers of about 0.2 mm (4.5 dB). **Repeat runs of PO alone with such bodies.** Bodies drawn as one solid, and runs with **Solve the round body with GHOST** checked, don't change ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-263/README.md)).
 - **PO Solver: runs with many frequencies are 1.5 to 5 times faster.** 360 looks at the example rocket in bare metal take 6 s instead of 16 s with 41 frequencies, and 12 s instead of 61 s with 201. Coated all over, they take 18 s instead of 28 s, and 67 s instead of 136 s. With one frequency nothing changes ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-258/README.md)). A frequency now also gives the same bounces alone as in a run with others. The price: a body with a long hollow pipe takes longer with several frequencies, by a third to a half for a pipe of ten diameters ([review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-262/README.md)).
@@ -39,13 +41,11 @@ What you will notice:
 
 Earlier changes, all in the version that was checked on the owner's PC on 2026-12-29: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-30 19:40 UTC.
+Last updated 2026-12-30 20:16 UTC.
 
 ## Submissions
 
-| ID | Update | Commit | State | Next |
-|---|---|---|---|---|
-| UPD-264 | **GHOST 2-D** · GHOST round bodies: a fastener in a flat skin, any arrangement of coatings, and two solver corrections | [`9d512856`](https://github.com/14cole/20261028_GRIM/commit/9d512856a09a610032e35b91fb137cc56f1f2354) | In review | Right so far against exact solutions: metal and coated half spheres, weak plugs in a coated skin, spheres with 14 arrangements of coatings, and copies placed on a body against a full solve. Next: two points from Codex's reviews, the page, complete runs. |
+None in progress.
 
 ## Skeptical review of `main`
 
@@ -70,12 +70,13 @@ The owner has everything that was merged since 2026-12-24 checked once more, by 
 
 ## Merged
 
-The latest 30 of 265, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
+The latest 30 of 266, newest first. [All of them](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/MERGED.md)
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
 | UPD-266 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes solids that go into each other | [`31d744ff`](https://github.com/14cole/20261028_GRIM/commit/31d744ff4790adf5d1597a6da430438ea31ed626) | 2026-12-30 |
 | UPD-265 | **PO Solver** · PO Solver: the corner between solids that go into each other, or meet on a slant, counts whole | [`fa0b7e5e`](https://github.com/14cole/20261028_GRIM/commit/fa0b7e5eb95c8ead39e294437cb10d47e0c49ca3) | 2026-12-30 |
+| UPD-264 | **GHOST 2-D** · GHOST round bodies: a fastener in a flat skin, any arrangement of coatings, and two solver corrections | [`53fb39ba`](https://github.com/14cole/20261028_GRIM/commit/53fb39ba4566192dd185e9859fe755f36b3412ce) | 2026-12-30 |
 | UPD-263 | **PO Solver** · PO Solver: flares, flat corners, thin parts and close joints between touching solids count the edges of one solid | [`23df273b`](https://github.com/14cole/20261028_GRIM/commit/23df273b4640bf500b7b3d656c9aca078ac242b3) | 2026-12-30 |
 | UPD-262 | **PO Solver** · PO Solver: bodies with long hollow pipes run faster again with many frequencies | [`b0a1b1e3`](https://github.com/14cole/20261028_GRIM/commit/b0a1b1e3879ac065f69544ba359e4edc46daa102) | 2026-12-30 |
 | UPD-261 | **PO Solver** · PO Solver: thin parts at a joint between solids, and slots in a wall before an edge | [`5cdb30cf`](https://github.com/14cole/20261028_GRIM/commit/5cdb30cf0297d7182edaee79e64060daaddafb4d) | 2026-12-30 |
@@ -103,7 +104,6 @@ The latest 30 of 265, newest first. [All of them](https://github.com/14cole/2026
 | UPD-232 | **PO Solver** · "Solve the round body with GHOST" finds a body whose axis lies a little beside the origin | [`96260cee`](https://github.com/14cole/20261028_GRIM/commit/96260ceedfa04488fa7c9241334044b8f90d7354) | 2026-12-30 |
 | UPD-216 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes all of a body that is drawn as several solids | [`55d21441`](https://github.com/14cole/20261028_GRIM/commit/55d2144178b26bca1e847f82381ab77caac91f08) | 2026-12-30 |
 | UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`c10fc28d`](https://github.com/14cole/20261028_GRIM/commit/c10fc28de9200247e8b96c31ed2f35aebad32687) | 2026-12-30 |
-| UPD-241 | **Plotting, ISAR** · The title of Waterfall's vertical cut is no longer cut off | [`fa3bf05b`](https://github.com/14cole/20261028_GRIM/commit/fa3bf05bf0dc9bffe7052b2e4c04532dc821399c) | 2026-12-29 |
 
 ## Questions for the owner
 
@@ -167,7 +167,7 @@ None.
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | Its updates up to UPD-254 are in `main`; UPD-264 (round bodies: a fastener in a flat skin, any arrangement of coatings) is in review. |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | Its updates up to UPD-254 and UPD-264 (fasteners, more coatings on round bodies) are in `main`. Next: fasteners in light coatings and with very narrow gaps. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`, the last one UPD-260. |
 | PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Its updates up to UPD-263, UPD-265 and UPD-266 are in `main`. Next: the same check box with large fins on a very fine skin, and long edges with something small beside their middle ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_any_solids/README.md)). |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | All its updates are in `main`, the last ones UPD-253 and 254. |
