@@ -1,0 +1,17 @@
+case,revision,method,screened,n,max_dB,median_dB,over3,over_1e6th,gain,loss
+bare,bevel,amp,True,384,1.9881708644390201,0.001452124131043675,0,206,0,0
+bare,bevel,reverse,True,384,1.9881708644390201,0.001452124131043675,0,206,0,0
+bare,fallback,amp,True,384,0.0,0.0,0,0,0,0
+bare,fallback,reverse,True,384,0.0,0.0,0,0,0,0
+bare,native,amp,True,384,0.0,0.0,0,0,0,0
+bare,native,reverse,True,384,0.0,0.0,0,0,0,0
+bare,split,amp,True,384,0.0,0.0,0,0,0,0
+bare,split,reverse,True,384,0.0,0.0,0,0,0,0
+dielectric,bevel,amp,True,384,1.53564218368939,0.0010027729046448997,0,206,0,0
+dielectric,bevel,reverse,True,384,1.53564218368939,0.0010027729046448997,0,206,0,0
+dielectric,fallback,amp,True,384,1.4210854715202004e-14,0.0,0,0,0,0
+dielectric,fallback,reverse,True,384,1.4210854715202004e-14,0.0,0,0,0,0
+dielectric,native,amp,True,384,7.105427357601002e-15,0.0,0,0,0,0
+dielectric,native,reverse,True,384,7.105427357601002e-15,0.0,0,0,0,0
+dielectric,split,amp,True,384,1.4210854715202004e-14,0.0,0,0,0,0
+dielectric,split,reverse,True,384,1.4210854715202004e-14,0.0,0,0,0,0
