@@ -161,6 +161,9 @@ solid has them:
   if the two are level within 0.00025 of the body size.
 - Where the other solid covers the face only from farther in on, the edge is that of a step. It does not count
   if the step is lower than 0.1 wavelengths, as in one solid.
+- Two solids can make a small step at a corner together, such as a motor case that stands a little out of the
+  tube. If the step is lower than 0.1 wavelengths and narrower too, its two edges are one between the two outer
+  faces, as in one solid, and each solid has half of it.
 - Solids whose rims have the same corners are told apart by the angles of their triangles: going around a side
   where more than two meet, one leads into a solid, and the next one out of it.
 

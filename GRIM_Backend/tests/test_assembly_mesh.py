@@ -21,6 +21,7 @@ from GRIM_Backend.po.calculation import coated_skin, estimate_advice, look_worke
 from GRIM_Backend.po.calculation.mesh_estimate import MeshBody, MeshShape, estimate_body_from_mesh
 from GRIM_Backend.po.calculation.ray_view import RayView
 from GRIM_Backend.po.calculation.round_body import RoundBody, solved_fields
+from GRIM_Backend.po.calculation.small_roundings import rungs_of
 from GRIM_Backend.tests import test_assembly_features as shared
 from GRIM_Backend.tests.test_assembly_features import amplitude, box, load, write_stl
 from GRIM_Backend.tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
@@ -575,6 +576,63 @@ class Joints(unittest.TestCase):
         body = round_mesh(self.NOSE + self.TUBE[2:], 36)
         sleeve = turned(round_mesh([(0.1, 0.8), *ring, (0.1, 0.5), (0.1, 0.8)], 36), 3.0)
         self.assert_alike(self.fields(body, sleeve), self.fields(one), average=1.0)
+
+    def test_a_low_step_at_the_rear_corner(self):
+        """It has one edge, as in one solid, and each of the two solids half of it."""
+        nose, body = self.NOSE, round_mesh(self.NOSE + self.TUBE[2:], 36)
+        for deep, high in ((0.0003, 0.008), (0.002, 0.008), (0.004, 0.003), (0.012, 0.004)):
+            low, motor = 0.1 - high, [(0.0, 0.0), (0.1 - high, 0.0), (0.1 - high, -deep), (0.0, -deep)]
+            ring = [(0.1, 0.2), (0.1 + high, 0.2), (0.1 + high, deep), (0.1, deep), (0.1, 0.2)]
+            for name, part, one in (("motor", motor, [(0.1, 0.0), (low, 0.0), *motor[2:]]),
+                                    ("ring", ring, ring[:4] + self.TUBE[2:])):
+                with self.subTest(name, deep=deep, high=high):
+                    self.assert_alike(self.fields(body, round_mesh(part, 36)),
+                                      self.fields(round_mesh(nose + one, 36)), average=0.7)
+
+    def test_a_low_step_beside_a_thin_ring(self):
+        """The ring has the outer face at the rear there, and not the tube under it."""
+        ring = [(0.1, 0.3), (0.101, 0.3), (0.101, 0.0), (0.1, 0.0)]
+        motor = [(0.0, 0.0), (0.09, 0.0), (0.09, -0.008), (0.0, -0.008)]
+        parts = [round_mesh(each, 36) for each in (self.NOSE + self.TUBE[2:], [*ring, ring[0]], motor)]
+        self.assert_alike(self.fields(*parts), self.fields(round_mesh(self.NOSE + ring[:3] + motor[1:], 36)),
+                          average=0.5)
+
+    def test_solids_that_touch_all_around(self):
+        """A ray through two faces in the same place may meet the one of the next solid first."""
+        line = [*self.NOSE, (0.1, 0.8), (0.1, 0.6), (0.1, 0.0)]
+        for name, high, low, flush in (("low ring", 0.002, 0.1, False), ("at a step down", 0.004, 0.094, False),
+                                       ("thin layer at the rear", 0.0003, 0.1, True),
+                                       ("layer at the rear", 0.0006, 0.1, True)):
+            ends = (0.6, 0.0) if flush else (0.8, 0.6)
+            ring = [(0.1, ends[0]), (0.1 + high, ends[0]), (0.1 + high, ends[1]), (0.1, ends[1])]
+            parts = [[*self.NOSE, (0.0, 1.2)], [(0.0, 1.2), (0.1, 1.2), (0.1, 0.8), (0.0, 0.8)],
+                     [(0.0, 0.8), (0.1, 0.8), (0.1, 0.6), (0.0, 0.6)], [(0.0, 0.6), (low, 0.6), (low, 0.0), (0.0, 0.0)],
+                     [*ring, ring[0]]]
+            one = [*self.NOSE, *ring, *([(0.0, 0.0)] if flush else [(low, 0.6), (low, 0.0), (0.0, 0.0)])]
+            if flush:
+                one.remove(ring[3])
+            with self.subTest(name):
+                lengths = []
+                for mesh in (np.concatenate([round_mesh(each, 36) for each in parts]), round_mesh(one, 36)):
+                    edges = MeshBody(MeshShape(mesh), bounces=1).edges_at(self.GHZ)
+                    height = np.round(edges.middle[:, 2] / 0.01)
+                    lengths.append([np.where(height == each, edges.length, 0.0) @ edges.share for each in range(121)])
+                np.testing.assert_allclose(*lengths, atol=0.01)
+
+    def test_other_frequencies_of_the_run_change_nothing(self):
+        """Also where a step is just as high as what counts as one edge."""
+        high = 0.1 * rungs_of(np.array([C0 / 1.5e9]))[0].max()
+        for off in np.linspace(-1e-4, 1e-4, 9):
+            low = 0.1 - (high + off) / np.cos(np.pi / 36)       # from the middle of an edge to the next solid
+            solids = [round_mesh(self.NOSE + [(0.0, 1.2)], 36),
+                      round_mesh([(0.0, 1.2), (low, 1.2), (low, 0.0), (0.0, 0.0)], 36)]
+            body = MeshBody(MeshShape(np.concatenate(solids)), bounces=1)
+            alone = body.fields(self.looks, [1.5])[:, 0]
+            for others in ([0.4], [0.7, 1.1, 6.0]):
+                with self.subTest(off=off, others=others):
+                    at = sorted([1.5, *others])
+                    np.testing.assert_allclose(body.fields(self.looks, at)[:, at.index(1.5)], alone,
+                                               rtol=0.0, atol=1e-9 * np.abs(alone).max())
 
 
 class SmallRoundings(unittest.TestCase):
