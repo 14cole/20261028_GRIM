@@ -62,3 +62,19 @@ venv/bin/python review/round_2/office/offset.py grim
 ```
 
 The [Microsoft member matrix](office/contracts.md) separates documented behavior from the effects that still need Windows testing. The statistics and viewing references are in [C.md](C.md).
+
+## Part D
+
+See [D.md](D.md) for the five decisions. Use new output directories and keep all output outside both checkouts. Install the portable writer separately. The extraction trial creates and removes its own temporary copy and checks the pinned SHA.
+
+```sh
+venv/bin/pip install --target writer-support python-pptx==1.0.2
+export PYTHONPATH="$PWD/writer-support"
+venv/bin/python review/round_2/portable/portable.py grim new-output
+venv/bin/python review/round_2/portable/portable.py grim inherited-output --inherit-notes
+mkdir mock-output
+(cd mock-output && ../venv/bin/python ../review/round_2/briefing/mock.py)
+unset PYTHONPATH
+venv/bin/python review/round_2/choices/tradeoffs.py
+venv/bin/python review/round_2/extract/extract.py grim
+```
