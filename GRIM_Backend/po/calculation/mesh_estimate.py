@@ -92,7 +92,7 @@ _MAX_TUBES = 40_000
 _FINER_AT_JOINTS = 4
 # A tube is split, this often at most, while its phase bends by more than this many
 # radians from one end of a side to the other, or the slope at which it lands varies
-# by more than this fraction.
+# by more than this fraction. For some frequencies it is split at half of that bend.
 _MAX_BEND = 2.0
 _MAX_FAN = 0.5
 _HALVINGS = 3
@@ -480,7 +480,9 @@ class MeshShape:
         self.area_normals = 0.5 * np.cross(
             triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
         self.area = np.linalg.norm(self.area_normals, axis=1)
-        self.normals = self.area_normals / np.maximum(self.area, 1e-300)[:, None]
+        # Of the flat triangles themselves; narrow strips get other ones in ``normals``.
+        self.plane_normals = self.area_normals / np.maximum(self.area, 1e-300)[:, None]
+        self.normals = self.plane_normals.copy()
         # Square meters of that area on the skin; coated outside it, left bare within it, and
         # drawn where there is no skin.
         self.coated_area_drawn = float(self.area.sum())
@@ -877,7 +879,9 @@ class _Bounces:
                     source, tubes, size, bend, fan = (
                         source[lit], tubes.take(lit), size[lit], bend[lit], fan[lit])
                 # Where a tube lands on too much of a curve for a frequency, smaller ones go on for that one.
-                small = np.searchsorted(rising, _MAX_BEND / np.maximum(bend, 1e-300), side="right")
+                # All wavenumbers from one power of 2 to the next do so together, and share their tubes.
+                most = 2.0 ** np.floor(np.log2(_MAX_BEND / np.maximum(bend, 1e-300)))
+                small = np.searchsorted(rising, most, side="right")
                 small = np.where(tubes.halvings > 0, np.where(fan > _MAX_FAN, 0, small), len(k))
                 small = np.clip(small, tubes.first, tubes.last)
                 split, tubes = np.flatnonzero(small < tubes.last), tubes._replace(last=small)
@@ -1238,14 +1242,18 @@ class MeshBody:
         start = edges.seen_from[columns] + edges.clear[columns, side, None] * face
         toward = looks[rows] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face
         clear = self._occluder._rays_clear(start, toward, self._occluder.bias, cancel_check)
-        # What hides an edge at each frequency: nothing, or a step that is too low there. Number 0 is none.
-        behind, passed = np.zeros(counted.shape, np.int8), np.ones((len(edges.low.height) + 1, len(k)))
-        for number, height in enumerate(edges.low.height, 1):
-            passed[number] = edges.low.share[number - 1:].sum(axis=0) @ edges.rungs
-            hidden = np.flatnonzero(~clear)
-            over = hidden[self._occluder._rays_clear(
-                start[hidden] + 1.01 * height * face[hidden], toward[hidden], self._occluder.bias, cancel_check)]
-            clear[over], behind[rows[over], columns[over]] = True, number
+        # A step that is too low at a frequency hides no edge there. So a hidden one is looked at from the height
+        # of each such step as well. ``passed`` is how much counts for each set of heights that sees the radar;
+        # number 0 needs none.
+        behind, passed = np.zeros(counted.shape, int), np.ones((1, len(k)))
+        hidden = np.flatnonzero(~clear)
+        if len(hidden) and len(edges.low.height):
+            over = np.stack([self._occluder._rays_clear(
+                start[hidden] + 1.01 * height * face[hidden], toward[hidden], self._occluder.bias, cancel_check)
+                for height in edges.low.height], axis=1)
+            sets, which = np.unique(over, axis=0, return_inverse=True)
+            clear[hidden], behind[rows[hidden], columns[hidden]] = over.any(axis=1), which.ravel() + 1
+            passed = np.concatenate([passed, sets @ edges.low.share @ edges.rungs])
         counted[rows, columns] *= clear
         reach = counted > 0.0
         counted *= edges.length

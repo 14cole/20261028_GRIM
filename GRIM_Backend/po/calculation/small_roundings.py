@@ -99,8 +99,9 @@ class LowSteps(NamedTuple):
 
     @classmethod
     def of(cls, heights):
-        """These steps, one height for each rung."""
-        height, which = np.unique(heights, return_inverse=True)
+        """These steps, one height in meters for each rung."""
+        # The same to the nanometer is one.
+        height, which = np.unique(np.round(heights, 9), return_inverse=True)
         share = (np.arange(len(height))[:, None] == which).astype(float)
         return cls(height[height > 0.0], share[height > 0.0])
 

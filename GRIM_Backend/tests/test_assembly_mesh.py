@@ -47,7 +47,7 @@ def prism(outline, start, stop):
     caps = [np.stack([np.broadcast_to(end[0], (len(outline) - 2, 3)), end[1:-1], end[2:]], 1)
             for end in ends]
     return np.concatenate([np.stack([ends[0], ends[0][after], ends[1][after]], 1),
-                           np.stack([ends[0], ends[1][after], ends[1]], 1), *caps])
+                           np.stack([ends[0], ends[1][after], ends[1]], 1), caps[0][:, ::-1], caps[1]])
 
 
 def level(field):
@@ -564,6 +564,12 @@ class Joints(unittest.TestCase):
         body = MeshBody(MeshShape(np.concatenate(parts), skin=skin), bounces=1)
         return body.fields(self.looks, self.GHZ, impedance=impedance)[:, :, :2]
 
+    def around(self, height, *parts, skin=None):
+        """How long the edges across the axis are that count near this height, at each frequency."""
+        edges = MeshBody(MeshShape(np.concatenate(parts), skin=skin), bounces=1).edges_at(np.array(self.GHZ))
+        here = (np.abs(edges.middle[:, 2] - height) < 0.01) & (np.abs(edges.along[:, 2]) < 0.1)
+        return edges.length[here] @ edges.share[here] @ edges.rungs
+
     def assert_alike(self, found, wanted, average=0.3, single=3.0, share=0.9):
         """In the average near the nose and the tail, and in most single looks, in dB."""
         for ends in (slice(0, 15), slice(75, 90)):
@@ -593,6 +599,94 @@ class Joints(unittest.TestCase):
         apart = np.abs(20.0 * np.log10(np.abs(found) / np.abs(exact)))
         self.assertLess(np.median(apart), 1.5)              # with an edge at the joint about 2 dB
         self.assertGreater(np.mean(apart < 3.0), 0.7)       # and 62%
+
+    def test_a_flare_behind_the_end_of_a_tube(self):
+        """It begins a little inside or outside of the tube's edge. Such a low step is no edge, also where the
+        flare leans over it."""
+        nose = [(across, along - 0.4) for across, along in self.NOSE] + [(0.1, 0.0)]
+        solids = lambda start, lean: ([*nose, (0.0, 0.0)], [
+            (0.0, 0.0), (start, 0.0), (start + 0.2 * np.tan(np.radians(lean)), -0.2), (0.0, -0.2)])
+        for start, lean in ((0.099, 16.0), (0.099, 30.0), (0.096, 50.0), (0.101, 35.0), (0.102, 60.0)):
+            with self.subTest(start=start, lean=lean):
+                self.assertLess(self.around(0.0, *(round_mesh(each, 36) for each in solids(start, lean)))[0], 0.01)
+
+        front, rear = solids(0.098, 20.0)
+        line = np.array(nose + rear[1:])
+        exact = solved_fields(RoundBody(np.array([0.0, 0.0, 1.0]), np.zeros(3), line, np.zeros(len(line) - 1, int),
+                                        1.0, 0.0, 36), self.looks, [2.0])[:, 0, :2]
+        body = MeshBody(MeshShape(np.concatenate([round_mesh(front, 36), round_mesh(rear, 36)])), bounces=1)
+        apart = np.abs(20.0 * np.log10(np.abs(body.fields(self.looks, [2.0])[:, 0, :2]) / np.abs(exact)))
+        self.assertLess(np.median(apart), 1.5)              # with an edge at the joint 2.1 dB
+        self.assertGreater(np.mean(apart < 3.0), 0.65)      # and 62%
+
+    def test_a_flat_corner_at_a_joint(self):
+        """The flat skin turns right where one solid ends and the next one begins."""
+        low = [(-0.15, -1.0), (0.15, -1.0), (0.15, 0.0), (-0.15, 0.0)]
+        for lean in (32.0, 45.0, 59.0):
+            high = 0.05 / np.tan(np.radians(lean))
+            top = [(0.15, 0.0), (0.1, high), (-0.1, high), (-0.15, 0.0)]
+            wanted = self.around(0.0, prism(np.array(low[:2] + top), 0.0, 0.2))
+            np.testing.assert_allclose(wanted, 0.4, atol=1e-6)
+            for gap in (0.0, 0.0005):
+                with self.subTest(lean=lean, gap=gap):
+                    found = self.around(0.0, prism(np.array(low), 0.0, 0.2),
+                                        prism(np.array(top[-1:] + top[:-1]) + [0.0, gap], 0.0, 0.2))
+                    np.testing.assert_allclose(found, wanted, atol=0.004)
+
+    def test_a_slanted_corner_where_one_solid_is_shifted(self):
+        """The joint is cut at 60 degrees, and the upper solid stands half a level off along the cut."""
+        rise, high = 0.15 * np.tan(np.radians(60.0)), 0.4
+        for below, above in ((20.0, 15.0), (25.0, 10.0), (25.0, 20.0)):
+            foot = -0.15 + np.tan(np.radians(below)) * (0.6 - rise)
+            low = [(foot, -0.6), (0.15, -0.6), (0.15, rise), (-0.15, -rise)]
+            top = [low[3], low[2], (0.15, high), (-0.15 + np.tan(np.radians(above)) * (high + rise), high)]
+            for level in (-0.5, 0.0, 0.5):
+                with self.subTest(below=below, above=above, level=level):
+                    shifted = np.array(top) + level * 2.5e-4 * np.array([0.5, 0.75 ** 0.5])
+                    found = self.around(-rise, prism(np.array(low), 0.0, 0.2), prism(shifted, 0.0, 0.2))
+                    np.testing.assert_allclose(found, 0.2, atol=0.002)
+
+    def test_solids_that_go_into_each_other(self):
+        """The parts are drawn a little too long or short. A corner outside is one whole edge, a flare has none."""
+        rim = 2.0 * 72 * 0.1 * np.sin(np.pi / 72)
+        for lean in (15.0, 45.0, 60.0, -30.0):
+            for inside in (-0.0011, 0.0, 0.0002, 0.0008, 0.003, 0.02):
+                end = 1.2 - inside
+                cone = [(0.0, end + 0.1 / np.tan(np.radians(lean))), (0.1, end), (0.0, end)] if lean > 0.0 else [
+                    (0.0, end + 0.1), (0.1 + 0.1 * np.tan(np.radians(-lean)), end + 0.1), (0.1, end), (0.0, end)]
+                with self.subTest(lean=lean, inside=inside):
+                    found = self.around(1.2, round_mesh(cone, 72), round_mesh(self.TUBE, 72))
+                    np.testing.assert_allclose(found / rim, float(lean > 0.0), atol=0.02)
+
+    def test_two_coatings_where_one_solid_is_a_little_wider(self):
+        """By just as much as still counts as level: the seam is one edge, and none of it is lost."""
+        level = 2.5e-4 * 2.0
+        square = lambda wide, low, high: np.array([(-wide, low), (wide, low), (wide, high), (-wide, high)])
+        for more in (0.0, 0.5, 1.0 - 1e-6, 1.0, 1.0 + 1e-6, 1.5):
+            for gap in (0.0, 0.001):
+                with self.subTest(more=more, gap=gap):
+                    parts = [prism(square(0.15 + more * level, -1.0, 0.0), 0.0, 0.2),
+                             prism(square(0.15, gap, 1.0), 0.0, 0.2)]
+                    skin = np.repeat([0, 1], [len(part) for part in parts])
+                    np.testing.assert_allclose(self.around(0.0, *parts, skin=skin), 1.0, atol=0.01)
+
+    def test_joints_close_to_another_edge(self):
+        """The inner edge of a thin pipe is not that of the next one, nor are the two sides of a thin disk one."""
+        rim, wall, tip = 72 * 0.1 * np.sin(np.pi / 36), 0.098, [*self.NOSE, (0.0, 1.2)]
+        pipes = [[(wall, high), (0.1, high), (0.1, low), (wall, low), (wall, high)]
+                 for high, low in ((1.2, 0.6), (0.6, 0.0))]
+        for lean in (0.0, 0.001):
+            pipes[0][3], pipes[1][0], pipes[1][4] = (wall - lean, 0.6), (wall - lean, 0.6), (wall - lean, 0.6)
+            with self.subTest("pipes", lean=lean):
+                found = self.around(0.6, *(round_mesh(each, 36) for each in [tip, *pipes]))
+                np.testing.assert_allclose(found, 0.0, atol=0.01)
+        for thick in (0.0006, 0.001, 0.002):
+            solid = lambda high, low: round_mesh([(0.0, high), (0.1, high), (0.1, low), (0.0, low)], 36)
+            parts = [round_mesh(tip, 36), solid(1.2, 0.6 + thick), turned(solid(0.6 + thick, 0.6), 3.0),
+                     solid(0.6, 0.0)]
+            with self.subTest("disk", thick=thick):
+                skin = np.repeat([0, 0, 1, 2], [len(part) for part in parts])
+                np.testing.assert_allclose(self.around(0.6, *parts, skin=skin) / rim, 2.0, atol=0.01)
 
     def test_an_edge_at_a_joint_stays_one(self):
         """Where the skin turns there, or its coating ends."""
@@ -640,6 +734,16 @@ class Joints(unittest.TestCase):
                     self.assert_alike(self.fields(body, round_mesh(part, 36)),
                                       self.fields(round_mesh(nose + one, 36)), average=0.7)
 
+    def test_a_thin_sleeve_that_ends_a_little_before_the_rear(self):
+        """However thin it is and wherever it ends there, the rear edge is a whole one."""
+        rim = 72 * 0.1 * np.sin(np.pi / 36)
+        body = round_mesh(self.NOSE + self.TUBE[2:], 36)
+        for thick, ends in ((0.00001, 0.0), (0.0001, 0.0), (0.0003, 0.0002), (0.0003, 0.0004), (0.0004, 0.0003),
+                            (0.0002, 0.0008), (0.0006, 0.0002)):
+            with self.subTest(thick=thick, ends=ends):
+                ring = [(0.1, 0.3), (0.1 + thick, 0.3), (0.1 + thick, ends), (0.1, ends), (0.1, 0.3)]
+                np.testing.assert_allclose(self.around(0.0, body, round_mesh(ring, 36)) / rim, 1.0, atol=0.02)
+
     def test_a_low_step_beside_a_thin_ring(self):
         """The ring has the outer face at the rear there, and not the tube under it."""
         ring = [(0.1, 0.3), (0.101, 0.3), (0.101, 0.0), (0.1, 0.0)]
@@ -683,6 +787,45 @@ class Joints(unittest.TestCase):
                     at = sorted([1.5, *others])
                     np.testing.assert_allclose(body.fields(self.looks, at)[:, at.index(1.5)], alone,
                                                rtol=0.0, atol=1e-9 * np.abs(alone).max())
+
+    def test_other_frequencies_do_not_change_which_edges_meet_at_a_step(self):
+        """A tube stands on a plate and over its border. A longer wave finds edges farther in as well."""
+        tube = round_mesh([(0.0, 0.2), (0.15, 0.2), (0.15, 0.0), (0.0, 0.0)], 12) + [0.06, 0.02, 0.005]
+        body = MeshBody(MeshShape(np.concatenate([box((0.3, 0.3, 0.01)), tube])), bounces=1)
+        looks = toward(np.arange(5.0, 180.0, 25.0), 40.0)
+        for frequency in (1.8, 2.5):
+            with self.subTest(frequency):
+                alone = body.fields(looks, [frequency])[:, 0]
+                np.testing.assert_allclose(body.fields(looks, [1.0, frequency])[:, 1], alone,
+                                           rtol=0.0, atol=1e-9 * np.abs(alone).max())
+
+    def test_a_thin_pipe_on_the_end_of_a_tube(self):
+        """However thin its wall is, the rim beside it is an edge or not as in one solid."""
+        wide, end, sides = 0.1, 0.2, 12
+
+        def rim(*outlines):
+            """How much of the rim of the tube counts, at each frequency."""
+            mesh = np.concatenate([round_mesh(outline, sides) for outline in outlines])
+            edges = MeshBody(MeshShape(mesh), bounces=1).edges_at(np.array([2.8, 3.4, 4.0]))
+            here = (np.abs(edges.middle[:, 2] - end) < 1e-6) & (
+                np.linalg.norm(edges.middle[:, :2], axis=1) > (wide - 0.001) * np.cos(np.pi / sides))
+            around = 2.0 * sides * wide * np.sin(np.pi / sides)
+            return edges.length[here] @ edges.share[here] @ edges.rungs / around
+
+        tube = [(0.0, end), (wide, end), (wide, 0.0), (0.0, 0.0)]
+        lid = [(0.0, end), (wide, end), (wide, 0.19), (0.0, 0.19)]
+        below = [(0.0, 0.19), (wide, 0.19), *tube[2:]]
+        for step, wall, lean, gap in (
+                (0.0087, 0.0004, 0.0, 0.0), (0.0087, 0.003, 0.0, 0.0), (0.0087, 0.001, 0.0, 0.0002),
+                (0.0074, 0.001, 0.02, 0.0), (0.0074, 0.001, -0.02, 0.0), (0.011, 0.001, 0.0, 0.0),
+                (0.00001, 0.00004, 0.0, 0.0)):
+            outer = wide - step / np.cos(np.pi / sides)     # from the middle of an edge to the pipe
+            top = [(outer - wall + lean, 0.24), (outer + lean, 0.24)]
+            wanted = rim([*top, (outer, end), (outer - wall, end), *tube])
+            pipe = [*top, (outer, end + gap), (outer - wall, end + gap), top[0]]
+            for name, solids in (("on the tube", (tube, pipe)), ("on a lid", (below, lid, pipe))):
+                with self.subTest(name, step=step, wall=wall, lean=lean, gap=gap):
+                    np.testing.assert_allclose(rim(*solids), wanted, atol=0.01)
 
 
 class SmallRoundings(unittest.TestCase):
@@ -816,6 +959,30 @@ class SmallRoundings(unittest.TestCase):
         found = [self.fields(some, looks) for some in (mesh, in_four(mesh), in_four(in_four(mesh)))]
         for finer in found[1:]:
             np.testing.assert_allclose(finer, found[0], atol=0.01 * np.abs(found[0]).max())
+
+    def test_a_low_step_elsewhere_does_not_hide_an_edge(self):
+        """Of two low steps, only the higher one lifts the ray to the radar over the wall beside the edge.
+
+        From the height of the lower one, the ray passes through a slot in that wall. A frequency at which
+        only the higher step counts is the same alone as in a run with others.
+        """
+        between = lambda low, high: box(np.subtract(high, low)) + np.add(low, high) / 2.0
+        middle = 0.003 + 0.016 * np.tan(np.radians(10.0))
+        parts = [between((-0.1, 0.0, -0.05), (0.0, 0.15, 0.0)),
+                 between((0.015, 0.0, -0.035), (0.017, 0.15, middle - 0.001)),
+                 between((0.015, 0.0, middle + 0.001), (0.017, 0.15, 0.03))]
+        for low, high, step in ((0.2, 0.35, 0.005), (-0.2, -0.05, 0.003)):
+            parts += [between((-0.15, low, -0.05), (-0.1, high, 0.0)), between((-0.1, low, -0.05), (-0.05, high, step))]
+        body = MeshBody(MeshShape(np.concatenate(parts)), bounces=1)
+        self.assertEqual([len(body.edges_at(np.array(at)).low.height) for at in ([3.387], [3.387, 7.0])], [1, 2])
+        azimuth, elevation = np.radians(np.arange(0.0, 360.0, 15.0)), np.radians(10.0)
+        looks = np.stack([np.cos(azimuth) * np.cos(elevation), np.sin(azimuth) * np.cos(elevation),
+                          np.full(len(azimuth), np.sin(elevation))], axis=1)
+        alone = body.fields(looks, [3.387])[:, 0]
+        for others in ([1.1], [7.0]):
+            with self.subTest(others=others):
+                np.testing.assert_allclose(body.fields(looks, [3.387, *others])[:, 0], alone,
+                                           rtol=0.0, atol=1e-9 * np.abs(alone).max())
 
     def test_many_frequencies_take_no_more_memory(self):
         """What is kept for each edge is found for a few wavelengths a factor of sqrt(2) apart."""
@@ -992,6 +1159,25 @@ class EstimateBounces(unittest.TestCase):
                                         impedance=None if coating is None else coating[number:number + 1])
                     np.testing.assert_allclose(run[:, number], alone[:, 0], rtol=0, atol=1e-12 * np.abs(run).max())
                     self.assertTrue((body.left_over <= left + 1e-12).all())
+
+    def test_frequencies_share_the_tubes_of_their_rays(self):
+        """All with wavenumbers between two powers of 2, so that they take no more tubes than one of them."""
+        pipe = [(0.1, height) for height in np.linspace(-0.6, 0.0, 13)]
+        body = MeshBody(MeshShape(round_mesh([(0, 0.7), (0.12, 0.4), (0.12, -0.6), *pipe, (0, 0)], 36)))
+        looks, followed, step = toward([125.0, 155.0]), [], mesh_estimate._Bounces._next
+
+        def counted(bounces, tubes, *rest):
+            followed.append(len(tubes.face))
+            return step(bounces, tubes, *rest)
+
+        counts = []
+        with mock.patch.object(mesh_estimate._Bounces, "_next", counted):
+            for frequencies in ([3.2], [6.0], [3.2, 3.9, 4.8, 6.0]):
+                followed.clear()
+                body.fields(looks, frequencies, workers=1)
+                counts.append(sum(followed))
+        self.assertGreater(counts[0], 1000)
+        self.assertEqual(counts, counts[:1] * 3)
 
     def test_a_round_pipe_in_a_long_body(self):
         """No ray is lost at the hollow wall, however finely it is meshed."""
