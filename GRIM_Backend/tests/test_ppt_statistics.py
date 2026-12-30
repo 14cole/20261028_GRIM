@@ -1,4 +1,5 @@
 """Check what the PPT tab tells the user about its data against the data itself."""
+from contextlib import nullcontext
 from itertools import permutations
 import os
 from pathlib import Path
@@ -18,13 +19,14 @@ from GRIM_Backend.datasets.grid import RcsGrid
 from GRIM_Backend.io.loaders import load_flat_csv
 from GRIM_Backend.plotting import distribution_analysis, sweep_analysis
 from GRIM_Backend.reports.plot_data import (
-    build_azimuth_specs, build_frequency_spec, get_plot_availability, repeated_look_warnings,
+    build_azimuth_specs, build_elevation_specs, build_frequency_spec, get_plot_availability, repeated_look_warnings,
 )
 from GRIM_Backend.reports.report import azimuth_3x2_geometry, render_plot_png
 from GRIM_Backend.reports.statistics import (
     azimuth_coverage_warnings, build_statistical_specs, level_samples, uneven_azimuth_warnings,
 )
-from GRIM_Backend.reports.workspace import DatasetCatalogEntry, PptWorkspace, _fit_azimuth_band
+from GRIM_Backend.reports.workflow import read_report_recipe, write_report_recipe
+from GRIM_Backend.reports.workspace import DatasetCatalogEntry, PptWorkspace, _fit_azimuth_band, _line_patterns
 
 FULL = np.arange(-180.0, 181.0)
 REAR = FULL[np.abs(FULL) >= 90]
@@ -91,6 +93,47 @@ class KnownAnswerTests(unittest.TestCase):
                 line, _places = self.drawn(panel(kind, dataset([0.0, 10.0, 20.0, 30.0], self.POWERS)))
                 x, y = STEP_LOOKUP_MAP[line.get_drawstyle()](*line.get_data())
                 np.testing.assert_allclose(np.interp([5.0, 15.0, 25.0], x, y), shares, atol=1e-6)
+
+    def test_a_percentile_without_a_number_is_the_90th(self):
+        """The ninth of ten samples."""
+        plot, = build_statistical_specs([("D", dataset(np.arange(10.0), [1.0] * 9 + [100.0]))], frequencies=[10.0],
+                                        elevation=0.0, polarization="VV", kind="sector_stats", statistic="percentile")
+        self.assertAlmostEqual(plot.series[0].y[0], 0.0, places=6)
+        self.assertIn("P90 nearest rank", plot.title)
+
+    def test_the_probability_axis_says_which_way_it_counts(self):
+        grid = dataset([0.0, 10.0, 20.0, 30.0], self.POWERS)
+        self.assertEqual(panel("exceedance", grid).y_label, "Samples at or above level (%)")
+        self.assertEqual(panel("cdf", grid).y_label, "Samples at or below level (%)")
+
+    def test_an_elevation_sweep_beside_other_cuts_is_refused(self):
+        def grid(azimuth, frequency):
+            return RcsGrid([azimuth, azimuth + 1.0], [0.0, 5.0], [frequency], ["VV"], rcs_power=np.ones((2, 2, 1, 1)))
+
+        for azimuth, frequency, refused in ((0.0, 8.0, False), (0.1, 8.0, True), (0.0, 8.1, True), (0.1, 8.1, True)):
+            with self.subTest(azimuth=azimuth, frequency=frequency), \
+                    self.assertRaises(ValueError) if refused else nullcontext():
+                plot, = build_elevation_specs([("A", grid(0.0, 8.0)), ("B", grid(azimuth, frequency))],
+                                              frequencies=[8.0], azimuth=0.0, polarization="VV")
+                self.assertEqual(len(plot.series), 2)
+
+    def test_the_title_of_a_band_counts_its_valid_samples(self):
+        """P75 is the third of four samples at 8 GHz, and the fourth of five at 9 GHz."""
+        def grid(first, second):
+            return RcsGrid(np.arange(5) * 10.0, [0.0], [8.0, 9.0], ["VV"],
+                           rcs_power=np.array([first, second]).T[:, None, :, None])
+
+        def sweep(*grids):
+            return build_frequency_spec([(f"D{i}", each) for i, each in enumerate(grids)], azimuth=None, elevation=0.0,
+                                        azimuth_band=(0.0, 40.0), azimuth_percentile=75.0, polarization="VV")
+
+        whole, gap = [0.0, 1.0, 4.0, 100.0, 1000.0], [0.0, 1.0, 4.0, 100.0, np.nan]
+        for grids, told in (((grid(whole, whole),), "5 common samples"),
+                            ((grid(gap, whole),), "5 common samples, 4 to 5 valid"),
+                            ((grid(gap, gap),), "5 common samples, 4 valid"),
+                            ((grid(whole, whole), grid(gap, [np.nan] * 5)), "5 common samples, 0 to 5 valid")):
+            self.assertIn(f"({told}; linear power, nearest rank)", sweep(*grids).title)
+        np.testing.assert_allclose(sweep(grid(gap, whole)).series[0].y, 10 * np.log10([4.0, 100.0]))
 
     def test_curves_keep_the_order_of_the_datasets(self):
         for kind in ("exceedance", "cdf", "sector_stats"):
@@ -734,6 +777,77 @@ class WorkspaceTests(unittest.TestCase):
                 warnings = " ".join(tab._last_plan_warnings)
                 self.assertIn(f"leaves out {counted} more than 60 dB", warnings)
                 self.assertIn("lowest -280 dB", warnings)
+
+    def test_a_fixed_level_range_counts_the_samples_it_leaves_out(self):
+        """The ends of the curve, which lead it to the edges of the plot, are none."""
+        two = dataset([0.0, 90.0], [1.0, 10.0])                                     # 0 and 10 dB
+        many = dataset(np.arange(360.0), np.where(np.arange(360) < 100, 1.0, 10.0))
+        for grid, low, high, told in ((two, 0, 10, None), (two, 1, 10, "1 of 2"), (two, 0, 9, "1 of 2"),
+                                      (two, -1, 11, None), (many, 5, 10, "100 of 360")):
+            with self.subTest(low=low, high=high):
+                tab = self.workspace(grid, kind="exceedance")
+                tab.x_scale_mode_combo.setCurrentIndex(tab.x_scale_mode_combo.findData("fixed"))
+                for spin, value in ((tab.x_min_spin, low), (tab.x_max_spin, high), (tab.x_step_spin, 1)):
+                    spin.setValue(value)
+                self.assertTrue(tab.build_preview(), tab.last_error)
+                warnings = " ".join(tab._last_plan_warnings)
+                self.assertEqual(warnings.count("clip"), bool(told), warnings)
+                self.assertIn(f"clip {told} plotted samples" if told else "", warnings)
+        tab.x_min_spin.setValue(20)
+        tab.x_max_spin.setValue(30)
+        self.assertTrue(tab.build_preview(), tab.last_error)
+        self.assertIn("limits contain no stored sample centers", " ".join(tab._last_plan_warnings))
+
+    def test_a_color_that_repeats_gets_another_line_pattern(self):
+        tab = self.workspace(*[dataset([0.0, 90.0])] * 14, kind="azimuth_rect")
+
+        def looks():
+            self.assertTrue(tab.build_preview(), tab.last_error)
+            slide = tab.preview_plan.slides[0]
+            drawn = [(series.color or index % 6, series.line_style) for index, series in enumerate(slide.plots[0].plot.series)]
+            self.assertEqual([(entry.color or entry.series_index % 6, entry.line_style) for entry in slide.master_legend],
+                             drawn, "the legend shows what is drawn")
+            return drawn
+
+        drawn = looks()
+        self.assertEqual([pattern for _color, pattern in drawn], ["-"] * 6 + ["--"] * 6 + [":"] * 2)
+        tab.global_line_style_combo.setCurrentIndex(tab.global_line_style_combo.findData("--"))
+        self.assertEqual([pattern for _color, pattern in looks()], ["--"] * 6 + ["-"] * 6 + [":"] * 2)
+        # What the user chose stays, and the others make way for it.
+        tab._series_line_styles.update(d0="-", d13="-")
+        tab._series_line_colors["d8"] = "#112233"
+        drawn = looks()
+        self.assertEqual(len(set(drawn)), 14)
+        self.assertEqual([drawn[index] for index in (0, 13, 8)], [(0, "-"), (1, "-"), ("#112233", "--")])
+        self.assertEqual([pattern for _color, pattern in drawn[1:6]], ["--"] * 5)
+
+    def test_line_patterns(self):
+        """They start again after the last one. A choice for a later dataset doesn't change the first six."""
+        self.assertEqual(_line_patterns([None] * 25, [False] * 25, "-"),
+                         ["-"] * 6 + ["--"] * 6 + [":"] * 6 + ["-."] * 6 + ["-"])
+        self.assertEqual(_line_patterns([None] * 6 + ["-"] + [None] * 6, [False] * 13, "-"),
+                         ["-"] * 7 + ["--"] * 6)
+        # The first color is not the default one, so the seventh dataset is alone in that.
+        self.assertEqual(_line_patterns([None] * 8, [True] + [False] * 7, "-"), ["-"] * 7 + ["--"])
+
+    def test_a_recipe_keeps_its_cuts_in_other_units(self):
+        """8 GHz are 8000 MHz. The other file also has 0.008 MHz."""
+        saved = self.workspace(dataset([0.0, 90.0], frequencies=(8.0, 9.0)))
+        saved.select_frequencies([8.0])
+        other = dataset(np.radians([0.0, 90.0]), frequencies=(0.008, 8000.0), unit="rad")
+        other.units["frequency"] = "MHz"
+        opened = self.workspace(other)
+        with tempfile.TemporaryDirectory() as folder:
+            recipe = Path(folder) / "team.report.json"
+            write_report_recipe(recipe, saved.capture_report_setup())
+            opened.apply_report_setup(read_report_recipe(recipe))
+        self.assertEqual(opened.selected_frequencies(), (8000.0,))
+        opened.set_plot_kind("frequency")
+        saved.set_plot_kind("frequency")
+        saved.azimuth_combo.setCurrentIndex(1)
+        saved.select_dataset_ids(["d0"])
+        opened.apply_report_setup(saved.capture_report_setup())
+        self.assertAlmostEqual(opened.azimuth_combo.currentData(), np.pi / 2)
 
     def test_distribution_curves_give_back_their_samples(self):
         power = 0.01 * 10 ** (np.random.default_rng(1).normal(0, 3, 360) / 10)
