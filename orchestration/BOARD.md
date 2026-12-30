@@ -8,7 +8,7 @@ The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solv
 - **A nose cone of 32 to 59 degrees per side with a small gap or sideways offset at the joint** (up to a 1,000th of the body's length). PO alone leaves out part of the edge there or all of it. Single weak looks are then up to 27 dB off ([measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_codex/README.md)).
 - **A nose cone or boat tail whose end goes into the tube**, by more than about a 4,000th of the body's length (0.5 mm of 2 m). PO alone leaves out the whole edge there. Single weak looks are then up to 32 dB off ([measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_codex/README.md)).
 
-Draw the solids so that they touch and their rims meet, or draw them as one solid, or check **Solve the round body with GHOST**.
+Draw the solids so that they touch and their rims meet, or draw them as one solid, or check **Solve the round body with GHOST**. GRIM refuses that check box for some boat tails and steep nose cones that go more than about 3 mm into a tube of 2 m, and says that the round parts lie apart ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-216/README.md)). No result is wrong there, but only the first two ways help.
 
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
@@ -41,7 +41,7 @@ What you will notice:
 
 Earlier changes, all in the version that was checked on the owner's PC on 2026-12-29: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-30 15:20 UTC.
+Last updated 2026-12-30 16:05 UTC.
 
 ## Submissions
 

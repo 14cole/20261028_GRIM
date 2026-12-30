@@ -1,0 +1,23 @@
+diff --git a/GRIM_Backend/po/calculation/joints.py b/GRIM_Backend/po/calculation/joints.py
+index d2884d60..7375f569 100644
+--- a/GRIM_Backend/po/calculation/joints.py
++++ b/GRIM_Backend/po/calculation/joints.py
+@@ -413,9 +413,15 @@ class Joints:
+         some = np.flatnonzero(level & (turn > self.crease) & ~bent)
+         bent[some] = self._single(face[some], edges.face[some, 1 - side], along[some], turn[some])
+         edge = bent | level & (np.abs(turn) <= self.edge) & (shape.skin[face] != edges.skins[:, 1 - side])
+-        # A skin that goes on over the joint as well, such as that of a pipe, only covers it.
+-        edge[through(begins + self.level * (np.sin(turn)[:, None] * own - np.cos(turn)[:, None] * away),
+-                     over, np.flatnonzero(edge))[0] >= 0] = False
++        # A skin that goes on over the joint as well, such as that of a pipe, only covers it. But one that goes
++        # on inside of a solid there, such as that of a cone whose end goes into a tube, begins at the corner.
++        before, _, there = through(begins + self.level * (np.sin(turn)[:, None] * own - np.cos(turn)[:, None] * away),
++                                   over, np.flatnonzero(edge))
++        some = np.flatnonzero(before >= 0)
++        plane, sag = shape.plane_normals[before[some]], shape.sag[before[some]]
++        held = self._covered(there[some], np.cross(plane, along[some]), plane, 2.0 * sag,
++                             shape.part[before[some]])[0] & bent[some]
++        edge[some[~held]] = False
+         # Nor is it an edge if the other face goes on flush over a thin layer: that one has the edge.
+         some = np.flatnonzero(edge & (np.abs(turn) > self.edge))
+         (_, _), (flush, _) = met(

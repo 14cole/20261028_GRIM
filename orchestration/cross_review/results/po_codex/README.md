@@ -282,7 +282,9 @@ It costs most with steep cones: 60 degrees, 1 or 5 mm inside, 77% of the levels 
 
 **The remedy tried** ([`into_trial.diff`](into_trial.diff), on top of `joints_trial.diff`): such a skin counts as going on only if no solid holds it there. The joint is then one whole edge at every depth from 0 to 40 mm, and flares keep none. It changes corners only. For the seam between two coatings see [UPD-235's page](../../../reviews/UPD-235/README.md#what-stays).
 
-**Until this is corrected,** the same three ways help: let the rims of the solids meet, draw them as one solid, or check "Solve the round body with GHOST".
+**A nose cone or boat tail with a shoulder that plugs into a hollow tube**, the usual form in CAD, is right in `main`: 108 joints with walls of 1 to 10 mm, cones of 8 to 60 degrees, a loose or a tight fit and a gap of 0 or 1 mm all count the edge of the one solid ([`plugged_nose.py`](../../../reviews/UPD-261/plugged_nose.py)). Only with a gap of 1.7 mm do cones and tails of 45 degrees and more lose it, which is the fault above.
+
+**Until this is corrected,** the same three ways help: let the rims of the solids meet, draw them as one solid, or check "Solve the round body with GHOST". GRIM refuses that check box for some boat tails and steep cones that go more than about 3 mm into the tube ([details](../../../reviews/UPD-216/README.md#found-on-2026-12-30-some-solids-drawn-through-each-other-are-refused)).
 
 ### Very thin parts (R2)
 

@@ -35,6 +35,42 @@ Levels at 1.5 GHz, looks within 3 dB in VV / HH:
 
 As before, all right: steps, layers, ring wings, coated noses, bodies beside the origin of the mesh, open pipes and flat strips. The search takes the same time (4 s for 82,000 triangles in six solids) and memory. The session's tests pass on Python 3.11 and 3.13.
 
+## Found on 2026-12-30: some solids drawn through each other are refused
+
+My review had bodies whose solids touch, stand apart or lie inside each other, but none whose solids go into each other by a few millimeters at a joint. GRIM (`main` b0a1b1e3) then refuses some of them: "The round parts of this mesh lie apart: the longest is 1.7 of 1.753 meters long. Draw them so that they touch." No number is wrong. The board had named the check box as a way around the faults at joints, without this restriction.
+
+A tube 1.7 m long and 0.2 m across, the other solid 0 to 100 mm inside ([`into_each_other.py`](into_each_other.py)):
+
+| | Found in `main` | Refused in `main` |
+| --- | --- | --- |
+| Nose cones of 15, 30 and 45 degrees per side | every depth | |
+| Nose cone of 60 degrees | up to 3 mm, and 100 mm | 5 to 40 mm |
+| Boat tail of 10 degrees | up to 8 mm | 12 to 100 mm |
+| Boat tail of 20 degrees | up to 5 mm | 8 to 100 mm |
+| Boat tail of 30 degrees | up to 3 mm, and 100 mm | 5 to 40 mm |
+| Boat tail of 45 degrees | up to 2 mm, and 40 and 100 mm | 3 to 20 mm |
+| Flares of 15, 30 and 45 degrees | every depth but one | 45 degrees, 40 mm: both rear faces lie in one plane |
+
+Also refused: a flare of 10 to 60 degrees drawn as a full solid with the tube through it and both rear faces exactly in one plane, if the file holds double precision (Exodus; an STL file's rounding happens to help), and a sleeve 5 mm high and 0.3 m long drawn that way in any file ([`flush_at_rear.py`](flush_at_rear.py)). **Drawn as in CAD, as a hollow flare, ring or sleeve around the tube, every one of these is found.**
+
+If such a flare is 1 mm longer than the tube, `main` follows the end of the tube instead of the flare's: up to 2.9 dB in VV and 2.3 dB in HH off GHOST's exact solution at 3 GHz ([`refused_in_tab.py`](refused_in_tab.py)).
+
+**Cause**, both in `_meeting` of `round_body.py`:
+
+1. The way along one outline "meets" the end ring of the other solid, which lies within the play of the first one's skin, although the other outline only goes on inside of the first solid from there.
+2. For the outline that was left last, the play is half of the largest distance between the two. Where two faces lie on each other all the way this is rounding noise (1e-17), and the way hops between the two solids along the common plane until it gives up.
+
+**A remedy that I tried**, [`overlap_trial.diff`](overlap_trial.diff), 24 lines more in `round_body.py`: another outline is not met where it goes on inside of the present solid, and the play never falls below 2e-6 of the length.
+
+| | `main` | Trial |
+| --- | --- | --- |
+| The table above, 121 cases | 25 refused | all found |
+| Flares, rings and sleeves flush at the rear, 64 cases | 16 refused | all found |
+| 200 random rockets of two to four solids that touch, stand apart, sit sideways or go up to 20 mm into each other ([`rockets_found.py`](rockets_found.py), seed 1) | 13 refused | all found; in both versions two sharp tips that stand 1 to 2 mm sideways come out 2.5 and 5.2 mm short |
+| Whole runs of the tab at 3 GHz: boat tail of 20 degrees 12 mm inside, cone of 60 degrees 8 mm inside, flush flare | two refused | 0.0 dB off the exact solution |
+| The flare 1 mm longer than the tube | up to 2.9 dB off | 0.0 dB |
+| Every check of round bodies and of bodies of several solids in [`po_solver_all.py`](../../checks/po_solver_all.py), 24 of them | | none worse; in the six random ones no body is wrong |
+
 ## What stays
 
 - **Parts that go around more than half of the body count as a full ring.** [`one_surface.py`](one_surface.py) draws 180 rockets as one closed surface with fairings, strakes, conduits and fins. Where the parts cover less than half of the directions, 157 of 158 outlines are right. The other one is 0.8 mm too wide along a conduit 2.6 mm high. Above half, 14 of 22 follow the fairing instead of the body.
@@ -50,3 +86,7 @@ As before, all right: steps, layers, ring wings, coated noses, bodies beside the
     python -W ignore random_solids.py CHECKOUT SEED COUNT [SECONDS]
     python -W ignore other_solids.py CHECKOUT
     python -W ignore step_down.py CHECKOUT
+    python -W ignore into_each_other.py CHECKOUT [SIDES=72] [ROWS=9]
+    python -W ignore flush_at_rear.py CHECKOUT
+    python -W ignore rockets_found.py CHECKOUT SEED COUNT
+    python -W ignore refused_in_tab.py CHECKOUT [GHZ=3]
