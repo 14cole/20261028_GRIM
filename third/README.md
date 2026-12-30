@@ -7,6 +7,10 @@ The four investigations in this folder use the submitted tip [0d8c82042370d2dd04
 3. [Partial coatings and equation weights](bands/README.md)
 4. [Fixed cubic seam differences and the cost of extra lip grading](fixed/README.md)
 
+[![HH seam errors and depth at 2.95 GHz](seams.png)](fixed/README.md)
+
+[Plot source](seams.py) · [Sampled fields and errors](fixed/angles.csv)
+
 Read each study's plan for cases and thresholds. Comparisons between two GHOST runs check consistency. External fields are required for accuracy. A pass on a manufactured signal tests the named operation alone. Case and angle counts describe a deterministic stress set. They give no population failure rates.
 
 ## Reproduce
