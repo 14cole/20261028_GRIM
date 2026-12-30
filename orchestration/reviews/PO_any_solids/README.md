@@ -18,7 +18,8 @@ All three have pods under a wing.
 GRIM decides once for each side of a triangle whether it counts as an edge: it follows the skin from the *middle* of that side.
 CAD writes the straight front edge of a wing or plate as one long side. If something small stands on the skin beside its
 middle, such as a pylon, a post, an antenna or a strut, or if a small pocket is cut in there, GRIM takes the edge for the rim of a low step, and
-**the whole edge loses its strength**, from one end to the other. A little farther along it counts in full.
+**the whole edge loses its strength**, from one end to the other. A little farther along it counts in full. The part has to stand within about a tenth of a
+wavelength of the edge: the post below takes strength away up to 30 mm behind it at 1 GHz, not at 45 mm, and at 3 GHz not at 20 mm.
 
 Plate 300 x 1000 x 15 mm, on it a post 20 x 20 x 60 mm, both one solid. "Counts" is the strength of the front edge, 1.00 is right.
 The levels are those of the same shape with one more corner on that edge.

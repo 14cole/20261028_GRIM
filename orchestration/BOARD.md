@@ -10,6 +10,8 @@ The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solv
 
 Draw the solids so that they touch and their rims meet, or draw them as one solid, or check **Solve the round body with GHOST**. GRIM refuses that check box for some boat tails and steep nose cones that go more than about 3 mm into a tube of 2 m, and says that the round parts lie apart ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-216/README.md)). No result is wrong there, but only the first two ways help.
 
+**A fourth fault concerns bodies drawn as ONE solid: something small right beside the middle of a long straight edge.** GRIM judges an edge at the middle of each triangle's side, and CAD writes the straight front edge of a wing or plate as one long side. If a pylon, post, antenna or strut stands there within about a tenth of a wavelength of the edge (30 mm at 1 GHz, 10 mm at 3 GHz), or a small pocket is cut in, GRIM counts only part of that edge or nothing, over its whole length, with and without the check box. On a plate 1 m wide single looks are then up to 14 dB off ([measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_any_solids/README.md)). Draw such a part as a solid of its own that touches the skin, or give the long edge more corners, such as one every tenth of the span.
+
 **After you update, run `Setup_GRIM.bat` once more.** It takes less than a minute. It adds `h5py`, which GRIM needs to read newer Exodus meshes, and exchanges PySide6, the library for the windows, for a version without a fault that could end GRIM. The lines with "ERROR" about `pyside6-pdf` and `pyside6-webengine` do no harm, because GRIM uses neither. It must end with "Setup complete".
 
 What you will notice:
@@ -41,15 +43,15 @@ What you will notice:
 
 Earlier changes, all in the version that was checked on the owner's PC on 2026-12-29: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-30 16:59 UTC.
+Last updated 2026-12-30 17:41 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-263 | **PO Solver** · PO Solver: flares, flat corners, thin parts and close joints between touching solids count the edges of one solid | [`1790bfb6`](https://github.com/14cole/20261028_GRIM/commit/1790bfb6232d10ba067d3589481c34472f7ba47c) | In review | Review on the commit itself since 15:37 UTC, so far right in every check but one small one; complete runs on Linux and Windows are going. |
-| UPD-264 | **GHOST 2-D** · GHOST round bodies: a fastener in a flat skin, any arrangement of coatings, and two solver corrections | [`9d512856`](https://github.com/14cole/20261028_GRIM/commit/9d512856a09a610032e35b91fb137cc56f1f2354) | In review | Checks |
-| UPD-265 | **PO Solver** · PO Solver: the corner between solids that go into each other, or meet on a slant, counts whole | [`153e3a44`](https://github.com/14cole/20261028_GRIM/commit/153e3a44f76f37cbc9c5ed317077da4fc6289f6e) | In review | Orchestrator: checks together with UPD-263 |
+| UPD-263 | **PO Solver** · PO Solver: flares, flat corners, thin parts and close joints between touching solids count the edges of one solid | [`1790bfb6`](https://github.com/14cole/20261028_GRIM/commit/1790bfb6232d10ba067d3589481c34472f7ba47c) | In review | Right in every check so far, with UPD-265 on top; the complete run on Windows and the last wide checks are going. Both are merged together. |
+| UPD-264 | **GHOST 2-D** · GHOST round bodies: a fastener in a flat skin, any arrangement of coatings, and two solver corrections | [`9d512856`](https://github.com/14cole/20261028_GRIM/commit/9d512856a09a610032e35b91fb137cc56f1f2354) | In review | Right so far against exact solutions: metal and coated half spheres, weak plugs in a coated skin, spheres with 14 arrangements of coatings. Next: a placed copy against a full solve, small gaps and bond lines, the page, complete runs. |
+| UPD-265 | **PO Solver** · PO Solver: the corner between solids that go into each other, or meet on a slant, counts whole | [`153e3a44`](https://github.com/14cole/20261028_GRIM/commit/153e3a44f76f37cbc9c5ed317077da4fc6289f6e) | In review | The same code as the remedy I had tried: right in every check so far. Merged together with UPD-263. |
 
 ## Skeptical review of `main`
 
@@ -171,9 +173,9 @@ None.
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | All its updates are in `main`, the last ones UPD-252 and 254. |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | Its updates up to UPD-254 are in `main`; UPD-264 (round bodies: a fastener in a flat skin, any arrangement of coatings) is in review. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`, the last one UPD-260. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Its updates up to UPD-262 are in `main`; UPD-263 (edges at joints between solids) is in review. After that: solids that go into each other, and round bodies that the check box refuses ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-216/README.md)). |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Its updates up to UPD-262 are in `main`; UPD-263 and UPD-265 (edges at joints between solids, and solids that go into each other) are in review. Next: round bodies that the check box refuses ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-216/README.md)), and long edges with something small beside their middle ([details](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/PO_any_solids/README.md)). |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | All its updates are in `main`, the last ones UPD-253 and 254. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`, the last one UPD-255. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates are in `main`, the last one UPD-259. |
