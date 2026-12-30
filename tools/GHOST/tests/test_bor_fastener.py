@@ -74,7 +74,7 @@ class DrawingTests(unittest.TestCase):
     def test_the_skin_of_a_drawing(self):
         head = [(0, -1), (2, -1), (2, 0), (3, 0), (5, 0)]
         skin = fastener.read_drawing(drawing((2, 0, 0, head)))
-        self.assertEqual((skin.radius, skin.lowest, skin.detail, skin.media), (2.0, -1.0, 1.0, []))
+        self.assertEqual((skin.radius, skin.lowest, skin.detail, skin.size, skin.media), (2.0, -1.0, 1.0, 2.0, []))
         self.assertEqual([(height, outward) for _, height, outward in skin.lines], [(0.0, True)])
         pair = skin.fastener[0]["point_pairs"][-1]
         self.assertEqual((pair["x2"], pair["y2"]), (2.0, 0.0))
@@ -83,7 +83,7 @@ class DrawingTests(unittest.TestCase):
                          (5, 1, 2, [(5, 1), (3, 1)]), (3, 1, 0, [(3, 0), (3, 1)]), (4, 1, 0, [(3, 0), (5, 0)]),
                          materials=(COAT, COAT))
         skin = fastener.read_drawing(coated)
-        self.assertEqual((skin.radius, skin.media), (3.0, [2, 1]))
+        self.assertEqual((skin.radius, skin.size, skin.media), (3.0, math.hypot(3.0, 1.5), [2, 1]))
         self.assertEqual([(height, outward) for _, height, outward in skin.lines],
                          [(1.5, True), (1.0, False), (0.0, True)])
         for present in (True, False):
@@ -109,16 +109,19 @@ class DrawingTests(unittest.TestCase):
     def test_small_panels_at_the_corners(self):
         """Where the outline turns, but not on a round head, and not where the drawing counts the panels itself."""
         gap = [(0, 1), (2, 1), (2, 0), (3, 0)]
-        for n, pieces in ((0, 9), (-12, 9), (3, 2)):
+        for n, pieces in ((0, 11), (-12, 11), (3, 2)):
             snapshot = drawing((2, 0, 0, gap), n=n)
             skin = fastener.read_drawing(snapshot)
-            self.assertEqual(skin.corners, {(2.0, 1.0), (2.0, 0.0)})
+            self.assertEqual(skin.corners, {(2.0, 1.0): 1.0, (2.0, 0.0): 1.0})
             head = fastener.plate(snapshot, skin, 100.0, 40.0)["segments"][0]["point_pairs"]
             self.assertEqual(len(head), pieces)
             if n <= 0:
                 lengths = [math.hypot(pair["x2"] - pair["x1"], pair["y2"] - pair["y1"]) for pair in head]
-                np.testing.assert_allclose(lengths, [0.6, 0.8, 0.4, 0.2, 0.1, 0.2, 0.4, 0.2, 0.1])
-        self.assertEqual(fastener.read_drawing(half_sphere(1.0)).corners, {(1.0, 0.0)})
+                np.testing.assert_allclose(lengths, [0.68125, 0.50625, 0.3375, 0.225, 0.15, 0.1, 0.1, 0.15, 0.5, 0.15, 0.1])
+        self.assertEqual(list(fastener.read_drawing(half_sphere(1.0)).corners), [(1.0, 0.0)])
+        # At the mouth of a deep gap the width counts, not the length of its walls.
+        mouth = fastener.read_drawing(drawing((2, 0, 0, [(0, 1), (2, 1), (2, 0), (2.1, 0), (2.1, 1), (3, 1)]), (2, 0, 0, [(3, 1), (3, 0), (4, 0)])))
+        np.testing.assert_allclose([mouth.corners[point] for point in ((2.0, 1.0), (2.1, 1.0), (3.0, 1.0))], [0.1, 0.1, 0.9])
 
     def test_the_drawings_in_the_guide(self):
         from ghost_backend.geometry.validation import GeometryAudit
@@ -184,10 +187,16 @@ class EdgeTests(unittest.TestCase):
                                       + 0.7j * ray * np.exp(-1j * k * radius * (1.0 + sine))))
             with self.subTest(name):
                 shallow = 0.0 if name != "metal, VV" else true[-1]
-                found = fastener.endless_skin(plates, radii, k, self.ASPECTS, admittance)
+                found, misfit = fastener.endless_skin(plates, radii, k, self.ASPECTS, admittance)
+                self.assertEqual(misfit[-1] == 0.0, name != "metal, VV")
                 self.assertEqual(found[-1] == 0.0, name != "metal, VV", shallow)
                 steep = self.ASPECTS <= 40.0            # the wave off the front edge is weak there
                 self.assertLess(np.abs(found - true)[steep].max(), 0.12)
+                self.assertLess(np.linalg.norm(misfit[steep]), np.linalg.norm(found[steep]))
+                # A slower wave that comes back from the edge has a phase of its own.
+                guided = [plate + 0.7 * np.exp(-2.2j * k * radius) for plate, radius in zip(plates, radii)]
+                found, wrong = fastener.endless_skin(guided, radii, k, self.ASPECTS, admittance)
+                self.assertGreater(np.linalg.norm(wrong[steep]), 3.0 * np.linalg.norm(misfit[steep]))
                 self.assertGreater(np.abs(np.mean(plates, axis=0) - true)[steep].max(), 0.0)
 
     def test_the_plates_own_errors_cancel(self):
@@ -223,11 +232,16 @@ class EdgeTests(unittest.TestCase):
 
 
 def fake_solve(snapshot, frequencies, aspects, *, geometry_units, progress_callback=None, field=None, **controls):
-    """In place of the solver of one plate: the plate returns 5, and its fastener a little more on a finer mesh."""
+    """In place of the solver of one plate: the plate returns 5, and its fastener a little more on a finer mesh.
+
+    A wave that the coating guides adds to it with the phase of its way to the plate's edge and back.
+    """
     present = any(segment["name"] == "s0" and segment["point_pairs"][0]["x1"] == 0.0
                   and segment["point_pairs"][0]["y1"] > 0.0 for segment in snapshot["segments"])
     value = 5.0 + present * (1.0 + fake_solve.finer * ("_bor_certification_refinement_factor" in snapshot))
-    rows = lambda: [dict(frequency_ghz=frequencies[0], theta_inc_deg=a, theta_scat_deg=a, rcs_amp_real=value, rcs_amp_imag=0.0,
+    way = 2.2 * max(pair["x1"] for segment in snapshot["segments"] for pair in segment["point_pairs"]) * 0.0254 / WAVE
+    value += present * fake_solve.guided * np.exp(-2j * math.pi * way)
+    rows = lambda: [dict(frequency_ghz=frequencies[0], theta_inc_deg=a, theta_scat_deg=a, rcs_amp_real=value.real, rcs_amp_imag=value.imag,
                          rcs_linear=1.0, rcs_db=0.0, linear_residual=1e-9, linear_backward_error=1e-9) for a in aspects]
     metadata = dict(residual_norm_max=1e-9, backward_error_max=1e-9, quality_gate=dict(passed=True, violations=[]),
                     per_frequency=[dict(frequency_ghz=frequencies[0])], warnings=[])
@@ -240,7 +254,7 @@ class RunTests(unittest.TestCase):
     ASPECTS = [0.0, 45.0, 85.0]
 
     def setUp(self):
-        fake_solve.finer = 0.0
+        fake_solve.finer = fake_solve.guided = 0.0
         for name, stand_in in (("solve_monostatic_rcs_bor", fake_solve), ("_require_touching_quadrature", lambda *_: None)):
             replaced = patch(f"ghost_backend.bor.dispatch.{name}", stand_in)
             replaced.start()
@@ -258,6 +272,15 @@ class RunTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "mesh convergence failed: VV"):
             self.solve()
         self.assertFalse(self.solve(mesh_certification=False)["metadata"]["mesh_convergence_certified"])
+
+    def test_a_wave_from_the_edges_is_noticed(self):
+        """Whatever the looks, with and without the comparison mesh."""
+        misfit = lambda **options: max(self.solve(**options)["metadata"]["fastener_in_flat_skin"][0]["misfit"].values())
+        self.assertLess(misfit(), 0.7)
+        fake_solve.guided = 1.0
+        for certified in (True, False):
+            with self.assertRaisesRegex(RuntimeError, "At 10 GHz GHOST cannot tell this fastener from the edges"):
+                self.solve(mesh_certification=certified)
 
     def test_a_file_for_the_points_of_a_vehicle(self):
         result = self.solve((8.0, 10.0), mesh_certification=False)

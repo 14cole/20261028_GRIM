@@ -24,7 +24,10 @@ MARGIN, STEP, THICKNESS, FLOOR = 2.0, 1.0 / 3.0, 0.2, 0.05
 # ones at the plate's corners (in wavelengths) the plate's own error showed in the difference. Those
 # at the fastener's corners (in shares of the line, in wavelengths at most) are for narrow gaps.
 SKIN_PANELS, GROWTH, CORNER = 10, 2.0, 0.005
-OWN_CORNER, OWN_CORNER_LIMIT, TURN = 0.1, 0.02, 15.0
+OWN_CORNER, OWN_CORNER_LIMIT, OWN_GROWTH, TURN = 0.1, 0.02, 1.5, 15.0
+# The four plates must fit together at these looks, which are solved in addition: the limit of their
+# misfit over the fastener's response, for a small one and more for each wavelength of its size.
+CHECK_LOOKS, MISFIT, MISFIT_PER_WAVELENGTH = np.arange(15.0, 76.0, 10.0), 0.7, 0.3
 SKIN_MESSAGE = ("The skin must reach the right end of the drawing as bare metal (TYPE 2), or as a coating "
                 "over metal: TYPE 3 on top, TYPE 5 between layers, TYPE 4 at the metal.")
 
@@ -39,7 +42,8 @@ class Skin(NamedTuple):
     materials: List[int]          # all of the drawing
     lowest: float
     detail: float                 # the shortest line of the fastener
-    corners: set                  # the fastener's points where its outline turns or branches
+    size: float                   # how far it reaches from the middle of the skin
+    corners: dict                 # where the fastener's outline turns or branches, with the size of what is there
 
 
 def _with(segment, points, **changes):
@@ -95,11 +99,12 @@ def read_drawing(snapshot, meters_per_unit=0.0254) -> Skin:
     radius = max(float(chain.pts[slice(*kept[id(chain)]), 0].max()) for chain in chains)
     if radius <= tolerance:
         raise ValueError("The drawing holds only skin. Draw the fastener's half outline from the axis to the skin.")
-    segments, fastener, detail = snapshot["segments"], [], radius
+    segments, fastener, detail, size = snapshot["segments"], [], radius, radius
     for chain in chains:
         points = [tuple(p) for p in chain.pts[slice(*kept[id(chain)])].tolist()]
         for piece in zip(points[:-1], points[1:]):
             detail = min(detail, math.dist(*piece))
+        size = max([size, *(math.hypot(x, max(y, 0.0)) for x, y in points)])
         for entry in free:
             if entry[0] is chain and points[-1 if entry[1] else 0][0] < radius - tolerance:
                 points.insert(len(points) if entry[1] else 0, (radius, entry[2][1]))
@@ -110,13 +115,17 @@ def read_drawing(snapshot, meters_per_unit=0.0254) -> Skin:
     corners = _corners(fastener, [(radius, height) for _, height, _ in lines], tolerance)
     sides = {3: 1, 4: 1, 5: 2}                # how many of a segment's sides are a material, by TYPE
     materials = {flag for chain in chains for flag in (chain.pos_mat, chain.neg_mat)[:sides.get(chain.seg_type, 0)]}
-    return Skin(fastener, radius, right, lines, media, sorted(materials), lowest, detail, corners)
+    return Skin(fastener, radius, right, lines, media, sorted(materials), lowest, detail, size, corners)
 
 
 def _corners(segments, starts, tolerance):
-    """The ends of all lines but those that go straight on, more or less, and those on the axis."""
+    """The ends of all lines but those that go straight on, more or less, and those on the axis.
+
+    Each comes with the shortest line that ends there, or the distance to the next corner if it is
+    shorter: the mouth of a gap is narrower than its walls are deep.
+    """
     from ghost_backend.geometry.io import _weld_point_keys
-    points, ways = list(starts), [(1.0, 0.0)] * len(starts)           # the skin's lines leave to the right
+    points, ways, lengths = list(starts), [(1.0, 0.0)] * len(starts), [math.inf] * len(starts)     # the skin leaves to the right
     for segment in segments:
         for pair in segment["point_pairs"]:
             a, b = (pair["x1"], pair["y1"]), (pair["x2"], pair["y2"])
@@ -124,15 +133,19 @@ def _corners(segments, starts, tolerance):
             way = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
             points += [a, b]
             ways += [way, (-way[0], -way[1])]
-    keys, meeting = _weld_point_keys(points, tolerance), {}
-    for key, way in zip(keys, ways):
+            lengths += [length, length]
+    keys, meeting, shortest = _weld_point_keys(points, tolerance), {}, {}
+    for key, way, length in zip(keys, ways, lengths):
         meeting.setdefault(key, []).append(way)
+        shortest[key] = min(length, shortest.get(key, length))
     straight = lambda one, *others: len(others) == 1 and (
         one[0] * others[0][0] + one[1] * others[0][1] <= -math.cos(math.radians(TURN)))
-    return {point for point, key in zip(points, keys) if point[0] > tolerance and not straight(*meeting[key])}
+    corners = {point: key for point, key in zip(points, keys) if point[0] > tolerance and not straight(*meeting[key])}
+    return {point: min([shortest[key], *(math.dist(point, other) for other in corners if corners[other] != key)])
+            for point, key in corners.items()}
 
 
-def _pieces(a, b, wavelength, start=0.0, end=0.0):
+def _pieces(a, b, wavelength, start=0.0, end=0.0, growth=GROWTH):
     """Points from ``a`` to ``b``, close together at an end that has the length of its first piece."""
     length = math.dist(a, b)
     room = length / 2.0 if start and end else length
@@ -141,7 +154,7 @@ def _pieces(a, b, wavelength, start=0.0, end=0.0):
         taken = [0.0]
         while 0.0 < step < wavelength / 20.0 and taken[-1] + 1.5 * step <= room:
             taken.append(taken[-1] + step)
-            step *= GROWTH
+            step *= growth
         return taken
 
     shares = [s / length for s in grown(start)] + [1.0 - s / length for s in grown(end)[::-1]]
@@ -152,11 +165,10 @@ def _fine_at_corners(segment, corners, wavelength):
     """A segment of the fastener with small panels at its corners, unless the drawing counts them itself."""
     if int(float(str(segment["properties"][1]).strip() or 0)) > 0:
         return segment
-    points = []
+    points, first = [], lambda point: min(OWN_CORNER * corners.get(point, 0.0), OWN_CORNER_LIMIT * wavelength)
     for pair in segment["point_pairs"]:
         a, b = (pair["x1"], pair["y1"]), (pair["x2"], pair["y2"])
-        first = min(OWN_CORNER * math.dist(a, b), OWN_CORNER_LIMIT * wavelength)
-        points += _pieces(a, b, wavelength, first * (a in corners), first * (b in corners))[bool(points):]
+        points += _pieces(a, b, wavelength, first(a), first(b), OWN_GROWTH)[bool(points):]
     return _with(segment, points)
 
 
@@ -252,6 +264,9 @@ def endless_skin(differences, radii, wavenumber, aspects_deg, admittance):
     plane; for a coating, the ground wave). It enters twice, on the way in and out. A fastener
     that is not a point answers the edges' waves differently than the direct wave. These terms
     have known phases and unknown sizes, so they are fitted: least squares with a prior size.
+
+    Also returns how far the plates are from any such sum, in the differences' unit: about their
+    noise, or much more if the edges send something else, such as a wave that the coating guides.
     """
     theta = np.radians(np.asarray(aspects_deg, dtype=float))
     radii = np.asarray(radii, dtype=float)[:, None]
@@ -271,14 +286,17 @@ def endless_skin(differences, radii, wavenumber, aspects_deg, admittance):
                         8.0 * ray * np.exp(-1j * k * (1.0 + sine)),                       # by the back edge
                         8.0 * ray ** 2 * cosine * np.exp(-2j * k * (1.0 - sine)),         # by the front edge twice
                         2.0 / np.sqrt(k) * np.exp(-2j * k) * np.ones(len(theta))])        # out to the edge and back
-    result = np.zeros(len(theta), dtype=complex)
+    result, misfit = np.zeros(len(theta), dtype=complex), np.zeros(len(theta))
     # Along the skin itself only V on bare metal arrives. All else fades out on its way.
     for index in np.flatnonzero((np.abs(np.asarray(aspects_deg, dtype=float) - 90.0) > 1e-9) | (admittance == 0.0)):
         rays = unknown[:, :, index]
         covariance = 0.03 ** 2 * np.eye(len(radii)) + rays.T @ rays.conj()
         weights = np.linalg.solve(covariance, expected[:, index]).conj()
-        result[index] = weights @ np.asarray(differences)[:, index] / (weights @ expected[:, index])
-    return result
+        found = np.asarray(differences)[:, index]
+        result[index] = weights @ found / (weights @ expected[:, index])
+        rest = found - result[index] * expected[:, index]
+        misfit[index] = math.sqrt(max((rest.conj() @ np.linalg.solve(covariance, rest)).real, 0.0) / max(len(radii) - 1, 1))
+    return result, misfit
 
 
 def _finer(snapshot, factor):
@@ -341,11 +359,12 @@ def _solve_one(snapshot, frequency_ghz, aspects_deg, geometry_units, mesh_certif
     skin, radii, runs = _runs(snapshot, geometry_units, frequency_ghz, mesh_certification, policy["fine_factor"])
     base_dir = dispatch._material_base_dir_for_snapshot(snapshot, controls.get("material_base_dir"))
     _, _, materials, scale = prepare_geometry(runs[-1][3], base_dir, geometry_units, mode="bor")
-    admittances = skin_admittances(skin, materials, frequency_ghz, scale, aspects_deg)
+    looks = [*aspects_deg, *CHECK_LOOKS]
+    admittances = skin_admittances(skin, materials, frequency_ghz, scale, looks)
     fields, records = {}, []
     for number, (index, present, finer, body) in enumerate(runs):
         result = dispatch.solve_monostatic_rcs_bor(
-            body, [frequency_ghz], aspects_deg, geometry_units=geometry_units, **controls,
+            body, [frequency_ghz], looks, geometry_units=geometry_units, **controls,
             progress_callback=lambda done, total, message, start=number: report(start + done / max(total, 1), len(runs), message))
         if mesh_certification:
             dispatch._require_touching_quadrature(result, "fine" if finer else "base")
@@ -353,15 +372,21 @@ def _solve_one(snapshot, frequency_ghz, aspects_deg, geometry_units, mesh_certif
         records.append(result["metadata"])
     k0 = 2.0 * math.pi * frequency_ghz * 1e9 / C0 * scale
     difference = lambda index, finer=False: fields[index, True, finer] - fields[index, False, finer]
-    straight = np.asarray(aspects_deg) == 0.0                 # V and H are the same look there
+    straight = np.asarray(looks) == 0.0                       # V and H are the same look there
 
     def estimate(change=0.0):
         plates = np.array([difference(index) + change for index in range(PLATES)])
-        values = np.array([endless_skin(plates[:, channel], radii, k0, aspects_deg, admittances[channel])
-                           for channel in range(2)])
+        values, misfits = map(np.array, zip(*(
+            endless_skin(plates[:, channel], radii, k0, looks, admittances[channel]) for channel in range(2))))
         values[:, straight] = values[:, straight].mean(axis=0)
-        return values
+        return values, misfits
 
+    amplitudes, misfits = estimate()
+    strength, rest = (np.linalg.norm(part[:, len(aspects_deg):], axis=1) for part in (amplitudes, misfits))
+    misfit = [float(value) for value in rest / np.maximum(strength, 1e-300)]
+    if max(misfit) > MISFIT + MISFIT_PER_WAVELENGTH * skin.size * k0 / (2.0 * math.pi):
+        raise RuntimeError(f"At {frequency_ghz:g} GHz GHOST cannot tell this fastener from the edges of its plates. A thick "
+                           "coating with little loss guides a wave along the skin, which comes back from there.")
     metadata = _combine(records)
     metadata["per_frequency"] = [_combine([row for record in records for row in record["per_frequency"]])]
     metadata.update(geometry_kind="fastener", frequency_count=1, aspect_count=len(aspects_deg),
@@ -369,12 +394,13 @@ def _solve_one(snapshot, frequency_ghz, aspects_deg, geometry_units, mesh_certif
                     published_mesh="base", survey_mode=not mesh_certification,
                     mesh_convergence_certified=bool(mesh_certification), certified_entry_point=bool(mesh_certification),
                     fastener_in_flat_skin=[dict(frequency_ghz=float(frequency_ghz), radius=skin.radius,
-                                                plate_radii=radii, geometry_units=str(geometry_units))])
+                                                plate_radii=radii, geometry_units=str(geometry_units),
+                                                misfit=dict(zip(("VV", "HH"), misfit)))])
     metadata["quality_gate"]["mesh_convergence_certified"] = bool(mesh_certification)
-    rows = [_rows(frequency_ghz, aspects_deg, values, metadata) for values in estimate()]
+    rows = [_rows(frequency_ghz, aspects_deg, values, metadata) for values in amplitudes]
     if mesh_certification:
         gates = {}
-        for channel, values in enumerate(estimate(difference(0, True) - difference(0))):
+        for channel, values in enumerate(estimate(difference(0, True) - difference(0))[0]):
             finer = _rows(frequency_ghz, aspects_deg, values, metadata)
             gates[("VV", "HH")[channel]] = evaluate_mesh_convergence({"samples": rows[channel]}, {"samples": finer}, **{
                 key: policy[key] for key in ("rms_limit_db", "max_abs_limit_db", "complex_rms_limit", "complex_max_limit",
