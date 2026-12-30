@@ -7,11 +7,11 @@ from ghost_backend.twod.preparation import preparation_scope
 def validate_bor_setup(value):
     fields = {'schema', 'version', 'frequencies_ghz', 'aspects_deg', 'units',
               'mesh_certification', 'accuracy', 'cfie_alpha', 'bor_options'}
-    if (not isinstance(value, dict) or set(value) - {'radar_grid'} != fields or
+    if (not isinstance(value, dict) or set(value) - {'radar_grid', 'fastener'} != fields or
             value.get('schema') != 'grim.bor-run-setup' or
             type(value.get('version')) is not int or value['version'] != 1):
         raise ValueError('Choose a supported GRIM BOR run setup (version 1).')
-    result = dict(value)
+    result = dict(value, fastener=bool(value.get('fastener', False)))       # the drawing holds one in a flat skin
     for key in ('frequencies_ghz', 'aspects_deg'):
         samples = value[key]
         if not isinstance(samples, list) or not 0 < len(samples) <= 100000:
@@ -62,6 +62,8 @@ def validate_bor_setup(value):
 
 def driver_settings(value):
     value = validate_bor_setup(value)
+    if value['fastener']:
+        raise ValueError('The batch drivers solve whole bodies. Solve a fastener in a flat skin on the Solver page.')
     grid = value['radar_grid'] or dict(azimuths_deg=[0.],
         elevations_deg=[90.-x for x in value['aspects_deg']], axis_az_deg=0., axis_el_deg=90., roll_deg=0.)
     return dict(FREQUENCIES_GHZ=value['frequencies_ghz'], AZIMUTHS_DEG=grid['azimuths_deg'],
@@ -80,8 +82,11 @@ def resource_summary(snapshot, base_dir, value, checkpoint=None, forecast_freque
     from ghost_backend.runs.setup import geometry_dimensions, validate_material_coverage
     value = validate_bor_setup(value)
     output_count = len(value['frequencies_ghz']) if output_frequency_count is None else output_frequency_count
-    from ghost_backend.assembly.fields import bor_output_profile
-    bor_output_profile(snapshot, value["units"])
+    if value['fastener']:
+        from ghost_backend.bor.fastener import estimate_fastener_resources as estimate_bor_resources
+    else:
+        from ghost_backend.assembly.fields import bor_output_profile
+        bor_output_profile(snapshot, value["units"])
     policy = accuracy_target_policy(value['accuracy'])
     options = dict(value['bor_options'])
     workers = fresh_cpu_budget()
@@ -96,7 +101,7 @@ def resource_summary(snapshot, base_dir, value, checkpoint=None, forecast_freque
         _, _, library, _ = prepare_geometry(snapshot, base_dir, value['units'], mode='bor')
         validate_material_coverage(snapshot, library, value['frequencies_ghz'], checkpoint)
     assembly = {}
-    if frequencies and options['factorization'] == 'auto':
+    if frequencies and options['factorization'] == 'auto' and not value['fastener']:
         # The same plan as the solve: backend, and streamed far blocks when it imposes
         # them. The resolver prices under the active options (they size the aspect
         # batches), so scope the caller's, as `configured` does for a public call.

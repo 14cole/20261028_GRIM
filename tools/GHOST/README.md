@@ -173,6 +173,10 @@ toward azimuth 0. Elevation defaults to 0 for a single horizontal cut.
 The setup check reports the output grid size. The solve computes all unique
 body aspects needed by that grid, then exports one monostatic `.grim` with
 the requested azimuth/elevation axes and radar-frame VV, HH, and VH channels.
+For a fastener or another small round part in a flat skin, choose **Fastener in a flat skin** under
+**Outline** and [draw its outline up to the skin](GEOMETRY_INPUT_CHEATSHEET.md#bor-a-fastener-in-a-flat-skin).
+The saved `.grim` holds the fastener alone, for all looks from outside the skin, and goes to Assembly
+with a CSV of points. [How it is solved](NUMERICAL_METHODS.md#fastener-in-a-flat-skin).
 The embedded body model and geometry remain available for feature placement.
 Assembly consumes this completed grid; it does not solve additional elevations.
 
