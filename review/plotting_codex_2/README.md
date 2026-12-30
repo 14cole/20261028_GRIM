@@ -46,4 +46,3 @@ The 21 Mask Cut tests passed on this checkout. Each topic report gives its own c
 Where applicable the base quantity is complex field amplitude. Level difference in dB is 20 log10 of the magnitude ratio, equivalently 10 log10 of the power ratio. A coherent image pixel, an angular mean of power, and the change produced by cutting an opening answer different questions. Differences and counts refer to the stated cases, scoring regions and thresholds. No fleet prevalence or statistical independence of adjacent samples is assumed.
 
 All inputs are synthetic except the public comparisons in T6. T2's compact resistive sheet is a numerical benchmark. It cannot set an X-band tolerance for an unspecified real gap. Consult the limitations in each report before applying the results to a different geometry.
-

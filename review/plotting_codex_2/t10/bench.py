@@ -95,7 +95,7 @@ def measure(name,action,done,draw=True):
     action()
     if name.startswith('isar_'):
         wait(lambda:not getattr(w,'_isar_busy',False))
-        print('status',w.status.currentMessage()[:260],file=sys.stderr,flush=True)
+        print('status',w.status.currentMessage()[:260].rstrip(),file=sys.stderr,flush=True)
     else:
         wait(done)
     if draw and not dialogs:
