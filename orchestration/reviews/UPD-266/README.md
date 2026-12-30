@@ -29,7 +29,7 @@ Whole runs in the tab at 3 GHz, against GHOST's exact solution: a boat tail of 2
 
 ## What stays
 
-- **An end 0.1 to 2 mm wider than the tube that goes into it:** 5 of 91 such boat tails are still refused, one of the 400 rockets among them. [Four more lines](../UPD-216/README.md#left-after-upd-266-an-end-a-little-wider-than-the-tube) find them all; they can go into the next change of this search.
+- **An end 0.1 to 2 mm wider than the tube that goes into it:** 16 of 546 such boat tails and nose cones are still refused, and 1 of 600 random rockets. [Four more lines](../UPD-216/README.md#left-after-upd-266-an-end-a-little-wider-than-the-tube) find them all; they can go into the next change of this search.
 - **Very fine skins with fins of a few large triangles** are refused, as before: from about 60,000 triangles on, or a fine nose on a coarse tube. The PO Solver session found this itself; its remedy comes as the next update.
 - A sharp tip that stands 1 to 2 mm sideways comes out up to 5 mm short, as before.
 

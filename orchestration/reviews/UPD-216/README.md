@@ -79,9 +79,10 @@ Of 400 random rockets UPD-266 still refuses one: a boat tail whose base stands 0
 | | `main` | UPD-266 | With the four lines |
 | --- | --- | --- | --- |
 | The 91 cases | 18 refused | 5 refused | all found |
-| Five other settings: boat tails of 8, 12 and 45 degrees, nose cones of 30 and 60 degrees, 455 cases | | | all found |
+| Five other settings: boat tails of 8, 12 and 45 degrees, nose cones of 30 and 60 degrees, 455 cases | not run | 11 refused | all found |
 | [`into_each_other.py`](into_each_other.py), [`flush_at_rear.py`](flush_at_rear.py) | 25 and 16 refused | all found | all found |
 | The 400 rockets of [`rockets_found.py`](rockets_found.py), seeds 1 and 2 | 28 refused, 2 off | 1 refused, 2 off | the same 2 off, none refused |
+| 200 more, seed 3 | not run | none refused, 2 off | none refused, the same 2 off |
 
 Nowhere is an outline wrong because of it. It can wait for the next change of this search.
 
