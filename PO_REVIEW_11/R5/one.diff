@@ -1,0 +1,31 @@
+--- rings.cpp
++++ one.cpp
+@@ -72,11 +72,11 @@
+         double q=dz*s.a+s.r*s.b, L=flat?0.:dz*s.a-dr*s.b,U=flat?0.:t.a*dz-t.b*dr;
+-        for(int m=0;m<=M;m++){
+-            a[m]=w*(L*G[m]-q*H[m]);
+-            a[(M+1)+m]=(-w*dz)*S[m];
+-            a[2*(M+1)+m]=w*(t.a*q-t.r*t.b*s.a)*S[m];
+-            a[3*(M+1)+m]=w*(U*G[m]+(t.b*t.r-t.a*dz)*H[m]);
+-        }
++        // Assemble just the last requested harmonic. All lower angular
++        // moments are still evaluated for the near-singular recurrence.
++        a[0]=w*(L*G[M]-q*H[M]);
++        a[1]=(-w*dz)*S[M];
++        a[2]=w*(t.a*q-t.r*t.b*s.a)*S[M];
++        a[3]=w*(U*G[M]+(t.b*t.r-t.a*dz)*H[M]);
+     }
+ };
+-extern "C" int assemble(double k,int M,int F,int np,const Panel *p,int P,const double *gl,
++extern "C" int one_order(double k,int M,int F,int np,const Panel *p,int P,const double *gl,
+                          int Q,const double *fine,int A,const double *theta,C *out){
+@@ -84,3 +84,3 @@
+     Kernel K;K.k=k;K.M=M;K.F=F;K.q={A,theta,theta+A};K.init();
+-    int N=np*P,B=4*(M+1);
++    int N=np*P,B=4;
+     double iw[MAXP];
+@@ -136,3 +136,3 @@
+         C *diag=out+((long)i*N+i)*B;
+-        for(int m=0;m<=M;m++){diag[m]+=.5;diag[3*(M+1)+m]+=.5;}
++        diag[0]+=.5;diag[3]+=.5;
+     }
