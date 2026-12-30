@@ -64,6 +64,23 @@ class Regions(unittest.TestCase):
                                 (RAM, GLASS, AIR, AIR))
                 self.same(coated, body, .01)
 
+    def test_the_hollow_inside_of_a_partly_coated_core_does_not_resonate(self):
+        """Close to a resonance of the inside, the electric equation alone amplified the mesh's error."""
+        def can(radius, *coats):
+            ends = [0, *(x for _, *ends in coats for x in ends), radius]
+            segments = [segment for coating in coats for segment in coat(*coating, .03)]
+            segments += [('2 {n} 0 0 0', [(a, H), (b, H)]) for a, b in zip(ends[::2], ends[1::2]) if b > a]
+            segments += [('2 {n} 0 0 0', [(radius, H), (radius, H-.2)]), ('2 {n} 0 0 0', [(radius, H-.2), (0, H-.2)])]
+            found = solve_monostatic_rcs_bor(build_geometry_snapshot(*parse_geometry(text(segments, (AIR, AIR), -10))),
+                                             [FREQUENCY], [0., 40., 90.], geometry_units='meters', workers=1)
+            return np.array([[row['rcs_amp_real']+1j*row['rcs_amp_imag'] for row in found['co_solved_samples'][p]]
+                             for p in ('VV', 'HH')])
+        for size, rings in ((3.8547, 0), (3.8317, 1)):              # their errors were .0085 and .0022
+            with self.subTest(size=size, rings=rings):
+                radius = size/(2*np.pi)
+                middle = (.08+radius)/2
+                self.same(can(radius, (1, 0, .08), *[(2, middle, middle+.04)][:rings]), can(radius), .0008)
+
     def test_a_second_coating_of_the_same_material_is_one_thicker_coating(self):
         one = fields([*coat(1, 0, R, 2*C), SIDE, BACK])
         two = [('3 {n} 0 4 0', [(0, H+2*C), (R, H+2*C), (R, H+C)]), ('5 {n} 0 4 1', [(0, H+C), (R, H+C)]),

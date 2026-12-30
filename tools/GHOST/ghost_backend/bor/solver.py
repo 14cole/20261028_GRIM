@@ -20,6 +20,8 @@ from ghost_backend.bor.constraints import (
     _reduce_constrained_operator,
     _constraint_coordinates,
     _rotate_test_rows,
+    _magnetic_rows,
+    _add_magnetic_rows,
     _mix_dual_ibc_in_place,
     _scaled_add_into,
 )
@@ -5773,11 +5775,14 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
     X_2d = _reverse_cross(X_d2, **xkw)
     X_d1 = [_prepared_cross(sd_e, b, **xkw) for b in bares]
     X_1d = [_reverse_cross(X, **xkw) for X in X_d1]
+    # Bare metal gets the combined equation, as a closed conductor does: the hollow inside of the
+    # core has resonances, close to which the electric equation alone amplifies the mesh's error.
+    magnetic_rows = [_magnetic_rows(b) if zs is None else [] for b, zs in zip(bares, zs_elems)]
     X_11 = {}
     for i in range(len(bares)):
         for j in range(i + 1, len(bares)):
             # Either direction can consume P through its source impedance.
-            need_p = S_maps[i] is not None or S_maps[j] is not None
+            need_p = any(magnetic_rows[index] or S_maps[index] is not None for index in (i, j))
             X_11[(i, j)] = _prepared_cross(bares[i], bares[j], need_p=need_p, **xkw)
             X_11[(j, i)] = _reverse_cross(X_11[(i, j)], **xkw)
 
@@ -5828,6 +5833,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
                 bare.enable_streaming(
                     mm,
                     efie=True,
+                    mfie=bool(magnetic_rows[bi]),
                     ibc_zs_pt=zs_ptss[bi],
                     **common,
                 )
@@ -5837,7 +5843,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         sd_L.prepare_operators(mm, efie=True, ibc=True, workers=workers)
         s2_L.prepare_operators(mm, efie=True, workers=workers)
         for bi, b in enumerate(bares):
-            b.prepare_operators(mm, efie=True, ibc=zs_elems[bi] is not None,
+            b.prepare_operators(mm, efie=True, mfie=bool(magnetic_rows[bi]), ibc=zs_elems[bi] is not None,
                                 workers=workers)
         for X in all_crosses:
             X.prepare(mm, workers=workers)
@@ -5990,6 +5996,18 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
                             _cross_block(X_11[(bi, bj)], 'P', m, m_max, memo),
                             zs_nodes[bj], S_maps[bj],
                         )
+            if magnetic_rows[bi]:
+                add = lambda columns, block: _add_magnetic_rows(A, off_J1[bi], columns, magnetic_rows[bi], block)
+                add(sl_b, ETA0 * b.assemble_mfie_mode(m, m_max))
+                add(sl_Jd, ETA0 * _rotate_test_rows(_cross_block(X_1d[bi], 'P', m, m_max, memo), N1[bi]))
+                add(sl_M, _rotate_test_rows(_cross_block(X_1d[bi], 'T', m, m_max, memo), N1[bi]))
+                for bj in range(len(bares)):
+                    if bj != bi:
+                        sl_bj = slice(off_J1[bj], off_J1[bj] + 2 * N1[bj])
+                        add(sl_bj, ETA0 * _rotate_test_rows(_cross_block(X_11[(bi, bj)], 'P', m, m_max, memo), N1[bi]))
+                        if S_maps[bj] is not None:
+                            add(sl_bj, (1.0 / ETA0) * _rotate_test_rows(_impedance_rotated(
+                                _cross_block(X_11[(bi, bj)], 'T', m, m_max, memo), zs_nodes[bj], S_maps[bj]), N1[bi]))
         memo.clear()
         Q = build_Q(m)
         # The sweep projects excitations (Q^H b) and expands solutions (Q x)
@@ -6002,6 +6020,8 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         V[off_M:off_M + 2 * Nd] = ETA0 * sd_e.rhs_h_mode(m, th, pol)
         for bi, b in enumerate(bares):
             V[off_J1[bi]:off_J1[bi] + 2 * N1[bi]] = b.rhs_mode(m, th, pol)
+            for part in magnetic_rows[bi]:
+                V[off_J1[bi] + part.start:off_J1[bi] + part.stop] += ETA0 * b.rhs_mfie_mode(m, th, pol)[part]
         return V
 
     def farfield(m, x, th, pol):
@@ -6023,7 +6043,11 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         out[off_M:off_M + 2 * Nd, 0::2] = -electric[:, 1::2]
         out[off_M:off_M + 2 * Nd, 1::2] = electric[:, 0::2]
         for bi, b in enumerate(bares):
-            out[off_J1[bi]:off_J1[bi] + 2 * N1[bi]] = b.rhs_vv_hh_batch(
+            if magnetic_rows[bi]:
+                magnetic = b.rhs_vv_hh_batch(m, batch_thetas, efie_scale=0.0, mfie_scale=ETA0)
+                for part in magnetic_rows[bi]:
+                    out[off_J1[bi] + part.start:off_J1[bi] + part.stop] = magnetic[part]
+            out[off_J1[bi]:off_J1[bi] + 2 * N1[bi]] += b.rhs_vv_hh_batch(
                 m, batch_thetas
             )
         return out
@@ -6051,7 +6075,7 @@ def solve_bor_partial_coating(points_interface, points_covered, bare_pieces,
         (sd_L, True, False, True),
         (s2_L, True, False, False),
         *(
-            (bare, True, False, zs_elems[index] is not None)
+            (bare, True, bool(magnetic_rows[index]), zs_elems[index] is not None)
             for index, bare in enumerate(bares)
         ),
     )
@@ -6287,8 +6311,10 @@ class _MultiRegionBor:
                 self.adj[si].append(ri)
                 self.sigma[(ri, si)] = int(sg)
         self.ext_region = next(ri for ri, r in enumerate(regions) if r.get("exterior"))
-        self.core_cfie = [bool(conductor and self.ext_region not in self.adj[si]
-            and points[0, 0] == points[-1, 0] == 0
+        # The hollow inside of a metal core has resonances. The combined equation is free of them: on a
+        # core that a coating covers all around, and on the bare metal of one that it covers in part.
+        self.core_cfie = [bool(conductor and (self.adj[si] == [self.ext_region]
+                                              or points[0, 0] == points[-1, 0] == 0)
             and len(self.adj[si]) == 1 and self.sigma[self.adj[si][0], si] == 1)
             for si, (points, conductor) in enumerate(surfaces)]
         for (si, sg) in regions[self.ext_region]["bounds"]:
@@ -6321,6 +6347,8 @@ class _MultiRegionBor:
                         forward, near_factor=near_factor, near_order=near_order)
 
         self.Nn = [self.solv[(si, self.adj[si][0])].Nn for si in range(self.n_surf)]
+        self.magnetic_rows = [_magnetic_rows(self.solv[(si, self.adj[si][0])]) if combined else []
+                              for si, combined in enumerate(self.core_cfie)]
         self.off_J: 'List[int]' = []
         self.off_M: 'List[Optional[int]]' = []
         acc = 0
@@ -6564,12 +6592,13 @@ class _MultiRegionBor:
                     if self.core_cfie[si]:
                         magnetic = (row_weight * self.solv[(si, ri)].assemble_mfie_mode(m, m_max)
                             if si == sj else ss * _rotate_test_rows(P, self.Nn[si]))
-                        A[slJ_i, slJ_j] += eta_r * magnetic
+                        _add_magnetic_rows(A, self.off_J[si], slJ_j, self.magnetic_rows[si], eta_r * magnetic)
                     if self.off_M[sj] is not None:
                         slM_j = slice(self.off_M[sj], self.off_M[sj] + 2 * self.Nn[sj])
                         A[slJ_i, slM_j] += -ETA0 * ss * P
                         if self.core_cfie[si]:
-                            A[slJ_i, slM_j] += (ETA0/eta_r)*ss*_rotate_test_rows(T, self.Nn[si])
+                            _add_magnetic_rows(A, self.off_J[si], slM_j, self.magnetic_rows[si],
+                                               (ETA0/eta_r)*ss*_rotate_test_rows(T, self.Nn[si]))
                     if self.off_M[si] is not None:
                         slM_i = slice(self.off_M[si], self.off_M[si] + 2 * self.Nn[si])
                         A[slM_i, slJ_j] += ETA0 * ss * P
@@ -6586,6 +6615,8 @@ class _MultiRegionBor:
         for (si, _) in self.regions[self.ext_region]["bounds"]:
             s = self.solv[(si, self.ext_region)]
             V[self.off_J[si]:self.off_J[si] + 2 * self.Nn[si]] = s.rhs_mode(m, th, pol)
+            for part in self.magnetic_rows[si]:
+                V[self.off_J[si] + part.start:self.off_J[si] + part.stop] += ETA0 * s.rhs_mfie_mode(m, th, pol)[part]
             if self.off_M[si] is not None:
                 V[self.off_M[si]:self.off_M[si] + 2 * self.Nn[si]] = \
                     ETA0 * s.rhs_h_mode(m, th, pol)
@@ -6608,10 +6639,14 @@ class _MultiRegionBor:
         out = None
         for (si, _) in self.regions[self.ext_region]["bounds"]:
             s = self.solv[(si, self.ext_region)]
+            magnetic = (s.rhs_vv_hh_batch(m, thetas, efie_scale=0.0, mfie_scale=ETA0)
+                        if self.magnetic_rows[si] else None)
             electric = s.rhs_vv_hh_batch(m, thetas)
             if out is None:
                 out = np.zeros((self.n_full, electric.shape[1]), dtype=np.complex128)
             out[self.off_J[si]:self.off_J[si] + 2 * self.Nn[si]] = electric
+            for part in self.magnetic_rows[si]:
+                out[self.off_J[si] + part.start:self.off_J[si] + part.stop] += magnetic[part]
             if self.off_M[si] is not None:
                 # eta0 * H-field testing: VV column is -E(HH), HH is E(VV).
                 magnetic = out[self.off_M[si]:self.off_M[si] + 2 * self.Nn[si]]
