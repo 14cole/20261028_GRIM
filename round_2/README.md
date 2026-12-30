@@ -16,3 +16,34 @@ venv/bin/python review/round_2/office/imprint2.py grim
 ```
 
 Use A.md for interpretation of old FAIL lines and the close cases. Run each revision in a fresh directory. Do not keep PYTHONPATH pointing at one checkout while checking another. Source under grim must be unmodified. The review scripts do not need history. Version under review is 86a884201a89e25cbbef3b55376a9099884b41f6. Comparison is a3a89518d3c79275488bc00805383ca669cab78a.
+
+## Part B
+
+Use the offscreen environment above for the GUI scripts. Run each separately. Figure values and pixels are compared to explicit synthetic inputs. The Office probes use stand-ins. Read the scope in B.md before interpreting counts.
+
+```sh
+for f in plots/three plots/boundary plots/edges2 plots/short plots/polar plots/recover close/actions close/load close/paging
+do
+  venv/bin/python review/round_2/$f.py
+done
+venv/bin/python review/round_2/close/paging.py collision
+for f in nth nth_imprint residue
+do
+  venv/bin/python review/round_2/office/$f.py grim
+done
+```
+
+### B5 only
+
+Use a new, disposable parent with a separate **full** checkout called lab on 86a88420. Use the same venv through an absolute path. Remove any source checkout from PYTHONPATH first. The commands below assume the new parent is beside review, grim and venv. Do not reuse the mutants directory with a different source, generator or Python version. Seed 81302 and Python 3.12.14 identify the campaign's AST traversal and selection. The runner stores private logs and changes under mutants. Keep them out of version control.
+
+```sh
+unset PYTHONPATH
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+../venv/bin/python -B ../review/round_2/mutate.py --baseline
+JOBS=4 ../venv/bin/python -B ../review/round_2/mutate.py
+../venv/bin/python -B ../review/round_2/score.py
+../venv/bin/python -B ../review/round_2/witness.py 5 13 15 26 46 66 86 119 135 147 152 159 173 175 190 197 199 208
+```
+
+This takes hours. Four workers used a 16 GiB machine. Reduce JOBS for smaller systems. Use Linux with prlimit installed. Mutant 115 requests an extremely tall bitmap and the runner now caps that child's address space. The ledger records test counts separately from the exit code. An exception or incomplete suite is distinct from a complete pass. The witness script prints both successful and failing controls.
