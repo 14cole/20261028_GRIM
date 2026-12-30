@@ -48,5 +48,6 @@ if __name__=='__main__':
     import sectors
     n,f,M=map(int,sys.argv[2:5])
     flip='flip' in sys.argv
-    data=sectors.solve4('full',n,f,M,flip=flip)
-    np.savez_compressed(HERE/(f'full_{n}_{f}_{M}'+('_flip' if flip else '')+'.npz'),**data)
+    mult=2 if 'double' in sys.argv else 1
+    data=sectors.solve4('full',n,f,M,flip=flip,mult=mult)
+    np.savez_compressed(HERE/(f'full_{n}_{f}_{M}'+('_flip' if flip else '')+('_double' if mult==2 else '')+'.npz'),**data)
