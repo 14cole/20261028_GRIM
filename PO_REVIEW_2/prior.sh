@@ -17,6 +17,7 @@ case "$1" in
     R3) python PO_REVIEW_2/R3/test.py "$root/core";;
     R4) bash PO_REVIEW_2/R4/run.sh "$root/followup/maxwell";;
     R6) python PO_REVIEW_2/R6/run.py "$root/core" sweep span nose opening tip
+        python PO_REVIEW_2/R6/count.py "$root/core"
         python PO_REVIEW_2/R6/evaluate.py;;
     R7) python PO_REVIEW_2/R7/components.py "$root/core"
         python PO_REVIEW_2/R7/evaluate.py;;
