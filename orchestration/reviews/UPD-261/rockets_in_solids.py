@@ -4,7 +4,7 @@
 At each joint the radii are equal or differ by up to 5 mm, and the solids touch, have a gap, go into each other or stand off sideways, by up to a thousandth of the length. Half of the bodies have parts with other sides (36 to 72, turned).
 The one solid has the outside of all of them together, with the gaps closed. Bare metal, PO alone, elevation 0, every degree from the nose (0) to the rear, VV and HH.
 FOLDER keeps the exact solutions for the next version. Printed, for levels within 40 dB of the highest: how many are within 3 dB of the exact solution, for the one solid and for the several, by sector;
-how far the two are apart, by depth below the highest level; and with "show" the rockets whose levels are more often wrong assembled than as one solid (by at least 6 levels), with the rings that count differently."""
+how far the two are apart, by depth below the highest level; and with "show" the rockets whose levels are more often wrong assembled than as one solid (by at least 6 levels), with the rings that count differently, and the eight that are furthest apart within 20 dB of the highest level."""
 import json, os, pathlib, subprocess, sys, warnings; warnings.simplefilter('ignore')
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
@@ -73,7 +73,8 @@ def rocket(rng):
 def level(body):
     f = body.fields(looks, bands, workers=1)[:, :, :2]; return 20 * np.log10(np.abs(f) + 1e-12) + 10 * np.log10(4 * np.pi)
 def rings(body, line):
-    """How much of the ring at each corner of the outline counts; corners less than 6 mm apart belong together."""
+    """How much of the ring at each corner of the outline counts; corners less than 6 mm apart belong together. Versions before UPD-235 can't tell: nan."""
+    if not hasattr(body, 'edges_at'): return [(z, np.full(len(bands), np.nan)) for r, z in line if r > 0]
     e = body.edges_at(np.array(bands)); w = (e.share @ e.rungs) * e.length[:, None]; flat = np.abs(e.along[:, 2]) < .12; groups = []
     for r, z in line:
         if r > 0:
@@ -107,7 +108,8 @@ def judged(number):
         for lo, hi in SECTORS:
             q = (deep[:, :, p] < 40) & (AZ[:, None] >= lo) & (AZ[:, None] <= hi); sectors.append([int((a[:, :, p] & q).sum()), int((b[:, :, p] & q).sum()), int(q.sum())])
     depths = [[int((apart[q] > 3).sum()), int(q.sum()), float(apart[q].max(initial=0))] for lo in (0, 10, 20, 30) for q in [(deep >= lo) & (deep < lo + 10)]]
-    return dict(number=number, sectors=sectors, depths=depths, lost=lost, what=f'{length:.2f} m, {sides if same else "other"} sides: ' + '; '.join(said), rings=say)
+    q = np.where(deep < 20, apart, 0); at = np.unravel_index(q.argmax(), q.shape); near = [int((q > 3).sum()), int((q[deep < 20] > -1).sum()), float(q[at]), float(AZ[at[0]]), float(bands[at[1]]), ['VV', 'HH'][at[2]], float(deep[at]), float((A - E)[at]), float((B - E)[at])]
+    return dict(near=near, number=number, sectors=sectors, depths=depths, lost=lost, what=f'{length:.2f} m, {sides if same else "other"} sides: ' + '; '.join(said), rings=say)
 SECTORS = (0, 30), (30, 60), (60, 120), (120, 180)
 if 'PART' in opt:
     i, n = map(int, opt['PART'].split('/')); print(json.dumps([judged(k) for k in range(count)[i::n]])); sys.exit()
@@ -123,3 +125,6 @@ if 'show' in sys.argv or 'ONLY' in opt:
     for x in worse if 'ONLY' not in opt else found:
         print(f'  {x["number"]}: {x["lost"]} more wrong levels; {x["what"]}')
         for r in x['rings']: print('       ' + r)
+if 'show' in sys.argv or 'ONLY' in opt:
+    print('  the furthest apart within 20 dB of the highest level:')
+    for x in sorted(found, key=lambda x: -x['near'][2])[:8]: n = x['near']; print(f'  {x["number"]}: {n[0]} of {n[1]} levels over 3 dB, most {n[2]:.1f} dB at {n[3]:g} degrees, {n[4]:g} GHz {n[5]}, {n[6]:.0f} dB below the peak (one solid {n[7]:+.1f} dB off the exact solution, several {n[8]:+.1f}); {x["what"]}')

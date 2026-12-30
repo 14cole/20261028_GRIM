@@ -1,6 +1,6 @@
 # Codex's review of the PO Solver, with UPD-212 and 216
 
-**Two faults of `main` until the PO Solver's next update:** [a flare that doesn't begin flush with the tube](#the-flare-an-edge-where-there-is-none), and [a steep nose cone with a small gap at the joint](#steep-corners-at-a-joint-half-an-edge-or-none).
+**Three faults of `main` until the PO Solver's next update, all with bodies of several solids:** [a flare that doesn't begin flush with the tube](#the-flare-an-edge-where-there-is-none), [a steep nose cone with a small gap at the joint](#steep-corners-at-a-joint-half-an-edge-or-none), and [a nose cone or boat tail that goes into the tube](#solids-that-go-into-each-other-no-edge-at-a-corner).
 
 The reviews: the first one below, [the extended one](#the-extended-investigation-44-also-on-91c53fe8), [the follow-up](#the-follow-up-f1-to-f8-comment), [the fourth](#the-fourth-review-r1-to-r7-comment-on-c7edff98), [the fifth](#the-fifth-review-r1-to-r8-comment-on-c7edff98), [the sixth](#the-sixth-review-r1-to-r10-comment-on-596312f7) and [the seventh](#the-seventh-review-r1-to-r6-comment-on-41aabfea-the-po-solver-now-in-main).
 
@@ -251,6 +251,38 @@ So UPD-235 has helped such cones: before it both rims counted at any gap. What i
 **Flat skin**, as at the foot of a pyramid nose on a square body: half the edge, also where the solids touch ([`angle_at_joint.py`](../../../reviews/UPD-261/angle_at_joint.py), [`play_at_corner.py`](../../../reviews/UPD-261/play_at_corner.py)). In dB that is small: of 5,716 levels of two such bodies one is 3.6 dB off and all others at most 1.8 dB.
 
 **Until this is corrected:** let the solids touch, or draw them as one, or check "Solve the round body with GHOST". For the cone of 45 degrees with a gap of 1.8 mm the result is then within 2.1 dB of the exact solution without the gap, at every look within 40 dB of the peak ([`box_on_ledge.py`](../../../reviews/UPD-261/box_on_ledge.py)).
+
+### Solids that go into each other: no edge at a corner
+
+A nose cone or a boat tail, drawn as a solid of its own, whose end lies a little inside the tube instead of touching it: `main` counts no edge at the joint, although the outside turns there by 15 to 60 degrees. UPD-235's rule leaves out a joint if the skin goes on over it, as that of a pipe does. Here it goes on too, but inside the tube, where the outside doesn't see it.
+
+I found it with random rockets drawn as several solids ([`rockets_in_solids.py`](../../../reviews/UPD-261/rockets_in_solids.py)), not in Codex's review. On a body 1.8 m long and 0.2 m across, 3 GHz ([`into_each_other.py`](../../../reviews/UPD-261/into_each_other.py)):
+
+| | Half of the edge is gone from | All of it from |
+|---|---|---|
+| Nose cone of 60 degrees per side | 0.1 mm | 0.3 mm |
+| Nose cone or boat tail of 45 degrees | 0.1 mm | 0.5 mm |
+| Nose cone or boat tail of 30 degrees | 0.5 mm | 0.8 mm |
+| Boat tail of 20 degrees | | 0.5 mm |
+| Nose cone of 15 degrees | | 0.8 mm |
+
+The deeper one solid goes into the other, the higher is the step that is left between the two rims. From about a tenth of a wavelength on, that step counts as an edge by itself, and the joint is right again: at 3 GHz from 12 to 20 mm for a cone of 45 degrees, from 40 mm for one of 15 degrees.
+
+In dB, PO alone, 1 and 3 GHz, VV and HH, elevation 0: nose cones of 15 to 60 degrees and boat tails of 10 to 45 degrees, 1, 5, 10 and 20 mm inside. Levels more than 3 dB from GHOST's exact solution, for the same outside drawn as one solid / as two:
+
+| Depth below the peak | 0 to 10 dB | 10 to 20 dB | 20 to 30 dB | 30 to 40 dB | All, within 3 dB |
+|---|---|---|---|---|---|
+| `main` | 24 / 24 of 670 | 1,274 / 1,305 of 5,558 | 2,510 / 2,509 of 9,673 | 1,765 / 1,904 of 6,231 | 74.8 / 74.1% |
+| Trial | 24 / 24 | 1,274 / 1,247 | 2,510 / 2,521 | 1,765 / 1,833 | 74.8 / 74.6% |
+| Two solids less one, at most: `main` / trial | 0.3 / 0.1 dB | 4.0 / 3.9 dB | 18.5 / 17.1 dB | **31.6** / 21.3 dB | |
+
+It costs most with steep cones: 60 degrees, 1 or 5 mm inside, 77% of the levels within 3 dB as one solid, 74 and 71% as two, and 76 and 75% with the trial. (The trial and the one solid still differ in single weak levels. The one solid shares the edge between the two rims by a rule of its own; both ways are equally good, see below.)
+
+**60 random rockets** of two to four solids that touch, have a gap, go into each other or sit a little sideways, 43,121 levels within 40 dB of the peak at 1 and 3 GHz: within 3 dB of the exact solution are 74.2% as one solid, and as several 73.6% with `main`, 73.7% with the trial below, 74.0% with this remedy added.
+
+**The remedy tried** ([`into_trial.diff`](into_trial.diff), on top of `joints_trial.diff`): such a skin counts as going on only if no solid holds it there. The joint is then one whole edge at every depth from 0 to 40 mm, and flares keep none. It changes corners only. For the seam between two coatings see [UPD-235's page](../../../reviews/UPD-235/README.md#what-stays).
+
+**Until this is corrected,** the same three ways help: let the rims of the solids meet, draw them as one solid, or check "Solve the round body with GHOST".
 
 ### Very thin parts (R2)
 

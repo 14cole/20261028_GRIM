@@ -2,10 +2,11 @@ The one route into `main` for updates to the GRIM suite: Plotting, ISAR, PO Solv
 
 **main** is [`b0a1b1e3`](https://github.com/14cole/20261028_GRIM/commit/b0a1b1e3879ac065f69544ba359e4edc46daa102). All tests pass on it, on Windows and Linux. `main` of 2026-12-29, 04:00 UTC, was checked on the owner's Windows PC on 2026-12-29 ([report](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8170247010)). Everything was right but for one small flaw, the bright blue cell at the mouse in Assembly's parts list. That is corrected now, in FREDDY's tables too ([Assembly](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-188/README.md), [FREDDY](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-189/README.md)). The last check with PowerPoint was on 2026-12-28, with `b00f9b82`.
 
-**Two known faults of the PO Solver, until the next update. Both are about bodies drawn as several solids.** Levels within 20 dB of the peak stay within 3 dB; weaker ones can be far off. Older versions are no better there.
+**Three known faults of the PO Solver, until the next update. All are about bodies drawn as several solids.** Levels within 20 dB of the peak stay within 4 dB; weaker ones can be far off. Older versions are no better there.
 
 - **A flare that doesn't begin flush with the tube's rear edge.** If it begins a little inside that edge and widens by 16 degrees or more on each side, PO alone counts an edge there that isn't one. From 35 degrees on that also happens if it begins a little outside. Single weak looks are then up to 21 dB off, most of them within 60 degrees of the nose ([measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_codex/README.md)).
 - **A nose cone of 32 to 59 degrees per side with a small gap or sideways offset at the joint** (up to a 1,000th of the body's length). PO alone leaves out part of the edge there or all of it. Single weak looks are then up to 27 dB off ([measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_codex/README.md)).
+- **A nose cone or boat tail whose end goes into the tube**, by more than about a 4,000th of the body's length (0.5 mm of 2 m). PO alone leaves out the whole edge there. Single weak looks are then up to 32 dB off ([measured](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/po_codex/README.md)).
 
 Draw the solids so that they touch and their rims meet, or draw them as one solid, or check **Solve the round body with GHOST**.
 
@@ -40,7 +41,7 @@ What you will notice:
 
 Earlier changes, all in the version that was checked on the owner's PC on 2026-12-29: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-30 13:19 UTC.
+Last updated 2026-12-30 15:20 UTC.
 
 ## Submissions
 

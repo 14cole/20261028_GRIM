@@ -14,7 +14,7 @@
 +        some = np.flatnonzero(before >= 0)
 +        flat = _contact_normals(shape)[before[some]]
 +        held = self._covered(there[some], np.cross(flat, along[some]), flat, 2.0 * shape.sag[before[some]],
-+                             shape.part[before[some]])[0]
++                             shape.part[before[some]])[0] & bent[some]
 +        edge[some[~held]] = False
          # Nor is it an edge if the other face goes on flush over a thin layer: that one has the edge.
          some = np.flatnonzero(edge)
