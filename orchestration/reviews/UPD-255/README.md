@@ -1,6 +1,6 @@
 # UPD-255: FREDDY, damaged project files are refused, and every mixing rule is tested with unequal shares
 
-FREDDY session, commits `a1bfc937` and `1f5cd7d6` (a test corrected for Windows). It answers F34, F36 and T11 of [Codex's second round](../../cross_review/results/codex_second_round/README.md). Reviewed on 2026-12-30.
+FREDDY session, commits `a1bfc937` and `1f5cd7d6` (a test corrected for Windows). It answers F34, F36 and T11 of [Codex's second round](../../cross_review/results/codex_second_round/README.md) on FREDDY. Reviewed on 2026-12-30.
 
 **Result: right.** A project file with a misspelled entry, or one of the wrong kind, used to open with something else in its place, without a word. Now it is refused with the name of the entry, and the open window stays as it was. A setting that is missing gets its default, so projects of earlier versions still open.
 

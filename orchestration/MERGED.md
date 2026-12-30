@@ -2,7 +2,10 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-255 | **FREDDY** · Damaged project files are refused, and every mixing rule is tested with unequal shares | [`f4198acd`](https://github.com/14cole/20261028_GRIM/commit/f4198acd615e2ece58b6047931346ab125a567dc) | 2026-12-30 |
+| UPD-254 | **Assembly** · "Gap: correct slanted looks" corrects VV only, and works for filled gaps too | [`99ba192c`](https://github.com/14cole/20261028_GRIM/commit/99ba192ce85569d453137c6b6ba61de0a9da2ec2) | 2026-12-30 |
 | UPD-253 | **Assembly** · A shallow gap that ends in the corner of a flare is found, and a sentence for the guide | [`3a609968`](https://github.com/14cole/20261028_GRIM/commit/3a609968b920ec4de6be9f4780ebbc1c17f09fa5) | 2026-12-30 |
+| UPD-252 | **GHOST 2-D** · The drawn mesh is the default, and it is the same with and without a gap | [`8490f82b`](https://github.com/14cole/20261028_GRIM/commit/8490f82b08a51e9716e5fb6154cb823ec6128dc5) | 2026-12-30 |
 | UPD-251 | **PO Solver** · The guide says how close the rows of a material file must be, and a test waits for the window | [`1eb16599`](https://github.com/14cole/20261028_GRIM/commit/1eb16599d26c277ee2cf44950a90ac0239988261) | 2026-12-30 |
 | UPD-250 | **PO Solver** · Every block of an Exodus mesh gets a name of its own | [`fb29f1b9`](https://github.com/14cole/20261028_GRIM/commit/fb29f1b915730fa5baf6cf80ca9b4b7ddbc220b3) | 2026-12-30 |
 | UPD-249 | **Plotting** · The coherent mean of a merge refuses files with opposite time signs | [`7e7c86c1`](https://github.com/14cole/20261028_GRIM/commit/7e7c86c115db40f638461c8d19eec6cfdd55859d) | 2026-12-30 |

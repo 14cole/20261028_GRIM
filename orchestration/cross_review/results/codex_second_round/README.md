@@ -107,7 +107,7 @@ All three points, with the sentence on narrow seams below, are corrected in [UPD
 
 - F22, F29: one impedance for a layer on a tight cylinder (0.23 wavelengths) is up to 6.9 dB off. The guide says that it is no promise for a body.
 - F23 to F25, F27: in stacks of nearly lossless quarter-wave layers the tolerance search, Verify, Inverse Design and the exported rows can miss a very sharp resonance, up to total reflection. Such stacks reflect by design, and the results aren't called certified.
-- F28, F34, F36: material or project files replaced during a run or damaged by hand. Damaged project files are refused since [UPD-255](../../../reviews/UPD-255/README.md), which also adds the test that T11 of the GRIM part asked for. F35: a two-ingredient search with 2 to 6 samples can miss an end. With the default of 400 all runs agree. F37: a message is missing if an impedance gets infinite only for two tolerances at once.
+- F28, F34, F36: material or project files replaced during a run or damaged by hand. Damaged project files are refused since [UPD-255](../../../reviews/UPD-255/README.md), which also adds the test of the mixing rules that [T11 of Codex's FREDDY review](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8204069159) asked for. F35: a two-ingredient search with 2 to 6 samples can miss an end. With the default of 400 all runs agree. F37: a message is missing if an impedance gets infinite only for two tolerances at once.
 - F26, F31, F33: suggestions.
 
 **Assembly**
