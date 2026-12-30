@@ -68,6 +68,11 @@ under **Mesh density**.
 The override applies at every frequency in the run. The source file and
 Geometry tab retain their original values.
 
+The difference of two runs, such as a panel with a narrow gap less the same
+panel without it, can be several dB off in Automatic where it lies about 80 dB
+or more below the panel's own return. Solve both with **Fixed, not checked**, P3 and the
+same settings in that case. `NUMERICAL_METHODS.md` has the measured errors.
+
 In **Advanced**, **Enforce minimum panels per wavelength** is checked by default. Clear it to
 try explicit counts below the usual floor. A warning about `|k|L > 3` means
 at least one panel exceeds the calibrated electrical length. Its field can
