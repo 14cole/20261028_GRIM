@@ -7,3 +7,7 @@ done
 for name in A D E; do
     python lips.py "$name" 3 --sub 128
 done
+python pair.py D 3.02 study --unit inches --directory controls
+python lips.py D 3.02 --unit inches --directory controls
+python lips.py D 3.02 --sub 128
+python lips.py E 3 --cap 4 --directory controls
