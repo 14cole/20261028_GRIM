@@ -170,13 +170,18 @@ class Window(WindowTestCase):
         self.assertAlmostEqual(levels.max(), 0.0, delta=2 * self.pixel())
 
     def test_a_gap_stays_a_gap(self):
-        self.add(dataset(np.where(abs(AZIMUTH - 135.0) < 10.0, np.nan, ring(-25.0, -40.0))), "gap")
+        """No line crosses it, and none runs to the center beside it."""
+        self.add(dataset(np.where(abs(AZIMUTH - 135.0) < 10.0, np.nan, -25.0)), "gap")
         self.plot(0)
-        for low in (-40.0, -30.0, -20.0):       # The last one is above the curve.
+        for low in (-60.0, -40.0):
             self.scale(low, 0.0)
             line, = self.window.plot_ax.lines
             self.assertEqual(self.levels(line, 130.0, 140.0).size, 0)
-            self.assertEqual(self.levels(line, 105.0, 124.0).size > 0, low < -25.0)
+            levels = self.levels(line)
+            self.assertAlmostEqual(levels.min(), -25.0, delta=2 * self.pixel())
+            self.assertAlmostEqual(levels.max(), -25.0, delta=2 * self.pixel())
+        self.scale(-20.0, 0.0)      # Now the whole curve is at the center, where a pixel has no azimuth of its own.
+        self.assertFalse((ink(line)[1] > -20.0 + 2 * self.pixel()).any())
 
 
 class PeakWithoutTheWindow(unittest.TestCase):
