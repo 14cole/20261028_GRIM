@@ -12,11 +12,15 @@
   "scripts": [
     {
       "version": "UPD-263,UPD-264",
-      "script": "UPD-264/on_windows/narrow_gap.py"
+      "script": "UPD-264/on_windows/on_sphere.py"
     },
     {
       "version": "UPD-263,UPD-264",
-      "script": "UPD-264/on_windows/narrow_resin.py"
+      "script": "UPD-264/on_windows/on_flat.py"
+    },
+    {
+      "version": "UPD-263,UPD-264",
+      "script": "UPD-264/on_windows/on_coated.py"
     }
   ]
 }

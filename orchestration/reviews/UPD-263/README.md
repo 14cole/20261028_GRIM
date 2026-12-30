@@ -31,7 +31,7 @@ What is left in the third row is no fault of the several solids. There the one s
 | [`blunt_tip.py`](../UPD-261/blunt_tip.py): a steep cone that is cut off, with a blunter tip of its own, 45 joints | 4 off. Before, 35 |
 | [`joint_search.py`](../../cross_review/results/po_codex/scripts/joint_search.py): 1,000 random blocks with thin and usual shelves | none wrong. Of 400 thin ones, 69 were wrong before |
 | [`stacked_prisms.py`](../UPD-261/stacked_prisms.py): 320 stacks of prisms with random corners | 0 of 737 sides wrong. Before, 28 of 553 in the first three seeds |
-| [`slanted_joints.py`](../UPD-261/slanted_joints.py), seed 1; [`slanted_rings.py`](../UPD-261/slanted_rings.py), seeds 1 to 3 | 0 of 355 sides (12 before) and 3 of 273 rings (33 of 185 before in the first two seeds) |
+| [`slanted_joints.py`](../UPD-261/slanted_joints.py) and [`slanted_rings.py`](../UPD-261/slanted_rings.py), seeds 1 to 3: joints cut on a slant | 2 of 1,034 sides wrong (26 before) and 3 of 273 rings (33 of 185 before in the first two seeds) |
 | [`thin_rings_random.py`](../UPD-261/thin_rings_random.py): 600 thin rings and sleeves near a rear rim | 6 off by more than a twentieth of the edge, 2 by more than a fifth |
 | [`thin_ring_levels.py`](../UPD-261/thin_ring_levels.py): a 0.6 mm sleeve that ends 0 to 1.8 mm before the rim, 3 GHz | at most 4 of 362 levels more than 3 dB apart, most 5.4 dB; as near to the exact solution as one solid |
 | [`rockets_in_solids.py`](../UPD-261/rockets_in_solids.py): 60 random rockets of two to four solids that touch, have a gap, go into each other or sit sideways, 43,121 levels at 1 and 3 GHz | within 3 dB of the exact solution: 74.0% as several solids, 74.2% as one. Before, 73.6% |
@@ -60,7 +60,7 @@ Near the nose 25 of the 144 cases get better, by up to 29 points, 83 worse, by u
 - **A long straight edge with something small right beside its middle**, on a body drawn as one solid ([page](../PO_any_solids/README.md)). Another fault, passed on.
 - A steep cone that is cut off, with a tip of its own whose base is 0.2 to 1 mm wider or narrower: 4 of 45 joints. In dB it costs almost nothing.
 - A nose whose base is about a millimeter **wider** than the tube, and which goes in so far that its skin crosses the tube's rim.
-- A low ledge right beside a joint: the one solid counts only a part of its edge, by the rule for low steps, and the several solids all of it. In 540 random ledges of 0.6 to 40 mm on bodies of 2 m, 147 differ by more than a tenth of the edge, nearly all of that kind ([`ledges_random.py`](../UPD-261/ledges_random.py)). Before, 150 of the first 360, now 95 of them.
+- A low ledge right beside a joint: the one solid counts only a part of its edge, by the rule for low steps, and the several solids all of it. In 540 random ledges of 0.6 to 40 mm on bodies of 2 m, 140 differ by more than a tenth of the edge for this reason ([`ledges_random.py`](../UPD-261/ledges_random.py)). In 7 more the one solid joins the step into a bend of 3 to 8 degrees, which returns next to nothing, and the several solids count no edge: the same in effect. Of the first 360 ledges 150 differed before, now 95.
 - Several thin rings close together, as on [UPD-235's page](../UPD-235/README.md#what-stays).
 
 ## Results to repeat
