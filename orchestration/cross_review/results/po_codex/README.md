@@ -321,6 +321,17 @@ This is the weakness that [UPD-261's page](../../../reviews/UPD-261/README.md#wh
 
 The six ledges that are left are corners that turn by 11 to 26 degrees. There the one solid shares the edge between ledge and corner by a rule of its own. Compared on 54 random rockets with GHOST's exact solution, both ways are equally good ([`corner_ledges_random.py`](../../../reviews/UPD-261/corner_ledges_random.py)): looks within 3 dB for one / two solids 42 / 43, 82 / 83, 86 / 86 and 60 / 60% in VV by the four sectors above, and 35 / 32, 62 / 60, 91 / 91 and 91 / 89% in HH.
 
+[`into_trial.diff`](into_trial.diff) goes on top of it and corrects the corners of solids that go into each other:
+
+| Check | `main` | Both trials |
+|---|---|---|
+| Nose cones of 15 to 60 degrees and boat tails of 20 to 45 degrees that go 0.1 to 40 mm into a tube, 1.8 m long, 3 GHz ([`into_each_other.py`](../../../reviews/UPD-261/into_each_other.py)) | the edge is gone from 0.3 to 0.8 mm on, until the step between the rims is about a tenth of a wavelength high | the whole edge at every depth |
+| Boat tail of 10 degrees and flares of 15 to 45 degrees, the same depths | no edge, as it should be | the same |
+| 60 random rockets with joints of every kind against GHOST's exact solution, 1 and 3 GHz, 43,121 levels ([`rockets_in_solids.py`](../../../reviews/UPD-261/rockets_in_solids.py), seed 1), within 3 dB | 73.6%, drawn as one solid 74.2% | 74.0% |
+| 32 checks of joints and of bodies of several solids in [`po_solver_all.py`](../../../checks/po_solver_all.py) | | none worse |
+
+The eight of these random rockets that differ most from the one solid within 20 dB of the peak all do so at 1 GHz, 14 to 19 dB below the peak, where PO itself has a deep minimum: the one solid is 8 to 38 dB off the exact solution there as well.
+
 ### The third side of a ray tube (R3)
 
 [`third_side.diff`](third_side.diff), measured with [`third_side.py`](scripts/third_side.py) on Codex's finned bodies with all bounces: fifteen at 5 GHz, seven at 10 GHz. Levels more than 3 dB off:

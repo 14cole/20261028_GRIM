@@ -1,0 +1,66 @@
+diff --git a/GRIM_Backend/po/calculation/round_body.py b/GRIM_Backend/po/calculation/round_body.py
+index a4e9205c..6aed3ae4 100644
+--- a/GRIM_Backend/po/calculation/round_body.py
++++ b/GRIM_Backend/po/calculation/round_body.py
+@@ -380,12 +380,24 @@ def _crossing(points, away, other, on, allowed):
+     return None
+ 
+ 
+-def _meeting(line, others, last):
++def _goes_in(own, other, piece, spot):
++    """Whether the way along the other outline goes on from this spot into the solid with the outline ``own``."""
++    ahead = np.concatenate([spot[None], other[piece + 1:]])
++    if other[0, 0] > 0.0:                       # a ring: its outline comes back to where it begins
++        ahead = np.concatenate([ahead, other[1:piece + 1], spot[None]])
++    points = _dotted(ahead, 0.25 * _PLAY)[0]
++    out = np.flatnonzero(~_within(own, points, 0.5 * _SAME))
++    points = points[:out[0] if len(out) else len(points)]
++    return bool(len(points) and _nearest_on(own, points)[1].max() > _SAME)
++
++
++def _meeting(line, others, last, own):
+     """Where the way along ``line`` first meets another outline from outside, or None.
+ 
+     The one numbered ``last`` was left at the start of the line, so it counts once the way has been
+-    clear of it. Returns the piece of the line, the point, the number of the other outline, its piece
+-    and the point there.
++    clear of it. Where the other one only goes on inside of this solid, with the outline ``own``, it is
++    not met. Returns the piece of the line, the point, the number of the other outline, its piece and the
++    point there.
+     """
+     points, piece = _dotted(line, 0.25 * _PLAY)
+     side = np.diff(line, axis=0)[piece]
+@@ -402,7 +414,8 @@ def _meeting(line, others, last):
+         if number == last:
+             # A band farther off the skin than it is thick comes near again, but not as near.
+             farthest = int(np.argmax(away))
+-            play = min(_PLAY, 0.5 * (away[farthest] + away[farthest:].min()))
++            # Faces that lie on each other all the way are never clear of each other.
++            play = max(2e-6, min(_PLAY, 0.5 * (away[farthest] + away[farthest:].min())))
+         # What lies behind has been passed, as where a sleeve begins at a joint.
+         meets = begun & (away < play) & (toward >= -0.5 * away - 1e-6) & (ahead >= -0.1 * away - 1e-6)
+         allowed = np.ones(len(points), bool)
+@@ -411,8 +424,13 @@ def _meeting(line, others, last):
+             meets[:clear[0] if len(clear) else len(meets)] = False
+             allowed = np.maximum.accumulate(away) >= 0.5 * _SAME
+         found = []
+-        if meets.any():
++        while meets.any():
+             first = int(np.argmax(meets))
++            if not _goes_in(own, other, on[first], spots[first]):
++                break
++            passed = np.flatnonzero(~meets[first:])
++            meets[:first + passed[0] if len(passed) else len(meets)] = False
++        if meets.any():
+             # In single precision, two faces on each other are up to some 1e-7 apart.
+             while first + 1 < len(points) and away[first + 1] < away[first] - 2e-6:
+                 first += 1
+@@ -457,7 +475,7 @@ def _joined(lines, least=_ON_THE_BODY):
+     now = max((number for number in lines if lines[number][0][0, 0] == 0.0), key=lambda n: lines[n][0][0, 1])
+     (line, faces), last, points, found = lines[now], None, [lines[now][0][:1]], []
+     for _ in range(4 * len(lines)):
+-        met = _meeting(line, {n: lines[n][0] for n in lines if n != now}, last)
++        met = _meeting(line, {n: lines[n][0] for n in lines if n != now}, last, lines[now][0])
+         if met is None:
+             break
+         piece, spot, other, begin, there = met

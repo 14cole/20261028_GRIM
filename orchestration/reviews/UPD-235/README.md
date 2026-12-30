@@ -40,6 +40,20 @@ My checks had used round bodies that touch, seams, and steps whose skin runs on 
 - Several thin rings close together: 74 to 84% of looks within 3 dB in the worst rockets.
 - With coatings on some of the solids, single rockets are still 10 to 17 dB below the one solid near the nose, as before the update. Most of that is the next point.
 - In **one** solid a low step between two coatings counts as a whole edge. For a 2 mm metal ring on a 377-ohm tube that is 9 to 13 dB too much, and the touching solids are the ones that are nearer to GHOST's exact solution ([`one_ring.py`](one_ring.py)).
+- **The two ends of a ring or sleeve of another coating, drawn as a solid of its own, count as no seam.** That is right for short metal rings on absorber and costs a little on long sleeves. Share of levels within 3 dB of GHOST's exact solution, one ring or sleeve on a 2 m body, 1.5 and 4 GHz ([`rings_by_length.py`](rings_by_length.py)):
+
+  | Length in wavelengths | 0.5 mm thick, 377 ohm: no seam / whole seam | 1.5 mm thick, 100 + 50j ohm: no seam / whole seam |
+  |---|---|---|
+  | Metal ring on a coated tube, up to 0.5 | 64 / 43% | 77 / 81% |
+  | The same, 0.8 to 1.4 | 64 / 60% | 84 / 86% |
+  | The same, 2 to 11 | 56 / 66% | 79 / 83% |
+  | Coated ring on a metal tube, up to 0.5 | 60 / 64% | 69 / 68% |
+  | The same, 0.8 to 1.4 | 69 / 77% | 76 / 75% |
+  | The same, 2 to 11 | 66 / 73% | 78 / 76% |
+  | All 24 cases of a column | 63 / 64% | 77 / 78% |
+
+  Drawn as one solid the same bodies reach 58 and 69%. Neither way is better throughout, so I propose no change. A rule that counts the seam only from about two wavelengths of length on would gain 8 points for such sleeves with the strong absorber and 2 with the weak one.
+- The same for two tubes of different coatings of which one goes into the other by more than about 0.3 mm of 1.8 m: the seam between them isn't counted. With a step of 1 to 3 mm between the tubes, 69 to 73% of the levels are within 3 dB, 75 to 76% if the tubes only touch ([`coated_into.py`](coated_into.py)).
 - **PO alone gets no closer to the exact answer near the nose.** The session set 22 rockets against GHOST's exact solution: 9 dB off on average there, with one solid as well as with several. "Solve the round body with GHOST" brings the nose right.
 
 ## The way there
