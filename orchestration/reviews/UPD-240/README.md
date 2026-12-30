@@ -2,7 +2,7 @@
 
 PO Solver session, commit `c7edff98`, on top of UPD-235. Reviewed on 2026-12-29. It corrects P1, P5, P6, P7 and the sentences of the guide from [Codex's review](../../cross_review/results/po_codex/README.md).
 
-**Result: right.** It goes into `main` together with UPD-212, 216, 232 and 235, on which it builds.
+**Result: right.** In `main` since 2026-12-30, together with UPD-212, 216, 232 and 235, on which it builds.
 
 | | What was wrong | Checked |
 |---|---|---|

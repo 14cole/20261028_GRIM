@@ -2,6 +2,10 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-253 | **Assembly** · A shallow gap that ends in the corner of a flare is found, and a sentence for the guide | [`3a609968`](https://github.com/14cole/20261028_GRIM/commit/3a609968b920ec4de6be9f4780ebbc1c17f09fa5) | 2026-12-30 |
+| UPD-251 | **PO Solver** · The guide says how close the rows of a material file must be, and a test waits for the window | [`1eb16599`](https://github.com/14cole/20261028_GRIM/commit/1eb16599d26c277ee2cf44950a90ac0239988261) | 2026-12-30 |
+| UPD-250 | **PO Solver** · Every block of an Exodus mesh gets a name of its own | [`fb29f1b9`](https://github.com/14cole/20261028_GRIM/commit/fb29f1b915730fa5baf6cf80ca9b4b7ddbc220b3) | 2026-12-30 |
+| UPD-249 | **Plotting** · The coherent mean of a merge refuses files with opposite time signs | [`7e7c86c1`](https://github.com/14cole/20261028_GRIM/commit/7e7c86c115db40f638461c8d19eec6cfdd55859d) | 2026-12-30 |
 | UPD-248 | **Plotting** · Names with dollar signs stand in every plot as they are written | [`38225363`](https://github.com/14cole/20261028_GRIM/commit/38225363e83373b4cc3afeeaa04f4cad925324b3) | 2026-12-30 |
 | UPD-247 | **Assembly** · Five faults: joint files that change places, seams at rounded door corners, a CSV edited by hand, Use in Assembly, a gap before a flare | [`c730a542`](https://github.com/14cole/20261028_GRIM/commit/c730a5420354244a32a498d2ecde0d6b3fe8ad78) | 2026-12-30 |
 | UPD-246 | **Plotting, ISAR** · Exact sweeps with regular holes, joined sweeps with missing samples, time signs | [`31c1a927`](https://github.com/14cole/20261028_GRIM/commit/31c1a92753d6b7bb0477969d2145e8cd74a99fb8) | 2026-12-30 |
@@ -9,6 +13,11 @@
 | UPD-244 | **FREDDY** · FREDDY: two faults and two guide sentences from Codex's second review (F30, F38, F39, F32) | [`724cf765`](https://github.com/14cole/20261028_GRIM/commit/724cf765ab3622f5fca39bb607caa34ce8920b8e) | 2026-12-30 |
 | UPD-243 | **GHOST 2-D** · GHOST: three small points of Codex's second round (guide and test only) | [`f9dc389f`](https://github.com/14cole/20261028_GRIM/commit/f9dc389fbc49026fbf70e79b6b0081c4dd0182ff) | 2026-12-30 |
 | UPD-242 | **GHOST 2-D** · GHOST 2-D: Automatic uses cubic elements for small bodies too | [`030e6faf`](https://github.com/14cole/20261028_GRIM/commit/030e6fafc63c1202700c7709beb0792a4d5927d0) | 2026-12-30 |
+| UPD-240 | **PO Solver** · Four small faults from Codex's review: units in a result, 0 ohm, Use in Assembly, many frequencies | [`4aac7083`](https://github.com/14cole/20261028_GRIM/commit/4aac708378e8605214019d1e5f7a672c808fa711) | 2026-12-30 |
+| UPD-235 | **PO Solver** · The joint between two touching solids is no edge | [`b6c8d4ae`](https://github.com/14cole/20261028_GRIM/commit/b6c8d4ae1b339406791b72403f79483727679017) | 2026-12-30 |
+| UPD-232 | **PO Solver** · "Solve the round body with GHOST" finds a body whose axis lies a little beside the origin | [`96260cee`](https://github.com/14cole/20261028_GRIM/commit/96260ceedfa04488fa7c9241334044b8f90d7354) | 2026-12-30 |
+| UPD-216 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes all of a body that is drawn as several solids | [`55d21441`](https://github.com/14cole/20261028_GRIM/commit/55d2144178b26bca1e847f82381ab77caac91f08) | 2026-12-30 |
+| UPD-212 | **PO Solver** · PO Solver: a rounding much smaller than the wavelength is an edge, however finely it is meshed | [`c10fc28d`](https://github.com/14cole/20261028_GRIM/commit/c10fc28de9200247e8b96c31ed2f35aebad32687) | 2026-12-30 |
 | UPD-241 | **Plotting, ISAR** · The title of Waterfall's vertical cut is no longer cut off | [`fa3bf05b`](https://github.com/14cole/20261028_GRIM/commit/fa3bf05bf0dc9bffe7052b2e4c04532dc821399c) | 2026-12-29 |
 | UPD-239 | **Plotting, ISAR** · Waterfall averages over frequency in one step | [`86a88420`](https://github.com/14cole/20261028_GRIM/commit/86a884201a89e25cbbef3b55376a9099884b41f6) | 2026-12-29 |
 | UPD-238 | **Plotting, ISAR** · The status line says when a sweep was treated as rounded | [`3c0c7271`](https://github.com/14cole/20261028_GRIM/commit/3c0c727187793898c099d55c9109f9219156affa) | 2026-12-29 |

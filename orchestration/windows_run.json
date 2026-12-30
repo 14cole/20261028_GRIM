@@ -2,37 +2,37 @@
  "suite": {
   "include": [
    {
-    "version": "UPD-249,UPD-250,UPD-251,UPD-253,UPD-212,UPD-216,UPD-232,UPD-235,UPD-240,UPD-252",
+    "version": "UPD-252,UPD-254,UPD-255",
     "part": "tests",
     "only": "1/3"
    },
    {
-    "version": "UPD-249,UPD-250,UPD-251,UPD-253,UPD-212,UPD-216,UPD-232,UPD-235,UPD-240,UPD-252",
+    "version": "UPD-252,UPD-254,UPD-255",
     "part": "tests",
     "only": "2/3"
    },
    {
-    "version": "UPD-249,UPD-250,UPD-251,UPD-253,UPD-212,UPD-216,UPD-232,UPD-235,UPD-240,UPD-252",
+    "version": "UPD-252,UPD-254,UPD-255",
     "part": "tests",
     "only": "3/3"
    },
    {
-    "version": "UPD-249,UPD-250,UPD-251,UPD-253,UPD-212,UPD-216,UPD-232,UPD-235,UPD-240,UPD-252",
+    "version": "UPD-252,UPD-254,UPD-255",
     "part": "probes"
    }
   ]
  },
  "ghost": {
   "version": [
-   "UPD-249,UPD-250,UPD-251,UPD-253,UPD-212,UPD-216,UPD-232,UPD-235,UPD-240,UPD-252"
+   "UPD-252,UPD-254,UPD-255"
   ]
  },
  "random": {
   "version": [
-   "UPD-249,UPD-250,UPD-251,UPD-253,UPD-212,UPD-216,UPD-232,UPD-235,UPD-240,UPD-252"
+   "UPD-252,UPD-254,UPD-255"
   ],
   "seed": [
-   6727
+   6728
   ]
  },
  "scripts": []

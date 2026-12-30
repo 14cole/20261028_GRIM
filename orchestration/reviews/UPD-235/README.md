@@ -1,6 +1,6 @@
 # UPD-235, PO Solver: the joint between two touching solids is no edge
 
-Commits 96ae5cdd and 84794b75, corrected by 5adcd264 and 47475c63 (they stand on [UPD-240](../UPD-240/README.md)). Reviewed on 2026-12-29 and 2026-12-30. It goes into `main` together with UPD-212, 216, 232 and 240.
+Commits 96ae5cdd and 84794b75, corrected by 5adcd264 and 47475c63 (they stand on [UPD-240](../UPD-240/README.md)). Reviewed on 2026-12-29 and 2026-12-30. In `main` since 2026-12-30, together with UPD-212, 216, 232 and 240.
 
 **Result: right.** A body of touching solids now reads like the same body drawn as one solid, but for a few rims of very thin or crowded rings. The first version could lose the rear edge of a rocket with a small step there; that is corrected.
 

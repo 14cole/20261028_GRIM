@@ -8,7 +8,7 @@
 | `88f17571` | Thin layers, many fins, ring wings and noses wider than the tube: refused, or the run stopped | my second check, with [a trial](layers_and_fins_trial.py) |
 | `2ef97cb7`, `4392375c` | Fins that are one solid with the tube turned into a disc around the whole body; the smaller points below | the [fifth review](../../cross_review/results/fifth_round/po_solids.md) and [Codex](../../cross_review/results/codex_second_round/README.md) (R11) |
 
-**Result on 2026-12-30: right.** It goes into `main` together with UPD-212, 232, 235 and 240.
+**Result on 2026-12-30: right.** In `main` since that day, together with UPD-212, 232, 235 and 240.
 
 ## The last correction, checked with new bodies
 

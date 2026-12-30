@@ -69,6 +69,6 @@ At 0.36 in and 3 GHz (0.09 wavelengths) the level is 1 to 4 dB lower than with a
 
 **The tab refused meshes with a low step, corrected.** With `031fcb98` the PO Solver tab said "The mesh cannot be used. could not broadcast input array from shape (17,) into shape (1,)" for a rocket of 2 m with a band 1 or 5 mm high, while a run without the window worked; Codex found it, and the checks here had missed it because they called the solver directly. [`low_step_in_tab.py`](low_step_in_tab.py) now asks the tab itself: `main` takes all four heights (0, 1, 5, 20 mm), the version before refused two, and with `84794b75` all four are accepted.
 
-**Result: right with `84794b75`, and goes into `main`** together with UPD-216, whose next correction is awaited, UPD-232 and UPD-235. All tests run on Linux and Windows with both. So far: the PO Solver's tests on Python 3.11 and 3.13, and 663 random actions on its tab on Linux (seed 6745) without an error.
+**Result: right with `84794b75`.** In `main` since 2026-12-30, together with UPD-216, 232, 235 and 240. All tests run on Linux and Windows with both. So far: the PO Solver's tests on Python 3.11 and 3.13, and 663 random actions on its tab on Linux (seed 6745) without an error.
 
 The first version alone, commit d2af2cfd: 117 of 117 files on Linux, and all 2,308 recorded numbers the same as in `main`. [Windows run 52511603858](https://github.com/14cole/20261028_GRIM/actions/runs/52511603858): 103 of 103 test files, 14 of 14 probes, 3,182 random actions (seed 6705) without an error.
