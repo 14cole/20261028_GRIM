@@ -79,11 +79,12 @@ def beveled_fin(chord, span, half, bevel_deg, inner, sweep_front=0., sweep_rear=
     return t
 
 
-def by_currents(first, second, looks, v, h, ghz, per=7):
+def by_currents(first, second, looks, v, h, ghz, per=6, both=True):
     """The double reflection from ``first`` to ``second`` and back the other way, fields (look, VV HH) as GRIM's.
 
     Physical-optics currents on the lit triangles of one body radiate, near field and all, to those of the other, whose physical-optics currents radiate to the radar.
-    So the first reflection spreads as a wave does, and not in straight tubes. Nothing hides the bodies from the radar or from each other but their own backs."""
+    So the first reflection spreads as a wave does, and not in straight tubes. Nothing hides the bodies from the radar or from each other but their own backs.
+    ``both=False`` takes one way only, doubled: the same by reciprocity but for what the ends of the fins do."""
     k = 2 * np.pi * ghz / .299792458
 
     def pieces(t):
@@ -93,28 +94,35 @@ def by_currents(first, second, looks, v, h, ghz, per=7):
         return t.mean(axis=1), n / area[:, None], area
     bodies = [pieces(t) for t in (first, second)]
     out = np.zeros((len(looks), 2), complex)
-    for (here, normal, area), (there, plane, size) in (bodies, bodies[::-1]):
-        lit = np.maximum(normal @ looks.T, 0.) > 0                                                    # (triangle, look)
-        there_lit = plane @ looks.T > 0
+    for (here, normal, area), (there, plane, size) in ((bodies, bodies[::-1]) if both else (bodies,)):
+        lit, there_lit = normal @ looks.T > 0, plane @ looks.T > 0                                    # (triangle, look)
+        # Only faces that a look lights and that see one another count.
         use = lit.any(axis=1)
         here, normal, area, lit = here[use], normal[use], area[use], lit[use]
         use = there_lit.any(axis=1)
         there, plane, size, there_lit = there[use], plane[use], size[use], there_lit[use]
-        phase = np.exp(1j * k * here @ looks.T) * lit * area[:, None]
+        phase = (np.exp(1j * k * here @ looks.T) * lit * area[:, None]).astype(np.complex64)
         back = np.exp(1j * k * there @ looks.T) * there_lit * size[:, None]
-        for number, unit in enumerate((v, h)):
+        currents = []
+        for unit in (v, h):
             magnetic = np.cross(-looks, unit)                                                         # of the incident wave, times the impedance of space
-            current = 2 * np.cross(normal[:, None], magnetic[None]) * phase[:, :, None]                # (triangle, look, 3)
-            for begin in range(0, len(there), 400):
-                some = slice(begin, begin + 400)
-                way = there[some, None] - here[None]
-                far = np.linalg.norm(way, axis=2)
-                way /= far[:, :, None]
-                g = (1j * k + 1 / far) * np.exp(-1j * k * far) / (4 * np.pi * far)
-                g = g * (np.einsum('abi,bi->ab', way, normal) > 0) * (np.einsum('abi,ai->ab', way, plane[some]) < 0)
-                gx, gy, gz = (g * way[:, :, i] for i in range(3))
-                jx, jy, jz = (current[:, :, i] for i in range(3))
-                field = np.stack([gz @ jy - gy @ jz, gx @ jz - gz @ jx, gy @ jx - gx @ jy], axis=2)     # J x R
+            j = 2 * np.cross(normal[:, None], magnetic[None])                                         # (triangle, look, 3)
+            currents.append([j[:, :, i].astype(np.float32) * phase for i in range(3)])
+        for begin in range(0, len(there), 400):
+            some = slice(begin, begin + 400)
+            way = there[some, None] - here[None]
+            far = np.linalg.norm(way, axis=2)
+            way /= far[:, :, None]
+            seen = (np.einsum('abi,bi->ab', way, normal) > 1e-9) & (np.einsum('abi,ai->ab', way, plane[some]) < -1e-9)
+            use = seen.any(axis=0)
+            if not use.any():
+                continue
+            way, far, seen = way[:, use], far[:, use], seen[:, use]
+            g = np.where(seen, (1j * k + 1 / far) * np.exp(-1j * k * far) / (4 * np.pi * far), 0.)
+            gx, gy, gz = ((g * way[:, :, i]).astype(np.complex64) for i in range(3))
+            for number, (unit, j) in enumerate(zip((v, h), currents)):
+                jx, jy, jz = (one[use] for one in j)
+                field = np.stack([gz @ jy - gy @ jz, gx @ jz - gz @ jx, gy @ jx - gx @ jy], axis=2)   # J x R
                 again = 2 * np.cross(plane[some][:, None], field)
                 out[:, number] += np.einsum('ali,li,al->l', again, unit, back[some])
-    return -1j * k / (4 * np.pi) * out
+    return (1 if both else 2) * -1j * k / (4 * np.pi) * out

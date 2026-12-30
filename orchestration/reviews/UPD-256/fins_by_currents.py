@@ -80,7 +80,7 @@ if sys.argv[2] == 'random':
         one = beveled_fin(chord, span, half, bevel, inner, front, rear)
         one[:, :, 2] -= chord / 2
         other = one[:, ::-1][:, :, [1, 0, 2]]
-        looks = looks_of(np.arange(10., 81., 5.), np.arange(-30., 31., 3.))
+        looks = looks_of(np.arange(15., 76., 15.), np.arange(-40., 41., 4.))
         truth, out, single = compared(one, other, looks, ghz, option('per', 6))
         row = [chord / lam, span / lam, bevel, wide / lam]
         for add in (0., single):
@@ -123,5 +123,5 @@ else:
     one = beveled_fin(chord * lam, span * lam, half * lam, bevel, inner * lam, option('front', 0.) * lam, option('rear', 0.) * lam)
     one[:, :, 2] -= chord * lam / 2
     begun = time.time()
-    told(f'{os.path.basename(tree.rstrip("/"))}, fins {chord:g} x {span:g} wavelengths, {2 * half:g} thick, bevel {bevel:g} deg', *compared(one, one[:, ::-1][:, :, [1, 0, 2]], looks_of(np.arange(10., 81., 5.), np.arange(-30., 31., 2.)), ghz, per))
+    told(f'{os.path.basename(tree.rstrip("/"))}, fins {chord:g} x {span:g} wavelengths, {2 * half:g} thick, bevel {bevel:g} deg', *compared(one, one[:, ::-1][:, :, [1, 0, 2]], looks_of(np.arange(15., 76., 15.), np.arange(-40., 41., 2.5)), ghz, per))
     print(f'    {time.time() - begun:.0f} s')
