@@ -228,7 +228,11 @@ def read_exodus(path):
             for side in known[max(size for size in known if size <= count)]:
                 corners = 3 if len(side) in (3, 6) else 4
                 solids.append((index, corners, connect[:, np.array(side) - 1]))
-    names = [name if names.count(name) == 1 else f"{name} ({number})" for name, number in zip(names, ids)]
+    given = names.copy()
+    for index, (name, number) in enumerate(zip(given, ids)):
+        while given.count(name) > 1 or name != given[index] and name in names:
+            name = f"{name} ({number})"
+        names[index] = name
 
     groups = [(index, corners, sides, False) for index, corners, sides in shells]
     groups += [(index, corners, sides, True) for index, corners, sides in solids]
