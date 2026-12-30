@@ -99,6 +99,7 @@ def groove(outer, inner, half, frequency, pol, looks, eps, basis=10, modes=3000,
     m = np.arange(0 if hard else 1, modes+1)
     order = m*np.pi/(2*half)
     v = np.where(m == 0, .5, order)
+    v = np.where(abs(v-np.round(v)) < 1e-6, np.round(v)+1e-6, v)      # a whole order divides by zero below
     shrink = (inner/outer)**(2*v)
     (p, dp), (q, dq) = power_series(v+1, inside*outer), power_series(1-v, inside*outer)
     (p0, dp0), (q0, dq0) = power_series(v+1, inside*inner), power_series(1-v, inside*inner)
@@ -146,20 +147,22 @@ class SmallBodies(unittest.TestCase):
                     self.assertLess(errors[1], limit)
 
     def test_groove_in_a_cylinder_against_its_series(self):
-        outer, depth, half, frequency, sides = .05, .01, .0203, 3., 240
+        outer, depth, frequency, sides = .05, .01, 3., 240
         looks, up = np.arange(-90, 91, 30), np.pi/2
-        skin = arc(outer, up-half, up+half-2*np.pi, sides)
-        mouth, floor = arc(outer, up+half, up-half, 4), arc(outer-depth, up+half, up-half, 4)
-        mouth[[0, -1]] = skin[[-1, 0]]
-        walls = [skin[-1], *floor, skin[0]]
-        plain, _ = fields(snapshot(('2 0 0 0 0', [*skin, *mouth[1:]])), frequency, looks+90)
-        for eps, body in ((1., snapshot(('2 0 0 0 0', [*skin, *walls[1:]]))),
-                          (FILL, snapshot(('2 0 0 0 0', skin), ('3 0 0 1 0', mouth), ('4 0 0 1 0', walls)))):
-            with self.subTest(eps):
-                exact = np.array([groove(outer, outer-depth, half, frequency, pol, looks, eps) for pol in ('HH', 'VV')])
-                errors = off(fields(body, frequency, looks+90)[0]-plain, exact)
-                self.assertLess(errors[0], 5e-3)        # HH is 55 dB below the cylinder
-                self.assertLess(errors[1], 2e-3)
+        # 2 mm and, at 9 degrees, 8 mm wide. There the orders of the fields in the groove are whole numbers.
+        for half, pieces in ((.0203, 4), (np.pi/40, 8)):
+            skin = arc(outer, up-half, up+half-2*np.pi, sides)
+            mouth, floor = arc(outer, up+half, up-half, pieces), arc(outer-depth, up+half, up-half, pieces)
+            mouth[[0, -1]] = skin[[-1, 0]]
+            walls = [skin[-1], *floor, skin[0]]
+            plain, _ = fields(snapshot(('2 0 0 0 0', [*skin, *mouth[1:]])), frequency, looks+90)
+            for eps, body in ((1., snapshot(('2 0 0 0 0', [*skin, *walls[1:]]))),
+                              (FILL, snapshot(('2 0 0 0 0', skin), ('3 0 0 1 0', mouth), ('4 0 0 1 0', walls)))):
+                with self.subTest(half=half, eps=eps):
+                    exact = np.array([groove(outer, outer-depth, half, frequency, pol, looks, eps) for pol in ('HH', 'VV')])
+                    errors = off(fields(body, frequency, looks+90)[0]-plain, exact)
+                    self.assertLess(errors[0], 5e-3)        # HH of the narrow one is 55 dB below the cylinder
+                    self.assertLess(errors[1], 2e-3)
 
     def test_sheet_that_ends_on_a_dielectric(self):
         # GHOST's example of a card between two blocks. Linear elements were off by 0.04 % in VV, and
