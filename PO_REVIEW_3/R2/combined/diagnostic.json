@@ -1,0 +1,30 @@
+{
+  "notices": [
+    {
+      "accepted": false,
+      "file": "box_6",
+      "limit": 5,
+      "retained": [
+        "box_1",
+        "box_2",
+        "box_3",
+        "box_4",
+        "box_5"
+      ]
+    },
+    {
+      "accepted": false,
+      "file": "box_6",
+      "limit": 5,
+      "retained": [
+        "box_1",
+        "box_2",
+        "box_3",
+        "box_4",
+        "box_5"
+      ]
+    }
+  ],
+  "wall_s": 30.45955950499956,
+  "peak_MiB": 340.78125
+}
