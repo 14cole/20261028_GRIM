@@ -18,7 +18,7 @@ def compare(f):
     costs=[]
     by={}
     pitches=[21,15] if f==10 else [21,15,11]
-    for eq,cuts in [('EFIE',pitches),('CFIE',pitches[1:] if f==3 else [])]:
+    for eq,cuts in [('EFIE',pitches),('CFIE',pitches[1:] if f in (3,5) else [])]:
         for step in cuts:
             key=f'{eq}_{step}'
             name=('cf_' if eq=='CFIE' else '')+f'{step}_{f}.npz'
@@ -38,7 +38,7 @@ def compare(f):
                     peak_MiB=float(z['peak_MiB']),disk_backed=bool(z.get('disk_backed',False))))
     ref=by[f'EFIE_{pitches[-1]}']
     prior=by[f'EFIE_{pitches[-2]}']
-    screen_keys=['EFIE_15','EFIE_11','CFIE_15','CFIE_11'] if f==3 else list(by)
+    screen_keys=['EFIE_15','EFIE_11','CFIE_15','CFIE_11'] if f in (3,5) else list(by)
     screen_values=np.array([by[key] for key in screen_keys])
     spread=np.ptp(screen_values,axis=0)
     df['reference_dBsm']=ref.ravel()
@@ -81,7 +81,7 @@ def compare(f):
         bot.plot(az,delta[k],color='#b44a21',lw=1.4,label='PO − finest EFIE')
         keep=spread[k]<=.5
         bot.scatter(az[keep],delta[k][keep],color='#002c57',s=20,zorder=5,
-                    label=('Both equations' if f==3 else 'EFIE only')+' ≤0.5 dB range')
+                    label=('Both equations' if f in (3,5) else 'EFIE only')+' ≤0.5 dB range')
         bot.axhspan(-3,3,color='#d7eae4',zorder=-1)
         for ax in [top,bot]:
             ax.grid(alpha=.22)
@@ -90,8 +90,9 @@ def compare(f):
             top.set_ylabel('RCS (dBsm)')
             bot.set_ylabel('Difference (dB)')
         if i:bot.set_xlabel('Azimuth (degrees)')
-    axes[0,0].legend(ncol=3,fontsize=8)
-    axes[1,0].legend(ncol=2,fontsize=8)
+    top_h,top_l=axes[0,0].get_legend_handles_labels()
+    bot_h,bot_l=axes[1,0].get_legend_handles_labels()
+    fig.legend(top_h+bot_h,top_l+bot_l,ncol=4,fontsize=9,loc='outside upper center',frameon=False)
     fig.savefig(HERE/f'cuts_{f}.png',dpi=125)
     plt.close(fig)
 

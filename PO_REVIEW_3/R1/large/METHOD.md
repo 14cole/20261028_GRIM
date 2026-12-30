@@ -1,6 +1,6 @@
 # Full-size PEC reference · Geometry, equations and memory
 
-The [Round 2 experiment](../../../PO_REVIEW_2/R4/README.md) used three full-wave grids. Even its last two 3 GHz levels differed by 3.60 dB at the median. Here we preserve the same faceted geometry, antenna directions, PO results and Radar Cross Section normalization. We rebuild the full-wave mesh, store the [packed matrix](VALIDATION.md) and use a second equation at 3 GHz. Codex built the reference solver outside GRIM. No measurement is available for this vehicle.
+The [Round 2 experiment](../../../PO_REVIEW_2/R4/README.md) used three full-wave grids. Even its last two 3 GHz levels differed by 3.60 dB at the median. Here we preserve the same faceted geometry, antenna directions, PO results and Radar Cross Section normalization. We rebuild the full-wave mesh, store the [packed matrix](VALIDATION.md) and use a second equation at 3 and 5 GHz. Codex built the reference solver outside GRIM. No measurement is available for this vehicle.
 
 ## Geometry and levels
 
@@ -18,7 +18,7 @@ The electric-field integral equation (EFIE) and equal-weight combined-field inte
 
 Use 10 log₁₀(4π|F|²) in dBsm. At each frequency take the finest available EFIE as comparator. Positive signed difference means PO predicts more. Depth is below the peak of that EFIE cut over azimuth for the same elevation and polarization. Keep all weak samples. The plots show PO and all numerical levels, then PO minus EFIE over all azimuths. Dots use the indicated numerical screen.
 
-At 3 GHz the main screen tests the range over the last two meshes and both equations, just as in [R1](../README.md). Also report all meshes. At 5 and 10 GHz the range covers all available EFIE meshes only. A small range at the higher frequencies is insufficient for the two-equation screen. A difference over 3 dB is counted strictly. The additional column `outside_all_3` requires the PO level to lie over 3 dB outside the entire screened range, including its nearest endpoint. `inside_all_3` means within 3 dB of every included calculation. Shared errors can survive either test. No screen is a confidence interval.
+At 3 and 5 GHz the main screen tests the range over the last two meshes and both equations, just as in [R1](../README.md). Also report all meshes. At 10 GHz the range covers all available EFIE meshes only. A small range at 10 GHz is insufficient for the two-equation screen. A difference over 3 dB is counted strictly. The additional column `outside_all_3` requires the PO level to lie over 3 dB outside the entire screened range, including its nearest endpoint. `inside_all_3` means within 3 dB of every included calculation. Shared errors can survive either test. No screen is a confidence interval.
 
 ## Memory limit of this implementation
 
