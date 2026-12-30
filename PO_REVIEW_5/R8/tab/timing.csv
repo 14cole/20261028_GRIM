@@ -1,0 +1,3 @@
+method,triangles,cpu_s,wall_s,peak_MiB,warnings
+po,4704,12.553864942,12.55885572599982,142.25,"['The body is only 0.86 wavelengths long at 3 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']"
+option,4704,17.066500609000002,17.092127742998855,186.078125,"['The body is only 0.86 wavelengths long at 3 GHz. The estimate suits bodies of many wavelengths, and can be far off here.']"

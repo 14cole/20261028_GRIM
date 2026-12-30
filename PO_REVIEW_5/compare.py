@@ -21,9 +21,9 @@ def source(key,f,n=4,suffix=''):
     with np.load(HERE/'R1'/f'ref_{key}_{n}_{f}{suffix}.npz') as w:
         return {k:w[k] for k in w.files}
 
-def reference(key,f):
+def reference(key,f,loader=source):
     a,e,p=np.meshgrid(AZ,EL,['VV','HH'],indexing='ij')
-    r=db(np.concatenate([source(key,f,n,v)['amp'] for n,v in [(4,''),(3,''),(3,'_flip')]]))
+    r=db(np.concatenate([loader(key,f,n,v)['amp'] for n,v in [(4,''),(3,''),(3,'_flip')]]))
     assert r.shape==(6,len(AZ),len(EL),2)
     depth=r[0].max(axis=0)-r[0]
     span=np.ptp(r,axis=0)
