@@ -1874,7 +1874,7 @@ class EstimateFile(shared.BuildFiles):
                          r"too coarse for 12 GHz.*good to about 4\.\d GHz")
         for changed, text in ((dict(units=""), "units"), (dict(frequencies_ghz=[]), "frequencies"),
                               (dict(frequencies_ghz=[3.0, 2.0]), "low to high"),
-                              (dict(azimuths_deg=[]), "AZIMUTHS")):
+                              (dict(azimuths_deg=[]), "Azimuths")):
             with self.subTest(changed), self.assertRaisesRegex(ValueError, text):
                 self.estimate("refused.grim", **changed)
         self.assertFalse((self.dir / "refused.grim").exists())
