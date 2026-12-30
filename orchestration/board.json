@@ -3917,6 +3917,19 @@
         "aa334fcaba88cbb1bf920aefc1b2d6f385d14385",
         "0d8c82042370d2dd04815b8040811fb09d57171b"
       ]
+    },
+    {
+      "id": "UPD-265",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "PO Solver: the corner between solids that go into each other, or meet on a slant, counts whole",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "153e3a44f76f37cbc9c5ed317077da4fc6289f6e",
+      "state": "In review",
+      "next": "Orchestrator: checks together with UPD-263",
+      "comment": 8228925921,
+      "base": "7f17623d0c87b5fad0a2fa131c3a21431c7afcc0",
+      "alone": true
     }
   ],
   "waiting": [],
@@ -4469,7 +4482,8 @@
     8218297346,
     8218331683,
     8227157308,
-    8228176139
+    8228176139,
+    8228925921
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

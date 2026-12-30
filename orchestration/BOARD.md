@@ -49,6 +49,7 @@ Last updated 2026-12-30 16:59 UTC.
 |---|---|---|---|---|
 | UPD-263 | **PO Solver** · PO Solver: flares, flat corners, thin parts and close joints between touching solids count the edges of one solid | [`1790bfb6`](https://github.com/14cole/20261028_GRIM/commit/1790bfb6232d10ba067d3589481c34472f7ba47c) | In review | Review on the commit itself since 15:37 UTC, so far right in every check but one small one; complete runs on Linux and Windows are going. |
 | UPD-264 | **GHOST 2-D** · GHOST round bodies: a fastener in a flat skin, any arrangement of coatings, and two solver corrections | [`9d512856`](https://github.com/14cole/20261028_GRIM/commit/9d512856a09a610032e35b91fb137cc56f1f2354) | In review | Checks |
+| UPD-265 | **PO Solver** · PO Solver: the corner between solids that go into each other, or meet on a slant, counts whole | [`153e3a44`](https://github.com/14cole/20261028_GRIM/commit/153e3a44f76f37cbc9c5ed317077da4fc6289f6e) | In review | Orchestrator: checks together with UPD-263 |
 
 ## Skeptical review of `main`
 
