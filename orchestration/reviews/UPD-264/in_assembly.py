@@ -64,11 +64,14 @@ if bolt:
         assert np.array_equal(grid.azimuths, bare.azimuths) and np.array_equal(grid.elevations, bare.elevations)
         alone = np.asarray(grid.rcs) - np.asarray(bare.rcs); vv = [str(x) for x in grid.polarizations].index('VV')
         exact = {f: 20 * np.log10(np.abs(half_sphere(RADIUS_264, [], f, np.array([0.]))[0][0])) + 10 * np.log10(4 * np.pi) for f in GHZ_264}
-        look = {(round(float(a)), round(float(e))): (i, j) for i, a in enumerate(grid.azimuths) for j, e in enumerate(grid.elevations)}
-        if (0, 30) in look:                                      # the first copy's way out of the skin; the second is on the other side
-            for i, f in enumerate(GHZ_264):
-                at_it = 20 * np.log10(np.abs(alone[look[0, 30]][i, vv])); say(abs(at_it - exact[f]) < .05, f'straight at a copy {at_it:.2f} dBsm at {f:g} GHz, exact {exact[f]:.2f}')
-        else: print('    no look straight at a copy:', sorted(look)[:6])
+        # The first copy sits at +x, its way out of the skin 30 degrees above the waterline; the second is hidden from azimuth 0.
+        way = np.array([float(x) for x in lines[1].split(',')])[[0, 2]]; tilt = np.degrees(np.arctan2(way[1], way[0])); at = int(np.argmin(np.abs(grid.azimuths)))
+        for pol, number in (('VV', 0), ('HH', 1)):
+            for j, e in enumerate(grid.elevations):
+                for i, f in enumerate(GHZ_264):
+                    right = 20 * np.log10(np.abs(half_sphere(RADIUS_264, [], f, np.array([abs(tilt - e)]))[number][0])) + 10 * np.log10(4 * np.pi)
+                    got = 20 * np.log10(np.abs(alone[at, j, i, [str(x) for x in grid.polarizations].index(pol)]))
+                    say(abs(got - right) < .05, f'{pol} at azimuth 0, elevation {e:g}, {f:g} GHz: {got:.2f} dBsm, exact for {abs(tilt - e):.1f} degrees from its axis {right:.2f}')
         print('    exact straight on, dBsm:', {f: round(float(v), 2) for f, v in exact.items()}, '| the bolts alone, strongest VV:',
               {float(f): round(float(20 * np.log10(np.abs(alone[:, :, i, vv]).max())), 2) for i, f in enumerate(grid.frequencies)}, 'over', alone.shape)
 p.on_dialog['SolidDialog'] = kept_264 if kept_264 else p.on_dialog.pop('SolidDialog')

@@ -1,7 +1,8 @@
-"""small_fasteners.py CHECKOUT [GHZ=3,10] [only=NAME;NAME] [single]
+"""small_fasteners.py CHECKOUT [GHZ=3,10] [only=NAME;NAME] [single] [N=-40] [fine]
 
 Fasteners as one treats them so that they return little: narrow gaps, shallow dimples, bond lines, a coating that goes on over them.
 Which ones does "Fastener in a flat skin" solve, at which level, and which ones does it refuse and with which words? Dimensions in inches.
+N=-40 draws every line with 40 panels per wavelength (0, the usual one, means 20, and 10 on the added skin). fine: much smaller panels at the fastener's own corners.
 A shallow dimple and a head that stands out a little have an answer of their own to first order in the depth (Rice's solution for a metal
 surface that is nearly flat): F = k^2 h R^2 2 J1(q)/q times 1 + sin^2 in VV and cos^2 in HH, q = 2 k R sin, angles from the axis.
 """
@@ -51,12 +52,17 @@ def first_order(height, ghz, looks):
 
 
 def main():
+    from ghost_backend.bor import fastener
     from ghost_backend.bor.fastener import solve_fastener_rcs_bor
+    if 'fine' in sys.argv:
+        fastener.OWN_CORNER, fastener.OWN_CORNER_LIMIT, fastener.OWN_GROWTH = .03, .006, 1.25
+    print(' '.join(sys.argv[2:]))
     looks = [0., 20., 40., 60., 75., 85.]
     print('                                                        looks from the axis, degrees     ' + ''.join('%7.0f' % a for a in looks))
     for ghz in map(float, opt.get('GHZ', '3,10').split(',')):
         for name, (parts, media) in CASES.items():
             if 'only' in opt and name not in opt['only'].split(';'): continue
+            parts = [(' '.join([line.split()[0], opt.get('N', '0'), *line.split()[2:]]), *rest) for line, *rest in parts]
             start = time.time()
             try:
                 out = solve_fastener_rcs_bor(snapshot(parts, dielectrics=media), [ghz], looks, geometry_units='inches', mesh_certification='single' not in sys.argv)
