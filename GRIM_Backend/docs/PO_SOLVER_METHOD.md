@@ -78,15 +78,23 @@ What counts as such a rounding:
 - It bends outward, by more than 12 degrees in all, and counts in full from 24 degrees on. A fillet at the root
   of a fin has no edge. Less is what the uneven triangles of a mesh do.
 - It does not cross the border of a coating. Under one, it gets the edge of the coated skin.
-- A bend of more than 70 degrees, as at a square-cut end, stays an edge of its own.
+- A bend of more than 70 degrees, as at a square-cut end, stays an edge of its own, but for low steps.
+
+A step, a rib or a gap much lower than the wavelength is no edge, whether its corners are drawn sharp or
+round: behind it the skin goes on as before. So an inward bend takes its angle from the outward ones within
+0.1 wavelengths of it along the skin, from each in proportion to its own. This counts where the skin bends
+back by more than 12 degrees in all, in full from 24 degrees on, and runs along the edge there, as the body
+at the root of a swept fin does not. Such a step hides no edge either: the ray to the radar starts as much
+higher as the steps are that make up a length of a wavelength or more.
 
 Beside a rounding, the direction of a wall is that of the way along it, from the last bend of the rounding to
 where the joined skin ends. A single triangle there can lean from the wall by several degrees.
 Pieces of edge that lie within about 1/24 wavelength and have nearly the same faces are taken as one. Those that
 reach a wall are kept apart from those that end within the rounding: the mean of both would lean from the wall
 by a few tenths of a degree, and a look along the wall would miss the edge.
-Whether another part hides the edge, a ray tells as for a drawn one. It starts above what the triangles beside
-the edge bulge, or irregular ones would hide a rim from a look along the body.
+Whether another part hides the edge, a ray tells as for a drawn one. It starts above all of the skin that the
+edge joins, and above what the triangles beside it bulge, or irregular ones would hide a rim from a look along
+the body.
 
 Average level less that of GHOST's 2-D solver, for the half-round front of a long fin 12 in deep, bare metal,
 0 to 60 degrees off its plane, with the field along the edge (HH), and share of looks within 3 dB. The rounding
@@ -101,7 +109,15 @@ has 3 to 48 steps:
 | 0.3 | -0.2 to -0.1 dB, 100% | -0.3 to +0.2 dB, 100% |
 
 With the field across the edge (VV) the wave that runs over the fin to its rear and back matters more, and
-the rule does not help: the average is -3.5 to +4.0 dB off, and -1.6 to +2.5 dB without it.
+the rule does not help: the average is -3.5 to +4.0 dB off, and -1.6 to +2.5 dB without it. A bar or a strip
+that is small in both directions, with all of its sides rounded, reads in VV as if it was drawn sharp, which is
+too high: a bar of 0.15 by 0.10 wavelengths by 6 dB instead of 1 without the rule, a strip of 0.3 by 0.03 by up
+to 14 dB instead of 2. Exactly in the plane of a wing, VV depends on the mesh, by 11 dB on average between two
+meshes of one wing. From 1 degree off the plane on it does not.
+
+If the coated block of a front ends where the rounding does, the creases there are the border of the coating and
+no edges. HH is then 10 to 18 dB too low for 300 ohm on a metal plate at 3 GHz. If the block goes on for a tenth
+of a wavelength past the rounding, HH is within 1.1 dB in any number of steps.
 
 The same for a fillet on the rear rim of a body 96 in long and 8 in wide, against `solve_monostatic_rcs_bor`,
 0 to 3 degrees from the nose, PO alone, HH / VV:
@@ -281,7 +297,8 @@ turned outward by its volume. A build does the same with its surface mesh (`outs
 one. Where a sheet is drawn with both of its sides, each returns, and its rim is the
 edge of a half plane. A strip narrower than 1e-4 of the body size takes the normal of
 the skin along its long side: CAD programs write triangles with next to no height, whose
-own normal is rounding noise, and a rounding that small is a sharp edge. The mesh is
+own normal is rounding noise, and a rounding that small is a sharp edge. In a row of strips
+the two triangles of each are taken together or not at all. The mesh is
 called too coarse where the turn goes on from facet to facet by up to 50 degrees and
 their distance from the circle through them reaches 1/16 wavelength on 5% of the skin;
 facets that the body really has cannot be told apart from that.
@@ -369,10 +386,18 @@ F = F_estimate(whole mesh) - F_estimate(round body) + F_BoR(round body)
 tried as its axis. 29 cuts along the axis, at odd angles so that some pass between the fins, each give
 an outline from one end of the axis to the other. The one whose surface shows the most in the mesh is
 taken: a corner within 0.001 of the body size of it is on the body, and at least 60% of its surface must
-be there. Fins hide only their feet. On the finned rocket below, the outline was within 0.03 in of the
-one that the mesh was made from, on a length of 119 in.
+be there. Fins hide only their feet. If other round solids lie outside that outline on the same axis, the
+body is all of them together, as most of the cuts show them. The way along the outline of the topmost one
+goes over to the next one where it meets it from outside, within 0.002 of the body size, and so on to the
+axis. A layer that sticks out by 0.00025 of the body size or more is in the outline, a thinner one stays
+with the estimate. So does a ring that touches none of the others, such as a ring wing on struts, unless it
+goes along more than half of the body or past its ends. Then, or if one of the solids is not inside the
+outline, there is no such body, and the user is told so. The estimate counts the joint of two solids as an
+edge, though there is none in the body. So for several solids the round body is estimated with their own
+triangles and the same points for the rays, and that edge cancels as well. On the finned rocket below, the
+outline was within 0.03 in of the one that the mesh was made from, on a length of 119 in.
 
-The estimate of the round body is that of a mesh of this outline with as many flat sides around as the
+The estimate of a round body of one solid is that of a mesh of this outline with as many flat sides around as the
 whole mesh has, with the same coatings and bounces, so that what both leave out or get wrong on the
 body cancels. `solve_monostatic_rcs_bor` solves the outline, without the points that lie within 0.001
 wavelength of the line past them, with 12 elements per wavelength. Against 20, the average level within

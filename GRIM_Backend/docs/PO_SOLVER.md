@@ -119,7 +119,8 @@ It counts what the metal skin reflects, what bounces between its surfaces, such 
 and fuselage, which parts of the body hide others, and sharp edges. An edge is where the
 skin turns by more than 30 degrees, or by more than 10 where it does not go on turning
 beside it. A rounding much smaller than the wavelength is an edge too, such as the front of a
-thin fin or a small fillet, however finely it is meshed.
+thin fin or a small fillet, however finely it is meshed. A step, rib or gap lower than about a tenth of
+the wavelength is none, whether its corners are drawn sharp or round.
 Every bounce is followed until the ray leaves the body (see [Bounces](#bounces)).
 
 These are left out, so the real return is higher where they matter:
@@ -147,6 +148,12 @@ round body with GHOST** each does its part, in one run:
 
 It can be checked when most of the skin lies around one straight axis, in any direction. Materials
 must go all the way around the body, such as a coated nose on a metal tube. Fins can have any.
+
+The body can be made of several solids, as in a CAD assembly: a nose whose shoulder sits in the bored
+tube, or a tube between two caps. They must touch, or lie within 0.2% of the body's length of each other,
+about 0.25 in on 10 ft. If they lie farther apart, the box cannot be checked, and its tooltip says how long
+the longest of them is. A sleeve or a layer around the tube is part of the body, and a ring wing on struts
+stays with PO, as fins do.
 
 This is how far the average level of a rocket with four fins, 119 in long and of bare metal, was off
 from a full-wave solution that is not part of GRIM, VV / HH, over elevations from 0 to 30 degrees:

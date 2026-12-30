@@ -68,10 +68,111 @@ class Finding(unittest.TestCase):
                 np.testing.assert_allclose(line[-1], (0.0, -0.2), atol=2e-4)
                 self.assertGreater(body.shown, 0.98)
 
+    def test_several_solids_are_one_body(self):
+        """As a CAD assembly draws them: the outline goes around them all, or they are refused."""
+        line = OUTLINE.tolist()
+        nose, tube = [*line[:13], [0.0, 0.15]], [[0.0, 0.15], *line[12:]]
+        shoulder = [*line[:13], [0.045, 0.15], [0.045, 0.1], [0.0, 0.1]]
+        bored = lambda play: [[0.0, 0.1 - play], [0.045 + play, 0.1 - play], [0.045 + play, 0.15], *line[12:]]
+        hollow = [[0.05, 0.15], [0.05, -0.15], [0.045, -0.15], [0.045, 0.15], [0.05, 0.15]]
+        tail = [[0.0, -0.1], [0.045, -0.1], [0.045, -0.15], [0.05, -0.15], [0.05, -0.2], [0.0, -0.2]]
+        moved = lambda mesh, up: mesh + [0.0, 0.0, up]
+        one = find_round_body(round_mesh(OUTLINE, 48))
+        self.assertEqual(len(one.drawn), 0)
+        for name, parts in (
+                ("flat faces with other triangles", [round_mesh(nose, 48), round_mesh(tube, 40)]),
+                ("shoulder", [round_mesh(shoulder, 48), round_mesh(bored(0.0), 40)]),
+                ("shoulder with play", [round_mesh(shoulder, 48), round_mesh(bored(2e-4), 40)]),
+                ("pushed in", [moved(round_mesh(nose, 48), -5e-4), round_mesh(tube, 40)]),
+                # The same triangles around the joint, so the solids have corners in common there.
+                ("flat faces with the same triangles", [round_mesh(nose, 48), round_mesh(tube, 48)]),
+                ("shoulder with the same triangles", [round_mesh(shoulder, 48), round_mesh(bored(0.0), 48)]),
+                ("hollow with the same triangles", [
+                    round_mesh(shoulder, 48), round_mesh(hollow, 48), round_mesh(tail, 48)]),
+                ("three, one of them open", [round_mesh(shoulder, 48), round_mesh(hollow, 40), round_mesh(tail, 48)])):
+            for more in ([], [fins()]):
+                with self.subTest(name, fins=bool(more)):
+                    body = find_round_body(np.concatenate(parts + more))
+                    self.assertGreater(body.shown, 0.98)
+                    np.testing.assert_allclose(body.outline[[0, -1]], [[0.0, 0.3], [0.0, -0.2]], atol=6e-4)
+                    away, _ = round_body._nearest_piece(OUTLINE / 0.5, round_body._dotted(body.outline / 0.5, 0.01)[0])
+                    self.assertLess(away.max(), 2e-3)
+                    # What the estimate says for the body is what it says for these solids.
+                    np.testing.assert_array_equal(body.drawn, np.arange(sum(map(len, parts))))
+        # The mesh reader drops the triangles that two solids have in common, here the ends of the shoulder.
+        read = MeshShape(np.concatenate([round_mesh(shoulder, 48), round_mesh(bored(0.0), 48)])).triangles
+        body = find_round_body(read)
+        self.assertGreater(body.shown, 0.98)
+        away, _ = round_body._nearest_piece(OUTLINE / 0.5, round_body._dotted(body.outline / 0.5, 0.01)[0])
+        self.assertLess(away.max(), 2e-3)
+        self.assertLess(np.linalg.norm(np.diff(body.outline, axis=0), axis=1).sum(), 1.01 * np.linalg.norm(
+            np.diff(OUTLINE, axis=0), axis=1).sum())
+        whole = round_mesh(OUTLINE, 48)
+        for name, parts, longest, whole in (
+                # The open skin of a nose and tube is no solid, and the plug at the rear not the body.
+                ("open skin", [whole[whole[..., 2].mean(axis=1) > -0.1999], round_mesh(
+                    [[0.0, -0.1], [0.045, -0.1], [0.045, -0.2], [0.0, -0.2]], 40)], 0.1, 0.5),
+                ("apart", [moved(round_mesh(nose, 48), 0.05), round_mesh(tube, 40)], 0.35, 0.55),
+                ("plug in a pipe", [round_mesh([*line[:-1], [0.04, -0.2], [0.04, 0.0], [0.0, 0.0]], 48), round_mesh(
+                    [[0.0, -0.05], [0.02, -0.05], [0.02, -0.15], [0.0, -0.15]], 48)], 0.5, 0.5)):
+            with self.subTest(name), self.assertRaisesRegex(round_body.PartsApart, "lie apart") as refused:
+                find_round_body(np.concatenate(parts))
+            self.assertAlmostEqual(refused.exception.longest, longest, delta=1e-3)
+            self.assertAlmostEqual(refused.exception.whole, whole, delta=1e-3)
+        # The wall around a closed hollow space is one solid with one outline.
+        hole = 0.5 * round_mesh(OUTLINE, 48)[:, ::-1]
+        np.testing.assert_array_equal(
+            find_round_body(np.concatenate([round_mesh(OUTLINE, 48), hole])).outline, one.outline)
+
+    def test_layers_steps_and_rings(self):
+        """Thin layers and small steps are in the outline, a ring wing on its struts is not."""
+        line = OUTLINE.tolist()
+        nose, tube = line[:13], round_mesh([[0.0, 0.15], *line[12:]], 40)
+        ring = lambda inner, outer, low, high: round_mesh(
+            [[outer, high], [outer, low], [inner, low], [inner, high], [outer, high]], 48)
+        raised = lambda outer, low, high: [
+            *nose, [0.05, high], [outer, high], [outer, low], [0.05, low], [0.05, -0.2], [0.0, -0.2]]
+        wider = [[0.0504 / 0.05 * radius, height] for radius, height in nose]
+        whole = round_mesh(OUTLINE, 48)
+        row = np.concatenate([fins() @ Rotation.from_euler("z", turn, degrees=True).as_matrix().T
+                              for turn in (0.0, 30.0, 60.0)])
+        # Three solids with the same triangles at the joints, and a sleeve over one of these, lying along x.
+        # The triangles of the tube go from end to end, and the sleeve covers one of them.
+        middle = [[0.0, 0.15], [0.05, 0.15], [0.05, 0.0], [0.045, 0.0], [0.045, -0.05], [0.0, -0.05]]
+        rear = [[0.0, -0.05], [0.045, -0.05], [0.045, 0.0], [0.05, 0.0], [0.05, -0.2], [0.0, -0.2]]
+        joined = np.concatenate([
+            round_mesh([*nose, [0.0, 0.15]], 48), round_mesh(middle, 48), round_mesh(rear, 48),
+            ring(0.05, 0.052, -0.05, 0.05)]) @ Rotation.from_euler("y", 90.0, degrees=True).as_matrix().T
+        joined = MeshShape(joined.astype(np.float32).astype(float)).triangles
+        for name, solids, more, outline in (
+                ("layer of 0.05% of the length", [whole, ring(0.05, 0.05025, -0.1, 0.1)], [],
+                 raised(0.05025, -0.1, 0.1)),
+                ("layer of 0.1% of the length", [whole, ring(0.05, 0.0505, -0.1, 0.1)], [],
+                 raised(0.0505, -0.1, 0.1)),
+                ("fin can", [whole, ring(0.05, 0.0506, -0.2, -0.1)], [fins()],
+                 [*nose, [0.05, -0.1], [0.0506, -0.1], [0.0506, -0.2], [0.0, -0.2]]),
+                ("nose wider than the tube", [round_mesh([*wider, [0.0, 0.15]], 48), tube], [], [*wider, *line[12:]]),
+                ("sleeve over a joint", [joined], [], raised(0.052, -0.05, 0.05)),
+                ("two rows of twelve fins", [whole], [row, row + [0.0, 0.0, 0.2]], line),
+                ("ring wing", [whole], [fins(), ring(0.095, 0.098, -0.19, -0.13)], line)):
+            with self.subTest(name):
+                body = find_round_body(np.concatenate(solids + more))
+                self.assertGreater(body.shown, 0.98)
+                found, right = body.outline / 0.5, np.array(outline) / 0.5
+                for one, other in ((found, right), (right, found)):
+                    away, _ = round_body._nearest_piece(one, round_body._dotted(other, 0.01)[0])
+                    self.assertLess(away.max(), 3e-4)
+                # It never turns back, which GHOST refuses.
+                side = np.diff(found, axis=0) / np.linalg.norm(np.diff(found, axis=0), axis=1)[:, None]
+                self.assertGreater(np.einsum("ij,ij->i", side[1:], side[:-1]).min(), -0.99)
+                drawn = 0 if len(solids) == 1 and name != "sleeve over a joint" else sum(map(len, solids))
+                np.testing.assert_array_equal(body.drawn, np.arange(drawn))
+
     def test_other_shapes_have_none(self):
         rng = np.random.default_rng(3)
         ribbon = round_mesh(OUTLINE, 48) * [1.6, 1.0, 1.0]
         for name, triangles in (("box", box()), ("flat", ribbon), ("one triangle", box()[:1]),
+                                ("disk", round_mesh([[0.0, 0.0], [0.05, 0.0], [0.0, 0.0]], 48)),
                                 ("no shape", rng.uniform(size=(300, 3, 3)))):
             with self.subTest(name):
                 self.assertIsNone(find_round_body(triangles))

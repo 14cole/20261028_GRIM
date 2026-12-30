@@ -44,6 +44,9 @@ _APART = math.sqrt(2.0)
 _WALL = 3.0
 # A side is crossed by the way along the skin, and not followed, at more than this cosine.
 _ACROSS = 0.7
+# The skin behind a step beside an edge runs along that edge: it leans to its axis by less than this sine.
+# The body at the root of a swept fin does not.
+_BESIDE_IT = 0.3
 # A side within this cosine of the axis of a rounding, or 4 degrees, is its axis.
 _ALONG = 0.9976
 # The bend of the skin is a mean over the triangles so many steps around.
@@ -67,14 +70,14 @@ _LEAST_LEAN = math.radians(1.0)
 _MOST = 0.9
 # A way along the skin goes over so many triangles at most, and so many are kept at once, about.
 _MOST_STEPS = 2_000
-_AT_ONCE = 1_000_000
+_AT_ONCE = 500_000
 # The six different entries of a symmetric matrix, and where each of the nine finds its own.
 _PAIRS = np.array([[0, 1, 2, 0, 0, 1], [0, 1, 2, 1, 2, 2]])
 _SQUARE = np.array([[0, 3, 4], [3, 1, 5], [4, 5, 2]])
 
 
 class JoinedEdges(NamedTuple):
-    """Edges that stand for small roundings. ``share`` is their strength, (edge, wavelength)."""
+    """Edges that stand for small roundings. ``share`` is their strength, (edge, rung)."""
 
     middle: np.ndarray
     along: np.ndarray           # unit direction
@@ -86,6 +89,13 @@ class JoinedEdges(NamedTuple):
     faces: np.ndarray           # triangles where the skin that is joined ends, (edge, 2)
     share: np.ndarray
     walls: np.ndarray           # where the skin that is joined ends past the rounding, (edge, 2)
+
+
+class LowSteps(NamedTuple):
+    """Steps too low to be edges, which hide none either. ``share`` tells how much, (height, rung)."""
+
+    height: np.ndarray
+    share: np.ndarray
 
 
 class _Way(NamedTuple):
@@ -139,8 +149,9 @@ class Roundings:
         self.corner_normals, self.finest = corner_normals, finest
         self.first, self.second, self.turn, self.sharp, self.border = first, second, turn, sharp, border
         self.single = single
+        self.drawn = sharp & (turn > math.radians(_DRAWN_EDGE))
         # Where the skin that belongs to one edge ends.
-        self.ends = border | sharp & ((turn < 0.0) | (turn > math.radians(_DRAWN_EDGE)))
+        self.ends = border | self.drawn
         self.across = np.full(3 * len(triangles), -1)
         self.across[first[alike]], self.across[second[alike]] = second[alike], first[alike]
         self.number = np.full(3 * len(triangles), -1)
@@ -207,12 +218,15 @@ class Roundings:
         rows = np.cumsum(np.minimum(4.0 + 4.0 * reach / size, _MOST_STEPS))
         return np.split(np.arange(len(bends)), np.flatnonzero(np.diff(rows // _AT_ONCE)) + 1)
 
-    def _ways(self, bends, reach, turning, cancel_check):
+    def _ways(self, bends, reach, turning, cancel_check, *, ends=None):
         """Follow the skin to both sides of these bends, square to their axes, as far as ``reach``.
 
-        With ``turning`` the way turns with the axis of the skin, as around a cone, where that has
-        less than this radius, and it goes on over ``ends``.
+        The way ends at bends that are ``ends``, those of the skin of one edge if not given. With
+        ``turning`` it turns with the axis of the skin, as around a cone, where that has less than
+        this radius, and it goes on over them, but not over a sharp bend inward. Without it the way goes
+        on over such a bend if the skin behind it runs along the axis as well, as at the foot of a step.
         """
+        ends = self.ends if ends is None else ends
         found, first_axis, middle = [], self.axis[bends], self.middle[bends]
         up, onward = self._around(bends)
         around = lambda some, normal: np.arctan2(np.einsum("ij,ij->i", normal, onward[some]),
@@ -251,9 +265,12 @@ class Roundings:
                 goes_on = following >= 0
                 sharp = goes_on & self.sharp[number]
                 along = np.abs(np.einsum("ij,ij->i", self.side[number], axis[some]))
-                goes_on &= ~(sharp & ((self.turn[number] < 0.0) | (along < _ACROSS)))
+                goes_on &= ~(sharp & (along < _ACROSS))
+                inward = sharp & (self.turn[number] < 0.0)
                 if turning is None:
-                    goes_on &= ~self.ends[number]
+                    inward &= ~self._runs_along(following // 3, axis[some])
+                    goes_on &= ~ends[number]
+                goes_on &= ~inward
                 one, two = (normal - np.einsum("ij,ij->i", normal, axis[some])[:, None] * axis[some]
                             for normal in (self.normals[face], self.normals[following // 3]))
                 turn = np.where(goes_on, way * np.arctan2(np.einsum(
@@ -272,6 +289,9 @@ class Roundings:
                 enter = around(some, share * self.corner_normals[side // 3, corner]
                                + (1.0 - share) * self.corner_normals[side // 3, (corner + 1) % 3])
         return _Way(*(np.concatenate(column) for column in zip(*found)))
+
+    def _runs_along(self, faces, axis):
+        return np.abs(np.einsum("ij,ij->i", self.normals[faces], axis)) < _BESIDE_IT
 
     def _ends_flat(self, bends, cancel_check):
         """Which of these bends belong to a rounding between flat skins, 1, or to a body, 0."""
@@ -354,6 +374,60 @@ class Roundings:
                     way.bend, np.where(way.stop <= far, way.turn, 0.0), len(part))
         return _within(np.degrees(bent), *_AROUND)
 
+    def _steps(self, bends, way, reach):
+        """The places in ``way`` where the skin bends back behind a step beside one of these bends.
+
+        Returns them with how much each counts there, and how far the bend stands out over the skin
+        behind it. Bends that go both ways are those of an uneven mesh.
+        """
+        near = way.stop <= reach
+        part = way.bend + len(bends) * way.past
+        of_edge = (way.side >= 0) & self.drawn[way.side]
+        turn = np.where(near & ~of_edge, way.turn, 0.0)
+        whole = np.bincount(part, turn, 2 * len(bends))
+        inward = np.bincount(part, np.minimum(turn, 0.0), 2 * len(bends))
+        counts = (1.0 - _within(np.degrees(-whole), *_LEAST_BEND)) * whole / np.minimum(inward, -1e-12)
+        back = np.flatnonzero((turn < 0.0) & (counts[part] > 0.0))
+        behind, own = self.across[way.crossed[back]] // 3, bends[way.bend[back]]
+        some = self._runs_along(behind, self.axis[own])
+        back, behind, own = back[some], behind[some], own[some]
+        rise = np.einsum("ij,ij->i", self.middle[own] - way.point[back], self.normals[behind])
+        return back, counts[part[back]], np.maximum(rise, 0.0)
+
+    def _left_of(self, drawn, lengths, cancel_check):
+        """How much of these drawn edges is left where the skin bends back beside them, and how high the
+        steps are that take the rest away, both (edge, length).
+
+        A step, a rib or a gap much lower than the wavelength is no edge, however it is drawn: the skin
+        goes on behind it as before. Every inward bend takes its angle from the outward ones in reach.
+        """
+        reach = 0.5 * JOINED * lengths
+        left, height = np.ones((len(drawn), len(lengths))), np.zeros((len(drawn), len(lengths)))
+        for part in self._parts(drawn, reach.max()):
+            way = self._ways(drawn[part], np.full(len(part), reach.max()), None, cancel_check, ends=self.border)
+            for column, far in enumerate(reach):
+                back, counts, rise = self._steps(drawn[part], way, far)
+                if not len(back):
+                    continue
+                inward, which = np.unique(way.side[back], return_inverse=True)
+                there = self._ways(inward, np.full(len(inward), far), None, cancel_check, ends=self.border)
+                outward = np.bincount(there.bend, np.where(
+                    there.stop <= far, np.maximum(there.turn, 0.0), 0.0), len(inward))
+                edge = part[way.bend[back]]
+                left[:, column] += np.bincount(edge, counts * way.turn[back] / np.maximum(
+                    outward[which], self.turn[drawn[edge]]), len(drawn))
+                np.maximum.at(height[:, column], edge, rise)
+        return np.maximum(left, 0.0), height
+
+    def _met(self, bends, counts, reach, cancel_check):
+        """How much the outward bend counts that counts most within ``reach`` of these bends."""
+        most = np.zeros(len(bends))
+        for part in self._parts(bends, reach):
+            way = self._ways(bends[part], np.full(len(part), reach), None, cancel_check)
+            near = np.flatnonzero((way.turn > 0.0) & (way.stop <= reach))
+            np.maximum.at(most, part[way.bend[near]], counts[way.side[near]])
+        return most
+
     def _within_roundings(self, counts):
         """Which bends belong to a rounding, and which sides lie in one, those without a bend as well.
 
@@ -409,14 +483,19 @@ class Roundings:
         return np.arctan2(-np.einsum("...j,...j->...", up, on), np.einsum("...j,...j->...", onward, on))
 
     def joined(self, wavelengths, cancel_check=None):
-        """The edges for these wavelengths (m), and how much of every sharp bend is left to itself."""
+        """The edges for these wavelengths (m), how much of every sharp bend is left to itself, (bend, rung),
+        the steps that are none, and how much each rung counts, (rung, wavelength).
+
+        The rungs are the wavelengths that all of this is found for. There are few of them, however
+        many wavelengths are asked for.
+        """
         wavelengths = np.asarray(wavelengths, float)
         step = np.log(wavelengths) / math.log(_APART)
         low = np.floor(step + 1e-9)
         part = np.clip(step - low, 0.0, 1.0)
         rungs = np.unique(np.concatenate([low, low[part > 0.0] + 1.0]))
         shares = (rungs[:, None] == low) * (1.0 - part) + (rungs[:, None] == low + 1.0) * part
-        lengths = _APART ** rungs
+        lengths, single_rung = _APART ** rungs, np.eye(len(rungs))
         # Whole octaves of radius, so that one wavelength does not change what another one gets.
         largest = 2.0 ** math.ceil(math.log2(LARGE_RADIUS * lengths.max()))
         self._bent(2.0 * largest)
@@ -432,14 +511,18 @@ class Roundings:
         kept[bends] = _within(self.ball[bends], *_BALL) * self._ends_flat(bends, cancel_check)
         sharp = np.flatnonzero(self.sharp & ~self.single & ~self.ends)
         between = self._between_walls(sharp, lengths, cancel_check)
-        alone = np.ones((len(self.turn), len(wavelengths)))
+        alone = np.ones((len(self.turn), len(rungs)))
+        drawn = np.flatnonzero(self.drawn & ~self.border)
+        left, height = self._left_of(drawn, lengths, cancel_check)
+        alone[drawn] = left
+        steps = [[(height[:, rung], self.length[drawn] * (1.0 - left[:, rung]))] for rung in range(len(rungs))]
         found = []
         for rung, length in enumerate(lengths):
             counts = kept * _within(self.radius / length, SMALL_RADIUS, LARGE_RADIUS)
             counts[sharp] = between[:, rung]
             most = np.zeros(len(self.triangles))
             for side in (self.first, self.second):
-                np.maximum.at(most, side // 3, counts)
+                np.maximum.at(most, side // 3, np.where(self.turn >= 0.0, counts, 0.0))
             # A single bend is part of the rounding that a facet beside it belongs to, and so on.
             reached = most.copy()
             for _ in range(_FEW):
@@ -449,40 +532,49 @@ class Roundings:
                 counts[single] = np.maximum(facet[self.first[single] // 3], facet[self.second[single] // 3])
                 for side in (self.first, self.second):
                     np.maximum.at(reached, side[single] // 3, counts[single])
+            # Where the facets of a rounding are several triangles wide, the way over them tells.
+            some = single[counts[single] < most.max()]
+            counts[some] = np.maximum(counts[some], self._met(
+                some, counts, 0.5 * JOINED * length, cancel_check))
             # Two triangles in one plane belong to the rounding that goes on beside them.
             counts[flat] = np.minimum(most[self.first[flat] // 3], most[self.second[flat] // 3])
-            counted = np.flatnonzero(counts > 0.0)
+            counted = np.flatnonzero((counts > 0.0) & (self.turn > 1e-6))
             if not len(counted):
                 continue
             rounds, inside = self._within_roundings(counts)
 
-            some = counted[np.abs(self.turn[counted]) > 1e-6]
-            weight = counts[some] * self.turn[some] * np.abs(np.einsum(
-                "ij,ij->i", self.side[some], self.axis[some]))
+            weight = counts[counted] * self.turn[counted] * np.abs(np.einsum(
+                "ij,ij->i", self.side[counted], self.axis[counted]))
             speaker, spoken_for = self._cells(
-                some, _CELL * length, np.where(self.sharp[some], some, -1), weight)
-            strength = np.bincount(spoken_for, weight * self.length[some]) / self.length[some[speaker]]
-            some, edges = some[speaker], []
+                counted, _CELL * length, np.where(self.sharp[counted], counted, -1), weight)
+            strength = np.bincount(spoken_for, weight * self.length[counted]) / self.length[counted[speaker]]
+            some, edges = counted[speaker], []
             reach = 0.5 * JOINED * length
             for part in self._parts(some, reach):
-                self._join(some[part], strength[part], counts, rounds, inside, reach, shares[rung],
-                           alone, edges, cancel_check)
+                steps[rung].append(self._join(
+                    some[part], strength[part], counts, rounds, inside, reach, single_rung[rung], alone, edges,
+                    cancel_check))
             if edges:
                 found.append(_merged(JoinedEdges(
                     *(np.concatenate(column) for column in zip(*edges))), _CELL * length))
+        heights, which = np.unique([
+            _height(*(np.concatenate(column) for column in zip(*some)), length)
+            for some, length in zip(steps, lengths)], return_inverse=True)
+        low = LowSteps(heights, (np.arange(len(heights))[:, None] == which).astype(float))
+        low = LowSteps(*(part[heights > 0.0] for part in low))
         if not found:
             empty = np.zeros((0, 3))
             return JoinedEdges(empty, empty, np.zeros(0), np.zeros((0, 2, 3)), np.zeros((0, 2)),
                                np.zeros((0, 2)), np.zeros(0), np.zeros((0, 2), int),
-                               np.zeros((0, len(wavelengths))), np.zeros((0, 2), bool)), alone
-        return JoinedEdges(*(np.concatenate(column) for column in zip(*found))), alone
+                               np.zeros((0, len(rungs))), np.zeros((0, 2), bool)), alone, low, shares
+        return JoinedEdges(*(np.concatenate(column) for column in zip(*found))), alone, low, shares
 
     def _join(self, bends, strength, counts, rounds, inside, reach, share, alone, found, cancel_check):
-        """The edges that join the skin within ``reach`` of these bends, for one wavelength.
+        """The edges that join the skin within ``reach`` of these outward bends, for one wavelength.
 
         ``strength`` is what each has of the bend, with those that it speaks for, ``counts`` tells how
         much every bend counts, ``rounds`` which ones are not those of a wall, and ``inside`` which
-        sides are not in one.
+        sides are not in one. Returns how high the steps beside each bend are, and how long.
         """
         many = len(bends)
         way = self._ways(bends, np.full(many, reach), None, cancel_check)
@@ -492,11 +584,21 @@ class Roundings:
         weight = counts[way.side[near]] * way.turn[near]
         at = way.bend[near]
         total = own + np.bincount(at, weight, many)
-        others = np.bincount(at, np.abs(weight), many)
-        chosen = ((counts[bends] > 0.0) & (own != 0.0) & (total > math.radians(0.5))
-                  & ~(self.sharp[bends] & (others < math.radians(0.5))))
+        weight = np.maximum(weight, 0.0)
+        outward = own + np.bincount(at, weight, many)
+        others = np.bincount(at, np.abs(counts[way.side[near]] * way.turn[near]), many)
+        joins = (own > 0.0) & ~(self.sharp[bends] & (others < math.radians(0.5)))
+        # A sharp bend that is joined is no edge by itself, also where the skin bends back beside it and
+        # none is left.
+        sharp = bends[joins & self.sharp[bends]]
+        alone[sharp] -= counts[sharp, None] * share
+        chosen = joins & (total > math.radians(0.5))
+        back, _, rise = self._steps(bends, way, reach)
+        height = np.zeros(many)
+        np.maximum.at(height, way.bend[back], np.where(joins[way.bend[back]], rise, 0.0))
+        steps = height, self.length[bends] * strength / np.maximum(outward, 1e-300)
         if not chosen.any():
-            return
+            return steps
         # Where the skin that is joined ends, and its direction there.
         reached = np.flatnonzero(way.start <= reach)
         last = np.zeros((2, many), int)
@@ -506,12 +608,12 @@ class Roundings:
         ends = way.flat[last] + _wrapped((1.0 - part) * _wrapped(way.enter[last] - way.flat[last])
                                          + part * _wrapped(way.leave[last] - way.flat[last]))
         lean = np.abs(_wrapped(ends - way.flat[last]))
-        # Where the rounding has ended, the skin is a wall from its last bend on. The triangles of a
-        # wall lean a little from it, and the way as a whole does not.
+        # Where the rounding has ended, the skin is a wall from its last bend on, or from the foot of the
+        # step beside it. The triangles of a wall lean a little from it, and the way as a whole does not.
         over = (way.side[last] < 0) | ~inside[way.side[last]]
         entered, passed = np.stack([self.first[bends], self.second[bends]]), np.zeros((2, many))
         begins = self._on_the_skin(entered, np.stack([self.middle[bends]] * 2), self.axis[bends])
-        end = near[rounds[way.side[near]]]                              # the farthest one is kept
+        end = np.union1d(near[rounds[way.side[near]]], back)            # the farthest one is kept
         place = way.past[end], way.bend[end]
         entered[place], passed[place] = self.across[way.crossed[end]], way.stop[end]
         begins[place] = self._on_the_skin(way.crossed[end], way.point[end], self.axis[bends[way.bend[end]]])
@@ -533,8 +635,9 @@ class Roundings:
         ends, lean = np.where(over, beside, ends), np.where(over, slope, lean)
         # Bends that count in part make the edge weaker. A few that do not count change nothing.
         among = (way.side >= 0) & (way.stop <= passed[way.past, way.bend])
-        every = np.abs(self.turn[bends]) + np.bincount(way.bend[among], np.abs(way.turn[among]), many)
-        ends *= np.minimum((np.abs(own) + others) / np.maximum(_MOST * every, 1e-300), 1.0)
+        every = np.maximum(self.turn[bends], 0.0) + np.bincount(
+            way.bend[among], np.maximum(way.turn[among], 0.0), many)
+        ends *= np.minimum(outward / np.maximum(_MOST * every, 1e-300), 1.0)
         ends = ends[:, chosen]
         bend = np.clip(ends[1] - ends[0], 0.0, math.pi)
         some = np.flatnonzero(chosen)
@@ -550,12 +653,16 @@ class Roundings:
         start = self.middle[bends[some]]
         points = points - start[row]
         middle = np.stack([np.bincount(row, weight * part, len(some)) for part in points.T],
-                          axis=1) / total[some, None]
+                          axis=1) / outward[some, None]
         tip = np.zeros(len(some))
         np.maximum.at(tip, row, np.einsum("ij,ij->i", points, out[row]))
         middle += (tip - np.einsum("ij,ij->i", middle, out))[:, None] * out
         # How far the skin on each side stands out over that place.
         clear = np.stack([-np.einsum("ij,ij->i", middle, normals[:, k]) for k in (0, 1)], axis=1)
+        # All of the skin that is joined, as strips too narrow to have a direction do not bend.
+        passing = np.flatnonzero((way.stop <= reach) & (spot[way.bend] >= 0))
+        row = spot[way.bend[passing]]
+        points = way.point[passing] - start[row]
         for k in (0, 1):
             np.maximum.at(clear[:, k], row, np.einsum("ij,ij->i", points - middle[row], normals[row, k]))
         # The skin bulges along the edge as well, most over the wide triangles of a wall. Twice that is safe.
@@ -566,12 +673,18 @@ class Roundings:
             "fecj,ej->fec", turned, axis), 0.0).max(axis=2) / 8.0
         clear = np.maximum(clear, 0.0) + 2.0 * np.maximum(rise[0], rise[1:]).T
         length = self.length[bends[some]] * np.abs(np.einsum("ij,ij->i", self.side[bends[some]], axis))
-        strength = strength[some] / total[some]
+        strength = strength[some] / outward[some]
         found.append(JoinedEdges(
             start + middle, axis, length, normals, lean[:, some].T, clear, math.pi + bend,
             way.face[last[:, some]].T, strength[:, None] * share, over[:, some].T))
-        sharp = bends[some[self.sharp[bends[some]]]]
-        alone[sharp] -= counts[sharp, None] * share
+        return steps
+
+
+def _height(height, length, wavelength):
+    """The height of the steps that are a wavelength long together, with all higher ones; else 0."""
+    order = np.argsort(-height, kind="stable")
+    enough = np.cumsum(length[order]) >= wavelength
+    return height[order[np.argmax(enough)]] if enough.any() else 0.0
 
 
 def _spread(own, way, stop, turn, steps):

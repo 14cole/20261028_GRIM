@@ -468,6 +468,26 @@ def with_a_fillet(radius, steps, length=0.2):
     return [(0.0, length + 0.15), (0.05, length), *map(tuple, rim), (0.0, 0.0)]
 
 
+def with_a_step(corners, rounded=0.0, steps=4):
+    """The (radius, axis) outline of a cone on a tube that ends in these square corners, each cut round
+    by this radius but the last one."""
+    line = [np.array(point) for point in [(0.0, 0.35), (0.05, 0.2), *corners, (0.0, 0.0)]]
+    outline = line[:2]
+    for before, corner, after in zip(line[1:], line[2:-2], line[3:]):
+        back, on = ((point - corner) / np.linalg.norm(point - corner) for point in (before, after))
+        turn = np.radians(np.linspace(0.0, 90.0, steps + 1)[:, None])
+        outline += [*(corner + rounded * ((1.0 - np.sin(turn)) * back + (1.0 - np.cos(turn)) * on))
+                    ] if rounded else [corner]
+    return [tuple(point) for point in outline + line[-2:]]
+
+
+def in_four(mesh):
+    """The same skin with each triangle cut into four."""
+    middle = 0.5 * (mesh + np.roll(mesh, -1, axis=1))
+    return np.concatenate([middle] + [np.stack(
+        [mesh[:, corner], middle[:, corner], middle[:, corner - 1]], axis=1) for corner in range(3)])
+
+
 class SmallRoundings(unittest.TestCase):
     """A rounding much smaller than the wavelength is an edge, however finely it is drawn."""
 
@@ -514,6 +534,15 @@ class SmallRoundings(unittest.TestCase):
             toward([0.0, 1.0], 20.0), C0 / waves / 1e9)[..., :2] for steps in (10, 11, 12, 13, 16, 20, 48)])
         self.assertLess((np.abs(found - found[-1]) / np.abs(found[-1]).mean(axis=1)[:, None]).max(), 0.12)
 
+    def test_a_tiny_fillet_on_a_long_body_does_not_hide_its_own_edge(self):
+        """Its strips are too narrow to have a direction. Some have that of the wall and do not bend."""
+        looks, length = toward(np.array([0.0, 0.5, 3.0, 9.0]), 20.0), 8.0
+        sharp = [(0.0, length + 0.15), (0.05, length), (0.05, 0.0), (0.0, 0.0)]
+        found = 20.0 * np.log10(np.abs(np.stack([self.fields(round_mesh(outline, 80), looks, bounces=1)
+                                                 for outline in (sharp, *(with_a_fillet(radius, steps, length)
+                                                 for radius in (0.0011, 0.002) for steps in (3, 6, 12)))])))
+        np.testing.assert_allclose(found[1:], np.tile(found[0], (6, 1, 1)), atol=0.6)
+
     def test_the_edge_of_a_swept_wing_goes_up_to_its_ends(self):
         """The way across the front edge runs off the wing there, which strips do not show."""
         found = []
@@ -523,7 +552,7 @@ class SmallRoundings(unittest.TestCase):
                                         | (np.abs(part[:, :, 0]).min(axis=1) == 0.1)] for part in (
                 prism(rounded_fin(0.006, 8), *ends) for ends in zip(place, place[1:]))])
             mesh[:, :, 0] -= 0.7 * mesh[:, :, 1]
-            edges, _ = MeshShape(mesh).roundings.joined([self.WAVE])
+            edges, _, _, _ = MeshShape(mesh).roundings.joined([self.WAVE])
             found.append(edges.share[:, 0] @ (edges.length * (edges.angle - np.pi)))
         self.assertAlmostEqual(found[1] / found[0], 1.0, delta=0.01)
 
@@ -534,8 +563,8 @@ class SmallRoundings(unittest.TestCase):
             np.testing.assert_allclose(body.fields(looks, [frequency])[:, 0], together[:, column], atol=1e-9)
         # The radius goes from 0.25 to 0.75 wavelengths, and the edges along it from all to none.
         frequency = C0 / 0.01 / 1e9 * np.arange(0.25, 0.75, 0.005)
-        share = [edges.share[:, column] @ edges.length for edges in [
-            body.shape.roundings.joined(C0 / frequency / 1e9)[0]] for column in range(len(frequency))]
+        edges, _, _, rungs = body.shape.roundings.joined(C0 / frequency / 1e9)
+        share = edges.length @ edges.share @ rungs
         self.assertGreater(share[0], 3.0)
         self.assertEqual(share[-1], 0.0)
         self.assertLess(np.abs(np.diff(share)).max(), 0.1 * np.max(share))
@@ -557,9 +586,53 @@ class SmallRoundings(unittest.TestCase):
                 (0.0, -0.1)], 64)}
         for name, mesh in bodies.items():
             with self.subTest(name):
-                edges, alone = MeshShape(mesh).roundings.joined([0.2, 0.1, 0.05])
+                edges, alone, low, _ = MeshShape(mesh).roundings.joined([0.2, 0.1, 0.05])
                 self.assertEqual(np.abs(edges.share).sum(), 0.0)
                 np.testing.assert_array_equal(alone, 1.0)
+                self.assertEqual(len(low.height), 0)
+
+    def test_low_steps_and_gaps_with_sharp_and_round_corners(self):
+        """Near the nose, against the level in dB that solve_monostatic_rcs_bor gives, VV and HH.
+
+        A step of 0.02 wavelengths is no edge, however it is drawn, and hides no rim behind it.
+        """
+        thin, end = 0.048, 0.12
+        cases = {
+            "wider": ([(0.05, end), (0.052, end), (0.052, 0.0)],
+                      [-33.6, -33.8, -34.6], [-33.6, -33.6, -33.9]),
+            "narrower": ([(0.05, end), (thin, end), (thin, 0.0)],
+                         [-34.9, -35.2, -36.2], [-34.9, -34.9, -35.1]),
+            "gap": ([(0.05, end), (thin, end), (thin, end - 0.004), (0.05, end - 0.004), (0.05, 0.0)],
+                    [-33.8, -34.2, -35.1], [-33.8, -33.9, -34.1]),
+            "at the rear": ([(0.05, 0.005), (thin, 0.005), (thin, 0.0)],
+                            [-36.0, -36.4, -37.4], [-36.0, -36.1, -36.3])}
+        for name, (corners, *exact) in cases.items():
+            with self.subTest(name):
+                found = 20.0 * np.log10(np.abs([self.fields(round_mesh(with_a_step(corners, rounded), 40), toward(
+                    [0.0, 2.0, 4.0], 20.0)) for rounded in (0.0, 0.0005)]))
+                self.assertLess(np.abs(found - np.transpose(exact)).max(), 2.0)
+                self.assertLess(np.ptp(found, axis=0).max(), 1.2)
+
+    def test_steps_of_a_rounding_with_several_triangles_across(self):
+        """The bends at both ends of it are no edges by themselves, also where no triangle reaches both."""
+        mesh, looks = prism(rounded_fin(0.003, 5), -0.2, 0.2), toward([90.0, 80.0, 60.0, 20.0], 90.0)
+        found = [self.fields(some, looks) for some in (mesh, in_four(mesh), in_four(in_four(mesh)))]
+        for finer in found[1:]:
+            np.testing.assert_allclose(finer, found[0], atol=0.01 * np.abs(found[0]).max())
+
+    def test_many_frequencies_take_no_more_memory(self):
+        """What is kept for each edge is found for a few wavelengths a factor of sqrt(2) apart."""
+        roundings = MeshShape(round_mesh(with_a_fillet(0.003, 6), 40)).roundings
+        wavelengths = C0 / np.linspace(2e9, 18e9, 1001)
+        edges, alone, low, rungs = roundings.joined(wavelengths)
+        self.assertEqual(rungs.shape, (8, 1001))
+        self.assertEqual({part.shape[1] for part in (edges.share, alone, low.share)}, {8})
+        np.testing.assert_allclose(rungs.sum(axis=0), 1.0, rtol=1e-12)
+        for column in (0, 400, 1000):
+            one, one_alone, _, one_rungs = roundings.joined(wavelengths[[column]])
+            np.testing.assert_allclose(alone @ rungs[:, column], one_alone @ one_rungs[:, 0], atol=1e-12)
+            self.assertAlmostEqual(edges.length @ edges.share @ rungs[:, column],
+                                   one.length @ one.share @ one_rungs[:, 0], places=12)
 
     def test_an_edge_behind_a_wall(self):
         fin = prism(rounded_fin(0.002, 12), -0.2, 0.2)

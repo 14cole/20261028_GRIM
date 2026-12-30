@@ -619,16 +619,18 @@ class MeshShape:
         # The longest side has the last word.
         across = across[np.argsort(length[across], kind="stable")]
         mine, theirs = mine[across], theirs[across]
-        # How far across the strip each normal has come; two triangles make up its width.
-        self.strayed = np.zeros(len(height))
+        # How far across the strip each normal has come; two triangles make up its width. Where there
+        # is room for one of them only, neither is taken, or their short sides would be creases.
+        self.strayed, half = np.zeros(len(height)), np.zeros(len(height), bool)
         while True:
             reached = self.strayed[theirs] + 0.5 * height[mine]
-            taken = open_[mine] & ~open_[theirs] & (reached <= limit)
+            taken = open_[mine] & ~open_[theirs] & (
+                reached + np.where(half[theirs], 0.0, 0.5 * height[mine]) <= limit)
             if not taken.any():
                 return
             strip = mine[taken]
             self.normals[strip] = self.normals[theirs[taken]]
-            self.strayed[strip] = reached[taken]
+            self.strayed[strip], half[strip] = reached[taken], ~half[theirs[taken]]
             open_[strip] = False
 
     def coarse_above_ghz(self, share=0.05):
@@ -984,14 +986,21 @@ class _Edges(NamedTuple):
     free: np.ndarray            # nothing can hide it
     seen_from: np.ndarray
     clear: np.ndarray           # so far the skin on each side rises over it, (edge, 2)
-    share: np.ndarray           # of its strength that counts, (edge, frequency)
+    share: np.ndarray           # of its strength that counts, (edge, rung)
+    # Of all edges together: the LowSteps, which hide none, and how much each rung counts,
+    # (rung, frequency).
+    low: object = None
+    rungs: np.ndarray = None
 
 
 class MeshBody:
     """The estimate of one mesh over a fixed set of looks."""
 
-    def __init__(self, shape, occluder=None, *, bounces=None, cancel_check=None):
-        """``bounces`` is how many are followed; None follows every ray until it leaves."""
+    def __init__(self, shape, occluder=None, *, bounces=None, part_of=None, cancel_check=None):
+        """``bounces`` is how many are followed; None follows every ray until it leaves.
+
+        If the triangles are some of those of another body, ``part_of``, rays start where they do there.
+        """
         from ghost_backend.geometry.occlusion import Occluder
 
         self.shape = shape
@@ -1001,8 +1010,8 @@ class MeshBody:
         self._occluder = Occluder(shape.triangles) if occluder is None else occluder
         free = np.flatnonzero(shape.free)
         rest = np.flatnonzero(~shape.free)
-        longest = max(shape.extent / _PIECES_ACROSS,
-                      math.sqrt(4.0 * shape.area[rest].sum() / _MAX_PIECES))
+        self._longest = longest = part_of._longest if part_of else max(
+            shape.extent / _PIECES_ACROSS, math.sqrt(4.0 * shape.area[rest].sum() / _MAX_PIECES))
         cut, owner = _split(shape.triangles[rest], rest, longest)
         self._corners = np.concatenate([shape.triangles[free], cut])
         owner = np.concatenate([free, owner])
@@ -1013,15 +1022,16 @@ class MeshBody:
         # Out by a hair, so that a piece is not hidden by its own triangle.
         self._lift = max(10.0 * self._occluder.bias, 1e-7 * shape.extent)
         middle = cut.mean(axis=1)
-        self._group = np.concatenate([
-            np.full(len(free), -1), self._grouped(middle, shape.normals[owner[len(free):]], longest)])
+        self._cells = part_of._cells if part_of else self._cells_for(
+            middle, shape.normals[owner[len(free):]], 0.125 * longest)
+        self._chosen, group = self._grouped(middle, shape.normals[owner[len(free):]], self._cells)
+        self._group = np.concatenate([np.full(len(free), -1), group])
         self._traced = middle[self._chosen] + self._lift * shape.normals[
             owner[len(free):]][self._chosen]
 
         bounces = MAX_BOUNCES if bounces is None else bounces
         self._bounces = _Bounces(
             shape, self._occluder, self._lift, bounces - 1, cancel_check) if bounces > 1 else None
-        self._longest = longest
         self._occluder.prepare_acceleration(cancel_check)
 
     def _pieces(self, middle, length, along, normals, angle, lean, clear, faces, out, share, free):
@@ -1041,7 +1051,7 @@ class MeshBody:
     def edges_at(self, frequencies_ghz, cancel_check=None):
         """The edges at these frequencies: sharp ones, and those that small roundings are there."""
         shape = self.shape
-        joined, alone = shape.roundings.joined(C0 / (np.asarray(frequencies_ghz, float) * 1e9), cancel_check)
+        joined, alone, low, rungs = shape.roundings.joined(C0 / (np.asarray(frequencies_ghz, float) * 1e9), cancel_check)
         side = shape.edges[:, 1] - shape.edges[:, 0]
         length = np.linalg.norm(side, axis=1)
         out = shape.edge_normals.sum(axis=1)
@@ -1064,23 +1074,31 @@ class MeshBody:
             np.cos(half) * first + np.sin(half) * np.cross(joined.along, first), joined.share,
             np.zeros(len(joined.length), bool))
         return _Edges(*(np.concatenate([one, two])[np.concatenate(
-            [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp, small)))
+            [sharp.share, small.share]).any(axis=1)] for one, two in zip(sharp[:-2], small[:-2])), low, rungs)
 
-    def _grouped(self, middle, normals, size):
-        """Which traced point speaks for each piece: itself, or a near one like it."""
-        if len(middle) <= _MAX_TRACED:
-            self._chosen = np.arange(len(middle))
-            return self._chosen
+    @staticmethod
+    def _grouped(middle, normals, cells):
+        """The traced points, and which one speaks for each piece: itself, or a near one like it."""
+        if cells is None:
+            return np.arange(len(middle)), np.arange(len(middle))
+        start, size = cells
         facing = np.argmax(np.concatenate([normals, -normals], axis=1), axis=1)
-        # From cells much smaller than a piece on, until so many points are left as may be traced.
-        size *= 0.125
+        cell = np.floor((middle - start) / size).astype(np.int64)
+        keys = np.ravel_multi_index((*cell.T, facing), (*(cell.max(axis=0) + 1), 6))
+        _, chosen, group = np.unique(keys, return_index=True, return_inverse=True)
+        return chosen, group.ravel()
+
+    def _cells_for(self, middle, normals, size):
+        """The smallest cells from this size on, begin and size, that leave no more points than may be
+        traced; None if all of them may."""
+        if len(middle) <= _MAX_TRACED:
+            return None
         while True:
-            cell = np.floor((middle - middle.min(axis=0)) / size).astype(np.int64)
-            keys = np.ravel_multi_index((*cell.T, facing), (*(cell.max(axis=0) + 1), 6))
-            _, self._chosen, group = np.unique(keys, return_index=True, return_inverse=True)
-            if len(self._chosen) <= _MAX_TRACED:
-                return group.ravel()
-            size *= max(1.02, math.sqrt(len(self._chosen) / _MAX_TRACED))
+            cells = middle.min(axis=0), size
+            count = len(self._grouped(middle, normals, cells)[0])
+            if count <= _MAX_TRACED:
+                return cells
+            size *= max(1.02, math.sqrt(count / _MAX_TRACED))
 
     def fields(self, directions, frequencies_ghz, *, impedance=None, edges=None, cancel_check=None,
                report=None, workers=None, looks_at_once=_LOOKS_PER_TASK):
@@ -1150,10 +1168,18 @@ class MeshBody:
         side = np.argmin(above[:, rows, columns], axis=0)
         near, face = above[side, rows, columns], edges.faces[columns, side]
         # The ray to the radar goes out over the nearer face, or along it at least.
-        counted[rows, columns] *= self._occluder._rays_clear(
-            edges.seen_from[columns] + edges.clear[columns, side, None] * face,
-            looks[rows] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face,
-            self._occluder.bias, cancel_check)
+        start = edges.seen_from[columns] + edges.clear[columns, side, None] * face
+        toward = looks[rows] + np.maximum(2.0 * _ALONG_A_FACE - near, 0.0)[:, None] * face
+        clear = self._occluder._rays_clear(start, toward, self._occluder.bias, cancel_check)
+        # What hides an edge at each frequency: nothing, or a step that is too low there. Number 0 is none.
+        behind, passed = np.zeros(counted.shape, np.int8), np.ones((len(edges.low.height) + 1, len(k)))
+        for number, height in enumerate(edges.low.height, 1):
+            passed[number] = edges.low.share[number - 1:].sum(axis=0) @ edges.rungs
+            hidden = np.flatnonzero(~clear)
+            over = hidden[self._occluder._rays_clear(
+                start[hidden] + 1.01 * height * face[hidden], toward[hidden], self._occluder.bias, cancel_check)]
+            clear[over], behind[rows[over], columns[over]] = True, number
+        counted[rows, columns] *= clear
         reach = counted > 0.0
         counted *= edges.length
 
@@ -1189,7 +1215,7 @@ class MeshBody:
                         edges.angle[at], across[row, at], slant[some], edges.faces[at],
                         edges.along[at], look, vertical[row], horizontal[row]
                     ) * counted[row, at, None, None]
-            edge_path = 2.0 * (edges.middle[seen] @ look)
+            edge_path, parts = 2.0 * (edges.middle[seen] @ look), edges.share[seen]
             for column, wavenumber in enumerate(k):
                 _stop_if(cancel_check)
                 returned = weight * _phase_integral(*(wavenumber * path.T))
@@ -1200,7 +1226,7 @@ class MeshBody:
                     strength = every[:, column].T
                     field[row, column] = [scale * np.sum(returned * share) for share in (
                         coated_skin.facet_return(impedance[skin, column], cosine, *sides))]
-                part = edges.share[seen, column]
+                part = parts @ edges.rungs[:, column] * passed[behind[row, seen], column]
                 some = part != 0.0
                 phase = (np.exp(1j * wavenumber * edge_path[some]) * part[some]
                          * np.sinc(wavenumber * slant[some] * edges.length[seen[some]] / math.pi))
@@ -1446,11 +1472,14 @@ class _Clock:
             f", {advice.in_words(seconds)} left" if spent > 5.0 else ""))
 
 
-def _round_body_of(shape, cancel_check):
+def _round_body_of(shape, units, cancel_check):
     """The round body of this mesh, one skin all the way around; ValueError without one."""
-    from GRIM_Backend.po.calculation.round_body import find_round_body
+    from GRIM_Backend.po.calculation.round_body import PartsApart, find_round_body
 
-    body = find_round_body(shape.triangles, shape.skin, cancel_check=cancel_check)
+    try:
+        body = find_round_body(shape.triangles, shape.skin, cancel_check=cancel_check)
+    except PartsApart as apart:
+        raise ValueError("GHOST solves one round body. " + apart.told(units, UNIT_SCALE[units])) from None
     if body is None:
         raise ValueError("GHOST solves a round body, and this mesh has none: most of its skin must lie "
                          "around one straight axis.")
@@ -1459,15 +1488,27 @@ def _round_body_of(shape, cancel_check):
     return body
 
 
-def _round_body_change(body, looks, frequencies, impedance, bounces, clock, cancel_check):
-    """GHOST's field of the round body, less what the estimate says for the same body."""
+def _round_body_change(body, whole, low, looks, frequencies, impedance, bounces, clock, cancel_check):
+    """GHOST's field of the round body in the whole one, less what the estimate says for the same body.
+
+    ``low`` are the steps of the whole one that hide no edge.
+    """
     from GRIM_Backend.po.calculation import round_body
 
-    triangles, skin = round_body.mesh_of(body, round_body.NEAR * C0 / (frequencies.max() * 1e9))
+    several = len(body.drawn) > 0
+    if several:
+        triangles, skin = whole.shape.triangles[body.drawn], whole.shape.skin[body.drawn]
+    else:
+        triangles, skin = round_body.mesh_of(body, round_body.NEAR * C0 / (frequencies.max() * 1e9))
     clock.begin()
-    estimate = MeshBody(MeshShape(triangles, skin=skin, cancel_check=cancel_check), bounces=bounces,
-                        cancel_check=cancel_check)
-    estimate = estimate.fields(looks, frequencies, impedance=impedance,
+    alone = MeshShape(triangles, skin=skin, cancel_check=cancel_check)
+    if several:
+        # The estimate takes the joint between two solids for an edge. For that to cancel, it must
+        # look for what hides the skin here where it does so in the whole mesh.
+        alone.free &= whole.shape.free[body.drawn]
+    estimate = MeshBody(alone, bounces=bounces, part_of=whole if several else None, cancel_check=cancel_check)
+    edges = estimate.edges_at(frequencies, cancel_check)._replace(low=low)
+    estimate = estimate.fields(looks, frequencies, impedance=impedance, edges=edges,
                                cancel_check=cancel_check, report=clock.tell)
     if impedance is not None:
         impedance = np.concatenate([np.zeros((1, len(frequencies)), complex), np.atleast_2d(impedance)])
@@ -1563,17 +1604,18 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     clock = _Clock(report)
     if round_body:
         from GRIM_Backend.po.calculation.round_body import seconds_of
-        round_ = _round_body_of(shape, cancel_check)
+        round_ = _round_body_of(shape, key, cancel_check)
         clock = _Clock(report, seconds_of(round_, frequencies))
         counted["round_body"] = True
     body = MeshBody(shape, bounces=bounces, cancel_check=cancel_check)
     clock.begin()
-    field = body.fields(directions, frequencies, impedance=impedance,
+    edges = body.edges_at(frequencies, cancel_check)
+    field = body.fields(directions, frequencies, impedance=impedance, edges=edges,
                         cancel_check=cancel_check, report=clock.tell)
     warnings += _count_bounces(counted, body, bounces)
     if round_body:
         field += _round_body_change(
-            round_, directions, frequencies, impedance, bounces, clock, cancel_check)
+            round_, body, edges.low, directions, frequencies, impedance, bounces, clock, cancel_check)
     scatter = np.empty(field.shape[:2] + (2, 2), complex)
     scatter[..., 0, 0], scatter[..., 1, 1] = field[..., 0], field[..., 1]
     scatter[..., 0, 1] = scatter[..., 1, 0] = field[..., 2]

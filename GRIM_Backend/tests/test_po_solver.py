@@ -614,6 +614,7 @@ class PoSolver(BuildFiles):
         write_stl(self.dir / "part.stl", box()[:2])
         page.set_area(str(self.dir / "part.stl"))
         self.look()
+        self.app.processEvents()                        # the list is laid out
         canvas.draw()
         self.assertEqual(drag(line("rest"), foam)[0], False)
         self.assertEqual(drag(line(""), foam)[0], True)
@@ -1981,8 +1982,17 @@ class PoSolver(BuildFiles):
         self.assertNotIn("round body", names())
         # When Solve was pressed before that was known, nothing else is solved in its place.
         page._solve(tuple(page.materials.lines()), True)
-        self.assertIn("this mesh has no round body", page.error.text())
+        self.assertIn("This mesh has no round body.", page.error.text())
         self.assertFalse(page.job_is_running())
+        # A nose that floats in front of its tube is not left out without a word.
+        parts = [round_mesh([*OUTLINE[:13], (0.0, 0.15)], 48) + [0.0, 0.0, 0.05],
+                 round_mesh([(0.0, 0.15), *OUTLINE[12:]], 40)]
+        write_stl(self.dir / "apart.stl", np.concatenate(parts) @ CAD2AXIS)
+        self.choose(page.mesh, self.dir / "apart.stl")
+        self.until(lambda: page._survey.round_body is not None)
+        self.look()
+        self.assertFalse(box_.isEnabled())
+        self.assertIn("lie apart", box_.toolTip())
 
     def test_counts_azimuth_in_the_axes_of_the_mesh(self):
         page = self.page
