@@ -103,6 +103,21 @@ Coated skin has them, too: at single frequencies the field inside the closed bod
 
 In the last one GRIM is wrong, but not by a false resonance: a coating without any loss and with a negative reactance guides slow waves that go back and forth between its ends, with true, very narrow resonances that no mesh gets right. This is the limit that the guide names.
 
+## Codex's check of this submission
+
+Codex checked step 2 for itself, on Linux without the tab: a ball against its exact series and a disk 36 mm thick with square rims against GHOST, both all over with `dielectric_100mil.csv`, at 41 frequencies from 1 to 2 GHz ([B2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8253345842), [B6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8253356264), [report](https://github.com/14cole/20261028_GRIM/blob/cdb6b2c2a85fbb3bd6859901468cdc3abd6223b2/review-full-wave/B2-dielectric.md)). **It found no fault.**
+
+| What it found | My check |
+| --- | --- |
+| Ball: all 14,842 looks within 0.05 dB | As in my own runs, see above |
+| Disk: 99.63% of 14,842 looks within 3 dB. The 55 others lie at least 34 dB below the peak, between 1.25 and 1.45 GHz. **At 1, 1.5 and 2 GHz there are none** | Repeated at four elevations: 98.2% of 8,688 looks from 1.25 to 1.5 GHz within 3 dB, 92 to 94% of one polarization at the worst frequencies. The worst one is 11.9 dB off, 54 dB below the peak. All within 20 dB of the peak are within 0.5 dB |
+| The worst miss, 15.7 dB at 52 dB below the peak, shrinks to 2.2 dB with sides less than half as long | The same as on the other bodies here: a matter of the size of the triangles |
+| The loss on the inner side of the coating is needed: on a ball with 0.01-188j ohm 222 of 362 looks were off without it, none with it. On the disk it makes no difference, 37 misses either way | See "False resonances" |
+| Single precision moves no look by more than 0.003 dB | |
+| The other remedy, no field at points inside the body, helps coated bodies too, but not with every weight that was right for bare metal | GRIM doesn't use it |
+
+It proposes the disk at 1.45 GHz as a test for later changes to the triangles.
+
 ## Time and memory
 
 The example rocket in the tab at 1.5 GHz with 360 looks, on a Windows runner with four processor cores and 16 GB:
@@ -132,7 +147,7 @@ Each says at its top how it is started. The first argument is the checkout of GR
 | --- | --- |
 | `coated_round.py` | the ball and the round bodies against their known answers |
 | `coated_refs.py`, `coated_vehicles.py`, `azimuth_plot.py` | references for the finned vehicles, GRIM against them, the picture |
-| `finer.py`, `finer_vehicle.py`, `plate_faces.py`, `narrow_strips.py` (with `by_sides.py`) | the size of the triangles |
+| `finer.py`, `finer_vehicle.py`, `band_vehicle.py`, `plate_faces.py`, `narrow_strips.py` (with `by_sides.py`) | the size of the triangles |
 | `coated_resonance.py` | false resonances |
 | `odd_coatings.py` | unusual files, units, a coated part, two solids, 1 to 300 MHz, 1e-6 to 1e6 ohm |
 | `cross_polarized.py` | VH and its sign |
