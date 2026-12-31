@@ -2750,3 +2750,29 @@ this option. The next measurements must separate interpolation
 error from the mesh error using actual direct 3-D sweeps. The
 Windows grid comparison still needs its stable-mesh change and
 fresh dense controls after the historical trials.
+
+## Stable geometric priority and direct controls
+
+The CPU-dependent ties are fixed in production. At every recorded
+step of both Linux dispatch paths, the stable mesh signatures agree.
+The initial split, first collapse and final fit also match Windows
+in results/release_trace.jsonl. The two stable meshes have 14,544
+and 13,224 currents. Keep the historical ordering in
+`python -m checks.legacy_measure` for individual past controls.
+
+Stored direct, uncompressed, double-precision controls on the new
+meshes. See results/release_direct.jsonl and release_controls.csv.
+Repeat `python -m checks.release pec --control --save scratch/direct-pec.npy`
+and likewise for loaded with each thread count set to one. The
+historical PEC comparison moved by up to 0.348 dB through the
+floor. The impedance comparison moved by 0.385 dB through it and
+5.436 dB below it, with two weak changes over 3 dB. Keep these old
+scores. Test the release against the new identical-mesh controls
+with the original thresholds. These are numerical regressions.
+Rerun actual Linux and Windows production jobs and compare both
+meshes against the finer reference fields.
+
+The current Austin IIE process constructed its system using the
+earlier priority order. The layer miter study explicitly holds the
+original priority order fixed. Subsequent sweeps use stable order
+unless a historical control is identified.

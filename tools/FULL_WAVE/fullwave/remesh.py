@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from .native import project, independent
-from .topology import Mesh, norm, unit, normals, edge_index, check
+from .topology import Mesh, norm, unit, normals, edge_index, check, priority
 
 
 def dot(a, b):
@@ -131,7 +131,7 @@ def _collapse(mesh, lines, size, corner_angle, anchors):
     select = select[(links==degree[select]) & (valence[i]+valence[j]>2*degree[select]+2)]
     if not len(select):
         return mesh, lines, 0
-    select = select[np.argsort(ratio[select])]
+    select = select[priority(ratio[select])]
     pairs = e[select]
     u, v = pairs[independent(pairs, adj)].T
     change = (on[v]&~on[u]) | fixed[v]
@@ -195,7 +195,7 @@ def _flip(mesh, lines):
     improve = improve[~np.isin(newkey[improve], keys)]
     if not len(improve):
         return 0
-    improve = improve[np.argsort((before-after)[improve])]
+    improve = improve[priority((before-after)[improve])]
     _, once = np.unique(newkey[improve], return_index=True)
     improve = improve[np.sort(once)]
     rank = np.arange(len(improve))

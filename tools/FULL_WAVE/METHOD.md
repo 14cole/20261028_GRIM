@@ -89,6 +89,17 @@ reduce jumps across thin sections. A large angle deficit protects a cone
 tip and reduces target spacing nearby. Projection and the symmetry check
 are sampled numerical safeguards. They do not establish a Hausdorff bound.
 
+Use the original index order of the geometrically sorted vertices or
+edges for equal keys in welds, collapse selection and diagonal swaps.
+The previous quicksort broke ties differently between NumPy CPU paths.
+A different independent set at the first collapse can change the
+entire mesh. The Windows and Linux geometry regression in
+`checks/mesh_trace.py` records ordered connectivity and quantized
+vertices. It does not guarantee identical floating-point results for
+arbitrary input rotations, library versions or processors. Use
+`python -m checks.legacy_measure` in place of `python -m checks.measure`
+to reproduce a historical benchmark on its original NumPy CPU path.
+
 For a closed air-facing skin on an unstructured mesh, query a bounding
 box tree for nearby triangles whose normals oppose a vertex normal.
 Use the projected line and both normals to reject the back face of a

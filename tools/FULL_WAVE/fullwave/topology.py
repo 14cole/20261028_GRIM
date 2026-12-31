@@ -17,6 +17,15 @@ def norm(a):
     return np.sqrt(np.sum(a*a, axis=-1))
 
 
+def priority(keys):
+    """Use the sorted geometric edge or vertex ID to break equal priorities.
+
+    NumPy quicksort breaks ties differently across CPU dispatch targets.
+    A different independent collapse set changes subsequent current bases.
+    """
+    return np.argsort(keys,kind="stable")
+
+
 def unit(a):
     length = norm(a)
     if np.any(length == 0):
@@ -86,7 +95,7 @@ def index(t, block=None, weld=None):
         from scipy.sparse.csgraph import connected_components
         adjacency = coo_matrix((np.ones(len(pairs)), pairs.T), shape=(len(p), len(p)))
         count, group = connected_components(adjacency, directed=False)
-        sort = np.argsort(group)
+        sort = priority(group)
         starts = np.r_[0, np.cumsum(np.bincount(group))]
         for i in np.where(np.diff(starts)>2)[0]:
             members = p[sort[starts[i]:starts[i+1]]]

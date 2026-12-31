@@ -14,6 +14,7 @@ GROUPS = [
         'FAMILY':'Sphere series, round-body controls and the external dense solver',
         'AUSTIN':'Published computations and measured RCS, separated by source',
         'PRIME':'UT Austin metal, resin and open-duct aircraft holdouts',
+        'CURRENT':'Delivered edge ordering, comparison solver and multiple finned-body controls',
         'MATCHED':'Fresh processes, same host and common finer-mesh controls',
         'COHERENCE':'Local phasor changes even when RCS agrees',
         'EQUAL':'Baseline mesh sensitivity and the fastest runs at common error targets',
@@ -105,7 +106,12 @@ def index():
              'A field comparison on the same mesh isolates the algorithm, and a '
              'matrix comparison alone has no direct dB interpretation. Earlier '
              'experiments include rejected methods and earlier code revisions.','',
-             'For the preselection mesh defaults in older reports, use '
+             'Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-changing-production-meshes), '
+             'the remesher used NumPy quicksort for equal priorities. For historical '
+             'replays use the solver at `8b6d03e` on the original CPU dispatch path. '
+             'To repeat a single `checks.measure` call with the old ordering, '
+             'run `checks.legacy_measure` with the same arguments. For the '
+             'preselection mesh defaults in older reports, use '
              '`fin_refine=false` or the solver at `7a51516`. The rim controls and '
              'isolated comparison name their choices explicitly. Compare the '
              'actual unknown count, factor choice, precision and symmetry group '

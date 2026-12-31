@@ -1,6 +1,6 @@
 """Localize release grid portability differences without assembling matrices."""
 from argparse import ArgumentParser
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import hashlib
 import json
 import platform
@@ -23,14 +23,14 @@ def signature(m):
     return [len(m.faces),digest(m.faces),digest(np.rint(m.points*1.e10))]
 
 
-class Order:
-    """Change only how the remesher breaks ties in a control run."""
-    def __getattr__(self,key):
-        return getattr(np,key)
-
-    def argsort(self,keys,**kwargs):
-        kwargs.setdefault('kind','stable')
-        return np.argsort(keys,**kwargs)
+@contextmanager
+def order(stable):
+    """Reproduce the legacy processor-dependent mesh for experiments only."""
+    with ExitStack() as stack:
+        if not stable:
+            for mod in (remesh,topology):
+                stack.enter_context(patch.object(mod,'priority',np.argsort))
+        yield
 
 
 def trace(medium,stable=False):
@@ -53,10 +53,7 @@ def trace(medium,stable=False):
     opts = dict(threads=4)
     if medium=='loaded':
         opts.update(quality='survey',algorithm='symmetric')
-    with ExitStack() as stack:
-        if stable:
-            stack.enter_context(patch.object(remesh,'np',Order()))
-            stack.enter_context(patch.object(topology,'np',Order()))
+    with ExitStack() as stack, order(stable):
         for name in ['_split','_collapse','_flip','_relax','fit_surface']:
             mod = solver if name=='fit_surface' else remesh
             stack.enter_context(patch.object(mod,name,wrap(getattr(mod,name),name)))

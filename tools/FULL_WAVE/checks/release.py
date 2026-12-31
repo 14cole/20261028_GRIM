@@ -1,6 +1,7 @@
 """End-to-end, per-platform check of a full monostatic grid and its GRIM file."""
 from __future__ import annotations
 from argparse import ArgumentParser
+from contextlib import nullcontext
 from pathlib import Path
 import os
 import sys
@@ -16,27 +17,34 @@ from .metrics import report,score
 from .test_files import ROOT
 
 
-def regression(medium):
+def regression(medium,control=False,legacy=False,save=None):
     sys.path[:0] = [str(ROOT), str(ROOT/'tools/GHOST')]
     from GRIM_Backend.datasets.grid import RcsGrid
     from .matched_report import restore
     from .large_pec import load
+    from .mesh_trace import order
+    threads = 1 if control else 4
     for key in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS'):
-        if os.environ.get(key)!='4':
-            raise ValueError(f'Run the release regression with {key}=4')
-    gold = (restore()[1.5,'fins'] if medium=='pec'
-            else load('loaded-dense-rocket-1.5','cut_fields.csv'))
+        if os.environ.get(key)!=str(threads):
+            raise ValueError(f'Run the release regression with {key}={threads}')
+    previous = (restore()[1.5,'fins'] if medium=='pec'
+                else load('loaded-dense-rocket-1.5','cut_fields.csv'))
+    gold = previous if control or legacy else load(medium,'release_controls.csv')
     src = ROOT/'GRIM_Backend/assembly/example/rocket.stl'
     with TemporaryDirectory() as temp:
         folder = Path(temp)
-        opts = dict(threads=4)
+        opts = dict(threads=threads)
         if medium=='loaded':
             opts.update(algorithm='symmetric',quality='survey',pack_scratch=True,
                         scratch_dir=temp,cache_waves=True)
+        if control:
+            opts = dict(algorithm='dense',precision='double',threads=threads,compress_rhs=False,
+                        quality=opts.get('quality','standard'),angular_interpolation=False)
         extra = {} if medium=='pec' else model(medium)
         start = perf_counter()
         t = read_surface_blocks(src)[0]*(.0254*100/60)
-        out = solve(t,[1.5],np.arange(360.),options=opts,progress=None,**extra)
+        with order(False) if legacy else nullcontext():
+            out = solve(t,[1.5],np.arange(360.),options=opts,progress=None,**extra)
         solve_s = perf_counter()-start
         d, = out.diagnostics
         if list(folder.iterdir()):
@@ -56,15 +64,25 @@ def regression(medium):
             raise AssertionError('Unexpected cross-polar response in a mirror plane')
         # This controls changes from the same mesh only. A successful
         # result does not guarantee that the discretization is accurate.
-        if (delta['relative_complex_peak']>5.e-5 or delta['worst_dB']>.04
-                or delta['weak_worst_dB']>.2 or d['relative_residual']>5.e-5):
+        if d['relative_residual']>5.e-5:
+            raise AssertionError("Failed linear residual in platform check")
+        if not (control or legacy) and (delta['relative_complex_peak']>5.e-5 or
+                delta['worst_dB']>.04 or delta['weak_worst_dB']>.2):
             raise AssertionError(f'Change from the archived 1.5 GHz grid. {delta}')
+        if save:
+            Path(save).parent.mkdir(parents=True,exist_ok=True)
+            np.save(save,x)
         report('platform',start,medium=medium,dof=d['dof'],method=d['algorithm'],
                solve_s=solve_s,cross_m=cross,residual=d['relative_residual'],
-               alerts=d['alerts'],**delta)
+               control=control,legacy=legacy,save=save,alerts=d['alerts'],
+               historical=score(x[:,:2],previous[:,:2]),**delta)
 
 
 if __name__=='__main__':
     p = ArgumentParser()
     p.add_argument('medium',choices=['pec','loaded'])
-    regression(p.parse_args().medium)
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument('--control',action='store_true',help='Collect a direct double-precision control')
+    mode.add_argument('--legacy',action='store_true',help='Reproduce historical processor-dependent ties')
+    p.add_argument('--save')
+    regression(**vars(p.parse_args()))

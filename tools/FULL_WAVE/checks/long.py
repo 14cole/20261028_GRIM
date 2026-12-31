@@ -14,16 +14,20 @@ from .long_material import MaterialSweeps  # included in this suite
 class Long(unittest.TestCase):
     @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), 'Needs the GRIM checkout')
     def test_mesh_order(self):
-        """Report edge-tie choices on different NumPy dispatch targets."""
+        """Check geometric ties in the production mesh against the Linux archive."""
         import json
         from .mesh_trace import trace
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[1]/'results/release_trace.jsonl'
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
         for medium in ('pec','loaded'):
-            raw = trace(medium)
             stable = trace(medium,stable=True)
-            for row in (raw,stable):
-                self.assertGreater(row['dof'],0)
-                row['sequence'] = row['sequence'][:3]+row['sequence'][-1:]
-                print('FULL_WAVE trace '+json.dumps(row),flush=True)
+            stable['sequence'] = stable['sequence'][:3]+stable['sequence'][-1:]
+            for row in rows:
+                if row['medium']==medium and row['stable']:
+                    self.assertEqual(row['dof'],stable['dof'])
+                    self.assertEqual(row['sequence'],stable['sequence'])
+            print('FULL_WAVE trace '+json.dumps(stable),flush=True)
 
     @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), 'Needs the GRIM checkout')
     def test_release_grids(self):

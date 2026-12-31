@@ -4,7 +4,7 @@ Start with the [coverage table](../SUPPORT.md) and the [method and conventions](
 
 A series or controlled independent calculation can reveal physical error. An experimental measurement also contains target, material and range uncertainties. A change between two meshes measures sensitivity. A field comparison on the same mesh isolates the algorithm, and a matrix comparison alone has no direct dB interpretation. Earlier experiments include rejected methods and earlier code revisions.
 
-For the preselection mesh defaults in older reports, use `fin_refine=false` or the solver at `7a51516`. The rim controls and isolated comparison name their choices explicitly. Compare the actual unknown count, factor choice, precision and symmetry group in each raw record before interpreting a timing difference.
+Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-changing-production-meshes), the remesher used NumPy quicksort for equal priorities. For historical replays use the solver at `8b6d03e` on the original CPU dispatch path. To repeat a single `checks.measure` call with the old ordering, run `checks.legacy_measure` with the same arguments. For the preselection mesh defaults in older reports, use `fin_refine=false` or the solver at `7a51516`. The rim controls and isolated comparison name their choices explicitly. Compare the actual unknown count, factor choice, precision and symmetry group in each raw record before interpreting a timing difference.
 
 ## External controls and the comparison solver
 
