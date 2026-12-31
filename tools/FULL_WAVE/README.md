@@ -280,6 +280,13 @@ actual integrated entry count, checks and rank. On a short object or
 an incompatible symmetry it uses directly integrated blocks. Compare
 with `hierarchical` or `dense` on a smaller sweep before relying on it.
 Use `scratch_dir` to spill unfinished strips to a temporary file.
+The plan gives a disk allowance. You can set `scratch_gb` to a lower
+hard cap for the compressed algorithms. A lower cap carries the risk of
+stopping during assembly. The solver warns before starting and removes
+its temporary file on refusal or cancellation. The working RAM limits
+and high-water marks for blocks are separate for assembly, factorization
+and substitution. These track solver arrays and omit the rest of the
+Python process, which has its own allowance in the plan.
 
 ### Reciprocal surface problems
 

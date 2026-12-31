@@ -36,6 +36,7 @@ class Options:
     threads: int = 4
     memory_gb: float = 24.
     scratch_dir: str | os.PathLike | None = None
+    scratch_gb: float | None = None
     symmetry: bool = True
     align: bool = True
     angular_interpolation: bool = True
@@ -62,6 +63,10 @@ class Options:
             raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric or cyclic")
         if self.algorithm=='cyclic' and (not self.symmetry or self.scratch_dir or self.precision=='mixed'):
             raise ValueError("Cyclic modes require symmetry and in-memory double precision")
+        if self.scratch_gb is not None and (self.scratch_dir is None or
+                self.algorithm not in ('hierarchical','axial','symmetric') or
+                not .001<=self.scratch_gb<1.e6):
+            raise ValueError("A scratch cap in GB requires a compressed algorithm and scratch_dir")
         if self.near_tolerance is not None and not 1.e-8<=self.near_tolerance<=1.e-2:
             raise ValueError("Choose a near-pair tolerance between 1e-8 and 1e-2")
         if not 1.e-8<=self.rank_tolerance<=1.e-4:
@@ -430,6 +435,11 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
                                    axial_rows=rows if options.algorithm in ('axial','symmetric') else 0,
                                    symmetric=options.algorithm=='symmetric')
         disk = hierarchy['disk']
+        if options.scratch_gb is not None and disk>options.scratch_gb*1e9:
+            hierarchy['forecast_disk'] = disk
+            disk = hierarchy['disk'] = int(options.scratch_gb*1e9)
+            alerts.append(f"Scratch cap below {hierarchy['forecast_disk']/1e9:.2f} GB forecast. "
+                          "The solve stops if compressed blocks reach the cap")
         mem = hierarchy['estimate']
         algorithm = 'hierarchical' if options.algorithm=='auto' else options.algorithm
         seconds = (1.+seconds/(1.+(max(sizes)/12500)**.9)+1.3e-7*sum(v*v for v in sizes))
@@ -447,6 +457,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         if hierarchy is not None:
             hierarchy['reserve'] += mem_probes
             hierarchy['allocate'] -= mem_probes
+            hierarchy['factor_allocate'] -= mem_probes
+            hierarchy['solve_allocate'] -= mem_probes
             hierarchy['estimate'] += mem_probes
     info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows,
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
@@ -516,7 +528,8 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
         guard = stats.hierarchy
         summary = p.diagnostics['hierarchy']
         summary.update(piece_bytes=stats.piece_bytes,factor_bytes=stats.hierarchy_bytes,
-                       peak_workspace=guard.peak,max_rank=guard.rank,low_rank_blocks=guard.compressed,
+                       peak_workspace=guard.peak,peak_by_phase=guard.high_water,
+                       max_rank=guard.rank,low_rank_blocks=guard.compressed,
                        dense_strips=guard.dense,max_remainder=guard.remainder)
         p.diagnostics['residual_type'] = 'independent signed row projection'
         if stats.axial is not None:
@@ -670,6 +683,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             disk = info['estimated_disk_bytes']
             if disk and progress:
                 progress(f"Temporary disk budget {disk/1e9:.2f} GB. Speed depends on local storage.")
+                if (info['hierarchy'] or {}).get('forecast_disk'):
+                    progress(f"Warning at {ghz:g} GHz. {info['alerts'][-1]}")
             if not plan:
                 if disk and disk>shutil.disk_usage(opts.scratch_dir).free:
                     raise ValueError(f"Disk factors require {disk/1e9:.2f} GB of free temporary space")

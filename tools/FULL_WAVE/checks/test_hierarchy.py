@@ -44,6 +44,26 @@ class LowRank(unittest.TestCase):
         b.add(200)
         with self.assertRaisesRegex(ValueError,"exceeded"):
             b.need(300)
+        b.enter('substitution',300)
+        b.need(100)
+        self.assertEqual(b.high_water,{'assembly':500,'substitution':300})
+        with self.assertRaisesRegex(ValueError,"substitution"):
+            b.need(101)
+
+    def test_cap(self):
+        import tempfile
+        from pathlib import Path
+        a = bodies.turned(bodies.CAN,16)
+        with tempfile.TemporaryDirectory() as folder:
+            opts = dict(minimum=350,leaf_size=128,algorithm='hierarchical',scratch_dir=folder,
+                        precision='double',scratch_gb=.001,threads=1,symmetry=False)
+            args = dict(mesh=a,frequencies=[.35],azimuths=[12.],progress=None,options=opts)
+            info = solve(**args,plan=True)[0]
+            self.assertGreater(info['hierarchy']['forecast_disk'],1e6)
+            self.assertEqual(info['estimated_disk_bytes'],1e6)
+            with self.assertRaisesRegex(ValueError,'planned disk'):
+                solve(**args)
+            self.assertEqual(list(Path(folder).iterdir()),[])
 
     def test_spill_and_chunks(self):
         import tempfile
@@ -57,6 +77,10 @@ class LowRank(unittest.TestCase):
             on_disk = solve(**args,options=dict(opts,scratch_dir=folder))
             self.assertEqual(list(Path(folder).iterdir()),[])
             d = on_disk.diagnostics[0]
+            phases = d['hierarchy']['peak_by_phase']
+            for phase,limit in zip(('assembly','factorization','substitution'),
+                                   ('allocate','factor_allocate','solve_allocate')):
+                self.assertLessEqual(phases[phase],d['hierarchy'][limit])
             self.assertLess(d['hierarchy']['chunk'],d['independent_looks'])
             self.assertLessEqual(d['hierarchy']['piece_bytes'],d['estimated_disk_bytes'])
             np.testing.assert_allclose(on_disk.field,in_memory.field,rtol=3.e-10,atol=1.e-11)

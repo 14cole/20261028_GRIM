@@ -862,3 +862,17 @@ this surface, the longest miter is 10.25 times the normal thickness,
 so the solver warns about the physical tip. This is a geometry result.
 The electromagnetic solve and refinement check are still outstanding.
 Next separate workspace by phase and bound recompression by actual rank.
+
+## Separate hierarchy workspace budgets
+
+The regional and modal checks passed here. Thirteen tests passed with
+python -m unittest checks.test_hierarchy checks.test_symmetric
+checks.test_axial. These include hard disk cap refusal with scratch
+cleanup and the three actual phase limits. For results/phase_plans.jsonl
+run python -m checks.spill_plans --symmetric --leaf N for N of 1280,
+896 and 448. The largest impedance survey at 10 GHz, leaf 896, now
+estimates 12.51 GB RAM including probes and 36.92 GB disk. Factorization
+can use the memory released by the physical assembly slabs. An explicit
+scratch_gb option caps compressed storage below forecast if needed.
+Next measure rank-aware merges and the final metal profile. Keep the
+original 10 GHz results separate as they use the earlier memory logic.

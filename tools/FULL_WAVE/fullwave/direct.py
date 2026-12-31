@@ -408,7 +408,11 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         q = blocks[idx]
         stats.notify('Solving block',step+1,len(blocks),stats.piece_bytes,force=(step==0))
         z,matrices[idx] = matrices[idx],None
-        factor = None if hierarchy is None else z.factor(stats,cancel)
+        factor = None
+        if hierarchy is not None:
+            z.cfg.budget.enter('factorization',hierarchy.get('factor_allocate',hierarchy['allocate']))
+            factor = z.factor(stats,cancel)
+            z.cfg.budget.enter('substitution',hierarchy.get('solve_allocate',hierarchy['allocate']))
         for start in range(0,looks,chunk):
             check(cancel)
             sl = slice(start,min(looks,start+chunk))

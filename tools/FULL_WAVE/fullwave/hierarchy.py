@@ -26,15 +26,24 @@ class Budget:
     """Count persistent hierarchy arrays and reserve temporary work before use."""
     def __init__(self,limit):
         self.limit = limit
+        self.phase = 'assembly'
+        self.high_water = {}
         self.bytes = self.peak = 0
         self.compressed = self.dense = self.rank = 0
         self.remainder = 0.
 
+    def enter(self,phase,limit):
+        self.limit,self.phase = limit,phase
+        self.need(0)
+
     def need(self,extra):
-        self.peak = max(self.peak,self.bytes+int(extra))
-        if self.peak>self.limit:
-            raise ValueError("Adaptive low-rank blocks exceeded the working memory estimate. "
-                             "Use a coarser mesh or the dense disk path")
+        proposed = self.bytes+int(extra)
+        self.peak = max(self.peak,proposed)
+        self.high_water[self.phase] = max(self.high_water.get(self.phase,0),proposed)
+        if proposed>self.limit:
+            raise ValueError(f"Adaptive low-rank blocks exceeded the working memory estimate in {self.phase}. "
+                             f"Need {proposed/1e9:.3f} GB for blocks with {self.limit/1e9:.3f} GB available. "
+                             "Use smaller leaves, a coarser mesh or the dense disk path")
 
     def add(self,value):
         self.need(value)
@@ -406,7 +415,12 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axia
         adjacent = (2*height*peak*item+16*max(8_388_608,64*n)*2)
         during_assembly = max(during_assembly,distant,adjacent)
     during_solution = 16*2*chunk*(n+12*peak)
-    reserved = int(1.1*(resident+max(during_assembly,waves+during_solution)))
+    # The panel buffers are released before factorization. With streamed
+    # illumination, neither incident nor receive waves coexist with the
+    # large range approximations. Charge persistent blocks in every phase.
+    reserved = int(1.1*(resident+during_assembly))
+    fact = int(1.1*(resident+(waves if chunk>=looks else 0)))
+    solve = int(1.1*(resident+waves+during_solution))
     sizes_est = [v*v*item*min(1.,.70*(7500/v)**.55) for v in sizes]
     full = sum(v*v*item for v in sizes)
     if symmetric:
@@ -420,8 +434,10 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axia
     if spill:
         disk = int(1.02*min(full,1.65*storage))+1048576
         storage = max(sizes_est)
-    estimate = int(reserved+storage+item*max(2*min(peak,leaf)**2,3*max(leaves)*peak))
+    temp = item*max(2*min(peak,leaf)**2,3*max(leaves)*peak)
+    estimate = int(max(reserved+(0 if spill else storage),fact+storage+temp,solve+storage))
     result = dict(reserve=reserved,allocate=limit-reserved,estimate=estimate,
+                  factor_allocate=limit-fact,solve_allocate=limit-solve,
                   dtype=np.dtype(dtype).name,leaf=leaf,tolerance=tolerance,
                   disk=disk,chunk=chunk)
     if axial_rows:
