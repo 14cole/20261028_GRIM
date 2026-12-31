@@ -555,3 +555,23 @@ retained even below the warning threshold. At a mathematical null,
 the dB ratio is undefined. Prefer the absolute leakage in meters.
 Neither two-grid agreement nor a small global complex error guarantees
 a relative error for any particular null.
+
+### Optional frequency interpolation
+
+Restrict this mode to closed combined-field PEC. Order the requested
+frequencies within bands satisfying 2π R Δf/c ≤ 2.4 with bounding radius
+R. Use at most 512 consecutive frequencies and skip bands of fewer than
+28. Fit barycentric polynomials at the 11 requested frequencies nearest
+Chebyshev extrema. Remove the translation phase of the bounding-box
+center before fitting. Up to ten separate solves near intervening
+midpoints check the complete complex grid. Also drop two interior fit
+nodes and compare the reduced-order prediction at every remaining
+frequency. The high-order prediction must match direct checks within
+the user tolerance and the independent order within twice the tolerance.
+Use a denominator floor of 1e−4 times the largest sampled magnitude.
+Reject badly conditioned node sets. Keep all directly solved values.
+Do a full direct sweep within a band if the current count changes at
+the checks, a direct solve warns or a test fails. Unseen sharp resonances
+are still possible. A full sweep with this option omitted is the
+comparison of record. See `checks/test_frequency.py` for analytic phase,
+fallback, ordering and complete bistatic field tests.

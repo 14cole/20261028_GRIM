@@ -1,0 +1,78 @@
+"""Frequency interpolation is conditional on extra direct field solves."""
+import json
+import unittest
+
+import numpy as np
+
+from fullwave import solve
+from fullwave.files import frame
+from fullwave.frequency import schedule,nodes
+from fullwave.materials import C0
+from orchestration.checks.full_wave.bodies import box
+
+
+class Frequency(unittest.TestCase):
+    def test_checked_phase(self):
+        f = np.linspace(.71,.90,64)
+        n = 7
+        r = frame(np.arange(n)*25.,[18.])[0]
+        tx = frame([36.],[43.])
+        geometry = box([0.]*3,[.08]*3)+[203.,-40.,5.]
+        center = (geometry.min((0,1))+geometry.max((0,1)))*.5
+        for transmitter in [None,tx]:
+            distance = (r+(r if transmitter is None else transmitter[0]))@center
+            want = np.exp(1j*(2.e9*np.pi/C0)*f*distance[:,None])
+            want = (want*(1.+2j*f+3*f**3))[:,None,:,None]*np.arange(4)
+            for irregular in [False,True]:
+                data = np.full_like(want,np.nan)
+                records = [None]*len(f)
+                order = np.random.default_rng(88).permutation(len(f)) if irregular else np.arange(len(f))
+                done = []
+                for j in schedule(f[order],data,records,geometry,r,transmitter,1.e-6,None,None):
+                    data[:,:,j] = want[:,:,order[j]]
+                    records[j] = dict(alerts=[],dof=250)
+                    done.append(j)
+                self.assertLess(len(done),len(f)//2)
+                self.assertTrue(all(rec['frequency_check']['accepted'] for rec in records))
+                np.testing.assert_allclose(data,want[:,:,order],atol=2.e-10,rtol=2.e-10)
+
+    def test_fallback(self):
+        f = np.linspace(.71,.88,64)
+        r = frame([0.],[0.])[0]
+        geometry = box([-.05]*3,[.05]*3)
+        for case in ['spike','mesh','alert']:
+            data = np.full((1,1,len(f),4),np.nan,complex)
+            records = [None]*len(f)
+            spike = nodes(f)[1][2]
+            seen = []
+            for j in schedule(f,data,records,geometry,r,None,1.e-4,None,None):
+                data[:,:,j] = 1.+int(j==spike and case=='spike')
+                records[j] = dict(alerts=['suspect'] if j==spike and case=='alert' else [],
+                                  dof=301 if j==spike and case=='mesh' else 300)
+                seen.append(j)
+            self.assertEqual(sorted(seen),list(range(len(f))))
+            self.assertTrue(all(not rec['frequency_check']['accepted'] for rec in records))
+
+    def test_public(self):
+        t = box([-.02,-.03,-.02],[.02,.03,.02])+[.3,-.17,.15]
+        f = np.linspace(.6,.665,31)[::-1]
+        opts = dict(minimum=26,threads=1,interior_points=0,symmetry=False)
+        args = dict(mesh=t,frequencies=f,azimuths=[11.,86.],elevations=[-3.,18.],
+                    progress=None,transmitter=(52.,-40.))
+        z = solve(**args,options=dict(opts,frequency_tolerance=1.e-4))
+        ids = [i for i,d in enumerate(z.diagnostics) if d['algorithm']=='interpolated']
+        self.assertTrue(ids)
+        np.testing.assert_array_equal([d['ghz'] for d in z.diagnostics],f)
+        json.dumps(z.diagnostics,allow_nan=False)
+        args['frequencies'] = f[ids]
+        direct = solve(**args,options=opts)
+        np.testing.assert_allclose(z.field[:,:,ids],direct.field,rtol=1.e-6,atol=1.e-12)
+        opts['frequency_tolerance'] = .01
+        with self.assertRaisesRegex(ValueError,'closed PEC'):
+            solve(**args,blocks={'*':dict(sheet=120.)},options=opts)
+        with self.assertRaisesRegex(ValueError,'verify'):
+            solve(**args,options=dict(opts,strict=True))
+
+
+if __name__=='__main__':
+    unittest.main()

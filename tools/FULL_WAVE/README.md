@@ -207,6 +207,7 @@ Choose settings in `options`. CLI switches `--quality`, `--verify` and
 | `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |
 | `symmetry`, `align`, `fit` | Enable or disable symmetry, a stable geometry frame and CAD chord correction. Set `weld_m` for an explicit absolute vertex tolerance in meters. |
 | `compress_rhs`, `angular_interpolation` | Select independent excitations, or check angular interpolation for the cyclic case. Disable to test all requested columns directly apart from symmetry. |
+| `frequency_tolerance` | Optional checked frequency interpolation for combined-field closed PEC. Omit for direct frequency solves. Incompatible with `verify`, `strict`, material or sheet models. |
 | `interior_points` | Off-surface consistency checks on closed boundaries. Zero disables them. No finite set can detect every spurious mode. |
 | `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. The solver can increase the count to resolve the outer wavelength. |
 
@@ -308,3 +309,17 @@ It uses the axial shortcut when separated interaction blocks qualify.
 Small problems can take longer than dense LU. This option is incompatible
 with the default combined-field PEC test. Keep the combined-field
 equation for closed metal unless explicitly studying pure EFIE resonances.
+
+### Closely spaced frequencies
+
+For a closed conducting body, try `"frequency_tolerance": 0.001` in
+`options` for a dense, narrow sweep. The solver removes the phase
+associated with the bounding-box center. It checks directly solved
+frequencies left out of the fit and compares two interpolation orders.
+A band with changing current count, a warning at a solved frequency
+or a failed check uses direct solutions throughout. Inspect
+`frequency_check` and `algorithm` for each frequency. Indices refer to
+the original frequency array and start at zero. An interpolated sample
+has no independent mesh, current or residual. Narrow resonances can
+remain undetected. Leave the option unset for an accuracy study or
+when checking a suspected resonance. The plan budgets every frequency.

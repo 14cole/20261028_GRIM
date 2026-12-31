@@ -1017,3 +1017,15 @@ passed, reducing 81.34 million matrix evaluations to 59.52 million.
 At this size that does not pay back the overhead relative to dense.
 Keep the shortcut optional. Next compare dense and symmetric two-current
 surveys and check whether frequency interpolation reduces work safely.
+
+## Explicit, checked short-band sweeps
+
+Run python -m unittest checks.test_frequency. All three passed. The
+generator retains directly solved frequencies in original grid order,
+including independent checks. It tests a second polynomial at all
+predicted positions. Cases with a spike in the validation set, a mesh
+change or a solver warning ran every frequency directly. The option is
+disabled by default and unavailable in verification or material runs.
+Next use python -m checks.frequency_trial direct then with a separate
+tag, --reference direct and --tolerance 0.001 to measure actual end-to-end
+cost versus the independent series. Look for redundant remeshing.

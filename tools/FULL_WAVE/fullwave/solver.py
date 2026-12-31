@@ -41,6 +41,7 @@ class Options:
     symmetry: bool = True
     align: bool = True
     angular_interpolation: bool = True
+    frequency_tolerance: float | None = None
     share: float = .03
     compress_rhs: bool | None = None
     precision: str = 'auto'
@@ -72,6 +73,11 @@ class Options:
             raise ValueError("cache_waves must be true, false or null")
         if self.near_tolerance is not None and not 1.e-8<=self.near_tolerance<=1.e-2:
             raise ValueError("Choose a near-pair tolerance between 1e-8 and 1e-2")
+        if self.frequency_tolerance is not None:
+            if not 1.e-7<=self.frequency_tolerance<=.02:
+                raise ValueError("Choose a relative frequency tolerance from 1e-7 to 0.02")
+            if self.strict or self.verify or self.share==0. or self.volume_cells is not None:
+                raise ValueError("Frequency interpolation needs combined-field PEC without verify or strict")
         if not 1.e-8<=self.rank_tolerance<=1.e-4:
             raise ValueError("Relative rank tolerance must be between 1e-8 and 1e-4")
         if type(self.leaf_size) is not int or not 128<=self.leaf_size<=4096:
@@ -646,30 +652,44 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     from .volume import solve_volume, variable
     if materials is not None and not isinstance(materials, dict):
         raise ValueError("Materials must be a dictionary of named media")
+    if opts.frequency_tolerance is not None and (materials or
+            (blocks is not None and (not isinstance(blocks,dict) or
+             any(b!={'minus':'pec','plus':'air'} for b in blocks.values())))):
+        raise ValueError("Frequency interpolation is limited to closed PEC without loading")
     if variable(materials or {}) or opts.volume_cells is not None:
         return solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
                             plan, progress, cancel, _memory_budget(opts), _compare)
     from .alignment import align
+    world = t
     t,local = align(t,opts)
     scene = None
     r, pol = frame(np.repeat(az, len(el)), np.tile(el, len(az)))
     tx_frame = frame(*transmitter) if transmitter is not None else None
+    data = None if plan else np.empty(shape, complex)
+    diagnostics = [] if plan else [None]*len(freq)
+    order = range(len(freq))
+    if not plan and opts.frequency_tolerance is not None:
+        from .frequency import schedule
+        order = schedule(freq,data,diagnostics,world,r,tx_frame,opts.frequency_tolerance,cancel,progress)
+    del world
     if local is not None:
         distance = (r+(r if tx_frame is None else tx_frame[0]))@local.origin
         r,pol = local.apply(r,pol)
         if tx_frame is not None:
             tx_frame = local.apply(*tx_frame)
-    data = None if plan else np.empty(shape, complex)
     changes = np.zeros(shape,np.float32) if not plan and (opts.verify or opts.strict) else None
-    diagnostics = []
-    for i, ghz in enumerate(freq):
+    for i in order:
+        ghz = freq[i]
         check(cancel)
         if scene is None or materials:
             scene = _model(t, labels, names, blocks, materials or {}, root, opts, cancel, ghz)
         if scene is None:
-            diagnostics.append(dict(ghz=float(ghz), dof=0, estimated_bytes=0, estimated_seconds=0.,
-                                    notes=["All interfaces vanish in air"], alerts=[]))
-            if not plan:
+            empty = dict(ghz=float(ghz), dof=0, estimated_bytes=0, estimated_seconds=0.,
+                         notes=["All interfaces vanish in air"], alerts=[])
+            if plan:
+                diagnostics.append(empty)
+            else:
+                diagnostics[i] = empty
                 data[:, :, i] = 0.
             continue
         looks = len(r) if transmitter is not None else len(fold_looks(scene.symmetry, 0., r, pol)[0])
@@ -708,6 +728,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 local.describe(info)
             del prepared
         if plan:
+            if opts.frequency_tolerance is not None:
+                info['notes'].append("Budgeted a full solve. Frequency interpolation is tested at run time")
             diagnostics.extend(records)
             continue
         info = records[-1]
@@ -722,7 +744,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if progress:
             for message in info['alerts']:
                 progress(f"Warning at {ghz:g} GHz. {message}")
-        diagnostics.append(info)
+        diagnostics[i] = info
         data[:, :, i] = fields[-1].reshape(len(az), len(el), 4)
     check(cancel)
     return diagnostics if plan else Result(az, el, freq, data, diagnostics, transmitter, changes)
