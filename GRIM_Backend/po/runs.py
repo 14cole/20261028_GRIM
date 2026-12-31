@@ -179,6 +179,8 @@ class Run:
             words.append(f"{found['bounces']} bounce{'s' if found['bounces'] > 1 else ''}")
         if found.get("round_body"):
             words.append("with GHOST")
+        if found.get("full_wave"):
+            words.append("full wave")
         return ", ".join(words)
 
     def _all_looks(self):

@@ -2,20 +2,22 @@
 
 The PO Solver tab computes the radar cross section of a whole body from its surface mesh, by
 physical optics (PO). A small body takes seconds, a large one with many looks hours. The
-result is an estimate, not a full-wave solution: the table under [Accuracy](#accuracy) says how
-close it comes.
+result is an estimate: the table under [Accuracy](#accuracy) says how close it comes. Where the
+computer has the memory for it, **Full wave** solves the whole body with all its waves instead, and
+nearly every single look comes within 3 dB (see [Full wave](#full-wave)).
 
 1. **Body**: choose the surface mesh, or drop its file anywhere on the tab. The list beside the
    name holds the meshes that you solved lately. The units are inches unless you choose others.
    Compare the size that the tab shows, because mesh files do not say their units.
-   For a rocket or a missile, check **Solve the round body with GHOST** (see
+   Check **Full wave** if the tab says that it fits this computer. For a rocket or a missile at
+   higher frequencies, check **Solve the round body with GHOST** (see
    [Round body with GHOST](#round-body-with-ghost)).
 2. **Material**: bare metal, one coating, or a material for each block of the mesh. You can drop a
    material file on a block.
 3. **Radar looks**: enter the frequencies, azimuths and elevations, each as a list or a range.
    Dots around the shape show from where the radar looks, one for each azimuth at each elevation.
 4. **Result**: a name is proposed from the mesh and its materials, such as `body_po_nose_ram` with the
-   coating `ram` on the block `nose`, or `body_po_ram` with it on the whole body. Type another one if
+   coating `ram` on the block `nose`, or `body_full_wave` in full wave. Type another one if
    you like. Results go beside the mesh, or to the folder that you choose with **Folder…**.
 5. Press **Solve**. The run joins the list beside the shape, and its plot takes the place of the one
    before when it is done. You can press it while the tab still reads the mesh: the run starts once the
@@ -41,8 +43,8 @@ solved, and the list says **Failed**. Click it to see why.
 
 The list tells the runs apart: **Material** names each coating with its blocks, such as `nose: ram`,
 or alone if it covers the whole body. **Looks** has the frequencies and the elevations, and the
-azimuths unless they are a full turn. It also says when the bounces are limited, or GHOST solves the
-round body. Rest the pointer on a run, also on one that waits, to read all of it.
+azimuths unless they are a full turn. It also says when the bounces are limited, GHOST solves the
+round body, or the run is in full wave. Rest the pointer on a run, also on one that waits, to read all of it.
 
 A run that is done is plotted alone. Click another one to plot that one alone, or go to it with the
 arrow keys. Check others to plot them with it, up to five at a time. With several runs, each has its
@@ -130,10 +132,57 @@ These are left out, so the real return is higher where they matter:
 - Waves that creep or travel along the skin. They matter for bodies shorter than about
   5 wavelengths, and near the nose and tail of slender, pointed ones, where they are most
   of the return: the real one can be 5 to 10 dB higher, and far higher where both ends are
-  pointed. Do not judge the nose-on level of such a body by PO alone: if it is round, let
-  [GHOST](#round-body-with-ghost) solve it. A coating
+  pointed. Do not judge the nose-on level of such a body by PO alone: solve it in
+  [full wave](#full-wave), or if it is round, let [GHOST](#round-body-with-ghost) solve it. A coating
   that absorbs little holds such a wave too: nose-on looks came out 4 to 25 dB low.
 - Anything without metal behind it, such as a radome that the radar looks through.
+
+In [full wave](#full-wave) the waves along the skin and between its parts are in the result.
+
+## Full wave
+
+With **Full wave** GRIM solves the electric currents on the whole skin at once, each part of it with all
+others. So the result has every wave that PO leaves out: those that run along the body and its fins, creep
+around them, and go back and forth between them. There are no bounces to choose, and GHOST is not needed.
+
+GRIM makes the triangles for it by itself, from the mesh that you have. They are even, fine enough for each
+frequency, and keep the edges and the round shape. So your mesh needs no certain size of triangles. It must
+only follow the shape, as for PO.
+
+This is how many single looks were within 3 dB of a reference, for four vehicles of bare metal with wings
+and fins, 84 to 100 in long, at every degree of azimuth from nose to tail and at elevations 0, 10, 20 and
+30 degrees, VV and HH. The references are full-wave solutions on other triangles, from solvers that are not
+part of GRIM:
+
+| Vehicle | PO, 1.5 GHz | Full wave, 1.5 GHz | PO, 3 GHz | Full wave, 3 GHz |
+| --- | --- | --- | --- | --- |
+| Rocket with four canards and four tail fins | 50% | 99.9% | 58% | 100% |
+| Rocket with four wings and four tail fins | 46% | 99.7% | 49% | 99.5% |
+| Cruise missile with one straight wing | 52% | 99.9% | 52% | 99.6% |
+| Rocket with four tail fins | | | 60% | 98.8% |
+
+These are the looks where two such references agree within 0.5 dB, 77% of them. Of all looks, deep nulls
+included, 98% were within 3 dB in full wave, and 48% with PO. The others were at least 30 dB below the highest
+look. The average level within 30 degrees of the nose was at most 0.6 dB off, and with PO up to 5.7 dB.
+
+It has its price: twice the frequency, or a body twice as long, takes up to 16 times the memory and 64 times
+the time. The tab tells both beside **Solve**, once it has made the triangles for the highest frequency. For
+360 looks at one frequency, on four processor cores:
+
+| Body | 1 GHz | 2 GHz | 3 GHz | 4 GHz | 6 GHz | 8 GHz |
+| --- | --- | --- | --- | --- | --- | --- |
+| The example rocket, 60 in long | 10 seconds, 0.7 GB | 20 seconds, 1.7 GB | 20 seconds, 1.8 GB | 30 seconds, 2.4 GB | 3 minutes, 9 GB | 10 minutes, 22 GB |
+| A rocket with wings and fins, 100 in long | 15 seconds, 1.3 GB | 20 seconds, 1.6 GB | 80 seconds, 5 GB | 4 minutes, 11 GB | 30 minutes, 50 GB | 3 hours, 160 GB |
+
+If a frequency needs more memory than is free, the tab says up to which one it fits. A few hundred more looks
+take hardly any time, but thousands do: with 14,400 looks the example rocket took 27 seconds instead of 4 at
+1 GHz, and about 2 minutes instead of 20 seconds at 2 GHz. Each frequency is solved by itself, so 20
+frequencies take 20 times as long as one. The run is a process of its own: **Cancel** ends it at once, and
+GRIM goes on if it runs out of memory.
+
+It needs bare metal, and a closed mesh. Solids may lie apart from each other, but not touch, nearly touch or
+run into each other, because current flows from one to the other there: join them to one solid in CAD. If a mesh
+cannot be solved, the box cannot be checked, and its tooltip says why.
 
 ## Round body with GHOST
 
@@ -326,7 +375,8 @@ less than 0.3% of what the radar lights.
 ## Accuracy
 
 [How the PO solver calculates](PO_SOLVER_METHOD.md) has the formulas and the comparisons behind these
-numbers. Against exact solutions of bare metal bodies the average level differs by:
+numbers. They are those of PO, and the ones in full wave stand [there](#full-wave). Against exact solutions
+of bare metal bodies the average level differs by:
 
 | Look | Average difference |
 | --- | --- |

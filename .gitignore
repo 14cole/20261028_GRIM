@@ -18,6 +18,7 @@ venv/
 !/tools/GHOST/ghost_backend/twod/assembly/native/ghost_rays.dll
 !/tools/GHOST/ghost_backend/twod/assembly/native/ghost_table.dll
 !/tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.windows-amd64.dll
+!/GRIM_Backend/po/calculation/native/full_wave.windows-amd64.dll
 *.so
 !/tools/GHOST/ghost_backend/twod/assembly/native/libghost_far.so
 !/tools/GHOST/ghost_backend/twod/assembly/native/libghost_fmm_inverse.so
@@ -28,6 +29,7 @@ venv/
 !/tools/GHOST/ghost_backend/twod/assembly/native/libghost_rays.so
 !/tools/GHOST/ghost_backend/twod/assembly/native/libghost_table.so
 !/tools/GHOST/ghost_backend/bor/native/bor_stream_kernel.linux-x86_64.so
+!/GRIM_Backend/po/calculation/native/full_wave.linux-x86_64.so
 *.pyd
 *.o
 *.obj

@@ -2779,7 +2779,7 @@ from GRIM_Backend.assembly.calculation.preparation import (
 from GRIM_Backend.assembly.calculation.response_checks import check_placed_responses
 from GRIM_Backend.assembly.calculation.ring_gaps import active_rings, bind_rings, open_ring, ring_record
 from GRIM_Backend.po.calculation.mesh_estimate import (
-    estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, what_is_counted,
+    estimate_is_unchanged, mesh_estimate_record, nose_azimuth_of, said_of,
 )
 
 
@@ -3068,8 +3068,7 @@ def prepare_feature_assembly(
         base_payload, estimate, sources.base.name)
     if estimate is not None:
         pre_validation_warnings.append(RecordNote(
-            f"The body response is a physical-optics estimate from the mesh {estimate.get('mesh')}, "
-            f"not a full-wave result: {what_is_counted(estimate)}. The vehicle is an estimate too."))
+            said_of(estimate) + ("" if estimate.get("full_wave") else " The vehicle is an estimate too.")))
     if estimate_unchanged and nose_azimuth is not None and not same_body_angle(
             "axis_az_deg", nose_azimuth, nose_azimuth_of(base_payload)):
         raise ValueError(
