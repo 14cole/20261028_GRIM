@@ -842,6 +842,17 @@ the phase and passive exponential decay. The scalar routines remain
 available to the tests. Compare the [real](results/WIDE.md) and
 [absorbing](results/MATERIAL_KERNEL.md) strip experiments.
 
+The signed symmetry map has at most one output for each input index.
+For small batches use the sparse row map directly. With at least
+16 rows and 128 active entries, pack the sign into the high bit of
+the validated source index. If outputs are clustered in the sampled
+source order, gather each orbit in ascending source order. Unroll
+sums of four and eight signed terms. For other orderings, stream the
+active source entries and scatter to the shorter result row. Both
+parts of a complex value fit in one baseline SSE2 register. The
+[layout comparison](results/PROJECTIONS.md) includes the slower
+intermediate variant and checks every projected entry.
+
 ### Interpreting checks
 
 On a closed body, the exterior equivalent currents continued into its

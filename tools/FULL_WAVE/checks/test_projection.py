@@ -6,6 +6,37 @@ from fullwave.assembly import reduce_rows
 
 
 class Projection(unittest.TestCase):
+    def test_contiguous_orbits(self):
+        from fullwave.assembly import _orbit_columns
+        rng = np.random.default_rng(113)
+        n,k = 96,1200
+        sizes = np.resize([4,8,0,2,1,6,5],k)
+        dest = np.repeat(np.arange(k),sizes)
+        w = len(dest)
+        sign = rng.choice([-1.,1.],w)
+        p = csr_matrix((sign,(np.arange(w),dest)),shape=(w,k))
+        self.assertIsNotNone(_orbit_columns(p,n))
+        self.assertIsNone(_orbit_columns(p,2))
+        self.assertIsNone(_orbit_columns(p[rng.permutation(w)],n))
+        matrix = rng.normal(size=(n,w))+1j*rng.normal(size=(n,w))
+        oracle = matrix@p
+        np.testing.assert_array_equal(reduce_rows(matrix,p,3,None),oracle)
+        np.testing.assert_array_equal(reduce_rows(matrix[:3],p,1,None),oracle[:3])
+        ix = rng.permutation(w)
+        random_map = p[ix].tocsr()
+        np.testing.assert_array_equal(reduce_rows(matrix,random_map,3,None),matrix@random_map)
+        scatter = np.arange(n,0,-1,dtype=np.int32)
+        scatter[1::2] *= -1
+        scatter[0] = 0
+        out = np.full_like(oracle,np.nan,order='C')
+        reduce_rows(matrix,p,3,None,out,scatter)
+        self.assertTrue(np.isnan(out[-1]).all())
+        np.testing.assert_array_equal(out[-2::-1],oracle[1:]*np.sign(scatter[1:,None]))
+        with self.assertRaises(InterruptedError):
+            reduce_rows(matrix,p,2,lambda:True)
+        with self.assertRaisesRegex(ValueError,'signed'):
+            reduce_rows(matrix,p*1j,1,None)
+
     def test_signed_scatter(self):
         n,w,k = 24, 391, 51
         rng = np.random.default_rng(9893)

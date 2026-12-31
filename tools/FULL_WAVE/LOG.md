@@ -1751,3 +1751,21 @@ python -m unittest checks.test_forecast checks.test_api
 checks.test_disk checks.test_cuts checks.test_cyclic
 checks.test_symmetric passed 29 tests. Next check the source
 projection kernels and the next large merge.
+
+## Projecting signed orbit sums
+
+The original axial 10 GHz profile spent 325.6 s in reduction
+on the EPYC 9V74 four-core run, 7483 MiB, maximum 0.00029 dB
+change through the floor from the other factorization. Probe
+six lifts of physical 4 GHz rows. The faster grouped gather
+regressed in natural source order. Keep the sign packed but
+use sequential source reads for that path. See results/PROJECTIONS.md
+for all four comparisons and commands. Final single-thread
+CPU medians fell from 0.1446 to 0.1067 s natural (308.8 MiB)
+and 0.1104 to 0.0553 s axial (436.9 MiB). Every complex entry
+agreed exactly with sparse multiplication. Rebuilt both libraries
+twice with Zig 0.13.0 and verified byte identity. One-thread
+python -m unittest checks.test_projection checks.test_wide
+checks.test_axial passed eleven tests. Next attack the expensive
+large strip merges in isolation. The first 10 GHz impedance
+merge was much slower than the individual assembly strips.

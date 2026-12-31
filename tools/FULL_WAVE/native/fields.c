@@ -661,6 +661,14 @@ API int fw_waves(int nt,const vec *t,const Map *electric,const Map *magnetic,
 /* Signed real symmetry projection. Each source row has at most one
    destination with unit modulus. Negative destinations encode a sign
    and the positive index is offset by one so zero can mean skip. */
+static inline __m128d flip_sign(int negative){
+    return _mm_castsi128_pd(_mm_set1_epi64x((int64_t)((uint64_t)negative << 63)));
+}
+static inline __m128d read_complex(const z *p){
+    __m128d value;
+    memcpy(&value,p,sizeof(value));
+    return value;
+}
 API int fw_reduce(int first,int end,int width,const z *input,
                   const int *dest,const Map *p,int cols,z *out,const volatile int *stop){
     for(int i=first;i<end;i++){
@@ -673,10 +681,64 @@ API int fw_reduce(int first,int end,int width,const z *input,
         for(int j=0;j<width;j++){
             int start=p->start[j];
             if(start!=p->start[j+1]){
-                if((p->value[start]>0.)==(d>0))
-                    target[p->index[start]]+=row[j];
-                else target[p->index[start]]-=row[j];
+                z *value=target+p->index[start];
+                __m128d sign=flip_sign((p->value[start]<0.)!=(d<0));
+                __m128d v=_mm_xor_pd(sign,read_complex(row+j));
+                v=_mm_add_pd(read_complex(value),v);
+                memcpy(value,&v,sizeof(v));
             }
+        }
+    }
+    return 0;
+}
+
+/* Axially sorted rows have short, near-contiguous groups in each
+   orbit. Group the signed source offsets by destination and accumulate
+   in their original input order. The high bit gives the column sign. */
+static inline __m128d orbit_term(const z *row,int offset){
+    return _mm_xor_pd(flip_sign(offset<0),read_complex(row+(offset&INT32_MAX)));
+}
+/* With unclustered columns the source rows are much larger than the
+   destination. Stream active terms and scatter to the smaller row. */
+API int fw_forward(int first,int end,int width,const z *input,const int *dest,
+                   const int *columns,const int *packed,int count,int cols,z *out,
+                   const volatile int *stop){
+    for(int i=first;i<end;i++){
+        if(*stop)return 1;
+        int d=dest?dest[i]:i+1;
+        if(!d)continue;
+        const z *row=input+(size_t)i*width;
+        z *target=out+(size_t)(abs(d)-1)*cols;
+        memset(target,0,(size_t)cols*sizeof(z));
+        for(int j=0;j<count;j++){
+            z *p=target+columns[j];
+            __m128d v=_mm_xor_pd(flip_sign(d<0),orbit_term(row,packed[j]));
+            v=_mm_add_pd(read_complex(p),v);
+            memcpy(p,&v,sizeof(v));
+        }
+    }
+    return 0;
+}
+API int fw_grouped(int first,int end,int width,const z *input,const int *dest,
+                   const int *start,const int *packed,int cols,z *out,const volatile int *stop){
+    for(int i=first;i<end;i++){
+        if(*stop)return 1;
+        int d=dest?dest[i]:i+1;
+        if(!d)continue;
+        const z *row=input+(size_t)i*width;
+        z *target=out+(size_t)(abs(d)-1)*cols;
+        for(int j=0;j<cols;j++){
+            int a=start[j],b=start[j+1];
+            __m128d v=_mm_setzero_pd();
+            if(b-a==8){
+                for(int k=0;k<8;k++)v=_mm_add_pd(v,orbit_term(row,packed[a+k]));
+            }else if(b-a==4){
+                for(int k=0;k<4;k++)v=_mm_add_pd(v,orbit_term(row,packed[a+k]));
+            }else{
+                for(int k=a;k<b;k++)v=_mm_add_pd(v,orbit_term(row,packed[k]));
+            }
+            v=_mm_xor_pd(flip_sign(d<0),v);
+            memcpy(target+j,&v,sizeof(v));
         }
     }
     return 0;

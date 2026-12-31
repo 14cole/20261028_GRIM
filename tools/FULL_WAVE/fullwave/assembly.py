@@ -102,13 +102,28 @@ def _parallel(n, workers, block, stop, cancel, *, interruptible=False):
             stop.value = 1
 
 
+def _orbit_columns(p,n):
+    """Build signed, increasing column lists only for clustered orbits."""
+    if n<16 or p.nnz<max(2*p.shape[1],128):
+        return None
+    sample = p.indices[:4096]
+    if 16*np.count_nonzero(np.abs(np.diff(sample))>4)>len(sample):
+        return None
+    # Conversion to CSC enumerates source rows in their original order.
+    # Input size checks in reduce_rows leave the top bit free for sign.
+    by_column = p.tocsc()
+    starts = np.ascontiguousarray(by_column.indptr,dtype=np.int32)
+    packed = np.asarray(by_column.indices,dtype=np.int32) | ((by_column.data<0).astype(np.int32)<<31)
+    return starts,packed
+
+
 def reduce_rows(data, p, threads, cancel, out=None, dest=None):
     """Apply a signed lift on the right, optionally scattering result rows."""
     a = np.ascontiguousarray(data,complex)
     n,width = a.shape
     m,cols = p.shape
-    if (width!=m or max(n,width,cols)>2**31-1 or np.any(np.diff(p.indptr)>1) or
-            not np.all(np.abs(p.data)==1) or p.format!='csr' or
+    if (width!=m or max(n,width,cols)>2**31-1 or p.format!='csr' or
+            np.any(np.diff(p.indptr)>1) or np.iscomplexobj(p.data) or not np.all(np.abs(p.data)==1) or
             p.indices.min(initial=0)<0 or p.indices.max(initial=0)>=cols):
         raise ValueError("Expected a signed symmetry projection")
     if out is None:
@@ -123,10 +138,29 @@ def reduce_rows(data, p, threads, cancel, out=None, dest=None):
             raise ValueError("Invalid projection row index")
     elif len(out)!=n:
         raise ValueError("Incorrect output size")
-    lift,stop,lib = _Map(p),I(0),library()
+    stop,lib = I(0),library()
+    grouped = _orbit_columns(p,n)
+    if grouped is not None:
+        starts,packed = grouped
+    elif n>=16 and p.nnz>=128:
+        active = np.arange(width,dtype=np.int32) if p.nnz==width else np.flatnonzero(np.diff(p.indptr))
+        packed = np.asarray(active,dtype=np.int32) | ((p.data<0).astype(np.int32)<<31)
+        columns = np.ascontiguousarray(p.indices,dtype=np.int32)
+    else:
+        packed = None
+        lift = _Map(p)
     target = None if dest is None else dest.ctypes.data
     def block(i,j):
-        if lib.fw_reduce(i,j,width,a.ctypes.data,target,ct.byref(lift),cols,out.ctypes.data,ct.byref(stop)):
+        if packed is None:
+            rc = lib.fw_reduce(i,j,width,a.ctypes.data,target,ct.byref(lift),cols,
+                               out.ctypes.data,ct.byref(stop))
+        elif grouped is None:
+            rc = lib.fw_forward(i,j,width,a.ctypes.data,target,columns.ctypes.data,packed.ctypes.data,
+                                len(packed),cols,out.ctypes.data,ct.byref(stop))
+        else:
+            rc = lib.fw_grouped(i,j,width,a.ctypes.data,target,starts.ctypes.data,packed.ctypes.data,
+                                cols,out.ctypes.data,ct.byref(stop))
+        if rc:
             raise InterruptedError("Symmetry projection canceled")
     _parallel(n, threads if n*width>200_000 else 1, block, stop,cancel)
     return out
