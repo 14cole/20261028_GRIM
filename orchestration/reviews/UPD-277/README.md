@@ -23,7 +23,7 @@ With **Full wave** checked and a 0 among the frequencies, as while typing 0.5, g
 | the samples of 4,000 random ranges and the dots of 4,000 random sets of looks | | the same |
 
 - Read line by line: `samples()` never returns an empty tuple, so the new `min(samples)` can't fail. The error texts of a coating file say one frequency or a range, both sides alike.
-- The new test ends Python 3.11 with the crash when it runs on the old code, as the session says, and passes on the new one with 3.11 and 3.13.
+- The new test ends Python 3.11 with the crash when it runs on the old code, and fails there with 3.13. On the new code it passes with both.
 RUNS_LINE
 
 ## Left as it is
