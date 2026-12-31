@@ -2978,3 +2978,17 @@ independent tip geometry. The default limit rejects it.
 Next check the quadrature separately with the old survey geometry
 held fixed. Preserve all the existing trials. Full join replays
 are running in three orders before the cyclic tests.
+
+## Repeating the join change with BLAS work buffers
+
+[RESPONSE](results/RESPONSE.md) now includes a separate order-balanced
+set. On the same sector, control, in-place updates, low-rank responses
+and the combination took median 14.493, 14.728, 14.742 and 15.344 s.
+The initial low-rank speedup disappeared in this different sequence.
+All four variants kept the measured weak reaction differences under
+0.002 dB. Do not promote the in-place experiment. Leave `compress_joins`
+off by default and compare entire sweeps. Use `python -m checks.response_report results/response4.jsonl results/response_repeat.jsonl results/join_reuse.jsonl`
+for the report and its exact reproduction commands.
+
+Next the cyclic solve pool and geometry probes, then the delivered
+response option on the isolated sector and on whole sweeps.

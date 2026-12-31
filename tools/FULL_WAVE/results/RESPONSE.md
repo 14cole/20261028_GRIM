@@ -26,6 +26,18 @@ Full skips the trial. Wide works on Bᵀ, tall on B. Left and right restrict wid
 | rsp-right-right | right | 900 | 2e-06 | 9 | 8 | 1056/4632 | 0.265 | 0.072 | 7.761 | 13.910 | 54.878 | 584.6 | 933.6 |
 | rsp-right-tall | tall | 900 | 2e-06 | 16 | 13 | 1709/6975 | 0.507 | 0.095 | 7.429 | 13.604 | 54.037 | 584.6 | 933.7 |
 | rsp-right-full | full | 900 | 2e-06 | 0 | 0 | – | 0.000 | 0.000 | 8.307 | 15.083 | 59.634 | 584.6 | 933.6 |
+| join-control-control | full | 900 | 2e-06 | 0 | 0 | – | 0.000 | 0.000 | 8.828 | 17.516 | 68.395 | 584.6 | 933.7 |
+| join-control-reuse | full | 900 | 2e-06 | 0 | 0 | – | 0.000 | 0.000 | 8.057 | 14.728 | 58.085 | 584.6 | 933.5 |
+| join-control-tall | tall | 900 | 2e-06 | 16 | 13 | 1709/6975 | 0.541 | 0.101 | 8.519 | 15.312 | 59.766 | 584.6 | 933.8 |
+| join-control-both | tall | 900 | 2e-06 | 16 | 13 | 1709/6975 | 0.529 | 0.099 | 8.323 | 15.099 | 59.586 | 584.6 | 933.5 |
+| join-both-both | tall | 900 | 2e-06 | 16 | 13 | 1709/6975 | 0.584 | 0.111 | 8.833 | 15.671 | 62.117 | 584.6 | 933.7 |
+| join-both-tall | tall | 900 | 2e-06 | 16 | 13 | 1709/6975 | 0.451 | 0.094 | 7.676 | 14.725 | 58.373 | 584.6 | 933.5 |
+| join-both-reuse | full | 900 | 2e-06 | 0 | 0 | – | 0.000 | 0.000 | 7.768 | 13.844 | 55.063 | 584.6 | 933.8 |
+| join-both-control | full | 900 | 2e-06 | 0 | 0 | – | 0.000 | 0.000 | 8.394 | 14.493 | 57.624 | 584.6 | 933.7 |
+| join-reuse-reuse | full | 900 | 2e-06 | 0 | 0 | – | 0.000 | 0.000 | 8.586 | 15.018 | 59.655 | 584.6 | 933.8 |
+| join-reuse-both | tall | 900 | 2e-06 | 16 | 13 | 1709/6975 | 0.586 | 0.102 | 8.676 | 15.344 | 61.012 | 584.6 | 933.7 |
+| join-reuse-control | full | 900 | 2e-06 | 0 | 0 | – | 0.000 | 0.000 | 7.948 | 14.078 | 55.966 | 584.6 | 933.6 |
+| join-reuse-tall | tall | 900 | 2e-06 | 16 | 13 | 1709/6975 | 0.492 | 0.153 | 8.179 | 14.742 | 58.141 | 584.6 | 933.8 |
 
 Rank / input sums over successful trials only. Time in all joins includes failed projections and lifts. Total covers factorization and substitution.
 
@@ -51,16 +63,34 @@ Full residual uses all rows of the assembled strips and the maximum over the rig
 | rsp-right-right | 1.769e-06 | 1.147e-06 | 15 | 2.746e-06 | 6.367e-08 | 1.081e-05 | 0.001547 |
 | rsp-right-tall | 1.711e-06 | 1.169e-06 | 18 | 2.838e-06 | 4.2e-08 | 1.231e-05 | 0.0008279 |
 | rsp-right-full | 1.651e-06 | 1.115e-06 | 15 | 2.372e-06 | 4.276e-08 | 8.493e-06 | 0.001365 |
+| join-control-control | 1.651e-06 | 1.115e-06 | 15 | 2.372e-06 | 4.276e-08 | 8.493e-06 | 0.001365 |
+| join-control-reuse | 1.647e-06 | 1.11e-06 | 15 | 2.373e-06 | 5.081e-08 | 8.931e-06 | 0.001113 |
+| join-control-tall | 1.711e-06 | 1.169e-06 | 18 | 2.838e-06 | 4.2e-08 | 1.231e-05 | 0.0008279 |
+| join-control-both | 1.707e-06 | 1.17e-06 | 18 | 2.872e-06 | 4.029e-08 | 1.305e-05 | 0.0009014 |
+| join-both-both | 1.707e-06 | 1.17e-06 | 18 | 2.872e-06 | 4.029e-08 | 1.305e-05 | 0.0009014 |
+| join-both-tall | 1.711e-06 | 1.169e-06 | 18 | 2.838e-06 | 4.2e-08 | 1.231e-05 | 0.0008279 |
+| join-both-reuse | 1.647e-06 | 1.11e-06 | 15 | 2.373e-06 | 5.081e-08 | 8.931e-06 | 0.001113 |
+| join-both-control | 1.651e-06 | 1.115e-06 | 15 | 2.372e-06 | 4.276e-08 | 8.493e-06 | 0.001365 |
+| join-reuse-reuse | 1.647e-06 | 1.11e-06 | 15 | 2.373e-06 | 5.081e-08 | 8.931e-06 | 0.001113 |
+| join-reuse-both | 1.707e-06 | 1.17e-06 | 18 | 2.872e-06 | 4.029e-08 | 1.305e-05 | 0.0009014 |
+| join-reuse-control | 1.651e-06 | 1.115e-06 | 15 | 2.372e-06 | 4.276e-08 | 8.493e-06 | 0.001365 |
+| join-reuse-tall | 1.711e-06 | 1.169e-06 | 18 | 2.838e-06 | 4.2e-08 | 1.231e-05 | 0.0008279 |
 
 ## Repeats in different orders
 
 All variants attempt the same packed diagonal from 768 unknowns. The reference reaction above uses the archived threshold 1,536. The first set of exploratory runs is excluded from medians. Each row below uses the full set of labeled repeats in the first two tables. Time ratios can vary with host load.
+
+The second set (join) tries overwriting two reduced right sides by BLAS subtraction and triangular solve. It retains the original response inputs until both test products are formed. Reuse chooses in-place subtraction, tall uses only the distant low-rank response and both applies the two changes.
 
 | Test | Runs | Median joins s | Median total s | Min–max s | Median CPU s | Peak MiB | Max full residual | Worst weak dB |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | rsp-tall | 3 | 7.743 | 13.916 | 13.604–16.982 | 55.320 | 933.7 | 1.169e-06 | 0.0008279 |
 | rsp-full | 3 | 8.731 | 15.718 | 15.083–16.015 | 61.797 | 933.6 | 1.115e-06 | 0.001365 |
 | rsp-right | 3 | 7.761 | 14.033 | 13.910–15.385 | 55.484 | 933.7 | 1.147e-06 | 0.001547 |
+| join-control | 3 | 8.394 | 14.493 | 14.078–17.516 | 57.624 | 933.7 | 1.115e-06 | 0.001365 |
+| join-reuse | 3 | 8.057 | 14.728 | 13.844–15.018 | 58.085 | 933.8 | 1.11e-06 | 0.001113 |
+| join-tall | 3 | 8.179 | 14.742 | 14.725–15.312 | 58.373 | 933.8 | 1.169e-06 | 0.0008279 |
+| join-both | 3 | 8.676 | 15.344 | 15.099–15.671 | 61.012 | 933.7 | 1.17e-06 | 0.0009014 |
 
 ## Reproduce
 
@@ -90,5 +120,19 @@ python -m checks.tree_replay scratch/tree4.npz current --label current
   python -m checks.response scratch/tree4.npz rsp-right-tall tall --minimum 900 --batch 64 --tolerance 2e-06 || exit
   python -m checks.response scratch/tree4.npz rsp-right-full full --minimum 900 --batch 64 --tolerance 2e-06 || exit
 ) >results/response_repeat.jsonl
-python -m checks.response_report results/response4.jsonl results/response_repeat.jsonl
+(
+  python -m checks.join_control scratch/tree4.npz join-control-control control || exit
+  python -m checks.join_control scratch/tree4.npz join-control-reuse reuse || exit
+  python -m checks.join_control scratch/tree4.npz join-control-tall tall || exit
+  python -m checks.join_control scratch/tree4.npz join-control-both both || exit
+  python -m checks.join_control scratch/tree4.npz join-both-both both || exit
+  python -m checks.join_control scratch/tree4.npz join-both-tall tall || exit
+  python -m checks.join_control scratch/tree4.npz join-both-reuse reuse || exit
+  python -m checks.join_control scratch/tree4.npz join-both-control control || exit
+  python -m checks.join_control scratch/tree4.npz join-reuse-reuse reuse || exit
+  python -m checks.join_control scratch/tree4.npz join-reuse-both both || exit
+  python -m checks.join_control scratch/tree4.npz join-reuse-control control || exit
+  python -m checks.join_control scratch/tree4.npz join-reuse-tall tall || exit
+) >results/join_reuse.jsonl
+python -m checks.response_report results/response4.jsonl results/response_repeat.jsonl results/join_reuse.jsonl
 ~~~
