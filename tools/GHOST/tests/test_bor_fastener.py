@@ -15,7 +15,8 @@ from scipy.special import spherical_jn, spherical_yn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ghost_backend.assembly.fields import point_scatterer_amplitude, prepare_point_pattern
+from ghost_backend.assembly.curved_skin import ELEVATIONS
+from ghost_backend.assembly.fields import point_scatterer_amplitude, prepare_point_pattern, save_fastener_grim
 from ghost_backend.bor import fastener
 from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
 from ghost_backend.bor.factor import IllConditioned
@@ -188,6 +189,28 @@ class DrawingTests(unittest.TestCase):
 
 class EdgeTests(unittest.TestCase):
     ASPECTS = np.arange(0.0, 91.0, 5.0)
+
+    def test_the_impedance_goes_into_the_file(self):
+        """For copies on a round skin: of the coat or the flag around the fastener, at each frequency."""
+        eps, mu = complex(*COAT[:2]), complex(*COAT[2:])
+        thin = 1e-4 * WAVE
+        snapshot = drawing((3, 1, 0, [(0, 0.1), (0.5, 0.1), (0.5, thin), (2, thin)]), (4, 1, 0, [(0, 0), (2, 0)]),
+                           materials=(COAT,))
+        skin = fastener.read_drawing(snapshot)
+        *_, materials, scale = prepare_geometry(fastener.plate(snapshot, skin, 5.0, 1.0), ".", "meters", mode="bor")
+        impedances = {frequency: list(zip(*fastener.skin_impedances(skin, materials, frequency, scale, 90.0 - ELEVATIONS)))
+                      for frequency in (5.0, 10.0)}
+        body = dict(theta_deg=self.ASPECTS, amp_vv=np.ones(len(self.ASPECTS)), amp_hh=np.ones(len(self.ASPECTS)))
+        with tempfile.TemporaryDirectory() as folder:
+            path = save_fastener_grim({5.0: body, 10.0: body}, str(Path(folder) / "rivet"), skin_impedances=impedances)
+            held = prepare_point_pattern(path).flat_skin
+            plain = prepare_point_pattern(save_fastener_grim({10.0: body}, str(Path(folder) / "plain")))
+        self.assertIsNone(plain.flat_skin)
+        along = np.cos(np.radians(ELEVATIONS)) ** 2
+        for column, share in enumerate((0.5, 1.0)):
+            k0 = 2.0 * math.pi / WAVE * share
+            np.testing.assert_allclose(held[:, column, 0], 1j * k0 * thin * (mu - along / eps), rtol=1e-3)
+            np.testing.assert_allclose(held[:, column, 1], 1j * k0 * thin * mu, rtol=1e-3)
 
     def test_the_impedance_of_a_skin(self):
         """A thin coat turns metal into an inductor; a deep lossy one hides the metal."""
@@ -372,6 +395,8 @@ class RunTests(unittest.TestCase):
                 self.assertFalse([name for name in saved.files if name.startswith("body_")])
                 self.assertEqual(json.loads(str(saved["units"]))["rcs_linear_quantity"], "sigma_3d")
             pattern = prepare_point_pattern(path)
+            self.assertEqual(pattern.flat_skin.shape, (len(ELEVATIONS), 2, 2))
+            self.assertEqual(np.abs(pattern.flat_skin).max(), 0.0)          # metal
             amplitude = fastener._amplitudes(result)[:, 3:]                 # at 10 GHz
             normal = np.array([0.6, 0.0, 0.8])
             seen = point_scatterer_amplitude(pattern, (0.0, 0.0, 0.0), normal, [normal], 10.0)

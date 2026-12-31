@@ -16,6 +16,7 @@ from typing import Any, Callable, Dict, List, NamedTuple, Optional, Sequence, Tu
 import numpy as np
 
 from ghost_backend.geometry.io import material_sidecar_paths
+from ghost_backend.assembly.curved_skin import FlatSkin, bends_at, flat_skin_json, read_flat_skin, toward_look
 from ghost_backend.assembly.line_expansion import (
     C0,
     EDGE_ON_DEG,
@@ -1949,13 +1950,18 @@ def load_body_grim(
 
 
 class PreparedPointPattern(NamedTuple):
-    """Validated compact pattern cached for reuse at many coordinates."""
+    """Validated compact pattern cached for reuse at many coordinates.
+
+    ``flat_skin`` is there only if the part was solved in an endless flat skin: that skin's impedance
+    over free space's, at (``curved_skin.ELEVATIONS``, frequencies, V and H).
+    """
 
     azimuths: 'np.ndarray'
     elevations: 'np.ndarray'
     frequencies: 'np.ndarray'
     amplitude: 'np.ndarray'
     channel_indices: 'Dict[str, int]'
+    flat_skin: 'Optional[np.ndarray]' = None
 
 
 def _validate_point_pattern_metadata(metadata: 'Dict[str, Any]',
@@ -1977,7 +1983,7 @@ def _load_pattern(pattern, *, assume_missing_cross_pol_zero=False):
     plane, +z = aperture outward normal), pols are the cavity meridian basis
     VV = theta-pol, HH = phi-pol about that normal, plus cross-pol VH."""
     if isinstance(pattern, PreparedPointPattern):
-        return tuple(pattern)
+        return tuple(pattern)[:5]
     if isinstance(pattern, str) and not pattern.lower().endswith(".grim"):
 
 
@@ -2132,6 +2138,14 @@ def _load_pattern(pattern, *, assume_missing_cross_pol_zero=False):
     return az, el, fr, amp, idx
 
 
+def _flat_skin_of(pattern, frequencies):
+    """The impedance of the endless flat skin around the part of a .grim file, None for any other part."""
+    if not isinstance(pattern, (str, os.PathLike)) or not str(pattern).lower().endswith(".grim"):
+        return None
+    with np.load(pattern, allow_pickle=False) as held:
+        return read_flat_skin(held["flat_skin_json"], frequencies) if "flat_skin_json" in held.files else None
+
+
 def prepare_point_pattern(pattern, *, delta_sign: 'float' = 1.0,
                           assume_missing_cross_pol_zero: 'bool' = False
                           ) -> 'PreparedPointPattern':
@@ -2143,12 +2157,16 @@ def prepare_point_pattern(pattern, *, delta_sign: 'float' = 1.0,
     sign = float(delta_sign)
     if not math.isfinite(sign) or sign not in (-1.0, 1.0):
         raise ValueError("delta_sign must be exactly +1 or -1.")
-    loaded = pattern if isinstance(pattern, PreparedPointPattern) else PreparedPointPattern(
-        *_load_pattern(
-            pattern,
-            assume_missing_cross_pol_zero=assume_missing_cross_pol_zero,
+    if isinstance(pattern, PreparedPointPattern):
+        loaded = pattern
+    else:
+        loaded = PreparedPointPattern(
+            *_load_pattern(
+                pattern,
+                assume_missing_cross_pol_zero=assume_missing_cross_pol_zero,
+            )
         )
-    )
+        loaded = loaded._replace(flat_skin=_flat_skin_of(pattern, loaded.frequencies))
     amplitude = loaded.amplitude if sign == 1.0 else -loaded.amplitude
     arrays = [
         np.asarray(loaded.azimuths),
@@ -2164,6 +2182,7 @@ def prepare_point_pattern(pattern, *, delta_sign: 'float' = 1.0,
         arrays[2],
         arrays[3],
         MappingProxyType(dict(loaded.channel_indices)),
+        loaded.flat_skin,
     )
 
 
@@ -2283,6 +2302,7 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
                               cancel_check: 'Optional[Callable[[], bool]]' = None,
                               progress_callback: 'Optional[Callable[[int, int], None]]' = None,
                               one_sided: 'bool' = True,
+                              skin_bends: 'Optional[np.ndarray]' = None,
                               ) -> 'Dict[str, np.ndarray]':
     """Place a precomputed 3-D delta pattern at a single body coordinate.
 
@@ -2310,6 +2330,9 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
     ``one_sided``        retain the aperture front-face gate by default. False
                          uses the supplied pattern on both sides, independently
                          of geometric body shadowing.
+    ``skin_bends``       how the skin around the point falls away (see
+                         curved_skin.bends_at). It counts only for a pattern that was
+                         solved in a flat skin.
 
     Returns {"F_vv","F_hh","F_vh"}.  Contributes only where the aperture faces
     the radar or is seen edge-on (response_elevations) when one_sided is True. The remaining
@@ -2386,13 +2409,15 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
             and (occluder is None or visibility is not None)
             and len(dirs) * 48 <= 32 * 1024**2):
         oriented_key = (id(pattern), j, zc.tobytes(), xc.tobytes(),
-                        id(directions), bool(one_sided))
+                        id(directions), bool(one_sided),
+                        None if skin_bends is None else skin_bends.tobytes())
         origin_field = _oriented_pattern_cache.get(oriented_key)
         if origin_field is None:
             origin_field = point_scatterer_amplitude(
                 pattern, np.zeros(3), zc, directions, frequency_ghz,
                 roll_ref=xc, tol_ghz=tol_ghz,
                 one_sided=one_sided,
+                skin_bends=skin_bends,
                 _interpolator_cache=_interpolator_cache,
                 cancel_check=cancel_check,
             )
@@ -2455,6 +2480,30 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
             if abs(abs(el[pole])-90.) <= 1e-9:
                 for ch in Scav:
                     Scav[ch][i] = amp[0, pole, j, idx[ch]]
+    if skin_bends is not None and getattr(pattern, "flat_skin", None) is not None:
+        skin_key = ("flat skin", *cache_key)
+        skin = None if _interpolator_cache is None else _interpolator_cache.get(skin_key)
+        if skin is None:
+            skin = FlatSkin(pattern.flat_skin[:, j], k)
+            if _interpolator_cache is not None:
+                _interpolator_cache[skin_key] = skin
+        above = np.flatnonzero(lit & (el_q >= 0.0))
+        toward = bends_at(skin_bends, k)
+        around = np.arctan2(dc[above, 1], dc[above, 0]) - np.radians(skin_bends[0, -1])
+        bend, twist, more = toward_look(toward, around)
+        blunt = np.interp(np.degrees(around), 360.0 / len(toward) * np.arange(len(toward)), skin_bends[1:, -1], period=360.0)
+        # A round part has no cross-pol.
+        channels = {(0, 0): "VV", (1, 1): "HH", **({(0, 1): "VH"} if Scav["VH"].any() else {})}
+
+        def higher(first, second, looks, elevation):
+            there = np.column_stack([az_q[above[looks]], np.full(len(looks), np.clip(elevation, el[0], el[-1]))])
+            real, imaginary = interp[channels[first, second]]
+            return real(there) + 1j * imaginary(there)
+
+        added = skin.on_bent_skin({pair: Scav[ch][above] for pair, ch in channels.items()}, el_q[above],
+                                   bend, twist, more, blunt, higher)
+        for pair, ch in ((0, 0), "VV"), ((1, 1), "HH"), ((0, 1), "VH"):
+            Scav[ch][above] += added[pair]
     evc, ehc = _pol_unit_vectors(dc)
     rc2 = rc[None, :]
     lit_indices = np.nonzero(lit)[0]
@@ -2841,6 +2890,7 @@ def sum_features(bor_result: 'Dict[str, Any]',
             pt["pattern"], pt["location"], pt["aperture_normal"], dirs, frequency_ghz,
             roll_ref=pt.get("roll_ref"), occluder=occluder,
             one_sided=bool(pt.get("one_sided", True)),
+            skin_bends=pt.get("skin_bends"),
             _interpolator_cache=point_interpolator_cache,
             _oriented_pattern_cache=oriented_pattern_cache,
             _visibility=(
@@ -3741,11 +3791,13 @@ def save_monostatic_grim(
     return destination
 
 
-def save_fastener_grim(bodies, out_path, *, source_path="", history="", solver_diagnostics=None) -> 'str':
+def save_fastener_grim(bodies, out_path, *, source_path="", history="", solver_diagnostics=None,
+                       skin_impedances=None) -> 'str':
     """Publish a round part's response in its own axes, +z out of the skin, for a copy at each point.
 
     ``bodies`` holds what the part adds to its skin, at aspects from the axis: elevation 90 looks
     straight at the skin. A round part looks the same from every azimuth and has no cross-pol.
+    ``skin_impedances`` are by frequency those of ``fastener_in_flat_skin``, for copies on a round skin.
     """
     from ghost_backend.io.grim import _save_grim_npz
     frequencies = sorted(float(value) for value in bodies)
@@ -3774,6 +3826,8 @@ def save_fastener_grim(bodies, out_path, *, source_path="", history="", solver_d
     }
     if solver_diagnostics is not None:
         payload["solver_metadata_json"] = np.asarray(_body_solver_metadata_json(solver_diagnostics, frequencies))
+    if skin_impedances is not None:
+        payload["flat_skin_json"] = np.asarray(flat_skin_json(frequencies, [skin_impedances[value] for value in frequencies]))
     return os.path.abspath(_save_grim_npz(payload, out_path))
 
 

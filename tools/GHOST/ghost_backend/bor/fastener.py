@@ -12,6 +12,7 @@ from typing import Any, Dict, List, NamedTuple, Sequence, Tuple
 import numpy as np
 from scipy.special import wofz
 
+from ghost_backend.assembly.curved_skin import ELEVATIONS
 from ghost_backend.bor.kernels import C0, ETA0
 
 PLATES = 4
@@ -268,8 +269,8 @@ def skin_panels(skin: Skin, materials, frequency_ghz):
     return [max(SKIN_PANELS, math.ceil(PANELS_IN_AIR / max(sides))) for sides in zip(index, index[1:])]
 
 
-def skin_admittances(skin: Skin, materials, frequency_ghz, scale, aspects_deg):
-    """Per channel and aspect, what weakens a wave that runs along the skin: impedance (VV), admittance (HH)."""
+def skin_impedances(skin: Skin, materials, frequency_ghz, scale, aspects_deg):
+    """The skin's impedance over that of free space, for VV and for HH, at each aspect."""
     k0 = 2.0 * math.pi * frequency_ghz * 1e9 / C0
     along = np.sin(np.radians(np.asarray(aspects_deg, dtype=float))) ** 2
     result = []
@@ -289,9 +290,15 @@ def skin_admittances(skin: Skin, materials, frequency_ghz, scale, aspects_deg):
             if materials.is_tapered_impedance(flag):
                 raise ValueError("The skin around a fastener must have the same impedance everywhere, not a taper.")
             surface = np.full(len(along), complex(materials.get_impedance(flag, frequency_ghz)) / ETA0)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            result.append(surface if channel == "VV" else np.where(surface == 0.0, np.inf, 1.0 / surface))
+        result.append(surface)
     return result
+
+
+def skin_admittances(skin: Skin, materials, frequency_ghz, scale, aspects_deg):
+    """Per channel and aspect, what weakens a wave that runs along the skin: impedance (VV), admittance (HH)."""
+    impedance, other = skin_impedances(skin, materials, frequency_ghz, scale, aspects_deg)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return [impedance, np.where(other == 0.0, np.inf, 1.0 / other)]
 
 
 def endless_skin(differences, radii, wavenumber, aspects_deg, admittance):
@@ -407,6 +414,7 @@ def _solve_one(snapshot, frequency_ghz, aspects_deg, geometry_units, mesh_certif
     looks = [*aspects_deg, *CHECK_LOOKS]
     # Whatever the look, the edges' waves reach the fastener along the skin.
     admittances = skin_admittances(skin, materials, frequency_ghz, scale, [90.0] * len(looks))
+    impedances = skin_impedances(skin, materials, frequency_ghz, scale, 90.0 - ELEVATIONS)
     fields, records = {}, []
     for number, (index, present, finer, body) in enumerate(runs):
         try:
@@ -417,7 +425,8 @@ def _solve_one(snapshot, frequency_ghz, aspects_deg, geometry_units, mesh_certif
             if not skin.materials:
                 raise
             raise RuntimeError(f"At {frequency_ghz:g} GHz GHOST cannot solve this fastener: one of its materials is too thin "
-                               "for this wavelength. If it fills a narrow gap, draw the gap empty.") from error
+                               "for this wavelength. If it fills a narrow gap that is less than a tenth of a wavelength deep "
+                               "in this material, draw the gap empty.") from error
         if mesh_certification:
             dispatch._require_touching_quadrature(result, "fine" if finer else "base")
         fields[index, present, finer] = _amplitudes(result)
@@ -448,7 +457,9 @@ def _solve_one(snapshot, frequency_ghz, aspects_deg, geometry_units, mesh_certif
                     mesh_convergence_certified=bool(mesh_certification), certified_entry_point=bool(mesh_certification),
                     fastener_in_flat_skin=[dict(frequency_ghz=float(frequency_ghz), radius=skin.radius,
                                                 plate_radii=radii, geometry_units=str(geometry_units),
-                                                misfit=dict(zip(("VV", "HH"), misfit)))])
+                                                misfit=dict(zip(("VV", "HH"), misfit)),
+                                                skin_impedance=[[[float(z.real), float(z.imag)] for z in pair]
+                                                                for pair in zip(*impedances)])])
     metadata["quality_gate"]["mesh_convergence_certified"] = bool(mesh_certification)
     rows = [_rows(frequency_ghz, aspects_deg, values, metadata) for values in amplitudes]
     if mesh_certification:

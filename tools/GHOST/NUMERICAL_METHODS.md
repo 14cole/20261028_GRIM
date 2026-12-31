@@ -1106,8 +1106,61 @@ Light coatings and narrow gaps are the hardest cases. At 10 GHz, up to 80 degree
 | Ring gap 0.012 in wide and 0.06 in deep, full of `eps_r = 1`, against the empty gap | 0.3 dB | 0.1 dB |
 | The same, 0.003 in wide and 0.03 in deep | 0.6 dB, 3 dB in a null 42 dB deep | 0.1 dB |
 
-A gap that is full of a real material is refused at low frequencies: 0.012 in wide at 3 GHz, 0.003 in wide at 5 GHz. Draw
-it empty then. At 10 GHz a resin with `eps_r = 3` changes the levels of these two gaps by up to 1 dB, but for the null.
+The levels of these two gaps, empty and full of a resin with `eps_r = 3`, are within 0.5 dB of an exact solution for a
+ring gap in a flat metal skin at 10 GHz, but for the null.
+
+A gap that is full of a real material is refused at low frequencies: 0.012 in wide at 3 GHz, 0.003 in wide at 5 GHz. It
+can be drawn empty then if it is shallow. By the exact solution, at 3 and 5 GHz and for `eps_r` from 3 to 8, this changes
+the level by up to 1 dB if the gap is a tenth of a wavelength deep in its material, and by up to 2.5 dB at 0.15. For
+`eps_r = 3` a tenth is 0.14 in at 5 GHz and 0.23 in at 3 GHz. Near a quarter of a wavelength the full gap resonates, and
+the empty one is more than 20 dB off.
+
+**Curved skin.** The file also holds the impedance of the endless skin, over that of free space, for VV and HH at ten
+elevations (`flat_skin_json`). With it Assembly turns a copy's response into the one on a skin that bends
+(`assembly/curved_skin.py`). The fastener answers the field at its place, on the way in and out, so the response is
+multiplied by `(E_bent / E_flat)^2`. `E_flat` follows from the impedance, and `E_bent` is V. A. Fock's field for a convex
+surface of radius `R` with that impedance. It depends on `(k R / 2)^(1/3)` times the sine of the look's elevation above the
+skin, and from 2.5 on it is that of a flat skin. Where a flat skin all but shorts the fastener out, as metal does with HH
+below about 10 degrees, its own pattern is taken from the lowest look that still shows it. From 60 degrees up the
+correction fades out, as a look from straight above comes from no side. For metal and five impedances, the
+field in and out together is within 3.6 dB of exact cylinders from a radius of 0.16 wavelengths on, and within 1.7 dB from
+0.6 wavelengths on. The flat field is up to 9 dB too strong there, or too weak without limit.
+
+`R` is that of the skin on the radar's side: `R = (s^2 - D^2) / (2 D)`, where the skin at the distance `s` lies `D` below
+the tangent plane. `s` is 0.4 times `(2 R^2 / k)^(1/3)`, over which the field settles. In 2-D solves of ten shapes with
+edges, flat ends, fins and flares this put 80 percent (field across the skin) and 96 percent (along it) of the looks
+within 3 dB, against 58 and 82 percent as solved. Nothing is changed where the skin rises toward the radar.
+
+Fock's field is that of a wave that comes in square to a cylinder. In two cases the wave comes in otherwise:
+
+- **Slim noses.** Seen from the nose, the skin of a cone or an ogive bends across the way more than along it, and the wave
+  closes in from the sides. On metal VV keeps most of the 6 dB that the bend alone would take. With `T` the angle in
+  radians by which the skin turns ahead of the fastener, up to where it has fallen by 0.7 of the radius across the way, and
+  `R_a` that radius, the loss is multiplied by `max(0, 1 - 2 / (k R_a T))`. The 2 was chosen with other bodies than
+  those below.
+- **Slanted looks at a tube or a cone.** The wave runs around the tube on a screw line, which bends more than the skin
+  does toward the radar, and it mixes VV and HH: P. H. Pathak, N. Wang, W. D. Burnside and R. G. Kouyoumjian, "A uniform
+  GTD solution for the radiation from sources on a convex surface", 1981. So a round fastener has some cross-pol there.
+
+A coating weakens VV along the skin, whatever bent it. With `M` the VV that Fock's field gives for the same bend on
+metal, a slim nose changes `E_bent` by the same factor as `M`, and the mixing is weaker by `E_bent / M`. So bare
+metal goes over into paint and into absorbers without a step.
+
+Checked with a very small half sphere at 89 places on 16 round metal bodies, against the currents of the round-body solver.
+Share of looks within 20 degrees of the nose, above the skin and within 20 dB of the strongest, that are within 3 dB:
+
+| Skin | VV as solved | VV corrected | HH as solved | HH corrected |
+| --- | --- | --- | --- | --- |
+| Bare metal | 87% | 99% | 37% | 65% |
+| Paint, impedance 0.03j to 0.05j | 66% | 99% | 35% | 52% |
+| Coatings, 0.1 to 0.2 and 0.1+0.1j | 36% | 98% | 65% | 78% |
+| Coatings, 0.1j | 27% | 85% | 33% | 38% |
+| Coatings, 0.3, 0.1+0.2j and 0.25+0.33j | 17% | 88% | 72% | 80% |
+
+From the sides VV is within 3 dB in 99.6 percent of the looks at metal, and HH in 95. From the rear, past the flat end, VV is
+in 93 percent at metal and in 59 to 98 at coated skins, and HH in 41 at metal. HH that misses it is mostly too
+weak, below 20 degrees over the skin, and some 14 dB under the strongest HH. On tubes shorter than about two
+wavelengths HH can be up to 6 dB too strong at a slant, as the screw line needs some way to form.
 
 With the finer mesh of the usual check, only the smallest plate is solved again. Its change is added to
 all four differences, and the usual limits apply to the fastener's own response.
