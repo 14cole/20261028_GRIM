@@ -163,7 +163,15 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
         b = np.array([unique.index(pairs[i]) for i in selected])[b]
         specs = [dict(minus=a, plus=other) for a, other in unique]
         if any(spec!={'minus':'pec','plus':'air'} for spec in specs):
-            mesh, junction = regions.prepare_regions(t, b, specs, weld=options.weld_m, cancel=cancel)
+            try:
+                mesh,junction = regions.prepare_regions(t,b,specs,weld=options.weld_m,cancel=cancel)
+            except ValueError as original:
+                if not all(s['plus']=='air' for s in specs):
+                    raise
+                try:
+                    mesh,junction,specs = regions.material_contacts(t,b,specs,options.weld_m,cancel)
+                except ValueError as reason:
+                    raise ValueError(f"{original}. Contact recovery failed. {reason}") from reason
             sym = detect(mesh, cancel=cancel) if options.symmetry and not junction else Symmetry(np.zeros(3))
             t = mesh.triangles
             area = .5*norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])).sum()

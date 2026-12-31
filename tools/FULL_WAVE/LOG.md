@@ -515,3 +515,19 @@ of a symmetry orbit together. Keep distinct nested coatings separate.
 python -m unittest checks.test_regions.Regions.test_reflected_components
 passed including a no-symmetry comparison and an interior check. Next
 support assembly of independently triangulated touching material blocks.
+
+## Coincident and nonconforming solid contacts
+
+Run python -m unittest checks.test_contacts checks.test_topology
+checks.test_regions. As a fallback separate complete named blocks or
+consecutive closed STL shells before welding. Cut intersecting and
+overlapping polygons, reclassify the two sides by winding, merge
+same-material regions and retain just one common interface on unlike
+touching solids. Reject co-occupied volumes of distinct media. Full and
+partial box contacts preserved both volumes, including nonmatching faces.
+Checks against explicit interfaces include dielectric-to-metal and
+dielectric-to-dielectric. This does not select an arbitrary priority
+between overlapping unlike materials. A complex assembly may still need
+a clean exterior and manually marked interfaces. Next test highly
+dispersive media and compare full two-current fields with a separate
+slow discretization. The fine 4 GHz reference still has priority on CPU.

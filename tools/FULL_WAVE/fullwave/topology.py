@@ -330,12 +330,8 @@ def _conform(polygons, blocks, tol, cancel):
     return index(triangles, labels, tol*1.1)
 
 
-def _union(mesh, part, hits, cancel):
-    """Construct an exterior PEC skin by splitting at incident face planes.
-
-    Planar overlap adds edge cuts. Winding on both sides distinguishes
-    same-facing duplicates from a buried shared interface.
-    """
+def partition_faces(mesh,hits,cancel):
+    """Cut polygons by intersecting planes and coplanar edge lines."""
     t = mesh.triangles
     n = normals(t)
     tol = mesh.size*5.e-10
@@ -360,6 +356,17 @@ def _union(mesh, part, hits, cancel):
         parent.extend([i]*len(pieces))
     parent = np.array(parent)
     centers = np.array([poly.mean(0) for poly in polygons])
+    return polygons,parent,centers,n,tol
+
+
+def _union(mesh, part, hits, cancel):
+    """Construct an exterior PEC skin by splitting at incident face planes.
+
+    Planar overlap adds edge cuts. Winding on both sides distinguishes
+    same-facing duplicates from a buried shared interface.
+    """
+    t = mesh.triangles
+    polygons,parent,centers,n,tol = partition_faces(mesh,hits,cancel)
     keep = np.ones(len(parent), bool)
     for i in np.unique(part):
         check(cancel)
@@ -378,14 +385,103 @@ def _union(mesh, part, hits, cancel):
     if not keep.any():
         raise ValueError("No exterior remained after the solid union")
     out = _conform([polygons[i] for i in np.flatnonzero(keep)], mesh.block[parent[keep]], tol, cancel)
-    orient(out)
+    remaining,_ = orient(out)
+    owner = np.full(len(out.points),-1)
+    owner[out.faces] = remaining[:,None]
+    if np.any(owner[out.faces]!=remaining[:,None]):
+        raise ValueError("Solids share just a point. Give them finite contact area or a gap")
     if len(contacts(out, cancel)):
         raise ValueError("Solid union left a nonconforming intersection. Supply a clean union")
     out.notes = mesh.notes + [f"Joined {int(part.max())+1} solids by cutting at contact faces"]+out.notes
     return out
 
 
+def _sequential_groups(t,cancel):
+    """Recover consecutive closed shells before welding shared coordinates.
+
+    Only accept complete runs of paired edges. The caller still verifies
+    winding, intersections and manifold closure on every candidate.
+    """
+    _,f = np.unique(t.reshape(-1,3),axis=0,return_inverse=True)
+    f = f.reshape(-1,3)
+    pending = set()
+    groups = []
+    start = 0
+    for i,(a,b,c) in enumerate(f.tolist()):
+        if i%4096==0:
+            check(cancel)
+        for x,y in ((a,b),(b,c),(c,a)):
+            edge = (x,y) if x<y else (y,x)
+            if edge in pending:
+                pending.remove(edge)
+            else:
+                pending.add(edge)
+        if not pending:
+            groups.append(slice(start,i+1))
+            start = i+1
+    if pending or len(groups)<2:
+        raise ValueError("Cannot separate the contact into independently closed shells")
+    return groups
+
+
+def separate_solids(t,block,weld,cancel):
+    """Recover independent named blocks or complete consecutive STL skins."""
+    t = np.asarray(t,float)
+    labels = np.zeros(len(t),int) if block is None else np.asarray(block,int)
+    if t.shape!=(len(t),3,3) or labels.shape!=(len(t),) or len(t)<8:
+        raise ValueError("Expected complete solid blocks")
+    ids = np.unique(labels)
+    def combine(groups):
+        points,faces,tags,parts = [],[],[],[]
+        offset = components = 0
+        for sel in groups:
+            check(cancel)
+            piece = index(t[sel],labels[sel],weld)
+            part,closed = orient(piece)
+            if not closed.all():
+                raise ValueError("Not every part is a watertight solid")
+            parts.append(part+components)
+            points.append(piece.points)
+            faces.append(offset+piece.faces)
+            tags.append(piece.block)
+            offset += len(piece.points)
+            components += len(closed)
+        if components<2:
+            raise ValueError("The mesh does not separate into multiple solids")
+        m = Mesh(np.concatenate(points),np.concatenate(faces),np.concatenate(tags))
+        owner = np.concatenate(parts)
+        pairs = contacts(m,cancel)
+        if len(pairs) and np.any(owner[pairs[:,0]]==owner[pairs[:,1]]):
+            raise ValueError("An individual solid intersects itself")
+        return m,owner,pairs
+    if len(ids)>1:
+        try:
+            return combine([np.flatnonzero(labels==i) for i in ids])
+        except ValueError:
+            pass
+    return combine(_sequential_groups(t,cancel))
+
+
 def prepare_pec(t, block=None, *, weld=None, cancel=None, join=True):
+    """Handle general contacts and coincident assembly vertices."""
+    try:
+        return _prepare_connected(t,block,weld=weld,cancel=cancel,join=join)
+    except ValueError as cause:
+        if not join:
+            raise
+        try:
+            m,part,hits = separate_solids(t,block,weld,cancel)
+        except ValueError:
+            raise cause from None
+        if not len(hits):
+            raise
+        try:
+            return _union(m,part,hits,cancel)
+        except ValueError as exc:
+            raise ValueError(f"Unable to join solids. {exc}") from exc
+
+
+def _prepare_connected(t, block=None, *, weld=None, cancel=None, join=True):
     """Weld, repair winding, check intersections, union and remove hidden shells."""
     m = index(t, block, weld)
     part, closed = orient(m)

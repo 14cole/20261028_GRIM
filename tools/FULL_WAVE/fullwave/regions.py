@@ -388,3 +388,74 @@ def mesh_regions(scene, h, *, grading, fit, cancel, max_faces):
     m = index(np.concatenate([v.triangles for v in submeshes]), np.concatenate([v.block for v in submeshes]))
     m.notes = original.notes.copy()
     return m
+
+
+def material_contacts(t,labels,specs,weld,cancel):
+    """Replace independent solid-to-air skins by one surface per interface.
+
+    Same-medium overlaps are a Boolean union. A contact of unlike solids
+    needs a surface with different media on its two sides. A finite volume
+    occupied by both is ambiguous, so the caller must choose the interface.
+    """
+    from .topology import separate_solids,partition_faces,_conform,prepare_pec
+    if not all(s['plus']=='air' and s['minus']!='air' for s in specs):
+        raise ValueError("Contact recovery requires independently closed solid-to-air blocks")
+    if len(specs)==1:
+        m = prepare_pec(t,labels,weld=weld,cancel=cancel)
+        junction = orient_regions(m,sides(specs),cancel)
+        return m,junction,specs
+    m,owner,hits = separate_solids(t,labels,weld,cancel)
+    count = int(owner.max())+1
+    part_media = np.empty(count,int)
+    part_media[owner] = m.block
+    if np.any(part_media[owner]!=m.block):
+        raise ValueError("Each separately drawn solid must have a single interior medium")
+    polys,parent,center,normal,tol = partition_faces(m,hits,cancel)
+    triangles = m.triangles
+    piece = owner[parent]
+    inner = part_media[piece]
+    other = np.full(len(parent),-1)
+    keep = np.ones(len(parent),bool)
+    for i in range(count):
+        check(cancel)
+        skin = triangles[owner==i]
+        lo = skin.min((0,1))-tol
+        hi = skin.max((0,1))+tol
+        test = np.flatnonzero((piece!=i)&np.all((center>=lo)&(center<=hi),1))
+        if not len(test):
+            continue
+        d = 4*tol*normal[parent[test]]
+        inside = winding(skin,center[test]-d)
+        outside = winding(skin,center[test]+d)
+        values = np.r_[inside,outside]
+        if abs(values-np.rint(values)).max()>.01:
+            raise ValueError("A material contact is too close to distinguish the two sides")
+        plus,minus = outside>.5,inside>.5
+        same = inner[test]==part_media[i]
+        if np.any(minus&~same):
+            raise ValueError("Different solids occupy the same volume. Choose one shared material interface")
+        bury = same&(plus|(minus&(piece[test]>i)))
+        keep[test[bury]] = False
+        contact = test[plus&~same]
+        if np.any((other[contact]>=0)&(other[contact]!=part_media[i])):
+            raise ValueError("More than two different materials occupy a face")
+        other[contact] = part_media[i]
+        keep[contact[piece[contact]>i]] = False
+    ids = np.flatnonzero(keep)
+    pairs,new = {},[]
+    for j in ids:
+        a = specs[inner[j]]['minus']
+        b = 'air' if other[j]<0 else specs[other[j]]['minus']
+        key = (b,a) if (b,a) in pairs else (a,b)
+        new.append(pairs.setdefault(key,len(pairs)))
+    if 'air' not in {x for key in pairs for x in key}:
+        raise ValueError("No exposed material exterior after joining solids")
+    proposed = [dict(minus=a,plus=b) for a,b in pairs]
+    m = _conform([polys[j] for j in ids],new,tol,cancel)
+    if len(contacts(m,cancel)):
+        raise ValueError("Contact left a nonconforming seam. Supply one shared material interface")
+    junction = orient_regions(m,list(pairs),cancel)
+    if not junction and len(hits):
+        raise ValueError("Solids touch without a resolved common face. Give them contact area or a gap")
+    m.notes.append(f"Cut {count} closed material solids into {len(pairs)} types of shared interface")
+    return m,junction,proposed
