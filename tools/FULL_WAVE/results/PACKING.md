@@ -24,15 +24,20 @@ The 16-bit and 18-bit formats approach or exceed a 1e−5 rank tolerance in the 
 
 ## Complete loaded sweep
 
-The same processor and shared CPU quota. Run the 100 + 15j ohm rocket at 1.5 GHz on the 13,272-current survey mesh with one thread and a 42 MB scratch cap. Each of the 360 looks includes all four polarizations. Peak field difference uses all channels. Split HH and VV magnitude errors at 40 dB down. All table errors use the new double dense reference. The raw solver logs also compare to an older dense run with automatic precision and iterative refinement. Timing here is sensitive to the load from the parallel experiments. Only the storage and error comparisons are informative. These figures do not include mesh error. Both compressed runs warn about the low cap before assembly. RAM blocks are the unspilled strips at the end of assembly. MiB is total peak RSS. The file peak includes every type of temporary data.
+The same processor and shared CPU quota. Run the 100 + 15j ohm rocket at 1.5 GHz on the 13,272-current survey mesh with one thread and a 42 MB scratch cap. Each of the 360 looks includes all four polarizations. Peak field difference uses all channels. Split HH and VV magnitude errors at 40 dB down. All table errors use the new double dense reference. The raw solver logs also compare to an older dense run with automatic precision and iterative refinement. Timing here is sensitive to the load from the parallel experiments. Only the storage and error comparisons are informative. These figures do not include mesh error. All compressed runs warn about the low cap before assembly. RAM blocks are the unspilled strips at the end of assembly. MiB is total peak RSS. The file peak includes every type of temporary data. The first pair of compressed runs stored complete diagonal blocks at commit 60d8c05. The control below disables triangular storage on current code. Only the off-diagonal arrays can lose precision. The last pair uses the new automatic triangle layout.
 
 | Solve | Wall s | MiB | File MB | RAM blocks MB | Relative residual | Worst dB | Weaker dB | Max ΔF / peak |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Dense double | 22.19 | 555.2 | 0 | − | 1.74e-15 | reference | reference | reference |
-| Ordinary | 50.54 | 246.6 | 41.627 | 32.125 | 1.04e-06 | 0.0001261 | 0.0009288 | 3.32e-07 |
-| Packed | 30.41 | 250.6 | 41.882 | 26.678 | 1.16e-06 | 9.64e-05 | 0.001515 | 2.78e-07 |
+| Ordinary + full | 50.54 | 246.6 | 41.627 | 32.125 | 1.04e-06 | 0.0001261 | 0.0009288 | 3.32e-07 |
+| Packed + full | 30.41 | 250.6 | 41.882 | 26.678 | 1.16e-06 | 9.64e-05 | 0.001515 | 2.78e-07 |
+| Ordinary + triangle | 59.75 | 249.8 | 41.618 | 15.168 | 1.04e-06 | 0.0001261 | 0.0009288 | 3.32e-07 |
+| Packed + triangle | 63.10 | 244.7 | 41.473 | 7.565 | 1.17e-06 | 0.0001 | 0.001232 | 2.83e-07 |
 
-The encoder wrote 18.543 MB for 23.734 MB of off-diagonal arrays. The worst local norm change was 1.68e-07.
+* Packed + full saved 5.191 MB of off-diagonal data (local change ≤ 1.679e-07).
+* Ordinary + triangle saved 16.966 MB of redundant entries in diagonal blocks.
+* Packed + triangle saved 6.490 MB of off-diagonal data (local change ≤ 1.679e-07) and 18.224 MB of redundant entries in diagonal blocks.
+* Without quantization, all complex fields agreed exactly across layouts.
 
 ## Reproduce from tools/FULL_WAVE
 
@@ -50,8 +55,12 @@ python -m checks.coated_suite loaded dense --ghz 1.5 --options '{"algorithm":"de
 nice -n 15 python -m checks.coated_suite loaded dense64 --threads 1 --ghz 1.5 --reference dense --options '{"algorithm":"dense","precision":"double"}' >results/loaded_dense64.jsonl
 for spec in 'ordinary false' 'packed true'; do
   set -- $spec
-  nice -n 15 python -m checks.coated_suite loaded "$1" --threads 1 --ghz 1.5 --reference dense --options "{\"scratch_dir\":\"scratch\",\"scratch_gb\":0.042,\"pack_scratch\":$2}" || exit
+  nice -n 15 python -m checks.coated_suite loaded "$1" --full-leaves --threads 1 --ghz 1.5 --reference dense --options "{\"scratch_dir\":\"scratch\",\"scratch_gb\":0.042,\"pack_scratch\":$2}" || exit
 done >results/loaded_packing.jsonl
+for spec in 'triangle false' 'tripack true'; do
+  set -- $spec
+  nice -n 15 python -m checks.coated_suite loaded "$1" --threads 1 --ghz 1.5 --reference dense --options "{\"scratch_dir\":\"scratch\",\"scratch_gb\":0.042,\"pack_scratch\":$2}" || exit
+done >results/loaded_triangle.jsonl
 python -m checks.packing_report --score
-python -m unittest checks.test_pack checks.test_pack_solver
+python -m unittest checks.test_pack checks.test_pack_solver checks.test_triangle
 ```

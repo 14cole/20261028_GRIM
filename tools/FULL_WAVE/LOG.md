@@ -1823,3 +1823,17 @@ same 42 MB cap the strips remaining in RAM fell from 32.125 to
 26.678 MB. Concurrent timings cannot show a speed gain. Next
 measure lossless triangular disk storage on reciprocal diagonals
 and vary edge refinement on the small training sweep.
+
+## Triangular diagonal work files
+
+When a reciprocal leaf is stored on disk verify its exact transpose
+symmetry and omit one redundant triangle without rounding. Restore
+the full leaf for pivoted LU. On Linux the previous seven modules
+plus checks.test_triangle passed 34 tests on one thread. Reproduce
+via results/PACKING.md. The full and triangular layouts gave
+identical fields without quantization. Combining triangular storage
+and packing reduced the unspilled strips to 7.565 MB under a 42 MB
+cap, with no change over 0.00124 dB including weak points versus
+dense double. The full-leaf control reproduces the earlier packed
+sweep exactly. Next run dense sampling around an interior pole
+for the metal and material equations while the large job continues.

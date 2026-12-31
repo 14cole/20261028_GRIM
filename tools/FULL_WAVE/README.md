@@ -361,6 +361,9 @@ or `false` to recompute them. The hard cap still applies.
 impedance skins, sheets and transmitting regions. It averages the two
 close-pair integration orders, stores one off-diagonal half, and checks
 the omitted half by independently integrating selected complete rows.
+With scratch storage it also writes only one triangle of each exactly
+symmetric diagonal block. The full block is restored before factorization.
+This saves temporary space even when `pack_scratch` is off.
 It uses the axial shortcut when separated interaction blocks qualify.
 Small problems can take longer than dense LU. This option is incompatible
 with the default combined-field PEC test.

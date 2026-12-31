@@ -14,7 +14,7 @@ import numpy as np
 from scipy.sparse import csr_matrix
 
 from .assembly import reduce_rows
-from .disk import FactorStore, Packed, Spool, Stored
+from .disk import FactorStore, Packed, Spool, Stored, Triangle
 from .lowrank import Dense, Join, SymmetricJoin, approximate
 from .blocked import product
 from .topology import check
@@ -108,8 +108,11 @@ class Settings:
         if self.spool is not None:
             pack = (self.pack_scratch and not diagonal and a.dtype==np.complex64 and
                     (a.flags.c_contiguous or a.flags.f_contiguous) and Packed.size(a)<a.nbytes)
-            amount = Packed.size(a) if pack else a.nbytes
+            triangular = self.symmetric and diagonal
+            amount = Triangle.size(a) if triangular else (Packed.size(a) if pack else a.nbytes)
             if self.retain_limit<=0 or amount<=self.spool.room:
+                if triangular:
+                    return Triangle(self.spool,a)
                 return Packed(self.spool,a) if pack else self.spool.put(a)
             # A hard scratch cap applies to the work file, not to the
             # sum of file and RAM. A whole block can stay resident as
@@ -625,7 +628,7 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axia
     # native work arrays, one input leaf per sector and the residual sketches.
     width = min(n,2048,max(64,8_388_608//n))
     resident = 100e6+600*n*threads+16*PROBES*sum(sizes)
-    if pack_scratch:
+    if pack_scratch or (symmetric and spill):
         resident += 4<<20
     chunk = min(looks,max(8,min(96,6_000_000//n))) if spill else looks
     waves = 2*chunk*n*2*16

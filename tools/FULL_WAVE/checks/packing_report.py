@@ -8,15 +8,16 @@ from .metrics import score
 
 
 def sweep(text,refresh):
-    ordered = collect('loaded_packing')
+    ordered = collect('loaded_packing')+collect('loaded_triangle')
     exact, = collect('loaded_dense64')
     path = Path('results/packing_error.jsonl')
     if refresh:
         ref = np.load(exact['save'])
         rows = []
+        original = np.load(ordered[0]['save'])
         for r in ordered:
             field = np.load(r['save'])
-            rows.append(dict(save=r['save'],reference=exact['save'],
+            rows.append(dict(save=r['save'],reference=exact['save'],same_as_full=bool(np.array_equal(field,original)),
                 peak_all=float(np.max(abs(field-ref))/np.max(abs(ref))),
                 **score(field[:,:2],ref[:,:2])))
         path.write_text(''.join(json.dumps(r,allow_nan=False)+'\n' for r in rows),encoding='utf8')
@@ -31,9 +32,12 @@ def sweep(text,refresh):
         "to an older dense run with automatic precision and iterative refinement. "
         "Timing here is sensitive to the load from the parallel experiments. "
         "Only the storage and error comparisons are informative. These figures do not include "
-        "mesh error. Both compressed runs warn about the low cap before assembly. "
+        "mesh error. All compressed runs warn about the low cap before assembly. "
         "RAM blocks are the unspilled strips at the end of assembly. MiB is total peak RSS. "
-        "The file peak includes every type of temporary data.",'',
+        "The file peak includes every type of temporary data. The first pair of compressed "
+        "runs stored complete diagonal blocks at commit 60d8c05. The control below disables "
+        "triangular storage on current code. Only the off-diagonal arrays can lose precision. "
+        "The last pair uses the new automatic triangle layout.",'',
         '| Solve | Wall s | MiB | File MB | RAM blocks MB | Relative residual | Worst dB | Weaker dB | Max ΔF / peak |',
         '|:---|---:|---:|---:|---:|---:|---:|---:|---:|',
         f"| Dense double | {exact['seconds']:.2f} | {exact['peak_MiB']:.1f} | 0 | − | "
@@ -45,14 +49,24 @@ def sweep(text,refresh):
         h = r['details']['hierarchy']
         io = h['scratch_io']
         name = 'Packed' if r['options']['pack_scratch'] else 'Ordinary'
+        name += ' + triangle' if 'triangle_input_bytes' in io else ' + full'
         text.append(f"| {name} | {r['seconds']:.2f} | {r['peak_MiB']:.1f} | {io['peak_bytes']/1.e6:.3f} "
                     f"| {h['axial'].get('resident_matrix_bytes',0)/1.e6:.3f} "
                     f"| {r['details']['relative_residual']:.3g} | {e['worst_dB']:.4g} "
                     f"| {e['weak_worst_dB']:.4g} | {e['peak_all']:.3g} |")
+        keep = [f"* {name} saved"]
         if 'pack_input_bytes' in io:
-            notes.append(f"The encoder wrote {io['pack_output_bytes']/1.e6:.3f} MB for "
-                         f"{io['pack_input_bytes']/1.e6:.3f} MB of off-diagonal arrays. The worst "
-                         f"local norm change was {io['pack_relative_error']:.3g}.")
+            keep.append(f"{(io['pack_input_bytes']-io['pack_output_bytes'])/1.e6:.3f} MB of "
+                        f"off-diagonal data (local change ≤ {io['pack_relative_error']:.4g})")
+        if 'triangle_input_bytes' in io:
+            if len(keep)>1:
+                keep.append("and")
+            keep.append(f"{(io['triangle_input_bytes']-io['triangle_output_bytes'])/1.e6:.3f} MB of "
+                        "redundant entries in diagonal blocks")
+        if len(keep)>1:
+            notes.append(' '.join(keep)+'.')
+    if errors[2]['same_as_full']:
+        notes.append("* Without quantization, all complex fields agreed exactly across layouts.")
     text.extend(['',*notes])
 
 
@@ -108,10 +122,14 @@ def main():
         """nice -n 15 python -m checks.coated_suite loaded dense64 --threads 1 --ghz 1.5 --reference dense --options '{"algorithm":"dense","precision":"double"}' >results/loaded_dense64.jsonl""",
         """for spec in 'ordinary false' 'packed true'; do""",
         '  set -- $spec',
-        r'  nice -n 15 python -m checks.coated_suite loaded "$1" --threads 1 --ghz 1.5 --reference dense --options "{\"scratch_dir\":\"scratch\",\"scratch_gb\":0.042,\"pack_scratch\":$2}" || exit',
+        r'  nice -n 15 python -m checks.coated_suite loaded "$1" --full-leaves --threads 1 --ghz 1.5 --reference dense --options "{\"scratch_dir\":\"scratch\",\"scratch_gb\":0.042,\"pack_scratch\":$2}" || exit',
         'done >results/loaded_packing.jsonl',
+        """for spec in 'triangle false' 'tripack true'; do""",
+        '  set -- $spec',
+        r'  nice -n 15 python -m checks.coated_suite loaded "$1" --threads 1 --ghz 1.5 --reference dense --options "{\"scratch_dir\":\"scratch\",\"scratch_gb\":0.042,\"pack_scratch\":$2}" || exit',
+        'done >results/loaded_triangle.jsonl',
         'python -m checks.packing_report --score',
-        'python -m unittest checks.test_pack checks.test_pack_solver',
+        'python -m unittest checks.test_pack checks.test_pack_solver checks.test_triangle',
         '```',''])
     Path('results/PACKING.md').write_text('\n'.join(text),encoding='utf8')
 

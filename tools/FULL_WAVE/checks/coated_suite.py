@@ -20,7 +20,7 @@ def model(key):
     return data
 
 
-def run(kind,tag,ghz,options,reference,plan,threads):
+def run(kind,tag,ghz,options,reference,plan,threads,full_leaves=False):
     Path('scratch').mkdir(exist_ok=True)
     env = dict(os.environ,OPENBLAS_NUM_THREADS=str(threads),OMP_NUM_THREADS=str(threads),
                MKL_NUM_THREADS=str(threads))
@@ -31,7 +31,8 @@ def run(kind,tag,ghz,options,reference,plan,threads):
     for g in ghz:
         prefix = f'{kind}-{tag}'
         path = f'scratch/{prefix}-rocket-{g:g}.npy'
-        cmd = [sys.executable,'-m','checks.measure','rocket',f'{g:g}','--options',json.dumps(config),
+        worker = 'checks.diagonal_control' if full_leaves else 'checks.measure'
+        cmd = [sys.executable,'-m',worker,'rocket',f'{g:g}','--options',json.dumps(config),
                '--model',json.dumps(model(kind)),'--save',path]
         if plan:
             cmd.append('--plan')
@@ -51,4 +52,5 @@ if __name__=='__main__':
     p.add_argument('--threads',type=int,default=4)
     p.add_argument('--plan',action='store_true')
     p.add_argument('--reference')
+    p.add_argument('--full-leaves',action='store_true',help='Control with full symmetric leaves on disk')
     run(**vars(p.parse_args()))

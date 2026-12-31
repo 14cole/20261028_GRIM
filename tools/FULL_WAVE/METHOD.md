@@ -990,3 +990,17 @@ The protected method saved time on three blocks. On the hardest case,
 the cap rejected the trial and therefore added work. Increasing it
 consumed about as much CPU as the original range finder. Retain the
 bounded trial. These are kernel results on two meshes of one shape.
+
+### Lossless storage of reciprocal diagonal blocks
+
+The reciprocal assembly path compares a diagonal block with its
+transpose, checks a relative tolerance and averages both orders.
+The file writer then requires exact equality across the diagonal.
+Write n(n+1)/2 complex numbers per n by n block in column order.
+Reflect the stored triangle without conjugation while restoring a
+full Fortran-order leaf. Factorization and pivoting are unchanged.
+If the file is full, charge the ordinary square matrix to RAM.
+See [the loaded sweep](results/PACKING.md) with and without this
+layout, both alone and combined with off-diagonal quantization.
+The whole sweep can have slightly different roundoff under a fixed
+disk cap because a different set of arrays is retained in memory.

@@ -206,7 +206,85 @@ class Stored:
         self.spans = None
 
 
-class Packed(Stored):
+class _Chunked(Stored):
+    """An uncompressed logical array split into bounded encoded chunks."""
+    def release(self):
+        if self.buffers is None:
+            raise ValueError("Scratch storage was released twice")
+        for buf in self.buffers:
+            buf.release()
+        self.buffers = None
+
+
+class Triangle(_Chunked):
+    """Store one triangle of an exactly transpose-symmetric leaf.
+
+    Unlike a Hermitian factor the reflected entries are not conjugated.
+    Keep the original precision. LU still receives a complete F-order
+    matrix for pivoting. Only the work file uses the triangular layout.
+    """
+    chunk = 2<<20
+
+    @staticmethod
+    def size(a):
+        return len(a)*(len(a)+1)//2*a.dtype.itemsize
+
+    def _groups(self):
+        cap = self.chunk//self.dtype.itemsize
+        start = count = 0
+        for j in range(len(self)):
+            if count and count+j+1>cap:
+                yield start,j,count
+                start,count = j,0
+            count += j+1
+        if count:
+            yield start,len(self),count
+
+    def __init__(self,spool,a):
+        if (a.ndim!=2 or len(a)!=a.shape[1] or
+                a.dtype not in (np.complex64,np.complex128) or
+                len(a)*a.dtype.itemsize>self.chunk):
+            raise ValueError("A triangular scratch block must be a square complex leaf")
+        if self.size(a)>spool.room:
+            raise ValueError("Triangular temporary data exceeded the planned disk space")
+        self.spool = spool
+        self.shape,self.dtype,self.nbytes = a.shape,a.dtype,a.nbytes
+        self.buffers = []
+        try:
+            for start,end,count in self._groups():
+                check(spool.cancel)
+                data = np.empty((1,count),self.dtype)
+                pos = 0
+                for j in range(start,end):
+                    if not np.array_equal(a[:j,j],a[j,:j]):
+                        raise ValueError("Triangular storage requires exact transpose symmetry")
+                    data[0,pos:pos+j+1] = a[:j+1,j]
+                    pos += j+1
+                self.buffers.append(Stored(spool,data))
+                del data
+        except BaseException:
+            self.release()
+            raise
+        spool.triangle_raw += a.nbytes
+        spool.triangle_size += self.size(a)
+
+    def read(self):
+        if self.buffers is None:
+            raise ValueError("Attempt to read released scratch storage")
+        a = np.empty(self.shape,self.dtype,order='F')
+        for buf,(start,end,_) in zip(self.buffers,self._groups(),strict=True):
+            check(self.spool.cancel)
+            data = buf.read()[0]
+            pos = 0
+            for j in range(start,end):
+                a[:j+1,j] = data[pos:pos+j+1]
+                a[j,:j] = data[pos:pos+j]
+                pos += j+1
+            del data
+        return a
+
+
+class Packed(_Chunked):
     """Bounded conversion to signed 24-bit components on the work file.
 
     nbytes always counts the full array read into memory. Each underlying
@@ -265,13 +343,6 @@ class Packed(Stored):
             del block
         return a
 
-    def release(self):
-        if self.buffers is None:
-            raise ValueError("Scratch storage was released twice")
-        for buf in self.buffers:
-            buf.release()
-        self.buffers = None
-
 
 class Spool:
     """One bounded work file. Reuse consumed strips before extending it.
@@ -288,6 +359,7 @@ class Spool:
         self.holes = []
         self.live = self.loaded = self.written = self.reused = 0
         self.pack_raw = self.pack_size = 0
+        self.triangle_raw = self.triangle_size = 0
         self.pack_error = 0.
 
     @property
@@ -335,6 +407,8 @@ class Spool:
         if self.pack_raw:
             stats.update(pack_input_bytes=self.pack_raw,pack_output_bytes=self.pack_size,
                          pack_relative_error=self.pack_error)
+        if self.triangle_raw:
+            stats.update(triangle_input_bytes=self.triangle_raw,triangle_output_bytes=self.triangle_size)
         return stats
 
     def put(self,a):
