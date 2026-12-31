@@ -1,0 +1,3 @@
+{"name": "rocket", "ghz": 1.5, "dof": 6636, "rows": 924, "slab": 1264, "original": 4070080, "clustered": 3357816, "saving": 0.17500000000000004}
+{"name": "rocket", "ghz": 3, "dof": 24768, "rows": 3284, "slab": 338, "original": 65106816, "clustered": 46662912, "saving": 0.2832868374334263}
+{"name": "rocket", "ghz": 4, "dof": 37512, "rows": 4906, "slab": 223, "original": 153073968, "clustered": 110610384, "saving": 0.27740565267113215}

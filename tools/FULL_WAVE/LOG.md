@@ -250,3 +250,16 @@ Reproduce results/rocket_paired.jsonl by changing save prefix to paired and
 field change was 7.42e−15 of peak or less. The largest components are now
 matrix generation and factorization. Next cluster physical test supports
 before partitioning across workers, then improve the LU path.
+
+## Clustered supports and initial 4 GHz survey
+
+Grouping nearby supports reduced triangle pair evaluations by 28.3% at
+3 GHz and 27.7% at 4 GHz (`python -m checks.cluster`). Wall time at
+3 GHz was still 43.2 s and 2325 MiB with 5.19 dB worst disagreement.
+4 GHz survey on the four-thread Linux EPYC 9V74 completed in 107 s
+with 4877 MiB RSS. The external solver took 965.55 s and 10417 MiB.
+Above-floor differences reached 2.13 dB and 19 weaker samples exceeded
+3 dB, worst 10.56 dB. No assertion of equal accuracy on this target yet.
+See results/rocket_cluster.jsonl via checks.measure, prefix local and
+frequency 3 or 4. Windows 52967117914 passed including both new binaries.
+Next address the 4 GHz factor time and stop latency.

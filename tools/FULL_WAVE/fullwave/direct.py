@@ -99,6 +99,29 @@ def row_plan(blocks):
     return np.unique(np.concatenate(source)), plans
 
 
+def support_points(operator):
+    """Center of the supporting triangle halves for each current coefficient."""
+    xyz = np.zeros((operator.size, 3))
+    mass = np.zeros(operator.size)
+    for op in getattr(operator, 'ops', [operator]):
+        points = np.repeat(op.t.mean(1),3,axis=0)
+        if op.both:
+            points = np.tile(points,(2,1))
+        a = abs(op.map).T
+        xyz += a @ points
+        mass += a @ np.ones(len(points))
+    if not np.all(mass>0.):
+        raise ValueError("Current without a supporting face")
+    return xyz/mass[:,None]
+
+
+def cluster_rows(operator,raw):
+    """Put halves with a shared test triangle on the same worker when possible."""
+    from scipy.spatial import cKDTree
+    tree = cKDTree(support_points(operator)[raw],leafsize=8)
+    return raw[tree.indices]
+
+
 def slab_rows(n):
     """Keep one raw work slab under about 128 MiB at typical sizes."""
     return min(2048, max(64, 8_388_608//n))
@@ -112,6 +135,10 @@ def assemble(operator, blocks, threads, cancel, stats):
         stats.record('assembly', start)
         return [z]
     out = [np.empty((len(q.rows), len(q.rows)), complex, order='C') for q in blocks]
+    raw = cluster_rows(operator,raw)
+    position = np.full(operator.size,-1,dtype=int)
+    position[raw] = np.arange(len(raw))
+    plans = [(position[row],which,sign) for row,which,sign in plans]
     size = slab_rows(operator.size)
     for lo in range(0, len(raw), size):
         check(cancel)
@@ -121,12 +148,12 @@ def assemble(operator, blocks, threads, cancel, stats):
         stats.record('assembly', start)
         start = perf_counter()
         for z, q, (row, which, sign) in zip(out, blocks, plans):
-            keep = (row>=selected[0]) & (row<=selected[-1])
+            keep = (row>=lo) & (row<lo+len(selected))
             for i, p in enumerate(q.lifts):
                 check(cancel)
                 dest = np.flatnonzero(keep & (which==i))
                 if len(dest):
-                    ix = np.searchsorted(selected, row[dest])
+                    ix = row[dest]-lo
                     scatter = np.zeros(len(selected),dtype=np.int32)
                     scatter[ix] = (dest+1)*sign[dest]
                     reduce_rows(matrix,p,threads,cancel,z,scatter)
