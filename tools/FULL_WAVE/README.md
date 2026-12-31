@@ -318,7 +318,11 @@ its temporary file on refusal or cancellation. On disk, sufficiently
 large axial and reciprocal sweeps can combine completed strips early.
 A cap below the forecast also enables extra compression attempts
 within large blocks. Inspect `hierarchy.axial.early_merge` for their
-storage costs. The working RAM limits
+storage costs. When an axial or symmetric solver actually fills
+the file, whole blocks can stay in spare RAM, up to the reported
+`hierarchy.ram_retention_limit`. The amount still in memory at the
+end of assembly is `hierarchy.axial.resident_matrix_bytes`, when
+present. The working RAM limits
 and high-water marks for blocks are separate for assembly, factorization
 and substitution. These track solver arrays and omit the rest of the
 Python process, which has its own allowance in the plan.

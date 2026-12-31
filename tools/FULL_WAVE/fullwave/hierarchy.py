@@ -97,12 +97,25 @@ class Settings:
     cancel: object
     spool: Spool | None = None
     symmetric: bool = False
+    retain_limit: int = 0
+    retained_bytes: int = 0
 
     def store(self,a):
-        if self.spool is not None:
+        if a is None:
+            return None
+        if self.spool is not None and (self.retain_limit<=0 or a.nbytes<=self.spool.room):
             return self.spool.put(a)
-        if a is not None:
-            self.budget.add(a.nbytes)
+        if self.spool is not None:
+            # A hard scratch cap applies to the work file, not to the
+            # sum of file and RAM. A whole block can stay resident as
+            # long as it is charged in every subsequent phase.
+            if self.budget.bytes+a.nbytes>self.retain_limit:
+                raise ValueError("Compressed blocks exceeded both the planned disk space "
+                                 "and the RAM allowance. Increase scratch_gb or reduce resolution")
+            self.retained_bytes += a.nbytes
+            if not a.flags.owndata:
+                a = a.copy(order='K')
+        self.budget.add(a.nbytes)
         return a
 
     @property
@@ -323,6 +336,10 @@ def close_strips(parts,count,cfg,record,*,partial=False):
     if cfg.spool is None or count<2:
         return
     candidate = parts[-count:]
+    # A replacement must fit on disk after releasing its inputs. Once
+    # the cap is binding, defer mixed disk/RAM merges to factorization.
+    if any(p.ram for p in candidate):
+        return
     initial = sum(p.bytes for p in candidate)
     record['attempts'] += 1
     out = combine(candidate,cfg,depth=1 if partial else 0,storage_limit=int(.96*initial))

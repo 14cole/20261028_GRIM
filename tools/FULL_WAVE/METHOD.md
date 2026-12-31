@@ -659,6 +659,14 @@ the smaller output. The factorization can read an already combined
 block without a second compression pass. See the
 [physical strip comparison](results/EARLY.md) for the tradeoff.
 
+For the axial and symmetric paths only, a hard disk cap below
+forecast can also use part of the estimated RAM ceiling for assembled
+blocks. When the next whole array no longer fits on disk, charge it
+against the minimum of the three phase allowances and the shortfall
+in disk space. Keep that charge until the array is consumed. Do not
+attempt an optional early merge on mixed storage. A smaller combined
+result might still fit in neither store individually.
+
 At one internal node write A₁₂ = U₁ V₂ and A₂₁ = U₂ V₁. With child
 solvers form Yᵢ = Aᵢᵢ⁻¹ Uᵢ, F = V₂ Y₂ and G = V₁ Y₁. Factor I − F G.
 For a new right side the exact block correction for these represented
@@ -692,6 +700,16 @@ largest transfer to RAM. In the general join, a Fortran-order left
 basis can be overwritten with its inverse image. Account for copies
 of incompatible layouts. In the symmetric join both original bases
 are needed while forming the inner products.
+
+The sparse row permutations use signed lifts. Dense complex products
+inside the hierarchy use SciPy's BLAS, with strides checked before
+calling its Cython entry points. This avoids switching between the two
+thread pools when NumPy and SciPy link different BLAS libraries.
+Inputs can be submatrices of a larger array. Pass their actual leading
+dimensions to GEMM. Copy unsupported strides and use ordinary Python
+array multiplication if the BLAS signature is unavailable. Divide large
+products along both output axes to allow stop checks. See
+[the alternating-library experiment](results/COMPACT.md).
 
 The forecast assumes estimated ranks. With a local scratch directory,
 the planner checks the active strip, range-finding and solve workspaces

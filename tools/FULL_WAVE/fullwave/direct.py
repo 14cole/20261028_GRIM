@@ -461,6 +461,8 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         stats.scratch_io = spool.report()
         if spool.live:
             raise ValueError("Incomplete release of temporary matrix blocks")
+        if stats.hierarchy.bytes:
+            raise ValueError("Incomplete release of resident matrix blocks")
     if constraints is not None:
         constraints.apply(result,mono)
     result *= -1j*operator.k0/(4*np.pi)

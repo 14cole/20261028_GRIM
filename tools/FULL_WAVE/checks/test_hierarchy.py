@@ -88,6 +88,41 @@ class LowRank(unittest.TestCase):
                 solve(**args)
             self.assertEqual(list(Path(folder).iterdir()),[])
 
+    def test_matrix_in_two_stores(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from fullwave.disk import Files,Spool
+        with TemporaryDirectory() as folder:
+            opts = dict(minimum=370,leaf_size=128,algorithm='symmetric',share=0.,
+                        precision='double',threads=1,symmetry=False)
+            args = dict(mesh=bodies.turned(bodies.CAN,16),frequencies=[.35],
+                        azimuths=[12.,38.],progress=None)
+            ordinary = solve(**args,options=opts)
+            result = solve(**args,options=dict(opts,scratch_dir=folder,scratch_gb=.001))
+            np.testing.assert_allclose(result.field,ordinary.field,rtol=1.e-9,atol=1.e-11)
+            h = result.diagnostics[0]['hierarchy']
+            self.assertLessEqual(h['scratch_io']['peak_bytes'],1_000_000)
+            self.assertEqual(h['scratch_io']['live_bytes'],0)
+            self.assertGreater(h['axial']['resident_matrix_bytes'],0)
+            self.assertLessEqual(h['axial']['resident_matrix_bytes'],h['ram_retention_limit'])
+            self.assertEqual(list(Path(folder).iterdir()),[])
+            files = Files(folder)
+            try:
+                pool = Spool(files,8000)
+                cfg = Settings(np.complex128,1.e-7,128,32,Budget(1_000_000),None,pool,
+                               retain_limit=4000)
+                held = cfg.store(np.ones((10,50),complex))
+                a = cfg.store(np.ones((10,50),complex)[:,:20])
+                self.assertTrue(a.flags.owndata)
+                self.assertEqual(cfg.budget.bytes,a.nbytes)
+                with self.assertRaisesRegex(ValueError,'RAM allowance'):
+                    cfg.store(a)
+                self.assertEqual(pool.live,8000)
+                held.release()
+            finally:
+                files.close()
+            self.assertEqual(list(Path(folder).iterdir()),[])
+
     def test_spill_and_chunks(self):
         import tempfile
         from pathlib import Path

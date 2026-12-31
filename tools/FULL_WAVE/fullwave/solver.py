@@ -499,7 +499,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             hierarchy['forecast_disk'] = disk
             disk = hierarchy['disk'] = int(options.scratch_gb*1e9)
             alerts.append(f"Scratch cap below {hierarchy['forecast_disk']/1e9:.2f} GB forecast. "
-                          "The solve stops if compressed blocks reach the cap")
+                          "Compressed blocks may exceed available storage")
         mem = hierarchy['estimate']
         algorithm = 'hierarchical' if options.algorithm=='auto' else options.algorithm
         seconds = (1.+seconds/(1.+(max(sizes)/12500)**.9)+1.3e-7*sum(v*v for v in sizes))
@@ -534,6 +534,11 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             seconds += excess*transfers/450e6
             alerts.append("The estimated factors exceed RAM. Completed blocks can move to disk. "
                           "Large ranks or dense fallback can still exceed the working budget")
+        if 'forecast_disk' in hierarchy and hierarchy.get('axial') and mem<=_memory_budget(options):
+            retained = min(hierarchy['allocate'],hierarchy['factor_allocate'],hierarchy['solve_allocate'],
+                           hierarchy['forecast_disk']-disk)
+            hierarchy['ram_retention_limit'] = max(0,int(retained))
+            mem = hierarchy['estimate'] = min(_memory_budget(options),mem+hierarchy['ram_retention_limit'])
     info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows,
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,

@@ -382,7 +382,8 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
         return ordinary(operator,blocks,threads,cancel,stats,config,files)
     raw,cuts,parts,x,sources,ends = layout
     cfg = Settings(np.dtype(config['dtype']),config['tolerance'],config['leaf'],96,
-                   Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None,symmetric)
+                   Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None,
+                   symmetric,config.get('ram_retention_limit',0))
     # Stratified exact verification, independent of interpolation and HODLR.
     rng = np.random.default_rng(739)
     witness = np.zeros(len(raw),bool)
@@ -438,5 +439,8 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
         stats.notify('Assembled axial strips',i+1,count,
                      cfg.budget.bytes if cfg.spool is None else cfg.spool.end)
     stats.piece_bytes = cfg.budget.bytes if cfg.spool is None else cfg.spool.end
+    if cfg.retained_bytes:
+        info['resident_matrix_bytes'] = cfg.budget.bytes
+        stats.piece_bytes += cfg.budget.bytes
     stats.hierarchy = cfg.budget
     return [part.matrix for part in parts]
