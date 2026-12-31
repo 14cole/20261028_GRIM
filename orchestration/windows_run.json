@@ -12,11 +12,7 @@
   "scripts": [
     {
       "version": "UPD-270",
-      "script": "UPD-270/on_windows/rings_1.py"
-    },
-    {
-      "version": "UPD-270",
-      "script": "UPD-270/on_windows/rings_2.py"
+      "script": "UPD-270/on_windows/rings_3.py"
     }
   ]
 }
