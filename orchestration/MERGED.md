@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-275 | **PO Solver** · PO Solver: "Full wave" solves coated bodies, too | [`27fbd6c3`](https://github.com/14cole/20261028_GRIM/commit/27fbd6c3fcc7b1edc1bdcc9ba1c10213bbf1dc29) | 2026-12-31 |
+| UPD-274 | **PO Solver** · PO Solver: "Full wave" solves the whole body of bare metal with all its waves | [`6dc9b0ef`](https://github.com/14cole/20261028_GRIM/commit/6dc9b0ef01bca2ac923be2e28d2228c29050eba9) | 2026-12-31 |
 | UPD-273 | **GHOST 2-D** · Assembly corrects fasteners from GHOST's "Fastener in a flat skin" for the curve of the body, by itself | [`6312c434`](https://github.com/14cole/20261028_GRIM/commit/6312c43428a4ee664236a4b226a226a34e881754) | 2026-12-31 |
 | UPD-272 | **PO Solver** · PO Solver: rounding no longer decides at elevation 0 of a level wing, and beside the foot of a fin | [`ababc8cf`](https://github.com/14cole/20261028_GRIM/commit/ababc8cf54623ebea83d1d17c0a793f17aa3f84a) | 2026-12-31 |
 | UPD-271 | **PO Solver** · PO Solver: "Solve the round body with GHOST" finds the body beside a large wing or uneven fins | [`b763b246`](https://github.com/14cole/20261028_GRIM/commit/b763b246a6029db967deef083aeade94eea87073) | 2026-12-31 |
