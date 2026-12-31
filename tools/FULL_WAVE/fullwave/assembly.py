@@ -159,7 +159,7 @@ class Operator:
         return result
 
 
-def waves(mesh, a, k, r, pol, *, share=0., magnetic=None, cancel=None):
+def python_waves(mesh, a, k, r, pol, *, share=0., magnetic=None, cancel=None):
     """All incident projections and radiation tests for pairs of V,H vectors."""
     t = mesh.triangles
     rule = quadrature('twelve')
@@ -189,3 +189,41 @@ def waves(mesh, a, k, r, pol, *, share=0., magnetic=None, cancel=None):
                 b[:, dest] -= magnetic.T @ local(moment, h)
             out[:, dest] = electric if magnetic is None else electric - magnetic.T @ local(moment, h)
     return b, out
+
+
+def waves(mesh, a, k, r, pol, *, share=0., magnetic=None, cancel=None, threads=4):
+    t = np.ascontiguousarray(mesh.triangles, float)
+    r, pol = np.ascontiguousarray(r, float), np.ascontiguousarray(pol, float)
+    if r.shape!=(len(r), 3) or pol.shape!=(len(r), 2, 3) or not len(r):
+        raise ValueError("Expected one V,H frame per radar direction")
+    if a.shape[0]!=3*len(t) or (magnetic is not None and a.shape!=magnetic.shape):
+        raise ValueError("Incorrect projection map for the incident waves")
+    n = a.shape[1]
+    b = np.zeros((n, 2*len(r)), complex, order='F')
+    w = np.zeros_like(b) if share else b
+    data = quadrature('twelve')
+    rule = _Rule(len(data), data.ctypes.data)
+    emap = _Map(a)
+    mmap = _Map(magnetic) if magnetic is not None else None
+    stop = I(0)
+    lib = library()
+    def block(i, j):
+        status = lib.fw_waves(len(t), t.ctypes.data, ct.byref(emap), None if mmap is None else ct.byref(mmap),
+                              n, k, share, ct.byref(rule), i, j, r.ctypes.data, pol.ctypes.data,
+                              b.ctypes.data, w.ctypes.data, ct.byref(stop))
+        if status:
+            raise InterruptedError("Excitation canceled")
+    check(cancel)
+    workers = max(1, min(int(threads), 64, len(r)))
+    step = math.ceil(len(r)/workers)
+    with ThreadPoolExecutor(workers) as pool:
+        pending = {pool.submit(block, i, min(i+step, len(r))) for i in range(0, len(r), step)}
+        try:
+            while pending:
+                done, pending = wait(pending, timeout=.05, return_when=FIRST_COMPLETED)
+                check(cancel)
+                for job in done:
+                    job.result()
+        finally:
+            stop.value = 1
+    return b, w

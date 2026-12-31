@@ -122,3 +122,12 @@ floor. Too early to claim equal accuracy. Ordinary can and spindle also
 missed individual looks. First targets are excitation, resolving sharp
 features, near testing and dense memory. Windows 52961674646 passed
 including both initial geometry rebuilds.
+
+## Excitation profile
+
+At 1.5 GHz on the scaled rocket the native wave projections plus
+symmetry-related look folding reduced excitation from 3.57 to 0.29 s
+and total time from 13.35 to 9.85 s. See results/metal_waves.jsonl and
+the same profile commands. The peak-normalized complex difference was
+2.61e−14 or less across those cases. Raw angular columns were retained
+on the first run. Next resolve mesh bias before measuring speed at scale.

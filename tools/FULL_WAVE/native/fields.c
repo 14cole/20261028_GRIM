@@ -247,3 +247,57 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
     free(panels);
     return 0;
 }
+
+/* One support integral serves both transmit polarizations, radiation tests
+   and the rotated magnetic excitation. Write transposed for unit stride. */
+API int fw_waves(int nt,const vec *t,const Map *electric,const Map *magnetic,
+                 int n,double k,double share,const Rule *rule,int first,int end,
+                 const vec *r,const vec *pol,z *b,z *w,const volatile int *stop){
+    for(int i=0;i<nt;i++){
+        if((i&31)==0 && *stop)return 1;
+        if(electric->start[3*i]==electric->start[3*i+3] &&
+           (!magnetic || magnetic->start[3*i]==magnetic->start[3*i+3]))continue;
+        Panel p=panel(t+3*i);
+        vec points[12];
+        if(rule->n>12)return -1;
+        for(int l=0;l<rule->n;l++)points[l]=mul(add(p.c,point(&p,rule->data+4*l)),k);
+        for(int j=first;j<end;j++){
+            z s=0.;
+            cv a={0};
+            for(int l=0;l<rule->n;l++){
+                double phase=dot(points[l],r[j]);
+                z f=(cos(phase)+I*sin(phase))*(.5*rule->data[4*l+3]);
+                s+=f;
+                a=plus(a,cmul(points[l],f));
+            }
+            a=plus(scale(a,1./k),cmul(p.c,-s));
+            for(int q=2*j;q<2*j+2;q++){
+                vec e=pol[q],h=cross(e,r[j]);
+                vec rotated=add(mul(e,1.-share),mul(cross(p.n,h),share));
+                z ebase=inner(e,a),rbase=inner(rotated,a),mbase=inner(h,a);
+                size_t offset=(size_t)n*q;
+                for(int l=0;l<3;l++){
+                    int row=3*i+l;
+                    z ev=ebase+dot(p.r[l],e)*s;
+                    z rv=rbase+dot(p.r[l],rotated)*s;
+                    for(int at=electric->start[row];at<electric->start[row+1];at++){
+                        size_t col=offset+electric->index[at];
+                        double coeff=electric->value[at];
+                        w[col]+=coeff*ev;
+                        if(w!=b)b[col]+=coeff*rv;
+                    }
+                    if(magnetic){
+                        z mv=mbase+dot(p.r[l],h)*s;
+                        for(int at=magnetic->start[row];at<magnetic->start[row+1];at++){
+                            size_t col=offset+magnetic->index[at];
+                            double coeff=magnetic->value[at];
+                            w[col]-=coeff*mv;
+                            if(w!=b)b[col]-=coeff*mv;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}

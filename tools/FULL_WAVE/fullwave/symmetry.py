@@ -227,3 +227,24 @@ def sectors(mesh, symmetry, a, edges):
     if sum(len(q.rows)*len(q.lifts) for q in result)!=n:
         raise ValueError("Incomplete symmetry decomposition")
     return result
+
+
+def fold_looks(s, k, r, pol):
+    """Fold directions into the fundamental domain. Retain the full Jones basis."""
+    x, e = r.copy(), pol.copy()
+    for axis in s.axes:
+        flip = x[:, axis]<0
+        x[flip, axis] *= -1
+        e[flip, :, axis] *= -1
+    if s.swap:
+        a, b = s.swap
+        swap = x[:, a]<x[:, b]
+        x[swap, a], x[swap, b] = x[swap, b], x[swap, a]
+        e[swap, :, a], e[swap, :, b] = e[swap, :, b], e[swap, :, a]
+    _, take, inv = np.unique(np.round(x, 13), axis=0, return_index=True, return_inverse=True)
+    inv = inv.ravel()
+    turn = e@e[take[inv]].transpose(0, 2, 1)
+    phase = np.exp(2j*k*((r-x[take[inv]])@s.center))
+    def unfold(f):
+        return (turn@f[inv]@turn.transpose(0, 2, 1))*phase[:, None, None]
+    return x[take], e[take], unfold

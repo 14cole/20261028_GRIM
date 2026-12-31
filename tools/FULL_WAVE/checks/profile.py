@@ -8,7 +8,7 @@ from .baseline import fixture
 from fullwave.assembly import fluxes, waves, Operator
 from fullwave.materials import C0
 from fullwave.files import frame
-from fullwave.symmetry import detect, symmetric_mesh, sectors, Symmetry
+from fullwave.symmetry import detect, symmetric_mesh, sectors, Symmetry, fold_looks
 from fullwave.direct import solve_blocks, Stats
 from fullwave.topology import prepare_pec, orient, contacts, norm
 
@@ -59,11 +59,13 @@ def main():
     stats = Stats()
     stats.record('geometry', start)
     r, pol = frame(az, el)
+    r, pol, unfold = fold_looks(s, k, r, pol)
     o = Operator(m, a, k, share=args.share, high=args.high)
     tic = perf_counter()
-    b, w = waves(m, a, k, r, pol, share=args.share)
+    b, w = waves(m, a, k, r, pol, share=args.share, threads=args.threads)
     stats.record('excitation', tic)
     out = solve_blocks(o, blocks, b, w, threads=args.threads, stats=stats)
+    out = unfold(out)
     f = out[:, [0, 1, 0, 1], [0, 1, 1, 0]]
     report('metal', start, name=args.name, ghz=args.ghz, h=h, spacing=args.spacing, grading=args.grading,
            minimum=args.minimum, share=args.share, high=args.high, dof=n, sectors=s.order,

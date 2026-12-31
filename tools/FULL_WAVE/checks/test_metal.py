@@ -1,9 +1,9 @@
 import unittest
 import numpy as np
-from fullwave.assembly import Operator, fluxes, waves
+from fullwave.assembly import Operator, fluxes, waves, python_waves
 from fullwave.files import frame
 from fullwave.direct import solve_blocks
-from fullwave.symmetry import Symmetry, detect, sectors, symmetric_mesh
+from fullwave.symmetry import Symmetry, detect, sectors, symmetric_mesh, fold_looks
 from fullwave.topology import prepare_pec, orient
 from orchestration.checks.full_wave import bodies
 from . import reference as ref
@@ -35,7 +35,14 @@ class Metal(unittest.TestCase):
         op = Operator(m, a, 12., share=.03)
         def run(sym):
             return solve_blocks(op, sectors(m, sym, a, edges), b, w, threads=2)
-        np.testing.assert_allclose(run(s), run(Symmetry(s.center)), atol=1.e-11)
+        whole = run(Symmetry(s.center))
+        np.testing.assert_allclose(run(s), whole, atol=1.e-11)
+        slow = python_waves(m, a, 12., r, p, share=.03)
+        np.testing.assert_allclose(b, slow[0], atol=1.e-13)
+        np.testing.assert_allclose(w, slow[1], atol=1.e-13)
+        rs, ps, unfold = fold_looks(s, 12., r, p)
+        b, w = waves(m, a, 12., rs, ps, share=.03)
+        np.testing.assert_allclose(unfold(run(s)), whole, atol=1.e-11)
 
     def test_phase(self):
         t = bodies.ball_mesh(.1, 1)
