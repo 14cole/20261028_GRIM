@@ -531,3 +531,21 @@ between overlapping unlike materials. A complex assembly may still need
 a clean exterior and manually marked interfaces. Next test highly
 dispersive media and compare full two-current fields with a separate
 slow discretization. The fine 4 GHz reference still has priority on CPU.
+
+## Independent benchmark adapter
+
+Windows 52974854940 passed for the contact recovery. Use
+python -m checks.austin_download --descriptions to obtain the license
+and pinned UT Austin benchmark data in scratch. The download is optional.
+Rerun with --offline to verify hashes. python -m unittest checks.test_austin
+passes without network or downloaded files. Use python -m checks.austin
+NAME --band 0 --plan for IIA through IIF and IIIA through IIID, then
+remove --plan for fields. Only compare identical frequency headers on
+the half-degree grid, scoring VV and HH magnitudes, and keep simulation
+and physical measurements separate. Omit the second measurement scale.
+These are additional validation targets. No Austin data, third-party
+meshes or outside library code are distributed. Initial IIB and IID
+preflights at 2.56 GHz gave 4152 and 107232 unknowns. The coated metal
+plate estimates 37.77 GB with no symmetry at the junction. Next support
+signed actions on sheet and multi-region basis functions and a PEC sheet
+between media for IIID. The 4 GHz comparison is still running.
