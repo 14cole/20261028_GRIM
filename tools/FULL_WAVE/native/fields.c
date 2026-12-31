@@ -460,6 +460,39 @@ static inline void dual_rows(int i,int j,int shift,const Panel *a,const Panel *b
     }
 }
 
+#include <cpuid.h>
+#include <immintrin.h>
+static __attribute__((target("xsave"))) unsigned long long saved_registers(void){
+    return _xgetbv(0);
+}
+/* AVX is safe only if the operating system also saves the required
+   register state. Do not assume support from the compilation host. */
+API int fw_lanes(void){
+    unsigned int a,b,c,d;
+    unsigned int need=bit_OSXSAVE|bit_AVX|bit_FMA;
+    if(!__get_cpuid(1,&a,&b,&c,&d) || (c&need)!=need)return 2;
+    unsigned long long state=saved_registers();
+    if((state&6)!=6 || !__get_cpuid_count(7,0,&a,&b,&c,&d) || !(b&bit_AVX2))return 2;
+    return ((state&0xe0)==0xe0 && (b&bit_AVX512F))?8:4;
+}
+#define BATCH group4
+#define LANES 4
+#define ISA "avx2,fma"
+#define VSQRT _mm256_sqrt_pd
+#define VMIN _mm256_min_pd
+#define VFMA _mm256_fmadd_pd
+#define SET1 _mm256_set1_pd
+#include "batch.h"
+
+#define BATCH group8
+#define LANES 8
+#define ISA "avx512f,evex512,avx2,fma"
+#define VSQRT _mm512_sqrt_pd
+#define VMIN _mm512_min_pd
+#define VFMA _mm512_fmadd_pd
+#define SET1 _mm512_set1_pd
+#include "batch.h"
+
 API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int *cols,
                     const Map *r,const Map *c,int width,z *out,const double *par,
                     const Rule *rules,const double *sheet,const volatile int *stop,const Panel *cache,
@@ -488,13 +521,22 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
     const int tile=par[12]>0.?(int)par[12]:nc;
     const int affine=!op.both && par[13]!=0.;
     const int reciprocal=par[15]!=0. && op.share==0.;
+    int lanes=(par[11]>=3. && op.far.n==3 && (op.both || affine) &&
+               cimag(op.k)==0. && cimag(op.eps)==0. && cimag(op.mu)==0.)?fw_lanes():2;
+    if(lanes==8 && par[11]<4.)lanes=4;
     for(int lo=0;lo<nc;lo+=tile){
       int end=lo+tile<nc?lo+tile:nc;
       for(int ii=0;ii<nr;ii++){
         int i=rows[ii];
         const Panel *a=cache+i;
         for(int jj=lo;jj<end;jj++){
-            if(((jj-lo)&255)==0 && *stop){free(temporary);return 1;}
+            if(((jj-lo)&255)<8 && *stop){free(temporary);return 1;}
+            if(lanes==8 && jj+8<=end && group8(i,cols+jj,cache,&op,r,c,width,out,3*nt)){
+                jj+=7;continue;
+            }
+            if(lanes==4 && jj+4<=end && group4(i,cols+jj,cache,&op,r,c,width,out,3*nt)){
+                jj+=3;continue;
+            }
             int j=cols[jj];
             const Panel *b=cache+j;
             Moments m;

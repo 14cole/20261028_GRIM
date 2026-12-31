@@ -1309,3 +1309,21 @@ returns for the intersecting boxes at 45 degrees azimuth. Worst
 7.817 dB. This is a geometric mirror plane where leakage should be
 checked in absolute units. Preserve all these comparisons. Next
 investigate how the principal axes choose a plane on repeated moments.
+
+## Native CPU dispatch
+
+The 10 GHz profile in results/rocket_10_spill.jsonl motivated
+vectorization over separate source panels. See results/WIDE.md
+for the pilot and larger repeat with commands, hardware, CPU and
+wall medians, peak memory, and numerical errors. No abscissae
+or near integration changed. The widest implementation improved
+one-thread real combined-field assembly by 1.609 times, pure
+electric by 1.582 times and paired currents by 1.437 times on
+the larger repeat. Relative Frobenius differences below 8e-15
+versus direct scalar waves. Tests exercise partial groups and sparse
+supports. Use four- or eight-lane instructions only inside targeted
+functions after CPUID and OS state checks. Older x64 machines stay
+on SSE2. Rebuilt both libraries and confirmed the bytes with python
+native/build.py. All 12 tests passed with python -m unittest
+checks.test_wide checks.test_metal checks.test_projection
+checks.test_material_kernel. Next run the axial 10 GHz sweep.

@@ -20,6 +20,8 @@ def library():
         lib = ct.CDLL(str(file))
     except OSError as error:
         raise RuntimeError(f"Cannot load the bundled {file.name}. Restore fullwave/lib or rebuild with Zig") from error
+    lib.fw_lanes.argtypes = []
+    lib.fw_lanes.restype = I
     lib.fw_panels.argtypes = [I,P,P]
     lib.fw_panels.restype = I
     lib.fw_assemble.argtypes = [I, P, I, P, I, P, P, P, I, P, P, P, P, P, P, P]
