@@ -2,22 +2,22 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-268,UPD-269",
+        "version": "UPD-268,UPD-269+UPD-264/session.diff",
         "part": "tests",
         "only": "1/3"
       },
       {
-        "version": "UPD-268,UPD-269",
+        "version": "UPD-268,UPD-269+UPD-264/session.diff",
         "part": "tests",
         "only": "2/3"
       },
       {
-        "version": "UPD-268,UPD-269",
+        "version": "UPD-268,UPD-269+UPD-264/session.diff",
         "part": "tests",
         "only": "3/3"
       },
       {
-        "version": "UPD-268,UPD-269",
+        "version": "UPD-268,UPD-269+UPD-264/session.diff",
         "part": "probes"
       }
     ]
@@ -27,10 +27,10 @@
   },
   "random": {
     "version": [
-      "UPD-268,UPD-269"
+      "UPD-268,UPD-269+UPD-264/session.diff"
     ],
     "seed": [
-      6738
+      6739
     ]
   },
   "scripts": []
