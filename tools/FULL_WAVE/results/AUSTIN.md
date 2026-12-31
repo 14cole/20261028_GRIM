@@ -21,6 +21,14 @@ Each entry counts both VV and HH relative to the joint peak of the named compari
 | low | IIIC | 2.58 | meas | 722 | 99.31% | 0 | 1.181 | 63° VV | 0 | 0 | 0.000 |
 | low | IIID | 2.58 | ref | 722 | 100.00% | 0 | 0.829 | 176.5° HH | 0 | 0 | 0.000 |
 | low | IIID | 2.58 | meas | 722 | 98.34% | 0 | 1.539 | 61.5° VV | 0 | 0 | 0.000 |
+| verify | IIIA | 3.5 | ref | 722 | 99.72% | 0 | 1.055 | 129.5° HH | 0 | 0 | 0.000 |
+| verify | IIIA | 3.5 | meas.m1 | 722 | 59.00% | 16 | 4.307 | 43.5° VV | 0 | 0 | 0.000 |
+| verify | IIIB | 2.58 | ref | 722 | 100.00% | 0 | 0.285 | 161° HH | 0 | 0 | 0.000 |
+| verify | IIIB | 2.58 | meas | 718 | 98.19% | 0 | 2.300 | 161° HH | 4 | 2 | 5.367 |
+| verify | IIC | 2.56 | ref | 344 | 100.00% | 0 | 0.436 | 12.5° VV | 18 | 0 | 1.594 |
+| verify | IIC | 2.56 | meas.m1 | 362 | 20.44% | 190 | 47.729 | 61.5° HH | 0 | 0 | 0.000 |
+| verify | IIB | 2.56 | ref | 354 | 100.00% | 0 | 0.138 | 39.5° HH | 8 | 0 | 0.004 |
+| verify | IIB | 2.56 | meas.m1 | 354 | 100.00% | 0 | 0.914 | 13° HH | 8 | 0 | 0.212 |
 
 ## Benchmark computation against measurement
 
@@ -48,6 +56,10 @@ Linux x64 on AMD EPYC 9V74 80-Core Processor, 4 threads. Each command starts a n
 | low | IIIB | 2.58 | 6948 | 10.87 | 440.6 | – |
 | low | IIIC | 2.58 | 5698 | 13.76 | 352.1 | – |
 | low | IIID | 2.58 | 7156 | 13.38 | 453.6 | Conducting sheet at a material interface. Check rim currents and resonances under refinement |
+| verify | IIIA | 3.5 | 5184 | 68.62 | 370.1 | 2 samples differ by over 1 dB under refinement |
+| verify | IIIB | 2.58 | 10368 | 143.49 | 737.1 | 1 samples differ by over 1 dB under refinement |
+| verify | IIC | 2.56 | 11712 | 115.57 | 538.3 | – |
+| verify | IIB | 2.56 | 5856 | 31.47 | 235.6 | Exterior fields fail to cancel inside the body (maximum 0.429 times the incident field). Check mesh resolution, resonances and material interfaces |
 
 ## Reproduce
 
@@ -62,5 +74,9 @@ python -m checks.austin IIIA --band 0 --options '{}' >> results/austin_low.jsonl
 python -m checks.austin IIIB --band 0 --options '{}' >> results/austin_low.jsonl
 python -m checks.austin IIIC --band 0 --options '{}' >> results/austin_low.jsonl
 python -m checks.austin IIID --band 0 --options '{}' >> results/austin_low.jsonl
-python -m checks.austin_report results/austin_low.jsonl
+python -m checks.austin IIIA --band 0 --options '{"verify":true}' > results/austin_verify.jsonl
+python -m checks.austin IIIB --band 0 --options '{"verify":true}' >> results/austin_verify.jsonl
+python -m checks.austin IIC --band 0 --options '{"verify":true}' >> results/austin_verify.jsonl
+python -m checks.austin IIB --band 0 --options '{"verify":true}' >> results/austin_verify.jsonl
+python -m checks.austin_report results/austin_low.jsonl results/austin_verify.jsonl
 ```

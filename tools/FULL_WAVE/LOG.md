@@ -1274,3 +1274,25 @@ runs. No wall extrapolation from these counts. Interpolation of a
 sparse pivot subset activates neighboring panel halves, and row
 checks can still reject accepted column interpolants. Next increase
 leaf size in the loaded pilots. Profile fast paths for the fallback.
+
+## Austin verification and large dual strips
+
+Regenerate results/austin_verify.jsonl with the second group of commands
+in results/AUSTIN.md. Overlapping the other classification runs. Mesh
+verification flagged the HH samples at indices 260 and 261 (130 and
+130.5 degrees) on IIIA. The worst computed comparison improved to
+1.055 dB, versus 4.307 dB against measurement. IIIB improved to
+0.285 dB against the benchmark simulation, with a warning at 160.5
+degrees. IIC still differed from measurement by 47.73 dB with no
+warning. The verification checks can only test numerical consistency.
+
+For results/axial_size.jsonl set BLAS and OMP threads to one. Run
+python -m checks.axial_cost --threads 1 --kind loaded --leaf N --stride 8
+with N = 1280 and 2048. Run python -m checks.axial_summary
+results/axial_size.jsonl. Same Linux EPYC processor with the odd inputs,
+Austin and volume checks running. At 10 GHz for 474408 unknowns, N =
+1280 accepted 4 of 28 trials, 100.88% predicted entries, worst column
+error 2.06e-6, 83.59 s at 372.52 MiB. N = 2048 accepted 6 of 14,
+74.07%, 9.25e-6, 104.20 s at 372.89 MiB. The setup time and ID
+alone are included. Try the wider layout if the workspace fits.
+Next compare vector kernels without other multi-threaded tests.
