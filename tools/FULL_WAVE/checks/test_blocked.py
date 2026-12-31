@@ -25,6 +25,34 @@ class Blocked(unittest.TestCase):
         with self.assertRaises(InterruptedError):
             decompose(np.eye(10,dtype=complex,order='F'),cancel=lambda:True)
 
+    def test_parent_slice(self):
+        from fullwave.blocked import subtract_product
+        rng = np.random.default_rng(679)
+        for dtype in [np.complex64,np.complex128]:
+            for nb in [1,11]:
+                def rand(shape):
+                    return np.array(rng.normal(size=shape)+1j*rng.normal(size=shape),
+                                    dtype=dtype,order='F')
+                a = rand((103,103))
+                f = a.copy(order='F')
+                piv = decompose(f,29)
+                dst = rand((293,nb))
+                original = dst.copy()
+                part = dst[22:125]
+                rhs = part.copy()
+                result = substitute(f,piv,part,17,overwrite=True)
+                self.assertTrue(np.shares_memory(dst,result))
+                np.testing.assert_allclose(a@part,rhs,rtol=.00012,atol=.00012)
+                expected = part-a@rhs
+                subtract_product(a,rhs,part)
+                np.testing.assert_allclose(part,expected,rtol=.00012,atol=.00012)
+                np.testing.assert_array_equal(dst[:22],original[:22])
+                np.testing.assert_array_equal(dst[125:],original[125:])
+                with self.assertRaises(ValueError):
+                    substitute(f,piv,part[::-1],overwrite=True)
+                with self.assertRaises(ValueError):
+                    substitute(f,piv,f,overwrite=True)
+
     def test_iterative_refinement(self):
         from fullwave.direct import Stats,factor_and_solve
         rng = np.random.default_rng(744)

@@ -234,15 +234,18 @@ class Node:
             parts.clear()
 
     def dense(self,cfg):
-        cfg.budget.need(self.n**2*cfg.itemsize*2+self.n*4)
         if self.children is None:
+            cfg.budget.need(self.n**2*cfg.itemsize-_memory(self.diag)+self.n*4)
             a = _array(self.diag)
             cfg.budget.add(-_memory(self.diag))
             self.diag = None
         else:
+            # The largest expanded off-diagonal block fits a quarter
+            # of this panel. Allow another quarter for its inputs.
+            cfg.budget.need(1.5*self.n**2*cfg.itemsize+self.n*4)
             a = np.empty((self.n,self.n),dtype=cfg.dtype,order='F')
             self.unpack(a,cfg)
-        fact = Dense(a,cfg.cancel)
+        fact = Dense(a,cfg.cancel,consume=True)
         cfg.budget.add(fact.bytes)
         return fact
 
@@ -263,7 +266,7 @@ class Node:
             return self.dense(cfg)
         a,b = [child.factor(cfg) for child in self.children]
         budget.need((self.n*(r+s)+4*r*s+2*r*r)*cfg.itemsize)
-        combined = Join(a,b,(upper.q,upper.v),(lower.q,lower.v),cfg.cancel)
+        combined = Join(a,b,(upper.q,upper.v),(lower.q,lower.v),cfg.cancel,consume=True)
         budget.add(combined.bytes-a.bytes-b.bytes-upper.bytes-lower.bytes)
         self.upper.clear()
         self.lower.clear()

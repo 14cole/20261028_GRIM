@@ -88,23 +88,23 @@ def approximate(data, tolerance, limit, cancel, batch=48, seed=163, consume=Fals
 
 class Dense:
     """Diagonal leaf with full row pivoting within the leaf."""
-    def __init__(self,a,cancel):
+    def __init__(self,a,cancel,*,consume=False):
         from .blocked import decompose
-        self.lu = np.array(a,order='F',copy=True)
+        self.lu = a if consume and a.flags.f_contiguous else np.array(a,order='F',copy=True)
         self.piv = decompose(self.lu,128,cancel)
         self.n = len(a)
         self.bytes = self.lu.nbytes+self.piv.nbytes
         diag = abs(self.lu.diagonal())
         self.pivot = float(diag.min()/diag.max())
 
-    def solve(self,b,cancel=None):
+    def solve(self,b,cancel=None,*,overwrite=False):
         from .blocked import substitute
-        return substitute(self.lu,self.piv,b,cancel=cancel)
+        return substitute(self.lu,self.piv,b,cancel=cancel,overwrite=overwrite)
 
 
 class Join:
     """HODLR factor joining two adjacent subdomains by a Woodbury correction."""
-    def __init__(self,left,right,upper,lower,cancel):
+    def __init__(self,left,right,upper,lower,cancel,*,consume=False):
         self.left,self.right = left,right
         self.n = left.n+right.n
         check(cancel)
@@ -112,27 +112,31 @@ class Join:
         # diagonal blocks once. The original U factors can be discarded.
         u1,self.v2 = upper
         u2,self.v1 = lower
-        self.y1 = left.solve(u1,cancel)
-        self.y2 = right.solve(u2,cancel)
+        self.y1 = left.solve(u1,cancel,overwrite=consume and u1.flags.f_contiguous)
+        self.y2 = right.solve(u2,cancel,overwrite=consume and u2.flags.f_contiguous)
         check(cancel)
         self.f = self.v2@self.y2
         self.g = self.v1@self.y1
-        small = np.eye(len(self.f),dtype=self.f.dtype)-self.f@self.g
-        self.inner = Dense(small,cancel)
+        small = blas.get_blas_funcs('gemm',(self.f,))(-1.,self.f,self.g)
+        diag = np.arange(len(self.f))
+        small[diag,diag] += 1.
+        self.inner = Dense(small,cancel,consume=True)
         self.bytes = left.bytes+right.bytes+self.inner.bytes+sum(
             v.nbytes for v in (self.y1,self.y2,self.v1,self.v2,self.f,self.g))
         self.pivot = min(left.pivot,right.pivot,self.inner.pivot)
 
-    def solve(self,b,cancel=None):
+    def solve(self,b,cancel=None,*,overwrite=False):
+        from .blocked import subtract_product
         check(cancel)
-        u = self.left.solve(b[:self.left.n],cancel)
-        v = self.right.solve(b[self.left.n:],cancel)
+        x = b if overwrite else np.array(b,dtype=self.y1.dtype,order='F',copy=True)
+        u = self.left.solve(x[:self.left.n],cancel,overwrite=True)
+        v = self.right.solve(x[self.left.n:],cancel,overwrite=True)
         right = self.v1@u
         p = self.inner.solve(self.v2@v-self.f@right,cancel)
         q = right-self.g@p
-        u -= self.y1@p
-        v -= self.y2@q
-        return np.vstack((u,v))
+        subtract_product(self.y1,p,u,cancel)
+        subtract_product(self.y2,q,v,cancel)
+        return x
 
 
 def from_dense(a,tolerance,leaf=1024,batch=64,cancel=None,log=None):

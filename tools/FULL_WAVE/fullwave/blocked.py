@@ -75,9 +75,9 @@ class BLAS:
     def subtract(self, m, n, k, a, lda, b, ldb, c, ldc):
         self._multiply(b'N',b'N',_i(m),_i(n),_i(k),self.neg,a,_i(lda),b,_i(ldb),self.one,c,_i(ldc))
 
-    def triangular(self, lower, height, width, a, ld, b):
+    def triangular(self, lower, height, width, a, ld, b, ldb=None):
         self._triangular(b'L',b'L' if lower else b'U',b'N',b'U' if lower else b'N',
-                         _i(height),_i(width),self.one,a,_i(ld),b,_i(ld))
+                         _i(height),_i(width),self.one,a,_i(ld),b,_i(ld if ldb is None else ldb))
 
 
 @lru_cache(2)
@@ -120,7 +120,37 @@ def decompose(a, panel=256, cancel=None):
     return piv
 
 
-def substitute(a, piv, rhs, panel=384, cancel=None):
+def _column_view(a,dtype,rows):
+    """Leading dimension for a mutable, possibly offset, Fortran row slice."""
+    stride = dtype.itemsize
+    if (a.dtype==dtype and a.shape==(rows,1) and a.flags.f_contiguous and
+            a.flags.aligned and a.flags.writeable and 0<rows<2**31):
+        return rows
+    if (a.ndim!=2 or len(a)!=rows or a.dtype!=dtype or a.strides[0]!=stride or
+            a.strides[1]%stride or not rows<=a.strides[1]//stride<2**31 or
+            not 0<a.shape[1]<2**31 or not a.flags.aligned or not a.flags.writeable):
+        raise ValueError("Expected a writable column-major view")
+    return a.strides[1]//stride
+
+
+def subtract_product(a,b,dest,cancel=None):
+    """Subtract a correction in place, including from a row slice of a parent."""
+    kernel = blas(a.dtype==np.complex64)
+    n,k = a.shape
+    m = dest.shape[1]
+    base,stride = _leading(a,kernel,n,k)
+    b = np.asfortranarray(b,dtype=a.dtype)
+    rhs,_ = _leading(b,kernel,k,m)
+    ld = _column_view(dest,kernel.dtype,n)
+    if np.shares_memory(dest,a) or np.shares_memory(dest,b):
+        raise ValueError("Aliased low-rank correction")
+    step = min(4096,max(64,320_000_000//(k*m)))
+    for i in range(0,n,step):
+        check(cancel)
+        kernel.subtract(min(n-i,step),m,k,base+i*stride,n,rhs,k,dest.ctypes.data+i*stride,ld)
+
+
+def substitute(a, piv, rhs, panel=384, cancel=None, *, overwrite=False):
     """Forward and backward block substitutions using the same LU multiple times."""
     n = len(a)
     backend = blas(a.dtype==np.complex64)
@@ -128,11 +158,14 @@ def substitute(a, piv, rhs, panel=384, cancel=None):
     if (piv.dtype!=np.int32 or piv.shape!=(n,) or not piv.flags.c_contiguous or
             piv.min()<1 or piv.max()>n or panel<1 or type(panel) is not int):
         raise ValueError("Invalid pivots or panel size in blocked LU")
-    b = np.array(rhs,dtype=a.dtype,order='F',copy=True)
+    b = rhs if overwrite else np.array(rhs,dtype=a.dtype,order='F',copy=True)
+    ld = _column_view(b,backend.dtype,n)
+    if np.shares_memory(b,a) or np.shares_memory(b,piv):
+        raise ValueError("Right-hand side overlaps its factor")
     nb = b.shape[1]
-    target, _ = _leading(b,backend,n,nb)
+    target = b.ctypes.data
     check(cancel)
-    backend.swap(nb,target,n,0,n,piv)
+    backend.swap(nb,target,ld,0,n,piv)
     for lower in (True,False):
         for step in range(0,n,panel):
             check(cancel)
@@ -140,7 +173,7 @@ def substitute(a, piv, rhs, panel=384, cancel=None):
             first = step if lower else n-step-width
             top = base+stride*n*first
             src = target+stride*first
-            backend.triangular(lower,width,nb,top+stride*first,n,src)
+            backend.triangular(lower,width,nb,top+stride*first,n,src,ld)
             height = n-step-width
             off = (first+width) if lower else 0
             if height:
@@ -148,5 +181,5 @@ def substitute(a, piv, rhs, panel=384, cancel=None):
                 for i in range(off,off+height,block):
                     check(cancel)
                     rows = min(off+height-i,block)
-                    backend.subtract(rows,nb,width,top+stride*i,n,src,n,target+stride*i,n)
+                    backend.subtract(rows,nb,width,top+stride*i,n,src,ld,target+stride*i,ld)
     return b

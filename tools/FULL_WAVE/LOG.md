@@ -772,3 +772,20 @@ and 0.0258 dB, factors 33.54 versus 39.65 MB. Variable 11.52 s,
 fixed batch for large matrices pending isolated repeats at larger
 sizes. Trim the excess under a norm bound by default. Next reduce the
 factor workspace and test if the memory model predicts the large run.
+
+## In-place leaf factorization and parent row views
+
+Use OPENBLAS_NUM_THREADS=1 python -m checks.workspace with defaults,
+then --leaf 2048 --depth 0. Compare the fullwave package from b9b5dcc
+(original) with this one (--label views). Linux EPYC 9V74 one thread
+during the 10 GHz test. See results/workspace.jsonl. With 7,168 currents
+and 192 known columns, the factor and substitution took 1.77 s and
+2.45 s respectively for the old and new versions, peaks 212 and 200 MiB.
+For a single leaf, 0.81 and 0.62 s, peaks 124 and 98 MiB. Relative
+current errors below 3.05e−7 in both. Adopt for memory, repeat timings
+on an idle CPU. The factor ledger now charges the dense diagonal once.
+python -m unittest checks.test_axial checks.test_hierarchy
+checks.test_blocked checks.test_cyclic passed, including offset
+substitution in both precisions, unrelated rows unchanged. Next test
+work-limit decisions at large ranks and complete the physical-method
+notes while the large job continues.
