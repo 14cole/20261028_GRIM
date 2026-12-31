@@ -160,3 +160,16 @@ At a matched impedance, exact backscatter vanishes, the measured leakage
 is reported in meters. Next build the multi-region surface operator and
 test against the solid and layered spheres. Then spatial variation,
 optimization including large-memory paths and a fresh independent audit.
+
+## Multi-region transmission
+
+Implemented regional surface operators, shared electric and magnetic
+flux cycles, named interfaces, physical PEC coatings with explicit rim
+walls, winding checks and identical-material removal. See
+`python -m unittest checks.test_regions` and `python -m checks.material_runs`.
+All 12 rows in results/regions.jsonl at 0.76 GHz were below 0.48 dB
+worst error. These small tests do not establish high-contrast, very thin
+or high-frequency performance. Next develop a separately guarded volume
+path for spatial and anisotropic variation. Then optimize and challenge
+the implementation including held-out subjects, all supplied shapes,
+Windows and Linux. Keep the large finned-body targets explicit.

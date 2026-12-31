@@ -1,0 +1,11 @@
+{
+  "mesh": "box.facet",
+  "units": "m",
+  "materials": {"film": {"eps": [2.5, -0.1], "mu": 1}},
+  "blocks": {"*": {"minus": "pec", "plus": "air",
+                     "layers": [{"material": "film", "thickness_m": 0.006}]}},
+  "frequencies": [0.75],
+  "azimuths": {"start": 0, "stop": 90, "count": 31},
+  "elevations": [0, 20],
+  "options": {"quality": "survey"}
+}

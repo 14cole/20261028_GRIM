@@ -11,6 +11,7 @@ from time import perf_counter
 import numpy as np
 
 from .assembly import Operator, waves
+from . import regions
 from .boundary import surface_system, boundary_values, wave_factor
 from .direct import Stats, solve_blocks
 from .files import Result, axis, frame, read_surface_blocks
@@ -101,7 +102,7 @@ def _input(mesh, units):
     return t*SCALES[units], b, names
 
 
-def _model(t, b, names, blocks, materials, root, options, cancel):
+def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
     if blocks is None:
         blocks = {'*': {'minus': 'pec', 'plus': 'air'}}
     if not isinstance(blocks, dict) or set(blocks)-set(names)-{'*'}:
@@ -109,8 +110,36 @@ def _model(t, b, names, blocks, materials, root, options, cancel):
     specs = [blocks.get(name, blocks.get('*')) for name in names]
     if any(spec is None for spec in specs):
         raise ValueError("Specify both sides for every block or use a '*' default")
-    if materials:
-        raise ValueError("Bulk regions are not available in this build")
+    if not isinstance(materials, dict):
+        raise ValueError("Materials must be a dictionary of named media")
+    if any(not isinstance(spec, dict) for spec in specs):
+        raise ValueError("Each block must be a boundary object")
+    if any('layers' in spec for spec in specs):
+        t, b, specs = regions.coat(t, b, specs, materials, weld=options.weld_m, cancel=cancel)
+    if materials or any(spec.get('plus', 'air')!='air' or spec.get('minus','pec')!='pec'
+                        for spec in specs if 'sheet' not in spec):
+        if any(set(spec)!={'minus','plus'} for spec in specs):
+            raise ValueError("Transmission needs explicit minus and plus sides on every interface")
+        media = regions.media_at(materials, root, ghz)
+        pairs = regions.simplify(regions.sides(specs), media)
+        if any(a==b=='pec' for a,b in pairs):
+            raise ValueError("A PEC-to-PEC interface is not an exposed surface")
+        keep = np.array([a!=other for a,other in pairs])[b]
+        if not keep.any():
+            if not all(a=='air' for a,_ in pairs):
+                raise ValueError("No boundary against the air exterior was found")
+            return None
+        selected, mapping = np.unique(b[keep], return_inverse=True)
+        t, b = t[keep], mapping.ravel()
+        unique = list(dict.fromkeys(pairs[i] for i in selected))
+        b = np.array([unique.index(pairs[i]) for i in selected])[b]
+        specs = [dict(minus=a, plus=other) for a, other in unique]
+        if any(spec!={'minus':'pec','plus':'air'} for spec in specs):
+            mesh, junction = regions.prepare_regions(t, b, specs, weld=options.weld_m, cancel=cancel)
+            sym = detect(mesh, cancel=cancel) if options.symmetry and not junction else Symmetry(np.zeros(3))
+            t = mesh.triangles
+            area = .5*norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])).sum()
+            return Scene(mesh, sym, float(area), names, specs, media, Path(root), 'region')
     for spec in specs:
         if not isinstance(spec, dict):
             raise ValueError("Each block requires a boundary description")
@@ -177,6 +206,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
     spacing, grading, minimum = options.settings()
     values = boundary_values(scene, ghz)
     ratio = wave_factor(values, scene.kind=='sheet')
+    region = scene.kind=='region'
+    if region:
+        used = set(v for pair in regions.sides(scene.boundaries) for v in pair)
+        ratio = max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items() if name in used)
     h = min(2*np.pi*spacing/(k*ratio), math.sqrt(3.45*scene.area/minimum))
     if scene.mesh.size*k<1.e-3:
         raise ValueError("The electrical size is too small for stable unscaled surface currents")
@@ -186,15 +219,22 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
     if progress:
         progress(f"{ghz:g} GHz, targeting {h:g} m edges. Meshing about {guess:,} currents.")
     sym = scene.symmetry
-    m = symmetric_mesh(scene.mesh, sym, h, grading=grading, cancel=cancel,
-                       max_faces=max(20000, 300000//sym.order))
-    if options.fit:
-        m = fit_surface(m, scene.mesh, sym, h, cancel)
-    orient(m, allow_open=scene.kind=='sheet', junctions=scene.kind=='sheet')
+    kwargs = dict(grading=grading, cancel=cancel, max_faces=max(50000, 600000//sym.order))
+    if region:
+        m = regions.mesh_regions(scene, h, fit=options.fit, **kwargs)
+    else:
+        m = symmetric_mesh(scene.mesh, sym, h, **kwargs)
+        if options.fit:
+            m = fit_surface(m, scene.mesh, sym, h, cancel)
+        orient(m, allow_open=scene.kind=='sheet', junctions=scene.kind=='sheet')
     if len(contacts(m, cancel)):
         raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
-    operator, a, magnetic, parts = surface_system(m, sym, k, scene.kind, values, options.share,
-                                                options.quality=='fine')
+    if region:
+        operator, a, magnetic, parts = regions.transmission_system(m, sym, k, regions.sides(scene.boundaries),
+                                                                   scene.materials, options.quality=='fine', cancel)
+    else:
+        operator, a, magnetic, parts = surface_system(m, sym, k, scene.kind, values, options.share,
+                                                    options.quality=='fine')
     n = operator.size
     sizes = [len(q.rows) for q in parts]
     rows = len(np.unique(np.concatenate([q.rows for q in parts])))
@@ -209,7 +249,14 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
         alerts.append("Pure EFIE on a closed conductor can excite spurious interior resonances")
     if scene.kind=='opaque' and np.any(abs(values-1)<.03):
         alerts.append("Nearly matched impedance. Small backscatter can be dominated by discretization error")
-    if ratio>1.6 or any((v.imag*376.73>200 and v.real*376.73<100) or
+    if region:
+        if ratio>3:
+            alerts.append("High material contrast. Check the fields with finer interior resolution")
+        if any(0<abs(e-1)+abs(u-1)<.1 for e,u in scene.materials.values()):
+            alerts.append("Weak material contrast. Subtraction of large currents may obscure the scattered field")
+        mem += 16*rows*n
+        seconds *= len(scene.materials)
+    if (not region and ratio>1.6) or any((v.imag*376.73>200 and v.real*376.73<100) or
                          (v.imag*376.73<-100 and v.real*376.73<20) for v in values):
         alerts.append("Surface waves may return from the rims. Check a finer mesh")
     if k*h<.02:
@@ -299,13 +346,21 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if math.prod(shape)*16>_memory_budget(opts)//3:
         raise ValueError("The output grid alone exceeds the memory budget. Split the sweep")
     t, labels, names = _input(mesh, units)
-    scene = _model(t, labels, names, blocks, materials or {}, root, opts, cancel)
+    scene = None
     r, pol = frame(np.repeat(az, len(el)), np.tile(el, len(az)))
-    looks = len(r) if transmitter is not None else len(fold_looks(scene.symmetry, 0., r, pol)[0])
     data = None if plan else np.empty(shape, complex)
     diagnostics = []
     for i, ghz in enumerate(freq):
         check(cancel)
+        if scene is None or materials:
+            scene = _model(t, labels, names, blocks, materials or {}, root, opts, cancel, ghz)
+        if scene is None:
+            diagnostics.append(dict(ghz=float(ghz), dof=0, estimated_bytes=0, estimated_seconds=0.,
+                                    notes=["All interfaces vanish in air"], alerts=[]))
+            if not plan:
+                data[:, :, i] = 0.
+            continue
+        looks = len(r) if transmitter is not None else len(fold_looks(scene.symmetry, 0., r, pol)[0])
         runs = [opts]
         if opts.verify or opts.strict:
             spacing, grade, minimum = opts.settings()
