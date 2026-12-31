@@ -2693,3 +2693,23 @@ Use `python -m checks.mesh_trace` and repeat with `--stable`. This
 records ordered topology and points rounded at 1e−10 m before and
 after each mesh edit. Run both on Windows as well. The original
 full-grid thresholds stay in place during the diagnosis.
+
+## Impedance comparison with the independent implementation
+
+See results/LOADED.md and both sets of comparisons in the CSV.
+The comparator uses its own mesh and two currents as of 9f3ea0a.
+Its 3 and 4 GHz preflights exceed the local memory guard. At 1.5 GHz
+it ran in 188.52 s and used 4,438.6 MiB. The symmetric splitRim
+solve took 31.58 s and 818.0 MiB. It met all six comparison criteria
+against both finer controls. The largest changes from highRim were
+0.817 dB through the floor and 2.946 dB below it. Using the previous
+fine control changed those to 0.549 dB and 5.813 dB. Weak returns
+remain uncertain. Agreement of dense and compressed algebra on the
+same mesh could not detect that variation.
+
+On Windows, the first collapse and final fit matched the AVX2 Linux
+control. Using stable ties in the trial gave identical signatures on
+both Linux dispatch paths and Windows. Use stable sorting for future
+solves after the ongoing historical mesh controls finish. Keep these
+earlier meshes reproducible for comparisons. Next finish the 3 GHz
+rank study, interpolation constraints and the release regression.
