@@ -16,6 +16,10 @@ from .topology import check, edge_index, norm
 def _columns(fan):
     from .regions import _null
     links, values, magnetic = [], [], []
+    # A finite wall supports a magnetic trace toward its propagation
+    # medium. A separate graph node allows that trace to continue
+    # through a material contact without entering an adjacent bare PEC.
+    wall = object()
     for i,(a,b,kind) in enumerate(fan):
         if a==b:
             # The fields on both sides belong to a single region.
@@ -25,7 +29,7 @@ def _columns(fan):
             values.append((i,0.,1.))
             magnetic.append(('pec',a))
             continue
-        elif kind:
+        elif kind in (1,2):
             # A split is equivalent to two half currents ending at
             # the conductor node. The conductor stores the jump.
             links.extend([(a,'pec'),('pec',b)])
@@ -33,7 +37,10 @@ def _columns(fan):
         else:
             links.append((a,b))
             values.append((i,1.,0.))
-        magnetic.append((a,b) if kind!=1 else (a,'pec'))
+        if kind==3:
+            magnetic.append((wall,b))
+        else:
+            magnetic.append((a,b) if kind!=1 else (a,'pec'))
     electric = [[(values[k][0],v*values[k][1],v*values[k][2]) for k,v in column]
                 for column in _null(links,False)]
     # A free PEC fin forces zero electric field along its contact
@@ -42,9 +49,14 @@ def _columns(fan):
     return electric,[] if stop else _null(magnetic,True)
 
 
-def fluxes(mesh,pairs,sheet,cancel):
+def fluxes(mesh,pairs,sheet,cancel,*,wall=None):
     """Return J_plus, J_plus minus J_minus, and M_plus in a common basis."""
     kind = [0 if z is None else 1 if z==0 else 2 for z in sheet]
+    if wall is not None:
+        for i in np.flatnonzero(wall):
+            if kind[i] or pairs[i][0]!='pec':
+                raise ValueError("A loaded opaque wall needs PEC on the minus side and no sheet")
+            kind[i] = 3
     tags = [(*p,k) for p,k in zip(pairs,kind)]
     _,order,off = edge_index(mesh.faces)
     cache = {}
@@ -72,7 +84,7 @@ def fluxes(mesh,pairs,sheet,cancel):
             for side,v in column:
                 add(m,local[side],v)
             n += 1
-    if not n or not d[0]:
+    if not n or (not d[0] and 3 not in kind):
         raise ValueError("Screen has no free internal edge. Refine the conducting patch")
     def mapping(triplet):
         rows,columns,values = triplet
@@ -81,11 +93,13 @@ def fluxes(mesh,pairs,sheet,cancel):
         return matrix
     current,jump,field = mapping(j),mapping(d),mapping(m)
     types = np.asarray(kind)[mesh.block]
-    if np.any((types!=0)&(np.diff(jump.indptr[::3])==0)):
+    if np.any(((types==1)|(types==2))&(np.diff(jump.indptr[::3])==0)):
         raise ValueError("A sheet triangle cannot carry a jump current. Refine the conducting patch")
     film = np.asarray([a!=b for a,b in pairs])[mesh.block]
     if np.any((types==2)&film&(np.diff(field.indptr[::3])==0)):
         raise ValueError("A resistive film triangle has no magnetic edge. Refine the conducting patch")
+    if np.any((types==3)&(np.diff(field.indptr[::3])==0)):
+        raise ValueError("A loaded wall triangle has no magnetic edge. Refine the coating patch")
     return current,jump,field
 
 

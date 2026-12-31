@@ -299,12 +299,20 @@ def transmission_system(mesh, symmetry, k, pairs, media, high, cancel, screen=No
     uniform = all(len({pairs[j] for j in mesh.block[group//3]})==1 for group in
                   _edge_groups(mesh)) if not junctions else False
     delta = load = None
-    if screen is not None:
+    wall = (laws.active&~laws.free if laws is not None else None)
+    if screen is not None or (wall is not None and wall.any()):
         from . import screens
-        ej,delta,mm = screens.fluxes(mesh,pairs,screen,cancel)
+        if screen is None:
+            screen = [None]*len(pairs)
+        ej,delta,mm = screens.fluxes(mesh,pairs,screen,cancel,wall=wall)
         free = np.array([a==b for a,b in pairs])
-        load = (screens.loading(mesh,screen,delta,mm,cancel,free=free) if laws is None else
-                laws.loading(mesh,delta,mm,high))
+        if laws is None:
+            load = screens.loading(mesh,screen,delta,mm,cancel,free=free)
+        else:
+            # A film is loaded by the physical jump. On an opaque wall
+            # the jump is the full exterior current, with no minus trace.
+            physical = delta+_restrict(ej,wall[mesh.block]) if wall.any() else delta
+            load = laws.loading(mesh,physical,mm,high)
         parts = flux_sectors(mesh, symmetry, [(ej,False),(delta,False),(mm,True)],load)
     elif uniform:
         j, edges = fluxes(mesh)

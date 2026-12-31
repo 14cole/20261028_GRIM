@@ -76,7 +76,8 @@ class SurfaceLaws:
         self.functions = []
         self.free = np.array(['sheet' in b for b in scene.boundaries])
         self.region = scene.kind=='region'
-        self.film = [self.region and s.get('minus')!=s.get('plus') for s in scene.boundaries]
+        self.film = [self.region and 'sheet' in s and s.get('minus')!=s.get('plus')
+                     for s in scene.boundaries]
         self.host = sheet_scale(scene)
         self.active = np.zeros(len(scene.boundaries),bool)
         self.ratio = 1.
@@ -118,11 +119,11 @@ class SurfaceLaws:
             raise ValueError("Singular or extreme tangential impedance. Use a separate PEC block or a physical layer")
         self.largest = max(self.largest,float(sv.max()))
         self.smallest = min(self.smallest,float(sv.min()))
-        if not self.free[block] and np.any(np.linalg.svd(z-_I,compute_uv=False)[...,1]<.03):
-            self.matched = True
         scale = 2. if self.free[block] else 1.
         x = np.linalg.eigvalsh(z.imag)
         medium = z*self.host[block]
+        if not self.free[block] and np.any(np.linalg.svd(medium-_I,compute_uv=False)[...,1]<.03):
+            self.matched = True
         v = medium[...,0,0]
         if np.allclose(medium,v[...,None,None]*_I,atol=1.e-15,rtol=1.e-13):
             # Preserve the scalar sizing rule, including the attenuation

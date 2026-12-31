@@ -211,9 +211,11 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
         # for a sheet embedded in a different host.
         specs = [dict(spec,minus='air',plus='air') if set(spec)=={'sheet'} else spec
                  for spec in specs]
-        if any(set(spec)-{'sheet'}!={'minus','plus'} for spec in specs):
+        if any(set(spec)-{'sheet','impedance'}!={'minus','plus'} for spec in specs):
             raise ValueError("Transmission needs explicit minus and plus sides on every interface")
         for spec in specs:
+            if 'impedance' in spec and (spec['minus']!='pec' or 'sheet' in spec):
+                raise ValueError("An opaque impedance needs PEC on the minus side. Use a sheet between media")
             if 'sheet' in spec and 'pec' in (spec['minus'],spec['plus']):
                 raise ValueError("A sheet needs two propagation media. Remove the sheet on a PEC wall")
         media = regions.media_at(materials, root, ghz)
@@ -227,20 +229,21 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
             return None
         selected, mapping = np.unique(b[keep], return_inverse=True)
         t, b = t[keep], mapping.ravel()
-        keys = [(*pairs[i],i if 'sheet' in specs[i] else -1) for i in selected]
+        keys = [(*pairs[i],i if 'sheet' in specs[i] or 'impedance' in specs[i] else -1)
+                for i in selected]
         unique = list(dict.fromkeys(keys))
         indices = np.array([unique.index(key) for key in keys])
         if coating is not None:
             coating.simplify(selected,indices)
         b = indices[b]
-        specs = [dict(minus=a, plus=other, **({'sheet':specs[i]['sheet']} if i>=0 else {}))
+        specs = [dict(specs[i] if i>=0 else {},minus=a,plus=other)
                  for a,other,i in unique]
         if any(s['plus']!='air' or s['minus']!=('air' if 'sheet' in s else 'pec')
                for s in specs):
             try:
                 mesh,junction = regions.prepare_regions(t,b,specs,weld=options.weld_m,cancel=cancel)
             except ValueError as original:
-                if not all(s['plus']=='air' and 'sheet' not in s for s in specs):
+                if not all(s['plus']=='air' and 'sheet' not in s and 'impedance' not in s for s in specs):
                     raise
                 try:
                     mesh,junction,specs = regions.material_contacts(t,b,specs,options.weld_m,cancel)
@@ -331,7 +334,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     spacing, grading, minimum = options.settings()
-    laws = SurfaceLaws(scene,ghz,cancel) if spatial(scene.boundaries) else None
+    varying = spatial(scene.boundaries)
+    layered_wall = scene.kind=='region' and any('impedance' in s for s in scene.boundaries)
+    laws = SurfaceLaws(scene,ghz,cancel) if varying or layered_wall else None
     # The finite/PEC flags determine the number and connectivity of the
     # traces. Spatial impedances themselves enter at panel quadrature sites.
     values = boundary_values(scene, ghz) if laws is None else laws.active
@@ -499,7 +504,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         mem = _dense_memory(n,rows,sizes,looks,options.threads)
     alerts = []
     if laws is not None:
-        m.notes.append("Spatial surface law in original axes. Coordinate alignment disabled")
+        if varying:
+            m.notes.append("Spatial surface law in original axes. Coordinate alignment disabled")
+        if layered_wall:
+            m.notes.append("Opaque impedance currents coupled to the homogeneous material regions")
         if cyclic or sym.order>1:
             m.notes.append("Verified the integrated surface impedance under every symmetry generator")
         if laws.span>.25:
@@ -507,7 +515,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         if laws.ratio>1.01*laws.planned_ratio:
             alerts.append("The surface wave estimate grew after remeshing. Check a finer solution")
         if laws.hard:
-            alerts.append("Reactive surface tensor. Check for surface waves at sharp edges")
+            alerts.append("Reactive surface law. Check for surface waves at sharp edges")
     if scene.coating is not None and norm(scene.coating.delta).max()>5.:
         alerts.append("Long coating miter at a sharp edge. Check the modeled tip against the physical part")
     if dev*k>.08:
@@ -519,7 +527,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if attached and magnetic is not None:
         alerts.append("Sheet and impedance skin share the exterior. Check junction fields and "
                       "surface resonances against a finer solve")
-    if (scene.kind=='opaque' or attached) and (laws.matched if laws else np.any(abs(values[~free]-1)<.03)):
+    if (scene.kind=='opaque' or attached or layered_wall) and (
+            laws.matched if laws else np.any(abs(values[~free]-1)<.03)):
         alerts.append("Nearly matched impedance. Small backscatter can be dominated by discretization error")
     if region:
         if screen is not None:

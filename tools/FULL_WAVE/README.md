@@ -156,6 +156,7 @@ positive X inductive.
 | Homogeneous solid | `{"minus":"resin","plus":"air"}` |
 | Material contact | `{"minus":"resin","plus":"liner"}` |
 | Metal under a drawn material region | `{"minus":"pec","plus":"liner"}` |
+| Impedance wall under a drawn region | `{"minus":"pec","plus":"liner","impedance":[80,30]}` |
 | Conducting film on a dielectric boundary | `{"minus":"resin","plus":"air","sheet":75}` |
 | Sheet inside a homogeneous region | `{"minus":"resin","plus":"resin","sheet":75}` |
 
@@ -188,6 +189,14 @@ example, a setting of 12 allows a 2 mm layer to extend up to 24 mm.
 An impedance is a model for a local
 field ratio. It cannot generally represent scattering by a resolved
 dielectric shell over a sweep of incidence angles.
+
+You can place a local impedance on a metal surface in direct contact
+with a named material. Give the metal and dielectric separate, labeled
+boundaries, with metal on the minus side of the wall. Use another
+block at a change of material or impedance. You can add a sheet at a
+separate material contact. The surface solver retains the wall's two
+currents and propagates the fields through the shell. See [the radial
+checks and the junction test](results/WALL.md).
 
 ### Sheets and opaque skins in the same exterior
 

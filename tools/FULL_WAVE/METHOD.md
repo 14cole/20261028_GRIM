@@ -569,6 +569,22 @@ backscatter. Check the limiting cases of all air and a film at the
 outer boundary, along with junction fluxes and scalar versus tensor
 loading, using `python -m unittest checks.test_embedded`.
 
+For an opaque wall under a dielectric the normal points into
+the adjacent propagation medium. Retain a single exterior pair
+J, M on the loaded area. Insert the wall load on J and M in
+addition to the exterior medium operator. Do not split J into
+two film traces. Only the impedance matching and surface-wave
+mesh estimate use the local characteristic impedance. The
+equations keep the common free-space normalization. Give
+finite-impedance wall links a separate conductor node in the
+magnetic incidence graph. This permits a common tangential E
+along an edge where the host changes, and stops it at a bare
+PEC rim. In the electric graph the same conductor node serves
+metal, loaded walls and the ends of film currents. See
+[the sphere controls](results/WALL.md) and
+`checks/test_wall_host.py` for examples with a vertical material
+contact, a directional load and a resistive film.
+
 For actual shells the layer list runs from PEC outward. Form a common
 least-squares miter v from the covered face equations n·v = 1 at each
 vertex. Move the vertex to x + d v for cumulative depth d. Reject a

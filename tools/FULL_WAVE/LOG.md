@@ -2096,3 +2096,18 @@ warning. This is a training case. Leave the option explicit until
 there is evidence on other geometry. The one-thread axial runs
 competed with the 10 GHz impedance calculation. Re-time the public
 option with four threads in isolation once it finishes.
+
+## Impedance wall under a homogeneous dielectric
+
+Keep a common normalized J and M on a loaded opaque wall.
+Continue the magnetic trace through a wall to wall impedance
+change and terminate it at a perfect wall. The loading integrals
+use the same law as the exterior equation. Linux passed the 29
+tests listed in results/WALL.md, including a material seam
+terminating at the wall and an optional vertical film. The six
+standard radial checks gave 648 co-polar samples, all within
+0.2638 dB. The worst relative complex field change was 0.06969.
+Fine reduced it to 0.03934 on the inductive example. Commands,
+processor details, memory and errors are in that report. Next
+investigate higher order vectorization while the large impedance
+case is still running, then verify throughput in isolation.

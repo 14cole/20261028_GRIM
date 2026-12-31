@@ -21,11 +21,11 @@ def boundary_values(scene, ghz):
 
 
 def sheet_scale(scene):
-    """Convert Z/eta0 to Z/eta_host only for free-sheet dispersion estimates."""
+    """Convert Z/eta0 to Z/eta_host only for dispersion and matching checks."""
     factor = np.ones(len(scene.boundaries),complex)
     if scene.kind=='region':
         for i,s in enumerate(scene.boundaries):
-            if 'sheet' in s and s['minus']==s['plus']:
+            if ('sheet' in s and s['minus']==s['plus']) or 'impedance' in s:
                 eps,mu = scene.materials[s['plus']]
                 factor[i] = np.sqrt(eps/mu)
     return factor
