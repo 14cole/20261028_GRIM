@@ -2154,3 +2154,19 @@ block LDL transpose factor on the reciprocal diagonal. The initial
 experiment reads a saved 3 GHz sector leaf. The large impedance job
 is still factoring its final block. Check results/loaded10.jsonl on
 exit and generate checks.large_skin --collect on success.
+
+## Packed reciprocal factors
+
+Profiled an actual impedance diagonal with 3,154 rows and a
+3,626-row dielectric layer diagonal. See results/LEAVES.md for all
+timings, CPU, memory, failures and commands. Use 256-wide panels
+with partial pivoting inside D. Retain the input until two known
+solutions pass. The initial impedance factor needed 42.98 MB against
+79.59 MB for ordinary LU. On the physical layer a 5.16e−6 residual
+triggered the fallback. Mixing precision inside the pivot block and
+sorting diagonals locally reduced the worst independent residual
+to 2.33e−6 with 56.31 MB of factor storage. Keep the full-LU safety
+path. Linux passed the 49 tests listed in the report. The 10 GHz
+case is solving its last few batches on the older implementation.
+Next re-time the new factors in isolation on four threads and
+repeat the quadrature comparisons. Report all loaded 10 GHz fields.

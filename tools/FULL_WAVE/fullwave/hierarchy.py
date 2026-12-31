@@ -79,6 +79,8 @@ class Budget:
         self.compressed = self.dense = self.rank = 0
         self.remainder = 0.
         self.row_interpolation = dict(attempts=0,accepted=0,seconds=0.,maximum_error=0.)
+        self.reciprocal = dict(attempts=0,memory_skips=0,fallbacks=0,saved_bytes=0,
+                               maximum_residual=0.,maximum_growth=0.)
         self.store = None
         self.profile = None
         self.factor_disk = dict(bytes=0,arrays=0,largest_bytes=0,deferred_bytes=0)
@@ -150,6 +152,7 @@ class Settings:
     retain_limit: int = 0
     retained_bytes: int = 0
     pack_scratch: bool = False
+    regional: bool = False
 
     def store(self,a,*,diagonal=False):
         if a is None:
@@ -511,7 +514,13 @@ class Node:
             self.unpack(a,cfg)
         if profile is not None:
             profile.enter('lu')
-        fact = Dense(a,cfg.cancel,consume=True)
+        fact = None
+        if cfg.symmetric:
+            from .reciprocal import attempt
+            fact = attempt(a,cfg.budget,cfg.cancel,regional=cfg.regional)
+        if fact is None:
+            fact = Dense(a,cfg.cancel,consume=True)
+        del a
         if profile is not None:
             profile.complete(self)
         cfg.budget.add(fact.bytes)

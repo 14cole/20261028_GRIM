@@ -1263,12 +1263,49 @@ transpose, checks a relative tolerance and averages both orders.
 The file writer then requires exact equality across the diagonal.
 Write n(n+1)/2 complex numbers per n by n block in column order.
 Reflect the stored triangle without conjugation while restoring a
-full Fortran-order leaf. Factorization and pivoting are unchanged.
+full Fortran-order leaf. The storage layout itself requires no
+change of factorization.
 If the file is full, charge the ordinary square matrix to RAM.
 See [the loaded sweep](results/PACKING.md) with and without this
 layout, both alone and combined with off-diagonal quantization.
 The whole sweep can have slightly different roundoff under a fixed
 disk cap because a different set of arrays is retained in memory.
+
+### Symmetric diagonal factorization
+
+On a transpose-symmetric leaf of at least 1536 unknowns try a
+packed block LDLᵀ factor if the additional workspace fits. Keep
+the full input until the checks pass. For a leading 256 by 256
+block D, upper rectangle C and trailing block B, compute
+
+```text
+T = D⁻¹ C                   S = B − Cᵀ T
+[ D    C ]   [ I  0 ] [ D  0 ] [ I  T ]
+[ Cᵀ   B ] = [ Tᵀ I ] [ 0  S ] [ 0  I ]
+```
+
+The last panel can be shorter. Factor D with partial pivoting,
+then update only the stored upper panels of S. Apply forward
+substitution, diagonal solves and backward substitution without
+conjugation. Save all D factors and T rectangles in one array
+that can move to the same work file as an ordinary LU factor.
+This reduces the permanent factor size. Peak memory can rise
+when constructing a leaf.
+
+For more than one propagation medium, reorder by decreasing
+absolute diagonal within each group of four panels. Use double
+precision in factoring D and solving for T before casting back.
+When a pivot fails, its local diagonal ratio is no larger than
+eight machine epsilons, or a coupling multiplier exceeds 12 in
+magnitude, abandon the trial. Otherwise solve for two known
+independent test columns. Check residual and solution error
+against the untouched input. In single precision reject above
+5e−6 or 2e−3, respectively. In double reject above 1e−11 or
+1e−7. On failure use an ordinary partial-pivoted LU of the
+entire leaf. The separate projected residual for the complete
+current solution still applies. See [the comparisons](results/LEAVES.md)
+for cases which failed, memory use, and the effect of changing
+the order or precision.
 
 ### What the interior probes can miss
 

@@ -188,6 +188,34 @@ def _column_view(a,dtype,rows):
     return a.strides[1]//stride
 
 
+def subtract_view(a,b,dest,cancel=None):
+    """Subtract A B from a column-major view. A and B may be transposes."""
+    if (a.ndim!=2 or b.ndim!=2 or dest.ndim!=2 or a.shape[1]!=b.shape[0] or
+            dest.shape!=(a.shape[0],b.shape[1]) or b.dtype!=a.dtype or dest.dtype!=a.dtype or
+            a.dtype not in (np.complex64,np.complex128) or
+            min(*a.shape,*b.shape)<1 or max(*a.shape,*b.shape)>=2**31):
+        raise ValueError("Expected compatible complex panel matrices")
+    backend = blas(a.dtype==np.complex64)
+    m,k = a.shape
+    n = b.shape[1]
+    left,ta,la = _operand(a)
+    right,tb,lb = _operand(b)
+    ld = _column_view(dest,a.dtype,m)
+    if np.shares_memory(left,dest) or np.shares_memory(right,dest):
+        raise ValueError("Overlapping input and output panels")
+    # Split along both output axes when a tall triangular panel is used
+    # to solve many right-hand sides at a higher node of the tree.
+    height = max(1,min(m,_PRODUCT_WORK//max(1,32*k)))
+    step = max(1,_PRODUCT_WORK//(height*k))
+    for i in range(0,m,height):
+        for j in range(0,n,step):
+            check(cancel)
+            backend._multiply(ta,tb,_i(min(m-i,height)),_i(min(n-j,step)),_i(k),backend.neg,
+                              left.ctypes.data+i*left.strides[0],_i(la),
+                              right.ctypes.data+j*right.strides[1],_i(lb),backend.one,
+                              dest.ctypes.data+(i+j*ld)*dest.itemsize,_i(ld))
+
+
 def subtract_product(a,b,dest,cancel=None):
     """Subtract a correction in place, including from a row slice of a parent."""
     kernel = blas(a.dtype==np.complex64)

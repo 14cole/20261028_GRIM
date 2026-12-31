@@ -493,7 +493,8 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
     cfg = Settings(np.dtype(config['dtype']),config['tolerance'],config['leaf'],96,
                    Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None,
                    symmetric,config.get('ram_retention_limit',0),
-                   pack_scratch=config.get('pack_scratch',False))
+                   pack_scratch=config.get('pack_scratch',False),
+                   regional=len(getattr(operator,'ops',()))>1)
     # Stratified exact verification, independent of interpolation and HODLR.
     rng = np.random.default_rng(739)
     witness = np.zeros(len(raw),bool)

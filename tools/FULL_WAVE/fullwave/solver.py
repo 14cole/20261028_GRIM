@@ -744,6 +744,8 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
                        dense_strips=guard.dense,max_remainder=guard.remainder)
         if guard.row_interpolation['attempts']:
             summary['row_interpolation'] = guard.row_interpolation
+        if guard.reciprocal['attempts'] or guard.reciprocal['memory_skips']:
+            summary['reciprocal_leaves'] = guard.reciprocal
         if stats.wave_cache:
             summary['wave_cache'] = stats.wave_cache
         if stats.scratch_io:

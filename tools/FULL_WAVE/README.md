@@ -480,6 +480,11 @@ the omitted half by independently integrating selected complete rows.
 With scratch storage it also writes only one triangle of each exactly
 symmetric diagonal block. The full block is restored before factorization.
 This saves temporary space even when `pack_scratch` is off.
+Large diagonal blocks can also use packed symmetric factors when
+workspace permits. The original matrix stays in memory until a
+stability check passes. A failed check falls back to ordinary LU.
+Inspect `hierarchy.reciprocal_leaves` for the number of attempts,
+fallbacks and bytes saved. See [the comparisons](results/LEAVES.md).
 It uses the axial shortcut when separated interaction blocks qualify.
 Small problems can take longer than dense LU. This option is incompatible
 with the default combined-field PEC test.
