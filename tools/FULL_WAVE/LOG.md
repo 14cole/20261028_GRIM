@@ -1578,3 +1578,20 @@ error was below 1.23e-15. Keep 96 to limit the largest individual
 panel factorization for taller inputs. The maximum polling interval
 depends on hardware and input dimensions. Next isolate BLAS worker
 behavior on repeated small strip factorizations.
+
+## Intermediate storage versus time
+
+The four-thread 3 and 4 GHz metal tests and 3 GHz loaded run
+at 28a89d9 reduced intermediate block storage by 22 to 29
+percent. Final factors barely changed. The extra passes raised
+times in these tests. See results/COMPACT.md with the measurements
+and commands. Four-thread repeated physical-strip reconstruction
+took a median 0.926 s with mixed NumPy and SciPy BLAS, 0.430 s
+using SciPy products throughout. Both were within 3.46e-6
+relative Frobenius error on Linux EPYC 9V74 with 746.2 MiB peak.
+The 10 GHz 474408-current impedance setup in loaded10_plan.jsonl
+now passes preflight with a warning about both storage limits.
+Repeat with python -m checks.coated_suite loaded spectrum --ghz 10
+--plan --options '{"quality":"survey","scratch_dir":"scratch","scratch_gb":29.3,"leaf_size":2048}'.
+Next test the common BLAS backend in the solver and run the
+preconditioned multipole comparison.
