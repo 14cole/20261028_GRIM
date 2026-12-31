@@ -146,12 +146,18 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
         t, b, specs = regions.coat(t, b, specs, materials, weld=options.weld_m, cancel=cancel)
     if materials or any(spec.get('plus', 'air')!='air' or spec.get('minus','pec')!='pec'
                         for spec in specs if 'sheet' not in spec):
-        if any(set(spec)!={'minus','plus'} for spec in specs):
+        if any(set(spec)-{'sheet'}!={'minus','plus'} for spec in specs):
             raise ValueError("Transmission needs explicit minus and plus sides on every interface")
+        for spec in specs:
+            if 'sheet' in spec and 'pec' in (spec['minus'],spec['plus']):
+                raise ValueError("A sheet needs two propagation media. Remove the sheet on a PEC wall")
         media = regions.media_at(materials, root, ghz)
         pairs = regions.simplify(regions.sides(specs), media)
         if any(a==b=='pec' for a,b in pairs):
             raise ValueError("A PEC-to-PEC interface is not an exposed surface")
+        if any(a==other and 'sheet' in spec for (a,other),spec in zip(pairs,specs)):
+            raise ValueError("A sheet on a transmission boundary needs different media on its two sides. "
+                             "Use a standalone sheet for two air sides")
         keep = np.array([a!=other for a,other in pairs])[b]
         if not keep.any():
             if not all(a=='air' for a,_ in pairs):
@@ -159,14 +165,16 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
             return None
         selected, mapping = np.unique(b[keep], return_inverse=True)
         t, b = t[keep], mapping.ravel()
-        unique = list(dict.fromkeys(pairs[i] for i in selected))
-        b = np.array([unique.index(pairs[i]) for i in selected])[b]
-        specs = [dict(minus=a, plus=other) for a, other in unique]
+        keys = [(*pairs[i],i if 'sheet' in specs[i] else -1) for i in selected]
+        unique = list(dict.fromkeys(keys))
+        b = np.array([unique.index(key) for key in keys])[b]
+        specs = [dict(minus=a, plus=other, **({'sheet':specs[i]['sheet']} if i>=0 else {}))
+                 for a,other,i in unique]
         if any(spec!={'minus':'pec','plus':'air'} for spec in specs):
             try:
                 mesh,junction = regions.prepare_regions(t,b,specs,weld=options.weld_m,cancel=cancel)
             except ValueError as original:
-                if not all(s['plus']=='air' for s in specs):
+                if not all(s['plus']=='air' and 'sheet' not in s for s in specs):
                     raise
                 try:
                     mesh,junction,specs = regions.material_contacts(t,b,specs,options.weld_m,cancel)
@@ -254,11 +262,14 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     k = 2*np.pi*1.e9*ghz/C0
     spacing, grading, minimum = options.settings()
     values = boundary_values(scene, ghz)
-    ratio = wave_factor(values, scene.kind=='sheet')
     region = scene.kind=='region'
+    ratio = wave_factor(values, scene.kind in ('sheet','region'))
+    screen = None
     if region:
         used = set(v for pair in regions.sides(scene.boundaries) for v in pair)
-        ratio = max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items() if name in used)
+        if any('sheet' in s for s in scene.boundaries):
+            screen = [v if 'sheet' in s else None for v,s in zip(values,scene.boundaries)]
+        ratio *= max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items() if name in used)
     cyclic = scene.profile is not None
     if options.algorithm=='cyclic' and not cyclic:
         raise ValueError("Cyclic modes need a closed conductor or opaque skin with complete, aligned polygon rings")
@@ -290,13 +301,15 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     def system(sym):
         if region:
             return regions.transmission_system(m, sym, k, regions.sides(scene.boundaries),
-                                               scene.materials, options.quality=='fine', cancel)
+                                               scene.materials, options.quality=='fine', cancel, screen)
         return surface_system(m, sym, k, scene.kind, values, options.share, options.quality=='fine')
     from .symmetry import IncompatibleBasis
     try:
         operator, a, magnetic, parts = system(sym)
     except IncompatibleBasis as exc:
         m.notes.append(f"{exc}. Using full current basis on the symmetric mesh")
+        if mono:
+            looks *= sym.order  # upper bound if the angular fold is also dropped
         sym = Symmetry(sym.center)
         operator, a, magnetic, parts = system(sym)
     n = operator.size
@@ -328,6 +341,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     if scene.kind=='opaque' and np.any(abs(values-1)<.03):
         alerts.append("Nearly matched impedance. Small backscatter can be dominated by discretization error")
     if region:
+        if screen is not None:
+            alerts.append("Conducting sheet at a material interface. Check rim currents and resonances under refinement")
         if ratio>3:
             alerts.append("High material contrast. Check the fields with finer interior resolution")
         if any(0<abs(e-1)+abs(u-1)<.1 for e,u in scene.materials.values()):

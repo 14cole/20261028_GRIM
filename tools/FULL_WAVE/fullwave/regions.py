@@ -210,7 +210,8 @@ def _restrict(a, sign):
 
 
 class RegionalOperator:
-    def __init__(self, ops):
+    def __init__(self, ops, load=None):
+        self.load = load
         self.ops = ops
         self.share = 0.
         self.k0 = ops[0].k0
@@ -220,14 +221,26 @@ class RegionalOperator:
         result = self.ops[0].submatrix(rows, columns, **kwargs)
         for op in self.ops[1:]:
             result += op.submatrix(rows, columns, **kwargs)
+        if self.load is not None:
+            z = self.load[rows]
+            if columns is not None:
+                z = z[:,columns]
+            z = z.tocoo(copy=False)
+            result[z.row,z.col] += z.data
         return result
 
 
-def transmission_system(mesh, symmetry, k, pairs, media, high, cancel):
+def transmission_system(mesh, symmetry, k, pairs, media, high, cancel, screen=None):
     junctions = orient_regions(mesh, pairs, cancel)
     uniform = all(len({pairs[j] for j in mesh.block[group//3]})==1 for group in
                   _edge_groups(mesh)) if not junctions else False
-    if uniform:
+    delta = load = None
+    if screen is not None:
+        from . import screens
+        ej,delta,mm = screens.fluxes(mesh,pairs,screen,cancel)
+        load = screens.loading(mesh,screen,delta,mm,cancel)
+        parts = flux_sectors(mesh, symmetry, [(ej,False),(delta,False),(mm,True)])
+    elif uniform:
         j, edges = fluxes(mesh)
         mask = np.array(['pec' not in p for p in pairs])[mesh.block]
         ej, mm, subset = opaque_maps(j, mask)
@@ -242,13 +255,17 @@ def transmission_system(mesh, symmetry, k, pairs, media, high, cancel):
         if not sign.any():
             continue
         a, b = _restrict(ej, sign), _restrict(mm, sign)
+        if delta is not None:
+            # With sign -1, the regional trace is -J_minus = -J_plus + jump.
+            a += _restrict(delta, sign<0)
+            a.eliminate_zeros()
         if name=='air':
             air = a, b
         total = vstack([a,b], format='csr')
         ops.append(Operator(mesh, total, k, high=high, eps=eps, mu=mu, both=True))
     if air is None:
         raise ValueError("An air exterior is required")
-    return RegionalOperator(ops), *air, parts
+    return RegionalOperator(ops,load), *air, parts
 
 
 def _edge_groups(mesh):

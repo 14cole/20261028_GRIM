@@ -118,7 +118,11 @@ def almond(name,band):
         sides = dict(tail=dict(minus='pec',plus='air'),nose=dict(minus='resin',plus='air'),
                      wall=dict(minus='pec',plus='resin'))
         return (np.concatenate([tail,nose,joint]),labels,tuple(sides)),dict(materials=materials,blocks=sides)
-    raise ValueError("The open-tail almond needs a PEC sheet on an air-to-resin interface")
+    if name=='IIID':
+        labels = np.repeat([0,1],[len(tail),len(nose)])
+        sides = dict(tail=dict(minus='resin',plus='air',sheet=0.),nose=dict(minus='resin',plus='air'))
+        return (np.concatenate([tail,nose]),labels,tuple(sides)),dict(materials=materials,blocks=sides)
+    raise ValueError("Unknown Austin almond")
 
 
 def compare(value,az,db):

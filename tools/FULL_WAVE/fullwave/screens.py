@@ -1,0 +1,101 @@
+"""A zero-thickness conducting sheet on a material interface.
+
+Split the electric traces, keep one tangential electric field (the
+magnetic current). The difference between the electric traces gives
+the physical sheet current. For a perfect conductor the two traces
+decouple on the sheet and the magnetic current terminates at the rim.
+"""
+from __future__ import annotations
+
+import numpy as np
+from scipy.sparse import coo_matrix, csr_matrix
+
+from .topology import check, edge_index, norm
+
+
+def _columns(fan):
+    from .regions import _null
+    links, values, magnetic = [], [], []
+    for i,(a,b,kind) in enumerate(fan):
+        if kind:
+            # A split is equivalent to two half currents ending at
+            # the conductor node. The conductor stores the jump.
+            links.extend([(a,'pec'),('pec',b)])
+            values.extend([(i,0.,-1.),(i,1.,1.)])
+        else:
+            links.append((a,b))
+            values.append((i,1.,0.))
+        magnetic.append((a,b) if kind!=1 else (a,'pec'))
+    electric = [[(values[k][0],v*values[k][1],v*values[k][2]) for k,v in column]
+                for column in _null(links,False)]
+    return electric,_null(magnetic,True)
+
+
+def fluxes(mesh,pairs,sheet,cancel):
+    """Return J_plus, J_plus minus J_minus, and M_plus in a common basis."""
+    kind = [0 if z is None else 1 if z==0 else 2 for z in sheet]
+    tags = [(*p,k) for p,k in zip(pairs,kind)]
+    _,order,off = edge_index(mesh.faces)
+    cache = {}
+    j,d,m = ([],[],[]),([],[],[]),([],[],[])
+    n = 0
+    def add(target,row,value):
+        if value:
+            target[0].append(row)
+            target[1].append(n)
+            target[2].append(value)
+    for i,(a,b) in enumerate(zip(off[:-1],off[1:])):
+        if i%4096==0:
+            check(cancel)
+        local = order[a:b]
+        fan = tuple(tags[l] for l in mesh.block[local//3])
+        if fan not in cache:
+            cache[fan] = _columns(fan)
+        electric,magnetic = cache[fan]
+        for column in electric:
+            for side,v,w in column:
+                add(j,local[side],v)
+                add(d,local[side],w)
+            n += 1
+        for column in magnetic:
+            for side,v in column:
+                add(m,local[side],v)
+            n += 1
+    if not n or not d[0]:
+        raise ValueError("Screen has no free internal edge. Refine the conducting patch")
+    def mapping(triplet):
+        rows,columns,values = triplet
+        matrix = coo_matrix((values,(rows,columns)),shape=(mesh.faces.size,n)).tocsr()
+        matrix.eliminate_zeros()
+        return matrix
+    return mapping(j),mapping(d),mapping(m)
+
+
+def loading(mesh,sheet,jump,magnetic,cancel):
+    """Symmetric half-weight trace equations. Z and its reciprocal load."""
+    value = np.array([z or 0. for z in sheet],complex)[mesh.block]
+    ids = np.flatnonzero(value!=0.)
+    size = jump.shape[1]
+    if not len(ids):
+        return None
+    result = csr_matrix((size,size),dtype=complex)
+    for start in range(0,len(ids),8192):
+        check(cancel)
+        part = ids[start:start+8192]
+        z = value[part]
+        t = mesh.points[mesh.faces[part]]
+        area = .5*norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]))
+        r = t.mean(1)[:,None]-t
+        variance = (r*r).sum((1,2))/12
+        gram = (r@r.transpose(0,2,1)+variance[:,None,None])/(4*area[:,None,None])
+        index = np.arange(3*len(part)).reshape(-1,3)
+        rows = np.repeat(index,3,axis=1).ravel()
+        columns = np.tile(index,(1,3)).ravel()
+        indices = (3*part[:,None]+np.arange(3)).ravel()
+        for mapping,weight in [(jump,z/2),(magnetic,-.5/z)]:
+            local = mapping[indices]
+            m = coo_matrix(((gram*weight[:,None,None]).ravel(),(rows,columns)),
+                           shape=(len(indices),)*2).tocsr()
+            result += local.T@(m@local)
+    result.eliminate_zeros()
+    return result

@@ -20,6 +20,12 @@ def subject(name):
         a = bodies.box([-.09,-.11,-.002],[.09,.11,.002])[[5,11]]
         a[:, :, [0,2]] = a[:, :, [2,0]]
         return a,dict(blocks={'*':dict(sheet=[0. if name=='sheet' else 110.,20.])}),name=='resistive'
+    if name in ('aperture','film','film_loss'):
+        tags = (t.mean(1)[:,0]<0.).astype(int)
+        specs = dict(clear=dict(minus='d',plus='air'),back=dict(minus='d',plus='air',
+                     sheet={'aperture':0.,'film':130j,'film_loss':160+130j}[name]))
+        return ((t,tags,tuple(specs)),dict(blocks=specs,materials=dict(d=dict(eps=2.1,mu=1.04))),
+                name=='film_loss')
     if name=='joint':
         t,b,spec = divided_box()
         names = ('left','right','contact')

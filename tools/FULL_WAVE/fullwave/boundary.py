@@ -10,7 +10,7 @@ from .symmetry import sectors, flux_sectors
 
 
 def boundary_values(scene, ghz):
-    key = 'sheet' if scene.kind=='sheet' else 'impedance'
+    key = 'sheet' if scene.kind in ('sheet','region') else 'impedance'
     data = []
     for block in scene.boundaries:
         z = impedance(block.get(key, 0.), ghz, scene.root)/ETA0

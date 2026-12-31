@@ -567,3 +567,21 @@ at four panel diameters switched quadrature under reflection. Moved the
 switch up by a small margin. Both libraries rebuilt reproducibly with
 python native/build.py. Next include both sides of a conducting sheet
 at a material boundary and compare with an independent sphere series.
+
+## A conducting sheet on a transmission interface
+
+Added separate electric traces on two sides of a conducting film, with
+one magnetic trace that ends at a PEC rim. The electric jump and the
+magnetic trace carry reciprocal half-weight mass terms for nonzero
+sheet impedance. The open-tail IIID preflight now has 7156 unknowns.
+Run python -m unittest checks.test_screens. With OPENBLAS_NUM_THREADS=1
+use python -m checks.screen_runs --minimum 380 --threads 1 and python -m
+checks.balance --names aperture film film_loss for results/screens.jsonl
+and results/screen_power.jsonl. Against radial admittance jumps the six
+sphere cases had maximum error 0.1944 dB. The largest relative complex
+error was 0.0617. For a partial coating, extinction and scattering
+agreed to 0.384% in the lossless cases. Positive absorption with loss.
+These short tests shared the four-core Linux EPYC 9V74 with a finer
+rocket comparison. No same-medium embedded sheet or automatic screen
+contact repair. Next investigate highly lossy thin regions and compare
+the production transmission operator with a separate current solver.
