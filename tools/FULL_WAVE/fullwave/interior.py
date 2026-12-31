@@ -6,6 +6,7 @@ from time import perf_counter
 import numpy as np
 
 from .assembly import quadrature, _Rule, _Map, _parallel, reduce_rows
+from .blocked import product
 from .native import I, library, project
 from .topology import check, normals, norm, winding
 
@@ -124,7 +125,7 @@ class Interior:
         self.modal = fft(data,axis=1,overwrite_x=True,workers=self.threads).swapaxes(0,1)
 
     def add_mode(self,i,x):
-        self.field += self.modal[i]@x
+        self.field += product(self.modal[i],x,self.cancel)
 
     def finish(self):
         held = self.field.reshape(len(self.x),3,-1)[self.fit_count:]

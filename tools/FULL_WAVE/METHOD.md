@@ -998,6 +998,15 @@ below 1e−8 of the sample peak and relative error below 1e−5 with a
 1e−4 peak floor. Revert to all directions on failure. This is sampled
 validation. Use `angular_interpolation=false` to disable it.
 
+Use SciPy's BLAS for the cyclic residual and interior continuation
+as well as the triangular solves. [Worker pool measurements](results/POOL.md)
+on four EPYC 9V74 cores show why. For the loaded disk the mixed and
+shared libraries took median 12.580 and 6.175 s with 497.1 and 497.5 MiB
+peak. All four channels were identical. The largest co-polar change
+from the independent circular control was 0.219 dB. A lower minimum
+mesh count saves time but made the capacitive disk miss by 1.949 dB
+and by 6.313 dB below the floor. Retain the standard mesh target.
+
 For the other surface methods try pivoted QR of a signed sum of all
 incident rows. Select actual columns and reconstruct the remainder.
 Test every reconstructed column against its full incident vector and

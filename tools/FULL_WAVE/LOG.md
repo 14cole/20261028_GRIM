@@ -2992,3 +2992,22 @@ for the report and its exact reproduction commands.
 
 Next the cyclic solve pool and geometry probes, then the delivered
 response option on the isolated sector and on whole sweeps.
+
+## Cyclic products in one BLAS pool
+
+The mixed-library timings in [POOL](results/POOL.md) were 1.59 to 2.29
+times the shared ones over the four shapes and two invocation orders.
+Compared all four complex field columns. All 16 standard cases matched
+the old stored values exactly. Use the same BLAS as the LU inside the
+modal residual and interior projection. Retain cancellation and the
+NumPy compatibility path for unsupported product interfaces. Keep the
+mesh defaults. The 500 target on the capacitive disk missed GHOST by
+6.313 dB below the floor. Recheck the archive with
+`python -m checks.pool_report results/pool.jsonl`. The report includes
+the commands for all 40 trials.
+
+Windows [53056517513](https://github.com/14cole/20261028_GRIM/actions/runs/53056517513)
+at 8c9384b passed quick, long, catalog and both binary rebuilds after
+the band change. On Linux the next test compares oversampled CAD rings,
+then checks actual mirror invariance of the triangular supports.
+The ring study uses the shared products in both cases.

@@ -15,6 +15,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 from .topology import check, norm, index, orient
+from .blocked import product as modal_product
 
 
 @dataclass
@@ -366,7 +367,8 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
         stats.record('solve',start)
         start = perf_counter()
         scale = np.maximum(np.linalg.norm(rhs,axis=0),peak*1.e-12)
-        error = float(np.max(np.linalg.norm(block@x-rhs,axis=0)/scale))
+        # Keep LU, substitution and the full residual on one BLAS pool.
+        error = float(np.max(np.linalg.norm(modal_product(block,x,cancel)-rhs,axis=0)/scale))
         if not np.isfinite(error) or error>1.e-7:
             raise ValueError("A cyclic current mode has a large residual")
         stats.residual = max(stats.residual,error)
