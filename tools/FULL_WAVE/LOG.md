@@ -803,3 +803,18 @@ The CFIE remains nonsymmetric. This is a discrete equivalence test
 against the full matrix, no claim of absolute field accuracy. Next
 use the reciprocal matrices for a symmetric HODLR variant, including
 scaling by orbit size and direct physical rows for residuals.
+
+## One reciprocal half and a symmetric inverse correction
+
+python -m unittest checks.test_symmetric checks.test_axial
+checks.test_hierarchy passed all twelve tests. The symmetric option
+stores only the upper siblings after correcting the left normalization
+by orbit multiplicity. For a symmetric child A, Uᵀ A⁻¹ b can be
+computed as (A⁻¹ U)ᵀ b, so release both original outer factors.
+Verify with new physical rows covering both triangles. Reprice the
+10 GHz, 100+15j ohm survey with python -m checks.spill_plans --symmetric
+for results/sym_plan.jsonl. The preflight is now 17.79 GB including
+interior checks and 38.05 GB disk. This host has a smaller budget.
+Next profile real coated blocks, address high-rank recompression and
+use bounded factor storage. The 10 GHz metal survey is still running
+from 49b7cd2 at this step.

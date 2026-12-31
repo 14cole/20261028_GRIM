@@ -15,7 +15,7 @@ from scipy.sparse import csr_matrix
 
 from .assembly import reduce_rows
 from .disk import Spool, Stored
-from .lowrank import Dense, Join, approximate
+from .lowrank import Dense, Join, SymmetricJoin, approximate
 from .topology import check
 
 
@@ -55,6 +55,7 @@ class Settings:
     budget: Budget
     cancel: object
     spool: Spool | None = None
+    symmetric: bool = False
 
     def store(self,a):
         if self.spool is not None:
@@ -225,6 +226,9 @@ class Node:
         self.children[0].unpack(dst[:k,:k],cfg)
         self.children[1].unpack(dst[k:,k:],cfg)
         for parts,target in ((self.upper,dst[:k,k:]),(self.lower,dst[k:,:k])):
+            if cfg.symmetric and parts is self.lower:
+                target[:] = dst[:k,k:].T
+                continue
             lo = 0
             for p in parts:
                 check(cfg.cancel)
@@ -253,12 +257,23 @@ class Node:
         check(cfg.cancel)
         if self.children is None:
             return self.dense(cfg)
-        for parts in (self.upper,self.lower):
+        for parts in ((self.upper,) if cfg.symmetric else (self.upper,self.lower)):
             piece = combine(parts,cfg)
             if piece is not None:
                 parts.append(piece)
             if piece is None or piece.q is None:
                 return self.dense(cfg)
+        if cfg.symmetric:
+            upper = self.upper[0]
+            r = len(upper.v)
+            if r*self.n+3*r*r>.32*self.n**2:
+                return self.dense(cfg)
+            a,b = [child.factor(cfg) for child in self.children]
+            cfg.budget.need((self.n*r+5*r*r)*cfg.itemsize)
+            combined = SymmetricJoin(a,b,upper.q,upper.v,cfg.cancel)
+            cfg.budget.add(combined.bytes-a.bytes-b.bytes-upper.bytes)
+            self.upper.clear()
+            return combined
         upper,lower = self.upper[0],self.lower[0]
         r,s = len(upper.v),len(lower.v)
         budget = cfg.budget
@@ -277,6 +292,7 @@ class Hierarchy:
     """One symmetry matrix in spatial order, backed by compressed row pieces."""
     def __init__(self,order,cfg,seed=9271,*,cuts=None,witness=None):
         self.order = order
+        self.weight = None
         self.cfg = cfg
         n = len(order)
         depth = max(0,math.ceil(math.log2(n/cfg.leaf)))
@@ -341,6 +357,8 @@ class Hierarchy:
             factor = self.factor(stats,cancel)
         start = perf_counter()
         b = rhs[self.order]
+        if self.weight is not None:
+            b *= self.weight[:,None]
         y = np.empty_like(b,order='F')
         for lo in range(0,b.shape[1],128):
             check(cancel)
@@ -365,7 +383,7 @@ class Hierarchy:
         return out
 
 
-def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axial_rows=0):
+def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axial_rows=0,symmetric=False):
     dtype = np.complex128 if precision=='double' or tolerance<2.e-6 else np.complex64
     item = np.dtype(dtype).itemsize
     peak = max(sizes)
@@ -390,17 +408,24 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axia
     during_solution = 16*2*chunk*(n+12*peak)
     reserved = int(1.1*(resident+max(during_assembly,waves+during_solution)))
     sizes_est = [v*v*item*min(1.,.70*(7500/v)**.55) for v in sizes]
+    full = sum(v*v*item for v in sizes)
+    if symmetric:
+        if not axial_rows:
+            raise ValueError("The symmetric layout requires aligned row groups")
+        diagonal = [v*min(v,2*height)*item for v in sizes]
+        sizes_est = [.5*(a+d) for a,d in zip(sizes_est,diagonal)]
+        full = .5*(full+sum(diagonal))
     disk = 0
     storage = sum(sizes_est)
     if spill:
-        disk = int(1.02*min(sum(v*v*item for v in sizes),1.65*storage))+1048576
+        disk = int(1.02*min(full,1.65*storage))+1048576
         storage = max(sizes_est)
     estimate = int(reserved+storage+item*max(2*min(peak,leaf)**2,3*max(leaves)*peak))
     result = dict(reserve=reserved,allocate=limit-reserved,estimate=estimate,
                   dtype=np.dtype(dtype).name,leaf=leaf,tolerance=tolerance,
                   disk=disk,chunk=chunk)
     if axial_rows:
-        result.update(axial=True,depth=depth)
+        result.update(axial=True,depth=depth,symmetric=symmetric)
     return result
 
 

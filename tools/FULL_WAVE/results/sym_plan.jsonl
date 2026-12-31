@@ -1,0 +1,1 @@
+{"model": {"blocks": {"*": {"minus": "pec", "plus": "air", "impedance": [100, 15]}}}, "dof": 474408, "looks": 181, "reserve": 5507805635, "allocate": 8236089712, "estimate": 17224455385, "dtype": "complex64", "leaf": 1280, "tolerance": 1e-05, "disk": 38054488582, "chunk": 12, "axial": true, "depth": 7, "symmetric": true, "interior_bytes": 569637120, "total_estimate": 17794092505}

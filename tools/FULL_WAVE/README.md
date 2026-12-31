@@ -183,7 +183,7 @@ Choose settings in `options`. CLI switches `--quality`, `--verify` and
 | `spacing`, `grading`, `minimum` | Override the target edge in local wavelengths, feature-to-bulk edge ratio, and minimum target resolution based on total area. The final number of currents can differ. |
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
 | `share` | Closed metal magnetic share. Zero enables an electric-only trial with a resonance warning. |
-| `algorithm` | `auto`, `dense`, `hierarchical`, `axial` or `cyclic`. A complete regular ring mesh can use cyclic Fourier sectors. Otherwise symmetry and memory determine the default path. |
+| `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric` or `cyclic`. A complete regular ring mesh can use cyclic Fourier sectors. Otherwise symmetry and memory determine the default path. |
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |
 | `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |
@@ -266,3 +266,14 @@ actual integrated entry count, checks and rank. On a short object or
 an incompatible symmetry it uses directly integrated blocks. Compare
 with `hierarchical` or `dense` on a smaller sweep before relying on it.
 Use `scratch_dir` to spill unfinished strips to a temporary file.
+
+### Reciprocal surface problems
+
+`algorithm="symmetric"` uses a complex transpose-symmetric hierarchy for
+impedance skins, sheets and transmitting regions. It averages the two
+close-pair integration orders, stores one off-diagonal half, and checks
+the omitted half by independently integrating selected complete rows.
+It uses the axial shortcut when separated interaction blocks qualify.
+Small problems can take longer than dense LU. This option is incompatible
+with the default combined-field PEC test. Keep the combined-field
+equation for closed metal unless explicitly studying pure EFIE resonances.

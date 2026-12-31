@@ -32,15 +32,20 @@ class Part:
     matrix: Hierarchy | None = None
 
 
-def _layout(operator,blocks,count):
+def _layout(operator,blocks,count,symmetric=False):
     """Verify a single axial coordinate and orbit owner per source."""
     raw,plans = row_plan(blocks)
     xyz = support_points(operator)
     spans = np.ptp(xyz,axis=0)
-    if spans.max()<1.6*np.partition(spans,1)[1]:
+    elongated = spans.max()>=1.6*np.partition(spans,1)[1]
+    if not elongated and not symmetric:
         return None
     x = xyz[:,spans.argmax()]*(operator.k0/(2*np.pi))
-    raw = raw[np.argsort(x[raw],kind='stable')]
+    if elongated:
+        raw = raw[np.argsort(x[raw],kind='stable')]
+    else:
+        from scipy.spatial import cKDTree
+        raw = raw[cKDTree(xyz[raw],leafsize=8).indices]
     pos = np.full(operator.size,-1,int)
     pos[raw] = np.arange(len(raw))
     cuts = np.arange(count+1)*len(raw)//count
@@ -66,8 +71,14 @@ def _layout(operator,blocks,count):
             assigned[active] = representative
             lifts.append(p)
         parts.append(Part(indices,which[order],sign[order],lifts,order,local))
-    if (assigned<0).any() or np.max(abs(x[raw[assigned]]-x))>max(np.ptp(x),1.)*1.e-9:
+    if (assigned<0).any():
         return None
+    if not elongated or np.max(abs(x[raw[assigned]]-x))>max(np.ptp(x),1.)*1.e-9:
+        if not symmetric:
+            return None
+        # A good spatial tree still gives symmetric compression. Disable
+        # directional interpolation when isometries change the long axis.
+        x = np.zeros_like(x)
     sources = np.argsort(assigned,kind='stable')
     ends = np.searchsorted(assigned[sources],cuts)
     return raw,cuts,parts,x,sources,ends
@@ -207,8 +218,18 @@ class Target:
         for j,lift in enumerate(part.lifts):
             dest = np.flatnonzero(part.which[first:end]==j)
             rows = part.rows[first+dest]-cuts[i]
-            values = part.sign[first+dest]
+            values = part.sign[first+dest].copy()
+            if self.cfg.symmetric:
+                values *= self.h.weight[first+dest]
             self.transforms.append((dest,rows,values,probe[rows],lift))
+
+    def observe(self,physical):
+        """Project complete physical rows even for the omitted lower triangle."""
+        for dest,rows,sign,probe,lift in self.transforms:
+            hit = np.flatnonzero(probe>=0)
+            if len(hit):
+                reduced = reduce_rows(physical,lift,self.threads,self.cfg.cancel)
+                self.h.sketch += self.sketch[:,dest[hit]]@(sign[hit,None]*reduced[probe[hit]])
 
     def direct(self,cols,a,b):
         lo,hi = self.cols[[a,b]]
@@ -223,17 +244,26 @@ class Target:
             if not len(take):
                 continue
             scatter = np.zeros(n,np.int32)
-            scatter[rows[take]-start] = (np.arange(len(take))+1)*sign[take]
+            scatter[rows[take]-start] = (np.arange(len(take))+1)*np.sign(sign[take])
             local = np.empty((len(take),p.shape[1]),complex)
             reduce_rows(raw,p,self.threads,self.cfg.cancel,local,scatter)
+            if self.cfg.symmetric:
+                local *= abs(sign[take,None])
+            else:
+                self.h.sketch[:,self.selection] += self.sketch[:,dest[take]]@local
             self.data[dest[take]] = local
-            self.h.sketch[:,self.selection] += self.sketch[:,dest[take]]@local
 
     def finish(self,key):
         slot = self.slots[key]
         if isinstance(slot,list):
             slot.append(reduce_piece(self.data,self.cfg))
         else:
+            if self.cfg.symmetric:
+                # Diagonal blocks should already agree up to roundoff.
+                defect = np.linalg.norm(self.data-self.data.T)/max(1.e-100,np.linalg.norm(self.data))
+                if defect>1.e-6:
+                    raise ValueError(f"Reciprocal diagonal failed its symmetry check ({defect:.3g})")
+                self.data = .5*(self.data+self.data.T)
             slot.diag = self.cfg.store(np.asfortranarray(self.data))
         del self.data,self.projections
 
@@ -253,7 +283,7 @@ class Target:
             p = lift[cols,lo:hi].tocsr()
             right = reduce_rows(raw,p,self.threads,cfg.cancel)
             hit = np.flatnonzero(probe>=0)
-            if len(hit):
+            if len(hit) and not cfg.symmetric:
                 self.h.sketch[:,lo:hi] += self.sketch[:,dest[hit]]@(
                     sign[hit,None]*right[rank+probe[hit]])
             # Orthonormality matters for the subsequent stack compression.
@@ -319,15 +349,18 @@ def _from_side(interactions,targets,groups,sources,ends,from_left):
 
 def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
     count = 1<<config['depth']
-    layout = _layout(operator,blocks,count) if count>=4 else None
+    symmetric = config.get('symmetric',False)
+    layout = _layout(operator,blocks,count,symmetric) if count>=4 or symmetric else None
     if layout is None:
+        if symmetric:
+            raise ValueError("Cannot align reciprocal blocks. Use the hierarchical algorithm")
         from .hierarchy import assemble_stream as ordinary
         stats.axial = dict(enabled=False,reason="Too few strips or incompatible axial symmetry. "
                                                "Using directly integrated hierarchy")
         return ordinary(operator,blocks,threads,cancel,stats,config,files)
     raw,cuts,parts,x,sources,ends = layout
     cfg = Settings(np.dtype(config['dtype']),config['tolerance'],config['leaf'],96,
-                   Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None)
+                   Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None,symmetric)
     # Stratified exact verification, independent of interpolation and HODLR.
     rng = np.random.default_rng(739)
     witness = np.zeros(len(raw),bool)
@@ -335,6 +368,10 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
         witness[a+rng.choice(b-a,min(24,b-a),replace=False)] = True
     for j,part in enumerate(parts):
         part.matrix = Hierarchy(part.order,cfg,seed=1453+j,cuts=part.cuts,witness=witness[part.rows])
+        if symmetric:
+            # If Z P = P A, then P.T Z P = (P.T P) A = D A. D is the
+            # diagonal orbit multiplicity. Weight the right sides as well.
+            part.matrix.weight = blocks[j].multiplicity[part.order].astype(float)
     info = stats.axial = dict(enabled=True,trials=0,accepted=0,maximum_rank=0,maximum_column_check=0.,
                              maximum_row_check=0.,interpolated_entries=0,integrated_entries=0,
                              full_entries=len(raw)*operator.size,control_rows=int(witness.sum()),strips=count)
@@ -345,10 +382,19 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
         samples = np.flatnonzero(witness[lo:hi])
         interactions = Interactions(operator,raw[lo:hi],samples,threads,cfg,stats,info,rng)
         targets = [Target(p,i,count,cuts,samples,stats,threads) for p in parts]
+        if symmetric:
+            physical = interactions.integrate(raw[lo+samples],None)
+            start = perf_counter()
+            for target in targets:
+                target.observe(physical)
+            stats.record('verification_rows',start)
+            del physical
         left,right = [],[]
         # All intervals are complete sibling subtrees. They are disjoint
         # and together with the diagonal cover every source column once.
         for a,b in sorted(targets[0].slots):
+            if symmetric and b<=i:
+                continue
             if pos[lo]-pos[cuts[b]-1]>=2.5:
                 left.append((a,b))
             elif pos[cuts[a]]-pos[hi-1]>=2.5:

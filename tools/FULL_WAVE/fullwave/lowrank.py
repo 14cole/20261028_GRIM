@@ -139,6 +139,44 @@ class Join:
         return x
 
 
+class SymmetricJoin:
+    """Join two complex symmetric blocks with upper corner U V.
+
+    The lower corner is V.T U.T. With Y1=A11^-1 U, Y2=A22^-1 V.T,
+    U.T A11^-1 b1 = Y1.T b1, and similarly for the second subdomain.
+    Thus U and V can both be released once the small system is built.
+    """
+    def __init__(self,left,right,u,v,cancel):
+        self.left,self.right = left,right
+        self.n = left.n+right.n
+        self.y1 = left.solve(u,cancel)
+        self.y2 = right.solve(v.T,cancel)
+        check(cancel)
+        self.f = v@self.y2
+        self.g = u.T@self.y1
+        small = blas.get_blas_funcs('gemm',(self.f,))(-1.,self.f,self.g)
+        diag = np.arange(len(self.f))
+        small[diag,diag] += 1.
+        self.inner = Dense(small,cancel,consume=True)
+        self.bytes = left.bytes+right.bytes+self.inner.bytes+sum(
+            a.nbytes for a in (self.y1,self.y2,self.f,self.g))
+        self.pivot = min(left.pivot,right.pivot,self.inner.pivot)
+
+    def solve(self,b,cancel=None,*,overwrite=False):
+        from .blocked import subtract_product
+        check(cancel)
+        x = b if overwrite else np.array(b,dtype=self.y1.dtype,order='F',copy=True)
+        u,v = x[:self.left.n],x[self.left.n:]
+        g = self.y1.T@u
+        p = self.inner.solve(self.y2.T@v-self.f@g,cancel)
+        q = g-self.g@p
+        self.left.solve(u,cancel,overwrite=True)
+        self.right.solve(v,cancel,overwrite=True)
+        subtract_product(self.y1,p,u,cancel)
+        subtract_product(self.y2,q,v,cancel)
+        return x
+
+
 def from_dense(a,tolerance,leaf=1024,batch=64,cancel=None,log=None):
     """Recursive direct factorization of a spatially ordered dense pilot."""
     n = len(a)
