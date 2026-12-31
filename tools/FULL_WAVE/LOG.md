@@ -1095,3 +1095,17 @@ two extra triangular substitutions per field component per lift.
 The normal condition near a numerical pole can still spoil these
 inverse operations. Keep the combined field as the default. Next
 check the rocket survey at 1.5, 3 and 4 GHz against the fine controls.
+
+## Independent GHOST controls
+
+See results/MERIDIANS.md for the commands, hardware, peak memory, elapsed
+and per-target differences from the reference and all misses over 1 dB.
+The nine qualified GHOST controls used 16 then 32 panels in their own
+meridian solver. Reference changes were at most 0.061 dB through the
+floor and 0.147 dB below. The production standard profile was within
+0.877 dB on every above-floor return. Weak VV on the thin metal disk at
+87.5 and 92.5 degrees was high by 3.57 dB. GHOST refuses a two-medium
+partition without a conductor, so keep that comparison open for the
+volume method. A separately identified split coating on a metal core
+tested a type 5 material junction successfully. Next check the fin
+at higher resolution and the same controls without cyclic sectors.

@@ -19,7 +19,7 @@ from .metrics import report,score
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[1]
 KIT = HERE/'orchestration/cross_review/results/second_round/scripts'
-FREQUENCIES = dict(duct=2.4,fin=1.7,layer=1.2,cap=1.2,partition=1.2,
+FREQUENCIES = dict(duct=2.4,fin=1.7,layer=1.2,cap=1.2,partition=1.2,divided=1.2,
                    thin=1.4,opaque=1.4,inductive=1.4,capacitive=1.4)
 
 
@@ -45,6 +45,14 @@ def data(name):
     if name=='partition':
         return [(3,0,1,0,front+[(r,0.)]),(3,0,2,0,[(r,0.)]+side[1:]),
                 (5,0,1,2,[(0.,0.),(r,0.)])],d,ids
+    if name=='divided':
+        # GHOST's type 5 interface requires a coated PEC core. Retain
+        # the pure transmission version separately for a volume check.
+        a,b = .023,.055
+        return [(3,0,1,0,front+[(r,0.)]),(3,0,2,0,[(r,0.)]+side[1:]),
+                (4,0,1,0,[(0.,b),(a,b),(a,0.)]),
+                (4,0,2,0,[(a,0.),(a,-b),(0.,-b)]),
+                (5,0,1,2,[(a,0.),(r,0.)])],d,ids
     ids[1] = dict(opaque=70+35j,inductive=5+245j,capacitive=10-163j)[name]
     return [(2,1,0,0,full)],{},ids
 
@@ -98,6 +106,9 @@ def run(name,ghz,step,panels,options,sides,prepare,plan):
     theta = np.arange(0.,180.+1.e-8,step)
     file = Path('scratch')/f'ghost-{name}-{ghz:g}-{step:g}-{panels}.npz'
     config = dict(name=name,ghz=ghz,step=step,panels=panels)
+    if name=='partition' and not plan:
+        return report('unavailable',perf_counter(),**config,reason="GHOST requires a PEC core for TYPE 5. "
+                      "Compare divided or use the volume reference for partition")
     if prepare:
         previous = reference(name,ghz,theta,max(8,panels//2))
         start = perf_counter()
