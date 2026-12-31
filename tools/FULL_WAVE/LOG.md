@@ -31,3 +31,13 @@ under subdivision. This is a discretization comparator, vulnerable at
 interior resonances. Next compare candidate formulations and costs before
 starting production. The repository rocket spans 60 units, use a documented
 uniform scale to 100 inches. Scratch holds the generated references.
+
+## Reference exchange
+
+Built the standalone surface readers and field archive writer to support the
+comparison harness. Exodus is the repository's own reader from the pinned
+main revision with a provenance line, retained to match solid side tables.
+No external source license was assumed. See `python -m unittest checks.test_files`
+for exact GRIM comparisons, including raw complex and linear power, and the
+cancellation test for same-directory replacement. The baseline sweep is
+running with the external code in scratch only. Method experiments follow.
