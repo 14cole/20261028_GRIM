@@ -1,4 +1,4 @@
-"""Schur coupling of an electric surface current to FFT volume polarizations.
+"""Schur coupling of surface currents to FFT volume polarizations.
 
 Normalize H by eta0. All terms use SI distances and the same complex
 bilinear reaction as the surface solver. Keep the conductor solve linear
@@ -32,6 +32,11 @@ class Skin:
     spacing: float
     k: float
     order: int = 2
+    magnetic: object = None
+    operator: object = None
+    closed: np.ndarray | None = None
+    sided: np.ndarray | None = None
+    law: dict | None = None
 
     def plan(self,maximum,magnetic,lights,opts):
         n = self.current.shape[1]
@@ -41,15 +46,22 @@ class Skin:
         # operators (one explicitly, the reverse as a signed transpose),
         # and near-field quadrature and initialization workspaces.
         memory = 16*(5*n*(n+checks)+size*(n+checks)+min(maximum,1024)*6*n)+100_000_000
+        if self.closed is not None and not self.closed.all():
+            # Worst case for paired samples on an oblique sheet. Allow
+            # extra room for the contiguous quadrature buffers.
+            memory += maximum*max(2,self.order)**3*192
         fixed = n*n*5e-7+n**3*4.e-10+size*n*4.e-8*(1.+.18*self.order**3)
         per_wave = (size*n+n*n)*2.*16/12.e9
         seconds = fixed*4/min(4,opts.threads)+2*lights*24*per_wave
         return int(memory),float(seconds)
 
 
-def skin(mesh,pairs,k,opts,cancel,cell=None):
+def skin(mesh,pairs,k,opts,cancel,cell=None,*,specs=None,root=None,ghz=None):
     if opts.algorithm not in ('auto','dense') or opts.scratch_dir is not None:
         raise ValueError("Volume coupling to metal uses a dense in-memory conductor factor")
+    if specs is not None and any('sheet' in s or 'impedance' in s for s in specs):
+        from .sheet_cells import build
+        return build(mesh,specs,k,ghz,root,opts,cancel,cell)
     sign = np.array([incidence_sign(pair,'pec') for pair in pairs])[mesh.block]
     t = mesh.triangles
     surface = np.concatenate([t[sign<0],t[sign>0,::-1]])
@@ -129,11 +141,12 @@ def coupling(s,points,d,count,threads,cancel,taps):
     out = np.zeros((len(points),count,n),complex)
     taps,owners,weights,near,patch = taps
     zero = csr_matrix(s.current.shape)
-    maps = [(s.current,None)]
+    maps = [(s.current,s.magnetic)]
     if count==6:
         # The electric field from -M has the same integral as eta0 H
         # from J. The duality sign is essential for magnetic loads.
-        maps.append((zero,-s.current))
+        # In the dual problem (J,M) becomes (M,-J).
+        maps.append((zero if s.magnetic is None else s.magnetic,-s.current))
     limit = min(1024,max(16,2_000_000//(3*n)))
     for block,(e,m) in enumerate(maps):
         for start in range(0,len(taps),limit):
@@ -178,7 +191,7 @@ def _probe_volume(x,points,d,k,count,cancel,taps):
                     j,l = (u+1)%3,(u+2)%3
                     block[to,u,3+j] -= c[:,l]
                     block[to,u,3+l] += c[:,j]
-    return out.reshape(len(x)*3,-1)
+    return out.reshape(len(x)*3,len(points)*count)
 
 
 class Coupled:
@@ -188,20 +201,31 @@ class Coupled:
         self.cancel,self.info = cancel,info
         self.n = n = s.current.shape[1]
         tic = perf_counter()
-        op = Operator(s.mesh,s.current,s.k,high=opts.quality=='fine')
-        op.reciprocal()
+        op = s.operator or Operator(s.mesh,s.current,s.k,high=opts.quality=='fine')
+        # The surface law contributes a separate symmetric local matrix.
+        # Apply integral controls to the nonlocal part alone.
+        integral = op if s.operator is None else op.ops[0]
+        integral.reciprocal()
         if opts.near_tolerance is not None:
-            op.control_near(opts.near_tolerance)
+            integral.control_near(opts.near_tolerance)
         z = op.submatrix(np.arange(n),threads=opts.threads,cancel=cancel)
         if opts.near_tolerance is not None:
-            info['near_integrals'] = op.near_report()
+            info['near_integrals'] = integral.near_report()
             if info['near_integrals']['unresolved']:
                 info['alerts'].append("Coupled conductor near integrals missed the tolerance")
         # Probe only where the volume quadrature can be tested away
         # from its singular cells. Reserve independent points.
         proposed = max(32,2*(12+opts.interior_points))
-        taps = _taps(s.mesh.triangles,points,d,s.order)
-        x,clearance = locations(s.mesh.triangles,max(d,s.spacing),proposed,cancel)
+        solid = s.mesh.triangles
+        if s.closed is not None and not s.closed.all():
+            from .sheet_cells import average
+            taps = average(s,points,d,cancel)
+            solid = solid[s.closed]
+        else:
+            taps = _taps(solid,points,d,s.order)
+        x = np.empty((0,3))
+        if len(solid):
+            x,clearance = locations(solid,max(d,s.spacing),proposed,cancel)
         if len(x):
             good = cKDTree(points).query(x)[0]>1.1*d
             if np.count_nonzero(good)<(8 if opts.interior_points else 4):
@@ -212,14 +236,18 @@ class Coupled:
                 good = (clearance>.2*d)&(cKDTree(taps[0]).query(x)[0]>.5*d)
             x = x[good][:12+opts.interior_points]
         self.fit = min(12,len(x)//2 if opts.interior_points else len(x))
-        if self.fit<4:
+        if len(solid) and self.fit<4:
             raise ValueError("Too little resolved metal interior for the coupled field check. "
                              "Increase volume_cells or use homogeneous transmission surfaces")
         self.x = x = x[:self.fit+opts.interior_points]
         self.cut = n+3*self.fit
-        cm = field_matrix(s.mesh,s.current,None,s.k,x,opts.threads,cancel)
-        self.test = np.vstack([z,s.spacing*cm])
-        del cm,z
+        if len(x):
+            cm = field_matrix(s.mesh,s.current,s.magnetic,s.k,x,opts.threads,cancel)
+            self.test = np.vstack([z,s.spacing*cm])
+            del cm
+        else:
+            self.test = z
+        del z
         check(cancel)
         q,self.r = thin_qr(self.test[:self.cut],cancel)
         self.qh = np.ascontiguousarray(q.conj().T)
@@ -249,7 +277,8 @@ class Coupled:
     def incidence(self,direction,basis):
         d,b = direction[None],basis[None]
         wall = self.s
-        rhs = waves(wall.mesh,wall.current,wall.k,d,b,threads=self.opts.threads,cancel=self.cancel)[0]
+        rhs = waves(wall.mesh,wall.current,wall.k,d,b,magnetic=wall.magnetic,
+                    threads=self.opts.threads,cancel=self.cancel)[0]
         phase = np.exp(1j*wall.k*(self.x@direction))
         impose = np.einsum('a,bj->ajb',phase,basis).reshape(-1,2)
         return np.vstack((rhs,-wall.spacing*impose))
@@ -307,6 +336,7 @@ class Coupled:
         wall = self.s
         current,dual = u
         w = waves(wall.mesh,wall.current,wall.k,directions,polar,
+                  magnetic=wall.magnetic,
                   threads=self.opts.threads,cancel=self.cancel)[1]
         phase = np.exp(1j*wall.k*(directions@self.x[:self.fit].T))
         probe = phase@dual.reshape(-1,3)
@@ -319,4 +349,4 @@ class Coupled:
         if self.detail['boundary_residual']>.05:
             self.info['alerts'].append("Conductor boundary residual exceeds five percent")
         if self.detail['sliver_samples']:
-            self.info['notes'].append("Used one-sided field samples on small volume slivers next to metal")
+            self.info['notes'].append("Used one-sided field samples on small volume slivers by the conducting surface")

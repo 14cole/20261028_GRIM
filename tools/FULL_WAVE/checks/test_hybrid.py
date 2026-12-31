@@ -84,7 +84,7 @@ class Hybrid(unittest.TestCase):
         coarse,fine = solve(**dict(request,options=dict(cfg,verify=True)),plan=True)
         self.assertLess(fine['surface_spacing_m'],coarse['surface_spacing_m'])
         self.assertLess(fine['cell_m'],coarse['cell_m'])
-        with self.assertRaisesRegex(ValueError,'without sheets'):
+        with self.assertRaisesRegex(ValueError,'bulk material boundary'):
             solve(**dict(request,blocks={'*':dict(minus='pec',plus='air',impedance=12.)}),plan=True)
 
     def test_applied_layer(self):

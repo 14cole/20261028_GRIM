@@ -2065,3 +2065,21 @@ the coating and 1.691 for the absorber. Both runs were at reduced
 priority alongside the 10 GHz impedance calculation. Recheck without
 other jobs after that calculation finishes. Next validate the coupling
 guards. A hard embedded sheet missed by 19.78 dB even at twelve cells.
+
+## Conducting sheets, films and impedance walls with volume currents
+
+Windows run 53027160252 passed dcc2b7b. Extended the reciprocal
+coupling so the electric field and its magnetic dual handle J and M.
+Use separate sampling rules for current jumps and one-sided films.
+Treat disjoint closed zero-ohm sheets as shields. The previous
+lossless outer film stalled in GMRES. The reduced problem agreed
+with the radial solution within 0.034 dB. An embedded reactive
+sheet missed by 30.96 dB and a high-index absorber by 11.30 dB.
+The latter still missed one direction by 3.026 dB after refinement.
+Reject these classes. A local planar subcell correction was unstable
+and could give a good magnitude with a major phase error. Retain
+only the test. See results/CELLS.md for all commands, processor,
+timings, peak memory, resolutions and failed controls. Linux passed
+all 17 tests at the end of the report. Next check the homogeneous
+surface formulation for a loaded metal core in one or more media.
+The 10 GHz loaded job is still in its last sector.

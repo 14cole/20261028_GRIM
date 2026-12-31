@@ -743,6 +743,48 @@ or oblique cut and for a cell containing several boundary normals.
 Keep the [failed variants and field comparisons](results/HYBRID.md)
 in mind when interpreting small residuals.
 
+### Volume polarization with sheets, films and opaque walls
+
+Use the free-space operator and exterior laws for the actual
+conductor currents. The volume polarization already represents the
+bulk contrast at a film. Only the physical electric jump and its
+full sheet load remain. Use J and M with the auxiliary dissipative
+load on a finite-impedance wall. Obtain the six rows of C by
+evaluating the electric field of (J,M) and of its dual (M,−J).
+Use the same signed transpose in T as for the PEC. Check this with
+an independent direct quadrature of the dyadic and curl kernels in
+`checks.test_sheet_cells`. Apply the interior fit only inside closed
+walls. With sheets alone the boundary system is square and there
+are no auxiliary test rows.
+
+On cells cut by a sheet, average the reaction and field samples
+at an even number of Gauss points per axis. At a coincident sample
+split the weight equally over two points displaced along the local
+normal by 0.0001 d. At a film on an air boundary sample on the
+material side. If no point survives in a partially occupied cell,
+try extending the nodes toward the cube corners, retaining the
+fill from column integration. Refuse an unresolved sliver. Skip
+free sheets when computing bulk laminate normals. Use the metal
+normal for the slab correction. These approximations can be poor
+near a junction or near a narrow gap.
+
+For a complete, disjoint, zero-ohm scalar sheet at all frequencies,
+orient the closed component outward and replace its inner side by
+PEC. Remove enclosed components by winding number. If this excludes
+all the bulk material, the exterior surface problem is sufficient.
+This avoids a singular or ill-conditioned solve behind a perfect
+shield. It does not apply to a finite sheet, even at small resistance.
+
+In the presence of a sheet between identical non-air hosts the
+volume method refuses a strongly reactive surface law. It also
+refuses a sampled material index bound above two. This bound is
+the square root of the product of the maximum effective relative
+permittivity and permeability matrix norms over all occupied cells.
+It can be conservative for separated materials. See [the cut-cell
+experiments](results/CELLS.md) for the failure of a residual-only
+test and the attempted local correction. These guards are empirical.
+They do not bound the remaining discretization error.
+
 ## Solving a surface sweep
 
 ### Symmetry and illumination

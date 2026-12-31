@@ -270,13 +270,30 @@ volume and surface solve if a property varies or `volume_cells` is set.
 With homogeneous materials, prefer the transmission surface solver
 by leaving `volume_cells` unset.
 
-The coupled method uses a dense in-memory conductor factor, even when
-the volume grid is large. Use `algorithm` set to `auto` or `dense`, omit
-`scratch_dir`, and check the plan. The conductor uses the electric
-equation and automatic interior constraints. The closed PEC magnetic
-share and user-specified CHIEF option do not control this path. Open
-metal, sheet resistance and impedance conditions coupled directly to
-volume currents are unsupported.
+The coupled method uses a dense in-memory conductor factor and a dense
+transfer matrix, even when the volume grid is large. Use `algorithm` set
+to `auto` or `dense`, omit `scratch_dir`, and check the plan. A closed
+wall uses automatic interior constraints. The closed PEC magnetic share
+and user-specified CHIEF option do not control this path.
+
+For a sheet in a graded solid, give both sides the solid's name.
+For a conducting film on its surface use that solid and air. For
+an opaque impedance wall in the solid use `{"minus":"pec","plus":"host",
+"impedance":[80,30]}`, replacing `host` with the material name. A
+separate sheet in air can still use `{"sheet":75}`. Name separate
+patches where the host changes. Each law may be a scalar, table or
+reciprocal tensor. Use scalar `sheet: 0` for a perfect conducting sheet.
+A disconnected closed sheet at zero ohms through the sweep excludes
+the enclosed volume. A closed PEC also works with a spatially varying
+coating on its exterior.
+
+The sheet and volume combination is experimental and always raises
+a warning. With a sheet inside one named material, the volume method
+refuses strong reactance and high material contrast. A small residual
+can accompany large field errors. See [the exact sphere comparisons
+and rejected variations](results/CELLS.md). High contrast is checked
+after sampling the material during the solve. A successful plan only
+checks the geometry and estimated resources.
 
 Check `conductor.held_max`, `conductor.boundary_residual` and
 `mean_thickness_cells`. Verification refines both discretizations.

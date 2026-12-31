@@ -231,7 +231,12 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel):
         raise ValueError("No material cells were resolved")
     active = np.column_stack(np.unravel_index(flat,shape))
     points = lower+(active+.5)*d
-    normal = normals(t)[project(t,points)[1]]
+    # Free current sheets have no bulk contrast and must not tilt
+    # the laminate in a nearby partially occupied cell. A separate
+    # metal body in air also has no material on its boundary.
+    interface = t[np.array([a!=b and (a in media or b in media)
+                            for a,b in pairs])[mesh.block]]
+    normal = normals(interface)[project(interface,points)[1]]
     # Continuity of tangential E and normal D for a local laminate.
     # For A = eps or mu store averages over each cell of
     # chi - chi*n*n.T*chi/q, chi*n/q, 1/q, where q=n.T*A*n.
@@ -269,7 +274,14 @@ def _grid(mesh, pairs, media, ghz, root, shape, d, lower, samples, cancel):
             chi[ix,i] += part[:,None,None]*contrast-u[:,:,None]*a[:,None,:]
     chi += vec[:,:,:,None]*vec[:,:,None,:]/inv[:,:,None,None]
     if external is not None:
-        chi = _cut_contrast(chi,external.ravel()[flat],normal)
+        v = external.ravel()[flat]
+        partial = v<1.-1.e-12
+        if np.any(partial):
+            # The slab correction is relative to the metal surface.
+            # At a junction it can differ from the laminate normal.
+            walls = t[np.array(['pec' in p for p in pairs])[mesh.block]]
+            normal[partial] = normals(walls)[project(walls,points[partial])[1]]
+            chi = _cut_contrast(chi,v,normal)
     if not np.any(chi[:,1]):
         chi = chi[:,:1]
     return active,points,chi
@@ -377,8 +389,16 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         from .regions import coat
         t,labels,specs = coat(t,labels,specs,materials,weld=opts.weld_m,cancel=cancel,
                               miter_limit=opts.miter_limit)
-    if any(not isinstance(spec,dict) or set(spec)!={'minus','plus'} for spec in specs):
-        raise ValueError("Volume cells require named plus and minus media without sheets or impedances")
+    specs = [dict(s,minus='air',plus='air') if isinstance(s,dict) and set(s)=={'sheet'}
+             else s for s in specs]
+    for s in specs:
+        if (not isinstance(s,dict) or set(s)-{'sheet','impedance'}!={'minus','plus'} or
+                'sheet' in s and 'impedance' in s):
+            raise ValueError("Volume boundaries need named plus and minus media and at most one surface law")
+        if 'impedance' in s and 'pec' not in (s['minus'],s['plus']):
+            raise ValueError("An opaque impedance needs PEC on one side. Use a sheet between media")
+        if 'sheet' in s and 'pec' in (s['minus'],s['plus']):
+            raise ValueError("A sheet needs two propagation media. Use impedance on a PEC wall")
     if set(materials)&{'air','pec'} or not materials:
         raise ValueError("Define at least one volume material. air and pec are reserved")
     pairs = sides(specs)
@@ -397,22 +417,48 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             distinct[name] = spec
         representative[name] = name if match is None else match
     pairs = [(representative[a],representative[b]) for a,b in pairs]
-    keep = np.array([a!=b for a,b in pairs])[labels]
+    keep = np.array([a!=b or 'sheet' in s for (a,b),s in zip(pairs,specs)])[labels]
     if not keep.any():
         raise ValueError("Volume discretization needs at least one boundary against air")
     used, ids = np.unique(labels[keep],return_inverse=True)
     pairs = [pairs[i] for i in used]
-    active_specs = [dict(minus=a,plus=b) for a,b in pairs]
+    active_specs = [dict(specs[i],minus=a,plus=b) for i,(a,b) in zip(used,pairs)]
+    loaded = any('impedance' in s or 'sheet' in s for s in active_specs)
     try:
         mesh, junction = prepare_regions(t[keep], ids.ravel(),active_specs,weld=opts.weld_m,cancel=cancel)
     except ValueError:
-        if not all(b=='air' for a,b in pairs):
+        if loaded or not all(b=='air' for a,b in pairs):
             raise
         from .regions import material_contacts
         mesh,junction,active_specs = material_contacts(t[keep],ids.ravel(),active_specs,opts.weld_m,cancel)
         pairs = sides(active_specs)
-    hybrid = any('pec' in p for p in pairs)
-    if not any(v in distinct for pair in pairs for v in pair):
+    shield = None
+    if loaded:
+        from .shield import reduce_closed
+        shield = reduce_closed(mesh,active_specs,freq,root,cancel)
+        if shield is not None:
+            from .regions import orient_regions
+            mesh,active_specs = shield
+            pairs = sides(active_specs)
+            loaded = any('impedance' in s or 'sheet' in s for s in active_specs)
+            if all(a in ('pec','air') and b=='air' for a,b in pairs):
+                # Every bulk region is shielded. Reuse the ordinary
+                # surface solver so there is no spurious internal solve.
+                from .solver import solve
+                tags = tuple(str(j) for j in range(len(active_specs)))
+                surface = (mesh.triangles,mesh.block,tags)
+                setting = replace(opts,volume_cells=None,volume_extrapolate=None)
+                result = solve(surface,freq,az,el,blocks=dict(zip(tags,active_specs)),root=root,
+                               options=setting,transmitter=transmitter,plan=plan,progress=progress,
+                               cancel=cancel)
+                for info in (result if plan else result.diagnostics):
+                    info['notes'].append(mesh.notes[-1])
+                    info['notes'].append("Every volume region is shielded. Used the exterior surface solver")
+                    info['shielded_bulk'] = True
+                return result
+            junction = orient_regions(mesh,pairs,cancel)
+    hybrid = loaded or any('pec' in p for p in pairs)
+    if not any(v in distinct for a,b in pairs if a!=b for v in (a,b)):
         raise ValueError("Volume discretization needs a bulk material boundary. Use the metal surface solver")
     r, pol = frame(np.repeat(az,len(el)),np.tile(el,len(az)))
     diagnostics = []
@@ -422,7 +468,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
     if hybrid:
         # A distant isolated conductor needs no empty FFT cells. Bound
         # the polarization domain by the bulk interfaces alone.
-        involved = np.array([any(v in distinct for v in pair) for pair in pairs])[mesh.block]
+        involved = np.array([a!=b and (a in distinct or b in distinct) for a,b in pairs])[mesh.block]
         domain = mesh.triangles[involved].reshape(-1,3)
     extent = np.ptp(domain,axis=0)
     center = (domain.min(0)+domain.max(0))/2
@@ -455,7 +501,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                     spacing,grading,minimum = opts.settings()
                     choice = replace(opts,spacing=max(.01,spacing*.77),grading=max(.15,grading*.9),
                                      minimum=min(300000,int(1.6*minimum)),quality='fine')
-                wall = skin(mesh,pairs,k,choice,cancel,cell=d)
+                props = dict(specs=active_specs,root=root,ghz=ghz) if loaded else {}
+                wall = skin(mesh,pairs,k,choice,cancel,cell=d,**props)
             shape = tuple(int(np.ceil(x/d-1e-10)) for x in extent)
             if min(shape)<3:
                 raise ValueError("Too few cells across the thin direction. Increase volume_cells")
@@ -486,6 +533,8 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 seconds += time
             info = dict(ghz=float(ghz),method='hybrid' if hybrid else 'volume',cell_m=d,shape=shape,estimated_bytes=mem,
                         estimated_seconds=seconds, budget_bytes=budget, alerts=[], notes=[])
+            if shield is not None:
+                info['notes'].extend(mesh.notes)
             info['mean_thickness_cells'] = {name:float(h/d) for name,h in depths.items()}
             if depths[thin]<1.5*d:
                 info['alerts'].append(f"Material {thin!r} has fewer than 1.5 cells per mean thickness")
@@ -496,7 +545,18 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                 info['notes'].append("Experimental volume and conductor coupling")
                 if not (opts.verify or opts.strict):
                     info['alerts'].append("Check the surface and volume discretizations with verify")
-                info['notes'].append("Dense reciprocal electric conductor system with automatic interior constraints")
+                if loaded:
+                    info['surface_law'] = wall.law
+                    info['notes'].append("Reciprocal surface system with interior constraints on closed skins only")
+                    info['alerts'].append("Experimental sheet or impedance coupling. Check cells near the surface law")
+                    if wall.law['reactive']:
+                        info['alerts'].append("Reactive surface waves need a check on a finer surface and volume grid")
+                    if wall.law['matched']:
+                        info['alerts'].append("Nearly matched wall impedance. Inspect the weak scattered field")
+                    if wall.law['maximum_relative_deviation']>.25:
+                        info['alerts'].append("Large variation of the surface law within a panel")
+                else:
+                    info['notes'].append("Dense reciprocal electric conductor system with automatic interior constraints")
             records.append(info)
             if sampling is not None:
                 info['angular_plan'] = dict(requested=len(r),estimated_looks=illuminations,
@@ -515,6 +575,9 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             ppw = 2*np.pi/(k*d*index)
             if ppw<7.:
                 raise ValueError(f"Only {ppw:.2f} cells per internal wavelength. Increase volume_cells")
+            if loaded:
+                from .sheet_cells import check_contrast
+                check_contrast(wall.law,index)
             if junction:
                 info['alerts'].append("Mixed cells near material junctions have approximate interface normals")
             if ppw<12:
