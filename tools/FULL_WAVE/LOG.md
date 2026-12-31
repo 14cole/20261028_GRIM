@@ -2083,3 +2083,16 @@ timings, peak memory, resolutions and failed controls. Linux passed
 all 17 tests at the end of the report. Next check the homogeneous
 surface formulation for a loaded metal core in one or more media.
 The 10 GHz loaded job is still in its last sector.
+
+## Fin option against the common controls
+
+Rechecked all saved VV and HH fields. See results/FINS.md for
+commands, processor, peak memory, mesh size, and every miss in
+results/fin_misses.csv. The 3 GHz exploratory rim rule kept every
+difference within 2.458 dB, including weak points. At 4 GHz the
+public option gave 100% through the floor within 0.776 dB. It also
+missed four weak points by just over 3 dB without an interior
+warning. This is a training case. Leave the option explicit until
+there is evidence on other geometry. The one-thread axial runs
+competed with the 10 GHz impedance calculation. Re-time the public
+option with four threads in isolation once it finishes.

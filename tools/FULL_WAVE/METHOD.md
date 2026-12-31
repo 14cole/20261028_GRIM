@@ -1281,3 +1281,13 @@ the other size limits and 0.42 h + 0.45 d, where d is distance to
 that line set. This is a discrete search within a cone. A matching
 pair is an indication of a thin wall. It can miss small features
 between samples. An exterior gap uses separate outward tests.
+
+[The follow-up trials](results/FINS.md) compare reduced bulk
+spacing, refinement of entire thin panels and local rim sizing.
+Reducing the entire face size at 3 GHz cost more currents and gave
+an 8.686 dB discrepancy below the floor. Refining just the rims
+kept every difference within 2.458 dB in that run. The broader
+search was needed at 4 GHz to select the same face area fraction
+as at 3 GHz. Four weak samples still missed by over 3 dB even
+with a peak interior field below 0.081. These are comparisons to
+a finer mesh of the same input, with the same modeling assumptions.
