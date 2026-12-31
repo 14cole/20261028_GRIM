@@ -752,3 +752,23 @@ two_balls_apart. The peak-normalized difference between degree 7 and
 16 to 32 GHOST panels per wavelength. Both during the disk trial.
 Next run the entire challenge script with --prepare, --solve and then
 no arguments for all-channel scoring. This is separate from tuning.
+
+## Trim the last QR batch
+
+From the 3 GHz dense pilot in scratch/factor-3.npz, set
+OPENBLAS_NUM_THREADS=1 and use python -m checks.compression_profile,
+python -m checks.trim_trial and python -m checks.trim_sweep --threads 1
+for their namesake result files. The latter uses the 1.5 GHz saved dense
+survey. All on the Linux EPYC 9V74, one thread during the 10 GHz trial.
+On the first block, projections and residual updates took 0.55 and
+0.43 of 1.25 s compression time. Retention on the five blocks fell
+from 39,232,512 bytes to 30,514,176 at worst 3.86e−6 relative
+Frobenius error, recomputed with double products. The variable-batch
+variant used 31,925,952 and more CPU time there. At 1.5 GHz the
+untrimmed run took 14.61 s, 251 MiB, worst 0.0092 dB through the
+floor and 0.0256 dB weak. Fixed trimmed 14.54 s, 248 MiB, 0.0092
+and 0.0258 dB, factors 33.54 versus 39.65 MB. Variable 11.52 s,
+247 MiB, 0.0092 and 0.0258 dB with 32.31 MB of factors. Keep the
+fixed batch for large matrices pending isolated repeats at larger
+sizes. Trim the excess under a norm bound by default. Next reduce the
+factor workspace and test if the memory model predicts the large run.

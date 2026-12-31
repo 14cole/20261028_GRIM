@@ -15,7 +15,7 @@ def main(ghz,level,first,second,tol,single,batch):
     dtype = np.complex64 if single else np.complex128
     a = np.array(z,dtype=dtype,order='F')
     tic = perf_counter()
-    result = approximate(a,tol,min(a.shape)//2,None,batch=batch,consume=True)
+    result = approximate(a,tol,min(a.shape)//2,None,batch=batch,consume=True,trim=False)
     elapsed = perf_counter()-tic
     if result is None:
         r = 0

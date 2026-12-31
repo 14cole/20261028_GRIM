@@ -1,6 +1,6 @@
 """Range approximation of a dense off-diagonal block with full residual tracking."""
 from __future__ import annotations
-from dataclasses import dataclass
+import math
 from time import perf_counter
 import numpy as np
 from scipy.linalg import blas,qr
@@ -19,8 +19,27 @@ def sample_columns(width,k,rng,dtype):
     return csr_matrix((signs,(rng.integers(k,size=width),np.arange(width))),shape=(k,width))
 
 
-def approximate(data, tolerance, limit, cancel, batch=48, seed=163, consume=False):
-    """Return U,V with a measured Frobenius error, or None if over budget.
+def trim_projection(b,original,residual,tolerance):
+    """Bound the effect of omitting trailing rows of the last Q*B.
+
+    The columns in this Q come from one Householder QR. The norm of
+    Q_tail @ B_tail equals that of B_tail. The triangle inequality with
+    the measured residual avoids cancellation in squared differences.
+    Return the retained row count and the updated relative error bound.
+    """
+    margin = .96*tolerance-residual
+    if margin<=0:
+        return len(b),residual
+    row = np.einsum('ij,ij->i',b.real,b.real,dtype=np.float64)
+    row += np.einsum('ij,ij->i',b.imag,b.imag,dtype=np.float64)
+    tail = np.sqrt(np.cumsum(row[::-1]))/original
+    drop = min(len(b)-1,int(np.searchsorted(tail,margin)))
+    return len(b)-drop,residual+(float(tail[drop-1]) if drop else 0.)
+
+
+def approximate(data, tolerance, limit, cancel, batch=48, seed=163, consume=False,
+                *,trim=True,adaptive=False):
+    """Return U,V with a measured residual plus any tail bound, or None.
 
     Successive projections onto orthonormal sketches of the current residual.
     Restrict the work to 'limit' columns. A failed trial may have consumed the
@@ -36,9 +55,11 @@ def approximate(data, tolerance, limit, cancel, batch=48, seed=163, consume=Fals
     rank = 0
     us,vs = [],[]
     limit = min(limit,h,w)
+    previous = 1.
+    step = batch
     while rank<limit:
         check(cancel)
-        k = min(limit-rank,batch)
+        k = min(limit-rank,step)
         # a.T is contiguous. Hash into k columns without sampling away
         # sources near a thin edge. Use a fresh map on each residual.
         omega = sample_columns(w,k,rng,a.dtype)
@@ -51,7 +72,17 @@ def approximate(data, tolerance, limit, cancel, batch=48, seed=163, consume=Fals
         vs.append(b)
         residual = block_norm(a)/original
         if residual<=tolerance:
+            if trim:
+                keep,residual = trim_projection(b,original,residual,tolerance)
+                us[-1],vs[-1] = q[:,:keep],b[:keep]
             return np.concatenate(us,axis=1),np.concatenate(vs,axis=0),residual
+        if adaptive and np.isfinite(residual):
+            # Follow measured residual decay, leaving room for a slower
+            # tail. Selection never substitutes for the full residual.
+            rate = max(.01,math.log(previous/residual))
+            remaining = k*math.log(residual/tolerance)/rate
+            step = min(2*batch,max(32,16*math.ceil((1.16*remaining+12.)/16.)))
+            previous = residual
     return None
 
 
@@ -113,7 +144,7 @@ def from_dense(a,tolerance,leaf=1024,batch=64,cancel=None,log=None):
     start = perf_counter()
     blocks = []
     for data in (a[:cut,cut:],a[cut:,:cut]):
-        result = approximate(data,tolerance,int(.38*cut),cancel,batch=batch)
+        result = approximate(data,tolerance,int(.38*cut),cancel,batch=batch,trim=False)
         if result is None:
             if log is not None:
                 log.append(dict(n=n,dense=True))
