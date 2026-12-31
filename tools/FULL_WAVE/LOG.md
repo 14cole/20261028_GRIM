@@ -1544,3 +1544,20 @@ method as experimental. Fit, algebraic, reciprocity and power
 checks cannot bound a weak look. Keep the in-memory conductor
 and transfer size limits. Next compare the large PEC run and
 measure whether compaction survives a complete factor and solve.
+
+## Second complete 10 GHz bare-metal cut
+
+Commit b7d49d3 passed the Windows quick and long suites and both
+library comparisons in run 53003949431. The older 6d6016d axial
+solver completed all 360 looks in 3307.97 s on Linux EPYC 9V74
+four threads with 7483.3 MiB peak RSS. Short checks, builds and
+one-thread experiments shared the CPU. At the same 237204 currents
+it agreed with the first cut within 0.000291 dB through the floor,
+0.001628 dB weaker. Both report 0.549 of the incident field at
+one point inside the nose, so this only measures solver agreement.
+Assembly fell from 1560 to 804 s but factorization increased from
+932 to 1329 s. See results/LARGE_PEC.md for the commands, profiles
+and unrounded co- and cross-polar fields. The plan in ax10_plan.jsonl
+uses the same command as ax10 with --plan. Next benchmark the
+recompressed axial and loaded paths, try the tighter least-squares
+case, and measure a shifted mesh at 10 GHz.
