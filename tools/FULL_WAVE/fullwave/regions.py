@@ -328,6 +328,40 @@ def coat(t, labels, specs, materials, *, weld=None, cancel=None):
     return np.concatenate(pieces), np.concatenate(tags), out
 
 
+def _component_orbits(mesh,group,count,sym,cancel):
+    """Group only disconnected skins mapped onto one another by an isometry.
+
+    A reflection can exchange whole objects. Sector clipping must then
+    start with both of those objects. Keep nested coatings in separate
+    projection trees to avoid snapping from one layer to the next.
+    """
+    from scipy.sparse.csgraph import connected_components
+    from .native import project
+    if count==1 or sym.order==1:
+        return group,count
+    t = mesh.triangles
+    owners = group[mesh.faces[:,0]]
+    sample = []
+    for i in range(count):
+        ids = np.flatnonzero(owners==i)
+        sample.extend(ids[np.linspace(0,len(ids)-1,min(12,len(ids)),dtype=int)])
+    points = t[sample].mean(1)
+    links = np.eye(count)
+    for op in sym.transforms():
+        check(cancel)
+        target = (points-sym.center)@op.T+sym.center
+        match,ids = project(t,target)
+        mapped = owners[ids]
+        perm = np.empty(count,int)
+        perm[owners[sample]] = mapped
+        if (np.max(norm(match-target))>mesh.size*1.e-8 or not np.all(perm[owners[sample]]==mapped)
+                or len(np.unique(perm))!=count):
+            raise ValueError("Ambiguous symmetry exchange between components. Use symmetry=false")
+        links[np.arange(count),perm] = 1.
+    n,labels = connected_components(csr_matrix(links),directed=False)
+    return labels[group],n
+
+
 def mesh_regions(scene, h, *, grading, fit, cancel, max_faces):
     """Keep projections local to a connected skin in narrow multilayers."""
     from scipy.sparse.csgraph import connected_components
@@ -340,6 +374,7 @@ def mesh_regions(scene, h, *, grading, fit, cancel, max_faces):
     count, group = connected_components(adjacency, directed=False)
     if count>256:
         raise ValueError("Too many disconnected interfaces for the regional mesher")
+    group,count = _component_orbits(original,group,count,scene.symmetry,cancel)
     submeshes = []
     for i in range(count):
         check(cancel)

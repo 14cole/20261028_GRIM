@@ -506,3 +506,12 @@ reciprocity remained within 0.0023 dB. The rotated assembly rocket still
 has eight sectors. Linux quick set passed. Windows 52974027301 passed
 the preceding invariants. Next test exchanged disconnected materials
 and nonmatching contacts between independently supplied closed solids.
+
+## Exchanged components
+
+A reflection may exchange disconnected dielectric bodies. Discover
+component permutations from projected face centers and clip all members
+of a symmetry orbit together. Keep distinct nested coatings separate.
+python -m unittest checks.test_regions.Regions.test_reflected_components
+passed including a no-symmetry comparison and an interior check. Next
+support assembly of independently triangulated touching material blocks.

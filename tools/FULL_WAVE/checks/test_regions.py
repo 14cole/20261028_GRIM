@@ -69,3 +69,14 @@ class Regions(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             field, ref = sphere(.76,2.5-.1j,1.,'solid')
         self.assertLess(np.max(abs(field/ref-1)),.08)
+
+    def test_reflected_components(self):
+        a = bodies.box([.17,-.05,-.1],[.28,.05,.1])
+        t = np.concatenate([a,a*[-1.,1.,1.]])
+        args = dict(mesh=t,blocks={'*':dict(minus='d',plus='air')},materials={'d':dict(eps=2.)},
+                    azimuths=[0.,89.],frequencies=[.48],progress=None)
+        result = solve(**args,options=dict(minimum=300))
+        self.assertGreaterEqual(result.diagnostics[0]['sectors'],8)
+        self.assertLess(result.diagnostics[0]['interior']['max_field'],.15)
+        other = solve(**args,options=dict(minimum=300,symmetry=False))
+        self.assertLess(abs(result.field-other.field).max()/abs(other.field).max(),.045)
