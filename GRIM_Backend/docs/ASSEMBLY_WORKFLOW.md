@@ -312,8 +312,9 @@ part, or one beside a wing, solve it where it is.
 ### On a curved skin
 
 Low above a curved skin the field is weaker or stronger than above a flat one, depending on the polarization
-and the coating. The build corrects parts from GHOST's **Fastener in a flat skin** for this. It measures on the body's mesh, or on the outline of a GHOST body, how the skin falls away around each point toward the
-radar, and **Notes for the record** names the files. Looks from high above and copies on flat skin stay as they are.
+and the coating. The build corrects parts from GHOST's **Fastener in a flat skin** for this. It measures on
+the body's mesh, or on the outline of a GHOST body, how the skin falls away around each point toward the radar,
+and **Notes for the record** names the files. Looks from high above and copies on wide flat skin stay as they are.
 Every other part is placed as it was solved, because its file does not say on what skin that was.
 
 The files hold what this takes since GHOST saves the skin with the fastener. An older file is placed as it is until the
@@ -334,9 +335,8 @@ Close to a sharp edge the correction halves the difference, but does not remove 
 end, 0.6 to 2.4 in from its edge, up to 5.5 dB are left. Below its own horizon a copy still adds nothing,
 though a curved skin carries some of the wave around.
 
-The skin of a fastener from GHOST has no end. Seen along it, HH is therefore zero, and VV too if the
-skin is coated: the wave has faded out on its way. A coated skin that begins only a few wavelengths ahead
-of the fastener leaves more of it.
+Seen along a wide flat skin, HH of such a fastener is zero, and VV too if the skin is coated: the wave has
+faded out on its way.
 
 ## Line expansions
 
