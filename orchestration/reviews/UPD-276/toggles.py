@@ -74,10 +74,19 @@ def main():
         return not (page._look.isActive() or page._thread is not None or page._waiting is not None or
                     page._survey is not None and page._survey.running()) and not [run for run in runs if "%" in run.state or run.state == "Waiting"]
 
+    def patiently(do):
+        for left in range(200, -1, -1):         # Windows refuses while the file is open for reading
+            try:
+                return do()
+            except PermissionError:
+                if not left:
+                    raise
+                spin(0.02)
+
     def put(name, mesh):
         new = mesh.with_suffix(".new")
         shutil.copyfile(store / f"{name}.stl", new)
-        os.replace(new, mesh)
+        patiently(lambda: os.replace(new, mesh))
 
     entered = {"frequencies_ghz": "1", "azimuths_deg": "90, 180, 270", "elevations_deg": "0"}
 
@@ -114,7 +123,7 @@ def main():
     def deleted():
         mesh = Path(page.mesh.path())
         if mesh.exists():
-            mesh.unlink()
+            patiently(mesh.unlink)
         spin(chance.random() * 0.4)
         if chance.random() < 0.8:
             put(chance.choice(names), mesh)

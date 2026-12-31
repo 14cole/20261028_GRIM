@@ -35,7 +35,13 @@ def main():
     def put(name, path):
         new = path.with_suffix(".new")
         new.write_bytes(files[name])
-        os.replace(new, path)
+        for left in range(200, -1, -1):         # Windows refuses while the file is open for reading
+            try:
+                return os.replace(new, path)
+            except PermissionError:
+                if not left:
+                    raise
+                time.sleep(0.02)
 
     for full in (sys.argv[2] == "full",):
         for first, second in ((sys.argv[3], "ball" if sys.argv[3] == "rocket" else "rocket"),):
