@@ -195,7 +195,7 @@ any time. Each frequency is solved by itself, so 20 frequencies take 20 times as
 process of its own: **Cancel** ends it at once, and GRIM goes on if it runs out of memory.
 
 A coating has the same impedance at every angle, as in PO. If it absorbs next to nothing and its reactance is
-negative, such as 0 - 150j ohm, the result is less sure on a body with sharp edges: on a thin disk one of five
+negative, such as 5 - 150j ohm, the result is less sure on a body with sharp edges: on a thin disk one of five
 looks was more than 3 dB off.
 
 It needs a closed mesh. Solids may lie apart from each other, but not touch, nearly touch or
