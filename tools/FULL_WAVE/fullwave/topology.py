@@ -225,11 +225,22 @@ def contacts(mesh, cancel=None, tol=None):
         da = np.einsum('bqi,bi->bq', a-b[:, :1], n[j])
         db = np.einsum('bqi,bi->bq', b-a[:, :1], n[i])
         use = ((da.min(1)<=tol) & (da.max(1)>=-tol) & (db.min(1)<=tol) & (db.max(1)>=-tol))
+        # Near-parallel triangle planes from float32 CAD data can both be
+        # entirely in the tolerance slab. A projected line then has no
+        # well-defined cut. Use separating axes in the common plane.
+        cop |= (abs(da).max(1)<=tol) & (abs(db).max(1)<=tol)
         idx = np.flatnonzero(use & ~cop)
         if len(idx):
+            # A separating in-plane edge axis excludes crossing, even if
+            # the planes differ slightly and their projected cuts overlap.
+            sep = np.maximum(_overlap(a[idx], b[idx], n[i[idx]]),
+                             _overlap(b[idx], a[idx], n[j[idx]]))
+            idx = idx[sep<=tol]
+        if len(idx):
             line = unit(np.cross(n[i[idx]], n[j[idx]]))
-            al, ah = _interval(a[idx], da[idx], line, tol)
-            bl, bh = _interval(b[idx], db[idx], line, tol)
+            cut_tol = np.where(common[idx, None]==1, 1.e-14*mesh.size, tol)
+            al, ah = _interval(a[idx], da[idx], line, cut_tol)
+            bl, bh = _interval(b[idx], db[idx], line, cut_tol)
             overlap = np.minimum(ah, bh)-np.maximum(al, bl)
             selected = idx[overlap > np.where(common[idx]==0, -tol, 3*tol)]
             pairs.extend(zip(i[selected].tolist(), j[selected].tolist()))

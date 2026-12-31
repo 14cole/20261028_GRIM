@@ -1,0 +1,9 @@
+{
+  "zig": "0.13.0",
+  "files": {
+    "spatial.c": "37479ea68eccf83258e40d9f80decabe4cb43048a85a2a79bd72b130b17ae260",
+    "vector.h": "5844c2600a1b83cf91e24c14e82edba682750a0b59d174413d0f14aa3956c8a2",
+    "wave.so": "84906f561d0f916d6304549d56a9f50106a66e54e1bcd6db04987ec6117f4057",
+    "wave.dll": "52b8b0bcd2f902212e3ec1584623ac896fdfb25f4c3b0b600704bc94ef1899f9"
+  }
+}

@@ -58,3 +58,28 @@ geometric intersections on both fin fixtures, keeps gaps open, removes a
 buried PEC sphere and refuses point or edge-only solid contacts. This
 operation is for closed PEC parts. Arbitrary junctions need field-aware
 connectivity. Generalized CAD remeshing and equation selection remain.
+
+## In progress
+
+Baseline (checks/baseline.py) running on the scaled assembly rocket, then
+checks/investigate.py. The local reference process uses `scratch/fixtures`,
+`scratch/base-rocket-{1.5,3,4}.npy` for later comparison. Preserve it.
+The first rocket remesh raised false intersections on nearly coplanar STL
+triangles. Added in-plane separating axes and adjusted line-cut tolerances.
+Tips now retain anchors. Run `python -m checks.meshes` for geometry metrics.
+Zig 0.13.0 is installed in /workspace/scratch/zig/ziglang for development.
+Set ZIG_GLOBAL_CACHE_DIR=/workspace/scratch/cache and
+ZIG_LOCAL_CACHE_DIR=/workspace/scratch/loc if needed here.
+Next finish the preselection table, choose field equations and implement
+production kernels. Untracked prototype scripts belong to this step.
+
+## Geometry prototype and first native build
+
+Zig generated x64 Windows and Linux geometry libraries with identical
+hashes on repeat build here. Commands `python native/build.py --install`
+and `python native/build.py`. Quick tests pass here via
+`python -m unittest discover -s checks -t . -p "test*.py"`. The
+candidate remesher preserves feature lines through splits, flips and
+link-checked collapses and projects to the input surface. Sector reflection
+uses sampled surface distances for each label, not just matching vertices.
+Windows jobs are requested by the branch-specific push workflow.
