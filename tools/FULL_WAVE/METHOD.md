@@ -150,6 +150,19 @@ frequency for both programs. It checks the archived outliers at both
 thresholds. The [support table](SUPPORT.md) links the independent
 controls for other targets and identifies remaining failures.
 
+[The isolated runs](results/MATCHED.md) use the pinned dense comparator,
+the standard mesh at `adbd234`, and a refined fin mesh with automatic
+or axial factorization. From the saved complex fields, compare the
+magnitudes, weak look changes and peak-normalized complex errors
+against common controls. At 3 GHz the refined axial run took 67.04 s
+against 265.92 s externally. At 4 GHz it took 116.26 s against 761.04 s.
+On this Linux EPYC 9V74 with four threads the corresponding peak
+memory figures were 1,776 vs 5,162 MiB and 3,454 vs 10,477 MiB.
+The axial runs had no errors over 3 dB through the floor on either
+comparison. Four weaker 4 GHz samples changed by more than 3 dB.
+These differences are with respect to a finer solution from the same
+code. They cannot establish the accuracy of that solution.
+
 ## Decisions from the prototypes
 
 See [the complete experiment tables](results/INVESTIGATION.md) and raw

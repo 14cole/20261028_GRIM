@@ -8,6 +8,7 @@ A series or controlled independent calculation can reveal physical error. An exp
 
 * [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
 * [Austin RCS Benchmark Suite](AUSTIN.md) — Published computations and measured RCS, separated by source.
+* [Isolated comparison on the finned body](MATCHED.md) — Fresh processes, same host and common finer-mesh controls.
 * [Common finned-body comparison](ROCKET.md) — Earlier timings and the three common rocket controls.
 * [Geometry challenge](CHALLENGE.md) — Awkward input meshes, independent exteriors, orientation and refusals.
 * [Independent meridian controls](MERIDIANS.md) — GHOST checks on a duct, thin disk, coatings and material junctions.
