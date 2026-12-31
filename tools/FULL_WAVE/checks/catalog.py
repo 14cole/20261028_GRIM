@@ -87,7 +87,12 @@ def index():
              'uncertainties. A change between two meshes measures sensitivity. '
              'A field comparison on the same mesh isolates the algorithm, and a '
              'matrix comparison alone has no direct dB interpretation. Earlier '
-             'experiments include rejected methods and earlier code revisions.','']
+             'experiments include rejected methods and earlier code revisions.','',
+             'For the preselection mesh defaults in older reports, use '
+             '`fin_refine=false` or the solver at `7a51516`. The rim controls and '
+             'isolated comparison name their choices explicitly. Compare the '
+             'actual unknown count, factor choice, precision and symmetry group '
+             'in each raw record before interpreting a timing difference.','']
     for title,items in GROUPS:
         lines.extend(['## '+title,''])
         for key,note in items.items():

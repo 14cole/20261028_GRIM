@@ -2332,3 +2332,19 @@ grid convergence matter. The tensor test module passed on Linux.
 
 Now testing the automatic PEC rim selection and measuring dense vs
 axial cost in separate processes, with no other solvers running.
+
+## Independent rim validation and automatic selection
+
+See results/RIMS.md and the rule above. Against independent GHOST
+controls, the worst discrepancy through the floor improved on the
+held-out spool and skirt. It increased from 0.454 to 0.510 dB on
+the channel. On the initial fin the ring mesh missed two weak looks
+by more than 3 dB. Keep the rotational mesh path separate. With
+explicit false the old general mesh remains available.
+
+Use the first grid's inward search radius again on verify, even
+when the thickness falls between the two search limits. All 13
+Linux tests in checks.test_proximity and checks.test_api passed.
+Windows is running through the dedicated workflow. Keep the solver
+comparisons isolated. Next choose among axial, dense and ordinary
+hierarchical factors using the crossover data.

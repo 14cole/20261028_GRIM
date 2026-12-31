@@ -4,6 +4,8 @@ Start with the [coverage table](../SUPPORT.md) and the [method and conventions](
 
 A series or controlled independent calculation can reveal physical error. An experimental measurement also contains target, material and range uncertainties. A change between two meshes measures sensitivity. A field comparison on the same mesh isolates the algorithm, and a matrix comparison alone has no direct dB interpretation. Earlier experiments include rejected methods and earlier code revisions.
 
+For the preselection mesh defaults in older reports, use `fin_refine=false` or the solver at `7a51516`. The rim controls and isolated comparison name their choices explicitly. Compare the actual unknown count, factor choice, precision and symmetry group in each raw record before interpreting a timing difference.
+
 ## External controls and the comparison solver
 
 * [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
@@ -13,6 +15,7 @@ A series or controlled independent calculation can reveal physical error. An exp
 * [Geometry challenge](CHALLENGE.md) — Awkward input meshes, independent exteriors, orientation and refusals.
 * [Independent meridian controls](MERIDIANS.md) — GHOST checks on a duct, thin disk, coatings and material junctions.
 * [Narrow gaps with four polarizations](GAPS.md) — Independent vector multipole translations between two spheres.
+* [General triangular mesh near thin rims](RIMS.md) — Rim sizing against meridian and rectangular plate controls.
 
 ## Largest models and sensitivity to the mesh
 

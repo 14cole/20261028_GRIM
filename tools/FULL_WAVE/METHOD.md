@@ -1455,7 +1455,7 @@ of these trials used 0.16 wavelengths in the bulk and at most
 to a training case. Even the two control meshes disagreed by
 1.358 dB at the worst point.
 
-The optional `fin_refine` test looks inward from the centroids
+The `fin_refine` test looks inward from the centroids
 of air-facing closed panels for an opposing face at most 1.4
 target lengths away. Apply the same angular filter as for a gap
 and require the dot product of the two outward normals to be
@@ -1475,3 +1475,18 @@ search was needed at 4 GHz to select the same face area fraction
 as at 3 GHz. Four weak samples still missed by over 3 dB even
 with a peak interior field below 0.081. These are comparisons to
 a finer mesh of the same input, with the same modeling assumptions.
+
+Use the rule automatically for standard bare PEC on the general
+triangular path when all three mesh sizes are automatic. A request
+for verification preserves the first inward search radius for the
+second grid. Otherwise a change in bulk spacing could remove the
+extra resolution next to a wall on the finer grid. The general rule
+does not apply to the special rotational mesh.
+
+[Independent meridian and rectangular plate tests](results/RIMS.md)
+show why this is a heuristic. On the held-out spool and skirt, the
+largest in-band change against GHOST decreased. On the channel the
+error rose from 0.454 to 0.510 dB. The largest change on the
+development fin was 0.709 dB above the floor, 2.476 dB below it.
+The automatic rotational mesh missed two weak samples by over 3 dB.
+The continuous and faceted shapes are slightly different.

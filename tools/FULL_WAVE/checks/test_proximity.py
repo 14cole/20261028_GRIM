@@ -57,6 +57,32 @@ class Proximity(unittest.TestCase):
         self.assertEqual(run(fin_refine=True,spacing=.175)['target_m'],former['target_m'])
         self.assertNotIn('fin_refinement',former)
 
+    def test_automatic_rims_and_verification(self):
+        t = bodies.box([-.12,-.08,-.001],[.12,.08,.001])
+        def plan(**options):
+            return solve(t,[1.],[0.],progress=None,plan=True,options=options)
+        first,finer = plan(verify=True)
+        self.assertTrue(first['fin_refinement']['automatic'])
+        self.assertIn('fin_refinement',finer)
+        self.assertEqual(first['target_m'],finer['fin_refinement']['scan_m'])
+        self.assertAlmostEqual(.42*finer['target_m'],finer['fin_refinement']['target_m'])
+        self.assertLess(finer['target_m'],first['target_m'])
+        self.assertEqual(first['dof'],plan(fin_refine=True)[0]['dof'])
+        for override in (dict(quality='survey'),dict(fin_refine=False),
+                         dict(spacing=.175),dict(grading=.65)):
+            self.assertNotIn('fin_refinement',plan(**override)[0])
+        with self.assertRaisesRegex(ValueError,'fin_refine'):
+            plan(fin_refine=1)
+
+    def test_verification_keeps_inward_test_radius(self):
+        # At 1 GHz 56 mm lies between the coarse and fine search ranges.
+        t = bodies.box([-.12,-.08,-.028],[.12,.08,.028])
+        coarse,fine = solve(t,[1.],[0.],progress=None,plan=True,options={
+            'minimum':40,'spacing':.16,'verify':True,'fin_refine':True})
+        self.assertLess(fine['target_m']*1.4,.056)
+        self.assertGreater(coarse['target_m']*1.4,.056)
+        self.assertEqual(coarse['fin_refinement']['lines'],fine['fin_refinement']['lines'])
+
     def test_clearance_and_rims(self):
         t = bodies.box([-.07,-.04,-.002],[.07,.04,0.])
         b = np.vstack([t,t+[0.,0.,.003]])

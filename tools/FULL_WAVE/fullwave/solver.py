@@ -62,7 +62,7 @@ class Options:
     volume_extrapolate: bool | None = None
     pack_scratch: bool = False
     smooth_rings: bool = False
-    fin_refine: bool = False
+    fin_refine: bool | None = None
     power_check: str | None = None
 
     def settings(self):
@@ -85,8 +85,8 @@ class Options:
                              "a compressed algorithm, auto or mixed precision and rank_tolerance >= 1e-5")
         if type(self.gap_refine) is not bool:
             raise ValueError("gap_refine must be true or false")
-        if type(self.fin_refine) is not bool:
-            raise ValueError("fin_refine must be true or false")
+        if self.fin_refine is not None and type(self.fin_refine) is not bool:
+            raise ValueError("fin_refine must be true, false or null")
         if self.power_check not in (None,'lossless','passive'):
             raise ValueError("Use power_check=passive or lossless, or leave it unset")
         if self.power_check and self.frequency_tolerance is not None:
@@ -335,7 +335,7 @@ def _exterior_sign(scene,mesh):
 
 
 def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None,angular_grid=None,
-               requested=None):
+               requested=None,rim_scan=None):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     spacing, grading, minimum = options.settings()
@@ -380,11 +380,17 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         h *= .74
         profile,rings = circular_resolution(scene.profile,h,k*ratio,options.smooth_rings,options.quality)
         scene = replace(scene,profile=profile)
-    elif options.fin_refine:
+    elif options.fin_refine or (
+            options.fin_refine is None and scene.kind=='pec' and options.quality=='standard' and
+            options.minimum is None and options.spacing is None and options.grading is None):
         from .proximity import thin_rims
         bulk = h if options.spacing is not None else min(h,2*np.pi*.16/(k*ratio))
-        rims,fin = thin_rims(scene.mesh,_exterior_sign(scene,scene.mesh),bulk,cancel)
+        # On verification the crease set must not get smaller just because
+        # a thinner layer than the body has become resolvable in the bulk.
+        rim_scan = max(bulk,rim_scan or 0.)
+        rims,fin = thin_rims(scene.mesh,_exterior_sign(scene,scene.mesh),rim_scan,cancel)
         if rims is not None:
+            fin.update(automatic=options.fin_refine is None,target_m=.42*bulk,scan_m=rim_scan)
             h = bulk
     if scene.mesh.size*k<1.e-3:
         raise ValueError("The electrical size is too small for stable unscaled surface currents")
@@ -392,7 +398,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if guess>450000:
         raise ValueError(f"About {guess:,} currents would exceed the surface mesh limit. Check units and frequency")
     sym = scene.symmetry
-    key = h,grading,options.fit,cyclic,options.gap_refine,options.quality,scene.profile.count if cyclic else 0
+    key = (h,grading,options.fit,cyclic,options.gap_refine,options.quality,
+           scene.profile.count if cyclic else 0,rim_scan if fin is not None else None)
     reused = mesh_cache is not None and key in mesh_cache
     clearance = None
     if progress:
@@ -487,7 +494,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 # Replan without any symmetry on the usual unstructured mesh.
                 full = replace(scene,profile=None,symmetry=Symmetry(np.zeros(3)))
                 retry = _preflight(full,ghz,requested if requested is not None else looks,
-                                   options,cancel,progress,mono,mesh_cache,angular_grid,requested)
+                                   options,cancel,progress,mono,mesh_cache,angular_grid,requested,rim_scan)
                 retry.diagnostics['notes'].append(f"{exc}. Replanned without cyclic symmetry")
                 return retry
             cyclic = False
@@ -843,7 +850,7 @@ def _compare(f, other, info):
     return change
 
 
-def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progress,cancel):
+def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progress,cancel,rim_scan=None):
     """Budget each surface attempt before allocating matrix storage."""
     grid = None
     if (choice.angular_interpolation and not (choice.chief_points or choice.verify or
@@ -852,7 +859,7 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
         grid = az,el,local
     failed = None
     while True:
-        p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid,len(r))
+        p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid,len(r),rim_scan)
         info = p.diagnostics
         info['budget_bytes'] = limit
         mem, seconds = info['estimated_bytes'], info['estimated_seconds']
@@ -998,10 +1005,17 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         fields = []
         records = []
         for choice,cache in zip(runs,mesh_caches):
+            rim_scan = None
             if records and 'reactive_minimum' in records[0]:
                 choice = replace(choice,minimum=int(1.6*records[0]['reactive_minimum']))
+            if records and 'fin_refinement' in records[0]:
+                rim_scan = records[0]['target_m']
+                # Preserve the first grid's sizing policy. The second grid has
+                # explicit overrides even when the first used automatic sizes.
+                finer = choice.spacing if opts.spacing is not None else min(.16*.77,choice.spacing)
+                choice = replace(choice,fin_refine=True,spacing=finer)
             value,info,k = _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx_frame,
-                                     _memory_budget(opts),plan,progress,cancel)
+                                     _memory_budget(opts),plan,progress,cancel,rim_scan)
             records.append(info)
             if not plan:
                 if local is not None:
