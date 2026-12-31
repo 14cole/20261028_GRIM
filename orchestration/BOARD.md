@@ -46,7 +46,7 @@ Last updated 2026-12-31 04:52 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-273 | **GHOST 2-D** · Assembly corrects fasteners from GHOST's "Fastener in a flat skin" for the curve of the body, by itself | [`7d840d57`](https://github.com/14cole/20261028_GRIM/commit/7d840d57d42350ac7429409b95c3f63c30fc1a8c) | Changes requested | GHOST 2-D session: on slim noses, looks from the nose are worse than with no correction. A tested patch is ready, see the [review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-273/README.md) |
+| UPD-273 | **GHOST 2-D** · Assembly corrects fasteners from GHOST's "Fastener in a flat skin" for the curve of the body, by itself | [`7d840d57`](https://github.com/14cole/20261028_GRIM/commit/7d840d57d42350ac7429409b95c3f63c30fc1a8c) | In review | orchestrator: test the revision |
 
 ## Skeptical review of `main`
 

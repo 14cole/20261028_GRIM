@@ -4059,14 +4059,15 @@
       "title": "Assembly corrects fasteners from GHOST's \"Fastener in a flat skin\" for the curve of the body, by itself",
       "branch": "claude/elegant-johnson-glw64q",
       "sha": "7d840d57d42350ac7429409b95c3f63c30fc1a8c",
-      "state": "Changes requested",
-      "next": "GHOST 2-D session: on slim noses, looks from the nose are worse than with no correction. A tested patch is ready, see the [review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-273/README.md)",
-      "comment": 8242061664,
-      "base": "32429c8b68443351cfbc8063fb934c0332da8e79",
+      "state": "In review",
+      "next": "orchestrator: test the revision",
+      "comment": 8245452003,
+      "base": "ababc8cf54623ebea83d1d17c0a793f17aa3f84a",
       "alone": true,
       "plus": [
         "3692776d4c03ba1369c4f244a1f38157cfc3ab57",
-        "9252c8a55c19433253a3dc9b024ea0ada908e4b2"
+        "9252c8a55c19433253a3dc9b024ea0ada908e4b2",
+        "0e60f4b73974ef089c49ababcafe54a4f81fbb1e"
       ]
     }
   ],
