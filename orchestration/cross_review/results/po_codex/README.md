@@ -1,8 +1,8 @@
 # Codex's review of the PO Solver, with UPD-212 and 216
 
-**Three faults of `main` until the PO Solver's next update, all with bodies of several solids:** [a flare that doesn't begin flush with the tube](#the-flare-an-edge-where-there-is-none), [a steep nose cone with a small gap at the joint](#steep-corners-at-a-joint-half-an-edge-or-none), and [a nose cone or boat tail that goes into the tube](#solids-that-go-into-each-other-no-edge-at-a-corner).
+**Everything these reviews found wrong in GRIM is corrected in `main`, but for [one line](#the-thirteenth-review-r1-to-r10-comment) that is on its way.** The three faults with bodies of several solids, [a flare that doesn't begin flush with the tube](#the-flare-an-edge-where-there-is-none), [a steep nose cone with a small gap at the joint](#steep-corners-at-a-joint-half-an-edge-or-none) and [a nose cone or boat tail that goes into the tube](#solids-that-go-into-each-other-no-edge-at-a-corner), are corrected since [UPD-263](../../../reviews/UPD-263/README.md) and [UPD-265](../../../reviews/UPD-265/README.md).
 
-The reviews: the first one below, [the extended one](#the-extended-investigation-44-also-on-91c53fe8), [the follow-up](#the-follow-up-f1-to-f8-comment), [the fourth](#the-fourth-review-r1-to-r7-comment-on-c7edff98), [the fifth](#the-fifth-review-r1-to-r8-comment-on-c7edff98), [the sixth](#the-sixth-review-r1-to-r10-comment-on-596312f7) and [the seventh](#the-seventh-review-r1-to-r6-comment-on-41aabfea-the-po-solver-now-in-main).
+The reviews: the first one below, [the extended one](#the-extended-investigation-44-also-on-91c53fe8), [the follow-up](#the-follow-up-f1-to-f8-comment), [the fourth](#the-fourth-review-r1-to-r7-comment-on-c7edff98), [the fifth](#the-fifth-review-r1-to-r8-comment-on-c7edff98), [the sixth](#the-sixth-review-r1-to-r10-comment-on-596312f7) [the seventh](#the-seventh-review-r1-to-r6-comment-on-41aabfea-the-po-solver-now-in-main), and further down the eighth to the [thirteenth](#the-thirteenth-review-r1-to-r10-comment).
 
 2026-12-29, on 91c53fe8: Codex's report in three comments on [issue 81](https://github.com/14cole/20261028_GRIM/issues/81): [1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8197472775), [2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8197475200), [3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8197477644).
 The orchestrator session ran the scripts from it on the same version, and measured P2, P4 and P9 with [scripts of its own](scripts/). **No number of the surface or edge part is wrong.** Five small faults are left, sentences for the guide, and a known limit.
@@ -420,10 +420,34 @@ At 10 GHz the three smooth calculations now agree within 0.15 dB and 0.44 degree
 
 At 3 and 5 GHz the picture of the tenth review stands: there several solvers of different kinds agree.
 
+## The thirteenth review, R1 to R10 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8238222751))
+
+**One small defect in GRIM, R6: rounding could decide how many rays start beside the foot of a fin. A line corrects it. The other nine parts are on Codex's own reference at 10 GHz and ask for no change.**
+
+| | Finding | What it means |
+|---|---|---|
+| [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8237955494) | Beside a joint GRIM sends more rays. Where a fin touches a triangle of the tube at that triangle's farthest corner only, two equal distances are compared, and the last digit decides. A rocket with four equal fins, turned by 7 degrees together with the radar, changes by 1.3 dB in one look at 10 GHz, and by 0.2 and 0.4 dB at most at 3 and 5 GHz | Right, and to be corrected: the same body has to give the same. It brings no accuracy; as many looks come within 3 dB as go out |
+| [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8238056537) | A second design of four fins on the same body at 10 GHz: of 396 levels that the reference settles, PO alone misses 3 dB in 126 and "Solve the round body with GHOST" in 108 | As in the reviews before: at 10 GHz the check box helps a little |
+| [R8](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8238134825) | Codex's solver that joins GHOST's round body to a full-wave mesh of the fins: 76 or 112 of these 396 are missed, depending only on the direction of the diagonals in the fins' mesh. One level moves by 16 dB. 375 CPU seconds, 4 GB | At 3 and 5 GHz it was right in every look of three designs; at 10 GHz it isn't ready |
+| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8237806752), [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8237940750) | Finer fins, along the chord and through the thickness, move no level by over 3 dB | The reference is firm there |
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8237988640), [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8237968679), [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8238034565), [R9](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8238107112), [R10](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8238144227) | 28 kHz above 10 GHz the reference with flat facets jumps by up to 15 dB in a weak look of the bare body. Three calculations with a smooth body, two of them with GHOST's round-body operators, agree within about 0.1 dB | A limit of Codex's faceted reference, not of GRIM |
+
+**How much R6 matters.** I turned Codex's drawing A by 7 degrees together with the radar, on `main` `31a7bc50`: the most that one of 432 levels changes is 0.25 dB at 3 GHz, 0.44 dB at 5 GHz and 1.3 dB at 10 GHz (-35.171 to -36.506 dBsm), as Codex found. With [the line](rounding.diff) it is below a billionth of a dB. My own random finned rockets show less of it. [`turned_joints.py`](scripts/turned_joints.py) turns them the same way and compares the levels within 30 dB of the peak:
+
+| Rockets | Most that a level changes in `main` |
+|---|---|
+| 12 with fins as solids of their own, 3, 5 and 10 GHz | 0.39, 0.50 and 0.57 dB. Nearly all of it comes from the rays for shadows, which larger bodies share by a grid along the axes of the mesh |
+| 3 of them, every piece with a ray of its own | 0.17 dB at 3 GHz, 0.04 dB at 10 GHz |
+| 2 as one solid with their fins, every piece with a ray of its own | 0.06 dB at 3 GHz, 0.00003 dB at 10 GHz |
+
+**The line** takes the reach of each piece larger by a billionth, both for the comparison and for the search for triangles nearby, which has the same tie. A play in the comparison alone, my first try, still gave different numbers of rays for some turns. The new test in the patch, `test_a_fin_that_touches_triangles_of_the_skin_at_a_corner`, fails on `main` and passes with it. It goes to the PO Solver session, to be taken along with its next update.
+
+**What is left in the last two rows** comes from halving. GRIM halves large triangles at their longest side, and a right triangle, half of any rectangle, then has two halves with two equally long sides each. Rounding chooses the one that is halved next. I tried a fixed rule for that too: turned rockets then read the same to a billionth of a dB. But the levels are no nearer to those of three times finer rays (0.18 dB off on average either way, seven rockets at 3 GHz), and all bodies would change by some tenths of a dB. Not worth it.
+
 ## Start
 
 `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore scripts/po_same.py CHECKOUT GHZ` (some minutes), `scripts/po_tubes.py CHECKOUT GHZ ELEVATION` (five minutes).
 `scripts/two_fins.py CHECKOUT GHZ ELEVATION [BEVEL_DEG]`, `scripts/smooth_same.py CHECKOUT SEED`, `scripts/two_wings.py CHECKOUT GHZ ELEVATION TWIST`, `scripts/one_or_many.py CHECKOUT [coated]`, `scripts/knots.py CHECKOUT`.
 `strip_ends.py CHECKOUT` needs the folder of [`lib.py`](../fourth_round/scripts/po/lib.py), the checkout and its `tools/GHOST` on `PYTHONPATH`.
-`scripts/joint_search.py CHECKOUT SEED COUNT [strip=FOLDER_OF_R2] [thin]`, `scripts/turned_and_mirrored.py CHECKOUT CODEX_R11 CASE GHZ [finer=K] [bounces=N,…]`, `scripts/sampling.py CHECKOUT CODEX_R11 OUT.npz GHZ CASE…` (background), `scripts/sampling.py show OUT.npz…`.
+`scripts/turned_joints.py CHECKOUT SEED COUNT [GHZ=3,5,10] [own] [CSG=FOLDER] [show]`, `scripts/joint_search.py CHECKOUT SEED COUNT [strip=FOLDER_OF_R2] [thin]`, `scripts/turned_and_mirrored.py CHECKOUT CODEX_R11 CASE GHZ [finer=K] [bounces=N,…]`, `scripts/sampling.py CHECKOUT CODEX_R11 OUT.npz GHZ CASE…` (background), `scripts/sampling.py show OUT.npz…`.
 `scripts/third_side.py CHECKOUT CODEX_R11 OUT.npz GHZ CASE… [moved]` (background; the checkout needs [`third_side.diff`](third_side.diff)) and `scripts/third_side.py show OUT.npz…`. The scripts of the seventh review in [`UPD-261`](../../../reviews/UPD-261/) take a checkout first; the first lines of each say the rest.

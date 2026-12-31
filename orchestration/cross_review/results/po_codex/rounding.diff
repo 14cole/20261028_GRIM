@@ -1,27 +1,33 @@
 diff --git a/GRIM_Backend/po/calculation/mesh_estimate.py b/GRIM_Backend/po/calculation/mesh_estimate.py
-index d256f3ead..dd1c20292 100644
+index d256f3ead..21db2d157 100644
 --- a/GRIM_Backend/po/calculation/mesh_estimate.py
 +++ b/GRIM_Backend/po/calculation/mesh_estimate.py
-@@ -675,8 +675,10 @@ def _split(triangles, owner, longest):
-     done, owners = [triangles[:0]], [owner[:0]]
-     while len(triangles):
-         sides = np.linalg.norm(triangles - triangles[:, [1, 2, 0]], axis=2)
--        side = sides.argmax(axis=1)
--        big = sides.max(axis=1) > longest
-+        most = sides.max(axis=1)
-+        # The first of the longest sides: rounding must not choose between equal ones.
-+        side = (sides >= (1.0 - 1e-9) * most[:, None]).argmax(axis=1)
-+        big = most > (1.0 + 1e-9) * longest
-         done.append(triangles[~big])
-         owners.append(owner[~big])
-         triangles, side, owner = triangles[big], side[big], owner[big]
-@@ -826,7 +828,8 @@ class _Bounces:
-             rises = height.max(axis=1) > 0.25 * radius[piece]
-             piece, face = piece[rises], face[rises]
-             away, _ = TriangleSurface._closest_on_triangles(middle[piece], triangles[face])
--            found[piece[away <= radius[piece] ** 2]] = True
-+            # Often a face touches the piece at its farthest corner only. Rounding must not decide then.
-+            found[piece[away <= (1.0 + 1e-9) * radius[piece] ** 2]] = True
-         return found
+@@ -819,7 +819,8 @@ class _Bounces:
+         from GRIM_Backend.geometry.surface import TriangleSurface
  
-     def _skin(self, face, point, steps):
+         triangles, middle = self.shape.triangles, corners.mean(axis=1)
+-        radius = np.linalg.norm(corners - middle[:, None], axis=2).max(axis=1)
++        # Often a face touches the piece at its farthest corner only. Rounding must not decide then.
++        radius = (1.0 + 1e-9) * np.linalg.norm(corners - middle[:, None], axis=2).max(axis=1)
+         found = np.zeros(len(corners), bool)
+         for piece, face in self.occluder.triangles_near(middle, radius, cancel_check):
+             height = np.einsum("nij,nj->ni", triangles[face] - middle[piece, None], normals[piece])
+diff --git a/GRIM_Backend/tests/test_assembly_mesh.py b/GRIM_Backend/tests/test_assembly_mesh.py
+index 39a3a576c..cb3e0a407 100644
+--- a/GRIM_Backend/tests/test_assembly_mesh.py
++++ b/GRIM_Backend/tests/test_assembly_mesh.py
+@@ -1165,6 +1165,14 @@ class EstimateBounces(unittest.TestCase):
+         self.assertLess(abs(vh), 0.01 * peak)
+         self.assertLess(np.abs(MeshBody(shape, bounces=2).fields(look, [6.0])).max(), 0.01 * peak)
+ 
++    def test_a_fin_that_touches_triangles_of_the_skin_at_a_corner(self):
++        """Where that is the farthest corner of a triangle, rounding must not choose how many rays start there."""
++        tube = round_mesh([(0.0, 0.5), (0.06, 0.3), (0.06, 0.13), (0.06, -0.21), (0.06, -0.5), (0.0, -0.5)], 15)
++        low, tip, top, high = np.array([(0.06, 0, -0.21), (0.12, 0, -0.21), (0.12, 0, 0.08), (0.06, 0, 0.13)])
++        mesh = np.concatenate([tube, [[low, tip, top], [low, top, high]]])
++        found = [len(MeshBody(MeshShape(turned(mesh, degrees)))._bounces.corners) for degrees in range(0, 56, 7)]
++        self.assertEqual(found, [found[0]] * len(found))
++
+     def test_two_fins_with_shallow_bevels(self):
+         """Flat faces reflect as flat ones, also where they meet at 6.8 degrees."""
+         fin = prism(np.array([(0, 0), (0.003, 0.025), (0.003, 0.275), (0, 0.3),

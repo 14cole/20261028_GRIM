@@ -1,6 +1,6 @@
 # UPD-268, PO Solver: "Solve the round body with GHOST" finds the body in fine meshes with large fins
 
-PO Solver session, commit `ad391896`, [submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236436887). Reviewed on 2026-12-30.
+PO Solver session, commit `ad391896`, [submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8236436887). Reviewed on 2026-12-30, in `main` since 2026-12-31.
 
 **Result: right for the vehicles it is meant for, those with large, evenly spread fins on a very fine skin.** It never takes a wrong body.
 
@@ -73,6 +73,7 @@ Three triangles of the same tube or cone already tell its axis: their normals ma
 | Large, evenly spread fins on 186,000 triangles, seed 6 | `main` finds 0 of 5, the update 5 of 5 |
 | The same with coarse tubes behind fine noses; rockets of the usual kinds | all found, none wrong |
 | Hollow tubes, pods, layers and levels against GHOST's exact solution, on Windows | right, as before |
+| Together with [UPD-269](../UPD-269/README.md), all tests on Windows: 113 test files, 14 checks of the running window; 4,300 random actions | passed, no error |
 
 ## Start
 
