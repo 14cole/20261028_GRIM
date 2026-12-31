@@ -86,6 +86,11 @@ def _memory(a):
     return a.nbytes if isinstance(a,np.ndarray) else 0
 
 
+def _release(a):
+    if isinstance(a,Stored):
+        a.release()
+
+
 @dataclass
 class Piece:
     # Q is the identity on a dense strip.
@@ -106,6 +111,10 @@ class Piece:
 
     def full(self):
         return _array(self.v) if self.q is None else _array(self.q)@_array(self.v)
+
+    def discard(self):
+        _release(self.q)
+        _release(self.v)
 
 
 def reduce_piece(a,settings):
@@ -133,7 +142,9 @@ def combine(pieces,settings,*,depth=0):
     if len(pieces)==1:
         p = pieces.pop()
         budget.add(p.bytes-p.ram)
-        return Piece(_array(p.q),_array(p.v))
+        result = Piece(_array(p.q),_array(p.v))
+        p.discard()
+        return result
     m = sum(p.n for p in pieces)
     rows = sum(len(p.v) for p in pieces)
     width = pieces[0].v.shape[1]
@@ -213,6 +224,8 @@ def combine(pieces,settings,*,depth=0):
         row += len(part.v)
     merged = Piece(q,v)
     budget.add(merged.bytes-sum(p.ram for p in pieces))
+    for part in pieces:
+        part.discard()
     pieces.clear()
     return merged
 
@@ -257,6 +270,7 @@ class Node:
         if self.children is None:
             dst[:] = _array(self.diag)
             cfg.budget.add(-_memory(self.diag))
+            _release(self.diag)
             self.diag = None
             return
         k = self.mid-self.lo
@@ -272,6 +286,7 @@ class Node:
                 target[lo:lo+p.n] = p.full()
                 lo += p.n
                 cfg.budget.add(-p.ram)
+                p.discard()
             parts.clear()
 
     def dense(self,cfg):
@@ -279,6 +294,7 @@ class Node:
             cfg.budget.need(self.n**2*cfg.itemsize-_memory(self.diag)+self.n*4)
             a = _array(self.diag)
             cfg.budget.add(-_memory(self.diag))
+            _release(self.diag)
             self.diag = None
         else:
             # The largest expanded off-diagonal block fits a quarter

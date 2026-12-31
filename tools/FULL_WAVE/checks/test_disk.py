@@ -10,6 +10,72 @@ from orchestration.checks.full_wave.bodies import box
 
 
 class OutOfCore(unittest.TestCase):
+    def test_scattered_space(self):
+        from fullwave.disk import Spool
+        rng = np.random.default_rng(913)
+        with TemporaryDirectory() as folder:
+            files = Files(folder)
+            try:
+                a = rng.normal(size=(9,7,5))+1j*rng.normal(size=(9,7,5))
+                spool = Spool(files,a.nbytes)
+                refs = [spool.put(x) for x in a]
+                for p in refs[1::2]:
+                    p.release()
+                with self.assertRaisesRegex(ValueError,'released'):
+                    refs[1].read()
+                with self.assertRaisesRegex(ValueError,'released twice'):
+                    refs[1].release()
+                # This F-ordered matrix cannot fit in a contiguous hole.
+                b = np.asfortranarray(a[1::2].reshape(14,10))
+                new = spool.put(b)
+                self.assertEqual(len(new.spans),4)
+                self.assertEqual(spool.room,0)
+                self.assertEqual(spool.end,a.nbytes)
+                self.assertEqual(spool.reused,b.nbytes)
+                self.assertTrue(new.read().flags.f_contiguous)
+                np.testing.assert_array_equal(new.read(),b)
+                with self.assertRaisesRegex(ValueError,'planned disk'):
+                    spool.put(np.ones((1,1)))
+                for i in range(0,len(refs),2):
+                    np.testing.assert_array_equal(refs[i].read(),a[i])
+                    refs[i].release()
+                new.release()
+                self.assertEqual(spool.holes,[(0,a.nbytes)])
+                self.assertEqual(spool.live,0)
+                whole = a.reshape(21,15)
+                np.testing.assert_array_equal(spool.put(whole).read(),whole)
+            finally:
+                files.close()
+
+    def test_variable_allocations(self):
+        from fullwave.disk import Spool
+        rng = np.random.default_rng(582)
+        with TemporaryDirectory() as folder:
+            files = Files(folder)
+            try:
+                pool = Spool(files,30000)
+                records = []
+                for i in range(500):
+                    n = int(rng.integers(1,100))
+                    if n*32<=pool.room and (not records or rng.random()<.63):
+                        a = rng.normal(size=(n,4))
+                        if i%2:
+                            a = a.T
+                        records.append((pool.put(a),a))
+                    else:
+                        p,data = records.pop(rng.integers(len(records)))
+                        np.testing.assert_array_equal(p.read(),data)
+                        p.release()
+                    self.assertEqual(pool.live,sum(v.nbytes for _,v in records))
+                    self.assertEqual(pool.live+sum(b-a for a,b in pool.holes),pool.end)
+                    self.assertLessEqual(pool.end,pool.limit)
+                for p,data in records:
+                    np.testing.assert_array_equal(p.read(),data)
+                    p.release()
+                self.assertEqual(pool.live,0)
+            finally:
+                files.close()
+
     def test_wave_store(self):
         from fullwave.disk import Spool,WaveStore
         with TemporaryDirectory() as folder:
@@ -43,6 +109,9 @@ class OutOfCore(unittest.TestCase):
             self.assertGreater(info['wave_cache']['hits'],0)
             self.assertEqual(info['wave_cache']['bytes'],info['wave_allowance'])
             self.assertLessEqual(info['piece_bytes']+info['wave_cache']['bytes'],info['disk'])
+            self.assertEqual(info['scratch_io']['live_bytes'],0)
+            self.assertGreater(info['scratch_io']['reused_bytes'],0)
+            self.assertLessEqual(info['scratch_io']['peak_bytes'],info['disk'])
             self.assertEqual(list(Path(folder).iterdir()),[])
 
     def test_pivoting(self):

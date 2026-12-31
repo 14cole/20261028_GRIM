@@ -28,6 +28,7 @@ class Stats:
     angular: dict | None = None
     axial: dict | None = None
     wave_cache: dict | None = None
+    scratch_io: dict | None = None
     hierarchy: object = None
     hierarchy_bytes: int = 0
     piece_bytes: int = 0
@@ -408,12 +409,14 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
             from .hierarchy import assemble_stream
         matrices = assemble_stream(operator,blocks,threads,cancel,stats,hierarchy,files)
     chunk = looks if wave_batch is None or hierarchy is None else hierarchy['chunk']
+    wave_cache = None
+    spool = matrices[0].cfg.spool if hierarchy is not None else None
     if wave_batch is not None and chunk>=looks:
         b,w = wave_batch(slice(None))
     elif (wave_batch is not None and files and len(blocks)>1 and hierarchy is not None
           and hierarchy.get('cache_waves') is not False):
         from .disk import WaveStore
-        wave_batch = WaveStore(matrices[0].cfg.spool,wave_batch,stats)
+        wave_batch = wave_cache = WaveStore(spool,wave_batch,stats)
     identity = len(blocks)==1 and len(blocks[0].rows)==operator.size
     # Free smaller sectors before creating the largest factor.
     sequence = sorted(range(len(blocks)),key=lambda i:len(blocks[i].rows))
@@ -452,6 +455,12 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         if isinstance(z,Matrix):
             z.fp.close()
         del z
+    if wave_cache is not None:
+        wave_cache.release()
+    if spool is not None:
+        stats.scratch_io = spool.report()
+        if spool.live:
+            raise ValueError("Incomplete release of temporary matrix blocks")
     if constraints is not None:
         constraints.apply(result,mono)
     result *= -1j*operator.k0/(4*np.pi)

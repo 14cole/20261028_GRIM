@@ -1,6 +1,7 @@
 """Bounded-memory storage for dense sectors and their left-looking factors."""
 from __future__ import annotations
 
+from bisect import bisect_left
 import tempfile
 import numpy as np
 
@@ -154,48 +155,119 @@ class Factors:
 
 
 class Stored:
-    """Reference to a single packed descriptor or basis in a sequential spool."""
+    """Reference to one array, possibly in several nonadjacent extents."""
     def __init__(self,spool,a):
+        if a.ndim!=2 or a.dtype.hasobject:
+            raise ValueError("Scratch storage requires a numeric matrix")
         self.spool = spool
         self.shape = a.shape
         self.dtype = a.dtype
         self.nbytes = a.nbytes
-        self.offset = spool.end
         self.transpose = a.flags.f_contiguous
-        if self.offset+a.nbytes>spool.limit:
-            raise ValueError("Compressed temporary data exceeded the planned disk space. "
-                             "Use more memory or reduce resolution")
-        spool.fp.seek(self.offset)
-        _write(spool.fp,a.T if self.transpose else a,spool.cancel)
-        spool.end += a.nbytes
+        self.spans = spool.allocate(a.nbytes)
+        if a.nbytes:
+            source = np.ascontiguousarray(a.T if self.transpose else a)
+            self._transfer(source,_write)
+        spool.written += a.nbytes
 
     def __len__(self):
         return self.shape[0]
 
     def read(self):
+        if self.spans is None:
+            raise ValueError("Attempt to read released scratch storage")
         shape = self.shape[::-1] if self.transpose else self.shape
         a = np.empty(shape,self.dtype)
-        self.spool.fp.seek(self.offset)
-        _read(self.spool.fp,a,self.spool.cancel)
+        if self.nbytes:
+            self._transfer(a,_read)
+        self.spool.loaded += self.nbytes
         return a.T if self.transpose else a
+
+    def _transfer(self,a,action):
+        view = memoryview(a).cast('B')
+        cursor = 0
+        for offset,length in self.spans:
+            self.spool.fp.seek(offset)
+            action(self.spool.fp,view[cursor:cursor+length],self.spool.cancel)
+            cursor += length
+        if cursor!=self.nbytes:
+            raise ValueError("Incomplete scratch extent list")
+
+    def release(self):
+        """Release only after the last read. Never use finalizers to free space."""
+        if self.spans is None:
+            raise ValueError("Scratch storage was released twice")
+        for offset,length in self.spans:
+            self.spool.free(offset,length)
+        self.spans = None
 
 
 class Spool:
-    """One file for all packed leaves, so large trees do not exhaust file handles."""
+    """One bounded work file. Reuse consumed strips before extending it.
+
+    All operations are serialized on the assembling thread. Free intervals
+    are kept sorted and coalesced. Splitting a request across holes makes
+    the space limit independent of fragmentation and symmetry-sector order.
+    """
     def __init__(self,files,limit):
         self.fp = files.new()
         self.cancel = files.cancel
         self.end = 0
         self.limit = limit
+        self.holes = []
+        self.live = self.loaded = self.written = self.reused = 0
+
+    @property
+    def room(self):
+        return self.limit-self.live
+
+    def allocate(self,size):
+        if size<0 or size>self.room:
+            raise ValueError("Compressed temporary data exceeded the planned disk space. "
+                             "Use more memory or reduce resolution")
+        remaining = size
+        spans = []
+        while remaining and self.holes:
+            offset,end = self.holes.pop()
+            take = min(remaining,end-offset)
+            if take<end-offset:
+                self.holes.append((offset,end-take))
+            spans.append((end-take,take))
+            remaining -= take
+        self.reused += size-remaining
+        if remaining:
+            spans.append((self.end,remaining))
+            self.end += remaining
+        self.live += size
+        return spans
+
+    def free(self,offset,length):
+        start,stop = offset,offset+length
+        j = bisect_left(self.holes,(offset,))
+        if (length<=0 or offset<0 or stop>self.end or
+                (j and self.holes[j-1][1]>start) or
+                (j<len(self.holes) and self.holes[j][0]<stop)):
+            raise ValueError("Overlapping or invalid free scratch interval")
+        if j<len(self.holes) and self.holes[j][0]==stop:
+            stop = self.holes.pop(j)[1]
+        if j and self.holes[j-1][1]==start:
+            j -= 1
+            start = self.holes.pop(j)[0]
+        self.holes.insert(j,(start,stop))
+        self.live -= length
+
+    def report(self):
+        return dict(peak_bytes=self.end,written_bytes=self.written,read_bytes=self.loaded,
+                    reused_bytes=self.reused,live_bytes=self.live)
 
     def put(self,a):
         return None if a is None else Stored(self,a)
 
 
 class WaveStore:
-    """Use unused space after assembly for incident and receive arrays.
+    """Cache incident and receive arrays in free space.
 
-    Entries live after the last matrix strip. Entries that would exceed
+    Consumed matrix strips can be reused. Entries that would exceed
     the cap are evaluated directly. Reciprocity often makes the receive
     array identical to the illumination for monostatic reactions.
     """
@@ -219,9 +291,16 @@ class WaveStore:
         b,w = self.source(sl)
         report['computed'] += 1
         size = b.nbytes+(w.nbytes if b is not w else 0)
-        if size<=self.spool.limit-self.spool.end:
+        if size<=self.spool.room:
             start = perf_counter()
             self.index[key] = self.spool.put(b),self.spool.put(None if b is w else w)
             report['bytes'] += size
             self.stats.record('wave_write',start)
         return b,w
+
+    def release(self):
+        for p,q in self.index.values():
+            p.release()
+            if q is not None:
+                q.release()
+        self.index.clear()

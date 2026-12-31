@@ -1356,3 +1356,19 @@ pairs. Retain the experimental and junction warnings. Use the surface
 method for piecewise homogeneous materials. Next work on memory
 consumption of the largest reciprocal factors while the 10 GHz
 comparison runs.
+
+## Reuse of consumed disk sections
+
+The original 10 GHz profile retained 18.04 GB of packed leaves
+until the end of the run. Release each temporary strip only when
+its diagonal or combined off-diagonal block has been recovered.
+Use sorted free intervals and split a request across several holes
+when necessary. Report peak file length, reads, writes, reused
+bytes and remaining live bytes under hierarchy.scratch_io. The
+default wave cache can use this space, preserving the hard cap.
+The new solver checks that no live arrays remain before success.
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest
+checks.test_disk checks.test_hierarchy checks.test_symmetric passed
+20 tests, including fragmented C- and F-order transfers, cancellation
+and a disk-versus-RAM field check. Next allow completed subfactors
+to use that space when their resident footprint exceeds the budget.

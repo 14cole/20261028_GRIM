@@ -599,6 +599,8 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
                        dense_strips=guard.dense,max_remainder=guard.remainder)
         if stats.wave_cache:
             summary['wave_cache'] = stats.wave_cache
+        if stats.scratch_io:
+            summary['scratch_io'] = stats.scratch_io
         p.diagnostics['residual_type'] = 'independent signed row projection'
         if stats.axial is not None:
             summary.update(axial=stats.axial)
