@@ -119,6 +119,14 @@ Codex checked step 2 for itself, on Linux without the tab: a ball against its ex
 
 It proposes the disk at 1.45 GHz as a test for later changes to the triangles.
 
+It also checked the window and the compiled parts of both steps ([D1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8254230160), [D3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8254139801)):
+
+| What it found | My check |
+| --- | --- |
+| Eight runs in the window on Linux: the progress never goes back, **Cancel** lets the next run start 0.15 s later, and **Show in Plotting** and Assembly take the result. The memory told was more than the run took each time | The same on Windows and Linux |
+| With a vehicle the time and memory of a full-wave run appear 6 to 7 s later than they could: the tab tries four ways of PO first | Right by the code. **Solve** doesn't have to wait for them, it can be pressed at once |
+| The libraries for Windows and Linux work on processors without AVX2, 18 of 18 runs on emulated ones, and built again from their source they are the same bytes | The same bytes, and the same fields without AVX2 |
+
 ## Time and memory
 
 The example rocket in the tab at 1.5 GHz with 360 looks, on a Windows runner with four processor cores and 16 GB:
@@ -138,7 +146,7 @@ At 5 GHz the tab says that the coated rocket needs about 30 GB, that 15 GB are f
 - Coatings that absorb next to nothing and have a negative or a large positive reactance, such as 5-150j or 5+400j ohm: one look of ten or more is over 3 dB off, on single bodies up to four of ten. It is a matter of the size of the triangles: on the disk 36 mm thick with 5+400j ohm 64% of the HH looks were within 3 dB, with half the side 99%. The guide names the negative ones only. The tab gives no warning, as the owner wanted.
 - Coated thin plates with a bare rim, as above.
 
-For the next update of the tab, whenever there is one: the guide could name coatings with next to no loss and a large positive reactance as well, and with **Full wave** the message for a material file that doesn't cover the frequency still says "The estimate needs ... GHz."
+For the next update of the tab, whenever there is one: the guide could name coatings with next to no loss and a large positive reactance as well, and with **Full wave** the message for a material file that doesn't cover the frequency still says "The estimate needs ... GHz." And with **Full wave** checked, the tab could try full wave before PO, so that its time and memory show sooner.
 
 ## Scripts
 
