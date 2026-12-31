@@ -138,10 +138,11 @@ def read_surface_blocks(path):
 
 
 def axis(values, name):
-    a = np.atleast_1d(np.asarray(values, float))
-    if a.ndim != 1 or not len(a) or not np.isfinite(a).all():
+    a = np.atleast_1d(np.asarray(values))
+    if (a.ndim!=1 or not len(a) or a.dtype.kind not in 'iuf' or not np.isfinite(a).all()
+            or isinstance(values,(list,tuple)) and any(isinstance(x,(bool,np.bool_)) for x in values)):
         raise ValueError(f"{name} must be a nonempty list of finite numbers")
-    return a
+    return np.asarray(a,float)
 
 
 def frame(azimuth, elevation):

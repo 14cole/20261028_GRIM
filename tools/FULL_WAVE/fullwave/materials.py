@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass
+from numbers import Real
 from pathlib import Path
 import re
 
@@ -28,9 +29,10 @@ def _column(label):
 
 def value(v):
     """A scalar or [real, imaginary]."""
-    if isinstance(v, (list, tuple)) and len(v) == 2:
+    if (isinstance(v,(list,tuple,np.ndarray)) and np.shape(v)==(2,) and
+            all(isinstance(a,Real) and not isinstance(a,bool) for a in v)):
         x = complex(float(v[0]), float(v[1]))
-    elif np.isscalar(v) and not isinstance(v, (str, bytes, bool)):
+    elif np.isscalar(v) and not isinstance(v, (str, bytes, bool, np.bool_)):
         x = complex(v)
     else:
         raise ValueError("Use a number or [real, imaginary] for a complex property")
@@ -61,12 +63,26 @@ class Table:
 
     def at(self, ghz):
         x = float(ghz)*1.e9
+        # A decimal endpoint written in MHz can land one representable
+        # value outside the range when converted back from GHz. Require an
+        # exact endpoint match in the public unit. Do not merge close rows.
+        if x<self.hz[0] and float(ghz)==self.hz[0]/1.e9:
+            x = self.hz[0]
+        if x>self.hz[-1] and float(ghz)==self.hz[-1]/1.e9:
+            x = self.hz[-1]
         if not self.hz[0] <= x <= self.hz[-1]:
             raise ValueError(f"{ghz:g} GHz outside material table. Extrapolation is disabled")
         return tuple(complex(np.interp(x, self.hz, a)) for a in self.data)
 
 
 def read_table(path):
+    try:
+        return _read_table(path)
+    except csv.Error as exc:
+        raise ValueError(f"Malformed material CSV in {Path(path).name}. {exc}") from exc
+
+
+def _read_table(path):
     with Path(path).open(encoding="utf-8-sig", newline="") as f:
         lines = (line for line in f if line.strip() and not line.lstrip().startswith('#'))
         reader = csv.reader(lines, strict=True)

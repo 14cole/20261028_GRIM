@@ -21,6 +21,8 @@ def grid(value):
     if isinstance(value, dict):
         if set(value) != {'start', 'stop', 'count'} or type(value['count']) is not int or not 1<=value['count']<=10_000_000:
             raise ValueError("Use start, stop and a positive integer count for an axis")
+        if any(type(value[name]) not in (float,int) for name in ('start','stop')):
+            raise ValueError("Use real numbers for the start and stop of an axis")
         return np.linspace(float(value['start']), float(value['stop']), value['count'])
     return value
 
@@ -42,6 +44,10 @@ def main(argv=None):
         job = json.loads(args.job.read_text(encoding='utf-8-sig'), object_pairs_hook=_object)
         if not isinstance(job, dict):
             raise ValueError("Job must be a JSON object")
+        extra = set(job)-{'mesh','units','frequencies','azimuths','elevations','transmitter',
+                          'materials','blocks','options','output'}
+        if extra:
+            raise ValueError(f"Unknown job key {min(extra)!r}")
         for key in ['mesh', 'frequencies', 'azimuths', 'units']:
             if key not in job:
                 raise ValueError(f"Missing required key {key!r}")

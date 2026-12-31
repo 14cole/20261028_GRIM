@@ -108,6 +108,9 @@ scratch paths.
 
 * Units are `m`, `mm`, `cm`, `in` or `ft`. Coordinates of the phase
   origin are unchanged by unit conversion. The CLI requires units.
+* Use JSON numbers for coordinates, angles, frequencies, material values
+  and numeric options. Use `true` or `false` without quotes for switches.
+  Duplicate keys, unknown job keys and fractional block indices are refused.
 * Frequencies are positive GHz. Angles are degrees. Supply lists or the
   inclusive linear grid shown above. Default elevation is zero. The
   Cartesian product is illuminated monostatically. Set

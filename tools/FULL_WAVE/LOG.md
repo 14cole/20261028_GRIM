@@ -2517,3 +2517,17 @@ the separate mandatory direct fallback for numerical alerts. The
 24 Linux API, frequency, cuts and power tests passed. Windows passed
 4f7cb36. The next four-thread test repeats eight full sector
 factorizations in three orders. Also challenge invalid job inputs.
+
+## Mesh labels and job types
+
+The Python tuple path used to truncate floating point block labels,
+which could assign a different boundary law to a face. Require one
+integer index per triangle, finite real coordinates and axes, and
+distinct string names before any solver or air shortcut. Validate
+switches even when a particular path does not use them. Check CSV
+syntax errors and a 1,001 MHz lower endpoint requested as 1.001 GHz.
+Only accept a rounded out-of-range value if the endpoint matches
+exactly in the public unit. The next smaller value is still refused.
+All seven tests in checks.test_input and checks.test_materials passed,
+including preservation of existing output on job rejection. Full
+regression tests and the sector trials remain in progress.

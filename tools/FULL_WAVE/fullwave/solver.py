@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 import math
+from numbers import Real
 import os
 from pathlib import Path
 import sys
@@ -72,6 +73,34 @@ class Options:
     power_check: str | None = None
 
     def settings(self):
+        # Strings such as "false" are truthy in Python. Catch type mistakes
+        # here, before a flag can change the geometry or the solution method.
+        for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
+                     'verify','strict','pack_scratch','smooth_rings'):
+            if type(getattr(self,name)) is not bool:
+                raise ValueError(f"{name} must be true or false")
+        for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine'):
+            value = getattr(self,name)
+            if value is not None and type(value) is not bool:
+                raise ValueError(f"{name} must be true, false or null")
+        for name in ('quality','algorithm','precision'):
+            if not isinstance(getattr(self,name),str):
+                raise ValueError(f"{name} must be a string")
+        for name in ('threads','leaf_size','interior_points','chief_points','minimum','volume_cells'):
+            value = getattr(self,name)
+            if value is None and name in ('minimum','volume_cells'):
+                continue
+            if type(value) is not int:
+                raise ValueError(f"{name} must be an integer")
+        for name in ('memory_gb','miter_limit','share','rank_tolerance','scratch_gb',
+                     'spacing','grading','frequency_tolerance','near_tolerance','weld_m'):
+            value = getattr(self,name)
+            if value is None and name not in ('memory_gb','miter_limit','share','rank_tolerance'):
+                continue
+            if isinstance(value,bool) or not isinstance(value,Real) or not math.isfinite(value):
+                raise ValueError(f"{name} must be a finite real number")
+        if self.scratch_dir is not None and not isinstance(self.scratch_dir,(str,os.PathLike)):
+            raise ValueError("scratch_dir must be a path")
         if self.algorithm not in ('auto','dense','hierarchical','axial','symmetric','cyclic'):
             raise ValueError("Algorithm must be auto, dense, hierarchical, axial, symmetric or cyclic")
         if self.algorithm=='cyclic' and (not self.symmetry or self.scratch_dir or self.precision=='mixed'):
@@ -80,22 +109,16 @@ class Options:
                 self.algorithm not in ('hierarchical','axial','symmetric') or
                 not .001<=self.scratch_gb<1.e6):
             raise ValueError("A scratch cap in GB requires a compressed algorithm and scratch_dir")
-        if self.cache_waves is not None and type(self.cache_waves) is not bool:
-            raise ValueError("cache_waves must be true, false or null")
-        if type(self.pack_scratch) is not bool or self.pack_scratch and (
+        if self.pack_scratch and (
                 self.algorithm not in ('hierarchical','axial','symmetric') or
                 self.scratch_dir is None or self.precision=='double' or self.rank_tolerance<1.e-5):
-            raise ValueError("pack_scratch must be true or false. Enabling it requires scratch_dir, "
+            raise ValueError("pack_scratch requires scratch_dir, "
                              "a compressed algorithm, auto or mixed precision and rank_tolerance >= 1e-5")
-        if type(self.gap_refine) is not bool:
-            raise ValueError("gap_refine must be true or false")
-        if self.fin_refine is not None and type(self.fin_refine) is not bool:
-            raise ValueError("fin_refine must be true, false or null")
         if self.power_check not in (None,'lossless','passive'):
             raise ValueError("Use power_check=passive or lossless, or leave it unset")
         if self.power_check and self.frequency_tolerance is not None:
             raise ValueError("Power checks require currents at every frequency. Omit frequency_tolerance")
-        if type(self.smooth_rings) is not bool or self.smooth_rings and (
+        if self.smooth_rings and (
                 self.algorithm not in ('auto','cyclic') or not self.symmetry or
                 self.scratch_dir is not None or self.precision=='mixed' or self.volume_cells is not None):
             raise ValueError("smooth_rings requires cyclic or automatic surface symmetry, in memory, "
@@ -107,11 +130,9 @@ class Options:
                 raise ValueError("Choose a relative frequency tolerance from 1e-7 to 0.02")
             if self.strict or self.verify or self.share==0. or self.volume_cells is not None:
                 raise ValueError("Frequency interpolation needs combined-field PEC without verify or strict")
-        if self.band_mesh is not None and type(self.band_mesh) is not bool:
-            raise ValueError("band_mesh must be true, false or null")
         if not 1.e-8<=self.rank_tolerance<=1.e-4:
             raise ValueError("Relative rank tolerance must be between 1e-8 and 1e-4")
-        if type(self.leaf_size) is not int or not 128<=self.leaf_size<=4096:
+        if not 128<=self.leaf_size<=4096:
             raise ValueError("Use an integer hierarchical leaf size from 128 to 4096")
         if self.precision not in ('double','mixed','auto'):
             raise ValueError("Choose precision auto, double or mixed")
@@ -122,11 +143,11 @@ class Options:
                                      zip(defaults, (self.spacing, self.grading, self.minimum))]
         if not (.01<=spacing<=.24 and .15<=grading<=1. and 20<=minimum<=300000):
             raise ValueError("Check spacing in wavelengths, edge grading and minimum mesh size")
-        if not (.05<=self.memory_gb<=1024 and 1<=self.threads<=64 and isinstance(self.threads, int)):
+        if not (.05<=self.memory_gb<=1024 and 1<=self.threads<=64):
             raise ValueError("Check numeric memory budget in GB and integer thread count")
-        if type(self.interior_points) is not int or not 0<=self.interior_points<=64:
+        if not 0<=self.interior_points<=64:
             raise ValueError("Use 0 to 64 interior check points")
-        if type(self.chief_points) is not int or not 0<=self.chief_points<=32:
+        if not 0<=self.chief_points<=32:
             raise ValueError("Use 0 to 32 CHIEF points")
         if self.chief_points and (not self.interior_points or self.algorithm!='symmetric'):
             raise ValueError("CHIEF needs algorithm=symmetric and separate interior check points")
@@ -174,17 +195,27 @@ def _input(mesh, units):
         t, b, names = read_surface_blocks(mesh)
     elif isinstance(mesh, tuple) and len(mesh)==3 and np.ndim(mesh[0])==3:
         t, b, names = mesh
-        t, b, names = np.asarray(t, float), np.asarray(b, int), tuple(names)
+        if isinstance(names,(str,bytes)):
+            raise ValueError("Supply a sequence of surface block names")
+        t, b, names = np.asarray(t), np.asarray(b), tuple(names)
     else:
-        t = np.asarray(mesh, float)
+        t = np.asarray(mesh)
         if t.ndim!=3:
             raise ValueError("Pass a surface file or an array of triangles")
         b, names = np.zeros(len(t), int), ('',)
-    if not len(names) or not len(b) or b.min()<0 or b.max()>=len(names) or len(set(names))!=len(names):
+    if t.ndim!=3 or t.shape[1:]!=(3,3) or not len(t) or t.dtype.kind not in 'iuf':
+        raise ValueError("Expected a nonempty real array of triangles with shape (N,3,3)")
+    if b.shape!=(len(t),) or b.dtype.kind not in 'iu':
+        raise ValueError("Supply one integer surface block index per triangle")
+    if (not names or not all(isinstance(n,str) for n in names) or len(set(names))!=len(names)
+            or b.min()<0 or b.max()>=len(names)):
         raise ValueError("Invalid surface block names or indices")
     if units not in SCALES:
         raise ValueError("Mesh units must be m, mm, cm, in or ft")
-    return t*SCALES[units], b, names
+    t = np.asarray(t,float)*SCALES[units]
+    if not np.isfinite(t).all():
+        raise ValueError("Surface coordinates must be finite")
+    return t, np.asarray(b,int), names
 
 
 def _symmetries(mesh,kind,options,cancel):
@@ -916,6 +947,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     A true cancellation callback raises InterruptedError. plan=True returns
     diagnostics without allocating a dense system.
     """
+    if options is not None and not isinstance(options,(dict,Options)):
+        raise ValueError("Use an Options object or a dictionary for options")
     opts = Options(**options) if isinstance(options, dict) else (options or Options())
     opts.settings()
     if opts.scratch_dir is not None:
@@ -936,6 +969,14 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     from .volume import solve_volume, variable
     if materials is not None and not isinstance(materials, dict):
         raise ValueError("Materials must be a dictionary of named media")
+    if materials and any(not isinstance(n,str) or not n for n in materials):
+        raise ValueError("Use a nonempty string for each material name")
+    if isinstance(blocks,dict):
+        for spec in blocks.values():
+            if not isinstance(spec,dict):
+                raise ValueError("Each block must be a boundary object")
+            if any(k in spec and not isinstance(spec[k],str) for k in ('minus','plus')):
+                raise ValueError("Use material names for the minus and plus sides")
     volume = variable(materials or {}) or opts.volume_cells is not None
     extra = opts.volume_extrapolate
     if extra is None:
