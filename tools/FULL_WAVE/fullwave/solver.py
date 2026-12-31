@@ -13,7 +13,7 @@ import numpy as np
 
 from .assembly import Operator, waves
 from . import regions
-from .boundary import surface_system, boundary_values, wave_factor
+from .boundary import surface_system, boundary_values, wave_factor, mixed_surface, orient_skin
 from .direct import Stats, solve_blocks, row_plan, slab_rows
 from .files import Result, axis, frame, read_surface_blocks
 from .materials import C0, SCALES
@@ -250,10 +250,9 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
     sheet = np.array(['sheet' in spec for spec in specs])
     opaque = any('impedance' in spec for spec in specs)
     if sheet.any():
-        if opaque:
-            raise ValueError("Joining a sheet to an opaque impedance face is not supported")
         kind = 'sheet'
-        mesh = prepare_sheets(t, b, sheet, weld=options.weld_m, cancel=cancel)
+        mesh = prepare_sheets(t, b, sheet, weld=options.weld_m, cancel=cancel,join=not opaque)
+        orient_skin(mesh,sheet)
     else:
         kind = 'opaque' if opaque else 'pec'
         mesh = prepare_pec(t, b, weld=options.weld_m, cancel=cancel, join=not opaque)
@@ -320,9 +319,11 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     spacing, grading, minimum = options.settings()
     values = boundary_values(scene, ghz)
     region = scene.kind=='region'
-    if options.chief_points and scene.kind not in ('pec','opaque'):
+    free = np.array(['sheet' in spec for spec in scene.boundaries])
+    attached = scene.kind=='sheet' and np.any(~free[scene.mesh.block])
+    if options.chief_points and scene.kind not in ('pec','opaque') and not attached:
         raise ValueError("CHIEF currently requires a closed PEC or opaque impedance skin")
-    ratio = wave_factor(values, scene.kind in ('sheet','region'))
+    ratio = max(wave_factor(values[free],True),wave_factor(values[~free],False))
     screen = None
     if region:
         used = set(v for pair in regions.sides(scene.boundaries) for v in pair)
@@ -390,10 +391,14 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             mesh_cache.clear()
             mesh_cache[key] = replace(m,faces=m.faces.copy() if region else m.faces,
                                       notes=m.notes.copy()),dev,clearance
+    if attached:
+        orient_skin(m,free)
     def system(sym):
         if region:
             return regions.transmission_system(m, sym, k, regions.sides(scene.boundaries),
                                                scene.materials, options.quality=='fine', cancel, screen)
+        if attached:
+            return mixed_surface(m,sym,k,values,free,options.quality=='fine',cancel)
         return surface_system(m, sym, k, scene.kind, values, options.share, options.quality=='fine')
     from .symmetry import IncompatibleBasis
     try:
@@ -444,10 +449,13 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         alerts.append("Long coating miter at a sharp edge. Check the modeled tip against the physical part")
     if dev*k>.08:
         alerts.append("Sampled geometry error exceeds 0.08 radians. Refine the mesh")
-    if (scene.kind=='pec' and options.share==0 and not options.chief_points) or (scene.kind=='sheet' and
-            any('sheet' not in spec for spec in scene.boundaries)):
+    if not options.chief_points and ((scene.kind=='pec' and options.share==0) or
+                                     (attached and magnetic is None)):
         alerts.append("Pure EFIE on a closed conductor can excite spurious interior resonances")
-    if scene.kind=='opaque' and np.any(abs(values-1)<.03):
+    if attached and magnetic is not None:
+        alerts.append("Sheet and impedance skin share the exterior. Check junction fields and "
+                      "surface resonances against a finer solve")
+    if (scene.kind=='opaque' or attached) and np.any(abs(values[~free]-1)<.03):
         alerts.append("Nearly matched impedance. Small backscatter can be dominated by discretization error")
     if region:
         if screen is not None:

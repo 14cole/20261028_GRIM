@@ -520,11 +520,11 @@ def _prepare_connected(t, block=None, *, weld=None, cancel=None, join=True):
     return m
 
 
-def prepare_sheets(t, block, sheet_labels, *, weld=None, cancel=None):
+def prepare_sheets(t, block, sheet_labels, *, weld=None, cancel=None,join=True):
     """Imprint nonmatching conducting seams. Keep only sheet pieces in air."""
     open_side = sheet_labels[block]
     if not np.all(open_side):
-        body = prepare_pec(t[~open_side], block[~open_side], weld=weld, cancel=cancel)
+        body = prepare_pec(t[~open_side], block[~open_side], weld=weld, cancel=cancel,join=join)
         t = np.concatenate([body.triangles, t[open_side]])
         block = np.r_[body.block, block[open_side]]
     else:

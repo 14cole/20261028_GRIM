@@ -378,6 +378,60 @@ cannot predict a returning rim wave, so large low-loss reactances
 generate a warning. An impedance fit has no internal path length,
 multiple scattering between physical layers or explicit end wall.
 
+For a free sheet and a skin sharing an exterior use one exterior
+wave operator. Conserve J at every branch including the sheet. Use
+the opaque load only on the skin and add z L to the electric block
+on the sheet. M is supported only on finite-impedance skin faces.
+The two skin halves at a junction can carry equal and opposite
+outward M fluxes because this flux measures the tangential E along
+the seam. A zero-ohm branch imposes zero E along the line, so both
+fluxes vanish there. Construct the M links separately from J.
+Deleting the sheet rows of a randomly ordered J basis can lose a
+necessary link. Orient the closed portion separately from the free
+panels, including after remeshing. Refuse isolated patches that
+cannot represent the required currents.
+
+### Independent meridian check
+
+The [ring calculation](results/RINGS.md) in `checks/ring_trace.py`
+revolves straight meridian panels. Write ρ for radius, s for arc
+length, t for the unit generator tangent, u for the azimuthal
+unit vector and ℓ for the panel length. The surface normal is
+t × u. For each harmonic exp(jmφ) expand either surface current
+as A(s)t/ρ + Bu/ℓ, with A linear between the two end fluxes and
+B constant. Set the flux to zero at the axis. Enforce zero sum
+of outward fluxes where panels meet, with the restrictions above.
+The divergence times ρ has coefficient A′ + jmB/ℓ.
+
+Use the negative harmonic for testing. If θ is the source azimuth
+minus the test azimuth, the squared range is the squared meridian
+separation plus 4ρρ′ sin²(θ/2). For that range d define
+
+```text
+Gₘ = ∫ exp(jmθ) exp(−jkd)/(4πd) dθ       over one revolution
+H = −(1+jkd) G / d²                    with G the original kernel
+∫ exp(jmθ) H sin θ dθ = −jm Gₘ/(ρρ′).
+```
+
+The last identity follows by periodic integration by parts. Keep
+H(cos θ − 1) as a product to avoid cancellation. Scale the near
+angular interval with a hyperbolic sine change of variables.
+Use a Duffy map for panel pairs sharing an endpoint and a cubic
+substitution toward the diagonal for a panel with itself. The
+incident expansion uses jᵐ Jₘ(kρ sin α) for polar angle α measured
+from the axis. After solving the modal systems, the monostatic
+copolar amplitude is −jk/2 times the sum of b₋ₘᵀ xₘ over signed
+m. Reflection allows doubling each positive harmonic.
+
+This check shares the surface laws but uses separate integration,
+basis construction and field recovery. On the
+[branching flange](results/FLANGE.md) the largest standard
+copolar difference was 1.0224 dB. The fine result reduced the
+maximum to 0.72484 dB. A test allowing M to cross a perfect seam
+barely changed this cut. It cannot validate the contact model on
+its own. The skew tests in the same report use another assembly
+on matching triangles to isolate algebra and quadrature errors.
+
 ### Regional transmission, films and junctions
 
 For each distinct propagating medium d, let Qd map the global

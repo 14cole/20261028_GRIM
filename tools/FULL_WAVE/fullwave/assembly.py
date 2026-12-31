@@ -28,6 +28,8 @@ def fluxes(mesh):
     weights = np.r_[np.ones(n), -np.ones(n)]
     a = coo_matrix((weights, (np.r_[plus, minus], np.tile(np.arange(n), 2))),
                    shape=(mesh.faces.size, n)).tocsr()
+    if np.any(np.diff(a.indptr[::3])==0):
+        raise ValueError("An isolated triangle cannot carry any current. Refine the open sheet")
     return a, np.repeat(edges, count-1, axis=0)
 
 

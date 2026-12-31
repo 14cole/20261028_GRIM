@@ -175,6 +175,31 @@ An impedance is a model for a local
 field ratio. It cannot generally represent scattering by a resolved
 dielectric shell over a sweep of incidence angles.
 
+### Sheets and opaque skins in the same exterior
+
+Use a block per law. For example, a metal cylinder with a bonded
+flange can use the following pair of blocks in the job.
+
+```json
+{
+  "blocks": {
+    "cylinder": {"minus":"pec","plus":"air","impedance":[70,35]},
+    "flange": {"sheet":[85,15]}
+  }
+}
+```
+
+A free sheet sees air on both sides. Use zero ohms for a perfect
+fin. The mesher imprints intersections and trims the portions
+inside the solid. Contact implies a perfect electrical bond along
+the seam, with no additional lumped resistance. A sheet with a
+resistive law can carry a nonzero electric field along that seam.
+Avoid overlapping opaque solids. Supply their exterior with the
+correct laws already assigned. For a sheet on a dielectric boundary
+instead, specify two distinct media and the sheet on the same block.
+Use `verify` to check refinement and inspect the interior field
+when a closed body is present. See [the flange checks](results/FLANGE.md).
+
 ### Spatial and directional properties
 
 [graded.json](examples/graded.json) uses the experimental volume integral

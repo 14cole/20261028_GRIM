@@ -68,11 +68,17 @@ def fluxes(mesh,pairs,sheet,cancel):
         matrix = coo_matrix((values,(rows,columns)),shape=(mesh.faces.size,n)).tocsr()
         matrix.eliminate_zeros()
         return matrix
-    return mapping(j),mapping(d),mapping(m)
+    current,jump,field = mapping(j),mapping(d),mapping(m)
+    types = np.asarray(kind)[mesh.block]
+    if np.any((types!=0)&(np.diff(jump.indptr[::3])==0)):
+        raise ValueError("A sheet triangle cannot carry a jump current. Refine the conducting patch")
+    if np.any((types==2)&(np.diff(field.indptr[::3])==0)):
+        raise ValueError("A resistive film triangle has no magnetic edge. Refine the conducting patch")
+    return current,jump,field
 
 
 def loading(mesh,sheet,jump,magnetic,cancel):
-    """Symmetric half-weight trace equations. Z and its reciprocal load."""
+    """Two trace loads at a material interface or one free sheet load."""
     value = np.array([z or 0. for z in sheet],complex)[mesh.block]
     ids = np.flatnonzero(value!=0.)
     size = jump.shape[1]
@@ -92,7 +98,8 @@ def loading(mesh,sheet,jump,magnetic,cancel):
         rows = np.repeat(index,3,axis=1).ravel()
         columns = np.tile(index,(1,3)).ravel()
         indices = (3*part[:,None]+np.arange(3)).ravel()
-        for mapping,weight in [(jump,z/2),(magnetic,-.5/z)]:
+        terms = [(jump,z)] if magnetic is None else [(jump,z/2),(magnetic,-.5/z)]
+        for mapping,weight in terms:
             local = mapping[indices]
             m = coo_matrix(((gram*weight[:,None,None]).ravel(),(rows,columns)),
                            shape=(len(indices),)*2).tocsr()

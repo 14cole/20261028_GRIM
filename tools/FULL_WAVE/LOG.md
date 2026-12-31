@@ -1864,3 +1864,26 @@ rims at 0.42 times 0.16 wavelengths. It reached 99.44% within
 on one frequency. Compare at 3 and 4 GHz next. The impedance
 10 GHz test passed an hour while still assembling strips.
 The Fourier controls finished and are being scored separately.
+
+## Coexisting free sheets and opaque skins
+
+Allow bonded open branches on closed impedance bodies. Build
+magnetic links directly on the skin. Stop them at a zero-ohm
+branch, carry them across a finite resistance and add the sheet
+law only on free panels. Check the orientation on the closed
+subset, and reject current-free isolated panels or patches. The
+first eight modules passed 30 tests on one Linux thread
+(checks.test_mixed_surface, test_ring_trace, test_boundary,
+test_chief, test_modal_regions, test_joint_symmetry, test_screens
+and test_regions). The new isolated-panel test plus test_screens
+and test_material_kernel then passed six tests.
+
+Reproduce comparisons with results/RINGS.md and results/FLANGE.md.
+The separate Fourier meridian implementation matched three series
+on spheres with worst 0.017872 dB at 64 chords. The 3-D solver's
+worst change against the tight ring reference on four flanges was
+1.0224 dB at standard, 0.72484 dB at fine. The largest order-nine
+double assembly discrepancy including weak samples was 0.00044817
+dB on skew junctions. GHOST rejected the branched generator so
+retain the resolved-thickness limit separately. Next add graded
+and reciprocal tensor surface laws in the original coordinates.
