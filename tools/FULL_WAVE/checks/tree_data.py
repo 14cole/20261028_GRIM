@@ -185,5 +185,9 @@ if __name__=='__main__':
     p.add_argument('--sector',type=int)
     p.add_argument('--count',type=int,default=128)
     p.add_argument('--threads',type=int,default=4)
+    p.add_argument('--historical',action='store_true',help='Use pre-portability mesh ordering')
     Path('scratch').mkdir(exist_ok=True)
-    build(**vars(p.parse_args()))
+    from .mesh_trace import order
+    args = vars(p.parse_args())
+    with order(not args.pop('historical')):
+        build(**args)

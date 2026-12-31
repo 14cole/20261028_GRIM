@@ -2792,3 +2792,22 @@ Upcoming PRIME comparisons also use the Austin table reader.
 Next finish the fresh Windows and Linux comparisons, the response
 compression replays, and the finer PRIME resin trials. The complete
 higher-band aircraft plans do fit the resource limit.
+
+## Distant columns in subsidiary solves
+
+See [RESPONSE](results/RESPONSE.md). The earlier profile on the
+100 inch assembly rocket identified joins and recompression as
+the largest costs within the factor. Replayed the largest loaded
+4 GHz sector through the factor and the independent unprojected
+check. The tall projection used 1,709 of 6,975 incident columns
+in the successful descendant solves. Median factor plus substitution
+fell from 15.718 to 13.916 s over three orders. The worst residual
+was 1.169e−6. Restricting the operation to one side also helped.
+These results are for one sector, before any full far-field test.
+
+The release controls on Windows passed at c8fe290, Actions run
+53053695487, job 164281880417, including both byte comparisons.
+Sanitized the two recorded field metrics with checks.release_report.
+Next add a bounded opt-in version of the tall projection and check
+it at all angles. Also retest the original join with fewer temporary
+arrays and complete the release report on Linux.
