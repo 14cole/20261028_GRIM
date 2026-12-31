@@ -124,7 +124,7 @@ It also checked the window and the compiled parts of both steps ([D1](https://gi
 | What it found | My check |
 | --- | --- |
 | Eight runs in the window on Linux: the progress never goes back, **Cancel** lets the next run start 0.15 s later, and **Show in Plotting** and Assembly take the result. The memory told was more than the run took each time | The same on Windows and Linux |
-| With a vehicle the time and memory of a full-wave run appear 6 to 7 s later than they could: the tab tries four ways of PO first | Right by the code. **Solve** doesn't have to wait for them, it can be pressed at once |
+| With a vehicle the time and memory of a full-wave run appear 6 to 7 s later than they could: the tab tries four ways of PO first. In a trial that tries full wave first they show after 1.3 to 2.6 s instead of 7.5 to 9.3 s, with the same numbers ([D1.1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8254614509)) | Right by the code. **Solve** doesn't have to wait for them, it can be pressed at once |
 | The libraries for Windows and Linux work on processors without AVX2, 18 of 18 runs on emulated ones, and built again from their source they are the same bytes | The same bytes, and the same fields without AVX2 |
 
 ## Time and memory
