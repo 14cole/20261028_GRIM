@@ -2226,3 +2226,18 @@ In checks.six_report all isolated eight-lane runs beat the paired
 path. Four lanes still won on three smaller comparisons. See
 results/SIX.md and results/DAMPED.md. The matched timings on
 adbd234 are now running with four threads and no competing solver.
+
+## Case selection and round-body audit
+
+Use SUPPORT.md for the coverage, refusal reasons and exceptions by
+shape and material. Run python -m checks.family_report to regenerate
+results/FAMILY.md and check the two saved lists of discrepancies.
+These are archived measurements, with run revisions in the report.
+The six weak FULL_WAVE misses over 3 dB comprise two can and four
+spindle samples. Disk took 36.19 s against 25.55 s externally, with
+lower error. Hardware, memory and all thresholds are in the report.
+
+Keep the isolated finned-body runs separate from the remaining
+experiments. The rim cases will compare the noncyclic mesh with
+independent meridian fields. Then measure column bands through the
+next merge and join. Do not infer the total cost from the first block.

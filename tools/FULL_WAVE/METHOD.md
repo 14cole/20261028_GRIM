@@ -145,6 +145,11 @@ and GHOST. The first sweep included light development activity and the
 first cross-compile on the same host. Use the suite in isolation for
 timing replication.
 
+[The round-body comparison](results/FAMILY.md) covers every supplied
+frequency for both programs. It checks the archived outliers at both
+thresholds. The [support table](SUPPORT.md) links the independent
+controls for other targets and identifies remaining failures.
+
 ## Decisions from the prototypes
 
 See [the complete experiment tables](results/INVESTIGATION.md) and raw

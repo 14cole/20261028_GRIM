@@ -9,8 +9,9 @@ linear polarization channels.
 **Engineering use.** A converged linear solve can still give a wrong
 answer near an edge, a resonance or a null. Check the warnings and
 per-direction changes. Verify a new class of targets against independent
-data. There is no universal per-look accuracy guarantee. See
-[METHOD.md](METHOD.md) for the equations, evidence and failure cases.
+data. There is no universal per-look accuracy guarantee. See the
+[support and refusal table](SUPPORT.md) for a guide by shape and
+material and [METHOD.md](METHOD.md) for the equations and experiments.
 
 ## First run
 
