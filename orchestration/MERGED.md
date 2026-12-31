@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-277 | **PO Solver** · PO Solver: a 0 among the frequencies can no longer end GRIM | [`b443c78a`](https://github.com/14cole/20261028_GRIM/commit/b443c78afab448a8742a3ce1f7929a8145bf46e6) | 2026-12-31 |
 | UPD-276 | **PO Solver** · PO Solver: Full wave's time and memory show sooner, and so does a mesh that is replaced while it is read | [`b11e0766`](https://github.com/14cole/20261028_GRIM/commit/b11e0766ac3a8841a2661a89564b47d86da105a7) | 2026-12-31 |
 | UPD-275 | **PO Solver** · PO Solver: "Full wave" solves coated bodies, too | [`27fbd6c3`](https://github.com/14cole/20261028_GRIM/commit/27fbd6c3fcc7b1edc1bdcc9ba1c10213bbf1dc29) | 2026-12-31 |
 | UPD-274 | **PO Solver** · PO Solver: "Full wave" solves the whole body of bare metal with all its waves | [`6dc9b0ef`](https://github.com/14cole/20261028_GRIM/commit/6dc9b0ef01bca2ac923be2e28d2228c29050eba9) | 2026-12-31 |

@@ -69,4 +69,4 @@ GRIM's windows replace methods that Qt calls, such as `showEvent`, `event` and `
 
 This is on Linux, where 6.11.0, 6.11.2 and 6.11.3 crash with Python 3.11 as well. On Windows 6.11.1 with Python 3.11 was tried ([`override_on_windows.py`](override_on_windows.py)): it crashes, too. So another PySide6 is no remedy; Python 3.12 or later is one. `Setup_GRIM.bat` takes the newest Python on the computer when it makes `.venv`.
 
-The one place in GRIM that is known: the PO Solver tab with **Full wave** checked and 0 among the frequencies, see [UPD-276](../UPD-276/README.md).
+The one place in GRIM that was known, the PO Solver tab with **Full wave** checked and 0 among the frequencies, is corrected in [UPD-277](../UPD-277/README.md). It was found in the review of [UPD-276](../UPD-276/README.md).
