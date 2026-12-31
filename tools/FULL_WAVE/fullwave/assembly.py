@@ -81,6 +81,57 @@ def active_indices(mapping, nt):
     return np.ascontiguousarray(np.flatnonzero(active), np.int32)
 
 
+def _parallel(n, workers, block, stop, cancel):
+    if not n:
+        return
+    check(cancel)
+    workers = max(1,min(int(workers),64,n))
+    if workers==1 and cancel is None and n<=100:
+        block(0,n)
+        return
+    step = math.ceil(n/workers)
+    with ThreadPoolExecutor(workers) as pool:
+        pending = {pool.submit(block, i, min(i+step,n)) for i in range(0,n,step)}
+        try:
+            while pending:
+                done, pending = wait(pending, timeout=.05, return_when=FIRST_COMPLETED)
+                check(cancel)
+                for job in done:
+                    job.result()
+        finally:
+            stop.value = 1
+
+
+def reduce_rows(data, p, threads, cancel, out=None, dest=None):
+    """Apply a signed lift on the right, optionally scattering result rows."""
+    a = np.ascontiguousarray(data,complex)
+    n,width = a.shape
+    m,cols = p.shape
+    if (width!=m or max(n,width,cols)>2**31-1 or np.any(np.diff(p.indptr)>1) or
+            not np.all(np.abs(p.data)==1) or p.format!='csr' or
+            p.indices.min(initial=0)<0 or p.indices.max(initial=0)>=cols):
+        raise ValueError("Expected a signed symmetry projection")
+    if out is None:
+        out = np.empty((n,cols),complex)
+    if (out.dtype!=a.dtype or out.shape[1:]!=(cols,) or not out.flags.c_contiguous or
+            not out.flags.writeable or np.shares_memory(a,out)):
+        raise ValueError("Invalid projection destination")
+    if dest is not None:
+        dest = np.ascontiguousarray(dest, np.int32)
+        pos = np.abs(dest[dest!=0].astype(np.int64))
+        if dest.shape!=(n,) or np.max(pos,initial=0)>len(out) or len(np.unique(pos))!=len(pos):
+            raise ValueError("Invalid projection row index")
+    elif len(out)!=n:
+        raise ValueError("Incorrect output size")
+    lift,stop,lib = _Map(p),I(0),library()
+    target = None if dest is None else dest.ctypes.data
+    def block(i,j):
+        if lib.fw_reduce(i,j,width,a.ctypes.data,target,ct.byref(lift),cols,out.ctypes.data,ct.byref(stop)):
+            raise InterruptedError("Symmetry projection canceled")
+    _parallel(n, threads if n*width>200_000 else 1, block, stop,cancel)
+    return out
+
+
 class Operator:
     """A single homogeneous Green function over a real half-function map."""
     def __init__(self, mesh, mapping, k0, *, share=0., high=False,
@@ -137,23 +188,9 @@ class Operator:
                 raise MemoryError("Panel assembly ran out of memory")
             if status>0:
                 raise InterruptedError("Assembly canceled")
-        workers = max(1, min(int(threads), 64))
         if not len(rows) or not width:
             return result
-        if workers==1 and cancel is None:
-            block(0, len(rows))
-        else:
-            with ThreadPoolExecutor(workers) as pool:
-                step = math.ceil(len(rows)/workers)
-                pending = {pool.submit(block, i, i+step) for i in range(0, len(rows), step)}
-                try:
-                    while pending:
-                        done, pending = wait(pending, timeout=.05, return_when=FIRST_COMPLETED)
-                        check(cancel)
-                        for job in done:
-                            job.result()
-                finally:
-                    stop.value = 1
+        _parallel(len(rows),threads,block,stop,cancel)
         if not np.isfinite(result).all():
             raise ValueError("Nonfinite integral. Check degenerate panels or overlaps")
         return result
@@ -214,16 +251,5 @@ def waves(mesh, a, k, r, pol, *, share=0., magnetic=None, cancel=None, threads=4
         if status:
             raise InterruptedError("Excitation canceled")
     check(cancel)
-    workers = max(1, min(int(threads), 64, len(r)))
-    step = math.ceil(len(r)/workers)
-    with ThreadPoolExecutor(workers) as pool:
-        pending = {pool.submit(block, i, min(i+step, len(r))) for i in range(0, len(r), step)}
-        try:
-            while pending:
-                done, pending = wait(pending, timeout=.05, return_when=FIRST_COMPLETED)
-                check(cancel)
-                for job in done:
-                    job.result()
-        finally:
-            stop.value = 1
+    _parallel(len(r),threads,block,stop,cancel)
     return b, w

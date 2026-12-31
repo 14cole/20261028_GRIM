@@ -9,6 +9,7 @@ import numpy as np
 from scipy.linalg import lu_factor, lu_solve, LinAlgWarning
 
 from .topology import check
+from .assembly import reduce_rows
 
 
 @dataclass
@@ -123,7 +124,9 @@ def assemble(operator, blocks, threads, cancel, stats):
                 dest = np.flatnonzero(keep & (which==i))
                 if len(dest):
                     ix = np.searchsorted(selected, row[dest])
-                    z[dest] = (matrix[ix] @ p)*sign[dest,None]
+                    scatter = np.zeros(len(selected),dtype=np.int32)
+                    scatter[ix] = (dest+1)*sign[dest]
+                    reduce_rows(matrix,p,threads,cancel,z,scatter)
         del matrix
         stats.record('reduction', start)
     return out
@@ -133,26 +136,38 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
     stats = stats or Stats()
     result = np.zeros((w.shape[1]//2, 2, 2), complex)
     matrices = assemble(operator, blocks, threads, cancel, stats)
+    identity = len(blocks)==1 and len(blocks[0].rows)==operator.size
+    def project(p, data):
+        if identity:
+            return data
+        return reduce_rows(data.T,p,threads,cancel).T
     # Release the largest original matrices first.
     for idx in sorted(range(len(blocks)), key=lambda i: -len(blocks[i].rows)):
         check(cancel)
         q = blocks[idx]
         z, matrices[idx] = matrices[idx], None
         tic = perf_counter()
-        rhs = np.column_stack([p.T@b for p in q.lifts])/q.multiplicity[:, None]
+        if identity:
+            rhs = b
+        else:
+            rhs = np.empty((len(q.rows), b.shape[1]*len(q.lifts)), complex, order='F')
+            for target,p in zip(np.split(rhs,len(q.lifts),axis=1),q.lifts):
+                reduce_rows(b.T,p,threads,cancel,target.T)
+            rhs /= q.multiplicity[:, None]
         # Exact parity zeros occur at principal planes. Discard only
         # columns at roundoff relative to the original excitation.
         nonzero = np.max(abs(rhs), axis=0)>np.max(abs(b))*1.e-14
         stats.record('projection', tic)
         if not nonzero.any():
             continue
-        x = np.zeros_like(rhs)
+        x = np.zeros_like(rhs, order='F')
         x[:, nonzero] = factor_and_solve(z, rhs[:, nonzero], stats, cancel)
         del z
         tic = perf_counter()
         for p, u in zip(q.lifts, np.split(x, len(q.lifts), axis=1)):
-            result += contract(p.T@w, u, mono)
+            result += contract(project(p,w), u, mono)
         stats.record('far_field', tic)
+        del rhs,x,u
     result *= -1j*operator.k0/(4*np.pi)
     if not np.isfinite(result).all():
         raise ValueError("Nonfinite scattered field")

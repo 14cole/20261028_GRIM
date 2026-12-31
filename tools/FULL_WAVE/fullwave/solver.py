@@ -194,7 +194,7 @@ def cost(size, rows, sizes, looks, threads, high):
     count = 2*looks
     base = size*rows
     entries = sum(s*s for s in sizes)
-    raw = (min(slab_rows(size), rows)*size*4) if len(sizes)>1 else 0
+    raw = (min(slab_rows(size), rows)*size) if len(sizes)>1 else 0
     during_assembly = entries + raw + count*size*2
     during_solution = entries + peak*peak + count*(3*size+12*peak)
     memory = int(1.08*16*max(during_assembly,during_solution)+100e6+600*size*threads)

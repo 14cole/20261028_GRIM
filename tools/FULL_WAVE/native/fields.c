@@ -312,3 +312,27 @@ API int fw_waves(int nt,const vec *t,const Map *electric,const Map *magnetic,
     }
     return 0;
 }
+
+/* Signed real symmetry projection. Each source row has at most one
+   destination with unit modulus. Negative destinations encode a sign
+   and the positive index is offset by one so zero can mean skip. */
+API int fw_reduce(int first,int end,int width,const z *input,
+                  const int *dest,const Map *p,int cols,z *out,const volatile int *stop){
+    for(int i=first;i<end;i++){
+        if(*stop)return 1;
+        int d=dest?dest[i]:i+1;
+        if(!d)continue;
+        const z *row=input+(size_t)i*width;
+        z *target=out+(size_t)(abs(d)-1)*cols;
+        memset(target,0,(size_t)cols*sizeof(z));
+        for(int j=0;j<width;j++){
+            int start=p->start[j];
+            if(start!=p->start[j+1]){
+                if((p->value[start]>0.)==(d>0))
+                    target[p->index[start]]+=row[j];
+                else target[p->index[start]]-=row[j];
+            }
+        }
+    }
+    return 0;
+}

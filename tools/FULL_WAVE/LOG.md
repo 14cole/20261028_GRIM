@@ -207,3 +207,17 @@ with the saved fields from the earlier commit via `python -m checks.deltas
 fitted reduced results/reduced.jsonl`. Maximum change 2.54e−15 of peak.
 The next profile should exercise the public API at larger sizes and
 target reduction, the paired panel kernel, LU, look redundancy and memory.
+
+## Native signed projection
+
+Windows 52965892427 passed for the volume path. Commissioned the public
+benchmark command `python -m checks.measure rocket 3 --options
+'{"quality":"survey"}' --compare scratch/base-rocket-3.npy --save
+scratch/projected-rocket-3.npy`. See results/rocket_stages.jsonl. The first
+run is commit 80c495f, then the new signed projection. On the four-thread
+Linux EPYC 9V74 the 3 GHz reduced and projected versions took 52.82 and
+53.91 s, 2475 and 2480 MiB, both 5.19 dB worst disagreement above the
+floor with the external solver. Identical fields despite reducing
+projection of the matrix from 5.80 to 1.39 s. Overall timing is noisy.
+Run the same command with 1.5 for the smaller profile. Next reduce the
+number of solves and target the largest component, panel assembly.
