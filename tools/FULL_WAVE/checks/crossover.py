@@ -12,6 +12,13 @@ def geometry(name):
     if name=='rocket':
         from .baseline import fixture
         return fixture('rocket',1.)[0]
+    if name=='keel':
+        # Single mirror, different cross section at each station.
+        p = np.array([[x,sy*y,z] for x,y,z in (
+            (-.76,.047,-.048),(-.76,.085,.061),(-.39,.082,-.093),
+            (-.29,.125,.056),(.24,.101,.064),(.39,.049,-.064),(.76,.01,.018))
+            for sy in (-1.,1.)])
+        return p[ConvexHull(p).simplices]
     # The mirrored wedge has two full mirror planes and a chisel
     # nose. The perturbed one has none.
     p = np.array([[x,sy*y,sz*z] for x,y,z in
@@ -58,7 +65,7 @@ def run(name,ghz,algorithm,plan,threads,rims,leaf,tag,quality='standard'):
 
 if __name__=='__main__':
     p = ArgumentParser()
-    p.add_argument('name',choices=['rocket','wedge','offset'])
+    p.add_argument('name',choices=['rocket','wedge','offset','keel'])
     p.add_argument('ghz',type=float)
     p.add_argument('algorithm',choices=['dense','hierarchical','axial','auto'])
     p.add_argument('--plan',action='store_true')

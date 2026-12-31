@@ -49,6 +49,7 @@ For the preselection mesh defaults in older reports, use `fin_refine=false` or t
 * [Interpolation on arbitrary surfaces](ANGLES.md) — Held-out illumination checks and comparison with direct fields.
 * [Dense and axial factor crossover](CROSSOVER.md) — Isolated dense and axial timings on the same current bases.
 * [Surface time estimate calibration](FORECAST.md) — Preflight estimates compared with measured runtimes.
+* [How long a metal sweep takes after meshing](ESTIMATES.md) — Time estimates for elongated in-memory conductor sweeps.
 * [Cancellation inside range compression](CANCEL.md) — Measured stop latency during a range approximation.
 
 ## Assembly kernels and processor paths

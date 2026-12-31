@@ -30,7 +30,9 @@ python -m fullwave examples/sheet.json --verify
 The first run writes `examples/box.grim`. The plan builds the mesh and
 reports currents, factor sizes and estimated wall time, RAM and temporary
 disk by frequency. Estimates depend on the processor, BLAS, geometry and
-numerical ranks. A plan can describe a job that won't fit. The solver
+numerical ranks. See the [time model](results/FORECAST.md) and
+[errors on long metal bodies](results/ESTIMATES.md) before scheduling
+a large sweep. A plan can describe a job that won't fit. The solver
 checks the available budget before assembly. For expensive jobs, start
 with one frequency.
 

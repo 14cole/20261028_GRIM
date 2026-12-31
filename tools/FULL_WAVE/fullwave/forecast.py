@@ -28,6 +28,19 @@ def prefer_axial(sizes,spans,axes,swap,leaf):
             bool(spans[longest]>=4.*spans[second]))
 
 
+def pec_scale(algorithm,sizes):
+    """Correction to shared-host calibration for long, in-core PEC sweeps.
+
+    See checks.estimate_report for the measurements, fit and holdouts.
+    Bound extrapolation and leave the cost of extra checks unchanged.
+    """
+    if algorithm not in ('axial','dense'):
+        return 1.
+    shape = effective_size(sizes)/6000.
+    a,b = (.61,-.37) if algorithm=='axial' else (.79,-.18)
+    return min(1.,max(.45,a*shape**b))
+
+
 def surface_seconds(size,rows,sizes,looks,threads,high,algorithm='dense',precision='auto',media=1):
     """Estimate assembly, factorization and substitution separately."""
     entries = sum(s*s for s in sizes)

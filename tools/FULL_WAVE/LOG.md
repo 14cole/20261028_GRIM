@@ -2426,3 +2426,18 @@ s. Do not select on a single timing. The profile favors work on
 the child solves. Try LU panel widths, product tilings, packing
 and larger direct leaves while retaining all residual checks. A
 new keel test is running first.
+
+## New time and crossover checks
+
+The single-mirror tapered keel has no data in either the time or
+solver selection fits. Five frequencies with both algorithms
+gave a median absolute post-mesh time error of 15.0%, previously
+27.2%. Worst 37.0%, previously 120.6%. The size rule chose the
+faster method at all five points. At 4.45 GHz the axial run took
+92.02 s and 1,777 MiB, dense 102.84 s and 6,125 MiB. The axial
+post-mesh forecast was 62.89 s vs 90.23 s actual. See
+results/ESTIMATES.md. The processor and numerical ranks matter.
+Linux forecast and frozen operator tests passed. Windows passed
+9b59faa including the new reload test. Next keep a signed complex
+difference per sample and look for large phase changes even when
+the magnitude and global checks pass.

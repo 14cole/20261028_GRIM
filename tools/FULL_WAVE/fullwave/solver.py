@@ -607,10 +607,17 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                           "Compressed blocks may exceed available storage")
         mem = hierarchy['estimate']
         algorithm = 'hierarchical' if requested_factor=='auto' else requested_factor
+    timing_scale = 1.
     if not cyclic:
-        from .forecast import surface_seconds
+        from .forecast import surface_seconds,pec_scale
         seconds = surface_seconds(n,rows,sizes,looks,options.threads,options.quality=='fine',
                                   algorithm,options.precision,len(scene.materials) if region else 1)
+        if (not disk and scene.kind=='pec' and options.share and options.quality=='standard' and
+                options.precision=='auto' and options.rank_tolerance==1.e-5 and mono):
+            spans = sorted(np.ptp(m.points,axis=0))
+            if spans[-1]>=4.*spans[-2]:
+                timing_scale = pec_scale(algorithm,sizes)
+                seconds *= timing_scale
         if algorithm=='disk':
             seconds += transfer/450e6
     if options.near_tolerance is not None:
@@ -668,6 +675,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
+    if timing_scale!=1.:
+        info['in_core_time_scale'] = timing_scale
     if power_plan is not None:
         info['power_plan'] = power_plan
     if laws is not None:

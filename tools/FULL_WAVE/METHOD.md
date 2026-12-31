@@ -1116,6 +1116,17 @@ in `fullwave/forecast.py`. The calibration is specific to this CPU, the
 observed numerical ranks and the four-thread BLAS configuration. It
 cannot guarantee an end time on another machine.
 
+For standard monostatic PEC with automatic precision, magnetic
+testing, the default rank tolerance, no disk and a longest span at
+least four times the second, apply a [measured time correction](results/ESTIMATES.md).
+Let n be the sum of cubes of the sector dimensions divided by their
+sum of squares. Multiply the baseline wall time by
+`clip(c (n/6000)^p, 0.45, 1)` before charging any optional checks.
+The in-memory dense fit uses c = 0.79, p = −0.18. Axial uses
+c = 0.61, p = −0.37. Use the unmodified estimate for other
+factorizations. The algorithm selector still uses the measured
+size crossover, independent of the time fit.
+
 ### Separated physical row approximation
 
 The optional axial and symmetric layouts align every sector to common

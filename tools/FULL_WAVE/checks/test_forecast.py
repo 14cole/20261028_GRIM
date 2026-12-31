@@ -1,6 +1,6 @@
 """Changes of scale, solver and control settings in the time estimate."""
 import unittest
-from fullwave.forecast import surface_seconds,prefer_axial,effective_size
+from fullwave.forecast import surface_seconds,prefer_axial,effective_size,pec_scale
 from fullwave.solver import cost
 
 
@@ -27,11 +27,17 @@ class Forecast(unittest.TestCase):
             return solve(t,[2.7],np.arange(360.),[13.],options=kw,plan=True,progress=None)[0]
         auto = search()
         self.assertEqual(auto['algorithm'],'axial')
+        self.assertEqual(auto['in_core_time_scale'],pec_scale('axial',auto['sizes']))
         dense = search(algorithm='dense')
         self.assertEqual(dense['algorithm'],'dense')
         self.assertEqual(dense['sizes'],auto['sizes'])
         self.assertLess(auto['estimated_bytes'],dense['estimated_bytes'])
-        self.assertEqual(search(precision='double')['algorithm'],'dense')
+        double = search(precision='double')
+        self.assertEqual(double['algorithm'],'dense')
+        self.assertNotIn('in_core_time_scale',double)
+        self.assertEqual(pec_scale('symmetric',[6000]),1.)
+        self.assertGreaterEqual(pec_scale('axial',[60000]),.45)
+        self.assertEqual(pec_scale('dense',[128]),1.)
 
     def test_trends(self):
         kwargs = dict(size=8000,rows=4000,sizes=[4000,4000],looks=100,threads=4,high=False)
