@@ -585,3 +585,20 @@ These short tests shared the four-core Linux EPYC 9V74 with a finer
 rocket comparison. No same-medium embedded sheet or automatic screen
 contact repair. Next investigate highly lossy thin regions and compare
 the production transmission operator with a separate current solver.
+
+## Independent dual operator on held-out hulls
+
+Windows 52976338883 passed the symmetry changes. Added a second dense
+double-precision formulation with exact static edge and solid-angle terms
+and direct quadrature of the bounded dynamic curl remainder. Independent
+illumination, edge ordering and test integration. python -m unittest
+checks.test_dual passes. With OPENBLAS_NUM_THREADS=1, use python -m
+checks.random_runs for results/random.jsonl and repeat --seeds 913
+--kinds solid --order 9 then 11 for results/random_orders.jsonl. Measurements
+share a process high-water mark and one thread on Linux EPYC 9V74 during
+the fine rocket run. The same-mesh comparison isolates numerical error
+in the solver. It does not establish the physical accuracy of a coarse
+basis. The random dielectric at seed 913 missed by 4.09 dB with standard
+integration, 0.52 with high. Raising reference order to 11 still leaves
+3.93 and 0.37 dB. Next address the numerical error, including a user
+tolerance for near pairs and reporting of any unresolved comparisons.
