@@ -2852,3 +2852,25 @@ Raw benchmark files remain outside Git. Include the UT license.
 No aircraft field was used to tune the solver. Next compare the
 other published bands on AA, complete the layer cap trials and
 finish the platform checks.
+
+## End-to-end Linux, Windows AMD and Windows Intel
+
+[RELEASE](results/RELEASE.md) records six new Linux solves, two
+Linux controls and the Windows runs. The second Windows CPU comes
+from 0138b92, run 53054605022 and job 164284843204. All 269 quick
+and nine long tests passed there, followed by both byte checks.
+The first Windows CPU is from c8fe290 as above. The checked archive
+runs compare every field to the same-mesh double control. Even the
+largest weak change on these stable meshes was below 0.00054 dB.
+The two Linux instruction dispatch paths now have the same scores.
+
+Against the different highRim mesh, however, the stable coarse
+impedance grid has two misses through the floor, the worst 3.3446 dB,
+and 14 weak misses, the worst 11.018 dB. This test of the archive
+cannot establish physical accuracy. Treat the coarse thin-skin case
+as a warning and test the stable, rim-graded alternatives.
+
+Include changes to the additional long tests and release helper in
+the Windows workflow trigger. Check the evidence catalog on Windows
+as well. The two Linux suites are running. The local layer controls
+are both complete. Next collect the layer sensitivity table.
