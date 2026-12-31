@@ -698,8 +698,9 @@ Keep pivot arrays and small inner systems resident. During substitution,
 reload at most one displaced array per BLAS operation and charge the
 largest transfer to RAM. In the general join, a Fortran-order left
 basis can be overwritten with its inverse image. Account for copies
-of incompatible layouts. In the symmetric join both original bases
-are needed while forming the inner products.
+of incompatible layouts. In the symmetric join form the first inner
+product and release its basis before computing the second inverse
+image. This bounds the extra tall workspace by the larger child.
 
 The sparse row permutations use signed lifts. Dense complex products
 inside the hierarchy use SciPy's BLAS, with strides checked before

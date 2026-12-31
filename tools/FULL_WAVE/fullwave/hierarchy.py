@@ -464,12 +464,13 @@ class Node:
             if r*self.n+3*r*r>.32*self.n**2:
                 return self.dense(cfg)
             a,b = self.descendants(cfg,upper)
-            # Symmetric inversion needs both original factors for the
-            # inner products. Include space for descendant corrections.
+            # Form the first inner product and release its original
+            # basis before the second inverse image is allocated.
             width = max(r,a.largest_rank,b.largest_rank)
-            cfg.budget.need((self.n*r+7*r*width)*cfg.itemsize)
-            combined = SymmetricJoin(a,b,upper.q,upper.v,cfg.cancel)
-            cfg.budget.add(combined.bytes-a.bytes-b.bytes-upper.bytes)
+            original = upper.bytes
+            cfg.budget.need((max(a.n,b.n)*r+7*r*width)*cfg.itemsize)
+            combined = SymmetricJoin(a,b,upper,cfg.cancel)
+            cfg.budget.add(combined.bytes-a.bytes-b.bytes-original)
             self.upper.clear()
             return cfg.budget.register(combined)
         upper,lower = self.upper[0],self.lower[0]

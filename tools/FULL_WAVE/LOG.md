@@ -1646,3 +1646,20 @@ pre-fit interior contamination and records per-look sensitivity,
 including cross-polar returns and weak directions. All six
 checks.test_chief tests passed on one BLAS thread. Next finish
 the multipole and loaded sweeps.
+
+## Symmetric join high-water mark
+
+Form one projected inverse product at a time and release the
+first original basis before solving for the second. The ledger
+now charges the larger child instead of their sum for the extra
+long array. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m
+checks.join_trial before and after reproduce the two array
+lifetimes in results/join_before.jsonl and join_after.jsonl.
+The first measurement used the previous constructor at 5e9a76c.
+On Linux EPYC 9V74, one thread while the loaded layer ran, the
+16385-current, rank-512 join and eight-column solve took 0.784 s,
+192.66 MiB and 0.893 s, 160.76 MiB, both at 1.554e-7 maximum
+relative solution error. This reduces memory. No speed gain
+is inferred. The 16 tests in checks.test_factor_store,
+checks.test_symmetric and checks.test_hierarchy passed. Next
+take the impedance sweep to 10 GHz.

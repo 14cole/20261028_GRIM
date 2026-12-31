@@ -162,14 +162,17 @@ class SymmetricJoin:
     U.T A11^-1 b1 = Y1.T b1, and similarly for the second subdomain.
     Thus U and V can both be released once the small system is built.
     """
-    def __init__(self,left,right,u,v,cancel):
+    def __init__(self,left,right,corner,cancel):
         self.left,self.right = left,right
         self.n = left.n+right.n
-        self.y1 = left.solve(u,cancel)
-        self.y2 = right.solve(v.T,cancel)
+        # Once G is available the first basis is no longer needed.
+        # Release it before computing the second inverse image.
+        self.y1 = left.solve(corner.q,cancel)
+        self.g = product(corner.q.T,self.y1,cancel)
+        corner.q = None
         check(cancel)
-        self.f = product(v,self.y2,cancel)
-        self.g = product(u.T,self.y1,cancel)
+        self.y2 = right.solve(corner.v.T,cancel)
+        self.f = product(corner.v,self.y2,cancel)
         small = blas.get_blas_funcs('gemm',(self.f,))(-1.,self.f,self.g)
         diag = np.arange(len(self.f))
         small[diag,diag] += 1.
