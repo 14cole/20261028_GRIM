@@ -1769,3 +1769,20 @@ python -m unittest checks.test_projection checks.test_wide
 checks.test_axial passed eleven tests. Next attack the expensive
 large strip merges in isolation. The first 10 GHz impedance
 merge was much slower than the individual assembly strips.
+
+## Precision for intermediate blocks
+
+Windows workflow 53011308201 passed on 7623ad4. The large impedance
+case is still assembling. Compare packed representations on a real
+factorization problem while testing merge algorithms independently.
+See results/PACKING.md and python -m checks.packing_report.
+Use 24-bit components and a shared float maximum for each 32.
+At 2 GHz the matrix error was 1.53e−7 relative and the largest
+sector reaction change through the floor was 1.08e−5 dB. There is
+no field guarantee. Add the checked native encoder and an array type
+that can span work-file holes. A failed write releases its allocation.
+Rebuilt and verified both libraries with Zig 0.13.0. With one thread
+python -m unittest checks.test_pack checks.test_disk checks.test_factor_store
+passed 16 tests. No production path uses this storage yet.
+Next finish the stack study, then enable packing as an explicit
+option for single-precision intermediate blocks.

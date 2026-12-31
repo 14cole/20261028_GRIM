@@ -166,8 +166,12 @@ class Stored:
         self.transpose = a.flags.f_contiguous
         self.spans = spool.allocate(a.nbytes)
         if a.nbytes:
-            source = np.ascontiguousarray(a.T if self.transpose else a)
-            self._transfer(source,_write)
+            try:
+                source = np.ascontiguousarray(a.T if self.transpose else a)
+                self._transfer(source,_write)
+            except BaseException:
+                self.release()
+                raise
         spool.written += a.nbytes
 
     def __len__(self):
@@ -202,6 +206,73 @@ class Stored:
         self.spans = None
 
 
+class Packed(Stored):
+    """Bounded conversion to signed 24-bit components on the work file.
+
+    nbytes always counts the full array read into memory. Each underlying
+    byte buffer has its own exact extents in the ordinary spool. The last
+    group is zero padded and every preceding group has 32 real samples.
+    """
+    chunk = 1<<20
+
+    @staticmethod
+    def size(a):
+        return ((a.size+15)//16)*100
+
+    def __init__(self,spool,a):
+        from .native import library
+        if (a.ndim!=2 or a.dtype!=np.complex64 or
+                not (a.flags.c_contiguous or a.flags.f_contiguous)):
+            raise ValueError("Packing needs a contiguous single-precision complex matrix")
+        if self.size(a)>spool.room:
+            raise ValueError("Packed temporary data exceeded the planned disk space")
+        self.spool = spool
+        self.shape,self.dtype,self.nbytes = a.shape,a.dtype,a.nbytes
+        self.transpose = a.flags.f_contiguous
+        self.buffers = []
+        data = a.ravel(order='K').view(np.float32)
+        largest = 0.
+        try:
+            for i in range(0,len(data),self.chunk):
+                check(spool.cancel)
+                part = data[i:i+self.chunk]
+                block = np.empty(((len(part)+31)//32,100),np.uint8)
+                err = library().fw_pack24(len(part),part.ctypes.data,block.ctypes.data)
+                if not 0.<=err<=4.1e-7:
+                    raise ValueError("Scratch precision check failed. Disable pack_scratch")
+                largest = max(largest,err)
+                self.buffers.append(Stored(spool,block))
+                del block
+        except BaseException:
+            self.release()
+            raise
+        spool.pack_raw += a.nbytes
+        spool.pack_size += self.size(a)
+        spool.pack_error = max(spool.pack_error,largest)
+
+    def read(self):
+        from .native import library
+        if self.buffers is None:
+            raise ValueError("Attempt to read released scratch storage")
+        a = np.empty(self.shape,self.dtype,order='F' if self.transpose else 'C')
+        data = a.ravel(order='K').view(np.float32)
+        for i,buf in enumerate(self.buffers):
+            check(self.spool.cancel)
+            block = buf.read()
+            part = data[i*self.chunk:(i+1)*self.chunk]
+            if library().fw_unpack24(len(part),block.ctypes.data,part.ctypes.data):
+                raise ValueError("Invalid packed scratch block")
+            del block
+        return a
+
+    def release(self):
+        if self.buffers is None:
+            raise ValueError("Scratch storage was released twice")
+        for buf in self.buffers:
+            buf.release()
+        self.buffers = None
+
+
 class Spool:
     """One bounded work file. Reuse consumed strips before extending it.
 
@@ -216,6 +287,8 @@ class Spool:
         self.limit = limit
         self.holes = []
         self.live = self.loaded = self.written = self.reused = 0
+        self.pack_raw = self.pack_size = 0
+        self.pack_error = 0.
 
     @property
     def room(self):
@@ -257,8 +330,12 @@ class Spool:
         self.live -= length
 
     def report(self):
-        return dict(peak_bytes=self.end,written_bytes=self.written,read_bytes=self.loaded,
-                    reused_bytes=self.reused,live_bytes=self.live)
+        stats = dict(peak_bytes=self.end,written_bytes=self.written,read_bytes=self.loaded,
+                     reused_bytes=self.reused,live_bytes=self.live)
+        if self.pack_raw:
+            stats.update(pack_input_bytes=self.pack_raw,pack_output_bytes=self.pack_size,
+                         pack_relative_error=self.pack_error)
+        return stats
 
     def put(self,a):
         return None if a is None else Stored(self,a)

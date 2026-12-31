@@ -930,3 +930,23 @@ the checks, a direct solve warns or a test fails. Unseen sharp resonances
 are still possible. A full sweep with this option omitted is the
 comparison of record. See `checks/test_frequency.py` for analytic phase,
 fallback, ordering and complete bistatic field tests.
+
+### Storage precision for off-diagonal work files
+
+The [storage experiment](results/PACKING.md) compares fixed-point
+groups with binary32 on the entire largest survey sector of a metal
+target, including its diagonal. Use a separate scale M equal to the
+maximum absolute component of each group of 32 real values, taken in
+physical memory order. Encode sign and value in three bytes as the
+nearest integer to (2²³−1)x/M. A group with M = 0 maps to zero.
+Decode with the same scale using a double intermediate. This costs
+100 bytes per group including the scale, with padding at the end.
+
+The norm of each group is at least M. For normal values the relative
+2-norm error is therefore at most
+√32 / (2(2²³−1)) × (1 + 2⁻²⁴) + 2⁻²⁴, apart from double roundoff.
+Accumulate the squared error of the actual float reconstruction in
+double for every chunk and reject ratios above 4.1e−7 in norm or
+nonfinite input. This is a local check. Matrix conditioning,
+recompression, multiple writes and cancellation in the observed field
+can amplify the errors. The comparison omits all other sectors.
