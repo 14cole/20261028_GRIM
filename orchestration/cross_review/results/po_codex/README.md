@@ -2,7 +2,7 @@
 
 **Everything these reviews found wrong in GRIM is corrected in `main`, but for [one line](#the-thirteenth-review-r1-to-r10-comment) that is on its way.** The three faults with bodies of several solids, [a flare that doesn't begin flush with the tube](#the-flare-an-edge-where-there-is-none), [a steep nose cone with a small gap at the joint](#steep-corners-at-a-joint-half-an-edge-or-none) and [a nose cone or boat tail that goes into the tube](#solids-that-go-into-each-other-no-edge-at-a-corner), are corrected since [UPD-263](../../../reviews/UPD-263/README.md) and [UPD-265](../../../reviews/UPD-265/README.md).
 
-The reviews: the first one below, [the extended one](#the-extended-investigation-44-also-on-91c53fe8), [the follow-up](#the-follow-up-f1-to-f8-comment), [the fourth](#the-fourth-review-r1-to-r7-comment-on-c7edff98), [the fifth](#the-fifth-review-r1-to-r8-comment-on-c7edff98), [the sixth](#the-sixth-review-r1-to-r10-comment-on-596312f7) [the seventh](#the-seventh-review-r1-to-r6-comment-on-41aabfea-the-po-solver-now-in-main), and further down the eighth to the [thirteenth](#the-thirteenth-review-r1-to-r10-comment).
+The reviews: the first one below, [the extended one](#the-extended-investigation-44-also-on-91c53fe8), [the follow-up](#the-follow-up-f1-to-f8-comment), [the fourth](#the-fourth-review-r1-to-r7-comment-on-c7edff98), [the fifth](#the-fifth-review-r1-to-r8-comment-on-c7edff98), [the sixth](#the-sixth-review-r1-to-r10-comment-on-596312f7) [the seventh](#the-seventh-review-r1-to-r6-comment-on-41aabfea-the-po-solver-now-in-main), and further down the eighth to the [fourteenth](#the-fourteenth-review-r1-to-r6-comment).
 
 2026-12-29, on 91c53fe8: Codex's report in three comments on [issue 81](https://github.com/14cole/20261028_GRIM/issues/81): [1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8197472775), [2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8197475200), [3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8197477644).
 The orchestrator session ran the scripts from it on the same version, and measured P2, P4 and P9 with [scripts of its own](scripts/). **No number of the surface or edge part is wrong.** Five small faults are left, sentences for the guide, and a known limit.
@@ -443,6 +443,19 @@ At 3 and 5 GHz the picture of the tenth review stands: there several solvers of 
 **The line** takes the reach of each piece larger by a billionth, both for the comparison and for the search for triangles nearby, which has the same tie. A play in the comparison alone, my first try, still gave different numbers of rays for some turns. The new test in the patch, `test_a_fin_that_touches_triangles_of_the_skin_at_a_corner`, fails on `main` and passes with it. It goes to the PO Solver session, to be taken along with its next update.
 
 **What is left in the last two rows** comes from halving. GRIM halves large triangles at their longest side, and a right triangle, half of any rectangle, then has two halves with two equally long sides each. Rounding chooses the one that is halved next. I tried a fixed rule for that too: turned rockets then read the same to a billionth of a dB. But the levels are no nearer to those of three times finer rays (0.18 dB off on average either way, seven rockets at 3 GHz), and all bodies would change by some tenths of a dB. Not worth it.
+
+## The fourteenth review, R1 to R6 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8239754132))
+
+**It asks for no change in GRIM.** All six parts are on Codex's own reference solvers at 10 GHz, which are not part of GRIM. None of them has been compared with a measurement.
+
+| | Finding | What it means |
+|---|---|---|
+| [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8239723764) | The rocket of the reviews before, now with a conical nose, and its two designs of four fins. Of 432 levels each, PO alone misses 3 dB in 128 and 164, "Solve the round body with GHOST" in 128 and 130. Which design returns more, seen at a slant: PO alone is right in 132 of 184 looks, the check box in 136 | As in the reviews before: at 10 GHz the fins decide, and the check box does not change them |
+| R4 again | The solver that joins GHOST's round body to a full-wave mesh of the fins is right in all 432 looks of one design and misses 80 of the other. Its two fin meshes agree on 144 of 184 differences between the designs, and in 12 of these both are wrong | That two meshes agree does not prove the answer. At 10 GHz this solver isn't ready |
+| [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8239646940) | Only the currents allowed on the fins make that difference between its meshes, not the shape of the surface | A step toward a remedy, in Codex's solver |
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8239486414), [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8239495079) | The jumps of the faceted reference just above 10 GHz disappear when a few conditions inside the body are added to its equations | They were a flaw of the reference, as I had judged in the thirteenth review |
+| [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8239726278) | On the bare body with the conical nose GHOST's result, as the PO Solver uses it, is within 0.03 dB of a separate solver at 10 GHz | GHOST's round body is right there too |
+| [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8239708663) | With the conical nose instead of the ogive, the fin design that returns more at a look stays the same in all 148 looks that could be compared | Good to know for the choice of test bodies |
 
 ## Start
 

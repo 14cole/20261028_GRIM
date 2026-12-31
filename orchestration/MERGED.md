@@ -2,6 +2,7 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-270 | **GHOST 2-D** · GHOST round bodies: fasteners under light coatings and with narrow gaps | [`32429c8b`](https://github.com/14cole/20261028_GRIM/commit/32429c8b68443351cfbc8063fb934c0332da8e79) | 2026-12-31 |
 | UPD-269 | **PO Solver** · PO Solver: a boat tail or nose cone a little wider than the tube it goes into is found | [`31a7bc50`](https://github.com/14cole/20261028_GRIM/commit/31a7bc503b122c602bc2fd5b122cb29c462b4f31) | 2026-12-31 |
 | UPD-268 | **PO Solver** · PO Solver: "Solve the round body with GHOST" finds the body in fine meshes with large fins | [`ee6ac1bd`](https://github.com/14cole/20261028_GRIM/commit/ee6ac1bd41473016478d3419b3c31ce0286871c5) | 2026-12-31 |
 | UPD-267 | **PO Solver** · PO Solver: a small part beside a long edge no longer weakens the whole edge | [`cdbdda24`](https://github.com/14cole/20261028_GRIM/commit/cdbdda2485340150dc3ab24efd6cb6dac4f26041) | 2026-12-30 |

@@ -2,7 +2,7 @@
 
 GHOST session, seven commits from `9d512856` to `0d8c8204`, asked for by the owner. Reviewed on 2026-12-30.
 
-**Result: right, with two weak spots: very light coatings such as foam, and very narrow gaps.** With the page's own mesh check, the usual setting, GHOST refused every wrong result there, and some right ones. With "Fixed, not checked" weak looks can come out 6 to 8.5 dB off. The causes are found, and one correction in three parts cures both, see [below](#light-coatings). It comes as the next update.
+**Result: right, with two weak spots: very light coatings such as foam, and very narrow gaps.** With the page's own mesh check, the usual setting, GHOST refused every wrong result there, and some right ones. With "Fixed, not checked" weak looks can come out 6 to 8.5 dB off. The causes are found, and one correction in three parts cures both, see [below](#light-coatings). **It is in `main` since [UPD-270](../UPD-270/README.md).**
 
 ## What is new
 
@@ -109,11 +109,11 @@ Fasteners as one draws them, on bare metal, with the page's mesh check ([`small_
 
 **The cause is number 2 above,** here with bare metal. The finer comparison mesh moves VV of one plate by up to about 4.5% of the gap's peak at 55 to 75 degrees off the normal, and GHOST allows 2% on average over the looks. Finer corners or a finer rim of the plate don't help.
 
-**At 5 GHz and below the refusal of a filled gap is right.** With eps 1 in the wide gap, "Fixed, not checked" is up to 1.8 dB off the empty gap at 3 GHz and 4.5 dB at 1 GHz, in the narrow one 3.0 dB at 3 GHz. It is the known weakness of GHOST's equations for materials at low frequencies. **Draw such a gap empty:** at 10 GHz the resin changes the level by 0.1 to 0.7 dB outside the deep minimum.
+**At 5 GHz and below the refusal of a filled gap is right.** With eps 1 in the wide gap, "Fixed, not checked" is up to 1.8 dB off the empty gap at 3 GHz and 4.5 dB at 1 GHz, in the narrow one 3.0 dB at 3 GHz. It is the known weakness of GHOST's equations for materials at low frequencies. **Draw such a gap empty:** at 10 GHz the resin changes the level by 0.1 to 0.7 dB outside the deep minimum. That holds for these two gaps, not for much deeper ones, see [UPD-270](../UPD-270/README.md#how-deep-may-a-filled-gap-be-to-be-drawn-empty).
 
 ## The correction
 
-[`same_faces.diff`](same_faces.diff) holds all three parts, one file, against `main` 53fb39ba. It is a trial for the GHOST session, not the final code. With it:
+[`same_faces.diff`](same_faces.diff) holds all three parts, one file, against `main` 53fb39ba. It is a trial; the final code is [UPD-270](../UPD-270/README.md). With the trial:
 
 | Checked at 10 GHz | UPD-264 | with the correction |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ Fasteners as one draws them, on bare metal, with the page's mesh check ([`small_
 
 - **Round fasteners in a flat skin only.** On a curved skin the copy is right until the radar comes near the fastener's own horizon, see the table above.
 - **A whole layer of air drawn as a material** (exactly eps 1, mu 1) over the skin is refused, with the trial too. It changes nothing, so leave it out of the drawing. In a gap it works.
-- **Gaps filled with resin** at 5 GHz and below, see above. Draw them empty.
+- **Gaps filled with resin** at 3 GHz and below, the narrow one at 5 GHz too. Draw them empty if they are [shallow enough](../UPD-270/README.md#how-deep-may-a-filled-gap-be-to-be-drawn-empty).
 - A metal body in a radome with air between is refused in `main` too. Draw the air as a material with eps 1.
 
 ## Start
