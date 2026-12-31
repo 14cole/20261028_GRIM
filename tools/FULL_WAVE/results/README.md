@@ -51,6 +51,7 @@ For the preselection mesh defaults in older reports, use `fin_refine=false` or t
 * [Complementary low-rank transfer chains](BUTTERFLY.md) — Transfer costs, ranks and physical matrix tests.
 * [Interpolation on arbitrary surfaces](ANGLES.md) — Held-out illumination checks and comparison with direct fields.
 * [Many frequencies and directions in one call](SPECTRUM.md) — Complex angular and frequency sweeps with and without a common mesh.
+* [Material spectra near poles](POLES.md) — Surface and bulk losses and band selection near sphere resonances.
 * [How far two survey meshes missed a weak return](BAND_DETAIL.md) — Two large outliers checked against denser meshes and the external solver.
 * [Dense and axial factor crossover](CROSSOVER.md) — Isolated dense and axial timings on the same current bases.
 * [Surface time estimate calibration](FORECAST.md) — Preflight estimates compared with measured runtimes.

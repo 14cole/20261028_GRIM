@@ -55,7 +55,7 @@ GROUPS = [
         'BUTTERFLY':'Transfer costs, ranks and physical matrix tests',
         'ANGLES':'Held-out illumination checks and comparison with direct fields',
         'SPECTRUM':'Complex angular and frequency sweeps with and without a common mesh',
-        'POLES':'Material loss, panel selection and missed sphere resonances in interpolation',
+        'POLES':'Surface and bulk losses and band selection near sphere resonances',
         'BAND_DETAIL':'Two large outliers checked against denser meshes and the external solver',
         'CROSSOVER':'Isolated dense and axial timings on the same current bases',
         'FORECAST':'Preflight estimates compared with measured runtimes',

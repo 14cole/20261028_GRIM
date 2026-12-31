@@ -2655,3 +2655,18 @@ The first PRIME trial compared the raw INP axes with the published
 azimuths. The diagram on page one places the nose toward positive x,
 but both mesh families have a narrow nose at minimum x. Retain this
 failed control and rotate by π around z for a new comparison.
+
+## Material spectra near poles
+
+See results/POLES.md. Evaluate all 4,097 size parameters per law
+independently. Then use the same subset, validation and order rules
+as the PEC frequency solver. The ordinary band span saved no work
+on the resin or the magnetic sphere. Limiting fractional span to
+four times the loss scale omitted 1,035 and 1,491 evaluations.
+Worst dB changes were 0.0018 and 0.0002 respectively. For glass,
+lossless, dense and the nearly reactive pole, that limit retained
+every requested frequency. This is a sampling trial on exact data.
+It cannot rule out a missed resonance between tests. Next check
+material-aware windows on actual 3-D solves, accounting for shared
+mesh sizing, parameter changes, table knots and weak loss. Direct
+frequency sweeps remain the default.
