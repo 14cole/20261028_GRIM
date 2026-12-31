@@ -1,8 +1,8 @@
-"""main_window.py CHECKOUT OUT: a full-wave result in the rest of GRIM, with pictures in OUT.
+"""main_window.py CHECKOUT OUT [coated]: a full-wave result in the rest of GRIM, with pictures in OUT.
 
 The example rocket solved in full wave in the PO Solver tab of the main window; then "Use these settings" of the finished
 run, the file opened again, the same file as the body in Assembly with the words there, "Show in Plotting", all four
-themes, and a run by physical optics afterward with the settings that came back.
+themes, and a run by physical optics afterward with the settings that came back. With "coated" the fins get a coating.
 """
 import os
 import shutil
@@ -18,7 +18,8 @@ sys.path[:0] = [str(tree), str(tree / "tools/GHOST"), str(tree / "GRIM_Backend/t
 
 def main():
     from GRIM_Backend.tests import test_plot_window as W
-    from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QCheckBox
+    from PySide6.QtWidgets import QApplication, QFileDialog, QLabel, QPushButton
+    from unittest import mock
 
     class One(W.WindowTestCase):
         def runTest(self):
@@ -60,6 +61,11 @@ def main():
         page.axes[key].mode.setCurrentIndex(0)
     until(ready)
     page.full_wave.click()
+    if "coated" in sys.argv[3:]:
+        choice = page.materials.choice("fins")
+        choice.setCurrentIndex(choice.findText("Material file\u2026"))
+        with mock.patch.object(QFileDialog, "getOpenFileName", return_value=(str(tree / "GRIM_Backend/po/example/magnetic_100mil.csv"), "")):
+            choice.activated.emit(choice.currentIndex())
     until(ready)
     print("before:", page.run_time.text(), "|", Path(page.output.path()).name)
     page.solve_button.click()
@@ -88,6 +94,15 @@ def main():
     page.runs.use_button.click()
     until(ready)
     print("its settings: full wave", page.full_wave.isChecked(), "GHOST", page.round_body.isChecked(), "| frequencies", page._entered("frequencies_ghz"))
+
+    page.runs.select(opened)
+    page.plotting_button.click()
+    rest(2.0)
+    print("Show in Plotting: now on tab", names[window.main_tabs.currentIndex()], "| datasets",
+          [window.table.item(row, 0).text() for row in range(window.table.rowCount())], "|", window.status.currentMessage())
+    window.grab().save(str(out / "plotting.png"))
+    window.main_tabs.setCurrentIndex(names.index("PO Solver"))
+    rest(0.5)
 
     for theme in ("Colorful", "Dark", "Neutral Dark", "Windows Classic"):
         window._apply_application_palette(theme, persist=False)

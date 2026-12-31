@@ -80,6 +80,8 @@ def main():
         begun = time.time()
         t = np.stack([drawn[..., 2], -drawn[..., 1], drawn[..., 0]], axis=2) / wave     # nose at +x, up at +z
         mesh = check.Mesh(t).operators().incident(-az, el)
+        for each in "TKH":                                          # half the memory
+            setattr(mesh, each, getattr(mesh, each).astype(np.complex64))
         filled = time.time() - begun
         for case in cases.split(","):
             begun = time.time()

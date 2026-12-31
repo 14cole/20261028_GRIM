@@ -14,34 +14,39 @@ sys.path[:0] = [HERE, os.path.join(HERE, "../UPD-274"), os.path.join(HERE, "../.
 from known import db, option, solved, tree                       # reads the arguments, too
 
 
-def main():
+def on_vehicle(vehicles, name, ghz, case, folder, **more):
+    """GRIM's field on the vehicle, (look, [VV, HH]) with the elevations first and azimuth from the nose, and its record."""
     import numpy as np
     from coated_refs import on_fins
     from coated_round import coating, write_blocks
-    vehicles, references = sys.argv[2:4]
     turn = np.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])        # nose to +y, up to +z
+    drawn = np.load(f"{vehicles}/cad_{name}.npy")
+    mesh = os.path.join(folder, name + ".exo")
+    write_blocks(mesh, drawn @ turn, on_fins(name, drawn).astype(int), ["body", "fins"])
+    on = {"body": "metal", "fins": "metal"}
+    for each in case.split("&") if case != "bare" else []:
+        where, skin = each.split("=")
+        on.update({"body": skin, "fins": skin} if where == "all" else {where: skin})
+    field, record, made = solved(mesh, [float(ghz)], np.arange(-90.0, 91.0), [0.0, 10.0, 20.0, 30.0],
+                                 block_coatings={block: coating(folder, skin) for block, skin in on.items()}, **more)
+    return field[::-1, :, 0, :2].transpose(1, 0, 2).reshape(-1, 2), record, made
+
+
+def main():
+    import numpy as np
+    vehicles, references = sys.argv[2:4]
     for run in (each.split("=", 1)[1] for each in sys.argv[4:] if each.startswith("RUN=")):
         name, ghz, case, *sizes = run.split(":")
         known, other = (np.load(f"{references}/{name}_{size}_{ghz}_{case}.npz")["level"] for size in sizes[:2])
-        drawn = np.load(f"{vehicles}/cad_{name}.npy")
-        fins = on_fins(name, drawn)
         settled = np.abs(known - other) < 0.5
         with tempfile.TemporaryDirectory() as folder:
-            mesh = os.path.join(folder, name + ".exo")
-            write_blocks(mesh, drawn @ turn, fins.astype(int), ["body", "fins"])
-            on = {"body": "metal", "fins": "metal"}
-            for each in case.split("&") if case != "bare" else []:
-                where, skin = each.split("=")
-                on.update({"body": skin, "fins": skin} if where == "all" else {where: skin})
             ways = {"full wave": {}}
             if option.get("po") == "1":
                 ways["PO"] = dict(full_wave=False)
             for way, more in ways.items():
                 begun = time.time()
-                field, record, made = solved(mesh, [float(ghz)], np.arange(-90.0, 91.0), [0.0, 10.0, 20.0, 30.0],
-                                             block_coatings={block: coating(folder, skin) for block, skin in on.items()}, **more)
+                mine, record, made = on_vehicle(vehicles, name, ghz, case, folder, **more)
                 took = time.time() - begun
-                mine = field[::-1, :, 0, :2].transpose(1, 0, 2).reshape(-1, 2)      # elevation first, azimuth from the nose
                 off, deep = db(mine) - known, known - known.max(axis=0)
                 wrong = np.abs(off) > 3
                 print(f"== {name} {ghz} GHz {case}, {way}: {took:.0f} s, {record.get('unknowns', 0):,} unknowns, {100 * record.get('coated_share', 0):.0f}% coated; {made['warnings']}")

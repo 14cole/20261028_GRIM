@@ -69,7 +69,10 @@ def main():
             path = os.path.join(folder, f"box_{units}.stl")
             write_stl(path, cube * scale)
             got[units] = solved(path, [1.0], az, el, units=units, coating=ram)[0]
-            print(f"box in {units}: largest difference from meters {np.abs(db(got[units][..., :2]) - db(got['m'][..., :2])).max():.3f} dB")
+            right = db(got["m"][..., :2]) - db(got["m"][..., :2]).max()
+            off = np.abs(db(got[units][..., :2]) - db(got["m"][..., :2]))
+            print(f"box in {units}: largest difference from meters {off.max():.3f} dB, {-right.flat[off.argmax()]:.0f} dB below the peak; "
+                  f"within 20 dB of the peak {off[right > -20].max():.3f} dB")
     if "area" in parts:
         cube = box((-0.1, -0.2, -0.03), (0.1, 0.2, 0.03))
         ram, front = coating(folder, "60+90j"), (cube[:, :, 1] > 0.199).all(axis=1)

@@ -1,13 +1,15 @@
 # UPD-274, PO Solver: "Full wave" for whole bodies of bare metal
 
-PO Solver session, commit `81a60a1365c6c89c34c0e5b0bed2734b0d29d033` ([submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8247722761)). Reviewed on 2026-12-31, on `main` with 273 updates.
+PO Solver session, first submitted as commit `81a60a1365c6c89c34c0e5b0bed2734b0d29d033` ([submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8247722761)) and, after this review, as `449e1aa68cbc3885ab0ea7529c929de105dffce2` ([submission](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8249771202)). Reviewed on 2026-12-31, on `main` with 273 updates.
 
-**Result: back to the session, for two faults. What it calculates is right.**
+**Result: right, after one return for two faults. Merged together with [UPD-275](../UPD-275/README.md), which adds the coatings.**
 
 - Its levels hold against exact solutions, against GHOST and against a full-wave solver written for these reviews: 98.3 to 99.9% of the settled looks at four finned vehicles are within 3 dB. Where it is further off, the level lies at least 29 dB below the strongest one.
 - Ordinary runs of the PO Solver write the same files as before, to the last bit.
 
-## The two faults
+## The two faults of the first submission
+
+Both are corrected in `449e1aa68`, much as proposed here. The ball of 327,680 triangles is within 0.002 dB of the exact series, and on Windows a run whose process is ended at one of ten moments ends within 0.1 s with a message.
 
 **1. Meshes of more than about 92,700 triangles are refused, with a wrong reason.** "Full wave needs a closed skin, in which every side of a triangle meets one other. Here more than two meet at some sides." comes for a whole ball of 327,680 triangles. In `skin_of` one of the two products that number the sides of the triangles stays in 32 bits:
 
@@ -23,17 +25,18 @@ Until the process has taken over its end of the connection, Windows keeps that e
 
 Remedies for both were tried: [`remedies.diff`](remedies.diff). The process says "ready" first and only then gets its work, and GRIM looks whether the process is still there whenever nothing has come. With them all ten cases end within 0.1 s on Windows, and `test_po_full_wave` and `test_po_solver` pass there.
 
-## Smaller points
+## Smaller points, corrected as well
 
-- **Assembly still calls the body "Body (estimate)"** in the list of parts and on the Results page (`vehicle_ui.py:453`, `response_comparison.py:624`), although the sentence below it now says "Solved from the mesh rocket.exo: bare metal, full wave."
-- **"More looks take hardly any time" in the guide is not so for thousands of looks.** 14,400 looks instead of 360 took 27 s instead of 4 s at 1 GHz, and 129 s instead of 18 s at 2 GHz (example rocket). At 2 GHz the time told beforehand was 72 s.
+- **Assembly still called the body "Body (estimate)"** in the list of parts and on the Results page (`vehicle_ui.py:453`, `response_comparison.py:624`), although the sentence below it said "Solved from the mesh rocket.exo: bare metal, full wave."
+- **"More looks take hardly any time" in the guide was not so for thousands of looks.** 14,400 looks instead of 360 took 27 s instead of 4 s at 1 GHz, and 129 s instead of 18 s at 2 GHz (example rocket). At 2 GHz the time told beforehand was 72 s.
 
 ## Checked
 
 | What | Result |
 | --- | --- |
 | All tests on Linux | 129 of 129 files |
-| All tests on Windows | right but for fault 2, and for a test that was fickle before (below) |
+| All tests on Windows | 129 of 129 files, together with UPD-275; the first submission was right but for fault 2 and a test that was fickle before (below) |
+| Random use of the whole window, the first submission | 4,437 actions, no error |
 | The compiled parts, built again from their source with Zig 0.13.0 | the same bytes |
 | Ordinary runs before and now: rocket bare, with one bounce, coated, with a coating for a block, with GHOST; a box with its normals turned; millimeters | all 24 entries of the nine files the same to the last bit |
 | Ball, 1 MHz to 3 GHz, against its exact series | within 0.04 dB and 0.7 degrees |
@@ -50,7 +53,7 @@ Remedies for both were tried: [`remedies.diff`](remedies.diff). The process says
 | **Cancel** | the run ends within 0.25 s, at the start, in the matrix and in the factors; no file and no process is left |
 | GRIM killed during a run | its solver process ends at once |
 | The tab: texts, both boxes, a coating, too little memory, a mesh with a hole | right |
-| "Use these settings", the file opened again, "Use as the body in Assembly", all four themes | right but for the label above |
+| "Use these settings", the file opened again, "Use as the body in Assembly", "Show in Plotting", all four themes | right |
 | The new tests on Python 3.13 | 13 of 13 |
 
 ## Against known answers
