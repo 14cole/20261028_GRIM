@@ -2,7 +2,7 @@
 
 The cup is 0.2 m wide and 0.4 m long, open at its -y end, its wall and its bottom 1 mm thick. The inner and the outer skin have as many sides, once with their corners
 beside each other and once shifted by half a side, as two surfaces that CAD divides by themselves: then the inner skin
-comes out through the outer one if the sides are few. Full wave (and PO) against GHOST's solution of the round cup.
+comes out through the outer one if the sides are few. Full wave against GHOST's solution of the round cup.
 """
 import math
 import os
@@ -55,16 +55,17 @@ def main():
             sag = RADIUS * (1 - math.cos(math.pi / sides))
             path = os.path.join(folder, f"cup_{sides}_{shift}.stl")
             write_stl(path, cup(sides, shift))
-            for full in (True, False):
-                try:
-                    field, record, made = solved(path, [ghz], az, el, full_wave=full)
-                except ValueError as exc:
-                    print(f"{ghz} GHz, {sides} sides shifted by {shift}: refused: {exc}")
-                    continue
-                off = np.abs(db(field[:, :, 0, :2]) - db(exact))
-                print(f"{ghz} GHz, {sides} sides, inner skin shifted by {shift} of a side (chords leave the round by {1000 * sag:.2f} mm, wall 1 mm), "
-                      f"{'full wave' if full else 'PO'}: within 1 dB {100 * (off < 1).mean():.1f}%, 3 dB {100 * (off < 3).mean():.1f}%, most {off.max():.1f} dB; "
-                      f"{record.get('unknowns', '')} unknowns; {made['warnings']}", flush=True)
+            try:
+                field, record, made = solved(path, [ghz], az, el)
+            except ValueError as exc:
+                print(f"{ghz} GHz, {sides} sides shifted by {shift}: refused: {exc}")
+                continue
+            mine, right = db(field[:, :, 0, :2]), db(exact)
+            off = np.abs(mine - right)
+            strong = right > right.max() - 20
+            print(f"{ghz} GHz, {sides} sides, inner skin shifted by {shift} of a side (chords leave the round by {1000 * sag:.2f} mm, wall 1 mm): "
+                  f"within 1 dB {100 * (off < 1).mean():.1f}%, 3 dB {100 * (off < 3).mean():.1f}%, most {off.max():.1f} dB, "
+                  f"{off[strong].max():.1f} dB within 20 dB of the peak; {record.get('unknowns', '')} unknowns; {made['warnings']}", flush=True)
 
 
 if __name__ == "__main__":

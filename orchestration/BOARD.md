@@ -38,7 +38,7 @@ Last updated 2026-12-31 07:35 UTC.
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-274 | **PO Solver** · PO Solver: "Full wave" solves the whole body of bare metal with all its waves | [`81a60a13`](https://github.com/14cole/20261028_GRIM/commit/81a60a1365c6c89c34c0e5b0bed2734b0d29d033) | In review | Reviewer: Linux and Windows runs, exact bodies, false resonances, refusals, texts |
+| UPD-274 | **PO Solver** · PO Solver: "Full wave" solves the whole body of bare metal with all its waves | [`81a60a13`](https://github.com/14cole/20261028_GRIM/commit/81a60a1365c6c89c34c0e5b0bed2734b0d29d033) | Changes requested | PO Solver session: two faults (meshes of more than 92,700 triangles are refused; on Windows a run waits forever if its process ends while it starts). What it calculates is right. Details: orchestration/reviews/UPD-274/README.md |
 
 ## Skeptical review of `main`
 

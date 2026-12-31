@@ -17,9 +17,16 @@ begin, end = faces.ravel().astype(np.int64), faces[:, [1, 2, 0]].ravel()
 
 `end * len(first)` overflows with more than 46,340 corners. With both in 64 bits the same ball takes 10 s and is within 0.002 dB of the exact series, and two vehicles whose triangles were cut to 126,848 and 132,992 give what they gave with 2,000 (see below).
 
-**2. On Windows a run waits forever if its process ends while it starts,** as when Windows has no memory left for it or a virus scanner stops it. RESULT_WINDOWS
+**2. On Windows a run waits forever if its process ends while it starts,** as when Windows has no memory left for it or a virus scanner stops it. The process was killed at five moments ([`killed_early.py`](killed_early.py)): 0 and 0.1 s after its start GRIM waits without end, from 0.3 s on it says so at once, as it always does on Linux. With the example rocket **Cancel** isn't heard either, so only closing GRIM helps.
 
-Both remedies were tried: [`remedies.diff`](remedies.diff). RESULT_REMEDY
+Until the process has taken over its end of the connection, Windows keeps that end open in GRIM itself. So the connection never breaks, and `connection.send` of more than a few kilobytes waits for a reader that never comes. The update's own test `test_says_when_its_process_ends` finds this on Windows: it waited for 10 minutes, twice. `main`'s own Windows run would stop there, too.
+
+Remedies for both were tried: [`remedies.diff`](remedies.diff). The process says "ready" first and only then gets its work, and GRIM looks whether the process is still there whenever nothing has come. With them all ten cases end within 0.1 s on Windows, and `test_po_full_wave` and `test_po_solver` pass there.
+
+## Smaller points
+
+- **Assembly still calls the body "Body (estimate)"** in the list of parts and on the Results page (`vehicle_ui.py:453`, `response_comparison.py:624`), although the sentence below it now says "Solved from the mesh rocket.exo: bare metal, full wave."
+- **"More looks take hardly any time" in the guide is not so for thousands of looks.** 14,400 looks instead of 360 took 27 s instead of 4 s at 1 GHz, and 129 s instead of 18 s at 2 GHz (example rocket). At 2 GHz the time told beforehand was 72 s.
 
 ## Checked
 
@@ -32,13 +39,19 @@ Both remedies were tried: [`remedies.diff`](remedies.diff). RESULT_REMEDY
 | Ball, 1 MHz to 3 GHz, against its exact series | within 0.04 dB and 0.7 degrees |
 | The same at 101 frequencies from 1.29 to 1.34 GHz, around its false resonance | within 0.033 dB, smooth from one to the next to 1.5e-7 |
 | Names and signs: a box from all sides against PO, an irregular tetrahedron all around against the reviews' solver | VV, HH and VH right, VH with its sign; phase within 8.1 degrees |
-| Units: meters, inches, feet, millimeters; triangles facing in or some of them turned | the same within 0.1 dB; UNITS |
+| Units: meters, inches, feet, millimeters | the same within 0.1 dB, in millimeters 0.22 dB in nulls |
+| Triangles that face inward, some of them turned, some of them twice, "Flip normals" | solved right |
+| A body far from the origin of its mesh, up to 1 km | within 0.044 dB and 0.41 degrees |
+| A frequency alone and in a run with others (they may share triangles) | 99.6% within 0.5 dB, most 0.8 dB in a null |
+| 21 frequencies from 0.9 to 1.1 GHz, whose triangles change three times | no jumps |
+| The matrix of a body that is far too large for this computer (122,634 unknowns, 120 GB), some rows of it | the same as from a small part of the body, to 3e-8 |
 | Computers without AVX2 | the same fields, the matrix takes 6.1 s instead of 5.6 s |
 | Open skins, solids that touch, meet at an edge or a corner, or run into each other | refused in plain words; solids that lie apart are solved right |
 | **Cancel** | the run ends within 0.25 s, at the start, in the matrix and in the factors; no file and no process is left |
 | GRIM killed during a run | its solver process ends at once |
 | The tab: texts, both boxes, a coating, too little memory, a mesh with a hole | right |
-| MAIN_WINDOW | |
+| "Use these settings", the file opened again, "Use as the body in Assembly", all four themes | right but for the label above |
+| The new tests on Python 3.13 | 13 of 13 |
 
 ## Against known answers
 
@@ -99,13 +112,26 @@ The electric field equation alone fails at single frequencies at which the close
 
 ## Time and memory
 
-TIME_TABLE
+As the tab tells them beside **Solve**, and as they were. 360 looks if nothing else is said, on four processor cores without other work.
+
+| Body | Unknowns | Told | Took |
+| --- | --- | --- | --- |
+| Example rocket, 1 GHz | 4,533 | 9 s, 0.70 GB | 4 s, 0.35 GB |
+| 2 GHz | 10,548 | 21 s, 1.58 GB | 18 s, 1.34 GB |
+| 3 GHz | 11,436 | 27 s, 1.76 GB | 19 s, 1.42 GB |
+| 4 GHz | 14,709 | 41 s, 2.53 GB | 32 s, 2.04 GB |
+| 6 GHz | 31,296 | 177 s, 9.06 GB | 235 s, 8.88 GB |
+| Rocket with four tail fins, 3 GHz | 15,087 | 49 s, 2.63 GB | 37 s, 2.27 GB |
+| Example rocket, 1 GHz, 14,400 looks | 4,533 | 27 s, 0.70 GB | 27 s, 0.42 GB |
+| 2 GHz, 14,400 looks | 10,548 | 72 s, 1.58 GB | 129 s, 1.50 GB |
+
+On a Windows runner with four cores: 1 to 4 GHz took 7, 34, 36 and 59 s, 0.7 to 1.2 times as long as told.
 
 ## What stays
 
 - Bare metal and one closed skin around everything that touches. Coatings follow as step 2.
-- THIN_SHELL
-- Not tried: more than TOP_UNKNOWNS unknowns. The machine of these reviews has 16 GB.
+- A mesh that runs into itself isn't noticed. In a cup with a wall 1 mm thick whose two skins are drawn so coarsely that they cross each other, this did no harm: at 1 and 2 GHz 94 and 86% of the looks were within 3 dB of the round cup, and 96 and 83% with as few sides but no crossing. It is the coarse drawing that costs accuracy in such a cavity: with 72 sides 99 and 98% are.
+- Not tried: more than 31,296 unknowns as a whole run. The machine of these reviews has 16 GB.
 - A test of Assembly failed once on Windows, and passed when it ran alone: `test_a_process_that_ends_as_another_one_starts` needs about 1.2 GB of free memory for its processes, and gets none if the runner is short of it. This is not from the update.
 
 ## Scripts
@@ -120,4 +146,5 @@ TIME_TABLE
 | `odd.py`, `thin_shell.py` | meshes that are open, touch, cross or face inward; a thin wall that runs into itself |
 | `same_files.py` | ordinary runs of two versions |
 | `in_window.py`, `main_window.py` | the tab, and the result in the rest of GRIM |
+| `company.py`, `large_matrix.py` | neighboring frequencies, a body far from its origin, a matrix too large for this computer |
 | `killed_early.py`, `left_alone.py`, `time_and_memory.py`, `on_windows.py` | the solver's process, time and memory, all of it on Windows |

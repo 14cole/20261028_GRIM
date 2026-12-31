@@ -4079,8 +4079,8 @@
       "title": "PO Solver: \"Full wave\" solves the whole body of bare metal with all its waves",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "81a60a1365c6c89c34c0e5b0bed2734b0d29d033",
-      "state": "In review",
-      "next": "Reviewer: Linux and Windows runs, exact bodies, false resonances, refusals, texts",
+      "state": "Changes requested",
+      "next": "PO Solver session: two faults (meshes of more than 92,700 triangles are refused; on Windows a run waits forever if its process ends while it starts). What it calculates is right. Details: orchestration/reviews/UPD-274/README.md",
       "comment": 8247722761,
       "base": "6312c43428a4ee664236a4b226a226a34e881754"
     }

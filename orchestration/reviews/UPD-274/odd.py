@@ -32,7 +32,7 @@ def main():
         return solver.fields(r, v, h)
 
     answers = {"ball_in_ball": "ball", "can_some_faces_turned": "can", "can_inside_out": "can", "can_in_millimeters": "can",
-               "two_balls_apart": by_mom}
+               "can_some_triangles_twice": "can", "two_balls_apart": by_mom}
     names = option["only"].split(";") if "only" in option else list(bodies.odd_meshes())
     for name in names:
         try:
