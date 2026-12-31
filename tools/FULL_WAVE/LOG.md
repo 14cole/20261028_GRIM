@@ -926,3 +926,19 @@ error tests and the distinction between dense refinement and a
 projected hierarchical test. See METHOD.md. The metal job is still
 working through the largest block. Next measure the actual profile,
 cache sweeps, coated fields and the independent meridian cases.
+
+## High-degree narrow-gap control
+
+Windows 52986467622 passed. python -m unittest checks.test_multipoles
+passed all six tests. For collinear spheres use a separate degree matrix
+per azimuthal index. The reference integrates the illumination exactly
+in longitude via the Jacobi-Anger expansion and the translations on
+one meridian. Check against full vector-harmonic translation, including
+a rotated mixed pair. For results/gap_pilot.jsonl and gap_high.jsonl
+run OPENBLAS_NUM_THREADS=1 python -m checks.gaps pec .25 --prepare
+--degree D for D of 48 then 96. EPYC 9V74 Linux one thread while the
+10 GHz run was active. At gap 0.25 mm, 1.05 GHz and 400 polarization
+samples, the difference from degree 24 to 48 was 0.2621 dB worst
+(1.82 s, 72 MiB for the higher reference) and from 48 to 96 it was
+0.00757 dB (3.58 s, 106 MiB). This controls the reference only.
+Next compare the 3-D solver on both irregular and ring input meshes.
