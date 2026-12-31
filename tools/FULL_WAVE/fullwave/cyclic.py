@@ -270,6 +270,7 @@ def matrix_modes(operator,modes,threads,cancel,stats):
         z[:,part] = fft(t,axis=1,workers=threads,overwrite_x=True).swapaxes(0,1)
         stats.record('reduction',start)
         del raw,t
+        stats.notify('Assembled modal rows',min(lo+step,width),width)
     return z
 
 
@@ -375,6 +376,7 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
                 stats.record('far_field',start)
             if mono and probes is not None:
                 probes.finish()
+            stats.notify('Solved angular samples',min(lo+chunk,len(r)),len(r))
             del receive
             if mono:
                 del b

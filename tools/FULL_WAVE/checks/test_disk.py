@@ -67,3 +67,31 @@ class OutOfCore(unittest.TestCase):
             self.assertTrue(state)
             self.assertTrue(all(f.closed for f in state))
             self.assertFalse(list(Path(folder).iterdir()))
+
+    def test_interrupt_inside_transfer(self):
+        import io
+        from fullwave.disk import _read,_write
+        class Partial(io.BytesIO):
+            def readinto(self,target):
+                return super().readinto(target[:5])
+
+            def write(self,source):
+                return super().write(source[:5])
+        data = np.arange(7,dtype=np.float64)
+        for transfer in (_read,_write):
+            f = Partial(data.tobytes())
+            with self.assertRaises(InterruptedError):
+                transfer(f,np.zeros_like(data),lambda:f.tell()>10)
+            self.assertEqual(f.tell(),15)
+
+    def test_reports(self):
+        output = []
+        stats = Stats(progress=output.append)
+        stats.notify('Assembled',12,1000)
+        self.assertFalse(output)
+        stats.last -= 60.
+        stats.notify('Assembled',20,1000,250000000)
+        stats.notify('Solving',1,8,force=True)
+        self.assertIn('20 of 1,000',output[0])
+        self.assertIn('0.25 GB',output[0])
+        self.assertIn('1 of 8',output[1])

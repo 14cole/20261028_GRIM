@@ -275,7 +275,7 @@ def _apply(tensor, x):
     return np.einsum('nsij,nsj->nsi',tensor,x.reshape(tensor.shape[:2]+(3,))).reshape(len(tensor),-1)
 
 
-def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel):
+def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel, progress=None):
     """Left-preconditioned volume-polarization solve for each independent RHS."""
     k = kd/d
     n, count = len(points), chi.shape[1]*3
@@ -292,6 +292,8 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel):
     send, polar = (r,pol) if transmitter is None else frame(*transmitter)
     result = np.zeros((len(r),2,2),complex)
     iterations, worst = [], 0.
+    from .direct import Stats
+    stats = Stats(progress=progress)
     for l,(direction,basis) in enumerate(zip(send,polar)):
         # Average the plane wave over a Cartesian cell, using NumPy's normalized sinc.
         phase = np.exp(1j*k*(points@direction))*np.prod(np.sinc(kd*direction/(2*np.pi)))
@@ -307,6 +309,7 @@ def _fields(points, chi, kd, d, conv, r, pol, transmitter, tolerance, cancel):
                 raise ValueError(f"Polarization iteration failed to converge. Relative residual {residual:.3g}")
             worst = max(worst,residual)
             iterations.append(len(steps))
+            stats.notify('Solved volume excitations',len(iterations),len(send)*2)
             source = u.reshape(n,count)
             wanted = slice(l,l+1) if transmitter is None else slice(None)
             for start in range(0,len(r[wanted]),32):
@@ -405,7 +408,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             if index>2:
                 info['alerts'].append("High-contrast volume model requires a convergence check")
             conv = Convolution(shape,k*d,active,chi.shape[1]==2,cancel)
-            f,it,res = _fields(points,chi,k*d,d,conv,r,pol,transmitter,2.e-7,cancel)
+            f,it,res = _fields(points,chi,k*d,d,conv,r,pol,transmitter,2.e-7,cancel,progress)
             fields.append(f)
             info.update(dof=3*len(active)*chi.shape[1],max_iterations=it,relative_residual=res,
                         seconds=perf_counter()-start)

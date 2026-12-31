@@ -10,8 +10,9 @@ from .topology import check
 
 class Files:
     """Acquire all anonymous work files in one scope, including on cancellation."""
-    def __init__(self, folder):
+    def __init__(self, folder, cancel=None):
         self.folder = folder
+        self.cancel = cancel
         self.opened = []
 
     def new(self):
@@ -24,19 +25,21 @@ class Files:
             self.opened.pop().close()
 
 
-def _read(f,a):
+def _read(f,a,cancel=None):
     v = memoryview(a).cast('B')
     while v:
-        count = f.readinto(v)
+        check(cancel)
+        count = f.readinto(v[:16<<20])
         if not count:
             raise OSError("Truncated full-wave scratch file")
         v = v[count:]
 
 
-def _write(f,a):
+def _write(f,a,cancel=None):
     v = memoryview(np.ascontiguousarray(a)).cast('B')
     while v:
-        count = f.write(v)
+        check(cancel)
+        count = f.write(v[:16<<20])
         if not count:
             raise OSError("Cannot write full-wave scratch file")
         v = v[count:]
@@ -62,7 +65,7 @@ class Matrix:
             raise ValueError("Invalid row scatter into disk sector")
         for i, row in enumerate(rows):
             self.fp.seek(int(row)*self.n*16)
-            _write(self.fp,values[i])
+            _write(self.fp,values[i],self.files.cancel)
         self.complete[rows] = True
 
     def __getitem__(self,sl):
@@ -71,7 +74,7 @@ class Matrix:
             raise ValueError("Cannot read unassembled or out-of-order disk rows")
         self.fp.seek(first*self.n*16)
         data = np.empty((end-first,self.n),complex)
-        _read(self.fp,data)
+        _read(self.fp,data,self.files.cancel)
         return data
 
     def columns(self,first,width,dtype,cancel):
@@ -115,7 +118,7 @@ class Factors:
             self.backend.factor(self.n-start,size,ptr,self.n,self.piv,start)
             self.diagonal[start:start+size] = abs(panel[start:start+size].diagonal())
             self.fp.seek(start*self.n*self.stride)
-            _write(self.fp,panel.T)
+            _write(self.fp,panel.T,cancel)
             del panel
 
     def _apply(self,start,rhs,lower,cancel):
@@ -125,7 +128,7 @@ class Factors:
         end = start+size
         data = np.empty((n,size),dtype=self.dtype,order='F')
         self.fp.seek(start*n*self.stride)
-        _read(self.fp,data.T)
+        _read(self.fp,data.T,cancel)
         base,target = data.ctypes.data,rhs.ctypes.data
         nb = rhs.shape[1]
         if lower:
@@ -163,7 +166,7 @@ class Stored:
             raise ValueError("Compressed temporary data exceeded the planned disk space. "
                              "Use more memory or reduce resolution")
         spool.fp.seek(self.offset)
-        _write(spool.fp,a.T if self.transpose else a)
+        _write(spool.fp,a.T if self.transpose else a,spool.cancel)
         spool.end += a.nbytes
 
     def __len__(self):
@@ -173,7 +176,7 @@ class Stored:
         shape = self.shape[::-1] if self.transpose else self.shape
         a = np.empty(shape,self.dtype)
         self.spool.fp.seek(self.offset)
-        _read(self.spool.fp,a)
+        _read(self.spool.fp,a,self.spool.cancel)
         return a.T if self.transpose else a
 
 
@@ -181,6 +184,7 @@ class Spool:
     """One file for all packed leaves, so large trees do not exhaust file handles."""
     def __init__(self,files,limit):
         self.fp = files.new()
+        self.cancel = files.cancel
         self.end = 0
         self.limit = limit
 

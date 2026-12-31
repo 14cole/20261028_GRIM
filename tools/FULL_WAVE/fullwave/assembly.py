@@ -81,12 +81,12 @@ def active_indices(mapping, nt):
     return np.ascontiguousarray(np.flatnonzero(active), np.int32)
 
 
-def _parallel(n, workers, block, stop, cancel):
+def _parallel(n, workers, block, stop, cancel, *, interruptible=False):
     if not n:
         return
     check(cancel)
     workers = max(1,min(int(workers),64,n))
-    if workers==1 and cancel is None and n<=100:
+    if workers==1 and cancel is None and n<=100 and not interruptible:
         block(0,n)
         return
     step = math.ceil(n/workers)
@@ -234,7 +234,8 @@ class Operator:
                 raise InterruptedError("Assembly canceled")
         if not len(rows) or not width:
             return result
-        _parallel(len(rows),threads,block,stop,cancel)
+        _parallel(len(rows),threads,block,stop,cancel,
+                  interruptible=self.near_tolerance is not None or result.size>200000)
         for data in records:
             self.near_stats[1:3] += data[1:3]
             self.near_stats[7:] += data[7:]

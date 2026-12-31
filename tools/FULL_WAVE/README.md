@@ -1,0 +1,257 @@
+# FULL_WAVE
+
+Compute coherent three-dimensional radar scattering from a surface file
+or a NumPy triangle array. This tool runs in a terminal or a Python
+process. GRIM is only needed for the optional interoperability tests.
+The answer is the complex far-field amplitude in meters, with all four
+linear polarization channels.
+
+**Engineering use.** A converged linear solve can still give a wrong
+answer near an edge, a resonance or a null. Check the warnings and
+per-direction changes. Verify a new class of targets against independent
+data. There is no universal per-look accuracy guarantee. See
+[METHOD.md](METHOD.md) for the equations, evidence and failure cases.
+
+## First run
+
+Use 64-bit CPython 3.11 or newer on Windows x64 or x86-64 Linux with
+glibc 2.28 or later. From this folder, or after copying this folder alone,
+run the following in a virtual environment.
+
+```text
+python -m pip install numpy scipy
+python -m fullwave examples/box.json --plan
+python -m fullwave examples/box.json
+python -m fullwave examples/sheet.json --verify
+```
+
+The first run writes `examples/box.grim`. The plan builds the mesh and
+reports currents, factor sizes and estimated wall time, RAM and temporary
+disk by frequency. Estimates depend on the processor, BLAS, geometry and
+numerical ranks. A plan can describe a job that won't fit. The solver
+checks the available budget before assembly. For expensive jobs, start
+with one frequency.
+
+The x64 libraries in `fullwave/lib` use baseline x86-64 instructions.
+No compiler, graphics card, downloaded model or license server is
+required. Set thread counts **before** starting Python. The options
+field `threads` controls the native kernels. BLAS can use a separate
+thread pool. These settings reproduce the four-thread Linux runs.
+
+```bash
+export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+```
+
+In Windows PowerShell use
+
+```powershell
+$env:OPENBLAS_NUM_THREADS = "4"
+$env:OMP_NUM_THREADS = "4"
+$env:MKL_NUM_THREADS = "4"
+```
+
+Use `-o my.grim` for an output relative to the working directory. Paths
+inside the job are relative to the job file. To stop, press Ctrl+C, or
+start with `--stop-file stop.flag` and create that file when needed.
+Exit codes are 0 for success, 2 for refusal, 130 for cancellation.
+The writer uses a same-directory temporary archive and a final atomic
+replacement. A previous result remains in place on error or cancellation.
+
+## Python
+
+```python
+from pathlib import Path
+import numpy as np
+from fullwave import solve, read_surface_blocks
+
+mesh = Path("examples/box.facet")
+triangles, labels, names = read_surface_blocks(mesh)
+print(names)
+result = solve(mesh, [0.9, 1.0], np.arange(360.), [0., 15.],
+               units="m", options={"quality": "survey"})
+result.save("box.grim")
+print(result.field.shape, result.sigma[0, 0, 0])
+for info in result.diagnostics:
+    print(info["ghz"], info["alerts"])
+```
+
+Pass `plan=True` to return a list of plans. Use `progress=None` to
+silence messages or supply a function taking a string. For interactive
+cancellation pass a zero-argument function returning true to `cancel` in
+both `solve` and `Result.save`. Cancellation raises `InterruptedError`.
+A triangle array has shape `(faces, 3, 3)`. A labeled mesh may also be
+the tuple `(triangles, labels, names)`, with one zero-based integer label
+per face indexing the unique strings in `names`. Give the Python API
+expanded one-dimensional axes and use `root` to locate material and
+scratch paths.
+
+## A job file
+
+```json
+{
+  "mesh": "box.facet",
+  "units": "m",
+  "blocks": {"*": {"minus": "pec", "plus": "air"}},
+  "frequencies": [0.9, 1.0],
+  "azimuths": {"start": 0, "stop": 359, "count": 360},
+  "elevations": [0, 15],
+  "options": {"quality": "standard", "memory_gb": 24},
+  "output": "box.grim"
+}
+```
+
+* Units are `m`, `mm`, `cm`, `in` or `ft`. Coordinates of the phase
+  origin are unchanged by unit conversion. The CLI requires units.
+* Frequencies are positive GHz. Angles are degrees. Supply lists or the
+  inclusive linear grid shown above. Default elevation is zero. The
+  Cartesian product is illuminated monostatically. Set
+  `"transmitter": [30, 10]` for a fixed transmitter with a receive grid.
+* Binary or ASCII STL has one block. Facet (`.fac`, `.facet`) and Exodus
+  (`.exo`, `.e`, `.g`, `.gen`) can have named blocks. Use
+  `read_surface_blocks` to inspect names. Classic NetCDF Exodus uses
+  SciPy. HDF5 NetCDF4 Exodus currently needs optional h5py.
+* `*` provides a fallback. The default is a closed PEC in air. Explicitly
+  declare open panels as sheets. The side toward the outward normal
+  of a simple closed body is `plus`. Its interior is `minus`. Use one
+  interface per contact in a partitioned model. Keep region names
+  consistent all the way around a junction. Include a named region
+  inside every closed shell, even if it is air.
+* The solver builds a mesh for each frequency. Preserve the geometry
+  and seams in the input. Remeshing cannot infer an absent tip, a
+  sealed opening or the intended occupant of an overlapping volume.
+  Check the units first if small gaps seem to have closed.
+
+## Boundary and material choices
+
+Complex properties use `[real, imaginary]`. A plain number means real.
+With exp(+jωt) a passive relative permittivity or permeability has
+nonpositive imaginary part. Surface impedance is R+jX in ohms, with
+positive X inductive.
+
+| Boundary | One block's specification |
+| --- | --- |
+| Closed metal | `{"minus":"pec","plus":"air"}` |
+| Opaque impedance skin | `{"minus":"pec","plus":"air","impedance":[50,25]}` |
+| Open PEC sheet in air | `{"sheet":0}` |
+| Resistive sheet in air | `{"sheet":"resistance.csv"}` |
+| Homogeneous solid | `{"minus":"resin","plus":"air"}` |
+| Material contact | `{"minus":"resin","plus":"liner"}` |
+| Metal under a drawn material region | `{"minus":"pec","plus":"liner"}` |
+| Conducting film on a dielectric boundary | `{"minus":"resin","plus":"air","sheet":75}` |
+
+Use `"materials": {"resin":{"eps":[2.5,-0.1],"mu":1}}` in the job for
+the solid example. Each omitted bulk property defaults to unity. Use
+`{"table":"resin.csv"}` instead of the property object to load a GHOST
+bulk table. Both impedance and sheet values may name a GHOST impedance
+CSV. The reader interpolates real and imaginary parts at frequency and
+refuses extrapolation. Examples include [a resistive plate](examples/sheet.json)
+and [its table](examples/resistance.csv).
+
+Use [coated.json](examples/coated.json) for physical shells. List layers
+in order from metal toward air. Each has a bulk `material` and positive
+`thickness_m` in meters regardless of mesh units. The offset constructor
+adds termination walls. For ambiguous offsets or adjacent different
+stacks supply distinct interfaces. An impedance is a model for a local
+field ratio. It cannot generally represent scattering by a resolved
+dielectric shell over a sweep of incidence angles.
+
+### Spatial and directional properties
+
+[graded.json](examples/graded.json) uses the experimental volume integral
+solver. Give a property as `{"diagonal":[2,3,4]}` or a reciprocal symmetric
+`{"tensor":[[2,0,0],[0,3,0],[0,0,4]]}` in the original Cartesian frame.
+Entries may be complex. Assign graded values with `axis`, `at_m` and
+`values`. For three-dimensional data use `{"grid":"medium.npz"}` for
+the property. Save coordinate arrays `x_m, y_m, z_m` and the corresponding
+`eps` or `mu` array, with those three axes first and optional final axes
+of shape `(3,3)`. Cover the occupied cell centers. In Python a callable
+`property(points_m, ghz)` can return a scalar, a tensor or one of either
+per point. The volume route requires bulk materials without conducting
+boundaries. A high-contrast or unresolved model can be refused. Inspect
+the field changes before using the extrapolated amplitude.
+
+## Accuracy, speed and limits
+
+Choose settings in `options`. CLI switches `--quality`, `--verify` and
+`--strict` override job defaults.
+
+| Option | Meaning |
+| --- | --- |
+| `quality` | `survey` is for screening. Start at `standard`, then run `fine` for shorter edges and higher integration order. |
+| `verify` | Repeat on a finer mesh, return the fine solution and keep the signed per-sample dB changes. The volume solver can apply extrapolation after the comparison. |
+| `strict` | Request verification and refuse a result with outstanding alerts. An alert-free result can still have discretization error. |
+| `spacing`, `grading`, `minimum` | Override the target edge in local wavelengths, feature-to-bulk edge ratio, and minimum target resolution based on total area. The final number of currents can differ. |
+| `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
+| `share` | Closed metal magnetic share. Zero enables an electric-only trial with a resonance warning. |
+| `algorithm` | `auto`, `dense`, `hierarchical` or `cyclic`. A complete regular ring mesh can use cyclic Fourier sectors. Otherwise symmetry and memory determine the default path. |
+| `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
+| `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |
+| `rank_tolerance`, `leaf_size` | Local hierarchical approximation and subdivision controls. Tighter rank tolerances increase memory demand. The tolerance does not control RCS error. |
+| `symmetry`, `align`, `fit` | Enable or disable symmetry, a stable geometry frame and CAD chord correction. Set `weld_m` for an explicit absolute vertex tolerance in meters. |
+| `compress_rhs`, `angular_interpolation` | Select independent excitations, or check angular interpolation for the cyclic case. Disable to test all requested columns directly apart from symmetry. |
+| `interior_points` | Off-surface consistency checks on closed boundaries. Zero disables them. No finite set can detect every spurious mode. |
+| `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. The solver can increase the count to resolve the outer wavelength. |
+
+For a large body, try one survey frequency with
+`{"quality":"survey","algorithm":"hierarchical","scratch_dir":"scratch"}`.
+Create the directory first. A lossless 3-D volume or electrically large
+open sheet can exceed desktop resources. Split frequencies or looks to
+reduce sweep workspace. Splitting the angles cannot shrink a single
+matrix. Hierarchical ranks depend on the shape and frequency and can
+exceed preflight assumptions. The implementation stops at its storage
+checks and does not silently relax the requested tolerance.
+
+## Reading results
+
+The `.grim` file is an unpickled NumPy archive in GRIM version 2 raw
+field format. `rcs_complex` has axes azimuth, elevation, GHz, polarization.
+The order is VV, HH, VH, HV, receiving letter first. The mesh's original
+coordinate origin sets phase. With unit incident field the outgoing wave
+is F exp(−jkR)/R. `4π |F|²` is RCS in m². For a fixed transmitter the
+grid describes receive angles. Additional metadata records that mode and
+the transmit angles. Use the original archive for that distinction.
+
+```python
+import json
+import numpy as np
+
+with np.load("examples/box.grim", allow_pickle=False) as a:
+    fields = a["rcs_complex"]
+    sigma_m2 = 4 * np.pi * np.abs(fields)**2
+    with np.errstate(divide="ignore"):
+        dbsm = 10 * np.log10(sigma_m2)
+    for row in json.loads(str(a["full_wave_diagnostics_json"])):
+        print(row["ghz"], row["alerts"])
+    if "full_wave_change_db" in a:
+        change = a["full_wave_change_db"]
+        print(np.unravel_index(np.argmax(abs(change)), change.shape))
+```
+
+A positive change means that the finer mesh increased RCS. Near a null,
+inspect the absolute complex field as well. Monostatic cross-polar
+reciprocity, interior cancellation, linear residuals and mesh comparisons
+diagnose different errors. No single indicator is sufficient.
+
+## Tests and rebuild
+
+Run from this folder in the repository for the complete tests. A
+standalone copy can skip checks that require the GRIM checkout.
+
+```text
+python -m unittest discover -s checks -t . -p "test*.py" -v
+python -m unittest checks.long -v
+```
+
+The distributed binaries suffice for these commands. To verify a build,
+put Zig 0.13.0 on PATH or install it in a separate build environment.
+
+```text
+python -m pip install ziglang==0.13.0
+python native/build.py
+```
+
+The builder cross-compiles both targets and checks the source manifest
+and binary bytes. Use `python native/build.py --install` only when
+intentionally updating the checked-in binaries and hashes. For additional
+external comparisons and machine-readable results, see [METHOD.md](METHOD.md)
+and [LOG.md](LOG.md).

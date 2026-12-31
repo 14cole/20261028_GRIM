@@ -8,7 +8,7 @@ import numpy as np
 
 
 def run():
-    symmetry = Symmetry(np.zeros(3),(1,2),(1,2))
+    symmetry = Symmetry(np.zeros(3),(0,2),(0,2))
     r,e = frame(np.arange(360),np.zeros(360))
     looks = len(fold_looks(symmetry,0.,r,e)[0])
     for row in map(json.loads,Path('results/rocket_10_plan.jsonl').read_text().splitlines()):

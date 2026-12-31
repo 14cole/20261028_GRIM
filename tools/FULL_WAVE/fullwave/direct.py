@@ -30,6 +30,21 @@ class Stats:
     hierarchy_bytes: int = 0
     piece_bytes: int = 0
     alerts: list = field(default_factory=list)
+    progress: object = None
+    started: float = field(default_factory=perf_counter)
+    last: float = field(default_factory=perf_counter)
+
+    def notify(self,stage,done,total,stored=0,*,force=False):
+        if not self.progress:
+            return
+        now = perf_counter()
+        if not force and now-self.last<30.:
+            return
+        self.last = now
+        text = f"{stage} {done:,} of {total:,} after {now-self.started:.1f} s"
+        if stored:
+            text += f", {stored/1.e9:.2f} GB of matrix blocks"
+        self.progress(text)
 
     def record(self, name, start):
         self.seconds[name] = self.seconds.get(name, 0.)+perf_counter()-start
@@ -252,6 +267,7 @@ def assemble(operator, blocks, threads, cancel, stats, files=None):
                         del buf
         del matrix
         stats.record('reduction', start)
+        stats.notify('Assembled test rows',lo+len(selected),len(raw))
     return out
 
 
@@ -382,9 +398,11 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         b,w = wave_batch(slice(None))
     identity = len(blocks)==1 and len(blocks[0].rows)==operator.size
     # Free smaller sectors before creating the largest factor.
-    for idx in sorted(range(len(blocks)),key=lambda i:len(blocks[i].rows)):
+    sequence = sorted(range(len(blocks)),key=lambda i:len(blocks[i].rows))
+    for step,idx in enumerate(sequence):
         check(cancel)
         q = blocks[idx]
+        stats.notify('Solving block',step+1,len(blocks),stats.piece_bytes,force=(step==0))
         z,matrices[idx] = matrices[idx],None
         factor = None if hierarchy is None else z.factor(stats,cancel)
         for start in range(0,looks,chunk):
@@ -396,6 +414,7 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
                                             cancel=cancel,stats=stats,compress_rhs=compress_rhs,
                                             precision=precision,factor=factor,
                                             observe=None if observe is None else observe(sl))
+            stats.notify(f'Block {step+1} solved directions', min(looks,start+chunk),looks)
             if chunk<looks:
                 del b,w
         if factor is not None:

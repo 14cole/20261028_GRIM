@@ -419,6 +419,8 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
             stats.record('compression',start)
             del reduced
         del matrix
+        stats.notify('Assembled test rows',lo+len(selected),len(raw),
+                     cfg.budget.bytes if cfg.spool is None else cfg.spool.end)
     stats.piece_bytes = cfg.budget.bytes if cfg.spool is None else cfg.spool.end
     stats.hierarchy = cfg.budget
     return out

@@ -661,3 +661,15 @@ external run at all three frequencies on these measures, with 4.41 to
 5.53 times speedup. The reference and earlier trials used the earlier
 kernel versions in this log. Current Linux quick tests passed. Next
 compare the automatic cyclic path and run the 10 GHz disk trial.
+
+## Long-run visibility and first usage guide
+
+Windows 52977925581 passed the new adaptive integration and library
+rebuild. The current Linux quick set (82 tests) and checks.long (4)
+passed. Add progress for long solves, limit uninterrupted disk transfers
+to 16 MiB and keep the native worker interruptible during single-thread
+adaptive calls. Correct the a priori transverse planes in checks.spill_plans
+to x and z. Output unchanged. README.md includes standalone CLI and Python
+instructions, conventions, examples and the optional HDF5 dependency.
+Next score the automatic round-body sweep against the same GHOST fields,
+then run the large metal survey with scratch recording the measured cost.

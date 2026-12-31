@@ -417,8 +417,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts,modes,count,sign)
 
 
-def _run(p, r, pol, transmitter, options, cancel):
-    stats = Stats()
+def _run(p, r, pol, transmitter, options, cancel, progress=None):
+    stats = Stats(progress=progress if p.diagnostics['estimated_seconds']>30. else None)
     started = perf_counter()
     mono = transmitter is None
     k = p.k
@@ -453,7 +453,7 @@ def _run(p, r, pol, transmitter, options, cancel):
             stats.record('excitation',start)
             return b,w
         from .disk import Files
-        files = Files(options.scratch_dir) if options.scratch_dir is not None else None
+        files = Files(options.scratch_dir,cancel) if options.scratch_dir is not None else None
         try:
             z = solve_blocks(p.operator, p.blocks, None, None, threads=options.threads, mono=mono, cancel=cancel,
                              stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files,
@@ -630,7 +630,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                     raise ValueError(f"Disk factors require {disk/1e9:.2f} GB of free temporary space")
                 if mem>limit:
                     raise ValueError(f"Estimated {mem/1e9:.2f} GB exceeds available budget {limit/1e9:.2f} GB")
-                value = _run(prepared,r,pol,tx_frame,choice,cancel)
+                value = _run(prepared,r,pol,tx_frame,choice,cancel,progress)
                 if local is not None:
                     value *= np.exp(1j*prepared.k*distance)[:,None]
                 fields.append(value)
