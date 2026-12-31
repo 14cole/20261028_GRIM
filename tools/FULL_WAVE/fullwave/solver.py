@@ -21,6 +21,7 @@ from .native import project
 from .remesh import fit_surface
 from .symmetry import Symmetry, detect, fold_looks, sectors, symmetric_mesh
 from .topology import Mesh, check, contacts, norm, orient, prepare_pec, prepare_sheets
+from .trace_law import spatial, SurfaceLaws
 
 
 def _tell(message):
@@ -317,13 +318,17 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     spacing, grading, minimum = options.settings()
-    values = boundary_values(scene, ghz)
+    laws = SurfaceLaws(scene,ghz,cancel) if spatial(scene.boundaries) else None
+    # The finite/PEC flags determine the number and connectivity of the
+    # traces. Spatial impedances themselves enter at panel quadrature sites.
+    values = boundary_values(scene, ghz) if laws is None else laws.active
     region = scene.kind=='region'
     free = np.array(['sheet' in spec for spec in scene.boundaries])
     attached = scene.kind=='sheet' and np.any(~free[scene.mesh.block])
     if options.chief_points and scene.kind not in ('pec','opaque') and not attached:
         raise ValueError("CHIEF currently requires a closed PEC or opaque impedance skin")
-    ratio = max(wave_factor(values[free],True),wave_factor(values[~free],False))
+    ratio = (max(wave_factor(values[free],True),wave_factor(values[~free],False))
+             if laws is None else laws.planned_ratio)
     screen = None
     if region:
         used = set(v for pair in regions.sides(scene.boundaries) for v in pair)
@@ -396,7 +401,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     def system(sym):
         if region:
             return regions.transmission_system(m, sym, k, regions.sides(scene.boundaries),
-                                               scene.materials, options.quality=='fine', cancel, screen)
+                                               scene.materials, options.quality=='fine', cancel, screen, laws)
+        if laws is not None:
+            return laws.exterior(m,sym,k,options.quality=='fine')
         if attached:
             return mixed_surface(m,sym,k,values,free,options.quality=='fine',cancel)
         return surface_system(m, sym, k, scene.kind, values, options.share, options.quality=='fine')
@@ -445,17 +452,26 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         rows = len(row_plan(parts)[0])
         mem = _dense_memory(n,rows,sizes,looks,options.threads)
     alerts = []
+    if laws is not None:
+        m.notes.append("Spatial surface law in original axes. Geometry symmetry and alignment disabled")
+        if laws.span>.25:
+            alerts.append("Large variation of surface impedance within a panel. Refine the mesh or split blocks")
+        if laws.ratio>1.01*laws.planned_ratio:
+            alerts.append("The surface wave estimate grew after remeshing. Check a finer solution")
+        if laws.hard:
+            alerts.append("Reactive surface tensor. Check for surface waves at sharp edges")
     if scene.coating is not None and norm(scene.coating.delta).max()>5.:
         alerts.append("Long coating miter at a sharp edge. Check the modeled tip against the physical part")
     if dev*k>.08:
         alerts.append("Sampled geometry error exceeds 0.08 radians. Refine the mesh")
     if not options.chief_points and ((scene.kind=='pec' and options.share==0) or
+                                     (scene.kind=='opaque' and magnetic is None and not operator.share) or
                                      (attached and magnetic is None)):
         alerts.append("Pure EFIE on a closed conductor can excite spurious interior resonances")
     if attached and magnetic is not None:
         alerts.append("Sheet and impedance skin share the exterior. Check junction fields and "
                       "surface resonances against a finer solve")
-    if (scene.kind=='opaque' or attached) and np.any(abs(values[~free]-1)<.03):
+    if (scene.kind=='opaque' or attached) and (laws.matched if laws else np.any(abs(values[~free]-1)<.03)):
         alerts.append("Nearly matched impedance. Small backscatter can be dominated by discretization error")
     if region:
         if screen is not None:
@@ -467,8 +483,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         mem += 16*n*(rows if len(sizes)==1 else min(slab_rows(n), rows))
         if cyclic:
             seconds *= len(scene.materials)
-    if (not region and ratio>1.6) or any((v.imag*376.73>200 and v.real*376.73<100) or
-                         (v.imag*376.73<-100 and v.real*376.73<20) for v in values):
+    if (not region and ratio>1.6) or (laws is None and any((v.imag*376.73>200 and v.real*376.73<100) or
+                         (v.imag*376.73<-100 and v.real*376.73<20) for v in values)):
         alerts.append("Surface waves may return from the rims. Check a finer mesh")
     if k*h<.02:
         alerts.append("Small electrical edges can degrade current conditioning")
@@ -541,6 +557,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             extra = 3*options.chief_points
             mem_probes += 16*extra*(8*max(sizes)+4*looks+3*extra+3*count)
             seconds += 2.*extra*3.e-10*sum(len(q.lifts)*len(q.rows)**2 for q in parts)
+    load = getattr(operator,'load',None)
+    if load is not None:
+        mem_probes += load.indptr.nbytes+load.indices.nbytes+load.data.nbytes
+    if mem_probes:
         mem += mem_probes
         if hierarchy is not None:
             hierarchy['reserve'] += mem_probes
@@ -566,6 +586,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
+    if laws is not None:
+        info['surface_law'] = laws.describe()
     if gap is not None:
         info['clearance'] = gap
     if cut is not None:
@@ -827,6 +849,10 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         return solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
                             plan, progress, cancel, _memory_budget(opts), _compare)
     from .alignment import align
+    if isinstance(blocks,dict) and spatial(blocks.values()):
+        if opts.algorithm=='cyclic':
+            raise ValueError("Cyclic reduction is disabled for spatial or tensor surface impedances")
+        opts = replace(opts,align=False,symmetry=False)
     world = t
     t,local = align(t,opts)
     scene = None

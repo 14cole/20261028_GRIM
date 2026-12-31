@@ -1887,3 +1887,25 @@ double assembly discrepancy including weak samples was 0.00044817
 dB on skew junctions. GHOST rejected the branched generator so
 retain the resolved-thickness limit separately. Next add graded
 and reciprocal tensor surface laws in the original coordinates.
+
+## Graded and reciprocal surface tensors
+
+Windows passed both suites and the rebuild at 7c85782, run
+53018352688. Use one world-coordinate evaluator for scalar fields,
+diagonal and symmetric tensors, gradients, regular grids and Python
+functions. Project onto the panel tangent basis before testing each
+law. Keep the two rotations on the correct side of an anisotropic
+admittance. Guard passivity, conditioning and the PEC border. Disable
+alignment and symmetry in this step. A different wavenumber estimate
+on a constant isotropic tensor initially made the material film
+comparison use a different mesh. Use the scalar attenuation check
+when the tangential response is isotropic.
+
+The Linux command python -m unittest checks.test_trace_law
+checks.test_volume checks.test_screens passed 14 tests with one
+BLAS thread. The constant limits now match, including a film on
+a dielectric. The fitted surface can overshoot a grid clipped
+to the original bounding box. Leave a margin on the material grid.
+Next measure genuinely anisotropic examples against the separate
+ring calculation. Recover symmetry only if the integrated material
+operator respects the same action as the geometry.

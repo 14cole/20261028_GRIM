@@ -9,15 +9,14 @@ from dataclasses import replace
 from itertools import product
 import math
 from time import perf_counter
-from pathlib import Path
 
 import numpy as np
 from scipy.fft import fftn, ifftn, next_fast_len
-from scipy.interpolate import RegularGridInterpolator
 from scipy.sparse.linalg import LinearOperator, gmres
 
 from .files import frame, Result
-from .materials import C0, bulk, value
+from .materials import C0, bulk
+from .spatial import sampler
 from .native import project
 from .regions import incidence_sign, prepare_regions, sides
 from .topology import check, normals, norm, signed_volume
@@ -31,47 +30,8 @@ def variable(materials):
     return False
 
 
-def _constant(spec):
-    if isinstance(spec, dict) and set(spec)=={'diagonal'}:
-        if len(spec['diagonal'])!=3:
-            raise ValueError("Use three principal values for a diagonal tensor")
-        return np.diag([value(x) for x in spec['diagonal']])
-    if isinstance(spec, dict) and set(spec)=={'tensor'}:
-        data = spec['tensor']
-        if len(data)!=3 or any(len(row)!=3 for row in data):
-            raise ValueError("Use three rows of three entries for a material tensor")
-        return np.array([[value(x) for x in row] for row in data])
-    return value(spec)*np.eye(3)
-
-
 def properties(spec, points, ghz, root, key):
-    if callable(spec):
-        a = np.asarray(spec(points.copy(), float(ghz)), complex)
-    elif isinstance(spec, dict) and set(spec)=={'axis', 'at_m', 'values'}:
-        if spec['axis'] not in ('x', 'y', 'z'):
-            raise ValueError("Material gradient axis must be x, y or z")
-        axis = 'xyz'.index(spec['axis'])
-        x = np.array(spec['at_m'],float)
-        data = np.array([_constant(v) for v in spec['values']])
-        if x.ndim!=1 or len(x)!=len(data) or len(x)<2 or not np.isfinite(x).all() or not np.all(np.diff(x)>0):
-            raise ValueError("Specify strictly increasing property coordinates in meters")
-        a = RegularGridInterpolator((x,), data)(points[:, axis:axis+1])
-    elif isinstance(spec, dict) and set(spec)=={'grid'}:
-        with np.load(Path(root)/spec['grid'], allow_pickle=False) as grid:
-            axes = tuple(grid[name] for name in ('x_m', 'y_m', 'z_m'))
-            a = RegularGridInterpolator(axes, grid[key])(points)
-    else:
-        a = _constant(spec)
-    if a.shape==(len(points),):
-        a = a[:,None,None]*np.eye(3)
-    if a.shape==():
-        a = a*np.eye(3)
-    if a.shape==(3,3):
-        a = np.broadcast_to(a, (len(points),3,3))
-    if a.shape!=(len(points),3,3) or not np.isfinite(a).all():
-        raise ValueError("Supply a finite scalar or a 3 by 3 tensor per occupied cell")
-    if not np.allclose(a, a.transpose(0,2,1), atol=1e-12, rtol=1e-12):
-        raise ValueError("The volume method requires reciprocal symmetric material tensors")
+    a = sampler(spec,ghz,root,key)(points)
     if np.max(np.linalg.eigvalsh(a.imag))>1e-12:
         raise ValueError("Active tensor. Imaginary part must be negative semidefinite")
     if np.min(np.linalg.eigvalsh(a.real))<=0:

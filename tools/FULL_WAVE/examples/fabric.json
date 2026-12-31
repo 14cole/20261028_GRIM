@@ -1,0 +1,19 @@
+{
+  "mesh": "plate.facet",
+  "units": "m",
+  "frequencies": [1],
+  "azimuths": {"start": 0, "stop": 180, "count": 91},
+  "elevations": [45],
+  "blocks": {
+    "*": {
+      "sheet": {
+        "axis": "x",
+        "at_m": [-0.1, 0.1],
+        "values": [
+          {"diagonal": [[35, 8], [105, 18], 70]},
+          {"diagonal": [[65, 12], [145, 22], 70]}
+        ]
+      }
+    }
+  }
+}

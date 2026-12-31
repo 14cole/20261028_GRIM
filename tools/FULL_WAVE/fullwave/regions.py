@@ -231,7 +231,7 @@ class RegionalOperator:
         return result
 
 
-def transmission_system(mesh, symmetry, k, pairs, media, high, cancel, screen=None):
+def transmission_system(mesh, symmetry, k, pairs, media, high, cancel, screen=None, laws=None):
     junctions = orient_regions(mesh, pairs, cancel)
     uniform = all(len({pairs[j] for j in mesh.block[group//3]})==1 for group in
                   _edge_groups(mesh)) if not junctions else False
@@ -239,7 +239,8 @@ def transmission_system(mesh, symmetry, k, pairs, media, high, cancel, screen=No
     if screen is not None:
         from . import screens
         ej,delta,mm = screens.fluxes(mesh,pairs,screen,cancel)
-        load = screens.loading(mesh,screen,delta,mm,cancel)
+        load = (screens.loading(mesh,screen,delta,mm,cancel) if laws is None else
+                laws.loading(mesh,delta,mm,high))
         parts = flux_sectors(mesh, symmetry, [(ej,False),(delta,False),(mm,True)])
     elif uniform:
         j, edges = fluxes(mesh)

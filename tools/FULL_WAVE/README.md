@@ -202,6 +202,27 @@ when a closed body is present. See [the flange checks](results/FLANGE.md).
 
 ### Spatial and directional properties
 
+Use [fabric.json](examples/fabric.json) for a directional, graded
+surface. Both `sheet` and `impedance` take the scalar, diagonal,
+tensor, gradient, grid and Python callable forms below. Use ohms.
+For a grid file, name its property array `sheet` or `impedance`
+as appropriate. Supply a symmetric three-dimensional tensor in the
+original Cartesian axes. The solver projects it onto each triangle.
+Its tangential resistance must be positive semidefinite and the
+projected law must be invertible unless the whole block is PEC.
+Split the mesh into named blocks where a finite coating ends. This
+local law excludes gain, nonreciprocity, dependence on arrival angle
+and nonlocal response. Use physical layers for internal propagation.
+
+The grid must cover the sampled surface after fitting. Include a
+margin at the boundary. There is no extrapolation. Inspect
+`surface_law` for the minimum nonzero and maximum singular values in
+ohms and the largest relative deviation from the panel mean. A
+large change within one triangle gives a warning. Variation between
+samples can escape this check. Reduce the spacing or delineate a
+discontinuity as a block edge. No coordinate alignment or geometric
+symmetry is assumed on this path.
+
 [graded.json](examples/graded.json) uses the experimental volume integral
 solver. Give a property as `{"diagonal":[2,3,4]}` or a reciprocal symmetric
 `{"tensor":[[2,0,0],[0,3,0],[0,0,4]]}` in the original Cartesian frame.

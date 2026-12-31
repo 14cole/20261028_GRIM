@@ -391,6 +391,53 @@ necessary link. Orient the closed portion separately from the free
 panels, including after remeshing. Refuse isolated patches that
 cannot represent the required currents.
 
+### Graded and directional surface laws
+
+Let U have two rows, a unit tangent and its cross product with n
+in the order n × tangent. Project the world-coordinate tensor on
+each panel as Z = U Zworld Uᵀ / η₀. In these two coordinates R
+is the positive quarter turn. Evaluate either an interpolated
+material field or a Python function at the integration points.
+Use six area samples, twelve at fine. For every local block Q
+assemble the contribution
+
+```text
+Lij(Q) = Σq wq (U(xq−pi))ᵀ Q(xq) U(xq−pj) / (4 area).
+```
+
+Here pi is the vertex opposite edge i and the quadrature weights
+sum to one. Contract these local products with the corresponding
+half-function maps into a sparse matrix. On a free sheet the only
+load is JJ = Z. On an interface between media the two diagonal
+loads are Z/2 on the electric jump and R Z⁻¹ R/2 on M.
+On the nonzero part of an opaque surface set
+
+```text
+δ = 0.25 ‖Z‖F / √2       B = (2 Z + δ I)⁻¹      W = (I + δ B)/2
+JJ = W Z                 JM = (I/2 − W) R
+MJ = JMᵀ                 MM = R B R.
+```
+
+For a reciprocal tensor W and Z commute. R generally does not
+commute with them. Substituting R M = Z J recovers R M/2 and
+R J/2 in the two equations. The two cross blocks are transposes.
+For Z = z I the scalar equations above follow exactly. A
+zero-ohm block uses the PEC trace space instead of an inverse.
+
+Check the eigenvalues of the tangential resistance and the
+singular values of Z on input vertices and centroids and again at
+the final integration points. For anisotropic sizing, bound the
+positive reactive parts of a Z and Z⁻¹/a by their largest
+eigenvalues in the real tangential basis. Here a is two for a
+sheet and one for an opaque surface. If their positive maximum
+is b, use √(1+b²) as an estimate of surface wave resolution
+relative to air. Recheck this estimate after remeshing. It is a
+sizing heuristic, with no guarantee for general guided waves on
+finite bodies. Isotropic samples retain the scalar attenuation
+test. The code will reject abrupt switches to a perfect short
+inside one named block. It cannot identify an oscillating
+material missed by every quadrature sample.
+
 ### Independent meridian check
 
 The [ring calculation](results/RINGS.md) in `checks/ring_trace.py`
