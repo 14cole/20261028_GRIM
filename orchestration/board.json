@@ -4121,8 +4121,8 @@
       "title": "PO Solver: a 0 among the frequencies can no longer end GRIM",
       "branch": "claude/dazzling-clarke-601v96",
       "sha": "58baf5e7c132a64f4479396f77fff135e373bfc4",
-      "state": "In review",
-      "next": "The complete runs on Linux and Windows are going; everything else passed",
+      "state": "Approved",
+      "next": "Merge into main",
       "comment": 8263420853,
       "base": "b11e0766ac3a8841a2661a89564b47d86da105a7"
     }

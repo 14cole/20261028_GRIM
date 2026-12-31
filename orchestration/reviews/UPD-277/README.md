@@ -2,7 +2,7 @@
 
 Commit `58baf5e7`, one commit on top of `main` b11e0766. The PO Solver session's answer to the fault found in [the review of UPD-276](../UPD-276/README.md).
 
-**Result: right.** RESULT_LINE
+**Result: right.** All tests and probes pass on it, on Linux and Windows. No result of a solver changes.
 
 ## What it does
 
@@ -24,7 +24,9 @@ With **Full wave** checked and a 0 among the frequencies, as while typing 0.5, g
 
 - Read line by line: `samples()` never returns an empty tuple, so the new `min(samples)` can't fail. The error texts of a coating file say one frequency or a range, both sides alike.
 - The new test ends Python 3.11 with the crash when it runs on the old code, and fails there with 3.13. On the new code it passes with both.
-RUNS_LINE
+- Complete runs of `main` with this update: Linux, Python 3.11.18, 129 of 129 files (115 test files and 14 probes). Windows, Python 3.11, the same 129 ([run](https://github.com/14cole/20261028_GRIM/actions/runs/53025394956)).
+- Random use of the whole window for five minutes on Windows: 3,886 actions, no error.
+- `more_entries.py` with and without coatings, and `odd_entries.py` with and without the other window, on Windows with Python 3.11 ([run](https://github.com/14cole/20261028_GRIM/actions/runs/53025918126)): all right. In the first run this part failed through a mistake in my own script.
 
 ## Left as it is
 
