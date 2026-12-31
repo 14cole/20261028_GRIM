@@ -174,9 +174,11 @@ the time. The tab tells both beside **Solve**, once it has made the triangles fo
 | The example rocket, 60 in long | 10 seconds, 0.7 GB | 20 seconds, 1.7 GB | 20 seconds, 1.8 GB | 30 seconds, 2.4 GB | 3 minutes, 9 GB | 10 minutes, 22 GB |
 | A rocket with wings and fins, 100 in long | 15 seconds, 1.3 GB | 20 seconds, 1.6 GB | 80 seconds, 5 GB | 4 minutes, 11 GB | 30 minutes, 50 GB | 3 hours, 160 GB |
 
-If a frequency needs more memory than is free, the tab says up to which one it fits. More looks take hardly
-any time. Each frequency is solved by itself, so 20 frequencies take 20 times as long as one. The run is a
-process of its own: **Cancel** ends it at once, and GRIM goes on if it runs out of memory.
+If a frequency needs more memory than is free, the tab says up to which one it fits. A few hundred more looks
+take hardly any time, but thousands do: with 14,400 looks the example rocket took 27 seconds instead of 4 at
+1 GHz, and about 2 minutes instead of 20 seconds at 2 GHz. Each frequency is solved by itself, so 20
+frequencies take 20 times as long as one. The run is a process of its own: **Cancel** ends it at once, and
+GRIM goes on if it runs out of memory.
 
 It needs bare metal, and a closed mesh. Solids may lie apart from each other, but not touch, nearly touch or
 run into each other, because current flows from one to the other there: join them to one solid in CAD. If a mesh

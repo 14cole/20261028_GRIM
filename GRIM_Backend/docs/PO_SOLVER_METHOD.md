@@ -573,7 +573,10 @@ times as many unknowns: at least 98.5% of all looks changed by less than 3 dB, a
 
 The time that is told is reckoned from some of the triangles of the body itself, which are tried against
 all of them, and from a system of 3,200 unknowns. Runs with 10,000 to 22,000 unknowns took 0.8 to 1.2 times as
-long as told.
+long as told, one with 31,000 took 1.3 times, and those with 14,400 looks 1 to 1.8 times.
+
+The solution runs in a process of its own. It says that it is ready before it gets its work, and GRIM looks
+whether it is still there whenever nothing has come from it.
 
 ## Azimuth steps and run time
 

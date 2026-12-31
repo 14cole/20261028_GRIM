@@ -525,6 +525,15 @@ def is_estimate(path, *, base_dir=None):
     return bool(path) and response_summary(path, base_dir=base_dir).startswith(_ESTIMATED)
 
 
+def body_label(path, *, base_dir=None):
+    """The name of the body in the parts and the results. It says how the body was solved, if that was here."""
+
+    if not is_estimate(path, base_dir=base_dir):
+        return "Body"
+    full_wave = response_summary(path, base_dir=base_dir).startswith(_ESTIMATED[1])
+    return "Body (full wave)" if full_wave else "Body (estimate)"
+
+
 @lru_cache(maxsize=64)
 def _solved_from_cached(path, size, modified):
     import numpy as np

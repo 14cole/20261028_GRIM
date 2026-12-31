@@ -2,6 +2,7 @@
 import ctypes
 from itertools import combinations
 import multiprocessing
+import time
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -16,7 +17,7 @@ from GRIM_Backend.po.calculation.full_wave import Size, System, even, skin_of, s
 from GRIM_Backend.po.calculation.mesh_estimate import MeshShape, estimate_body_from_mesh
 from GRIM_Backend.po.calculation.native import build
 from GRIM_Backend.tests.test_assembly_features import Files, amplitude, box, load, write_stl
-from GRIM_Backend.tests.test_assembly_mesh import round_mesh
+from GRIM_Backend.tests.test_assembly_mesh import in_four, round_mesh
 from GRIM_Backend.tests.test_assembly_round_body import OUTLINE, by_hand, grown
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 
@@ -161,6 +162,14 @@ class FullWave(unittest.TestCase):
                   / np.linalg.norm(t - np.roll(t, 1, axis=1), axis=2).max(axis=1))
         self.assertGreater(height.min(), 0.01)
 
+    def test_takes_a_mesh_of_very_many_triangles(self):
+        """Numbers of sides that need more than 32 bits, from 46,341 corners on."""
+        mesh = box()
+        for _ in range(7):
+            mesh = in_four(mesh)
+        skin = skin_of(MeshShape(mesh))
+        self.assertEqual((len(skin.faces), len(skin.points)), (196_608, 98_306))
+
     def test_a_solid_inside_another_does_not_count(self):
         inside = np.concatenate([box((0.1, 0.1, 0.1)), box()])
         skin = skin_of(MeshShape(inside))
@@ -242,10 +251,22 @@ class FullWaveFiles(Files):
             for each in multiprocessing.active_children():
                 if each.name == "grim-full-wave":
                     each.kill()
-            return False
+            return time.monotonic() > until
 
-        with self.assertRaisesRegex(RuntimeError, "ran out of memory"):
-            self.solve(frequencies_ghz=[6.0], cancel_check=killed)
+        spawn = multiprocessing.get_context("spawn")
+        pipe = spawn.Pipe
+
+        def open_here():
+            """On Windows the end of a process that is just starting is still open here."""
+            here, there = pipe()
+            there.close = lambda: None
+            return here, there
+
+        for ends in (pipe, open_here):
+            until = time.monotonic() + 30.0
+            with self.subTest(ends.__name__), mock.patch.object(spawn, "Pipe", ends), \
+                    self.assertRaisesRegex(RuntimeError, "ran out of memory"):
+                self.solve(frequencies_ghz=[6.0], cancel_check=killed)
 
 
 if __name__ == "__main__":

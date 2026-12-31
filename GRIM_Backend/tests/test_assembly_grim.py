@@ -1438,6 +1438,18 @@ class PanelGuidance(BuildFiles):
         self.assertIn("The vehicle is an estimate too", panel.record_notes_label.text())
         self.assertEqual(self.results._paths[0][1], "Body (estimate)")
 
+    def test_tells_a_body_in_full_wave_from_an_estimate(self):
+        panel = self.panel
+        self.assertTrue(panel.use_solved_body(self.solved("pod", full_wave=True, frequencies_ghz=(0.5,))))
+        self.wait()
+        self.assertEqual(panel.vehicle_parts()[0].label, "Body (full wave)")
+        self.assertIn("Solved from the mesh pod.stl: bare metal, full wave.", panel.body_response_summary.text())
+        panel.build_button.click()
+        self.wait()
+        self.assertIn("Done", self.next_step)
+        self.assertEqual(self.results._paths[0][1], "Body (full wave)")
+        self.assertNotIn("estimate", panel.record_notes_label.text())
+
     def test_the_same_solved_body_again_keeps_what_was_entered(self):
         panel, solved = self.panel, self.solved("pod")
         controls = panel.body_turn, panel.study_fields["study_azimuths_deg"]
