@@ -119,12 +119,13 @@ Codex checked step 2 for itself, on Linux without the tab: a ball against its ex
 
 It proposes the disk at 1.45 GHz as a test for later changes to the triangles.
 
-It also checked the window and the compiled parts of both steps ([D1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8254230160), [D3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8254139801)):
+It also checked the window and the compiled parts of both steps ([D1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8254230160), [D1.2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8258443895), [D3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8254139801)):
 
 | What it found | My check |
 | --- | --- |
 | Eight runs in the window on Linux: the progress never goes back, **Cancel** lets the next run start 0.15 s later, and **Show in Plotting** and Assembly take the result. The memory told was more than the run took each time | The same on Windows and Linux |
 | With a vehicle the time and memory of a full-wave run appear 6 to 7 s later than they could: the tab tries four ways of PO first. In a trial that tries full wave first they show after 1.3 to 2.6 s instead of 7.5 to 9.3 s, with the same numbers ([D1.1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8254614509)) | Right by the code. **Solve** doesn't have to wait for them, it can be pressed at once |
+| If the mesh's file is replaced while the tab reads it and GRIM stays in front, the tab goes on showing the old body with its time and memory. **Solve** takes the new file | Right, and the same without **Full wave** and in much older versions (UPD-249). A file that is replaced after all has been read isn't noticed either. Coming back to GRIM's window or pressing **Solve** reads the new one, and every one of my 14 runs solved the file that was there ([`replaced_file.py`](replaced_file.py)). In a trial four lines that look at the file once more when the reading ends cure it ([`saved_anew.diff`](saved_anew.diff)) |
 | The libraries for Windows and Linux work on processors without AVX2, 18 of 18 runs on emulated ones, and built again from their source they are the same bytes | The same bytes, and the same fields without AVX2 |
 
 ## Between the usual frequencies
@@ -191,7 +192,7 @@ At 5 GHz the tab says that the coated rocket needs about 30 GB, that 15 GB are f
 - Coatings that absorb next to nothing and have a negative or a large positive reactance, such as 5-150j or 5+400j ohm: one look of ten or more is over 3 dB off, on single bodies up to four of ten. It is a matter of the size of the triangles: on the disk 36 mm thick with 5+400j ohm 64% of the HH looks were within 3 dB, with half the side 99%. The guide names the negative ones only. The tab gives no warning, as the owner wanted.
 - Coated thin plates with a bare rim, as above.
 
-For the next update of the tab, whenever there is one: the guide could name coatings with next to no loss and a large positive reactance as well, and with **Full wave** the message for a material file that doesn't cover the frequency still says "The estimate needs ... GHz." And with **Full wave** checked, the tab could try full wave before PO, so that its time and memory show sooner. The guide says that nearly every look comes within 3 dB. It could add that this is about 96% of them where the triangles are coarsest, from about 2.5 GHz on for a vehicle 84 to 100 in long.
+For the next update of the tab, whenever there is one: a mesh that is replaced while GRIM stays in front (above). The guide could name coatings with next to no loss and a large positive reactance as well, and with **Full wave** the message for a material file that doesn't cover the frequency still says "The estimate needs ... GHz." And with **Full wave** checked, the tab could try full wave before PO, so that its time and memory show sooner. The guide says that nearly every look comes within 3 dB. It could add that this is about 96% of them where the triangles are coarsest, from about 2.5 GHz on for a vehicle 84 to 100 in long.
 
 ## Scripts
 
@@ -208,4 +209,5 @@ Each says at its top how it is started. The first argument is the checkout of GR
 | `odd_coatings.py` | unusual files, units, a coated part, two solids, 1 to 300 MHz, 1e-6 to 1e6 ohm |
 | `cross_polarized.py` | VH and its sign |
 | `in_window.py`, `part_in_window.py`, `on_windows.py` | the tab; all of it on Windows |
+| `replaced_file.py` (with `saved_anew.diff`) | what the tab shows when the mesh's file is replaced while GRIM stays in front |
 | `on_pc.py` | two minutes in the tab, for the check on the owner's PC |
