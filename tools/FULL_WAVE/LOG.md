@@ -1488,3 +1488,19 @@ merges, 16.30 MB to 12.25 MB. Maximum difference 0.000155 dB above
 the floor and 0.00334 dB below. No physical truth implied. Next
 monitor the final five sectors of the 10 GHz run and benchmark
 the latest version on moderate sizes.
+
+## Reciprocity test for a coupled volume and conductor
+
+The variable-material path still excludes all metal. Before changing
+it, test a direct link to a remeshed electric-current skin. For b
+tested with the surface fluxes and normalized volume polarizations
+p and q, reciprocity gives the load jk d³(C_Eᵀ p − C_Hᵀ q). C maps
+surface coefficients to E and normalized H at the cell locations.
+Test both terms against independent Cartesian derivatives of the point
+Green function integrated on a box. OPENBLAS_NUM_THREADS=1
+OMP_NUM_THREADS=1 python -m checks.hybrid_link > results/hybrid_link.jsonl.
+Linux EPYC 9V74 one thread during the axial sweep, 0.694 s, 99.64 MiB,
+relative Frobenius error below 4e-15 on the close group and 2.67e-7
+for more distant sources. Next implement the Schur complement, retain
+an independent set of inside-metal probes and compare with the exact
+concentric series and vector spherical waves for separated targets.
