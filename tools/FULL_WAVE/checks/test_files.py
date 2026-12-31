@@ -60,6 +60,27 @@ class Files(unittest.TestCase):
         with self.assertRaises(ValueError):
             r.save(out)
 
+    def test_exodus_classic(self):
+        from fullwave.classic import read_classic
+        from fullwave.exodus import _wanted
+        folder = Path(__file__).parent/'data'
+        expected = np.array([[0.,0.,0.],[.1,0.,0.],[0.,.1,0.],[0.,0.,.1]])
+        faces = np.array([[0,2,1],[0,1,3],[0,3,2],[1,2,3]])
+        for kind in ['cdf1','cdf2','cdf5']:
+            path = folder/(kind+'.exo')
+            t,b,n = read_surface_blocks(path)
+            np.testing.assert_array_equal(t,expected[faces])
+            np.testing.assert_array_equal(b,[0,1,1,1])
+            self.assertEqual(n,('face','body'))
+            a,k = read_classic(path,_wanted)
+            np.testing.assert_array_equal(a['connect2'],faces[1:]+1)
+            self.assertEqual(k['connect2'],b'TRISHELL3')
+            self.assertNotIn('time_whole',a)
+        broken = self.folder/'truncated.exo'
+        broken.write_bytes((folder/'cdf5.exo').read_bytes()[:-32])
+        with self.assertRaisesRegex(ValueError,'netCDF'):
+            read_surface_blocks(broken)
+
     @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), "GRIM checkout required for interoperability")
     def test_grim(self):
         sys.path[:0] = [str(ROOT), str(ROOT/'tools/GHOST')]

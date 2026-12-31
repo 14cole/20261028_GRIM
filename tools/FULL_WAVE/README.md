@@ -109,7 +109,8 @@ scratch paths.
 * Binary or ASCII STL has one block. Facet (`.fac`, `.facet`) and Exodus
   (`.exo`, `.e`, `.g`, `.gen`) can have named blocks. Use
   `read_surface_blocks` to inspect names. Classic NetCDF Exodus uses
-  SciPy. HDF5 NetCDF4 Exodus currently needs optional h5py.
+  SciPy for CDF-1 and CDF-2. The built-in CDF-5 reader supports fixed
+  geometry with 64-bit connectivity. HDF5 NetCDF4 currently needs h5py.
 * `*` provides a fallback. The default is a closed PEC in air. Explicitly
   declare open panels as sheets. The side toward the outward normal
   of a simple closed body is `plus`. Its interior is `minus`. Use one

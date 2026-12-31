@@ -89,6 +89,9 @@ def _variables(path):
     try:
         if head[:4] in (b"CDF\x01", b"CDF\x02"):
             return _netcdf3(path)
+        if head[:4] == b"CDF\x05":
+            from .classic import read_classic
+            return read_classic(path,_wanted)
         if head == b"\x89HDF\r\n\x1a\n":
             return _netcdf4(path)
     except ValueError as error:
@@ -97,10 +100,6 @@ def _variables(path):
         raise ValueError(f"{path}: this Exodus file is damaged or not complete ({error}).") from error
     except (OSError, TypeError, IndexError, KeyError, AssertionError) as error:
         raise ValueError(f"{path}: this Exodus file is damaged or not complete ({error}).") from error
-    if head[:4] == b"CDF\x05":
-        raise ValueError(
-            f"{path}: this Exodus file is stored with 64-bit numbers, which this reader does not take. "
-            "Give Cubit the command \"set exodus 64bit off\" and export the mesh again.")
     raise ValueError(f"{path}: this is not an Exodus II file.")
 
 

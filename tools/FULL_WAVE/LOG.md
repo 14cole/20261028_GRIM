@@ -942,3 +942,14 @@ samples, the difference from degree 24 to 48 was 0.2621 dB worst
 (1.82 s, 72 MiB for the higher reference) and from 48 to 96 it was
 0.00757 dB (3.58 s, 106 MiB). This controls the reference only.
 Next compare the 3-D solver on both irregular and ring input meshes.
+
+## Classic 64-bit Exodus
+
+The repository Exodus implementation refused CDF-5. Added a fixed-array
+XDR reader including 64-bit mesh sizes, offsets and node indices. Run
+python -m unittest checks.test_files.Files.test_exodus_classic for the
+three classic encodings and a truncated file. Fixtures are generated
+here with python -m checks.exodus_examples using netCDF4 1.7.3 and
+cftime 1.6.5 as test writers only. The script also emits two netCDF-4
+files. Keep those for the following HDF5 step. Match all five to the
+same two named blocks without adding packages to the user's install.
