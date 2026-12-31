@@ -621,10 +621,11 @@ Try `"frequency_tolerance": 0.001` in `options` for a dense, narrow
 sweep. The solver removes the phase
 associated with the bounding-box center. It checks directly solved
 frequencies left out of the fit and compares two interpolation orders.
-A band with a mesh change, a warning at a solved frequency
-or a failed check uses direct solutions throughout. The custom
-coarse-mesh warning alone permits interpolation and follows the
-returned samples. Inspect
+A band with a mesh change, a numerical warning or a failed check
+uses direct solutions throughout. A custom coarse-mesh warning
+or a thin-wall warning for identical geometry at every directly
+solved sample can pass through the interpolation. The warnings
+follow all returned samples. Inspect
 `frequency_check` and `algorithm` for each frequency. Indices refer to
 the original frequency array and start at zero. An interpolated sample
 has no independent mesh, current or residual. Narrow resonances can

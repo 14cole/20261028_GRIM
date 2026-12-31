@@ -2946,3 +2946,21 @@ Current numerical work is the standard resolved layer. The host
 briefly ran the new small pressure tests at low priority during
 its assembly. One Windows workflow at 445ba33 also verified all
 archived control formats. Next accumulate mirror and cyclic costs.
+
+## Preserve fixed geometry warnings in checked bands
+
+Windows at 02e5a4b correctly detected an unintended interaction
+between the new warning and `checks.test_frequency.Frequency.test_band_mesh`.
+Every directly solved frequency has the same coarse-wall finding.
+This describes the spatial discretization. It provides no test of
+spectral smoothness on that fixed discretization.
+
+Copy the warning and the entire nonempty wall record through the
+band only when they agree at every direct sample and all direct
+field and order tests pass. Any changed record or other numerical
+warning forces direct solves. Both `test_band_mesh`, with its
+comparison to the full grid, and `test_fallback` with a changed
+wall and a separate current alert passed locally. The previous
+Windows revision 22d7ef4 is also before this change. Check the
+next CI run. The standard physical-layer trial shared this host
+with brief, lower-priority unit tests during factorization.

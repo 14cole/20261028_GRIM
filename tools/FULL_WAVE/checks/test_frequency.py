@@ -40,7 +40,8 @@ class Frequency(unittest.TestCase):
         f = np.linspace(.71,.88,64)
         r = frame([0.],[0.])[0]
         geometry = box([-.05]*3,[.05]*3)
-        for case in ['spike','mesh','same-size change','alert']:
+        from fullwave.refinement import THIN_WALL
+        for case in ['spike','mesh','same-size change','alert','wall change','wall plus alert']:
             data = np.full((1,1,len(f),4),np.nan,complex)
             records = [None]*len(f)
             spike = nodes(f)[1][2]
@@ -50,6 +51,13 @@ class Frequency(unittest.TestCase):
                 records[j] = dict(mesh_reused=not (j==spike and case=='same-size change'),
                                   alerts=['suspect'] if j==spike and case=='alert' else [],
                                   dof=301 if j==spike and case=='mesh' else 300)
+                if case.startswith('wall'):
+                    records[j].update(alerts=[THIN_WALL],thin_wall_check=dict(lines=4))
+                    if j==spike:
+                        if case=='wall change':
+                            records[j]['thin_wall_check']['lines'] = 5
+                        else:
+                            records[j]['alerts'].append('current residual')
                 seen.append(j)
             self.assertEqual(sorted(seen),list(range(len(f))))
             self.assertTrue(all(not rec['frequency_check']['accepted'] for rec in records))
@@ -111,6 +119,10 @@ class Frequency(unittest.TestCase):
         self.assertTrue(all(d['mesh_ghz']==a[-1] for d in direct.diagnostics))
         self.assertEqual(sum(d['mesh_reused'] for d in direct.diagnostics),len(a)-1)
         self.assertTrue(any(d['algorithm']=='interpolated' for d in z.diagnostics))
+        self.assertTrue(all(any('coarse ungraded crease' in m for m in d['alerts'])
+                            for d in z.diagnostics))
+        for record in z.diagnostics:
+            self.assertEqual(record['thin_wall_check'],direct.diagnostics[0]['thin_wall_check'])
         np.testing.assert_allclose(z.field,direct.field,rtol=.002,atol=1.e-9)
         local = solve(**args,options=dict(opts,band_mesh=False),plan=True)
         self.assertGreater(local[-1]['target_m'],direct.diagnostics[-1]['target_m'])

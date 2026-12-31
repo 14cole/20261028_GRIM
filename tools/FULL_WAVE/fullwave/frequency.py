@@ -124,7 +124,7 @@ def mesh_plan(f,geometry,cancel=None,policy=None):
 
 def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress,policy=None):
     """Yield the indices to solve directly and fill the rest on success."""
-    from .refinement import COARSE_TARGET
+    from .refinement import COARSE_TARGET,THIN_WALL
     lo,hi = geometry.min((0,1)),geometry.max((0,1))
     center = .5*(lo+hi)
     dist = (r+(r if tx is None else tx[0]))@center
@@ -140,7 +140,13 @@ def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress,policy=None)
         # A fixed, explicitly coarse discretization can still have a smooth
         # spectrum. Propagate its warning to every interpolated value.
         alerts = {msg for i in known for msg in records[i]['alerts']}
-        if alerts-{COARSE_TARGET}:
+        # A fixed coarse crease is also a spatial warning. Propagate it
+        # only when every direct sample has the identical geometry check.
+        thin = records[known[0]].get('thin_wall_check')
+        fixed_wall = (bool(thin) and all(THIN_WALL in records[i]['alerts'] and
+                      records[i].get('thin_wall_check')==thin for i in known))
+        permitted = {COARSE_TARGET,THIN_WALL} if fixed_wall else {COARSE_TARGET}
+        if alerts-permitted:
             details['reason'] = "A directly solved frequency raised a diagnostic"
         elif (len({records[i]['dof'] for i in known})!=1 or
               any(not records[i].get('mesh_reused',True) for i in known[1:])):
@@ -160,7 +166,9 @@ def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress,policy=None)
                 progress(f"Checked {len(hold)} frequencies. Interpolating {len(new)} in "
                          f"{f[band[0]]:g} to {f[band[-1]]:g} GHz. Narrow resonances can be missed.")
             for i in band[new]:
-                records[i] = dict(ghz=float(f[i]),algorithm='interpolated',dof=0,alerts=list(alerts),
+                records[i] = dict(ghz=float(f[i]),algorithm='interpolated',dof=0,alerts=sorted(alerts),
                                   notes=["Interpolated in frequency. Unsampled narrow resonances can be missed"])
+                if fixed_wall:
+                    records[i]['thin_wall_check'] = thin.copy()
         for i in band:
             records[i]['frequency_check'] = details

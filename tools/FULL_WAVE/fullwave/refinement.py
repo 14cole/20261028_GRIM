@@ -14,6 +14,8 @@ WEAK = 1. - 10.**(-3./20.)
 # Keep the warning even when the band interpolant of that same mesh is accurate.
 COARSE_TARGET = ("Custom bulk edge target is coarser than survey. Weak returns can be "
                  "wrong by tens of dB even with good power balance. Check standard and finer meshes")
+THIN_WALL = ("Thin wall beside a coarse ungraded crease. Weak returns can move by more than 3 dB. "
+             "Try fin_refine=true and compare a finer mesh")
 
 
 @dataclass

@@ -20,7 +20,7 @@ from .files import Result, axis, frame, read_surface_blocks
 from .materials import C0, SCALES
 from .native import project
 from .remesh import fit_surface
-from .refinement import COARSE_TARGET, compare as _compare
+from .refinement import COARSE_TARGET, THIN_WALL, compare as _compare
 from .symmetry import Symmetry, detect, fold_looks, sectors, symmetric_mesh
 from .topology import Mesh, check, contacts, norm, orient, prepare_pec, prepare_sheets
 from .trace_law import spatial, SurfaceLaws
@@ -716,8 +716,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             thin_check['suggested_rim_m'] = thin_check.pop('target_m')
             thin_check['bulk_m'] = h
             if thin_check['minimum_m']<h:
-                alerts.append("Thin wall beside a coarse ungraded crease. Weak returns can move by "
-                              "more than 3 dB. Try fin_refine=true and compare a finer mesh")
+                alerts.append(THIN_WALL)
     gap = None
     if clearance is not None:
         t = m.triangles

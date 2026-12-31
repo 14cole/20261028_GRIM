@@ -1500,8 +1500,14 @@ Compute the survey bulk edge limit on the actual area and material
 wavelength, with the same circular strip correction when applicable.
 A custom target exceeding it generates a resolution alert even for
 an accepted band, including its interpolated samples. This input
-alert alone does not disable interpolation. It still blocks a strict
-run if present on the returned grid. No alert certifies spatial accuracy.
+alert alone does not disable interpolation. A coarse thin-wall alert
+can also pass through a band if all directly evaluated samples have the
+identical geometry warning and the same nonempty wall record. Copy the
+diagnostic to each interpolated frequency. A changed or absent wall
+record, any additional numerical warning or a failed field comparison
+requires the remaining direct solves. Resolution alerts still block
+a strict run if present on the returned grid. A quiet run cannot
+certify spatial accuracy.
 In [two selected cuts](results/BAND_DETAIL.md), overriding the minimum
 resolution to 110 gave errors over 13 dB at the two suspect directions,
 despite residuals below 1e−13 and a first-direction lossless violation
