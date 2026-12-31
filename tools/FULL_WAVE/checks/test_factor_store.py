@@ -12,6 +12,22 @@ from .factor_budget import build,generate
 
 
 class FactorLimits(unittest.TestCase):
+    def test_interrupted_profile(self):
+        u,v,d,_,_ = generate(384,12,4,True)
+        budget = Budget(32_000_000)
+        cfg = Settings(np.complex128,1.e-8,96,32,budget,None,symmetric=True)
+        tree = build(u,v,d,cfg)
+        messages = []
+        stats = Stats(progress=messages.append,last=-100.)
+        # Stop when the first leaf is ready. The completed-factor log
+        # cannot include a partial tree, even after a progress callback.
+        cfg.cancel = lambda: budget.profile is not None and budget.profile.done>0
+        with self.assertRaises(InterruptedError):
+            tree.factor(stats,cfg.cancel)
+        self.assertIsNone(budget.profile)
+        self.assertFalse(stats.factor_detail)
+        self.assertTrue(any("tree nodes" in m for m in messages))
+
     def test_forecast(self):
         general = dict(n=474408,sizes=[59301,59301,118602,59301,59301],looks=181,threads=4,
                        precision='auto',tolerance=1.e-5,leaf=2048,limit=13743895347,
@@ -39,6 +55,14 @@ class FactorLimits(unittest.TestCase):
                     stats = Stats()
                     budget.enter('factorization',8_000_000)
                     fact = tree.factor(stats,None)
+                    self.assertIsNone(budget.profile)
+                    entry, = stats.factor_detail
+                    self.assertEqual(entry['size'],len(d))
+                    self.assertEqual(entry['planned_nodes'],15)
+                    self.assertEqual(entry['dense_blocks'],1+entry['joins'])
+                    self.assertEqual(entry['bytes'],fact.bytes)
+                    self.assertAlmostEqual(sum(entry['times'].values()),entry['seconds'])
+                    self.assertGreater(entry['times']['join'],0.)
                     budget.enter('substitution',5_000_000)
                     first = tree.solve(b,stats,None,fact)
                     second = tree.solve(b[:,::2],stats,None,fact)

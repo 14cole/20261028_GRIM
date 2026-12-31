@@ -23,6 +23,52 @@ from .topology import check
 PROBES = 64
 
 
+class FactorProfile:
+    """Charge each interval to one operation and count finished tree nodes.
+
+    The count describes structure, not fraction of time. A dense fallback
+    completes its entire subtree. An internal node completes only after
+    both child factors and their low-rank correction are ready.
+    """
+    def __init__(self,root,stats):
+        self.stats = stats
+        self.n = root.n
+        self.total = 2*sum(1 for _ in root.leaves())-1
+        self.done = self.dense = self.largest = self.joins = 0
+        self.times = dict(combine=0.,expand=0.,lu=0.,join=0.,transfer=0.)
+        self.stage = 'transfer'
+        self.start = self.last = perf_counter()
+
+    def enter(self,stage):
+        now = perf_counter()
+        self.times[self.stage] += now-self.last
+        self.last,self.stage = now,stage
+
+    def notify(self):
+        if self.stats.progress:
+            self.stats.notify(f"Factor {self.stage}, finished tree nodes",self.done,self.total)
+
+    def complete(self,leaf=None):
+        if leaf is None:
+            self.done += 1
+            self.joins += 1
+        else:
+            self.done += 2*sum(1 for _ in leaf.leaves())-1
+            self.dense += 1
+            self.largest = max(self.largest,leaf.n)
+        self.notify()
+        self.enter('transfer')
+
+    def finish(self,factor):
+        self.enter('transfer')
+        if self.done!=self.total:
+            raise ValueError("Incomplete hierarchical factor tree")
+        self.stats.factor_detail.append(dict(size=self.n,planned_nodes=self.total,
+            dense_blocks=self.dense,largest_dense=self.largest,joins=self.joins,
+            largest_rank=factor.largest_rank,bytes=factor.bytes,seconds=self.last-self.start,
+            times=self.times))
+
+
 class Budget:
     """Count persistent hierarchy arrays and reserve temporary work before use."""
     def __init__(self,limit):
@@ -34,6 +80,7 @@ class Budget:
         self.remainder = 0.
         self.row_interpolation = dict(attempts=0,accepted=0,seconds=0.,maximum_error=0.)
         self.store = None
+        self.profile = None
         self.factor_disk = dict(bytes=0,arrays=0,largest_bytes=0,deferred_bytes=0)
 
     @property
@@ -68,6 +115,8 @@ class Budget:
         self.need(0)
 
     def need(self,extra):
+        if self.profile is not None:
+            self.profile.notify()
         proposed = self.bytes+int(extra)
         if self.store is not None:
             proposed = self.store.fit(proposed,self.limit)
@@ -445,6 +494,9 @@ class Node:
             parts.clear()
 
     def dense(self,cfg):
+        profile = cfg.budget.profile
+        if profile is not None:
+            profile.enter('expand')
         if self.children is None:
             cfg.budget.need(self.n**2*cfg.itemsize-_memory(self.diag)+self.n*4)
             a = _array(self.diag)
@@ -457,12 +509,18 @@ class Node:
             cfg.budget.need(1.5*self.n**2*cfg.itemsize+self.n*4)
             a = np.empty((self.n,self.n),dtype=cfg.dtype,order='F')
             self.unpack(a,cfg)
+        if profile is not None:
+            profile.enter('lu')
         fact = Dense(a,cfg.cancel,consume=True)
+        if profile is not None:
+            profile.complete(self)
         cfg.budget.add(fact.bytes)
         return cfg.budget.register(fact)
 
     def descendants(self,cfg,*corners):
         """Let the outer coupling matrices leave RAM while factoring children."""
+        if cfg.budget.profile is not None:
+            cfg.budget.profile.enter('transfer')
         store = cfg.budget.store
         if store is not None:
             store.hold(corners)
@@ -482,6 +540,9 @@ class Node:
         check(cfg.cancel)
         if self.children is None:
             return self.dense(cfg)
+        profile = cfg.budget.profile
+        if profile is not None:
+            profile.enter('combine')
         for parts in ((self.upper,) if cfg.symmetric else (self.upper,self.lower)):
             piece = combine(parts,cfg)
             if piece is not None:
@@ -499,7 +560,11 @@ class Node:
             width = max(r,a.largest_rank,b.largest_rank)
             original = upper.bytes
             cfg.budget.need((max(a.n,b.n)*r+7*r*width)*cfg.itemsize)
+            if profile is not None:
+                profile.enter('join')
             combined = SymmetricJoin(a,b,upper,cfg.cancel)
+            if profile is not None:
+                profile.complete()
             cfg.budget.add(combined.bytes-a.bytes-b.bytes-original)
             self.upper.clear()
             return cfg.budget.register(combined)
@@ -515,7 +580,11 @@ class Node:
         copies = sum(p.q.nbytes for p in (upper,lower) if not p.q.flags.f_contiguous)
         width = max(r,s,a.largest_rank,b.largest_rank)
         budget.need(copies+7*max(r,s)*width*cfg.itemsize)
+        if profile is not None:
+            profile.enter('join')
         combined = Join(a,b,(upper.q,upper.v),(lower.q,lower.v),cfg.cancel,consume=True)
+        if profile is not None:
+            profile.complete()
         budget.add(combined.bytes-a.bytes-b.bytes-upper.bytes-lower.bytes)
         self.upper.clear()
         self.lower.clear()
@@ -579,7 +648,12 @@ class Hierarchy:
             raise ValueError("Incomplete hierarchy")
         start = perf_counter()
         self.cfg.budget.start_factor(self.cfg.spool)
-        factor = self.root.factor(self.cfg)
+        profile = self.cfg.budget.profile = FactorProfile(self.root,stats)
+        try:
+            factor = self.root.factor(self.cfg)
+            profile.finish(factor)
+        finally:
+            self.cfg.budget.profile = None
         stats.record('factor',start)
         stats.minimum_pivot = min(stats.minimum_pivot,factor.pivot)
         stats.hierarchy_bytes += factor.bytes

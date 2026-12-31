@@ -1065,6 +1065,18 @@ are still possible. A full sweep with this option omitted is the
 comparison of record. See `checks/test_frequency.py` for analytic phase,
 fallback, ordering and complete bistatic field tests.
 
+### Timing the factorization
+
+Group the time between successive changes of operation in each
+hierarchical factor. Charge a dense fallback with all nodes in its
+subtree and count each low-rank join once. Files can be read or
+written in any stage, so the transfer time only measures work between
+operations. For example, a read while combining strips is part of
+the combine time. A large dense block or a high-rank join near
+the root can dominate even when the node count is nearly complete.
+The per-sector timer excludes the outer solver's preparation of
+the right-hand sides and checks after substitution.
+
 ### Storage precision for off-diagonal work files
 
 The [storage experiment](results/PACKING.md) compares fixed-point

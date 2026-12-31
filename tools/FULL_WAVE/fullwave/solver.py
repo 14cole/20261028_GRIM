@@ -714,6 +714,7 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
         guard = stats.hierarchy
         summary = p.diagnostics['hierarchy']
         summary.update(piece_bytes=stats.piece_bytes,factor_bytes=stats.hierarchy_bytes,
+                       factor_profile=stats.factor_detail,
                        peak_workspace=guard.peak,peak_by_phase=guard.high_water,
                        max_rank=guard.rank,low_rank_blocks=guard.compressed,
                        dense_strips=guard.dense,max_remainder=guard.remainder)

@@ -25,6 +25,7 @@ class Stats:
     corrections: int = 0
     fallbacks: int = 0
     factors: list = field(default_factory=list)
+    factor_detail: list = field(default_factory=list)
     angular: dict | None = None
     axial: dict | None = None
     wave_cache: dict | None = None
@@ -423,7 +424,7 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
     for step,idx in enumerate(sequence):
         check(cancel)
         q = blocks[idx]
-        stats.notify('Solving block',step+1,len(blocks),stats.piece_bytes,force=(step==0))
+        stats.notify('Solving block',step+1,len(blocks),stats.piece_bytes,force=True)
         z,matrices[idx] = matrices[idx],None
         factor = None
         if hierarchy is not None:

@@ -1968,3 +1968,20 @@ simultaneous measurement of 2 mm solid thickness and 1 mm clearance.
 Keep this opt-in while comparing controls at the higher frequencies.
 Next exercise the full compression and error check after splitting
 near and far portions of the same block.
+
+## Profiling hierarchical factors
+
+Windows run 53021762907 passed both suites and rebuilt the libraries
+on 09765da. Add a wall-time breakdown for every hierarchical factor,
+including dense fallbacks. Announce sector changes and report progress
+within long trees. Verify time accounting on symmetric and general
+matrices and clean up the active profile on interruption. With one
+BLAS thread the Linux command python -m unittest checks.test_factor_store
+checks.test_axial checks.test_hierarchy checks.test_disk checks.test_symmetric
+checks.test_pack_solver passed 33 tests. Rerunning checks.test_factor_store
+with the new interruption test passed all three cases.
+
+The ongoing 10 GHz impedance job finished its second symmetry block
+without this instrumentation. Do not infer a stage breakdown from
+that log. Next measure the factor stages on a smaller job and
+compare interpolation of partial siblings against full integration.

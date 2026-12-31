@@ -390,6 +390,13 @@ and high-water marks for blocks are separate for assembly, factorization
 and substitution. These track solver arrays and omit the rest of the
 Python process, which has its own allowance in the plan.
 
+For a long factorization the progress count gives completed nodes
+in the planned tree. A large dense factor can take much longer than
+many small nodes. `hierarchy.factor_profile` records wall seconds per
+sector for combining blocks, expanding dense subtrees, factoring
+them, joining child factors and transferring data between stages.
+It also records the largest dense size, rank and factor bytes.
+
 When a compressed solve has a `scratch_dir`, completed subfactors and
 upper-level blocks can use space freed by the original matrix. Check
 `hierarchy.scratch_io` for the file high-water mark and total I/O,
