@@ -1,0 +1,13 @@
+method,measure,cutoff,n,misses,flag,hits,false_alarm,missed,quiet
+plain,freq_span_dB,0.5,432,4,4,0,4,4,424
+plain,freq_span_dB,3.0,432,0,4,0,4,0,428
+plain,five_span_dB,0.5,432,4,68,4,64,0,364
+plain,five_span_dB,3.0,432,0,68,0,68,0,364
+plain,weight_step_dB,0.5,432,4,40,4,36,0,392
+plain,weight_step_dB,3.0,432,0,40,0,40,0,392
+w1,freq_span_dB,0.5,432,4,0,0,0,4,428
+w1,freq_span_dB,3.0,432,0,0,0,0,0,432
+w1,five_span_dB,0.5,432,4,68,4,64,0,364
+w1,five_span_dB,3.0,432,0,68,0,68,0,364
+w1,weight_step_dB,0.5,432,4,40,4,36,0,392
+w1,weight_step_dB,3.0,432,0,40,0,40,0,392
