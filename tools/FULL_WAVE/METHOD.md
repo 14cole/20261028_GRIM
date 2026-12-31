@@ -228,3 +228,135 @@ dual integration order reduced the worst error to 0.385 dB. Fine reached
 0.0017 dB and tolerance 1e−4 reached 0.0194 dB. The independent rule has
 its own residual error. Smaller local changes need not reduce every
 far-field discrepancy.
+
+## Production surface equations
+
+Write h = η₀H. Orient an interface normal n from its `minus` medium into
+its `plus` medium, let Rv = n × v and let P denote the tangential
+projection. In a medium with relative ε and μ choose k = k₀√(εμ) with
+Im k ≤ 0. For the Green function defined above form the following
+bilinear forms. The gradient acts on the observation point x.
+
+```text
+T(f,g) = j k₀ μ ∬ f(x)·g(y) G − j/(k₀ ε) ∬ div f(x) div g(y) G
+D(f,g) = T(f,g) with ε and μ interchanged
+K(f,g) = PV ∬ f(x)·[∇ₓG × g(y)]
+L(f,g) = ∫ f·g
+C(f,g) = ∫ f·Rg
+```
+
+All surface derivatives are piecewise surface divergences. The shared
+edge basis cancels the edge terms in integration by parts. A coefficient
+of J represents flux of n × h and a coefficient of M represents flux of
+−n × E. With n pointing into the region under consideration, the
+one-sided tangential equations in this convention are
+
+```text
+[ T       K + C/2 ] [ J ]   [  P Eᵢ ]
+[ K + C/2    −D   ] [ M ] = [ −P hᵢ ]
+```
+
+The right sides denote testing with the respective basis. This follows
+from Eₛ = −T J − K M and hₛ = K J − D M off the boundary, since the
+one-sided limit of the curl potential from this region is K − C/2.
+Here T, D and K acting on a density denote their field operators. The
+receive reaction in air uses the same right side with the receiver
+direction and polarization, including the minus sign on hᵢ. Apply
+−jk₀/(4π) to its transpose product with the solved coefficients.
+There is no complex conjugation. In the combined-field case the
+receive reaction still uses the original electric test.
+
+### Conductors in air
+
+On a closed PEC, M vanishes. Let Kᵣ test the curl field with f × n
+instead of f. Combine the electric and normal-cross-magnetic equations
+
+```text
+[(1−s) T + s (L/2 − Kᵣ)] J = test[(1−s) Eᵢ + s R hᵢ].
+```
+
+The default s is 0.03. This small magnetic share breaks the interior
+electric resonance while limiting the error from testing on faceted
+corners. It does not ensure accurate currents on arbitrarily sharp
+features. For a two-sided sheet in air use the total jump current and
+T + z L, with z = Zsheet/η₀. Use s = 0 even when the sheet attaches
+to a body. The normal magnetic trace on a free sheet cannot impose
+the closed-body condition. The resulting closed parts can have false
+resonances. Where m metal faces meet along an edge, use a basis of
+the m−1 zero-sum fluxes. A lone edge terminates the current.
+
+For opaque impedance z = Zsurface/η₀ the exterior condition is
+P E = R M = z J, hence R J = −M/z. Use both currents, with the local
+load shown below added to the principal-value matrix [T K, K −D].
+
+```text
+zi = z + 0.25 |z|          w = zi / (zi + z)
+[ w z L             (1/2 − w) C ]
+[ (w − 1/2) C        −L/(zi + z) ]
+```
+
+Substitution of the two trace identities gives the same half jumps
+as the exterior equation. The real addition to zi loads the fictitious
+interior, leaving the physical exterior relation unchanged. The
+opposite signs make the local matrix symmetric because Cᵀ = −C.
+At z = 0 drop M and use the PEC electric equation. At the edge of a
+coated patch J continues and M stops. A coating patch needs at least
+one interior edge. For weakly attenuated plane-bound waves the mesher
+also considers |Re √(1+κ²)|, with κ = −jz or −j/z for a skin, −2jz
+or −j/(2z) for a sheet, retaining decaying normal fields. This heuristic
+cannot predict a returning rim wave, so large low-loss reactances
+generate a warning. An impedance fit has no internal path length,
+multiple scattering between physical layers or explicit end wall.
+
+### Regional transmission, films and junctions
+
+For each distinct propagating medium d, let Qd map the global
+coefficients to local J,M. Use sign +1 on the plus side, −1 on the
+minus side and zero elsewhere. Sum the tested contributions
+
+```text
+A = Σd Qdᵀ [ Td   Kd ] Qd       b = Qairᵀ [ Eᵢ, −hᵢ ]
+           [ Kd  −Dd ]
+```
+
+The opposite half jumps cancel across a dielectric interface. This is
+the symmetric-sign PMCHWT equation. A PEC contributes no interior
+operator or magnetic unknown. In assembly each region has its own
+support and Green function, even when its material occupies several
+disjoint volumes. Equal media merge at the requested frequency. A
+material identical to air with no remaining surfaces returns a zero
+field. The homogeneous surface equation here assumes positive real
+parts, passive loss and isotropic bulk parameters. For close-to-air
+material, subtraction of equivalent currents can magnify relative
+errors. The shortest material wavelength controls the common mesh.
+
+At each geometric edge represent its incident panels as directed links
+between region names. Build the fundamental cycles of a spanning forest.
+They give a basis of the nullspace of the signed incidence matrix. Thus
+every regional current has zero net edge flux. Remove PEC links for the
+magnetic basis. An independently specified sheet on a material interface
+splits the electric link at a conductor node, giving J₊ and J₋, and
+Δ = J₊ − J₋. A resistive film keeps one M. With R M = z Δ add z L/2
+on Δ and −L/(2z) on M. These are the remaining half jumps. A perfect
+film drops that magnetic link and the resistive terms, keeping the two
+independent electric traces. A free sheet in air uses the simpler
+jump-current equation above.
+
+For actual shells the layer list runs from PEC outward. Form a common
+least-squares miter v from the covered face equations n·v = 1 at each
+vertex. Move the vertex to x + d v for cumulative depth d. Reject a
+fold, a long miter beyond the chosen limit or a self-intersection.
+On a uniformly coated body the noncyclic mesher transports v by
+barycentric interpolation from the original metal mesh. A common fit
+prevents unrelated chord errors from closing a thin layer. For differing
+stacks split the vertical riser at the union of interface heights of
+its two neighbors and split its endpoints at all incident heights.
+Create a panel only for two different media. A miter is a geometric
+choice. A physically rounded tip should be drawn with its actual
+interfaces if this construction changes the part appreciably.
+
+The code paths are in `fullwave/boundary.py`, `regions.py`, `screens.py`,
+`assembly.py` and `native/fields.c`. Use `python -m unittest
+checks.test_boundary checks.test_regions checks.test_stacks
+checks.test_screens checks.test_dual checks.test_joint_symmetry` for
+small sign, basis, loading, interface and geometry controls.

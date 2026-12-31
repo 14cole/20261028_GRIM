@@ -907,3 +907,12 @@ checks.test_disk including full-field equivalence and partial cache
 with the low cap. Run python -m checks.cache_sweep on an idle CPU for
 the comparison with scratch/projected-rocket-{1.5,3}.npy. The first
 10 GHz run is still factoring the symmetry blocks.
+
+## Production surface derivation
+
+Windows job 52986250279 passed. METHOD.md now includes the one-sided
+potential jump convention, closed-conductor blend, two-current opaque
+load and its exterior trace check, regional cycle basis, film terms,
+and geometry of layer ends and uniform shells. The four smaller sectors
+of the 10 GHz job have passed through substitution. Next check the
+largest block and document the volume and factor equations.
