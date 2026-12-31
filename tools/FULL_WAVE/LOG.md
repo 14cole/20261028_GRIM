@@ -282,3 +282,21 @@ noisy. Single factors reduced memory, the fastest mixed trial used
 a panel of 128. The smaller block sometimes favors double. Keep a
 precision override. Next add a real disk factor path and investigate
 rank and the cost of hierarchical factorization on actual currents.
+
+## Disk and real-matrix rank tests
+
+Set scratch_dir to an existing local folder to stream the original
+matrices and pivoted factors using temporary files. Pivots are applied
+during the panel's forward solve so old columns stay unchanged. The
+3 GHz survey on the four-thread Linux EPYC 9V74 took 59.41 s and
+628 MiB peak RSS, with 5.19 dB worst difference above the floor. See
+results/rocket_disk.jsonl, command checks.measure with the displayed
+options and filenames. `python -m checks.deltas sketch disk
+results/rocket_disk.jsonl` bounds the 3 GHz difference from the earlier
+double sketch run by 3.64e−12 of peak. Stop tests inspect closure even
+while a file is in use. `OPENBLAS_NUM_THREADS=1 python -m checks.rank_blocks
+--ghz 3` after checks.factor_trial --prepare --ghz 3 measures off-diagonal
+ranks. At 1e−5 relative Frobenius tolerance, rank ranges from 16 for
+well separated axial ends to 430 near a cut through the fins. A fixed
+rank will fail. Next run the general solver on the full reference family
+and test adaptive low rank elimination before choosing its limits.

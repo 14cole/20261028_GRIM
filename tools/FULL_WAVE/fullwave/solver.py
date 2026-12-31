@@ -6,6 +6,7 @@ import math
 import os
 from pathlib import Path
 import sys
+import shutil
 from time import perf_counter
 
 import numpy as np
@@ -34,6 +35,7 @@ class Options:
     minimum: int | None = None
     threads: int = 4
     memory_gb: float = 24.
+    scratch_dir: str | os.PathLike | None = None
     symmetry: bool = True
     share: float = .03
     compress_rhs: bool = True
@@ -273,8 +275,24 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
         alerts.append("Surface waves may return from the rims. Check a finer mesh")
     if k*h<.02:
         alerts.append("Small electrical edges can degrade current conditioning")
+    disk = 0
+    if options.scratch_dir is not None:
+        folder = Path(options.scratch_dir)
+        if not folder.is_dir():
+            raise ValueError("scratch_dir must name an existing local directory")
+        from .blocked import blas
+        blas(False)
+        if options.precision!='double':
+            blas(True)
+        peak = max(sizes)
+        disk = int(1.03*16*(sum(v*v for v in sizes)+peak**2)+8.e6)
+        width = min(rows,slab_rows(n))
+        active = max((2+int(region))*n*width,peak*max(512,slab_rows(peak)))
+        mem = int(1.12*16*(active+2*looks*(3*n+12*peak))+110e6+600*n*options.threads)
+        transfer = 16*sum(v*v*(6+v/512) for v in sizes)
+        seconds += transfer/450e6
     info = dict(ghz=float(ghz), target_m=h, dof=n, rows=rows, sectors=sym.order, sizes=sizes,
-                estimated_bytes=mem, estimated_seconds=seconds, max_centroid_error_m=dev,
+                estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, notes=m.notes, alerts=alerts)
     return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts)
 
@@ -294,8 +312,14 @@ def _run(p, r, pol, transmitter, options, cancel):
         args['share'] = 0.
         w = waves(p.mesh, p.electric, k, r, pol, **args)[1]
     stats.record('excitation', started)
-    z = solve_blocks(p.operator, p.blocks, b, w, threads=options.threads, mono=mono, cancel=cancel,
-                     stats=stats, compress_rhs=options.compress_rhs, precision=options.precision)
+    from .disk import Files
+    files = Files(options.scratch_dir) if options.scratch_dir is not None else None
+    try:
+        z = solve_blocks(p.operator, p.blocks, b, w, threads=options.threads, mono=mono, cancel=cancel,
+                         stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files)
+    finally:
+        if files is not None:
+            files.close()
     if mono:
         z = unfold(z)
         mismatch = float(np.max(abs(z[:, 0, 1]-z[:, 1, 0]))/max(np.max(abs(z)), 1.e-100))
@@ -345,6 +369,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     """
     opts = Options(**options) if isinstance(options, dict) else (options or Options())
     opts.settings()
+    if opts.scratch_dir is not None:
+        opts = replace(opts,scratch_dir=Path(root)/opts.scratch_dir)
     freq, az, el = [axis(v, name) for v, name in zip((frequencies, azimuths, elevations),
                                                      ('frequencies', 'azimuths', 'elevations'))]
     if np.any(freq<=0) or np.any(abs(el)>90):
@@ -399,7 +425,12 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             if progress:
                 progress(f"{ghz:g} GHz, {info['dof']:,} currents, {info['sectors']} sectors. "
                          f"Estimated {mem/1e9:.2f} GB and {seconds:.1f} s before assembly.")
+            disk = info['estimated_disk_bytes']
+            if disk and progress:
+                progress(f"Temporary disk budget {disk/1e9:.2f} GB. Speed depends on local storage.")
             if not plan:
+                if disk and disk>shutil.disk_usage(opts.scratch_dir).free:
+                    raise ValueError(f"Disk factors require {disk/1e9:.2f} GB of free temporary space")
                 if mem>limit:
                     raise ValueError(f"Estimated {mem/1e9:.2f} GB exceeds available budget {limit/1e9:.2f} GB")
                 fields.append(_run(prepared, r, pol, transmitter, choice, cancel))

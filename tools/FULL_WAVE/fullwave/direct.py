@@ -11,6 +11,7 @@ from scipy.linalg import lu_factor, lu_solve, LinAlgWarning
 
 from .topology import check
 from .assembly import reduce_rows
+from .disk import Matrix, Factors
 
 
 @dataclass
@@ -35,6 +36,8 @@ def _residual(z,b,x,cancel):
     error = np.empty_like(b,order='F')
     n,m = b.shape
     step = max(48,min(n,320_000_000//(n*m)))
+    if isinstance(z,Matrix):
+        step = min(step,slab_rows(n))
     for start in range(0,n,step):
         check(cancel)
         tile = slice(start,start+step)
@@ -54,42 +57,60 @@ def factor_and_solve(z,b,stats,cancel=None,precision='double',panel=256):
     stats.solved_columns += b.shape[1]
     for single in ([True,False] if use_single else [False]):
         tic = perf_counter()
-        work = np.array(z,dtype=np.complex64 if single else complex,order='F',copy=True)
-        check(cancel)
-        builtin = precision=='scipy' or n<768
-        if not builtin:
+        disk = isinstance(z,Matrix)
+        builtin = False
+        if disk:
+            token = len(z.files.opened)
             try:
-                piv = decompose(work,panel,cancel)
-            except UnsupportedABI:
-                builtin = True
+                work = Factors(z,single,panel,cancel)
             except ValueError:
+                z.files.close(token)
                 if not single:
                     raise
-                del work
                 stats.fallbacks += 1
                 continue
-        if builtin:
-            with warnings.catch_warnings():
-                warnings.simplefilter('error', LinAlgWarning)
+        else:
+            work = np.empty(z.shape,dtype=np.complex64 if single else complex,order='F')
+            for col in range(0,n,512):
+                check(cancel)
+                work[:,col:col+512] = z[:,col:col+512]
+            check(cancel)
+            builtin = precision=='scipy' or n<768
+            if not builtin:
                 try:
-                    work,piv = lu_factor(work,overwrite_a=True,check_finite=False)
-                except LinAlgWarning as error:
-                    if single:
-                        del work
-                        stats.fallbacks += 1
-                        continue
-                    raise ValueError("Singular current system. Check duplicate faces, gaps and frequency") from error
+                    piv = decompose(work,panel,cancel)
+                except UnsupportedABI:
+                    builtin = True
+                except ValueError:
+                    if not single:
+                        raise
+                    del work
+                    stats.fallbacks += 1
+                    continue
+            if builtin:
+                with warnings.catch_warnings():
+                    warnings.simplefilter('error', LinAlgWarning)
+                    try:
+                        work,piv = lu_factor(work,overwrite_a=True,check_finite=False)
+                    except LinAlgWarning as error:
+                        if single:
+                            del work
+                            stats.fallbacks += 1
+                            continue
+                        raise ValueError("Singular current system. Check duplicate faces, gaps and frequency") from error
         stats.record('factor',tic)
-        diag = np.abs(work.diagonal())
+        diag = work.diagonal if disk else np.abs(work.diagonal())
         pivot = float(diag.min()/diag.max())
         stats.minimum_pivot = min(stats.minimum_pivot,pivot)
-        stats.factors.append(('single' if single else 'double')+('-scipy' if builtin else '-blocked'))
+        stats.factors.append(('single' if single else 'double')+('-disk' if disk else '-scipy' if builtin else '-blocked'))
         residual = b
         x = None
         for i in range(4 if single else 1):
             check(cancel)
             tic = perf_counter()
-            if builtin:
+            if disk:
+                dx = work.solve(residual,cancel)
+            elif builtin:
                 dx = lu_solve((work,piv),np.asarray(residual,dtype=work.dtype),check_finite=False)
             else:
                 dx = substitute(work,piv,residual,cancel=cancel)
@@ -104,10 +125,14 @@ def factor_and_solve(z,b,stats,cancel=None,precision='double',panel=256):
             residual,err = _residual(z,b,x,cancel)
             stats.record('residual',tic)
             if np.isfinite(err) and err<=(5.e-10 if single else 1.e-7):
+                if disk:
+                    z.files.close(token)
                 stats.residual = max(stats.residual,err)
                 return x
             if not np.isfinite(err) or err>1.:
                 break
+        if disk:
+            z.files.close(token)
         del work,residual,x
         if single:
             stats.fallbacks += 1
@@ -183,14 +208,15 @@ def slab_rows(n):
     return min(2048, max(64, 8_388_608//n))
 
 
-def assemble(operator, blocks, threads, cancel, stats):
+def assemble(operator, blocks, threads, cancel, stats, files=None):
     raw, plans = row_plan(blocks)
-    if len(blocks)==1 and len(raw)==operator.size:
+    if files is None and len(blocks)==1 and len(raw)==operator.size:
         start = perf_counter()
         z = operator.submatrix(raw, threads=threads, cancel=cancel)
         stats.record('assembly', start)
         return [z]
-    out = [np.empty((len(q.rows), len(q.rows)), complex, order='C') for q in blocks]
+    out = [np.empty((len(q.rows),len(q.rows)),complex) if files is None
+           else Matrix(len(q.rows),files) for q in blocks]
     raw = cluster_rows(operator,raw)
     position = np.full(operator.size,-1,dtype=int)
     position[raw] = np.arange(len(raw))
@@ -211,8 +237,15 @@ def assemble(operator, blocks, threads, cancel, stats):
                 if len(dest):
                     ix = row[dest]-lo
                     scatter = np.zeros(len(selected),dtype=np.int32)
-                    scatter[ix] = (dest+1)*sign[dest]
-                    reduce_rows(matrix,p,threads,cancel,z,scatter)
+                    if files is None:
+                        scatter[ix] = (dest+1)*sign[dest]
+                        reduce_rows(matrix,p,threads,cancel,z,scatter)
+                    else:
+                        scatter[ix] = (np.arange(len(dest))+1)*sign[dest]
+                        buf = np.empty((len(dest),len(q.rows)),complex)
+                        reduce_rows(matrix,p,threads,cancel,buf,scatter)
+                        z.put(dest,buf)
+                        del buf
         del matrix
         stats.record('reduction', start)
     return out
@@ -277,10 +310,10 @@ def expand_rhs(x, subset, cancel):
 
 
 def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, stats=None,
-                 compress_rhs=True, precision='double'):
+                 compress_rhs=True, precision='double', files=None):
     stats = stats or Stats()
     result = np.zeros((w.shape[1]//2, 2, 2), complex)
-    matrices = assemble(operator, blocks, threads, cancel, stats)
+    matrices = assemble(operator, blocks, threads, cancel, stats, files=files)
     identity = len(blocks)==1 and len(blocks[0].rows)==operator.size
     def project(p, data):
         if identity:
@@ -313,6 +346,8 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         stats.rhs_error = max(error, stats.rhs_error)
         stats.record('selection',tic)
         x_small = factor_and_solve(z, basis, stats, cancel, precision)
+        if files is not None:
+            z.fp.close()
         del z, basis, active
         tic = perf_counter()
         x_active = expand_rhs(x_small,reconstruction,cancel)

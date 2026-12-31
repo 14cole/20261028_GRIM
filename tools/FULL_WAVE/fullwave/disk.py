@@ -1,0 +1,150 @@
+"""Bounded-memory storage for dense sectors and their left-looking factors."""
+from __future__ import annotations
+
+import tempfile
+import numpy as np
+
+from .blocked import blas
+from .topology import check
+
+
+class Files:
+    """Acquire all anonymous work files in one scope, including on cancellation."""
+    def __init__(self, folder):
+        self.folder = folder
+        self.opened = []
+
+    def new(self):
+        f = tempfile.TemporaryFile(dir=self.folder,buffering=0)
+        self.opened.append(f)
+        return f
+
+    def close(self,start=0):
+        while len(self.opened)>start:
+            self.opened.pop().close()
+
+
+def _read(f,a):
+    v = memoryview(a).cast('B')
+    while v:
+        count = f.readinto(v)
+        if not count:
+            raise OSError("Truncated full-wave scratch file")
+        v = v[count:]
+
+
+def _write(f,a):
+    v = memoryview(np.ascontiguousarray(a)).cast('B')
+    while v:
+        count = f.write(v)
+        if not count:
+            raise OSError("Cannot write full-wave scratch file")
+        v = v[count:]
+
+
+class Matrix:
+    """C-order matrix on disk. Only selected complete rows enter the working set."""
+    dtype = np.dtype(complex)
+    def __init__(self,n,files):
+        self.shape = n,n
+        self.n = n
+        self.files = files
+        self.fp = files.new()
+        self.fp.truncate(n*n*16)
+        self.complete = np.zeros(n,bool)
+
+    def __len__(self):
+        return self.n
+
+    def put(self,rows,values):
+        if (values.shape!=(len(rows),self.n) or values.dtype!=self.dtype or
+                np.any(self.complete[rows])):
+            raise ValueError("Invalid row scatter into disk sector")
+        for i, row in enumerate(rows):
+            self.fp.seek(int(row)*self.n*16)
+            _write(self.fp,values[i])
+        self.complete[rows] = True
+
+    def __getitem__(self,sl):
+        first,end,stride = sl.indices(self.n)
+        if stride!=1 or not self.complete[first:end].all():
+            raise ValueError("Cannot read unassembled or out-of-order disk rows")
+        self.fp.seek(first*self.n*16)
+        data = np.empty((end-first,self.n),complex)
+        _read(self.fp,data)
+        return data
+
+    def columns(self,first,width,dtype,cancel):
+        if not self.complete.all():
+            raise ValueError("Incomplete disk assembly")
+        buf = np.empty(width,complex)
+        out = np.empty((self.n,width),dtype=dtype,order='F')
+        for i in range(self.n):
+            if i%512==0:
+                check(cancel)
+            self.fp.seek((i*self.n+first)*16)
+            _read(self.fp,buf)
+            out[i] = buf
+        return out
+
+
+class Factors:
+    """Left-looking LU with partial pivots applied as each column panel enters.
+
+    A panel is never rewritten after it is stored. During forward substitution
+    apply its swaps immediately before its triangular solve. Future pivots
+    therefore need not update earlier panels on disk.
+    """
+    def __init__(self,matrix,single,width,cancel):
+        self.backend = blas(single)
+        self.fp = matrix.files.new()
+        self.n = len(matrix)
+        self.width = width
+        self.dtype = self.backend.dtype
+        self.stride = self.dtype.itemsize
+        self.piv = np.empty(self.n,np.int32)
+        self.diagonal = np.empty(self.n)
+        self.offsets = list(range(0,self.n,width))
+        for start in self.offsets:
+            check(cancel)
+            size = min(width,self.n-start)
+            panel = matrix.columns(start,size,self.dtype,cancel)
+            for prior in range(0,start,width):
+                self._apply(prior,panel,True,cancel)
+            ptr = panel.ctypes.data+start*self.stride
+            self.backend.factor(self.n-start,size,ptr,self.n,self.piv,start)
+            self.diagonal[start:start+size] = abs(panel[start:start+size].diagonal())
+            self.fp.seek(start*self.n*self.stride)
+            _write(self.fp,panel.T)
+            del panel
+
+    def _apply(self,start,rhs,lower,cancel):
+        check(cancel)
+        n = self.n
+        size = min(self.width,n-start)
+        end = start+size
+        data = np.empty((n,size),dtype=self.dtype,order='F')
+        self.fp.seek(start*n*self.stride)
+        _read(self.fp,data.T)
+        base,target = data.ctypes.data,rhs.ctypes.data
+        nb = rhs.shape[1]
+        if lower:
+            self.backend.swap(nb,target,n,start,end,self.piv)
+        offset = self.stride*start
+        self.backend.triangular(lower,size,nb,base+offset,n,target+offset)
+        lo,hi = (end,n) if lower else (0,start)
+        step = max(64,min(4096,320_000_000//(size*nb)))
+        for i in range(lo,hi,step):
+            check(cancel)
+            d = self.stride*i
+            self.backend.subtract(min(hi-i,step),nb,size,base+d,n,target+offset,n,target+d,n)
+
+    def solve(self,b,cancel):
+        x = np.array(b,dtype=self.dtype,order='F',copy=True)
+        if x.ndim!=2 or len(x)!=self.n or not 0<x.shape[1]<2**31:
+            raise ValueError("Incorrect right-hand side size")
+        for start in self.offsets:
+            self._apply(start,x,True,cancel)
+        for start in reversed(self.offsets):
+            self._apply(start,x,False,cancel)
+        return x

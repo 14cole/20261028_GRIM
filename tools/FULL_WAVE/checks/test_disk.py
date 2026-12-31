@@ -1,0 +1,65 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+import numpy as np
+
+from fullwave.disk import Files, Matrix
+from fullwave.direct import Stats, factor_and_solve
+from fullwave import solve
+from orchestration.checks.full_wave.bodies import box
+
+
+class OutOfCore(unittest.TestCase):
+    def test_pivoting(self):
+        for n in [2,30,115,196]:
+            rng = np.random.default_rng(55434)
+            a = rng.normal(size=(n,n))+1j*rng.normal(size=(n,n))
+            b = rng.normal(size=(n,9))+1j*rng.normal(size=(n,9))
+            perm = rng.permutation(n)
+            with TemporaryDirectory() as tmp:
+                files = Files(tmp)
+                try:
+                    z = Matrix(n,files)
+                    for group in np.array_split(perm,2):
+                        z.put(group,a[group])
+                    for mode in ('double','mixed'):
+                        x = factor_and_solve(z,b,Stats(),precision=mode,panel=22)
+                        self.assertLess(np.linalg.norm(a@x-b)/np.linalg.norm(b),1.e-9)
+                finally:
+                    files.close()
+                self.assertFalse(list(Path(tmp).iterdir()))
+
+    def test_cleanup(self):
+        body = box([-.1]*3,[.1]*3)
+        with TemporaryDirectory() as tmp:
+            kw = dict(mesh=body,frequencies=[.8],azimuths=[1.,48.],progress=None)
+            opts = dict(minimum=130,precision='mixed')
+            for split in (True,False):
+                opt = dict(opts,symmetry=split)
+                memory = solve(**kw,options=opt)
+                disk = solve(**kw,options=dict(opt,scratch_dir=tmp))
+                np.testing.assert_allclose(memory.field,disk.field,rtol=1.e-7,atol=1.e-11)
+                info = disk.diagnostics[0]
+                self.assertGreater(info['estimated_disk_bytes'],0)
+                self.assertIn('single-disk',info['factors'])
+                self.assertFalse(list(Path(tmp).iterdir()))
+            with self.assertRaises(ValueError):
+                solve(**kw,options=dict(opts,scratch_dir=Path(tmp)/'no'))
+
+    def test_stop_with_scratch_in_use(self):
+        from unittest.mock import patch
+        import fullwave.disk
+        with TemporaryDirectory() as folder:
+            state = []
+            create = fullwave.disk.Files.new
+            def observe(self):
+                f = create(self)
+                state.append(f)
+                return f
+            with patch.object(fullwave.disk.Files,'new',observe):
+                with self.assertRaises(InterruptedError):
+                    solve(box([0.]*3,[.1]*3),[.6],[0.],options=dict(minimum=130,scratch_dir=folder),
+                          cancel=lambda: bool(state), progress=None)
+            self.assertTrue(state)
+            self.assertTrue(all(f.closed for f in state))
+            self.assertFalse(list(Path(folder).iterdir()))
