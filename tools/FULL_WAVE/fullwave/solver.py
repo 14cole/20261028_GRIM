@@ -51,6 +51,7 @@ class Options:
     leaf_size: int = 1280
     fit: bool = True
     interior_points: int = 20
+    chief_points: int = 0
     miter_limit: float = 5.
     verify: bool = False
     strict: bool = False
@@ -95,6 +96,10 @@ class Options:
             raise ValueError("Check numeric memory budget in GB and integer thread count")
         if type(self.interior_points) is not int or not 0<=self.interior_points<=64:
             raise ValueError("Use 0 to 64 interior check points")
+        if type(self.chief_points) is not int or not 0<=self.chief_points<=32:
+            raise ValueError("Use 0 to 32 CHIEF points")
+        if self.chief_points and (not self.interior_points or self.algorithm!='symmetric'):
+            raise ValueError("CHIEF needs algorithm=symmetric and separate interior check points")
         if not 1.<=self.miter_limit<=32.:
             raise ValueError("Use a coating miter limit from 1 to 32 layer thicknesses")
         if not 0<=self.share<=.5:
@@ -295,6 +300,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     spacing, grading, minimum = options.settings()
     values = boundary_values(scene, ghz)
     region = scene.kind=='region'
+    if options.chief_points and scene.kind not in ('pec','opaque'):
+        raise ValueError("CHIEF currently requires a closed PEC or opaque impedance skin")
     ratio = wave_factor(values, scene.kind in ('sheet','region'))
     screen = None
     if region:
@@ -396,7 +403,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         alerts.append("Long coating miter at a sharp edge. Check the modeled tip against the physical part")
     if dev*k>.08:
         alerts.append("Sampled geometry error exceeds 0.08 radians. Refine the mesh")
-    if (scene.kind=='pec' and options.share==0) or (scene.kind=='sheet' and
+    if (scene.kind=='pec' and options.share==0 and not options.chief_points) or (scene.kind=='sheet' and
             any('sheet' not in spec for spec in scene.boundaries)):
         alerts.append("Pure EFIE on a closed conductor can excite spurious interior resonances")
     if scene.kind=='opaque' and np.any(abs(values-1)<.03):
@@ -464,9 +471,13 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         sign = np.array([int('sheet' not in s) for s in scene.boundaries])[m.block]
     else:
         sign = np.ones(len(m.faces),np.int8)
-    count = options.interior_points if np.any(sign) else 0
+    count = options.interior_points+options.chief_points if np.any(sign) else 0
     if count:
         mem_probes = 3*count*16*(n*(3 if cyclic else 1)+max(sizes)+2*looks)
+        if options.chief_points:
+            extra = 3*options.chief_points
+            mem_probes += 16*extra*(8*max(sizes)+4*looks+3*extra+3*count)
+            seconds += 2.*extra*3.e-10*sum(len(q.lifts)*len(q.rows)**2 for q in parts)
         mem += mem_probes
         if hierarchy is not None:
             hierarchy['reserve'] += mem_probes
@@ -502,10 +513,16 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
         p.diagnostics.update(active_modes=active,angular=stats.angular)
         stats.factors = ['double-cyclic']*active
     else:
-        if mono:
+        # Fit points are deliberately spread over the body and need
+        # not respect its mirrors. Preserve every original illumination.
+        if mono and not options.chief_points:
             r, pol, unfold = fold_looks(p.symmetry, k, r, pol)
         if probes is not None:
             probes.incident(r,pol) if mono else probes.incident(*transmitter)
+        constraints = None
+        if options.chief_points:
+            from .interior import InteriorFit
+            constraints = InteriorFit(probes,p,options.chief_points,len(r))
         args = dict(magnetic=p.magnetic,threads=options.threads,cancel=cancel)
         def batch(sl):
             start = perf_counter()
@@ -522,11 +539,12 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
             z = solve_blocks(p.operator, p.blocks, None, None, threads=options.threads, mono=mono, cancel=cancel,
                              stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files,
                              hierarchy=p.diagnostics['hierarchy'],wave_batch=batch,looks=len(r),
+                             constraints=constraints,
                              observe=probes.observe if probes is not None else None)
         finally:
             if files is not None:
                 files.close()
-        if mono:
+        if mono and not options.chief_points:
             z = unfold(z)
         evaluated = len(r)
         if probes is not None:
@@ -657,6 +675,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
              any(b!={'minus':'pec','plus':'air'} for b in blocks.values())))):
         raise ValueError("Frequency interpolation is limited to closed PEC without loading")
     if variable(materials or {}) or opts.volume_cells is not None:
+        if opts.chief_points:
+            raise ValueError("CHIEF requires a closed PEC or opaque impedance skin")
         return solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
                             plan, progress, cancel, _memory_budget(opts), _compare)
     from .alignment import align
@@ -684,6 +704,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if scene is None or materials:
             scene = _model(t, labels, names, blocks, materials or {}, root, opts, cancel, ghz)
         if scene is None:
+            if opts.chief_points:
+                raise ValueError("CHIEF needs a scattering boundary")
             empty = dict(ghz=float(ghz), dof=0, estimated_bytes=0, estimated_seconds=0.,
                          notes=["All interfaces vanish in air"], alerts=[])
             if plan:
@@ -692,7 +714,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 diagnostics[i] = empty
                 data[:, :, i] = 0.
             continue
-        looks = len(r) if transmitter is not None else len(fold_looks(scene.symmetry, 0., r, pol)[0])
+        looks = len(r) if transmitter is not None or opts.chief_points else len(
+            fold_looks(scene.symmetry, 0., r, pol)[0])
         runs = [opts]
         if opts.verify or opts.strict:
             spacing, grade, minimum = opts.settings()

@@ -209,6 +209,7 @@ Choose settings in `options`. CLI switches `--quality`, `--verify` and
 | `compress_rhs`, `angular_interpolation` | Select independent excitations, or check angular interpolation for the cyclic case. Disable to test all requested columns directly apart from symmetry. |
 | `frequency_tolerance` | Optional checked frequency interpolation for combined-field closed PEC. Omit for direct frequency solves. Incompatible with `verify`, `strict`, material or sheet models. |
 | `interior_points` | Off-surface consistency checks on closed boundaries. Zero disables them. No finite set can detect every spurious mode. |
+| `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
 | `volume_cells`, `volume_extrapolate` | Select a volume grid by count across the longest side and choose whether to extrapolate. The solver can increase the count to resolve the outer wavelength. |
 
 For a large body, try one survey frequency with
@@ -307,8 +308,17 @@ close-pair integration orders, stores one off-diagonal half, and checks
 the omitted half by independently integrating selected complete rows.
 It uses the axial shortcut when separated interaction blocks qualify.
 Small problems can take longer than dense LU. This option is incompatible
-with the default combined-field PEC test. Keep the combined-field
-equation for closed metal unless explicitly studying pure EFIE resonances.
+with the default combined-field PEC test.
+
+For a closed conductor a reciprocal alternative is
+`{"algorithm":"symmetric","share":0,"chief_points":20}`. This fits
+the interior field on up to 32 points and measures it on a different
+set of `interior_points`. It keeps all requested illuminations because
+the fit points can break mirror symmetry. Inspect `chief.held_after`
+and `chief.boundary_correction`. The subsidiary solve residual omits
+the deliberate boundary change. Avoid using the pure electric equation
+without either a combined field or this additional constraint. Even
+with the constraint a mode can have a node near every fit point.
 
 ### Closely spaced frequencies
 

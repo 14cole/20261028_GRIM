@@ -332,7 +332,7 @@ def expand_rhs(x, subset, cancel):
 
 
 def _reduce_and_solve(operator,q,z,identity,b,w,*,threads,mono,cancel,stats,compress_rhs,
-                      precision,factor=None,observe=None):
+                      precision,factor=None,observe=None,correct=None):
     def project(p, data):
         if identity:
             return data
@@ -350,6 +350,11 @@ def _reduce_and_solve(operator,q,z,identity,b,w,*,threads,mono,cancel,stats,comp
     nonzero = np.max(abs(rhs),axis=0)>np.max(abs(b))*2.e-13
     stats.record('projection',tic)
     if not nonzero.any():
+        # A zero incident sector can still receive a correction from
+        # probes that are not arranged on complete symmetry orbits.
+        if correct is not None:
+            for i,p in enumerate(q.lifts):
+                correct(i,project(p,w))
         return 0.
     tic = perf_counter()
     active = rhs if nonzero.all() else rhs[:,nonzero]
@@ -374,8 +379,12 @@ def _reduce_and_solve(operator,q,z,identity,b,w,*,threads,mono,cancel,stats,comp
     stats.record('expansion',tic)
     tic = perf_counter()
     result = 0.
-    for p,u in zip(q.lifts,np.split(x,len(q.lifts),axis=1)):
-        result += contract(project(p,w),u,mono)
+    for i,(p,u) in enumerate(zip(q.lifts,np.split(x,len(q.lifts),axis=1))):
+        receive = project(p,w)
+        result += contract(receive,u,mono)
+        if correct is not None:
+            correct(i,receive)
+        del receive
         if observe is not None:
             observe(p,u)
     stats.record('far_field',tic)
@@ -384,7 +393,7 @@ def _reduce_and_solve(operator,q,z,identity,b,w,*,threads,mono,cancel,stats,comp
 
 def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, stats=None,
                  compress_rhs=True, precision='double', files=None, hierarchy=None,
-                 wave_batch=None, looks=None, observe=None):
+                 wave_batch=None, looks=None, observe=None,constraints=None):
     """Build each factor once. Limit active incident fields for large sweeps."""
     stats = stats or Stats()
     if wave_batch is None:
@@ -418,24 +427,33 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
             z.cfg.budget.enter('factorization',hierarchy.get('factor_allocate',hierarchy['allocate']))
             factor = z.factor(stats,cancel)
             z.cfg.budget.enter('substitution',hierarchy.get('solve_allocate',hierarchy['allocate']))
+        if constraints is not None:
+            constraints.begin(z,q,factor,stats,cancel,identity)
         for start in range(0,looks,chunk):
             check(cancel)
             sl = slice(start,min(looks,start+chunk))
             if chunk<looks:
                 b,w = wave_batch(sl)
+            if constraints is not None and step==0:
+                constraints.source(sl,b)
             result[sl] += _reduce_and_solve(operator,q,z,identity,b,w,threads=threads,mono=mono,
                                             cancel=cancel,stats=stats,compress_rhs=compress_rhs,
                                             precision=precision,factor=factor,
+                                            correct=None if constraints is None else constraints.receiver(sl),
                                             observe=None if observe is None else observe(sl))
             stats.notify(f'Block {step+1} solved directions', min(looks,start+chunk),looks)
             if chunk<looks:
                 del b,w
+        if constraints is not None:
+            constraints.release()
         if factor is not None:
             z.cfg.budget.add(-factor.bytes)
             del factor
         if isinstance(z,Matrix):
             z.fp.close()
         del z
+    if constraints is not None:
+        constraints.apply(result,mono)
     result *= -1j*operator.k0/(4*np.pi)
     if not np.isfinite(result).all():
         raise ValueError("Nonfinite scattered field")

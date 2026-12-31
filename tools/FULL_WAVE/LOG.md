@@ -1082,3 +1082,16 @@ Both reached 0.31633 dB worst error against the sphere series. No weak
 co-polar samples. The methods differed by 4.74e-11 of complex peak.
 Meshing cost 6.19 and 1.80 s despite a constant mesh target. Reuse
 the mesh only when its inputs agree exactly, then repeat this profile.
+
+## Interior least squares on symmetric factors
+
+python -m unittest checks.test_chief passed all five. Compared with
+rectangular column-pivoted QR on all physical rows, including opaque
+loads, repeated mirror sectors, fixed transmitter, reduced angular
+batches, disk and identity. Also matched the boundary change and
+held-out probe maximum. Kept all illuminations in this mode as the
+fit points need not share mirror symmetries. The small system uses
+two extra triangular substitutions per field component per lift.
+The normal condition near a numerical pole can still spoil these
+inverse operations. Keep the combined field as the default. Next
+check the rocket survey at 1.5, 3 and 4 GHz against the fine controls.

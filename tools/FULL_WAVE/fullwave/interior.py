@@ -82,6 +82,7 @@ class Interior:
     def __init__(self,p,threads,stats,cancel):
         self.k = p.k
         self.stats,self.threads,self.cancel = stats,threads,cancel
+        self.fit_count = 0
         self.worst = 0.
         self.location = self.direction = None
         self.samples = 0
@@ -126,7 +127,8 @@ class Interior:
         self.field += self.modal[i]@x
 
     def finish(self):
-        e = np.sqrt(np.sum(abs(self.field.reshape(len(self.x),3,-1))**2,axis=1))
+        held = self.field.reshape(len(self.x),3,-1)[self.fit_count:]
+        e = np.sqrt(np.sum(abs(held)**2,axis=1))
         if not np.isfinite(e).all():
             raise ValueError("Nonfinite interior field check")
         self.samples += e.size
@@ -134,15 +136,112 @@ class Interior:
         if float(e.max())>self.worst:
             m,n = np.unravel_index(e.argmax(),e.shape)
             self.worst = float(e[m,n])
-            self.location = self.x[m].tolist()
+            self.location = self.x[self.fit_count+m].tolist()
             self.direction = self.r[n//2].tolist()
 
     def report(self,p):
-        p.diagnostics['interior'] = dict(points=len(self.x),samples=self.samples,
+        p.diagnostics['interior'] = dict(points=len(self.x)-self.fit_count,samples=self.samples,
                 max_field=self.worst,rms_field=(self.squared/max(1,self.samples))**.5,
-                min_clearance_m=float(self.clearance.min()),worst_point_m=self.location,
+                min_clearance_m=float(self.clearance[self.fit_count:].min()),worst_point_m=self.location,
                 worst_direction=self.direction)
         if self.worst>.15:
             p.alerts.append(f"Exterior fields fail to cancel inside the body "
                             f"(maximum {self.worst:.3g} times the incident field). "
                             "Check mesh resolution, resonances and material interfaces")
+
+
+class InteriorFit:
+    """Least-squares interior equations using symmetric factors.
+
+    C holds the first m rows of the probe matrix. For a symmetric Z
+    write U = Z^-1 C^T and Y = Z^-1 conj(U). The minimizer of
+    ||Zx-b||^2 + h^2 ||Cx+u||^2 is X - Y a, with X = Z^-1 b and
+    (I/h^2 + U^T conj(U)) a = C X + u. Accumulate the small matrix
+    and the effects of Y at probes and receivers block by block.
+    """
+    def __init__(self,owner,p,fit_count,looks):
+        if owner is None or len(owner.x)<p.probe_count:
+            raise ValueError("Too few interior points for both CHIEF fitting and independent checks. "
+                             "Reduce chief_points or use a combined field")
+        self.owner,self.p = owner,p
+        owner.fit_count = fit_count
+        m = self.m = 3*fit_count
+        self.gram = np.zeros((m,m),complex)
+        self.update = np.zeros((len(owner.matrix),m),complex)
+        self.receive = np.zeros((2*looks,m),complex)
+        self.norm = np.zeros(owner.field.shape[1],float)
+        self.extra = 0
+
+    def begin(self,z,q,factor,stats,cancel,identity):
+        d = q.multiplicity[:,None]
+        self.basis = []
+        for lift in q.lifts:
+            check(cancel)
+            start = perf_counter()
+            projected = self.owner.matrix if identity else reduce_rows(
+                self.owner.matrix,lift,self.owner.threads,cancel)
+            stats.record('chief',start)
+            # P^T P = D. The reduced solver maps g to (P^T Z P)^-1 D g.
+            u = z.solve(projected[:self.m].T/d,stats,cancel,factor)
+            v = z.solve(u.conj(),stats,cancel,factor)
+            start = perf_counter()
+            self.gram += u.T@(d*u.conj())
+            self.update += projected@v
+            self.basis.append(v)
+            self.extra += 2*self.m
+            del u,v,projected
+            stats.record('chief',start)
+
+    def source(self,sl,b):
+        if len(self.norm)==2:
+            if sl.start:
+                return
+            cols = slice(None)
+        else:
+            cols = slice(2*sl.start,2*sl.stop)
+        self.norm[cols] = np.linalg.norm(b,axis=0)
+
+    def receiver(self,sl):
+        out = self.receive[2*sl.start:2*sl.stop]
+        def add(i,w):
+            out[:] += w.T@self.basis[i]
+        return add
+
+    def release(self):
+        self.basis = None
+
+    def apply(self,result,mono):
+        from scipy.linalg import cho_factor,cho_solve
+        from .direct import contract
+        start = perf_counter()
+        owner,p,m = self.owner,self.p,self.m
+        def maximum(x):
+            return float(np.linalg.norm(x.reshape(-1,3,x.shape[1]),axis=1).max())
+        before = maximum(owner.field[m:])
+        fit_before = maximum(owner.field[:m])
+        # Compare two independent contractions of C Z^-1 conj(U).
+        diff = np.linalg.norm(self.update[:m]-self.gram)/max(np.linalg.norm(self.gram),1.e-100)
+        h = p.spacing
+        system = self.gram.copy()
+        system.flat[::m+1] += 1./h**2
+        try:
+            a = cho_solve(cho_factor(system),owner.field[:m])
+        except np.linalg.LinAlgError as exc:
+            raise ValueError("Ill-conditioned CHIEF correction. Use combined-field testing") from exc
+        correction = contract(self.receive.T,a,mono)
+        result -= correction
+        owner.field -= self.update@a
+        expected = np.sum(a.conj()*(self.gram@a),axis=0).real
+        defect = float(np.max(np.sqrt(np.maximum(expected,0.))/np.maximum(self.norm,1.e-100)))
+        change = float(abs(correction).max()/max(abs(result).max(),1.e-100))
+        p.diagnostics['chief'] = dict(points=m//3,extra_columns=self.extra,weight_m=h,
+            fit_before=fit_before,fit_after=maximum(owner.field[:m]),held_before=before,
+            held_after=maximum(owner.field[m:]),relative_gram_difference=float(diff),
+            boundary_correction=defect,relative_field_change=change)
+        if not np.isfinite(diff) or diff>2.e-4:
+            raise ValueError("Reciprocal interior solves lost consistency. Use double precision or combined field")
+        if defect>.02 or change>.1:
+            p.alerts.append("Large CHIEF correction. Check the boundary and repeat with combined-field testing")
+        p.diagnostics['notes'].append("CHIEF least squares. Projected residuals apply to the subsidiary "
+                                      "linear solves. Interior checks exclude all fitted points")
+        owner.stats.record('chief',start)

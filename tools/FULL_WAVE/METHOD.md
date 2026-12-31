@@ -541,7 +541,7 @@ On a closed body, the exterior equivalent currents continued into its
 excluded volume should cancel the incident field. Sample this identity
 away from the surface, using only the current trace seen from air and
 including the magnetic current where present. This is an interior
-diagnostic. It does not add constraints to the linear system. Check
+diagnostic. These check points never constrain the solution. Check
 monostatic cross-polar reciprocity separately. A small residual, small
 interior field or reciprocal answer can still be inaccurate. In
 particular, a consistently biased shape can pass all three tests.
@@ -555,6 +555,39 @@ retained even below the warning threshold. At a mathematical null,
 the dB ratio is undefined. Prefer the absolute leakage in meters.
 Neither two-grid agreement nor a small global complex error guarantees
 a relative error for any particular null.
+
+### Interior constraints with reciprocal factors
+
+Optionally append the three Cartesian components of the total interior
+electric field at each of a separate set of points (CHIEF). If Z is the
+reciprocal matrix and the additional field is Cx + u, minimize
+
+```text
+||Zx - b||² + h² ||Cx + u||²
+```
+
+Here h is the nominal panel edge in meters. This compensates for the
+length unit in the flux-tested equations. Put X = Z⁻¹ b and U = Z⁻¹ Cᵀ.
+Changing variables to the boundary defect gives the small system
+
+```text
+G = Uᵀ conj(U)                   Y = Z⁻¹ conj(U)
+(G + I / h²) a = C X + u         x = X - Y a
+```
+
+Because Z is transpose symmetric, CY should equal G. Check that
+identity, solve the positive system by Cholesky and compute the
+boundary change from √(aᴴGa). There is no need to retain X or Y for
+the entire problem. For each lift P and D = PᵀP, form the columns
+Uᵢ = (PᵀZP)⁻¹(CP)ᵀ and Yᵢ = (PᵀZP)⁻¹ D conj(Uᵢ). Accumulate
+Uᵢᵀ D conj(Uᵢ) and project Yᵢ on all receivers and probes, then release
+it. Retain the requested look directions even if the geometry admits
+reflections. Fit points need not have reflected partners. This
+correction still requires a numerical inverse of Z. A singular factor
+or excessive projected residual causes a refusal. Use combined-field
+testing when close to an ill-conditioned pole. See `checks/test_chief.py`
+for independent rectangular QR tests and `checks/resonance.py` for
+the discrete pole sweep.
 
 ### Optional frequency interpolation
 
