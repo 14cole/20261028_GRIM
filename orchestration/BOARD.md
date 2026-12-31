@@ -33,7 +33,7 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-31 22:18 UTC.
+Last updated 2026-12-31 22:28 UTC.
 
 ## Submissions
 
@@ -100,7 +100,7 @@ The latest 30 of 277, newest first. [All of them](https://github.com/14cole/2026
 
 ## Questions for the owner
 
-- Full wave: should the PO Solver session build finer triangles along sharp edges and at pointed tips into **Full wave**? On four finned vehicles that takes the looks above -40 dBsm within 3 dB from 98.3 to 99.6% at 1.5 GHz and from 95.5 to 99.2% at 3 GHz, for 1.3 to 1.8 times the memory at 3 GHz. Nothing new in the window. Recommended ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/full_wave.md)).
+None.
 
 **Decided by the owner**
 
@@ -159,6 +159,7 @@ The latest 30 of 277, newest first. [All of them](https://github.com/14cole/2026
 - **Assembly, fasteners from GHOST on curved skins** (answered in the GHOST session, 2026-12-31): Assembly corrects them by itself, without a check box, and only files of GHOST's run "Fastener in a flat skin".
 - **PO Solver, Full wave** (2026-12-31): with **Full wave** checked, the tab times full wave before PO, so that its time and memory show after 3 to 4 s instead of 18 to 23 s. It comes with the tab's next update.
 - **Accuracy goal** (2026-12-31): results are judged against 3 dB down to a floor of -40 dBsm for whole vehicles 84 to 100 in long. Weaker looks only have to stay below it. Gaps and fasteners are judged by what they add to the vehicle ([figures](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/README.md)).
+- **PO Solver, finer edges in Full wave** (2026-12-31): the PO Solver session builds finer triangles along sharp edges and at pointed tips into **Full wave**, with nothing new in the window. To solve only half of a vehicle whose left and right sides match waits until Codex's solver has been reviewed ([measurements](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/full_wave.md)).
 
 ## Enrolled sessions
 
