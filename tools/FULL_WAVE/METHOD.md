@@ -178,3 +178,53 @@ factor fractions exclude input and temporary allocations, so inspect
 the measured resident sets before judging actual memory use. No full
 nonmatching discontinuous Galerkin, hierarchical butterfly, multilevel
 multipole or 3-D finite-element code is implied by the prototype rows.
+
+## Production near-pair control
+
+Use analytic source moments for neighbors. For the source derivative
+the surface gradient contributes minus the sum of outward edge normals
+times line integrals of G. The static normal term is the oriented solid
+angle divided by 4π. For the curl use the identity
+∇ₓG × (y − b) = ∇ₓG × (x − b). The self principal value vanishes on a
+flat panel. On two distinct close, nearly parallel panels the solid-angle
+term can approach a discontinuous indicator of the overlapping area.
+Partition the test triangle along the projected lines of the source
+edges. Grade the test rule toward the edges of every subtriangle.
+Triangulate a nontriangular cell of the arrangement around its vertex
+mean so reversing a face does not choose a different diagonal.
+
+Set `near_tolerance` for an optional order study during assembly.
+The analytic source region then extends to 1.8 maximum panel side lengths
+between centroids. For these ordered pairs apply edge-graded Gauss orders
+5, 7, 10, 14, 20, 28 until the changes in the averaged scalar term and
+both local potential and curl matrices are below the requested relative
+norm. The curl test uses an absolute norm floor of 1e−9 before the 4π
+division to suppress noise at zero. At the last order report unresolved
+pairs, their maximum change, and the corresponding zero-based test
+and source face numbers per material. Counts include repeated pair
+evaluations in different row slabs. These are changes between rules.
+They do not bound error on distant interactions, the Taylor truncation,
+the geometry, the solved currents or any individual scattering direction.
+
+Run the following with OPENBLAS_NUM_THREADS=1 on Linux or Windows.
+
+```text
+python -m checks.thin_pairs --unsplit
+python -m checks.thin_pairs
+python -m checks.random_runs --seeds 913 --kinds solid --order 9
+python -m checks.random_runs --seeds 913 --kinds solid --order 9 --tolerance 0.0001
+```
+
+The first two commands compare to the exact limiting trace on the
+overlap polygon as separation tends to zero. At a gap of 1e−8 times
+the nominal unit edge, the mismatched pair's relative difference fell
+from 0.0122 to 3.11e−8 with the fixed rule. At nonzero gap the difference
+also includes the physical departure from that limit. See
+[unsplit](results/thin_pairs_unsplit.jsonl) and [split](results/thin_pairs.jsonl).
+The [random hull](results/hull_tolerance.jsonl) previously missed by
+3.95 dB at standard order against the independent order-9 trial
+([earlier results](results/random_orders.jsonl)). Increasing the default
+dual integration order reduced the worst error to 0.385 dB. Fine reached
+0.0017 dB and tolerance 1e−4 reached 0.0194 dB. The independent rule has
+its own residual error. Smaller local changes need not reduce every
+far-field discrepancy.

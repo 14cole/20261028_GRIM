@@ -154,12 +154,19 @@ class Operator:
         if abs(k)*h>3.5:
             raise ValueError("A panel is too long for near quadrature. Reduce the mesh spacing")
         self.par = np.array([k0, k.real, k.imag, eps.real, eps.imag, mu.real, mu.imag,
-                             share, int(high), int(both), damping, 0., 384., 1.], dtype=float)
+                             share, int(high), int(both), damping, 0., 384., 1., 1.], dtype=float)
         if rules is None:
-            rules = ('six', 'twelve', 6, 8) if high else ('three', 'six', 4, 6)
+            if both:
+                # Transmission involves near cancellation of large currents.
+                rules = ('six','twelve',9,11) if high else ('three','six',6,8)
+            else:
+                rules = ('six','twelve',6,8) if high else ('three','six',4,6)
         self.par[11] = float(rules[0] in ('three','six'))
-        data = [quadrature(q) for q in rules]
-        self.rules = (_Rule*4)(*[_Rule(len(q), q.ctypes.data) for q in data])
+        if len(rules)!=4:
+            raise ValueError("Four integration rules are required")
+        self._set_rules(rules)
+        self.near_tolerance = None
+        self.near_stats = np.zeros(9)
         self.sheet = None if sheet is None else np.ascontiguousarray(sheet, complex)
         if self.sheet is not None and self.sheet.shape != (self.nt,):
             raise ValueError("Expected one sheet impedance per triangle")
@@ -168,6 +175,24 @@ class Operator:
         self.native = library()
         self.cache = True
         self._panels = None
+
+    def _set_rules(self, rules):
+        self._weights = [quadrature(q) for q in rules]
+        self.rules = (_Rule*len(rules))(*[_Rule(len(q),q.ctypes.data) for q in self._weights])
+
+    def control_near(self, tolerance):
+        if not 1.e-8<=tolerance<=1.e-2:
+            raise ValueError("Choose a near-pair tolerance between 1e-8 and 1e-2")
+        self.near_tolerance = float(tolerance)
+        self._set_rules(('six','twelve',6,8,5,7,10,14,20,28))
+        self.par[8] = 1.  # tighter Taylor tail and larger near zone
+        self.near_stats.fill(0.)
+
+    def near_report(self):
+        _,count,fail,worst,a,b,n,splits,points = self.near_stats
+        return dict(tolerance=self.near_tolerance,tests=int(count),unresolved=int(fail),
+                    maximum_change=float(worst),pair=[int(a),int(b)],
+                    largest_order=round(np.sqrt(n/3)),partitioned=int(splits),points=int(points))
 
     def submatrix(self, rows, columns=None, *, threads=1, cancel=None):
         """Requested global row and column indices, one writer per row."""
@@ -189,13 +214,20 @@ class Operator:
             panels = self._panels.ctypes.data
         stop = I(0)
         check(cancel)
+        records = []
         def block(i, j):
+            info = None
+            if self.near_tolerance is not None:
+                counts = np.zeros(9)
+                counts[0] = self.near_tolerance
+                records.append(counts)
+                info = counts.ctypes.data
             r = _Map(self.map[:, rows[i:j]])
             tris = active_indices(r.a, self.nt)
             status = self.native.fw_assemble(self.nt, self.t.ctypes.data, len(tris), tris.ctypes.data,
                 len(cols), cols.ctypes.data, ct.byref(r), ct.byref(c), width, result[i:j].ctypes.data,
                 self.par.ctypes.data, self.rules, None if self.sheet is None else self.sheet.ctypes.data,
-                ct.byref(stop),panels)
+                ct.byref(stop),panels,info)
             if status<0:
                 raise MemoryError("Panel assembly ran out of memory")
             if status>0:
@@ -203,6 +235,12 @@ class Operator:
         if not len(rows) or not width:
             return result
         _parallel(len(rows),threads,block,stop,cancel)
+        for data in records:
+            self.near_stats[1:3] += data[1:3]
+            self.near_stats[7:] += data[7:]
+            self.near_stats[6] = max(self.near_stats[6],data[6])
+            if data[3]>self.near_stats[3]:
+                self.near_stats[3:6] = data[3:6]
         if not np.isfinite(result).all():
             raise ValueError("Nonfinite integral. Check degenerate panels or overlaps")
         return result

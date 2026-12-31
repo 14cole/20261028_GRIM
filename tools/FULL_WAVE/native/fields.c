@@ -53,7 +53,7 @@ static inline vec point(const Panel *p,const double *w){
 typedef struct {
     z k,eps,mu;
     double k0,share,ak;
-    int both, high, fast;
+    int both, high, fast, split;
     Rule far,mid,near,self;
 } Params;
 
@@ -269,6 +269,9 @@ static inline Moments three_by_three(const Panel *a,const Panel *b,const Params 
     return m;
 }
 
+static int partition_near(Moments *m,const Panel *a,const Panel *b,const Params *op,
+                          vec diff,int gradient);
+
 static inline Moments moments(const Panel *a,const Panel *b,const Params *op,int self){
     vec diff=sub(a->c,b->c);
     double dist2=sq(diff),scale2=max_d(a->h,b->h);
@@ -277,6 +280,10 @@ static inline Moments moments(const Panel *a,const Panel *b,const Params *op,int
     scale2*=scale2*(1.+1.e-10);
     int near=self || dist2<(op->high?3.24:1.9)*scale2;
     int gradient=!self && (op->both || op->share>0.);
+    if(near && gradient && op->split){
+        Moments split;
+        if(partition_near(&split,a,b,op,diff,gradient))return split;
+    }
     int paired=op->fast && dist2*op->ak*op->ak<1.e12;
     if(paired && op->far.n==3 && dist2>=16.*scale2)
         return three_by_three(a,b,op,diff,gradient);
@@ -315,6 +322,8 @@ static inline z potential_entry(const Panel *a,const Panel *b,const Moments *m,i
 static inline z curl_entry(vec x,vec y,const Moments *m){
     return .25*(inner(x,m->h)+inner(y,m->j)+m->curl+inner(cross(y,x),m->g));
 }
+
+#include "near.h"
 
 /* A real sparse map from half functions to the requested current basis. */
 typedef struct {const int *start,*index; const double *value;} Map;
@@ -363,12 +372,14 @@ static inline void air_rows(int i,int j,const Panel *a,const Panel *b,const Mome
 
 API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int *cols,
                     const Map *r,const Map *c,int width,z *out,const double *par,
-                    const Rule *rules,const double *sheet,const volatile int *stop,const Panel *cache){
+                    const Rule *rules,const double *sheet,const volatile int *stop,const Panel *cache,
+                    double *control){
     Params op={0};
     op.k0=par[0]; op.k=par[1]+I*par[2];
     op.eps=par[3]+I*par[4]; op.mu=par[5]+I*par[6];
     op.share=par[7]; op.high=(int)par[8]; op.both=(int)par[9];
     op.ak=cabs(op.k);
+    op.split=par[14]!=0.;
     op.far=rules[0]; op.mid=rules[1]; op.near=rules[2]; op.self=rules[3];
     op.fast=par[11]!=0. && cimag(op.k)==0.;
     Panel *temporary=NULL;
@@ -395,7 +406,11 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
             if(((jj-lo)&255)==0 && *stop){free(temporary);return 1;}
             int j=cols[jj];
             const Panel *b=cache+j;
-            Moments m=moments(a,b,&op,i==j);
+            Moments m;
+            if(control && sq(sub(a->c,b->c))<=3.240000001*max_d(a->h,b->h)*max_d(a->h,b->h)){
+                m=controlled(a,b,&op,i==j,rules+4,control,i,j,stop);
+                if(*stop){free(temporary);return 1;}
+            }else m=moments(a,b,&op,i==j);
             if(affine){
                 air_rows(i,j,a,b,&m,r,c,width,out,sheet,e0,s0,rot0,op.share);
                 continue;

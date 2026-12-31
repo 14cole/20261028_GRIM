@@ -43,6 +43,7 @@ class Options:
     compress_rhs: bool | None = None
     precision: str = 'auto'
     algorithm: str = 'auto'
+    near_tolerance: float | None = None
     rank_tolerance: float = 1.e-5
     leaf_size: int = 1280
     fit: bool = True
@@ -60,6 +61,8 @@ class Options:
             raise ValueError("Algorithm must be auto, dense, hierarchical or cyclic")
         if self.algorithm=='cyclic' and (not self.symmetry or self.scratch_dir or self.precision=='mixed'):
             raise ValueError("Cyclic modes require symmetry and in-memory double precision")
+        if self.near_tolerance is not None and not 1.e-8<=self.near_tolerance<=1.e-2:
+            raise ValueError("Choose a near-pair tolerance between 1e-8 and 1e-2")
         if not 1.e-8<=self.rank_tolerance<=1.e-4:
             raise ValueError("Relative rank tolerance must be between 1e-8 and 1e-4")
         if type(self.leaf_size) is not int or not 128<=self.leaf_size<=4096:
@@ -312,6 +315,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
             looks *= sym.order  # upper bound if the angular fold is also dropped
         sym = Symmetry(sym.center)
         operator, a, magnetic, parts = system(sym)
+    if options.near_tolerance is not None:
+        for op in getattr(operator,'ops',[operator]):
+            op.control_near(options.near_tolerance)
     n = operator.size
     modes = None
     if cyclic:
@@ -330,6 +336,11 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         sizes = [len(q.rows) for q in parts]
         rows = len(row_plan(parts)[0])
         mem, seconds = cost(n,rows,sizes,looks,options.threads,options.quality=='fine')
+    if options.near_tolerance is not None:
+        # Includes an allowance for refining close observation pairs.
+        seconds += len(getattr(operator,'ops',[operator]))*rows*(.010+max(0.,-math.log10(options.near_tolerance)-3)*.004)
+        if options.quality!='fine':
+            seconds += 2.2e-7*n*rows
     centers = m.triangles.mean(1)
     dev = float(norm(project(scene.mesh.triangles, centers)[0]-centers).max())
     alerts = []
@@ -475,6 +486,14 @@ def _run(p, r, pol, transmitter, options, cancel):
         p.diagnostics['notes'].append("Compressed solve. Residual check uses an independent random projection")
     else:
         p.diagnostics['residual_type'] = 'full'
+    if options.near_tolerance is not None:
+        data = [op.near_report() for op in getattr(p.operator,'ops',[p.operator])]
+        p.diagnostics['near_integrals'] = data
+        failed = sum(d['unresolved'] for d in data)
+        if failed:
+            worst = max(d['maximum_change'] for d in data)
+            p.alerts.append(f"{failed} close pair evaluations missed the integration tolerance. "
+                            f"Largest relative change {worst:.3g}. Refine the mesh")
     if stats.minimum_pivot<1e-7:
         p.alerts.append('A very small LU pivot suggests ill-conditioning')
     p.diagnostics.update(times=stats.seconds, relative_residual=stats.residual,

@@ -24,7 +24,7 @@ def run(ghz,rows,threads,repeats):
     op,take = setup(ghz,rows)
     def slice_at(cache,tile,affine):
         op.cache = cache
-        op.par[12:] = [tile,affine]
+        op.par[12:14] = [tile,affine]
         return op.submatrix(take,threads=threads)
     truth = slice_at(False,0,False)
     # Alternate order to reduce any drift in CPU speed.

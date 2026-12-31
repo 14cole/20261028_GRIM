@@ -17,7 +17,7 @@ from .dual_reference import fields
 from .metrics import score,report
 
 
-def sample(seed,kind,count=10,order=7):
+def sample(seed,kind,count=10,order=7,tolerance=None):
     rng = np.random.default_rng(seed)
     points = rng.normal(size=(count,3))
     points /= np.linalg.norm(points,axis=1)[:,None]
@@ -35,19 +35,23 @@ def sample(seed,kind,count=10,order=7):
     ref = fields(mesh.triangles,k,r,pol,order=order,**args)
     elapsed = perf_counter()-started
     sym = Symmetry(np.zeros(3))
-    for fine in (False,True):
+    for fine in ((True,) if tolerance else (False,True)):
         now = perf_counter()
         if kind=='solid':
             op,a,m,p = transmission_system(mesh,sym,k,[('in','air')],{'air':(1.,1.),'in':(eps,mu)},fine,None)
         else:
             op,a,m,p = surface_system(mesh,sym,k,kind,np.array([z/ETA0 if kind=='opaque' else 0.]),
                                       args.get('share',0.),fine)
+        ops = getattr(op,'ops',[op])
+        if tolerance:
+            for piece in ops:
+                piece.control_near(tolerance)
         b,w = waves(mesh,a,k,r,pol,share=op.share,magnetic=m,threads=1)
         out = solve_blocks(op,p,b,w,threads=1)
         scores = score(out,ref)
         report('random',now,kind=kind,seed=seed,points=count,dof=op.size,k=k,order=order,
                parameters={tag:str(value) for tag,value in args.items()},native_threads=1,
-               reference_seconds=elapsed,fine=fine,**scores)
+               reference_seconds=elapsed,fine=fine,near=[p.near_report() for p in ops] if tolerance else None,**scores)
     return scores
 
 
@@ -56,8 +60,9 @@ if __name__=='__main__':
     p.add_argument('--seeds',type=int,nargs='+',default=[913,171,3802])
     p.add_argument('--count',type=int,default=10)
     p.add_argument('--order',type=int,default=7)
+    p.add_argument('--tolerance',type=float)
     p.add_argument('--kinds',nargs='+',default=['pec','cfie','opaque','solid'])
     args = p.parse_args()
     for seed in args.seeds:
         for kind in args.kinds:
-            sample(seed,kind,args.count,args.order)
+            sample(seed,kind,args.count,args.order,args.tolerance)

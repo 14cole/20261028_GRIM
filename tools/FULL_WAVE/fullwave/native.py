@@ -22,7 +22,7 @@ def library():
         raise RuntimeError(f"Cannot load the bundled {file.name}. Restore fullwave/lib or rebuild with Zig") from error
     lib.fw_panels.argtypes = [I,P,P]
     lib.fw_panels.restype = I
-    lib.fw_assemble.argtypes = [I, P, I, P, I, P, P, P, I, P, P, P, P, P, P]
+    lib.fw_assemble.argtypes = [I, P, I, P, I, P, P, P, I, P, P, P, P, P, P, P]
     lib.fw_assemble.restype = I
     lib.fw_waves.argtypes = [I, P, P, P, I, D, D, P, I, I, P, P, P, P, P]
     lib.fw_waves.restype = I

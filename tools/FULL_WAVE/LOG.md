@@ -602,3 +602,17 @@ basis. The random dielectric at seed 913 missed by 4.09 dB with standard
 integration, 0.52 with high. Raising reference order to 11 still leaves
 3.93 and 0.37 dB. Next address the numerical error, including a user
 tolerance for near pairs and reporting of any unresolved comparisons.
+
+## Resolve nearby panel pairs
+
+Windows 52976688222 and 52977078165 passed. Both x64 binaries rebuilt
+byte for byte. New test commands and numbers in METHOD.md under
+production near-pair control. python -m unittest checks.test_near
+checks.test_joint_symmetry checks.test_dual. The controlled route
+refines analytic-source pairs through order 28 and warns on unresolved
+changes. Production now splits test cells on close nonmatching projections
+with magnetic coupling, and uses higher default orders on dual operators.
+The independent random solid discrepancy at order 9 fell from 3.95 to
+0.385 dB in standard mode. The 4 GHz mesh comparison is complete. Next
+rescore the previous runs on that common finer mesh, time current defaults
+and test the survey spool at 10 GHz.
