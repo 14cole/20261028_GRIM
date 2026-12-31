@@ -1,7 +1,7 @@
-"""coated_round.py CHECKOUT FOLDER [cases=NAME;…] [skins=…] [ghz=…] [list=1]: "Full wave" on coated bodies with known answers.
+"""coated_round.py CHECKOUT FOLDER [cases=NAME;…] [skins=…] [ghz=…] [around=72]: "Full wave" on coated bodies with known answers.
 
 A ball against its exact series, other round bodies against GHOST's round-body solver, each at 181 azimuths and the elevations
-0, 10, 20 and 30. The coatings are single impedances in ohm as GRIM's CSV files hold them (a positive reactance is inductive), or
+0, 10, 20 and 30. The mesh of a round body has "around" flat sides. The coatings are single impedances in ohm as GRIM's CSV files hold them (a positive reactance is inductive), or
 "magnetic" and "dielectric", the two files of the example. FOLDER keeps GHOST's solutions, so that a second run is quick.
 
 A case is BODY or BODY/PART: the coating covers all of it, or only the pieces of the outline that PART names; of two coatings
@@ -152,7 +152,7 @@ def main():
                         known = ghost(line, skins_g, ghz, AZ, EL, table)
                         np.savez(saved, field=known)
                     known = known.reshape(len(el), len(az), len(ghz), 2).transpose(1, 0, 2, 3)
-                    triangles, number = turned_in_parts(line, skins)
+                    triangles, number = turned_in_parts(line, skins, int(option.get("around", "72")))
                     if part:
                         mesh = os.path.join(folder, body + ".exo")
                         write_blocks(mesh, triangles, number - 1, ["part", "rest"])
