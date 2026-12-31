@@ -11,11 +11,12 @@ from itertools import product
 from time import perf_counter
 
 import numpy as np
-from scipy.linalg import qr, solve_triangular
+from scipy.linalg import solve_triangular
 from scipy.sparse import csr_matrix
 from scipy.spatial import cKDTree
 
 from .assembly import fluxes, Operator, waves
+from .blocked import thin_qr
 from .interior import field_matrix, locations
 from .native import project
 from .regions import incidence_sign
@@ -220,7 +221,7 @@ class Coupled:
         self.test = np.vstack([z,s.spacing*cm])
         del cm,z
         check(cancel)
-        q,self.r = qr(self.test[:self.cut],mode='economic',check_finite=False)
+        q,self.r = thin_qr(self.test[:self.cut],cancel)
         self.qh = np.ascontiguousarray(q.conj().T)
         del q
         diag = abs(self.r.diagonal())

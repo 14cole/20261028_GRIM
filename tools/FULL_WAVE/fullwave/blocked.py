@@ -183,3 +183,57 @@ def substitute(a, piv, rhs, panel=384, cancel=None, *, overwrite=False):
                     rows = min(off+height-i,block)
                     backend.subtract(rows,nb,width,top+stride*i,n,src,ld,target+stride*i,ld)
     return b
+
+
+def thin_qr(matrix,cancel=None,*,panel=96):
+    """Economic complex QR with cancellation points in both passes.
+
+    LAPACK stores Q as a sequence of Householder reflectors below R.
+    Factor one column panel at a time and apply its conjugate transpose
+    to bounded pieces of the trailing matrix. Form the thin Q in place
+    by applying panels to the first n identity columns in reverse.
+    """
+    from scipy.linalg import lapack,qr
+    if (matrix.ndim!=2 or not 0<matrix.shape[1]<=matrix.shape[0]
+            or matrix.dtype!=np.complex128 or type(panel) is not int or panel<1):
+        raise ValueError("Expected a tall complex128 matrix and positive QR panel size")
+    check(cancel)
+    n = matrix.shape[1]
+    if n<=max(768,panel):
+        return qr(matrix,mode='economic',check_finite=False)
+    a = np.array(matrix,copy=True,order='F')
+    tau = np.empty(n,complex)
+
+    def apply(start,block,first,adjoint):
+        width = block.shape[1]
+        step = max(16,min(1024,96_000_000//block.size))
+        for j in range(first,n,step):
+            check(cancel)
+            tile = a[start:,j:j+step]
+            product,_,info = lapack.zunmqr('L','C' if adjoint else 'N',
+                block,tau[start:start+width],tile,64*tile.shape[1]+4160,overwrite_c=1)
+            if info:
+                raise ValueError("Could not apply a conductor QR panel")
+            tile[:] = product
+
+    for i in range(0,n,panel):
+        check(cancel)
+        stop = min(i+panel,n)
+        block,scalars,_,info = lapack.zgeqrf(a[i:,i:stop],lwork=64*(stop-i),overwrite_a=1)
+        if info:
+            raise ValueError("Could not factor a conductor QR panel")
+        tau[i:stop] = scalars
+        a[i:,i:stop] = block
+        apply(i,block,stop,True)
+    check(cancel)
+    r = np.triu(a[:n])
+    for i in reversed(range(0,n,panel)):
+        check(cancel)
+        stop = min(i+panel,n)
+        block = np.array(a[i:,i:stop],copy=True,order='F')
+        a[i:stop,i:] = 0.
+        a[stop:,i:stop] = 0.
+        indices = np.arange(i,stop)
+        a[indices,indices] = 1.
+        apply(i,block,i,False)
+    return a,r

@@ -1561,3 +1561,20 @@ and unrounded co- and cross-polar fields. The plan in ax10_plan.jsonl
 uses the same command as ax10 with --plan. Next benchmark the
 recompressed axial and loaded paths, try the tighter least-squares
 case, and measure a shifted mesh at 10 GHz.
+
+## Cancellation during the coupled conductor QR
+
+Added blocked Householder panels and bounded updates of the trailing
+matrix and thin Q. The large factor checks for cancellation during
+both passes. OPENBLAS_NUM_THREADS=1 python -m unittest checks.test_blocked
+passed five tests. Reproduce results/qr_trial.jsonl with one BLAS
+thread and python -m checks.qr_trial --panel P for P in 0 96 160.
+On Linux EPYC 9V74 while the loaded case ran, the unmodified LAPACK
+entry took 5.88 s and 210.4 MiB between the outer checks. Panel
+96 took 5.23 s, 243.0 MiB, with 0.471 s maximum between checks.
+Panel 160 took 2.86 s and 233.3 MiB with 0.203 s maximum. The host
+load varied. Every relative reconstruction and orthogonality probe
+error was below 1.23e-15. Keep 96 to limit the largest individual
+panel factorization for taller inputs. The maximum polling interval
+depends on hardware and input dimensions. Next isolate BLAS worker
+behavior on repeated small strip factorizations.

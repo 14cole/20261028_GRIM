@@ -5,6 +5,28 @@ from fullwave.blocked import decompose, substitute
 
 
 class Blocked(unittest.TestCase):
+    def test_qr(self):
+        from fullwave.blocked import thin_qr
+        rng = np.random.default_rng(310)
+        for m,n in ((33,30),(794,773)):
+            z = rng.normal(size=(m,n))+1j*rng.normal(size=(m,n))
+            before = z.copy()
+            q,r = thin_qr(z,panel=77)
+            np.testing.assert_array_equal(before,z)
+            np.testing.assert_array_equal(r,np.triu(r))
+            np.testing.assert_allclose(q.conj().T@q,np.eye(n),atol=2.e-13)
+            np.testing.assert_allclose(q@r,z,atol=2.e-13)
+        for when in (3,27):
+            calls = 0
+            def cancel():
+                nonlocal calls
+                calls += 1
+                return calls>=when
+            with self.assertRaises(InterruptedError):
+                thin_qr(z,cancel,panel=77)
+        with self.assertRaisesRegex(ValueError,'tall'):
+            thin_qr(z.T)
+
     def test_rhs(self):
         rng = np.random.default_rng(733)
         for n in [1,32,83,127,245]:
