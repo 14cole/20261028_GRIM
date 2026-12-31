@@ -360,3 +360,198 @@ The code paths are in `fullwave/boundary.py`, `regions.py`, `screens.py`,
 checks.test_boundary checks.test_regions checks.test_stacks
 checks.test_screens checks.test_dual checks.test_joint_symmetry` for
 small sign, basis, loading, interface and geometry controls.
+
+## Volume polarization solver
+
+For varying or directional ε and μ solve in the original Cartesian
+frame. Put p = (ε − I) E, q = (μ − I) h and χ = diag(ε − I, μ − I).
+In free space define A = (k₀² I + ∇∇) G and c = −j k₀ ∇G. Then
+
+```text
+V [p,q] = [ A * p + c ×* q,  A * q − c ×* p ]
+(I − χ V) [p,q] = χ [Eᵢ,hᵢ].
+```
+
+Here * denotes volume convolution and ×* the convolution with a vector
+cross product. The negative derivative of G produces the positive
+imaginary prefactor of the electric field due to q. At receive angle s
+test the transform of p − s × q against the transverse receive vector.
+Multiply by k₀²/(4π). Average the incident wave and integrate the
+outgoing plane wave over a cubic pulse by the product of the three
+sinc factors. Include the cell volume in the outgoing transform. Omit
+the q unknowns for nonmagnetic materials.
+
+The convolution samples cell centers. At grid offsets up to three cells
+in each direction, integrate the static Hessian over the source cube
+by signed corner sums of arctangent and inverse hyperbolic sine. This
+includes the distributional self term −I/3. Apply a tensor product
+four-point Gauss rule per axis to the remaining weak singularity and
+the curl. At greater distances use the center rule. Use a zero-padded
+Toeplitz embedding at least 2n−1 along each axis and retain only the
+occupied targets. The FFT avoids periodic images. Check the convolution
+against a direct sum independently of the Krylov solve.
+
+Four samples per transverse axis and integrated column lengths estimate
+material fractions. At an interface use the closest triangle normal n
+for a local planar laminate. For either relative constitutive tensor B
+put X = B−I, a = X n, b = nᵀB n and let brackets be volume averages,
+including air. Eliminating the normal field subject to continuity of
+tangential field and normal flux gives
+
+```text
+Xeff = ⟨X − a aᵀ/b⟩ + ⟨a/b⟩ ⟨a/b⟩ᵀ / ⟨1/b⟩ .
+```
+
+This preserves a constant medium and reduces to arithmetic and harmonic
+means for a scalar laminate. Several interfaces in one cell violate
+the planar assumption. Material samples at the cell center may require
+property tables extending slightly beyond the interface.
+
+Use restarted GMRES with a cellwise inverse of I−χ Aself. Recompute
+the full relative residual and refuse nonconvergence. See
+`fullwave/volume.py` for the contrast, passivity and grid guards. The
+solver checks symmetric tensors, positive definite real parts and
+negative semidefinite imaginary parts. These conditions alone do not
+guarantee a well-conditioned iteration. A residual tests the discrete
+equation only. The default finer-grid correction extrapolates linearly
+in the cell width and rejects a correction larger than half the fine
+peak. It is a heuristic for cut-cell errors. The saved changes compare
+the two direct grids before extrapolation. Set
+`volume_extrapolate=false` to inspect the uncorrected fields. Use
+`python -m unittest checks.test_volume`, `python -m checks.volume_runs`
+and `python -m checks.volume_convergence` with one BLAS thread.
+
+## Solving a surface sweep
+
+### Symmetry and illumination
+
+Detect real geometric isometries on the labeled surfaces, including
+different diagonals on planar quadrilaterals. Clip a fundamental piece,
+remesh it, then reflect or exchange coordinates to rebuild the full
+discretization. Verify a signed permutation of the current degrees of
+freedom. J transforms as a polar vector and M as an axial vector.
+At a junction use the signed half-function map, including traces hidden
+from the exterior. A geometry that passes the shape check may lack this
+permutation, in which case use the full current basis.
+
+For a real signed lift P, a block can be formed by restriction to its
+representative test rows of Z P. Equivalently, when D = Pᵀ P is
+diagonal, the block is D⁻¹ Pᵀ Z P. For several commuting reflections
+use the sign characters. With the coordinate exchange there is also
+a repeated block for two different lifts. Stack their right sides and
+solve using the same factors. Integrate one union of physical test
+rows for all blocks. For reciprocal equations restore D on both matrix
+and right sides before using transpose symmetry. Principal-plane
+excitations at roundoff are skipped. Transform receiver and transmitter
+polarization frames and the phase when folding equivalent looks.
+
+For complete labeled polygon rings with the cyclic signed permutation
+use the first block row of the block-circulant matrix. An FFT of the
+signed columns gives one small matrix per discrete angular harmonic.
+Use inverse transforms of the excitation and forward transforms of the
+radiation weights. Test the full residual in each active mode. For
+many looks, remove the origin phase and work in a co-rotating spherical
+basis. Sample a periodic polar and azimuthal grid using the bandwidth
+estimate ceil(z + 5.5 ∛z + 12) with z = 2k₀ times the bounding radius
+or transverse radius. The azimuthal harmonics are multiples of the
+ring order. Check the interpolated complex field at 17 independent
+requested directions spread over polar angle. Require absolute error
+below 1e−8 of the sample peak and relative error below 1e−5 with a
+1e−4 peak floor. Revert to all directions on failure. This is sampled
+validation. Use `angular_interpolation=false` to disable it.
+
+For the other surface methods try pivoted QR of a signed sum of all
+incident rows. Select actual columns and reconstruct the remainder.
+Test every reconstructed column against its full incident vector and
+allow relative error at most 2e−10. Fall back if the rank is too high
+or the bound is missed. The result tests the excitation, not its
+amplification by the inverse. At fixed frequency a fixed bistatic
+transmitter needs just two polarized incident fields. In a disk-backed
+sweep, repeated batches can reuse stored plane-wave integrals.
+
+### Dense and hierarchical direct solvers
+
+Keep the unmodified dense matrix in complex double precision. Use
+pivoted LU and solve panels of right sides. The automatic path tries
+complex single factors at block size 2048 or greater. Form full residuals
+in double precision and correct the solution up to three times. Use
+double factors if the single solve fails. Dense disk LU streams panels
+of columns and applies prior pivots on entry. The SciPy BLAS and LAPACK
+Cython capsules are checked for the expected ABI. The in-memory dense
+path also has a SciPy factorization fallback.
+
+The hierarchical variant orders supports along a long axis or by a
+spatial tree. Split each diagonal block in two. Each leaf inserts
+its complete diagonal and strips for every off-diagonal sibling.
+For each strip form batches of signed random linear combinations of
+columns of the current residual. After QR project the residual onto
+the range, subtract and measure the entire remaining Frobenius norm.
+Trim the last batch only if the norm of the omitted coefficients plus
+the residual fits the tolerance. Store uncompressible strips densely.
+If strips have representations Qᵢ Vᵢ, compress the vertical stack of
+Vᵢ and left-multiply the resulting basis by blockdiag(Qᵢ). For a tight
+RAM budget combine subsets first with a tighter tolerance. See
+`fullwave/hierarchy.py` and `lowrank.py`.
+
+At one internal node write A₁₂ = U₁ V₂ and A₂₁ = U₂ V₁. With child
+solvers form Yᵢ = Aᵢᵢ⁻¹ Uᵢ, F = V₂ Y₂ and G = V₁ Y₁. Factor I − F G.
+For a new right side the exact block correction for these represented
+off-diagonals is
+
+```text
+wᵢ = Aᵢᵢ⁻¹ bᵢ
+p  = (I − F G)⁻¹ (V₂ w₂ − F V₁ w₁)
+q  = V₁ w₁ − G p
+x₁ = w₁ − Y₁ p                x₂ = w₂ − Y₂ q .
+```
+
+For a complex symmetric system V₂ = U₂ᵀ and V₁ = U₁ᵀ.
+Use Yᵢᵀ bᵢ = Vᵢ wᵢ to discard both V factors. This option averages
+the two near integration orders. Check the diagonal transpose defect.
+For high ranks use dense factorization of the affected subtree when
+memory permits. Hierarchical precision is distinct from mixed dense
+refinement. In single precision the factors represent an approximate
+matrix and a projection tests the current residual against independent
+uncompressed data. There is no claim of an exact full residual or of
+a certified bound on the inverse. The test uses 64 signed bins. Reject
+a projected relative residual above max(2e−4, 5 times rank tolerance).
+The disk variant spools strips, reads one sector at a time and still
+needs RAM for its factor tree. The preflight estimates rank-dependent
+storage. Enforce live limits as the ranks become known.
+
+### Separated physical row approximation
+
+The optional axial and symmetric layouts align every sector to common
+physical leaf boundaries. Group separated sibling source intervals on
+each side if the axial gap exceeds 2.5 wavelengths. Choose pivot rows by
+an interpolative decomposition of scaled sample columns. Check unseen
+columns and up to 24 complete test rows per leaf. Unacceptable
+interpolants trigger direct evaluation of the nearest group, then a
+retry farther away. Reduce the accepted compact kernel through the
+signed lifts before multiplying by the interpolant. Orthogonalize the
+left factors for strip merging. The residual projection uses the
+directly integrated rows, including the lower half in symmetric mode.
+This still samples the residual and can miss localized errors. A
+nonelongated reciprocal solve can use just the symmetric layout without
+row interpolation.
+
+### Interpreting checks
+
+On a closed body, the exterior equivalent currents continued into its
+excluded volume should cancel the incident field. Sample this identity
+away from the surface, using only the current trace seen from air and
+including the magnetic current where present. This is an interior
+diagnostic. It does not add constraints to the linear system. Check
+monostatic cross-polar reciprocity separately. A small residual, small
+interior field or reciprocal answer can still be inaccurate. In
+particular, a consistently biased shape can pass all three tests.
+
+A verification run computes the same requested angles on a finer
+mesh, stores every signed magnitude change in dB, and reports the
+complex peak-normalized change. The live test conservatively includes
+a direction if either field reaches 0.01 of the fine peak. Comparable
+truth tables instead classify by the reference alone. Weak changes are
+retained even below the warning threshold. At a mathematical null,
+the dB ratio is undefined. Prefer the absolute leakage in meters.
+Neither two-grid agreement nor a small global complex error guarantees
+a relative error for any particular null.

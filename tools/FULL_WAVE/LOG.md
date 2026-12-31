@@ -916,3 +916,13 @@ load and its exterior trace check, regional cycle basis, film terms,
 and geometry of layer ends and uniform shells. The four smaller sectors
 of the 10 GHz job have passed through substitution. Next check the
 largest block and document the volume and factor equations.
+
+## Production solution and volume equations
+
+Documented the source-cell Hessian, polarization coupling signs, partial
+cells, GMRES residual and extrapolation. Also recorded the symmetry
+reduction, Fourier and QR angular checks, direct Woodbury formulas,
+error tests and the distinction between dense refinement and a
+projected hierarchical test. See METHOD.md. The metal job is still
+working through the largest block. Next measure the actual profile,
+cache sweeps, coated fields and the independent meridian cases.
