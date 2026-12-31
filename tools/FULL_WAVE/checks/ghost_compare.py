@@ -66,12 +66,12 @@ def mesh(name,sides):
     return (np.concatenate(parts),np.array(block),tuple(specs)),dict(blocks=specs,materials=media)
 
 
-def reference(name,ghz,theta,panels):
+def reference(name,ghz,theta,panels,*,geometry=None):
     sys.path[:0] = [str(KIT),str(ROOT/'tools/GHOST'),str(ROOT)]
     from ghost_kit import snapshot
     from ghost_backend.bor.dispatch import solve_monostatic_rcs_bor
     from ghost_backend.assembly.fields import bodies_from_bor_solver_result
-    segments,d,z = data(name)
+    segments,d,z = data(name) if geometry is None else geometry
     dielectrics = '\n'.join(f'{i} {e.real} {e.imag} {u.real} {u.imag}'
                             for i,(e,u) in enumerate(d.values(),1))
     resistances = '\n'.join(f'{i} constant {v.real} {v.imag} {v.real} {v.imag}' for i,v in z.items())

@@ -735,3 +735,20 @@ Linux EPYC 9V74 one thread, 12.01 s and 252 MiB then 17.51 s and
 the experimental mode opt-in until larger isolated comparisons. Next
 address the storage and work in the merged blocks and audit the odd
 meshes. Current long-run progress is in scratch/spill10.log.
+
+## New controls for the awkward meshes
+
+Windows 52981218352 passed. python -m unittest checks.test_multipoles
+checks the orthonormality of vector spherical waves, independent Mie
+series with translation for PEC, impedance and complex eps/mu, a mixed
+pair, reciprocity and the volume of four independent exterior meshes.
+The GHOST metal solver required one connected meridian and refused
+the separated balls. Use outgoing spherical waves with direct surface
+projection to translate between the spheres. For
+results/odd_round_controls.jsonl use OPENBLAS_NUM_THREADS=1 and
+OMP_NUM_THREADS=1 python -m checks.challenge --prepare can_without_lid
+two_balls_apart. The peak-normalized difference between degree 7 and
+11 was 2.10e−9 for the pair. The open can changed 0.1304 dB worst from
+16 to 32 GHOST panels per wavelength. Both during the disk trial.
+Next run the entire challenge script with --prepare, --solve and then
+no arguments for all-channel scoring. This is separate from tuning.
