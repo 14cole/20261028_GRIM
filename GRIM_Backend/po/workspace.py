@@ -562,11 +562,12 @@ class PoSolverWorkspace(QWidget):
         return kind(*wanted) if wanted and survey is None else survey
 
     def _entered(self, key):
-        """The samples of an entry; none while they cannot be read."""
+        """The samples of an entry; none while they cannot be read, or hold the 0 that 0.5 GHz begins with."""
         try:
-            return self.axes[key].samples()
+            samples = self.axes[key].samples()
         except ValueError:
             return ()
+        return () if key == "frequencies_ghz" and min(samples) <= 0.0 else samples
 
     def _advise(self):
         """Say what the mesh is and how long the run takes, and show the mesh and the looks."""
@@ -646,13 +647,13 @@ class PoSolverWorkspace(QWidget):
         survey, frequencies = self._survey, self._entered("frequencies_ghz")
         if not (self.full_wave.isChecked() and survey is not None and survey.full_size and len(frequencies)):
             return None, None, ""
-        try:
-            impedance, share = self._coated_skin(tuple(frequencies))
-        except (OSError, ValueError):           # Solve says what is wrong with the file
-            return None, None, ""
         scale, idle = UNIT_SCALE_M[self.units.currentData()], self._thread is None
         looks = math.prod(len(self._entered(key)) for key in ("azimuths_deg", "elevations_deg"))
-        plan = full_wave.Plan(survey.full_size._replace(coated=share), frequencies, looks, impedance, scale)
+        try:
+            impedance, share = self._coated_skin(tuple(frequencies))
+            plan = full_wave.Plan(survey.full_size._replace(coated=share), frequencies, looks, impedance, scale)
+        except (OSError, ValueError, ArithmeticError):      # Solve says what is wrong with the file, or
+            return None, None, ""                           # with a frequency such as 1e200
         if said := plan.too_much(sure=3.0, idle=idle):      # whatever the count is
             return plan, None, said
         top, side = plan.largest()
