@@ -1663,3 +1663,18 @@ relative solution error. This reduces memory. No speed gain
 is inferred. The 16 tests in checks.test_factor_store,
 checks.test_symmetric and checks.test_hierarchy passed. Next
 take the impedance sweep to 10 GHz.
+
+## Diagonal multipole iteration
+
+Windows job group 53007632739 passed at 6dd2787. For the new
+comparison run python -m checks.fmm_suite then python -m
+checks.fmm_report. See results/FMM.md for processor, threads,
+peak RSS, wall and CPU times and every row including failures.
+Separated conductors passed the independent spherical series
+test. The connected body failed with block Jacobi. Including
+all direct neighbors in a pivoted block factor made every
+connected iteration converge, but the 64-look runs lost to
+dense LU. Retain these as test implementations. All three
+checks.test_planes tests passed. A 10 GHz impedance sweep is
+running with a hard file cap. Next compare nested butterfly
+factors on a physical symmetry block.

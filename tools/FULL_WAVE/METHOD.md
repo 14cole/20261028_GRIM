@@ -193,6 +193,38 @@ the measured resident sets before judging actual memory use. No full
 nonmatching discontinuous Galerkin, hierarchical butterfly, multilevel
 multipole or 3-D finite-element code is implied by the prototype rows.
 
+### Complete plane-wave iteration
+
+[The single-level FMM experiment](results/FMM.md) solves for all currents
+and both illuminations at each direction. Enclose both triangles of every
+assigned edge in its group sphere. Integrate directly for center distances
+at most 1.8 times the sum of radii. For each other pair let R point from
+source center to observer center. In plane direction s the electric kernel
+including the factor jk has translation
+
+    k²/(4π) Σ_{l=0}^L (2l+1)(−j)^l h_l^(2)(k|R|) P_l(s·R̂).
+
+Average over solid angle with Gauss nodes in cos θ and periodic azimuth.
+Project each source current on both transverse vectors with the positive
+phase about its center. Test the incoming plane with the negative phase
+and the same transverse vectors, including the magnetic part of CFIE.
+The incoming magnetic vector changes sign when reversing direction.
+Increasing L cannot correct the difference between the quadrature used
+for these projections and that in the full matrix.
+
+Use right-preconditioned block GMRES with two orthogonalizations, deflation
+by QR and SVD and a final residual check on every column. On the separated
+balls, degree 4 and dense LU both kept all above-floor samples within
+1 dB of the independent series at 64 directions. The timings were 7.94 s
+and 9.30 s with peaks of 105.5 and 190.2 MiB on a single EPYC 9V74 thread.
+On the connected body, even the exact matrix missed convergence with
+independent group solves. Factoring the full near graph restored convergence.
+Degree 16 then needed 18.31 s and 330.5 MiB, against 10.10 s and 350.4 MiB
+for dense LU, with a maximum change of 0.0842 dB above the floor. The
+weakest ratios exceed 140 dB and include equatorial cross-polar zeros.
+At these sizes and sweep lengths the connected result favors direct
+factors. The benchmark does not predict a multilevel crossover.
+
 ## Production near-pair control
 
 Use analytic source moments for neighbors. For the source derivative
