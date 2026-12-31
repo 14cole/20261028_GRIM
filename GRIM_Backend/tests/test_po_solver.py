@@ -3,6 +3,7 @@
 Skipped where Qt is not installed.
 """
 import contextlib
+import gc
 import io
 import json
 import os
@@ -16,6 +17,7 @@ import time
 from types import SimpleNamespace
 import unittest
 from unittest import mock
+import weakref
 
 import numpy as np
 
@@ -1077,7 +1079,7 @@ class PoSolver(BuildFiles):
         coating.unlink()
         for text, wanted in ((None, "The coating file ram.csv was not found"),
                              ("frequency_hz,eps_real\n3e9,4\n", "resistance_ohm"),
-                             (RAM, "covers 2 to 4 GHz. The estimate needs 3 to 5 GHz")):
+                             (RAM, "covers 2 to 4 GHz. The run needs 3 to 5 GHz")):
             if text:
                 coating.write_text(text)
             self.refused(wanted)
@@ -1994,6 +1996,104 @@ class PoSolver(BuildFiles):
         self.look()
         self.assertFalse(box_.isEnabled())
         self.assertIn("lie apart", box_.toolTip())
+
+    def test_a_mesh_that_is_saved_anew_while_it_is_read(self):
+        """An export that ends after one is back in GRIM shows as soon as the reading ends."""
+        page, mesh = self.page, self.dir / "body.stl"
+        write_stl(mesh, box((0.1, 0.3, 0.05)))
+        self.enter(mesh.name, frequencies="1")
+        old, started, release = page._survey, threading.Event(), threading.Event()
+        even = po.full_wave.even
+
+        def wait_for_export(*args):
+            started.set()
+            release.wait(30)
+            return even(*args)
+
+        with mock.patch.object(po.full_wave, "even", wait_for_export):
+            try:
+                page.full_wave.click()
+                self.until(started.is_set)
+                write_stl(self.dir / "other.stl", box((0.2, 0.4, 0.1)))
+                os.replace(self.dir / "other.stl", mesh)
+            finally:
+                release.set()
+            self.look()
+        self.assertIsNot(page._survey, old)
+        np.testing.assert_allclose(page._survey.size, (0.2, 0.4, 0.1))
+        self.assertIn("0.2 \u00d7 0.4 \u00d7 0.1", page.mesh_size.text())
+        self.assertIn(" GB", page.run_time.text())
+
+    def test_tries_only_the_method_that_is_chosen(self):
+        """So full wave tells its time soon. Its trial does not keep the shape that PO needs."""
+        page, shapes = self.page, []
+        write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
+        shape_of = po.estimate_advice.shape_of
+
+        def observe(*args, **kwargs):
+            shape = shape_of(*args, **kwargs)
+            shapes.append(weakref.ref(shape))
+            return shape
+
+        page.full_wave.click()
+        enter_samples(page.axes["frequencies_ghz"], "1")
+        with mock.patch.object(po.estimate_advice, "shape_of", observe), \
+                mock.patch.object(po.estimate_advice, "measured_speed",
+                                  wraps=po.estimate_advice.measured_speed) as measure:
+            self.enter("body.stl", frequencies="1")
+            self.look()
+            survey = page._survey
+            self.assertIn(" GB", page.run_time.text())
+            self.assertEqual(measure.call_count, 0)
+            gc.collect()
+            self.assertEqual(len(shapes), 1)
+            self.assertIsNone(shapes[0]())
+            full_trials = dict(survey.full_trials)
+            self.assertTrue(full_trials)
+            for full in (False, True, False):
+                page.full_wave.click()
+                self.look()
+                self.assertIs(page._survey, survey)
+                self.assertTrue(page.run_time.text().startswith("Takes "))
+                self.assertEqual(" GB" in page.run_time.text(), full)
+                self.assertEqual((len(shapes), len(survey.speeds), measure.call_count), (2, 4, 4))
+                self.assertEqual(survey.full_trials, full_trials)
+
+    def test_another_method_while_looks_are_tried(self):
+        """It ends the trial at once, and going back tries only what is missing."""
+        page, mesh = self.page, self.dir / "body.stl"
+        write_stl(mesh, box((0.1, 0.3, 0.05)))
+        page.units.setCurrentIndex(page.units.findData("meters"))
+        enter_samples(page.axes["frequencies_ghz"], "1")
+        started, release, stopped = threading.Event(), threading.Event(), threading.Event()
+        measure, calls = po.estimate_advice.measured_speed, []
+
+        def pause(*args, **kwargs):
+            calls.append((kwargs["coated"], kwargs["bounces"]))
+            if len(calls) == 2:
+                started.set()
+                if release.wait(30) and kwargs["cancel_check"]():
+                    stopped.set()
+                    raise InterruptedError
+            return measure(*args, **kwargs)
+
+        with mock.patch.object(po.estimate_advice, "measured_speed", pause):
+            try:
+                page.mesh.set_path(str(mesh))
+                page.mesh.editing_finished.emit()
+                self.until(started.is_set)
+                page.full_wave.click()
+            finally:
+                release.set()
+            self.look()
+            self.assertTrue(stopped.is_set())
+            self.assertEqual(len(page._survey.speeds), 1)
+            self.assertIn(" GB", page.run_time.text())
+            page.full_wave.click()
+            self.look()
+            self.assertEqual(len(page._survey.speeds), 4)
+            self.assertEqual(len(calls), 5)
+            self.assertEqual(calls.count(calls[0]), 1)
 
     def test_solves_in_full_wave(self):
         """A check box solves the whole body in full wave. The tab says what it takes, and what it cannot."""

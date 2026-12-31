@@ -33,9 +33,8 @@ def skin_impedance(path, frequencies_ghz):
     wanted = np.asarray(frequencies_ghz, float)
     slack = 1e-9 * high
     if wanted.min() < low - slack or wanted.max() > high + slack:
-        raise ValueError(
-            f"The coating file covers {low:g} to {high:g} GHz. The estimate needs "
-            f"{wanted.min():g} to {wanted.max():g} GHz.")
+        needed = f"{wanted.min():g}" + (f" to {wanted.max():g}" if wanted.max() > wanted.min() else "")
+        raise ValueError(f"The coating file covers {low:g} to {high:g} GHz. The run needs {needed} GHz.")
     return np.array([table.sample(frequency) for frequency in np.clip(wanted, low, high)]) / ETA0
 
 

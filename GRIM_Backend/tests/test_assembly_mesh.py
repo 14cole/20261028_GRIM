@@ -2049,8 +2049,8 @@ class EstimateFile(shared.BuildFiles):
         self.assertEqual(seen, sorted(seen))
         plan = self.plan(made["output"])
         self.assertIn(words + ". The vehicle is an estimate too.", " ".join(plan.validation_warnings))
-        for frequencies, text in (([1.0, 3.0], "covers 2 to 4 GHz. The estimate needs 1 to 3 GHz"),
-                                  ([5.0], "covers 2 to 4 GHz. The estimate needs 5 to 5 GHz")):
+        for frequencies, text in (([1.0, 3.0], "covers 2 to 4 GHz. The run needs 1 to 3 GHz"),
+                                  ([5.0], "covers 2 to 4 GHz. The run needs 5 GHz")):
             with self.assertRaisesRegex(ValueError, text):
                 self.estimate("refused.grim", coating=table, frequencies_ghz=frequencies)
         table.write_text("frequency_hz,eps_real,eps_imag,mu_real,mu_imag\n3e9,4,0,1,0\n")

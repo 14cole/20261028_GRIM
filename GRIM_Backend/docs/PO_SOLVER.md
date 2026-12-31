@@ -4,7 +4,7 @@ The PO Solver tab computes the radar cross section of a whole body from its surf
 physical optics (PO). A small body takes seconds, a large one with many looks hours. The
 result is an estimate: the table under [Accuracy](#accuracy) says how close it comes. Where the
 computer has the memory for it, **Full wave** solves the whole body with all its waves instead, and
-nearly every single look comes within 3 dB (see [Full wave](#full-wave)).
+96 to 99% of the single looks come within 3 dB (see [Full wave](#full-wave)).
 
 1. **Body**: choose the surface mesh, or drop its file anywhere on the tab. The list beside the
    name holds the meshes that you solved lately. The units are inches unless you choose others.
@@ -178,6 +178,10 @@ part of GRIM:
 
 The others were at least 31 dB below the highest look.
 
+To save memory the triangles get coarser as the frequency rises, up to sides of 0.22 wavelengths. Bodies 84 to
+100 in long have the coarsest ones from 2.1 to 2.8 GHz on, the example rocket from 3.5 GHz. With them about 96%
+of the looks were within 3 dB, on two round bodies, bare and coated, at 3.5 to 6 GHz against GHOST.
+
 Full wave has its price: twice the frequency, or a body twice as long, takes up to 16 times the memory and 64 times
 the time. The tab tells both beside **Solve**, once it has made the triangles for the highest frequency. For
 360 looks at one frequency, on four processor cores:
@@ -197,8 +201,8 @@ frequencies take 20 times as long as one. The run is a process of its own: **Can
 GRIM goes on if it runs out of memory.
 
 A coating has the same impedance at every angle, as in PO. If it absorbs next to nothing and its reactance is
-negative, such as 5 - 150j ohm, the result is less sure on a body with sharp edges: on a thin disk one of five
-looks was more than 3 dB off.
+negative or large, such as 5 - 150j or 5 + 400j ohm, the result is less sure on a body with sharp edges: on a thin
+disk with the first one of five looks was more than 3 dB off, and on a thicker one with the second one of five, too.
 
 It needs a closed mesh. Solids may lie apart from each other, but not touch, nearly touch or
 run into each other, because current flows from one to the other there: join them to one solid in CAD. If a mesh
