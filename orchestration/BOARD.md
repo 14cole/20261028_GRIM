@@ -33,7 +33,7 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-31 17:37 UTC.
+Last updated 2026-12-31 17:53 UTC.
 
 ## Submissions
 
@@ -102,7 +102,7 @@ The latest 30 of 275, newest first. [All of them](https://github.com/14cole/2026
 
 ## Questions for the owner
 
-- Accuracy goal: should results be judged against 3 dB only down to a floor, -30 dBsm for vehicles 84 to 100 in long, while weaker looks only have to stay below it? Gaps and fasteners would be judged by what they add to the vehicle. Recommended ([figures](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/README.md)).
+None.
 
 **Decided by the owner**
 
@@ -160,6 +160,7 @@ The latest 30 of 275, newest first. [All of them](https://github.com/14cole/2026
 - **PO Solver, a trial outside GRIM** (answered in the orchestrator session, 2026-12-31): the PO Solver session tries Codex's solver that joins GHOST's round body to a full-wave solution of the fins on other finned bodies, and shows the owner the result before anything is built.
 - **Assembly, fasteners from GHOST on curved skins** (answered in the GHOST session, 2026-12-31): Assembly corrects them by itself, without a check box, and only files of GHOST's run "Fastener in a flat skin".
 - **PO Solver, Full wave** (2026-12-31): with **Full wave** checked, the tab times full wave before PO, so that its time and memory show after 3 to 4 s instead of 18 to 23 s. It comes with the tab's next update.
+- **Accuracy goal** (2026-12-31): results are judged against 3 dB down to a floor of -40 dBsm for whole vehicles 84 to 100 in long. Weaker looks only have to stay below it. Gaps and fasteners are judged by what they add to the vehicle ([figures](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/accuracy_goal/README.md)).
 
 ## Enrolled sessions
 
