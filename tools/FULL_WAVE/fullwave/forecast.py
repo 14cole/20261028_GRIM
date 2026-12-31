@@ -8,6 +8,26 @@ from __future__ import annotations
 from math import log2
 
 
+def effective_size(sizes):
+    """Dense factor work divided by matrix area, with units of currents."""
+    return sum(int(n)**3 for n in sizes)/sum(int(n)**2 for n in sizes)
+
+
+def axial_size(sizes,leaf):
+    return max(sizes)>2*leaf and effective_size(sizes)>=6000
+
+
+def prefer_axial(sizes,spans,axes,swap,leaf):
+    """Measured PEC crossover for long bodies with a common axial ordering."""
+    if not axial_size(sizes,leaf):
+        return False
+    # Reversing the long axis or exchanging it with another one would
+    # split a row orbit between two strips.
+    longest,second,_ = sorted(range(3),key=lambda i:spans[i],reverse=True)
+    return (longest not in axes and longest not in swap and
+            bool(spans[longest]>=4.*spans[second]))
+
+
 def surface_seconds(size,rows,sizes,looks,threads,high,algorithm='dense',precision='auto',media=1):
     """Estimate assembly, factorization and substitution separately."""
     entries = sum(s*s for s in sizes)

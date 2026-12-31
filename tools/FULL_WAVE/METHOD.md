@@ -1011,6 +1011,24 @@ Vᵢ and left-multiply the resulting basis by blockdiag(Qᵢ). For a tight
 RAM budget combine subsets first with a tighter tolerance. See
 `fullwave/hierarchy.py` and `lowrank.py`.
 
+For the in-memory automatic choice, form the effective sector size
+Σ nᵢ³ / Σ nᵢ² from the dimensions of the distinct symmetry blocks.
+Use axial compression for a combined-field PEC if this is at least
+6,000 and the largest sector splits into at least four leaves. Require
+the longest coordinate span to be at least four times the second and
+invariant under the group. The rule applies to automatic precision
+with rank tolerance at most 1e−5. The assembly still checks compatibility
+and can integrate all retained rows. Otherwise choose dense when it
+fits, with the existing storage-based fallback. The special cyclic
+path has priority. A scratch directory and an explicit algorithm
+override the automatic in-memory choice.
+
+This cutoff was inferred from a finned body and an asymmetric wedge.
+The [dense and axial timings](results/CROSSOVER.md) include a different
+mirrored wedge. The rule missed a useful speedup at 4.4 GHz on that
+body. The cutoff trades speed and storage for the exact residual
+check on smaller dense systems. Revisit it on other machines.
+
 When an axial or reciprocal assembly uses disk and at least eight
 leaves, try the same merge as soon as a complete sibling of at least
 four strips becomes available. Require at least 4% space savings.

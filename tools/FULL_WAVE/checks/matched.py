@@ -36,6 +36,10 @@ def launch(method,ghz):
         raise FileNotFoundError('Generate the common controls first. Missing '+reference)
     cmd = [sys.executable,'-m',module,'rocket',f'{ghz:g}','--save',target,'--compare',reference]
     if options is not None:
+        # Historical controls used the pre-crossover dense-memory rule.
+        # Pin the outcome even if the host memory allowance is different.
+        if method in ('standard','fins'):
+            options = dict(options,algorithm='hierarchical' if method=='fins' and ghz==4. else 'dense')
         cmd.extend(['--options',json.dumps(dict(options,threads=4))])
     print(f'Running {method} at {ghz:g} GHz',file=sys.stderr,flush=True)
     proc = subprocess.run(cmd,env=env,check=True,stdout=subprocess.PIPE,text=True)

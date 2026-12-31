@@ -316,8 +316,8 @@ coupled method.
 
 ## Accuracy, speed and limits
 
-Choose settings in `options`. CLI switches `--quality`, `--verify` and
-`--strict` override job defaults.
+Choose settings in `options`. CLI switches `--quality`, `--power-check`,
+`--verify` and `--strict` override job defaults.
 
 | Option | Meaning |
 | --- | --- |
@@ -327,7 +327,7 @@ Choose settings in `options`. CLI switches `--quality`, `--verify` and
 | `spacing`, `grading`, `minimum` | Override the target edge in local wavelengths, feature-to-bulk edge ratio, and minimum target resolution based on total area. The final number of currents can differ. |
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
 | `share` | Closed metal magnetic share. Zero enables an electric-only trial with a resonance warning. |
-| `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric` or `cyclic`. A complete regular ring mesh can use cyclic Fourier sectors. Otherwise symmetry and memory determine the default path. |
+| `algorithm` | `auto`, `dense`, `hierarchical`, `axial`, `symmetric` or `cyclic`. Complete regular rings can use Fourier sectors. Long PEC bodies can use [automatic axial compression](results/CROSSOVER.md). Other in-memory surfaces normally start with dense LU when it fits. |
 | `smooth_rings` | False by default. Interpret complete regular rings as sampled circles. Requires in-memory cyclic symmetry and the same law around every strip. |
 | `memory_gb`, `scratch_dir` | RAM budget in decimal GB. Set a directory on a local drive for temporary factors. Use `algorithm: hierarchical` with scratch for compressed pieces. Always check the plan first. |
 | `precision` | `auto`, `double`, or `mixed`. Dense mixed LU checks and corrects solutions using the original double matrix. Compressed single factors have a separate projected residual test. |
@@ -350,6 +350,13 @@ reduce sweep workspace. Splitting the angles cannot shrink a single
 matrix. Hierarchical ranks depend on the shape and frequency and can
 exceed preflight assumptions. The implementation stops at its storage
 checks and does not silently relax the requested tolerance.
+
+For bare metal, `auto` can start with compressed axial factors when
+the long axis is fixed by symmetry and the reduced matrices are large.
+This changes the residual test. Use `algorithm: dense` if you want
+the uncompressed matrix entries retained for a full residual check in
+each sector. Adding `scratch_dir` to `auto` selects disk LU. To spill
+compressed factors instead, choose the algorithm explicitly.
 
 ## Reading results
 
@@ -430,7 +437,7 @@ The [processor checks](results/PORTABLE.md) include a complete small
 Linux solve on emulated Nehalem, Sandy Bridge and Haswell CPUs. They
 exercise the actual runtime instruction dispatch.
 
-### Experimental axial assembly
+### Axial assembly and its checks
 
 For a long object, `algorithm="axial"` builds a spatially ordered
 hierarchy. It tries row interpolation for separated blocks, checks unseen

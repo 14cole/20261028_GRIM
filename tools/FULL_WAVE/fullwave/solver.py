@@ -574,15 +574,23 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             transfer = 16*sum(v*v*(6+v/512) for v in sizes)
     algorithm = 'disk' if disk else 'dense'
     hierarchy = None
+    requested_factor = options.algorithm
+    if (not cyclic and not disk and requested_factor=='auto' and scene.kind=='pec' and
+            options.precision=='auto' and options.share and options.rank_tolerance<=1.e-5):
+        from .forecast import prefer_axial,effective_size
+        if prefer_axial(sizes,np.ptp(m.points,axis=0),sym.axes,sym.swap,options.leaf_size):
+            requested_factor = 'axial'
+            m.notes.append(f"Automatic axial factor for elongated PEC. Effective sector size "
+                           f"{effective_size(sizes):,.0f}")
     if cyclic:
         algorithm = 'cyclic'
-    elif options.algorithm in ('hierarchical','axial','symmetric') or (options.algorithm=='auto' and not disk and
+    elif requested_factor in ('hierarchical','axial','symmetric') or (requested_factor=='auto' and not disk and
             mem>_memory_budget(options) and n>4096):
         from .hierarchy import plan as plan_hierarchy
         hierarchy = plan_hierarchy(n,sizes,looks,options.threads,options.precision,options.rank_tolerance,
                                    options.leaf_size,_memory_budget(options),options.scratch_dir is not None,
-                                   axial_rows=rows if options.algorithm in ('axial','symmetric') else 0,
-                                   symmetric=options.algorithm=='symmetric',pack_scratch=options.pack_scratch)
+                                   axial_rows=rows if requested_factor in ('axial','symmetric') else 0,
+                                   symmetric=requested_factor=='symmetric',pack_scratch=options.pack_scratch)
         if options.pack_scratch:
             m.notes.append("Packed off-diagonal work arrays use 24-bit components. "
                            "Disk forecast assumes ordinary storage")
@@ -598,7 +606,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             alerts.append(f"Scratch cap below {hierarchy['forecast_disk']/1e9:.2f} GB forecast. "
                           "Compressed blocks may exceed available storage")
         mem = hierarchy['estimate']
-        algorithm = 'hierarchical' if options.algorithm=='auto' else options.algorithm
+        algorithm = 'hierarchical' if requested_factor=='auto' else requested_factor
     if not cyclic:
         from .forecast import surface_seconds
         seconds = surface_seconds(n,rows,sizes,looks,options.threads,options.quality=='fine',

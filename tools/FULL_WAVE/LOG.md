@@ -2348,3 +2348,30 @@ Linux tests in checks.test_proximity and checks.test_api passed.
 Windows is running through the dedicated workflow. Keep the solver
 comparisons isolated. Next choose among axial, dense and ordinary
 hierarchical factors using the crossover data.
+
+## Frozen dense / axial decision for the mirrored wedge
+
+The refined rocket at 2 GHz favored dense at an effective size of
+4,344 and at 2.5 GHz favored axial at 6,323. The asymmetric wedge
+favored axial at 4,734 and 7,263. Try automatic axial from 6,000
+upward when the long axis is at least four times the next span,
+left fixed by every symmetry, with at least four available strips.
+Use for in-memory auto precision on PEC with a combined field
+and rank tolerance no looser than the default. Retain explicit
+settings and the existing memory fallback. Judge this rule on the
+two-plane wedge before any further adjustment. A high-rank shape
+or a different processor could reverse the result.
+
+## Dense / axial crossover
+
+See results/CROSSOVER.md for all 16 isolated runs. The frozen rule
+chose the faster method at 6 of 8 operating points. The largest
+miss was the 4.4 GHz mirrored wedge, 34.17 s dense vs 20.61 s axial.
+At 6.4 GHz the choice of axial saved 58.67 s on that body and reduced
+peak from 6,958 to 1,683 MiB. Largest weak change 0.005895 dB.
+Leave the threshold fixed for these controls. Median absolute
+post-mesh forecast error 44.9% means there is more to do. Preserve
+the original solver choices in checks.matched. Windows passed both
+1c46232 and 1d4ff5c. Linux forecast and rim tests passed. Next run
+the actual parent merges of the spatial bands control. A new local
+test of reloading both kinds of factor trees also passed.

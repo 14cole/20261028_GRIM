@@ -103,7 +103,8 @@ def write(files,collect):
            'at zero elevation. The two solvers choose their own meshes. The external dense '
            f'solver uses its default sizing at `{rev}`. Fins uses `fin_refine` with each '
            'listed algorithm. Standard uses the defaults at `adbd234`, before any automatic '
-           'rim refinement. The automatic choice of factor depends on available RAM.','',
+           'rim refinement. The original automatic choice of factor depended on available '
+           'RAM. The harness now pins the historical factors for repeatability.','',
            '**Physical error remains unknown.** Use the smaller edge control from '
            '[EDGES.md](EDGES.md) at 1.5 GHz, and the fine [common controls](ROCKET.md) at '
            '3 and 4 GHz. Their own errors may be correlated with the solver. The fin settings '

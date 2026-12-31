@@ -14,6 +14,7 @@ GROUPS = [
         'FAMILY':'Sphere series, round-body controls and the external dense solver',
         'AUSTIN':'Published computations and measured RCS, separated by source',
         'MATCHED':'Fresh processes, same host and common finer-mesh controls',
+        'EQUAL':'Baseline mesh sensitivity and the fastest runs at common error targets',
         'ROCKET':'Earlier timings and the three common rocket controls',
         'CHALLENGE':'Awkward input meshes, independent exteriors, orientation and refusals',
         'MERIDIANS':'GHOST checks on a duct, thin disk, coatings and material junctions',
