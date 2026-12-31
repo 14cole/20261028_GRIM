@@ -1004,3 +1004,16 @@ See [the loaded sweep](results/PACKING.md) with and without this
 layout, both alone and combined with off-diagonal quantization.
 The whole sweep can have slightly different roundoff under a fixed
 disk cap because a different set of arrays is retained in memory.
+
+### What the interior probes can miss
+
+[The direct frequency study](results/PROBES.md) spans a discrete
+cavity pole of a metal sphere. It also uses the same band for an
+impedance, a solid dielectric and a physical coating. Even where
+both the linear residual and the field magnitude look acceptable,
+the interior diagnostic can identify a spurious solution.
+Conversely, in the separate impedance minimum sweep, the small
+mesh missed the complex field by as much as 38.88% despite an
+interior field below a tenth of the incident amplitude. A material
+or mesh warning matters even if the probe passes. Compare phase and
+amplitude with an independent reference.

@@ -1837,3 +1837,16 @@ cap, with no change over 0.00124 dB including weak points versus
 dense double. The full-leaf control reproduces the earlier packed
 sweep exactly. Next run dense sampling around an interior pole
 for the metal and material equations while the large job continues.
+
+## Frequency checks for materials and hard impedance
+
+Windows passed at 60d8c05 and f8d8fce in runs 53014303510 and
+53014869040. Sweep the discrete metal pole and an impedance minimum.
+See python -m checks.probe_report and results/PROBES.md for all
+five models, timing, process peaks, errors and commands. The electrical
+equation left a 19.91 interior field while the combined form left
+0.01444. On the standard hard film by the minimum, 0.608 dB of
+magnitude error coexisted with 12.27% relative complex error.
+Keep the skin warning. In parallel, the loaded 10 GHz case reached
+30 of 64 strips. Next finish the separate Fourier ring check and
+the independent mixed sheet and impedance junction comparison.

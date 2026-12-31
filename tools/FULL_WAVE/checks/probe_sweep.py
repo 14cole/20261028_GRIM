@@ -28,18 +28,22 @@ def problem(name):
     return .88*t,args,lambda g:exact.sphere(.088,[(.1,eps,mu)],g)
 
 
-def instance(name,minimum,ghz):
+def instance(name,minimum,ghz,threads=4,quality='standard'):
     t,args,truth = problem(name)
     share = 0. if name=='efie' else .03
     expected = truth(ghz)
     tic = perf_counter()
     result = solve(t,[ghz],np.arange(-180.,180.,10.),[0.,27.],**args,
-                   options=dict(minimum=minimum,share=share,threads=4),progress=None)
+                   options=dict(minimum=minimum,share=share,threads=threads,quality=quality),progress=None)
     d = result.diagnostics[0]
     field = result.field[..., :2]
+    channel = score(field,expected)
+    i,j,_,pol = np.unravel_index(channel['index'],field.shape)
     report('continuation',tic,name=name,ghz=ghz,minimum=minimum,share=share,dof=d['dof'],
+           workers=threads,quality=quality,reference_m=float(abs(expected)),worst_az=int(-180+10*i),
+           worst_el=int(27*j),channel=['VV','HH'][pol],leakage_m=float(np.abs(result.field[...,2:]).max()),
            pivot=d['pivot_ratio'],residual=d['relative_residual'],diagnostic=d['interior'],
-           notices=d['alerts'],**score(field,expected))
+           notices=d['alerts'],**channel)
 
 
 def main():
@@ -48,11 +52,13 @@ def main():
     p.add_argument('--start',type=float,default=1.3091)
     p.add_argument('--stop',type=float,default=1.3091)
     p.add_argument('--count',type=int,default=1)
+    p.add_argument('--threads',type=int,default=4)
+    p.add_argument('--quality',choices=('survey','standard','fine'),default='standard')
     p.add_argument('--names',nargs='+',default=['efie','cfie','film','solid','layer'])
     args = p.parse_args()
     for name in args.names:
         for g in np.linspace(args.start,args.stop,args.count):
-            instance(name,args.minimum,float(g))
+            instance(name,args.minimum,float(g),args.threads,args.quality)
 
 
 if __name__=='__main__':
