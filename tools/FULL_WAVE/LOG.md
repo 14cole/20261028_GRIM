@@ -2375,3 +2375,39 @@ the original solver choices in checks.matched. Windows passed both
 1c46232 and 1d4ff5c. Linux forecast and rim tests passed. Next run
 the actual parent merges of the spatial bands control. A new local
 test of reloading both kinds of factor trees also passed.
+
+## Time estimate before the next geometry
+
+For in-memory standard monostatic PEC at aspect ratio four or
+larger with automatic precision, fit the log of the measured
+post-mesh time divided by the existing model to the log of
+effective size over 6,000. Use just matched rocket and offset
+plus the crossover rocket records. Keep the mirrored wedge
+out of fitting. Fix the scale range from 0.45 to 1 and preserve
+the base model for explicit fine or on-disk cases. Check on a
+new single-mirror tapered hull (keel) before drawing conclusions.
+The calibration changes neither the requested tolerance nor the
+memory calculation. The column-band chain experiment is running.
+
+## Ongoing factor tests
+
+The first full transition from a near quarter through the whole
+upper block at 6 GHz reached 14.27 wall seconds for svd3 near,
+against 18.15 for current. Keep the physical diagonals in the next
+experiment. See checks.tree_data and checks.tree_replay. Test the
+signed projection, every restored block product and the unprojected
+residual on stored strips. Also preserve original timings from
+checks.band_chain. Further work includes the keel estimate,
+additional impedance controls and Austin plates. The external
+impedance preflight exceeds the harness limit at 3 and 4 GHz.
+
+## Through a parent join
+
+All 12 trials completed. See results/CHAIN.md for the 4 and 6 GHz
+block sizes, process peaks and checks by direct multiplication in
+double. At 6 GHz the near and parent SVD variant took 11.67 s
+against 18.15 s. Peak rose from 2,025 to 2,612 MiB. Solutions with
+scaled identity diagonals changed by less than 8e−8 relative to
+known vectors. The full sector replay is underway. Require better
+timings on physical factor trees before considering adoption.
+Windows ran both suites successfully at 277c07e.

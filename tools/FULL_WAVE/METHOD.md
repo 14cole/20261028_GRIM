@@ -1386,8 +1386,16 @@ reuses each basis found at the far end for all closer columns. The
 right factor is block triangular. With a final singular value
 decomposition near the diagonal, the 6 GHz example took 4.26 CPU
 seconds against 13.26 and retained rank 937 against 846. It therefore
-increases storage and later factorization work. Keep this in the
-comparison code and test the subsequent joins before adopting it.
+increases storage and later factorization work. A [follow-up through
+the next join](results/CHAIN.md) uses physical off-diagonal strips
+and scaled identity diagonal blocks. At 6 GHz using the band method
+on the nearest quarter and the parent cut the total time from
+18.15 to 11.67 s. The parent rank rose from 802 to 854 and peak
+memory from 2,025 to 2,612 MiB. The largest relative solution error
+on 181 columns was below 8e−8 in both cases. At 4 GHz the parent
+rank rose more sharply, from 517 to 601. These artificial diagonals
+do not reproduce the physical condition number or the cost of
+applying real child factors. Keep this trial out of the default path.
 
 ### Lossless storage of reciprocal diagonal blocks
 
