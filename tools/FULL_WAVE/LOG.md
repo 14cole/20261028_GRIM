@@ -845,3 +845,20 @@ physical 0.002 m layer was refused at the sharp fin bevels. A layer
 extended to the intersection of offset planes can change the tip
 position by many layer thicknesses. Check whether such a construction
 is geometrically valid and require an explicit choice before using it.
+
+## Paired physical layer mesh
+
+Uniform stacks transport the CAD offset on a single frequency-dependent
+mesh. Keep the default miter bound and give an explicit miter_limit for
+a truly sharp offset intersection. Refuse inversions and self-intersections.
+Sample the geometry discrepancy on the corresponding material interface.
+python -m unittest checks.test_stacks passed including the sharp wedge,
+exterior volumes with a distant origin, and duplicate media. The original
+1.5 GHz rocket layer still refuses by default. On Linux EPYC 9V74,
+python -m checks.coated_suite layer survey --ghz 1.5 --threads 1 --plan
+--options '{"miter_limit":12}' during the metal run produced
+results/paired_plan.jsonl. The planned model has 56,772 currents. On
+this surface, the longest miter is 10.25 times the normal thickness,
+so the solver warns about the physical tip. This is a geometry result.
+The electromagnetic solve and refinement check are still outstanding.
+Next separate workspace by phase and bound recompression by actual rank.

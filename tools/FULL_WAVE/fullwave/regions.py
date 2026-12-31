@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import defaultdict, deque
+from dataclasses import dataclass
 
 import numpy as np
 from scipy.sparse import coo_matrix, csr_matrix, hstack, vstack
@@ -274,7 +275,7 @@ def _edge_groups(mesh):
         yield order[i:j]
 
 
-def _coating_offsets(base,covered):
+def _coating_offsets(base,covered,miter_limit=5.):
     """One common miter vector per vertex shared by all covered faces."""
     delta = np.zeros_like(base.points)
     if not covered.any():
@@ -288,7 +289,13 @@ def _coating_offsets(base,covered):
         np.add.at(b,f[:,i],n)
     used = np.unique(f)
     delta[used] = (np.linalg.pinv(a[used],rcond=.03)@b[used,:,None])[...,0]
-    if (norm(delta[used])>5.).any() or np.min(np.einsum('bti,bi->bt',delta[f],n))<.5:
+    # Nearly parallel bevels can require a large outward shift. Keep the
+    # original smoothing of gentle curves. Resolve only failed vertices
+    # with a smaller singular-value cutoff, and still bound the travel.
+    bad = np.unique(f[np.einsum('bti,bi->bt',delta[f],n)<.5])
+    if len(bad):
+        delta[bad] = (np.linalg.pinv(a[bad],rcond=.125/miter_limit**2)@b[bad,:,None])[...,0]
+    if (norm(delta[used])>miter_limit).any() or np.min(np.einsum('bti,bi->bt',delta[f],n))<.5:
         raise ValueError("Coating offset is ambiguous at a fold or tip. Draw explicit layer interfaces")
     return delta
 
@@ -352,7 +359,84 @@ def _termination_walls(base,delta,groups,heights,media,append,cancel):
         append(np.array(triangles),a,b)
 
 
-def coat(t,labels,specs,materials,*,weld=None,cancel=None):
+@dataclass
+class UniformStack:
+    base: object
+    delta: np.ndarray
+    depths: np.ndarray
+    blocks: np.ndarray
+
+    def simplify(self,selected,indices):
+        """Carry the stack through elimination of equal adjacent media."""
+        keep = np.isin(self.blocks,selected)
+        self.blocks = indices[np.searchsorted(selected,self.blocks[keep])]
+        self.depths = self.depths[keep]
+
+    def remesh(self,sym,h,*,grading,fit,cancel,max_faces):
+        """Transport the CAD offset field on a single triangulated support.
+
+        Independent faceting on either side can make chord errors larger
+        than the layer. Transport the same geometric fit to both sides.
+        """
+        from scipy.spatial import cKDTree
+        from .native import project
+        from .remesh import fit_surface
+        from .symmetry import symmetric_mesh
+        m = symmetric_mesh(self.base,sym,h,grading=grading,cancel=cancel,max_faces=max_faces)
+        if fit:
+            m = fit_surface(m,self.base,sym,h,cancel)
+        orient(m)
+        check(cancel)
+        x,i = project(self.base.triangles,m.points)
+        v = self.base.triangles[i]
+        # Barycentric interpolation on the supporting input face, using
+        # relative positions to retain translation invariance.
+        p,q = v[:,1]-v[:,0],v[:,2]-v[:,0]
+        t = x-v[:,0]
+        area = np.cross(p,q)
+        area /= np.sum(area*area,axis=1)[:,None]
+        u = np.sum(area*np.cross(t,q),axis=1)
+        w = np.sum(area*np.cross(p,t),axis=1)
+        delta = np.einsum('bij,bi->bj',self.delta[self.base.faces[i]],np.c_[1.-u-w,u,w])
+        notes = m.notes.copy()
+        if sym.order>1:
+            # Triangulation along the opposite diagonal of a planar CAD
+            # quad can slightly change an interpolated miter. Symmetrize
+            # the vector field on the already verified uniform substrate.
+            tree = cKDTree(m.points)
+            reduced = np.zeros_like(delta)
+            for op in sym.transforms():
+                check(cancel)
+                d,ids = tree.query((m.points-sym.center)@op.T+sym.center)
+                if d.max()>m.size*1.e-9 or len(np.unique(ids))!=len(ids):
+                    raise ValueError("The layer support lost its symmetry. Disable symmetry")
+                reduced += delta[ids]@op
+            reduced /= sym.order
+            change = norm(delta-reduced).max()
+            if change>.4:
+                raise ValueError("Inconsistent miter on a symmetric support. Disable symmetry")
+            notes.append(f"Maximum miter symmetry adjustment {self.depths[-1]*change:.3g} m")
+            delta = reduced
+        n = normals(m.triangles)
+        motion = delta[m.faces]
+        shift = np.einsum('bti,bi->bt',motion,n)
+        if np.min(shift)<.5 or np.max(shift)>1.5:
+            raise ValueError("Layer depth on the remeshed support is ambiguous. Refine the mesh")
+        notes.append(f"Paired coating meshes. Miter length up to {norm(delta).max():.4g} times depth. "
+                     f"Local normal advance {shift.min():.4g} to {shift.max():.4g} times depth")
+        pieces = []
+        for depth in self.depths:
+            check(cancel)
+            tri = m.triangles+depth*motion
+            if np.min(np.sum(normals(tri)*n,axis=1))<.5:
+                raise ValueError("Remeshed coating folds at an edge. Refine or draw explicit interfaces")
+            pieces.append(tri)
+        out = index(np.concatenate(pieces),np.repeat(self.blocks,len(m.faces)))
+        out.notes = notes
+        return out
+
+
+def coat(t,labels,specs,materials,*,weld=None,cancel=None,miter_limit=5.,layout=False):
     """Explicit PEC-backed layer surfaces, common interfaces and rim walls."""
     from .topology import prepare_pec
     stacks = []
@@ -396,7 +480,7 @@ def coat(t,labels,specs,materials,*,weld=None,cancel=None):
                 out.append(spec)
             tags.append(np.full(len(tri),out.index(spec),int))
             pieces.append(tri)
-    delta = _coating_offsets(base,np.array(list(map(bool,unique)))[groups])
+    delta = _coating_offsets(base,np.array(list(map(bool,unique)))[groups],miter_limit)
     for i,stack in enumerate(unique):
         check(cancel)
         f = base.faces[groups==i]
@@ -413,7 +497,16 @@ def coat(t,labels,specs,materials,*,weld=None,cancel=None):
                 raise ValueError("Coating would invert or fold a face. Draw explicit layer interfaces")
             append(tri,media[i][j],media[i][j+1])
     _termination_walls(base,delta,groups,heights,media,append,cancel)
-    return np.concatenate(pieces),np.concatenate(tags),out
+    result = np.concatenate(pieces),np.concatenate(tags),out
+    if not layout:
+        return result
+    stack = None
+    if len(unique)==1 and unique[0]:
+        # All surface labels have the same stack. Retaining block borders
+        # on the support would spuriously constrain the new triangulation.
+        base.block = np.zeros_like(base.block)
+        stack = UniformStack(base,delta,heights[0],np.array([a[0] for a in tags]))
+    return (*result,stack)
 
 
 def _component_orbits(mesh,group,count,sym,cancel):
@@ -452,6 +545,8 @@ def _component_orbits(mesh,group,count,sym,cancel):
 
 def mesh_regions(scene, h, *, grading, fit, cancel, max_faces):
     """Keep projections local to a connected skin in narrow multilayers."""
+    if scene.coating is not None:
+        return scene.coating.remesh(scene.symmetry,h,grading=grading,fit=fit,cancel=cancel,max_faces=max_faces)
     from scipy.sparse.csgraph import connected_components
     from .remesh import fit_surface
     from .symmetry import symmetric_mesh

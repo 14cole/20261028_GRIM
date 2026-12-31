@@ -24,6 +24,42 @@ def build(t,labels,stacks):
 
 
 class Stacks(unittest.TestCase):
+    def test_paired_wedge(self):
+        # Sharp 11.4 degree leading edge. The miter is just over ten
+        # thicknesses on this geometry, so require an explicit choice.
+        pts = np.array([[0.,0.,0.],[.1,-.01,0.],[.1,.01,0.]])
+        pts = np.vstack([pts,pts+[0.,0.,.05]])
+        t = pts[[[0,2,1],[3,4,5],[0,1,4],[0,4,3],[1,2,5],[1,5,4],[2,0,3],[2,3,5]]]
+        spec = dict(minus='pec',plus='air',
+                    layers=[dict(material='a',thickness_m=.0006),dict(material='b',thickness_m=.0004)])
+        args = dict(mesh=t,frequencies=[.65],azimuths=[0.,28.],progress=None,
+                    blocks={'*':spec},materials={'a':dict(eps=[2.3,-.11]),'b':dict(eps=[2.3,-.11])})
+        opts = dict(minimum=100,threads=1)
+        with self.assertRaisesRegex(ValueError,'fold or tip'):
+            solve(**args,options=opts,plan=True)
+        opts['miter_limit'] = 12.
+        result = solve(**args,options=opts)
+        self.assertTrue(any('Paired coating' in x for x in result.diagnostics[0]['notes']))
+        self.assertLess(result.diagnostics[0]['reciprocity_relative_peak'],.002)
+        spec['layers'] = [dict(material='a',thickness_m=.001)]
+        single = solve(**args,options=opts)
+        np.testing.assert_allclose(result.field,single.field,atol=2.e-12)
+
+    def test_layer_at_distant_origin(self):
+        from fullwave.symmetry import detect
+        from fullwave.topology import contacts
+        t = bodies.box([0.]*3,[.1]*3)+[15.,21.,-.7]
+        media = {'a':dict(eps=2.2),'b':dict(eps=2.9)}
+        layers = [dict(material=k,thickness_m=.0001) for k in media]
+        _,_,_,stack = coat(t,np.zeros(len(t),int),[dict(minus='pec',plus='air',layers=layers)],
+                           media,layout=True)
+        mesh = stack.remesh(detect(stack.base),.035,grading=.75,fit=True,cancel=None,max_faces=5000)
+        self.assertEqual(len(contacts(mesh,None)),0)
+        self.assertEqual(len(set(np.bincount(mesh.block))),1)
+        for i in range(3):
+            v = signed_volume(mesh.triangles[mesh.block==i])
+            self.assertAlmostEqual(v,(.1+.0002*i)**3,places=13)
+
     def test_step(self):
         t,labels,_ = divided_box()
         t = t[:-2]

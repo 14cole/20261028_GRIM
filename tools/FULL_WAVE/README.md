@@ -157,6 +157,14 @@ modeled shape if an actual coating has rounded edges or gaps. For
 ambiguous or inverted offsets supply separate, labeled interfaces.
 A uniform stack can follow a joined PEC exterior. Fuse intersecting
 parts before assigning different stacks to the common surface.
+For uniform stacks the noncyclic path transports the original miter
+vectors on one remeshed metal support. This keeps neighboring layers
+paired even when they are thinner than the chord error. Read the
+displacement range in the plan. The default `miter_limit` of 5 rejects
+large extensions along a sharp edge. Increase it only if the physical
+edge really extends to the intersection of the offset planes. For
+example, a setting of 12 allows a 2 mm layer to extend up to 24 mm.
+
 An impedance is a model for a local
 field ratio. It cannot generally represent scattering by a resolved
 dielectric shell over a sweep of incidence angles.

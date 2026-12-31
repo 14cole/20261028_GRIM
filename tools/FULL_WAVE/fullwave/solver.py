@@ -48,6 +48,7 @@ class Options:
     leaf_size: int = 1280
     fit: bool = True
     interior_points: int = 20
+    miter_limit: float = 5.
     verify: bool = False
     strict: bool = False
     weld_m: float | None = None
@@ -80,6 +81,8 @@ class Options:
             raise ValueError("Check numeric memory budget in GB and integer thread count")
         if type(self.interior_points) is not int or not 0<=self.interior_points<=64:
             raise ValueError("Use 0 to 64 interior check points")
+        if not 1.<=self.miter_limit<=32.:
+            raise ValueError("Use a coating miter limit from 1 to 32 layer thicknesses")
         if not 0<=self.share<=.5:
             raise ValueError("The magnetic share must be between zero and one half")
         return spacing, grading, minimum
@@ -96,6 +99,7 @@ class Scene:
     root: Path
     kind: str = 'pec'
     profile: object = None
+    coating: object = None
 
 
 @dataclass
@@ -157,8 +161,10 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
         raise ValueError("Materials must be a dictionary of named media")
     if any(not isinstance(spec, dict) for spec in specs):
         raise ValueError("Each block must be a boundary object")
+    coating = None
     if any('layers' in spec for spec in specs):
-        t, b, specs = regions.coat(t, b, specs, materials, weld=options.weld_m, cancel=cancel)
+        t, b, specs, coating = regions.coat(t, b, specs, materials, weld=options.weld_m, cancel=cancel,
+                                             miter_limit=options.miter_limit,layout=True)
     if materials or any(spec.get('plus', 'air')!='air' or spec.get('minus','pec')!='pec'
                         for spec in specs if 'sheet' not in spec):
         if any(set(spec)-{'sheet'}!={'minus','plus'} for spec in specs):
@@ -182,7 +188,10 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
         t, b = t[keep], mapping.ravel()
         keys = [(*pairs[i],i if 'sheet' in specs[i] else -1) for i in selected]
         unique = list(dict.fromkeys(keys))
-        b = np.array([unique.index(key) for key in keys])[b]
+        indices = np.array([unique.index(key) for key in keys])
+        if coating is not None:
+            coating.simplify(selected,indices)
+        b = indices[b]
         specs = [dict(minus=a, plus=other, **({'sheet':specs[i]['sheet']} if i>=0 else {}))
                  for a,other,i in unique]
         if any(spec!={'minus':'pec','plus':'air'} for spec in specs):
@@ -196,9 +205,11 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
                 except ValueError as reason:
                     raise ValueError(f"{original}. Contact recovery failed. {reason}") from reason
             sym,profile = _symmetries(mesh,'region',options,cancel)
+            if coating is not None and profile is None and options.symmetry:
+                sym = detect(coating.base,cancel=cancel)
             t = mesh.triangles
             area = .5*norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])).sum()
-            return Scene(mesh, sym, float(area), names, specs, media, Path(root), 'region',profile)
+            return Scene(mesh, sym, float(area), names, specs, media, Path(root), 'region',profile,coating)
     for spec in specs:
         if not isinstance(spec, dict):
             raise ValueError("Each block requires a boundary description")
@@ -354,8 +365,21 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         if options.quality!='fine':
             seconds += 2.2e-7*n*rows
     centers = m.triangles.mean(1)
-    dev = float(norm(project(scene.mesh.triangles, centers)[0]-centers).max())
+    # A nearby layer can be closer than the actual supporting surface.
+    # Keep block labels in the geometry error diagnostic.
+    if region and len(scene.boundaries)>1:
+        dev = 0.
+        original = scene.mesh.triangles
+        for tag in np.unique(m.block):
+            check(cancel)
+            target = centers[m.block==tag]
+            mapped = project(original[scene.mesh.block==tag],target)[0]
+            dev = max(dev,float(norm(mapped-target).max()))
+    else:
+        dev = float(norm(project(scene.mesh.triangles, centers)[0]-centers).max())
     alerts = []
+    if scene.coating is not None and norm(scene.coating.delta).max()>5.:
+        alerts.append("Long coating miter at a sharp edge. Check the modeled tip against the physical part")
     if dev*k>.08:
         alerts.append("Sampled geometry error exceeds 0.08 radians. Refine the mesh")
     if (scene.kind=='pec' and options.share==0) or (scene.kind=='sheet' and
