@@ -1079,6 +1079,7 @@ class PoSolver(BuildFiles):
         coating.unlink()
         for text, wanted in ((None, "The coating file ram.csv was not found"),
                              ("frequency_hz,eps_real\n3e9,4\n", "resistance_ohm"),
+                             ("\n".join(RAM.splitlines()[:2]), "covers 2 GHz. The run needs 3 to 5 GHz"),
                              (RAM, "covers 2 to 4 GHz. The run needs 3 to 5 GHz")):
             if text:
                 coating.write_text(text)
@@ -2162,6 +2163,27 @@ class PoSolver(BuildFiles):
         self.assertFalse(page.job_is_running())
         self.choose(page.mesh, self.dir / "body.stl")
         self.assertTrue(full.isEnabled())
+
+    def test_frequencies_on_the_way_to_others(self):
+        """No time is told for the 0 that 0.5 begins with. With Python 3.11 an error in ``event`` would end GRIM."""
+        write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
+        page = self.page
+        self.enter("body.stl", frequencies="1")
+        frequencies = page.axes["frequencies_ghz"]
+        for full in (True, False):
+            page.full_wave.setChecked(full)
+            self.look()
+            self.assertRegex(page.run_time.text(), "^Takes ")
+            for typed in ("0", "-1", "0, 1", "0:3:1", "-1e308:1e308:1e307", "1e-300", "1e200"):
+                with self.subTest(typed, full=full), mock.patch.object(sys, "excepthook") as failed:
+                    enter_samples(frequencies, typed)
+                    self.app.sendEvent(page, QEvent(QEvent.Type.WindowActivate))    # back from another window
+                    self.assertEqual(failed.call_count, 0)
+                    if full or typed not in ("1e-300", "1e200"):    # those PO solves, whatever they are good for
+                        self.assertEqual(page.run_time.text(), "")
+            enter_samples(frequencies, "0.5")
+            self.look()
+            self.assertRegex(page.run_time.text(), "^Takes ")
 
     def test_counts_azimuth_in_the_axes_of_the_mesh(self):
         page = self.page

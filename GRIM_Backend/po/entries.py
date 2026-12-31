@@ -28,9 +28,10 @@ def sweep(start, stop, step):
     """The samples from start to stop, which is always one of them, as on the GHOST tab."""
     if not all(map(math.isfinite, (start, stop, step))) or step == 0.0:
         raise ValueError("Start and stop must be numbers, and the step above 0.")
-    count = math.floor(abs(stop - start) / abs(step) + 1e-9)
+    count = abs(stop - start) / abs(step) + 1e-9
     if count >= _MOST_SAMPLES:
         raise ValueError(f"That is more than {_MOST_SAMPLES:,} samples. Use a larger step.")
+    count = math.floor(count)
     step = math.copysign(step, stop - start)
     # Twelve decimals take off what adding up leaves behind the last digit.
     found = {round(start + index * step, 12) + 0.0 for index in range(count + 1)}
