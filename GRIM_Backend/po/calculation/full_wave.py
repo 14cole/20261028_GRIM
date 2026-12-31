@@ -123,7 +123,7 @@ def skin_of(shape, cancel_check=None):
     _, first, number = np.unique(corner.ravel() * shape.part_count + np.repeat(shape.part, 3),
                                  return_index=True, return_inverse=True)
     faces = number.reshape(-1, 3).astype(np.int32)
-    begin, end = faces.ravel().astype(np.int64), faces[:, [1, 2, 0]].ravel()
+    begin, end = (each.ravel().astype(np.int64) for each in (faces, faces[:, [1, 2, 0]]))
     ways = np.sort(begin * len(first) + end)
     if (np.diff(ways) == 0).any() or not np.array_equal(ways, np.sort(end * len(first) + begin)):
         raise ValueError(_NOT_CLOSED + "Here more than two meet at some sides.")
@@ -423,7 +423,7 @@ class Plan:
             triangles, unknowns = self.triangles(side), self.unknowns(side)
             pair = speed.pair * (1.0 + _COATED_PAIR * self.size.coated)
             found += [(pair * triangles ** 2, speed.step * _steps(unknowns), self.looks * (
-                2.5 * speed.step * unknowns ** 2 + 1.5 * speed.pair * triangles))] * len(group)
+                3.0 * speed.step * unknowns ** 2 + 1.5 * speed.pair * triangles))] * len(group)
         return found
 
     def seconds(self, speed):
@@ -591,6 +591,7 @@ def serve(connection):
             connection.send(message)
 
     try:
+        send("ready")
         skin, size, *rest = connection.recv()
         _run(Skin(*skin), Size(*size), *rest, lambda seconds: send("left", seconds),
              lambda column, field, size: send("found", column, field, size))
@@ -616,7 +617,7 @@ def _process(threads):
         with _without_main_module():
             process.start()
         there.close()
-        yield here
+        yield here, process
     finally:
         here.close()
         if process.pid is not None:
@@ -642,16 +643,21 @@ def solved_fields(shape, directions, frequencies_ghz, *, impedance=None, cancel_
     if said := Plan(size, frequencies, len(looks), impedance).too_much(sure=2.0):
         raise ValueError(said)
     result, sizes = np.empty((len(looks), len(frequencies), 3), complex), [0] * len(frequencies)
-    with _process(threads := threads_here()) as connection:
+    with _process(threads := threads_here()) as (connection, process):
         try:
-            connection.send((tuple(skin), tuple(size), looks, frequencies, impedance, threads))
             while True:
                 if cancel_check is not None and cancel_check():
                     raise InterruptedError("Mesh estimate canceled; existing file kept.")
                 if not connection.poll(0.1):
-                    continue
+                    # Until the process has taken over its end of the connection, Windows keeps that open here,
+                    # and the connection does not tell that the process has ended.
+                    if process.is_alive() or connection.poll():
+                        continue
+                    raise EOFError
                 what, *told = connection.recv()
-                if what == "left":
+                if what == "ready":             # sent before, it could wait for a reader that never comes
+                    connection.send((tuple(skin), tuple(size), looks, frequencies, impedance, threads))
+                elif what == "left":
                     if report is not None:
                         report(told[0])
                 elif what == "found":

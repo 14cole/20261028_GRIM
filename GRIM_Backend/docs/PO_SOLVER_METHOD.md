@@ -617,7 +617,10 @@ with 75+188j ohm. With 1.3 times as many triangles here, 99.8 to 100% of the loo
 
 The time that is told is reckoned from some of the triangles of the body itself, which are tried against
 all of them, and from a system of 3,200 unknowns. Runs with 10,000 to 22,000 unknowns took 0.8 to 1.4 times as
-long as told, bare or coated.
+long as told, bare or coated, one with 31,000 took 1.3 times, and those with 14,400 looks 1 to 1.8 times.
+
+The solution runs in a process of its own. It says that it is ready before it gets its work, and GRIM looks
+whether it is still there whenever nothing has come from it.
 
 ## Azimuth steps and run time
 

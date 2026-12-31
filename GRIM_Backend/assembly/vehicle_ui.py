@@ -14,7 +14,7 @@ from . import status_colors
 from .folder_ui import PartFolderMixin
 from .model import (
     FEATURE_RECIPE_SUFFIX, SURFACE_MESH_SUFFIXES,
-    _path_key, _resolved_user_path, holds_samples, is_estimate, response_summary,
+    _path_key, _resolved_user_path, body_label, holds_samples, is_estimate, response_summary,
 )
 from .gaps import (
     as_sentence, frequencies_ghz, frequency_problem, is_ring_pair, made_from, response_traits, ring_problem,
@@ -450,8 +450,7 @@ class VehicleAssemblyUiMixin(PartFolderMixin):
         values, problems = self.model.values, getattr(self, "_part_problems", {})
         body = values.base_grim or values.surface_mesh
         parts = [VehiclePart(
-            "body", "", "Body (estimate)" if is_estimate(values.base_grim, base_dir=values.base_dir)
-            else "Body", "1" if body else "",
+            "body", "", body_label(values.base_grim, base_dir=values.base_dir), "1" if body else "",
             Path(values.base_grim).name or "Choose file…",
             values.base_grim, None, problems.get(("body", ""), ""),
         )]

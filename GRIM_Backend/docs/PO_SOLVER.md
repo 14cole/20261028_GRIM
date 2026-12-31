@@ -190,9 +190,11 @@ the time. The tab tells both beside **Solve**, once it has made the triangles fo
 These are bare. A body that is coated all over takes four times the memory and up to eight times the time, and
 one that is coated on half of its skin about twice the memory and three times the time.
 
-If a frequency needs more memory than is free, the tab says up to which one it fits. More looks take hardly
-any time. Each frequency is solved by itself, so 20 frequencies take 20 times as long as one. The run is a
-process of its own: **Cancel** ends it at once, and GRIM goes on if it runs out of memory.
+If a frequency needs more memory than is free, the tab says up to which one it fits. A few hundred more looks
+take hardly any time, but thousands do: with 14,400 looks the example rocket took 27 seconds instead of 4 at
+1 GHz, and about 2 minutes instead of 20 seconds at 2 GHz. Each frequency is solved by itself, so 20
+frequencies take 20 times as long as one. The run is a process of its own: **Cancel** ends it at once, and
+GRIM goes on if it runs out of memory.
 
 A coating has the same impedance at every angle, as in PO. If it absorbs next to nothing and its reactance is
 negative, such as 5 - 150j ohm, the result is less sure on a body with sharp edges: on a thin disk one of five

@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import time
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -1747,7 +1748,10 @@ class SharedLooks(unittest.TestCase):
             time.sleep(0.05)
             return compute(work, at, cancel_check)
 
+        # As many processes as asked for, however little memory other programs leave.
+        memory = SimpleNamespace(available=16e9)
         for each in (mock.patch.object(look_workers, "WORTH_SECONDS", 0.0),
+                     mock.patch.object(look_workers.psutil, "virtual_memory", return_value=memory),
                      mock.patch.object(mesh_estimate._Looks, "__call__", slowly)):
             each.start()
             self.addCleanup(each.stop)
