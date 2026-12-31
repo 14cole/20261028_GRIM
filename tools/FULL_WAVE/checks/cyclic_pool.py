@@ -39,11 +39,11 @@ def products(mode):
         yield
 
 
-def run(key,method,label,minimum,threads):
+def run(key,method,label,minimum,threads,*,mirror=False):
     name,kind,g,_ = TARGETS[key]
     props = {} if kind=='pec' else model(kind)
     t = bodies.turned(profile(name),SIDES)[:,:,[0,2,1]]*[1.,-1.,1.]
-    opts = dict(threads=threads,algorithm='cyclic',minimum=minimum)
+    opts = dict(threads=threads,algorithm='cyclic',minimum=minimum,mirror_rings=mirror)
     block = dict(key=key,method=method,tag=label,ghz=g,minimum=minimum,**props)
     with np.load(cache(key,'reference'),allow_pickle=False) as f:
         truth = f['field']

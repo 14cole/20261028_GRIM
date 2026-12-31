@@ -147,13 +147,21 @@ It keeps corners, poles, label boundaries and junctions. Compare
 `rings.input_strips` and `rings.mesh_strips` before subdivision.
 See the [straight segment trials](results/STRAIGHT.md).
 
-If the input is a
-sampling of true circles, set `"smooth_rings": true` in `options`.
+The default angular diagonals break the mirror symmetry of a ring.
+For very small cross-polar returns, set `"mirror_rings": true`.
+This preserves the polygon and creates four triangles per trapezoid.
+Check the plan for the increase in memory and time. On a principal
+plane the ideal cross-polar field may vanish. Inspect its magnitude
+in meters. A relative dB change at a true zero has no meaning.
+
+If the input samples true circles, set `"smooth_rings": true` in `options`.
 The mesher keeps the original vertices and meridian, adding points
 on the circles to control the two-way phase change. This changes the
 requested geometry between the vertices. Leave it off for faceted
 hardware. The [directional flange study](results/DIRECTIONAL.md)
-shows how that distinction can affect a weak return.
+shows how that distinction can affect a weak return. You can combine
+both options. They require recognized rotational strips and the
+in-memory cyclic solver.
 
 ## Boundary and material choices
 

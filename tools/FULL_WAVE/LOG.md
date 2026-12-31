@@ -3027,3 +3027,20 @@ previous product change.
 
 Next measure spurious cross-polarization due to angular diagonals.
 A stronger mirror invariant must retain every material patch.
+
+## Check both angular mirrors
+
+[STRAIGHT](results/STRAIGHT.md) includes 24 mirror comparisons.
+The cross-channel leakage on the inductive washer fell from
+6.067e−5 m to 1.857e−15 m. Center triangles also improved the worst
+co-polar difference from GHOST on all eight targets. Retain this as
+`mirror_rings=true` because it increases cost. The independent trial
+cuts existing diagonals. Production creates the center and four faces
+directly. Tests compare the face sets and verify a physical off-plane
+bistatic cross-polar return. All four new tests passed on Linux.
+Run `python -m unittest checks.test_ring_mirrors` and
+`python -m checks.ring_geometry_report results/straight.jsonl results/dihedral.jsonl`.
+
+Next compare the larger loaded target's full sweep with direct LU.
+The frozen sector has also been rechecked. Short low-priority geometry
+tests and report checks shared the host with the two 3 GHz trials.

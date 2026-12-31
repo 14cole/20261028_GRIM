@@ -73,12 +73,13 @@ class Options:
     power_check: str | None = None
     air_reference: bool | None = None
     compress_joins: bool = False
+    mirror_rings: bool = False
 
     def settings(self):
         # Strings such as "false" are truthy in Python. Catch type mistakes
         # here, before a flag can change the geometry or the solution method.
         for name in ('symmetry','align','angular_interpolation','fit','gap_refine',
-                     'verify','strict','pack_scratch','smooth_rings','compress_joins'):
+                     'verify','strict','pack_scratch','smooth_rings','compress_joins','mirror_rings'):
             if type(getattr(self,name)) is not bool:
                 raise ValueError(f"{name} must be true or false")
         for name in ('cache_waves','band_mesh','compress_rhs','volume_extrapolate','fin_refine','air_reference'):
@@ -124,10 +125,11 @@ class Options:
             raise ValueError("Use power_check=passive or lossless, or leave it unset")
         if self.power_check and self.frequency_tolerance is not None:
             raise ValueError("Power checks require currents at every frequency. Omit frequency_tolerance")
-        if self.smooth_rings and (
+        if (self.smooth_rings or self.mirror_rings) and (
                 self.algorithm not in ('auto','cyclic') or not self.symmetry or
                 self.scratch_dir is not None or self.precision=='mixed' or self.volume_cells is not None):
-            raise ValueError("smooth_rings requires cyclic or automatic surface symmetry, in memory, "
+            name = 'mirror_rings' if self.mirror_rings else 'smooth_rings'
+            raise ValueError(f"{name} requires cyclic or automatic surface symmetry, in memory, "
                              "with double or automatic precision")
         if self.near_tolerance is not None and not 1.e-8<=self.near_tolerance<=1.e-2:
             raise ValueError("Choose a near-pair tolerance between 1e-8 and 1e-2")
@@ -231,7 +233,8 @@ def _symmetries(mesh,kind,options,cancel):
             options.scratch_dir is None and options.precision!='mixed'):
         from .cyclic import detect_profile
         profile = detect_profile(mesh,cancel,junctions=kind in ('region','sheet'))
-        if profile is not None and options.algorithm=='auto' and not options.smooth_rings and profile.count<24:
+        if (profile is not None and options.algorithm=='auto' and
+                not (options.smooth_rings or options.mirror_rings) and profile.count<24):
             profile = None
     sym = detect(mesh,cancel=cancel) if options.symmetry and profile is None else Symmetry(np.zeros(3))
     return sym,profile
@@ -422,7 +425,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if mesh_index is not None:
         ratio = max(ratio,mesh_index)
     cyclic = scene.profile is not None
-    if (options.algorithm=='cyclic' or options.smooth_rings) and not cyclic:
+    if (options.algorithm=='cyclic' or options.smooth_rings or options.mirror_rings) and not cyclic:
         raise ValueError("Cyclic modes need complete, aligned polygon rings with uniform labels on every strip")
     def target(spacing,minimum):
         return min(2*np.pi*spacing/(mesh_k*ratio), math.sqrt(3.45*scene.area/minimum))
@@ -442,6 +445,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             profile,lines = reduce_lines(profile,h,cancel)
         profile,rings = circular_resolution(profile,h,mesh_k*ratio,options.smooth_rings,options.quality)
         rings.update(lines)
+        rings['mirror_rings'] = options.mirror_rings
         scene = replace(scene,profile=profile)
     elif options.fin_refine or (
             options.fin_refine is None and scene.kind=='pec' and options.quality=='standard' and
@@ -462,7 +466,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         raise ValueError(f"About {guess:,} currents would exceed the surface mesh limit. Check units and frequency")
     sym = scene.symmetry
     key = (h,grading,options.fit,cyclic,options.gap_refine,options.quality,
-           scene.profile.count if cyclic else 0,rim_scan if fin is not None else None)
+           scene.profile.count if cyclic else 0,rim_scan if fin is not None else None,options.mirror_rings)
     reused = mesh_cache is not None and key in mesh_cache
     clearance = None
     if progress:
@@ -487,7 +491,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                       clearance=sizing)
         if cyclic:
             from .cyclic import ring_mesh
-            m = ring_mesh(scene.profile,h,grading,cancel,local=True,kind=scene.kind)
+            m = ring_mesh(scene.profile,h,grading,cancel,local=True,kind=scene.kind,
+                          mirror=options.mirror_rings)
         elif region:
             m = regions.mesh_regions(scene, h, fit=options.fit, **kwargs)
         else:
@@ -550,7 +555,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         try:
             modes = flux_orbits(m,scene.profile,operator)
         except IncompatibleBasis as exc:
-            if options.algorithm=='cyclic' or options.smooth_rings:
+            if options.algorithm=='cyclic' or options.smooth_rings or options.mirror_rings:
                 raise
             if laws is not None:
                 # A full solve of a ring mesh can be unnecessarily large.
@@ -1090,8 +1095,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if volume:
         if opts.air_reference:
             raise ValueError("air_reference applies only to homogeneous transmission surfaces")
-        if opts.smooth_rings:
-            raise ValueError("smooth_rings is available only for the surface solver")
+        if opts.smooth_rings or opts.mirror_rings:
+            name = 'mirror_rings' if opts.mirror_rings else 'smooth_rings'
+            raise ValueError(f"{name} is available only for the surface solver")
         if opts.chief_points:
             raise ValueError("CHIEF requires a closed PEC or opaque impedance skin")
         return solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,

@@ -210,7 +210,7 @@ def circular_resolution(profile,h,k,smooth,quality):
     return replace(profile,count=n),info
 
 
-def ring_mesh(profile,h,grading,cancel=None,local=False,kind='pec'):
+def ring_mesh(profile,h,grading,cancel=None,local=False,kind='pec',*,mirror=False):
     """Subdivide the original meridians and polygon edges consistently."""
     g = profile
     a = g.axis
@@ -218,6 +218,8 @@ def ring_mesh(profile,h,grading,cancel=None,local=False,kind='pec'):
     radius = g.points[:,0].max()
     chord = 2*radius*np.sin(np.pi/g.count)
     sub = max(1,math.ceil(chord/h))
+    if sub*g.count>150000:
+        raise ValueError("The rotational mesh is too large. Reduce the frequency or model size")
     phi = g.phase+np.arange(g.count+1)*(2*np.pi/g.count)
     rim = np.zeros((len(phi),3))
     rim[:,u],rim[:,v] = np.cos(phi),np.sin(phi)
@@ -249,13 +251,27 @@ def ring_mesh(profile,h,grading,cancel=None,local=False,kind='pec'):
             t -= (1.-grading)*np.sin(t*2*np.pi)/(2*np.pi)
         if count*g.count*sub>150000:
             raise ValueError("The rotational mesh is too large. Reduce the frequency or model size")
+        # Count before allocating. A fan incident to an axis vertex
+        # always contributes one face instead of a full trapezoid.
+        per = 4 if mirror else 2
+        new = count*per-(per-1)*(int(begin[0]==0.)+int(end[0]==0.))
+        if (len(ts)+new)*len(span)>350000:
+            raise ValueError("Rotational mesh exceeds the face limit")
         line = (1.-t[:,None])*begin+t[:,None]*end
         line[[0,-1]] = [begin,end]
         prev = ring(line[0])
         for i,node in enumerate(line[1:]):
             nxt = ring(node)
             a1,b1 = np.roll(prev,-1,axis=0),np.roll(nxt,-1,axis=0)
-            if i%2:
+            if mirror and line[i,0]>0 and node[0]>0:
+                # Each polygon strip is planar. Its four-corner mean
+                # lies inside it and commutes with every mirror. Keep
+                # pole fans unchanged to avoid degenerate elements.
+                c = ((prev+a1)+(nxt+b1))*.25
+                ts.extend(np.stack([p,q,c],1) for p,q in
+                          ((prev,nxt),(nxt,b1),(b1,a1),(a1,prev)))
+                blocks.extend([tag]*4)
+            elif i%2:
                 if line[i,0]>0:
                     ts.append(np.stack([prev,nxt,a1],1))
                     blocks.append(tag)
@@ -278,6 +294,8 @@ def ring_mesh(profile,h,grading,cancel=None,local=False,kind='pec'):
         # transmission assembly orients those faces before computing maps.
         orient(m,allow_open=kind=='sheet',junctions=kind=='sheet')
     m.notes.append(f"Retained {g.count} polygon wedges. Maximum vertex mismatch {g.error:.3g} m")
+    if mirror:
+        m.notes.append("Used four triangles per trapezoid to preserve both angular mirrors")
     return m
 
 

@@ -993,6 +993,18 @@ number of target lengths rounded up. Skip this change when resampling
 circles explicitly. The [independent trials](results/STRAIGHT.md)
 compare the fields to GHOST on both meshes.
 
+The ordinary angular mesh alternates diagonals along the meridian.
+It need not preserve a mirror through a ring vertex. Reflecting every
+other wedge preserves the face count for even polygon orders but halves
+the rotational group. In the [mirror trials](results/STRAIGHT.md) this
+increased the fin's worst weak difference from 3.192 to 3.481 dB.
+For `mirror_rings=true` connect the four corners to their mean. The
+trapezoid is planar and the mean commutes with reflection. Leave the
+triangular pole fans alone. The fin's largest weak difference fell to
+2.030 dB. The three trials ran for 2.395, 3.237 and 5.979 s with peaks of
+292.7, 369.5 and 534.6 MiB on four EPYC 9V74 threads. The extra faces make
+this an explicit choice. No cross-channel field is overwritten.
+
 For complete labeled polygon rings with the cyclic signed permutation
 use the first block row of the block-circulant matrix. An FFT of the
 signed columns gives one small matrix per discrete angular harmonic.

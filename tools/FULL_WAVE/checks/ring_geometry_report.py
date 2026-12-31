@@ -105,7 +105,13 @@ def write(files,collect):
                 'verify a material-preserving face permutation through a meridian ray. '
                 'The symmetry checks are included in their times. None of the trials sets '
                 'a scattered amplitude to zero after the solve. Each uses the shared BLAS '
-                'dispatch from [POOL](POOL.md).']
+                'dispatch from [POOL](POOL.md). Brief lower-priority geometry tests ran '
+                'during the large disk trials.']
+        if any(r['tag']=='mirror-public' for r in records):
+            out += ['','Public builds the four triangles directly in the solver with '
+                    '`mirror_rings=true`. Centers first builds the ordinary mesh and '
+                    'splits its diagonals in a separate pass. It also checks the entire '
+                    'permutation after that split. Expect a different face order.']
     out += ['','## Cost and leakage','',
             'Wall s covers mesh preparation and all field evaluations. MiB is peak process RSS. '
             'Rows per mode gives the width of each factor. Count sectors before discarding '

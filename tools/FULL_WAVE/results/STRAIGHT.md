@@ -19,6 +19,10 @@ Subdivide each original meridian segment uniformly at a specified maximum edge l
 | disk-loaded | raw | 1.7 | 3.8 | 8,480 | 54 | 54 | 0 | 0 |
 | disk-loaded | trial | 1.7 | 3.8 | 8,480 | 54 | 4 | 2 | 1.251e-18 |
 
+## Symmetry of the triangular supports
+
+Original alternates the diagonal from one meridian interval to the next. It preserves cyclic symmetry and can break mirror symmetry. Paired reflects the alternate wedges through their bisectors. The face count stays constant and the rotational group order halves. Centers replaces both triangles of a trapezoid with four triangles about their common centroid. Keep pole fans. The full rotational symmetry remains. The last two methods verify a material-preserving face permutation through a meridian ray. The symmetry checks are included in their times. None of the trials sets a scattered amplitude to zero after the solve. Each uses the shared BLAS dispatch from [POOL](POOL.md).
+
 ## Cost and leakage
 
 Wall s covers mesh preparation and all field evaluations. MiB is peak process RSS. Rows per mode gives the width of each factor. Count sectors before discarding unexcited modes. Cross is the largest VH or HV in meters, with its fraction of the co-polar GHOST peak. A small linear residual can coexist with symmetry leakage.
@@ -35,6 +39,30 @@ Wall s covers mesh preparation and all field evaluations. MiB is peak process RS
 | channel-line-trial-0.007 | 14,400 | 80 | 180 | 2.474 | 4.802 | 286.7 | 1.16e-14 | 1.59e-05 | 0.0001342 |
 | disk-loaded-line-raw-0.0038 | 50,880 | 80 | 636 | 6.897 | 19.540 | 1020.1 | 4.54e-15 | 1.705e-05 | 0.0001702 |
 | disk-loaded-line-trial-0.0038 | 31,680 | 80 | 396 | 5.881 | 13.018 | 525.0 | 5.03e-15 | 1.36e-05 | 0.0001357 |
+| fin-mirror-original | 15,360 | 80 | 192 | 2.395 | 4.548 | 292.7 | 3.74e-14 | 1.036e-05 | 5.834e-05 |
+| fin-mirror-paired | 15,360 | 40 | 384 | 3.237 | 7.695 | 369.5 | 5.13e-14 | 2.911e-16 | 1.64e-15 |
+| fin-mirror-centers | 30,240 | 80 | 378 | 5.979 | 15.601 | 534.6 | 6.66e-14 | 2.918e-16 | 1.643e-15 |
+| duct-mirror-original | 14,880 | 80 | 186 | 2.343 | 5.346 | 294.6 | 5.17e-15 | 2.276e-05 | 0.0001578 |
+| duct-mirror-paired | 14,880 | 40 | 372 | 3.071 | 8.833 | 365.6 | 1e-14 | 1.178e-15 | 8.166e-15 |
+| duct-mirror-centers | 29,520 | 80 | 369 | 4.573 | 12.400 | 534.7 | 8.04e-15 | 2.271e-16 | 1.575e-15 |
+| washer-mirror-original | 11,520 | 80 | 144 | 1.315 | 3.231 | 237.4 | 1.94e-14 | 1.055e-05 | 4.986e-05 |
+| washer-mirror-paired | 11,520 | 40 | 288 | 2.299 | 5.409 | 254.9 | 2.45e-14 | 7.812e-16 | 3.693e-15 |
+| washer-mirror-centers | 22,800 | 80 | 285 | 3.397 | 8.184 | 376.4 | 3.57e-14 | 1.366e-15 | 6.456e-15 |
+| skirt-mirror-original | 11,280 | 80 | 141 | 1.475 | 3.322 | 241.9 | 2.84e-14 | 1.93e-05 | 0.000113 |
+| skirt-mirror-paired | 11,280 | 40 | 282 | 3.029 | 7.990 | 258.2 | 1.72e-14 | 6.21e-16 | 3.636e-15 |
+| skirt-mirror-centers | 22,320 | 80 | 279 | 2.826 | 7.298 | 376.2 | 3.27e-14 | 1.272e-15 | 7.449e-15 |
+| channel-mirror-original | 14,400 | 80 | 180 | 1.632 | 3.875 | 282.2 | 1.2e-14 | 1.59e-05 | 0.0001342 |
+| channel-mirror-paired | 14,400 | 40 | 360 | 2.530 | 6.712 | 332.4 | 1.23e-14 | 7.684e-15 | 6.487e-14 |
+| channel-mirror-centers | 28,560 | 80 | 357 | 4.040 | 10.161 | 491.9 | 5.69e-14 | 1.375e-14 | 1.161e-13 |
+| disk-loaded-mirror-original | 30,720 | 80 | 384 | 5.872 | 14.933 | 496.3 | 4.38e-15 | 2.048e-05 | 0.0002044 |
+| disk-loaded-mirror-paired | 30,720 | 40 | 768 | 9.868 | 28.489 | 951.4 | 4.27e-15 | 1.486e-16 | 1.483e-15 |
+| disk-loaded-mirror-centers | 60,480 | 80 | 756 | 20.247 | 59.960 | 1333.7 | 6.09e-15 | 1.517e-16 | 1.514e-15 |
+| disk-capacitive-mirror-original | 30,720 | 80 | 384 | 5.922 | 13.951 | 498.1 | 3.41e-14 | 4.437e-06 | 3.225e-05 |
+| disk-capacitive-mirror-paired | 30,720 | 40 | 768 | 8.407 | 23.243 | 866.3 | 3.9e-14 | 2.755e-16 | 2.003e-15 |
+| disk-capacitive-mirror-centers | 60,480 | 80 | 756 | 14.520 | 42.304 | 1277.2 | 5.38e-14 | 3.128e-16 | 2.274e-15 |
+| washer-inductive-mirror-original | 23,040 | 80 | 288 | 2.284 | 6.401 | 334.3 | 2.22e-14 | 6.067e-05 | 0.0004926 |
+| washer-inductive-mirror-paired | 23,040 | 40 | 576 | 4.080 | 11.897 | 558.0 | 3.07e-14 | 1.067e-15 | 8.661e-15 |
+| washer-inductive-mirror-centers | 45,600 | 80 | 570 | 7.282 | 21.980 | 846.1 | 4.83e-14 | 1.857e-15 | 1.508e-14 |
 
 ## Accuracy against GHOST
 
@@ -50,10 +78,42 @@ Wall s covers mesh preparation and all field evaluations. MiB is peak process RS
 | channel-line-trial-0.007 | 290 | 100.00% | 0 | 0.2088 | 0 | 0 | 0.02161 |
 | disk-loaded-line-raw-0.0038 | 290 | 100.00% | 0 | 0.1414 | 0 | 0 | 0.001128 |
 | disk-loaded-line-trial-0.0038 | 290 | 100.00% | 0 | 0.1665 | 0 | 0 | 0.001196 |
+| fin-mirror-original | 267 | 100.00% | 0 | 0.7567 | 2 | 3.192 | 0.002299 |
+| fin-mirror-paired | 267 | 100.00% | 0 | 0.8047 | 2 | 3.481 | 0.002314 |
+| fin-mirror-centers | 267 | 100.00% | 0 | 0.5133 | 0 | 2.03 | 0.001914 |
+| duct-mirror-original | 290 | 100.00% | 0 | 0.6963 | 0 | 0 | 0.007609 |
+| duct-mirror-paired | 290 | 100.00% | 0 | 0.7068 | 0 | 0 | 0.007693 |
+| duct-mirror-centers | 290 | 100.00% | 0 | 0.4324 | 0 | 0 | 0.006135 |
+| washer-mirror-original | 290 | 100.00% | 0 | 0.1235 | 0 | 0 | 0.002371 |
+| washer-mirror-paired | 290 | 100.00% | 0 | 0.1371 | 0 | 0 | 0.00279 |
+| washer-mirror-centers | 290 | 100.00% | 0 | 0.08378 | 0 | 0 | 0.001735 |
+| skirt-mirror-original | 290 | 100.00% | 0 | 0.4592 | 0 | 0 | 0.003978 |
+| skirt-mirror-paired | 290 | 100.00% | 0 | 0.4425 | 0 | 0 | 0.003742 |
+| skirt-mirror-centers | 290 | 100.00% | 0 | 0.3036 | 0 | 0 | 0.002567 |
+| channel-mirror-original | 290 | 100.00% | 0 | 0.2088 | 0 | 0 | 0.02161 |
+| channel-mirror-paired | 290 | 100.00% | 0 | 0.2687 | 0 | 0 | 0.02963 |
+| channel-mirror-centers | 290 | 100.00% | 0 | 0.1544 | 0 | 0 | 0.009689 |
+| disk-loaded-mirror-original | 290 | 100.00% | 0 | 0.2188 | 0 | 0 | 0.001316 |
+| disk-loaded-mirror-paired | 290 | 100.00% | 0 | 0.2344 | 0 | 0 | 0.001322 |
+| disk-loaded-mirror-centers | 290 | 100.00% | 0 | 0.1235 | 0 | 0 | 0.001223 |
+| disk-capacitive-mirror-original | 257 | 100.00% | 0 | 0.6721 | 0 | 2.341 | 0.00384 |
+| disk-capacitive-mirror-paired | 257 | 100.00% | 0 | 0.6384 | 0 | 2.235 | 0.003623 |
+| disk-capacitive-mirror-centers | 257 | 100.00% | 0 | 0.4977 | 0 | 2.117 | 0.002838 |
+| washer-inductive-mirror-original | 290 | 100.00% | 0 | 0.3135 | 0 | 0 | 0.04915 |
+| washer-inductive-mirror-paired | 290 | 100.00% | 0 | 0.3268 | 0 | 0 | 0.04971 |
+| washer-inductive-mirror-centers | 290 | 100.00% | 0 | 0.1759 | 0 | 0 | 0.03064 |
 
 ## Alerts and refusals
 
-No alerts recorded.
+* washer-mirror-paired. Exterior fields fail to cancel inside the body (maximum 0.187 times the incident field). Check mesh resolution, resonances and material interfaces
+* channel-mirror-paired. Exterior fields fail to cancel inside the body (maximum 0.195 times the incident field). Check mesh resolution, resonances and material interfaces
+* disk-capacitive-mirror-original. Surface waves may return from the rims. Check a finer mesh
+* disk-capacitive-mirror-paired. Surface waves may return from the rims. Check a finer mesh
+* disk-capacitive-mirror-centers. Surface waves may return from the rims. Check a finer mesh
+* washer-inductive-mirror-original. Surface waves may return from the rims. Check a finer mesh
+* washer-inductive-mirror-paired. Surface waves may return from the rims. Check a finer mesh
+* washer-inductive-mirror-paired. Exterior fields fail to cancel inside the body (maximum 0.319 times the incident field). Check mesh resolution, resonances and material interfaces
+* washer-inductive-mirror-centers. Surface waves may return from the rims. Check a finer mesh
 
 ## Reproduce
 
@@ -74,5 +134,31 @@ python -m checks.restore_rings
   python -m checks.straight disk-loaded 0.0038 raw || exit
   python -m checks.straight disk-loaded 0.0038 trial || exit
 ) >results/straight.jsonl
-python -m checks.ring_geometry_report --collect results/straight.jsonl
+(
+  python -m checks.dihedral fin original || exit
+  python -m checks.dihedral fin paired || exit
+  python -m checks.dihedral fin centers || exit
+  python -m checks.dihedral duct original || exit
+  python -m checks.dihedral duct paired || exit
+  python -m checks.dihedral duct centers || exit
+  python -m checks.dihedral washer original || exit
+  python -m checks.dihedral washer paired || exit
+  python -m checks.dihedral washer centers || exit
+  python -m checks.dihedral skirt original || exit
+  python -m checks.dihedral skirt paired || exit
+  python -m checks.dihedral skirt centers || exit
+  python -m checks.dihedral channel original || exit
+  python -m checks.dihedral channel paired || exit
+  python -m checks.dihedral channel centers || exit
+  python -m checks.dihedral disk-loaded original || exit
+  python -m checks.dihedral disk-loaded paired || exit
+  python -m checks.dihedral disk-loaded centers || exit
+  python -m checks.dihedral disk-capacitive original || exit
+  python -m checks.dihedral disk-capacitive paired || exit
+  python -m checks.dihedral disk-capacitive centers || exit
+  python -m checks.dihedral washer-inductive original || exit
+  python -m checks.dihedral washer-inductive paired || exit
+  python -m checks.dihedral washer-inductive centers || exit
+) >results/dihedral.jsonl
+python -m checks.ring_geometry_report --collect results/straight.jsonl results/dihedral.jsonl
 ~~~
