@@ -19,6 +19,8 @@ def main(files):
         write()
         write(f'{os.capitalize()} x64, {cpu}, {nt} thread per process. '
               'The divided control and a short unit test overlapped part of the first sequence. '
+              'The fine runs shared the four-core host with a large sweep, geometry checks '
+              'and short benchmark jobs. Their timings include scheduling delays. '
               'Each row compares complex VV and HH fields on the same polar angles with a common peak. '
               'The two weak columns include samples more than 40 dB below the reference peak. '
               'The 3-D solver used a polygonal approximation and detected its rotational symmetry.')

@@ -1724,3 +1724,16 @@ python -m unittest checks.test_miter checks.test_stacks
 checks.test_regions checks.test_boundary checks.test_joint_symmetry
 passed 21 tests. Next optimize projection and cost estimation
 while monitoring the ongoing large impedance job.
+
+## Fine independent body-of-revolution series
+
+Windows workflow 53010039170 passed at 6ee9a12. All nine
+fine profiles in results/MERIDIANS.md finished below 1 dB
+through the floor. The only larger deviations were weak VV
+on the fin. Peak difference there fell from 3.5700 dB to
+2.3145 dB. The report gives all timings, process peaks and
+errors. Run python -m checks.meridian_report
+results/ghost_standard.jsonl results/ghost_fine.jsonl.
+The run overlapped the large impedance task. The cyclic paths
+did not use the new signed symmetry projection. Next verify
+the projection kernels on all available vector widths.

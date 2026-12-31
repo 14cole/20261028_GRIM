@@ -1,6 +1,6 @@
 # Independent meridian controls
 
-Linux x64, AMD EPYC 9V74 80-Core Processor, 1 thread per process. The divided control and a short unit test overlapped part of the first sequence. Each row compares complex VV and HH fields on the same polar angles with a common peak. The two weak columns include samples more than 40 dB below the reference peak. The 3-D solver used a polygonal approximation and detected its rotational symmetry.
+Linux x64, AMD EPYC 9V74 80-Core Processor, 1 thread per process. The divided control and a short unit test overlapped part of the first sequence. The fine runs shared the four-core host with a large sweep, geometry checks and short benchmark jobs. Their timings include scheduling delays. Each row compares complex VV and HH fields on the same polar angles with a common peak. The two weak columns include samples more than 40 dB below the reference peak. The 3-D solver used a polygonal approximation and detected its rotational symmetry.
 
 ## Reference stability
 
@@ -31,6 +31,15 @@ GHOST used its own meridian formulation and the analytic profile. Compare the co
 | inductive | standard | 17280 | 3.15 | 281.0 | 146 | 100.00% | 0 | 0.1523 | 0 | 0 | 0.0000 | 0.01302 |
 | capacitive | standard | 17280 | 3.47 | 280.1 | 146 | 100.00% | 0 | 0.8766 | 0 | 0 | 0.0000 | 0.02224 |
 | divided | standard | 21672 | 10.64 | 337.6 | 146 | 100.00% | 0 | 0.0654 | 0 | 0 | 0.0000 | 0.004201 |
+| fin | fine | 18576 | 64.15 | 328.7 | 133 | 100.00% | 0 | 0.5027 | 13 | 0 | 2.3145 | 0.001888 |
+| capacitive | fine | 24624 | 40.80 | 425.6 | 146 | 100.00% | 0 | 0.4679 | 0 | 0 | 0.0000 | 0.01199 |
+| duct | fine | 18144 | 31.33 | 319.5 | 146 | 100.00% | 0 | 0.3723 | 0 | 0 | 0.0000 | 0.005143 |
+| layer | fine | 26568 | 166.78 | 457.5 | 146 | 100.00% | 0 | 0.0227 | 0 | 0 | 0.0000 | 0.002696 |
+| cap | fine | 16344 | 26.09 | 272.3 | 146 | 100.00% | 0 | 0.0148 | 0 | 0 | 0.0000 | 0.002145 |
+| divided | fine | 31176 | 98.50 | 526.0 | 146 | 100.00% | 0 | 0.0396 | 0 | 0 | 0.0000 | 0.004058 |
+| thin | fine | 37152 | 179.11 | 657.4 | 146 | 100.00% | 0 | 0.1995 | 0 | 0 | 0.0000 | 0.001224 |
+| opaque | fine | 24624 | 27.23 | 425.4 | 146 | 100.00% | 0 | 0.0654 | 0 | 0 | 0.0000 | 0.002977 |
+| inductive | fine | 24624 | 28.41 | 424.0 | 146 | 100.00% | 0 | 0.1066 | 0 | 0 | 0.0000 | 0.009207 |
 
 Every difference over 1 dB, signed as FULL_WAVE minus GHOST, and any refusals follow.
 
@@ -39,6 +48,9 @@ Every difference over 1 dB, signed as FULL_WAVE minus GHOST, and any refusals fo
 * fin (standard), 90° from +z, VV, +1.9377 dB, complex difference 3.24e-05 m (weak)
 * fin (standard), 92.5° from +z, VV, +3.5692 dB, complex difference 3.274e-05 m (weak)
 * fin (standard), 117.5° from +z, HH, +1.0221 dB, complex difference 0.0003351 m (weak)
+* fin (fine), 87.5° from +z, VV, +2.3145 dB, complex difference 1.978e-05 m (weak)
+* fin (fine), 90° from +z, VV, +1.1914 dB, complex difference 1.947e-05 m (weak)
+* fin (fine), 92.5° from +z, VV, +2.3145 dB, complex difference 1.978e-05 m (weak)
 
 GHOST rejected the additional two-dielectric partition without a conductor. The divided case has a metal core, two distinct surrounding materials and an annular interface. The cap ends at the rim. The layer surrounds the whole metal can. The thin case has no core. See `checks/ghost_compare.py` for dimensions and constitutive values.
 
@@ -47,5 +59,6 @@ Reproduce with the thread limits from the README set to one. Run both commands f
 ~~~text
 python -m checks.ghost_compare NAME --prepare
 python -m checks.ghost_compare NAME --options '{"threads":1}'
-python -m checks.meridian_report results/ghost_standard.jsonl
+python -m checks.ghost_compare NAME --options '{"threads":1,"quality":"fine"}'
+python -m checks.meridian_report results/ghost_standard.jsonl results/ghost_fine.jsonl
 ~~~
