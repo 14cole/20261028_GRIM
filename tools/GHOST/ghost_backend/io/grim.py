@@ -892,6 +892,7 @@ def _save_grim_npz(
                         'source_body_mesh_certification_json',
                         'source_body_sha256',
                         'pattern_frame_convention',
+                        'flat_skin_json',
                         'geometry_input_sha256',
                         'solver_source_sha256',
                         'runtime_environment_sha256',
