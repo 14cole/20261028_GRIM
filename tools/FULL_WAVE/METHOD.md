@@ -1059,7 +1059,9 @@ gives pilot counts, per-block errors and a fixed-mesh field comparison.
 ### Processor dispatch
 
 For standard and survey orders, a well-separated triangle pair uses the
-same nine Green-function samples on all processors. On x64 the portable
+same nine Green-function samples on all processors. Fine uses 36.
+The six-point rule precomputes source quadrature positions for the group.
+On x64 the portable
 routine evaluates two abscissae together with SSE2. Check CPUID and the
 operating system's saved register state before entering a routine built
 for AVX2 with FMA or AVX-512F with FMA. For passive propagation the wider
@@ -1070,8 +1072,10 @@ the nearest integer to Im(k)R/log 2. Form the exponential as a power
 of two times the Taylor series in u through degree 13. Return zero
 for Im(k)R below −708. Apply the complex factor −(1+jkR)/R² to
 the wave in the gradient. Keep the scalar routines for tests.
-Compare the [real](results/WIDE.md), [paired absorbing](results/MATERIAL_KERNEL.md)
-and [wide absorbing](results/DAMPED.md) strip experiments.
+Compare the [real](results/WIDE.md), [paired absorbing](results/MATERIAL_KERNEL.md),
+[wide absorbing](results/DAMPED.md) and [fine](results/SIX.md) strip experiments.
+The [x64 emulation tests](results/PORTABLE.md) exercise the packaged ELF
+library with and without AVX2 on the same inputs.
 
 The signed symmetry map has at most one output for each input index.
 For small batches use the sparse row map directly. With at least

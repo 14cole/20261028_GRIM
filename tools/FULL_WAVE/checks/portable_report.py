@@ -1,0 +1,52 @@
+"""Processor dispatch and complete-solve smoke checks."""
+from pathlib import Path
+from .compact_report import collect
+
+
+def main():
+    rows = collect('portable_cpu')
+    host = rows[0]
+    assert [r['model'] for r in rows]==['native','Nehalem','SandyBridge','Haswell']
+    assert [r['lanes'] for r in rows[1:]]==[2,2,4]
+    text = ['# x64 instruction set checks','',
+        f"Linux x64 on {host['cpu']}, four-core quota, one worker, one BLAS thread. "
+        f"Python {host['python']}, NumPy {host['numpy']}, SciPy {host['scipy']}. "
+        "Run the packaged ELF library both natively and under QEMU user-mode x86-64 "
+        "translation. Nehalem has no AVX. Sandy Bridge has AVX but no AVX2. Haswell "
+        "has AVX2 and FMA. QEMU warned that the Haswell profile lacks HLE and RTM. "
+        "The library uses neither extension. These are compatibility checks under "
+        "emulation, with another solve running on the host. Wall seconds exclude "
+        "interpreter startup and imports. Peak RSS includes the emulator when present. "
+        "The times do not measure speed on the named processors.",'',
+        'Run on three separated conducting boxes, testing real combined-field and '
+        'complex two-current integrals at both three and six points. Request up to eight '
+        'lanes and let the machine-state checks decide. Compare each strip to the '
+        'scalar double routine in the same process. Report the largest relative '
+        'Frobenius difference. Then remesh and solve a small metal sphere with '
+        f"{host['dof']} unknowns, three azimuths and all four polarization channels. "
+        "Normalize the maximum change of complex field by the native peak. This checks "
+        "processor dependence of the same discretization.",'',
+        '| CPU profile | Selected lanes | Wall s | MiB | Matrix difference | Residual | Field change / peak |',
+        '|:---|---:|---:|---:|---:|---:|---:|']
+    for r in rows:
+        assert r['cpu']==host['cpu'] and r['threads']==r['native_threads']==1
+        assert r['dof']==host['dof']
+        text.append(f"| {r['model']} | {r['lanes']} | {r['seconds']:.2f} | "
+                    f"{r['peak_MiB']:.1f} | {max(r['relative_frobenius']):.4g} | "
+                    f"{r['relative_residual']:.4g} | {r['field_change']:.4g} |")
+    text += ['','## Reproduce on x64 Linux in tools/FULL_WAVE','',
+        'Install QEMU user-mode separately for the test. The measurement used the '
+        'Debian trixie qemu-user build of QEMU 10.0.13. No emulator is included or '
+        'needed for normal use. The Windows checks run natively on GitHub Actions.','',
+        '```bash',
+        'export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1',
+        'python -m checks.portable_cpu >results/portable_cpu.jsonl']
+    for r in rows[1:]:
+        text.append(f"nice -n 14 qemu-x86_64 -cpu {r['model']} \"$(command -v python)\" "
+                    f"-m checks.portable_cpu {r['model']} --expect {r['lanes']} >>results/portable_cpu.jsonl")
+    text += ['python -m checks.portable_report','```','']
+    Path('results/PORTABLE.md').write_text('\n'.join(text),encoding='utf8')
+
+
+if __name__=='__main__':
+    main()

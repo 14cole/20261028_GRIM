@@ -1,5 +1,5 @@
 /* Included separately for 4 and 8 lanes. Each lane carries one triangle
-   pair through the same three-by-three quadrature as three_by_three.
+   pair through the same three- or six-point far rule as moments.
    No vector ISA is needed to decide whether this routine can be called.
    Mixed near/far groups fall back as a unit, preserving scatter order. */
 static int __attribute__((target(ISA),noinline))
@@ -28,16 +28,40 @@ BATCH(int i, const int *cols, const Panel *cache, const Params *op,
         }
     }
     int gradient=op->both || op->share>0.;
+#ifdef SIX
+    enum { samples=6 };
+    /* Match point() for arbitrary nodes and weights. The six vector
+       offsets are independent of the observation quadrature point. */
+    W nodes[samples][3];
+    for(int q=0;q<samples;q++){
+        const double *w=op->far.data+4*q;
+        for(int k=0;k<3;k++)
+            nodes[q][k]=(w[2]-w[0])*y[0][k]+(w[2]-w[1])*y[1][k];
+    }
+#else
+    enum { samples=3 };
+#endif
     W S[2]={0},U[2][3]={0},V[2][3]={0},T[2]={0};
     W G[2][3]={0},H[2][3]={0},J[2][3]={0},curl[2]={0};
-    for(int p=0;p<3;p++){
+    for(int p=0;p<samples;p++){
+#ifdef SIX
+        const double *wp=op->far.data+4*p;
+        vec u=point(a,wp);
+#else
         vec u=mul(a->r[p],-.5);
+#endif
         vec probe=op->both?u:cross(u,a->n);
         double source[]={u.x,u.y,u.z},test[]={probe.x,probe.y,probe.z};
         W delta[3]={diff[0]+u.x,diff[1]+u.y,diff[2]+u.z};
         W sw[2]={0},vw[2][3]={0},gw[2][3]={0};
-        for(int q=0;q<3;q++){
+        for(int q=0;q<samples;q++){
+#ifdef SIX
+            const W *v=nodes[q];
+            double weight=wp[3]*op->far.data[4*q+3];
+#else
             W v[3]={-.5*y[q][0],-.5*y[q][1],-.5*y[q][2]};
+            double weight=1./9.;
+#endif
             W d[3]={delta[0]-v[0],delta[1]-v[1],delta[2]-v[2]};
             W radius2=d[0]*d[0]+d[1]*d[1]+d[2]*d[2];
             W radius=VSQRT(radius2);
@@ -62,7 +86,7 @@ BATCH(int i, const int *cols, const Panel *cache, const Params *op,
             sn=VFMA(b*t,sn,t);                  cs=VFMA(b,cs,COEFF(-.5));
             cs=VFMA(b,cs,COEFF(1.));
 #undef COEFF
-            W f=(1./9.)/radius;
+            W f=weight/radius;
 #ifdef DAMPED
             /* Use the same cutoff and degree-13 polynomial as decay().
                packed is 1.5*2^52 plus an integral exponent in [-1021,0].

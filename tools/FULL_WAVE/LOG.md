@@ -2111,3 +2111,32 @@ Fine reduced it to 0.03934 on the inductive example. Commands,
 processor details, memory and errors are in that report. Next
 investigate higher order vectorization while the large impedance
 case is still running, then verify throughput in isolation.
+
+## In progress after wall checks
+
+Under test are the six-point vector routines in native/batch.h,
+native/widths.h and native/fields.c. Rebuilt with Zig 0.13.0 and
+verified both packaged binaries byte for byte. Have not yet switched
+the default for fine. The small Linux comparisons against scalar
+passed. The portable CPU runs in results/PORTABLE.md used this build.
+QEMU user mode is available under scratch/x64/usr/bin only on the
+test host. It is separate from the product. The release metadata for
+Debian trixie and package hashes were checked before use. See the
+four commands in the report. Larger profiles are running.
+The 10 GHz impedance sweep remains active on the old build with four
+threads. Do not mix its results file with a new run. The magnetic
+plate plans are in results/mag_plan.jsonl. Measure the three controls
+once that job releases memory and disk.
+
+## Higher order dispatch and old processors
+
+The two concurrent strip benchmarks are recorded in results/SIX.md.
+At 3 GHz widest versus paired gave median CPU ratios of 1.720 to
+2.777 in the individual tests. Peak relative Frobenius difference
+from the scalar control was below 4.69e−15. The smaller tests were
+mixed, with varying solver load. Enable the widest available path for
+the six-point far rule. All 11 tests in the report passed on Linux.
+The emulation results and exact commands are in results/PORTABLE.md.
+Re-time the strips without the competing job. The wall time of the
+10 GHz impedance case has already missed the time target. Its launch
+commit was 6dd2787 and it is still in the last symmetry sector.

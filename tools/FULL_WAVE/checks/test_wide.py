@@ -49,6 +49,14 @@ class Batches(unittest.TestCase):
         for share in (0.,.04):
             self.compare(Operator(self.mesh,self.map,26.,share=share,eps=2.6-.6j,mu=1.-.27j))
 
+    def test_six(self):
+        j,m,_ = opaque_maps(self.map,np.ones(len(self.mesh.faces)))
+        for eps,mu in ((1.,1.),(3.1,1.45),(2.72-.08j,1.15-.02j),(1.5-2.j,1.3-.4j)):
+            params = dict(eps=eps,mu=mu,high=True)
+            self.compare(Operator(self.mesh,vstack([j,m]),26.,both=True,**params))
+            self.compare(Operator(self.mesh,self.map,26.,share=.03,**params))
+        self.compare(Operator(self.mesh,self.map,26.,high=True))
+
 
 if __name__=='__main__':
     unittest.main()

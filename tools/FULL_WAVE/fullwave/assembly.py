@@ -197,12 +197,11 @@ class Operator:
                 rules = ('six','twelve',9,11) if high else ('three','six',6,8)
             else:
                 rules = ('six','twelve',6,8) if high else ('three','six',4,6)
-        # Pair the homogeneous propagators, including passive decay.
-        # Reuse affine source moments for the common lower-order lossy
-        # two-current rule. The high rule did not show a stable gain.
-        # Up to eight simultaneous far pairs in passive media. CPU and OS
-        # register checks run inside the baseline x86-64 entry point.
-        self.par[11] = {'three':4.,'six':2.}.get(rules[0],0.)
+        # Up to eight simultaneous far pairs in passive media. The
+        # baseline x86-64 entry point checks CPU and OS register support.
+        self.par[11] = 4. if rules[0] in ('three','six') else 0.
+        # For the fallback, reuse affine source moments for the common
+        # lower-order lossy two-current rule.
         if both and k.imag<0 and not high:
             self.par[13] = 2.
         if len(rules)!=4:

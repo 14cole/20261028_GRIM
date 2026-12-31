@@ -476,43 +476,22 @@ API int fw_lanes(void){
     if((state&6)!=6 || !__get_cpuid_count(7,0,&a,&b,&c,&d) || !(b&bit_AVX2))return 2;
     return ((state&0xe0)==0xe0 && (b&bit_AVX512F))?8:4;
 }
-#define BATCH group4
-#define LANES 4
-#define ISA "avx2,fma"
-#define VSQRT _mm256_sqrt_pd
-#define VMIN _mm256_min_pd
-#define VFMA _mm256_fmadd_pd
-#define SET1 _mm256_set1_pd
-#include "batch.h"
-
-#define BATCH group8
-#define LANES 8
-#define ISA "avx512f,evex512,avx2,fma"
-#define VSQRT _mm512_sqrt_pd
-#define VMIN _mm512_min_pd
-#define VFMA _mm512_fmadd_pd
-#define SET1 _mm512_set1_pd
-#include "batch.h"
-
+#define FOUR group4
+#define EIGHT group8
+#include "widths.h"
 #define DAMPED
-#define BATCH damped4
-#define LANES 4
-#define ISA "avx2,fma"
-#define VSQRT _mm256_sqrt_pd
-#define VMIN _mm256_min_pd
-#define VFMA _mm256_fmadd_pd
-#define SET1 _mm256_set1_pd
-#include "batch.h"
-
-#define BATCH damped8
-#define LANES 8
-#define ISA "avx512f,evex512,avx2,fma"
-#define VSQRT _mm512_sqrt_pd
-#define VMIN _mm512_min_pd
-#define VFMA _mm512_fmadd_pd
-#define SET1 _mm512_set1_pd
-#include "batch.h"
+#define FOUR damped4
+#define EIGHT damped8
+#include "widths.h"
+#define SIX
+#define FOUR fine_damped4
+#define EIGHT fine_damped8
+#include "widths.h"
 #undef DAMPED
+#define FOUR fine4
+#define EIGHT fine8
+#include "widths.h"
+#undef SIX
 
 API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int *cols,
                     const Map *r,const Map *c,int width,z *out,const double *par,
@@ -545,7 +524,13 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
     const int affine=!op.both && par[13]!=0.;
     const int reciprocal=par[15]!=0. && op.share==0.;
     const int damped=cimag(op.k)!=0. || cimag(op.eps)!=0. || cimag(op.mu)!=0.;
-    int lanes=(par[11]>=3. && op.far.n==3 && (op.both || affine) && cimag(op.k)<=0.)?fw_lanes():2;
+    const int fine=op.far.n==6;
+    int lanes=(par[11]>=3. && (op.far.n==3 || fine) && (op.both || affine) &&
+               cimag(op.k)<=0.)?fw_lanes():2;
+    typedef int (*Batch)(int,const int *,const Panel *,const Params *,const Map *,
+                         const Map *,int,z *,int);
+    const Batch use8=fine?(damped?fine_damped8:fine8):(damped?damped8:group8);
+    const Batch use4=fine?(damped?fine_damped4:fine4):(damped?damped4:group4);
     if(lanes==8 && par[11]<4.)lanes=4;
     for(int lo=0;lo<nc;lo+=tile){
       int end=lo+tile<nc?lo+tile:nc;
@@ -555,11 +540,11 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
         for(int jj=lo;jj<end;jj++){
             if(((jj-lo)&255)<8 && *stop){free(temporary);return 1;}
             if(lanes==8 && jj+8<=end &&
-               (damped?damped8:group8)(i,cols+jj,cache,&op,r,c,width,out,3*nt)){
+               use8(i,cols+jj,cache,&op,r,c,width,out,3*nt)){
                 jj+=7;continue;
             }
             if(lanes==4 && jj+4<=end &&
-               (damped?damped4:group4)(i,cols+jj,cache,&op,r,c,width,out,3*nt)){
+               use4(i,cols+jj,cache,&op,r,c,width,out,3*nt)){
                 jj+=3;continue;
             }
             int j=cols[jj];

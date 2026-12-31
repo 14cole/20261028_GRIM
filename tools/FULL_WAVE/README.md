@@ -403,6 +403,10 @@ intentionally updating the checked-in binaries and hashes. For additional
 external comparisons and machine-readable results, see [METHOD.md](METHOD.md)
 and [LOG.md](LOG.md).
 
+The [processor checks](results/PORTABLE.md) include a complete small
+Linux solve on emulated Nehalem, Sandy Bridge and Haswell CPUs. They
+exercise the actual runtime instruction dispatch.
+
 ### Experimental axial assembly
 
 For a long object, `algorithm="axial"` builds a spatially ordered
