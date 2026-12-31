@@ -489,6 +489,12 @@ It uses the axial shortcut when separated interaction blocks qualify.
 Small problems can take longer than dense LU. This option is incompatible
 with the default combined-field PEC test.
 
+The [10 GHz impedance test](results/LARGE_SKIN.md) includes the raw
+complex fields, peak RAM, temporary disk and timings by stage. It
+exceeded the one-hour goal. The [10 GHz PEC test](results/LARGE_PEC.md)
+fit that time but reported poor interior cancellation. Both cuts use
+the survey mesh. Neither has a measured field reference.
+
 For a closed conductor a reciprocal alternative is
 `{"algorithm":"symmetric","share":0,"chief_points":20}`. This fits
 the interior field on up to 32 points and measures it on a different

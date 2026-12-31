@@ -2170,3 +2170,24 @@ path. Linux passed the 49 tests listed in the report. The 10 GHz
 case is solving its last few batches on the older implementation.
 Next re-time the new factors in isolation on four threads and
 repeat the quadrature comparisons. Report all loaded 10 GHz fields.
+
+## Complete 10 GHz impedance sweep
+
+The 6dd2787 run completed all 360 looks, 181 independent directions
+and four polarizations. See results/LARGE_SKIN.md and regenerate
+with python -m checks.large_skin. The 474,408-current impedance
+surface took 10,578.09 s on the shared four-core EPYC quota,
+11,624.7 MiB peak RSS and 23.94 GB temporary space. All temporary
+blocks were released. Residual 2.602e−6, maximum interior field
+0.11541. No external truth. Factorization alone took 4,701.38 s,
+range compression and early merging took over 2,800 s together,
+and paging contributed to 307.20 GB of temporary reads. The raw
+complex samples are preserved in results/large_skin.csv. This was
+a surface model. A real 2 mm layer poses a different problem.
+
+The processor is free for isolated benchmarks. Proceed with
+reciprocal leaves, fine and damped kernels, timed four-thread
+fin runs, Austin magnetic plates and a physical layer control.
+Plan a second PEC mesh for the 10 GHz cut before committing to
+its long run. New runtime improvements must address the expense
+of compressing and joining adjacent high-rank sibling blocks.
