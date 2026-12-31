@@ -1691,3 +1691,17 @@ the nested method reduced both storage and application time.
 Two checks.test_butterfly tests passed on one thread, including
 verification of the summed discarded norm. Next measure real
 layer shape fidelity and publish the smaller loaded checks.
+
+## Finned impedance and explicit coating controls
+
+python -m checks.coating_report --collect preserved the 1.5 GHz
+raw complex fields for five runs in results/coating.csv. See
+results/COATING.md for all commands and timings. Impedance
+standard had no differences over 3 dB down to the floor,
+but four in weaker samples. The actual material layer finished
+with a long-miter warning and no independent reference. The
+initial 4 GHz plan refused a folded offset at the fin root.
+The 10 GHz physical layer exceeds the surface limit. Next
+try changing the shared diagonal on smooth pairs, leaving the
+miter and all vertex positions unchanged. Continue the 10 GHz
+impedance sweep as a separate resource test.

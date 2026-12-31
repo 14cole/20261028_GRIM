@@ -10,8 +10,8 @@ from .rocket_suite import detail
 ROOT = Path('results')
 
 
-def collect(records):
-    path = ROOT/'large_pec.csv'
+def collect(records,filename='large_pec.csv'):
+    path = ROOT/filename
     fields = {key:np.load(row['save']) for key,row in records.items()}
     with path.open('w',newline='',encoding='ascii') as f:
         writer = csv.writer(f,lineterminator='\n')
@@ -22,8 +22,8 @@ def collect(records):
                 writer.writerow([label,i,*np.ascontiguousarray(row).view(float)])
 
 
-def load(label):
-    with (ROOT/'large_pec.csv').open(encoding='ascii') as f:
+def load(label,filename='large_pec.csv'):
+    with (ROOT/filename).open(encoding='ascii') as f:
         data = np.array([r[1:] for r in csv.reader(f) if r[0]==label],float)
     np.testing.assert_array_equal(data[:,0],np.arange(360))
     return np.ascontiguousarray(data[:,1:]).view(complex)
