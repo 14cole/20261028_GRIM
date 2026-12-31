@@ -2,23 +2,9 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-274",
+        "version": "UPD-274+UPD-274/remedies.diff",
         "part": "tests",
-        "only": "1/3"
-      },
-      {
-        "version": "UPD-274",
-        "part": "tests",
-        "only": "2/3"
-      },
-      {
-        "version": "UPD-274",
-        "part": "tests",
-        "only": "3/3"
-      },
-      {
-        "version": "UPD-274",
-        "part": "probes"
+        "only": "test_po_full_wave,test_po_solver"
       }
     ]
   },
@@ -26,12 +12,16 @@
     "version": []
   },
   "random": {
-    "version": [
-      "UPD-274"
-    ],
-    "seed": [
-      6744
-    ]
+    "version": []
   },
-  "scripts": []
+  "scripts": [
+    {
+      "version": "UPD-274",
+      "script": "UPD-274/on_windows.py"
+    },
+    {
+      "version": "UPD-274+UPD-274/remedies.diff",
+      "script": "UPD-274/on_windows.py"
+    }
+  ]
 }
