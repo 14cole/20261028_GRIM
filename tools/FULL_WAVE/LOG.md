@@ -1002,3 +1002,18 @@ versus 4.81 s repeated excitation. Both 3 GHz results trigger the same
 interior warning (0.205). This is a speed test against the same mesh.
 Next score the axial profile with the ordinary leaf size then investigate
 the small number of interpolation acceptances and frequency reuse.
+
+## Whole axial solves
+
+Reproduce results/ax_trials.jsonl with python -m checks.rocket_suite
+run ax --options '{"quality":"survey","algorithm":"axial"}' --ghz 1.5 3 4,
+then python -m checks.rocket_suite score results/ax_trials.jsonl for
+results/ax_agreement.jsonl. Against the common finer control, EPYC 9V74
+Linux four threads, with a short development test at 4 GHz. At 1.5,
+3 and 4 GHz elapsed 5.64, 42.85 and 92.79 s, peak 264, 876 and 1477 MiB.
+Worst above-cutoff differences 3.888, 3.738 and 2.171 dB. Weak worst
+4.882, 15.401 and 5.978 dB. All seven 3 GHz interpolation groups
+passed, reducing 81.34 million matrix evaluations to 59.52 million.
+At this size that does not pay back the overhead relative to dense.
+Keep the shortcut optional. Next compare dense and symmetric two-current
+surveys and check whether frequency interpolation reduces work safely.
