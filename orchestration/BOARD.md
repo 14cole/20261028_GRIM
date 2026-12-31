@@ -45,7 +45,9 @@ Last updated 2026-12-31 01:40 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-271 | **PO Solver** · PO Solver: "Solve the round body with GHOST" finds the body beside a large wing or uneven fins | [`bc03249e`](https://github.com/14cole/20261028_GRIM/commit/bc03249e46c71fc06d35ea621c20695a227a7fae) | In review | Checks on Windows and Linux |
 
 ## Skeptical review of `main`
 

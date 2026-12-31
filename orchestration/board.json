@@ -4023,6 +4023,18 @@
       ],
       "merge": "32429c8b68443351cfbc8063fb934c0332da8e79",
       "merged_on": "2026-12-31"
+    },
+    {
+      "id": "UPD-271",
+      "area": "PO Solver",
+      "session": "PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z",
+      "title": "PO Solver: \"Solve the round body with GHOST\" finds the body beside a large wing or uneven fins",
+      "branch": "claude/dazzling-clarke-601v96",
+      "sha": "bc03249e46c71fc06d35ea621c20695a227a7fae",
+      "state": "In review",
+      "next": "Checks on Windows and Linux",
+      "comment": 8240890742,
+      "base": "31a7bc503b122c602bc2fd5b122cb29c462b4f31"
     }
   ],
   "waiting": [],
@@ -4653,7 +4665,8 @@
     8239708663,
     8239723764,
     8239726278,
-    8239754132
+    8239754132,
+    8240890742
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",
