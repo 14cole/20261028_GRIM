@@ -22,7 +22,16 @@ struct Q {
 struct Tri {
   V v[3], n, mid, out[3], u[3];
   double area, h = 0, l[3];
-  std::vector<Q> rule[3];
+  std::vector<Q> rule[5];
+  // Split the triangle into four similar triangles, keeping the same RWG.
+  void subdivide() {
+    for (int i = 1; i <= 2; i++)
+      for (Q a : rule[i]) {
+        for (V b : v)
+          rule[i + 2].push_back({(a.x + b) * .5, a.w * .25});
+        rule[i + 2].push_back({(mid * 3 - a.x) * .5, a.w * .25});
+      }
+  }
   void add(int p, double a, double b, double w, int count = 3) {
     for (int i = 0; i < count; i++) {
       V x = v[i] * a + v[(i + 1) % 3] * b + v[(i + 2) % 3] * (1 - a - b);
@@ -83,6 +92,9 @@ void fill_matrix(int nt, V *points, int *idx, double *scale, int ne, int acc,
   std::vector<Tri> ts(nt);
   for (int i = 0; i < nt; i++)
     ts[i].init(points + 3 * i);
+  if (acc == 3)
+    for (auto &t : ts)
+      t.subdivide();
 // Each thread owns a set of testing edges. Duplicate work only on partition
 // boundaries.
 #pragma omp parallel for schedule(dynamic)
@@ -96,14 +108,14 @@ void fill_matrix(int nt, V *points, int *idx, double *scale, int ne, int acc,
         const Tri &b = ts[j];
         double d = (a.mid - b.mid).len() / std::max(a.h, b.h);
         bool near = d < 1.85;
-        int p = near ? 2 : (d < 3 ? 1 : acc);
+        int p = near ? (acc == 3 ? 4 : 2) : (d < 3 || acc == 3 ? 1 : acc);
         C e[9] = {}, c[9] = {}, f[9] = {};
         for (Q q : a.rule[p]) {
           double ir = 0, ii = 0;
           V gr = {}, gi = {}, mr = {}, mi = {};
           if (near)
             b.stat(q.x, ir, gr, mr);
-          for (Q s : b.rule[near ? 1 : p]) {
+          for (Q s : b.rule[near ? (acc == 3 ? 3 : 1) : p]) {
             V r = q.x - s.x;
             double h = r.len(), t = k * h, co = cos(t), si = sin(t);
             double u = (co - near) * s.w / h, v = si * s.w / h;
