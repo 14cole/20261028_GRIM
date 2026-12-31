@@ -2,6 +2,8 @@
 
 | ID | Update | Merged as | Date |
 |---|---|---|---|
+| UPD-269 | **PO Solver** · PO Solver: a boat tail or nose cone a little wider than the tube it goes into is found | [`31a7bc50`](https://github.com/14cole/20261028_GRIM/commit/31a7bc503b122c602bc2fd5b122cb29c462b4f31) | 2026-12-31 |
+| UPD-268 | **PO Solver** · PO Solver: "Solve the round body with GHOST" finds the body in fine meshes with large fins | [`ee6ac1bd`](https://github.com/14cole/20261028_GRIM/commit/ee6ac1bd41473016478d3419b3c31ce0286871c5) | 2026-12-31 |
 | UPD-267 | **PO Solver** · PO Solver: a small part beside a long edge no longer weakens the whole edge | [`cdbdda24`](https://github.com/14cole/20261028_GRIM/commit/cdbdda2485340150dc3ab24efd6cb6dac4f26041) | 2026-12-30 |
 | UPD-266 | **PO Solver** · PO Solver: "Solve the round body with GHOST" takes solids that go into each other | [`31d744ff`](https://github.com/14cole/20261028_GRIM/commit/31d744ff4790adf5d1597a6da430438ea31ed626) | 2026-12-30 |
 | UPD-265 | **PO Solver** · PO Solver: the corner between solids that go into each other, or meet on a slant, counts whole | [`fa0b7e5e`](https://github.com/14cole/20261028_GRIM/commit/fa0b7e5eb95c8ead39e294437cb10d47e0c49ca3) | 2026-12-30 |
