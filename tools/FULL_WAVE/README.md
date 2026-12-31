@@ -110,7 +110,10 @@ scratch paths.
   (`.exo`, `.e`, `.g`, `.gen`) can have named blocks. Use
   `read_surface_blocks` to inspect names. Classic NetCDF Exodus uses
   SciPy for CDF-1 and CDF-2. The built-in CDF-5 reader supports fixed
-  geometry with 64-bit connectivity. HDF5 NetCDF4 currently needs h5py.
+  geometry with 64-bit connectivity. A read-only netCDF-4 reader handles
+  local primitive HDF5 datasets, including common shuffled and deflated
+  connectivity chunks. Unusual layouts may require optional h5py or a
+  classic Exodus export. External mesh storage is refused.
 * `*` provides a fallback. The default is a closed PEC in air. Explicitly
   declare open panels as sheets. The side toward the outward normal
   of a simple closed body is `plus`. Its interior is `minus`. Use one

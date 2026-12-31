@@ -971,3 +971,19 @@ was narrowly met for this coarse survey only. Test current axial and
 cached paths, then compare the same and finer meshes at 10 GHz. First
 measure the speed and errors of the modified code on smaller metal and
 loaded problems before committing to another long sweep.
+
+## Standalone netCDF-4 Exodus path
+
+Added a read-only subset of the HDF5 file format. It checks metadata
+checksums, follows local compact and dense group links, reads fixed
+primitive arrays and rebuilds common deflated, shuffled chunked meshes.
+Unsupported layouts fall back to h5py only if it is present. Metadata
+damage and external storage are refused. No HDF5 binary is bundled.
+The checksum is a Python implementation of the public-domain Jenkins
+lookup3 algorithm required by the HDF5 format. Run python -m unittest
+checks.test_files. All six tests passed without h5py, including the
+five Exodus encodings, damaged-header refusal and GRIM interoperability.
+The optional writer test python -m checks.exodus_examples --stress
+repeats the comparison on up to 210 compressed block arrays. Those
+counts all passed in the pilot. Next inspect the cache and axial timing
+pairs, then compare the loaded surface models and meridian controls.

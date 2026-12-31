@@ -1,4 +1,5 @@
-# From GRIM_Backend/geometry/exodus.py at 6312c43428a4ee664236a4b226a226a34e881754.
+# Adapted from GRIM_Backend/geometry/exodus.py at 6312c43428a4ee664236a4b226a226a34e881754.
+# Local changes include CDF-5, native Python netCDF-4 and external storage checks.
 """The surface of an Exodus II mesh, as Cubit exports it, and its blocks.
 
 Names and side tables follow the Exodus library (``exodusII_int.h``,
@@ -6,9 +7,6 @@ Names and side tables follow the Exodus library (``exodusII_int.h``,
 are listed with their normals outward: corners first, then the nodes between them,
 then the one in the middle.
 """
-
-from pathlib import Path
-import sys
 
 import numpy as np
 
@@ -60,20 +58,28 @@ def _netcdf3(path):
 
 def _netcdf4(path):
     """The same of a netCDF-4 file, which is an HDF5 file."""
+    from . import h5mesh
+    try:
+        return h5mesh.read(path,_wanted)
+    except h5mesh.Unsupported as exc:
+        reason = str(exc)
     try:
         import h5py
     except ImportError:
-        python = Path(sys.executable).with_name(Path(sys.executable).name.replace("pythonw", "python"))
         raise ValueError(
-            f"{path}: this Exodus file is stored in the HDF5 form, which needs the Python package "
-            "h5py. Either give Cubit the commands \"set exodus netcdf4 off\" and \"set exodus 64bit "
-            f"off\" and export the mesh again, or install the package with \"{python}\" -m pip install h5py, then start GRIM "
-            "again.") from None
+            f"{path}: {reason}. Export classic netCDF Exodus or use optional h5py for this layout.") from None
 
     arrays, kinds = {}, {}
     with h5py.File(path, "r") as stream:
-        for name, variable in stream.items():
-            if _wanted(name) and isinstance(variable, h5py.Dataset):
+        for name in stream:
+            if not _wanted(name):
+                continue
+            if not isinstance(stream.get(name,getlink=True),h5py.HardLink):
+                raise ValueError("Only local hard links are allowed in Exodus geometry")
+            variable = stream[name]
+            if isinstance(variable,h5py.Dataset):
+                if variable.is_virtual or variable.external:
+                    raise ValueError("External storage is not allowed for Exodus data")
                 arrays[name] = np.array(variable[()])
                 kinds[name] = variable.attrs.get("elem_type", b"")
     return arrays, kinds

@@ -81,6 +81,30 @@ class Files(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'netCDF'):
             read_surface_blocks(broken)
 
+    def test_exodus_hdf5(self):
+        from fullwave.h5mesh import read
+        from fullwave.exodus import _wanted
+        folder = Path(__file__).parent/'data'
+        example = read_surface_blocks(folder/'cdf1.exo')
+        for name in ['nc4','nc4classic']:
+            source = folder/(name+'.exo')
+            a,k = read(source,_wanted)
+            self.assertEqual(k['connect2'],b'TRISHELL3')
+            np.testing.assert_array_equal(a['connect2'],[[1,2,4],[1,4,3],[2,3,4]])
+            t,b,n = read_surface_blocks(source)
+            np.testing.assert_array_equal(t,example[0])
+            np.testing.assert_array_equal(b,example[1])
+            self.assertEqual(n,example[2])
+            damaged = self.folder/'damaged.exo'
+            block = bytearray(source.read_bytes())
+            block[24] ^= 1
+            damaged.write_bytes(block)
+            with self.assertRaisesRegex(ValueError,'checksum'):
+                read_surface_blocks(damaged)
+            damaged.write_bytes(block[:18])
+            with self.assertRaisesRegex(ValueError,'incomplete'):
+                read_surface_blocks(damaged)
+
     @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), "GRIM checkout required for interoperability")
     def test_grim(self):
         sys.path[:0] = [str(ROOT), str(ROOT/'tools/GHOST')]

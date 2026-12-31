@@ -1,5 +1,6 @@
 """Generate small independent Exodus file fixtures. Test writers only."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
@@ -31,6 +32,30 @@ def create(path,fmt):
         f.createVariable('time_whole','f8',('time_step',))[:] = [0.,.2]
 
 
+def stress():
+    """Exercise compact and dense links, multi-level chunk indexing and groups."""
+    from netCDF4 import Dataset
+    from fullwave.h5mesh import read
+    from fullwave.exodus import _wanted
+    with TemporaryDirectory() as folder:
+        for count in [1,10,50,210]:
+            out = Path(folder)/f'blocks{count}.exo'
+            with Dataset(out,'w',format='NETCDF4') as f:
+                f.createDimension('vertices',101)
+                f.createDimension('dim',3)
+                for i in range(count):
+                    v = f.createVariable(f'connect{i+1}','i8',('vertices','dim'),compression='zlib',
+                                         chunksizes=(1,3))
+                    v.elem_type = 'TRISHELL3'
+                    v[:] = np.arange(303).reshape(-1,3)+i
+            arrays,kinds = read(out,_wanted)
+            for i in range(count):
+                key = f'connect{i+1}'
+                np.testing.assert_array_equal(arrays[key],np.arange(303).reshape(-1,3)+i)
+                assert kinds[key]==b'TRISHELL3'
+            print(f"Checked {count} block arrays")
+
+
 def run():
     out = Path('checks/data')
     out.mkdir(exist_ok=True)
@@ -40,4 +65,10 @@ def run():
 
 
 if __name__=='__main__':
-    run()
+    import argparse
+    p = argparse.ArgumentParser()
+    p.add_argument('--stress',action='store_true')
+    if p.parse_args().stress:
+        stress()
+    else:
+        run()
