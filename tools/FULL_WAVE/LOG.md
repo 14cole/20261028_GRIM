@@ -834,3 +834,14 @@ Linux EPYC 9V74 during the disk run. Lossless optical theorem mismatch
 0.086% or smaller. With loss, absorption fractions 11.70% and 5.12%.
 Added the two shapes to checks.long. Next evaluate the coated survey
 and improve large-factor memory limits.
+
+## Two coated rocket inputs
+
+Windows 52984564311 passed. For results/initial_coated_plans.jsonl, run
+python -m checks.coated_suite KIND survey --ghz 1.5 --threads 1 --plan
+with KIND loaded and layer. EPYC 9V74 Linux during the metal run. At
+1.5 GHz, the uniform 100+15j ohm model gave 13,272 currents. The
+physical 0.002 m layer was refused at the sharp fin bevels. A layer
+extended to the intersection of offset planes can change the tip
+position by many layer thicknesses. Check whether such a construction
+is geometrically valid and require an explicit choice before using it.
