@@ -125,11 +125,14 @@ def replicate(piece, symmetry, tol):
     return index(np.concatenate(copies)+symmetry.center, np.tile(piece.block, len(copies)), weld=tol)
 
 
-def symmetric_mesh(original, symmetry, h, **kwargs):
+def symmetric_mesh(original, symmetry, h, *,clearance=None,**kwargs):
     if symmetry.order==1:
-        return remesh(original, h, **kwargs)
+        return remesh(original,h,refinement=None if clearance is None else clearance.sizes_at,
+                      pinned=None if clearance is None else clearance.pins,**kwargs)
     part = sector(original, symmetry)
-    refined = remesh(part, h, **kwargs)
+    sizing = None if clearance is None else lambda p: clearance.sizes_at(p+symmetry.center)
+    pinned = None if clearance is None else clearance.pins-symmetry.center
+    refined = remesh(part,h,refinement=sizing,pinned=pinned,**kwargs)
     m = replicate(refined, symmetry, original.size*5.e-10)
     m.notes = original.notes+[
         f"Meshed one of {symmetry.order} sectors. Maximum sampled symmetry mismatch {symmetry.error:.3g} m"]

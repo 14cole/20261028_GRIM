@@ -124,6 +124,57 @@ API int fw_project(int n,const vec *t,int count,const vec *x,const vec *normal,v
     return 0;
 }
 
+/* A normal projection onto the facing side of an air gap. The ordinary
+   closest-point query returns the vertex itself. Bound the search by
+   the requested mesh spacing and reject the back side of a thin solid. */
+static void facing(const Tree *tree,int i,vec x,vec axis,Hit *hit){
+    const Node *node=&tree->node[i];
+    if(node->count){
+        for(int k=node->start;k<node->start+node->count;++k){
+            int j=tree->order[k];
+            const vec *t=tree->t+3*j;
+            vec normal=cross(sub(t[1],t[0]),sub(t[2],t[0]));
+            double angle=dot(axis,normal),area2=sq(normal);
+            if(angle>=0. || angle*angle<.25*area2)continue;
+            vec q=closest(t,x),line=sub(q,x);
+            double d=sq(line);
+            if(!(d>0.) || d>hit->d)continue;
+            double a=dot(axis,line),b=dot(normal,line);
+            if(a<=0. || a*a<.25*d || b>=0. || b*b<.25*d*area2)continue;
+            if(d<hit->d || j<hit->index)*hit=(Hit){q,d,j};
+        }
+        return;
+    }
+    int a=node->left,b=node->right;
+    double da=bound(&tree->node[a],x),db=bound(&tree->node[b],x);
+    if(da<db){
+        if(da<=hit->d)facing(tree,a,x,axis,hit);
+        if(db<=hit->d)facing(tree,b,x,axis,hit);
+    }else{
+        if(db<=hit->d)facing(tree,b,x,axis,hit);
+        if(da<=hit->d)facing(tree,a,x,axis,hit);
+    }
+}
+
+API int fw_clearance(int n,const vec *t,int count,const vec *x,const vec *normal,
+                     double limit,vec *q,int *indices,const volatile int *stop){
+    if(n<1 || n>100000000 || count<0 || !(limit>0.))return -1;
+    Tree tree={t,malloc(n*sizeof(int)),malloc(2*(size_t)n*sizeof(Node)),0};
+    if(!tree.order || !tree.node){free(tree.order);free(tree.node);return -1;}
+    for(int i=0;i<n;++i)tree.order[i]=i;
+    build(&tree,0,n,0);
+    int status=0;
+    for(int i=0;i<count;++i){
+        if((i&255)==0 && *stop){status=1;break;}
+        Hit hit={{0,0,0},limit*limit,-1};
+        facing(&tree,0,x[i],normal[i],&hit);
+        q[i]=hit.q;
+        indices[i]=hit.index;
+    }
+    free(tree.order);free(tree.node);
+    return status;
+}
+
 /* Greedy packing of independent closed vertex stars, short edges first. */
 API int fw_independent(int n, int count, const int *pairs,
                        const int *offset, const int *neighbor, int *out){

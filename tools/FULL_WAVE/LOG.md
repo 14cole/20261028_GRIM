@@ -1141,3 +1141,23 @@ python -m checks.gaps KIND MM --prepare --degree D for each of pec, mixed,
 bulk and opaque. At 0.25 mm use 96 and at 2 and 12 mm use 48.
 Worst reference change for higher degree was 0.0138 dB. Next test
 geometry protection on these cases. The first 0.25 mm mesh was refused.
+
+## Local clearance refinement
+
+The coarse surface fit closed the 0.25 mm gap on an irregular icosphere
+pair. Search for opposing faces, protect minimum-clearance vertices,
+grade the local edge length using a chord-sag estimate and cap the fit.
+Record the measured result. python -m unittest checks.test_proximity
+checks.test_remesh passed all eight checks. Verified both binaries with
+python native/build.py after installing the new clearance tree. Previous
+Windows run 52990897486 passed.
+For results/gap_pin.jsonl set OPENBLAS_NUM_THREADS and OMP_NUM_THREADS to
+one, then python -m checks.gap_grades S for S of .06, .0225 and .01.
+On EPYC 9V74 Linux one thread overlapping the four-thread ring tests,
+the minimum stayed at 0.250 mm. Worst of 400 polarizations versus
+degree 96 was 0.7060, 0.6323 and 0.5928 dB respectively. No weak
+samples. Times 16.07, 18.05 and 38.78 s, peak 349, 386 and 453 MiB.
+Keep the middle setting for standard and the smallest for fine.
+The input is faceted even before remeshing. No claim of convergence
+to a mathematical sphere. Next repeat on the mixed and loaded pairs
+and verify convergence with dense and ring controls.

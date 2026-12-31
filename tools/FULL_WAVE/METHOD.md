@@ -89,6 +89,20 @@ reduce jumps across thin sections. A large angle deficit protects a cone
 tip and reduces target spacing nearby. Projection and the symmetry check
 are sampled numerical safeguards. They do not establish a Hausdorff bound.
 
+For a closed air-facing skin on an unstructured mesh, query a bounding
+box tree for nearby triangles whose normals oppose a vertex normal.
+Use the projected line and both normals to reject the back face of a
+thin solid. Estimate curvature K from the maximum of 2|n·d|/|d|² over
+incident chords d. For clearance g, bound the local chord sag Kh²/8
+relative to g. Grade outward from both endpoints, pin strict local
+clearance minima that occur at CAD vertices and limit the fit displacement
+nearby. The nominal sag target is 2.25% of g, or 1% in fine mode.
+Compare the resulting surfaces along the original sample lines.
+A closed sample or intersection fails the run. A change over one quarter
+of a sampled clearance triggers a warning. This check can miss an edge
+pair without a nearby vertex. It ignores interior material contacts and
+has no effect on the separate profile-preserving ring mesher.
+
 ## Reproducing the comparison
 
 From this folder in the pinned checkout, set OPENBLAS_NUM_THREADS,

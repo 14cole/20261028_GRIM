@@ -32,6 +32,8 @@ def library():
     lib.fw_reduce.restype = I
     lib.fw_project.argtypes = [I, P, I, P, P, P, P]
     lib.fw_project.restype = I
+    lib.fw_clearance.argtypes = [I, P, I, P, P, D, P, P, P]
+    lib.fw_clearance.restype = I
     lib.fw_independent.argtypes = [I, I, P, P, P, P]
     lib.fw_independent.restype = I
     return lib

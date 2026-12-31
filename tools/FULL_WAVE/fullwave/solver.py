@@ -50,6 +50,7 @@ class Options:
     rank_tolerance: float = 1.e-5
     leaf_size: int = 1280
     fit: bool = True
+    gap_refine: bool = True
     interior_points: int = 20
     chief_points: int = 0
     miter_limit: float = 5.
@@ -72,6 +73,8 @@ class Options:
             raise ValueError("A scratch cap in GB requires a compressed algorithm and scratch_dir")
         if self.cache_waves is not None and type(self.cache_waves) is not bool:
             raise ValueError("cache_waves must be true, false or null")
+        if type(self.gap_refine) is not bool:
+            raise ValueError("gap_refine must be true or false")
         if self.near_tolerance is not None and not 1.e-8<=self.near_tolerance<=1.e-2:
             raise ValueError("Choose a near-pair tolerance between 1e-8 and 1e-2")
         if self.frequency_tolerance is not None:
@@ -294,6 +297,15 @@ def cost(size, rows, sizes, looks, threads, high):
     return memory, seconds*4/min(threads, 4)
 
 
+def _exterior_sign(scene,mesh):
+    if scene.kind=='region':
+        return np.array([regions.incidence_sign(pair,'air') for pair in
+                         regions.sides(scene.boundaries)])[mesh.block]
+    if scene.kind=='sheet':
+        return np.array([int('sheet' not in s) for s in scene.boundaries])[mesh.block]
+    return np.ones(len(mesh.faces),np.int8)
+
+
 def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
@@ -322,19 +334,25 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     if guess>450000:
         raise ValueError(f"About {guess:,} currents would exceed the surface mesh limit. Check units and frequency")
     sym = scene.symmetry
-    key = h,grading,options.fit,cyclic
+    key = h,grading,options.fit,cyclic,options.gap_refine,options.quality
     reused = mesh_cache is not None and key in mesh_cache
+    clearance = None
     if progress:
         action = "Reusing mesh for" if reused else "Meshing"
         progress(f"{ghz:g} GHz, targeting {h:g} m edges. {action} about {guess:,} currents.")
     if reused:
-        original,dev = mesh_cache[key]
+        original,dev,clearance = mesh_cache[key]
         # Regional orientation can reverse faces in place. Diagnostics
         # also append notes specific to the operator at this frequency.
         m = replace(original,faces=original.faces.copy() if region else original.faces,
                     notes=original.notes.copy())
     else:
-        kwargs = dict(grading=grading, cancel=cancel, max_faces=max(50000, 600000//sym.order))
+        if not cyclic and options.gap_refine:
+            from .proximity import discover
+            clearance = discover(scene.mesh,_exterior_sign(scene,scene.mesh),h,cancel,
+                                 sag=.01 if options.quality=='fine' else .0225)
+        kwargs = dict(grading=grading,cancel=cancel,max_faces=max(50000,600000//sym.order),
+                      clearance=clearance)
         if cyclic:
             from .cyclic import ring_mesh
             m = ring_mesh(scene.profile,h,grading,cancel,local=True,kind=scene.kind)
@@ -343,7 +361,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         else:
             m = symmetric_mesh(scene.mesh, sym, h, **kwargs)
             if options.fit:
-                m = fit_surface(m, scene.mesh, sym, h, cancel)
+                m = fit_surface(m,scene.mesh,sym,h,cancel,clearance)
             orient(m, allow_open=scene.kind=='sheet', junctions=scene.kind=='sheet')
         if len(contacts(m, cancel)):
             raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
@@ -363,7 +381,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         if mesh_cache is not None:
             mesh_cache.clear()
             mesh_cache[key] = replace(m,faces=m.faces.copy() if region else m.faces,
-                                      notes=m.notes.copy()),dev
+                                      notes=m.notes.copy()),dev,clearance
     def system(sym):
         if region:
             return regions.transmission_system(m, sym, k, regions.sides(scene.boundaries),
@@ -478,13 +496,13 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         mem = hierarchy['estimate']
         algorithm = 'hierarchical' if options.algorithm=='auto' else options.algorithm
         seconds = (1.+seconds/(1.+(max(sizes)/12500)**.9)+1.3e-7*sum(v*v for v in sizes))
-    if region:
-        sign = np.array([regions.incidence_sign(pair,'air') for pair in
-                         regions.sides(scene.boundaries)])[m.block]
-    elif scene.kind=='sheet':
-        sign = np.array([int('sheet' not in s) for s in scene.boundaries])[m.block]
-    else:
-        sign = np.ones(len(m.faces),np.int8)
+    sign = _exterior_sign(scene,m)
+    gap = None
+    if clearance is not None:
+        t = m.triangles
+        gap = clearance.inspect(np.concatenate([t[sign>0],t[sign<0,::-1]]))
+        if gap['maximum_fractional_change']>.25:
+            alerts.append("A sampled air gap changed by over 25%. Refine the surface resolution")
     count = options.interior_points+options.chief_points if np.any(sign) else 0
     if count:
         mem_probes = 3*count*16*(n*(3 if cyclic else 1)+max(sizes)+2*looks)
@@ -503,6 +521,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
+    if gap is not None:
+        info['clearance'] = gap
     return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts,modes,count,sign)
 
 

@@ -372,7 +372,7 @@ class UniformStack:
         self.blocks = indices[np.searchsorted(selected,self.blocks[keep])]
         self.depths = self.depths[keep]
 
-    def remesh(self,sym,h,*,grading,fit,cancel,max_faces):
+    def remesh(self,sym,h,*,grading,fit,cancel,max_faces,clearance=None):
         """Transport the CAD offset field on a single triangulated support.
 
         Independent faceting on either side can make chord errors larger
@@ -382,9 +382,10 @@ class UniformStack:
         from .native import project
         from .remesh import fit_surface
         from .symmetry import symmetric_mesh
-        m = symmetric_mesh(self.base,sym,h,grading=grading,cancel=cancel,max_faces=max_faces)
+        m = symmetric_mesh(self.base,sym,h,grading=grading,cancel=cancel,max_faces=max_faces,
+                           clearance=clearance)
         if fit:
-            m = fit_surface(m,self.base,sym,h,cancel)
+            m = fit_surface(m,self.base,sym,h,cancel,clearance)
         orient(m)
         check(cancel)
         x,i = project(self.base.triangles,m.points)
@@ -543,10 +544,11 @@ def _component_orbits(mesh,group,count,sym,cancel):
     return labels[group],n
 
 
-def mesh_regions(scene, h, *, grading, fit, cancel, max_faces):
+def mesh_regions(scene, h, *, grading, fit, cancel, max_faces,clearance=None):
     """Keep projections local to a connected skin in narrow multilayers."""
     if scene.coating is not None:
-        return scene.coating.remesh(scene.symmetry,h,grading=grading,fit=fit,cancel=cancel,max_faces=max_faces)
+        return scene.coating.remesh(scene.symmetry,h,grading=grading,fit=fit,cancel=cancel,
+                                    max_faces=max_faces,clearance=clearance)
     from scipy.sparse.csgraph import connected_components
     from .remesh import fit_surface
     from .symmetry import symmetric_mesh
@@ -564,9 +566,9 @@ def mesh_regions(scene, h, *, grading, fit, cancel, max_faces):
         take = group[f[:, 0]]==i
         local = index(original.triangles[take], original.block[take])
         sym = scene.symmetry
-        new = symmetric_mesh(local, sym, h, grading=grading, cancel=cancel, max_faces=max_faces)
+        new = symmetric_mesh(local,sym,h,grading=grading,cancel=cancel,max_faces=max_faces,clearance=clearance)
         if fit:
-            new = fit_surface(new, local, sym, h, cancel)
+            new = fit_surface(new,local,sym,h,cancel,clearance)
         submeshes.append(new)
     m = index(np.concatenate([v.triangles for v in submeshes]), np.concatenate([v.block for v in submeshes]))
     m.notes = original.notes.copy()

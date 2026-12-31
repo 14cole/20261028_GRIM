@@ -244,7 +244,7 @@ def target_sizes(p, h, boundary, ratio, anchors):
 
 
 def remesh(original, h, *, grading=.8, crease=24., corner=26., rounds=6,
-           max_faces=300000, cancel=None):
+           max_faces=300000, cancel=None,refinement=None,pinned=None):
     """Uniform target h (m) with optional linear grading near features."""
     if not (0<h<np.inf and .15<=grading<=1):
         raise ValueError("Specify positive target spacing and grading between 0.15 and 1")
@@ -258,11 +258,15 @@ def remesh(original, h, *, grading=.8, crease=24., corner=26., rounds=6,
     sharp = sums<np.deg2rad(300.)
     sharp[lines.ravel()] = False
     anchors = original.points[sharp]
+    protected = anchors if pinned is None else np.vstack([anchors,pinned])
     boundary = original.points[lines[:, [0, 1, 1]]]
+    def targets(p):
+        cap = target_sizes(p,h,boundary,grading,anchors)
+        return cap if refinement is None else np.minimum(cap,refinement(p))
     check(cancel)
     for cycle in range(rounds+24):
         check(cancel)
-        size = target_sizes(mesh.points, h, boundary, grading, anchors)
+        size = targets(mesh.points)
         mesh, lines, splits = _split(mesh, lines, size)
         if len(mesh.faces)>max_faces:
             raise ValueError(f"Meshing would exceed {max_faces} triangles. Check units and frequency")
@@ -272,21 +276,21 @@ def remesh(original, h, *, grading=.8, crease=24., corner=26., rounds=6,
                 continue
         for _ in range(8 if rounds>=5 else 3):
             check(cancel)
-            size = target_sizes(mesh.points, h, boundary, grading, anchors)
-            mesh, lines, removed = _collapse(mesh, lines, size, corner, anchors)
+            size = targets(mesh.points)
+            mesh, lines, removed = _collapse(mesh, lines, size, corner, protected)
             if not removed:
                 break
         for _ in range(3):
             if not _flip(mesh, lines):
                 break
-        _relax(mesh, lines, cad, boundary, corner, anchors)
+        _relax(mesh, lines, cad, boundary, corner, protected)
         rounds -= 1
         if rounds<=0:
             break
     return mesh
 
 
-def fit_surface(mesh, original, symmetry, h, cancel=None):
+def fit_surface(mesh, original, symmetry, h, cancel=None,clearance=None):
     """Reduce the mean signed chord error on curved patches.
 
     Fit a small displacement per vertex to the normal offsets at three
@@ -306,6 +310,12 @@ def fit_surface(mesh, original, symmetry, h, cancel=None):
             raise ValueError("Remeshing lost a symmetry plane")
         remaps.append((image, transform))
     initial = p.copy()
+    cap = .045*h
+    if clearance is not None:
+        bound = clearance.motion(p)
+        cap = np.minimum(cap,bound)
+        for image,_ in remaps:
+            cap = np.minimum(cap,bound[image])
     for _ in range(2):
         check(cancel)
         t = p[f]
@@ -326,7 +336,7 @@ def fit_surface(mesh, original, symmetry, h, cancel=None):
         for image, transform in remaps:
             total += shift[image] @ transform
         d = p-initial+total/len(op)
-        q = initial + d*np.minimum(1., .045*h/np.maximum(norm(d), 1.e-100))[:, None]
+        q = initial + d*np.minimum(1., cap/np.maximum(norm(d), 1.e-100))[:, None]
         if not _valid(p, f, q, .5).all():
             break
         p = q
