@@ -2686,3 +2686,10 @@ Linux changed both meshes at the first collapse. Using the Windows
 NumPy and SciPy versions on the original Linux CPU changed neither.
 Test stable indexing for equal edge priorities. Retain comparisons
 against both the original mesh and the independent finer control.
+
+## Trace the surface before changing production meshes
+
+Use `python -m checks.mesh_trace` and repeat with `--stable`. This
+records ordered topology and points rounded at 1e−10 m before and
+after each mesh edit. Run both on Windows as well. The original
+full-grid thresholds stay in place during the diagnosis.

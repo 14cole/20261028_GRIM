@@ -12,6 +12,19 @@ from .reference import fields
 
 class Long(unittest.TestCase):
     @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), 'Needs the GRIM checkout')
+    def test_mesh_order(self):
+        """Report edge-tie choices on different NumPy dispatch targets."""
+        import json
+        from .mesh_trace import trace
+        for medium in ('pec','loaded'):
+            raw = trace(medium)
+            stable = trace(medium,stable=True)
+            for row in (raw,stable):
+                self.assertGreater(row['dof'],0)
+                row['sequence'] = row['sequence'][:3]+row['sequence'][-1:]
+                print('FULL_WAVE trace '+json.dumps(row),flush=True)
+
+    @unittest.skipUnless((ROOT/'GRIM_Backend').is_dir(), 'Needs the GRIM checkout')
     def test_release_grids(self):
         """Run a full 360-look sweep in its own process on each platform."""
         import json
