@@ -1,8 +1,8 @@
 # What **Full wave** needs to keep 3 dB down to -40 dBsm
 
-2026-12-31, for [the owner's goal](README.md): on whole vehicles 84 to 100 in long each look within 3 dB down to -40 dBsm. This is the orchestrator's trial outside GRIM. Nothing of it is in `main`, and nothing gets built without the owner's yes.
+2026-12-31, for [the owner's goal](README.md): on whole vehicles 84 to 100 in long each look within 3 dB down to -40 dBsm. This is the orchestrator's trial outside GRIM. The owner said yes to the first step on 2026-12-31, so the PO Solver session builds it. Nothing of it is in `main` yet.
 
-**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. With coatings it is 98.1 → 99.7% (two of them, 1.5 GHz). The 66 bare looks that still miss are all weaker than -22 dBsm. At 3 GHz it takes 1.3 to 1.8 times the memory, and the highest frequency that fits a PC with 32 GB drops by 5 to 13%. A second step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It can wait until Codex's separate solver, which has this built in, has been reviewed.
+**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. With coatings it is 98.1 → 99.7% (two of them, 1.5 GHz). The 66 bare looks that still miss are all weaker than -22 dBsm. Edges that turn inward, as at the foot of a fin, need no cut. Without cuts there it takes 1.2 to 1.4 times the memory at 3 GHz, and the highest frequency that fits a PC with 32 GB drops by 4 to 10%. A second step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It can wait until Codex's separate solver, which has this built in, has been reviewed.
 
 ## Where the misses come from
 
@@ -20,11 +20,11 @@ The current on metal peaks along sharp edges and at pointed tips, and one row of
 
 ## First step: cut the triangles that touch an edge or a tip
 
-After **Full wave** has made its even triangles, each one that touches an edge of more than 22 degrees is cut in two along it, at a third of its height. At tips and corners, where the angles around a point fall short of a full turn by more than half a radian, the sides that leave the point are cut even where they are edges themselves. Sides shorter than 0.15 of the wanted one stay whole. The shape of the skin doesn't change.
+After **Full wave** has made its even triangles, each one that touches an edge of more than 22 degrees that turns outward is cut in two along it, at a third of its height. At tips and corners, where the angles around a point fall short of a full turn by more than half a radian, the sides that leave the point are cut even where they are edges themselves. Sides shorter than 0.15 of the wanted one stay whole. The shape of the skin doesn't change.
 
-[`finer_edges.diff`](finer_edges.diff) does this in GRIM's own code, 75 lines in `full_wave.py` and nothing new in the window. The rule that chooses the size of the triangles stays: at most 12,000 unknowns wanted, sides from 0.11 to 0.22 wavelengths.
+[`finer_edges.diff`](finer_edges.diff) does this in GRIM's own code, 78 lines in `full_wave.py` and nothing new in the window. GRIM's 20 tests of **Full wave** pass with it. The rule that chooses the size of the triangles stays: at most 12,000 unknowns wanted, sides from 0.11 to 0.22 wavelengths.
 
-The four finned vehicles through GRIM's own path, `main` → with the cut, looks above -40 dBsm:
+The four finned vehicles through GRIM's own path, `main` → with the cut, looks above -40 dBsm. In these runs the edges that turn inward were cut, too; without that the accuracy is the same for fewer unknowns, see [below](#edges-that-turn-inward-need-no-cut):
 
 | Vehicle | Frequency | Unknowns | Time of the run | Within 3 dB | Within 1 dB | Largest miss |
 |---|---|---|---|---|---|---|
@@ -72,16 +72,29 @@ Today 359 of the 11,539 looks above -40 dBsm miss by 3 dB or more, 113 of them b
 
 ![Level and difference over azimuth](edges_3GHz.png)
 
+### Edges that turn inward need no cut
+
+Where two faces meet at an angle that opens toward the air, as at the foot of a fin, the current has no peak. 29 to 48% of the sharp edges of the four vehicles are of this kind. All four together with and without the cut there, looks above -40 dBsm:
+
+| Frequency | Cut along | Unknowns, on average | Within 3 dB | Within 1 dB | Largest miss | Wrong |
+|---|---|---|---|---|---|---|
+| 1.5 GHz | all sharp edges | 11,704 | 99.67% | 97.5% | 7.4 dB | -43 dBsm |
+| | outward ones only | 10,723 | 99.72% | 97.6% | 7.3 dB | -43 dBsm |
+| 3 GHz | all sharp edges (GRIM's own runs above) | 24,105 | 99.24% | 94.1% | 10.4 dB | -43 dBsm |
+| | outward ones only | 22,458 | 99.32% | 94.8% | 12.0 dB | -44 dBsm |
+
+So the diff cuts outward edges only. The unknowns drop by 3 to 15% from vehicle to vehicle. For the size that the tab tells, 20 triangles per side along an outward edge fit the four vehicles and the example rocket within 0.91 to 1.16 times the real number (`main` has 10).
+
 ### What it costs
 
-The cut adds unknowns along the edges. Below about 2 GHz the tab's rule makes up for most of them with slightly longer sides: at 1.5 GHz the runs above took 30 to 55 s and at most about 2 GB. Above, where the sides are at their longest already, the four vehicles needed 1.3 to 1.8 times the memory and 1.4 to 2.3 times the time at 3 GHz. This is what the tab would tell, on `main` → with the cut:
+The cut adds unknowns along the edges. Below about 2 GHz the tab's rule makes up for most of them with slightly longer sides: at 1.5 GHz the runs above took 30 to 55 s and at most about 2 GB. Above, where the sides are at their longest already, the runs at 3 GHz needed 1.3 to 1.8 times the memory and 1.4 to 2.3 times the time with every sharp edge cut. With outward edges only it is 1.2 to 1.4 times the memory. This is what the tab would tell then, on `main` → with the cut:
 
 | Vehicle | Memory at 3 GHz | at 5 GHz | Highest frequency with 26 GB free, bare | coated all over |
 |---|---|---|---|---|
-| Finned rocket | 2.3 → 3.0 GB | 12.1 → 14.8 GB | 6.2 → 5.9 GHz | 4.2 → 3.9 GHz |
-| Four canards | 2.7 → 4.1 GB | 13.6 → 18.8 GB | 6.0 → 5.5 GHz | 4.1 → 3.6 GHz |
-| Straight wings and a tail | 4.6 → 6.7 GB | 25.9 → 34.3 GB | 5.0 → 4.6 GHz | 3.4 → 3.0 GHz |
-| Mid wings and tail fins | 5.1 → 7.7 GB | 28.4 → 38.8 GB | 4.9 → 4.4 GHz | 3.3 → 2.9 GHz |
+| Finned rocket | 2.3 → 2.8 GB | 12.1 → 14.2 GB | 6.2 → 6.0 GHz | 4.2 → 4.0 GHz |
+| Four canards | 2.7 → 3.7 GB | 13.6 → 17.5 GB | 6.0 → 5.6 GHz | 4.1 → 3.7 GHz |
+| Straight wings and a tail | 4.6 → 6.2 GB | 25.9 → 32.2 GB | 5.0 → 4.7 GHz | 3.4 → 3.1 GHz |
+| Mid wings and tail fins | 5.1 → 7.1 GB | 28.4 → 36.3 GB | 4.9 → 4.5 GHz | 3.3 → 3.0 GHz |
 
 A PC with 32 GB has about 26 GB free.
 
@@ -108,7 +121,7 @@ Two of the vehicles at 1.5 GHz with a thin dielectric coating (1.4 + 65j ohm), t
 | Straight wings and a tail | all over | 20,008 → 24,144 | 97.0 → 99.7% | 80.6 → 96.4% | 11.6 → 6.5 dB | -31 → -39 dBsm |
 | **All four runs** | | | **98.1 → 99.7%** | 85.8 → 97.2% | 15.7 → 6.8 dB | -33 → -40 dBsm |
 
-These runs and their references (0.13 wavelengths, two cuts, the electric equation alone on bare skin) used the mirror planes below, too. The coated references have no separate solution at this level behind them: Codex's coated triangle solver gives levels at 1 GHz only, on triangles too coarse to show the gain.
+These runs and their references (0.13 wavelengths, two cuts, the electric equation alone on bare skin) used the mirror planes below, too. The next coarser triangles, 0.16 wavelengths with two cuts, have 5,789 of the 5,790 looks within 3 dB of these references and 99.4% within 1 dB, and are -47 dBsm from them. A separate solution at this level doesn't exist: Codex's coated triangle solver gives levels at 1 GHz only, on triangles too coarse to show the gain.
 
 ## Second step: mirror planes
 
@@ -130,7 +143,7 @@ It has its limits. Both sides must have the same coatings, too. A vehicle withou
 
 ## Exact round bodies through GRIM's own path
 
-Against GHOST, today → with the cut. All looks count here, deep nulls too, at 3 to 6 frequencies from 0.5 to 5 GHz, VV and HH:
+Against GHOST, today → with the cut along every sharp edge. All looks count here, deep nulls too, at 3 to 6 frequencies from 0.5 to 5 GHz, VV and HH:
 
 | Body, bare metal | Unknowns at most | Within 1 dB | Within 3 dB | Largest miss |
 |---|---|---|---|---|
@@ -143,6 +156,11 @@ Against GHOST, today → with the cut. All looks count here, deep nulls too, at 
 | Disk, 2 mm thick | 6,696 → 5,616 | 99.5 → 100% | 100 → 100% | 2.5 → 1.2 dB |
 | Deep round duct, 0.16 m wide, 0.45 m deep | 9,828 → 10,683 | 99.4 → 99.9% | 99.99 → 100% | 3.5 → 1.6 dB |
 | Can with a groove 3 mm wide and 20 mm deep | 7,326 → 8,187 | 96.7 → 97.7% | 99.7 → 99.6% | 10.1 → 10.1 dB |
+| Can with 12 ribs, 3 mm wide, 2 mm high | 8,391 → 20,001 | 97.9 → 99.5% | 99.7 → 100% | 7.5 → 2.9 dB |
+| Can with a step of 2 mm around it | 8,415 → 7,554 | 99.5 → 99.9% | 100 → 100% | 2.9 → 1.2 dB |
+| Disk, 6 mm thick, its rim rounded in 3 steps | 4,806 → 5,178 | 99.8 → 99.8% | 100 → 100% | 2.2 → 1.8 dB |
+| The same, rounded in 12 steps | 9,144 → 14,688 | 99.8 → 99.9% | 100 → 100% | 2.1 → 1.9 dB |
+| Tube, 20 mm wide, 1.2 m long | 6,549 → 10,974 | 99.2 → 99.8% | 99.9 → 100% | 5.0 → 2.9 dB |
 
 The groove stays as it was, so what is wrong there doesn't come from the triangles beside its edges.
 
@@ -169,7 +187,7 @@ With the cut 66 of the 11,539 looks above -40 dBsm still miss by 3 dB or more, 2
 |---|---|
 | [`drawings`](drawings) | the four vehicles, triangles in meters, nose along +z |
 | [`references`](references) | their finer solutions: `F` in meters, 724 looks (elevations 0, 10, 20 and 30, each with 181 azimuths from the nose to the tail) by VV and HH; `N` unknowns |
-| [`finer_edges.diff`](finer_edges.diff) | the first step in GRIM's code, on `main` `b443c78af` |
+| [`finer_edges.diff`](finer_edges.diff) | the first step in GRIM's code, on `main` `b443c78af`, with the cut along outward edges only |
 | `mirrored.py CHECKOUT MESH.npy GHZ [name=value …]` | one vehicle, with cuts and mirror planes; CHECKOUT is `main` with the diff |
 | `apart.py [floor=-40] REFERENCE.npz CASE.npz …` | how far solutions lie from a reference |
 | `edges_plot.py REFERENCE.npz TODAY.npz WITH.npz LABEL ELEVATION OUT.png TITLE` | the picture |

@@ -1,14 +1,14 @@
 diff --git a/GRIM_Backend/po/calculation/full_wave.py b/GRIM_Backend/po/calculation/full_wave.py
-index 642350b9b..fd1284aa1 100644
+index 642350b9b..efd0996cb 100644
 --- a/GRIM_Backend/po/calculation/full_wave.py
 +++ b/GRIM_Backend/po/calculation/full_wave.py
 @@ -31,6 +31,10 @@ _SIDE, _FINE, _FEW, _LEAST = 0.22, 0.11, 12000, 2000
  # How far the triangles may leave the skin of the mesh, per side, and the turn that makes an edge.
  _ALLOW, _SHARP_DEG = 0.03, 22.0
  _ROUNDS = 6
-+# So often are the triangles that touch a sharp edge, a tip or a corner cut in two along it, at this part
-+# of their height from it: the currents have their peaks there. The least side that is cut, over the side
-+# of the triangles, and by how much the angles at a tip or a corner fall short of a full turn, at least.
++# So often are the triangles that touch an edge that turns outward, a tip or a corner cut in two along it, at
++# this part of their height from it: the currents have their peaks there. The least side that is cut, over the
++# side of the triangles, and by how much the angles at a tip or a corner fall short of a full turn, at least.
 +_CUTS, _AT, _SHORTEST, _TIP = 1, 0.33, 0.15, 0.5
  # The share of the magnetic field equation on bare metal. The electric one alone has false resonances
  # of the closed body, at single frequencies.
@@ -18,11 +18,11 @@ index 642350b9b..fd1284aa1 100644
  _LOOKS, _ROWS = 256, 48
  # Triangles for each square of a side on the skin, and for each side along a sharp edge, about.
 -_ON_SKIN, _AT_EDGES = 2.6, 10.0
-+_ON_SKIN, _AT_EDGES = 2.6, 23.0
++_ON_SKIN, _AT_EDGES = 2.6, 20.0
  # Seconds until the process has started and has its triangles, about.
  _START = 5.0
  # What the process needs besides the matrix and the looks.
-@@ -199,9 +203,78 @@ def even(skin, side, stop=None):
+@@ -199,9 +203,82 @@ def even(skin, side, stop=None):
      part, coat = np.divmod(number, int(skin.coat.max()) + 1)
      if _touches(found := Skin(points, faces, part, coat), 2.0 * _ALLOW * side):
          raise _joined_needed()
@@ -32,8 +32,8 @@ index 642350b9b..fd1284aa1 100644
  
  
 +def _finer_at_edges(skin, shortest):
-+    """The same skin with the triangles that touch a sharp edge, a tip or a corner cut along it. The shape
-+    stays as it is. Sides below ``shortest`` are not cut."""
++    """The same skin with the triangles that touch an edge that turns outward, a tip or a corner cut along
++    it. The shape stays as it is. Sides below ``shortest`` are not cut."""
 +    points, faces, corner = skin.points, skin.faces, skin.triangles
 +    way = np.roll(corner, -1, axis=1) - corner              # from each corner to the next one
 +    normal = np.cross(way[:, 0], way[:, 1])
@@ -46,10 +46,14 @@ index 642350b9b..fd1284aa1 100644
 +    _, first, number = np.unique(np.minimum(begin, end).astype(np.int64) * len(points) + np.maximum(begin, end),
 +                                 return_index=True, return_inverse=True)
 +    begin, end, number = begin[first], end[first], number.ravel()
-+    one, other = (np.argsort(number, kind="stable") // 3).reshape(-1, 2).T
++    order = np.argsort(number, kind="stable").reshape(-1, 2)
++    one, other = (order // 3).T
 +    sharp = (normal[one] * normal[other]).sum(axis=1) < math.cos(math.radians(_SHARP_DEG))
++    # Where the skin turns inward, as at the foot of a fin, the currents have no peak. The corner across from
++    # the side in the other triangle tells which way it turns.
++    outward = sharp & (((points[faces.ravel()[order[:, 1]]] - points[begin]) * normal[one]).sum(axis=1) < 0.0)
 +    edge = np.zeros(len(points), bool)
-+    edge[begin[sharp]] = edge[end[sharp]] = True
++    edge[begin[outward]] = edge[end[outward]] = True
 +    # Cut are the sides that leave an edge, and those that leave a tip even where they are edges.
 +    from_tip = tip[begin] | tip[end]
 +    near = np.where(from_tip, (tip[begin], tip[end]), (edge[begin], edge[end]))
