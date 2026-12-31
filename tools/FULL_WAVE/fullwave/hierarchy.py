@@ -14,7 +14,7 @@ import numpy as np
 from scipy.sparse import csr_matrix
 
 from .assembly import reduce_rows
-from .disk import FactorStore, Spool, Stored
+from .disk import FactorStore, Packed, Spool, Stored
 from .lowrank import Dense, Join, SymmetricJoin, approximate
 from .blocked import product
 from .topology import check
@@ -100,13 +100,17 @@ class Settings:
     symmetric: bool = False
     retain_limit: int = 0
     retained_bytes: int = 0
+    pack_scratch: bool = False
 
-    def store(self,a):
+    def store(self,a,*,diagonal=False):
         if a is None:
             return None
-        if self.spool is not None and (self.retain_limit<=0 or a.nbytes<=self.spool.room):
-            return self.spool.put(a)
         if self.spool is not None:
+            pack = (self.pack_scratch and not diagonal and a.dtype==np.complex64 and
+                    (a.flags.c_contiguous or a.flags.f_contiguous) and Packed.size(a)<a.nbytes)
+            amount = Packed.size(a) if pack else a.nbytes
+            if self.retain_limit<=0 or amount<=self.spool.room:
+                return Packed(self.spool,a) if pack else self.spool.put(a)
             # A hard scratch cap applies to the work file, not to the
             # sum of file and RAM. A whole block can stay resident as
             # long as it is charged in every subsequent phase.
@@ -358,7 +362,14 @@ def close_strips(parts,count,cfg,record,*,partial=False):
         return
     initial = sum(p.bytes for p in candidate)
     record['attempts'] += 1
-    out = combine(candidate,cfg,depth=1 if partial else 0,storage_limit=int(.96*initial))
+    # The new pair is contiguous. Reserve the worst-case two partial
+    # groups, even if none of the original arrays needed padding.
+    capacity = int(.96*initial)
+    if cfg.pack_scratch:
+        capacity = min(capacity,initial-256)
+        if capacity<=0:
+            return
+    out = combine(candidate,cfg,depth=1 if partial else 0,storage_limit=capacity)
     if out is None:
         return
     cfg.budget.add(-out.bytes)
@@ -399,7 +410,7 @@ class Node:
         if not self.children:
             if self.lo!=start or self.n!=len(rows):
                 raise ValueError("Noncontiguous hierarchy leaf")
-            self.diag = cfg.store(np.array(rows[:,self.lo:self.hi],order='F',copy=True))
+            self.diag = cfg.store(np.array(rows[:,self.lo:self.hi],order='F',copy=True),diagonal=True)
         elif start<self.mid:
             self.upper.append(reduce_piece(rows[:,self.mid:self.hi],cfg))
             self.children[0].put(start,rows,cfg)
@@ -604,7 +615,8 @@ class Hierarchy:
         return out
 
 
-def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axial_rows=0,symmetric=False):
+def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axial_rows=0,
+         symmetric=False,pack_scratch=False):
     dtype = np.complex128 if precision=='double' or tolerance<2.e-6 else np.complex64
     item = np.dtype(dtype).itemsize
     peak = max(sizes)
@@ -613,6 +625,8 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axia
     # native work arrays, one input leaf per sector and the residual sketches.
     width = min(n,2048,max(64,8_388_608//n))
     resident = 100e6+600*n*threads+16*PROBES*sum(sizes)
+    if pack_scratch:
+        resident += 4<<20
     chunk = min(looks,max(8,min(96,6_000_000//n))) if spill else looks
     waves = 2*chunk*n*2*16
     leaves = [math.ceil(v/(1<<max(0,math.ceil(math.log2(v/leaf))))) for v in sizes]
@@ -664,6 +678,8 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False,*,axia
         result['estimate'] = max(estimate,result['minimum_with_disk'])
     if axial_rows:
         result.update(axial=True,depth=depth,symmetric=symmetric)
+    if pack_scratch:
+        result['pack_scratch'] = True
     return result
 
 
@@ -694,7 +710,8 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
     pos = np.full(operator.size,-1,int)
     pos[raw] = np.arange(len(raw))
     cfg = Settings(np.dtype(config['dtype']),config['tolerance'],config['leaf'],96,
-                   Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None)
+                   Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None,
+                   pack_scratch=config.get('pack_scratch',False))
     out,permutations = [],[]
     for i,((row,which,sign),q) in enumerate(zip(plans,blocks)):
         check(cancel)

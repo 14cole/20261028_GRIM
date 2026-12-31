@@ -1803,3 +1803,23 @@ python -m unittest checks.test_interpolation checks.test_hierarchy
 checks.test_symmetric checks.test_factor_store passed 20 tests.
 The 10 GHz run passed the second big merge with the original code.
 Next check optional packed storage on whole sweeps.
+
+## Packed storage on a full sweep
+
+Add opt-in pack_scratch for single-precision off-diagonal matrix
+pieces only. Charge conversion buffers separately and keep the
+original disk forecast. Test the hard cap and both assembly paths.
+The first small box test reduced to diagonal leaves only. Disable
+symmetry reduction in the test so that it exercises the encoder.
+With one BLAS thread python -m unittest checks.test_pack_solver
+checks.test_pack checks.test_factor_store checks.test_disk
+checks.test_axial checks.test_symmetric checks.test_interpolation
+passed 32 tests. For the 1.5 GHz survey rocket see results/PACKING.md
+and python -m checks.packing_report. The original dense comparison
+used automatic precision. Repeat explicitly in double and rescore
+the saved arrays. The worst difference above the floor stayed at
+0.0000964 dB with packing, weaker maximum 0.001515 dB. Under the
+same 42 MB cap the strips remaining in RAM fell from 32.125 to
+26.678 MB. Concurrent timings cannot show a speed gain. Next
+measure lossless triangular disk storage on reciprocal diagonals
+and vary edge refinement on the small training sweep.

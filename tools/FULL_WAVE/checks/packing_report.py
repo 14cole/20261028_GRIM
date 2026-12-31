@@ -1,9 +1,65 @@
 """Render scratch precision experiments and their reproduction commands."""
+import argparse
+import json
 from pathlib import Path
+import numpy as np
 from .compact_report import collect
+from .metrics import score
+
+
+def sweep(text,refresh):
+    ordered = collect('loaded_packing')
+    exact, = collect('loaded_dense64')
+    path = Path('results/packing_error.jsonl')
+    if refresh:
+        ref = np.load(exact['save'])
+        rows = []
+        for r in ordered:
+            field = np.load(r['save'])
+            rows.append(dict(save=r['save'],reference=exact['save'],
+                peak_all=float(np.max(abs(field-ref))/np.max(abs(ref))),
+                **score(field[:,:2],ref[:,:2])))
+        path.write_text(''.join(json.dumps(r,allow_nan=False)+'\n' for r in rows),encoding='utf8')
+    errors = collect('packing_error')
+    assert len(ordered)==len(errors)
+    text.extend(['','## Complete loaded sweep','',
+        f"The same processor and shared CPU quota. Run the 100 + 15j ohm rocket at "
+        f"{exact['ghz']:g} GHz on the {exact['details']['dof']:,}-current survey mesh with one "
+        "thread and a 42 MB scratch cap. Each of the 360 looks includes all four polarizations. "
+        "Peak field difference uses all channels. Split HH and VV magnitude errors at 40 dB down. "
+        "All table errors use the new double dense reference. The raw solver logs also compare "
+        "to an older dense run with automatic precision and iterative refinement. "
+        "Timing here is sensitive to the load from the parallel experiments. "
+        "Only the storage and error comparisons are informative. These figures do not include "
+        "mesh error. Both compressed runs warn about the low cap before assembly. "
+        "RAM blocks are the unspilled strips at the end of assembly. MiB is total peak RSS. "
+        "The file peak includes every type of temporary data.",'',
+        '| Solve | Wall s | MiB | File MB | RAM blocks MB | Relative residual | Worst dB | Weaker dB | Max ΔF / peak |',
+        '|:---|---:|---:|---:|---:|---:|---:|---:|---:|',
+        f"| Dense double | {exact['seconds']:.2f} | {exact['peak_MiB']:.1f} | 0 | − | "
+        f"{exact['details']['relative_residual']:.3g} | reference | reference | reference |"])
+    notes = []
+    for r,e in zip(ordered,errors):
+        assert r['save']==e['save'] and r['threads']==exact['threads']==1
+        assert e['reference']==exact['save'] and r['details']['dof']==exact['details']['dof']
+        h = r['details']['hierarchy']
+        io = h['scratch_io']
+        name = 'Packed' if r['options']['pack_scratch'] else 'Ordinary'
+        text.append(f"| {name} | {r['seconds']:.2f} | {r['peak_MiB']:.1f} | {io['peak_bytes']/1.e6:.3f} "
+                    f"| {h['axial'].get('resident_matrix_bytes',0)/1.e6:.3f} "
+                    f"| {r['details']['relative_residual']:.3g} | {e['worst_dB']:.4g} "
+                    f"| {e['weak_worst_dB']:.4g} | {e['peak_all']:.3g} |")
+        if 'pack_input_bytes' in io:
+            notes.append(f"The encoder wrote {io['pack_output_bytes']/1.e6:.3f} MB for "
+                         f"{io['pack_input_bytes']/1.e6:.3f} MB of off-diagonal arrays. The worst "
+                         f"local norm change was {io['pack_relative_error']:.3g}.")
+    text.extend(['',*notes])
 
 
 def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--score',action='store_true',help='Recompute whole-sweep scores from scratch arrays')
+    args = p.parse_args()
     rows = collect('quantize')
     f = rows[0]
     text = ['# Precision of temporary matrix storage','',
@@ -35,7 +91,9 @@ def main():
     text.extend(['','The 16-bit and 18-bit formats approach or exceed a 1e−5 rank tolerance '
         'in the matrix alone. Choose 24 bits in groups of 32. This leaves room for '
         'additional rounding when combining pieces. Even the 24-bit case changes the '
-        'matrix more than ordinary single storage. Keep this format optional.','',
+        'matrix more than ordinary single storage. Keep this format optional.'])
+    sweep(text,args.score)
+    text.extend(['',
         '## Reproduce from tools/FULL_WAVE','', '```bash',
         'mkdir -p scratch',
         'export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1',
@@ -46,8 +104,14 @@ def main():
         '    nice -n 15 python -m checks.quantize "$bits" "$group" || exit',
         '  done',
         'done >results/quantize.jsonl',
-        'python -m checks.packing_report',
-        'python -m unittest checks.test_pack',
+        """python -m checks.coated_suite loaded dense --ghz 1.5 --options '{"algorithm":"dense"}'""",
+        """nice -n 15 python -m checks.coated_suite loaded dense64 --threads 1 --ghz 1.5 --reference dense --options '{"algorithm":"dense","precision":"double"}' >results/loaded_dense64.jsonl""",
+        """for spec in 'ordinary false' 'packed true'; do""",
+        '  set -- $spec',
+        r'  nice -n 15 python -m checks.coated_suite loaded "$1" --threads 1 --ghz 1.5 --reference dense --options "{\"scratch_dir\":\"scratch\",\"scratch_gb\":0.042,\"pack_scratch\":$2}" || exit',
+        'done >results/loaded_packing.jsonl',
+        'python -m checks.packing_report --score',
+        'python -m unittest checks.test_pack checks.test_pack_solver',
         '```',''])
     Path('results/PACKING.md').write_text('\n'.join(text),encoding='utf8')
 

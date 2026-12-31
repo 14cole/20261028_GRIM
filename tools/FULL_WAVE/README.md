@@ -337,6 +337,18 @@ room for other applications and the file system. The solver still
 needs enough RAM for active panels. A sudden increase in numerical
 rank, or a block requiring dense factorization, can cause a refusal.
 
+For tighter temporary storage, set `pack_scratch` to `true` with
+`scratch_dir` and `algorithm` set to `hierarchical`, `axial` or
+`symmetric`. This experimental option needs auto or mixed precision
+and a rank tolerance of at least 1e-5. It rounds off-diagonal work
+arrays to signed 24-bit components with one scale for each group of
+32 real values. Diagonal blocks, factored matrices and illumination
+keep their original precision. The disk forecast assumes ordinary
+storage. The `scratch_gb` cap still applies. Inspect the input and
+output byte counts and the worst local error in `hierarchy.scratch_io`.
+The local error does not bound field error. Check the same sweep with
+packing disabled. See [the storage trials](results/PACKING.md).
+
 If the sweep uses several sectors and angle batches, the solver can reuse
 the incident and receive projections from disk. By default this uses only
 space left in the scratch budget after assembly. Set `cache_waves` to

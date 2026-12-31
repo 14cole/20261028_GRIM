@@ -266,7 +266,7 @@ class Target:
                 if defect>1.e-6:
                     raise ValueError(f"Reciprocal diagonal failed its symmetry check ({defect:.3g})")
                 self.data = .5*(self.data+self.data.T)
-            slot.diag = self.cfg.store(np.asfortranarray(self.data))
+            slot.diag = self.cfg.store(np.asfortranarray(self.data),diagonal=True)
         del self.data,self.projections
 
     def close(self,i,quarters,record):
@@ -383,7 +383,8 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
     raw,cuts,parts,x,sources,ends = layout
     cfg = Settings(np.dtype(config['dtype']),config['tolerance'],config['leaf'],96,
                    Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None,
-                   symmetric,config.get('ram_retention_limit',0))
+                   symmetric,config.get('ram_retention_limit',0),
+                   pack_scratch=config.get('pack_scratch',False))
     # Stratified exact verification, independent of interpolation and HODLR.
     rng = np.random.default_rng(739)
     witness = np.zeros(len(raw),bool)

@@ -59,6 +59,7 @@ class Options:
     weld_m: float | None = None
     volume_cells: int | None = None
     volume_extrapolate: bool | None = None
+    pack_scratch: bool = False
 
     def settings(self):
         profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
@@ -73,6 +74,11 @@ class Options:
             raise ValueError("A scratch cap in GB requires a compressed algorithm and scratch_dir")
         if self.cache_waves is not None and type(self.cache_waves) is not bool:
             raise ValueError("cache_waves must be true, false or null")
+        if type(self.pack_scratch) is not bool or self.pack_scratch and (
+                self.algorithm not in ('hierarchical','axial','symmetric') or
+                self.scratch_dir is None or self.precision=='double' or self.rank_tolerance<1.e-5):
+            raise ValueError("pack_scratch must be true or false. Enabling it requires scratch_dir, "
+                             "a compressed algorithm, auto or mixed precision and rank_tolerance >= 1e-5")
         if type(self.gap_refine) is not bool:
             raise ValueError("gap_refine must be true or false")
         if self.near_tolerance is not None and not 1.e-8<=self.near_tolerance<=1.e-2:
@@ -484,7 +490,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         hierarchy = plan_hierarchy(n,sizes,looks,options.threads,options.precision,options.rank_tolerance,
                                    options.leaf_size,_memory_budget(options),options.scratch_dir is not None,
                                    axial_rows=rows if options.algorithm in ('axial','symmetric') else 0,
-                                   symmetric=options.algorithm=='symmetric')
+                                   symmetric=options.algorithm=='symmetric',pack_scratch=options.pack_scratch)
+        if options.pack_scratch:
+            m.notes.append("Packed off-diagonal work arrays use 24-bit components. "
+                           "Disk forecast assumes ordinary storage")
         hierarchy['cache_waves'] = options.cache_waves
         if (hierarchy['disk'] and options.cache_waves and len(sizes)>1 and
                 hierarchy['chunk']<looks):

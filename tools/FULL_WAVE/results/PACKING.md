@@ -22,6 +22,18 @@ The largest 2 GHz survey sector of the 100 inch metal rocket has 2646 rows. Simu
 
 The 16-bit and 18-bit formats approach or exceed a 1e−5 rank tolerance in the matrix alone. Choose 24 bits in groups of 32. This leaves room for additional rounding when combining pieces. Even the 24-bit case changes the matrix more than ordinary single storage. Keep this format optional.
 
+## Complete loaded sweep
+
+The same processor and shared CPU quota. Run the 100 + 15j ohm rocket at 1.5 GHz on the 13,272-current survey mesh with one thread and a 42 MB scratch cap. Each of the 360 looks includes all four polarizations. Peak field difference uses all channels. Split HH and VV magnitude errors at 40 dB down. All table errors use the new double dense reference. The raw solver logs also compare to an older dense run with automatic precision and iterative refinement. Timing here is sensitive to the load from the parallel experiments. Only the storage and error comparisons are informative. These figures do not include mesh error. Both compressed runs warn about the low cap before assembly. RAM blocks are the unspilled strips at the end of assembly. MiB is total peak RSS. The file peak includes every type of temporary data.
+
+| Solve | Wall s | MiB | File MB | RAM blocks MB | Relative residual | Worst dB | Weaker dB | Max ΔF / peak |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Dense double | 22.19 | 555.2 | 0 | − | 1.74e-15 | reference | reference | reference |
+| Ordinary | 50.54 | 246.6 | 41.627 | 32.125 | 1.04e-06 | 0.0001261 | 0.0009288 | 3.32e-07 |
+| Packed | 30.41 | 250.6 | 41.882 | 26.678 | 1.16e-06 | 9.64e-05 | 0.001515 | 2.78e-07 |
+
+The encoder wrote 18.543 MB for 23.734 MB of off-diagonal arrays. The worst local norm change was 1.68e-07.
+
 ## Reproduce from tools/FULL_WAVE
 
 ```bash
@@ -34,6 +46,12 @@ for bits in 32 16 18 20 22 24; do
     nice -n 15 python -m checks.quantize "$bits" "$group" || exit
   done
 done >results/quantize.jsonl
-python -m checks.packing_report
-python -m unittest checks.test_pack
+python -m checks.coated_suite loaded dense --ghz 1.5 --options '{"algorithm":"dense"}'
+nice -n 15 python -m checks.coated_suite loaded dense64 --threads 1 --ghz 1.5 --reference dense --options '{"algorithm":"dense","precision":"double"}' >results/loaded_dense64.jsonl
+for spec in 'ordinary false' 'packed true'; do
+  set -- $spec
+  nice -n 15 python -m checks.coated_suite loaded "$1" --threads 1 --ghz 1.5 --reference dense --options "{\"scratch_dir\":\"scratch\",\"scratch_gb\":0.042,\"pack_scratch\":$2}" || exit
+done >results/loaded_packing.jsonl
+python -m checks.packing_report --score
+python -m unittest checks.test_pack checks.test_pack_solver
 ```
