@@ -105,13 +105,14 @@ In the last one GRIM is wrong, but not by a false resonance: a coating without a
 
 ## Codex's check of this submission
 
-Codex checked step 2 for itself, on Linux without the tab: a ball against its exact series and a disk 36 mm thick with square rims against GHOST, both all over with `dielectric_100mil.csv`, at 41 frequencies from 1 to 2 GHz ([B2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8253345842), [B6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8253356264), [report](https://github.com/14cole/20261028_GRIM/blob/cdb6b2c2a85fbb3bd6859901468cdc3abd6223b2/review-full-wave/B2-dielectric.md)). **It found no fault.**
+Codex checked step 2 for itself, on Linux without the tab: a ball against its exact series and a disk 36 mm thick with square rims against GHOST, both all over with `dielectric_100mil.csv`, at 41 frequencies from 1 to 2 GHz ([B2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8253345842), [B6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8253356264), [report](https://github.com/14cole/20261028_GRIM/blob/cdb6b2c2a85fbb3bd6859901468cdc3abd6223b2/review-full-wave/B2-dielectric.md)), and then the disk every 1 MHz from 1.44 to 1.46 GHz, where one of its levels is weakest ([B2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8253752158), [C3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8253758463)). **It found no fault.**
 
 | What it found | My check |
 | --- | --- |
 | Ball: all 14,842 looks within 0.05 dB | As in my own runs, see above |
 | Disk: 99.63% of 14,842 looks within 3 dB. The 55 others lie at least 34 dB below the peak, between 1.25 and 1.45 GHz. **At 1, 1.5 and 2 GHz there are none** | Repeated at four elevations: 98.2% of 8,688 looks from 1.25 to 1.5 GHz within 3 dB, 92 to 95% of one polarization at 1.25, 1.325 and 1.35 GHz. The worst one is 11.9 dB off, 54 dB below the peak. All within 20 dB of the peak are within 0.5 dB |
 | The worst miss, 15.7 dB at 52 dB below the peak, shrinks to 2.2 dB with sides less than half as long | The same as on the other bodies here: a matter of the size of the triangles |
+| Every 1 MHz around the weakest level: 1% of 7,602 looks are off, all in HH and at least 40 dB below the peak. The weakest level lies at 1.449 to 1.450 GHz instead of 1.445 to 1.446. Three of GRIM's meshes, for three lists of frequencies, agree there within 2 dB and are off together | The same shift of 0.3% here. With sides of 0.07 wavelengths it lies near 1.4475 GHz, and with 0.05 no look from 1.44 to 1.445 GHz is off ([`disk_null.py`](disk_null.py)). It isn't the round rim that is cut into straight pieces: GRIM's triangles keep the volume of the disk within 0.03% |
 | The loss on the inner side of the coating is needed: on a ball with 0.01-188j ohm 222 of 362 looks were off without it, none with it. On the disk it makes no difference, 37 misses either way | See "False resonances" |
 | Single precision moves no look by more than 0.003 dB | |
 | The other remedy, no field at points inside the body, helps coated bodies too, but not with every weight that was right for bare metal | GRIM doesn't use it |
@@ -149,6 +150,7 @@ Each says at its top how it is started. The first argument is the checkout of GR
 | `coated_refs.py`, `coated_vehicles.py`, `azimuth_plot.py` | references for the finned vehicles, GRIM against them, the picture |
 | `finer.py`, `finer_vehicle.py`, `band_vehicle.py`, `plate_faces.py`, `narrow_strips.py` (with `by_sides.py`) | the size of the triangles |
 | `coated_resonance.py` | false resonances |
+| `disk_null.py` | the disk near its weakest level |
 | `odd_coatings.py` | unusual files, units, a coated part, two solids, 1 to 300 MHz, 1e-6 to 1e6 ohm |
 | `cross_polarized.py` | VH and its sign |
 | `in_window.py`, `part_in_window.py`, `on_windows.py` | the tab; all of it on Windows |
