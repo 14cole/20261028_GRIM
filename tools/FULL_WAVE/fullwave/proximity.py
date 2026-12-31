@@ -123,3 +123,52 @@ def discover(mesh,sign,h,cancel=None,*,sag=.0225):
     # would prevent coarsening over-resolved CAD triangulations.
     pins = x[keep & (gap<.999*adjacent[ids])]
     return Clearance(x[keep],y[keep],size[keep],pins)
+
+
+class RimSizing:
+    """Add a local edge size cap while retaining exterior gap protection."""
+    def __init__(self,base,segments,h):
+        self.base,self.segments,self.h = base,segments,h
+        self.pins = np.empty((0,3)) if base is None else base.pins
+
+    def sizes_at(self,p):
+        q,_ = project(self.segments,p)
+        limit = .42*self.h+.45*norm(p-q)
+        return limit if self.base is None else np.minimum(limit,self.base.sizes_at(p))
+
+    def motion(self,p):
+        return np.full(len(p),np.inf) if self.base is None else self.base.motion(p)
+
+
+def thin_rims(mesh,sign,h,cancel=None):
+    """Find crease edges beside opposed *inward* walls of the same exterior.
+
+    The sign excludes free sheets and buried walls. Crossing air in
+    the opposite direction is handled by discover(). A nearest hit is
+    a screening criterion only. It is not a solid thickness certificate.
+    """
+    from .topology import edge_index
+    check(cancel)
+    faces = np.concatenate([mesh.faces[sign>0],mesh.faces[sign<0,::-1]])
+    if not len(faces):
+        return None,None
+    t = mesh.points[faces]
+    n = normals(t)
+    centers = t.mean(1)
+    x,match = facing(t[:,::-1],centers,-n,1.4*h,cancel)
+    thickness = norm(x-centers)
+    hits = (match>=0)&(thickness>mesh.size*2.e-9)&(_dot(n,n[match])<-.8)
+    if not hits.any():
+        return None,None
+    thin = hits.copy()
+    thin[match[hits]] = True
+    edges,order,off = edge_index(faces)
+    a,b = order[off[:-1]]//3,order[off[1:]-1]//3
+    ridge = (np.diff(off)==2)&(_dot(n[a],n[b])<np.cos(np.deg2rad(24.)))
+    selected = edges[ridge&(thin[a]|thin[b])]
+    if not len(selected):
+        return None,None
+    area = norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]))
+    info = dict(lines=len(selected),panels=int(thin.sum()),fraction=float(area[thin].sum()/area.sum()),
+                minimum_m=float(thickness[hits].min()),target_m=float(.42*h))
+    return mesh.points[selected[:,[0,1,1]]],info

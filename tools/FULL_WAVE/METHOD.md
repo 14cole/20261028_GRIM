@@ -1167,3 +1167,14 @@ of these trials used 0.16 wavelengths in the bulk and at most
 42% of that length on the selected rims. This result is specific
 to a training case. Even the two control meshes disagreed by
 1.358 dB at the worst point.
+
+The optional `fin_refine` test looks inward from the centroids
+of air-facing closed panels for an opposing face at most 1.4
+target lengths away. Apply the same angular filter as for a gap
+and require the dot product of the two outward normals to be
+below −0.8. Include both the source and hit panels. Select their
+crease lines with dihedral changes above 24°. Use the lesser of
+the other size limits and 0.42 h + 0.45 d, where d is distance to
+that line set. This is a discrete search within a cone. A matching
+pair is an indication of a thin wall. It can miss small features
+between samples. An exterior gap uses separate outward tests.

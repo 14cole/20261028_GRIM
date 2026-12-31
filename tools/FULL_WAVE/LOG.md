@@ -1953,3 +1953,18 @@ checks.test_modal_regions passed 20 tests. The 10 GHz impedance
 run finished its first factor and started solving directions.
 Next expose the local thin-rim refinement and measure the savings
 available by splitting long interaction intervals.
+
+## Local fin refinement
+
+Expose fin_refine for noncyclic skins. Use inward-facing pairs,
+then grade toward the selected rim lines with the rule from the
+edge study. For the larger frequencies increase the search radius
+to 1.4 targets to include the thicker fins as well. Preserve
+outward gap protection and explicit spacing. Free sheets lack an
+interior thickness and continue to use the usual edge grading.
+The one-thread Linux command python -m unittest checks.test_proximity
+checks.test_stacks checks.test_boundary passed 16 tests, including
+simultaneous measurement of 2 mm solid thickness and 1 mm clearance.
+Keep this opt-in while comparing controls at the higher frequencies.
+Next exercise the full compression and error check after splitting
+near and far portions of the same block.

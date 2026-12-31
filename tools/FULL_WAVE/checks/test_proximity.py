@@ -29,6 +29,42 @@ class Proximity(unittest.TestCase):
         m = prepare_pec(t)
         self.assertIsNone(discover(m,np.ones(len(t),int),.025))
 
+    def test_rims(self):
+        from fullwave.proximity import thin_rims,RimSizing
+        t = bodies.box([-.12,-.08,-.0005],[.12,.08,.0005])
+        m = prepare_pec(t)
+        edges,info = thin_rims(m,np.ones(len(t),int),.025)
+        self.assertEqual(info['lines'],8)
+        self.assertAlmostEqual(info['minimum_m'],.001)
+        sizing = RimSizing(None,edges,.025)
+        np.testing.assert_allclose(sizing.sizes_at(edges[:,0]),.42*.025)
+        self.assertGreater(sizing.sizes_at(np.zeros((1,3)))[0],.025)
+        self.assertIsNone(thin_rims(m,np.zeros(len(t),int),.025)[0])
+        self.assertIsNone(thin_rims(m,np.ones(len(t),int),.0004)[0])
+        with self.assertRaises(InterruptedError):
+            thin_rims(m,np.ones(len(t),int),.025,cancel=lambda:True)
+
+    def test_rim_plan(self):
+        t = bodies.box([-.12,-.08,-.001],[.12,.08,.001])
+        def run(**extra):
+            return solve(t,[1.],[0.],progress=None,plan=True,
+                         options=dict(minimum=100,threads=1,**extra))[0]
+        former = run()
+        newer = run(fin_refine=True)
+        self.assertGreater(newer['dof'],former['dof'])
+        self.assertAlmostEqual(newer['fin_refinement']['minimum_m'],.002)
+        self.assertLess(newer['target_m'],former['target_m'])
+        self.assertEqual(run(fin_refine=True,spacing=.175)['target_m'],former['target_m'])
+        self.assertNotIn('fin_refinement',former)
+
+    def test_clearance_and_rims(self):
+        t = bodies.box([-.07,-.04,-.002],[.07,.04,0.])
+        b = np.vstack([t,t+[0.,0.,.003]])
+        plan = solve(b,[1.],[0.],progress=None,plan=True,
+                     options=dict(minimum=160,threads=1,fin_refine=True))[0]
+        self.assertAlmostEqual(plan['clearance']['minimum_original_m'],.001,places=9)
+        self.assertAlmostEqual(plan['fin_refinement']['minimum_m'],.002,places=9)
+
     def test_clearance(self):
         balls,specs = model('pec',.00025)
         t = geometry(balls,'ico')

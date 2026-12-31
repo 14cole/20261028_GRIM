@@ -62,6 +62,7 @@ class Options:
     volume_extrapolate: bool | None = None
     pack_scratch: bool = False
     smooth_rings: bool = False
+    fin_refine: bool = False
 
     def settings(self):
         profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
@@ -83,6 +84,8 @@ class Options:
                              "a compressed algorithm, auto or mixed precision and rank_tolerance >= 1e-5")
         if type(self.gap_refine) is not bool:
             raise ValueError("gap_refine must be true or false")
+        if type(self.fin_refine) is not bool:
+            raise ValueError("fin_refine must be true or false")
         if type(self.smooth_rings) is not bool or self.smooth_rings and (
                 self.algorithm not in ('auto','cyclic') or not self.symmetry or
                 self.scratch_dir is not None or self.precision=='mixed' or self.volume_cells is not None):
@@ -347,12 +350,19 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         raise ValueError("Cyclic modes need complete, aligned polygon rings with uniform labels on every strip")
     h = min(2*np.pi*spacing/(k*ratio), math.sqrt(3.45*scene.area/minimum))
     rings = None
+    rims = fin = None
     if cyclic:
         # Resolve circumferential current variation on long strips.
         from .cyclic import circular_resolution
         h *= .74
         profile,rings = circular_resolution(scene.profile,h,k*ratio,options.smooth_rings,options.quality)
         scene = replace(scene,profile=profile)
+    elif options.fin_refine:
+        from .proximity import thin_rims
+        bulk = h if options.spacing is not None else min(h,2*np.pi*.16/(k*ratio))
+        rims,fin = thin_rims(scene.mesh,_exterior_sign(scene,scene.mesh),bulk,cancel)
+        if rims is not None:
+            h = bulk
     if scene.mesh.size*k<1.e-3:
         raise ValueError("The electrical size is too small for stable unscaled surface currents")
     guess = int(3.45*scene.area/h**2)
@@ -376,8 +386,12 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
             from .proximity import discover
             clearance = discover(scene.mesh,_exterior_sign(scene,scene.mesh),h,cancel,
                                  sag=.01 if options.quality=='fine' else .0225)
+        sizing = clearance
+        if rims is not None:
+            from .proximity import RimSizing
+            sizing = RimSizing(clearance,rims,h)
         kwargs = dict(grading=grading,cancel=cancel,max_faces=max(50000,600000//sym.order),
-                      clearance=clearance)
+                      clearance=sizing)
         if cyclic:
             from .cyclic import ring_mesh
             m = ring_mesh(scene.profile,h,grading,cancel,local=True,kind=scene.kind)
@@ -619,6 +633,13 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                                  f"{rings['input_sag_m']:.4g} m. The original polygon is preserved")
     if gap is not None:
         info['clearance'] = gap
+    if fin is not None:
+        info['fin_refinement'] = fin
+        info['notes'].append(f"Graded {fin['lines']} creases beside thin walls. "
+                             f"Smallest inward ray {fin['minimum_m']:.4g} m")
+    elif options.fin_refine:
+        info['notes'].append("Ring mesh uses meridian grading" if cyclic else
+                             "No thin wall with a sharp rim found on the closed exterior")
     if cut is not None:
         info['angular_plan'] = angular_plan
         info['notes'].append("Estimates assume the interpolation checks pass. A failure replans the direct grid")
