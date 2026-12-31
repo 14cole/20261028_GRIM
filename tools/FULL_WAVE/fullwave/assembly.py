@@ -200,7 +200,7 @@ class Operator:
         # Pair the homogeneous propagators, including passive decay.
         # Reuse affine source moments for the common lower-order lossy
         # two-current rule. The high rule did not show a stable gain.
-        # Up to eight simultaneous far pairs in real media. CPU and OS
+        # Up to eight simultaneous far pairs in passive media. CPU and OS
         # register checks run inside the baseline x86-64 entry point.
         self.par[11] = {'three':4.,'six':2.}.get(rules[0],0.)
         if both and k.imag<0 and not high:

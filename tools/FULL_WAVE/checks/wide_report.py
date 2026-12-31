@@ -46,8 +46,8 @@ def main():
         line()
         line('PEC uses the combined field. EFIE uses the same mesh with zero magnetic share. Dual '
              'tests both electric and magnetic currents. The published solver selects the widest '
-             'supported width for real far pairs at standard order. Complex media and higher orders '
-             'use the paired implementation. This benchmark measures matrix entries only.')
+             'supported width for real far pairs at standard order. See [the lossy tests](DAMPED.md) '
+             'for the subsequent extension to complex media. This benchmark measures matrix entries only.')
         line()
         line('## Reproduce in tools/FULL_WAVE')
         line()

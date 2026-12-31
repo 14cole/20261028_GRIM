@@ -2051,3 +2051,17 @@ override still wins and verification goes finer. Next review the
 coupling of separate sheet currents to the volume integral and
 the vectorized lossy kernel. The 10 GHz impedance factorization
 is in the final symmetry sector.
+
+## Vector propagation through absorbing material
+
+Windows run 53026486149 passed 06c8d92. Added four- and eight-source
+paths with passive exponential decay and complex curl and potential
+coefficients. Keep x64 baseline dispatch through CPUID and OS register
+checks. Zig 0.13.0 python native/build.py reproduced both binaries.
+Linux passed the seven tests listed in results/DAMPED.md. See that
+report for the rows, CPU, memory, errors and commands. On the larger
+strip the CPU time ratios against the paired version were 1.211 for
+the coating and 1.691 for the absorber. Both runs were at reduced
+priority alongside the 10 GHz impedance calculation. Recheck without
+other jobs after that calculation finishes. Next validate the coupling
+guards. A hard embedded sheet missed by 19.78 dB even at twelve cells.

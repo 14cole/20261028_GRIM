@@ -40,7 +40,7 @@ def run(ghz,count,threads,repeats,high,stages):
         ref = evaluate(0,0)
         for repeat in range(repeats):
             for stage in stages[::1 if repeat%2==0 else -1]:
-                fast,affine = [(0,0),(1,1),(2,1),(2,2)][stage]
+                fast,affine = [(0,0),(1,1),(2,1),(2,2),(3,2),(4,2)][stage]
                 start = perf_counter()
                 tick = process_time()
                 a = evaluate(fast,affine)
@@ -49,6 +49,7 @@ def run(ghz,count,threads,repeats,high,stages):
                 err = a-ref
                 report('dual_kernel',start,mesh_ghz=ghz,kind=name,wave_number=op.par[1:3].tolist(),
                        dof=op.size,rows=len(rows),repeat=repeat,high=high,stage=stage,
+                       supported=op.native.fw_lanes(),
                        native_threads=threads,assembly_s=wall,process_s=cpu,
                        relative_peak=float(abs(err).max()/abs(ref).max()),
                        relative_frobenius=float(np.linalg.norm(err)/np.linalg.norm(ref)))

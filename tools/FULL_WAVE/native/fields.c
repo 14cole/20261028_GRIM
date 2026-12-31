@@ -52,6 +52,7 @@ static inline vec point(const Panel *p,const double *w){
 
 typedef struct {
     z k,eps,mu;
+    z electric,scalar,magnetic,dual;
     double k0,share,ak;
     int both, high, fast, split;
     Rule far,mid,near,self;
@@ -493,6 +494,26 @@ API int fw_lanes(void){
 #define SET1 _mm512_set1_pd
 #include "batch.h"
 
+#define DAMPED
+#define BATCH damped4
+#define LANES 4
+#define ISA "avx2,fma"
+#define VSQRT _mm256_sqrt_pd
+#define VMIN _mm256_min_pd
+#define VFMA _mm256_fmadd_pd
+#define SET1 _mm256_set1_pd
+#include "batch.h"
+
+#define BATCH damped8
+#define LANES 8
+#define ISA "avx512f,evex512,avx2,fma"
+#define VSQRT _mm512_sqrt_pd
+#define VMIN _mm512_min_pd
+#define VFMA _mm512_fmadd_pd
+#define SET1 _mm512_set1_pd
+#include "batch.h"
+#undef DAMPED
+
 API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int *cols,
                     const Map *r,const Map *c,int width,z *out,const double *par,
                     const Rule *rules,const double *sheet,const volatile int *stop,const Panel *cache,
@@ -517,12 +538,14 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
     const z magnetic=I*op.k0*op.eps/FOURPI;
     const z dual=-I/(op.k0*op.mu*FOURPI);
     const z e0=electric*(.25*(1.-op.share)),s0=scalar*(1.-op.share);
+    op.electric=e0; op.scalar=s0;
+    op.magnetic=-.25*magnetic; op.dual=-dual;
     const double rot0=-op.share*(.25/FOURPI);
     const int tile=par[12]>0.?(int)par[12]:nc;
     const int affine=!op.both && par[13]!=0.;
     const int reciprocal=par[15]!=0. && op.share==0.;
-    int lanes=(par[11]>=3. && op.far.n==3 && (op.both || affine) &&
-               cimag(op.k)==0. && cimag(op.eps)==0. && cimag(op.mu)==0.)?fw_lanes():2;
+    const int damped=cimag(op.k)!=0. || cimag(op.eps)!=0. || cimag(op.mu)!=0.;
+    int lanes=(par[11]>=3. && op.far.n==3 && (op.both || affine) && cimag(op.k)<=0.)?fw_lanes():2;
     if(lanes==8 && par[11]<4.)lanes=4;
     for(int lo=0;lo<nc;lo+=tile){
       int end=lo+tile<nc?lo+tile:nc;
@@ -531,10 +554,12 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
         const Panel *a=cache+i;
         for(int jj=lo;jj<end;jj++){
             if(((jj-lo)&255)<8 && *stop){free(temporary);return 1;}
-            if(lanes==8 && jj+8<=end && group8(i,cols+jj,cache,&op,r,c,width,out,3*nt)){
+            if(lanes==8 && jj+8<=end &&
+               (damped?damped8:group8)(i,cols+jj,cache,&op,r,c,width,out,3*nt)){
                 jj+=7;continue;
             }
-            if(lanes==4 && jj+4<=end && group4(i,cols+jj,cache,&op,r,c,width,out,3*nt)){
+            if(lanes==4 && jj+4<=end &&
+               (damped?damped4:group4)(i,cols+jj,cache,&op,r,c,width,out,3*nt)){
                 jj+=3;continue;
             }
             int j=cols[jj];

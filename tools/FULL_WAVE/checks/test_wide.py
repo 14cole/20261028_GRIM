@@ -41,8 +41,13 @@ class Batches(unittest.TestCase):
     def test_dual(self):
         z = np.where(np.arange(len(self.mesh.faces))%9==0,0.,.21-.1j)
         j,m,_ = opaque_maps(self.map,z)
-        for eps,mu in ((1.,1.),(2.5,1.8),(2.4-.1j,1.07)):
+        for eps,mu in ((1.,1.),(2.5,1.8),(2.4-.1j,1.07),(1.4-.9j,1.15-.6j),
+                       (1.-3.j,1.-3.j),(1.9-.03j,1.3-.05j)):
             self.compare(Operator(self.mesh,vstack([j,m]),26.,eps=eps,mu=mu,both=True,sheet=z))
+
+    def test_lossy_single(self):
+        for share in (0.,.04):
+            self.compare(Operator(self.mesh,self.map,26.,share=share,eps=2.6-.6j,mu=1.-.27j))
 
 
 if __name__=='__main__':

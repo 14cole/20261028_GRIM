@@ -34,7 +34,7 @@ Linux x64, AMD EPYC 9V74 80-Core Processor, 1 BLAS thread, 1 native thread, 3.0 
 | dual | 160 | 49536 | 4 | 5 | 1.52315 | 1.53876 | 544.2 | 1.378× | 7.09e-15 |
 | dual | 160 | 49536 | 8 | 5 | 1.46079 | 1.47019 | 544.4 | 1.437× | 7.09e-15 |
 
-PEC uses the combined field. EFIE uses the same mesh with zero magnetic share. Dual tests both electric and magnetic currents. The published solver selects the widest supported width for real far pairs at standard order. Complex media and higher orders use the paired implementation. This benchmark measures matrix entries only.
+PEC uses the combined field. EFIE uses the same mesh with zero magnetic share. Dual tests both electric and magnetic currents. The published solver selects the widest supported width for real far pairs at standard order. See [the lossy tests](DAMPED.md) for the subsequent extension to complex media. This benchmark measures matrix entries only.
 
 ## Reproduce in tools/FULL_WAVE
 

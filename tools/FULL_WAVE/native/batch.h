@@ -63,6 +63,29 @@ BATCH(int i, const int *cols, const Panel *cache, const Params *op,
             cs=VFMA(b,cs,COEFF(1.));
 #undef COEFF
             W f=(1./9.)/radius;
+#ifdef DAMPED
+            /* Use the same cutoff and degree-13 polynomial as decay().
+               packed is 1.5*2^52 plus an integral exponent in [-1021,0].
+               The low 12 bits hold that signed exponent modulo 4096.
+               Shift them to the exponent field and add the bias using
+               unsigned wraparound, avoiding a vector double-to-int64 cast. */
+            typedef unsigned long long Bits __attribute__((vector_size(LANES*8)));
+            W loss=cimag(op->k)*radius;
+            W safe=-VMIN(-loss,SET1(708.));
+            W packed=safe*1.44269504088896340736+0x1.8p52;
+            W power=packed-0x1.8p52;
+            W mant=(safe-power*.69314718036912381649)-power*1.90821492927058781614e-10;
+            W binary=(W)(((Bits)packed<<52)+(Bits)SET1(1.));
+            W r2=mant*mant;
+            W even=SET1(1./479001600.),odd=SET1(1./6227020800.);
+            even=VFMA(r2,even,SET1(1./3628800.)); odd=VFMA(r2,odd,SET1(1./39916800.));
+            even=VFMA(r2,even,SET1(1./40320.));   odd=VFMA(r2,odd,SET1(1./362880.));
+            even=VFMA(r2,even,SET1(1./720.));     odd=VFMA(r2,odd,SET1(1./5040.));
+            even=VFMA(r2,even,SET1(1./24.));      odd=VFMA(r2,odd,SET1(1./120.));
+            even=VFMA(r2,even,SET1(.5));          odd=VFMA(r2,odd,SET1(1./6.));
+            W expval=binary*(1.+VFMA(r2,VFMA(mant,odd,even),mant));
+            f*=(W)((Mask)expval&(loss>=-708.));
+#endif
             W wave[2]={f*(W)((Mask)cs^(sign&(x>PI*.5))),
                        -f*(W)((Mask)sn^(sign&(Mask)phase))};
             for(int w=0;w<2;w++){
@@ -71,7 +94,12 @@ BATCH(int i, const int *cols, const Panel *cache, const Params *op,
             }
             if(gradient){
                 W inv=-1./radius2;
+#ifdef DAMPED
+                W grad[2]={((1.-loss)*wave[0]-theta*wave[1])*inv,
+                           ((1.-loss)*wave[1]+theta*wave[0])*inv};
+#else
                 W grad[2]={(wave[0]-theta*wave[1])*inv,(wave[1]+theta*wave[0])*inv};
+#endif
                 for(int w=0;w<2;w++)
                     for(int k=0;k<3;k++)gw[w][k]=VFMA(d[k],grad[w],gw[w][k]);
             }
@@ -93,10 +121,15 @@ BATCH(int i, const int *cols, const Panel *cache, const Params *op,
             }
         }
     }
+#ifndef DAMPED
     const double e=op->k0*creal(op->mu)*(.25/FOURPI)*(1.-op->share);
     const double s=-(1.-op->share)/(op->k0*creal(op->eps)*FOURPI);
     const double m=op->k0*creal(op->eps)*(.25/FOURPI);
     const double d=-1./(op->k0*creal(op->mu)*FOURPI);
+#else
+#define REAL_SUM(a,b) ((creal(a)*v0[0]-cimag(a)*v0[1])+(creal(b)*S[0]-cimag(b)*S[1]))
+#define IMAG_SUM(a,b) ((creal(a)*v0[1]+cimag(a)*v0[0])+(creal(b)*S[1]+cimag(b)*S[0]))
+#endif
     const double rot=(op->both?1.:-op->share)*(.25/FOURPI);
     for(int p=0;p<3;p++){
         int row=3*i+p;
@@ -130,12 +163,22 @@ BATCH(int i, const int *cols, const Panel *cache, const Params *op,
                 }
                 c2[w]*=rot;
             }
+#ifdef DAMPED
+            W re=REAL_SUM(op->electric,op->scalar),im=IMAG_SUM(op->electric,op->scalar);
+#else
             W re=-e*v0[1]-s*S[1],im=e*v0[0]+s*S[0];
+#endif
             if(!op->both){
                 re+=c2[0]; im+=c2[1];
                 for(int l=0;l<LANES;l++)scatter(out,width,r,row,c,3*cols[l]+q,re[l]+I*im[l]);
             }else{
+#ifdef DAMPED
+                W mr=REAL_SUM(op->magnetic,op->dual),mi=IMAG_SUM(op->magnetic,op->dual);
+#undef REAL_SUM
+#undef IMAG_SUM
+#else
                 W mr=m*v0[1]+d*S[1],mi=-m*v0[0]-d*S[0];
+#endif
                 for(int l=0;l<LANES;l++){
                     int j=3*cols[l]+q;
                     z k=c2[0][l]+I*c2[1][l];
