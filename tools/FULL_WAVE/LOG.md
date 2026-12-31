@@ -41,3 +41,11 @@ No external source license was assumed. See `python -m unittest checks.test_file
 for exact GRIM comparisons, including raw complex and linear power, and the
 cancellation test for same-directory replacement. The baseline sweep is
 running with the external code in scratch only. Method experiments follow.
+
+## Material table input
+
+`python -m unittest checks.test_materials` exercises GHOST CSV aliases,
+frequency conversion, complex interpolation and refusal of extrapolation,
+active loss, duplicate frequencies, bad quantities, headers and widths.
+An initial test compared interpolated floats bitwise. Changed the assertion
+to allow rounding in NumPy's complex interpolation.
