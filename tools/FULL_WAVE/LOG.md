@@ -1341,3 +1341,18 @@ among the other 2888 samples was 0.2184 versus an independent finer
 exterior. No samples over 3 dB. The original score list is unchanged.
 Next document the independent volume refinement experiment. The
 10 GHz axial run is in progress with the vector dispatch at 649222d.
+
+## Independent volume check of a dielectric junction
+
+See results/PARTITION.md for the command sequence, all errors, CPU,
+time and memory. For a cylinder split into two magnetic and dielectric
+media, the normalized maximum complex difference from the fine surface
+calculation decreased for every grid from 14 through 56 cells across
+the length. The largest dB error increased from 2.204 dB at 28 cells
+to 10.763 dB at 40, then decreased to 8.461 dB at 56. The 30 degree HH
+return is the problem. Extrapolation in cell width on the finest
+pair reduced that miss to 1.598 dB. It was less reliable on coarser
+pairs. Retain the experimental and junction warnings. Use the surface
+method for piecewise homogeneous materials. Next work on memory
+consumption of the largest reciprocal factors while the 10 GHz
+comparison runs.
