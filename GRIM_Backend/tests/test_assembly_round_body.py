@@ -361,6 +361,28 @@ class Finding(unittest.TestCase):
                 away, _ = round_body._nearest_piece(body.outline * [1.0, along], OUTLINE)
                 self.assertLess(away.max(), 3e-4)
 
+    def test_a_wing_larger_than_the_body(self):
+        """One straight or swept wing has more skin than the body, faces two ways only, and can carry a round pod."""
+        tube, pod = round_mesh(OUTLINE, 48), 0.4 * round_mesh(OUTLINE, 24) + [0.15, -0.03, 0.0]
+        for number, (half, chord, height, sweep, parts) in enumerate((
+                (0.25, 0.08, 0.0, 0.0, [tube]), (0.4, 0.08, 0.045, 0.0, [tube]), (0.35, 0.25, 0.0, 0.2, [tube]),
+                (0.4, 0.3, -0.03, 0.4, [tube]), (0.3, 0.1, 0.0, 0.3, [tube, pod]), (0.4, 0.25, 0.0, 0.0, [pod, tube]))):
+            # Each half is a wedge, thick at the rear.
+            one = box((1.0, 1.0, 1.0)) * [half, 0.014, chord] + [0.5 * half, 0.0, 0.0]
+            one[..., 1] *= 0.55 - 0.9 * one[..., 2] / chord
+            one += [0.0, height, -0.05]
+            one[..., 2] -= sweep * one[..., 0]
+            mesh = np.concatenate([*parts, one, (one * [-1.0, 1.0, 1.0])[:, ::-1]])
+            for name, turned in (("as it is", np.eye(3)), ("turned", Rotation.random(random_state=number).as_matrix())):
+                with self.subTest(half=half, chord=chord, height=height, solids=len(parts) + 2, name=name):
+                    body = find_round_body((mesh @ turned.T).astype(np.float32).astype(float))
+                    self.assertIsNotNone(body)
+                    self.assertGreater(body.shown, 0.98)
+                    self.assertLess(np.linalg.norm(np.cross(body.axis, turned[:, 2])), 1e-4)
+                    self.assertLess(np.linalg.norm(np.cross(body.foot, turned[:, 2])), 1e-4)
+                    self.assertAlmostEqual(body.outline[:, 0].max(), 0.05, delta=1e-4)
+                    self.assertAlmostEqual(np.ptp(body.outline[:, 1]), 0.5, delta=1e-4)
+
     def test_other_shapes_have_none(self):
         rng = np.random.default_rng(3)
         ribbon = round_mesh(OUTLINE, 48) * [1.6, 1.0, 1.0]
