@@ -1029,3 +1029,15 @@ disabled by default and unavailable in verification or material runs.
 Next use python -m checks.frequency_trial direct then with a separate
 tag, --reference direct and --tolerance 0.001 to measure actual end-to-end
 cost versus the independent series. Look for redundant remeshing.
+
+## Dense impedance comparison fields
+
+Reproduce results/loaded_dense.jsonl with python -m checks.coated_suite
+loaded dense --ghz 1.5 3 --options '{"algorithm":"dense"}'. Linux
+EPYC 9V74 four threads with one short probe pilot near the end. At
+1.5 GHz, 13,272 unknowns, 12.90 s and 572 MiB with full residual
+3.68e−13 and worst interior leakage 0.0544 of incident. At 3 GHz,
+49,536 unknowns, 138.26 s and 5498 MiB with full residual 1.10e−12
+and worst leakage 0.0946. These are algebra and consistency checks,
+not absolute accuracy. Next compare the symmetric solve with these
+two fields and compare both to a physically finer mesh.
