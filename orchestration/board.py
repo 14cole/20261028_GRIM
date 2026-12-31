@@ -153,9 +153,9 @@ def take(state, number, title, revises=None):
         state['enrolled'] = [e for e in state['enrolled'] if e['branch'] != entry['branch']] + [entry]
         print('enrolled', entry['session'], 'on', entry['branch'])
     elif kind == 'SUBMIT' or (kind == 'REVISE' and (revises or title)):  # with a title: more work on a merged update
-        # "Commit: ID", or a numbered list of commits, each line with its ID first.
-        said = data['Commit'].splitlines()[0] if 'Commit' in data else ' '.join(re.findall(r'(?m)^\d+\. `?([0-9a-f]{7,40})\b', comment['body']))
-        branch, sha = data['Branch'].split()[0].strip('`'), re.findall(r'\b[0-9a-f]{40}\b', said.lower())
+        # "Commit: ID", or a numbered list of commits, each line with its ID first, or the ID on the line of the branch.
+        said = data['Commit'].splitlines()[0] if 'Commit' in data else ' '.join(re.findall(r'(?m)^\d+\. `?([0-9a-f]{7,40})\b', comment['body'])) or data['Branch']
+        branch, sha = data['Branch'].split()[0].strip('`,'), re.findall(r'\b[0-9a-f]{40}\b', said.lower())
         if not sha:  # short IDs, such as 6a96532d; a comment's number has no letter
             short = re.findall(r'\b(?=\d*[a-f])[0-9a-f]{7,12}\b', said.lower())
             sha = [json.loads(gh(f'repos/{repo}/commits/{x}'))['sha'] for x in dict.fromkeys(short)]

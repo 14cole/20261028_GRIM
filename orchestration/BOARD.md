@@ -33,11 +33,13 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-31 17:36 UTC.
+Last updated 2026-12-31 17:37 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-276 | **PO Solver** · PO Solver: Full wave's time and memory show sooner, and so does a mesh that is replaced while it is read | [`9a2b2796`](https://github.com/14cole/20261028_GRIM/commit/9a2b27961f469e64b016a385cba6be81b99d3630) | In review | Complete Linux run, then Windows |
 
 ## Skeptical review of `main`
 
