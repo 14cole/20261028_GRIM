@@ -1449,3 +1449,19 @@ checks.test_hierarchy.LowRank.test_spill_and_chunks passed on rerun.
 Windows passes through 6124b85 in run 52998334672. Next check the
 largest storage forecasts and a compression option for adjacent
 axial strips. The earlier ax10 job is still assembling.
+
+## Physical strip merge experiment
+
+See results/EARLY.md for commands and complete measurements.
+The directly integrated upper corner of the largest 2 GHz loaded
+sector took 17.42 MB as separate compressed pieces and 11.90 MB
+after a single merge. A quarter at a time gave 14.64 MB peak
+and 11.85 MB final, increasing the merge time. Keep the extra pass
+for jobs under explicit disk pressure. These checks compare every
+matrix entry with the direct calculation. Fixed the previous
+checks.merge synthetic driver to regenerate original data from
+the RNG state, because consumed scratch arrays are now released.
+OPENBLAS_NUM_THREADS=1 python -m checks.merge --leaf 96 --parts 6
+--rank 24 --shared 32 --width 512 --mb 12 --label release passed
+the reconstruction check at 1.16e-6 relative Frobenius. Next
+implement the earlier merges with a bounded recovery path.

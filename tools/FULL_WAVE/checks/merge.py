@@ -26,11 +26,13 @@ def run(leaf,parts,rank,shared,width,mb,label):
         try:
             budget = Budget(int(mb*1e6))
             cfg = Settings(np.complex64,1.e-5,leaf,96,budget,None,Spool(files,10**10))
+            # The solver releases consumed extents after merging. Save
+            # the seed state so scoring can regenerate each original strip.
+            state = rng.bit_generator.state
             for _ in range(parts):
                 q = basis(leaf,rank)
                 v = random(rank,shared)@right
                 rows.append(Piece(cfg.store(q),cfg.store(v)))
-            original = list(rows)
             args = dict(leaf=leaf,parts=parts,rank=rank,shared=shared,width=width,
                         cap_MB=mb,bytes_stored=cfg.spool.end,label=label)
             start = perf_counter()
@@ -45,8 +47,9 @@ def run(leaf,parts,rank,shared,width,mb,label):
             args.update(cpu_seconds=process_time()-cpu,merge_seconds=perf_counter()-start,final_rank=len(out.v),
                         managed_peak=budget.peak,retained=budget.bytes,merges=budget.compressed)
             norm = error = 0.
-            for i,prev in enumerate(original):
-                x = prev.q.read().astype(complex)@prev.v.read()
+            rng.bit_generator.state = state
+            for i in range(parts):
+                x = basis(leaf,rank).astype(complex)@(random(rank,shared)@right)
                 y = out.q[i*leaf:(i+1)*leaf].astype(complex)@out.v
                 norm += np.linalg.norm(x)**2
                 error += np.linalg.norm(x-y)**2
