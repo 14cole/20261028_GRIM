@@ -1,7 +1,8 @@
-"""band_vehicle.py CHECKOUT VEHICLES NAME CASE GHZ;GHZ;… [finer=1.6]: does "Full wave" hold between the usual test frequencies?
+"""band_vehicle.py CHECKOUT VEHICLES NAME CASE GHZ;GHZ;… [finer=1.6] [most=32000]: does "Full wave" hold between the usual test frequencies?
 
 cad_NAME.npy of VEHICLES (meters, nose at +z) with the coating CASE as in finer_vehicle.py, solved by GRIM with the triangles that
-the tab takes at each frequency, and again with sides shorter by "finer". VV and HH from nose to tail at the elevations 0 to 30.
+the tab takes at each frequency, and again with sides shorter by "finer", or by less where that would take more than "most"
+unknowns (32,000 need 8.2 GB). VV and HH from nose to tail at the elevations 0 to 30.
 Both solutions are GRIM's: the difference shows what the size of the triangles does, and a false resonance, which would stand at
 another frequency with other triangles.
 """
@@ -37,7 +38,8 @@ def main():
         impedance = np.array([[value / ETA0] for value in values]) if values else None
         side = fw.Plan(fw.Size.of(shape, share), [ghz], 724, impedance).largest()[1] * ghz * 1e9 / C0
         mine, few, took = solved_with(turned, coat, values, ghz, side)
-        right, many, longer = solved_with(turned, coat, values, ghz, side / float(option.get("finer", "1.6")))
+        ratio = min(float(option.get("finer", "1.6")), (float(option.get("most", "32000")) / few) ** 0.5)
+        right, many, longer = solved_with(turned, coat, values, ghz, side / ratio)
         words = []
         for p, label in enumerate(("VV", "HH")):
             level = db(right[:, p])

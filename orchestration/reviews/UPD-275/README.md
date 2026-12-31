@@ -127,6 +127,24 @@ It also checked the window and the compiled parts of both steps ([D1](https://gi
 | With a vehicle the time and memory of a full-wave run appear 6 to 7 s later than they could: the tab tries four ways of PO first. In a trial that tries full wave first they show after 1.3 to 2.6 s instead of 7.5 to 9.3 s, with the same numbers ([D1.1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8254614509)) | Right by the code. **Solve** doesn't have to wait for them, it can be pressed at once |
 | The libraries for Windows and Linux work on processors without AVX2, 18 of 18 runs on emulated ones, and built again from their source they are the same bytes | The same bytes, and the same fields without AVX2 |
 
+## Between the usual frequencies
+
+Codex's disk was off only between 1, 1.5 and 2 GHz, where tests usually are. So the other bodies were solved at other frequencies, too: ball, can, disk, lens, cone and duct at 1.15, 1.25, 1.35, 1.7, 2.3 and 2.6 GHz, the thin disk, the pointed body and the thin tube at 1.15, 1.35, 1.7 and 2.3 GHz. **They are as good there.**
+
+| Coating all over | Looks | Within 1 / 3 dB | Lowest share within 3 dB for one body, frequency and polarization | Largest difference within 20 dB of the peak |
+| --- | --- | --- | --- | --- |
+| magnetic | 69,504 | 95.6 / 99.6% | 92.3%, lens at 1.15 GHz, VV | 2.5 dB |
+| dielectric | 69,504 | 95.6 / 99.3% | 87.3%, lens at 2.3 GHz, VV | 1.9 dB |
+| 377 ohm | 60,816 | 95.1 / 98.6% | 91.2%, pointed body at 2.3 GHz, HH | 2.2 dB |
+
+The ball with 377 ohm isn't counted: by theory it returns nothing at all.
+
+A whole vehicle, GRIM's own triangles against its own finer ones ([`band_vehicle.py`](band_vehicle.py)), 1,448 looks at each frequency:
+
+| Vehicle and coating | Frequencies | Within 1 / 3 dB | Largest difference within 30 dB of the peak |
+| --- | --- | --- | --- |
+| Rocket with four tail fins, magnetic on the fins | 1.13, 1.27, 1.42, 1.6, 1.8 and 2.1 GHz, sides 1.4 to 1.7 times shorter | 98.5 / 99.9% | 1.8 dB |
+
 ## Time and memory
 
 The example rocket in the tab at 1.5 GHz with 360 looks, on a Windows runner with four processor cores and 16 GB:
