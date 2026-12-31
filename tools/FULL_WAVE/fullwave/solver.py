@@ -36,6 +36,7 @@ class Options:
     memory_gb: float = 24.
     symmetry: bool = True
     share: float = .03
+    compress_rhs: bool = True
     fit: bool = True
     verify: bool = False
     strict: bool = False
@@ -286,7 +287,8 @@ def _run(p, r, pol, transmitter, options, cancel):
         args['share'] = 0.
         w = waves(p.mesh, p.electric, k, r, pol, **args)[1]
     stats.record('excitation', started)
-    z = solve_blocks(p.operator, p.blocks, b, w, threads=options.threads, mono=mono, cancel=cancel, stats=stats)
+    z = solve_blocks(p.operator, p.blocks, b, w, threads=options.threads, mono=mono, cancel=cancel,
+                     stats=stats, compress_rhs=options.compress_rhs)
     if mono:
         z = unfold(z)
         mismatch = float(np.max(abs(z[:, 0, 1]-z[:, 1, 0]))/max(np.max(abs(z)), 1.e-100))
@@ -297,6 +299,7 @@ def _run(p, r, pol, transmitter, options, cancel):
         p.alerts.append('A very small LU pivot suggests ill-conditioning')
     p.diagnostics.update(times=stats.seconds, relative_residual=stats.residual,
                          pivot_ratio=stats.minimum_pivot, columns=stats.solved_columns,
+                         nonzero_columns=stats.incident_columns, incident_error=stats.rhs_error,
                          independent_looks=len(r), seconds=perf_counter()-started)
     return z[:, [0, 1, 0, 1], [0, 1, 1, 0]]
 

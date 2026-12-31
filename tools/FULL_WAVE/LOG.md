@@ -221,3 +221,18 @@ floor with the external solver. Identical fields despite reducing
 projection of the matrix from 5.80 to 1.39 s. Overall timing is noisy.
 Run the same command with 1.5 for the smaller profile. Next reduce the
 number of solves and target the largest component, panel assembly.
+
+## Independent right-hand sides
+
+Repeating checks.measure at survey quality on the 1.5 and 3 GHz rocket,
+the signed row sketch plus pivoted QR required 303 and 494 out of 1078
+nonzero columns. Random row selection alone (checks.rank_profile) missed
+important support and both runs fell back to all 1078 columns. Every
+column is checked against the original excitation. The peak-normalized
+change in any scattered polarization was below 1.84e−12. Reproduce
+results/rocket_sampled.jsonl and results/rocket_sketch.jsonl by changing
+the module name and save prefix as indicated. Use `python -m checks.deltas
+projected sketch results/rocket_sketch.jsonl` for the field changes.
+This saves solve and residual work. Wall times remain dominated by matrix
+assembly and factorization. Next specialize the far air kernel and test
+its change relative to scalar integration in repeated trials.

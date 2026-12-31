@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from time import perf_counter
 import warnings
+import math
 
 import numpy as np
 from scipy.linalg import lu_factor, lu_solve, LinAlgWarning
@@ -18,6 +19,8 @@ class Stats:
     residual: float = 0.
     minimum_pivot: float = 1.
     solved_columns: int = 0
+    incident_columns: int = 0
+    rhs_error: float = 0.
     alerts: list = field(default_factory=list)
 
     def record(self, name, start):
@@ -132,7 +135,65 @@ def assemble(operator, blocks, threads, cancel, stats):
     return out
 
 
-def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, stats=None):
+def rhs_subset(b, cancel, tolerance=2.e-10, *, sketch=True):
+    """Pivoted QR on signed sums of test functions, followed by a full residual test.
+
+    Return selected actual incident fields and coefficients to reconstruct
+    the others. An inaccurate or expensive compression falls back to the
+    original columns without a change in the requested angular grid.
+    """
+    from scipy.linalg import qr, solve_triangular
+    n,count = b.shape
+    if count<64 or n<160 or not tolerance:
+        return b, None, 0.
+    # Cap QR work for nonsmooth collections. Try the subset only when it
+    # predicts enough redundant right-hand sides to pay for the check.
+    check(cancel)
+    rows = min(n, 384, max(72, math.ceil(.7*count)))
+    rng = np.random.default_rng(14053)
+    if sketch:
+        from scipy.sparse import csr_matrix
+        # Random row samples can miss tips and isolated components. Include
+        # every row once with an independent sign in a CountSketch.
+        reduction = csr_matrix((rng.choice([-1.,1.],n),
+                                (rng.integers(rows,size=n),np.arange(n))),shape=(rows,n))
+        sample = reduction @ b
+    else:
+        sample = b[rng.choice(n,rows,replace=False)]
+    r,piv = qr(sample,mode='r',pivoting=True,check_finite=False,overwrite_a=True)
+    diag = np.abs(np.diag(r))
+    rank = int(np.count_nonzero(diag>tolerance*.03*diag.max()))
+    if rank==0 or rank>=min(int(.75*count),rows-12):
+        return b, None, 0.
+    check(cancel)
+    coeff = solve_triangular(r[:rank,:rank],r[:rank,rank:],check_finite=False)
+    basis = np.asfortranarray(b[:,piv[:rank]])
+    peak = 0.
+    for start in range(0,count-rank,128):
+        check(cancel)
+        target = b[:,piv[rank+start:rank+start+128]]
+        delta = basis@coeff[:,start:start+128]-target
+        peak = max(peak,float(np.max(np.linalg.norm(delta,axis=0)/
+                                  np.maximum(np.linalg.norm(target,axis=0),1.e-100))))
+        if peak>tolerance:
+            return b, None, 0.
+    return basis, (piv,coeff), peak
+
+
+def expand_rhs(x, subset, cancel):
+    if subset is None:
+        return x
+    piv, coeff = subset
+    count = x.shape[1]
+    out = np.empty((len(x),len(piv)),complex,order='F')
+    out[:,piv[:count]] = x
+    for start in range(0,len(piv)-count,128):
+        check(cancel)
+        out[:,piv[count+start:count+start+128]] = x@coeff[:,start:start+128]
+    return out
+
+
+def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, stats=None, compress_rhs=True):
     stats = stats or Stats()
     result = np.zeros((w.shape[1]//2, 2, 2), complex)
     matrices = assemble(operator, blocks, threads, cancel, stats)
@@ -141,6 +202,7 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         if identity:
             return data
         return reduce_rows(data.T,p,threads,cancel).T
+    peak_b = np.max(abs(b))
     # Release the largest original matrices first.
     for idx in sorted(range(len(blocks)), key=lambda i: -len(blocks[i].rows)):
         check(cancel)
@@ -156,13 +218,27 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
             rhs /= q.multiplicity[:, None]
         # Exact parity zeros occur at principal planes. Discard only
         # columns at roundoff relative to the original excitation.
-        nonzero = np.max(abs(rhs), axis=0)>np.max(abs(b))*1.e-14
+        nonzero = np.max(abs(rhs), axis=0)>peak_b*2.e-13
         stats.record('projection', tic)
         if not nonzero.any():
             continue
-        x = np.zeros_like(rhs, order='F')
-        x[:, nonzero] = factor_and_solve(z, rhs[:, nonzero], stats, cancel)
-        del z
+        tic = perf_counter()
+        active = rhs if nonzero.all() else rhs[:,nonzero]
+        stats.incident_columns += active.shape[1]
+        basis, reconstruction, error = rhs_subset(active, cancel, 2.e-10 if compress_rhs else 0.)
+        stats.rhs_error = max(error, stats.rhs_error)
+        stats.record('selection',tic)
+        x_small = factor_and_solve(z, basis, stats, cancel)
+        del z, basis, active
+        tic = perf_counter()
+        x_active = expand_rhs(x_small,reconstruction,cancel)
+        if nonzero.all():
+            x = x_active
+        else:
+            x = np.zeros_like(rhs,order='F')
+            x[:,nonzero] = x_active
+        del x_small, x_active, reconstruction
+        stats.record('expansion',tic)
         tic = perf_counter()
         for p, u in zip(q.lifts, np.split(x, len(q.lifts), axis=1)):
             result += contract(project(p,w), u, mono)

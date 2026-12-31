@@ -24,3 +24,19 @@ class Projection(unittest.TestCase):
             reduce_rows(data,p,3,None,out,np.ones(n,int))
         with self.assertRaises(InterruptedError):
             reduce_rows(data,p,3,lambda:True)
+
+    def test_rhs_reconstruction(self):
+        from fullwave.direct import rhs_subset, expand_rhs
+        rng = np.random.default_rng(4298)
+        def random(m,n):
+            return rng.normal(size=(m,n))+1j*rng.normal(size=(m,n))
+        b = random(300,21)@random(21,301)
+        v, subset, error = rhs_subset(b,None)
+        self.assertEqual(v.shape[1],21)
+        self.assertLess(error,1.e-11)
+        np.testing.assert_allclose(expand_rhs(v,subset,None),b,atol=1.e-11)
+        # A row missed by the sample must force a fallback if it changes rank.
+        b[0] = random(1,301)[0]
+        v, subset, error = rhs_subset(b,None)
+        np.testing.assert_allclose(expand_rhs(v,subset,None),b,atol=1.e-11)
+        self.assertIsNone(rhs_subset(random(320,300),None)[1])
