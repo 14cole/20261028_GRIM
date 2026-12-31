@@ -2713,3 +2713,18 @@ both Linux dispatch paths and Windows. Use stable sorting for future
 solves after the ongoing historical mesh controls finish. Keep these
 earlier meshes reproducible for comparisons. Next finish the 3 GHz
 rank study, interpolation constraints and the release regression.
+
+## Rank threshold and block width
+
+See results/RANKS.md. Finished all eight full 3 GHz impedance
+comparisons against the dense 49,536-current fields. With maximum
+leaf 2,048, 1e−5 took 38.15 s and 3e−5 took 36.53 s. Every tested
+setting stayed within 0.00188 dB through the floor and 0.02555 dB
+below it. Algebraic agreement on this case does not bound physical
+error or justify easing the default. Use 2,048 for the next large
+impedance test. The 10 GHz repeat can now test packed storage,
+rank selection and the inverse application separately on smaller
+grids before committing the large run.
+
+The refined Austin IIE run has started. Mark that time as shared
+with short, low-priority one-thread frequency regressions.

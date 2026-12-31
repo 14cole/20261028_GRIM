@@ -24,6 +24,7 @@ For the preselection mesh defaults in older reports, use `fin_refine=false` or t
 
 * [10 GHz PEC sweep](LARGE_PEC.md) — Resource use, consistency and cancellation inside the metal.
 * [10 GHz impedance sweep](LARGE_SKIN.md) — Impedance boundary, resource use and comparison with the time goal.
+* [Compression sensitivity of the two-current surface](RANKS.md) — Effects of block width and local rank thresholds on impedance fields.
 * [Loaded skin and explicit layer on the finned body](COATING.md) — Keep the local surface model separate from the resolved dielectric.
 * [Sharp layer at the fin root](MITER.md) — Corner offsets, physical displacement and resource limits.
 * [Rechecking every look on a finer finned-body mesh](EDGES.md) — Mesh and equation choices, including cases with misleading agreement.
