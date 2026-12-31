@@ -449,11 +449,16 @@ F = F_estimate(whole mesh) - F_estimate(round body) + F_BoR(round body)
 
 `round_body.py` finds that body in the mesh. Lines that the normals of most of the skin meet are tried as
 its axis. Each triangle counts there with its whole face, so it does not matter how a flat side is cut into
-triangles. Of a mesh of more than 20,000 triangles, the search looks at all large ones, such as those of
+triangles. A large wing, or fins that are not spread evenly, can pull such a line away from the body. So lines
+that three triangles tell are tried as well: the normals of a tube or a cone make one angle with its axis, and
+meet it. Three are drawn 2,000 times by their area, always the same ones, and 500 others tell which three lines
+are the best. A tube has skin on every side of its axis and a wing on two only, so the direction with less of it
+counts. Of a mesh of more than 20,000 triangles, the search looks at all large ones, such as those of
 fins, and at an even part of the others, which then count for all of them. An axis within 0.00005 of the
-body size of an axis of the mesh is that axis. 29 cuts along the axis, at odd angles so that some pass
+body size of an axis of the mesh is that axis. 29 cuts along each axis, at odd angles so that some pass
 between the fins, each give an outline from one end of the axis to the other. The one whose surface shows
-the most in the mesh is taken, and at least 60% of its surface must be there. Each triangle counts with the
+the most in the mesh is taken, and at least 60% of its surface must be there. Of several axes, that with the
+most skin around it is the body's, so a round pod below the wing is not. Each triangle counts with the
 part of it that lies within 0.001 of the body size of the outline. Those that face around the axis, as the
 sides of fins do, do not count, so a cut along a fin does not turn it into a disk. Fins hide only their
 feet. As their tips and edges pull a bit at the axis, it is then fitted once more to the skin in this cut
