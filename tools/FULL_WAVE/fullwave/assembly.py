@@ -154,7 +154,7 @@ class Operator:
         if abs(k)*h>3.5:
             raise ValueError("A panel is too long for near quadrature. Reduce the mesh spacing")
         self.par = np.array([k0, k.real, k.imag, eps.real, eps.imag, mu.real, mu.imag,
-                             share, int(high), int(both), damping, 0., 384., 1., 1.], dtype=float)
+                             share, int(high), int(both), damping, 0., 384., 1., 1., 0.], dtype=float)
         if rules is None:
             if both:
                 # Transmission involves near cancellation of large currents.
@@ -187,6 +187,12 @@ class Operator:
         self._set_rules(('six','twelve',6,8,5,7,10,14,20,28))
         self.par[8] = 1.  # tighter Taylor tail and larger near zone
         self.near_stats.fill(0.)
+
+    def reciprocal(self):
+        """Use the mean of both near integration orders in a symmetric formulation."""
+        if self.share:
+            raise ValueError("The combined-field test is not transpose symmetric")
+        self.par[15] = 1.
 
     def near_report(self):
         _,count,fail,worst,a,b,n,splits,points = self.near_stats

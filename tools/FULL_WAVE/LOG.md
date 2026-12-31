@@ -789,3 +789,17 @@ checks.test_blocked checks.test_cyclic passed, including offset
 substitution in both precisions, unrelated rows unchanged. Next test
 work-limit decisions at large ranks and complete the physical-method
 notes while the large job continues.
+
+## Reciprocal quadrature
+
+Both libraries built twice with matching hashes (python native/build.py
+--install then python native/build.py). Use OPENBLAS_NUM_THREADS=1
+python -m checks.reciprocal followed by --reciprocal to recreate
+results/reciprocal.jsonl. Linux EPYC 9V74 one thread during the large
+survey. The one-sided source analytic rule gave relative transpose
+defects up to 1.54e−4 even in symmetric formulations. Averaging the
+two orders on close pairs reduced all four defects below 3.4e−16.
+The CFIE remains nonsymmetric. This is a discrete equivalence test
+against the full matrix, no claim of absolute field accuracy. Next
+use the reciprocal matrices for a symmetric HODLR variant, including
+scaling by orbit size and direct physical rows for residuals.

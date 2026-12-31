@@ -325,6 +325,23 @@ static inline z curl_entry(vec x,vec y,const Moments *m){
 
 #include "near.h"
 
+/* Transpose, not Hermitian symmetry. The kernel gradient changes sign
+   when exchanging the test and source locations. The two cross terms
+   of curl_entry are interchanged. Use this only with reciprocal tests. */
+static inline Moments mean_pair(Moments m,Moments r,int both){
+    m.s=.5*(m.s+r.s);
+    m.w=.5*(m.w+r.w);
+    m.u=scale(plus(m.u,r.v),.5);
+    m.v=scale(plus(m.v,r.u),.5);
+    if(both){
+        m.g=scale(plus(m.g,scale(r.g,-1.)),.5);
+        m.h=scale(plus(m.h,r.j),.5);
+        m.j=scale(plus(m.j,r.h),.5);
+        m.curl=.5*(m.curl+r.curl);
+    }
+    return m;
+}
+
 /* A real sparse map from half functions to the requested current basis. */
 typedef struct {const int *start,*index; const double *value;} Map;
 static inline void scatter(z *out,int width,const Map *r,int i,const Map *c,int j,z value){
@@ -397,6 +414,7 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
     const double rot0=-op.share*(.25/FOURPI);
     const int tile=par[12]>0.?(int)par[12]:nc;
     const int affine=!op.both && par[13]!=0.;
+    const int reciprocal=par[15]!=0. && op.share==0.;
     for(int lo=0;lo<nc;lo+=tile){
       int end=lo+tile<nc?lo+tile:nc;
       for(int ii=0;ii<nr;ii++){
@@ -410,7 +428,17 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
             if(control && sq(sub(a->c,b->c))<=3.240000001*max_d(a->h,b->h)*max_d(a->h,b->h)){
                 m=controlled(a,b,&op,i==j,rules+4,control,i,j,stop);
                 if(*stop){free(temporary);return 1;}
+                if(reciprocal){
+                    Moments other=i==j?m:controlled(b,a,&op,0,rules+4,control,j,i,stop);
+                    if(*stop){free(temporary);return 1;}
+                    m=mean_pair(m,other,op.both);
+                }
             }else m=moments(a,b,&op,i==j);
+            if(reciprocal && !control && sq(sub(a->c,b->c))<=
+                    (op.high?3.240000001:1.900000001)*max_d(a->h,b->h)*max_d(a->h,b->h)){
+                Moments other=i==j?m:moments(b,a,&op,0);
+                m=mean_pair(m,other,op.both);
+            }
             if(affine){
                 air_rows(i,j,a,b,&m,r,c,width,out,sheet,e0,s0,rot0,op.share);
                 continue;
