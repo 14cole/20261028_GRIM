@@ -10,6 +10,18 @@ if [ -z "${FW_TREE:-}" ]; then
     git -C .. archive "$rev" GRIM_Backend/po/calculation GRIM_Backend/po/example/dielectric_100mil.csv tools/GHOST/ghost_backend | tar -x -C "$FW_TREE"
 fi
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+case "${1:-}" in
+    B2check)
+        shift
+        OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python full_wave_regression.py "$@"
+        exit ;;
+    B2window)
+        if [ "${2:-}" = "--fresh" ]; then python disk_band_ref.py; fi
+        python disk_runs.py
+        OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python -c 'from disk_runs import controls, refine_minimum; controls(); refine_minimum()'
+        python disk_window_report.py
+        exit ;;
+esac
 python dielectric_ref.py
 OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 python dielectric_build.py
 python dielectric_trial.py
