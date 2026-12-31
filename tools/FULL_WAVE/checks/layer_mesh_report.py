@@ -44,7 +44,7 @@ def write(files,store):
            'thicknesses. The normal default would reject that geometry. The [miter tests](MITER.md) '
            'explain the reason. The wall time includes mesh and sweep. MiB is peak RSS through '
            'the solve. The earlier case shared the CPU with other work. The local cap tests '
-           'overlapped short, lower-priority data and meshing checks.','',
+           'overlapped short, lower-priority data and meshing checks. The standard run overlapped brief, lower-priority unit tests.','',
            '## Hold the piecewise planar geometry fixed','',
            'Start with the original edge order and the same survey surface. After calculating '
            'the paired offsets, bisect any long edge of either surface on both. Use the same '
@@ -99,6 +99,18 @@ def write(files,store):
                 change = 20*np.log10(np.maximum(a,1.e-15*b.max())/np.maximum(b,1.e-15*b.max()))
                 for i,c in zip(*np.nonzero(abs(change)>1)):
                     w.writerow([k,base,i,['VV','HH'][c],change[i,c],int(b[i,c]<.01*b.max()),abs(x[i,c]-y[i,c])])
+    if 'standard' in vals:
+        a = detail(vals['standard'],vals['earlier'])
+        b = detail(vals['standard'],vals['cap1.85'])
+        out += ['','## Interpreting the change of size','',
+                f"The standard run moved {a['over_3dB']} co-polar samples by over 3 dB "
+                f"through the earlier floor. The largest change was {a['worst_dB']:.3f} dB. "
+                f"Using the revised survey basis as denominator instead gives {b['over_3dB']} "
+                f"misses and {b['worst_dB']:.3f} dB. The higher global resolution changes "
+                'the sampled miter field and both approximating surfaces. Local bisections '
+                'alone cannot test this effect. The small residual and interior maximum in '
+                'the standard run are insufficient to accept this geometry. Require an '
+                'independent coating description at the sharp tip and a refinement study.']
     out += ['','## Alerts','']
     for k,r in complete.items():
         for text in r['details']['alerts']:

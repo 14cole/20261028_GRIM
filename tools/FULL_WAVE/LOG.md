@@ -2964,3 +2964,17 @@ wall and a separate current alert passed locally. The previous
 Windows revision 22d7ef4 is also before this change. Check the
 next CI run. The standard physical-layer trial shared this host
 with brief, lower-priority unit tests during factorization.
+
+## Globally remeshing the sharp coating
+
+The additional standard entry in [MESH_LAYER](results/MESH_LAYER.md)
+used 86,544 currents and changed 56 co-polar samples by over 3 dB
+through the survey floor, with a maximum change of 10.679 dB.
+The compressed residual was 1.392e−5 and the interior maximum
+0.002046 of incident. Both metrics miss this failure. Marked the
+coverage table explicitly. Never endorse this miter without
+independent tip geometry. The default limit rejects it.
+
+Next check the quadrature separately with the old survey geometry
+held fixed. Preserve all the existing trials. Full join replays
+are running in three orders before the cyclic tests.

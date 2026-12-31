@@ -1,6 +1,6 @@
 # Sensitivity of a resolved 2 mm coating on fins
 
-Linux x64, AMD EPYC 9V74 80-Core Processor, four native and BLAS workers on a four-core quota. One fresh process for each 1.5 GHz sweep of 360 equatorial azimuths. Unit-amplitude incidence on the 100 inch GRIM assembly rocket with a PEC core and a 2 mm layer of εr = 2.72 − 0.08j, μr = 1.15 − 0.02j. The generator here accepts ideal sharp miters as long as 12 layer thicknesses. The normal default would reject that geometry. The [miter tests](MITER.md) explain the reason. The wall time includes mesh and sweep. MiB is peak RSS through the solve. The earlier case shared the CPU with other work. The local cap tests overlapped short, lower-priority data and meshing checks.
+Linux x64, AMD EPYC 9V74 80-Core Processor, four native and BLAS workers on a four-core quota. One fresh process for each 1.5 GHz sweep of 360 equatorial azimuths. Unit-amplitude incidence on the 100 inch GRIM assembly rocket with a PEC core and a 2 mm layer of εr = 2.72 − 0.08j, μr = 1.15 − 0.02j. The generator here accepts ideal sharp miters as long as 12 layer thicknesses. The normal default would reject that geometry. The [miter tests](MITER.md) explain the reason. The wall time includes mesh and sweep. MiB is peak RSS through the solve. The earlier case shared the CPU with other work. The local cap tests overlapped short, lower-priority data and meshing checks. The standard run overlapped brief, lower-priority unit tests.
 
 ## Hold the piecewise planar geometry fixed
 
@@ -12,6 +12,7 @@ Start with the original edge order and the same survey surface. After calculatin
 | cap1.85 | survey | 56,844 | 134.64 | 1541.1 | 1.04e-05 | 0.06989 | 2.712e-16 | Added 8 paired edge midpoints. Longest edge 0.048907 m before and 0.038932 m after |
 | cap3.5 | survey | 56,772 | 127.03 | 1517.0 | 1.127e-05 | 0.006773 | 2.726e-16 | None |
 | cap1.5 | survey | 57,492 | 126.84 | 1603.6 | 1.383e-05 | 0.005398 | 2.446e-16 | Added 80 paired edge midpoints. Longest edge 0.048907 m before and 0.034922 m after |
+| standard | standard | 86,544 | 256.21 | 1740.9 | 1.392e-05 | 0.002046 | 3.153e-16 | None |
 
 ## Complete angular checks
 
@@ -22,9 +23,17 @@ Compare every unique pair. The second run supplies the joint co-polar peak and t
 | cap1.85 | earlier | 718 | 98.61% | 2 | 3.86629 | 36° VV | 2 | 4.74326 | 0.0070744 |
 | cap3.5 | earlier | 718 | 100.00% | 0 | 0.000289846 | 36° VV | 0 | 0.000841345 | 1.312e-06 |
 | cap1.5 | earlier | 718 | 98.61% | 0 | 1.52425 | 303° HH | 0 | 2.14511 | 0.0056571 |
+| standard | earlier | 718 | 72.42% | 56 | 10.6785 | 232° HH | 2 | 8.827 | 0.028333 |
 | cap3.5 | cap1.85 | 716 | 98.88% | 0 | 2.79578 | 145° VV | 4 | 4.7441 | 0.0070834 |
 | cap1.5 | cap1.85 | 716 | 98.32% | 0 | 2.60177 | 143° VV | 2 | 3.59714 | 0.0068412 |
+| standard | cap1.85 | 716 | 71.79% | 56 | 10.4523 | 232° HH | 4 | 4.08374 | 0.022295 |
 | cap1.5 | cap3.5 | 718 | 98.61% | 0 | 1.52427 | 303° HH | 0 | 2.14595 | 0.0056569 |
+| standard | cap3.5 | 718 | 72.42% | 56 | 10.6787 | 232° HH | 2 | 8.82784 | 0.028333 |
+| standard | cap1.5 | 716 | 75.42% | 52 | 9.21569 | 232° HH | 4 | 6.92951 | 0.023532 |
+
+## Interpreting the change of size
+
+The standard run moved 56 co-polar samples by over 3 dB through the earlier floor. The largest change was 10.678 dB. Using the revised survey basis as denominator instead gives 56 misses and 10.452 dB. The higher global resolution changes the sampled miter field and both approximating surfaces. Local bisections alone cannot test this effect. The small residual and interior maximum in the standard run are insufficient to accept this geometry. Require an independent coating description at the sharp tip and a refinement study.
 
 ## Alerts
 
@@ -32,6 +41,7 @@ Compare every unique pair. The second run supplies the joint co-polar peak and t
 * cap1.85. Long coating miter at a sharp edge. Check the modeled tip against the physical part
 * cap3.5. Long coating miter at a sharp edge. Check the modeled tip against the physical part
 * cap1.5. Long coating miter at a sharp edge. Check the modeled tip against the physical part
+* standard. Long coating miter at a sharp edge. Check the modeled tip against the physical part
 
 ## Reproduce
 
@@ -45,5 +55,8 @@ python -c "from checks.large_pec import load; import numpy as np; np.save('scrat
   python -m checks.miter_control --cap 3.5 rocket 1.5 --options '{"quality":"survey","algorithm":"symmetric","miter_limit":12,"threads":4}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --compare scratch/layer-survey-rocket-1.5.npy --save scratch/layer-cap3.5-rocket-1.5.npy || exit
   python -m checks.miter_control --cap 1.5 rocket 1.5 --options '{"quality":"survey","algorithm":"symmetric","miter_limit":12,"threads":4}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --compare scratch/layer-survey-rocket-1.5.npy --save scratch/layer-cap1.50-rocket-1.5.npy || exit
 ) >results/miter_caps.jsonl
-python -m checks.layer_mesh_report --collect results/miter_caps.jsonl
+(
+  python -m checks.legacy_measure rocket 1.5 --options '{"quality":"standard","algorithm":"symmetric","miter_limit":12,"threads":4,"scratch_dir":"scratch","cache_waves":true}' --model '{"blocks":{"*":{"minus":"pec","plus":"air","layers":[{"material":"outer","thickness_m":0.002}]}},"materials":{"outer":{"eps":[2.72,-0.08],"mu":[1.15,-0.02]}}}' --compare scratch/layer-survey-rocket-1.5.npy --save scratch/layer-standard-rocket-1.5.npy || exit
+) >results/layer_standard.jsonl
+python -m checks.layer_mesh_report --collect results/miter_caps.jsonl results/layer_standard.jsonl
 ~~~
