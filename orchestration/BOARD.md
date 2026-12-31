@@ -32,11 +32,13 @@ What you will notice:
 
 Earlier changes: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-31 07:09 UTC.
+Last updated 2026-12-31 07:35 UTC.
 
 ## Submissions
 
-None in progress.
+| ID | Update | Commit | State | Next |
+|---|---|---|---|---|
+| UPD-274 | **PO Solver** · PO Solver: "Full wave" solves the whole body of bare metal with all its waves | [`81a60a13`](https://github.com/14cole/20261028_GRIM/commit/81a60a1365c6c89c34c0e5b0bed2734b0d29d033) | In review | Reviewer: Linux and Windows runs, exact bodies, false resonances, refusals, texts |
 
 ## Skeptical review of `main`
 

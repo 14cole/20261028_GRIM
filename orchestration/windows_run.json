@@ -2,22 +2,22 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-273",
+        "version": "UPD-274",
         "part": "tests",
         "only": "1/3"
       },
       {
-        "version": "UPD-273",
+        "version": "UPD-274",
         "part": "tests",
         "only": "2/3"
       },
       {
-        "version": "UPD-273",
+        "version": "UPD-274",
         "part": "tests",
         "only": "3/3"
       },
       {
-        "version": "UPD-273",
+        "version": "UPD-274",
         "part": "probes"
       }
     ]
@@ -27,20 +27,11 @@
   },
   "random": {
     "version": [
-      "UPD-273"
+      "UPD-274"
     ],
     "seed": [
-      6743
+      6744
     ]
   },
-  "scripts": [
-    {
-      "version": "UPD-273",
-      "script": "UPD-264/on_windows/on_sphere.py"
-    },
-    {
-      "version": "UPD-273",
-      "script": "UPD-264/on_windows/on_coated.py"
-    }
-  ]
+  "scripts": []
 }
