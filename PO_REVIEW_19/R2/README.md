@@ -47,7 +47,7 @@ On all 1,296 design comparisons at 5 GHz, the four matched controls give the sam
 |Strict four-control subset|52|48|72|172 / 172|0.491|
 |All 16 beyond ±0.5 dB plus complex checks|20|16|36|72 / 72|0.540|
 
-At **25°/+60° VV** ordinary b gives D **−43.312** and K **−48.249 dBsm**, 23.632 and 28.103 dB down. The −4.937 dB change spans −5.642 to −3.153 dB across the 16 choices. The ordinary selection excludes this case. At **0°/+60° VV** the D and K levels of −41.325 and −44.034 dBsm (21.645 and 23.888 down) give −2.709 dB. The ordinary selection retains this case and all 16 signs agree, but the range from −3.352 to −1.928 dB crosses the 3 dB mark.
+At **25°/+60° VV** ordinary b gives D **−43.312** and K **−48.249 dBsm**, 23.632 and 28.103 dB down. The −4.937 dB change spans −5.642 to −3.153 dB across the 16 choices. The ordinary selection excludes this case. At **0°/+60° VV** the D and K levels of −41.325 and −44.034 dBsm (21.645 and 23.888 down) give −2.709 dB. The ordinary selection retains this case and all 16 signs agree, but the range from −3.351 to −1.928 dB crosses the 3 dB mark.
 
 A smaller step illustrates the sign problem. At 50°/−60° VV, D and S return −35.530 and −36.521 dBsm, 18.839 and 19.762 dB down. The ordinary b step of −0.991 dB spans −2.327 to +0.631 dB over the mixed choices. Neither ordinary grid test passes at this sample.
 
