@@ -2531,3 +2531,18 @@ exactly in the public unit. The next smaller value is still refused.
 All seven tests in checks.test_input and checks.test_materials passed,
 including preservation of existing output on job rejection. Full
 regression tests and the sector trials remain in progress.
+
+## Repeat the physical sector in three orders
+
+See results/TREES.md for the 24 new rows, medians and individual
+errors. Reproducing "current" now explicitly sets the historical
+1,536 threshold. The 768 LDL trial had 14.77 s median against
+16.59 s and saved 42.95 MB of factors. Its worst weak change was
+0.001365 dB and its largest full residual 1.11e−6. Panel widths
+256 and 768, forcing early dense expansion through 2,500 and
+grouping quarters all failed to improve this median. Test the
+smaller threshold on other full solves before adopting it.
+Windows passed 5aa60d3 and 90275f8. The Austin magnetic plates
+are running. A layout pilot at 3 GHz has fewer basis supports
+crossing the boundaries of nonuniform strips. Dynamic memory
+and matrix rank could still increase.

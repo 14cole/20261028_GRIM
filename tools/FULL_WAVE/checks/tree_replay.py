@@ -101,8 +101,9 @@ def alternative(h,variant,details,*,minrows=800,shape=3.,batch=96):
         if variant in ('panels','wide','medium','packed256','packed768'):
             stack.enter_context(patch.object(blocked,'substitute',panels))
             stack.enter_context(patch.object(blocked,'decompose',decompose))
-        if variant in ('ldl','lu','packed256','packed768'):
-            stack.enter_context(patch.object(reciprocal,'MIN_SIZE',10**9 if variant=='lu' else 768))
+        # Freeze the threshold used by the original, pre-tuning control.
+        threshold = 768 if variant in ('ldl','packed256','packed768') else 1536
+        stack.enter_context(patch.object(reciprocal,'MIN_SIZE',10**9 if variant=='lu' else threshold))
         if variant=='single':
             stack.enter_context(patch.object(blocked,'_PRODUCT_WORK',1_280_000_000))
         if variant=='column':

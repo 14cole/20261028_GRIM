@@ -33,7 +33,8 @@ def write(build,files):
                      f"{r['columns']} | {r['direct_s']:.3f} | {r['direct_cpu_s']:.3f} | {r['peak_MiB']:.1f} | "
                      f"{r['roundtrip']:.4g} | {r['independent_defect']:.4g} |")
     lines.extend(['','## Factorization and solves','',
-        'Current uses the unchanged solver. The profiled repeat measures cumulative '
+        'Current reproduces the solver at 90275f8 with a 1,536-current minimum '
+        'for packed LDLᵀ. The profiled repeat measures cumulative '
         'function time with cProfile. Plain omits the protected row interpolant. '
         'Adaptive adjusts batch sizes to the observed decay of the projected residual. '
         'Tri and svd3 try [column bands](BANDS.md) for sufficiently large wide stacks. '
@@ -136,6 +137,15 @@ def write(build,files):
                          f"{median(r['factor_bytes'] for r in group)/1e6:.2f} | "
                          f"{max(r['factor_peak_MiB'] for r in group):.1f} | "
                          f"{max(r['full_residual'] for r in group):.3g} | {max(r['weak_worst_dB'] for r in group):.4g} |")
+        lines.extend(['','### Which change to keep','',
+            'Try the 768-current LDLᵀ threshold on independent full sweeps. It reduced '
+            'the median factor storage and elapsed time for the repeated physical '
+            'sector test. Its largest weak difference stayed below 0.002 dB. '
+            'The process peak was essentially unchanged. Neither the wider nor the '
+            'narrower solve panels improved the LDL median. Expanding early under '
+            'dense25 saved a little more factor storage at a cost in time. '
+            'Quarter grouping did not reduce storage. These results do not establish '
+            'the best setting on a different geometry, material or processor.',''])
     for r in rows:
         if 'profiled_functions' not in r:
             continue
