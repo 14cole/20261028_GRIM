@@ -1,0 +1,5 @@
+build,body,GHz,remeshed_triangles,before_PO_s,four_PO_calibrations_s,full_wave_calibration_s
+9f3ea0a0147df0587cea2e44eb8eae80a0510d09,sphere,1.5,1280,3.8201,0.1268,1.2523
+9f3ea0a0147df0587cea2e44eb8eae80a0510d09,canards,0.7,2022,0.9501,7.3167,0.2756
+9f3ea0a0147df0587cea2e44eb8eae80a0510d09,straight,0.6,2550,1.0254,6.754,0.4871
+9f3ea0a0147df0587cea2e44eb8eae80a0510d09,rocket,1.0,4670,1.4526,6.0914,1.1058

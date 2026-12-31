@@ -1,0 +1,401 @@
+{
+  "build": "current",
+  "sha": "9f3ea0a0147df0587cea2e44eb8eae80a0510d09",
+  "threads": 3,
+  "runs": [
+    {
+      "body": "sphere",
+      "GHz": "1.5",
+      "azimuth": [
+        0,
+        180,
+        1
+      ],
+      "elevation": 0,
+      "prediction": "Takes a few seconds and 0.5 GB of memory for 181 looks.",
+      "setup_s": 5.852,
+      "seconds": 3.892,
+      "start_rss": 285175808,
+      "peak_tree_rss": 490024960,
+      "worker_high_water": 193015808,
+      "changes": [
+        [
+          0.13,
+          "Running",
+          0
+        ],
+        [
+          0.149,
+          "Running",
+          3
+        ],
+        [
+          3.188,
+          "Running",
+          71
+        ],
+        [
+          3.685,
+          "Running",
+          88
+        ],
+        [
+          3.815,
+          "Running",
+          96
+        ],
+        [
+          3.892,
+          "Done",
+          100
+        ]
+      ]
+    },
+    {
+      "body": "canards",
+      "GHz": "0.7",
+      "azimuth": [
+        0,
+        180,
+        1
+      ],
+      "elevation": 0,
+      "prediction": "Takes a few seconds and 0.5 GB of memory for 181 looks.",
+      "setup_s": 9.39,
+      "seconds": 5.595,
+      "start_rss": 347688960,
+      "peak_tree_rss": 596430848,
+      "worker_high_water": 239083520,
+      "changes": [
+        [
+          0.035,
+          "Running",
+          0
+        ],
+        [
+          0.078,
+          "Running",
+          3
+        ],
+        [
+          2.567,
+          "Running",
+          47
+        ],
+        [
+          3.064,
+          "Running",
+          56
+        ],
+        [
+          3.564,
+          "Running",
+          64
+        ],
+        [
+          4.07,
+          "Running",
+          73
+        ],
+        [
+          4.569,
+          "Running",
+          82
+        ],
+        [
+          5.065,
+          "Running",
+          93
+        ],
+        [
+          5.298,
+          "Running",
+          96
+        ],
+        [
+          5.595,
+          "Done",
+          100
+        ]
+      ]
+    },
+    {
+      "body": "straight",
+      "GHz": "0.6",
+      "azimuth": [
+        0,
+        180,
+        1
+      ],
+      "elevation": 0,
+      "prediction": "Takes a few seconds and 0.6 GB of memory for 181 looks.",
+      "setup_s": 9.226,
+      "seconds": 6.225,
+      "start_rss": 372056064,
+      "peak_tree_rss": 662126592,
+      "worker_high_water": 303079424,
+      "changes": [
+        [
+          0.045,
+          "Running",
+          0
+        ],
+        [
+          0.135,
+          "Running",
+          3
+        ],
+        [
+          2.596,
+          "Running",
+          34
+        ],
+        [
+          3.098,
+          "Running",
+          46
+        ],
+        [
+          3.603,
+          "Running",
+          54
+        ],
+        [
+          4.1,
+          "Running",
+          62
+        ],
+        [
+          4.601,
+          "Running",
+          70
+        ],
+        [
+          5.104,
+          "Running",
+          78
+        ],
+        [
+          5.608,
+          "Running",
+          84
+        ],
+        [
+          6.103,
+          "Running",
+          92
+        ],
+        [
+          6.169,
+          "Running",
+          96
+        ],
+        [
+          6.225,
+          "Done",
+          100
+        ]
+      ]
+    },
+    {
+      "body": "rocket",
+      "GHz": "1.0",
+      "azimuth": [
+        0,
+        180,
+        1
+      ],
+      "elevation": 0,
+      "prediction": "Takes about 20 seconds and 0.9 GB of memory for 181 looks.",
+      "setup_s": 8.974,
+      "seconds": 17.688,
+      "start_rss": 420511744,
+      "peak_tree_rss": 1051635712,
+      "worker_high_water": 625799168,
+      "changes": [
+        [
+          0.031,
+          "Running",
+          0
+        ],
+        [
+          0.192,
+          "Running",
+          3
+        ],
+        [
+          3.109,
+          "Running",
+          19
+        ],
+        [
+          3.621,
+          "Running",
+          23
+        ],
+        [
+          4.118,
+          "Running",
+          25
+        ],
+        [
+          4.619,
+          "Running",
+          28
+        ],
+        [
+          5.125,
+          "Running",
+          31
+        ],
+        [
+          5.62,
+          "Running",
+          34
+        ],
+        [
+          6.125,
+          "Running",
+          37
+        ],
+        [
+          6.615,
+          "Running",
+          40
+        ],
+        [
+          7.118,
+          "Running",
+          43
+        ],
+        [
+          7.619,
+          "Running",
+          46
+        ],
+        [
+          8.118,
+          "Running",
+          49
+        ],
+        [
+          8.627,
+          "Running",
+          52
+        ],
+        [
+          9.12,
+          "Running",
+          55
+        ],
+        [
+          9.621,
+          "Running",
+          58
+        ],
+        [
+          10.156,
+          "Running",
+          61
+        ],
+        [
+          10.633,
+          "Running",
+          64
+        ],
+        [
+          11.133,
+          "Running",
+          67
+        ],
+        [
+          11.632,
+          "Running",
+          70
+        ],
+        [
+          12.135,
+          "Running",
+          73
+        ],
+        [
+          12.635,
+          "Running",
+          76
+        ],
+        [
+          13.138,
+          "Running",
+          79
+        ],
+        [
+          13.647,
+          "Running",
+          81
+        ],
+        [
+          14.138,
+          "Running",
+          84
+        ],
+        [
+          14.667,
+          "Running",
+          85
+        ],
+        [
+          15.16,
+          "Running",
+          86
+        ],
+        [
+          16.14,
+          "Running",
+          87
+        ],
+        [
+          16.645,
+          "Running",
+          90
+        ],
+        [
+          17.145,
+          "Running",
+          93
+        ],
+        [
+          17.628,
+          "Running",
+          96
+        ],
+        [
+          17.688,
+          "Done",
+          100
+        ]
+      ]
+    }
+  ],
+  "events": [
+    "Running / Waiting",
+    "Canceling\u2026",
+    "Running",
+    "Done"
+  ],
+  "cancel_at_percent": 9,
+  "cancel_after_s": 3.405,
+  "to_next_s": 0.143,
+  "worker_gone_s": 0.148,
+  "canceled_file_absent": true,
+  "plot_rows": 1,
+  "cuts": [
+    "queued | Pol VV, Freq 0.55 GHz, Elevation 0 deg",
+    "queued | Pol HH, Freq 0.55 GHz, Elevation 0 deg"
+  ],
+  "assembly": [
+    "queued.grim",
+    "rocket.stl",
+    "inches"
+  ],
+  "dimensions": "96 x 12.5612 x 12.5612 in (along x, y, z)"
+}

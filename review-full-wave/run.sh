@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-case "$1" in D3) exec sh desktop_run.sh "$1" ;; esac
+case "$1" in D1|D3) exec sh desktop_run.sh "$1" ;; esac
 export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MPLBACKEND=Agg
 g++ -O3 -fopenmp -fPIC -shared kernel.cpp -o kernel.so
 case "$1" in

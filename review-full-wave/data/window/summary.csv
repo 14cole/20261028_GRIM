@@ -1,0 +1,9 @@
+build,body,GHz,setup_s,displayed_time,measured_s,displayed_GB,worker_GB,tree_GB,initial_GUI_GB,intermediate_changes,regressions
+first,sphere,1.5,5.835,a few seconds,4.383,0.5,0.194,0.4943,0.2884,5,0
+first,canards,0.7,9.292,a few seconds,5.695,0.5,0.2329,0.5488,0.3149,6,0
+first,straight,0.6,9.759,a few seconds,7.151,0.6,0.2995,0.6645,0.3651,11,0
+first,rocket,1.0,10.62,about 30 seconds,19.124,0.9,0.6268,1.0536,0.4186,32,0
+current,sphere,1.5,5.852,a few seconds,3.892,0.5,0.193,0.49,0.2852,4,0
+current,canards,0.7,9.39,a few seconds,5.595,0.5,0.2391,0.5964,0.3477,8,0
+current,straight,0.6,9.226,a few seconds,6.225,0.6,0.3031,0.6621,0.3721,10,0
+current,rocket,1.0,8.974,about 20 seconds,17.688,0.9,0.6258,1.0516,0.4205,30,0

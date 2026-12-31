@@ -17,6 +17,7 @@ for label in first current; do
     mkdir "$dest"
     printf '%s\n' "$BUILD_SHA" > "$dest/REVISION"
     if [ "$1" = D1 ]; then
+        export LOCALAPPDATA="$dest/user" XDG_CONFIG_HOME="$dest/config" XDG_DATA_HOME="$dest/data"
         git -C .. archive "$BUILD_SHA" GRIM_Backend tools/GHOST/ghost_backend requirements.txt | tar -x -C "$dest"
         PYTHONPATH="$dest:$dest/tools/GHOST:${PYTHONPATH:-}" python -u D1.py "$label"
     else
@@ -24,3 +25,8 @@ for label in first current; do
     fi
 done
 if [ "$1" = D3 ]; then python -u D3.py "$root"; fi
+if [ "$1" = D1 ]; then
+    python D1_summary.py
+    # Time the follow-up survey in its own process after the two window passes.
+    PYTHONPATH="$dest:$dest/tools/GHOST:${PYTHONPATH:-}" python -u D1_survey.py
+fi

@@ -1,4 +1,4 @@
-"""Write closed test meshes in inches for the future window run. Nose is +x."""
+"""Write closed test meshes in inches for the D1 window run. Nose is +x."""
 
 from A2 import names
 from shapes import build, Mesh, sphere, np, c0

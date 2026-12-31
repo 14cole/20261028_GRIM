@@ -28,6 +28,7 @@ Run `sh review-full-wave/run.sh B2check` to test the submitted solver against Mi
 |B6|[Precision and cancellation](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245618158)|
 |C2|[CAD acceptance fixtures](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245651854)|
 |C3|[Two-mesh counterexamples](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245597802)|
+|D1|[Window, queue and measured resources](D1.md)|
 |D2|[Batching and symmetry timing](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245697596)|
 |D3|[Windows builds and CPU dispatch](D3.md)|
 
