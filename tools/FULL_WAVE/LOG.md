@@ -2546,3 +2546,23 @@ Windows passed 5aa60d3 and 90275f8. The Austin magnetic plates
 are running. A layout pilot at 3 GHz has fewer basis supports
 crossing the boundaries of nonuniform strips. Dynamic memory
 and matrix rank could still increase.
+
+## Near-air cancellation study
+
+See results/CONTRAST.md for 11 direct matrix pilots and 37
+independent runs before any implementation change. A rotated cuboid
+at s=1e−5 was up to 61.25 dB off its first-order limit. The
+transmission equation tested against an identical air-filled basis
+reduced that to 0.074 dB. Directly solving for the difference
+currents gave essentially the same result. Interpolating incident
+edge fluxes instead of solving the air system did worse, especially
+near an electric / magnetic cancellation. At ka=2.17 the corrected
+small sphere mesh still missed by 3.844 dB. Standard improved
+10.84 to 0.90 dB against the exact field. The polygonal ring case
+improved 4.51 to 0.31 dB. For the much smaller s=1e−8 the corrected
+standard mesh reduced 61.58 to 0.022 dB. The independent 32-cell
+volume run missed by 0.039 dB. Preserve the raw prototype. Next use
+the same exterior block twice for the transparent matrix on exactly
+the same mesh. Require double precision, retain power checks on
+the difference current, test both transmission solvers and refuse
+incompatible algorithms. Check on separate held-out shapes and laws.

@@ -30,6 +30,7 @@ For the preselection mesh defaults in older reports, use `fin_refine=false` or t
 ## Materials and independent reference calculations
 
 * [Variable anisotropic media with known exterior fields](TENSORS.md) — Interior coordinate transformations with known external scattering.
+* [Nearly transparent bodies](CONTRAST.md) — Nearly transparent bodies against sphere fields and the weak cuboid limit.
 * [Directional and graded surface laws](DIRECTIONAL.md) — Surface tensors, local axes and circular or faceted geometry.
 * [Independent Fourier check of round surfaces](RINGS.md) — Meridian Galerkin method with a different basis from the 3-D code.
 * [A sheet meeting an impedance cylinder](FLANGE.md) — Junction between an opaque wall and a conducting or resistive sheet.
