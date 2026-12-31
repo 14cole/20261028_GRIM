@@ -628,6 +628,8 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
                        peak_workspace=guard.peak,peak_by_phase=guard.high_water,
                        max_rank=guard.rank,low_rank_blocks=guard.compressed,
                        dense_strips=guard.dense,max_remainder=guard.remainder)
+        if guard.row_interpolation['attempts']:
+            summary['row_interpolation'] = guard.row_interpolation
         if stats.wave_cache:
             summary['wave_cache'] = stats.wave_cache
         if stats.scratch_io:

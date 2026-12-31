@@ -32,6 +32,7 @@ class Budget:
         self.bytes = self.peak = 0
         self.compressed = self.dense = self.rank = 0
         self.remainder = 0.
+        self.row_interpolation = dict(attempts=0,accepted=0,seconds=0.,maximum_error=0.)
         self.store = None
         self.factor_disk = dict(bytes=0,arrays=0,largest_bytes=0,deferred_bytes=0)
 
@@ -288,7 +289,22 @@ def combine(pieces,settings,*,depth=0,storage_limit=None):
     stacked = np.empty((rows,width),settings.dtype,order='F')
     restore()
     approx = None
-    if limit>32:
+    if limit>32 and 192<=rows<=4096 and width>=8*rows:
+        from .interpolation import interpolate,workspace
+        # A rejected trial leaves the complete stack intact. Try only
+        # where the conservative QR and verification workspace fits.
+        need = workspace(rows,width,settings.dtype,limit)
+        if need<=budget.room:
+            budget.need(need)
+            log = budget.row_interpolation
+            log['attempts'] += 1
+            started = perf_counter()
+            approx = interpolate(stacked,settings.tolerance*ratio,limit,settings.cancel)
+            log['seconds'] += perf_counter()-started
+            if approx is not None:
+                log['accepted'] += 1
+                log['maximum_error'] = max(log['maximum_error'],approx[2])
+    if limit>32 and approx is None:
         approx = approximate(stacked,settings.tolerance*ratio,limit,settings.cancel,
                              batch=settings.batch,consume=True,reserve=budget.need,
                              allowance=budget.room)

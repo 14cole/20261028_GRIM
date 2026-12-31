@@ -950,3 +950,43 @@ double for every chunk and reject ratios above 4.1e−7 in norm or
 nonfinite input. This is a local check. Matrix conditioning,
 recompression, multiple writes and cancellation in the observed field
 can amplify the errors. The comparison omits all other sectors.
+
+### Row interpolation in the recompression step
+
+Separate two approximations. Axial assembly can skip physical pair
+integrals after sampled checks. Recompression already has all the
+matrix entries of a stack of right factors. For a wide stack A of
+height h from 192 to 4096, with at least 8h columns, try a row
+interpolant if the sketch, QR factors and check panels fit. The sketch
+width s is the smallest integer cap from 1.25h, 1280 and 38400/√h,
+rounded down. Preserve about s/4 columns at each end in separate
+buckets. Mix the rest with random signs and a fresh permutation of the
+remaining buckets per run. This keeps neighboring high-leverage columns
+from repeatedly colliding. Use the transpose throughout the row
+selection, without conjugating the outgoing phases.
+
+For sketch S = Ω Aᵀ compute SP = QR by pivoted QR in double.
+Try the smallest rank k whose trailing rows in R have Frobenius norm
+below 0.62 (1−k/s) times the local relative tolerance times ‖R‖.
+Require k ≤ 3s/4 and the original rank and storage limits. Form
+
+```text
+T = P [I, R₁₁⁻¹ R₁₂]ᵀ    T = U B
+A ≈ U (B A[J,:])          J = first k pivots
+```
+
+Normalize T by Householder QR before measuring the residual, so that
+subsequent merges see an orthonormal local basis. Reject large
+coefficients. Verify all columns of the stack in panels after
+normalization. A failed check leaves the stack intact and runs the
+original range finder. This local Frobenius check omits errors in
+earlier strip factors and later products. The independent current
+check still applies.
+
+[Stack trials](results/STACKS.md) include double recomputation after
+lifting through the earlier left factors. Ordinary one-pass hashing
+missed the tolerance near the diagonal by two orders of magnitude.
+The protected method saved time on three blocks. On the hardest case,
+the cap rejected the trial and therefore added work. Increasing it
+consumed about as much CPU as the original range finder. Retain the
+bounded trial. These are kernel results on two meshes of one shape.

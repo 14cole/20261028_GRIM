@@ -1786,3 +1786,20 @@ python -m unittest checks.test_pack checks.test_disk checks.test_factor_store
 passed 16 tests. No production path uses this storage yet.
 Next finish the stack study, then enable packing as an explicit
 option for single-precision intermediate blocks.
+
+## Interpolating a stack of right factors
+
+Integrate actual impedance strips on the 4 and 6 GHz meshes, then
+test the same stored arrays under different sketches, block sizes and
+projection strategies. Run python -m checks.stack_report for the
+timing, memory, error, rank and reproduction table in results/STACKS.md.
+A single signed hash failed near the cut by a large margin. Use
+endpoint protection, double pivot selection, normalization and a
+check of the entire stack. Accepted in three cases, with lifted
+errors below 1.15e−6. On the fourth, a wider sample did succeed but
+cost nearly the original CPU time. Keep a small bounded attempt with
+the original range finder on failure. On Linux with one BLAS thread
+python -m unittest checks.test_interpolation checks.test_hierarchy
+checks.test_symmetric checks.test_factor_store passed 20 tests.
+The 10 GHz run passed the second big merge with the original code.
+Next check optional packed storage on whole sweeps.
