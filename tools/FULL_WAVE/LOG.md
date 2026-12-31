@@ -333,3 +333,16 @@ trial was slower than dense on this case. It also starts from an already
 assembled matrix. Next stream the row reductions and evaluate whole fields.
 `python -m checks.baseline_family` running for comparison across all
 reference cases. Use the external comparator only as a black box.
+
+## Full external comparison against reference fields
+
+`python -m checks.baseline_family > results/base_round.jsonl` and
+`python -m checks.overview results/base_round.jsonl results/all_columns.jsonl`.
+External total 264.14 s and 2040 MiB peak, 27190 of 27303 within 1 dB.
+Five exceeded 3 dB above the cutoff and 16 below. The general solver
+has fewer misses above the cutoff and more below it. Four-thread Linux
+EPYC 9V74. The final external spindle runs overlapped short unit tests.
+Generate results/early_outliers.csv with `python -m checks.outliers
+results/base_round.jsonl results/all_columns.jsonl results/spindle_fine.jsonl`.
+The streamed hierarchy is undergoing whole-rocket tests, next evaluate
+the accuracy and cost of cyclic sectors on truly repetitive polygon rings.
