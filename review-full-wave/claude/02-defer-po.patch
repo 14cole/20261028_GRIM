@@ -1,0 +1,239 @@
+diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
+index 7cbe94f2ee28acc8a5768c743f9551027a230768..7b26d4a5c5bca5e92e35d610016275acc844fbb1 100644
+--- a/GRIM_Backend/po/workspace.py
++++ b/GRIM_Backend/po/workspace.py
+@@ -97,9 +97,9 @@ class MeshSurvey(Survey):
+     no_full_wave = ""                       # or why it cannot
+     speeds = {}                             # (coated, one bounce only): estimate_advice.Speed
+     full_trials = {}                        # {(side, GHz): (triangles, full_wave.Speed), or what is wrong}
+-    _shape = None                           # what the trial looks need, until they are made
+ 
+-    def __init__(self, *files, held=False):
++    def __init__(self, *files, held=False, full=False):
++        self._full = full
+         self._held = held                   # whether the trial looks wait, as a run goes on
+         self._halt = ctypes.c_int(0)
+         super().__init__(*files)
+@@ -112,51 +112,78 @@ class MeshSurvey(Survey):
+         self.size, self.count = np.ptp(triangles.reshape(-1, 3), axis=0), len(triangles)
+         self.shown = for_the_view(triangles, block, len(names))
+         self.blocks = dict(zip(names, share.tolist()))
+-        self._shape = estimate_advice.shape_of(triangles, cancel_check=self._stop.is_set)
+-        self.open_parts = self._shape.open_part_count
+-        self.good_to_ghz = self._shape.coarse_above_ghz()
++        shape = estimate_advice.shape_of(triangles, cancel_check=self._stop.is_set)
++        self.open_parts = shape.open_part_count
++        self.good_to_ghz = shape.coarse_above_ghz()
+         try:
+             self.round_body = round_body.find_round_body(
+-                self._shape.triangles, cancel_check=self._stop.is_set) or False
++                shape.triangles, cancel_check=self._stop.is_set) or False
+         except round_body.PartsApart as apart:
+             self.apart, self.round_body = apart, False
+         try:
+-            self._skin = full_wave.skin_of(self._shape, self._stop.is_set)
+-            self.full_size = full_wave.Size.of(self._shape)
++            self._skin = full_wave.skin_of(shape, self._stop.is_set)
++            self.full_size = full_wave.Size.of(shape)
+         except ValueError as exc:
+             self.no_full_wave = str(exc)
+-        self._try_looks()
++        if not self._po_stopped():
++            self._try_looks(shape)
++
++    def select(self, full):
++        """Only the selected method needs trial looks. Keep any completed timings."""
++        self._full = full
++        if not full:
++            self._halt.value = 1
+ 
+     def _stopped(self):
+         return self._held or self._stop.is_set()
+ 
+-    def _try_looks(self):
++    def _po_stopped(self):
++        return self._full or self._stopped()
++
++    def ask_po(self):
++        """Time PO on demand after a method change or a run that interrupted it."""
++        if not (self.problem or self.running() or self._po_stopped()) and len(self.speeds) < 4:
++            self._start(self._try_looks)
++
++    def _try_looks(self, shape=None):
++        # Keep the large PO shape local to the worker. Rebuild it only if PO is requested later.
++        if shape is None:
++            if self._po_stopped() or not self.is_of(*self.files):
++                return
++            triangles, _, _ = read_surface_blocks(self.files[0])
++            if self._po_stopped() or not self.is_of(*self.files):
++                return
++            shape = estimate_advice.shape_of(triangles, cancel_check=self._po_stopped)
++            del triangles
+         edges = None
+         for once in (False, True):
+             for coated in (False, True):
+-                if self._stopped():
++                if self._po_stopped():
+                     return
+                 if (coated, once) not in self.speeds:
+-                    edges = edges or estimate_advice.tried_edges(self._shape, self._stopped)
++                    edges = edges or estimate_advice.tried_edges(shape, self._po_stopped)
+                     speed = estimate_advice.measured_speed(
+-                        self._shape, coated=coated, bounces=1 if once else None, edges=edges,
+-                        cancel_check=self._stopped)
++                        shape, coated=coated, bounces=1 if once else None, edges=edges,
++                        cancel_check=self._po_stopped)
+                     self.speeds = {**self.speeds, (coated, once): speed}
+-        self._shape = None
+ 
+     def ask_full_wave(self, *wanted):
+         """Make even triangles of this side, in units of the mesh, and try some of them at this frequency,
+         as if those were meters. Returns what is found once it is, or what is wrong."""
+         self._wanted = wanted
+-        if wanted not in self.full_trials and not (self.running() or self._stopped()):
++        if self._full and wanted not in self.full_trials and not (self.problem or self.running() or self._stopped()):
++            # A prior trial may still be polling its stop flag until its worker exits.
++            self._halt.value = 0
+             self._start(self._try_full_wave)
+         return self.full_trials.get(wanted)
+ 
+     def _try_full_wave(self):
+-        while (wanted := self._wanted) not in self.full_trials and not self._stopped():
++        while self._full and (wanted := self._wanted) not in self.full_trials and not self._stopped():
+             side, frequency = wanted
+             try:
+                 skin = full_wave.even(self._skin, side, self._halt)
++                if not self._full or self._stopped():
++                    return
+                 found = len(skin.faces), full_wave.measured_speed(skin, frequency)
+             except ValueError as exc:
+                 found = str(exc)
+@@ -169,13 +196,12 @@ class MeshSurvey(Survey):
+     def hold(self):
+         """Stop the trial looks: they would take turns with a run. The mesh is read all the same."""
+         self._held = True
++        self._halt.value = 1
+ 
+     def resume(self):
+         """Go on with the trial looks that were held for a run, once the thread has ended."""
+         if self._held and not self.running():
+             self._held = False
+-            if self._shape is not None:
+-                self._start(self._try_looks)
+ 
+ 
+ class AreaSurvey(Survey):
+@@ -540,7 +566,8 @@ class PoSolverWorkspace(QWidget):
+     def _refresh_surveys(self):
+         units, held = self.units.currentData(), self._thread is not None
+         self._survey = self._surveyed(
+-            self._survey, lambda mesh: MeshSurvey(mesh, held=held), self.mesh.path())
++            self._survey, lambda mesh: MeshSurvey(mesh, held=held, full=self.full_wave.isChecked()),
++            self.mesh.path())
+         self._area_survey = self._surveyed(
+             self._area_survey, AreaSurvey, self.mesh.path(), self.area, extra=(units,),
+             wanted=not self._has_blocks())
+@@ -684,6 +711,8 @@ class PoSolverWorkspace(QWidget):
+     def _method_changed(self):
+         """Whether GHOST solves the round body, or full wave all of it, has changed."""
+         self.error.hide()
++        if self._survey is not None:
++            self._survey.select(self.full_wave.isChecked())
+         for part in (self.advanced, self.advanced.button):      # full wave has no bounces to choose
+             part.setEnabled(not self.full_wave.isChecked())
+         self._propose_name()
+@@ -698,6 +727,9 @@ class PoSolverWorkspace(QWidget):
+         full, memory = self.full_wave.isChecked(), ""
+         plan, speed, _wrong = self._full_wave_plan()
+         if survey is not None and not full:
++            survey.ask_po()
++            if survey.running():
++                self._look.start()
+             speed = survey.speeds.get(
+                 (any(self.materials.materials().values()), self.advanced.bounces() == 1))
+         if speed and frequencies and azimuths and elevations:
+diff --git a/GRIM_Backend/tests/test_po_solver.py b/GRIM_Backend/tests/test_po_solver.py
+index 471a2498bbb5773fc3e7a92488b11dafad0a7e7e..afdda051627d6c88851077c9df8fb962ff750f3c 100644
+--- a/GRIM_Backend/tests/test_po_solver.py
++++ b/GRIM_Backend/tests/test_po_solver.py
+@@ -2051,6 +2051,80 @@ class PoSolver(BuildFiles):
+         page.hide()
+         self.assertFalse(page._check_export.isActive())
+ 
++    def test_full_wave_defers_po_timing(self):
++        """The tab releases its PO shape, then times PO once if it is actually chosen."""
++        import gc
++        import weakref
++
++        page, shapes = self.page, []
++        write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))
++        shape_of = po.estimate_advice.shape_of
++
++        def observe(*args, **kwargs):
++            shape = shape_of(*args, **kwargs)
++            shapes.append(weakref.ref(shape))
++            return shape
++
++        page.full_wave.click()
++        enter_samples(page.axes["frequencies_ghz"], "1")
++        with mock.patch.object(po.estimate_advice, "shape_of", observe), \
++                mock.patch.object(po.estimate_advice, "measured_speed",
++                                  wraps=po.estimate_advice.measured_speed) as measure:
++            self.enter("body.stl", frequencies="1")
++            self.look()
++            survey = page._survey
++            self.assertIn(" GB", page.run_time.text())
++            self.assertEqual(measure.call_count, 0)
++            gc.collect()
++            self.assertEqual(len(shapes), 1)
++            self.assertIsNone(shapes[0]())
++            full_trials = dict(survey.full_trials)
++            self.assertTrue(full_trials)
++            for full in (False, True, False):
++                page.full_wave.click()
++                self.look()
++                self.assertIs(page._survey, survey)
++                self.assertTrue(page.run_time.text().startswith("Takes "))
++                self.assertEqual(" GB" in page.run_time.text(), full)
++                self.assertEqual((len(shapes), len(survey.speeds), measure.call_count), (2, 4, 4))
++                self.assertEqual(survey.full_trials, full_trials)
++
++    def test_switch_while_timing_po(self):
++        """Changing method stops a trial, then going back fills only missing speeds."""
++        page, mesh = self.page, self.dir / "body.stl"
++        write_stl(mesh, box((0.1, 0.3, 0.05)))
++        page.units.setCurrentIndex(page.units.findData("meters"))
++        enter_samples(page.axes["frequencies_ghz"], "1")
++        started, release, stopped = threading.Event(), threading.Event(), threading.Event()
++        measure, calls = po.estimate_advice.measured_speed, []
++
++        def pause(*args, **kwargs):
++            calls.append((kwargs["coated"], kwargs["bounces"]))
++            if len(calls) == 2:
++                started.set()
++                if release.wait(30) and kwargs["cancel_check"]():
++                    stopped.set()
++                    raise InterruptedError
++            return measure(*args, **kwargs)
++
++        with mock.patch.object(po.estimate_advice, "measured_speed", pause):
++            try:
++                page.mesh.set_path(str(mesh))
++                page.mesh.editing_finished.emit()
++                self.until(started.is_set)
++                page.full_wave.click()
++            finally:
++                release.set()
++            self.look()
++            self.assertTrue(stopped.is_set())
++            self.assertEqual(len(page._survey.speeds), 1)
++            self.assertIn(" GB", page.run_time.text())
++            page.full_wave.click()
++            self.look()
++            self.assertEqual(len(page._survey.speeds), 4)
++            self.assertEqual(len(calls), 5)
++            self.assertEqual(calls.count(calls[0]), 1)
++
+     def test_solves_in_full_wave(self):
+         """A check box solves the whole body in full wave. The tab says what it takes, and what it cannot."""
+         write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)))

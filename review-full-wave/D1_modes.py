@@ -3,6 +3,7 @@
 import gc
 import json
 import os
+import sys
 import tempfile
 import weakref
 from pathlib import Path
@@ -26,11 +27,38 @@ from D1_switch import (
 from priority_survey import SelectedWorkspace
 
 
+def phase(s):
+    """Use prototype labels when present, otherwise sample the actual worker stack."""
+    if hasattr(s, "phase"):
+        return s.phase
+    if not s.running():
+        return "idle"
+    f = sys._current_frames().get(s._thread.ident)
+    while f:
+        if f.f_code.co_filename.endswith("estimate_advice.py") and f.f_code.co_name in {
+            "measured_speed",
+            "tried_edges",
+        }:
+            return "po"
+        if f.f_code.co_filename.endswith("workspace.py"):
+            if f.f_code.co_name == "_try_looks":
+                return "reload" if f.f_locals.get("shape") is None else "po"
+            if f.f_code.co_name == "_read":
+                return "read"
+        f = f.f_back
+    return "active"
+
+
 def check(p, file, full=True):
     label = ready(p, full)
     s = p._survey
-    assert s.is_of(str(file)) and s._shape is None and s.phase == "idle"
-    assert p.full_wave.isChecked() == s.full == full and not s._held
+    assert (
+        s.is_of(str(file)) and getattr(s, "_shape", None) is None and phase(s) == "idle"
+    )
+    assert (
+        p.full_wave.isChecked() == getattr(s, "full", getattr(s, "_full", None)) == full
+        and not s._held
+    )
     if full:
         plan, speed, problem = p._full_wave_plan()
         assert not problem and speed and f"{plan.bytes() / 1e9:,.1f} GB" in label
@@ -41,8 +69,8 @@ def check(p, file, full=True):
     return label
 
 
-def exercise(folder):
-    p = panel(SelectedWorkspace)
+def exercise(folder, workspace=SelectedWorkspace):
+    p = panel(workspace)
     events = []
 
     def note(case, start, **details):
@@ -64,7 +92,7 @@ def exercise(folder):
         p,
         lambda: (
             p._survey.count == 9512
-            and p._survey.phase == "read"
+            and phase(p._survey) == "read"
             and not p._survey.full_size
         ),
         "read",
@@ -82,7 +110,7 @@ def exercise(folder):
     wait(p, lambda: in_trial(s), "Full wave in progress")
     t = monotonic()
     mode(p, False)
-    wait(p, lambda: s.phase == "po" and s.running(), "started PO")
+    wait(p, lambda: phase(s) == "po" and s.running(), "started PO")
     note("Full wave to active PO", t, full_label_removed="GB" not in p.run_time.text())
     assert "GB" not in p.run_time.text()
     t = monotonic()
@@ -116,7 +144,7 @@ def exercise(folder):
     enter("rocket")
     wait(
         p,
-        lambda: p._survey.phase == "po" and p._survey.running(),
+        lambda: phase(p._survey) == "po" and p._survey.running(),
         "active PO before replacement",
     )
     old = weakref.ref(p._survey)
@@ -135,7 +163,7 @@ def exercise(folder):
     check(p, current)
     old = weakref.ref(p._survey)
     mode(p, False)
-    wait(p, lambda: p._survey.phase == "reload", "deferred PO reread")
+    wait(p, lambda: phase(p._survey) == "reload", "deferred PO reread")
     t = monotonic()
     replace("canards", current)
     label = check(p, current, False)

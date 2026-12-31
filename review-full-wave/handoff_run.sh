@@ -6,7 +6,8 @@ review=$(pwd)
 stage=${1:-stale}
 case "$stage" in
     stale) set -- GRIM_Backend.tests.test_po_solver ;;
-    *) echo "Use stale." >&2; exit 2 ;;
+    both|timing) set -- GRIM_Backend.tests.test_po_solver GRIM_Backend.tests.test_po_full_wave ;;
+    *) echo "Use stale, both or timing." >&2; exit 2 ;;
 esac
 rev=27fbd6c3fcc7b1edc1bdcc9ba1c10213bbf1dc29
 git cat-file -e "$rev^{commit}" 2>/dev/null || git fetch --no-tags origin "$rev"
@@ -18,10 +19,20 @@ apply_patch_file() {
     git -C "$dest" apply "$review/claude/$1"
 }
 apply_patch_file 01-refresh-mesh.patch
+if [ "$stage" != stale ]; then
+    cp "$dest/GRIM_Backend/po/workspace.py" "$dest/after_refresh.py"
+    apply_patch_file 02-defer-po.patch
+fi
 export QT_QPA_PLATFORM=offscreen MPLBACKEND=QtAgg PYTHONDONTWRITEBYTECODE=1
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 export XDG_CONFIG_HOME="$dest/config" LOCALAPPDATA="$dest/user" D12_TMP="$dest"
 export PYTHONPATH="$dest:$dest/tools/GHOST:${PYTHONPATH:-}"
+if [ "$stage" = timing ]; then
+    mkdir -p data/handoff/both
+    python inputs.py
+    python -u handoff_timing.py
+    exit
+fi
 out="$review/data/handoff/$stage"
 mkdir -p "$out"
 (cd "$dest" && python -u -m unittest -v "$@") >"$dest/suite.log" 2>&1 || {
@@ -31,3 +42,8 @@ mkdir -p "$out"
 python handoff_results.py "$dest/suite.log" "$stage"
 python inputs.py
 python -u handoff_swap.py "$stage"
+if [ "$stage" = both ]; then
+    python -u handoff_modes.py
+    python -u handoff_memory.py
+    python -u handoff_timing.py
+fi
