@@ -417,7 +417,8 @@ def _solve_one(snapshot, frequency_ghz, aspects_deg, geometry_units, mesh_certif
             if not skin.materials:
                 raise
             raise RuntimeError(f"At {frequency_ghz:g} GHz GHOST cannot solve this fastener: one of its materials is too thin "
-                               "for this wavelength. If it fills a narrow gap, draw the gap empty.") from error
+                               "for this wavelength. If it fills a narrow gap that is less than a tenth of a wavelength deep "
+                               "in this material, draw the gap empty.") from error
         if mesh_certification:
             dispatch._require_touching_quadrature(result, "fine" if finer else "base")
         fields[index, present, finer] = _amplitudes(result)

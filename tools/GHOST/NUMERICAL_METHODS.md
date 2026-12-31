@@ -1106,8 +1106,14 @@ Light coatings and narrow gaps are the hardest cases. At 10 GHz, up to 80 degree
 | Ring gap 0.012 in wide and 0.06 in deep, full of `eps_r = 1`, against the empty gap | 0.3 dB | 0.1 dB |
 | The same, 0.003 in wide and 0.03 in deep | 0.6 dB, 3 dB in a null 42 dB deep | 0.1 dB |
 
-A gap that is full of a real material is refused at low frequencies: 0.012 in wide at 3 GHz, 0.003 in wide at 5 GHz. Draw
-it empty then. At 10 GHz a resin with `eps_r = 3` changes the levels of these two gaps by up to 1 dB, but for the null.
+The levels of these two gaps, empty and full of a resin with `eps_r = 3`, are within 0.5 dB of an exact solution for a
+ring gap in a flat metal skin at 10 GHz, but for the null.
+
+A gap that is full of a real material is refused at low frequencies: 0.012 in wide at 3 GHz, 0.003 in wide at 5 GHz. It
+can be drawn empty then if it is shallow. By the exact solution, at 3 and 5 GHz and for `eps_r` from 3 to 8, this changes
+the level by up to 1 dB if the gap is a tenth of a wavelength deep in its material, and by up to 2.5 dB at 0.15. For
+`eps_r = 3` a tenth is 0.14 in at 5 GHz and 0.23 in at 3 GHz. Near a quarter of a wavelength the full gap resonates, and
+the empty one is more than 20 dB off.
 
 With the finer mesh of the usual check, only the smallest plate is solved again. Its change is added to
 all four differences, and the usual limits apply to the fastener's own response.
