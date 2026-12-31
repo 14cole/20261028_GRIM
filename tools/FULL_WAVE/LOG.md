@@ -1070,3 +1070,15 @@ is much more visible inside the sphere than outside. EPYC 9V74 Linux
 one thread, peak 94 MiB. Each record separates shared assembly and
 algebra elapsed time. Next try a low-rank correction using the symmetric
 factors and measure its accuracy against the rectangular solve.
+
+## First frequency profile
+
+For results/frequency_trial.jsonl on EPYC 9V74 Linux one thread run
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m checks.frequency_trial direct
+then repeat with checked --reference direct --tolerance .001. The 65
+frequencies from 0.66 to 0.81 GHz took 16.79 s and 67.37 MiB directly
+or 5.43 s and 67.27 MiB with 21 direct solves and 44 interpolated.
+Both reached 0.31633 dB worst error against the sphere series. No weak
+co-polar samples. The methods differed by 4.74e-11 of complex peak.
+Meshing cost 6.19 and 1.80 s despite a constant mesh target. Reuse
+the mesh only when its inputs agree exactly, then repeat this profile.
