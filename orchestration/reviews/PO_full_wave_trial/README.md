@@ -99,7 +99,7 @@ Coatings, open sheets, ducts and gaps were not tried here. False resonances stay
 
 ## Codex's review of the plan
 
-A new Codex session wrote its own solver and its own meshes, and used GHOST and exact series beside them ([its scripts](https://github.com/14cole/20261028_GRIM/tree/657dc8374134274c67bc57e62a19c6e2b2f9edfb/review-full-wave)). **It keeps the plan, and the trial's numbers hold a second time.** Two of its points wait for the tab itself.
+A new Codex session wrote its own solver and its own meshes, and used GHOST and exact series beside them ([its scripts](https://github.com/14cole/20261028_GRIM/tree/82ec7497fb2f46c2a14007422123ed19e65bc512/review-full-wave)). **It keeps the plan, and the trial's numbers hold a second time.** Two of its points wait for the tab itself.
 
 | | Finding | What it means for the version in GRIM |
 | --- | --- | --- |
@@ -107,7 +107,7 @@ A new Codex session wrote its own solver and its own meshes, and used GHOST and 
 | [A1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245512243) | At 5 GHz one frequency needs about 28 to 30 GiB and 8 to 27 minutes with a straight wing or with mid wings (estimated). 24 GiB are full at 4.8 GHz, 52 GiB at 5.9 GHz | Tell memory and time before the run |
 | [B1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245474843) | If the magnetic equation helps out, 1 to 5% of it are enough; half of it makes thin sharp edges worse | A small share only, or the zero field inside |
 | [B2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245511262), [follow-up](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8246066081) | The equations for coatings are right. A skin with almost no loss has false resonances too: 226 of 362 looks off on a sphere, none with zero field at 40 points inside. A single point in the middle cured nothing | **The remedy holds for coated bodies too.** It needs several points, spread out |
-| | Not cured by it: a real, narrow resonance outside such a skin that the mesh shifts, and a sharp disk with almost no loss (212 of 358 settled looks off). [Both can be solved](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8246565018), but not with a few more triangles: the disk needs much finer steps toward its rim, and on the sphere 0.02 mm of radius change the level by 4.2 dB | Absorbers have more loss. A plain dielectric layer hasn't: the example's `dielectric_100mil.csv` has 0.02 to 0.3 ohm beside 20 to 42 ohm at 1 to 2 GHz. **So step 2 needs tests with that file, too**, on a sphere against the exact series and on a disk against GHOST |
+| [Disk and sphere](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8246565018), [four fins](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8247010118) | Not cured by it: a real, narrow resonance outside such a skin that the mesh shifts, and a sharp disk with that skin (212 of 358 settled looks off). Another method of Codex's, sources inside the body, solves both. On a rocket with four thin fins it fails, too: its two finest solutions are more than 3 dB apart at 98 of 362 looks, those with triangles at 206 | **No condition for step 2.** Real coatings are much easier, see [below](#which-coatings-are-hard). The limit belongs in the guide |
 | [B3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245596947), [B4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245617445) | A thin disk coated on one side only: 5 of 362 looks off with sides of 0.22 wavelengths, none with 0.165. Where a coating ends, the electric current goes on across the border and the magnetic one stops | To be checked in step 2 |
 | [B5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245598678) | One impedance for all angles is up to 10.7 dB off for a dielectric layer 0.05 wavelengths thick on a small metal sphere, and right at 0.01 | A limit of the impedance, not of full wave. It belongs in the guide |
 | [B6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245618158) | Single precision fails at one look 101 dB below the peak | Far below anything of interest |
@@ -115,6 +115,34 @@ A new Codex session wrote its own solver and its own meshes, and used GHOST and 
 | [C2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245651854) | Counting the triangles at each side lets solids that overlap, or lie inside each other, pass | Take one closed skin only, and refuse faces that cross |
 | [A3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245650808), [C3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245597802) | Two meshes can agree within 0.3 dB and both be 4 dB off (31 to 35 dB below the peak) | Two runs that agree prove nothing. Round bodies can be checked against GHOST |
 | [D2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8245697596) | With two exact mirror planes a quarter of the matrix is enough, and 20 frequencies take half the time | An idea for later |
+
+### Which coatings are hard
+
+Codex's hard skin has 0.01 ohm and −188 ohm of reactance in the sign of GRIM's files (Codex writes it with the opposite sign). That is a layer with almost no loss, between a quarter and half a wave thick in its material. I ran Codex's triangle solver on the same sharp disk at 1.5 GHz (radius 0.58 wavelengths, 0.18 thick) with other skins, against GHOST. Looks of 362 more than 3 dB off with sides of at most 0.165 wavelengths, and those of them within 20 dB of the peak:
+
+| Skin | Off | Within 20 dB of the peak |
+| --- | --- | --- |
+| Bare metal | 0 | 0 |
+| `magnetic_100mil.csv`, 15 ohm + 89 ohm of reactance | 0 | 0 |
+| `dielectric_100mil.csv`, 0.09 ohm + 31 ohm | 6 | 0 |
+| 0.1 ohm with +50, +100, +188 | 0, 0, 0 | 0, 0, 0 |
+| 0.1 ohm with +250, +300, +400 | 41, 77, 158 | 41, 57, 124 |
+| +400 with 5, 20, 50, 100 ohm | 95, 79, 45, 7 | 69, 45, 1, 0 |
+| −100 with 1, 5, 10 ohm | 18, 0, 0 | 4, 0, 0 |
+| −188 with 0.01, 1, 5, 10, 20, 30 ohm | 206, 178, 50, 20, 4, 0 | 135, 125, 36, 8, 0, 0 |
+| −400 with 1, 5, 20, 50, 100 ohm | 8, 8, 2, 12, 21 | 0, 0, 0, 0, 0 |
+
+**Hard are reactances beyond about +200 ohm with less than about 100 ohm of resistance, and beyond about −100 ohm with less than about 20 ohm.** A wave then runs along the skin, is hardly damped, and comes back from the rims. Of the example's two files (1 to 18 GHz) only the dielectric one touches that range, at 7.5 and 8 GHz, where a whole missile of 84 to 96 in no longer fits a desktop.
+
+The two files at 1.5, 2, 3 and 5 GHz on that disk and on one only 0.02 wavelengths thick, as a fin is:
+
+| Longest side in wavelengths | Looks off of 362, disk 0.18 thick | Disk 0.02 thick |
+| --- | --- | --- |
+| 0.221 | dielectric 12, 6, 0, 0; magnetic 0, 0, 35, 0; metal 10 | 29, 11, 7, 0; 0, 0, 0, 0; metal 12 |
+| 0.165 | 6, 2, 0, 0; 0, 0, 15, 0; metal 0 | 17, 5, 0, 0; 0, 0, 0, 0; metal 0 |
+| 0.119 | 2, 0, 0, 0; 0, 0, 0, 0; metal 0 | 7, 0, 0, 0; 0, 0, 0, 0; metal 0 |
+
+Every one of these looks is more than 20 dB below the peak.
 
 ## Start
 
@@ -135,3 +163,5 @@ python flat.py [GHZ=1.5] [SIZE=.17] [THICK=2] [WEIGHTS=.1,.3,1]           a flat
 python cured.py gm_NAME.npy GHZ OUT.npz [PLACES=20]                       a whole run with the remedy
 python apart.py canards 1.5 .2
 ```
+
+`coatings.py CHECKOUT CODEX_FOLDER disk:.58:.18|disk:.58:.02|ball:.44 SKIN[,SKIN...] [GHZ=1.5] [H=.19,.12,.085]` takes `check.py`, `disk.py` and `kernel.cpp` (compiled to `kernel.so`) from the folder `review-full-wave` of Codex's branch. SKIN is metal, dielectric, magnetic or a number such as `0.01-188.365j`.
