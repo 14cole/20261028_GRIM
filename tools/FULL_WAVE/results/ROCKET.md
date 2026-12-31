@@ -28,6 +28,8 @@ The comparison used spacing 0.132, grading 0.55, fine quadrature and hierarchica
 
 Survey is the early dense orbit-reduced run at 1.5 GHz, mixed dense run at 3 GHz and streamed hierarchical run at 4 GHz. Those development stages used the same survey profile. The baseline is the other branch pinned in checks/baseline.py. Standard is the same public default on all three frequencies at commit 4e6a365.
 
+See [the finer control experiment](EDGES.md) before interpreting the 1.5 GHz results. Two HH returns that were weak here rose into the scored band. The standard mesh missed each by over 4 dB against that control.
+
 Regenerate the table from stored scores with
 
 ```text

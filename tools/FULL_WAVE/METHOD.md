@@ -1017,3 +1017,19 @@ mesh missed the complex field by as much as 38.88% despite an
 interior field below a tenth of the incident amplitude. A material
 or mesh warning matters even if the probe passes. Compare phase and
 amplitude with an independent reference.
+
+### Sensitivity to the control mesh
+
+[The 1.5 GHz fin study](results/EDGES.md) replaces the common fine
+mesh with a denser control. Errors in the deep HH minima at 246° and
+294° now count through the floor. Both exceeded 4 dB for the
+standard mesh. Changing the integration order alone barely affected
+them. Blindly decreasing the target edge length was unreliable as
+well. An alternative is to trace inward normal rays on the input
+mesh to find opposed thin walls. Reduce the local target along
+their sharp edges. Take the minimum of this size field, the
+exterior clearance bound and the original size field. The best
+of these trials used 0.16 wavelengths in the bulk and at most
+42% of that length on the selected rims. This result is specific
+to a training case. Even the two control meshes disagreed by
+1.358 dB at the worst point.

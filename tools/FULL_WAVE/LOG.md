@@ -1850,3 +1850,17 @@ magnitude error coexisted with 12.27% relative complex error.
 Keep the skin warning. In parallel, the loaded 10 GHz case reached
 30 of 64 strips. Next finish the separate Fourier ring check and
 the independent mixed sheet and impedance junction comparison.
+
+## Moving the accuracy control
+
+See results/EDGES.md for all fifteen mesh and integration variants,
+runtime, peak memory and error with full rerun commands. Regenerate
+the scored tables with python -m checks.edge_report. Moving to a
+34,560-current control at 1.5 GHz brought two misses into the
+scored band at 246 and 294 degrees. Standard fell to 93.30% within
+1 dB, worst 4.221 dB. The best of the trials targeted the thin
+rims at 0.42 times 0.16 wavelengths. It reached 99.44% within
+1 dB and 1.321 dB worst. Do not change the public default based
+on one frequency. Compare at 3 and 4 GHz next. The impedance
+10 GHz test passed an hour while still assembling strips.
+The Fourier controls finished and are being scored separately.

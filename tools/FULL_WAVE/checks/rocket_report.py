@@ -74,6 +74,10 @@ def main(files):
              'profile. The baseline is the other branch pinned in checks/baseline.py. Standard is the '
              'same public default on all three frequencies at commit 4e6a365.')
         line()
+        line('See [the finer control experiment](EDGES.md) before interpreting the 1.5 GHz '
+             'results. Two HH returns that were weak here rose into the scored band. '
+             'The standard mesh missed each by over 4 dB against that control.')
+        line()
         line('Regenerate the table from stored scores with')
         line()
         line('```text')
