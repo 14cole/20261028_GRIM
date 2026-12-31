@@ -1125,3 +1125,19 @@ and 67.29 MiB. Meshing and setup took 0.609 and 0.240 s, respectively.
 The reference difference was unchanged at 0.31633 dB worst. No complex
 change for the direct run. Next check the new reciprocal constrained
 sweep and the narrow-gap references.
+
+## Reciprocal constraints on a long body
+
+For results/rocket_chief.jsonl use python -m checks.rocket_suite run chief --options '{"quality":"survey","algorithm":"symmetric","share":0,"chief_points":20}' --ghz 1.5 3 4.
+EPYC 9V74 Linux, four threads with a short test during the middle
+run. Against the common finer control, 1.5 GHz took 18.43 s, 319 MiB
+with 4.010 dB worst at the cutoff and 4.422 dB weak. Fitting did help
+the independent interior field (0.218 down to 0.0214 of incident).
+The default compression settings refused 3 and 4 GHz on high projected
+residuals (0.000497 and 0.000727). Keep the blend, try double precision
+at tighter tolerance and do not loosen the test. The narrow-gap control
+runs are complete. For results/gaps_control.jsonl use one thread, run
+python -m checks.gaps KIND MM --prepare --degree D for each of pec, mixed,
+bulk and opaque. At 0.25 mm use 96 and at 2 and 12 mm use 48.
+Worst reference change for higher degree was 0.0138 dB. Next test
+geometry protection on these cases. The first 0.25 mm mesh was refused.
