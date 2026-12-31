@@ -172,6 +172,47 @@ static inline void wave_pair(__m128d angle,__m128d *cs,__m128d *sn){
     *cs=_mm_xor_pd(c,_mm_and_pd(mask,_mm_cmpgt_pd(x,V(PI*.5))));
 #undef V
 }
+/* Even quadrature rules in lossless regions. Reduce the two lanes
+   separately before summing. No changes to abscissae or weights. */
+static inline double hsum(__m128d x){
+    return _mm_cvtsd_f64(_mm_add_sd(x,_mm_unpackhi_pd(x,x)));
+}
+
+static inline Potential regular_even(const Panel *b,vec delta,const Params *op,
+                                      Rule rule,int gradient){
+    __m128d zero=_mm_setzero_pd();
+    __m128d sx=zero,sy=zero,rx=zero,ry=zero,rz=zero,ix=zero,iy=zero,iz=zero;
+    __m128d grx=zero,gry=zero,grz=zero,gix=zero,giy=zero,giz=zero;
+    for(int l=0;l<rule.n;l+=2){
+        const double *w=rule.data+4*l;
+        vec u=point(b,w),v=point(b,w+4);
+        __m128d vx=_mm_set_pd(v.x,u.x), vy=_mm_set_pd(v.y,u.y), vz=_mm_set_pd(v.z,u.z);
+        __m128d dx=_mm_set1_pd(delta.x)-vx;
+        __m128d dy=_mm_set1_pd(delta.y)-vy;
+        __m128d dz=_mm_set1_pd(delta.z)-vz;
+        __m128d rr=dx*dx+dy*dy+dz*dz,r=_mm_sqrt_pd(rr);
+        __m128d phase=_mm_set1_pd(creal(op->k))*r,c,s;
+        wave_pair(phase,&c,&s);
+        __m128d f=_mm_set_pd(w[7],w[3])/r;
+        __m128d x=c*f,y=-s*f;
+        sx+=x; sy+=y;
+        rx+=x*vx; ry+=x*vy; rz+=x*vz;
+        ix+=y*vx; iy+=y*vy; iz+=y*vz;
+        if(gradient){
+            __m128d inv=_mm_set1_pd(-1.)/rr;
+            __m128d gx=(x-phase*y)*inv,gy=(y+phase*x)*inv;
+            grx+=dx*gx; gry+=dy*gx; grz+=dz*gx;
+            gix+=dx*gy; giy+=dy*gy; giz+=dz*gy;
+        }
+    }
+    Potential o={0};
+    o.s=hsum(sx)+I*hsum(sy);
+    o.v=(cv){hsum(rx)+I*hsum(ix),hsum(ry)+I*hsum(iy),hsum(rz)+I*hsum(iz)};
+    if(gradient)
+        o.g=(cv){hsum(grx)+I*hsum(gix),hsum(gry)+I*hsum(giy),hsum(grz)+I*hsum(giz)};
+    return o;
+}
+
 static inline Moments three_by_three(const Panel *a,const Panel *b,const Params *op,
                                      vec diff,int gradient){
     Moments m={0};
@@ -234,7 +275,8 @@ static inline Moments moments(const Panel *a,const Panel *b,const Params *op,int
     scale2*=scale2;
     int near=self || dist2<(op->high?3.24:1.9)*scale2;
     int gradient=!self && (op->both || op->share>0.);
-    if(op->fast && dist2>=16.*scale2 && dist2*op->ak*op->ak<1.e12)
+    int paired=op->fast && dist2*op->ak*op->ak<1.e12;
+    if(paired && op->far.n==3 && dist2>=16.*scale2)
         return three_by_three(a,b,op,diff,gradient);
     Rule rule=near?(self?op->self:op->near):
                    (dist2<16.*scale2?op->mid:op->far);
@@ -242,7 +284,9 @@ static inline Moments moments(const Panel *a,const Panel *b,const Params *op,int
     for(int l=0;l<rule.n;l++){
         const double *w=rule.data+4*l;
         vec u=point(a,w),delta=add(diff,u);
-        Potential f=near?near_field(b,delta,op,gradient):regular(b,delta,op,rule,gradient);
+        Potential f=near?near_field(b,delta,op,gradient):
+                     (paired && !(rule.n&1))?regular_even(b,delta,op,rule,gradient):
+                     regular(b,delta,op,rule,gradient);
         z s=f.s*w[3];
         m.s+=s;
         m.u=plus(m.u,cmul(u,s));
@@ -324,7 +368,7 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
     op.share=par[7]; op.high=(int)par[8]; op.both=(int)par[9];
     op.ak=cabs(op.k);
     op.far=rules[0]; op.mid=rules[1]; op.near=rules[2]; op.self=rules[3];
-    op.fast=par[11]!=0. && op.far.n==3 && cimag(op.k)==0.;
+    op.fast=par[11]!=0. && cimag(op.k)==0.;
     Panel *temporary=NULL;
     if(!cache){
         temporary=malloc((size_t)nt*sizeof(Panel));

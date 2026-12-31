@@ -463,3 +463,15 @@ and BLAS thread, Linux EPYC 9V74, 131.1 MiB peak, the median time per
 48-row strip fell from 1.987 s to 1.212 s with tiles of 384. Relative
 matrix error below 5.4e−16. Time was noisy during the fine 4 GHz run.
 Repeat in isolation. Next target the cost of higher order quadrature.
+
+## Higher-order paired waves
+
+OPENBLAS_NUM_THREADS=1 python -m checks.paired_high and
+python -m unittest checks.test_metal.Metal.test_higher_order_paired.
+One native thread, Linux EPYC 9V74 during the longer 4 GHz trial.
+Median wall time for a 36-row strip fell from 1.372 to 0.866 s and
+process CPU from 1.085 to 0.696 s. Peak 74.94 MiB, change in relative
+Frobenius norm 4.21e−15 or less. See results/paired_high.jsonl. Use
+paired sin and cos and separate accumulators on even lossless rules.
+Leave loss and the singular recurrence on their original path. Next
+challenge reciprocity, energy and the two-current formulations.

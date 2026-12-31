@@ -157,7 +157,7 @@ class Operator:
                              share, int(high), int(both), damping, 0., 384., 1.], dtype=float)
         if rules is None:
             rules = ('six', 'twelve', 6, 8) if high else ('three', 'six', 4, 6)
-        self.par[11] = float(rules[0]=='three')
+        self.par[11] = float(rules[0] in ('three','six'))
         data = [quadrature(q) for q in rules]
         self.rules = (_Rule*4)(*[_Rule(len(q), q.ctypes.data) for q in data])
         self.sheet = None if sheet is None else np.ascontiguousarray(sheet, complex)

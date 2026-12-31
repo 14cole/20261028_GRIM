@@ -75,3 +75,16 @@ class Metal(unittest.TestCase):
                 np.testing.assert_allclose(fast,raw,rtol=1.e-11,atol=1.e-13)
                 np.testing.assert_allclose(op.submatrix(idx[::4],idx[::3]),raw[::4,::3],
                                            rtol=1.e-11,atol=1.e-13)
+
+    def test_higher_order_paired(self):
+        t = bodies.ball_mesh(.1,1)
+        m = prepare_pec(np.concatenate([t,t+[1.,.1,0.]]))
+        a,_ = fluxes(m)
+        for share in (0.,.03):
+            for high in (True,False):
+                op = Operator(m,a,13.,high=high,share=share)
+                rows = np.arange(0,op.size,8)
+                fast = op.submatrix(rows,threads=2)
+                op.par[11] = 0.
+                plain = op.submatrix(rows,threads=1)
+                np.testing.assert_allclose(fast,plain,atol=2.e-13,rtol=1.e-10)
