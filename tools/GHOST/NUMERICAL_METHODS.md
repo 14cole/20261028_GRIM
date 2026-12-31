@@ -1131,6 +1131,37 @@ the tangent plane. `s` is 0.4 times `(2 R^2 / k)^(1/3)`, over which the field se
 edges, flat ends, fins and flares this put 80 percent (field across the skin) and 96 percent (along it) of the looks
 within 3 dB, against 58 and 82 percent as solved. Nothing is changed where the skin rises toward the radar.
 
+Fock's field is that of a wave that comes in square to a cylinder. In two cases the wave comes in otherwise:
+
+- **Slim noses.** Seen from the nose, the skin of a cone or an ogive bends across the way more than along it, and the wave
+  closes in from the sides. On metal VV keeps most of the 6 dB that the bend alone would take. With `T` the angle in
+  radians by which the skin turns ahead of the fastener, up to where it has fallen by 0.7 of the radius across the way, and
+  `R_a` that radius, the loss is multiplied by `max(0, 1 - 2 / (k R_a T))`. The 2 was chosen with other bodies than
+  those below.
+- **Slanted looks at a tube or a cone.** The wave runs around the tube on a screw line, which bends more than the skin
+  does toward the radar, and it mixes VV and HH: P. H. Pathak, N. Wang, W. D. Burnside and R. G. Kouyoumjian, "A uniform
+  GTD solution for the radiation from sources on a convex surface", 1981. So a round fastener has some cross-pol there.
+
+A coating weakens VV along the skin, whatever bent it. With `M` the VV that Fock's field gives for the same bend on
+metal, a slim nose changes `E_bent` by the same factor as `M`, and the mixing is weaker by `E_bent / M`. So bare
+metal goes over into paint and into absorbers without a step.
+
+Checked with a very small half sphere at 89 places on 16 round metal bodies, against the currents of the round-body solver.
+Share of looks within 20 degrees of the nose, above the skin and within 20 dB of the strongest, that are within 3 dB:
+
+| Skin | VV as solved | VV corrected | HH as solved | HH corrected |
+| --- | --- | --- | --- | --- |
+| Bare metal | 87% | 99% | 37% | 65% |
+| Paint, impedance 0.03j to 0.05j | 66% | 99% | 35% | 52% |
+| Coatings, 0.1 to 0.2 and 0.1+0.1j | 36% | 98% | 65% | 78% |
+| Coatings, 0.1j | 27% | 85% | 33% | 38% |
+| Coatings, 0.3, 0.1+0.2j and 0.25+0.33j | 17% | 88% | 72% | 80% |
+
+From the sides VV is within 3 dB in 99.6 percent of the looks at metal, and HH in 95. From the rear, past the flat end, VV is
+in 93 percent at metal and in 59 to 98 at coated skins, and HH in 41 at metal. HH that misses it is mostly too
+weak, below 20 degrees over the skin, and some 14 dB under the strongest HH. On tubes shorter than about two
+wavelengths HH can be up to 6 dB too strong at a slant, as the screw line needs some way to form.
+
 With the finer mesh of the usual check, only the smallest plate is solved again. Its change is added to
 all four differences, and the usual limits apply to the fastener's own response.
 

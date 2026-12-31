@@ -32,6 +32,14 @@ def on_a_cylinder(radius, z, elevations):
     return tuple((waves * field).sum(axis=1) / np.exp(1j * x * np.cos(turn[:, 0])) for field in (v, current))
 
 
+def along_a_cylinder(radius, elevations):
+    """The same for looks along its length, bare metal."""
+    x = WAVENUMBER * radius * np.sin(np.radians(elevations))[:, None]
+    m = np.arange(-int(x.max() + 25), int(x.max() + 25) + 1)
+    waves = 2.0 * 1j ** m / (math.pi * x)
+    return (waves / hankel2(m, x)).sum(axis=1), (waves / h2vp(m, x)).sum(axis=1) * np.sin(np.radians(elevations))
+
+
 def two_ways(field, exact):
     return 40.0 * np.log10(np.abs(field / exact))
 
@@ -49,7 +57,7 @@ class FieldTests(unittest.TestCase):
             for radius, limit in ((0.16, 3.0), (0.4, 2.2), (1.27, 1.0), (5.0, 0.6), (50.0, 0.3)):
                 for channel, exact in enumerate(on_a_cylinder(radius, z, RISES)):
                     with self.subTest(z=z, radius=radius, channel="VH"[channel]):
-                        off = two_ways(held.bent(channel, rise, np.full(len(rise), 1.0 / radius)), exact)
+                        off = two_ways(held.bent(rise, np.full(len(rise), 1.0 / radius))[channel], exact)
                         self.assertLess(np.abs(off).max(), limit, off)
         flat = [np.abs(two_ways(skin().flat(channel, rise), exact)).max()
                 for channel, exact in enumerate(on_a_cylinder(1.27, 0.0, RISES))]
@@ -62,11 +70,22 @@ class FieldTests(unittest.TestCase):
             held = skin(z)
             for channel in range(2):
                 flat = held.flat(channel, rise)
-                np.testing.assert_array_equal(held.bent(channel, rise, np.zeros(len(rise))), flat)
-                np.testing.assert_allclose(held.bent(channel, rise, np.full(len(rise), 1e-6))[1:], flat[1:], rtol=1e-3)
+                np.testing.assert_array_equal(held.bent(rise, np.zeros(len(rise)))[channel], flat)
+                np.testing.assert_allclose(held.bent(rise, np.full(len(rise), 1e-6))[channel][1:], flat[1:], rtol=1e-3)
         np.testing.assert_allclose(skin().flat(0, np.array([0.0, 0.5])), [2.0, 2.0])
         np.testing.assert_allclose(skin().flat(1, np.array([0.0, 0.5])), [0.0, 1.0])
         self.assertEqual((skin().shows_from(0, 0), skin().shows_from(1, 1)), (0.0, 10.0))
+
+    def test_a_coating_leaves_less_of_metals_wave(self):
+        """And all the less near the horizon. That share also weakens what a slim nose and a slanted look give back."""
+        rise, bend = np.sin(np.radians([0.0, 10.0, 30.0])), np.full(3, 1.0 / 1.27)
+        np.testing.assert_allclose(skin().bent(rise, bend)[2], 1.0)
+        thin, thick = (np.abs(skin(z).bent(rise, bend)[2]) for z in (0.03j, 0.5))
+        self.assertTrue((np.abs(thin - 1.0) < 0.15).all(), thin)
+        self.assertTrue(thick[0] < thick[1] < thick[2] < 0.7, thick)
+        for z in (0.0, 0.03j, 0.5):
+            wide, slim = (skin(z).bent(rise, bend, blunt)[0] for blunt in (np.inf, 0.0))
+            np.testing.assert_allclose(slim / wide, 2.0 / skin().bent(rise, bend)[0])
 
     def test_the_bend_that_counts(self):
         """It is measured farther out for a longer wave and a flatter skin."""
@@ -74,6 +93,7 @@ class FieldTests(unittest.TestCase):
         self.assertGreater(settling_way(0.1, WAVENUMBER), 4.0 * settling_way(1.0, WAVENUMBER))
         distances = [0.05, 0.1, 0.2, 0.4, 0.8, 1.6]
         measured = np.array([distances, [1.0] * 6, [0.0] * 6, [0.0, 0.0, 0.0, 0.0, 0.5, 0.5], [0.02] * 6])
+        measured = np.pad(measured, ((0, 0), (0, 1)))
         found = bends_at(measured, WAVENUMBER)
         np.testing.assert_allclose(found[[0, 1, 3]], [1.0, 0.0, 0.0])      # the last one would count from 3.7 on
         self.assertTrue(0.0 < found[2] < 0.5)
@@ -107,11 +127,12 @@ class CopyTests(unittest.TestCase):
         return pattern._replace(flat_skin=np.zeros((len(ELEVATIONS), 1, 2), complex)) if flat_skin else pattern
 
     @staticmethod
-    def bends(radius):
-        """A cylinder along y, for a part with its x along x."""
-        turn = np.radians(np.arange(16) * 22.5)
+    def bends(radius, start=0.0, blunt=1e6):
+        """A cylinder along y, for a part with its x along x. The first direction stands this many degrees beside x."""
+        turn = np.radians(np.arange(16) * 22.5 + start)
         distances = 0.0015 * 1.4 ** np.arange(16)
-        return np.concatenate([distances[None], np.repeat(np.cos(turn)[:, None] ** 2 / radius, 16, axis=1)])
+        held = np.concatenate([distances[None], np.repeat(np.cos(turn)[:, None] ** 2 / radius, 16, axis=1)])
+        return np.concatenate([held, np.array([start] + [blunt] * 16)[:, None]], axis=1)
 
     def test_a_copy_on_a_tube(self):
         radius, pattern = 0.0381, self.pattern()
@@ -126,16 +147,42 @@ class CopyTests(unittest.TestCase):
             self.assertLess(np.abs(level).max(), 1.0, level)
         straight = point_scatterer_amplitude(pattern, np.zeros(3), [0.0, 0.0, 1.0], [[0.0, 0.0, 1.0]], self.FREQUENCY, **options)
         np.testing.assert_allclose([straight["F_vv"], straight["F_hh"]], 1.0, atol=1e-12)
-        # Along the tube the skin is flat, and without the bends or the flat skin nothing changes.
-        along = across[:, [1, 0, 2]]
-        for looks, changes in ((along, {}), (across, dict(skin_bends=None)), (across, dict(pattern=self.pattern(False)))):
+        # Without the bends or the flat skin nothing changes.
+        for changes in (dict(skin_bends=None), dict(pattern=self.pattern(False))):
             choice = dict(options, pattern=pattern, **changes) if "pattern" not in changes else dict(options, **changes)
-            placed = point_scatterer_amplitude(location=np.zeros(3), aperture_normal=[0.0, 0.0, 1.0], directions=looks,
+            placed = point_scatterer_amplitude(location=np.zeros(3), aperture_normal=[0.0, 0.0, 1.0], directions=across,
                                                frequency_ghz=self.FREQUENCY, **choice)
-            as_solved = point_scatterer_amplitude(self.pattern(False), np.zeros(3), [0.0, 0.0, 1.0], looks, self.FREQUENCY,
+            as_solved = point_scatterer_amplitude(self.pattern(False), np.zeros(3), [0.0, 0.0, 1.0], across, self.FREQUENCY,
                                                   roll_ref=[1.0, 0.0, 0.0])
             for name in placed:
                 np.testing.assert_allclose(placed[name], as_solved[name], atol=1e-12)
+
+    def test_a_copy_seen_along_a_tube(self):
+        """Along its length a tube is straight, but the wave closes in around it: V gets stronger there and H weaker."""
+        radius, pattern = 0.0381, self.pattern()
+        elevations = np.array([5.0, 10.0, 20.0, 60.0])
+        a = np.radians(elevations)
+        along = np.stack([0.0 * a, np.cos(a), np.sin(a)], axis=1)
+        exact = along_a_cylinder(radius / 0.03, elevations)
+        for start in (0.0, 90.0):                   # the measured directions may begin across the tube or along it
+            found = point_scatterer_amplitude(pattern, np.zeros(3), [0.0, 0.0, 1.0], along, self.FREQUENCY,
+                                              roll_ref=[1.0, 0.0, 0.0], skin_bends=self.bends(radius, start))
+            for channel, name in enumerate(("F_vv", "F_hh")):
+                level = 20.0 * np.log10(np.abs(found[name] / (exact[channel] / 2.0) ** 2))
+                self.assertLess(np.abs(level).max(), 1.3, level)
+        flat = 20.0 * np.log10(np.abs((2.0 / exact[0])[:2] ** 2))
+        self.assertLess(flat[0], -3.9)
+
+    def test_v_keeps_its_strength_behind_a_slim_nose(self):
+        """There the wave closes in from the sides. H, which the skin shorts out, falls as on any skin that bends so."""
+        look = [[math.cos(math.radians(5.0)), 0.0, math.sin(math.radians(5.0))]]
+        found = [point_scatterer_amplitude(self.pattern(), np.zeros(3), [0.0, 0.0, 1.0], look, self.FREQUENCY,
+                                           roll_ref=[1.0, 0.0, 0.0], skin_bends=self.bends(0.5, blunt=0.03 * blunt))
+                 for blunt in (0.1, 0.6, 100.0)]
+        v, h = (20.0 * np.log10([abs(each[name][0]) for each in found]) for name in ("F_vv", "F_hh"))
+        self.assertAlmostEqual(v[0], 0.0, delta=0.01)
+        self.assertTrue(v[0] > v[1] + 1.0 > v[2] + 2.0, v)
+        self.assertLess(np.ptp(h), 0.01)
 
     def test_every_way_to_compute_it_agrees(self):
         class Open:
