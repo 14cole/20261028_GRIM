@@ -591,11 +591,32 @@ columns and up to 24 complete test rows per leaf. Unacceptable
 interpolants trigger direct evaluation of the nearest group, then a
 retry farther away. Reduce the accepted compact kernel through the
 signed lifts before multiplying by the interpolant. Orthogonalize the
-left factors for strip merging. The residual projection uses the
+left factors for strip merging. A common physical basis can have more
+directions than a single parity needs. For an orthonormal factor Q and
+projected coefficients B, the Frobenius error in Q(B − UV) equals that
+in B − UV. Try range compression on B at 0.40 times the specified
+tolerance, measuring the full remaining norm. Keep QU and V when
+compression succeeds. Otherwise retain the original representation or
+compress the full strip. See [the projection experiment](results/FOLD.md).
+The residual projection uses the
 directly integrated rows, including the lower half in symmetric mode.
 This still samples the residual and can miss localized errors. A
 nonelongated reciprocal solve can use just the symmetric layout without
 row interpolation.
+
+### Processor dispatch
+
+For standard and survey orders, a well-separated triangle pair uses the
+same nine Green-function samples on all processors. On x64 the portable
+routine evaluates two abscissae together with SSE2. Check CPUID and the
+operating system's saved register state before entering a routine built
+for AVX2 with FMA or AVX-512F with FMA. For real propagation the wider
+routine carries four or eight source triangles through the same moment
+calculation in parallel. Any group containing a close pair returns to
+the portable code. Complex media have a separate two-lane routine for
+the phase and passive exponential decay. The scalar routines remain
+available to the tests. Compare the [real](results/WIDE.md) and
+[absorbing](results/MATERIAL_KERNEL.md) strip experiments.
 
 ### Interpreting checks
 

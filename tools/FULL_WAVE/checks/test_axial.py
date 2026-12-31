@@ -51,6 +51,42 @@ class Synthetic:
 
 
 class Axial(unittest.TestCase):
+    def test_recompression_preserves_fields(self):
+        # Extra directions appear only in the completely even sector.
+        # Its presence increases the physical rank for every lift.
+        class Shared(Synthetic):
+            def __init__(self):
+                super().__init__()
+                rng = np.random.default_rng(293)
+                self.c,self.d = [rng.normal(size=(self.n,42))/np.sqrt(self.n) for _ in range(2)]
+
+            def submatrix(self,rows,cols=None,**kwargs):
+                if cols is None:
+                    cols = self.all
+                base = super().submatrix(rows,cols,**kwargs)
+                shared = self.c[rows%self.n]@self.d[cols%self.n].T
+                return base+.1*shared*self.sign[rows,None]*self.sign[cols]
+
+            def apply(self,b):
+                x = (self.sign[:,None]*b).reshape(8,self.n,-1).sum(0)
+                y = self.c@(self.d.T@x)
+                return super().apply(b)+.1*self.sign[:,None]*np.tile(y,(8,1))
+
+        op = Shared()
+        cfg = plan(op.size,[len(q.rows) for q in op.blocks],6,1,'double',1.e-7,
+                   384,1_000_000_000,axial_rows=op.n)
+        stats = Stats()
+        matrices = assemble_stream(op,op.blocks,1,None,stats,cfg)
+        self.assertGreater(stats.axial['compacted'],0)
+        self.assertLess(stats.axial['compact_output_bytes'],.6*stats.axial['compact_input_bytes'])
+        rng = np.random.default_rng(45)
+        for q,h in zip(op.blocks,matrices):
+            b = rng.normal(size=(len(q.rows),5))+1j*rng.normal(size=(len(q.rows),5))
+            x = h.solve(b,stats,None)
+            for lift in q.lifts:
+                np.testing.assert_allclose(op.apply(lift@x),lift@b,rtol=2.e-7,atol=1.e-7)
+        self.assertEqual(stats.hierarchy.bytes,0)
+
     def test_whole(self):
         op = Synthetic()
         cfg = plan(op.size,[len(q.rows) for q in op.blocks],6,1,'double',1.e-7,

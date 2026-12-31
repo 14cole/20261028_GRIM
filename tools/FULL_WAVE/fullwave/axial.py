@@ -17,7 +17,7 @@ from scipy.linalg import interpolative,qr
 from .assembly import reduce_rows
 from .direct import row_plan,support_points,slab_rows
 from .disk import Spool
-from .hierarchy import Hierarchy,Budget,Piece,Settings,reduce_piece
+from .hierarchy import Hierarchy,Budget,Piece,Settings,reduce_piece,compact_piece
 from .topology import check
 
 
@@ -267,7 +267,7 @@ class Target:
             slot.diag = self.cfg.store(np.asfortranarray(self.data))
         del self.data,self.projections
 
-    def distant(self,groups,cols,coeff,raw):
+    def distant(self,groups,cols,coeff,raw,*,compact=True):
         """Fold the short matrix first. Hand orthonormal strips to HODLR."""
         lo,hi = self.cols[[groups[0][0],groups[-1][1]]]
         cfg = self.cfg
@@ -302,6 +302,11 @@ class Target:
         for a,b in groups:
             check(cfg.cancel)
             data = v[:,self.cols[a]-lo:self.cols[b]-lo]
+            if compact:
+                projected = compact_piece(q,data,cfg,self.stats.axial)
+                if projected is not None:
+                    self.slots[a,b].append(projected)
+                    continue
             if q.size+data.size < .80*self.m*data.shape[1]:
                 strip = Piece(cfg.store(q.copy(order='F')),cfg.store(data.copy()))
                 cfg.budget.record(len(data),0.)
@@ -373,6 +378,7 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
             # diagonal orbit multiplicity. Weight the right sides as well.
             part.matrix.weight = blocks[j].multiplicity[part.order].astype(float)
     info = stats.axial = dict(enabled=True,trials=0,accepted=0,maximum_rank=0,maximum_column_check=0.,
+                             compacted=0,compact_input_bytes=0,compact_output_bytes=0,compact_remainder=0.,
                              maximum_row_check=0.,interpolated_entries=0,integrated_entries=0,
                              full_entries=len(raw)*operator.size,control_rows=int(witness.sum()),strips=count)
     pos = x[raw]

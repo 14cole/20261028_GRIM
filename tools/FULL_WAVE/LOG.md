@@ -1407,3 +1407,21 @@ python -m unittest checks.test_factor_store checks.test_symmetric
 checks.test_hierarchy passed 13 tests on one BLAS thread. The 10 GHz
 run is still using the previous storage algorithm. Next quantify
 redundancy after the symmetry projection to reduce its disk demand.
+
+## Compression within each projected block
+
+Measured the first axial group against the remote half of the
+survey rocket before changing the solver. On the two 3 and 4 GHz
+targets the accepted physical interpolants were much larger than
+needed by each symmetry projection. See results/FOLD.md for all
+measurements, methods and commands. Retain 19.54% to 21.82% of the
+original bytes for these specific blocks with the full residual
+sketch method. Relative errors under 3.34e-6. The sampled covariance
+exceeded the 4e-6 target once. The full covariance used more CPU
+for each test. Do not extrapolate the local storage reduction to
+whole factors. Added the measured-residual path to both axial methods
+with the original fallback. OPENBLAS_NUM_THREADS=1 python -m unittest
+checks.test_axial checks.test_hierarchy checks.test_symmetric
+checks.test_factor_store passed in a group of 17 plus the new test
+of different ranks across a complete synthetic system. Next run
+the finned-body comparison when the existing sweep releases the CPU.

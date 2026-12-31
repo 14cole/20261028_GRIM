@@ -167,6 +167,37 @@ def reduce_piece(a,settings):
     return Piece(settings.store(piece.q),settings.store(piece.v))
 
 
+def compact_piece(q,data,cfg,info):
+    """Compress a projected row interpolant without expanding its physical rows.
+
+    Each sector sees a different signed sum of the same source columns.
+    Its rank can be far below the rank needed to describe all sectors.
+    Q has orthonormal columns from disjoint economic QR factorizations.
+    Hence the Frobenius residual can be measured before multiplying by Q.
+    """
+    m,k = q.shape
+    n = data.shape[1]
+    original = min(m*n,k*(m+n))
+    limit = int(.76*original/(m+n))
+    if limit<20:
+        return None
+    work = (data.size+2*limit*(k+n)+max(32*k,m*limit))*cfg.itemsize
+    if work>cfg.budget.room:
+        return None
+    cfg.budget.need(work)
+    result = approximate(data,cfg.tolerance*.40,limit,cfg.cancel,batch=32)
+    if result is None:
+        return None
+    basis,right,error = result
+    left = np.asfortranarray(q@basis)
+    cfg.budget.record(len(right),error)
+    info['compacted'] += 1
+    info['compact_input_bytes'] += original*cfg.itemsize
+    info['compact_output_bytes'] += left.nbytes+right.nbytes
+    info['compact_remainder'] = max(info['compact_remainder'],error)
+    return Piece(cfg.store(left),cfg.store(right))
+
+
 def combine(pieces,settings,*,depth=0):
     """Combine compressed strips without expanding the original rectangle."""
     budget = settings.budget

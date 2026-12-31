@@ -8,6 +8,29 @@ from orchestration.checks.full_wave import bodies
 
 
 class LowRank(unittest.TestCase):
+    def test_compact_sector(self):
+        from fullwave.hierarchy import compact_piece
+        rng = np.random.default_rng(7192)
+        def random(m,n):
+            return rng.normal(size=(m,n))+1j*rng.normal(size=(m,n))
+        q = np.linalg.qr(random(290,120))[0]
+        a = random(120,19)@random(19,778)+random(120,778)*3.e-8
+        info = dict(compacted=0,compact_input_bytes=0,compact_output_bytes=0,compact_remainder=0.)
+        for dtype,tol in [(np.complex64,1.e-5),(np.complex128,1.e-7)]:
+            cfg = Settings(dtype,tol,512,96,Budget(100_000_000),None)
+            u,v = q.astype(dtype),a.astype(dtype)
+            p = compact_piece(u,v,cfg,info)
+            self.assertIsNotNone(p)
+            self.assertLess(p.bytes,.45*(u.nbytes+v.nbytes))
+            expected = q@a
+            self.assertLess(np.linalg.norm(expected-p.full())/np.linalg.norm(expected),tol)
+            self.assertEqual(p.bytes,cfg.budget.bytes)
+            # Independent random columns should be retained uncompressed.
+            self.assertIsNone(compact_piece(u,random(*v.shape).astype(dtype),cfg,info))
+        self.assertEqual(info['compacted'],2)
+        self.assertLess(info['compact_output_bytes'],info['compact_input_bytes'])
+        self.assertLess(info['compact_remainder'],4.e-6)
+
     def test_stream(self):
         n = 1139
         rng = np.random.default_rng(7305)
