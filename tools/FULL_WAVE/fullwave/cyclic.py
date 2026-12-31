@@ -1,0 +1,333 @@
+"""Cyclic current sectors for regular polygonal surfaces of revolution.
+
+The polygonal wedges belong to the input. Refinement subdivides each flat
+strip in its original planes. No assumption of a smooth circular skin.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from time import perf_counter
+import math
+
+import numpy as np
+from scipy.spatial import cKDTree
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+
+from .topology import check, norm, index, orient
+
+
+@dataclass
+class Profile:
+    center: np.ndarray
+    axis: int
+    count: int
+    phase: float
+    points: np.ndarray
+    strips: list
+    error: float
+
+    def rotation(self):
+        u,v = (self.axis+1)%3,(self.axis+2)%3
+        angle = 2*np.pi/self.count
+        r = np.eye(3)
+        r[u,u] = r[v,v] = np.cos(angle)
+        r[v,u] = np.sin(angle)
+        r[u,v] = -r[v,u]
+        return r
+
+
+def _rings(m,axis,cancel):
+    """Accept only complete, equally spaced, cophasal rings and complete strips."""
+    center = m.points.mean(axis=0)
+    u,v = (axis+1)%3,(axis+2)%3
+    p = m.points-center
+    radius = np.hypot(p[:,u],p[:,v])
+    rz = np.column_stack([radius,p[:,axis]])
+    tol = m.size*1.25e-7
+    # A ring must be a local cluster in radius and height. Bound the
+    # neighborhood count before building its adjacency.
+    tree = cKDTree(rz)
+    sizes = tree.query_ball_point(rz,tol,return_length=True)
+    sides = int(sizes.max())
+    if sides<12 or sides>256 or len(p)>100000:
+        return None
+    if np.any((radius>tol)&(sizes!=sides)) or np.any((radius<=tol)&(sizes!=1)):
+        return None
+    check(cancel)
+    pairs = tree.query_pairs(tol,output_type='ndarray')
+    count,labels = connected_components(coo_matrix((np.ones(len(pairs)),pairs.T),
+                                                   shape=(len(p),len(p))),directed=False)
+    sizes = np.bincount(labels)
+    nodes = np.column_stack([np.bincount(labels,weights=a)/sizes for a in rz.T])
+    nodes[sizes==1,0] = 0.
+    angles = np.arctan2(p[:,v],p[:,u])
+    start = angles[np.argmax(radius)]
+    period = 2*np.pi/sides
+    rays = np.rint((angles-start)/period).astype(int)%sides
+    rays[radius<=tol] = -1
+    phi = start+rays*period
+    reconstructed = np.zeros_like(p)
+    reconstructed[:,u] = nodes[labels,0]*np.cos(phi)
+    reconstructed[:,v] = nodes[labels,0]*np.sin(phi)
+    reconstructed[:,axis] = nodes[labels,1]
+    mismatch = float(norm(p-reconstructed).max())
+    if mismatch>tol or len(np.unique(labels*(sides+1)+rays))!=len(p):
+        return None
+    # Each triangular half belongs to one meridian strip and one angular
+    # sector. A complete strip covers each sector once at either ring.
+    a,b,c = np.sort(labels[m.faces],axis=1).T
+    if (a==c).any() or ((a!=b)&(b!=c)).any():
+        return None
+    e = rays[m.faces]
+    sector = np.where((e==0).any(1)&(e==sides-1).any(1),sides-1,
+                      np.where(e<0,sides,e).min(1))
+    if not np.all((e<0)|(e==sector[:,None])|(e==((sector[:,None]+1)%sides))):
+        return None
+    if not ((e==sector[:,None]).any(1)&(e==(sector[:,None]+1)%sides).any(1)).all():
+        return None
+    strips, ids = np.unique(np.column_stack([a,c]),return_inverse=True,axis=0)
+    ids = ids.ravel()
+    graph = np.bincount(strips.ravel(),minlength=count)
+    if np.any(graph!=np.where(sizes==1,1,2)):
+        return None
+    found = []
+    for i,(x,y) in enumerate(strips):
+        which = ids==i
+        blocks = np.unique(m.block[which])
+        if len(blocks)!=1:
+            return None
+        for ring in (x,y):
+            # One triangle has its base on each nondegenerate ring.
+            num = np.bincount(sector[which&(b==ring)],minlength=sides)
+            if np.any(num!=int(sizes[ring]>1)):
+                return None
+        found.append((x,y,int(blocks[0])))
+    return Profile(center,axis,sides,float(start),nodes,found,mismatch)
+
+
+def detect_profile(mesh,cancel=None):
+    if len(mesh.points)>100000:
+        return None
+    for axis in np.argsort(-np.ptp(mesh.points,axis=0)):
+        check(cancel)
+        result = _rings(mesh,int(axis),cancel)
+        if result is not None:
+            return result
+    return None
+
+
+def ring_mesh(profile,h,grading,cancel=None):
+    """Subdivide the original meridians and polygon edges consistently."""
+    g = profile
+    a = g.axis
+    u,v = (a+1)%3,(a+2)%3
+    radius = g.points[:,0].max()
+    chord = 2*radius*np.sin(np.pi/g.count)
+    sub = max(1,math.ceil(chord/h))
+    phi = g.phase+np.arange(g.count+1)*(2*np.pi/g.count)
+    rim = np.zeros((len(phi),3))
+    rim[:,u],rim[:,v] = np.cos(phi),np.sin(phi)
+    frac = (np.arange(sub)/sub)[None,:,None]
+    span = (rim[:-1,None]*(1-frac)+rim[1:,None]*frac).reshape(-1,3)
+    def ring(node):
+        r,z = node
+        p = g.center+r*span
+        p[:,a] += z
+        return p
+    ts,blocks = [],[]
+    for x,y,tag in g.strips:
+        check(cancel)
+        begin,end = g.points[x],g.points[y]
+        length = np.linalg.norm(end-begin)
+        count = max(1, math.ceil(length/h))
+        t = np.linspace(0.,1.,count+1)
+        t -= (1.-grading)*np.sin(t*2*np.pi)/(2*np.pi)
+        if count*g.count*sub>150000:
+            raise ValueError("The rotational mesh is too large. Reduce the frequency or model size")
+        line = (1.-t[:,None])*begin+t[:,None]*end
+        line[[0,-1]] = [begin,end]
+        prev = ring(line[0])
+        for i,node in enumerate(line[1:]):
+            nxt = ring(node)
+            a1,b1 = np.roll(prev,-1,axis=0),np.roll(nxt,-1,axis=0)
+            if i%2:
+                if line[i,0]>0:
+                    ts.append(np.stack([prev,nxt,a1],1))
+                    blocks.append(tag)
+                if node[0]>0:
+                    ts.append(np.stack([nxt,b1,a1],1))
+                    blocks.append(tag)
+            else:
+                if node[0]>0:
+                    ts.append(np.stack([prev,nxt,b1],1))
+                    blocks.append(tag)
+                if line[i,0]>0:
+                    ts.append(np.stack([prev,b1,a1],1))
+                    blocks.append(tag)
+            prev = nxt
+    if len(ts)*len(span)>350000:
+        raise ValueError("Rotational mesh exceeds the face limit")
+    m = index(np.concatenate(ts),np.repeat(blocks,len(span)))
+    orient(m)
+    m.notes.append(f"Retained {g.count} polygon wedges. Maximum vertex mismatch {g.error:.3g} m")
+    return m
+
+
+@dataclass
+class Modes:
+    index: np.ndarray
+    sign: np.ndarray
+    profile: Profile
+
+    @property
+    def rows(self):
+        return self.index[0]
+
+    def fold(self,k,r,pol):
+        g = self.profile
+        u,v = (g.axis+1)%3,(g.axis+2)%3
+        period = 2*np.pi/g.count
+        phi = np.arctan2(r[:,v],r[:,u])
+        a = np.rint(phi/period)*period
+        rotation = np.tile(np.eye(3),(len(a),1,1))
+        rotation[:,u,u] = rotation[:,v,v] = np.cos(a)
+        rotation[:,v,u] = -np.sin(a)
+        rotation[:,u,v] = np.sin(a)
+        x = (rotation@r[:,:,None])[:,:,0]
+        e = pol@rotation.transpose(0,2,1)
+        radial = np.hypot(x[:,u],x[:,v])
+        x[radial<1.e-14,u] = x[radial<1.e-14,v] = 0.
+        _,take,inv = np.unique(np.round(x,13),axis=0,return_index=True,return_inverse=True)
+        inv = inv.ravel()
+        turn = e@e[take[inv]].transpose(0,2,1)
+        phase = np.exp(2j*k*((r-x[take[inv]])@g.center))
+        def unfold(response):
+            return turn@response[inv]@turn.transpose(0,2,1)*phase[:,None,None]
+        return x[take],e[take],unfold
+
+
+def orbit_map(m,profile,magnetic_edges=None):
+    from .assembly import fluxes
+    from .symmetry import _edge_action
+    a,edges = fluxes(m)
+    direction = a.T@np.repeat(m.triangles.mean(1),3,axis=0)
+    perm,sign = _edge_action(m,profile,profile.rotation(),edges,direction,cKDTree(m.points))
+    if magnetic_edges is not None:
+        lookup = np.full(len(perm),-1)
+        lookup[magnetic_edges] = np.arange(len(magnetic_edges))
+        index = lookup[perm[magnetic_edges]]
+        if index.min(initial=0)<0:
+            raise ValueError("Cyclic symmetry changes the material assignment")
+        perm = np.r_[perm,len(perm)+index]
+        sign = np.r_[sign,sign[magnetic_edges]]
+    n = len(perm)
+    base = np.arange(n)
+    lowest = base.copy()
+    cursor = base
+    for _ in range(1,profile.count):
+        cursor = perm[cursor]
+        lowest = np.minimum(lowest,cursor)
+    reps = base[base==lowest]
+    if len(reps)*profile.count!=n:
+        raise ValueError("A current on the rotation axis has a shorter orbit")
+    indices = [reps]
+    signs = [np.ones(len(reps))]
+    for _ in range(1,profile.count):
+        signs.append(signs[-1]*sign[indices[-1]])
+        indices.append(perm[indices[-1]])
+    if (np.any(perm[indices[-1]]!=reps) or np.any(signs[-1]*sign[indices[-1]]!=1) or
+            len(np.unique(indices))!=n):
+        raise ValueError("Incomplete cyclic current orbits")
+    return Modes(np.asarray(indices),np.asarray(signs),profile)
+
+
+def matrix_modes(operator,modes,threads,cancel,stats):
+    from scipy.fft import fft
+    step = max(8,4_194_304//operator.size)
+    count,width = modes.index.shape
+    z = np.empty((count,width,width),complex)
+    for lo in range(0,width,step):
+        check(cancel)
+        part = slice(lo,lo+step)
+        start = perf_counter()
+        raw = operator.submatrix(modes.rows[part],threads=threads,cancel=cancel)
+        stats.record('assembly',start)
+        start = perf_counter()
+        t = raw[:,modes.index]*modes.sign
+        z[:,part] = fft(t,axis=1,workers=threads,overwrite_x=True).swapaxes(0,1)
+        stats.record('reduction',start)
+        del raw,t
+    return z
+
+
+def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,threads,stats,
+                  cancel=None):
+    from scipy.fft import fft,ifft
+    from .assembly import waves
+    from .lowrank import Dense
+    from .direct import contract
+    from .files import frame
+    k = operator.k0
+    mono = transmitter is None
+    if mono:
+        r,pol,unfold = modes.fold(k,r,pol)
+    z = matrix_modes(operator,modes,threads,cancel,stats)
+    width = len(modes.rows)
+    factors = {}
+    peak = 0.
+    out = np.zeros((len(r),2,2),complex)
+    chunk = max(1,min(len(r),6_000_000//operator.size))
+    def projection(r,pol,incident):
+        tic = perf_counter()
+        data = waves(mesh,electric,k,r,pol,magnetic=magnetic,share=operator.share if incident else 0.,
+                     threads=threads,cancel=cancel)
+        stats.record('excitation',tic)
+        return data
+    def modes_of(data,reverse):
+        tic = perf_counter()
+        reduced = data[modes.index]*modes.sign[:,:,None]
+        transform = ifft if reverse else fft
+        result = transform(reduced,axis=0,workers=threads,overwrite_x=True)
+        stats.record('projection',tic)
+        return result
+    if not mono:
+        b = modes_of(projection(*frame(*transmitter),True)[0],True)
+    for lo in range(0,len(r),chunk):
+        check(cancel)
+        part = slice(lo,lo+chunk)
+        rhs,w = projection(r[part],pol[part],mono)
+        if mono:
+            b = modes_of(rhs,True)
+        receive = modes_of(w,False)
+        del rhs,w
+        peak = max(peak,float(np.max(abs(b))))
+        for i,block in enumerate(z):
+            check(cancel)
+            send = b[i]
+            if float(np.max(abs(send)))<=peak*2.e-13:
+                continue
+            if i not in factors:
+                start = perf_counter()
+                factors[i] = Dense(block,cancel)
+                stats.minimum_pivot = min(stats.minimum_pivot,factors[i].pivot)
+                stats.record('factor',start)
+            start = perf_counter()
+            x = factors[i].solve(send,cancel)
+            stats.solved_columns += x.shape[1]
+            stats.record('solve',start)
+            start = perf_counter()
+            scale = max(float(np.linalg.norm(send)),peak*1.e-12)
+            error = float(np.linalg.norm(block@x-send)/scale)
+            if not np.isfinite(error) or error>1.e-7:
+                raise ValueError("A cyclic current mode has a large residual")
+            stats.residual = max(stats.residual,error)
+            stats.record('residual',start)
+            start = perf_counter()
+            out[part] += contract(receive[i],x,mono)
+            stats.record('far_field',start)
+        del receive
+    out *= -1j*k/(4*np.pi)
+    if not np.isfinite(out).all():
+        raise ValueError("Nonfinite cyclic field")
+    return (unfold(out) if mono else out),len(r),len(factors)

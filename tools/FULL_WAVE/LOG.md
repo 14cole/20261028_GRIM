@@ -362,3 +362,23 @@ chooses hierarchical when dense would not fit. Next measure 10 GHz
 planning, reduce runtime and review weak cases. A separate cyclic
 experiment is in progress. Windows 52969170870 passed for the prior
 dense implementation.
+
+## Cyclic and 10 GHz preflights
+
+Cyclic pilot commands: OPENBLAS_NUM_THREADS=1 python -m checks.cyclic_trial
+NAME GHZ --spacing MULTIPLIER with --high or --share 0 where indicated in
+results/cyclic_trials.jsonl and results/cyclic_refine.jsonl. Four native
+threads on Linux EPYC 9V74, one BLAS thread. On the 1.5 GHz spindle, ordinary
+spacing missed by 8.69 dB, half spacing by 1.63 dB. The latter took 10.40 s
+and 1348 MiB with direct sampling. Two weak samples still missed by over
+3 dB. The cyclic modal solve agrees with direct testing on the exact same
+mesh for metal and opaque boundaries. The many-look projection dominates.
+Next test checked Fourier sampling in a rotating polarization frame.
+
+For results/rocket_10_plan.jsonl use checks.measure rocket 10 --plan
+--options '{"quality":"survey"}', then again with --model
+'{"blocks":{"*":{"minus":"pec","plus":"air","impedance":[100,15]}}}'.
+Initial estimates of 27.39 and 66.06 GB exceed this host's cap. Reduce
+these and time a real large run. A finer mesh with stricter rank tolerance
+is running for the lower-frequency comparisons. Keep these distinct from
+an independent measurement of truth.
