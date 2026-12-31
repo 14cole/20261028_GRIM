@@ -1,0 +1,152 @@
+"""Cancellable blocked partial-pivoting LU on the BLAS and LAPACK shipped by SciPy.
+
+Use the public Cython interfaces via their named capsules. Check the full
+pointer signature before calling. Numeric pointers below refer to column-major
+panels, possibly embedded inside larger matrices with leading dimension ld.
+"""
+from __future__ import annotations
+import ctypes as ct
+from functools import lru_cache
+
+import numpy as np
+
+from .topology import check
+
+
+class UnsupportedABI(RuntimeError):
+    pass
+
+
+def _binding(api, name, fmt, scalar):
+    cap = api.get(name)
+    if cap is None:
+        raise UnsupportedABI(f"Missing SciPy Cython entry {name}")
+    signature = ct.pythonapi.PyCapsule_GetName
+    signature.argtypes = [ct.py_object]
+    signature.restype = ct.c_char_p
+    get = ct.pythonapi.PyCapsule_GetPointer
+    get.argtypes = [ct.py_object,ct.c_char_p]
+    get.restype = ct.c_void_p
+    label = signature(cap)
+    if not label:
+        raise UnsupportedABI(f"Missing signature on {name}")
+    kinds = {'c': 'char', 'i': 'int', 'z': '__pyx_t_'+scalar+'_complex'}
+    expected = 'void ('+', '.join(kinds[c]+' *' for c in fmt)+')'
+    if label.decode('ascii','replace')!=expected:
+        raise UnsupportedABI(f"Unsupported SciPy Cython signature for {name}")
+    prototype = ct.CFUNCTYPE(None,*([ct.c_void_p]*len(fmt)))
+    return prototype(get(cap,label))
+
+
+def _i(value):
+    return ct.byref(ct.c_int(value))
+
+
+class BLAS:
+    """Pointer calls used only with validated complex64 or complex128 matrices."""
+    def __init__(self, single):
+        from scipy.linalg import cython_blas as blas, cython_lapack as lapack
+        self.dtype = np.dtype(np.complex64 if single else np.complex128)
+        code = 'c' if single else 'z'
+        precision = 'float' if single else 'double'
+        def load(module,name,fmt):
+            return _binding(module.__pyx_capi__,code+name,fmt,precision)
+        self._factor = load(lapack,'getrf','iiziii')
+        self._swap = load(lapack,'laswp','iziiiii')
+        self._multiply = load(blas,'gemm','cciiizzizizzi')
+        self._triangular = load(blas,'trsm','cccciizzizi')
+        self.constants = np.array([1.,-1.],dtype=self.dtype)
+        self.one = self.constants.ctypes.data
+        self.neg = self.one+self.dtype.itemsize
+
+    def factor(self, n, width, a, ld, piv, offset):
+        info = ct.c_int()
+        self._factor(_i(n),_i(width),a,_i(ld),piv.ctypes.data+4*offset,ct.byref(info))
+        if info.value<0:
+            raise ValueError("Invalid arguments in blocked LU")
+        if info.value:
+            raise ValueError("Singular current matrix. Check duplicate surfaces or ill-conditioning")
+        piv[offset:offset+width] += offset
+
+    def swap(self, count, a, ld, start, end, piv):
+        if count:
+            self._swap(_i(count),a,_i(ld),_i(start+1),_i(end),piv.ctypes.data,_i(1))
+
+    def subtract(self, m, n, k, a, lda, b, ldb, c, ldc):
+        self._multiply(b'N',b'N',_i(m),_i(n),_i(k),self.neg,a,_i(lda),b,_i(ldb),self.one,c,_i(ldc))
+
+    def triangular(self, lower, height, width, a, ld, b):
+        self._triangular(b'L',b'L' if lower else b'U',b'N',b'U' if lower else b'N',
+                         _i(height),_i(width),self.one,a,_i(ld),b,_i(ld))
+
+
+@lru_cache(2)
+def blas(single):
+    return BLAS(single)
+
+
+def _leading(a, backend, rows, cols):
+    if (a.dtype!=backend.dtype or not a.flags.f_contiguous or a.shape!=(rows,cols) or
+            not a.flags.writeable or max(rows,cols)>2**31-1 or min(rows,cols)<1 or not a.flags.aligned):
+        raise ValueError("Blocked LU expects a writable column-major complex matrix")
+    return int(a.ctypes.data), int(a.dtype.itemsize)
+
+
+def decompose(a, panel=256, cancel=None):
+    """In-place right-looking blocked LU. Pivot indices start at one."""
+    n = len(a)
+    backend = blas(a.dtype==np.complex64)
+    base, stride = _leading(a,backend,n,n)
+    if type(panel) is not int or panel<1:
+        raise ValueError("LU panel width must be a positive integer")
+    piv = np.empty(n,np.int32)
+    for first in range(0,n,panel):
+        check(cancel)
+        end = min(first+panel,n)
+        width = end-first
+        top = base+stride*(n+1)*first
+        backend.factor(n-first,width,top,n,piv,first)
+        backend.swap(first,base,n,first,end,piv)
+        # Limit the largest BLAS call to keep stop checks responsive.
+        step = min(3072,max(128,320_000_000//max(1,(n-end)*width)))
+        for col in range(end,n,step):
+            check(cancel)
+            size = min(n-col,step)
+            corner = base+stride*n*col
+            backend.swap(size,corner,n,first,end,piv)
+            rhs = corner+stride*first
+            backend.triangular(True,width,size,top,n,rhs)
+            backend.subtract(n-end,size,width,top+stride*width,n,rhs,n,rhs+stride*width,n)
+    return piv
+
+
+def substitute(a, piv, rhs, panel=384, cancel=None):
+    """Forward and backward block substitutions using the same LU multiple times."""
+    n = len(a)
+    backend = blas(a.dtype==np.complex64)
+    base, stride = _leading(a,backend,n,n)
+    if (piv.dtype!=np.int32 or piv.shape!=(n,) or not piv.flags.c_contiguous or
+            piv.min()<1 or piv.max()>n or panel<1 or type(panel) is not int):
+        raise ValueError("Invalid pivots or panel size in blocked LU")
+    b = np.array(rhs,dtype=a.dtype,order='F',copy=True)
+    nb = b.shape[1]
+    target, _ = _leading(b,backend,n,nb)
+    check(cancel)
+    backend.swap(nb,target,n,0,n,piv)
+    for lower in (True,False):
+        for step in range(0,n,panel):
+            check(cancel)
+            width = min(panel,n-step)
+            first = step if lower else n-step-width
+            top = base+stride*n*first
+            src = target+stride*first
+            backend.triangular(lower,width,nb,top+stride*first,n,src)
+            height = n-step-width
+            off = (first+width) if lower else 0
+            if height:
+                block = min(4096,max(64,320_000_000//(width*nb)))
+                for i in range(off,off+height,block):
+                    check(cancel)
+                    rows = min(off+height-i,block)
+                    backend.subtract(rows,nb,width,top+stride*i,n,src,n,target+stride*i,n)
+    return b

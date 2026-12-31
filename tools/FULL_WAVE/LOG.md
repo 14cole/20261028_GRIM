@@ -263,3 +263,22 @@ Above-floor differences reached 2.13 dB and 19 weaker samples exceeded
 See results/rocket_cluster.jsonl via checks.measure, prefix local and
 frequency 3 or 4. Windows 52967117914 passed including both new binaries.
 Next address the 4 GHz factor time and stop latency.
+
+## Cancellable factors and mixed precision
+
+Use SciPy's named Cython BLAS and LAPACK capsules only after checking
+signatures. Pivot each column panel, update the Schur complement in
+strips and check for a stop between calls. Correct single-precision
+solutions against the original double system, retrying in double if
+needed. The matrix at 3 GHz survey took 31.83 s and 1680 MiB end to end
+on four Linux EPYC 9V74 threads. The worst above-floor disagreement with
+the external baseline stayed at 5.19 dB. Change from the double fields
+was below 2.92e−12 of peak. Repeat checks.measure with prefix mixed and
+`python -m checks.deltas local mixed results/rocket_mixed.jsonl`.
+For 2 and 3 GHz run `python -m checks.factor_trial --ghz F --prepare`
+then the same command without --prepare for results/factor_trial.jsonl
+and results/factor_trial_large.jsonl. The 6192-by-6192 block runs are
+noisy. Single factors reduced memory, the fastest mixed trial used
+a panel of 128. The smaller block sometimes favors double. Keep a
+precision override. Next add a real disk factor path and investigate
+rank and the cost of hierarchical factorization on actual currents.

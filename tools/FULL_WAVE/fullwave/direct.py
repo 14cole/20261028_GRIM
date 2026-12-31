@@ -21,41 +21,97 @@ class Stats:
     solved_columns: int = 0
     incident_columns: int = 0
     rhs_error: float = 0.
+    corrections: int = 0
+    fallbacks: int = 0
+    factors: list = field(default_factory=list)
     alerts: list = field(default_factory=list)
 
     def record(self, name, start):
         self.seconds[name] = self.seconds.get(name, 0.)+perf_counter()-start
 
 
-def factor_and_solve(z, b, stats, cancel=None):
-    """One complex double LU and one solve for all selected incident waves."""
+def _residual(z,b,x,cancel):
+    """Check every solved right-hand side against the original double matrix."""
+    error = np.empty_like(b,order='F')
+    n,m = b.shape
+    step = max(48,min(n,320_000_000//(n*m)))
+    for start in range(0,n,step):
+        check(cancel)
+        tile = slice(start,start+step)
+        error[tile] = b[tile]-z[tile]@x
+    denom = np.maximum(np.linalg.norm(b,axis=0),1.e-100)
+    return error, float(np.max(np.linalg.norm(error,axis=0)/denom))
+
+
+def factor_and_solve(z,b,stats,cancel=None,precision='double',panel=256):
+    """Solve with pivoting and a residual checked in the original precision."""
+    from .blocked import decompose, substitute, UnsupportedABI
+    n = len(z)
+    use_single = precision=='mixed' or (precision=='auto' and n>=2048)
+    if z.dtype!=np.complex128 or z.shape!=(n,n) or b.ndim!=2 or b.shape[0]!=n:
+        raise ValueError("Invalid current matrix or incident field dimensions")
     check(cancel)
-    tic = perf_counter()
-    with warnings.catch_warnings():
-        warnings.simplefilter('error', LinAlgWarning)
-        try:
-            lu = lu_factor(z, check_finite=False)
-        except LinAlgWarning as error:
-            raise ValueError("Singular current system. Check duplicate faces, gaps and frequency") from error
-    stats.record('factor', tic)
-    diag = np.abs(lu[0].diagonal())
-    pivot = float(diag.min()/diag.max())
-    stats.minimum_pivot = min(stats.minimum_pivot, pivot)
-    check(cancel)
-    tic = perf_counter()
-    x = lu_solve(lu, b, check_finite=False)
     stats.solved_columns += b.shape[1]
-    stats.record('solve', tic)
-    check(cancel)
-    tic = perf_counter()
-    denom = np.maximum(np.linalg.norm(b, axis=0), 1.e-100)
-    res = np.linalg.norm(z@x-b, axis=0)/denom
-    error = float(np.max(res))
-    if not np.isfinite(error) or error>1.e-6:
-        raise ValueError(f"Unreliable linear solve, maximum relative residual {error:.3g}")
-    stats.residual = max(stats.residual, error)
-    stats.record('residual', tic)
-    return x
+    for single in ([True,False] if use_single else [False]):
+        tic = perf_counter()
+        work = np.array(z,dtype=np.complex64 if single else complex,order='F',copy=True)
+        check(cancel)
+        builtin = precision=='scipy' or n<768
+        if not builtin:
+            try:
+                piv = decompose(work,panel,cancel)
+            except UnsupportedABI:
+                builtin = True
+            except ValueError:
+                if not single:
+                    raise
+                del work
+                stats.fallbacks += 1
+                continue
+        if builtin:
+            with warnings.catch_warnings():
+                warnings.simplefilter('error', LinAlgWarning)
+                try:
+                    work,piv = lu_factor(work,overwrite_a=True,check_finite=False)
+                except LinAlgWarning as error:
+                    if single:
+                        del work
+                        stats.fallbacks += 1
+                        continue
+                    raise ValueError("Singular current system. Check duplicate faces, gaps and frequency") from error
+        stats.record('factor',tic)
+        diag = np.abs(work.diagonal())
+        pivot = float(diag.min()/diag.max())
+        stats.minimum_pivot = min(stats.minimum_pivot,pivot)
+        stats.factors.append(('single' if single else 'double')+('-scipy' if builtin else '-blocked'))
+        residual = b
+        x = None
+        for i in range(4 if single else 1):
+            check(cancel)
+            tic = perf_counter()
+            if builtin:
+                dx = lu_solve((work,piv),np.asarray(residual,dtype=work.dtype),check_finite=False)
+            else:
+                dx = substitute(work,piv,residual,cancel=cancel)
+            if i==0:
+                x = dx.astype(complex,copy=False)
+            else:
+                x += dx
+                stats.corrections += 1
+            del dx
+            stats.record('solve',tic)
+            tic = perf_counter()
+            residual,err = _residual(z,b,x,cancel)
+            stats.record('residual',tic)
+            if np.isfinite(err) and err<=(5.e-10 if single else 1.e-7):
+                stats.residual = max(stats.residual,err)
+                return x
+            if not np.isfinite(err) or err>1.:
+                break
+        del work,residual,x
+        if single:
+            stats.fallbacks += 1
+    raise ValueError(f"Unreliable linear solve. Maximum relative residual {err:.3g}")
 
 
 def contract(receive, currents, mono=True):
@@ -220,7 +276,8 @@ def expand_rhs(x, subset, cancel):
     return out
 
 
-def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, stats=None, compress_rhs=True):
+def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, stats=None,
+                 compress_rhs=True, precision='double'):
     stats = stats or Stats()
     result = np.zeros((w.shape[1]//2, 2, 2), complex)
     matrices = assemble(operator, blocks, threads, cancel, stats)
@@ -230,8 +287,8 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
             return data
         return reduce_rows(data.T,p,threads,cancel).T
     peak_b = np.max(abs(b))
-    # Release the largest original matrices first.
-    for idx in sorted(range(len(blocks)), key=lambda i: -len(blocks[i].rows)):
+    # Free smaller sectors before creating the largest factor.
+    for idx in sorted(range(len(blocks)), key=lambda i: len(blocks[i].rows)):
         check(cancel)
         q = blocks[idx]
         z, matrices[idx] = matrices[idx], None
@@ -255,7 +312,7 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         basis, reconstruction, error = rhs_subset(active, cancel, 2.e-10 if compress_rhs else 0.)
         stats.rhs_error = max(error, stats.rhs_error)
         stats.record('selection',tic)
-        x_small = factor_and_solve(z, basis, stats, cancel)
+        x_small = factor_and_solve(z, basis, stats, cancel, precision)
         del z, basis, active
         tic = perf_counter()
         x_active = expand_rhs(x_small,reconstruction,cancel)

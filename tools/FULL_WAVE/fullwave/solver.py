@@ -37,6 +37,7 @@ class Options:
     symmetry: bool = True
     share: float = .03
     compress_rhs: bool = True
+    precision: str = 'auto'
     fit: bool = True
     verify: bool = False
     strict: bool = False
@@ -47,6 +48,8 @@ class Options:
     def settings(self):
         profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
                     'fine': (.115, .52, 4800)}
+        if self.precision not in ('double','mixed','auto'):
+            raise ValueError("Choose precision auto, double or mixed")
         if self.quality not in profiles:
             raise ValueError("Quality must be survey, standard or fine")
         defaults = profiles[self.quality]
@@ -197,7 +200,11 @@ def cost(size, rows, sizes, looks, threads, high):
     entries = sum(s*s for s in sizes)
     raw = (min(slab_rows(size), rows)*size) if len(sizes)>1 else 0
     during_assembly = entries + raw + count*size*2
-    during_solution = entries + peak*peak + count*(3*size+12*peak)
+    remaining = entries
+    during_solution = 0
+    for n in sorted(sizes):
+        during_solution = max(during_solution,remaining+n*n+count*(3*size+12*n))
+        remaining -= n*n
     memory = int(1.08*16*max(during_assembly,during_solution)+100e6+600*size*threads)
     seconds = (1.+(4.e-7 if high else 1.8e-7)*base + (.001 if high else .0004)*rows
                + 1.25e-10*sum(n**3 for n in sizes)
@@ -288,7 +295,7 @@ def _run(p, r, pol, transmitter, options, cancel):
         w = waves(p.mesh, p.electric, k, r, pol, **args)[1]
     stats.record('excitation', started)
     z = solve_blocks(p.operator, p.blocks, b, w, threads=options.threads, mono=mono, cancel=cancel,
-                     stats=stats, compress_rhs=options.compress_rhs)
+                     stats=stats, compress_rhs=options.compress_rhs, precision=options.precision)
     if mono:
         z = unfold(z)
         mismatch = float(np.max(abs(z[:, 0, 1]-z[:, 1, 0]))/max(np.max(abs(z)), 1.e-100))
@@ -300,6 +307,7 @@ def _run(p, r, pol, transmitter, options, cancel):
     p.diagnostics.update(times=stats.seconds, relative_residual=stats.residual,
                          pivot_ratio=stats.minimum_pivot, columns=stats.solved_columns,
                          nonzero_columns=stats.incident_columns, incident_error=stats.rhs_error,
+                         factors=stats.factors, corrections=stats.corrections, fallbacks=stats.fallbacks,
                          independent_looks=len(r), seconds=perf_counter()-started)
     return z[:, [0, 1, 0, 1], [0, 1, 1, 0]]
 
