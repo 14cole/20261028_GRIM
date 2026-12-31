@@ -74,6 +74,48 @@ FILES = {
         'Austin-RCS-Benchmarks/Problem III-Almonds/Problem Set IIID-Open Tail-Coated Almonds/IIID-Reference Data.zip',
         '05a1e4584359bb09b18cf9309d298c1dcf152f57'),
 }
+AIRCRAFT = {
+    'ClosedAA.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Closed-Duct_PRIME_model_meshAA.zip',
+        '73dff96001ae086c022a840e248af230e86603e6'),
+    'ClosedAB.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Closed-Duct_PRIME_model_meshAB.zip',
+        '4fc1aced08e010530dccc5fb5aae54f35577f2e1'),
+    'IVA.pdf': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/Problem Set IVA-PEC Closed-Duct PRIME Aircrafts/IVA-ProblemDescription.pdf',
+        'ebacf684ca4a95e8a805e22bd96dca6b608acbcf'),
+    'IVA.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/Problem Set IVA-PEC Closed-Duct PRIME Aircrafts/IVA-Reference Data.zip',
+        '32bd938b46aca9d0a35b4a0d04a0a5de3ad09324'),
+    'IVAmesh.pdf': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/Problem Set IVA-PEC Closed-Duct PRIME Aircrafts/IVA-Model_mesh_file_descriptor.pdf',
+        'c3f71e621937ef50a9e0f70779a5e56d29360211'),
+    'IVB.pdf': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/Problem Set IVB-Resin Closed-Duct PRIME Aircrafts/IVB-ProblemDescription.pdf',
+        'bcd2bc85213691dfa6c70445fb974f5b735cc575'),
+    'IVB.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/Problem Set IVB-Resin Closed-Duct PRIME Aircrafts/IVB-Reference Data.zip',
+        '16278b86269835c64b30d294ed8e8547c0a947f4'),
+    'IVBmesh.pdf': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/Problem Set IVB-Resin Closed-Duct PRIME Aircrafts/IVB-Model_mesh_file_descriptor.pdf',
+        '3093d527250d8b9dbebe987440de4cb01e607c01'),
+    'IVC.pdf': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/Problem Set IVC-PEC Open-Duct PRIME Aircrafts/IVC-ProblemDescription.pdf',
+        'ed4249b1a67027e478fd11c957a3e119c2f46f5b'),
+    'IVC.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/Problem Set IVC-PEC Open-Duct PRIME Aircrafts/IVC-Reference Data.zip',
+        '7f604ed700baf447419932dc2bb920c6cf925b59'),
+    'IVCmesh.pdf': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/Problem Set IVC-PEC Open-Duct PRIME Aircrafts/IVC-Model_mesh_file_descriptor.pdf',
+        'df76a382c6c8d4e1e512e3002f9341e1cc2130df'),
+    'OpenAA.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Open-Duct_PRIME_model_meshAA.zip',
+        'fcedd185f6623d60b2c00c1b55216e5d0846beb5'),
+    'OpenAB.zip': (
+        'Austin-RCS-Benchmarks/Problem IV-PRIME Aircrafts/INP_Meshes/Open-Duct_PRIME_model_meshAB.zip',
+        '312f1980a11b2fa943d685ea730b5c9690f6746c'),
+}
+FILES.update(AIRCRAFT)
 
 
 def fetch(name, *, offline=False):
@@ -101,12 +143,15 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--offline',action='store_true')
     parser.add_argument('--descriptions',action='store_true',help="Include original problem PDFs")
+    parser.add_argument('--aircraft',action='store_true',help='Get the separate PRIME controls and meshes')
     parser.add_argument('cases',nargs='*',help="Only these problem sets, e.g., IIA IIIA")
     args = parser.parse_args()
     for name in args.cases:
         if name+'.zip' not in FILES:
             parser.error('Unknown problem set '+name)
     for name in FILES:
+        if name!='LICENSE.txt' and not args.cases and args.aircraft!=(name in AIRCRAFT):
+            continue
         if name=='LICENSE.txt' or ((not args.cases or Path(name).stem in args.cases)
                                     and (args.descriptions or name.endswith('.zip'))):
             print(fetch(name,offline=args.offline))

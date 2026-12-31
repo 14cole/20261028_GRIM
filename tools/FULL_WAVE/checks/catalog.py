@@ -32,6 +32,7 @@ GROUPS = [
         'RANKS':'Effects of block width and local rank thresholds on impedance fields',
         'COATING':'Keep the local surface model separate from the resolved dielectric',
         'MITER':'Corner offsets, physical displacement and resource limits',
+        'MESH_LAYER':'Coating sensitivity to resolved corners and independent mesh size changes',
         'EDGES':'Mesh and equation choices, including cases with misleading agreement',
         'FINS':'Training results for the inward thickness test and crease refinement',
     }),
@@ -74,6 +75,7 @@ GROUPS = [
         'PROJECTIONS':'Symmetry projection, sparse maps and gathers',
         'SHARED':'Dispatch through the SciPy BLAS worker pool',
         'POOL':'Cyclic residual and interior products plus mesh floor sensitivity',
+        'STRAIGHT':'Recovering straight meridians in oversampled CAD and checking GHOST errors',
     }),
     ('Compression, joins and storage', {
         'SPLIT':'Separate the far part of an interval before integration',
@@ -84,6 +86,7 @@ GROUPS = [
         'CHAIN':'Effects of column bands on the parent rank and factor',
         'TREES':'Frozen physical sectors, full residuals and recompression timing',
         'RESPONSE':'Reduce distant inverse images while constructing a symmetric join',
+        'INVERSE':'Bounded low-rank child solves against direct sweeps and a full-row check',
         'CUTS':'Diagonal thresholds and nonuniform partitions through all sectors',
         'EARLY':'Disk savings and extra work from merging before factorization',
         'PACKING':'Reduced-precision scratch files and lifted field differences',

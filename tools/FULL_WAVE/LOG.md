@@ -2828,3 +2828,27 @@ refused ranks, cancellation, paging and a deliberately small budget.
 The first fine resin aircraft run shared the host with these brief
 one-thread tests. Full field comparisons and further cost controls
 follow before deciding whether to use this on the large impedance run.
+
+## Independent PRIME aircraft at 2.58 GHz
+
+[PRIME](results/PRIME.md) covers both input meshes of metal with
+closed ducts, metal with open ducts and resin. Keep the six initial
+grids with the wrong axis interpretation. The INP has its nose at
+minimum x. The diagrams put it at positive x. Rotate 180 degrees
+about z. The check with angles reindexed and cross-channel signs
+reversed agrees to within 1e−11 of the peak. No adjustment for
+any individual look. The same rule applies in all later bands.
+
+Against the UT computation all six standard trials were within
+3 dB through the floor. One weak sample differs by 3.365 dB. Both
+fine resin trials stayed within 1 dB including the weak subset.
+They still missed the laboratory data by up to 4.212 dB through
+the floor. The UT calculation also missed at 35 degrees VV. On
+the closed metal geometry the largest standard miss against the
+laboratory data was 9.927 dB. Rerun the checks against both
+independent sources with `--check` as described in the report.
+Raw benchmark files remain outside Git. Include the UT license.
+
+No aircraft field was used to tune the solver. Next compare the
+other published bands on AA, complete the layer cap trials and
+finish the platform checks.
