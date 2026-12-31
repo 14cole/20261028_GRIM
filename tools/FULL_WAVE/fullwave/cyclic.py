@@ -247,7 +247,7 @@ def flux_orbits(m,profile,operator):
         maps.append((op.map[:m.faces.size],False))
         if op.both:
             maps.append((op.map[m.faces.size:],True))
-    action = flux_action(m,profile,maps)
+    action = flux_action(m,profile,maps,getattr(operator,'load',None))
     return _orbits(profile,*action(profile.rotation()))
 
 

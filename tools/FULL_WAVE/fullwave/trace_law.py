@@ -177,12 +177,14 @@ class SurfaceLaws:
             mm = hstack([csr_matrix(j.shape),m],format='csr')
             both = vstack([ej,mm],format='csr')
             op = Operator(mesh,both,k,high=high,both=True)
-            parts = flux_sectors(mesh,sym,[(ej,False),(mm,True)])
+            maps = [(ej,False),(mm,True)]
         else:
             ej,mm = j,None
             op = Operator(mesh,j,k,high=high)
-            parts = flux_sectors(mesh,sym,[(ej,False)])
-        return RegionalOperator([op],self.loading(mesh,ej,mm,high)),ej,mm,parts
+            maps = [(ej,False)]
+        load = self.loading(mesh,ej,mm,high)
+        parts = flux_sectors(mesh,sym,maps,load)
+        return RegionalOperator([op],load),ej,mm,parts
 
     def describe(self):
         return dict(points=self.samples,minimum_nonzero_ohm=(

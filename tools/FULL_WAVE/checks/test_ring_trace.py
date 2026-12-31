@@ -10,6 +10,15 @@ from orchestration.checks.full_wave import bodies
 
 
 class MeridianTrace(TestCase):
+    def test_principal_reduces_to_scalar(self):
+        from .flange import geometry
+        from .ring_trace import divide,loads,directional_loads
+        g = divide(geometry('both',0.),.01,3)
+        def equal(r,z,t,free):
+            return (g.z[:,None]*ETA,)*2
+        for scalar,principal in zip(loads(g),directional_loads(g,equal)):
+            np.testing.assert_allclose(scalar,principal,atol=1.e-13)
+
     def test_kernels(self):
         r,R = np.array([.06,.04]),np.array([.0601,.07])
         dz,k = np.array([.0003,.025]),23.

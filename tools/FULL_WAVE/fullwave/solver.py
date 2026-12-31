@@ -314,7 +314,8 @@ def _exterior_sign(scene,mesh):
     return np.ones(len(mesh.faces),np.int8)
 
 
-def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None,angular_grid=None):
+def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None,angular_grid=None,
+               requested=None):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     spacing, grading, minimum = options.settings()
@@ -413,7 +414,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     except IncompatibleBasis as exc:
         m.notes.append(f"{exc}. Using full current basis on the symmetric mesh")
         if mono:
-            looks *= sym.order  # upper bound if the angular fold is also dropped
+            looks = requested if requested is not None else looks*sym.order
         sym = Symmetry(sym.center)
         operator, a, magnetic, parts = system(sym)
     if options.near_tolerance is not None:
@@ -434,6 +435,14 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         except IncompatibleBasis as exc:
             if options.algorithm=='cyclic':
                 raise
+            if laws is not None:
+                # A full solve of a ring mesh can be unnecessarily large.
+                # Replan without any symmetry on the usual unstructured mesh.
+                full = replace(scene,profile=None,symmetry=Symmetry(np.zeros(3)))
+                retry = _preflight(full,ghz,requested if requested is not None else looks,
+                                   options,cancel,progress,mono,mesh_cache,angular_grid,requested)
+                retry.diagnostics['notes'].append(f"{exc}. Replanned without cyclic symmetry")
+                return retry
             cyclic = False
             m.notes.append(f"{exc}. Using full current basis on the rotational mesh")
     cut = angular_plan = None
@@ -453,7 +462,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         mem = _dense_memory(n,rows,sizes,looks,options.threads)
     alerts = []
     if laws is not None:
-        m.notes.append("Spatial surface law in original axes. Geometry symmetry and alignment disabled")
+        m.notes.append("Spatial surface law in original axes. Coordinate alignment disabled")
+        if cyclic or sym.order>1:
+            m.notes.append("Verified the integrated surface impedance under every symmetry generator")
         if laws.span>.25:
             alerts.append("Large variation of surface impedance within a panel. Refine the mesh or split blocks")
         if laws.ratio>1.01*laws.planned_ratio:
@@ -755,7 +766,7 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
         grid = az,el,local
     failed = None
     while True:
-        p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid)
+        p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid,len(r))
         info = p.diagnostics
         info['budget_bytes'] = limit
         mem, seconds = info['estimated_bytes'], info['estimated_seconds']
@@ -850,9 +861,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                             plan, progress, cancel, _memory_budget(opts), _compare)
     from .alignment import align
     if isinstance(blocks,dict) and spatial(blocks.values()):
-        if opts.algorithm=='cyclic':
-            raise ValueError("Cyclic reduction is disabled for spatial or tensor surface impedances")
-        opts = replace(opts,align=False,symmetry=False)
+        opts = replace(opts,align=False)
     world = t
     t,local = align(t,opts)
     scene = None

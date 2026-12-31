@@ -27,11 +27,47 @@ def example(law,kind='sheet',plan=False,root='.',**options):
 
 
 class TensorSurface(unittest.TestCase):
+    def test_material_symmetry(self):
+        from scipy.sparse import csr_matrix
+        from fullwave.symmetry import verify_load,IncompatibleBasis
+        a = csr_matrix([[1.,.1,0.],[.1,1.,0.],[0.,0.,1.e10]])
+        perm = np.array([1,0,2])
+        sign = np.ones(3)
+        verify_load(a,perm,sign)
+        with self.assertRaises(IncompatibleBasis):
+            verify_load(a,perm,np.array([1,-1,1]))
+        a[0,0] += 1.e-6
+        with self.assertRaises(IncompatibleBasis):
+            verify_load(a,perm,sign)
+        from .test_joint_symmetry import JointSymmetry
+        # Compare projected rows to every row on a fixed remesh.
+        radial = lambda p,f: 25.+800.*(p[:,0]**2+p[:,1]**2)
+        JointSymmetry().compare(PLATE,{'*':dict(sheet=radial)},{},8)
+        result = example(lambda p,f:50.+600*p[:,0])
+        self.assertEqual(result.diagnostics[0]['sectors'],1)
+        self.assertIn('integrated surface impedance',' '.join(result.diagnostics[0]['notes']))
+
+    def test_cyclic(self):
+        from .directional import surface
+        mesh,blocks = surface('disk',24)
+        def run(**extra):
+            return solve(mesh,[.6],[11.,37.],[39.],blocks=blocks,options=dict(SMALL,**extra),progress=None)
+        a = run()
+        self.assertEqual(a.diagnostics[0]['sectors'],24)
+        blocks['*']['sheet'] = {'diagonal':[40.,80.,100.]}
+        b = run()
+        self.assertEqual(b.diagnostics[0]['sectors'],1)
+        self.assertIn('Replanned without cyclic',' '.join(b.diagnostics[0]['notes']))
+        ref = run(symmetry=False)
+        np.testing.assert_allclose(b.field,ref.field,atol=1.e-12)
+        with self.assertRaisesRegex(ValueError,'changes the integrated'):
+            run(algorithm='cyclic')
+
     def test_same_law(self):
         for kind in ('sheet','skin','film'):
             with self.subTest(kind=kind):
                 a = example([70.,35.],kind,align=False,symmetry=False)
-                b = example(dict(diagonal=[[70.,35.]]*3),kind)
+                b = example(dict(diagonal=[[70.,35.]]*3),kind,symmetry=False)
                 self.assertEqual(a.diagnostics[0]['dof'],b.diagnostics[0]['dof'])
                 self.assertEqual(b.diagnostics[0]['sectors'],1)
                 np.testing.assert_allclose(a.field,b.field,atol=1.e-12)
@@ -88,7 +124,7 @@ class TensorSurface(unittest.TestCase):
                               ({'diagonal':[[1,1900],60,50]},'resolution')]:
             with self.subTest(message=message), self.assertRaisesRegex(ValueError,message):
                 example(model,plan=True)
-        with self.assertRaisesRegex(ValueError,'Cyclic'):
+        with self.assertRaisesRegex(ValueError,'Cyclic|changes the integrated'):
             example({'diagonal':[50,70,60]},plan=True,algorithm='cyclic')
         with self.assertRaisesRegex(ValueError,'coordinates'):
             sampler(dict(axis='x',at_m=[1,0],values=[1,1]),.5,'.','sheet')

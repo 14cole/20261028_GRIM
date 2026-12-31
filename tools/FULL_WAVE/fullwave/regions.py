@@ -241,7 +241,7 @@ def transmission_system(mesh, symmetry, k, pairs, media, high, cancel, screen=No
         ej,delta,mm = screens.fluxes(mesh,pairs,screen,cancel)
         load = (screens.loading(mesh,screen,delta,mm,cancel) if laws is None else
                 laws.loading(mesh,delta,mm,high))
-        parts = flux_sectors(mesh, symmetry, [(ej,False),(delta,False),(mm,True)])
+        parts = flux_sectors(mesh, symmetry, [(ej,False),(delta,False),(mm,True)],load)
     elif uniform:
         j, edges = fluxes(mesh)
         mask = np.array(['pec' not in p for p in pairs])[mesh.block]

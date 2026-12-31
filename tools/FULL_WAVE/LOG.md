@@ -1909,3 +1909,24 @@ to the original bounding box. Leave a margin on the material grid.
 Next measure genuinely anisotropic examples against the separate
 ring calculation. Recover symmetry only if the integrated material
 operator respects the same action as the geometry.
+
+## Symmetry verified on the assembled material matrix
+
+At d4f206d both Windows suites and the rebuild passed in run
+53019476016. Check the complete sparse material load under every
+signed generator. Replan without cyclic meshing after an automatic
+failure. Keep the original Cartesian coordinates. Tests compare
+projected and full solutions on the same mesh, break a symmetry
+using Cartesian tensor axes on a round sheet and include a weak
+asymmetry near a large local load. With one BLAS thread python -m
+unittest checks.test_trace_law checks.test_screens
+checks.test_joint_symmetry checks.test_cyclic checks.test_mixed_surface
+checks.test_ring_trace passed 25 tests on Linux.
+
+Extended checks/ring_trace.py with a separate principal-direction
+integration. Reproduce the controls in directional_ring.jsonl
+using python -m checks.directional NAME --level LEVEL for disk,
+drum and bonded, in the order medium, fine, tight per model.
+Next score the three-dimensional and cyclic runs against tight
+and examine the coarse VV minimum on the bonded model. The 10 GHz
+loaded sweep finished assembly and started factoring.

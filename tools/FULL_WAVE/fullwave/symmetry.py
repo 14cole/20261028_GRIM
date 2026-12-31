@@ -218,7 +218,7 @@ class IncompatibleBasis(ValueError):
     """An isometry mixes columns instead of permuting them up to sign."""
 
 
-def flux_sectors(mesh, symmetry, maps):
+def flux_sectors(mesh, symmetry, maps,load=None):
     """Signed reflections of full half-function maps, including junctions.
 
     Each map is paired with its axial flag. Test an entire column at once.
@@ -227,10 +227,31 @@ def flux_sectors(mesh, symmetry, maps):
     """
     if symmetry.order==1:
         return sectors(mesh, symmetry, maps[0][0], None)
-    return _decompose(symmetry,flux_action(mesh,symmetry,maps),maps[0][0].shape[1])
+    return _decompose(symmetry,flux_action(mesh,symmetry,maps,load),maps[0][0].shape[1])
 
 
-def flux_action(mesh,symmetry,maps):
+def verify_load(load,permutation,sign):
+    """Require P.T L P = L for the full sparse material operator.
+
+    The wave operator follows from the geometry and signed incidence
+    maps. For a spatial law the same implication need not hold for L.
+    Scale the roundoff test by both local row magnitudes so a very
+    high impedance elsewhere cannot hide a mismatch.
+    """
+    if load is None or not load.nnz:
+        return
+    moved = load[permutation][:,permutation].tocoo()
+    moved.data *= sign[moved.row]*sign[moved.col]
+    delta = (moved.tocsr()-load).tocoo()
+    if not delta.nnz:
+        return
+    sizes = np.asarray(abs(load).max(axis=1).toarray()).ravel()
+    tolerance = 5.e-14+2.e-11*np.sqrt(sizes[delta.row]*sizes[delta.col])
+    if np.any(abs(delta.data)>tolerance):
+        raise IncompatibleBasis("Symmetry changes the integrated surface impedance")
+
+
+def flux_action(mesh,symmetry,maps,load=None):
     """Find the signed action of an isometry on every supplied flux map."""
     from scipy.sparse import vstack
     from scipy.spatial import cKDTree
@@ -263,7 +284,9 @@ def flux_action(mesh,symmetry,maps):
         if len(src)!=n or len(np.unique(src))!=n or len(np.unique(dst))!=n:
             raise IncompatibleBasis("The symmetry mixes junction basis functions")
         order = np.argsort(src)
-        return dst[order],np.sign(dot.data[good][order])
+        perm,sign = dst[order],np.sign(dot.data[good][order])
+        verify_load(load,perm,sign)
+        return perm,sign
     return action
 
 

@@ -256,6 +256,43 @@ def loads(g):
     return diagonal(gram,zj),diagonal(twist,cross),diagonal(gram,zm)
 
 
+def directional_loads(g,principal):
+    """Independent quadrature for meridional and azimuthal principal laws.
+
+    The caller gives principal values in ohms at each quadrature site.
+    Carry out the two scalar auxiliary impedances separately. The
+    magnetic loads use the reciprocal along the orthogonal direction.
+    """
+    u,w = gauss(16)
+    r,z = (g.start[:,None,:]*(1-u[:,None])+g.end[:,None,:]*u[:,None]).transpose(2,0,1)
+    h = g.length[:,None]
+    zt,zp = [np.broadcast_to(v,r.shape)/ETA for v in principal(r,z,g.tangent,g.free)]
+    skin = (~g.free & (g.z!=0.))[:,None]
+    if np.any(((zt==0.)|(zp==0.))!=(g.z==0.)[:,None]):
+        raise ValueError("Conducting supports in the profile and tensor law must agree")
+    delta = .25*np.sqrt((abs(zt)**2+abs(zp)**2)*.5)
+    def test(value):
+        y = np.where(skin,1./np.where(skin,delta+2.*value,1.),0.)
+        weight = np.where(skin,(value+delta)*y,1.)
+        return value*weight,np.where(skin,.5-weight,0.),-y
+    et,ct,mt = test(zt)
+    ep,cp,mp = test(zp)
+    index = np.arange(len(g))
+    def local():
+        return np.zeros((len(g),3,len(g),3),complex)
+    e,c,d = local(),local(),local()
+    for i,first in enumerate([1.-u,u]):
+        for j,second in enumerate([1.-u,u]):
+            tt = h*first*second*w/r
+            e[index,i,index,j] = np.sum(et*tt,axis=1)
+            d[index,i,index,j] = np.sum(mp*tt,axis=1)
+        c[index,i,index,2] = -np.sum(ct*first*w,axis=1)
+        c[index,2,index,i] = np.sum(cp*first*w,axis=1)
+    e[index,2,index,2] = np.sum(ep*w*r/h,axis=1)
+    d[index,2,index,2] = np.sum(mt*w*r/h,axis=1)
+    return tuple(v.reshape(3*len(g),-1) for v in (e,c,d))
+
+
 def illuminate(g,k,m,theta):
     """Fourier coefficients of the incident electric field for VV and HH."""
     u,w = gauss(8)
@@ -278,14 +315,14 @@ def illuminate(g,k,m,theta):
 
 
 def backscatter(geometry,ghz,theta,*,per_wave=18,grading=3,modes=11,order=5,
-                near=10,angular=26,bridge=False):
+                near=10,angular=26,bridge=False,principal=None):
     """Return complex VV and HH, plus the order and solve diagnostics."""
     wavelength = C/(ghz*1.e9)
     k = 2*np.pi/wavelength
     g = divide(geometry,wavelength/per_wave,grading)
     j,m = mapping(g,False),mapping(g,True,bridge=bridge)
     t,c = matrices(g,k,modes,order,near,angular)
-    l,r,d = loads(g)
+    l,r,d = loads(g) if principal is None else directional_loads(g,principal)
     def restrict(test,mat,source):
         return (source.T@(test.T@mat).T).T
     def excitation(field):
@@ -299,7 +336,7 @@ def backscatter(geometry,ghz,theta,*,per_wave=18,grading=3,modes=11,order=5,
         if m.shape[1]==0:
             return z
         return np.block([[z,restrict(j,c[n]+r,m)],
-                         [restrict(m,c[n]-r,j),restrict(m,d-t[n],m)]])
+                         [restrict(m,c[n]+r.T,j),restrict(m,d-t[n],m)]])
     output = np.zeros((len(theta),2),complex)
     residual = last = 0.
     for n in range(modes):

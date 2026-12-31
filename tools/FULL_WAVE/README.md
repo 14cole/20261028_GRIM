@@ -220,8 +220,10 @@ margin at the boundary. There is no extrapolation. Inspect
 ohms and the largest relative deviation from the panel mean. A
 large change within one triangle gives a warning. Variation between
 samples can escape this check. Reduce the spacing or delineate a
-discontinuity as a block edge. No coordinate alignment or geometric
-symmetry is assumed on this path.
+discontinuity as a block edge. Alignment is off for spatial laws.
+Before using a geometric symmetry the solver also checks the
+integrated surface impedance. A mismatch disables that reduction.
+Forcing `algorithm="cyclic"` on a mismatched law raises an error.
 
 [graded.json](examples/graded.json) uses the experimental volume integral
 solver. Give a property as `{"diagonal":[2,3,4]}` or a reciprocal symmetric

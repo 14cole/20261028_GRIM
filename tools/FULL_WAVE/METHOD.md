@@ -438,6 +438,19 @@ test. The code will reject abrupt switches to a perfect short
 inside one named block. It cannot identify an oscillating
 material missed by every quadrature sample.
 
+Retain the original axes. Geometry alone does not establish a
+symmetry of a graded or directional surface. Before sector
+reduction compute the signed permutation P of the current basis
+for each generator. Require Pᵀ L P = L for the assembled sparse
+material load. Use a floating-point tolerance proportional to the
+geometric mean of the two local row maxima with a small absolute
+floor. This avoids hiding a weak local discrepancy under a
+large load elsewhere. If any check fails, keep the full system.
+For automatic cyclic reduction also replan on an unstructured
+mesh so that a failed test does not leave an oversized system
+on the ring mesh. The test covers the discrete material operator
+only. An undersampled material distribution remains a risk.
+
 ### Independent meridian check
 
 The [ring calculation](results/RINGS.md) in `checks/ring_trace.py`
