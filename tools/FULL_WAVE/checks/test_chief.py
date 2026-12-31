@@ -16,6 +16,20 @@ from orchestration.checks.full_wave import bodies
 
 
 class Chief(unittest.TestCase):
+    def test_sensitive(self):
+        from fullwave.interior import sensitivity
+        z = np.zeros((3,2,2),complex)
+        z[0,0,0] = 1.
+        z[1,1,0] = -.012j
+        z[2,0,1] = .002
+        a = z.copy()
+        a[0,0,0] = 0.
+        effect = sensitivity(z,a)
+        self.assertEqual(effect['over_1db_indices'],[[1,3]])
+        self.assertEqual(effect['weak_over_3db_indices'],[[2,2]])
+        self.assertEqual(effect['visible_weak_over_3db_count'],1)
+        self.assertAlmostEqual(effect['max_db'],20*np.log10(2.))
+
     def compare(self,sym,impedance,tx,folder=None):
         t = bodies.box([-.11,-.11,-.137],[.11,.11,.137])
         spec = dict(minus='pec',plus='air')

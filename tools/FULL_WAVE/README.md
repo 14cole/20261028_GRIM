@@ -362,6 +362,12 @@ and `chief.boundary_correction`. The subsidiary solve residual omits
 the deliberate boundary change. Avoid using the pure electric equation
 without either a combined field or this additional constraint. Even
 with the constraint a mode can have a node near every fit point.
+The `chief.sensitivity` record compares magnitudes before and after
+adding interior constraints, down to a roundoff floor. Indices give
+the flattened direction (elevation varies fastest), then the channel
+in VV, HH, VH, HV order, both starting from zero. See
+[the coarse-mesh failures](results/CHIEF.md). A large correction is
+a reason to check a finer mesh even if `held_after` looks small.
 
 ### Closely spaced frequencies
 

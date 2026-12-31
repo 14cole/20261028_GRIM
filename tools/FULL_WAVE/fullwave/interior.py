@@ -150,6 +150,27 @@ class Interior:
                             "Check mesh resolution, resonances and material interfaces")
 
 
+def sensitivity(result,correction):
+    """Where would omitting the interior equations appreciably move a return?"""
+    i,j = [0,1,0,1],[0,1,1,0]
+    fitted = abs(result[:,i,j])
+    original = abs((result+correction)[:,i,j])
+    peak = max(float(fitted.max()),1.e-100)
+    ratio = np.maximum(fitted,1.e-15*peak)/np.maximum(original,1.e-15*peak)
+    db = abs(20.*np.log10(ratio))
+    high = np.maximum(fitted,original)
+    above = high>=.01*peak
+    flagged = above&(db>1.)
+    weak = ~above&(db>3.)
+    return dict(max_db=float(db[above].max(initial=0.)),
+                weak_max_db=float(db[~above].max(initial=0.)),
+                over_1db_count=int(flagged.sum()),over_3db_count=int((above&(db>3.)).sum()),
+                weak_over_3db_count=int(weak.sum()),
+                visible_weak_over_3db_count=int((weak&(high>=1.e-4*peak)).sum()),
+                over_1db_indices=np.argwhere(flagged)[:128].tolist(),
+                weak_over_3db_indices=np.argwhere(weak)[:128].tolist())
+
+
 class InteriorFit:
     """Least-squares interior equations using symmetric factors.
 
@@ -234,14 +255,18 @@ class InteriorFit:
         expected = np.sum(a.conj()*(self.gram@a),axis=0).real
         defect = float(np.max(np.sqrt(np.maximum(expected,0.))/np.maximum(self.norm,1.e-100)))
         change = float(abs(correction).max()/max(abs(result).max(),1.e-100))
+        effect = sensitivity(result,correction)
         p.diagnostics['chief'] = dict(points=m//3,extra_columns=self.extra,weight_m=h,
             fit_before=fit_before,fit_after=maximum(owner.field[:m]),held_before=before,
             held_after=maximum(owner.field[m:]),relative_gram_difference=float(diff),
-            boundary_correction=defect,relative_field_change=change)
+            boundary_correction=defect,relative_field_change=change,sensitivity=effect)
         if not np.isfinite(diff) or diff>2.e-4:
             raise ValueError("Reciprocal interior solves lost consistency. Use double precision or combined field")
         if defect>.02 or change>.1:
             p.alerts.append("Large CHIEF correction. Check the boundary and repeat with combined-field testing")
+        if before>.15 or effect['over_1db_count'] or effect['visible_weak_over_3db_count']:
+            p.alerts.append("The unconstrained field is sensitive to interior modes. "
+                            "Check CHIEF sensitivity, refine or compare with the combined field")
         p.diagnostics['notes'].append("CHIEF least squares. Projected residuals apply to the subsidiary "
                                       "linear solves. Interior checks exclude all fitted points")
         owner.stats.record('chief',start)

@@ -809,7 +809,11 @@ correction still requires a numerical inverse of Z. A singular factor
 or excessive projected residual causes a refusal. Use combined-field
 testing when close to an ill-conditioned pole. See `checks/test_chief.py`
 for independent rectangular QR tests and `checks/resonance.py` for
-the discrete pole sweep.
+the discrete pole sweep. Flag a held-out discrepancy above 0.15
+of incidence before the fit, a magnitude correction over 1 dB through
+the 40 dB floor, or over 3 dB between 40 and 80 dB below the peak.
+See [the finned body comparison](results/CHIEF.md). A small fitted
+interior field did not prevent some misses at both ends of the cut.
 
 ### Optional frequency interpolation
 

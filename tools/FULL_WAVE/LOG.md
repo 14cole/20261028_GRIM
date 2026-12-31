@@ -1631,3 +1631,18 @@ worst difference including weak looks from dense. The four-thread
 shared-library runs also reduced wall time on both remaining
 models. Next complete the single-level multipole benchmark and
 retry the rejected 4 GHz CHIEF case.
+
+## Check sensitivity to the CHIEF equations
+
+Windows run 53005722693 passed both suites and rebuilt both
+libraries at 592cfeb. The 3 GHz tightened trial passed at
+1e-7. At 4 GHz the subsidiary residual first failed at 0.000202
+and passed when the rank tolerance was reduced to 1e-8. At
+4 GHz the held field fell from 4.525 to 0.09774, but two samples
+above the floor and 38 below it still missed by over 3 dB.
+See results/CHIEF.md for reproduction commands, measurement costs,
+every miss and the failed attempts. The solver now flags large
+pre-fit interior contamination and records per-look sensitivity,
+including cross-polar returns and weak directions. All six
+checks.test_chief tests passed on one BLAS thread. Next finish
+the multipole and loaded sweeps.
