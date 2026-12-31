@@ -59,6 +59,15 @@ def main(files):
              'in geometry, material data or the experiment. Agreement with a second calculation alone cannot '
              'establish accuracy.')
         line()
+        line('The plates are 6 × 10.5 inches. IIA is a PEC sheet, IIB has 0.064 inch metal '
+             'thickness and IIC is the 1.5 mm resin slab. IID is a 1.5 mm magnetic absorber. '
+             'IIE and IIF place that absorber on the positive x face of IIB and IIC respectively. '
+             'At 2.56 GHz use εr = 17 − 0.353j and μr = 3.33 − 1.72j from the problem descriptions. '
+             'The pinned data give only measurements for this size and frequency on IIE and IIF. '
+             'The almond cases are solid PEC, solid resin, a closed PEC tail with a resin nose '
+             'and a resin body with a PEC film on its tail, in alphabetical order. '
+             'See [the geometry and material definitions](../checks/austin.py).')
+        line()
         line('## FULL_WAVE against each data source')
         line()
         heading()
@@ -84,7 +93,9 @@ def main(files):
         line()
         line(f'{os.capitalize()} x64 on {cpu}, {threads} threads. Each command starts a new process. Wall '
              'time includes geometry construction and the full sweep. Peak memory is process high water. '
-             'Adjacent short tests can contend for CPU. The table above gives the errors for each run.')
+             'The magnetic plate trials used a deliberately coarse target of 0.236 internal wavelengths '
+             'and overlapped lower-priority single-thread tests. Other trials also shared the host. '
+             'The table above gives the errors for each run.')
         line()
         line('| Run | Target | GHz | Currents | s | MiB | Warning or refusal |')
         line('|:---|:---|---:|---:|---:|---:|:---|')
@@ -96,17 +107,47 @@ def main(files):
             line(f"| {tag} | {r['name']} | {r['ghz']:g} | {info.get('dof','–')} | {r['seconds']:.2f} | "
                  f"{r['peak_MiB']:.1f} | {notes or '–'} |")
         line()
+        plans = Path('results/mag_plan.jsonl')
+        magnetic = any(tag=='mag' for tag,r in rows)
+        if magnetic:
+            line('## Initial magnetic plate plans')
+            line()
+            line('Same Linux processor and quota. One BLAS thread and four native threads, low process '
+                 'priority. Wall and peak cover meshing and planning only. There are no field errors '
+                 'for a plan. The estimates precede the complete solves above. GB is decimal.')
+            line()
+            line('| Target | GHz | Planning s | MiB | Unknowns | Estimated s | Working GB | Disk GB |')
+            line('|:---|---:|---:|---:|---:|---:|---:|---:|')
+            for r in read(plans):
+                assert r['threads']==1 and r['cpu']==cpu and r['case']=='plan'
+                q = r['details']
+                line(f"| {r['name']} | {r['ghz']:g} | {r['seconds']:.2f} | {r['peak_MiB']:.1f} | "
+                     f"{q['dof']:,} | {q['estimated_seconds']:.1f} | {q['estimated_bytes']/1.e9:.2f} | "
+                     f"{q['estimated_disk_bytes']/1.e9:.2f} |")
+            line()
         line('## Reproduce')
         line()
         line('From tools/FULL_WAVE with thread counts set as in README.md. Network access is only needed for '
-             'the initial download. Run these commands in Bash. Each group overwrites its own result file.')
+             'the initial download. Run these commands in Bash. Each group overwrites its own result file. '
+             'The low and verify runs predate automatic rim refinement. Disable that rule explicitly '
+             'for the original IIB mesh. Current code may add diagnostics and change timings.')
         line()
         line('```bash')
         line('python -m checks.austin_download --descriptions')
+        if magnetic:
+            line('(')
+            line('  export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1')
+            for r in read(plans):
+                options = json.dumps(r['options'],sort_keys=True,separators=(',',':'))
+                line(f"  nice -n 15 python -m checks.austin {r['name']} --plan --options '{options}' || exit")
+            line(f') >{plans}')
         for filename in files:
             seen = set()
             for r in read(filename):
-                options = json.dumps(r['options'],sort_keys=True,separators=(',',':'))
+                opts = dict(r['options'])
+                if r['name']=='IIB' and 'fin_refine' not in opts:
+                    opts['fin_refine'] = False
+                options = json.dumps(opts,sort_keys=True,separators=(',',':'))
                 cmd = f"python -m checks.austin {r['name']} --band {r['band']} --options '{options}'"
                 if cmd not in seen:
                     line(f"{cmd} {'>>' if seen else '>'} {filename}")

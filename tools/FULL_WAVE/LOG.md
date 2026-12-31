@@ -2586,3 +2586,17 @@ their first variations to 0.032 dB. Two new spheres stay within
 cyclic, power and frequency tests passed. The largest Austin
 magnetic plate is in progress. An additional step will compare
 lower packed thresholds including the whole set of sectors.
+
+## Three high-contrast Austin plates
+
+Windows quick and long suites passed for 9dce71c. See results/AUSTIN.md
+for the new magnetic cases on the four-core EPYC, costs and commands.
+Bare absorber IID agreed with the published computation to 0.240 dB
+through the floor and 0.625 dB below it. The discrepancy from measurement
+at 12° VV is large for both computations. IIE and IIF have measurements
+only for this size and band. Worst differences of 3.079 and 4.655 dB
+remain failures. Both runs warned on contrast and coarse resolution.
+Next repeat the covered metal plate at a shorter target, check the
+PRIME aircraft as holdouts and measure the full effect of the sector
+threshold and partition rule. Keep the mesh and current order fixed
+when comparing factor choices.

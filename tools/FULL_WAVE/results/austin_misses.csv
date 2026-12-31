@@ -414,6 +414,15 @@ verify,IIC,2.56,meas.m1,89.5,VV,-6.73895,0
 verify,IIC,2.56,meas.m1,89.5,HH,-7.8125,0
 verify,IIC,2.56,meas.m1,90.0,VV,-6.99337,0
 verify,IIC,2.56,meas.m1,90.0,HH,-8.31925,0
+mag,IID,2.56,meas.m1,12.0,VV,-11.49216,0
+mag,IID,2.56,meas.m1,37.0,VV,4.97165,1
+mag,IIE,2.56,meas.m1,79.5,HH,-3.06506,0
+mag,IIE,2.56,meas.m1,80.0,HH,-3.07919,0
+mag,IIE,2.56,meas.m1,80.5,HH,-3.01307,0
+mag,IIF,2.56,meas.m1,12.0,VV,-4.63252,0
+mag,IIF,2.56,meas.m1,37.0,VV,3.51435,0
+mag,IIF,2.56,meas.m1,143.0,VV,4.65518,0
+mag,IIF,2.56,meas.m1,167.0,HH,-3.15252,0
 UT ref,IIC,2.56,meas.m1,11.5,VV,-3.63767,0
 UT ref,IIC,2.56,meas.m1,12.0,VV,-5.5219,0
 UT ref,IIC,2.56,meas.m1,12.5,VV,-14.9319,0
@@ -603,6 +612,9 @@ UT ref,IIC,2.56,meas.m1,89.5,VV,-6.77771,0
 UT ref,IIC,2.56,meas.m1,89.5,HH,-7.91704,0
 UT ref,IIC,2.56,meas.m1,90.0,VV,-7.03857,0
 UT ref,IIC,2.56,meas.m1,90.0,HH,-8.42206,0
+UT ref,IID,2.56,meas.m1,12.0,VV,-10.93196,0
+UT ref,IID,2.56,meas.m1,36.5,VV,3.03258,0
+UT ref,IID,2.56,meas.m1,37.0,VV,5.20851,1
 UT ref,IIIA,3.5,meas.m1,38.0,VV,3.03412,0
 UT ref,IIIA,3.5,meas.m1,38.5,VV,3.30017,0
 UT ref,IIIA,3.5,meas.m1,39.0,VV,3.40707,0
