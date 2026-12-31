@@ -22,6 +22,7 @@ def main():
     from PySide6.QtCore import QEvent
     from PySide6.QtWidgets import QApplication
     from GRIM_Backend.geometry.surface import read_surface_blocks
+    from GRIM_Backend.po.calculation import full_wave
     from GRIM_Backend.po.tab import PoSolverTab
     from bodies import ball_mesh, write_stl
     app = QApplication.instance() or QApplication([])
@@ -58,6 +59,8 @@ def main():
                         if time.perf_counter() - begun > limit:
                             raise SystemExit("WRONG waited too long")
 
+                begun, even = [], full_wave.even
+                full_wave.even = lambda *given: begun.append(1) or even(*given)
                 still = lambda: not page._reading() and not page._look.isActive() and not page._survey.running()
                 for key, text in (("frequencies_ghz", "1"), ("azimuths_deg", "90, 180, 270"), ("elevations_deg", "0")):
                     page.axes[key].list.setText(text)
@@ -69,9 +72,10 @@ def main():
                 survey = page._survey
                 until({"while it is read": lambda: True,
                        "while looks are tried": lambda: survey.blocks is not None,
-                       "while full wave is tried": lambda: len(survey.speeds) == 4 and survey.running() and not survey.full_trials,
+                       "while full wave is tried": lambda: begun and survey.running() and not survey.full_trials,
                        "after all of it": still}[moment])
                 put(second, mesh)
+                full_wave.even = even
                 until(still)
                 shown = page.mesh_size.text(), page.run_time.text()
                 page.axes["frequencies_ghz"].list.setText("1.1")

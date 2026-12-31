@@ -1,13 +1,15 @@
 diff --git a/GRIM_Backend/po/workspace.py b/GRIM_Backend/po/workspace.py
-index 1dde37bf4..84a01f036 100644
+index 1dde37bf4..4a213d9dd 100644
 --- a/GRIM_Backend/po/workspace.py
 +++ b/GRIM_Backend/po/workspace.py
-@@ -557,6 +557,10 @@ class PoSolverWorkspace(QWidget):
+@@ -556,7 +556,12 @@ class PoSolverWorkspace(QWidget):
+             survey.resume()
          if not any(each is not None and each.running()
                     for each in (survey, self._area_survey, self._ray_survey)):
++            ended = self._look.isActive()
              self._look.stop()
-+            if self.isVisible() and any(each is not None and not each.is_of(*each.files)
-+                                        for each in (survey, self._area_survey)):
++            if ended and self.isVisible() and any(each is not None and not each.is_of(*each.files)
++                                                  for each in (survey, self._area_survey)):
 +                self._look_at_files()       # a mesh was saved anew while it was read
 +                return
          self._tell_the_mesh()
