@@ -144,6 +144,10 @@ A whole vehicle, GRIM's own triangles against its own finer ones ([`band_vehicle
 | Vehicle and coating | Frequencies | Within 1 / 3 dB | Largest difference within 30 dB of the peak |
 | --- | --- | --- | --- |
 | Rocket with four tail fins, magnetic on the fins | 1.13, 1.27, 1.42, 1.6, 1.8 and 2.1 GHz, the finer ones with 2.1 to 2.9 times as many unknowns | 98.5 / 99.9% | 1.8 dB |
+| Rocket with canards and tail fins, dielectric all over | 1.13, 1.42 and 1.8 GHz, 1.8 to 2.2 times as many | 96.8 / 99.6% | 1.4 dB |
+| | 2.1 GHz, 1.7 times as many | 87.8 / 98.6% | 1.7 dB |
+
+GRIM's triangles have sides of 0.11 wavelengths at 1.13 GHz and 0.18 at 2.1 GHz. That is why more looks move there.
 
 ## Time and memory
 
