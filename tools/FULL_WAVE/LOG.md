@@ -1161,3 +1161,23 @@ Keep the middle setting for standard and the smallest for fine.
 The input is faceted even before remeshing. No claim of convergence
 to a mathematical sphere. Next repeat on the mixed and loaded pairs
 and verify convergence with dense and ring controls.
+
+## Fourier cuts on arbitrary volume grids
+
+On EPYC 9V74 Linux set OPENBLAS_NUM_THREADS and OMP_NUM_THREADS to
+one. These trials overlapped the ring benchmark. python -m cProfile
+-o scratch/volume.profile -m checks.volume_angles direct --count 80
+gives results/volume_pilot.jsonl. The sphere test took 6.44 s and
+69.3 MiB with 0.3144 dB co-polar worst against Mie. Convolution took
+3.29 s of 5.16 s in the field loop. For results/volume_direct.jsonl
+and volume_interpolated.jsonl run python -m checks.volume_angles MODE
+--kind NAME with direct then checked for sphere and tensor. For 360
+azimuths the shifted sphere took 20.82 s, 65.9 MiB direct or 7.26 s,
+65.8 MiB with interpolation. Both within 0.315 dB for co-polar returns.
+The graded anisotropic box took 35.89 s, 63.5 MiB with relative residual
+2.00e-7 or 4.54 s, 63.8 MiB. Each new solve used 51 training samples
+and 13 separate checks. The tensor comparison differed by 0.000229 dB
+worst through the floor. Two weak cross-polar samples at 180 degrees
+showed up to 148.7 dB due to leakage of 5.37e-10 m versus direct
+values below 3e-18 m. Next resolve these isolated nulls explicitly.
+python -m unittest checks.test_cuts checks.test_volume passed nine.

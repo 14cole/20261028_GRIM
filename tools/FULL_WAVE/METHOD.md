@@ -483,6 +483,28 @@ amplification by the inverse. At fixed frequency a fixed bistatic
 transmitter needs just two polarized incident fields. In a disk-backed
 sweep, repeated batches can reuse stored plane-wave integrals.
 
+### Independent volume cuts
+
+For a monostatic volume sweep, the matrix and material tensors are
+fixed in space. Only the incident and receive waves vary with angle.
+Choose the cheaper of full-period azimuth or elevation sampling when
+it saves at least one fifth of all solves. Estimate the angular bandwidth
+from twice the wavenumber times the bounding radius, using the projected
+radius for azimuth. Use the same transition margin as in the cyclic case.
+Reconstruct after removing the translation phase. The tangent basis
+extends continuously beyond the poles for a fixed azimuth.
+
+Keep 13 separate requested directions on each cut and solve them
+directly. Reject interpolation for relative error of 0.001 or larger
+with denominator floor 1e−4 times peak. Also reject a peak-normalized
+error or the sum of the outer three Fourier orders on each side
+reaching 2e−6. Keep direct values at check directions. On failure
+solve every remaining requested direction. Interpolated sweeps use
+GMRES tolerance 2e−8 instead of 2e−7. Disable this option for a direct
+comparison or use verification. See `checks/test_cuts.py` for an
+unresolved harmonic, shifted fields on both axes and an anisotropic
+grid compared with direct iteration.
+
 ### Dense and hierarchical direct solvers
 
 Keep the unmodified dense matrix in complex double precision. Use

@@ -384,10 +384,25 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             padded = math.prod(next_fast_len(2*n-1) for n in shape)
             mem = int(120e6+16*(padded*32+math.prod(shape)*300))
             illuminations = len(r) if transmitter is None else 1
-            seconds = 1.+2*illuminations*20*padded*math.log2(padded)*1.e-8
+            sampling = None
+            if (opts.angular_interpolation and transmitter is None and
+                    not (opts.strict or opts.verify)):
+                from .cuts import make
+                half = .5*np.asarray(shape)*d
+                sampling = make(az,el,np.array([center-half,center+half]),k)
+                if sampling is not None:
+                    mem += 16*4*len(r)*12+16*256*sampling.count
+                    illuminations = sampling.cost
+            magnetic = any('mu' in item or 'table' in item for item in distinct.values())
+            step = .00065+padded*math.log2(padded)*1.45e-8
+            seconds = 1.+2*illuminations*20*step*(1.85 if magnetic else 1.)
             info = dict(ghz=float(ghz),method='volume',cell_m=d,shape=shape,estimated_bytes=mem,
                         estimated_seconds=seconds, budget_bytes=budget, alerts=[], notes=[])
             records.append(info)
+            if sampling is not None:
+                info['angular_plan'] = dict(requested=len(r),estimated_looks=illuminations,
+                    fallback_looks=len(r)+sampling.count*len(sampling.fixed))
+                info['notes'].append("Time estimate assumes the angular holdout and Fourier tail pass")
             if progress:
                 progress(f"{ghz:g} GHz, volume grid {shape}. Estimated {mem/1e9:.2f} GB and {seconds:.1f} s.")
             if plan:
@@ -408,7 +423,19 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
             if index>2:
                 info['alerts'].append("High-contrast volume model requires a convergence check")
             conv = Convolution(shape,k*d,active,chi.shape[1]==2,cancel)
-            f,it,res = _fields(points,chi,k*d,d,conv,r,pol,transmitter,2.e-7,cancel,progress)
+            if sampling is None:
+                f,it,res = _fields(points,chi,k*d,d,conv,r,pol,transmitter,2.e-7,cancel,progress)
+            else:
+                from .cuts import sample
+                logs = []
+                def evaluate(directions,polarization):
+                    values,steps,err = _fields(points,chi,k*d,d,conv,directions,polarization,None,
+                                               2.e-8,cancel,progress)
+                    logs.append((steps,err))
+                    return values
+                f,info['angular'] = sample(sampling,evaluate,cancel)
+                it,res = map(max,zip(*logs))
+                del evaluate
             fields.append(f)
             info.update(dof=3*len(active)*chi.shape[1],max_iterations=it,relative_residual=res,
                         seconds=perf_counter()-start)
@@ -435,6 +462,12 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
                     info['extrapolation_scale'] = scale
         else:
             info['alerts'].append("Experimental volume discretization. Check by increasing volume_cells")
+        if transmitter is None:
+            f = fields[-1]
+            mismatch = float(abs(f[:,2]-f[:,3]).max()/max(abs(f).max(),1.e-100))
+            info['reciprocity_relative_peak'] = mismatch
+            if mismatch>.003:
+                info['alerts'].append("Cross-polar reciprocity mismatch exceeds 0.3% of peak")
         if opts.strict and info['alerts']:
             raise ValueError("Volume verification failed. "+' '.join(info['alerts']))
         if progress:
