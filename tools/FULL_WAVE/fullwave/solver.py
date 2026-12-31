@@ -40,6 +40,9 @@ class Options:
     share: float = .03
     compress_rhs: bool | None = None
     precision: str = 'auto'
+    algorithm: str = 'auto'
+    rank_tolerance: float = 1.e-5
+    leaf_size: int = 1280
     fit: bool = True
     verify: bool = False
     strict: bool = False
@@ -50,6 +53,14 @@ class Options:
     def settings(self):
         profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
                     'fine': (.115, .52, 4800)}
+        if self.algorithm not in ('auto','dense','hierarchical'):
+            raise ValueError("Algorithm must be auto, dense or hierarchical")
+        if not 1.e-8<=self.rank_tolerance<=1.e-4:
+            raise ValueError("Relative rank tolerance must be between 1e-8 and 1e-4")
+        if type(self.leaf_size) is not int or not 128<=self.leaf_size<=4096:
+            raise ValueError("Use an integer hierarchical leaf size from 128 to 4096")
+        if self.algorithm=='hierarchical' and self.scratch_dir is not None:
+            raise ValueError("Choose either hierarchical compression or dense disk factors")
         if self.precision not in ('double','mixed','auto'):
             raise ValueError("Choose precision auto, double or mixed")
         if self.quality not in profiles:
@@ -291,7 +302,17 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
         mem = int(1.12*16*(active+2*looks*(3*n+12*peak))+110e6+600*n*options.threads)
         transfer = 16*sum(v*v*(6+v/512) for v in sizes)
         seconds += transfer/450e6
-    info = dict(ghz=float(ghz), target_m=h, dof=n, rows=rows, sectors=sym.order, sizes=sizes,
+    algorithm = 'disk' if disk else 'dense'
+    hierarchy = None
+    if options.algorithm=='hierarchical' or (options.algorithm=='auto' and not disk and
+            mem>_memory_budget(options) and n>4096):
+        from .hierarchy import plan as plan_hierarchy
+        hierarchy = plan_hierarchy(n,sizes,looks,options.threads,options.precision,options.rank_tolerance,
+                                   options.leaf_size,_memory_budget(options))
+        mem = hierarchy['estimate']
+        algorithm = 'hierarchical'
+        seconds = (1.+seconds/(1.+(max(sizes)/12500)**.9)+1.3e-7*sum(v*v for v in sizes))
+    info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows, sectors=sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, notes=m.notes, alerts=alerts)
     return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts)
@@ -316,7 +337,8 @@ def _run(p, r, pol, transmitter, options, cancel):
     files = Files(options.scratch_dir) if options.scratch_dir is not None else None
     try:
         z = solve_blocks(p.operator, p.blocks, b, w, threads=options.threads, mono=mono, cancel=cancel,
-                         stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files)
+                         stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files,
+                         hierarchy=p.diagnostics['hierarchy'])
     finally:
         if files is not None:
             files.close()
@@ -326,6 +348,18 @@ def _run(p, r, pol, transmitter, options, cancel):
         p.diagnostics['reciprocity_relative_peak'] = mismatch
         if mismatch>.003:
             p.alerts.append('Cross-polar reciprocity mismatch exceeds 0.3% of peak')
+    if stats.hierarchy is not None:
+        guard = stats.hierarchy
+        summary = p.diagnostics['hierarchy']
+        summary.update(piece_bytes=stats.piece_bytes,factor_bytes=stats.hierarchy_bytes,
+                       peak_workspace=guard.peak,max_rank=guard.rank,low_rank_blocks=guard.compressed,
+                       dense_strips=guard.dense,max_remainder=guard.remainder)
+        p.diagnostics['residual_type'] = 'independent signed row projection'
+        if stats.residual>5.e-5:
+            p.alerts.append("Projected current residual exceeds 5e-5. Tighten the rank tolerance")
+        p.diagnostics['notes'].append("Compressed solve. Residual check uses an independent random projection")
+    else:
+        p.diagnostics['residual_type'] = 'full'
     if stats.minimum_pivot<1e-7:
         p.alerts.append('A very small LU pivot suggests ill-conditioning')
     p.diagnostics.update(times=stats.seconds, relative_residual=stats.residual,

@@ -346,3 +346,19 @@ Generate results/early_outliers.csv with `python -m checks.outliers
 results/base_round.jsonl results/all_columns.jsonl results/spindle_fine.jsonl`.
 The streamed hierarchy is undergoing whole-rocket tests, next evaluate
 the accuracy and cost of cyclic sectors on truly repetitive polygon rings.
+
+## Streamed hierarchical factors
+
+`python -m unittest checks.test_hierarchy` verifies the streamed compressed
+solve against the full residual and the standard radiation result. During
+a real solve an independent 64-row signed projection estimates residuals,
+so this check is statistical. `python -m checks.stream_trial` produced
+results/stream_trial.jsonl. At the 3 and 4 GHz survey mesh, EPYC 9V74
+Linux four threads, 52.23 s and 980 MiB then 83.50 s and 1561 MiB.
+Largest sample changes including weak looks relative to dense fields at
+the same mesh were 0.00134 and 0.00063 dB or less. External differences
+remain 5.19 and 2.13 dB above the cutoff. The initial production path
+chooses hierarchical when dense would not fit. Next measure 10 GHz
+planning, reduce runtime and review weak cases. A separate cyclic
+experiment is in progress. Windows 52969170870 passed for the prior
+dense implementation.

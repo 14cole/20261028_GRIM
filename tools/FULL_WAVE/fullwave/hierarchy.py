@@ -1,0 +1,374 @@
+"""Stream reduced rows to a hierarchical off-diagonal low-rank factorization.
+
+No full square input is required. Each leaf receives complete rows and
+contributes one rectangular piece to every off-diagonal ancestor. A second
+range approximation combines the pieces across leaves. A separate signed
+row projection of the uncompressed operator checks solved currents.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+import math
+from time import perf_counter
+
+import numpy as np
+from scipy.sparse import csr_matrix
+
+from .assembly import reduce_rows
+from .lowrank import Dense, Join, approximate
+from .topology import check
+
+
+PROBES = 64
+
+
+class Budget:
+    """Count persistent hierarchy arrays and reserve temporary work before use."""
+    def __init__(self,limit):
+        self.limit = limit
+        self.bytes = self.peak = 0
+        self.compressed = self.dense = self.rank = 0
+        self.remainder = 0.
+
+    def need(self,extra):
+        self.peak = max(self.peak,self.bytes+int(extra))
+        if self.peak>self.limit:
+            raise ValueError("Adaptive low-rank blocks exceeded the working memory estimate. "
+                             "Use a coarser mesh or the dense disk path")
+
+    def add(self,value):
+        self.need(value)
+        self.bytes += int(value)
+
+    def record(self,rank,error):
+        self.compressed += 1
+        self.remainder = max(self.remainder,error)
+        self.rank = max(self.rank,rank)
+
+
+@dataclass
+class Settings:
+    dtype: object
+    tolerance: float
+    leaf: int
+    batch: int
+    budget: Budget
+    cancel: object
+
+    @property
+    def itemsize(self):
+        return np.dtype(self.dtype).itemsize
+
+
+@dataclass
+class Piece:
+    # Q is the identity on a dense strip.
+    q: np.ndarray | None
+    v: np.ndarray
+
+    @property
+    def n(self):
+        return len(self.q) if self.q is not None else len(self.v)
+
+    @property
+    def bytes(self):
+        return self.v.nbytes+(self.q.nbytes if self.q is not None else 0)
+
+    def full(self):
+        return self.v if self.q is None else self.q@self.v
+
+
+def reduce_piece(a,settings):
+    budget = settings.budget
+    m,n = a.shape
+    limit = int(.78*m*n/(m+n))
+    budget.need(a.nbytes*3)
+    result = None
+    if limit>=32:
+        result = approximate(a,settings.tolerance*.45,limit,settings.cancel,
+                             batch=min(settings.batch,max(32,limit)))
+    if result is None:
+        budget.dense += 1
+        piece = Piece(None,np.array(a,order='C',copy=True))
+    else:
+        q,v,error = result
+        piece = Piece(q,v)
+        budget.record(len(v),error)
+    budget.add(piece.bytes)
+    return piece
+
+
+def combine(pieces,settings):
+    """Combine compressed strips without expanding the original rectangle."""
+    budget = settings.budget
+    if len(pieces)==1:
+        return pieces.pop()
+    m = sum(p.n for p in pieces)
+    rows = sum(len(p.v) for p in pieces)
+    width = pieces[0].v.shape[1]
+    sz = settings.itemsize
+    budget.need((3*rows*width+rows*min(m,rows))*sz)
+    stacked = np.concatenate([p.v for p in pieces],axis=0)
+    limit = min(int(.82*m*width/(m+width)),int(.86*rows))
+    approx = None
+    if limit>32:
+        approx = approximate(stacked,settings.tolerance*.45,limit,settings.cancel,batch=settings.batch)
+    if approx is None:
+        if rows*(m+width)>.94*m*width:
+            return None
+        basis = None
+        v = stacked
+    else:
+        basis,v,error = approx
+        budget.record(len(v),error)
+    budget.need((m*len(v)+rows*width+v.size)*sz)
+    q = np.zeros((m,len(v)),dtype=settings.dtype)
+    lo = row = 0
+    for part in pieces:
+        check(settings.cancel)
+        target = slice(lo,lo+part.n)
+        source = slice(row,row+len(part.v))
+        if basis is None:
+            if part.q is None:
+                coords = np.arange(part.n)
+                q[lo+coords,row+coords] = 1.
+            else:
+                q[target,source] = part.q
+        else:
+            q[target] = basis[source] if part.q is None else part.q@basis[source]
+        lo += part.n
+        row += len(part.v)
+    merged = Piece(q,v)
+    budget.add(merged.bytes-sum(p.bytes for p in pieces))
+    pieces.clear()
+    return merged
+
+
+class Node:
+    def __init__(self,lo,hi,depth):
+        self.lo,self.hi = lo,hi
+        self.n = hi-lo
+        self.mid = (hi+lo)//2
+        self.upper = []
+        self.lower = []
+        self.diag = None
+        self.children = None if depth==0 else (Node(lo,self.mid,depth-1),Node(self.mid,hi,depth-1))
+
+    def leaves(self):
+        if self.children:
+            for child in self.children:
+                yield from child.leaves()
+        else:
+            yield self
+
+    def put(self,start,rows,cfg):
+        if not self.children:
+            if self.lo!=start or self.n!=len(rows):
+                raise ValueError("Noncontiguous hierarchy leaf")
+            cfg.budget.add(self.n**2*cfg.itemsize)
+            self.diag = np.array(rows[:,self.lo:self.hi],order='F',copy=True)
+        elif start<self.mid:
+            self.upper.append(reduce_piece(rows[:,self.mid:self.hi],cfg))
+            self.children[0].put(start,rows,cfg)
+        else:
+            self.lower.append(reduce_piece(rows[:,self.lo:self.mid],cfg))
+            self.children[1].put(start,rows,cfg)
+
+    def unpack(self,dst,cfg):
+        if self.children is None:
+            dst[:] = self.diag
+            cfg.budget.add(-self.diag.nbytes)
+            self.diag = None
+            return
+        k = self.mid-self.lo
+        self.children[0].unpack(dst[:k,:k],cfg)
+        self.children[1].unpack(dst[k:,k:],cfg)
+        for parts,target in ((self.upper,dst[:k,k:]),(self.lower,dst[k:,:k])):
+            lo = 0
+            for p in parts:
+                check(cfg.cancel)
+                target[lo:lo+p.n] = p.full()
+                lo += p.n
+                cfg.budget.add(-p.bytes)
+            parts.clear()
+
+    def dense(self,cfg):
+        cfg.budget.need(self.n**2*cfg.itemsize*2+self.n*4)
+        if self.children is None:
+            a = self.diag
+            self.diag = None
+            cfg.budget.add(-a.nbytes)
+        else:
+            a = np.empty((self.n,self.n),dtype=cfg.dtype,order='F')
+            self.unpack(a,cfg)
+        fact = Dense(a,cfg.cancel)
+        cfg.budget.add(fact.bytes)
+        return fact
+
+    def factor(self,cfg):
+        check(cfg.cancel)
+        if self.children is None:
+            return self.dense(cfg)
+        for parts in (self.upper,self.lower):
+            piece = combine(parts,cfg)
+            if piece is not None:
+                parts.append(piece)
+            if piece is None or piece.q is None:
+                return self.dense(cfg)
+        upper,lower = self.upper[0],self.lower[0]
+        r,s = len(upper.v),len(lower.v)
+        budget = cfg.budget
+        if (r+s)*self.n+2*r*s+r*r>.52*self.n**2:
+            return self.dense(cfg)
+        a,b = [child.factor(cfg) for child in self.children]
+        budget.need((self.n*(r+s)+4*r*s+2*r*r)*cfg.itemsize)
+        combined = Join(a,b,(upper.q,upper.v),(lower.q,lower.v),cfg.cancel)
+        budget.add(combined.bytes-a.bytes-b.bytes-upper.bytes-lower.bytes)
+        self.upper.clear()
+        self.lower.clear()
+        return combined
+
+
+class Hierarchy:
+    """One symmetry matrix in spatial order, backed by compressed row pieces."""
+    def __init__(self,order,cfg,seed=9271):
+        self.order = order
+        self.cfg = cfg
+        n = len(order)
+        depth = max(0,math.ceil(math.log2(n/cfg.leaf)))
+        self.root = Node(0,n,depth)
+        self.stream = self.root.leaves()
+        self.current = next(self.stream)
+        self.offset = 0
+        self.buffer = np.empty((math.ceil(n/(1<<depth)),n),cfg.dtype)
+        rng = np.random.default_rng(seed)
+        # The sketch for checking the solve is independent of compression.
+        row = rng.permutation(n)%PROBES
+        self.test = csr_matrix((rng.choice([-1.,1.],n),(row,np.arange(n))),shape=(PROBES,n))
+        self.sketch = np.zeros((PROBES,n),complex)
+        self.shape = (n,n)
+
+    def __len__(self):
+        return len(self.order)
+
+    def put(self,start,data):
+        if start!=self.offset or data.shape[1]!=len(self):
+            raise ValueError("Out-of-order hierarchy assembly")
+        self.sketch += self.test[:,start:start+len(data)] @ data
+        while len(data):
+            check(self.cfg.cancel)
+            leaf = self.current
+            if leaf is None:
+                raise ValueError("Too many hierarchy rows")
+            k = min(leaf.hi-self.offset,len(data))
+            r = self.offset-leaf.lo
+            self.buffer[r:r+k] = data[:k]
+            self.offset += k
+            data = data[k:]
+            if self.offset==leaf.hi:
+                self.root.put(leaf.lo,self.buffer[:leaf.n],self.cfg)
+                self.current = next(self.stream,None)
+                if self.current is None:
+                    self.buffer = None
+
+    def solve(self,rhs,stats,cancel):
+        if self.current is not None:
+            raise ValueError("Incomplete hierarchy")
+        start = perf_counter()
+        factor = self.root.factor(self.cfg)
+        stats.record('factor',start)
+        stats.minimum_pivot = min(stats.minimum_pivot,factor.pivot)
+        stats.hierarchy_bytes += factor.bytes
+        stats.factors.append('hierarchical-'+np.dtype(self.cfg.dtype).name)
+        start = perf_counter()
+        b = rhs[self.order]
+        y = np.empty_like(b,order='F')
+        for lo in range(0,b.shape[1],128):
+            check(cancel)
+            sl = slice(lo,lo+128)
+            y[:,sl] = factor.solve(b[:,sl],cancel)
+        stats.solved_columns += rhs.shape[1]
+        stats.record('solve',start)
+        self.cfg.budget.add(-factor.bytes)
+        del factor
+        start = perf_counter()
+        denom = np.maximum(np.linalg.norm(b,axis=0),1.e-100)
+        e = np.linalg.norm(self.sketch@y-self.test@b,axis=0)/denom
+        err = float(np.max(e))
+        if not np.isfinite(err) or err>max(2.e-4,5*self.cfg.tolerance):
+            raise ValueError(f"Hierarchical solve failed the projected residual check ({err:.3g}). "
+                             "Tighten the rank tolerance or use double precision or dense LU")
+        stats.residual = max(stats.residual,err)
+        stats.record('residual',start)
+        out = np.empty_like(y)
+        out[self.order] = y
+        return out
+
+
+def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit):
+    dtype = np.complex128 if precision=='double' or tolerance<2.e-6 else np.complex64
+    item = np.dtype(dtype).itemsize
+    peak = max(sizes)
+    # The working reserve is independent of how many ranks are retained.
+    # Outputs, projection slabs, wave fields, solve right-hand sides, maps,
+    # native work arrays, one input leaf per sector and the residual sketches.
+    width = min(n,2048,max(64,8_388_608//n))
+    resident = 100e6+600*n*threads+16*PROBES*sum(sizes)
+    waves = 2*looks*n*2*16
+    during_assembly = 16*width*(n+peak)+sum(min(v,leaf)*v for v in sizes)*item
+    during_solution = 16*2*looks*(n+12*peak)
+    reserved = int(1.1*(resident+waves+max(during_assembly,during_solution)))
+    storage = sum(v*v*item*min(1.,.70*(7500/v)**.55) for v in sizes)
+    estimate = int(reserved+storage+item*max(2*min(peak,leaf)**2,3*min(peak,leaf)*peak))
+    return dict(reserve=reserved,allocate=limit-reserved,estimate=estimate,
+                dtype=np.dtype(dtype).name,leaf=leaf,tolerance=tolerance)
+
+
+def assemble_stream(operator,blocks,threads,cancel,stats,config):
+    from .direct import support_points,row_plan,slab_rows
+    from scipy.spatial import cKDTree
+    raw,plans = row_plan(blocks)
+    xyz = support_points(operator)[raw]
+    spans = np.ptp(xyz,axis=0)
+    if spans.max()>=2.*np.partition(spans,1)[1]:
+        raw = raw[np.argsort(xyz[:,spans.argmax()],kind='stable')]
+    else:
+        raw = raw[cKDTree(xyz,leafsize=8).indices]
+    pos = np.full(operator.size,-1,int)
+    pos[raw] = np.arange(len(raw))
+    cfg = Settings(np.dtype(config['dtype']),config['tolerance'],config['leaf'],96,
+                   Budget(config['allocate']),cancel)
+    out,permutations = [],[]
+    for i,((row,which,sign),q) in enumerate(zip(plans,blocks)):
+        check(cancel)
+        order = np.argsort(pos[row],kind='stable')
+        out.append(Hierarchy(order,cfg,seed=9271+i))
+        lifts = [p[:,order].tocsr() for p in q.lifts]
+        permutations.append((pos[row[order]],which[order],sign[order],lifts))
+    size = slab_rows(operator.size)
+    for lo in range(0,len(raw),size):
+        check(cancel)
+        selected = raw[lo:lo+size]
+        start = perf_counter()
+        matrix = operator.submatrix(selected,threads=threads,cancel=cancel)
+        stats.record('assembly',start)
+        for builder,(row,which,sign,lifts) in zip(out,permutations):
+            start = perf_counter()
+            first,end = np.searchsorted(row,[lo,lo+len(selected)])
+            if first==end:
+                continue
+            reduced = np.empty((end-first,len(builder)),complex)
+            for i,p in enumerate(lifts):
+                dest = np.flatnonzero(which[first:end]==i)
+                if len(dest):
+                    scatter = np.zeros(len(selected),np.int32)
+                    scatter[row[first+dest]-lo] = (dest+1)*sign[first+dest]
+                    reduce_rows(matrix,p,threads,cancel,reduced,scatter)
+            stats.record('reduction',start)
+            start = perf_counter()
+            builder.put(first,reduced)
+            stats.record('compression',start)
+            del reduced
+        del matrix
+    stats.piece_bytes = cfg.budget.bytes
+    stats.hierarchy = cfg.budget
+    return out

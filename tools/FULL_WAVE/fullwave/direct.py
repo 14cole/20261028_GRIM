@@ -25,6 +25,9 @@ class Stats:
     corrections: int = 0
     fallbacks: int = 0
     factors: list = field(default_factory=list)
+    hierarchy: object = None
+    hierarchy_bytes: int = 0
+    piece_bytes: int = 0
     alerts: list = field(default_factory=list)
 
     def record(self, name, start):
@@ -310,10 +313,14 @@ def expand_rhs(x, subset, cancel):
 
 
 def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, stats=None,
-                 compress_rhs=True, precision='double', files=None):
+                 compress_rhs=True, precision='double', files=None, hierarchy=None):
     stats = stats or Stats()
     result = np.zeros((w.shape[1]//2, 2, 2), complex)
-    matrices = assemble(operator, blocks, threads, cancel, stats, files=files)
+    if hierarchy is None:
+        matrices = assemble(operator, blocks, threads, cancel, stats, files=files)
+    else:
+        from .hierarchy import assemble_stream
+        matrices = assemble_stream(operator,blocks,threads,cancel,stats,hierarchy)
     identity = len(blocks)==1 and len(blocks[0].rows)==operator.size
     def project(p, data):
         if identity:
@@ -346,7 +353,10 @@ def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, sta
         basis, reconstruction, error = rhs_subset(active, cancel, 2.e-10 if select else 0.)
         stats.rhs_error = max(error, stats.rhs_error)
         stats.record('selection',tic)
-        x_small = factor_and_solve(z, basis, stats, cancel, precision)
+        if hierarchy is not None:
+            x_small = z.solve(basis,stats,cancel)
+        else:
+            x_small = factor_and_solve(z,basis,stats,cancel,precision)
         if files is not None:
             z.fp.close()
         del z, basis, active
