@@ -987,3 +987,18 @@ The optional writer test python -m checks.exodus_examples --stress
 repeats the comparison on up to 210 compressed block arrays. Those
 counts all passed in the pilot. Next inspect the cache and axial timing
 pairs, then compare the loaded surface models and meridian controls.
+
+## Cached sweep timing
+
+Use python -m checks.cache_sweep for results/wave_cache.jsonl. EPYC
+9V74 Linux, four threads, some light file checks during the first
+pair. Against the original dense survey fields, worst above-cutoff
+and weaker differences were 0.00935 and 0.02543 dB at 1.5 GHz with
+or without reuse. Time and peak were 13.95 s, 174 MiB without and
+10.41 s, 174 MiB with reuse. At 3 GHz these were 0.01450 and 0.02418 dB,
+78.50 s and 534 MiB versus 73.82 s and 533 MiB. The latter projected
+waves once for 0.85 s, wrote them in 0.19 s and read them in 0.38 s
+versus 4.81 s repeated excitation. Both 3 GHz results trigger the same
+interior warning (0.205). This is a speed test against the same mesh.
+Next score the axial profile with the ordinary leaf size then investigate
+the small number of interpolation acceptances and frequency reuse.
