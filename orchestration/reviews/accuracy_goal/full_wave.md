@@ -41,7 +41,7 @@ The four finned vehicles through GRIM's own path, `main` → with the cut, looks
 
 724 looks in VV and HH each, on 4 cores, one run after the other. (1) The very first run, which also compiled and loaded everything.
 
-At 5 GHz the vehicle with four canards goes from 94.5 to 99.9% within 3 dB and from 71.7 to 94.3% within 1 dB, the largest miss from 23.7 to 4.1 dB, for 42,068 instead of 34,824 unknowns. This run and its reference (0.19 wavelengths, two cuts, 74,432 unknowns) used the mirror planes below, to fit into 16 GB.
+At 5 GHz the vehicle with four canards goes from 94.5 to 99.9% within 3 dB and from 71.7 to 94.3% within 1 dB, the largest miss from 23.7 to 4.1 dB, for 42,068 instead of 34,824 unknowns. The finned rocket goes from 97.0 to 97.9% within 3 dB and from 81.8 to 88.8% within 1 dB, the largest miss from 20.5 to 14.5 dB, for 38,948 instead of 36,208 unknowns; 27 of its 30 misses lie within 30 degrees of the nose, see [below](#a-smaller-share-of-the-magnetic-equation-helps-near-the-nose). These runs and their references (0.19 wavelengths, two cuts, 74,432 and 56,112 unknowns) used the mirror planes below, to fit into 16 GB.
 
 The same with other sizes and with a second cut, for all four vehicles together. "Wrong" is the field that separates a solution from the reference, as the return it would have by itself, in the middle of all looks:
 
@@ -109,6 +109,24 @@ Larger triangles on the smooth skin could pay for the cut in bare metal. All fou
 
 So with the cut a run of today's size is closer than today, and one with a fifth fewer unknowns is, too. For the goal 0.22 is the better choice.
 
+### A smaller share of the magnetic equation helps near the nose
+
+**Full wave** solves the electric field equation plus 0.05 times the magnetic one, which keeps it right at the false resonances of a closed body. The magnetic one is the less accurate of the two, and what it gets wrong shows most where the return is weak, near the nose of a long body. The same triangles with the cut and three shares, looks above -40 dBsm:
+
+| Bodies | Share | Within 3 dB | Within 1 dB | Largest miss | Wrong |
+|---|---|---|---|---|---|
+| All four, 1.5 GHz | 0.05 | 99.79% | 97.9% | 12.4 dB | -43.7 dBsm |
+| | 0.02 | 99.90% | 98.0% | 8.3 dB | -44.3 dBsm |
+| | 0.01 | 99.86% | 98.1% | 6.9 dB | -44.5 dBsm |
+| All four, 3 GHz | 0.05 | 99.32% | 94.8% | 12.0 dB | -43.9 dBsm |
+| | 0.02 | 99.48% | 95.4% | 9.7 dB | -44.3 dBsm |
+| | 0.01 | 99.51% | 95.4% | 10.1 dB | -44.5 dBsm |
+| Finned rocket, 5 GHz | 0.05 | 97.89% | 88.8% | 14.5 dB | -48.0 dBsm |
+| | 0.02 | 98.38% | 90.4% | 13.9 dB | -48.3 dBsm |
+| | 0.01 | 99.09% | 91.5% | 12.6 dB | -48.7 dBsm |
+
+Within 30 degrees of the nose the finned rocket at 5 GHz misses 27 of 235 looks with 0.05, 19 with 0.02 and 9 with 0.01. A smaller share costs neither time nor memory.
+
 ### Coated vehicles
 
 Two of the vehicles at 1.5 GHz with a thin dielectric coating (1.4 + 65j ohm), today → with the cut, looks above -40 dBsm. Both columns use the sides that the tab would choose:
@@ -169,7 +187,7 @@ The groove stays as it was, so what is wrong there doesn't come from the triangl
 No separate solver was accurate enough at these levels. So the references are solutions of the same equations (the electric one alone) on GRIM's own even triangles, made much finer: sides of 0.11 wavelengths at 1.5 GHz and 0.16 at 3 GHz, all with two cuts, 22,044 to 64,938 unknowns. They come from my script, which isn't part of GRIM, and fit into 16 GB only because it uses the mirror planes. They are kept in [`references`](references).
 
 - **Against exact answers.** The disk above, solved with sides of 0.11 wavelengths and two cuts, is -73 dBsm from GHOST's solution. With 0.16 and two cuts the tube is -62 dBsm from it. The cone is -57 dBsm from it with 0.16 and one cut.
-- **Against the next coarser triangles.** At 1.5 GHz the solutions with 0.16 and two cuts have every look above -40 dBsm within 2.8 dB of the references, 99.5% within 1 dB, and are -50 dBsm from them. The references at 3 GHz have these triangles.
+- **Against the next coarser triangles.** At 1.5 GHz the solutions with 0.16 and two cuts have every look above -40 dBsm within 2.8 dB of the references, 99.5% within 1 dB, and are -50 dBsm from them. The references at 3 GHz have these triangles. For two of the vehicles there are finer ones, 0.13 with two cuts: against them the references have every look within 2.4 dB, 99.3% within 1 dB, and are -55 dBsm off.
 - **Against a separate solver.** My own solver of the earlier reviews shares no code with GRIM and has triangles made by gmsh on the true round shape. At 1.5 GHz it has 98.6 to 99.8% of the looks above -40 dBsm within 3 dB of the references. It has no finer triangles at edges, so it is itself -35 to -44 dBsm off.
 
 ## What stays
