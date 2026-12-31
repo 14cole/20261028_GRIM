@@ -645,3 +645,19 @@ and 0.471 s with affine source moments and no tiling, 132.65 MiB peak.
 The 384-panel tile was slower at 0.565 s, maximum relative error <5.5e−16.
 Next time whole runs before selecting a tile policy. Current standard
 rocket runs are in progress.
+
+## Public defaults, 360 directions
+
+See results/ROCKET.md. Run python -m checks.rocket_suite run standard
+for results/rocket_standard.jsonl and python -m checks.rocket_suite
+score results/rocket_standard.jsonl for results/standard_agreement.jsonl.
+The table and all greater-than-3 dB misses regenerate with python -m
+checks.rocket_report. On Linux EPYC 9V74, four threads in isolation,
+standard took 8.16, 69.11 and 192.45 s. At 4 GHz, 7461 MiB peak,
+98.05% within 1 dB above the cutoff with none missing 3 dB, 4 weak
+misses up to 3.91 dB. The 3 GHz case had 8 weak misses up to 9.70 dB.
+Common finer mesh agreement, not truth. Standard did better than the
+external run at all three frequencies on these measures, with 4.41 to
+5.53 times speedup. The reference and earlier trials used the earlier
+kernel versions in this log. Current Linux quick tests passed. Next
+compare the automatic cyclic path and run the 10 GHz disk trial.
