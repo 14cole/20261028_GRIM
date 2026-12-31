@@ -1,0 +1,1 @@
+{"name": "rocket", "ghz": 3.0, "reference": "sketch", "candidate": "paired", "looks": 720, "above_floor": 652, "pct_1dB": 100.0, "over_3dB": 0, "worst_dB": 3.1060987697686933e-12, "index": 167, "signed_dB": -3.1060987697686933e-12, "weak_worst_dB": 6.7040045474810395e-12, "weak_over_3dB": 0, "relative_complex_peak": 7.411519307907784e-15, "all_pol_peak": 7.411519307907784e-15}

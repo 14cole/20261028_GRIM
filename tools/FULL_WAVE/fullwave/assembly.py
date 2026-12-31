@@ -154,9 +154,10 @@ class Operator:
         if abs(k)*h>3.5:
             raise ValueError("A panel is too long for near quadrature. Reduce the mesh spacing")
         self.par = np.array([k0, k.real, k.imag, eps.real, eps.imag, mu.real, mu.imag,
-                             share, int(high), int(both), damping], dtype=float)
+                             share, int(high), int(both), damping, 0.], dtype=float)
         if rules is None:
             rules = ('six', 'twelve', 6, 8) if high else ('three', 'six', 4, 6)
+        self.par[11] = float(rules[0]=='three')
         data = [quadrature(q) for q in rules]
         self.rules = (_Rule*4)(*[_Rule(len(q), q.ctypes.data) for q in data])
         self.sheet = None if sheet is None else np.ascontiguousarray(sheet, complex)

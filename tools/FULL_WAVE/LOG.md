@@ -236,3 +236,17 @@ projected sketch results/rocket_sketch.jsonl` for the field changes.
 This saves solve and residual work. Wall times remain dominated by matrix
 assembly and factorization. Next specialize the far air kernel and test
 its change relative to scalar integration in repeated trials.
+
+## Far air panel pairs
+
+The paired SSE2 path specializes the same three-point rule and evaluates
+the phase by a polynomial with range reduction. Scalar fallback for loss,
+long ranges and other quadrature rules. Compare `python -m checks.panel_speed`
+(results/panel_speed.jsonl). The small trials overlap in wall time, with
+Frobenius change 4.21e−15. Survey rocket 3 GHz, four threads EPYC 9V74,
+2324 MiB peak, 41.73 s and the same 5.19 dB worst above-floor difference.
+Reproduce results/rocket_paired.jsonl by changing save prefix to paired and
+`python -m checks.deltas sketch paired results/rocket_paired.jsonl`. The
+field change was 7.42e−15 of peak or less. The largest components are now
+matrix generation and factorization. Next cluster physical test supports
+before partitioning across workers, then improve the LU path.

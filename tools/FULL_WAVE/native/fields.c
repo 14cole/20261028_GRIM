@@ -52,7 +52,7 @@ static inline vec point(const Panel *p,const double *w){
 typedef struct {
     z k,eps,mu;
     double k0,share,ak;
-    int both, high;
+    int both, high, fast;
     Rule far,mid,near,self;
 } Params;
 
@@ -144,12 +144,97 @@ typedef struct {
     cv u,v,g,h,j;
 } Moments;
 
+/* The common three by three air rule. Evaluate the nine spherical
+   waves in pairs. The folded angle is at most pi/2. Cosine through
+   degree 18 and sine through degree 17 keep truncation below 5e-14.
+   x86-64 SSE2 is sufficient. No contraction or unsafe math. */
+#include <emmintrin.h>
+static inline void wave_pair(__m128d angle,__m128d *cs,__m128d *sn){
+#define V(a) _mm_set1_pd(a)
+    __m128d n=(angle*V(1./(2.*PI))+V(0x1.8p52))-V(0x1.8p52);
+    __m128d a=(angle-n*V(2.*PI))-n*V(2.4492935982947064e-16);
+    __m128d mask=V(-0.);
+    __m128d x=_mm_andnot_pd(mask,a);
+    __m128d t=_mm_min_pd(x,V(PI)-x);
+    __m128d z=t*t;
+    __m128d s=V(1./355687428096000.);
+    __m128d c=V(-1./6402373705728000.);
+    s=V(-1./1307674368000.)+z*s; c=V(1./20922789888000.)+z*c;
+    s=V(1./6227020800.)+z*s; c=V(-1./87178291200.)+z*c;
+    s=V(-1./39916800.)+z*s; c=V(1./479001600.)+z*c;
+    s=V(1./362880.)+z*s; c=V(-1./3628800.)+z*c;
+    s=V(-1./5040.)+z*s; c=V(1./40320.)+z*c;
+    s=V(1./120.)+z*s; c=V(-1./720.)+z*c;
+    s=V(-1./6.)+z*s; c=V(1./24.)+z*c;
+    s=t+z*t*s; c=V(1.)+z*(V(-.5)+z*c);
+    *sn=_mm_xor_pd(s,_mm_and_pd(mask,a));
+    *cs=_mm_xor_pd(c,_mm_and_pd(mask,_mm_cmpgt_pd(x,V(PI*.5))));
+#undef V
+}
+static inline Moments three_by_three(const Panel *a,const Panel *b,const Params *op,
+                                     vec diff,int gradient){
+    Moments m={0};
+    double rr[10],re[10],im[10],gr[10],gi[10];
+    vec d[9],v[3],u[3];
+    for(int j=0;j<3;j++)v[j]=mul(b->r[j],-.5);
+    for(int i=0;i<3;i++){
+        u[i]=mul(a->r[i],-.5);
+        for(int j=0;j<3;j++){
+            int q=i*3+j;
+            d[q]=sub(add(diff,u[i]),v[j]);
+            rr[q]=sq(d[q]);
+        }
+    }
+    rr[9]=1.;
+    __m128d k=_mm_set1_pd(creal(op->k));
+    for(int q=0;q<10;q+=2){
+        __m128d r2=_mm_loadu_pd(rr+q),r=_mm_sqrt_pd(r2);
+        __m128d ang=k*r,c,s;
+        wave_pair(ang,&c,&s);
+        __m128d f=_mm_set1_pd(1./9.)/r;
+        __m128d x=c*f,y=-s*f;
+        _mm_storeu_pd(re+q,x);
+        _mm_storeu_pd(im+q,y);
+        if(gradient){
+            __m128d g=_mm_set1_pd(-1.)/r2;
+            _mm_storeu_pd(gr+q,(x-ang*y)*g);
+            _mm_storeu_pd(gi+q,(y+ang*x)*g);
+        }
+    }
+    for(int i=0;i<3;i++){
+        cv f={0},g={0};
+        z s=0.;
+        for(int j=0;j<3;j++){
+            int q=i*3+j;
+            z w=re[q]+I*im[q];
+            s+=w;
+            f=plus(f,cmul(v[j],w));
+            if(gradient)g=plus(g,cmul(d[q],gr[q]+I*gi[q]));
+        }
+        m.s+=s;
+        m.u=plus(m.u,cmul(u[i],s));
+        m.v=plus(m.v,f);
+        m.w+=inner(u[i],f);
+        if(gradient){
+            vec test=op->both?u[i]:cross(u[i],a->n);
+            cv h=outer(mul(add(diff,u[i]),-1.),g);
+            m.g=plus(m.g,g);
+            m.h=plus(m.h,h);
+            m.j=plus(m.j,outer(test,g));
+            m.curl+=inner(test,h);
+        }
+    }
+    return m;
+}
+
 static inline Moments moments(const Panel *a,const Panel *b,const Params *op,int self){
     vec diff=sub(a->c,b->c);
     double dist2=sq(diff),scale2=max_d(a->h,b->h);
     scale2*=scale2;
     int near=self || dist2<(op->high?3.24:1.9)*scale2;
     int gradient=!self && (op->both || op->share>0.);
+    if(op->fast && dist2>=16.*scale2 && dist2*op->ak*op->ak<1.e12)
+        return three_by_three(a,b,op,diff,gradient);
     Rule rule=near?(self?op->self:op->near):
                    (dist2<16.*scale2?op->mid:op->far);
     Moments m={0};
@@ -203,6 +288,7 @@ API int fw_assemble(int nt,const vec *t,int nr,const int *rows,int nc,const int 
     op.share=par[7]; op.high=(int)par[8]; op.both=(int)par[9];
     op.ak=cabs(op.k);
     op.far=rules[0]; op.mid=rules[1]; op.near=rules[2]; op.self=rules[3];
+    op.fast=par[11]!=0. && op.far.n==3 && cimag(op.k)==0.;
     Panel *panels=malloc((size_t)nt*sizeof(Panel));
     if(!panels)return -1;
     for(int i=0;i<nt;++i)panels[i]=panel(t+3*i);

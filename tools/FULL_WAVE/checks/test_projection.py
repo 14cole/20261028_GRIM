@@ -40,3 +40,23 @@ class Projection(unittest.TestCase):
         v, subset, error = rhs_subset(b,None)
         np.testing.assert_allclose(expand_rhs(v,subset,None),b,atol=1.e-11)
         self.assertIsNone(rhs_subset(random(320,300),None)[1])
+
+    def test_paired(self):
+        # Isolated panels separated by thousands of radians and a narrow gap.
+        from fullwave.assembly import Operator,fluxes
+        from fullwave.topology import index
+        from orchestration.checks.full_wave.bodies import box
+        from scipy.sparse import block_diag
+        base = box([0.,0.,0.],[.08,.07,.003])
+        m = index(np.concatenate([base,base+[0.,0.,.0032],base+[9.,-138.,540.]]))
+        a = fluxes(m)[0]
+        for params, mapping in [
+            ({},a),({'share':.035},a),({'both':True},block_diag((a,a))),
+            ({'eps':2.25,'mu':1.21,'both':True},block_diag((a,a)))]:
+            op = Operator(m,mapping,13.,**params)
+            rows = np.arange(op.size)
+            paired = op.submatrix(rows)
+            op.par[11] = 0.
+            scalar = op.submatrix(rows)
+            mask = np.nonzero(abs(scalar)>1.e-12)
+            np.testing.assert_allclose(paired[mask],scalar[mask],rtol=2.e-9,atol=2.e-14)
