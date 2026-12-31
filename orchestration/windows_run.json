@@ -1,12 +1,6 @@
 {
   "suite": {
-    "include": [
-      {
-        "version": "UPD-274+UPD-274/remedies.diff",
-        "part": "tests",
-        "only": "test_po_full_wave,test_po_solver"
-      }
-    ]
+    "include": []
   },
   "ghost": {
     "version": []
@@ -17,11 +11,7 @@
   "scripts": [
     {
       "version": "UPD-274",
-      "script": "UPD-274/on_windows.py"
-    },
-    {
-      "version": "UPD-274+UPD-274/remedies.diff",
-      "script": "UPD-274/on_windows.py"
+      "script": "UPD-274/killed_early.py"
     }
   ]
 }

@@ -1,7 +1,8 @@
 """killed_early.py CHECKOUT: the solver's own process ends while it starts, or soon after.
 
 As when there is no memory left for it, or a virus scanner stops it. Does GRIM say so, or wait forever? A small body and
-the example rocket, killed at several moments. Each case has a Python of its own, which is stopped after 40 s.
+the example rocket, killed at several moments. 10 s later the run is canceled, as a person would. Each case has a Python of
+its own, which is stopped after 40 s.
 """
 import os
 import subprocess
@@ -39,7 +40,8 @@ def one(wait, body):
     threading.Thread(target=kill, daemon=True).start()
     try:
         estimate_body_from_mesh(mesh, units=units, output_grim=os.path.join(folder, "out.grim"), frequencies_ghz=[5.0],
-                                azimuths_deg=[0.0, 40.0], elevations_deg=[0.0], full_wave=True)
+                                azimuths_deg=[0.0, 40.0], elevations_deg=[0.0], full_wave=True,
+                                cancel_check=lambda: bool(ended) and time.time() - ended[0] > 10.0)
         said = "solved before it was killed"
     except Exception as exc:
         said = f"{type(exc).__name__}: {exc}"
@@ -56,7 +58,7 @@ def main():
                                   text=True, timeout=40)
             return (done.stdout + done.stderr[-600:]).strip()
         except subprocess.TimeoutExpired:
-            return "WRONG: waits forever (stopped after 40 s)"
+            return "WRONG: waits forever, Cancel is not heard either (stopped after 40 s)"
 
     with ThreadPoolExecutor(2) as pool:
         said = list(pool.map(run, cases))
