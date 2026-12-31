@@ -8,6 +8,7 @@ from fullwave.symmetry import detect, symmetric_mesh
 from fullwave.files import read_surface_blocks
 from .test_files import ROOT
 from .reference import fields
+from .long_material import MaterialSweeps  # included in this suite
 
 
 class Long(unittest.TestCase):

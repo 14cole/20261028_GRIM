@@ -2728,3 +2728,25 @@ grids before committing the large run.
 
 The refined Austin IIE run has started. Mark that time as shared
 with short, low-priority one-thread frequency regressions.
+
+## Checked material frequency bands
+
+The original 12 frequency tests, including the new cases, passed
+locally. Two checks that solve the omitted frequencies explicitly now
+run in the long suite. Repeat with
+`python -m unittest checks.test_frequency checks.test_material_bands checks.long.MaterialSweeps`.
+The new `python -m fullwave examples/band.json --plan` example reads
+the sheet CSV, gives 1,504 currents and reuses its first mesh at the
+other 64 frequencies. Preserve the public option names, defaults and
+file format. Direct evaluation is still the default.
+
+The loss, slope and knot limits follow the study in POLES.md.
+Check all requested parameters before selecting the fit, including
+out-of-range frequencies. Fall back to all direct solves for material
+coincidences, weak contrast, lossless or high-index media, mixed
+surface and bulk loading, nearly matched wall impedance, very low
+loss or a strong reactance. Unsupported spatial laws still refuse
+this option. The next measurements must separate interpolation
+error from the mesh error using actual direct 3-D sweeps. The
+Windows grid comparison still needs its stable-mesh change and
+fresh dense controls after the historical trials.

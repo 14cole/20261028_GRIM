@@ -130,7 +130,8 @@ class Options:
             if not 1.e-7<=self.frequency_tolerance<=.02:
                 raise ValueError("Choose a relative frequency tolerance from 1e-7 to 0.02")
             if self.strict or self.verify or self.share==0. or self.volume_cells is not None:
-                raise ValueError("Frequency interpolation needs combined-field PEC without verify or strict")
+                raise ValueError("Frequency interpolation requires share > 0 and surface equations "
+                                 "without verify or strict")
         if not 1.e-8<=self.rank_tolerance<=1.e-4:
             raise ValueError("Relative rank tolerance must be between 1e-8 and 1e-4")
         if not 128<=self.leaf_size<=4096:
@@ -373,12 +374,12 @@ def _exterior_sign(scene,mesh):
 
 
 def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None,angular_grid=None,
-               requested=None,rim_scan=None,mesh_ghz=None):
+               requested=None,rim_scan=None,mesh_ghz=None,mesh_index=None):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     mesh_k = k if mesh_ghz is None else 2*np.pi*1.e9*mesh_ghz/C0
-    if mesh_ghz is not None and (mesh_ghz<ghz or scene.kind!='pec'):
-        raise ValueError("Shared band meshes need closed PEC and the shortest wavelength in the band")
+    if mesh_ghz is not None and (mesh_ghz<ghz or (scene.kind!='pec' and mesh_index is None)):
+        raise ValueError("Shared band meshes need the shortest wavelength in the band")
     spacing, grading, minimum = options.settings()
     from . import transparent
     air_reference = transparent.plan(scene,options)
@@ -413,6 +414,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         material_index = max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items()
                              if name in used)
         ratio *= material_index
+    if mesh_index is not None:
+        ratio = max(ratio,mesh_index)
     cyclic = scene.profile is not None
     if (options.algorithm=='cyclic' or options.smooth_rings) and not cyclic:
         raise ValueError("Cyclic modes need complete, aligned polygon rings with uniform labels on every strip")
@@ -544,7 +547,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 # Replan without any symmetry on the usual unstructured mesh.
                 full = replace(scene,profile=None,symmetry=Symmetry(np.zeros(3)))
                 retry = _preflight(full,ghz,requested if requested is not None else looks,
-                                   options,cancel,progress,mono,mesh_cache,angular_grid,requested,rim_scan,mesh_ghz)
+                                   options,cancel,progress,mono,mesh_cache,angular_grid,requested,rim_scan,
+                                   mesh_ghz,mesh_index)
                 retry.diagnostics['notes'].append(f"{exc}. Replanned without cyclic symmetry")
                 return retry
             cyclic = False
@@ -917,7 +921,7 @@ def _current(p, r, pol, transmitter, options, cancel, progress, *, capture=None,
 
 
 def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progress,cancel,rim_scan=None,
-              mesh_ghz=None,joint=False):
+              mesh_ghz=None,joint=False,mesh_index=None):
     """Budget each surface attempt before allocating matrix storage."""
     grid = None
     if (choice.angular_interpolation and not (choice.chief_points or choice.verify or choice.strict) and
@@ -926,7 +930,8 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
         grid = az,el,local
     failed = None
     while True:
-        p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid,len(r),rim_scan,mesh_ghz)
+        p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid,len(r),
+                       rim_scan,mesh_ghz,mesh_index)
         info = p.diagnostics
         info['budget_bytes'] = limit
         mem, seconds = info['estimated_bytes'], info['estimated_seconds']
@@ -1027,10 +1032,14 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if math.prod(shape)*sample_bytes>_memory_budget(opts)//3:
         raise ValueError("The output grid alone exceeds the memory budget. Split the sweep")
     t, labels, names = _input(mesh, units)
-    if (opts.frequency_tolerance is not None or opts.band_mesh) and (volume or materials or
-            (blocks is not None and (not isinstance(blocks,dict) or
-             any(b!={'minus':'pec','plus':'air'} for b in blocks.values())))):
-        raise ValueError("Frequency interpolation and band meshes are limited to closed PEC without loading")
+    policy = None
+    if opts.frequency_tolerance is not None or opts.band_mesh:
+        from .band_laws import inspect
+        if volume:
+            raise ValueError("Band meshes require surface equations. Use direct frequencies for volume media")
+        policy = inspect(freq,blocks,materials,root,cancel)
+        if policy is not None and not policy.active and progress:
+            progress(f"{policy.reason}. Solving all frequencies directly.")
     if volume:
         if opts.air_reference:
             raise ValueError("air_reference applies only to homogeneous transmission surfaces")
@@ -1049,19 +1058,24 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     # No cache crosses a solve call. Bulk tables can create or remove
     # an interface where two media coincide. Rebuild such scenes.
     dispersive = any(isinstance(v,dict) and 'table' in v for v in (materials or {}).values())
-    mesh_caches = [{},{}] if len(freq)>1 and not dispersive else [None,None]
+    # A material window can certify that no requested sample removes
+    # an interface. Continue to rebuild the laws on a reused geometry.
+    tables = policy is not None and bool(policy.tables)
+    fixed = not dispersive or (policy is not None and policy.active)
+    mesh_caches = [{},{}] if len(freq)>1 and fixed else [None,None]
     r, pol = frame(np.repeat(az, len(el)), np.tile(el, len(az)))
     tx_frame = frame(*transmitter) if transmitter is not None else None
     data = None if plan else np.empty(shape, complex)
     diagnostics = [] if plan else [None]*len(freq)
     order = range(len(freq))
     sizing = eligible = None
-    if opts.band_mesh or (opts.band_mesh is None and opts.frequency_tolerance is not None):
+    enabled = policy is None or policy.active
+    if enabled and (opts.band_mesh or (opts.band_mesh is None and opts.frequency_tolerance is not None)):
         from .frequency import mesh_plan
-        sizing,eligible = mesh_plan(freq,world,cancel)
-    if not plan and opts.frequency_tolerance is not None:
+        sizing,eligible = mesh_plan(freq,world,cancel,policy)
+    if enabled and not plan and opts.frequency_tolerance is not None:
         from .frequency import schedule
-        order = schedule(freq,data,diagnostics,world,r,tx_frame,opts.frequency_tolerance,cancel,progress)
+        order = schedule(freq,data,diagnostics,world,r,tx_frame,opts.frequency_tolerance,cancel,progress,policy)
     del world
     if local is not None:
         distance = (r+(r if tx_frame is None else tx_frame[0]))@local.origin
@@ -1073,8 +1087,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     for i in order:
         ghz = freq[i]
         check(cancel)
-        if scene is None or dispersive:
-            scene = _model(t, labels, names, blocks, materials or {}, root, opts, cancel, ghz)
+        if scene is None or dispersive or tables:
+            specs,props = policy.at(ghz,blocks,materials) if tables else (blocks,materials or {})
+            scene = _model(t, labels, names, specs, props, root, opts, cancel, ghz)
         if scene is None:
             if opts.chief_points:
                 raise ValueError("CHIEF needs a scattering boundary")
@@ -1105,10 +1120,11 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 # explicit overrides even when the first used automatic sizes.
                 finer = choice.spacing if opts.spacing is not None else min(.16*.77,choice.spacing)
                 choice = replace(choice,fin_refine=True,spacing=finer)
+            joint = eligible is not None and eligible[i]
             value,info,k = _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx_frame,
                                      _memory_budget(opts),plan,progress,cancel,rim_scan,
-                                     None if sizing is None else sizing[i],
-                                     joint=eligible is not None and eligible[i])
+                                     sizing[i] if joint else None,joint=joint,
+                                     mesh_index=policy.index if joint and policy is not None else None)
             records.append(info)
             if not plan:
                 if local is not None:
@@ -1117,7 +1133,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
             if local is not None:
                 local.describe(info)
         if plan:
-            if opts.frequency_tolerance is not None:
+            if enabled and opts.frequency_tolerance is not None:
                 info['notes'].append("Budgeted a full solve. Frequency interpolation is tested at run time")
             diagnostics.extend(records)
             continue
@@ -1135,6 +1151,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 progress(f"Warning at {ghz:g} GHz. {message}")
         diagnostics[i] = info
         data[:, :, i] = fields[-1].reshape(len(az), len(el), 4)
+    if policy is not None:
+        for row in diagnostics:
+            row['frequency_policy'] = policy.describe()
     if dispersive and opts.air_reference is None:
         active = [d for d in diagnostics if d['dof']>0]
         if len({'air_reference' in d for d in active})>1:

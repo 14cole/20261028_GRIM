@@ -71,8 +71,8 @@ class Frequency(unittest.TestCase):
         direct = solve(**args,options=opts)
         np.testing.assert_allclose(z.field[:,:,ids],direct.field,rtol=1.e-6,atol=1.e-12)
         opts['frequency_tolerance'] = .01
-        with self.assertRaisesRegex(ValueError,'closed PEC'):
-            solve(**args,blocks={'*':dict(sheet=120.)},options=opts)
+        with self.assertRaisesRegex(ValueError,'spatial surface'):
+            solve(**args,blocks={'*':dict(sheet=lambda x:120.)},options=opts)
         with self.assertRaisesRegex(ValueError,'verify'):
             solve(**args,options=dict(opts,strict=True))
 
@@ -119,8 +119,8 @@ class Frequency(unittest.TestCase):
         for mode in [1,'false']:
             with self.assertRaisesRegex(ValueError,'band_mesh'):
                 solve(**args,options=dict(opts,band_mesh=mode))
-        with self.assertRaisesRegex(ValueError,'closed PEC'):
-            solve(**args,options=dict(opts,band_mesh=True),blocks={'*':dict(sheet=8.)})
+        with self.assertRaisesRegex(ValueError,'volume media'):
+            solve(**args,options=dict(opts,band_mesh=True,volume_cells=8))
 
     def test_checked_angles_inside_a_band(self):
         t = box([-.019,-.025,-.021],[.019,.025,.021])+[.63,-.07,.12]

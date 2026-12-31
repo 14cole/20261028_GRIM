@@ -180,7 +180,7 @@ error threshold, with the reference named.
 | Discontinuous elements | Driving the jump below 1e−4 with a broken half-function penalty took a condition number above a million compared with 35.2 for exact connectivity. Keep conforming fluxes, repair the geometry first. This was only a penalty trial, not a full nonmatching DG method. |
 | Near integration | At a gap of 0.02 base lengths the tensor rule of order 5 missed by 0.479 in relative Frobenius norm. Graded testing with analytic source moments missed by 0.000105, dropping to 0.00000106 at order 8. The same tensor rule at unit separation missed by only 2.76e−8. Switch by separation and electrical size. |
 | FE with boundary integral | Radial condensation at ε = 12 missed by 15.6 dB with 12 cells and 0.13 dB with 192 cells. This is a useful independent check. A conforming 3-D volume mesh would be needed to generalize it. |
-| Frequency shortcuts | For the dielectric trial, even a cubic spline at every fourth point missed by 15.97 dB. Testing midpoints exposed this failure. Use separate solves for requested frequencies. A nearby factor did precondition the small test, with 24 to 80 GMRES iterations total over eight incident waves. |
+| Frequency shortcuts | For the dielectric trial, even a cubic spline at every fourth point missed by 15.97 dB. Testing midpoints exposed this failure. Use separate solves by default. Checked band interpolation is optional. A nearby factor did precondition the small test, with 24 to 80 GMRES iterations total over eight incident waves. |
 
 ### How to interpret the equation experiments
 
@@ -1379,9 +1379,11 @@ interior field did not prevent some misses at both ends of the cut.
 
 ### Optional frequency interpolation
 
-Restrict this mode to closed combined-field PEC. Order the requested
-frequencies within bands satisfying 2π R Δf/c ≤ 2.4 with bounding radius
-R. Use at most 512 consecutive frequencies and skip bands of fewer than
+Use this mode on combined-field PEC or eligible scalar material
+boundaries. Order the requested frequencies within bands satisfying
+2π n R Δf/c ≤ 2.4 with bounding radius R and an upper bound n on the
+refractive index or bound wave factor. Use at most 512 consecutive
+frequencies and skip bands of fewer than
 28. Fit barycentric polynomials at the 11 requested frequencies nearest
 Chebyshev extrema. Remove the translation phase of the bounding-box
 center before fitting. Up to ten separate solves near intervening
@@ -1397,10 +1399,44 @@ are still possible. A full sweep with this option omitted is the
 comparison of record. See `checks/test_frequency.py` for analytic phase,
 fallback, ordering and complete bistatic field tests.
 
+For non-PEC cases, read each table before selecting frequencies.
+Cache those values for the sweep. Partition at each interior table
+knot so that every interpolated material law is either constant or
+linear within a band. Check passivity, impedance range, positive real
+bulk parameters and table coverage even at skipped samples. For each
+bulk medium compute
+
+```
+n = max √|ε μ|
+L = min (−Im ε / Re ε − Im μ / Re μ)
+```
+
+Take extrema over all requested frequencies and materials, include
+air in n and cap L at one. For a scalar sheet or impedance in air
+use L = min 2 Re z/(1 + |z|²) with z in units of η₀. This is a
+sampling heuristic. Bound relative slope S by the maximum of
+f_high |Δv|/(Δf min Re v) over the intersecting linear segments of
+each table column pair v. For a candidate band starting at f₀,
+also require
+
+```
+Δf / f₀ ≤ min(0.2, 4 L, 0.1 / S).
+```
+
+Omit the slope term for constant properties. [Sphere spectra](results/POLES.md)
+compare this loss rule with alternatives. Keep a direct frequency
+sweep on high bulk index (above three), identical media, near-air
+contrast, very small bandwidth, zero loss, a mixture of sheet or
+opaque load and bulk regions, |Im z| > Re z or a nearly matched
+wall. Use direct frequencies for a volume or spatial law. No sampled
+test excludes an unseen pole. The material rules and their exceptions
+are in `fullwave/band_laws.py`, `checks/test_material_bands.py` and
+`checks/long_material.py`.
+
 Use the highest requested frequency in each eligible band for the
 mesh size, rim search and circular resolution. All Green functions,
-material-independent boundary equations, angle and residual checks
-still use the requested frequency. Reuse the resulting PEC mesh
+boundary equations, material laws, angle and residual checks
+still use the requested frequency. Reuse the resulting surface mesh
 across the band. Do this even on direct fallback so that the mesh
 does not jump with the angular or frequency check outcome. Set
 `band_mesh` explicitly to use the same convention in a direct

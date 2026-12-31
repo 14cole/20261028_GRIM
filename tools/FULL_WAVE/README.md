@@ -353,8 +353,8 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `gap_refine` | True by default. Look for close facing portions of the outer skin, refine near curved gaps and limit fitting motion. Inspect the optional `clearance` report. Open sheets and regular ring meshes use separate mesh rules. |
 | `fin_refine` | Refine creases beside thin closed walls. Automatic on standard bare PEC unless you set `spacing`, `grading` or `minimum`. Choose true to request it at other settings, false to disable it. When a rim is found, cap the automatic bulk spacing at 0.16 wavelengths and the rim size at 42% of that bulk spacing. Explicit `spacing` takes priority over the bulk cap. Inspect `fin_refinement`. Free sheets and regular rotational meshes have separate rules. See [the fin measurements](results/FINS.md) and [independent controls](results/RIMS.md). |
 | `compress_rhs`, `angular_interpolation` | Select independent excitations and check angular interpolation. Disable both for all requested columns apart from symmetry. |
-| `frequency_tolerance` | Optional checked frequency interpolation for combined-field closed PEC. Omit for direct frequency solves. Incompatible with `verify`, `strict`, material or sheet models. |
-| `band_mesh` | Size every eligible band at its highest frequency. Automatic with `frequency_tolerance`. Set true to compare direct frequencies on the same mesh or false to size each frequency separately. Closed PEC only. |
+| `frequency_tolerance` | Optional checked frequency interpolation for combined-field PEC and eligible scalar material surfaces. Omit for direct frequency solves. Incompatible with `verify`, `strict`, `power_check`, zero `share`, spatial surface laws and volume media. |
+| `band_mesh` | Size each eligible band at its highest frequency with an upper bound on the material index. Automatic with `frequency_tolerance`. Set true to compare direct frequencies on the same mesh or false to size each frequency separately. |
 | `interior_points` | Off-surface consistency checks on closed boundaries. Zero disables them. No finite set can detect every spurious mode. |
 | `power_check` | Optional. Use `lossless` to check energy conservation or `passive` to test for apparent gain with any input polarization. Requires solved currents at each frequency. |
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
@@ -597,17 +597,33 @@ a reason to check a finer mesh even if `held_after` looks small.
 
 ### Closely spaced frequencies
 
-For a closed conducting body, try `"frequency_tolerance": 0.001` in
-`options` for a dense, narrow sweep. The solver removes the phase
+Try `"frequency_tolerance": 0.001` in `options` for a dense, narrow
+sweep. The solver removes the phase
 associated with the bounding-box center. It checks directly solved
 frequencies left out of the fit and compares two interpolation orders.
 A band with a mesh change, a warning at a solved frequency
-or a failed check uses direct solutions throughout. Inspect
+or a failed check uses direct solutions throughout. The custom
+coarse-mesh warning alone permits interpolation and follows the
+returned samples. Inspect
 `frequency_check` and `algorithm` for each frequency. Indices refer to
 the original frequency array and start at zero. An interpolated sample
 has no independent mesh, current or residual. Narrow resonances can
 remain undetected. Leave the option unset for an accuracy study or
 when checking a suspected resonance. The plan budgets every frequency.
+
+Run `python -m fullwave examples/band.json --plan` to inspect a
+narrow sweep of the resistive plate. Drop `--plan` to write
+`examples/band.grim`. The sheet uses a CSV table in ohms.
+
+For scalar materials the solver first checks all requested frequencies
+against the CSV ranges. A fit stops at a table knot. It also limits the
+band by wavelength, material loss and rate of change. Ordinary lossy
+dielectrics, magnetic media, coatings, resistive sheets and opaque
+scalar impedances can qualify. A lossless or high-index region, strong
+reactance, a near match, a possible change of interface or a mixture of
+impedance or sheets with bulk regions can force a direct sweep. Look
+for `frequency_policy.direct_reason`. Use direct frequencies for a
+spatial surface function, tensor or volume problem.
 
 By default this option uses the shortest wavelength in the band to
 choose all mesh sizes, even after a fallback. The plan records the

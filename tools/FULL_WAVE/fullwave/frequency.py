@@ -1,4 +1,4 @@
-"""Opt-in, checked interpolation of short closed-PEC frequency bands.
+"""Opt-in, checked interpolation of short surface-integral frequency bands.
 
 Only interpolate between actual requested frequencies. Keep every directly
 evaluated sample. A resonance narrower than the sampling gaps could still
@@ -80,41 +80,55 @@ def checked(data,band,f,dist,layout,tolerance,cancel):
                 accepted=error<=tolerance and change<=2*tolerance)
 
 
-def bands(f,geometry,cancel=None):
+def bands(f,geometry,cancel=None,policy=None):
     """Partition in sorted frequency order, preserving original array indices."""
     lo,hi = geometry.min((0,1)),geometry.max((0,1))
     center = .5*(lo+hi)
     radius = norm(geometry-center).max()
     span = 2.4*C0/(2.e9*np.pi*max(radius,1.e-16))
+    if policy is not None:
+        if not policy.active:
+            yield np.arange(len(f)),None
+            return
+        span /= policy.index
     order = np.argsort(f)
     sorted_f = f[order]
     start = 0
     while start<len(f):
         check(cancel)
-        end = min(len(f),start+512,int(np.searchsorted(sorted_f,sorted_f[start]+span,side='right')))
+        first = sorted_f[start]
+        last = first+span
+        if policy is not None:
+            last = min(last,first*(1.+policy.fraction))
+            j = np.searchsorted(policy.knots,first,side='right')
+            # A requested knot is the endpoint (a direct evaluation).
+            # No polynomial ever reaches across a change of slope.
+            if j<len(policy.knots):
+                last = min(last,policy.knots[j])
+        end = min(len(f),start+512,int(np.searchsorted(sorted_f,last,side='right')))
         band = order[start:end]
         start = end
         yield band,nodes(f[band])
 
 
-def mesh_plan(f,geometry,cancel=None):
-    """Size a candidate band at its shortest free-space wavelength."""
+def mesh_plan(f,geometry,cancel=None,policy=None):
+    """Return the highest frequency for each eligible common mesh."""
     target = f.copy()
     eligible = np.zeros(len(f),bool)
-    for band,layout in bands(f,geometry,cancel):
+    for band,layout in bands(f,geometry,cancel,policy):
         if layout is not None:
             target[band] = f[band[-1]]
             eligible[band] = True
     return target,eligible
 
 
-def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress):
+def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress,policy=None):
     """Yield the indices to solve directly and fill the rest on success."""
     from .refinement import COARSE_TARGET
     lo,hi = geometry.min((0,1)),geometry.max((0,1))
     center = .5*(lo+hi)
     dist = (r+(r if tx is None else tx[0]))@center
-    for band,layout in bands(f,geometry,cancel):
+    for band,layout in bands(f,geometry,cancel,policy):
         if layout is None:
             yield from band
             continue

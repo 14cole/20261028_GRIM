@@ -1,0 +1,10 @@
+{
+  "mesh": "plate.facet",
+  "units": "m",
+  "blocks": {"*": {"sheet": "resistance.csv"}},
+  "frequencies": {"start": 0.92, "stop": 1.05, "count": 65},
+  "azimuths": {"start": 0, "stop": 359, "count": 360},
+  "elevations": [39],
+  "options": {"quality": "survey", "frequency_tolerance": 0.0002},
+  "output": "band.grim"
+}
