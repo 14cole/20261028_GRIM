@@ -292,7 +292,11 @@ Use `scratch_dir` to spill unfinished strips to a temporary file.
 The plan gives a disk allowance. You can set `scratch_gb` to a lower
 hard cap for the compressed algorithms. A lower cap carries the risk of
 stopping during assembly. The solver warns before starting and removes
-its temporary file on refusal or cancellation. The working RAM limits
+its temporary file on refusal or cancellation. On disk, sufficiently
+large axial and reciprocal sweeps can combine completed strips early.
+A cap below the forecast also enables extra compression attempts
+within large blocks. Inspect `hierarchy.axial.early_merge` for their
+storage costs. The working RAM limits
 and high-water marks for blocks are separate for assembly, factorization
 and substitution. These track solver arrays and omit the rest of the
 Python process, which has its own allowance in the plan.

@@ -101,7 +101,10 @@ class OutOfCore(unittest.TestCase):
         with TemporaryDirectory() as folder:
             kw = dict(mesh=box([-.045]*3,[.045]*3),frequencies=[.75],
                       azimuths=np.linspace(1.,44.,103),elevations=[18.],progress=None)
-            base = dict(minimum=160,algorithm='hierarchical',scratch_dir=folder,threads=1)
+            # Keep more independent directions than the disk batch
+            # length so this test exercises cache eviction and reuse.
+            base = dict(minimum=160,algorithm='hierarchical',scratch_dir=folder,threads=1,
+                        angular_interpolation=False)
             old = solve(**kw,options=dict(base,cache_waves=False))
             new = solve(**kw,options=dict(base,cache_waves=True))
             np.testing.assert_allclose(old.field,new.field,atol=2.e-13)

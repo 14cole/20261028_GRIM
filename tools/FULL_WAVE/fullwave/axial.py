@@ -17,7 +17,7 @@ from scipy.linalg import interpolative,qr
 from .assembly import reduce_rows
 from .direct import row_plan,support_points,slab_rows
 from .disk import Spool
-from .hierarchy import Hierarchy,Budget,Piece,Settings,reduce_piece,compact_piece
+from .hierarchy import Hierarchy,Budget,Piece,Settings,reduce_piece,compact_piece,close_strips
 from .topology import check
 
 
@@ -267,6 +267,21 @@ class Target:
             slot.diag = self.cfg.store(np.asfortranarray(self.data))
         del self.data,self.projections
 
+    def close(self,i,quarters,record):
+        # A sibling of width w receives exactly w consecutive leaves.
+        # Compute boundaries from the leaf number, since each successful
+        # partial merge shortens the list of pieces.
+        for (a,b),parts in self.slots.items():
+            width = b-a
+            if width<4 or not parts:
+                continue
+            start = b if b<=i else a-width
+            done = i-start+1
+            if quarters and width>=8 and done%(width//4)==0:
+                close_strips(parts,width//4,self.cfg,record,partial=True)
+            if done==width:
+                close_strips(parts,len(parts),self.cfg,record)
+
     def distant(self,groups,cols,coeff,raw,*,compact=True):
         """Fold the short matrix first. Hand orthonormal strips to HODLR."""
         lo,hi = self.cols[[groups[0][0],groups[-1][1]]]
@@ -382,6 +397,9 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
                              maximum_row_check=0.,interpolated_entries=0,integrated_entries=0,
                              full_entries=len(raw)*operator.size,control_rows=int(witness.sum()),strips=count)
     pos = x[raw]
+    early = cfg.spool is not None and count>=8
+    if early:
+        info['early_merge'] = dict(attempts=0,completed=0,partial=0,input_bytes=0,output_bytes=0)
     rng = np.random.default_rng(983)
     for i,(lo,hi) in enumerate(zip(cuts,cuts[1:])):
         check(cancel)
@@ -409,6 +427,12 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
                 _direct(interactions,targets,sources[ends[a]:ends[b]],a,b)
         _from_side(interactions,targets,left,sources,ends,False)
         _from_side(interactions,targets,right,sources,ends,True)
+        if early:
+            start = perf_counter()
+            for target in targets:
+                check(cancel)
+                target.close(i,'forecast_disk' in config,info['early_merge'])
+            stats.record('early_merge',start)
         stats.notify('Assembled axial strips',i+1,count,
                      cfg.budget.bytes if cfg.spool is None else cfg.spool.end)
     stats.piece_bytes = cfg.budget.bytes if cfg.spool is None else cfg.spool.end

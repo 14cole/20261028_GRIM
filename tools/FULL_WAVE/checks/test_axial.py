@@ -51,6 +51,35 @@ class Synthetic:
 
 
 class Axial(unittest.TestCase):
+    def test_close_on_disk(self):
+        from tempfile import TemporaryDirectory
+        from fullwave.disk import Files
+        op = Synthetic()
+        cfg = plan(op.size,[len(q.rows) for q in op.blocks],6,1,'double',1.e-7,
+                   128,1_000_000_000,spill=True,axial_rows=op.n)
+        cfg['forecast_disk'] = cfg['disk']*2
+        stats = Stats()
+        with TemporaryDirectory() as directory:
+            files = Files(directory)
+            try:
+                matrices = assemble_stream(op,op.blocks,1,None,stats,cfg,files)
+                report = stats.axial['early_merge']
+                self.assertGreater(report['completed'],report['partial'])
+                self.assertGreater(report['partial'],0)
+                self.assertLess(report['output_bytes'],.75*report['input_bytes'])
+                pool = matrices[0].cfg.spool
+                self.assertEqual(pool.written-pool.live,report['input_bytes'])
+                rng = np.random.default_rng(273)
+                for q,h in zip(op.blocks,matrices):
+                    b = rng.normal(size=(len(q.rows),6))+1j*rng.normal(size=(len(q.rows),6))
+                    x = h.solve(b,stats,None)
+                    for lift in q.lifts:
+                        np.testing.assert_allclose(op.apply(lift@x),lift@b,atol=2.e-7)
+                self.assertEqual(stats.hierarchy.bytes,0)
+                self.assertEqual(pool.live,0)
+            finally:
+                files.close()
+
     def test_recompression_preserves_fields(self):
         # Extra directions appear only in the completely even sector.
         # Its presence increases the physical rank for every lift.

@@ -127,6 +127,40 @@ class LowRank(unittest.TestCase):
                 files.close()
             self.assertEqual(list(Path(folder).iterdir()),[])
 
+    def test_optional_merge(self):
+        from tempfile import TemporaryDirectory
+        from fullwave.disk import Files,Spool
+        from fullwave.hierarchy import Piece,close_strips
+        rng = np.random.default_rng(773)
+        with TemporaryDirectory() as folder:
+            files = Files(folder)
+            try:
+                pool = Spool(files,256*384*16)
+                budget = Budget(500_000)
+                cfg = Settings(np.complex128,1.e-8,128,32,budget,None,pool)
+                record = dict(attempts=0,completed=0,partial=0,input_bytes=0,output_bytes=0)
+                for compressible in [False,True]:
+                    x = rng.normal(size=(256,384))+1j*rng.normal(size=(256,384))
+                    if compressible:
+                        x = x[:,:20]@x[:20]
+                    parts = [Piece(None,pool.put(a)) for a in np.split(x,4)]
+                    self.assertEqual(pool.room,0)
+                    budget.enter('assembly',500_000)
+                    close_strips(parts,4,cfg,record)
+                    self.assertEqual(len(parts),4)
+                    budget.enter('assembly',10_000_000)
+                    close_strips(parts,4,cfg,record)
+                    self.assertEqual(len(parts),1 if compressible else 4)
+                    self.assertEqual(budget.bytes,0)
+                    np.testing.assert_allclose(np.vstack([p.full() for p in parts]),x,atol=1.e-8)
+                    for p in parts:
+                        p.discard()
+                    self.assertEqual(pool.live,0)
+                self.assertEqual(record['completed'],1)
+                self.assertEqual(pool.end,x.nbytes)
+            finally:
+                files.close()
+
     def test_recursive_recompression(self):
         import tempfile
         from fullwave.disk import Files,Spool

@@ -567,6 +567,18 @@ Vᵢ and left-multiply the resulting basis by blockdiag(Qᵢ). For a tight
 RAM budget combine subsets first with a tighter tolerance. See
 `fullwave/hierarchy.py` and `lowrank.py`.
 
+When an axial or reciprocal assembly uses disk and at least eight
+leaves, try the same merge as soon as a complete sibling of at least
+four strips becomes available. Require at least 4% space savings.
+Use the actual live allowance to limit the stack, sketch, range
+and lifting products. If the file cap is below forecast, also try
+quarter merges at 0.15 times the requested rank tolerance for
+siblings at least eight strips wide. No input is discarded on a
+failed optional merge. On success, release inputs before storing
+the smaller output. The factorization can read an already combined
+block without a second compression pass. See the
+[physical strip comparison](results/EARLY.md) for the tradeoff.
+
 At one internal node write A₁₂ = U₁ V₂ and A₂₁ = U₂ V₁. With child
 solvers form Yᵢ = Aᵢᵢ⁻¹ Uᵢ, F = V₂ Y₂ and G = V₁ Y₁. Factor I − F G.
 For a new right side the exact block correction for these represented

@@ -1465,3 +1465,26 @@ OPENBLAS_NUM_THREADS=1 python -m checks.merge --leaf 96 --parts 6
 --rank 24 --shared 32 --width 512 --mb 12 --label release passed
 the reconstruction check at 1.16e-6 relative Frobenius. Next
 implement the earlier merges with a bounded recovery path.
+
+## Bounded early merges
+
+Attempt a complete merge only when enough RAM can be reserved
+and both disk arrays together would save at least 4%. Under an
+explicit cap below the forecast also try quarter merges. The tests
+exercise a full disk, an inadequate RAM budget, high ranks and
+the solution of each D4 sector. Windows 52999428486 passed long
+checks and caught a second multi-batch disk test shortened by the
+new angle sampling. Made its direct angle requirement explicit.
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest
+checks.test_disk.OutOfCore.test_reuse_waves checks.test_hierarchy
+checks.test_axial checks.test_factor_store checks.test_symmetric
+passed 21 tests. For results/loaded_early.jsonl run
+
+    python -m checks.coated_suite loaded early --ghz 1.5 --threads 1 --options '{"leaf_size":320,"scratch_dir":"scratch","scratch_gb":0.14,"angular_interpolation":false}' --reference dense
+
+Against the prior dense run the Linux EPYC 9V74 one-thread result
+during the large assembly took 50.20 s and 241.4 MiB. Five successful
+merges, 16.30 MB to 12.25 MB. Maximum difference 0.000155 dB above
+the floor and 0.00334 dB below. No physical truth implied. Next
+monitor the final five sectors of the 10 GHz run and benchmark
+the latest version on moderate sizes.

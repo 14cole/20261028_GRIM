@@ -198,9 +198,17 @@ def compact_piece(q,data,cfg,info):
     return Piece(cfg.store(left),cfg.store(right))
 
 
-def combine(pieces,settings,*,depth=0):
-    """Combine compressed strips without expanding the original rectangle."""
+def combine(pieces,settings,*,depth=0,storage_limit=None):
+    """Combine compressed strips without expanding the original rectangle.
+
+    With a storage limit, make a single, optional attempt on disk. Do
+    not consume a single input unless the new block fits both budgets.
+    A skipped or failed attempt can still follow the normal factor path.
+    """
     budget = settings.budget
+    optional = storage_limit is not None
+    if optional and (len(pieces)<2 or settings.spool is None):
+        return None
     if len(pieces)==1:
         p = pieces.pop()
         budget.add(p.bytes-p.ram)
@@ -212,13 +220,29 @@ def combine(pieces,settings,*,depth=0):
     width = pieces[0].v.shape[1]
     sz = settings.itemsize
     limit = min(int(.82*m*width/(m+width)),int(.86*rows))
+    read = max((p.v.nbytes for p in pieces if isinstance(p.v,Stored)),default=0)
+    if optional:
+        # Restrict the rank before entering the projection. Bound the
+        # stack plus input, the sketch and its concatenation, and the
+        # final lifting products separately. No recursion or dense
+        # fallback may change the original strips on this path.
+        cap = int(budget.room)//sz
+        if rows*width*sz+read>budget.room:
+            return None
+        extra_q = max((p.q.nbytes for p in pieces if isinstance(p.q,Stored)),default=0)
+        largest = max(p.n for p in pieces)
+        limit = min(limit,int(storage_limit)//(sz*(m+width)),
+                    (cap-rows*width-settings.batch*rows)//(2*(width+rows)),
+                    (cap-extra_q//sz)//(m+width+rows+largest))
+        if limit<=32:
+            return None
     first = min(limit,settings.batch+settings.batch//2)
     preview = rows*width+max(max(len(p.v)*width for p in pieces),
                              2*first*(width+rows)+min(limit,settings.batch)*rows)
     # When the stack and a batch and a half exceed the live allowance,
     # combine disjoint halves first. Leave the underlying strips on disk
     # until needed. Each half is itself a legal piece for dense fallback.
-    subdivide = depth<3 and len(pieces)>2 and preview*sz>budget.room
+    subdivide = not optional and depth<3 and len(pieces)>2 and preview*sz>budget.room
     if subdivide:
         cut = len(pieces)//2
         left,right = pieces[:cut],pieces[cut:]
@@ -244,7 +268,8 @@ def combine(pieces,settings,*,depth=0):
             check(settings.cancel)
             stacked[start:start+len(p.v)] = _array(p.v)
             start += len(p.v)
-    read = max((p.v.nbytes for p in pieces if isinstance(p.v,Stored)),default=0)
+    if subdivide:
+        read = max((p.v.nbytes for p in pieces if isinstance(p.v,Stored)),default=0)
     budget.need(rows*width*sz+read)
     stacked = np.empty((rows,width),settings.dtype,order='F')
     restore()
@@ -254,7 +279,7 @@ def combine(pieces,settings,*,depth=0):
                              batch=settings.batch,consume=True,reserve=budget.need,
                              allowance=budget.room)
     if approx is None:
-        if rows*(m+width)>.94*m*width:
+        if optional or rows*(m+width)>.94*m*width:
             return None
         if limit>32:
             restore()
@@ -290,6 +315,26 @@ def combine(pieces,settings,*,depth=0):
         part.discard()
     pieces.clear()
     return merged
+
+
+def close_strips(parts,count,cfg,record,*,partial=False):
+    """Replace a suffix by its smaller disk representation when possible."""
+    if cfg.spool is None or count<2:
+        return
+    candidate = parts[-count:]
+    initial = sum(p.bytes for p in candidate)
+    record['attempts'] += 1
+    out = combine(candidate,cfg,depth=1 if partial else 0,storage_limit=int(.96*initial))
+    if out is None:
+        return
+    cfg.budget.add(-out.bytes)
+    # combine() has released all original extents. Even a file that
+    # was completely full has room for this smaller replacement.
+    parts[-count:] = [Piece(cfg.store(out.q),cfg.store(out.v))]
+    record['completed'] += 1
+    record['partial'] += int(partial)
+    record['input_bytes'] += initial
+    record['output_bytes'] += out.bytes
 
 
 class Node:
