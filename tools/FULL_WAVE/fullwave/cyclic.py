@@ -279,7 +279,6 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
     from .assembly import waves
     from .lowrank import Dense
     from .direct import contract
-    from .files import frame
     k = operator.k0
     mono = transmitter is None
     if mono:
@@ -335,11 +334,11 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
     if probes is not None:
         probes.modes(modes)
     if not mono:
-        b = modes_of(projection(*frame(*transmitter),True)[0],True)
+        b = modes_of(projection(*transmitter,True)[0],True)
         peak = float(np.max(abs(b)))
         fixed = [currents(i,send) for i,send in enumerate(b)]
         if probes is not None:
-            probes.incident(*frame(*transmitter))
+            probes.incident(*transmitter)
             for i,x in enumerate(fixed):
                 if x is not None:
                     probes.add_mode(i,x)

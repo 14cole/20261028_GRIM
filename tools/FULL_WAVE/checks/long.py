@@ -28,6 +28,12 @@ class Long(unittest.TestCase):
         m = prepare_pec(t*(.0254*100/60))
         s = detect(m)
         self.assertEqual(s.order, 8)
+        from fullwave.alignment import align
+        from fullwave import Options
+        from scipy.spatial.transform import Rotation
+        rot = Rotation.from_rotvec([.14,.82,-.32]).as_matrix()
+        transformed,_ = align(t@rot.T+[1.,.32,.55],Options())
+        self.assertEqual(detect(prepare_pec(transformed)).order,8)
         v = symmetric_mesh(m, s, .022)
         orient(v)
         self.assertFalse(len(contacts(v)))
@@ -53,6 +59,9 @@ class Long(unittest.TestCase):
                 for row in transformed(name,300,.82):
                     self.assertLess(row['worst_dB'],.5)
                     self.assertLess(row['relative_complex_peak'],.015)
+                    if row['transform']!='reciprocal':
+                        self.assertEqual(row['dof'],row['original_dof'])
+                        self.assertLess(row['relative_complex_peak'],1.e-10)
 
 
 if __name__ == '__main__':

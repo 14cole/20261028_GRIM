@@ -489,3 +489,20 @@ sheet changed one sample by 0.161 dB and moved the current count from
 the remesher. The largest reciprocal discrepancy was 0.00166 dB.
 Next stabilize geometry in an intrinsic coordinate frame. The receive
 and transmit frames and the absolute phase must follow any such change.
+
+## Working coordinates for rigid motion
+
+Use OPENBLAS_NUM_THREADS=1 python -m checks.rigid again for
+results/aligned.jsonl. Move both polarization frames to the local
+geometry frame, use the original analytic round-trip phase and map
+probe sites back. With symmetry disabled take axes from long independent
+edges. Otherwise try principal directions of the area distribution and
+a fourth moment for fin planes. The subsequent full surface and label
+tests still decide symmetry. Round below the ordinary weld tolerance,
+disable rounding with an explicit weld_m, disable all alignment with
+align=false. Spatial volume models stay in the user frame. The largest
+field difference on the rigid motions fell below 3e−15 relative to peak,
+reciprocity remained within 0.0023 dB. The rotated assembly rocket still
+has eight sectors. Linux quick set passed. Windows 52974027301 passed
+the preceding invariants. Next test exchanged disconnected materials
+and nonmatching contacts between independently supplied closed solids.

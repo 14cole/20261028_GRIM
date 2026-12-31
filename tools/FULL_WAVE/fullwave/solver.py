@@ -37,6 +37,7 @@ class Options:
     memory_gb: float = 24.
     scratch_dir: str | os.PathLike | None = None
     symmetry: bool = True
+    align: bool = True
     angular_interpolation: bool = True
     share: float = .03
     compress_rhs: bool | None = None
@@ -400,14 +401,14 @@ def _run(p, r, pol, transmitter, options, cancel):
         if mono:
             r, pol, unfold = fold_looks(p.symmetry, k, r, pol)
         if probes is not None:
-            probes.incident(r,pol) if mono else probes.incident(*frame(*transmitter))
+            probes.incident(r,pol) if mono else probes.incident(*transmitter)
         args = dict(magnetic=p.magnetic,threads=options.threads,cancel=cancel)
         def batch(sl):
             start = perf_counter()
             if mono:
                 b,w = waves(p.mesh,p.electric,k,r[sl],pol[sl],share=p.operator.share,**args)
             else:
-                b = waves(p.mesh,p.electric,k,*frame(*transmitter),share=p.operator.share,**args)[0]
+                b = waves(p.mesh,p.electric,k,*transmitter,share=p.operator.share,**args)[0]
                 w = waves(p.mesh,p.electric,k,r[sl],pol[sl],**args)[1]
             stats.record('excitation',start)
             return b,w
@@ -532,8 +533,16 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if variable(materials or {}) or opts.volume_cells is not None:
         return solve_volume(t, labels, names, blocks, materials or {}, root, opts, freq, az, el, transmitter,
                             plan, progress, cancel, _memory_budget(opts), _compare)
+    from .alignment import align
+    t,local = align(t,opts)
     scene = None
     r, pol = frame(np.repeat(az, len(el)), np.tile(el, len(az)))
+    tx_frame = frame(*transmitter) if transmitter is not None else None
+    if local is not None:
+        distance = (r+(r if tx_frame is None else tx_frame[0]))@local.origin
+        r,pol = local.apply(r,pol)
+        if tx_frame is not None:
+            tx_frame = local.apply(*tx_frame)
     data = None if plan else np.empty(shape, complex)
     changes = np.zeros(shape,np.float32) if not plan and (opts.verify or opts.strict) else None
     diagnostics = []
@@ -573,7 +582,12 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                     raise ValueError(f"Disk factors require {disk/1e9:.2f} GB of free temporary space")
                 if mem>limit:
                     raise ValueError(f"Estimated {mem/1e9:.2f} GB exceeds available budget {limit/1e9:.2f} GB")
-                fields.append(_run(prepared, r, pol, transmitter, choice, cancel))
+                value = _run(prepared,r,pol,tx_frame,choice,cancel)
+                if local is not None:
+                    value *= np.exp(1j*prepared.k*distance)[:,None]
+                fields.append(value)
+            if local is not None:
+                local.describe(info)
             del prepared
         if plan:
             diagnostics.extend(records)
