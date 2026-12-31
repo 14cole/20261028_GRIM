@@ -40,8 +40,9 @@ the examples. There is no per-look bound for an arbitrary new target.
 1. Run the [plan](README.md#first-run). Review units, mesh changes,
    material sides, warnings, scratch allowance and available RAM.
 2. Use `--verify` to obtain the finer fields and a signed change at
-   **every** sample. Read `full_wave_change_db` alongside the complex
-   fields. Report absolute leakage at mathematical zeros.
+   **every** sample. [Review the two grids](README.md#review-every-sample)
+   with `python -m fullwave.review output.grim --csv changes.csv`.
+   Check the phase and report absolute leakage at mathematical zeros.
 3. Use `--strict` for jobs that should emit no file when alerts remain.
    A warning-free pair of meshes can share a systematic error. An
    independent measurement, analytic series or different formulation

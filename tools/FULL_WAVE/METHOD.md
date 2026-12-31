@@ -1216,6 +1216,29 @@ the dB ratio is undefined. Prefer the absolute leakage in meters.
 Neither two-grid agreement nor a small global complex error guarantees
 a relative error for any particular null.
 
+For complex fields also test
+`|F₁ − F₂| / max(|F₁|, |F₂|, 10⁻¹⁵ peak)` at each sample.
+Compare to `1 − 10^(−L/20)` where L = 1 dB through the main
+floor and 3 dB below. A pure change in magnitude at the limit
+gives exactly this ratio. A pure change in phase φ gives
+`2 |sin(φ/2)|` for nonzero values above the numerical floor.
+Use the local test even if the peak-normalized difference is
+small. The warning includes new failures down to −80 dB. Record
+all cases, including deeper ones, in the archive. The first
+128 indices per flag use the flattened angular grid and the
+polarization index. `fullwave.review` writes all rows by physical
+coordinate. For an identically zero control use the test peak
+to set the numerical floor and interpret absolute differences.
+
+For the 4 GHz axial result on the finned body, the global
+difference was 0.001416 of the fine peak. Four extra main and six
+extra weak samples exceeded the local limit while passing the
+magnitude check. The largest of those phase differences was
+37.499°. See [the script and replay](results/COHERENCE.md).
+Also flag a surface refinement whose current count fails to
+increase. This helps distinguish a change of the quadrature rule
+alone from a test of the current space.
+
 ### Polarization and power
 
 For the first solved direction d retain currents for both transverse

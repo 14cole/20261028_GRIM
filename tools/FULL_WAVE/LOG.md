@@ -2441,3 +2441,17 @@ Linux forecast and frozen operator tests passed. Windows passed
 9b59faa including the new reload test. Next keep a signed complex
 difference per sample and look for large phase changes even when
 the magnitude and global checks pass.
+
+## Coherent refinement diagnostics
+
+A sign reversal of a return at 1.2% of the peak can pass both the
+1 dB and 5% of peak checks. Add a local complex threshold and save
+the full signed difference, including for extrapolated volume jobs.
+See results/COHERENCE.md. At 4 GHz even the axial metal rim run has
+four extra main and six extra weak flags. Keep those distinct from a
+magnitude miss. Implemented the archive and CSV review path. Fixed the
+review CLI's forwarded argument parser after its first test. All 15
+focused tests passed, including RcsGrid.load, phase wrapping, volume
+extrapolation, axis order and Ctrl+C during CSV output. Tried the
+README sheet example with --verify and inspected its exported fields.
+The next factor timing pass is underway.

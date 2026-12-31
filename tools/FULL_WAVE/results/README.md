@@ -11,6 +11,7 @@ For the preselection mesh defaults in older reports, use `fin_refine=false` or t
 * [Supplied sphere, can, disk and spindle](FAMILY.md) — Sphere series, round-body controls and the external dense solver.
 * [Austin RCS Benchmark Suite](AUSTIN.md) — Published computations and measured RCS, separated by source.
 * [Isolated comparison on the finned body](MATCHED.md) — Fresh processes, same host and common finer-mesh controls.
+* [Phase changes that pass a magnitude check](COHERENCE.md) — Local phasor changes even when RCS agrees.
 * [Common finned-body comparison](ROCKET.md) — Earlier timings and the three common rocket controls.
 * [Geometry challenge](CHALLENGE.md) — Awkward input meshes, independent exteriors, orientation and refusals.
 * [Independent meridian controls](MERIDIANS.md) — GHOST checks on a duct, thin disk, coatings and material junctions.

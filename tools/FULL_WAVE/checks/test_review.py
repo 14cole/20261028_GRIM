@@ -1,0 +1,130 @@
+"""Recover and compare per-sample coherent fields even at weak returns."""
+import contextlib
+import csv
+import io
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+
+from fullwave import Result, solve
+from fullwave.refinement import compare, compare_samples, phase
+from fullwave.review import main, review
+from orchestration.checks.full_wave.bodies import box
+
+
+class Coherence(unittest.TestCase):
+    def test_silent_phase_change(self):
+        # A sign reversal near a null passes magnitude and global peak checks.
+        a = np.array([[1.,.012,.001,1.e-7]],complex)
+        b = a*np.array([1.,-1.,1j,-1.])
+        d = dict(alerts=[])
+        z = np.empty_like(a)
+        np.testing.assert_array_equal(compare(a,b,d,out=z),0.)
+        np.testing.assert_array_equal(z,a-b)
+        self.assertEqual(d['check_over_1db_count'],0)
+        self.assertLess(d['check_complex_peak'],.05)
+        self.assertEqual(d['check_phase_extra'],[[0,1],[0,2]])
+        self.assertEqual(d['check_complex_weak_count'],2)
+        self.assertTrue(any('phase' in x for x in d['alerts']))
+        np.testing.assert_allclose(abs(phase(a,b,1.)),[[0.,180.,90.,180.]])
+        angle = np.deg2rad(179.)
+        self.assertAlmostEqual(float(phase(np.exp(1j*angle),np.exp(-1j*angle),1.)),-2.)
+
+    def test_no_refinement(self):
+        sample = np.ones((3,4),complex)
+        info = dict(target_m=.01,dof=125,coarser=dict(dof=125),alerts=[])
+        compare(sample,sample,info)
+        self.assertTrue(any('current count' in x for x in info['alerts']))
+        for a,b in [(sample*0,sample),(sample,sample*0)]:
+            d = dict(alerts=[])
+            self.assertTrue(np.isfinite(compare(a,b,d)).all())
+            self.assertTrue(any('null' in x for x in d['alerts']))
+        self.assertFalse(compare_samples(sample,sample*0,reference=True).main.any())
+        self.assertTrue(np.isnan(phase(sample,sample*0,1.)).all())
+
+    def test_surface(self):
+        t = box([-.1]*3,[.1]*3)
+        kw = dict(mesh=t,frequencies=[.5,.68],azimuths=[11.,45.],
+                  elevations=[-8.,22.],progress=None)
+        opts = dict(minimum=120)
+        coarse = solve(**kw,options=opts)
+        r = solve(**kw,options=dict(**opts,verify=True))
+        fine,earlier = r.comparison()
+        np.testing.assert_array_equal(fine,r.field)
+        np.testing.assert_allclose(earlier,coarse.field,rtol=1.e-10,atol=1.e-13)
+        self.assertIsNone(coarse.change_field)
+        with self.assertRaisesRegex(ValueError,'verify'):
+            coarse.comparison()
+        for i,d in enumerate(r.diagnostics):
+            self.assertEqual(d['check_main_samples']+d['check_weak_samples'],16)
+            np.testing.assert_allclose(r.change_db[:,:,i],compare_samples(fine[:,:,i],earlier[:,:,i]).db,
+                                       atol=1.e-5,rtol=2.e-6)
+
+    def test_volume(self):
+        kw = dict(mesh=box([-.1]*3,[.1]*3),frequencies=[.4],azimuths=[45.,90.],
+                  blocks={'*':dict(minus='a',plus='air')},materials={'a':dict(eps=1.4)},progress=None)
+        r = solve(**kw,options=dict(volume_cells=6,volume_extrapolate=True))
+        self.assertGreater(r.diagnostics[0]['extrapolation_scale'],0.)
+        fine,earlier = r.comparison()
+        for n,x in [(6,earlier),(10,fine)]:
+            single = solve(**kw,options=dict(volume_cells=n,volume_extrapolate=False))
+            np.testing.assert_allclose(single.field,x,rtol=1.e-10,atol=1.e-13)
+
+    def test_archive_and_csv(self):
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            f,ref,spread = [base/name for name in ('model.grim','control.grim','errors.csv')]
+            axes = [np.array(x) for x in ([12.,-3.],[33.],[1.,2.])]
+            z = np.arange(16).reshape(2,1,2,4)*(1.+1j)
+            a = z.copy()
+            a[1,0,1,3] *= 1j
+            d = [dict(ghz=g,alerts=[]) for g in axes[2]]
+            r = Result(*axes,a,d,change_db=np.zeros(z.shape),change_field=a-z)
+            r.save(f)
+            c = Result(axes[0][::-1],axes[1],axes[2][::-1],z[::-1,:,::-1],d[::-1])
+            c.save(ref)
+            with np.load(f,allow_pickle=False) as file:
+                np.testing.assert_array_equal(file['full_wave_change_complex'],a-z)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(main([str(f),'--csv',str(spread)]),0)
+            summary = json.loads(out.getvalue())
+            self.assertEqual(summary['frequencies'][0]['weak']['undefined_phase'],1)
+            last = summary['frequencies'][1]['through_floor']
+            self.assertEqual(last['complex_flags'],1)
+            self.assertEqual(last['over_1dB'],0)
+            self.assertEqual(last['worst_complex']['channel'],'HV')
+            self.assertAlmostEqual(last['worst_complex']['phase_deg'],90.)
+            with spread.open(encoding='utf8') as file:
+                rows = list(csv.DictReader(file))
+            self.assertEqual(len(rows),16)
+            self.assertEqual(rows[0]['phase_deg'],'')
+            self.assertAlmostEqual(float(rows[-1]['phase_deg']),90.)
+            self.assertEqual(review(f,ref)['frequencies'],summary['frequencies'])
+            with self.assertRaisesRegex(ValueError,'verify'):
+                review(ref)
+            with self.assertRaisesRegex(ValueError,'separate'):
+                review(f,ref,f)
+            old = spread.read_bytes()
+            with patch('fullwave.review.evaluate',side_effect=KeyboardInterrupt):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(main([str(f),'--csv',str(spread)]),130)
+            self.assertEqual(old,spread.read_bytes())
+            self.assertEqual(set(base.iterdir()),{f,ref,spread})
+            c.transmitter = (10.,4.)
+            c.save(ref)
+            with self.assertRaisesRegex(ValueError,'transmitter'):
+                review(f,ref)
+            c.transmitter = None
+            c.elevations = np.array([28.])
+            c.save(ref)
+            with self.assertRaisesRegex(ValueError,'axis'):
+                review(f,ref)
+
+
+if __name__=='__main__':
+    unittest.main()

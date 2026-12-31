@@ -153,6 +153,21 @@ def frame(azimuth, elevation):
     return r, np.stack([np.cross(h, r), h], axis=1)
 
 
+def direct_fields(value,delta,diagnostics):
+    """Undo the per-frequency linear extrapolation, where applied."""
+    if (value.shape!=delta.shape or value.ndim!=4 or len(diagnostics)!=value.shape[2] or
+            not np.iscomplexobj(delta) or not np.isfinite(delta).all()):
+        raise ValueError("Inconsistent complex refinement data")
+    fine = value.copy()
+    for i,row in enumerate(diagnostics):
+        scale = float(row.get('extrapolation_scale',0.))
+        if not np.isfinite(scale) or scale<0.:
+            raise ValueError("Invalid volume extrapolation coefficient")
+        if scale:
+            fine[:,:,i] -= scale*delta[:,:,i]
+    return fine,fine-delta
+
+
 @dataclass
 class Result:
     azimuths: np.ndarray
@@ -162,10 +177,17 @@ class Result:
     diagnostics: list
     transmitter: tuple | None = None
     change_db: np.ndarray | None = None
+    change_field: np.ndarray | None = None
 
     @property
     def sigma(self):
         return 4*np.pi*np.abs(self.field)**2
+
+    def comparison(self):
+        """Recover direct fine and coarse fields, before volume extrapolation."""
+        if self.change_field is None:
+            raise ValueError("No complex refinement data. Run with verify enabled")
+        return direct_fields(self.field,self.change_field,self.diagnostics)
 
     def save(self, path, cancel=None):
         """Commit the complete archive by one same-directory rename."""
@@ -196,6 +218,12 @@ class Result:
                 raise ValueError("Invalid per-sample refinement change")
             payload['full_wave_change_db'] = self.change_db
             payload['full_wave_change_definition'] = 'fine minus coarse dB before extrapolation, signed'
+        if self.change_field is not None:
+            if (self.change_db is None or self.change_field.shape!=expected or
+                    not np.iscomplexobj(self.change_field) or not np.isfinite(self.change_field).all()):
+                raise ValueError("Invalid complex refinement change")
+            payload['full_wave_change_complex'] = self.change_field
+            payload['full_wave_change_complex_definition'] = 'fine minus coarse F in meters before extrapolation'
         if self.transmitter is not None:
             payload['transmitter_az_el_deg'] = np.asarray(self.transmitter, float)
         tmp = None

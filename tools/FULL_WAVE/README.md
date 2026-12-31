@@ -324,7 +324,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | Option | Meaning |
 | --- | --- |
 | `quality` | `survey` is for screening. Start at `standard`, then run `fine` for shorter edges and higher integration order. |
-| `verify` | Repeat on a finer mesh, return the fine solution and keep the signed per-sample dB changes. The volume solver can apply extrapolation after the comparison. |
+| `verify` | Repeat on a finer mesh, return the fine solution and keep the signed dB and complex field changes per sample. The volume solver can apply extrapolation after the comparison. |
 | `strict` | Request verification and refuse a result with outstanding alerts. An alert-free result can still have discretization error. |
 | `spacing`, `grading`, `minimum` | Override the target edge in local wavelengths, feature-to-bulk edge ratio, and minimum target resolution based on total area. The final number of currents can differ. |
 | `near_tolerance` | Optional control of ordered near-panel integration, e.g. `0.0001`. Expect substantial extra cost. Look at `near_integrals`. |
@@ -390,6 +390,41 @@ A positive change means that the finer mesh increased RCS. Near a null,
 inspect the absolute complex field as well. Monostatic cross-polar
 reciprocity, interior cancellation, linear residuals and mesh comparisons
 diagnose different errors. No single indicator is sufficient.
+
+### Review every sample
+
+Run the following from this folder. The second command prints a JSON
+summary by frequency and writes all the directions and polarizations,
+including zeros and weak returns, to a CSV file.
+
+```text
+python -m fullwave examples/sheet.json --verify
+python -m fullwave.review examples/sheet.grim --csv errors.csv
+```
+
+The sign is fine minus coarse. Use `fine, coarse = result.comparison()`
+in Python. The archive keeps `full_wave_change_complex` in meters and
+`full_wave_change_db` in dB, both before any volume extrapolation.
+The review command undoes that extrapolation to recover the direct
+grids to roundoff. It holds both fields in RAM.
+
+Use `python -m fullwave.review test.grim --reference control.grim --csv errors.csv`
+to compare **stored** results, even without verification. The sign
+is test minus control. Both files must have matching FULL_WAVE phase,
+amplitude and polarization metadata, the same transmitter and the same
+axis values. Reordering is allowed. Check the physical origin and units
+yourself. There is no registration, rescaling or interpolation.
+
+Each frequency has one peak across its channels. A sample through
+−40 dB counts if either grid reaches that level relative to the fine
+peak. With an external control use its values alone for the cutoff.
+For the dB ratio, clip each amplitude at 10⁻¹⁵ of the peak. Leave
+undefined phase blank. Inspect `absolute_error_m` at a true zero.
+`complex_flag` checks the distance between the two complex numbers
+relative to the larger magnitude. It catches changes that magnitude
+alone misses. See [these phase examples](results/COHERENCE.md).
+
+### Energy balance
 
 For example, add `--power-check lossless` to a bare-metal run or
 `--power-check passive` for an absorber. This integrates radiation

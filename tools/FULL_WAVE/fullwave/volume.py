@@ -475,7 +475,7 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
     r, pol = frame(np.repeat(az,len(el)),np.tile(el,len(az)))
     diagnostics = []
     result = None if plan else np.empty((len(az),len(el),len(freq),4),complex)
-    changes = None
+    changes = difference = None
     domain = mesh.points
     if hybrid:
         # A distant isolated conductor needs no empty FFT cells. Bound
@@ -643,8 +643,9 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         if len(fields)>1:
             if changes is None:
                 changes = np.zeros(result.shape,np.float32)
-            changes[:,:,i] = compare(fields[-1],fields[0],info).reshape(len(az),len(el),4)
+                difference = np.zeros_like(result)
             info['coarser'] = records[0]
+            changes[:,:,i] = compare(fields[-1],fields[0],info,out=difference[:,:,i]).reshape(len(az),len(el),4)
             if project_grid:
                 # A cut-cell boundary has a leading O(d) shape error. This
                 # acceleration is heuristic. Report changes before applying it.
@@ -674,4 +675,4 @@ def solve_volume(t, labels, names, blocks, materials, root, opts, freq, az, el, 
         result[:,:,i] = fields[-1].reshape(len(az),len(el),4)
         diagnostics.append(info)
     check(cancel)
-    return diagnostics if plan else Result(az,el,freq,result,diagnostics,transmitter,changes)
+    return diagnostics if plan else Result(az,el,freq,result,diagnostics,transmitter,changes,difference)

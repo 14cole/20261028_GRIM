@@ -19,6 +19,7 @@ from .files import Result, axis, frame, read_surface_blocks
 from .materials import C0, SCALES
 from .native import project
 from .remesh import fit_surface
+from .refinement import compare as _compare
 from .symmetry import Symmetry, detect, fold_looks, sectors, symmetric_mesh
 from .topology import Mesh, check, contacts, norm, orient, prepare_pec, prepare_sheets
 from .trace_law import spatial, SurfaceLaws
@@ -826,47 +827,6 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
     return z[:, [0, 1, 0, 1], [0, 1, 1, 0]]
 
 
-def _compare(f, other, info):
-    """Signed fine-minus-coarse magnitude change, including every weak return."""
-    peak = float(np.max(abs(f)))
-    if not peak:
-        if np.any(other):
-            info['alerts'].append("Only one discretization predicts a null")
-            peak = float(np.max(abs(other)))
-        else:
-            peak = 1.
-    fine = np.maximum(abs(f),1.e-15*peak)
-    coarse = np.maximum(abs(other),1.e-15*peak)
-    change = 20*np.log10(fine/coarse)
-    diff = abs(change)
-    stronger = np.maximum(fine,coarse)
-    mask = stronger>=.01*peak
-    uncertain = mask & (diff>1.)
-    weak = ~mask & (diff>3.)
-    visible = weak & (stronger>=1.e-4*peak)
-    def examples(flag):
-        # Full changes live in the archive. Avoid a large JSON copy.
-        indices = np.flatnonzero(flag)[:128]
-        return np.array(np.unravel_index(indices,f.shape)).T.tolist()
-    info.update(check_max_db=float(diff[mask].max(initial=0.)),
-                check_complex_peak=float(abs(f-other).max()/peak),
-                check_weak_max_db=float(diff[~mask].max(initial=0.)),
-                check_over_1db_count=int(uncertain.sum()),
-                check_over_3db_count=int(np.count_nonzero(mask & (diff>3.))),
-                check_weak_over_3db_count=int(weak.sum()),
-                check_over_1db=examples(uncertain),
-                check_over_3db=examples(mask & (diff>3.)),
-                check_weak_over_3db=examples(weak))
-    if uncertain.any():
-        info['alerts'].append(f"{int(uncertain.sum())} samples differ by over 1 dB under refinement")
-    if visible.any():
-        info['alerts'].append(f"{int(visible.sum())} weak samples between 40 and 80 dB below peak "
-                              "differ by over 3 dB under refinement")
-    if info['check_complex_peak']>.05:
-        info['alerts'].append("Complex field changed by more than 5% of peak under refinement")
-    return change
-
-
 def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progress,cancel,rim_scan=None):
     """Budget each surface attempt before allocating matrix storage."""
     grid = None
@@ -954,17 +914,24 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         transmitter = tuple(map(float, tx))
     check(cancel)
     shape = (len(az), len(el), len(freq), 4)
-    if math.prod(shape)*20>_memory_budget(opts)//3:
-        raise ValueError("The output grid alone exceeds the memory budget. Split the sweep")
-    t, labels, names = _input(mesh, units)
     from .volume import solve_volume, variable
     if materials is not None and not isinstance(materials, dict):
         raise ValueError("Materials must be a dictionary of named media")
+    volume = variable(materials or {}) or opts.volume_cells is not None
+    extra = opts.volume_extrapolate
+    if extra is None:
+        extra = opts.volume_cells is None and opts.quality!='survey'
+    # Verification keeps the fine field, complex difference and dB change.
+    # Conservatively budget two grids when automatic extrapolation is possible.
+    sample_bytes = 36 if opts.verify or opts.strict or (volume and extra) else 20
+    if math.prod(shape)*sample_bytes>_memory_budget(opts)//3:
+        raise ValueError("The output grid alone exceeds the memory budget. Split the sweep")
+    t, labels, names = _input(mesh, units)
     if opts.frequency_tolerance is not None and (materials or
             (blocks is not None and (not isinstance(blocks,dict) or
              any(b!={'minus':'pec','plus':'air'} for b in blocks.values())))):
         raise ValueError("Frequency interpolation is limited to closed PEC without loading")
-    if variable(materials or {}) or opts.volume_cells is not None:
+    if volume:
         if opts.smooth_rings:
             raise ValueError("smooth_rings is available only for the surface solver")
         if opts.chief_points:
@@ -996,6 +963,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         if tx_frame is not None:
             tx_frame = local.apply(*tx_frame)
     changes = np.zeros(shape,np.float32) if not plan and (opts.verify or opts.strict) else None
+    difference = np.zeros_like(data) if changes is not None else None
     for i in order:
         ghz = freq[i]
         check(cancel)
@@ -1048,7 +1016,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         info = records[-1]
         if len(fields)==2:
             info['coarser'] = records[0]
-            delta = _compare(fields[-1],fields[0],info)
+            delta = _compare(fields[-1],fields[0],info,out=difference[:,:,i])
             changes[:,:,i] = delta.reshape(len(az),len(el),4)
         else:
             info['notes'].append("Single discretization. Accuracy against truth is unverified")
@@ -1060,4 +1028,4 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         diagnostics[i] = info
         data[:, :, i] = fields[-1].reshape(len(az), len(el), 4)
     check(cancel)
-    return diagnostics if plan else Result(az, el, freq, data, diagnostics, transmitter, changes)
+    return diagnostics if plan else Result(az, el, freq, data, diagnostics, transmitter, changes, difference)
