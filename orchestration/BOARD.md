@@ -40,13 +40,13 @@ What you will notice:
 
 Earlier changes, all in the version that was checked on the owner's PC on 2026-12-29: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-31 03:08 UTC.
+Last updated 2026-12-31 04:48 UTC.
 
 ## Submissions
 
 | ID | Update | Commit | State | Next |
 |---|---|---|---|---|
-| UPD-273 | **GHOST 2-D** · Assembly corrects fasteners from GHOST's "Fastener in a flat skin" for the curve of the body, by itself | [`7d840d57`](https://github.com/14cole/20261028_GRIM/commit/7d840d57d42350ac7429409b95c3f63c30fc1a8c) | In review | Orchestrator: compare with exact answers for small parts on curved skins, complete runs on Windows and Linux |
+| UPD-273 | **GHOST 2-D** · Assembly corrects fasteners from GHOST's "Fastener in a flat skin" for the curve of the body, by itself | [`7d840d57`](https://github.com/14cole/20261028_GRIM/commit/7d840d57d42350ac7429409b95c3f63c30fc1a8c) | Changes requested | GHOST 2-D session: on slim noses, looks from the nose are worse than with no correction. A tested patch is ready, see the [review](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/reviews/UPD-273/README.md) |
 
 ## Skeptical review of `main`
 
@@ -170,9 +170,9 @@ None.
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | All its updates up to UPD-270 are in `main`. UPD-273, approved by the owner, is in review: Assembly corrects fasteners on curved skins by itself. |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | All its updates up to UPD-270 are in `main`. UPD-273, approved by the owner, comes back once: Assembly corrects fasteners on curved skins by itself, but looks from the nose at slim noses get worse. The patch for it is ready. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`, the last one UPD-260. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | All its updates are in `main`, the last ones UPD-271 and 272. Next a trial outside GRIM that the owner approved: a solver that joins GHOST's round body to a full-wave solution of the fins. |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | All its updates are in `main`, the last ones UPD-271 and 272. Its trial of a solver that joins GHOST's round body to a full-wave solution of the fins, outside GRIM, is done ([result](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8244360225)). The owner decides in that session; the orchestrator repeats it. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | All its updates are in `main`, the last ones UPD-253 and 254. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`, the last one UPD-255. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates are in `main`, the last one UPD-259. |
