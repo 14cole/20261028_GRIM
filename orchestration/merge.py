@@ -66,7 +66,7 @@ def main(names, tested, push):
                         git(folder, 'cherry-pick', '-x', correction)
                     sha = git(folder, 'rev-parse', 'HEAD')
                     git(folder, 'checkout', '--quiet', '--detach', here)
-                titles = [re.sub(r'^(Assembly, )?\d+ of \d+: |^Assembly: ', '', one['title']) for one in along]
+                titles = [re.sub(rf"^(Assembly, )?\d+ of \d+: |^{re.escape(one['area'])}: ", '', one['title']) for one in along]
                 what = titles[0] if len(along) == 1 else f"{len(along)} updates that share a branch"
                 listed = ''.join(f"- {one['id']}: {title}\n" for one, title in zip(along, titles)) if len(along) > 1 else ''
                 git(folder, 'merge', '--quiet', '--no-ff', '-m', f"Merge {', '.join(one['id'] for one in along)}, {update['area']}: {what}\n\n"

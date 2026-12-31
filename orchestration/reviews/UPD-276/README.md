@@ -43,7 +43,7 @@ After that PO's time shows 4.9 to 5.2 s after PO is chosen (session: 2.8 to 4.0 
 
 ## Found on the way: a fault that `main` has as well
 
-With **Full wave** checked, a 0 among the frequencies raises "division by zero" in the tab, and so do 1e-300 and 1e200. It happens while 0.5 is typed, or with a range that starts at 0. Mostly it is only a line on the console. But if the 0 stands there when GRIM's window is used again, or the PO Solver tab is opened again, the error arises inside a method that Qt calls. With Python 3.11 PySide6 then ends GRIM without a message, and what was not saved is lost. With Python 3.12 or later GRIM goes on. More on this kind of crash: [`crash_in_background`](../crash_in_background/README.md).
+With **Full wave** checked, a 0 among the frequencies raises "division by zero" in the tab, and so do 1e-300 and 1e200. It happens while 0.5 is typed, or with a range that starts at 0. Mostly it is only a line on the console. But if the 0 stands there when GRIM's window is used again, or the PO Solver tab is opened again, the error arises inside a method that Qt calls. With Python 3.11 PySide6 then ends GRIM without a message, and what was not saved is lost. I saw this on Linux and on Windows. With Python 3.12 or later GRIM goes on. More on this kind of crash: [`crash_in_background`](../crash_in_background/README.md).
 
 - **Since when:** UPD-274. The present `main` crashes in the same way, so this update neither brought the fault nor makes it worse. It goes back to the PO Solver session by itself.
 - **Repeat it:** [`odd_entries.py CHECKOUT away`](odd_entries.py) types 0 and goes to another window and back. `odd_entries.py CHECKOUT` lists which entries raise an error, with each method.
