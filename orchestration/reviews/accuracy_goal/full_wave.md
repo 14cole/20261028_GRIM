@@ -2,7 +2,7 @@
 
 2026-12-31, for [the owner's goal](README.md): on whole vehicles 84 to 100 in long each look within 3 dB down to -40 dBsm. This is the orchestrator's trial outside GRIM. Nothing of it is in `main`, and nothing gets built without the owner's yes.
 
-**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. The 66 looks that still miss are all weaker than -22 dBsm. At 3 GHz it takes 1.3 to 1.8 times the memory, and the highest frequency that fits a PC with 32 GB drops by 5 to 13%. A second step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It can wait until Codex's separate solver, which has this built in, has been reviewed.
+**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. With coatings it is 98.1 → 99.7% (two of them, 1.5 GHz). The 66 bare looks that still miss are all weaker than -22 dBsm. At 3 GHz it takes 1.3 to 1.8 times the memory, and the highest frequency that fits a PC with 32 GB drops by 5 to 13%. A second step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It can wait until Codex's separate solver, which has this built in, has been reviewed.
 
 ## Where the misses come from
 
@@ -105,6 +105,8 @@ Two of the vehicles at 1.5 GHz with a thin dielectric coating (1.4 + 65j ohm), t
 | Four canards | the body, bare fins | 16,988 → 17,640 | 98.5 → 99.7% | 89.1 → 97.7% | 15.7 → 4.6 dB | -34 → -42 dBsm |
 | Straight wings and a tail | the body, bare wings | 17,216 → 19,700 | 97.9 → 99.7% | 84.2 → 97.0% | 10.6 → 6.8 dB | -32 → -41 dBsm |
 | Four canards | all over | 19,216 → 21,464 | 99.0 → 99.7% | 89.4 → 97.7% | 5.6 → 3.8 dB | -35 → -40 dBsm |
+| Straight wings and a tail | all over | 20,008 → 24,144 | 97.0 → 99.7% | 80.6 → 96.4% | 11.6 → 6.5 dB | -31 → -39 dBsm |
+| **All four runs** | | | **98.1 → 99.7%** | 85.8 → 97.2% | 15.7 → 6.8 dB | -33 → -40 dBsm |
 
 These runs and their references (0.13 wavelengths, two cuts, the electric equation alone on bare skin) used the mirror planes below, too. The coated references have no separate solution at this level behind them: Codex's coated triangle solver gives levels at 1 GHz only, on triangles too coarse to show the gain.
 
@@ -133,12 +135,16 @@ Against GHOST, today → with the cut. All looks count here, deep nulls too, at 
 | Body, bare metal | Unknowns at most | Within 1 dB | Within 3 dB | Largest miss |
 |---|---|---|---|---|
 | Ball | 4,626 → 4,626 | 100 → 100% | 100 → 100% | 0.04 → 0.04 dB |
-| Can with flat ends | 9,837 → 7,134 | 99.5 → 100% | 99.97 → 100% | 5.6 → 1.1 dB |
-| Disk | 6,375 → 6,600 | 99.6 → 99.9% | 99.97 → 100% | 3.2 → 1.6 dB |
-| Spindle with two tips | 14,079 → 14,403 | 97.6 → 99.4% | 99.77 → 99.97% | 9.7 → 4.0 dB |
-| Cone | 4,737 → 5,808 | 98.5 → 99.8% | 99.88 → 99.98% | 23.0 → 5.7 dB |
-| Lens with a sharp rim | 7,494 → 7,008 | 91.0 → 98.8% | 99.58 → 99.96% | 15.8 → 9.2 dB |
+| Can, 0.2 m wide, 0.5 m long | 9,837 → 7,134 | 99.5 → 100% | 99.97 → 100% | 5.6 → 1.1 dB |
+| Disk, 36 mm thick | 6,375 → 6,600 | 99.6 → 99.9% | 99.97 → 100% | 3.2 → 1.6 dB |
+| Pointed body, 1.6 m long | 14,079 → 14,403 | 97.6 → 99.4% | 99.77 → 99.97% | 9.7 → 4.0 dB |
+| Cone with a sharp rim | 4,737 → 5,808 | 98.5 → 99.8% | 99.88 → 99.98% | 23.0 → 5.7 dB |
+| Lens with a knife edge of 3.8 degrees | 7,494 → 7,008 | 91.0 → 98.8% | 99.58 → 99.96% | 15.8 → 9.2 dB |
 | Disk, 2 mm thick | 6,696 → 5,616 | 99.5 → 100% | 100 → 100% | 2.5 → 1.2 dB |
+| Deep round duct, 0.16 m wide, 0.45 m deep | 9,828 → 10,683 | 99.4 → 99.9% | 99.99 → 100% | 3.5 → 1.6 dB |
+| Can with a groove 3 mm wide and 20 mm deep | 7,326 → 8,187 | 96.7 → 97.7% | 99.7 → 99.6% | 10.1 → 10.1 dB |
+
+The groove stays as it was, so what is wrong there doesn't come from the triangles beside its edges.
 
 ## How far the references can be trusted
 
