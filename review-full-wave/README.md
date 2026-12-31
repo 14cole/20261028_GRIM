@@ -2,6 +2,10 @@
 
 These experiments by Codex live only on the review branch. No GRIM runtime code is changed. All commands assume the repository root, Linux, g++ with OpenMP, Python 3.12, NumPy 2.3.5, SciPy 1.17.0 and Matplotlib 3.10.8. Use `sh review-full-wave/run.sh B1` and substitute the experiment number where indicated. The Python scripts use cached reference data. To regenerate the BoR data, move the corresponding ref_*.csv files aside and run `sh review-full-wave/run.sh refs` from a checkout containing tools/GHOST at ababc8cf5.
 
+## Merged builds and review record
+
+[Full wave review record](RECORD.md) links the tested builds to the two merges, collects the open limits and compares the wait for a Full wave estimate with PO timing deferred. Run `python review-full-wave/verify_record.py` to check the pinned commits and the stored evidence.
+
 ## Full wave regression
 
 Run `sh review-full-wave/run.sh B2check` to test the submitted solver against Mie, GHOST and double precision. Append `--fine` to require all 362 refined disk looks within 3 dB. Append `--strict` to require that of the default disk mesh too. The latter catches two known failures in 9f3ea0a01. To test a different build, set FW_TREE to its absolute checkout path. [Cases and tolerances](B2-regression.md)
