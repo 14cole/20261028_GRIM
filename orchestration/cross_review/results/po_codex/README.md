@@ -480,6 +480,27 @@ At 3 and 5 GHz the picture of the tenth review stands: there several solvers of 
 | [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8242461930) | The joined solver, with 12 rows of currents along the span, ranks all 296 settled looks right; misses 28 or 24 of 864 levels, PO alone 280, the check box 300 | Promising again on this shape |
 | [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8242108984), [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8242222820), [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8242384853) | Its currents at the fins' roots still change by 68% at the last refinement, and finer integration moves up to 284 of 432 levels by more than 3 dB if the rows are crowded at root and tip | Its results at 10 GHz aren't settled. Where the rows lie matters as much as their number |
 
+## The seventeenth review, R1 to R7 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243335465))
+
+**It asks for no change in GRIM.** Codex looks for the reason why its joined solver fails at 10 GHz on the first drawing (A).
+
+| | Finding | What it means |
+|---|---|---|
+| [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243296704), [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243286998), [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243008089) | At 10 GHz one pattern of currents makes a large field inside the closed metal body, where there must be none. One look then reads 39 dB too strong, 1.5 dB below the peak. 100 kHz beside it that pattern is 156 times weaker, while the separate whole-vehicle solution moves by less than 0.5 dB | **A false resonance of the closed body, not a coarse mesh.** Every solver that uses the electric field equation alone has them |
+| [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243296704) | Forcing that one pattern to zero helps at 10 GHz and hurts at both frequencies beside it: misses 136 → 176, 284 → 156, 160 → 168 of 432 | No remedy |
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243029410), [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8242815312), [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243056937), [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243112293) | Finer integration of the triangles, exact integrals beside every shared edge, another order of the corners: none of the 3 dB verdicts changes | The integration is fine |
+
+## The eighteenth review, R1 to R7 ([comment](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8244370427))
+
+**It asks for no change in GRIM, but it holds the remedy for false resonances that a full-wave solver in GRIM would need.**
+
+| | Finding | What it means |
+|---|---|---|
+| [R4](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8244053525), [R5](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8244293932) | The solver also has to make the electric field zero at 192 points inside the body. On two drawings at 9.9999, 10 and 10.0001 GHz the misses fall from 260 to 0 and from 240 to 0 of 1,296 with one set of currents along the span, from 184 to 0 and from 156 to 4 with the other. A few seconds more per frequency | **The false resonances are gone.** It needs no magnetic field equation, which is weak at sharp edges |
+| [R1](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243546192), [R3](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243564231) | The field inside agrees with exact spheres and with direct integration; solving in sectors agrees with the full system | The method is sound |
+| [R6](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8244323914) | Running three frequencies 0.1 MHz apart shows nothing after the remedy, also where single levels are still wrong | Not a test of accuracy |
+| [R7](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8244335769), [R2](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8243949531) | Which of two designs returns more: 288 of 296 settled looks right. In the others both sets of currents agree with each other and are wrong, by up to 2.1 dB | Agreement of two runs doesn't prove a small difference between designs |
+
 ## Start
 
 `OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 python -W ignore scripts/po_same.py CHECKOUT GHZ` (some minutes), `scripts/po_tubes.py CHECKOUT GHZ ELEVATION` (five minutes).
