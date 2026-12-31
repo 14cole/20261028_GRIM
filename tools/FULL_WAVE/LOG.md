@@ -953,3 +953,21 @@ here with python -m checks.exodus_examples using netCDF4 1.7.3 and
 cftime 1.6.5 as test writers only. The script also emits two netCDF-4
 files. Keep those for the following HDF5 step. Match all five to the
 same two named blocks without adding packages to the user's install.
+
+## First 10 GHz metal survey finished and flagged
+
+Linux EPYC 9V74, four threads, assembly rocket scaled to 100 inches,
+360 looks, 237,204 currents, code at 49b7cd2. Repeat with
+python -m checks.measure rocket 10 --options '{"quality":"survey","algorithm":"hierarchical","scratch_dir":"scratch"}' --save scratch/spill-rocket-10.npy
+in results/rocket_10_spill.jsonl. The run took 3578.50 s and 7605 MiB
+peak RSS with 18.04 GB on disk, including some contention with short
+tests and builds. All scratch factors were released. Projected linear
+residual 8.50e−6, reciprocity error 8.22e−16 of peak. No independent truth
+for this body. **Do not claim success on accuracy.** The interior check
+warned at a point near the nose. Maximum uncanceled field 0.549, RMS
+0.0428 of the incident wave. The direct profile spent 1560 s integrating,
+231 s reducing, 552 s compressing and 932 s factoring. The time goal
+was narrowly met for this coarse survey only. Test current axial and
+cached paths, then compare the same and finer meshes at 10 GHz. First
+measure the speed and errors of the modified code on smaller metal and
+loaded problems before committing to another long sweep.
