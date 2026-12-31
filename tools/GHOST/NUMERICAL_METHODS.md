@@ -1077,7 +1077,8 @@ head 0.3 in wide and 0.08 in high at 10 GHz, solved on these plates and on four 
 | `eps_r = 3 - 0.3j`, 0.1 in | 1.3 | 8.5 dB, refused |
 
 Large parts on bare metal leave more, although they are right: a half sphere of 0.2, 1.5 and 4 wavelengths radius
-0.14, 0.62 and 1.2, all within 2 dB of the exact answer except for one deep null, and a post 2 wavelengths high 0.9.
+0.13, 0.61 and 1.2, all within 2.3 dB of the exact answer except for one deep null, and a post 2 wavelengths high and
+0.5 wide 0.7.
 
 **Mesh.** The drawn lines keep their points and their N. Where N is not a positive count, a line gets
 small panels at its corners. The first is a tenth of the shortest line there, or of the distance to the next corner if
