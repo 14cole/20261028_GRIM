@@ -2,22 +2,22 @@
   "suite": {
     "include": [
       {
-        "version": "UPD-271,UPD-272",
+        "version": "UPD-271,UPD-272,UPD-273",
         "part": "tests",
         "only": "1/3"
       },
       {
-        "version": "UPD-271,UPD-272",
+        "version": "UPD-271,UPD-272,UPD-273",
         "part": "tests",
         "only": "2/3"
       },
       {
-        "version": "UPD-271,UPD-272",
+        "version": "UPD-271,UPD-272,UPD-273",
         "part": "tests",
         "only": "3/3"
       },
       {
-        "version": "UPD-271,UPD-272",
+        "version": "UPD-271,UPD-272,UPD-273",
         "part": "probes"
       }
     ]
@@ -27,16 +27,20 @@
   },
   "random": {
     "version": [
-      "UPD-271,UPD-272"
+      "UPD-271,UPD-272,UPD-273"
     ],
     "seed": [
-      6741
+      6742
     ]
   },
   "scripts": [
     {
-      "version": "UPD-271,UPD-272",
-      "script": "UPD-272/on_windows/looks_and_turns.py"
+      "version": "UPD-271,UPD-272,UPD-273",
+      "script": "UPD-264/on_windows/on_sphere.py"
+    },
+    {
+      "version": "UPD-271,UPD-272,UPD-273",
+      "script": "UPD-264/on_windows/on_coated.py"
     }
   ]
 }

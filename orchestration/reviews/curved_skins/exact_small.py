@@ -1,11 +1,11 @@
-"""What a very small metal half sphere on a curved skin returns, exactly: on a metal or thinly coated sphere, on an endless metal cylinder, and on a flat skin.
+"""What a very small metal half sphere on a curved skin returns, exactly: on a metal or thinly coated sphere, on an endless cylinder of the same kinds, and on a flat skin.
 
 Written for these reviews, independent of GRIM and GHOST, exp(+jwt). The field that a plane wave makes on the skin is a series (Mie for the sphere, Hankel functions for the
 cylinder, also at a slant). A part that is small against the wavelength answers with a dipole across the skin and one along it, and by reciprocity its return holds the skin's field twice, once
 for the way in and once for the way out. ``python exact_small.py`` checks the fields against the flat skin and, at the horizon, against Fock's constants 1.3990 and 0.7758.
 """
 import numpy as np
-from scipy.special import hankel2, h2vp, spherical_jn, spherical_yn
+from scipy.special import hankel2, h2vp, jv, jvp, spherical_jn, spherical_yn
 
 
 def orders(x): return int(np.ceil(x + 14 * x ** (1 / 3) + 14))
@@ -29,11 +29,20 @@ def flat(theta, zeta=0.):
     c, s = np.cos(theta), np.sin(theta); v = 2 * c / (c + zeta) if zeta else np.full_like(c, 2.); return v, s * v, 2 * c / (1 + zeta * c)
 
 
-def cylinder(ka, phi, alpha):
-    """At the angle phi around the axis from the side that faces the radar; the wave comes at the angle alpha to the axis (90 degrees: square to it).
+def cylinder(ka, phi, alpha, zeta=0.):
+    """At the angle phi around the axis from the side that faces the radar; the wave comes at the angle alpha to the axis (90 degrees: square to it), on a skin of the impedance zeta.
     For E in the plane of the axis (tm) and for E square to that plane (te): H along the axis, H around it, E out of the skin, without the phase of the way there."""
     phi = np.atleast_1d(np.asarray(phi, float)); x = ka * np.sin(alpha); n = np.arange(-orders(x), orders(x) + 1); beta, kc = -np.cos(alpha), np.sin(alpha) ** 2
     turn = np.exp(1j * np.outer(n, phi)) * (1j ** (np.abs(n) % 4))[:, None]; back = np.exp(-1j * x * np.cos(phi)); h, dh = hankel2(np.abs(n), x), h2vp(np.abs(n), x)
+    if zeta:
+        # E and H along the axis are s (e J + a H) and s (m J + b H); on the skin E along it is zeta H around it, and E around it is -zeta H along it.
+        s, j, dj = np.sin(alpha), jv(np.abs(n), x), jvp(np.abs(n), x); g, c = dh / h, 1j * n * beta / ka; answer = []
+        a11, a12, a21, a22 = 1 + zeta * 1j / s * g, zeta * 1j / kc * c, -1j / kc * c, 1j / s * g + zeta; d = a11 * a22 - a12 * a21
+        for e, m in ((1., 0.), (0., 1.)):
+            r1, r2 = -(e * j + zeta * 1j / kc * (s * e * dj + c * m * j)), 1j / kc * (c * e * j - s * m * dj) - zeta * m * j; a, b = (r1 * a22 - r2 * a12) / d, (a11 * r2 - a21 * r1) / d
+            hz, slope = s * (m * j + b), kc * (e * dj + a * g)
+            answer.append(np.array([hz @ turn, -1j / kc * (slope + c * hz) @ turn, -1j / kc * (beta * slope + 1j * n / ka * hz) @ turn]) * back)
+        return tuple(answer)
     slope = kc * (2j / (np.pi * x) / h) @ turn                                                   # of E along the axis, out from the skin
     along, around = np.sin(alpha) * (-2j / (np.pi * x) / dh) @ turn, np.sin(alpha) * (1j * n * -2j / (np.pi * x) / dh) @ turn / ka
     return np.array([0 * slope, -1j / kc * slope, -1j / kc * beta * slope]) * back, np.array([along, -1j / kc * beta * around, -1j / kc * around]) * back
@@ -50,7 +59,7 @@ def small_part(kind, ka, looks, v, h, normal, axis=None, zeta=0.):
         turn = np.arccos(np.clip(k @ normal, -1, 1))
         if kind == 'cylinder':
             a = unit(np.asarray(axis, float)); alpha = np.arccos(np.clip(k @ a, -1, 1)); face = k - (k @ a) * a; phi = np.arctan2(np.cross(face, normal) @ a, face @ normal)
-            tm, te = cylinder(ka, [phi], alpha); around = np.cross(a, normal); e_tm, e_te = unit(a - (a @ k) * k), np.cross(k, a) / np.sin(alpha)
+            tm, te = cylinder(ka, [phi], alpha, zeta); around = np.cross(a, normal); e_tm, e_te = unit(a - (a @ k) * k), np.cross(k, a) / np.sin(alpha)
             field = lambda p: ((p @ e_tm) * tm + (p @ e_te) * te)[:, 0]; at = [field(p) for p in (pv, ph)]; out = [f[2] for f in at]; along = [f[0] * a + f[1] * around for f in at]
         else:
             he, er, hh = (x[0] for x in (sphere(ka, [turn], zeta) if kind == 'sphere' else flat(np.array([turn]), zeta)))

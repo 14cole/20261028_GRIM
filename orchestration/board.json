@@ -4047,6 +4047,23 @@
       "next": "Read completely, complete runs on Windows and Linux together with UPD-271",
       "comment": 8241445302,
       "base": "31a7bc503b122c602bc2fd5b122cb29c462b4f31"
+    },
+    {
+      "id": "UPD-273",
+      "area": "GHOST 2-D",
+      "session": "FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n",
+      "title": "Assembly corrects fasteners from GHOST's \"Fastener in a flat skin\" for the curve of the body, by itself",
+      "branch": "claude/elegant-johnson-glw64q",
+      "sha": "7d840d57d42350ac7429409b95c3f63c30fc1a8c",
+      "state": "In review",
+      "next": "Orchestrator: compare with exact answers for small parts on curved skins, complete runs on Windows and Linux",
+      "comment": 8242061664,
+      "base": "32429c8b68443351cfbc8063fb934c0332da8e79",
+      "alone": true,
+      "plus": [
+        "3692776d4c03ba1369c4f244a1f38157cfc3ab57",
+        "9252c8a55c19433253a3dc9b024ea0ada908e4b2"
+      ]
     }
   ],
   "waiting": [],
@@ -4679,7 +4696,8 @@
     8239726278,
     8239754132,
     8240890742,
-    8241445302
+    8241445302,
+    8242061664
   ],
   "owner_decisions": [
     "UPD-002: FREDDY refuses oblique TE through a magnetic directional layer and explains why (2026-12-23).",

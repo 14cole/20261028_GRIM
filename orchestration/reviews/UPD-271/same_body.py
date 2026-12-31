@@ -27,7 +27,9 @@ def apart(a, b):
 
 
 if sys.argv[1] == 'compare':
-    old, new = (pickle.load(open(f, 'rb')) for f in sys.argv[2:4]); assert [t for t, _ in old] == [t for t, _ in new], 'the two runs saw other meshes'
+    old, new = (pickle.load(open(f, 'rb')) for f in sys.argv[2:4]); n = min(len(old), len(new)); longer = max(len(old), len(new)) - n; old, new = old[:n], new[:n]          # some scripts end after a fixed time
+    assert [t for t, _ in old] == [t for t, _ in new], 'the two runs saw other meshes'
+    if longer: print(f'one of the two runs saw {longer} more meshes; the first {n} count')
     both = [(i, apart(a, b)) for i, ((_, a), (_, b)) in enumerate(zip(old, new)) if isinstance(a, dict) and isinstance(b, dict)]; far = np.array([d for _, d in both])
     bits = sum(all(np.array_equal(a[k], b[k]) for k in a) for (_, a), (_, b) in zip(old, new) if isinstance(a, dict) and isinstance(b, dict))
     print(f'{len(old)} meshes; found in both {len(both)}, the same to the last bit {bits}, within 1e-6 of the length {np.sum(far < 1e-6)}, 1e-5 {np.sum(far < 1e-5)}, 1e-4 {np.sum(far < 1e-4)}, 1e-3 {np.sum(far < 1e-3)}, further {np.sum(far >= 1e-3)}, largest {far.max() if len(far) else 0:.1e}')

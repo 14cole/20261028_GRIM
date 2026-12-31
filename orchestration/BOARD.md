@@ -49,6 +49,7 @@ Last updated 2026-12-31 01:48 UTC.
 |---|---|---|---|---|
 | UPD-271 | **PO Solver** · PO Solver: "Solve the round body with GHOST" finds the body beside a large wing or uneven fins | [`bc03249e`](https://github.com/14cole/20261028_GRIM/commit/bc03249e46c71fc06d35ea621c20695a227a7fae) | In review | Checks on Windows and Linux |
 | UPD-272 | **PO Solver** · PO Solver: rounding no longer decides at elevation 0 of a level wing, and beside the foot of a fin | [`46df0dfe`](https://github.com/14cole/20261028_GRIM/commit/46df0dfe08acd5b69ddf3f94abca6b100242f651) | In review | Read completely, complete runs on Windows and Linux together with UPD-271 |
+| UPD-273 | **GHOST 2-D** · Assembly corrects fasteners from GHOST's "Fastener in a flat skin" for the curve of the body, by itself | [`7d840d57`](https://github.com/14cole/20261028_GRIM/commit/7d840d57d42350ac7429409b95c3f63c30fc1a8c) | In review | Orchestrator: compare with exact answers for small parts on curved skins, complete runs on Windows and Linux |
 
 ## Skeptical review of `main`
 
