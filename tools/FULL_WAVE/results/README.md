@@ -17,6 +17,7 @@ For the preselection mesh defaults in older reports, use `fin_refine=false` or t
 * [Independent meridian controls](MERIDIANS.md) — GHOST checks on a duct, thin disk, coatings and material junctions.
 * [Narrow gaps with four polarizations](GAPS.md) — Independent vector multipole translations between two spheres.
 * [General triangular mesh near thin rims](RIMS.md) — Rim sizing against meridian and rectangular plate controls.
+* [Independent thin-wall comparisons with the external solver](COMPETE.md) — Independent PEC and impedance controls at matching accuracy targets.
 
 ## Largest models and sensitivity to the mesh
 

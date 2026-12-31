@@ -55,6 +55,7 @@ GROUPS = [
         'BUTTERFLY':'Transfer costs, ranks and physical matrix tests',
         'ANGLES':'Held-out illumination checks and comparison with direct fields',
         'SPECTRUM':'Complex angular and frequency sweeps with and without a common mesh',
+        'POLES':'Material loss, panel selection and missed sphere resonances in interpolation',
         'BAND_DETAIL':'Two large outliers checked against denser meshes and the external solver',
         'CROSSOVER':'Isolated dense and axial timings on the same current bases',
         'FORECAST':'Preflight estimates compared with measured runtimes',
@@ -69,6 +70,7 @@ GROUPS = [
         'MATERIAL_KERNEL':'Avoiding repeated operations for coupled currents',
         'PROJECTIONS':'Symmetry projection, sparse maps and gathers',
         'SHARED':'Dispatch through the SciPy BLAS worker pool',
+        'POOL':'Cyclic residual and interior products plus mesh floor sensitivity',
     }),
     ('Compression, joins and storage', {
         'SPLIT':'Separate the far part of an interval before integration',

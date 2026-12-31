@@ -2619,3 +2619,22 @@ largest change from repartitioning the loaded 3 GHz mesh was under
 0.0026 dB even below the floor. Check results against independent
 meridians and aircraft next. The test cases in the evidence index
 appear as their reports are added.
+
+## Independent thin-wall comparison
+
+See results/COMPETE.md and the reload check against all archived
+amplitudes. Twelve targets include the six PEC meridians in RIMS and
+six new impedance runs. The default solver stayed within 0.813 dB
+on all co-polar samples through the floor. Two weaker fin samples
+exceeded 3 dB. Graded general triangles passed on that fin, with a
+weak maximum of 2.476 dB. External ran faster in most small cases
+where both met the threshold. It missed the band target on the bare
+fin, two reactive disks and the inductive washer. The external solver
+is used only through the pinned comparison interface and its library.
+
+Investigate weak cross-polar leakage on polygon mirror planes. The
+triangular rotational mesh preserves the cyclic group and can break
+reflection symmetry. The largest standard cross-polar amplitude in
+this group was 6.07e−5 m on the inductive washer. Check sharing BLAS
+workers and resolving redundant CAD rings. The physical layer repeat
+and aircraft runs remain separate from these trials.
