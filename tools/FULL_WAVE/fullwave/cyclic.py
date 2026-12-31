@@ -41,6 +41,7 @@ def _rings(m,axis,cancel):
     """Accept only complete, equally spaced, cophasal rings and complete strips."""
     center = m.points.mean(axis=0)
     u,v = (axis+1)%3,(axis+2)%3
+    center[axis] = (m.points[:,axis].min()+m.points[:,axis].max())*.5
     p = m.points-center
     radius = np.hypot(p[:,u],p[:,v])
     rz = np.column_stack([radius,p[:,axis]])
@@ -117,7 +118,7 @@ def detect_profile(mesh,cancel=None):
     return None
 
 
-def ring_mesh(profile,h,grading,cancel=None):
+def ring_mesh(profile,h,grading,cancel=None,local=False):
     """Subdivide the original meridians and polygon edges consistently."""
     g = profile
     a = g.axis
@@ -141,8 +142,19 @@ def ring_mesh(profile,h,grading,cancel=None):
         begin,end = g.points[x],g.points[y]
         length = np.linalg.norm(end-begin)
         count = max(1, math.ceil(length/h))
-        t = np.linspace(0.,1.,count+1)
-        t -= (1.-grading)*np.sin(t*2*np.pi)/(2*np.pi)
+        if local and count>1:
+            # Bound every meridian edge, including the long middle of a
+            # cylinder. Grade only the first two rows at a change of slope.
+            while True:
+                d = np.arange(count)
+                weight = np.minimum(1.,grading*1.54**np.minimum(30,np.minimum(d,d[::-1])))
+                if weight.sum()*h>=length:
+                    break
+                count += 1
+            t = np.r_[0.,np.cumsum(weight)/weight.sum()]
+        else:
+            t = np.linspace(0.,1.,count+1)
+            t -= (1.-grading)*np.sin(t*2*np.pi)/(2*np.pi)
         if count*g.count*sub>150000:
             raise ValueError("The rotational mesh is too large. Reduce the frequency or model size")
         line = (1.-t[:,None])*begin+t[:,None]*end
@@ -262,7 +274,7 @@ def matrix_modes(operator,modes,threads,cancel,stats):
 
 
 def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,threads,stats,
-                  cancel=None):
+                  cancel=None,interpolate=True):
     from scipy.fft import fft,ifft
     from .assembly import waves
     from .lowrank import Dense
@@ -273,11 +285,9 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
     if mono:
         r,pol,unfold = modes.fold(k,r,pol)
     z = matrix_modes(operator,modes,threads,cancel,stats)
-    width = len(modes.rows)
     factors = {}
     peak = 0.
-    out = np.zeros((len(r),2,2),complex)
-    chunk = max(1,min(len(r),6_000_000//operator.size))
+    chunk = max(1,1_250_000//operator.size)
     def projection(r,pol,incident):
         tic = perf_counter()
         data = waves(mesh,electric,k,r,pol,magnetic=magnetic,share=operator.share if incident else 0.,
@@ -291,43 +301,95 @@ def cyclic_fields(mesh,electric,magnetic,operator,modes,r,pol,transmitter,thread
         result = transform(reduced,axis=0,workers=threads,overwrite_x=True)
         stats.record('projection',tic)
         return result
+    def currents(i,send):
+        nonlocal peak
+        peak = max(peak,float(np.max(abs(send))))
+        block = z[i]
+        active = np.max(abs(send),axis=0)>peak*2.e-13
+        if not active.any():
+            return None
+        if i not in factors:
+            start = perf_counter()
+            factors[i] = Dense(block,cancel)
+            stats.minimum_pivot = min(stats.minimum_pivot,factors[i].pivot)
+            stats.record('factor',start)
+        start = perf_counter()
+        rhs = send if active.all() else send[:,active]
+        x = factors[i].solve(rhs,cancel)
+        stats.solved_columns += x.shape[1]
+        stats.incident_columns += x.shape[1]
+        stats.record('solve',start)
+        start = perf_counter()
+        scale = np.maximum(np.linalg.norm(rhs,axis=0),peak*1.e-12)
+        error = float(np.max(np.linalg.norm(block@x-rhs,axis=0)/scale))
+        if not np.isfinite(error) or error>1.e-7:
+            raise ValueError("A cyclic current mode has a large residual")
+        stats.residual = max(stats.residual,error)
+        stats.record('residual',start)
+        if active.all():
+            return x
+        result = np.zeros_like(send)
+        result[:,active] = x
+        return result
+
     if not mono:
         b = modes_of(projection(*frame(*transmitter),True)[0],True)
-    for lo in range(0,len(r),chunk):
-        check(cancel)
-        part = slice(lo,lo+chunk)
-        rhs,w = projection(r[part],pol[part],mono)
-        if mono:
-            b = modes_of(rhs,True)
-        receive = modes_of(w,False)
-        del rhs,w
-        peak = max(peak,float(np.max(abs(b))))
-        for i,block in enumerate(z):
+        peak = float(np.max(abs(b)))
+        fixed = [currents(i,send) for i,send in enumerate(b)]
+        del b
+
+    def evaluate(r,pol):
+        nonlocal peak
+        out = np.zeros((len(r),2,2),complex)
+        for lo in range(0,len(r),chunk):
             check(cancel)
-            send = b[i]
-            if float(np.max(abs(send)))<=peak*2.e-13:
-                continue
-            if i not in factors:
+            part = slice(lo,lo+chunk)
+            rhs,w = projection(r[part],pol[part],mono)
+            same = mono and rhs is w
+            if mono:
+                b = modes_of(rhs,True)
+                peak = max(peak,float(np.max(abs(b))))
+            del rhs
+            receive = None if same else modes_of(w,False)
+            del w
+            for i in range(len(z)):
+                check(cancel)
+                x = currents(i,b[i]) if mono else fixed[i]
+                if x is None:
+                    continue
                 start = perf_counter()
-                factors[i] = Dense(block,cancel)
-                stats.minimum_pivot = min(stats.minimum_pivot,factors[i].pivot)
-                stats.record('factor',start)
-            start = perf_counter()
-            x = factors[i].solve(send,cancel)
-            stats.solved_columns += x.shape[1]
-            stats.record('solve',start)
-            start = perf_counter()
-            scale = max(float(np.linalg.norm(send)),peak*1.e-12)
-            error = float(np.linalg.norm(block@x-send)/scale)
-            if not np.isfinite(error) or error>1.e-7:
-                raise ValueError("A cyclic current mode has a large residual")
-            stats.residual = max(stats.residual,error)
-            stats.record('residual',start)
-            start = perf_counter()
-            out[part] += contract(receive[i],x,mono)
-            stats.record('far_field',start)
-        del receive
-    out *= -1j*k/(4*np.pi)
-    if not np.isfinite(out).all():
-        raise ValueError("Nonfinite cyclic field")
-    return (unfold(out) if mono else out),len(r),len(factors)
+                testing = b[-i]*len(z) if same else receive[i]
+                out[part] += contract(testing,x,mono)
+                del testing
+                stats.record('far_field',start)
+            del receive
+            if mono:
+                del b
+        out *= -1j*k/(4*np.pi)
+        if not np.isfinite(out).all():
+            raise ValueError("Nonfinite cyclic field")
+        return out
+
+    if mono and interpolate:
+        from .angular import sample_modes
+        out,samples = sample_modes(mesh.points,k,modes.profile,r,pol,evaluate,stats,cancel)
+    else:
+        out,samples = evaluate(r,pol),len(r)
+    return (unfold(out) if mono else out),samples,len(factors)
+
+
+def plan(m,modes,k,looks,threads,high,mono,interpolate):
+    """Memory for modal matrices, their factors, raw FFT slabs and wave batches."""
+    from .angular import spherical_grid
+    count,width = modes.index.shape
+    size = count*width
+    if interpolate and mono:
+        nt,np_ = spherical_grid(m.points,k,modes.profile)
+        looks = min(looks,nt*np_+17)
+    chunk = max(1,min(looks,1_250_000//size))
+    slab = min(width,max(8,4_194_304//size))
+    work = max(width+3*slab,2*width+12*chunk)
+    mem = int(110.e6+size*(work*16*1.15+700*threads))
+    seconds = (1.+(5.e-7 if high else 2.e-7)*size*width+1.5e-10*count*width**3
+               + 3.e-7*looks*size+1.4e-9*looks*size*width)
+    return mem,seconds*4/min(threads,4)

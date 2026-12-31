@@ -25,6 +25,7 @@ class Stats:
     corrections: int = 0
     fallbacks: int = 0
     factors: list = field(default_factory=list)
+    angular: dict | None = None
     hierarchy: object = None
     hierarchy_bytes: int = 0
     piece_bytes: int = 0

@@ -382,3 +382,22 @@ Initial estimates of 27.39 and 66.06 GB exceed this host's cap. Reduce
 these and time a real large run. A finer mesh with stricter rank tolerance
 is running for the lower-frequency comparisons. Keep these distinct from
 an independent measurement of truth.
+
+## Checked angular sampling
+
+Windows 52970933857 passed the streamed hierarchy. Cyclic sectors now
+serve complete regular cophasal rings on a closed metal or opaque part.
+Use algorithm cyclic to require them, dense to bypass the automatic
+choice. Bound meridian edges and limit grading to rows near corners.
+The monostatic angular shortcut uses a polar Fourier series in a rotating
+frame and removes the analytic translation phase before fitting. Check
+17 requested directions and switch to direct fields on failure. Tests
+include an intentionally aliased signal. Run python -m unittest
+checks.test_cyclic. An early trial (results/cyclic_angular.jsonl,
+checks.cyclic_trial spindle 1.5 --spacing .5) had 216 evaluations including
+held-out checks. The spindle missed by 1.63 dB above cutoff and by 6.04
+below. With one BLAS thread and four native threads, EPYC 9V74 Linux,
+12.88 s, 409 MiB, including contention with the fine 3 GHz benchmark.
+Centering at the axial midpoint instead of the vertex average now uses
+fewer samples. Repeat first with --direct and then without, in isolation.
+Next reduce the working set and cost of the streamed hierarchy.

@@ -37,6 +37,7 @@ class Options:
     memory_gb: float = 24.
     scratch_dir: str | os.PathLike | None = None
     symmetry: bool = True
+    angular_interpolation: bool = True
     share: float = .03
     compress_rhs: bool | None = None
     precision: str = 'auto'
@@ -53,8 +54,10 @@ class Options:
     def settings(self):
         profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
                     'fine': (.115, .52, 4800)}
-        if self.algorithm not in ('auto','dense','hierarchical'):
-            raise ValueError("Algorithm must be auto, dense or hierarchical")
+        if self.algorithm not in ('auto','dense','hierarchical','cyclic'):
+            raise ValueError("Algorithm must be auto, dense, hierarchical or cyclic")
+        if self.algorithm=='cyclic' and (not self.symmetry or self.scratch_dir or self.precision=='mixed'):
+            raise ValueError("Cyclic modes require symmetry and in-memory double precision")
         if not 1.e-8<=self.rank_tolerance<=1.e-4:
             raise ValueError("Relative rank tolerance must be between 1e-8 and 1e-4")
         if type(self.leaf_size) is not int or not 128<=self.leaf_size<=4096:
@@ -87,6 +90,7 @@ class Scene:
     materials: dict
     root: Path
     kind: str = 'pec'
+    profile: object = None
 
 
 @dataclass
@@ -101,6 +105,7 @@ class Prepared:
     symmetry: Symmetry
     diagnostics: dict
     alerts: list
+    modes: object = None
 
 
 def _input(mesh, units):
@@ -169,6 +174,7 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
             raise ValueError("A closed skin needs minus=pec and plus=air, with optional impedance")
     sheet = np.array(['sheet' in spec for spec in specs])
     opaque = any('impedance' in spec for spec in specs)
+    profile = None
     if sheet.any():
         if opaque:
             raise ValueError("Joining a sheet to an opaque impedance face is not supported")
@@ -178,10 +184,16 @@ def _model(t, b, names, blocks, materials, root, options, cancel, ghz):
     else:
         kind = 'opaque' if opaque else 'pec'
         mesh = prepare_pec(t, b, weld=options.weld_m, cancel=cancel, join=not opaque)
-        sym = detect(mesh, cancel=cancel) if options.symmetry else Symmetry(np.zeros(3))
+        if (options.symmetry and options.algorithm in ('auto','cyclic') and
+                options.scratch_dir is None and options.precision!='mixed'):
+            from .cyclic import detect_profile
+            profile = detect_profile(mesh,cancel)
+            if profile is not None and options.algorithm=='auto' and profile.count<24:
+                profile = None
+        sym = detect(mesh, cancel=cancel) if options.symmetry and profile is None else Symmetry(np.zeros(3))
     t = mesh.triangles
     area = .5*norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])).sum()
-    return Scene(mesh, sym, float(area), names, specs, materials, Path(root), kind)
+    return Scene(mesh, sym, float(area), names, specs, materials, Path(root), kind, profile)
 
 
 def _memory_budget(options):
@@ -225,7 +237,7 @@ def cost(size, rows, sizes, looks, threads, high):
     return memory, seconds*4/min(threads, 4)
 
 
-def _preflight(scene, ghz, looks, options, cancel, progress):
+def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
     spacing, grading, minimum = options.settings()
@@ -235,7 +247,13 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
     if region:
         used = set(v for pair in regions.sides(scene.boundaries) for v in pair)
         ratio = max(float(np.sqrt(abs(eps*mu))) for name,(eps,mu) in scene.materials.items() if name in used)
+    cyclic = scene.profile is not None
+    if options.algorithm=='cyclic' and not cyclic:
+        raise ValueError("Cyclic modes need a closed conductor or opaque skin with complete, aligned polygon rings")
     h = min(2*np.pi*spacing/(k*ratio), math.sqrt(3.45*scene.area/minimum))
+    if cyclic:
+        # Resolve circumferential current variation on long strips.
+        h *= .74
     if scene.mesh.size*k<1.e-3:
         raise ValueError("The electrical size is too small for stable unscaled surface currents")
     guess = int(3.45*scene.area/h**2)
@@ -245,7 +263,10 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
         progress(f"{ghz:g} GHz, targeting {h:g} m edges. Meshing about {guess:,} currents.")
     sym = scene.symmetry
     kwargs = dict(grading=grading, cancel=cancel, max_faces=max(50000, 600000//sym.order))
-    if region:
+    if cyclic:
+        from .cyclic import ring_mesh
+        m = ring_mesh(scene.profile,h,grading,cancel,local=True)
+    elif region:
         m = regions.mesh_regions(scene, h, fit=options.fit, **kwargs)
     else:
         m = symmetric_mesh(scene.mesh, sym, h, **kwargs)
@@ -261,9 +282,23 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
         operator, a, magnetic, parts = surface_system(m, sym, k, scene.kind, values, options.share,
                                                     options.quality=='fine')
     n = operator.size
-    sizes = [len(q.rows) for q in parts]
-    rows = len(row_plan(parts)[0])
-    mem, seconds = cost(n, rows, sizes, looks, options.threads, options.quality=='fine')
+    modes = None
+    if cyclic:
+        from .cyclic import orbit_map,plan as plan_cyclic
+        indices = None
+        if magnetic is not None:
+            from .assembly import fluxes
+            from .boundary import opaque_maps
+            indices = opaque_maps(fluxes(m)[0], values[m.block])[2]
+        modes = orbit_map(m,scene.profile,indices)
+        rows = len(modes.rows)
+        sizes = [rows]*scene.profile.count
+        mem, seconds = plan_cyclic(m,modes,k,looks,options.threads,options.quality=='fine',mono,
+                                  options.angular_interpolation)
+    else:
+        sizes = [len(q.rows) for q in parts]
+        rows = len(row_plan(parts)[0])
+        mem, seconds = cost(n,rows,sizes,looks,options.threads,options.quality=='fine')
     centers = m.triangles.mean(1)
     dev = float(norm(project(scene.mesh.triangles, centers)[0]-centers).max())
     alerts = []
@@ -304,7 +339,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
         seconds += transfer/450e6
     algorithm = 'disk' if disk else 'dense'
     hierarchy = None
-    if options.algorithm=='hierarchical' or (options.algorithm=='auto' and not disk and
+    if cyclic:
+        algorithm = 'cyclic'
+    elif options.algorithm=='hierarchical' or (options.algorithm=='auto' and not disk and
             mem>_memory_budget(options) and n>4096):
         from .hierarchy import plan as plan_hierarchy
         hierarchy = plan_hierarchy(n,sizes,looks,options.threads,options.precision,options.rank_tolerance,
@@ -312,10 +349,11 @@ def _preflight(scene, ghz, looks, options, cancel, progress):
         mem = hierarchy['estimate']
         algorithm = 'hierarchical'
         seconds = (1.+seconds/(1.+(max(sizes)/12500)**.9)+1.3e-7*sum(v*v for v in sizes))
-    info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows, sectors=sym.order, sizes=sizes,
+    info = dict(ghz=float(ghz), target_m=h, algorithm=algorithm, hierarchy=hierarchy, dof=n, rows=rows,
+                sectors=scene.profile.count if cyclic else sym.order, sizes=sizes,
                 estimated_bytes=mem, estimated_seconds=seconds, estimated_disk_bytes=disk, max_centroid_error_m=dev,
                 mesh_seconds=perf_counter()-start, notes=m.notes, alerts=alerts)
-    return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts)
+    return Prepared(m, k, h, operator, a, magnetic, parts, sym, info, alerts,modes)
 
 
 def _run(p, r, pol, transmitter, options, cancel):
@@ -323,27 +361,38 @@ def _run(p, r, pol, transmitter, options, cancel):
     started = perf_counter()
     mono = transmitter is None
     k = p.k
-    if mono:
-        r, pol, unfold = fold_looks(p.symmetry, k, r, pol)
-    args = dict(share=p.operator.share, magnetic=p.magnetic, threads=options.threads, cancel=cancel)
-    if mono:
-        b, w = waves(p.mesh, p.electric, k, r, pol, **args)
+    evaluated = len(r)
+    if p.modes is not None:
+        from .cyclic import cyclic_fields
+        z,evaluated,active = cyclic_fields(p.mesh,p.electric,p.magnetic,p.operator,p.modes,
+                                            r,pol,transmitter,options.threads,stats,cancel,
+                                            options.angular_interpolation)
+        p.diagnostics.update(active_modes=active,angular=stats.angular)
+        stats.factors = ['double-cyclic']*active
     else:
-        b = waves(p.mesh, p.electric, k, *frame(*transmitter), **args)[0]
-        args['share'] = 0.
-        w = waves(p.mesh, p.electric, k, r, pol, **args)[1]
-    stats.record('excitation', started)
-    from .disk import Files
-    files = Files(options.scratch_dir) if options.scratch_dir is not None else None
-    try:
-        z = solve_blocks(p.operator, p.blocks, b, w, threads=options.threads, mono=mono, cancel=cancel,
-                         stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files,
-                         hierarchy=p.diagnostics['hierarchy'])
-    finally:
-        if files is not None:
-            files.close()
+        if mono:
+            r, pol, unfold = fold_looks(p.symmetry, k, r, pol)
+        args = dict(share=p.operator.share, magnetic=p.magnetic, threads=options.threads, cancel=cancel)
+        if mono:
+            b, w = waves(p.mesh, p.electric, k, r, pol, **args)
+        else:
+            b = waves(p.mesh, p.electric, k, *frame(*transmitter), **args)[0]
+            args['share'] = 0.
+            w = waves(p.mesh, p.electric, k, r, pol, **args)[1]
+        stats.record('excitation', started)
+        from .disk import Files
+        files = Files(options.scratch_dir) if options.scratch_dir is not None else None
+        try:
+            z = solve_blocks(p.operator, p.blocks, b, w, threads=options.threads, mono=mono, cancel=cancel,
+                             stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files,
+                             hierarchy=p.diagnostics['hierarchy'])
+        finally:
+            if files is not None:
+                files.close()
+        if mono:
+            z = unfold(z)
+        evaluated = len(r)
     if mono:
-        z = unfold(z)
         mismatch = float(np.max(abs(z[:, 0, 1]-z[:, 1, 0]))/max(np.max(abs(z)), 1.e-100))
         p.diagnostics['reciprocity_relative_peak'] = mismatch
         if mismatch>.003:
@@ -366,7 +415,7 @@ def _run(p, r, pol, transmitter, options, cancel):
                          pivot_ratio=stats.minimum_pivot, columns=stats.solved_columns,
                          nonzero_columns=stats.incident_columns, incident_error=stats.rhs_error,
                          factors=stats.factors, corrections=stats.corrections, fallbacks=stats.fallbacks,
-                         independent_looks=len(r), seconds=perf_counter()-started)
+                         independent_looks=evaluated, seconds=perf_counter()-started)
     return z[:, [0, 1, 0, 1], [0, 1, 1, 0]]
 
 
@@ -450,7 +499,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         fields = []
         records = []
         for choice in runs:
-            prepared = _preflight(scene, ghz, looks, choice, cancel, progress)
+            prepared = _preflight(scene, ghz, looks, choice, cancel, progress,transmitter is None)
             info = prepared.diagnostics
             records.append(info)
             limit = _memory_budget(opts)
