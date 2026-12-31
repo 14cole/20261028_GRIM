@@ -1213,3 +1213,17 @@ the chosen settings. Strip errors under 6e-15 relative Frobenius.
 Both new binaries matched on rebuilding. python -m unittest
 checks.test_material_kernel passed. Next check the two-current
 spheres, actual Austin targets and geometry challenge controls.
+
+## Matched ring and unstructured tests
+
+Reproduce results/gaps_standard.jsonl and results/GAPS.md with the
+commands in the latter table. These are the original unstructured
+results with gap_refine disabled, plus all 12 ring cases. The ring
+benchmarks used cyclic solution on the full mesh, 96 sectors, 70
+sampled directions including checks. All four channels here compare
+with the collinear sphere multipole solver after a fixed rotation.
+Largest above-floor difference for the ring tests was 0.3102 dB for
+the closest loaded pair. Some timings included simultaneous short tests
+and builds. The separate results/gaps_refined.jsonl run uses the new
+unstructured defaults, including local clearance refinement. Compare
+the finished records when available. Austin and challenge suites follow.
