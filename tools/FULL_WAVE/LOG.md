@@ -1041,3 +1041,15 @@ EPYC 9V74 four threads with one short probe pilot near the end. At
 and worst leakage 0.0946. These are algebra and consistency checks,
 not absolute accuracy. Next compare the symmetric solve with these
 two fields and compare both to a physically finer mesh.
+
+## Symmetric loaded comparison
+
+Windows job 52989166067 passed including frequency reuse. Use
+python -m checks.coated_suite loaded symmetric --ghz 1.5 3 --reference dense --options '{"scratch_dir":"scratch","cache_waves":true}'
+for results/loaded_symmetric.jsonl. On the same EPYC 9V74 Linux with
+four threads the symmetric run at 1.5 GHz took 35.03 s, 250 MiB and
+differed from the dense run by at most 0.0000891 dB above the cutoff
+and 0.000825 dB below. At 3 GHz timing was 138.09 s, 960 MiB and
+differences were 0.000251 and 0.00226 dB. This saves memory more
+reliably than time. Next compare with independent controls and add
+interior constraints to the symmetric solve for closed metal.
