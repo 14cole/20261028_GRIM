@@ -2469,3 +2469,26 @@ frequency and cut tests passed with the new mesh plan. Next
 evaluate reshuffled frequency grids with separate and compound
 angle checks. A shorter common edge must not alter the physical
 frequency of a fit, check or fallback sample.
+
+## Independent checks in angle and frequency
+
+See results/SPECTRUM.md. Added band_mesh for closed PEC. When
+frequency interpolation is requested, default to a common
+discretization at the highest eligible band frequency. Reject
+a changed mesh even at equal current count. Allow angular
+sampling inside a fitted band only with a stricter tail and
+held-out check. Linux tests cover a deliberately failed angular
+test and successful simultaneous angle and frequency interpolation.
+All 15 passed. At 1,080 looks on the displaced asymmetric object,
+the public joint path took 6.31 s and 88.5 MiB against 27.91 s
+and 126.7 MiB direct. Worst weak magnitude change 5.86e−7 dB.
+Only the common-mesh rows measure the reduction itself.
+
+Separate sizing on the same coarse band changed 59 samples
+through the floor by more than 3 dB. Worst 12.10 dB. At the
+coarse sphere resolution both frequency bands fell back to
+direct frequencies because of a geometry warning. The next
+tests use 6,705 currents as a control on the largest asymmetric
+discrepancies and 936 on the spheres, with the analytic sphere
+series evaluated at every actual frequency. The additional
+comparisons are in progress.

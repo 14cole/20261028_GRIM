@@ -101,7 +101,7 @@ def make(az,el,points,k,*,surface=False,monostatic=True):
     return best
 
 
-def sample(plan,evaluate,cancel):
+def sample(plan,evaluate,cancel,*,band_tolerance=None):
     """Evaluate training data, verify requested directions and restore grid order."""
     n,hold = plan.count,plan.hold
     offset = plan.offset
@@ -131,6 +131,11 @@ def sample(plan,evaluate,cancel):
     full = float(error.max()/peak)
     tail = float(abs(coeff[abs(modes)>n//2-3]).sum(axis=0).max()/peak)
     failed = not (full<2.e-6 and rel<.001 and tail<2.e-6 and np.isfinite(values).all())
+    if band_tolerance is not None:
+        # The subsequent frequency fit has a relative denominator floor
+        # of 1e-4 of its peak. Leave margin for barycentric amplification.
+        limit = .05*1.e-4*band_tolerance
+        failed |= not (full<limit and tail<limit)
     values[hold] = ref
     actual = plan.cost
     extra = 0
@@ -173,6 +178,8 @@ def sample(plan,evaluate,cancel):
                 evaluated_looks=actual,direct_nulls=extra,relative_peak=full,relative_floor=rel,
                 relative_tail=tail,fallback=failed)
     if plan.surface:
+        if band_tolerance is not None:
+            info['band_absolute_limit_over_peak'] = limit
         info.update(monostatic=plan.monostatic,common_angles=int(common.sum()),
                     unchecked_nulls=extra,direct_nulls=0)
         if failed:

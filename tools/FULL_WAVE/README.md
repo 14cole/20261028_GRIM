@@ -339,6 +339,7 @@ Choose settings in `options`. CLI switches `--quality`, `--power-check`,
 | `fin_refine` | Refine creases beside thin closed walls. Automatic on standard bare PEC unless you set `spacing`, `grading` or `minimum`. Choose true to request it at other settings, false to disable it. When a rim is found, cap the automatic bulk spacing at 0.16 wavelengths and the rim size at 42% of that bulk spacing. Explicit `spacing` takes priority over the bulk cap. Inspect `fin_refinement`. Free sheets and regular rotational meshes have separate rules. See [the fin measurements](results/FINS.md) and [independent controls](results/RIMS.md). |
 | `compress_rhs`, `angular_interpolation` | Select independent excitations and check angular interpolation. Disable both for all requested columns apart from symmetry. |
 | `frequency_tolerance` | Optional checked frequency interpolation for combined-field closed PEC. Omit for direct frequency solves. Incompatible with `verify`, `strict`, material or sheet models. |
+| `band_mesh` | Size every eligible band at its highest frequency. Automatic with `frequency_tolerance`. Set true to compare direct frequencies on the same mesh or false to size each frequency separately. Closed PEC only. |
 | `interior_points` | Off-surface consistency checks on closed boundaries. Zero disables them. No finite set can detect every spurious mode. |
 | `power_check` | Optional. Use `lossless` to check energy conservation or `passive` to test for apparent gain with any input polarization. Requires solved currents at each frequency. |
 | `chief_points` | Add interior electric field equations on a closed PEC or impedance skin. Defaults to zero. See the reciprocal surface option below. |
@@ -584,13 +585,22 @@ For a closed conducting body, try `"frequency_tolerance": 0.001` in
 `options` for a dense, narrow sweep. The solver removes the phase
 associated with the bounding-box center. It checks directly solved
 frequencies left out of the fit and compares two interpolation orders.
-A band with changing current count, a warning at a solved frequency
+A band with a mesh change, a warning at a solved frequency
 or a failed check uses direct solutions throughout. Inspect
 `frequency_check` and `algorithm` for each frequency. Indices refer to
 the original frequency array and start at zero. An interpolated sample
 has no independent mesh, current or residual. Narrow resonances can
 remain undetected. Leave the option unset for an accuracy study or
 when checking a suspected resonance. The plan budgets every frequency.
+
+By default this option uses the shortest wavelength in the band to
+choose all mesh sizes, even after a fallback. The plan records the
+sizing frequency as `mesh_ghz`. The physical frequency is always
+`ghz`. To isolate the effect of interpolation, use the **same full
+frequency list**, omit `frequency_tolerance`, set `band_mesh` true
+and disable `angular_interpolation`. Compare the two archives with
+`fullwave.review`. Repeat with a finer mesh before trusting weak
+returns. See [the frequency sweep trials](results/SPECTRUM.md).
 
 ### Many surface directions
 
@@ -602,8 +612,10 @@ estimated number of independent directions in `angular_plan`. The run
 checks requested directions held out of the fit on each cut. Inspect
 `angular` for the errors. An unresolved minimum or a failed test triggers
 a fresh direct solve subject to a new resource check. Allow for this
-extra work. Verification, CHIEF, frequency interpolation and pure PEC
-electric-field runs skip this optimization. Rotational modes have a
+extra work. Verification, CHIEF and pure PEC electric-field runs
+skip this optimization. With frequency interpolation, an eligible
+band on a shared mesh can also use angular sampling. It must pass
+additional angular checks before the frequency fit. Rotational modes have a
 separate spherical sampling scheme. Use `"angular_interpolation": false`
 to suppress both. See [the per-channel controls](results/ANGLES.md).
 

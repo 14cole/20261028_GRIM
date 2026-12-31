@@ -1327,11 +1327,33 @@ frequency. The high-order prediction must match direct checks within
 the user tolerance and the independent order within twice the tolerance.
 Use a denominator floor of 1e−4 times the largest sampled magnitude.
 Reject badly conditioned node sets. Keep all directly solved values.
-Do a full direct sweep within a band if the current count changes at
-the checks, a direct solve warns or a test fails. Unseen sharp resonances
+Do a full direct frequency sweep within a band if a checked mesh
+changes, a direct solve warns or a test fails. Unseen sharp resonances
 are still possible. A full sweep with this option omitted is the
 comparison of record. See `checks/test_frequency.py` for analytic phase,
 fallback, ordering and complete bistatic field tests.
+
+Use the highest requested frequency in each eligible band for the
+mesh size, rim search and circular resolution. All Green functions,
+material-independent boundary equations, angle and residual checks
+still use the requested frequency. Reuse the resulting PEC mesh
+across the band. Do this even on direct fallback so that the mesh
+does not jump with the angular or frequency check outcome. Set
+`band_mesh` explicitly to use the same convention in a direct
+reference sweep. The order of angles and frequencies in the file
+is unchanged. Different meshes with an equal number of unknowns are
+no longer accepted for interpolation based on that equality alone.
+
+In the general surface solver, allow angular interpolation inside
+an eligible band while retaining the off-grid and isolated-null
+checks. Require both the largest held-out error and the angular
+Fourier tail divided by the sampled peak to stay below a further
+limit of `0.05 × 10⁻⁴ × frequency_tolerance`. This leaves room for
+amplification by the barycentric weights at the denominator floor.
+Retry an unsuccessful angular test with a new direct angular solve.
+The frequency tests still run on the whole requested output grid.
+This numerical safeguard is heuristic. See [all direct and reduced
+sweeps](results/SPECTRUM.md) for fitting, checking and failure cases.
 
 ### Timing the factorization
 

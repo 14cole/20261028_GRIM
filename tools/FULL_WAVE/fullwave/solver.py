@@ -44,6 +44,7 @@ class Options:
     align: bool = True
     angular_interpolation: bool = True
     frequency_tolerance: float | None = None
+    band_mesh: bool | None = None
     share: float = .03
     compress_rhs: bool | None = None
     precision: str = 'auto'
@@ -104,6 +105,8 @@ class Options:
                 raise ValueError("Choose a relative frequency tolerance from 1e-7 to 0.02")
             if self.strict or self.verify or self.share==0. or self.volume_cells is not None:
                 raise ValueError("Frequency interpolation needs combined-field PEC without verify or strict")
+        if self.band_mesh is not None and type(self.band_mesh) is not bool:
+            raise ValueError("band_mesh must be true, false or null")
         if not 1.e-8<=self.rank_tolerance<=1.e-4:
             raise ValueError("Relative rank tolerance must be between 1e-8 and 1e-4")
         if type(self.leaf_size) is not int or not 128<=self.leaf_size<=4096:
@@ -336,9 +339,12 @@ def _exterior_sign(scene,mesh):
 
 
 def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache=None,angular_grid=None,
-               requested=None,rim_scan=None):
+               requested=None,rim_scan=None,mesh_ghz=None):
     start = perf_counter()
     k = 2*np.pi*1.e9*ghz/C0
+    mesh_k = k if mesh_ghz is None else 2*np.pi*1.e9*mesh_ghz/C0
+    if mesh_ghz is not None and (mesh_ghz<ghz or scene.kind!='pec'):
+        raise ValueError("Shared band meshes need closed PEC and the shortest wavelength in the band")
     spacing, grading, minimum = options.settings()
     varying = spatial(scene.boundaries)
     layered_wall = scene.kind=='region' and any('impedance' in s for s in scene.boundaries)
@@ -372,20 +378,20 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     cyclic = scene.profile is not None
     if (options.algorithm=='cyclic' or options.smooth_rings) and not cyclic:
         raise ValueError("Cyclic modes need complete, aligned polygon rings with uniform labels on every strip")
-    h = min(2*np.pi*spacing/(k*ratio), math.sqrt(3.45*scene.area/minimum))
+    h = min(2*np.pi*spacing/(mesh_k*ratio), math.sqrt(3.45*scene.area/minimum))
     rings = None
     rims = fin = None
     if cyclic:
         # Resolve circumferential current variation on long strips.
         from .cyclic import circular_resolution
         h *= .74
-        profile,rings = circular_resolution(scene.profile,h,k*ratio,options.smooth_rings,options.quality)
+        profile,rings = circular_resolution(scene.profile,h,mesh_k*ratio,options.smooth_rings,options.quality)
         scene = replace(scene,profile=profile)
     elif options.fin_refine or (
             options.fin_refine is None and scene.kind=='pec' and options.quality=='standard' and
             options.minimum is None and options.spacing is None and options.grading is None):
         from .proximity import thin_rims
-        bulk = h if options.spacing is not None else min(h,2*np.pi*.16/(k*ratio))
+        bulk = h if options.spacing is not None else min(h,2*np.pi*.16/(mesh_k*ratio))
         # On verification the crease set must not get smaller just because
         # a thinner layer than the body has become resolvable in the bulk.
         rim_scan = max(bulk,rim_scan or 0.)
@@ -495,7 +501,7 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 # Replan without any symmetry on the usual unstructured mesh.
                 full = replace(scene,profile=None,symmetry=Symmetry(np.zeros(3)))
                 retry = _preflight(full,ghz,requested if requested is not None else looks,
-                                   options,cancel,progress,mono,mesh_cache,angular_grid,requested,rim_scan)
+                                   options,cancel,progress,mono,mesh_cache,angular_grid,requested,rim_scan,mesh_ghz)
                 retry.diagnostics['notes'].append(f"{exc}. Replanned without cyclic symmetry")
                 return retry
             cyclic = False
@@ -678,6 +684,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
                 mesh_seconds=perf_counter()-start, mesh_reused=reused, notes=m.notes, alerts=alerts)
     if timing_scale!=1.:
         info['in_core_time_scale'] = timing_scale
+    if mesh_ghz is not None:
+        info['mesh_ghz'] = float(mesh_ghz)
     if power_plan is not None:
         info['power_plan'] = power_plan
     if laws is not None:
@@ -827,16 +835,17 @@ def _run(p, r, pol, transmitter, options, cancel, progress=None):
     return z[:, [0, 1, 0, 1], [0, 1, 1, 0]]
 
 
-def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progress,cancel,rim_scan=None):
+def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progress,cancel,rim_scan=None,
+              mesh_ghz=None,joint=False):
     """Budget each surface attempt before allocating matrix storage."""
     grid = None
-    if (choice.angular_interpolation and not (choice.chief_points or choice.verify or
-            choice.strict or choice.frequency_tolerance is not None) and
+    if (choice.angular_interpolation and not (choice.chief_points or choice.verify or choice.strict) and
+            (choice.frequency_tolerance is None or joint) and
             not (scene.kind=='pec' and choice.share==0.)):
         grid = az,el,local
     failed = None
     while True:
-        p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid,len(r),rim_scan)
+        p = _preflight(scene,ghz,looks,choice,cancel,progress,tx is None,cache,grid,len(r),rim_scan,mesh_ghz)
         info = p.diagnostics
         info['budget_bytes'] = limit
         mem, seconds = info['estimated_bytes'], info['estimated_seconds']
@@ -874,7 +883,7 @@ def _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx,limit,plan,progr
                 d,e = local.apply(d,e)
             return _run(p,d,e,tx,choice,cancel,progress)
         started = perf_counter()
-        value,info['angular'] = sample(p.cut,evaluate,cancel)
+        value,info['angular'] = sample(p.cut,evaluate,cancel,band_tolerance=choice.frequency_tolerance)
         elapsed = perf_counter()-started
         info['times']['interpolation'] = max(0.,elapsed-info['seconds'])
         info['seconds'] = elapsed
@@ -927,10 +936,10 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     if math.prod(shape)*sample_bytes>_memory_budget(opts)//3:
         raise ValueError("The output grid alone exceeds the memory budget. Split the sweep")
     t, labels, names = _input(mesh, units)
-    if opts.frequency_tolerance is not None and (materials or
+    if (opts.frequency_tolerance is not None or opts.band_mesh) and (volume or materials or
             (blocks is not None and (not isinstance(blocks,dict) or
              any(b!={'minus':'pec','plus':'air'} for b in blocks.values())))):
-        raise ValueError("Frequency interpolation is limited to closed PEC without loading")
+        raise ValueError("Frequency interpolation and band meshes are limited to closed PEC without loading")
     if volume:
         if opts.smooth_rings:
             raise ValueError("smooth_rings is available only for the surface solver")
@@ -953,6 +962,10 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     data = None if plan else np.empty(shape, complex)
     diagnostics = [] if plan else [None]*len(freq)
     order = range(len(freq))
+    sizing = eligible = None
+    if opts.band_mesh or (opts.band_mesh is None and opts.frequency_tolerance is not None):
+        from .frequency import mesh_plan
+        sizing,eligible = mesh_plan(freq,world,cancel)
     if not plan and opts.frequency_tolerance is not None:
         from .frequency import schedule
         order = schedule(freq,data,diagnostics,world,r,tx_frame,opts.frequency_tolerance,cancel,progress)
@@ -1000,7 +1013,9 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
                 finer = choice.spacing if opts.spacing is not None else min(.16*.77,choice.spacing)
                 choice = replace(choice,fin_refine=True,spacing=finer)
             value,info,k = _one_grid(scene,ghz,looks,choice,cache,az,el,local,r,pol,tx_frame,
-                                     _memory_budget(opts),plan,progress,cancel,rim_scan)
+                                     _memory_budget(opts),plan,progress,cancel,rim_scan,
+                                     None if sizing is None else sizing[i],
+                                     joint=eligible is not None and eligible[i])
             records.append(info)
             if not plan:
                 if local is not None:

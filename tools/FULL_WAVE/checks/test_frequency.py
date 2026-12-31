@@ -6,7 +6,7 @@ import numpy as np
 
 from fullwave import solve
 from fullwave.files import frame
-from fullwave.frequency import schedule,nodes
+from fullwave.frequency import schedule,nodes,mesh_plan
 from fullwave.materials import C0
 from orchestration.checks.full_wave.bodies import box
 
@@ -40,14 +40,15 @@ class Frequency(unittest.TestCase):
         f = np.linspace(.71,.88,64)
         r = frame([0.],[0.])[0]
         geometry = box([-.05]*3,[.05]*3)
-        for case in ['spike','mesh','alert']:
+        for case in ['spike','mesh','same-size change','alert']:
             data = np.full((1,1,len(f),4),np.nan,complex)
             records = [None]*len(f)
             spike = nodes(f)[1][2]
             seen = []
             for j in schedule(f,data,records,geometry,r,None,1.e-4,None,None):
                 data[:,:,j] = 1.+int(j==spike and case=='spike')
-                records[j] = dict(alerts=['suspect'] if j==spike and case=='alert' else [],
+                records[j] = dict(mesh_reused=not (j==spike and case=='same-size change'),
+                                  alerts=['suspect'] if j==spike and case=='alert' else [],
                                   dof=301 if j==spike and case=='mesh' else 300)
                 seen.append(j)
             self.assertEqual(sorted(seen),list(range(len(f))))
@@ -89,6 +90,51 @@ class Frequency(unittest.TestCase):
             self.assertNotEqual(b['target_m'],b['coarser']['target_m'])
         plan = solve(frequencies=[.3,5.],plan=True,**kwargs)
         self.assertFalse(any(p['mesh_reused'] for p in plan))
+
+    def test_band_mesh(self):
+        t = box([0.,0.,0.],[.13,.036,.042])
+        a = np.linspace(1.03,1.15,32)
+        b = np.linspace(3.1,3.22,36)
+        order = np.random.default_rng(826).permutation(len(a)+len(b)+1)
+        f = np.r_[a,b,6.][order]
+        target = np.r_[np.full_like(a,a[-1]),np.full_like(b,b[-1]),6.]
+        sized,eligible = mesh_plan(f,t)
+        np.testing.assert_array_equal(sized,target[order])
+        np.testing.assert_array_equal(eligible,f!=6.)
+        args = dict(mesh=t,frequencies=a[::-1],azimuths=[18.,37.],elevations=[8.],
+                    progress=None,transmitter=(12.,-18.))
+        opts = dict(threads=1,quality='survey',minimum=20,interior_points=0)
+        z = solve(**args,options=dict(opts,frequency_tolerance=.002))
+        direct = solve(**args,options=dict(opts,band_mesh=True))
+        self.assertTrue(all(d['mesh_ghz']==a[-1] for d in direct.diagnostics))
+        self.assertEqual(sum(d['mesh_reused'] for d in direct.diagnostics),len(a)-1)
+        self.assertTrue(any(d['algorithm']=='interpolated' for d in z.diagnostics))
+        np.testing.assert_allclose(z.field,direct.field,rtol=.002,atol=1.e-9)
+        local = solve(**args,options=dict(opts,band_mesh=False),plan=True)
+        self.assertGreater(local[-1]['target_m'],direct.diagnostics[-1]['target_m'])
+        limits = solve(**args,options=dict(opts,frequency_tolerance=.002),plan=True)
+        self.assertEqual({d['target_m'] for d in limits},{local[0]['target_m']})
+        for mode in [1,'false']:
+            with self.assertRaisesRegex(ValueError,'band_mesh'):
+                solve(**args,options=dict(opts,band_mesh=mode))
+        with self.assertRaisesRegex(ValueError,'closed PEC'):
+            solve(**args,options=dict(opts,band_mesh=True),blocks={'*':dict(sheet=8.)})
+
+    def test_checked_angles_inside_a_band(self):
+        t = box([-.019,-.025,-.021],[.019,.025,.021])+[.63,-.07,.12]
+        args = dict(mesh=t,frequencies=np.linspace(.57,.64,31),
+                    azimuths=np.arange(0.,360.,2.),elevations=[13.],progress=None,
+                    transmitter=(39.,-18.))
+        opts = dict(threads=1,minimum=28,symmetry=False,interior_points=0)
+        trial = solve(**args,options=dict(opts,frequency_tolerance=.0005))
+        records = [d for d in trial.diagnostics if d['algorithm']!='interpolated']
+        self.assertLess(len(records),31)
+        for row in records:
+            self.assertTrue(row['frequency_check']['accepted'])
+            self.assertFalse(row['angular']['fallback'])
+            self.assertLess(row['angular']['relative_peak'],row['angular']['band_absolute_limit_over_peak'])
+        control = solve(**args,options=dict(opts,angular_interpolation=False,band_mesh=True))
+        np.testing.assert_allclose(trial.field,control.field,rtol=1.e-6,atol=1.e-12)
 
     def test_table_can_remove_a_boundary(self):
         from tempfile import TemporaryDirectory

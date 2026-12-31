@@ -80,12 +80,11 @@ def checked(data,band,f,dist,layout,tolerance,cancel):
                 accepted=error<=tolerance and change<=2*tolerance)
 
 
-def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress):
-    """Yield the indices to solve directly and fill the rest on success."""
+def bands(f,geometry,cancel=None):
+    """Partition in sorted frequency order, preserving original array indices."""
     lo,hi = geometry.min((0,1)),geometry.max((0,1))
     center = .5*(lo+hi)
     radius = norm(geometry-center).max()
-    dist = (r+(r if tx is None else tx[0]))@center
     span = 2.4*C0/(2.e9*np.pi*max(radius,1.e-16))
     order = np.argsort(f)
     sorted_f = f[order]
@@ -95,7 +94,26 @@ def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress):
         end = min(len(f),start+512,int(np.searchsorted(sorted_f,sorted_f[start]+span,side='right')))
         band = order[start:end]
         start = end
-        layout = nodes(f[band])
+        yield band,nodes(f[band])
+
+
+def mesh_plan(f,geometry,cancel=None):
+    """Size a candidate band at its shortest free-space wavelength."""
+    target = f.copy()
+    eligible = np.zeros(len(f),bool)
+    for band,layout in bands(f,geometry,cancel):
+        if layout is not None:
+            target[band] = f[band[-1]]
+            eligible[band] = True
+    return target,eligible
+
+
+def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress):
+    """Yield the indices to solve directly and fill the rest on success."""
+    lo,hi = geometry.min((0,1)),geometry.max((0,1))
+    center = .5*(lo+hi)
+    dist = (r+(r if tx is None else tx[0]))@center
+    for band,layout in bands(f,geometry,cancel):
         if layout is None:
             yield from band
             continue
@@ -106,8 +124,9 @@ def schedule(f,data,records,geometry,r,tx,tolerance,cancel,progress):
                        accepted=False)
         if any(records[i]['alerts'] for i in known):
             details['reason'] = "A directly solved frequency raised a diagnostic"
-        elif len({records[i]['dof'] for i in known})!=1:
-            details['reason'] = "The mesh size changes within the band"
+        elif (len({records[i]['dof'] for i in known})!=1 or
+              any(not records[i].get('mesh_reused',True) for i in known[1:])):
+            details['reason'] = "The solver mesh changes within the band"
         else:
             result = checked(data,band,f,dist,layout,tolerance,cancel)
             if result is not None:

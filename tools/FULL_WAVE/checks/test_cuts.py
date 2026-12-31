@@ -62,6 +62,19 @@ class Cuts(unittest.TestCase):
         self.assertIsNone(values)
         self.assertGreater(record['unchecked_nulls'],0)
 
+    def test_band_guard(self):
+        plan = make(np.arange(360.),[24.],np.array([[-.05]*3,[.05]*3]),11.,surface=True)
+        def evaluate(d,e):
+            f = np.ones((len(d),4),complex)
+            f[-1,0] += 1.e-7
+            return f
+        vals,record = sample(plan,evaluate,None)
+        self.assertFalse(record['fallback'])
+        vals,record = sample(plan,evaluate,None,band_tolerance=.001)
+        self.assertTrue(record['fallback'])
+        self.assertIsNone(vals)
+        self.assertGreater(record['relative_peak'],record['band_absolute_limit_over_peak'])
+
     def test_axes(self):
         origin = np.array([3.,-103.,2.])
         p = origin+np.array([[-.05,-.12,-.13],[.05,.12,.13]])

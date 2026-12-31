@@ -48,6 +48,7 @@ For the preselection mesh defaults in older reports, use `fin_refine=false` or t
 * [Multipole iteration on complete current systems](FMM.md) — Full matrix-vector products, iteration, storage and far-field errors.
 * [Complementary low-rank transfer chains](BUTTERFLY.md) — Transfer costs, ranks and physical matrix tests.
 * [Interpolation on arbitrary surfaces](ANGLES.md) — Held-out illumination checks and comparison with direct fields.
+* [Many frequencies and directions in one call](SPECTRUM.md) — Complex angular and frequency sweeps with and without a common mesh.
 * [Dense and axial factor crossover](CROSSOVER.md) — Isolated dense and axial timings on the same current bases.
 * [Surface time estimate calibration](FORECAST.md) — Preflight estimates compared with measured runtimes.
 * [How long a metal sweep takes after meshing](ESTIMATES.md) — Time estimates for elongated in-memory conductor sweeps.
