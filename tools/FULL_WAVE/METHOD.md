@@ -225,6 +225,30 @@ weakest ratios exceed 140 dB and include equatorial cross-polar zeros.
 At these sizes and sweep lengths the connected result favors direct
 factors. The benchmark does not predict a multilevel crossover.
 
+### Full butterfly transfers
+
+The [nested experiment](results/BUTTERFLY.md) uses exact block SVDs
+as a rank study. Begin with the entire target and the finest source
+intervals. Save the retained right singular vectors as transfers. Pass
+the left vectors times their singular values to the next level. Bisect
+the targets, concatenate pairs of sibling source blocks on each half
+and repeat up to the coarsest source level. If the right space is full,
+use identity instead. The squared discarded singular values add over
+all levels because successive approximations live in the retained
+right spaces. Divide the relative Frobenius budget by the square root
+of the number of levels to bound the combined error.
+
+For the 2 GHz rocket sector, the smallest fraction including near blocks
+was 64.97%, against 65.11% with separate SVDs. Both passed a 0.001 dB
+sector threshold, including weak reactions. The economics change with
+geometry. For the separated strips 256 wavelengths long, depth 5 used
+4.55% of the matrix against 32.13% for SVD. Applying to 32 columns took
+0.00401 s versus 0.02115 s at relative product errors of 5.81e−6 and
+1.07e−5, respectively, with 156.2 and 444.2 MiB peak on a single EPYC
+9V74 thread. A wide aperture with many separated, electrically large
+interactions deserves further study. Retain direct hierarchical
+factors for the connected sweeps.
+
 ## Production near-pair control
 
 Use analytic source moments for neighbors. For the source derivative

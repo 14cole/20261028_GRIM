@@ -1678,3 +1678,16 @@ dense LU. Retain these as test implementations. All three
 checks.test_planes tests passed. A 10 GHz impedance sweep is
 running with a hard file cap. Next compare nested butterfly
 factors on a physical symmetry block.
+
+## Complete butterfly chain
+
+python -m checks.butterfly_report --measure reproduces the six
+connected trials and seven strip trials. Results include the
+cost of every transfer, using exact SVDs to avoid inference
+from one partition. See results/BUTTERFLY.md and METHOD.md.
+On the connected symmetry sector there was almost no storage
+gain over ordinary SVD. On electrically long separated strips,
+the nested method reduced both storage and application time.
+Two checks.test_butterfly tests passed on one thread, including
+verification of the summed discarded norm. Next measure real
+layer shape fidelity and publish the smaller loaded checks.
