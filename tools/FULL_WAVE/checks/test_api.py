@@ -53,3 +53,24 @@ class API(unittest.TestCase):
             solve(**kw, options=dict(minimum=140, memory_gb=.05))
         with self.assertRaises(InterruptedError):
             solve(**kw, cancel=lambda: True)
+
+    def test_full_change_archive(self):
+        from fullwave.solver import _compare
+        from fullwave.files import Result
+        f = np.array([[1.,.01,.001,0.],[.03,.005,1.e-8,1.e-7]],complex)
+        other = f*np.array([1.,.5,2.,.1])
+        d = dict(alerts=[])
+        change = _compare(f,other,d)
+        self.assertEqual(d['check_over_1db_count'],1)
+        self.assertEqual(d['check_over_3db_count'],1)
+        self.assertEqual(d['check_weak_over_3db_count'],4)
+        self.assertTrue(any('weak' in note for note in d['alerts']))
+        self.assertAlmostEqual(change[0,1],20*np.log10(2))
+        self.assertEqual(change[0,3],0.)
+        result = Result(np.array([0.,1.]),np.array([0.]),np.array([.85]),
+                        f[:,None,None], [d],change_db=change[:,None,None])
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)/'change.grim'
+            result.save(out)
+            with np.load(out,allow_pickle=False) as data:
+                np.testing.assert_array_equal(data['full_wave_change_db'],result.change_db)

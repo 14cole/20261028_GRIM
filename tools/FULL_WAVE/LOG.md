@@ -434,3 +434,15 @@ checks.probe_sweep --minimum 550. Four native threads with one BLAS
 thread on Linux EPYC 9V74, shared CPU with the 3 GHz mesh study.
 Next assess the indicator in finer frequency sweeps and quantify weak
 look discrepancies under refinement, then optimize the kernel over size.
+
+## Weak samples and output cancellation
+
+Run python -m unittest checks.test_files checks.test_api checks.test_volume.
+RcsGrid.load accepted the extended archive. The signed fine-minus-coarse
+dB change is retained for every sample as full_wave_change_db when
+multiple meshes are evaluated. Compare before volume extrapolation.
+Store all counts and up to 128 sample indices per threshold in JSON.
+Warn about differences over 1 dB through 40 dB down and over 3 dB from
+there to 80 dB down. Further null discrepancies are still in the file.
+Use NumPy array streams in a ZIP with interrupt checks during long writes.
+Next use physical invariants and held-out targets to test the solver.

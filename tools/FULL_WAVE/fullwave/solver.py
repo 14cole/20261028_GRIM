@@ -456,24 +456,44 @@ def _run(p, r, pol, transmitter, options, cancel):
 
 
 def _compare(f, other, info):
+    """Signed fine-minus-coarse magnitude change, including every weak return."""
     peak = float(np.max(abs(f)))
     if not peak:
         if np.any(other):
             info['alerts'].append("Only one discretization predicts a null")
-        return
-    ref = np.maximum(abs(f), 1.e-15*peak)
-    diff = abs(20*np.log10(np.maximum(abs(other), 1.e-15*peak)/ref))
-    mask = (ref>=.01*peak) | (abs(other)>=.01*peak)
+            peak = float(np.max(abs(other)))
+        else:
+            peak = 1.
+    fine = np.maximum(abs(f),1.e-15*peak)
+    coarse = np.maximum(abs(other),1.e-15*peak)
+    change = 20*np.log10(fine/coarse)
+    diff = abs(change)
+    stronger = np.maximum(fine,coarse)
+    mask = stronger>=.01*peak
     uncertain = mask & (diff>1.)
+    weak = ~mask & (diff>3.)
+    visible = weak & (stronger>=1.e-4*peak)
+    def examples(flag):
+        # Full changes live in the archive. Avoid a large JSON copy.
+        indices = np.flatnonzero(flag)[:128]
+        return np.array(np.unravel_index(indices,f.shape)).T.tolist()
     info.update(check_max_db=float(diff[mask].max(initial=0.)),
                 check_complex_peak=float(abs(f-other).max()/peak),
                 check_weak_max_db=float(diff[~mask].max(initial=0.)),
-                check_over_1db=np.argwhere(uncertain).tolist(),
-                check_over_3db=np.argwhere(mask & (diff>3.)).tolist())
+                check_over_1db_count=int(uncertain.sum()),
+                check_over_3db_count=int(np.count_nonzero(mask & (diff>3.))),
+                check_weak_over_3db_count=int(weak.sum()),
+                check_over_1db=examples(uncertain),
+                check_over_3db=examples(mask & (diff>3.)),
+                check_weak_over_3db=examples(weak))
     if uncertain.any():
         info['alerts'].append(f"{int(uncertain.sum())} samples differ by over 1 dB under refinement")
+    if visible.any():
+        info['alerts'].append(f"{int(visible.sum())} weak samples between 40 and 80 dB below peak "
+                              "differ by over 3 dB under refinement")
     if info['check_complex_peak']>.05:
         info['alerts'].append("Complex field changed by more than 5% of peak under refinement")
+    return change
 
 
 def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=None,
@@ -503,7 +523,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         transmitter = tuple(map(float, tx))
     check(cancel)
     shape = (len(az), len(el), len(freq), 4)
-    if math.prod(shape)*16>_memory_budget(opts)//3:
+    if math.prod(shape)*20>_memory_budget(opts)//3:
         raise ValueError("The output grid alone exceeds the memory budget. Split the sweep")
     t, labels, names = _input(mesh, units)
     from .volume import solve_volume, variable
@@ -515,6 +535,7 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
     scene = None
     r, pol = frame(np.repeat(az, len(el)), np.tile(el, len(az)))
     data = None if plan else np.empty(shape, complex)
+    changes = np.zeros(shape,np.float32) if not plan and (opts.verify or opts.strict) else None
     diagnostics = []
     for i, ghz in enumerate(freq):
         check(cancel)
@@ -560,7 +581,8 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         info = records[-1]
         if len(fields)==2:
             info['coarser'] = records[0]
-            _compare(fields[-1], fields[0], info)
+            delta = _compare(fields[-1],fields[0],info)
+            changes[:,:,i] = delta.reshape(len(az),len(el),4)
         else:
             info['notes'].append("Single discretization. Accuracy against truth is unverified")
         if opts.strict and info['alerts']:
@@ -571,4 +593,4 @@ def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=No
         diagnostics.append(info)
         data[:, :, i] = fields[-1].reshape(len(az), len(el), 4)
     check(cancel)
-    return diagnostics if plan else Result(az, el, freq, data, diagnostics, transmitter)
+    return diagnostics if plan else Result(az, el, freq, data, diagnostics, transmitter, changes)

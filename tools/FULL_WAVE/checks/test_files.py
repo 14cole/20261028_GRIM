@@ -72,6 +72,7 @@ class Files(unittest.TestCase):
         out = self.folder/'test.grim'
         f = np.arange(16.).reshape(2, 1, 2, 4)+1j
         r = Result(np.array([0., 1.]), np.array([0.]), np.array([1., 2.]), f, [])
+        r.change_db = np.zeros_like(f.real)
         r.save(out)
         g = RcsGrid.load(str(out))
         self.assertEqual(g._storage_domain, 'raw_field')

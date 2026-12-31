@@ -161,6 +161,7 @@ class Result:
     field: np.ndarray
     diagnostics: list
     transmitter: tuple | None = None
+    change_db: np.ndarray | None = None
 
     @property
     def sigma(self):
@@ -190,6 +191,11 @@ class Result:
                        raw_complex_amplitude_preserved=True,
                        complex_field_domain="coherent_radar_frame_far_field_amplitude",
                        full_wave_mode=mode, full_wave_diagnostics_json=json.dumps(self.diagnostics, allow_nan=False))
+        if self.change_db is not None:
+            if self.change_db.shape!=expected or not np.isfinite(self.change_db).all():
+                raise ValueError("Invalid per-sample refinement change")
+            payload['full_wave_change_db'] = self.change_db
+            payload['full_wave_change_definition'] = 'fine minus coarse dB before extrapolation, signed'
         if self.transmitter is not None:
             payload['transmitter_az_el_deg'] = np.asarray(self.transmitter, float)
         tmp = None
@@ -198,7 +204,20 @@ class Result:
                 raise InterruptedError("Canceled before writing")
             with NamedTemporaryFile(dir=path.parent, delete=False, suffix='.tmp') as stream:
                 tmp = stream.name
-                np.savez(stream, **payload)
+                # NumPy writes non-file streams in bounded blocks. Check
+                # between them as well as between arrays for long sweeps.
+                from zipfile import ZipFile
+                class Interruptible:
+                    def __init__(self,destination):
+                        self.destination = destination
+                    def write(self,buffer):
+                        if cancel and cancel():
+                            raise InterruptedError("Canceled while writing")
+                        return self.destination.write(buffer)
+                with ZipFile(stream,'w',allowZip64=True) as archive:
+                    for key,value in payload.items():
+                        with archive.open(key+'.npy','w',force_zip64=True) as target:
+                            np.lib.format.write_array(Interruptible(target),np.asarray(value),allow_pickle=False)
                 stream.flush()
                 os.fsync(stream.fileno())
             if cancel and cancel():
