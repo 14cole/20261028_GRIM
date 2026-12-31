@@ -1115,6 +1115,22 @@ the level by up to 1 dB if the gap is a tenth of a wavelength deep in its materi
 `eps_r = 3` a tenth is 0.14 in at 5 GHz and 0.23 in at 3 GHz. Near a quarter of a wavelength the full gap resonates, and
 the empty one is more than 20 dB off.
 
+**Curved skin.** The file also holds the impedance of the endless skin, over that of free space, for VV and HH at ten
+elevations (`flat_skin_json`). With it Assembly turns a copy's response into the one on a skin that bends
+(`assembly/curved_skin.py`). The fastener answers the field at its place, on the way in and out, so the response is
+multiplied by `(E_bent / E_flat)^2`. `E_flat` follows from the impedance, and `E_bent` is V. A. Fock's field for a convex
+surface of radius `R` with that impedance. It depends on `(k R / 2)^(1/3)` times the sine of the look's elevation above the
+skin, and from 2.5 on it is that of a flat skin. Where a flat skin all but shorts the fastener out, as metal does with HH
+below about 10 degrees, its own pattern is taken from the lowest look that still shows it. From 60 degrees up the
+correction fades out, as a look from straight above comes from no side. For metal and five impedances, the
+field in and out together is within 3.6 dB of exact cylinders from a radius of 0.16 wavelengths on, and within 1.7 dB from
+0.6 wavelengths on. The flat field is up to 9 dB too strong there, or too weak without limit.
+
+`R` is that of the skin on the radar's side: `R = (s^2 - D^2) / (2 D)`, where the skin at the distance `s` lies `D` below
+the tangent plane. `s` is 0.4 times `(2 R^2 / k)^(1/3)`, over which the field settles. In 2-D solves of ten shapes with
+edges, flat ends, fins and flares this put 80 percent (field across the skin) and 96 percent (along it) of the looks
+within 3 dB, against 58 and 82 percent as solved. Nothing is changed where the skin rises toward the radar.
+
 With the finer mesh of the usual check, only the smallest plate is solved again. Its change is added to
 all four differences, and the usual limits apply to the fastener's own response.
 
