@@ -1,0 +1,10 @@
+{
+  "mesh": "box.facet",
+  "units": "m",
+  "blocks": {"*": {"minus": "pec", "plus": "air"}},
+  "frequencies": [0.9, 1.0],
+  "azimuths": {"start": 0, "stop": 359, "count": 360},
+  "elevations": [0, 15],
+  "options": {"quality": "survey"},
+  "output": "box.grim"
+}

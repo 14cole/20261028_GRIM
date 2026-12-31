@@ -131,3 +131,19 @@ and total time from 13.35 to 9.85 s. See results/metal_waves.jsonl and
 the same profile commands. The peak-normalized complex difference was
 2.61e−14 or less across those cases. Raw angular columns were retained
 on the first run. Next resolve mesh bias before measuring speed at scale.
+
+## Closed-metal standalone path
+
+`python -m fullwave examples/box.json --plan`, then without --plan.
+GRIM loaded the resulting complex grid. Python entry point is
+`fullwave.solve`. Default includes the fitted CAD correction. Compare
+results/metal_waves.jsonl with results/fitted.jsonl using the profile script
+with --fit. Reproduce results/refine.jsonl by passing --high, then
+--spacing .135 --minimum 2800 --grading .55, then --spacing .102
+--minimum 5100 --grading .6 (last run omitted for the rocket). Use the
+cases and frequencies listed in those files. CAD chord correction made
+the largest improvement. Changes in near-integration order alone did not
+fix geometric bias. Current large sweep cost is excessive because a dense
+representative row slab is retained and copied. Windows workflow
+52962974251 passed. Next implement open and resistive sheets and
+two-current opaque boundaries, then materials, then revisit resource use.

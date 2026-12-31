@@ -21,6 +21,7 @@ def main():
     p.add_argument('--grading', type=float, default=.75)
     p.add_argument('--minimum', type=int, default=1400)
     p.add_argument('--share', type=float, default=.03)
+    p.add_argument('--fit', action='store_true')
     p.add_argument('--high', action='store_true')
     p.add_argument('--no-symmetry', action='store_true')
     p.add_argument('--threads', type=int, default=4)
@@ -43,6 +44,9 @@ def main():
     h = min(args.spacing*wave, np.sqrt(3.45*area/args.minimum))
     k = 2*np.pi/wave
     m = symmetric_mesh(original, s, h, grading=args.grading)
+    if args.fit:
+        from fullwave.remesh import fit_surface
+        m = fit_surface(m, original, s, h)
     orient(m)
     if len(contacts(m)):
         raise ValueError('Meshing introduced an intersection')
@@ -68,7 +72,7 @@ def main():
     out = unfold(out)
     f = out[:, [0, 1, 0, 1], [0, 1, 1, 0]]
     report('metal', start, name=args.name, ghz=args.ghz, h=h, spacing=args.spacing, grading=args.grading,
-           minimum=args.minimum, share=args.share, high=args.high, dof=n, sectors=s.order,
+           minimum=args.minimum, share=args.share, high=args.high, fit=args.fit, dof=n, sectors=s.order,
            rows=len(base), max_block=peak, comparison=comparison, stages=stats.seconds,
            residual=stats.residual, cross_asymmetry=float(abs(f[:, 2]-f[:, 3]).max()/abs(f).max()),
            **score(f[:, :2], truth))

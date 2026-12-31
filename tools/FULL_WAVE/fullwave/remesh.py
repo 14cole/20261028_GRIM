@@ -284,3 +284,50 @@ def remesh(original, h, *, grading=.8, crease=24., corner=26., rounds=6,
         if rounds<=0:
             break
     return mesh
+
+
+def fit_surface(mesh, original, symmetry, h, cancel=None):
+    """Reduce the mean signed chord error on curved patches.
+
+    Fit a small displacement per vertex to the normal offsets at three
+    interior test points per triangle. Flat adjacent faces pin the normal
+    on their own side of a crease. Average across geometric orbits to
+    prevent CAD roundoff from breaking exact discrete symmetry.
+    """
+    from scipy.spatial import cKDTree
+    p, f = mesh.points, mesh.faces
+    cad = original.triangles
+    op = list(symmetry.transforms())
+    tree = cKDTree(p)
+    remaps = []
+    for transform in op[1:]:
+        dist, image = tree.query((p-symmetry.center)@transform.T+symmetry.center)
+        if dist.max()>mesh.size*1.e-9:
+            raise ValueError("Remeshing lost a symmetry plane")
+        remaps.append((image, transform))
+    initial = p.copy()
+    for _ in range(2):
+        check(cancel)
+        t = p[f]
+        n = normals(t)
+        x = ((np.eye(3)/2+1/6)@t).reshape(-1, 3)
+        matched, _ = project(cad, x, np.repeat(n, 3, axis=0))
+        delta = dot((matched-x).reshape(-1, 3, 3).mean(1), n)
+        weights = norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]))
+        lhs = np.zeros((len(p), 3, 3))
+        rhs = np.zeros_like(p)
+        mat = weights[:, None, None]*(n[:, :, None]*n[:, None, :]+.05*np.eye(3))
+        b = (delta*weights)[:, None]*n
+        for i in range(3):
+            np.add.at(lhs, f[:, i], mat)
+            np.add.at(rhs, f[:, i], b)
+        shift = np.linalg.solve(lhs, rhs[..., None])[..., 0]
+        total = shift.copy()
+        for image, transform in remaps:
+            total += shift[image] @ transform
+        d = p-initial+total/len(op)
+        q = initial + d*np.minimum(1., .045*h/np.maximum(norm(d), 1.e-100))[:, None]
+        if not _valid(p, f, q, .5).all():
+            break
+        p = q
+    return Mesh(p, f, mesh.block, mesh.notes.copy())

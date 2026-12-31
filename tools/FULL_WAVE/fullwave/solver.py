@@ -1,0 +1,322 @@
+"""Standalone sweep planning, preflight checks and field evaluation."""
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+import math
+import os
+from pathlib import Path
+import sys
+from time import perf_counter
+
+import numpy as np
+
+from .assembly import fluxes, Operator, waves
+from .direct import Stats, solve_blocks
+from .files import Result, axis, frame, read_surface_blocks
+from .materials import C0, SCALES
+from .native import project
+from .remesh import fit_surface
+from .symmetry import Symmetry, detect, fold_looks, sectors, symmetric_mesh
+from .topology import Mesh, check, contacts, norm, orient, prepare_pec
+
+
+def _tell(message):
+    print(message, file=sys.stderr, flush=True)
+
+
+@dataclass(frozen=True)
+class Options:
+    quality: str = 'standard'
+    spacing: float | None = None
+    grading: float | None = None
+    minimum: int | None = None
+    threads: int = 4
+    memory_gb: float = 24.
+    symmetry: bool = True
+    share: float = .03
+    fit: bool = True
+    verify: bool = False
+    strict: bool = False
+    weld_m: float | None = None
+
+    def settings(self):
+        profiles = {'survey': (.208, .8, 1000), 'standard': (.175, .65, 2600),
+                    'fine': (.115, .52, 4800)}
+        if self.quality not in profiles:
+            raise ValueError("Quality must be survey, standard or fine")
+        defaults = profiles[self.quality]
+        spacing, grading, minimum = [a if b is None else b for a, b in
+                                     zip(defaults, (self.spacing, self.grading, self.minimum))]
+        if not (.01<=spacing<=.24 and .15<=grading<=1. and 20<=minimum<=300000):
+            raise ValueError("Check spacing in wavelengths, edge grading and minimum mesh size")
+        if not (.05<=self.memory_gb<=1024 and 1<=self.threads<=64 and isinstance(self.threads, int)):
+            raise ValueError("Check numeric memory budget in GB and integer thread count")
+        if not 0<=self.share<=.5:
+            raise ValueError("The magnetic share must be between zero and one half")
+        return spacing, grading, minimum
+
+
+@dataclass
+class Scene:
+    mesh: Mesh
+    symmetry: Symmetry
+    area: float
+    names: tuple
+    boundaries: list
+    materials: dict
+    root: Path
+    kind: str = 'pec'
+
+
+@dataclass
+class Prepared:
+    mesh: Mesh
+    k: float
+    spacing: float
+    operator: Operator
+    electric: object
+    magnetic: object
+    blocks: list
+    symmetry: Symmetry
+    diagnostics: dict
+    alerts: list
+
+
+def _input(mesh, units):
+    if isinstance(mesh, (str, os.PathLike)):
+        t, b, names = read_surface_blocks(mesh)
+    elif isinstance(mesh, tuple) and len(mesh)==3 and np.ndim(mesh[0])==3:
+        t, b, names = mesh
+        t, b, names = np.asarray(t, float), np.asarray(b, int), tuple(names)
+    else:
+        t = np.asarray(mesh, float)
+        if t.ndim!=3:
+            raise ValueError("Pass a surface file or an array of triangles")
+        b, names = np.zeros(len(t), int), ('',)
+    if not len(names) or not len(b) or b.min()<0 or b.max()>=len(names) or len(set(names))!=len(names):
+        raise ValueError("Invalid surface block names or indices")
+    if units not in SCALES:
+        raise ValueError("Mesh units must be m, mm, cm, in or ft")
+    return t*SCALES[units], b, names
+
+
+def _model(t, b, names, blocks, materials, root, options, cancel):
+    if blocks is None:
+        blocks = {'*': {'minus': 'pec', 'plus': 'air'}}
+    if not isinstance(blocks, dict) or set(blocks)-set(names)-{'*'}:
+        raise ValueError(f"Block names do not match the file. Available names are {names}")
+    specs = [blocks.get(name, blocks.get('*')) for name in names]
+    if any(spec is None for spec in specs):
+        raise ValueError("Specify both sides for every block or use a '*' default")
+    if any(spec!={'minus':'pec','plus':'air'} for spec in specs) or materials:
+        raise ValueError("This build supports only closed PEC with air outside")
+    mesh = prepare_pec(t, b, weld=options.weld_m, cancel=cancel)
+    sym = detect(mesh, cancel=cancel) if options.symmetry else Symmetry(np.zeros(3))
+    t = mesh.triangles
+    area = .5*norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])).sum()
+    return Scene(mesh, sym, float(area), names, specs, materials, Path(root))
+
+
+def _memory_budget(options):
+    """Respect both the user budget and any smaller Linux cgroup or host."""
+    limit = int(options.memory_gb*1e9)
+    if sys.platform=='linux':
+        try:
+            raw = Path('/sys/fs/cgroup/memory.max').read_text().strip()
+            if raw.isdigit():
+                limit = min(limit, int(int(raw)*.80))
+            mem = Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0]
+            limit = min(limit, int(mem)*800)
+        except (OSError, IndexError, ValueError):
+            pass
+    if sys.platform=='win32':
+        import ctypes as ct
+        data = (ct.c_ulonglong*8)()
+        data[0] = ct.sizeof(data)
+        if ct.windll.kernel32.GlobalMemoryStatusEx(ct.byref(data)):
+            limit = min(limit, int(data[2]*.8))
+    return limit
+
+
+def cost(size, rows, sizes, looks, threads, high):
+    """Empirical wall estimate. Include array copies in the peak working set."""
+    peak = max(sizes)
+    count = 2*looks
+    base = size*rows
+    workspace = (peak*size+4*peak**2) if len(sizes)>1 else size**2
+    bytes_peak = 16*(base+workspace+count*(3*size+10*peak))
+    memory = int(1.12*bytes_peak+90e6+600*size*threads)
+    seconds = (1.+(4.e-7 if high else 1.8e-7)*base + (.001 if high else .0004)*rows
+               + 1.25e-10*sum(n**3 for n in sizes)
+               + 3.e-10*count*sum(n*n for n in sizes)+1.e-7*count*size)
+    return memory, seconds*4/min(threads, 4)
+
+
+def _preflight(scene, ghz, looks, options, cancel, progress):
+    start = perf_counter()
+    k = 2*np.pi*1.e9*ghz/C0
+    spacing, grading, minimum = options.settings()
+    h = min(2*np.pi*spacing/k, math.sqrt(3.45*scene.area/minimum))
+    if scene.mesh.size*k<1.e-3:
+        raise ValueError("The electrical size is too small for stable unscaled surface currents")
+    guess = int(3.45*scene.area/h**2)
+    if guess>450000:
+        raise ValueError(f"About {guess:,} currents would exceed the surface mesh limit. Check units and frequency")
+    if progress:
+        progress(f"{ghz:g} GHz, targeting {h:g} m edges. Meshing about {guess:,} currents.")
+    sym = scene.symmetry
+    m = symmetric_mesh(scene.mesh, sym, h, grading=grading, cancel=cancel,
+                       max_faces=max(20000, 300000//sym.order))
+    if options.fit:
+        m = fit_surface(m, scene.mesh, sym, h, cancel)
+    orient(m)
+    if len(contacts(m, cancel)):
+        raise ValueError("The remeshed skin intersects itself. Reduce spacing or disable the surface fit")
+    a, edges = fluxes(m)
+    parts = sectors(m, sym, a, edges)
+    operator = Operator(m, a, k, share=options.share, high=options.quality=='fine')
+    n = operator.size
+    sizes = [len(q.rows) for q in parts]
+    rows = len(np.unique(np.concatenate([q.rows for q in parts])))
+    mem, seconds = cost(n, rows, sizes, looks, options.threads, options.quality=='fine')
+    centers = m.triangles.mean(1)
+    dev = float(norm(project(scene.mesh.triangles, centers)[0]-centers).max())
+    alerts = []
+    if dev*k>.08:
+        alerts.append("Sampled geometry error exceeds 0.08 radians. Refine the mesh")
+    if options.share==0:
+        alerts.append("Pure EFIE can excite spurious interior resonances")
+    if k*h<.02:
+        alerts.append("Small electrical edges can degrade current conditioning")
+    info = dict(ghz=float(ghz), target_m=h, dof=n, rows=rows, sectors=sym.order, sizes=sizes,
+                estimated_bytes=mem, estimated_seconds=seconds, max_centroid_error_m=dev,
+                mesh_seconds=perf_counter()-start, notes=m.notes, alerts=alerts)
+    return Prepared(m, k, h, operator, a, None, parts, sym, info, alerts)
+
+
+def _run(p, r, pol, transmitter, options, cancel):
+    stats = Stats()
+    started = perf_counter()
+    mono = transmitter is None
+    k = p.k
+    if mono:
+        r, pol, unfold = fold_looks(p.symmetry, k, r, pol)
+    args = dict(share=p.operator.share, magnetic=p.magnetic, threads=options.threads, cancel=cancel)
+    if mono:
+        b, w = waves(p.mesh, p.electric, k, r, pol, **args)
+    else:
+        b = waves(p.mesh, p.electric, k, *frame(*transmitter), **args)[0]
+        args['share'] = 0.
+        w = waves(p.mesh, p.electric, k, r, pol, **args)[1]
+    stats.record('excitation', started)
+    z = solve_blocks(p.operator, p.blocks, b, w, threads=options.threads, mono=mono, cancel=cancel, stats=stats)
+    if mono:
+        z = unfold(z)
+        mismatch = float(np.max(abs(z[:, 0, 1]-z[:, 1, 0]))/max(np.max(abs(z)), 1.e-100))
+        p.diagnostics['reciprocity_relative_peak'] = mismatch
+        if mismatch>.003:
+            p.alerts.append('Cross-polar reciprocity mismatch exceeds 0.3% of peak')
+    if stats.minimum_pivot<1e-7:
+        p.alerts.append('A very small LU pivot suggests ill-conditioning')
+    p.diagnostics.update(times=stats.seconds, relative_residual=stats.residual,
+                         pivot_ratio=stats.minimum_pivot, columns=stats.solved_columns,
+                         independent_looks=len(r), seconds=perf_counter()-started)
+    return z[:, [0, 1, 0, 1], [0, 1, 1, 0]]
+
+
+def _compare(f, other, info):
+    peak = float(np.max(abs(f)))
+    if not peak:
+        if np.any(other):
+            info['alerts'].append("Only one discretization predicts a null")
+        return
+    ref = np.maximum(abs(f), 1.e-15*peak)
+    diff = abs(20*np.log10(np.maximum(abs(other), 1.e-15*peak)/ref))
+    mask = (ref>=.01*peak) | (abs(other)>=.01*peak)
+    uncertain = mask & (diff>1.)
+    info.update(check_max_db=float(diff[mask].max(initial=0.)),
+                check_complex_peak=float(abs(f-other).max()/peak),
+                check_weak_max_db=float(diff[~mask].max(initial=0.)),
+                check_over_1db=np.argwhere(uncertain).tolist(),
+                check_over_3db=np.argwhere(mask & (diff>3.)).tolist())
+    if uncertain.any():
+        info['alerts'].append(f"{int(uncertain.sum())} samples differ by over 1 dB under refinement")
+    if info['check_complex_peak']>.05:
+        info['alerts'].append("Complex field changed by more than 5% of peak under refinement")
+
+
+def solve(mesh, frequencies, azimuths, elevations=(0.,), *, units='m', blocks=None,
+          materials=None, transmitter=None, options=None, progress=_tell, cancel=None,
+          plan=False, root='.'):
+    """Compute a Cartesian radar grid. Frequencies in GHz and angles in degrees.
+
+    Input is a path, a (N,3,3) triangle array, or (triangles, labels, names).
+    For bistatic runs give the fixed (azimuth, elevation) transmitter in degrees.
+    A true cancellation callback raises InterruptedError. plan=True returns
+    diagnostics without allocating a dense system.
+    """
+    opts = Options(**options) if isinstance(options, dict) else (options or Options())
+    opts.settings()
+    freq, az, el = [axis(v, name) for v, name in zip((frequencies, azimuths, elevations),
+                                                     ('frequencies', 'azimuths', 'elevations'))]
+    if np.any(freq<=0) or np.any(abs(el)>90):
+        raise ValueError("Use positive frequencies and elevations between -90 and 90 degrees")
+    if any(len(np.unique(x))!=len(x) for x in (freq, az, el)):
+        raise ValueError("Grid axes may not contain duplicates")
+    if transmitter is not None:
+        tx = axis(transmitter, 'transmitter')
+        if len(tx)!=2 or abs(tx[1])>90:
+            raise ValueError("Specify one transmitter azimuth and elevation in degrees")
+        transmitter = tuple(map(float, tx))
+    check(cancel)
+    shape = (len(az), len(el), len(freq), 4)
+    if math.prod(shape)*16>_memory_budget(opts)//3:
+        raise ValueError("The output grid alone exceeds the memory budget. Split the sweep")
+    t, labels, names = _input(mesh, units)
+    scene = _model(t, labels, names, blocks, materials or {}, root, opts, cancel)
+    r, pol = frame(np.repeat(az, len(el)), np.tile(el, len(az)))
+    looks = len(r) if transmitter is not None else len(fold_looks(scene.symmetry, 0., r, pol)[0])
+    data = None if plan else np.empty(shape, complex)
+    diagnostics = []
+    for i, ghz in enumerate(freq):
+        check(cancel)
+        runs = [opts]
+        if opts.verify or opts.strict:
+            spacing, grade, minimum = opts.settings()
+            runs.append(replace(opts, spacing=max(.01, spacing*.77), minimum=min(300000, int(minimum*1.6)),
+                                grading=max(.15, grade*.9), quality='fine'))
+        fields = []
+        records = []
+        for choice in runs:
+            prepared = _preflight(scene, ghz, looks, choice, cancel, progress)
+            info = prepared.diagnostics
+            records.append(info)
+            limit = _memory_budget(opts)
+            info['budget_bytes'] = limit
+            mem, seconds = info['estimated_bytes'], info['estimated_seconds']
+            if progress:
+                progress(f"{ghz:g} GHz, {info['dof']:,} currents, {info['sectors']} sectors. "
+                         f"Estimated {mem/1e9:.2f} GB and {seconds:.1f} s before assembly.")
+            if not plan:
+                if mem>limit:
+                    raise ValueError(f"Estimated {mem/1e9:.2f} GB exceeds available budget {limit/1e9:.2f} GB")
+                fields.append(_run(prepared, r, pol, transmitter, choice, cancel))
+            del prepared
+        if plan:
+            diagnostics.extend(records)
+            continue
+        info = records[-1]
+        if len(fields)==2:
+            info['coarser'] = records[0]
+            _compare(fields[-1], fields[0], info)
+        else:
+            info['notes'].append("Single discretization. Accuracy against truth is unverified")
+        if opts.strict and info['alerts']:
+            raise ValueError("Strict verification failed. "+' '.join(info['alerts']))
+        if progress:
+            for message in info['alerts']:
+                progress(f"Warning at {ghz:g} GHz. {message}")
+        diagnostics.append(info)
+        data[:, :, i] = fields[-1].reshape(len(az), len(el), 4)
+    check(cancel)
+    return diagnostics if plan else Result(az, el, freq, data, diagnostics, transmitter)
