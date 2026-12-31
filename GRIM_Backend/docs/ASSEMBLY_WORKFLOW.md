@@ -325,11 +325,17 @@ nose and head together. The numbers are the largest differences from straight ab
 
 | Width of the nose | Stronger polarization, as solved | Corrected | Weaker polarization, as solved | Corrected |
 | --- | --- | --- | --- | --- |
-| 12 in | 6.2 dB | 0.4 dB | 38 dB | 0.4 dB |
-| 6 in | 6.2 dB | 0.4 dB | 44 dB | 1.1 dB |
-| 3 in | 6.6 dB | 0.7 dB | 50 dB | 3.9 dB |
-| 1.5 in | 6.3 dB | 1.2 dB | 58 dB | 7.3 dB |
-| 1 in | 6.9 dB | 2.8 dB | 62 dB | 9.1 dB |
+| 12 in | 6.2 dB | 0.9 dB | 38 dB | 0.4 dB |
+| 6 in | 6.2 dB | 1.4 dB | 44 dB | 1.1 dB |
+| 3 in | 6.6 dB | 2.8 dB | 50 dB | 3.9 dB |
+| 1.5 in | 6.3 dB | 4.3 dB | 58 dB | 7.3 dB |
+| 1 in | 6.9 dB | 6.4 dB | 62 dB | 9.1 dB |
+
+On the small noses the rest is the head's own: it was solved in a flat skin, and on one that bends within its own width
+it answers differently. If such a fastener matters, solve nose and head together in GHOST.
+
+Looks from the nose along a slim nose and the tube behind it need less correction than others, and get it: the skin
+ahead bends across the way, so the wave closes in from the sides. That holds for bare metal, paint and coatings.
 
 Close to a sharp edge the correction halves the difference, but does not remove it: with the head on a flat round
 end, 0.6 to 2.4 in from its edge, up to 5.5 dB are left. Below its own horizon a copy still adds nothing,

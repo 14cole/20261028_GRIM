@@ -16,7 +16,7 @@ from typing import Any, Callable, Dict, List, NamedTuple, Optional, Sequence, Tu
 import numpy as np
 
 from ghost_backend.geometry.io import material_sidecar_paths
-from ghost_backend.assembly.curved_skin import FlatSkin, bends_at, flat_skin_json, read_flat_skin
+from ghost_backend.assembly.curved_skin import FlatSkin, bends_at, flat_skin_json, read_flat_skin, toward_look
 from ghost_backend.assembly.line_expansion import (
     C0,
     EDGE_ON_DEG,
@@ -2489,8 +2489,9 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
                 _interpolator_cache[skin_key] = skin
         above = np.flatnonzero(lit & (el_q >= 0.0))
         toward = bends_at(skin_bends, k)
-        around = np.degrees(np.arctan2(dc[above, 1], dc[above, 0]))
-        bend = np.interp(around, 360.0 / len(toward) * np.arange(len(toward)), toward, period=360.0)
+        around = np.arctan2(dc[above, 1], dc[above, 0]) - np.radians(skin_bends[0, -1])
+        bend, twist, more = toward_look(toward, around)
+        blunt = np.interp(np.degrees(around), 360.0 / len(toward) * np.arange(len(toward)), skin_bends[1:, -1], period=360.0)
         # A round part has no cross-pol.
         channels = {(0, 0): "VV", (1, 1): "HH", **({(0, 1): "VH"} if Scav["VH"].any() else {})}
 
@@ -2499,8 +2500,9 @@ def point_scatterer_amplitude(pattern, location, aperture_normal, directions,
             real, imaginary = interp[channels[first, second]]
             return real(there) + 1j * imaginary(there)
 
-        added = skin.on_bent_skin({pair: Scav[ch][above] for pair, ch in channels.items()}, el_q[above], bend, higher)
-        for pair, ch in channels.items():
+        added = skin.on_bent_skin({pair: Scav[ch][above] for pair, ch in channels.items()}, el_q[above],
+                                   bend, twist, more, blunt, higher)
+        for pair, ch in ((0, 0), "VV"), ((1, 1), "HH"), ((0, 1), "VH"):
             Scav[ch][above] += added[pair]
     evc, ehc = _pol_unit_vectors(dc)
     rc2 = rc[None, :]

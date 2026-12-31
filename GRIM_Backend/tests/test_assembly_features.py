@@ -1277,14 +1277,18 @@ class PlacedParts(BuildFiles):
         with self.assertRaisesRegex(ValueError, "Uncheck Stand it up"):
             load_placed_response(self.dir / "latch.grim", stand_up=True)
 
-    def rivets(self):
-        """latch.grim as GHOST's run saves a fastener in a metal skin, plain.grim without what it says of the skin."""
+    def rivets(self, impedance=0.0):
+        """latch.grim as GHOST's run saves a fastener in such a skin, plain.grim without what it says of the skin."""
         level = np.arange(0.0, 91.0, 1.0)
         rise = np.sin(np.radians(level))
         body = {GHZ: dict(theta_deg=90.0 - level[::-1], amp_vv=np.full(len(level), 0.02), amp_hh=-0.02 * rise[::-1] ** 2)}
-        body[GHZ]["amp_hh"][0] = 0.02           # straight at it V and H are one
-        metal = {GHZ: [[0.0, 0.0]] * len(ELEVATIONS)}
-        fields.save_fastener_grim(body, str(self.dir / "latch.grim"), skin_impedances=metal)
+        if impedance:
+            rise = np.maximum(rise[::-1], 1e-6)             # a coating takes this much of the field on the way in, and out
+            body[GHZ]["amp_vv"] = 0.02 * (rise / (rise + impedance)) ** 2
+            body[GHZ]["amp_hh"] = -0.02 * (rise / (1.0 + impedance * rise)) ** 2
+        body[GHZ]["amp_hh"][0] = body[GHZ]["amp_vv"][0]     # straight at it V and H are one
+        fields.save_fastener_grim(body, str(self.dir / "latch.grim"), skin_impedances={
+            GHZ: [[impedance, impedance]] * len(ELEVATIONS)})
         fields.save_fastener_grim(body, str(self.dir / "plain.grim"))
 
     def test_a_fastener_from_a_flat_skin_follows_a_round_one(self):
@@ -1333,6 +1337,42 @@ class PlacedParts(BuildFiles):
         both, plan = self.built(text, tube, point_response_settings={"latch": {"mirror": "x"}})
         self.assertEqual(plan.record_notes.count(note), 1)
         np.testing.assert_allclose(both, placed + placed[::-1] * [1.0, 1.0, -1.0], atol=1e-3 * np.abs(placed).max())
+
+    def test_a_fastener_on_a_slim_nose(self):
+        """The exact field of a cone with a tube behind it, seen from the nose, and the same however the part is turned.
+
+        Of metal, with a thin coat of paint, and with a coating that takes some of the wave.
+        """
+        wave, lean = C0 / (GHZ * 1e9), np.radians(15.0)
+        wide = 1.27 * wave                                  # the tube's radius
+        turn = np.linspace(0.0, 2.0 * np.pi, 181)
+        rings = [(0.0, wide / np.tan(lean)), *((wide * f, wide / np.tan(lean) * (1.0 - f)) for f in np.linspace(0.0, 1.0, 41)[1:]),
+                 *((wide, -wave * f) for f in np.linspace(0.0, 7.0, 36)[1:]), (0.0, -7.0 * wave)]
+        rings = [np.stack([r * np.cos(turn), np.full(len(turn), y), r * np.sin(turn)], axis=1) for r, y in rings]
+        cone = np.concatenate([np.concatenate([np.stack([a[1:], a[:-1], b[:-1]], axis=1), np.stack([a[1:], b[:-1], b[1:]], axis=1)])
+                               for a, b in zip(rings, rings[1:])])
+        cone = cone[np.linalg.norm(np.cross(cone[:, 1] - cone[:, 0], cone[:, 2] - cone[:, 0]), axis=1) > 1e-12 * wave ** 2]
+        if np.einsum("ij,ij->", cone[:, 0], np.cross(cone[:, 1], cone[:, 2])) < 0.0:
+            cone = cone[:, ::-1]
+        self.AZIMUTHS, self.ELEVATIONS = [90.0], np.array([2.0, 5.0, 10.0])
+        # From the currents of GHOST's round-body solver, once with the field across the skin and once with that along it.
+        for impedance, exact in (
+                (0.0, [[-1.51, -37.58], [-0.86, -32.94], [-1.36, -26.90]]),
+                (0.03j, [[-0.43, -35.90], [-0.04, -31.71], [-1.20, -26.22]]),
+                (0.1, [[-6.99, -35.15], [-6.29, -31.57], [-6.12, -26.50]])):
+            with self.subTest(impedance=impedance):
+                self.rivets(impedance)
+                levels = []
+                for turned in (0.0, 10.0, 33.0) if not impedance else (0.0,):
+                    a = np.radians(turned)
+                    text = "x,y,z,roll_x,roll_y,roll_z\n" + ",".join(map(repr, map(float, (
+                        0.0, -wave, wide, np.sin(a), np.cos(a), 0.0)))) + "\n"
+                    placed, _ = self.built(text, cone)
+                    levels.append(20.0 * np.log10(np.abs(placed[0, :, :2]) / 0.02))
+                    np.testing.assert_allclose(levels[-1], levels[0], atol=0.2)
+                off = levels[0] - exact
+                self.assertLess(np.abs(off[:, 0]).max(), 2.0, off)
+                self.assertLess(np.abs(off[1:, 1]).max(), 2.0, off)     # H is weak so low above the skin
 
     def test_a_fastener_from_a_flat_skin_on_a_flat_one(self):
         """Along a panel nothing changes. Toward an edge close by its low looks do, as the field is weaker there."""
