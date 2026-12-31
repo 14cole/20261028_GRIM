@@ -107,7 +107,9 @@ def write(build,files):
             'Panels, medium and wide use blocked LU width 192 and substitution widths '
             '128, 256 and 768. Single and column set the complex product work limit '
             'to 1,280 and 96 million terms per BLAS call. Production uses 320 million '
-            'for these calls. This is a change to tiling only.',''])
+            'for these calls. This is a change to tiling only. Svd2 allows svd3 '
+            'bands starting at 480 rows and aspect 1.8. Qsvd480 lowers only the '
+            'minimum stack height of qsvd.',''])
         for g in sorted({r['ghz'] for r in rows}):
             controls = [r['method_s'] for r in rows if r['ghz']==g and r['variant']=='current'
                         and not r.get('instrumented')]
@@ -115,6 +117,25 @@ def write(build,files):
                 lines.extend([f"At {g:g} GHz, {len(controls)} unprofiled current runs gave "
                         f"{min(controls):.2f} to {max(controls):.2f} s, median {median(controls):.2f} s. "
                         'Do not use the fastest individual observation to select a kernel.',''])
+    sequence = [r for r in rows if r['label'].startswith(('r1-','r2-','r3-'))]
+    if sequence:
+        lines.extend(['## Repeated comparisons','',
+            'Repeat with separate processes, first in the order below, then in reverse, '
+            'then in a third order. Use these repeats for the aggregate timings. '
+            'Packed256 and packed768 combine the smaller LDL threshold with medium '
+            'and wide, respectively. Show medians for CPU and factor storage, '
+            'maxima for errors and peak memory. Each of these trials is also in '
+            'the individual tables above.','',
+            '| GHz | Method | Passes | Minimum s | Median s | Maximum s | CPU s | Factor MB | MiB | Full residual | Weak worst dB |',
+            '|---:|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|'])
+        for g,method in dict.fromkeys((v['ghz'],v['variant']) for v in sequence):
+            group = [r for r in sequence if (r['ghz'],r['variant'])==(g,method)]
+            times = [r['method_s'] for r in group]
+            lines.append(f"| {g:g} | {method} | {len(times)} | {min(times):.2f} | {median(times):.2f} | "
+                         f"{max(times):.2f} | {median(r['method_cpu_s'] for r in group):.2f} | "
+                         f"{median(r['factor_bytes'] for r in group)/1e6:.2f} | "
+                         f"{max(r['factor_peak_MiB'] for r in group):.1f} | "
+                         f"{max(r['full_residual'] for r in group):.3g} | {max(r['weak_worst_dB'] for r in group):.4g} |")
     for r in rows:
         if 'profiled_functions' not in r:
             continue

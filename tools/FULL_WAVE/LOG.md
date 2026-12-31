@@ -2455,3 +2455,17 @@ focused tests passed, including RcsGrid.load, phase wrapping, volume
 extrapolation, axis order and Ctrl+C during CSV output. Tried the
 README sheet example with --verify and inspected its exported fields.
 The next factor timing pass is underway.
+
+## Direct leaves and panel trials
+
+See the next 16 full checks in results/TREES.md. Expanding the
+two child blocks in full reduced the largest off-diagonal rank
+from 1,283 to 503 but took 27.46 s and 1,707 MiB before the
+independent check. Increasing eligibility for banded SVD trials
+raised the rank to 1,516. Smaller packed leaves saved about
+43 MB. Keep the latter for repeated trials with medium and wide
+LU panels. Windows passed 9704fa9 and 20c1bf3. The 13 Linux
+frequency and cut tests passed with the new mesh plan. Next
+evaluate reshuffled frequency grids with separate and compound
+angle checks. A shorter common edge must not alter the physical
+frequency of a fit, check or fallback sample.

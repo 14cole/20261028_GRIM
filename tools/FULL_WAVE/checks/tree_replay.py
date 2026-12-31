@@ -22,7 +22,7 @@ from .tree_data import load,audit
 QUARTERS = {'quarter':'current','q2':'two','q3':'tri','qsvd':'svd3','qnorm':'norm'}
 LEAVES = {'dense25':2500,'dense5':5000,'dense10':10000,'denseAuto':10000,
           'denseMixed':10000,'denseCost':10000}
-KERNELS = ('panels','wide','single','column','ldl','lu','medium')
+KERNELS = ('panels','wide','single','column','ldl','lu','medium','packed256','packed768')
 
 
 @contextmanager
@@ -90,7 +90,7 @@ def alternative(h,variant,details,*,minrows=800,shape=3.,batch=96):
     plain_sub = blocked.substitute
     plain_dec = blocked.decompose
     def panels(a,piv,rhs,panel=384,cancel=None,*,overwrite=False):
-        width = 128 if variant=='panels' else (768 if variant=='wide' else 256)
+        width = 128 if variant=='panels' else (768 if variant in ('wide','packed768') else 256)
         return plain_sub(a,piv,rhs,panel=width,cancel=cancel,overwrite=overwrite)
     def decompose(a,panel=256,cancel=None):
         return plain_dec(a,192,cancel)
@@ -98,11 +98,11 @@ def alternative(h,variant,details,*,minrows=800,shape=3.,batch=96):
         h.cfg.batch = batch
         if variant in LEAVES:
             stack.enter_context(patch.object(hierarchy.Node,'factor',skip_tight))
-        if variant in ('panels','wide','medium'):
+        if variant in ('panels','wide','medium','packed256','packed768'):
             stack.enter_context(patch.object(blocked,'substitute',panels))
             stack.enter_context(patch.object(blocked,'decompose',decompose))
-        if variant in ('ldl','lu'):
-            stack.enter_context(patch.object(reciprocal,'MIN_SIZE',768 if variant=='ldl' else 10**9))
+        if variant in ('ldl','lu','packed256','packed768'):
+            stack.enter_context(patch.object(reciprocal,'MIN_SIZE',10**9 if variant=='lu' else 768))
         if variant=='single':
             stack.enter_context(patch.object(blocked,'_PRODUCT_WORK',1_280_000_000))
         if variant=='column':
