@@ -41,7 +41,7 @@ What you will notice:
 
 Earlier changes, all in the version that was checked on the owner's PC on 2026-12-29: [what stood here before](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/EARLIER_CHANGES.md).
 
-Last updated 2026-12-31 01:03 UTC.
+Last updated 2026-12-31 01:40 UTC.
 
 ## Submissions
 
@@ -160,16 +160,18 @@ None.
 - **All tabs:** until 13:00 UTC on 2026-12-29 the tab sessions fix confirmed faults and ten small known flaws without asking each time. Faults only, nothing new in the windows (answered in the orchestrator session, 2026-12-29).
 - **All tabs:** the tab sessions go on fixing confirmed faults without asking each time (answered in the orchestrator session, 2026-12-29). Next: PO Solver, joints of touching solids that count as edges, and round bodies whose axis lies beside the origin; ISAR, sweeps stored with rounded steps; Range Cal, time conventions that GRIM doesn't recognize; Plotting, a large plot that is dropped when another tab is opened; and [smaller ones](https://github.com/14cole/20261028_GRIM/blob/claude/pensive-thompson-qgtjro/orchestration/cross_review/results/fifth_round/tabs.md).
 - **Four small additions** (answered in the orchestrator session, 2026-12-29): a line on Assembly's Results page when the vehicle has changed since the build; a question before GRIM closes with an unsaved PPT deck; a notice on FREDDY's Inverse Design and Material Mix when the setup or a material file has changed since the search; ISAR samples weighted by their spacing.
-- **PO Solver, thin fins and wings:** the two extras (one edge instead of two at a square-cut rear, the crease of a shallow bevel) are left out (answered in the orchestrator session, 2026-12-29). The remedy for VV near the plane of thin wings was [tried on nine finned rockets](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8212513841) against full wave: 48 instead of 47% of the looks within 3 dB in VV, 44 instead of 42% in HH. So it isn't built, unless the owner asks for it.
+- **PO Solver, thin fins and wings:** the two extras (one edge instead of two at a square-cut rear, the crease of a shallow bevel) are left out (answered in the orchestrator session, 2026-12-29). The remedy for VV near the plane of thin wings was [tried on nine finned rockets](https://github.com/14cole/20261028_GRIM/issues/81#issuecomment-8212513841) against full wave: 48 instead of 47% of the looks within 3 dB in VV, 44 instead of 42% in HH. The owner dropped it on 2026-12-31.
 - Two speedups that change no result: Waterfall averages over frequency in Plotting, and part of the PO Solver's run in compiled code (2026-12-29). Both are in `main` (UPD-239 and 258).
+- **PO Solver, a trial outside GRIM** (answered in the orchestrator session, 2026-12-31): the PO Solver session tries Codex's solver that joins GHOST's round body to a full-wave solution of the fins on other finned bodies, and shows the owner the result before anything is built.
+- **Assembly, fasteners from GHOST on curved skins** (answered in the GHOST session, 2026-12-31): Assembly corrects them by itself, without a check box, and only files of GHOST's run "Fastener in a flat skin".
 
 ## Enrolled sessions
 
 | Session | Area | Branch | Working on |
 |---|---|---|---|
-| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | All its updates are in `main`, the last ones UPD-264 and UPD-270 (fasteners, more coatings on round bodies). Next: one sentence in a message and in the guide, when a filled gap may be drawn empty. |
+| FMM investigation, session_01YC27Bx1cWBrmtz5zuRtV9n | GHOST 2-D | `claude/elegant-johnson-glw64q` | All its updates are in `main`, the last ones UPD-264 and UPD-270 (fasteners, more coatings on round bodies). Next, approved by the owner: Assembly corrects fasteners on curved skins by itself. With it comes one sentence in a message and in the guide, when a filled gap may be drawn empty. |
 | PPT tab, session_01YC27C1qqFzfQfMrMZYAsyS | PPT | `claude/friendly-knuth-08ztft` | All its updates are in `main`, the last one UPD-260. |
-| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Its updates up to UPD-269 are in `main`. Next, all three tested and passed on: a sturdier search for the round body's axis; looks exactly in the plane of a wing; and one line, so that rounding no longer decides how many rays start beside a fin. |
+| PO Solver tab, session_01YC27C14Gazjh4izG49Vy3z | PO Solver | `claude/dazzling-clarke-601v96` | Its updates up to UPD-269 are in `main`. Next, all three tested and passed on: a sturdier search for the round body's axis; looks exactly in the plane of a wing; and one line, so that rounding no longer decides how many rays start beside a fin. After that a trial outside GRIM that the owner approved: a solver that joins GHOST's round body to a full-wave solution of the fins. |
 | Assembly tab, session_01YC27BxKCvi7dcKHknP4FtY | Assembly | `claude/youthful-gates-63eksi` | All its updates are in `main`, the last ones UPD-253 and 254. |
 | FREDDY tab, session_01YC27Bz41BujHRkiN8xpFTc | FREDDY | `claude/confident-hypatia-i1019o` | All its updates are in `main`, the last one UPD-255. |
 | Plotting tab, session_01YC27Bxm8eTarVBMckuqH9H | Plotting, ISAR | `claude/great-wozniak-0th2pz` | All its updates are in `main`, the last one UPD-259. |
