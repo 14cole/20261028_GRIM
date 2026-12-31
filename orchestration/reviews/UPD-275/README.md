@@ -110,7 +110,7 @@ Codex checked step 2 for itself, on Linux without the tab: a ball against its ex
 | What it found | My check |
 | --- | --- |
 | Ball: all 14,842 looks within 0.05 dB | As in my own runs, see above |
-| Disk: 99.63% of 14,842 looks within 3 dB. The 55 others lie at least 34 dB below the peak, between 1.25 and 1.45 GHz. **At 1, 1.5 and 2 GHz there are none** | Repeated at four elevations: 98.2% of 8,688 looks from 1.25 to 1.5 GHz within 3 dB, 92 to 94% of one polarization at the worst frequencies. The worst one is 11.9 dB off, 54 dB below the peak. All within 20 dB of the peak are within 0.5 dB |
+| Disk: 99.63% of 14,842 looks within 3 dB. The 55 others lie at least 34 dB below the peak, between 1.25 and 1.45 GHz. **At 1, 1.5 and 2 GHz there are none** | Repeated at four elevations: 98.2% of 8,688 looks from 1.25 to 1.5 GHz within 3 dB, 92 to 95% of one polarization at 1.25, 1.325 and 1.35 GHz. The worst one is 11.9 dB off, 54 dB below the peak. All within 20 dB of the peak are within 0.5 dB |
 | The worst miss, 15.7 dB at 52 dB below the peak, shrinks to 2.2 dB with sides less than half as long | The same as on the other bodies here: a matter of the size of the triangles |
 | The loss on the inner side of the coating is needed: on a ball with 0.01-188j ohm 222 of 362 looks were off without it, none with it. On the disk it makes no difference, 37 misses either way | See "False resonances" |
 | Single precision moves no look by more than 0.003 dB | |
