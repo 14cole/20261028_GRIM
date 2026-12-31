@@ -97,10 +97,10 @@ class MeshSurvey(Survey):
     no_full_wave = ""                       # or why it cannot
     speeds = {}                             # (coated, one bounce only): estimate_advice.Speed
     full_trials = {}                        # {(side, GHz): (triangles, full_wave.Speed), or what is wrong}
-    _shape = None                           # what the trial looks need, until they are made
 
-    def __init__(self, *files, held=False):
-        self._held = held                   # whether the trial looks wait, as a run goes on
+    def __init__(self, *files, held=False, full=False):
+        self._full = full                   # whether full wave is tried, or the looks of PO
+        self._held = held                   # whether both wait, as a run goes on
         self._halt = ctypes.c_int(0)
         super().__init__(*files)
 
@@ -112,48 +112,67 @@ class MeshSurvey(Survey):
         self.size, self.count = np.ptp(triangles.reshape(-1, 3), axis=0), len(triangles)
         self.shown = for_the_view(triangles, block, len(names))
         self.blocks = dict(zip(names, share.tolist()))
-        self._shape = estimate_advice.shape_of(triangles, cancel_check=self._stop.is_set)
-        self.open_parts = self._shape.open_part_count
-        self.good_to_ghz = self._shape.coarse_above_ghz()
+        shape = estimate_advice.shape_of(triangles, cancel_check=self._stop.is_set)
+        self.open_parts = shape.open_part_count
+        self.good_to_ghz = shape.coarse_above_ghz()
         try:
             self.round_body = round_body.find_round_body(
-                self._shape.triangles, cancel_check=self._stop.is_set) or False
+                shape.triangles, cancel_check=self._stop.is_set) or False
         except round_body.PartsApart as apart:
             self.apart, self.round_body = apart, False
         try:
-            self._skin = full_wave.skin_of(self._shape, self._stop.is_set)
-            self.full_size = full_wave.Size.of(self._shape)
+            self._skin = full_wave.skin_of(shape, self._stop.is_set)
+            self.full_size = full_wave.Size.of(shape)
         except ValueError as exc:
             self.no_full_wave = str(exc)
-        self._try_looks()
+        self._try_looks(shape)
+
+    def select(self, full):
+        """Try only the method that is chosen. What was found for the other one stays."""
+        self._full = full
+        if not full:
+            self._halt.value = 1
 
     def _stopped(self):
         return self._held or self._stop.is_set()
 
-    def _try_looks(self):
+    def _no_looks(self):
+        return self._full or self._stopped()
+
+    def ask_looks(self):
+        """Make the trial looks that are missing, as full wave was chosen or a run went on."""
+        if len(self.speeds) < 4 and not (self.problem or self.running() or self._no_looks()):
+            self._start(self._try_looks)
+
+    def _try_looks(self, shape=None):
+        """``shape`` is large and not kept. Without it the mesh is read again."""
+        if shape is None:
+            shape = estimate_advice.shape_of(
+                read_surface_blocks(self.files[0])[0], cancel_check=self._no_looks)
         edges = None
         for once in (False, True):
             for coated in (False, True):
-                if self._stopped():
+                if self._no_looks():
                     return
                 if (coated, once) not in self.speeds:
-                    edges = edges or estimate_advice.tried_edges(self._shape, self._stopped)
+                    edges = edges or estimate_advice.tried_edges(shape, self._no_looks)
                     speed = estimate_advice.measured_speed(
-                        self._shape, coated=coated, bounces=1 if once else None, edges=edges,
-                        cancel_check=self._stopped)
+                        shape, coated=coated, bounces=1 if once else None, edges=edges,
+                        cancel_check=self._no_looks)
                     self.speeds = {**self.speeds, (coated, once): speed}
-        self._shape = None
 
     def ask_full_wave(self, *wanted):
         """Make even triangles of this side, in units of the mesh, and try some of them at this frequency,
         as if those were meters. Returns what is found once it is, or what is wrong."""
         self._wanted = wanted
-        if wanted not in self.full_trials and not (self.running() or self._stopped()):
+        if self._full and wanted not in self.full_trials and not (
+                self.problem or self.running() or self._stopped()):
+            self._halt.value = 0                # only now, as the last trial had to see it
             self._start(self._try_full_wave)
         return self.full_trials.get(wanted)
 
     def _try_full_wave(self):
-        while (wanted := self._wanted) not in self.full_trials and not self._stopped():
+        while self._full and (wanted := self._wanted) not in self.full_trials and not self._stopped():
             side, frequency = wanted
             try:
                 skin = full_wave.even(self._skin, side, self._halt)
@@ -167,15 +186,14 @@ class MeshSurvey(Survey):
         self._halt.value = 1
 
     def hold(self):
-        """Stop the trial looks: they would take turns with a run. The mesh is read all the same."""
+        """Stop what is tried: it would take turns with a run. The mesh is read all the same."""
         self._held = True
+        self._halt.value = 1
 
     def resume(self):
-        """Go on with the trial looks that were held for a run, once the thread has ended."""
+        """Let trials begin again after a run, once the thread has ended."""
         if self._held and not self.running():
             self._held = False
-            if self._shape is not None:
-                self._start(self._try_looks)
 
 
 class AreaSurvey(Survey):
@@ -521,7 +539,8 @@ class PoSolverWorkspace(QWidget):
             return
         units, held = self.units.currentData(), self._thread is not None
         self._survey = self._surveyed(
-            self._survey, lambda mesh: MeshSurvey(mesh, held=held), self.mesh.path())
+            self._survey, lambda mesh: MeshSurvey(mesh, held=held, full=self.full_wave.isChecked()),
+            self.mesh.path())
         self._area_survey = self._surveyed(
             self._area_survey, AreaSurvey, self.mesh.path(), self.area, extra=(units,),
             wanted=not self._has_blocks())
@@ -537,7 +556,7 @@ class PoSolverWorkspace(QWidget):
         files = [Path(path).expanduser() for path in paths]
         wanted = wanted and all(paths) and all(file.is_file() for file in files)
         wanted = (*map(str, files), *extra) if wanted else ()
-        if survey is not None and not (wanted and survey.is_of(*wanted)):
+        if survey is not None and (survey.outdated or not (wanted and survey.is_of(*wanted))):
             survey.stop()
             survey = None
         return kind(*wanted) if wanted and survey is None else survey
@@ -556,7 +575,12 @@ class PoSolverWorkspace(QWidget):
             survey.resume()
         if not any(each is not None and each.running()
                    for each in (survey, self._area_survey, self._ray_survey)):
+            ended = self._look.isActive()
             self._look.stop()
+            if ended and self.isVisible() and any(
+                    each is not None and each.outdated for each in (survey, self._area_survey)):
+                self._look_at_files()
+                return
         self._tell_the_mesh()
         self._tell_the_skin()
         self._tell_the_looks()
@@ -663,6 +687,8 @@ class PoSolverWorkspace(QWidget):
     def _method_changed(self):
         """Whether GHOST solves the round body, or full wave all of it, has changed."""
         self.error.hide()
+        if self._survey is not None:
+            self._survey.select(self.full_wave.isChecked())
         for part in (self.advanced, self.advanced.button):      # full wave has no bounces to choose
             part.setEnabled(not self.full_wave.isChecked())
         self._propose_name()
@@ -677,6 +703,9 @@ class PoSolverWorkspace(QWidget):
         full, memory = self.full_wave.isChecked(), ""
         plan, speed, _wrong = self._full_wave_plan()
         if survey is not None and not full:
+            survey.ask_looks()
+            if survey.running():
+                self._look.start()
             speed = survey.speeds.get(
                 (any(self.materials.materials().values()), self.advanced.bounces() == 1))
         if speed and frequencies and azimuths and elevations:
