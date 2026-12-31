@@ -62,8 +62,6 @@ class Options:
             raise ValueError("Relative rank tolerance must be between 1e-8 and 1e-4")
         if type(self.leaf_size) is not int or not 128<=self.leaf_size<=4096:
             raise ValueError("Use an integer hierarchical leaf size from 128 to 4096")
-        if self.algorithm=='hierarchical' and self.scratch_dir is not None:
-            raise ValueError("Choose either hierarchical compression or dense disk factors")
         if self.precision not in ('double','mixed','auto'):
             raise ValueError("Choose precision auto, double or mixed")
         if self.quality not in profiles:
@@ -330,13 +328,14 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
         blas(False)
         if options.precision!='double':
             blas(True)
-        peak = max(sizes)
-        disk = int(1.03*16*(sum(v*v for v in sizes)+peak**2)+8.e6)
-        width = min(rows,slab_rows(n))
-        active = max((2+int(region))*n*width,peak*max(512,slab_rows(peak)))
-        mem = int(1.12*16*(active+2*looks*(3*n+12*peak))+110e6+600*n*options.threads)
-        transfer = 16*sum(v*v*(6+v/512) for v in sizes)
-        seconds += transfer/450e6
+        if options.algorithm!='hierarchical':
+            peak = max(sizes)
+            disk = int(1.03*16*(sum(v*v for v in sizes)+peak**2)+8.e6)
+            width = min(rows,slab_rows(n))
+            active = max((2+int(region))*n*width,peak*max(512,slab_rows(peak)))
+            mem = int(1.12*16*(active+2*looks*(3*n+12*peak))+110e6+600*n*options.threads)
+            transfer = 16*sum(v*v*(6+v/512) for v in sizes)
+            seconds += transfer/450e6
     algorithm = 'disk' if disk else 'dense'
     hierarchy = None
     if cyclic:
@@ -345,7 +344,8 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True):
             mem>_memory_budget(options) and n>4096):
         from .hierarchy import plan as plan_hierarchy
         hierarchy = plan_hierarchy(n,sizes,looks,options.threads,options.precision,options.rank_tolerance,
-                                   options.leaf_size,_memory_budget(options))
+                                   options.leaf_size,_memory_budget(options),options.scratch_dir is not None)
+        disk = hierarchy['disk']
         mem = hierarchy['estimate']
         algorithm = 'hierarchical'
         seconds = (1.+seconds/(1.+(max(sizes)/12500)**.9)+1.3e-7*sum(v*v for v in sizes))
@@ -372,20 +372,22 @@ def _run(p, r, pol, transmitter, options, cancel):
     else:
         if mono:
             r, pol, unfold = fold_looks(p.symmetry, k, r, pol)
-        args = dict(share=p.operator.share, magnetic=p.magnetic, threads=options.threads, cancel=cancel)
-        if mono:
-            b, w = waves(p.mesh, p.electric, k, r, pol, **args)
-        else:
-            b = waves(p.mesh, p.electric, k, *frame(*transmitter), **args)[0]
-            args['share'] = 0.
-            w = waves(p.mesh, p.electric, k, r, pol, **args)[1]
-        stats.record('excitation', started)
+        args = dict(magnetic=p.magnetic,threads=options.threads,cancel=cancel)
+        def batch(sl):
+            start = perf_counter()
+            if mono:
+                b,w = waves(p.mesh,p.electric,k,r[sl],pol[sl],share=p.operator.share,**args)
+            else:
+                b = waves(p.mesh,p.electric,k,*frame(*transmitter),share=p.operator.share,**args)[0]
+                w = waves(p.mesh,p.electric,k,r[sl],pol[sl],**args)[1]
+            stats.record('excitation',start)
+            return b,w
         from .disk import Files
         files = Files(options.scratch_dir) if options.scratch_dir is not None else None
         try:
-            z = solve_blocks(p.operator, p.blocks, b, w, threads=options.threads, mono=mono, cancel=cancel,
+            z = solve_blocks(p.operator, p.blocks, None, None, threads=options.threads, mono=mono, cancel=cancel,
                              stats=stats, compress_rhs=options.compress_rhs, precision=options.precision,files=files,
-                             hierarchy=p.diagnostics['hierarchy'])
+                             hierarchy=p.diagnostics['hierarchy'],wave_batch=batch,looks=len(r))
         finally:
             if files is not None:
                 files.close()

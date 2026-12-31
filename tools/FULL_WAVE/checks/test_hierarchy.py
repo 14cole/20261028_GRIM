@@ -44,3 +44,38 @@ class LowRank(unittest.TestCase):
         b.add(200)
         with self.assertRaisesRegex(ValueError,"exceeded"):
             b.need(300)
+
+    def test_spill_and_chunks(self):
+        import tempfile
+        from pathlib import Path
+        a = bodies.turned(bodies.CAN,16)
+        opts = dict(minimum=420,leaf_size=128,algorithm='hierarchical',precision='double',
+                    threads=2,compress_rhs=False,symmetry=False)
+        args = dict(mesh=a,frequencies=[.35],azimuths=np.arange(-60.,60.),progress=None)
+        in_memory = solve(**args,options=opts)
+        with tempfile.TemporaryDirectory() as folder:
+            on_disk = solve(**args,options=dict(opts,scratch_dir=folder))
+            self.assertEqual(list(Path(folder).iterdir()),[])
+            d = on_disk.diagnostics[0]
+            self.assertLess(d['hierarchy']['chunk'],d['independent_looks'])
+            self.assertLessEqual(d['hierarchy']['piece_bytes'],d['estimated_disk_bytes'])
+            np.testing.assert_allclose(on_disk.field,in_memory.field,rtol=3.e-10,atol=1.e-11)
+
+    def test_stored(self):
+        import tempfile
+        from pathlib import Path
+        from fullwave.disk import Files, Spool
+        with tempfile.TemporaryDirectory() as folder:
+            files = Files(folder)
+            try:
+                store = Spool(files,2048)
+                a = np.arange(21,dtype=complex).reshape(7,3)
+                b = a.T.copy(order='F')
+                ca,cb = store.put(a),store.put(b)
+                with self.assertRaisesRegex(ValueError,'planned disk'):
+                    store.put(np.zeros((154,12),complex))
+                np.testing.assert_array_equal(cb.read(),b)
+                np.testing.assert_array_equal(ca.read(),a)
+            finally:
+                files.close()
+            self.assertEqual(list(Path(folder).iterdir()),[])

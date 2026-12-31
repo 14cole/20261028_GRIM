@@ -313,68 +313,97 @@ def expand_rhs(x, subset, cancel):
     return out
 
 
-def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, stats=None,
-                 compress_rhs=True, precision='double', files=None, hierarchy=None):
-    stats = stats or Stats()
-    result = np.zeros((w.shape[1]//2, 2, 2), complex)
-    if hierarchy is None:
-        matrices = assemble(operator, blocks, threads, cancel, stats, files=files)
-    else:
-        from .hierarchy import assemble_stream
-        matrices = assemble_stream(operator,blocks,threads,cancel,stats,hierarchy)
-    identity = len(blocks)==1 and len(blocks[0].rows)==operator.size
+def _reduce_and_solve(operator,q,z,identity,b,w,*,threads,mono,cancel,stats,compress_rhs,
+                      precision,factor=None,observe=None):
     def project(p, data):
         if identity:
             return data
         return reduce_rows(data.T,p,threads,cancel).T
-    peak_b = np.max(abs(b))
+    tic = perf_counter()
+    if identity:
+        rhs = b
+    else:
+        rhs = np.empty((len(q.rows), b.shape[1]*len(q.lifts)), complex, order='F')
+        for target,p in zip(np.split(rhs,len(q.lifts),axis=1),q.lifts):
+            reduce_rows(b.T,p,threads,cancel,target.T)
+        rhs /= q.multiplicity[:, None]
+    # Exact parity zeros occur at principal planes. Discard only
+    # columns at roundoff relative to the original excitation.
+    nonzero = np.max(abs(rhs),axis=0)>np.max(abs(b))*2.e-13
+    stats.record('projection',tic)
+    if not nonzero.any():
+        return 0.
+    tic = perf_counter()
+    active = rhs if nonzero.all() else rhs[:,nonzero]
+    stats.incident_columns += active.shape[1]
+    select = len(q.rows)>=1400 if compress_rhs is None else compress_rhs
+    basis,reconstruction,error = rhs_subset(active,cancel,2.e-10 if select else 0.)
+    stats.rhs_error = max(error,stats.rhs_error)
+    stats.record('selection',tic)
+    if factor is not None:
+        x_small = z.solve(basis,stats,cancel,factor)
+    else:
+        x_small = factor_and_solve(z,basis,stats,cancel,precision)
+    del basis,active
+    tic = perf_counter()
+    x_active = expand_rhs(x_small,reconstruction,cancel)
+    if nonzero.all():
+        x = x_active
+    else:
+        x = np.zeros_like(rhs,order='F')
+        x[:,nonzero] = x_active
+    del x_small,x_active,reconstruction,rhs
+    stats.record('expansion',tic)
+    tic = perf_counter()
+    result = 0.
+    for p,u in zip(q.lifts,np.split(x,len(q.lifts),axis=1)):
+        result += contract(project(p,w),u,mono)
+        if observe is not None:
+            observe(p,u)
+    stats.record('far_field',tic)
+    return result
+
+
+def solve_blocks(operator, blocks, b, w, *, threads, mono=True, cancel=None, stats=None,
+                 compress_rhs=True, precision='double', files=None, hierarchy=None,
+                 wave_batch=None, looks=None, observe=None):
+    """Build each factor once. Limit active incident fields for large sweeps."""
+    stats = stats or Stats()
+    if wave_batch is None:
+        looks = w.shape[1]//2
+    result = np.zeros((looks,2,2),complex)
+    if hierarchy is None:
+        matrices = assemble(operator,blocks,threads,cancel,stats,files=files)
+    else:
+        from .hierarchy import assemble_stream
+        matrices = assemble_stream(operator,blocks,threads,cancel,stats,hierarchy,files)
+    chunk = looks if wave_batch is None or hierarchy is None else hierarchy['chunk']
+    if wave_batch is not None and chunk>=looks:
+        b,w = wave_batch(slice(None))
+    identity = len(blocks)==1 and len(blocks[0].rows)==operator.size
     # Free smaller sectors before creating the largest factor.
-    for idx in sorted(range(len(blocks)), key=lambda i: len(blocks[i].rows)):
+    for idx in sorted(range(len(blocks)),key=lambda i:len(blocks[i].rows)):
         check(cancel)
         q = blocks[idx]
-        z, matrices[idx] = matrices[idx], None
-        tic = perf_counter()
-        if identity:
-            rhs = b
-        else:
-            rhs = np.empty((len(q.rows), b.shape[1]*len(q.lifts)), complex, order='F')
-            for target,p in zip(np.split(rhs,len(q.lifts),axis=1),q.lifts):
-                reduce_rows(b.T,p,threads,cancel,target.T)
-            rhs /= q.multiplicity[:, None]
-        # Exact parity zeros occur at principal planes. Discard only
-        # columns at roundoff relative to the original excitation.
-        nonzero = np.max(abs(rhs), axis=0)>peak_b*2.e-13
-        stats.record('projection', tic)
-        if not nonzero.any():
-            continue
-        tic = perf_counter()
-        active = rhs if nonzero.all() else rhs[:,nonzero]
-        stats.incident_columns += active.shape[1]
-        select = len(q.rows)>=1400 if compress_rhs is None else compress_rhs
-        basis, reconstruction, error = rhs_subset(active, cancel, 2.e-10 if select else 0.)
-        stats.rhs_error = max(error, stats.rhs_error)
-        stats.record('selection',tic)
-        if hierarchy is not None:
-            x_small = z.solve(basis,stats,cancel)
-        else:
-            x_small = factor_and_solve(z,basis,stats,cancel,precision)
-        if files is not None:
+        z,matrices[idx] = matrices[idx],None
+        factor = None if hierarchy is None else z.factor(stats,cancel)
+        for start in range(0,looks,chunk):
+            check(cancel)
+            sl = slice(start,min(looks,start+chunk))
+            if chunk<looks:
+                b,w = wave_batch(sl)
+            result[sl] += _reduce_and_solve(operator,q,z,identity,b,w,threads=threads,mono=mono,
+                                            cancel=cancel,stats=stats,compress_rhs=compress_rhs,
+                                            precision=precision,factor=factor,
+                                            observe=None if observe is None else observe(sl))
+            if chunk<looks:
+                del b,w
+        if factor is not None:
+            z.cfg.budget.add(-factor.bytes)
+            del factor
+        if isinstance(z,Matrix):
             z.fp.close()
-        del z, basis, active
-        tic = perf_counter()
-        x_active = expand_rhs(x_small,reconstruction,cancel)
-        if nonzero.all():
-            x = x_active
-        else:
-            x = np.zeros_like(rhs,order='F')
-            x[:,nonzero] = x_active
-        del x_small, x_active, reconstruction
-        stats.record('expansion',tic)
-        tic = perf_counter()
-        for p, u in zip(q.lifts, np.split(x, len(q.lifts), axis=1)):
-            result += contract(project(p,w), u, mono)
-        stats.record('far_field', tic)
-        del rhs,x,u
+        del z
     result *= -1j*operator.k0/(4*np.pi)
     if not np.isfinite(result).all():
         raise ValueError("Nonfinite scattered field")

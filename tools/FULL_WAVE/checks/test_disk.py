@@ -57,9 +57,13 @@ class OutOfCore(unittest.TestCase):
                 state.append(f)
                 return f
             with patch.object(fullwave.disk.Files,'new',observe):
-                with self.assertRaises(InterruptedError):
-                    solve(box([0.]*3,[.1]*3),[.6],[0.],options=dict(minimum=130,scratch_dir=folder),
-                          cancel=lambda: bool(state), progress=None)
+                for algorithm in ('dense','hierarchical'):
+                    mark = len(state)
+                    with self.assertRaises(InterruptedError):
+                        solve(box([0.]*3,[.1]*3),[.6],[0.],progress=None,
+                              options=dict(minimum=130,scratch_dir=folder,algorithm=algorithm),
+                              cancel=lambda: len(state)>mark)
+                    self.assertGreater(len(state),mark)
             self.assertTrue(state)
             self.assertTrue(all(f.closed for f in state))
             self.assertFalse(list(Path(folder).iterdir()))

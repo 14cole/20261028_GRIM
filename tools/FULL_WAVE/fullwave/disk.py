@@ -148,3 +148,41 @@ class Factors:
         for start in reversed(self.offsets):
             self._apply(start,x,False,cancel)
         return x
+
+
+class Stored:
+    """Reference to a single packed descriptor or basis in a sequential spool."""
+    def __init__(self,spool,a):
+        self.spool = spool
+        self.shape = a.shape
+        self.dtype = a.dtype
+        self.nbytes = a.nbytes
+        self.offset = spool.end
+        self.transpose = a.flags.f_contiguous
+        if self.offset+a.nbytes>spool.limit:
+            raise ValueError("Compressed temporary data exceeded the planned disk space. "
+                             "Use more memory or reduce resolution")
+        spool.fp.seek(self.offset)
+        _write(spool.fp,a.T if self.transpose else a)
+        spool.end += a.nbytes
+
+    def __len__(self):
+        return self.shape[0]
+
+    def read(self):
+        shape = self.shape[::-1] if self.transpose else self.shape
+        a = np.empty(shape,self.dtype)
+        self.spool.fp.seek(self.offset)
+        _read(self.spool.fp,a)
+        return a.T if self.transpose else a
+
+
+class Spool:
+    """One file for all packed leaves, so large trees do not exhaust file handles."""
+    def __init__(self,files,limit):
+        self.fp = files.new()
+        self.end = 0
+        self.limit = limit
+
+    def put(self,a):
+        return None if a is None else Stored(self,a)

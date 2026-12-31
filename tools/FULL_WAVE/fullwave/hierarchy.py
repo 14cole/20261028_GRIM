@@ -14,6 +14,7 @@ import numpy as np
 from scipy.sparse import csr_matrix
 
 from .assembly import reduce_rows
+from .disk import Spool, Stored
 from .lowrank import Dense, Join, approximate
 from .topology import check
 
@@ -53,17 +54,33 @@ class Settings:
     batch: int
     budget: Budget
     cancel: object
+    spool: Spool | None = None
+
+    def store(self,a):
+        if self.spool is not None:
+            return self.spool.put(a)
+        if a is not None:
+            self.budget.add(a.nbytes)
+        return a
 
     @property
     def itemsize(self):
         return np.dtype(self.dtype).itemsize
 
 
+def _array(a):
+    return a.read() if isinstance(a,Stored) else a
+
+
+def _memory(a):
+    return a.nbytes if isinstance(a,np.ndarray) else 0
+
+
 @dataclass
 class Piece:
     # Q is the identity on a dense strip.
-    q: np.ndarray | None
-    v: np.ndarray
+    q: np.ndarray | Stored | None
+    v: np.ndarray | Stored
 
     @property
     def n(self):
@@ -73,8 +90,12 @@ class Piece:
     def bytes(self):
         return self.v.nbytes+(self.q.nbytes if self.q is not None else 0)
 
+    @property
+    def ram(self):
+        return _memory(self.q)+_memory(self.v)
+
     def full(self):
-        return self.v if self.q is None else self.q@self.v
+        return _array(self.v) if self.q is None else _array(self.q)@_array(self.v)
 
 
 def reduce_piece(a,settings):
@@ -93,35 +114,50 @@ def reduce_piece(a,settings):
         q,v,error = result
         piece = Piece(q,v)
         budget.record(len(v),error)
-    budget.add(piece.bytes)
-    return piece
+    return Piece(settings.store(piece.q),settings.store(piece.v))
 
 
 def combine(pieces,settings):
     """Combine compressed strips without expanding the original rectangle."""
     budget = settings.budget
     if len(pieces)==1:
-        return pieces.pop()
+        p = pieces.pop()
+        budget.add(p.bytes-p.ram)
+        return Piece(_array(p.q),_array(p.v))
     m = sum(p.n for p in pieces)
     rows = sum(len(p.v) for p in pieces)
     width = pieces[0].v.shape[1]
     sz = settings.itemsize
-    budget.need((3*rows*width+rows*min(m,rows))*sz)
-    stacked = np.concatenate([p.v for p in pieces],axis=0)
     limit = min(int(.82*m*width/(m+width)),int(.86*rows))
+    # Work on a single F-order stack. Never hold two copies of a large
+    # stack plus the original strips, even if compression fails.
+    def restore():
+        start = 0
+        for p in pieces:
+            check(settings.cancel)
+            stacked[start:start+len(p.v)] = _array(p.v)
+            start += len(p.v)
+    budget.need((rows*width+max(max(len(p.v)*width for p in pieces),
+                                     2*limit*(width+rows)))*sz)
+    stacked = np.empty((rows,width),settings.dtype,order='F')
+    restore()
     approx = None
     if limit>32:
-        approx = approximate(stacked,settings.tolerance*.45,limit,settings.cancel,batch=settings.batch)
+        approx = approximate(stacked,settings.tolerance*.45,limit,settings.cancel,
+                             batch=settings.batch,consume=True)
     if approx is None:
         if rows*(m+width)>.94*m*width:
             return None
+        if limit>32:
+            restore()
         basis = None
         v = stacked
     else:
         basis,v,error = approx
         budget.record(len(v),error)
-    budget.need((m*len(v)+rows*width+v.size)*sz)
-    q = np.zeros((m,len(v)),dtype=settings.dtype)
+    del stacked
+    budget.need((m*len(v)+v.size+rows*len(v)+2*max(p.n for p in pieces)*max(len(v),settings.leaf))*sz)
+    q = np.zeros((m,len(v)),dtype=settings.dtype,order='F')
     lo = row = 0
     for part in pieces:
         check(settings.cancel)
@@ -132,13 +168,13 @@ def combine(pieces,settings):
                 coords = np.arange(part.n)
                 q[lo+coords,row+coords] = 1.
             else:
-                q[target,source] = part.q
+                q[target,source] = _array(part.q)
         else:
-            q[target] = basis[source] if part.q is None else part.q@basis[source]
+            q[target] = basis[source] if part.q is None else _array(part.q)@basis[source]
         lo += part.n
         row += len(part.v)
     merged = Piece(q,v)
-    budget.add(merged.bytes-sum(p.bytes for p in pieces))
+    budget.add(merged.bytes-sum(p.ram for p in pieces))
     pieces.clear()
     return merged
 
@@ -164,8 +200,7 @@ class Node:
         if not self.children:
             if self.lo!=start or self.n!=len(rows):
                 raise ValueError("Noncontiguous hierarchy leaf")
-            cfg.budget.add(self.n**2*cfg.itemsize)
-            self.diag = np.array(rows[:,self.lo:self.hi],order='F',copy=True)
+            self.diag = cfg.store(np.array(rows[:,self.lo:self.hi],order='F',copy=True))
         elif start<self.mid:
             self.upper.append(reduce_piece(rows[:,self.mid:self.hi],cfg))
             self.children[0].put(start,rows,cfg)
@@ -175,8 +210,8 @@ class Node:
 
     def unpack(self,dst,cfg):
         if self.children is None:
-            dst[:] = self.diag
-            cfg.budget.add(-self.diag.nbytes)
+            dst[:] = _array(self.diag)
+            cfg.budget.add(-_memory(self.diag))
             self.diag = None
             return
         k = self.mid-self.lo
@@ -188,15 +223,15 @@ class Node:
                 check(cfg.cancel)
                 target[lo:lo+p.n] = p.full()
                 lo += p.n
-                cfg.budget.add(-p.bytes)
+                cfg.budget.add(-p.ram)
             parts.clear()
 
     def dense(self,cfg):
         cfg.budget.need(self.n**2*cfg.itemsize*2+self.n*4)
         if self.children is None:
-            a = self.diag
+            a = _array(self.diag)
+            cfg.budget.add(-_memory(self.diag))
             self.diag = None
-            cfg.budget.add(-a.nbytes)
         else:
             a = np.empty((self.n,self.n),dtype=cfg.dtype,order='F')
             self.unpack(a,cfg)
@@ -270,7 +305,7 @@ class Hierarchy:
                 if self.current is None:
                     self.buffer = None
 
-    def solve(self,rhs,stats,cancel):
+    def factor(self,stats,cancel):
         if self.current is not None:
             raise ValueError("Incomplete hierarchy")
         start = perf_counter()
@@ -279,6 +314,12 @@ class Hierarchy:
         stats.minimum_pivot = min(stats.minimum_pivot,factor.pivot)
         stats.hierarchy_bytes += factor.bytes
         stats.factors.append('hierarchical-'+np.dtype(self.cfg.dtype).name)
+        return factor
+
+    def solve(self,rhs,stats,cancel,factor=None):
+        temporary = factor is None
+        if temporary:
+            factor = self.factor(stats,cancel)
         start = perf_counter()
         b = rhs[self.order]
         y = np.empty_like(b,order='F')
@@ -288,7 +329,8 @@ class Hierarchy:
             y[:,sl] = factor.solve(b[:,sl],cancel)
         stats.solved_columns += rhs.shape[1]
         stats.record('solve',start)
-        self.cfg.budget.add(-factor.bytes)
+        if temporary:
+            self.cfg.budget.add(-factor.bytes)
         del factor
         start = perf_counter()
         denom = np.maximum(np.linalg.norm(b,axis=0),1.e-100)
@@ -304,7 +346,7 @@ class Hierarchy:
         return out
 
 
-def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit):
+def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit,spill=False):
     dtype = np.complex128 if precision=='double' or tolerance<2.e-6 else np.complex64
     item = np.dtype(dtype).itemsize
     peak = max(sizes)
@@ -313,17 +355,25 @@ def plan(n,sizes,looks,threads,precision,tolerance,leaf,limit):
     # native work arrays, one input leaf per sector and the residual sketches.
     width = min(n,2048,max(64,8_388_608//n))
     resident = 100e6+600*n*threads+16*PROBES*sum(sizes)
-    waves = 2*looks*n*2*16
-    during_assembly = 16*width*(n+peak)+sum(min(v,leaf)*v for v in sizes)*item
-    during_solution = 16*2*looks*(n+12*peak)
-    reserved = int(1.1*(resident+waves+max(during_assembly,during_solution)))
-    storage = sum(v*v*item*min(1.,.70*(7500/v)**.55) for v in sizes)
-    estimate = int(reserved+storage+item*max(2*min(peak,leaf)**2,3*min(peak,leaf)*peak))
+    chunk = min(looks,max(8,min(96,6_000_000//n))) if spill else looks
+    waves = 2*chunk*n*2*16
+    leaves = [math.ceil(v/(1<<max(0,math.ceil(math.log2(v/leaf))))) for v in sizes]
+    during_assembly = 16*width*(n+peak)+sum(q*v for q,v in zip(leaves,sizes))*item
+    during_solution = 16*2*chunk*(n+12*peak)
+    reserved = int(1.1*(resident+max(during_assembly,waves+during_solution)))
+    sizes_est = [v*v*item*min(1.,.70*(7500/v)**.55) for v in sizes]
+    disk = 0
+    storage = sum(sizes_est)
+    if spill:
+        disk = int(1.02*min(sum(v*v*item for v in sizes),1.65*storage))+1048576
+        storage = max(sizes_est)
+    estimate = int(reserved+storage+item*max(2*min(peak,leaf)**2,3*max(leaves)*peak))
     return dict(reserve=reserved,allocate=limit-reserved,estimate=estimate,
-                dtype=np.dtype(dtype).name,leaf=leaf,tolerance=tolerance)
+                dtype=np.dtype(dtype).name,leaf=leaf,tolerance=tolerance,
+                disk=disk,chunk=chunk)
 
 
-def assemble_stream(operator,blocks,threads,cancel,stats,config):
+def assemble_stream(operator,blocks,threads,cancel,stats,config,files=None):
     from .direct import support_points,row_plan,slab_rows
     from scipy.spatial import cKDTree
     raw,plans = row_plan(blocks)
@@ -336,7 +386,7 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config):
     pos = np.full(operator.size,-1,int)
     pos[raw] = np.arange(len(raw))
     cfg = Settings(np.dtype(config['dtype']),config['tolerance'],config['leaf'],96,
-                   Budget(config['allocate']),cancel)
+                   Budget(config['allocate']),cancel,Spool(files,config['disk']) if files else None)
     out,permutations = [],[]
     for i,((row,which,sign),q) in enumerate(zip(plans,blocks)):
         check(cancel)
@@ -369,6 +419,6 @@ def assemble_stream(operator,blocks,threads,cancel,stats,config):
             stats.record('compression',start)
             del reduced
         del matrix
-    stats.piece_bytes = cfg.budget.bytes
+    stats.piece_bytes = cfg.budget.bytes if cfg.spool is None else cfg.spool.end
     stats.hierarchy = cfg.budget
     return out

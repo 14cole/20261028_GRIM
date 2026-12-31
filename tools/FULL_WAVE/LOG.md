@@ -401,3 +401,19 @@ below. With one BLAS thread and four native threads, EPYC 9V74 Linux,
 Centering at the axial midpoint instead of the vertex average now uses
 fewer samples. Repeat first with --direct and then without, in isolation.
 Next reduce the working set and cost of the streamed hierarchy.
+
+## Spool and solve in angular batches
+
+Run python -m unittest checks.test_hierarchy checks.test_disk checks.test_metal.
+Windows 52971847161 passed the earlier angular work. The new hierarchical
+scratch_dir path stores each strip in one anonymous file with a byte
+limit, reads its factors on demand, consumes one shared F-order stack,
+and reuses a sector factor across bounded groups of incident fields.
+Waves follow assembly. The tests check disk against memory, interrupted
+operations, short budgets and dense projections. See python -m
+checks.spill_plans for results/spill_plans.jsonl. The earlier 10 GHz
+survey meshes now estimate 10.39 GB bare and 25.23 GB impedance with
+disk budgets of 26.19 GB and 71.56 GB respectively. These use assumed
+ranks. Next test actual compression, optimized panel evaluation and
+the angular workspace. Wait for the higher-accuracy 3 and 4 GHz
+comparisons in session 37697 before starting heavy new timings.

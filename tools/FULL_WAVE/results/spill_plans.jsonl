@@ -1,0 +1,2 @@
+{"model": {}, "dof": 237204, "looks": 181, "reserve": 2722128763, "allocate": 11021766584, "estimate": 10388325155, "dtype": "complex64", "leaf": 1280, "tolerance": 1e-05, "disk": 26193477358, "chunk": 25}
+{"model": {"blocks": {"*": {"minus": "pec", "plus": "air", "impedance": [100, 15]}}}, "dof": 474408, "looks": 181, "reserve": 5333706488, "allocate": 8410188859, "estimate": 25226973493, "dtype": "complex64", "leaf": 1280, "tolerance": 1e-05, "disk": 71556885203, "chunk": 12}
