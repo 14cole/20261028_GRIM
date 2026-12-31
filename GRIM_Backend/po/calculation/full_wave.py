@@ -34,6 +34,13 @@ _ROUNDS = 6
 # The share of the magnetic field equation on bare metal. The electric one alone has false resonances
 # of the closed body, at single frequencies.
 _SHARE = 0.05
+# And the least loss of the inner side of a coating, per size of its impedance.
+_LOSS = 0.1
+# Waves along a coating that lose more than this per 1/k are gone before they matter, and no triangles
+# are finer for one than by the second number.
+_DAMPED, _FINEST = 0.5, 2.5
+# How much longer a pair of triangles takes on coated skin, over that on metal.
+_COATED_PAIR = 0.4
 # Solids nearer to each other than this, per body size, touch.
 _MEET = 1e-5
 # Frequencies this near to each other are solved on the same triangles.
@@ -206,37 +213,65 @@ def _touches(skin, reach):
     return found >= 0
 
 
-def _unknowns(skin):
+def _unknowns(skin, coated=None):
     """(triangles, 3) numbers of the currents that cross the side across from each corner, from 1, with
-    the sign of their way through it; and how many there are."""
+    the sign of their way through it: the electric ones, the magnetic ones or None, and how many there
+    are. A magnetic one runs on coated skin only, and does not cross its border with metal."""
     begin, end = np.roll(skin.faces, -1, axis=1).ravel(), np.roll(skin.faces, 1, axis=1).ravel()
     side = np.minimum(begin, end).astype(np.int64) * len(skin.points) + np.maximum(begin, end)
     found, number = np.unique(side, return_inverse=True)
-    sign = np.where(begin < end, 1, -1)
-    return ((number.ravel() + 1) * sign).reshape(-1, 3).astype(np.int32), len(found)
+    number, count = number.ravel(), len(found)
+    sign = np.where(begin < end, 1, -1).astype(np.int32)
+    electric = ((number + 1) * sign).reshape(-1, 3).astype(np.int32)
+    if coated is None or not coated.any():
+        return electric, None, count
+    both = np.bincount(number, np.repeat(coated, 3)) == 2
+    magnetic = np.where(both, count + np.cumsum(both), 0)[number] * sign
+    return electric, magnetic.reshape(-1, 3).astype(np.int32), count + int(both.sum())
+
+
+def _coat(z):
+    """What ``fw_rows`` needs of the impedances of the triangles, zero for metal.
+
+    The closed skin has a field inside, too, which must be zero. It is, as the inner side of a coating
+    has an impedance as well and takes its energy, if it has enough loss."""
+    inside = np.maximum(z.real, _LOSS * np.abs(z)) + 1j * z.imag
+    both, found = np.where(z == 0.0, 1.0, z + inside), np.zeros((len(z), 3), complex)
+    found[:] = np.stack([z * inside / both, 1.0 / both, 0.5 * (inside - z) / both], axis=1)
+    found[z == 0.0] = 0.0
+    return np.ascontiguousarray(found.view(float).reshape(-1, 6))
 
 
 class System:
-    """The equations of a body on given triangles at one frequency, and their solution."""
+    """The equations of a body on given triangles at one frequency, and their solution.
 
-    def __init__(self, skin, frequency_ghz, threads=1):
+    ``impedance`` is that of the skin over that of free space for each number in ``skin.coat``, with zero
+    for metal. Without it all is metal."""
+
+    def __init__(self, skin, frequency_ghz, threads=1, impedance=None):
         self.corners = np.ascontiguousarray(skin.triangles, dtype=float)
         self.k = 2.0 * math.pi * frequency_ghz * 1e9 / C0
-        self.electric, self.size = _unknowns(skin)
+        z = np.zeros(len(skin.faces), complex) if impedance is None else np.asarray(impedance, complex)[skin.coat]
+        self.electric, self.magnetic, self.size = _unknowns(skin, z != 0.0)
+        self.metal = int(np.abs(self.electric).max())       # so many electric currents, before the others
+        self.coat = None if self.magnetic is None else _coat(z)
         self.threads = threads
         self.matrix = self.factors = None
 
     def rows(self, some):
         """Some triangles against every one: the rows of the matrix that they add to, and what."""
-        wanted, place = np.unique(np.abs(self.electric[some]), return_inverse=True)
-        place = np.ascontiguousarray(place.reshape(-1, 3), dtype=np.int32)
-        found = np.zeros((len(wanted), self.size), np.complex64)
+        currents = [self.electric] if self.magnetic is None else [self.electric, self.magnetic]
+        wanted, place = np.unique(np.abs([each[some] for each in currents]), return_inverse=True)
+        first = int(wanted[0] == 0)             # no current
+        place = np.ascontiguousarray(place.reshape(len(currents), -1, 3) - first, dtype=np.int32)
+        found = np.zeros((len(wanted) - first, self.size), np.complex64)
         if _library().fw_rows(
-                _at(self.corners), ctypes.c_int64(len(self.corners)), _at(self.electric), None, None,
-                _at(some.astype(np.int64)), ctypes.c_int64(len(some)), _at(place), None,
-                ctypes.c_int64(self.size), ctypes.c_double(self.k), ctypes.c_double(_SHARE), _at(found)):
+                _at(self.corners), ctypes.c_int64(len(self.corners)), _at(self.electric), _at(self.magnetic),
+                _at(self.coat), _at(some.astype(np.int64)), ctypes.c_int64(len(some)), _at(place[0]),
+                None if self.magnetic is None else _at(place[1]), ctypes.c_int64(self.size),
+                ctypes.c_double(self.k), ctypes.c_double(_SHARE), _at(found)):
             raise MemoryError
-        return wanted - 1, found
+        return wanted[first:] - 1, found
 
     def fill(self, told=lambda share: None):
         """Every triangle against every other. ``told`` hears the share that is done."""
@@ -284,9 +319,11 @@ class System:
                     out, right = (np.zeros((2, end - begin, self.size), kind) for kind in (complex, np.complex64))
                     d, v, h = (each[first + begin:first + end] for each in (looks, vertical, horizontal))
                     library.fw_waves(
-                        _at(self.corners), ctypes.c_int64(len(self.corners)), _at(self.electric), None, None,
-                        _at(d), _at(v), _at(h), ctypes.c_int64(end - begin), ctypes.c_int64(self.size),
-                        ctypes.c_double(self.k), ctypes.c_double(_SHARE), _at(out), _at(right))
+                        _at(self.corners), ctypes.c_int64(len(self.corners)), _at(self.electric),
+                        _at(self.magnetic), _at(self.coat), _at(d), _at(v), _at(h),
+                        ctypes.c_int64(end - begin), ctypes.c_int64(self.size), ctypes.c_double(self.k),
+                        ctypes.c_double(_SHARE), _at(out), _at(right))
+                    out[..., self.metal:] *= -1.0       # what a magnetic current sends has the other sign
                     wave[:, begin:end], sides[:, begin:end] = out, right
 
                 list(pool.map(some, range(len(steps) - 1)))
@@ -307,37 +344,37 @@ def _bytes(unknowns, looks):
 
 
 class Size(NamedTuple):
-    """What sets the time and the memory of a body in full wave: its skin and its sharp edges, in
-    units of the mesh."""
+    """What sets the time and the memory of a body in full wave: its skin and its sharp edges, in units
+    of the mesh, and the share of the skin that is coated."""
 
     area: float
     edges: float
+    coated: float = 0.0
     more: float = 1.0       # the number of the triangles per the one that the rule here gives
 
     @classmethod
-    def of(cls, shape):
+    def of(cls, shape, coated=0.0):
         return cls(float(shape.area.sum()),
-                   float(np.linalg.norm(shape.edges[:, 0] - shape.edges[:, 1], axis=1).sum()))
+                   float(np.linalg.norm(shape.edges[:, 0] - shape.edges[:, 1], axis=1).sum()), coated)
 
-    def side(self, frequency_ghz, scale=1.0):
-        """The side of the triangles, in meters. ``scale`` is the unit of the mesh."""
+    def side(self, frequency_ghz, finer=1.0, scale=1.0):
+        """The side of the triangles, in meters. ``finer`` is as from ``finer_for``, ``scale`` the unit of
+        the mesh."""
         wave = C0 / (frequency_ghz * 1e9)
-        count = 1.5 * self._triangles(_SIDE * wave, scale)
-        return wave * _SIDE * min(
-            1.0, max(_FINE / _SIDE, math.sqrt(count / _FEW)), math.sqrt(count / _LEAST))
+        count = 1.5 * self._triangles(_SIDE * wave / scale)
+        return wave * min(_SIDE * max(_FINE / _SIDE, math.sqrt(count / _FEW)),
+                          _SIDE * math.sqrt(count / _LEAST), _SIDE / finer)
 
-    def _triangles(self, side, scale):
-        return _ON_SKIN * self.area * scale ** 2 / side ** 2 + _AT_EDGES * self.edges * scale / side
+    def _triangles(self, side):
+        return _ON_SKIN * self.area / side ** 2 + _AT_EDGES * self.edges / side
 
-    def triangles(self, frequency_ghz, scale=1.0):
-        return self.more * self._triangles(self.side(frequency_ghz, scale), scale)
+    def triangles(self, side):
+        """How many there are with this side, in units of the mesh."""
+        return self.more * self._triangles(side)
 
-    def counted(self, triangles, frequency_ghz, scale=1.0):
-        """The same for a body that has so many triangles at this frequency."""
-        return self._replace(more=self.more * triangles / self.triangles(frequency_ghz, scale))
-
-    def bytes(self, frequency_ghz, looks, scale=1.0):
-        return _bytes(1.5 * self.triangles(frequency_ghz, scale), looks)
+    def counted(self, triangles, side):
+        """The same for a body that has so many triangles with this side."""
+        return self._replace(more=triangles / self._triangles(side))
 
 
 class Speed(NamedTuple):
@@ -346,14 +383,66 @@ class Speed(NamedTuple):
     pair: float
     step: float
 
-    def parts(self, triangles, looks):
-        """Of one frequency: the matrix, its factors and the looks."""
-        unknowns = 1.5 * triangles
-        return (self.pair * triangles ** 2, self.step * _steps(unknowns),
-                looks * (3.0 * self.step * unknowns ** 2 + 1.5 * self.pair * triangles))
 
-    def seconds(self, triangles, looks):
-        return sum(self.parts(triangles, looks))
+class Plan:
+    """The triangles of a run at each of its frequencies, and the time and the memory that they take."""
+
+    def __init__(self, size, frequencies_ghz, looks, impedance=None, scale=1.0):
+        self.size, self.looks, self.scale = size, looks, scale
+        finer = finer_for(impedance, len(frequencies_ghz))
+        self.groups = []                    # (columns, frequency, side in meters), from the highest down
+        for group in _groups(frequencies_ghz):
+            top = float(frequencies_ghz[group[0]])
+            self.groups.append((group, top, size.side(top, max(finer[group]), scale)))
+
+    def counted(self, triangles, side):
+        """Take note that the body has so many triangles with this side, in meters."""
+        self.size = self.size.counted(triangles, side / self.scale)
+
+    def triangles(self, side):
+        return self.size.triangles(side / self.scale)
+
+    def unknowns(self, side):
+        return 1.5 * self.triangles(side) * (1.0 + self.size.coated)
+
+    def largest(self):
+        """The frequency that needs the most memory, and its side."""
+        return min(((top, side) for _group, top, side in self.groups), key=lambda each: each[1])
+
+    def bytes(self):
+        return _bytes(self.unknowns(self.largest()[1]), self.looks)
+
+    def too_much(self, **more):
+        """As ``too_much`` says it."""
+        return too_much(self.bytes(), self.largest()[0], **more)
+
+    def parts(self, speed):
+        """Seconds of each frequency, in the order of the groups: the matrix, its factors and the looks."""
+        found = []
+        for group, _top, side in self.groups:
+            triangles, unknowns = self.triangles(side), self.unknowns(side)
+            pair = speed.pair * (1.0 + _COATED_PAIR * self.size.coated)
+            found += [(pair * triangles ** 2, speed.step * _steps(unknowns), self.looks * (
+                3.0 * speed.step * unknowns ** 2 + 1.5 * speed.pair * triangles))] * len(group)
+        return found
+
+    def seconds(self, speed):
+        """How long the run takes, about."""
+        return _START + sum(map(sum, self.parts(speed)))
+
+
+def finer_for(impedance, count):
+    """How much shorter than in air the waves along the skin are at each of ``count`` frequencies.
+
+    ``impedance`` (coating, frequency) is over that of free space. A coating with a positive reactance
+    guides one kind of wave, and one with a negative reactance the other.
+    """
+    if impedance is None:
+        return np.ones(count)
+    z = np.asarray(impedance, complex)
+    z = np.where(z == 0.0, 1.0, z)
+    along = np.sqrt(np.where(z.imag > 0.0, 1.0 - z ** 2, 1.0 - 1.0 / z ** 2))
+    return np.clip(np.where(np.abs(along.imag) < _DAMPED, along.real, 1.0), 1.0, _FINEST).max(axis=0, initial=1.0)
 
 
 def threads_here():
@@ -371,13 +460,6 @@ def _groups(frequencies):
         else:
             found.append([int(column)])
     return found
-
-
-def seconds_of(size, frequencies_ghz, looks, speed, scale=1.0):
-    """How long the run takes, about."""
-    return _START + sum(
-        len(group) * speed.seconds(size.triangles(max(frequencies_ghz[at] for at in group), scale), looks)
-        for group in _groups(list(frequencies_ghz)))
 
 
 def too_much(needed, frequency_ghz, *, sure=1.0, idle=True):
@@ -429,8 +511,8 @@ def _steps(unknowns):
 class _Left:
     """How long a run still takes, told twice a second while it goes on."""
 
-    def __init__(self, counts, looks, speed, tell):
-        self._parts = [speed.parts(count, looks) for count in counts]
+    def __init__(self, parts, tell):
+        self._parts = parts                 # of each frequency, as from Plan.parts
         self._rate, self._at, self._share, self._begun = [1.0, 1.0, 1.0], (0, 0), 0.0, time.monotonic()
         self._over = threading.Event()
         self._tell, self._thread = tell, threading.Thread(target=self._watch, daemon=True)
@@ -467,24 +549,22 @@ class _Left:
         self._thread.join()
 
 
-def _run(skin, size, directions, frequencies, threads, tell, found):
+def _run(skin, size, directions, frequencies, impedance, threads, tell, found):
     """Solve all frequencies. ``found(column, field, unknowns)`` gets each of them."""
-    groups, looks = _groups(frequencies), len(directions)
-    skins = {}
-    for number, group in enumerate(groups):
-        frequency = frequencies[group[0]]
-        skins[number] = even(skin, size.side(frequency))
-        if said := too_much(_bytes(1.5 * len(skins[number].faces), looks), frequency):
-            raise ValueError(said)
-        if number == 0:
-            size = size.counted(len(skins[0].faces), frequency)
-            left = _Left([size.triangles(frequencies[each[0]]) for each in groups for _ in each],
-                         looks, measured_speed(skins[0], frequency), tell)
+    plan = Plan(size, frequencies, len(directions), impedance)
+    layers = None if impedance is None else np.concatenate([np.zeros((1, len(frequencies))), impedance])
+    left, at = None, 0
     try:
-        at = 0
-        for number, group in enumerate(groups):
+        for group, top, side in plan.groups:
+            triangles = even(skin, side)
             for column in group:
-                system = System(skins[number], frequencies[column], threads)
+                system = System(triangles, frequencies[column], threads,
+                                None if layers is None else layers[:, column])
+                if said := too_much(_bytes(system.size, plan.looks), frequencies[column]):
+                    raise ValueError(said)
+                if left is None:
+                    plan.counted(len(triangles.faces), side)
+                    left = _Left(plan.parts(measured_speed(triangles, top)), tell)
                 left.begin(at, 0)
                 system.fill(left.share)
                 left.end()
@@ -495,11 +575,11 @@ def _run(skin, size, directions, frequencies, threads, tell, found):
                 field = system.fields(directions, left.share)
                 left.end()
                 found(column, field, system.size)
-                del system
                 at += 1
-            del skins[number]
+                del system
     finally:
-        left.close()
+        if left is not None:
+            left.close()
 
 
 def serve(connection):
@@ -512,8 +592,8 @@ def serve(connection):
 
     try:
         send("ready")
-        skin, size, directions, frequencies, threads = connection.recv()
-        _run(Skin(*skin), Size(*size), directions, frequencies, threads, lambda seconds: send("left", seconds),
+        skin, size, *rest = connection.recv()
+        _run(Skin(*skin), Size(*size), *rest, lambda seconds: send("left", seconds),
              lambda column, field, size: send("found", column, field, size))
         send("done")
     except ValueError as exc:
@@ -545,17 +625,22 @@ def _process(threads):
             process.join()
 
 
-def solved_fields(shape, directions, frequencies_ghz, *, cancel_check=None, report=None):
+def solved_fields(shape, directions, frequencies_ghz, *, impedance=None, cancel_check=None, report=None):
     """(F_vv, F_hh, F_vh) of a ``MeshShape`` in meters, as an array (look, frequency, 3), and the number
     of unknowns at each frequency.
 
     ``directions`` point at the radar. V and H are those of the frame of the mesh, V in the plane of its
-    z axis. ``report(seconds)`` hears how long it still takes.
+    z axis. ``impedance`` is that of the coatings at each frequency, over that of free space, (coating,
+    frequency): the first for the triangles with 1 in ``shape.skin``. Zero is metal, and so is all without
+    it. ``report(seconds)`` hears how long it still takes.
     """
+    from GRIM_Backend.po.calculation.mesh_estimate import _coated_share
+
     looks, frequencies = np.asarray(directions, float), [float(each) for each in frequencies_ghz]
     skin = skin_of(shape, cancel_check)
-    size, top = Size.of(shape), max(frequencies)
-    if said := too_much(size.bytes(top, len(looks)), top, sure=2.0):    # no need to make the triangles first
+    size = Size.of(shape, 0.0 if impedance is None else _coated_share(shape))
+    # No need to make the triangles first where it is far too much.
+    if said := Plan(size, frequencies, len(looks), impedance).too_much(sure=2.0):
         raise ValueError(said)
     result, sizes = np.empty((len(looks), len(frequencies), 3), complex), [0] * len(frequencies)
     with _process(threads := threads_here()) as (connection, process):
@@ -571,7 +656,7 @@ def solved_fields(shape, directions, frequencies_ghz, *, cancel_check=None, repo
                     raise EOFError
                 what, *told = connection.recv()
                 if what == "ready":             # sent before, it could wait for a reader that never comes
-                    connection.send((tuple(skin), tuple(size), looks, frequencies, threads))
+                    connection.send((tuple(skin), tuple(size), looks, frequencies, impedance, threads))
                 elif what == "left":
                     if report is not None:
                         report(told[0])

@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import runpy
 import shutil
 import sys
@@ -2032,11 +2033,23 @@ class PoSolver(BuildFiles):
         enter_samples(page.axes["frequencies_ghz"], "3")
         self.look()
         self.assertFalse(page.mesh_hint.isVisible())
-        # A coating is not for full wave.
+        # Coated skin takes four times the memory, and is solved as well.
         (self.dir / "ram.csv").write_text(RAM)
+        enter_samples(page.axes["frequencies_ghz"], "60")
+        self.look()
+        told = lambda: float(re.search(r"([\d.,]+) GB", page.run_time.text() + page.mesh_hint.text())[1].replace(",", ""))
+        bare = told()
         self.coat(self.dir / "ram.csv")
+        self.assertEqual((name(), page.run_time.text()), ("body_full_wave_ram", ""))    # not at 60 GHz
         page.solve_button.click()
-        self.assertEqual(page.error.text(), mesh_estimate.FULL_WAVE_IS_BARE)
+        self.assertIn("covers 2 to 4 GHz", page.error.text())
+        (self.dir / "wide.csv").write_text(RAM.replace("4e9", "9e10"))
+        self.coat(self.dir / "wide.csv")
+        self.assertTrue(3.0 * bare < told() < 5.0 * bare, (bare, told()))
+        enter_samples(page.axes["frequencies_ghz"], "3")
+        self.look()
+        self.solve()
+        self.assertIn("metal coated as in wide.csv, full wave", page.runs.runs[-1].tip())
         self.material("", "Metal (PEC)")
         # A mesh that it cannot solve says why, also when Solve was pressed before that was known.
         write_stl(self.dir / "open.stl", box()[1:])
