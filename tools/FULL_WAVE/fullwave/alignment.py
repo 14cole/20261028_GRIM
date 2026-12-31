@@ -58,15 +58,18 @@ def _principal(t,a):
         j = int(np.argmax(repeat))
         u,v = axes[:,j],axes[:,j+1]
         from .assembly import quadrature
-        rule = quadrature('six')
-        phase = 0j
-        scale = 0.
-        for i in range(0,len(t),4096):
-            part = slice(i,i+4096)
-            z = (x[part]@u)+1j*(x[part]@v)
-            harmonic = (z@rule[:,:3].T)**4
-            phase += weight[part]@(harmonic@rule[:,3])
-            scale += weight[part]@(abs(harmonic)@rule[:,3])
+        def moment(degree):
+            rule = quadrature('six' if degree==4 else 'twelve')
+            phase = 0j
+            scale = 0.
+            for i in range(0,len(t),4096):
+                part = slice(i,i+4096)
+                z = (x[part]@u)+1j*(x[part]@v)
+                harmonic = (z@rule[:,:3].T)**degree
+                phase += weight[part]@(harmonic@rule[:,3])
+                scale += weight[part]@(abs(harmonic)@rule[:,3])
+            return phase,scale
+        phase,scale = moment(4)
         if abs(phase)>scale*1.e-6:
             angle = np.angle(phase)/4
             u1 = np.cos(angle)*u+np.sin(angle)*v
@@ -74,8 +77,22 @@ def _principal(t,a):
             if aligned and (max(abs(u1))>1.-1.e-13 or max(abs(u1+v1))>np.sqrt(2.)-1.e-12):
                 return np.eye(3)
             axes[:,j],axes[:,j+1] = u1,v1
-        elif aligned:
-            return np.eye(3)
+        else:
+            # With three or six lobes the fourth moment vanishes. One of
+            # the orthogonal axes from the sixth moment can still be a
+            # mirror normal. Favor a horizontal one when several qualify.
+            # This is only a proposal. detect() checks actual triangles.
+            phase,scale = moment(6)
+            if abs(phase)>scale*1.e-6:
+                angles = np.angle(phase)/6+np.arange(6)*np.pi/6
+                other = np.cross(u,v)
+                horizontal = np.cross([0.,0.,1.],other)
+                if np.linalg.norm(horizontal)<1.e-8:
+                    horizontal = np.array([1.,0.,0.])
+                angle = angles[np.argmax(abs(np.cos(angles)*(horizontal@u)+np.sin(angles)*(horizontal@v)))]
+                axes[:,j],axes[:,j+1] = np.cos(angle)*u+np.sin(angle)*v,np.cos(angle)*v-np.sin(angle)*u
+            elif aligned:
+                return np.eye(3)
     elif aligned:
         return np.eye(3)
     for j in range(3):

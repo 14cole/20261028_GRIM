@@ -1327,3 +1327,17 @@ on SSE2. Rebuilt both libraries and confirmed the bytes with python
 native/build.py. All 12 tests passed with python -m unittest
 checks.test_wide checks.test_metal checks.test_projection
 checks.test_material_kernel. Next run the axial 10 GHz sweep.
+
+## Threefold symmetry and zero leakage
+
+With two equal inertia eigenvalues and no fourth harmonic, use a
+sixth surface moment for a candidate mirror normal. Keep testing the
+actual surface before splitting the matrix. python -m unittest
+checks.test_alignment passed all three tests including rotated and
+overlapping boxes. See the repeat commands in results/CHALLENGE.md.
+With the new vector kernel and alignment the 45 degree amplitudes
+fell below 6.31e-17 m in both cross-polar channels. Maximum dB change
+among the other 2888 samples was 0.2184 versus an independent finer
+exterior. No samples over 3 dB. The original score list is unchanged.
+Next document the independent volume refinement experiment. The
+10 GHz axial run is in progress with the vector dispatch at 649222d.

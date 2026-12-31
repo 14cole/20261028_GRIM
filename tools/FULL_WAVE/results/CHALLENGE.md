@@ -44,7 +44,13 @@ The closed can and sphere use the original controls. The open can uses GHOST wit
 | plate_2_in_thick | finer mesh | 38.73 | 402.2 | – |
 | plate_half_inch_thick | finer mesh | 36.34 | 359.1 | – |
 
+## Follow-up on the repeated principal moment
+
+The table above predates the sixth-moment orientation check. For the intersecting boxes the line of sight at 45° lies in a reflection plane. Both cross-polar amplitudes should vanish. The earlier finer mesh and the tested mesh both leaked there. With the additional alignment check the solver finds that plane, including on the independently constructed exterior. Of 2888 nonzero returns the worst change is 0.2184 dB, with 0 over 3 dB. At the 8 geometric zeros the largest computed amplitude is 6.302e-17 m. Same hardware and thread count. The finer reference took 59.43 s at 1234.6 MiB, the test 9.35 s at 464.1 MiB. The [repeat miss file](mirror_misses.csv) uses the same zero rule.
+
 ## Reproduce in tools/FULL_WAVE
+
+For the original inputs and algorithms use commit 69f7e51. Run the mirror repeat on the updated branch. Use the same root fixture command in both checkouts.
 
 ```bash
 export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
@@ -52,5 +58,8 @@ python orchestration/checks/full_wave/bodies.py ../.. scratch/fixtures odd
 python -m checks.challenge --prepare > results/odd_prepare.jsonl
 python -m checks.challenge --solve > results/odd_runs.jsonl
 python -m checks.challenge > results/odd_all.jsonl
+python -m checks.challenge --prepare boxes_cross --tag mirror > results/mirror_prep.jsonl
+python -m checks.challenge --solve boxes_cross --tag mirror > results/mirror_run.jsonl
+python -m checks.challenge boxes_cross --tag mirror --misses results/mirror_misses.csv > results/mirror_all.jsonl
 python -m checks.challenge_report
 ```

@@ -10,6 +10,22 @@ from orchestration.checks.full_wave import bodies
 
 
 class Alignment(unittest.TestCase):
+    def test_threefold(self):
+        from checks.odd import boxes
+        # The transverse second moment is repeated. The fourth harmonic
+        # also vanishes, but the sixth retains the three mirror planes.
+        for tri in (boxes(True),np.concatenate([
+                bodies.box([-.1]*3,[.1]*3),bodies.box([0.]*3,[.2]*3)])):
+            for rotation in (np.eye(3),Rotation.from_rotvec([.37,.64,-.2]).as_matrix()):
+                a,frame = align(tri@rotation.T,Options())
+                sym = detect(prepare_pec(a))
+                self.assertGreaterEqual(sym.order,2)
+                for axis in sym.axes:
+                    normal = frame.axes[:,axis]@rotation
+                    np.testing.assert_allclose(sorted(abs(normal)),[0,2**-.5,2**-.5],atol=1.e-11)
+                if np.array_equal(rotation,np.eye(3)):
+                    np.testing.assert_allclose(abs(frame.axes[:,sym.axes[0]]),[2**-.5,2**-.5,0.],atol=1.e-11)
+
     def test_rotated(self):
         q = Rotation.from_rotvec([.17,-.63,.51]).as_matrix()
         t = bodies.turned(bodies.CAN,36)

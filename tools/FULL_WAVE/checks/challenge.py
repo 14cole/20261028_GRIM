@@ -79,7 +79,7 @@ def field(grid):
 
 
 def output(name,prepare,tag):
-    stage = 'control' if prepare else tag
+    stage = ('control' if tag=='standard' else 'control-'+tag) if prepare else tag
     return SCRATCH/f'odd-{stage}-{name}.npy'
 
 

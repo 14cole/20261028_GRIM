@@ -69,7 +69,28 @@ def run():
             error = f"{r['worst_dB']:.4g}" if 'worst_dB' in r else '–'
             line(f"| {r['name']} | {r['comparison']} | {r['seconds']:.2f} | {r['peak_MiB']:.1f} | {error} |")
         line()
+        if Path('results/mirror_all.jsonl').exists():
+            d, = read('results/mirror_all.jsonl')
+            control, = read('results/mirror_prep.jsonl')
+            trial, = read('results/mirror_run.jsonl')
+            line('## Follow-up on the repeated principal moment')
+            line()
+            line('The table above predates the sixth-moment orientation check. For the intersecting '
+                 'boxes the line of sight at 45° lies in a reflection plane. Both cross-polar '
+                 'amplitudes should vanish. The earlier finer mesh and the tested mesh both '
+                 'leaked there. With the additional alignment check the solver finds that plane, '
+                 f"including on the independently constructed exterior. Of {d['looks']} nonzero "
+                 f"returns the worst change is {d['worst_dB']:.4f} dB, with {d['over_3dB']} over "
+                 f"3 dB. At the {d['numerical_nulls']} geometric zeros the largest computed "
+                 f"amplitude is {d['null_max_m']:.4g} m. Same hardware and thread count. The "
+                 f"finer reference took {control['seconds']:.2f} s at {control['peak_MiB']:.1f} MiB, "
+                 f"the test {trial['seconds']:.2f} s at {trial['peak_MiB']:.1f} MiB. The [repeat "
+                 "miss file](mirror_misses.csv) uses the same zero rule.")
+            line()
         line('## Reproduce in tools/FULL_WAVE')
+        line()
+        line('For the original inputs and algorithms use commit 69f7e51. Run the mirror repeat on '
+             'the updated branch. Use the same root fixture command in both checkouts.')
         line()
         line('```bash')
         line('export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4')
@@ -77,6 +98,9 @@ def run():
         line('python -m checks.challenge --prepare > results/odd_prepare.jsonl')
         line('python -m checks.challenge --solve > results/odd_runs.jsonl')
         line('python -m checks.challenge > results/odd_all.jsonl')
+        line('python -m checks.challenge --prepare boxes_cross --tag mirror > results/mirror_prep.jsonl')
+        line('python -m checks.challenge --solve boxes_cross --tag mirror > results/mirror_run.jsonl')
+        line('python -m checks.challenge boxes_cross --tag mirror --misses results/mirror_misses.csv > results/mirror_all.jsonl')
         line('python -m checks.challenge_report')
         line('```')
 
