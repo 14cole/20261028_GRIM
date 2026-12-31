@@ -165,7 +165,20 @@ These are the looks where two such references agree within 0.5 dB, 77% of them. 
 included, 98% were within 3 dB in full wave, and 48% with PO. The others were at least 30 dB below the highest
 look. The average level within 30 degrees of the nose was at most 0.6 dB off, and with PO up to 5.7 dB.
 
-It has its price: twice the frequency, or a body twice as long, takes up to 16 times the memory and 64 times
+Coatings are solved as well, from the same material files: on the whole body, on a part of it or on its blocks.
+This is how many looks were within 3 dB for the rocket with canards at 1 GHz, at every second degree of azimuth
+and at elevations 0, 10 and 30 degrees. The reference is bempp-cl, an open-source full-wave solver that is not
+part of GRIM:
+
+| Coating | PO | Full wave |
+| --- | --- | --- |
+| 60 + 170j ohm all over | 38% | 97.6% |
+| 113 + 151j ohm on the canards and fins | 44% | 99.5% |
+| 188 + 113j ohm on the body, bare canards and fins | 42% | 99.5% |
+
+The others were at least 31 dB below the highest look.
+
+Full wave has its price: twice the frequency, or a body twice as long, takes up to 16 times the memory and 64 times
 the time. The tab tells both beside **Solve**, once it has made the triangles for the highest frequency. For
 360 looks at one frequency, on four processor cores:
 
@@ -174,11 +187,18 @@ the time. The tab tells both beside **Solve**, once it has made the triangles fo
 | The example rocket, 60 in long | 10 seconds, 0.7 GB | 20 seconds, 1.7 GB | 20 seconds, 1.8 GB | 30 seconds, 2.4 GB | 3 minutes, 9 GB | 10 minutes, 22 GB |
 | A rocket with wings and fins, 100 in long | 15 seconds, 1.3 GB | 20 seconds, 1.6 GB | 80 seconds, 5 GB | 4 minutes, 11 GB | 30 minutes, 50 GB | 3 hours, 160 GB |
 
+These are bare. A body that is coated all over takes four times the memory and up to eight times the time, and
+one that is coated on half of its skin about twice the memory and three times the time.
+
 If a frequency needs more memory than is free, the tab says up to which one it fits. More looks take hardly
 any time. Each frequency is solved by itself, so 20 frequencies take 20 times as long as one. The run is a
 process of its own: **Cancel** ends it at once, and GRIM goes on if it runs out of memory.
 
-It needs bare metal, and a closed mesh. Solids may lie apart from each other, but not touch, nearly touch or
+A coating has the same impedance at every angle, as in PO. If it absorbs next to nothing and its reactance is
+negative, such as 0 - 150j ohm, the result is less sure on a body with sharp edges: on a thin disk one of five
+looks was more than 3 dB off.
+
+It needs a closed mesh. Solids may lie apart from each other, but not touch, nearly touch or
 run into each other, because current flows from one to the other there: join them to one solid in CAD. If a mesh
 cannot be solved, the box cannot be checked, and its tooltip says why.
 

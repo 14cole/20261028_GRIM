@@ -538,8 +538,30 @@ F_rs = -j k eta/(4 pi) integral of (e_r . J_s) exp(j k d.x) dS
 Triangles far from each other take three points each, and those nearer than 2.6 times the sum of their radii
 seven. Those that touch or nearly do have the static part `1/R` integrated exactly over one, at 48 points of the
 other that are denser at its sides. The C code is in `native/full_wave.c`. The equations are solved directly (LU),
-in single precision and in place, so a body of `N` sides takes `8 N^2` bytes. Cavities and thin fins are no
+in single precision and in place, so `N` unknown currents take `8 N^2` bytes. Cavities and thin fins are no
 trouble for that, as they are for iterations.
+
+### Coated skin
+
+A coating is one impedance `z` at each frequency, as in the estimate, here at every angle. The fields along
+the skin are then not zero but `E = z eta n x H`, and it carries a magnetic current `M` (over `eta`) besides
+`J`. Both are unknown on coated skin, and only `J` on metal. No `M` crosses the border between the two:
+
+```text
+L J + K M + a J - c n x M = E0/eta          a = z zi / (z + zi)
+L M - K J + b M - c n x J = H0              b = 1 / (z + zi),   c = (zi - z) / (2 (z + zi))
+```
+
+The skin has an inner side, too, and nothing is said about it by the coating. `zi` is the impedance that the
+solver gives it, `z` with a loss of at least 0.1 of its size. The field inside is zero either way, but only a
+loss makes that the one solution. With `zi = z` a sphere 0.9 wavelengths across, whose coating absorbs next
+to nothing (`z = -0.5j`), was more than 3 dB off at 222 of 362 looks, by a false resonance. With the loss inside
+every look is within 0.1 dB. It costs no unknowns.
+
+A coating that is not lossy guides a wave that is shorter than in air. It runs at `sqrt(1 - z^2)` times the
+wave number of air where the reactance is positive, and at `sqrt(1 - 1/z^2)` where it is negative. The wanted
+side of the triangles is at most 0.22 of that shorter wavelength, unless the wave dies out within a third of a
+wavelength.
 
 ### Triangles
 
@@ -571,9 +593,31 @@ Where two of them agree within 0.5 dB, 26 of 7,807 looks were more than 3 dB off
 8 dB or more below the lobe beside them. At 1.5 GHz two of the vehicles were also solved here with about three
 times as many unknowns: at least 98.5% of all looks changed by less than 3 dB, and 90% by less than 1 dB.
 
+With coatings, spheres 0.9 wavelengths across are within 2% of the exact solution. The round body was compared with
+GHOST again, with the coatings of the example rocket, in ohm:
+
+| Coating | Frequency | Unknowns | Average difference, VV / HH | Looks within 1 dB | Within 3 dB |
+| --- | --- | --- | --- | --- | --- |
+| Magnetic, 15+89j, all over | 1.5 GHz | 8,184 | 0.30 / 0.08 dB | 97.0% | 99.4% |
+| Dielectric, 0+31j, all over | 1.5 GHz | 8,184 | 0.26 / 0.05 dB | 97.2% | 99.7% |
+| Magnetic on the front half | 1.5 GHz | 6,426 | 0.35 / 0.08 dB | 95.9% | 99.4% |
+| Magnetic in front, dielectric behind | 1.5 GHz | 8,142 | 0.32 / 0.07 dB | 95.9% | 98.9% |
+| Magnetic, 59+169j, all over | 3 GHz | 24,138 | 0.24 / 0.21 dB | 96.4% | 98.9% |
+| Magnetic on the front half | 3 GHz | 16,738 | 0.10 / 0.17 dB | 98.3% | 99.4% |
+| Magnetic in front, dielectric behind | 3 GHz | 21,258 | 0.12 / 0.12 dB | 99.4% | 100% |
+
+A disk 2 wavelengths wide and 0.02 thick, as thin as a fin, was coated all over, on both faces or on one: 96 to
+100% of the looks were within 3 dB of GHOST. With 5-150j ohm, which absorbs next to nothing, 80% were, and 97% with
+sides of 0.035 wavelengths. Such a wave clings to the sharp edge.
+
+The finned rocket with coatings in the guide was compared with bempp-cl 0.4.2, which is not part of GRIM, on other
+triangles, 5,934 of them. For spheres that setup was within 0.3 dB of the exact solution, and within 1.3 dB
+with 75+188j ohm. With 1.3 times as many triangles here, 99.8 to 100% of the looks changed by less than 3 dB at
+1 GHz, and with 1.75 times as many 99.3 to 99.6% at 2 GHz.
+
 The time that is told is reckoned from some of the triangles of the body itself, which are tried against
 all of them, and from a system of 3,200 unknowns. Runs with 10,000 to 22,000 unknowns took 0.8 to 1.2 times as
-long as told.
+long as told, bare or coated.
 
 ## Azimuth steps and run time
 

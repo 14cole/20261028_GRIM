@@ -5,6 +5,7 @@ The physics lives in ``GRIM_Backend.po.calculation.mesh_estimate``.
 from __future__ import annotations
 
 import ctypes
+from functools import lru_cache
 import json
 import math
 import os
@@ -73,6 +74,12 @@ def suggested_name(mesh, materials, method="po"):
     if len(found) > 2 or len("_".join(words)) > _MOST_LETTERS:
         words = [f"{len(found)}_coating{'s' if len(found) > 1 else ''}"]
     return "_".join([Path(mesh).stem, method, *words])
+
+
+@lru_cache(maxsize=64)
+def _impedance(file, _saved, frequencies):
+    """That of a coating at these frequencies over free space, read again when the file is saved anew."""
+    return coated_skin.bounded(coated_skin.skin_impedance(file, frequencies))
 
 
 class MeshSurvey(Survey):
@@ -581,7 +588,7 @@ class PoSolverWorkspace(QWidget):
             if max(self._entered("frequencies_ghz"), default=0.0) > good_to:
                 said = f"{said} The flat triangles stand for a round shape up to about {good_to:.2g} " \
                        "GHz. Export the mesh finer for higher frequencies.".lstrip()
-            said = f"{said} {self._full_wave_size()[2]}".strip()
+            said = f"{said} {self._full_wave_plan()[2]}".strip()
         elif survey is not None:
             size = "Reading the mesh\u2026"
         elif self.mesh.path():
@@ -609,25 +616,43 @@ class PoSolverWorkspace(QWidget):
         if none:
             self.full_wave.setChecked(False)
 
-    def _full_wave_size(self):
-        """What full wave needs for the entries: its full_wave.Size and Speed, once they are tried, and what
-        keeps it from solving them."""
+    def _full_wave_plan(self):
+        """The full_wave.Plan of the entries, how fast full wave is once that is tried, and what keeps it
+        from solving them."""
         survey, frequencies = self._survey, self._entered("frequencies_ghz")
         if not (self.full_wave.isChecked() and survey is not None and survey.full_size and len(frequencies)):
             return None, None, ""
-        size, top, scale = survey.full_size, max(frequencies), UNIT_SCALE_M[self.units.currentData()]
+        try:
+            impedance, share = self._coated_skin(tuple(frequencies))
+        except (OSError, ValueError):           # Solve says what is wrong with the file
+            return None, None, ""
+        scale, idle = UNIT_SCALE_M[self.units.currentData()], self._thread is None
         looks = math.prod(len(self._entered(key)) for key in ("azimuths_deg", "elevations_deg"))
-        no_room = lambda sure: full_wave.too_much(
-            size.bytes(top, looks, scale), top, sure=sure, idle=self._thread is None)
-        if said := no_room(3.0):                # whatever the count is
-            return size, None, said
-        found = survey.ask_full_wave(size.side(top, scale) / scale, top * scale)
+        plan = full_wave.Plan(survey.full_size._replace(coated=share), frequencies, looks, impedance, scale)
+        if said := plan.too_much(sure=3.0, idle=idle):      # whatever the count is
+            return plan, None, said
+        top, side = plan.largest()
+        found = survey.ask_full_wave(side / scale, top * scale)
         if survey.running():
             self._look.start()
         if not isinstance(found, tuple):
-            return size, None, found or ""
-        size = size.counted(found[0], top, scale)
-        return size, found[1], no_room(1.0)
+            return plan, None, found or ""
+        plan.counted(found[0], side)
+        return plan, found[1], plan.too_much(idle=idle)
+
+    def _coated_skin(self, frequencies):
+        """The impedance of each coating at these frequencies, (coating, frequency) or None without one,
+        and the share of the skin that has any."""
+        materials = self._coated_lines()
+        if not materials:
+            return None, 0.0
+        if self._has_blocks():
+            share = sum(self._survey.blocks.get(name, 0.0) for name in materials)
+        else:
+            part = self._area_survey if self.area else None
+            share = 1.0 if part is None or part.share is None else part.share
+        return np.array([_impedance(file, tuple(last_saved([file])), frequencies)
+                         for file in dict.fromkeys(materials.values())]), share
 
     def _no_round_body(self):
         """Why GHOST has nothing to solve in this mesh."""
@@ -649,21 +674,21 @@ class PoSolverWorkspace(QWidget):
     def _tell_the_looks(self):
         survey, takes = self._survey, ""
         frequencies, azimuths, elevations = map(self._entered, self.axes)
-        full, scale, memory = self.full_wave.isChecked(), UNIT_SCALE_M.get(self.units.currentData(), 1.0), ""
-        size, speed, _wrong = self._full_wave_size()
+        full, memory = self.full_wave.isChecked(), ""
+        plan, speed, _wrong = self._full_wave_plan()
         if survey is not None and not full:
             speed = survey.speeds.get(
                 (any(self.materials.materials().values()), self.advanced.bounces() == 1))
         if speed and frequencies and azimuths and elevations:
             looks = len(azimuths) * len(elevations)
             if full:
-                seconds = full_wave.seconds_of(size, frequencies, looks, speed, scale)
-                memory = f" and {size.bytes(max(frequencies), looks, scale) / 1e9:,.1f} GB of memory"
+                seconds, memory = plan.seconds(speed), f" and {plan.bytes() / 1e9:,.1f} GB of memory"
             else:
                 seconds = speed.seconds(looks, len(frequencies))
             if self.round_body.isChecked() and survey.round_body:
                 # The looks of the body alone take about as long as those of the whole mesh.
-                seconds = 2.0 * seconds + round_body.seconds_of(survey.round_body, frequencies, scale)
+                seconds = 2.0 * seconds + round_body.seconds_of(
+                    survey.round_body, frequencies, UNIT_SCALE_M[self.units.currentData()])
             words = estimate_advice.in_words(seconds)
             takes = (f"Takes {'about ' if words[0].isdigit() else ''}{words}{memory} for {looks:,} "
                      f"look{'s' if looks > 1 else ''}.")
@@ -741,6 +766,7 @@ class PoSolverWorkspace(QWidget):
     def _materials_changed(self):
         self.error.hide()
         self._agreed = self._coated_lines()
+        self._tell_the_mesh()                   # a coating can take more memory than there is
         self._tell_the_skin()
         self._tell_the_looks()
         self._draw_shape()
@@ -1060,10 +1086,6 @@ class PoSolverWorkspace(QWidget):
             found[key] = entry.samples()
         mesh_estimate.check_estimate_grid(*(found[key] for key in self.axes))
         materials = self.materials.materials()
-        if full and any(materials.values()):
-            raise ValueError(mesh_estimate.FULL_WAVE_IS_BARE)
-        if wrong := self._full_wave_size()[2]:
-            raise ValueError(wrong)
         if _BODY in materials:
             found.update(self._checked_coating(mesh, found, materials[_BODY]))
         else:
@@ -1071,6 +1093,8 @@ class PoSolverWorkspace(QWidget):
             for block, file in materials.items():
                 if file:
                     self._check_coating(file, found["frequencies_ghz"], block)
+        if wrong := self._full_wave_plan()[2]:
+            raise ValueError(wrong)
         if not self.output.path():
             raise ValueError("Enter a name for the result.")
         output = Path(self.output.path())

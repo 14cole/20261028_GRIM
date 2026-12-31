@@ -12,12 +12,13 @@ from scipy.special import spherical_jn, spherical_yn
 
 from GRIM_Backend.geometry.frames import CAD2AXIS
 from GRIM_Backend.po.calculation import full_wave, mesh_estimate, round_body
-from GRIM_Backend.po.calculation.full_wave import Size, System, even, skin_of, solved_fields
+from GRIM_Backend.po.calculation.full_wave import Plan, Size, System, even, finer_for, skin_of, solved_fields
 from GRIM_Backend.po.calculation.mesh_estimate import MeshShape, estimate_body_from_mesh
 from GRIM_Backend.po.calculation.native import build
 from GRIM_Backend.tests.test_assembly_features import Files, amplitude, box, load, write_stl
 from GRIM_Backend.tests.test_assembly_mesh import round_mesh
 from GRIM_Backend.tests.test_assembly_round_body import OUTLINE, by_hand, grown
+from GRIM_Backend.tests.test_assembly_surface_files import CORNERS, QUADS, TOP, write_exodus
 from ghost_backend.assembly.line_expansion import C0, _pol_unit_vectors
 
 
@@ -25,15 +26,17 @@ def level(field):
     return 20.0 * np.log10(np.abs(field))
 
 
-def sphere_field(k, radius):
-    """F of a metal sphere toward the radar, in meters, from the series of Mie."""
+def sphere_field(k, radius, z=0.0):
+    """F of a sphere toward the radar, in meters, from the series of Mie. ``z`` is the impedance of its
+    skin over that of free space."""
     x = k * radius
     n = np.arange(1, int(x + 4.0 * x ** (1.0 / 3.0) + 12.0))
     j, y = spherical_jn(n, x), spherical_yn(n, x)
     p, q = x * j, x * (j - 1j * y)
     dp = j + x * spherical_jn(n, x, True)
     dq = (j - 1j * y) + x * (spherical_jn(n, x, True) - 1j * spherical_yn(n, x, True))
-    return -1j / (2.0 * k) * np.sum((-1.0) ** n * (2 * n + 1) * (p / q - dp / dq))
+    return -1j / (2.0 * k) * np.sum((-1.0) ** n * (2 * n + 1) * (
+        (p + 1j * z * dp) / (q + 1j * z * dq) - (z * p + 1j * dp) / (z * q + 1j * dq)))
 
 
 def ball(count, radius):
@@ -101,6 +104,88 @@ class FullWave(unittest.TestCase):
         self.assertLess(least(0.0), 0.35)
         self.assertGreater(least(full_wave._SHARE), 0.6)
 
+    def test_a_coated_sphere_returns_what_the_exact_solution_says(self):
+        """Level and phase with loss, with either sign of the reactance, and with one for each frequency."""
+        radius, ghz, looks = 0.1, np.array([1.0, 1.4]), toward_radar(0.0, 37.0, 143.0)
+        for impedance in ([0.5, 0.5], [0.16 + 0.45j, 0.4 + 0.6j], [0.6 - 0.4j, 2.0 - 1.0j], [0.0, 0.05 + 0.2j]):
+            with self.subTest(impedance):
+                field, _unknowns = solved_fields(
+                    MeshShape(ball(24, radius)), looks, ghz, impedance=np.array([impedance]))
+                for column, (frequency, z) in enumerate(zip(ghz, impedance)):
+                    exact = sphere_field(2.0 * np.pi * frequency * 1e9 / C0, radius, z)
+                    np.testing.assert_allclose(field[:, column, :2], exact, atol=0.02 * abs(exact))
+
+    def test_a_coating_without_loss_has_no_false_resonance(self):
+        """The field inside the closed skin is zero only if the inner side of the coating has a loss, which
+        the outer one may lack."""
+        radius, k = 0.0879391, 2.0 * np.pi * 1.5e9 / C0
+        skin, looks = skin_of(MeshShape(ball(6, radius))), toward_radar(*np.arange(0.0, 181.0, 20.0))
+        z = 2.7e-5 - 0.5j
+
+        def off(loss):
+            with mock.patch.object(full_wave, "_LOSS", loss):
+                system = System(skin, 1.5, full_wave.threads_here(), [0.0, z])
+                system.fill()
+                system.factor()
+                field = system.fields(looks)[:, :2]
+            return np.abs(level(field) - level(sphere_field(k, radius, z))).max()
+
+        self.assertGreater(off(0.0), 5.0)
+        self.assertLess(off(full_wave._LOSS), 0.2)
+
+    def test_a_partly_coated_body_returns_what_ghost_says(self):
+        """Half of it bare, and with two coatings that meet."""
+        ghz, looks = np.array([2.0]), toward_radar(*np.arange(0.0, 181.0, 7.5))
+        mesh, segments = round_mesh(OUTLINE, 90), len(OUTLINE) - 1
+        front = mesh[:, :, 2].mean(axis=1) > OUTLINE[segments - 2, 1]       # the nose, before the tube
+        coatings = np.array([[0.16 + 0.45j], [0.9 + 0.2j]])
+        for rest in (0, 2):
+            with self.subTest(rest):
+                field, _unknowns = solved_fields(
+                    MeshShape(mesh, skin=np.where(front, 1, rest)), looks, ghz, impedance=coatings)
+                exact = round_body.solved_fields(
+                    by_hand(skin=[1] * (segments - 2) + [rest] * 2), looks, ghz,
+                    impedance=np.concatenate([[[0.0]], coatings]))
+                self.assertLess(np.linalg.norm(field - exact), 0.03 * np.linalg.norm(exact))
+                self.assertLess(np.abs(level(field[..., :2]) - level(exact[..., :2])).max(), 1.0)
+
+    def test_a_thin_coated_plate_returns_what_ghost_says(self):
+        """As thin as a fin, 0.02 wavelengths, with the coating around it or on one side."""
+        wave, looks = 0.2, toward_radar(*np.arange(0.0, 181.0, 7.5))
+        ghz, half = np.array([C0 / wave / 1e9]), 0.01 * wave
+        line = np.array([(0.0, half), (wave, half), (wave, -half), (0.0, -half)])
+        mesh = round_mesh(line, 90)
+        up = np.cross(mesh[:, 1] - mesh[:, 0], mesh[:, 2] - mesh[:, 0])[:, 2] > 1e-9
+        coating = np.array([[0.3 + 0.2j]])
+        for skin, numbers in ((np.ones(len(mesh), int), [1, 1, 1]), (up.astype(int), [1, 0, 0])):
+            with self.subTest(numbers):
+                field, _unknowns = solved_fields(MeshShape(mesh, skin=skin), looks, ghz, impedance=coating)
+                disk = round_body.RoundBody(np.array([0.0, 0.0, 1.0]), np.zeros(3), line, np.array(numbers), 1.0, 0.0, 180)
+                exact = round_body.solved_fields(disk, looks, ghz, impedance=np.concatenate([[[0.0]], coating]))
+                self.assertLess(np.linalg.norm(field - exact), 0.02 * np.linalg.norm(exact))
+                strong = np.abs(exact[..., :2]) > 0.03 * np.abs(exact[..., :2]).max()
+                self.assertLess(np.abs(level(field[..., :2]) - level(exact[..., :2]))[strong].max(), 1.5)
+
+    def test_what_a_coating_takes(self):
+        """Finer triangles where the wave along it is shorter, and a second current where it lies."""
+        shorter = finer_for(np.array([[0.5, 1j, 0.05 + 0.2j, 0.0, 0.1 - 0.3j, 0.1 - 0.5j]]), 6)
+        np.testing.assert_allclose(shorter, [1.0, np.sqrt(2.0), 1.02, 1.0, 1.0, 2.16], atol=0.01)
+        np.testing.assert_array_equal(finer_for(None, 2), [1.0, 1.0])
+        shape = MeshShape(box((2.0, 5.0, 1.0)))
+        bare, coated, slow = (Plan(Size.of(shape, share), [3.0, 1.0], 100, impedance) for share, impedance in (
+            (0.0, None), (1.0, np.array([[0.5, 0.5]])), (1.0, np.array([[1j, 0.5]]))))
+        self.assertEqual([top for _group, top, _side in slow.groups], [3.0, 1.0])
+        self.assertEqual(coated.groups, bare.groups)
+        self.assertAlmostEqual(coated.bytes() / bare.bytes(), 4.0, delta=0.2)
+        self.assertAlmostEqual(bare.groups[0][2] / slow.groups[0][2], np.sqrt(2.0), places=6)
+        self.assertEqual(slow.largest()[0], 3.0)
+        self.assertEqual(Plan(Size.of(shape, 1.0), [1.0, 1.3], 1, np.array([[2j, 0.5]])).largest()[0], 1.0)
+        skin = even(skin_of(MeshShape(box(), skin=np.arange(12) % 2)), 0.05)
+        electric, magnetic, count = full_wave._unknowns(skin, skin.coat == 1)
+        self.assertEqual(count, len(skin.faces) * 3 // 2 + len(np.unique(np.abs(magnetic))) - 1)
+        self.assertFalse(magnetic[skin.coat == 0].any())
+        self.assertTrue((electric != 0).all())
+
     def test_a_round_body_returns_what_ghost_says(self):
         """Along its whole turn, with its phase and with the polarizations across its axis."""
         ghz, tilt = np.array([2.0]), Rotation.from_euler("xz", (35.0, 20.0), degrees=True).as_matrix()
@@ -145,7 +230,7 @@ class FullWave(unittest.TestCase):
             np.testing.assert_allclose(np.ptp(skin.points, axis=0), np.ptp(shape.triangles.reshape(-1, 3), axis=0),
                                        atol=0.06 * side)
             # The rule that sets the side comes near the number of them.
-            self.assertTrue(0.5 < Size.of(shape)._triangles(side, 1.0) / len(faces) < 2.0)
+            self.assertTrue(0.5 < Size.of(shape).triangles(side) / len(faces) < 2.0)
         for corner in box((0.4, 1.0, 0.2)).reshape(-1, 3):
             skin = even(skin_of(MeshShape(box((0.4, 1.0, 0.2)))), 0.1)
             self.assertLess(np.linalg.norm(skin.points - corner, axis=1).min(), 1e-9)
@@ -198,11 +283,11 @@ class FullWave(unittest.TestCase):
 class FullWaveFiles(Files):
     """The run that writes a body file."""
 
-    def solve(self, mesh=None, **more):
+    def solve(self, mesh=None, mesh_file="body.stl", **more):
         write_stl(self.dir / "body.stl", box((0.1, 0.3, 0.05)) if mesh is None else mesh)
         given = dict(units="m", output_grim=self.dir / "out.grim", frequencies_ghz=[1.0], full_wave=True,
                      azimuths_deg=[0.0, 40.0, 90.0], elevations_deg=[0.0, 25.0])
-        return estimate_body_from_mesh(self.dir / "body.stl", **{**given, **more})
+        return estimate_body_from_mesh(self.dir / mesh_file, **{**given, **more})
 
     def test_writes_a_body_file(self):
         said = []
@@ -222,15 +307,48 @@ class FullWaveFiles(Files):
         self.assertAlmostEqual(level(amplitude(payload)[2, 0, 0, 1]), level(np.abs(end[0, 0, :2])).max(), delta=0.1)
         self.assertGreater(level(amplitude(payload)[0, 0, 0, 0]), level(amplitude(payload)[2, 0, 0, 0]))
 
+    def test_coats_the_body_a_part_of_it_or_its_blocks(self):
+        """The same skin gives the same response, whichever way it is described."""
+        header, size = "frequency_hz,resistance_ohm,reactance_ohm\n", (0.1, 0.3, 0.05)
+        ram, foam = self.dir / "ram.csv", self.dir / "foam.csv"
+        ram.write_text(header + "5e8,100,140\n4e9,100,140\n")
+        foam.write_text(header + "5e8,300,-60\n4e9,300,-60\n")
+        write_exodus(self.dir / "box.exo", (CORNERS - 0.5) * size, [
+            (1, "SHELL4", QUADS[[0, 1, 2, 4]]), (2, "SHELL4", QUADS[[3]]), (3, "TRISHELL3", TOP)],
+            ["sides", "nose", "roof"])
+        write_stl(self.dir / "nose.stl", box(size)[np.isclose(box(size)[:, :, 1].min(axis=1), 0.15)])
+
+        def made(name, words, **more):
+            payload = load(self.solve(output_grim=self.dir / f"{name}.grim", **more)["output"])
+            record = mesh_estimate.mesh_estimate_record(payload)
+            self.assertEqual(mesh_estimate.what_is_counted(record), f"{words}, full wave")
+            self.assertTrue(mesh_estimate.estimate_is_unchanged(payload, record))
+            return amplitude(payload)[..., [0, 1]]
+
+        blocks = lambda **files: dict(mesh_file="box.exo", block_coatings={
+            block: files.get(block) for block in ("sides", "nose", "roof")})
+        bare = made("bare", "bare metal")
+        whole = made("whole", "metal coated as in ram.csv", coating=ram)
+        nose = made("nose", "bare metal, coated as in ram.csv on the area of nose.stl (5% of the skin)",
+                    coating=ram, coated_area=self.dir / "nose.stl")
+        alike = lambda one, two: np.linalg.norm(one - two) / np.linalg.norm(two)
+        self.assertLess(alike(made("one", "metal coated as in ram.csv", **blocks(sides=ram, nose=ram, roof=ram)),
+                              whole), 0.02)
+        self.assertLess(alike(made("part", "bare metal, coated as in ram.csv on nose (5% of the skin)",
+                                   **blocks(nose=ram)), nose), 0.02)
+        self.assertGreater(alike(whole, bare), 0.3)
+        self.assertGreater(alike(nose, bare), 0.02)
+        two = made("two", "bare metal, coated as in foam.csv on sides and as in ram.csv on nose "
+                          "(70% of the skin)", **blocks(sides=foam, nose=ram))
+        self.assertGreater(min(alike(two, other) for other in (bare, whole, nose)), 0.1)
+
     def test_keeps_the_file_when_it_is_canceled_or_refused(self):
         (self.dir / "out.grim").write_text("before")
         begun = lambda: any(each.name == "grim-full-wave" for each in multiprocessing.active_children())
         with self.assertRaises(InterruptedError):
             self.solve(frequencies_ghz=[6.0], cancel_check=begun)
         self.assertFalse(begun())
-        (self.dir / "ram.csv").write_text("frequency_hz,resistance_ohm,reactance_ohm\n5e8,100,140\n4e9,140,160\n")
-        for more, said in ((dict(coating=self.dir / "ram.csv"), "bare metal only"),
-                           (dict(round_body=True), "no round body left for GHOST"),
+        for more, said in ((dict(round_body=True), "no round body left for GHOST"),
                            (dict(mesh=box()[1:]), "has holes")):
             with self.assertRaisesRegex(ValueError, said):
                 self.solve(**more)

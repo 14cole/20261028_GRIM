@@ -55,8 +55,6 @@ LIMITS_FULL_WAVE = ("On rockets with wings and fins 98 of 100 looks came out wit
 LIMITS_IN_PART = ("Within 10 degrees of a coated nose with bare metal behind it, the real return can "
                   "be up to 10 dB lower.")
 
-FULL_WAVE_IS_BARE = "Full wave solves bare metal only. Choose metal for the whole body, or uncheck Full wave."
-
 # Neighbors that turn by more than this meet in an edge. From the smaller angle on they
 # do where the skin beside them does not keep turning; else they stand for a curve.
 SHARP_EDGE_DEG = 30.0
@@ -1638,8 +1636,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     ray until it leaves the body.
     ``round_body`` is for a round body with fins: GHOST solves the body alone, and takes the place
     of what the estimate says for it.
-    ``full_wave`` solves the currents on the whole skin instead of the estimate. The body must be bare
-    metal and its mesh closed, and there are no bounces to choose.
+    ``full_wave`` solves the currents on the whole skin instead of the estimate. The mesh must be closed,
+    and there are no bounces to choose.
     ``may_write(path)`` is asked right before the result is saved there: where it says no, the
     result gets another name. Without it a file at ``output_grim`` is replaced.
     Returns the written path, the warnings and the shape's facts. ``saved_elsewhere`` says why
@@ -1677,8 +1675,6 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
         raise ValueError("Give a coating for the body or one for each block, not both.")
     if full_wave and round_body:
         raise ValueError("Full wave solves the whole body, so there is no round body left for GHOST.")
-    if full_wave and (coating or any((block_coatings or {}).values())):
-        raise ValueError(FULL_WAVE_IS_BARE)
     digest = sha256_file(str(source))
     triangles, block, names = read_surface_blocks(str(source))
     coatings, skin = [str(coating)] if coating else [], None
@@ -1715,7 +1711,8 @@ def estimate_body_from_mesh(mesh, *, units, output_grim, frequencies_ghz, azimut
     if full_wave:
         from GRIM_Backend.po.calculation.full_wave import solved_fields
         field, unknowns = solved_fields(
-            shape, directions, frequencies, cancel_check=cancel_check, report=clock.left)
+            shape, directions, frequencies, impedance=impedance, cancel_check=cancel_check,
+            report=clock.left)
         counted.update(full_wave=True, unknowns=max(unknowns))
     else:
         if round_body:

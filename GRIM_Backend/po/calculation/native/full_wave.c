@@ -197,9 +197,10 @@ static void entry(const Side *p, const Side *q, const Means *m, double k, int i,
 /* Rows of the matrix.
  *
  * corners (count, 3, 3); electric and magnetic (count, 3): the unknown across from each corner, plus 1 and
- * with its sign, or 0 for none; magnetic may be NULL. half (count, 2, 2): z/2 and 1/(2z) of a coated
- * triangle. row_e and row_m (some, 3): where a row goes in ``out`` (rows, columns), or -1. ``share`` is
- * that of the turned magnetic equation on bare metal.
+ * with its sign, or 0 for none; magnetic may be NULL. coat (count, 3, 2): z y/(z + y), 1/(z + y) and
+ * (y - z)/(2 (z + y)) of a coated triangle, whose skin has the impedance z outside and y inside, or zeros on
+ * bare metal; it may be NULL. row_e and row_m (some, 3): where a row goes in ``out`` (rows, columns), or -1.
+ * ``share`` is that of the turned magnetic equation on bare metal.
  */
 typedef void (*Far)(const double *, const double *, int64_t, double, double *);
 
@@ -250,7 +251,7 @@ static void put(Single *row, int column, int sign, double re, double im)
 }
 
 EXPORT int fw_rows(const double *corners, int64_t count, const int32_t *electric, const int32_t *magnetic,
-                   const double *half, const int64_t *wanted, int64_t some, const int32_t *row_e,
+                   const double *coat, const int64_t *wanted, int64_t some, const int32_t *row_e,
                    const int32_t *row_m, int64_t columns, double k, double share, Single *out)
 {
     Side *sides = malloc((size_t)count * sizeof *sides);
@@ -268,7 +269,8 @@ EXPORT int fw_rows(const double *corners, int64_t count, const int32_t *electric
     for (int64_t a = 0; a < some; a++) {
         const int64_t at = wanted[a];
         const Side *p = sides + at;
-        const int coated = half && (half[4*at + 2] != 0.0 || half[4*at + 3] != 0.0);
+        const double *of = coat ? coat + 6*at : NULL;
+        const int coated = of && (of[2] != 0.0 || of[3] != 0.0);
         double u[3][3];
         for (int b = 0; b < 3; b++) {
             double r[3];
@@ -303,25 +305,30 @@ EXPORT int fw_rows(const double *corners, int64_t count, const int32_t *electric
                     if (!ce && !cm) continue;
                     Two E, H, NE, NH;
                     entry(p, s, &m, k, i, j, &E, &H, &NE, &NH);
-                    double same = 0.0;
+                    double same = 0.0, turn = 0.0;  /* of the two currents, and of one turned by the normal */
                     if (at == q) {
-                        double all = 0.0;
+                        double all = 0.0, nb[3];
                         for (int c = 0; c < 3; c++) all += dot(p->own[c], p->own[c]);
                         same = (all/12.0 + dot(p->own[i], p->own[j])) / (4.0*p->area);
+                        cross(p->normal, p->own[j], nb);
+                        turn = dot(p->own[i], nb) / (4.0*p->area);
                     }
                     const int se = electric[3*at + i] < 0 ? -1 : 1;
-                    const double turned = coated ? 0.0 : share, zr = coated ? half[4*at] : 0.0, zi = coated ? half[4*at + 1] : 0.0;
+                    const double turned = coated ? 0.0 : share, zr = coated ? of[0] : 0.0, zi = coated ? of[1] : 0.0;
+                    const double cr = coated ? of[4]*turn : 0.0, ci = coated ? of[5]*turn : 0.0;
                     if (re >= 0) {
                         Single *row = out + (int64_t)re*columns;
                         if (ce) put(row, abs(ce) - 1, ce < 0 ? -se : se, E.re + turned*(0.5*same + NH.re) + zr*same,
                                     E.im + turned*NH.im + zi*same);
-                        if (cm) put(row, abs(cm) - 1, cm < 0 ? -se : se, H.re - turned*NE.re, H.im - turned*NE.im);
+                        if (cm) put(row, abs(cm) - 1, cm < 0 ? -se : se, H.re - turned*NE.re - cr,
+                                    H.im - turned*NE.im - ci);
                     }
                     if (rm >= 0) {
                         const int sm = magnetic[3*at + i] < 0 ? -1 : 1;
                         Single *row = out + (int64_t)rm*columns;
-                        if (ce) put(row, abs(ce) - 1, ce < 0 ? -sm : sm, -H.re, -H.im);
-                        if (cm) put(row, abs(cm) - 1, cm < 0 ? -sm : sm, E.re + half[4*at + 2]*same, E.im + half[4*at + 3]*same);
+                        if (ce) put(row, abs(ce) - 1, ce < 0 ? -sm : sm, -H.re - cr, -H.im - ci);
+                        if (cm) put(row, abs(cm) - 1, cm < 0 ? -sm : sm, E.re + (coated ? of[2]*same : 0.0),
+                                    E.im + (coated ? of[3]*same : 0.0));
                     }
                 }
             }
@@ -338,12 +345,12 @@ EXPORT int fw_rows(const double *corners, int64_t count, const int32_t *electric
  * field in its share on bare metal.
  */
 EXPORT void fw_waves(const double *corners, int64_t count, const int32_t *electric, const int32_t *magnetic,
-                     const double *half, const double *d, const double *v, const double *h, int64_t looks,
+                     const double *coat, const double *d, const double *v, const double *h, int64_t looks,
                      int64_t columns, double k, double share, Two *out, Single *sides)
 {
     for (int64_t q = 0; q < count; q++) {
         Side s; prepare(corners + 9*q, &s);
-        const int coated = half && (half[4*q + 2] != 0.0 || half[4*q + 3] != 0.0);
+        const int coated = coat && (coat[6*q + 2] != 0.0 || coat[6*q + 3] != 0.0);
         for (int64_t l = 0; l < looks; l++) {
             const double *dir = d + 3*l, *pol[2] = {v + 3*l, h + 3*l};
             double sum[2][4] = {{0}};       /* mean of the wave, and before it that of the wave times u */
