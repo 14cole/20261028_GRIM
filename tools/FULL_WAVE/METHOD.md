@@ -983,6 +983,16 @@ and right sides before using transpose symmetry. Principal-plane
 excitations at roundoff are skipped. Transform receiver and transmitter
 polarization frames and the phase when folding equivalent looks.
 
+For a polygonal meridian, reduce oversampled collinear runs before
+applying the usual spacing and crease grading. Keep every branch,
+pole, corner and change of material. Test both local collinearity
+and the deviation of the full chain, bounding each by 256 times
+machine epsilon times the profile extent. Require strictly positive
+forward progress, at least three segments and at least 1.5 times the
+number of target lengths rounded up. Skip this change when resampling
+circles explicitly. The [independent trials](results/STRAIGHT.md)
+compare the fields to GHOST on both meshes.
+
 For complete labeled polygon rings with the cyclic signed permutation
 use the first block row of the block-circulant matrix. An FFT of the
 signed columns gives one small matrix per discrete angular harmonic.

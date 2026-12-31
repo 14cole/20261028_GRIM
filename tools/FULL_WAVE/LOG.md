@@ -3011,3 +3011,19 @@ at 8c9384b passed quick, long, catalog and both binary rebuilds after
 the band change. On Linux the next test compares oversampled CAD rings,
 then checks actual mirror invariance of the triangular supports.
 The ring study uses the shared products in both cases.
+
+## Reduce oversampled straight meridians
+
+Use the former trial automatically for rotational polygons. Keep the
+untouched vertex assumption for explicit circular resampling. The
+[straight trials](results/STRAIGHT.md) kept all above-floor differences
+below 1 dB on these five examples. On the loaded disk the initial and
+reduced meshes took 6.897 s and 5.881 s with 1020.1 and 525.0 MiB peak.
+Four shapes ran faster, the skirt was slightly slower. Short checks of
+the previous report ran at low priority during the first pair.
+Four new tests passed on this host. Run `python -m unittest checks.test_straight`
+and `python -m checks.ring_geometry_report results/straight.jsonl`. Windows at db8bcd6 tests the
+previous product change.
+
+Next measure spurious cross-polarization due to angular diagonals.
+A stronger mirror invariant must retain every material patch.

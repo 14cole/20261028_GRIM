@@ -141,7 +141,13 @@ scratch paths.
 Regular polygons remain polygons by default, including when a finer
 mesh subdivides the flat faces. For bodies detected as complete
 rotational strips, `rings.input_sag_m` reports how far the polygon
-falls inside the circle through the vertices. If the input is a
+falls inside the circle through the vertices. The default may merge
+redundant CAD samples on a straight meridian before resampling it.
+It keeps corners, poles, label boundaries and junctions. Compare
+`rings.input_strips` and `rings.mesh_strips` before subdivision.
+See the [straight segment trials](results/STRAIGHT.md).
+
+If the input is a
 sampling of true circles, set `"smooth_rings": true` in `options`.
 The mesher keeps the original vertices and meridian, adding points
 on the circles to control the two-way phase change. This changes the

@@ -73,6 +73,7 @@ Prior to the [release grid investigation](../LOG.md#trace-the-surface-before-cha
 * [Projecting physical rows into symmetry sectors](PROJECTIONS.md) — Symmetry projection, sparse maps and gathers.
 * [Hierarchical BLAS measurements](SHARED.md) — Dispatch through the SciPy BLAS worker pool.
 * [Worker pools in the rotational solve](POOL.md) — Cyclic residual and interior products plus mesh floor sensitivity.
+* [Redundant CAD rings and spurious cross-polar fields](STRAIGHT.md) — Recovering straight meridians in oversampled CAD and checking GHOST errors.
 
 ## Compression, joins and storage
 

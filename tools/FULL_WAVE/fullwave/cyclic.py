@@ -119,6 +119,71 @@ def detect_profile(mesh,cancel=None,*,junctions=False):
     return None
 
 
+def reduce_lines(g,h,cancel=None):
+    """Only remove truly straight, unbranched runs of the same material."""
+    p = g.points
+    neighbor = [[] for _ in p]
+    for i,(a,b,key) in enumerate(g.strips):
+        neighbor[a].append((b,i,key))
+        neighbor[b].append((a,i,key))
+    # Require noise on the scale of double arithmetic. The larger tolerance
+    # for detecting a rotational symmetry is not a simplification tolerance.
+    tol = 256.*np.finfo(float).eps*np.max(np.ptp(p,axis=0))
+    locked = np.ones(len(p),bool)
+    for k,adjacent in enumerate(neighbor):
+        if len(adjacent)!=2 or p[k,0]==0.:
+            continue
+        (a,_,one),(b,_,two) = adjacent
+        if one!=two:
+            continue
+        u,v = p[k]-p[a],p[b]-p[k]
+        if u@v<=0.:
+            continue
+        cross = u[0]*v[1]-u[1]*v[0]
+        locked[k] = abs(cross)>tol*np.linalg.norm(u+v)
+    used = set()
+    replacement = {}
+    omitted = set()
+    maximum = 0.
+    for start in np.flatnonzero(locked):
+        check(cancel)
+        for end,i,key in neighbor[start]:
+            if i in used:
+                continue
+            path = [start,end]
+            edges = [i]
+            used.add(i)
+            while not locked[end]:
+                a,b = neighbor[end]
+                end,i,_ = b if a[1]==edges[-1] else a
+                if i in used:
+                    raise ValueError('Repeated strip in a straight meridian')
+                path.append(end)
+                edges.append(i)
+                used.add(i)
+            if len(edges)<3:
+                continue
+            x = p[path]-p[start]
+            line = x[-1]
+            length = np.linalg.norm(line)
+            if (length==0. or len(edges)<1.5*math.ceil(length/h) or
+                    np.any(np.diff(x@line)<=0.)):
+                continue
+            # A long chain of tiny turns can accumulate a macroscopic bend.
+            distance = abs(x[:,0]*line[1]-x[:,1]*line[0]).max()/length
+            if distance>tol or p[start,0]==p[end,0]==0.:
+                continue
+            keep = min(edges)
+            omitted.update(edges)
+            omitted.remove(keep)
+            replacement[keep] = (min(start,end),max(start,end),key)
+            maximum = max(maximum,float(distance))
+    strips = [replacement.get(i,strip) for i,strip in enumerate(g.strips) if i not in omitted]
+    info = dict(input_strips=len(g.strips),mesh_strips=len(strips),
+                chains=len(replacement),maximum_deviation_m=maximum)
+    return replace(g,strips=strips),info
+
+
 def circular_resolution(profile,h,k,smooth,quality):
     """Report polygon sag and optionally resample ideal circles.
 

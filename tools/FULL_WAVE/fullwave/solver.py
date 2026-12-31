@@ -433,10 +433,15 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
     rims = fin = None
     if cyclic:
         # Resolve circumferential current variation on long strips.
-        from .cyclic import circular_resolution
+        from .cyclic import circular_resolution,reduce_lines
         h *= .74
         survey_h *= .74
-        profile,rings = circular_resolution(scene.profile,h,mesh_k*ratio,options.smooth_rings,options.quality)
+        profile = scene.profile
+        lines = {}
+        if not options.smooth_rings:
+            profile,lines = reduce_lines(profile,h,cancel)
+        profile,rings = circular_resolution(profile,h,mesh_k*ratio,options.smooth_rings,options.quality)
+        rings.update(lines)
         scene = replace(scene,profile=profile)
     elif options.fin_refine or (
             options.fin_refine is None and scene.kind=='pec' and options.quality=='standard' and
@@ -792,6 +797,9 @@ def _preflight(scene, ghz, looks, options, cancel, progress,mono=True,mesh_cache
         info['notes'].append("Raised the resolution minimum for a reactive sheet in a material region")
     if rings is not None:
         info['rings'] = rings
+        if rings.get('chains'):
+            info['notes'].append(f"Replaced {rings['chains']} oversampled straight runs along the meridian. "
+                                 f"Kept {rings['mesh_strips']} of {rings['input_strips']} strips before subdivision")
         if rings['assume_circular']:
             info['notes'].append(f"Assumed circular rings and meshed {rings['mesh_sides']} sides from "
                                  f"{rings['input_sides']}. Original meridian retained")
