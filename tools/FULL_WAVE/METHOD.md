@@ -1248,6 +1248,14 @@ the cap rejected the trial and therefore added work. Increasing it
 consumed about as much CPU as the original range finder. Retain the
 bounded trial. These are kernel results on two meshes of one shape.
 
+A [further attempt using contiguous column bands](results/BANDS.md)
+reuses each basis found at the far end for all closer columns. The
+right factor is block triangular. With a final singular value
+decomposition near the diagonal, the 6 GHz example took 4.26 CPU
+seconds against 13.26 and retained rank 937 against 846. It therefore
+increases storage and later factorization work. Keep this in the
+comparison code and test the subsequent joins before adopting it.
+
 ### Lossless storage of reciprocal diagonal blocks
 
 The reciprocal assembly path compares a diagonal block with its

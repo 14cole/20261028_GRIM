@@ -2140,3 +2140,17 @@ The emulation results and exact commands are in results/PORTABLE.md.
 Re-time the strips without the competing job. The wall time of the
 10 GHz impedance case has already missed the time target. Its launch
 commit was 6dd2787 and it is still in the last symmetry sector.
+
+## Distant-first recompression
+
+Windows run 53029981246 passed quick, long and binary reproduction
+on 32a71a4. CPU time for the near quarter of the 6 GHz assembly
+rocket fell from 13.26 to 4.26 seconds by reusing column bands and a
+final SVD. The lifted error was 1.323e−6. Rank increased from 846
+to 937, and rank growth was worse on the smaller 4 GHz problem.
+Keep it experimental pending a downstream merge measurement.
+See results/BANDS.md and python -m checks.band_report. Next test a
+block LDL transpose factor on the reciprocal diagonal. The initial
+experiment reads a saved 3 GHz sector leaf. The large impedance job
+is still factoring its final block. Check results/loaded10.jsonl on
+exit and generate checks.large_skin --collect on success.
