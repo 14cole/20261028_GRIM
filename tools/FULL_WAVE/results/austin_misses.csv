@@ -1,0 +1,414 @@
+run,case,GHz,control,az_deg,channel,run_minus_control_dB,below_minus40
+low,IIA,2.56,ref,90.0,HH,367.35432,1
+low,IIC,2.56,meas.m1,11.5,VV,-3.53376,0
+low,IIC,2.56,meas.m1,12.0,VV,-5.38313,0
+low,IIC,2.56,meas.m1,12.5,VV,-14.4977,0
+low,IIC,2.56,meas.m1,12.5,HH,-4.1365,0
+low,IIC,2.56,meas.m1,13.0,VV,-4.78025,0
+low,IIC,2.56,meas.m1,13.0,HH,-6.52049,0
+low,IIC,2.56,meas.m1,13.5,VV,4.30225,0
+low,IIC,2.56,meas.m1,24.0,VV,3.37081,0
+low,IIC,2.56,meas.m1,24.5,VV,8.72539,0
+low,IIC,2.56,meas.m1,25.5,VV,-8.73148,0
+low,IIC,2.56,meas.m1,25.5,HH,-3.02431,0
+low,IIC,2.56,meas.m1,26.0,VV,-26.99372,0
+low,IIC,2.56,meas.m1,26.0,HH,-10.59104,0
+low,IIC,2.56,meas.m1,26.5,VV,-9.89776,0
+low,IIC,2.56,meas.m1,26.5,HH,-7.03597,0
+low,IIC,2.56,meas.m1,27.0,VV,-6.02822,0
+low,IIC,2.56,meas.m1,27.5,VV,-4.56929,0
+low,IIC,2.56,meas.m1,28.0,VV,-3.73935,0
+low,IIC,2.56,meas.m1,28.5,VV,-3.18128,0
+low,IIC,2.56,meas.m1,29.0,VV,-3.00902,0
+low,IIC,2.56,meas.m1,36.0,VV,-3.00841,0
+low,IIC,2.56,meas.m1,36.5,VV,-3.36945,0
+low,IIC,2.56,meas.m1,37.0,VV,-3.99725,0
+low,IIC,2.56,meas.m1,37.5,VV,-4.66591,0
+low,IIC,2.56,meas.m1,38.0,VV,-5.51863,0
+low,IIC,2.56,meas.m1,38.5,VV,-6.41336,0
+low,IIC,2.56,meas.m1,38.5,HH,-3.05875,0
+low,IIC,2.56,meas.m1,39.0,VV,-7.49294,0
+low,IIC,2.56,meas.m1,39.0,HH,-3.95138,0
+low,IIC,2.56,meas.m1,39.5,VV,-9.05642,0
+low,IIC,2.56,meas.m1,39.5,HH,-4.96026,0
+low,IIC,2.56,meas.m1,40.0,VV,-11.4085,0
+low,IIC,2.56,meas.m1,40.0,HH,-6.11607,0
+low,IIC,2.56,meas.m1,40.5,VV,-15.86685,0
+low,IIC,2.56,meas.m1,40.5,HH,-7.86514,0
+low,IIC,2.56,meas.m1,41.0,VV,-30.31124,0
+low,IIC,2.56,meas.m1,41.0,HH,-12.56455,0
+low,IIC,2.56,meas.m1,41.5,VV,-14.88081,0
+low,IIC,2.56,meas.m1,41.5,HH,-21.27709,0
+low,IIC,2.56,meas.m1,42.0,VV,-7.0945,0
+low,IIC,2.56,meas.m1,42.0,HH,-10.96946,0
+low,IIC,2.56,meas.m1,42.5,HH,-6.65804,0
+low,IIC,2.56,meas.m1,43.0,HH,-4.26918,0
+low,IIC,2.56,meas.m1,44.0,VV,5.10484,0
+low,IIC,2.56,meas.m1,44.5,VV,6.06945,0
+low,IIC,2.56,meas.m1,45.0,VV,5.46809,0
+low,IIC,2.56,meas.m1,45.5,VV,4.4059,0
+low,IIC,2.56,meas.m1,50.0,VV,3.44952,0
+low,IIC,2.56,meas.m1,50.5,VV,4.14805,0
+low,IIC,2.56,meas.m1,51.0,VV,4.42311,0
+low,IIC,2.56,meas.m1,51.5,VV,4.57139,0
+low,IIC,2.56,meas.m1,52.0,VV,4.96998,0
+low,IIC,2.56,meas.m1,52.5,VV,5.35033,0
+low,IIC,2.56,meas.m1,53.0,VV,5.08099,0
+low,IIC,2.56,meas.m1,53.5,VV,3.73782,0
+low,IIC,2.56,meas.m1,53.5,HH,-3.48969,0
+low,IIC,2.56,meas.m1,54.0,HH,-4.33491,0
+low,IIC,2.56,meas.m1,54.5,HH,-5.09574,0
+low,IIC,2.56,meas.m1,55.0,HH,-5.67875,0
+low,IIC,2.56,meas.m1,55.5,HH,-6.17623,0
+low,IIC,2.56,meas.m1,56.0,HH,-6.17611,0
+low,IIC,2.56,meas.m1,56.5,VV,-3.36912,0
+low,IIC,2.56,meas.m1,56.5,HH,-6.31439,0
+low,IIC,2.56,meas.m1,57.0,VV,-4.8512,0
+low,IIC,2.56,meas.m1,57.0,HH,-8.80482,0
+low,IIC,2.56,meas.m1,57.5,VV,-8.66545,0
+low,IIC,2.56,meas.m1,57.5,HH,-12.34431,0
+low,IIC,2.56,meas.m1,58.0,VV,-13.4597,0
+low,IIC,2.56,meas.m1,58.0,HH,-16.23539,0
+low,IIC,2.56,meas.m1,58.5,VV,-18.18722,0
+low,IIC,2.56,meas.m1,58.5,HH,-20.05262,0
+low,IIC,2.56,meas.m1,59.0,VV,-22.81833,0
+low,IIC,2.56,meas.m1,59.0,HH,-23.88558,0
+low,IIC,2.56,meas.m1,59.5,VV,-27.88382,0
+low,IIC,2.56,meas.m1,59.5,HH,-27.75776,0
+low,IIC,2.56,meas.m1,60.0,VV,-34.15211,0
+low,IIC,2.56,meas.m1,60.0,HH,-31.85795,0
+low,IIC,2.56,meas.m1,60.5,VV,-39.73979,0
+low,IIC,2.56,meas.m1,60.5,HH,-36.91593,0
+low,IIC,2.56,meas.m1,61.0,VV,-34.47585,0
+low,IIC,2.56,meas.m1,61.0,HH,-44.7915,0
+low,IIC,2.56,meas.m1,61.5,VV,-29.90488,0
+low,IIC,2.56,meas.m1,61.5,HH,-46.51697,0
+low,IIC,2.56,meas.m1,62.0,VV,-26.5082,0
+low,IIC,2.56,meas.m1,62.0,HH,-38.37871,0
+low,IIC,2.56,meas.m1,62.5,VV,-23.60431,0
+low,IIC,2.56,meas.m1,62.5,HH,-33.43834,0
+low,IIC,2.56,meas.m1,63.0,VV,-20.95039,0
+low,IIC,2.56,meas.m1,63.0,HH,-29.51599,0
+low,IIC,2.56,meas.m1,63.5,VV,-18.29064,0
+low,IIC,2.56,meas.m1,63.5,HH,-25.77932,0
+low,IIC,2.56,meas.m1,64.0,VV,-15.66343,0
+low,IIC,2.56,meas.m1,64.0,HH,-21.89091,0
+low,IIC,2.56,meas.m1,64.5,VV,-13.24236,0
+low,IIC,2.56,meas.m1,64.5,HH,-17.71183,0
+low,IIC,2.56,meas.m1,65.0,VV,-10.8357,0
+low,IIC,2.56,meas.m1,65.0,HH,-13.32146,0
+low,IIC,2.56,meas.m1,65.5,VV,-8.22659,0
+low,IIC,2.56,meas.m1,65.5,HH,-8.60375,0
+low,IIC,2.56,meas.m1,66.0,VV,-7.01298,0
+low,IIC,2.56,meas.m1,66.0,HH,-5.99081,0
+low,IIC,2.56,meas.m1,66.5,VV,-6.76403,0
+low,IIC,2.56,meas.m1,66.5,HH,-5.92746,0
+low,IIC,2.56,meas.m1,67.0,VV,-5.9131,0
+low,IIC,2.56,meas.m1,67.5,VV,-5.11202,0
+low,IIC,2.56,meas.m1,67.5,HH,-3.11606,0
+low,IIC,2.56,meas.m1,68.0,VV,-4.51926,0
+low,IIC,2.56,meas.m1,68.0,HH,-4.53061,0
+low,IIC,2.56,meas.m1,68.5,VV,-4.92483,0
+low,IIC,2.56,meas.m1,68.5,HH,-3.80243,0
+low,IIC,2.56,meas.m1,69.0,VV,-6.22019,0
+low,IIC,2.56,meas.m1,69.0,HH,-6.50173,0
+low,IIC,2.56,meas.m1,69.5,VV,-7.33162,0
+low,IIC,2.56,meas.m1,69.5,HH,-10.08807,0
+low,IIC,2.56,meas.m1,70.0,VV,-7.98074,0
+low,IIC,2.56,meas.m1,70.0,HH,-11.94544,0
+low,IIC,2.56,meas.m1,70.5,VV,-8.23883,0
+low,IIC,2.56,meas.m1,70.5,HH,-12.56453,0
+low,IIC,2.56,meas.m1,71.0,VV,-8.13081,0
+low,IIC,2.56,meas.m1,71.0,HH,-11.99158,0
+low,IIC,2.56,meas.m1,71.5,VV,-7.73497,0
+low,IIC,2.56,meas.m1,71.5,HH,-10.15229,0
+low,IIC,2.56,meas.m1,72.0,VV,-7.04262,0
+low,IIC,2.56,meas.m1,72.0,HH,-6.37131,0
+low,IIC,2.56,meas.m1,72.5,VV,-6.36375,0
+low,IIC,2.56,meas.m1,73.0,VV,-5.7094,0
+low,IIC,2.56,meas.m1,73.5,VV,-5.08945,0
+low,IIC,2.56,meas.m1,74.0,VV,-4.52656,0
+low,IIC,2.56,meas.m1,74.5,VV,-4.24973,0
+low,IIC,2.56,meas.m1,75.0,VV,-4.41825,0
+low,IIC,2.56,meas.m1,75.0,HH,-3.11052,0
+low,IIC,2.56,meas.m1,75.5,VV,-5.16714,0
+low,IIC,2.56,meas.m1,75.5,HH,-5.37234,0
+low,IIC,2.56,meas.m1,76.0,VV,-5.97201,0
+low,IIC,2.56,meas.m1,76.0,HH,-7.69374,0
+low,IIC,2.56,meas.m1,76.5,VV,-6.71314,0
+low,IIC,2.56,meas.m1,76.5,HH,-9.22091,0
+low,IIC,2.56,meas.m1,77.0,VV,-7.18688,0
+low,IIC,2.56,meas.m1,77.0,HH,-9.8392,0
+low,IIC,2.56,meas.m1,77.5,VV,-7.18133,0
+low,IIC,2.56,meas.m1,77.5,HH,-9.6304,0
+low,IIC,2.56,meas.m1,78.0,VV,-6.98884,0
+low,IIC,2.56,meas.m1,78.0,HH,-8.12702,0
+low,IIC,2.56,meas.m1,78.5,VV,-6.3895,0
+low,IIC,2.56,meas.m1,78.5,HH,-4.17652,0
+low,IIC,2.56,meas.m1,79.0,VV,-5.45048,0
+low,IIC,2.56,meas.m1,79.5,VV,-4.74877,0
+low,IIC,2.56,meas.m1,80.0,VV,-3.97323,0
+low,IIC,2.56,meas.m1,80.5,VV,-3.55246,0
+low,IIC,2.56,meas.m1,80.5,HH,-3.63741,0
+low,IIC,2.56,meas.m1,81.0,VV,-3.53575,0
+low,IIC,2.56,meas.m1,81.0,HH,-4.14301,0
+low,IIC,2.56,meas.m1,81.5,VV,-3.94891,0
+low,IIC,2.56,meas.m1,81.5,HH,-4.11713,0
+low,IIC,2.56,meas.m1,82.0,VV,-4.77773,0
+low,IIC,2.56,meas.m1,82.0,HH,-6.472,0
+low,IIC,2.56,meas.m1,82.5,VV,-5.7909,0
+low,IIC,2.56,meas.m1,82.5,HH,-7.80601,0
+low,IIC,2.56,meas.m1,83.0,VV,-6.55919,0
+low,IIC,2.56,meas.m1,83.0,HH,-8.17711,0
+low,IIC,2.56,meas.m1,83.5,VV,-6.92859,0
+low,IIC,2.56,meas.m1,83.5,HH,-8.10996,0
+low,IIC,2.56,meas.m1,84.0,VV,-7.02708,0
+low,IIC,2.56,meas.m1,84.0,HH,-7.91249,0
+low,IIC,2.56,meas.m1,84.5,VV,-6.60571,0
+low,IIC,2.56,meas.m1,84.5,HH,-6.31687,0
+low,IIC,2.56,meas.m1,85.0,VV,-5.874,0
+low,IIC,2.56,meas.m1,85.0,HH,-3.45761,0
+low,IIC,2.56,meas.m1,85.5,VV,-4.84928,0
+low,IIC,2.56,meas.m1,85.5,HH,-5.88778,0
+low,IIC,2.56,meas.m1,86.0,VV,-3.971,0
+low,IIC,2.56,meas.m1,86.0,HH,-4.5843,0
+low,IIC,2.56,meas.m1,86.5,VV,-3.48345,0
+low,IIC,2.56,meas.m1,86.5,HH,-3.12222,0
+low,IIC,2.56,meas.m1,87.0,VV,-3.39618,0
+low,IIC,2.56,meas.m1,87.0,HH,-4.47301,0
+low,IIC,2.56,meas.m1,87.5,VV,-3.83468,0
+low,IIC,2.56,meas.m1,87.5,HH,-3.43583,0
+low,IIC,2.56,meas.m1,88.0,VV,-4.48785,0
+low,IIC,2.56,meas.m1,88.0,HH,-5.74858,0
+low,IIC,2.56,meas.m1,88.5,VV,-5.40463,0
+low,IIC,2.56,meas.m1,88.5,HH,-6.81375,0
+low,IIC,2.56,meas.m1,89.0,VV,-6.376,0
+low,IIC,2.56,meas.m1,89.0,HH,-6.71483,0
+low,IIC,2.56,meas.m1,89.5,VV,-6.96191,0
+low,IIC,2.56,meas.m1,89.5,HH,-7.48393,0
+low,IIC,2.56,meas.m1,90.0,VV,-7.21636,0
+low,IIC,2.56,meas.m1,90.0,HH,-7.99057,0
+low,IIIA,3.5,ref,130.0,HH,3.8614,0
+low,IIIA,3.5,meas.m1,38.5,VV,3.17276,0
+low,IIIA,3.5,meas.m1,39.0,VV,3.23553,0
+low,IIIA,3.5,meas.m1,39.5,VV,3.46902,0
+low,IIIA,3.5,meas.m1,40.0,VV,3.43099,0
+low,IIIA,3.5,meas.m1,40.5,VV,3.33801,0
+low,IIIA,3.5,meas.m1,43.0,VV,-3.94477,0
+low,IIIA,3.5,meas.m1,43.5,VV,-4.14151,0
+low,IIIA,3.5,meas.m1,44.0,VV,-3.78396,0
+low,IIIA,3.5,meas.m1,44.5,VV,-3.36402,0
+low,IIIA,3.5,meas.m1,56.5,VV,3.33882,0
+low,IIIA,3.5,meas.m1,57.0,VV,3.8103,0
+low,IIIA,3.5,meas.m1,57.5,VV,3.96083,0
+low,IIIA,3.5,meas.m1,58.0,VV,3.72808,0
+low,IIIA,3.5,meas.m1,130.0,HH,6.7804,0
+low,IIIB,2.58,meas,160.0,HH,5.74742,1
+low,IIIB,2.58,meas,160.5,HH,6.95158,1
+low,IIIB,2.58,meas,161.0,HH,3.25687,0
+UT ref,IIC,2.56,meas.m1,11.5,VV,-3.63767,0
+UT ref,IIC,2.56,meas.m1,12.0,VV,-5.5219,0
+UT ref,IIC,2.56,meas.m1,12.5,VV,-14.9319,0
+UT ref,IIC,2.56,meas.m1,12.5,HH,-3.98766,0
+UT ref,IIC,2.56,meas.m1,13.0,VV,-4.69719,0
+UT ref,IIC,2.56,meas.m1,13.0,HH,-6.83479,0
+UT ref,IIC,2.56,meas.m1,13.5,VV,4.30304,0
+UT ref,IIC,2.56,meas.m1,24.0,VV,3.28917,0
+UT ref,IIC,2.56,meas.m1,24.5,VV,8.63124,0
+UT ref,IIC,2.56,meas.m1,25.5,VV,-8.93036,0
+UT ref,IIC,2.56,meas.m1,26.0,VV,-25.81471,0
+UT ref,IIC,2.56,meas.m1,26.0,HH,-10.23833,0
+UT ref,IIC,2.56,meas.m1,26.5,VV,-9.81752,0
+UT ref,IIC,2.56,meas.m1,26.5,HH,-7.5164,0
+UT ref,IIC,2.56,meas.m1,27.0,VV,-6.00786,0
+UT ref,IIC,2.56,meas.m1,27.5,VV,-4.58094,0
+UT ref,IIC,2.56,meas.m1,28.0,VV,-3.75252,0
+UT ref,IIC,2.56,meas.m1,28.5,VV,-3.20254,0
+UT ref,IIC,2.56,meas.m1,29.0,VV,-3.03384,0
+UT ref,IIC,2.56,meas.m1,36.0,VV,-3.0554,0
+UT ref,IIC,2.56,meas.m1,36.5,VV,-3.41856,0
+UT ref,IIC,2.56,meas.m1,37.0,VV,-4.05205,0
+UT ref,IIC,2.56,meas.m1,37.5,VV,-4.72638,0
+UT ref,IIC,2.56,meas.m1,38.0,VV,-5.58661,0
+UT ref,IIC,2.56,meas.m1,38.5,VV,-6.49272,0
+UT ref,IIC,2.56,meas.m1,38.5,HH,-3.08752,0
+UT ref,IIC,2.56,meas.m1,39.0,VV,-7.59047,0
+UT ref,IIC,2.56,meas.m1,39.0,HH,-3.9702,0
+UT ref,IIC,2.56,meas.m1,39.5,VV,-9.18667,0
+UT ref,IIC,2.56,meas.m1,39.5,HH,-4.96256,0
+UT ref,IIC,2.56,meas.m1,40.0,VV,-11.60047,0
+UT ref,IIC,2.56,meas.m1,40.0,HH,-6.07385,0
+UT ref,IIC,2.56,meas.m1,40.5,VV,-16.23277,0
+UT ref,IIC,2.56,meas.m1,40.5,HH,-7.77316,0
+UT ref,IIC,2.56,meas.m1,41.0,VV,-32.14092,0
+UT ref,IIC,2.56,meas.m1,41.0,HH,-12.31721,0
+UT ref,IIC,2.56,meas.m1,41.5,VV,-14.46224,0
+UT ref,IIC,2.56,meas.m1,41.5,HH,-22.03315,0
+UT ref,IIC,2.56,meas.m1,42.0,VV,-6.86965,0
+UT ref,IIC,2.56,meas.m1,42.0,HH,-11.35095,0
+UT ref,IIC,2.56,meas.m1,42.5,HH,-6.90708,0
+UT ref,IIC,2.56,meas.m1,43.0,HH,-4.46707,0
+UT ref,IIC,2.56,meas.m1,44.0,VV,5.21023,0
+UT ref,IIC,2.56,meas.m1,44.5,VV,6.14888,0
+UT ref,IIC,2.56,meas.m1,45.0,VV,5.52851,0
+UT ref,IIC,2.56,meas.m1,45.5,VV,4.45842,0
+UT ref,IIC,2.56,meas.m1,46.0,VV,3.01387,0
+UT ref,IIC,2.56,meas.m1,50.0,VV,3.51138,0
+UT ref,IIC,2.56,meas.m1,50.5,VV,4.2033,0
+UT ref,IIC,2.56,meas.m1,51.0,VV,4.47417,0
+UT ref,IIC,2.56,meas.m1,51.5,VV,4.62059,0
+UT ref,IIC,2.56,meas.m1,52.0,VV,5.01807,0
+UT ref,IIC,2.56,meas.m1,52.5,VV,5.39775,0
+UT ref,IIC,2.56,meas.m1,53.0,VV,5.17525,0
+UT ref,IIC,2.56,meas.m1,53.5,VV,3.83199,0
+UT ref,IIC,2.56,meas.m1,53.5,HH,-3.58777,0
+UT ref,IIC,2.56,meas.m1,54.0,HH,-4.43174,0
+UT ref,IIC,2.56,meas.m1,54.5,HH,-5.19158,0
+UT ref,IIC,2.56,meas.m1,55.0,HH,-5.77132,0
+UT ref,IIC,2.56,meas.m1,55.5,HH,-6.26458,0
+UT ref,IIC,2.56,meas.m1,56.0,HH,-6.2591,0
+UT ref,IIC,2.56,meas.m1,56.5,VV,-3.34235,0
+UT ref,IIC,2.56,meas.m1,56.5,HH,-6.3905,0
+UT ref,IIC,2.56,meas.m1,57.0,VV,-4.8405,0
+UT ref,IIC,2.56,meas.m1,57.0,HH,-8.87202,0
+UT ref,IIC,2.56,meas.m1,57.5,VV,-8.68133,0
+UT ref,IIC,2.56,meas.m1,57.5,HH,-12.39977,0
+UT ref,IIC,2.56,meas.m1,58.0,VV,-13.49334,0
+UT ref,IIC,2.56,meas.m1,58.0,HH,-16.27492,0
+UT ref,IIC,2.56,meas.m1,58.5,VV,-18.15638,0
+UT ref,IIC,2.56,meas.m1,58.5,HH,-20.06983,0
+UT ref,IIC,2.56,meas.m1,59.0,VV,-22.7954,0
+UT ref,IIC,2.56,meas.m1,59.0,HH,-23.87001,0
+UT ref,IIC,2.56,meas.m1,59.5,VV,-27.89545,0
+UT ref,IIC,2.56,meas.m1,59.5,HH,-27.69072,0
+UT ref,IIC,2.56,meas.m1,60.0,VV,-34.21706,0
+UT ref,IIC,2.56,meas.m1,60.0,HH,-31.70116,0
+UT ref,IIC,2.56,meas.m1,60.5,VV,-39.42567,0
+UT ref,IIC,2.56,meas.m1,60.5,HH,-36.57278,0
+UT ref,IIC,2.56,meas.m1,61.0,VV,-34.17181,0
+UT ref,IIC,2.56,meas.m1,61.0,HH,-44.00461,0
+UT ref,IIC,2.56,meas.m1,61.5,VV,-29.68294,0
+UT ref,IIC,2.56,meas.m1,61.5,HH,-48.15369,0
+UT ref,IIC,2.56,meas.m1,62.0,VV,-26.32318,0
+UT ref,IIC,2.56,meas.m1,62.0,HH,-39.27859,0
+UT ref,IIC,2.56,meas.m1,62.5,VV,-23.43789,0
+UT ref,IIC,2.56,meas.m1,62.5,HH,-34.06575,0
+UT ref,IIC,2.56,meas.m1,63.0,VV,-20.79533,0
+UT ref,IIC,2.56,meas.m1,63.0,HH,-30.02669,0
+UT ref,IIC,2.56,meas.m1,63.5,VV,-18.13939,0
+UT ref,IIC,2.56,meas.m1,63.5,HH,-26.22715,0
+UT ref,IIC,2.56,meas.m1,64.0,VV,-15.51537,0
+UT ref,IIC,2.56,meas.m1,64.0,HH,-22.30042,0
+UT ref,IIC,2.56,meas.m1,64.5,VV,-13.0953,0
+UT ref,IIC,2.56,meas.m1,64.5,HH,-18.09608,0
+UT ref,IIC,2.56,meas.m1,65.0,VV,-10.68884,0
+UT ref,IIC,2.56,meas.m1,65.0,HH,-13.68853,0
+UT ref,IIC,2.56,meas.m1,65.5,VV,-8.07947,0
+UT ref,IIC,2.56,meas.m1,65.5,HH,-8.95866,0
+UT ref,IIC,2.56,meas.m1,66.0,VV,-6.87228,0
+UT ref,IIC,2.56,meas.m1,66.0,HH,-6.33713,0
+UT ref,IIC,2.56,meas.m1,66.5,VV,-6.59686,0
+UT ref,IIC,2.56,meas.m1,66.5,HH,-6.26751,0
+UT ref,IIC,2.56,meas.m1,67.0,VV,-5.73754,0
+UT ref,IIC,2.56,meas.m1,67.5,VV,-4.96177,0
+UT ref,IIC,2.56,meas.m1,67.5,HH,-3.44734,0
+UT ref,IIC,2.56,meas.m1,68.0,VV,-4.3551,0
+UT ref,IIC,2.56,meas.m1,68.0,HH,-4.861,0
+UT ref,IIC,2.56,meas.m1,68.5,VV,-4.77192,0
+UT ref,IIC,2.56,meas.m1,68.5,HH,-4.13201,0
+UT ref,IIC,2.56,meas.m1,69.0,VV,-6.06595,0
+UT ref,IIC,2.56,meas.m1,69.0,HH,-6.8311,0
+UT ref,IIC,2.56,meas.m1,69.5,VV,-7.17148,0
+UT ref,IIC,2.56,meas.m1,69.5,HH,-10.41779,0
+UT ref,IIC,2.56,meas.m1,70.0,VV,-7.82075,0
+UT ref,IIC,2.56,meas.m1,70.0,HH,-12.27612,0
+UT ref,IIC,2.56,meas.m1,70.5,VV,-8.07838,0
+UT ref,IIC,2.56,meas.m1,70.5,HH,-12.89651,0
+UT ref,IIC,2.56,meas.m1,71.0,VV,-7.96894,0
+UT ref,IIC,2.56,meas.m1,71.0,HH,-12.32532,0
+UT ref,IIC,2.56,meas.m1,71.5,VV,-7.57131,0
+UT ref,IIC,2.56,meas.m1,71.5,HH,-10.48808,0
+UT ref,IIC,2.56,meas.m1,72.0,VV,-6.87709,0
+UT ref,IIC,2.56,meas.m1,72.0,HH,-6.70948,0
+UT ref,IIC,2.56,meas.m1,72.5,VV,-6.19581,0
+UT ref,IIC,2.56,meas.m1,73.0,VV,-5.53962,0
+UT ref,IIC,2.56,meas.m1,73.5,VV,-4.91784,0
+UT ref,IIC,2.56,meas.m1,74.0,VV,-4.35302,0
+UT ref,IIC,2.56,meas.m1,74.5,VV,-4.07434,0
+UT ref,IIC,2.56,meas.m1,75.0,VV,-4.24107,0
+UT ref,IIC,2.56,meas.m1,75.0,HH,-3.46678,0
+UT ref,IIC,2.56,meas.m1,75.5,VV,-4.98812,0
+UT ref,IIC,2.56,meas.m1,75.5,HH,-5.73198,0
+UT ref,IIC,2.56,meas.m1,76.0,VV,-5.79109,0
+UT ref,IIC,2.56,meas.m1,76.0,HH,-8.0568,0
+UT ref,IIC,2.56,meas.m1,76.5,VV,-6.53033,0
+UT ref,IIC,2.56,meas.m1,76.5,HH,-9.58741,0
+UT ref,IIC,2.56,meas.m1,77.0,VV,-7.00222,0
+UT ref,IIC,2.56,meas.m1,77.0,HH,-10.20919,0
+UT ref,IIC,2.56,meas.m1,77.5,VV,-6.99486,0
+UT ref,IIC,2.56,meas.m1,77.5,HH,-10.00389,0
+UT ref,IIC,2.56,meas.m1,78.0,VV,-6.80064,0
+UT ref,IIC,2.56,meas.m1,78.0,HH,-8.50399,0
+UT ref,IIC,2.56,meas.m1,78.5,VV,-6.19963,0
+UT ref,IIC,2.56,meas.m1,78.5,HH,-4.55705,0
+UT ref,IIC,2.56,meas.m1,79.0,VV,-5.25901,0
+UT ref,IIC,2.56,meas.m1,79.5,VV,-4.55578,0
+UT ref,IIC,2.56,meas.m1,79.5,HH,-3.28516,0
+UT ref,IIC,2.56,meas.m1,80.0,VV,-3.7788,0
+UT ref,IIC,2.56,meas.m1,80.5,VV,-3.35668,0
+UT ref,IIC,2.56,meas.m1,80.5,HH,-4.03119,0
+UT ref,IIC,2.56,meas.m1,81.0,VV,-3.33872,0
+UT ref,IIC,2.56,meas.m1,81.0,HH,-4.54029,0
+UT ref,IIC,2.56,meas.m1,81.5,VV,-3.75073,0
+UT ref,IIC,2.56,meas.m1,81.5,HH,-4.51728,0
+UT ref,IIC,2.56,meas.m1,82.0,VV,-4.57847,0
+UT ref,IIC,2.56,meas.m1,82.0,HH,-6.87518,0
+UT ref,IIC,2.56,meas.m1,82.5,VV,-5.5906,0
+UT ref,IIC,2.56,meas.m1,82.5,HH,-8.21194,0
+UT ref,IIC,2.56,meas.m1,83.0,VV,-6.39228,0
+UT ref,IIC,2.56,meas.m1,83.0,HH,-8.58569,0
+UT ref,IIC,2.56,meas.m1,83.5,VV,-6.72667,0
+UT ref,IIC,2.56,meas.m1,83.5,HH,-8.52107,0
+UT ref,IIC,2.56,meas.m1,84.0,VV,-6.84884,0
+UT ref,IIC,2.56,meas.m1,84.0,HH,-8.32592,0
+UT ref,IIC,2.56,meas.m1,84.5,VV,-6.40216,0
+UT ref,IIC,2.56,meas.m1,84.5,HH,-6.73292,0
+UT ref,IIC,2.56,meas.m1,85.0,VV,-5.69227,0
+UT ref,IIC,2.56,meas.m1,85.0,HH,-3.87657,0
+UT ref,IIC,2.56,meas.m1,85.5,VV,-4.6742,0
+UT ref,IIC,2.56,meas.m1,85.5,HH,-6.3092,0
+UT ref,IIC,2.56,meas.m1,86.0,VV,-3.79239,0
+UT ref,IIC,2.56,meas.m1,86.0,HH,-5.0079,0
+UT ref,IIC,2.56,meas.m1,86.5,VV,-3.30221,0
+UT ref,IIC,2.56,meas.m1,86.5,HH,-3.54783,0
+UT ref,IIC,2.56,meas.m1,87.0,VV,-3.21697,0
+UT ref,IIC,2.56,meas.m1,87.0,HH,-4.90043,0
+UT ref,IIC,2.56,meas.m1,87.5,VV,-3.65786,0
+UT ref,IIC,2.56,meas.m1,87.5,HH,-3.86492,0
+UT ref,IIC,2.56,meas.m1,88.0,VV,-4.31279,0
+UT ref,IIC,2.56,meas.m1,88.0,HH,-6.17917,0
+UT ref,IIC,2.56,meas.m1,88.5,VV,-5.22129,0
+UT ref,IIC,2.56,meas.m1,88.5,HH,-7.24561,0
+UT ref,IIC,2.56,meas.m1,89.0,VV,-6.19135,0
+UT ref,IIC,2.56,meas.m1,89.0,HH,-7.14627,0
+UT ref,IIC,2.56,meas.m1,89.5,VV,-6.77771,0
+UT ref,IIC,2.56,meas.m1,89.5,HH,-7.91704,0
+UT ref,IIC,2.56,meas.m1,90.0,VV,-7.03857,0
+UT ref,IIC,2.56,meas.m1,90.0,HH,-8.42206,0
+UT ref,IIIA,3.5,meas.m1,38.0,VV,3.03412,0
+UT ref,IIIA,3.5,meas.m1,38.5,VV,3.30017,0
+UT ref,IIIA,3.5,meas.m1,39.0,VV,3.40707,0
+UT ref,IIIA,3.5,meas.m1,39.5,VV,3.69177,0
+UT ref,IIIA,3.5,meas.m1,40.0,VV,3.71468,0
+UT ref,IIIA,3.5,meas.m1,40.5,VV,3.69317,0
+UT ref,IIIA,3.5,meas.m1,43.0,VV,-3.77964,0
+UT ref,IIIA,3.5,meas.m1,43.5,VV,-4.23837,0
+UT ref,IIIA,3.5,meas.m1,44.0,VV,-4.04144,0
+UT ref,IIIA,3.5,meas.m1,44.5,VV,-3.68941,0
+UT ref,IIIA,3.5,meas.m1,45.0,VV,-3.14322,0
+UT ref,IIIA,3.5,meas.m1,56.5,VV,3.28942,0
+UT ref,IIIA,3.5,meas.m1,57.0,VV,3.76334,0
+UT ref,IIIA,3.5,meas.m1,57.5,VV,3.90929,0
+UT ref,IIIA,3.5,meas.m1,58.0,VV,3.65805,0
+UT ref,IIIB,2.58,meas,160.0,HH,4.95098,1
+UT ref,IIIB,2.58,meas,160.5,HH,5.14404,1

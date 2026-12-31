@@ -1241,3 +1241,18 @@ four-polarization table. Per-run measurements with cpu and memory are
 in the table and corresponding raw JSON. Next compare with the held-out
 plate and almond records. Keep measurements distinct from the benchmark
 simulation and compare the two Austin data sources directly.
+
+## Austin low band
+
+See results/AUSTIN.md for all commands, problem names, UT Austin
+source revision, machine, timings, peak memory and errors. No per-target
+tuning. The new table also compares the published calculations against
+measurements without involving this solver. IIC at 2.56 GHz differs
+from the benchmark computation by at most 0.449 dB through the cutoff,
+yet misses measurement by 46.52 dB at 61.5 degrees HH. The benchmark
+simulation has a discrepancy of 48.15 dB there. IIIA at 3.5 GHz has
+one miss versus the published computation, 3.861 dB at 130 degrees
+HH, with no warning. See results/austin_misses.csv for all misses.
+The four-thread Windows workflow 52993260030 completed successfully
+on the new material kernel. Next check the almond at higher resolution,
+then the prepared odd inputs and axial rank pilots.
