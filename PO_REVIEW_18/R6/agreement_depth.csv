@@ -1,0 +1,6 @@
+case,bin_dB,n,four_close,any_miss,one_trial_misses_all,both_miss_all,Q16_miss,basis_flag,basis_hit,basis_false,basis_quiet_miss,basis_quiet_close_miss,basis_quiet_pass,weight_flag,weight_hit,weight_false,weight_quiet_miss,weight_quiet_close_miss,weight_quiet_pass,all_flag,all_hit,all_false,all_quiet_miss,all_quiet_close_miss,all_quiet_pass
+A,0,372,336,0,0,0,0,16,0,16,0,0,356,72,0,72,0,0,300,80,0,80,0,0,292
+A,10,60,12,4,0,0,0,20,0,20,4,0,36,56,4,52,0,0,4,60,4,56,0,0,0
+C,0,356,344,0,0,0,0,0,0,0,0,0,356,64,0,64,0,0,292,68,0,68,0,0,288
+C,10,72,40,4,0,0,0,20,4,16,0,0,52,60,4,56,0,0,12,60,4,56,0,0,12
+C,20,4,0,4,0,0,0,4,4,0,0,0,0,4,4,0,0,0,0,4,4,0,0,0,0

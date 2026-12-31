@@ -1,0 +1,3 @@
+case,n,four_close,any_miss,one_trial_misses_all,both_miss_all,Q16_miss,basis_flag,basis_hit,basis_false,basis_quiet_miss,basis_quiet_close_miss,basis_quiet_pass,weight_flag,weight_hit,weight_false,weight_quiet_miss,weight_quiet_close_miss,weight_quiet_pass,all_flag,all_hit,all_false,all_quiet_miss,all_quiet_close_miss,all_quiet_pass
+A,432,348,4,0,0,0,36,0,36,4,0,392,128,4,124,0,0,304,140,4,136,0,0,292
+C,432,384,8,0,0,0,24,8,16,0,0,408,128,8,120,0,0,304,132,8,124,0,0,300
