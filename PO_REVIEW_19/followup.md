@@ -1,0 +1,5 @@
+# Additional 7 GHz control
+
+This check was selected after seeing the [two-grid study](protocol.md). On drawing D at 7 GHz the ordinary controls differ by over 3 dB in 20 of 432 samples, including 20°/+60° HH at a depth of 15.460 dB on grid a. The maximum difference there is 5.852 dB. Fitting both controls at weight one leaves 8 over 3 dB. Keep the original scoring against grid b, including the ordinary and fitted level comparisons and all samples regardless of agreement.
+
+Add grid c for D at 7 GHz only. Hold the 96 circumferential and one thickness cell resolutions fixed. Increase the meridian count to 554, the fin chord count to 32 and span count to 24. Use the same ordinary and interior-fitted whole-surface solutions. Measure b to c movement and the spread across all three ordinary and fitted controls, including any changes among previously close samples. Score the same T12 and G12 amplitudes against c. No trial will be tuned to c. This tests sensitivity to another combined refinement. It cannot resolve common errors from the circumferential or thickness discretization.
