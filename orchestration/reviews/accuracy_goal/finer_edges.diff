@@ -1,0 +1,103 @@
+diff --git a/GRIM_Backend/po/calculation/full_wave.py b/GRIM_Backend/po/calculation/full_wave.py
+index 642350b9b..fd1284aa1 100644
+--- a/GRIM_Backend/po/calculation/full_wave.py
++++ b/GRIM_Backend/po/calculation/full_wave.py
+@@ -31,6 +31,10 @@ _SIDE, _FINE, _FEW, _LEAST = 0.22, 0.11, 12000, 2000
+ # How far the triangles may leave the skin of the mesh, per side, and the turn that makes an edge.
+ _ALLOW, _SHARP_DEG = 0.03, 22.0
+ _ROUNDS = 6
++# So often are the triangles that touch a sharp edge, a tip or a corner cut in two along it, at this part
++# of their height from it: the currents have their peaks there. The least side that is cut, over the side
++# of the triangles, and by how much the angles at a tip or a corner fall short of a full turn, at least.
++_CUTS, _AT, _SHORTEST, _TIP = 1, 0.33, 0.15, 0.5
+ # The share of the magnetic field equation on bare metal. The electric one alone has false resonances
+ # of the closed body, at single frequencies.
+ _SHARE = 0.05
+@@ -48,7 +52,7 @@ _ALIKE = 0.95
+ # So many looks at once, and triangles whose rows are filled at once.
+ _LOOKS, _ROWS = 256, 48
+ # Triangles for each square of a side on the skin, and for each side along a sharp edge, about.
+-_ON_SKIN, _AT_EDGES = 2.6, 10.0
++_ON_SKIN, _AT_EDGES = 2.6, 23.0
+ # Seconds until the process has started and has its triangles, about.
+ _START = 5.0
+ # What the process needs besides the matrix and the looks.
+@@ -199,9 +203,78 @@ def even(skin, side, stop=None):
+     part, coat = np.divmod(number, int(skin.coat.max()) + 1)
+     if _touches(found := Skin(points, faces, part, coat), 2.0 * _ALLOW * side):
+         raise _joined_needed()
++    for _ in range(_CUTS):
++        found = _finer_at_edges(found, _SHORTEST * side)
+     return found
+ 
+ 
++def _finer_at_edges(skin, shortest):
++    """The same skin with the triangles that touch a sharp edge, a tip or a corner cut along it. The shape
++    stays as it is. Sides below ``shortest`` are not cut."""
++    points, faces, corner = skin.points, skin.faces, skin.triangles
++    way = np.roll(corner, -1, axis=1) - corner              # from each corner to the next one
++    normal = np.cross(way[:, 0], way[:, 1])
++    normal /= np.linalg.norm(normal, axis=1)[:, None]
++    way /= np.linalg.norm(way, axis=2)[..., None]
++    angle = np.arccos(np.clip(-(way * np.roll(way, 1, axis=1)).sum(axis=2), -1.0, 1.0))
++    tip = 2.0 * math.pi - np.bincount(faces.ravel(), angle.ravel(), len(points)) > _TIP
++    # The sides, the number of the one across from each corner, and the two triangles that meet there.
++    begin, end = np.roll(faces, -1, axis=1).ravel(), np.roll(faces, 1, axis=1).ravel()
++    _, first, number = np.unique(np.minimum(begin, end).astype(np.int64) * len(points) + np.maximum(begin, end),
++                                 return_index=True, return_inverse=True)
++    begin, end, number = begin[first], end[first], number.ravel()
++    one, other = (np.argsort(number, kind="stable") // 3).reshape(-1, 2).T
++    sharp = (normal[one] * normal[other]).sum(axis=1) < math.cos(math.radians(_SHARP_DEG))
++    edge = np.zeros(len(points), bool)
++    edge[begin[sharp]] = edge[end[sharp]] = True
++    # Cut are the sides that leave an edge, and those that leave a tip even where they are edges.
++    from_tip = tip[begin] | tip[end]
++    near = np.where(from_tip, (tip[begin], tip[end]), (edge[begin], edge[end]))
++    cut = (from_tip | near.any(axis=0) & ~sharp) & (
++        np.linalg.norm(points[begin] - points[end], axis=1) > shortest)
++    at = np.where(near.all(axis=0), 0.5, np.where(near[0], _AT, 1.0 - _AT))[cut, None]
++    new = np.full(len(cut), -1)
++    new[cut] = len(points) + np.arange(cut.sum())
++    points = np.concatenate([points, points[begin[cut]] + at * (points[end[cut]] - points[begin[cut]])])
++    return _divided(skin, points, new[number].reshape(-1, 3))
++
++
++def _divided(skin, points, new):
++    """The skin with some of its sides cut: ``new`` numbers the point on the side across from each corner, or
++    is -1. A triangle with one, two or three sides cut becomes as many more."""
++    faces, whole = skin.faces, np.arange(len(skin.faces))
++    count = (new >= 0).sum(axis=1)
++    pieces, old = [faces[count == 0]], [whole[count == 0]]
++
++    def add(which, *corners):
++        pieces.append(np.stack(corners, axis=1))
++        old.append(which)
++
++    # a, b and c are its corners from the one across from the only side that is cut, or that is not; x, y and
++    # z are the new points across from them.
++    for many in (1, 2, 3):
++        some = whole[count == many]
++        turn = ((new[some] < 0) == (many == 2)).argmax(axis=1)[:, None]
++        turn = (turn + np.arange(3)) % 3
++        a, b, c = np.take_along_axis(faces[some], turn, axis=1).T
++        x, y, z = np.take_along_axis(new[some], turn, axis=1).T
++        if many == 1:
++            add(some, a, b, x)
++            add(some, a, x, c)
++        elif many == 2:                     # and the rest along its shorter diagonal
++            add(some, a, z, y)
++            short = np.linalg.norm(points[z] - points[c], axis=1) < np.linalg.norm(points[y] - points[b], axis=1)
++            add(some, z, b, np.where(short, c, y))
++            add(some, np.where(short, z, b), c, y)
++        else:
++            for corners in ((a, z, y), (b, x, z), (c, y, x), (x, y, z)):
++                add(some, *corners)
++    old = np.concatenate(old)
++    order = np.argsort(old, kind="stable")
++    old = old[order]
++    return Skin(points, np.concatenate(pieces)[order].astype(np.int32), skin.part[old], skin.coat[old])
++
++
+ def _touches(skin, reach):
+     """Whether two solids come nearer to each other than this."""
+     if skin.part.max() == 0:

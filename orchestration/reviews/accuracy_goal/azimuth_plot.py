@@ -33,7 +33,7 @@ def main():
         weak = exact[:, column] < floor
         top.axhspan(high - 70, floor, color="#f1f1f1", zorder=0, lw=0)
         top.text(90, floor - 1, f"below {floor:g} dBsm", ha="center", va="top", color=SOFT, fontsize=11)
-        top.plot(angle, exact[:, column], color=INK, lw=4.2, alpha=.28, solid_capstyle="round", label="Reference (separate solver, not part of GRIM)")
+        top.plot(angle, exact[:, column], color=INK, lw=4.2, alpha=.28, solid_capstyle="round", label="Reference (much finer triangles)")
         below.axhspan(-3, 3, color="#ebebeb", zorder=0, lw=0, label="Within 3 dB of the reference")
         below.axhline(0, color="#b5b5b5", lw=1)
         for label, color, mine in ways:

@@ -1,0 +1,169 @@
+# What **Full wave** needs to keep 3 dB down to -40 dBsm
+
+2026-12-31, for [the owner's goal](README.md): on whole vehicles 84 to 100 in long each look within 3 dB down to -40 dBsm. This is the orchestrator's trial outside GRIM. Nothing of it is in `main`, and nothing gets built without the owner's yes.
+
+**In short:** nearly all of what **Full wave** gets wrong comes from the triangles along sharp edges and at pointed tips. Cutting each of them in two takes the looks above -40 dBsm that are within 3 dB from 96.9 to 99.4%, over four finned vehicles of bare metal at 1.5 and 3 GHz. The 66 looks that still miss are all weaker than -22 dBsm. At 3 GHz it takes 1.3 to 1.8 times the memory, and the highest frequency that fits a PC with 32 GB drops by 5 to 13%. A second step, to solve only one side of a vehicle whose left and right are alike, would more than pay for that. It can wait until Codex's separate solver, which has this built in, has been reviewed.
+
+## Where the misses come from
+
+The current on metal peaks along sharp edges and at pointed tips, and one row of triangles 0.11 to 0.22 wavelengths wide can't follow it. Two things show that this is what **Full wave** gets wrong:
+
+- **Bodies with an exact answer.** What **Full wave** gets wrong on a ball lies 50 dB and more below what the ball returns. On bodies with edges it is as strong as the returns in this table. The answers come from GHOST's solver for round bodies, at 1.5 GHz, with sides of 0.22 wavelengths:
+
+  | Body, bare metal | Triangles as they are | Cut once along edges and at tips | Cut twice |
+  |---|---|---|---|
+  | Disk, 0.3 m wide and 4 mm thick | -46 dBsm, 98.8% of all looks within 3 dB | -62 dBsm, 100% | -65 dBsm, 100% |
+  | Tube with flat ends, 0.2 m wide and 0.6 m long | -45 dBsm, 99.2% | -51 dBsm, 100% | -53 dBsm, 100% |
+  | Cone with a pointed tip, 0.2 m wide and 0.4 m long | -42 dBsm, 96.3% | -51 dBsm, 100% | -56 dBsm, 100% |
+
+- **Finer triangles everywhere help less than finer ones at the edges.** The vehicle with straight wings at 1.5 GHz: sides of 0.13 instead of 0.16 wavelengths take what is wrong from -32 to -35 dBsm, one cut along the edges takes it to -42 dBsm for fewer unknowns.
+
+## First step: cut the triangles that touch an edge or a tip
+
+After **Full wave** has made its even triangles, each one that touches an edge of more than 22 degrees is cut in two along it, at a third of its height. At tips and corners, where the angles around a point fall short of a full turn by more than half a radian, the sides that leave the point are cut even where they are edges themselves. Sides shorter than 0.15 of the wanted one stay whole. The shape of the skin doesn't change.
+
+[`finer_edges.diff`](finer_edges.diff) does this in GRIM's own code, 75 lines in `full_wave.py` and nothing new in the window. The rule that chooses the size of the triangles stays: at most 12,000 unknowns wanted, sides from 0.11 to 0.22 wavelengths.
+
+The four finned vehicles through GRIM's own path, `main` → with the cut, looks above -40 dBsm:
+
+| Vehicle | Frequency | Unknowns | Time of the run | Within 3 dB | Within 1 dB | Largest miss |
+|---|---|---|---|---|---|---|
+| Finned rocket | 1.5 GHz | 11,799 → 9,630 | 49 → 30 s (1) | 100 → 100% | 96.7 → 99.7% | 2.3 → 1.3 dB |
+| | 3 GHz | 15,087 → 17,415 | 88 → 126 s | 96.4 → 98.2% | 81.9 → 90.5% | 17.2 → 9.5 dB |
+| Four canards | 1.5 GHz | 9,252 → 10,443 | 30 → 31 s | 98.1 → 99.5% | 88.5 → 97.5% | 11.0 → 6.7 dB |
+| | 3 GHz | 15,243 → 19,908 | 91 → 166 s | 96.0 → 99.8% | 77.5 → 97.3% | 11.7 → 3.8 dB |
+| Straight wings and a tail | 1.5 GHz | 9,180 → 11,253 | 30 → 47 s | 97.9 → 99.8% | 83.8 → 96.9% | 18.9 → 6.3 dB |
+| | 3 GHz | 23,355 → 28,185 | 249 → 344 s | 94.7 → 99.7% | 69.9 → 96.2% | 29.5 → 10.4 dB |
+| Mid wings and tail fins | 1.5 GHz | 10,143 → 12,735 | 37 → 55 s | 97.0 → 99.2% | 78.7 → 94.6% | 14.0 → 8.9 dB |
+| | 3 GHz | 22,824 → 30,915 | 240 → 556 s | 95.0 → 99.3% | 72.1 → 92.2% | 12.7 → 4.9 dB |
+| **All four** | 1.5 GHz | | | **98.3 → 99.6%** | 86.9 → 97.2% | 18.9 → 8.9 dB |
+| | 3 GHz | | | **95.5 → 99.2%** | 75.3 → 94.1% | 29.5 → 10.4 dB |
+
+724 looks in VV and HH each, on 4 cores, one run after the other. (1) The very first run, which also compiled and loaded everything.
+
+At 5 GHz the vehicle with four canards goes from 94.5 to 99.9% within 3 dB and from 71.7 to 94.3% within 1 dB, the largest miss from 23.7 to 4.1 dB, for 42,068 instead of 34,824 unknowns. This run and its reference (0.19 wavelengths, two cuts, 74,432 unknowns) used the mirror planes below, to fit into 16 GB.
+
+The same with other sizes and with a second cut, for all four vehicles together. "Wrong" is the field that separates a solution from the reference, as the return it would have by itself, in the middle of all looks:
+
+| Triangles | 1.5 GHz: within 3 / 1 dB | largest | wrong | 3 GHz: within 3 / 1 dB | largest | wrong |
+|---|---|---|---|---|---|---|
+| as they are today | 98.3 / 87.0% | 19.6 dB | -35 dBsm | 95.3 / 74.1% | 13.5 dB | -34 dBsm |
+| 0.22 wavelengths, one cut | 99.6 / 95.1% | 9.1 dB | -40 dBsm | 99.4 / 95.7% | 8.1 dB | -44 dBsm |
+| 0.19, one cut | 99.8 / 97.3% | 7.2 dB | -43 dBsm | 99.8 / 97.3% | 8.8 dB | -47 dBsm |
+| 0.16, one cut | 99.8 / 97.8% | 5.8 dB | -45 dBsm | | | |
+| 0.22, two cuts | 99.8 / 97.9% | 7.3 dB | -44 dBsm | 99.6 / 97.8% | 8.4 dB | -48 dBsm |
+| 0.19, two cuts | 99.97 / 99.3% | 10.0 dB | -49 dBsm | 99.9 / 98.6% | 5.5 dB | -53 dBsm |
+| 0.16, two cuts | 100 / 99.5% | 2.8 dB | -50 dBsm | the reference | | |
+
+5,786 looks above -40 dBsm at 1.5 GHz and 5,753 at 3 GHz: 181 azimuths from the nose to the tail at elevations 0, 10, 20 and 30, VV and HH. The references are much finer solutions with the same equations, see [below](#how-far-the-references-can-be-trusted).
+
+By the level of the reference, both frequencies together, in GRIM's own code:
+
+| Level of the reference | Looks | **Full wave** today, within 3 dB | With the cut |
+|---|---|---|---|
+| above 0 dBsm | 675 | 100% | 100% |
+| -10 to 0 | 3,384 | 99.9% | 100% |
+| -20 to -10 | 5,477 | 98.8% | 100% |
+| -30 to -20 | 1,752 | 87.7% | 98.5% |
+| -40 to -30 | 251 | 70.5% | 84.5% |
+| all above -40 dBsm | 11,539 | 96.9% | 99.4% |
+
+Today 359 of the 11,539 looks above -40 dBsm miss by 3 dB or more, 113 of them by 5 dB or more, at up to -6 dBsm. With the cut 66 do, 16 of them by 5 dB or more, all weaker than -22 dBsm. Of the 45 looks below -40 dBsm 18 come out above -37 dBsm today and 5 with the cut. What is wrong is as strong as -35 dBsm in the middle today, and -43 dBsm with the cut.
+
+![Level and difference over azimuth](edges_3GHz.png)
+
+### What it costs
+
+The cut adds unknowns along the edges. Below about 2 GHz the tab's rule makes up for most of them with slightly longer sides: at 1.5 GHz the runs above took 30 to 55 s and at most about 2 GB. Above, where the sides are at their longest already, the four vehicles needed 1.3 to 1.8 times the memory and 1.4 to 2.3 times the time at 3 GHz. This is what the tab would tell, on `main` → with the cut:
+
+| Vehicle | Memory at 3 GHz | at 5 GHz | Highest frequency with 26 GB free, bare | coated all over |
+|---|---|---|---|---|
+| Finned rocket | 2.3 → 3.0 GB | 12.1 → 14.8 GB | 6.2 → 5.9 GHz | 4.2 → 3.9 GHz |
+| Four canards | 2.7 → 4.1 GB | 13.6 → 18.8 GB | 6.0 → 5.5 GHz | 4.1 → 3.6 GHz |
+| Straight wings and a tail | 4.6 → 6.7 GB | 25.9 → 34.3 GB | 5.0 → 4.6 GHz | 3.4 → 3.0 GHz |
+| Mid wings and tail fins | 5.1 → 7.7 GB | 28.4 → 38.8 GB | 4.9 → 4.4 GHz | 3.3 → 2.9 GHz |
+
+A PC with 32 GB has about 26 GB free.
+
+Larger triangles on the smooth skin could pay for the cut in bare metal. All four vehicles at 3 GHz:
+
+| Triangles | Unknowns, on average | Within 3 dB | Within 1 dB | Largest miss | Wrong |
+|---|---|---|---|---|---|
+| today: 0.22 wavelengths | 19,127 | 95.5% | 75.3% | 29.5 dB | -34 dBsm |
+| 0.28, one cut | 15,088 | 97.6% | 85.2% | 33.5 dB | -39 dBsm |
+| 0.25, one cut | 18,623 | 98.5% | 89.8% | 24.0 dB | -41 dBsm |
+| 0.22, one cut | 24,105 | 99.2% | 94.1% | 10.4 dB | -43 dBsm |
+
+So with the cut a run of today's size is closer than today, and one with a fifth fewer unknowns is, too. For the goal 0.22 is the better choice.
+
+### Coated vehicles
+
+Two of the vehicles at 1.5 GHz with a thin dielectric coating (1.4 + 65j ohm), today → with the cut, looks above -40 dBsm. Both columns use the sides that the tab would choose:
+
+| Vehicle | Coated | Unknowns | Within 3 dB | Within 1 dB | Largest miss | Wrong |
+|---|---|---|---|---|---|---|
+| Four canards | the body, bare fins | 16,988 → 17,640 | 98.5 → 99.7% | 89.1 → 97.7% | 15.7 → 4.6 dB | -34 → -42 dBsm |
+| Straight wings and a tail | the body, bare wings | 17,216 → 19,700 | 97.9 → 99.7% | 84.2 → 97.0% | 10.6 → 6.8 dB | -32 → -41 dBsm |
+| Four canards | all over | 19,216 → 21,464 | 99.0 → 99.7% | 89.4 → 97.7% | 5.6 → 3.8 dB | -35 → -40 dBsm |
+
+These runs and their references (0.13 wavelengths, two cuts, the electric equation alone on bare skin) used the mirror planes below, too. The coated references have no separate solution at this level behind them: Codex's coated triangle solver gives levels at 1 GHz only, on triangles too coarse to show the gain.
+
+## Second step: mirror planes
+
+Most vehicles have a left and a right side alike, and many a top and a bottom, too. Such a body falls into 2 separate problems with one mirror plane and into 4 with two, each with the currents of one half or one quarter of the skin. The matrix takes a half or a quarter of the memory, and its solution a quarter or a sixteenth of the time.
+
+[`mirrored.py`](mirrored.py) tries this with GRIM's own matrix, cut included. It finds the planes by itself, through or between the fins, and gives the whole body's fields to -119 dB on a box, a tube and a wedge turned in space, with one to three planes, bare, coated, with two coatings and with bare ends. On the four vehicles it finds both planes in 2 to 7 seconds. A wing tip that is 2 mm higher than the other one is enough for none.
+
+The vehicle with four canards at 3 GHz with two cuts, 724 looks on 4 cores:
+
+| | Unknowns | Matrix | Time |
+|---|---|---|---|
+| as a whole body | 27,258 | 5.94 GB | 366 s |
+| with its two mirror planes | 27,528 in 4 parts | 1.52 GB | 58 s |
+| the same, one part at a time | 27,528 in 4 parts | 0.38 GB | 124 s |
+
+The three agree: against the reference 100, 99.9 and 99.9% of the looks above -40 dBsm are within 3 dB. With 26 GB free, two planes would take the finned rocket to about 8.7 GHz and the vehicle with straight wings to about 7.2 GHz, and one part at a time to about 12 and 10 GHz. These four are estimates from the number of unknowns, not runs.
+
+It has its limits. Both sides must have the same coatings, too. A vehicle without a mirror plane, or with a part on one side only, needs the whole solution as today. And in GRIM it is more work than the first step: finding the planes in drawings that are only nearly alike, and one more way through the solver to test and keep.
+
+## Exact round bodies through GRIM's own path
+
+Against GHOST, today → with the cut. All looks count here, deep nulls too, at 3 to 6 frequencies from 0.5 to 5 GHz, VV and HH:
+
+| Body, bare metal | Unknowns at most | Within 1 dB | Within 3 dB | Largest miss |
+|---|---|---|---|---|
+| Ball | 4,626 → 4,626 | 100 → 100% | 100 → 100% | 0.04 → 0.04 dB |
+| Can with flat ends | 9,837 → 7,134 | 99.5 → 100% | 99.97 → 100% | 5.6 → 1.1 dB |
+| Disk | 6,375 → 6,600 | 99.6 → 99.9% | 99.97 → 100% | 3.2 → 1.6 dB |
+| Spindle with two tips | 14,079 → 14,403 | 97.6 → 99.4% | 99.77 → 99.97% | 9.7 → 4.0 dB |
+| Cone | 4,737 → 5,808 | 98.5 → 99.8% | 99.88 → 99.98% | 23.0 → 5.7 dB |
+| Lens with a sharp rim | 7,494 → 7,008 | 91.0 → 98.8% | 99.58 → 99.96% | 15.8 → 9.2 dB |
+| Disk, 2 mm thick | 6,696 → 5,616 | 99.5 → 100% | 100 → 100% | 2.5 → 1.2 dB |
+
+## How far the references can be trusted
+
+No separate solver was accurate enough at these levels. So the references are solutions of the same equations (the electric one alone) on GRIM's own even triangles, made much finer: sides of 0.11 wavelengths at 1.5 GHz and 0.16 at 3 GHz, all with two cuts, 22,044 to 64,938 unknowns. They come from my script, which isn't part of GRIM, and fit into 16 GB only because it uses the mirror planes. They are kept in [`references`](references).
+
+- **Against exact answers.** The disk above, solved with sides of 0.11 wavelengths and two cuts, is -73 dBsm from GHOST's solution. With 0.16 and two cuts the tube is -62 dBsm from it. The cone is -57 dBsm from it with 0.16 and one cut.
+- **Against the next coarser triangles.** At 1.5 GHz the solutions with 0.16 and two cuts have every look above -40 dBsm within 2.8 dB of the references, 99.5% within 1 dB, and are -50 dBsm from them. The references at 3 GHz have these triangles.
+- **Against a separate solver.** My own solver of the earlier reviews shares no code with GRIM and has triangles made by gmsh on the true round shape. At 1.5 GHz it has 98.6 to 99.8% of the looks above -40 dBsm within 3 dB of the references. It has no finer triangles at edges, so it is itself -35 to -44 dBsm off.
+
+## What stays
+
+With the cut 66 of the 11,539 looks above -40 dBsm still miss by 3 dB or more, 27 of them between -30 and -20 dBsm and 39 between -40 and -30. The largest miss is 10.4 dB, at a look of -39.7 dBsm. The finned rocket at 3 GHz has 26 of them. A second cut and shorter sides would take these in, too: with sides of 0.16 wavelengths and two cuts every look of the four vehicles at 1.5 GHz is within 3 dB, for about twice the unknowns of one cut.
+
+## Recommendation
+
+1. **Build the first step into Full wave.** It is one change in one file, nothing new in the window, and it takes the looks above -40 dBsm within 3 dB from 96.9 to 99.4%.
+2. **Hold the second step.** It would buy back the memory of the first one and more. But Codex is writing a separate full-wave solver that has mirror planes and compressed matrices built in, and a new session is to review it. If that one passes, this work would be for nothing.
+
+## Scripts
+
+| File | What it does |
+|---|---|
+| [`drawings`](drawings) | the four vehicles, triangles in meters, nose along +z |
+| [`references`](references) | their finer solutions: `F` in meters, 724 looks (elevations 0, 10, 20 and 30, each with 181 azimuths from the nose to the tail) by VV and HH; `N` unknowns |
+| [`finer_edges.diff`](finer_edges.diff) | the first step in GRIM's code, on `main` `b443c78af` |
+| `mirrored.py CHECKOUT MESH.npy GHZ [name=value …]` | one vehicle, with cuts and mirror planes; CHECKOUT is `main` with the diff |
+| `apart.py [floor=-40] REFERENCE.npz CASE.npz …` | how far solutions lie from a reference |
+| `edges_plot.py REFERENCE.npz TODAY.npz WITH.npz LABEL ELEVATION OUT.png TITLE` | the picture |
