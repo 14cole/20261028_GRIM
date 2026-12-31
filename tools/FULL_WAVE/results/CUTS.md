@@ -1,6 +1,6 @@
 # Strip boundaries and diagonal thresholds on complete problems
 
-Linux x64, AMD EPYC 9V74 80-Core Processor with a four-core quota. Four native and BLAS threads. Run each solve in a fresh process. Wall time includes mesh construction and the sweep on the 100 inch assembly rocket. Peak MiB includes scoring. Compare all four fields on 360 azimuths at zero elevation. The cross-polarized amplitudes should be zero in this cut. Record their maximum magnitude in meters. The 40 dB floor is relative to the joint peak of the co-polar reference amplitudes. [All complex fields](cut_fields.csv).
+Linux x64, AMD EPYC 9V74 80-Core Processor with a four-core quota. Four native and BLAS threads. Run each solve in a fresh process. The last front-1536 repeat overlapped short mesh-only diagnostics during factorization. Exclude that timing from speed claims. Wall time includes mesh construction and the sweep on the 100 inch assembly rocket. Peak MiB includes scoring. Compare all four fields on 360 azimuths at zero elevation. The cross-polarized amplitudes should be zero in this cut. Record their maximum magnitude in meters. The 40 dB floor is relative to the joint peak of the co-polar reference amplitudes. [All complex fields](cut_fields.csv).
 
 Loaded is an opaque 100 + 15j Ω boundary with two currents. PEC is bare metal with a combined field and a nonsymmetric matrix. Layer resolves a 2 mm isotropic coating with εr = 2.72 − 0.08j and μr = 1.15 − 0.02j over metal. See [the layer model](COATING.md). Loaded uses the uncompressed survey controls in loaded_dense.jsonl, PEC the corresponding control in rocket_mixed.jsonl. Layer uses a prior survey solve on disk from `5e5000a`. The [miter repair](MITER.md) added eight paired edge midpoints to the current survey mesh, changing the count from 56,772 to 56,844. Compare the threshold trials directly as well. These tests measure numerical changes. **Physical accuracy is unknown.**
 
@@ -27,6 +27,10 @@ Each label gives material, GHz, nominal leaf size, rule and minimum eligible siz
 | pec-3-1280-loose-1536 | 24,768 | 227 / 1076 | 255 | 159.8 | 0 / 0 | 339 | 254.0 | 276.4 | 866.8 | 23.18 |
 | layer-1.5-1280-even-1536 | 56,844 | 396 / 940 | 1844 | 2060.2 | 7 / 12 | 1,321 | 822.4 | 945.3 | 1517.1 | 114.99 |
 | layer-1.5-1280-even-768 | 56,844 | 396 / 940 | 1844 | 2060.2 | 24 / 32 | 1,321 | 822.4 | 907.2 | 1541.1 | 134.64 |
+| loaded-3-1280-front-768-repeat | 49,536 | 315 / 892 | 1242 | 856.7 | 24 / 24 | 858 | 564.9 | 581.8 | 1356.4 | 41.62 |
+| loaded-3-1280-even-1536-repeat | 49,536 | 359 / 808 | 1356 | 855.6 | 8 / 8 | 946 | 579.0 | 638.1 | 1337.3 | 53.19 |
+| loaded-3-1280-even-768-repeat | 49,536 | 359 / 808 | 1356 | 855.6 | 22 / 22 | 946 | 579.0 | 602.6 | 1369.6 | 44.59 |
+| loaded-3-1280-front-1536-repeat | 49,536 | 315 / 892 | 1242 | 856.7 | 6 / 6 | 858 | 564.9 | 628.1 | 1344.2 | 56.77 |
 
 ## Sensitivity over every direction
 
@@ -49,6 +53,10 @@ Shared control is the archived field above. Fixed layout is the even run with a 
 | pec-3-1280-loose-1536 | 3.627e-06 | 0.014215 | 0.025049 | 0.00075383 | 0.0013185 | 1.036e-06 | 7.527e-16 |
 | layer-1.5-1280-even-1536 | 1.01e-05 | 3.8663 | 4.7431 | 0 | 0 | 0 | 2.712e-16 |
 | layer-1.5-1280-even-768 | 1.04e-05 | 3.8663 | 4.7433 | 0.00015065 | 0.00015138 | 6.041e-07 | 2.712e-16 |
+| loaded-3-1280-front-768-repeat | 1.683e-06 | 0.00050331 | 0.0017396 | 0.00045871 | 0.0015354 | 6.922e-07 | 4.489e-16 |
+| loaded-3-1280-even-1536-repeat | 1.625e-06 | 0.00027737 | 0.0015279 | 0 | 0 | 0 | 4.489e-16 |
+| loaded-3-1280-even-768-repeat | 1.651e-06 | 0.00024198 | 0.0016856 | 0.00013339 | 0.00081343 | 1.968e-07 | 4.489e-16 |
+| loaded-3-1280-front-1536-repeat | 1.663e-06 | 0.0003778 | 0.0015137 | 0.00033321 | 0.00088147 | 6.653e-07 | 4.489e-16 |
 
 ### Changes over 3 dB from the earlier layer mesh
 
@@ -82,12 +90,20 @@ Elapsed seconds in selected disjoint stages. Check the raw records for all stage
 | pec-3-1280-loose-1536 | 9.391 | 1.834 | 2.830 | 2.342 | 0.759 | 72.9% |
 | layer-1.5-1280-even-1536 | 77.684 | 3.237 | 8.088 | 17.117 | 1.255 | 57.0% |
 | layer-1.5-1280-even-768 | 90.179 | 4.128 | 10.460 | 18.690 | 1.454 | 57.0% |
+| loaded-3-1280-front-768-repeat | 17.204 | 2.967 | 3.987 | 8.953 | 1.482 | 49.3% |
+| loaded-3-1280-even-1536-repeat | 21.808 | 4.445 | 6.296 | 9.756 | 2.529 | 49.2% |
+| loaded-3-1280-even-768-repeat | 18.450 | 3.245 | 4.963 | 8.982 | 1.391 | 49.2% |
+| loaded-3-1280-front-1536-repeat | 17.721 | 3.515 | 5.246 | 18.444 | 2.940 | 49.3% |
 
 * pec-3-1280-even-1536 — Exterior fields fail to cancel inside the body (maximum 0.205 times the incident field). Check mesh resolution, resonances and material interfaces
 * pec-3-1280-both-1536 — Exterior fields fail to cancel inside the body (maximum 0.205 times the incident field). Check mesh resolution, resonances and material interfaces
 * pec-3-1280-loose-1536 — Exterior fields fail to cancel inside the body (maximum 0.205 times the incident field). Check mesh resolution, resonances and material interfaces
 * layer-1.5-1280-even-1536 — Long coating miter at a sharp edge. Check the modeled tip against the physical part
 * layer-1.5-1280-even-768 — Long coating miter at a sharp edge. Check the modeled tip against the physical part
+
+## Decision
+
+The smaller packed threshold saved factor storage on the loaded and layer runs. It increased time on the resolved layer. With the front rule at 3 GHz the loaded case ran faster twice than the original even cuts. The front rule also increased the maximum change through the floor on this solver comparison. Keep the even partition and 1,536 threshold as defaults. Retain front cuts as an experiment pending a test on additional bodies.
 
 ## Reproduce from tools/FULL_WAVE
 
@@ -115,6 +131,12 @@ python -m checks.rocket_suite run mixed --ghz 3 --options '{"quality":"survey","
   python -m checks.cut_cost even --kind layer --ghz 1.5 --leaf 1280 --threshold 1536 --reference layer-survey --tag even-1536 || exit
   python -m checks.cut_cost even --kind layer --ghz 1.5 --leaf 1280 --threshold 768 --reference layer-survey --tag even-768 || exit
 ) >results/cut_runs.jsonl
-python -m checks.cut_report results/cut_runs.jsonl --collect
-python -m checks.cut_report results/cut_runs.jsonl
+(
+  python -m checks.cut_cost front --kind loaded --ghz 3 --leaf 1280 --threshold 768 --reference loaded-dense --tag front-768-repeat || exit
+  python -m checks.cut_cost even --kind loaded --ghz 3 --leaf 1280 --threshold 1536 --reference loaded-dense --tag even-1536-repeat || exit
+  python -m checks.cut_cost even --kind loaded --ghz 3 --leaf 1280 --threshold 768 --reference loaded-dense --tag even-768-repeat || exit
+  python -m checks.cut_cost front --kind loaded --ghz 3 --leaf 1280 --threshold 1536 --reference loaded-dense --tag front-1536-repeat || exit
+) >results/cut_repeat.jsonl
+python -m checks.cut_report results/cut_runs.jsonl results/cut_repeat.jsonl --collect
+python -m checks.cut_report results/cut_runs.jsonl results/cut_repeat.jsonl
 ~~~

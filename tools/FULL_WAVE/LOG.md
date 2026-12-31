@@ -2670,3 +2670,19 @@ It cannot rule out a missed resonance between tests. Next check
 material-aware windows on actual 3-D solves, accounting for shared
 mesh sizing, parameter changes, table knots and weak loss. Direct
 frequency sweeps remain the default.
+
+## Complete strip replays and processor sensitivity
+
+Repeated the 3 GHz impedance layout in a different order. The front
+cost with a 768 diagonal threshold took 41.04 and 41.62 s against
+44.26 and 53.19 s for even cuts at 1,536. See results/CUTS.md for
+CPU, memory, sweep error, weaker directions and the one trial with
+overlapping diagnostic work. Retain the current defaults across
+materials. The benefit was specific to one impedance body.
+
+Windows build dbf1c0a passed its quick regressions and the archive
+reader, then failed the new field checks. Disabling AVX-512 on
+Linux changed both meshes at the first collapse. Using the Windows
+NumPy and SciPy versions on the original Linux CPU changed neither.
+Test stable indexing for equal edge priorities. Retain comparisons
+against both the original mesh and the independent finer control.

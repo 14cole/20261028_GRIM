@@ -28,7 +28,9 @@ def write(files,collect):
         save(data,CSV)
     out = ['# Strip boundaries and diagonal thresholds on complete problems','',
         f"Linux x64, {rows[0]['cpu']} with a four-core quota. Four native and BLAS threads. "
-        'Run each solve in a fresh process. Wall time includes mesh construction and the sweep '
+        'Run each solve in a fresh process. The last front-1536 repeat overlapped short '
+        'mesh-only diagnostics during factorization. Exclude that timing from speed claims. '
+        'Wall time includes mesh construction and the sweep '
         'on the 100 inch assembly rocket. Peak MiB includes scoring. Compare all four fields on '
         '360 azimuths at zero elevation. The cross-polarized amplitudes should be zero in this '
         'cut. Record their maximum magnitude in meters. The 40 dB floor is relative to the joint '
@@ -117,6 +119,14 @@ def write(files,collect):
         else:
             for msg in r['details']['alerts']:
                 out.append(f"* {name(r)} — {msg}")
+    if any(r['tag']=='front-768-repeat' for r in good):
+        out += ['','## Decision','',
+                'The smaller packed threshold saved factor storage on the loaded and layer '
+                'runs. It increased time on the resolved layer. With the front rule at 3 GHz '
+                'the loaded case ran faster twice than the original even cuts. The front rule '
+                'also increased the maximum change through the floor on this solver comparison. '
+                'Keep the even partition and 1,536 threshold as defaults. Retain front cuts as '
+                'an experiment pending a test on additional bodies.']
     out += ['','## Reproduce from tools/FULL_WAVE','',
          'The last command uses only the committed files. For the production controls see '
          '[the coating runs](COATING.md) and [the historical rocket controls](ROCKET.md). '
