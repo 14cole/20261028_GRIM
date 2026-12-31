@@ -1256,3 +1256,21 @@ HH, with no warning. See results/austin_misses.csv for all misses.
 The four-thread Windows workflow 52993260030 completed successfully
 on the new material kernel. Next check the almond at higher resolution,
 then the prepared odd inputs and axial rank pilots.
+
+## Axial pilot at the target frequency
+
+Use four threads, python -m checks.axial_cost --kind pec --stride 8
+then python -m checks.axial_cost --kind loaded --leaf 896 --stride 16
+to create results/axial_cost.jsonl. Run python -m checks.axial_summary.
+These are training and withheld-column calculations only, with no
+fields or factors. The 10 GHz PEC sample accepted 11 of 25 trials at
+a worst checked column error of 1.193e-5. Projected integration count
+65.65% of direct. Setup plus pilots took 130.82 s at 281.84 MiB peak.
+For 100+15j ohms, 474408 currents with leaf size 896, none of 29
+trials passed. Including witness rows and unsuccessful trials gives
+120.50% of direct upper-half entries. Setup plus pilots 101.79 s at
+383.52 MiB. Both EPYC 9V74 Linux overlapping challenge and volume
+runs. No wall extrapolation from these counts. Interpolation of a
+sparse pivot subset activates neighboring panel halves, and row
+checks can still reject accepted column interpolants. Next increase
+leaf size in the loaded pilots. Profile fast paths for the fallback.
