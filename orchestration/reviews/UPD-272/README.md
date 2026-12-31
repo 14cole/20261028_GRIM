@@ -39,8 +39,10 @@ It is my two patches without a change in the program: [`half_each.diff`](../PO_l
 | the same now | 0.000000003 dB | 0.000000002 dB | 0.000000001 dB |
 | 32 random finned rockets, before | 0.65 dB | 0.94 dB | 0.80 dB |
 | the same now | 0.51 dB | 0.94 dB | 0.83 dB |
-| the same rockets, every piece with rays of its own, before | OWNOLD |
-| the same now | OWNNEW |
+| the same rockets, every piece with rays of its own, before | 0.51 dB | 0.94 dB | 0.48 dB |
+| the same now | 0.51 dB | 0.94 dB | 0.48 dB |
+
+These random rockets don't show the second change: with rays of their own, every line of both runs is the same. Codex's drawing does, because triangles of its tube touch the fins at their farthest corners.
 
 What is left in random rockets has two other causes, both known and small. Bodies of more than 20,000 pieces share their shadow rays by a grid along the axes of the mesh, which doesn't turn with the body. And of two equally long sides of a triangle rounding chooses the one that is halved. I tried a rule for that in [the review of Codex's finding](../../cross_review/results/po_codex/README.md): turned rockets then agree, but no level comes nearer to the truth, and all bodies would change by some tenths of a dB. Not worth it.
 
